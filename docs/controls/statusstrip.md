@@ -59,6 +59,8 @@ hosting differs. It is inset 2 px horizontally and 3 px vertically within its pa
 
 ## Notes
 
+- **Ampersands.** A `ToolStripStatusLabel` shows `&` as typed (`UseMnemonic` defaults to `false`), so a path like `F:\F&Teport.ftv` reads correctly; set `UseMnemonic = true` to get a mnemonic underline.
+
 - **Height.** A new strip starts at its Windows Forms `DefaultSize` (200×22); once realized, a strip shorter than its content (a 16 px icon or a text line, whichever is taller, plus 6 px) grows to it — on realization, theme and font changes — so a strip docked without a height is visible. A taller height is kept.
 
 - The classic "message area | details | clock" layout is one spring panel between fixed ones; the

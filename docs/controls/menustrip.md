@@ -62,6 +62,7 @@ the owning collection into a repaint.
 | `PerformClick()` | method | | Activates as a user click would: raises `Click`, then executes `Command` when it can. A no-op while not `Enabled`. |
 | `Tag` | `object?` | `null` | Arbitrary caller data. |
 | `Text` | `string` | `""` | The caption. `&` marks the following character as the mnemonic; `&&` escapes a literal ampersand. |
+| `UseMnemonic` | `bool` | `true` (`false` on `ToolStripStatusLabel`) | Whether `&` in `Text` marks a mnemonic. Off, the caption is shown exactly as typed — for data such as a path `F:\F&T`. |
 | `Visible` | `bool` | `true` | Whether the item occupies space and paints. |
 
 ### ToolStripMenuItem

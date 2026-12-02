@@ -616,7 +616,7 @@ strategy (may differ per platform; note exceptions inline).
       `ToolStripMenuItem`), `ToolStripControlHost` hosting a real `Control` (combo/date/time/colour
       pickers), overflow chevron popup, `ImageList`, `DefaultSize` 100×25 growing to its item row
       when shorter (docked without a height); `MenuStrip` 200×24 and `StatusStrip` 200×22 alike
-- [x] `StatusStrip` — `ToolStripStatusLabel` (incl. `Spring`), embedded progress item (shared
+- [x] `StatusStrip` — `ToolStripStatusLabel` (incl. `Spring`; `&` shown as typed, `ToolStripItem.UseMnemonic`), embedded progress item (shared
       renderer), size grip
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       native-widget controls and per-item tips in lists/trees/grids pending
