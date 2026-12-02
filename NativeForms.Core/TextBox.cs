@@ -201,17 +201,6 @@ public class TextBox : Control {
     _peer?.SetSelection(_selectionStart, _selectionLength);
   }
 
-  /// <summary>
-  /// Raised for a key pressed inside the native editor, before the editor acts on it; a handler
-  /// that sets <see cref="KeyEventArgs.Handled"/> keeps the key away from the widget. This is what
-  /// lets a composite hosting this box (a <see cref="SearchBox"/>, a spinner, a grid cell editor)
-  /// claim Enter, Escape or the arrows while the editor keeps the caret.
-  /// </summary>
-  public event EventHandler<KeyEventArgs>? KeyDown;
-
-  /// <summary>Raises <see cref="KeyDown"/>.</summary>
-  protected virtual void OnKeyDown(KeyEventArgs e) => this.KeyDown?.Invoke(this, e);
-
   /// <summary>Selects the whole content.</summary>
   public void SelectAll() => this.Select(0, _text.Length);
 
@@ -264,8 +253,9 @@ public class TextBox : Control {
   /// Routes a key the widget reported first through the form's dialog-key chain — Enter to the
   /// <see cref="Form.AcceptButton"/>, Escape to the <see cref="Form.CancelButton"/>, Tab/Shift+Tab
   /// to navigation, menu shortcuts and Alt+mnemonics — and, when nothing there consumes it, to the
-  /// <see cref="OnKeyDown"/> hook. A consumed key is marked handled so the native editor never sees
-  /// it. Keys the box wants for itself (<see cref="IsInputKey"/> — a newline while
+  /// <see cref="Control.KeyDown"/> event, the <see cref="Control.OnKeyDown"/> hook and finally the
+  /// hosting composite. A consumed key is marked handled so the native editor never sees it. Keys
+  /// the box wants for itself (<see cref="IsInputKey"/> — a newline while
   /// <see cref="AcceptsReturn"/>, a tab while <see cref="AcceptsTab"/>) are left to the editor.
   /// </summary>
   private void OnPeerKeyDown(object? sender, KeyEventArgs e) {
@@ -274,8 +264,19 @@ public class TextBox : Control {
       return;
     }
 
-    this.OnKeyDown(e);
+    this.DispatchKeyDown(e);
+    if (!e.Handled)
+      this.HostKeyDown?.Invoke(this, e);
   }
+
+  /// <summary>
+  /// The key seam for a composite hosting this box (a <see cref="SearchBox"/>, a spinner, an editable
+  /// <see cref="ComboBox"/>, a grid cell editor): it sees every key the box itself left unhandled
+  /// and can claim Enter, Escape or the arrows while the editor keeps the caret. A plain field
+  /// rather than the public <see cref="Control.KeyDown"/>, so a composite's wiring does not allocate
+  /// the lazy event holder of every editor it hosts.
+  /// </summary>
+  internal EventHandler<KeyEventArgs>? HostKeyDown;
 
   /// <inheritdoc/>
   protected override bool IsInputKey(Keys keyData) => (keyData & Keys.KeyCode) switch {

@@ -145,6 +145,7 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 |---|---|
 | `Click` | Raised when the control is activated by the user (native click, checkbox toggle, `PerformClick`) |
 | `DragEnter` / `DragOver` / `DragLeave` / `DragDrop` | See drag and drop above |
+| `KeyDown` / `KeyUp` / `KeyPress` | Raised for keys while the control has the focus, **before** the control acts on them — a handler that sets `Handled` keeps the key from the control (an editable `ComboBox` claiming Enter, a grid ignoring a letter). Keys the form's dialog-key chain consumes (Tab, Enter → `AcceptButton`, Escape → `CancelButton`, shortcuts, mnemonics) never arrive. Owner-drawn controls raise all three; composites hosting an editor (`ComboBox` in `DropDown` style, `SearchBox`, the up-downs, the path pickers) raise `KeyDown` for keys typed into the editor; a native `TextBox` raises `KeyDown` |
 | `Enter` / `GotFocus` | Raised when focus arrives, in that order (the WinForms order). Containers along the way raise `Enter` when focus enters their subtree from outside, outermost first |
 | `LostFocus` / `Leave` | Raised when focus departs — **`LostFocus` first, then `Leave`**, mirroring the WinForms firing order on the departing control. Containers raise `Leave` when focus leaves their subtree entirely, innermost first |
 | `Resize` / `SizeChanged` | Raised (in that order) whenever the size part of `Bounds` changes — programmatically, by Anchor/Dock layout or by a native resize — after the control's own layout pass. A move alone raises neither |
@@ -153,7 +154,7 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 | `MouseMove` / `MouseEnter` / `MouseLeave` | Raised as the pointer moves over, enters and leaves the control — for every control, native or owner-drawn |
 | `TextChanged` | Raised after `Text` changes to a different value (realized or not) |
 
-`OnClick`/`OnTextChanged`/`OnGotFocus`/`OnLostFocus`/`OnEnter`/`OnLeave`/`OnDrag…`/`OnResize`/`OnSizeChanged` are the `protected virtual` raisers for subclasses — a custom control overrides `OnResize` to re-measure when it is docked or anchored.
+`OnClick`/`OnTextChanged`/`OnGotFocus`/`OnLostFocus`/`OnEnter`/`OnLeave`/`OnDrag…`/`OnResize`/`OnSizeChanged` are the `protected virtual` raisers for subclasses — a custom control overrides `OnResize` to re-measure when it is docked or anchored. `OnKeyDown`/`OnKeyUp`/`OnKeyPress` are the control's **own** key handling instead: the public event has already fired by the time they run, and they run only when no handler set `Handled`.
 
 ### Support types
 
@@ -190,7 +191,8 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 
 ## Differences from System.Windows.Forms.Control
 
-- **Mouse events, partly.** `Control` exposes `MouseMove`/`MouseEnter`/`MouseLeave` for every control, and `MouseDown`/`MouseUp`/`MouseWheel`/`MouseDoubleClick`/`DoubleClick` for owner-drawn controls; native widgets consume their own button/wheel input, so those do not surface for them (the same limit as native key preview). Public keyboard events (`KeyDown`/`KeyUp`/`KeyPress`) remain owner-drawn-only, as `protected virtual` `OnKey…` overrides on `OwnerDrawnControl` (see [../custom-controls.md](../custom-controls.md)).
+- **Mouse events, partly.** `Control` exposes `MouseMove`/`MouseEnter`/`MouseLeave` for every control, and `MouseDown`/`MouseUp`/`MouseWheel`/`MouseDoubleClick`/`DoubleClick` for owner-drawn controls; native widgets consume their own button/wheel input, so those do not surface for them (the same limit as native key preview). Keyboard events follow the same split: native widgets other than `TextBox` keep their keys, and a native `TextBox` raises `KeyDown` only (its peer seam carries no releases or characters).
+- **Key events fire before `OnKey…`, not from inside it.** WinForms raises `KeyDown` from `OnKeyDown`, so an override that skips `base` silences the event. Here the event is raised first and the `OnKey…` override is the control's own handling, so every built-in control raises its key events whether or not its override calls `base`; a handler's `Handled` skips the override, the way it suppresses a native control's default handling in WinForms.
 - **No `MouseDoubleClick` and no click counts** — `MouseEventArgs` carries no `Clicks`; controls that need a double-click gesture (e.g. the grid) detect it themselves.
 - **No validation pipeline**: `Validating`/`Validated`/`CausesValidation` do not exist. Controls with a commit step (grid editing, spin boxes) offer their own `…Validating` events instead.
 - **No `Handle`, no `CreateControl()`** — there is no exposed native handle and no manual handle creation; the realization lifecycle above replaces both.

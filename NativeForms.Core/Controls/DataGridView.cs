@@ -3402,7 +3402,7 @@ public class DataGridView : OwnerDrawnControl {
     popup.MouseMove += (_, e) => this.OnEditPopupMouseMove(e);
     popup.MouseUp += (_, e) => this.OnEditPopupMouseUp(e);
     popup.MouseWheel += (_, e) => this.OnEditPopupMouseWheel(e);
-    popup.KeyDown += (_, e) => this.OnKeyDown(e); // backends with a keyboard grab route keys here
+    popup.KeyDown += (_, e) => this.DispatchKeyDown(e); // backends with a keyboard grab route keys here
     popup.Dismissed += (_, _) => this.OnEditPopupDismissed();
     return _editPopup = popup;
   }

@@ -31,7 +31,7 @@ public class SearchBox : OwnerDrawnControl {
   public SearchBox() {
     _editor = new FramelessTextBox { PlaceholderText = Strings.SearchPlaceholder, TabStop = false };
     _editor.TextChanged += (_, _) => this.OnTextChanged(EventArgs.Empty);
-    _editor.KeyDown += this.OnEditorKeyDown;
+    _editor.HostKeyDown += this.OnEditorKeyDown;
     this.Controls.Add(_editor);
   }
 
@@ -105,5 +105,5 @@ public class SearchBox : OwnerDrawnControl {
   }
 
   /// <summary>Claims Enter back from the hosted editor, so a search typed into it still commits.</summary>
-  private void OnEditorKeyDown(object? sender, KeyEventArgs e) => this.OnKeyDown(e);
+  private void OnEditorKeyDown(object? sender, KeyEventArgs e) => this.DispatchKeyDown(e);
 }

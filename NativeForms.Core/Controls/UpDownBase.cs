@@ -29,7 +29,7 @@ public abstract class UpDownBase : OwnerDrawnControl {
   protected UpDownBase() {
     _editor = new() { TabStop = false };
     _editor.TextChanged += this.OnEditorTextChanged;
-    _editor.KeyDown += this.OnEditorKeyDown; // Enter/Up/Down while the caret lives in the editor
+    _editor.HostKeyDown += this.OnEditorKeyDown; // Enter/Up/Down while the caret lives in the editor
     this.Controls.Add(_editor);
   }
 
@@ -153,7 +153,7 @@ public abstract class UpDownBase : OwnerDrawnControl {
   /// editor rather than on this owner-drawn surface. A handled key is consumed before the editor
   /// acts on it.
   /// </summary>
-  private void OnEditorKeyDown(object? sender, KeyEventArgs e) => this.OnKeyDown(e);
+  private void OnEditorKeyDown(object? sender, KeyEventArgs e) => this.DispatchKeyDown(e);
 
   /// <inheritdoc/>
   protected override void OnLostFocus(EventArgs e) {

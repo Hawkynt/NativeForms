@@ -365,7 +365,7 @@ public class DateTimePicker : OwnerDrawnControl {
     popup.MouseMove += (_, e) => calendar.HandleMouseMove(this.Theme, _popupSize, e);
     popup.MouseUp += (_, e) => calendar.HandleMouseUp(e);
     popup.MouseWheel += (_, e) => calendar.HandleMouseWheel(e.Delta);
-    popup.KeyDown += (_, e) => this.OnKeyDown(e); // backends with a keyboard grab route keys here
+    popup.KeyDown += (_, e) => this.DispatchKeyDown(e); // backends with a keyboard grab route keys here
     popup.Dismissed += (_, _) => this.OnPopupDismissed();
     return popup;
   }

@@ -239,15 +239,15 @@ public abstract class OwnerDrawnControl : Control {
         return;
       }
 
-      this.OnKeyDown(e);
+      this.DispatchKeyDown(e);
     };
     canvas.KeyUp += (_, e) => {
       if (this.Enabled)
-        this.OnKeyUp(e);
+        this.DispatchKeyUp(e);
     };
     canvas.KeyPress += (_, e) => {
       if (this.Enabled)
-        this.OnKeyPress(e);
+        this.DispatchKeyPress(e);
     };
 
     // A backend now exists, so an animated image assigned before realization can finally subscribe.
@@ -283,13 +283,4 @@ public abstract class OwnerDrawnControl : Control {
 
   /// <summary>Handles the pointer leaving the control.</summary>
   protected virtual void OnMouseLeave(EventArgs e) { }
-
-  /// <summary>Handles a key press (down).</summary>
-  protected virtual void OnKeyDown(KeyEventArgs e) { }
-
-  /// <summary>Handles a key release.</summary>
-  protected virtual void OnKeyUp(KeyEventArgs e) { }
-
-  /// <summary>Handles a typed character.</summary>
-  protected virtual void OnKeyPress(KeyPressEventArgs e) { }
 }

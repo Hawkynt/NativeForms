@@ -125,7 +125,7 @@ public class PropertyGrid : OwnerDrawnControl {
   /// <summary>Creates an empty property grid.</summary>
   public PropertyGrid() {
     _editor = new FramelessTextBox { Visible = false, TabStop = false };
-    _editor.KeyDown += this.OnEditorKeyDown;
+    _editor.HostKeyDown += this.OnEditorKeyDown;
     this.Controls.Add(_editor);
   }
 

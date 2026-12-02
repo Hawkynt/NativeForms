@@ -661,8 +661,8 @@ public class ComboBox : OwnerDrawnControl {
     popup.MouseMove += (_, e) => this.OnPopupMouseMove(e);
     popup.MouseDown += (_, e) => this.OnPopupMouseDown(e);
     popup.MouseWheel += (_, e) => this.OnPopupMouseWheel(e);
-    popup.KeyDown += (_, e) => this.OnKeyDown(e); // backends with a keyboard grab route keys here
-    popup.KeyPress += (_, e) => this.OnKeyPress(e);
+    popup.KeyDown += (_, e) => this.DispatchKeyDown(e); // backends with a keyboard grab route keys here
+    popup.KeyPress += (_, e) => this.DispatchKeyPress(e);
     popup.Dismissed += (_, _) => this.OnPopupDismissed();
     return popup;
   }
@@ -978,6 +978,7 @@ public class ComboBox : OwnerDrawnControl {
       editor.Text = this.DisplaySelector(this.Items[_selectedIndex]);
 
     editor.TextChanged += this.OnEditorTextChanged;
+    editor.HostKeyDown += this.OnEditorKeyDown; // Enter, F4 and the arrows while the caret lives in the editor
     _editor = editor;
     this.Controls.Add(editor);
   }
@@ -988,9 +989,12 @@ public class ComboBox : OwnerDrawnControl {
       return;
 
     editor.TextChanged -= this.OnEditorTextChanged;
+    editor.HostKeyDown -= this.OnEditorKeyDown;
     _editor = null;
     this.Controls.Remove(editor);
   }
+
+  private void OnEditorKeyDown(object? sender, KeyEventArgs e) => this.DispatchKeyDown(e);
 
   /// <summary>Lays the editor over the field area, leaving the arrow-button zone free.</summary>
   private void SyncEditorBounds(TextBox editor)
