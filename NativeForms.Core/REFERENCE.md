@@ -691,6 +691,7 @@ Inherits `OwnerDrawnControl`.
 | `ComboBox` | `ComboBox()` | Creates a combo box in the closed, non-editable `DropDownList` style. |
 | `AutoCompleteMode` | `AutoCompleteMode AutoCompleteMode { get; set; }` | How the editable style completes what is typed against the items: not at all (the default), by filling the rest of the first match into the field (`Append`), by narrowing the drop-down to the matches (`Suggest`), or both. |
 | `DataSource` | `IEnumerable DataSource { set; }` | Replaces the items from a snapshot of any sequence (one-way binding convenience). |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 121×23. |
 | `DisplaySelector` | `Func<object, string> DisplaySelector { get; set; }` | Produces the display text for an item. Defaults to `ToString()`. |
 | `DropDownStyle` | `ComboBoxStyle DropDownStyle { get; set; }` | How the field presents itself: closed and owner-painted (`DropDownList`, the default) or editable through a hosted native `TextBox` (`DropDown`). |
 | `DroppedDown` | `bool DroppedDown { get; set; }` | Whether the drop-down list is currently open. Settable, like its WinForms namesake. |
