@@ -386,4 +386,64 @@ internal sealed class ComboBoxTests {
     backend.Created.OfType<HeadlessCanvasPeer>().Last().RaiseLostFocus();
     Assert.That(losses, Is.EqualTo(1));
   }
+
+  // --- Height (#78) ------------------------------------------------------------------------------
+
+  /// <summary>The headless line height (16) plus the 8 px of border and padding.</summary>
+  private const int _PreferredHeight = 24;
+
+  private static ComboBox Shown(ComboBox combo, HeadlessBackend backend, DockStyle dock = DockStyle.None) {
+    var form = new Form { Bounds = new(0, 0, 400, 300) };
+    var panel = new Panel { Dock = DockStyle.Fill, Padding = new(16) };
+    combo.Dock = dock;
+    combo.Items.AddRange(["Word", "Excel"]);
+    combo.SelectedIndex = 0;
+    panel.Controls.Add(combo);
+    form.Controls.Add(panel);
+    Application.Run(form, backend);
+    return combo;
+  }
+
+  [Test]
+  public void A_new_combo_starts_at_121_by_23()
+      => Assert.That(new ComboBox().Size, Is.EqualTo(new System.Drawing.Size(121, 23)));
+
+  [TestCase(false, TestName = "Docked Top, owner-drawn: preferred height, dock width")]
+  [TestCase(true, TestName = "Docked Top, native: preferred height, dock width")]
+  public void A_combo_docked_top_keeps_its_preferred_height(bool native) {
+    var combo = Shown(new ComboBox(), new HeadlessBackend { OfferNativeComboBox = native }, DockStyle.Top);
+
+    Assert.Multiple(() => {
+      Assert.That(combo.IsNativeWidget, Is.EqualTo(native));
+      Assert.That(combo.Height, Is.EqualTo(_PreferredHeight));
+      Assert.That(combo.Width, Is.EqualTo(400 - 32));
+    });
+  }
+
+  [TestCase(0)]
+  [TestCase(2)]
+  [TestCase(_PreferredHeight - 1)]
+  public void A_combo_shorter_than_its_text_grows_to_the_preferred_height(int height) {
+    var combo = Shown(new ComboBox { Height = height }, new HeadlessBackend());
+
+    Assert.That(combo.Height, Is.EqualTo(_PreferredHeight));
+  }
+
+  [TestCase(_PreferredHeight)]
+  [TestCase(40)]
+  public void A_taller_explicit_height_is_kept(int height) {
+    var combo = Shown(new ComboBox { Height = height }, new HeadlessBackend());
+
+    Assert.That(combo.Height, Is.EqualTo(height));
+  }
+
+  [Test]
+  public void A_font_change_after_realization_grows_the_field_again() {
+    var combo = Shown(new ComboBox(), new HeadlessBackend(), DockStyle.Top);
+    combo.Height = 3;
+
+    combo.Font = new("Arial", 20f);
+
+    Assert.That(combo.Height, Is.EqualTo(_PreferredHeight));
+  }
 }

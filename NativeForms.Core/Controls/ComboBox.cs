@@ -433,8 +433,47 @@ public class ComboBox : OwnerDrawnControl {
 
   private protected override void OnRealized(IControlPeer peer) {
     base.OnRealized(peer);
+    this.GrowToPreferredHeight();
     if (_editor is { } editor)
       this.SyncEditorBounds(editor);
+  }
+
+  /// <summary>The Windows Forms default of 121×23.</summary>
+  protected override Size DefaultSize => new(121, 23);
+
+  /// <summary>The border and padding around the text line of the closed field.</summary>
+  private const int _FieldChrome = 8;
+
+  /// <summary>
+  /// The height the closed field needs to show its text: one measured line plus the border and
+  /// padding; 0 before realization, when nothing can be measured yet.
+  /// </summary>
+  internal int PreferredHeight
+      => this.Backend is { } backend ? backend.MeasureText("Ag", this.Font).Height + _FieldChrome : 0;
+
+  /// <summary>
+  /// A closed drop-down field shorter than its text — never sized, or docked with a zero height —
+  /// grows to <see cref="PreferredHeight"/>, as the fixed-height Windows Forms combo does; a taller
+  /// height is the caller's choice and stays.
+  /// </summary>
+  private void GrowToPreferredHeight() {
+    if (this.DropDownStyle == ComboBoxStyle.Simple)
+      return;
+
+    var preferred = this.PreferredHeight;
+    if (this.Height < preferred)
+      this.Height = preferred;
+  }
+
+  private protected override void OnThemeChanged() {
+    base.OnThemeChanged();
+    this.GrowToPreferredHeight();
+  }
+
+  /// <summary>A larger font (set here or inherited) needs a taller field.</summary>
+  private protected override void OnAppearanceChanged() {
+    base.OnAppearanceChanged();
+    this.GrowToPreferredHeight();
   }
 
   private protected override void OnUnrealized() {

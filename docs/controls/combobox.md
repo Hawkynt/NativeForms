@@ -93,6 +93,8 @@ showing should not change its rendering out from under the user. See [PRD §12](
 
 ## Notes
 
+- **Height.** A new combo is 121×23 (`DefaultSize`). Once realized, a field shorter than one measured text line plus 8 px of border and padding (never sized, or docked Top/Bottom with no height) grows to that height, and again on a font or theme change; a taller height is kept.
+
 - **Keyboard model, matching the classic control.** Alt+Down and F4 open the drop-down (F4 also closes it). While *closed*, Up/Down move the selection directly and typing a letter cycles through the items whose display text starts with it. While *open*, Up/Down move only the hover row, typing jumps the hover to the next prefix match, Enter commits the hovered row, and Escape closes without committing. The wheel scrolls the popup three rows per notch.
 - **The popup is a light-dismiss surface** (`IPopupPeer`): a click outside, grab loss or Escape dismisses it without changing the selection. Committing (click or Enter) closes first, then sets `SelectedIndex` — one `SelectedIndexChanged` per commit.
 - The editable `DropDown` style hosts a native `TextBox` over the field area (the arrow-button zone stays free), so caret, clipboard and IME are platform-native; its text mirrors into `Text`/`TextChanged`, and selecting an item pushes the display text into the editor.

@@ -441,7 +441,8 @@ strategy (may differ per platform; note exceptions inline).
       veto-able before the flip, `CheckOnClick`, Space toggles selection, shared `CheckGlyph`
       with CheckBox, check states survive item mutation)
 - [~] `ComboBox` (native drop-down list, or owner field + popup in native theme — §12) — `DropDownList` and `DropDown`
-      (hosted native TextBox editor), **items with icons** (shared ListBox row painter, pixel-
+      (hosted native TextBox editor), `DefaultSize` 121×23 growing to the measured line height when
+      shorter (docked without a height), **items with icons** (shared ListBox row painter, pixel-
       identical rows), `PlaceholderText`, full keyboard model (Alt+Down/F4, closed-arrow
       selection, prefix cycling open and closed), light-dismiss popup sized by
       `MaxDropDownItems`, `DataSource` + `DisplaySelector`/`ValueSelector`/`SelectedValue`
