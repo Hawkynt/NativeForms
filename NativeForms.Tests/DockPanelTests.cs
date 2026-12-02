@@ -331,6 +331,49 @@ internal sealed class DockPanelTests {
     Assert.That(dock.FloatingWindowCount, Is.EqualTo(1));
   }
 
+  [TestCase("Data (1)")]
+  [TestCase("(start")]
+  [TestCase("mid:dle")]
+  [TestCase("end%")]
+  [TestCase("a|b,c@d")]
+  [TestCase("plain")]
+  public void Keys_with_reserved_characters_round_trip(string key) {
+    foreach (var state in new[] { DockState.Document, DockState.Docked, DockState.AutoHide, DockState.Floating }) {
+      var dock = new DockPanel();
+      var pane = Pane(key);
+      var other = Pane("other");
+      Realize(dock);
+      dock.AddDocument(other);
+      dock.Add(pane, state, DockEdge.Right);
+      var saved = dock.SaveLayout();
+
+      var seen = new List<string>();
+      dock.LoadLayout(saved, k => { seen.Add(k); return k == key ? pane : k == "other" ? other : null; });
+
+      Assert.That(seen, Does.Contain(key), $"{state}: {saved}");
+      Assert.That(seen, Is.All.EqualTo(key).Or.EqualTo("other"), $"{state}: {saved}");
+      Assert.That(pane.DockState, Is.EqualTo(state), $"{state}: {saved}");
+    }
+  }
+
+  [Test]
+  public void Load_copies_an_incomplete_escape_literally() {
+    var dock = new DockPanel();
+    var pane = Pane("x");
+    Realize(dock);
+    dock.AddDocument(pane);
+    var saved = dock.SaveLayout();
+    Assume.That(saved, Does.Contain("x"));
+
+    // A hand-edited key whose escape is cut short is kept as typed, not decoded or dropped.
+    var seen = new List<string>();
+    foreach (var tail in new[] { "%", "%2", "%G9" }) {
+      seen.Clear();
+      dock.LoadLayout(saved.Replace("x", "x" + tail), k => { seen.Add(k); return null; });
+      Assert.That(seen, Is.EqualTo(new[] { "x" + tail }), tail);
+    }
+  }
+
   [Test]
   public void Load_skips_unresolvable_keys() {
     var dock = new DockPanel();
