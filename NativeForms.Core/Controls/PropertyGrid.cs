@@ -440,10 +440,18 @@ public class PropertyGrid : OwnerDrawnControl {
 
       case PropertyGridEditor.Color:
         var swatch = new Rectangle(splitX + _CellPad, y + ((rowHeight - _SwatchSize) / 2), _SwatchSize, _SwatchSize);
-        if (ColorMath.TryParseHex(value, out var color))
+        var swatchText = new Rectangle(swatch.Right + _CellPad, y, valueRect.Width - _SwatchSize, rowHeight);
+        if (ColorMath.TryParseHex(value, out var color)) {
           g.FillRectangle(color, swatch);
-        g.DrawRectangle(theme.Border, swatch);
-        g.DrawText(value, this.Font, theme.ControlText, new Rectangle(swatch.Right + _CellPad, y, valueRect.Width - _SwatchSize, rowHeight), ContentAlignment.MiddleLeft);
+          g.DrawRectangle(theme.Border, swatch);
+          g.DrawText(value, this.Font, theme.ControlText, swatchText, ContentAlignment.MiddleLeft);
+        } else {
+          // No colour ("automatic"): a crossed-out swatch and a name, so it cannot pass for an
+          // unchecked check box.
+          g.DrawRectangle(theme.Border, swatch);
+          g.DrawLine(theme.DisabledText, swatch.Left, swatch.Bottom - 1, swatch.Right - 1, swatch.Top);
+          g.DrawText(Strings.NoColor, this.Font, theme.DisabledText, swatchText, ContentAlignment.MiddleLeft);
+        }
         break;
 
       case PropertyGridEditor.Choice or PropertyGridEditor.Align or PropertyGridEditor.Date
