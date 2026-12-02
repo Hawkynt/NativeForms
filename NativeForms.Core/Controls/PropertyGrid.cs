@@ -287,7 +287,7 @@ public class PropertyGrid : OwnerDrawnControl {
   private static string FormatValue<T>(T value) => value switch {
     null => string.Empty,
     bool b => b ? "True" : "False",
-    Color c => ColorMath.ToHex(c, withAlpha: true),
+    Color c => ColorMath.ToHex(c, withAlpha: c.A < 255),
     string s => s,
     IFormattable f => f.ToString(null, System.Globalization.CultureInfo.CurrentCulture),
     _ => value.ToString() ?? string.Empty,
@@ -987,7 +987,7 @@ public class PropertyGrid : OwnerDrawnControl {
     if (ColorMath.TryParseHex(row.Get(), out var current))
       _colorEditor.SelectedColor = current;
 
-    this.BeginPicker(visual, _colorEditor, () => ColorMath.ToHex(_colorEditor!.SelectedColor, withAlpha: true));
+    this.BeginPicker(visual, _colorEditor, () => ColorMath.ToHex(_colorEditor!.SelectedColor, withAlpha: _colorEditor!.SelectedColor.A < 255));
     _colorEditor.OpenDropDown();
   }
 

@@ -190,7 +190,7 @@ internal sealed class PropertyGridTests {
     var picker = grid.Controls.OfType<ColorPicker>().Single();
     picker.SelectedColor = Color.FromArgb(0xFF, 0x11, 0x22, 0x33);
 
-    Assert.That(value, Is.EqualTo("#112233FF"), "the row commits the picker's colour as hex");
+    Assert.That(value, Is.EqualTo("#112233"), "the row commits an opaque colour as #RRGGBB");
   }
 
   private enum Fruit { Apple, Banana, Cherry }
@@ -335,5 +335,39 @@ internal sealed class PropertyGridTests {
     var g = canvas.RaisePaint();
 
     Assert.That(g.Operations.Exists(o => o.Contains("\"The display name.\"")), Is.True);
+  }
+
+  // --- Colour rows: opaque hex (#68) and the empty colour (#69) ----------------------------------
+
+  [Test]
+  public void An_opaque_colour_row_shows_hex_without_an_alpha_suffix() {
+    var grid = new PropertyGrid();
+    var tint = Color.Silver;
+    var row = grid.AddRow("Background", () => tint, v => tint = v);
+
+    Assert.That(row.Get(), Is.EqualTo("#C0C0C0"));
+  }
+
+  [Test]
+  public void A_translucent_colour_row_keeps_its_alpha() {
+    var grid = new PropertyGrid();
+    var tint = Color.FromArgb(0x80, 0xC0, 0xC0, 0xC0);
+    var row = grid.AddRow("Background", () => tint, v => tint = v);
+
+    Assert.That(row.Get(), Is.EqualTo("#C0C0C080"));
+  }
+
+  [TestCase(0xFF, 0x12, 0x34, 0x56)]
+  [TestCase(0x00, 0x12, 0x34, 0x56)]
+  [TestCase(0xFE, 0x00, 0x00, 0x00)]
+  public void A_colour_round_trips_through_its_hex_form(int a, int r, int g, int b) {
+    var grid = new PropertyGrid();
+    var tint = Color.FromArgb(a, r, g, b);
+    var row = grid.AddRow("Background", () => tint, v => tint = v);
+    var text = row.Get();
+
+    row.Set!(text);
+
+    Assert.That(tint.ToArgb(), Is.EqualTo(Color.FromArgb(a, r, g, b).ToArgb()), text);
   }
 }

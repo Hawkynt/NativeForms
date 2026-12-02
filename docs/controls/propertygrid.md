@@ -156,7 +156,7 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 | `Align` | — (explicit) | 3×3 flyout of `ContentAlignment` names, or of `PropertyGridRow.GridValues` when supplied. |
 | `Boolean` | `bool` | Inline check box; a click toggles it. |
 | `Choice` | `enum` (via `AddEnumRow`) | Drop-down list of `Choices`. |
-| `Color` | `Color` | Hosts the real [`ColorPicker`](colorpicker.md) over the cell — full mixer, numeric tabs, eyedropper. |
+| `Color` | `Color` | Hosts the real [`ColorPicker`](colorpicker.md) over the cell — full mixer, numeric tabs, eyedropper. Values are hex: `#RRGGBB` for an opaque colour, `#RRGGBBAA` only when alpha < 255. |
 | `Date` | `DateOnly` | Hosts a [`DateTimePicker`](datetimepicker.md) with a calendar drop-down. |
 | `DateTime` | `DateTime` | Hosts a [`DateTimePicker`](datetimepicker.md) in a date+time format. |
 | `Flags` | `[Flags]` enum (via `AddFlagsEnumRow`) | Check-box flyout; the value is the comma-separated member set. |
