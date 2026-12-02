@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms.Demo;
 /// </summary>
 /// <remarks>
 /// There is no dock/anchor engine yet, so the chrome rows and the tab control are re-docked by hand
-/// from <see cref="Form.Resize"/> and everything inside a page sits at absolute
+/// from <see cref="Control.Resize"/> and everything inside a page sits at absolute
 /// <see cref="Control.Bounds"/>. All icons are generated as ARGB pixel arrays — flat squares and
 /// discs in distinct colors — so the demo ships without image files or decoders.
 /// </remarks>

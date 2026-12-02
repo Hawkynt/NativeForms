@@ -105,7 +105,7 @@ Events:
 | `FormClosed` | Raised after the window closed |
 | `FormClosing` | Raised before the form closes, with `CloseReason`; settable `Cancel` vetoes |
 | `Load` | Raised after realization, before first show — on *every* show, since the form unrealizes between them |
-| `Resize` / `SizeChanged` | Raised (in that order) whenever the form's size changes — programmatically, by a native resize, or on minimize/maximize/restore |
+| `Resize` / `SizeChanged` | Inherited from `Control`; on a form also raised on minimize/maximize/restore |
 
 Methods:
 
