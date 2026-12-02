@@ -135,6 +135,8 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 | `LogicalToDevice(int)` / `LogicalToDevice(Size)` | Scales logical (96-DPI) pixels by the backend's DPI scale; identity before realization |
 | `PerformClick()` | Raises `Click` programmatically — a **no-op while the control is not effectively `Enabled` and `Visible`**, the WinForms contract a disabled dialog button relies on |
 | `PointToScreen(Point)` | Maps a client-space point to screen coordinates; throws `InvalidOperationException` before realization |
+| `PointToClient(Point)` | Maps a screen point (e.g. `DragEventArgs.X/Y`) into client space; the inverse of `PointToScreen` |
+| `RectangleToScreen(Rectangle)` / `RectangleToClient(Rectangle)` | Translate a rectangle's location between client and screen space; the size is kept |
 
 ### Events
 

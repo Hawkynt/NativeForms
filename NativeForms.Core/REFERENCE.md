@@ -831,7 +831,10 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `OnTextChanged` | `protected virtual void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 | `PerformClick` | `void PerformClick()` | Programmatically triggers the `Click` event — a no-op while the control is not effectively `Enabled` and `Visible`, the Windows Forms contract a disabled dialog button relies on. |
 | `PerformLayout` | `void PerformLayout()` | Runs this container's layout pass — the Anchor/Dock engine, or the specialized layout of a flow, table, tab or splitter container. Deferred while suspended, swallowed while a pass is already running (the bounds writes of a pass re-enter here through the child hooks). |
+| `PointToClient` | `Point PointToClient(Point screenPoint)` | Maps a point from screen coordinates — such as `X`/`Y` — into this control's client space; the inverse of `PointToScreen`. |
 | `PointToScreen` | `Point PointToScreen(Point clientPoint)` | Maps a point from this control's client space to screen coordinates. Only the native widget knows where it sits on screen, so the control must be realized first. |
+| `RectangleToClient` | `Rectangle RectangleToClient(Rectangle screenRectangle)` | Maps a screen rectangle into client coordinates; the size is kept. |
+| `RectangleToScreen` | `Rectangle RectangleToScreen(Rectangle clientRectangle)` | Maps a client rectangle to screen coordinates; the size is kept. |
 | `Refresh` | `void Refresh()` | Invalidates the whole control. Unlike Windows Forms the repaint is not forced synchronously — it arrives with the platform's next paint cycle, which every backend schedules promptly. |
 | `ResetBackColor` | `void ResetBackColor()` | Clears an explicitly set `BackColor` so the control inherits again. |
 | `ResetCursor` | `void ResetCursor()` | Clears an explicitly set `Cursor` so the control inherits again. |

@@ -1211,7 +1211,7 @@ same commit. `—` = not applicable.
 | -------------------------------------------------------------------------------- | ----- | ---- | ---------------------------------------------------------------------------------------------------- |
 | Architecture (core/peer/realization/containers/popups/modal)                     | ✔     | —    | [architecture.md](architecture.md)                                                                   |
 | `Application` + `BackendRegistry`                                                | ✔     | ✔    | [controls/application.md](controls/application.md)                                                   |
-| `Control` base (incl. `Margin`, `PointToScreen`, `ContextMenuStrip`)             | ✔     | ✔    | [controls/control.md](controls/control.md)                                                           |
+| `Control` base (incl. `Margin`, `PointToScreen`/`Client`, `ContextMenuStrip`)    | ✔     | ✔    | [controls/control.md](controls/control.md)                                                           |
 | `Form` (modal, window management, icon)                                          | ✔     | ✔    | [controls/form.md](controls/form.md)                                                                 |
 | `Timer`                                                                          | ✔     | ✔    | [controls/timer.md](controls/timer.md)                                                               |
 | `ImageList` (+ badges)                                                           | ✔     | ✔    | [controls/imagelist.md](controls/imagelist.md)                                                       |
