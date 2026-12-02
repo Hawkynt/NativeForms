@@ -40,6 +40,7 @@ form.Controls.Add(table);
 
 | Method | Description |
 |---|---|
+| `Controls.Add(control, column, row)` | Adds a child pinned to a cell (`TableLayoutControlCollection`); `-1` auto-places that coordinate, below `-1` throws. |
 | `GetCellPosition(control)` | The `TableLayoutPanelCellPosition` a control was pinned to, or `(-1, -1)` while it auto-places. |
 | `PerformLayout()` | Recomputes the grid and repositions every child. Runs automatically on every structural change — an explicit call is rarely needed. |
 | `SetCellPosition(control, column, row)` | Pins a control to the given cell; auto-placement flows the other children around it. |

@@ -123,6 +123,59 @@ internal sealed class TableLayoutPanelTests {
   }
 
   [Test]
+  public void Controls_Add_with_a_cell_places_the_child_there() {
+    var table = MakeGrid(2, 2);
+    table.ColumnStyles.Add(new(SizeType.Absolute, 50));
+    table.ColumnStyles.Add(new(SizeType.Absolute, 50));
+    table.RowStyles.Add(new(SizeType.Absolute, 40));
+    table.RowStyles.Add(new(SizeType.Absolute, 40));
+    var child = MakeChild();
+
+    table.Controls.Add(child, 1, 1);
+
+    Assert.Multiple(() => {
+      Assert.That(child.Parent, Is.SameAs(table));
+      Assert.That(table.Controls, Has.Count.EqualTo(1));
+      Assert.That(table.GetCellPosition(child), Is.EqualTo(new TableLayoutPanelCellPosition(1, 1)));
+      Assert.That(child.Bounds, Is.EqualTo(new Rectangle(50, 40, 50, 40)));
+    });
+  }
+
+  [Test]
+  public void Controls_Add_with_minus_one_auto_places_that_coordinate() {
+    var table = MakeGrid(2, 2);
+    var child = MakeChild();
+
+    table.Controls.Add(child, -1, -1);
+
+    Assert.That(table.GetCellPosition(child), Is.EqualTo(new TableLayoutPanelCellPosition(-1, -1)));
+  }
+
+  [TestCase(-2, 0)]
+  [TestCase(0, -2)]
+  [TestCase(int.MinValue, 0)]
+  public void Controls_Add_rejects_a_cell_below_minus_one_and_adds_nothing(int column, int row) {
+    var table = MakeGrid(2, 2);
+    var child = MakeChild();
+
+    Assert.Throws<ArgumentOutOfRangeException>(() => table.Controls.Add(child, column, row));
+    Assert.Multiple(() => {
+      Assert.That(table.Controls, Is.Empty);
+      Assert.That(child.Parent, Is.Null);
+    });
+  }
+
+  [Test]
+  public void Controls_Add_with_a_cell_rejects_null()
+      => Assert.Throws<ArgumentNullException>(() => MakeGrid(2, 2).Controls.Add(null!, 0, 0));
+
+  [Test]
+  public void The_table_hands_out_the_cell_aware_collection_and_other_controls_the_plain_one() {
+    Assert.That(MakeGrid(1, 1).Controls, Is.InstanceOf<TableLayoutControlCollection>());
+    Assert.That(new Panel().Controls.GetType(), Is.EqualTo(typeof(ControlCollection)));
+  }
+
+  [Test]
   public void GetCellPosition_returns_the_assignment_or_minus_one() {
     var table = MakeGrid(2, 2);
     var assigned = MakeChild();
