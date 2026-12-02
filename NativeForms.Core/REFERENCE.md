@@ -3613,6 +3613,7 @@ The built-in user-facing strings the toolkit itself renders, gathered behind set
 | `DefaultListViewGroupHeader` | `static string DefaultListViewGroupHeader { get; set; }` | The header of the implicit `ListView` group holding ungrouped items. |
 | `FilterAll` | `static string FilterAll { get; set; }` | The all-or-nothing entry heading a column's filter menu. |
 | `FilterBlank` | `static string FilterBlank { get; set; }` | What a column's filter menu calls the empty value, which would otherwise be a blank row. |
+| `NoColor` | `static string NoColor { get; set; }` | What a `PropertyGrid` colour row shows when it holds no colour (an empty, nullable value — "automatic"). |
 | `SearchPlaceholder` | `static string SearchPlaceholder { get; set; }` | The placeholder a `SearchBox` shows while empty (read at construction). |
 | `ShortcutAltPrefix` | `static string ShortcutAltPrefix { get; set; }` | The Alt-key prefix in rendered menu shortcut chords. |
 | `ShortcutControlPrefix` | `static string ShortcutControlPrefix { get; set; }` | The Control-key prefix in rendered menu shortcut chords ("Ctrl+S"). |

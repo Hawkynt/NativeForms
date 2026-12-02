@@ -44,6 +44,16 @@ public static class Strings {
     }
   } = "(Blank)";
 
+  /// <summary>What a <see cref="PropertyGrid"/> colour row shows when it holds no colour (an empty,
+  /// nullable value — "automatic").</summary>
+  public static string NoColor {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "(none)";
+
   /// <summary>The header of the implicit <see cref="ListView"/> group holding ungrouped items.</summary>
   public static string DefaultListViewGroupHeader {
     get => field;
@@ -132,6 +142,7 @@ public static class Strings {
     SearchPlaceholder = "Search";
     FilterAll = "(All)";
     FilterBlank = "(Blank)";
+    NoColor = "(none)";
     DefaultListViewGroupHeader = "Default";
     ShortcutControlPrefix = "Ctrl+";
     ShortcutShiftPrefix = "Shift+";

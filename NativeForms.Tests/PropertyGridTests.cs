@@ -190,7 +190,7 @@ internal sealed class PropertyGridTests {
     var picker = grid.Controls.OfType<ColorPicker>().Single();
     picker.SelectedColor = Color.FromArgb(0xFF, 0x11, 0x22, 0x33);
 
-    Assert.That(value, Is.EqualTo("#112233FF"), "the row commits the picker's colour as hex");
+    Assert.That(value, Is.EqualTo("#112233"), "the row commits an opaque colour as #RRGGBB");
   }
 
   private enum Fruit { Apple, Banana, Cherry }
@@ -335,5 +335,83 @@ internal sealed class PropertyGridTests {
     var g = canvas.RaisePaint();
 
     Assert.That(g.Operations.Exists(o => o.Contains("\"The display name.\"")), Is.True);
+  }
+
+  // --- Colour rows: opaque hex (#68) and the empty colour (#69) ----------------------------------
+
+  /// <summary>Whether a diagonal line (both coordinates change) was drawn — the cross through a swatch;
+  /// the grid's own rules are all horizontal or vertical.</summary>
+  private static bool DrewDiagonal(RecordingGraphics g) => g.Operations.Exists(o => {
+    if (!o.StartsWith("line "))
+      return false;
+
+    var ends = o[(o.LastIndexOf(' ') + 1)..].Split('-');
+    var a = ends[0].Split(',');
+    var b = ends[1].Split(',');
+    return a[0] != b[0] && a[1] != b[1];
+  });
+
+  private static RecordingGraphics PaintSingleRow(PropertyGridRow row) {
+    var grid = new PropertyGrid { Bounds = new(0, 0, 300, 300) };
+    grid.AddRow(row);
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    form.Controls.Add(grid);
+    Application.Run(form, backend);
+    return backend.Created.OfType<HeadlessCanvasPeer>().Single().RaisePaint();
+  }
+
+  [Test]
+  public void An_opaque_colour_row_shows_hex_without_an_alpha_suffix() {
+    var grid = new PropertyGrid();
+    var tint = Color.Silver;
+    var row = grid.AddRow("Background", () => tint, v => tint = v);
+
+    Assert.That(row.Get(), Is.EqualTo("#C0C0C0"));
+  }
+
+  [Test]
+  public void A_translucent_colour_row_keeps_its_alpha() {
+    var grid = new PropertyGrid();
+    var tint = Color.FromArgb(0x80, 0xC0, 0xC0, 0xC0);
+    var row = grid.AddRow("Background", () => tint, v => tint = v);
+
+    Assert.That(row.Get(), Is.EqualTo("#C0C0C080"));
+  }
+
+  [TestCase(0xFF, 0x12, 0x34, 0x56)]
+  [TestCase(0x00, 0x12, 0x34, 0x56)]
+  [TestCase(0xFE, 0x00, 0x00, 0x00)]
+  public void A_colour_round_trips_through_its_hex_form(int a, int r, int g, int b) {
+    var grid = new PropertyGrid();
+    var tint = Color.FromArgb(a, r, g, b);
+    var row = grid.AddRow("Background", () => tint, v => tint = v);
+    var text = row.Get();
+
+    row.Set!(text);
+
+    Assert.That(tint.ToArgb(), Is.EqualTo(Color.FromArgb(a, r, g, b).ToArgb()), text);
+  }
+
+  [TestCase("")]
+  [TestCase("not a colour")]
+  public void An_empty_colour_is_crossed_out_and_named_instead_of_looking_like_a_check_box(string value) {
+    var g = PaintSingleRow(new PropertyGridRow("Fill", () => value, _ => { }) { Editor = PropertyGridEditor.Color, AllowNull = true });
+
+    Assert.Multiple(() => {
+      Assert.That(g.DrewText(Strings.NoColor), Is.True, "the value reads as 'no colour'");
+      Assert.That(DrewDiagonal(g), Is.True, "the swatch is crossed out");
+    });
+  }
+
+  [Test]
+  public void A_set_colour_is_not_crossed_out() {
+    var g = PaintSingleRow(new PropertyGridRow("Fill", () => "#C0C0C0", _ => { }) { Editor = PropertyGridEditor.Color, AllowNull = true });
+
+    Assert.Multiple(() => {
+      Assert.That(g.DrewText("#C0C0C0"), Is.True);
+      Assert.That(g.DrewText(Strings.NoColor), Is.False);
+      Assert.That(DrewDiagonal(g), Is.False);
+    });
   }
 }

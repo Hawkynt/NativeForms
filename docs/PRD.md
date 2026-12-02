@@ -749,7 +749,8 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `PropertyGrid` (owner) — two-column name/value editor grouped by category, with per-row typed
       inline editors (text, checkbox/bool, numeric, dropdown/enum, colour, browse); reflection-free
       (delegate/selector-driven rows), expandable categories, a description strip, `SelectedObject` via
-      a supplied row model, and `PropertyValueChanged`. Used by settings, the IDE and file properties
+      a supplied row model, and `PropertyValueChanged`. Used by settings, the IDE and file properties.
+      Colour rows: `#RRGGBB` unless translucent, an empty colour crossed out as `Strings.NoColor`
 - [x] `CodeTextBox` / syntax-highlighting editor (owner) — a multiline text surface with a line-number
       gutter, current-line highlight, tab/indent handling, and a pluggable delegate tokenizer for
       colouring (keyword/string/comment spans); optional autocomplete popup reusing the light-dismiss
