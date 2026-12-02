@@ -476,6 +476,11 @@ internal static partial class NativeMethods {
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool MoveWindow(nint hWnd, int X, int Y, int nWidth, int nHeight, [MarshalAs(UnmanagedType.Bool)] bool bRepaint);
 
+  /// <summary>Reads the pointer's position in screen coordinates.</summary>
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool GetCursorPos(out POINT lpPoint);
+
   /// <summary>Converts a point from a window's client space to screen coordinates, in place.</summary>
   [LibraryImport("user32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]

@@ -126,6 +126,13 @@ public interface IPlatformBackend {
   /// </summary>
   Color SampleScreenPixel(Point screen) => Color.Empty;
 
+  /// <summary>
+  /// The pointer's current position in screen coordinates (top-left origin, the space
+  /// <see cref="Control.PointToScreen"/> maps into), or <see langword="null"/> when the platform
+  /// cannot report it — the default, so a backend that predates the member keeps compiling.
+  /// </summary>
+  Point? GetCursorPosition() => null;
+
   /// <summary>Creates a stopped UI-thread timer peer.</summary>
   ITimerPeer CreateTimer();
 

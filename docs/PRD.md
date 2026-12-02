@@ -254,7 +254,9 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `Component`/`IContainer` designer-free model (Timer/ToolTip/NotifyIcon/ContextMenuStrip are components; `Container` disposes in reverse order)
 - [x] `Cursor`/`Cursors` + ambient `Control.Cursor` (WM_SETCURSOR / gdk named cursors; LinkLabel hand);
       `Cursor.FromBytes` builds a custom bitmap pointer from a `.cur` (hotspot honoured), an `.ani`
-      (first frame) or any still image, realized natively (`gdk_cursor_new_from_pixbuf` / `CreateIconIndirect`)
+      (first frame) or any still image, realized natively (`gdk_cursor_new_from_pixbuf` / `CreateIconIndirect`);
+      `Cursor.Position` reads the pointer in screen coordinates (`GetCursorPos` / GDK seat pointer /
+      `NSEvent.mouseLocation`) via `IPlatformBackend.GetCursorPosition`
 - [x] Focus model — `Focus()`/`Focused`/`CanFocus`, `TabIndex`/`TabStop` (defaults follow the
       control kind), WinForms event order (Enter→GotFocus / LostFocus→Leave with container-chain
       crossing), `Form.ActiveControl` + initial focus, Tab/Shift+Tab navigation through nested

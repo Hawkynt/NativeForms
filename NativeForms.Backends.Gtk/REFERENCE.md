@@ -44,6 +44,7 @@ Implements `IPlatformBackend`.
 | `CreateTrackBar` | `ITrackBarPeer CreateTrackBar(bool vertical)` |  |
 | `CreateWindow` | `IWindowPeer CreateWindow()` |  |
 | `GetClipboardText` | `string GetClipboardText()` |  |
+| `GetCursorPosition` | `Point? GetCursorPosition()` |  |
 | `GetDpiScale` | `double GetDpiScale()` |  |
 | `GetScreenSize` | `Size GetScreenSize()` |  |
 | `MeasureText` | `Size MeasureText(string text, Font font)` |  |

@@ -103,7 +103,7 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 
 ### Appearance (ambient)
 
-`Font`, `ForeColor`, `BackColor` and `Cursor` are **ambient**, exactly like WinForms: an unset control inherits the nearest ancestor's explicit value and finally the theme (cursor: `Cursors.Arrow`). `ResetFont()`/`ResetForeColor()`/`ResetBackColor()`/`ResetCursor()` return an explicitly set control to the ambient value. The rarely-set slots live in one lazily allocated object, so all-default controls pay a single null reference.
+`Font`, `ForeColor`, `BackColor` and `Cursor` are **ambient**, exactly like WinForms: an unset control inherits the nearest ancestor's explicit value and finally the theme (cursor: `Cursors.Arrow`). `ResetFont()`/`ResetForeColor()`/`ResetBackColor()`/`ResetCursor()` return an explicitly set control to the ambient value. `Cursor.Position` reads the pointer's screen position outside a mouse event; `PointToClient(Cursor.Position)` gives it in a control's client space. The rarely-set slots live in one lazily allocated object, so all-default controls pay a single null reference.
 
 ### Painting
 
