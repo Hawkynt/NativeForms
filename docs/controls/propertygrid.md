@@ -156,11 +156,13 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 | `Align` | — (explicit) | 3×3 flyout of `ContentAlignment` names, or of `PropertyGridRow.GridValues` when supplied. |
 | `Boolean` | `bool` | Inline check box; a click toggles it. |
 | `Choice` | `enum` (via `AddEnumRow`) | Drop-down list of `Choices`. |
+| `Custom` | — (explicit) | Free-text field plus a "…" button; the button (or F4 / Alt+Down on the selected row) calls `PropertyGridRow.EditValue` with the current value and commits what it returns — `null` keeps the value. Without `EditValue`, or on a read-only row, there is no button. |
 | `Color` | `Color` | Hosts the real [`ColorPicker`](colorpicker.md) over the cell — full mixer, numeric tabs, eyedropper. Values are hex: `#RRGGBB` for an opaque colour, `#RRGGBBAA` only when alpha < 255. An empty (or unparsable) value — no colour, "automatic" on an `AllowNull` row — shows a crossed-out swatch and `Strings.NoColor` (`(none)`). |
 | `Date` | `DateOnly` | Hosts a [`DateTimePicker`](datetimepicker.md) with a calendar drop-down. |
 | `DateTime` | `DateTime` | Hosts a [`DateTimePicker`](datetimepicker.md) in a date+time format. |
 | `Flags` | `[Flags]` enum (via `AddFlagsEnumRow`) | Check-box flyout; the value is the comma-separated member set. |
 | `Number` | any numeric type | Numeric text field, clamped to `Minimum`/`Maximum`; empty allowed when `AllowNull`. |
+| `Password` | — (explicit) | The cell shows eight bullets whatever the value (an empty value shows none), so neither the secret nor its length is on screen; the editor masks what is typed. |
 | `Text` | anything else | Free-text field. |
 | `Time` | `TimeOnly` | Hosts a [`TimePicker`](timepicker.md). |
 | `TriState` | `bool?` | Three-state check box cycling `True` → `False` → *(null)*. |
@@ -193,6 +195,7 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 | `Choices` | `IReadOnlyList<string>?` | `null` | Options for a `Choice` or `Flags` row. |
 | `Description` | `string?` | `null` | Shown in the description strip while the row is selected, word-wrapped to its width. |
 | `Editor` | `PropertyGridEditor` | `Text` | Which editor the value cell uses. |
+| `EditValue` | `Func<string, string?>?` | `null` | The application editor of a `Custom` row (a folder picker, a connection dialog): current value in, new value or `null` (keep) out. |
 | `Get` | `Func<string>` | (ctor) | Reads the current value as display text. |
 | `GridValues` | `IReadOnlyList<string>?` | `null` | The nine cell values of an `Align` row; `null` uses the `ContentAlignment` names. |
 | `Maximum` | `double?` | `null` | Inclusive upper bound for a `Number` row. |
@@ -212,7 +215,7 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 
 ## Differences from WinForms
 
-`System.Windows.Forms.PropertyGrid` reflects over `SelectedObject` and drives editing through `TypeDescriptor`, `TypeConverter` and `UITypeEditor`. None of that exists here: it is reflection-based and therefore incompatible with the trim/AOT goal. The replacements are the typed `AddRow<T>` builders and the compile-time generator. Consequently there is no `SelectedObject`, no `TypeConverter` lookup and no `UITypeEditor` extensibility point; a custom editor is a `PropertyGridEditor` member plus its cell handling.
+`System.Windows.Forms.PropertyGrid` reflects over `SelectedObject` and drives editing through `TypeDescriptor`, `TypeConverter` and `UITypeEditor`. None of that exists here: it is reflection-based and therefore incompatible with the trim/AOT goal. The replacements are the typed `AddRow<T>` builders and the compile-time generator. Consequently there is no `SelectedObject`, no `TypeConverter` lookup and no `UITypeEditor` extensibility point. The modal `UITypeEditor` case — a "…" button opening a dialog — is the `Custom` editor with an `EditValue` delegate; `PasswordPropertyText` is the `Password` editor.
 
 ## Not yet implemented
 

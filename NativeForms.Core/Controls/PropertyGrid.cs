@@ -42,6 +42,15 @@ public enum PropertyGridEditor {
   /// <summary>A check-box flyout of the members of a <c>[Flags]</c> enum; the value is the comma-separated
   /// set of selected names.</summary>
   Flags,
+
+  /// <summary>A secret — a connection password, an API key: the cell shows a fixed-length mask that
+  /// reveals neither the value nor its length, and the text field masks what is typed.</summary>
+  Password,
+
+  /// <summary>A free-text field plus a "…" button that hands the value to
+  /// <see cref="PropertyGridRow.EditValue"/> — a folder or file picker, a connection dialog, any
+  /// application editor.</summary>
+  Custom,
 }
 
 /// <summary>
@@ -64,6 +73,13 @@ public sealed class PropertyGridRow(string name, Func<string> get, Action<string
 
   /// <summary>A one-line explanation shown in the description strip while the row is selected.</summary>
   public string? Description { get; set; }
+
+  /// <summary>
+  /// The application editor a <see cref="PropertyGridEditor.Custom"/> row's "…" button (or F4 /
+  /// Alt+Down on the selected row) opens: it receives the current value and returns the new one, or
+  /// <see langword="null"/> to keep the value — a cancelled dialog. Without it the row is plain text.
+  /// </summary>
+  public Func<string, string?>? EditValue { get; set; }
 
   /// <summary>Which editor the value cell uses. Defaults to <see cref="PropertyGridEditor.Text"/>.</summary>
   public PropertyGridEditor Editor { get; set; } = PropertyGridEditor.Text;
@@ -104,6 +120,10 @@ public class PropertyGrid : OwnerDrawnControl {
   private const int _CellPad = 4;
   private const int _SwatchSize = 12;
   private const int _MaxPopupRows = 10;
+
+  /// <summary>What a <see cref="PropertyGridEditor.Password"/> cell shows: always eight bullets, so the
+  /// grid gives away neither the secret nor its length.</summary>
+  private const string _PasswordMask = "●●●●●●●●";
 
   private readonly List<PropertyGridRow> _rows = [];
   private readonly List<string> _collapsed = [];   // category names currently collapsed
@@ -478,6 +498,19 @@ public class PropertyGrid : OwnerDrawnControl {
         GlyphRenderer.DrawComboArrow(g, theme.ControlText, new Rectangle(this.Width - 18, y, 14, rowHeight));
         break;
 
+      case PropertyGridEditor.Password:
+        if (value.Length > 0)
+          g.DrawText(_PasswordMask, this.Font, row.Set is null ? theme.DisabledText : theme.ControlText, valueRect, ContentAlignment.MiddleLeft);
+        break;
+
+      case PropertyGridEditor.Custom when HasCustomEditor(row):
+        var button = this.EllipsisButton(y, rowHeight);
+        g.DrawText(value, this.Font, theme.ControlText, valueRect with { Width = Math.Max(0, button.Left - valueRect.Left - _CellPad) }, ContentAlignment.MiddleLeft);
+        g.FillRectangle(theme.ControlBackground, button);
+        g.DrawRectangle(theme.Border, button);
+        g.DrawText("…", this.Font, theme.ControlText, button, ContentAlignment.MiddleCenter);
+        break;
+
       case PropertyGridEditor.TriState:
         var tri = new Rectangle(splitX + _CellPad, y + ((rowHeight - GlyphRenderer.CheckBoxSize) / 2), GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize);
         var isNull = value.Length == 0 || string.Equals(value, "null", StringComparison.OrdinalIgnoreCase);
@@ -559,7 +592,13 @@ public class PropertyGrid : OwnerDrawnControl {
     _selected = v;
     this.Invalidate();
 
-    if (e.X > this.SplitX)
+    if (e.X <= this.SplitX)
+      return;
+
+    var row = _rows[rowIndex];
+    if (HasCustomEditor(row) && e.X >= this.EllipsisButton(0, this.RowHeight).Left)
+      this.RunCustomEditor(row);
+    else
       this.ActivateValue(v, rowIndex);
   }
 
@@ -578,6 +617,12 @@ public class PropertyGrid : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
     switch (e.KeyCode) {
+      // Ahead of the plain arrow, which would otherwise take Alt+Down as a move.
+      case Keys.F4 or Keys.Down when (e.KeyCode == Keys.F4 || e.Alt) && this.SelectedRow is { } row && HasCustomEditor(row):
+        this.RunCustomEditor(row);
+        e.Handled = true;
+        break;
+
       case Keys.Down: this.MoveSelection(1); e.Handled = true; break;
       case Keys.Up: this.MoveSelection(-1); e.Handled = true; break;
       case Keys.Enter or Keys.F2 when _selected >= 0 && _visual[_selected].RowIndex >= 0:
@@ -585,6 +630,24 @@ public class PropertyGrid : OwnerDrawnControl {
         e.Handled = true;
         break;
     }
+  }
+
+  /// <summary>Whether a row offers its "…" button: a writable <see cref="PropertyGridEditor.Custom"/>
+  /// row with an <see cref="PropertyGridRow.EditValue"/>.</summary>
+  private static bool HasCustomEditor(PropertyGridRow row)
+      => row is { Editor: PropertyGridEditor.Custom, EditValue: not null, Set: not null };
+
+  /// <summary>The "…" button at the trailing edge of a value cell.</summary>
+  private Rectangle EllipsisButton(int y, int rowHeight) {
+    var side = Math.Max(1, rowHeight - 2);
+    return new(this.Width - side - 1, y + 1, side, side);
+  }
+
+  /// <summary>Hands the row's value to its application editor and commits a non-null answer.</summary>
+  private void RunCustomEditor(PropertyGridRow row) {
+    this.EndEdit(commit: true);
+    if (row.EditValue?.Invoke(row.Get()) is { } edited)
+      this.Commit(row, edited);
   }
 
   private int VisualAt(int y) {
@@ -692,6 +755,7 @@ public class PropertyGrid : OwnerDrawnControl {
     var swatch = row.Editor == PropertyGridEditor.Color ? _SwatchSize + _CellPad : 0;
     _editVisual = visual;
     _editor.Bounds = new Rectangle(splitX + _CellPad + swatch, y, this.Width - splitX - (2 * _CellPad) - swatch, this.RowHeight);
+    _editor.UseSystemPasswordChar = row.Editor == PropertyGridEditor.Password;
     _editor.Text = row.Get();
     _editor.Visible = true;
     _editor.SelectionStart = 0;
