@@ -115,12 +115,7 @@ public class DataGridView : OwnerDrawnControl {
   private int _hoverRowIndex = -1;
   private int _hoverColumnIndex = -1;
   private int _hoverImageIndex = -1;   // the hovered icon of a MultiImage cell, for per-icon tooltips
-  private Point _hoverPoint;
-  private Timer? _tipTimer;
-  private IPopupPeer? _tipPopup;
-  private string _tipText = string.Empty;
-  private bool _tipShown;
-  private bool _tipAutoPopPhase;
+  private HoverTip? _tip;
 
   /// <summary>Creates a data grid.</summary>
   public DataGridView() {
@@ -3215,12 +3210,8 @@ public class DataGridView : OwnerDrawnControl {
     _scrollDragging = false;
     _hoverRowIndex = -1;
     _hoverColumnIndex = -1;
-    _tipShown = false;
-    _tipAutoPopPhase = false;
-    _tipTimer?.Dispose();
-    _tipTimer = null;
-    _tipPopup?.Dispose();
-    _tipPopup = null;
+    _tip?.Dispose();
+    _tip = null;
   }
 
   /// <summary>
@@ -3686,83 +3677,22 @@ public class DataGridView : OwnerDrawnControl {
     var rowIndex = e.Y >= this.HeaderHeight ? this.HitTestRow(e.Y, out hoverRowHeight, out _) : -1;
     var columnIndex = rowIndex >= 0 ? this.HitTestColumn(e.X, out hoverCellX) : -1;
     var imageIndex = columnIndex >= 0 ? this.HitTestCellImage(rowIndex, columnIndex, hoverCellX, hoverRowHeight) : -1;
-    _hoverPoint = e.Location;
+    (_tip ??= new(this, this.HoveredCellTooltip)).Location = e.Location;
     if (rowIndex == _hoverRowIndex && columnIndex == _hoverColumnIndex && imageIndex == _hoverImageIndex)
       return;
 
     _hoverRowIndex = rowIndex;
     _hoverColumnIndex = columnIndex;
     _hoverImageIndex = imageIndex;
-    this.HideCellToolTip();
-    if (rowIndex < 0 || columnIndex < 0 || this.GetCellTooltip(rowIndex, columnIndex, imageIndex) is null)
-      return;
-
-    var timer = this.EnsureTipTimer();
-    timer.Interval = 500; // the ToolTip component's initial delay
-    timer.Start();
+    _tip.Arm();
   }
+
+  /// <summary>The hovered cell's tip text, or <see langword="null"/> when there is nothing to show.</summary>
+  private string? HoveredCellTooltip()
+      => _hoverRowIndex >= 0 && _hoverColumnIndex >= 0 ? this.GetCellTooltip(_hoverRowIndex, _hoverColumnIndex, _hoverImageIndex) : null;
 
   /// <summary>Hides the cell tip and disarms any pending delay.</summary>
-  private void HideCellToolTip() {
-    _tipTimer?.Stop();
-    _tipAutoPopPhase = false;
-    if (!_tipShown)
-      return;
-
-    _tipShown = false;
-    _tipPopup?.Hide();
-  }
-
-  /// <summary>The delay elapsed: shows the hovered cell's tip near the cursor, then hides it again
-  /// after the auto-pop phase.</summary>
-  private void OnTipTimerTick(object? sender, EventArgs e) {
-    var timer = _tipTimer!;
-    timer.Stop();
-    if (_tipAutoPopPhase) {
-      this.HideCellToolTip();
-      return;
-    }
-
-    if (this.Backend is not { } backend || this.GetCellTooltip(_hoverRowIndex, _hoverColumnIndex, _hoverImageIndex) is not { } text)
-      return;
-
-    _tipText = text;
-    var popup = this.EnsureTipPopup(backend);
-    _tipShown = true;
-    popup.ShowAt(this.PointToScreen(new Point(_hoverPoint.X, _hoverPoint.Y + ToolTip.CursorOffset)), ToolTip.MeasureTip(backend, text));
-
-    _tipAutoPopPhase = true;
-    timer.Interval = 5000; // the ToolTip component's auto-pop delay
-    timer.Start();
-  }
-
-  /// <summary>Creates the tip delay timer on first use.</summary>
-  private Timer EnsureTipTimer() {
-    var timer = _tipTimer;
-    if (timer is not null)
-      return timer;
-
-    timer = new(this.Backend!);
-    timer.Tick += this.OnTipTimerTick;
-    return _tipTimer = timer;
-  }
-
-  /// <summary>Creates the tip popup on first use, painting through the shared
-  /// <see cref="ToolTip"/> renderer.</summary>
-  private IPopupPeer EnsureTipPopup(IPlatformBackend backend) {
-    var popup = _tipPopup;
-    if (popup is not null)
-      return popup;
-
-    popup = backend.CreatePopup(this.OwnerWindowPeer);
-
-    // Passive, exactly like ToolTip's own surface: a tip that grabbed would eat the next click
-    // on the grid underneath it.
-    popup.LightDismiss = false;
-    popup.Paint += (_, e) => ToolTip.PaintTip(e.Graphics, this.Theme, _tipText);
-    popup.Dismissed += (_, _) => _tipShown = false;
-    return _tipPopup = popup;
-  }
+  private void HideCellToolTip() => _tip?.Hide();
 
   // --- Clipboard ---------------------------------------------------------------------------------
 
