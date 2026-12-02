@@ -953,7 +953,7 @@ Inherits `OwnerDrawnControl`.
 | `ColumnHeaderHeight` | `int ColumnHeaderHeight { get; set; }` | The pixel height of the column-header row. Defaults to `RowHeight`. |
 | `Columns` | `IList<DataGridViewColumn> Columns { get; }` | The columns shown. Mutate then call `Invalidate` to repaint. |
 | `CurrentColumnIndex` | `int CurrentColumnIndex { get; set; }` | The column index keyboard activation (Space/Enter) targets; follows the last clicked cell. |
-| `DataSource` | `IEnumerable DataSource { set; }` | Replaces the rows from any sequence (one-way binding convenience). |
+| `DataSource` | `IEnumerable DataSource { get; set; }` | Replaces the rows from any sequence (one-way binding convenience); reads back the sequence last assigned, or `null`. |
 | `EditMode` | `DataGridViewEditMode EditMode { get; set; }` | How cells enter edit mode. Defaults to `EditOnKeystrokeOrF2`. |
 | `EditingControl` | `Control EditingControl { get; }` | The hosted editor control while a `Text`, `MaskedText`, `NumericUpDown` or `DomainUpDown` cell is in edit mode, or `null` (popup- and dialog-based kinds host no child control). |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
@@ -1598,8 +1598,9 @@ Inherits `CommonDialog`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `FolderBrowserDialog` | `FolderBrowserDialog()` | Creates a dialog bound to whatever backend the application runs on. |
+| `Description` | `string Description { get; set; }` | What the user is asked to pick. The platform folder pickers have no separate description line, so it is shown as the title whenever `Title` is empty. |
 | `SelectedPath` | `string SelectedPath { get; set; }` | The chosen directory after OK; pre-selects the dialog's start location before. |
-| `Title` | `string Title { get; set; }` | The title-bar caption; empty picks the platform default. |
+| `Title` | `string Title { get; set; }` | The title-bar caption; empty falls back to `Description`, then the platform default. |
 
 #### `FolderPicker`
 
@@ -3237,6 +3238,7 @@ Implements `IEnumerable`, `IEnumerable<RibbonGroup>`, `IReadOnlyCollection<Ribbo
 | `Clear` | `void Clear()` | Removes every group. |
 | `GetEnumerator` | `IEnumerator<RibbonGroup> GetEnumerator()` |  |
 | `IndexOf` | `int IndexOf(RibbonGroup group)` | The index of the group, or -1 when it is not part of this tab. |
+| `Insert` | `void Insert(int index, RibbonGroup group)` | Inserts a group at `index` (0 to `Count`). |
 | `Remove` | `bool Remove(RibbonGroup group)` | Removes a group; returns whether it was present. |
 
 #### `RibbonHostItem`
@@ -3334,6 +3336,7 @@ Implements `IEnumerable`, `IEnumerable<RibbonTab>`, `IReadOnlyCollection<RibbonT
 | `Clear` | `void Clear()` | Removes every tab. |
 | `GetEnumerator` | `IEnumerator<RibbonTab> GetEnumerator()` |  |
 | `IndexOf` | `int IndexOf(RibbonTab tab)` | The index of the tab, or -1 when it is not part of this ribbon. |
+| `Insert` | `void Insert(int index, RibbonTab tab)` | Inserts a tab at `index` (0 to `Count`), for example a contextual tab; the selected tab stays selected, and an empty ribbon selects the new one. |
 | `Remove` | `bool Remove(RibbonTab tab)` | Removes a tab; returns whether it was present. |
 
 #### `RibbonToggleButton`

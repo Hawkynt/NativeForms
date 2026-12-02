@@ -179,4 +179,24 @@ internal sealed class DataGridViewTests {
 
     Assert.That(g.TextDraws.Select(d => d.Font.SizeInPoints), Has.All.EqualTo(17f));
   }
+
+  [Test]
+  public void DataSource_reads_back_the_assigned_sequence() {
+    var grid = new DataGridView();
+    var rows = new List<string> { "a", "b" };
+
+    Assert.That(grid.DataSource, Is.Null, "initially");
+
+    grid.DataSource = rows;
+    Assert.Multiple(() => {
+      Assert.That(grid.DataSource, Is.SameAs(rows));
+      Assert.That(grid.Items, Has.Count.EqualTo(2));
+    });
+
+    grid.DataSource = null;
+    Assert.Multiple(() => {
+      Assert.That(grid.DataSource, Is.Null, "after null");
+      Assert.That(grid.Items, Is.Empty);
+    });
+  }
 }

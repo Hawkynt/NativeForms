@@ -95,7 +95,7 @@ ribbon.PreferredHeightChanged += (_, _) => LayoutContentBelow(ribbon.Bottom);
 | `QuickAccessItems` | `RibbonQuickAccessCollection` | empty | Icon-only `RibbonButton` commands painted at the right of the tab strip, reachable from any tab. Each button's `Click`/`Command`, `Enabled` and icon behave as anywhere else; the tabs are clipped so they never run under the toolbar. |
 | `SelectedIndex` | `int` | `-1` | Index of the selected tab, `-1` while there are no tabs. Out-of-range values coerce to `-1`. |
 | `SelectedTab` | `RibbonTab?` | `null` | The selected tab; setting selects by `IndexOf`. |
-| `Tabs` | `RibbonTabCollection` | empty | The tabs, left to right. The first tab added becomes the selected one. |
+| `Tabs` | `RibbonTabCollection` | empty | The tabs, left to right. The first tab added becomes the selected one; `Insert(index, tab)` places one (e.g. a contextual tab) at a position and keeps the selected tab selected. |
 | `TabStripHeight` | `int` (get) | theme row height + 4 | Pixel height of the tab strip. |
 
 ### Ribbon events
@@ -110,7 +110,7 @@ ribbon.PreferredHeightChanged += (_, _) => LayoutContentBelow(ribbon.Bottom);
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Groups` | `RibbonGroupCollection` | empty | The groups shown while this tab is selected, left to right. |
+| `Groups` | `RibbonGroupCollection` | empty | The groups shown while this tab is selected, left to right; `Insert(index, group)` places one at a position. |
 | `Tag` | `object?` | `null` | Caller-owned data; the toolkit never reads it. |
 | `Text` | `string` | `""` | The caption in the tab strip. |
 

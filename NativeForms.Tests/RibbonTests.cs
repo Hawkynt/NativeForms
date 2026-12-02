@@ -950,4 +950,108 @@ internal sealed class RibbonTests {
 
     Assert.That(announced, Is.Zero);
   }
+
+  // --- Insert at a position (#65) ------------------------------------------------------------
+
+  [Test]
+  public void Inserting_a_tab_before_the_selected_one_keeps_that_tab_selected() {
+    var ribbon = new Ribbon();
+    var a = new RibbonTab("A");
+    var b = new RibbonTab("B");
+    var c = new RibbonTab("C");
+    ribbon.Tabs.AddRange(a, b);
+    ribbon.SelectedTab = b;
+    var changes = 0;
+    ribbon.SelectedIndexChanged += (_, _) => ++changes;
+
+    ribbon.Tabs.Insert(0, c);
+
+    Assert.Multiple(() => {
+      Assert.That(ribbon.Tabs, Is.EqualTo(new[] { c, a, b }));
+      Assert.That(ribbon.SelectedTab, Is.SameAs(b));
+      Assert.That(ribbon.SelectedIndex, Is.EqualTo(2));
+      Assert.That(changes, Is.Zero);
+      Assert.That(c.Owner, Is.SameAs(ribbon));
+    });
+  }
+
+  [Test]
+  public void Inserting_a_tab_after_the_selected_one_leaves_the_index_alone() {
+    var ribbon = new Ribbon();
+    var a = new RibbonTab("A");
+    var b = new RibbonTab("B");
+    var c = new RibbonTab("C");
+    ribbon.Tabs.AddRange(a, b);
+
+    ribbon.Tabs.Insert(2, c);
+
+    Assert.Multiple(() => {
+      Assert.That(ribbon.Tabs, Is.EqualTo(new[] { a, b, c }));
+      Assert.That(ribbon.SelectedTab, Is.SameAs(a));
+    });
+  }
+
+  [Test]
+  public void Inserting_into_an_empty_ribbon_selects_the_tab() {
+    var ribbon = new Ribbon();
+    var a = new RibbonTab("A");
+
+    ribbon.Tabs.Insert(0, a);
+
+    Assert.That(ribbon.SelectedTab, Is.SameAs(a));
+  }
+
+  [TestCase(-1)]
+  [TestCase(3)]
+  public void Inserting_a_tab_outside_zero_to_count_throws(int index) {
+    var ribbon = new Ribbon();
+    ribbon.Tabs.AddRange(new RibbonTab("A"), new RibbonTab("B"));
+    var c = new RibbonTab("C");
+
+    Assert.Throws<ArgumentOutOfRangeException>(() => ribbon.Tabs.Insert(index, c));
+    Assert.Multiple(() => {
+      Assert.That(ribbon.Tabs, Has.Count.EqualTo(2));
+      Assert.That(c.Owner, Is.Null);
+    });
+  }
+
+  [Test]
+  public void Inserting_null_throws() {
+    var ribbon = new Ribbon();
+    var tab = new RibbonTab("A");
+    Assert.Multiple(() => {
+      Assert.Throws<ArgumentNullException>(() => ribbon.Tabs.Insert(0, null!));
+      Assert.Throws<ArgumentNullException>(() => tab.Groups.Insert(0, null!));
+    });
+  }
+
+  [Test]
+  public void Inserting_a_group_places_it_at_the_index() {
+    var tab = new RibbonTab("A");
+    var first = new RibbonGroup("First");
+    var last = new RibbonGroup("Last");
+    var middle = new RibbonGroup("Middle");
+    tab.Groups.AddRange(first, last);
+
+    tab.Groups.Insert(1, middle);
+
+    Assert.Multiple(() => {
+      Assert.That(tab.Groups, Is.EqualTo(new[] { first, middle, last }));
+      Assert.That(middle.Owner, Is.SameAs(tab));
+    });
+  }
+
+  [TestCase(-1)]
+  [TestCase(2)]
+  public void Inserting_a_group_outside_zero_to_count_throws(int index) {
+    var tab = new RibbonTab("A");
+    tab.Groups.Add(new RibbonGroup("First"));
+    var group = new RibbonGroup("G");
+
+    Assert.Throws<ArgumentOutOfRangeException>(() => tab.Groups.Insert(index, group));
+    Assert.Multiple(() => {
+      Assert.That(tab.Groups, Has.Count.EqualTo(1));
+      Assert.That(group.Owner, Is.Null);
+    });
+  }
 }

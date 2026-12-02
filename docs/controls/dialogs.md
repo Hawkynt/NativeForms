@@ -45,7 +45,7 @@ The verdict a dialog returns. The numeric values match both `System.Windows.Form
 
 ## FolderBrowserDialog
 
-`SelectedPath` (default `""`) seeds the initial location and carries the chosen directory after `DialogResult.OK`; `Title` as above. Cancel keeps the previous path.
+`SelectedPath` (default `""`) seeds the initial location and carries the chosen directory after `DialogResult.OK`; `Title` as above. `Description` (default `""`) says what to pick; the platform folder pickers have no separate description line, so it becomes the title while `Title` is empty. Cancel keeps the previous path.
 
 ## ColorDialog / FontDialog
 

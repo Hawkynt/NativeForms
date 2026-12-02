@@ -60,7 +60,7 @@ Inherits the common members of [`Control`](control.md).
 | `ColumnHeaderHeight` | `int` | `RetrieveVirtualRow` | `event EventHandler<RetrieveVirtualRowEventArgs>` | — | Fetches the row item at an index while `VirtualMode` is on. Called once per visible row per paint. |
 | `Columns` | `IList<DataGridViewColumn>` | empty | The columns shown. Mutate, then call `Invalidate()` to repaint. |
 | `CurrentColumnIndex` | `int` | `0` | The column keyboard activation (Space/Enter) and F2 target; follows the last clicked cell. |
-| `DataSource` | `IEnumerable?` (set) | — | Clears `Items` and copies the sequence in (one-way snapshot, not a live view). |
+| `DataSource` | `IEnumerable?` | `null` | Clears `Items` and copies the sequence in (one-way snapshot, not a live view); reads back the sequence last assigned. |
 | `EditingControl` | `Control?` (get) | `null` | The hosted editor while a `Text`/`MaskedText`/`NumericUpDown`/`TimePicker`/`DomainUpDown` cell edits; popup and dialog kinds host no child control. |
 | `EditMode` | `DataGridViewEditMode` | `EditOnKeystrokeOrF2` | How cells enter edit mode: keystroke/F2/double-click (default), `EditOnEnter` (a cell edits as soon as it becomes current), or `EditProgrammatically` (only `BeginEdit`). |
 | `FullRowTextSelector` | `Func<object?, string?>?` | `null` | Merges a row into one full-width cell: a non-`null` result paints that text across every column (a group/separator row), skipped by selection, navigation and editing. |
@@ -280,8 +280,8 @@ approximated from the default `RowHeight`.
 ### Binding and the model-index contract
 
 Rows are plain objects in an `ObservableList<object?>`; mutations repaint, clamp selection and
-scroll, re-sort lazily and commit-or-cancel an edit whose row vanished. `DataSource` is a set-only
-snapshot. Binding is one-way for display — the write path is explicit, through the column setters
+scroll, re-sort lazily and commit-or-cancel an edit whose row vanished. `DataSource` is a one-way
+snapshot (the getter returns the assigned sequence, not the rows). Binding is one-way for display — the write path is explicit, through the column setters
 (`TextSetter`, `CheckedSetter`, `ValueSetter`, `NumberSetter`, `DateSetter`). Everything public
 speaks model indices: `SelectedRowIndex`, all cell events and `BeginEdit`/`GetCellBounds` refer to
 `Items`/`Columns` positions, unaffected by sorting or column reorder. Only `TopRow` is a display

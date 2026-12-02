@@ -190,4 +190,31 @@ internal sealed class DialogTests {
       Assert.Throws<InvalidOperationException>(() => new FontDialog().ShowDialog());
     });
   }
+
+  [Test]
+  public void Folder_browser_shows_the_description_as_title_when_no_title_is_set() {
+    var backend = new HeadlessBackend { FileDialogResult = ["/x"] };
+    var dialog = new FolderBrowserDialog(backend) { Description = "Pick the export folder" };
+
+    dialog.ShowDialog();
+
+    Assert.That(backend.LastFileDialog!.Value.Title, Is.EqualTo("Pick the export folder"));
+  }
+
+  [Test]
+  public void Folder_browser_title_wins_over_the_description() {
+    var backend = new HeadlessBackend { FileDialogResult = ["/x"] };
+    var dialog = new FolderBrowserDialog(backend) { Title = "Export", Description = "Pick the export folder" };
+
+    dialog.ShowDialog();
+
+    Assert.Multiple(() => {
+      Assert.That(backend.LastFileDialog!.Value.Title, Is.EqualTo("Export"));
+      Assert.That(dialog.Description, Is.EqualTo("Pick the export folder"));
+    });
+  }
+
+  [Test]
+  public void Folder_browser_description_defaults_to_empty()
+      => Assert.That(new FolderBrowserDialog().Description, Is.Empty);
 }
