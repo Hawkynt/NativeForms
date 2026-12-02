@@ -998,6 +998,29 @@ public class DataGridView : OwnerDrawnControl {
     this.OnColumnFilterChanged(new(-1, _columns.IndexOf(column)));
   }
 
+  /// <summary>
+  /// Raised for a mouse press on a column header cell — any button — before the grid acts on it (a
+  /// left press then sorts an <see cref="DataGridViewColumnSortMode.Automatic"/> column). To replace
+  /// the built-in sort, make the column <see cref="DataGridViewColumnSortMode.NotSortable"/> and sort
+  /// here. A press on a column divider (a resize) or on the filter funnel
+  /// (<see cref="FilterButtonClick"/>) is not a header click.
+  /// </summary>
+  public event EventHandler<DataGridViewCellMouseEventArgs>? ColumnHeaderMouseClick;
+
+  /// <summary>Raises <see cref="ColumnHeaderMouseClick"/>.</summary>
+  protected virtual void OnColumnHeaderMouseClick(DataGridViewCellMouseEventArgs e) => this.ColumnHeaderMouseClick?.Invoke(this, e);
+
+  /// <summary>
+  /// Raised for a left press on a column header's filter funnel (<see cref="AllowUserToFilterColumns"/>),
+  /// before the built-in filter menu opens. Set <see cref="DataGridViewFilterButtonClickEventArgs.Cancel"/>
+  /// to open an application filter UI instead, anchored at
+  /// <see cref="DataGridViewFilterButtonClickEventArgs.HeaderBounds"/>.
+  /// </summary>
+  public event EventHandler<DataGridViewFilterButtonClickEventArgs>? FilterButtonClick;
+
+  /// <summary>Raises <see cref="FilterButtonClick"/>.</summary>
+  protected virtual void OnFilterButtonClick(DataGridViewFilterButtonClickEventArgs e) => this.FilterButtonClick?.Invoke(this, e);
+
   /// <summary>Raised after a column's filter changed, whether from the menu or from code.</summary>
   public event EventHandler<DataGridViewCellEventArgs>? ColumnFilterChanged;
 
@@ -1592,8 +1615,13 @@ public class DataGridView : OwnerDrawnControl {
   protected override void OnMouseDown(MouseEventArgs e) {
     this.Focus();
     this.HideCellToolTip();
-    if (e.Button != MouseButtons.Left)
+    if (e.Button != MouseButtons.Left) {
+      // Other buttons only report a header press — a column menu is the usual answer to it.
+      if (e.Y < this.HeaderHeight && this.HitTestColumnDivider(e.X) < 0 && this.HitTestColumn(e.X, out var left) is var column and >= 0)
+        this.OnColumnHeaderMouseClick(new(column, -1, e.X - left, e.Y, e.Button, e.Modifiers));
+
       return;
+    }
 
     // A press inside a scrollbar strip scrolls without touching selection — or the active edit,
     // whose scroll-out commit the strips share with the wheel.
@@ -1607,7 +1635,7 @@ public class DataGridView : OwnerDrawnControl {
       return;
 
     if (e.Y < this.HeaderHeight) {
-      this.HandleHeaderMouseDown(e.X);
+      this.HandleHeaderMouseDown(e);
       return;
     }
 
@@ -1639,7 +1667,8 @@ public class DataGridView : OwnerDrawnControl {
       this.BeginEdit(rowIndex, columnIndex); // the cell became current, so it edits
   }
 
-  private void HandleHeaderMouseDown(int x) {
+  private void HandleHeaderMouseDown(MouseEventArgs e) {
+    var x = e.X;
     var divider = this.HitTestColumnDivider(x);
     if (divider >= 0 && this.CanUserResizeColumn(_columns[divider])) {
       _resizeColumnIndex = divider;
@@ -1655,9 +1684,16 @@ public class DataGridView : OwnerDrawnControl {
     // The funnel owns its corner of the header: a press there opens the filter rather than
     // sorting, which is what every grid that carries one does.
     if (this.AllowUserToFilterColumns && x >= columnLeft + _columns[columnIndex].Width - _FilterZoneWidth) {
-      this.OpenColumnFilterMenu(columnIndex, columnLeft);
+      var args = new DataGridViewFilterButtonClickEventArgs(
+          _columns[columnIndex], columnIndex, new(columnLeft, 0, _columns[columnIndex].Width, this.HeaderHeight));
+      this.OnFilterButtonClick(args);
+      if (!args.Cancel)
+        this.OpenColumnFilterMenu(columnIndex, columnLeft);
+
       return;
     }
+
+    this.OnColumnHeaderMouseClick(new(columnIndex, -1, x - columnLeft, e.Y, e.Button, e.Modifiers));
 
     if (this.AllowUserToOrderColumns)
       _dragColumnIndex = columnIndex; // armed; a later move past a neighbor reorders

@@ -52,6 +52,7 @@ Inherits the common members of [`Control`](control.md).
 | `AllowUserToFilterColumns` | `bool` | `false` | Whether each header shows a filter funnel that opens the column's distinct values as a searchable, checkable menu. |
 | `AllowUserToResizeColumns` | `bool` | `true` | Whether dragging a column divider in the header resizes that column (±3 px grab zone). |
 | `ColumnFilterChanged` | event | Raised after a column's filter changed, from the menu or from `SetColumnFilter`; `ColumnIndex` names the column. |
+| `FilterButtonClick` | event | Raised for a left press on a header funnel before the built-in menu opens; carries `Column`, `ColumnIndex` and `HeaderBounds` (client coordinates). Set `Cancel` to show your own filter UI instead. |
 | `CreateColumnFilterMenu(DataGridViewColumn)` | method | Builds the searchable filter menu for a column — open it from your own gesture instead of the header funnel. |
 | `GetFilterValues(DataGridViewColumn)` | method | The column's distinct display values in first-seen order, computed over the rows the *other* columns' filters still admit. |
 | `SetColumnFilter(DataGridViewColumn, IReadOnlyCollection<string>?)` | method | Applies a column's accepted display values (`null` clears the filter) and re-lays out. |
@@ -296,6 +297,12 @@ keep model order. The map is rebuilt lazily after item changes, before the next 
 via `SortComparison` when set, else via the `ValueSelector` values (`IComparable` when both sides
 are the same type, ordinal strings otherwise). `Sort(null, SortOrder.None)` restores `Items` order.
 
+`ColumnHeaderMouseClick` reports every press on a header cell — any button, with the column index,
+`RowIndex` -1 and the point relative to the cell — before the grid sorts. To replace the built-in sort,
+leave the column `NotSortable` and call `Sort` (or anything else) from the handler; a right press is
+where a column menu goes. Presses on a column divider (resizing) and on the filter funnel are not
+header clicks.
+
 ### Selection
 
 Full-row: a click below the header selects (clicks inside the header sort/resize/reorder instead),
@@ -389,6 +396,10 @@ which is the point of building type-to-filter into the menu engine rather than i
 of four values needs no search box and a column of four hundred is unusable without one, and the same
 menu serves both. The rest of the header keeps its click, so filtering never costs the column its sort.
 
+`FilterButtonClick` fires before that menu opens. Setting `Cancel` keeps the built-in menu closed so
+an application can open its own (value check boxes plus text or number conditions, say) at the event's
+`HeaderBounds`, and apply the outcome with `SetColumnFilter`.
+
 A column's filter is a set of accepted *display* values (`Filter`, or `SetColumnFilter`), so it
 round-trips through a saved layout and matches what the menu offers. Filters on several columns all
 apply, and a filtered row is hidden exactly as `RowHiddenSelector` hides one — it takes no selection,
@@ -480,8 +491,9 @@ data model is deliberately different, in service of trim-safety and constant mem
   `EditingControl` property.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
-- **Cell clicks land on mouse-down**, not mouse-up: selection, `CellClick` and `CellContentClick`
-  fire on the press.
+- **Cell clicks land on mouse-down**, not mouse-up: selection, `CellClick`, `CellContentClick` and
+  `ColumnHeaderMouseClick` fire on the press. `FilterButtonClick` has no WinForms counterpart (WinForms
+  headers carry no filter).
 - **Naming**: `GetCellBounds` (WinForms: `GetCellDisplayRectangle`), `TopRow` (WinForms:
   `FirstDisplayedScrollingRowIndex`), `ShowColumnHeaders`/`ShowRowHeaders` (WinForms:
   `ColumnHeadersVisible`/`RowHeadersVisible`); all cell events carry model indices.
