@@ -46,6 +46,7 @@ Inherits the common members of [`Control`](control.md).
 | `Nodes` | `TreeNodeCollection` | empty | The root nodes. Mutating any level of the hierarchy re-flattens and repaints. |
 | `SelectedNode` | `TreeNode?` | `null` | The selected node. Setting it runs the vetoable `BeforeSelect`, scrolls the node into view and raises `AfterSelect`; setting `null` clears silently (no events); a node attached to a different tree throws `ArgumentException`. |
 | `ShowDragImage` | `bool` | `true` | Whether a drag carries a translucent image of the dragged node (icon + label) under the pointer; `false` gives a marker-only drag. |
+| `ShowNodeToolTips` | `bool` | `false` | Whether a node's `ToolTipText` pops up while the pointer rests on it — 500 ms to show, 5 s to auto-pop, hidden on leave, press, wheel or a move to another node (the `ToolTip` component's delays and look). |
 | `ShowLines` | `bool` | `true` | Whether connector lines are drawn between nodes. |
 | `ShowPlusMinus` | `bool` | `true` | Whether expand/collapse glyphs are drawn for parent nodes. |
 | `ShowRootLines` | `bool` | `true` | Whether root nodes get their own glyph/line cell. When `false`, everything shifts one indent level left and roots lose their glyphs. |
@@ -85,7 +86,9 @@ Constructors: `TreeNode()`, `TreeNode(string text)`.
 
 | Member | Type | Default | Description |
 |---|---|---|---|
+| `BackColor` | `Color` | `Color.Empty` | Fill behind the node's label (the label area, not the whole row); `Color.Empty` for none. A selected node shows the selection colours instead. |
 | `Checked` | `bool` | `false` | The check state. Changing it raises `AfterCheck` on an attached control. |
+| `ForeColor` | `Color` | `Color.Empty` | The label's text colour; `Color.Empty` uses the tree's `ForeColor`. A selected node shows the selection colours instead. |
 | `ImageIndex` | `int` | `-1` | The image-list index of the node's icon, or `-1` for none. |
 | `ImageKey` | `string?` | `null` | The image-list key of the node's icon — the string alternative to `ImageIndex` (index wins when both are set). |
 | `IsExpanded` | `bool` (get) | `false` | Whether the node's children are currently shown. |
@@ -96,6 +99,7 @@ Constructors: `TreeNode()`, `TreeNode(string text)`.
 | `SelectedImageKey` | `string?` | `null` | The keyed alternative to `SelectedImageIndex`. |
 | `Tag` | `object?` | `null` | Arbitrary caller data. |
 | `Text` | `string` | `""` | The node's label. |
+| `ToolTipText` | `string` | `""` | The node's tip, shown while `ShowNodeToolTips` is on; empty shows none, `null` becomes `""`. |
 | `TreeView` | `TreeView?` (get) | `null` | The tree this node is attached to; `null` while detached. |
 
 | Method | Description |
@@ -115,6 +119,9 @@ it first. Every structural change re-parents the affected subtree and, if a cont
 re-flattens and repaints; removing the subtree holding the selected node clears the selection.
 
 ## Notes
+
+- **Per-node colours and tips cost nothing until used.** `ForeColor`, `BackColor` and `ToolTipText` share one holder a node allocates on its first assignment, so a plain node carries a single null reference for all three. They are honoured by `TreeView`; `TreeListView` paints its rows itself and ignores them for now.
+- **Keys.** `KeyDown`/`KeyPress`/`KeyUp` fire before the tree's own navigation (see [control.md](control.md)), so a handler can claim F2, Delete or F12 with `Handled`.
 
 **Virtualization.** The expanded part of the tree is flattened into a visible-row list, lazily:
 structural changes only mark it dirty and the next access rebuilds it. Painting walks only the rows

@@ -481,7 +481,8 @@ strategy (may differ per platform; note exceptions inline).
       reorder/reparent (`AllowReorder`, `ItemDrag`/`NodeDragOver`/`NodeDrop`, above/onto/below
       insertion marker, translucent drag image `ShowDragImage`, own-subtree guard, hover auto-expand),
       lazy child population on first expand via a per-node delegate (`SetChildLoader`, virtual trees),
-      `GetNodeAt` client hit-testing (so a drop target resolves the node under the pointer) done;
+      `GetNodeAt` client hit-testing (so a drop target resolves the node under the pointer), per-node
+      `ForeColor`/`BackColor` and `ToolTipText` with `ShowNodeToolTips` (#67) done;
       label editing (TextBox overlay) and state images pending
 - [~] `TreeListView` (owner) — TreeView × ListView-Details hybrid done: hierarchy in the first
       column + selector-driven sub-item columns (`TreeListViewColumn`), shared engine pieces

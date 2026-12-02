@@ -4293,7 +4293,9 @@ A single node in a `TreeView` or `TreeListView`: a label, optional icons and che
 | --- | --- | --- |
 | `TreeNode` | `TreeNode()` | Creates a node with an empty label. |
 | `TreeNode` | `TreeNode(string text)` | Creates a node with the given label. |
+| `BackColor` | `Color BackColor { get; set; }` | The fill behind the label, or `Empty` (the default) for none. A selected node paints in the selection colours instead. |
 | `Checked` | `bool Checked { get; set; }` | Whether the node's check box is ticked. On an attached control changing it raises the cancelable `BeforeCheck` first — a veto keeps the current state — and `AfterCheck` afterwards; detached nodes just flip the state. |
+| `ForeColor` | `Color ForeColor { get; set; }` | The label's text colour, or `Empty` (the default) for the tree's `ForeColor`. A selected node paints in the selection colours instead. |
 | `ImageIndex` | `int ImageIndex { get; set; }` | The image-list index of the node's icon, or -1 for none. |
 | `ImageKey` | `string ImageKey { get; set; }` | The key of the node's icon in the owning tree's `ImageList`, used when `ImageIndex` is unset (< 0). The index takes precedence when both are set. |
 | `IsExpanded` | `bool IsExpanded { get; }` | Whether the node's children are currently shown. |
@@ -4304,6 +4306,7 @@ A single node in a `TreeView` or `TreeListView`: a label, optional icons and che
 | `SelectedImageKey` | `string SelectedImageKey { get; set; }` | The key of the icon shown while selected, used when `SelectedImageIndex` is unset (< 0). The index takes precedence when both are set. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary caller data associated with the node. |
 | `Text` | `string Text { get; set; }` | The node's label. |
+| `ToolTipText` | `string ToolTipText { get; set; }` | The tip shown while the pointer rests on the node, when the tree's `ShowNodeToolTips` is on. Empty (the default) shows none; `null` is normalized to empty. |
 | `TreeView` | `TreeView TreeView { get; }` | The tree this node is attached to, or `null` while detached. |
 | `Collapse` | `void Collapse()` | Hides the node's children. On an attached control this raises `BeforeCollapse` (cancelable) and `AfterCollapse`; detached nodes just flip the state. When the selected node vanishes under the collapsing one, the selection moves up to this node. |
 | `Collapse` | `void Collapse(bool ignoreChildren)` | Hides the node's children like `Collapse`; when `ignoreChildren` is `false` every descendant collapses first, so re-expanding the node reveals a fully folded subtree. |
@@ -4368,6 +4371,7 @@ Inherits `OwnerDrawnControl`.
 | `SelectedNode` | `TreeNode SelectedNode { get; set; }` | The selected node, or `null`. Setting it scrolls the node into view. |
 | `ShowDragImage` | `bool ShowDragImage { get; set; }` | Whether a drag carries a translucent image of the dragged node (its icon and label) under the pointer, MWTreeView-style. On by default; set to `false` for a marker-only drag. |
 | `ShowLines` | `bool ShowLines { get; set; }` | Whether connector lines are drawn between nodes. Defaults to `true`. |
+| `ShowNodeToolTips` | `bool ShowNodeToolTips { get; set; }` | Whether a node's `ToolTipText` pops up while the pointer rests on it, with the `ToolTip` component's delays. Off by default, as in Windows Forms. |
 | `ShowPlusMinus` | `bool ShowPlusMinus { get; set; }` | Whether expand/collapse glyphs are drawn for parent nodes. Defaults to `true`. |
 | `ShowRootLines` | `bool ShowRootLines { get; set; }` | Whether root nodes get their own glyph/line cell. When `false`, everything shifts one indent level left and roots lose their glyphs. Defaults to `true`. |
 | `TopIndex` | `int TopIndex { get; }` | The index of the first visible row in the flattened tree (scroll position). |
