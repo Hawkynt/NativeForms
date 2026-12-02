@@ -101,6 +101,7 @@ public abstract class OwnerDrawnControl : Control {
 
     this.Theme = backend.Theme;
     this.OnThemeChanged();
+    this.GrowToContentHeight();
     this.Invalidate();
   }
 
@@ -111,7 +112,31 @@ public abstract class OwnerDrawnControl : Control {
   private protected virtual void OnThemeChanged() { }
 
   /// <summary>Repaints when the effective font, colors or padding change — set directly or inherited.</summary>
-  private protected override void OnAppearanceChanged() => this.Invalidate();
+  private protected override void OnAppearanceChanged() {
+    this.GrowToContentHeight();
+    this.Invalidate();
+  }
+
+  /// <summary>
+  /// The height this control needs to show its content in the current font and theme — a strip's
+  /// row of items, a combo's text line — or 0 for a control that takes whatever height it is given.
+  /// Only asked while realized, when text can be measured.
+  /// </summary>
+  private protected virtual int MinimumContentHeight => 0;
+
+  /// <summary>
+  /// A realized control shorter than its <see cref="MinimumContentHeight"/> — never sized, or docked with a
+  /// zero height — grows to it, as Windows Forms' fixed-height and auto-sized controls do; a taller
+  /// height is the caller's choice and stays. Runs on realization, theme and font changes.
+  /// </summary>
+  private void GrowToContentHeight() {
+    if (this.Backend is null)
+      return;
+
+    var height = this.MinimumContentHeight;
+    if (this.Height < height)
+      this.Height = height;
+  }
 
   /// <summary>Mirrors the canvas's pointer moves for components (tool tips) that observe a control
   /// without subclassing it. Raised after the control's own <see cref="OnMouseMove"/>.</summary>
@@ -124,6 +149,7 @@ public abstract class OwnerDrawnControl : Control {
   internal event EventHandler<MouseEventArgs>? CanvasMouseDown;
 
   private protected override void OnRealized(IControlPeer peer) {
+    this.GrowToContentHeight();
     if (peer is not ICanvasPeer canvas)
       return;
 

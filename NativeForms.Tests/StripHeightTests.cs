@@ -1,0 +1,80 @@
+using System.Drawing;
+using Hawkynt.NativeForms;
+using Hawkynt.NativeForms.Tests.Fakes;
+
+namespace Hawkynt.NativeForms.Tests;
+
+/// <summary>
+/// A tool, menu or status strip docked without a height used to stay 0 px tall and show nothing.
+/// Each now starts at its Windows Forms <see cref="Control.DefaultSize"/> and, once realized, grows
+/// to the height its items need (headless text line: 16 px).
+/// </summary>
+[TestFixture]
+internal sealed class StripHeightTests {
+  private static T Docked<T>(T strip, DockStyle dock = DockStyle.Top) where T : Control {
+    var form = new Form { Bounds = new(0, 0, 400, 300) };
+    var panel = new Panel { Dock = DockStyle.Fill };
+    strip.Dock = dock;
+    panel.Controls.Add(strip);
+    form.Controls.Add(panel);
+    Application.Run(form, new HeadlessBackend());
+    return strip;
+  }
+
+  private static ToolStrip Tools() {
+    var strip = new ToolStrip();
+    strip.Items.Add(new ToolStripButton("Run"));
+    strip.Items.Add(new ToolStripButton("Stop"));
+    return strip;
+  }
+
+  [Test]
+  public void Strips_start_at_their_Windows_Forms_default_sizes() {
+    Assert.Multiple(() => {
+      Assert.That(new ToolStrip().Size, Is.EqualTo(new Size(100, 25)));
+      Assert.That(new MenuStrip().Size, Is.EqualTo(new Size(200, 24)));
+      Assert.That(new StatusStrip().Size, Is.EqualTo(new Size(200, 22)));
+    });
+  }
+
+  [Test]
+  public void A_tool_strip_docked_top_sizes_to_its_items() {
+    var strip = Docked(Tools());
+
+    Assert.That(strip.Bounds, Is.EqualTo(new Rectangle(0, 0, 400, 25)));
+  }
+
+  [Test]
+  public void A_menu_strip_docked_top_sizes_to_its_text_line()
+      => Assert.That(Docked(new MenuStrip()).Height, Is.EqualTo(24));
+
+  [Test]
+  public void A_status_strip_docked_bottom_sizes_to_its_panels()
+      => Assert.That(Docked(new StatusStrip(), DockStyle.Bottom).Height, Is.EqualTo(22));
+
+  [TestCase(0)]
+  [TestCase(1)]
+  [TestCase(24)]
+  public void A_tool_strip_shorter_than_its_items_grows(int height) {
+    var strip = Tools();
+    strip.Height = height;
+
+    Assert.That(Docked(strip).Height, Is.EqualTo(25));
+  }
+
+  [TestCase(25)]
+  [TestCase(40)]
+  public void A_taller_tool_strip_keeps_its_height(int height) {
+    var strip = Tools();
+    strip.Height = height;
+
+    Assert.That(Docked(strip).Height, Is.EqualTo(height));
+  }
+
+  [Test]
+  public void An_unrealized_strip_set_to_zero_stays_zero_until_shown() {
+    var strip = new ToolStrip { Height = 0 };
+
+    Assert.That(strip.Height, Is.Zero);
+  }
+}

@@ -73,6 +73,18 @@ public class ToolStrip : OwnerDrawnControl {
   /// <summary>Whether the bar currently needs the overflow chevron.</summary>
   public bool HasOverflow => this.FirstOverflowIndex() < this.Items.Count;
 
+  /// <summary>The Windows Forms default of 100×25.</summary>
+  protected override Size DefaultSize => new(100, 25);
+
+  /// <summary>One row of items: a 16 px icon or a text line, whichever is taller, plus the button
+  /// padding above and below and the bottom border.</summary>
+  private protected override int MinimumContentHeight {
+    get {
+      var line = this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0;
+      return Math.Max(IconSize, line) + (2 * ButtonPadding) + 1;
+    }
+  }
+
   private protected override void OnRealized(IControlPeer peer) {
     base.OnRealized(peer);
     _itemWidths = null; // measurements now come from the live backend

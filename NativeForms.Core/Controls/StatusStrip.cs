@@ -25,6 +25,13 @@ public class StatusStrip : OwnerDrawnControl {
     this.Items.Changed += (_, _) => this.Invalidate();
   }
 
+  /// <summary>The Windows Forms default of 200×22.</summary>
+  protected override Size DefaultSize => new(200, 22);
+
+  /// <summary>A 16 px icon or a text line, whichever is taller, plus the padding above and below.</summary>
+  private protected override int MinimumContentHeight
+      => Math.Max(IconSize, this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + 6;
+
   /// <summary>The panels. Mutating the collection (or any item in it) repaints the bar.</summary>
   public ToolStripItemCollection Items { get; }
 

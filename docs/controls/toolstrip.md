@@ -82,6 +82,8 @@ strip.Items.Add(new ToolStripControlHost(zoom) { HostWidth = 90 });
 
 ## Notes
 
+- **Height.** A new strip starts at its Windows Forms `DefaultSize` (100×25); once realized, a strip shorter than its content (a 16 px icon or a text line, whichever is taller, plus padding) grows to it — on realization, theme and font changes — so a strip docked without a height is visible. A taller height is kept.
+
 - **Click contract.** A press arms the item and paints the pressed fill; the click commits on mouse
   up **over the same item only** — releasing elsewhere cancels. Hover and pressed states use
   distinct theme fills; disabled items paint greyed text and never arm.
