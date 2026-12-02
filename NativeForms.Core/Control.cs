@@ -1131,6 +1131,24 @@ public abstract class Control {
   internal IWindowPeer? OwnerWindowPeer => this.FindForm()?.WindowPeer;
 
   /// <summary>
+  /// Creates a floating surface owned by this control's top-level window — the kind the toolkit's
+  /// own drop-downs, menus and tooltips use — for an application completion list, fly-out panel or
+  /// tip. Being owned, it stays with its form, does not grey the form out while it is up, and lands
+  /// where <see cref="IPopupPeer.ShowAt"/> puts it; with <see cref="IPopupPeer.LightDismiss"/> on (the
+  /// default) a click outside, a lost grab or Escape closes it and raises
+  /// <see cref="IPopupPeer.Dismissed"/>. Turn light dismiss off for a passive surface such as a tip.
+  /// The caller owns the surface: paint it through its <c>Paint</c> event and dispose it when done.
+  /// </summary>
+  /// <exception cref="InvalidOperationException">The control is not on a form that has been shown.</exception>
+  public IPopupPeer CreatePopup() {
+    var form = this.FindForm();
+    if (form?.WindowPeer is not { } owner || (_backend ?? form.Backend) is not { } backend)
+      throw new InvalidOperationException("The control must be on a form that has been shown before it can own a popup.");
+
+    return backend.CreatePopup(owner);
+  }
+
+  /// <summary>
   /// The peer's pointer events (and the size events), relayed to core listeners. Lazily allocated, so a control nothing
   /// ever hovers pays a single null reference rather than two delegate slots — the same shape the
   /// appearance state uses.
