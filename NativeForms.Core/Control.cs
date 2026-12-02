@@ -125,6 +125,16 @@ public abstract class Control {
     }
   } = string.Empty;
 
+  /// <summary>Starts the control at its <see cref="DefaultSize"/>, as Windows Forms does.</summary>
+  protected Control() => _bounds.Size = this.DefaultSize;
+
+  /// <summary>
+  /// The size a control has before anything sets one, as in Windows Forms (a <see cref="Label"/> is
+  /// 100×23); <see cref="Size.Empty"/> here. Read once, from the constructor, so an override must
+  /// return a constant and not touch the derived control's own fields.
+  /// </summary>
+  protected virtual Size DefaultSize => Size.Empty;
+
   /// <summary>Position and size relative to the parent's client area, in pixels.</summary>
   public Rectangle Bounds {
     get => _bounds;

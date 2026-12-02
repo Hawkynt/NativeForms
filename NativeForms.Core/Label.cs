@@ -25,6 +25,9 @@ public class Label : OwnerDrawnControl {
   /// <summary>Static text never takes keyboard focus (and so never joins the tab order).</summary>
   protected override bool Focusable => false;
 
+  /// <summary>The Windows Forms default of 100×23.</summary>
+  protected override Size DefaultSize => new(100, 23);
+
   /// <summary>
   /// When <see langword="true"/>, the label sizes itself to fit its content in the theme's default
   /// font. The size is computed through the backend's text measurement on realization and again on

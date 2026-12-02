@@ -380,6 +380,7 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `Label` (native, with an owner-drawn half for the case no platform static can express)
   - [x] Text
   - [x] `AutoSize` (canvas-free `IPlatformBackend.MeasureText`), `TextAlign`, `BorderStyle`
+  - [x] `DefaultSize` 100×23 (`Control.DefaultSize`, Windows Forms semantics), so a docked label is visible
         (Win32 style bit; GTK documented no-op), mnemonic rendering (`&x` underline, GTK `_x`
         translation)
   - [x] Mnemonic activation focuses the next control in tab order
@@ -535,7 +536,8 @@ strategy (may differ per platform; note exceptions inline).
       timer-driven autorepeat (shared `AutoRepeat` engine); commit points documented (no focus
       model yet)
 - [x] `HScrollBar`/`VScrollBar` (native, or owner-drawn — §12) — proportional thumb, channel paging, arrow autorepeat,
-      Win32 `Maximum − LargeChange + 1` semantics, `Scroll` vs `ValueChanged` split
+      Win32 `Maximum − LargeChange + 1` semantics, `Scroll` vs `ValueChanged` split, `DefaultSize`
+      17×80 / 80×17
   - [x] Unify the two internal scrollbar renderers (`Drawing.ScrollBarRenderer` used by
         `Panel.AutoScroll` vs the `ScrollBar` control's own) into one implementation. They were the same
         arithmetic under two names: a container's extent/viewport/offset triple converts exactly into the

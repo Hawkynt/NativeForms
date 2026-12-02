@@ -37,11 +37,12 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Bounds` | `Rectangle` | `(0, 0, 0, 0)` | Position and size relative to the parent's client area, in pixels |
+| `Bounds` | `Rectangle` | `(0, 0)` + `DefaultSize` | Position and size relative to the parent's client area, in pixels |
+| `DefaultSize` (protected virtual) | `Size` | `Size.Empty` | The size a new control starts at, read once from the constructor (Windows Forms semantics): `Label` 100×23, `VScrollBar` 17×80, `HScrollBar` 80×17. Override with a constant. |
 | `ContextMenuStrip` | `ContextMenuStrip?` | `null` | The context menu a right-click opens at the cursor. Wired through the owner-drawn mouse pipeline; native-widget controls need right-click peer events first (tracked in [../PRD.md](../PRD.md)) |
 | `Controls` | `ControlCollection` | empty | The child controls hosted by this control (allocated on first access) |
 | `Enabled` | `bool` | `true` | **Effective** the same way: `false` inside a disabled ancestor; the setter writes only the local flag |
-| `Location` / `Size` / `Left` / `Top` / `Width` / `Height` | — | zero | Views over the single `Bounds` field |
+| `Location` / `Size` / `Left` / `Top` / `Width` / `Height` | — | from `DefaultSize` | Views over the single `Bounds` field |
 | `Name` | `string` | `""` | Programmatic name — designer-style lookup data, never rendered. `null` resets to `""` |
 | `Parent` | `Control?` | `null` | The containing control; `null` for a top-level form. Set by `Controls.Add`/`Remove` |
 | `Tag` | `object?` | `null` | Arbitrary caller-owned data; the toolkit never reads it |
