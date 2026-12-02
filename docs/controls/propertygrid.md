@@ -191,7 +191,7 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 | `AllowNull` | `bool` | `false` | Whether an empty value is allowed (a null number, or the third state of a `TriState`). |
 | `Category` | `string` | `"Misc"` | The category header the row groups under. |
 | `Choices` | `IReadOnlyList<string>?` | `null` | Options for a `Choice` or `Flags` row. |
-| `Description` | `string?` | `null` | Shown in the description strip while the row is selected. |
+| `Description` | `string?` | `null` | Shown in the description strip while the row is selected, word-wrapped to its width. |
 | `Editor` | `PropertyGridEditor` | `Text` | Which editor the value cell uses. |
 | `Get` | `Func<string>` | (ctor) | Reads the current value as display text. |
 | `GridValues` | `IReadOnlyList<string>?` | `null` | The nine cell values of an `Align` row; `null` uses the `ContentAlignment` names. |
@@ -205,6 +205,7 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 - **Reflection-free by construction.** Rows are delegates; the generator resolves attributes from the Roslyn symbol model at compile time. Nothing in the running app touches `System.Reflection`, so the grid is trim- and NativeAOT-safe.
 - Category headers collapse on click. Rows are keyboard-navigable (arrows), and Enter or F2 activates the selected row's editor.
 - The splitter between the name and value columns is draggable.
+- **The description strip** has room for the selected row's name and two description lines in the grid's font, and is never shorter than 46 px scaled to the DPI. Descriptions word-wrap to the strip's width (explicit line breaks are kept) and lines that do not fit are left out whole rather than painted half-clipped. The wrapped lines are cached, so repainting allocates nothing.
 - A row whose `Set` is `null` renders in the disabled text colour and never opens an editor.
 - A `Number` row rejects unparseable input by keeping the previous value rather than throwing.
 - Colour, date and time rows **reuse the toolkit's own controls** rather than reimplementing pickers — one colour UI, one calendar, one clock across the library.

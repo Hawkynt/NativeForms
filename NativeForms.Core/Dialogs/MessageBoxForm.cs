@@ -105,27 +105,10 @@ internal sealed class MessageBoxForm : Form {
       this.CancelButton = _buttons[cancelIndex];
   }
 
-  /// <summary>Greedily word-wraps <paramref name="text"/> to <paramref name="maxWidth"/>, honoring any
-  /// explicit newlines, so a long message grows in height rather than off the screen's edge.</summary>
-  private static List<string> Wrap(IPlatformBackend backend, string text, Font font, int maxWidth) {
-    var lines = new List<string>();
-    foreach (var paragraph in text.Split('\n')) {
-      var current = new StringBuilder();
-      foreach (var word in paragraph.Split(' ')) {
-        var candidate = current.Length == 0 ? word : current + " " + word;
-        if (current.Length > 0 && backend.MeasureText(candidate, font).Width > maxWidth) {
-          lines.Add(current.ToString());
-          current.Clear().Append(word);
-        } else {
-          current.Clear().Append(candidate);
-        }
-      }
-
-      lines.Add(current.ToString());
-    }
-
-    return lines;
-  }
+  /// <summary>Word-wraps <paramref name="text"/> to <paramref name="maxWidth"/>, honoring any explicit
+  /// newlines, so a long message grows in height rather than off the screen's edge.</summary>
+  private static List<string> Wrap(IPlatformBackend backend, string text, Font font, int maxWidth)
+      => TextWrapper.Wrap(text, maxWidth, line => backend.MeasureText(line, font).Width);
 }
 
 /// <summary>A themed severity glyph — a filled disc carrying the ×/!/i/? symbol — drawn for a standard

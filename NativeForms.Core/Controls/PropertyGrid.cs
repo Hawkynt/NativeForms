@@ -97,7 +97,9 @@ public sealed class PropertyGridRow(string name, Func<string> get, Action<string
 /// splitter. The inspector a settings screen, an IDE or a file-properties dialog is built from.
 /// </summary>
 public class PropertyGrid : OwnerDrawnControl {
-  private const int _DescriptionHeight = 46;
+  private const int _MinDescriptionHeight = 46; // logical px: the strip's floor at 100 %
+  private const int _DescriptionPad = 3;        // logical px above and below the strip's text
+  private const int _DescriptionLines = 2;      // description lines the strip has room for
   private const int _Indent = 16;      // property rows sit one glyph-cell in from the category header
   private const int _CellPad = 4;
   private const int _SwatchSize = 12;
@@ -117,6 +119,11 @@ public class PropertyGrid : OwnerDrawnControl {
 
   private readonly TextBox _editor;
   private int _editVisual = -1;
+
+  // The selected description wrapped to the strip, re-wrapped only when its text or width changes.
+  private string? _wrappedDescription;
+  private int _wrappedWidth = -1;
+  private List<string>? _descriptionLines;
 
   private IPopupPeer? _choicePopup;
   private int _choiceVisual = -1;
@@ -347,7 +354,18 @@ public class PropertyGrid : OwnerDrawnControl {
 
   private int RowHeight => this.Theme.RowHeight;
   private int SplitX => Math.Clamp((int)(this.Width * _splitFraction), 60, Math.Max(60, this.Width - 80));
-  private int GridBottom => Math.Max(0, this.Height - _DescriptionHeight);
+  private int GridBottom => Math.Max(0, this.Height - this.DescriptionHeight);
+
+  /// <summary>One line of text in the grid's font, as the backend measures it — DPI-scaled already.</summary>
+  private int TextLineHeight => Math.Max(1, (this.Backend?.MeasureText("Ag", this.Font).Height) ?? 16);
+
+  /// <summary>The description strip: room for the row name plus <see cref="_DescriptionLines"/>
+  /// wrapped description lines in the current font, never less than the classic 46 px scaled to the
+  /// DPI.</summary>
+  private int DescriptionHeight
+      => Math.Max(
+          this.LogicalToDevice(_MinDescriptionHeight),
+          (2 * this.LogicalToDevice(_DescriptionPad)) + ((1 + _DescriptionLines) * this.TextLineHeight));
 
   private void EnsureVisual() {
     if (!_visualDirty)
@@ -475,15 +493,40 @@ public class PropertyGrid : OwnerDrawnControl {
   }
 
   private void PaintDescription(IGraphics g, ITheme theme, int top) {
-    g.FillRectangle(theme.HeaderBackground, new Rectangle(0, top, this.Width, _DescriptionHeight));
+    var bottom = top + this.DescriptionHeight;
+    g.FillRectangle(theme.HeaderBackground, new Rectangle(0, top, this.Width, bottom - top));
     g.DrawLine(theme.Border, 0, top, this.Width, top);
     var selected = this.SelectedRow;
     if (selected is null)
       return;
 
-    g.DrawText(selected.Name, this.Font, theme.ControlText, new Rectangle(_CellPad, top + 2, this.Width - (2 * _CellPad), 18), ContentAlignment.MiddleLeft);
-    if (!string.IsNullOrEmpty(selected.Description))
-      g.DrawText(selected.Description, this.Font, theme.HeaderText, new Rectangle(_CellPad, top + 20, this.Width - (2 * _CellPad), _DescriptionHeight - 22), ContentAlignment.TopLeft);
+    var line = this.TextLineHeight;
+    var width = Math.Max(0, this.Width - (2 * _CellPad));
+    var y = top + this.LogicalToDevice(_DescriptionPad);
+    g.DrawText(selected.Name, this.Font, theme.ControlText, new Rectangle(_CellPad, y, width, line), ContentAlignment.MiddleLeft);
+    if (string.IsNullOrEmpty(selected.Description))
+      return;
+
+    // Whole lines only: a line the strip cannot fit is left out rather than painted half-clipped.
+    foreach (var text in this.WrappedDescription(g, selected.Description, width)) {
+      y += line;
+      if (y + line > bottom)
+        break;
+
+      g.DrawText(text, this.Font, theme.HeaderText, new Rectangle(_CellPad, y, width, line), ContentAlignment.TopLeft);
+    }
+  }
+
+  /// <summary>The description broken into lines of at most <paramref name="width"/>, cached until the
+  /// text or the width changes so repainting allocates nothing.</summary>
+  private List<string> WrappedDescription(IGraphics g, string description, int width) {
+    if (_descriptionLines is { } lines && _wrappedWidth == width && ReferenceEquals(_wrappedDescription, description))
+      return lines;
+
+    var font = this.Font;
+    _wrappedDescription = description;
+    _wrappedWidth = width;
+    return _descriptionLines = TextWrapper.Wrap(description, width, text => g.MeasureText(text, font).Width);
   }
 
   // --- Input -----------------------------------------------------------------------------------
