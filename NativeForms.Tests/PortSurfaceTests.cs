@@ -31,6 +31,29 @@ internal sealed class PortSurfaceTests {
   }
 
   [Test]
+  public void Every_Windows_Forms_OEM_key_and_its_alias_carries_the_virtual_key_value() {
+    Assert.Multiple(() => {
+      Assert.That((int)Keys.OemSemicolon, Is.EqualTo(0xBA));
+      Assert.That(Keys.Oem1, Is.EqualTo(Keys.OemSemicolon));
+      Assert.That((int)Keys.OemQuestion, Is.EqualTo(0xBF));
+      Assert.That(Keys.Oem2, Is.EqualTo(Keys.OemQuestion));
+      Assert.That((int)Keys.Oemtilde, Is.EqualTo(0xC0));
+      Assert.That(Keys.Oem3, Is.EqualTo(Keys.Oemtilde));
+      Assert.That((int)Keys.OemOpenBrackets, Is.EqualTo(0xDB));
+      Assert.That(Keys.Oem4, Is.EqualTo(Keys.OemOpenBrackets));
+      Assert.That((int)Keys.OemPipe, Is.EqualTo(0xDC));
+      Assert.That(Keys.Oem5, Is.EqualTo(Keys.OemPipe));
+      Assert.That((int)Keys.OemCloseBrackets, Is.EqualTo(0xDD));
+      Assert.That(Keys.Oem6, Is.EqualTo(Keys.OemCloseBrackets));
+      Assert.That((int)Keys.OemQuotes, Is.EqualTo(0xDE));
+      Assert.That(Keys.Oem7, Is.EqualTo(Keys.OemQuotes));
+      Assert.That((int)Keys.Oem8, Is.EqualTo(0xDF));
+      Assert.That((int)Keys.OemBackslash, Is.EqualTo(0xE2));
+      Assert.That(Keys.Oem102, Is.EqualTo(Keys.OemBackslash));
+    });
+  }
+
+  [Test]
   public void Cursors_aliases_share_the_stock_instances_and_new_shapes_exist() {
     Assert.Multiple(() => {
       Assert.That(Cursors.Default, Is.SameAs(Cursors.Arrow), "Default aliases the arrow");

@@ -448,7 +448,13 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       ',' => Keys.Oemcomma,
       '.' => Keys.OemPeriod,
       '*' => Keys.Multiply,
-      '/' => Keys.Divide,
+      '/' or '?' => Keys.OemQuestion,
+      ';' or ':' => Keys.OemSemicolon,
+      '`' or '~' => Keys.Oemtilde,
+      '[' or '{' => Keys.OemOpenBrackets,
+      '\\' or '|' => Keys.OemPipe,
+      ']' or '}' => Keys.OemCloseBrackets,
+      '\'' or '"' => Keys.OemQuotes,
       _ => Keys.None,
     };
   }

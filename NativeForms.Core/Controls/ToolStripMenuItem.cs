@@ -105,6 +105,26 @@ public class ToolStripMenuItem : ToolStripDropDownItem {
       builder.Append(Strings.ShortcutAltPrefix);
 
     var code = shortcut & Keys.KeyCode;
+
+    // The OEM keys show the US key cap: their member names are aliased (Oem2 = OemQuestion), so
+    // ToString would pick either, and neither reads like a shortcut.
+    var cap = code switch {
+      Keys.OemSemicolon => ";",
+      Keys.Oemplus => "=",
+      Keys.Oemcomma => ",",
+      Keys.OemMinus => "-",
+      Keys.OemPeriod => ".",
+      Keys.OemQuestion => "/",
+      Keys.Oemtilde => "`",
+      Keys.OemOpenBrackets => "[",
+      Keys.OemPipe => "\\",
+      Keys.OemCloseBrackets => "]",
+      Keys.OemQuotes => "'",
+      _ => null,
+    };
+    if (cap is not null)
+      return builder.Append(cap).ToString();
+
     var name = code.ToString();
 
     // Digits are declared as D0…D9; the display drops the prefix.

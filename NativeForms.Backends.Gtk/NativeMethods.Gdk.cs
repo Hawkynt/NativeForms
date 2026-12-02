@@ -74,6 +74,7 @@ internal static partial class NativeMethods {
   internal const uint GDK_KEY_KP_Multiply = 0xffaa;
   internal const uint GDK_KEY_KP_Add = 0xffab;
   internal const uint GDK_KEY_KP_Subtract = 0xffad;
+  internal const uint GDK_KEY_KP_Divide = 0xffaf;
 
   // --- GdkSeatCapabilities --------------------------------------------------------------------
 
