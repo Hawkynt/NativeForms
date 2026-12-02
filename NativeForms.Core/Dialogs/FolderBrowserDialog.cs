@@ -16,14 +16,20 @@ public sealed class FolderBrowserDialog : CommonDialog {
   /// <summary>The chosen directory after OK; pre-selects the dialog's start location before.</summary>
   public string SelectedPath { get; set; } = string.Empty;
 
-  /// <summary>The title-bar caption; empty picks the platform default.</summary>
+  /// <summary>The title-bar caption; empty falls back to <see cref="Description"/>, then the platform default.</summary>
   public string Title { get; set; } = string.Empty;
+
+  /// <summary>
+  /// What the user is asked to pick. The platform folder pickers have no separate description line,
+  /// so it is shown as the title whenever <see cref="Title"/> is empty.
+  /// </summary>
+  public string Description { get; set; } = string.Empty;
 
   /// <inheritdoc/>
   private protected override DialogResult RunDialog(IPlatformBackend backend) {
     var options = new FileDialogOptions {
       Kind = FileDialogKind.SelectFolder,
-      Title = this.Title,
+      Title = this.Title.Length > 0 ? this.Title : this.Description,
       FileName = string.Empty,
       InitialDirectory = this.SelectedPath,
       Filters = [],

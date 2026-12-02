@@ -147,6 +147,18 @@ public sealed class RibbonGroupCollection : IReadOnlyList<RibbonGroup> {
     _owner.NotifyGroupChanged();
   }
 
+  /// <summary>Inserts a group at <paramref name="index"/> (0 to <see cref="Count"/>).</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="group"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is outside 0 to <see cref="Count"/>.</exception>
+  public void Insert(int index, RibbonGroup group) {
+    ArgumentNullException.ThrowIfNull(group);
+    ArgumentOutOfRangeException.ThrowIfNegative(index);
+    ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _groups.Count);
+    _groups.Insert(index, group);
+    group.Owner = _owner;
+    _owner.NotifyGroupChanged();
+  }
+
   /// <summary>Appends several groups in order.</summary>
   public void AddRange(params RibbonGroup[] groups) {
     ArgumentNullException.ThrowIfNull(groups);

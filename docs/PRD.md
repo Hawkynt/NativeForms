@@ -632,8 +632,8 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `MessageBox.Show` (buttons/icons mapped; `MessageBoxW` / `GtkMessageDialog`)
 - [~] `OpenFileDialog` / `SaveFileDialog` — WinForms filter syntax, `FilterIndex`, `Multiselect`
       (`GetOpenFileNameW` family / `GtkFileChooserDialog`); `FilterIndex` write-back pending
-- [~] `FolderBrowserDialog` (`SHBrowseForFolderW` / GTK select-folder); Win32 initial-directory
-      hook pending
+- [~] `FolderBrowserDialog` (`SHBrowseForFolderW` / GTK select-folder), `Description` shown as the
+      title while `Title` is empty; Win32 initial-directory hook pending
 - [x] `ColorDialog`, `FontDialog` (`ChooseColorW`/`ChooseFontW` / GTK choosers with Pango
       round-trip)
 - [ ] `PrintDialog`/printing (later / optional)

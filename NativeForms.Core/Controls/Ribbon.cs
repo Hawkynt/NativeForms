@@ -298,9 +298,11 @@ public partial class Ribbon : OwnerDrawnControl {
   // --- Collection plumbing ----------------------------------------------------------------------
 
   /// <summary>Called by <see cref="RibbonTabCollection.Add"/> after the tab joined the list.</summary>
-  internal void OnTabAdded(RibbonTab tab) {
+  internal void OnTabAdded(RibbonTab tab, int index) {
     if (_selectedIndex < 0)
-      _selectedIndex = this.Tabs.Count - 1;
+      _selectedIndex = index;
+    else if (index <= _selectedIndex)
+      ++_selectedIndex;  // the selected tab moved one slot right; it stays the selected one
 
     this.NotifyTabChanged();
   }

@@ -95,7 +95,22 @@ public sealed class RibbonTabCollection : IReadOnlyList<RibbonTab> {
     ArgumentNullException.ThrowIfNull(tab);
     _tabs.Add(tab);
     tab.Owner = _owner;
-    _owner.OnTabAdded(tab);
+    _owner.OnTabAdded(tab, _tabs.Count - 1);
+  }
+
+  /// <summary>
+  /// Inserts a tab at <paramref name="index"/> (0 to <see cref="Count"/>), for example a contextual
+  /// tab; the selected tab stays selected, and an empty ribbon selects the new one.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is outside 0 to <see cref="Count"/>.</exception>
+  public void Insert(int index, RibbonTab tab) {
+    ArgumentNullException.ThrowIfNull(tab);
+    ArgumentOutOfRangeException.ThrowIfNegative(index);
+    ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _tabs.Count);
+    _tabs.Insert(index, tab);
+    tab.Owner = _owner;
+    _owner.OnTabAdded(tab, index);
   }
 
   /// <summary>Appends several tabs in order.</summary>

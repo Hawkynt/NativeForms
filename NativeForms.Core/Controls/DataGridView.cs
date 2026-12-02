@@ -437,9 +437,12 @@ public class DataGridView : OwnerDrawnControl {
   /// already ran its own <see cref="CellValidating"/>.</summary>
   public event EventHandler? PasteCompleted;
 
-  /// <summary>Replaces the rows from any sequence (one-way binding convenience).</summary>
+  /// <summary>Replaces the rows from any sequence (one-way binding convenience); reads back the
+  /// sequence last assigned, or <see langword="null"/>.</summary>
   public IEnumerable? DataSource {
+    get;
     set {
+      field = value;
       this.Items.Clear();
       if (value is null)
         return;
