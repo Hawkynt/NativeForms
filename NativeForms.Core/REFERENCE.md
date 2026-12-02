@@ -2177,6 +2177,23 @@ Virtual key codes for the keys the toolkit reacts to. Values follow the Win32 vi
 | `OemMinus` | `189` | The -/_ key on the main keyboard row (`VK_OEM_MINUS`). |
 | `Oemcomma` | `188` | The comma key (`VK_OEM_COMMA`). |
 | `OemPeriod` | `190` | The period key (`VK_OEM_PERIOD`). |
+| `OemSemicolon` | `186` | The ;/: key on a US keyboard (`VK_OEM_1`). |
+| `Oem1` | `186` | Alias of `OemSemicolon` (`VK_OEM_1`). |
+| `OemQuestion` | `191` | The //? key on a US keyboard (`VK_OEM_2`). |
+| `Oem2` | `191` | Alias of `OemQuestion` (`VK_OEM_2`). |
+| `Oemtilde` | `192` | The `/~ key on a US keyboard (`VK_OEM_3`). |
+| `Oem3` | `192` | Alias of `Oemtilde` (`VK_OEM_3`). |
+| `OemOpenBrackets` | `219` | The [/{ key on a US keyboard (`VK_OEM_4`). |
+| `Oem4` | `219` | Alias of `OemOpenBrackets` (`VK_OEM_4`). |
+| `OemPipe` | `220` | The \/\| key on a US keyboard (`VK_OEM_5`). |
+| `Oem5` | `220` | Alias of `OemPipe` (`VK_OEM_5`). |
+| `OemCloseBrackets` | `221` | The ]/} key on a US keyboard (`VK_OEM_6`). |
+| `Oem6` | `221` | Alias of `OemCloseBrackets` (`VK_OEM_6`). |
+| `OemQuotes` | `222` | The '/" key on a US keyboard (`VK_OEM_7`). |
+| `Oem7` | `222` | Alias of `OemQuotes` (`VK_OEM_7`). |
+| `Oem8` | `223` | The layout-specific OEM key 8 (`VK_OEM_8`). |
+| `OemBackslash` | `226` | The extra </> key of 102-key keyboards (`VK_OEM_102`). |
+| `Oem102` | `226` | Alias of `OemBackslash` (`VK_OEM_102`). |
 | `D0` | `48` | The digit 0. |
 | `D1` | `49` | The digit 1. |
 | `D2` | `50` | The digit 2. |

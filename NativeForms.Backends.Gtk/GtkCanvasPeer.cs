@@ -363,8 +363,11 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
       return key;
 
     var other = ToKey(otherLevelKeyval);
-    return other is >= Keys.D0 and <= Keys.D9 ? other : Keys.None;
+    return other is >= Keys.D0 and <= Keys.D9 || IsOemKey(other) ? other : Keys.None;
   }
+
+  /// <summary>Whether <paramref name="key"/> is one of the punctuation keys mapped by symbol.</summary>
+  private static bool IsOemKey(Keys key) => key is >= Keys.OemSemicolon and <= Keys.Oemtilde or >= Keys.OemOpenBrackets and <= Keys.OemQuotes;
 
   /// <summary>Maps a GDK key symbol to the toolkit's <see cref="Keys"/> (or <see cref="Keys.None"/>).</summary>
   internal static Keys ToKey(uint keyval) => keyval switch {
@@ -386,6 +389,19 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
     NativeMethods.GDK_KEY_asterisk or NativeMethods.GDK_KEY_KP_Multiply => Keys.Multiply,
     NativeMethods.GDK_KEY_plus or NativeMethods.GDK_KEY_KP_Add => Keys.Add,
     NativeMethods.GDK_KEY_minus or NativeMethods.GDK_KEY_KP_Subtract => Keys.Subtract,
+    NativeMethods.GDK_KEY_KP_Divide => Keys.Divide,
+
+    // The unshifted punctuation of the US layout names the OEM key it sits on, as Win32's VK_OEM_*
+    // codes do; a shifted symbol (? : < {) is recovered through the other shift level.
+    ';' => Keys.OemSemicolon,
+    ',' => Keys.Oemcomma,
+    '.' => Keys.OemPeriod,
+    '/' => Keys.OemQuestion,
+    '`' => Keys.Oemtilde,
+    '[' => Keys.OemOpenBrackets,
+    '\\' => Keys.OemPipe,
+    ']' => Keys.OemCloseBrackets,
+    '\'' => Keys.OemQuotes,
 
     // F1..F12 are contiguous in both numberings, so the block maps as one range: without this
     // F2 — the grid's documented edit gesture — never reaches any control on GTK.

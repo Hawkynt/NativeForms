@@ -458,4 +458,20 @@ internal sealed class MenuStripTests {
     canvas.RaiseMouseDown(50, 10);
     Assert.That(strip.OpenIndex, Is.Zero, "the refreshed width routes x=50 to the first item");
   }
+
+  [TestCase(Keys.OemQuestion, "Ctrl+/")]
+  [TestCase(Keys.OemSemicolon, "Ctrl+;")]
+  [TestCase(Keys.Oemplus, "Ctrl+=")]
+  [TestCase(Keys.OemMinus, "Ctrl+-")]
+  [TestCase(Keys.Oemcomma, "Ctrl+,")]
+  [TestCase(Keys.OemPeriod, "Ctrl+.")]
+  [TestCase(Keys.Oemtilde, "Ctrl+`")]
+  [TestCase(Keys.OemOpenBrackets, "Ctrl+[")]
+  [TestCase(Keys.OemPipe, "Ctrl+\\")]
+  [TestCase(Keys.OemCloseBrackets, "Ctrl+]")]
+  [TestCase(Keys.OemQuotes, "Ctrl+'")]
+  [TestCase(Keys.D5, "Ctrl+5")]
+  [TestCase(Keys.F2, "Ctrl+F2")]
+  public void An_OEM_shortcut_displays_its_US_key_cap(Keys key, string expected)
+      => Assert.That(ToolStripMenuItem.FormatShortcut(Keys.Control | key), Is.EqualTo(expected));
 }

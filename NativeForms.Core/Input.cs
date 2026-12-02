@@ -170,6 +170,57 @@ public enum Keys {
   /// <summary>The period key (<c>VK_OEM_PERIOD</c>).</summary>
   OemPeriod = 0xBE,
 
+  /// <summary>The ;/: key on a US keyboard (<c>VK_OEM_1</c>).</summary>
+  OemSemicolon = 0xBA,
+
+  /// <summary>Alias of <see cref="OemSemicolon"/> (<c>VK_OEM_1</c>).</summary>
+  Oem1 = OemSemicolon,
+
+  /// <summary>The //? key on a US keyboard (<c>VK_OEM_2</c>).</summary>
+  OemQuestion = 0xBF,
+
+  /// <summary>Alias of <see cref="OemQuestion"/> (<c>VK_OEM_2</c>).</summary>
+  Oem2 = OemQuestion,
+
+  /// <summary>The `/~ key on a US keyboard (<c>VK_OEM_3</c>).</summary>
+  Oemtilde = 0xC0,
+
+  /// <summary>Alias of <see cref="Oemtilde"/> (<c>VK_OEM_3</c>).</summary>
+  Oem3 = Oemtilde,
+
+  /// <summary>The [/{ key on a US keyboard (<c>VK_OEM_4</c>).</summary>
+  OemOpenBrackets = 0xDB,
+
+  /// <summary>Alias of <see cref="OemOpenBrackets"/> (<c>VK_OEM_4</c>).</summary>
+  Oem4 = OemOpenBrackets,
+
+  /// <summary>The \/| key on a US keyboard (<c>VK_OEM_5</c>).</summary>
+  OemPipe = 0xDC,
+
+  /// <summary>Alias of <see cref="OemPipe"/> (<c>VK_OEM_5</c>).</summary>
+  Oem5 = OemPipe,
+
+  /// <summary>The ]/} key on a US keyboard (<c>VK_OEM_6</c>).</summary>
+  OemCloseBrackets = 0xDD,
+
+  /// <summary>Alias of <see cref="OemCloseBrackets"/> (<c>VK_OEM_6</c>).</summary>
+  Oem6 = OemCloseBrackets,
+
+  /// <summary>The '/" key on a US keyboard (<c>VK_OEM_7</c>).</summary>
+  OemQuotes = 0xDE,
+
+  /// <summary>Alias of <see cref="OemQuotes"/> (<c>VK_OEM_7</c>).</summary>
+  Oem7 = OemQuotes,
+
+  /// <summary>The layout-specific OEM key 8 (<c>VK_OEM_8</c>).</summary>
+  Oem8 = 0xDF,
+
+  /// <summary>The extra &lt;/&gt; key of 102-key keyboards (<c>VK_OEM_102</c>).</summary>
+  OemBackslash = 0xE2,
+
+  /// <summary>Alias of <see cref="OemBackslash"/> (<c>VK_OEM_102</c>).</summary>
+  Oem102 = OemBackslash,
+
   /// <summary>The digit 0.</summary>
   D0 = 0x30,
 

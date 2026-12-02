@@ -45,6 +45,33 @@ internal sealed class GtkKeyMappingTests {
   public void A_shifted_digit_maps_to_its_physical_key(char symbol, char otherLevel, Keys expected)
       => Assert.That(GtkCanvasPeer.ToKey(symbol, otherLevel), Is.EqualTo(expected));
 
+  // --- the OEM punctuation keys (US layout symbols) --------------------------------------------
+
+  [TestCase(';', Keys.OemSemicolon)]
+  [TestCase(',', Keys.Oemcomma)]
+  [TestCase('.', Keys.OemPeriod)]
+  [TestCase('/', Keys.OemQuestion)]
+  [TestCase('`', Keys.Oemtilde)]
+  [TestCase('[', Keys.OemOpenBrackets)]
+  [TestCase('\\', Keys.OemPipe)]
+  [TestCase(']', Keys.OemCloseBrackets)]
+  [TestCase('\'', Keys.OemQuotes)]
+  public void An_unshifted_punctuation_symbol_maps_to_its_OEM_key(char symbol, Keys expected)
+      => Assert.That(GtkCanvasPeer.ToKey(symbol), Is.EqualTo(expected));
+
+  [TestCase('?', '/', Keys.OemQuestion, TestName = "Shift+/ on a US layout is the / key")]
+  [TestCase(':', ';', Keys.OemSemicolon, TestName = "Shift+; on a US layout is the ; key")]
+  [TestCase('<', ',', Keys.Oemcomma, TestName = "Shift+, on a US layout is the , key")]
+  [TestCase('{', '[', Keys.OemOpenBrackets, TestName = "Shift+[ on a US layout is the [ key")]
+  public void A_shifted_punctuation_symbol_maps_to_its_physical_OEM_key(char symbol, char otherLevel, Keys expected)
+      => Assert.That(GtkCanvasPeer.ToKey(symbol, otherLevel), Is.EqualTo(expected));
+
+  [Test]
+  public void Keypad_divide_stays_divide_while_the_main_slash_is_the_OEM_key() {
+    Assert.That(GtkCanvasPeer.ToKey(0xffaf), Is.EqualTo(Keys.Divide), "GDK_KEY_KP_Divide");
+    Assert.That(GtkCanvasPeer.ToKey('/'), Is.EqualTo(Keys.OemQuestion));
+  }
+
   [Test]
   public void A_symbol_that_already_maps_is_not_second_guessed()
       => Assert.That(GtkCanvasPeer.ToKey('a', '1'), Is.EqualTo(Keys.A));
