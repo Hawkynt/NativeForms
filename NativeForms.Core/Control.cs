@@ -728,7 +728,11 @@ public abstract class Control {
   /// <summary>The child controls hosted by this control. Created on first access, so the many leaf
   /// controls that never host children pay no collection allocation — internal traversals go
   /// through <see cref="ChildrenOrNull"/> and skip the empty case.</summary>
-  public ControlCollection Controls => _controls ??= new(this);
+  public ControlCollection Controls => _controls ??= this.CreateControlsInstance();
+
+  /// <summary>Creates the child collection on first access; a layout panel hands out a derived one
+  /// with its own <c>Add</c> overloads (Windows Forms' <c>CreateControlsInstance</c>).</summary>
+  private protected virtual ControlCollection CreateControlsInstance() => new(this);
 
   /// <summary>The child collection when one exists, or <see langword="null"/> for a control no
   /// child was ever added to — the allocation-free traversal seam.</summary>

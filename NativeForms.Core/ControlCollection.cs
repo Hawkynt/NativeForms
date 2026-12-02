@@ -7,10 +7,11 @@ namespace Hawkynt.NativeForms;
 /// <c>Control.ControlCollection</c>: adding a control re-parents it (and realizes it immediately
 /// when the owner is already live), removing it clears the parent and tears down its native peers.
 /// </summary>
-public sealed class ControlCollection : IReadOnlyList<Control> {
+public class ControlCollection : IReadOnlyList<Control> {
   private readonly Control _owner;
   private readonly List<Control> _items = [];
 
+  // Internal: only the toolkit derives (TableLayoutControlCollection), through Control's factory.
   internal ControlCollection(Control owner) => _owner = owner;
 
   /// <summary>The number of child controls.</summary>

@@ -92,6 +92,11 @@ public class TableLayoutPanel : Panel {
     }
   } = TableLayoutPanelCellBorderStyle.None;
 
+  /// <summary>The child controls, with the Windows Forms <c>Add(control, column, row)</c> overload.</summary>
+  public new TableLayoutControlCollection Controls => (TableLayoutControlCollection)base.Controls;
+
+  private protected override ControlCollection CreateControlsInstance() => new TableLayoutControlCollection(this);
+
   /// <summary>Pins a control to the given cell; auto-placement flows the other children around it.</summary>
   public void SetCellPosition(Control control, int column, int row) {
     ArgumentNullException.ThrowIfNull(control);
