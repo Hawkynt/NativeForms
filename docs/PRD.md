@@ -758,7 +758,8 @@ strategy (may differ per platform; note exceptions inline).
       a supplied row model, and `PropertyValueChanged`. Used by settings, the IDE and file properties.
       Colour rows: `#RRGGBB` unless translucent, an empty colour crossed out as `Strings.NoColor`.
       The description strip scales with the DPI and word-wraps the description; `Password` (fixed mask,
-      masked editor) and `Custom` ("…" button → `PropertyGridRow.EditValue`) editors (#48)
+      masked editor) and `Custom` ("…" button → `PropertyGridRow.EditValue`) editors, and enum rows with
+      display names via a `Func<TEnum, string>` (#48)
 - [x] `CodeTextBox` / syntax-highlighting editor (owner) — a multiline text surface with a line-number
       gutter, current-line highlight, tab/indent handling, and a pluggable delegate tokenizer for
       colouring (keyword/string/comment spans); optional autocomplete popup reusing the light-dismiss

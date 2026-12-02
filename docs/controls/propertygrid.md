@@ -172,6 +172,7 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 | Name | Description |
 |---|---|
 | `AddEnumRow<TEnum>(name, get, set, category?, description?)` | Drop-down row over the enum's names. Reflection-free (`Enum.GetNames<TEnum>()`). |
+| `AddEnumRow<TEnum>(name, get, set, displayName, category?, description?)` | The same with readable names: `displayName` (`Func<TEnum, string>`) names each member, the cell and the list show those names and a pick commits the member. Still reflection-free — no `[Description]` is read at run time. |
 | `AddFlagsEnumRow<TEnum>(name, get, set, category?, description?)` | Check-box flyout over the members of a `[Flags]` enum, excluding the zero member. |
 | `AddGridEnumRow<TEnum>(name, get, set, gridValues, category?, description?)` | 3×3 spatial flyout; `gridValues` maps the nine cells row-major, an empty string disabling a cell. |
 | `AddRow(PropertyGridRow row)` | Appends a fully described row. |
@@ -219,6 +220,6 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 
 ## Not yet implemented
 
-See [docs/PRD.md](../PRD.md) §7.10: multiline-string editing (Alt+Enter drop-out to a multi-line editor), nested/expandable object rows, and per-row validation feedback.
+See [docs/PRD.md](../PRD.md) §7.10: multiline-string editing (Alt+Enter drop-out to a multi-line editor), nested/expandable object rows, per-row validation feedback, and the generator turning enum-member display attributes into an `AddEnumRow` display-name delegate at compile time.
 
 **Driving a [`DataGridView`](datagridview.md) or a [`ListView`](listview.md) from the same attributes** ships: one `[GridEditable]` model emits `PopulateGrid(PropertyGrid)`, `PopulateColumns(DataGridView)`, `PopulateColumns(ListView)` and `ToListViewItem()`, so the same annotations give you an inspector, a grid and a list. The remaining parity items — click behaviour, per-cell styling and conditional images — are specified in [PRD §16](../PRD.md#16-attribute-driven-grids--lists--extend-the-generator-to-datagridview).

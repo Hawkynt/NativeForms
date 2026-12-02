@@ -173,7 +173,7 @@ public class PropertyGrid : OwnerDrawnControl {
   /// cref="PropertyGridRow.Set"/> string plumbing and no reflection: <c>bool</c> → check box,
   /// <c>bool?</c> → tristate, a numeric type → number (clamped to <paramref name="minimum"/>/
   /// <paramref name="maximum"/>, or nullable → allows empty), <see cref="System.Drawing.Color"/> →
-  /// colour picker, everything else → text. Use <see cref="AddEnumRow{TEnum}"/> for an enum drop-down.
+  /// colour picker, everything else → text. Use <see cref="AddEnumRow{TEnum}(string, Func{TEnum}, Action{TEnum}, string?, string?)"/> for an enum drop-down.
   /// </summary>
   public PropertyGridRow AddRow<T>(
       string name,
@@ -223,6 +223,44 @@ public class PropertyGrid : OwnerDrawnControl {
     }) {
       Editor = PropertyGridEditor.Choice,
       Choices = Enum.GetNames<TEnum>(),
+      Description = description,
+    };
+
+    if (category is not null)
+      row.Category = category;
+
+    this.AddRow(row);
+    return row;
+  }
+
+  /// <summary>
+  /// Adds a drop-down row for an enum that shows readable names — "SQL Server login" rather than
+  /// <c>SqlLogin</c>. <paramref name="displayName"/> names each member (a <see langword="switch"/>
+  /// expression, a resource lookup); the cell and the list show those names and a pick commits the
+  /// member behind it. Reflection-free like <see cref="AddEnumRow{TEnum}(string, Func{TEnum}, Action{TEnum}, string?, string?)"/>:
+  /// no attribute is read at run time.
+  /// </summary>
+  public PropertyGridRow AddEnumRow<TEnum>(
+      string name,
+      Func<TEnum> get,
+      Action<TEnum> set,
+      Func<TEnum, string> displayName,
+      string? category = null,
+      string? description = null)
+      where TEnum : struct, Enum {
+    ArgumentNullException.ThrowIfNull(get);
+    ArgumentNullException.ThrowIfNull(set);
+    ArgumentNullException.ThrowIfNull(displayName);
+
+    var members = Enum.GetValues<TEnum>();
+    var names = Array.ConvertAll(members, member => displayName(member));
+    var row = new PropertyGridRow(name, () => displayName(get()), s => {
+      var index = Array.IndexOf(names, s);
+      if (index >= 0)
+        set(members[index]);
+    }) {
+      Editor = PropertyGridEditor.Choice,
+      Choices = names,
       Description = description,
     };
 
