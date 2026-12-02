@@ -33,7 +33,7 @@ A new label is 100×23 (`DefaultSize`), so a docked label is visible without a s
 
 ## Notes
 
-- The peer is `IPlatformBackend.CreateLabel()` while the label has no image and a canvas once it has one; `IsNativeWidget` says which. `UseNativeWidget = false` pins the label to the painter whatever it is showing. The gate is the image alone rather than image-with-a-caption: the image-only rendering the three widgets *do* offer is three different placements, and the same control has to look the same on every backend.
+- The peer is `IPlatformBackend.CreateLabel()` while the label has no image and no `Padding`, and a canvas once it has either (no platform static can inset its text, so a padded label is painted and lays its caption out inside `DisplayRectangle`); `IsNativeWidget` says which. `UseNativeWidget = false` pins the label to the painter whatever it is showing. The gate is the image alone rather than image-with-a-caption: the image-only rendering the three widgets *do* offer is three different placements, and the same control has to look the same on every backend.
 - `ILabelPeer` adds `ILabelPeer` adds the alignment, border, mnemonic and image setters on top of the base `IControlPeer` surface. All settings are buffered before realization and flushed into the fresh widget; changing them afterwards forwards immediately (Win32 recreates the HWND in place where a creation-time style demands it).
 - `Text` is normalized: assigning `null` stores `string.Empty`, and `TextChanged` fires only on actual change.
 - `AutoSize` measures through the canvas-free `IPlatformBackend.MeasureText`, so it works headlessly — `LabelTests` pin the resizing on realization, on text change, and when enabled late.

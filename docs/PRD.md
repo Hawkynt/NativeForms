@@ -383,6 +383,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Text
   - [x] `AutoSize` (canvas-free `IPlatformBackend.MeasureText`), `TextAlign`, `BorderStyle`
   - [x] `DefaultSize` 100×23 (`Control.DefaultSize`, Windows Forms semantics), so a docked label is visible
+  - [x] `Padding` insets the caption: a padded label moves to its painted half (no platform static can
+        inset text), and back when the padding is cleared
         (Win32 style bit; GTK documented no-op), mnemonic rendering (`&x` underline, GTK `_x`
         translation)
   - [x] Mnemonic activation focuses the next control in tab order

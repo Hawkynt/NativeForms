@@ -163,10 +163,20 @@ public class Label : OwnerDrawnControl {
 
   /// <summary>
   /// Whether the current property values are all expressible by a platform static. Everything is
-  /// except an <see cref="Image"/>: none of the three renders a bitmap and a caption in one widget,
-  /// and the image-only renderings they do offer disagree with each other about placement.
+  /// except an <see cref="Image"/> — none of the three renders a bitmap and a caption in one widget,
+  /// and the image-only renderings they do offer disagree with each other about placement — and a
+  /// <see cref="Control.Padding"/>, which no platform static can inset its text by.
   /// </summary>
-  private bool IsNativeEligible => this.Image is null;
+  private bool IsNativeEligible => this.Image is null && this.Padding == default;
+
+  /// <summary>Setting or clearing <see cref="Control.Padding"/> can move the label between the
+  /// platform static and the painter, the same swap an <see cref="Image"/> makes.</summary>
+  private protected override void OnAppearanceChanged() {
+    if (this.IsRealized && this.IsNativeWidget != this.WouldBeNative)
+      this.RerealizePeer();
+
+    base.OnAppearanceChanged();
+  }
 
   /// <summary>What <see cref="IsNativeWidget"/> would be if the peer were built right now.</summary>
   private bool WouldBeNative => (this.UseNativeWidget ?? Application.PreferNativeWidgets) && this.IsNativeEligible;
