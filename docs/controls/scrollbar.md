@@ -23,6 +23,7 @@ form.Controls.Add(bar);
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `Size` | `Size` | `VScrollBar` 17×80, `HScrollBar` 80×17 | The Windows Forms `DefaultSize`; a docked bar keeps its 17 px thickness. |
 | `LargeChange` | `int` | `10` | The page a channel click scrolls by; also the thumb's share of the range. Coerced to at least 1; changing it re-clamps `Value`. |
 | `Maximum` | `int` | `100` | The value at the end of the track. Lowering it below `Minimum` pulls `Minimum` down; `Value` is re-clamped. |
 | `Minimum` | `int` | `0` | The value at the start of the track. Raising it above `Maximum` pulls `Maximum` up; `Value` is re-clamped. |

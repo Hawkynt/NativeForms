@@ -768,7 +768,7 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `Control` | `protected Control()` |  |
+| `Control` | `protected Control()` | Starts the control at its `DefaultSize`, as Windows Forms does. |
 | `AccessibleDescription` | `string AccessibleDescription { get; set; }` | A longer description announced after the name, for what the name cannot carry. |
 | `AccessibleName` | `string AccessibleName { get; set; }` | What assistive technology calls this control. Unset, it falls back to `DefaultAccessibleName`, which is the control's own text for anything that has one. |
 | `AccessibleRole` | `AccessibleRole AccessibleRole { get; set; }` | What this control is, announced after its name. Unset, it falls back to `DefaultAccessibleRole`, which every control overrides to say what it is. |
@@ -780,6 +780,7 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `ContextMenuStrip` | `ContextMenuStrip ContextMenuStrip { get; set; }` | The context menu a right-click on this control opens at the cursor, or `null` for none. Owner-drawn controls open it from their mouse pipeline; native-widget controls open it from their peer's `ContextMenuRequested`. |
 | `Controls` | `ControlCollection Controls { get; }` | The child controls hosted by this control. Created on first access, so the many leaf controls that never host children pay no collection allocation — internal traversals go through `ChildrenOrNull` and skip the empty case. |
 | `Cursor` | `Cursor Cursor { get; set; }` | The pointer shape shown over the control — ambient like `Font`: unset controls inherit from the parent chain, then `Arrow`. `ResetCursor` returns to the ambient value. |
+| `DefaultSize` | `protected virtual Size DefaultSize { get; }` | The size a control has before anything sets one, as in Windows Forms (a `Label` is 100×23); `Empty` here. Read once, from the constructor, so an override must return a constant and not touch the derived control's own fields. |
 | `DisplayRectangle` | `virtual Rectangle DisplayRectangle { get; }` | The client rectangle available to content: the full client area deflated by `Padding`. Containers with chrome of their own (a `GroupBox` frame) deflate further. |
 | `Dock` | `DockStyle Dock { get; set; }` | The parent edge this control glues itself to, `None` by default. Docked siblings claim their edges of the parent's `DisplayRectangle` in reverse `Controls` order — the last-added sibling docks first — each shrinking the rectangle left for the next; `Fill` takes whatever remains. Assigning a dock resets `Anchor` to its default — the property assigned last wins, exactly like Windows Forms. |
 | `Enabled` | `bool Enabled { get; set; }` | Whether the widget accepts user interaction. The getter is effective, exactly like Windows Forms: a control inside a disabled ancestor reports `false` even while its own flag is still set. The setter only writes this control's own flag; the peer receives the local value — native widgets grey out with their disabled parent already. |
@@ -1969,6 +1970,7 @@ Inherits `ScrollBar`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `HScrollBar` | `HScrollBar()` |  |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default: 80 by the system scroll-bar height (17 at 96 dpi). |
 
 #### `IBindableMembers`
 
@@ -2262,6 +2264,7 @@ Inherits `OwnerDrawnControl`.
 | `Label` | `Label()` |  |
 | `AutoSize` | `bool AutoSize { get; set; }` | When `true`, the label sizes itself to fit its content in the theme's default font. The size is computed through the backend's text measurement on realization and again on every `Text` change; before realization the wish is simply buffered. Defaults to `false`, matching Windows Forms. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border drawn around the label — `None` or `FixedSingle`. Rendered natively on Win32 (`WS_BORDER`); GTK has no native label frame, so the value is not rendered there. A painted label draws it from the theme on every backend. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×23. |
 | `Focusable` | `protected override bool Focusable { get; }` | Static text never takes keyboard focus (and so never joins the tab order). |
 | `ImageAlign` | `ContentAlignment ImageAlign { get; set; }` | Where the image anchors within the label's bounds when it is the only content — a caption-less label places its image by this rather than by `TextAlign`, matching Windows Forms. Defaults to `MiddleCenter`. |
 | `Image` | `IImage Image { get; set; }` | The image shown beside the caption, or `null`. Assigning one moves the label off the platform's static widget and onto the painter, because no platform static renders a bitmap and a caption together; clearing it moves the label back. The swap is invisible to the application — every property keeps its value across it. |
@@ -4469,6 +4472,7 @@ Inherits `ScrollBar`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `VScrollBar` | `VScrollBar()` |  |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default: the system scroll-bar width (17 at 96 dpi) by 80. |
 
 #### `VirtualFile`
 
