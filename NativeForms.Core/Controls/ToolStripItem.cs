@@ -29,6 +29,29 @@ public abstract class ToolStripItem {
     }
   } = string.Empty;
 
+  /// <summary>
+  /// Whether <c>&amp;</c> in <see cref="Text"/> marks the next character as the mnemonic
+  /// (<c>&amp;&amp;</c> escapes it). When off, the caption is shown exactly as typed — right for data
+  /// such as a file path. Defaults to <see langword="true"/>; a <see cref="ToolStripStatusLabel"/>
+  /// defaults to <see langword="false"/>.
+  /// </summary>
+  public bool UseMnemonic {
+    get => _useMnemonic ?? this.DefaultUseMnemonic;
+    set {
+      if (value == this.UseMnemonic)
+        return;
+
+      _useMnemonic = value;
+      this.ParseMnemonic(this.Text);
+      this.NotifyOwner();
+    }
+  }
+
+  private bool? _useMnemonic;
+
+  /// <summary>The <see cref="UseMnemonic"/> value of an item nobody set it on.</summary>
+  private protected virtual bool DefaultUseMnemonic => true;
+
   /// <summary>The caption with the mnemonic markers removed — what actually gets painted.</summary>
   internal string DisplayText { get; private set; } = string.Empty;
 
@@ -204,7 +227,7 @@ public abstract class ToolStripItem {
   /// per assignment so the paint path never re-parses or allocates.
   /// </summary>
   private void ParseMnemonic(string text) {
-    if (!text.Contains('&')) {
+    if (!this.UseMnemonic || !text.Contains('&')) {
       this.DisplayText = text;
       this.MnemonicIndex = -1;
       this.MnemonicPrefix = string.Empty;

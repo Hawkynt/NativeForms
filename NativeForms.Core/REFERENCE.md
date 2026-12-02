@@ -4052,6 +4052,7 @@ Base class for everything hosted by a strip — menu items, toolbar buttons, sep
 | `Tag` | `object Tag { get; set; }` | Arbitrary user data riding along with the item. |
 | `Text` | `string Text { get; set; }` | The caption. `&` marks the following character as the mnemonic (`&&` escapes a literal ampersand). |
 | `ToolTipText` | `string ToolTipText { get; set; }` | Hover text for this item, the moral equivalent of `ToolStripItem.ToolTipText`. An item owns no peer, so the tip is floated by the hosting `ToolStrip` rather than by the `ToolTip` component, which registers per `Control` — but the delays and the popup painting are the same ones. Empty or `null` means no tip. |
+| `UseMnemonic` | `bool UseMnemonic { get; set; }` | Whether `&` in `Text` marks the next character as the mnemonic (`&&` escapes it). When off, the caption is shown exactly as typed — right for data such as a file path. Defaults to `true`; a `ToolStripStatusLabel` defaults to `false`. |
 | `Visible` | `bool Visible { get; set; }` | Whether the item occupies space and paints. |
 | `OnClick` | `protected virtual void OnClick(EventArgs e)` | Raises `Click`. Subclasses toggle their check state before delegating here. |
 | `PerformClick` | `void PerformClick()` | Activates the item as a user click would: raises `Click` and executes `Command`. A no-op while the item is not `Enabled`. |
