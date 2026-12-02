@@ -32,7 +32,7 @@ form.Controls.Add(split);
 | `Panel2` | `Panel` (get) | — | The right (or bottom) panel; parented by the constructor. |
 | `Panel2Collapsed` | `bool` | `false` | Hides `Panel2` and gives the whole area to `Panel1`. |
 | `Panel2MinSize` | `int` | `25` | The smallest size `Panel2` may be squeezed to. |
-| `SplitterDistance` | `int` | `50` | Pixel size of `Panel1` along the split axis. Assignments clamp to the minimum sizes against the current control size. |
+| `SplitterDistance` | `int` | `50` | Pixel size of `Panel1` along the split axis. Assignments clamp to the minimum sizes against the current control size; one made before the container has a size (e.g. before the form is shown) is kept and clamped by the first sized layout. |
 | `SplitterWidth` | `int` | `4` | Thickness of the splitter bar; at least 1. |
 
 ### Events

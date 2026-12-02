@@ -278,4 +278,57 @@ internal sealed class SplitContainerTests {
 
     Assert.That(canvas.Cursor, Is.SameAs(Cursors.Arrow));
   }
+
+  // --- A distance set before the container has a size (#54) -------------------------------------
+
+  private static SplitContainer ShownFilling(SplitContainer split, int width = 800) {
+    var form = new Form { Bounds = new(0, 0, width, 400) };
+    split.Dock = DockStyle.Fill;
+    form.Controls.Add(split);
+    Application.Run(form, new HeadlessBackend());
+    return split;
+  }
+
+  [Test]
+  public void A_distance_set_before_the_form_is_shown_survives_until_the_container_has_a_size() {
+    var split = new SplitContainer();
+    split.SplitterDistance = 250;
+
+    ShownFilling(split);
+
+    Assert.Multiple(() => {
+      Assert.That(split.SplitterDistance, Is.EqualTo(250));
+      Assert.That(split.Panel1.Width, Is.EqualTo(250));
+      Assert.That(split.Panel2.Left, Is.EqualTo(250 + split.SplitterWidth));
+    });
+  }
+
+  [Test]
+  public void A_pending_distance_too_large_for_the_first_size_clamps_against_it() {
+    var split = new SplitContainer();
+    split.SplitterDistance = 5000;
+
+    ShownFilling(split, width: 300);
+
+    Assert.That(split.SplitterDistance, Is.EqualTo(300 - split.SplitterWidth - split.Panel2MinSize));
+  }
+
+  [Test]
+  public void A_negative_pending_distance_clamps_to_the_panel1_minimum_once_sized() {
+    var split = new SplitContainer();
+    split.SplitterDistance = -10;
+
+    ShownFilling(split);
+
+    Assert.That(split.SplitterDistance, Is.EqualTo(split.Panel1MinSize));
+  }
+
+  [Test]
+  public void A_sized_container_still_clamps_immediately() {
+    var split = new SplitContainer { Bounds = new(0, 0, 300, 100) };
+
+    split.SplitterDistance = 5000;
+
+    Assert.That(split.SplitterDistance, Is.EqualTo(300 - split.SplitterWidth - split.Panel2MinSize));
+  }
 }

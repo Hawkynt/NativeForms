@@ -325,7 +325,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Optional per-tab close button (`ShowCloseButtons`): each tab paints an × the caption makes
         room for; a click raises cancelable `TabClosing` then removes the page and raises `TabClosed`
 - [x] `SplitContainer` (owner) — horizontal/vertical orientation, live splitter drag +
-      `SplitterMoved`, min-size clamps, keyboard splitter movement
+      `SplitterMoved`, min-size clamps (deferred until the container has a size, so a distance set
+      before the form is shown survives), keyboard splitter movement
 - [x] `DockPanel` / `DockContent` (owner) — Visual-Studio-style docking manager: a lazy layout tree of
       splitter regions whose leaves are tab groups, a central document well, panes docked to any edge
       (tabbed + splittered), `Floating` panes in real top-level windows (secondary windows no longer
