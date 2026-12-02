@@ -888,6 +888,7 @@ A pointer shape, the moral equivalent of `System.Windows.Forms.Cursor` reduced t
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `Kind` | `CursorKind Kind { get; }` | The stock shape this cursor renders as, or `Custom` for a bitmap. |
+| `Position` | `static Point Position { get; }` | The pointer's position in screen coordinates, readable outside any mouse event — pair it with `PointToClient` to find where the pointer is over a control. Asks the running backend, or the registered one before `Run`. |
 | `FromBytes` | `static Cursor FromBytes(ReadOnlySpan<byte> data)` | Builds a custom cursor from image bytes: a `.cur` (its hotspot is honoured), an animated `.ani` (its first frame), an `.ico` or any still image (hotspot at the top-left). Assign the result to `Cursor` or `Cursors`-style usage. |
 | `FromImage` | `static Cursor FromImage(int[] pixels, int width, int height, int hotspotX = 0, int hotspotY = 0)` | Builds a custom cursor directly from row-major ARGB pixels and a hotspot. |
 
@@ -4814,6 +4815,7 @@ A platform toolkit binding. One implementation exists per windowing system (Win3
 | `CreateTrackBar` | `ITrackBarPeer CreateTrackBar(bool vertical)` | Creates a native slider peer, or `null` to decline (PRD §12). |
 | `CreateWindow` | `IWindowPeer CreateWindow()` | Creates an unrealized top-level window peer. |
 | `GetClipboardText` | `string GetClipboardText()` | Reads the plain-text content of the system clipboard, or `null` when it holds no text. The seam behind paste gestures (a grid's Ctrl+V); non-text formats are not part of the contract. |
+| `GetCursorPosition` | `Point? GetCursorPosition()` | The pointer's current position in screen coordinates (top-left origin, the space `PointToScreen` maps into), or `null` when the platform cannot report it — the default, so a backend that predates the member keeps compiling. |
 | `GetDpiScale` | `double GetDpiScale()` | The ratio of device pixels to logical (96-DPI) pixels on the primary monitor — 1.0 at 100%, 1.5 at 150%, and so on. The groundwork for per-monitor DPI awareness: callers map logical lengths through it (see `LogicalToDevice`); per-monitor rescale on window move is tracked separately in `docs/PRD.md` §8. |
 | `GetScreenSize` | `Size GetScreenSize()` | The pixel size of the primary screen. The core uses it to place forms whose `StartPosition` asks for centering — the policy stays platform-agnostic and the peers only ever see the resulting bounds. |
 | `MeasureText` | `Size MeasureText(string text, Font font)` | Measures the pixel size `text` would occupy in `font`, without needing a paint surface — the seam auto-sizing controls use before and between paints. Uses the same native text engine as `MeasureText`, so both agree. |

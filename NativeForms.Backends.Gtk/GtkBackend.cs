@@ -236,6 +236,19 @@ public sealed partial class GtkBackend : IPlatformBackend {
   }
 
   /// <inheritdoc />
+  public Point? GetCursorPosition() {
+    EnsureInitialized();
+    var display = NativeMethods.gdk_display_get_default();
+    var seat = display == 0 ? 0 : NativeMethods.gdk_display_get_default_seat(display);
+    var pointer = seat == 0 ? 0 : NativeMethods.gdk_seat_get_pointer(seat);
+    if (pointer == 0)
+      return null;
+
+    NativeMethods.gdk_device_get_position(pointer, out _, out var x, out var y);
+    return new Point(x, y);
+  }
+
+  /// <inheritdoc/>
   public Color SampleScreenPixel(Point screen) {
     EnsureInitialized();
     var root = NativeMethods.gdk_get_default_root_window();

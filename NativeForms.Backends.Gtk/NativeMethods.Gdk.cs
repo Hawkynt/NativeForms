@@ -146,6 +146,14 @@ internal static partial class NativeMethods {
       nint prepareFunc,
       nint prepareFuncData);
 
+  /// <summary>Returns the seat's master pointer device, or 0 when the seat has none.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial nint gdk_seat_get_pointer(nint seat);
+
+  /// <summary>Reads a device's position in root-window (screen) coordinates.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial void gdk_device_get_position(nint device, out nint screen, out int x, out int y);
+
   /// <summary>Releases the grab taken by <see cref="gdk_seat_grab"/>.</summary>
   [LibraryImport(Gdk)]
   internal static partial void gdk_seat_ungrab(nint seat);

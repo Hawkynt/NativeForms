@@ -126,6 +126,21 @@ public sealed class CocoaBackend : IPlatformBackend {
   public INotifyIconPeer CreateNotifyIcon() => new CocoaNotifyIconPeer();
 
   /// <inheritdoc/>
+  /// <remarks>
+  /// <c>+[NSEvent mouseLocation]</c> is in Cocoa's bottom-left screen space; it is flipped against the
+  /// main display's height, the same flip <see cref="CocoaRuntime.TryScreenPoint"/> makes.
+  /// </remarks>
+  public Point? GetCursorPosition() {
+    var nsEvent = CocoaRuntime.objc_getClass("NSEvent");
+    if (nsEvent == 0)
+      return null;
+
+    var location = CocoaRuntime.SendPoint(nsEvent, CocoaRuntime.sel_registerName("mouseLocation"));
+    var height = CocoaNative.CGDisplayPixelsHigh(CocoaNative.CGMainDisplayID());
+    return new Point((int)Math.Round(location.X), (int)Math.Round(height - location.Y));
+  }
+
+  /// <inheritdoc/>
   public Size GetScreenSize() {
     var display = CocoaNative.CGMainDisplayID();
     return new((int)CocoaNative.CGDisplayPixelsWide(display), (int)CocoaNative.CGDisplayPixelsHigh(display));

@@ -239,6 +239,11 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   public Color ScreenPixel { get; set; } = Color.Empty;
 
   public Color SampleScreenPixel(Point screen) => this.ScreenPixel;
+
+  /// <summary>What <see cref="GetCursorPosition"/> reports; <see langword="null"/> plays a backend that cannot.</summary>
+  public Point? CursorPosition { get; set; } = Point.Empty;
+
+  public Point? GetCursorPosition() => this.CursorPosition;
   public Size MeasureText(string text, Font font) => RecordingGraphics.Measure(text);
 
   public ITimerPeer CreateTimer() {

@@ -1,3 +1,5 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
@@ -63,6 +65,17 @@ public enum CursorKind {
 /// <c>CreateIconIndirect</c> on Win32).
 /// </summary>
 public sealed class Cursor {
+  /// <summary>
+  /// The pointer's position in screen coordinates, readable outside any mouse event — pair it with
+  /// <see cref="Control.PointToClient"/> to find where the pointer is over a control. Asks the running
+  /// backend, or the registered one before <see cref="Application.Run(Form)"/>.
+  /// </summary>
+  /// <exception cref="PlatformNotSupportedException">No backend is registered for this platform.</exception>
+  /// <exception cref="NotSupportedException">The backend cannot report the pointer position.</exception>
+  public static Point Position
+      => (Application.Current ?? BackendRegistry.Resolve()).GetCursorPosition()
+         ?? throw new NotSupportedException("This backend cannot report the pointer position.");
+
   /// <summary>Creates the cursor for a stock shape. Use the shared <see cref="Cursors"/> instances.</summary>
   internal Cursor(CursorKind kind) => this.Kind = kind;
 

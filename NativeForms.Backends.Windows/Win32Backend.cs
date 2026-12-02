@@ -263,6 +263,10 @@ public sealed partial class Win32Backend : IPlatformBackend {
   }
 
   /// <inheritdoc/>
+  public Point? GetCursorPosition()
+      => NativeMethods.GetCursorPos(out var point) ? new Point(point.x, point.y) : null;
+
+  /// <inheritdoc/>
   public ITimerPeer CreateTimer() => new Win32TimerPeer();
 
   /// <inheritdoc/>
