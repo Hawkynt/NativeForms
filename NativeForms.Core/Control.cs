@@ -1068,6 +1068,26 @@ public abstract class Control {
           : throw new InvalidOperationException("The control must be realized before client coordinates can be mapped to the screen.");
 
   /// <summary>
+  /// Maps a point from screen coordinates — such as <see cref="DragEventArgs.X"/>/<see cref="DragEventArgs.Y"/>
+  /// — into this control's client space; the inverse of <see cref="PointToScreen"/>.
+  /// </summary>
+  /// <exception cref="InvalidOperationException">The control has not been realized yet.</exception>
+  public Point PointToClient(Point screenPoint) {
+    var origin = this.PointToScreen(Point.Empty);
+    return new(screenPoint.X - origin.X, screenPoint.Y - origin.Y);
+  }
+
+  /// <summary>Maps a client rectangle to screen coordinates; the size is kept.</summary>
+  /// <exception cref="InvalidOperationException">The control has not been realized yet.</exception>
+  public Rectangle RectangleToScreen(Rectangle clientRectangle)
+      => new(this.PointToScreen(clientRectangle.Location), clientRectangle.Size);
+
+  /// <summary>Maps a screen rectangle into client coordinates; the size is kept.</summary>
+  /// <exception cref="InvalidOperationException">The control has not been realized yet.</exception>
+  public Rectangle RectangleToClient(Rectangle screenRectangle)
+      => new(this.PointToClient(screenRectangle.Location), screenRectangle.Size);
+
+  /// <summary>
   /// Scales a logical (96-DPI) pixel length to device pixels using the backend's current DPI
   /// scale, rounding to the nearest pixel. Identity before realization — an unrealized control
   /// has no monitor to scale for.
