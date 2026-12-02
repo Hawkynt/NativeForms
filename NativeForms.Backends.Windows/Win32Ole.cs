@@ -18,12 +18,23 @@ internal static class Win32Ole {
   /// <summary>The registered <c>CFSTR_FILECONTENTS</c> clipboard format.</summary>
   internal static ushort ContentsFormat => field != 0 ? field : field = (ushort)NativeMethods.RegisterClipboardFormatW(NativeMethods.CFSTR_FILECONTENTS);
 
+  /// <summary>Forgets this thread's answer so the next use asks OLE again — for tests that share a
+  /// pooled thread with earlier ones.</summary>
+  internal static void ForgetThreadState() => _state = 0;
+
   /// <summary>Initializes OLE on this thread once; answers whether it is usable.</summary>
   /// <remarks>The initialization is kept for the thread's lifetime rather than balanced per use, so
   /// nothing ever tears down an apartment something else on the thread may since rely on.</remarks>
   internal static bool EnsureInitialized() {
-    if (_state == 0)
-      _state = NativeMethods.OleInitialize(0) >= 0 ? 1 : -1;
+    if (_state != 0)
+      return _state > 0;
+
+    _state = NativeMethods.OleInitialize(0) >= 0 ? 1 : -1;
+    if (_state < 0)
+      System.Diagnostics.Trace.WriteLine(
+          "NativeForms: OLE drag and drop needs a single-threaded apartment; add [STAThread] to Main. "
+          + "Until then windows accept only Explorer file drops through WM_DROPFILES (DragDrop at drop "
+          + "time, no DragEnter/DragOver), and dragging out and the clipboard's virtual files are unavailable.");
 
     return _state > 0;
   }

@@ -1148,6 +1148,12 @@ top-level statements has no `Main` to put `[STAThread]` on, so its UI thread is 
 in process. Windows Forms makes the same demand; an application that wants the shell drag writes an
 explicit `[STAThread] static void Main`.
 
+Drops *in* depend on it too. Without an STA the window cannot register its OLE `IDropTarget`, so it
+falls back to `DragAcceptFiles`/`WM_DROPFILES`: files dragged from Explorer still arrive, but only as
+`DragDrop` at the moment of the drop — no `DragEnter`/`DragOver`, no virtual files — and drags from
+other OLE sources are not accepted at all. The backend says so once per UI thread through
+`System.Diagnostics.Trace` when OLE refuses to start.
+
 ## Virtual files
 
 A `VirtualFile` is a file whose content is produced on demand — an archive entry extracted as it is
