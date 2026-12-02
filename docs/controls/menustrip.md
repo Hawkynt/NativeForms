@@ -122,6 +122,8 @@ model — tracked in [docs/PRD.md](../PRD.md) §7.1/§7.6.
 
 ## Notes
 
+- **Height.** A new strip starts at its Windows Forms `DefaultSize` (200×24); once realized, a strip shorter than its content (a text line plus 8 px) grows to it — on realization, theme and font changes — so a strip docked without a height is visible. A taller height is kept.
+
 - **Owner-drawn via popups, by design.** One `MenuDropDown` engine drives menu-bar drop-downs,
   context menus, tool-strip drop-down/split buttons and the overflow chevron, so a menu looks and
   behaves identically wherever it pops up. Each cascade level is one `IPopupPeer` painting rows with

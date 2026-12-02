@@ -113,6 +113,13 @@ public class MenuStrip : OwnerDrawnControl {
   /// <summary>Closes the open drop-down cascade, if any.</summary>
   public void CloseDropDown() => _dropDown?.CloseAll();
 
+  /// <summary>The Windows Forms default of 200×24.</summary>
+  protected override Size DefaultSize => new(200, 24);
+
+  /// <summary>One text line plus the padding above and below it.</summary>
+  private protected override int MinimumContentHeight
+      => (this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + 8;
+
   private protected override void OnRealized(IControlPeer peer) {
     base.OnRealized(peer);
     _itemWidths = null; // measurements now come from the live backend

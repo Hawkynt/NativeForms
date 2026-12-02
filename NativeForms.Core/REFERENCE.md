@@ -2528,6 +2528,7 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `MenuStrip` | `MenuStrip()` | Creates an empty menu bar. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×24. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `Items` | `ToolStripItemCollection Items { get; }` | The top-level items. Mutating the collection (or any item in it) repaints the bar. |
 | `OpenIndex` | `int OpenIndex { get; }` | The index of the top-level item whose drop-down is open, or -1. |
@@ -3594,6 +3595,7 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `StatusStrip` | `StatusStrip()` | Creates an empty status bar with the size grip shown. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×22. |
 | `Items` | `ToolStripItemCollection Items { get; }` | The panels. Mutating the collection (or any item in it) repaints the bar. |
 | `SizingGrip` | `bool SizingGrip { get; set; }` | Whether the resize grip is painted in the bottom-right corner. |
 | `GetItemWidth` | `int GetItemWidth(int index)` | The pixel width panel `index` currently occupies — fixed panels their measured width, springs their equal share of the leftover. |
@@ -3971,6 +3973,7 @@ Inherits `OwnerDrawnControl`.
 | --- | --- | --- |
 | `ToolStrip` | `ToolStrip()` | Creates an empty toolbar. |
 | `AllowUserToOrderItems` | `bool AllowUserToOrderItems { get; set; }` | Whether dragging an item along the strip reorders it (PRD §14). Off by default, because a toolbar whose buttons move when you brush past them is worse than one that cannot be rearranged. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×25. |
 | `HasOverflow` | `bool HasOverflow { get; }` | Whether the bar currently needs the overflow chevron. |
 | `Items` | `ToolStripItemCollection Items { get; }` | The toolbar items. Mutating the collection (or any item in it) repaints the bar. |
 | `OnItemOrderChanged` | `protected virtual void OnItemOrderChanged(int index)` | Raises `ItemOrderChanged`. |
