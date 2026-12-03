@@ -108,6 +108,7 @@ public sealed partial class Win32Backend : IPlatformBackend {
       return;
 
     backend._theme = null;
+    Win32VisualStyles.Reset(); // a new visual style, or none: the cached part handles are stale
     backend.ThemeChanged?.Invoke(backend, EventArgs.Empty);
   }
 

@@ -344,6 +344,10 @@ internal sealed class Win32Graphics : IGraphics {
   }
 
   /// <inheritdoc/>
+  public bool DrawThemePart(ThemePart part, ThemePartState state, Rectangle bounds)
+      => Win32VisualStyles.Draw(this._hdc, this._dpi, part, state, bounds);
+
+  /// <inheritdoc/>
   public void PopClip() {
     if (this._clipStack.Count == 0)
       return;
