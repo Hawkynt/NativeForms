@@ -416,6 +416,9 @@ strategy (may differ per platform; note exceptions inline).
 - [~] `LinkLabel` (native `SysLink`/`GtkLinkButton`, or owner-drawn — §12) — whole-text link: accent color + underline, hover + `Visited` states,
       click/Space → `LinkClicked`; per-character `LinkArea` ranges pending
 - [~] `TextBox` (native: Win32 EDIT / GTK GtkEntry + GtkTextView-in-ScrolledWindow)
+  - [x] Public `BorderStyle` (`None` = frameless editor for application composites, live via
+        `SetHasFrame`; packed into an existing flags byte, so no footprint) — the internal
+        `FramelessTextBox` is retired and the toolkit's composites use it too (#106)
   - [x] Single-line editing, `TextChanged` (echo-guarded two-way sync, once per user edit)
   - [x] `Multiline` (vertical scrollbar; live flip recreates the widget and re-flushes buffered
         text/selection, same control id so `WM_COMMAND` routing survives). A line break is `\n` in

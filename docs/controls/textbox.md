@@ -31,6 +31,7 @@ box.SelectedText = "Jane";    // replace them, caret lands after the insertion
 |---|---|---|---|
 | `AcceptsReturn` | `bool` | `false` | Whether a multiline box keeps Enter (a newline) instead of activating the form's `AcceptButton`. Wired through the peer key seam. |
 | `AcceptsTab` | `bool` | `false` | Whether the box keeps an unmodified Tab (a tab character) instead of moving focus. Wired through the peer key seam. |
+| `BorderStyle` | `BorderStyle` | `Fixed3D` | `None` drops the native editor's own frame — for a composite that draws its own field shell (the toolkit's `SearchBox`, `TokenBox`, up-downs and `PropertyGrid` do); `FixedSingle` and `Fixed3D` both show the platform's field frame. Live after realization. |
 | `CharacterCasing` | `CharacterCasing` | `Normal` | Forces `Upper`/`Lower` casing. Changing it re-cases the current `Text`; while active, programmatic writes and user input are normalized alike. |
 | `MaxLength` | `int` | `0` | Maximum characters the user can type; 0 means unlimited. Negative values coerce to 0. |
 | `Multiline` | `bool` | `false` | Multiline editor with vertical scrolling instead of a single-line entry. May recreate the native widget (see Notes). |
@@ -67,6 +68,7 @@ Inherits the common members of [`Control`](control.md).
 
 ## Differences from System.Windows.Forms.TextBox
 
+- **`BorderStyle.FixedSingle` looks like `Fixed3D`** — the native editor has one frame style per platform, so only `None` vs. framed is distinguished.
 - **`MaxLength` defaults to `0` = unlimited** — WinForms defaults to 32767. Same property name, different default and sentinel.
 - **No `Modified` flag, no undo** (`Undo`/`CanUndo`/`ClearUndo`), **no `ScrollBars`** (a multiline box always scrolls vertically), **no `Lines` array** and no `WordWrap` toggle.
 - `Select`/`SelectAll`/`Clear`/`AppendText` and the `Selection*` trio match WinForms; `AcceptsReturn`/`AcceptsTab` steer Enter/Tab through the peer key seam (see above).

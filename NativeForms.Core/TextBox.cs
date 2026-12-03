@@ -24,8 +24,18 @@ public class TextBox : Control {
   private int _selectionStart;
   private int _selectionLength;
 
+  /// <summary>Bit 0: <see cref="Pushing"/>; bits 1–2: <see cref="BorderStyle"/>. One byte for both, so
+  /// the public border setting costs no footprint — hosted composites are budgeted to the byte.</summary>
+  private byte _flags = (byte)BorderStyle.Fixed3D << _BorderShift;
+
+  private const int _BorderShift = 1;
+  private const int _BorderMask = 0b110;
+
   /// <summary>Whether the core is currently writing to the widget, so its echo is not a user edit.</summary>
-  private bool _pushing;
+  private bool Pushing {
+    get => (_flags & 1) != 0;
+    set => _flags = (byte)(value ? _flags | 1 : _flags & ~1);
+  }
 
   /// <summary>
   /// The content of the box. Assigned text is normalized by <see cref="CharacterCasing"/> and
@@ -119,11 +129,32 @@ public class TextBox : Control {
     }
   }
 
-  /// <summary>Whether the editor draws its own border. A composite that frames a hosted editor itself
-  /// (<see cref="SearchBox"/>) hosts a <see cref="FramelessTextBox"/>, whose override clears it so the
-  /// border does not nest inside the drawn shell. A constant, not a stored field, to spend no footprint
-  /// on the common framed editor.</summary>
-  private protected virtual bool HasFrame => true;
+  /// <summary>
+  /// The border the native editor draws: <see cref="BorderStyle.None"/> for none, otherwise the
+  /// platform's own field frame (<see cref="BorderStyle.FixedSingle"/> and
+  /// <see cref="BorderStyle.Fixed3D"/> both map to it). Use <see cref="BorderStyle.None"/> for an editor
+  /// hosted inside a composite that draws its own field shell — a search pill, a token field — so a
+  /// second border does not nest inside the drawn one; the toolkit's own composites do exactly that.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="BorderStyle"/>.</exception>
+  public BorderStyle BorderStyle {
+    get => (BorderStyle)((_flags & _BorderMask) >> _BorderShift);
+    set {
+      if (value is not (BorderStyle.None or BorderStyle.FixedSingle or BorderStyle.Fixed3D))
+        throw new ArgumentOutOfRangeException(nameof(value), value, null);
+
+      if (this.BorderStyle == value)
+        return;
+
+      var hadFrame = this.HasFrame;
+      _flags = (byte)((_flags & ~_BorderMask) | ((int)value << _BorderShift));
+      if (this.HasFrame != hadFrame)
+        _peer?.SetHasFrame(this.HasFrame);
+    }
+  }
+
+  /// <summary>Whether the native editor draws its own frame.</summary>
+  private bool HasFrame => this.BorderStyle != BorderStyle.None;
 
   /// <summary>Whether Enter is kept by a multiline box (a newline) instead of activating the form's
   /// <see cref="Form.AcceptButton"/>. Steered through the peer key seam: while set on a multiline
@@ -294,7 +325,7 @@ public class TextBox : Control {
   /// </summary>
   private void OnPeerTextChanged(object? sender, EventArgs e) {
     var peer = _peer;
-    if (peer is null || _pushing)
+    if (peer is null || this.Pushing)
       return;
 
     var raw = peer.GetText();
@@ -321,11 +352,11 @@ public class TextBox : Control {
     if (_peer is not { } peer)
       return;
 
-    _pushing = true;
+    this.Pushing = true;
     try {
       peer.SetText(value);
     } finally {
-      _pushing = false;
+      this.Pushing = false;
     }
   }
 
