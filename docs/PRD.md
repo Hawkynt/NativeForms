@@ -571,7 +571,8 @@ strategy (may differ per platform; note exceptions inline).
       model yet)
 - [x] `HScrollBar`/`VScrollBar` (native, or owner-drawn — §12) — proportional thumb, channel paging, arrow autorepeat,
       Win32 `Maximum − LargeChange + 1` semantics, `Scroll` vs `ValueChanged` split, `DefaultSize`
-      17×80 / 80×17
+      17×80 / 80×17; assigning an unchanged `SmallChange`/`LargeChange`/`Maximum`/`Value` pushes nothing to
+      a native bar, so mirroring scroll state every frame does not redraw it (#117)
   - [x] Unify the two internal scrollbar renderers (`Drawing.ScrollBarRenderer` used by
         `Panel.AutoScroll` vs the `ScrollBar` control's own) into one implementation. They were the same
         arithmetic under two names: a container's extent/viewport/offset triple converts exactly into the
