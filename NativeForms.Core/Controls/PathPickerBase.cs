@@ -35,7 +35,7 @@ public abstract class PathPickerBase : OwnerDrawnControl {
   private protected PathPickerBase() {
     _editor = new() { TabStop = false };
     _editor.TextChanged += this.OnEditorTextChanged;
-    _editor.KeyDown += this.OnEditorKeyDown;
+    _editor.HostKeyDown += this.OnEditorKeyDown;
 
     // The commit-on-leave point has to hang off the editor, not off the shell: focus lives in the
     // hosted editor (see FocusTarget), so the shell's own peer never reports a loss and its
@@ -213,5 +213,5 @@ public abstract class PathPickerBase : OwnerDrawnControl {
   private void OnEditorTextChanged(object? sender, EventArgs e) => this.OnTextChanged(EventArgs.Empty);
 
   /// <summary>Claims Enter back from the hosted editor, so a path typed into it still commits.</summary>
-  private void OnEditorKeyDown(object? sender, KeyEventArgs e) => this.OnKeyDown(e);
+  private void OnEditorKeyDown(object? sender, KeyEventArgs e) => this.DispatchKeyDown(e);
 }

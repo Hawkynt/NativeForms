@@ -61,7 +61,7 @@ Inherits `OwnerDrawnControl`.
 | `SelectedPane` | `AccordionPane SelectedPane { get; set; }` | The current pane, or `null` while none is open. |
 | `GetHeaderBounds` | `Rectangle GetHeaderBounds(int index)` | The client rectangle of the header row of the pane at `index`, or `Empty` for an index outside the stack. Public because aiming a click at a header is otherwise guesswork for callers — tests and UI automation both need it. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
@@ -384,7 +384,7 @@ Inherits `OwnerDrawnControl`.
 | `GoToToday` | `void GoToToday()` | Jumps to today. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Enter opens the selected appointment, so it stays out of the form's AcceptButton routing. |
 | `Next` | `void Next()` | Steps the view forward one of its own units — a day, a week, a month. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
@@ -472,7 +472,7 @@ Inherits `ListBox`.
 | `OnDrawRow` | `protected override void OnDrawRow(IGraphics g, int index, Rectangle bounds, bool selected)` | Draws one row's content (icon and text) inside the given bounds; the selection highlight is already painted. Subclasses override to add leading adornments and delegate to the base with the remaining, right-shifted bounds. |
 | `OnItemCheck` | `protected virtual void OnItemCheck(ItemCheckEventArgs e)` | Raises `ItemCheck`. |
 | `OnItemsChanged` | `protected override void OnItemsChanged(ListChangedEventArgs e)` | Reacts to a mutation of `Items`: keeps the selection, caret and anchor pointing at the same items (pruning what vanished), clamps the scroll position and repaints. Subclasses override to keep parallel per-item state aligned, then call the base. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `SetItemChecked` | `void SetItemChecked(int index, bool value)` | Sets the item's check state, raising `ItemCheck` first; a handler may veto or redirect the change. Setting the state an item already has does nothing. |
 | `ItemCheck` | `event EventHandler<ItemCheckEventArgs> ItemCheck` | Raised before an item's check state flips; see `ItemCheckEventArgs`. |
@@ -513,7 +513,7 @@ Inherits `OwnerDrawnControl`.
 | `HandleMouseUp` | `void HandleMouseUp(MouseEventArgs e)` | Ends a dial gesture: walks the user forward to the next hand, and — once the final hand the `Precision` offers has been set — commits, so picking the last part closes the dial without a separate OK. |
 | `HandleMouseWheel` | `void HandleMouseWheel(int delta)` | Nudges the active part one unit per wheel notch — up steps forward, down back. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | An open dial claims Enter/Escape and the arrows ahead of the form's dialog keys. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
@@ -576,8 +576,8 @@ Inherits `OwnerDrawnControl`.
 | `Text` | `override string Text { get; set; }` | The whole document. Getting joins the lines with '\n'; setting splits on newlines and resets the caret to the start. |
 | `Tokenizer` | `Func<string, IReadOnlyList<CodeToken>> Tokenizer { get; set; }` | Splits a line into coloured spans, or `null` for uncoloured text. Called per visible line each paint — keep it cheap. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Tab indents and Enter inserts a line, so both are claimed from the form's dialog-key routing (Tab navigation, AcceptButton) and delivered to the editor instead. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
-| `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | Handles a typed character. |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
+| `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
@@ -713,8 +713,8 @@ Inherits `OwnerDrawnControl`.
 | `OnDropDownClosed` | `protected virtual void OnDropDownClosed(EventArgs e)` | Raises `DropDownClosed`. |
 | `OnDropDown` | `protected virtual void OnDropDown(EventArgs e)` | Raises `DropDown`. |
 | `OnGotFocus` | `protected override void OnGotFocus(EventArgs e)` | Raises `GotFocus`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
-| `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | Handles a typed character. |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
+| `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
 | `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
@@ -827,6 +827,9 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `OnDragOver` | `protected virtual void OnDragOver(DragEventArgs e)` | Raises `DragOver`. |
 | `OnEnter` | `protected virtual void OnEnter(EventArgs e)` | Raises `Enter`. |
 | `OnGotFocus` | `protected virtual void OnGotFocus(EventArgs e)` | Raises `GotFocus`. |
+| `OnKeyDown` | `protected virtual void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
+| `OnKeyPress` | `protected virtual void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
+| `OnKeyUp` | `protected virtual void OnKeyUp(KeyEventArgs e)` | The control's own handling of a key release, after an unhandled `KeyUp`. |
 | `OnLeave` | `protected virtual void OnLeave(EventArgs e)` | Raises `Leave`. |
 | `OnLostFocus` | `protected virtual void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnResize` | `protected virtual void OnResize(EventArgs e)` | Raises `Resize`. Override to re-measure content (scroll ranges, wrapped text) when the control is resized; the new size and the child layout are already applied. |
@@ -855,6 +858,9 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `DragOver` | `event EventHandler<DragEventArgs> DragOver` | Raised while an in-process drag keeps moving over this control. |
 | `Enter` | `event EventHandler Enter` | Raised when focus enters the control — and, on the containers along the way, when focus enters their subtree from outside. On the focused control itself it precedes `GotFocus`, the Windows Forms order. |
 | `GotFocus` | `event EventHandler GotFocus` | Raised after the control gains keyboard focus, following `Enter`. |
+| `KeyDown` | `event EventHandler<KeyEventArgs> KeyDown` | Raised when a key goes down while this control has the keyboard focus, after the form's dialog-key chain (Tab, Enter → `AcceptButton`, Escape → `CancelButton`, shortcuts, mnemonics) passed on it. As on a native control the event fires before the control acts on the key; a handler that sets `Handled` keeps the key from the control. Owner-drawn controls and the composites hosting an editor raise it for every key; a native `TextBox` raises it through its key seam. |
+| `KeyPress` | `event EventHandler<KeyPressEventArgs> KeyPress` | Raised for a typed character while this control has the keyboard focus; a handler that sets `Handled` keeps the character from the control (type-ahead, text entry). Owner-drawn controls raise it; native widgets keep their characters. |
+| `KeyUp` | `event EventHandler<KeyEventArgs> KeyUp` | Raised when a key is released while this control has the keyboard focus; a handler that sets `Handled` keeps the release from the control. Owner-drawn controls raise it; native widgets keep their releases. |
 | `Leave` | `event EventHandler Leave` | Raised when focus leaves the control — and, on containers, when focus leaves their subtree entirely. On the control itself it follows `LostFocus`. |
 | `LostFocus` | `event EventHandler LostFocus` | Raised when the control loses keyboard focus, before `Leave`. |
 | `MouseDoubleClick` | `event EventHandler<MouseEventArgs> MouseDoubleClick` | Raised on a double-click over this control, carrying the pointer location (owner-drawn controls). |
@@ -1014,8 +1020,8 @@ Inherits `OwnerDrawnControl`.
 | `OnCellValidating` | `protected virtual void OnCellValidating(DataGridViewCellValidatingEventArgs e)` | Raises `CellValidating`. |
 | `OnColumnFilterChanged` | `protected virtual void OnColumnFilterChanged(DataGridViewCellEventArgs e)` | Raises `ColumnFilterChanged`. |
 | `OnCurrentCellDirtyStateChanged` | `protected virtual void OnCurrentCellDirtyStateChanged(EventArgs e)` | Raises `CurrentCellDirtyStateChanged`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
-| `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | Handles a typed character. |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
+| `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
@@ -1261,7 +1267,7 @@ Inherits `OwnerDrawnControl`.
 | `OnCloseUp` | `protected virtual void OnCloseUp(EventArgs e)` | Raises `CloseUp`. |
 | `OnDropDown` | `protected virtual void OnDropDown(EventArgs e)` | Raises `DropDown`. |
 | `OnGotFocus` | `protected override void OnGotFocus(EventArgs e)` | Raises `GotFocus`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
@@ -1374,7 +1380,7 @@ Inherits `OwnerDrawnControl`.
 | `DockToEdge` | `void DockToEdge(DockContent content, DockEdge edge)` | Docks a pane to one of the four edges, joining any existing group on that edge. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
 | `LoadLayout` | `void LoadLayout(string layout, Func<string, DockContent> resolve)` | Restores an arrangement previously produced by `SaveLayout`. `resolve` maps a pane's persistence key back to the live `DockContent`; a key it cannot resolve is skipped. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
@@ -1465,7 +1471,7 @@ Inherits `DropDownButtonBase`.
 | --- | --- | --- |
 | `DropDownButton` | `DropDownButton()` |  |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Enter opens the drop-down, so it stays out of the form's AcceptButton routing. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 
 #### `DropDownButtonBase`
@@ -1483,7 +1489,7 @@ Inherits `OwnerDrawnControl`.
 | `Image` | `IImage Image { get; set; }` | An optional icon rendered before the caption through the shared content layout. |
 | `IsDropDownOpen` | `bool IsDropDownOpen { get; }` | Whether the drop-down cascade is currently open. |
 | `CloseDropDown` | `void CloseDropDown()` | Closes the drop-down cascade, if open. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
 | `ShowDropDown` | `void ShowDropDown()` | Opens the drop-down below the control, left-aligned with it. A no-op before realization or while `DropDownItems` is empty. |
 
@@ -1504,7 +1510,7 @@ Inherits `OwnerDrawnControl`.
 | `ShowCheckBox` | `bool ShowCheckBox { get; set; }` | Turns the header's expand triangle into a check box — the checkable-group-box idiom, where ticking the box opens the content and clearing it collapses it. `Checked` then mirrors `Expanded`, so an application can bind the check state and drive the panel from it. Defaults to `false` (the plain triangle). |
 | `TextImageRelation` | `TextImageRelation TextImageRelation { get; set; }` | Where the `Image` sits relative to the caption. Defaults to `ImageBeforeText`; set `TextBeforeImage` to put the icon after the text. |
 | `OnExpandedChanged` | `protected virtual void OnExpandedChanged(EventArgs e)` | Raises `ExpandedChanged` and, since the check state tracks it, `CheckedChanged`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
@@ -1881,7 +1887,7 @@ Inherits `OwnerDrawnControl`.
 | `Rows` | `int Rows { get; }` | The hovered row count, or zero while nothing is hovered. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
 | `OnCanceled` | `protected virtual void OnCanceled(EventArgs e)` | Raises `Canceled`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
@@ -2316,7 +2322,7 @@ Inherits `OwnerDrawnControl`.
 | `Visited` | `bool Visited { get; set; }` | The pre-rename spelling of `LinkVisited`, kept until every caller has moved to the Windows Forms name. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Enter activates the link, so it stays out of the form's AcceptButton routing. |
 | `OnGotFocus` | `protected override void OnGotFocus(EventArgs e)` | Raises `GotFocus`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnLinkClicked` | `protected virtual void OnLinkClicked(EventArgs e)` | Raises `LinkClicked`. |
 | `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
@@ -2356,7 +2362,7 @@ Inherits `OwnerDrawnControl`.
 | `IndexFromPoint` | `int IndexFromPoint(int x, int y)` | The index of the row at the given client coordinates, or -1 for none. |
 | `OnDrawRow` | `protected virtual void OnDrawRow(IGraphics g, int index, Rectangle bounds, bool selected)` | Draws one row's content (icon and text) inside the given bounds; the selection highlight is already painted. Subclasses override to add leading adornments and delegate to the base with the remaining, right-shifted bounds. |
 | `OnItemsChanged` | `protected virtual void OnItemsChanged(ListChangedEventArgs e)` | Reacts to a mutation of `Items`: keeps the selection, caret and anchor pointing at the same items (pruning what vanished), clamps the scroll position and repaints. Subclasses override to keep parallel per-item state aligned, then call the base. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
@@ -2418,7 +2424,7 @@ Inherits `OwnerDrawnControl`.
 | `OnItemCheck` | `protected virtual void OnItemCheck(ItemCheckEventArgs e)` | Raises `ItemCheck`. |
 | `OnItemChecked` | `protected virtual void OnItemChecked(ItemCheckedEventArgs e)` | Raises `ItemChecked`. |
 | `OnItemDrag` | `protected virtual void OnItemDrag(ItemDragEventArgs e)` | Raises `ItemDrag`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
@@ -2535,8 +2541,8 @@ Inherits `OwnerDrawnControl`.
 | `OpenIndex` | `int OpenIndex { get; }` | The index of the top-level item whose drop-down is open, or -1. |
 | `CloseDropDown` | `void CloseDropDown()` | Closes the open drop-down cascade, if any. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Claims the keys an open menu (or a keyboard-hovered bar) consumes, keeping the form's dialog-key handling — Enter → AcceptButton, Escape → CancelButton, Tab navigation — out of a running menu interaction. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
-| `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | Handles a typed character. |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
+| `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
@@ -2611,7 +2617,7 @@ Inherits `OwnerDrawnControl`.
 | `OnDateChanged` | `protected virtual void OnDateChanged(DateRangeEventArgs e)` | Raises `DateChanged`. |
 | `OnDateSelected` | `protected virtual void OnDateSelected(DateRangeEventArgs e)` | Raises `DateSelected`. |
 | `OnGotFocus` | `protected override void OnGotFocus(EventArgs e)` | Raises `GotFocus`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
@@ -2686,7 +2692,7 @@ Inherits `OwnerDrawnControl`.
 | `SelectedIndex` | `int SelectedIndex { get; set; }` | The selected item, or `-1` when empty. |
 | `AddItem` | `int AddItem(string text, int imageIndex = -1)` | Adds a navigation item; returns its index. |
 | `OnCollapsedChanged` | `protected virtual void OnCollapsedChanged(EventArgs e)` | Raises `CollapsedChanged`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
@@ -2779,9 +2785,6 @@ Inherits `Control`.
 | `Theme` | `protected ITheme Theme { get; }` | The native theme to paint with; the fallback until the control is realized. |
 | `Invalidate` | `override void Invalidate()` | Requests a full repaint of the canvas surface. |
 | `Invalidate` | `override void Invalidate(Rectangle region)` | Requests a repaint of a sub-region of the canvas surface. |
-| `OnKeyDown` | `protected virtual void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
-| `OnKeyPress` | `protected virtual void OnKeyPress(KeyPressEventArgs e)` | Handles a typed character. |
-| `OnKeyUp` | `protected virtual void OnKeyUp(KeyEventArgs e)` | Handles a key release. |
 | `OnMouseDown` | `protected virtual void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected virtual void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected virtual void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
@@ -2855,7 +2858,7 @@ Inherits `OwnerDrawnControl`.
 | `SelectedPath` | `string SelectedPath { get; set; }` | The committed path. Assigning rewrites the editor, re-evaluates `PathExists` and raises `PathChanged` when the value actually changed. |
 | `Text` | `override string Text { get; set; }` | The live content of the hosted editor, including an edit not committed yet. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Enter commits the typed path, so it stays out of the form's AcceptButton routing. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
 | `OnPathChanged` | `protected virtual void OnPathChanged(EventArgs e)` | Raises `PathChanged`. |
@@ -2969,7 +2972,7 @@ Inherits `OwnerDrawnControl`.
 | `AddRow` | `PropertyGridRow AddRow<T>(string name, Func<T> get, Action<T> set, string category = null, string description = null, double? minimum = null, double? maximum = null)` | Adds a strongly-typed row, inferring the editor and the value's text formatting / parsing from `T` at compile time — no per-row `Get`/`Set` string plumbing and no reflection: `bool` → check box, `bool?` → tristate, a numeric type → number (clamped to `minimum`/ `maximum`, or nullable → allows empty), `Color` → colour picker, everything else → text. Use `AddEnumRow` for an enum drop-down. |
 | `AddRow` | `void AddRow(PropertyGridRow row)` | Appends a row. Rows sharing a `Category` group under one header. |
 | `ClearRows` | `void ClearRows()` | Removes every row. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
@@ -3064,7 +3067,7 @@ Inherits `OwnerDrawnControl`.
 | `Minimum` | `int Minimum { get; set; }` | The value at the start of the track. |
 | `SmallChange` | `int SmallChange { get; set; }` | The step an arrow key nudges the active thumb by. At least 1. |
 | `UpperValue` | `int UpperValue { get; set; }` | The upper thumb's value, clamped to [`LowerValue`, `Maximum`]. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
@@ -3120,8 +3123,8 @@ Inherits `OwnerDrawnControl`.
 | `TabStripHeight` | `int TabStripHeight { get; }` | The pixel height of the tab strip along the top. |
 | `Tabs` | `RibbonTabCollection Tabs { get; }` | The tabs, left to right. The first one added becomes the selected one. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
-| `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | Handles a typed character. |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
+| `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
 | `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
@@ -3483,7 +3486,7 @@ Inherits `OwnerDrawnControl`.
 | `PlaceholderText` | `string PlaceholderText { get; set; }` | The greyed hint shown while the box is empty. Defaults to "Search". |
 | `Text` | `override string Text { get; set; }` | The search text, forwarded to the hosted editor. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Enter commits the search, so it stays out of the form's AcceptButton routing. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
 | `OnSearchCleared` | `protected virtual void OnSearchCleared(EventArgs e)` | Raises `SearchCleared`. |
@@ -3504,7 +3507,7 @@ Inherits `OwnerDrawnControl`.
 | `Segments` | `IReadOnlyList<string> Segments { get; }` | The segment captions, left to right. |
 | `SelectedIndex` | `int SelectedIndex { get; set; }` | The selected segment, or `-1` when there are none. Setting it repaints and raises `SelectedIndexChanged`. |
 | `SelectedSegment` | `string SelectedSegment { get; }` | The caption of the selected segment, or `null`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
@@ -3553,7 +3556,7 @@ Inherits `DropDownButtonBase`.
 | `SplitButton` | `SplitButton()` |  |
 | `Command` | `ICommand Command { get; set; }` | The MVVM command the main zone invokes. Its `CanExecute` gates the main action at click time — a view-model guard silently swallows the click — while the arrow zone and the drop-down stay available. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Enter runs the main action, so it stays out of the form's AcceptButton routing. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `PerformMainClick` | `void PerformMainClick()` | Runs the main action as a main-zone click would: raises `Click` and executes `Command`. A no-op while disabled or while the command declines. |
@@ -3578,7 +3581,7 @@ Inherits `OwnerDrawnControl`.
 | `Panel2` | `Panel Panel2 { get; }` | The right (or bottom) panel. |
 | `SplitterDistance` | `int SplitterDistance { get; set; }` | The pixel size of `Panel1` along the split axis. Assignments clamp to `Panel1MinSize`/`Panel2MinSize` against the current control size; one made before the container has a size is kept as given and clamped by the first layout that has one. |
 | `SplitterWidth` | `int SplitterWidth { get; set; }` | The thickness of the splitter bar in pixels. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
@@ -3649,7 +3652,7 @@ Inherits `OwnerDrawnControl`.
 | `SelectedTab` | `TabPage SelectedTab { get; set; }` | The visible page, or `null` while there are no pages. |
 | `ShowCloseButtons` | `bool ShowCloseButtons { get; set; }` | Whether each tab paints a close (×) button; off by default. |
 | `TabPages` | `TabPageCollection TabPages { get; }` | The pages, in tab order. Adding a page parents it into `Controls`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
@@ -3825,10 +3828,8 @@ Inherits `Control`.
 | `AppendText` | `void AppendText(string text)` | Appends `text` to the content and parks the caret at the end — the classic log-window helper. |
 | `Clear` | `void Clear()` | Empties the box, raising `TextChanged` when it held text. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
-| `OnKeyDown` | `protected virtual void OnKeyDown(KeyEventArgs e)` | Raises `KeyDown`. |
 | `SelectAll` | `void SelectAll()` | Selects the whole content. |
 | `Select` | `void Select(int start, int length)` | Selects the given run of text (the caret moves to its start); negative values clamp to zero. Buffered until realization and forwarded to the live widget like the `SelectionStart`/`SelectionLength` setters. |
-| `KeyDown` | `event EventHandler<KeyEventArgs> KeyDown` | Raised for a key pressed inside the native editor, before the editor acts on it; a handler that sets `Handled` keeps the key away from the widget. This is what lets a composite hosting this box (a `SearchBox`, a spinner, a grid cell editor) claim Enter, Escape or the arrows while the editor keeps the caret. |
 
 #### `TickStyle`
 
@@ -3863,7 +3864,7 @@ Inherits `OwnerDrawnControl`.
 | `DownButton` | `void DownButton()` | Steps the selected part one increment down. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Left/Right pick the part, so they stay out of the form's dialog-key routing. |
 | `OnGotFocus` | `protected override void OnGotFocus(EventArgs e)` | Raises `GotFocus`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
@@ -4179,7 +4180,7 @@ Inherits `OwnerDrawnControl`.
 | `TickFrequency` | `int TickFrequency { get; set; }` | The value spacing between tick marks. At least 1. |
 | `TickStyle` | `TickStyle TickStyle { get; set; }` | Where tick marks are displayed relative to the track. |
 | `Value` | `int Value { get; set; }` | The current position, clamped to [`Minimum`, `Maximum`]. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
@@ -4232,7 +4233,7 @@ Inherits `OwnerDrawnControl`.
 | `OnBeforeSelect` | `protected virtual void OnBeforeSelect(TreeViewCancelEventArgs e)` | Raises `BeforeSelect`. |
 | `OnCellPaint` | `protected virtual void OnCellPaint(TreeListViewCellPaintEventArgs e)` | Raises `CellPaint`. |
 | `OnColumnClick` | `protected virtual void OnColumnClick(ColumnClickEventArgs e)` | Raises `ColumnClick`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
@@ -4390,7 +4391,7 @@ Inherits `OwnerDrawnControl`.
 | `OnBeforeLabelEdit` | `protected virtual void OnBeforeLabelEdit(NodeLabelEditEventArgs e)` | Raises `BeforeLabelEdit`. |
 | `OnBeforeSelect` | `protected virtual void OnBeforeSelect(TreeViewCancelEventArgs e)` | Raises `BeforeSelect`. |
 | `OnItemDrag` | `protected virtual void OnItemDrag(TreeViewEventArgs e)` | Raises `ItemDrag`. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
@@ -4459,7 +4460,7 @@ Inherits `OwnerDrawnControl`.
 | `Text` | `override string Text { get; set; }` | The content of the hosted editor. Assigning counts as a pending user edit, committed at the next commit point. |
 | `UserEdit` | `protected bool UserEdit { get; }` | Whether the editor holds a user edit that has not been committed yet. |
 | `DownButton` | `abstract void DownButton()` | Steps the value one increment down. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
@@ -4518,7 +4519,7 @@ Inherits `OwnerDrawnControl`.
 | `Zoom` | `double Zoom { get; set; }` | The current scale factor (1.0 = actual size). Clamped to [`MinZoom`, `MaxZoom`]; setting it zooms about the viewport centre. |
 | `ActualSize` | `void ActualSize()` | Resets the zoom to 1.0 and centres the content. |
 | `FitToWindow` | `void FitToWindow()` | Scales the content to fit entirely within the viewport and centres it. |
-| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |

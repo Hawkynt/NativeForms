@@ -48,7 +48,7 @@ public class TokenBox : OwnerDrawnControl {
   /// <summary>Creates the token field and its hosted editor.</summary>
   public TokenBox() {
     _editor = new FramelessTextBox { TabStop = false };
-    _editor.KeyDown += this.OnEditorKeyDown;
+    _editor.HostKeyDown += this.OnEditorKeyDown;
     _editor.TextChanged += this.OnEditorTextChanged;
     this.Controls.Add(_editor);
   }

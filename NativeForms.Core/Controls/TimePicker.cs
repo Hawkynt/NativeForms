@@ -276,7 +276,7 @@ public class TimePicker : OwnerDrawnControl {
     popup.MouseMove += (_, e) => clock.HandleMouseMove(this.Theme, ClockFace.PreferredSize(this.Theme), e);
     popup.MouseUp += (_, e) => clock.HandleMouseUp(e);
     popup.MouseWheel += (_, e) => clock.HandleMouseWheel(e.Delta);
-    popup.KeyDown += (_, e) => this.OnKeyDown(e); // backends with a keyboard grab route keys here
+    popup.KeyDown += (_, e) => this.DispatchKeyDown(e); // backends with a keyboard grab route keys here
     popup.Dismissed += (_, _) => this.OnPopupDismissed();
     return popup;
   }

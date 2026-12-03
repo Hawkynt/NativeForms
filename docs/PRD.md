@@ -265,7 +265,10 @@ strategy (may differ per platform; note exceptions inline).
       cycle the innermost enclosing `TabControl`'s pages from anywhere inside them, and are not swallowed
       when there is none; `Form.SelectNextControl(control, forward, tabStopOnly, nested, wrap)` drives the
       same traversal from code.
-- [~] Keyboard — `KeyDown`/`KeyUp`/`KeyPress` on owner-drawn surfaces, mnemonics/accelerators via the
+- [~] Keyboard — public `KeyDown`/`KeyUp`/`KeyPress` on every `Control`, raised before the control's own
+      `OnKey…` handling (a `Handled` handler keeps the key from the control): owner-drawn surfaces raise
+      all three, hosted-editor composites (editable `ComboBox`, `SearchBox`, up-downs, path pickers) and a
+      native `TextBox` raise `KeyDown` (#71); mnemonics/accelerators via the
       form dialog-key chain done; a native `TextBox` now previews its keys through that chain over the
       peer key seam (Enter → `AcceptButton`, Escape → `CancelButton`, Tab/Shift+Tab navigation, menu
       shortcuts), with `AcceptsReturn`/`AcceptsTab` keeping the key for a multiline editor. Native

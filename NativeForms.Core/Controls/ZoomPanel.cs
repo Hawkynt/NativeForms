@@ -346,7 +346,7 @@ public class ZoomPanel : OwnerDrawnControl {
   private void OpenZoomEditor() {
     if (_zoomEditor is null) {
       _zoomEditor = new FramelessTextBox { TabStop = false };
-      _zoomEditor.KeyDown += this.OnZoomEditorKeyDown;
+      _zoomEditor.HostKeyDown += this.OnZoomEditorKeyDown;
       this.Controls.Add(_zoomEditor);
     }
 

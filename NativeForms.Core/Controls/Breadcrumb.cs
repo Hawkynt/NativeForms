@@ -483,7 +483,7 @@ public class Breadcrumb : OwnerDrawnControl {
       return _editor;
 
     _editor = new TextBox { TabStop = false, Visible = false };
-    _editor.KeyDown += this.OnEditorKeyDown;
+    _editor.HostKeyDown += this.OnEditorKeyDown;
     _editor.TextChanged += this.OnEditorTextChanged;
     _editor.LostFocus += this.OnEditorLostFocus;
     this.Controls.Add(_editor);

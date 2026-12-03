@@ -1149,6 +1149,9 @@ public abstract class Control {
     // single null reference for all of them.
     public EventHandler? Resize;
     public EventHandler? SizeChanged;
+    public EventHandler<KeyEventArgs>? KeyDown;
+    public EventHandler<KeyEventArgs>? KeyUp;
+    public EventHandler<KeyPressEventArgs>? KeyPress;
     public bool Hooked;
     public bool Inside;
     public long LastPressTicks;
@@ -1186,6 +1189,69 @@ public abstract class Control {
   private protected void RaiseSizeEvents() {
     this.OnResize(EventArgs.Empty);
     this.OnSizeChanged(EventArgs.Empty);
+  }
+
+  /// <summary>
+  /// Raised when a key goes down while this control has the keyboard focus, after the form's
+  /// dialog-key chain (Tab, Enter → <see cref="Form.AcceptButton"/>, Escape →
+  /// <see cref="Form.CancelButton"/>, shortcuts, mnemonics) passed on it. As on a native control the
+  /// event fires before the control acts on the key; a handler that sets
+  /// <see cref="KeyEventArgs.Handled"/> keeps the key from the control. Owner-drawn controls and the
+  /// composites hosting an editor raise it for every key; a native <see cref="TextBox"/> raises it
+  /// through its key seam.
+  /// </summary>
+  public event EventHandler<KeyEventArgs>? KeyDown {
+    add => (_pointer ??= new()).KeyDown += value;
+    remove { if (_pointer is { } relay) relay.KeyDown -= value; }
+  }
+
+  /// <summary>Raised when a key is released while this control has the keyboard focus; a handler
+  /// that sets <see cref="KeyEventArgs.Handled"/> keeps the release from the control. Owner-drawn
+  /// controls raise it; native widgets keep their releases.</summary>
+  public event EventHandler<KeyEventArgs>? KeyUp {
+    add => (_pointer ??= new()).KeyUp += value;
+    remove { if (_pointer is { } relay) relay.KeyUp -= value; }
+  }
+
+  /// <summary>Raised for a typed character while this control has the keyboard focus; a handler that
+  /// sets <see cref="KeyPressEventArgs.Handled"/> keeps the character from the control (type-ahead,
+  /// text entry). Owner-drawn controls raise it; native widgets keep their characters.</summary>
+  public event EventHandler<KeyPressEventArgs>? KeyPress {
+    add => (_pointer ??= new()).KeyPress += value;
+    remove { if (_pointer is { } relay) relay.KeyPress -= value; }
+  }
+
+  /// <summary>The control's own handling of a key going down. <see cref="KeyDown"/> has already been
+  /// raised and left the key unhandled; set <see cref="KeyEventArgs.Handled"/> to keep it from the
+  /// native widget behind a hosted editor.</summary>
+  protected virtual void OnKeyDown(KeyEventArgs e) { }
+
+  /// <summary>The control's own handling of a key release, after an unhandled <see cref="KeyUp"/>.</summary>
+  protected virtual void OnKeyUp(KeyEventArgs e) { }
+
+  /// <summary>The control's own handling of a typed character, after an unhandled <see cref="KeyPress"/>.</summary>
+  protected virtual void OnKeyPress(KeyPressEventArgs e) { }
+
+  /// <summary>Delivers a key that went down: <see cref="KeyDown"/> first, then — unless a handler
+  /// claimed it — <see cref="OnKeyDown"/>.</summary>
+  private protected void DispatchKeyDown(KeyEventArgs e) {
+    _pointer?.KeyDown?.Invoke(this, e);
+    if (!e.Handled)
+      this.OnKeyDown(e);
+  }
+
+  /// <summary>Delivers a key release: <see cref="KeyUp"/>, then <see cref="OnKeyUp"/> if unhandled.</summary>
+  private protected void DispatchKeyUp(KeyEventArgs e) {
+    _pointer?.KeyUp?.Invoke(this, e);
+    if (!e.Handled)
+      this.OnKeyUp(e);
+  }
+
+  /// <summary>Delivers a typed character: <see cref="KeyPress"/>, then <see cref="OnKeyPress"/> if unhandled.</summary>
+  private protected void DispatchKeyPress(KeyPressEventArgs e) {
+    _pointer?.KeyPress?.Invoke(this, e);
+    if (!e.Handled)
+      this.OnKeyPress(e);
   }
 
   /// <summary>Raised when the pointer enters this control's bounds (the first move after a leave).</summary>

@@ -644,7 +644,7 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
     var editor = _labelEditor;
     if (editor is null) {
       _labelEditor = editor = new() { Visible = false, TabStop = false };
-      editor.KeyDown += this.OnLabelEditorKeyDown;
+      editor.HostKeyDown += this.OnLabelEditorKeyDown;
       this.Controls.Add(editor);
     }
 

@@ -66,7 +66,7 @@ Use it like any other control: `form.Controls.Add(new Swatch { Text = "On air", 
 
 - swaps `Theme` from the `DefaultTheme` fallback to the backend's native theme (`IPlatformBackend.Theme`);
 - pushes `Focusable` into the peer via `SetFocusable`;
-- wires every peer event (`Paint`, `MouseDown/Up/Move/Wheel/Leave`, `KeyDown/Up/Press`, `GotFocus`/`LostFocus`) to the matching protected `On*` virtual.
+- wires every peer event (`Paint`, `MouseDown/Up/Move/Wheel/Leave`, `KeyDown/Up/Press`, `GotFocus`/`LostFocus`) to the matching protected `On*` virtual — keys after the public `KeyDown`/`KeyUp`/`KeyPress` event, and only when no handler set `Handled`.
 
 You never touch the peer. State changes call `Invalidate()` (or `Invalidate(Rectangle)` for a sub-region); the platform schedules a repaint and calls back into `OnPaint` with an `IGraphics` surface and a clip rectangle. `OnTextChanged` already invalidates for you.
 
@@ -176,7 +176,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `Focusable` | `protected virtual bool` (default `false`) | Override to `true` so the surface takes keyboard focus |
 | `Invalidate()` / `Invalidate(Rectangle)` | method | Request a repaint of the whole surface or a sub-region; safe no-ops before realization |
 | `OnGotFocus/OnLostFocus(EventArgs)` | `protected virtual` | Focus transitions |
-| `OnKeyDown/Up(KeyEventArgs)`, `OnKeyPress(KeyPressEventArgs)` | `protected virtual` | Keyboard input while focused; set `Handled` to consume |
+| `OnKeyDown/Up(KeyEventArgs)`, `OnKeyPress(KeyPressEventArgs)` | `protected virtual` (on `Control`) | Keyboard input while focused, after the public event left it unhandled; set `Handled` to consume |
 | `OnMouseDown/Up/Move/Wheel(MouseEventArgs)`, `OnMouseLeave(EventArgs)` | `protected virtual` | Pointer input in client coordinates; `MouseEventArgs` carries the modifier keys |
 | `OnPaint(PaintEventArgs)` | `protected virtual` | Draw through `e.Graphics`, clipped to `e.ClipRectangle` |
 | `Theme` | `protected ITheme` | The theme to paint with; `DefaultTheme.Instance` until realized, then the backend's native theme |
