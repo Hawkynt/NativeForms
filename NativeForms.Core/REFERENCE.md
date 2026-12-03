@@ -5263,7 +5263,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming)
 
 #### `AnimatedImage`
 
@@ -5385,7 +5385,9 @@ The drawing surface passed to a control's paint handler. A minimal, immediate-mo
 | `DrawLine` | `void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1)` | Draws a straight line. |
 | `DrawRectangle` | `void DrawRectangle(Color color, Rectangle bounds, int thickness = 1)` | Strokes the outline of a rectangle. |
 | `DrawRoundedRectangle` | `void DrawRoundedRectangle(Color color, Rectangle bounds, int radius, int thickness = 1)` | Strokes the outline of a rounded rectangle. |
-| `DrawText` | `void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = 0)` | Draws text within `bounds` using the given alignment. |
+| `DrawText` | `void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = 0)` | Draws text within `bounds` using the given alignment. Text wider than the rectangle is clipped at its edges, whatever the alignment, on every backend. |
+| `DrawText` | `void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming)` | Draws text within `bounds`, shortening it first as `trimming` asks when it is wider than the rectangle. |
+| `Ellipsize` | `string Ellipsize(string text, Font font, int maxWidth)` | Fits `text` to `maxWidth` pixels: the same string when it already fits, otherwise the longest prefix of whole grapheme clusters that fits together with a trailing "…" — or "…" alone. Empty when not even "…" fits or the width is zero or negative. Measured with `MeasureText`, so the answer is what this surface will draw; results are memoized, so a repaint allocates nothing. |
 | `FillEllipse` | `void FillEllipse(Color color, Rectangle bounds)` | Fills an ellipse inscribed in the given bounds. |
 | `FillRectangle` | `void FillRectangle(Color color, Rectangle bounds)` | Fills a rectangle with a solid color. |
 | `FillRoundedRectangle` | `void FillRoundedRectangle(Color color, Rectangle bounds, int radius)` | Fills a rectangle whose corners are rounded with the given radius; a radius of at least half the smaller dimension yields a pill/circle. |
@@ -5468,6 +5470,15 @@ How an image and a text block share one content rectangle, matching the semantic
 | `TextBeforeImage` | `2` | The text sits to the left of the image. |
 | `ImageAboveText` | `3` | The image sits above the text. |
 | `TextAboveImage` | `4` | The text sits above the image. |
+
+#### `TextTrimming`
+
+What `DrawText` does with text wider than its rectangle. Either way nothing is painted outside the rectangle.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | The text is drawn as given and clipped at the rectangle's edges. |
+| `Ellipsis` | `1` | The text is shortened to the longest prefix of whole characters that fits together with a trailing "…" (see `Ellipsize`). |
 
 ### Namespace `Hawkynt.NativeForms.Text`
 

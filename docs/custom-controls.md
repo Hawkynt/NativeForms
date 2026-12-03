@@ -187,7 +187,9 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 |---|---|
 | `DrawImage(IImage, Rectangle)` | Image scaled into bounds |
 | `DrawLine(Color, int, int, int, int, int)` | Straight line with thickness |
-| `DrawText(string, Font, Color, Rectangle, ContentAlignment)` | Aligned text in the native font |
+| `DrawText(string, Font, Color, Rectangle, ContentAlignment)` | Aligned text in the native font, clipped to the rectangle on every backend |
+| `DrawText(…, ContentAlignment, TextTrimming)` | As above; `TextTrimming.Ellipsis` shortens overflowing text to the longest prefix + "…" |
+| `Ellipsize(string, Font, int)` | The string that `TextTrimming.Ellipsis` would draw in that width (same string if it fits; empty if not even "…" fits) |
 | `FillEllipse(Color, Rectangle)` / `DrawEllipse(Color, Rectangle, int)` | Ellipse inscribed in bounds |
 | `FillRectangle(Color, Rectangle)` / `DrawRectangle(Color, Rectangle, int)` | Solid fill / outline |
 | `MeasureText(string, Font)` | Pixel size of a string (also on `IPlatformBackend` for measuring between paints) |

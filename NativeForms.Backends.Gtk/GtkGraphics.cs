@@ -123,9 +123,17 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
     var x = HorizontalOrigin(alignment, bounds, textWidth);
     var y = VerticalOrigin(alignment, bounds, textHeight);
 
+    // Like GDI's DrawText, nothing lands outside the rectangle; text that fits needs no clip.
+    var overflows = textWidth > bounds.Width || textHeight > bounds.Height;
+    if (overflows)
+      this.PushClip(bounds);
+
     SetSource(color);
     NativeMethods.cairo_move_to(_cr, x, y);
     NativeMethods.pango_cairo_show_layout(_cr, layout);
+
+    if (overflows)
+      this.PopClip();
   }
 
   /// <inheritdoc />

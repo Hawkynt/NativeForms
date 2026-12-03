@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Hawkynt.NativeForms.Drawing;
 
-/// <summary>Greedy word wrapping for painted text, which <see cref="IGraphics.DrawText"/> does not do itself.</summary>
+/// <summary>Greedy word wrapping for painted text, which <see cref="IGraphics.DrawText(string, Font, System.Drawing.Color, System.Drawing.Rectangle, ContentAlignment)"/> does not do itself.</summary>
 internal static class TextWrapper {
   /// <summary>
   /// Breaks <paramref name="text"/> into lines no wider than <paramref name="maxWidth"/>, keeping its

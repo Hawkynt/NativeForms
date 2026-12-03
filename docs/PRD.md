@@ -191,6 +191,11 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       invalidation regions honored end-to-end, `HitTest` helper; steady-state repaint allocates
       0 bytes (asserted) after de-allocating the GDI/Pango paint paths (cached brushes/pens/
       fonts/layouts, reused graphics + event args).
+- [x] Text never paints outside its rectangle: GDI `DrawTextW` clips (pinned by a real-DIB pixel
+      test), Cairo/Pango and CoreText push a clip only when the measured text overflows (Cairo
+      pixel test on Linux). `IGraphics.DrawText(…, TextTrimming.Ellipsis)` and
+      `IGraphics.Ellipsize` shorten to the longest grapheme-whole prefix + "…" via the shared,
+      memoized `TextTrim` search — default interface members, so every backend agrees (#89).
 - [x] `DrawEllipse`/`FillEllipse` and `Draw`/`FillRoundedRectangle` (GDI `RoundRect`,
       Cairo arc paths, CoreGraphics `CGContextAddArcToPoint`) — ToggleSwitch pill is one rounded rect.
 - [x] Native-style primitives drawn via theme (`GlyphRenderer`): push button face, check/radio,

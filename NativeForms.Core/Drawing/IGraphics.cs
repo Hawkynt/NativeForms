@@ -31,7 +31,10 @@ public interface IGraphics {
   /// <summary>Draws a straight line.</summary>
   void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1);
 
-  /// <summary>Draws text within <paramref name="bounds"/> using the given alignment.</summary>
+  /// <summary>
+  /// Draws text within <paramref name="bounds"/> using the given alignment. Text wider than the
+  /// rectangle is clipped at its edges, whatever the alignment, on every backend.
+  /// </summary>
   void DrawText(
       string text,
       Font font,
@@ -50,4 +53,27 @@ public interface IGraphics {
 
   /// <summary>Restores the clip region pushed by the matching <see cref="PushClip"/>.</summary>
   void PopClip();
+
+  /// <summary>
+  /// Draws text within <paramref name="bounds"/>, shortening it first as <paramref name="trimming"/>
+  /// asks when it is wider than the rectangle.
+  /// </summary>
+  void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming) {
+    if (trimming == TextTrimming.Ellipsis) {
+      text = this.Ellipsize(text, font, bounds.Width);
+      if (text.Length == 0)
+        return;
+    }
+
+    this.DrawText(text, font, color, bounds, alignment);
+  }
+
+  /// <summary>
+  /// Fits <paramref name="text"/> to <paramref name="maxWidth"/> pixels: the same string when it
+  /// already fits, otherwise the longest prefix of whole grapheme clusters that fits together with a
+  /// trailing "…" — or "…" alone. Empty when not even "…" fits or the width is zero or negative.
+  /// Measured with <see cref="MeasureText"/>, so the answer is what this surface will draw; results
+  /// are memoized, so a repaint allocates nothing.
+  /// </summary>
+  string Ellipsize(string text, Font font, int maxWidth) => TextTrim.ToWidth(this, text, font, maxWidth);
 }
