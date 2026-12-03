@@ -26,9 +26,12 @@ toolTip.Dispose();               // detach everything, release popup and timer
 |---|---|---|---|
 | `Active` | `bool` (get) | `false` | Whether the tip popup is currently visible. |
 | `AutoPopDelay` | `int` | `5000` | Milliseconds a visible tip stays up before hiding on its own; clamped to at least 1. |
+| `Draw` | event | | Raised to paint the tip when `OwnerDraw` is set; `DrawToolTipEventArgs` carries `Graphics`, `Bounds` (the whole tip at the origin), `ToolTipText`, `AssociatedControl`, `Theme` and the `DrawBackground`/`DrawBorder`/`DrawText` helpers that paint the standard parts. |
 | `Dispose()` | method | | Hides the tip, detaches every observed control and releases the native popup and timer. |
 | `GetToolTip(Control control)` | method | | The registered hover text, or an empty string. |
 | `Hide()` | method | | Hides the tip and stops any pending delay. |
+| `OwnerDraw` | `bool` | `false` | `Draw` paints the tip instead of the standard background, border and text. An owner-drawn tip uses the toolkit's tip surface on native widgets too (a platform tip cannot be custom-painted). Without a `Draw` handler the standard tip is painted. |
+| `Popup` | event | | Raised just before a tip shows: `PopupEventArgs.ToolTipSize` (the default size; set it for an owner-drawn tip, clamped to at least 1×1) and `Cancel` (keep it from showing). |
 | `InitialDelay` | `int` | `500` | Milliseconds the pointer must rest on a control before its tip appears; clamped to at least 1. |
 | `SetToolTip(Control control, string? text)` | method | | Registers the hover text for a control, or removes the registration for a null/empty text. Backend-free — it may happen long before the control is realized. |
 
@@ -60,9 +63,24 @@ controls through a per-control text map, a single shared popup and a single dela
 - Testable headlessly: `ToolTipTests` drive the delays through the test backend's controllable
   timer and pin the popup geometry, painting, every hide path and `Dispose`.
 
+### Owner-drawn tips
+
+```csharp
+var tip = new ToolTip { OwnerDraw = true };
+tip.SetToolTip(chart, "Revenue");
+tip.Popup += (_, e) => e.ToolTipSize = new Size(160, 52);
+tip.Draw += (_, e) => {
+  e.DrawBackground();
+  e.DrawBorder();
+  e.Graphics.FillRectangle(seriesColor, new Rectangle(6, 6, 10, 10)); // swatch
+  e.Graphics.DrawText(e.ToolTipText, e.Theme.DefaultFont, e.Theme.ControlText, new Rectangle(22, 4, 130, 16));
+  e.Graphics.DrawText(valueText, e.Theme.DefaultFont, e.Theme.DisabledText, new Rectangle(22, 26, 130, 16));
+};
+```
+
 ## Differences from System.Windows.Forms.ToolTip
 
-- **The surface is `InitialDelay`, `AutoPopDelay`, `SetToolTip`/`GetToolTip`, `Hide`, `Dispose`** —
+- **The surface is `InitialDelay`, `AutoPopDelay`, `SetToolTip`/`GetToolTip`, `Hide`, `Dispose`, plus `OwnerDraw` with `Popup`/`Draw`** —
   there is no `ReshowDelay`, no `AutomaticDelay`, no `ShowAlways`, no balloon/title styling, and no
   manual `Show(text, control, …)` overloads; tips appear only through the hover lifecycle.
 - **`SetToolTip` holds a strong reference to the control** in its text map. A `ToolTip` outliving

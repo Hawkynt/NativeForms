@@ -651,6 +651,8 @@ strategy (may differ per platform; note exceptions inline).
       renderer), size grip, hosted controls via `ToolStripControlHost` (`HostWidth` slot, inset 2 px,
       pushed right by springs, hidden with their item) (#105)
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
+      `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
+      use the toolkit surface on native widgets too (#84);
       native-widget controls and per-item tips in lists/trees/grids pending
 
 ### 7.7 Media & misc
