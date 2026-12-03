@@ -37,6 +37,13 @@ internal static class SpinnerRenderer {
   public static void Paint(IGraphics g, ITheme theme, int width, int height, int pressedDirection, bool enabled) {
     var up = UpButton(theme, width, height);
     var down = DownButton(theme, width, height);
+    var rest = enabled ? ThemePartState.Normal : ThemePartState.Disabled;
+    if (g.DrawThemePart(ThemePart.SpinUp, pressedDirection > 0 ? ThemePartState.Pressed : rest, up)) {
+      g.DrawThemePart(ThemePart.SpinDown, pressedDirection < 0 ? ThemePartState.Pressed : rest, down);
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+      return;
+    }
+
     if (pressedDirection > 0)
       g.FillRectangle(theme.Accent, up);
     else if (pressedDirection < 0)

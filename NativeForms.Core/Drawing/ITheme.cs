@@ -85,4 +85,13 @@ public interface ITheme {
   /// button's own style context, so it follows the user's theme rather than a number picked here.
   /// </remarks>
   int ButtonCornerRadius => 0;
+
+  /// <summary>
+  /// The edge length of a check-box square and a radio-button circle, in pixels at the primary
+  /// monitor's scale — what the platform's own glyph measures (on Windows the visual style's part
+  /// size at the DPI, or 13 × scale in the classic theme). Painted check boxes, radio buttons and the
+  /// check columns of lists, trees and grids size their glyph from it, so a painted twin matches the
+  /// widget beside it at any DPI. 14 by default.
+  /// </summary>
+  int CheckBoxSize => GlyphRenderer.CheckBoxSize;
 }

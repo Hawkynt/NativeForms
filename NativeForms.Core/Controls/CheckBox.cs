@@ -226,7 +226,7 @@ public class CheckBox : OwnerDrawnControl {
       alignment = RtlLayout.Mirror(alignment);
     }
 
-    GlyphRenderer.DrawCheckBox(g, theme, box, this.CheckState);
+    GlyphRenderer.DrawCheckBox(g, theme, box, this.CheckState, this.Enabled);
 
     var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
     if (this.Image is { } image) {

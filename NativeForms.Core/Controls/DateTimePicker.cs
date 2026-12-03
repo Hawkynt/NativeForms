@@ -203,7 +203,7 @@ public class DateTimePicker : OwnerDrawnControl {
 
     // The drop-down arrow, centered in the button zone.
     var arrowColor = this.Enabled ? theme.ControlText : theme.DisabledText;
-    GlyphRenderer.DrawComboArrow(g, arrowColor, new Rectangle(width - buttonWidth, 0, buttonWidth, height));
+    GlyphRenderer.DrawComboArrow(g, arrowColor, new Rectangle(width - buttonWidth, 0, buttonWidth, height), this.Enabled);
 
     g.DrawRectangle(_focused ? theme.Accent : theme.Border, new Rectangle(0, 0, width - 1, height - 1));
   }

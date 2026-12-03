@@ -93,4 +93,18 @@ public interface IGraphics {
   /// </summary>
   void DrawShadow(Rectangle shape, int radius, Point offset, int blur, Color color)
       => Shading.DrawShadow(this, shape, radius, offset, blur, color);
+
+  /// <summary>
+  /// Draws a standard piece of chrome — a check box, a scroll-bar arrow, a tree glyph — exactly as the
+  /// platform's own controls draw it in the active visual style, stretched into
+  /// <paramref name="bounds"/>. Returns <see langword="false"/> when this surface cannot, and the
+  /// caller then draws the toolkit's own rendering; the default declines, so a backend that has not
+  /// been taught a platform renderer keeps today's look.
+  /// </summary>
+  /// <remarks>
+  /// This is what keeps an owner-drawn twin indistinguishable from the stock control beside it: on
+  /// Windows the parts come from the visual style (XP, 7, 10, 11 — whatever the desktop runs) at the
+  /// surface's DPI, and from the classic frame controls when visual styles are off.
+  /// </remarks>
+  bool DrawThemePart(ThemePart part, ThemePartState state, Rectangle bounds) => false;
 }

@@ -1164,6 +1164,20 @@ internal sealed class RecordingGraphics : IGraphics {
   /// <summary>Every draw call the control issued, clipped or not — the record of intent.</summary>
   public List<string> Operations { get; } = [];
 
+  /// <summary>
+  /// Whether <see cref="DrawThemePart"/> accepts parts (recording them as <c>part …</c>) the way a
+  /// backend with a platform renderer does; off by default, which plays a backend without one.
+  /// </summary>
+  public bool AcceptsThemeParts { get; init; }
+
+  public bool DrawThemePart(ThemePart part, ThemePartState state, Rectangle bounds) {
+    if (!this.AcceptsThemeParts)
+      return false;
+
+    this.Record($"part {part} {state} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
+    return true;
+  }
+
   /// <summary>Every image handed to <see cref="DrawImage"/>, so a test can see which one it was.</summary>
   /// <remarks>
   /// The operation log records only a size, and an animated image is the same size as its frames —

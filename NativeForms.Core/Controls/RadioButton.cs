@@ -190,14 +190,7 @@ public class RadioButton : OwnerDrawnControl {
       content = RtlLayout.Mirror(content, this.Width);
       alignment = RtlLayout.Mirror(alignment);
     }
-    g.FillEllipse(theme.FieldBackground, circle);
-    g.DrawEllipse(this.Checked ? theme.Accent : theme.Border, circle);
-
-    if (this.Checked) {
-      var inset = _CircleSize / 4;
-      var dot = new Rectangle(circle.X + inset, circle.Y + inset, _CircleSize - 2 * inset, _CircleSize - 2 * inset);
-      g.FillEllipse(theme.Accent, dot);
-    }
+    GlyphRenderer.DrawRadioButton(g, theme, circle, this.Checked, this.Enabled);
 
     var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
     if (this.Image is { } image) {
