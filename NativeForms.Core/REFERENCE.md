@@ -2967,6 +2967,7 @@ Inherits `OwnerDrawnControl`.
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `Rows` | `IReadOnlyList<PropertyGridRow> Rows { get; }` | The rows, in insertion order; categories are formed from their `Category`. |
 | `SelectedRow` | `PropertyGridRow SelectedRow { get; }` | The selected row, or `null`. |
+| `AddEnumRow` | `PropertyGridRow AddEnumRow<TEnum>(string name, Func<TEnum> get, Action<TEnum> set, Func<TEnum, string> displayName, string category = null, string description = null)` | Adds a drop-down row for an enum that shows readable names — "SQL Server login" rather than `SqlLogin`. `displayName` names each member (a `switch` expression, a resource lookup); the cell and the list show those names and a pick commits the member behind it. Reflection-free like `AddEnumRow`: no attribute is read at run time. |
 | `AddEnumRow` | `PropertyGridRow AddEnumRow<TEnum>(string name, Func<TEnum> get, Action<TEnum> set, string category = null, string description = null)` | Adds a drop-down row for an enum, its options being the enum's names — fully generic, so it stays reflection-free and AOT-safe. |
 | `AddFlagsEnumRow` | `PropertyGridRow AddFlagsEnumRow<TEnum>(string name, Func<TEnum> get, Action<TEnum> set, string category = null, string description = null)` | Adds a check-box flyout row for a `[Flags]` enum: each member is a toggle, and the value is the comma-separated set of selected names. Fully generic, so it stays reflection-free. |
 | `AddGridEnumRow` | `PropertyGridRow AddGridEnumRow<TEnum>(string name, Func<TEnum> get, Action<TEnum> set, IReadOnlyList<string> gridValues, string category = null, string description = null)` | Adds a 3×3 spatial flyout row for an enum (dock, anchor): `gridValues` maps the nine cells (row-major, empty = disabled) to enum names. Reflection-free. |
@@ -2998,6 +2999,8 @@ The editor a `PropertyGridRow`'s value cell uses.
 | `Time` | `8` | A hosted `TimePicker` — for a `TimeOnly`. |
 | `DateTime` | `9` | A hosted `DateTimePicker` with a date+time format — for a `DateTime`. |
 | `Flags` | `10` | A check-box flyout of the members of a `[Flags]` enum; the value is the comma-separated set of selected names. |
+| `Password` | `11` | A secret — a connection password, an API key: the cell shows a fixed-length mask that reveals neither the value nor its length, and the text field masks what is typed. |
+| `Custom` | `12` | A free-text field plus a "…" button that hands the value to `EditValue` — a folder or file picker, a connection dialog, any application editor. |
 
 #### `PropertyGridRow`
 
@@ -3010,6 +3013,7 @@ One row in a `PropertyGrid`: a named value backed by delegate get/set (never ref
 | `Category` | `string Category { get; set; }` | The category header the row groups under. Defaults to "Misc". |
 | `Choices` | `IReadOnlyList<string> Choices { get; set; }` | The options for a `Choice` or `Flags` row. |
 | `Description` | `string Description { get; set; }` | A one-line explanation shown in the description strip while the row is selected. |
+| `EditValue` | `Func<string, string> EditValue { get; set; }` | The application editor a `Custom` row's "…" button (or F4 / Alt+Down on the selected row) opens: it receives the current value and returns the new one, or `null` to keep the value — a cancelled dialog. Without it the row is plain text. |
 | `Editor` | `PropertyGridEditor Editor { get; set; }` | Which editor the value cell uses. Defaults to `Text`. |
 | `Get` | `Func<string> Get { get; set; }` | Reads the current value as display text. |
 | `GridValues` | `IReadOnlyList<string> GridValues { get; set; }` | For an `Align` row, the nine values the 3×3 flyout cells map to (row-major; an empty entry disables that cell). `null` uses the default `ContentAlignment` names — set it to repurpose the grid for a spatial enum (dock, anchor). |
