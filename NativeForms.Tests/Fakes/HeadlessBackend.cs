@@ -285,6 +285,11 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
 /// <summary>Base recorder peer.</summary>
 internal abstract class HeadlessPeer : IControlPeer {
+  private static long _lastHandle;
+
+  /// <summary>A process-unique stand-in for a native handle, so identity can be asserted.</summary>
+  public nint NativeHandle { get; } = (nint)Interlocked.Increment(ref _lastHandle);
+
   public Rectangle Bounds { get; private set; }
   public string Text { get; private set; } = string.Empty;
 

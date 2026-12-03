@@ -109,6 +109,9 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   internal nint Handle => _view;
 
   /// <inheritdoc/>
+  public nint NativeHandle => _view;
+
+  /// <inheritdoc/>
   /// <remarks>An asynchronous AppKit dragging session; see <see cref="CocoaFileDragSource"/>.</remarks>
   public bool TryBeginFileDrag(string[] paths, DragDropEffects allowedEffects, Action<DragDropEffects> completed)
       => CocoaFileDragSource.TryDrag(_view, paths, allowedEffects, completed);

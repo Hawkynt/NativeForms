@@ -789,8 +789,10 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `Focused` | `bool Focused { get; }` | Whether the peer currently holds keyboard focus, tracked from its focus events. |
 | `Font` | `Font Font { get; set; }` | The font the control's text renders in — an ambient property: unset controls inherit the nearest ancestor's font and finally the theme's default, exactly like Windows Forms. `ResetFont` returns an explicitly set control to the ambient value. |
 | `ForeColor` | `Color ForeColor { get; set; }` | The text color — ambient like `Font`: unset controls inherit from the parent chain, then the theme. `ResetForeColor` returns to the ambient value. |
+| `Handle` | `nint Handle { get; }` | The native object behind this control, for platform interop the toolkit does not cover: the HWND on Windows, the `GtkWidget*` on GTK and the `NSView*` on macOS — for a `Form` the top-level window (HWND, `GtkWindow*`, `NSWindow*`). |
 | `Height` | `int Height { get; set; }` | The height in pixels. |
 | `InvokeRequired` | `bool InvokeRequired { get; }` | Whether the caller must marshal through `Invoke`/`BeginInvoke` to touch this control: `true` only while a message loop is running on another thread. `false` outside `Run`, matching the WinForms convention for a control without a created handle. |
+| `IsHandleCreated` | `bool IsHandleCreated { get; }` | Whether the control currently has its native peer (see `Handle`). |
 | `IsNativeWidget` | `virtual bool IsNativeWidget { get; }` | Forces this control onto a real platform widget (`true`) or onto the owner-drawn painter (`false`); `null` — the default — follows `PreferNativeWidgets`. Controls that have no platform counterpart ignore it entirely (PRD §12). |
 | `Left` | `int Left { get; set; }` | The x-coordinate of the left edge. |
 | `Location` | `Point Location { get; set; }` | The top-left corner of `Bounds`. |
@@ -828,6 +830,8 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `OnDragOver` | `protected virtual void OnDragOver(DragEventArgs e)` | Raises `DragOver`. |
 | `OnEnter` | `protected virtual void OnEnter(EventArgs e)` | Raises `Enter`. |
 | `OnGotFocus` | `protected virtual void OnGotFocus(EventArgs e)` | Raises `GotFocus`. |
+| `OnHandleCreated` | `protected virtual void OnHandleCreated(EventArgs e)` | Raises `HandleCreated`. |
+| `OnHandleDestroyed` | `protected virtual void OnHandleDestroyed(EventArgs e)` | Raises `HandleDestroyed`. |
 | `OnKeyDown` | `protected virtual void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnKeyPress` | `protected virtual void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
 | `OnKeyUp` | `protected virtual void OnKeyUp(KeyEventArgs e)` | The control's own handling of a key release, after an unhandled `KeyUp`. |
@@ -859,6 +863,8 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `DragOver` | `event EventHandler<DragEventArgs> DragOver` | Raised while an in-process drag keeps moving over this control. |
 | `Enter` | `event EventHandler Enter` | Raised when focus enters the control — and, on the containers along the way, when focus enters their subtree from outside. On the focused control itself it precedes `GotFocus`, the Windows Forms order. |
 | `GotFocus` | `event EventHandler GotFocus` | Raised after the control gains keyboard focus, following `Enter`. |
+| `HandleCreated` | `event EventHandler HandleCreated` | Raised once the control's native peer exists and its state is flushed into it — after its children's, so a handler sees the child handles too. Raised again after a peer re-creation. |
+| `HandleDestroyed` | `event EventHandler HandleDestroyed` | Raised just before the control's native peer is disposed, while `Handle` is still valid — after its children's. Undo any native registration made against the handle here. |
 | `KeyDown` | `event EventHandler<KeyEventArgs> KeyDown` | Raised when a key goes down while this control has the keyboard focus, after the form's dialog-key chain (Tab, Enter → `AcceptButton`, Escape → `CancelButton`, shortcuts, mnemonics) passed on it. As on a native control the event fires before the control acts on the key; a handler that sets `Handled` keeps the key from the control. Owner-drawn controls and the composites hosting an editor raise it for every key; a native `TextBox` raises it through its key seam. |
 | `KeyPress` | `event EventHandler<KeyPressEventArgs> KeyPress` | Raised for a typed character while this control has the keyboard focus; a handler that sets `Handled` keeps the character from the control (type-ahead, text entry). Owner-drawn controls raise it; native widgets keep their characters. |
 | `KeyUp` | `event EventHandler<KeyEventArgs> KeyUp` | Raised when a key is released while this control has the keyboard focus; a handler that sets `Handled` keeps the release from the control. Owner-drawn controls raise it; native widgets keep their releases. |
@@ -4742,6 +4748,7 @@ Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `NativeHandle` | `nint NativeHandle { get; }` | The native object behind this peer, for application interop the toolkit does not cover: the HWND on Windows, the `GtkWidget*` on GTK (the `GtkWindow*` for a window), the `NSView*` on macOS (the `NSWindow*` for a window). 0 when the peer has none. |
 | `Focus` | `void Focus()` | Moves keyboard focus to the widget (`SetFocus` on Win32, `gtk_widget_grab_focus` on GTK). A no-op before the native widget exists — the core guards with `CanFocus`, so peers never buffer a focus wish. |
 | `PointToScreen` | `Point PointToScreen(Point clientPoint)` | Maps a point in this widget's client space to screen coordinates. |
 | `SetAccessibleInfo` | `void SetAccessibleInfo(string name, string description, AccessibleRole role)` | Publishes what this control is called and what it is, so assistive technology can announce it. |

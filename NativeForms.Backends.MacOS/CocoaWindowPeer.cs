@@ -102,6 +102,9 @@ internal sealed class CocoaWindowPeer : IWindowPeer {
   /// <summary>The window handle, for the parts of the backend that message it directly.</summary>
   internal nint Handle => _window;
 
+  /// <inheritdoc/>
+  public nint NativeHandle => _window;
+
   public event EventHandler? GotFocus;
   public event EventHandler? LostFocus;
   public event EventHandler<MouseEventArgs>? PointerMove;

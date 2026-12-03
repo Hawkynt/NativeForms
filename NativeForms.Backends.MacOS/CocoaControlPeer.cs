@@ -31,6 +31,9 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget {
   /// setter: a box that goes multiline is a different widget afterwards, and one that kept answering
   /// for the object it used to be would report focus for a view no longer in the window.
   /// </remarks>
+  /// <inheritdoc/>
+  public nint NativeHandle => _handle;
+
   internal nint Handle {
     get => _handle;
 

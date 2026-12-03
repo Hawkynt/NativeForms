@@ -111,6 +111,13 @@ public interface IControlPeer : IDisposable {
   void ShowToolTip(string? text);
 
   /// <summary>
+  /// The native object behind this peer, for application interop the toolkit does not cover: the
+  /// HWND on Windows, the <c>GtkWidget*</c> on GTK (the <c>GtkWindow*</c> for a window), the
+  /// <c>NSView*</c> on macOS (the <c>NSWindow*</c> for a window). 0 when the peer has none.
+  /// </summary>
+  nint NativeHandle => 0;
+
+  /// <summary>
   /// Publishes what this control is called and what it is, so assistive technology can announce it.
   /// </summary>
   /// <remarks>

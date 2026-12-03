@@ -29,6 +29,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 
 - `Controls.Add` on a realized container realizes the added control **and its subtree** immediately.
 - `Controls.Remove`/`Clear` dispose the removed control's peer tree, children first. Its managed state (text, bounds, children) survives, so the control is back to its unrealized shape and re-realizes from the buffer when re-added.
+- `HandleCreated` marks the end of a control's realization (after its children's), `HandleDestroyed` the start of its teardown (while `Handle` is still valid). Both fire again when a control re-creates its peer — e.g. a `Button` whose `FlatStyle` moves it off the native widget.
 - A child's peer rectangle is the container's mapping of its logical `Bounds` (identity by default; `Panel.AutoScroll` shifts it by the scroll offset), so scrolling moves native widgets without touching anyone's `Bounds`.
 
 ## API
@@ -132,6 +133,8 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 
 | Member | Description |
 |---|---|
+| `Handle` | The native object behind the control, for interop the toolkit does not cover: the HWND on Windows, the `GtkWidget*` on GTK, the `NSView*` on macOS — for a `Form` the top-level window (HWND, `GtkWindow*`, `NSWindow*`). `0` until the control is realized and again after its peer is disposed; reading it never forces realization. An owner-drawn control's handle is its canvas. Can change over the control's life (see `HandleDestroyed`) |
+| `IsHandleCreated` | Whether the control currently has its native peer |
 | `CreatePopup()` | Creates a floating `IPopupPeer` owned by the control's form window — the surface the built-in drop-downs use — for an application completion list, fly-out or tip. Owned, it stays with the form and does not grey it out; `LightDismiss` (on by default) closes it on an outside click, grab loss or Escape and raises `Dismissed`. Paint it through its `Paint` event, place it with `ShowAt` (screen coordinates, e.g. from `PointToScreen`), dispose it when done. Throws `InvalidOperationException` until the form has been shown |
 | `FindForm()` | The form this control sits on (itself for a form), or `null` while unparented |
 | `LogicalToDevice(int)` / `LogicalToDevice(Size)` | Scales logical (96-DPI) pixels by the backend's DPI scale; identity before realization |
@@ -150,12 +153,13 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 | `Enter` / `GotFocus` | Raised when focus arrives, in that order (the WinForms order). Containers along the way raise `Enter` when focus enters their subtree from outside, outermost first |
 | `LostFocus` / `Leave` | Raised when focus departs — **`LostFocus` first, then `Leave`**, mirroring the WinForms firing order on the departing control. Containers raise `Leave` when focus leaves their subtree entirely, innermost first |
 | `Resize` / `SizeChanged` | Raised (in that order) whenever the size part of `Bounds` changes — programmatically, by Anchor/Dock layout or by a native resize — after the control's own layout pass. A move alone raises neither |
+| `HandleCreated` / `HandleDestroyed` | Raised when the native peer has been created and flushed (after the children's, so their handles exist too), and just before it is disposed (handle still valid). Register and unregister native interop here |
 | `MouseDoubleClick` / `DoubleClick` | Raised on a double-click over an owner-drawn control (detected from press timing and slop) |
 | `MouseDown` / `MouseUp` / `MouseWheel` | Raised on button presses, releases and wheel turns over an **owner-drawn** control; native widgets consume these themselves |
 | `MouseMove` / `MouseEnter` / `MouseLeave` | Raised as the pointer moves over, enters and leaves the control — for every control, native or owner-drawn |
 | `TextChanged` | Raised after `Text` changes to a different value (realized or not) |
 
-`OnClick`/`OnTextChanged`/`OnGotFocus`/`OnLostFocus`/`OnEnter`/`OnLeave`/`OnDrag…`/`OnResize`/`OnSizeChanged` are the `protected virtual` raisers for subclasses — a custom control overrides `OnResize` to re-measure when it is docked or anchored. `OnKeyDown`/`OnKeyUp`/`OnKeyPress` are the control's **own** key handling instead: the public event has already fired by the time they run, and they run only when no handler set `Handled`.
+`OnClick`/`OnTextChanged`/`OnGotFocus`/`OnLostFocus`/`OnEnter`/`OnLeave`/`OnDrag…`/`OnResize`/`OnSizeChanged` are the `protected virtual` raisers for subclasses — a custom control overrides `OnResize` to re-measure when it is docked or anchored. `OnHandleCreated`/`OnHandleDestroyed` raise the handle events. `OnKeyDown`/`OnKeyUp`/`OnKeyPress` are the control's **own** key handling instead: the public event has already fired by the time they run, and they run only when no handler set `Handled`.
 
 ### Support types
 
@@ -196,7 +200,7 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 - **Key events fire before `OnKey…`, not from inside it.** WinForms raises `KeyDown` from `OnKeyDown`, so an override that skips `base` silences the event. Here the event is raised first and the `OnKey…` override is the control's own handling, so every built-in control raises its key events whether or not its override calls `base`; a handler's `Handled` skips the override, the way it suppresses a native control's default handling in WinForms.
 - **No `MouseDoubleClick` and no click counts** — `MouseEventArgs` carries no `Clicks`; controls that need a double-click gesture (e.g. the grid) detect it themselves.
 - **No validation pipeline**: `Validating`/`Validated`/`CausesValidation` do not exist. Controls with a commit step (grid editing, spin boxes) offer their own `…Validating` events instead.
-- **No `Handle`, no `CreateControl()`** — there is no exposed native handle and no manual handle creation; the realization lifecycle above replaces both.
+- **`Handle` does not create the handle, and there is no `CreateControl()`.** WinForms creates the window on first `Handle` access; here realization stays owned by the form, so `Handle` is `0` until the form is shown — subscribe to `HandleCreated` instead. Lightweight owner-drawn children answer with their canvas, not a separate window per WinForms control.
 - **`Refresh()` is not synchronous** and `Invalidate` is a no-op on native-widget controls (see painting, above).
 - **`DoDragDrop` is `void` and non-blocking** — no nested loop, no returned effect (see drag and drop, above).
 
