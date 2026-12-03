@@ -244,6 +244,11 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   public Point? CursorPosition { get; set; } = Point.Empty;
 
   public Point? GetCursorPosition() => this.CursorPosition;
+
+  /// <summary>What <see cref="ClientAreaAnimation"/> reports; <see langword="null"/> plays a backend that cannot tell.
+  /// Off by default, so no test starts the shared frame clock (and leaves its timer to the next test)
+  /// unless it asks for animation.</summary>
+  public bool? ClientAreaAnimation { get; set; } = false;
   public Size MeasureText(string text, Font font) => RecordingGraphics.Measure(text);
 
   public ITimerPeer CreateTimer() {
@@ -1067,6 +1072,11 @@ internal sealed class HeadlessPopupPeer : HeadlessCanvasPeer, IPopupPeer {
   public bool IsShown { get; private set; }
 
   public bool LightDismiss { get; set; } = true;
+
+  /// <summary>Every opacity the core set, in order.</summary>
+  public List<double> OpacityCalls { get; } = [];
+
+  public void SetOpacity(double opacity) => this.OpacityCalls.Add(opacity);
 
   public Func<Point, bool>? OutsidePress { get; set; }
   public Action<Point>? OutsidePointerMove { get; set; }

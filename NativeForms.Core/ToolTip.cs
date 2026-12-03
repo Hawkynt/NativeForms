@@ -29,6 +29,13 @@ public sealed class ToolTip : Component {
   /// <summary>The padding between the popup border and its text.</summary>
   internal const int TextPadding = 4;
 
+  /// <summary>How long a fading tip takes to become opaque.</summary>
+  public const int FadeMilliseconds = 150;
+
+  /// <summary>The opacity of a tip that is fading in, 0…1.</summary>
+  private double _opacity = 1;
+  private bool _fading;
+
   private readonly Dictionary<Control, string> _texts = [];
   private Timer? _timer;
   private IPopupPeer? _popup;
@@ -41,6 +48,8 @@ public sealed class ToolTip : Component {
 
   private Control? _hoverControl;
   private Point _hoverPoint;
+  private Control? _shownControl;
+  private Size _shownSize;
   private string _shownText = string.Empty;
   private bool _shown;
   private bool _autoPopPhase;
@@ -64,6 +73,33 @@ public sealed class ToolTip : Component {
   /// "a tip was raised" rather than a promise about pixels.
   /// </summary>
   public bool Active => _shown;
+
+  /// <summary>
+  /// Whether <see cref="Draw"/> paints the tip instead of the standard background, border and text.
+  /// An owner-drawn tip always uses the toolkit's own tip surface — on a native widget too, whose
+  /// platform tip cannot be custom-painted. Size it from <see cref="Popup"/>. Without a
+  /// <see cref="Draw"/> handler the standard tip is painted.
+  /// </summary>
+  public bool OwnerDraw { get; set; }
+
+  /// <summary>
+  /// Whether a tip on the toolkit's own surface fades in over <see cref="FadeMilliseconds"/> instead of
+  /// appearing at once. Honours the reduced-motion preference
+  /// (<see cref="SystemInformation.ClientAreaAnimation"/>): with animations off the tip appears at once.
+  /// A platform tip over a native widget animates the way the platform does. Defaults to
+  /// <see langword="true"/>.
+  /// </summary>
+  public bool UseFading { get; set; } = true;
+
+  /// <summary>
+  /// Raised just before a tip shows, with its default size: set
+  /// <see cref="PopupEventArgs.ToolTipSize"/> for an owner-drawn tip, or
+  /// <see cref="PopupEventArgs.Cancel"/> to keep it from showing.
+  /// </summary>
+  public event EventHandler<PopupEventArgs>? Popup;
+
+  /// <summary>Raised to paint the tip when <see cref="OwnerDraw"/> is set.</summary>
+  public event EventHandler<DrawToolTipEventArgs>? Draw;
 
   /// <summary>
   /// Registers (or, with an empty text, removes) the hover text for a control. Every control is
@@ -102,6 +138,7 @@ public sealed class ToolTip : Component {
 
   /// <summary>Hides the tip and stops any pending delay.</summary>
   public void Hide() {
+    this.StopFading();
     _timer?.Stop();
     var control = _hoverControl;
     _hoverControl = null;
@@ -165,13 +202,25 @@ public sealed class ToolTip : Component {
     if (control?.Backend is not { } backend || !_texts.TryGetValue(control, out var text))
       return;
 
+    var usePlatformTip = control.IsNativeWidget && !this.OwnerDraw;
+    var size = MeasureTip(backend, text);
+    if (this.Popup is { } popupHandler) {
+      var args = new PopupEventArgs(control, size);
+      popupHandler(this, args);
+      if (args.Cancel)
+        return;
+
+      size = new(Math.Max(1, args.ToolTipSize.Width), Math.Max(1, args.ToolTipSize.Height));
+    }
+
     // A native widget gets the platform's own tip; only an owner-drawn surface, which has no
     // platform tip of its own, is worth floating a toolkit popup for. The question is which half
     // the control is on right now, not which type it is: a promoted CheckBox, ComboBox, Label or
     // Button is an OwnerDrawnControl wearing a real widget, and asking the type would float a
     // grabbing popup over a control that has a platform tip going spare. See ShowNativeTip.
-    if (!control.IsNativeWidget)
-      this.ShowPopup(backend, control, control.PointToScreen(new(_hoverPoint.X, _hoverPoint.Y + control.LogicalToDevice(CursorOffset))), text);
+    // An owner-drawn tip needs the toolkit surface whichever half the control is on.
+    if (!usePlatformTip)
+      this.ShowPopup(backend, control, control.PointToScreen(new(_hoverPoint.X, _hoverPoint.Y + control.LogicalToDevice(CursorOffset))), text, size);
     else if (!this.ShowNativeTip(control, text))
       return;
 
@@ -201,9 +250,10 @@ public sealed class ToolTip : Component {
   /// <param name="backend">The backend that owns the display connection the popup is put up on.</param>
   /// <param name="screenLocation">Where the popup's top-left corner goes, in screen coordinates.</param>
   /// <param name="text">The tip's text.</param>
+  /// <param name="size">The tip's size, as <see cref="Popup"/> left it.</param>
   /// <param name="owner">The control being tipped; its form owns the surface, so the tip is
   /// anchored to that window and does not make it look inactive while it floats.</param>
-  private void ShowPopup(IPlatformBackend backend, Control owner, Point screenLocation, string text) {
+  private void ShowPopup(IPlatformBackend backend, Control owner, Point screenLocation, string text, Size size) {
     var popup = _popup;
     var ownerWindow = owner.OwnerWindowPeer;
     if (popup is null || !ReferenceEquals(_backend, backend) || !ReferenceEquals(_popupOwner, ownerWindow)) {
@@ -222,16 +272,46 @@ public sealed class ToolTip : Component {
     }
 
     _shownText = text;
-    var theme = backend.Theme;
-    var textSize = backend.MeasureText(text, theme.DefaultFont);
-    var size = new Size(textSize.Width + (2 * TextPadding), textSize.Height + (2 * TextPadding));
+    _shownControl = owner;
+    _shownSize = size;
     _shown = true;
+
+    // Fade only where the user lets applications animate; otherwise the tip appears whole at once.
+    var fade = this.UseFading && (backend.ClientAreaAnimation ?? true);
+    _opacity = fade ? 0 : 1;
+    popup.SetOpacity(_opacity);
     popup.ShowAt(screenLocation, size);
+    if (fade && !_fading) {
+      _fading = true;
+      FrameClock.Frame += this.OnFadeFrame;
+    }
+  }
+
+  /// <summary>Advances the fade by the frame's elapsed time and leaves the clock once opaque.</summary>
+  private void OnFadeFrame(object? sender, FrameEventArgs e) {
+    _opacity = Math.Min(1, _opacity + (e.Elapsed.TotalMilliseconds / FadeMilliseconds));
+    _popup?.SetOpacity(_opacity);
+    if (_opacity >= 1)
+      this.StopFading();
+  }
+
+  /// <summary>Leaves the frame clock, if a fade is running.</summary>
+  private void StopFading() {
+    if (!_fading)
+      return;
+
+    _fading = false;
+    FrameClock.Frame -= this.OnFadeFrame;
   }
 
   /// <summary>Paints the tip: themed background, border and the registered text.</summary>
   private void OnPopupPaint(object? sender, PaintEventArgs e) {
-    if (_backend?.Theme is { } theme)
+    if (_backend?.Theme is not { } theme)
+      return;
+
+    if (this.OwnerDraw && this.Draw is { } draw && _shownControl is { } control)
+      draw(this, new DrawToolTipEventArgs(e.Graphics, control, new(Point.Empty, _shownSize), _shownText, theme));
+    else
       PaintTip(e.Graphics, theme, _shownText);
   }
 

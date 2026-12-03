@@ -30,6 +30,15 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
   /// <inheritdoc/>
   public bool LightDismiss { get; set; } = true;
 
+  /// <summary>The buffered opacity, applied when the window exists.</summary>
+  private double _opacity = 1d;
+
+  /// <inheritdoc/>
+  public void SetOpacity(double opacity) {
+    _opacity = Math.Clamp(opacity, 0d, 1d);
+    Win32Opacity.Apply(this.Handle, _opacity);
+  }
+
   /// <inheritdoc/>
   public Func<Point, bool>? OutsidePress { get; set; }
 
@@ -59,6 +68,8 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
     this.EnsureHandle();
     if (this.Handle == 0)
       return;
+
+    Win32Opacity.Apply(this.Handle, _opacity);
 
     NativeMethods.SetWindowPos(
         this.Handle,

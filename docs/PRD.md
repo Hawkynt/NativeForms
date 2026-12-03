@@ -184,6 +184,9 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
 - [x] Light/dark mode + high-contrast follow-the-OS: `IPlatformBackend.ThemeChanged`
       (WM_THEMECHANGED family / GtkSettings notify / KVO on `NSApp`'s `effectiveAppearance`),
       theme-cache invalidation, realized owner-drawn controls repaint, `ITheme.IsHighContrast`.
+- [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
+      `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
+      `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)
 - [~] DPI: `GetDpiScale` + `Control.LogicalToDevice` groundwork done; GTK pins native
       widget text to the owner-drawn 96-DPI font-map baseline so labels match native
       controls on HiDPI screens; per-monitor rescale-on-move pending.
@@ -648,6 +651,9 @@ strategy (may differ per platform; note exceptions inline).
       renderer), size grip, hosted controls via `ToolStripControlHost` (`HostWidth` slot, inset 2 px,
       pushed right by springs, hidden with their item) (#105)
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
+      `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
+      use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on
+      `FrameClock` and shows them at once under reduced motion (#84);
       native-widget controls and per-item tips in lists/trees/grids pending
 
 ### 7.7 Media & misc

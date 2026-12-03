@@ -267,6 +267,10 @@ public sealed partial class Win32Backend : IPlatformBackend {
       => NativeMethods.GetCursorPos(out var point) ? new Point(point.x, point.y) : null;
 
   /// <inheritdoc/>
+  public bool? ClientAreaAnimation
+      => NativeMethods.SystemParametersInfoBool(NativeMethods.SPI_GETCLIENTAREAANIMATION, 0, out var enabled, 0) ? enabled != 0 : null;
+
+  /// <inheritdoc/>
   public ITimerPeer CreateTimer() => new Win32TimerPeer();
 
   /// <inheritdoc/>

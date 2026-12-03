@@ -561,6 +561,14 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
   internal static partial nint SendToolInfo(nint hWnd, uint msg, nint wParam, ref TOOLINFOW lParam);
 
+  /// <summary><c>SPI_GETCLIENTAREAANIMATION</c>: whether client-area animations are enabled.</summary>
+  internal const uint SPI_GETCLIENTAREAANIMATION = 0x1042;
+
+  /// <summary>Queries a system-wide BOOL parameter (here <see cref="SPI_GETCLIENTAREAANIMATION"/>).</summary>
+  [LibraryImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool SystemParametersInfoBool(uint uiAction, uint uiParam, out int pvParam, uint fWinIni);
+
   /// <summary>Queries or sets a system-wide parameter, here the non-client metrics.</summary>
   [LibraryImport("user32.dll", SetLastError = true)]
   [return: MarshalAs(UnmanagedType.Bool)]

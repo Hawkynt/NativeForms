@@ -33,6 +33,9 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// <inheritdoc />
   public bool LightDismiss { get; set; } = true;
 
+  /// <inheritdoc/>
+  public void SetOpacity(double opacity) => NativeMethods.gtk_widget_set_opacity(_window, Math.Clamp(opacity, 0d, 1d));
+
   /// <inheritdoc />
   public Func<Point, bool>? OutsidePress { get; set; }
 

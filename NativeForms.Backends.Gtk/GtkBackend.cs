@@ -236,6 +236,15 @@ public sealed partial class GtkBackend : IPlatformBackend {
   }
 
   /// <inheritdoc />
+  public bool? ClientAreaAnimation {
+    get {
+      EnsureInitialized();
+      var settings = NativeMethods.gtk_settings_get_default();
+      return settings == 0 ? null : NativeMethods.g_object_get_bool(settings, "gtk-enable-animations");
+    }
+  }
+
+  /// <inheritdoc />
   public Point? GetCursorPosition() {
     EnsureInitialized();
     var display = NativeMethods.gdk_display_get_default();

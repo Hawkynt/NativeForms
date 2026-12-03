@@ -21,6 +21,7 @@ Implements `IPlatformBackend`.
 | --- | --- | --- |
 | `CocoaBackend` | `CocoaBackend()` |  |
 | `ButtonRendersImageWithText` | `bool ButtonRendersImageWithText { get; }` |  |
+| `ClientAreaAnimation` | `bool? ClientAreaAnimation { get; }` |  |
 | `IsSupported` | `bool IsSupported { get; }` |  |
 | `Name` | `string Name { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |

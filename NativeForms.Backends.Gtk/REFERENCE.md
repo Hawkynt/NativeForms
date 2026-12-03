@@ -21,6 +21,7 @@ Implements `IPlatformBackend`.
 | --- | --- | --- |
 | `GtkBackend` | `GtkBackend()` | Registers this instance as the receiver of desktop theme-change notifications. |
 | `ButtonRendersImageWithText` | `bool ButtonRendersImageWithText { get; }` |  |
+| `ClientAreaAnimation` | `bool? ClientAreaAnimation { get; }` |  |
 | `IsSupported` | `bool IsSupported { get; }` |  |
 | `Name` | `string Name { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |

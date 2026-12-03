@@ -229,18 +229,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   /// <inheritdoc/>
   public void SetOpacity(double opacity) {
     _opacity = Math.Clamp(opacity, 0d, 1d);
-    if (Handle == 0)
-      return;
-
-    var exStyle = (uint)NativeMethods.GetWindowLongPtrW(Handle, NativeMethods.GWL_EXSTYLE);
-    if (_opacity < 1d) {
-      // A layered window composites at the given alpha; toggling the bit on is cheap and sticky.
-      NativeMethods.SetWindowLongPtrW(Handle, NativeMethods.GWL_EXSTYLE, (nint)(exStyle | NativeMethods.WS_EX_LAYERED));
-      NativeMethods.SetLayeredWindowAttributes(Handle, 0, (byte)Math.Round(_opacity * 255), NativeMethods.LWA_ALPHA);
-    } else {
-      // Fully opaque: drop the layered bit so the window renders on the fast, unlayered path again.
-      NativeMethods.SetWindowLongPtrW(Handle, NativeMethods.GWL_EXSTYLE, (nint)(exStyle & ~NativeMethods.WS_EX_LAYERED));
-    }
+    Win32Opacity.Apply(Handle, _opacity);
   }
 
   /// <summary>

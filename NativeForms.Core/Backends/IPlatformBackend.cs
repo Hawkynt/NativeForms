@@ -133,6 +133,14 @@ public interface IPlatformBackend {
   /// </summary>
   Point? GetCursorPosition() => null;
 
+  /// <summary>
+  /// Whether the user lets applications animate their client area — <see langword="false"/> when a
+  /// reduced-motion preference is set — or <see langword="null"/> when the platform cannot tell (the
+  /// default, so a backend that predates the member keeps compiling). Read it through
+  /// <see cref="SystemInformation.ClientAreaAnimation"/>.
+  /// </summary>
+  bool? ClientAreaAnimation => null;
+
   /// <summary>Creates a stopped UI-thread timer peer.</summary>
   ITimerPeer CreateTimer();
 
