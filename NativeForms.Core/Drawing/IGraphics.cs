@@ -76,4 +76,21 @@ public interface IGraphics {
   /// are memoized, so a repaint allocates nothing.
   /// </summary>
   string Ellipsize(string text, Font font, int maxWidth) => TextTrim.ToWidth(this, text, font, maxWidth);
+
+  /// <summary>
+  /// Fills a rectangle — rounded when <paramref name="radius"/> is positive — with a linear gradient:
+  /// the first row (or column) is <paramref name="start"/>, the last <paramref name="end"/>, every
+  /// channel including alpha linear in between. The radius is clamped to half the shorter side.
+  /// </summary>
+  void FillGradient(Color start, Color end, Rectangle bounds, GradientDirection direction, int radius = 0)
+      => Shading.FillGradient(this, start, end, bounds, direction, radius);
+
+  /// <summary>
+  /// Paints a soft shadow for a (rounded) <paramref name="shape"/>, moved by <paramref name="offset"/>
+  /// and fading out over <paramref name="blur"/> pixels around it; where it is fully covered it has
+  /// <paramref name="color"/>'s opacity. A <paramref name="blur"/> of 0 or less is a hard shadow.
+  /// Paint the shadow first and the shape over it — the shadow also covers the area under the shape.
+  /// </summary>
+  void DrawShadow(Rectangle shape, int radius, Point offset, int blur, Color color)
+      => Shading.DrawShadow(this, shape, radius, offset, blur, color);
 }

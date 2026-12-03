@@ -193,6 +193,8 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `FillEllipse(Color, Rectangle)` / `DrawEllipse(Color, Rectangle, int)` | Ellipse inscribed in bounds |
 | `FillRectangle(Color, Rectangle)` / `DrawRectangle(Color, Rectangle, int)` | Solid fill / outline |
 | `MeasureText(string, Font)` | Pixel size of a string (also on `IPlatformBackend` for measuring between paints) |
+| `FillGradient(Color, Color, Rectangle, GradientDirection, int radius = 0)` | Linear gradient fill, vertical or horizontal, optionally rounded; first row/column is the start colour, last the end colour |
+| `DrawShadow(Rectangle, int radius, Point offset, int blur, Color)` | Soft drop shadow for a (rounded) shape, fading out over `blur` px; paint it before the shape |
 | `PushClip(Rectangle)` / `PopClip()` | Clip-region stack |
 
 `DrawText` and `MeasureText` handle colour emoji on both platforms without you doing anything: GTK's
