@@ -857,8 +857,10 @@ strategy (may differ per platform; note exceptions inline).
         - every descendant's bounds, margin and padding, including the children of tab pages that were
           never shown. An auto-sized label moves but keeps its measured size.
 
-        The anchor engine's reference rectangle scales along with the bounds, so anchored children are
-        not moved a second time. `Control.Scale(SizeF)` and `protected virtual ScaleControl(SizeF)` let
+        The anchor engine's reference rectangle restarts from the display rectangle as it stands after
+        scaling, and again when the control is realized. Insets such as a group box's border and
+        measured caption do not scale with the factor, and must not read as an edge that moved and
+        shift the anchored children a second time (#130). `Control.Scale(SizeF)` and `protected virtual ScaleControl(SizeF)` let
         a custom control scale pixel state of its own. The default stays `None`, so an app that already
         sized everything from measured fonts keeps its pixels. The gallery opts in with `Dpi` at 96×96
         and lays out correctly at 150 %. Pinned by `AutoScaleTests` and `Win32DpiAwarenessTests`.
