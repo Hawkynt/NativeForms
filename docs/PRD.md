@@ -516,7 +516,9 @@ strategy (may differ per platform; note exceptions inline).
         [x] cell style/display-text/tooltip selectors, [x] clickable cells
         (`CellClick`/`CellDoubleClick`/`CellContentClick` with model row indices — stable under
         sorting), [x] per-column `SortMode` + `SortComparison` over an index indirection
-        (`Items` never mutated), [x] themed sort arrows, [x] full merged rows
+        (`Items` never mutated), [x] themed sort arrows, [x] `ColumnHeaderMouseClick` ahead of the
+        built-in sort and a cancellable `FilterButtonClick` with the header bounds ahead of the built-in
+        filter menu (#64), [x] full merged rows
         (`FullRowTextSelector`: one full-width cell, skipped by navigation/selection/editing)
   - [~] Virtualized rows (millions of rows, constant memory) [x] done — holds with all
         presentation selectors active (bounded-ops test at 100k); [x] column resize (header
