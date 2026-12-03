@@ -965,6 +965,10 @@ strategy (may differ per platform; note exceptions inline).
       `GetImage` resolves it to the current frame and the list raises `FrameChanged` as it advances, so
       every icon-based control (TreeView, TreeListView, ListView, TabControl, Accordion, Breadcrumb,
       DockPanel, Ribbon, ComboBox) animates the icon by repainting on that event
+- [x] Public frame clock for animating control state: `Drawing.FrameClock.Frame` raises a per-frame
+      `FrameEventArgs` (`Elapsed` since the last frame, `Total` since the start; monotonic time, reused
+      args, 0 bytes per warm frame) from one shared 16 ms timer that exists only while a handler is
+      subscribed — the last one to leave disposes it, so an idle app never wakes (#83)
 - [x] Threading: loop-thread affinity, `Control.Invoke`/`BeginInvoke` (PostMessage dispatcher /
       `g_idle_add`), `NativeFormsSynchronizationContext` installed by `Run`
 

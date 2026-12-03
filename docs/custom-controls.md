@@ -125,6 +125,16 @@ protected override void OnPaint(PaintEventArgs e)
 }
 ```
 
+## Animating state
+
+For a hover fade, a check-mark transition or a smooth scroll, subscribe to `FrameClock.Frame`
+(`Hawkynt.NativeForms.Drawing`) when something starts to move, advance the state by
+`FrameEventArgs.Elapsed` — frames are not evenly spaced, so animate by time, not by frame count —
+call `Invalidate` for what moved, and unsubscribe as soon as it settles. One shared ~60 fps timer
+serves every subscriber and exists only while somebody is subscribed, so an app at rest wakes up for
+nothing. The event is static, so unsubscribe on `Dispose` too. The `FrameClock` class documentation
+has a complete hover-fade example.
+
 ## Theming rules
 
 Paint with `ITheme`, never with hard-coded colors — that is the whole trick that makes an owner-drawn control look native. The backend populates the theme from the OS (system colors and non-client metrics on Win32, `GtkStyleContext` and `gtk-font-name` on GTK); `DefaultTheme.Instance` is the neutral light fallback used headlessly and before realization. Use `Accent` for checkmarks/fills/focus, `ControlBackground`/`FieldBackground` for surfaces, `ControlText`/`DisabledText` for captions, `Border`/`GridLine` for outlines, `DefaultFont` for text, and `RowHeight`/`ScrollBarSize` for metrics.

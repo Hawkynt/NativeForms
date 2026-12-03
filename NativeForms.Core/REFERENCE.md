@@ -5271,7 +5271,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`GradientDirection`](#gradientdirection) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming)
 
 #### `AnimatedImage`
 
@@ -5381,6 +5381,51 @@ Font style flags, combinable like `System.Drawing.FontStyle`.
 | `Italic` | `2` | Italic slant. |
 | `Underline` | `4` | Underlined. |
 | `Strikeout` | `8` | Struck through. |
+
+#### `FrameClock`
+
+A per-frame tick for animating control state — a hover fade, a check-mark transition, a smooth scroll. Subscribe to `Frame` when something starts moving, advance it by `Elapsed`, invalidate what moved, and unsubscribe once it has settled.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `FrameIntervalMilliseconds` | `const int FrameIntervalMilliseconds` | The timer interval between frames: about 60 per second. |
+| `IsRunning` | `static bool IsRunning { get; }` | Whether any handler is subscribed, and so whether the frame timer exists. |
+| `Frame` | `static event EventHandler<FrameEventArgs> Frame` | Raised once per frame while subscribed. Adding the first handler starts the clock; removing the last stops it and releases its timer. |
+
+```csharp
+private float _hover;            // 0 → 1
+private bool _hovered, _animating;
+
+protected override void OnMouseEnter(EventArgs e) { _hovered = true; this.StartAnimating(); }
+protected override void OnMouseLeave(EventArgs e) { _hovered = false; this.StartAnimating(); }
+
+private void StartAnimating() {
+  if (_animating) return;          // subscribe once, however often the target changes
+  _animating = true;
+  FrameClock.Frame += this.Animate;
+}
+
+private void Animate(object? sender, FrameEventArgs e) {
+  var step = (float)(e.Elapsed.TotalMilliseconds / 150);
+  _hover = Math.Clamp(_hover + (_hovered ? step : -step), 0, 1);
+  this.Invalidate();
+  if (_hover is 0 or 1) {           // settled: let the clock stop
+    _animating = false;
+    FrameClock.Frame -= this.Animate;
+  }
+}
+```
+
+#### `FrameEventArgs`
+
+The timing of one `Frame`.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Elapsed` | `TimeSpan Elapsed { get; }` | The time since the previous frame — or, for the first, since the clock started. |
+| `Total` | `TimeSpan Total { get; }` | The time since the clock started, i.e. since the first handler subscribed. |
 
 #### `GradientDirection`
 
