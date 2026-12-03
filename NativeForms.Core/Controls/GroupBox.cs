@@ -125,6 +125,11 @@ public class GroupBox : OwnerDrawnControl {
     var backColor = this.BackColor;
     g.FillRectangle(backColor, new Rectangle(0, 0, this.Width, this.Height));
 
+    // A promoted frame's border and caption are the stock widget's own — painting them here as well
+    // would show a second copy wherever this surface gets printed behind a child or into a capture.
+    if (this.IsNativeWidget)
+      return;
+
     var caption = this.Text;
     var image = this.Image;
     var captionSize = string.IsNullOrEmpty(caption) ? Size.Empty : g.MeasureText(caption, font);

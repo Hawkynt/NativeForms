@@ -97,6 +97,45 @@ internal sealed class NativeGroupBoxPromotionTests {
         "the frame is drawn behind the children rather than around them, so nothing is offset");
   }
 
+  // --- Painting behind the stock frame ---------------------------------------------------------
+
+  private sealed class PaintProbe : GroupBox {
+    public List<string> PaintOnto() {
+      var g = new RecordingGraphics();
+      this.OnPaint(new PaintEventArgs(g, new System.Drawing.Rectangle(0, 0, this.Width, this.Height)));
+      return g.Operations;
+    }
+  }
+
+  [Test]
+  public void Given_a_promoted_frame_when_its_surface_paints_then_only_the_background_is_filled() {
+    // The stock frame draws the border and caption itself; a second, painted copy underneath shows
+    // through wherever the surface is printed (a themed child's background, PrintWindow).
+    var group = new PaintProbe { Bounds = new(0, 0, 200, 120), Text = "Size" };
+    Realize(group, Promoting());
+    Assume.That(group.IsNativeWidget, Is.True);
+
+    var ops = group.PaintOnto();
+
+    Assert.Multiple(() => {
+      Assert.That(ops, Has.Count.EqualTo(1));
+      Assert.That(ops[0], Does.StartWith("fill ").And.EndWith(" 0,0,200,120"));
+    });
+  }
+
+  [Test]
+  public void Given_an_owner_drawn_frame_then_it_still_paints_its_border_and_caption() {
+    var group = new PaintProbe { Bounds = new(0, 0, 200, 120), Text = "Size" };
+    Realize(group, new HeadlessBackend());
+
+    var ops = group.PaintOnto();
+
+    Assert.Multiple(() => {
+      Assert.That(ops.Exists(o => o.StartsWith("rect ")), Is.True, "the border");
+      Assert.That(ops.Exists(o => o.StartsWith("text \"Size\"")), Is.True, "the caption");
+    });
+  }
+
   // --- Crossing the gate mid-use ----------------------------------------------------------------
 
   [Test]
