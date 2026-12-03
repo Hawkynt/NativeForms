@@ -3859,6 +3859,7 @@ Inherits `Control`.
 | `TextBox` | `TextBox()` |  |
 | `AcceptsReturn` | `bool AcceptsReturn { get; set; }` | Whether Enter is kept by a multiline box (a newline) instead of activating the form's `AcceptButton`. Steered through the peer key seam: while set on a multiline box, Enter is an `IsInputKey` the editor handles; otherwise it reaches the default button. |
 | `AcceptsTab` | `bool AcceptsTab { get; set; }` | Whether Tab is kept by the box (a tab character) instead of moving focus. Steered through the peer key seam: while set, an unmodified Tab is an `IsInputKey` the editor handles; otherwise it navigates. |
+| `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border the native editor draws: `None` for none, otherwise the platform's own field frame (`FixedSingle` and `Fixed3D` both map to it). Use `None` for an editor hosted inside a composite that draws its own field shell — a search pill, a token field — so a second border does not nest inside the drawn one; the toolkit's own composites do exactly that. |
 | `CharacterCasing` | `CharacterCasing CharacterCasing { get; set; }` | Forces the content to a fixed casing. Changing it re-cases the current `Text`; while active, programmatic writes and user input are normalized alike. |
 | `MaxLength` | `int MaxLength { get; set; }` | The maximum number of characters the user can type; 0 means unlimited. |
 | `Multiline` | `bool Multiline { get; set; }` | Whether the box is a multiline editor (with vertical scrolling) rather than a single-line entry. |
