@@ -1071,6 +1071,11 @@ internal sealed class HeadlessPopupPeer : HeadlessCanvasPeer, IPopupPeer {
 
   public bool LightDismiss { get; set; } = true;
 
+  /// <summary>Every opacity the core set, in order.</summary>
+  public List<double> OpacityCalls { get; } = [];
+
+  public void SetOpacity(double opacity) => this.OpacityCalls.Add(opacity);
+
   public Func<Point, bool>? OutsidePress { get; set; }
   public Action<Point>? OutsidePointerMove { get; set; }
 

@@ -79,6 +79,12 @@ internal sealed class CocoaPopupPeer : IPopupPeer {
   }
 
   public bool LightDismiss { get; set; } = true;
+
+  /// <inheritdoc/>
+  public void SetOpacity(double opacity) {
+    if (_window != 0)
+      CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setAlphaValue:"), Math.Clamp(opacity, 0d, 1d));
+  }
   public Func<Point, bool>? OutsidePress { get; set; }
   public Action<Point>? OutsidePointerMove { get; set; }
 

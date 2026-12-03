@@ -88,4 +88,11 @@ public interface IPopupPeer : ICanvasPeer {
   /// that keeps it up, or Escape. The surface is hidden first, then the event is raised.
   /// </summary>
   event EventHandler? Dismissed;
+
+  /// <summary>
+  /// Sets the surface's opacity, 0 (invisible) to 1 (opaque) — what a fading tip animates. Buffered
+  /// until the surface exists. The default does nothing, so a backend that cannot blend a top-level
+  /// surface keeps showing it opaque.
+  /// </summary>
+  void SetOpacity(double opacity) { }
 }
