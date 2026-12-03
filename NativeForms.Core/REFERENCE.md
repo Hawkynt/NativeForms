@@ -829,7 +829,9 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `OnGotFocus` | `protected virtual void OnGotFocus(EventArgs e)` | Raises `GotFocus`. |
 | `OnLeave` | `protected virtual void OnLeave(EventArgs e)` | Raises `Leave`. |
 | `OnLostFocus` | `protected virtual void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
+| `OnResize` | `protected virtual void OnResize(EventArgs e)` | Raises `Resize`. Override to re-measure content (scroll ranges, wrapped text) when the control is resized; the new size and the child layout are already applied. |
 | `OnRightToLeftChanged` | `protected virtual void OnRightToLeftChanged(EventArgs e)` | Hook for subclasses when `RightToLeft` changes; owner-drawn controls repaint. |
+| `OnSizeChanged` | `protected virtual void OnSizeChanged(EventArgs e)` | Raises `SizeChanged`. |
 | `OnTextChanged` | `protected virtual void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 | `PerformClick` | `void PerformClick()` | Programmatically triggers the `Click` event — a no-op while the control is not effectively `Enabled` and `Visible`, the Windows Forms contract a disabled dialog button relies on. |
 | `PerformLayout` | `void PerformLayout()` | Runs this container's layout pass — the Anchor/Dock engine, or the specialized layout of a flow, table, tab or splitter container. Deferred while suspended, swallowed while a pass is already running (the bounds writes of a pass re-enter here through the child hooks). |
@@ -862,6 +864,8 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `MouseMove` | `event EventHandler<MouseEventArgs> MouseMove` | Raised while the pointer moves over this control — native widgets and owner-drawn surfaces alike. |
 | `MouseUp` | `event EventHandler<MouseEventArgs> MouseUp` | Raised when a mouse button is released over this control (owner-drawn controls). |
 | `MouseWheel` | `event EventHandler<MouseEventArgs> MouseWheel` | Raised when the mouse wheel turns over this control (owner-drawn controls). |
+| `Resize` | `event EventHandler Resize` | Raised whenever the control's size changes — programmatically, by the Anchor/Dock layout, or by a native resize — after the control's own layout pass has run. |
+| `SizeChanged` | `event EventHandler SizeChanged` | Raised after `Resize` whenever the control's size changes. |
 | `TextChanged` | `event EventHandler TextChanged` | Raised after `Text` changes. |
 
 #### `ControlCollection`
@@ -1655,8 +1659,6 @@ Inherits `Control`.
 | `OnFormClosed` | `protected virtual void OnFormClosed(EventArgs e)` | Raises `FormClosed`. |
 | `OnFormClosing` | `protected virtual void OnFormClosing(FormClosingEventArgs e)` | Raises `FormClosing`. |
 | `OnLoad` | `protected virtual void OnLoad(EventArgs e)` | Raises `Load`. |
-| `OnResize` | `protected virtual void OnResize(EventArgs e)` | Raises `Resize`. |
-| `OnSizeChanged` | `protected virtual void OnSizeChanged(EventArgs e)` | Raises `SizeChanged`. |
 | `SelectNextControl` | `bool SelectNextControl(Control control, bool forward, bool tabStopOnly, bool nested, bool wrap)` | Moves focus to the next or previous control in the tab order, the Windows Forms way. |
 | `SetIcon` | `void SetIcon(int width, int height, ReadOnlySpan<int> argb)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels (row-major, length = width * height) — the same decoder-free pipeline as `ImageList` and `SetIcon`. |
 | `ShowDialog` | `DialogResult ShowDialog(Form owner = null)` | Shows this form modally: `owner` (when given) is disabled while a nested native message loop runs, and the call blocks until the form closes. Returns `DialogResult` — `Cancel` when the form was closed without a verdict (close box, Alt+F4). The form unrealizes on return and can be shown again. |
@@ -1664,8 +1666,6 @@ Inherits `Control`.
 | `FormClosed` | `event EventHandler FormClosed` | Raised after the user closes the window. |
 | `FormClosing` | `event EventHandler<FormClosingEventArgs> FormClosing` | Raised before the form closes — by the native close button, `Close`, or a modal verdict — carrying the `CloseReason`. Set `Cancel` to veto and keep the window open. |
 | `Load` | `event EventHandler Load` | Raised after the form is realized and before it is first shown — the moment initialization code that needs live peers (measuring, focusing) traditionally runs. Fires on every show: once per `Run`, `Show` or `ShowDialog`, since the form unrealizes between them. |
-| `Resize` | `event EventHandler Resize` | Raised whenever the form's size changes — programmatically or by a native resize. |
-| `SizeChanged` | `event EventHandler SizeChanged` | Raised after `Resize` whenever the form's size changes. |
 
 #### `FormBorderStyle`
 

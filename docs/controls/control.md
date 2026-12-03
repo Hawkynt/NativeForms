@@ -147,12 +147,13 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 | `DragEnter` / `DragOver` / `DragLeave` / `DragDrop` | See drag and drop above |
 | `Enter` / `GotFocus` | Raised when focus arrives, in that order (the WinForms order). Containers along the way raise `Enter` when focus enters their subtree from outside, outermost first |
 | `LostFocus` / `Leave` | Raised when focus departs — **`LostFocus` first, then `Leave`**, mirroring the WinForms firing order on the departing control. Containers raise `Leave` when focus leaves their subtree entirely, innermost first |
+| `Resize` / `SizeChanged` | Raised (in that order) whenever the size part of `Bounds` changes — programmatically, by Anchor/Dock layout or by a native resize — after the control's own layout pass. A move alone raises neither |
 | `MouseDoubleClick` / `DoubleClick` | Raised on a double-click over an owner-drawn control (detected from press timing and slop) |
 | `MouseDown` / `MouseUp` / `MouseWheel` | Raised on button presses, releases and wheel turns over an **owner-drawn** control; native widgets consume these themselves |
 | `MouseMove` / `MouseEnter` / `MouseLeave` | Raised as the pointer moves over, enters and leaves the control — for every control, native or owner-drawn |
 | `TextChanged` | Raised after `Text` changes to a different value (realized or not) |
 
-`OnClick`/`OnTextChanged`/`OnGotFocus`/`OnLostFocus`/`OnEnter`/`OnLeave`/`OnDrag…` are the `protected virtual` raisers for subclasses.
+`OnClick`/`OnTextChanged`/`OnGotFocus`/`OnLostFocus`/`OnEnter`/`OnLeave`/`OnDrag…`/`OnResize`/`OnSizeChanged` are the `protected virtual` raisers for subclasses — a custom control overrides `OnResize` to re-measure when it is docked or anchored.
 
 ### Support types
 

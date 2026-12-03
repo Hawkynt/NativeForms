@@ -142,9 +142,13 @@ public abstract class Control {
       if (_bounds == value)
         return;
 
+      var resized = _bounds.Size != value.Size;
       _bounds = value;
       this.PushPeerBounds();
       this.OnBoundsChanged();
+      if (resized)
+        this.RaiseSizeEvents();
+
       this.Parent?.OnChildLayoutChanged(this);
     }
   }
@@ -1127,7 +1131,7 @@ public abstract class Control {
   internal IWindowPeer? OwnerWindowPeer => this.FindForm()?.WindowPeer;
 
   /// <summary>
-  /// The peer's pointer events, relayed to core listeners. Lazily allocated, so a control nothing
+  /// The peer's pointer events (and the size events), relayed to core listeners. Lazily allocated, so a control nothing
   /// ever hovers pays a single null reference rather than two delegate slots — the same shape the
   /// appearance state uses.
   /// </summary>
@@ -1140,6 +1144,11 @@ public abstract class Control {
     public EventHandler<MouseEventArgs>? Wheel;
     public EventHandler<MouseEventArgs>? DoubleClickArgs;
     public EventHandler? DoubleClick;
+
+    // Not pointer events, but riding the same lazy holder keeps a control nobody listens to at a
+    // single null reference for all of them.
+    public EventHandler? Resize;
+    public EventHandler? SizeChanged;
     public bool Hooked;
     public bool Inside;
     public long LastPressTicks;
@@ -1152,6 +1161,32 @@ public abstract class Control {
   private const int _DoubleClickSlop = 4;
 
   private PointerRelay? _pointer;
+
+  /// <summary>Raised whenever the control's size changes — programmatically, by the Anchor/Dock
+  /// layout, or by a native resize — after the control's own layout pass has run.</summary>
+  public event EventHandler? Resize {
+    add => (_pointer ??= new()).Resize += value;
+    remove { if (_pointer is { } relay) relay.Resize -= value; }
+  }
+
+  /// <summary>Raised after <see cref="Resize"/> whenever the control's size changes.</summary>
+  public event EventHandler? SizeChanged {
+    add => (_pointer ??= new()).SizeChanged += value;
+    remove { if (_pointer is { } relay) relay.SizeChanged -= value; }
+  }
+
+  /// <summary>Raises <see cref="Resize"/>. Override to re-measure content (scroll ranges, wrapped
+  /// text) when the control is resized; the new size and the child layout are already applied.</summary>
+  protected virtual void OnResize(EventArgs e) => _pointer?.Resize?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="SizeChanged"/>.</summary>
+  protected virtual void OnSizeChanged(EventArgs e) => _pointer?.SizeChanged?.Invoke(this, e);
+
+  /// <summary>The size part of the bounds changed: <see cref="OnResize"/>, then <see cref="OnSizeChanged"/>.</summary>
+  private protected void RaiseSizeEvents() {
+    this.OnResize(EventArgs.Empty);
+    this.OnSizeChanged(EventArgs.Empty);
+  }
 
   /// <summary>Raised when the pointer enters this control's bounds (the first move after a leave).</summary>
   public event EventHandler? MouseEnter {
@@ -1641,8 +1676,11 @@ public abstract class Control {
     if (_bounds == bounds)
       return;
 
+    var resized = _bounds.Size != bounds.Size;
     _bounds = bounds;
     this.OnBoundsChanged();
+    if (resized)
+      this.RaiseSizeEvents();
   }
 
   /// <summary>Re-applies this control's effective bounds to its peer through the parent's mapping.</summary>

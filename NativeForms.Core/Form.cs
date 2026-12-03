@@ -23,7 +23,6 @@ public class Form : Control {
   private Control? _activeControl;
   private bool _modal;
   private FormWindowState _windowState;
-  private Size _lastSize;
   private int[]? _iconPixels;
   private int _iconWidth;
   private int _iconHeight;
@@ -66,12 +65,6 @@ public class Form : Control {
 
   /// <summary>Raised after the user closes the window.</summary>
   public event EventHandler? FormClosed;
-
-  /// <summary>Raised whenever the form's size changes — programmatically or by a native resize.</summary>
-  public event EventHandler? Resize;
-
-  /// <summary>Raised after <see cref="Resize"/> whenever the form's size changes.</summary>
-  public event EventHandler? SizeChanged;
 
   /// <summary>
   /// The verdict this form reports from <see cref="ShowDialog(Form?)"/>. Setting a value other than
@@ -142,7 +135,7 @@ public class Form : Control {
   /// <summary>
   /// Whether the window is shown normally, minimized or maximized. Two-way: assigning drives the
   /// native window, and native state changes (the caption buttons) flow back in without echoing,
-  /// raising <see cref="Resize"/>/<see cref="SizeChanged"/>.
+  /// raising <see cref="Control.Resize"/>/<see cref="Control.SizeChanged"/>.
   /// </summary>
   public FormWindowState WindowState {
     get => _windowState;
@@ -593,12 +586,6 @@ public class Form : Control {
   /// <summary>Raises <see cref="FormClosed"/>.</summary>
   protected virtual void OnFormClosed(EventArgs e) => this.FormClosed?.Invoke(this, e);
 
-  /// <summary>Raises <see cref="Resize"/>.</summary>
-  protected virtual void OnResize(EventArgs e) => this.Resize?.Invoke(this, e);
-
-  /// <summary>Raises <see cref="SizeChanged"/>.</summary>
-  protected virtual void OnSizeChanged(EventArgs e) => this.SizeChanged?.Invoke(this, e);
-
   /// <summary>Wires the window peer and flushes the buffered window-management state into it.</summary>
   private protected override void OnRealized(IControlPeer peer) {
     if (peer is not IWindowPeer window)
@@ -606,7 +593,6 @@ public class Form : Control {
 
     _window = window;
     ExternalDropBridge.Attach(window, this);
-    _lastSize = this.Bounds.Size;
     window.SetQuitsOnClose(this.QuitsOnLoopClose);
     window.CloseRequested += this.OnPeerCloseRequested;
     window.Closed += this.OnPeerClosed;
@@ -635,21 +621,6 @@ public class Form : Control {
     window.WindowStateChanged -= this.OnPeerWindowStateChanged;
     _window = null;
     _activeControl = null;
-  }
-
-  /// <summary>Runs the Anchor/Dock layout pass over the form's children, then raises
-  /// <see cref="Resize"/> and <see cref="SizeChanged"/> whenever the size part of the bounds
-  /// changed — so handlers doing manual layout see the engine's results, not the other way
-  /// around.</summary>
-  private protected override void OnBoundsChanged() {
-    base.OnBoundsChanged();
-    var size = this.Bounds.Size;
-    if (size == _lastSize)
-      return;
-
-    _lastSize = size;
-    this.OnResize(EventArgs.Empty);
-    this.OnSizeChanged(EventArgs.Empty);
   }
 
   /// <summary>
@@ -790,23 +761,22 @@ public class Form : Control {
 
   /// <summary>
   /// Adopts bounds the native window reports (a user resize or move) without echoing them back;
-  /// a size change raises <see cref="Resize"/>/<see cref="SizeChanged"/> through
-  /// <see cref="OnBoundsChanged"/>.
+  /// a size change raises <see cref="Control.Resize"/>/<see cref="Control.SizeChanged"/> through
+  /// the bounds sync.
   /// </summary>
   private void OnPeerBoundsChanged(object? sender, Rectangle bounds) => this.SetBoundsFromPeer(bounds);
 
   /// <summary>
   /// Syncs a native minimize/maximize/restore back into <see cref="WindowState"/>. Guarded by
   /// value comparison, so echoes of programmatic state writes never loop; a real change raises
-  /// <see cref="Resize"/>/<see cref="SizeChanged"/> like WinForms does.
+  /// <see cref="Control.Resize"/>/<see cref="Control.SizeChanged"/> like WinForms does.
   /// </summary>
   private void OnPeerWindowStateChanged(object? sender, FormWindowState state) {
     if (_windowState == state)
       return;
 
     _windowState = state;
-    this.OnResize(EventArgs.Empty);
-    this.OnSizeChanged(EventArgs.Empty);
+    this.RaiseSizeEvents();
   }
 
   /// <summary>Clamps the current size to the limits and pushes both limits to the peer.</summary>

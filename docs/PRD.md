@@ -303,6 +303,7 @@ strategy (may differ per platform; note exceptions inline).
         Win32 style toggling, GTK resizable/decorated/type hints), `WindowState` with peer
         write-back sync, `MinimizeBox`/`MaximizeBox` (GTK advisory)
   - [x] `MinimumSize`/`MaximumSize` (WM_GETMINMAXINFO / geometry hints) + `Resize`/`SizeChanged`
+        (on every `Control`, with `protected virtual OnResize`/`OnSizeChanged`)
         with echo-free peer write-back; `AcceptButton`/`CancelButton` Enter/Escape routing via the
         dialog-key chain (owner-drawn reach; native-widget preview tracked in §7.1)
   - [~] `ShowDialog()` modal + `DialogResult` (nested native loops, owner disable/transient,
