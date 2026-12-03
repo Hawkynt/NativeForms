@@ -791,6 +791,15 @@ internal static unsafe partial class NativeMethods {
   /// </summary>
   internal static readonly nint DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = -4;
 
+  /// <summary>The calling thread's DPI awareness context.</summary>
+  [LibraryImport("user32.dll")]
+  internal static partial nint GetThreadDpiAwarenessContext();
+
+  /// <summary>Whether two DPI awareness contexts are the same.</summary>
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool AreDpiAwarenessContextsEqual(nint a, nint b);
+
   /// <summary>The display a window sits on changed its scaling, or the window moved to another.</summary>
   internal const uint WM_DPICHANGED = 0x02E0;
 
