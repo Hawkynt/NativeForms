@@ -5336,7 +5336,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate)
 
 #### `AnimatedImage`
 
@@ -5515,6 +5515,7 @@ The drawing surface passed to a control's paint handler. A minimal, immediate-mo
 | `DrawShadow` | `void DrawShadow(Rectangle shape, int radius, Point offset, int blur, Color color)` | Paints a soft shadow for a (rounded) `shape`, moved by `offset` and fading out over `blur` pixels around it; where it is fully covered it has `color`'s opacity. A `blur` of 0 or less is a hard shadow. Paint the shadow first and the shape over it — the shadow also covers the area under the shape. |
 | `DrawText` | `void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = 0)` | Draws text within `bounds` using the given alignment. Text wider than the rectangle is clipped at its edges, whatever the alignment, on every backend. |
 | `DrawText` | `void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming)` | Draws text within `bounds`, shortening it first as `trimming` asks when it is wider than the rectangle. |
+| `DrawThemePart` | `bool DrawThemePart(ThemePart part, ThemePartState state, Rectangle bounds)` | Draws a standard piece of chrome — a check box, a scroll-bar arrow, a tree glyph — exactly as the platform's own controls draw it in the active visual style, stretched into `bounds`. Returns `false` when this surface cannot, and the caller then draws the toolkit's own rendering; the default declines, so a backend that has not been taught a platform renderer keeps today's look. |
 | `Ellipsize` | `string Ellipsize(string text, Font font, int maxWidth)` | Fits `text` to `maxWidth` pixels: the same string when it already fits, otherwise the longest prefix of whole grapheme clusters that fits together with a trailing "…" — or "…" alone. Empty when not even "…" fits or the width is zero or negative. Measured with `MeasureText`, so the answer is what this surface will draw; results are memoized, so a repaint allocates nothing. |
 | `FillEllipse` | `void FillEllipse(Color color, Rectangle bounds)` | Fills an ellipse inscribed in the given bounds. |
 | `FillGradient` | `void FillGradient(Color start, Color end, Rectangle bounds, GradientDirection direction, int radius = 0)` | Fills a rectangle — rounded when `radius` is positive — with a linear gradient: the first row (or column) is `start`, the last `end`, every channel including alpha linear in between. The radius is clamped to half the shorter side. |
@@ -5545,6 +5546,7 @@ The palette, font and metrics an owner-drawn control uses so it matches the host
 | `Accent` | `Color Accent { get; }` | The system accent color (focus, checkmarks, selection tint). |
 | `Border` | `Color Border { get; }` | Border/separator color. |
 | `ButtonCornerRadius` | `int ButtonCornerRadius { get; }` | The corner radius the desktop rounds a push button to, in logical pixels; 0 for square corners. |
+| `CheckBoxSize` | `int CheckBoxSize { get; }` | The edge length of a check-box square and a radio-button circle, in pixels at the primary monitor's scale — what the platform's own glyph measures (on Windows the visual style's part size at the DPI, or 13 × scale in the classic theme). Painted check boxes, radio buttons and the check columns of lists, trees and grids size their glyph from it, so a painted twin matches the widget beside it at any DPI. 14 by default. |
 | `ControlBackground` | `Color ControlBackground { get; }` | Background of a control surface (panels, buttons at rest). |
 | `ControlText` | `Color ControlText { get; }` | Primary text color on a control. |
 | `DefaultFont` | `Font DefaultFont { get; }` | The default UI font. |
@@ -5608,6 +5610,44 @@ What `DrawText` does with text wider than its rectangle. Either way nothing is p
 | --- | --- | --- |
 | `None` | `0` | The text is drawn as given and clipped at the rectangle's edges. |
 | `Ellipsis` | `1` | The text is shortened to the longest prefix of whole characters that fits together with a trailing "…" (see `Ellipsize`). |
+
+#### `ThemePart`
+
+A standard piece of control chrome the platform knows how to draw in its own visual style — the glyphs and buttons owner-drawn controls share with the stock ones. See `DrawThemePart`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `CheckBox` | `0` | The square of a check box (or a check cell). |
+| `RadioButton` | `1` | The circle of a radio button. |
+| `ScrollBarArrowUp` | `2` | A scroll bar's arrow button pointing up. |
+| `ScrollBarArrowDown` | `3` | A scroll bar's arrow button pointing down. |
+| `ScrollBarArrowLeft` | `4` | A scroll bar's arrow button pointing left. |
+| `ScrollBarArrowRight` | `5` | A scroll bar's arrow button pointing right. |
+| `ScrollBarTrackVertical` | `6` | The channel of a vertical scroll bar. |
+| `ScrollBarTrackHorizontal` | `7` | The channel of a horizontal scroll bar. |
+| `ScrollBarThumbVertical` | `8` | The thumb of a vertical scroll bar. |
+| `ScrollBarThumbHorizontal` | `9` | The thumb of a horizontal scroll bar. |
+| `TreeGlyphCollapsed` | `10` | A tree node's expand/collapse glyph, collapsed. |
+| `TreeGlyphExpanded` | `11` | A tree node's expand/collapse glyph, expanded. |
+| `HeaderItem` | `12` | One column-header cell's face. |
+| `ComboDropDownButton` | `13` | The drop-down button at the trailing edge of a combo field. |
+| `SpinUp` | `14` | The upper button of a spin (up-down) column. |
+| `SpinDown` | `15` | The lower button of a spin (up-down) column. |
+| `ProgressTrack` | `16` | A progress bar's empty track. |
+| `ProgressFill` | `17` | A progress bar's filled part. |
+
+#### `ThemePartState`
+
+The interaction and value state a `ThemePart` is drawn in; flags combine.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Normal` | `0` | At rest. |
+| `Hot` | `1` | Under the pointer. |
+| `Pressed` | `2` | Held down. |
+| `Disabled` | `4` | Unavailable. |
+| `Checked` | `8` | A check box or radio button that is on. |
+| `Mixed` | `16` | A check box in its indeterminate state. |
 
 ### Namespace `Hawkynt.NativeForms.Text`
 

@@ -208,6 +208,32 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
 - [x] Native-style primitives drawn via theme (`GlyphRenderer`): push button face, check/radio,
       progress fill, sort arrow, row marker, combo arrow, header cell, focus ring, selection
       highlight — adopted across the owner-drawn controls; scrollbars via the shared renderers.
+- [x] **The platform's visual style draws the parts** (#129): `IGraphics.DrawThemePart(ThemePart,
+      ThemePartState, Rectangle)` asks the backend to draw these parts as its stock controls do:
+      check box, radio, scroll-bar arrows/track/thumb, tree glyph, header item, combo button, spin
+      buttons, progress track/fill. It is a default interface member answering `false`, so a backend
+      without a renderer keeps the toolkit's own drawing.
+      - **Win32 with visual styles on** (XP, Vista/7, 10/11, whichever style the desktop runs): parts
+        come from uxtheme via `OpenThemeDataForDpi` at the surface's own DPI.
+      - **Win32 under the classic theme**, or with styles off for the app (`STAP_ALLOW_CONTROLS`
+        clear, or a ComCtl32 below 6): `DrawFrameControl`/`DrawEdge`, the 2000-era faces.
+
+      The check glyph's size follows the style (`ITheme.CheckBoxSize`), so painted and stock check
+      boxes line up at any DPI. Pinned pixel for pixel against `DrawThemeBackground`/`DrawFrameControl`
+      by `Win32VisualStylesTests`, and by `ThemePartTests` headlessly.
+- [x] **Native children on painted surfaces show the surface behind them** (#129). A stock check box,
+      radio button, label or link label sits on whatever its owner-drawn parent paints there: a
+      gradient, a tab body, a picture. A flat system colour is not painted over it.
+      - The surface answers the child's `WM_CTLCOLOR*` by painting itself into the child's DC
+        (shifted to the child, clipped to it) and handing back a hollow brush.
+      - It also answers `WM_PRINTCLIENT`, so `PrintWindow` and the themed controls' own parent
+        painting work too.
+      - A child with a back colour of its own keeps its brush, and editors keep their field.
+      - The clip matters under the classic theme: stock statics and buttons paint with their
+        parent's DC (`CS_PARENTDC`), and an unclipped surface covered their siblings.
+      - A promoted `GroupBox` leaves its frame and caption to the stock widget, so the surface's
+        printed background does not show them twice.
+      - Pinned by `Win32ParentBackgroundTests` and `NativeGroupBoxPromotionTests`.
 - [~] Shared icon+text content layout helper (`ContentLayout` + `TextImageRelation`): pure
       geometry, matrix-tested; adopted by CheckBox/RadioButton/GroupBox caption/PictureBox/IconLabel,
       by `Label` — which leaves its native widget for the painter rather than dropping the image, and

@@ -228,6 +228,24 @@ standalone `HScrollBar` and `VScrollBar` — which nothing is hovering while a c
 photograph as a thin line and a small thumb where they used to photograph as the whole classic
 control. That is this desktop's scroll bar, which is the entire point.
 
+**The painted twins draw from the same visual style** (#129). The style the desktop runs (XP's Luna,
+7's Aero, 10/11's) draws every standard part of an owner-drawn control through uxtheme, opened at the
+surface's own DPI. That covers the check box, radio, scroll-bar arrows/track/thumb, tree glyph, header
+item, combo button, spin buttons and progress bar. A painted check box is therefore the stock one, down
+to its size: Windows 11 ships the glyph at 13 px up to 120 dpi and at 20 px from 144 dpi. With styles off,
+under the classic theme or with a ComCtl32 older than 6, the same parts come from
+`DrawFrameControl`/`DrawEdge`, the faces Windows 2000 drew. The one exception is the classic stock check
+box, which Windows draws as a fixed 13 px bitmap whatever the DPI. The painted twin scales with the
+display, so at 150 % it is the larger of the two.
+
+**Stock children see through to what is painted behind them.** A stock check box, radio button, label
+or link label asks its parent for a background brush (`WM_CTLCOLOR*`). A painted surface answers by
+painting itself into the child's DC, shifted and clipped to the child, and handing back a hollow
+brush. The child then sits on the surface's gradient, tab body or picture rather than on a flat
+`COLOR_3DFACE`. The clip is not decoration: under the classic theme those controls paint with their
+parent's DC (`CS_PARENTDC`), and an unclipped surface painted over every sibling that had already
+drawn. A child with a back colour of its own keeps it, and editors keep their field.
+
 **Translucent fills are blended, because GDI will not.** A GDI solid brush has no alpha, so
 `FillRect`, `Ellipse` and `RoundRect` would land a `Color.FromArgb(0x40, …)` tint as solid colour —
 Cairo and Core Graphics blend it. `Win32Graphics` therefore routes a fill whose alpha is between 1 and
@@ -1241,7 +1259,12 @@ page because a tab page realizes its children only once it has been shown.
 
 On Windows `NATIVEFORMS_SHOOT_ROUTE=full|blt|client` pins one capture route instead of scoring all
 three. `full` is `PrintWindow` with `PW_RENDERFULLCONTENT`, which is the only route that shows stock
-controls and the window frame as the desktop composes them. `--page N` opens the gallery on its Nth
+controls and the window frame as the desktop composes them. On a locked session the compositor stops
+refreshing, so `full` can return regions that are stale or blank. The scored default picks `client`
+there, which asks every window to paint itself. `--classic` turns visual styles off for the demo's
+controls before the first window (`SetThemeAppProperties` without `STAP_ALLOW_CONTROLS`). The stock
+widgets then draw their classic faces, and the painted twins follow them through
+`IGraphics.DrawThemePart`. CI shoots the gallery both ways. `--page N` opens the gallery on its Nth
 page for a real screen grab. The gallery scales itself to the display (`AutoScaleMode.Dpi`), so a
 shot taken at 150 % is 1.5× the size of a runner's.
 
