@@ -116,7 +116,7 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 
 | Member | Description |
 |---|---|
-| `AllowDrop` (`bool`, default `false`) | Opts the control in as a drop target; only opted-in controls are hit-tested and raise the drag events |
+| `AllowDrop` (`bool`, default `false`) | Opts the control in as a drop target; only opted-in controls are hit-tested and raise the drag events. On Windows, drops from other applications need `[STAThread]` on `Main` (see [../backends.md](../backends.md)) |
 | `DoDragDrop(object data, DragDropEffects allowedEffects)` | Starts an in-process drag with this control as the source. **Returns `void` and returns immediately** — unlike WinForms there is no nested message loop and no final-effect return value; the drag rides the source's captured mouse stream. The source must be a realized owner-drawn control; OS-level (cross-process) drag-and-drop is tracked in [../PRD.md](../PRD.md) §8 |
 | `DragEnter` / `DragOver` / `DragLeave` / `DragDrop` | The target-side events, carrying `DragEventArgs` (`Data`, `AllowedEffect`, settable `Effect`, `X`/`Y`) |
 

@@ -877,7 +877,8 @@ strategy (may differ per platform; note exceptions inline).
         reports the final effect once (headless-tested: handover, window edges, fallback, payload
         equivalence classes, effect filtering, completion)
   - [x] Win32: shell drag (`SHParseDisplayName` → `IShellItemArray` → `BHID_DataObject` →
-        `SHDoDragDrop`, vtable-called), needs an STA UI thread (`[STAThread]`) — verified by hand
+        `SHDoDragDrop`, vtable-called), needs an STA UI thread (`[STAThread]`; an MTA thread traces why
+        drops fall back to `WM_DROPFILES`) — verified by hand
         into an Explorer folder, onto an in-app target, and staying in process on an MTA thread
   - [x] GTK: `text/uri-list` drag with `g_filename_to_uri` URIs — verified under Xvfb with real XTest
         input onto an independent PyGObject drop target, and onto an in-app target
