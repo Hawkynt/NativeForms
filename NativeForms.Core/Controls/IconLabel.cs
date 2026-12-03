@@ -80,6 +80,15 @@ public class IconLabel : OwnerDrawnControl {
     }
   } = TextImageRelation.ImageBeforeText;
 
+  /// <inheritdoc/>
+  /// <remarks>An auto-sized label moves with the scale but keeps the size its content measures.</remarks>
+  protected override void ScaleControl(SizeF factor) {
+    var size = this.Size;
+    base.ScaleControl(factor);
+    if (this.AutoSize)
+      this.Size = size;
+  }
+
   /// <summary>
   /// When <see langword="true"/>, the label sizes itself to fit image and text in the ambient font.
   /// Measured through the backend on realization and on every content change; before realization
