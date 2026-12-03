@@ -1,12 +1,15 @@
 using System.Drawing;
+using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
 
 /// <summary>
 /// An owner-drawn status bar: a row of <see cref="ToolStripStatusLabel"/> panels (text + icon),
-/// embedded <see cref="ToolStripProgressBarItem"/> gauges and an optional size grip in the
-/// bottom-right corner. Fixed panels take their measured width; panels marked
+/// embedded <see cref="ToolStripProgressBarItem"/> gauges, hosted controls
+/// (<see cref="ToolStripControlHost"/>, e.g. a zoom slider) and an optional size grip in the
+/// bottom-right corner. Fixed panels take their measured width (a hosted control its
+/// <see cref="ToolStripControlHost.HostWidth"/>); panels marked
 /// <see cref="ToolStripStatusLabel.Spring"/> share whatever width is left over.
 /// </summary>
 public class StatusStrip : OwnerDrawnControl {
@@ -19,10 +22,16 @@ public class StatusStrip : OwnerDrawnControl {
   /// <summary>The square the size grip occupies in the bottom-right corner.</summary>
   internal const int GripSize = 14;
 
+  /// <summary>The gap kept around a hosted control inside its slot.</summary>
+  private const int HostInset = 2;
+
   /// <summary>Creates an empty status bar with the size grip shown.</summary>
   public StatusStrip() {
     this.Items = new();
-    this.Items.Changed += (_, _) => this.Invalidate();
+    this.Items.Changed += (_, _) => {
+      this.SyncHostedControls();
+      this.Invalidate();
+    };
   }
 
   /// <summary>The Windows Forms default of 200×22.</summary>
@@ -75,8 +84,12 @@ public class StatusStrip : OwnerDrawnControl {
     var x = 0;
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
-      if (!item.Visible)
+      if (!item.Visible) {
+        if (item is ToolStripControlHost hidden)
+          SetPlaced(hidden, false);
+
         continue;
+      }
 
       int width;
       if (item is ToolStripStatusLabel { Spring: true }) {
@@ -85,13 +98,62 @@ public class StatusStrip : OwnerDrawnControl {
       } else
         width = this.FixedWidth(item);
 
-      this.PaintPanel(g, item, new(x, 0, width, height));
+      if (item is ToolStripControlHost host)
+        PlaceHost(host, new(x, 0, width, height)); // the control paints itself through its own peer
+      else
+        this.PaintPanel(g, item, new(x, 0, width, height));
+
       x += width;
     }
 
     if (this.SizingGrip)
       PaintGrip(g, theme, this.Width, height);
   }
+
+  private protected override void OnRealized(IControlPeer peer) {
+    base.OnRealized(peer);
+    this.SyncHostedControls();
+  }
+
+  /// <summary>Parents any hosted control that is not yet a child of this bar into it.</summary>
+  private void SyncHostedControls() {
+    for (var i = 0; i < this.Items.Count; ++i)
+      if (this.Items[i] is ToolStripControlHost host && !ReferenceEquals(host.Control.Parent, this))
+        this.Controls.Add(host.Control);
+  }
+
+  /// <summary>Positions a hosted control inside its slot, vertically centred with a small inset.</summary>
+  private static void PlaceHost(ToolStripControlHost host, Rectangle slot) {
+    host.Control.Bounds = new Rectangle(
+        slot.X + HostInset,
+        slot.Y + HostInset,
+        Math.Max(0, slot.Width - (2 * HostInset)),
+        Math.Max(0, slot.Height - (2 * HostInset)));
+    SetPlaced(host, true);
+  }
+
+  /// <summary>Records whether the layout put the host on screen, pushing the peer veto only when it flips.</summary>
+  private static void SetPlaced(ToolStripControlHost host, bool placed) {
+    if (host.Placed == placed)
+      return;
+
+    host.Placed = placed;
+    host.Control.PushPeerVisibleTree();
+  }
+
+  /// <summary>The host item a child control belongs to, or <see langword="null"/>.</summary>
+  private ToolStripControlHost? FindHost(Control child) {
+    for (var i = 0; i < this.Items.Count; ++i)
+      if (this.Items[i] is ToolStripControlHost host && ReferenceEquals(host.Control, child))
+        return host;
+
+    return null;
+  }
+
+  /// <summary>A hosted control is on screen only where the layout placed it, combined with its own
+  /// visibility flag; any other child follows its own flag.</summary>
+  private protected override bool GetChildPeerVisible(Control child)
+      => this.FindHost(child) is { } host ? host.Placed && child.IsVisibleLocal : child.IsVisibleLocal;
 
   /// <summary>Paints one panel: icon, caption, or the embedded progress gauge.</summary>
   private void PaintPanel(IGraphics g, ToolStripItem item, Rectangle bounds) {
@@ -130,6 +192,9 @@ public class StatusStrip : OwnerDrawnControl {
   private int FixedWidth(ToolStripItem item) {
     if (item is ToolStripProgressBarItem progress)
       return progress.Width;
+
+    if (item is ToolStripControlHost host)
+      return host.HostWidth;
 
     var width = 2 * PanelPadding;
     if (item.HasIcon)
