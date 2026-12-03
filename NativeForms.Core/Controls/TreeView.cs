@@ -37,6 +37,8 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
   private TreeNode? _pressedNode;   // node under the last left mouse-down — a drag candidate
   private int _pressX, _pressY;
   private TreeNode? _dragNode;      // the node being dragged (non-null iff a drag is in flight)
+  private TreeNode? _tipNode;       // the node whose tip is armed or showing
+  private HoverTip? _tip;
   private TreeNode? _dropTarget;    // node the pointer is over this frame
   private int _dropRow;             // its flattened row index, for placing the marker
   private TreeViewDropLocation _dropLocation;
@@ -192,6 +194,17 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
   /// </summary>
   public bool ShowDragImage { get; set; } = true;
 
+  /// <summary>Whether a node's <see cref="TreeNode.ToolTipText"/> pops up while the pointer rests on
+  /// it, with the <see cref="ToolTip"/> component's delays. Off by default, as in Windows Forms.</summary>
+  public bool ShowNodeToolTips {
+    get => field;
+    set {
+      field = value;
+      if (!value)
+        this.HideNodeTip();
+    }
+  }
+
   /// <summary>Raised when a node starts being dragged (the pointer crossed the drag threshold).</summary>
   public event EventHandler<TreeViewEventArgs>? ItemDrag;
 
@@ -344,6 +357,7 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
+    _tip?.Hide();
     this.EndEdit(cancel: false); // a click elsewhere commits a pending rename
     this.Focus();
     if (e.Button != MouseButtons.Left)
@@ -394,6 +408,7 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
   /// <inheritdoc/>
   protected override void OnMouseMove(MouseEventArgs e) {
+    this.TrackTipNode(e);
     if (_dragNode is not null) {
       _dragPoint = new Point(e.X, e.Y);
       this.UpdateDropTarget(e.Y);
@@ -439,8 +454,35 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
   /// <inheritdoc/>
   protected override void OnMouseLeave(EventArgs e) {
+    this.HideNodeTip();
     if (_dragNode is null)
       _pressedNode = null;
+  }
+
+  // --- Node tooltips -----------------------------------------------------------------------------
+
+  /// <summary>Follows the pointer for <see cref="ShowNodeToolTips"/>: entering another node arms its
+  /// tip; a press or a drag in flight keeps tips away.</summary>
+  private void TrackTipNode(MouseEventArgs e) {
+    if (!this.ShowNodeToolTips || this.Backend is null)
+      return;
+
+    var node = _pressedNode is null && _dragNode is null ? this.GetNodeAt(e.X, e.Y) : null;
+    (_tip ??= new(this, this.HoveredNodeTip)).Location = e.Location;
+    if (ReferenceEquals(node, _tipNode))
+      return;
+
+    _tipNode = node;
+    _tip.Arm();
+  }
+
+  /// <summary>The hovered node's tip text, or <see langword="null"/> when there is nothing to show.</summary>
+  private string? HoveredNodeTip()
+      => this.ShowNodeToolTips && _tipNode?.ToolTipText is { Length: > 0 } text ? text : null;
+
+  private void HideNodeTip() {
+    _tipNode = null;
+    _tip?.Hide();
   }
 
   /// <summary>Recomputes the drop target/location from a client y, validates it, and repaints.</summary>
@@ -589,8 +631,16 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
+    this.HideNodeTip(); // the rows move out from under the pointer
     _rows.ScrollBy(-Math.Sign(e.Delta) * 3);
     this.Invalidate();
+  }
+
+  private protected override void OnUnrealized() {
+    base.OnUnrealized();
+    _tipNode = null;
+    _tip?.Dispose(); // its timer and popup belong to the backend that just went away
+    _tip = null;
   }
 
   /// <inheritdoc/>
@@ -819,8 +869,14 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
     if (ReferenceEquals(node, _editNode))
       return; // the hosted editor covers the label while renaming
 
-    var textColor = selected ? theme.SelectionText : this.ForeColor;
     var textRect = new Rectangle(x + _TextPad, y, this.Width - x - (2 * _TextPad), rowHeight);
+    if (!selected && node.BackColor is { IsEmpty: false } back) {
+      // Like the classic tree, the fill covers the label rather than the whole row.
+      var labelWidth = g.MeasureText(node.Text, this.Font).Width + (2 * _TextPad);
+      g.FillRectangle(back, new Rectangle(x, y, Math.Min(labelWidth, Math.Max(0, this.Width - x)), rowHeight));
+    }
+
+    var textColor = selected ? theme.SelectionText : node.ForeColor is { IsEmpty: false } fore ? fore : this.ForeColor;
     g.DrawText(node.Text, this.Font, textColor, textRect, ContentAlignment.MiddleLeft);
   }
 

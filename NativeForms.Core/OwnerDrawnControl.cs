@@ -20,7 +20,7 @@ public abstract class OwnerDrawnControl : Control {
   private IPlatformBackend? _themeSource;
 
   /// <summary>The native theme to paint with; the fallback until the control is realized.</summary>
-  protected ITheme Theme { get; private set; } = DefaultTheme.Instance;
+  protected internal ITheme Theme { get; private set; } = DefaultTheme.Instance;
 
   /// <summary>Owner-drawn surfaces take no focus by default; interactive controls override.</summary>
   protected override bool Focusable => false;

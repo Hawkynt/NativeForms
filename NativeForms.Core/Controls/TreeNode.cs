@@ -1,3 +1,5 @@
+using System.Drawing;
+
 namespace Hawkynt.NativeForms;
 
 /// <summary>
@@ -11,6 +13,18 @@ public sealed class TreeNode {
   private ITreeNodeHost? _host;
   private Func<TreeNode, IEnumerable<TreeNode>>? _childLoader;
   private bool _childrenLoaded;
+
+  /// <summary>
+  /// The rarely set per-node presentation, allocated on first assignment so a plain node pays one
+  /// reference instead of two colours and a string.
+  /// </summary>
+  private sealed class Style {
+    public Color ForeColor;
+    public Color BackColor;
+    public string ToolTipText = string.Empty;
+  }
+
+  private Style? _style;
 
   /// <summary>Creates a node with an empty label.</summary>
   public TreeNode() { }
@@ -30,6 +44,46 @@ public sealed class TreeNode {
       _host?.Invalidate();
     }
   } = string.Empty;
+
+  /// <summary>The label's text colour, or <see cref="Color.Empty"/> (the default) for the tree's
+  /// <see cref="Control.ForeColor"/>. A selected node paints in the selection colours instead.</summary>
+  public Color ForeColor {
+    get => _style?.ForeColor ?? Color.Empty;
+    set {
+      if (this.ForeColor == value)
+        return;
+
+      (_style ??= new()).ForeColor = value;
+      _host?.Invalidate();
+    }
+  }
+
+  /// <summary>The fill behind the label, or <see cref="Color.Empty"/> (the default) for none. A
+  /// selected node paints in the selection colours instead.</summary>
+  public Color BackColor {
+    get => _style?.BackColor ?? Color.Empty;
+    set {
+      if (this.BackColor == value)
+        return;
+
+      (_style ??= new()).BackColor = value;
+      _host?.Invalidate();
+    }
+  }
+
+  /// <summary>The tip shown while the pointer rests on the node, when the tree's
+  /// <see cref="TreeView.ShowNodeToolTips"/> is on. Empty (the default) shows none; <see langword="null"/>
+  /// is normalized to empty.</summary>
+  public string ToolTipText {
+    get => _style?.ToolTipText ?? string.Empty;
+    set {
+      value ??= string.Empty;
+      if (value.Length == 0 && _style is null)
+        return;
+
+      (_style ??= new()).ToolTipText = value;
+    }
+  }
 
   /// <summary>Arbitrary caller data associated with the node.</summary>
   public object? Tag { get; set; }
