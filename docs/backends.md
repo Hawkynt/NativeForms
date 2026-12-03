@@ -1239,6 +1239,12 @@ control and the owner-drawn twin it replaces are meant to look alike, since the 
 same theme — so the class name is where the difference shows, and the census is taken after the last
 page because a tab page realizes its children only once it has been shown.
 
+On Windows `NATIVEFORMS_SHOOT_ROUTE=full|blt|client` pins one capture route instead of scoring all
+three. `full` is `PrintWindow` with `PW_RENDERFULLCONTENT`, which is the only route that shows stock
+controls and the window frame as the desktop composes them. `--page N` opens the gallery on its Nth
+page for a real screen grab. The gallery scales itself to the display (`AutoScaleMode.Dpi`), so a
+shot taken at 150 % is 1.5× the size of a runner's.
+
 Regenerate the comparison strips with the three artifacts side by side; the CI jobs
 `screenshots (windows)` and `macos probe` upload theirs on every push.
 

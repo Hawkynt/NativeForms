@@ -58,8 +58,14 @@ internal sealed partial class MainForm : Form {
   // The tray icon, held for the window's lifetime; null on backends without tray support.
   private NotifyIcon? _notifyIcon;
 
+  /// <summary>Selects the gallery page at <paramref name="index"/>, clamped to the pages there are.</summary>
+  public void OpenPage(int index) => _tabs.SelectedIndex = Math.Clamp(index, 0, _tabs.TabPages.Count - 1);
+
   public MainForm() {
     this.Text = "NativeForms Gallery";
+    // Laid out in 96-dpi pixels; the form scales itself to the display before it opens.
+    this.AutoScaleDimensions = new SizeF(96f, 96f);
+    this.AutoScaleMode = AutoScaleMode.Dpi;
     this.Bounds = new(Point.Empty, new Size(1320, 720));
     this.MinimumSize = new(820, 560);
     this.StartPosition = FormStartPosition.CenterScreen;
