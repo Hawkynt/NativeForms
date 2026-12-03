@@ -5271,7 +5271,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`GradientDirection`](#gradientdirection) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming)
 
 #### `AnimatedImage`
 
@@ -5382,6 +5382,15 @@ Font style flags, combinable like `System.Drawing.FontStyle`.
 | `Underline` | `4` | Underlined. |
 | `Strikeout` | `8` | Struck through. |
 
+#### `GradientDirection`
+
+The axis a `FillGradient` runs along.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Vertical` | `0` | From the start colour in the top row to the end colour in the bottom row. |
+| `Horizontal` | `1` | From the start colour in the left column to the end colour in the right column. |
+
 #### `IGraphics`
 
 The drawing surface passed to a control's paint handler. A minimal, immediate-mode API — enough to render every owner-drawn control in the toolkit — that each backend maps onto its native drawing stack (GDI on Win32, Cairo/GDK on GTK, CoreGraphics on Cocoa). Colors carry alpha; coordinates are device pixels in the control's client space.
@@ -5393,10 +5402,12 @@ The drawing surface passed to a control's paint handler. A minimal, immediate-mo
 | `DrawLine` | `void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1)` | Draws a straight line. |
 | `DrawRectangle` | `void DrawRectangle(Color color, Rectangle bounds, int thickness = 1)` | Strokes the outline of a rectangle. |
 | `DrawRoundedRectangle` | `void DrawRoundedRectangle(Color color, Rectangle bounds, int radius, int thickness = 1)` | Strokes the outline of a rounded rectangle. |
+| `DrawShadow` | `void DrawShadow(Rectangle shape, int radius, Point offset, int blur, Color color)` | Paints a soft shadow for a (rounded) `shape`, moved by `offset` and fading out over `blur` pixels around it; where it is fully covered it has `color`'s opacity. A `blur` of 0 or less is a hard shadow. Paint the shadow first and the shape over it — the shadow also covers the area under the shape. |
 | `DrawText` | `void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = 0)` | Draws text within `bounds` using the given alignment. Text wider than the rectangle is clipped at its edges, whatever the alignment, on every backend. |
 | `DrawText` | `void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming)` | Draws text within `bounds`, shortening it first as `trimming` asks when it is wider than the rectangle. |
 | `Ellipsize` | `string Ellipsize(string text, Font font, int maxWidth)` | Fits `text` to `maxWidth` pixels: the same string when it already fits, otherwise the longest prefix of whole grapheme clusters that fits together with a trailing "…" — or "…" alone. Empty when not even "…" fits or the width is zero or negative. Measured with `MeasureText`, so the answer is what this surface will draw; results are memoized, so a repaint allocates nothing. |
 | `FillEllipse` | `void FillEllipse(Color color, Rectangle bounds)` | Fills an ellipse inscribed in the given bounds. |
+| `FillGradient` | `void FillGradient(Color start, Color end, Rectangle bounds, GradientDirection direction, int radius = 0)` | Fills a rectangle — rounded when `radius` is positive — with a linear gradient: the first row (or column) is `start`, the last `end`, every channel including alpha linear in between. The radius is clamped to half the shorter side. |
 | `FillRectangle` | `void FillRectangle(Color color, Rectangle bounds)` | Fills a rectangle with a solid color. |
 | `FillRoundedRectangle` | `void FillRoundedRectangle(Color color, Rectangle bounds, int radius)` | Fills a rectangle whose corners are rounded with the given radius; a radius of at least half the smaller dimension yields a pill/circle. |
 | `MeasureText` | `Size MeasureText(string text, Font font)` | Measures the pixel size a string would occupy in the given font. |

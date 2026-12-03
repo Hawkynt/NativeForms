@@ -196,6 +196,10 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       pixel test on Linux). `IGraphics.DrawText(…, TextTrimming.Ellipsis)` and
       `IGraphics.Ellipsize` shorten to the longest grapheme-whole prefix + "…" via the shared,
       memoized `TextTrim` search — default interface members, so every backend agrees (#89).
+- [x] `IGraphics.FillGradient` (vertical/horizontal, alpha interpolated, optional radius) and
+      `IGraphics.DrawShadow` (offset, blur, opacity) — default interface members composed from exact
+      per-row spans and stacked translucent rounded layers, so the geometry is identical on every
+      backend; real-GDI pixel tests pin both (#82).
 - [x] `DrawEllipse`/`FillEllipse` and `Draw`/`FillRoundedRectangle` (GDI `RoundRect`,
       Cairo arc paths, CoreGraphics `CGContextAddArcToPoint`) — ToggleSwitch pill is one rounded rect.
 - [x] Native-style primitives drawn via theme (`GlyphRenderer`): push button face, check/radio,
