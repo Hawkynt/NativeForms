@@ -13,7 +13,6 @@ public class RadioButton : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.RadioButton;
 
-  private const int _CircleSize = 14;
   private const int _TextGap = 6;
 
   /// <summary>Whether this button is the selected one in its group.</summary>
@@ -181,8 +180,8 @@ public class RadioButton : OwnerDrawnControl {
     // image on the text's trailing (right) side.
     var rtl = this.IsRightToLeft;
     var client = this.DisplayRectangle;
-    var circleTop = client.Y + Math.Max(0, (client.Height - _CircleSize) / 2);
-    var circle = new Rectangle(client.X, circleTop, _CircleSize, _CircleSize);
+    var circleTop = client.Y + Math.Max(0, (client.Height - this.Theme.CheckBoxSize) / 2);
+    var circle = new Rectangle(client.X, circleTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize);
     var content = new Rectangle(circle.Right + _TextGap, client.Y, client.Right - circle.Right - _TextGap, client.Height);
     var alignment = ContentAlignment.MiddleLeft;
     if (rtl) {

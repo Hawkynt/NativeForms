@@ -193,8 +193,8 @@ public class DateTimePicker : OwnerDrawnControl {
 
     var textLeft = _Padding;
     if (this.ShowCheckBox) {
-      GlyphRenderer.DrawCheckBox(g, theme, new(_Padding, (height - GlyphRenderer.CheckBoxSize) / 2, GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize), this.Checked);
-      textLeft = _Padding + GlyphRenderer.CheckBoxSize + _Padding;
+      GlyphRenderer.DrawCheckBox(g, theme, new(_Padding, (height - this.Theme.CheckBoxSize) / 2, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), this.Checked);
+      textLeft = _Padding + this.Theme.CheckBoxSize + _Padding;
     }
 
     var buttonWidth = this.ButtonWidth;
@@ -214,7 +214,7 @@ public class DateTimePicker : OwnerDrawnControl {
     if (e.Button != MouseButtons.Left)
       return;
 
-    if (this.ShowCheckBox && e.X < _Padding + GlyphRenderer.CheckBoxSize + _Padding) {
+    if (this.ShowCheckBox && e.X < _Padding + this.Theme.CheckBoxSize + _Padding) {
       this.Checked = !this.Checked;
       return;
     }

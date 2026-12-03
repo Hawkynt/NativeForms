@@ -588,7 +588,7 @@ public class ListView : OwnerDrawnControl {
   private int ItemsPerRow => this.IsGridView ? Math.Max(1, this.Width / this.CellSize.Width) : 1;
 
   /// <summary>The check-glyph indent of the inline (non-overlay) views, 0 while checks are off.</summary>
-  private int CheckIndent => this.CheckBoxes ? GlyphRenderer.CheckBoxSize + _CheckGap : 0;
+  private int CheckIndent => this.CheckBoxes ? this.Theme.CheckBoxSize + _CheckGap : 0;
 
   /// <summary>Raises <see cref="SelectedIndexChanged"/>.</summary>
   protected virtual void OnSelectedIndexChanged(EventArgs e) => this.SelectedIndexChanged?.Invoke(this, e);
@@ -1317,10 +1317,10 @@ public class ListView : OwnerDrawnControl {
   /// LargeIcon/Tile views, inline leading glyph elsewhere).</summary>
   private bool IsInCheckGlyph(int x, int y, Rectangle cellBounds) {
     if (this.View is ListViewView.LargeIcon or ListViewView.Tile)
-      return x >= cellBounds.X + _CellPad && x < cellBounds.X + _CellPad + GlyphRenderer.CheckBoxSize
-          && y >= cellBounds.Y + _CellPad && y < cellBounds.Y + _CellPad + GlyphRenderer.CheckBoxSize;
+      return x >= cellBounds.X + _CellPad && x < cellBounds.X + _CellPad + this.Theme.CheckBoxSize
+          && y >= cellBounds.Y + _CellPad && y < cellBounds.Y + _CellPad + this.Theme.CheckBoxSize;
 
-    return x >= cellBounds.X + _CellPad && x < cellBounds.X + _CellPad + GlyphRenderer.CheckBoxSize;
+    return x >= cellBounds.X + _CellPad && x < cellBounds.X + _CellPad + this.Theme.CheckBoxSize;
   }
 
   /// <inheritdoc/>
@@ -1829,9 +1829,9 @@ public class ListView : OwnerDrawnControl {
       ContentAlignment alignment) {
     var left = x + _CellPad;
     if (this.CheckBoxes) {
-      var boxTop = y + Math.Max(0, (rowHeight - GlyphRenderer.CheckBoxSize) / 2);
-      GlyphRenderer.DrawCheckBox(g, theme, new(left, boxTop, GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize), item.Checked);
-      left += GlyphRenderer.CheckBoxSize + _CheckGap;
+      var boxTop = y + Math.Max(0, (rowHeight - this.Theme.CheckBoxSize) / 2);
+      GlyphRenderer.DrawCheckBox(g, theme, new(left, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
+      left += this.Theme.CheckBoxSize + _CheckGap;
     }
 
     if (this.GetIcon(item) is { } icon) {
@@ -1854,9 +1854,9 @@ public class ListView : OwnerDrawnControl {
       g.PushClip(new Rectangle(cellX, y, cellWidth, rowHeight));
       var left = cellX + _CellPad;
       if (this.CheckBoxes) {
-        var boxTop = y + Math.Max(0, (rowHeight - GlyphRenderer.CheckBoxSize) / 2);
-        GlyphRenderer.DrawCheckBox(g, theme, new(left, boxTop, GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize), item.Checked);
-        left += GlyphRenderer.CheckBoxSize + _CheckGap;
+        var boxTop = y + Math.Max(0, (rowHeight - this.Theme.CheckBoxSize) / 2);
+        GlyphRenderer.DrawCheckBox(g, theme, new(left, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
+        left += this.Theme.CheckBoxSize + _CheckGap;
       }
 
       var iconSize = this.SmallIconSize;
@@ -1892,7 +1892,7 @@ public class ListView : OwnerDrawnControl {
     g.PopClip();
 
     if (this.CheckBoxes)
-      GlyphRenderer.DrawCheckBox(g, theme, new(cellX + _CellPad, y + _CellPad, GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize), item.Checked);
+      GlyphRenderer.DrawCheckBox(g, theme, new(cellX + _CellPad, y + _CellPad, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
   }
 
   /// <summary>Paints a Tile cell: icon at the left, the label above the greyed first sub-item, check overlay top-left.</summary>
@@ -1916,7 +1916,7 @@ public class ListView : OwnerDrawnControl {
     g.PopClip();
 
     if (this.CheckBoxes)
-      GlyphRenderer.DrawCheckBox(g, theme, new(cellX + _CellPad, y + _CellPad, GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize), item.Checked);
+      GlyphRenderer.DrawCheckBox(g, theme, new(cellX + _CellPad, y + _CellPad, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
   }
 
   /// <summary>A live, sorted view of the indices whose item is checked.</summary>

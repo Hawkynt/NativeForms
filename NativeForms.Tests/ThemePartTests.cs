@@ -12,8 +12,11 @@ namespace Hawkynt.NativeForms.Tests;
 /// </summary>
 [TestFixture]
 internal sealed class ThemePartTests {
-  private static RecordingGraphics Paint(Control control, bool acceptParts = true, Size? size = null) {
+  private static RecordingGraphics Paint(Control control, bool acceptParts = true, Size? size = null, ITheme? theme = null) {
     var backend = new HeadlessBackend();
+    if (theme is not null)
+      backend.Theme = theme;
+
     control.Bounds = new(Point.Empty, size ?? new Size(160, 24));
     var form = new Form();
     form.Controls.Add(control);
@@ -175,6 +178,21 @@ internal sealed class ThemePartTests {
       Assert.That(graphics.Operations, Has.None.StartsWith("fill "));
       Assert.That(graphics.Operations, Has.None.StartsWith("line "));
       Assert.That(graphics.Operations, Has.Some.Contains("Name"));
+    });
+  }
+
+  [TestCase(14)]
+  [TestCase(20)]
+  [TestCase(28)]
+  public void The_check_glyphs_take_the_theme_size(int size) {
+    var theme = new SizedTheme(size);
+
+    var check = Parts(Paint(new CheckBox { Text = "x" }, theme: theme, size: new Size(160, 40)))[0];
+    var radio = Parts(Paint(new RadioButton { Text = "x", Enabled = false }, theme: theme, size: new Size(160, 40)))[0];
+
+    Assert.Multiple(() => {
+      Assert.That(check, Does.EndWith($",{size},{size}"));
+      Assert.That(radio, Does.EndWith($",{size},{size}"));
     });
   }
 
