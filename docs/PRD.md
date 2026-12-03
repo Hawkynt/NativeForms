@@ -298,6 +298,11 @@ strategy (may differ per platform; note exceptions inline).
       `Control.RealizeSelf` realizes recursively with parent-relative coordinates; late
       `Controls.Add` realizes immediately; `Remove`/`Clear` dispose the peer tree and the control
       re-realizes from buffered state
+  - [x] Native handle for interop — `Control.Handle` (HWND / `GtkWidget*` / `NSView*`; the top-level
+        window for a `Form`), `IsHandleCreated`, `HandleCreated` (after the subtree is flushed) and
+        `HandleDestroyed` (while the handle is still valid) with `protected virtual` raisers, fired
+        again on a peer re-creation; reading `Handle` never forces realization. Backends answer
+        through the default-implemented `IControlPeer.NativeHandle` (#44)
   - [x] `IContainerPeer.RemoveChild` — `Controls.Remove`/`Clear` tell the container peer to drop its
         bookkeeping entry (GTK canvas child list, Win32 id→peer map) before the child's peer tree is
         disposed, so no container re-realizes, routes input to, or re-adds a gone peer

@@ -24,6 +24,9 @@ internal abstract class GtkControlPeer : IControlPeer {
   /// <summary>The native widget handle for backend-side consumers (dialog transient parents).</summary>
   internal nint WidgetHandle => _widget;
 
+  /// <inheritdoc/>
+  public nint NativeHandle => _widget;
+
   /// <summary>The parent <c>GtkFixed</c> this widget lives in, or 0 while unparented.</summary>
   protected nint _parentFixed;
 

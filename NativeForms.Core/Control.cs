@@ -1170,6 +1170,8 @@ public abstract class Control {
     public EventHandler<KeyEventArgs>? KeyDown;
     public EventHandler<KeyEventArgs>? KeyUp;
     public EventHandler<KeyPressEventArgs>? KeyPress;
+    public EventHandler? HandleCreated;
+    public EventHandler? HandleDestroyed;
     public bool Hooked;
     public bool Inside;
     public long LastPressTicks;
@@ -1195,6 +1197,49 @@ public abstract class Control {
     add => (_pointer ??= new()).SizeChanged += value;
     remove { if (_pointer is { } relay) relay.SizeChanged -= value; }
   }
+
+  /// <summary>
+  /// The native object behind this control, for platform interop the toolkit does not cover: the
+  /// HWND on Windows, the <c>GtkWidget*</c> on GTK and the <c>NSView*</c> on macOS — for a
+  /// <see cref="Form"/> the top-level window (HWND, <c>GtkWindow*</c>, <c>NSWindow*</c>).
+  /// </summary>
+  /// <remarks>
+  /// 0 until the control is realized — when its form is shown, or when it is added to a shown form
+  /// while visible — and again after its peer is disposed. Unlike Windows Forms, reading it does not
+  /// create the handle: realization stays lazy and owned by the form, so subscribe to
+  /// <see cref="HandleCreated"/> to act as soon as it exists. A control can change handles over its
+  /// life (a property that moves it between the native widget and the owner-drawn canvas re-creates
+  /// its peer), so do not cache the value past <see cref="HandleDestroyed"/>. An owner-drawn
+  /// control's handle is its canvas; 0 also where a backend has no native object for the control.
+  /// </remarks>
+  public nint Handle => _peer?.NativeHandle ?? 0;
+
+  /// <summary>Whether the control currently has its native peer (see <see cref="Handle"/>).</summary>
+  public bool IsHandleCreated => _peer is not null;
+
+  /// <summary>
+  /// Raised once the control's native peer exists and its state is flushed into it — after its
+  /// children's, so a handler sees the child handles too. Raised again after a peer re-creation.
+  /// </summary>
+  public event EventHandler? HandleCreated {
+    add => (_pointer ??= new()).HandleCreated += value;
+    remove { if (_pointer is { } relay) relay.HandleCreated -= value; }
+  }
+
+  /// <summary>
+  /// Raised just before the control's native peer is disposed, while <see cref="Handle"/> is still
+  /// valid — after its children's. Undo any native registration made against the handle here.
+  /// </summary>
+  public event EventHandler? HandleDestroyed {
+    add => (_pointer ??= new()).HandleDestroyed += value;
+    remove { if (_pointer is { } relay) relay.HandleDestroyed -= value; }
+  }
+
+  /// <summary>Raises <see cref="HandleCreated"/>.</summary>
+  protected virtual void OnHandleCreated(EventArgs e) => _pointer?.HandleCreated?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="HandleDestroyed"/>.</summary>
+  protected virtual void OnHandleDestroyed(EventArgs e) => _pointer?.HandleDestroyed?.Invoke(this, e);
 
   /// <summary>Raises <see cref="Resize"/>. Override to re-measure content (scroll ranges, wrapped
   /// text) when the control is resized; the new size and the child layout are already applied.</summary>
@@ -1867,6 +1912,7 @@ public abstract class Control {
       for (var i = 0; i < children.Count; ++i)
         container.AddChild(children[i].RealizeSelf(backend));
 
+    this.OnHandleCreated(EventArgs.Empty);
     return peer;
   }
 
@@ -1940,6 +1986,10 @@ public abstract class Control {
 
     if (_peer is null)
       return;
+
+    this.OnHandleDestroyed(EventArgs.Empty);
+    if (_peer is null)
+      return; // a handler re-entered and tore the peer down already
 
     _peer.GotFocus -= this.OnPeerGotFocus;
     _peer.LostFocus -= this.OnPeerLostFocus;

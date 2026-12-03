@@ -29,6 +29,9 @@ internal abstract class Win32ControlPeer : IControlPeer {
   internal nint Handle;
 
   /// <inheritdoc/>
+  public nint NativeHandle => this.Handle;
+
+  /// <inheritdoc/>
   public virtual void SetBounds(Rectangle bounds) {
     _bounds = bounds;
     if (Handle != 0)
