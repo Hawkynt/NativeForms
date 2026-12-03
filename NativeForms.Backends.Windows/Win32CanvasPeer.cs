@@ -110,6 +110,19 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   /// </summary>
   private protected virtual bool PreProcessMessage(uint msg, nint wParam, nint lParam) => false;
 
+  /// <summary>
+  /// Whether a button release leaves this window's mouse capture in place. A canvas captures on a
+  /// press and lets go on the release; a light-dismiss popup holds the capture for its whole life,
+  /// because losing it is what dismisses it.
+  /// </summary>
+  private protected virtual bool KeepsCaptureOnRelease => false;
+
+  /// <summary>Ends the press-to-release capture, unless <see cref="KeepsCaptureOnRelease"/>.</summary>
+  private void ReleaseCaptureAfterRelease() {
+    if (!this.KeepsCaptureOnRelease)
+      NativeMethods.ReleaseCapture();
+  }
+
   /// <inheritdoc/>
   /// <remarks>
   /// The canvas is the case the base class describes: our own window class, with no caption of its own,
@@ -530,17 +543,17 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
           return 0;
 
         case NativeMethods.WM_LBUTTONUP:
-          NativeMethods.ReleaseCapture();
+          peer.ReleaseCaptureAfterRelease();
           peer.RaiseMouse(peer.MouseUp, MouseButtons.Left, lParam);
           return 0;
 
         case NativeMethods.WM_RBUTTONUP:
-          NativeMethods.ReleaseCapture();
+          peer.ReleaseCaptureAfterRelease();
           peer.RaiseMouse(peer.MouseUp, MouseButtons.Right, lParam);
           return 0;
 
         case NativeMethods.WM_MBUTTONUP:
-          NativeMethods.ReleaseCapture();
+          peer.ReleaseCaptureAfterRelease();
           peer.RaiseMouse(peer.MouseUp, MouseButtons.Middle, lParam);
           return 0;
 
@@ -552,7 +565,7 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
           return 1;
 
         case NativeMethods.WM_XBUTTONUP:
-          NativeMethods.ReleaseCapture();
+          peer.ReleaseCaptureAfterRelease();
           peer.RaiseMouse(peer.MouseUp, XButton(wParam), lParam);
           return 1;
 
