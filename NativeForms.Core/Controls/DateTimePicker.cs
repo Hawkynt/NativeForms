@@ -193,8 +193,8 @@ public class DateTimePicker : OwnerDrawnControl {
 
     var textLeft = _Padding;
     if (this.ShowCheckBox) {
-      GlyphRenderer.DrawCheckBox(g, theme, new(_Padding, (height - GlyphRenderer.CheckBoxSize) / 2, GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize), this.Checked);
-      textLeft = _Padding + GlyphRenderer.CheckBoxSize + _Padding;
+      GlyphRenderer.DrawCheckBox(g, theme, new(_Padding, (height - this.Theme.CheckBoxSize) / 2, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), this.Checked);
+      textLeft = _Padding + this.Theme.CheckBoxSize + _Padding;
     }
 
     var buttonWidth = this.ButtonWidth;
@@ -203,7 +203,7 @@ public class DateTimePicker : OwnerDrawnControl {
 
     // The drop-down arrow, centered in the button zone.
     var arrowColor = this.Enabled ? theme.ControlText : theme.DisabledText;
-    GlyphRenderer.DrawComboArrow(g, arrowColor, new Rectangle(width - buttonWidth, 0, buttonWidth, height));
+    GlyphRenderer.DrawComboArrow(g, arrowColor, new Rectangle(width - buttonWidth, 0, buttonWidth, height), this.Enabled);
 
     g.DrawRectangle(_focused ? theme.Accent : theme.Border, new Rectangle(0, 0, width - 1, height - 1));
   }
@@ -214,7 +214,7 @@ public class DateTimePicker : OwnerDrawnControl {
     if (e.Button != MouseButtons.Left)
       return;
 
-    if (this.ShowCheckBox && e.X < _Padding + GlyphRenderer.CheckBoxSize + _Padding) {
+    if (this.ShowCheckBox && e.X < _Padding + this.Theme.CheckBoxSize + _Padding) {
       this.Checked = !this.Checked;
       return;
     }

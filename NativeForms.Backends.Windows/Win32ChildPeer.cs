@@ -197,6 +197,14 @@ internal abstract class Win32ChildPeer : Win32ControlPeer {
   internal virtual void OnCommand(int notifyCode) { }
 
   /// <summary>
+  /// Whether this widget shows its parent through the space around its content — a check box, a
+  /// radio button, a label — rather than a field of its own. Such a child on a toolkit-painted
+  /// surface is given the surface's own pixels behind it (see the canvas's <c>WM_CTLCOLOR*</c>
+  /// answer), so it sits on a gradient, a tab body or an image exactly as on a flat colour.
+  /// </summary>
+  internal virtual bool ShowsParentBackground => false;
+
+  /// <summary>
   /// Handles a <c>WM_HSCROLL</c>/<c>WM_VSCROLL</c> notification this control sent to its parent. The
   /// base implementation does nothing; sliders and scroll bars override it.
   /// </summary>

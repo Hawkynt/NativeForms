@@ -510,7 +510,7 @@ public class PropertyGrid : OwnerDrawnControl {
     var value = row.Get();
     switch (row.Editor) {
       case PropertyGridEditor.Boolean:
-        var box = new Rectangle(splitX + _CellPad, y + ((rowHeight - GlyphRenderer.CheckBoxSize) / 2), GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize);
+        var box = new Rectangle(splitX + _CellPad, y + ((rowHeight - this.Theme.CheckBoxSize) / 2), this.Theme.CheckBoxSize, this.Theme.CheckBoxSize);
         GlyphRenderer.DrawCheckBox(g, theme, box, string.Equals(value, "True", StringComparison.OrdinalIgnoreCase));
         break;
 
@@ -550,7 +550,7 @@ public class PropertyGrid : OwnerDrawnControl {
         break;
 
       case PropertyGridEditor.TriState:
-        var tri = new Rectangle(splitX + _CellPad, y + ((rowHeight - GlyphRenderer.CheckBoxSize) / 2), GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize);
+        var tri = new Rectangle(splitX + _CellPad, y + ((rowHeight - this.Theme.CheckBoxSize) / 2), this.Theme.CheckBoxSize, this.Theme.CheckBoxSize);
         var isNull = value.Length == 0 || string.Equals(value, "null", StringComparison.OrdinalIgnoreCase);
         GlyphRenderer.DrawCheckBox(g, theme, tri, string.Equals(value, "True", StringComparison.OrdinalIgnoreCase));
         if (isNull)
@@ -1086,7 +1086,7 @@ public class PropertyGrid : OwnerDrawnControl {
     g.FillRectangle(theme.FieldBackground, new Rectangle(0, 0, width, rows * rowHeight));
     for (var i = 0; i < rows; ++i) {
       var r = new Rectangle(0, i * rowHeight, width, rowHeight);
-      var box = new Rectangle(r.X + 4, r.Y + ((rowHeight - GlyphRenderer.CheckBoxSize) / 2), GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize);
+      var box = new Rectangle(r.X + 4, r.Y + ((rowHeight - this.Theme.CheckBoxSize) / 2), this.Theme.CheckBoxSize, this.Theme.CheckBoxSize);
       GlyphRenderer.DrawCheckBox(g, theme, box, _flagsChecked.Contains(names[i]));
       g.DrawText(names[i], this.Font, theme.ControlText, new Rectangle(box.Right + 6, r.Y, r.Width - box.Right - 8, r.Height), ContentAlignment.MiddleLeft);
     }

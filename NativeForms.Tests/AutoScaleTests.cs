@@ -233,4 +233,36 @@ internal sealed class AutoScaleTests {
       Assert.Throws<ArgumentOutOfRangeException>(() => panel.Scale(new SizeF(float.PositiveInfinity, 1f)));
     });
   }
+  [Test]
+  public void Given_a_captioned_group_box_when_scaled_then_its_children_land_on_the_scaled_spots_and_no_further() {
+    // A group box's insets (the border, the measured caption) do not scale with the factor, so the
+    // anchor engine must not read the scaling as the insets moving and shift the children again.
+    var group = new GroupBox { Bounds = new(10, 10, 300, 108), Text = "Size", Image = new HeadlessImage(16, 16) };
+    var radio = new RadioButton { Bounds = new(16, 78, 260, 20), Text = "Large", Image = new HeadlessImage(16, 16) };
+    group.Controls.Add(radio);
+    var form = new Form { AutoScaleDimensions = new SizeF(96f, 96f), AutoScaleMode = AutoScaleMode.Dpi, Size = new(400, 300) };
+    form.Controls.Add(group);
+
+    Run(form, 1.5);
+
+    Assert.Multiple(() => {
+      Assert.That(group.Bounds, Is.EqualTo(new Rectangle(15, 15, 450, 162)));
+      Assert.That(radio.Bounds, Is.EqualTo(new Rectangle(24, 117, 390, 30)));
+    });
+  }
+
+  [TestCase(1.0, 16, 78)]
+  [TestCase(1.5, 24, 117)]
+  public void Given_a_realized_group_box_when_it_is_resized_later_then_top_left_children_stay_put(double scale, int x, int y) {
+    var group = new GroupBox { Bounds = new(10, 10, 300, 108), Text = "Size" };
+    var radio = new RadioButton { Bounds = new(16, 78, 260, 20), Text = "Large" };
+    group.Controls.Add(radio);
+    var form = new Form { AutoScaleDimensions = new SizeF(96f, 96f), AutoScaleMode = AutoScaleMode.Dpi, Size = new(400, 300) };
+    form.Controls.Add(group);
+    Run(form, scale);
+
+    group.Size = new Size(500, 200);
+
+    Assert.That(radio.Location, Is.EqualTo(new Point(x, y)), "the caption measured at realization is not an edge moving");
+  }
 }

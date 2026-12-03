@@ -1131,13 +1131,17 @@ public abstract class Control {
     this.SuspendLayout();
     try {
       this.ScaleControl(factor);
-      if (_layoutBounds != default)
-        _layoutBounds = ScaleRectangle(_layoutBounds, factor);
-
       if (_controls is { } children)
         for (var i = 0; i < children.Count; ++i)
           children[i].ScaleTree(factor);
     } finally {
+      // The scaling put every child where it belongs. The anchor engine's baseline restarts from
+      // the display rectangle as it is now rather than from a scaled copy of the old one: insets
+      // such as a border or a measured caption do not scale with the factor, and the difference
+      // would read as an edge having moved and shift the anchored children a second time.
+      if (_layoutBounds != default)
+        _layoutBounds = this.DisplayRectangle;
+
       this.ResumeLayout();
     }
   }
@@ -1971,6 +1975,13 @@ public abstract class Control {
 
     this.HookPeerPointer();
     this.OnRealized(peer);
+
+    // Until now the display rectangle could only be guessed — a group box measures its caption
+    // through the backend it has just been given — so the anchor engine's baseline restarts from
+    // the real one, and the first layout after this does not mistake the measured insets for an
+    // edge that moved.
+    if (_layoutBounds != default)
+      _layoutBounds = this.DisplayRectangle;
 
     if (peer is IContainerPeer container && _controls is { } children)
       for (var i = 0; i < children.Count; ++i)

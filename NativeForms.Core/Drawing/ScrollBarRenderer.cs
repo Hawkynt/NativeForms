@@ -153,6 +153,9 @@ internal static class ScrollBarRenderer {
   /// <summary>Paints the whole bar — trough, arrows and thumb — through the theme, highlighting
   /// <paramref name="pressed"/>.</summary>
   public static void Paint(IGraphics g, ITheme theme, Rectangle bounds, bool vertical, int minimum, int maximum, int value, int largeChange, ScrollBarPart pressed) {
+    if (PaintParts(g, bounds, vertical, minimum, maximum, value, largeChange, pressed))
+      return;
+
     g.FillRectangle(theme.ControlBackground, bounds);
 
     // The channel the thumb travels in, in the trough tone the scrolling containers share.
@@ -177,6 +180,39 @@ internal static class ScrollBarRenderer {
       g.FillRectangle(pressed == ScrollBarPart.Thumb ? theme.Accent : theme.Border, thumb);
   }
 
+  /// <summary>
+  /// Paints the bar from the platform's parts — channel, both arrow buttons, thumb — when the surface
+  /// offers them. Returns <see langword="false"/> (having drawn nothing) when it does not.
+  /// </summary>
+  private static bool PaintParts(IGraphics g, Rectangle bounds, bool vertical, int minimum, int maximum, int value, int largeChange, ScrollBarPart pressed) {
+    var channelPressed = pressed is ScrollBarPart.DecreaseChannel or ScrollBarPart.IncreaseChannel;
+    if (!g.DrawThemePart(
+            vertical ? ThemePart.ScrollBarTrackVertical : ThemePart.ScrollBarTrackHorizontal,
+            channelPressed ? ThemePartState.Pressed : ThemePartState.Normal,
+            bounds))
+      return false;
+
+    // Nothing to scroll: the platform greys the arrows, so the painted twin does too.
+    var idle = maximum <= minimum ? ThemePartState.Disabled : ThemePartState.Normal;
+    g.DrawThemePart(
+        vertical ? ThemePart.ScrollBarArrowUp : ThemePart.ScrollBarArrowLeft,
+        pressed == ScrollBarPart.DecreaseArrow ? ThemePartState.Pressed : idle,
+        DecreaseArrowRect(bounds, vertical));
+    g.DrawThemePart(
+        vertical ? ThemePart.ScrollBarArrowDown : ThemePart.ScrollBarArrowRight,
+        pressed == ScrollBarPart.IncreaseArrow ? ThemePartState.Pressed : idle,
+        IncreaseArrowRect(bounds, vertical));
+
+    var thumb = ThumbRect(bounds, vertical, minimum, maximum, value, largeChange);
+    if ((vertical ? thumb.Height : thumb.Width) > 0)
+      g.DrawThemePart(
+          vertical ? ThemePart.ScrollBarThumbVertical : ThemePart.ScrollBarThumbHorizontal,
+          pressed == ScrollBarPart.Thumb ? ThemePartState.Pressed : ThemePartState.Normal,
+          thumb);
+
+    return true;
+  }
+
   // --- The container-shaped face ------------------------------------------------------------------
   //
   // A scrolling host thinks in content extent, viewport length and scroll offset. That triple is the
@@ -185,8 +221,14 @@ internal static class ScrollBarRenderer {
 
   /// <summary>Paints a container's bar (trough plus proportional thumb) into <paramref name="track"/>.</summary>
   public static void Paint(IGraphics g, ITheme theme, Rectangle track, bool vertical, int extent, int viewport, int position) {
+    var thumb = GetThumb(track, vertical, extent, viewport, position);
+    if (g.DrawThemePart(vertical ? ThemePart.ScrollBarTrackVertical : ThemePart.ScrollBarTrackHorizontal, ThemePartState.Normal, track)) {
+      g.DrawThemePart(vertical ? ThemePart.ScrollBarThumbVertical : ThemePart.ScrollBarThumbHorizontal, ThemePartState.Normal, thumb);
+      return;
+    }
+
     g.FillRectangle(TroughColor(theme), track);
-    g.FillRectangle(theme.Border, GetThumb(track, vertical, extent, viewport, position));
+    g.FillRectangle(theme.Border, thumb);
   }
 
   /// <summary>The thumb rectangle for the given scroll state, inside <paramref name="track"/>.</summary>

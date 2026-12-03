@@ -19,7 +19,7 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Tree;
 
-  private const int _CheckCellWidth = GlyphRenderer.CheckBoxSize + 4;
+  private int CheckCellWidth => this.Theme.CheckBoxSize + 4;
   private const int _IconGap = 4;
   private const int _TextPad = 2;
 
@@ -381,7 +381,7 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
       return;
     }
 
-    if (this.CheckBoxes && e.X >= contentLeft && e.X < contentLeft + _CheckCellWidth) {
+    if (this.CheckBoxes && e.X >= contentLeft && e.X < contentLeft + CheckCellWidth) {
       _lastClickNode = null;
       node.Checked = !node.Checked;
       return;
@@ -759,7 +759,7 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
     var y = (row - top) * rowHeight;
     var x = this.GlyphCellLeft(node) + rowHeight; // content left (glyph cell + indent)
     if (this.CheckBoxes)
-      x += _CheckCellWidth;
+      x += CheckCellWidth;
 
     var images = this.ImageList;
     if (images is not null && this.Backend is not null) {
@@ -859,9 +859,9 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
     var x = contentLeft;
     if (this.CheckBoxes) {
-      var boxTop = y + ((rowHeight - GlyphRenderer.CheckBoxSize) / 2);
-      GlyphRenderer.DrawCheckBox(g, theme, new(x + 2, boxTop, GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize), node.Checked);
-      x += _CheckCellWidth;
+      var boxTop = y + ((rowHeight - this.Theme.CheckBoxSize) / 2);
+      GlyphRenderer.DrawCheckBox(g, theme, new(x + 2, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), node.Checked);
+      x += CheckCellWidth;
     }
 
     x = this.PaintImage(g, node, selected, x, y, rowHeight);

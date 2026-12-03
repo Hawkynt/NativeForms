@@ -216,8 +216,8 @@ public class CheckBox : OwnerDrawnControl {
     // toward it, image on the text's trailing (right) side.
     var rtl = this.IsRightToLeft;
     var client = this.DisplayRectangle;
-    var boxTop = client.Y + Math.Max(0, (client.Height - GlyphRenderer.CheckBoxSize) / 2);
-    var box = new Rectangle(client.X, boxTop, GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize);
+    var boxTop = client.Y + Math.Max(0, (client.Height - this.Theme.CheckBoxSize) / 2);
+    var box = new Rectangle(client.X, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize);
     var content = new Rectangle(box.Right + _TextGap, client.Y, client.Right - box.Right - _TextGap, client.Height);
     var alignment = ContentAlignment.MiddleLeft;
     if (rtl) {
@@ -226,7 +226,7 @@ public class CheckBox : OwnerDrawnControl {
       alignment = RtlLayout.Mirror(alignment);
     }
 
-    GlyphRenderer.DrawCheckBox(g, theme, box, this.CheckState);
+    GlyphRenderer.DrawCheckBox(g, theme, box, this.CheckState, this.Enabled);
 
     var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
     if (this.Image is { } image) {

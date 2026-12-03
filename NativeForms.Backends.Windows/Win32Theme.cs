@@ -34,6 +34,7 @@ internal sealed unsafe class Win32Theme : ITheme {
     this._defaultFont = ReadMessageFont(dpiY, out var fontPixelHeight);
     this._rowHeight = fontPixelHeight + 10;
     this._scrollBarSize = Metric(NativeMethods.SM_CXVSCROLL, fallback: 16);
+    this._checkBoxSize = Win32VisualStyles.CheckBoxSize(dpiY);
     this.IsHighContrast = ReadHighContrast();
 
     var doubleClickTime = (int)NativeMethods.GetDoubleClickTime();
@@ -87,6 +88,12 @@ internal sealed unsafe class Win32Theme : ITheme {
 
   /// <inheritdoc/>
   public int ScrollBarSize => this._scrollBarSize;
+
+  /// <summary>The visual style's check-box part at the desktop DPI, or the classic 13 px scaled.</summary>
+  private readonly int _checkBoxSize;
+
+  /// <inheritdoc/>
+  public int CheckBoxSize => this._checkBoxSize;
 
   /// <inheritdoc/>
   public int DoubleClickTime => this._doubleClickTime;

@@ -48,7 +48,6 @@ public class DataGridView : OwnerDrawnControl {
   private const int _WheelHorizontalStep = 30;
   private const int _DividerZone = 3;
   private const int _MinColumnWidth = 8;
-  private const int _CheckBoxSize = 14;
   private const int _ComboArrowRows = 5;
   private const int _ComboArrowZone = 16;
   private const int _MaxComboPopupRows = 8;
@@ -2318,7 +2317,7 @@ public class DataGridView : OwnerDrawnControl {
     g.PushClip(cellRect);
     switch (column.Kind) {
       case DataGridViewColumnKind.Check: {
-          var boxSize = Math.Max(6, Math.Min(_CheckBoxSize, cellRect.Height - 4));
+          var boxSize = Math.Max(6, Math.Min(this.Theme.CheckBoxSize, cellRect.Height - 4));
           var box = new Rectangle(
               cellRect.X + ((cellRect.Width - boxSize) / 2),
               cellRect.Y + ((cellRect.Height - boxSize) / 2),
@@ -3473,10 +3472,10 @@ public class DataGridView : OwnerDrawnControl {
 
       var textRect = rowRect;
       if (checkBoxes) {
-        var boxTop = rowRect.Y + Math.Max(0, (rowRect.Height - GlyphRenderer.CheckBoxSize) / 2);
-        GlyphRenderer.DrawCheckBox(g, theme, new(rowRect.X + 2, boxTop, GlyphRenderer.CheckBoxSize, GlyphRenderer.CheckBoxSize), states![i]);
+        var boxTop = rowRect.Y + Math.Max(0, (rowRect.Height - this.Theme.CheckBoxSize) / 2);
+        GlyphRenderer.DrawCheckBox(g, theme, new(rowRect.X + 2, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), states![i]);
 
-        var indent = GlyphRenderer.CheckBoxSize + _CheckGlyphGap + 2;
+        var indent = this.Theme.CheckBoxSize + _CheckGlyphGap + 2;
         textRect = new(rowRect.X + indent, rowRect.Y, Math.Max(0, rowRect.Width - indent), rowRect.Height);
       }
 

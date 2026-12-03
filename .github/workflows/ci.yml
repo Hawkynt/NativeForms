@@ -114,6 +114,20 @@ jobs:
             ${{ runner.temp }}/shots/*.png
             ${{ runner.temp }}/shots/*.log
           if-no-files-found: warn
+      # The same walk with visual styles off for the gallery's controls: the stock widgets draw their
+      # classic faces, the painted twins must follow them, and native children must still sit on the
+      # painted surfaces behind them — a path the themed run never takes (#129).
+      - name: Shoot the gallery with the classic theme
+        run: dotnet run --project NativeForms.Demo --configuration Release --no-build -- --shoot "${{ runner.temp }}/shots-classic" --classic
+      - name: Upload classic screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-screenshots-classic
+          path: |
+            ${{ runner.temp }}/shots-classic/*.png
+            ${{ runner.temp }}/shots-classic/*.log
+          if-no-files-found: warn
 
   macos-probe:
     name: macos probe

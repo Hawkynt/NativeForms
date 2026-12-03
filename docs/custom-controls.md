@@ -137,7 +137,15 @@ has a complete hover-fade example.
 
 ## Theming rules
 
-Paint with `ITheme`, never with hard-coded colors — that is the whole trick that makes an owner-drawn control look native. The backend populates the theme from the OS (system colors and non-client metrics on Win32, `GtkStyleContext` and `gtk-font-name` on GTK); `DefaultTheme.Instance` is the neutral light fallback used headlessly and before realization. Use `Accent` for checkmarks/fills/focus, `ControlBackground`/`FieldBackground` for surfaces, `ControlText`/`DisabledText` for captions, `Border`/`GridLine` for outlines, `DefaultFont` for text, and `RowHeight`/`ScrollBarSize` for metrics.
+Paint with `ITheme`, never with hard-coded colors — that is the whole trick that makes an owner-drawn control look native.
+
+For the standard parts, go one step further: offer them to the platform first with `g.DrawThemePart(part, state, bounds)`, and draw your own only when it answers `false`. The parts are check box, radio, scroll-bar arrows/track/thumb, tree glyph, header item, combo button, spin buttons and progress track/fill. On Windows the visual style the desktop runs draws them: XP, 7 or 10/11, or the classic 2000 faces when styles are off. Your painted check box is then the stock one, pixel for pixel. The shared `GlyphRenderer` helpers already do this, and size the check glyph from `ITheme.CheckBoxSize`.
+
+```csharp
+var state = (Checked ? ThemePartState.Checked : 0) | (Enabled ? 0 : ThemePartState.Disabled);
+if (!g.DrawThemePart(ThemePart.CheckBox, state, box))
+    DrawMyOwnCheckBox(g, box); // a backend without a renderer: GTK, Cocoa, headless
+``` The backend populates the theme from the OS (system colors and non-client metrics on Win32, `GtkStyleContext` and `gtk-font-name` on GTK); `DefaultTheme.Instance` is the neutral light fallback used headlessly and before realization. Use `Accent` for checkmarks/fills/focus, `ControlBackground`/`FieldBackground` for surfaces, `ControlText`/`DisabledText` for captions, `Border`/`GridLine` for outlines, `DefaultFont` for text, and `RowHeight`/`ScrollBarSize` for metrics.
 
 ## Testing headlessly
 
@@ -206,6 +214,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `FillGradient(Color, Color, Rectangle, GradientDirection, int radius = 0)` | Linear gradient fill, vertical or horizontal, optionally rounded; first row/column is the start colour, last the end colour |
 | `DrawShadow(Rectangle, int radius, Point offset, int blur, Color)` | Soft drop shadow for a (rounded) shape, fading out over `blur` px; paint it before the shape |
 | `PushClip(Rectangle)` / `PopClip()` | Clip-region stack |
+| `DrawThemePart(ThemePart, ThemePartState, Rectangle)` | Lets the platform's visual style draw a standard part; `false` when the backend has no renderer for it, so the caller draws its own |
 
 `DrawText` and `MeasureText` handle colour emoji on both platforms without you doing anything: GTK's
 Pango draws colour glyphs natively, and on Win32 a string carrying one is diverted to Direct2D, because
@@ -214,7 +223,7 @@ decides is a single allocation-free pass over the string, so text without emoji 
 unaffected, and both paths measure with whichever renderer will paint them. See
 [PRD §13](../docs/PRD.md#13-colour-emoji-in-text-on-win32).
 
-`ITheme` — colors: `WindowBackground`, `ControlBackground`, `ControlText`, `DisabledText`, `FieldBackground`, `Accent`, `SelectionBackground`, `SelectionText`, `Border`, `GridLine`, `HeaderBackground`, `HeaderText`; plus `DefaultFont` (`Font` struct), `RowHeight`, `ScrollBarSize`.
+`ITheme` — colors: `WindowBackground`, `ControlBackground`, `ControlText`, `DisabledText`, `FieldBackground`, `Accent`, `SelectionBackground`, `SelectionText`, `Border`, `GridLine`, `HeaderBackground`, `HeaderText`; plus `DefaultFont` (`Font` struct), `RowHeight`, `ScrollBarSize`, `CheckBoxSize` (the platform's check/radio glyph edge at the current DPI).
 
 `IImage` — an opaque backend-owned bitmap (`Width`, `Height`, `IDisposable`), created decoder-free from 32-bit ARGB pixels via `IPlatformBackend.CreateImage(width, height, argb)`.
 
