@@ -100,20 +100,28 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
     base.Dispose();
   }
 
+  /// <summary>Releasing a button must not end the capture that keeps light dismiss armed — the
+  /// release of the very click that opened the surface would otherwise close it again.</summary>
+  private protected override bool KeepsCaptureOnRelease => this._shown && this.LightDismiss;
+
   /// <inheritdoc/>
   private protected override bool PreProcessMessage(uint msg, nint wParam, nint lParam) {
     switch (msg) {
+      case NativeMethods.WM_LBUTTONUP or NativeMethods.WM_RBUTTONUP or NativeMethods.WM_MBUTTONUP
+          when this.KeepsCaptureOnRelease && !this.IsInClient(lParam):
+        // A release outside the surface belongs to the press that happened before it opened —
+        // the click on the drop-down button, the right-click that asked for a context menu.
+        // Swallow it, the way native menus do, and stay open.
+        return true;
+
       case NativeMethods.WM_LBUTTONDOWN:
         // Captured clicks arrive in this window's client space even when they land outside it.
-        NativeMethods.GetClientRect(this.Handle, out var client);
-        var x = LoWord(lParam);
-        var y = HiWord(lParam);
-        if (x >= client.left && x < client.right && y >= client.top && y < client.bottom)
+        if (this.IsInClient(lParam))
           return false;
 
         // Outside this surface. Offer it to the owner first (in screen space): a menu routes a
         // click on a shallower level of the same cascade there rather than tearing the menu down.
-        var point = new NativeMethods.POINT { x = x, y = y };
+        var point = new NativeMethods.POINT { x = LoWord(lParam), y = HiWord(lParam) };
         NativeMethods.ClientToScreen(this.Handle, ref point);
         if (this.OutsidePress?.Invoke(new Point(point.x, point.y)) == true)
           return true;
@@ -138,6 +146,14 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
     }
 
     return false;
+  }
+
+  /// <summary>Whether a (captured) mouse message's client-space point lies on this surface.</summary>
+  private bool IsInClient(nint lParam) {
+    NativeMethods.GetClientRect(this.Handle, out var client);
+    var x = LoWord(lParam);
+    var y = HiWord(lParam);
+    return x >= client.left && x < client.right && y >= client.top && y < client.bottom;
   }
 
   /// <summary>Hides the surface, then raises <see cref="Dismissed"/>. A no-op while hidden.</summary>

@@ -237,6 +237,13 @@ a constant, so the pixels the shape covered come out as the blend and the rest b
 The clip still applies; an alpha of 0 draws nothing; an opaque fill keeps the direct call. Strokes and
 text still draw opaque on this backend.
 
+**A menu opened on a press survives that click's release.** A light-dismiss popup takes the mouse
+capture when it shows, and losing the capture is one of the things that dismisses it. Every canvas
+releases the capture on a button-up, so the release of the very press that opened a drop-down or a
+context menu used to arrive at the popup, end its capture and close it — the menu stayed up only while
+the button was held. A shown light-dismiss popup now keeps its capture across releases: a release
+outside it (the opener's) is swallowed, as native menus do, and one inside still reaches the menu.
+
 ## The macOS backend, specifically
 
 It is genuinely incomplete, and the table above says so rather than leaving you to discover it.
