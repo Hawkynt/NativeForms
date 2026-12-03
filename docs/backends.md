@@ -228,6 +228,15 @@ standalone `HScrollBar` and `VScrollBar` — which nothing is hovering while a c
 photograph as a thin line and a small thumb where they used to photograph as the whole classic
 control. That is this desktop's scroll bar, which is the entire point.
 
+**Translucent fills are blended, because GDI will not.** A GDI solid brush has no alpha, so
+`FillRect`, `Ellipse` and `RoundRect` would land a `Color.FromArgb(0x40, …)` tint as solid colour —
+Cairo and Core Graphics blend it. `Win32Graphics` therefore routes a fill whose alpha is between 1 and
+254 (`FillRectangle`, `FillEllipse`, `FillRoundedRectangle`) through a scratch copy of the destination:
+the shape is drawn opaque onto the copy and the copy is `AlphaBlend`ed back with the colour's alpha as
+a constant, so the pixels the shape covered come out as the blend and the rest blend with themselves.
+The clip still applies; an alpha of 0 draws nothing; an opaque fill keeps the direct call. Strokes and
+text still draw opaque on this backend.
+
 ## The macOS backend, specifically
 
 It is genuinely incomplete, and the table above says so rather than leaving you to discover it.

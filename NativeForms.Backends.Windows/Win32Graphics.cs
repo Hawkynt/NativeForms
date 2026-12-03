@@ -37,14 +37,80 @@ internal sealed class Win32Graphics : IGraphics {
     this._clipStack.Clear();
   }
 
+  /// <summary>The fill shapes <see cref="FillTranslucent"/> can blend.</summary>
+  private enum FillShape { Rectangle, Ellipse, RoundedRectangle }
+
   /// <inheritdoc/>
   public void FillRectangle(Color color, Rectangle bounds) {
+    if (color.A == 0 || bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    if (color.A < 255)
+      this.FillTranslucent(color, bounds, FillShape.Rectangle, 0);
+    else
+      FillOpaque(this._hdc, color, bounds, FillShape.Rectangle, 0);
+  }
+
+  /// <summary>
+  /// Blends a fill whose colour is translucent. GDI brushes ignore alpha, so the shape is drawn opaque
+  /// over a copy of the destination region and that copy is blended back with the colour's alpha as
+  /// a constant: pixels the shape covered come out as the blend, the rest blend with themselves and
+  /// stay as they were. The destination DC's clip applies to the blend.
+  /// </summary>
+  private void FillTranslucent(Color color, Rectangle bounds, FillShape shape, int radius) {
+    var memoryDc = NativeMethods.CreateCompatibleDC(this._hdc);
+    if (memoryDc == 0)
+      return;
+
+    var bitmap = NativeMethods.CreateCompatibleBitmap(this._hdc, bounds.Width, bounds.Height);
+    if (bitmap == 0) {
+      NativeMethods.DeleteDC(memoryDc);
+      return;
+    }
+
+    var oldBitmap = NativeMethods.SelectObject(memoryDc, bitmap);
+    NativeMethods.BitBlt(memoryDc, 0, 0, bounds.Width, bounds.Height, this._hdc, bounds.X, bounds.Y, NativeMethods.SRCCOPY);
+    FillOpaque(memoryDc, color, new Rectangle(0, 0, bounds.Width, bounds.Height), shape, radius);
+
+    var blend = new NativeMethods.BLENDFUNCTION {
+      BlendOp = NativeMethods.AC_SRC_OVER,
+      BlendFlags = 0,
+      SourceConstantAlpha = color.A,
+      AlphaFormat = 0,
+    };
+    NativeMethods.AlphaBlend(this._hdc, bounds.X, bounds.Y, bounds.Width, bounds.Height, memoryDc, 0, 0, bounds.Width, bounds.Height, blend);
+
+    NativeMethods.SelectObject(memoryDc, oldBitmap);
+    NativeMethods.DeleteObject(bitmap);
+    NativeMethods.DeleteDC(memoryDc);
+  }
+
+  /// <summary>Draws a fill with the colour's alpha ignored — GDI's own behaviour.</summary>
+  private static void FillOpaque(nint hdc, Color color, Rectangle bounds, FillShape shape, int radius) {
     var brush = GetBrush(color);
     if (brush == 0)
       return;
 
-    var rect = ToRect(bounds);
-    NativeMethods.FillRect(this._hdc, in rect, brush);
+    if (shape == FillShape.Rectangle) {
+      var rect = ToRect(bounds);
+      NativeMethods.FillRect(hdc, in rect, brush);
+      return;
+    }
+
+    // A matching pen paints the boundary so the whole shape is covered.
+    var pen = GetPen(color, 1);
+    if (pen == 0)
+      return;
+
+    var oldBrush = NativeMethods.SelectObject(hdc, brush);
+    var oldPen = NativeMethods.SelectObject(hdc, pen);
+    if (shape == FillShape.Ellipse)
+      NativeMethods.Ellipse(hdc, bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
+    else
+      NativeMethods.RoundRect(hdc, bounds.Left, bounds.Top, bounds.Right, bounds.Bottom, 2 * radius, 2 * radius);
+
+    NativeMethods.SelectObject(hdc, oldPen);
+    NativeMethods.SelectObject(hdc, oldBrush);
   }
 
   /// <inheritdoc/>
@@ -75,20 +141,13 @@ internal sealed class Win32Graphics : IGraphics {
 
   /// <inheritdoc/>
   public void FillEllipse(Color color, Rectangle bounds) {
-    if (bounds.Width <= 0 || bounds.Height <= 0)
+    if (color.A == 0 || bounds.Width <= 0 || bounds.Height <= 0)
       return;
 
-    // A matching pen paints the boundary so the whole inscribed ellipse is covered.
-    var brush = GetBrush(color);
-    var pen = GetPen(color, 1);
-    if (brush == 0 || pen == 0)
-      return;
-
-    var oldBrush = NativeMethods.SelectObject(this._hdc, brush);
-    var oldPen = NativeMethods.SelectObject(this._hdc, pen);
-    NativeMethods.Ellipse(this._hdc, bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
-    NativeMethods.SelectObject(this._hdc, oldPen);
-    NativeMethods.SelectObject(this._hdc, oldBrush);
+    if (color.A < 255)
+      this.FillTranslucent(color, bounds, FillShape.Ellipse, 0);
+    else
+      FillOpaque(this._hdc, color, bounds, FillShape.Ellipse, 0);
   }
 
   /// <inheritdoc/>
@@ -120,17 +179,13 @@ internal sealed class Win32Graphics : IGraphics {
       return;
     }
 
-    // A matching pen covers the boundary, exactly like FillEllipse.
-    var brush = GetBrush(color);
-    var pen = GetPen(color, 1);
-    if (brush == 0 || pen == 0)
+    if (color.A == 0)
       return;
 
-    var oldBrush = NativeMethods.SelectObject(this._hdc, brush);
-    var oldPen = NativeMethods.SelectObject(this._hdc, pen);
-    NativeMethods.RoundRect(this._hdc, bounds.Left, bounds.Top, bounds.Right, bounds.Bottom, 2 * radius, 2 * radius);
-    NativeMethods.SelectObject(this._hdc, oldPen);
-    NativeMethods.SelectObject(this._hdc, oldBrush);
+    if (color.A < 255)
+      this.FillTranslucent(color, bounds, FillShape.RoundedRectangle, radius);
+    else
+      FillOpaque(this._hdc, color, bounds, FillShape.RoundedRectangle, radius);
   }
 
   /// <inheritdoc/>
