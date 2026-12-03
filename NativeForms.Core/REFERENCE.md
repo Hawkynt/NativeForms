@@ -3637,7 +3637,7 @@ Inherits `OwnerDrawnControl`.
 
 #### `StatusStrip`
 
-An owner-drawn status bar: a row of `ToolStripStatusLabel` panels (text + icon), embedded `ToolStripProgressBarItem` gauges and an optional size grip in the bottom-right corner. Fixed panels take their measured width; panels marked `Spring` share whatever width is left over.
+An owner-drawn status bar: a row of `ToolStripStatusLabel` panels (text + icon), embedded `ToolStripProgressBarItem` gauges, hosted controls (`ToolStripControlHost`, e.g. a zoom slider) and an optional size grip in the bottom-right corner. Fixed panels take their measured width (a hosted control its `HostWidth`); panels marked `Spring` share whatever width is left over.
 
 Inherits `OwnerDrawnControl`.
 

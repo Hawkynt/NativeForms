@@ -57,9 +57,27 @@ The gauge paints through the same renderer as the standalone
 [`ProgressBar`](progressbar.md) control, so the fill math and theming are identical — only the
 hosting differs. It is inset 2 px horizontally and 3 px vertically within its panel.
 
+### Hosting a control
+
+A `ToolStripControlHost` puts a real control — a zoom `TrackBar`, a small `TextBox` — among the
+panels, exactly as on a [`ToolStrip`](toolstrip.md). The strip adopts the control as its child,
+gives it a fixed slot of `HostWidth` pixels (inset 2 px on every side, so it spans the strip's
+height minus 4) and lays it out in item order; a `Spring` label before it pushes it to the right
+edge, just before the size grip. Hiding the item hides the control.
+
+```csharp
+var zoom = new TrackBar { Minimum = 10, Maximum = 400, Value = 100 };
+strip.Items.AddRange(new ToolStripStatusLabel("Ready") { Spring = true },
+                     new ToolStripControlHost(zoom) { HostWidth = 120 });
+```
+
+As on `ToolStrip`, removing the item does not remove the control from the strip's `Controls`; remove
+it there too when you take the item out for good.
+
 ## Notes
 
-- **Ampersands.** A `ToolStripStatusLabel` shows `&` as typed (`UseMnemonic` defaults to `false`), so a path like `F:\F&Teport.ftv` reads correctly; set `UseMnemonic = true` to get a mnemonic underline.
+- **Ampersands.** A `ToolStripStatusLabel` shows `&` as typed (`UseMnemonic` defaults to `false`), so a path like `F:\F&T
+eport.ftv` reads correctly; set `UseMnemonic = true` to get a mnemonic underline.
 
 - **Height.** A new strip starts at its Windows Forms `DefaultSize` (200×22); once realized, a strip shorter than its content (a 16 px icon or a text line, whichever is taller, plus 6 px) grows to it — on realization, theme and font changes — so a strip docked without a height is visible. A taller height is kept.
 
