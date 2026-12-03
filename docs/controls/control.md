@@ -138,6 +138,8 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 | `CreatePopup()` | Creates a floating `IPopupPeer` owned by the control's form window — the surface the built-in drop-downs use — for an application completion list, fly-out or tip. Owned, it stays with the form and does not grey it out; `LightDismiss` (on by default) closes it on an outside click, grab loss or Escape and raises `Dismissed`. Paint it through its `Paint` event, place it with `ShowAt` (screen coordinates, e.g. from `PointToScreen`), dispose it when done. Throws `InvalidOperationException` until the form has been shown |
 | `FindForm()` | The form this control sits on (itself for a form), or `null` while unparented |
 | `LogicalToDevice(int)` / `LogicalToDevice(Size)` | Scales logical (96-DPI) pixels by the backend's DPI scale; identity before realization |
+| `Scale(SizeF factor)` | Scales this control and its descendants (bounds, margins, paddings) under one layout suspension; anchored children are not moved twice. Throws for a non-positive or non-finite factor. `Form.AutoScaleMode` calls it for you |
+| `ScaleControl(SizeF factor)` | `protected virtual`: scales the control's own pixel state. Override to scale state of your own (call the base), or to keep a computed size |
 | `PerformClick()` | Raises `Click` programmatically — a **no-op while the control is not effectively `Enabled` and `Visible`**, the WinForms contract a disabled dialog button relies on |
 | `PointToScreen(Point)` | Maps a client-space point to screen coordinates; throws `InvalidOperationException` before realization |
 | `PointToClient(Point)` | Maps a screen point (e.g. `DragEventArgs.X/Y`) into client space; the inverse of `PointToScreen` |

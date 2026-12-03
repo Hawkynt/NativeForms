@@ -1112,6 +1112,70 @@ public abstract class Control {
   /// <summary>Scales a logical size to device pixels, component-wise.</summary>
   public Size LogicalToDevice(Size size) => new(this.LogicalToDevice(size.Width), this.LogicalToDevice(size.Height));
 
+  /// <summary>
+  /// Scales this control and every descendant by <paramref name="factor"/>: locations, sizes,
+  /// margins and paddings, each through <see cref="ScaleControl"/>. Layout is suspended meanwhile and
+  /// the anchor engine's reference rectangle scales along, so anchored and docked children end up
+  /// where the scaled design puts them rather than being moved a second time.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">A component is not a positive finite number.</exception>
+  public void Scale(SizeF factor) {
+    if (!(float.IsFinite(factor.Width) && factor.Width > 0 && float.IsFinite(factor.Height) && factor.Height > 0))
+      throw new ArgumentOutOfRangeException(nameof(factor), factor, "Both scale factors must be positive finite numbers.");
+
+    this.ScaleTree(factor);
+  }
+
+  /// <summary>Scales this control, its anchor reference and then its children, under one layout suspension.</summary>
+  private void ScaleTree(SizeF factor) {
+    this.SuspendLayout();
+    try {
+      this.ScaleControl(factor);
+      if (_layoutBounds != default)
+        _layoutBounds = ScaleRectangle(_layoutBounds, factor);
+
+      if (_controls is { } children)
+        for (var i = 0; i < children.Count; ++i)
+          children[i].ScaleTree(factor);
+    } finally {
+      this.ResumeLayout();
+    }
+  }
+
+  /// <summary>
+  /// Scales this control's own pixel state — by default its <see cref="Bounds"/>, <see cref="Margin"/>
+  /// and <see cref="Padding"/>. Override to scale pixel state of your own as well (call the base), or
+  /// to keep a size the control computes itself (an auto-sized label keeps its measured size).
+  /// Children are scaled separately, after this returns.
+  /// </summary>
+  /// <param name="factor">The horizontal and vertical scale factors.</param>
+  protected virtual void ScaleControl(SizeF factor) {
+    this.Bounds = ScaleRectangle(this.Bounds, factor);
+    this.Margin = ScalePadding(this.Margin, factor);
+    this.Padding = ScalePadding(this.Padding, factor);
+  }
+
+  /// <summary>Scales a length, rounding half away from zero.</summary>
+  private protected static int ScaleLength(int value, float factor)
+      => (int)Math.Round(value * (double)factor, MidpointRounding.AwayFromZero);
+
+  /// <summary>
+  /// Scales a rectangle edge by edge, so two rectangles sharing an edge still share it afterwards
+  /// and a rounding error never opens a gap between neighbours.
+  /// </summary>
+  private protected static Rectangle ScaleRectangle(Rectangle bounds, SizeF factor) {
+    var left = ScaleLength(bounds.Left, factor.Width);
+    var top = ScaleLength(bounds.Top, factor.Height);
+    return Rectangle.FromLTRB(left, top, ScaleLength(bounds.Right, factor.Width), ScaleLength(bounds.Bottom, factor.Height));
+  }
+
+  /// <summary>Scales each side of a padding.</summary>
+  private protected static Padding ScalePadding(Padding padding, SizeF factor)
+      => padding == default
+          ? padding
+          : new(ScaleLength(padding.Left, factor.Width), ScaleLength(padding.Top, factor.Height),
+              ScaleLength(padding.Right, factor.Width), ScaleLength(padding.Bottom, factor.Height));
+
   /// <summary>The realized native peer, or <see langword="null"/> before realization.</summary>
   internal IControlPeer? Peer => _peer;
 

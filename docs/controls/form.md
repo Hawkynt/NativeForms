@@ -30,6 +30,26 @@ Application.Run(form);   // shows the window and blocks until it closes
 
 Or subclass, as `NativeForms.Demo/MainForm.cs` does — set `Text`/`Bounds` and populate `Controls` in the constructor; `Application.Run(new MainForm())` does the rest.
 
+## Scaling to the display
+
+Lay a form out in 96-dpi pixels and let it scale to the display it opens on:
+
+```csharp
+public MainForm() {
+  this.AutoScaleDimensions = new SizeF(96f, 96f);
+  this.AutoScaleMode = AutoScaleMode.Dpi;
+  this.Size = new(640, 480);                                   // 960×720 at 150 %
+  this.Controls.Add(new Button { Bounds = new(12, 12, 90, 28) }); // (18, 18, 135, 42) at 150 %
+}
+```
+
+The form scales once, just before it is first realized, so the order of the assignments does not
+matter. Its size, size limits and padding scale, and so do every descendant's bounds, margins and
+paddings. An auto-sized label moves but keeps the size its text measures, and fonts are not touched
+(they are in points and already render at the display's DPI). Anchored and docked children land
+where the scaled design puts them. The default `AutoScaleMode.None` keeps every size a device pixel,
+for code that already sizes from measured fonts.
+
 ## Window management
 
 All window-management state is buffered in managed fields until the form is realized, flushed into the peer when the native window is created, and forwarded live afterwards.
@@ -87,7 +107,11 @@ Properties:
 |---|---|---|---|
 | `AcceptButton` | `Button?` | `null` | The button Enter clicks through the dialog-key chain (see above) |
 | `ActiveControl` | `Control?` | `null` | The child holding keyboard focus, tracked from peer focus events. Assigning focuses the control; assigned before the form is shown, it becomes the initial focus instead of the first tab stop — the WinForms contract |
+| `AutoScaleMode` | `AutoScaleMode` | `None` | What the form scales its layout by before it is first shown: `Dpi` compares the display's DPI with `AutoScaleDimensions`, `Font` compares the form font's average character size. `None` and `Inherit` (a form has no parent) leave every size a device pixel |
+| `AutoScaleDimensions` | `SizeF` | `Empty` | What the form was designed against: `96×96` for `Dpi` at 100 %, or the design font's character size for `Font` (a Windows Forms designer writes e.g. `7×15`). Empty means no scaling. After scaling, it holds the current dimensions, so the form never scales twice |
+| `AutoScaleFactor` | `SizeF` | `1×1` | `CurrentAutoScaleDimensions ÷ AutoScaleDimensions` (read-only) |
 | `CancelButton` | `Button?` | `null` | The button Escape clicks; assigning gives it `DialogResult.Cancel` when it has none |
+| `CurrentAutoScaleDimensions` | `SizeF` | — | The open display's dimensions in `AutoScaleMode`'s unit: `96 × scale` for `Dpi`, the alphabet's width ÷ 52 and the line height of the form font for `Font` (read-only) |
 | `ClientSize` | `Size` | — | The client area, which is also what `Size` means here: on every platform the form's size is the area its children are laid out into. Win32 grows the native window by the caption and borders measured at the window's own DPI; GTK sizes the content and leaves the frame to the window manager. `Location` is the outer top-left |
 | `DialogResult` | `DialogResult` | `None` | The verdict `ShowDialog` reports; setting a non-`None` value on a modally shown form closes it |
 | `FormBorderStyle` | `FormBorderStyle` | `Sizable` | The frame the native window wears; live-toggled after realization |
@@ -112,6 +136,7 @@ Methods:
 | Method | Description |
 |---|---|
 | `Close()` | Closes the form as the native close button would, running the `FormClosing` veto first; no-op before realization |
+| `PerformAutoScale()` | Scales the form and its controls by `AutoScaleFactor` now and adopts the current dimensions. Runs by itself before the form is first realized; call it after adding a designed control tree at run time |
 | `OnLoad` / `OnFormClosing` / `OnFormClosed` / `OnResize` / `OnSizeChanged` | `protected virtual` raisers for subclasses |
 | `SetIcon(int, int, ReadOnlySpan<int>)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels |
 | `Show()` | Shows the form modelessly and returns immediately. Throws without a running message loop |
@@ -123,6 +148,9 @@ Methods:
 - **`Size` is the client size, and equals `ClientSize`.** WinForms counts the frame in `Size`; here the frame is the platform's (a GTK window manager's decorations are not measurable before the window maps), so the form is sized by what it holds. A port that set `Size` to fit its content gets that content back unclipped; one that compensated for the frame by hand gets a window a frame larger.
 - **No `KeyPreview`.** The form-level dialog-key chain covers shortcuts, mnemonics, Tab, Enter and Escape from owner-drawn surfaces, but there is no general first-look at every keystroke; native widgets consume their keys internally.
 - **`Load` fires on every show**, because the form unrealizes between shows (WinForms fires it once per handle creation — effectively the same rule, but handles die more often here).
+- **`AutoScaleMode` defaults to `None`**, as on a WinForms form created in code. A WinForms designer
+  writes `Font` with its own `AutoScaleDimensions`, and that works the same here. There is no
+  rescale on a move to a monitor of another DPI yet.
 - **MDI is a non-goal** (see Notes).
 
 ## Notes

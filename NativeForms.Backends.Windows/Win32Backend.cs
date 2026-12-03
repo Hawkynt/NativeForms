@@ -18,7 +18,17 @@ public sealed partial class Win32Backend : IPlatformBackend {
   private Win32Theme? _theme;
 
   /// <summary>Registers this instance as the receiver of system theme-change notifications.</summary>
-  public Win32Backend() => _current = this;
+  /// <remarks>
+  /// On Windows this also declares the process DPI-aware, before anything can read a metric: a font,
+  /// a text measurement or <see cref="GetDpiScale"/> taken while the process is still unaware is a
+  /// 96-dpi answer the theme snapshot would keep (#45). Elsewhere the backend is only being registered
+  /// and touches no native API.
+  /// </remarks>
+  public Win32Backend() {
+    _current = this;
+    if (OperatingSystem.IsWindows())
+      DeclareDpiAwareness();
+  }
 
   /// <summary>
   /// Tells Windows this process scales its own windows, before any window exists.
@@ -32,11 +42,10 @@ public sealed partial class Win32Backend : IPlatformBackend {
   /// the system-wide opt-in, which is still far better than none.
   /// </remarks>
   /// <remarks>
-  /// Called from the first window rather than from the constructor: a backend is constructed to be
-  /// <em>registered</em>, and an application registers every backend it was built with before
-  /// <see cref="IsSupported"/> picks one — so on Linux this type is instantiated with no <c>user32</c>
-  /// to call into. Declaring awareness must still happen before any window exists, which the first
-  /// <see cref="CreateWindow"/> guarantees.
+  /// Called from the constructor on Windows — a backend is constructed to be <em>registered</em>, and
+  /// an application registers every backend it was built with, so on Linux this type is instantiated
+  /// with no <c>user32</c> to call into, hence the guard there — and again from the first
+  /// <see cref="CreateWindow"/>, which is a no-op by then.
   /// </remarks>
   private static void DeclareDpiAwareness() {
     if (_dpiAwarenessDeclared)

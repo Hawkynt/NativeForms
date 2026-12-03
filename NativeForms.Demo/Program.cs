@@ -71,6 +71,12 @@ Form form = minimalStartup
     : new MainForm();
 if (!minimalStartup)
   Autopilot.Attach((MainForm)form);
+
+// --page N opens the gallery on its Nth tab — a still frame for a real screen grab, which (unlike the
+// in-process shot) shows stock controls exactly as the desktop composes them.
+var pageIndex = Array.IndexOf(args, "--page");
+if (!minimalStartup && pageIndex >= 0 && pageIndex + 1 < args.Length && int.TryParse(args[pageIndex + 1], out var startPage))
+  ((MainForm)form).OpenPage(startPage);
 if (measureStartup)
   Console.WriteLine($"  phase constructed: {startup.Elapsed.TotalMilliseconds:F1} ms");
 

@@ -828,9 +828,10 @@ strategy (may differ per platform; note exceptions inline).
         gap: a process that says nothing is DPI *unaware*, so Windows renders at 96 and stretches the
         bitmap to the display — everything soft — while `GetDpiForSystem` answers 96 and the toolkit is
         told nothing is wrong. Falls back to the system-wide opt-in on Windows before 1703, and to nothing
-        at all where neither export exists. Declared from the first `CreateWindow` rather than the
-        constructor, because a backend is constructed to be *registered*: on Linux this type is
-        instantiated with no `user32` to call.
+        at all where neither export exists. Declared when the backend is constructed on Windows (and again,
+        as a no-op, from the first `CreateWindow`), so a font, a text measurement or `GetDpiScale` read
+        before the first window is already DPI-correct (#45). Guarded because a backend is constructed to
+        be *registered*: on Linux this type is instantiated with no `user32` to call.
   - [x] **The scale follows the window, not the desktop** (`GetDpiForWindow`), which is what per-monitor
         awareness is for.
   - [x] **A change mid-run is handled**: `WM_DPICHANGED` honours the rectangle Windows suggests — so the
@@ -849,12 +850,20 @@ strategy (may differ per platform; note exceptions inline).
         client size, converts `MinimumSize`/`MaximumSize` into tracking sizes the same way, and keeps
         the client area when `FormBorderStyle` changes the frame. Found by a port's ribbon window;
         pinned by `Win32FormClientAreaTests` at the display's DPI and at a DPI-unaware 96.
-  - [ ] `Control.LogicalToDevice` exists but is called in two places, both of them the same tooltip
-        cursor offset (`ToolTip.ShowPopup` and `ToolStrip`'s own tip), so authored layout, font sizes
-        and control metrics are still in device pixels. Making scaling apply to
-        *layout* is the remaining work and is a larger change than awareness was. `GetDpiScale` has
-        exactly one production consumer, which is `LogicalToDevice` itself; the `Size` overload has
-        none outside `DpiScaleTests`.
+  - [x] **Authored layout scales, the Windows Forms way** (#45): `Form.AutoScaleMode` (`None`/`Font`/
+        `Dpi`/`Inherit`) with `AutoScaleDimensions`, `CurrentAutoScaleDimensions`, `AutoScaleFactor` and
+        `PerformAutoScale()`. Before a form is first realized it scales once:
+        - the form's size and its size limits (not its location);
+        - every descendant's bounds, margin and padding, including the children of tab pages that were
+          never shown. An auto-sized label moves but keeps its measured size.
+
+        The anchor engine's reference rectangle scales along with the bounds, so anchored children are
+        not moved a second time. `Control.Scale(SizeF)` and `protected virtual ScaleControl(SizeF)` let
+        a custom control scale pixel state of its own. The default stays `None`, so an app that already
+        sized everything from measured fonts keeps its pixels. The gallery opts in with `Dpi` at 96×96
+        and lays out correctly at 150 %. Pinned by `AutoScaleTests` and `Win32DpiAwarenessTests`.
+  - [ ] Rescale an auto-scaled form when `WM_DPICHANGED` moves it to a display of another scale (the
+        theme already re-measures; authored bounds do not yet).
   - [ ] macOS backing-scale (`CocoaBackend.GetDpiScale` reads `backingScaleFactor` through the real
         `objc_msgSend_fpret`/`objc_msgSend` ABI split; it asks `NSScreen.mainScreen` rather than the
         window's screen, and nothing observes

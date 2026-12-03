@@ -641,6 +641,110 @@ public class Form : Control {
   }
 
   /// <summary>
+  /// What the form scales its layout by when it opens on a display other than the one it was designed
+  /// for: <see cref="AutoScaleMode.Dpi"/> compares the display's DPI with <see cref="AutoScaleDimensions"/>,
+  /// <see cref="AutoScaleMode.Font"/> the form font's average character size. Defaults to
+  /// <see cref="AutoScaleMode.None"/> — sizes are device pixels, as they always were.
+  /// <see cref="AutoScaleMode.Inherit"/> has no parent to inherit from on a form and does not scale.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a defined mode.</exception>
+  public AutoScaleMode AutoScaleMode {
+    get => field;
+    set => field = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(value), value, null);
+  }
+
+  /// <summary>
+  /// The dimensions the form was designed against — <c>96×96</c> for <see cref="AutoScaleMode.Dpi"/>
+  /// at 100 %, or the design font's average character size for <see cref="AutoScaleMode.Font"/>
+  /// (what a Windows Forms designer writes, e.g. <c>7×15</c>). Empty means "do not scale". After the
+  /// form scaled, it holds <see cref="CurrentAutoScaleDimensions"/>, so the form never scales twice.
+  /// </summary>
+  public SizeF AutoScaleDimensions { get; set; }
+
+  /// <summary>
+  /// The dimensions of the display the form opens on, in the unit <see cref="AutoScaleMode"/> picks:
+  /// <c>96 × scale</c> for <see cref="AutoScaleMode.Dpi"/>, the form font's average character width
+  /// (the alphabet's width ÷ 52) and line height for <see cref="AutoScaleMode.Font"/>. Empty without a
+  /// backend or for a mode that does not scale.
+  /// </summary>
+  public SizeF CurrentAutoScaleDimensions => this.MeasureAutoScale(this.ScaleBackend);
+
+  /// <summary>
+  /// <see cref="CurrentAutoScaleDimensions"/> ÷ <see cref="AutoScaleDimensions"/>; 1×1 when either is
+  /// empty.
+  /// </summary>
+  public SizeF AutoScaleFactor {
+    get {
+      var design = this.AutoScaleDimensions;
+      var current = this.CurrentAutoScaleDimensions;
+      return design.Width > 0 && design.Height > 0 && current.Width > 0 && current.Height > 0
+          ? new(current.Width / design.Width, current.Height / design.Height)
+          : new(1f, 1f);
+    }
+  }
+
+  /// <summary>
+  /// Scales the form and its controls by <see cref="AutoScaleFactor"/> now, then adopts the current
+  /// dimensions. Runs by itself before the form is first realized; call it again after changing
+  /// <see cref="AutoScaleDimensions"/> or adding a designed control tree at run time.
+  /// </summary>
+  public void PerformAutoScale() => this.PerformAutoScale(this.ScaleBackend);
+
+  /// <summary>The backend the form measures against: its own once realized, else the running or registered one.</summary>
+  private IPlatformBackend? ScaleBackend => this.Backend ?? Application.Current ?? BackendRegistry.TryResolve();
+
+  /// <summary>Scales against <paramref name="backend"/>; nothing when the mode or the dimensions say not to.</summary>
+  private void PerformAutoScale(IPlatformBackend? backend) {
+    var design = this.AutoScaleDimensions;
+    if (backend is null || design.Width <= 0 || design.Height <= 0)
+      return;
+
+    var current = this.MeasureAutoScale(backend);
+    if (current.Width <= 0 || current.Height <= 0 || current == design)
+      return;
+
+    this.Scale(new SizeF(current.Width / design.Width, current.Height / design.Height));
+    this.AutoScaleDimensions = current;
+  }
+
+  /// <summary>The current dimensions in the unit of <see cref="AutoScaleMode"/>.</summary>
+  private SizeF MeasureAutoScale(IPlatformBackend? backend) {
+    if (backend is null)
+      return SizeF.Empty;
+
+    switch (this.AutoScaleMode) {
+      case AutoScaleMode.Dpi:
+        var dpi = (float)(96d * backend.GetDpiScale());
+        return new(dpi, dpi);
+      case AutoScaleMode.Font:
+        // The Windows Forms measure: the alphabet's width over its 52 letters, and the line height.
+        var size = backend.MeasureText(AutoScaleAlphabet, this.Font);
+        return new(size.Width / (float)AutoScaleAlphabet.Length, size.Height);
+      default:
+        return SizeF.Empty;
+    }
+  }
+
+  /// <summary>Scales a size component-wise; an empty size (no limit) stays empty.</summary>
+  private static Size ScaleSize(Size size, SizeF factor)
+      => size.IsEmpty ? size : new(ScaleLength(size.Width, factor.Width), ScaleLength(size.Height, factor.Height));
+
+  /// <summary>What <see cref="AutoScaleMode.Font"/> measures the average character width over.</summary>
+  private const string AutoScaleAlphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  /// <inheritdoc/>
+  /// <remarks>A form keeps its location — the desktop places it — and scales its size, its size limits and its padding.</remarks>
+  protected override void ScaleControl(SizeF factor) {
+    // The size is read before the limits move: raising MinimumSize grows a smaller form on the spot,
+    // and that grown size must not be scaled a second time.
+    var size = ScaleSize(this.Size, factor);
+    this.MinimumSize = ScaleSize(this.MinimumSize, factor);
+    this.MaximumSize = ScaleSize(this.MaximumSize, factor);
+    this.Size = size;
+    this.Padding = ScalePadding(this.Padding, factor);
+  }
+
+  /// <summary>
   /// The client area — the space children are laid out into — which on every platform is also what
   /// <see cref="Control.Size"/> means for a form: the window peer adds the non-client frame itself
   /// (on Win32 the caption and borders measured at the window's DPI; on GTK the window manager's
@@ -686,6 +790,7 @@ public class Form : Control {
       throw new InvalidOperationException("The form is already being shown modally.");
 
     this.DialogResult = DialogResult.None;
+    this.PerformAutoScale(backend);
     this.ApplyStartPosition(backend, owner);
     var window = this.RealizeAsWindow(backend);
     this.OnLoad(EventArgs.Empty);
@@ -711,6 +816,7 @@ public class Form : Control {
   /// control tree depth-first.
   /// </summary>
   internal IWindowPeer RealizeWindow(IPlatformBackend backend) {
+    this.PerformAutoScale(backend);
     this.ApplyStartPosition(backend, owner: null);
     var window = this.RealizeAsWindow(backend);
     this.OnLoad(EventArgs.Empty);

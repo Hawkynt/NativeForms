@@ -127,19 +127,21 @@ internal static unsafe partial class ShootWindows {
     // test to separate them. Under wine PrintWindow reports success and paints the top few rows
     // of one label — enough variation to pass a not-flat check and nothing anyone would call a
     // screenshot. Detail wins instead, and the winner is named in the log.
+    // NATIVEFORMS_SHOOT_ROUTE=full|blt|client pins one route, to compare what each makes of the same page.
+    var only = Environment.GetEnvironmentVariable("NATIVEFORMS_SHOOT_ROUTE");
     new Span<byte>(bits, length).Clear();
-    if (PrintWindow(hwnd, memory, _PwRenderFullContent))
+    if (only is null or "full" && PrintWindow(hwnd, memory, _PwRenderFullContent))
       Keep(bits, length, "PrintWindow", ref best, ref bestScore, ref how);
 
     new Span<byte>(bits, length).Clear();
     var windowDc = GetDC(hwnd);
-    if (BitBlt(memory, 0, 0, width, height, windowDc, 0, 0, _SrcCopy))
+    if (only is null or "blt" && BitBlt(memory, 0, 0, width, height, windowDc, 0, 0, _SrcCopy))
       Keep(bits, length, "BitBlt", ref best, ref bestScore, ref how);
 
     ReleaseDC(hwnd, windowDc);
 
     new Span<byte>(bits, length).Clear();
-    if (PrintWindow(hwnd, memory, 0))
+    if (only is null or "client" && PrintWindow(hwnd, memory, 0))
       Keep(bits, length, "PrintWindow(client)", ref best, ref bestScore, ref how);
 
     Size? result = null;
