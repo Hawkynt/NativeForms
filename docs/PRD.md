@@ -250,7 +250,8 @@ strategy (may differ per platform; note exceptions inline).
       headless fake; deferred arm until a backend runs) — drives marquee/caret/tooltip/autorepeat
 - [x] Popup surface (`IPopupPeer : ICanvasPeer`: WS_POPUP + capture light-dismiss on Win32,
       `GTK_WINDOW_POPUP` + seat/GTK grabs; `ShowAt`/`Hide`/`Dismissed`; `Control.PointToScreen`)
-      — hosts ComboBox drop-downs, menus, tooltips, calendar fly-outs
+      — hosts ComboBox drop-downs, menus, tooltips, calendar fly-outs; `Control.CreatePopup()` hands
+      application code the same owned, light-dismiss surface (#52)
 - [x] `Component`/`IContainer` designer-free model (Timer/ToolTip/NotifyIcon/ContextMenuStrip are components; `Container` disposes in reverse order)
 - [x] `Cursor`/`Cursors` + ambient `Control.Cursor` (WM_SETCURSOR / gdk named cursors; LinkLabel hand);
       `Cursor.FromBytes` builds a custom bitmap pointer from a `.cur` (hotspot honoured), an `.ani`

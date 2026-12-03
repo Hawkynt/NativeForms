@@ -132,6 +132,7 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 
 | Member | Description |
 |---|---|
+| `CreatePopup()` | Creates a floating `IPopupPeer` owned by the control's form window — the surface the built-in drop-downs use — for an application completion list, fly-out or tip. Owned, it stays with the form and does not grey it out; `LightDismiss` (on by default) closes it on an outside click, grab loss or Escape and raises `Dismissed`. Paint it through its `Paint` event, place it with `ShowAt` (screen coordinates, e.g. from `PointToScreen`), dispose it when done. Throws `InvalidOperationException` until the form has been shown |
 | `FindForm()` | The form this control sits on (itself for a form), or `null` while unparented |
 | `LogicalToDevice(int)` / `LogicalToDevice(Size)` | Scales logical (96-DPI) pixels by the backend's DPI scale; identity before realization |
 | `PerformClick()` | Raises `Click` programmatically — a **no-op while the control is not effectively `Enabled` and `Visible`**, the WinForms contract a disabled dialog button relies on |
