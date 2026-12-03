@@ -33,6 +33,19 @@ internal static unsafe partial class ShootWindows {
   [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
   private static partial nint FindWindowW(string? className, string? windowName);
 
+  [LibraryImport("uxtheme.dll")]
+  private static partial void SetThemeAppProperties(uint flags);
+
+  /// <summary>Visual styles for the window frame only (<c>STAP_ALLOW_NONCLIENT</c>): controls draw classic.</summary>
+  private const uint _StapAllowNonClient = 0x1;
+
+  /// <summary>
+  /// Turns visual styles off for this process's controls, as the classic theme would — stock widgets
+  /// draw their Windows 2000 faces, and the toolkit's painted twins follow them. Must run before the
+  /// first window.
+  /// </summary>
+  internal static void UseClassicControls() => SetThemeAppProperties(_StapAllowNonClient);
+
   [LibraryImport("user32.dll")]
   private static partial nint GetDC(nint hwnd);
 

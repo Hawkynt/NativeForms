@@ -18,6 +18,11 @@ var measureStartup = minimalStartup || Array.IndexOf(args, "--measure-startup") 
 if (Array.IndexOf(args, "--autopilot") >= 0)
   Autopilot.Enable();
 
+// --classic turns visual styles off for this process's controls before the first window, so the
+// stock widgets draw their classic faces and the painted twins can be compared with them there too.
+if (Array.IndexOf(args, "--classic") >= 0 && OperatingSystem.IsWindows())
+  ShootWindows.UseClassicControls();
+
 // Register the backends this build ships. Referencing the concrete types keeps the linker from
 // trimming them; only the backend whose IsSupported matches the current OS is ever realized.
 // Ship just one to shrink a single-platform build.
