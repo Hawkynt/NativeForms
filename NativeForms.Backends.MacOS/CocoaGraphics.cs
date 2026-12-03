@@ -171,9 +171,17 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
       _ => bounds.Y,
     };
 
+    // Like GDI's DrawText, nothing lands outside the rectangle; text that fits needs no clip.
+    var overflows = size.Width > bounds.Width || size.Height > bounds.Height;
+    if (overflows)
+      this.PushClip(bounds);
+
     // CoreText draws from the baseline, not the top of the line box; the ascent is most of the
     // height, and using the top directly puts every string one line too high.
     CocoaNative.TryDrawText(_context, text, font, x, top + (size.Height * 0.8), color);
+
+    if (overflows)
+      this.PopClip();
   }
 
   public Size MeasureText(string text, Font font)
