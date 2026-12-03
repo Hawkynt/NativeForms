@@ -720,6 +720,14 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("gdi32.dll")]
   internal static partial int IntersectClipRect(nint hdc, int left, int top, int right, int bottom);
 
+  /// <summary>Replaces the DC's clip region; <c>0</c> removes it, so the whole surface is drawable again.</summary>
+  [LibraryImport("gdi32.dll")]
+  internal static partial int SelectClipRgn(nint hdc, nint hrgn);
+
+  /// <summary>The tightest rectangle around the DC's drawable area.</summary>
+  [LibraryImport("gdi32.dll")]
+  internal static partial int GetClipBox(nint hdc, out RECT lprect);
+
   // --- Theme-change messages and high contrast ---
 
   /// <summary>A system color changed (light/dark palette switch included).</summary>
