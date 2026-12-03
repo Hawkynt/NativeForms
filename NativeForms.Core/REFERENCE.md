@@ -3576,7 +3576,7 @@ Inherits `OwnerDrawnControl`.
 | `Panel2Collapsed` | `bool Panel2Collapsed { get; set; }` | Whether `Panel2` is collapsed: its peer hides and `Panel1` takes the whole area, with no splitter to drag. Collapsing it un-collapses `Panel1` — only one panel can be collapsed at a time, like the classic control. |
 | `Panel2MinSize` | `int Panel2MinSize { get; set; }` | The smallest size `Panel2` may be squeezed to. |
 | `Panel2` | `Panel Panel2 { get; }` | The right (or bottom) panel. |
-| `SplitterDistance` | `int SplitterDistance { get; set; }` | The pixel size of `Panel1` along the split axis. Assignments clamp to `Panel1MinSize`/`Panel2MinSize` against the current control size. |
+| `SplitterDistance` | `int SplitterDistance { get; set; }` | The pixel size of `Panel1` along the split axis. Assignments clamp to `Panel1MinSize`/`Panel2MinSize` against the current control size; one made before the container has a size is kept as given and clamped by the first layout that has one. |
 | `SplitterWidth` | `int SplitterWidth { get; set; }` | The thickness of the splitter bar in pixels. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Handles a key press (down). |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |

@@ -107,7 +107,9 @@ public class SplitContainer : OwnerDrawnControl {
 
   /// <summary>
   /// The pixel size of <see cref="Panel1"/> along the split axis. Assignments clamp to
-  /// <see cref="Panel1MinSize"/>/<see cref="Panel2MinSize"/> against the current control size.
+  /// <see cref="Panel1MinSize"/>/<see cref="Panel2MinSize"/> against the current control size; one
+  /// made before the container has a size is kept as given and clamped by the first layout that has
+  /// one.
   /// </summary>
   public int SplitterDistance {
     get => _splitterDistance;
@@ -190,7 +192,14 @@ public class SplitContainer : OwnerDrawnControl {
   }
 
   private int ClampDistance(int value) {
-    var available = (this.Orientation == Orientation.Vertical ? this.Width : this.Height) - this.SplitterWidth - this.Panel2MinSize;
+    // With no extent yet there is nothing to clamp against: keep the request as given, and the
+    // first layout with a size clamps it — otherwise a distance set before the form is shown
+    // collapses to Panel1MinSize.
+    var extent = this.Orientation == Orientation.Vertical ? this.Width : this.Height;
+    if (extent == 0)
+      return value;
+
+    var available = extent - this.SplitterWidth - this.Panel2MinSize;
     return Math.Max(this.Panel1MinSize, Math.Min(value, available));
   }
 
