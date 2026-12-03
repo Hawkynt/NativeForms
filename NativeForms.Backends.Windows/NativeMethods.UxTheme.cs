@@ -49,9 +49,8 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("uxtheme.dll")]
   internal static partial uint GetThemeAppProperties();
 
-  /// <summary>Paints the part of a parent window that lies behind a child into the child's DC.</summary>
-  [LibraryImport("uxtheme.dll")]
-  internal static partial int DrawThemeParentBackground(nint hwnd, nint hdc, RECT* prc);
+  /// <summary>Asks a window to paint its client area into the DC in <c>wParam</c>.</summary>
+  internal const uint WM_PRINTCLIENT = 0x0318;
 
   /// <summary><see cref="GetThemeAppProperties"/>: visual styles apply to controls.</summary>
   internal const uint STAP_ALLOW_CONTROLS = 0x2;

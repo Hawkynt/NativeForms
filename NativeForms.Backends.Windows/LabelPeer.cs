@@ -14,6 +14,9 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// render the image. The image alignment has no <c>SS_BITMAP</c> mapping and is not rendered.
 /// </summary>
 internal sealed class LabelPeer : Win32ChildPeer, ILabelPeer {
+  /// <inheritdoc/>
+  internal override bool ShowsParentBackground => true;
+
   private ContentAlignment _textAlign;
   private BorderStyle _borderStyle;
   private bool _useMnemonic = true;

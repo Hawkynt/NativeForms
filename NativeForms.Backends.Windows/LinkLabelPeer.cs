@@ -16,6 +16,9 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// launch behind the application's back.
 /// </remarks>
 internal sealed class LinkLabelPeer : Win32ChildPeer, ILinkLabelPeer {
+  /// <inheritdoc/>
+  internal override bool ShowsParentBackground => true;
+
   private bool _visited;
 
   /// <inheritdoc/>

@@ -270,9 +270,72 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
     return null;
   }
 
-  /// <summary>Answers a <c>WM_CTLCOLOR*</c> from a hosted native child (see the window peer's twin).</summary>
-  private nint OnControlColor(nint hdc, nint childHwnd)
-      => this.ChildFromHandle(childHwnd)?.HandleControlColor(hdc) ?? 0;
+  /// <summary>
+  /// Answers a <c>WM_CTLCOLOR*</c> from a hosted native child (see the window peer's twin). A child
+  /// with colours of its own gets its brush. A child that shows its parent through it (a check box, a
+  /// label) and has none gets this surface's own pixels painted behind it and a hollow brush, so it
+  /// sits on whatever the surface paints rather than on a flat system colour.
+  /// </summary>
+  private nint OnControlColor(nint hdc, nint childHwnd) {
+    if (this.ChildFromHandle(childHwnd) is not { } child)
+      return 0;
+
+    var brush = child.HandleControlColor(hdc);
+    if (brush != 0 || !child.ShowsParentBackground)
+      return brush;
+
+    // Paint this surface into the child's DC, shifted so the child's corner lands on its own spot —
+    // directly rather than through uxtheme's DrawThemeParentBackground, so the clip below is ours.
+    NativeMethods.GetWindowRect(childHwnd, out var window);
+    var origin = new NativeMethods.POINT { x = window.left, y = window.top };
+    NativeMethods.ScreenToClient(this.Handle, ref origin);
+    NativeMethods.GetClientRect(childHwnd, out var client);
+    var saved = NativeMethods.SaveDC(hdc);
+    try {
+      // Stock statics and buttons paint with their parent's DC (CS_PARENTDC), clipped to the parent:
+      // without narrowing it to the child, the surface would be painted over the siblings too.
+      NativeMethods.IntersectClipRect(hdc, 0, 0, client.right, client.bottom);
+      NativeMethods.OffsetViewportOrgEx(hdc, -origin.x, -origin.y, 0);
+      this.OnPrintClient(hdc);
+    } finally {
+      NativeMethods.RestoreDC(hdc, saved);
+    }
+
+    NativeMethods.SetBkMode(hdc, NativeMethods.TRANSPARENT);
+    return NativeMethods.GetStockObject(NativeMethods.NULL_BRUSH);
+  }
+
+  private Win32Graphics? _printGraphics;
+  private PaintEventArgs? _printArgs;
+
+  /// <summary>
+  /// Paints the surface into a foreign DC (<c>WM_PRINTCLIENT</c>) — what a themed child asks for to
+  /// draw its parent's background behind itself, and what <c>PrintWindow</c> asks for. Uses a
+  /// graphics and event-args pair of its own: the request can arrive while this surface is itself
+  /// painting, and must not rebind the pair that paint is using.
+  /// </summary>
+  private void OnPrintClient(nint hdc) {
+    if (hdc == 0 || this.Paint is null)
+      return;
+
+    NativeMethods.GetClipBox(hdc, out var box);
+    var clip = Rectangle.FromLTRB(box.left, box.top, box.right, box.bottom);
+    if (clip.Width <= 0 || clip.Height <= 0) {
+      NativeMethods.GetClientRect(this.Handle, out var client);
+      clip = Rectangle.FromLTRB(client.left, client.top, client.right, client.bottom);
+    }
+
+    var saved = NativeMethods.SaveDC(hdc);
+    try {
+      var graphics = this._printGraphics ??= new Win32Graphics(hdc);
+      graphics.Bind(hdc);
+      var args = this._printArgs ??= new PaintEventArgs(graphics, clip);
+      args.Reset(graphics, clip);
+      this.Paint.Invoke(this, args);
+    } finally {
+      NativeMethods.RestoreDC(hdc, saved);
+    }
+  }
 
   /// <summary>
   /// Resolves <c>WM_SETCURSOR</c> over the surface: the canvas's own buffered cursor, or a hosted
@@ -531,6 +594,10 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
 
         case NativeMethods.WM_PAINT:
           peer.OnPaintMessage(hwnd);
+          return 0;
+
+        case NativeMethods.WM_PRINTCLIENT:
+          peer.OnPrintClient(wParam);
           return 0;
 
         // A press captures the mouse until the release, like every WinForms control surface:

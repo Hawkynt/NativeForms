@@ -707,6 +707,11 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("gdi32.dll")]
   internal static partial int GetDeviceCaps(nint hdc, int index);
 
+  /// <summary>Moves the DC's viewport origin by an offset (the previous origin is not wanted: pass 0).</summary>
+  [LibraryImport("gdi32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool OffsetViewportOrgEx(nint hdc, int nXOffset, int nYOffset, nint lpPoint);
+
   /// <summary>Saves the DC's state on its stack and returns an id for <see cref="RestoreDC"/>.</summary>
   [LibraryImport("gdi32.dll")]
   internal static partial int SaveDC(nint hdc);

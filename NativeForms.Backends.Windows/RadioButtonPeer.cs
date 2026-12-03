@@ -13,6 +13,9 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// reports the click; the core checks the button and clears its siblings, as it does when owner-drawn.
 /// </remarks>
 internal sealed class RadioButtonPeer : Win32ChildPeer, IRadioButtonPeer {
+  /// <inheritdoc/>
+  internal override bool ShowsParentBackground => true;
+
   private bool _checked;
 
   /// <inheritdoc/>
