@@ -4236,10 +4236,12 @@ Inherits `Component`. Implements `IDisposable`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ToolTip` | `ToolTip()` |  |
+| `FadeMilliseconds` | `const int FadeMilliseconds` | How long a fading tip takes to become opaque. |
 | `Active` | `bool Active { get; }` | Whether a tip is currently up. For an owner-drawn control this is the toolkit popup's own visibility. For a native widget it means the platform tooltip has been raised for it and not yet taken down — the final say on painting the tip belongs to the platform, so treat this as "a tip was raised" rather than a promise about pixels. |
 | `AutoPopDelay` | `int AutoPopDelay { get; set; }` | Milliseconds a visible tip stays up before hiding on its own. Defaults to 5000. |
 | `InitialDelay` | `int InitialDelay { get; set; }` | Milliseconds the pointer must rest on a control before its tip appears. Defaults to 500. |
 | `OwnerDraw` | `bool OwnerDraw { get; set; }` | Whether `Draw` paints the tip instead of the standard background, border and text. An owner-drawn tip always uses the toolkit's own tip surface — on a native widget too, whose platform tip cannot be custom-painted. Size it from `Popup`. Without a `Draw` handler the standard tip is painted. |
+| `UseFading` | `bool UseFading { get; set; }` | Whether a tip on the toolkit's own surface fades in over `FadeMilliseconds` instead of appearing at once. Honours the reduced-motion preference (`ClientAreaAnimation`): with animations off the tip appears at once. A platform tip over a native widget animates the way the platform does. Defaults to `true`. |
 | `Dispose` | `protected override void Dispose(bool disposing)` | Hides the tip, detaches every observed control and releases the native popup and timer. |
 | `GetToolTip` | `string GetToolTip(Control control)` | The registered hover text for `control`, or an empty string. |
 | `Hide` | `void Hide()` | Hides the tip and stops any pending delay. |

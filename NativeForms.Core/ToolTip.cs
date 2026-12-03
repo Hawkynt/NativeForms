@@ -29,6 +29,13 @@ public sealed class ToolTip : Component {
   /// <summary>The padding between the popup border and its text.</summary>
   internal const int TextPadding = 4;
 
+  /// <summary>How long a fading tip takes to become opaque.</summary>
+  public const int FadeMilliseconds = 150;
+
+  /// <summary>The opacity of a tip that is fading in, 0…1.</summary>
+  private double _opacity = 1;
+  private bool _fading;
+
   private readonly Dictionary<Control, string> _texts = [];
   private Timer? _timer;
   private IPopupPeer? _popup;
@@ -74,6 +81,15 @@ public sealed class ToolTip : Component {
   /// <see cref="Draw"/> handler the standard tip is painted.
   /// </summary>
   public bool OwnerDraw { get; set; }
+
+  /// <summary>
+  /// Whether a tip on the toolkit's own surface fades in over <see cref="FadeMilliseconds"/> instead of
+  /// appearing at once. Honours the reduced-motion preference
+  /// (<see cref="SystemInformation.ClientAreaAnimation"/>): with animations off the tip appears at once.
+  /// A platform tip over a native widget animates the way the platform does. Defaults to
+  /// <see langword="true"/>.
+  /// </summary>
+  public bool UseFading { get; set; } = true;
 
   /// <summary>
   /// Raised just before a tip shows, with its default size: set
@@ -122,6 +138,7 @@ public sealed class ToolTip : Component {
 
   /// <summary>Hides the tip and stops any pending delay.</summary>
   public void Hide() {
+    this.StopFading();
     _timer?.Stop();
     var control = _hoverControl;
     _hoverControl = null;
@@ -258,7 +275,33 @@ public sealed class ToolTip : Component {
     _shownControl = owner;
     _shownSize = size;
     _shown = true;
+
+    // Fade only where the user lets applications animate; otherwise the tip appears whole at once.
+    var fade = this.UseFading && (backend.ClientAreaAnimation ?? true);
+    _opacity = fade ? 0 : 1;
+    popup.SetOpacity(_opacity);
     popup.ShowAt(screenLocation, size);
+    if (fade && !_fading) {
+      _fading = true;
+      FrameClock.Frame += this.OnFadeFrame;
+    }
+  }
+
+  /// <summary>Advances the fade by the frame's elapsed time and leaves the clock once opaque.</summary>
+  private void OnFadeFrame(object? sender, FrameEventArgs e) {
+    _opacity = Math.Min(1, _opacity + (e.Elapsed.TotalMilliseconds / FadeMilliseconds));
+    _popup?.SetOpacity(_opacity);
+    if (_opacity >= 1)
+      this.StopFading();
+  }
+
+  /// <summary>Leaves the frame clock, if a fade is running.</summary>
+  private void StopFading() {
+    if (!_fading)
+      return;
+
+    _fading = false;
+    FrameClock.Frame -= this.OnFadeFrame;
   }
 
   /// <summary>Paints the tip: themed background, border and the registered text.</summary>

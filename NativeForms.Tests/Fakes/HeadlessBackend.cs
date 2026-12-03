@@ -245,8 +245,10 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public Point? GetCursorPosition() => this.CursorPosition;
 
-  /// <summary>What <see cref="ClientAreaAnimation"/> reports; <see langword="null"/> plays a backend that cannot tell.</summary>
-  public bool? ClientAreaAnimation { get; set; } = true;
+  /// <summary>What <see cref="ClientAreaAnimation"/> reports; <see langword="null"/> plays a backend that cannot tell.
+  /// Off by default, so no test starts the shared frame clock (and leaves its timer to the next test)
+  /// unless it asks for animation.</summary>
+  public bool? ClientAreaAnimation { get; set; } = false;
   public Size MeasureText(string text, Font font) => RecordingGraphics.Measure(text);
 
   public ITimerPeer CreateTimer() {
