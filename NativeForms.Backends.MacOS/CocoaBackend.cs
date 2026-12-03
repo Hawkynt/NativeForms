@@ -126,6 +126,17 @@ public sealed class CocoaBackend : IPlatformBackend {
   public INotifyIconPeer CreateNotifyIcon() => new CocoaNotifyIconPeer();
 
   /// <inheritdoc/>
+  public bool? ClientAreaAnimation {
+    get {
+      var workspace = CocoaRuntime.SendToClass("NSWorkspace", "sharedWorkspace");
+      const string Selector = "accessibilityDisplayShouldReduceMotion";
+      return CocoaRuntime.Responds(workspace, Selector)
+          ? !CocoaRuntime.SendBool(workspace, CocoaRuntime.sel_registerName(Selector))
+          : null;
+    }
+  }
+
+  /// <inheritdoc/>
   /// <remarks>
   /// <c>+[NSEvent mouseLocation]</c> is in Cocoa's bottom-left screen space; it is flipped against the
   /// main display's height, the same flip <see cref="CocoaRuntime.TryScreenPoint"/> makes.

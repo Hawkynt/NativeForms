@@ -20,6 +20,7 @@ Implements `IPlatformBackend`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `Win32Backend` | `Win32Backend()` | Registers this instance as the receiver of system theme-change notifications. |
+| `ClientAreaAnimation` | `bool? ClientAreaAnimation { get; }` |  |
 | `IsSupported` | `bool IsSupported { get; }` |  |
 | `Name` | `string Name { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |

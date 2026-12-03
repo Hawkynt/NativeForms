@@ -43,6 +43,18 @@ public static class BackendRegistry {
       _backends.Clear();
   }
 
+  /// <summary>The first registered backend that supports the current OS, or <see langword="null"/>
+  /// when there is none — for queries that have a sensible answer without a backend.</summary>
+  internal static IPlatformBackend? TryResolve() {
+    lock (_gate) {
+      foreach (var backend in _backends)
+        if (backend.IsSupported)
+          return backend;
+
+      return null;
+    }
+  }
+
   /// <summary>Returns the first registered backend that supports the current OS.</summary>
   /// <exception cref="PlatformNotSupportedException">
   /// No backend was registered, or none supports the current platform.

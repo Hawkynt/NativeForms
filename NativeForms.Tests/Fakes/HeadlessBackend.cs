@@ -244,6 +244,9 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   public Point? CursorPosition { get; set; } = Point.Empty;
 
   public Point? GetCursorPosition() => this.CursorPosition;
+
+  /// <summary>What <see cref="ClientAreaAnimation"/> reports; <see langword="null"/> plays a backend that cannot tell.</summary>
+  public bool? ClientAreaAnimation { get; set; } = true;
   public Size MeasureText(string text, Font font) => RecordingGraphics.Measure(text);
 
   public ITimerPeer CreateTimer() {
