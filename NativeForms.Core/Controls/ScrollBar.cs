@@ -69,7 +69,11 @@ public abstract class ScrollBar : OwnerDrawnControl {
   public int SmallChange {
     get => field;
     set {
-      field = Math.Max(1, value);
+      value = Math.Max(1, value);
+      if (field == value)
+        return; // a push redraws a native bar: mirroring an unchanged step each frame must cost nothing
+
+      field = value;
       this.PushNativeRange();
     }
   } = 1;

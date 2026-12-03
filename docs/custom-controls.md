@@ -188,7 +188,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `OnGotFocus/OnLostFocus(EventArgs)` | `protected virtual` | Focus transitions |
 | `OnKeyDown/Up(KeyEventArgs)`, `OnKeyPress(KeyPressEventArgs)` | `protected virtual` (on `Control`) | Keyboard input while focused, after the public event left it unhandled; set `Handled` to consume |
 | `OnMouseDown/Up/Move/Wheel(MouseEventArgs)`, `OnMouseLeave(EventArgs)` | `protected virtual` | Pointer input in client coordinates; `MouseEventArgs` carries the modifier keys |
-| `OnPaint(PaintEventArgs)` | `protected virtual` | Draw through `e.Graphics`, clipped to `e.ClipRectangle` |
+| `OnPaint(PaintEventArgs)` | `protected virtual` | Draw through `e.Graphics`, clipped to `e.ClipRectangle` — drawing outside it is discarded cheaply, so painting full-width chrome on a small invalidation does not cost a full repaint |
 | `Theme` | `protected ITheme` | The theme to paint with; `DefaultTheme.Instance` until realized, then the backend's native theme |
 
 `IGraphics` — the immediate-mode surface passed to `OnPaint` (GDI on Win32, Cairo/Pango on GTK):

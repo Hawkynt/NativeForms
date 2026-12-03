@@ -29,6 +29,9 @@ internal sealed class Win32Graphics : IGraphics {
   /// <summary>Wraps a paint device context, caching its vertical DPI for font sizing.</summary>
   public Win32Graphics(nint hdc) => this.Bind(hdc);
 
+  /// <summary>The device context painted into.</summary>
+  internal nint Hdc => this._hdc;
+
   /// <summary>Rebinds the instance to the next paint's device context — the peer-side reuse hook.</summary>
   internal void Bind(nint hdc) {
     this._hdc = hdc;

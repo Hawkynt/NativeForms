@@ -1464,7 +1464,11 @@ internal sealed class HeadlessScrollBarPeer : HeadlessPeer, IScrollBarPeer {
 
   public int SmallChange { get; private set; }
 
+  /// <summary>How often the core pushed the range — each push redraws a real bar.</summary>
+  public int RangePushes { get; private set; }
+
   public void SetRange(int minimum, int maximum, int largeChange, int smallChange) {
+    ++this.RangePushes;
     this.Minimum = minimum;
     this.Maximum = maximum;
     this.LargeChange = largeChange;

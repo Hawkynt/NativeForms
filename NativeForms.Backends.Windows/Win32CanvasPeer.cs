@@ -311,14 +311,24 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
       NativeMethods.GetClientRect(hwnd, out var client);
       var target = this.EnsureBuffer(hdc, client.right - client.left, client.bottom - client.top);
 
+      // Only the update rectangle is blitted, so clip the buffer to it as well: GDI then skips every
+      // call outside it instead of rasterizing chrome nobody will see. (BeginPaint already clips the
+      // window DC itself, for the unbuffered fall-back.)
+      if (target != hdc)
+        NativeMethods.IntersectClipRect(target, clip.Left, clip.Top, clip.Right, clip.Bottom);
+
       var graphics = this._graphics ??= new Win32Graphics(target);
       graphics.Bind(target);
       var args = this._paintArgs ??= new PaintEventArgs(graphics, clip);
       args.Reset(graphics, clip);
-      this.Paint?.Invoke(this, args);
-
-      if (target != hdc)
-        NativeMethods.BitBlt(hdc, clip.X, clip.Y, clip.Width, clip.Height, target, clip.X, clip.Y, NativeMethods.SRCCOPY);
+      try {
+        this.Paint?.Invoke(this, args);
+      } finally {
+        if (target != hdc) {
+          NativeMethods.BitBlt(hdc, clip.X, clip.Y, clip.Width, clip.Height, target, clip.X, clip.Y, NativeMethods.SRCCOPY);
+          NativeMethods.SelectClipRgn(target, 0); // the buffer outlives this paint; the next one sets its own
+        }
+      }
     } finally {
       NativeMethods.EndPaint(hwnd, in ps);
     }
