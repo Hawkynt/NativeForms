@@ -55,9 +55,12 @@ work is implemented **and** tested (and, for visuals, verified on the target pla
 1. **Before committing**: `dotnet build NativeForms.sln -c Release` and
    `dotnet test NativeForms.sln -c Release` until green (CI runs the same on ubuntu + windows +
    macOS). New behavior is driven by the PRD's acceptance boxes — add the test first (TDD).
-2. **Commit** (rules above) and **push**.
-3. **Wait for CI**; on `main` a green CI triggers the nightly (prerelease + GFS prune, same-day
-   replace). Fix and loop until everything is green.
+2. **Commit** (rules above), **push** to a working branch and open a pull request to `main`.
+3. **Wait for the gate run** on your pull request's head. Once it is green the merge train batches
+   the pull request with the others, runs the full battery once on the batch and merges it — the
+   owner's pull requests automatically, anybody else's after the owner comments `/merge`. Never push
+   to `main`, never merge by hand. A red batch comes back as a failed `train/full` status and a
+   comment with the run link; a merge triggers the nightly (dated prerelease + GFS prune).
 
 Stable releases are **manual** (`gh workflow run release.yml`) — never cut one unless explicitly asked.
 

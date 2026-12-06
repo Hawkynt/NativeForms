@@ -16,7 +16,9 @@ on:
         required: false
 
 permissions:
+  actions: write
   contents: write
+  pull-requests: write
 
 # Force JavaScript-based actions to run on Node 24 instead of the deprecated Node 20 ahead of
 # the 2026-06-16 hard cutover, until we bump each action to a Node-24-native major version.
@@ -128,16 +130,15 @@ jobs:
       # bookkeeping commit would land outside the tag and pollute the NEXT
       # release's/nightly's notes forever. The generator also filters these
       # commits defensively (isChangelogCommit).
-      - name: Commit changelog (if it changed)
-        run: |
-          if ! git diff --quiet -- CHANGELOG.md; then
-            git config user.name  "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add CHANGELOG.md
-            git commit -m "* update changelog for $REL [skip ci]"
-            git push
-          fi
-          echo "REL_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      # main takes changes only from the merge train, automation included: the changelog is proposed
+      # as a `generated` pull request the next train merges. The tag marks the released commit.
+      - name: Propose the changelog
+        uses: Hawkynt/RepositoryTemplate/commit-generated-file@v1
+        with:
+          file: CHANGELOG.md
+          message: '* update changelog for ${{ env.REL }}'
+      - name: Mark the released commit
+        run: echo "REL_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Create GitHub Release (dated marker; tags vyyyyMMdd at the changelog commit)
         uses: softprops/action-gh-release@v2
