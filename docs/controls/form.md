@@ -119,6 +119,7 @@ Properties:
 | `MinimizeBox` / `MaximizeBox` | `bool` | `true` | Caption buttons; advisory on GTK (the window manager owns the caption) |
 | `MinimumSize` / `MaximumSize` | `Size` | `Size.Empty` | Resize limits; a zero component leaves that axis unconstrained; assigning clamps the current size |
 | `Owner` | `Form?` | `null` | The form this one stays above; can change while shown. Throws `ArgumentException` on self-ownership or a cycle |
+| `WindowPeer` | `IWindowPeer?` | `null` | The native window peer once the form is shown (read-only) |
 | `Opacity` | `double` | `1.0` | Overall opacity, clamped to 0…1; compositor-dependent on Linux |
 | `StartPosition` | `FormStartPosition` | `Manual` | Placement policy applied once, at show time, by rewriting `Bounds` in the core |
 | `TopMost` | `bool` | `false` | Keeps the window above all normal windows |
@@ -142,6 +143,7 @@ Methods:
 | `OnLoad` / `OnFormClosing` / `OnFormClosed` / `OnResize` / `OnSizeChanged` | `protected virtual` raisers for subclasses |
 | `SetIcon(int, int, ReadOnlySpan<int>)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels |
 | `Show()` | Shows the form modelessly and returns immediately. Throws without a running message loop |
+| `static FromWindowPeer(IWindowPeer?)` | The open form whose window is the given peer, or `null`. For a backend that receives an owner peer (a message box) and needs the form, without reflection |
 | `ShowDialog(Form? owner = null)` | Shows the form modally, blocks until it closes, returns `DialogResult` (`Cancel` when closed without a verdict). Throws without a running message loop |
 
 ## Differences from System.Windows.Forms.Form

@@ -1763,8 +1763,10 @@ Inherits `Control`.
 | `QuitsOnClose` | `bool QuitsOnClose { get; set; }` | Whether closing this form quits the application's message loop. A single-window program leaves this alone: it ends with its main window. An application that opens several top-level windows clears it on all of them and calls `Exit` when its last window closes, so closing any one window closes only that window. |
 | `StartPosition` | `FormStartPosition StartPosition { get; set; }` | Where the form is placed when it is shown. Centering is computed in the core against `GetScreenSize` (or the owner's bounds) and written into `Bounds` just before realization. |
 | `TopMost` | `bool TopMost { get; set; }` | Keeps the window above all normal windows. |
+| `WindowPeer` | `IWindowPeer WindowPeer { get; }` | The form's native window peer, or `null` before the form is shown. A backend that is handed a window peer as an owner (a message box, a common dialog) maps it back to the form with `FromWindowPeer`. |
 | `WindowState` | `FormWindowState WindowState { get; set; }` | Whether the window is shown normally, minimized or maximized. Two-way: assigning drives the native window, and native state changes (the caption buttons) flow back in without echoing, raising `Resize`/`SizeChanged`. |
 | `Close` | `void Close()` | Closes the form as the native close button would, running the `FormClosing` veto with `ProgrammaticClosing` first. A no-op before realization; on a modal form this ends the `ShowDialog` loop. |
+| `FromWindowPeer` | `static Form FromWindowPeer(IWindowPeer peer)` | The open form whose native window is `peer`, or `null` for `null`, a window no form owns, or the window of a form that has closed. |
 | `OnFormClosed` | `protected virtual void OnFormClosed(EventArgs e)` | Raises `FormClosed`. |
 | `OnFormClosing` | `protected virtual void OnFormClosing(FormClosingEventArgs e)` | Raises `FormClosing`. |
 | `OnLoad` | `protected virtual void OnLoad(EventArgs e)` | Raises `Load`. |
