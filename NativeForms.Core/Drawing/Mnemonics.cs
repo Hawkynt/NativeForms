@@ -101,6 +101,23 @@ internal static class Mnemonics {
       Rectangle bounds,
       ContentAlignment alignment) {
     var index = IndexOf(text);
+    if (index >= 0)
+      UnderlineAt(g, caption, index, font, color, bounds, alignment);
+  }
+
+  /// <summary>
+  /// Underlines the character at <paramref name="index"/> of <paramref name="caption"/> (already
+  /// stripped), drawn into <paramref name="bounds"/> under <paramref name="alignment"/> — the rule
+  /// <see cref="Underline"/> applies, for a caller that drew the caption in pieces (wrapped lines).
+  /// </summary>
+  public static void UnderlineAt(
+      IGraphics g,
+      string caption,
+      int index,
+      Font font,
+      Color color,
+      Rectangle bounds,
+      ContentAlignment alignment) {
     if (index < 0 || index >= caption.Length)
       return;
 
