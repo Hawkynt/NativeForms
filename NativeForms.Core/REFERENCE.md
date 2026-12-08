@@ -2653,6 +2653,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
+| `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
 | `OpenDropDown` | `void OpenDropDown(int index)` | Opens the drop-down of the item at `index` below the bar. |
 

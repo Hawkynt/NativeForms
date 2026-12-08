@@ -671,6 +671,7 @@ strategy (may differ per platform; note exceptions inline).
       `MenuDropDown` engine drives menus, context menus, drop-down buttons, overflow); the
       native menu bar mapping (Win32 `HMENU`, `GtkMenuBar`, NSMenu) is a tracked follow-up
   - [x] Items with **icon + text**, separators, nested cascading submenus
+  - [x] Top-level command items (no drop-down) run on click-release, mnemonic and Enter (#146)
   - [x] Win32 cascades hand the mouse capture between levels (`ExpectGrabHandoff`/`Regrab`), so a
         submenu opens on hover without a held button and its parent stays open when it closes (#136)
   - [x] Checked and radio-checked items (`CheckOnClick`, `CheckedGroup`)
