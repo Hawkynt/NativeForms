@@ -119,7 +119,7 @@ internal sealed class ExpanderTests {
 
     Assert.Multiple(() => {
       Assert.That(g.DrewText("Details"), Is.True);
-      Assert.That(g.Operations.Exists(o => o.StartsWith("line ")), Is.True, "triangle glyph strokes");
+      Assert.That(g.Operations.Exists(o => o.StartsWith("fill ") && o.Split(' ')[2].Split(',') is [_, _, var w, var h] && (w == "1" || h == "1")), Is.True, "triangle glyph rows");
     });
   }
 

@@ -38,7 +38,7 @@ internal sealed class DropDownButtonTests {
       Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 0,0,99,27"), "face border");
       Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Open\" #FF1A1A1A") && o.EndsWith("@30,6")), Is.True, "caption centered in the content zone");
       Assert.That(g.Operations, Does.Not.Contain("line #FFC8C8C8 88,3-88,24"), "no split separator");
-      Assert.That(g.Operations.Exists(o => o.StartsWith("line #FF1A1A1A 91,")), Is.True, "arrow glyph in the arrow zone");
+      Assert.That(g.Operations.Exists(o => o.StartsWith("fill #FF1A1A1A 91,")), Is.True, "arrow glyph in the arrow zone");
     });
   }
 
