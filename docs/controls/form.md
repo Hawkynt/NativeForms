@@ -60,6 +60,7 @@ All window-management state is buffered in managed fields until the form is real
 - **MinimizeBox / MaximizeBox** — Win32 toggles the caption-button style bits. GTK cannot toggle individual caption buttons, so the values are **advisory** there: both off reads as a dialog type hint and the window manager decides.
 - **MinimumSize / MaximumSize** — clamp user resizing (`WM_GETMINMAXINFO` on Win32, geometry hints on GTK); `Size.Empty` or a zero component leaves that axis unconstrained. Assigning clamps the current size immediately.
 - **TopMost** — keeps the window above all normal windows.
+- **Owner** — an owned form stays above its owner and minimizes with it, like a tool window; it is not clipped to the owner. Win32 sets the owner window (`GWLP_HWNDPARENT`), GTK makes it transient for the owner. A form cannot own itself, and ownership cannot form a cycle (`ArgumentException`).
 - **Opacity** — clamped to 0…1. Win32 uses a layered window; GTK uses `gtk_widget_set_opacity`, which **needs a compositing window manager** to show through on Linux.
 - **SetIcon(width, height, argb)** — replaces the caption/taskbar icon from raw 32-bit ARGB pixels (row-major, length = width × height), the same decoder-free pipeline as `ImageList` and `NotifyIcon`. Throws when the pixel count does not match.
 
@@ -117,6 +118,7 @@ Properties:
 | `FormBorderStyle` | `FormBorderStyle` | `Sizable` | The frame the native window wears; live-toggled after realization |
 | `MinimizeBox` / `MaximizeBox` | `bool` | `true` | Caption buttons; advisory on GTK (the window manager owns the caption) |
 | `MinimumSize` / `MaximumSize` | `Size` | `Size.Empty` | Resize limits; a zero component leaves that axis unconstrained; assigning clamps the current size |
+| `Owner` | `Form?` | `null` | The form this one stays above; can change while shown. Throws `ArgumentException` on self-ownership or a cycle |
 | `Opacity` | `double` | `1.0` | Overall opacity, clamped to 0…1; compositor-dependent on Linux |
 | `StartPosition` | `FormStartPosition` | `Manual` | Placement policy applied once, at show time, by rewriting `Bounds` in the core |
 | `TopMost` | `bool` | `false` | Keeps the window above all normal windows |

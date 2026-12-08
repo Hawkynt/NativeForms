@@ -262,6 +262,25 @@ context menu used to arrive at the popup, end its capture and close it — the m
 the button was held. A shown light-dismiss popup now keeps its capture across releases: a release
 outside it (the opener's) is swallowed, as native menus do, and one inside still reaches the menu.
 
+**A submenu opens on hover, and closing it leaves its parent open.** Only one window holds the
+capture, so a cascade passes it along: the parent announces the handoff before the submenu shows
+(`ExpectGrabHandoff`) and does not take the loss as a dismissal, and when the submenu closes the
+parent takes the capture back (`Regrab`). Without that, the parent closed as the submenu opened, and
+with the capture gone a submenu worked only while a button was held.
+
+**A painted surface does not paint over the native windows it hosts.** Its buffered paint is blitted
+onto the window, and the children are not repainted with it, so the blit wiped them until something
+else repainted them: the flicker. The surface now excludes its hosted children from the paint DC. It
+does not exclude its helper windows (the accessibility shadow, a group box's stock frame): they paint
+nothing and need the surface underneath them, so a blanket `WS_CLIPCHILDREN` would not do. A form
+window does clip its children (`WS_CLIPCHILDREN`), so erasing it no longer wipes them either.
+
+**What is drawn on top is what is clicked.** Every hosted child window clips its siblings
+(`WS_CLIPSIBLINGS`), so an auto-hide fly-out over the docked panes, or the radios over a group frame,
+are no longer overpainted by the window below them, which used to show one window while the clicks
+went to another. Floating dock panes are owned by their form, so clicking the form no longer sends
+them behind it.
+
 ## The macOS backend, specifically
 
 It is genuinely incomplete, and the table above says so rather than leaving you to discover it.

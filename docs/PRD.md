@@ -180,6 +180,10 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       border — reads their channels, and `separatorColor`'s are all zero.
 - [x] `ICanvasPeer` + `OwnerDrawnControl`: one paintable/focusable native surface per backend, so
       every custom control is written once and runs on any backend. Mouse/key/focus + paint plumbed.
+  - [x] No flicker over hosted native children on Win32: a surface excludes its hosted child windows
+        from the paint DC (not its helper windows), and a form window clips its children (#137)
+  - [x] Overlapping child windows clip their siblings on Win32, so the one drawn on top is the one
+        that receives the clicks (auto-hide fly-outs, a group box's stock frame) (#138)
 - [x] Decoder-free `IImage` (32-bit ARGB) so controls show icons without an image library.
 - [x] Light/dark mode + high-contrast follow-the-OS: `IPlatformBackend.ThemeChanged`
       (WM_THEMECHANGED family / GtkSettings notify / KVO on `NSApp`'s `effectiveAppearance`),
@@ -357,6 +361,8 @@ strategy (may differ per platform; note exceptions inline).
         `AcceptButton`/`CancelButton` properties; Enter/Escape routing blocked on §7.1 focus model)
   - [x] `MdiParent`/MDI — documented non-goal in the `Form` remarks
   - [x] Icon (raw-ARGB `SetIcon`, decoder-free), `TopMost`, `Opacity` (compositor-dependent on Linux)
+  - [x] `Owner` — an owned window stays above its owner (Win32 `GWLP_HWNDPARENT`, GTK transient-for);
+        self-ownership and cycles throw (#138)
 - [x] `Panel` (owner) — background, `BorderStyle` (None/FixedSingle/Fixed3D), real nested
       children, `AutoScroll` (see the dedicated box below)
 - [~] `GroupBox` (native frame, or owner-drawn — §12) — themed frame + caption, caption image (icon before the text in the
@@ -383,7 +389,8 @@ strategy (may differ per platform; note exceptions inline).
       surface, allocation-free at rest), `Ctrl+Tab` document switching, caption close/float/pin
       buttons, a `DocumentTabStripEdge` (`TabAlignment`) placing the tab strip on any edge — horizontal
       rows on top/bottom, vertical strips on left/right — and reflection-free `SaveLayout`/`LoadLayout`
-      round-trip. Empty manager ≈544 B, empty
+      round-trip. Floating windows are owned by the panel's form, so they never sink behind it (#138).
+      Empty manager ≈544 B, empty
       pane ≈368 B, populated repaint 0 B/frame
 - [~] `FlowLayoutPanel` (all four `FlowDirection`s, `WrapContents`, `Control.Margin`,
       AutoScroll interplay) and `TableLayoutPanel` (absolute/percent/auto-size styles, spans,
@@ -661,6 +668,8 @@ strategy (may differ per platform; note exceptions inline).
       `MenuDropDown` engine drives menus, context menus, drop-down buttons, overflow); the
       native menu bar mapping (Win32 `HMENU`, `GtkMenuBar`, NSMenu) is a tracked follow-up
   - [x] Items with **icon + text**, separators, nested cascading submenus
+  - [x] Win32 cascades hand the mouse capture between levels (`ExpectGrabHandoff`/`Regrab`), so a
+        submenu opens on hover without a held button and its parent stays open when it closes (#136)
   - [x] Checked and radio-checked items (`CheckOnClick`, `CheckedGroup`)
   - [~] Keyboard: mnemonics rendered + activated while the bar/menu has focus; shortcut keys
         (`Keys` chords) displayed and dispatched via `ProcessShortcut`; form-wide routing and
