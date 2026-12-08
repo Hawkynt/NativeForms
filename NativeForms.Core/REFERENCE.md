@@ -2665,6 +2665,8 @@ Shows the platform's native message box — `MessageBoxW` on Windows, a `GtkMess
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `ButtonCaptions` | `static Func<DialogResult, string> ButtonCaptions { get; set; }` | Supplies the caption of each standard button (`OK`, `Cancel`, `Yes`, `No`, `Abort`, `Retry`, `Ignore`) in the owner-drawn box, for localisation; an `&` marks its mnemonic. `null`, or a null or empty answer, keeps the English caption. The platform box always uses the platform's own captions. |
+| `UseOwnerDrawn` | `static bool? UseOwnerDrawn { get; set; }` | Whether the standard-button overloads show the toolkit's themed, owner-drawn box instead of the platform's. `null` (the default) decides by the theme: the owner-drawn box under a dark theme, which the platform box would ignore, and the platform box otherwise (and always in high contrast, which the platform honours best). `true`/`false` force the choice. |
 | `Show` | `static DialogResult Show(Form owner, string text)` | Shows `text` owned by `owner` with an OK button and no caption or icon. |
 | `Show` | `static DialogResult Show(Form owner, string text, string caption)` | Shows `text` owned by `owner` under `caption` with an OK button. |
 | `Show` | `static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons)` | Shows `text` owned by `owner` under `caption` with the given button set. |
