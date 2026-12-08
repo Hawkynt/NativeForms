@@ -112,6 +112,11 @@ cascade closed one level at a time, a mnemonic letter activates the matching row
 that fall through the cascade switch the open top-level menu live. Sliding the mouse along the bar
 while a menu is open switches menus live as well, the classic menu gesture.
 
+A top-level `ToolStripMenuItem` with no `DropDownItems` is a command on the bar, as Win32 menu bars
+allow. It runs (`Click`, plus its `Command`) when a press on it is released over it, so dragging off
+cancels. Its mnemonic (Alt+letter, or the bare letter while the bar has focus) and Enter on the
+hovered item run it at once. Any open menu closes first; a disabled command does nothing.
+
 ## Shortcuts
 
 `ProcessShortcut(Keys)` (internal) dispatches a chord depth-first to the first enabled, visible

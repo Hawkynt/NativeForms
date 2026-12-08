@@ -30,6 +30,7 @@ public class MenuStrip : OwnerDrawnControl {
   private MenuDropDown? _dropDown;
   private int _hoverIndex = -1;
   private int _openIndex = -1;
+  private int _pressedCommand = -1;
 
   /// <summary>Cached per-item pixel widths, index-aligned with <see cref="Items"/>; 0 marks an
   /// unmeasured slot. Invalidated by the Items.Changed hook, by (un)realization and by a theme
@@ -78,22 +79,44 @@ public class MenuStrip : OwnerDrawnControl {
       => keyData != Keys.None && (keyData & Keys.KeyCode) != Keys.None && DispatchShortcut(this.Items, keyData);
 
   /// <summary>
-  /// Opens the top-level menu whose mnemonic matches <paramref name="mnemonic"/> (uppercased) —
-  /// the form-wide Alt+letter activation. Focuses the bar first so the open menu keeps receiving
-  /// keys. Returns whether a menu matched.
+  /// Activates the top-level item whose mnemonic matches <paramref name="mnemonic"/> (uppercased) —
+  /// the form-wide Alt+letter activation: opens its menu, or runs it when it is a command on the bar.
+  /// Focuses the bar first so an open menu keeps receiving keys. Returns whether an enabled item matched.
   /// </summary>
   internal bool OpenMnemonic(char mnemonic) {
+    var index = this.MnemonicItem(mnemonic);
+    if (index < 0)
+      return false;
+
+    this.Focus();
+    this.Activate(index);
+    return true;
+  }
+
+  /// <summary>The visible, enabled top-level item whose mnemonic is <paramref name="upper"/>, or -1.</summary>
+  private int MnemonicItem(char upper) {
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
-      if (!item.Visible || item.MnemonicIndex < 0 || char.ToUpperInvariant(item.DisplayText[item.MnemonicIndex]) != mnemonic)
-        continue;
-
-      this.Focus();
-      this.OpenDropDown(i);
-      return true;
+      if (item.Visible && item.Enabled && item.MnemonicIndex >= 0 && char.ToUpperInvariant(item.DisplayText[item.MnemonicIndex]) == upper)
+        return i;
     }
 
-    return false;
+    return -1;
+  }
+
+  /// <summary>Whether the item at <paramref name="index"/> is a command on the bar: a menu item with no drop-down of its own.</summary>
+  private bool IsCommand(int index)
+      => index >= 0 && index < this.Items.Count && this.Items[index] is ToolStripMenuItem { HasDropDownItems: false };
+
+  /// <summary>Opens the item's menu, or — for a command on the bar — closes any open menu and runs it.</summary>
+  private void Activate(int index) {
+    if (!this.IsCommand(index)) {
+      this.OpenDropDown(index);
+      return;
+    }
+
+    this.CloseDropDown();
+    this.Items[index].PerformClick();
   }
 
   /// <summary>Opens the drop-down of the item at <paramref name="index"/> below the bar.</summary>
@@ -191,8 +214,22 @@ public class MenuStrip : OwnerDrawnControl {
 
     if (index == _openIndex)
       this.CloseDropDown();
-    else
+    else if (this.IsCommand(index)) {
+      // A command runs on the release, as on a native menu bar, so sliding off it cancels.
+      this.CloseDropDown();
+      if (this.Items[index].Enabled)
+        _pressedCommand = index;
+    } else
       this.OpenDropDown(index);
+  }
+
+  /// <inheritdoc/>
+  protected override void OnMouseUp(MouseEventArgs e) {
+    base.OnMouseUp(e);
+    var pressed = _pressedCommand;
+    _pressedCommand = -1;
+    if (pressed >= 0 && e.Button == MouseButtons.Left && e.Y >= 0 && e.Y < this.Height && this.ItemAt(e.X) == pressed)
+      this.Activate(pressed);
   }
 
   /// <summary>
@@ -267,6 +304,13 @@ public class MenuStrip : OwnerDrawnControl {
         return;
 
       case Keys.Enter:
+        if (_hoverIndex >= 0) {
+          this.Activate(_hoverIndex);
+          e.Handled = true;
+        }
+
+        return;
+
       case Keys.Down:
         if (_hoverIndex >= 0) {
           this.OpenDropDown(_hoverIndex);
@@ -295,17 +339,13 @@ public class MenuStrip : OwnerDrawnControl {
       return;
     }
 
-    // A bare mnemonic letter opens the matching top-level menu while the bar has focus.
-    var upper = char.ToUpperInvariant(e.KeyChar);
-    for (var i = 0; i < this.Items.Count; ++i) {
-      var item = this.Items[i];
-      if (!item.Visible || item.MnemonicIndex < 0 || char.ToUpperInvariant(item.DisplayText[item.MnemonicIndex]) != upper)
-        continue;
-
-      this.OpenDropDown(i);
-      e.Handled = true;
+    // A bare mnemonic letter activates the matching top-level item while the bar has focus.
+    var index = this.MnemonicItem(char.ToUpperInvariant(e.KeyChar));
+    if (index < 0)
       return;
-    }
+
+    this.Activate(index);
+    e.Handled = true;
   }
 
   /// <summary>Moves the keyboard hover to the next visible item in <paramref name="direction"/>.</summary>
