@@ -106,17 +106,20 @@ may hold any character.
 | `ActiveContent` / `ActiveContentChanged` | The pane with the active caption. |
 | `Add(content, state = Document, edge = Left)` | Adds a pane in the given state. |
 | `AddDocument(content)` | Adds a pane to the central document well. |
+| `Close(content)` | Closes a pane the way its close button does; returns `false` when `AllowClose` is off, a handler vetoed it, or the pane is not this panel's. |
+| `ContentClosing` / `ContentClosed` | Raised around every close, whichever way it happens (tab ×, middle click, caption button, Ctrl+F4, `Close`, `DockContent.Close`). `ContentClosing` carries the `DockContent` and is cancellable, the place to ask "save changes?". The pane's own `CloseRequested` is asked first. |
 | `Contents` | `IReadOnlyList<DockContent>` — every owned pane. |
 | `DockToEdge(content, edge)` | Docks a pane to an edge, joining any existing group there. |
 | `DocumentTabStripEdge` | `TabAlignment` (default `Bottom`) — which edge each tab group's tab strip sits on. `Top`/`Bottom` lay the tabs in a horizontal row; `Left`/`Right` stack them in a vertical strip sized to the widest caption. |
 | `ImageList` | The icons `DockContent.ImageIndex` (or `ImageKey`) index into. |
 | `SaveLayout()` / `LoadLayout(string, Func<string,DockContent?>)` | Reflection-free layout round-trip. |
+| `TabAt(Point)` / `TabBounds(content)` | The pane whose tab is at a client point, and a pane's tab rectangle (`null` when it has no tab: a lone pane in its group shows no strip). Hosts hit-test tabs through these instead of reproducing the geometry. |
 
 ### `DockContent`
 
 | Member | Description |
 |---|---|
-| `AllowClose` / `AllowFloat` / `AllowAutoHide` | Which caption buttons the pane shows. |
+| `AllowClose` / `AllowFloat` / `AllowAutoHide` | Which caption buttons the pane shows; `AllowClose` also gives its tab a × and lets a middle click close it. |
 | `Close()` / `Float()` / `ToggleAutoHide()` / `Activate()` | State transitions (routed through the manager). |
 | `CloseRequested` | Vetoable (`CancelEventArgs`) close pipeline. |
 | `DockState` / `DockEdge` | Where the pane lives; assigning moves it. |
