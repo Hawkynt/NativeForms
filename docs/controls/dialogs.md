@@ -27,6 +27,8 @@ The verdict a dialog returns. The numeric values match both `System.Windows.Form
 
 `MessageBox.Show(text[, caption[, buttons[, icon]]])` — and the owner-form overloads `Show(owner, text[, caption[, buttons[, icon]]])`, which parent the box to that window — shows the platform's native message box and returns the pressed button as a `DialogResult`. `MessageBoxButtons` (`OK`, `OKCancel`, `AbortRetryIgnore`, `YesNoCancel`, `YesNo`, `RetryCancel`) and `MessageBoxIcon` (`None`, `Error`, `Question`, `Warning`, `Information`) match the WinForms enums and the Win32 `MB_*` flags numerically. Null text or caption is treated as empty. Closing a GTK message dialog through the window manager instead of a button maps to the mildest available verdict: OK-only reports `OK` (as Win32 does), `YesNo` reports `No`, `AbortRetryIgnore` reports `Ignore`, the rest `Cancel`. `MessageBoxTests` pin the forwarding of every button set and the scripted result round-trip.
 
+The owner-drawn box (custom button labels or a custom icon image) lays out at the display's scale: its paddings, icon, button height and text column are 96-dpi design units multiplied by `GetDpiScale()`, so nothing is cut off at 150 %. Its message is shown as written; an `&` in it is text, not a mnemonic, while button captions keep theirs.
+
 ## File dialogs
 
 `OpenFileDialog` and `SaveFileDialog` share the `FileDialog` base:

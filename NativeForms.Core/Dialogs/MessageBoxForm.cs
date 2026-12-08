@@ -46,57 +46,68 @@ internal sealed class MessageBoxForm : Form {
 
     var theme = backend.Theme;
     var font = theme.DefaultFont;
+
+    // The constants are 96-dpi design units; text is measured in device pixels at the display's
+    // scale, so the frame around it scales by the same factor or the text outgrows its box.
+    var scale = backend.GetDpiScale();
+    var pad = Scale(_Pad, scale);
+    var gap = Scale(_Gap, scale);
+    var iconSize = Scale(_IconSize, scale);
+    var buttonHeight = Scale(_ButtonHeight, scale);
+    var buttonGap = Scale(_ButtonGap, scale);
     var lineHeight = Math.Max(backend.MeasureText("Ag", font).Height, theme.RowHeight - 4);
 
     var hasIcon = iconImage is not null || standardIcon != MessageBoxIcon.None;
-    var iconColumn = hasIcon ? _IconSize + _Gap : 0;
+    var iconColumn = hasIcon ? iconSize + gap : 0;
 
-    var wrapped = Wrap(backend, text ?? string.Empty, font, _MaxTextWidth);
+    var wrapped = Wrap(backend, text ?? string.Empty, font, Scale(_MaxTextWidth, scale));
     var textWidth = 0;
     foreach (var line in wrapped)
       textWidth = Math.Max(textWidth, backend.MeasureText(line, font).Width);
-    var textHeight = Math.Max(wrapped.Count * lineHeight, hasIcon ? _IconSize : lineHeight);
+    var textHeight = Math.Max(wrapped.Count * lineHeight, hasIcon ? iconSize : lineHeight);
 
     // Button strip: one uniform width, wide enough for the longest caption, WinForms-style.
     _buttons = new Button[labels.Count];
-    var buttonWidth = _MinButtonWidth;
+    var buttonWidth = Scale(_MinButtonWidth, scale);
     foreach (var label in labels)
-      buttonWidth = Math.Max(buttonWidth, backend.MeasureText(label, font).Width + _ButtonTextPad);
-    var buttonsWidth = (labels.Count * buttonWidth) + ((labels.Count - 1) * _ButtonGap);
+      buttonWidth = Math.Max(buttonWidth, backend.MeasureText(label, font).Width + Scale(_ButtonTextPad, scale));
+    var buttonsWidth = (labels.Count * buttonWidth) + ((labels.Count - 1) * buttonGap);
 
     var contentWidth = iconColumn + textWidth;
-    var clientWidth = (2 * _Pad) + Math.Max(contentWidth, buttonsWidth);
-    var clientHeight = (2 * _Pad) + textHeight + _Gap + _ButtonHeight;
+    var clientWidth = (2 * pad) + Math.Max(contentWidth, buttonsWidth);
+    var clientHeight = (2 * pad) + textHeight + gap + buttonHeight;
     this.ClientSize = new(clientWidth, clientHeight);
 
     // Icon column: a PictureBox for a custom image (still or animated), or a themed severity glyph.
     if (iconImage is not null)
       this.Controls.Add(new PictureBox {
-        Bounds = new(_Pad, _Pad, _IconSize, _IconSize),
+        Bounds = new(pad, pad, iconSize, iconSize),
         SizeMode = PictureBoxSizeMode.Zoom,
         Image = iconImage,
       });
     else if (standardIcon != MessageBoxIcon.None)
-      this.Controls.Add(new MessageBoxIconGlyph(standardIcon) { Bounds = new(_Pad, _Pad, _IconSize, _IconSize) });
+      this.Controls.Add(new MessageBoxIconGlyph(standardIcon) { Bounds = new(pad, pad, iconSize, iconSize) });
 
+    // The message is shown as written: an ampersand in it is text, not a mnemonic marker.
     this.Controls.Add(new Label {
-      Bounds = new(_Pad + iconColumn, _Pad, textWidth, textHeight),
+      Bounds = new(pad + iconColumn, pad, textWidth, textHeight),
       Text = string.Join('\n', wrapped),
+      UseMnemonic = false,
     });
 
     // Button row, right-aligned along the bottom, in declaration order.
-    var x = clientWidth - _Pad - buttonsWidth;
-    var y = clientHeight - _Pad - _ButtonHeight;
+    var x = clientWidth - pad - buttonsWidth;
+    var y = clientHeight - pad - buttonHeight;
     for (var i = 0; i < labels.Count; ++i) {
       var index = i;
-      var button = new Button { Bounds = new(x, y, buttonWidth, _ButtonHeight), Text = labels[i] };
+      var button = new Button { Bounds = new(x, y, buttonWidth, buttonHeight), Text = labels[i] };
       button.Click += (_, _) => {
         this.ClickedIndex = index;
         this.Close();
       };
       _buttons[i] = button;
       this.Controls.Add(button);
-      x += buttonWidth + _ButtonGap;
+      x += buttonWidth + buttonGap;
     }
 
     if (defaultIndex >= 0 && defaultIndex < _buttons.Length)
@@ -104,6 +115,9 @@ internal sealed class MessageBoxForm : Form {
     if (cancelIndex >= 0 && cancelIndex < _buttons.Length)
       this.CancelButton = _buttons[cancelIndex];
   }
+
+  /// <summary>A 96-dpi design length in device pixels at <paramref name="scale"/>.</summary>
+  private static int Scale(int value, double scale) => (int)Math.Round(value * scale);
 
   /// <summary>Word-wraps <paramref name="text"/> to <paramref name="maxWidth"/>, honoring any explicit
   /// newlines, so a long message grows in height rather than off the screen's edge.</summary>
