@@ -75,7 +75,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
         0,
         ClassName,
         string.Empty,
-        NativeMethods.WS_OVERLAPPEDWINDOW,
+        NativeMethods.WS_OVERLAPPEDWINDOW | NativeMethods.WS_CLIPCHILDREN, // erasing must not wipe the children (#137)
         NativeMethods.CW_USEDEFAULT,
         NativeMethods.CW_USEDEFAULT,
         NativeMethods.CW_USEDEFAULT,
@@ -209,6 +209,12 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   }
 
   /// <inheritdoc/>
+  public void SetOwner(IWindowPeer? owner)
+      // For a top-level window GWLP_HWNDPARENT is the owner, not a parent: it keeps this window above
+      // the owner and minimizes it along with it.
+      => NativeMethods.SetWindowLongPtrW(Handle, NativeMethods.GWLP_HWNDPARENT, (owner as WindowPeer)?.Handle ?? 0);
+
+  /// <inheritdoc/>
   public void SetTopMost(bool topMost) {
     if (Handle == 0)
       return;
@@ -269,7 +275,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
     // The frame changes thickness with the style, so the outer size is re-derived from the client size
     // the window has now: changing the border keeps the client area, as it does in Windows Forms.
     var client = this.ClientSize();
-    NativeMethods.SetWindowLongPtrW(Handle, NativeMethods.GWL_STYLE, (nint)(style | visible));
+    NativeMethods.SetWindowLongPtrW(Handle, NativeMethods.GWL_STYLE, (nint)(style | visible | NativeMethods.WS_CLIPCHILDREN));
     NativeMethods.SetWindowLongPtrW(Handle, NativeMethods.GWL_EXSTYLE, (nint)exStyle);
     var outer = Win32FrameInsets.Measure(Handle).ToOuter(client);
     var keepSize = client.IsEmpty || _windowState != FormWindowState.Normal;

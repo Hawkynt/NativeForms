@@ -77,6 +77,11 @@ internal static partial class NativeMethods {
   [LibraryImport("user32.dll")]
   internal static partial nint GetCapture();
 
+  /// <summary>Whether a window and all its ancestors have <c>WS_VISIBLE</c>.</summary>
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool IsWindowVisible(nint hWnd);
+
   /// <summary>Retrieves a window's client rectangle (its top-left is always 0,0).</summary>
   [LibraryImport("user32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]

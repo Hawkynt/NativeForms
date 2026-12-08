@@ -627,6 +627,14 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
     this.Calls.Add($"topMost={topMost}");
   }
 
+  /// <summary>The owner the last <see cref="SetOwner"/> handed over.</summary>
+  public IWindowPeer? LastOwner { get; private set; }
+
+  public void SetOwner(IWindowPeer? owner) {
+    this.LastOwner = owner;
+    this.Calls.Add(owner is null ? "owner=none" : "owner=set");
+  }
+
   public bool QuitsOnClose { get; private set; } = true;
 
   public void SetQuitsOnClose(bool quits) {

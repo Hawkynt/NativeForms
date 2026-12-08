@@ -45,6 +45,23 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
   /// <inheritdoc/>
   public Action<Point>? OutsidePointerMove { get; set; }
 
+  /// <summary>
+  /// Set by <see cref="ExpectGrabHandoff"/>: the next capture loss is a child popup of the same
+  /// cascade taking the capture, not a dismissal. Spent by that one loss.
+  /// </summary>
+  private bool _expectHandoff;
+
+  /// <inheritdoc/>
+  public void ExpectGrabHandoff() => _expectHandoff = true;
+
+  /// <inheritdoc/>
+  public void Regrab() {
+    if (!this._shown || !this.LightDismiss || this.Handle == 0 || NativeMethods.GetCapture() == this.Handle)
+      return;
+
+    NativeMethods.SetCapture(this.Handle);
+  }
+
   /// <inheritdoc/>
   /// <inheritdoc/>
   public void Resize(Size size) {
@@ -96,6 +113,7 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
     // Drop the shown flag first: releasing capture posts WM_CAPTURECHANGED, which must not
     // re-enter dismissal for a surface that is already going away.
     this._shown = false;
+    this._expectHandoff = false;
     if (this.Handle == 0)
       return;
 
@@ -141,9 +159,18 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
         return true;
 
       case NativeMethods.WM_CAPTURECHANGED:
-        // Another window took the mouse capture that keeps light dismiss armed.
-        if (lParam != this.Handle)
-          this.Dismiss();
+        // Another window took the mouse capture that keeps light dismiss armed. When that window is
+        // a submenu this surface just opened, the loss is the cascade's handoff: stay on screen, the
+        // deepest level now catches outside clicks and gives the capture back when it closes.
+        if (lParam == this.Handle)
+          return false;
+
+        if (_expectHandoff) {
+          _expectHandoff = false;
+          return false;
+        }
+
+        this.Dismiss();
         return false;
 
       case NativeMethods.WM_KILLFOCUS:

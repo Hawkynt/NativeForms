@@ -50,7 +50,7 @@ A pane's location is a `DockState`, with the clung-to edge carried separately by
 | `Hidden` | Owned but shown nowhere — no caption, no tab, no strip. Its peer is vetoed, so it costs nothing. |
 | `Docked` | Pinned to an edge, sharing a tab well with any siblings on the same edge, split from the rest by a draggable splitter. |
 | `Document` | In the central document tab well — the editor area several documents share. |
-| `Floating` | In its own top-level window, draggable and independent of the panel. Closing the window re-docks the pane. |
+| `Floating` | In its own top-level window, draggable and independent of the panel, owned by the panel's form so it stays above it. Closing the window re-docks the pane. |
 | `AutoHide` | Collapsed to a labelled strip on its edge; hovering or clicking the strip flies the pane out over the content, and it collapses again on an outside click or `Esc`. |
 
 Assigning `DockContent.DockState` (or calling `Close`/`Float`/`ToggleAutoHide`/`Activate`) routes

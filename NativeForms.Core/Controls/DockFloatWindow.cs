@@ -17,6 +17,10 @@ internal sealed class DockFloatWindow : Form {
     this.Text = content.Title;
     this.StartPosition = FormStartPosition.Manual;
 
+    // Owned by the form holding the panel, so the pane stays above the main window instead of
+    // vanishing behind it whenever the main window is clicked — as Visual Studio's float windows do.
+    this.Owner = owner.FindForm();
+
     // Pull the pane out of the panel and let it fill the window. Controls.Remove clears the parent
     // and tears down the peer tree; the pane re-realizes as a child of this form.
     if (ReferenceEquals(content.Parent, owner))

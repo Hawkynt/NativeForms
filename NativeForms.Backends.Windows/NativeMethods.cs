@@ -43,6 +43,12 @@ internal static partial class NativeMethods {
   /// <summary>The window is initially visible.</summary>
   internal const uint WS_VISIBLE = 0x10000000;
 
+  /// <summary>Painting the window leaves its child windows' areas alone.</summary>
+  internal const uint WS_CLIPCHILDREN = 0x02000000;
+
+  /// <summary>A child window does not paint over the siblings above it in the z-order.</summary>
+  internal const uint WS_CLIPSIBLINGS = 0x04000000;
+
   /// <summary>The control can receive keyboard focus via Tab.</summary>
   internal const uint WS_TABSTOP = 0x00010000;
 
