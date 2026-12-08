@@ -59,6 +59,9 @@ public enum ThemePart {
 
   /// <summary>A progress bar's filled part.</summary>
   ProgressFill,
+
+  /// <summary>The close button on a document tab; <see cref="ThemePartState.Hot"/> while the pointer is over it.</summary>
+  TabCloseButton,
 }
 
 /// <summary>The interaction and value state a <see cref="ThemePart"/> is drawn in; flags combine.</summary>

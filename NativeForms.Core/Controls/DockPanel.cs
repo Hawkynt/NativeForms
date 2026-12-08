@@ -79,6 +79,17 @@ public partial class DockPanel : OwnerDrawnControl {
   /// <summary>Raised after <see cref="ActiveContent"/> changes.</summary>
   public event EventHandler? ActiveContentChanged;
 
+  /// <summary>
+  /// Raised before a pane closes, whichever way it is closed: a tab's ×, a middle click on a tab, the
+  /// caption's close button, Ctrl+F4, <see cref="Close"/> or <see cref="DockContent.Close"/>. Set
+  /// <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> to keep it — to ask "save changes?".
+  /// The pane's own <see cref="DockContent.CloseRequested"/> is asked first.
+  /// </summary>
+  public event EventHandler<DockContentClosingEventArgs>? ContentClosing;
+
+  /// <summary>Raised after a pane has closed and left the panel.</summary>
+  public event EventHandler<DockContentEventArgs>? ContentClosed;
+
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
@@ -146,6 +157,34 @@ public partial class DockPanel : OwnerDrawnControl {
     this.SetContentState(content, DockState.Document);
   }
 
+  /// <summary>
+  /// Closes a pane the way its close button does: <see cref="DockContent.CloseRequested"/> and
+  /// <see cref="ContentClosing"/> may veto it, and <see cref="ContentClosed"/> follows.
+  /// </summary>
+  /// <returns><see langword="true"/> when the pane closed; <see langword="false"/> when it does not
+  /// allow closing (<see cref="DockContent.AllowClose"/>), a handler kept it, or it is not this panel's.</returns>
+  public bool Close(DockContent content) {
+    ArgumentNullException.ThrowIfNull(content);
+    return content.AllowClose && this.CloseContent(content);
+  }
+
+  /// <summary>The pane whose document tab is at <paramref name="point"/> (client coordinates), or
+  /// <see langword="null"/> where there is no tab.</summary>
+  public DockContent? TabAt(Point point)
+      => this.GroupAt(point) is { } group && this.TabIndexAt(group, point) is var i and >= 0 ? group.Contents[i] : null;
+
+  /// <summary>The client rectangle of <paramref name="content"/>'s tab, or <see langword="null"/> when it
+  /// has none on screen — a lone pane in its group shows no tab strip, and an auto-hidden, floating or
+  /// closed pane none in this panel.</summary>
+  public Rectangle? TabBounds(DockContent content) {
+    ArgumentNullException.ThrowIfNull(content);
+    if (!ReferenceEquals(content.DockPanel, this) || this.FindGroup(content) is not { } group)
+      return null;
+
+    var cell = this.TabCell(group, group.Contents.IndexOf(content));
+    return cell.IsEmpty ? null : cell;
+  }
+
   /// <summary>Re-docks a docked or auto-hidden pane to a different edge.</summary>
   internal void ReDockToEdge(DockContent content, DockEdge edge) {
     content.SetEdgeInternal(edge);
@@ -207,12 +246,19 @@ public partial class DockPanel : OwnerDrawnControl {
     this.CommitLayout();
   }
 
-  /// <summary>Closes a pane after its vetoable <see cref="DockContent.CloseRequested"/> pipeline.</summary>
-  internal void CloseContent(DockContent content) {
+  /// <summary>Closes a pane after its vetoable <see cref="DockContent.CloseRequested"/> and
+  /// <see cref="ContentClosing"/> pipeline; every close path ends here.</summary>
+  internal bool CloseContent(DockContent content) {
     if (_contents is null || !_contents.Contains(content))
-      return;
+      return false;
     if (!content.RequestClose())
-      return;
+      return false;
+    if (this.ContentClosing is { } closing) {
+      var args = new DockContentClosingEventArgs(content);
+      closing(this, args);
+      if (args.Cancel)
+        return false;
+    }
 
     this.DetachFromCurrent(content);
     _contents.Remove(content);
@@ -225,6 +271,8 @@ public partial class DockPanel : OwnerDrawnControl {
     if (wasActive)
       this.SetActive(this.FirstTreeContent());
     this.CommitLayout();
+    this.ContentClosed?.Invoke(this, new DockContentEventArgs(content));
+    return true;
   }
 
   /// <summary>Brings a pane to the front of its tab group and gives it the active caption.</summary>

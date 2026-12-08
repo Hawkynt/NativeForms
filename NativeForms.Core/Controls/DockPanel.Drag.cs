@@ -34,6 +34,7 @@ public partial class DockPanel {
   private CaptionButton _hotButtonKind;
   private DockTabGroupNode? _hotTabGroup;
   private int _hotTabIndex = -1;
+  private bool _hotTabClose;
   private DockContent? _hotAutoHide;
 
   // Hover predicates the painter reads.
@@ -42,6 +43,12 @@ public partial class DockPanel {
 
   private bool HotTab(DockTabGroupNode g, int i) => ReferenceEquals(_hotTabGroup, g) && _hotTabIndex == i;
 
+  private bool HotTabClose(DockTabGroupNode g, int i) => _hotTabClose && this.HotTab(g, i);
+
+  /// <summary>Whether <paramref name="pt"/> is on the close button of tab <paramref name="index"/>.</summary>
+  private bool IsOnTabClose(DockTabGroupNode group, int index, Point pt)
+      => group.Contents[index].AllowClose && TabCloseRect(this.TabCell(group, index)).Contains(pt);
+
   private bool HotAutoHide(DockContent p) => ReferenceEquals(_hotAutoHide, p);
 
   // --- Mouse ------------------------------------------------------------------------------------
@@ -49,10 +56,16 @@ public partial class DockPanel {
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
     this.Focus();
+    var pt = e.Location;
+    if (e.Button == MouseButtons.Middle) {
+      // A middle click anywhere on a tab closes it, as in browsers and Visual Studio.
+      if (_mode == Mode.None && this.TabAt(pt) is { AllowClose: true } middle)
+        this.Close(middle);
+      return;
+    }
+
     if (e.Button != MouseButtons.Left)
       return;
-
-    var pt = e.Location;
 
     // A click on the chrome outside the open fly-out dismisses it (its own tab toggles instead).
     if (_flyout is { } && !ReferenceEquals(this.AutoHideTabAt(pt), _flyout))
@@ -88,6 +101,11 @@ public partial class DockPanel {
       var tab = this.TabIndexAt(group, pt);
       if (tab >= 0) {
         var pane = group.Contents[tab];
+        if (this.IsOnTabClose(group, tab, pt)) {
+          this.Close(pane);
+          return;
+        }
+
         this.ActivateContent(pane);
         this.BeginMaybeDrag(pane, pt);
       }
@@ -145,13 +163,14 @@ public partial class DockPanel {
     _hotButtonKind = CaptionButton.None;
     _hotTabGroup = null;
     _hotTabIndex = -1;
+    _hotTabClose = false;
     _hotAutoHide = null;
     this.Invalidate();
   }
 
   /// <inheritdoc/>
   protected override bool IsInputKey(Keys keyData)
-      => keyData is Keys.Escape || (keyData & Keys.KeyCode) == Keys.Tab && (keyData & Keys.Control) != 0;
+      => keyData is Keys.Escape || (keyData & Keys.KeyCode) is Keys.Tab or Keys.F4 && (keyData & Keys.Control) != 0;
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
@@ -167,6 +186,10 @@ public partial class DockPanel {
         break;
       case Keys.Tab when e.Control:
         this.CycleDocuments(!e.Shift);
+        e.Handled = true;
+        break;
+      case Keys.F4 when e.Control && _active is { DockState: DockState.Document } document:
+        this.Close(document);
         e.Handled = true;
         break;
     }
@@ -197,6 +220,7 @@ public partial class DockPanel {
     var buttonKind = CaptionButton.None;
     DockTabGroupNode? tabGroup = null;
     var tabIndex = -1;
+    var tabClose = false;
 
     if (this.GroupAt(pt) is { Active: { } active } group) {
       buttonKind = this.CaptionButtonAt(group, active, pt);
@@ -204,20 +228,23 @@ public partial class DockPanel {
         buttonGroup = group;
       else {
         tabIndex = this.TabIndexAt(group, pt);
-        if (tabIndex >= 0)
+        if (tabIndex >= 0) {
           tabGroup = group;
+          tabClose = this.IsOnTabClose(group, tabIndex, pt);
+        }
       }
     }
 
     var autoHide = this.AutoHideTabAt(pt);
 
     if (!ReferenceEquals(buttonGroup, _hotButtonGroup) || buttonKind != _hotButtonKind
-        || !ReferenceEquals(tabGroup, _hotTabGroup) || tabIndex != _hotTabIndex
+        || !ReferenceEquals(tabGroup, _hotTabGroup) || tabIndex != _hotTabIndex || tabClose != _hotTabClose
         || !ReferenceEquals(autoHide, _hotAutoHide)) {
       _hotButtonGroup = buttonGroup;
       _hotButtonKind = buttonKind;
       _hotTabGroup = tabGroup;
       _hotTabIndex = tabIndex;
+      _hotTabClose = tabClose;
       _hotAutoHide = autoHide;
       this.Invalidate();
     }
