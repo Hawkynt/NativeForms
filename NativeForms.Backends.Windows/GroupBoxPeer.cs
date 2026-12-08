@@ -18,6 +18,9 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// </remarks>
 internal sealed class GroupBoxPeer : Win32CanvasPeer, IGroupBoxPeer {
   private nint _frame;
+
+  /// <summary>The stock <c>BS_GROUPBOX</c> window drawn under the hosted children.</summary>
+  internal nint FrameHandle => _frame;
   private Size _size;
 
   /// <summary>A container is not a tab stop; the frame it hosts takes no focus either.</summary>
@@ -49,7 +52,7 @@ internal sealed class GroupBoxPeer : Win32CanvasPeer, IGroupBoxPeer {
         0,
         "BUTTON",
         _text,
-        NativeMethods.WS_CHILD | NativeMethods.WS_VISIBLE | NativeMethods.BS_GROUPBOX,
+        NativeMethods.WS_CHILD | NativeMethods.WS_VISIBLE | NativeMethods.WS_CLIPSIBLINGS | NativeMethods.BS_GROUPBOX, // never over the children above it
         0,
         0,
         _size.Width,

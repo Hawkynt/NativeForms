@@ -52,7 +52,9 @@ internal abstract class Win32ChildPeer : Win32ControlPeer {
     _parent = parent;
     _controlId = controlId;
 
-    var style = NativeMethods.WS_CHILD | NativeMethods.WS_VISIBLE | ExtraStyle;
+    // WS_CLIPSIBLINGS: an overlapping sibling above this one (a fly-out over a docked pane) is not
+    // painted over, so what is seen on top is what the clicks reach (#138).
+    var style = NativeMethods.WS_CHILD | NativeMethods.WS_VISIBLE | NativeMethods.WS_CLIPSIBLINGS | ExtraStyle;
     Handle = NativeMethods.CreateWindowExW(
         0,
         WindowClass,
