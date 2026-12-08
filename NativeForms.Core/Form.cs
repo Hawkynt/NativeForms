@@ -28,8 +28,39 @@ public class Form : Control {
   private int _iconHeight;
   private CloseReason _closeReason;
 
-  /// <summary>The realized native window peer, or <see langword="null"/> before realization.</summary>
-  internal IWindowPeer? WindowPeer => _window;
+  /// <summary>The forms whose native window is open, so a peer can be mapped back to its form; null until the first one.</summary>
+  private static List<Form>? _openWindows;
+
+  /// <summary>
+  /// The form's native window peer, or <see langword="null"/> before the form is shown. A backend that
+  /// is handed a window peer as an owner (a message box, a common dialog) maps it back to the form
+  /// with <see cref="FromWindowPeer"/>.
+  /// </summary>
+  public IWindowPeer? WindowPeer => _window;
+
+  /// <summary>
+  /// The open form whose native window is <paramref name="peer"/>, or <see langword="null"/> for
+  /// <see langword="null"/>, a window no form owns, or the window of a form that has closed.
+  /// </summary>
+  public static Form? FromWindowPeer(IWindowPeer? peer) {
+    if (peer is null || _openWindows is not { } forms)
+      return null;
+
+    foreach (var form in forms)
+      if (ReferenceEquals(form._window, peer))
+        return form;
+
+    return null;
+  }
+
+  private void TrackOpenWindow(bool open) {
+    if (open) {
+      var forms = _openWindows ??= [];
+      if (!forms.Contains(this))
+        forms.Add(this);
+    } else
+      _openWindows?.Remove(this);
+  }
 
   /// <summary>
   /// Whether closing this form quits the application's message loop. A single-window program leaves
@@ -613,6 +644,7 @@ public class Form : Control {
       return;
 
     _window = window;
+    this.TrackOpenWindow(true);
     ExternalDropBridge.Attach(window, this);
     window.SetQuitsOnClose(this.QuitsOnLoopClose);
     window.CloseRequested += this.OnPeerCloseRequested;
@@ -643,6 +675,7 @@ public class Form : Control {
     window.Closed -= this.OnPeerClosed;
     window.BoundsChangedByUser -= this.OnPeerBoundsChanged;
     window.WindowStateChanged -= this.OnPeerWindowStateChanged;
+    this.TrackOpenWindow(false);
     _window = null;
     _activeControl = null;
   }
@@ -887,7 +920,10 @@ public class Form : Control {
   }
 
   /// <summary>Forwards the peer's close notification to <see cref="OnFormClosed"/>.</summary>
-  private void OnPeerClosed(object? sender, EventArgs e) => this.OnFormClosed(EventArgs.Empty);
+  private void OnPeerClosed(object? sender, EventArgs e) {
+    this.TrackOpenWindow(false);
+    this.OnFormClosed(EventArgs.Empty);
+  }
 
   /// <summary>
   /// Adopts bounds the native window reports (a user resize or move) without echoing them back;
