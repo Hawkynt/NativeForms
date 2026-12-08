@@ -48,6 +48,23 @@ public enum MessageBoxIcon {
 /// (UI) thread, so it must be invoked from inside <see cref="Application.Run(Form)"/>.
 /// </summary>
 public static class MessageBox {
+  /// <summary>
+  /// Whether the standard-button overloads show the toolkit's themed, owner-drawn box instead of the
+  /// platform's. <see langword="null"/> (the default) decides by the theme: the owner-drawn box under a
+  /// dark theme, which the platform box would ignore, and the platform box otherwise (and always in
+  /// high contrast, which the platform honours best). <see langword="true"/>/<see langword="false"/>
+  /// force the choice.
+  /// </summary>
+  public static bool? UseOwnerDrawn { get; set; }
+
+  /// <summary>
+  /// Supplies the caption of each standard button (<see cref="DialogResult.OK"/>, <c>Cancel</c>,
+  /// <c>Yes</c>, <c>No</c>, <c>Abort</c>, <c>Retry</c>, <c>Ignore</c>) in the owner-drawn box, for
+  /// localisation; an <c>&amp;</c> marks its mnemonic. <see langword="null"/>, or a null or empty answer,
+  /// keeps the English caption. The platform box always uses the platform's own captions.
+  /// </summary>
+  public static Func<DialogResult, string>? ButtonCaptions { get; set; }
+
   /// <summary>Shows <paramref name="text"/> with an OK button and no caption or icon.</summary>
   public static DialogResult Show(string text)
       => Show(text, string.Empty);
@@ -90,9 +107,20 @@ public static class MessageBox {
   internal static DialogResult Show(IPlatformBackend backend, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
       => Show(backend, null, text, caption, buttons, icon);
 
-  /// <summary>The single funnel every native overload ends in: resolve the owner's window peer and forward.</summary>
+  /// <summary>The single funnel every standard overload ends in: the themed box when it is chosen
+  /// (<see cref="UseOwnerDrawn"/>), otherwise the platform's, owned by the owner's window peer.</summary>
   internal static DialogResult Show(IPlatformBackend backend, Form? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
-      => backend.ShowMessageBox(text ?? string.Empty, caption ?? string.Empty, buttons, icon, owner?.WindowPeer);
+      => DrawsItself(backend.Theme)
+          ? ShowOwnerDrawn(backend, owner, text, caption, buttons, icon, null)
+          : backend.ShowMessageBox(text ?? string.Empty, caption ?? string.Empty, buttons, icon, owner?.WindowPeer);
+
+  /// <summary>Whether the standard overloads draw the box themselves under <paramref name="theme"/>.</summary>
+  private static bool DrawsItself(ITheme theme)
+      => UseOwnerDrawn ?? (!theme.IsHighContrast && IsDark(theme.WindowBackground));
+
+  /// <summary>Whether a background reads as dark: its relative luminance is below half.</summary>
+  private static bool IsDark(System.Drawing.Color color)
+      => ((0.2126 * color.R) + (0.7152 * color.G) + (0.0722 * color.B)) < 127.5;
 
   // --- Custom icon and custom buttons (owner-drawn) ---------------------------------------------
   // The native dialog cannot show an arbitrary image (let alone an animated one) or arbitrary button
@@ -151,16 +179,35 @@ public static class MessageBox {
     return form.ClickedIndex;
   }
 
-  /// <summary>The labels, results and default/cancel indices for a standard button set.</summary>
-  private static (string[] Labels, DialogResult[] Results, int Default, int Cancel) StandardButtons(MessageBoxButtons buttons)
-      => buttons switch {
-        MessageBoxButtons.OKCancel => (["OK", "Cancel"], [DialogResult.OK, DialogResult.Cancel], 0, 1),
-        MessageBoxButtons.AbortRetryIgnore => (["Abort", "Retry", "Ignore"], [DialogResult.Abort, DialogResult.Retry, DialogResult.Ignore], 1, -1),
-        MessageBoxButtons.YesNoCancel => (["Yes", "No", "Cancel"], [DialogResult.Yes, DialogResult.No, DialogResult.Cancel], 0, 2),
-        MessageBoxButtons.YesNo => (["Yes", "No"], [DialogResult.Yes, DialogResult.No], 0, -1),
-        MessageBoxButtons.RetryCancel => (["Retry", "Cancel"], [DialogResult.Retry, DialogResult.Cancel], 0, 1),
-        _ => (["OK"], [DialogResult.OK], 0, 0),
-      };
+  /// <summary>The captions, results and default/cancel indices for a standard button set.</summary>
+  private static (string[] Labels, DialogResult[] Results, int Default, int Cancel) StandardButtons(MessageBoxButtons buttons) {
+    var (results, defaultIndex, cancelIndex) = buttons switch {
+      MessageBoxButtons.OKCancel => (new[] { DialogResult.OK, DialogResult.Cancel }, 0, 1),
+      MessageBoxButtons.AbortRetryIgnore => ([DialogResult.Abort, DialogResult.Retry, DialogResult.Ignore], 1, -1),
+      MessageBoxButtons.YesNoCancel => ([DialogResult.Yes, DialogResult.No, DialogResult.Cancel], 0, 2),
+      MessageBoxButtons.YesNo => ([DialogResult.Yes, DialogResult.No], 0, -1),
+      MessageBoxButtons.RetryCancel => ([DialogResult.Retry, DialogResult.Cancel], 0, 1),
+      _ => ([DialogResult.OK], 0, 0),
+    };
+
+    var labels = new string[results.Length];
+    for (var i = 0; i < results.Length; ++i)
+      labels[i] = ButtonCaptions?.Invoke(results[i]) is { Length: > 0 } localised ? localised : EnglishCaption(results[i]);
+
+    return (labels, results, defaultIndex, cancelIndex);
+  }
+
+  /// <summary>The English caption of a standard button: spelled out, since an enum's name is not kept under trimming.</summary>
+  private static string EnglishCaption(DialogResult result) => result switch {
+    DialogResult.OK => "OK",
+    DialogResult.Cancel => "Cancel",
+    DialogResult.Abort => "Abort",
+    DialogResult.Retry => "Retry",
+    DialogResult.Ignore => "Ignore",
+    DialogResult.Yes => "Yes",
+    DialogResult.No => "No",
+    _ => string.Empty,
+  };
 
   /// <summary>Test seam: configure the freshly-built owner-drawn dialog (for example to script a
   /// button click through the backend's modal action) before it runs modally.</summary>

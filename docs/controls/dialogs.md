@@ -29,6 +29,8 @@ The verdict a dialog returns. The numeric values match both `System.Windows.Form
 
 The owner-drawn box (custom button labels or a custom icon image) lays out at the display's scale: its paddings, icon, button height and text column are 96-dpi design units multiplied by `GetDpiScale()`, so nothing is cut off at 150 %. Its message is shown as written; an `&` in it is text, not a mnemonic, while button captions keep theirs.
 
+The standard overloads can show the toolkit's themed, owner-drawn box instead: `MessageBox.UseOwnerDrawn` (`bool?`) forces it on or off. Left `null`, the default, it is used under a dark theme (the platform box would show light) and not in high contrast. `MessageBox.ButtonCaptions` (`Func<DialogResult, string>?`) localises the owner-drawn box's standard buttons; `&` marks a mnemonic, and a null or empty answer keeps the English caption. The default and cancel buttons and the returned `DialogResult` match the platform box (`MessageBoxThemedTests`).
+
 ## File dialogs
 
 `OpenFileDialog` and `SaveFileDialog` share the `FileDialog` base:
