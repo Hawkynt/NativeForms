@@ -983,9 +983,10 @@ strategy (may differ per platform; note exceptions inline).
         with Finder or Mail
 - [x] `ImageDecoder`: pure-managed multi-format decode into a frame model (`DecodedImage`/`ImageFrame`,
       ARGB + per-frame delay + loop count) via a magic-byte `Decode` dispatcher — PNG (8-bit, all
-      filters, non-interlaced), BMP (8/24/32-bit BI_RGB), JPEG (baseline + progressive DCT, any
+      filters, non-interlaced), BMP (OS/2 core to V5 headers; 1/4/8/16/24/32 bpp; BI_RGB,
+      BI_BITFIELDS incl. alpha, RLE4/RLE8 (#139)), JPEG (baseline + progressive DCT, any
       sampling, restart intervals), PCX (8-bit palette / 24-bit planes),
-      ICO/CUR (PNG/32-bit/24-bit+mask entries), animated GIF (LZW, disposal/transparency, NETSCAPE
+      ICO/CUR (PNG, 32-bit, and 1/4/8/16/24-bit + AND-mask entries), animated GIF (LZW, disposal/transparency, NETSCAPE
       loop) and ANI (RIFF/ACON icon frames + rate/seq) — with `ImageList.AddPng`/`AddIco`
       (nearest-neighbor resample); the encoders live only in the test project
 - [x] `AnimatedImage` + `AnimationClock`: an animated image picks its frame as a pure function of

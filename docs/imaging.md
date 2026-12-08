@@ -11,11 +11,11 @@ leading bytes and returns a `DecodedImage` (one frame for the stills, several fo
 | Format | Support |
 |---|---|
 | **PNG** | 8-bit-per-channel, non-interlaced: grayscale, grayscale+alpha, RGB, RGBA, palette; all five scanline filters. (16-bit, interlaced and `tRNS` palette transparency are not decoded.) |
-| **BMP** | Uncompressed `BI_RGB` at 8-bit (palette), 24-bit and 32-bit; bottom-up or top-down. |
+| **BMP** | OS/2 `BITMAPCOREHEADER`, `BITMAPINFOHEADER` and the V2–V5 headers. 1, 4 and 8 bpp palettes (`biClrUsed = 0` means 2^bpp entries); 16 bpp (5-5-5 under `BI_RGB`, any masks under `BI_BITFIELDS`); 24 bpp; 32 bpp (opaque under `BI_RGB`, bit fields with an optional alpha mask). `BI_RLE8` and `BI_RLE4`, whose skipped pixels are transparent, as GDI leaves them. Bottom-up or top-down. Embedded JPEG/PNG (`BI_JPEG`/`BI_PNG`) is rejected; malformed or truncated input throws `FormatException`. |
 | **JPEG** | Baseline and progressive DCT at 8-bit precision, grayscale or three components, any sampling factors (4:4:4, 4:2:2, 4:2:0, …), restart intervals, and Adobe's untransformed-RGB flag. Chroma is upsampled by sample replication. (Arithmetic coding, the lossless and hierarchical modes, 12-bit samples and four-component CMYK/YCCK are refused by name rather than approximated.) |
 | **PCX** | RLE, 8-bit indexed (VGA trailer palette) or 24-bit (three 8-bit planes). |
 | **GIF** (87a/89a) | LZW image data composited onto the logical screen, per-frame delay, disposal and transparency, and the NETSCAPE loop count → a multi-frame animation. |
-| **ICO** | Directory of embedded PNG or classic `BI_RGB` bitmap entries (32-bit BGRA, or 24-bit BGR + 1-bit AND mask); the best-fit size is chosen. |
+| **ICO** | Directory of embedded PNG or classic `BI_RGB` bitmap entries (32-bit BGRA, or 1/4/8/16/24-bit pixels + 1-bit AND mask); the best-fit size is chosen. |
 | **CUR** | An ICO with directory type 2; the hotspot is read from the entry. |
 | **ANI** | RIFF/ACON: the `fram` list of ICO/CUR frames with the `anih` rate and optional `rate`/`seq` chunks; loops forever. |
 
