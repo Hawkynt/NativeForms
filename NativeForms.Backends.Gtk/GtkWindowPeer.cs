@@ -215,6 +215,10 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   public void SetTopMost(bool topMost) => NativeMethods.gtk_window_set_keep_above(_widget, Bool(topMost));
 
   /// <inheritdoc />
+  public void SetOwner(IWindowPeer? owner)
+      => NativeMethods.gtk_window_set_transient_for(_widget, (owner as GtkWindowPeer)?._widget ?? 0);
+
+  /// <inheritdoc />
   public void SetQuitsOnClose(bool quits) => _quitsOnClose = quits;
 
   /// <inheritdoc />

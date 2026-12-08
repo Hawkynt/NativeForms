@@ -590,6 +590,16 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
   internal static partial nint GetWindowLongPtrW(nint hWnd, int nIndex);
 
+  /// <summary><see cref="SetWindowLongPtrW"/> on a top-level window: its owner window.</summary>
+  internal const int GWLP_HWNDPARENT = -8;
+
+  /// <summary><see cref="GetWindow"/>: the window's owner.</summary>
+  internal const uint GW_OWNER = 4;
+
+  /// <summary>A window related to another (owner, first child, next sibling, …).</summary>
+  [LibraryImport("user32.dll")]
+  internal static partial nint GetWindow(nint hWnd, uint uCmd);
+
   /// <summary>Writes a window-style long (see <c>GWL_STYLE</c>).</summary>
   [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
   internal static partial nint SetWindowLongPtrW(nint hWnd, int nIndex, nint dwNewLong);

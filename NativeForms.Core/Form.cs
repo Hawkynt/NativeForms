@@ -208,6 +208,27 @@ public class Form : Control {
     }
   }
 
+  /// <summary>
+  /// The form that owns this one, or <see langword="null"/>. An owned form stays above its owner and is
+  /// minimized with it — a floating tool window, a find dialog. Ownership may change while the form is
+  /// shown; a form cannot own itself, directly or through a chain of owners.
+  /// </summary>
+  /// <exception cref="ArgumentException">The value would make the form own itself.</exception>
+  public Form? Owner {
+    get => field;
+    set {
+      if (ReferenceEquals(field, value))
+        return;
+
+      for (var owner = value; owner is not null; owner = owner.Owner)
+        if (ReferenceEquals(owner, this))
+          throw new ArgumentException("A form cannot own itself, directly or through its owners.", nameof(value));
+
+      field = value;
+      _window?.SetOwner(value?.WindowPeer);
+    }
+  }
+
   /// <summary>Keeps the window above all normal windows.</summary>
   public bool TopMost {
     get => field;
@@ -604,6 +625,9 @@ public class Form : Control {
     window.SetSizeLimits(this.MinimumSize, this.MaximumSize);
     window.SetWindowState(_windowState);
     window.SetTopMost(this.TopMost);
+    if (this.Owner?.WindowPeer is { } ownerWindow)
+      window.SetOwner(ownerWindow);
+
     window.SetOpacity(this.Opacity);
     if (_iconPixels is { } pixels)
       window.SetIcon(_iconWidth, _iconHeight, pixels);

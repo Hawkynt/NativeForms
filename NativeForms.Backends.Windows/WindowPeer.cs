@@ -209,6 +209,12 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   }
 
   /// <inheritdoc/>
+  public void SetOwner(IWindowPeer? owner)
+      // For a top-level window GWLP_HWNDPARENT is the owner, not a parent: it keeps this window above
+      // the owner and minimizes it along with it.
+      => NativeMethods.SetWindowLongPtrW(Handle, NativeMethods.GWLP_HWNDPARENT, (owner as WindowPeer)?.Handle ?? 0);
+
+  /// <inheritdoc/>
   public void SetTopMost(bool topMost) {
     if (Handle == 0)
       return;

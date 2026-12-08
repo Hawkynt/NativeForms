@@ -213,6 +213,13 @@ public interface IWindowPeer : IContainerPeer {
   void SetTopMost(bool topMost);
 
   /// <summary>
+  /// Makes this window owned by <paramref name="owner"/> (or by nothing): an owned window stays above
+  /// its owner and is minimized with it. A no-op on a backend without window ownership.
+  /// </summary>
+  /// <param name="owner">The owning window, or <see langword="null"/> to clear the ownership.</param>
+  void SetOwner(IWindowPeer? owner) { }
+
+  /// <summary>
   /// Whether closing this window should quit the application's message loop. The main window (and a
   /// modal dialog's nested loop) leaves this <see langword="true"/>; a secondary top-level such as a
   /// floating docking pane sets it <see langword="false"/> so the user can close it without ending
