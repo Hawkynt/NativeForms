@@ -367,6 +367,10 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   private void OnPaintMessage(nint hwnd) {
     var hdc = NativeMethods.BeginPaint(hwnd, out var ps);
     try {
+      // The buffer is blitted onto the window, and hosted children are not repainted with it: a blit
+      // across them would wipe them until something else redraws them — the flicker of #137.
+      this.ExcludeHostedChildren(hdc);
+
       var clip = Rectangle.FromLTRB(ps.rcPaint.left, ps.rcPaint.top, ps.rcPaint.right, ps.rcPaint.bottom);
       if (clip.Width <= 0 || clip.Height <= 0)
         return;
@@ -394,6 +398,27 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
       }
     } finally {
       NativeMethods.EndPaint(hwnd, in ps);
+    }
+  }
+
+  /// <summary>
+  /// Removes the rectangles of the visible native windows this surface hosts from <paramref name="hdc"/>'s
+  /// clip — what <c>WS_CLIPCHILDREN</c> would do, except that it spares the helper windows that are no
+  /// hosted peer (the accessibility shadow, a group box's stock frame): those paint nothing of their own
+  /// and need this surface painted underneath them. Allocation-free.
+  /// </summary>
+  internal void ExcludeHostedChildren(nint hdc) {
+    if (this._children is not { Count: > 0 } children)
+      return;
+
+    foreach (var (_, child) in children) {
+      var handle = child.Handle;
+      if (handle == 0 || !NativeMethods.IsWindowVisible(handle) || !NativeMethods.GetWindowRect(handle, out var window))
+        continue;
+
+      var topLeft = new NativeMethods.POINT { x = window.left, y = window.top };
+      NativeMethods.ScreenToClient(this.Handle, ref topLeft);
+      NativeMethods.ExcludeClipRect(hdc, topLeft.x, topLeft.y, topLeft.x + (window.right - window.left), topLeft.y + (window.bottom - window.top));
     }
   }
 

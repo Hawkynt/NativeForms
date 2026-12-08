@@ -707,6 +707,10 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("gdi32.dll")]
   internal static partial int GetDeviceCaps(nint hdc, int index);
 
+  /// <summary>Removes a rectangle from the DC's clipping region.</summary>
+  [LibraryImport("gdi32.dll")]
+  internal static partial int ExcludeClipRect(nint hdc, int left, int top, int right, int bottom);
+
   /// <summary>Moves the DC's viewport origin by an offset (the previous origin is not wanted: pass 0).</summary>
   [LibraryImport("gdi32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]
