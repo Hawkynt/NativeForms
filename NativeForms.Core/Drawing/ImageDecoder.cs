@@ -12,10 +12,12 @@ namespace Hawkynt.NativeForms.Drawing;
 /// <see cref="DeflateStream"/> (header and Adler32 trailer skipped), and chunk CRCs are not
 /// verified — the input is the application's own embedded resource, not hostile data. <c>tRNS</c>
 /// palette transparency and 16-bit channels are not supported.
-/// ICO/CUR — directory parsing plus per-entry decoding of embedded PNGs and classic <c>BI_RGB</c>
-/// bitmaps: 32-bit BGRA (its own alpha channel) and 24-bit BGR with the 1-bit AND mask supplying
+/// ICO/CUR — directory parsing plus per-entry decoding of embedded PNGs and classic bitmaps: 32-bit
+/// BGRA (its own alpha channel), and 1/4/8/16/24-bit entries with the 1-bit AND mask supplying
 /// transparency; a CUR is an ICO with directory type 2.
-/// BMP — uncompressed <c>BI_RGB</c> at 8-bit (palette), 24-bit and 32-bit, bottom-up or top-down.
+/// BMP — OS/2 core to V5 headers; 1/4/8 bpp palettes, 16 bpp (5-5-5 or bit fields), 24 bpp and 32 bpp
+/// (opaque, or bit fields with alpha); <c>BI_RLE8</c>/<c>BI_RLE4</c>; bottom-up or top-down. See
+/// <c>ImageDecoder.Bmp.cs</c>.
 /// JPEG — baseline and progressive DCT at 8-bit precision, grayscale or three components, any
 /// sampling factors, restart intervals; arithmetic, lossless and CMYK files are rejected by name
 /// rather than approximated. See <c>ImageDecoder.Jpeg.cs</c>.
@@ -301,121 +303,6 @@ public static partial class ImageDecoder {
 
     var image = data.Slice(byteOffset, byteCount);
     return image.StartsWith(PngSignature) ? DecodePng(image) : DecodeIcoBitmap(image);
-  }
-
-  /// <summary>Decodes a classic ICO bitmap entry: a <c>BITMAPINFOHEADER</c> followed by the
-  /// bottom-up XOR pixel block and (for 24-bit) the 1-bit AND transparency mask.</summary>
-  private static (int Width, int Height, int[] Argb) DecodeIcoBitmap(ReadOnlySpan<byte> data) {
-    if (data.Length < 40)
-      throw new FormatException("Not an ICO bitmap: the BITMAPINFOHEADER is truncated.");
-
-    var headerSize = BinaryPrimitives.ReadInt32LittleEndian(data);
-    var width = BinaryPrimitives.ReadInt32LittleEndian(data[4..]);
-    var doubleHeight = BinaryPrimitives.ReadInt32LittleEndian(data[8..]);
-    int bitCount = BinaryPrimitives.ReadUInt16LittleEndian(data[14..]);
-    var compression = BinaryPrimitives.ReadInt32LittleEndian(data[16..]);
-
-    var height = doubleHeight / 2; // the header height covers XOR + AND blocks
-    if (headerSize < 40 || width <= 0 || height <= 0)
-      throw new FormatException("Not an ICO bitmap: the header dimensions are invalid.");
-    if (compression != 0)
-      throw new FormatException($"Unsupported ICO bitmap: compression {compression} (only BI_RGB is decoded).");
-    if (bitCount is not (24 or 32))
-      throw new FormatException($"Unsupported ICO bitmap: {bitCount} bpp (only 24- and 32-bit entries are decoded).");
-
-    var bytesPerPixel = bitCount / 8;
-    var xorStride = ((width * bytesPerPixel) + 3) & ~3; // rows pad to 32-bit boundaries
-    var xorStart = headerSize;
-    if (xorStart + (long)xorStride * height > data.Length)
-      throw new FormatException("Not an ICO bitmap: the pixel block overruns the entry.");
-
-    var argb = new int[width * height];
-    for (var y = 0; y < height; ++y) {
-      var row = data.Slice(xorStart + ((height - 1 - y) * xorStride), width * bytesPerPixel); // bottom-up
-      var target = y * width;
-      for (var x = 0; x < width; ++x) {
-        var source = x * bytesPerPixel;
-        argb[target + x] = bitCount == 32
-            ? Argb(row[source + 3], row[source + 2], row[source + 1], row[source])
-            : Argb(0xFF, row[source + 2], row[source + 1], row[source]);
-      }
-    }
-
-    // 24-bit entries carry transparency in the AND mask: a set bit means "transparent here".
-    if (bitCount == 24) {
-      var maskStride = ((width + 31) / 32) * 4; // 1 bpp, rows pad to 32-bit boundaries
-      var maskStart = xorStart + (xorStride * height);
-      if (maskStart + (long)maskStride * height > data.Length)
-        throw new FormatException("Not an ICO bitmap: the AND mask overruns the entry.");
-
-      for (var y = 0; y < height; ++y) {
-        var row = data.Slice(maskStart + ((height - 1 - y) * maskStride), maskStride);
-        var target = y * width;
-        for (var x = 0; x < width; ++x)
-          if ((row[x >> 3] & (0x80 >> (x & 7))) != 0)
-            argb[target + x] = 0;
-      }
-    }
-
-    return (width, height, argb);
-  }
-
-  /// <summary>Decodes an uncompressed (<c>BI_RGB</c>) BMP — 8-bit palette, 24-bit BGR or 32-bit BGRX,
-  /// bottom-up or (negative height) top-down — into row-major 32-bit ARGB.</summary>
-  /// <exception cref="FormatException">The data is not a BMP or uses an unsupported feature.</exception>
-  public static (int Width, int Height, int[] Argb) DecodeBmp(ReadOnlySpan<byte> data) {
-    if (data.Length < 54 || data[0] != 0x42 || data[1] != 0x4D)
-      throw new FormatException("Not a BMP: the file header is missing.");
-
-    var pixelOffset = BinaryPrimitives.ReadInt32LittleEndian(data[10..]);
-    var headerSize = BinaryPrimitives.ReadInt32LittleEndian(data[14..]);
-    var width = BinaryPrimitives.ReadInt32LittleEndian(data[18..]);
-    var rawHeight = BinaryPrimitives.ReadInt32LittleEndian(data[22..]);
-    int bitCount = BinaryPrimitives.ReadUInt16LittleEndian(data[28..]);
-    var compression = BinaryPrimitives.ReadInt32LittleEndian(data[30..]);
-
-    if (headerSize < 40 || width <= 0 || rawHeight == 0)
-      throw new FormatException("Not a BMP: the header dimensions are invalid.");
-    if (compression != 0)
-      throw new FormatException($"Unsupported BMP: compression {compression} (only BI_RGB is decoded).");
-    if (bitCount is not (8 or 24 or 32))
-      throw new FormatException($"Unsupported BMP: {bitCount} bpp (only 8-, 24- and 32-bit BI_RGB is decoded).");
-
-    var topDown = rawHeight < 0;
-    var height = Math.Abs(rawHeight);
-
-    ReadOnlySpan<byte> palette = default;
-    if (bitCount == 8) {
-      var clrUsed = BinaryPrimitives.ReadInt32LittleEndian(data[46..]);
-      var entries = clrUsed > 0 ? clrUsed : 256;
-      var paletteStart = 14 + headerSize;
-      if (paletteStart + (entries * 4) > data.Length)
-        throw new FormatException("Not a BMP: the colour table is truncated.");
-
-      palette = data.Slice(paletteStart, entries * 4); // RGBQUAD: B, G, R, reserved
-    }
-
-    var bytesPerPixel = bitCount / 8;
-    var stride = ((width * bytesPerPixel) + 3) & ~3;
-    if (pixelOffset <= 0 || pixelOffset + ((long)stride * height) > data.Length)
-      throw new FormatException("Not a BMP: the pixel block overruns the file.");
-
-    var argb = new int[width * height];
-    for (var y = 0; y < height; ++y) {
-      var row = data.Slice(pixelOffset + ((topDown ? y : height - 1 - y) * stride), width * bytesPerPixel);
-      var target = y * width;
-      for (var x = 0; x < width; ++x) {
-        if (bitCount == 8) {
-          var entry = row[x] * 4;
-          argb[target + x] = entry + 2 < palette.Length ? Argb(0xFF, palette[entry + 2], palette[entry + 1], palette[entry]) : 0;
-        } else {
-          var source = x * bytesPerPixel; // BI_RGB 32-bit's 4th byte is unused, so treat both as opaque BGR
-          argb[target + x] = Argb(0xFF, row[source + 2], row[source + 1], row[source]);
-        }
-      }
-    }
-
-    return (width, height, argb);
   }
 
   /// <summary>Decodes an RLE PCX — 8-bit palette (one plane, VGA trailer palette) or 24-bit (three
