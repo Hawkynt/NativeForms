@@ -281,6 +281,8 @@ are no longer overpainted by the window below them, which used to show one windo
 went to another. Floating dock panes are owned by their form, so clicking the form no longer sends
 them behind it.
 
+**Text is measured at the scale it is painted at.** `MeasureText` used the screen DC's `LOGPIXELSY`, which is the system DPI. A per-monitor-aware window paints at its own monitor's DPI, so measurements and painting could disagree, and callers rescaled by hand. It now measures at the DPI `GetDpiScale()` reports, which is the `IPlatformBackend` contract.
+
 ## The macOS backend, specifically
 
 It is genuinely incomplete, and the table above says so rather than leaving you to discover it.

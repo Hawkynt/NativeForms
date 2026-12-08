@@ -119,6 +119,9 @@ public sealed partial class Win32Backend : IPlatformBackend {
   /// window currently being realized or painted; with none, the desktop's own scaling is the best
   /// answer available.
   /// </remarks>
+  /// <summary>The DPI <see cref="MeasureText"/> measures at: the one <see cref="GetDpiScale"/> reports.</summary>
+  internal int MeasureDpi => (int)Math.Round(96 * this.GetDpiScale());
+
   public double GetDpiScale() {
     var window = ActiveWindowForDpi;
     var dpi = window != 0 ? NativeMethods.GetDpiForWindow(window) : 0;
@@ -299,8 +302,9 @@ public sealed partial class Win32Backend : IPlatformBackend {
       return Size.Empty;
 
     try {
-      var dpi = NativeMethods.GetDeviceCaps(hdc, NativeMethods.LOGPIXELSY);
-      return Win32Graphics.MeasureText(hdc, text, font, dpi > 0 ? dpi : 96);
+      // Measured at the DPI GetDpiScale reports, the one the window paints at, not the screen DC's
+      // LOGPIXELSY: that is the system DPI, which a per-monitor-aware process does not paint at.
+      return Win32Graphics.MeasureText(hdc, text, font, this.MeasureDpi);
     } finally {
       NativeMethods.ReleaseDC(0, hdc);
     }

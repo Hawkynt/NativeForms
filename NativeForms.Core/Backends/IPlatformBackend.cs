@@ -163,6 +163,11 @@ public interface IPlatformBackend {
   /// needing a paint surface — the seam auto-sizing controls use before and between paints. Uses the
   /// same native text engine as <see cref="IGraphics.MeasureText"/>, so both agree.
   /// </summary>
+  /// <remarks>
+  /// The size is in device pixels at the scale <see cref="GetDpiScale"/> reports — the scale text is
+  /// drawn at — so a caller lays measured text out in the same units it paints in and never multiplies
+  /// by the scale itself. Layout lengths a caller designs at 96 DPI are what it scales.
+  /// </remarks>
   Size MeasureText(string text, Font font);
 
   /// <summary>
