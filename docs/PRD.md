@@ -386,7 +386,10 @@ strategy (may differ per platform; note exceptions inline).
       (tabbed + splittered), `Floating` panes in real top-level windows (secondary windows no longer
       quit the loop — `IWindowPeer.SetQuitsOnClose`), `AutoHide` edge strips that fly out on hover,
       drag-to-redock with the diamond overlay guides + translucent landing preview (transient overlay
-      surface, allocation-free at rest), `Ctrl+Tab` document switching, caption close/float/pin
+      surface, allocation-free at rest), `Ctrl+Tab` document switching, closable tabs (a × on the active
+      and hovered tab, offered to the platform as `ThemePart.TabCloseButton`; middle click; Ctrl+F4;
+      vetoable `ContentClosing`/`ContentClosed` on every close path; public `Close`/`TabAt`/`TabBounds`
+      (#140)), caption close/float/pin
       buttons, a `DocumentTabStripEdge` (`TabAlignment`) placing the tab strip on any edge — horizontal
       rows on top/bottom, vertical strips on left/right — and reflection-free `SaveLayout`/`LoadLayout`
       round-trip. Floating windows are owned by the panel's form, so they never sink behind it (#138).

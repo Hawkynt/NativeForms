@@ -62,6 +62,8 @@ internal static unsafe class Win32VisualStyles {
   internal static bool Draw(nint hdc, int dpi, ThemePart part, ThemePartState state, Rectangle bounds) {
     if (bounds.Width <= 0 || bounds.Height <= 0)
       return true; // nothing to draw is still drawn
+    if (part == ThemePart.TabCloseButton)
+      return false; // no visual style or classic control draws one: the caller paints it
 
     return IsThemed ? DrawThemed(hdc, dpi, part, state, bounds) : DrawClassic(hdc, part, state, bounds);
   }

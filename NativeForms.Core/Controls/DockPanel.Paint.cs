@@ -8,6 +8,8 @@ public partial class DockPanel {
   private const int _MinVerticalTabWidth = 40;
   private const int _IconGap = 4;
   private const int _CaptionInset = 6;
+  private const int _TabCloseMaxSize = 16;
+  private const int _TabCloseInset = 4;
 
   /// <summary>The caption button kinds, right to left.</summary>
   private enum CaptionButton {
@@ -185,11 +187,60 @@ public partial class DockPanel {
       if (selected)
         g.FillRectangle(theme.Accent, TabAccentRect(cell, edge));
 
-      var text = new Rectangle(cell.X + 6, cell.Y, cell.Width - 12, cell.Height);
+      // The close button shows on the active tab and on the one under the pointer, as in Visual Studio.
+      var pane = group.Contents[i];
+      var glyph = pane.AllowClose && (selected || this.HotTab(group, i)) ? TabCloseRect(cell) : Rectangle.Empty;
+      var textRight = glyph.IsEmpty ? cell.Right - 6 : glyph.X - 2;
+      var text = new Rectangle(cell.X + 6, cell.Y, Math.Max(0, textRight - cell.X - 6), cell.Height);
       g.PushClip(text);
-      g.DrawText(group.Contents[i].Title, theme.DefaultFont, theme.ControlText, text, ContentAlignment.MiddleLeft);
+      g.DrawText(pane.Title, theme.DefaultFont, theme.ControlText, text, ContentAlignment.MiddleLeft);
       g.PopClip();
+
+      if (!glyph.IsEmpty)
+        PaintTabClose(g, theme, glyph, this.HotTabClose(group, i));
     }
+  }
+
+  /// <summary>A tab's close button: the platform's part when it has one, else a cross in the theme's text colour.</summary>
+  private static void PaintTabClose(IGraphics g, ITheme theme, Rectangle box, bool hot) {
+    if (g.DrawThemePart(ThemePart.TabCloseButton, hot ? ThemePartState.Hot : ThemePartState.Normal, box))
+      return;
+
+    if (hot)
+      g.FillRectangle(theme.SelectionBackground, box);
+
+    var m = Math.Max(2, box.Width / 4);
+    g.DrawLine(theme.ControlText, box.Left + m, box.Top + m, box.Right - 1 - m, box.Bottom - 1 - m);
+    g.DrawLine(theme.ControlText, box.Left + m, box.Bottom - 1 - m, box.Right - 1 - m, box.Top + m);
+  }
+
+  /// <summary>The close button's square at the trailing end of a tab cell; empty when the cell is too small to hold it beside some text.</summary>
+  private static Rectangle TabCloseRect(Rectangle cell) {
+    var side = Math.Min(_TabCloseMaxSize, cell.Height - (2 * _TabCloseInset));
+    if (side < 8 || cell.Width < side + (6 * _TabCloseInset))
+      return Rectangle.Empty;
+
+    return new Rectangle(cell.Right - _TabCloseInset - side, cell.Y + ((cell.Height - side) / 2), side, side);
+  }
+
+  /// <summary>Where <paramref name="content"/>'s tab close button is, or empty when it has none.</summary>
+  internal Rectangle TabCloseBounds(DockContent content)
+      => content.AllowClose && this.TabBounds(content) is { } cell ? TabCloseRect(cell) : Rectangle.Empty;
+
+  /// <summary>The <paramref name="index"/>-th tab cell of a group, or empty when the group shows no strip or the tab does not fit on it.</summary>
+  private Rectangle TabCell(DockTabGroupNode group, int index) {
+    var strip = group.TabStripBounds;
+    var count = group.Contents.Count;
+    if (strip.IsEmpty || index < 0 || index >= count)
+      return Rectangle.Empty;
+
+    var vertical = this.DocumentTabStripEdge is TabAlignment.Left or TabAlignment.Right;
+    var cellSize = this.TabCellSize(vertical ? strip.Height : strip.Width, count, vertical);
+    if (cellSize <= 0)
+      return Rectangle.Empty;
+
+    var cell = TabCellRect(strip, index, cellSize, vertical);
+    return (vertical ? cell.Bottom > strip.Bottom : cell.Right > strip.Right) ? Rectangle.Empty : cell;
   }
 
   /// <summary>Outlines one document tab on the three edges facing away from the content it labels, so the
