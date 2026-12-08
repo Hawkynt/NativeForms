@@ -246,7 +246,7 @@ internal sealed class MenuStripTests {
       // The radio bullet of "Radio" (row 3): a 6px filled ellipse centered in the icon column.
       Assert.That(g.Operations, Does.Contain("fillellipse #FF1A1A1A 10,53,6,6"), "radio bullet");
       // The submenu arrow of "More" (row 4, popup width 91): the triangle's leftmost stroke.
-      Assert.That(g.Operations, Does.Contain("line #FF1A1A1A 79,74-79,80"), "submenu arrow");
+      Assert.That(g.Operations, Does.Contain("fill #FF1A1A1A 79,74,1,7"), "submenu arrow");
     });
   }
 

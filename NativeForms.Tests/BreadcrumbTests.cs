@@ -86,7 +86,7 @@ internal sealed class BreadcrumbTests {
       Assert.That(g.DrewText("Home"), Is.True);
       Assert.That(g.DrewText("Docs"), Is.True);
       Assert.That(g.DrewText("Sub"), Is.True);
-      Assert.That(g.Operations.Exists(o => o.StartsWith("line")), Is.True, "chevron separators are painted as glyphs");
+      Assert.That(g.Operations.Exists(o => o.StartsWith("fill ") && o.Split(' ')[2].Split(',') is [_, _, var w, var h] && (w == "1" || h == "1")), Is.True, "chevron separators are painted as glyphs");
     });
   }
 
