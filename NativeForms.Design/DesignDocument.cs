@@ -57,6 +57,15 @@ public sealed partial class DesignDocument {
   public DesignComponent? FindComponent(string name)
     => name == RootName ? this.RootComponent : _components.GetValueOrDefault(name);
 
+  /// <summary>
+  /// Whether <see cref="AddComponent"/> would refuse the name: the form itself, the <c>components</c>
+  /// container, a component, or any other field of the designed type.
+  /// </summary>
+  public bool IsNameInUse(string name) {
+    ArgumentNullException.ThrowIfNull(name);
+    return name == RootName || name == ContainerField || _components.ContainsKey(name) || _fields.Exists(f => !f.Removed && f.Name == name);
+  }
+
   /// <summary>Sets a property, replacing only its value in the file, or inserting the assignment into the component's block.</summary>
   /// <param name="component">The component, or <see cref="RootName"/>.</param>
   /// <param name="property">The property path (<c>Text</c>, <c>FlatAppearance.BorderSize</c>).</param>
@@ -117,7 +126,7 @@ public sealed partial class DesignDocument {
   public DesignComponent AddComponent(string name, string typeName, string? parent) {
     CodeNames.ThrowIfInvalid(name, nameof(name));
     CodeNames.ThrowIfInvalidType(typeName, nameof(typeName));
-    if (name == RootName || name == ContainerField || _components.ContainsKey(name) || _fields.Exists(f => !f.Removed && f.Name == name))
+    if (this.IsNameInUse(name))
       throw new ArgumentException($"'{name}' is already declared.", nameof(name));
     if (parent is not null)
       this.ThrowIfUnknown(parent, nameof(parent));

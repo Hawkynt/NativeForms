@@ -1,10 +1,11 @@
-# Designer: the `.Designer.cs` code model and the design-time catalog
+# Designer: code model, design-time catalog and design surface
 
-> How the visual designer reads a form's `.Designer.cs` and writes it back without losing a byte it did not mean to change, and how it knows the controls it designs without reflection.
+> How the visual designer reads a form's `.Designer.cs` and writes it back without losing a byte it did not mean to change, how it knows the controls it designs without reflection, and how the design surface edits them.
 
-This page covers the first two parts of the designer (epic #115): the code model (#110) and the
-design-time catalog (#111), including [custom controls in the designer](#custom-controls-in-the-designer).
-The design surface, the property grid and the designer app follow in #112–#114.
+This page covers the first three parts of the designer (epic #115): the code model (#110), the
+design-time catalog (#111), including [custom controls in the designer](#custom-controls-in-the-designer),
+and the [design surface](#the-design-surface) (#112). The property grid and the designer app follow in
+#113 and #114.
 
 ## The file convention
 
@@ -167,8 +168,8 @@ those types live in instead, so a designer build can catalogue libraries that di
 themselves. The designer merges catalogs with
 `DesignerCatalog.Combine(ToolkitCatalog.Catalog, GaugeCatalog.Catalog)`, where the first one wins on a
 duplicate type and a simple name that two catalogs share resolves only by its full name. A type the
-designer has no catalog for still round-trips through the code model; the design surface (#112) is to
-show it as a labelled placeholder box.
+designer has no catalog for still round-trips through the code model; the design surface shows it as
+a labelled placeholder box.
 
 Shape what the designer shows with three attributes. They are metadata only, so trimming removes them
 from an app that never builds a catalog:
@@ -211,7 +212,65 @@ accessor lambdas and `typeof` constants, with no `System.Reflection` (a generato
 emitted code for it). Nothing is generated until a class opts in, so an app that never builds a
 catalog pays nothing. The model types are trimmed away when unused, and `Control` gains no fields.
 
+## The design surface
+
+The surface edits a document through the catalog. Every change is a `DesignDocument` command, so the
+file stays the single source of truth:
+
+```csharp
+var history = new DesignHistory(DesignDocument.Parse(text));    // undo/redo over the document
+var surface = new DesignSurface(history, ToolkitCatalog.Catalog);
+var view = new DesignSurfaceView(surface);                       // the control a designer window hosts
+
+surface.Drop("Button", new Point(60, 65));                       // button1, in panel1 when it lies there
+surface.KeyDown(Keys.Right, KeyModifiers.None);                  // button1.Location.X + 1
+surface.Undo();                                                  // and back, byte for byte
+File.WriteAllText(path, history.Document.Write());
+```
+
+The parts, all testable without a display:
+
+| Type | Does |
+|---|---|
+| `DesignHistory` | Runs commands on the document and keeps the file text before and after each one. Undo and redo re-read that text, so they are exact to the byte and replace `Document`. Commands with the same merge key fold into one step. A command that changes nothing records nothing. A command that throws leaves the document as it was. |
+| `DesignScene` | The live picture: real toolkit controls created by the catalog, under a `Panel` standing in for the form's client area (`ClientSize`, else `Size`, else 300×300). The toolkit's Dock/Anchor engine lays them out. Event handlers are never wired, so clicks, focus and timers do nothing. `Visible = false` is not replayed, because the designer shows hidden controls. Values outside the readable subset (a `Font`, opaque code) keep their defaults. Unknown types show as a `DesignPlaceholder`. Components without a parent are listed in `Tray`. Hit-testing, bounds and drop containers work in surface coordinates, with the origin at the form's top-left. |
+| `DesignValueConverter` | Turns a `DesignValue` back into an object: literals, enums (flags and casts included), `Color`/`SystemColors`/`FromArgb`, `Point`/`Size`/`Rectangle`/`Padding`/`…F` and component references. |
+| `DesignSelection` | The selected names. The first is the primary; the form is only ever selected alone. |
+| `DesignGeometry` | The 8 grips (7 px), which grips the dock allows, resize maths with a minimum size, and grid steps. |
+| `SnapEngine` | Pulls moving edges onto sibling and container edges within 4 px and reports the snap lines. |
+| `DesignNames` | The first free `button1`, `button2`, … for a type. |
+| `DesignSurface` | Pointer and key input, drags, drops, deletion, undo and redo. It raises `SceneChanged` and `AdornersChanged`. |
+| `DesignSurfaceView` | The thin host: the live form at `FormOffset`, the adorners as small opaque controls over it (so they draw over native widgets on every backend), and the tray below. It routes the input of every child to the surface. |
+
+The scene is rebuilt from the document after every change. While a drag is in progress, only the live
+controls move. The document is written once, on release.
+
+### Mouse and keyboard
+
+| Input | Effect |
+|---|---|
+| Click | Selects the control under the pointer. On the form's empty area, selects the form. |
+| Shift+click / Ctrl+click | Adds to the selection (as primary) / toggles a control in or out of it. |
+| Drag a control | Moves the selection, one undo step. Docked controls stay. The children of a selected container move with it. The drag starts after 3 px. |
+| Drag the container glyph | Moves a selected container (the square above its top-left corner). |
+| Drag a grip | Resizes. Disabled grips (hollow) would fight the dock: none for `Fill`, only the free edge for an edge dock. The form has its right, bottom and corner grips, and writes `ClientSize` (or `Size` when the file uses only that). |
+| Drag on the form's empty area | Rubber band: selects the form's controls it touches. |
+| Arrows / Ctrl+arrows | Move by 1 px / to the next grid line. A run of presses is one undo step. |
+| Shift+arrows / Ctrl+Shift+arrows | Resize at the right or bottom edge, by 1 px / to the next grid line. |
+| Delete | Removes the selection and its children. |
+| Escape | Cancels a drag in progress, otherwise selects the container of the primary selection. |
+| Ctrl+Z / Ctrl+Y, Ctrl+Shift+Z | Undo / redo. |
+| Toolbox drop | `Drop(type, point)`, or drag a `DesignerTypeInfo` or a type name onto the view. The control gets a unique name and goes into the deepest container under the point: the form, a `Panel` (tab pages, flow and table panels) or a `GroupBox`. It is created with its `Location`, `Name` and `Size` (its own default, or 75×23 when it has none). A non-visual type goes to the tray. |
+
+`LayoutMode` chooses `SnapLines` (the default: edges within `SnapThreshold` px of a sibling's or the
+container's edge snap, and the lines show), `SnapToGrid` (to `GridSize`, 8×8) or `None`. A property that
+opaque code writes cannot be changed. The edit is then refused, and `LastError` says why.
+
 ## Not yet
+
+The surface's Should items (#112): snap lines to text baselines and margin spacing, drops into
+SplitContainer panels and TableLayoutPanel cells, reparenting by drag, z-order commands (which need a
+reorder edit in the code model), cut/copy/paste/duplicate, and drawn grid dots.
 
 Moving content that is not UI out of `.Designer.cs` is the remaining part of #110. That covers foreign
 members, a customized `Dispose`, and `Foreign` statements, which go into

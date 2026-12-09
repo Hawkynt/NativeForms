@@ -1970,8 +1970,34 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [ ] `ShouldSerializeX()` method convention for defaults that are not constants (Should).
 - [ ] `[DesignerIcon]` toolbox icon key (Could; the simple type name for now).
 
-### 17.3 Later parts
+### 17.3 Design surface (`NativeForms.Design`, #112)
 
-- [ ] Design surface (#112).
+- [x] `DesignScene` replays the document onto real toolkit controls through the catalog (literals,
+      enums with flags and casts, colors, geometry, component references); a `Panel` stands in for the
+      form's client area, Dock/Anchor are laid out live, no event is wired, hidden controls still show.
+      Unknown types are labelled placeholder boxes; parentless components go to the tray.
+- [x] Hit-testing (topmost, deepest component; deepest drop container) in surface coordinates.
+- [x] Selection with primary and secondary, Ctrl toggles, Shift adds, the form only alone; rubber band.
+- [x] Move by drag (one undo step, live preview), by arrows (1 px; Ctrl: next grid line; a run is one
+      undo step); docked controls do not move; a selected container's children move with it; the
+      container glyph drags a container.
+- [x] Resize by the 8 grips and Shift+arrows; grips that would fight the dock are disabled; the form
+      resizes at its right and bottom (`ClientSize`, or `Size` when the file uses that).
+- [x] Snap lines to sibling and container edges within 4 px, with the lines reported; optional
+      snap-to-grid mode.
+- [x] Toolbox drop: unique `button1`, `button2`… names, into the form, a panel (tab page, flow/table
+      panel) or a group box, written as `this.panel1.Controls.Add(this.button1);`; non-visual types go to
+      the tray.
+- [x] Every change is a `DesignDocument` command on `DesignHistory`: byte-exact undo/redo, coalesced
+      drags and nudges; refused edits (a property written by opaque code) leave the document untouched.
+- [x] `DesignSurfaceView`: the thin host (live form, opaque adorner controls, tray, input routing).
+- [ ] Snap lines to text baselines and margin spacing (Should).
+- [ ] Drops into SplitContainer panels and TableLayoutPanel cells; reparenting by drag (Should).
+- [ ] Z-order commands (Should; needs a reorder edit in the code model).
+- [ ] Cut, copy, paste and duplicate through the document serializer (Should).
+- [ ] Grid dots drawn on the surface (Could).
+
+### 17.4 Later parts
+
 - [ ] Property grid, events and handler stubs, outline (#113).
 - [ ] Designer app, dotnet tool, IDE launch, item template (#114).
