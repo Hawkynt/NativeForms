@@ -220,6 +220,19 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       backend; real-GDI pixel tests pin both (#82).
 - [x] `DrawEllipse`/`FillEllipse` and `Draw`/`FillRoundedRectangle` (GDI `RoundRect`,
       Cairo arc paths, CoreGraphics `CGContextAddArcToPoint`) — ToggleSwitch pill is one rounded rect.
+- [x] Anti-aliased curves and slants on Win32 (#81): ellipses, rounded rectangles and slanted lines go
+      through the GDI+ flat API (`[LibraryImport]`, `SmoothingModeAntiAlias`, `PixelOffsetModeHalf`), so
+      their edge pixels blend by coverage as on Cairo; rectangles and horizontal/vertical lines stay on
+      GDI, pixel-exact. GDI drawing remains the fallback when GDI+ cannot start. Pinned by
+      `Win32SmoothShapeTests` (blended edges, exact sides, clip and viewport origin honoured).
+- [x] Path primitives (#66): `DrawPolyline`/`DrawPolygon`/`FillPolygon` over `ReadOnlySpan<Point>`
+      (nonzero winding), `DrawBezier`, and `DashStyle` (`Dash`, `Dot`, `DashDot`, `DashDotDot`, in
+      multiples of the thickness) on `DrawLine` and every stroke, the phase running on across corners.
+      Default interface members compose them allocation-free from lines and rectangles; GDI+, Cairo and
+      Core Graphics draw them as native anti-aliased paths. Pinned headlessly by `PathPrimitiveTests`
+      and on real surfaces by `Win32SmoothShapeTests` and `GtkPathPrimitiveTests`.
+- [ ] Off-screen bitmap surface (#66): an `IGraphics` over a backend bitmap that can be drawn as an
+      `IImage` and read back as ARGB pixels (for PNG export).
 - [x] Native-style primitives drawn via theme (`GlyphRenderer`): push button face, check/radio,
       progress fill, sort arrow, row marker, combo arrow, header cell, focus ring, selection
       highlight — adopted across the owner-drawn controls; scrollbars via the shared renderers.
