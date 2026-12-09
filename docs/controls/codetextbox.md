@@ -14,6 +14,10 @@ editor.Tokenizer = line => Tokenize(line);                       // -> IReadOnly
 editor.CompletionProvider = prefix => Keywords.Where(k => k.StartsWith(prefix)).ToArray();
 editor.Text = File.ReadAllText(path);
 form.Controls.Add(editor);
+
+// Place an own popup (parameter info, rich completion) under the caret:
+var caret = editor.CaretBounds;
+var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 ```
 
 ## API
@@ -22,6 +26,7 @@ form.Controls.Add(editor);
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `CaretBounds` | `Rectangle` | — | The caret as a 1-px-wide, line-high rectangle in client coordinates; its bottom is where a popup goes. |
 | `CaretColumn` | `int` | `0` | The caret's zero-based column. |
 | `CaretLine` | `int` | `0` | The caret's zero-based line. |
 | `CompletionProvider` | `Func<string, IReadOnlyList<string>>?` | `null` | Produces candidates for the identifier prefix before the caret. Invoked on Ctrl+Space and as an identifier is typed; return an empty list to close the list. |
@@ -41,6 +46,7 @@ form.Controls.Add(editor);
 |---|---|
 | `GetFirstCharIndexFromLine(int)` | Offset of a line's first character, or `-1` for a line that does not exist. |
 | `GetLineFromCharIndex(int)` | The line holding an offset, clamped to the document. |
+| `GetPositionFromCharIndex(int)` | Client-coordinate top-left of an offset's character cell, after the gutter and the scroll (negative Y above the view). |
 | `ScrollToCaret()` | Scrolls the caret's line into view. |
 | `Select(int start, int length)` | Selects a run of characters, both arguments clamped to the document; the caret moves to its end. Does not scroll. |
 | `SelectAll()` | Selects the whole document. |

@@ -836,7 +836,8 @@ strategy (may differ per platform; note exceptions inline).
       colouring (keyword/string/comment spans); optional autocomplete popup reusing the light-dismiss
       `IPopupPeer`. The IDE's centrepiece; `RichTextBox` only covers basic RTF.
       Editor hooks (#51): caret/selection from code (`SelectionStart`/`SelectionLength`/`SelectedText`,
-      `Select`, `SelectAll`, `ScrollToCaret`, line/offset mapping)
+      `Select`, `SelectAll`, `ScrollToCaret`, line/offset mapping); the caret's client position
+      (`CaretBounds`, `GetPositionFromCharIndex`)
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls

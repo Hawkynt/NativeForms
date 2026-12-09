@@ -355,6 +355,47 @@ internal sealed class CodeTextBoxTests {
     Assert.That(box.GetLineFromCharIndex(index), Is.EqualTo(expected));
   }
 
+  // --- Caret position (#51) --------------------------------------------------------------------
+  // Headless metrics: 7 px per character, 16 px lines; a two-digit gutter is 2*7 + 2*6 = 26 px and
+  // text starts 4 px after it, at x = 30.
+
+  [TestCase(0, 30, 0)]
+  [TestCase(2, 44, 0)]
+  [TestCase(5, 65, 0)]
+  [TestCase(6, 30, 16)]
+  [TestCase(8, 44, 16)]
+  [TestCase(999, 65, 16)]
+  [TestCase(-4, 30, 0)]
+  public void GetPositionFromCharIndex_maps_an_offset_to_client_pixels(int index, int x, int y) {
+    var box = Create(out _);
+    box.Text = "hello\nworld";
+
+    Assert.That(box.GetPositionFromCharIndex(index), Is.EqualTo(new Point(x, y)));
+  }
+
+  [Test]
+  public void GetPositionFromCharIndex_follows_the_gutter_and_the_scroll() {
+    var box = Create(out _);
+    box.ShowLineNumbers = false;
+    box.Text = string.Join('\n', Enumerable.Range(1, 50).Select(i => "line" + i));
+    box.Select(box.GetFirstCharIndexFromLine(40), 0);
+    box.ScrollToCaret(); // 12 visible lines → top line is 29
+
+    Assert.Multiple(() => {
+      Assert.That(box.GetPositionFromCharIndex(box.GetFirstCharIndexFromLine(40)), Is.EqualTo(new Point(4, 11 * 16)));
+      Assert.That(box.GetPositionFromCharIndex(0).Y, Is.EqualTo(-29 * 16), "lines above the view lie above the client area");
+    });
+  }
+
+  [Test]
+  public void CaretBounds_is_a_line_high_sliver_at_the_caret() {
+    var box = Create(out _);
+    box.Text = "abc\ndef";
+    box.Select(5, 2); // caret at line 1, column 3
+
+    Assert.That(box.CaretBounds, Is.EqualTo(new Rectangle(51, 16, 1, 16)));
+  }
+
   [Test]
   public void Setting_Text_collapses_the_selection_to_the_start() {
     var box = Create(out _);

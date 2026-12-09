@@ -159,6 +159,21 @@ public class CodeTextBox : OwnerDrawnControl {
   /// <summary>The zero-based line holding the character at <paramref name="index"/>, clamped to the document.</summary>
   public int GetLineFromCharIndex(int index) => this.PositionOf(index).Line;
 
+  /// <summary>The client-coordinate top-left of the character cell at <paramref name="index"/> (clamped
+  /// to the document), following the gutter and the vertical scroll; a line above the view yields a
+  /// negative Y. Pass it to <see cref="Control.PointToScreen"/> to place a popup.</summary>
+  public Point GetPositionFromCharIndex(int index) {
+    var (line, col) = this.PositionOf(index);
+    return this.PixelOf(line, col);
+  }
+
+  /// <summary>The caret as a one-pixel-wide, line-high rectangle in client coordinates — its
+  /// <see cref="Rectangle.Bottom"/> is where a completion or parameter-info popup goes.</summary>
+  public Rectangle CaretBounds => new(this.PixelOf(_caretLine, _caretCol), new Size(1, this.LineHeight));
+
+  private Point PixelOf(int line, int col)
+      => new(this.TextLeft + this.MeasureWidth(_lines[line][..col]), (line - _topLine) * this.LineHeight);
+
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
@@ -527,14 +542,13 @@ public class CodeTextBox : OwnerDrawnControl {
 
     var popup = _completionPopup ??= this.CreateCompletionPopup(backend);
     var rows = Math.Min(_completions.Count, _MaxCompletionRows);
-    var y = ((_caretLine - _topLine) + 1) * this.LineHeight;
-    var x = this.TextLeft + this.MeasureWidth(_lines[_caretLine][.._completionWordStart]);
     if (_completionShown) {
       popup.InvalidateAll();
       return;
     }
 
-    popup.ShowAt(this.PointToScreen(new Point(x, y)), new Size(180, rows * this.LineHeight));
+    var wordTopLeft = this.PixelOf(_caretLine, _completionWordStart);
+    popup.ShowAt(this.PointToScreen(wordTopLeft with { Y = wordTopLeft.Y + this.LineHeight }), new Size(180, rows * this.LineHeight));
     popup.InvalidateAll();
     _completionShown = true;
   }
