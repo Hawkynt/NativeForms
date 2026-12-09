@@ -344,7 +344,7 @@ public class CodeTextBox : OwnerDrawnControl {
 
       var start = Math.Clamp(token.Start, 0, text.Length);
       var length = Math.Clamp(token.Length, 0, text.Length - start);
-      this.DrawSpan(g, text, start, length, this.ColorFor(token.Kind), textLeft, y, charWidth, lineHeight);
+      this.DrawSpan(g, text, start, length, token.Color.IsEmpty ? this.ColorFor(token.Kind) : token.Color, textLeft, y, charWidth, lineHeight);
       col = start + length;
     }
 

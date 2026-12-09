@@ -840,7 +840,8 @@ strategy (may differ per platform; note exceptions inline).
       `Select`, `SelectAll`, `ScrollToCaret`, line/offset mapping); the caret's client position
       (`CaretBounds`, `GetPositionFromCharIndex`); `Copy`/`Cut`/`Paste` with their shortcuts; undo/redo
       (`Undo`/`Redo`/`CanUndo`/`CanRedo`/`ClearUndo`, Ctrl+Z/Ctrl+Y, typing coalesced per run);
-      `StatefulTokenizer` carrying state across lines, cached per line and recomputed below an edit
+      `StatefulTokenizer` carrying state across lines, cached per line and recomputed below an edit;
+      `CodeToken` with an explicit `Color` beyond the six kinds
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls

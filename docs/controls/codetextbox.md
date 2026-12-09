@@ -65,7 +65,7 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 
 ### `CodeToken`
 
-A span within a single line: `Start`, `Length` and a `CodeTokenKind` of `Comment`, `Keyword`, `Number`, `Plain`, `String` or `Type`, each mapped to a colour.
+A span within a single line: `Start`, `Length` and either a `CodeTokenKind` of `Comment`, `Keyword`, `Number`, `Plain`, `String` or `Type`, each mapped to a colour, or — via `new CodeToken(start, length, color)` — an explicit `Color` for any further token class (operators, parameters, functions, …). `Color.Empty` draws the span as plain text.
 
 ## Notes
 

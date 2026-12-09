@@ -815,6 +815,44 @@ internal sealed class CodeTextBoxTests {
     Assert.That(DrawnIn(g, "x", _CommentColor), Is.False);
   }
 
+  // --- Token colours (#51) ---------------------------------------------------------------------
+
+  [Test]
+  public void A_token_with_an_explicit_colour_is_drawn_in_it() {
+    var box = Create(out var canvas);
+    box.Text = "@param";
+    box.Tokenizer = _ => new[] { new CodeToken(0, 6, Color.FromArgb(0xFF, 0x12, 0x34, 0x56)) };
+
+    var g = canvas.RaisePaint();
+
+    Assert.That(DrawnIn(g, "@param", "#FF123456"), Is.True);
+  }
+
+  [Test]
+  public void An_empty_explicit_colour_falls_back_to_the_foreground() {
+    var box = Create(out var canvas);
+    box.ForeColor = Color.FromArgb(0xFF, 0x01, 0x02, 0x03);
+    box.Text = "x";
+    box.Tokenizer = _ => new[] { new CodeToken(0, 1, Color.Empty) };
+
+    var g = canvas.RaisePaint();
+
+    Assert.That(DrawnIn(g, "x", "#FF010203"), Is.True);
+  }
+
+  [Test]
+  public void Token_constructors_expose_kind_and_colour() {
+    var byKind = new CodeToken(1, 2, CodeTokenKind.Keyword);
+    var byColor = new CodeToken(3, 4, Color.FromArgb(0xFF, 1, 2, 3));
+
+    Assert.Multiple(() => {
+      Assert.That((byKind.Start, byKind.Length, byKind.Kind, byKind.Color.IsEmpty), Is.EqualTo((1, 2, CodeTokenKind.Keyword, true)));
+      Assert.That((byColor.Start, byColor.Length, byColor.Kind), Is.EqualTo((3, 4, CodeTokenKind.Plain)));
+      Assert.That(byColor.Color.ToArgb(), Is.EqualTo(Color.FromArgb(0xFF, 1, 2, 3).ToArgb()));
+      Assert.That(default(CodeToken).Color.IsEmpty, Is.True);
+    });
+  }
+
   [Test]
   public void Setting_Text_collapses_the_selection_to_the_start() {
     var box = Create(out _);
