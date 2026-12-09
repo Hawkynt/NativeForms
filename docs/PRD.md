@@ -188,6 +188,10 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
 - [x] Light/dark mode + high-contrast follow-the-OS: `IPlatformBackend.ThemeChanged`
       (WM_THEMECHANGED family / GtkSettings notify / KVO on `NSApp`'s `effectiveAppearance`),
       theme-cache invalidation, realized owner-drawn controls repaint, `ITheme.IsHighContrast`.
+- [x] Application-supplied theme (#121): `Application.Theme` (settable, `null` = the backend's) and
+      `Application.ThemeChanged`; assigning repaints realized owner-drawn controls through the same
+      path as a desktop change, reassigning the same instance re-announces it, and a desktop change
+      keeps the application's theme. Backends stay sealed. Pinned by `ApplicationThemeTests`.
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)

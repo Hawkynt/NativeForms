@@ -44,7 +44,7 @@ internal sealed class MessageBoxForm : Form {
     this.MaximizeBox = false;
     this.StartPosition = FormStartPosition.CenterParent;
 
-    var theme = backend.Theme;
+    var theme = Application.ThemeFor(backend);
     var font = theme.DefaultFont;
 
     // The constants are 96-dpi design units; text is measured in device pixels at the display's

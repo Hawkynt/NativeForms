@@ -1540,7 +1540,7 @@ public abstract class Control {
   private protected abstract IControlPeer CreatePeer(IPlatformBackend backend);
 
   /// <summary>The theme the ambient appearance defaults resolve against; the neutral fallback until realized.</summary>
-  private ITheme AmbientTheme => _backend?.Theme ?? DefaultTheme.Instance;
+  private ITheme AmbientTheme => _backend is { } backend ? Application.ThemeFor(backend) : Application.Theme ?? DefaultTheme.Instance;
 
   /// <summary>The theme text color an unset <see cref="ForeColor"/> resolves to.</summary>
   private protected virtual Color FallbackForeColor => this.AmbientTheme.ControlText;

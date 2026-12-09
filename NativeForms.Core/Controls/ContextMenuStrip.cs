@@ -86,7 +86,7 @@ public class ContextMenuStrip : Component {
     if (engine is null || !ReferenceEquals(_backend, backend)) {
       engine?.CloseAll();
       _backend = backend;
-      _dropDown = engine = new(backend, backend.Theme);
+      _dropDown = engine = new(backend, Application.ThemeFor(backend));
       engine.Closed += (_, _) => this.Closed?.Invoke(this, EventArgs.Empty);
     }
 

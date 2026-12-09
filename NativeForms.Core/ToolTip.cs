@@ -306,8 +306,10 @@ public sealed class ToolTip : Component {
 
   /// <summary>Paints the tip: themed background, border and the registered text.</summary>
   private void OnPopupPaint(object? sender, PaintEventArgs e) {
-    if (_backend?.Theme is not { } theme)
+    if (_backend is not { } backend)
       return;
+
+    var theme = Application.ThemeFor(backend);
 
     if (this.OwnerDraw && this.Draw is { } draw && _shownControl is { } control)
       draw(this, new DrawToolTipEventArgs(e.Graphics, control, new(Point.Empty, _shownSize), _shownText, theme));
@@ -318,7 +320,7 @@ public sealed class ToolTip : Component {
   /// <summary>The popup size a tip text needs: the measured text plus border padding — shared with
   /// hosts that float their own tips (a grid's per-cell tooltips).</summary>
   internal static Size MeasureTip(IPlatformBackend backend, string text) {
-    var textSize = backend.MeasureText(text, backend.Theme.DefaultFont);
+    var textSize = backend.MeasureText(text, Application.ThemeFor(backend).DefaultFont);
     return new(textSize.Width + (2 * TextPadding), textSize.Height + (2 * TextPadding));
   }
 

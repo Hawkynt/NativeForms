@@ -64,7 +64,7 @@ Use it like any other control: `form.Controls.Add(new Swatch { Text = "On air", 
 
 `OwnerDrawnControl` realizes onto a single `ICanvasPeer` — the one paintable, focusable native surface each backend provides (`Win32CanvasPeer`, `GtkCanvasPeer`). On realization it:
 
-- swaps `Theme` from the `DefaultTheme` fallback to the backend's native theme (`IPlatformBackend.Theme`);
+- swaps `Theme` from the `DefaultTheme` fallback to `Application.Theme` when the application supplies one, else to the backend's native theme (`IPlatformBackend.Theme`), and follows both as they change;
 - pushes `Focusable` into the peer via `SetFocusable`;
 - wires every peer event (`Paint`, `MouseDown/Up/Move/Wheel/Leave`, `KeyDown/Up/Press`, `GotFocus`/`LostFocus`) to the matching protected `On*` virtual — keys after the public `KeyDown`/`KeyUp`/`KeyPress` event, and only when no handler set `Handled`.
 
@@ -145,7 +145,7 @@ For the standard parts, go one step further: offer them to the platform first wi
 var state = (Checked ? ThemePartState.Checked : 0) | (Enabled ? 0 : ThemePartState.Disabled);
 if (!g.DrawThemePart(ThemePart.CheckBox, state, box))
     DrawMyOwnCheckBox(g, box); // a backend without a renderer: GTK, Cocoa, headless
-``` The backend populates the theme from the OS (system colors and non-client metrics on Win32, `GtkStyleContext` and `gtk-font-name` on GTK); `DefaultTheme.Instance` is the neutral light fallback used headlessly and before realization. Use `Accent` for checkmarks/fills/focus, `ControlBackground`/`FieldBackground` for surfaces, `ControlText`/`DisabledText` for captions, `Border`/`GridLine` for outlines, `DefaultFont` for text, and `RowHeight`/`ScrollBarSize` for metrics.
+``` The backend populates the theme from the OS (system colors and non-client metrics on Win32, `GtkStyleContext` and `gtk-font-name` on GTK); `DefaultTheme.Instance` is the neutral light fallback used headlessly and before realization. An application can replace the OS theme with its own by assigning `Application.Theme` (see [Application](controls/application.md#application-theme)); your control then paints with that one, unchanged. Use `Accent` for checkmarks/fills/focus, `ControlBackground`/`FieldBackground` for surfaces, `ControlText`/`DisabledText` for captions, `Border`/`GridLine` for outlines, `DefaultFont` for text, and `RowHeight`/`ScrollBarSize` for metrics.
 
 ## Testing headlessly
 
@@ -197,7 +197,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `OnKeyDown/Up(KeyEventArgs)`, `OnKeyPress(KeyPressEventArgs)` | `protected virtual` (on `Control`) | Keyboard input while focused, after the public event left it unhandled; set `Handled` to consume |
 | `OnMouseDown/Up/Move/Wheel(MouseEventArgs)`, `OnMouseLeave(EventArgs)` | `protected virtual` | Pointer input in client coordinates; `MouseEventArgs` carries the modifier keys |
 | `OnPaint(PaintEventArgs)` | `protected virtual` | Draw through `e.Graphics`, clipped to `e.ClipRectangle` — drawing outside it is discarded cheaply, so painting full-width chrome on a small invalidation does not cost a full repaint |
-| `Theme` | `protected ITheme` | The theme to paint with; `DefaultTheme.Instance` until realized, then the backend's native theme |
+| `Theme` | `protected ITheme` | The theme to paint with; `DefaultTheme.Instance` until realized, then `Application.Theme` or else the backend's native theme |
 
 `IGraphics` — the immediate-mode surface passed to `OnPaint` (GDI on Win32, Cairo/Pango on GTK):
 

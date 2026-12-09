@@ -1,4 +1,5 @@
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
 
@@ -20,6 +21,33 @@ public static class Application {
   /// individual control can override it (see <see cref="Control.UseNativeWidget"/>).
   /// </remarks>
   public static bool PreferNativeWidgets { get; set; } = true;
+
+  /// <summary>
+  /// The application's own theme, or <see langword="null"/> (the default) to paint with the backend's
+  /// native one. Owner-drawn controls read it in place of <see cref="IPlatformBackend.Theme"/>, so an
+  /// application can supply, for example, dark chrome on a light desktop without wrapping the backend.
+  /// </summary>
+  /// <remarks>
+  /// Every assignment raises <see cref="ThemeChanged"/>, and realized controls adopt the value and
+  /// repaint exactly as they do after a desktop theme change. Assigning the same instance again is
+  /// how an application announces that the theme it serves has new values. While set, a desktop theme
+  /// change still repaints, but keeps the application's theme. See <c>docs/application.md</c>.
+  /// </remarks>
+  public static ITheme? Theme {
+    get => field;
+    set {
+      field = value;
+      ThemeChanged?.Invoke(null, EventArgs.Empty);
+    }
+  }
+
+  /// <summary>Raised after every assignment to <see cref="Theme"/>; realized controls listen to it to
+  /// adopt the new value.</summary>
+  public static event EventHandler? ThemeChanged;
+
+  /// <summary>The theme controls realized on <paramref name="backend"/> paint with: the application's,
+  /// else the backend's own.</summary>
+  internal static ITheme ThemeFor(IPlatformBackend backend) => Theme ?? backend.Theme;
 
   /// <summary>The managed id of the thread pumping the loop, or -1 outside <see cref="Run(Form)"/>.</summary>
   private static int _loopThreadId = -1;
