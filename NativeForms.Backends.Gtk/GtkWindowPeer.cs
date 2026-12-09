@@ -27,6 +27,18 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   private bool _minimizeBox = true;
   private bool _maximizeBox = true;
 
+  /// <summary>The user's move/resize inferred from configure-events and the pointer button (#162).</summary>
+  private GtkMoveSizeGesture _gesture;
+
+  /// <summary>The GLib source polling the pointer button while <see cref="_gesture"/> runs, or 0.</summary>
+  private uint _gesturePoll;
+
+  /// <summary>
+  /// Test seam: answers whether the primary pointer button is held in place of the real pointer, so a
+  /// live test can play the window manager's part without a window manager. Null in production.
+  /// </summary>
+  internal static Func<bool>? PrimaryButtonProbe;
+
   /// <inheritdoc />
   public event EventHandler<System.ComponentModel.CancelEventArgs>? CloseRequested;
 
@@ -38,6 +50,12 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
   /// <inheritdoc />
   public event EventHandler<FormWindowState>? WindowStateChanged;
+
+  /// <inheritdoc />
+  public event EventHandler? MoveSizeStarted;
+
+  /// <inheritdoc />
+  public event EventHandler? MoveSizeEnded;
 
   /// <summary>Creates the window and its <c>GtkFixed</c> content area and wires the close signals.</summary>
   internal GtkWindowPeer() {
@@ -108,6 +126,7 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   /// <inheritdoc />
   public override void SetBounds(Rectangle bounds) {
     _bounds = bounds;
+    _gesture.RequestedBounds(Environment.TickCount64);
     NativeMethods.gtk_window_set_default_size(_widget, bounds.Width, bounds.Height);
     NativeMethods.gtk_window_resize(_widget, bounds.Width, bounds.Height);
     NativeMethods.gtk_window_move(_widget, bounds.X, bounds.Y);
@@ -362,7 +381,76 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     }
 
     peer._bounds = bounds;
+    // The gesture starts before the change it is inferred from is reported, as WM_ENTERSIZEMOVE
+    // precedes the first WM_MOVE on Win32.
+    if (peer._gesture.OnConfigure(bounds, IsPrimaryButtonHeld(), Environment.TickCount64)) {
+      peer.StartGesturePoll();
+      peer.MoveSizeStarted?.Invoke(peer, EventArgs.Empty);
+    }
+
     peer.BoundsChangedByUser?.Invoke(peer, bounds);
+    return 0;
+  }
+
+  /// <summary>
+  /// Whether the primary pointer button is held anywhere on the screen. Asked of the root window, so it
+  /// also answers while the window manager holds the pointer grab of a window move (X11). A seat without
+  /// a pointer reports it released.
+  /// </summary>
+  private static bool IsPrimaryButtonHeld() {
+    if (PrimaryButtonProbe is { } probe)
+      return probe();
+
+    var display = NativeMethods.gdk_display_get_default();
+    var seat = display == 0 ? 0 : NativeMethods.gdk_display_get_default_seat(display);
+    var pointer = seat == 0 ? 0 : NativeMethods.gdk_seat_get_pointer(seat);
+    var root = NativeMethods.gdk_get_default_root_window();
+    if (pointer == 0 || root == 0)
+      return false;
+
+    NativeMethods.gdk_window_get_device_position(root, pointer, out _, out _, out var mask);
+    return (mask & NativeMethods.GDK_BUTTON1_MASK) != 0;
+  }
+
+  /// <summary>Polls the pointer button for the gesture's release, which the window manager does not report.</summary>
+  private void StartGesturePoll() {
+    if (_gesturePoll != 0)
+      return;
+
+    unsafe {
+      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, int>)&OnGesturePoll;
+      _gesturePoll = NativeMethods.g_timeout_add_full(
+          NativeMethods.G_PRIORITY_DEFAULT, GtkMoveSizeGesture.PollIntervalMs, callback, this.PinSelf(), 0);
+    }
+  }
+
+  /// <summary>Drops a running gesture and removes its poll, as the window goes away.</summary>
+  private void StopGesturePoll() {
+    _gesture.Abandon();
+    if (_gesturePoll == 0)
+      return;
+
+    NativeMethods.g_source_remove(_gesturePoll);
+    _gesturePoll = 0;
+  }
+
+  /// <summary>
+  /// The gesture poll's <c>GSourceFunc</c>: keeps polling (1) while the button is held, and once it is
+  /// released raises <see cref="MoveSizeEnded"/> and removes itself (0, <c>G_SOURCE_REMOVE</c>).
+  /// </summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnGesturePoll(nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+      return 0;
+
+    var ended = peer._gesture.OnPoll(IsPrimaryButtonHeld());
+    if (peer._gesture.IsActive)
+      return 1;
+
+    peer._gesturePoll = 0;
+    if (ended)
+      peer.MoveSizeEnded?.Invoke(peer, EventArgs.Empty);
+
     return 0;
   }
 
@@ -393,6 +481,7 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnDestroy(nint widget, nint userData) {
     if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkWindowPeer peer) {
+      peer.StopGesturePoll();
       if (peer._modalClosed)
         return;
 

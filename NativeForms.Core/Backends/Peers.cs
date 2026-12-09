@@ -261,14 +261,14 @@ public interface IWindowPeer : IContainerPeer {
 
   /// <summary>
   /// Raised when the user starts moving or resizing the window by its frame — <c>WM_ENTERSIZEMOVE</c>
-  /// on Win32. The seam behind <see cref="Form.ResizeBegin"/>. A backend whose window manager does not
+  /// on Win32, the first <c>configure-event</c> change with the pointer button held on GTK. The seam behind <see cref="Form.ResizeBegin"/>. A backend whose window manager does not
   /// report the start of the gesture keeps the default, which never raises it.
   /// </summary>
   event EventHandler? MoveSizeStarted { add { } remove { } }
 
   /// <summary>
   /// Raised when the user releases the window after moving or resizing it — <c>WM_EXITSIZEMOVE</c> on
-  /// Win32. The seam behind <see cref="Form.ResizeEnd"/>.
+  /// Win32, the pointer button found released on GTK. The seam behind <see cref="Form.ResizeEnd"/>.
   /// </summary>
   event EventHandler? MoveSizeEnded { add { } remove { } }
 }

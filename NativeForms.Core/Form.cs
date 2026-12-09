@@ -100,8 +100,9 @@ public class Form : Control {
   /// <summary>
   /// Raised when the user starts moving or resizing the window by its frame. <see cref="Control.LocationChanged"/>
   /// and <see cref="Control.Resize"/> follow while the window moves, and <see cref="ResizeEnd"/> when it is
-  /// released. Programmatic moves raise neither. Reported by the Win32 backend; on a platform whose window
-  /// manager does not announce the gesture neither event is raised.
+  /// released. Programmatic moves raise neither. Reported by the Win32 backend and inferred by the GTK backend
+  /// from the window's moves while the pointer button is held; on a platform that does neither (macOS) neither
+  /// event is raised.
   /// </summary>
   public event EventHandler? ResizeBegin;
 

@@ -154,6 +154,11 @@ internal static partial class NativeMethods {
   [LibraryImport(Gdk)]
   internal static partial void gdk_device_get_position(nint device, out nint screen, out int x, out int y);
 
+  /// <summary>Reads a device's position relative to <paramref name="window"/> and the modifier/button
+  /// mask it holds (<c>GDK_BUTTON1_MASK</c> …). Returns the child window under the device, or 0.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial nint gdk_window_get_device_position(nint window, nint device, out int x, out int y, out uint mask);
+
   /// <summary>Releases the grab taken by <see cref="gdk_seat_grab"/>.</summary>
   [LibraryImport(Gdk)]
   internal static partial void gdk_seat_ungrab(nint seat);
