@@ -180,6 +180,8 @@ internal static partial class NativeMethods {
 
   /// <summary>Sent while a window is being sized/moved so it can constrain the tracking rectangle.</summary>
   internal const uint WM_GETMINMAXINFO = 0x0024;
+  internal const uint WM_ENTERSIZEMOVE = 0x0231;
+  internal const uint WM_EXITSIZEMOVE = 0x0232;
 
   /// <summary>Associates an icon with the window; wParam is <see cref="ICON_SMALL"/>/<see cref="ICON_BIG"/>, lParam the HICON.</summary>
   internal const uint WM_SETICON = 0x0080;

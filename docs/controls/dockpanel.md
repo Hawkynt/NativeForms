@@ -72,7 +72,20 @@ rest — that paints, over a light scrim:
 
 Dropping performs the dock: a directional guide splits the target region (or the whole panel) and
 inserts the pane with a fresh splitter; the centre guide tabs the pane into the target group. A pane
-dragged out and dropped on a guide re-docks; releasing on no guide (or pressing `Esc`) cancels.
+dragged out and dropped on a guide re-docks; pressing `Esc` cancels.
+
+**Tear-off.** A caption or tab carried outside the panel, past every dock target, tears the pane off:
+releasing it there floats the pane in its own window, opened with its caption under the pointer. A pane
+with `AllowFloat` off is not torn off, and the drop does nothing.
+
+**Docking a floating window back.** A floating window dragged by its own caption raises the same guides
+while the pointer is over the panel, with the landing preview of the button under the pointer.
+Releasing the window on a button docks the pane there. Released anywhere else, the window only moves, so
+it can still float over the main window. Resizing a float window raises no guides. This follows the
+window through `Form.ResizeBegin`/`LocationChanged`/`ResizeEnd`, which the Win32 backend reports and the
+GTK backend infers on X11 from the window's moves while the pointer button is held (#162). On macOS, and
+under a Wayland compositor (which reports no window position), the drag is not followed, so a floating
+pane docks back there by assigning `DockState` or calling `Show()` after closing its window.
 
 Adjacent regions are separated by draggable splitters (the band shows the sizing cursor and resizes
 live). `Ctrl+Tab` / `Ctrl+Shift+Tab` cycle the document well; the caption buttons close, float and
@@ -134,9 +147,7 @@ may hold any character.
 
 WinForms ships no docking manager — this mirrors the widely used *DockPanel Suite* rather than a
 `System.Windows.Forms` type. The state model is deliberately split into `DockState` +
-`DockEdge` (rather than DockPanel Suite's flattened enum). Cross-window drag of a floating pane back
-onto a guide is not offered: a floating pane re-docks by assigning `DockState`, or by closing its window
-and calling `Show()`.
+`DockEdge` (rather than DockPanel Suite's flattened enum).
 Docked-pane *edges* are not stored in the layout string (the tree geometry is); `LoadLayout` derives
 them from the tree instead — the group reached by walking toward an edge at every split along its axis
 and toward the document well at every split across it is that edge's group — so `DockToEdge` after a

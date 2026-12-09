@@ -635,6 +635,18 @@ public partial class DockPanel : OwnerDrawnControl {
     return true;
   }
 
+  /// <summary>The float window hosting <paramref name="content"/>, or <see langword="null"/>.</summary>
+  private DockFloatWindow? FloatWindowOf(DockContent content) {
+    if (_floatWindows is null)
+      return null;
+
+    for (var i = 0; i < _floatWindows.Count; ++i)
+      if (ReferenceEquals(_floatWindows[i].Content, content))
+        return _floatWindows[i];
+
+    return null;
+  }
+
   /// <summary>The number of floating windows the manager currently owns (for tests and the demo).</summary>
   internal int FloatingWindowCount => _floatWindows?.Count ?? 0;
 

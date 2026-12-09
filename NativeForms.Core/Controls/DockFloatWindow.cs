@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Drawing;
 
 namespace Hawkynt.NativeForms;
 
@@ -11,6 +12,7 @@ namespace Hawkynt.NativeForms;
 internal sealed class DockFloatWindow : Form {
   private readonly DockPanel _owner;
   private bool _reclaimed;
+  private Size _grabSize;
 
   internal DockFloatWindow(DockPanel owner, DockContent content) {
     _owner = owner;
@@ -31,6 +33,17 @@ internal sealed class DockFloatWindow : Form {
     this.Controls.Add(content);
 
     this.FormClosing += this.OnFloatClosing;
+
+    // Dragged by its own caption, the window raises the panel's dock guides (#59).
+    this.ResizeBegin += (_, _) => _grabSize = this.Size;
+    this.LocationChanged += this.OnFloatMoved;
+    this.ResizeEnd += (_, _) => _owner.OnFloatWindowReleased(this);
+  }
+
+  private void OnFloatMoved(object? sender, EventArgs e) {
+    // Only a move of the whole window: dragging its left or top border moves it too, but resizes it.
+    if (this.IsInMoveSizeLoop && this.Size == _grabSize && !_reclaimed)
+      _owner.OnFloatWindowMoving(this);
   }
 
   /// <summary>The pane this window hosts.</summary>

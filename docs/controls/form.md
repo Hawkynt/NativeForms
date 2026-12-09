@@ -64,7 +64,7 @@ All window-management state is buffered in managed fields until the form is real
 - **Opacity** — clamped to 0…1. Win32 uses a layered window; GTK uses `gtk_widget_set_opacity`, which **needs a compositing window manager** to show through on Linux.
 - **SetIcon(width, height, argb)** — replaces the caption/taskbar icon from raw 32-bit ARGB pixels (row-major, length = width × height), the same decoder-free pipeline as `ImageList` and `NotifyIcon`. Throws when the pixel count does not match.
 
-User moves and resizes flow back from the peer into `Bounds` without echoing a `SetBounds` at the window; a size change (programmatic or native) raises `Resize` then `SizeChanged`.
+User moves and resizes flow back from the peer into `Bounds` without echoing a `SetBounds` at the window; a size change (programmatic or native) raises `Resize` then `SizeChanged`, and a move raises `Move` then `LocationChanged`. When the user grabs the frame, `ResizeBegin` is raised; `ResizeEnd` follows when the window is released. Programmatic moves raise neither of these two. That is how an application follows a window being dragged. Win32 reports the gesture (`WM_ENTERSIZEMOVE`/`WM_EXITSIZEMOVE`). GTK's window manager does not announce it, so the GTK backend infers it: the gesture begins with the first move or resize reported while the primary pointer button is held, and ends when a poll finds the button released. A change the application requested itself (`Location`, `Bounds`) within the 250 ms before it is reported does not count as the user's. This works on X11. A Wayland compositor reports no window position, so a move there raises neither event. On macOS neither event is raised yet (#162), while `Move`/`LocationChanged` are.
 
 ## Lifecycle: Load, FormClosing, FormClosed
 
@@ -133,6 +133,8 @@ Events:
 | `FormClosing` | Raised before the form closes, with `CloseReason`; settable `Cancel` vetoes |
 | `Load` | Raised after realization, before first show — on *every* show, since the form unrealizes between them |
 | `Resize` / `SizeChanged` | Inherited from `Control`; on a form also raised on minimize/maximize/restore |
+| `Move` / `LocationChanged` | Inherited from `Control`; on a form also raised while the user drags the window |
+| `ResizeBegin` / `ResizeEnd` | Raised when the user grabs the window's frame to move or resize it, and when the user releases it (Win32; GTK on X11, inferred from the held pointer button) |
 
 Methods:
 

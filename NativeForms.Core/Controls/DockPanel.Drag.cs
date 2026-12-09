@@ -9,6 +9,13 @@ public partial class DockPanel {
   private const int _GuideGap = 5;
   private const int _PanelEdgeBand = 18;
 
+  /// <summary>How far in from the panel's edge its outer guides begin — for tests.</summary>
+  internal const int PanelGuideInset = _PanelEdgeBand;
+
+  /// <summary>Where the pointer sits inside a torn-off pane's window, from its outer top-left: on its
+  /// caption, so the window opens under the pointer the way it was carried out of the panel.</summary>
+  internal static readonly Size TearOffGrab = new(40, 12);
+
   private enum Mode {
     None,
     Splitter,
@@ -27,6 +34,13 @@ public partial class DockPanel {
   private DockGuide _dropGuide;
   private DockTabGroupNode? _dropTarget;
   private Rectangle _previewRect;
+  private Point _dragPoint;
+
+  // Set while a caption drag is outside the panel: releasing there tears the pane off (#58).
+  private bool _tearOff;
+
+  // The floating window being dragged over the panel by its own caption, while its guides show (#59).
+  private DockFloatWindow? _floatDrag;
 
   // Hover state (all value/ref, mutated only on real transitions so the pointer path stays quiet).
   private bool _sizingCursor;
@@ -142,12 +156,14 @@ public partial class DockPanel {
         _mode = Mode.None;
         _dragSplit = null;
         break;
-      case Mode.Dragging:
+      case Mode.Dragging when _floatDrag is null:
+        this.UpdatePaneDrag(e.Location);
         this.CompletePaneDrag();
         break;
     }
 
-    _mode = Mode.None;
+    if (_floatDrag is null)
+      _mode = Mode.None;
   }
 
   /// <inheritdoc/>
@@ -177,6 +193,7 @@ public partial class DockPanel {
     switch (e.KeyCode) {
       case Keys.Escape when _mode == Mode.Dragging:
         _dropGuide = DockGuide.None;
+        _tearOff = false;
         this.CompletePaneDrag();
         e.Handled = true;
         break;
@@ -323,9 +340,21 @@ public partial class DockPanel {
   }
 
   private void UpdatePaneDrag(Point pt) {
-    this.ComputeDropTarget(pt);
+    _dragPoint = pt;
+    if (this.IsOutside(pt)) {
+      // Off the panel there is nothing to dock to: releasing here tears the pane off into a window.
+      _tearOff = _dragContent is { AllowFloat: true };
+      _dragGroup = null;
+      this.SetDrop(DockGuide.None, null, Rectangle.Empty);
+    } else {
+      _tearOff = false;
+      this.ComputeDropTarget(pt);
+    }
+
     _overlay?.Invalidate();
   }
+
+  private bool IsOutside(Point pt) => pt.X < 0 || pt.Y < 0 || pt.X >= this.Width || pt.Y >= this.Height;
 
   private void ComputeDropTarget(Point pt) {
     _dragGroup = this.GroupAt(pt);
@@ -333,10 +362,15 @@ public partial class DockPanel {
 
     // Outer guides: docking against the whole panel's edge takes priority near the border.
     if (_root is not null) {
-      if (pt.X <= _PanelEdgeBand) { this.SetDrop(DockGuide.PanelLeft, null, new Rectangle(0, 0, this.Width / 4, this.Height)); return; }
-      if (pt.X >= this.Width - _PanelEdgeBand) { this.SetDrop(DockGuide.PanelRight, null, new Rectangle(this.Width - this.Width / 4, 0, this.Width / 4, this.Height)); return; }
-      if (pt.Y <= _PanelEdgeBand) { this.SetDrop(DockGuide.PanelTop, null, new Rectangle(0, 0, this.Width, this.Height / 4)); return; }
-      if (pt.Y >= this.Height - _PanelEdgeBand) { this.SetDrop(DockGuide.PanelBottom, null, new Rectangle(0, this.Height - this.Height / 4, this.Width, this.Height / 4)); return; }
+      var edgeGuide = pt.X <= _PanelEdgeBand ? DockGuide.PanelLeft
+          : pt.X >= this.Width - _PanelEdgeBand ? DockGuide.PanelRight
+          : pt.Y <= _PanelEdgeBand ? DockGuide.PanelTop
+          : pt.Y >= this.Height - _PanelEdgeBand ? DockGuide.PanelBottom
+          : DockGuide.None;
+      if (edgeGuide != DockGuide.None) {
+        this.SetDrop(edgeGuide, null, this.PreviewFor(edgeGuide, null));
+        return;
+      }
     }
 
     if (_dragGroup is not { } group) {
@@ -348,11 +382,83 @@ public partial class DockPanel {
     var b = group.Bounds;
     var bandX = b.Width / 3;
     var bandY = b.Height / 3;
-    DockGuide guide;
-    Rectangle preview;
-    if (pt.X < b.X + bandX && pt.X - b.X <= b.Bottom - pt.Y && pt.X - b.X <= pt.Y - b.Y) { guide = DockGuide.Left; preview = new Rectangle(b.X, b.Y, b.Width / 2, b.Height); } else if (pt.X > b.Right - bandX && b.Right - pt.X <= b.Bottom - pt.Y && b.Right - pt.X <= pt.Y - b.Y) { guide = DockGuide.Right; preview = new Rectangle(b.X + b.Width / 2, b.Y, b.Width - b.Width / 2, b.Height); } else if (pt.Y < b.Y + bandY) { guide = DockGuide.Top; preview = new Rectangle(b.X, b.Y, b.Width, b.Height / 2); } else if (pt.Y > b.Bottom - bandY) { guide = DockGuide.Bottom; preview = new Rectangle(b.X, b.Y + b.Height / 2, b.Width, b.Height - b.Height / 2); } else { guide = DockGuide.Center; preview = b; }
+    var guide = pt.X < b.X + bandX && pt.X - b.X <= b.Bottom - pt.Y && pt.X - b.X <= pt.Y - b.Y ? DockGuide.Left
+        : pt.X > b.Right - bandX && b.Right - pt.X <= b.Bottom - pt.Y && b.Right - pt.X <= pt.Y - b.Y ? DockGuide.Right
+        : pt.Y < b.Y + bandY ? DockGuide.Top
+        : pt.Y > b.Bottom - bandY ? DockGuide.Bottom
+        : DockGuide.Center;
 
-    this.SetDrop(guide, group, preview);
+    this.SetDrop(guide, group, this.PreviewFor(guide, group));
+  }
+
+  /// <summary>Where a pane dropped on <paramref name="guide"/> lands: a quarter of the panel for the
+  /// outer guides, half of <paramref name="group"/> for a directional one, the whole group for the centre.</summary>
+  private Rectangle PreviewFor(DockGuide guide, DockTabGroupNode? group) {
+    var w = this.Width;
+    var h = this.Height;
+    switch (guide) {
+      case DockGuide.PanelLeft: return new(0, 0, w / 4, h);
+      case DockGuide.PanelRight: return new(w - w / 4, 0, w / 4, h);
+      case DockGuide.PanelTop: return new(0, 0, w, h / 4);
+      case DockGuide.PanelBottom: return new(0, h - h / 4, w, h / 4);
+    }
+
+    if (group is null)
+      return new(0, 0, w, h);
+
+    var b = group.Bounds;
+    return guide switch {
+      DockGuide.Left => new(b.X, b.Y, b.Width / 2, b.Height),
+      DockGuide.Right => new(b.X + b.Width / 2, b.Y, b.Width - b.Width / 2, b.Height),
+      DockGuide.Top => new(b.X, b.Y, b.Width, b.Height / 2),
+      DockGuide.Bottom => new(b.X, b.Y + b.Height / 2, b.Width, b.Height - b.Height / 2),
+      _ => b,
+    };
+  }
+
+  /// <summary>The centre of the guide diamond: the middle of the group under the pointer, or of the panel.</summary>
+  private Point DiamondCenter()
+      => _dragGroup is { } group
+          ? new Point(group.Bounds.X + group.Bounds.Width / 2, group.Bounds.Y + group.Bounds.Height / 2)
+          : new Point(this.Width / 2, this.Height / 2);
+
+  /// <summary>The centre of a guide button, for painting and hit-testing alike.</summary>
+  private Point GuideButtonCenter(DockGuide guide) {
+    var h = _GuideSize / 2;
+    var step = _GuideSize + _GuideGap;
+    var c = this.DiamondCenter();
+    return guide switch {
+      DockGuide.Left => new(c.X - step, c.Y),
+      DockGuide.Right => new(c.X + step, c.Y),
+      DockGuide.Top => new(c.X, c.Y - step),
+      DockGuide.Bottom => new(c.X, c.Y + step),
+      DockGuide.PanelLeft => new(_PanelEdgeBand + h, this.Height / 2),
+      DockGuide.PanelRight => new(this.Width - _PanelEdgeBand - h, this.Height / 2),
+      DockGuide.PanelTop => new(this.Width / 2, _PanelEdgeBand + h),
+      DockGuide.PanelBottom => new(this.Width / 2, this.Height - _PanelEdgeBand - h),
+      _ => c,
+    };
+  }
+
+  /// <summary>The guide button under <paramref name="pt"/> — the outer guides first, then the diamond —
+  /// or <see cref="DockGuide.None"/>. A floating window docks only when released on a button, so it can
+  /// still be moved freely over the panel.</summary>
+  private DockGuide GuideButtonAt(Point pt) {
+    for (var guide = DockGuide.PanelLeft; guide <= DockGuide.PanelBottom; ++guide)
+      if (this.OnGuideButton(guide, pt))
+        return guide;
+
+    for (var guide = DockGuide.Left; guide <= DockGuide.Center; ++guide)
+      if (this.OnGuideButton(guide, pt))
+        return guide;
+
+    return DockGuide.None;
+  }
+
+  private bool OnGuideButton(DockGuide guide, Point pt) {
+    var c = this.GuideButtonCenter(guide);
+    var h = _GuideSize / 2;
+    return Math.Abs(pt.X - c.X) <= h && Math.Abs(pt.Y - c.Y) <= h;
   }
 
   private void SetDrop(DockGuide guide, DockTabGroupNode? target, Rectangle preview) {
@@ -365,7 +471,25 @@ public partial class DockPanel {
     var content = _dragContent;
     var guide = _dropGuide;
     var target = _dropTarget;
+    var tearOff = _tearOff;
 
+    this.EndPaneDrag();
+
+    if (content is not null && tearOff) {
+      this.TearOff(content, _dragPoint);
+      return;
+    }
+
+    if (content is null || guide == DockGuide.None) {
+      this.Invalidate();
+      return;
+    }
+
+    this.PerformDrop(content, guide, target);
+  }
+
+  /// <summary>Tears down the overlay and every piece of drag state, dropping nothing.</summary>
+  private void EndPaneDrag() {
     if (_overlay is { } overlay) {
       this.Controls.Remove(overlay);
       _overlay = null;
@@ -374,14 +498,84 @@ public partial class DockPanel {
     _mode = Mode.None;
     _dragContent = null;
     _dragGroup = null;
+    _floatDrag = null;
+    _tearOff = false;
+    _dropGuide = DockGuide.None;
+    _dropTarget = null;
     _previewRect = Rectangle.Empty;
+  }
 
-    if (content is null || guide == DockGuide.None) {
-      this.Invalidate();
+  /// <summary>Floats <paramref name="content"/> with its window's caption under <paramref name="pt"/>
+  /// (panel-client coordinates, outside the panel) — the drop of a pane carried out of the panel.</summary>
+  private void TearOff(DockContent content, Point pt) {
+    Point screen;
+    try {
+      screen = this.PointToScreen(pt);
+    } catch (InvalidOperationException) {
+      screen = pt;
+    }
+
+    this.SetContentState(content, DockState.Floating);
+    if (this.FloatWindowOf(content) is { } window)
+      window.Location = new(screen.X - TearOffGrab.Width, screen.Y - TearOffGrab.Height);
+  }
+
+  // --- Floating window dragged over the panel (#59) ----------------------------------------------
+
+  /// <summary>
+  /// A floating window moved by its own caption: while the pointer is over the panel the overlay shows
+  /// the guides, and the button under the pointer previews its landing place. Off the panel the guides
+  /// go away. Only the buttons dock, so a window released anywhere else over the panel just moves.
+  /// </summary>
+  internal void OnFloatWindowMoving(DockFloatWindow window) {
+    if (_mode != Mode.None && !ReferenceEquals(_floatDrag, window))
+      return; // a drag of the panel's own is in flight.
+
+    if (!this.TryCursorClientPoint(out var pt) || this.IsOutside(pt)) {
+      if (ReferenceEquals(_floatDrag, window)) {
+        this.EndPaneDrag();
+        this.Invalidate();
+      }
+
       return;
     }
 
-    this.PerformDrop(content, guide, target);
+    if (_floatDrag is null) {
+      _floatDrag = window;
+      _dragContent = window.Content;
+      this.BeginPaneDrag();
+    }
+
+    _dragPoint = pt;
+    _dragGroup = this.GroupAt(pt);
+    var guide = this.GuideButtonAt(pt);
+    if (guide == DockGuide.None)
+      this.SetDrop(DockGuide.None, null, Rectangle.Empty);
+    else
+      this.SetDrop(guide, guide is >= DockGuide.Left and <= DockGuide.Center ? _dragGroup : null, this.PreviewFor(guide, _dragGroup));
+
+    _overlay?.Invalidate();
+  }
+
+  /// <summary>The user released a floating window: dock it on the guide under the pointer, if any.</summary>
+  internal void OnFloatWindowReleased(DockFloatWindow window) {
+    if (!ReferenceEquals(_floatDrag, window))
+      return;
+
+    this.CompletePaneDrag();
+  }
+
+  private bool TryCursorClientPoint(out Point pt) {
+    pt = default;
+    if (!this.PeerReady || this.Backend?.GetCursorPosition() is not { } screen)
+      return false;
+
+    try {
+      pt = this.PointToClient(screen);
+      return true;
+    } catch (InvalidOperationException) {
+      return false;
+    }
   }
 
   private void PerformDrop(DockContent content, DockGuide guide, DockTabGroupNode? target) {
@@ -491,24 +685,18 @@ public partial class DockPanel {
   }
 
   private void PaintGuideDiamond(IGraphics g, ITheme theme) {
-    var center = _dragGroup is { } group
-        ? new Point(group.Bounds.X + group.Bounds.Width / 2, group.Bounds.Y + group.Bounds.Height / 2)
-        : new Point(this.Width / 2, this.Height / 2);
-
-    var step = _GuideSize + _GuideGap;
-    this.PaintGuideButton(g, theme, new Point(center.X, center.Y), DockGuide.Center, GlyphDirection.Down);
-    this.PaintGuideButton(g, theme, new Point(center.X - step, center.Y), DockGuide.Left, GlyphDirection.Left);
-    this.PaintGuideButton(g, theme, new Point(center.X + step, center.Y), DockGuide.Right, GlyphDirection.Right);
-    this.PaintGuideButton(g, theme, new Point(center.X, center.Y - step), DockGuide.Top, GlyphDirection.Up);
-    this.PaintGuideButton(g, theme, new Point(center.X, center.Y + step), DockGuide.Bottom, GlyphDirection.Down);
+    this.PaintGuideButton(g, theme, this.GuideButtonCenter(DockGuide.Center), DockGuide.Center, GlyphDirection.Down);
+    this.PaintGuideButton(g, theme, this.GuideButtonCenter(DockGuide.Left), DockGuide.Left, GlyphDirection.Left);
+    this.PaintGuideButton(g, theme, this.GuideButtonCenter(DockGuide.Right), DockGuide.Right, GlyphDirection.Right);
+    this.PaintGuideButton(g, theme, this.GuideButtonCenter(DockGuide.Top), DockGuide.Top, GlyphDirection.Up);
+    this.PaintGuideButton(g, theme, this.GuideButtonCenter(DockGuide.Bottom), DockGuide.Bottom, GlyphDirection.Down);
   }
 
   private void PaintPanelGuides(IGraphics g, ITheme theme) {
-    var h = _GuideSize / 2;
-    this.PaintGuideButton(g, theme, new Point(_PanelEdgeBand + h, this.Height / 2), DockGuide.PanelLeft, GlyphDirection.Left);
-    this.PaintGuideButton(g, theme, new Point(this.Width - _PanelEdgeBand - h, this.Height / 2), DockGuide.PanelRight, GlyphDirection.Right);
-    this.PaintGuideButton(g, theme, new Point(this.Width / 2, _PanelEdgeBand + h), DockGuide.PanelTop, GlyphDirection.Up);
-    this.PaintGuideButton(g, theme, new Point(this.Width / 2, this.Height - _PanelEdgeBand - h), DockGuide.PanelBottom, GlyphDirection.Down);
+    this.PaintGuideButton(g, theme, this.GuideButtonCenter(DockGuide.PanelLeft), DockGuide.PanelLeft, GlyphDirection.Left);
+    this.PaintGuideButton(g, theme, this.GuideButtonCenter(DockGuide.PanelRight), DockGuide.PanelRight, GlyphDirection.Right);
+    this.PaintGuideButton(g, theme, this.GuideButtonCenter(DockGuide.PanelTop), DockGuide.PanelTop, GlyphDirection.Up);
+    this.PaintGuideButton(g, theme, this.GuideButtonCenter(DockGuide.PanelBottom), DockGuide.PanelBottom, GlyphDirection.Down);
   }
 
   private void PaintGuideButton(IGraphics g, ITheme theme, Point center, DockGuide guide, GlyphDirection arrow) {

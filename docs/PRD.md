@@ -367,6 +367,14 @@ strategy (may differ per platform; note exceptions inline).
         (on every `Control`, with `protected virtual OnResize`/`OnSizeChanged`)
         with echo-free peer write-back; `AcceptButton`/`CancelButton` Enter/Escape routing via the
         dialog-key chain (owner-drawn reach; native-widget preview tracked in §7.1)
+  - [x] `Move`/`LocationChanged` on every `Control` (`protected virtual OnMove`/`OnLocationChanged`,
+        raised before the size events, also for a user-dragged window) and `Form.ResizeBegin`/`ResizeEnd`
+        around the user's move/size gesture through `IWindowPeer.MoveSizeStarted`/`MoveSizeEnded`
+        (Win32 `WM_ENTERSIZEMOVE`/`WM_EXITSIZEMOVE`; default no-op where the window manager does not
+        announce the gesture) (#59). GTK infers the gesture from `configure-event`s while the primary
+        button is held and polls for its release, ignoring changes it requested itself (X11) (#162)
+  - [ ] `Form.ResizeBegin`/`ResizeEnd` on macOS (`windowWillMove:`/`windowDidMove:` with the mouse-up)
+        (#162)
   - [~] `ShowDialog()` modal + `DialogResult` (nested native loops, owner disable/transient,
         `AcceptButton`/`CancelButton` properties; Enter/Escape routing blocked on §7.1 focus model)
   - [x] `MdiParent`/MDI — documented non-goal in the `Form` remarks
@@ -407,6 +415,10 @@ strategy (may differ per platform; note exceptions inline).
       `DockContent.Show()` returns a hidden pane to the place it was docked before (#60).
       `DockToEdge` joins the group already on that edge, also after `LoadLayout` (which derives each
       docked pane's edge from the tree), and `DockBeside`/`DockAsTab` dock relative to another pane (#61).
+      A float window dragged by its caption over the panel raises the guides and docks when released on
+      a button; anywhere else it only moves (Win32 and GTK on X11, through `Form.ResizeBegin`/`ResizeEnd`;
+      not yet on macOS) (#59, #162). A caption or tab dropped outside the panel tears the pane off into
+      a float window at the drop point, unless `AllowFloat` is off (#58).
       Empty manager ≈544 B, empty
       pane ≈368 B, populated repaint 0 B/frame
 - [~] `FlowLayoutPanel` (all four `FlowDirection`s, `WrapContents`, `Control.Margin`,
