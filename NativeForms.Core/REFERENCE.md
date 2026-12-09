@@ -5555,7 +5555,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate)
 
 #### `AnimatedImage`
 
@@ -5590,6 +5590,18 @@ Alignment of content within a rectangle — the nine anchor points, matching the
 | `BottomLeft` | `6` | Bottom edge, left aligned. |
 | `BottomCenter` | `7` | Bottom edge, centered horizontally. |
 | `BottomRight` | `8` | Bottom edge, right aligned. |
+
+#### `DashStyle`
+
+The dash pattern a stroke is drawn with. Dash and gap lengths are multiples of the stroke's thickness, as with GDI+ pens: a one-pixel `Dot` line is one pixel on, one pixel off. The pattern runs on across the corners of a polyline, polygon or curve instead of restarting at every segment.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Solid` | `0` | An unbroken line. |
+| `Dash` | `1` | Dashes three thicknesses long, one thickness apart. |
+| `Dot` | `2` | Dots one thickness long, one thickness apart. |
+| `DashDot` | `3` | A dash and a dot, repeated. |
+| `DashDotDot` | `4` | A dash and two dots, repeated. |
 
 #### `DecodedImage`
 
@@ -5726,9 +5738,13 @@ The drawing surface passed to a control's paint handler. A minimal, immediate-mo
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `DrawBezier` | `void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = 0)` | Strokes the cubic Bezier curve from `start` to `end` pulled towards `control1` and `control2`. |
 | `DrawEllipse` | `void DrawEllipse(Color color, Rectangle bounds, int thickness = 1)` | Strokes the outline of an ellipse inscribed in the given bounds. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle bounds)` | Draws an image, scaled into `bounds`. |
 | `DrawLine` | `void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1)` | Draws a straight line. |
+| `DrawLine` | `void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle)` | Draws a straight line in a dash pattern; `Solid` is `DrawLine`. The pattern starts at (`x1`, `y1`). |
+| `DrawPolygon` | `void DrawPolygon(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = 0)` | Strokes the closed outline through `points` — the last point joins back to the first. Fewer than two points draw nothing. |
+| `DrawPolyline` | `void DrawPolyline(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = 0)` | Strokes the open path through `points` as one line: a dash pattern runs on around the corners instead of restarting at each segment. Fewer than two points draw nothing. |
 | `DrawRectangle` | `void DrawRectangle(Color color, Rectangle bounds, int thickness = 1)` | Strokes the outline of a rectangle. |
 | `DrawRoundedRectangle` | `void DrawRoundedRectangle(Color color, Rectangle bounds, int radius, int thickness = 1)` | Strokes the outline of a rounded rectangle. |
 | `DrawShadow` | `void DrawShadow(Rectangle shape, int radius, Point offset, int blur, Color color)` | Paints a soft shadow for a (rounded) `shape`, moved by `offset` and fading out over `blur` pixels around it; where it is fully covered it has `color`'s opacity. A `blur` of 0 or less is a hard shadow. Paint the shadow first and the shape over it — the shadow also covers the area under the shape. |
@@ -5738,6 +5754,7 @@ The drawing surface passed to a control's paint handler. A minimal, immediate-mo
 | `Ellipsize` | `string Ellipsize(string text, Font font, int maxWidth)` | Fits `text` to `maxWidth` pixels: the same string when it already fits, otherwise the longest prefix of whole grapheme clusters that fits together with a trailing "…" — or "…" alone. Empty when not even "…" fits or the width is zero or negative. Measured with `MeasureText`, so the answer is what this surface will draw; results are memoized, so a repaint allocates nothing. |
 | `FillEllipse` | `void FillEllipse(Color color, Rectangle bounds)` | Fills an ellipse inscribed in the given bounds. |
 | `FillGradient` | `void FillGradient(Color start, Color end, Rectangle bounds, GradientDirection direction, int radius = 0)` | Fills a rectangle — rounded when `radius` is positive — with a linear gradient: the first row (or column) is `start`, the last `end`, every channel including alpha linear in between. The radius is clamped to half the shorter side. |
+| `FillPolygon` | `void FillPolygon(Color color, ReadOnlySpan<Point> points)` | Fills the polygon through `points` by the nonzero winding rule (a self-intersecting star is filled solid). The vertices are pixel corners, as for `FillRectangle`: a polygon on the corners of a rectangle fills exactly that rectangle. Fewer than three points fill nothing. |
 | `FillRectangle` | `void FillRectangle(Color color, Rectangle bounds)` | Fills a rectangle with a solid color. |
 | `FillRoundedRectangle` | `void FillRoundedRectangle(Color color, Rectangle bounds, int radius)` | Fills a rectangle whose corners are rounded with the given radius; a radius of at least half the smaller dimension yields a pill/circle. |
 | `MeasureText` | `Size MeasureText(string text, Font font)` | Measures the pixel size a string would occupy in the given font. |

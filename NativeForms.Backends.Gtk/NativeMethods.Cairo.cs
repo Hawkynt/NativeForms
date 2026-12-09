@@ -95,6 +95,17 @@ internal static partial class NativeMethods {
   [LibraryImport(Cairo)]
   internal static partial void cairo_close_path(nint cr);
 
+  /// <summary>Adds a cubic Bezier spline from the current point to (<paramref name="x3"/>, <paramref name="y3"/>).</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_curve_to(nint cr, double x1, double y1, double x2, double y2, double x3, double y3);
+
+  /// <summary>
+  /// Sets the dash pattern for strokes: alternating on/off lengths, <paramref name="offset"/> into
+  /// the pattern at the start of each stroke. A count of 0 turns dashing off.
+  /// </summary>
+  [LibraryImport(Cairo)]
+  internal static unsafe partial void cairo_set_dash(nint cr, double* dashes, int count, double offset);
+
   /// <summary>Fills the current path with the current source and clears the path.</summary>
   [LibraryImport(Cairo)]
   internal static partial void cairo_fill(nint cr);

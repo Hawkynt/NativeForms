@@ -13,7 +13,7 @@ own in-process capture. Nothing is staged, and nothing is a mock-up.
 |                                           | **GTK 3** (Linux)             | **Win32** (Windows)                      | **Cocoa** (macOS)                                                                                                                            |
 | ----------------------------------------- | ----------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Status                                    | Complete                      | Complete                                 | **Under construction**                                                                                                                       |
-| Owner-drawn painting                      | Cairo                         | GDI                                      | CoreGraphics                                                                                                                                 |
+| Owner-drawn painting                      | Cairo                         | GDI, GDI+ for anti-aliased shapes        | CoreGraphics                                                                                                                                 |
 | Text measurement & drawing                | Pango                         | GDI, DirectWrite for colour glyphs       | CoreText                                                                                                                                     |
 | Native widget promotion (§12)             | 9 controls                    | 9 controls                               | 9 controls; a slider keeps no step sizes and a drop-down opens modally                                                                       |
 | Colour emoji in owner-drawn text          | via Pango                     | via Direct2D/DirectWrite                 | via CoreText                                                                                                                                 |
@@ -254,6 +254,19 @@ the shape is drawn opaque onto the copy and the copy is `AlphaBlend`ed back with
 a constant, so the pixels the shape covered come out as the blend and the rest blend with themselves.
 The clip still applies; an alpha of 0 draws nothing; an opaque fill keeps the direct call. Strokes and
 text still draw opaque on this backend.
+
+**Curves and slants are anti-aliased through GDI+, because GDI cannot.** GDI gives every pixel full or
+no coverage, so a 15 px circle or a 6 px corner comes out jagged where Cairo and Core Graphics blend
+the edge. `Win32Graphics` draws ellipses, rounded rectangles, slanted lines, polygons, Bezier curves
+and dashed strokes through the GDI+ flat API (`gdiplus.dll`, bound with `[LibraryImport]` like the
+rest of the backend — no `System.Drawing`, nothing trim-unsafe) with `SmoothingModeAntiAlias` and
+`PixelOffsetModeHalf`, so pixel (x, y) spans [x, x+1) as in Cairo. These shapes honour alpha, the
+blend above is only needed for GDI's own fills. A GDI+ graphics object is created on the paint DC for
+each shape and released right after it, so it always sees the current clip and viewport origin and
+its pixels are flushed before the next GDI call draws over them. Rectangles, horizontal and vertical
+lines and text stay on GDI, pixel-exact. GDI+ ships with every Windows since XP; should it fail to
+start, the GDI drawing stays as the fallback, with hard edges, and the path primitives fall back to the
+toolkit's own composition from lines and rectangles.
 
 **A menu opened on a press survives that click's release.** A light-dismiss popup takes the mouse
 capture when it shows, and losing the capture is one of the things that dismisses it. Every canvas

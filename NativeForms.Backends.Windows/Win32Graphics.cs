@@ -13,6 +13,12 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// never deleted here. Clipping is layered on the DC's own save/restore stack, mirrored by
 /// <see cref="_clipStack"/> so <see cref="PopClip"/> restores the matching state.
 /// </summary>
+/// <remarks>
+/// GDI cannot anti-alias, so ellipses, rounded rectangles, slanted lines, polygons, curves and dashed
+/// strokes go through GDI+ (<see cref="Win32Smooth"/>), which blends their edges by coverage as Cairo
+/// does on GTK; rectangles, horizontal and vertical lines and text stay on GDI, pixel-exact. When
+/// GDI+ cannot be started the GDI drawing stays as the fallback, with hard edges.
+/// </remarks>
 internal sealed class Win32Graphics : IGraphics {
   /// <summary>The cache ceiling; reaching it flushes everything (a paint immediately re-primes the
   /// handful of theme entries, so the flush is a rare, cheap safety valve against unbounded growth).</summary>
@@ -147,6 +153,9 @@ internal sealed class Win32Graphics : IGraphics {
     if (color.A == 0 || bounds.Width <= 0 || bounds.Height <= 0)
       return;
 
+    if (this.FillSmooth(color, bounds, 0))
+      return;
+
     if (color.A < 255)
       this.FillTranslucent(color, bounds, FillShape.Ellipse, 0);
     else
@@ -156,6 +165,9 @@ internal sealed class Win32Graphics : IGraphics {
   /// <inheritdoc/>
   public void DrawEllipse(Color color, Rectangle bounds, int thickness = 1) {
     if (thickness <= 0 || bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    if (this.StrokeSmooth(color, bounds, -1, thickness))
       return;
 
     var pen = GetPen(color, thickness);
@@ -182,7 +194,7 @@ internal sealed class Win32Graphics : IGraphics {
       return;
     }
 
-    if (color.A == 0)
+    if (color.A == 0 || this.FillSmooth(color, bounds, radius))
       return;
 
     if (color.A < 255)
@@ -202,6 +214,9 @@ internal sealed class Win32Graphics : IGraphics {
       return;
     }
 
+    if (this.StrokeSmooth(color, bounds, radius, thickness))
+      return;
+
     var pen = GetPen(color, thickness);
     if (pen == 0)
       return;
@@ -215,7 +230,13 @@ internal sealed class Win32Graphics : IGraphics {
   }
 
   /// <inheritdoc/>
+  /// <remarks>
+  /// A horizontal or vertical line stays a GDI line, pixel-exact; a slanted one is anti-aliased.
+  /// </remarks>
   public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1) {
+    if (x1 != x2 && y1 != y2 && this.LineSmooth(color, x1, y1, x2, y2, thickness, DashStyle.Solid))
+      return;
+
     var pen = GetPen(color, thickness);
     if (pen == 0)
       return;
@@ -224,6 +245,209 @@ internal sealed class Win32Graphics : IGraphics {
     NativeMethods.MoveToEx(this._hdc, x1, y1, 0);
     NativeMethods.LineTo(this._hdc, x2, y2);
     NativeMethods.SelectObject(this._hdc, oldPen);
+  }
+
+  /// <inheritdoc/>
+  public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle) {
+    if (Strokes.Pattern(dashStyle).IsEmpty) {
+      this.DrawLine(color, x1, y1, x2, y2, thickness);
+      return;
+    }
+
+    if (thickness <= 0 || this.LineSmooth(color, x1, y1, x2, y2, thickness, dashStyle))
+      return;
+
+    ReadOnlySpan<Point> ends = [new(x1, y1), new(x2, y2)];
+    Strokes.Polyline(this, color, ends, thickness, dashStyle, closed: false);
+  }
+
+  /// <inheritdoc/>
+  public unsafe void DrawPolyline(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
+    if (thickness <= 0 || points.Length < 2)
+      return;
+
+    var graphics = Win32Smooth.Begin(this._hdc, stroke: true);
+    if (graphics == 0) {
+      Strokes.Polyline(this, color, points, thickness, dashStyle, closed: false);
+      return;
+    }
+
+    var pen = Win32Smooth.Pen(color, thickness, dashStyle);
+    if (pen != 0) {
+      fixed (Point* first = points)
+        NativeMethods.GdipDrawLinesI(graphics, pen, first, points.Length);
+
+      Win32Smooth.ReleasePen(pen);
+    }
+
+    Win32Smooth.End(graphics);
+  }
+
+  /// <inheritdoc/>
+  public unsafe void DrawPolygon(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
+    if (thickness <= 0 || points.Length < 2)
+      return;
+
+    // GDI+ wants three points for a polygon; two make a line there and back.
+    var graphics = points.Length < 3 ? 0 : Win32Smooth.Begin(this._hdc, stroke: true);
+    if (graphics == 0) {
+      Strokes.Polyline(this, color, points, thickness, dashStyle, closed: true);
+      return;
+    }
+
+    var pen = Win32Smooth.Pen(color, thickness, dashStyle);
+    if (pen != 0) {
+      fixed (Point* first = points)
+        NativeMethods.GdipDrawPolygonI(graphics, pen, first, points.Length);
+
+      Win32Smooth.ReleasePen(pen);
+    }
+
+    Win32Smooth.End(graphics);
+  }
+
+  /// <inheritdoc/>
+  public unsafe void FillPolygon(Color color, ReadOnlySpan<Point> points) {
+    if (points.Length < 3 || color.A == 0)
+      return;
+
+    var graphics = Win32Smooth.Begin(this._hdc, stroke: false);
+    if (graphics == 0) {
+      Strokes.FillPolygon(this, color, points);
+      return;
+    }
+
+    var brush = Win32Smooth.Brush(color);
+    if (brush != 0) {
+      fixed (Point* first = points)
+        NativeMethods.GdipFillPolygonI(graphics, brush, first, points.Length, NativeMethods.FillModeWinding);
+
+      Win32Smooth.Release(brush);
+    }
+
+    Win32Smooth.End(graphics);
+  }
+
+  /// <inheritdoc/>
+  public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
+    if (thickness <= 0)
+      return;
+
+    var graphics = Win32Smooth.Begin(this._hdc, stroke: true);
+    if (graphics == 0) {
+      Strokes.Bezier(this, color, start, control1, control2, end, thickness, dashStyle);
+      return;
+    }
+
+    var pen = Win32Smooth.Pen(color, thickness, dashStyle);
+    if (pen != 0) {
+      NativeMethods.GdipDrawBezierI(graphics, pen, start.X, start.Y, control1.X, control1.Y, control2.X, control2.Y, end.X, end.Y);
+      Win32Smooth.ReleasePen(pen);
+    }
+
+    Win32Smooth.End(graphics);
+  }
+
+  /// <summary>
+  /// Fills an ellipse (<paramref name="radius"/> 0) or a rounded rectangle anti-aliased, alpha
+  /// included; <see langword="false"/> when GDI+ is unavailable and GDI has to draw it.
+  /// </summary>
+  private bool FillSmooth(Color color, Rectangle bounds, int radius) {
+    var graphics = Win32Smooth.Begin(this._hdc, stroke: false);
+    if (graphics == 0)
+      return false;
+
+    var brush = Win32Smooth.Brush(color);
+    if (brush != 0) {
+      if (radius <= 0)
+        NativeMethods.GdipFillEllipse(graphics, brush, bounds.X, bounds.Y, bounds.Width, bounds.Height);
+      else {
+        var path = RoundedPath(bounds.X, bounds.Y, bounds.Width, bounds.Height, radius);
+        if (path != 0) {
+          NativeMethods.GdipFillPath(graphics, brush, path);
+          NativeMethods.GdipDeletePath(path);
+        }
+      }
+
+      Win32Smooth.Release(brush);
+    }
+
+    Win32Smooth.End(graphics);
+    return true;
+  }
+
+  /// <summary>
+  /// Outlines an ellipse (<paramref name="radius"/> negative) or a rounded rectangle anti-aliased,
+  /// the stroke lying inside <paramref name="bounds"/> as GDI's does and a rounded corner's outer edge
+  /// following <see cref="FillRoundedRectangle"/>'s. <see langword="false"/> when GDI+ is unavailable.
+  /// </summary>
+  private bool StrokeSmooth(Color color, Rectangle bounds, int radius, int thickness) {
+    if (!Win32Smooth.IsAvailable)
+      return false;
+
+    var half = thickness / 2f;
+    float x = bounds.X + half, y = bounds.Y + half, width = bounds.Width - thickness, height = bounds.Height - thickness;
+    if (width <= 0 || height <= 0) {
+      // The stroke covers the whole shape.
+      if (radius < 0)
+        this.FillEllipse(color, bounds);
+      else
+        this.FillRoundedRectangle(color, bounds, radius);
+
+      return true;
+    }
+
+    var graphics = Win32Smooth.Begin(this._hdc, stroke: false);
+    if (graphics == 0)
+      return false;
+
+    var pen = Win32Smooth.Pen(color, thickness, DashStyle.Solid);
+    if (pen != 0) {
+      if (radius < 0)
+        NativeMethods.GdipDrawEllipse(graphics, pen, x, y, width, height);
+      else {
+        var path = RoundedPath(x, y, width, height, Math.Max(radius - half, 0.5f));
+        if (path != 0) {
+          NativeMethods.GdipDrawPath(graphics, pen, path);
+          NativeMethods.GdipDeletePath(path);
+        }
+      }
+
+      Win32Smooth.ReleasePen(pen);
+    }
+
+    Win32Smooth.End(graphics);
+    return true;
+  }
+
+  /// <summary>Strokes one straight line anti-aliased; <see langword="false"/> when GDI+ is unavailable.</summary>
+  private bool LineSmooth(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle) {
+    var graphics = Win32Smooth.Begin(this._hdc, stroke: true);
+    if (graphics == 0)
+      return false;
+
+    var pen = Win32Smooth.Pen(color, thickness, dashStyle);
+    if (pen != 0) {
+      NativeMethods.GdipDrawLine(graphics, pen, x1, y1, x2, y2);
+      Win32Smooth.ReleasePen(pen);
+    }
+
+    Win32Smooth.End(graphics);
+    return true;
+  }
+
+  /// <summary>A GDI+ path of a rectangle with quarter-circle corners of <paramref name="radius"/>; 0 on failure.</summary>
+  private static nint RoundedPath(float x, float y, float width, float height, float radius) {
+    if (NativeMethods.GdipCreatePath(NativeMethods.FillModeWinding, out var path) != 0)
+      return 0;
+
+    var d = Math.Min(2 * radius, Math.Min(width, height));
+    NativeMethods.GdipAddPathArc(path, x, y, d, d, 180, 90);
+    NativeMethods.GdipAddPathArc(path, x + width - d, y, d, d, 270, 90);
+    NativeMethods.GdipAddPathArc(path, x + width - d, y + height - d, d, d, 0, 90);
+    NativeMethods.GdipAddPathArc(path, x, y + height - d, d, d, 90, 90);
+    NativeMethods.GdipClosePathFigure(path);
+    return path;
   }
 
   /// <inheritdoc/>

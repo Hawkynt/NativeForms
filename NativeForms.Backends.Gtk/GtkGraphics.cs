@@ -114,6 +114,88 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
   }
 
   /// <inheritdoc />
+  public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle) {
+    if (Strokes.Pattern(dashStyle).IsEmpty) {
+      this.DrawLine(color, x1, y1, x2, y2, thickness);
+      return;
+    }
+
+    ReadOnlySpan<Point> ends = [new(x1, y1), new(x2, y2)];
+    this.StrokePath(color, ends, thickness, dashStyle, closed: false);
+  }
+
+  /// <inheritdoc />
+  public void DrawPolyline(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
+      => this.StrokePath(color, points, thickness, dashStyle, closed: false);
+
+  /// <inheritdoc />
+  public void DrawPolygon(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
+      => this.StrokePath(color, points, thickness, dashStyle, closed: true);
+
+  /// <inheritdoc />
+  public void FillPolygon(Color color, ReadOnlySpan<Point> points) {
+    if (points.Length < 3 || color.A == 0)
+      return;
+
+    // Vertices are pixel corners, as for FillRectangle; Cairo's default fill rule is nonzero winding.
+    SetSource(color);
+    NativeMethods.cairo_move_to(_cr, points[0].X, points[0].Y);
+    for (var i = 1; i < points.Length; ++i)
+      NativeMethods.cairo_line_to(_cr, points[i].X, points[i].Y);
+
+    NativeMethods.cairo_close_path(_cr);
+    NativeMethods.cairo_fill(_cr);
+  }
+
+  /// <inheritdoc />
+  public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
+    if (thickness <= 0)
+      return;
+
+    NativeMethods.cairo_move_to(_cr, start.X + 0.5, start.Y + 0.5);
+    NativeMethods.cairo_curve_to(_cr, control1.X + 0.5, control1.Y + 0.5, control2.X + 0.5, control2.Y + 0.5, end.X + 0.5, end.Y + 0.5);
+    this.Stroke(color, thickness, dashStyle);
+  }
+
+  /// <summary>Strokes the path through <paramref name="points"/> along pixel centres, like <see cref="DrawLine(Color,int,int,int,int,int)"/>.</summary>
+  private void StrokePath(Color color, ReadOnlySpan<Point> points, int thickness, DashStyle dashStyle, bool closed) {
+    if (thickness <= 0 || points.Length < 2)
+      return;
+
+    NativeMethods.cairo_move_to(_cr, points[0].X + 0.5, points[0].Y + 0.5);
+    for (var i = 1; i < points.Length; ++i)
+      NativeMethods.cairo_line_to(_cr, points[i].X + 0.5, points[i].Y + 0.5);
+
+    if (closed)
+      NativeMethods.cairo_close_path(_cr);
+
+    this.Stroke(color, thickness, dashStyle);
+  }
+
+  /// <summary>
+  /// Strokes the current path, dashed as <paramref name="dashStyle"/> asks. The pattern starts half a
+  /// pixel before the path — on the pixel edge its first point names — so the dots of a horizontal or
+  /// vertical one-pixel line land on whole pixels; dashing is switched off again afterwards.
+  /// </summary>
+  private unsafe void Stroke(Color color, int thickness, DashStyle dashStyle) {
+    SetSource(color);
+    NativeMethods.cairo_set_line_width(_cr, thickness);
+    var pattern = Strokes.Pattern(dashStyle);
+    if (pattern.IsEmpty) {
+      NativeMethods.cairo_stroke(_cr);
+      return;
+    }
+
+    var dashes = stackalloc double[pattern.Length];
+    for (var i = 0; i < pattern.Length; ++i)
+      dashes[i] = (double)pattern[i] * thickness;
+
+    NativeMethods.cairo_set_dash(_cr, dashes, pattern.Length, 0.5);
+    NativeMethods.cairo_stroke(_cr);
+    NativeMethods.cairo_set_dash(_cr, null, 0, 0);
+  }
+
+  /// <inheritdoc />
   public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = ContentAlignment.TopLeft) {
     if (string.IsNullOrEmpty(text))
       return;
