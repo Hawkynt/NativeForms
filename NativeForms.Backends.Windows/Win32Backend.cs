@@ -217,6 +217,14 @@ public sealed partial class Win32Backend : IPlatformBackend {
     return ClassExists(NativeMethods.TRACKBAR_CLASS) ? new TrackBarPeer(vertical) : null;
   }
 
+  /// <inheritdoc/>
+  /// <remarks>True when a shipped <c>WebView2Loader.dll</c> or an installed WebView2 Evergreen runtime is found
+  /// (#134); looked up once, on first ask.</remarks>
+  public bool IsWebViewAvailable => Win32WebView2.IsAvailable;
+
+  /// <inheritdoc/>
+  public IWebViewPeer? CreateWebView() => Win32WebView2.IsAvailable ? new WebViewPeer() : null;
+
   /// <summary>
   /// Registers a block of common-control window classes once per process. Without this,
   /// <c>CreateWindowEx</c> on <c>msctls_progress32</c> or <c>msctls_trackbar32</c> fails with an
