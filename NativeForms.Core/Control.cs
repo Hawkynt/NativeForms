@@ -424,8 +424,18 @@ public abstract class Control {
   /// </summary>
   protected virtual bool IsInputKey(Keys keyData) => false;
 
-  /// <summary>Routes the form's dialog-key chain to the protected <see cref="IsInputKey"/> hook.</summary>
-  internal bool WantsInputKey(Keys keyData) => this.IsInputKey(keyData);
+  /// <summary>Routes the form's dialog-key chain to <see cref="PreviewKeyDown"/>, then to the protected
+  /// <see cref="IsInputKey"/> hook.</summary>
+  internal bool WantsInputKey(Keys keyData) {
+    if (_pointer?.PreviewKeyDown is { } preview) {
+      var e = new PreviewKeyDownEventArgs(keyData);
+      preview(this, e);
+      if (e.IsInputKey)
+        return true;
+    }
+
+    return this.IsInputKey(keyData);
+  }
 
   /// <summary>Whether this control is an ancestor of <paramref name="descendant"/>.</summary>
   internal bool IsAncestorOf(Control? descendant) {
@@ -1235,6 +1245,7 @@ public abstract class Control {
     // single null reference for all of them.
     public EventHandler? Resize;
     public EventHandler? SizeChanged;
+    public EventHandler<PreviewKeyDownEventArgs>? PreviewKeyDown;
     public EventHandler<KeyEventArgs>? KeyDown;
     public EventHandler<KeyEventArgs>? KeyUp;
     public EventHandler<KeyPressEventArgs>? KeyPress;
@@ -1334,6 +1345,20 @@ public abstract class Control {
   public event EventHandler<KeyEventArgs>? KeyDown {
     add => (_pointer ??= new()).KeyDown += value;
     remove { if (_pointer is { } relay) relay.KeyDown -= value; }
+  }
+
+  /// <summary>
+  /// Raised for a key going down while this control has the keyboard focus, before the form's
+  /// dialog-key chain (Tab, Enter → <see cref="Form.AcceptButton"/>, Escape →
+  /// <see cref="Form.CancelButton"/>, shortcuts, mnemonics) sees it. A handler that sets
+  /// <see cref="PreviewKeyDownEventArgs.IsInputKey"/> claims the key, so it reaches
+  /// <see cref="KeyDown"/> instead — how a popup the app shows beside an editor takes
+  /// Up/Down/Enter/Tab/Escape while the editor keeps focus. Owner-drawn controls and a
+  /// <see cref="TextBox"/> raise it while they sit on a form.
+  /// </summary>
+  public event EventHandler<PreviewKeyDownEventArgs>? PreviewKeyDown {
+    add => (_pointer ??= new()).PreviewKeyDown += value;
+    remove { if (_pointer is { } relay) relay.PreviewKeyDown -= value; }
   }
 
   /// <summary>Raised when a key is released while this control has the keyboard focus; a handler
