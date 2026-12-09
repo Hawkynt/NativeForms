@@ -72,7 +72,11 @@ rest — that paints, over a light scrim:
 
 Dropping performs the dock: a directional guide splits the target region (or the whole panel) and
 inserts the pane with a fresh splitter; the centre guide tabs the pane into the target group. A pane
-dragged out and dropped on a guide re-docks; releasing on no guide (or pressing `Esc`) cancels.
+dragged out and dropped on a guide re-docks; pressing `Esc` cancels.
+
+**Tear-off.** A caption or tab carried outside the panel, past every dock target, tears the pane off:
+releasing it there floats the pane in its own window, opened with its caption under the pointer. A pane
+with `AllowFloat` off is not torn off, and the drop does nothing.
 
 **Docking a floating window back.** A floating window dragged by its own caption raises the same guides
 while the pointer is over the panel, with the landing preview of the button under the pointer.

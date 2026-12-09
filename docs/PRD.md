@@ -414,7 +414,8 @@ strategy (may differ per platform; note exceptions inline).
       docked pane's edge from the tree), and `DockBeside`/`DockAsTab` dock relative to another pane (#61).
       A float window dragged by its caption over the panel raises the guides and docks when released on
       a button; anywhere else it only moves (Win32, through `Form.ResizeBegin`/`ResizeEnd`; GTK/macOS
-      do not announce the drag) (#59).
+      do not announce the drag) (#59). A caption or tab dropped outside the panel tears the pane off into
+      a float window at the drop point, unless `AllowFloat` is off (#58).
       Empty manager ≈544 B, empty
       pane ≈368 B, populated repaint 0 B/frame
 - [~] `FlowLayoutPanel` (all four `FlowDirection`s, `WrapContents`, `Control.Margin`,

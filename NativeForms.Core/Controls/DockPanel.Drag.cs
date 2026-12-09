@@ -12,6 +12,10 @@ public partial class DockPanel {
   /// <summary>How far in from the panel's edge its outer guides begin — for tests.</summary>
   internal const int PanelGuideInset = _PanelEdgeBand;
 
+  /// <summary>Where the pointer sits inside a torn-off pane's window, from its outer top-left: on its
+  /// caption, so the window opens under the pointer the way it was carried out of the panel.</summary>
+  internal static readonly Size TearOffGrab = new(40, 12);
+
   private enum Mode {
     None,
     Splitter,
@@ -30,6 +34,10 @@ public partial class DockPanel {
   private DockGuide _dropGuide;
   private DockTabGroupNode? _dropTarget;
   private Rectangle _previewRect;
+  private Point _dragPoint;
+
+  // Set while a caption drag is outside the panel: releasing there tears the pane off (#58).
+  private bool _tearOff;
 
   // The floating window being dragged over the panel by its own caption, while its guides show (#59).
   private DockFloatWindow? _floatDrag;
@@ -149,6 +157,7 @@ public partial class DockPanel {
         _dragSplit = null;
         break;
       case Mode.Dragging when _floatDrag is null:
+        this.UpdatePaneDrag(e.Location);
         this.CompletePaneDrag();
         break;
     }
@@ -184,6 +193,7 @@ public partial class DockPanel {
     switch (e.KeyCode) {
       case Keys.Escape when _mode == Mode.Dragging:
         _dropGuide = DockGuide.None;
+        _tearOff = false;
         this.CompletePaneDrag();
         e.Handled = true;
         break;
@@ -330,7 +340,17 @@ public partial class DockPanel {
   }
 
   private void UpdatePaneDrag(Point pt) {
-    this.ComputeDropTarget(pt);
+    _dragPoint = pt;
+    if (this.IsOutside(pt)) {
+      // Off the panel there is nothing to dock to: releasing here tears the pane off into a window.
+      _tearOff = _dragContent is { AllowFloat: true };
+      _dragGroup = null;
+      this.SetDrop(DockGuide.None, null, Rectangle.Empty);
+    } else {
+      _tearOff = false;
+      this.ComputeDropTarget(pt);
+    }
+
     _overlay?.Invalidate();
   }
 
@@ -451,8 +471,14 @@ public partial class DockPanel {
     var content = _dragContent;
     var guide = _dropGuide;
     var target = _dropTarget;
+    var tearOff = _tearOff;
 
     this.EndPaneDrag();
+
+    if (content is not null && tearOff) {
+      this.TearOff(content, _dragPoint);
+      return;
+    }
 
     if (content is null || guide == DockGuide.None) {
       this.Invalidate();
@@ -473,9 +499,25 @@ public partial class DockPanel {
     _dragContent = null;
     _dragGroup = null;
     _floatDrag = null;
+    _tearOff = false;
     _dropGuide = DockGuide.None;
     _dropTarget = null;
     _previewRect = Rectangle.Empty;
+  }
+
+  /// <summary>Floats <paramref name="content"/> with its window's caption under <paramref name="pt"/>
+  /// (panel-client coordinates, outside the panel) — the drop of a pane carried out of the panel.</summary>
+  private void TearOff(DockContent content, Point pt) {
+    Point screen;
+    try {
+      screen = this.PointToScreen(pt);
+    } catch (InvalidOperationException) {
+      screen = pt;
+    }
+
+    this.SetContentState(content, DockState.Floating);
+    if (this.FloatWindowOf(content) is { } window)
+      window.Location = new(screen.X - TearOffGrab.Width, screen.Y - TearOffGrab.Height);
   }
 
   // --- Floating window dragged over the panel (#59) ----------------------------------------------
@@ -504,6 +546,7 @@ public partial class DockPanel {
       this.BeginPaneDrag();
     }
 
+    _dragPoint = pt;
     _dragGroup = this.GroupAt(pt);
     var guide = this.GuideButtonAt(pt);
     if (guide == DockGuide.None)

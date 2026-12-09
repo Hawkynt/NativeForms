@@ -5,7 +5,8 @@ namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
 /// Moving panes between the panel and floating windows with the mouse: a floating window dragged over the
-/// panel raises the dock guides and docks where it is released on one (#59).
+/// panel raises the dock guides and docks where it is released on one (#59); a pane dragged out of the
+/// panel tears off into a floating window at the drop point (#58).
 /// </summary>
 [TestFixture]
 [NonParallelizable]
@@ -179,6 +180,109 @@ internal sealed class DockPanelFloatDragTests {
 
       Assert.That(OverlayShown(scene.Dock), Is.False);
       Assert.That(tool.DockState, Is.EqualTo(DockState.Floating));
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  // --- #58: tear-off -----------------------------------------------------------------------------
+
+  /// <summary>Presses the caption of <paramref name="pane"/>'s group and drags to <paramref name="to"/>.</summary>
+  private static void DragCaption(Scene scene, DockContent pane, Point to, bool release = true) {
+    var caption = scene.Dock.GroupOf(pane)!.CaptionBounds;
+    var from = new Point(caption.X + 10, caption.Y + (caption.Height / 2));
+    scene.Canvas.RaiseMouseDown(from.X, from.Y);
+    scene.Canvas.RaiseMouseMove(to.X, to.Y);
+    if (release)
+      scene.Canvas.RaiseMouseUp(to.X, to.Y);
+  }
+
+  [TestCase(-40, 200)]
+  [TestCase(700, 200)]
+  [TestCase(300, -1)]
+  [TestCase(300, 400)]
+  public void Given_a_docked_pane_when_its_caption_is_dropped_outside_the_panel_then_it_floats_at_the_drop_point(int x, int y) {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      DragCaption(scene, tool, new(x, y));
+
+      Assert.Multiple(() => {
+        Assert.That(tool.DockState, Is.EqualTo(DockState.Floating));
+        Assert.That(scene.Dock.FloatingWindowCount, Is.EqualTo(1));
+        var window = (Form)tool.Parent!;
+        var drop = scene.Dock.PointToScreen(new(x, y));
+        Assert.That(window.Location, Is.EqualTo(new Point(drop.X - DockPanel.TearOffGrab.Width, drop.Y - DockPanel.TearOffGrab.Height)),
+            "the window opens with its caption under the pointer");
+        Assert.That(OverlayShown(scene.Dock), Is.False);
+      });
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void A_document_tab_dragged_out_tears_off_too() {
+    var a = Pane("a");
+    var b = Pane("b");
+    InLoop(scene => {
+      var tab = scene.Dock.TabBounds(a)!.Value;
+      scene.Canvas.RaiseMouseDown(tab.X + 4, tab.Y + (tab.Height / 2));
+      scene.Canvas.RaiseMouseMove(-50, -50);
+      scene.Canvas.RaiseMouseUp(-50, -50);
+
+      Assert.That(a.DockState, Is.EqualTo(DockState.Floating));
+      Assert.That(b.DockState, Is.EqualTo(DockState.Document));
+    }, (a, DockState.Document, DockEdge.Left), (b, DockState.Document, DockEdge.Left));
+  }
+
+  [Test]
+  public void A_pane_that_may_not_float_is_not_torn_off() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    tool.AllowFloat = false;
+    InLoop(scene => {
+      DragCaption(scene, tool, new(-40, 200));
+
+      Assert.That(tool.DockState, Is.EqualTo(DockState.Docked));
+      Assert.That(tool.DockEdge, Is.EqualTo(DockEdge.Right));
+      Assert.That(scene.Dock.FloatingWindowCount, Is.Zero);
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Escape_while_outside_the_panel_cancels_the_tear_off() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      DragCaption(scene, tool, new(-40, 200), release: false);
+      scene.Canvas.RaiseKeyDown(Keys.Escape);
+      scene.Canvas.RaiseMouseUp(-40, 200);
+
+      Assert.That(tool.DockState, Is.EqualTo(DockState.Docked));
+      Assert.That(scene.Dock.FloatingWindowCount, Is.Zero);
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Dragging_out_and_back_in_docks_by_the_guides_as_before() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      DragCaption(scene, tool, new(-40, 200), release: false);
+      scene.Canvas.RaiseMouseMove(600 - 5, 200); // back in, on the right panel-edge band
+      scene.Canvas.RaiseMouseUp(600 - 5, 200);
+
+      Assert.That(tool.DockState, Is.EqualTo(DockState.Docked));
+      Assert.That(scene.Dock.FloatingWindowCount, Is.Zero);
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Just_inside_the_panel_edge_is_still_a_dock_not_a_tear_off() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      DragCaption(scene, tool, new(0, 200));
+
+      Assert.That(tool.DockState, Is.EqualTo(DockState.Docked));
+      Assert.That(tool.DockEdge, Is.EqualTo(DockEdge.Left));
     }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
   }
 }
