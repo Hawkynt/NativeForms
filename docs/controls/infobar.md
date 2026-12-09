@@ -55,6 +55,7 @@ form.Controls.Add(bar);
 - Toasts stack upward, newest at the bottom. The stack is **capped to what the form's height fits**: showing more retires the oldest immediately, so the column never climbs out of the client area.
 - A toast exits by collapsing toward the bottom edge while fading, never by sliding past the client area — moving a child outside the form would otherwise grow the layout.
 - `Error` uses the same red as the shared warning glyph, so severity reads consistently against the rest of the toolkit.
+- The bar lays out at the backend's DPI scale (#123). The action area is the measured `ActionText` plus padding, so it never clips. The stripe, icon, padding and close zone are 96-dpi lengths scaled through `LogicalToDevice`. At 150 % the close zone is 39 px instead of 26 px. Pinned by `InfoBarDpiTests`.
 
 ## Differences from WinForms
 
