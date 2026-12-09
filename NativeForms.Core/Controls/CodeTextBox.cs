@@ -36,6 +36,10 @@ public class CodeTextBox : OwnerDrawnControl {
   private List<EditStep>? _undo, _redo;
   private bool _typingRun; // the last edit was a typed character and the caret has not moved since
 
+  // The StatefulTokenizer state entering each line, valid for the prefix held; an edit truncates it
+  // after the edited line, since a line's entry state depends only on the lines above it.
+  private List<int>? _lineStates;
+
   /// <summary>The tab stop width in spaces. Tab inserts this many spaces. Defaults to 4.</summary>
   public int TabWidth {
     get => field;
@@ -59,6 +63,21 @@ public class CodeTextBox : OwnerDrawnControl {
   public Func<string, IReadOnlyList<CodeToken>>? Tokenizer {
     get => field;
     set { field = value; this.Invalidate(); }
+  }
+
+  /// <summary>
+  /// A tokenizer that carries state across lines — inside a multi-line comment or string, say. It gets
+  /// a line and the state entering it (0 for the first line) and returns the line's spans and the state
+  /// entering the next line. The states are cached per line and recomputed from an edited line down, so
+  /// a repaint tokenizes only the visible lines. Takes precedence over <see cref="Tokenizer"/>.
+  /// </summary>
+  public Func<string, int, (IReadOnlyList<CodeToken> Tokens, int EndState)>? StatefulTokenizer {
+    get => field;
+    set {
+      field = value;
+      _lineStates?.Clear();
+      this.Invalidate();
+    }
   }
 
   /// <summary>Produces completion candidates for the identifier prefix before the caret, or
@@ -86,6 +105,7 @@ public class CodeTextBox : OwnerDrawnControl {
 
       _caretLine = _caretCol = _anchorLine = _anchorCol = _topLine = 0;
       this.ClearUndo();
+      _lineStates?.Clear();
       this.Invalidate();
       this.OnTextChanged(EventArgs.Empty);
     }
@@ -283,12 +303,34 @@ public class CodeTextBox : OwnerDrawnControl {
     g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
   }
 
+  /// <summary>The spans of one line: from <see cref="StatefulTokenizer"/> fed the cached state entering
+  /// the line (filling the cache up to it first), else from <see cref="Tokenizer"/>.</summary>
+  private IReadOnlyList<CodeToken>? TokensFor(int lineIndex) {
+    if (this.StatefulTokenizer is not { } tokenizer)
+      return this.Tokenizer?.Invoke(_lines[lineIndex]);
+
+    var states = _lineStates ??= [];
+    if (states.Count == 0)
+      states.Add(0);
+
+    while (states.Count <= lineIndex) {
+      var known = states.Count - 1;
+      states.Add(tokenizer(_lines[known], states[known]).EndState);
+    }
+
+    var (tokens, endState) = tokenizer(_lines[lineIndex], states[lineIndex]);
+    if (states.Count == lineIndex + 1)
+      states.Add(endState);
+
+    return tokens;
+  }
+
   private void PaintLine(IGraphics g, int lineIndex, int y, int textLeft, int charWidth, int lineHeight) {
     var text = _lines[lineIndex];
     if (text.Length == 0)
       return;
 
-    var tokens = this.Tokenizer?.Invoke(text);
+    var tokens = this.TokensFor(lineIndex);
     if (tokens is null || tokens.Count == 0) {
       g.DrawText(text, this.Font, this.ForeColor, new Rectangle(textLeft, y, this.Width - textLeft, lineHeight), ContentAlignment.MiddleLeft);
       return;
@@ -476,6 +518,9 @@ public class CodeTextBox : OwnerDrawnControl {
   private void Replace(int startLine, int startCol, int endLine, int endCol, string text, bool typing = false, bool record = true) {
     if (record)
       this.Record(this.OffsetOf(startLine, startCol), this.GetRange(startLine, startCol, endLine, endCol), text, typing);
+
+    if (_lineStates is { } states && states.Count > startLine + 1)
+      states.RemoveRange(startLine + 1, states.Count - startLine - 1);
 
     var head = _lines[startLine][..startCol];
     var tail = _lines[endLine][endCol..];

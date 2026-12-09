@@ -11,6 +11,8 @@
 ```csharp
 var editor = new CodeTextBox { Bounds = new(0, 0, 580, 380), TabWidth = 4 };
 editor.Tokenizer = line => Tokenize(line);                       // -> IReadOnlyList<CodeToken>
+// or, for constructs spanning lines (state 1 = inside /* ... */):
+editor.StatefulTokenizer = (line, state) => TokenizeSql(line, state);   // -> (tokens, endState)
 editor.CompletionProvider = prefix => Keywords.Where(k => k.StartsWith(prefix)).ToArray();
 editor.Text = File.ReadAllText(path);
 form.Controls.Add(editor);
@@ -38,6 +40,7 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `SelectionLength` | `int` | `0` | Selected characters, a line break counting as one. Setting keeps `SelectionStart`. |
 | `SelectionStart` | `int` | `0` | Offset of the selection's lower end (the caret when nothing is selected). Setting keeps `SelectionLength`. |
 | `ShowLineNumbers` | `bool` | `true` | Whether the gutter is drawn. |
+| `StatefulTokenizer` | `Func<string, int, (IReadOnlyList<CodeToken> Tokens, int EndState)>?` | `null` | A tokenizer carrying state across lines (multi-line comments/strings): gets a line and the state entering it (`0` on line one), returns its spans and the state entering the next line. States are cached per line and recomputed from an edited line down. Wins over `Tokenizer`. |
 | `TabWidth` | `int` | `4` | Tab stop width in spaces; Tab inserts this many. Clamped to 1–16. |
 | `Text` | `string` | empty | The whole document. Getting joins lines with `\n`; setting splits on newlines and resets the caret. |
 | `Tokenizer` | `Func<string, IReadOnlyList<CodeToken>>?` | `null` | Splits one line into coloured spans. Called per visible line per paint — keep it cheap. |

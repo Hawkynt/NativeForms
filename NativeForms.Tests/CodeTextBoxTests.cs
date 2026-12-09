@@ -691,6 +691,130 @@ internal sealed class CodeTextBoxTests {
     });
   }
 
+  // --- Stateful tokenizer (#51) ----------------------------------------------------------------
+
+  private const string _CommentColor = "#FF008000";
+
+  /// <summary>A block-comment tokenizer: state 1 means "inside /* … */" entering the line.</summary>
+  private static (IReadOnlyList<CodeToken> Tokens, int EndState) BlockComments(string line, int state, ref int calls) {
+    ++calls;
+    var tokens = new List<CodeToken>();
+    var i = 0;
+    while (i < line.Length) {
+      if (state == 1) {
+        var close = line.IndexOf("*/", i, StringComparison.Ordinal);
+        var end = close < 0 ? line.Length : close + 2;
+        tokens.Add(new(i, end - i, CodeTokenKind.Comment));
+        i = end;
+        if (close >= 0)
+          state = 0;
+      } else {
+        var open = line.IndexOf("/*", i, StringComparison.Ordinal);
+        if (open < 0)
+          break;
+
+        i = open;
+        state = 1;
+      }
+    }
+
+    return (tokens, state);
+  }
+
+  private static bool DrawnIn(RecordingGraphics g, string text, string color)
+      => g.Operations.Exists(o => o.Contains("\"" + text + "\"") && o.Contains(color));
+
+  [Test]
+  public void A_block_comment_opened_on_one_line_colours_the_next() {
+    var box = Create(out var canvas);
+    var calls = 0;
+    box.StatefulTokenizer = (line, state) => BlockComments(line, state, ref calls);
+    box.Text = "a /* x\nstill\n*/ b";
+
+    var g = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(DrawnIn(g, "still", _CommentColor), Is.True);
+      Assert.That(DrawnIn(g, " b", _CommentColor), Is.False, "the comment closes on line three");
+    });
+  }
+
+  [Test]
+  public void Editing_an_earlier_line_recomputes_the_state_below_it() {
+    var box = Create(out var canvas);
+    var calls = 0;
+    box.StatefulTokenizer = (line, state) => BlockComments(line, state, ref calls);
+    box.Text = "a /* x\nstill\n*/ b";
+    canvas.RaisePaint();
+
+    box.Select(2, 2);
+    box.SelectedText = string.Empty; // removes "/*"
+    var g = canvas.RaisePaint();
+
+    Assert.That(DrawnIn(g, "still", _CommentColor), Is.False);
+  }
+
+  [Test]
+  public void A_view_scrolled_past_the_comment_start_still_sees_its_state() {
+    var box = Create(out var canvas);
+    var calls = 0;
+    box.StatefulTokenizer = (line, state) => BlockComments(line, state, ref calls);
+    box.Text = "/*\n" + string.Join('\n', Enumerable.Range(1, 50).Select(i => "c" + i));
+    box.Select(box.GetFirstCharIndexFromLine(45), 0);
+    box.ScrollToCaret();
+
+    var g = canvas.RaisePaint();
+
+    Assert.That(DrawnIn(g, "c45", _CommentColor), Is.True);
+  }
+
+  [Test]
+  public void Repainting_a_scrolled_view_tokenizes_only_the_visible_lines() {
+    var box = Create(out var canvas);
+    var calls = 0;
+    box.StatefulTokenizer = (line, state) => BlockComments(line, state, ref calls);
+    box.Text = string.Join('\n', Enumerable.Range(1, 50).Select(i => "c" + i));
+    box.Select(box.GetFirstCharIndexFromLine(40), 0);
+    box.ScrollToCaret(); // top line 29, lines 29..41 painted
+    canvas.RaisePaint();
+    calls = 0;
+
+    canvas.RaisePaint();
+
+    Assert.That(calls, Is.EqualTo(13), "the states entering the lines above the view are cached");
+  }
+
+  [Test]
+  public void The_stateful_tokenizer_wins_over_the_line_tokenizer() {
+    var box = Create(out var canvas);
+    var calls = 0;
+    box.Tokenizer = _ => new[] { new CodeToken(0, 3, CodeTokenKind.Keyword) };
+    box.StatefulTokenizer = (line, state) => BlockComments(line, state, ref calls);
+    box.Text = "/* x";
+
+    var g = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(DrawnIn(g, "/* x", _CommentColor), Is.True);
+      Assert.That(g.Operations.Exists(o => o.Contains("#FF0000FF")), Is.False);
+    });
+  }
+
+  [Test]
+  public void Replacing_the_stateful_tokenizer_drops_the_cached_states() {
+    var box = Create(out var canvas);
+    var calls = 0;
+    box.StatefulTokenizer = (line, state) => BlockComments(line, state, ref calls);
+    box.Text = "/*\nx";
+    canvas.RaisePaint();
+
+    // Colours a line entered in state 1 but never carries state on: only a stale cache could colour "x".
+    box.StatefulTokenizer = (line, state) => (state == 1 ? new[] { new CodeToken(0, line.Length, CodeTokenKind.Comment) } : Array.Empty<CodeToken>(), 0);
+    var g = canvas.RaisePaint();
+
+    Assert.That(DrawnIn(g, "x", _CommentColor), Is.False);
+  }
+
   [Test]
   public void Setting_Text_collapses_the_selection_to_the_start() {
     var box = Create(out _);
