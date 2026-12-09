@@ -143,9 +143,12 @@ public abstract class Control {
         return;
 
       var resized = _bounds.Size != value.Size;
+      var moved = _bounds.Location != value.Location;
       _bounds = value;
       this.PushPeerBounds();
       this.OnBoundsChanged();
+      if (moved)
+        this.OnLocationChanged(EventArgs.Empty);
       if (resized)
         this.RaiseSizeEvents();
 
@@ -1246,6 +1249,8 @@ public abstract class Control {
     public EventHandler? Resize;
     public EventHandler? SizeChanged;
     public EventHandler<PreviewKeyDownEventArgs>? PreviewKeyDown;
+    public EventHandler? Moved;
+    public EventHandler? LocationChanged;
     public EventHandler<KeyEventArgs>? KeyDown;
     public EventHandler<KeyEventArgs>? KeyUp;
     public EventHandler<KeyPressEventArgs>? KeyPress;
@@ -1275,6 +1280,20 @@ public abstract class Control {
   public event EventHandler? SizeChanged {
     add => (_pointer ??= new()).SizeChanged += value;
     remove { if (_pointer is { } relay) relay.SizeChanged -= value; }
+  }
+
+  /// <summary>Raised whenever the control's location changes — programmatically, by the layout, or for
+  /// a <see cref="Form"/> when the user drags the window — just before <see cref="LocationChanged"/>.</summary>
+  public event EventHandler? Move {
+    add => (_pointer ??= new()).Moved += value;
+    remove { if (_pointer is { } relay) relay.Moved -= value; }
+  }
+
+  /// <summary>Raised after <see cref="Move"/> whenever <see cref="Location"/> changes. A change of both
+  /// location and size raises the location events first, then <see cref="Resize"/>/<see cref="SizeChanged"/>.</summary>
+  public event EventHandler? LocationChanged {
+    add => (_pointer ??= new()).LocationChanged += value;
+    remove { if (_pointer is { } relay) relay.LocationChanged -= value; }
   }
 
   /// <summary>
@@ -1326,6 +1345,15 @@ public abstract class Control {
 
   /// <summary>Raises <see cref="SizeChanged"/>.</summary>
   protected virtual void OnSizeChanged(EventArgs e) => _pointer?.SizeChanged?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="Move"/>.</summary>
+  protected virtual void OnMove(EventArgs e) => _pointer?.Moved?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="Move"/> (through <see cref="OnMove"/>), then <see cref="LocationChanged"/>.</summary>
+  protected virtual void OnLocationChanged(EventArgs e) {
+    this.OnMove(EventArgs.Empty);
+    _pointer?.LocationChanged?.Invoke(this, e);
+  }
 
   /// <summary>The size part of the bounds changed: <see cref="OnResize"/>, then <see cref="OnSizeChanged"/>.</summary>
   private protected void RaiseSizeEvents() {
@@ -1930,8 +1958,11 @@ public abstract class Control {
       return;
 
     var resized = _bounds.Size != bounds.Size;
+    var moved = _bounds.Location != bounds.Location;
     _bounds = bounds;
     this.OnBoundsChanged();
+    if (moved)
+      this.OnLocationChanged(EventArgs.Empty);
     if (resized)
       this.RaiseSizeEvents();
   }

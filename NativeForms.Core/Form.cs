@@ -98,6 +98,21 @@ public class Form : Control {
   public event EventHandler? FormClosed;
 
   /// <summary>
+  /// Raised when the user starts moving or resizing the window by its frame. <see cref="Control.LocationChanged"/>
+  /// and <see cref="Control.Resize"/> follow while the window moves, and <see cref="ResizeEnd"/> when it is
+  /// released. Programmatic moves raise neither. Reported by the Win32 backend; on a platform whose window
+  /// manager does not announce the gesture neither event is raised.
+  /// </summary>
+  public event EventHandler? ResizeBegin;
+
+  /// <summary>Raised when the user releases the window after a move or resize begun with <see cref="ResizeBegin"/>.</summary>
+  public event EventHandler? ResizeEnd;
+
+  /// <summary>Whether the user is moving or resizing the window right now — between <see cref="ResizeBegin"/>
+  /// and <see cref="ResizeEnd"/>.</summary>
+  internal bool IsInMoveSizeLoop { get; private set; }
+
+  /// <summary>
   /// The verdict this form reports from <see cref="ShowDialog(Form?)"/>. Setting a value other than
   /// <see cref="DialogResult.None"/> while the form is shown modally closes it — the WinForms
   /// contract a <see cref="Button.DialogResult"/> click relies on.
@@ -638,6 +653,25 @@ public class Form : Control {
   /// <summary>Raises <see cref="FormClosed"/>.</summary>
   protected virtual void OnFormClosed(EventArgs e) => this.FormClosed?.Invoke(this, e);
 
+  /// <summary>Raises <see cref="ResizeBegin"/>.</summary>
+  protected virtual void OnResizeBegin(EventArgs e) => this.ResizeBegin?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="ResizeEnd"/>.</summary>
+  protected virtual void OnResizeEnd(EventArgs e) => this.ResizeEnd?.Invoke(this, e);
+
+  private void OnPeerMoveSizeStarted(object? sender, EventArgs e) {
+    this.IsInMoveSizeLoop = true;
+    this.OnResizeBegin(EventArgs.Empty);
+  }
+
+  private void OnPeerMoveSizeEnded(object? sender, EventArgs e) {
+    if (!this.IsInMoveSizeLoop)
+      return;
+
+    this.IsInMoveSizeLoop = false;
+    this.OnResizeEnd(EventArgs.Empty);
+  }
+
   /// <summary>Wires the window peer and flushes the buffered window-management state into it.</summary>
   private protected override void OnRealized(IControlPeer peer) {
     if (peer is not IWindowPeer window)
@@ -652,6 +686,8 @@ public class Form : Control {
     window.Closed += this.OnPeerClosed;
     window.BoundsChangedByUser += this.OnPeerBoundsChanged;
     window.WindowStateChanged += this.OnPeerWindowStateChanged;
+    window.MoveSizeStarted += this.OnPeerMoveSizeStarted;
+    window.MoveSizeEnded += this.OnPeerMoveSizeEnded;
     window.SetBorderStyle(this.FormBorderStyle);
     window.SetMinimizeBox(this.MinimizeBox);
     window.SetMaximizeBox(this.MaximizeBox);
@@ -676,6 +712,9 @@ public class Form : Control {
     window.Closed -= this.OnPeerClosed;
     window.BoundsChangedByUser -= this.OnPeerBoundsChanged;
     window.WindowStateChanged -= this.OnPeerWindowStateChanged;
+    window.MoveSizeStarted -= this.OnPeerMoveSizeStarted;
+    window.MoveSizeEnded -= this.OnPeerMoveSizeEnded;
+    this.IsInMoveSizeLoop = false;
     this.TrackOpenWindow(false);
     Application.ThemeChanged -= this.OnApplicationThemeChanged;
     _window = null;

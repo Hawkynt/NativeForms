@@ -66,6 +66,12 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   /// <inheritdoc/>
   public event EventHandler<FormWindowState>? WindowStateChanged;
 
+  /// <inheritdoc/>
+  public event EventHandler? MoveSizeStarted;
+
+  /// <inheritdoc/>
+  public event EventHandler? MoveSizeEnded;
+
   /// <summary>Creates the (hidden) native top-level window and registers it for message routing.</summary>
   public WindowPeer() {
     EnsureClassRegistered();
@@ -594,6 +600,18 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
       case NativeMethods.WM_MOVE:
         if (_windows.TryGetValue(hwnd, out var movedWindow))
           movedWindow.RaiseNativeBounds();
+
+        return 0;
+
+      case NativeMethods.WM_ENTERSIZEMOVE:
+        if (_windows.TryGetValue(hwnd, out var grabbedWindow))
+          grabbedWindow.MoveSizeStarted?.Invoke(grabbedWindow, EventArgs.Empty);
+
+        return 0;
+
+      case NativeMethods.WM_EXITSIZEMOVE:
+        if (_windows.TryGetValue(hwnd, out var releasedWindow))
+          releasedWindow.MoveSizeEnded?.Invoke(releasedWindow, EventArgs.Empty);
 
         return 0;
 

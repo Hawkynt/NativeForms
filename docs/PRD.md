@@ -367,6 +367,11 @@ strategy (may differ per platform; note exceptions inline).
         (on every `Control`, with `protected virtual OnResize`/`OnSizeChanged`)
         with echo-free peer write-back; `AcceptButton`/`CancelButton` Enter/Escape routing via the
         dialog-key chain (owner-drawn reach; native-widget preview tracked in §7.1)
+  - [x] `Move`/`LocationChanged` on every `Control` (`protected virtual OnMove`/`OnLocationChanged`,
+        raised before the size events, also for a user-dragged window) and `Form.ResizeBegin`/`ResizeEnd`
+        around the user's move/size gesture through `IWindowPeer.MoveSizeStarted`/`MoveSizeEnded`
+        (Win32 `WM_ENTERSIZEMOVE`/`WM_EXITSIZEMOVE`; default no-op where the window manager does not
+        announce the gesture) (#59)
   - [~] `ShowDialog()` modal + `DialogResult` (nested native loops, owner disable/transient,
         `AcceptButton`/`CancelButton` properties; Enter/Escape routing blocked on §7.1 focus model)
   - [x] `MdiParent`/MDI — documented non-goal in the `Form` remarks

@@ -662,6 +662,15 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
   /// <summary>Reports a native move/resize as the platform would (no <see cref="IControlPeer.SetBounds"/> involved).</summary>
   public void FireBoundsChanged(Rectangle bounds) => this.BoundsChangedByUser?.Invoke(this, bounds);
 
+  public event EventHandler? MoveSizeStarted;
+  public event EventHandler? MoveSizeEnded;
+
+  /// <summary>The user grabs the window's frame to move or resize it.</summary>
+  public void FireMoveSizeStarted() => this.MoveSizeStarted?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>The user releases the window.</summary>
+  public void FireMoveSizeEnded() => this.MoveSizeEnded?.Invoke(this, EventArgs.Empty);
+
   /// <summary>Reports a native minimize/maximize/restore as the platform would.</summary>
   public void FireWindowStateChanged(FormWindowState state) {
     this.WindowState = state;
