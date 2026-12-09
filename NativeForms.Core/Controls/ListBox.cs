@@ -33,6 +33,9 @@ public class ListBox : OwnerDrawnControl {
   /// the list is an editable-field surface, like the WinForms per-control default.</summary>
   private protected override Color FallbackBackColor => this.Theme.FieldBackground;
 
+  /// <inheritdoc/>
+  private protected override bool UsesFieldColors => true;
+
   /// <summary>Creates a list box.</summary>
   public ListBox() {
     this.Items = new();

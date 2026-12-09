@@ -645,6 +645,7 @@ public class Form : Control {
 
     _window = window;
     this.TrackOpenWindow(true);
+    Application.ThemeChanged += this.OnApplicationThemeChanged;
     ExternalDropBridge.Attach(window, this);
     window.SetQuitsOnClose(this.QuitsOnLoopClose);
     window.CloseRequested += this.OnPeerCloseRequested;
@@ -676,9 +677,14 @@ public class Form : Control {
     window.BoundsChangedByUser -= this.OnPeerBoundsChanged;
     window.WindowStateChanged -= this.OnPeerWindowStateChanged;
     this.TrackOpenWindow(false);
+    Application.ThemeChanged -= this.OnApplicationThemeChanged;
     _window = null;
     _activeControl = null;
   }
+
+  /// <summary>The application theme changed: the native widgets of this window take its colours, or
+  /// give them back.</summary>
+  private void OnApplicationThemeChanged(object? sender, EventArgs e) => this.ReapplyThemeColors();
 
   /// <summary>
   /// Closes the form as the native close button would, running the <see cref="FormClosing"/> veto

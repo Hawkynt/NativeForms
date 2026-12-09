@@ -251,6 +251,9 @@ public class TextBox : Control {
   /// <summary>The mask character actually pushed to the peer, honoring <see cref="UseSystemPasswordChar"/>.</summary>
   private char EffectivePasswordChar => this.UseSystemPasswordChar ? _SystemPasswordChar : this.PasswordChar;
 
+  /// <inheritdoc/>
+  private protected override bool UsesFieldColors => true;
+
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) => backend.CreateTextBox();
 
   private protected override void OnRealized(IControlPeer peer) {

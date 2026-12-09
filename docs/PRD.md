@@ -192,6 +192,11 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       `Application.ThemeChanged`; assigning repaints realized owner-drawn controls through the same
       path as a desktop change, reassigning the same instance re-announces it, and a desktop change
       keeps the application's theme. Backends stay sealed. Pinned by `ApplicationThemeTests`.
+  - [x] Native widgets take the application theme's colours when none are set (#122): field
+        colours for editors and lists, control colours for captions, buttons and the window;
+        explicit or inherited colours win; nothing is pushed under the backend's own theme; a
+        run-time switch re-applies. Pinned by `NativeThemeColorTests`, and on Win32 through the
+        `WM_CTLCOLOREDIT` round trip by `Win32NativeThemeColorTests`.
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)

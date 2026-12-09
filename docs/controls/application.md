@@ -62,6 +62,14 @@ theme and repaint. While a theme is set, a desktop theme change still repaints b
 application's theme. The backends stay sealed: an application supplies a theme, it does not subclass a
 backend.
 
+Native widgets follow it too. While `Theme` is set, a native widget whose `BackColor`/`ForeColor` is
+unset on it and on every parent takes the theme's colours: editors and lists (`TextBox`, `RichTextBox`,
+`MaskedTextBox`, a native `ListBox` or `ComboBox`) get `FieldBackground` and `ControlText`; labels,
+buttons, the other promoted widgets and the form window get `ControlBackground` and `ControlText`. An
+explicit or inherited colour still wins, half by half. With `Theme` left `null` nothing is pushed, so
+the widgets keep the system's colours exactly. Setting or clearing `Theme` at run time re-applies the
+colours to every open form.
+
 ## API
 
 `Application`:
