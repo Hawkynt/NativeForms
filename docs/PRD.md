@@ -312,7 +312,8 @@ strategy (may differ per platform; note exceptions inline).
 - [x] Focus model — `Focus()`/`Focused`/`CanFocus`, `TabIndex`/`TabStop` (defaults follow the
       control kind), WinForms event order (Enter→GotFocus / LostFocus→Leave with container-chain
       crossing), `Form.ActiveControl` + initial focus, Tab/Shift+Tab navigation through nested
-      containers, `IsInputKey` claims, form-wide menu shortcuts + Alt-mnemonic bar activation
+      containers, `IsInputKey` claims (and `PreviewKeyDown` with `IsInputKey` from outside the control,
+      #51), form-wide menu shortcuts + Alt-mnemonic bar activation
 - [x] Tab order and page switching: Tab/Shift+Tab walk the flattened order; `Ctrl+Tab`/`Ctrl+Shift+Tab`
       cycle the innermost enclosing `TabControl`'s pages from anywhere inside them, and are not swallowed
       when there is none; `Form.SelectNextControl(control, forward, tabStopOnly, nested, wrap)` drives the
@@ -855,7 +856,13 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `CodeTextBox` / syntax-highlighting editor (owner) — a multiline text surface with a line-number
       gutter, current-line highlight, tab/indent handling, and a pluggable delegate tokenizer for
       colouring (keyword/string/comment spans); optional autocomplete popup reusing the light-dismiss
-      `IPopupPeer`. The IDE's centrepiece; `RichTextBox` only covers basic RTF
+      `IPopupPeer`. The IDE's centrepiece; `RichTextBox` only covers basic RTF.
+      Editor hooks (#51): caret/selection from code (`SelectionStart`/`SelectionLength`/`SelectedText`,
+      `Select`, `SelectAll`, `ScrollToCaret`, line/offset mapping); the caret's client position
+      (`CaretBounds`, `GetPositionFromCharIndex`); `Copy`/`Cut`/`Paste` with their shortcuts; undo/redo
+      (`Undo`/`Redo`/`CanUndo`/`CanRedo`/`ClearUndo`, Ctrl+Z/Ctrl+Y, typing coalesced per run);
+      `StatefulTokenizer` carrying state across lines, cached per line and recomputed below an edit;
+      `CodeToken` with an explicit `Color` beyond the six kinds
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls
@@ -1700,9 +1707,9 @@ next change starts from a considered list instead of an inbox.
 3. ~~**`DataGridView` virtual mode.**~~ **Shipped** — `VirtualMode` + `VirtualRowCount` (`-1` probes for
    an unknown size) + `RetrieveVirtualRow`, mirroring `ListView`. Sorting is left to the source while
    virtual, since the grid cannot compare rows it never fetched.
-4. **An undo/redo service.** `CodeTextBox`, `PropertyGrid`, `DataGridView` and `CalendarView` each
-   want it and none has it. One `IUndoContext` with a command stack, opted into per control, beats
-   four bespoke implementations.
+4. **An undo/redo service.** `PropertyGrid`, `DataGridView` and `CalendarView` each want it and none
+   has it; `CodeTextBox` keeps its own text-edit history (#51). One `IUndoContext` with a command
+   stack, opted into per control, beats bespoke implementations.
 5. **Live theming: dark mode and high contrast without a restart.** `ITheme` is queried once;
    `ThemeChanged` exists but nothing re-derives cached brushes/bitmaps from it. The colour-mixer
    bitmaps and every cached gradient need an invalidation path.

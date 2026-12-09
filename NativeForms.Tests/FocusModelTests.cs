@@ -461,6 +461,85 @@ internal sealed class FocusModelTests {
     Assert.That(clicks, Is.EqualTo(1));
   }
 
+  // --- PreviewKeyDown (#51) --------------------------------------------------------------------
+
+  [Test]
+  public void PreviewKeyDown_can_claim_Escape_from_the_CancelButton() {
+    var form = new Form();
+    var editor = new CodeTextBox { Bounds = new(0, 0, 200, 100) };
+    var cancel = new Button { Text = "Cancel" };
+    var cancelled = 0;
+    var seen = new List<Keys>();
+    cancel.Click += (_, _) => ++cancelled;
+    editor.PreviewKeyDown += (_, e) => e.IsInputKey = e.KeyCode == Keys.Escape;
+    editor.KeyDown += (_, e) => { seen.Add(e.KeyCode); e.Handled = true; };
+    form.Controls.Add(editor);
+    form.Controls.Add(cancel);
+    form.CancelButton = cancel;
+    Realize(form);
+    editor.Focus();
+
+    CanvasOf(editor).RaiseKeyDown(Keys.Escape);
+
+    Assert.Multiple(() => {
+      Assert.That(cancelled, Is.Zero, "the claimed key skips the dialog-key chain");
+      Assert.That(seen, Is.EqualTo(new[] { Keys.Escape }), "KeyDown receives it instead");
+    });
+  }
+
+  [Test]
+  public void PreviewKeyDown_that_does_not_claim_leaves_the_dialog_key_chain_alone() {
+    var form = new Form();
+    var box = new CheckBox();
+    var cancel = new Button { Text = "Cancel" };
+    var cancelled = 0;
+    var previewed = new List<Keys>();
+    cancel.Click += (_, _) => ++cancelled;
+    box.PreviewKeyDown += (_, e) => previewed.Add(e.KeyData);
+    form.Controls.Add(box);
+    form.Controls.Add(cancel);
+    form.CancelButton = cancel;
+    Realize(form);
+    box.Focus();
+
+    CanvasOf(box).RaiseKeyDown(Keys.Escape);
+
+    Assert.Multiple(() => {
+      Assert.That(previewed, Is.EqualTo(new[] { Keys.Escape }));
+      Assert.That(cancelled, Is.EqualTo(1));
+    });
+  }
+
+  [Test]
+  public void PreviewKeyDown_can_claim_Tab_so_focus_stays() {
+    var form = new Form();
+    var first = new CheckBox();
+    var second = new CheckBox();
+    first.PreviewKeyDown += (_, e) => e.IsInputKey = e.KeyCode == Keys.Tab;
+    form.Controls.Add(first);
+    form.Controls.Add(second);
+    Realize(form);
+    first.Focus();
+
+    CanvasOf(first).RaiseKeyDown(Keys.Tab);
+
+    Assert.That(form.ActiveControl, Is.SameAs(first));
+  }
+
+  [Test]
+  public void PreviewKeyDownEventArgs_splits_the_key_data() {
+    var e = new PreviewKeyDownEventArgs(Keys.Tab | Keys.Shift | Keys.Control);
+
+    Assert.Multiple(() => {
+      Assert.That(e.KeyCode, Is.EqualTo(Keys.Tab));
+      Assert.That(e.Modifiers, Is.EqualTo(Keys.Shift | Keys.Control));
+      Assert.That(e.Shift, Is.True);
+      Assert.That(e.Control, Is.True);
+      Assert.That(e.Alt, Is.False);
+      Assert.That(e.IsInputKey, Is.False, "nothing is claimed until a handler says so");
+    });
+  }
+
   [Test]
   public void Enter_stays_with_a_control_that_claims_it() {
     var form = new Form();

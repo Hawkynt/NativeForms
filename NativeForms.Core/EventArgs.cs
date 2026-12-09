@@ -107,6 +107,33 @@ public sealed class KeyEventArgs(Keys keyCode, KeyModifiers modifiers) : EventAr
   public bool Handled { get; set; }
 }
 
+/// <summary>Describes a key previewed by <see cref="Control.PreviewKeyDown"/> before the form's
+/// dialog-key chain sees it. Setting <see cref="IsInputKey"/> claims the key for the control.</summary>
+public sealed class PreviewKeyDownEventArgs(Keys keyData) : EventArgs {
+  /// <summary>The key code combined with the modifier bits.</summary>
+  public Keys KeyData { get; } = keyData;
+
+  /// <summary>The key code without modifiers.</summary>
+  public Keys KeyCode => this.KeyData & Keys.KeyCode;
+
+  /// <summary>The modifier bits (<see cref="Keys.Shift"/>, <see cref="Keys.Control"/>, <see cref="Keys.Alt"/>).</summary>
+  public Keys Modifiers => this.KeyData & Keys.Modifiers;
+
+  /// <summary>Whether Shift was held.</summary>
+  public bool Shift => (this.KeyData & Keys.Shift) != 0;
+
+  /// <summary>Whether Control was held.</summary>
+  public bool Control => (this.KeyData & Keys.Control) != 0;
+
+  /// <summary>Whether Alt was held.</summary>
+  public bool Alt => (this.KeyData & Keys.Alt) != 0;
+
+  /// <summary>Set to <see langword="true"/> to claim the key as ordinary input: the form's dialog-key
+  /// chain (Tab navigation, Enter → AcceptButton, Escape → CancelButton, shortcuts, mnemonics) skips it
+  /// and the control's <see cref="Control.KeyDown"/> receives it.</summary>
+  public bool IsInputKey { get; set; }
+}
+
 /// <summary>Carries the text of an activated inline link — an auto-detected URL in a <see cref="RichTextBox"/>.</summary>
 public sealed class LinkClickedEventArgs(string linkText) : EventArgs {
   /// <summary>The link's text as it appears in the document (for URLs, the URL itself).</summary>
