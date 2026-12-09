@@ -870,7 +870,9 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `OnKeyPress` | `protected virtual void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
 | `OnKeyUp` | `protected virtual void OnKeyUp(KeyEventArgs e)` | The control's own handling of a key release, after an unhandled `KeyUp`. |
 | `OnLeave` | `protected virtual void OnLeave(EventArgs e)` | Raises `Leave`. |
+| `OnLocationChanged` | `protected virtual void OnLocationChanged(EventArgs e)` | Raises `Move` (through `OnMove`), then `LocationChanged`. |
 | `OnLostFocus` | `protected virtual void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
+| `OnMove` | `protected virtual void OnMove(EventArgs e)` | Raises `Move`. |
 | `OnResize` | `protected virtual void OnResize(EventArgs e)` | Raises `Resize`. Override to re-measure content (scroll ranges, wrapped text) when the control is resized; the new size and the child layout are already applied. |
 | `OnRightToLeftChanged` | `protected virtual void OnRightToLeftChanged(EventArgs e)` | Hook for subclasses when `RightToLeft` changes; owner-drawn controls repaint. |
 | `OnSizeChanged` | `protected virtual void OnSizeChanged(EventArgs e)` | Raises `SizeChanged`. |
@@ -905,6 +907,7 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `KeyPress` | `event EventHandler<KeyPressEventArgs> KeyPress` | Raised for a typed character while this control has the keyboard focus; a handler that sets `Handled` keeps the character from the control (type-ahead, text entry). Owner-drawn controls raise it; native widgets keep their characters. |
 | `KeyUp` | `event EventHandler<KeyEventArgs> KeyUp` | Raised when a key is released while this control has the keyboard focus; a handler that sets `Handled` keeps the release from the control. Owner-drawn controls raise it; native widgets keep their releases. |
 | `Leave` | `event EventHandler Leave` | Raised when focus leaves the control — and, on containers, when focus leaves their subtree entirely. On the control itself it follows `LostFocus`. |
+| `LocationChanged` | `event EventHandler LocationChanged` | Raised after `Move` whenever `Location` changes. A change of both location and size raises the location events first, then `Resize`/`SizeChanged`. |
 | `LostFocus` | `event EventHandler LostFocus` | Raised when the control loses keyboard focus, before `Leave`. |
 | `MouseDoubleClick` | `event EventHandler<MouseEventArgs> MouseDoubleClick` | Raised on a double-click over this control, carrying the pointer location (owner-drawn controls). |
 | `MouseDown` | `event EventHandler<MouseEventArgs> MouseDown` | Raised when a mouse button goes down over this control. Delivered for owner-drawn controls (buttons, lists, custom surfaces); native widgets consume their own presses, so the button press does not surface for them — the same platform limit documented for native key preview. |
@@ -913,6 +916,7 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `MouseMove` | `event EventHandler<MouseEventArgs> MouseMove` | Raised while the pointer moves over this control — native widgets and owner-drawn surfaces alike. |
 | `MouseUp` | `event EventHandler<MouseEventArgs> MouseUp` | Raised when a mouse button is released over this control (owner-drawn controls). |
 | `MouseWheel` | `event EventHandler<MouseEventArgs> MouseWheel` | Raised when the mouse wheel turns over this control (owner-drawn controls). |
+| `Move` | `event EventHandler Move` | Raised whenever the control's location changes — programmatically, by the layout, or for a `Form` when the user drags the window — just before `LocationChanged`. |
 | `PreviewKeyDown` | `event EventHandler<PreviewKeyDownEventArgs> PreviewKeyDown` | Raised for a key going down while this control has the keyboard focus, before the form's dialog-key chain (Tab, Enter → `AcceptButton`, Escape → `CancelButton`, shortcuts, mnemonics) sees it. A handler that sets `IsInputKey` claims the key, so it reaches `KeyDown` instead — how a popup the app shows beside an editor takes Up/Down/Enter/Tab/Escape while the editor keeps focus. Owner-drawn controls and a `TextBox` raise it while they sit on a form. |
 | `Resize` | `event EventHandler Resize` | Raised whenever the control's size changes — programmatically, by the Anchor/Dock layout, or by a native resize — after the control's own layout pass has run. |
 | `SizeChanged` | `event EventHandler SizeChanged` | Raised after `Resize` whenever the control's size changes. |
@@ -1798,6 +1802,8 @@ Inherits `Control`.
 | `OnFormClosed` | `protected virtual void OnFormClosed(EventArgs e)` | Raises `FormClosed`. |
 | `OnFormClosing` | `protected virtual void OnFormClosing(FormClosingEventArgs e)` | Raises `FormClosing`. |
 | `OnLoad` | `protected virtual void OnLoad(EventArgs e)` | Raises `Load`. |
+| `OnResizeBegin` | `protected virtual void OnResizeBegin(EventArgs e)` | Raises `ResizeBegin`. |
+| `OnResizeEnd` | `protected virtual void OnResizeEnd(EventArgs e)` | Raises `ResizeEnd`. |
 | `PerformAutoScale` | `void PerformAutoScale()` | Scales the form and its controls by `AutoScaleFactor` now, then adopts the current dimensions. Runs by itself before the form is first realized; call it again after changing `AutoScaleDimensions` or adding a designed control tree at run time. |
 | `ScaleControl` | `protected override void ScaleControl(SizeF factor)` | Scales this control's own pixel state — by default its `Bounds`, `Margin` and `Padding`. Override to scale pixel state of your own as well (call the base), or to keep a size the control computes itself (an auto-sized label keeps its measured size). Children are scaled separately, after this returns. |
 | `SelectNextControl` | `bool SelectNextControl(Control control, bool forward, bool tabStopOnly, bool nested, bool wrap)` | Moves focus to the next or previous control in the tab order, the Windows Forms way. |
@@ -1807,6 +1813,8 @@ Inherits `Control`.
 | `FormClosed` | `event EventHandler FormClosed` | Raised after the user closes the window. |
 | `FormClosing` | `event EventHandler<FormClosingEventArgs> FormClosing` | Raised before the form closes — by the native close button, `Close`, or a modal verdict — carrying the `CloseReason`. Set `Cancel` to veto and keep the window open. |
 | `Load` | `event EventHandler Load` | Raised after the form is realized and before it is first shown — the moment initialization code that needs live peers (measuring, focusing) traditionally runs. Fires on every show: once per `Run`, `Show` or `ShowDialog`, since the form unrealizes between them. |
+| `ResizeBegin` | `event EventHandler ResizeBegin` | Raised when the user starts moving or resizing the window by its frame. `LocationChanged` and `Resize` follow while the window moves, and `ResizeEnd` when it is released. Programmatic moves raise neither. Reported by the Win32 backend; on a platform whose window manager does not announce the gesture neither event is raised. |
+| `ResizeEnd` | `event EventHandler ResizeEnd` | Raised when the user releases the window after a move or resize begun with `ResizeBegin`. |
 
 #### `FormBorderStyle`
 
@@ -5193,6 +5201,8 @@ Implements `IContainerPeer`, `IControlPeer`, `IDisposable`.
 | `BoundsChangedByUser` | `event EventHandler<Rectangle> BoundsChangedByUser` | Raised when the native window is moved or resized (by the user or the window manager), carrying the new bounds in this platform's window coordinates. The core adopts them without echoing a `SetBounds` back. |
 | `CloseRequested` | `event EventHandler<CancelEventArgs> CloseRequested` | Raised before the window commits to closing — from `WM_CLOSE` on Win32, the `delete-event` signal on GTK, or a `Close` call. Setting `Cancel` vetoes the close and the window stays open; otherwise the close proceeds and `Closed` follows. The seam behind `FormClosing`. |
 | `Closed` | `event EventHandler Closed` | Raised when the user closes the window (native close button, Alt+F4, ⌘Q …). |
+| `MoveSizeEnded` | `event EventHandler MoveSizeEnded` | Raised when the user releases the window after moving or resizing it — `WM_EXITSIZEMOVE` on Win32. The seam behind `ResizeEnd`. |
+| `MoveSizeStarted` | `event EventHandler MoveSizeStarted` | Raised when the user starts moving or resizing the window by its frame — `WM_ENTERSIZEMOVE` on Win32. The seam behind `ResizeBegin`. A backend whose window manager does not report the start of the gesture keeps the default, which never raises it. |
 | `WindowStateChanged` | `event EventHandler<FormWindowState> WindowStateChanged` | Raised when the native window is minimized, maximized or restored — from `WM_SIZE`'s state word on Win32, from the `window-state-event` signal on GTK. |
 
 ### Namespace `Hawkynt.NativeForms.ComponentModel`
