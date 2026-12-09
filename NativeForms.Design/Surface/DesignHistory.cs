@@ -23,13 +23,15 @@ public sealed class DesignHistory {
   private readonly List<Entry> _undo = [];
   private readonly List<Entry> _redo = [];
   private string _text;
+  private string? _codeBehind;
   private bool _topSealed;
 
   /// <summary>Starts a history over a document.</summary>
   /// <param name="document">The document to edit; it must be free of errors.</param>
   /// <param name="isEnumType">How undo and redo re-read the text; see <see cref="DesignDocument.Parse"/>.</param>
+  /// <param name="codeBehind">The text of the hand-written half (<c>MyForm.cs</c>), or <see langword="null"/> while it does not exist.</param>
   /// <exception cref="ArgumentException">The document has errors, so it cannot be edited.</exception>
-  public DesignHistory(DesignDocument document, Func<string, bool>? isEnumType = null) {
+  public DesignHistory(DesignDocument document, Func<string, bool>? isEnumType = null, string? codeBehind = null) {
     ArgumentNullException.ThrowIfNull(document);
     if (document.HasErrors)
       throw new ArgumentException("A document with errors cannot be edited: " + document.Diagnostics.First(d => d.IsError), nameof(document));
@@ -37,7 +39,15 @@ public sealed class DesignHistory {
     this.Document = document;
     _isEnumType = isEnumType;
     _text = document.Write();
+    _codeBehind = codeBehind;
   }
+
+  /// <summary>
+  /// The text of the hand-written half of the designed type (<c>MyForm.cs</c>), or <see langword="null"/>
+  /// while it does not exist. Handler stubs and renames change it; undo and redo restore it together with
+  /// the designer file.
+  /// </summary>
+  public string? CodeBehind => _codeBehind;
 
   /// <summary>The current document; undo and redo replace it.</summary>
   public DesignDocument Document { get; private set; }
@@ -69,31 +79,79 @@ public sealed class DesignHistory {
   /// <param name="mergeKey">Folds this command into the previous one when that has the same key.</param>
   /// <returns>Whether the document changed.</returns>
   public bool Execute(string description, Action<DesignDocument> edit, string? mergeKey = null) {
+    ArgumentNullException.ThrowIfNull(edit);
+    return this.Execute(description, (d, code) => {
+      edit(d);
+      return code;
+    }, mergeKey);
+  }
+
+  /// <summary>
+  /// Runs a command that edits the document and the code-behind together (an event-handler stub and its
+  /// wiring); one undo step reverts both.
+  /// </summary>
+  /// <param name="description">What the command does, for an undo menu.</param>
+  /// <param name="edit">Edits the document and returns the new code-behind text, given the current one (<see langword="null"/>: none).</param>
+  /// <param name="mergeKey">Folds this command into the previous one when that has the same key.</param>
+  /// <returns>Whether anything changed.</returns>
+  public bool Execute(string description, Func<DesignDocument, string?, string?> edit, string? mergeKey = null) {
     ArgumentNullException.ThrowIfNull(description);
     ArgumentNullException.ThrowIfNull(edit);
+    string? code;
+    string after;
     try {
-      edit(this.Document);
+      code = edit(this.Document, _codeBehind);
+      after = this.Document.Write();
     } catch {
       this.Document = this.Read(_text);
       throw;
     }
 
-    var after = this.Document.Write();
-    if (after == _text)
+    return this.Commit(description, after, code, mergeKey, null);
+  }
+
+  /// <summary>
+  /// Replaces both texts at once, for an edit made on the text rather than through the document's API (a
+  /// rename across both files). One undo step.
+  /// </summary>
+  /// <param name="description">What the command does, for an undo menu.</param>
+  /// <param name="designerText">The new <c>.Designer.cs</c> text; it must read without errors.</param>
+  /// <param name="codeBehind">The new code-behind text, or <see langword="null"/> for none.</param>
+  /// <returns>Whether anything changed.</returns>
+  /// <exception cref="ArgumentException">The designer text has errors.</exception>
+  public bool Replace(string description, string designerText, string? codeBehind) {
+    ArgumentNullException.ThrowIfNull(description);
+    ArgumentNullException.ThrowIfNull(designerText);
+    if (designerText == _text && codeBehind == _codeBehind)
+      return false;
+
+    var document = this.Read(designerText);
+    if (document.HasErrors)
+      throw new ArgumentException("The new text has errors: " + document.Diagnostics.First(d => d.IsError), nameof(designerText));
+
+    return this.Commit(description, designerText, codeBehind, null, document);
+  }
+
+  private bool Commit(string description, string after, string? code, string? mergeKey, DesignDocument? replacement) {
+    if (after == _text && code == _codeBehind)
       return false;
 
     if (mergeKey is not null && !_topSealed && _undo.Count > 0 && _undo[^1].MergeKey == mergeKey) {
       var top = _undo[^1];
-      if (top.Before == after)
+      if (top.Before == after && top.CodeBefore == code)
         _undo.RemoveAt(_undo.Count - 1);
       else
-        _undo[^1] = top with { After = after };
+        _undo[^1] = top with { After = after, CodeAfter = code };
     } else
-      _undo.Add(new(description, _text, after, mergeKey));
+      _undo.Add(new(description, _text, after, _codeBehind, code, mergeKey));
+
+    if (replacement is not null)
+      this.Document = replacement;
 
     _topSealed = false;
     _redo.Clear();
     _text = after;
+    _codeBehind = code;
     this.Changed?.Invoke(this, EventArgs.Empty);
     return true;
   }
@@ -103,20 +161,20 @@ public sealed class DesignHistory {
 
   /// <summary>Reverts the last command.</summary>
   /// <returns>Whether there was one.</returns>
-  public bool Undo() => this.Move(_undo, _redo, e => e.Before);
+  public bool Undo() => this.Move(_undo, _redo, e => (e.Before, e.CodeBefore));
 
   /// <summary>Repeats the last undone command.</summary>
   /// <returns>Whether there was one.</returns>
-  public bool Redo() => this.Move(_redo, _undo, e => e.After);
+  public bool Redo() => this.Move(_redo, _undo, e => (e.After, e.CodeAfter));
 
-  private bool Move(List<Entry> from, List<Entry> to, Func<Entry, string> text) {
+  private bool Move(List<Entry> from, List<Entry> to, Func<Entry, (string Text, string? Code)> texts) {
     if (from.Count == 0)
       return false;
 
     var entry = from[^1];
     from.RemoveAt(from.Count - 1);
     to.Add(entry);
-    _text = text(entry);
+    (_text, _codeBehind) = texts(entry);
     this.Document = this.Read(_text);
     _topSealed = true;
     this.Changed?.Invoke(this, EventArgs.Empty);
@@ -125,5 +183,5 @@ public sealed class DesignHistory {
 
   private DesignDocument Read(string text) => DesignDocument.Parse(text, _isEnumType);
 
-  private sealed record Entry(string Description, string Before, string After, string? MergeKey);
+  private sealed record Entry(string Description, string Before, string After, string? CodeBefore, string? CodeAfter, string? MergeKey);
 }

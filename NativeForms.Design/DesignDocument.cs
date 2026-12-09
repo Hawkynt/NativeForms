@@ -188,6 +188,43 @@ public sealed partial class DesignDocument {
     return true;
   }
 
+  /// <summary>
+  /// Moves a control into another container: its <c>Controls.Add</c> (or its element of an
+  /// <c>AddRange</c>) leaves the old parent's block and a <c>Controls.Add</c> is appended to the new
+  /// parent's block. Its own statements, location included, stay as they are.
+  /// </summary>
+  /// <param name="name">The control to move.</param>
+  /// <param name="parent">The new container, or <see cref="RootName"/> for the form.</param>
+  /// <returns>Whether anything changed; <see langword="false"/> when it already is in that container.</returns>
+  /// <exception cref="ArgumentException">The form itself, an unknown name or parent, or a parent that is the control or one of its descendants.</exception>
+  public bool SetParent(string name, string parent) {
+    ArgumentNullException.ThrowIfNull(name);
+    if (name == RootName)
+      throw new ArgumentException("The form itself has no parent.", nameof(name));
+
+    this.ThrowIfUnknown(name, nameof(name));
+    this.ThrowIfUnknown(parent, nameof(parent));
+    for (var p = this.FindComponent(parent); p is not null; p = p.Parent)
+      if (p.Name == name)
+        throw new ArgumentException($"'{name}' cannot be moved into itself or one of its descendants.", nameof(parent));
+
+    if (this.FindComponent(name)!.Parent?.Name == parent)
+      return false;
+
+    this.EnsureSeeded();
+    foreach (var s in this.LiveStatements.Where(s => s.Kind is DesignStatementKind.ControlsAdd or DesignStatementKind.ControlsAddRange && s.Arguments.Contains(name)).ToList())
+      if (s.Kind == DesignStatementKind.ControlsAdd)
+        this.Remove(s);
+      else
+        this.CutRangeElement(s, name);
+
+    this.InsertInBlock(parent, new(DesignStatementKind.ControlsAdd, parent, "Controls") {
+      Arguments = [name],
+      Renderer = () => $"{this.Access(parent, "Controls")}.Add({this.Ref(name)});",
+    });
+    return true;
+  }
+
   /// <summary>Wires an event to a handler method (<c>this.x.Click += this.Handler;</c>); a no-op when already wired.</summary>
   public void AddEventHandler(string component, string eventName, string handler) {
     this.ThrowIfUnknown(component);

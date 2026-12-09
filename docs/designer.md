@@ -1,11 +1,12 @@
-# Designer: code model, design-time catalog and design surface
+# Designer: code model, design-time catalog, design surface and inspector
 
-> How the visual designer reads a form's `.Designer.cs` and writes it back without losing a byte it did not mean to change, how it knows the controls it designs without reflection, and how the design surface edits them.
+> How the visual designer reads a form's `.Designer.cs` and writes it back without losing a byte it did not mean to change, how it knows the controls it designs without reflection, how the design surface edits them, and how the property grid, the events tab and the outline do.
 
-This page covers the first three parts of the designer (epic #115): the code model (#110), the
+This page covers the first four parts of the designer (epic #115): the code model (#110), the
 design-time catalog (#111), including [custom controls in the designer](#custom-controls-in-the-designer),
-and the [design surface](#the-design-surface) (#112). The property grid and the designer app follow in
-#113 and #114.
+the [design surface](#the-design-surface) (#112), and the
+[property grid, events and outline](#property-grid-events-and-outline) (#113). The designer app follows
+in #114.
 
 ## The file convention
 
@@ -266,11 +267,121 @@ controls move. The document is written once, on release.
 container's edge snap, and the lines show), `SnapToGrid` (to `GridSize`, 8×8) or `None`. A property that
 opaque code writes cannot be changed. The edit is then refused, and `LastError` says why.
 
+## Property grid, events and outline
+
+The inspector and the outline work on a surface, and through it on the same `DesignHistory`. Give the
+history the text of `MyForm.cs` too, because handler stubs and renames change that file:
+
+```csharp
+var history = new DesignHistory(DesignDocument.Parse(designerText), codeBehind: File.Exists(codePath) ? File.ReadAllText(codePath) : null);
+var surface = new DesignSurface(history, ToolkitCatalog.Catalog);
+var inspector = new DesignInspector(surface);
+var outline = new DesignOutline(surface);
+
+surface.Selection.Set("button1");
+inspector.SetValue("Text", "Save");          // this.button1.Text = "Save";
+inspector.Rename("saveButton");              // .Designer.cs and MyForm.cs
+inspector.CreateDefaultHandler();            // saveButton_Click: stub in MyForm.cs, wiring in .Designer.cs
+outline.Reparent("saveButton", "panel1");    // this.panel1.Controls.Add(this.saveButton);
+
+File.WriteAllText(designerPath, history.Text);
+if (history.CodeBehind is { } code)
+  File.WriteAllText(codePath, code);
+```
+
+Every change is one command on the history, so one undo reverts it in both files, byte for byte.
+`DesignHistory.Execute(description, (document, code) => newCode)` runs a command on both files;
+`Replace(description, designerText, code)` swaps both texts (a rename does that).
+
+| Type | Does |
+|---|---|
+| `DesignInspector` | `PropertyRows` and `EventRows` for the selection, as toolkit `PropertyGridRow`s, rebuilt on every selection or document change (`RowsChanged`). Commands: `SetValue`, `Reset`, `CanReset`, `Rename`, `WireHandler`, `CreateDefaultHandler`, `CompatibleHandlers`, `DefaultHandlerName`. A refused command returns `false` and says why in `LastError`; a row's `Set` throws it instead, so the grid shows it as the row's error. |
+| `DesignOutline` | `Root` (the form and its controls, nested) and `Tray` (components outside the control tree). `CanReparent` and `Reparent` move a control into a container. |
+| `CodeBehind` | Reads and edits `MyForm.cs` with Roslyn: `Methods`, `MemberNames`, `AddHandler`, `Rename`. |
+| `DesignInspectorView` | The thin host: a `TabControl` with a Properties and an Events tab, each a `PropertyGrid`. A double-click on an event row creates or opens its handler and raises `HandlerActivated`. |
+| `DesignOutlineView` | A `TreeView` of the outline. Its selection follows the surface's and the other way round; dragging a node onto a container (or beside a control in it) reparents through `DesignOutline`. |
+
+`DesignSurfaceView.ComponentDoubleClick` tells the host that a component was double-clicked; the host
+answers with `inspector.CreateDefaultHandler()`.
+
+### The property grid
+
+- **Rows.** `(Name)` comes first for a single component (read-only for the form, which shows its type's
+  name). Then come the catalog's properties, with their category and description. For several selected
+  components, only the properties they all have (same name and type) show, and a value shows only where
+  all of them agree.
+- **Values.** A component's value is what its `.Designer.cs` assigns, else the catalog's default. A
+  property that opaque code assigns shows that code and is read-only.
+- **Editors.** `bool` is a check box, `bool?` a tri-state, an enum a drop-down, a `[Flags]` enum a
+  check-box flyout, `Color` the colour picker (`#RRGGBB`, `#RRGGBBAA` or a colour name), and a number a
+  number field. `Point`, `Size`, `Rectangle` and `Padding` are text: `x, y`, `width, height`,
+  `x, y, width, height`, and `all` or `left, top, right, bottom`. Other types are read-only for now.
+- **Writing.** A value is written as the code the designer reads back: `DockStyle.Fill`,
+  `AnchorStyles.Top | AnchorStyles.Right`, `Color.Red`, `Color.FromArgb(255, 0, 0)`, `new Point(5, 6)`,
+  `new Padding(4)`, `1.5F`. A value equal to the component's default removes the assignment instead, as
+  the Windows Forms designer keeps the file short. `Reset` removes it explicitly.
+- **Rename.** `(Name)` renames the field, its uses in `InitializeComponent`, its `// name` banner and its
+  `Name = "name"` literal, and its uses inside the designed type in `MyForm.cs`: `this.name`, a bare
+  `name`, `nameof(name)`. A local, parameter, pattern or lambda variable of the same name shadows the
+  field in its member, so that member is left alone, as are `other.name`, named arguments and
+  object-initializer members. The project is not compiled, so this rename is syntactic. Handler names
+  stay (`button1_Click` keeps its name). A name already used by a component, a member of the type or
+  the type itself is refused.
+
+### The events tab and handler stubs
+
+Each event of a single selected component is a row with the wired method. Its drop-down offers an
+empty entry (unwire), the type's compatible methods from both files, and the default handler name.
+A method is compatible when it returns `void`, is not static or generic, and takes
+`(object sender, TArgs e)`, where `TArgs` is the event's argument type or `EventArgs`. The types are
+compared by name, since nothing is compiled.
+
+A double-click on an event row, or on a component (its default event: `Load` for a form, `Tick`,
+`CheckedChanged`, `SelectedIndexChanged`, `ValueChanged`, `TextChanged` for a text box, else `Click`),
+opens the wired handler. When there is none, it creates one, as one undo step:
+
+```csharp
+// MyForm.Designer.cs, in button1's block
+this.button1.Click += this.button1_Click;
+
+// MyForm.cs, before the closing brace of the partial class
+private void button1_Click(object? sender, EventArgs e)
+{
+}
+```
+
+- The name is `button1_Click`, or the type's name for the form (`MyForm_Load`). An existing compatible
+  method of that name is wired, not duplicated. If another member has the name, the handler becomes
+  `button1_Click_1`.
+- The stub is the only edit outside `.Designer.cs`. It is inserted into the first part of the designed
+  type in `MyForm.cs`, which is found by namespace, containing types, name and number of type parameters,
+  so `MyForm<T>` and nested types work. It follows the file's indentation, line ending and brace style,
+  and nothing else in the file changes. The argument type is written by its simple name when the file
+  imports its namespace, else in full.
+- When `MyForm.cs` has no part of the type, one is appended inside the matching namespace. When the file
+  does not exist yet, it is created. Either way the part repeats the header: namespace, containing
+  types, modifiers, type parameters and constraints, plus the base type when `.Designer.cs` has none.
+
+### The outline
+
+The outline shows the form with its controls nested as they are contained, followed by the tray
+components. Dragging a control onto a container (the form, a `Panel` or a `GroupBox`), or beside a
+control inside one, moves it there with `DesignDocument.SetParent`. That edit moves only its
+`Controls.Add` (or cuts its element out of an `AddRange`) and appends a `Controls.Add` to the new
+parent's block. A control cannot go into itself or a descendant, and a tray component cannot be
+reparented.
+
 ## Not yet
 
 The surface's Should items (#112): snap lines to text baselines and margin spacing, drops into
-SplitContainer panels and TableLayoutPanel cells, reparenting by drag, z-order commands (which need a
-reorder edit in the code model), cut/copy/paste/duplicate, and drawn grid dots.
+SplitContainer panels and TableLayoutPanel cells, reparenting by drag on the surface (the outline does
+it), z-order commands (which need a reorder edit in the code model), cut/copy/paste/duplicate, and
+drawn grid dots.
+
+The inspector's Should items (#113): modal editors for `Font`, `Image` and the collections (`Items`,
+`Columns`, `TabPages`). `Font` and `Image` rows are read-only for now, and the collections, being
+get-only, have no row yet. Also open: the default event from an attribute instead of
+the built-in preference list; and reordering siblings in the outline.
 
 Moving content that is not UI out of `.Designer.cs` is the remaining part of #110. That covers foreign
 members, a customized `Dispose`, and `Foreign` statements, which go into

@@ -1992,12 +1992,44 @@ constructors work. The details are in [`designer.md`](designer.md).
       drags and nudges; refused edits (a property written by opaque code) leave the document untouched.
 - [x] `DesignSurfaceView`: the thin host (live form, opaque adorner controls, tray, input routing).
 - [ ] Snap lines to text baselines and margin spacing (Should).
-- [ ] Drops into SplitContainer panels and TableLayoutPanel cells; reparenting by drag (Should).
+- [ ] Drops into SplitContainer panels and TableLayoutPanel cells; reparenting by drag on the surface
+      (Should; the outline reparents, 17.4).
 - [ ] Z-order commands (Should; needs a reorder edit in the code model).
 - [ ] Cut, copy, paste and duplicate through the document serializer (Should).
 - [ ] Grid dots drawn on the surface (Could).
 
-### 17.4 Later parts
+### 17.4 Property grid, events and handler stubs, outline (`NativeForms.Design`, #113)
 
-- [ ] Property grid, events and handler stubs, outline (#113).
+- [x] `DesignInspector` builds `PropertyGrid` rows for the selection from the catalog: the common
+      properties (same name and type) of a multi-selection, mixed values shown empty, a read-only row
+      for a property opaque code assigns.
+- [x] Typed editors through the grid's own: bool, enum drop-down, flags flyout, `Color`, numbers, text,
+      and `Point`/`Size`/`Rectangle`/`Padding` as `x, y` text; a bad value is refused with a reason.
+- [x] Every edit is one `DesignHistory` command (one step for a multi-selection); a default value removes
+      the assignment; reset to default removes it explicitly.
+- [x] `(Name)` rename: the field, its uses in `InitializeComponent`, its `// name` banner and `Name`
+      literal, and its uses inside the designed type in `MyForm.cs` (syntactic Roslyn rename that leaves
+      shadowing locals, parameters and `other.name` alone); handler names stay; taken names are refused.
+- [x] `DesignHistory` keeps the code-behind text with the designer file: stubs and renames undo and redo
+      both files byte for byte.
+- [x] Events tab: the wired handler per event, a drop-down of compatible methods
+      (`void M(object, TArgs)` or `EventArgs`) plus the default name, empty to unwire.
+- [x] Double-click on an event row or a component (its default event): the stub
+      `private void button1_Click(object? sender, EventArgs e)` goes into the designed type's partial in
+      `MyForm.cs` (before its closing brace, in the file's indentation, line ending and brace style) and
+      is wired in `InitializeComponent`, in one undo step; an existing handler is wired, not duplicated;
+      a taken name gets `_1`; generic types (`MyForm<T>`) and nested types are found by their header.
+- [x] No partial in `MyForm.cs`: one is appended (inside the matching namespace) or the file is created,
+      with the type's namespace, containing types, modifiers, type parameters and constraints.
+- [x] `DesignOutline`: the component tree with the tray, and drag-reparenting into a container (not into
+      itself or a descendant) through `DesignDocument.SetParent`, one undo step.
+- [x] Thin hosts: `DesignInspectorView` (Properties and Events tabs of `PropertyGrid`s, double-click on
+      an event row), `DesignOutlineView` (a `TreeView` synced with the selection, node drag to
+      reparent), `DesignSurfaceView.ComponentDoubleClick`.
+- [ ] Modal editors for `Font`, `Image` and the collections `Items`, `Columns`, `TabPages` (Should).
+- [ ] The default event from an attribute rather than a built-in preference list (Should).
+- [ ] Reordering siblings in the outline (Should; needs the z-order edit of 17.3).
+
+### 17.5 Later parts
+
 - [ ] Designer app, dotnet tool, IDE launch, item template (#114).
