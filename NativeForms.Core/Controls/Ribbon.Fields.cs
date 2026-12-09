@@ -81,7 +81,7 @@ public partial class Ribbon {
   private int FieldItemWidth(RibbonFieldItem field, Font font) {
     var width = _ItemPadding + field.FieldWidth + _ItemPadding;
     if (field.HasIcon)
-      width += _SmallIconSize + _ItemPadding;
+      width += this.SmallIconSize + _ItemPadding;
 
     var text = field.TextWidth(this.Backend, font);
     return text > 0 ? width + text + _ItemPadding : width;
@@ -151,8 +151,8 @@ public partial class Ribbon {
 
     var x = rect.X + _ItemPadding;
     if (field.ResolveImage(this.Backend) is { } icon) {
-      g.DrawImage(icon, new Rectangle(x, rect.Y + ((rect.Height - _SmallIconSize) / 2), _SmallIconSize, _SmallIconSize));
-      x += _SmallIconSize + _ItemPadding;
+      g.DrawImage(icon, new Rectangle(x, rect.Y + ((rect.Height - this.SmallIconSize) / 2), this.SmallIconSize, this.SmallIconSize));
+      x += this.SmallIconSize + _ItemPadding;
     }
 
     if (field.DisplayText.Length > 0)

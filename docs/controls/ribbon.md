@@ -169,6 +169,12 @@ already carries `Text` (with `&` mnemonic parsing), `Image` / `ImageList` + `Ima
 - **Layout.** Items fill columns left to right: a large item is a column of its own; consecutive
   small items stack three to a column. A group is as wide as its columns, or as its caption when
   that is wider, plus padding.
+- **DPI.** Image boxes are 32 px (large) and 16 px (small and quick-access) at 96 dpi, scaled by the
+  backend's DPI scale (#124). At 150 % they are 48 px and 24 px, and a quick-access button is 33 px
+  wide. An image of the box's size is drawn 1:1; a smaller one is scaled up into the box. The
+  narrowest large column and the caption wrap width scale too. The group caption band is at least
+  one measured line of text tall. Measurements are cached per font and DPI scale, so a DPI change
+  re-measures even though the font's point size stays the same. Pinned by `RibbonDpiTests`.
 - **Overflow.** When the groups outgrow the width, the rightmost ones collapse — one at a time,
   Office-style — into a fixed-width drop-down button that opens the group's own layout, at its
   natural width, in a light-dismiss flyout under the button. Every item works there as on the

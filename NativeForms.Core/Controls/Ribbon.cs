@@ -60,6 +60,15 @@ public partial class Ribbon : OwnerDrawnControl {
   /// keeping the button compact instead of stretching it to the full single-line width.</summary>
   private const int _MaxLargeCaptionWidth = 60;
 
+  // The icon boxes, the quick-access button and the large-item widths above are 96-dpi design
+  // lengths; these are them in device pixels at the backend's current DPI scale.
+  private int LargeIconSize => this.LogicalToDevice(_LargeIconSize);
+  private int SmallIconSize => this.LogicalToDevice(_SmallIconSize);
+  private int QatButtonSize => this.LogicalToDevice(_QatButtonSize);
+  private int QatIconSize => this.LogicalToDevice(_QatIconSize);
+  private int MinLargeItemWidth => this.LogicalToDevice(_MinLargeItemWidth);
+  private int MaxLargeCaptionWidth => this.LogicalToDevice(_MaxLargeCaptionWidth);
+
   /// <summary>How many small items stack into one column.</summary>
   private const int _SmallRowsPerColumn = 3;
 
@@ -91,6 +100,10 @@ public partial class Ribbon : OwnerDrawnControl {
   /// voids them all. Held once per ribbon rather than once per item, so two hundred buttons carry
   /// one font key between them.</summary>
   private Font _measuredFont;
+
+  /// <summary>The DPI scale every cached measurement was taken at. The font is kept in points, so a
+  /// DPI change leaves it equal while every measured pixel moves; this voids them too.</summary>
+  private double _measuredScale;
 
   /// <summary>The height of one line of text in <see cref="_measuredFont"/>; zero until measured.</summary>
   private int _lineHeight;
@@ -391,10 +404,12 @@ public partial class Ribbon : OwnerDrawnControl {
   /// </summary>
   private Font MeasurementFont() {
     var font = this.Theme.DefaultFont;
-    if (_measuredFont.Equals(font))
+    var scale = this.Backend?.GetDpiScale() ?? 1.0;
+    if (_measuredFont.Equals(font) && _measuredScale == scale)
       return font;
 
     _measuredFont = font;
+    _measuredScale = scale;
     _lineHeight = 0;
     for (var i = 0; i < this.Tabs.Count; ++i)
       this.Tabs[i].InvalidateMeasurements();
@@ -412,10 +427,10 @@ public partial class Ribbon : OwnerDrawnControl {
       return this.FieldItemWidth(field, font);
 
     if (item.ItemSize == RibbonItemSize.Large)
-      return Math.Max(_MinLargeItemWidth, item.WrapLarge(this.Backend, font, _MaxLargeCaptionWidth).Width + (2 * _ItemPadding));
+      return Math.Max(this.MinLargeItemWidth, item.WrapLarge(this.Backend, font, this.MaxLargeCaptionWidth).Width + (2 * _ItemPadding));
 
     var text = item.TextWidth(this.Backend, font);
-    return (2 * _ItemPadding) + _SmallIconSize + _ItemPadding + text;
+    return (2 * _ItemPadding) + this.SmallIconSize + _ItemPadding + text;
   }
 
   /// <summary>
@@ -513,7 +528,7 @@ public partial class Ribbon : OwnerDrawnControl {
     get {
       var line = this.LineHeight();
       var smallColumn = _SmallRowsPerColumn * this.Theme.RowHeight;
-      var largeItem = 2 + _LargeIconSize + 2 + (2 * line) + 2; // inset, icon, gap, two lines, foot — as PaintItem places them
+      var largeItem = 2 + this.LargeIconSize + 2 + (2 * line) + 2; // inset, icon, gap, two lines, foot — as PaintItem places them
       return this.TabStripHeight + (2 * _GroupPadding) + this.CaptionStripHeight() + Math.Max(smallColumn, largeItem);
     }
   }
@@ -1256,7 +1271,7 @@ public partial class Ribbon : OwnerDrawnControl {
   /// <summary>The x where the Quick Access Toolbar starts, or the full width when it is empty.</summary>
   private int QuickAccessLeft() {
     var count = this.QuickAccessItems.Count;
-    return count == 0 ? this.Width : Math.Max(0, this.Width - (count * _QatButtonSize));
+    return count == 0 ? this.Width : Math.Max(0, this.Width - (count * this.QatButtonSize));
   }
 
   /// <summary>Paints the quick-access buttons — a hover highlight and each item's icon.</summary>
@@ -1268,16 +1283,16 @@ public partial class Ribbon : OwnerDrawnControl {
     var left = this.QuickAccessLeft();
     for (var i = 0; i < count; ++i) {
       var item = this.QuickAccessItems[i];
-      var rect = new Rectangle(left + (i * _QatButtonSize), 0, _QatButtonSize, stripHeight);
+      var rect = new Rectangle(left + (i * this.QatButtonSize), 0, this.QatButtonSize, stripHeight);
       if (i == _hotQat && item.Enabled)
         g.FillRectangle(theme.HeaderBackground, rect);
 
       if (item.ResolveImage(this.Backend) is { } icon)
         g.DrawImage(icon, new Rectangle(
-            rect.X + ((_QatButtonSize - _QatIconSize) / 2),
-            rect.Y + ((stripHeight - _QatIconSize) / 2),
-            _QatIconSize,
-            _QatIconSize));
+            rect.X + ((this.QatButtonSize - this.QatIconSize) / 2),
+            rect.Y + ((stripHeight - this.QatIconSize) / 2),
+            this.QatIconSize,
+            this.QatIconSize));
     }
   }
 
@@ -1291,7 +1306,7 @@ public partial class Ribbon : OwnerDrawnControl {
     if (x < left)
       return -1;
 
-    var index = (x - left) / _QatButtonSize;
+    var index = (x - left) / this.QatButtonSize;
     return index >= 0 && index < count ? index : -1;
   }
 
@@ -1364,7 +1379,7 @@ public partial class Ribbon : OwnerDrawnControl {
       var size = images.ImageSize;
       g.DrawImage(
           images.GetImage(groupImage, backend),
-          new Rectangle(face.X + ((face.Width - _LargeIconSize) / 2), face.Y + 2, _LargeIconSize, _LargeIconSize));
+          new Rectangle(face.X + ((face.Width - this.LargeIconSize) / 2), face.Y + 2, this.LargeIconSize, this.LargeIconSize));
     }
 
     Glyphs.PaintTriangle(
@@ -1392,11 +1407,11 @@ public partial class Ribbon : OwnerDrawnControl {
 
     if (isLarge) {
       if (icon is not null)
-        g.DrawImage(icon, new Rectangle(bounds.X + ((bounds.Width - _LargeIconSize) / 2), bounds.Y + 2, _LargeIconSize, _LargeIconSize));
+        g.DrawImage(icon, new Rectangle(bounds.X + ((bounds.Width - this.LargeIconSize) / 2), bounds.Y + 2, this.LargeIconSize, this.LargeIconSize));
 
-      var textTop = bounds.Y + 2 + (icon is not null ? _LargeIconSize + 2 : 0);
+      var textTop = bounds.Y + 2 + (icon is not null ? this.LargeIconSize + 2 : 0);
       var captionHeight = Math.Max(0, bounds.Bottom - textTop);
-      var (line1, line2, _) = item.WrapLarge(this.Backend, font, _MaxLargeCaptionWidth);
+      var (line1, line2, _) = item.WrapLarge(this.Backend, font, this.MaxLargeCaptionWidth);
       if (line2 is null) {
         g.DrawText(line1, font, textColor, new Rectangle(bounds.X, textTop, bounds.Width, captionHeight), ContentAlignment.TopCenter);
         return;
@@ -1410,8 +1425,8 @@ public partial class Ribbon : OwnerDrawnControl {
 
     var x = bounds.X + _ItemPadding;
     if (icon is not null) {
-      g.DrawImage(icon, new Rectangle(x, bounds.Y + ((bounds.Height - _SmallIconSize) / 2), _SmallIconSize, _SmallIconSize));
-      x += _SmallIconSize + _ItemPadding;
+      g.DrawImage(icon, new Rectangle(x, bounds.Y + ((bounds.Height - this.SmallIconSize) / 2), this.SmallIconSize, this.SmallIconSize));
+      x += this.SmallIconSize + _ItemPadding;
     }
 
     g.DrawText(

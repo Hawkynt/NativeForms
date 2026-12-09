@@ -906,7 +906,11 @@ strategy (may differ per platform; note exceptions inline).
   - [x] **Owner-drawn layout scales with `GetDpiScale`.** Lengths designed at 96 dpi go through
         `LogicalToDevice`, and text widths come from `MeasureText`, which already answers in device
         pixels. `InfoBar` (#123): the action area is the measured text plus scaled padding, and the
-        stripe, icon and close zone scale. Pinned by `InfoBarDpiTests`.
+        stripe, icon and close zone scale. Pinned by `InfoBarDpiTests`. `Ribbon` (#124): image boxes
+        are 32/16 px design sizes scaled (48/24 px at 150 %), along with the quick-access button, the
+        narrowest large column and the caption wrap width. The caption band holds a measured line, and
+        cached measurements are keyed by font *and* DPI scale, so a DPI change re-measures. Pinned by
+        `RibbonDpiTests`.
   - [ ] Rescale an auto-scaled form when `WM_DPICHANGED` moves it to a display of another scale (the
         theme already re-measures; authored bounds do not yet).
   - [ ] macOS backing-scale (`CocoaBackend.GetDpiScale` reads `backingScaleFactor` through the real
