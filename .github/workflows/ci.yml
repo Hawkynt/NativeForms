@@ -36,6 +36,11 @@ jobs:
     name: autopilot (linux/gtk)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # WebKitGTK is installed here (the gallery's Web page and the engine tests, #134). The runner forbids
+    # the unprivileged user namespaces its bubblewrap sandbox needs, and Xvfb has no GL, hence the switches.
+    env:
+      WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
+      WEBKIT_DISABLE_COMPOSITING_MODE: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,12 +58,8 @@ jobs:
       - name: Build
         run: dotnet build NativeForms.sln --configuration Release
       # The only place the WebKitGTK peer meets a real engine: the ordinary test legs have no display
-      # and no WebKitGTK, so there the fixture ignores itself. The runner forbids the unprivileged user
-      # namespaces WebKit's bubblewrap sandbox needs, and Xvfb has no GL, hence the two switches.
+      # and no WebKitGTK, so there the fixture ignores itself.
       - name: WebView engine tests (WebKitGTK)
-        env:
-          WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
-          WEBKIT_DISABLE_COMPOSITING_MODE: '1'
         run: >
           xvfb-run -a --server-args="-screen 0 1600x1000x24"
           dotnet test NativeForms.Tests --configuration Release --no-build
