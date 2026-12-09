@@ -3086,8 +3086,10 @@ Inherits `OwnerDrawnControl`.
 | --- | --- | --- |
 | `PropertyGrid` | `PropertyGrid()` | Creates an empty property grid. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
+| `RowFilter` | `Predicate<PropertyGridRow> RowFilter { get; set; }` | Which rows are shown: a row is listed only while the predicate returns `true` for it, and a category none of whose rows pass loses its header too. `null` (the default) shows every row. The rows themselves are kept — `Rows` is unchanged — and a hidden row cannot be reached with the arrow keys. The predicate is evaluated when the grid lays its rows out; assign it again (the same delegate will do) after the state it reads has changed. A selected row the filter hides is deselected. |
 | `Rows` | `IReadOnlyList<PropertyGridRow> Rows { get; }` | The rows, in insertion order; categories are formed from their `Category`. |
-| `SelectedRow` | `PropertyGridRow SelectedRow { get; }` | The selected row, or `null`. |
+| `SelectedRow` | `PropertyGridRow SelectedRow { get; set; }` | The selected row, or `null`. |
+| `TopIndex` | `int TopIndex { get; }` | The first visual line shown at the top of the grid — category headers count as lines. Scrolled by the mouse wheel, the arrow keys, `EnsureVisible` and setting `SelectedRow`. |
 | `AddEnumRow` | `PropertyGridRow AddEnumRow<TEnum>(string name, Func<TEnum> get, Action<TEnum> set, Func<TEnum, string> displayName, string category = null, string description = null)` | Adds a drop-down row for an enum that shows readable names — "SQL Server login" rather than `SqlLogin`. `displayName` names each member (a `switch` expression, a resource lookup); the cell and the list show those names and a pick commits the member behind it. Reflection-free like `AddEnumRow`: no attribute is read at run time. |
 | `AddEnumRow` | `PropertyGridRow AddEnumRow<TEnum>(string name, Func<TEnum> get, Action<TEnum> set, string category = null, string description = null)` | Adds a drop-down row for an enum, its options being the enum's names — fully generic, so it stays reflection-free and AOT-safe. |
 | `AddFlagsEnumRow` | `PropertyGridRow AddFlagsEnumRow<TEnum>(string name, Func<TEnum> get, Action<TEnum> set, string category = null, string description = null)` | Adds a check-box flyout row for a `[Flags]` enum: each member is a toggle, and the value is the comma-separated set of selected names. Fully generic, so it stays reflection-free. |
@@ -3095,13 +3097,18 @@ Inherits `OwnerDrawnControl`.
 | `AddRow` | `PropertyGridRow AddRow<T>(string name, Func<T> get, Action<T> set, string category = null, string description = null, double? minimum = null, double? maximum = null)` | Adds a strongly-typed row, inferring the editor and the value's text formatting / parsing from `T` at compile time — no per-row `Get`/`Set` string plumbing and no reflection: `bool` → check box, `bool?` → tristate, a numeric type → number (clamped to `minimum`/ `maximum`, or nullable → allows empty), `Color` → colour picker, everything else → text. Use `AddEnumRow` for an enum drop-down. |
 | `AddRow` | `void AddRow(PropertyGridRow row)` | Appends a row. Rows sharing a `Category` group under one header. |
 | `ClearRows` | `void ClearRows()` | Removes every row. |
+| `EnsureVisible` | `void EnsureVisible(PropertyGridRow row)` | Scrolls the least needed for `row` to be fully visible: nothing when it already is, otherwise it lands at the nearer edge — the top when it was above, the bottom when below. A collapsed category holding it is expanded. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
+| `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
+| `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
 | `OnPropertyValueChanged` | `protected virtual void OnPropertyValueChanged(PropertyValueChangedEventArgs e)` | Raises `PropertyValueChanged`. |
+| `OnSelectedRowChanged` | `protected virtual void OnSelectedRowChanged(EventArgs e)` | Raises `SelectedRowChanged`. |
 | `PropertyValueChanged` | `event EventHandler<PropertyValueChangedEventArgs> PropertyValueChanged` | Raised after an editor commits a new value to a row. |
+| `SelectedRowChanged` | `event EventHandler SelectedRowChanged` | Raised when `SelectedRow` changes to another row (or to none) — once per change, never when the selected row is selected again. |
 
 #### `PropertyGridEditor`
 
@@ -3136,12 +3143,14 @@ One row in a `PropertyGrid`: a named value backed by delegate get/set (never ref
 | `Description` | `string Description { get; set; }` | A one-line explanation shown in the description strip while the row is selected. |
 | `EditValue` | `Func<string, string> EditValue { get; set; }` | The application editor a `Custom` row's "…" button (or F4 / Alt+Down on the selected row) opens: it receives the current value and returns the new one, or `null` to keep the value — a cancelled dialog. Without it the row is plain text. |
 | `Editor` | `PropertyGridEditor Editor { get; set; }` | Which editor the value cell uses. Defaults to `Text`. |
+| `ErrorText` | `string ErrorText { get; set; }` | Why the row's value is in error, or `null` (or empty) when it is not. While set, the row shows an error marker and the description strip spells the text out when the row is selected. The grid sets it when `Validate` rejects a commit or `Set` throws, and clears it on the next successful commit; an application may set it too, then repaints the grid (`Invalidate`) to show it. |
 | `Get` | `Func<string> Get { get; set; }` | Reads the current value as display text. |
 | `GridValues` | `IReadOnlyList<string> GridValues { get; set; }` | For an `Align` row, the nine values the 3×3 flyout cells map to (row-major; an empty entry disables that cell). `null` uses the default `ContentAlignment` names — set it to repurpose the grid for a spatial enum (dock, anchor). |
 | `Maximum` | `double? Maximum { get; set; }` | The inclusive upper bound a `Number` commit is clamped to, or `null` for none. |
 | `Minimum` | `double? Minimum { get; set; }` | The inclusive lower bound a `Number` commit is clamped to, or `null` for none. |
 | `Name` | `string Name { get; set; }` | The property name shown in the left column. |
 | `Set` | `Action<string> Set { get; set; }` | Commits an edited value, or `null` for a read-only row. |
+| `Validate` | `Func<string, string> Validate { get; set; }` | Checks a value before it is committed: `null` accepts it, any other result is the error — `Set` is then not called, the result becomes `ErrorText`, and an inline editor stays open on the rejected text. |
 
 #### `PropertyValueChangedEventArgs`
 
