@@ -21,6 +21,7 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 public class Label : OwnerDrawnControl {
   private ILabelPeer? _labelPeer;
+  private WrapCache? _wrap;
 
   /// <summary>Static text never takes keyboard focus (and so never joins the tab order).</summary>
   protected override bool Focusable => false;
@@ -267,6 +268,9 @@ public class Label : OwnerDrawnControl {
     var color = this.Enabled ? this.ForeColor : theme.DisabledText;
     var alignment = this.IsRightToLeft ? RtlLayout.Mirror(this.TextAlign) : this.TextAlign;
     if (this.Image is not { } image) {
+      if (!this.AutoSize && this.PaintWrapped(g, font, color, text, caption, client, alignment))
+        return;
+
       this.PaintCaption(g, font, color, text, caption, client, alignment);
       return;
     }
@@ -292,6 +296,71 @@ public class Label : OwnerDrawnControl {
   /// a mark-up character, so it is removed before measuring as well as before drawing — measuring the
   /// raw string would reserve room for a glyph nobody ever sees.
   /// </summary>
+  /// <summary>
+  /// Paints a caption that needs more than one line — it holds line breaks or is wider than the box —
+  /// word-wrapped into <paramref name="client"/>, the way a Windows Forms label with
+  /// <see cref="AutoSize"/> off (and a native static) does. The block is aligned as a whole; each line
+  /// is aligned horizontally inside it. Returns <see langword="false"/> for a caption that fits on one
+  /// line, which keeps the single-call path.
+  /// </summary>
+  private bool PaintWrapped(IGraphics g, Font font, Color color, string text, string caption, Rectangle client, ContentAlignment alignment) {
+    if (client.Width <= 0 || caption.Length == 0)
+      return false;
+
+    var wrap = _wrap ??= new WrapCache();
+    if (!string.Equals(wrap.Text, caption, StringComparison.Ordinal) || wrap.Width != client.Width || !wrap.Font.Equals(font))
+      wrap.Fill(caption, client.Width, font, g);
+
+    var lines = wrap.Lines;
+    if (lines.Count <= 1)
+      return false;
+
+    var lineHeight = g.MeasureText("Ag", font).Height;
+    var blockHeight = lines.Count * lineHeight;
+    // ContentAlignment runs row by row: TopLeft, TopCenter, TopRight, MiddleLeft, … BottomRight.
+    var top = ((int)alignment / 3) switch {
+      0 => client.Y,
+      1 => client.Y + ((client.Height - blockHeight) / 2),
+      _ => client.Bottom - blockHeight,
+    };
+    var row = (ContentAlignment)((int)alignment % 3); // the same column on the top row
+    var mnemonic = this.UseMnemonic ? Mnemonics.IndexOf(text) : -1;
+    for (var i = 0; i < lines.Count; ++i) {
+      var bounds = new Rectangle(client.X, top + (i * lineHeight), client.Width, lineHeight);
+      g.DrawText(lines[i], font, color, bounds, row);
+      var start = wrap.Starts[i];
+      if (mnemonic >= start && mnemonic < start + lines[i].Length)
+        Mnemonics.UnderlineAt(g, lines[i], mnemonic - start, font, color, bounds, row);
+    }
+
+    return true;
+  }
+
+  /// <summary>The wrapped lines of the last painted caption, kept until the text, width or font changes.</summary>
+  private sealed class WrapCache {
+    public string? Text;
+    public int Width;
+    public Font Font;
+    public List<string> Lines = [];
+    public int[] Starts = [];
+
+    public void Fill(string caption, int width, Font font, IGraphics g) {
+      this.Text = caption;
+      this.Width = width;
+      this.Font = font;
+      this.Lines = TextWrapper.Wrap(caption, width, line => g.MeasureText(line, font).Width, breakLongWords: true);
+
+      // Every line is a contiguous run of the caption; its start maps the mnemonic onto its line.
+      this.Starts = new int[this.Lines.Count];
+      var cursor = 0;
+      for (var i = 0; i < this.Lines.Count; ++i) {
+        var start = caption.IndexOf(this.Lines[i], cursor, StringComparison.Ordinal);
+        this.Starts[i] = start < 0 ? cursor : start;
+        cursor = this.Starts[i] + this.Lines[i].Length;
+      }
+    }
+  }
+
   private void PaintCaption(IGraphics g, Font font, Color color, string text, string caption, Rectangle bounds, ContentAlignment alignment) {
     g.DrawText(caption, font, color, bounds, alignment);
     if (this.UseMnemonic)
