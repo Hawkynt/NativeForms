@@ -1,0 +1,567 @@
+using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
+
+namespace Hawkynt.NativeForms.Design;
+
+/// <summary>How moving and resizing align a component.</summary>
+public enum DesignLayoutMode {
+  /// <summary>Edges snap to sibling and container edges within <see cref="DesignSurface.SnapThreshold"/> pixels, and snap lines show.</summary>
+  SnapLines,
+
+  /// <summary>Locations and sizes snap to <see cref="DesignSurface.GridSize"/>.</summary>
+  SnapToGrid,
+
+  /// <summary>No snapping.</summary>
+  None,
+}
+
+/// <summary>
+/// The design surface without its display: selection, hit-testing, moving and resizing by mouse and
+/// keyboard, snap lines, rubber-band selection and toolbox drops, over the live <see cref="Scene"/>.
+/// Every change is a command on the <see cref="DesignHistory"/>, so the file stays the single source of
+/// truth and undo and redo cover everything. A host feeds it pointer and key input in surface
+/// coordinates and draws <see cref="GripsOf"/>, <see cref="SnapLines"/> and <see cref="RubberBand"/>.
+/// </summary>
+/// <example>
+/// <code>
+/// var surface = new DesignSurface(new DesignHistory(DesignDocument.Parse(text)), ToolkitCatalog.Catalog);
+/// surface.MouseDown(new(20, 20), MouseButtons.Left, KeyModifiers.None);   // on button1
+/// surface.MouseMove(new(30, 20));
+/// surface.MouseUp(new(30, 20));                                           // button1.Location.X + 10
+/// surface.Undo();                                                         // and back
+/// </code>
+/// </example>
+public sealed class DesignSurface {
+  /// <summary>How far, in pixels, the pointer must travel with the button down before a press becomes a drag.</summary>
+  public const int DragThreshold = 3;
+
+  /// <summary>The size a dropped control gets when its type starts with no size of its own (the Windows Forms button size).</summary>
+  public static readonly Size DropSize = new(75, 23);
+
+  private Mode _mode;
+  private Point _start;
+  private GripKind _grip;
+  private readonly List<(string Name, Rectangle Start)> _dragged = [];
+  private Rectangle _preview;
+  private Point _delta;
+  private IReadOnlyList<SnapLine> _snapLines = [];
+
+  /// <summary>Opens a surface on a history's document.</summary>
+  /// <param name="history">The document and its undo stack.</param>
+  /// <param name="catalog">The design-time catalog that creates the controls and resolves toolbox items.</param>
+  public DesignSurface(DesignHistory history, DesignerCatalog catalog) {
+    ArgumentNullException.ThrowIfNull(history);
+    ArgumentNullException.ThrowIfNull(catalog);
+    this.History = history;
+    this.Catalog = catalog;
+    this.Scene = DesignScene.Build(history.Document, catalog);
+    this.Selection.Set(DesignDocument.RootName);
+    this.Selection.Changed += (_, _) => this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+    history.Changed += (_, _) => this.Rebuild();
+  }
+
+  private enum Mode { Idle, PendingMove, Moving, Resizing, PendingBand, Band }
+
+  /// <summary>The document and its undo stack.</summary>
+  public DesignHistory History { get; }
+
+  /// <summary>The design-time catalog.</summary>
+  public DesignerCatalog Catalog { get; }
+
+  /// <summary>The live controls of the current document; replaced after every change.</summary>
+  public DesignScene Scene { get; private set; }
+
+  /// <summary>The selected components.</summary>
+  public DesignSelection Selection { get; } = new();
+
+  /// <summary>How moving and resizing align; snap lines by default.</summary>
+  public DesignLayoutMode LayoutMode { get; set; } = DesignLayoutMode.SnapLines;
+
+  /// <summary>The grid cell size for <see cref="DesignLayoutMode.SnapToGrid"/> and Ctrl+arrow steps; 8×8 by default.</summary>
+  public Size GridSize { get; set; } = new(8, 8);
+
+  /// <summary>The snap-line pull distance in pixels.</summary>
+  public int SnapThreshold { get; set; } = SnapEngine.DefaultThreshold;
+
+  /// <summary>The snap lines of the drag in progress, in surface coordinates; empty otherwise.</summary>
+  public IReadOnlyList<SnapLine> SnapLines => _snapLines;
+
+  /// <summary>The rubber band being dragged out, normalized, in surface coordinates; empty when there is none.</summary>
+  public Rectangle RubberBand { get; private set; }
+
+  /// <summary>Whether a move, resize or rubber band is in progress.</summary>
+  public bool IsDragging => _mode is Mode.Moving or Mode.Resizing or Mode.Band;
+
+  /// <summary>Why the last command was refused (a property the code model cannot write), or <see langword="null"/>.</summary>
+  public string? LastError { get; private set; }
+
+  /// <summary>Raised after <see cref="Scene"/> was rebuilt from the document.</summary>
+  public event EventHandler? SceneChanged;
+
+  /// <summary>Raised when what the adorner layer draws changed: selection, drag preview, snap lines or rubber band.</summary>
+  public event EventHandler? AdornersChanged;
+
+  /// <summary>The grips of a shown component (none for a tray component), disabled where they would fight its dock.</summary>
+  public Grip[] GripsOf(string name) {
+    ArgumentNullException.ThrowIfNull(name);
+    if (this.Scene.Find(name) is not { } control)
+      return [];
+
+    return DesignGeometry.Grips(this.Scene.BoundsOf(name), control.Dock, name == DesignDocument.RootName);
+  }
+
+  /// <summary>The move glyph of the primary selection when it is a movable container, else empty.</summary>
+  public Rectangle ContainerGlyph
+    => this.Selection.Primary is { } primary && primary != DesignDocument.RootName && this.Scene.IsContainer(primary) && this.IsMovable(primary)
+      ? DesignGeometry.ContainerGlyph(this.Scene.BoundsOf(primary))
+      : Rectangle.Empty;
+
+  /// <summary>Whether a component can be moved: shown, not the form, and not docked.</summary>
+  public bool IsMovable(string name)
+    => name != DesignDocument.RootName && this.Scene.Find(name) is { Dock: DockStyle.None };
+
+  #region Pointer
+
+  /// <summary>
+  /// A button went down at a surface point. A grip starts a resize, the container glyph or a component
+  /// starts a move, the form's empty area starts a rubber band. Ctrl toggles, Shift adds to the selection.
+  /// </summary>
+  /// <returns>Whether the press was on the surface.</returns>
+  public bool MouseDown(Point point, MouseButtons button, KeyModifiers modifiers) {
+    this.Cancel();
+    _start = point;
+    if (button != MouseButtons.Left) {
+      if (this.Scene.HitTest(point) is not { } target)
+        return false;
+
+      if (!this.Selection.Contains(target))
+        this.Selection.Set(target);
+
+      return true;
+    }
+
+    foreach (var name in this.Selection.Names)
+      if (DesignGeometry.GripAt(this.GripsOf(name), point) is var grip and not GripKind.None) {
+        this.Selection.MakePrimary(name);
+        _grip = grip;
+        _dragged.Add((name, this.Scene.Find(name)!.Bounds));
+        _preview = _dragged[0].Start;
+        _mode = Mode.Resizing;
+        return true;
+      }
+
+    if (this.ContainerGlyph.Contains(point)) {
+      this.BeginMove();
+      return true;
+    }
+
+    if (this.Scene.HitTest(point) is not { } hit)
+      return false;
+
+    if (hit == DesignDocument.RootName) {
+      if ((modifiers & (KeyModifiers.Control | KeyModifiers.Shift)) == 0)
+        this.Selection.Set(hit);
+
+      _mode = Mode.PendingBand;
+      return true;
+    }
+
+    if ((modifiers & KeyModifiers.Control) != 0)
+      this.Selection.Toggle(hit);
+    else if ((modifiers & KeyModifiers.Shift) != 0)
+      this.Selection.Add(hit);
+    else
+      this.Selection.MakePrimary(hit);
+
+    if (this.Selection.Contains(hit))
+      this.BeginMove();
+
+    return true;
+  }
+
+  /// <summary>The pointer moved to a surface point; drives the drag in progress, if any.</summary>
+  public void MouseMove(Point point) {
+    var dx = point.X - _start.X;
+    var dy = point.Y - _start.Y;
+    var beyond = Math.Max(Math.Abs(dx), Math.Abs(dy)) >= DragThreshold;
+    switch (_mode) {
+      case Mode.PendingMove when beyond:
+        _mode = Mode.Moving;
+        this.UpdateMove(dx, dy);
+        break;
+      case Mode.Moving:
+        this.UpdateMove(dx, dy);
+        break;
+      case Mode.Resizing:
+        this.UpdateResize(dx, dy);
+        break;
+      case Mode.PendingBand when beyond:
+      case Mode.Band:
+        _mode = Mode.Band;
+        this.RubberBand = Rectangle.FromLTRB(Math.Min(_start.X, point.X), Math.Min(_start.Y, point.Y), Math.Max(_start.X, point.X), Math.Max(_start.Y, point.Y));
+        this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+        break;
+    }
+  }
+
+  /// <summary>The button came up at a surface point: commits a move or resize as one command, or ends a rubber band.</summary>
+  public void MouseUp(Point point) {
+    this.MouseMove(point);
+    var mode = _mode;
+    var band = this.RubberBand;
+    _mode = Mode.Idle;
+    switch (mode) {
+      case Mode.Moving when _delta != Point.Empty:
+        this.CommitMove();
+        break;
+      case Mode.Resizing when _preview != _dragged[0].Start:
+        this.CommitResize();
+        break;
+      case Mode.Band:
+        var hits = this.Scene.ChildrenOf(DesignDocument.RootName).Where(n => this.Scene.BoundsOf(n).IntersectsWith(band)).ToList();
+        if (hits.Count > 0)
+          this.Selection.Set(hits);
+        break;
+    }
+
+    this.EndDrag();
+  }
+
+  /// <summary>Abandons the drag in progress and puts the live controls back as the document has them.</summary>
+  public void Cancel() {
+    if (_mode is Mode.Moving or Mode.Resizing)
+      this.Rebuild();
+
+    _mode = Mode.Idle;
+    this.EndDrag();
+  }
+
+  private void BeginMove() {
+    foreach (var name in this.Selection.Names)
+      if (this.IsMovable(name) && !this.HasSelectedAncestor(name))
+        _dragged.Add((name, this.Scene.Find(name)!.Bounds));
+
+    _mode = _dragged.Count > 0 ? Mode.PendingMove : Mode.Idle;
+  }
+
+  private bool HasSelectedAncestor(string name) {
+    for (var parent = this.Scene.ParentOf(name); parent is not null; parent = this.Scene.ParentOf(parent))
+      if (this.Selection.Contains(parent))
+        return true;
+
+    return false;
+  }
+
+  private void UpdateMove(int dx, int dy) {
+    var primary = _dragged.FindIndex(d => d.Name == this.Selection.Primary) is var i and >= 0 ? _dragged[i] : _dragged[0];
+    var origin = this.ParentOrigin(primary.Name);
+    var start = primary.Start;
+    var moved = new Rectangle(start.X + dx, start.Y + dy, start.Width, start.Height);
+    switch (this.LayoutMode) {
+      case DesignLayoutMode.SnapLines:
+        var snap = SnapEngine.Snap(Offset(moved, origin), this.SnapTargets(primary.Name), SnapEdges.All, this.SnapThreshold);
+        moved = Offset(snap.Bounds, new(-origin.X, -origin.Y));
+        _snapLines = snap.Lines;
+        break;
+      case DesignLayoutMode.SnapToGrid:
+        moved.Location = new(DesignGeometry.ToGrid(moved.X, this.GridSize.Width), DesignGeometry.ToGrid(moved.Y, this.GridSize.Height));
+        break;
+    }
+
+    _delta = new(moved.X - start.X, moved.Y - start.Y);
+    foreach (var (name, bounds) in _dragged)
+      this.Scene.Find(name)!.Bounds = Offset(bounds, _delta);
+
+    this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  private void UpdateResize(int dx, int dy) {
+    var (name, start) = _dragged[0];
+    var resized = DesignGeometry.Resize(start, _grip, dx, dy, new(1, 1));
+    var edges = DesignGeometry.EdgesOf(_grip);
+    switch (this.LayoutMode) {
+      case DesignLayoutMode.SnapLines when name != DesignDocument.RootName:
+        var origin = this.ParentOrigin(name);
+        var snap = SnapEngine.Snap(Offset(resized, origin), this.SnapTargets(name), edges, this.SnapThreshold);
+        resized = Offset(snap.Bounds, new(-origin.X, -origin.Y));
+        _snapLines = snap.Lines;
+        break;
+      case DesignLayoutMode.SnapToGrid:
+        resized = Rectangle.FromLTRB(
+          (edges & SnapEdges.Left) != 0 ? DesignGeometry.ToGrid(resized.Left, this.GridSize.Width) : resized.Left,
+          (edges & SnapEdges.Top) != 0 ? DesignGeometry.ToGrid(resized.Top, this.GridSize.Height) : resized.Top,
+          (edges & SnapEdges.Right) != 0 ? DesignGeometry.ToGrid(resized.Right, this.GridSize.Width) : resized.Right,
+          (edges & SnapEdges.Bottom) != 0 ? DesignGeometry.ToGrid(resized.Bottom, this.GridSize.Height) : resized.Bottom);
+        break;
+    }
+
+    if (resized.Width < 1 || resized.Height < 1)
+      return;
+
+    _preview = resized;
+    var control = this.Scene.Find(name)!;
+    if (name == DesignDocument.RootName)
+      control.Size = resized.Size;
+    else
+      control.Bounds = resized;
+
+    this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  private void CommitMove() {
+    var moves = _dragged.Select(d => (d.Name, Location: new Point(d.Start.X + _delta.X, d.Start.Y + _delta.Y))).ToList();
+    this.Run("Move", d => {
+      foreach (var (name, location) in moves)
+        d.SetProperty(name, "Location", DesignValue.Point(location.X, location.Y));
+    });
+  }
+
+  private void CommitResize() {
+    var (name, start) = _dragged[0];
+    var bounds = _preview;
+    this.Run("Resize", d => {
+      if (name == DesignDocument.RootName) {
+        d.SetProperty(name, RootSizeProperty(d), DesignValue.Size(bounds.Width, bounds.Height));
+        return;
+      }
+
+      if (bounds.Location != start.Location)
+        d.SetProperty(name, "Location", DesignValue.Point(bounds.X, bounds.Y));
+      if (bounds.Size != start.Size)
+        d.SetProperty(name, "Size", DesignValue.Size(bounds.Width, bounds.Height));
+    });
+  }
+
+  private void EndDrag() {
+    _dragged.Clear();
+    _delta = Point.Empty;
+    _grip = GripKind.None;
+    var changed = _snapLines.Count > 0 || !this.RubberBand.IsEmpty;
+    _snapLines = [];
+    this.RubberBand = Rectangle.Empty;
+    if (changed)
+      this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>The siblings a component may align with plus its container's client area, in surface coordinates.</summary>
+  private List<Rectangle> SnapTargets(string name) {
+    var parent = this.Scene.ParentOf(name) ?? DesignDocument.RootName;
+    List<Rectangle> targets = [this.Scene.BoundsOf(parent)];
+    foreach (var sibling in this.Scene.ChildrenOf(parent))
+      if (!this.Selection.Contains(sibling))
+        targets.Add(this.Scene.BoundsOf(sibling));
+
+    return targets;
+  }
+
+  private Point ParentOrigin(string name)
+    => this.Scene.ParentOf(name) is { } parent ? this.Scene.ClientOriginOf(parent) : Point.Empty;
+
+  private static Rectangle Offset(Rectangle r, Point by) => new(r.X + by.X, r.Y + by.Y, r.Width, r.Height);
+
+  #endregion
+
+  #region Keyboard
+
+  /// <summary>
+  /// A key went down. Arrows move the selection by 1 px (Ctrl: to the next grid line), Shift+arrows resize
+  /// it, Delete removes it, Escape selects the container (or cancels a drag), Ctrl+Z undoes and Ctrl+Y or
+  /// Ctrl+Shift+Z redoes.
+  /// </summary>
+  /// <returns>Whether the key was handled.</returns>
+  public bool KeyDown(Keys key, KeyModifiers modifiers) {
+    var ctrl = (modifiers & KeyModifiers.Control) != 0;
+    var shift = (modifiers & KeyModifiers.Shift) != 0;
+    switch (key & Keys.KeyCode) {
+      case Keys.Z when ctrl && !shift:
+        return this.Undo();
+      case Keys.Y when ctrl:
+      case Keys.Z when ctrl:
+        return this.Redo();
+      case Keys.Delete:
+        return this.DeleteSelection();
+      case Keys.Escape:
+        if (_mode != Mode.Idle) {
+          this.Cancel();
+          return true;
+        }
+
+        if (this.Selection.Primary is { } primary && primary != DesignDocument.RootName) {
+          this.Selection.Set(this.Scene.ParentOf(primary) ?? DesignDocument.RootName);
+          return true;
+        }
+
+        return false;
+      case Keys.Left:
+        return shift ? this.ResizeBy(-1, 0, ctrl) : this.MoveBy(-1, 0, ctrl);
+      case Keys.Right:
+        return shift ? this.ResizeBy(1, 0, ctrl) : this.MoveBy(1, 0, ctrl);
+      case Keys.Up:
+        return shift ? this.ResizeBy(0, -1, ctrl) : this.MoveBy(0, -1, ctrl);
+      case Keys.Down:
+        return shift ? this.ResizeBy(0, 1, ctrl) : this.MoveBy(0, 1, ctrl);
+      default:
+        return false;
+    }
+  }
+
+  /// <summary>Moves the movable selected components one step; a run of steps is one undo step.</summary>
+  /// <param name="dx">-1, 0 or +1.</param>
+  /// <param name="dy">-1, 0 or +1.</param>
+  /// <param name="toGrid">Step to the next grid line instead of one pixel.</param>
+  /// <returns>Whether anything could move.</returns>
+  public bool MoveBy(int dx, int dy, bool toGrid) {
+    var names = this.Selection.Names.Where(n => this.IsMovable(n) && !this.HasSelectedAncestor(n)).ToList();
+    if (names.Count == 0)
+      return false;
+
+    var moves = names.Select(n => (Name: n, Location: Step(this.Scene.Find(n)!.Location, dx, dy, toGrid ? this.GridSize : Size.Empty))).ToList();
+    this.Run("Move", d => {
+      foreach (var (name, location) in moves)
+        d.SetProperty(name, "Location", DesignValue.Point(location.X, location.Y));
+    }, "move|" + string.Join(",", names));
+    return true;
+  }
+
+  /// <summary>Grows or shrinks the selected components by one step at their right or bottom edge, where the dock allows it.</summary>
+  /// <param name="dx">-1, 0 or +1: the width step.</param>
+  /// <param name="dy">-1, 0 or +1: the height step.</param>
+  /// <param name="toGrid">Step the edge to the next grid line instead of one pixel.</param>
+  /// <returns>Whether anything could be resized.</returns>
+  public bool ResizeBy(int dx, int dy, bool toGrid) {
+    List<(string Name, Size Size)> sizes = [];
+    foreach (var name in this.Selection.Names) {
+      if (this.Scene.Find(name) is not { } control)
+        continue;
+
+      var isRoot = name == DesignDocument.RootName;
+      if ((dx != 0 && !DesignGeometry.IsGripEnabled(GripKind.Right, control.Dock, isRoot)) || (dy != 0 && !DesignGeometry.IsGripEnabled(GripKind.Bottom, control.Dock, isRoot)))
+        continue;
+
+      var origin = isRoot ? Point.Empty : control.Location;
+      var corner = Step(new(origin.X + control.Width, origin.Y + control.Height), dx, dy, toGrid ? this.GridSize : Size.Empty);
+      var size = new Size(Math.Max(1, corner.X - origin.X), Math.Max(1, corner.Y - origin.Y));
+      if (size != control.Size)
+        sizes.Add((name, size));
+    }
+
+    if (sizes.Count == 0)
+      return false;
+
+    this.Run("Resize", d => {
+      foreach (var (name, size) in sizes)
+        d.SetProperty(name, name == DesignDocument.RootName ? RootSizeProperty(d) : "Size", DesignValue.Size(size.Width, size.Height));
+    }, "size|" + string.Join(",", sizes.Select(s => s.Name)));
+    return true;
+  }
+
+  private static Point Step(Point p, int dx, int dy, Size grid) => grid.IsEmpty
+    ? new(p.X + dx, p.Y + dy)
+    : new(dx == 0 ? p.X : DesignGeometry.NextGridLine(p.X, dx, grid.Width), dy == 0 ? p.Y : DesignGeometry.NextGridLine(p.Y, dy, grid.Height));
+
+  #endregion
+
+  #region Commands
+
+  /// <summary>
+  /// Drops a toolbox item at a surface point: creates the component under a unique name (<c>button1</c>,
+  /// <c>button2</c>, …) in the deepest container there, at that point, with its default size (or
+  /// <see cref="DropSize"/> when the type has none). A
+  /// non-visual component goes to the tray. One undo step; the new component is selected.
+  /// </summary>
+  /// <param name="typeName">The catalogued type (simple or full name).</param>
+  /// <param name="point">Where it was dropped, in surface coordinates.</param>
+  /// <returns>The new component's name, or <see langword="null"/> when the type is unknown or the point is off the form.</returns>
+  public string? Drop(string typeName, Point point) {
+    ArgumentNullException.ThrowIfNull(typeName);
+    if (DesignScene.Resolve(this.Catalog, typeName) is not { } type)
+      return null;
+
+    var document = this.History.Document;
+    var name = DesignNames.Unique(document, type.Name);
+    var instance = type.CreateInstance();
+    bool added;
+    if (instance is Control control) {
+      if (this.Scene.ContainerAt(point) is not { } container)
+        return null;
+
+      var origin = this.Scene.ClientOriginOf(container);
+      var location = new Point(point.X - origin.X, point.Y - origin.Y);
+      if (this.LayoutMode == DesignLayoutMode.SnapToGrid)
+        location = new(DesignGeometry.ToGrid(location.X, this.GridSize.Width), DesignGeometry.ToGrid(location.Y, this.GridSize.Height));
+
+      var size = control.Size.Width > 0 && control.Size.Height > 0 ? control.Size : DropSize;
+      added = this.Run("Add " + name, d => {
+        d.AddComponent(name, type.Name, container);
+        d.SetProperty(name, "Location", DesignValue.Point(location.X, location.Y));
+        d.SetProperty(name, "Name", DesignValue.String(name));
+        d.SetProperty(name, "Size", DesignValue.Size(size.Width, size.Height));
+      });
+    } else
+      added = this.Run("Add " + name, d => d.AddComponent(name, type.Name, null));
+
+    if (!added)
+      return null;
+
+    this.Selection.Set(name);
+    return name;
+  }
+
+  /// <summary>Removes the selected components (never the form) with their children, as one undo step.</summary>
+  /// <returns>Whether anything was removed.</returns>
+  public bool DeleteSelection() {
+    var names = this.Selection.Names.Where(n => n != DesignDocument.RootName).ToList();
+    if (names.Count == 0)
+      return false;
+
+    return this.Run("Delete", d => {
+      foreach (var name in names)
+        d.RemoveComponent(name);
+    });
+  }
+
+  /// <summary>Reverts the last command.</summary>
+  /// <returns>Whether there was one.</returns>
+  public bool Undo() {
+    this.Cancel();
+    return this.History.Undo();
+  }
+
+  /// <summary>Repeats the last undone command.</summary>
+  /// <returns>Whether there was one.</returns>
+  public bool Redo() {
+    this.Cancel();
+    return this.History.Redo();
+  }
+
+  /// <summary>Runs a command; a refused one (a property written by code the designer cannot model) is reported in <see cref="LastError"/>.</summary>
+  private bool Run(string description, Action<DesignDocument> edit, string? mergeKey = null) {
+    this.LastError = null;
+    try {
+      if (this.History.Execute(description, edit, mergeKey))
+        return true;
+    } catch (Exception e) when (e is InvalidOperationException or ArgumentException) {
+      this.LastError = e.Message;
+    }
+
+    this.Rebuild();
+    return false;
+  }
+
+  /// <summary>The root's size property: <c>ClientSize</c>, unless the file sizes the form by <c>Size</c> alone.</summary>
+  private static string RootSizeProperty(DesignDocument document)
+    => document.RootComponent.Properties.Any(p => p.Name == "Size") && !document.RootComponent.Properties.Any(p => p.Name == "ClientSize") ? "Size" : "ClientSize";
+
+  private void Rebuild() {
+    this.Scene = DesignScene.Build(this.History.Document, this.Catalog);
+    var document = this.History.Document;
+    this.Selection.Retain(n => document.FindComponent(n) is not null);
+    if (this.Selection.Count == 0)
+      this.Selection.Set(DesignDocument.RootName);
+
+    this.SceneChanged?.Invoke(this, EventArgs.Empty);
+    this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  #endregion
+}
