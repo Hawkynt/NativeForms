@@ -127,12 +127,13 @@ var click = button.FindEvent("Click")!;            // HandlerType, ArgumentsType
 What it lists:
 
 - **Types**: every public, non-abstract, non-generic `Control` or `Component` with a public
-  parameterless constructor. Internal types, abstract types, generic types and types that need
+  parameterless constructor. Internal, abstract, generic and `[Obsolete]` types and types that need
   constructor arguments are left out. `Toolbox` is the catalogued types minus those marked
   `[DesignerBrowsable(false)]`. `Form` is such a type: it is the root of a design, not something you
   drop onto one.
 - **Properties**: public instance properties with a public getter and a public, non-`init` setter,
-  inherited ones included. Read-only, indexer, static, delegate-typed and hidden properties are left out.
+  inherited ones included. Read-only, indexer, static, delegate-typed, `[Obsolete]` and hidden
+  properties are left out.
   The most derived declaration decides, so an override or a `new` redeclaration can hide a base member.
 - **Events**: public instance events, inherited ones included, with the delegate type and the name of
   the event-arguments type (for writing a handler stub).
