@@ -51,7 +51,7 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
   /// the pixel on each side of it and lands as two rows at half coverage — and half of a colour the
   /// desktop already draws borders in at a tenth of black is nothing you can see. Every frame this
   /// backend painted was that: the ribbon's group panels, the grid's cell buttons, a picture box, a
-  /// table layout's cell rules. The half-pixel offset is the same one <see cref="DrawLine"/> already
+  /// table layout's cell rules. The half-pixel offset is the same one <see cref="DrawLine(Color,int,int,int,int,int)"/> already
   /// used and the same one the Cairo backend applies here, so a rectangle and the lines beside it
   /// land on the same grid.
   /// </remarks>
@@ -140,6 +140,86 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
     CocoaNative.CGContextMoveToPoint(_context, x1 + 0.5, y1 + 0.5);
     CocoaNative.CGContextAddLineToPoint(_context, x2 + 0.5, y2 + 0.5);
     CocoaNative.CGContextStrokePath(_context);
+  }
+
+  public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle) {
+    if (Strokes.Pattern(dashStyle).IsEmpty) {
+      this.DrawLine(color, x1, y1, x2, y2, thickness);
+      return;
+    }
+
+    ReadOnlySpan<Point> ends = [new(x1, y1), new(x2, y2)];
+    this.StrokePath(color, ends, thickness, dashStyle, closed: false);
+  }
+
+  public void DrawPolyline(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
+      => this.StrokePath(color, points, thickness, dashStyle, closed: false);
+
+  public void DrawPolygon(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
+      => this.StrokePath(color, points, thickness, dashStyle, closed: true);
+
+  /// <summary>Fills the polygon by the nonzero winding rule, its vertices on pixel corners as for <see cref="FillRectangle"/>.</summary>
+  public void FillPolygon(Color color, ReadOnlySpan<Point> points) {
+    if (points.Length < 3 || color.A == 0)
+      return;
+
+    this.SetColor(color, fill: true);
+    CocoaNative.CGContextBeginPath(_context);
+    CocoaNative.CGContextMoveToPoint(_context, points[0].X, points[0].Y);
+    for (var i = 1; i < points.Length; ++i)
+      CocoaNative.CGContextAddLineToPoint(_context, points[i].X, points[i].Y);
+
+    CocoaNative.CGContextClosePath(_context);
+    CocoaNative.CGContextFillPath(_context);
+  }
+
+  public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
+    if (thickness <= 0)
+      return;
+
+    CocoaNative.CGContextBeginPath(_context);
+    CocoaNative.CGContextMoveToPoint(_context, start.X + 0.5, start.Y + 0.5);
+    CocoaNative.CGContextAddCurveToPoint(_context, control1.X + 0.5, control1.Y + 0.5, control2.X + 0.5, control2.Y + 0.5, end.X + 0.5, end.Y + 0.5);
+    this.Stroke(color, thickness, dashStyle);
+  }
+
+  /// <summary>Strokes the path through <paramref name="points"/> along pixel centres, like <see cref="DrawLine(Color,int,int,int,int,int)"/>.</summary>
+  private void StrokePath(Color color, ReadOnlySpan<Point> points, int thickness, DashStyle dashStyle, bool closed) {
+    if (thickness <= 0 || points.Length < 2)
+      return;
+
+    CocoaNative.CGContextBeginPath(_context);
+    CocoaNative.CGContextMoveToPoint(_context, points[0].X + 0.5, points[0].Y + 0.5);
+    for (var i = 1; i < points.Length; ++i)
+      CocoaNative.CGContextAddLineToPoint(_context, points[i].X + 0.5, points[i].Y + 0.5);
+
+    if (closed)
+      CocoaNative.CGContextClosePath(_context);
+
+    this.Stroke(color, thickness, dashStyle);
+  }
+
+  /// <summary>
+  /// Strokes the current path, dashed as <paramref name="dashStyle"/> asks, the pattern starting on
+  /// the pixel edge the first point names (half a pixel before the path) as on the Cairo backend;
+  /// dashing is switched off again afterwards.
+  /// </summary>
+  private unsafe void Stroke(Color color, int thickness, DashStyle dashStyle) {
+    this.SetColor(color, fill: false);
+    CocoaNative.CGContextSetLineWidth(_context, thickness);
+    var pattern = Strokes.Pattern(dashStyle);
+    if (pattern.IsEmpty) {
+      CocoaNative.CGContextStrokePath(_context);
+      return;
+    }
+
+    var lengths = stackalloc double[pattern.Length];
+    for (var i = 0; i < pattern.Length; ++i)
+      lengths[i] = (double)pattern[i] * thickness;
+
+    CocoaNative.CGContextSetLineDash(_context, 0.5, lengths, (nuint)pattern.Length);
+    CocoaNative.CGContextStrokePath(_context);
+    CocoaNative.CGContextSetLineDash(_context, 0, null, 0);
   }
 
   /// <summary>

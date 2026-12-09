@@ -1278,6 +1278,56 @@ internal sealed class RecordingGraphics : IGraphics {
           $"line {Hex(color)} {x1},{y1}-{x2},{y2}",
           Rectangle.FromLTRB(Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2) + 1, Math.Max(y1, y2) + 1));
 
+  public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle) {
+    if (dashStyle == DashStyle.Solid) {
+      this.DrawLine(color, x1, y1, x2, y2, thickness);
+      return;
+    }
+
+    ReadOnlySpan<Point> ends = [new(x1, y1), new(x2, y2)];
+    this.RecordPath("line", color, ends, thickness, dashStyle);
+  }
+
+  public void DrawPolyline(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
+      => this.RecordPath("polyline", color, points, thickness, dashStyle);
+
+  public void DrawPolygon(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
+      => this.RecordPath("polygon", color, points, thickness, dashStyle);
+
+  public void FillPolygon(Color color, ReadOnlySpan<Point> points)
+      => this.RecordPath("fillpolygon", color, points, 0, DashStyle.Solid);
+
+  public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
+    ReadOnlySpan<Point> points = [start, control1, control2, end];
+    this.RecordPath("bezier", color, points, thickness, dashStyle);
+  }
+
+  /// <summary>
+  /// Records a path as <c>kind #color x,y x,y … [t{thickness}] [dash]</c> (the thickness for strokes,
+  /// the dash style when not solid), bounded by its points' box.
+  /// </summary>
+  private void RecordPath(string kind, Color color, ReadOnlySpan<Point> points, int thickness, DashStyle dashStyle) {
+    if (points.IsEmpty)
+      return;
+
+    var text = new System.Text.StringBuilder($"{kind} {Hex(color)}");
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    foreach (var p in points) {
+      text.Append($" {p.X},{p.Y}");
+      left = Math.Min(left, p.X);
+      top = Math.Min(top, p.Y);
+      right = Math.Max(right, p.X);
+      bottom = Math.Max(bottom, p.Y);
+    }
+
+    if (thickness > 0)
+      text.Append($" t{thickness}");
+    if (dashStyle != DashStyle.Solid)
+      text.Append($" {dashStyle}");
+
+    this.Record(text.ToString(), Rectangle.FromLTRB(left, top, right + 1, bottom + 1));
+  }
+
   public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = ContentAlignment.TopLeft) {
     this.Record($"text \"{text}\" {Hex(color)} {alignment} @{bounds.X},{bounds.Y}", bounds);
     this.TextDraws.Add((text, font));

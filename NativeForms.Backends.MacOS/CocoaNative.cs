@@ -118,6 +118,8 @@ internal static partial class CocoaNative {
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextStrokePath(nint context);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextFillPath(nint context);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextClosePath(nint context);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextAddCurveToPoint(nint context, double cp1x, double cp1y, double cp2x, double cp2y, double x, double y);
+  [LibraryImport(_CoreGraphics)] internal static unsafe partial void CGContextSetLineDash(nint context, double phase, double* lengths, nuint count);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextAddArcToPoint(nint context, double x1, double y1, double x2, double y2, double radius);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextDrawImage(nint context, CocoaRuntime.CGRect rect, nint image);
 

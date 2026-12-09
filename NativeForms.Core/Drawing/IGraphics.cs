@@ -8,6 +8,11 @@ namespace Hawkynt.NativeForms.Drawing;
 /// stack (GDI on Win32, Cairo/GDK on GTK, CoreGraphics on Cocoa). Colors carry alpha; coordinates are
 /// device pixels in the control's client space.
 /// </summary>
+/// <remarks>
+/// Curved and slanted edges — ellipses, rounded rectangles, diagonal lines, polygons, curves — are
+/// anti-aliased on every shipped backend (GDI+ on Win32, Cairo on GTK, Core Graphics on Cocoa), while
+/// rectangles and horizontal or vertical lines stay pixel-exact.
+/// </remarks>
 public interface IGraphics {
   /// <summary>Fills a rectangle with a solid color.</summary>
   void FillRectangle(Color color, Rectangle bounds);
@@ -107,4 +112,60 @@ public interface IGraphics {
   /// surface's DPI, and from the classic frame controls when visual styles are off.
   /// </remarks>
   bool DrawThemePart(ThemePart part, ThemePartState state, Rectangle bounds) => false;
+
+  /// <summary>
+  /// Draws a straight line in a dash pattern; <see cref="DashStyle.Solid"/> is
+  /// <see cref="DrawLine(Color,int,int,int,int,int)"/>. The pattern starts at
+  /// (<paramref name="x1"/>, <paramref name="y1"/>).
+  /// </summary>
+  void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle) {
+    if (dashStyle == DashStyle.Solid) {
+      this.DrawLine(color, x1, y1, x2, y2, thickness);
+      return;
+    }
+
+    ReadOnlySpan<Point> ends = [new(x1, y1), new(x2, y2)];
+    this.DrawPolyline(color, ends, thickness, dashStyle);
+  }
+
+  /// <summary>
+  /// Strokes the open path through <paramref name="points"/> as one line: a dash pattern runs on
+  /// around the corners instead of restarting at each segment. Fewer than two points draw nothing.
+  /// </summary>
+  /// <remarks>
+  /// The default composes the path from <see cref="DrawLine(Color,int,int,int,int,int)"/> calls; the
+  /// shipped backends draw it as one native, anti-aliased path.
+  /// </remarks>
+  void DrawPolyline(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
+      => Strokes.Polyline(this, color, points, thickness, dashStyle, closed: false);
+
+  /// <summary>
+  /// Strokes the closed outline through <paramref name="points"/> — the last point joins back to the
+  /// first. Fewer than two points draw nothing.
+  /// </summary>
+  void DrawPolygon(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
+      => Strokes.Polyline(this, color, points, thickness, dashStyle, closed: true);
+
+  /// <summary>
+  /// Fills the polygon through <paramref name="points"/> by the nonzero winding rule (a
+  /// self-intersecting star is filled solid). The vertices are pixel corners, as for
+  /// <see cref="FillRectangle"/>: a polygon on the corners of a rectangle fills exactly that
+  /// rectangle. Fewer than three points fill nothing.
+  /// </summary>
+  /// <remarks>
+  /// The default fills it with one rectangle per run of pixels whose centres are inside; the shipped
+  /// backends fill it as one native, anti-aliased path.
+  /// </remarks>
+  void FillPolygon(Color color, ReadOnlySpan<Point> points) => Strokes.FillPolygon(this, color, points);
+
+  /// <summary>
+  /// Strokes the cubic Bezier curve from <paramref name="start"/> to <paramref name="end"/> pulled
+  /// towards <paramref name="control1"/> and <paramref name="control2"/>.
+  /// </summary>
+  /// <remarks>
+  /// The default flattens the curve into a <see cref="DrawPolyline"/> of chords at most about two
+  /// pixels long; the shipped backends draw it as one native, anti-aliased curve.
+  /// </remarks>
+  void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
+      => Strokes.Bezier(this, color, start, control1, control2, end, thickness, dashStyle);
 }
