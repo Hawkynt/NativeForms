@@ -178,14 +178,18 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 | `AddRow(PropertyGridRow row)` | Appends a fully described row. |
 | `AddRow<T>(name, get, set, category?, description?, minimum?, maximum?)` | Typed row: infers the editor and the value's formatting/parsing from `T`. Returns the created row. |
 | `ClearRows()` | Removes every row and collapses state. |
+| `EnsureVisible(PropertyGridRow row)` | Scrolls the least needed for `row` to be fully visible: nothing when it already is, otherwise it lands at the nearer edge. Expands a collapsed category holding it. Throws `ArgumentNullException` for `null`, `ArgumentException` for a row of another grid, `InvalidOperationException` for a row `RowFilter` hides. |
 
 ### `PropertyGrid` properties & events
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `PropertyValueChanged` | `event EventHandler<PropertyValueChangedEventArgs>` | — | Raised after an editor commits a value that actually changed; carries `Row`, `OldValue`, `NewValue`. |
+| `TopIndex` | `int` | `0` | The first visual line shown (category headers count as lines). Read-only; scrolled by the wheel, the arrow keys, `EnsureVisible` and `SelectedRow`. |
+| `RowFilter` | `Predicate<PropertyGridRow>?` | `null` | Shows only the rows it accepts, without rebuilding them; a category with no row left loses its header, hidden rows are skipped by the arrow keys, and a selected row it hides is deselected. Assign it again (the same delegate will do) to re-evaluate. |
 | `Rows` | `IReadOnlyList<PropertyGridRow>` | empty | The rows in insertion order; categories form from their `Category`. |
-| `SelectedRow` | `PropertyGridRow?` | `null` | The selected row, or `null` when a category header or nothing is selected. |
+| `SelectedRow` | `PropertyGridRow?` | `null` | The selected row, or `null` when nothing is selected. Settable: a row of this grid is selected, its collapsed category expanded and the row scrolled into view (`EnsureVisible`); `null` clears the selection. Throws like `EnsureVisible` for a foreign or filtered-out row. |
+| `SelectedRowChanged` | `event EventHandler` | — | Raised once each time `SelectedRow` changes — by click, arrow key, a collapse or filter hiding it, or `ClearRows` — never when the same row is selected again. |
 
 ### `PropertyGridRow`
 
@@ -196,22 +200,27 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 | `Choices` | `IReadOnlyList<string>?` | `null` | Options for a `Choice` or `Flags` row. |
 | `Description` | `string?` | `null` | Shown in the description strip while the row is selected, word-wrapped to its width. |
 | `Editor` | `PropertyGridEditor` | `Text` | Which editor the value cell uses. |
+| `ErrorText` | `string?` | `null` | Why the value is in error. While non-empty the row shows a red "!" marker in its indent, and the description strip shows the text (in red, above the description) when the row is selected. Set by the grid when a commit is refused, cleared by the next successful commit; an application may set it too and then `Invalidate()` the grid. |
 | `EditValue` | `Func<string, string?>?` | `null` | The application editor of a `Custom` row (a folder picker, a connection dialog): current value in, new value or `null` (keep) out. |
 | `Get` | `Func<string>` | (ctor) | Reads the current value as display text. |
 | `GridValues` | `IReadOnlyList<string>?` | `null` | The nine cell values of an `Align` row; `null` uses the `ContentAlignment` names. |
 | `Maximum` | `double?` | `null` | Inclusive upper bound for a `Number` row. |
 | `Minimum` | `double?` | `null` | Inclusive lower bound for a `Number` row. |
 | `Name` | `string` | (ctor) | The name shown in the left column. |
-| `Set` | `Action<string>?` | (ctor) | Commits an edited value; `null` makes the row read-only. |
+| `Set` | `Action<string>?` | (ctor) | Commits an edited value; `null` makes the row read-only. An exception it throws refuses the value: the message becomes `ErrorText`. |
+| `Validate` | `Func<string, string?>?` | `null` | Called before `Set`: `null` accepts the value, anything else is the error. A rejected value never reaches `Set`. |
 
 ## Notes
 
 - **Reflection-free by construction.** Rows are delegates; the generator resolves attributes from the Roslyn symbol model at compile time. Nothing in the running app touches `System.Reflection`, so the grid is trim- and NativeAOT-safe.
 - Category headers collapse on click. Rows are keyboard-navigable (arrows), and Enter or F2 activates the selected row's editor.
+- The rows scroll by whole lines: the mouse wheel moves three, and the arrow keys keep the selection in view. There is no scroll bar.
 - The splitter between the name and value columns is draggable.
+- A name wider than its column ends in an ellipsis; resting the pointer on it shows the whole name as a tooltip (with the `ToolTip` component's delays). Names that fit get no tip.
 - **The description strip** has room for the selected row's name and two description lines in the grid's font, and is never shorter than 46 px scaled to the DPI. Descriptions word-wrap to the strip's width (explicit line breaks are kept) and lines that do not fit are left out whole rather than painted half-clipped. The wrapped lines are cached, so repainting allocates nothing.
 - A row whose `Set` is `null` renders in the disabled text colour and never opens an editor.
 - A `Number` row rejects unparseable input by keeping the previous value rather than throwing.
+- **Validation.** A commit runs `Validate`, then `Set`. When either refuses the value (a non-null `Validate` result, or any exception from `Set`), the value is unchanged, no `PropertyValueChanged` is raised, the reason lands in `ErrorText`, and the inline editor stays open on the rejected text; a click elsewhere leaves it open too. Escape drops the text and the error it raised. A layout change (scroll, collapse, filter, resize) closes the editor but keeps the error. The typed `AddRow<T>` rows let parse failures and setter exceptions through, so their reasons show the same way.
 - Colour, date and time rows **reuse the toolkit's own controls** rather than reimplementing pickers — one colour UI, one calendar, one clock across the library.
 
 ## Differences from WinForms
@@ -220,6 +229,6 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 
 ## Not yet implemented
 
-See [docs/PRD.md](../PRD.md) §7.10: multiline-string editing (Alt+Enter drop-out to a multi-line editor), nested/expandable object rows, per-row validation feedback, and the generator turning enum-member display attributes into an `AddEnumRow` display-name delegate at compile time.
+See [docs/PRD.md](../PRD.md) §7.10: multiline-string editing (Alt+Enter drop-out to a multi-line editor), nested/expandable object rows, and the generator turning enum-member display attributes into an `AddEnumRow` display-name delegate at compile time.
 
 **Driving a [`DataGridView`](datagridview.md) or a [`ListView`](listview.md) from the same attributes** ships: one `[GridEditable]` model emits `PopulateGrid(PropertyGrid)`, `PopulateColumns(DataGridView)`, `PopulateColumns(ListView)` and `ToListViewItem()`, so the same annotations give you an inspector, a grid and a list. The remaining parity items — click behaviour, per-cell styling and conditional images — are specified in [PRD §16](../PRD.md#16-attribute-driven-grids--lists--extend-the-generator-to-datagridview).

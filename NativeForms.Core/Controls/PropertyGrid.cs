@@ -104,6 +104,22 @@ public sealed class PropertyGridRow(string name, Func<string> get, Action<string
   /// <summary>Whether an empty value is allowed (a <c>null</c> number, or the third state of a
   /// <see cref="PropertyGridEditor.TriState"/>). Defaults to <see langword="false"/>.</summary>
   public bool AllowNull { get; set; }
+
+  /// <summary>
+  /// Why the row's value is in error, or <see langword="null"/> (or empty) when it is not. While set,
+  /// the row shows an error marker and the description strip spells the text out when the row is
+  /// selected. The grid sets it when <see cref="Validate"/> rejects a commit or <see cref="Set"/>
+  /// throws, and clears it on the next successful commit; an application may set it too, then
+  /// repaints the grid (<see cref="Control.Invalidate()"/>) to show it.
+  /// </summary>
+  public string? ErrorText { get; set; }
+
+  /// <summary>
+  /// Checks a value before it is committed: <see langword="null"/> accepts it, any other result is the
+  /// error — <see cref="Set"/> is then not called, the result becomes <see cref="ErrorText"/>, and an
+  /// inline editor stays open on the rejected text.
+  /// </summary>
+  public Func<string, string?>? Validate { get; set; }
 }
 
 /// <summary>
@@ -133,12 +149,18 @@ public class PropertyGrid : OwnerDrawnControl {
   private readonly List<(int RowIndex, string Category)> _visual = [];
   private bool _visualDirty = true;
 
-  private int _selected = -1;          // selected index into _visual
+  private int _topIndex;               // the first visual line painted
+  private PropertyGridRow? _selectedRow;
+  private Predicate<PropertyGridRow>? _rowFilter;
   private double _splitFraction = 0.42;
+
+  private HoverTip? _tip;              // the trimmed-name tip; created on first hover
+  private PropertyGridRow? _tipRow;    // the row whose name the pointer rests on
   private bool _draggingSplit;
 
   private readonly TextBox _editor;
   private int _editVisual = -1;
+  private bool _editRejected;          // a commit from the open editor was refused (ErrorText set)
 
   // The selected description wrapped to the strip, re-wrapped only when its text or width changes.
   private string? _wrappedDescription;
@@ -188,9 +210,9 @@ public class PropertyGrid : OwnerDrawnControl {
 
     var nullable = Nullable.GetUnderlyingType(typeof(T)) is not null;
     var underlying = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
-    var row = new PropertyGridRow(name, () => FormatValue(get()), s => {
-      try { set(ParseValue<T>(s)); } catch (FormatException) { /* keep the old value on bad input */ } catch (OverflowException) { } catch (ArgumentException) { }
-    }) {
+    // A parse failure or a setter that refuses the value throws, and the grid turns that into the
+    // row's ErrorText while the old value stays.
+    var row = new PropertyGridRow(name, () => FormatValue(get()), s => set(ParseValue<T>(s))) {
       Editor = EditorFor(underlying, nullable),
       Minimum = minimum,
       Maximum = maximum,
@@ -389,10 +411,68 @@ public class PropertyGrid : OwnerDrawnControl {
     this.EndEdit(commit: false);
     _rows.Clear();
     _collapsed.Clear();
-    _selected = -1;
     _visualDirty = true;
+    this.HideNameTip();
+    this.SetSelectedRow(null);
     this.Invalidate();
   }
+
+  /// <summary>
+  /// Which rows are shown: a row is listed only while the predicate returns <see langword="true"/>
+  /// for it, and a category none of whose rows pass loses its header too. <see langword="null"/> (the
+  /// default) shows every row. The rows themselves are kept — <see cref="Rows"/> is unchanged — and a
+  /// hidden row cannot be reached with the arrow keys. The predicate is evaluated when the grid lays
+  /// its rows out; assign it again (the same delegate will do) after the state it reads has changed.
+  /// A selected row the filter hides is deselected.
+  /// </summary>
+  public Predicate<PropertyGridRow>? RowFilter {
+    get => _rowFilter;
+    set {
+      this.CloseEditor();
+      this.EndPickerEdit();
+      _rowFilter = value;
+      _visualDirty = true;
+      this.DeselectIfHidden();
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>Raised when <see cref="SelectedRow"/> changes to another row (or to none) — once per
+  /// change, never when the selected row is selected again.</summary>
+  public event EventHandler? SelectedRowChanged;
+
+  /// <summary>Raises <see cref="SelectedRowChanged"/>.</summary>
+  protected virtual void OnSelectedRowChanged(EventArgs e) => this.SelectedRowChanged?.Invoke(this, e);
+
+  /// <summary>Selects <paramref name="row"/> (or nothing), raising <see cref="SelectedRowChanged"/>
+  /// when that is a change.</summary>
+  private void SetSelectedRow(PropertyGridRow? row) {
+    if (ReferenceEquals(row, _selectedRow))
+      return;
+
+    _selectedRow = row;
+    this.Invalidate();
+    this.OnSelectedRowChanged(EventArgs.Empty);
+  }
+
+  /// <summary>Drops the selection when the selected row is no longer laid out (collapsed, filtered).</summary>
+  private void DeselectIfHidden() {
+    if (_selectedRow is not null && this.VisualIndexOf(_selectedRow) < 0)
+      this.SetSelectedRow(null);
+  }
+
+  /// <summary>The visual line showing <paramref name="row"/>, or -1 when it is not laid out.</summary>
+  private int VisualIndexOf(PropertyGridRow row) {
+    this.EnsureVisual();
+    for (var v = 0; v < _visual.Count; ++v)
+      if (_visual[v].RowIndex >= 0 && ReferenceEquals(_rows[_visual[v].RowIndex], row))
+        return v;
+
+    return -1;
+  }
+
+  /// <summary>Whether the row passes <see cref="RowFilter"/>.</summary>
+  private bool PassesFilter(PropertyGridRow row) => _rowFilter is null || _rowFilter(row);
 
   /// <summary>Raised after an editor commits a new value to a row.</summary>
   public event EventHandler<PropertyValueChangedEventArgs>? PropertyValueChanged;
@@ -407,8 +487,95 @@ public class PropertyGrid : OwnerDrawnControl {
   private protected override Color FallbackBackColor => this.Theme.FieldBackground;
 
   /// <summary>The selected row, or <see langword="null"/>.</summary>
-  public PropertyGridRow? SelectedRow
-      => _selected >= 0 && _selected < _visual.Count && _visual[_selected].RowIndex >= 0 ? _rows[_visual[_selected].RowIndex] : null;
+  /// <remarks>
+  /// Setting a row of this grid selects it, expands its category when collapsed, and scrolls it into
+  /// view (<see cref="EnsureVisible"/>); <see langword="null"/> clears the selection. Either raises
+  /// <see cref="SelectedRowChanged"/> when the selection actually changes. An open inline editor
+  /// commits first.
+  /// </remarks>
+  /// <exception cref="ArgumentException">The row is not one of this grid's <see cref="Rows"/>.</exception>
+  /// <exception cref="InvalidOperationException">The row is hidden by <see cref="RowFilter"/>.</exception>
+  public PropertyGridRow? SelectedRow {
+    get => _selectedRow;
+    set {
+      if (value is null) {
+        this.SetSelectedRow(null);
+        return;
+      }
+
+      this.Reveal(value);
+      this.SetSelectedRow(value);
+    }
+  }
+
+  /// <summary>The first visual line shown at the top of the grid — category headers count as lines.
+  /// Scrolled by the mouse wheel, the arrow keys, <see cref="EnsureVisible"/> and setting
+  /// <see cref="SelectedRow"/>.</summary>
+  public int TopIndex => _topIndex;
+
+  /// <summary>
+  /// Scrolls the least needed for <paramref name="row"/> to be fully visible: nothing when it already
+  /// is, otherwise it lands at the nearer edge — the top when it was above, the bottom when below. A
+  /// collapsed category holding it is expanded.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="row"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentException">The row is not one of this grid's <see cref="Rows"/>.</exception>
+  /// <exception cref="InvalidOperationException">The row is hidden by <see cref="RowFilter"/>.</exception>
+  public void EnsureVisible(PropertyGridRow row) {
+    ArgumentNullException.ThrowIfNull(row);
+    this.Reveal(row);
+  }
+
+  /// <summary>Validates <paramref name="row"/>, expands its category and scrolls it into view.</summary>
+  private void Reveal(PropertyGridRow row) {
+    if (!_rows.Contains(row))
+      throw new ArgumentException("The row does not belong to this PropertyGrid.", nameof(row));
+    if (!this.PassesFilter(row))
+      throw new InvalidOperationException("The row is hidden by the RowFilter.");
+
+    if (_collapsed.Remove(row.Category)) {
+      this.CloseEditor();
+      this.EndPickerEdit();
+      _visualDirty = true;
+      this.Invalidate();
+    }
+
+    var v = this.VisualIndexOf(row);
+    if (v >= 0)
+      this.ScrollToLine(v);
+  }
+
+  /// <summary>Whole lines that fit between the top and the description strip — at least one.</summary>
+  private int VisibleLineCount => Math.Max(1, this.GridBottom / this.RowHeight);
+
+  /// <summary>Scrolls minimally so visual line <paramref name="v"/> is fully visible.</summary>
+  private void ScrollToLine(int v) {
+    var top = _topIndex;
+    if (v < top)
+      top = v;
+    else if (v >= top + this.VisibleLineCount)
+      top = v - this.VisibleLineCount + 1;
+
+    this.ScrollTo(top);
+  }
+
+  /// <summary>Sets <see cref="TopIndex"/>, clamped; a hosted editor positioned for the old offset
+  /// closes first.</summary>
+  private void ScrollTo(int top) {
+    this.EnsureVisual();
+    top = Math.Clamp(top, 0, Math.Max(0, _visual.Count - this.VisibleLineCount));
+    if (top == _topIndex)
+      return;
+
+    this.CloseEditor();
+    this.EndPickerEdit();
+    this.HideNameTip();
+    _topIndex = top;
+    this.Invalidate();
+  }
+
+  /// <summary>The y of visual line <paramref name="v"/> at the current scroll offset.</summary>
+  private int LineTop(int v) => (v - _topIndex) * this.RowHeight;
 
   private int RowHeight => this.Theme.RowHeight;
   private int SplitX => Math.Clamp((int)(this.Width * _splitFraction), 60, Math.Max(60, this.Width - 80));
@@ -433,6 +600,9 @@ public class PropertyGrid : OwnerDrawnControl {
     _visual.Clear();
     string? lastCategory = null;
     for (var i = 0; i < _rows.Count; ++i) {
+      if (!this.PassesFilter(_rows[i]))
+        continue; // a header only appears above a row that is shown
+
       var category = _rows[i].Category;
       if (!string.Equals(category, lastCategory, StringComparison.Ordinal)) {
         _visual.Add((-1, category));
@@ -442,16 +612,20 @@ public class PropertyGrid : OwnerDrawnControl {
       if (!_collapsed.Contains(category))
         _visual.Add((i, category));
     }
+
+    this.ClampTop();
   }
+
+  /// <summary>Keeps <see cref="TopIndex"/> within the lines there are — after a rebuild or a resize.</summary>
+  private void ClampTop() => _topIndex = Math.Clamp(_topIndex, 0, Math.Max(0, _visual.Count - this.VisibleLineCount));
 
   private bool IsCollapsed(string category) => _collapsed.Contains(category);
 
   /// <inheritdoc/>
   private protected override void OnBoundsChanged() {
     base.OnBoundsChanged();
-    if (_editVisual >= 0)
-      this.EndEdit(commit: true);
-
+    this.CloseEditor();
+    this.ClampTop();
     this.Invalidate();
   }
 
@@ -469,12 +643,12 @@ public class PropertyGrid : OwnerDrawnControl {
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
 
     var y = 0;
-    for (var v = 0; v < _visual.Count && y < gridBottom; ++v) {
+    for (var v = _topIndex; v < _visual.Count && y < gridBottom; ++v) {
       var (rowIndex, category) = _visual[v];
       if (rowIndex < 0)
         this.PaintCategory(g, theme, category, y, rowHeight);
       else
-        this.PaintRow(g, theme, _rows[rowIndex], v == _selected, splitX, y, rowHeight);
+        this.PaintRow(g, theme, _rows[rowIndex], ReferenceEquals(_rows[rowIndex], _selectedRow), splitX, y, rowHeight);
 
       y += rowHeight;
     }
@@ -497,8 +671,11 @@ public class PropertyGrid : OwnerDrawnControl {
     if (selected)
       GlyphRenderer.FillSelection(g, theme, new Rectangle(0, y, this.Width, rowHeight));
 
+    if (!string.IsNullOrEmpty(row.ErrorText))
+      this.PaintErrorMarker(g, y, rowHeight);
+
     var nameColor = selected ? theme.SelectionText : theme.ControlText;
-    g.DrawText(row.Name, this.Font, nameColor, new Rectangle(_Indent + _CellPad, y, splitX - _Indent - (2 * _CellPad), rowHeight), ContentAlignment.MiddleLeft);
+    g.DrawText(row.Name, this.Font, nameColor, new Rectangle(_Indent + _CellPad, y, this.NameWidth(splitX), rowHeight), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
 
     if (_editVisual >= 0 && _visual[_editVisual].RowIndex >= 0 && ReferenceEquals(_rows[_visual[_editVisual].RowIndex], row))
       return; // the hosted text editor covers this value cell
@@ -563,6 +740,17 @@ public class PropertyGrid : OwnerDrawnControl {
     }
   }
 
+  /// <summary>The error marker in a row indent: a disc in the alert red with a white "!".</summary>
+  private void PaintErrorMarker(IGraphics g, int y, int rowHeight) {
+    var size = Math.Max(1, Math.Min(_Indent - 4, rowHeight - 6));
+    var disc = new Rectangle((_Indent - size) / 2, y + ((rowHeight - size) / 2), size, size);
+    g.FillEllipse(GlyphRenderer.Warning, disc);
+    g.DrawText("!", this.Font, Color.White, disc, ContentAlignment.MiddleCenter);
+  }
+
+  /// <summary>The width a row name has between its indent and the splitter.</summary>
+  private int NameWidth(int splitX) => Math.Max(0, splitX - _Indent - (2 * _CellPad));
+
   private void PaintDescription(IGraphics g, ITheme theme, int top) {
     var bottom = top + this.DescriptionHeight;
     g.FillRectangle(theme.HeaderBackground, new Rectangle(0, top, this.Width, bottom - top));
@@ -575,6 +763,12 @@ public class PropertyGrid : OwnerDrawnControl {
     var width = Math.Max(0, this.Width - (2 * _CellPad));
     var y = top + this.LogicalToDevice(_DescriptionPad);
     g.DrawText(selected.Name, this.Font, theme.ControlText, new Rectangle(_CellPad, y, width, line), ContentAlignment.MiddleLeft);
+    if (selected.ErrorText is { Length: > 0 } error) {
+      // The reason a value was refused comes first, on one line, ahead of the description.
+      y += line;
+      g.DrawText(error, this.Font, GlyphRenderer.Warning, new Rectangle(_CellPad, y, width, line), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
+    }
+
     if (string.IsNullOrEmpty(selected.Description))
       return;
 
@@ -609,7 +803,10 @@ public class PropertyGrid : OwnerDrawnControl {
       return;
 
     this.EnsureVisual();
-    this.EndEdit(commit: true);
+    this.HideNameTip();
+    if (!this.EndEdit(commit: true))
+      return; // the value was refused: the editor stays open on it
+
     this.EndPickerEdit();
 
     if (Math.Abs(e.X - this.SplitX) <= 3 && e.Y < this.GridBottom) {
@@ -627,13 +824,12 @@ public class PropertyGrid : OwnerDrawnControl {
       return;
     }
 
-    _selected = v;
-    this.Invalidate();
+    var row = _rows[rowIndex];
+    this.SetSelectedRow(row);
 
     if (e.X <= this.SplitX)
       return;
 
-    var row = _rows[rowIndex];
     if (HasCustomEditor(row) && e.X >= this.EllipsisButton(0, this.RowHeight).Left)
       this.RunCustomEditor(row);
     else
@@ -642,8 +838,10 @@ public class PropertyGrid : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseMove(MouseEventArgs e) {
-    if (!_draggingSplit)
+    if (!_draggingSplit) {
+      this.TrackNameTip(e);
       return;
+    }
 
     _splitFraction = Math.Clamp((double)e.X / Math.Max(1, this.Width), 0.15, 0.85);
     this.Invalidate();
@@ -651,6 +849,51 @@ public class PropertyGrid : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) => _draggingSplit = false;
+
+  /// <inheritdoc/>
+  protected override void OnMouseLeave(EventArgs e) => this.HideNameTip();
+
+  /// <inheritdoc/>
+  protected override void OnMouseWheel(MouseEventArgs e) => this.ScrollTo(_topIndex - (Math.Sign(e.Delta) * 3));
+
+  /// <inheritdoc/>
+  private protected override void OnUnrealized() {
+    base.OnUnrealized();
+    _tipRow = null;
+    _tip?.Dispose(); // its timer and popup belong to the backend that just went away
+    _tip = null;
+  }
+
+  // --- Trimmed-name tooltip --------------------------------------------------------------------
+
+  /// <summary>Follows the pointer over the name column: resting on a name the column trims arms a tip
+  /// with the whole name.</summary>
+  private void TrackNameTip(MouseEventArgs e) {
+    if (this.Backend is null)
+      return;
+
+    this.EnsureVisual();
+    var v = e.X < this.SplitX ? this.VisualAt(e.Y) : -1;
+    var row = v >= 0 && _visual[v].RowIndex >= 0 ? _rows[_visual[v].RowIndex] : null;
+    (_tip ??= new(this, this.HoveredNameTip)).Location = e.Location;
+    if (ReferenceEquals(row, _tipRow))
+      return;
+
+    _tipRow = row;
+    _tip.Arm();
+  }
+
+  /// <summary>The hovered row's full name when the name column trims it, else <see langword="null"/>.</summary>
+  private string? HoveredNameTip()
+      => _tipRow is { } row && this.Backend is { } backend
+          && backend.MeasureText(row.Name, this.Font).Width > this.NameWidth(this.SplitX)
+              ? row.Name
+              : null;
+
+  private void HideNameTip() {
+    _tipRow = null;
+    _tip?.Hide();
+  }
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
@@ -663,8 +906,8 @@ public class PropertyGrid : OwnerDrawnControl {
 
       case Keys.Down: this.MoveSelection(1); e.Handled = true; break;
       case Keys.Up: this.MoveSelection(-1); e.Handled = true; break;
-      case Keys.Enter or Keys.F2 when _selected >= 0 && _visual[_selected].RowIndex >= 0:
-        this.ActivateValue(_selected, _visual[_selected].RowIndex);
+      case Keys.Enter or Keys.F2 when _selectedRow is { } selected && this.VisualIndexOf(selected) is var v and >= 0:
+        this.ActivateValue(v, _visual[v].RowIndex);
         e.Handled = true;
         break;
     }
@@ -683,7 +926,9 @@ public class PropertyGrid : OwnerDrawnControl {
 
   /// <summary>Hands the row's value to its application editor and commits a non-null answer.</summary>
   private void RunCustomEditor(PropertyGridRow row) {
-    this.EndEdit(commit: true);
+    if (!this.EndEdit(commit: true))
+      return;
+
     if (row.EditValue?.Invoke(row.Get()) is { } edited)
       this.Commit(row, edited);
   }
@@ -692,7 +937,7 @@ public class PropertyGrid : OwnerDrawnControl {
     if (y < 0 || y >= this.GridBottom)
       return -1;
 
-    var index = y / this.RowHeight;
+    var index = _topIndex + (y / this.RowHeight);
     return index >= 0 && index < _visual.Count ? index : -1;
   }
 
@@ -701,27 +946,24 @@ public class PropertyGrid : OwnerDrawnControl {
     if (_visual.Count == 0)
       return;
 
-    var v = _selected;
-    for (var step = 0; step < _visual.Count; ++step) {
-      v = Math.Clamp(v + delta, 0, _visual.Count - 1);
-      if (_visual[v].RowIndex >= 0)
-        break;
-
-      if (v == 0 || v == _visual.Count - 1)
-        break;
-    }
-
-    _selected = v;
-    this.Invalidate();
+    // From the selected line (or before the first one) to the next property row in that direction,
+    // skipping headers; at either end with no row left, the selection stays.
+    var v = _selectedRow is { } selected ? this.VisualIndexOf(selected) : -1;
+    for (var next = v + delta; next >= 0 && next < _visual.Count; next += delta)
+      if (_visual[next].RowIndex >= 0) {
+        this.ScrollToLine(next);
+        this.SetSelectedRow(_rows[_visual[next].RowIndex]);
+        return;
+      }
   }
 
   private void ToggleCategory(string category) {
-    this.EndEdit(commit: true);
+    this.CloseEditor();
     if (!_collapsed.Remove(category))
       _collapsed.Add(category);
 
     _visualDirty = true;
-    _selected = -1;
+    this.DeselectIfHidden();
     this.Invalidate();
   }
 
@@ -788,10 +1030,11 @@ public class PropertyGrid : OwnerDrawnControl {
   // --- Hosted text editor ----------------------------------------------------------------------
 
   private void BeginEdit(int visual, PropertyGridRow row) {
-    var y = visual * this.RowHeight;
+    var y = this.LineTop(visual);
     var splitX = this.SplitX;
     var swatch = row.Editor == PropertyGridEditor.Color ? _SwatchSize + _CellPad : 0;
     _editVisual = visual;
+    _editRejected = false;
     _editor.Bounds = new Rectangle(splitX + _CellPad + swatch, y, this.Width - splitX - (2 * _CellPad) - swatch, this.RowHeight);
     _editor.UseSystemPasswordChar = row.Editor == PropertyGridEditor.Password;
     _editor.Text = row.Get();
@@ -802,34 +1045,89 @@ public class PropertyGrid : OwnerDrawnControl {
     this.Invalidate();
   }
 
-  private void EndEdit(bool commit) {
+  /// <summary>
+  /// Closes the inline editor, committing its text when <paramref name="commit"/> is set. Returns
+  /// <see langword="false"/> and leaves the editor open on the rejected text when the commit is
+  /// refused (<see cref="PropertyGridRow.Validate"/> or a throwing <see cref="PropertyGridRow.Set"/>).
+  /// </summary>
+  private bool EndEdit(bool commit) {
     if (_editVisual < 0)
-      return;
+      return true;
 
     var visual = _editVisual;
-    _editVisual = -1;
-    _editor.Visible = false;
-    if (commit && visual < _visual.Count && _visual[visual].RowIndex >= 0)
-      this.Commit(_rows[_visual[visual].RowIndex], _editor.Text);
+    if (commit && visual < _visual.Count && _visual[visual].RowIndex >= 0
+        && !this.Commit(_rows[_visual[visual].RowIndex], _editor.Text)) {
+      _editRejected = true;
+      _editor.Focus();
+      return false;
+    }
 
+    _editVisual = -1;
+    _editRejected = false;
+    _editor.Visible = false;
     this.Invalidate();
+    return true;
+  }
+
+  /// <summary>Closes the inline editor whatever its text, for a layout change the editor position
+  /// cannot survive. A refused value is dropped but its <see cref="PropertyGridRow.ErrorText"/> stays.</summary>
+  private void CloseEditor() {
+    if (!this.EndEdit(commit: true))
+      this.EndEdit(commit: false);
+  }
+
+  /// <summary>Escape: drops the typed text, and with it the error a refused commit of it raised.</summary>
+  private void CancelEdit() {
+    if (_editRejected && _editVisual >= 0 && _editVisual < _visual.Count && _visual[_editVisual].RowIndex >= 0)
+      _rows[_visual[_editVisual].RowIndex].ErrorText = null;
+
+    this.EndEdit(commit: false);
   }
 
   private void OnEditorKeyDown(object? sender, KeyEventArgs e) {
     switch (e.KeyCode) {
-      case Keys.Enter: this.EndEdit(commit: true); this.Focus(); e.Handled = true; break;
-      case Keys.Escape: this.EndEdit(commit: false); this.Focus(); e.Handled = true; break;
+      case Keys.Enter:
+        if (this.EndEdit(commit: true))
+          this.Focus();
+
+        e.Handled = true;
+        break;
+
+      case Keys.Escape: this.CancelEdit(); this.Focus(); e.Handled = true; break;
     }
   }
 
-  private void Commit(PropertyGridRow row, string value) {
+  /// <summary>
+  /// Commits <paramref name="value"/> to <paramref name="row"/>: <see cref="PropertyGridRow.Validate"/>
+  /// first, then <see cref="PropertyGridRow.Set"/>. A rejection or an exception from the setter becomes
+  /// the row's <see cref="PropertyGridRow.ErrorText"/> and returns <see langword="false"/>; success
+  /// clears it.
+  /// </summary>
+  private bool Commit(PropertyGridRow row, string value) {
     value = Normalize(row, value);
+    if (row.Validate?.Invoke(value) is { } error) {
+      row.ErrorText = error;
+      this.Invalidate();
+      return false;
+    }
+
     var old = row.Get();
-    row.Set?.Invoke(value);
+    try {
+      row.Set?.Invoke(value);
+    } catch (Exception ex) {
+      // The setter is application code refusing the value: its message is what the user needs to see.
+      row.ErrorText = ex.Message;
+      this.Invalidate();
+      return false;
+    }
+
+    row.ErrorText = null;
     var applied = row.Get();
     this.Invalidate();
     if (!string.Equals(old, applied, StringComparison.Ordinal))
       this.OnPropertyValueChanged(new PropertyValueChangedEventArgs(row, old, applied));
+
+    return true;
   }
 
   // Clamps a numeric commit to the row's Min/Max and honours AllowNull; a value that will not parse is
@@ -865,7 +1163,7 @@ public class PropertyGrid : OwnerDrawnControl {
     var popup = _choicePopup ??= this.CreateChoicePopup(backend);
     var rows = Math.Min(choices.Count, _MaxPopupRows);
     var width = Math.Max(80, this.Width - this.SplitX);
-    var y = (visual + 1) * this.RowHeight;
+    var y = this.LineTop(visual + 1);
     popup.ShowAt(this.PointToScreen(new Point(this.SplitX, y)), new Size(width, rows * this.RowHeight));
     popup.InvalidateAll();
   }
@@ -971,7 +1269,7 @@ public class PropertyGrid : OwnerDrawnControl {
     _alignVisual = visual;
     var popup = _alignPopup ??= this.CreateAlignPopup(backend);
     var size = new Size((3 * _AlignCell) + 2, (3 * _AlignCell) + 2);
-    var y = (visual + 1) * this.RowHeight;
+    var y = this.LineTop(visual + 1);
     popup.ShowAt(this.PointToScreen(new Point(this.SplitX, y)), size);
     popup.InvalidateAll();
   }
@@ -1060,7 +1358,7 @@ public class PropertyGrid : OwnerDrawnControl {
 
     var popup = _flagsPopup ??= this.CreateFlagsPopup(backend);
     var rows = Math.Min(names.Count, _MaxPopupRows);
-    var y = (visual + 1) * this.RowHeight;
+    var y = this.LineTop(visual + 1);
     popup.ShowAt(this.PointToScreen(new Point(this.SplitX, y)), new Size(Math.Max(120, this.Width - this.SplitX), rows * this.RowHeight));
     popup.InvalidateAll();
   }
@@ -1184,7 +1482,7 @@ public class PropertyGrid : OwnerDrawnControl {
         this.Commit(_rows[_visual[_pickerVisual].RowIndex], read());
     };
 
-    var y = visual * this.RowHeight;
+    var y = this.LineTop(visual);
     var splitX = this.SplitX;
     picker.Bounds = new Rectangle(splitX + _CellPad, y, this.Width - splitX - (2 * _CellPad), this.RowHeight);
     picker.Visible = true;
