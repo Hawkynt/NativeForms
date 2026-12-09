@@ -178,15 +178,17 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 | `AddRow(PropertyGridRow row)` | Appends a fully described row. |
 | `AddRow<T>(name, get, set, category?, description?, minimum?, maximum?)` | Typed row: infers the editor and the value's formatting/parsing from `T`. Returns the created row. |
 | `ClearRows()` | Removes every row and collapses state. |
+| `EnsureVisible(PropertyGridRow row)` | Scrolls the least needed for `row` to be fully visible: nothing when it already is, otherwise it lands at the nearer edge. Expands a collapsed category holding it. Throws `ArgumentNullException` for `null`, `ArgumentException` for a row of another grid, `InvalidOperationException` for a row `RowFilter` hides. |
 
 ### `PropertyGrid` properties & events
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `PropertyValueChanged` | `event EventHandler<PropertyValueChangedEventArgs>` | — | Raised after an editor commits a value that actually changed; carries `Row`, `OldValue`, `NewValue`. |
+| `TopIndex` | `int` | `0` | The first visual line shown (category headers count as lines). Read-only; scrolled by the wheel, the arrow keys, `EnsureVisible` and `SelectedRow`. |
 | `RowFilter` | `Predicate<PropertyGridRow>?` | `null` | Shows only the rows it accepts, without rebuilding them; a category with no row left loses its header, hidden rows are skipped by the arrow keys, and a selected row it hides is deselected. Assign it again (the same delegate will do) to re-evaluate. |
 | `Rows` | `IReadOnlyList<PropertyGridRow>` | empty | The rows in insertion order; categories form from their `Category`. |
-| `SelectedRow` | `PropertyGridRow?` | `null` | The selected row, or `null` when nothing is selected. |
+| `SelectedRow` | `PropertyGridRow?` | `null` | The selected row, or `null` when nothing is selected. Settable: a row of this grid is selected, its collapsed category expanded and the row scrolled into view (`EnsureVisible`); `null` clears the selection. Throws like `EnsureVisible` for a foreign or filtered-out row. |
 | `SelectedRowChanged` | `event EventHandler` | — | Raised once each time `SelectedRow` changes — by click, arrow key, a collapse or filter hiding it, or `ClearRows` — never when the same row is selected again. |
 
 ### `PropertyGridRow`
@@ -210,6 +212,7 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 
 - **Reflection-free by construction.** Rows are delegates; the generator resolves attributes from the Roslyn symbol model at compile time. Nothing in the running app touches `System.Reflection`, so the grid is trim- and NativeAOT-safe.
 - Category headers collapse on click. Rows are keyboard-navigable (arrows), and Enter or F2 activates the selected row's editor.
+- The rows scroll by whole lines: the mouse wheel moves three, and the arrow keys keep the selection in view. There is no scroll bar.
 - The splitter between the name and value columns is draggable.
 - A name wider than its column ends in an ellipsis; resting the pointer on it shows the whole name as a tooltip (with the `ToolTip` component's delays). Names that fit get no tip.
 - **The description strip** has room for the selected row's name and two description lines in the grid's font, and is never shorter than 46 px scaled to the DPI. Descriptions word-wrap to the strip's width (explicit line breaks are kept) and lines that do not fit are left out whole rather than painted half-clipped. The wrapped lines are cached, so repainting allocates nothing.

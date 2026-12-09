@@ -133,6 +133,7 @@ public class PropertyGrid : OwnerDrawnControl {
   private readonly List<(int RowIndex, string Category)> _visual = [];
   private bool _visualDirty = true;
 
+  private int _topIndex;               // the first visual line painted
   private PropertyGridRow? _selectedRow;
   private Predicate<PropertyGridRow>? _rowFilter;
   private double _splitFraction = 0.42;
@@ -469,7 +470,95 @@ public class PropertyGrid : OwnerDrawnControl {
   private protected override Color FallbackBackColor => this.Theme.FieldBackground;
 
   /// <summary>The selected row, or <see langword="null"/>.</summary>
-  public PropertyGridRow? SelectedRow => _selectedRow;
+  /// <remarks>
+  /// Setting a row of this grid selects it, expands its category when collapsed, and scrolls it into
+  /// view (<see cref="EnsureVisible"/>); <see langword="null"/> clears the selection. Either raises
+  /// <see cref="SelectedRowChanged"/> when the selection actually changes. An open inline editor
+  /// commits first.
+  /// </remarks>
+  /// <exception cref="ArgumentException">The row is not one of this grid's <see cref="Rows"/>.</exception>
+  /// <exception cref="InvalidOperationException">The row is hidden by <see cref="RowFilter"/>.</exception>
+  public PropertyGridRow? SelectedRow {
+    get => _selectedRow;
+    set {
+      if (value is null) {
+        this.SetSelectedRow(null);
+        return;
+      }
+
+      this.Reveal(value);
+      this.SetSelectedRow(value);
+    }
+  }
+
+  /// <summary>The first visual line shown at the top of the grid — category headers count as lines.
+  /// Scrolled by the mouse wheel, the arrow keys, <see cref="EnsureVisible"/> and setting
+  /// <see cref="SelectedRow"/>.</summary>
+  public int TopIndex => _topIndex;
+
+  /// <summary>
+  /// Scrolls the least needed for <paramref name="row"/> to be fully visible: nothing when it already
+  /// is, otherwise it lands at the nearer edge — the top when it was above, the bottom when below. A
+  /// collapsed category holding it is expanded.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="row"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentException">The row is not one of this grid's <see cref="Rows"/>.</exception>
+  /// <exception cref="InvalidOperationException">The row is hidden by <see cref="RowFilter"/>.</exception>
+  public void EnsureVisible(PropertyGridRow row) {
+    ArgumentNullException.ThrowIfNull(row);
+    this.Reveal(row);
+  }
+
+  /// <summary>Validates <paramref name="row"/>, expands its category and scrolls it into view.</summary>
+  private void Reveal(PropertyGridRow row) {
+    if (!_rows.Contains(row))
+      throw new ArgumentException("The row does not belong to this PropertyGrid.", nameof(row));
+    if (!this.PassesFilter(row))
+      throw new InvalidOperationException("The row is hidden by the RowFilter.");
+
+    if (_collapsed.Remove(row.Category)) {
+      this.EndEdit(commit: true);
+      this.EndPickerEdit();
+      _visualDirty = true;
+      this.Invalidate();
+    }
+
+    var v = this.VisualIndexOf(row);
+    if (v >= 0)
+      this.ScrollToLine(v);
+  }
+
+  /// <summary>Whole lines that fit between the top and the description strip — at least one.</summary>
+  private int VisibleLineCount => Math.Max(1, this.GridBottom / this.RowHeight);
+
+  /// <summary>Scrolls minimally so visual line <paramref name="v"/> is fully visible.</summary>
+  private void ScrollToLine(int v) {
+    var top = _topIndex;
+    if (v < top)
+      top = v;
+    else if (v >= top + this.VisibleLineCount)
+      top = v - this.VisibleLineCount + 1;
+
+    this.ScrollTo(top);
+  }
+
+  /// <summary>Sets <see cref="TopIndex"/>, clamped; a hosted editor positioned for the old offset
+  /// closes first.</summary>
+  private void ScrollTo(int top) {
+    this.EnsureVisual();
+    top = Math.Clamp(top, 0, Math.Max(0, _visual.Count - this.VisibleLineCount));
+    if (top == _topIndex)
+      return;
+
+    this.EndEdit(commit: true);
+    this.EndPickerEdit();
+    this.HideNameTip();
+    _topIndex = top;
+    this.Invalidate();
+  }
+
+  /// <summary>The y of visual line <paramref name="v"/> at the current scroll offset.</summary>
+  private int LineTop(int v) => (v - _topIndex) * this.RowHeight;
 
   private int RowHeight => this.Theme.RowHeight;
   private int SplitX => Math.Clamp((int)(this.Width * _splitFraction), 60, Math.Max(60, this.Width - 80));
@@ -506,7 +595,12 @@ public class PropertyGrid : OwnerDrawnControl {
       if (!_collapsed.Contains(category))
         _visual.Add((i, category));
     }
+
+    this.ClampTop();
   }
+
+  /// <summary>Keeps <see cref="TopIndex"/> within the lines there are — after a rebuild or a resize.</summary>
+  private void ClampTop() => _topIndex = Math.Clamp(_topIndex, 0, Math.Max(0, _visual.Count - this.VisibleLineCount));
 
   private bool IsCollapsed(string category) => _collapsed.Contains(category);
 
@@ -516,6 +610,7 @@ public class PropertyGrid : OwnerDrawnControl {
     if (_editVisual >= 0)
       this.EndEdit(commit: true);
 
+    this.ClampTop();
     this.Invalidate();
   }
 
@@ -533,7 +628,7 @@ public class PropertyGrid : OwnerDrawnControl {
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
 
     var y = 0;
-    for (var v = 0; v < _visual.Count && y < gridBottom; ++v) {
+    for (var v = _topIndex; v < _visual.Count && y < gridBottom; ++v) {
       var (rowIndex, category) = _visual[v];
       if (rowIndex < 0)
         this.PaintCategory(g, theme, category, y, rowHeight);
@@ -725,6 +820,9 @@ public class PropertyGrid : OwnerDrawnControl {
   protected override void OnMouseLeave(EventArgs e) => this.HideNameTip();
 
   /// <inheritdoc/>
+  protected override void OnMouseWheel(MouseEventArgs e) => this.ScrollTo(_topIndex - (Math.Sign(e.Delta) * 3));
+
+  /// <inheritdoc/>
   private protected override void OnUnrealized() {
     base.OnUnrealized();
     _tipRow = null;
@@ -803,7 +901,7 @@ public class PropertyGrid : OwnerDrawnControl {
     if (y < 0 || y >= this.GridBottom)
       return -1;
 
-    var index = y / this.RowHeight;
+    var index = _topIndex + (y / this.RowHeight);
     return index >= 0 && index < _visual.Count ? index : -1;
   }
 
@@ -817,6 +915,7 @@ public class PropertyGrid : OwnerDrawnControl {
     var v = _selectedRow is { } selected ? this.VisualIndexOf(selected) : -1;
     for (var next = v + delta; next >= 0 && next < _visual.Count; next += delta)
       if (_visual[next].RowIndex >= 0) {
+        this.ScrollToLine(next);
         this.SetSelectedRow(_rows[_visual[next].RowIndex]);
         return;
       }
@@ -895,7 +994,7 @@ public class PropertyGrid : OwnerDrawnControl {
   // --- Hosted text editor ----------------------------------------------------------------------
 
   private void BeginEdit(int visual, PropertyGridRow row) {
-    var y = visual * this.RowHeight;
+    var y = this.LineTop(visual);
     var splitX = this.SplitX;
     var swatch = row.Editor == PropertyGridEditor.Color ? _SwatchSize + _CellPad : 0;
     _editVisual = visual;
@@ -972,7 +1071,7 @@ public class PropertyGrid : OwnerDrawnControl {
     var popup = _choicePopup ??= this.CreateChoicePopup(backend);
     var rows = Math.Min(choices.Count, _MaxPopupRows);
     var width = Math.Max(80, this.Width - this.SplitX);
-    var y = (visual + 1) * this.RowHeight;
+    var y = this.LineTop(visual + 1);
     popup.ShowAt(this.PointToScreen(new Point(this.SplitX, y)), new Size(width, rows * this.RowHeight));
     popup.InvalidateAll();
   }
@@ -1078,7 +1177,7 @@ public class PropertyGrid : OwnerDrawnControl {
     _alignVisual = visual;
     var popup = _alignPopup ??= this.CreateAlignPopup(backend);
     var size = new Size((3 * _AlignCell) + 2, (3 * _AlignCell) + 2);
-    var y = (visual + 1) * this.RowHeight;
+    var y = this.LineTop(visual + 1);
     popup.ShowAt(this.PointToScreen(new Point(this.SplitX, y)), size);
     popup.InvalidateAll();
   }
@@ -1167,7 +1266,7 @@ public class PropertyGrid : OwnerDrawnControl {
 
     var popup = _flagsPopup ??= this.CreateFlagsPopup(backend);
     var rows = Math.Min(names.Count, _MaxPopupRows);
-    var y = (visual + 1) * this.RowHeight;
+    var y = this.LineTop(visual + 1);
     popup.ShowAt(this.PointToScreen(new Point(this.SplitX, y)), new Size(Math.Max(120, this.Width - this.SplitX), rows * this.RowHeight));
     popup.InvalidateAll();
   }
@@ -1291,7 +1390,7 @@ public class PropertyGrid : OwnerDrawnControl {
         this.Commit(_rows[_visual[_pickerVisual].RowIndex], read());
     };
 
-    var y = visual * this.RowHeight;
+    var y = this.LineTop(visual);
     var splitX = this.SplitX;
     picker.Bounds = new Rectangle(splitX + _CellPad, y, this.Width - splitX - (2 * _CellPad), this.RowHeight);
     picker.Visible = true;
