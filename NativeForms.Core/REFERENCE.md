@@ -5207,7 +5207,7 @@ Implements `IContainerPeer`, `IControlPeer`, `IDisposable`.
 
 ### Namespace `Hawkynt.NativeForms.ComponentModel`
 
-[`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`Component`](#component) · [`Container`](#container) · [`IContainer`](#icontainer) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt)
+[`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`Component`](#component) · [`Container`](#container) · [`DesignerBrowsableAttribute`](#designerbrowsableattribute) · [`DesignerCatalog`](#designercatalog) · [`DesignerCategoryAttribute`](#designercategoryattribute) · [`DesignerDefaultAttribute`](#designerdefaultattribute) · [`DesignerEventInfo`](#designereventinfo) · [`DesignerPropertyInfo`](#designerpropertyinfo) · [`DesignerTypeInfo`](#designertypeinfo) · [`GenerateDesignerCatalogAttribute`](#generatedesignercatalogattribute) · [`IContainer`](#icontainer) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt)
 
 #### `BindingExtensions`
 
@@ -5286,6 +5286,127 @@ Implements `IContainer`, `IDisposable`.
 | `Add` | `void Add(Component component)` | Takes ownership of a component (removing it from any previous container). |
 | `Dispose` | `void Dispose()` | Disposes every owned component, last-added first, and empties the container. |
 | `Remove` | `void Remove(Component component)` | Releases a component from this container without disposing it. |
+
+#### `DesignerBrowsableAttribute`
+
+Hides a property or event from the designer, or keeps a type out of the toolbox. Read at compile time by the `NativeForms.Generators` design-time catalog; it is metadata only, so trimming drops it from an app that never builds a catalog.
+
+Inherits `Attribute`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerBrowsableAttribute` | `DesignerBrowsableAttribute(bool browsable)` | Hides a property or event from the designer, or keeps a type out of the toolbox. Read at compile time by the `NativeForms.Generators` design-time catalog; it is metadata only, so trimming drops it from an app that never builds a catalog. |
+| `Browsable` | `bool Browsable { get; }` | Whether the designer shows the member (or offers the type in its toolbox). |
+
+```csharp
+[DesignerBrowsable(false)]
+public IntPtr NativeCookie { get; set; }
+```
+
+#### `DesignerCatalog`
+
+What the designer knows about the types it can place: a toolbox of factories plus each type's browsable properties and events, all as delegates. Built by the source generator behind `GenerateDesignerCatalogAttribute`, so nothing here reads metadata at run time.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerCatalog` | `DesignerCatalog(IEnumerable<DesignerTypeInfo> types, IEnumerable<string> enumTypes)` | Creates a catalog over the given types and enum type names. |
+| `EnumTypes` | `IReadOnlyList<string> EnumTypes { get; }` | The full names of the enum types the catalogued members use or the catalogued assemblies declare. |
+| `Toolbox` | `IEnumerable<DesignerTypeInfo> Toolbox { get; }` | The types offered in the toolbox: catalogued and not hidden by `DesignerBrowsableAttribute`. |
+| `Types` | `IReadOnlyList<DesignerTypeInfo> Types { get; }` | Every catalogued type, in catalogue order. |
+| `Combine` | `static DesignerCatalog Combine(params DesignerCatalog[] catalogs)` | Merges catalogs (the toolkit's plus third-party ones); on a duplicate type the earlier catalog wins. |
+| `Find` | `DesignerTypeInfo Find(string typeName)` | Finds a type by full name (`Hawkynt.NativeForms.Button`, `global::` allowed) or unambiguous simple name. |
+| `IsEnumType` | `bool IsEnumType(string typeName)` | Whether a name, simple (`DockStyle`) or full, is one of `EnumTypes`. This is the question the code model asks to tell `DockStyle.Fill` from `Strings.Ok`. |
+
+#### `DesignerCategoryAttribute`
+
+The toolbox group of a type, or the property-grid category of a property or event. Without it a control lands in `Controls`, a component in `Components`, and a member in `Misc`.
+
+Inherits `Attribute`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerCategoryAttribute` | `DesignerCategoryAttribute(string category)` | The toolbox group of a type, or the property-grid category of a property or event. Without it a control lands in `Controls`, a component in `Components`, and a member in `Misc`. |
+| `Category` | `string Category { get; }` | The category name. |
+
+#### `DesignerDefaultAttribute`
+
+States a property's design-time default: the value at which the designer does not write the property into `InitializeComponent`. Without it, the default is whatever a freshly constructed instance of the designed type reports, which is right for almost every property; use the attribute when the constructor's value is not the one a designer should treat as "unchanged".
+
+Inherits `Attribute`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerDefaultAttribute` | `DesignerDefaultAttribute(object value)` | States a property's design-time default: the value at which the designer does not write the property into `InitializeComponent`. Without it, the default is whatever a freshly constructed instance of the designed type reports, which is right for almost every property; use the attribute when the constructor's value is not the one a designer should treat as "unchanged". |
+| `Value` | `object Value { get; }` | The default value. |
+
+#### `DesignerEventInfo`
+
+One browsable event: its name and handler signature.
+
+Implements `IEquatable<DesignerEventInfo>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerEventInfo` | `DesignerEventInfo(string Name, Type HandlerType, string ArgumentsTypeName, string Category, string Description)` | One browsable event: its name and handler signature. |
+| `ArgumentsTypeName` | `string ArgumentsTypeName { get; init; }` | The full name of the handler's event-arguments type, for writing a handler stub. |
+| `Category` | `string Category { get; init; }` | The property-grid category. |
+| `Description` | `string Description { get; init; }` | The summary from the XML documentation, as plain text, or `null`. |
+| `HandlerType` | `Type HandlerType { get; init; }` | The delegate type (`EventHandler`). |
+| `Name` | `string Name { get; init; }` | The event name (`Click`). |
+
+#### `DesignerPropertyInfo`
+
+One browsable property: its name, type, accessors and grid metadata.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerPropertyInfo` | `DesignerPropertyInfo(string name, Type propertyType, Func<object, object> getter, Action<object, object> setter, string category, string description, bool hasDefaultValue, object defaultValue)` | Creates a property entry (called by generated code). |
+| `Category` | `string Category { get; }` | The property-grid category. |
+| `DefaultValue` | `object DefaultValue { get; }` | The stated default; meaningful only when `HasDefaultValue` is set. |
+| `Description` | `string Description { get; }` | The summary from the XML documentation, as plain text, or `null`. |
+| `HasDefaultValue` | `bool HasDefaultValue { get; }` | Whether `DesignerDefaultAttribute` states the default; otherwise it comes from a fresh instance. |
+| `Name` | `string Name { get; }` | The property name. |
+| `PropertyType` | `Type PropertyType { get; }` | The declared property type. |
+| `GetValue` | `object GetValue(object component)` | Reads the property from a component. |
+| `SetValue` | `void SetValue(object component, object value)` | Writes the property on a component. |
+
+#### `DesignerTypeInfo`
+
+One designable type: how to create it and which members the designer shows.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerTypeInfo` | `DesignerTypeInfo(string fullName, Type type, string category, string iconKey, bool isToolboxItem, Func<object> factory, DesignerPropertyInfo[] properties, DesignerEventInfo[] events)` | Creates a type entry (called by generated code). |
+| `Category` | `string Category { get; }` | The toolbox group. |
+| `Events` | `IReadOnlyList<DesignerEventInfo> Events { get; }` | The browsable events, inherited ones included. |
+| `Factory` | `Func<object> Factory { get; }` | Creates a new instance (the public parameterless constructor). |
+| `FullName` | `string FullName { get; }` | The namespace-qualified name (`Hawkynt.NativeForms.Button`). |
+| `IconKey` | `string IconKey { get; }` | The key the designer looks the toolbox icon up by; the simple type name unless stated otherwise. |
+| `IsToolboxItem` | `bool IsToolboxItem { get; }` | Whether the toolbox offers the type; `false` under `[DesignerBrowsable(false)]`. |
+| `Name` | `string Name { get; }` | The simple type name (`Button`), as written after `new` in a `.Designer.cs`. |
+| `Properties` | `IReadOnlyList<DesignerPropertyInfo> Properties { get; }` | The browsable, settable properties, inherited ones included, most-derived declaration first. |
+| `Type` | `Type Type { get; }` | The runtime type. |
+| `CreateInstance` | `object CreateInstance()` | Creates a new instance. |
+| `FindEvent` | `DesignerEventInfo FindEvent(string name)` | The event of that name, or `null`. |
+| `FindProperty` | `DesignerPropertyInfo FindProperty(string name)` | The property of that name, or `null`. |
+| `GetDefaultValue` | `object GetDefaultValue(DesignerPropertyInfo property)` | The property's design-time default on this type: the `DesignerDefaultAttribute` value when there is one, otherwise what a freshly constructed instance of this type reports (one shared, lazily created prototype per type, so `Button` and `Label` each get their own). |
+| `ShouldSerialize` | `bool ShouldSerialize(object component, DesignerPropertyInfo property)` | Whether the designer writes the property for `component`: `true` exactly when its current value differs from `GetDefaultValue`. |
+
+#### `GenerateDesignerCatalogAttribute`
+
+Opts a `static partial` class into the generated design-time catalog: the `NativeForms.Generators` source generator gives it a `Catalog` property listing every public, non-abstract, non-generic `Control` and `Component` with a public parameterless constructor, with their browsable properties and events, as delegates (no reflection). Without arguments the class's own assembly is catalogued; otherwise the assemblies containing the given types are.
+
+Inherits `Attribute`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GenerateDesignerCatalogAttribute` | `GenerateDesignerCatalogAttribute(params Type[] assemblyOf)` | Opts a `static partial` class into the generated design-time catalog: the `NativeForms.Generators` source generator gives it a `Catalog` property listing every public, non-abstract, non-generic `Control` and `Component` with a public parameterless constructor, with their browsable properties and events, as delegates (no reflection). Without arguments the class's own assembly is catalogued; otherwise the assemblies containing the given types are. |
+| `AssemblyOf` | `Type[] AssemblyOf { get; }` | One type from each assembly to catalogue; empty for the declaring assembly. |
+
+```csharp
+[GenerateDesignerCatalog(typeof(Button))]   // the toolkit's own controls
+public static partial class ToolkitCatalog;
+```
 
 #### `IContainer`
 
