@@ -520,16 +520,29 @@ public partial class DockPanel : OwnerDrawnControl {
     }
   }
 
-  /// <summary>Called by a float window when the user closes it: re-dock the pane to the well.</summary>
-  internal void OnFloatWindowClosed(DockFloatWindow window) {
-    _floatWindows?.Remove(window);
+  /// <summary>
+  /// Called by a float window the user is closing. The pane is hidden, not closed: it stays owned and
+  /// keeps its edge, so <see cref="DockContent.Show"/> returns it to where it was docked before it
+  /// floated. A pane that does not allow closing, or whose <see cref="DockContent.CloseRequested"/>
+  /// vetoes, keeps its window open.
+  /// </summary>
+  /// <returns>Whether the window may close.</returns>
+  internal bool OnFloatWindowClosing(DockFloatWindow window) {
     var content = window.Content;
-    if (_contents is null || !_contents.Contains(content) || content.DockState != DockState.Floating)
-      return;
+    if (_contents is null || !_contents.Contains(content) || content.DockState != DockState.Floating) {
+      _floatWindows?.Remove(window);
+      window.ReclaimContent();
+      return true;
+    }
 
+    if (!content.AllowClose || !content.RequestClose())
+      return false;
+
+    // Forget the window first, so leaving the floating state does not try to close it a second time.
+    _floatWindows?.Remove(window);
     window.ReclaimContent();
-    content.SetStateInternal(DockState.Hidden);
-    this.SetContentState(content, DockState.Document);
+    this.SetContentState(content, DockState.Hidden);
+    return true;
   }
 
   /// <summary>The number of floating windows the manager currently owns (for tests and the demo).</summary>

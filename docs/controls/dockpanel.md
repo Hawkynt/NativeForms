@@ -50,7 +50,7 @@ A pane's location is a `DockState`, with the clung-to edge carried separately by
 | `Hidden` | Owned but shown nowhere — no caption, no tab, no strip. Its peer is vetoed, so it costs nothing. |
 | `Docked` | Pinned to an edge, sharing a tab well with any siblings on the same edge, split from the rest by a draggable splitter. |
 | `Document` | In the central document tab well — the editor area several documents share. |
-| `Floating` | In its own top-level window, draggable and independent of the panel, owned by the panel's form so it stays above it. Closing the window re-docks the pane. |
+| `Floating` | In its own top-level window, draggable and independent of the panel, owned by the panel's form so it stays above it. Closing the window hides the pane (its `CloseRequested` and `AllowClose` can keep the window open); `Show()` brings it back where it was docked before it floated. |
 | `AutoHide` | Collapsed to a labelled strip on its edge; hovering or clicking the strip flies the pane out over the content, and it collapses again on an outside click or `Esc`. |
 
 Assigning `DockContent.DockState` (or calling `Close`/`Float`/`ToggleAutoHide`/`Activate`) routes
@@ -121,6 +121,7 @@ may hold any character.
 |---|---|
 | `AllowClose` / `AllowFloat` / `AllowAutoHide` | Which caption buttons the pane shows; `AllowClose` also gives its tab a × and lets a middle click close it. |
 | `Close()` / `Float()` / `ToggleAutoHide()` / `Activate()` | State transitions (routed through the manager). |
+| `Show()` | Shows a hidden pane where it was last docked — its edge group, the document well or its auto-hide strip, never a float window — or in the document well when it was never placed; activates a pane already on screen. |
 | `CloseRequested` | Vetoable (`CancelEventArgs`) close pipeline. |
 | `DockState` / `DockEdge` | Where the pane lives; assigning moves it. |
 | `DockStateChanged` | Raised after the state changes. |
@@ -133,7 +134,8 @@ may hold any character.
 WinForms ships no docking manager — this mirrors the widely used *DockPanel Suite* rather than a
 `System.Windows.Forms` type. The state model is deliberately split into `DockState` +
 `DockEdge` (rather than DockPanel Suite's flattened enum). Cross-window drag of a floating pane back
-onto a guide is not offered: a floating pane re-docks by closing its window or assigning `DockState`.
+onto a guide is not offered: a floating pane re-docks by assigning `DockState`, or by closing its window
+and calling `Show()`.
 Docked-pane *edges* inside nested splits are not persisted (the tree geometry is), because an edge is
 ambiguous once a pane lives several splits deep; auto-hide edges **are** persisted.
 

@@ -32,6 +32,7 @@ public class DockContent : Panel {
   private Options _options = Options.Default;
   private int _imageIndex = -1;
   private DockState _dockState = DockState.Hidden;
+  private DockState _restoreState = DockState.Hidden;
   private DockEdge _dockEdge = DockEdge.Left;
 
   /// <summary>Creates an empty pane.</summary>
@@ -140,6 +141,22 @@ public class DockContent : Panel {
   /// veto it). Without an owner this is a no-op.</summary>
   public void Close() => this.DockPanel?.CloseContent(this);
 
+  /// <summary>
+  /// Shows the pane. A <see cref="DockState.Hidden"/> pane returns to where it was last docked — its edge
+  /// group, the document well or its auto-hide strip, never a floating window, so a pane whose float
+  /// window was closed comes back to the place it floated from; a pane that was never placed opens in
+  /// the document well. A pane already on screen is activated. Without an owner this is a no-op.
+  /// </summary>
+  public void Show() {
+    if (this.DockPanel is null)
+      return;
+
+    if (_dockState == DockState.Hidden)
+      this.DockState = _restoreState == DockState.Hidden ? DockState.Document : _restoreState;
+    else
+      this.Activate();
+  }
+
   /// <summary>Tears the pane off into its own floating window.</summary>
   public void Float() => this.DockState = DockState.Floating;
 
@@ -155,6 +172,10 @@ public class DockContent : Panel {
   internal void SetStateInternal(DockState state) {
     if (_dockState == state)
       return;
+
+    // Remember the last place in the panel itself, so Show can bring a hidden pane back there.
+    if (_dockState is DockState.Docked or DockState.Document or DockState.AutoHide)
+      _restoreState = _dockState;
 
     _dockState = state;
     this.OnDockStateChanged(EventArgs.Empty);
