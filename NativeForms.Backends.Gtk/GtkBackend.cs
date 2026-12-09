@@ -211,6 +211,19 @@ public sealed partial class GtkBackend : IPlatformBackend {
   }
 
   /// <inheritdoc />
+  /// <remarks>True when WebKitGTK (<c>libwebkit2gtk-4.1</c> or <c>-4.0</c>) is installed (#134); looked up once, on first ask.</remarks>
+  public bool IsWebViewAvailable => GtkWebKit.IsAvailable;
+
+  /// <inheritdoc />
+  public IWebViewPeer? CreateWebView() {
+    if (!GtkWebKit.IsAvailable)
+      return null;
+
+    EnsureInitialized();
+    return new GtkWebViewPeer();
+  }
+
+  /// <inheritdoc />
   /// <remarks>GTK has a real scale, so this backend accepts the promotion (PRD §12).</remarks>
   public ITrackBarPeer? CreateTrackBar(bool vertical) {
     EnsureInitialized();
