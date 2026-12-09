@@ -5,7 +5,8 @@ namespace Hawkynt.NativeForms;
 /// <summary>
 /// The top-level window that hosts a <see cref="DockContent"/> torn off into a
 /// <see cref="DockState.Floating"/> state. The pane is re-parented into this form and fills it; closing
-/// the window re-docks the pane back into the owning <see cref="DockPanel"/> rather than destroying it.
+/// the window hides the pane in the owning <see cref="DockPanel"/> rather than destroying it, so
+/// <see cref="DockContent.Show"/> brings it back where it was docked.
 /// </summary>
 internal sealed class DockFloatWindow : Form {
   private readonly DockPanel _owner;
@@ -35,7 +36,7 @@ internal sealed class DockFloatWindow : Form {
   /// <summary>The pane this window hosts.</summary>
   internal DockContent Content { get; }
 
-  /// <summary>A floating pane is a secondary window: closing it re-docks the pane, it never ends the
+  /// <summary>A floating pane is a secondary window: closing it hides the pane, it never ends the
   /// application's message loop.</summary>
   private protected override bool QuitsOnLoopClose => false;
 
@@ -70,7 +71,7 @@ internal sealed class DockFloatWindow : Form {
     if (_reclaimed)
       return; // a programmatic un-float already pulled the pane out.
 
-    this.ReclaimContent();
-    _owner.OnFloatWindowClosed(this);
+    if (!_owner.OnFloatWindowClosing(this))
+      e.Cancel = true;
   }
 }

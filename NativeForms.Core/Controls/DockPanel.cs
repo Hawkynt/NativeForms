@@ -144,11 +144,67 @@ public partial class DockPanel : OwnerDrawnControl {
     this.SetContentState(content, state);
   }
 
-  /// <summary>Docks a pane to one of the four edges, joining any existing group on that edge.</summary>
+  /// <summary>
+  /// Docks a pane to one of the four edges, joining the group already on that edge as a new tab —
+  /// including one a <see cref="LoadLayout"/> or a drag placed there. Only an edge with no tool group on
+  /// it gets a new region, split off the whole layout.
+  /// </summary>
   public void DockToEdge(DockContent content, DockEdge edge) {
     ArgumentNullException.ThrowIfNull(content);
     content.SetEdgeInternal(edge);
     this.SetContentState(content, DockState.Docked);
+  }
+
+  /// <summary>
+  /// Docks <paramref name="content"/> beside <paramref name="target"/>: the target's tab group is split
+  /// and the pane gets the new region on <paramref name="side"/>, separated by a splitter — what dropping
+  /// it on that arrow of the guide diamond does. The pane leaves wherever it was (a float window
+  /// included); an unowned pane is adopted.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="content"/> or <paramref name="target"/> is null.</exception>
+  /// <exception cref="ArgumentException">They are the same pane, or <paramref name="target"/> belongs to no or another panel.</exception>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="side"/> is not a defined edge.</exception>
+  /// <exception cref="InvalidOperationException"><paramref name="target"/> is not docked or in the document well.</exception>
+  public void DockBeside(DockContent content, DockContent target, DockEdge side)
+      => this.DockNextTo(content, target, side switch {
+        DockEdge.Left => DockGuide.Left,
+        DockEdge.Top => DockGuide.Top,
+        DockEdge.Right => DockGuide.Right,
+        DockEdge.Bottom => DockGuide.Bottom,
+        _ => throw new ArgumentOutOfRangeException(nameof(side), side, null),
+      });
+
+  /// <summary>
+  /// Docks <paramref name="content"/> as a new tab of <paramref name="target"/>'s group, taking the
+  /// group's state: a document beside documents, a docked tool beside tools.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="content"/> or <paramref name="target"/> is null.</exception>
+  /// <exception cref="ArgumentException">They are the same pane, or <paramref name="target"/> belongs to no or another panel.</exception>
+  /// <exception cref="InvalidOperationException"><paramref name="target"/> is not docked or in the document well.</exception>
+  public void DockAsTab(DockContent content, DockContent target) => this.DockNextTo(content, target, DockGuide.Center);
+
+  private void DockNextTo(DockContent content, DockContent target, DockGuide guide) {
+    ArgumentNullException.ThrowIfNull(content);
+    ArgumentNullException.ThrowIfNull(target);
+    if (ReferenceEquals(content, target))
+      throw new ArgumentException("A pane cannot dock relative to itself.", nameof(target));
+    if (!ReferenceEquals(target.DockPanel, this))
+      throw new ArgumentException("The target pane does not belong to this panel.", nameof(target));
+    if (this.FindGroup(target) is null)
+      throw new InvalidOperationException("The target pane is not docked or in the document well.");
+
+    if (!ReferenceEquals(content.DockPanel, this))
+      this.Add(content, DockState.Hidden, target.DockEdge);
+
+    this.DetachFromCurrent(content);
+    this.EnsureChildOfPanel(content);
+    if (target.DockState == DockState.Docked)
+      content.SetEdgeInternal(target.DockEdge);
+
+    // Looked up after the detach: a pane tabbed with its target leaves the group, the group survives.
+    this.DockRelative(content, this.FindGroup(target)!, guide);
+    this.SetActive(content);
+    this.CommitLayout();
   }
 
   /// <summary>Adds a pane to the central document well.</summary>
@@ -353,7 +409,7 @@ public partial class DockPanel : OwnerDrawnControl {
   private void DockToEdgeInternal(DockContent content) {
     var edge = content.DockEdge;
     var slot = (int)edge;
-    if (_edgeGroups[slot] is { } group && this.NodeInTree(group)) {
+    if (this.FindEdgeGroup(edge) is { } group) {
       this.AddToGroup(group, content);
       return;
     }
@@ -373,6 +429,40 @@ public partial class DockPanel : OwnerDrawnControl {
       DockEdge.Top => new DockSplitNode(Orientation.Horizontal, _EdgeFraction, fresh, _root),
       _ => new DockSplitNode(Orientation.Horizontal, 1 - _EdgeFraction, _root, fresh),
     };
+  }
+
+  /// <summary>
+  /// The tool group on <paramref name="edge"/>: the one this panel put there, else the one the tree's
+  /// shape puts there — after a <see cref="LoadLayout"/> or a drag, nothing recorded it. The walk goes
+  /// toward the edge at every split along that axis and toward the document well at every split across
+  /// it, so it finds the group bordering both the edge and the documents; with no document well a split
+  /// across the axis is ambiguous and finds nothing, as does a tree without a single split toward the edge.
+  /// </summary>
+  private DockTabGroupNode? FindEdgeGroup(DockEdge edge) {
+    var slot = (int)edge;
+    if (_edgeGroups[slot] is { } known && this.NodeInTree(known))
+      return known;
+
+    var along = edge is DockEdge.Left or DockEdge.Right ? Orientation.Vertical : Orientation.Horizontal;
+    var leading = edge is DockEdge.Left or DockEdge.Top;
+    var documents = _documentGroup is { } d && this.NodeInTree(d) ? d : null;
+    var stepped = false;
+    var node = _root;
+    while (node is DockSplitNode split) {
+      if (split.Orientation == along) {
+        node = leading ? split.First : split.Second;
+        stepped = true;
+      } else if (documents is null)
+        return null;
+      else
+        node = ContainsNode(split.First, documents) ? split.First : split.Second;
+    }
+
+    if (!stepped || node is not DockTabGroupNode { IsDocument: false } found)
+      return null;
+
+    _edgeGroups[slot] = found;
+    return found;
   }
 
   private void AddToGroup(DockTabGroupNode group, DockContent content) {
@@ -520,16 +610,29 @@ public partial class DockPanel : OwnerDrawnControl {
     }
   }
 
-  /// <summary>Called by a float window when the user closes it: re-dock the pane to the well.</summary>
-  internal void OnFloatWindowClosed(DockFloatWindow window) {
-    _floatWindows?.Remove(window);
+  /// <summary>
+  /// Called by a float window the user is closing. The pane is hidden, not closed: it stays owned and
+  /// keeps its edge, so <see cref="DockContent.Show"/> returns it to where it was docked before it
+  /// floated. A pane that does not allow closing, or whose <see cref="DockContent.CloseRequested"/>
+  /// vetoes, keeps its window open.
+  /// </summary>
+  /// <returns>Whether the window may close.</returns>
+  internal bool OnFloatWindowClosing(DockFloatWindow window) {
     var content = window.Content;
-    if (_contents is null || !_contents.Contains(content) || content.DockState != DockState.Floating)
-      return;
+    if (_contents is null || !_contents.Contains(content) || content.DockState != DockState.Floating) {
+      _floatWindows?.Remove(window);
+      window.ReclaimContent();
+      return true;
+    }
 
+    if (!content.AllowClose || !content.RequestClose())
+      return false;
+
+    // Forget the window first, so leaving the floating state does not try to close it a second time.
+    _floatWindows?.Remove(window);
     window.ReclaimContent();
-    content.SetStateInternal(DockState.Hidden);
-    this.SetContentState(content, DockState.Document);
+    this.SetContentState(content, DockState.Hidden);
+    return true;
   }
 
   /// <summary>The number of floating windows the manager currently owns (for tests and the demo).</summary>
@@ -811,6 +914,13 @@ public partial class DockPanel : OwnerDrawnControl {
       for (var i = 0; i < group.Contents.Count; ++i)
         group.Contents[i].SetStateInternal(group.IsDocument ? DockState.Document : DockState.Docked);
     });
+
+    // The layout string stores no docked edges; derive them from where each edge's group sits, so a
+    // later DockToEdge joins that group and DockEdge reads true.
+    for (var edge = DockEdge.Left; edge <= DockEdge.Bottom; ++edge)
+      if (this.FindEdgeGroup(edge) is { } group)
+        for (var i = 0; i < group.Contents.Count; ++i)
+          group.Contents[i].SetEdgeInternal(edge);
   }
 
   /// <summary>Adds a pane to the auto-hide strip during a load.</summary>

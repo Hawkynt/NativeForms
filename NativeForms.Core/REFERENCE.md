@@ -1385,6 +1385,7 @@ Inherits `Panel`.
 | `Float` | `void Float()` | Tears the pane off into its own floating window. |
 | `OnDockStateChanged` | `protected virtual void OnDockStateChanged(EventArgs e)` | Raises `DockStateChanged`. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
+| `Show` | `void Show()` | Shows the pane. A `Hidden` pane returns to where it was last docked — its edge group, the document well or its auto-hide strip, never a floating window, so a pane whose float window was closed comes back to the place it floated from; a pane that was never placed opens in the document well. A pane already on screen is activated. Without an owner this is a no-op. |
 | `ToggleAutoHide` | `void ToggleAutoHide()` | Collapses a docked pane to its auto-hide strip, or pins a collapsed one back. |
 | `CloseRequested` | `event EventHandler<CancelEventArgs> CloseRequested` | Raised before the pane closes; cancelling keeps it where it is. |
 | `DockStateChanged` | `event EventHandler DockStateChanged` | Raised after `DockState` changes. |
@@ -1457,7 +1458,9 @@ Inherits `OwnerDrawnControl`.
 | `AddDocument` | `void AddDocument(DockContent content)` | Adds a pane to the central document well. |
 | `Add` | `void Add(DockContent content, DockState state = 2, DockEdge edge = 0)` | Adds a pane to the manager in the given state. A `Docked` or `AutoHide` pane clings to `edge`; a `Document` pane joins the central well. |
 | `Close` | `bool Close(DockContent content)` | Closes a pane the way its close button does: `CloseRequested` and `ContentClosing` may veto it, and `ContentClosed` follows. |
-| `DockToEdge` | `void DockToEdge(DockContent content, DockEdge edge)` | Docks a pane to one of the four edges, joining any existing group on that edge. |
+| `DockAsTab` | `void DockAsTab(DockContent content, DockContent target)` | Docks `content` as a new tab of `target`'s group, taking the group's state: a document beside documents, a docked tool beside tools. |
+| `DockBeside` | `void DockBeside(DockContent content, DockContent target, DockEdge side)` | Docks `content` beside `target`: the target's tab group is split and the pane gets the new region on `side`, separated by a splitter — what dropping it on that arrow of the guide diamond does. The pane leaves wherever it was (a float window included); an unowned pane is adopted. |
+| `DockToEdge` | `void DockToEdge(DockContent content, DockEdge edge)` | Docks a pane to one of the four edges, joining the group already on that edge as a new tab — including one a `LoadLayout` or a drag placed there. Only an edge with no tool group on it gets a new region, split off the whole layout. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
 | `LoadLayout` | `void LoadLayout(string layout, Func<string, DockContent> resolve)` | Restores an arrangement previously produced by `SaveLayout`. `resolve` maps a pane's persistence key back to the live `DockContent`; a key it cannot resolve is skipped. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |

@@ -50,7 +50,7 @@ A pane's location is a `DockState`, with the clung-to edge carried separately by
 | `Hidden` | Owned but shown nowhere — no caption, no tab, no strip. Its peer is vetoed, so it costs nothing. |
 | `Docked` | Pinned to an edge, sharing a tab well with any siblings on the same edge, split from the rest by a draggable splitter. |
 | `Document` | In the central document tab well — the editor area several documents share. |
-| `Floating` | In its own top-level window, draggable and independent of the panel, owned by the panel's form so it stays above it. Closing the window re-docks the pane. |
+| `Floating` | In its own top-level window, draggable and independent of the panel, owned by the panel's form so it stays above it. Closing the window hides the pane (its `CloseRequested` and `AllowClose` can keep the window open); `Show()` brings it back where it was docked before it floated. |
 | `AutoHide` | Collapsed to a labelled strip on its edge; hovering or clicking the strip flies the pane out over the content, and it collapses again on an outside click or `Esc`. |
 
 Assigning `DockContent.DockState` (or calling `Close`/`Float`/`ToggleAutoHide`/`Activate`) routes
@@ -83,7 +83,7 @@ pin (auto-hide) the active pane.
 `SaveLayout()` serialises the whole arrangement — the split tree, every pane's state/edge/active flag
 and the floating windows' bounds — to a compact, reflection-free string;
 `LoadLayout(layout, key => content)` restores it, resolving each pane by its key (`PersistId`, else
-`Name`). A key the resolver cannot map is skipped and a malformed token collapses to nothing, so an
+`Name`), and gives each docked pane the edge its group sits on. A key the resolver cannot map is skipped and a malformed token collapses to nothing, so an
 older or partial layout still loads.
 
 ```csharp
@@ -109,7 +109,8 @@ may hold any character.
 | `Close(content)` | Closes a pane the way its close button does; returns `false` when `AllowClose` is off, a handler vetoed it, or the pane is not this panel's. |
 | `ContentClosing` / `ContentClosed` | Raised around every close, whichever way it happens (tab ×, middle click, caption button, Ctrl+F4, `Close`, `DockContent.Close`). `ContentClosing` carries the `DockContent` and is cancellable, the place to ask "save changes?". The pane's own `CloseRequested` is asked first. |
 | `Contents` | `IReadOnlyList<DockContent>` — every owned pane. |
-| `DockToEdge(content, edge)` | Docks a pane to an edge, joining any existing group there. |
+| `DockToEdge(content, edge)` | Docks a pane to an edge, joining the tool group already there as a tab — also one a `LoadLayout` or a drag put there. Only an edge without a group gets a new region split off the whole layout. |
+| `DockBeside(content, target, side)` / `DockAsTab(content, target)` | Docks a pane relative to another: splits the target's group and takes the region on `side`, or joins it as a tab (taking its document or docked state). The pane leaves wherever it was, a float window included; an unowned pane is adopted. Throws when the target is the pane itself, another panel's, or not on screen. |
 | `DocumentTabStripEdge` | `TabAlignment` (default `Bottom`) — which edge each tab group's tab strip sits on. `Top`/`Bottom` lay the tabs in a horizontal row; `Left`/`Right` stack them in a vertical strip sized to the widest caption. |
 | `ImageList` | The icons `DockContent.ImageIndex` (or `ImageKey`) index into. |
 | `SaveLayout()` / `LoadLayout(string, Func<string,DockContent?>)` | Reflection-free layout round-trip. |
@@ -121,6 +122,7 @@ may hold any character.
 |---|---|
 | `AllowClose` / `AllowFloat` / `AllowAutoHide` | Which caption buttons the pane shows; `AllowClose` also gives its tab a × and lets a middle click close it. |
 | `Close()` / `Float()` / `ToggleAutoHide()` / `Activate()` | State transitions (routed through the manager). |
+| `Show()` | Shows a hidden pane where it was last docked — its edge group, the document well or its auto-hide strip, never a float window — or in the document well when it was never placed; activates a pane already on screen. |
 | `CloseRequested` | Vetoable (`CancelEventArgs`) close pipeline. |
 | `DockState` / `DockEdge` | Where the pane lives; assigning moves it. |
 | `DockStateChanged` | Raised after the state changes. |
@@ -133,9 +135,12 @@ may hold any character.
 WinForms ships no docking manager — this mirrors the widely used *DockPanel Suite* rather than a
 `System.Windows.Forms` type. The state model is deliberately split into `DockState` +
 `DockEdge` (rather than DockPanel Suite's flattened enum). Cross-window drag of a floating pane back
-onto a guide is not offered: a floating pane re-docks by closing its window or assigning `DockState`.
-Docked-pane *edges* inside nested splits are not persisted (the tree geometry is), because an edge is
-ambiguous once a pane lives several splits deep; auto-hide edges **are** persisted.
+onto a guide is not offered: a floating pane re-docks by assigning `DockState`, or by closing its window
+and calling `Show()`.
+Docked-pane *edges* are not stored in the layout string (the tree geometry is); `LoadLayout` derives
+them from the tree instead — the group reached by walking toward an edge at every split along its axis
+and toward the document well at every split across it is that edge's group — so `DockToEdge` after a
+load joins it. Auto-hide edges are stored.
 
 ## Memory & paint
 

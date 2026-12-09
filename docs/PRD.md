@@ -402,6 +402,10 @@ strategy (may differ per platform; note exceptions inline).
       buttons, a `DocumentTabStripEdge` (`TabAlignment`) placing the tab strip on any edge — horizontal
       rows on top/bottom, vertical strips on left/right — and reflection-free `SaveLayout`/`LoadLayout`
       round-trip. Floating windows are owned by the panel's form, so they never sink behind it (#138).
+      Closing a float window hides its pane instead of moving it into the document well, and
+      `DockContent.Show()` returns a hidden pane to the place it was docked before (#60).
+      `DockToEdge` joins the group already on that edge, also after `LoadLayout` (which derives each
+      docked pane's edge from the tree), and `DockBeside`/`DockAsTab` dock relative to another pane (#61).
       Empty manager ≈544 B, empty
       pane ≈368 B, populated repaint 0 B/frame
 - [~] `FlowLayoutPanel` (all four `FlowDirection`s, `WrapContents`, `Control.Margin`,
