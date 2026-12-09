@@ -837,7 +837,7 @@ strategy (may differ per platform; note exceptions inline).
       `IPopupPeer`. The IDE's centrepiece; `RichTextBox` only covers basic RTF.
       Editor hooks (#51): caret/selection from code (`SelectionStart`/`SelectionLength`/`SelectedText`,
       `Select`, `SelectAll`, `ScrollToCaret`, line/offset mapping); the caret's client position
-      (`CaretBounds`, `GetPositionFromCharIndex`)
+      (`CaretBounds`, `GetPositionFromCharIndex`); `Copy`/`Cut`/`Paste` with their shortcuts
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls

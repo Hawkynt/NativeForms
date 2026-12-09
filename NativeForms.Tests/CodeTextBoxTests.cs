@@ -396,6 +396,117 @@ internal sealed class CodeTextBoxTests {
     Assert.That(box.CaretBounds, Is.EqualTo(new Rectangle(51, 16, 1, 16)));
   }
 
+  // --- Clipboard (#51) -------------------------------------------------------------------------
+
+  [Test]
+  public void Copy_puts_the_selection_on_the_clipboard_and_leaves_the_text() {
+    var box = CreateWithBackend(out var backend, out _);
+    box.Text = "hello\nworld";
+    box.Select(3, 4);
+
+    box.Copy();
+
+    Assert.Multiple(() => {
+      Assert.That(backend.ClipboardTexts, Is.EqualTo(new[] { "lo\nw" }));
+      Assert.That(box.Text, Is.EqualTo("hello\nworld"));
+    });
+  }
+
+  [Test]
+  public void Copy_and_Cut_without_a_selection_do_nothing() {
+    var box = CreateWithBackend(out var backend, out _);
+    box.Text = "abc";
+    var raised = 0;
+    box.TextChanged += (_, _) => raised++;
+
+    box.Copy();
+    box.Cut();
+
+    Assert.Multiple(() => {
+      Assert.That(backend.ClipboardTexts, Is.Empty);
+      Assert.That(box.Text, Is.EqualTo("abc"));
+      Assert.That(raised, Is.Zero);
+    });
+  }
+
+  [Test]
+  public void Cut_moves_the_selection_to_the_clipboard() {
+    var box = CreateWithBackend(out var backend, out _);
+    box.Text = "abcdef";
+    box.Select(1, 3);
+
+    box.Cut();
+
+    Assert.Multiple(() => {
+      Assert.That(backend.ClipboardTexts, Is.EqualTo(new[] { "bcd" }));
+      Assert.That(box.Text, Is.EqualTo("aef"));
+      Assert.That(box.SelectionStart, Is.EqualTo(1));
+    });
+  }
+
+  [Test]
+  public void Paste_replaces_the_selection_with_normalized_clipboard_text() {
+    var box = CreateWithBackend(out var backend, out _);
+    box.Text = "abcdef";
+    box.Select(2, 2);
+    backend.ClipboardText = "X\r\nY";
+
+    box.Paste();
+
+    Assert.Multiple(() => {
+      Assert.That(box.Text, Is.EqualTo("abX\nYef"));
+      Assert.That((box.CaretLine, box.CaretColumn), Is.EqualTo((1, 1)));
+    });
+  }
+
+  [TestCase(null)]
+  [TestCase("")]
+  public void Paste_with_no_clipboard_text_changes_nothing(string? clipboard) {
+    var box = CreateWithBackend(out var backend, out _);
+    box.Text = "abc";
+    box.Select(0, 2);
+    backend.ClipboardText = clipboard;
+    var raised = 0;
+    box.TextChanged += (_, _) => raised++;
+
+    box.Paste();
+
+    Assert.Multiple(() => {
+      Assert.That(box.Text, Is.EqualTo("abc"));
+      Assert.That(raised, Is.Zero);
+    });
+  }
+
+  [TestCase(Keys.C, KeyModifiers.Control, "bc", "abcd")]
+  [TestCase(Keys.Insert, KeyModifiers.Control, "bc", "abcd")]
+  [TestCase(Keys.X, KeyModifiers.Control, "bc", "ad")]
+  [TestCase(Keys.Delete, KeyModifiers.Shift, "bc", "ad")]
+  public void Copy_and_cut_shortcuts_reach_the_clipboard(Keys key, KeyModifiers modifiers, string clipboard, string text) {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.Text = "abcd";
+    box.Select(1, 2);
+
+    canvas.RaiseKeyDown(key, modifiers);
+
+    Assert.Multiple(() => {
+      Assert.That(backend.ClipboardTexts, Is.EqualTo(new[] { clipboard }));
+      Assert.That(box.Text, Is.EqualTo(text));
+    });
+  }
+
+  [TestCase(Keys.V, KeyModifiers.Control)]
+  [TestCase(Keys.Insert, KeyModifiers.Shift)]
+  public void Paste_shortcuts_insert_the_clipboard(Keys key, KeyModifiers modifiers) {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.Text = "ad";
+    box.Select(1, 0);
+    backend.ClipboardText = "bc";
+
+    canvas.RaiseKeyDown(key, modifiers);
+
+    Assert.That(box.Text, Is.EqualTo("abcd"));
+  }
+
   [Test]
   public void Setting_Text_collapses_the_selection_to_the_start() {
     var box = Create(out _);

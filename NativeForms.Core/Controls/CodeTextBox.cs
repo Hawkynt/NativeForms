@@ -171,6 +171,28 @@ public class CodeTextBox : OwnerDrawnControl {
   /// <see cref="Rectangle.Bottom"/> is where a completion or parameter-info popup goes.</summary>
   public Rectangle CaretBounds => new(this.PixelOf(_caretLine, _caretCol), new Size(1, this.LineHeight));
 
+  /// <summary>Copies the selection to the clipboard; does nothing when nothing is selected.</summary>
+  public void Copy() {
+    if (this.HasSelection)
+      this.Backend?.SetClipboardText(this.SelectedText);
+  }
+
+  /// <summary>Moves the selection to the clipboard; does nothing when nothing is selected.</summary>
+  public void Cut() {
+    if (!this.HasSelection || this.Backend is not { } backend)
+      return;
+
+    backend.SetClipboardText(this.SelectedText);
+    this.ReplaceSelection(string.Empty);
+  }
+
+  /// <summary>Replaces the selection with the clipboard text (line breaks normalized to '\n'); does
+  /// nothing when the clipboard holds no text.</summary>
+  public void Paste() {
+    if (this.Backend?.GetClipboardText() is { Length: > 0 } text)
+      this.ReplaceSelection(Normalize(text));
+  }
+
   private Point PixelOf(int line, int col)
       => new(this.TextLeft + this.MeasureWidth(_lines[line][..col]), (line - _topLine) * this.LineHeight);
 
@@ -478,6 +500,12 @@ public class CodeTextBox : OwnerDrawnControl {
       case Keys.PageUp: this.MoveCaret(-this.VisibleLines, 0, e.Shift); break;
       case Keys.PageDown: this.MoveCaret(this.VisibleLines, 0, e.Shift); break;
       case Keys.A when e.Control: this.SelectAll(); break;
+      case Keys.C when e.Control: this.Copy(); break;
+      case Keys.Insert when e.Control: this.Copy(); break;
+      case Keys.X when e.Control: this.Cut(); break;
+      case Keys.Delete when e.Shift: this.Cut(); break;
+      case Keys.V when e.Control: this.Paste(); break;
+      case Keys.Insert when e.Shift: this.Paste(); break;
       case Keys.Space when e.Control: this.ShowCompletion(); e.Handled = true; return;
       case Keys.Enter: this.InsertNewLine(); break;
       case Keys.Tab: this.InsertText(new string(' ', this.TabWidth)); break;
