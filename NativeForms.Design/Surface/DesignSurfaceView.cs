@@ -170,6 +170,19 @@ public sealed class DesignSurfaceView : Panel {
     control.MouseMove += (_, e) => this.Surface.MouseMove(this.ToSurface(control, e));
     control.MouseUp += (_, e) => this.Surface.MouseUp(this.ToSurface(control, e));
     control.KeyDown += (_, e) => e.Handled = this.Surface.KeyDown(e.KeyCode, e.Modifiers);
+    control.DoubleClick += (_, _) => this.PerformComponentDoubleClick();
+  }
+
+  /// <summary>
+  /// Raised when a component is double-clicked (after the first click selected it), so the host can open
+  /// its default event's handler (<see cref="DesignInspector.CreateDefaultHandler"/>).
+  /// </summary>
+  public event EventHandler? ComponentDoubleClick;
+
+  /// <summary>Raises <see cref="ComponentDoubleClick"/> for the primary selection, as a double-click on a component does.</summary>
+  public void PerformComponentDoubleClick() {
+    if (this.Surface.Selection.Primary is not null)
+      this.ComponentDoubleClick?.Invoke(this, EventArgs.Empty);
   }
 
   private Point ToSurface(Control control, MouseEventArgs e) {
