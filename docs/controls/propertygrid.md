@@ -184,8 +184,10 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `PropertyValueChanged` | `event EventHandler<PropertyValueChangedEventArgs>` | — | Raised after an editor commits a value that actually changed; carries `Row`, `OldValue`, `NewValue`. |
+| `RowFilter` | `Predicate<PropertyGridRow>?` | `null` | Shows only the rows it accepts, without rebuilding them; a category with no row left loses its header, hidden rows are skipped by the arrow keys, and a selected row it hides is deselected. Assign it again (the same delegate will do) to re-evaluate. |
 | `Rows` | `IReadOnlyList<PropertyGridRow>` | empty | The rows in insertion order; categories form from their `Category`. |
-| `SelectedRow` | `PropertyGridRow?` | `null` | The selected row, or `null` when a category header or nothing is selected. |
+| `SelectedRow` | `PropertyGridRow?` | `null` | The selected row, or `null` when nothing is selected. |
+| `SelectedRowChanged` | `event EventHandler` | — | Raised once each time `SelectedRow` changes — by click, arrow key, a collapse or filter hiding it, or `ClearRows` — never when the same row is selected again. |
 
 ### `PropertyGridRow`
 
@@ -209,6 +211,7 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 - **Reflection-free by construction.** Rows are delegates; the generator resolves attributes from the Roslyn symbol model at compile time. Nothing in the running app touches `System.Reflection`, so the grid is trim- and NativeAOT-safe.
 - Category headers collapse on click. Rows are keyboard-navigable (arrows), and Enter or F2 activates the selected row's editor.
 - The splitter between the name and value columns is draggable.
+- A name wider than its column ends in an ellipsis; resting the pointer on it shows the whole name as a tooltip (with the `ToolTip` component's delays). Names that fit get no tip.
 - **The description strip** has room for the selected row's name and two description lines in the grid's font, and is never shorter than 46 px scaled to the DPI. Descriptions word-wrap to the strip's width (explicit line breaks are kept) and lines that do not fit are left out whole rather than painted half-clipped. The wrapped lines are cached, so repainting allocates nothing.
 - A row whose `Set` is `null` renders in the disabled text colour and never opens an editor.
 - A `Number` row rejects unparseable input by keeping the previous value rather than throwing.
