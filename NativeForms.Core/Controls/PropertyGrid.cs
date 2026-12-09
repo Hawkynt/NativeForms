@@ -104,6 +104,22 @@ public sealed class PropertyGridRow(string name, Func<string> get, Action<string
   /// <summary>Whether an empty value is allowed (a <c>null</c> number, or the third state of a
   /// <see cref="PropertyGridEditor.TriState"/>). Defaults to <see langword="false"/>.</summary>
   public bool AllowNull { get; set; }
+
+  /// <summary>
+  /// Why the row's value is in error, or <see langword="null"/> (or empty) when it is not. While set,
+  /// the row shows an error marker and the description strip spells the text out when the row is
+  /// selected. The grid sets it when <see cref="Validate"/> rejects a commit or <see cref="Set"/>
+  /// throws, and clears it on the next successful commit; an application may set it too, then
+  /// repaints the grid (<see cref="Control.Invalidate()"/>) to show it.
+  /// </summary>
+  public string? ErrorText { get; set; }
+
+  /// <summary>
+  /// Checks a value before it is committed: <see langword="null"/> accepts it, any other result is the
+  /// error — <see cref="Set"/> is then not called, the result becomes <see cref="ErrorText"/>, and an
+  /// inline editor stays open on the rejected text.
+  /// </summary>
+  public Func<string, string?>? Validate { get; set; }
 }
 
 /// <summary>
@@ -144,6 +160,7 @@ public class PropertyGrid : OwnerDrawnControl {
 
   private readonly TextBox _editor;
   private int _editVisual = -1;
+  private bool _editRejected;          // a commit from the open editor was refused (ErrorText set)
 
   // The selected description wrapped to the strip, re-wrapped only when its text or width changes.
   private string? _wrappedDescription;
@@ -193,9 +210,9 @@ public class PropertyGrid : OwnerDrawnControl {
 
     var nullable = Nullable.GetUnderlyingType(typeof(T)) is not null;
     var underlying = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
-    var row = new PropertyGridRow(name, () => FormatValue(get()), s => {
-      try { set(ParseValue<T>(s)); } catch (FormatException) { /* keep the old value on bad input */ } catch (OverflowException) { } catch (ArgumentException) { }
-    }) {
+    // A parse failure or a setter that refuses the value throws, and the grid turns that into the
+    // row's ErrorText while the old value stays.
+    var row = new PropertyGridRow(name, () => FormatValue(get()), s => set(ParseValue<T>(s))) {
       Editor = EditorFor(underlying, nullable),
       Minimum = minimum,
       Maximum = maximum,
@@ -411,7 +428,7 @@ public class PropertyGrid : OwnerDrawnControl {
   public Predicate<PropertyGridRow>? RowFilter {
     get => _rowFilter;
     set {
-      this.EndEdit(commit: true);
+      this.CloseEditor();
       this.EndPickerEdit();
       _rowFilter = value;
       _visualDirty = true;
@@ -517,7 +534,7 @@ public class PropertyGrid : OwnerDrawnControl {
       throw new InvalidOperationException("The row is hidden by the RowFilter.");
 
     if (_collapsed.Remove(row.Category)) {
-      this.EndEdit(commit: true);
+      this.CloseEditor();
       this.EndPickerEdit();
       _visualDirty = true;
       this.Invalidate();
@@ -550,7 +567,7 @@ public class PropertyGrid : OwnerDrawnControl {
     if (top == _topIndex)
       return;
 
-    this.EndEdit(commit: true);
+    this.CloseEditor();
     this.EndPickerEdit();
     this.HideNameTip();
     _topIndex = top;
@@ -607,9 +624,7 @@ public class PropertyGrid : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override void OnBoundsChanged() {
     base.OnBoundsChanged();
-    if (_editVisual >= 0)
-      this.EndEdit(commit: true);
-
+    this.CloseEditor();
     this.ClampTop();
     this.Invalidate();
   }
@@ -655,6 +670,9 @@ public class PropertyGrid : OwnerDrawnControl {
   private void PaintRow(IGraphics g, ITheme theme, PropertyGridRow row, bool selected, int splitX, int y, int rowHeight) {
     if (selected)
       GlyphRenderer.FillSelection(g, theme, new Rectangle(0, y, this.Width, rowHeight));
+
+    if (!string.IsNullOrEmpty(row.ErrorText))
+      this.PaintErrorMarker(g, y, rowHeight);
 
     var nameColor = selected ? theme.SelectionText : theme.ControlText;
     g.DrawText(row.Name, this.Font, nameColor, new Rectangle(_Indent + _CellPad, y, this.NameWidth(splitX), rowHeight), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
@@ -722,6 +740,14 @@ public class PropertyGrid : OwnerDrawnControl {
     }
   }
 
+  /// <summary>The error marker in a row indent: a disc in the alert red with a white "!".</summary>
+  private void PaintErrorMarker(IGraphics g, int y, int rowHeight) {
+    var size = Math.Max(1, Math.Min(_Indent - 4, rowHeight - 6));
+    var disc = new Rectangle((_Indent - size) / 2, y + ((rowHeight - size) / 2), size, size);
+    g.FillEllipse(GlyphRenderer.Warning, disc);
+    g.DrawText("!", this.Font, Color.White, disc, ContentAlignment.MiddleCenter);
+  }
+
   /// <summary>The width a row name has between its indent and the splitter.</summary>
   private int NameWidth(int splitX) => Math.Max(0, splitX - _Indent - (2 * _CellPad));
 
@@ -737,6 +763,12 @@ public class PropertyGrid : OwnerDrawnControl {
     var width = Math.Max(0, this.Width - (2 * _CellPad));
     var y = top + this.LogicalToDevice(_DescriptionPad);
     g.DrawText(selected.Name, this.Font, theme.ControlText, new Rectangle(_CellPad, y, width, line), ContentAlignment.MiddleLeft);
+    if (selected.ErrorText is { Length: > 0 } error) {
+      // The reason a value was refused comes first, on one line, ahead of the description.
+      y += line;
+      g.DrawText(error, this.Font, GlyphRenderer.Warning, new Rectangle(_CellPad, y, width, line), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
+    }
+
     if (string.IsNullOrEmpty(selected.Description))
       return;
 
@@ -772,7 +804,9 @@ public class PropertyGrid : OwnerDrawnControl {
 
     this.EnsureVisual();
     this.HideNameTip();
-    this.EndEdit(commit: true);
+    if (!this.EndEdit(commit: true))
+      return; // the value was refused: the editor stays open on it
+
     this.EndPickerEdit();
 
     if (Math.Abs(e.X - this.SplitX) <= 3 && e.Y < this.GridBottom) {
@@ -892,7 +926,9 @@ public class PropertyGrid : OwnerDrawnControl {
 
   /// <summary>Hands the row's value to its application editor and commits a non-null answer.</summary>
   private void RunCustomEditor(PropertyGridRow row) {
-    this.EndEdit(commit: true);
+    if (!this.EndEdit(commit: true))
+      return;
+
     if (row.EditValue?.Invoke(row.Get()) is { } edited)
       this.Commit(row, edited);
   }
@@ -922,7 +958,7 @@ public class PropertyGrid : OwnerDrawnControl {
   }
 
   private void ToggleCategory(string category) {
-    this.EndEdit(commit: true);
+    this.CloseEditor();
     if (!_collapsed.Remove(category))
       _collapsed.Add(category);
 
@@ -998,6 +1034,7 @@ public class PropertyGrid : OwnerDrawnControl {
     var splitX = this.SplitX;
     var swatch = row.Editor == PropertyGridEditor.Color ? _SwatchSize + _CellPad : 0;
     _editVisual = visual;
+    _editRejected = false;
     _editor.Bounds = new Rectangle(splitX + _CellPad + swatch, y, this.Width - splitX - (2 * _CellPad) - swatch, this.RowHeight);
     _editor.UseSystemPasswordChar = row.Editor == PropertyGridEditor.Password;
     _editor.Text = row.Get();
@@ -1008,34 +1045,89 @@ public class PropertyGrid : OwnerDrawnControl {
     this.Invalidate();
   }
 
-  private void EndEdit(bool commit) {
+  /// <summary>
+  /// Closes the inline editor, committing its text when <paramref name="commit"/> is set. Returns
+  /// <see langword="false"/> and leaves the editor open on the rejected text when the commit is
+  /// refused (<see cref="PropertyGridRow.Validate"/> or a throwing <see cref="PropertyGridRow.Set"/>).
+  /// </summary>
+  private bool EndEdit(bool commit) {
     if (_editVisual < 0)
-      return;
+      return true;
 
     var visual = _editVisual;
-    _editVisual = -1;
-    _editor.Visible = false;
-    if (commit && visual < _visual.Count && _visual[visual].RowIndex >= 0)
-      this.Commit(_rows[_visual[visual].RowIndex], _editor.Text);
+    if (commit && visual < _visual.Count && _visual[visual].RowIndex >= 0
+        && !this.Commit(_rows[_visual[visual].RowIndex], _editor.Text)) {
+      _editRejected = true;
+      _editor.Focus();
+      return false;
+    }
 
+    _editVisual = -1;
+    _editRejected = false;
+    _editor.Visible = false;
     this.Invalidate();
+    return true;
+  }
+
+  /// <summary>Closes the inline editor whatever its text, for a layout change the editor position
+  /// cannot survive. A refused value is dropped but its <see cref="PropertyGridRow.ErrorText"/> stays.</summary>
+  private void CloseEditor() {
+    if (!this.EndEdit(commit: true))
+      this.EndEdit(commit: false);
+  }
+
+  /// <summary>Escape: drops the typed text, and with it the error a refused commit of it raised.</summary>
+  private void CancelEdit() {
+    if (_editRejected && _editVisual >= 0 && _editVisual < _visual.Count && _visual[_editVisual].RowIndex >= 0)
+      _rows[_visual[_editVisual].RowIndex].ErrorText = null;
+
+    this.EndEdit(commit: false);
   }
 
   private void OnEditorKeyDown(object? sender, KeyEventArgs e) {
     switch (e.KeyCode) {
-      case Keys.Enter: this.EndEdit(commit: true); this.Focus(); e.Handled = true; break;
-      case Keys.Escape: this.EndEdit(commit: false); this.Focus(); e.Handled = true; break;
+      case Keys.Enter:
+        if (this.EndEdit(commit: true))
+          this.Focus();
+
+        e.Handled = true;
+        break;
+
+      case Keys.Escape: this.CancelEdit(); this.Focus(); e.Handled = true; break;
     }
   }
 
-  private void Commit(PropertyGridRow row, string value) {
+  /// <summary>
+  /// Commits <paramref name="value"/> to <paramref name="row"/>: <see cref="PropertyGridRow.Validate"/>
+  /// first, then <see cref="PropertyGridRow.Set"/>. A rejection or an exception from the setter becomes
+  /// the row's <see cref="PropertyGridRow.ErrorText"/> and returns <see langword="false"/>; success
+  /// clears it.
+  /// </summary>
+  private bool Commit(PropertyGridRow row, string value) {
     value = Normalize(row, value);
+    if (row.Validate?.Invoke(value) is { } error) {
+      row.ErrorText = error;
+      this.Invalidate();
+      return false;
+    }
+
     var old = row.Get();
-    row.Set?.Invoke(value);
+    try {
+      row.Set?.Invoke(value);
+    } catch (Exception ex) {
+      // The setter is application code refusing the value: its message is what the user needs to see.
+      row.ErrorText = ex.Message;
+      this.Invalidate();
+      return false;
+    }
+
+    row.ErrorText = null;
     var applied = row.Get();
     this.Invalidate();
     if (!string.Equals(old, applied, StringComparison.Ordinal))
       this.OnPropertyValueChanged(new PropertyValueChangedEventArgs(row, old, applied));
+
+    return true;
   }
 
   // Clamps a numeric commit to the row's Min/Max and honours AllowNull; a value that will not parse is

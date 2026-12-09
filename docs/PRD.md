@@ -835,6 +835,8 @@ strategy (may differ per platform; note exceptions inline).
         once per change, and `RowFilter` hides rows (and emptied categories) without rebuilding them (#125)
   - [x] `SelectedRow` is settable (expands, reveals; foreign row → `ArgumentException`) and
         `EnsureVisible(row)` scrolls minimally; the rows scroll by wheel and arrow keys (`TopIndex`) (#127)
+  - [x] `PropertyGridRow.ErrorText` (inline marker + description strip) and `Validate`; a refused commit
+        or a throwing `Set` keeps the editor open on the rejected text and records why (#128)
 - [x] `CodeTextBox` / syntax-highlighting editor (owner) — a multiline text surface with a line-number
       gutter, current-line highlight, tab/indent handling, and a pluggable delegate tokenizer for
       colouring (keyword/string/comment spans); optional autocomplete popup reusing the light-dismiss
