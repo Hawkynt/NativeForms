@@ -27,6 +27,9 @@ form.Controls.Add(editor);
 | `CompletionProvider` | `Func<string, IReadOnlyList<string>>?` | `null` | Produces candidates for the identifier prefix before the caret. Invoked on Ctrl+Space and as an identifier is typed; return an empty list to close the list. |
 | `HighlightCurrentLine` | `bool` | `true` | Whether the caret's line is tinted. |
 | `Lines` | `IReadOnlyList<string>` | one empty line | The document lines. |
+| `SelectedText` | `string` | empty | The selected text, lines joined with `\n`. Assigning replaces the selection (or inserts at the caret), leaves the caret after it and raises `TextChanged`. |
+| `SelectionLength` | `int` | `0` | Selected characters, a line break counting as one. Setting keeps `SelectionStart`. |
+| `SelectionStart` | `int` | `0` | Offset of the selection's lower end (the caret when nothing is selected). Setting keeps `SelectionLength`. |
 | `ShowLineNumbers` | `bool` | `true` | Whether the gutter is drawn. |
 | `TabWidth` | `int` | `4` | Tab stop width in spaces; Tab inserts this many. Clamped to 1–16. |
 | `Text` | `string` | empty | The whole document. Getting joins lines with `\n`; setting splits on newlines and resets the caret. |
@@ -36,6 +39,11 @@ form.Controls.Add(editor);
 
 | Name | Description |
 |---|---|
+| `GetFirstCharIndexFromLine(int)` | Offset of a line's first character, or `-1` for a line that does not exist. |
+| `GetLineFromCharIndex(int)` | The line holding an offset, clamped to the document. |
+| `ScrollToCaret()` | Scrolls the caret's line into view. |
+| `Select(int start, int length)` | Selects a run of characters, both arguments clamped to the document; the caret moves to its end. Does not scroll. |
+| `SelectAll()` | Selects the whole document. |
 | `ShowCompletion()` | Opens or refilters the completion list for the identifier before the caret. |
 
 ### `CodeToken`
@@ -44,6 +52,7 @@ A span within a single line: `Start`, `Length` and a `CodeTokenKind` of `Comment
 
 ## Notes
 
+- **Offsets** (`SelectionStart`, `Select`, `GetFirstCharIndexFromLine`) index into `Text`, so a line break counts as one character.
 - Editing keys: arrows/Home/End/PageUp/PageDown (with Shift to extend the selection), Ctrl+A, Enter (splits and copies the leading indent), Tab (inserts spaces), Backspace and Delete (merging lines at the boundaries).
 - **Tab and Enter are claimed via `IsInputKey`**, so the form's dialog-key chain does not steal Tab for focus navigation or Enter for the accept button.
 - The caret, selection and coloured spans are positioned by **measured** substring widths, not a monospace estimate, so they stay aligned under a proportional font.

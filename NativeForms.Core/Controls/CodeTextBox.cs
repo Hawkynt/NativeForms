@@ -72,8 +72,7 @@ public class CodeTextBox : OwnerDrawnControl {
     get => string.Join('\n', _lines);
     set {
       _lines.Clear();
-      var normalized = (value ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
-      foreach (var line in normalized.Split('\n'))
+      foreach (var line in Normalize(value).Split('\n'))
         _lines.Add(line);
 
       if (_lines.Count == 0)
@@ -93,6 +92,72 @@ public class CodeTextBox : OwnerDrawnControl {
 
   /// <summary>The caret column index (zero-based).</summary>
   public int CaretColumn => _caretCol;
+
+  /// <summary>The character offset of the selection's lower end (the caret's offset when nothing is
+  /// selected). Offsets count a line break as one character, matching <see cref="Text"/>. Setting it
+  /// keeps <see cref="SelectionLength"/>, clamped to the document.</summary>
+  public int SelectionStart {
+    get {
+      var (startLine, startCol, _, _) = this.OrderedSelection();
+      return this.OffsetOf(startLine, startCol);
+    }
+    set => this.Select(value, this.SelectionLength);
+  }
+
+  /// <summary>The number of selected characters, a line break counting as one. Setting it keeps
+  /// <see cref="SelectionStart"/>.</summary>
+  public int SelectionLength {
+    get {
+      var (startLine, startCol, endLine, endCol) = this.OrderedSelection();
+      return this.OffsetOf(endLine, endCol) - this.OffsetOf(startLine, startCol);
+    }
+    set => this.Select(this.SelectionStart, value);
+  }
+
+  /// <summary>The selected text, lines joined with '\n'. Assigning replaces the selection (or inserts at
+  /// the caret when nothing is selected), leaves the caret after the new text and raises
+  /// <see cref="Control.TextChanged"/>.</summary>
+  public string SelectedText {
+    get {
+      var (startLine, startCol, endLine, endCol) = this.OrderedSelection();
+      return this.GetRange(startLine, startCol, endLine, endCol);
+    }
+    set => this.ReplaceSelection(Normalize(value));
+  }
+
+  /// <summary>Selects <paramref name="length"/> characters from offset <paramref name="start"/>; both
+  /// are clamped to the document. The caret moves to the selection's end. Does not scroll — call
+  /// <see cref="ScrollToCaret"/> for that.</summary>
+  public void Select(int start, int length) {
+    var total = this.TextLength;
+    start = Math.Clamp(start, 0, total);
+    var end = start + Math.Clamp(length, 0, total - start);
+    (_anchorLine, _anchorCol) = this.PositionOf(start);
+    (_caretLine, _caretCol) = this.PositionOf(end);
+    this.Invalidate();
+  }
+
+  /// <summary>Selects the whole document.</summary>
+  public void SelectAll() {
+    _anchorLine = _anchorCol = 0;
+    _caretLine = _lines.Count - 1;
+    _caretCol = _lines[_caretLine].Length;
+    this.Invalidate();
+  }
+
+  /// <summary>Scrolls the view so the caret's line is visible.</summary>
+  public void ScrollToCaret() {
+    this.EnsureCaretVisible();
+    this.Invalidate();
+  }
+
+  /// <summary>The offset of the first character on <paramref name="lineNumber"/>, or -1 when the line
+  /// does not exist.</summary>
+  public int GetFirstCharIndexFromLine(int lineNumber)
+      => lineNumber < 0 || lineNumber >= _lines.Count ? -1 : this.OffsetOf(lineNumber, 0);
+
+  /// <summary>The zero-based line holding the character at <paramref name="index"/>, clamped to the document.</summary>
+  public int GetLineFromCharIndex(int index) => this.PositionOf(index).Line;
 
   /// <inheritdoc/>
   protected override bool Focusable => true;
@@ -246,17 +311,86 @@ public class CodeTextBox : OwnerDrawnControl {
 
   private void ClearSelection() => (_anchorLine, _anchorCol) = (_caretLine, _caretCol);
 
-  private void DeleteSelection() {
-    if (!this.HasSelection)
-      return;
+  private static string Normalize(string? text) => (text ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
 
+  /// <summary>The document length in characters, a line break counting as one.</summary>
+  private int TextLength {
+    get {
+      var total = _lines.Count - 1;
+      foreach (var line in _lines)
+        total += line.Length;
+
+      return total;
+    }
+  }
+
+  /// <summary>The document offset of a line/column position.</summary>
+  private int OffsetOf(int line, int col) {
+    var offset = col;
+    for (var i = 0; i < line; ++i)
+      offset += _lines[i].Length + 1;
+
+    return offset;
+  }
+
+  /// <summary>The line/column position of a document offset, clamped to the document.</summary>
+  private (int Line, int Col) PositionOf(int offset) {
+    offset = Math.Max(0, offset);
+    for (var i = 0; i < _lines.Count; ++i) {
+      if (offset <= _lines[i].Length)
+        return (i, offset);
+
+      offset -= _lines[i].Length + 1;
+    }
+
+    var last = _lines.Count - 1;
+    return (last, _lines[last].Length);
+  }
+
+  /// <summary>The text between two ordered positions, lines joined with '\n'.</summary>
+  private string GetRange(int startLine, int startCol, int endLine, int endCol) {
+    if (startLine == endLine)
+      return _lines[startLine][startCol..endCol];
+
+    var builder = new System.Text.StringBuilder(_lines[startLine], startCol, _lines[startLine].Length - startCol, 64);
+    for (var i = startLine + 1; i < endLine; ++i)
+      builder.Append('\n').Append(_lines[i]);
+
+    return builder.Append('\n').Append(_lines[endLine], 0, endCol).ToString();
+  }
+
+  /// <summary>Replaces the selection, or inserts at the caret when nothing is selected.</summary>
+  private void ReplaceSelection(string text) {
     var (startLine, startCol, endLine, endCol) = this.OrderedSelection();
+    this.Replace(startLine, startCol, endLine, endCol, text);
+  }
+
+  /// <summary>
+  /// The single edit primitive every change goes through: replaces the text between two ordered
+  /// positions with <paramref name="text"/> (which may span lines), leaves the caret collapsed after the
+  /// new text, scrolls it into view, repaints and raises <see cref="Control.TextChanged"/>.
+  /// </summary>
+  private void Replace(int startLine, int startCol, int endLine, int endCol, string text) {
     var head = _lines[startLine][..startCol];
     var tail = _lines[endLine][endCol..];
     _lines.RemoveRange(startLine, endLine - startLine + 1);
-    _lines.Insert(startLine, head + tail);
-    _caretLine = _anchorLine = startLine;
-    _caretCol = _anchorCol = startCol;
+
+    var line = startLine;
+    var prefix = head;
+    var segmentStart = 0;
+    for (var i = text.IndexOf('\n'); i >= 0; i = text.IndexOf('\n', segmentStart)) {
+      _lines.Insert(line++, prefix + text[segmentStart..i]);
+      prefix = string.Empty;
+      segmentStart = i + 1;
+    }
+
+    var lastSegment = prefix + text[segmentStart..];
+    _lines.Insert(line, lastSegment + tail);
+    _caretLine = _anchorLine = line;
+    _caretCol = _anchorCol = lastSegment.Length;
+    this.EnsureCaretVisible();
+    this.Invalidate();
+    this.OnTextChanged(EventArgs.Empty);
   }
 
   // --- Input -----------------------------------------------------------------------------------
@@ -340,12 +474,6 @@ public class CodeTextBox : OwnerDrawnControl {
     e.Handled = true;
     this.EnsureCaretVisible();
     this.Invalidate();
-  }
-
-  private void SelectAll() {
-    _anchorLine = _anchorCol = 0;
-    _caretLine = _lines.Count - 1;
-    _caretCol = _lines[_caretLine].Length;
   }
 
   // --- Autocomplete drop-down ------------------------------------------------------------------
@@ -492,14 +620,8 @@ public class CodeTextBox : OwnerDrawnControl {
       return;
 
     var pick = _completions[index];
-    var line = _lines[_caretLine];
-    _lines[_caretLine] = line[.._completionWordStart] + pick + line[_caretCol..];
-    _caretCol = _completionWordStart + pick.Length;
-    this.ClearSelection();
     this.HideCompletion();
-    this.EnsureCaretVisible();
-    this.Invalidate();
-    this.OnTextChanged(EventArgs.Empty);
+    this.Replace(_caretLine, _completionWordStart, _caretLine, _caretCol, pick);
   }
 
   private void MoveCaret(int dLine, int dCol, bool select) {
@@ -534,71 +656,32 @@ public class CodeTextBox : OwnerDrawnControl {
       this.ClearSelection();
   }
 
-  private void InsertText(string text) {
-    this.DeleteSelection();
-    var line = _lines[_caretLine];
-    _lines[_caretLine] = line[.._caretCol] + text + line[_caretCol..];
-    _caretCol += text.Length;
-    this.ClearSelection();
-    this.EnsureCaretVisible();
-    this.Invalidate();
-    this.OnTextChanged(EventArgs.Empty);
-  }
+  private void InsertText(string text) => this.ReplaceSelection(text);
 
+  /// <summary>Splits the line at the caret (replacing any selection), carrying the leading indent of the
+  /// joined line over to the new one.</summary>
   private void InsertNewLine() {
-    this.DeleteSelection();
-    var line = _lines[_caretLine];
-    var indent = LeadingWhitespace(line);
-    var head = line[.._caretCol];
-    var tail = line[_caretCol..];
-    _lines[_caretLine] = head;
-    _lines.Insert(_caretLine + 1, indent + tail);
-    _caretLine++;
-    _caretCol = indent.Length;
-    this.ClearSelection();
-    this.OnTextChanged(EventArgs.Empty);
+    var (startLine, startCol, endLine, endCol) = this.OrderedSelection();
+    var indent = LeadingWhitespace(_lines[startLine][..startCol] + _lines[endLine][endCol..]);
+    this.Replace(startLine, startCol, endLine, endCol, "\n" + indent);
   }
 
   private void Backspace() {
-    if (this.HasSelection) {
-      this.DeleteSelection();
-      this.OnTextChanged(EventArgs.Empty);
-      return;
-    }
-
-    if (_caretCol > 0) {
-      var line = _lines[_caretLine];
-      _lines[_caretLine] = line[..(_caretCol - 1)] + line[_caretCol..];
-      _caretCol--;
-    } else if (_caretLine > 0) {
-      var prev = _lines[_caretLine - 1];
-      _caretCol = prev.Length;
-      _lines[_caretLine - 1] = prev + _lines[_caretLine];
-      _lines.RemoveAt(_caretLine);
-      _caretLine--;
-    }
-
-    this.ClearSelection();
-    this.OnTextChanged(EventArgs.Empty);
+    if (this.HasSelection)
+      this.ReplaceSelection(string.Empty);
+    else if (_caretCol > 0)
+      this.Replace(_caretLine, _caretCol - 1, _caretLine, _caretCol, string.Empty);
+    else if (_caretLine > 0)
+      this.Replace(_caretLine - 1, _lines[_caretLine - 1].Length, _caretLine, 0, string.Empty);
   }
 
   private void DeleteForward() {
-    if (this.HasSelection) {
-      this.DeleteSelection();
-      this.OnTextChanged(EventArgs.Empty);
-      return;
-    }
-
-    var line = _lines[_caretLine];
-    if (_caretCol < line.Length)
-      _lines[_caretLine] = line[.._caretCol] + line[(_caretCol + 1)..];
-    else if (_caretLine < _lines.Count - 1) {
-      _lines[_caretLine] = line + _lines[_caretLine + 1];
-      _lines.RemoveAt(_caretLine + 1);
-    }
-
-    this.ClearSelection();
-    this.OnTextChanged(EventArgs.Empty);
+    if (this.HasSelection)
+      this.ReplaceSelection(string.Empty);
+    else if (_caretCol < _lines[_caretLine].Length)
+      this.Replace(_caretLine, _caretCol, _caretLine, _caretCol + 1, string.Empty);
+    else if (_caretLine < _lines.Count - 1)
+      this.Replace(_caretLine, _caretCol, _caretLine + 1, 0, string.Empty);
   }
 
   private void EnsureCaretVisible() {

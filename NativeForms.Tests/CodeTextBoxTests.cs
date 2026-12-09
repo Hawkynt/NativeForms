@@ -177,4 +177,192 @@ internal sealed class CodeTextBoxTests {
       Assert.That(g.Operations.Exists(o => o.Contains("\"2\"")), Is.True);
     });
   }
+
+  // --- Caret and selection from code (#51) ------------------------------------------------------
+
+  [Test]
+  public void Select_within_a_line_exposes_start_length_and_text() {
+    var box = Create(out _);
+    box.Text = "hello\nworld";
+
+    box.Select(2, 3);
+
+    Assert.Multiple(() => {
+      Assert.That(box.SelectionStart, Is.EqualTo(2));
+      Assert.That(box.SelectionLength, Is.EqualTo(3));
+      Assert.That(box.SelectedText, Is.EqualTo("llo"));
+      Assert.That(box.CaretLine, Is.EqualTo(0));
+      Assert.That(box.CaretColumn, Is.EqualTo(5), "the caret sits at the selection's end");
+    });
+  }
+
+  [Test]
+  public void Select_across_a_line_break_counts_the_newline_as_one_character() {
+    var box = Create(out _);
+    box.Text = "hello\nworld";
+
+    box.Select(3, 4);
+
+    Assert.Multiple(() => {
+      Assert.That(box.SelectedText, Is.EqualTo("lo\nw"));
+      Assert.That(box.CaretLine, Is.EqualTo(1));
+      Assert.That(box.CaretColumn, Is.EqualTo(1));
+    });
+  }
+
+  [TestCase(-5, 2, 0, 2)]
+  [TestCase(0, 999, 0, 11)]
+  [TestCase(11, 0, 11, 0)]
+  [TestCase(50, 3, 11, 0)]
+  [TestCase(4, -3, 4, 0)]
+  public void Select_clamps_out_of_range_arguments(int start, int length, int expectedStart, int expectedLength) {
+    var box = Create(out _);
+    box.Text = "hello\nworld";
+
+    box.Select(start, length);
+
+    Assert.Multiple(() => {
+      Assert.That(box.SelectionStart, Is.EqualTo(expectedStart));
+      Assert.That(box.SelectionLength, Is.EqualTo(expectedLength));
+    });
+  }
+
+  [Test]
+  public void A_backward_keyboard_selection_reports_its_lower_end_as_the_start() {
+    var box = Create(out var canvas);
+    box.Text = "hello";
+    canvas.RaiseKeyDown(Keys.End);
+    canvas.RaiseKeyDown(Keys.Left, KeyModifiers.Shift);
+    canvas.RaiseKeyDown(Keys.Left, KeyModifiers.Shift);
+
+    Assert.Multiple(() => {
+      Assert.That(box.SelectionStart, Is.EqualTo(3));
+      Assert.That(box.SelectionLength, Is.EqualTo(2));
+      Assert.That(box.SelectedText, Is.EqualTo("lo"));
+      Assert.That(box.CaretColumn, Is.EqualTo(3), "the caret stays at the moving end");
+    });
+  }
+
+  [Test]
+  public void SelectionStart_setter_keeps_the_length_and_SelectionLength_setter_keeps_the_start() {
+    var box = Create(out _);
+    box.Text = "abcdefgh";
+    box.Select(1, 2);
+
+    box.SelectionStart = 4;
+    var afterStart = (box.SelectionStart, box.SelectionLength);
+    box.SelectionLength = 3;
+
+    Assert.Multiple(() => {
+      Assert.That(afterStart, Is.EqualTo((4, 2)));
+      Assert.That(box.SelectedText, Is.EqualTo("efg"));
+    });
+  }
+
+  [Test]
+  public void Assigning_SelectedText_replaces_the_selection_and_raises_TextChanged() {
+    var box = Create(out _);
+    box.Text = "select * from t";
+    var raised = 0;
+    box.TextChanged += (_, _) => raised++;
+    box.Select(7, 1);
+
+    box.SelectedText = "a,\nb";
+
+    Assert.Multiple(() => {
+      Assert.That(box.Text, Is.EqualTo("select a,\nb from t"));
+      Assert.That(box.SelectionLength, Is.EqualTo(0));
+      Assert.That(box.SelectionStart, Is.EqualTo(11), "the caret lands after the inserted text");
+      Assert.That((box.CaretLine, box.CaretColumn), Is.EqualTo((1, 1)));
+      Assert.That(raised, Is.EqualTo(1));
+    });
+  }
+
+  [Test]
+  public void Assigning_SelectedText_without_a_selection_inserts_at_the_caret() {
+    var box = Create(out _);
+    box.Text = "ab";
+    box.Select(1, 0);
+
+    Assert.That(box.SelectedText, Is.Empty);
+    box.SelectedText = "XY";
+
+    Assert.That(box.Text, Is.EqualTo("aXYb"));
+  }
+
+  [Test]
+  public void Assigning_null_SelectedText_deletes_the_selection() {
+    var box = Create(out _);
+    box.Text = "abcd";
+    box.Select(1, 2);
+
+    box.SelectedText = null!;
+
+    Assert.That(box.Text, Is.EqualTo("ad"));
+  }
+
+  [Test]
+  public void SelectAll_selects_the_whole_document() {
+    var box = Create(out _);
+    box.Text = "ab\ncd";
+
+    box.SelectAll();
+
+    Assert.Multiple(() => {
+      Assert.That(box.SelectionStart, Is.EqualTo(0));
+      Assert.That(box.SelectionLength, Is.EqualTo(5));
+    });
+  }
+
+  [Test]
+  public void ScrollToCaret_brings_a_far_caret_line_into_view() {
+    var box = Create(out var canvas);
+    box.Text = string.Join('\n', Enumerable.Range(1, 50).Select(i => "line" + i));
+    box.Select(box.GetFirstCharIndexFromLine(40), 0);
+
+    var before = canvas.RaisePaint();
+    box.ScrollToCaret();
+    var after = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(before.Operations.Exists(o => o.Contains("\"line41\"")), Is.False, "Select alone does not scroll");
+      Assert.That(after.Operations.Exists(o => o.Contains("\"line41\"")), Is.True);
+    });
+  }
+
+  [TestCase(0, 0)]
+  [TestCase(1, 6)]
+  [TestCase(2, 12)]
+  [TestCase(3, -1)]
+  [TestCase(-1, -1)]
+  public void GetFirstCharIndexFromLine_maps_lines_to_offsets(int line, int expected) {
+    var box = Create(out _);
+    box.Text = "hello\nworld\n";
+
+    Assert.That(box.GetFirstCharIndexFromLine(line), Is.EqualTo(expected));
+  }
+
+  [TestCase(0, 0)]
+  [TestCase(5, 0)]
+  [TestCase(6, 1)]
+  [TestCase(11, 1)]
+  [TestCase(-3, 0)]
+  [TestCase(999, 1)]
+  public void GetLineFromCharIndex_maps_offsets_to_lines_and_clamps(int index, int expected) {
+    var box = Create(out _);
+    box.Text = "hello\nworld";
+
+    Assert.That(box.GetLineFromCharIndex(index), Is.EqualTo(expected));
+  }
+
+  [Test]
+  public void Setting_Text_collapses_the_selection_to_the_start() {
+    var box = Create(out _);
+    box.Text = "abc";
+    box.Select(1, 2);
+
+    box.Text = "xyz";
+
+    Assert.That((box.SelectionStart, box.SelectionLength), Is.EqualTo((0, 0)));
+  }
 }
