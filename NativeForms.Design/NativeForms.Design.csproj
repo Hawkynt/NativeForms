@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The designer's code model: reads a form's .Designer.cs into a design document and writes it back
+       with minimal text edits. Tool side only. Core and apps never reference it, so Roslyn never reaches
+       an app, and nothing here has to be trim or NativeAOT safe. It is not packed on its own; the
+       designer app and dotnet tool (#114) ship it. -->
+  <PropertyGroup>
+    <AssemblyName>Hawkynt.NativeForms.Design</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.Design</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Design.Tests" />
+  </ItemGroup>
+
+</Project>

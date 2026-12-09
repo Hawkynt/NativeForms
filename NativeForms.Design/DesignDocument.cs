@@ -1,0 +1,354 @@
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Hawkynt.NativeForms.Design;
+
+/// <summary>
+/// The code model of a form's <c>.Designer.cs</c>: the components, the statements of
+/// <c>InitializeComponent</c> and the type header, read from source and written back with minimal text
+/// edits. The user's type is never constructed; the document is plain syntax.
+/// </summary>
+/// <example>
+/// <code>
+/// var doc = DesignDocument.Parse(File.ReadAllText("MainForm.Designer.cs"));
+/// doc.SetProperty("okButton", "Text", DesignValue.String("Save"));
+/// File.WriteAllText("MainForm.Designer.cs", doc.Write());   // one line differs
+/// </code>
+/// </example>
+public sealed partial class DesignDocument {
+  /// <summary>The name the form itself goes by in <see cref="DesignStatement.Target"/> and the editing methods.</summary>
+  public const string RootName = "this";
+
+  private const string ContainerField = "components";
+
+  private readonly List<DesignStatement> _statements = [];
+  private readonly List<DesignField> _fields = [];
+  private readonly Dictionary<string, DesignComponent> _components = [];
+  private readonly List<DesignDiagnostic> _diagnostics = [];
+  private bool _seeded;
+
+  /// <summary>The declaration of the designed type.</summary>
+  public DesignTypeHeader Header { get; private set; } = new("", "", "", "", "", "", "", []);
+
+  /// <summary>The toolkit base the designer replays onto: <c>Form</c> or <c>UserControl</c>.</summary>
+  public string RootType { get; private set; } = "Form";
+
+  /// <summary>The form itself.</summary>
+  public DesignComponent RootComponent { get; private set; } = null!;
+
+  /// <summary>Whether the file declares <c>InitializeComponent</c>; when not, the writer creates it on the first edit.</summary>
+  public bool HasInitializeComponent { get; private set; }
+
+  /// <summary>Problems found while reading, with 1-based line and column.</summary>
+  public IReadOnlyList<DesignDiagnostic> Diagnostics => _diagnostics;
+
+  /// <summary>Whether any diagnostic is an error; such a document refuses to <see cref="Write"/>.</summary>
+  public bool HasErrors => _diagnostics.Exists(d => d.IsError);
+
+  /// <summary>The statements of <c>InitializeComponent</c>, in order.</summary>
+  public IReadOnlyList<DesignStatement> Statements => [.. this.LiveStatements];
+
+  /// <summary>The designer components (excluding the form and the <c>components</c> container), in creation order.</summary>
+  public IReadOnlyList<DesignComponent> Components
+    => [.. this.LiveStatements.Where(s => s.Kind == DesignStatementKind.Creation).Select(s => s.Target!).Distinct().Select(n => _components[n])];
+
+  internal IEnumerable<DesignStatement> LiveStatements => _statements.Where(s => !s.Removed);
+
+  /// <summary>The component of that name, the form for <see cref="RootName"/>, or <see langword="null"/>.</summary>
+  public DesignComponent? FindComponent(string name)
+    => name == RootName ? this.RootComponent : _components.GetValueOrDefault(name);
+
+  /// <summary>Sets a property, replacing only its value in the file, or inserting the assignment into the component's block.</summary>
+  /// <param name="component">The component, or <see cref="RootName"/>.</param>
+  /// <param name="property">The property path (<c>Text</c>, <c>FlatAppearance.BorderSize</c>).</param>
+  /// <param name="value">The new value.</param>
+  /// <exception cref="ArgumentException">Unknown component or invalid property path.</exception>
+  /// <exception cref="InvalidOperationException">The property is assigned by a statement the designer cannot model (read-only).</exception>
+  public void SetProperty(string component, string property, DesignValue value) {
+    ArgumentNullException.ThrowIfNull(value);
+    this.ThrowIfUnknown(component);
+    CodeNames.ThrowIfInvalidPath(property, nameof(property));
+    this.ThrowIfReadOnly(component, property);
+
+    var existing = this.LiveStatements.LastOrDefault(s => s.Kind == DesignStatementKind.Property && s.Target == component && s.Member == property);
+    if (existing is not null) {
+      if (existing.Value == value)
+        return;
+
+      existing.Value = value;
+      if (existing.ValueNode is { } node) {
+        existing.Edits.Clear();
+        if (node.ToString() != value.Code)
+          existing.Edits.Add((node.Span, value.Code));
+      }
+
+      return;
+    }
+
+    this.EnsureSeeded();
+    DesignStatement statement = null!;
+    statement = new(DesignStatementKind.Property, component, property) {
+      Value = value,
+      Renderer = () => $"{this.Access(component, property)} = {statement.Value!.Code};",
+    };
+    this.InsertInBlock(component, statement);
+  }
+
+  /// <summary>Removes a property assignment, so the property goes back to its default.</summary>
+  /// <returns>Whether an assignment was removed.</returns>
+  public bool RemoveProperty(string component, string property) {
+    this.ThrowIfUnknown(component);
+    CodeNames.ThrowIfInvalidPath(property, nameof(property));
+    this.ThrowIfReadOnly(component, property);
+
+    var removed = false;
+    foreach (var s in this.LiveStatements.Where(s => s.Kind == DesignStatementKind.Property && s.Target == component && s.Member == property).ToList()) {
+      this.Remove(s);
+      removed = true;
+    }
+
+    return removed;
+  }
+
+  /// <summary>Adds a component: its creation, its field and, for a control, the <c>Controls.Add</c> in its parent's block.</summary>
+  /// <param name="name">The field name, unescaped (<c>class</c> is written <c>@class</c>).</param>
+  /// <param name="typeName">The type to create, as it should be written.</param>
+  /// <param name="parent">The containing control, <see cref="RootName"/>, or <see langword="null"/> for a non-visual component.</param>
+  /// <exception cref="ArgumentException">Invalid or taken name, invalid type, or unknown parent.</exception>
+  public DesignComponent AddComponent(string name, string typeName, string? parent) {
+    CodeNames.ThrowIfInvalid(name, nameof(name));
+    CodeNames.ThrowIfInvalidType(typeName, nameof(typeName));
+    if (name == RootName || name == ContainerField || _components.ContainsKey(name) || _fields.Exists(f => !f.Removed && f.Name == name))
+      throw new ArgumentException($"'{name}' is already declared.", nameof(name));
+    if (parent is not null)
+      this.ThrowIfUnknown(parent, nameof(parent));
+
+    this.ThrowIfErrors();
+    this.EnsureSeeded();
+
+    var creation = new DesignStatement(DesignStatementKind.Creation, name, null) {
+      TypeName = typeName,
+      Renderer = () => $"{this.Ref(name)} = new {typeName}();",
+    };
+    _statements.Insert(this.CreationIndex(), creation);
+    _fields.Add(new(name, typeName, null, null));
+
+    var component = new DesignComponent(this, name, typeName);
+    _components[name] = component;
+
+    if (parent is not null)
+      this.InsertInBlock(parent, new(DesignStatementKind.ControlsAdd, parent, "Controls") {
+        Arguments = [name],
+        Renderer = () => $"{this.Access(parent, "Controls")}.Add({this.Ref(name)});",
+      });
+
+    return component;
+  }
+
+  /// <summary>
+  /// Removes a component with its children: every statement that targets it, adds it, or references it as
+  /// a value, and its field. Other statements that mention it are kept, as nothing is dropped silently.
+  /// </summary>
+  /// <returns>Whether the component existed.</returns>
+  /// <exception cref="ArgumentException">The form itself was named.</exception>
+  public bool RemoveComponent(string name) {
+    ArgumentNullException.ThrowIfNull(name);
+    if (name == RootName)
+      throw new ArgumentException("The form itself cannot be removed.", nameof(name));
+    if (!_components.TryGetValue(name, out var component))
+      return false;
+
+    foreach (var child in component.Children)
+      this.RemoveComponent(child.Name);
+
+    foreach (var s in this.LiveStatements.ToList())
+      if (s.Target == name || (s.Kind is DesignStatementKind.ControlsAdd or DesignStatementKind.ComponentsAdd && s.Arguments.Contains(name))) {
+        s.RemoveBanner = true;
+        this.Remove(s);
+      } else if (s.Kind == DesignStatementKind.ControlsAddRange && s.Arguments.Contains(name))
+        this.CutRangeElement(s, name);
+      else if (s.Value is { Kind: DesignValueKind.ComponentReference } v && ReferencedName(v.Code) == name)
+        this.Remove(s);
+
+    foreach (var field in _fields.Where(f => !f.Removed && f.Name == name).ToList())
+      if (field.Declarator is null)
+        _fields.Remove(field);
+      else
+        field.Removed = true;
+
+    _components.Remove(name);
+    return true;
+  }
+
+  /// <summary>Wires an event to a handler method (<c>this.x.Click += this.Handler;</c>); a no-op when already wired.</summary>
+  public void AddEventHandler(string component, string eventName, string handler) {
+    this.ThrowIfUnknown(component);
+    CodeNames.ThrowIfInvalid(eventName, nameof(eventName));
+    CodeNames.ThrowIfInvalid(handler, nameof(handler));
+    if (this.FindEvent(component, eventName, handler) is not null)
+      return;
+
+    this.EnsureSeeded();
+    this.InsertInBlock(component, new(DesignStatementKind.Event, component, eventName) {
+      Handler = handler,
+      Renderer = () => $"{this.Access(component, eventName)} += {this.Ref(handler)};",
+    });
+  }
+
+  /// <summary>Unwires an event from a handler method.</summary>
+  /// <returns>Whether the wiring existed.</returns>
+  public bool RemoveEventHandler(string component, string eventName, string handler) {
+    this.ThrowIfUnknown(component);
+    if (this.FindEvent(component, eventName, handler) is not { } statement)
+      return false;
+
+    this.Remove(statement);
+    return true;
+  }
+
+  private DesignStatement? FindEvent(string component, string eventName, string handler)
+    => this.LiveStatements.FirstOrDefault(s => s.Kind == DesignStatementKind.Event && s.Target == component && s.Member == eventName && s.Handler == handler);
+
+  private void Remove(DesignStatement statement) {
+    if (statement.Original is null)
+      _statements.Remove(statement);
+    else
+      statement.Removed = true;
+  }
+
+  private void CutRangeElement(DesignStatement statement, string name) {
+    var kept = statement.Arguments.Where(a => a != name).ToList();
+    if (kept.Count == 0) {
+      this.Remove(statement);
+      return;
+    }
+
+    statement.Arguments = kept;
+    if (statement.Original is null)
+      return;
+
+    var elements = statement.RangeElements;
+    var keep = new bool[elements.Count];
+    for (var i = 0; i < elements.Count; ++i)
+      keep[i] = kept.Contains(ReferencedName(elements[i].ToString()) ?? string.Empty);
+
+    statement.Edits.Clear();
+    statement.Edits.AddRange(CutEdits(elements, keep));
+  }
+
+  /// <summary>
+  /// The deletions that drop the elements not kept from a separated list, separators included: a run in the
+  /// middle goes up to the next kept element, a run at the end goes from the last kept element on.
+  /// </summary>
+  private static IEnumerable<(Microsoft.CodeAnalysis.Text.TextSpan, string)> CutEdits(IReadOnlyList<Microsoft.CodeAnalysis.SyntaxNode> elements, bool[] keep) {
+    for (var i = 0; i < elements.Count; ++i) {
+      if (keep[i])
+        continue;
+
+      var j = i;
+      while (j + 1 < elements.Count && !keep[j + 1])
+        ++j;
+
+      var span = j + 1 < elements.Count
+        ? Microsoft.CodeAnalysis.Text.TextSpan.FromBounds(elements[i].SpanStart, elements[j + 1].SpanStart)
+        : Microsoft.CodeAnalysis.Text.TextSpan.FromBounds(elements[i - 1].Span.End, elements[j].Span.End);
+      yield return (span, string.Empty);
+      i = j;
+    }
+  }
+
+  /// <summary>The component a reference expression names (<c>this.x</c> or <c>x</c>), unescaped.</summary>
+  private static string? ReferencedName(string code) {
+    var name = code.StartsWith("this.", StringComparison.Ordinal) ? code[5..] : code;
+    name = name.StartsWith('@') ? name[1..] : name;
+    return CodeNames.IsValid(name) ? name : null;
+  }
+
+  private void ThrowIfUnknown(string component, string parameter = "component") {
+    ArgumentNullException.ThrowIfNull(component, parameter);
+    this.ThrowIfErrors();
+    if (this.FindComponent(component) is null)
+      throw new ArgumentException($"There is no component '{component}'.", parameter);
+  }
+
+  private void ThrowIfReadOnly(string component, string property) {
+    if (this.LiveStatements.Any(s => s.Kind == DesignStatementKind.Opaque && s.Target == component && s.Member == property))
+      throw new InvalidOperationException($"'{component}.{property}' is assigned by code the designer cannot model; it is read-only.");
+  }
+
+  private void ThrowIfErrors() {
+    if (this.HasErrors)
+      throw new InvalidOperationException("The document has errors: " + _diagnostics.First(d => d.IsError));
+  }
+
+  /// <summary>A file without <c>InitializeComponent</c> gets the layout pair with its first edit.</summary>
+  private void EnsureSeeded() {
+    if (_seeded || this.HasInitializeComponent)
+      return;
+
+    _seeded = true;
+    this.AddLayoutPair();
+  }
+
+  private void AddLayoutPair() {
+    _statements.Add(new(DesignStatementKind.Layout, RootName, "SuspendLayout") { Renderer = () => $"{this.Access(RootName, "SuspendLayout")}();" });
+    _statements.Add(new(DesignStatementKind.Layout, RootName, "ResumeLayout") {
+      Arguments = ["false"],
+      Renderer = () => $"{this.Access(RootName, "ResumeLayout")}(false);",
+    });
+  }
+
+  private int CreationIndex() {
+    var last = _statements.FindLastIndex(s => !s.Removed && s.Kind is DesignStatementKind.Creation or DesignStatementKind.ContainerCreation);
+    if (last >= 0)
+      return last + 1;
+
+    var suspend = _statements.FindIndex(s => !s.Removed && s.Kind == DesignStatementKind.Layout && s.Member == "SuspendLayout");
+    return Math.Max(suspend, 0);
+  }
+
+  private static bool IsBlockStatement(DesignStatement s, string target)
+    => !s.Removed && s.Target == target && s.Kind switch {
+      DesignStatementKind.Property or DesignStatementKind.Event or DesignStatementKind.ControlsAdd or DesignStatementKind.ControlsAddRange
+        or DesignStatementKind.ItemsAdd or DesignStatementKind.ItemsAddRange => true,
+      DesignStatementKind.Opaque => s.Member is not null,
+      _ => false,
+    };
+
+  /// <summary>
+  /// Inserts a statement at the end of its component's block; a component without one gets a new block,
+  /// with a <c>// name</c> banner, just before the form's block (the form's own goes before the closing
+  /// layout calls).
+  /// </summary>
+  private void InsertInBlock(string target, DesignStatement statement) {
+    var last = _statements.FindLastIndex(s => IsBlockStatement(s, target));
+    if (last >= 0) {
+      _statements.Insert(last + 1, statement);
+      return;
+    }
+
+    statement.Banner = target == RootName ? this.Header.Name : target;
+    var closing = _statements.FindIndex(s => !s.Removed && s.Kind == DesignStatementKind.Layout && s.Member is "ResumeLayout" or "PerformLayout");
+    var index = target == RootName ? closing : _statements.FindIndex(s => IsBlockStatement(s, RootName));
+    if (index < 0)
+      index = target == RootName || closing < 0 ? _statements.Count : closing;
+
+    _statements.Insert(index, statement);
+  }
+
+  /// <summary><c>this.x</c>, or <c>x</c> in a file that does not qualify.</summary>
+  private string Ref(string name) => (_qualify ? "this." : "") + CodeNames.Escape(name);
+
+  /// <summary>A member of a component or of the form (<c>this.x.Text</c>, <c>this.Text</c>).</summary>
+  private string Access(string target, string member)
+    => target == RootName ? (_qualify ? "this." : "") + CodeNames.EscapePath(member) : $"{this.Ref(target)}.{CodeNames.EscapePath(member)}";
+
+  /// <summary>A field of the designed type: parsed (with its declaration) or added by the designer.</summary>
+  private sealed class DesignField(string name, string typeName, VariableDeclaratorSyntax? declarator, FieldDeclarationSyntax? declaration) {
+    public string Name { get; } = name;
+    public string TypeName { get; } = typeName;
+    public VariableDeclaratorSyntax? Declarator { get; } = declarator;
+    public FieldDeclarationSyntax? Declaration { get; } = declaration;
+    public bool Removed { get; set; }
+    public bool IsComponent { get; set; }
+  }
+}
