@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -18,6 +19,7 @@ namespace Hawkynt.NativeForms;
 /// deliberate non-goal of this toolkit: it is a legacy Windows-only shell metaphor with no native
 /// counterpart on GTK or Cocoa — use multiple top-level forms or a <see cref="TabControl"/> instead.
 /// </remarks>
+[DesignerBrowsable(false)]
 public class Form : Control {
   private IWindowPeer? _window;
   private Control? _activeControl;
@@ -261,6 +263,7 @@ public class Form : Control {
   /// shown; a form cannot own itself, directly or through a chain of owners.
   /// </summary>
   /// <exception cref="ArgumentException">The value would make the form own itself.</exception>
+  [DesignerBrowsable(false)]
   public Form? Owner {
     get => field;
     set {
@@ -327,6 +330,7 @@ public class Form : Control {
   /// focuses the control when it can take focus; assigned before the form is shown, it becomes
   /// the initial focus instead of the first control in tab order — the WinForms contract.
   /// </summary>
+  [DesignerBrowsable(false)]
   public Control? ActiveControl {
     get => _activeControl;
     set {

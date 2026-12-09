@@ -1,0 +1,242 @@
+using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
+
+namespace Hawkynt.NativeForms.Design.Tests;
+
+/// <summary>#111: the generated catalog of the toolkit's own controls, as the designer sees it.</summary>
+[TestFixture]
+internal sealed class ToolkitCatalogTests {
+  private static DesignerCatalog Catalog => ToolkitCatalog.Catalog;
+
+  private static DesignerTypeInfo ButtonInfo => Catalog.Find("Button") ?? throw new AssertionException("Button is not catalogued");
+
+  private static DesignerPropertyInfo Property(DesignerTypeInfo type, string name)
+    => type.FindProperty(name) ?? throw new AssertionException($"{type.Name}.{name} is not catalogued");
+
+  // --- Given Button: its properties, defaults and events ------------------------------------------
+
+  [TestCase("Text")]
+  [TestCase("Location")]
+  [TestCase("Size")]
+  [TestCase("Enabled")]
+  [TestCase("Visible")]
+  [TestCase("Anchor")]
+  [TestCase("Dock")]
+  [TestCase("BackColor")]
+  [TestCase("FlatStyle")]
+  [TestCase("TabIndex")]
+  public void Given_Button_When_Listed_Then_ThePropertyIsBrowsable(string name)
+    => Assert.That(ButtonInfo.FindProperty(name), Is.Not.Null);
+
+  [Test]
+  public void Given_Button_When_DefaultsAreRead_Then_TheyAreAFreshButtons() {
+    var fresh = new Button();
+    var info = ButtonInfo;
+    Assert.Multiple(() => {
+      Assert.That(info.GetDefaultValue(Property(info, "Text")), Is.EqualTo(fresh.Text));
+      Assert.That(info.GetDefaultValue(Property(info, "Location")), Is.EqualTo(Point.Empty));
+      Assert.That(info.GetDefaultValue(Property(info, "Size")), Is.EqualTo(fresh.Size));
+      Assert.That(info.GetDefaultValue(Property(info, "Enabled")), Is.EqualTo(true));
+      Assert.That(info.GetDefaultValue(Property(info, "Visible")), Is.EqualTo(true));
+      Assert.That(info.GetDefaultValue(Property(info, "Dock")), Is.EqualTo(DockStyle.None));
+    });
+  }
+
+  [Test]
+  public void Given_Button_When_TypesAreRead_Then_TheyAreThePropertyTypes() {
+    var info = ButtonInfo;
+    Assert.Multiple(() => {
+      Assert.That(Property(info, "Text").PropertyType, Is.EqualTo(typeof(string)));
+      Assert.That(Property(info, "Location").PropertyType, Is.EqualTo(typeof(Point)));
+      Assert.That(Property(info, "Enabled").PropertyType, Is.EqualTo(typeof(bool)));
+      Assert.That(Property(info, "Dock").PropertyType, Is.EqualTo(typeof(DockStyle)));
+    });
+  }
+
+  [Test]
+  public void Given_Button_When_EventsAreListed_Then_ClickIsAnEventHandler() {
+    var click = ButtonInfo.FindEvent("Click");
+    Assert.That(click, Is.Not.Null);
+    Assert.Multiple(() => {
+      Assert.That(click!.HandlerType, Is.EqualTo(typeof(EventHandler)));
+      Assert.That(click.ArgumentsTypeName, Is.EqualTo("System.EventArgs"));
+    });
+  }
+
+  [Test]
+  public void Given_Button_When_TextIsDescribed_Then_TheDescriptionIsTheXmlSummary() {
+    var description = Property(ButtonInfo, "Text").Description;
+    Assert.That(description, Is.Not.Null.And.Not.Empty);
+    Assert.That(description, Does.Not.Contain("<").And.Not.Contain("  "));
+  }
+
+  [Test]
+  public void Given_Button_When_Created_Then_EachCallGivesANewButton() {
+    var a = ButtonInfo.CreateInstance();
+    var b = ButtonInfo.Factory();
+    Assert.Multiple(() => {
+      Assert.That(a, Is.InstanceOf<Button>());
+      Assert.That(b, Is.Not.SameAs(a));
+      Assert.That(ButtonInfo.Type, Is.EqualTo(typeof(Button)));
+      Assert.That(ButtonInfo.FullName, Is.EqualTo("Hawkynt.NativeForms.Button"));
+      Assert.That(ButtonInfo.Category, Is.EqualTo("Controls"));
+      Assert.That(ButtonInfo.IconKey, Is.EqualTo("Button"));
+    });
+  }
+
+  [Test]
+  public void Given_AProperty_When_SetThroughTheCatalog_Then_TheControlChanges() {
+    var button = new Button();
+    var text = Property(ButtonInfo, "Text");
+    text.SetValue(button, "OK");
+    Assert.Multiple(() => {
+      Assert.That(button.Text, Is.EqualTo("OK"));
+      Assert.That(text.GetValue(button), Is.EqualTo("OK"));
+    });
+  }
+
+  // --- Serialization: a default is not written, a change is --------------------------------------
+
+  [Test]
+  public void Given_APropertyAtItsDefault_When_Asked_Then_ItIsNotSerialized()
+    => Assert.That(ButtonInfo.ShouldSerialize(new Button(), Property(ButtonInfo, "Text")), Is.False);
+
+  [Test]
+  public void Given_AChangedProperty_When_Asked_Then_ItIsSerialized() {
+    var button = new Button { Text = "OK", Location = new Point(1, 0), Enabled = false };
+    var info = ButtonInfo;
+    Assert.Multiple(() => {
+      Assert.That(info.ShouldSerialize(button, Property(info, "Text")), Is.True);
+      Assert.That(info.ShouldSerialize(button, Property(info, "Location")), Is.True, "one pixel off the default is a change");
+      Assert.That(info.ShouldSerialize(button, Property(info, "Enabled")), Is.True);
+      Assert.That(info.ShouldSerialize(button, Property(info, "Visible")), Is.False);
+    });
+  }
+
+  [Test]
+  public void Given_APropertyChangedAndRestored_When_Asked_Then_ItIsNotSerialized() {
+    var button = new Button { Text = "OK" };
+    button.Text = new Button().Text;
+    Assert.That(ButtonInfo.ShouldSerialize(button, Property(ButtonInfo, "Text")), Is.False);
+  }
+
+  /// <summary>
+  /// The whole toolbox at once: every type constructs, every property reads, and a fresh instance writes
+  /// nothing. A property whose default depends on the clock or on the instance would fail here.
+  /// </summary>
+  /// <remarks>
+  /// The one known exception is <c>DateTimePicker.Value</c>, which starts at the construction instant, so
+  /// two fresh pickers differ by a few ticks. Windows Forms answers that with a <c>ShouldSerializeValue</c>
+  /// method that remembers whether the value was set; the catalog has no such hook yet (#111, Should).
+  /// </remarks>
+  [Test]
+  public void Given_EveryToolboxType_When_FreshlyCreated_Then_NoPropertyIsSerialized() {
+    var offenders = new List<string>();
+    foreach (var type in Catalog.Types) {
+      var instance = type.CreateInstance();
+      foreach (var property in type.Properties)
+        if (type.ShouldSerialize(instance, property))
+          offenders.Add(type.Name + "." + property.Name);
+    }
+
+    Assert.That(offenders, Is.SubsetOf(new[] { "DateTimePicker.Value" }));
+  }
+
+  // --- What is not in the catalog or the toolbox ---------------------------------------------------
+
+  [TestCase("Control", TestName = "an abstract control is not catalogued")]
+  [TestCase("OwnerDrawnControl", TestName = "the abstract owner-draw base is not catalogued")]
+  [TestCase("Component", TestName = "the abstract component base is not catalogued")]
+  [TestCase("DockStyle", TestName = "an enum is not a component")]
+  [TestCase("Missing", TestName = "an unknown name finds nothing")]
+  public void Given_ATypeTheDesignerCannotPlace_When_Found_Then_ItIsAbsent(string name)
+    => Assert.That(Catalog.Find(name), Is.Null);
+
+  [Test]
+  public void Given_Form_When_TheToolboxIsListed_Then_ItIsCataloguedButNotOffered() {
+    var form = Catalog.Find("Form");
+    Assert.That(form, Is.Not.Null, "the root of a design needs its properties");
+    Assert.Multiple(() => {
+      Assert.That(form!.IsToolboxItem, Is.False);
+      Assert.That(Catalog.Toolbox, Does.Not.Contain(form));
+      Assert.That(Catalog.Toolbox, Does.Contain(ButtonInfo));
+    });
+  }
+
+  [Test]
+  public void Given_Components_When_Listed_Then_TheyAreInTheComponentsCategory() {
+    var timer = Catalog.Find("Timer");
+    Assert.That(timer, Is.Not.Null);
+    Assert.Multiple(() => {
+      Assert.That(timer!.Category, Is.EqualTo("Components"));
+      Assert.That(timer.FindProperty("Interval"), Is.Not.Null);
+      Assert.That(timer.FindEvent("Tick"), Is.Not.Null);
+    });
+  }
+
+  [TestCase("Button", "Bounds", TestName = "a geometry alias hidden by [DesignerBrowsable(false)]")]
+  [TestCase("Button", "Width", TestName = "Width is hidden in favour of Size")]
+  [TestCase("Form", "Owner", TestName = "a run-time relation hidden by [DesignerBrowsable(false)]")]
+  [TestCase("Button", "Controls", TestName = "a read-only property cannot be written")]
+  [TestCase("Button", "Handle", TestName = "a run-time handle is read-only")]
+  [TestCase("DataGridView", "RowHiddenSelector", TestName = "a delegate is code, not a value")]
+  public void Given_AMemberTheDesignerCannotWrite_When_Listed_Then_ItIsAbsent(string type, string property)
+    => Assert.That(Catalog.Find(type)!.FindProperty(property), Is.Null);
+
+  // --- Lookups -------------------------------------------------------------------------------------
+
+  [TestCase("Button")]
+  [TestCase("Hawkynt.NativeForms.Button")]
+  [TestCase("global::Hawkynt.NativeForms.Button")]
+  public void Given_ATypeName_When_Found_Then_ItResolvesToButton(string name)
+    => Assert.That(Catalog.Find(name), Is.SameAs(ButtonInfo));
+
+  [TestCase("DockStyle", true)]
+  [TestCase("Hawkynt.NativeForms.DockStyle", true)]
+  [TestCase("global::Hawkynt.NativeForms.AnchorStyles", true)]
+  [TestCase("ContentAlignment", true, TestName = "an enum of a property in another namespace")]
+  [TestCase("AccordionExpandMode", true, TestName = "an enum the old hand-kept list did not know")]
+  [TestCase("CloseReason", true, TestName = "a public enum no designable property uses")]
+  [TestCase("DayOfWeek", true, TestName = "a BCL enum a property uses")]
+  [TestCase("Strings", false, TestName = "a class is not an enum")]
+  [TestCase("Button", false, TestName = "a control is not an enum")]
+  [TestCase("ImeMode", false, TestName = "a Windows Forms enum the toolkit does not have")]
+  [TestCase("dockstyle", false, TestName = "the match is case sensitive")]
+  [TestCase("", false)]
+  public void Given_AName_When_AskedIfItIsAnEnum_Then_TheCatalogAnswers(string name, bool expected)
+    => Assert.That(ToolkitCatalog.IsEnumType(name), Is.EqualTo(expected));
+
+  // --- The code model asks the catalog -------------------------------------------------------------
+
+  [TestCase("DockStyle.Fill", DesignValueKind.Enum)]
+  [TestCase("AccordionExpandMode.Single", DesignValueKind.Enum)]
+  [TestCase("Strings.Ok", null)]
+  public void Given_NoEnumCallback_When_AValueIsParsed_Then_TheCatalogClassifiesIt(string code, DesignValueKind? kind) {
+    if (kind is { } k)
+      Assert.That(DesignValue.Parse(code).Kind, Is.EqualTo(k));
+    else
+      Assert.That(() => DesignValue.Parse(code), Throws.ArgumentException);
+  }
+
+  [Test]
+  public void Given_NoEnumCallback_When_ADocumentIsParsed_Then_ACatalogEnumIsAReadableValue() {
+    var doc = DesignDocument.Parse("""
+      partial class F {
+        private Accordion accordion1;
+        private Label label1;
+        private void InitializeComponent() {
+          this.accordion1 = new Accordion();
+          this.label1 = new Label();
+          this.accordion1.ExpandMode = AccordionExpandMode.Single;
+          this.label1.Text = Strings.Ok;
+        }
+      }
+      """);
+
+    var statements = doc.Statements;
+    Assert.Multiple(() => {
+      Assert.That(statements.Single(s => s.Member == "ExpandMode").Kind, Is.EqualTo(DesignStatementKind.Property));
+      Assert.That(statements.Single(s => s.Member == "Text").Kind, Is.EqualTo(DesignStatementKind.Opaque));
+    });
+  }
+}

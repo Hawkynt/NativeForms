@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
@@ -218,6 +219,7 @@ public class CalendarView : OwnerDrawnControl {
   /// <summary>The instant the "now" line and the today highlight read. Defaults to
   /// <see cref="DateTime.Now"/>; settable, like <see cref="MonthCalendar.TodayDate"/>, so long-running
   /// views and tests stay deterministic.</summary>
+  [DesignerBrowsable(false)]
   public DateTime Now {
     get => _now ?? DateTime.Now;
     set {

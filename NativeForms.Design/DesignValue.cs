@@ -79,14 +79,14 @@ public sealed record DesignValue(DesignValueKind Kind, string Code) {
   /// <exception cref="ArgumentException">The text is not a single expression of the readable subset.</exception>
   /// <param name="code">The expression.</param>
   /// <param name="isEnumType">Tells enum types from other types by simple name (<c>DockStyle</c> yes, <c>Strings</c> no);
-  /// <see langword="null"/> uses the toolkit's known enums until the design-time catalog provides them.</param>
+  /// <see langword="null"/> asks the generated <see cref="ToolkitCatalog"/>.</param>
   public static DesignValue Parse(string code, Func<string, bool>? isEnumType = null) {
     ArgumentNullException.ThrowIfNull(code);
     var expression = SyntaxFactory.ParseExpression(code);
     if (expression.ContainsDiagnostics || expression.FullSpan.Length != code.Length)
       throw new ArgumentException($"'{code}' is not a C# expression.", nameof(code));
 
-    return Classify(expression, new(static _ => false, isEnumType ?? KnownEnums.Contains))
+    return Classify(expression, new(static _ => false, isEnumType ?? ToolkitCatalog.IsEnumType))
       ?? throw new ArgumentException($"'{code}' is outside the readable subset; the designer cannot model it.", nameof(code));
   }
 
@@ -175,22 +175,3 @@ public sealed record DesignValue(DesignValueKind Kind, string Code) {
 
 /// <summary>Which simple names are components and which are enum types, for classifying a value.</summary>
 internal readonly record struct ValueScope(Func<string, bool> IsComponent, Func<string, bool> IsEnumType);
-
-/// <summary>
-/// The enum types of the toolkit and the common Windows Forms ones, by simple name: the default answer to
-/// "is this an enum?" until the generated design-time catalog (#111) supplies the real member knowledge.
-/// </summary>
-internal static class KnownEnums {
-  private static readonly HashSet<string> _Names = [
-    "AccessibleRole", "AnchorStyles", "Appearance", "AutoCompleteMode", "AutoScaleMode", "AutoSizeMode", "BorderStyle",
-    "CharacterCasing", "CheckState", "ComboBoxStyle", "ContentAlignment", "DataGridViewAutoSizeColumnMode",
-    "DataGridViewColumnSortMode", "DataGridViewEditMode", "DateTimePickerFormat", "DialogResult", "DockStyle",
-    "FixedPanel", "FlatStyle", "FlowDirection", "FontStyle", "FormBorderStyle", "FormStartPosition", "FormWindowState",
-    "GraphicsUnit", "HorizontalAlignment", "ImageLayout", "ImeMode", "Keys", "LeftRightAlignment", "ListViewView",
-    "Orientation", "PictureBoxSizeMode", "ProgressBarStyle", "RightToLeft", "ScrollBars", "SelectionMode", "SizeGripStyle",
-    "SizeType", "SortOrder", "TabAlignment", "TabAppearance", "TextImageRelation", "TickStyle", "ToolStripItemDisplayStyle",
-    "View",
-  ];
-
-  public static bool Contains(string name) => _Names.Contains(name);
-}
