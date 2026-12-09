@@ -18,4 +18,23 @@
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Design.Tests" />
   </ItemGroup>
 
+  <!-- The toolkit itself, and the generator that turns [GenerateDesignerCatalog] (ToolkitCatalog.cs) into
+       its design-time catalog: factories, properties and events as delegates, no reflection. -->
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+    <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- The compiler does not load a referenced assembly's XML documentation, so the catalog's property
+       descriptions would be empty. Hand the toolkit's documentation file to the generator instead. It
+       exists only once the toolkit is built, hence a target rather than a static item. -->
+  <Target Name="_AddToolkitDocumentation" AfterTargets="ResolveAssemblyReferences" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <_ToolkitDocumentation Include="%(ReferencePath.RootDir)%(ReferencePath.Directory)%(ReferencePath.Filename).xml"
+                             Condition="'%(ReferencePath.Filename)' == 'Hawkynt.NativeForms'" />
+      <AdditionalFiles Include="@(_ToolkitDocumentation)" Condition="Exists('%(_ToolkitDocumentation.Identity)')" />
+    </ItemGroup>
+  </Target>
+
 </Project>

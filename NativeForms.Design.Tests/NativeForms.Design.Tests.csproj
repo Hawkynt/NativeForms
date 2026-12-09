@@ -19,6 +19,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\NativeForms.Design\NativeForms.Design.csproj" />
+    <!-- As a library, not an analyzer: DesignerCatalogGeneratorTests drives the generator in-process over
+         small sample compilations (the cases the toolkit itself does not contain). -->
+    <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj" />
   </ItemGroup>
 
 </Project>

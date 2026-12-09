@@ -1929,9 +1929,36 @@ constructors work. The details are in [`designer.md`](designer.md).
       `partial void OnComponentsInitialized()`) move to `MyForm.cs`, with a partial of the identical
       header created when missing, and a save report.
 
-### 17.2 Later parts
+### 17.2 Design-time catalog (`NativeForms.Generators`, #111)
 
-- [ ] Design-time catalog, source-generated (#111).
+- [x] `[GenerateDesignerCatalog]` on a `partial` class opts in and gives it a generated `DesignerCatalog`
+      (own assembly, or the assemblies of the `typeof` arguments). Nothing is generated without it, and
+      the model types are trimmed when unused, so apps that do not use the designer pay nothing.
+- [x] Lists every public, non-abstract, non-generic `Control`/`Component` with a public parameterless
+      constructor: name, toolbox category, icon key, factory. Internal, abstract, generic and
+      argument-only types are absent; `[DesignerBrowsable(false)]` types (`Form`) are catalogued but not
+      in the toolbox.
+- [x] Browsable properties (name, type, getter/setter delegates, category, XML-doc description,
+      default) and events (name, delegate type, event-arguments type). Read-only, `init`, static,
+      indexer, delegate-typed and `[DesignerBrowsable(false)]` members are absent; the most derived
+      declaration decides; overrides inherit attributes.
+- [x] `ShouldSerialize` semantics: a property is written when it differs from its default, the
+      `[DesignerDefault]` value or a fresh instance's. A fresh instance of every toolbox type writes
+      nothing (except the clock-derived `DateTimePicker.Value`).
+- [x] `[DesignerBrowsable]`, `[DesignerCategory]`, `[DesignerDefault]` in
+      `Hawkynt.NativeForms.ComponentModel`; `NFG010` (unusable target) and `NFG011` (default of the
+      wrong type) diagnostics.
+- [x] Third-party catalogs merge with `DesignerCatalog.Combine`; descriptions of referenced assemblies
+      come from their XML documentation file passed as `AdditionalFiles`.
+- [x] The code model's enum test (`DockStyle.Fill` versus `Strings.Ok`) asks the generated
+      `ToolkitCatalog` instead of a hand-kept list.
+- [x] No reflection: the generated code is checked for `System.Reflection`, `Activator`, `GetType` and
+      `TypeDescriptor` use.
+- [ ] `ShouldSerializeX()` method convention for defaults that are not constants (Should).
+- [ ] `[DesignerIcon]` toolbox icon key (Could; the simple type name for now).
+
+### 17.3 Later parts
+
 - [ ] Design surface (#112).
 - [ ] Property grid, events and handler stubs, outline (#113).
 - [ ] Designer app, dotnet tool, IDE launch, item template (#114).

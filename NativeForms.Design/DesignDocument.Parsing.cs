@@ -13,7 +13,7 @@ public sealed partial class DesignDocument {
   private ClassDeclarationSyntax? _class;
   private MethodDeclarationSyntax? _method;
   private bool _qualify = true;
-  private Func<string, bool> _isEnumType = KnownEnums.Contains;
+  private Func<string, bool> _isEnumType = ToolkitCatalog.IsEnumType;
 
   private DesignDocument(string text, string newLine, bool isNew) {
     _text = text;
@@ -24,12 +24,12 @@ public sealed partial class DesignDocument {
   /// <summary>Reads a <c>.Designer.cs</c>. Malformed input yields <see cref="Diagnostics"/>, never an exception.</summary>
   /// <param name="text">The file's text.</param>
   /// <param name="isEnumType">Tells enum types from other types by simple name, so <c>DockStyle.Fill</c> is a value
-  /// and <c>Strings.Ok</c> is opaque; <see langword="null"/> uses the toolkit's known enums.</param>
+  /// and <c>Strings.Ok</c> is opaque; <see langword="null"/> asks the generated <see cref="ToolkitCatalog"/>.</param>
   /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
   public static DesignDocument Parse(string text, Func<string, bool>? isEnumType = null) {
     ArgumentNullException.ThrowIfNull(text);
     var newLine = text.IndexOf('\n') is var lf and > 0 && text[lf - 1] == '\r' ? "\r\n" : "\n";
-    var doc = new DesignDocument(text, newLine, isNew: false) { _isEnumType = isEnumType ?? KnownEnums.Contains };
+    var doc = new DesignDocument(text, newLine, isNew: false) { _isEnumType = isEnumType ?? ToolkitCatalog.IsEnumType };
     doc.Read();
     return doc;
   }

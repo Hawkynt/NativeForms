@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
@@ -136,6 +137,7 @@ public abstract class Control {
   protected virtual Size DefaultSize => Size.Empty;
 
   /// <summary>Position and size relative to the parent's client area, in pixels.</summary>
+  [DesignerBrowsable(false)]
   public Rectangle Bounds {
     get => _bounds;
     set {
@@ -169,24 +171,28 @@ public abstract class Control {
   }
 
   /// <summary>The x-coordinate of the left edge.</summary>
+  [DesignerBrowsable(false)]
   public int Left {
     get => this.Bounds.X;
     set => this.Location = new(value, this.Bounds.Y);
   }
 
   /// <summary>The y-coordinate of the top edge.</summary>
+  [DesignerBrowsable(false)]
   public int Top {
     get => this.Bounds.Y;
     set => this.Location = new(this.Bounds.X, value);
   }
 
   /// <summary>The width in pixels.</summary>
+  [DesignerBrowsable(false)]
   public int Width {
     get => this.Bounds.Width;
     set => this.Size = new(value, this.Bounds.Height);
   }
 
   /// <summary>The height in pixels.</summary>
+  [DesignerBrowsable(false)]
   public int Height {
     get => this.Bounds.Height;
     set => this.Size = new(this.Bounds.Width, value);
