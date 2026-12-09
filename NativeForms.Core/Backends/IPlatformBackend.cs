@@ -104,6 +104,19 @@ public interface IPlatformBackend {
   /// <summary>Creates a native hyperlink peer, or <see langword="null"/> to decline (PRD §12).</summary>
   ILinkLabelPeer? CreateLinkLabel() => null;
 
+  /// <summary>
+  /// Whether this backend can host a browser engine right now — the engine library is present and its
+  /// runtime installed. Cheap enough to ask before creating a <see cref="WebView"/>; defaults to
+  /// <see langword="false"/>, so a backend without an engine needs no code to report that.
+  /// </summary>
+  bool IsWebViewAvailable => false;
+
+  /// <summary>
+  /// Creates a browser-engine peer, or <see langword="null"/> when there is no engine — the default. A
+  /// <see langword="null"/> makes the <see cref="WebView"/> realize as its themed placeholder.
+  /// </summary>
+  IWebViewPeer? CreateWebView() => null;
+
   /// <summary>Creates a hidden light-dismiss popup surface peer (drop-downs, menus, tooltips).</summary>
   /// <param name="owner">
   /// The top-level window the surface belongs to, or <see langword="null"/> when none is known.
