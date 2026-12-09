@@ -25,10 +25,13 @@ public enum InfoBarSeverity {
 /// <see cref="Closed"/> fires when the user dismisses it, <see cref="ActionClicked"/> when the link is hit.
 /// </summary>
 public class InfoBar : OwnerDrawnControl {
+  // 96-dpi design lengths, scaled through LogicalToDevice wherever they are used.
   private const int _Stripe = 4;
   private const int _IconZone = 30;
   private const int _CloseZone = 26;
   private const int _Pad = 8;
+  private const int _Icon = 16;
+  private const int _CloseGlyph = 8;
 
   /// <summary>The bar's tone. Setting it repaints.</summary>
   public InfoBarSeverity Severity {
@@ -90,25 +93,52 @@ public class InfoBar : OwnerDrawnControl {
     _ => this.Theme.Accent,
   };
 
-  private Rectangle CloseRect => new(this.Width - _CloseZone, 0, _CloseZone, this.Height);
-  private int ActionWidth => this.ActionText.Length == 0 ? 0 : (this.ActionText.Length * 7) + (2 * _Pad);
-  private Rectangle ActionRect => new(this.Width - (this.ShowCloseButton ? _CloseZone : _Pad) - this.ActionWidth, 0, this.ActionWidth, this.Height);
+  private Rectangle CloseRect {
+    get {
+      var zone = this.LogicalToDevice(_CloseZone);
+      return new(this.Width - zone, 0, zone, this.Height);
+    }
+  }
+
+  /// <summary>The action link's measured text width plus a scaled pad on either side; zero without
+  /// action text. The backend measures in device pixels at its DPI scale, so this follows it.</summary>
+  private int ActionWidth {
+    get {
+      var text = this.ActionText;
+      if (text.Length == 0)
+        return 0;
+
+      var measured = this.Backend is { } backend ? backend.MeasureText(text, this.Theme.DefaultFont).Width : text.Length * 7;
+      return measured + (2 * this.LogicalToDevice(_Pad));
+    }
+  }
+
+  private Rectangle ActionRect {
+    get {
+      var width = this.ActionWidth;
+      var right = this.Width - this.LogicalToDevice(this.ShowCloseButton ? _CloseZone : _Pad);
+      return new(right - width, 0, width, this.Height);
+    }
+  }
 
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
     var accent = this.SeverityColor;
+    var stripe = this.LogicalToDevice(_Stripe);
+    var pad = this.LogicalToDevice(_Pad);
+    var iconSize = this.LogicalToDevice(_Icon);
 
     // A light tint of the severity colour over the control background, plus a full frame and stripe.
     var tint = Blend(accent, theme.ControlBackground, 0.14);
     g.FillRectangle(this.Fade(tint), new Rectangle(0, 0, this.Width, this.Height));
-    g.FillRectangle(this.Fade(accent), new Rectangle(0, 0, _Stripe, this.Height));
+    g.FillRectangle(this.Fade(accent), new Rectangle(0, 0, stripe, this.Height));
     g.DrawRectangle(this.Fade(theme.Border), new Rectangle(0, 0, this.Width - 1, this.Height - 1));
 
     // The severity icon: a filled disc with a white glyph.
     var mid = this.Height / 2;
-    var disc = new Rectangle(_Stripe + _Pad, mid - 8, 16, 16);
+    var disc = new Rectangle(stripe + pad, mid - (iconSize / 2), iconSize, iconSize);
     g.FillEllipse(this.Fade(accent), disc);
     g.DrawText(this.Severity switch {
       InfoBarSeverity.Success => "✓",
@@ -117,25 +147,27 @@ public class InfoBar : OwnerDrawnControl {
       _ => "i",
     }, theme.DefaultFont, this.Fade(Color.White), disc, ContentAlignment.MiddleCenter);
 
-    var textLeft = _Stripe + _IconZone + _Pad;
-    var textRight = (this.ActionText.Length > 0 ? this.ActionRect.X : this.ShowCloseButton ? this.CloseRect.X : this.Width) - _Pad;
+    var actionRect = this.ActionRect;
+    var textLeft = stripe + this.LogicalToDevice(_IconZone) + pad;
+    var textRight = (this.ActionText.Length > 0 ? actionRect.X : this.ShowCloseButton ? this.CloseRect.X : this.Width) - pad;
     var textRect = new Rectangle(textLeft, 0, Math.Max(0, textRight - textLeft), this.Height);
 
     if (this.Title.Length > 0) {
       var titleWidth = g.MeasureText(this.Title, theme.DefaultFont).Width;
       g.DrawText(this.Title, theme.DefaultFont, this.Fade(theme.ControlText), textRect, ContentAlignment.MiddleLeft);
-      textRect = new Rectangle(textRect.X + titleWidth + _Pad, textRect.Y, Math.Max(0, textRect.Width - titleWidth - _Pad), textRect.Height);
+      textRect = new Rectangle(textRect.X + titleWidth + pad, textRect.Y, Math.Max(0, textRect.Width - titleWidth - pad), textRect.Height);
     }
 
     if (this.Message.Length > 0)
       g.DrawText(this.Message, theme.DefaultFont, this.Fade(theme.ControlText), textRect, ContentAlignment.MiddleLeft);
 
     if (this.ActionText.Length > 0)
-      g.DrawText(this.ActionText, theme.DefaultFont, this.Fade(theme.Accent), this.ActionRect, ContentAlignment.MiddleCenter);
+      g.DrawText(this.ActionText, theme.DefaultFont, this.Fade(theme.Accent), actionRect, ContentAlignment.MiddleCenter);
 
     if (this.ShowCloseButton) {
       var c = this.CloseRect;
-      var box = new Rectangle(c.X + ((c.Width - 8) / 2), mid - 4, 8, 8);
+      var glyph = this.LogicalToDevice(_CloseGlyph);
+      var box = new Rectangle(c.X + ((c.Width - glyph) / 2), mid - (glyph / 2), glyph, glyph);
       g.DrawLine(this.Fade(theme.ControlText), box.Left, box.Top, box.Right, box.Bottom);
       g.DrawLine(this.Fade(theme.ControlText), box.Left, box.Bottom, box.Right, box.Top);
     }

@@ -903,6 +903,10 @@ strategy (may differ per platform; note exceptions inline).
         a custom control scale pixel state of its own. The default stays `None`, so an app that already
         sized everything from measured fonts keeps its pixels. The gallery opts in with `Dpi` at 96×96
         and lays out correctly at 150 %. Pinned by `AutoScaleTests` and `Win32DpiAwarenessTests`.
+  - [x] **Owner-drawn layout scales with `GetDpiScale`.** Lengths designed at 96 dpi go through
+        `LogicalToDevice`, and text widths come from `MeasureText`, which already answers in device
+        pixels. `InfoBar` (#123): the action area is the measured text plus scaled padding, and the
+        stripe, icon and close zone scale. Pinned by `InfoBarDpiTests`.
   - [ ] Rescale an auto-scaled form when `WM_DPICHANGED` moves it to a display of another scale (the
         theme already re-measures; authored bounds do not yet).
   - [ ] macOS backing-scale (`CocoaBackend.GetDpiScale` reads `backingScaleFactor` through the real
