@@ -42,7 +42,8 @@ widget · `owner` = we draw it ourselves in the native theme.
 ### Non-goals
 - Binary/ABI compatibility with real WinForms (drop-in DLL replacement).
 - The full `System.Drawing.Common` GDI+ surface. We define our own minimal drawing abstraction.
-- WinForms Designer (`.resx`/`.Designer.cs` codegen) — may come later, not a v1 concern.
+- `.resx` resources and a designer hosted inside Visual Studio. The standalone designer, which reads
+  and writes `.Designer.cs`, is in scope: see §17 (epic #115).
 - Web/mobile targets.
 
 ---
@@ -58,6 +59,7 @@ Hawkynt.NativeForms.Backends.Windows   (Win32/user32/comctl32/uxtheme via [Libra
 Hawkynt.NativeForms.Backends.Gtk       (GTK 3 via [LibraryImport])                          SHIPPING
 Hawkynt.NativeForms.Backends.MacOS     (Cocoa/AppKit via objc_msgSend)                      UNDER CONSTRUCTION
 Hawkynt.NativeForms.Generators         (Roslyn generator, packed as an analyzer in Core)     SHIPPING
+Hawkynt.NativeForms.Design             (tool side: .Designer.cs code model, Roslyn)          UNDER CONSTRUCTION
 ```
 
 - **Core** never calls a native API. It creates **peers** through `IPlatformBackend` and drives the
@@ -1875,3 +1877,42 @@ populator.
       is never published.
 - [x] [`datagridview.md`](controls/datagridview.md) and [`propertygrid.md`](controls/propertygrid.md)
       document the shared vocabulary, with a porting table from the reference library's names.
+
+---
+
+## 17. Visual designer (epic #115)
+
+A standalone, cross-platform designer built with NativeForms. `MyForm.Designer.cs` is the single
+source of truth. The designer never constructs the user's type: it parses `InitializeComponent` and
+replays it onto the toolkit base, so generic forms and forms with private or parametrized
+constructors work. The details are in [`designer.md`](designer.md).
+
+### 17.1 Code model (`NativeForms.Design`, #110)
+
+- [x] Own project, tool side only (Roslyn). Core and apps never reference it, so it is outside the
+      AOT graph.
+- [x] Parses `InitializeComponent` into a design document: creations, the property subset (literals,
+      enums with `|` and casts, colours, `Point/Size/Rectangle/Padding/Font`, `null`, component
+      references), event wiring (method group or `new EventHandler(this.H)`),
+      `Controls`/`Items` `Add`/`AddRange`, `components.Add`, layout calls.
+- [x] Statements outside the subset are kept verbatim and in place: `Opaque` when they touch a
+      component (read-only in the designer), `Foreign` otherwise.
+- [x] Type header copied verbatim (type parameters, constraints, modifiers, attributes, nesting); root
+      type mapped to `Form`/`UserControl`; the user's type is never instantiated.
+- [x] Malformed input gives diagnostics with line and column instead of throwing, and blocks saving.
+- [x] Incremental writer: byte-identical for an unedited file (LF, CRLF, BOM, hand formatting); a
+      property change touches only its value; an added control inserts only its creation, block,
+      `Controls.Add` and field; removals delete only their own lines (an `AddRange` element is cut).
+- [x] Canonical writer for new files and for a missing `InitializeComponent`.
+- [x] Boundaries: empty and missing `InitializeComponent`, containers 5 deep, 500 controls, Unicode
+      names, verbatim identifiers (`@class`).
+- [ ] Relocation on save: foreign members, a customized `Dispose`, and `Foreign` statements (into
+      `partial void OnComponentsInitialized()`) move to `MyForm.cs`, with a partial of the identical
+      header created when missing, and a save report.
+
+### 17.2 Later parts
+
+- [ ] Design-time catalog, source-generated (#111).
+- [ ] Design surface (#112).
+- [ ] Property grid, events and handler stubs, outline (#113).
+- [ ] Designer app, dotnet tool, IDE launch, item template (#114).
