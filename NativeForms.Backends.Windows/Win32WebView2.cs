@@ -30,6 +30,10 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// </para>
 /// </remarks>
 internal static unsafe class Win32WebView2 {
+  /// <summary><c>RPC_E_CHANGED_MODE</c>: the thread is a multithreaded apartment, which WebView2 cannot run in.
+  /// Reported as the failure's native status so a host can tell "no runtime" from "wrong thread".</summary>
+  private const int _RpcChangedMode = unchecked((int)0x80010106);
+
   /// <summary>Whether an entry point was found: 0 not yet looked, 1 yes, -1 no.</summary>
   private static int _probe;
 
@@ -141,7 +145,9 @@ internal static unsafe class Win32WebView2 {
 
     _creating = true;
     if (!Win32Ole.EnsureInitialized()) {
-      Complete(NativeMethods.E_UNEXPECTED, 0);
+      System.Diagnostics.Trace.WriteLine(
+          "NativeForms: WebView2 needs a single-threaded apartment; add [STAThread] to Main. Until then every WebView shows its placeholder.");
+      Complete(_RpcChangedMode, 0);
       return;
     }
 
