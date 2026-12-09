@@ -412,6 +412,9 @@ strategy (may differ per platform; note exceptions inline).
       `DockContent.Show()` returns a hidden pane to the place it was docked before (#60).
       `DockToEdge` joins the group already on that edge, also after `LoadLayout` (which derives each
       docked pane's edge from the tree), and `DockBeside`/`DockAsTab` dock relative to another pane (#61).
+      A float window dragged by its caption over the panel raises the guides and docks when released on
+      a button; anywhere else it only moves (Win32, through `Form.ResizeBegin`/`ResizeEnd`; GTK/macOS
+      do not announce the drag) (#59).
       Empty manager ≈544 B, empty
       pane ≈368 B, populated repaint 0 B/frame
 - [~] `FlowLayoutPanel` (all four `FlowDirection`s, `WrapContents`, `Control.Margin`,

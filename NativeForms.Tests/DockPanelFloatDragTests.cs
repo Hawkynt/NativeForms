@@ -1,0 +1,184 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Tests.Fakes;
+
+namespace Hawkynt.NativeForms.Tests;
+
+/// <summary>
+/// Moving panes between the panel and floating windows with the mouse: a floating window dragged over the
+/// panel raises the dock guides and docks where it is released on one (#59).
+/// </summary>
+[TestFixture]
+[NonParallelizable]
+internal sealed class DockPanelFloatDragTests {
+  private static DockContent Pane(string name) => new(name) { Name = name };
+
+  private sealed record Scene(DockPanel Dock, HeadlessBackend Backend, HeadlessCanvasPeer Canvas);
+
+  /// <summary>Runs <paramref name="scenario"/> inside a running loop: the panel fills a 600×400 form whose
+  /// client origin sits at (1000, 500) on the fake screen.</summary>
+  private static void InLoop(Action<Scene> scenario, params (DockContent Pane, DockState State, DockEdge Edge)[] panes) {
+    var backend = new HeadlessBackend();
+    var form = new Form { Bounds = new(1000, 500, 600, 400) };
+    var dock = new DockPanel { Bounds = new(0, 0, 600, 400) };
+    form.Controls.Add(dock);
+    Exception? failure = null;
+    backend.RunAction = () => {
+      try {
+        ((HeadlessWindowPeer)form.WindowPeer!).ScreenOrigin = new(1000, 500);
+        foreach (var (pane, state, edge) in panes)
+          dock.Add(pane, state, edge);
+        scenario(new(dock, backend, (HeadlessCanvasPeer)dock.Peer!));
+      } catch (Exception ex) {
+        failure = ex;
+      }
+    };
+
+    Application.Run(form, backend);
+    if (failure is not null)
+      throw new AssertionException("scenario failed: " + failure);
+  }
+
+  private static bool OverlayShown(DockPanel dock) => dock.Controls.OfType<DockDragOverlay>().Any();
+
+  private static Point Center(Rectangle r) => new(r.X + (r.Width / 2), r.Y + (r.Height / 2));
+
+  // --- #59: dock-back guides for a floating window ---------------------------------------------------
+
+  /// <summary>The user grabs the float window's caption and drags it so the pointer ends at
+  /// <paramref name="clientPoint"/> of the panel.</summary>
+  private static (Form Window, HeadlessWindowPeer Peer) DragFloatWindowTo(Scene scene, DockContent floating, Point clientPoint) {
+    var window = (Form)floating.Parent!;
+    var peer = (HeadlessWindowPeer)window.WindowPeer!;
+    peer.FireMoveSizeStarted();
+    scene.Backend.CursorPosition = scene.Dock.PointToScreen(clientPoint);
+    var b = window.Bounds;
+    peer.FireBoundsChanged(new(scene.Backend.CursorPosition!.Value.X - 20, scene.Backend.CursorPosition.Value.Y - 10, b.Width, b.Height));
+    return (window, peer);
+  }
+
+  [Test]
+  public void Given_a_floating_pane_when_its_window_is_dragged_over_the_panel_then_the_guides_appear() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      tool.Float();
+
+      DragFloatWindowTo(scene, tool, new(300, 200));
+
+      Assert.That(OverlayShown(scene.Dock), Is.True);
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Given_the_guides_when_the_window_is_released_on_the_centre_guide_then_the_pane_docks_as_a_tab_there() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      tool.Float();
+      var documents = scene.Dock.GroupOf(doc)!;
+
+      var (_, peer) = DragFloatWindowTo(scene, tool, Center(documents.Bounds));
+      peer.FireMoveSizeEnded();
+
+      Assert.Multiple(() => {
+        Assert.That(tool.DockState, Is.EqualTo(DockState.Document));
+        Assert.That(scene.Dock.GroupOf(tool), Is.SameAs(scene.Dock.GroupOf(doc)));
+        Assert.That(scene.Dock.FloatingWindowCount, Is.Zero);
+        Assert.That(tool.Parent, Is.SameAs(scene.Dock));
+        Assert.That(OverlayShown(scene.Dock), Is.False, "the overlay is torn down on the drop");
+      });
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Released_on_the_panels_left_guide_the_pane_docks_to_the_left_edge() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      tool.Float();
+
+      var (_, peer) = DragFloatWindowTo(scene, tool, new(DockPanel.PanelGuideInset + 4, 200));
+      peer.FireMoveSizeEnded();
+
+      Assert.That(tool.DockState, Is.EqualTo(DockState.Docked));
+      Assert.That(tool.DockEdge, Is.EqualTo(DockEdge.Left));
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Released_over_the_panel_but_off_every_guide_the_window_just_moves() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      tool.Float();
+      var documents = scene.Dock.GroupOf(doc)!;
+
+      // Well inside the document area, away from the diamond in its middle and the panel-edge guides.
+      var (window, peer) = DragFloatWindowTo(scene, tool, new(documents.Bounds.X + 80, documents.Bounds.Y + 60));
+      peer.FireMoveSizeEnded();
+
+      Assert.Multiple(() => {
+        Assert.That(tool.DockState, Is.EqualTo(DockState.Floating));
+        Assert.That(tool.Parent, Is.SameAs(window));
+        Assert.That(OverlayShown(scene.Dock), Is.False);
+      });
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Dragged_outside_the_panel_the_guides_go_away_and_the_release_docks_nothing() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      tool.Float();
+      var (window, peer) = DragFloatWindowTo(scene, tool, new(300, 200));
+      Assert.That(OverlayShown(scene.Dock), Is.True);
+
+      scene.Backend.CursorPosition = scene.Dock.PointToScreen(new(-200, 200));
+      peer.FireBoundsChanged(new(window.Left - 500, window.Top, window.Width, window.Height));
+      Assert.That(OverlayShown(scene.Dock), Is.False);
+      peer.FireMoveSizeEnded();
+
+      Assert.That(tool.DockState, Is.EqualTo(DockState.Floating));
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Resizing_a_floating_window_over_the_panel_raises_no_guides() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      tool.Float();
+      var window = (Form)tool.Parent!;
+      var peer = (HeadlessWindowPeer)window.WindowPeer!;
+      var documents = scene.Dock.GroupOf(doc)!;
+      peer.FireMoveSizeStarted();
+      scene.Backend.CursorPosition = scene.Dock.PointToScreen(Center(documents.Bounds));
+
+      // Dragging the left border moves the window's left edge and changes its size.
+      peer.FireBoundsChanged(new(window.Left - 30, window.Top, window.Width + 30, window.Height));
+      peer.FireMoveSizeEnded();
+
+      Assert.That(OverlayShown(scene.Dock), Is.False);
+      Assert.That(tool.DockState, Is.EqualTo(DockState.Floating));
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Without_a_cursor_position_the_guides_stay_hidden() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      tool.Float();
+      var window = (Form)tool.Parent!;
+      var peer = (HeadlessWindowPeer)window.WindowPeer!;
+      scene.Backend.CursorPosition = null;
+      peer.FireMoveSizeStarted();
+      peer.FireBoundsChanged(new(window.Left + 5, window.Top, window.Width, window.Height));
+      peer.FireMoveSizeEnded();
+
+      Assert.That(OverlayShown(scene.Dock), Is.False);
+      Assert.That(tool.DockState, Is.EqualTo(DockState.Floating));
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+}
