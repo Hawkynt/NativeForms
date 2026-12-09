@@ -1,9 +1,10 @@
-# Designer: the `.Designer.cs` code model
+# Designer: the `.Designer.cs` code model and the design-time catalog
 
-> How the visual designer reads a form's `.Designer.cs` and writes it back without losing a byte it did not mean to change.
+> How the visual designer reads a form's `.Designer.cs` and writes it back without losing a byte it did not mean to change, and how it knows the controls it designs without reflection.
 
-This page covers the code model, the first part of the designer (epic #115, issue #110). The design-time
-catalog, the design surface, the property grid and the designer app follow in #111–#114.
+This page covers the first two parts of the designer (epic #115): the code model (#110) and the
+design-time catalog (#111), including [custom controls in the designer](#custom-controls-in-the-designer).
+The design surface, the property grid and the designer app follow in #112–#114.
 
 ## The file convention
 
@@ -23,8 +24,9 @@ constructors work, where the Windows Forms designer fails on them.
 ## The project
 
 `NativeForms.Design` (assembly `Hawkynt.NativeForms.Design`) uses Roslyn and runs on the tool side
-only. Core and apps never reference it, so Roslyn never reaches a shipped app, and it does not have
-to be trim or NativeAOT safe. It is not packed yet; the designer app (#114) will ship it.
+only. It references Core, but Core and apps never reference it, so Roslyn never reaches a shipped app,
+and it does not have to be trim or NativeAOT safe. It is not packed yet; the designer app (#114) will
+ship it.
 
 ```csharp
 var doc = DesignDocument.Parse(File.ReadAllText("MainForm.Designer.cs"));
@@ -65,8 +67,9 @@ casts Windows Forms writes around them), `Color.Name` / `SystemColors.Name` / `C
 other components (`this.AcceptButton = this.okButton;`).
 
 `DockStyle.Fill` and `Strings.Ok` have the same syntax. `Parse` therefore takes an optional
-`isEnumType` callback. Without one, it recognizes the toolkit's enums and the common Windows Forms
-ones by name, and the design-time catalog (#111) will replace that list. An assignment whose value is
+`isEnumType` callback. Without one, it asks the generated toolkit catalog
+(`ToolkitCatalog.IsEnumType`, [below](#the-design-time-catalog)), so the list of enums is never kept by
+hand. Pass `DesignerCatalog.Combine(...).IsEnumType` to include third-party enums. An assignment whose value is
 not readable is `Opaque`: it is kept and shown, but `SetProperty`/`RemoveProperty` on that property
 throw (it is read-only).
 
@@ -102,9 +105,117 @@ A document with errors (`HasErrors`: syntax errors, no class, an expression-bodi
 `InitializeComponent`) refuses to `Write()` and editing throws `InvalidOperationException`. A save
 never guesses.
 
+## The design-time catalog
+
+The designer must know which types it can create and which members it can show and write, without
+reflection. A source generator in `NativeForms.Generators` produces that knowledge at compile time as a
+`DesignerCatalog` (`Hawkynt.NativeForms.ComponentModel`):
+
+```csharp
+var catalog = ToolkitCatalog.Catalog;              // the toolkit's own controls and components
+foreach (var type in catalog.Toolbox)              // name, Category, IconKey, Factory
+  Console.WriteLine($"{type.Category}: {type.Name}");
+
+var button = catalog.Find("Button")!;              // simple, full or global:: name
+var control = button.CreateInstance();
+var text = button.FindProperty("Text")!;           // PropertyType, Category, Description
+text.SetValue(control, "Save");
+bool write = button.ShouldSerialize(control, text); // true: differs from the default
+var click = button.FindEvent("Click")!;            // HandlerType, ArgumentsTypeName
+```
+
+What it lists:
+
+- **Types**: every public, non-abstract, non-generic `Control` or `Component` with a public
+  parameterless constructor. Internal types, abstract types, generic types and types that need
+  constructor arguments are left out. `Toolbox` is the catalogued types minus those marked
+  `[DesignerBrowsable(false)]`. `Form` is such a type: it is the root of a design, not something you
+  drop onto one.
+- **Properties**: public instance properties with a public getter and a public, non-`init` setter,
+  inherited ones included. Read-only, indexer, static, delegate-typed and hidden properties are left out.
+  The most derived declaration decides, so an override or a `new` redeclaration can hide a base member.
+- **Events**: public instance events, inherited ones included, with the delegate type and the name of
+  the event-arguments type (for writing a handler stub).
+- **Enums**: every public enum of the catalogued assemblies plus every enum a catalogued property uses
+  (`IsEnumType`, which the code model uses).
+
+Each property has a getter and a setter delegate, its category, and its description: the `<summary>`
+of its XML documentation as plain text. A property is **serialized** exactly when its value differs from
+its **default**. The default is the `[DesignerDefault]` value when there is one. Otherwise it is the
+value a freshly constructed instance of the designed type reports (one shared prototype per type, so
+`Button` and `Label` each get their own default `Size`).
+
+`DateTimePicker.Value` starts at the construction instant, so a fresh picker always counts as changed.
+Windows Forms handles that with a `ShouldSerializeValue` method. The catalog has no such hook yet.
+
+### Custom controls in the designer
+
+Your own controls get the same catalog. The generator ships inside the `Hawkynt.NativeForms` package,
+so referencing the package is enough. Opt in with one declaration in the control library:
+
+```csharp
+using Hawkynt.NativeForms.ComponentModel;
+
+[GenerateDesignerCatalog]               // catalogue this assembly
+public static partial class GaugeCatalog;
+```
+
+The class gets a generated `public static DesignerCatalog Catalog`. Without arguments it catalogues
+its own assembly. `[GenerateDesignerCatalog(typeof(Gauge), typeof(Dial))]` catalogues the assemblies
+those types live in instead, so a designer build can catalogue libraries that did not opt in
+themselves. The designer merges catalogs with
+`DesignerCatalog.Combine(ToolkitCatalog.Catalog, GaugeCatalog.Catalog)`, where the first one wins on a
+duplicate type and a simple name that two catalogs share resolves only by its full name. A type the
+designer has no catalog for still round-trips through the code model; the design surface (#112) is to
+show it as a labelled placeholder box.
+
+Shape what the designer shows with three attributes. They are metadata only, so trimming removes them
+from an app that never builds a catalog:
+
+```csharp
+[DesignerCategory("Gauges")]                     // toolbox group; default Controls or Components
+public class Gauge : OwnerDrawnControl {
+  /// <summary>The needle position.</summary>    // becomes the property's description
+  [DesignerCategory("Behavior")]                 // property-grid category; default Misc
+  public int Value { get; set; }
+
+  [DesignerDefault(100)]                         // not written while it is 100
+  public int Maximum { get; set; } = 100;
+
+  [DesignerBrowsable(false)]                     // hidden from the designer
+  public IntPtr NativeCookie { get; set; }
+}
+```
+
+`[DesignerBrowsable(false)]` on a class keeps it out of the toolbox. On a property or event it hides
+the member. An override inherits the attributes of the member it overrides unless it sets its own.
+The generator reports:
+
+| Id | Severity | When |
+|---|---|---|
+| `NFG010` | error | `[GenerateDesignerCatalog]` is on a nested or non-`partial` class |
+| `NFG011` | warning | a `[DesignerDefault]` value is not a value of the property's type (`"ten"` on an `int`, `null` on a non-nullable value type); the default then comes from a fresh instance |
+
+A `[DesignerDefault]` number widens or narrows to the property's type, so `[DesignerDefault(0)]` on a
+`double` compares as `0.0`.
+
+**Descriptions from referenced assemblies.** The compiler loads the XML documentation of your own
+source but not that of a referenced assembly. To describe the members of a library you catalogue by
+`typeof`, pass its documentation file to the generator as an `AdditionalFiles` item. Any `.xml`
+documentation file there is read. `NativeForms.Design.csproj` does this for the toolkit's own
+`Hawkynt.NativeForms.xml`.
+
+**No reflection, no cost.** The catalog is plain generated code: `new Button()` factories, property
+accessor lambdas and `typeof` constants, with no `System.Reflection` (a generator test checks the
+emitted code for it). Nothing is generated until a class opts in, so an app that never builds a
+catalog pays nothing. The model types are trimmed away when unused, and `Control` gains no fields.
+
 ## Not yet
 
 Moving content that is not UI out of `.Designer.cs` is the remaining part of #110. That covers foreign
 members, a customized `Dispose`, and `Foreign` statements, which go into
 `partial void OnComponentsInitialized()` in `MyForm.cs`, with a save report. The model already
 classifies `Foreign` statements and keeps them in place, so nothing is lost meanwhile.
+
+The catalog's Should items (#111) are open: a `ShouldSerializeX()` method convention for defaults that
+are not constants, and a per-type `[DesignerIcon]` key (the icon key is the simple type name for now).

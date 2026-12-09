@@ -233,6 +233,8 @@ unaffected, and both paths measure with whichever renderer will paint them. See
 
 **Realization.** Like every control, state set before `Application.Run` is buffered and flushed at realization; `Invalidate()`/`Focus()` before realization are safe no-ops. Owner-drawn containers realize their children too — see [controls/control.md](controls/control.md).
 
+**Designer.** A public control with a public parameterless constructor can appear in the visual designer's toolbox: opt the library in with `[GenerateDesignerCatalog]` and shape its members with `[DesignerCategory]`, `[DesignerDefault]` and `[DesignerBrowsable]` — see [designer.md](designer.md#custom-controls-in-the-designer).
+
 **Theming.** A control that only touches `Theme` members inherits native looks — and will inherit dark mode when theme-change notifications land.
 
 **Not yet implemented.** Double buffering, per-monitor DPI, light/dark change notifications, rounded rects, and a *public* native-style primitive surface (button/radio/arrow/header/scrollbar helpers) are open boxes in [PRD.md](PRD.md) §5; unifying the two internal scrollbar renderers is a debt box in §7.5; mnemonic-aware layout and item-cell adoption of `ContentLayout` are pending in §5.

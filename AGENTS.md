@@ -18,10 +18,11 @@ Solution layout — project folders at the repo root:
 - `NativeForms.Core` — platform-agnostic controls, layout, events, data-binding (`Hawkynt.NativeForms`).
 - `NativeForms.Backends.Windows` / `.Gtk` — the mature Win32 and GTK 3 native backends.
 - `NativeForms.Backends.MacOS` — the Cocoa/AppKit backend with native peers, dialogs, menus and CI smoke/screenshot coverage; see `docs/backends.md` for known differences.
-- `NativeForms.Generators` — Roslyn source generator (`[GridEditable]` → `PopulateGrid`), packed as an
-  analyzer asset inside the Core NuGet package.
-- `NativeForms.Design` — the designer's `.Designer.cs` code model (Roslyn, tool side; never referenced
-  by Core or apps). Tested by `NativeForms.Design.Tests`. See `docs/designer.md`.
+- `NativeForms.Generators` — Roslyn source generators (`[GridEditable]` → `PopulateGrid`, `[Bindable]`,
+  `[GenerateDesignerCatalog]` → design-time catalog), packed as an analyzer asset inside the Core NuGet package.
+- `NativeForms.Design` — the designer's `.Designer.cs` code model and the generated `ToolkitCatalog`
+  (Roslyn, tool side; never referenced by Core or apps). Tested by `NativeForms.Design.Tests`. See
+  `docs/designer.md`.
 - `NativeForms.Demo` — a runnable sample (`WinExe`) and the AOT publish target.
 - `NativeForms.Tests` — NUnit 4 tests; a headless backend makes control logic testable without a display.
 
