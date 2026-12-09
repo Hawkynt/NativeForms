@@ -193,13 +193,38 @@ public class DataGridView : OwnerDrawnControl {
   }
 
   /// <summary>The background tint of alternating rows when <see cref="AlternatingRows"/> is enabled.</summary>
+  /// <remarks>
+  /// Unset (or assigned <see cref="Color.Empty"/>), it derives from the theme: the field background
+  /// moved 4% toward the text colour, which is a subtle grey on a light theme and a slightly lifted
+  /// dark on a dark one; in high contrast it is the field background itself, so rows are not striped.
+  /// An explicit colour wins until <see cref="ResetAlternatingRowColor"/>.
+  /// </remarks>
   public Color AlternatingRowColor {
-    get => field;
+    get => field.IsEmpty ? DeriveAlternatingRowColor(this.Theme) : field;
     set {
       field = value;
       this.Invalidate();
     }
-  } = Color.FromArgb(0xFF, 0xF6, 0xF6, 0xF6);
+  }
+
+  /// <summary>Clears an explicit <see cref="AlternatingRowColor"/> so it follows the theme again.</summary>
+  public void ResetAlternatingRowColor() => this.AlternatingRowColor = Color.Empty;
+
+  /// <summary>The theme's stripe: the field background a step toward the text, or no stripe in high contrast.</summary>
+  private static Color DeriveAlternatingRowColor(ITheme theme) {
+    var background = theme.FieldBackground;
+    if (theme.IsHighContrast)
+      return background;
+
+    var text = theme.ControlText;
+    return Color.FromArgb(
+        0xFF,
+        Step(background.R, text.R),
+        Step(background.G, text.G),
+        Step(background.B, text.B));
+
+    static int Step(int from, int to) => from + ((to - from) * 4 / 100);
+  }
 
   /// <summary>Whether dragging a column divider in the header resizes that column. Defaults to
   /// <see langword="true"/>; the grab zone is ±3 px around the divider.</summary>

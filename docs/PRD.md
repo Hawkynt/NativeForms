@@ -599,7 +599,9 @@ strategy (may differ per platform; note exceptions inline).
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
         conversion + validation veto, `PasteCompleted`) done
   - [~] [x] alternating row styles, [x] per-cell styles (`CellStyleSelector`, see the lambda
-        presentation box) done; [ ] DPI + dark mode verification pending
+        presentation box) done, [x] the alternating row colour derives from the theme while unset
+        (field background toward the text, none in high contrast; #126,
+        `DataGridViewAlternatingRowColorTests`); [ ] DPI + dark mode verification pending
   - [~] [x] Row headers (`ShowRowHeaders`/`RowHeaderWidth`, current-row marker), [x] column
         auto-size modes, [x] column drag-reorder (`DisplayIndex` indirection, model `Columns`
         untouched)

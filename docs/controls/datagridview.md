@@ -56,7 +56,7 @@ Inherits the common members of [`Control`](control.md).
 | `CreateColumnFilterMenu(DataGridViewColumn)` | method | Builds the searchable filter menu for a column — open it from your own gesture instead of the header funnel. |
 | `GetFilterValues(DataGridViewColumn)` | method | The column's distinct display values in first-seen order, computed over the rows the *other* columns' filters still admit. |
 | `SetColumnFilter(DataGridViewColumn, IReadOnlyCollection<string>?)` | method | Applies a column's accepted display values (`null` clears the filter) and re-lays out. |
-| `AlternatingRowColor` | `Color` | `#F6F6F6` | Background tint of alternating rows. |
+| `AlternatingRowColor` | `Color` | theme-derived | Background tint of alternating rows. Unset, the theme's field background moved 4% toward its text colour (`#F6F6F6` on the default light theme, a lifted dark on a dark one); the plain field background in high contrast, so rows are not striped. An explicit colour wins; `ResetAlternatingRowColor()` or `Color.Empty` returns to the theme. |
 | `AlternatingRows` | `bool` | `false` | Whether every other data row (in display order) is tinted with `AlternatingRowColor`. |
 | `ColumnHeaderHeight` | `int` | `RetrieveVirtualRow` | `event EventHandler<RetrieveVirtualRowEventArgs>` | — | Fetches the row item at an index while `VirtualMode` is on. Called once per visible row per paint. |
 | `Columns` | `IList<DataGridViewColumn>` | empty | The columns shown. Mutate, then call `Invalidate()` to repaint. |
@@ -128,6 +128,7 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `GetClipboardContent()` | The selection as tab-separated text (see *Clipboard*). |
 | `IsCellReadOnly(rowItem, column)` | Whether the cell refuses edits and check toggling: read-only at any level (grid, column, or the column's per-cell predicate) wins, WinForms semantics. |
 | `Paste(string text)` | Pastes tab-separated text starting at the current cell (see *Clipboard*); Ctrl+V feeds this from the system clipboard. |
+| `ResetAlternatingRowColor()` | Clears an explicit `AlternatingRowColor` so it follows the theme again. |
 | `Sort(column, order)` | Sorts the presentation by the column and direction; `null`/`SortOrder.None` clears the sort. `Items` is never mutated. |
 
 ### DataGridViewColumn
@@ -460,7 +461,7 @@ that one cell). `PasteCompleted` closes the operation. Ctrl+V feeds it from the 
 Header band and row headers in the theme's header colors, data rows over field background with
 selection background/text, grid lines in the grid-line color, sort arrows and the row marker in
 header text color, links and progress fills in the accent color. `AlternatingRows` tints odd
-display rows.
+display rows with a stripe derived from the theme, so it stays subtle in a dark theme too.
 
 **Not yet implemented** (per `docs/PRD.md` §7.4): DPI + dark mode polish.
 
