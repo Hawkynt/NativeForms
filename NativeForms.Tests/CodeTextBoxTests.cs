@@ -507,6 +507,190 @@ internal sealed class CodeTextBoxTests {
     Assert.That(box.Text, Is.EqualTo("abcd"));
   }
 
+  // --- Undo / redo (#51) -----------------------------------------------------------------------
+
+  private static void Type(HeadlessCanvasPeer canvas, string text) {
+    foreach (var c in text)
+      canvas.RaiseKeyPress(c);
+  }
+
+  [Test]
+  public void A_fresh_editor_has_nothing_to_undo_or_redo_and_both_are_no_ops() {
+    var box = Create(out _);
+    box.Text = "abc";
+    var raised = 0;
+    box.TextChanged += (_, _) => raised++;
+
+    box.Undo();
+    box.Redo();
+
+    Assert.Multiple(() => {
+      Assert.That(box.CanUndo, Is.False);
+      Assert.That(box.CanRedo, Is.False);
+      Assert.That(box.Text, Is.EqualTo("abc"));
+      Assert.That(raised, Is.Zero);
+    });
+  }
+
+  [Test]
+  public void Consecutive_typing_undoes_as_one_step_and_redoes_with_the_caret_after_it() {
+    var box = Create(out var canvas);
+    Type(canvas, "abc");
+
+    box.Undo();
+    var afterUndo = (box.Text, box.CanUndo, box.CanRedo);
+    box.Redo();
+
+    Assert.Multiple(() => {
+      Assert.That(afterUndo, Is.EqualTo((string.Empty, false, true)));
+      Assert.That(box.Text, Is.EqualTo("abc"));
+      Assert.That(box.CaretColumn, Is.EqualTo(3));
+      Assert.That(box.CanRedo, Is.False);
+    });
+  }
+
+  [Test]
+  public void Moving_the_caret_ends_a_typing_step() {
+    var box = Create(out var canvas);
+    Type(canvas, "ab");
+    canvas.RaiseKeyDown(Keys.Left);
+    Type(canvas, "X");
+
+    box.Undo();
+
+    Assert.That(box.Text, Is.EqualTo("ab"));
+  }
+
+  [Test]
+  public void Enter_and_Backspace_are_steps_of_their_own() {
+    var box = Create(out var canvas);
+    Type(canvas, "ab");
+    canvas.RaiseKeyDown(Keys.Enter);
+    canvas.RaiseKeyDown(Keys.Back);
+    canvas.RaiseKeyDown(Keys.Back);
+
+    box.Undo();
+    var one = box.Text;
+    box.Undo();
+    var two = box.Text;
+    box.Undo();
+
+    Assert.Multiple(() => {
+      Assert.That(one, Is.EqualTo("ab"));
+      Assert.That(two, Is.EqualTo("ab\n"));
+      Assert.That(box.Text, Is.EqualTo("ab"));
+    });
+  }
+
+  [Test]
+  public void Undo_restores_deleted_text_and_the_selection_it_had() {
+    var box = Create(out var canvas);
+    box.Text = "hello\nworld";
+    box.Select(3, 4);
+    canvas.RaiseKeyDown(Keys.Delete);
+
+    box.Undo();
+
+    Assert.Multiple(() => {
+      Assert.That(box.Text, Is.EqualTo("hello\nworld"));
+      Assert.That(box.SelectionStart, Is.EqualTo(3));
+      Assert.That(box.SelectionLength, Is.EqualTo(4));
+    });
+  }
+
+  [Test]
+  public void Typing_over_a_selection_undoes_in_one_step() {
+    var box = Create(out var canvas);
+    box.Text = "select * from t";
+    box.Select(7, 1);
+    Type(canvas, "id");
+
+    box.Undo();
+
+    Assert.That(box.Text, Is.EqualTo("select * from t"));
+  }
+
+  [Test]
+  public void Paste_SelectedText_and_an_accepted_completion_are_undoable() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.Text = "x";
+    box.Select(1, 0);
+    backend.ClipboardText = "1\n2";
+    box.Paste();
+    box.SelectedText = " Z";
+    box.CompletionProvider = _ => new[] { "Zeta" };
+    canvas.RaiseKeyDown(Keys.Space, KeyModifiers.Control);
+    backend.Created.OfType<HeadlessPopupPeer>().Last().RaiseKeyDown(Keys.Enter);
+
+    var texts = new List<string> { box.Text };
+    for (var i = 0; i < 3; ++i) {
+      box.Undo();
+      texts.Add(box.Text);
+    }
+
+    Assert.That(texts, Is.EqualTo(new[] { "x1\n2 Zeta", "x1\n2 Z", "x1\n2", "x" }));
+  }
+
+  [Test]
+  public void A_new_edit_after_undo_discards_the_redo_history() {
+    var box = Create(out var canvas);
+    Type(canvas, "a");
+    canvas.RaiseKeyDown(Keys.Enter);
+    box.Undo();
+
+    Type(canvas, "b");
+
+    Assert.Multiple(() => {
+      Assert.That(box.CanRedo, Is.False);
+      Assert.That(box.Text, Is.EqualTo("ab"));
+    });
+  }
+
+  [Test]
+  public void Setting_Text_and_ClearUndo_drop_the_history() {
+    var box = Create(out var canvas);
+    Type(canvas, "a");
+    box.Text = "fresh";
+    var afterText = box.CanUndo;
+    Type(canvas, "b");
+
+    box.ClearUndo();
+
+    Assert.Multiple(() => {
+      Assert.That(afterText, Is.False);
+      Assert.That(box.CanUndo, Is.False);
+    });
+  }
+
+  [Test]
+  public void Undo_and_redo_raise_TextChanged() {
+    var box = Create(out var canvas);
+    Type(canvas, "a");
+    var raised = 0;
+    box.TextChanged += (_, _) => raised++;
+
+    box.Undo();
+    box.Redo();
+
+    Assert.That(raised, Is.EqualTo(2));
+  }
+
+  [TestCase(Keys.Y, KeyModifiers.Control)]
+  [TestCase(Keys.Z, KeyModifiers.Control | KeyModifiers.Shift)]
+  public void Ctrl_Z_undoes_and_the_redo_shortcuts_redo(Keys redoKey, KeyModifiers redoModifiers) {
+    var box = Create(out var canvas);
+    Type(canvas, "ab");
+
+    canvas.RaiseKeyDown(Keys.Z, KeyModifiers.Control);
+    var undone = box.Text;
+    canvas.RaiseKeyDown(redoKey, redoModifiers);
+
+    Assert.Multiple(() => {
+      Assert.That(undone, Is.Empty);
+      Assert.That(box.Text, Is.EqualTo("ab"));
+    });
+  }
+
   [Test]
   public void Setting_Text_collapses_the_selection_to_the_start() {
     var box = Create(out _);

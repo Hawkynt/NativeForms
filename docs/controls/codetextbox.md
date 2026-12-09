@@ -26,6 +26,8 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `CanRedo` | `bool` | `false` | Whether an undone edit can be redone. |
+| `CanUndo` | `bool` | `false` | Whether there is an edit to undo. |
 | `CaretBounds` | `Rectangle` | — | The caret as a 1-px-wide, line-high rectangle in client coordinates; its bottom is where a popup goes. |
 | `CaretColumn` | `int` | `0` | The caret's zero-based column. |
 | `CaretLine` | `int` | `0` | The caret's zero-based line. |
@@ -44,16 +46,19 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 
 | Name | Description |
 |---|---|
+| `ClearUndo()` | Forgets the undo and redo history. |
 | `Copy()` | Copies the selection to the clipboard; no-op without a selection. |
 | `Cut()` | Moves the selection to the clipboard; no-op without a selection. |
 | `GetFirstCharIndexFromLine(int)` | Offset of a line's first character, or `-1` for a line that does not exist. |
 | `GetLineFromCharIndex(int)` | The line holding an offset, clamped to the document. |
 | `GetPositionFromCharIndex(int)` | Client-coordinate top-left of an offset's character cell, after the gutter and the scroll (negative Y above the view). |
 | `Paste()` | Replaces the selection with the clipboard text (line breaks normalized); no-op when the clipboard holds no text. |
+| `Redo()` | Re-applies the last undone edit, caret after it; no-op when there is nothing to redo. |
 | `ScrollToCaret()` | Scrolls the caret's line into view. |
 | `Select(int start, int length)` | Selects a run of characters, both arguments clamped to the document; the caret moves to its end. Does not scroll. |
 | `SelectAll()` | Selects the whole document. |
 | `ShowCompletion()` | Opens or refilters the completion list for the identifier before the caret. |
+| `Undo()` | Reverts the last edit and restores the selection it replaced; no-op when there is nothing to undo. |
 
 ### `CodeToken`
 
@@ -62,7 +67,8 @@ A span within a single line: `Start`, `Length` and a `CodeTokenKind` of `Comment
 ## Notes
 
 - **Offsets** (`SelectionStart`, `Select`, `GetFirstCharIndexFromLine`) index into `Text`, so a line break counts as one character.
-- Editing keys: arrows/Home/End/PageUp/PageDown (with Shift to extend the selection), Ctrl+A, Ctrl+C/Ctrl+Insert (copy), Ctrl+X/Shift+Delete (cut), Ctrl+V/Shift+Insert (paste), Enter (splits and copies the leading indent), Tab (inserts spaces), Backspace and Delete (merging lines at the boundaries).
+- **Undo history**: every edit (typing, Enter, Backspace/Delete, cut, paste, `SelectedText`, an accepted completion) is one step; consecutive typed characters merge into one until the caret moves. Setting `Text` clears the history. The history is unbounded.
+- Editing keys: arrows/Home/End/PageUp/PageDown (with Shift to extend the selection), Ctrl+A, Ctrl+C/Ctrl+Insert (copy), Ctrl+X/Shift+Delete (cut), Ctrl+V/Shift+Insert (paste), Ctrl+Z (undo), Ctrl+Y/Ctrl+Shift+Z (redo), Enter (splits and copies the leading indent), Tab (inserts spaces), Backspace and Delete (merging lines at the boundaries).
 - **Tab and Enter are claimed via `IsInputKey`**, so the form's dialog-key chain does not steal Tab for focus navigation or Enter for the accept button.
 - The caret, selection and coloured spans are positioned by **measured** substring widths, not a monospace estimate, so they stay aligned under a proportional font.
 - The completion list is a grabbing popup whose keys are routed back into the editor; Enter or Tab accepts, Escape closes, and typing keeps filtering.
@@ -73,4 +79,4 @@ No equivalent; `RichTextBox` is the nearest and offers no gutter, tokenizer or c
 
 ## Not yet implemented
 
-See [docs/PRD.md](../PRD.md) §7.10: undo/redo, find & replace, bracket matching, code folding, and word wrap.
+See [docs/PRD.md](../PRD.md) §7.10: find & replace, bracket matching, code folding, and word wrap.

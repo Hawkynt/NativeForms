@@ -30,6 +30,12 @@ public class CodeTextBox : OwnerDrawnControl {
   private bool _completionShown;
   private int _completionWordStart;
 
+  // Undo/redo history, created on the first edit. A step is one Replace: the text it removed and
+  // inserted at an offset, plus the selection before it so undo can put that back.
+  private readonly record struct EditStep(int Offset, string Removed, string Inserted, int AnchorBefore, int CaretBefore, bool Typing);
+  private List<EditStep>? _undo, _redo;
+  private bool _typingRun; // the last edit was a typed character and the caret has not moved since
+
   /// <summary>The tab stop width in spaces. Tab inserts this many spaces. Defaults to 4.</summary>
   public int TabWidth {
     get => field;
@@ -79,6 +85,7 @@ public class CodeTextBox : OwnerDrawnControl {
         _lines.Add(string.Empty);
 
       _caretLine = _caretCol = _anchorLine = _anchorCol = _topLine = 0;
+      this.ClearUndo();
       this.Invalidate();
       this.OnTextChanged(EventArgs.Empty);
     }
@@ -129,6 +136,7 @@ public class CodeTextBox : OwnerDrawnControl {
   /// are clamped to the document. The caret moves to the selection's end. Does not scroll — call
   /// <see cref="ScrollToCaret"/> for that.</summary>
   public void Select(int start, int length) {
+    _typingRun = false;
     var total = this.TextLength;
     start = Math.Clamp(start, 0, total);
     var end = start + Math.Clamp(length, 0, total - start);
@@ -139,6 +147,7 @@ public class CodeTextBox : OwnerDrawnControl {
 
   /// <summary>Selects the whole document.</summary>
   public void SelectAll() {
+    _typingRun = false;
     _anchorLine = _anchorCol = 0;
     _caretLine = _lines.Count - 1;
     _caretCol = _lines[_caretLine].Length;
@@ -397,9 +406,66 @@ public class CodeTextBox : OwnerDrawnControl {
   }
 
   /// <summary>Replaces the selection, or inserts at the caret when nothing is selected.</summary>
-  private void ReplaceSelection(string text) {
+  private void ReplaceSelection(string text, bool typing = false) {
     var (startLine, startCol, endLine, endCol) = this.OrderedSelection();
-    this.Replace(startLine, startCol, endLine, endCol, text);
+    this.Replace(startLine, startCol, endLine, endCol, text, typing);
+  }
+
+  /// <summary>Pushes an edit onto the undo history, discarding the redo branch. A typed character
+  /// directly after the previous typed run extends that step, so a word undoes at once.</summary>
+  private void Record(int offset, string removed, string inserted, bool typing) {
+    _redo?.Clear();
+    var undo = _undo ??= [];
+    if (typing && _typingRun && removed.Length == 0 && undo.Count > 0
+        && undo[^1] is { Typing: true } last && last.Offset + last.Inserted.Length == offset) {
+      undo[^1] = last with { Inserted = last.Inserted + inserted };
+      return;
+    }
+
+    undo.Add(new(offset, removed, inserted, this.OffsetOf(_anchorLine, _anchorCol), this.OffsetOf(_caretLine, _caretCol), typing));
+  }
+
+  /// <summary>Whether there is an edit to undo.</summary>
+  public bool CanUndo => _undo is { Count: > 0 };
+
+  /// <summary>Whether there is an undone edit to redo.</summary>
+  public bool CanRedo => _redo is { Count: > 0 };
+
+  /// <summary>Reverts the last edit and restores the selection it replaced. Consecutive typing is one
+  /// step. No-op when there is nothing to undo.</summary>
+  public void Undo() {
+    if (_undo is not { Count: > 0 } undo)
+      return;
+
+    var step = undo[^1];
+    undo.RemoveAt(undo.Count - 1);
+    (_redo ??= []).Add(step);
+    var (startLine, startCol) = this.PositionOf(step.Offset);
+    var (endLine, endCol) = this.PositionOf(step.Offset + step.Inserted.Length);
+    this.Replace(startLine, startCol, endLine, endCol, step.Removed, record: false);
+    (_anchorLine, _anchorCol) = this.PositionOf(step.AnchorBefore);
+    (_caretLine, _caretCol) = this.PositionOf(step.CaretBefore);
+    this.ScrollToCaret();
+  }
+
+  /// <summary>Re-applies the last undone edit, leaving the caret after it. No-op when there is nothing to redo.</summary>
+  public void Redo() {
+    if (_redo is not { Count: > 0 } redo)
+      return;
+
+    var step = redo[^1];
+    redo.RemoveAt(redo.Count - 1);
+    _undo!.Add(step);
+    var (startLine, startCol) = this.PositionOf(step.Offset);
+    var (endLine, endCol) = this.PositionOf(step.Offset + step.Removed.Length);
+    this.Replace(startLine, startCol, endLine, endCol, step.Inserted, record: false);
+  }
+
+  /// <summary>Forgets the undo and redo history.</summary>
+  public void ClearUndo() {
+    _undo?.Clear();
+    _redo?.Clear();
+    _typingRun = false;
   }
 
   /// <summary>
@@ -407,7 +473,10 @@ public class CodeTextBox : OwnerDrawnControl {
   /// positions with <paramref name="text"/> (which may span lines), leaves the caret collapsed after the
   /// new text, scrolls it into view, repaints and raises <see cref="Control.TextChanged"/>.
   /// </summary>
-  private void Replace(int startLine, int startCol, int endLine, int endCol, string text) {
+  private void Replace(int startLine, int startCol, int endLine, int endCol, string text, bool typing = false, bool record = true) {
+    if (record)
+      this.Record(this.OffsetOf(startLine, startCol), this.GetRange(startLine, startCol, endLine, endCol), text, typing);
+
     var head = _lines[startLine][..startCol];
     var tail = _lines[endLine][endCol..];
     _lines.RemoveRange(startLine, endLine - startLine + 1);
@@ -425,6 +494,7 @@ public class CodeTextBox : OwnerDrawnControl {
     _lines.Insert(line, lastSegment + tail);
     _caretLine = _anchorLine = line;
     _caretCol = _anchorCol = lastSegment.Length;
+    _typingRun = typing;
     this.EnsureCaretVisible();
     this.Invalidate();
     this.OnTextChanged(EventArgs.Empty);
@@ -439,6 +509,7 @@ public class CodeTextBox : OwnerDrawnControl {
       return;
 
     this.CaretFromPoint(e.X, e.Y, out _caretLine, out _caretCol);
+    _typingRun = false;
     this.ClearSelection();
     this.Invalidate();
   }
@@ -483,7 +554,7 @@ public class CodeTextBox : OwnerDrawnControl {
     if (char.IsControl(e.KeyChar))
       return;
 
-    this.InsertText(e.KeyChar.ToString());
+    this.InsertText(e.KeyChar.ToString(), typing: true);
     e.Handled = true;
     this.MaybeAutoComplete();
   }
@@ -500,6 +571,9 @@ public class CodeTextBox : OwnerDrawnControl {
       case Keys.PageUp: this.MoveCaret(-this.VisibleLines, 0, e.Shift); break;
       case Keys.PageDown: this.MoveCaret(this.VisibleLines, 0, e.Shift); break;
       case Keys.A when e.Control: this.SelectAll(); break;
+      case Keys.Z when e.Control && e.Shift: this.Redo(); break;
+      case Keys.Z when e.Control: this.Undo(); break;
+      case Keys.Y when e.Control: this.Redo(); break;
       case Keys.C when e.Control: this.Copy(); break;
       case Keys.Insert when e.Control: this.Copy(); break;
       case Keys.X when e.Control: this.Cut(); break;
@@ -652,7 +726,7 @@ public class CodeTextBox : OwnerDrawnControl {
     if (char.IsControl(e.KeyChar))
       return;
 
-    this.InsertText(e.KeyChar.ToString());
+    this.InsertText(e.KeyChar.ToString(), typing: true);
     this.MaybeAutoComplete(); // refilter against the extended prefix
   }
 
@@ -667,6 +741,7 @@ public class CodeTextBox : OwnerDrawnControl {
   }
 
   private void MoveCaret(int dLine, int dCol, bool select) {
+    _typingRun = false;
     if (dLine != 0) {
       _caretLine = Math.Clamp(_caretLine + dLine, 0, _lines.Count - 1);
       _caretCol = Math.Min(_caretCol, _lines[_caretLine].Length);
@@ -692,13 +767,14 @@ public class CodeTextBox : OwnerDrawnControl {
   }
 
   private void MoveCaretTo(int line, int col, bool select) {
+    _typingRun = false;
     _caretLine = Math.Clamp(line, 0, _lines.Count - 1);
     _caretCol = Math.Clamp(col, 0, _lines[_caretLine].Length);
     if (!select)
       this.ClearSelection();
   }
 
-  private void InsertText(string text) => this.ReplaceSelection(text);
+  private void InsertText(string text, bool typing = false) => this.ReplaceSelection(text, typing);
 
   /// <summary>Splits the line at the caret (replacing any selection), carrying the leading indent of the
   /// joined line over to the new one.</summary>
