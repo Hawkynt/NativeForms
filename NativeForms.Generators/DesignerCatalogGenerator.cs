@@ -375,7 +375,7 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
 
   /// <summary>A type the designer can place: a concrete, non-generic control or component it can construct.</summary>
   private static bool IsDesignable(INamedTypeSymbol type) {
-    if (type.TypeKind != TypeKind.Class || type.IsAbstract || type.IsStatic)
+    if (type.TypeKind != TypeKind.Class || type.IsAbstract || type.IsStatic || IsObsolete(type))
       return false;
 
     for (var current = type; current is not null; current = current.ContainingType)
@@ -415,9 +415,24 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
     return IsBrowsable(property);
   }
 
+  /// <summary>
+  /// Browsable and not <c>[Obsolete]</c>: the designer should not offer what the author is retiring, and
+  /// touching it would put an obsolescence warning (or error) into the generated file.
+  /// </summary>
   private static bool IsBrowsable(ISymbol member) {
+    if (IsObsolete(member))
+      return false;
+
     var attribute = FindAttribute(member, "DesignerBrowsableAttribute");
     return attribute is null || attribute.ConstructorArguments.Length == 0 || attribute.ConstructorArguments[0].Value is not false;
+  }
+
+  private static bool IsObsolete(ISymbol symbol) {
+    foreach (var attribute in symbol.GetAttributes())
+      if (attribute.AttributeClass?.ToDisplayString() == "System.ObsoleteAttribute")
+        return true;
+
+    return false;
   }
 
   /// <summary>An attribute on the member or, failing that, on the member it overrides, nearest first.</summary>

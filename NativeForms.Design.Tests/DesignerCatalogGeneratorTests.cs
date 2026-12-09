@@ -46,6 +46,9 @@ internal sealed class DesignerCatalogGeneratorTests {
       public int this[int i] { get => i; set { } }
       public int @event { get; set; }
       internal int Internal { get; set; }
+      [Obsolete("use Value")] public int Old { get; set; }
+      [Obsolete("gone", true)] public int Gone { get; set; }
+      [Obsolete] public event EventHandler? Retired;
 
       /// <summary>Raised when the needle moves.</summary>
       [DesignerCategory("Action")]
@@ -86,6 +89,7 @@ internal sealed class DesignerCatalogGeneratorTests {
     public static class Holder { public class Nested : OwnerDrawnControl; }
     internal static class Hider { public class NestedInInternal : OwnerDrawnControl; }
     public class NotAControl { public int Value { get; set; } }
+    [Obsolete] public class Legacy : OwnerDrawnControl;
     public enum Mood { Calm, Angry }
     internal enum Secret { A }
     """;
@@ -107,7 +111,11 @@ internal sealed class DesignerCatalogGeneratorTests {
 
   [Test]
   public void Given_TheSample_When_Generated_Then_ItCompilesCleanly() {
-    var errors = SampleRun.Output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
+    // Errors anywhere, and warnings in the generated file (an obsolete member would put one there).
+    var errors = SampleRun.Output.GetDiagnostics()
+      .Where(d => d.Severity == DiagnosticSeverity.Error
+                  || d.Severity == DiagnosticSeverity.Warning && d.Location.SourceTree?.FilePath.EndsWith(".g.cs", StringComparison.Ordinal) == true)
+      .ToList();
     Assert.Multiple(() => {
       Assert.That(SampleRun.Diagnostics, Is.Empty);
       Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
@@ -130,6 +138,7 @@ internal sealed class DesignerCatalogGeneratorTests {
   [TestCase("Generic", TestName = "a generic type is not in the toolbox")]
   [TestCase("NotAControl", TestName = "a plain class is not in the toolbox")]
   [TestCase("ValueEventArgs", TestName = "event arguments are not in the toolbox")]
+  [TestCase("Legacy", TestName = "an obsolete type is not in the toolbox")]
   public void Given_ATypeTheDesignerCannotPlace_When_Catalogued_Then_ItIsAbsent(string name)
     => Assert.That(SampleCatalog.Find(name), Is.Null);
 
@@ -175,6 +184,8 @@ internal sealed class DesignerCatalogGeneratorTests {
   [TestCase("Shared", TestName = "a static property is not listed")]
   [TestCase("Item", TestName = "an indexer is not listed")]
   [TestCase("Internal", TestName = "an internal property is not listed")]
+  [TestCase("Old", TestName = "an obsolete property is not listed")]
+  [TestCase("Gone", TestName = "an obsolete-as-error property is not listed (the generated file still compiles)")]
   public void Given_APropertyTheDesignerCannotWrite_When_Catalogued_Then_ItIsAbsent(string name)
     => Assert.That(Type("Gauge").FindProperty(name), Is.Null);
 
@@ -220,6 +231,7 @@ internal sealed class DesignerCatalogGeneratorTests {
       Assert.That(moved.Description, Is.EqualTo("Raised when the needle moves."));
       Assert.That(gauge.FindEvent("Hidden"), Is.Null, "[DesignerBrowsable(false)]");
       Assert.That(gauge.FindEvent("StaticEvent"), Is.Null, "static");
+      Assert.That(gauge.FindEvent("Retired"), Is.Null, "[Obsolete]");
       Assert.That(gauge.FindEvent("Click"), Is.Not.Null, "inherited");
       Assert.That(Type("Ticker").FindEvent("Disposed"), Is.Not.Null, "a component's events");
     });
