@@ -188,6 +188,15 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
 - [x] Light/dark mode + high-contrast follow-the-OS: `IPlatformBackend.ThemeChanged`
       (WM_THEMECHANGED family / GtkSettings notify / KVO on `NSApp`'s `effectiveAppearance`),
       theme-cache invalidation, realized owner-drawn controls repaint, `ITheme.IsHighContrast`.
+- [x] Application-supplied theme (#121): `Application.Theme` (settable, `null` = the backend's) and
+      `Application.ThemeChanged`; assigning repaints realized owner-drawn controls through the same
+      path as a desktop change, reassigning the same instance re-announces it, and a desktop change
+      keeps the application's theme. Backends stay sealed. Pinned by `ApplicationThemeTests`.
+  - [x] Native widgets take the application theme's colours when none are set (#122): field
+        colours for editors and lists, control colours for captions, buttons and the window;
+        explicit or inherited colours win; nothing is pushed under the backend's own theme; a
+        run-time switch re-applies. Pinned by `NativeThemeColorTests`, and on Win32 through the
+        `WM_CTLCOLOREDIT` round trip by `Win32NativeThemeColorTests`.
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)
@@ -590,7 +599,9 @@ strategy (may differ per platform; note exceptions inline).
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
         conversion + validation veto, `PasteCompleted`) done
   - [~] [x] alternating row styles, [x] per-cell styles (`CellStyleSelector`, see the lambda
-        presentation box) done; [ ] DPI + dark mode verification pending
+        presentation box) done, [x] the alternating row colour derives from the theme while unset
+        (field background toward the text, none in high contrast; #126,
+        `DataGridViewAlternatingRowColorTests`); [ ] DPI + dark mode verification pending
   - [~] [x] Row headers (`ShowRowHeaders`/`RowHeaderWidth`, current-row marker), [x] column
         auto-size modes, [x] column drag-reorder (`DisplayIndex` indirection, model `Columns`
         untouched)

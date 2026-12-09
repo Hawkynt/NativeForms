@@ -19,7 +19,8 @@ public abstract class OwnerDrawnControl : Control {
   private ICanvasPeer? _canvas;
   private IPlatformBackend? _themeSource;
 
-  /// <summary>The native theme to paint with; the fallback until the control is realized.</summary>
+  /// <summary>The theme to paint with — <see cref="Application.Theme"/> when the application supplies
+  /// one, else the backend's native theme; the fallback until the control is realized.</summary>
   protected internal ITheme Theme { get; private set; } = DefaultTheme.Instance;
 
   /// <summary>Owner-drawn surfaces take no focus by default; interactive controls override.</summary>
@@ -41,11 +42,12 @@ public abstract class OwnerDrawnControl : Control {
   public override void Invalidate(Rectangle region) => _canvas?.Invalidate(region);
 
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) {
-    this.Theme = backend.Theme;
+    this.Theme = Application.ThemeFor(backend);
     var canvas = backend.CreateCanvas();
     _canvas = canvas;
     _themeSource = backend;
     backend.ThemeChanged += this.OnBackendThemeChanged;
+    Application.ThemeChanged += this.OnBackendThemeChanged;
     return canvas;
   }
 
@@ -53,6 +55,7 @@ public abstract class OwnerDrawnControl : Control {
   private protected override void OnUnrealized() {
     if (_themeSource is { } backend) {
       backend.ThemeChanged -= this.OnBackendThemeChanged;
+      Application.ThemeChanged -= this.OnBackendThemeChanged;
       _themeSource = null;
     }
 
@@ -94,12 +97,12 @@ public abstract class OwnerDrawnControl : Control {
 
   private void OnImageListFrameChanged(object? sender, EventArgs e) => this.Invalidate();
 
-  /// <summary>The desktop theme changed: adopt the backend's fresh snapshot and repaint.</summary>
+  /// <summary>The desktop or the application theme changed: adopt the fresh snapshot and repaint.</summary>
   private void OnBackendThemeChanged(object? sender, EventArgs e) {
     if (_themeSource is not { } backend)
       return;
 
-    this.Theme = backend.Theme;
+    this.Theme = Application.ThemeFor(backend);
     this.OnThemeChanged();
     this.GrowToContentHeight();
     this.Invalidate();

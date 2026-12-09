@@ -374,7 +374,7 @@ public class Label : OwnerDrawnControl {
       return;
 
     var caption = this.Text;
-    var textSize = backend.MeasureText(caption, backend.Theme.DefaultFont);
+    var textSize = backend.MeasureText(caption, Application.ThemeFor(backend).DefaultFont);
     if (this.Image is not { } image) {
       this.Size = textSize;
       return;

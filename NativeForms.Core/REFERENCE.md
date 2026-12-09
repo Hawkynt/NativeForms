@@ -163,9 +163,11 @@ Entry point for a NativeForms UI. Selects a backend, realizes the main form's co
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `PreferNativeWidgets` | `static bool PreferNativeWidgets { get; set; }` | Whether controls that have a faithful platform counterpart realize onto a **real native widget** instead of the owner-drawn surface, when their configured properties stay inside what that widget supports (PRD §12). Defaults to `true`. |
+| `Theme` | `static ITheme Theme { get; set; }` | The application's own theme, or `null` (the default) to paint with the backend's native one. Owner-drawn controls read it in place of `Theme`, so an application can supply, for example, dark chrome on a light desktop without wrapping the backend. |
 | `Exit` | `static void Exit()` | Requests the running message loop to exit. |
 | `Run` | `static void Run(Form mainForm)` | Shows `mainForm` and runs the message loop until it closes, choosing the backend registered for the current platform. |
 | `Run` | `static void Run(Form mainForm, IPlatformBackend backend)` | Shows `mainForm` and runs the message loop on an explicit backend. The calling thread becomes the UI thread: its id anchors `InvokeRequired`, and a `NativeFormsSynchronizationContext` is installed on it for the duration of the loop so `await` continuations resume on the loop. |
+| `ThemeChanged` | `static event EventHandler ThemeChanged` | Raised after every assignment to `Theme`; realized controls listen to it to adopt the new value. |
 
 #### `Appointment`
 
@@ -1055,6 +1057,7 @@ Inherits `OwnerDrawnControl`.
 | `OnRowValidating` | `protected virtual void OnRowValidating(DataGridViewCellCancelEventArgs e)` | Raises `RowValidating`. |
 | `OnSelectionChanged` | `protected virtual void OnSelectionChanged(EventArgs e)` | Raises `SelectionChanged`. |
 | `Paste` | `void Paste(string text)` | Pastes tab-separated text into the grid starting at the current cell: lines map onto display rows from the current row downward (skipping hidden, unselectable and merged rows), cells onto display columns from the current column rightward; content past the last column or row is dropped. Each target cell converts its text to the column kind's value and writes through that kind's setter — read-only cells, display-only columns and unparseable text are skipped, their position still consumed, and every write runs `CellValidating` first (a veto skips that one cell). `PasteCompleted` closes the operation. Ctrl+V feeds this from the system clipboard through the backend. A no-op without a current cell. |
+| `ResetAlternatingRowColor` | `void ResetAlternatingRowColor()` | Clears an explicit `AlternatingRowColor` so it follows the theme again. |
 | `SetColumnFilter` | `void SetColumnFilter(DataGridViewColumn column, IReadOnlyCollection<string> accepted)` | Applies a column's accepted values and re-lays the grid out. A set covering every value the column shows is stored as no filter at all, so the header glyph stops claiming one is active. |
 | `Sort` | `void Sort(DataGridViewColumn column, SortOrder order)` | Sorts the presentation by the given column and direction, or clears the sort when `column` is `null` or `order` is `None`. Sorting reorders an index indirection — `Items` is never mutated — rebuilt lazily after item changes. |
 | `CellBeginEdit` | `event EventHandler<DataGridViewCellCancelEventArgs> CellBeginEdit` | Raised before a cell enters edit mode; setting `Cancel` keeps it read. |
@@ -2894,7 +2897,7 @@ Inherits `Control`.
 | `OwnerDrawnControl` | `protected OwnerDrawnControl()` |  |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Forces this control onto a real platform widget (`true`) or onto the owner-drawn painter (`false`); `null` — the default — follows `PreferNativeWidgets`. Controls that have no platform counterpart ignore it entirely (PRD §12). |
-| `Theme` | `protected ITheme Theme { get; }` | The native theme to paint with; the fallback until the control is realized. |
+| `Theme` | `protected ITheme Theme { get; }` | The theme to paint with — `Theme` when the application supplies one, else the backend's native theme; the fallback until the control is realized. |
 | `Invalidate` | `override void Invalidate()` | Requests a full repaint of the canvas surface. |
 | `Invalidate` | `override void Invalidate(Rectangle region)` | Requests a repaint of a sub-region of the canvas surface. |
 | `OnMouseDown` | `protected virtual void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |

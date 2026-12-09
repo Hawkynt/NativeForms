@@ -44,6 +44,32 @@ The controls that take part are [`CheckBox`](checkbox.md), [`RadioButton`](radio
 candidates are in
 [PRD §12](../PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one).
 
+## Application theme
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `Theme` | `ITheme?` | `null` | The application's own theme; `null` paints with the backend's native one. Owner-drawn controls read it in place of `IPlatformBackend.Theme`. |
+| `ThemeChanged` | `event EventHandler?` | | Raised after every assignment to `Theme`. |
+
+```csharp
+Application.Theme = new MyDarkTheme();   // every realized owner-drawn control repaints with it
+Application.Theme = Application.Theme;   // re-announce: the instance now serves new values
+Application.Theme = null;                // back to the desktop's theme
+```
+
+Assigning travels the same path a desktop theme change does: realized owner-drawn controls adopt the
+theme and repaint. While a theme is set, a desktop theme change still repaints but keeps the
+application's theme. The backends stay sealed: an application supplies a theme, it does not subclass a
+backend.
+
+Native widgets follow it too. While `Theme` is set, a native widget whose `BackColor`/`ForeColor` is
+unset on it and on every parent takes the theme's colours: editors and lists (`TextBox`, `RichTextBox`,
+`MaskedTextBox`, a native `ListBox` or `ComboBox`) get `FieldBackground` and `ControlText`; labels,
+buttons, the other promoted widgets and the form window get `ControlBackground` and `ControlText`. An
+explicit or inherited colour still wins, half by half. With `Theme` left `null` nothing is pushed, so
+the widgets keep the system's colours exactly. Setting or clearing `Theme` at run time re-applies the
+colours to every open form.
+
 ## API
 
 `Application`:

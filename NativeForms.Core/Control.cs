@@ -1540,7 +1540,7 @@ public abstract class Control {
   private protected abstract IControlPeer CreatePeer(IPlatformBackend backend);
 
   /// <summary>The theme the ambient appearance defaults resolve against; the neutral fallback until realized.</summary>
-  private ITheme AmbientTheme => _backend?.Theme ?? DefaultTheme.Instance;
+  private ITheme AmbientTheme => _backend is { } backend ? Application.ThemeFor(backend) : Application.Theme ?? DefaultTheme.Instance;
 
   /// <summary>The theme text color an unset <see cref="ForeColor"/> resolves to.</summary>
   private protected virtual Color FallbackForeColor => this.AmbientTheme.ControlText;
@@ -1549,6 +1549,33 @@ public abstract class Control {
   /// controls (lists, grids) override with the theme's field background, like Windows Forms
   /// per-control default colors.</summary>
   private protected virtual Color FallbackBackColor => this.AmbientTheme.ControlBackground;
+
+  /// <summary>Whether a native widget of this kind is an editor or a list, which an application theme
+  /// colours as a field rather than as a caption or a surface.</summary>
+  private protected virtual bool UsesFieldColors => false;
+
+  /// <summary>
+  /// The colour pair pushed into the peer: the ambient one, and — only on a native widget while an
+  /// application theme is set — the theme's colours in place of the unset halves. With the backend's own
+  /// theme both halves stay empty when unset, so the widget keeps the system's look exactly.
+  /// </summary>
+  private (Color Fore, Color Back) GetPeerColors() {
+    var fore = this.GetAmbientForeColor();
+    var back = this.GetAmbientBackColor();
+    if (Application.Theme is not { } theme || !this.IsNativeWidget)
+      return (fore, back);
+
+    if (fore.IsEmpty)
+      fore = theme.ControlText;
+
+    if (back.IsEmpty)
+      back = this.UsesFieldColors ? theme.FieldBackground : theme.ControlBackground;
+
+    return (fore, back);
+  }
+
+  /// <summary>Re-pushes the colours of this control and its subtree, after the application theme changed.</summary>
+  private protected void ReapplyThemeColors() => this.PushAmbientColors();
 
   /// <summary>The nearest explicitly set font up the parent chain, or <see langword="null"/>.</summary>
   private Font? GetAmbientFont() {
@@ -1608,7 +1635,11 @@ public abstract class Control {
   /// with only one own color still combines it with the inherited other.
   /// </summary>
   private void PushAmbientColors() {
-    _peer?.SetColors(this.GetAmbientForeColor(), this.GetAmbientBackColor());
+    if (_peer is { } peer) {
+      var (fore, back) = this.GetPeerColors();
+      peer.SetColors(fore, back);
+    }
+
     this.OnAppearanceChanged();
     if (_controls is not { } children)
       return;
@@ -1965,8 +1996,7 @@ public abstract class Control {
     if (this.GetAmbientFont() is { } font)
       peer.SetFont(font);
 
-    var foreColor = this.GetAmbientForeColor();
-    var backColor = this.GetAmbientBackColor();
+    var (foreColor, backColor) = this.GetPeerColors();
     if (!foreColor.IsEmpty || !backColor.IsEmpty)
       peer.SetColors(foreColor, backColor);
 

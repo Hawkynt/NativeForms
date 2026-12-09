@@ -61,6 +61,9 @@ public class ComboBox : OwnerDrawnControl {
   /// <summary>An unset <see cref="Control.BackColor"/> resolves to the theme's field background.</summary>
   private protected override Color FallbackBackColor => this.Theme.FieldBackground;
 
+  /// <inheritdoc/>
+  private protected override bool UsesFieldColors => true;
+
   /// <summary>The items offered by the drop-down. Mutating this collection repaints the control.</summary>
   public ObservableList<object?> Items { get; }
 
