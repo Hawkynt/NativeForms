@@ -90,15 +90,19 @@ public sealed class NativeBitmapSurfaceTests {
         if (pixel == Color.White.ToArgb())
           continue;
 
+        // A glyph's ink may overhang its logical box by a pixel (an antialiased stem, a descender);
+        // only text that overflows its rectangle is clipped, so the margin allows for that.
         if (bounds.Contains(x, y))
           ++ink;
+        else if (Rectangle.Inflate(bounds, 2, 2).Contains(x, y))
+          continue;
         else
           ++strays;
       }
 
     Assert.Multiple(() => {
       Assert.That(ink, Is.GreaterThan(10), "the glyphs are there");
-      Assert.That(strays, Is.Zero, "nothing outside the text's rectangle");
+      Assert.That(strays, Is.Zero, "nothing well outside the text's rectangle");
       Assert.That(pixels, Has.All.Matches<int>(p => (p & _Opaque) == _Opaque), "GDI's alpha 0 does not leak out");
     });
   }
