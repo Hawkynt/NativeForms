@@ -78,6 +78,15 @@ jobs:
         run: >
           xvfb-run -a --server-args="-screen 0 1600x1000x24"
           dotnet run --project NativeForms.Demo --configuration Release --no-build -- --autopilot
+      # The designer on a real display (#114): it creates a form (then opens the item template's), renders
+      # it, drops a button from the toolbox, saves, reopens and exits non-zero on any failed step.
+      - name: Designer smoke
+        timeout-minutes: 5
+        run: |
+          xvfb-run -a --server-args="-screen 0 1600x1000x24" \
+            dotnet run --project NativeForms.Designer --configuration Release --no-build -- --smoke
+          xvfb-run -a --server-args="-screen 0 1600x1000x24" \
+            dotnet run --project NativeForms.Designer --configuration Release --no-build -- templates/nativeforms-form/MyForm.cs --smoke
       - name: Upload captures
         if: always()
         uses: actions/upload-artifact@v4

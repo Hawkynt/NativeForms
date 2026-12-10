@@ -57,4 +57,13 @@ internal sealed class DesignerCommandLineTests {
   [Test]
   public void Given_TheUsage_When_Read_Then_ItNamesTheCommandAndItsOptions()
     => Assert.That(DesignerCommandLine.Usage, Does.Contain("nativeforms-designer").And.Contain("--project").And.Contain("--help"));
+
+  [Test]
+  public void Given_Smoke_When_Parsed_Then_ItIsAskedForWithOrWithoutAFile() {
+    Assert.Multiple(() => {
+      Assert.That(DesignerCommandLine.Parse(["--smoke"]), Is.EqualTo(new DesignerCommandLine(null, null, false, null, true)));
+      Assert.That(DesignerCommandLine.Parse(["MyForm.cs", "--smoke"]), Is.EqualTo(new DesignerCommandLine("MyForm.cs", null, false, null, true)));
+      Assert.That(DesignerCommandLine.Usage, Does.Contain("--smoke"));
+    });
+  }
 }
