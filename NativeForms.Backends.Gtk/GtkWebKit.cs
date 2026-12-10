@@ -1,0 +1,115 @@
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace Hawkynt.NativeForms.Backends.Gtk;
+
+/// <summary>
+/// The WebKitGTK entry points behind <see cref="GtkWebViewPeer"/> (#134), resolved on first use.
+/// </summary>
+/// <remarks>
+/// <para>
+/// WebKitGTK is optional: a desktop without it must still run every other control. The library is loaded
+/// with <see cref="NativeLibrary.TryLoad(string, out nint)"/> — <c>libwebkit2gtk-4.1</c> (libsoup 3), falling
+/// back to <c>libwebkit2gtk-4.0</c> (libsoup 2); both are the GTK 3 builds — and its exports are called through
+/// unmanaged function pointers. <c>[LibraryImport]</c> cannot name a library with two possible sonames, and a
+/// missing library must answer "not available" instead of throwing on the first call; function pointers resolved
+/// once are as trim- and AOT-safe as the generated stubs.
+/// </para>
+/// <para>All strings are UTF-8; strings WebKit returns are owned by the object they came from.</para>
+/// </remarks>
+internal static unsafe class GtkWebKit {
+  /// <summary><c>WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION</c>.</summary>
+  internal const int PolicyNavigationAction = 0;
+
+  /// <summary><c>WEBKIT_LOAD_STARTED</c>.</summary>
+  internal const int LoadStarted = 0;
+
+  /// <summary><c>WEBKIT_LOAD_FINISHED</c>.</summary>
+  internal const int LoadFinished = 3;
+
+  /// <summary><c>WEBKIT_NETWORK_ERROR_CANCELLED</c> in the <c>WebKitNetworkError</c> domain.</summary>
+  internal const int NetworkErrorCancelled = 302;
+
+  /// <summary><c>WEBKIT_POLICY_ERROR_FRAME_LOAD_INTERRUPTED_BY_POLICY_CHANGE</c> — what a cancelled navigation produces.</summary>
+  internal const int PolicyErrorInterrupted = 102;
+
+  private static int _probe;
+
+  internal static delegate* unmanaged[Cdecl]<nint> web_view_new;
+  internal static delegate* unmanaged[Cdecl]<nint, byte*, void> load_uri;
+  internal static delegate* unmanaged[Cdecl]<nint, byte*, byte*, void> load_html;
+  internal static delegate* unmanaged[Cdecl]<nint, void> go_back;
+  internal static delegate* unmanaged[Cdecl]<nint, void> go_forward;
+  internal static delegate* unmanaged[Cdecl]<nint, void> reload;
+  internal static delegate* unmanaged[Cdecl]<nint, int> can_go_back;
+  internal static delegate* unmanaged[Cdecl]<nint, int> can_go_forward;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> get_title;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> get_uri;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> navigation_policy_decision_get_navigation_action;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> navigation_action_get_request;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> uri_request_get_uri;
+  internal static delegate* unmanaged[Cdecl]<nint, void> policy_decision_ignore;
+
+  /// <summary>Whether WebKitGTK is installed and every entry point the peer calls was found.</summary>
+  internal static bool IsAvailable {
+    get {
+      if (_probe == 0)
+        _probe = OperatingSystem.IsLinux() && Probe() ? 1 : -1;
+
+      return _probe > 0;
+    }
+  }
+
+  private static bool Probe() {
+    if (!NativeLibrary.TryLoad("libwebkit2gtk-4.1.so.0", out var library)
+        && !NativeLibrary.TryLoad("libwebkit2gtk-4.0.so.37", out library))
+      return false;
+
+    nint Export(string name) => NativeLibrary.TryGetExport(library, name, out var symbol) ? symbol : 0;
+
+    var all = new[] {
+      Export("webkit_web_view_new"),
+      Export("webkit_web_view_load_uri"),
+      Export("webkit_web_view_load_html"),
+      Export("webkit_web_view_go_back"),
+      Export("webkit_web_view_go_forward"),
+      Export("webkit_web_view_reload"),
+      Export("webkit_web_view_can_go_back"),
+      Export("webkit_web_view_can_go_forward"),
+      Export("webkit_web_view_get_title"),
+      Export("webkit_web_view_get_uri"),
+      Export("webkit_navigation_policy_decision_get_navigation_action"),
+      Export("webkit_navigation_action_get_request"),
+      Export("webkit_uri_request_get_uri"),
+      Export("webkit_policy_decision_ignore"),
+    };
+    if (Array.IndexOf(all, (nint)0) >= 0)
+      return false;
+
+    web_view_new = (delegate* unmanaged[Cdecl]<nint>)all[0];
+    load_uri = (delegate* unmanaged[Cdecl]<nint, byte*, void>)all[1];
+    load_html = (delegate* unmanaged[Cdecl]<nint, byte*, byte*, void>)all[2];
+    go_back = (delegate* unmanaged[Cdecl]<nint, void>)all[3];
+    go_forward = (delegate* unmanaged[Cdecl]<nint, void>)all[4];
+    reload = (delegate* unmanaged[Cdecl]<nint, void>)all[5];
+    can_go_back = (delegate* unmanaged[Cdecl]<nint, int>)all[6];
+    can_go_forward = (delegate* unmanaged[Cdecl]<nint, int>)all[7];
+    get_title = (delegate* unmanaged[Cdecl]<nint, nint>)all[8];
+    get_uri = (delegate* unmanaged[Cdecl]<nint, nint>)all[9];
+    navigation_policy_decision_get_navigation_action = (delegate* unmanaged[Cdecl]<nint, nint>)all[10];
+    navigation_action_get_request = (delegate* unmanaged[Cdecl]<nint, nint>)all[11];
+    uri_request_get_uri = (delegate* unmanaged[Cdecl]<nint, nint>)all[12];
+    policy_decision_ignore = (delegate* unmanaged[Cdecl]<nint, void>)all[13];
+    return true;
+  }
+
+  /// <summary>A null-terminated UTF-8 copy of <paramref name="text"/> for a <c>const gchar*</c> argument.</summary>
+  internal static byte[] Utf8(string text) {
+    var bytes = new byte[Encoding.UTF8.GetByteCount(text) + 1];
+    Encoding.UTF8.GetBytes(text, bytes);
+    return bytes;
+  }
+
+  /// <summary>A borrowed <c>const gchar*</c> as a string; empty for null.</summary>
+  internal static string Text(nint utf8) => Marshal.PtrToStringUTF8(utf8) ?? string.Empty;
+}

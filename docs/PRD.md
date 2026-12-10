@@ -748,7 +748,17 @@ strategy (may differ per platform; note exceptions inline).
       via `ImageIndex`-style members (`ImageKey` string lookup not offered — indices only)
 - [~] `NotifyIcon` (tray) — Win32 `Shell_NotifyIconW` with message-only callback window done;
       GTK throws (GtkStatusIcon deprecated; StatusNotifier/D-Bus is the tracked follow-up)
-- [ ] `WebBrowser/WebView` (native host) — likely later / optional
+- [x] `WebView` (native host, #134) — WebView2 on Win32 (hand-written COM vtables, no SDK; shipped
+      loader or installed Evergreen runtime) and WebKitGTK 4.1/4.0 on GTK, both loaded lazily; `Url`,
+      `Navigate`, `GoBack`/`GoForward`/`CanGoBack`/`CanGoForward`, `Reload`, `DocumentTitle`, `Navigated`,
+      `NavigationFailed`, `DocumentTitleChanged`, static `IsAvailable`, themed placeholder reporting
+      `EngineUnavailable`, `WebViewEnvironment.UserDataFolder`; see [controls/webview.md](controls/webview.md)
+- [x] `WebView.Navigating` — cancelable, before every top-level navigation (#134)
+- [x] `WebView.NavigateToString` (#134)
+- [ ] `WebView` on macOS — `WKWebView` peer (placeholder today) (#134)
+- [ ] `WebView.Print()` — the engine's own print UI (#134)
+- [ ] `WebView.ExecuteScriptAsync` returning JSON (#134)
+- [ ] `WebView` zoom factor following `AutoScaleMode` (#134)
 - [x] `PropertyGrid` (owner) — category grouping, per-type editors reusing the real pickers, and the
       source-generated `PopulateGrid` of §16; see [controls/propertygrid.md](controls/propertygrid.md)
 
@@ -1438,6 +1448,7 @@ same commit. `—` = not applicable.
 | `ZoomPanel` (wheel-zoom, pan, rulers, grid, zoom slider)                         | ✔     | ✔    | [controls/zoompanel.md](controls/zoompanel.md)                                                       |
 | `PropertyGrid` (typed rows, pickers, attribute generator)                        | ✔     | ✔    | [controls/propertygrid.md](controls/propertygrid.md)                                                 |
 | `CodeTextBox` (gutter, tokenizer, completion)                                    | ✔     | ✔    | [controls/codetextbox.md](controls/codetextbox.md)                                                   |
+| `WebView` (WebView2 / WebKitGTK, placeholder)                                    | ✔     | ✔    | [controls/webview.md](controls/webview.md)                                                           |
 | `TreeView` inline label editing (F2)                                             | ✔     | ✔    | [controls/treeview.md](controls/treeview.md)                                                         |
 | `[GridEditable]` source generator (packed as an analyzer in Core)                | ✔     | —    | [controls/propertygrid.md](controls/propertygrid.md#attributes)                                      |
 | `DataGridView` virtual mode (known + unknown size)                               | ✔     | —    | [controls/datagridview.md](controls/datagridview.md)                                                 |

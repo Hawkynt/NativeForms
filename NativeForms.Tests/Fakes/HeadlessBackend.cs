@@ -189,6 +189,17 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   public IProgressBarPeer? CreateProgressBar()
       => !this.OfferNativeProgressBar ? null : this.LastProgressBar = this.Track(new HeadlessProgressBarPeer());
 
+  /// <summary>Whether this backend has a (fake) browser engine. Off by default, like a backend without one.</summary>
+  public bool OfferWebView { get; set; }
+
+  /// <summary>The last browser peer handed out, so a test can drive it like the real engine.</summary>
+  public HeadlessWebViewPeer? LastWebView { get; private set; }
+
+  public bool IsWebViewAvailable => this.OfferWebView;
+
+  public IWebViewPeer? CreateWebView()
+      => !this.OfferWebView ? null : this.LastWebView = this.Track(new HeadlessWebViewPeer());
+
   /// <summary>The last check-box peer handed out, so a test can drive it like the real widget.</summary>
   public HeadlessCheckBoxPeer? LastCheckBox { get; private set; }
 
@@ -552,7 +563,13 @@ internal abstract class HeadlessPeer : IControlPeer {
   /// <summary>Raises <see cref="LostFocus"/> as the platform would.</summary>
   public void RaiseLostFocus() => this.LostFocus?.Invoke(this, EventArgs.Empty);
 
-  public void Dispose() => this.Disposed = true;
+  /// <summary>How often the core disposed this peer — a peer must be released exactly once.</summary>
+  public int DisposeCount { get; private set; }
+
+  public void Dispose() {
+    this.Disposed = true;
+    ++this.DisposeCount;
+  }
 }
 
 internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : HeadlessPeer, IWindowPeer {
@@ -1640,5 +1657,91 @@ internal sealed class HeadlessTrackBarPeer : HeadlessPeer, ITrackBarPeer {
   public void RaiseUserDrag(int value) {
     _value = value;
     ValueChanged?.Invoke(this, EventArgs.Empty);
+  }
+}
+
+
+/// <summary>
+/// A stand-in for a browser engine: it records what the core asked for and, on demand, plays a navigation
+/// through the same Navigating → Navigated sequence a real engine does, with a simple history.
+/// </summary>
+internal sealed class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
+  private readonly List<string> _history = [];
+  private int _current = -1;
+
+  public event EventHandler<WebViewNavigatingEventArgs>? Navigating;
+  public event EventHandler<WebViewNavigatedEventArgs>? Navigated;
+  public event EventHandler<WebViewNavigationFailedEventArgs>? NavigationFailed;
+  public event EventHandler? DocumentTitleChanged;
+
+  /// <summary>Every address the core asked the engine to load, in order.</summary>
+  public List<string> Requested { get; } = [];
+
+  /// <summary>Every HTML string the core asked the engine to show, in order.</summary>
+  public List<string> RequestedHtml { get; } = [];
+
+  /// <summary>Every navigation the core told the engine to cancel.</summary>
+  public List<string> Cancelled { get; } = [];
+
+  public int GoBackCalls { get; private set; }
+  public int GoForwardCalls { get; private set; }
+  public int ReloadCalls { get; private set; }
+
+  /// <summary>When set, a requested navigation completes at once, as a fast engine's would.</summary>
+  public bool CompleteImmediately { get; set; }
+
+  public string DocumentTitle { get; private set; } = string.Empty;
+
+  public bool CanGoBack => _current > 0;
+
+  public bool CanGoForward => _current >= 0 && _current < _history.Count - 1;
+
+  public void Navigate(string url) {
+    this.Requested.Add(url);
+    if (this.CompleteImmediately)
+      this.SimulateNavigation(url);
+  }
+
+  public void NavigateToString(string html) => this.RequestedHtml.Add(html);
+
+  public void GoBack() {
+    ++this.GoBackCalls;
+    if (this.CanGoBack)
+      this.Navigated?.Invoke(this, new(_history[--_current]));
+  }
+
+  public void GoForward() {
+    ++this.GoForwardCalls;
+    if (this.CanGoForward)
+      this.Navigated?.Invoke(this, new(_history[++_current]));
+  }
+
+  public void Reload() => ++this.ReloadCalls;
+
+  /// <summary>Plays one top-level navigation: Navigating first, then — unless the core cancelled it — the
+  /// history entry and Navigated. Returns whether it went ahead.</summary>
+  public bool SimulateNavigation(string url) {
+    var args = new WebViewNavigatingEventArgs(url);
+    this.Navigating?.Invoke(this, args);
+    if (args.Cancel) {
+      this.Cancelled.Add(url);
+      return false;
+    }
+
+    _history.RemoveRange(_current + 1, _history.Count - _current - 1);
+    _history.Add(url);
+    _current = _history.Count - 1;
+    this.Navigated?.Invoke(this, new(url));
+    return true;
+  }
+
+  /// <summary>Plays a failed navigation.</summary>
+  public void SimulateFailure(string url, WebViewError error, int status = 0)
+      => this.NavigationFailed?.Invoke(this, new(url, error, status));
+
+  /// <summary>Plays the loaded document changing its title.</summary>
+  public void SimulateTitle(string title) {
+    this.DocumentTitle = title;
+    this.DocumentTitleChanged?.Invoke(this, EventArgs.Empty);
   }
 }

@@ -693,3 +693,61 @@ public interface ITrackBarPeer : IControlPeer {
   /// <summary>Sets the arrow-key and page step sizes.</summary>
   void SetSteps(int smallChange, int largeChange);
 }
+
+
+/// <summary>
+/// The native side of a <see cref="WebView"/>: a child widget hosting the platform's browser engine
+/// (WebView2 on Windows, WebKitGTK on GTK). Created only by a backend that has an engine — see
+/// <see cref="IPlatformBackend.CreateWebView"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Engines start asynchronously (WebView2 builds its controller on a callback), so a peer buffers the
+/// navigation it was asked for and applies it once the engine is ready, like any other buffered peer state.
+/// </para>
+/// <para>
+/// A peer raises <see cref="Navigating"/> before every top-level navigation, its own and the page's
+/// (a clicked link), and reads <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> back; a navigation
+/// cancelled that way reports nothing further — neither <see cref="Navigated"/> nor
+/// <see cref="NavigationFailed"/>. When the engine turns out to be unusable after the peer was created
+/// (a runtime that fails to start), the peer raises <see cref="NavigationFailed"/> once with
+/// <see cref="WebViewError.EngineUnavailable"/> and stays inert; the control then replaces it with its placeholder.
+/// </para>
+/// </remarks>
+public interface IWebViewPeer : IControlPeer {
+  /// <summary>Raised before a top-level navigation starts; the peer cancels it when the handler sets Cancel.</summary>
+  event EventHandler<WebViewNavigatingEventArgs>? Navigating;
+
+  /// <summary>Raised when a top-level navigation completed successfully, with the address loaded.</summary>
+  event EventHandler<WebViewNavigatedEventArgs>? Navigated;
+
+  /// <summary>Raised when a top-level navigation failed, or the engine could not start.</summary>
+  event EventHandler<WebViewNavigationFailedEventArgs>? NavigationFailed;
+
+  /// <summary>Raised when the loaded document's title changed; read it from <see cref="DocumentTitle"/>.</summary>
+  event EventHandler? DocumentTitleChanged;
+
+  /// <summary>The current document's title, or an empty string.</summary>
+  string DocumentTitle { get; }
+
+  /// <summary>Whether the engine's history has an entry behind the current one.</summary>
+  bool CanGoBack { get; }
+
+  /// <summary>Whether the engine's history has an entry ahead of the current one.</summary>
+  bool CanGoForward { get; }
+
+  /// <summary>Loads an absolute http, https or file address (validated by the core).</summary>
+  void Navigate(string url);
+
+  /// <summary>Loads a document from an HTML string.</summary>
+  void NavigateToString(string html);
+
+  /// <summary>Moves one entry back in the history.</summary>
+  void GoBack();
+
+  /// <summary>Moves one entry forward in the history.</summary>
+  void GoForward();
+
+  /// <summary>Reloads the current document.</summary>
+  void Reload();
+}

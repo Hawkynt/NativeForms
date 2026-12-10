@@ -116,6 +116,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `TrackBar` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [trackbar.md](controls/trackbar.md) |
 | `TreeListView` | owner-drawn | [treelistview.md](controls/treelistview.md) |
 | `TreeView` | owner-drawn | [treeview.md](controls/treeview.md) |
+| `WebView` | native engine (WebView2 / WebKitGTK) or owner-drawn placeholder | [webview.md](controls/webview.md) |
 | `ZoomPanel` | owner-drawn | [zoompanel.md](controls/zoompanel.md) |
 
 Controls not listed here are not shipped yet — the full planned inventory, with per-control

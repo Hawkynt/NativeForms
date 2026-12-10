@@ -33,6 +33,8 @@
   <ItemGroup>
     <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <!-- Attribution for the WebView2 binding (#134): converted loader lookup and SDK interface constants. -->
+    <None Include="THIRD-PARTY-NOTICE.*.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>

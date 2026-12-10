@@ -46,7 +46,7 @@ internal abstract class Win32ControlPeer : IControlPeer {
   }
 
   /// <inheritdoc/>
-  public void SetVisible(bool visible) {
+  public virtual void SetVisible(bool visible) {
     _visible = visible;
     if (Handle != 0)
       NativeMethods.ShowWindow(Handle, visible ? NativeMethods.SW_SHOW : NativeMethods.SW_HIDE);
@@ -66,7 +66,7 @@ internal abstract class Win32ControlPeer : IControlPeer {
   public event EventHandler? LostFocus;
 
   /// <inheritdoc/>
-  public void Focus() {
+  public virtual void Focus() {
     if (Handle != 0)
       NativeMethods.SetFocus(Handle);
   }

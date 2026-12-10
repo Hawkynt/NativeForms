@@ -63,6 +63,15 @@ public static class Strings {
     }
   } = "Default";
 
+  /// <summary>What a <see cref="WebView"/> placeholder says when no browser engine is available.</summary>
+  public static string WebViewUnavailable {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Web content is not available";
+
   /// <summary>The Control-key prefix in rendered menu shortcut chords ("Ctrl+S").</summary>
   public static string ShortcutControlPrefix {
     get => field;
@@ -144,6 +153,7 @@ public static class Strings {
     FilterBlank = "(Blank)";
     NoColor = "(none)";
     DefaultListViewGroupHeader = "Default";
+    WebViewUnavailable = "Web content is not available";
     ShortcutControlPrefix = "Ctrl+";
     ShortcutShiftPrefix = "Shift+";
     ShortcutAltPrefix = "Alt+";

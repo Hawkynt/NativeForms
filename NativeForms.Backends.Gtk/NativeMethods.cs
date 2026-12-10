@@ -953,6 +953,10 @@ internal static partial class NativeMethods {
   [LibraryImport(GLib)]
   internal static partial void g_free(nint mem);
 
+  /// <summary>The name of a <c>GQuark</c> — how a <c>GError</c>'s domain is told apart; the string is GLib's own.</summary>
+  [LibraryImport(GLib)]
+  internal static partial nint g_quark_to_string(uint quark);
+
   // --- Timers ---------------------------------------------------------------------------------
 
   /// <summary>Value of <c>G_PRIORITY_DEFAULT</c> — the priority ordinary main-loop sources run at.</summary>
