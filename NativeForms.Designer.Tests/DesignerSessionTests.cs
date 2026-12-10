@@ -231,4 +231,65 @@ internal sealed class DesignerSessionTests {
       Assert.That(session.History.Text, Is.EqualTo(DesignerSamples.Designer), "the old session is left alone");
     });
   }
+
+  /// <summary><see cref="DesignerSamples.Designer"/> with a helper method and a foreign statement left in it.</summary>
+  private static readonly string _Legacy = DesignerSamples.Designer
+    .Replace("        this.ResumeLayout(false);\r\n", "        LoadSettings();\r\n        this.ResumeLayout(false);\r\n")
+    .Replace("    private Panel panel1;\r\n", "    private Panel panel1;\r\n\r\n    private void LoadSettings() { }\r\n");
+
+  [Test]
+  public void Given_ForeignCodeInTheDesignerFile_When_Saved_Then_ItMovesToTheCodeBehindAndTheEncodingsStay() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    DesignerSamples.Write(designer, _Legacy, DesignerSamples.Utf8Bom);
+    var session = DesignerSession.Open(designer);
+
+    var report = session.Save();
+
+    var designerBytes = File.ReadAllBytes(designer);
+    var code = File.ReadAllText(scratch.File("MainForm.cs"));
+    Assert.Multiple(() => {
+      Assert.That(report.Summary("MainForm.cs"), Is.EqualTo("Moved to MainForm.cs: method LoadSettings(), 1 statement into OnComponentsInitialized()."));
+      Assert.That(designerBytes.Take(3), Is.EqualTo(DesignerSamples.Utf8Bom.GetPreamble()), "the BOM stays");
+      Assert.That(File.ReadAllText(designer), Does.Not.Contain("LoadSettings").And.Contain("this.OnComponentsInitialized();\r\n"));
+      Assert.That(File.ReadAllBytes(scratch.File("MainForm.cs")).Take(3), Is.Not.EqualTo(DesignerSamples.Utf8Bom.GetPreamble()), "the code-behind stays without a BOM");
+      Assert.That(code, Does.Contain("    private void LoadSettings() { }\r\n").And.Contain("        LoadSettings();\r\n"));
+      Assert.That(code.Replace("\r\n", ""), Does.Not.Contain('\n'));
+      Assert.That(session.IsDirty, Is.False);
+      Assert.That(session.History.UndoDescription, Is.EqualTo("Move code to the code-behind"));
+    });
+
+    var second = session.Save();
+    Assert.That(second.HasMoves, Is.False, "a second save moves nothing");
+  }
+
+  [Test]
+  public void Given_ForeignCodeAndNoCodeBehind_When_Saved_Then_TheCodeBehindIsCreatedWithThePart() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm(withCode: false);
+    DesignerSamples.Write(designer, _Legacy, DesignerSamples.Utf8Bom);
+    var session = DesignerSession.Open(designer);
+
+    session.Save();
+
+    var code = File.ReadAllText(scratch.File("MainForm.cs"));
+    Assert.That(code, Does.Contain("namespace Sample;\r\n\r\npartial class MainForm : Form\r\n{\r\n"));
+  }
+
+  [Test]
+  public void Given_ARelocatingSave_When_Undone_Then_BothFilesComeBackOnTheNextSave() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    DesignerSamples.Write(designer, _Legacy, DesignerSamples.Utf8Bom);
+    var session = DesignerSession.Open(designer);
+    session.Save();
+
+    session.History.Undo();
+    Assert.That(session.IsDirty, Is.True);
+    session.History.Execute("Text", d => d.SetProperty("okButton", "Text", DesignValue.String("Go")));
+    session.Save();
+
+    // The save moves the code again; undo is never lost data.
+    Assert.That(File.ReadAllText(scratch.File("MainForm.cs")), Does.Contain("LoadSettings();"));
+  }
 }

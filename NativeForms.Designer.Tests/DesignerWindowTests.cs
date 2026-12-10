@@ -314,4 +314,16 @@ internal sealed class DesignerWindowTests {
       Assert.That(window.StatusText, Does.Contain("okButton_Click").And.Contain("MainForm.cs"));
     });
   }
+
+  [Test]
+  public void Given_ForeignCodeInTheDesignerFile_When_Saved_Then_TheStatusLineReportsTheMove() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    DesignerSamples.Write(designer, DesignerSamples.Designer.Replace("        this.ResumeLayout(false);\r\n", "        Log();\r\n        this.ResumeLayout(false);\r\n"), DesignerSamples.Utf8Bom);
+    var (window, _) = NewWindow();
+    window.Open(designer);
+
+    Assert.That(window.Save(), Is.True);
+    Assert.That(window.StatusText, Is.EqualTo("Saved MainForm.Designer.cs. Moved to MainForm.cs: 1 statement into OnComponentsInitialized()."));
+  }
 }

@@ -131,8 +131,9 @@ internal sealed class DesignerWindow : Form {
       return true;
 
     try {
-      session.Save();
-      _status.Text = "Saved " + session.DisplayName;
+      var relocation = session.Save();
+      var report = relocation.Summary(Path.GetFileName(session.Paths.CodeFile));
+      _status.Text = "Saved " + session.DisplayName + (report.Length > 0 ? ". " + report : "");
       return true;
     } catch (DesignerException e) {
       _prompts.ShowError(e.Message);
