@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The dotnet new templates as a NuGet template package: `dotnet new install Hawkynt.NativeForms.Templates`
+       installs `nativeforms-form`. It packs the template folders as content and ships no assembly.
+       The package id comes from AssemblyName, and IsPackable is left at the SDK's default (true):
+       the package-README check documents the API of every project that declares IsPackable or a
+       PackageId, and a template package has no API to document. -->
+  <PropertyGroup>
+    <PackageType>Template</PackageType>
+    <AssemblyName>Hawkynt.NativeForms.Templates</AssemblyName>
+    <Version>1.0.0</Version>
+    <Title>NativeForms templates</Title>
+    <Description>dotnet new templates for NativeForms: nativeforms-form creates MyForm.cs and MyForm.Designer.cs for a form or a generic form, ready for the NativeForms Designer.</Description>
+    <PackageTags>dotnet-new;templates;ui;winforms;nativeforms;designer</PackageTags>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- NU5128: a template package has no lib folder on purpose. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <Content Include="nativeforms-form\**\*" Exclude="nativeforms-form\**\bin\**;nativeforms-form\**\obj\**" />
+  </ItemGroup>
+
+</Project>
