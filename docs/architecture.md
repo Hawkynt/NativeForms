@@ -66,7 +66,7 @@ A child's logical `Bounds` is not always the rectangle its peer occupies. The co
 |---|---|---|
 | `NativeForms.Backends.Windows` | `Hawkynt.NativeForms.Backends.Windows` | Win32 (user32/GDI) via `[LibraryImport]`; classic `GetMessage` loop; theme from OS metrics |
 | `NativeForms.Backends.Gtk` | `Hawkynt.NativeForms.Backends.Gtk` | GTK 3 via `[LibraryImport]`; `gtk_init` exactly once; Cairo/Pango drawing; theme from `GtkStyleContext` |
-| `NativeForms.Backends.MacOS` | `Hawkynt.NativeForms.Backends.MacOS` | Cocoa placeholder — `IsSupported` is true on macOS but every factory method throws `PlatformNotSupportedException` with an actionable message |
+| `NativeForms.Backends.MacOS` | `Hawkynt.NativeForms.Backends.MacOS` | Cocoa/AppKit through the Objective-C runtime (`objc_msgSend` via `[LibraryImport]`); `NSApplication` loop; CoreGraphics/CoreText drawing; native dialogs. Under construction: the gaps are listed in [Backends compared](backends.md) |
 
 Every backend type compiles on every OS; `IsSupported` gates it at run time, so a single binary can carry all three.
 
@@ -110,4 +110,4 @@ Peer contracts (`IControlPeer` is `SetBounds`/`SetText`/`SetVisible`/`SetEnabled
 
 **Footprint discipline, as measured by tests.** `NativeForms.Tests/AllocationBudgetTests.cs` asserts an unrealized control allocates under 512 bytes and an owner-drawn control under 768 bytes, and that appending to an unbound `ObservableList<T>` stays allocation-free apart from the event args. Geometry is value types (`Rectangle`/`Point`/`Size`, and `Font` is a struct); event slots are null until subscribed.
 
-**Not yet implemented.** Per-frame zero-allocation steady state, the empty-form realization budget, startup-time and trim-size regression tests are open boxes in [PRD.md](PRD.md) §4; the focus model and `Anchor`/`Dock` layout in §7.1; `IContainerPeer.RemoveChild` (so containers drop bookkeeping for removed children before the container dies) in §7.2; the Cocoa backend in §10 (M9).
+**Not yet implemented.** Per-frame zero-allocation steady state, the empty-form realization budget, startup-time and trim-size regression tests are open boxes in [PRD.md](PRD.md) §4; the focus model and `Anchor`/`Dock` layout in §7.1; `IContainerPeer.RemoveChild` (so containers drop bookkeeping for removed children before the container dies) in §7.2; the remaining Cocoa gaps in §10 (M9) and [backends.md](backends.md).

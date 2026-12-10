@@ -1,9 +1,10 @@
 # NativeForms — Product Requirements & Implementation Checklist
 
 > A fast, tiny, trim/AOT-compatible UI toolkit with a Windows Forms-shaped API. Windows, buttons,
-> labels and text boxes are real platform widgets (Win32, GTK) driven via P/Invoke; every other
+> labels and text boxes are real platform widgets (Win32, GTK, Cocoa) driven via P/Invoke; every other
 > control is owner-drawn in the host platform's own visual style. Shipping platforms are Windows and
-> Linux — macOS is a stated future direction (§10 M9), not a shipped feature.
+> Linux; the macOS (Cocoa) backend is implemented but still under construction (§10 M9,
+> [backends.md](backends.md)).
 
 This document is the **authoritative, living checklist**. Every control and feature is tracked here
 with `[ ]` / `[x]` boxes. When code and this document disagree, this document wins unless it is being
