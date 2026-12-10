@@ -910,6 +910,11 @@ strategy (may differ per platform; note exceptions inline).
       (`Undo`/`Redo`/`CanUndo`/`CanRedo`/`ClearUndo`, Ctrl+Z/Ctrl+Y, typing coalesced per run);
       `StatefulTokenizer` carrying state across lines, cached per line and recomputed below an edit;
       `CodeToken` with an explicit `Color` beyond the six kinds
+  - [x] Rich completion items (#51): `CodeCompletionItem` (`Text`, `Kind`, `Detail`, `Documentation`,
+        `InsertText`, `Image`) through `RichCompletionProvider`, plain strings mapped to `Text` items; a
+        built-in glyph per `CodeCompletionKind` drawn in theme colours; the selected item's documentation
+        in a strip under the list; the popup width measured from the widest text + detail, clamped and
+        DPI-scaled; `InsertText` committed on accept; allocation-free repaint
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls
