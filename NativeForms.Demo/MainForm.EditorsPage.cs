@@ -53,13 +53,8 @@ internal sealed partial class MainForm {
 
     var code = new CodeTextBox { Bounds = new(420, 36, 580, 380), TabWidth = 4 };
     code.Tokenizer = TokenizeCSharp;
-    code.CompletionProvider = prefix => new[]
-        {
-                "public", "private", "protected", "internal", "static", "void", "int", "string", "var",
-                "return", "class", "struct", "interface", "namespace", "using", "new", "if", "else", "for",
-                "foreach", "while", "switch", "Console", "Convert", "Contains",
-            }
-        .Where(s => s.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && !string.Equals(s, prefix, StringComparison.Ordinal))
+    code.RichCompletionProvider = prefix => _csCompletions
+        .Where(i => i.Text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && !string.Equals(i.Text, prefix, StringComparison.Ordinal))
         .ToArray();
     code.Text = string.Join('\n',
         "// a tiny sample",
@@ -73,11 +68,31 @@ internal sealed partial class MainForm {
     page.Controls.AddRange(
         Caption("PropertyGrid (typed inline editors)", 16, 12, 398),
         grid,
-        Caption("CodeTextBox (gutter · current-line · delegate tokenizer)", 420, 12, 560),
+        Caption("CodeTextBox (gutter · tokenizer · rich completion: type C or Ctrl+Space)", 420, 12, 560),
         code);
 
     return page;
   }
+
+  /// <summary>The demo's completion list: keywords, a few BCL members with signatures and help text, and a
+  /// snippet whose insert text spans lines.</summary>
+  private static readonly CodeCompletionItem[] _csCompletions = [
+    .. new[] {
+      "public", "private", "protected", "internal", "static", "void", "int", "string", "var", "return",
+      "class", "struct", "interface", "namespace", "using", "new", "if", "else", "for", "foreach", "while", "switch",
+    }.Select(k => new CodeCompletionItem(k, CodeCompletionKind.Keyword)),
+    new("Console", CodeCompletionKind.Class) { Detail = "System", Documentation = "Represents the standard input, output, and error streams for console applications." },
+    new("Convert", CodeCompletionKind.Class) { Detail = "System", Documentation = "Converts a base data type to another base data type." },
+    new("Contains", CodeCompletionKind.Method) { Detail = "bool Contains(string value)", Documentation = "Returns a value indicating whether a specified substring occurs within this string." },
+    new("Count", CodeCompletionKind.Property) { Detail = "int", Documentation = "Gets the number of elements contained in the collection." },
+    new("Comparison", CodeCompletionKind.Enum) { Detail = "StringComparison" },
+    new("CancellationToken", CodeCompletionKind.Struct) { Detail = "System.Threading" },
+    new("ICloneable", CodeCompletionKind.Interface) { Detail = "System" },
+    new("Changed", CodeCompletionKind.Event) { Detail = "EventHandler" },
+    new("count", CodeCompletionKind.Variable) { Detail = "int" },
+    new("Collections", CodeCompletionKind.Namespace) { Detail = "System.Collections" },
+    new("ctor", CodeCompletionKind.Snippet) { Detail = "constructor", InsertText = "public Sample()\n{\n}", Documentation = "Inserts an empty constructor." },
+  ];
 
   private static readonly System.Collections.Generic.HashSet<string> _csKeywords =
       new(System.StringComparer.Ordinal) { "public", "private", "int", "var", "return", "void", "static", "class", "new", "if", "else", "for", "while" };
