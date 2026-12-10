@@ -292,4 +292,80 @@ internal sealed class DesignerSessionTests {
     // The save moves the code again; undo is never lost data.
     Assert.That(File.ReadAllText(scratch.File("MainForm.cs")), Does.Contain("LoadSettings();"));
   }
+
+  // ---- three-way merge of an external change -----------------------------------------------------------
+
+  [Test]
+  public void Given_ADirtySessionAndAnExternalEditElsewhere_When_Merged_Then_BothAreInOneUndoStepAndOnlyOursIsUnsaved() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var session = DesignerSession.Open(designer);
+    Rename(session, "Save");
+    var external = DesignerSamples.Designer.Replace("new Size(400, 300)", "new Size(640, 480)");
+    DesignerSamples.Write(designer, external, DesignerSamples.Utf8Bom);
+
+    Assert.That(session.HasExternalChanges(), Is.True);
+    var conflicts = session.MergeExternalChanges();
+
+    Assert.Multiple(() => {
+      Assert.That(conflicts, Is.Empty);
+      Assert.That(session.History.Text, Is.EqualTo(external.Replace("this.okButton.Text = \"OK\";", "this.okButton.Text = \"Save\";")));
+      Assert.That(session.History.UndoDescription, Is.EqualTo("Merge external changes"));
+      Assert.That(session.IsDirty, Is.True, "our own edit is still unsaved");
+      Assert.That(session.HasExternalChanges(), Is.False);
+    });
+
+    session.History.Undo();
+    Assert.That(session.History.Text, Does.Contain("\"Save\"").And.Contain("400, 300"), "one undo takes the merge back");
+    session.History.Redo();
+    session.Save();
+    Assert.That(File.ReadAllText(designer), Does.Contain("\"Save\"").And.Contain("640, 480"));
+  }
+
+  [Test]
+  public void Given_ADirtySessionAndAnExternalEditOfTheCodeBehind_When_Merged_Then_TheCodeBehindHasBoth() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var session = DesignerSession.Open(designer);
+    session.History.Execute("Stub", (_, code) => code!.Replace("    }\r\n}", "    }\r\n\r\n    private void A() { }\r\n}"));
+    DesignerSamples.Write(scratch.File("MainForm.cs"), "// header\r\n" + DesignerSamples.Code, DesignerSamples.Utf8);
+
+    Assert.That(session.MergeExternalChanges(), Is.Empty);
+    Assert.That(session.History.CodeBehind, Does.StartWith("// header\r\n").And.Contain("private void A() { }"));
+  }
+
+  [Test]
+  public void Given_ADirtySessionAndAConflictingExternalEdit_When_Merged_Then_NothingChangesAndTheConflictIsReported() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var session = DesignerSession.Open(designer);
+    Rename(session, "Save");
+    var before = session.History.Text;
+    DesignerSamples.Write(designer, DesignerSamples.Designer.Replace("\"OK\"", "\"Go\""), DesignerSamples.Utf8Bom);
+
+    var conflicts = session.MergeExternalChanges();
+
+    Assert.Multiple(() => {
+      Assert.That(conflicts.Select(c => c.File), Is.EqualTo(new[] { "MainForm.Designer.cs" }));
+      Assert.That(conflicts[0].Conflict.Describe(), Is.EqualTo("line 13 here, line 13 on disk"));
+      Assert.That(session.History.Text, Is.SameAs(before));
+      Assert.That(session.History.UndoDescription, Is.EqualTo("Text"));
+    });
+  }
+
+  [Test]
+  public void Given_AMergeThatBreaksTheDesignerFile_When_Merged_Then_ItIsRefused() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var session = DesignerSession.Open(designer);
+    Rename(session, "Save");
+    DesignerSamples.Write(designer, DesignerSamples.Designer.Replace("    private Panel panel1;", "    private Panel panel1"), DesignerSamples.Utf8Bom);
+
+    var conflicts = session.MergeExternalChanges();
+
+    Assert.Multiple(() => {
+      Assert.That(conflicts, Has.Count.EqualTo(1));
+      Assert.That(session.History.Text, Does.Contain("private Panel panel1;"));
+    });
+  }
 }

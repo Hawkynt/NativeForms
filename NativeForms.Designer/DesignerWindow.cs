@@ -158,19 +158,28 @@ internal sealed class DesignerWindow : Form {
   }
 
   /// <summary>
-  /// Looks for changes another program made to the open files: a clean document reloads, a dirty one
-  /// asks whether to reload or keep the designer's version.
+  /// Looks for changes another program made to the open files: a clean document reloads; a dirty one
+  /// merges them with its own (three-way), and only when both changed the same lines asks whether to
+  /// reload or keep the designer's version.
   /// </summary>
-  /// <returns>Whether the document was reloaded.</returns>
+  /// <returns>Whether the document was reloaded or the changes were merged.</returns>
   public bool CheckExternalChanges() {
     if (_checking || this.Session is not { } session || !session.HasExternalChanges())
       return false;
 
     _checking = true;
     try {
-      if (session.IsDirty && !_prompts.AskReloadChangedFile(session.DisplayName)) {
-        session.AcknowledgeExternalChanges();
-        return false;
+      if (session.IsDirty) {
+        var conflicts = session.MergeExternalChanges();
+        if (conflicts.Count == 0) {
+          _status.Text = "Merged the changes another program made to " + session.DisplayName;
+          return true;
+        }
+
+        if (!_prompts.AskReloadChangedFile(session.DisplayName, [.. conflicts.Select(c => $"{c.File}: {c.Conflict.Describe()}")])) {
+          session.AcknowledgeExternalChanges();
+          return false;
+        }
       }
 
       DesignerSession reloaded;

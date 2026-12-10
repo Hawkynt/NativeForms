@@ -118,6 +118,41 @@ internal sealed class DesignerSession {
     return changed;
   }
 
+  /// <summary>
+  /// Combines the changes another program made to the files with the designer's unsaved ones: a three-way
+  /// merge per file of the last loaded or saved text (base), the designer's text (ours) and the file on disk
+  /// (theirs). A clean merge becomes one undo step and the disk's text the new saved state, so the session
+  /// stays dirty with only the designer's own changes. With a conflict, or a merged <c>.Designer.cs</c> that
+  /// no longer reads, nothing changes.
+  /// </summary>
+  /// <returns>The conflicts per file name; empty when the merge was applied.</returns>
+  public IReadOnlyList<(string File, MergeConflict Conflict)> MergeExternalChanges() {
+    var diskDesigner = ReadOrNull(this.Paths.DesignerFile) ?? _savedText;
+    var diskCode = File.Exists(this.Paths.CodeFile) ? ReadOrNull(this.Paths.CodeFile) ?? _savedCode : _savedCode;
+
+    var designer = ThreeWayMerge.Merge(_savedText, this.History.Text, diskDesigner);
+    var code = ThreeWayMerge.Merge(_savedCode ?? "", this.History.CodeBehind ?? "", diskCode ?? "");
+    List<(string, MergeConflict)> conflicts = [
+      .. designer.Conflicts.Select(c => (Path.GetFileName(this.Paths.DesignerFile), c)),
+      .. code.Conflicts.Select(c => (Path.GetFileName(this.Paths.CodeFile), c)),
+    ];
+    if (conflicts.Count > 0)
+      return conflicts;
+
+    var mergedCode = code.Text!.Length == 0 && this.History.CodeBehind is null && diskCode is null ? null : code.Text;
+    try {
+      this.History.Replace("Merge external changes", designer.Text!, mergedCode);
+    } catch (ArgumentException e) {
+      return [(Path.GetFileName(this.Paths.DesignerFile), new MergeConflict(1, [], 1, [], 1, [e.Message]))];
+    }
+
+    _savedText = diskDesigner;
+    _savedCode = diskCode;
+    this.AcknowledgeExternalChanges();
+    this.StateChanged?.Invoke(this, EventArgs.Empty);
+    return [];
+  }
+
   /// <summary>Accepts the files as they are on disk now without reading them: the user keeps the designer's version, which the next save writes.</summary>
   public void AcknowledgeExternalChanges() {
     _designerStamp = Stamp.Of(this.Paths.DesignerFile);

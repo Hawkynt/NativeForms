@@ -18,12 +18,15 @@ internal sealed class DesignerWindowTests {
       return this.SaveAnswer;
     }
 
-    public bool AskReloadChangedFile(string documentName) {
+    public bool AskReloadChangedFile(string documentName, IReadOnlyList<string> conflicts) {
       ++this.ReloadQuestions;
+      this.Conflicts = conflicts;
       return this.ReloadAnswer;
     }
 
     public string? AskOpenFile() => this.OpenAnswer;
+
+    public IReadOnlyList<string> Conflicts { get; private set; } = [];
 
     public void ShowError(string message) => this.Errors.Add(message);
   }
@@ -325,5 +328,38 @@ internal sealed class DesignerWindowTests {
 
     Assert.That(window.Save(), Is.True);
     Assert.That(window.StatusText, Is.EqualTo("Saved MainForm.Designer.cs. Moved to MainForm.cs: 1 statement into OnComponentsInitialized()."));
+  }
+
+  [Test]
+  public void Given_ADirtyDocument_When_AnotherProgramChangesOtherLines_Then_TheChangesAreMergedWithoutAsking() {
+    using var scratch = new ScratchFolder();
+    var (window, prompts) = NewWindow();
+    var designer = scratch.MainForm();
+    window.Open(designer);
+    Edit(window);
+    DesignerSamples.Write(designer, DesignerSamples.Designer.Replace("new Size(400, 300)", "new Size(640, 480)"), DesignerSamples.Utf8Bom);
+
+    Assert.That(window.CheckExternalChanges(), Is.True);
+    Assert.Multiple(() => {
+      Assert.That(prompts.ReloadQuestions, Is.Zero);
+      Assert.That(window.Session!.History.Text, Does.Contain("\"Save\"").And.Contain("640, 480"));
+      Assert.That(window.Session.IsDirty, Is.True);
+      Assert.That(window.Text, Does.EndWith("* - NativeForms Designer"));
+      Assert.That(window.StatusText, Does.StartWith("Merged the changes"));
+    });
+  }
+
+  [Test]
+  public void Given_ADirtyDocument_When_AnotherProgramChangesTheSameLine_Then_TheQuestionNamesTheConflict() {
+    using var scratch = new ScratchFolder();
+    var (window, prompts) = NewWindow();
+    var designer = scratch.MainForm();
+    window.Open(designer);
+    Edit(window);
+    DesignerSamples.Write(designer, DesignerSamples.Designer.Replace("\"OK\"", "\"Go\""), DesignerSamples.Utf8Bom);
+
+    window.CheckExternalChanges();
+
+    Assert.That(prompts.Conflicts, Is.EqualTo(new[] { "MainForm.Designer.cs: line 13 here, line 13 on disk" }));
   }
 }
