@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Hawkynt",
+  "classifications": [ "NativeForms", "Desktop", "UI" ],
+  "identity": "Hawkynt.NativeForms.Form",
+  "name": "NativeForms Form",
+  "description": "A NativeForms form: MyForm.cs for your code and MyForm.Designer.cs for the NativeForms Designer.",
+  "shortName": "nativeforms-form",
+  "sourceName": "MyForm",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "symbols": {
+    "namespace": {
+      "type": "parameter",
+      "datatype": "string",
+      "description": "The namespace of the form. Default: the project's root namespace, else MyApp.",
+      "defaultValue": ""
+    },
+    "rootNamespace": {
+      "type": "bind",
+      "binding": "msbuild:RootNamespace",
+      "defaultValue": "MyApp"
+    },
+    "formNamespace": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "namespace",
+        "fallbackVariableName": "rootNamespace"
+      },
+      "replaces": "Company.Namespace"
+    },
+    "generic": {
+      "type": "parameter",
+      "datatype": "string",
+      "description": "Makes the form generic with this type parameter, e.g. T.",
+      "replaces": "TParameter",
+      "defaultValue": ""
+    },
+    "isGeneric": {
+      "type": "computed",
+      "value": "(generic != \"\")"
+    },
+    "NoDefaultCtor": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "Gives the form a private constructor and a static Create method instead of a public parameterless constructor.",
+      "defaultValue": "false"
+    }
+  }
+}

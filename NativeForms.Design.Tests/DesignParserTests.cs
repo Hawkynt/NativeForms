@@ -351,4 +351,13 @@ internal sealed class DesignParserTests {
     Assert.That(doc.HasErrors, Is.False);
     Assert.That(doc.Statements, Is.Empty);
   }
+
+  [TestCase("partial class U { private void InitializeComponent() { } }", "UserControl", "UserControl")]
+  [TestCase("partial class U { private void InitializeComponent() { } }", "Form", "Form")]
+  [TestCase("partial class U { private void InitializeComponent() { } }", null, "Form")]
+  [TestCase("partial class U { private void InitializeComponent() { } }", "Panel", "Form")]
+  [TestCase("partial class U : Form { private void InitializeComponent() { } }", "UserControl", "Form")]
+  [TestCase("partial class U : UserControl { private void InitializeComponent() { } }", "Form", "UserControl")]
+  public void Given_ARootTypeFromTheCodeBehind_When_Parsed_Then_ItAppliesOnlyWithoutABaseList(string text, string? fallback, string root)
+    => Assert.That(DesignDocument.Parse(text, rootType: fallback).RootType, Is.EqualTo(root));
 }

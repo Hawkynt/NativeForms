@@ -1,0 +1,234 @@
+using Hawkynt.NativeForms.Design;
+
+namespace Hawkynt.NativeForms.Designer.Tests;
+
+/// <summary>#114: opening, the dirty flag, saving only what changed, and edits made by other programs.</summary>
+[TestFixture]
+internal sealed class DesignerSessionTests {
+  private static void Rename(DesignerSession session, string text)
+    => session.History.Execute("Text", d => d.SetProperty("okButton", "Text", DesignValue.String(text)));
+
+  [Test]
+  public void Given_AForm_When_Opened_Then_ItIsCleanAndReadsTheFileAsItIs() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    Assert.Multiple(() => {
+      Assert.That(session.IsDirty, Is.False);
+      Assert.That(session.History.Text, Is.EqualTo(DesignerSamples.Designer));
+      Assert.That(session.History.CodeBehind, Is.EqualTo(DesignerSamples.Code));
+      Assert.That(session.DisplayName, Is.EqualTo("MainForm.Designer.cs"));
+    });
+  }
+
+  [Test]
+  public void Given_TheCodeHalf_When_Opened_Then_TheSameFormOpens() {
+    using var scratch = new ScratchFolder();
+    scratch.MainForm();
+    Assert.That(DesignerSession.Open(scratch.File("MainForm.cs")).History.Text, Is.EqualTo(DesignerSamples.Designer));
+  }
+
+  [Test]
+  public void Given_AnEdit_When_Made_Then_TheSessionIsDirtyAndSaysSo() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    var changes = 0;
+    session.StateChanged += (_, _) => ++changes;
+    Rename(session, "Save");
+    Assert.Multiple(() => {
+      Assert.That(session.IsDirty, Is.True);
+      Assert.That(changes, Is.EqualTo(1));
+    });
+  }
+
+  [Test]
+  public void Given_AnEdit_When_Undone_Then_TheSessionIsCleanAgain() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    Rename(session, "Save");
+    session.History.Undo();
+    Assert.That(session.IsDirty, Is.False);
+  }
+
+  [Test]
+  public void Given_AnEdit_When_Saved_Then_OnlyTheChangedValueDiffersAndTheBomAndCrlfStay() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var codeBefore = File.ReadAllBytes(scratch.File("MainForm.cs"));
+    var codeTime = File.GetLastWriteTimeUtc(scratch.File("MainForm.cs"));
+    var session = DesignerSession.Open(designer);
+
+    Rename(session, "Save");
+    session.Save();
+
+    var expected = DesignerSamples.Designer.Replace("this.okButton.Text = \"OK\";", "this.okButton.Text = \"Save\";");
+    Assert.Multiple(() => {
+      Assert.That(File.ReadAllBytes(designer), Is.EqualTo(DesignerSamples.Utf8Bom.GetPreamble().Concat(DesignerSamples.Utf8Bom.GetBytes(expected)).ToArray()));
+      Assert.That(File.ReadAllBytes(scratch.File("MainForm.cs")), Is.EqualTo(codeBefore), "the code-behind did not change");
+      Assert.That(File.GetLastWriteTimeUtc(scratch.File("MainForm.cs")), Is.EqualTo(codeTime), "so it is not written");
+      Assert.That(session.IsDirty, Is.False);
+    });
+  }
+
+  [Test]
+  public void Given_NoEdit_When_Saved_Then_NothingIsWritten() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var time = File.GetLastWriteTimeUtc(designer);
+    DesignerSession.Open(designer).Save();
+    Assert.That(File.GetLastWriteTimeUtc(designer), Is.EqualTo(time));
+  }
+
+  [Test]
+  public void Given_AHandlerStubAndNoCodeHalf_When_Saved_Then_TheCodeHalfIsCreatedInTheDesignersEncoding() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm(withCode: false));
+    var inspector = new DesignInspector(new DesignSurface(session.History, ToolkitCatalog.Catalog));
+    inspector.Surface.Selection.Set("okButton");
+
+    Assert.That(inspector.CreateDefaultHandler(), Is.EqualTo("okButton_Click"));
+    Assert.That(session.IsDirty, Is.True);
+    session.Save();
+
+    var bytes = File.ReadAllBytes(scratch.File("MainForm.cs"));
+    var text = File.ReadAllText(scratch.File("MainForm.cs"));
+    Assert.Multiple(() => {
+      Assert.That(bytes.Take(3), Is.EqualTo(DesignerSamples.Utf8Bom.GetPreamble()));
+      Assert.That(text, Does.Contain("private void okButton_Click(object? sender, EventArgs e)"));
+      Assert.That(text, Does.Contain("\r\n"));
+      Assert.That(File.ReadAllText(scratch.File("MainForm.Designer.cs")), Does.Contain("this.okButton.Click += this.okButton_Click;"));
+      Assert.That(session.IsDirty, Is.False);
+    });
+  }
+
+  [Test]
+  public void Given_AHandlerStubInAnExistingCodeHalf_When_Saved_Then_ItKeepsItsOwnEncoding() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    var inspector = new DesignInspector(new DesignSurface(session.History, ToolkitCatalog.Catalog));
+    inspector.Surface.Selection.Set("okButton");
+    inspector.CreateDefaultHandler();
+    session.Save();
+
+    var bytes = File.ReadAllBytes(scratch.File("MainForm.cs"));
+    Assert.Multiple(() => {
+      Assert.That(bytes[0], Is.EqualTo((byte)'n'), "no BOM was added");
+      Assert.That(File.ReadAllText(scratch.File("MainForm.cs")), Does.StartWith(DesignerSamples.Code[..^3]));
+    });
+  }
+
+  [Test]
+  public void Given_AGenericFormWithOnlyAPrivateConstructor_When_OpenedEditedAndSaved_Then_ItWorksWithoutInstantiatingIt() {
+    using var scratch = new ScratchFolder();
+    DesignerSamples.Write(scratch.File("Picker.Designer.cs"), DesignerSamples.GenericDesigner, DesignerSamples.Utf8);
+    DesignerSamples.Write(scratch.File("Picker.cs"), DesignerSamples.GenericCode, DesignerSamples.Utf8);
+
+    var session = DesignerSession.Open(scratch.File("Picker.cs"));
+    var surface = new DesignSurface(session.History, ToolkitCatalog.Catalog);
+    Assert.That(surface.Drop("Button", new(100, 100)), Is.EqualTo("button1"));
+    session.Save();
+
+    var saved = File.ReadAllText(scratch.File("Picker.Designer.cs"));
+    Assert.Multiple(() => {
+      Assert.That(saved, Does.StartWith("namespace Sample;\n\npartial class Picker<T>\n"));
+      Assert.That(saved, Does.Contain("this.button1 = new Button();"));
+      Assert.That(saved, Does.Contain("this.Controls.Add(this.button1);"));
+      Assert.That(DesignDocument.Parse(saved).HasErrors, Is.False);
+    });
+  }
+
+  [Test]
+  public void Given_AUserControlWhoseBaseIsInTheCodeHalf_When_Opened_Then_ItIsAUserControlAlsoAfterUndo() {
+    using var scratch = new ScratchFolder();
+    DesignerSamples.Write(scratch.File("Pane.Designer.cs"), DesignerSamples.PaneDesigner, DesignerSamples.Utf8);
+    DesignerSamples.Write(scratch.File("Pane.cs"), DesignerSamples.PaneCode, DesignerSamples.Utf8);
+    var session = DesignerSession.Open(scratch.File("Pane.cs"));
+    Assert.That(session.History.Document.RootType, Is.EqualTo("UserControl"));
+
+    session.History.Execute("Add", d => d.AddComponent("button1", "Button", DesignDocument.RootName));
+    session.History.Undo();
+    Assert.That(session.History.Document.RootType, Is.EqualTo("UserControl"));
+  }
+
+  [Test]
+  public void Given_ADesignerFileWithErrors_When_Opened_Then_ItIsRefusedWithTheErrors() {
+    using var scratch = new ScratchFolder();
+    DesignerSamples.Write(scratch.File("Bad.Designer.cs"), "partial class Bad { private void InitializeComponent() { this.x = ; } }", DesignerSamples.Utf8);
+    Assert.That(() => DesignerSession.Open(scratch.File("Bad.Designer.cs")),
+      Throws.TypeOf<DesignerException>().With.Message.Contains("cannot be designed").And.Message.Contains("error"));
+  }
+
+  [Test]
+  public void Given_AFreshSession_When_Checked_Then_ThereAreNoExternalChanges() {
+    using var scratch = new ScratchFolder();
+    Assert.That(DesignerSession.Open(scratch.MainForm()).HasExternalChanges(), Is.False);
+  }
+
+  [Test]
+  public void Given_AnotherProgramRewritesTheSameText_When_Checked_Then_ItIsNoChange() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var session = DesignerSession.Open(designer);
+    File.WriteAllBytes(designer, File.ReadAllBytes(designer));
+    Assert.That(session.HasExternalChanges(), Is.False);
+  }
+
+  [TestCase("MainForm.Designer.cs")]
+  [TestCase("MainForm.cs")]
+  public void Given_AnotherProgramChangesAFile_When_Checked_Then_ItIsAChangeUntilAcknowledged(string file) {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    File.AppendAllText(scratch.File(file), "// changed elsewhere\r\n");
+
+    Assert.That(session.HasExternalChanges(), Is.True);
+    Assert.That(session.HasExternalChanges(), Is.True, "still, until acknowledged");
+    session.AcknowledgeExternalChanges();
+    Assert.That(session.HasExternalChanges(), Is.False);
+  }
+
+  [Test]
+  public void Given_ACodeHalfCreatedByAnotherProgram_When_Checked_Then_ItIsAChange() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm(withCode: false));
+    File.WriteAllText(scratch.File("MainForm.cs"), DesignerSamples.Code);
+    Assert.That(session.HasExternalChanges(), Is.True);
+  }
+
+  [Test]
+  public void Given_ADeletedFile_When_Checked_Then_ItIsNoChangeAndTheNextSaveWritesItAgain() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var session = DesignerSession.Open(designer);
+    File.Delete(designer);
+    Assert.That(session.HasExternalChanges(), Is.False);
+
+    Rename(session, "Save");
+    session.Save();
+    Assert.That(File.ReadAllText(designer), Does.Contain("\"Save\""));
+  }
+
+  [Test]
+  public void Given_OwnSave_When_Checked_Then_ItIsNoExternalChange() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    Rename(session, "Save");
+    session.Save();
+    Assert.That(session.HasExternalChanges(), Is.False);
+  }
+
+  [Test]
+  public void Given_AnExternalChange_When_Reloaded_Then_TheNewSessionHasTheNewTextAndIsClean() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var session = DesignerSession.Open(designer);
+    var changed = DesignerSamples.Designer.Replace("\"OK\"", "\"Go\"");
+    DesignerSamples.Write(designer, changed, DesignerSamples.Utf8Bom);
+
+    var reloaded = session.Reload();
+    Assert.Multiple(() => {
+      Assert.That(reloaded.History.Text, Is.EqualTo(changed));
+      Assert.That(reloaded.IsDirty, Is.False);
+      Assert.That(reloaded.HasExternalChanges(), Is.False);
+      Assert.That(session.History.Text, Is.EqualTo(DesignerSamples.Designer), "the old session is left alone");
+    });
+  }
+}

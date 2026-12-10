@@ -225,4 +225,21 @@ internal sealed class CodeBehindTests {
     => Assert.Throws<ArgumentException>(() => CodeBehind.Rename(InspectorSamples.EditorCode, EditorHeader, "button1", name));
 
   #endregion
+
+  #region RootType
+
+  [TestCase("partial class MainForm : UserControl { }", "UserControl")]
+  [TestCase("partial class MainForm : Hawkynt.NativeForms.UserControl, System.IDisposable { }", "UserControl")]
+  [TestCase("partial class MainForm : Form { }", "Form")]
+  [TestCase("partial class MainForm : MyBaseForm { }", "Form")]
+  [TestCase("partial class MainForm { } partial class MainForm : UserControl { }", "UserControl")]
+  [TestCase("partial class MainForm { }", null)]
+  [TestCase("partial class Other : UserControl { }", null)]
+  [TestCase("namespace Elsewhere { partial class MainForm : UserControl { } }", null)]
+  [TestCase("", null)]
+  [TestCase(null, null)]
+  public void Given_ACodeBehind_When_AskedForTheRootType_Then_ItIsReadFromTheTypesBaseList(string? code, string? expected)
+    => Assert.That(CodeBehind.RootType(code, DesignDocument.Parse("partial class MainForm { private void InitializeComponent() { } }").Header), Is.EqualTo(expected));
+
+  #endregion
 }

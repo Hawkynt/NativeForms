@@ -1,0 +1,289 @@
+using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
+using Hawkynt.NativeForms.Design;
+
+namespace Hawkynt.NativeForms.Designer;
+
+/// <summary>
+/// The designer's main window: a menu, the toolbox on the left, the design surface (with its component
+/// tray) in the middle, and the outline over the property and events grid on the right. It edits one
+/// <see cref="DesignerSession"/> at a time and asks through <see cref="IDesignerPrompts"/> before it
+/// loses unsaved changes.
+/// </summary>
+internal sealed class DesignerWindow : Form {
+  /// <summary>The application name, as the title shows it.</summary>
+  public const string AppName = "NativeForms Designer";
+
+  /// <summary>How often the open files are checked for changes made by another program, in milliseconds.</summary>
+  public const int WatchInterval = 1000;
+
+  private static readonly Point _ToolboxDropOffset = new(8, 8);
+
+  private readonly IDesignerPrompts _prompts;
+  private readonly Panel _surfaceHost = new() { Dock = DockStyle.Fill, AutoScroll = true };
+  private readonly Panel _outlineHost = new() { Dock = DockStyle.Fill };
+  private readonly Panel _inspectorHost = new() { Dock = DockStyle.Fill };
+  private readonly ToolStripStatusLabel _status = new() { Spring = true };
+  private readonly ToolStripMenuItem _save = new("&Save") { ShortcutKeys = Keys.Control | Keys.S };
+  // Undo, redo and delete are the surface's own keys while it has the focus; as menu shortcuts they would
+  // also fire inside the property grid's editors.
+  private readonly ToolStripMenuItem _undo = new("&Undo") { ShortcutKeyDisplayString = "Ctrl+Z" };
+  private readonly ToolStripMenuItem _redo = new("&Redo") { ShortcutKeyDisplayString = "Ctrl+Y" };
+  private readonly ToolStripMenuItem _delete = new("&Delete") { ShortcutKeyDisplayString = "Del" };
+  private readonly Timer _watch = new() { Interval = WatchInterval };
+  private bool _checking;
+
+  /// <summary>Builds the window with an empty workspace.</summary>
+  public DesignerWindow(IDesignerPrompts prompts, DesignerCatalog catalog) {
+    ArgumentNullException.ThrowIfNull(prompts);
+    ArgumentNullException.ThrowIfNull(catalog);
+    _prompts = prompts;
+    this.Catalog = catalog;
+    this.ClientSize = new(1200, 760);
+    this.StartPosition = FormStartPosition.CenterScreen;
+
+    this.Toolbox = new ToolboxView(catalog) { Dock = DockStyle.Fill };
+    this.Toolbox.ItemActivated += (_, type) => this.AddFromToolbox(type);
+
+    var side = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 240 };
+    side.Panel1.Controls.Add(_outlineHost);
+    side.Panel2.Controls.Add(_inspectorHost);
+
+    var right = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel2, SplitterDistance = 640 };
+    right.Panel1.Controls.Add(_surfaceHost);
+    right.Panel2.Controls.Add(side);
+
+    var main = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterDistance = 200 };
+    main.Panel1.Controls.Add(this.Toolbox);
+    main.Panel2.Controls.Add(right);
+
+    var status = new StatusStrip { Dock = DockStyle.Bottom };
+    status.Items.Add(_status);
+
+    this.Controls.Add(main);
+    this.Controls.Add(status);
+    this.Controls.Add(this.BuildMenu());
+
+    _watch.Tick += (_, _) => this.CheckExternalChanges();
+    this.Load += (_, _) => _watch.Start();
+    this.FormClosing += (_, e) => {
+      if (!this.ConfirmDiscard())
+        e.Cancel = true;
+    };
+    this.FormClosed += (_, _) => _watch.Stop();
+    this.UpdateState();
+  }
+
+  /// <summary>The catalog the toolbox and the surface use.</summary>
+  public DesignerCatalog Catalog { get; }
+
+  /// <summary>The open document, or <see langword="null"/>.</summary>
+  public DesignerSession? Session { get; private set; }
+
+  /// <summary>The toolbox.</summary>
+  public ToolboxView Toolbox { get; }
+
+  /// <summary>The surface of the open document, or <see langword="null"/>.</summary>
+  public DesignSurface? Surface { get; private set; }
+
+  /// <summary>The surface view, or <see langword="null"/>.</summary>
+  public DesignSurfaceView? SurfaceView { get; private set; }
+
+  /// <summary>The property and events grid, or <see langword="null"/>.</summary>
+  public DesignInspectorView? InspectorView { get; private set; }
+
+  /// <summary>The outline, or <see langword="null"/>.</summary>
+  public DesignOutlineView? OutlineView { get; private set; }
+
+  /// <summary>The status line.</summary>
+  public string StatusText => _status.Text;
+
+  /// <summary>The title the window shows: the document, a <c>*</c> while it has unsaved changes, and the app.</summary>
+  public static string TitleOf(DesignerSession? session)
+    => session is null ? AppName : $"{session.DisplayName}{(session.IsDirty ? "*" : "")} - {AppName}";
+
+  /// <summary>Opens a form from either of its files, after offering to save the open one.</summary>
+  /// <returns>Whether it opened; a failure is shown to the user.</returns>
+  public bool Open(string file, string? project = null) {
+    ArgumentNullException.ThrowIfNull(file);
+    if (!this.ConfirmDiscard())
+      return false;
+
+    DesignerSession session;
+    try {
+      session = DesignerSession.Open(file, project);
+    } catch (DesignerException e) {
+      _prompts.ShowError(e.Message);
+      return false;
+    }
+
+    this.Show(session);
+    return true;
+  }
+
+  /// <summary>Asks for a form and opens it.</summary>
+  public bool OpenWithPrompt() => _prompts.AskOpenFile() is { } file && this.Open(file);
+
+  /// <summary>Saves the open document.</summary>
+  /// <returns>Whether everything was saved; a failure is shown to the user.</returns>
+  public bool Save() {
+    if (this.Session is not { } session)
+      return true;
+
+    try {
+      session.Save();
+      _status.Text = "Saved " + session.DisplayName;
+      return true;
+    } catch (DesignerException e) {
+      _prompts.ShowError(e.Message);
+      return false;
+    }
+  }
+
+  /// <summary>
+  /// Asks whether to save unsaved changes before they would be lost (closing the window or opening
+  /// another form), and saves when told to.
+  /// </summary>
+  /// <returns>Whether to go on: nothing unsaved, saved, or discarded; <see langword="false"/> when cancelled or the save failed.</returns>
+  public bool ConfirmDiscard() {
+    if (this.Session is not { IsDirty: true } session)
+      return true;
+
+    return _prompts.AskSaveChanges(session.DisplayName) switch {
+      SaveChoice.Save => this.Save(),
+      SaveChoice.Discard => true,
+      _ => false,
+    };
+  }
+
+  /// <summary>
+  /// Looks for changes another program made to the open files: a clean document reloads, a dirty one
+  /// asks whether to reload or keep the designer's version.
+  /// </summary>
+  /// <returns>Whether the document was reloaded.</returns>
+  public bool CheckExternalChanges() {
+    if (_checking || this.Session is not { } session || !session.HasExternalChanges())
+      return false;
+
+    _checking = true;
+    try {
+      if (session.IsDirty && !_prompts.AskReloadChangedFile(session.DisplayName)) {
+        session.AcknowledgeExternalChanges();
+        return false;
+      }
+
+      DesignerSession reloaded;
+      try {
+        reloaded = session.Reload();
+      } catch (DesignerException e) {
+        session.AcknowledgeExternalChanges();
+        _prompts.ShowError(e.Message);
+        return false;
+      }
+
+      this.Show(reloaded);
+      _status.Text = "Reloaded " + reloaded.DisplayName + ": it was changed by another program";
+      return true;
+    } finally {
+      _checking = false;
+    }
+  }
+
+  /// <summary>Adds a toolbox type to the selected container (or the form), near its top-left corner.</summary>
+  /// <returns>The new component's name, or <see langword="null"/>.</returns>
+  public string? AddFromToolbox(string typeName) {
+    if (this.Surface is not { } surface)
+      return null;
+
+    var scene = surface.Scene;
+    var container = surface.Selection.Primary is { } primary && primary != DesignDocument.RootName && scene.IsContainer(primary) ? primary : DesignDocument.RootName;
+    var origin = scene.ClientOriginOf(container);
+    var name = surface.Drop(typeName, new(origin.X + _ToolboxDropOffset.X, origin.Y + _ToolboxDropOffset.Y));
+    this.ShowError(surface.LastError);
+    return name;
+  }
+
+  private void Show(DesignerSession session) {
+    if (this.Session is { } old)
+      old.StateChanged -= this.OnSessionStateChanged;
+
+    this.Session = session;
+    session.StateChanged += this.OnSessionStateChanged;
+
+    var surface = new DesignSurface(session.History, this.Catalog);
+    var inspector = new DesignInspector(surface);
+    var surfaceView = new DesignSurfaceView(surface) { Dock = DockStyle.Fill };
+    var inspectorView = new DesignInspectorView(inspector) { Dock = DockStyle.Fill };
+    var outlineView = new DesignOutlineView(new DesignOutline(surface)) { Dock = DockStyle.Fill };
+    surfaceView.ComponentDoubleClick += (_, _) => this.ShowHandler(inspector.CreateDefaultHandler(), inspector.LastError);
+    inspectorView.HandlerActivated += (_, handler) => this.ShowHandler(handler, null);
+
+    Replace(_surfaceHost, surfaceView);
+    Replace(_inspectorHost, inspectorView);
+    Replace(_outlineHost, outlineView);
+    this.Surface = surface;
+    this.SurfaceView = surfaceView;
+    this.InspectorView = inspectorView;
+    this.OutlineView = outlineView;
+
+    _status.Text = session.Paths.Project is { } project ? "Project: " + project : "No project found";
+    this.UpdateState();
+  }
+
+  private static void Replace(Panel host, Control view) {
+    host.Controls.Clear();
+    host.Controls.Add(view);
+  }
+
+  private void ShowHandler(string? handler, string? error) {
+    if (handler is not null && this.Session is { } session)
+      _status.Text = $"Handler {handler} is in {Path.GetFileName(session.Paths.CodeFile)}; it is written on save";
+    else
+      this.ShowError(error);
+  }
+
+  private void ShowError(string? error) {
+    if (!string.IsNullOrEmpty(error))
+      _status.Text = error;
+  }
+
+  private void OnSessionStateChanged(object? sender, EventArgs e) => this.UpdateState();
+
+  private void UpdateState() {
+    var session = this.Session;
+    this.Text = TitleOf(session);
+    _save.Enabled = session is { IsDirty: true };
+    _undo.Enabled = session is { History.CanUndo: true };
+    _redo.Enabled = session is { History.CanRedo: true };
+    _undo.Text = session?.History.UndoDescription is { } undo ? "&Undo " + undo : "&Undo";
+    _redo.Text = session?.History.RedoDescription is { } redo ? "&Redo " + redo : "&Redo";
+    _delete.Enabled = session is not null;
+  }
+
+  private MenuStrip BuildMenu() {
+    var open = new ToolStripMenuItem("&Open...") { ShortcutKeys = Keys.Control | Keys.O };
+    open.Click += (_, _) => this.OpenWithPrompt();
+    _save.Click += (_, _) => this.Save();
+    var exit = new ToolStripMenuItem("E&xit");
+    exit.Click += (_, _) => this.Close();
+    var file = new ToolStripMenuItem("&File");
+    file.DropDownItems.Add(open);
+    file.DropDownItems.Add(_save);
+    file.DropDownItems.Add(new ToolStripSeparator());
+    file.DropDownItems.Add(exit);
+
+    _undo.Click += (_, _) => this.Surface?.Undo();
+    _redo.Click += (_, _) => this.Surface?.Redo();
+    _delete.Click += (_, _) => this.Surface?.DeleteSelection();
+    var edit = new ToolStripMenuItem("&Edit");
+    edit.DropDownItems.Add(_undo);
+    edit.DropDownItems.Add(_redo);
+    edit.DropDownItems.Add(new ToolStripSeparator());
+    edit.DropDownItems.Add(_delete);
+
+    var menu = new MenuStrip { Dock = DockStyle.Top };
+    menu.Items.Add(file);
+    menu.Items.Add(edit);
+    return menu;
+  }
+}

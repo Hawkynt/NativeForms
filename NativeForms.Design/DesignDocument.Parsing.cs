@@ -25,11 +25,17 @@ public sealed partial class DesignDocument {
   /// <param name="text">The file's text.</param>
   /// <param name="isEnumType">Tells enum types from other types by simple name, so <c>DockStyle.Fill</c> is a value
   /// and <c>Strings.Ok</c> is opaque; <see langword="null"/> asks the generated <see cref="ToolkitCatalog"/>.</param>
+  /// <param name="rootType">The toolkit base to use when the class has no base list here, because it lives in the
+  /// code-behind (<see cref="CodeBehind.RootType"/>): <c>UserControl</c> or <c>Form</c>. <see langword="null"/> means
+  /// <c>Form</c>. A base list in the file always wins.</param>
   /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-  public static DesignDocument Parse(string text, Func<string, bool>? isEnumType = null) {
+  public static DesignDocument Parse(string text, Func<string, bool>? isEnumType = null, string? rootType = null) {
     ArgumentNullException.ThrowIfNull(text);
     var newLine = text.IndexOf('\n') is var lf and > 0 && text[lf - 1] == '\r' ? "\r\n" : "\n";
-    var doc = new DesignDocument(text, newLine, isNew: false) { _isEnumType = isEnumType ?? ToolkitCatalog.IsEnumType };
+    var doc = new DesignDocument(text, newLine, isNew: false) {
+      _isEnumType = isEnumType ?? ToolkitCatalog.IsEnumType,
+      RootType = rootType == "UserControl" ? "UserControl" : "Form",
+    };
     doc.Read();
     return doc;
   }
@@ -71,7 +77,8 @@ public sealed partial class DesignDocument {
     }
 
     this.Header = ReadHeader(_class);
-    this.RootType = DesignValue.LastIdentifier(_class.BaseList?.Types.FirstOrDefault()?.Type ?? SyntaxFactory.IdentifierName("Form")) == "UserControl" ? "UserControl" : "Form";
+    if (_class.BaseList?.Types.FirstOrDefault()?.Type is { } baseType)
+      this.RootType = DesignValue.LastIdentifier(baseType) == "UserControl" ? "UserControl" : "Form";
     this.RootComponent = new(this, RootName, this.RootType);
 
     foreach (var declaration in _class.Members.OfType<FieldDeclarationSyntax>())

@@ -61,6 +61,26 @@ public static class CodeBehind {
         m.TypeParameterList is not null))];
   }
 
+  /// <summary>
+  /// The toolkit base the designed type derives from, read from the base list of its part in a file:
+  /// <c>UserControl</c> when that names <c>UserControl</c>, else <c>Form</c>. A <c>.Designer.cs</c> usually has no
+  /// base list, so this is where a user control's base is found; pass it to <see cref="DesignDocument.Parse"/>.
+  /// </summary>
+  /// <param name="text">The file's text, or <see langword="null"/> when it does not exist.</param>
+  /// <param name="header">The designed type.</param>
+  /// <returns>The base, or <see langword="null"/> when no part of the type in the file has a base list.</returns>
+  public static string? RootType(string? text, DesignTypeHeader header) {
+    ArgumentNullException.ThrowIfNull(header);
+    if (string.IsNullOrEmpty(text))
+      return null;
+
+    foreach (var part in Parts(Parse(text), header))
+      if (part.BaseList?.Types.FirstOrDefault()?.Type is { } type)
+        return DesignValue.LastIdentifier(type) == "UserControl" ? "UserControl" : "Form";
+
+    return null;
+  }
+
   /// <summary>Every member name the designed type declares in a file (fields, properties, methods, events, nested types).</summary>
   /// <param name="text">The file's text, or <see langword="null"/> when it does not exist.</param>
   /// <param name="header">The designed type.</param>

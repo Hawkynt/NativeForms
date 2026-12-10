@@ -185,4 +185,25 @@ internal sealed class DesignHistoryTests {
       Assert.Throws<ArgumentNullException>(() => _ = new DesignHistory(null!));
     });
   }
+
+  [Test]
+  public void Given_AUserControlWithoutABaseList_When_UndoneAndRedone_Then_ItStaysAUserControl() {
+    var history = new DesignHistory(DesignDocument.Create("Pane", "UserControl"));
+    Assert.That(history.Execute("Add", d => d.AddComponent("button1", "Button", DesignDocument.RootName)), Is.True);
+
+    Assert.That(history.Undo(), Is.True);
+    Assert.That(history.Document.RootType, Is.EqualTo("UserControl"), "after undo");
+    Assert.That(history.Redo(), Is.True);
+    Assert.That(history.Document.RootType, Is.EqualTo("UserControl"), "after redo");
+  }
+
+  [Test]
+  public void Given_AParsedUserControl_When_ReplacedAndUndone_Then_ItStaysAUserControl() {
+    const string Text = "partial class Pane\n{\n    private void InitializeComponent()\n    {\n    }\n}\n";
+    var history = new DesignHistory(DesignDocument.Parse(Text, rootType: "UserControl"));
+    Assert.That(history.Replace("Edit", Text.Replace("Pane", "Pane2"), null), Is.True);
+    Assert.That(history.Document.RootType, Is.EqualTo("UserControl"), "after replace");
+    Assert.That(history.Undo(), Is.True);
+    Assert.That(history.Document.RootType, Is.EqualTo("UserControl"), "after undo");
+  }
 }

@@ -1,12 +1,138 @@
-# Designer: code model, design-time catalog, design surface and inspector
+# Designer: the app, code model, design-time catalog, design surface and inspector
 
-> How the visual designer reads a form's `.Designer.cs` and writes it back without losing a byte it did not mean to change, how it knows the controls it designs without reflection, how the design surface edits them, and how the property grid, the events tab and the outline do.
+> How to run the NativeForms Designer and launch it from your IDE, how it reads a form's `.Designer.cs` and writes it back without losing a byte it did not mean to change, how it knows the controls it designs without reflection, how the design surface edits them, and how the property grid, the events tab and the outline do.
 
-This page covers the first four parts of the designer (epic #115): the code model (#110), the
-design-time catalog (#111), including [custom controls in the designer](#custom-controls-in-the-designer),
-the [design surface](#the-design-surface) (#112), and the
-[property grid, events and outline](#property-grid-events-and-outline) (#113). The designer app follows
-in #114.
+This page covers the designer (epic #115): [the designer app](#the-designer-app) with its
+[IDE launch](#launching-it-from-your-ide) and [item template](#the-item-template) (#114), the code model
+(#110), the design-time catalog (#111), including
+[custom controls in the designer](#custom-controls-in-the-designer), the
+[design surface](#the-design-surface) (#112), and the
+[property grid, events and outline](#property-grid-events-and-outline) (#113).
+
+## The designer app
+
+![The NativeForms Designer on Windows: toolbox, design surface with its tray, outline and property grid](screenshots/designer-windows.png)
+
+`NativeForms.Designer` is a NativeForms application that hosts the parts described below: the
+toolbox on the left, the design surface with its component tray in the middle, and the outline over
+the property and events grid on the right. It ships as the dotnet tool `nativeforms-designer`:
+
+```sh
+dotnet tool install --global Hawkynt.NativeForms.Designer
+nativeforms-designer MainForm.cs                         # or MainForm.Designer.cs
+nativeforms-designer MainForm.cs --project App.csproj    # name the project instead of searching
+```
+
+| Argument | Meaning |
+|---|---|
+| `<file>` | Either half of the form. The designer opens `MyForm.Designer.cs` and uses `MyForm.cs` next to it (its name may differ in case). Without a file the window opens empty; **File > Open** opens one. |
+| `--project <path>`, `-p`, `--project=<path>` | The project the form belongs to. Without it, the nearest folder upwards with one `.csproj` (or, with several, the one named like its folder) is used. The status line shows it. |
+| `-h`, `--help` | The usage text. |
+
+What the app does with the files:
+
+- **It never compiles or instantiates your form.** A generic form with only a private constructor
+  opens, takes edits and saves like any other.
+- **Save** (Ctrl+S) writes what changed: `MyForm.Designer.cs`, and `MyForm.cs` when a handler stub or a
+  rename changed it (it is created when it did not exist). Each file keeps its byte-order mark (UTF-8,
+  UTF-8 with BOM, UTF-16 LE/BE) and its line endings. Every write goes to a temporary file that then
+  replaces the original in one rename, so a failed save leaves the old file intact. A file that is
+  neither UTF-8 nor UTF-16 is refused instead of being mangled.
+- **The dirty flag.** The title shows `MyForm.Designer.cs*` while either file differs from what is on
+  disk. Undoing back to the saved state clears it.
+- **Closing** the window, or opening another form, with unsaved changes asks *Save the changes?*: Yes
+  saves (and stays open if the save fails), No discards, Cancel stays.
+- **Edits made elsewhere.** The open files are checked every second. When another program changed
+  either one, a clean document reloads. A document with unsaved changes asks first: reload and lose
+  them, or keep them, which the next save writes over the file. A change that breaks the file is
+  reported once and the document stays as it was.
+- **A user control** whose `: UserControl` lives in `MyControl.cs` is designed as a user control.
+- **Edit** has Undo, Redo and Delete. They are also the surface's own Ctrl+Z, Ctrl+Y and Del while it
+  has the focus. As menu shortcuts they would fire inside the property grid's editors too.
+- **The toolbox** lists the catalog's toolbox types by category. Drag an item onto the surface, or
+  double-click it (or press Enter) to add it to the selected container, else to the form.
+- Double-clicking a component creates or finds its default event handler in `MyForm.cs`. The status
+  line names it, and it is written on save.
+
+### Launching it from your IDE
+
+The tool takes the file as its only argument, so every IDE can launch it on the selected file.
+
+**Visual Studio, "Open With".** In Solution Explorer, right-click a `MyForm.cs`, choose
+**Open With...**, then **Add...**, and fill in:
+
+| Field | Value |
+|---|---|
+| Program | `%USERPROFILE%\.dotnet\tools\nativeforms-designer.exe` |
+| Arguments | *(empty: Visual Studio appends the file)* |
+| Friendly name | `NativeForms Designer` |
+
+Choose **Set as Default** to open forms in the designer by double-click.
+
+**Visual Studio, External Tools.** **Tools > External Tools... > Add**:
+
+| Field | Value |
+|---|---|
+| Title | `NativeForms &Designer` |
+| Command | `%USERPROFILE%\.dotnet\tools\nativeforms-designer.exe` |
+| Arguments | `"$(ItemPath)" --project "$(ProjectPath)"` |
+| Initial directory | `$(ItemDir)` |
+
+**VS Code.** Add a task to `.vscode/tasks.json` and run it with **Tasks: Run Task** while the form is
+the active editor:
+
+```json
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "NativeForms Designer",
+      "type": "process",
+      "command": "nativeforms-designer",
+      "args": ["${file}"],
+      "presentation": { "reveal": "never" },
+      "problemMatcher": []
+    }
+  ]
+}
+```
+
+**Rider.** **Settings > Tools > External Tools > +**: Program `nativeforms-designer` (or the full path
+under `~/.dotnet/tools`), Arguments `"$FilePath$"`, Working directory `$FileDir$`. Then right-click a form, **External Tools > NativeForms
+Designer**, or bind it to a key in **Keymap**.
+
+**Nesting `.Designer.cs` under `.cs`.** SDK-style projects do not nest the two halves by themselves. Add
+this once to the project (or a `Directory.Build.props`), and Visual Studio and Rider show
+`MyForm.Designer.cs` under `MyForm.cs`:
+
+```xml
+<ItemGroup>
+  <Compile Update="**\*.Designer.cs">
+    <DependentUpon>$([System.String]::Copy('%(Filename)').Replace('.Designer', '')).cs</DependentUpon>
+  </Compile>
+</ItemGroup>
+```
+
+### The item template
+
+`templates/nativeforms-form` is a `dotnet new` item template that creates both halves of a form:
+
+```sh
+dotnet new install ./templates/nativeforms-form      # once, from a NativeForms checkout
+dotnet new nativeforms-form -n MainForm              # MainForm.cs + MainForm.Designer.cs
+dotnet new nativeforms-form -n Picker --generic T    # partial class Picker<T> : Form
+dotnet new nativeforms-form -n Dialog --no-default-ctor   # private Dialog() + static Dialog Create()
+```
+
+| Option | Effect |
+|---|---|
+| `-n <name>` | The form's name and file names. |
+| `--generic <T>` | Makes the form generic with that type parameter, in both halves. |
+| `--no-default-ctor` | A private constructor and a `static Create()` factory instead of a public parameterless constructor. |
+| `--namespace <ns>` | The namespace. Default: the project's `RootNamespace` (the project must be restored), else `MyApp`. |
+
+Every shape compiles against the toolkit and opens in the designer; the tests run the real
+`dotnet new` for each.
 
 ## The file convention
 
@@ -27,8 +153,8 @@ constructors work, where the Windows Forms designer fails on them.
 
 `NativeForms.Design` (assembly `Hawkynt.NativeForms.Design`) uses Roslyn and runs on the tool side
 only. It references Core, but Core and apps never reference it, so Roslyn never reaches a shipped app,
-and it does not have to be trim or NativeAOT safe. It is not packed yet; the designer app (#114) will
-ship it.
+and it does not have to be trim or NativeAOT safe. It is not packed on its own; the designer app ships
+it.
 
 ```csharp
 var doc = DesignDocument.Parse(File.ReadAllText("MainForm.Designer.cs"));
@@ -79,7 +205,10 @@ Names are kept unescaped (`class`, `knöpfchen`). Keywords are written escaped (
 
 The type header (`DesignTypeHeader`) is copied verbatim: name, type parameters, constraints,
 modifiers, attributes, base type, namespace and containing types. `RootType` maps the base list to
-`Form` or `UserControl`. A `.Designer.cs` without a base list (the usual case) is a `Form`.
+`Form` or `UserControl`. A `.Designer.cs` usually has no base list, because `MyForm.cs` declares the base.
+Read it with `CodeBehind.RootType(codeBehindText, header)` and pass it to
+`DesignDocument.Parse(text, rootType: ...)`; without one the type is a `Form`. A `DesignHistory` keeps the
+root type of the document it starts with, so undo and redo do not turn a user control into a form.
 
 ## How it writes
 
@@ -372,6 +501,14 @@ parent's block. A control cannot go into itself or a descendant, and a tray comp
 reparented.
 
 ## Not yet
+
+The app's open items (#114): a three-way merge when a file changes on disk while the designer has
+unsaved changes (it offers reload or keep), loading the control catalogs of the project's own
+libraries (their controls show as placeholders), **File > New** and **Save As** (the item template
+creates forms), a template package on NuGet (the template installs from the checkout), and a smoke
+run of the app on a real display in CI (the headless tests drive the window's logic). The surface
+shows a control whose file sets no `Size` and whose type has no default size (a hand-written
+`Button`, a `CheckBox`) as 0×0; files the designer writes always set it.
 
 The surface's Should items (#112): snap lines to text baselines and margin spacing, drops into
 SplitContainer panels and TableLayoutPanel cells, reparenting by drag on the surface (the outline does
