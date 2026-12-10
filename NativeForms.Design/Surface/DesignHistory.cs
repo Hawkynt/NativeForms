@@ -134,6 +134,24 @@ public sealed class DesignHistory {
     return this.Commit(description, designerText, codeBehind, null, document);
   }
 
+  /// <summary>
+  /// Moves what is not UI initialization out of the <c>.Designer.cs</c> into the code-behind, as a save does
+  /// (<see cref="DesignRelocation"/>). One undo step reverts it in both files; when nothing moves, nothing
+  /// is recorded.
+  /// </summary>
+  /// <param name="description">What the step is called in an undo menu.</param>
+  /// <returns>The report of what moved where and what stayed.</returns>
+  public DesignRelocationResult Relocate(string description = "Move code to the code-behind") {
+    ArgumentNullException.ThrowIfNull(description);
+    var result = DesignRelocation.Relocate(_text, _codeBehind, _rootType, _isEnumType);
+    if (result.HasMoves) {
+      this.EndMerge();
+      this.Replace(description, result.DesignerText, result.CodeBehind);
+    }
+
+    return result;
+  }
+
   private bool Commit(string description, string after, string? code, string? mergeKey, DesignDocument? replacement) {
     if (after == _text && code == _codeBehind)
       return false;

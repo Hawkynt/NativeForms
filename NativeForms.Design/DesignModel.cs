@@ -71,8 +71,17 @@ public enum DesignStatementKind {
   /// <summary>UI initialization the designer cannot model; kept verbatim, in place, and shown read-only.</summary>
   Opaque,
 
-  /// <summary>A statement that touches no designer component (<c>LoadSettings();</c>); kept verbatim.</summary>
+  /// <summary>
+  /// A statement that touches no designer component (<c>LoadSettings();</c>); kept verbatim until a save
+  /// moves it into <c>OnComponentsInitialized()</c> in the code-behind (<see cref="DesignRelocation"/>).
+  /// </summary>
   Foreign,
+
+  /// <summary>
+  /// <c>this.OnComponentsInitialized();</c>: the call that ends <c>InitializeComponent</c> and runs the
+  /// statements a save moved to the code-behind.
+  /// </summary>
+  ComponentsInitialized,
 }
 
 /// <summary>One statement of <c>InitializeComponent</c>, as the designer understood it.</summary>

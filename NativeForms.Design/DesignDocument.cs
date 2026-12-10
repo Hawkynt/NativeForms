@@ -378,6 +378,11 @@ public sealed partial class DesignDocument {
     if (index < 0)
       index = target == RootName || closing < 0 ? _statements.Count : closing;
 
+    // The call of OnComponentsInitialized stays the last statement.
+    var hook = _statements.FindIndex(s => !s.Removed && s.Kind == DesignStatementKind.ComponentsInitialized);
+    if (hook >= 0 && index > hook)
+      index = hook;
+
     _statements.Insert(index, statement);
   }
 
