@@ -1951,9 +1951,10 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Canonical writer for new files and for a missing `InitializeComponent`.
 - [x] Boundaries: empty and missing `InitializeComponent`, containers 5 deep, 500 controls, Unicode
       names, verbatim identifiers (`@class`).
-- [ ] Relocation on save: foreign members, a customized `Dispose`, and `Foreign` statements (into
+- [x] Relocation on save: foreign members, a customized `Dispose`, and `Foreign` statements (into
       `partial void OnComponentsInitialized()`) move to `MyForm.cs`, with a partial of the identical
-      header created when missing, and a save report.
+      header created when missing, and a save report. Byte-preserving, one undo step, idempotent;
+      what cannot move safely stays and is reported.
 
 ### 17.2 Design-time catalog (`NativeForms.Generators`, #111)
 
