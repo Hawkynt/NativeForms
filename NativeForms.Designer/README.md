@@ -25,14 +25,19 @@ and macOS.
 - A save changes only what you changed: the rest of the file, its line endings and its byte-order mark
   stay as they were. Writes are atomic.
 - Event handler stubs go into `MyForm.cs`; one undo reverts both files.
-- An edit another program makes to an open file reloads it, or asks first when you have unsaved changes.
+- An edit another program makes to an open file reloads it. With unsaved changes, both sets of edits
+  are merged as one undo step, and only lines both changed differently make it ask.
+- The project's own controls join the toolbox, read from its source with Roslyn: nothing is built or
+  loaded.
+- File > New and Save As (which renames the type in both files).
+- `--smoke` drives one create, render, add, save and reopen round trip and exits non-zero on failure.
 - Launch it from Visual Studio ("Open With…" or External Tools), VS Code (a task) or Rider (an External
   Tool).
 
 ## 🚀 Quick start
 
 ```bash
-dotnet new install ./templates/nativeforms-form   # from a NativeForms checkout
+dotnet new install Hawkynt.NativeForms.Templates
 dotnet new nativeforms-form -n MainForm
 nativeforms-designer MainForm.cs
 ```
@@ -61,10 +66,9 @@ Every public and protected member of all 1 type, generated from the built assemb
 
 ## ⚠️ Limitations
 
-- The toolbox lists the toolkit's own controls. Your own control libraries open as labelled placeholders
-  until the designer loads their catalogs.
-- When a file changes on disk while you have unsaved changes, you choose between reloading and keeping
-  yours. There is no merge yet.
+- Your own controls are drawn as their nearest toolkit base (a `Gauge : Panel` as a `Panel`). Their own
+  properties are edited and written, but do not change the picture.
+- When an edit on disk and yours change the same lines, you choose between reloading and keeping yours.
 
 ## ❤️ Support
 

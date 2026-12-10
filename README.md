@@ -168,7 +168,7 @@ form, so generic forms and forms with private constructors open too.
 
 ```sh
 dotnet tool install --global Hawkynt.NativeForms.Designer
-dotnet new install ./templates/nativeforms-form          # the item template, from a checkout
+dotnet new install Hawkynt.NativeForms.Templates         # the item template package
 dotnet new nativeforms-form -n MainForm                  # add --generic T or --no-default-ctor
 nativeforms-designer MainForm.cs
 ```

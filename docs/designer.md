@@ -45,14 +45,27 @@ What the app does with the files:
 - **Closing** the window, or opening another form, with unsaved changes asks *Save the changes?*: Yes
   saves (and stays open if the save fails), No discards, Cancel stays.
 - **Edits made elsewhere.** The open files are checked every second. When another program changed
-  either one, a clean document reloads. A document with unsaved changes asks first: reload and lose
-  them, or keep them, which the next save writes over the file. A change that breaks the file is
-  reported once and the document stays as it was.
+  either one, a clean document reloads. A document with unsaved changes is merged three ways: the
+  last saved text is the base, the designer's text is one side and the file on disk the other. When
+  the two sides changed different lines, both sets of changes are kept, the document is reparsed, and
+  the merge is one undo step; the status line says so. When both changed the same lines differently,
+  the designer asks: reload and lose your changes, or keep them, which the next save writes over the
+  file. The question names each conflict (`MyForm.Designer.cs: line 13 here, line 13 on disk`). A
+  change that breaks the file is reported once and the document stays as it was.
+- **File > New** (Ctrl+N) asks for a name, a namespace (the project's `RootNamespace` by default) and
+  a base (`Form` or `UserControl`). It writes both files in the [item template](#the-item-template)'s
+  shape and opens them; existing files are never overwritten.
+- **File > Save As** takes either half's new file name, writes both halves there and renames the type
+  in them: its declarations, constructors and finalizer, its uses inside its own parts, the
+  `// MyForm` comment and the `this.Name` value. The old files stay; the window switches to the new
+  ones. An existing target is refused.
 - **A user control** whose `: UserControl` lives in `MyControl.cs` is designed as a user control.
 - **Edit** has Undo, Redo and Delete. They are also the surface's own Ctrl+Z, Ctrl+Y and Del while it
   has the focus. As menu shortcuts they would fire inside the property grid's editors too.
 - **The toolbox** lists the catalog's toolbox types by category. Drag an item onto the surface, or
   double-click it (or press Enter) to add it to the selected container, else to the form.
+- **The project's own controls** join the toolbox when a form opens inside a project. See
+  [the project's catalog](#the-projects-own-controls).
 - Double-clicking a component creates or finds its default event handler in `MyForm.cs`. The status
   line names it, and it is written on save.
 
@@ -135,6 +148,51 @@ dotnet new nativeforms-form -n Dialog --no-default-ctor   # private Dialog() + s
 
 Every shape compiles against the toolkit and opens in the designer; the tests run the real
 `dotnet new` for each.
+
+The template is also a NuGet template package, `Hawkynt.NativeForms.Templates`
+(`templates/NativeForms.Templates.csproj`, built by `dotnet pack NativeForms.sln`):
+
+```sh
+dotnet new install Hawkynt.NativeForms.Templates     # from a feed
+dotnet new install ./dist/Hawkynt.NativeForms.Templates.1.0.0.nupkg   # or from the packed file
+```
+
+A test packs it, installs the `.nupkg` into a private `dotnet new` hive and creates a form from it.
+
+### The project's own controls
+
+When the open form belongs to a project, the designer reads that project's controls with Roslyn, from
+source. It never builds, loads or instantiates the project. The sources are every `.cs` below the
+project's folder, skipping `bin`, `obj` and folders that hold another project. Each
+`<ProjectReference>` is read the same way. `<HintPath>` assemblies and the compile assets of the
+restored packages (`obj/project.assets.json`) are referenced, so controls of a library package are
+listed too.
+
+A type is listed by the generator's rules: public, not abstract, not generic, not `[Obsolete]`, a
+public parameterless constructor, and a `Control` or `Component` of the toolkit as a base. Its toolbox
+group is its `[DesignerCategory]`, else its assembly's name. `[DesignerBrowsable(false)]` keeps it out
+of the toolbox.
+
+The surface shows it as its nearest toolkit base. A `Gauge : Panel` is drawn as a `Panel`, and the
+grid lists the `Gauge`'s own properties and events first, then the `Panel`'s. Its own property values
+are kept beside the stand-in, so they are shown, edited and written but change nothing on the surface.
+A default comes from `[DesignerDefault]`, else from a constant initializer, else it is the type's zero.
+A property whose type the toolkit's properties do not use is shown read-only. A control whose nearest
+toolkit base cannot be created (`OwnerDrawnControl`) stands in as a `Panel`; a non-visual component
+goes to the tray.
+
+A dropped project control is written with its namespace (`new Acme.Gauge()`), because the designer
+file imports only the toolkit. A simple name that a project type shares with the toolkit's
+(`Acme.Button`) still means the toolkit's in the designer file. The status line counts the controls it
+added, or says why they could not be read.
+
+### The smoke run
+
+`nativeforms-designer --smoke` starts the app on the display and drives one round trip. It creates a
+form in a temporary folder, checks that it renders and that the toolbox is filled, adds a `Button`
+from the toolbox, saves, reopens the file to find the button, and exits. Any failed step, or a
+minute's timeout, exits with 1. `nativeforms-designer MyForm.cs --smoke` does the same with a copy of
+that form, and leaves the original untouched. CI runs both under Xvfb after the demo's autopilot.
 
 ## The file convention
 
@@ -558,12 +616,7 @@ reparented.
 
 ## Not yet
 
-The app's open items (#114): a three-way merge when a file changes on disk while the designer has
-unsaved changes (it offers reload or keep), loading the control catalogs of the project's own
-libraries (their controls show as placeholders), **File > New** and **Save As** (the item template
-creates forms), a template package on NuGet (the template installs from the checkout), and a smoke
-run of the app on a real display in CI (the headless tests drive the window's logic). The surface
-shows a control whose file sets no `Size` and whose type has no default size (a hand-written
+The surface shows a control whose file sets no `Size` and whose type has no default size (a hand-written
 `Button`, a `CheckBox`) as 0×0; files the designer writes always set it.
 
 The surface's Should items (#112): snap lines to text baselines and margin spacing, drops into
