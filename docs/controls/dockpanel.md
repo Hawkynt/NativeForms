@@ -74,9 +74,18 @@ Dropping performs the dock: a directional guide splits the target region (or the
 inserts the pane with a fresh splitter; the centre guide tabs the pane into the target group. A pane
 dragged out and dropped on a guide re-docks; pressing `Esc` cancels.
 
-**Tear-off.** A caption or tab carried outside the panel, past every dock target, tears the pane off:
-releasing it there floats the pane in its own window, opened with its caption under the pointer. A pane
-with `AllowFloat` off is not torn off, and the drop does nothing.
+**Tear-off.** A caption or tab carried outside the panel, past every dock target, tears the pane off as
+soon as the pointer leaves the panel. The pane floats in its own window with its caption under the
+pointer, and the window follows the pointer for the rest of the same drag (#162). Carried back over the
+panel, the drag shows the guides and preview as before, and releasing it there docks the pane. Released
+outside, the window stays floating where it is. `Esc` during the drag puts the pane back on its edge or
+in the document well (as a new tab there, not necessarily at its old position within the edge's split).
+`Esc` reaches the panel only while it holds the keyboard; a platform that activates the new window
+(Win32, or a window manager that focuses new windows) gives the keyboard to the float window. The panel
+moves the window itself while it holds the pointer, so no backend hook is needed. This is runtime-tested
+with real XTest input on GTK under X11. It is not runtime-tested on Win32 or macOS, and under a Wayland
+compositor the window does not follow, because the compositor ignores a requested window position. A
+pane with `AllowFloat` off is not torn off, and the drop does nothing.
 
 **Docking a floating window back.** A floating window dragged by its own caption raises the same guides
 while the pointer is over the panel, with the landing preview of the button under the pointer.
