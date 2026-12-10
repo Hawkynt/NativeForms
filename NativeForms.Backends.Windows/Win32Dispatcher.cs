@@ -28,14 +28,24 @@ internal static unsafe class Win32Dispatcher {
   /// a poster that still reads 0 is guaranteed to have enqueued before the creation-time drain.</summary>
   private static volatile nint _hwnd;
 
+  /// <summary>The managed id of the thread that owns <see cref="_hwnd"/>.</summary>
+  private static int _owner;
+
   /// <summary>
-  /// Creates the message-only window on the calling (loop) thread, once, and drains anything that
-  /// was posted before the loop existed. Called at the start of <see cref="Win32Backend.Run"/>.
+  /// Creates the message-only window on the calling (loop) thread and drains anything that was posted
+  /// before the loop existed. Called at the start of <see cref="Win32Backend.Run"/>.
   /// </summary>
+  /// <remarks>
+  /// Once per loop thread: a window's messages are only ever delivered to the thread that created it, so a
+  /// loop started on another thread than the last one (a test runner moving between threads) gets a window of
+  /// its own. Otherwise every post would go to a thread that no longer pumps, and nothing posted would run.
+  /// </remarks>
   internal static void EnsureCreated() {
-    if (_hwnd != 0)
+    var thread = Environment.CurrentManagedThreadId;
+    if (_hwnd != 0 && _owner == thread)
       return;
 
+    _owner = thread;
     EnsureClassRegistered();
     _hwnd = NativeMethods.CreateWindowExW(
         0, _ClassName, string.Empty, 0, 0, 0, 0, 0, NativeMethods.HWND_MESSAGE, 0,
