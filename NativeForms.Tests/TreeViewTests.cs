@@ -296,6 +296,24 @@ internal sealed class TreeViewTests {
   }
 
   [Test]
+  public void Connector_lines_are_dotted_on_one_checkerboard() {
+    var tree = MakeTree();
+    tree.ExpandAll();
+    var canvas = Realize(tree);
+
+    var g = canvas.RaisePaint();
+
+    var connectors = g.Operations.Where(o => o.StartsWith("line ") && o.EndsWith(" t1 Dot")).ToList();
+    Assert.That(connectors, Has.Count.GreaterThan(4), "every row draws its connector pieces dotted");
+    Assert.Multiple(() => {
+      foreach (var op in connectors) {
+        var first = op.Split(' ')[2].Split(',');
+        Assert.That((int.Parse(first[0]) + int.Parse(first[1])) & 1, Is.Zero, $"{op} starts its dots on an even x + y");
+      }
+    });
+  }
+
+  [Test]
   public void Paint_indents_child_rows_one_cell_deeper_than_their_parents() {
     var tree = MakeTree();
     tree.Nodes[0].Expand();

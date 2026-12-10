@@ -142,10 +142,10 @@ toggles the check when `CheckBoxes` is on (expansion otherwise). The model lives
 row height minus 4 px) between the check box and the text; `SelectedImageIndex` swaps it while the
 node is selected. Nodes without an index paint no icon.
 
-**Lines and glyphs.** Connector lines are drawn solid in the theme's disabled-text color, which
-approximates the classic dotted look (`IGraphics` now has `DashStyle.Dot`; the connectors do not use
-it yet). Expand glyphs
-appear only on nodes that actually have children.
+**Lines and glyphs.** Connector lines are dotted (`DashStyle.Dot`) in the theme's disabled-text
+color, like the platform tree's. The dots sit on one checkerboard (pixels whose x + y is even), so the
+pieces drawn row by row join without two dots or two gaps meeting. Expand glyphs appear only on nodes
+that actually have children.
 
 **Drag reorder.** With `AllowReorder` on, pressing a node and dragging past a few pixels begins a
 drag (`ItemDrag`). Which third of the row under the pointer it is in decides the drop: the top

@@ -881,27 +881,43 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
   }
 
   private void PaintLines(IGraphics g, ITheme theme, TreeNode node, int y, int rowHeight, int glyphCellLeft, int contentLeft) {
-    // Solid faint connectors — IGraphics has no dashed strokes, so the classic dotted look is
-    // approximated with the disabled-text color.
+    // Dotted faint connectors, the platform tree's look, in the disabled-text color.
     var color = theme.DisabledText;
     var midY = y + (rowHeight / 2);
     if (glyphCellLeft >= 0) {
       var midX = glyphCellLeft + (rowHeight / 2);
-      g.DrawLine(color, midX, midY, contentLeft, midY);
+      DrawConnector(g, color, midX, midY, contentLeft, midY);
       if (node.HasPreviousSibling || node.Parent is not null)
-        g.DrawLine(color, midX, y, midX, midY);
+        DrawConnector(g, color, midX, y, midX, midY);
 
       if (node.HasNextSibling)
-        g.DrawLine(color, midX, midY, midX, y + rowHeight);
+        DrawConnector(g, color, midX, midY, midX, y + rowHeight);
     }
 
     for (var ancestor = node.Parent; ancestor is not null; ancestor = ancestor.Parent) {
       var cellLeft = this.GlyphCellLeft(ancestor);
       if (cellLeft >= 0 && ancestor.HasNextSibling) {
         var midX = cellLeft + (rowHeight / 2);
-        g.DrawLine(color, midX, y, midX, y + rowHeight);
+        DrawConnector(g, color, midX, y, midX, y + rowHeight);
       }
     }
+  }
+
+  /// <summary>
+  /// Draws one horizontal or vertical connector dotted on the pixels whose <c>x + y</c> is even. A dot
+  /// pattern restarts at each line's first point, so without that anchor the segments of one rail
+  /// (row by row, and the halves either side of a node) would meet two dots or two gaps apart; on the
+  /// shared checkerboard every piece lines up, as the platform tree's dotted lines do.
+  /// </summary>
+  private static void DrawConnector(IGraphics g, Color color, int x1, int y1, int x2, int y2) {
+    if (((x1 + y1) & 1) != 0) {
+      if (y1 == y2)
+        x1 += Math.Sign(x2 - x1);
+      else
+        y1 += Math.Sign(y2 - y1);
+    }
+
+    g.DrawLine(color, x1, y1, x2, y2, 1, DashStyle.Dot);
   }
 
   private int PaintImage(IGraphics g, TreeNode node, bool selected, int x, int y, int rowHeight) {
