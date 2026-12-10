@@ -495,6 +495,24 @@ public sealed class CocoaBackend : IPlatformBackend {
   public IRichTextBoxPeer CreateRichTextBox() => new CocoaRichTextBoxPeer();
 
   /// <inheritdoc/>
+  /// <remarks>WebKit.framework, loaded on first ask; every supported macOS has it.</remarks>
+  public bool IsWebViewAvailable => CocoaWebViewPeer.IsAvailable;
+
+  /// <inheritdoc/>
+  /// <remarks>A <c>WKWebView</c> (#134), or <see langword="null"/> — the placeholder — when it cannot be built.</remarks>
+  public IWebViewPeer? CreateWebView() {
+    if (!CocoaWebViewPeer.IsAvailable)
+      return null;
+
+    var peer = new CocoaWebViewPeer();
+    if (peer.Handle != 0)
+      return peer;
+
+    peer.Dispose();
+    return null;
+  }
+
+  /// <inheritdoc/>
   /// <remarks><c>NSPasteboard</c>: cleared, then the string written under the plain-text type.</remarks>
   public void SetClipboardText(string text) {
     var board = CocoaRuntime.SendToClass("NSPasteboard", "generalPasteboard");
