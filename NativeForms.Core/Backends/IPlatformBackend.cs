@@ -133,6 +133,19 @@ public interface IPlatformBackend {
   IImage CreateImage(int width, int height, ReadOnlySpan<int> argb);
 
   /// <summary>
+  /// Creates an off-screen bitmap of <paramref name="width"/> × <paramref name="height"/> pixels, filled
+  /// with <paramref name="background"/>, that can be drawn on through
+  /// <see cref="IBitmapSurface.Graphics"/>, drawn as an image and read back as ARGB pixels. The surface
+  /// is opaque; see <see cref="IBitmapSurface"/>. The default throws, so a backend that predates the
+  /// member keeps compiling.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">A side is zero or negative, or the bitmap is too large.</exception>
+  /// <exception cref="ArgumentException"><paramref name="background"/> is not fully opaque.</exception>
+  /// <exception cref="NotSupportedException">The backend has no off-screen surfaces.</exception>
+  IBitmapSurface CreateBitmapSurface(int width, int height, Color background)
+      => throw new NotSupportedException($"The {this.Name} backend has no off-screen bitmap surfaces.");
+
+  /// <summary>
   /// Reads the on-screen colour at a screen point — the eyedropper's source. Returns
   /// <see cref="Color.Empty"/> when the platform cannot sample the screen (Wayland forbids reading
   /// other surfaces, the placeholder backends do not implement it), so a caller falls back gracefully.

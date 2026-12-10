@@ -267,6 +267,10 @@ public sealed partial class Win32Backend : IPlatformBackend {
       => new Win32Image(width, height, argb);
 
   /// <inheritdoc/>
+  public IBitmapSurface CreateBitmapSurface(int width, int height, Color background)
+      => new Win32BitmapSurface(width, height, background);
+
+  /// <inheritdoc/>
   public Color SampleScreenPixel(Point screen) {
     var hdc = NativeMethods.GetDC(0);
     if (hdc == 0)

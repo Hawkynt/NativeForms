@@ -104,6 +104,10 @@ public sealed class CocoaBackend : IPlatformBackend {
   public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb) => new CocoaImage(width, height, argb);
 
   /// <inheritdoc/>
+  public IBitmapSurface CreateBitmapSurface(int width, int height, Color background)
+      => new CocoaBitmapSurface(width, height, background);
+
+  /// <inheritdoc/>
   /// <inheritdoc/>
   /// <remarks>
   /// A managed timer that hands its tick back through <see cref="Post"/>, so the callback runs on the

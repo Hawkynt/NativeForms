@@ -48,6 +48,34 @@ internal static partial class NativeMethods {
   [LibraryImport(Cairo)]
   internal static partial void cairo_surface_destroy(nint surface);
 
+  /// <summary>Creates an image surface that owns its own pixel buffer, cleared to transparent black.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial nint cairo_image_surface_create(int format, int width, int height);
+
+  /// <summary>The surface's error status; <c>CAIRO_STATUS_SUCCESS</c> (0) when it is usable.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial int cairo_surface_status(nint surface);
+
+  /// <summary>Completes pending drawing so the image surface's buffer can be read directly.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_surface_flush(nint surface);
+
+  /// <summary>The image surface's pixel buffer.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial nint cairo_image_surface_get_data(nint surface);
+
+  /// <summary>The byte distance between the starts of two rows of the image surface.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial int cairo_image_surface_get_stride(nint surface);
+
+  /// <summary>Creates a drawing context targeting <paramref name="surface"/>.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial nint cairo_create(nint surface);
+
+  /// <summary>Drops one reference to a drawing context.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_destroy(nint cr);
+
   // --- Cairo drawing state --------------------------------------------------------------------
 
   /// <summary>Saves the current graphics state (source, clip, transform) onto Cairo's stack.</summary>

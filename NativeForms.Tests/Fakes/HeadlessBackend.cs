@@ -245,6 +245,7 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   public ICanvasPeer CreateCanvas() => this.Track(this.OfferVirtualFileDrag ? new HeadlessVirtualFileCanvasPeer() : new HeadlessCanvasPeer());
   public IPopupPeer CreatePopup(IWindowPeer? owner) => this.Track(new HeadlessPopupPeer { OwnerWindow = owner });
   public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb) => new HeadlessImage(width, height);
+  public IBitmapSurface CreateBitmapSurface(int width, int height, Color background) => new HeadlessBitmapSurface(width, height, background);
 
   /// <summary>The colour the fake eyedropper samples; <see cref="Color.Empty"/> models an unsupported screen.</summary>
   public Color ScreenPixel { get; set; } = Color.Empty;
@@ -974,6 +975,43 @@ internal sealed class HeadlessImage(int width, int height) : IImage {
   public int Width { get; } = width;
   public int Height { get; } = height;
   public void Dispose() { }
+}
+
+/// <summary>
+/// A recording off-screen surface: its <see cref="Graphics"/> is a <see cref="RecordingGraphics"/> clipped
+/// to the bitmap, so a test asserts what was drawn on it. It rasterises nothing, so
+/// <see cref="CopyPixels"/> reads back the background it was created with.
+/// </summary>
+internal sealed class HeadlessBitmapSurface : IBitmapSurface {
+  private RecordingGraphics? _graphics;
+
+  public HeadlessBitmapSurface(int width, int height, Color background) {
+    BitmapSurfaces.Validate(width, height, background);
+    this.Width = width;
+    this.Height = height;
+    this.Background = background;
+    _graphics = new RecordingGraphics { Surface = new Rectangle(0, 0, width, height) };
+    this.Recording = _graphics;
+  }
+
+  public int Width { get; }
+  public int Height { get; }
+  public Color Background { get; }
+
+  /// <summary>What was drawn on the surface; still readable after it was disposed.</summary>
+  public RecordingGraphics Recording { get; }
+
+  public bool IsDisposed => _graphics == null;
+
+  public IGraphics Graphics => _graphics ?? throw new ObjectDisposedException(nameof(HeadlessBitmapSurface));
+
+  public void CopyPixels(Span<int> argb) {
+    ObjectDisposedException.ThrowIf(_graphics == null, this);
+    BitmapSurfaces.ValidateDestination(argb.Length, this.Width, this.Height);
+    argb[..(this.Width * this.Height)].Fill(this.Background.ToArgb());
+  }
+
+  public void Dispose() => _graphics = null;
 }
 
 /// <summary>A canvas peer that can also drag virtual files natively; created when <see cref="HeadlessBackend.OfferVirtualFileDrag"/> is set.</summary>

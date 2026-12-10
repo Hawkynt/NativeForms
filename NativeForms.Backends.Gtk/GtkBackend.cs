@@ -249,6 +249,12 @@ public sealed partial class GtkBackend : IPlatformBackend {
   }
 
   /// <inheritdoc />
+  public IBitmapSurface CreateBitmapSurface(int width, int height, Color background) {
+    EnsureInitialized();
+    return new GtkBitmapSurface(width, height, background);
+  }
+
+  /// <inheritdoc />
   public bool? ClientAreaAnimation {
     get {
       EnsureInitialized();
