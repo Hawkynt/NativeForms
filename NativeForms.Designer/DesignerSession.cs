@@ -101,6 +101,48 @@ internal sealed class DesignerSession {
   }
 
   /// <summary>
+  /// Writes the form under a new name, as File &gt; Save As does: both halves go next to the given file
+  /// (<c>NewName.Designer.cs</c> and <c>NewName.cs</c>), and the type is renamed in both
+  /// (<see cref="CodeBehind.RenameType"/>). The old files stay as they are on disk; the returned session
+  /// edits the new ones. The same name as now is a plain <see cref="Save"/>.
+  /// </summary>
+  /// <param name="file">Either half of the new name (<c>Other.cs</c> or <c>Other.Designer.cs</c>).</param>
+  /// <returns>The session over the new files.</returns>
+  /// <exception cref="DesignerException">The name is no type name, a target file exists, or a write failed.</exception>
+  public DesignerSession SaveAs(string file) {
+    ArgumentException.ThrowIfNullOrEmpty(file);
+    var full = Path.GetFullPath(file);
+    var folder = Path.GetDirectoryName(full)!;
+    var fileName = Path.GetFileName(full);
+    var name = fileName.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase) ? fileName[..^".Designer.cs".Length]
+      : fileName.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) ? fileName[..^3]
+      : fileName;
+    if (!FormFiles.IsTypeName(name))
+      throw new DesignerException($"'{name}' is not a valid type name.");
+
+    var designerPath = Path.Combine(folder, name + ".Designer.cs");
+    var codePath = Path.Combine(folder, name + ".cs");
+    if (string.Equals(designerPath, this.Paths.DesignerFile, StringComparison.Ordinal)) {
+      this.Save();
+      return this;
+    }
+
+    foreach (var path in new[] { designerPath, codePath })
+      if (File.Exists(path))
+        throw new DesignerException($"'{path}' already exists. Choose another name.");
+
+    this.History.Relocate();
+    var header = this.History.Document.Header;
+    var designer = CodeBehind.RenameType(this.History.Text, header, name, designerExtras: true);
+    var code = this.History.CodeBehind is { } existing ? CodeBehind.RenameType(existing, header, name) : null;
+
+    if (code is not null)
+      TextFile.Write(codePath, code, _codeEncoding);
+    TextFile.Write(designerPath, designer, _encoding);
+    return Open(new DesignerPaths(designerPath, codePath, this.Paths.Project));
+  }
+
+  /// <summary>
   /// Whether another program changed either file since the designer read or wrote it. A touch that
   /// leaves the text as it was, and a deleted file, count as no change.
   /// </summary>

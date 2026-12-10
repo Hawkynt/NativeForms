@@ -26,7 +26,17 @@ internal sealed class DesignerWindowTests {
 
     public string? AskOpenFile() => this.OpenAnswer;
 
+    public NewFormRequest? NewFormAnswer { get; set; }
+    public (string Folder, string Namespace)? NewFormQuestion { get; private set; }
+    public string? SaveAsAnswer { get; set; }
     public IReadOnlyList<string> Conflicts { get; private set; } = [];
+
+    public NewFormRequest? AskNewForm(string folder, string namespaceName) {
+      this.NewFormQuestion = (folder, namespaceName);
+      return this.NewFormAnswer;
+    }
+
+    public string? AskSaveAsFile(string current) => this.SaveAsAnswer;
 
     public void ShowError(string message) => this.Errors.Add(message);
   }
@@ -361,6 +371,58 @@ internal sealed class DesignerWindowTests {
     window.CheckExternalChanges();
 
     Assert.That(prompts.Conflicts, Is.EqualTo(new[] { "MainForm.Designer.cs: line 13 here, line 13 on disk" }));
+  }
+
+  [Test]
+  public void Given_NewForm_When_Answered_Then_BothFilesAreCreatedAndOpened() {
+    using var scratch = new ScratchFolder();
+    File.WriteAllText(scratch.File("App.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><RootNamespace>Acme.App</RootNamespace></PropertyGroup></Project>");
+    var (window, prompts) = NewWindow();
+    window.Open(scratch.MainForm());
+    prompts.NewFormAnswer = new(scratch.File("Forms"), "Settings", "Acme.App.Forms", "UserControl");
+
+    Assert.That(window.NewForm(), Is.True);
+    Assert.Multiple(() => {
+      Assert.That(prompts.NewFormQuestion, Is.EqualTo((scratch.Path, "Acme.App")), "the folder of the open form and the project's namespace are offered");
+      Assert.That(window.Session!.Paths.DesignerFile, Is.EqualTo(scratch.File("Forms/Settings.Designer.cs")));
+      Assert.That(window.Session.History.Document.RootType, Is.EqualTo("UserControl"));
+      Assert.That(File.ReadAllText(scratch.File("Forms/Settings.cs")), Does.Contain("namespace Acme.App.Forms;").And.Contain("public partial class Settings : UserControl"));
+      Assert.That(window.StatusText, Is.EqualTo("Created Settings.Designer.cs and Settings.cs"));
+    });
+  }
+
+  [Test]
+  public void Given_NewForm_When_Cancelled_Then_NothingChanges() {
+    var (window, prompts) = NewWindow();
+    Assert.That(window.NewForm(), Is.False);
+    Assert.That(window.Session, Is.Null);
+  }
+
+  [Test]
+  public void Given_NewFormOverAnExistingOne_When_Answered_Then_ItIsRefused() {
+    using var scratch = new ScratchFolder();
+    scratch.MainForm();
+    var (window, prompts) = NewWindow();
+    prompts.NewFormAnswer = new(scratch.Path, "MainForm", "Sample", "Form");
+
+    Assert.That(window.NewForm(), Is.False);
+    Assert.That(prompts.Errors.Single(), Does.Contain("already exists"));
+  }
+
+  [Test]
+  public void Given_SaveAs_When_Answered_Then_TheWindowEditsTheNewFiles() {
+    using var scratch = new ScratchFolder();
+    var (window, prompts) = NewWindow();
+    window.Open(scratch.MainForm());
+    prompts.SaveAsAnswer = scratch.File("Renamed.cs");
+
+    Assert.That(window.SaveAs(), Is.True);
+    Assert.Multiple(() => {
+      Assert.That(window.Session!.DisplayName, Is.EqualTo("Renamed.Designer.cs"));
+      Assert.That(window.Text, Is.EqualTo("Renamed.Designer.cs - NativeForms Designer"));
+      Assert.That(window.StatusText, Is.EqualTo("Saved as Renamed.Designer.cs"));
+      Assert.That(File.Exists(scratch.File("Renamed.cs")), Is.True);
+    });
   }
 
   [Test]

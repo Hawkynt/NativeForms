@@ -368,4 +368,69 @@ internal sealed class DesignerSessionTests {
       Assert.That(session.History.Text, Does.Contain("private Panel panel1;"));
     });
   }
+
+  // ---- Save As --------------------------------------------------------------------------------------------
+
+  [Test]
+  public void Given_AnOpenForm_When_SavedAs_Then_BothHalvesAreWrittenUnderTheNewNameWithTheTypeRenamed() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var oldDesigner = File.ReadAllBytes(designer);
+    var session = DesignerSession.Open(designer);
+    Rename(session, "Save");
+
+    var saved = session.SaveAs(scratch.File("OtherForm.cs"));
+
+    var newDesigner = File.ReadAllText(scratch.File("OtherForm.Designer.cs"));
+    var newCode = File.ReadAllText(scratch.File("OtherForm.cs"));
+    Assert.Multiple(() => {
+      Assert.That(saved.Paths.DesignerFile, Is.EqualTo(scratch.File("OtherForm.Designer.cs")));
+      Assert.That(saved.IsDirty, Is.False);
+      Assert.That(saved.History.Document.Header.Name, Is.EqualTo("OtherForm"));
+      Assert.That(newDesigner, Does.Contain("partial class OtherForm\r\n").And.Contain("\"Save\"").And.Not.Contain("MainForm"));
+      Assert.That(newCode, Does.Contain("public partial class OtherForm : Form").And.Contain("public OtherForm()").And.Not.Contain("MainForm"));
+      Assert.That(File.ReadAllBytes(scratch.File("OtherForm.Designer.cs")).Take(3), Is.EqualTo(DesignerSamples.Utf8Bom.GetPreamble()), "the encoding stays");
+      Assert.That(File.ReadAllBytes(designer), Is.EqualTo(oldDesigner), "the old files stay as they were");
+    });
+  }
+
+  [Test]
+  public void Given_TheSameName_When_SavedAs_Then_ItIsAPlainSave() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    Rename(session, "Save");
+
+    Assert.That(session.SaveAs(scratch.File("MainForm.Designer.cs")), Is.SameAs(session));
+    Assert.That(session.IsDirty, Is.False);
+  }
+
+  [TestCase("Existing.cs", "already exists")]
+  [TestCase("class.cs", "not a valid type name")]
+  [TestCase("1st.cs", "not a valid type name")]
+  public void Given_ABadTarget_When_SavedAs_Then_ItIsRefused(string target, string reason) {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    File.WriteAllText(scratch.File("Existing.Designer.cs"), "");
+
+    var e = Assert.Throws<DesignerException>(() => session.SaveAs(scratch.File(target)));
+    Assert.That(e!.Message, Does.Contain(reason));
+  }
+
+  [Test]
+  public void Given_AGenericFormWithAFactory_When_SavedAs_Then_TheNewFilesCompile() {
+    using var scratch = new ScratchFolder();
+    DesignerSamples.Write(scratch.File("Picker.Designer.cs"), DesignerSamples.GenericDesigner, DesignerSamples.Utf8);
+    var code = DesignerSamples.GenericCode.Replace("    private Picker(T seed)", "    public static Picker<T> Create(T seed) => new Picker<T>(seed);\n\n    public string Kind => nameof(Picker<T>);\n\n    private Picker(T seed)");
+    DesignerSamples.Write(scratch.File("Picker.cs"), code, DesignerSamples.Utf8);
+    File.WriteAllText(scratch.File("Usings.cs"), "global using Hawkynt.NativeForms;\nglobal using System.Drawing;\n");
+    var session = DesignerSession.Open(scratch.File("Picker.cs"));
+
+    session.SaveAs(scratch.File("Chooser.Designer.cs"));
+
+    File.Delete(scratch.File("Picker.cs"));
+    File.Delete(scratch.File("Picker.Designer.cs"));
+    var renamed = File.ReadAllText(scratch.File("Chooser.cs"));
+    Assert.That(renamed, Does.Not.Contain("Picker").And.Contain("public static Chooser<T> Create(T seed) => new Chooser<T>(seed);").And.Contain("nameof(Chooser<T>)"));
+    FormTemplateTests.AssertCompiles(scratch.Path);
+  }
 }

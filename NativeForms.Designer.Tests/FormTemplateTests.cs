@@ -84,6 +84,17 @@ internal sealed class FormTemplateTests {
     AssertCompiles(folder);
   }
 
+  [Test]
+  public void Given_FileNew_When_ComparedWithTheTemplate_Then_BothWriteTheSameFiles() {
+    var folder = this.Create("MainForm", "--namespace", "Acme.Ui");
+    var (designer, code) = FormFiles.Texts("MainForm", "Acme.Ui", "Form");
+
+    Assert.Multiple(() => {
+      Assert.That(designer, Is.EqualTo(File.ReadAllText(Path.Combine(folder, "MainForm.Designer.cs"))));
+      Assert.That(code, Is.EqualTo(File.ReadAllText(Path.Combine(folder, "MainForm.cs"))));
+    });
+  }
+
   private string Create(string name, params string[] options) {
     var folder = _scratch.File(name + "-" + Guid.NewGuid().ToString("N")[..6]);
     var (code, output) = DotnetNew(_scratch.Path, ["nativeforms-form", "-n", name, "-o", folder, "--debug:custom-hive", _hive, .. options]);
@@ -92,7 +103,7 @@ internal sealed class FormTemplateTests {
   }
 
   /// <summary>Both halves compile against the toolkit with no error.</summary>
-  private static void AssertCompiles(string folder) {
+  internal static void AssertCompiles(string folder) {
     var trees = Directory.GetFiles(folder, "*.cs").Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f), new CSharpParseOptions(LanguageVersion.Preview), f));
     var platform = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
     var references = platform.Append(typeof(Form).Assembly.Location).Select(p => MetadataReference.CreateFromFile(p));

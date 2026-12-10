@@ -29,6 +29,7 @@ internal sealed class DesignerWindow : Form {
   private readonly Dictionary<string, DesignerCatalog> _projectCatalogs = new(StringComparer.Ordinal);
   private readonly ToolStripStatusLabel _status = new() { Spring = true };
   private readonly ToolStripMenuItem _save = new("&Save") { ShortcutKeys = Keys.Control | Keys.S };
+  private readonly ToolStripMenuItem _saveAs = new("Save &As...");
   // Undo, redo and delete are the surface's own keys while it has the focus; as menu shortcuts they would
   // also fire inside the property grid's editors.
   private readonly ToolStripMenuItem _undo = new("&Undo") { ShortcutKeyDisplayString = "Ctrl+Z" };
@@ -132,6 +133,66 @@ internal sealed class DesignerWindow : Form {
 
   /// <summary>Asks for a form and opens it.</summary>
   public bool OpenWithPrompt() => _prompts.AskOpenFile() is { } file && this.Open(file);
+
+  /// <summary>
+  /// File &gt; New: after offering to save the open form, asks for the name, namespace, base type and folder,
+  /// writes the two files as the item template does, and opens them.
+  /// </summary>
+  /// <returns>Whether a new form was created and opened; a failure is shown to the user.</returns>
+  public bool NewForm() {
+    if (!this.ConfirmDiscard())
+      return false;
+
+    var folder = this.Session is { } session ? Path.GetDirectoryName(session.Paths.DesignerFile)! : Environment.CurrentDirectory;
+    var project = this.Session?.Paths.Project ?? DesignerPaths.FindProject(folder);
+    if (_prompts.AskNewForm(folder, FormFiles.DefaultNamespace(project)) is not { } request)
+      return false;
+
+    DesignerPaths paths;
+    try {
+      paths = FormFiles.Create(request);
+    } catch (DesignerException e) {
+      _prompts.ShowError(e.Message);
+      return false;
+    }
+
+    try {
+      this.Show(DesignerSession.Open(paths));
+    } catch (DesignerException e) {
+      _prompts.ShowError(e.Message);
+      return false;
+    }
+
+    _status.Text = $"Created {Path.GetFileName(paths.DesignerFile)} and {Path.GetFileName(paths.CodeFile)}";
+    return true;
+  }
+
+  /// <summary>File &gt; Save As: writes both halves under a new name, renaming the type, and goes on editing the new files.</summary>
+  /// <returns>Whether it was saved; a failure is shown to the user.</returns>
+  public bool SaveAs() {
+    if (this.Session is not { } session || _prompts.AskSaveAsFile(session.Paths.DesignerFile) is not { } file)
+      return false;
+
+    return this.SaveAs(file);
+  }
+
+  /// <summary>Writes both halves under the name of <paramref name="file"/> and goes on editing them.</summary>
+  public bool SaveAs(string file) {
+    ArgumentNullException.ThrowIfNull(file);
+    if (this.Session is not { } session)
+      return false;
+
+    try {
+      var saved = session.SaveAs(file);
+      if (!ReferenceEquals(saved, session))
+        this.Show(saved);
+      _status.Text = "Saved as " + saved.DisplayName;
+      return true;
+    } catch (DesignerException e) {
+      _prompts.ShowError(e.Message);
+      return false;
+    }
+  }
 
   /// <summary>Saves the open document.</summary>
   /// <returns>Whether everything was saved; a failure is shown to the user.</returns>
@@ -320,17 +381,23 @@ internal sealed class DesignerWindow : Form {
     _undo.Text = session?.History.UndoDescription is { } undo ? "&Undo " + undo : "&Undo";
     _redo.Text = session?.History.RedoDescription is { } redo ? "&Redo " + redo : "&Redo";
     _delete.Enabled = session is not null;
+    _saveAs.Enabled = session is not null;
   }
 
   private MenuStrip BuildMenu() {
+    var create = new ToolStripMenuItem("&New...") { ShortcutKeys = Keys.Control | Keys.N };
+    create.Click += (_, _) => this.NewForm();
     var open = new ToolStripMenuItem("&Open...") { ShortcutKeys = Keys.Control | Keys.O };
     open.Click += (_, _) => this.OpenWithPrompt();
     _save.Click += (_, _) => this.Save();
+    _saveAs.Click += (_, _) => this.SaveAs();
     var exit = new ToolStripMenuItem("E&xit");
     exit.Click += (_, _) => this.Close();
     var file = new ToolStripMenuItem("&File");
+    file.DropDownItems.Add(create);
     file.DropDownItems.Add(open);
     file.DropDownItems.Add(_save);
+    file.DropDownItems.Add(_saveAs);
     file.DropDownItems.Add(new ToolStripSeparator());
     file.DropDownItems.Add(exit);
 
