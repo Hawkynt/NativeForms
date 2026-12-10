@@ -23,6 +23,10 @@ internal sealed class DesignerWindow : Form {
   private readonly Panel _surfaceHost = new() { Dock = DockStyle.Fill, AutoScroll = true };
   private readonly Panel _outlineHost = new() { Dock = DockStyle.Fill };
   private readonly Panel _inspectorHost = new() { Dock = DockStyle.Fill };
+  private readonly Panel _toolboxHost = new() { Dock = DockStyle.Fill };
+  private readonly DesignerCatalog _baseCatalog;
+  private readonly bool _loadProjectCatalogs;
+  private readonly Dictionary<string, DesignerCatalog> _projectCatalogs = new(StringComparer.Ordinal);
   private readonly ToolStripStatusLabel _status = new() { Spring = true };
   private readonly ToolStripMenuItem _save = new("&Save") { ShortcutKeys = Keys.Control | Keys.S };
   // Undo, redo and delete are the surface's own keys while it has the focus; as menu shortcuts they would
@@ -34,7 +38,10 @@ internal sealed class DesignerWindow : Form {
   private bool _checking;
 
   /// <summary>Builds the window with an empty workspace.</summary>
-  public DesignerWindow(IDesignerPrompts prompts, DesignerCatalog catalog) {
+  /// <param name="prompts">How the window asks the user.</param>
+  /// <param name="catalog">The toolkit's catalog (plus any fixed third-party ones).</param>
+  /// <param name="loadProjectCatalogs">Whether opening a form also loads the controls of its project and the libraries it references into the toolbox (<see cref="ProjectCatalog"/>).</param>
+  public DesignerWindow(IDesignerPrompts prompts, DesignerCatalog catalog, bool loadProjectCatalogs = true) {
     ArgumentNullException.ThrowIfNull(prompts);
     ArgumentNullException.ThrowIfNull(catalog);
     _prompts = prompts;
@@ -42,8 +49,10 @@ internal sealed class DesignerWindow : Form {
     this.ClientSize = new(1200, 760);
     this.StartPosition = FormStartPosition.CenterScreen;
 
-    this.Toolbox = new ToolboxView(catalog) { Dock = DockStyle.Fill };
-    this.Toolbox.ItemActivated += (_, type) => this.AddFromToolbox(type);
+    _baseCatalog = catalog;
+    _loadProjectCatalogs = loadProjectCatalogs;
+    this.Toolbox = this.NewToolbox(catalog);
+    _toolboxHost.Controls.Add(this.Toolbox);
 
     var side = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 240 };
     side.Panel1.Controls.Add(_outlineHost);
@@ -54,7 +63,7 @@ internal sealed class DesignerWindow : Form {
     right.Panel2.Controls.Add(side);
 
     var main = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterDistance = 200 };
-    main.Panel1.Controls.Add(this.Toolbox);
+    main.Panel1.Controls.Add(_toolboxHost);
     main.Panel2.Controls.Add(right);
 
     var status = new StatusStrip { Dock = DockStyle.Bottom };
@@ -74,14 +83,14 @@ internal sealed class DesignerWindow : Form {
     this.UpdateState();
   }
 
-  /// <summary>The catalog the toolbox and the surface use.</summary>
-  public DesignerCatalog Catalog { get; }
+  /// <summary>The catalog the toolbox and the surface use: the one given, plus the open form's project catalog.</summary>
+  public DesignerCatalog Catalog { get; private set; }
 
   /// <summary>The open document, or <see langword="null"/>.</summary>
   public DesignerSession? Session { get; private set; }
 
-  /// <summary>The toolbox.</summary>
-  public ToolboxView Toolbox { get; }
+  /// <summary>The toolbox; it is rebuilt when a form of another project opens.</summary>
+  public ToolboxView Toolbox { get; private set; }
 
   /// <summary>The surface of the open document, or <see langword="null"/>.</summary>
   public DesignSurface? Surface { get; private set; }
@@ -219,6 +228,7 @@ internal sealed class DesignerWindow : Form {
 
     this.Session = session;
     session.StateChanged += this.OnSessionStateChanged;
+    var catalogNote = this.UseCatalogOf(session.Paths.Project);
 
     var surface = new DesignSurface(session.History, this.Catalog);
     var inspector = new DesignInspector(surface);
@@ -236,8 +246,50 @@ internal sealed class DesignerWindow : Form {
     this.InspectorView = inspectorView;
     this.OutlineView = outlineView;
 
-    _status.Text = session.Paths.Project is { } project ? "Project: " + project : "No project found";
+    _status.Text = (session.Paths.Project is { } project ? "Project: " + project : "No project found") + catalogNote;
     this.UpdateState();
+  }
+
+  private ToolboxView NewToolbox(DesignerCatalog catalog) {
+    var toolbox = new ToolboxView(catalog) { Dock = DockStyle.Fill };
+    toolbox.ItemActivated += (_, type) => this.AddFromToolbox(type);
+    return toolbox;
+  }
+
+  /// <summary>
+  /// Switches the catalog to the given one plus the project's own (read once per project), rebuilding the
+  /// toolbox when it changes.
+  /// </summary>
+  /// <returns>A note for the status line: how many project types were loaded, or why none were.</returns>
+  private string UseCatalogOf(string? project) {
+    var catalog = _baseCatalog;
+    var note = "";
+    if (_loadProjectCatalogs && project is not null) {
+      if (!_projectCatalogs.TryGetValue(project, out var combined)) {
+        try {
+          var own = ProjectCatalog.Load(project, _baseCatalog);
+          combined = own.Types.Count == 0 ? _baseCatalog : DesignerCatalog.Combine(_baseCatalog, own);
+        } catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) {
+          combined = _baseCatalog;
+          note = "; its controls could not be loaded: " + e.Message;
+        }
+
+        _projectCatalogs[project] = combined;
+      }
+
+      catalog = combined;
+      var extra = catalog.Types.Count - _baseCatalog.Types.Count;
+      if (extra > 0)
+        note = $"; {extra} control{(extra == 1 ? "" : "s")} of the project in the toolbox";
+    }
+
+    if (!ReferenceEquals(catalog, this.Catalog)) {
+      this.Catalog = catalog;
+      this.Toolbox = this.NewToolbox(catalog);
+      Replace(_toolboxHost, this.Toolbox);
+    }
+
+    return note;
   }
 
   private static void Replace(Panel host, Control view) {

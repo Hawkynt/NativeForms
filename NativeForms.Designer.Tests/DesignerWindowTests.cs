@@ -33,7 +33,7 @@ internal sealed class DesignerWindowTests {
 
   private static (DesignerWindow Window, ScriptedPrompts Prompts) NewWindow() {
     var prompts = new ScriptedPrompts();
-    return (new DesignerWindow(prompts, ToolkitCatalog.Catalog), prompts);
+    return (new DesignerWindow(prompts, ToolkitCatalog.Catalog, loadProjectCatalogs: false), prompts);
   }
 
   private static void Edit(DesignerWindow window)
@@ -361,5 +361,26 @@ internal sealed class DesignerWindowTests {
     window.CheckExternalChanges();
 
     Assert.That(prompts.Conflicts, Is.EqualTo(new[] { "MainForm.Designer.cs: line 13 here, line 13 on disk" }));
+  }
+
+  [Test]
+  public void Given_AFormInAProjectWithItsOwnControl_When_Opened_Then_TheToolboxListsIt() {
+    using var scratch = new ScratchFolder();
+    File.WriteAllText(scratch.File("App.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\" />");
+    File.WriteAllText(scratch.File("Gauge.cs"), "namespace Acme;\n\npublic class Gauge : Hawkynt.NativeForms.Panel\n{\n    public int Value { get; set; }\n}\n");
+    var prompts = new ScriptedPrompts();
+    var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog);
+
+    window.Open(scratch.MainForm());
+
+    var groups = ToolboxView.Groups(window.Catalog);
+    Assert.Multiple(() => {
+      Assert.That(groups.Single(g => g.Category == "App").Types.Select(t => t.FullName), Is.EqualTo(new[] { "Acme.Gauge" }));
+      Assert.That(window.Toolbox.Nodes.Cast<TreeNode>().Select(n => n.Text), Does.Contain("App"));
+      Assert.That(window.StatusText, Does.EndWith("; 1 control of the project in the toolbox"));
+      Assert.That(window.AddFromToolbox("Acme.Gauge"), Is.EqualTo("gauge1"));
+      Assert.That(window.Session!.History.Text, Does.Contain("this.gauge1 = new Acme.Gauge();"));
+      Assert.That(window.Surface!.Scene.Find("gauge1"), Is.InstanceOf<Panel>());
+    });
   }
 }
