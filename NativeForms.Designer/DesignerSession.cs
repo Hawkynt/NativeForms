@@ -1,0 +1,141 @@
+using Hawkynt.NativeForms.Design;
+
+namespace Hawkynt.NativeForms.Designer;
+
+/// <summary>
+/// One open form: its two files, the <see cref="DesignHistory"/> that edits them, and what was last read
+/// from or written to disk. It knows whether there is anything to save, saves only what changed, and
+/// notices when another program changed either file.
+/// </summary>
+internal sealed class DesignerSession {
+  private readonly TextFileEncoding _encoding;
+  private readonly TextFileEncoding _codeEncoding;
+  private string _savedText;
+  private string? _savedCode;
+  private Stamp _designerStamp;
+  private Stamp _codeStamp;
+
+  private DesignerSession(DesignerPaths paths, DesignHistory history, TextFileEncoding encoding, TextFileEncoding codeEncoding, string? code) {
+    this.Paths = paths;
+    this.History = history;
+    _encoding = encoding;
+    _codeEncoding = codeEncoding;
+    _savedText = history.Text;
+    _savedCode = code;
+    _designerStamp = Stamp.Of(paths.DesignerFile);
+    _codeStamp = Stamp.Of(paths.CodeFile);
+    history.Changed += (_, _) => this.StateChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>The files.</summary>
+  public DesignerPaths Paths { get; }
+
+  /// <summary>The edits; its text is what a save writes.</summary>
+  public DesignHistory History { get; }
+
+  /// <summary>The designed type's name, as the title shows it (<c>MyForm.Designer.cs</c>).</summary>
+  public string DisplayName => Path.GetFileName(this.Paths.DesignerFile);
+
+  /// <summary>Whether either file differs from what is on disk as far as the designer knows.</summary>
+  public bool IsDirty => !string.Equals(this.History.Text, _savedText, StringComparison.Ordinal)
+    || !string.Equals(this.History.CodeBehind, _savedCode, StringComparison.Ordinal);
+
+  /// <summary>Raised when an edit, an undo, a redo or a save may have changed <see cref="IsDirty"/>.</summary>
+  public event EventHandler? StateChanged;
+
+  /// <summary>Opens a form from either of its files.</summary>
+  /// <param name="file">The <c>.Designer.cs</c> or the <c>.cs</c>.</param>
+  /// <param name="project">The project from the command line, or <see langword="null"/>.</param>
+  /// <exception cref="DesignerException">A file is missing, unreadable, or the <c>.Designer.cs</c> has errors.</exception>
+  public static DesignerSession Open(string file, string? project = null) => Open(DesignerPaths.Resolve(file, project));
+
+  /// <summary>Opens a form from resolved paths.</summary>
+  /// <exception cref="DesignerException">A file is unreadable or the <c>.Designer.cs</c> has errors.</exception>
+  public static DesignerSession Open(DesignerPaths paths) {
+    ArgumentNullException.ThrowIfNull(paths);
+    var (text, encoding) = TextFile.Read(paths.DesignerFile);
+    string? code = null;
+    var codeEncoding = encoding;
+    if (File.Exists(paths.CodeFile))
+      (code, codeEncoding) = TextFile.Read(paths.CodeFile);
+
+    var document = DesignDocument.Parse(text);
+    if (!document.HasErrors && CodeBehind.RootType(code, document.Header) is { } rootType && rootType != document.RootType)
+      document = DesignDocument.Parse(text, rootType: rootType);
+
+    if (document.HasErrors) {
+      var errors = document.Diagnostics.Where(d => d.IsError).Take(5).Select(d => $"  {d}");
+      throw new DesignerException($"'{Path.GetFileName(paths.DesignerFile)}' cannot be designed until these errors are fixed:{Environment.NewLine}{string.Join(Environment.NewLine, errors)}");
+    }
+
+    return new(paths, new DesignHistory(document, codeBehind: code), encoding, codeEncoding, code);
+  }
+
+  /// <summary>
+  /// Writes the files that changed since they were read or last saved: the <c>.Designer.cs</c>, and
+  /// <c>MyForm.cs</c> when a handler stub or a rename changed it (it is created when it did not exist).
+  /// Each keeps its byte-order mark and line endings, and each write is atomic.
+  /// </summary>
+  /// <exception cref="DesignerException">A file cannot be written; what was written before stays saved.</exception>
+  public void Save() {
+    var text = this.History.Text;
+    if (!string.Equals(text, _savedText, StringComparison.Ordinal)) {
+      TextFile.Write(this.Paths.DesignerFile, text, _encoding);
+      _savedText = text;
+      _designerStamp = Stamp.Of(this.Paths.DesignerFile);
+    }
+
+    var code = this.History.CodeBehind;
+    if (code is not null && !string.Equals(code, _savedCode, StringComparison.Ordinal)) {
+      TextFile.Write(this.Paths.CodeFile, code, _codeEncoding);
+      _savedCode = code;
+      _codeStamp = Stamp.Of(this.Paths.CodeFile);
+    }
+
+    this.StateChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>
+  /// Whether another program changed either file since the designer read or wrote it. A touch that
+  /// leaves the text as it was, and a deleted file, count as no change.
+  /// </summary>
+  public bool HasExternalChanges() {
+    var designer = Stamp.Of(this.Paths.DesignerFile);
+    var code = Stamp.Of(this.Paths.CodeFile);
+    if (designer == _designerStamp && code == _codeStamp)
+      return false;
+
+    var changed = designer != _designerStamp && designer.Exists && ReadOrNull(this.Paths.DesignerFile) is { } text && text != _savedText
+      || code != _codeStamp && code.Exists && ReadOrNull(this.Paths.CodeFile) is { } codeText && codeText != _savedCode;
+    if (!changed)
+      this.AcknowledgeExternalChanges();
+
+    return changed;
+  }
+
+  /// <summary>Accepts the files as they are on disk now without reading them: the user keeps the designer's version, which the next save writes.</summary>
+  public void AcknowledgeExternalChanges() {
+    _designerStamp = Stamp.Of(this.Paths.DesignerFile);
+    _codeStamp = Stamp.Of(this.Paths.CodeFile);
+  }
+
+  /// <summary>Reads both files again into a new session; this one is left as it was.</summary>
+  /// <exception cref="DesignerException">The files cannot be read or now have errors.</exception>
+  public DesignerSession Reload() => Open(this.Paths);
+
+  private static string? ReadOrNull(string path) {
+    try {
+      return TextFile.Read(path).Text;
+    } catch (DesignerException) {
+      return null;
+    }
+  }
+
+  /// <summary>What identifies a file's version cheaply: whether it exists, its size and its last write time.</summary>
+  private readonly record struct Stamp(bool Exists, long Length, DateTime LastWrite) {
+    public static Stamp Of(string path) {
+      var info = new FileInfo(path);
+      return info.Exists ? new(true, info.Length, info.LastWriteTimeUtc) : default;
+    }
+  }
+}

@@ -1,0 +1,35 @@
+using Hawkynt.NativeForms;
+using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Backends.Gtk;
+using Hawkynt.NativeForms.Backends.MacOS;
+using Hawkynt.NativeForms.Backends.Windows;
+using Hawkynt.NativeForms.Design;
+using Hawkynt.NativeForms.Designer;
+
+var commandLine = DesignerCommandLine.Parse(args);
+if (commandLine.ShowHelp || commandLine.Error is not null)
+  ConsoleOutput.AttachToParent();
+
+if (commandLine.ShowHelp) {
+  Console.WriteLine(DesignerCommandLine.Usage);
+  return 0;
+}
+
+BackendRegistry.Register(new Win32Backend());
+BackendRegistry.Register(new GtkBackend());
+BackendRegistry.Register(new CocoaBackend());
+
+var prompts = new DialogPrompts();
+var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog);
+
+// Message boxes need the running loop, so a bad command line and the first file wait for the window.
+window.Load += (_, _) => {
+  if (commandLine.Error is { } error) {
+    Console.Error.WriteLine(error);
+    prompts.ShowError(error + Environment.NewLine + Environment.NewLine + DesignerCommandLine.Usage);
+  } else if (commandLine.File is { } file)
+    window.Open(file, commandLine.Project);
+};
+
+Application.Run(window);
+return commandLine.Error is null ? 0 : 1;
