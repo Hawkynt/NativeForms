@@ -17,6 +17,9 @@ internal static class WebViewEngineScenario {
     public double WidthAtTwo;
     public bool Finished;
     public bool ResumedOnUiThread = true;
+    public int Navigations;
+    public string Title = string.Empty;
+    public string Stage = "waiting for the page";
   }
 
   internal static readonly string[] Scripts = ["document.title", "1 + 1", "({ a: [1, 'x'] })", "undefined"];
@@ -34,16 +37,19 @@ internal static class WebViewEngineScenario {
     async Task Body() {
       try {
         foreach (var script in Scripts) {
+          outcome.Stage = "running " + script;
           outcome.Results[script] = await view.ExecuteScriptAsync(script);
           outcome.ResumedOnUiThread &= Environment.CurrentManagedThreadId == uiThread;
         }
 
+        outcome.Stage = "running a throwing script";
         try {
           await view.ExecuteScriptAsync("throw new Error('boom')");
         } catch (WebViewScriptException e) {
           outcome.Thrown = e;
         }
 
+        outcome.Stage = "zooming";
         outcome.WidthAtOne = double.Parse(await view.ExecuteScriptAsync("window.innerWidth"), System.Globalization.CultureInfo.InvariantCulture);
         view.ZoomFactor = 2;
         for (var attempt = 0; attempt < 50; ++attempt) {
@@ -63,7 +69,9 @@ internal static class WebViewEngineScenario {
       }
     }
 
+    view.DocumentTitleChanged += (_, _) => outcome.Title = view.DocumentTitle;
     view.Navigated += (_, _) => {
+      ++outcome.Navigations;
       if (started)
         return;
 
@@ -90,7 +98,7 @@ internal static class WebViewEngineScenario {
   internal static void Verify(Outcome outcome) => Assert.Multiple(() => {
     Assert.That(outcome.Failures, Is.Empty, () => $"{outcome.Failures[0].Error} {outcome.Failures[0].NativeStatus}");
     Assert.That(outcome.Unexpected, Is.Null, () => outcome.Unexpected!.ToString());
-    Assert.That(outcome.Finished, Is.True, "the scenario ran to the end within the time limit");
+    Assert.That(outcome.Finished, Is.True, () => $"stopped while {outcome.Stage}; {outcome.Navigations} navigation(s), title '{outcome.Title}'");
     Assert.That(outcome.Results.GetValueOrDefault("document.title"), Is.EqualTo("\"Scripted\""));
     Assert.That(outcome.Results.GetValueOrDefault("1 + 1"), Is.EqualTo("2"));
     Assert.That(outcome.Results.GetValueOrDefault("({ a: [1, 'x'] })")?.Replace(" ", string.Empty), Is.EqualTo("{\"a\":[1,\"x\"]}"));
