@@ -23,6 +23,8 @@ Solution layout — project folders at the repo root:
 - `NativeForms.Design` — the designer's `.Designer.cs` code model and the generated `ToolkitCatalog`
   (Roslyn, tool side; never referenced by Core or apps). Tested by `NativeForms.Design.Tests`. See
   `docs/designer.md`.
+- `NativeForms.Designer` — the designer app, packed as the dotnet tool `nativeforms-designer`; its
+  item template lives in `templates/nativeforms-form`. Tested by `NativeForms.Designer.Tests`.
 - `NativeForms.Demo` — a runnable sample (`WinExe`) and the AOT publish target.
 - `NativeForms.Tests` — NUnit 4 tests; a headless backend makes control logic testable without a display.
 

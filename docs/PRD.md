@@ -60,6 +60,7 @@ Hawkynt.NativeForms.Backends.Gtk       (GTK 3 via [LibraryImport])              
 Hawkynt.NativeForms.Backends.MacOS     (Cocoa/AppKit via objc_msgSend)                      UNDER CONSTRUCTION
 Hawkynt.NativeForms.Generators         (Roslyn generator, packed as an analyzer in Core)     SHIPPING
 Hawkynt.NativeForms.Design             (tool side: .Designer.cs code model, Roslyn)          UNDER CONSTRUCTION
+Hawkynt.NativeForms.Designer           (the designer app, dotnet tool nativeforms-designer)   UNDER CONSTRUCTION
 ```
 
 - **Core** never calls a native API. It creates **peers** through `IPlatformBackend` and drives the
@@ -2041,6 +2042,34 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [ ] The default event from an attribute rather than a built-in preference list (Should).
 - [ ] Reordering siblings in the outline (Should; needs the z-order edit of 17.3).
 
-### 17.5 Later parts
+### 17.5 Designer app, dotnet tool, IDE launch, item template (`NativeForms.Designer`, #114)
 
-- [ ] Designer app, dotnet tool, IDE launch, item template (#114).
+- [x] A NativeForms application (dogfooding): menu (File Open/Save/Exit, Edit Undo/Redo/Delete),
+      toolbox by category (drag onto the surface, double-click or Enter adds to the selected
+      container), design surface with its component tray, property and events grid, outline, status
+      line.
+- [x] Shipped as the dotnet tool `nativeforms-designer [<MyForm.cs|MyForm.Designer.cs>] [--project <path>]`;
+      either half finds its partner (case-insensitively), the nearest project is found upwards; bad
+      arguments are refused with a reason and the usage.
+- [x] Opens, edits and saves a generic form with only a private constructor without compiling or
+      instantiating it; a `UserControl` whose base is in `MyForm.cs` stays a user control (also across
+      undo and redo).
+- [x] Save writes only the files that changed, keeps each file's byte-order mark and line endings,
+      creates `MyForm.cs` for a first handler stub, and is atomic (temporary file and one rename).
+- [x] Dirty indicator in the title, cleared by a save or by undoing to the saved state; closing or
+      opening another form with unsaved changes asks Save / Discard / Cancel, and a failed save keeps
+      the window open.
+- [x] An external edit reloads a clean document; a dirty one asks to reload or keep (once per change);
+      an external edit that breaks the file is reported and the document stays.
+- [x] IDE launch: Visual Studio "Open With" and External Tools (`$(ItemPath)`), a VS Code task, a Rider
+      External Tool, and the `<DependentUpon>` snippet that nests `.Designer.cs` under `.cs`
+      ([`designer.md`](designer.md#launching-it-from-your-ide)).
+- [x] `dotnet new nativeforms-form -n MyForm` item template (`templates/nativeforms-form`) with
+      `--generic T`, `--no-default-ctor` and `--namespace`; every shape compiles against the toolkit and
+      opens in the designer (tested through the real `dotnet new`).
+- [ ] A three-way merge for an external edit while the document is dirty (Should; reload or keep for now).
+- [ ] Loading the control catalogs of the project's own libraries into the toolbox (Should; they show as
+      placeholders for now).
+- [ ] File > New and Save As (Could; the item template creates forms).
+- [ ] The item template as a NuGet template package (Could; it installs from the checkout).
+- [ ] A CI smoke run of the app on a real display (Should; the headless tests drive the window's logic).

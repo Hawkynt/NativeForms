@@ -44,7 +44,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | [Custom controls](custom-controls.md) | Authoring owner-drawn controls: `OwnerDrawnControl`, `IGraphics`, `ITheme`, shared paint primitives |
 | [Backends compared](backends.md) | What differs between GTK, Win32 and Cocoa — capabilities, painting, promotion — with the same gallery pages photographed side by side |
 | [Images, animation & cursors](imaging.md) | Supported formats (PNG/BMP/JPEG/PCX/GIF/ICO/CUR/ANI), `AnimatedImage` + the shared clock, custom cursors from a `.cur`/`.ani` |
-| [Designer code model and catalog](designer.md) | The `.Designer.cs` file convention, how `NativeForms.Design` reads and writes it, and the generated design-time catalog (custom controls in the designer) |
+| [Designer](designer.md) | The designer app (`nativeforms-designer`), launching it from Visual Studio, VS Code and Rider, the `nativeforms-form` item template, the `.Designer.cs` file convention, how `NativeForms.Design` reads and writes it, and the generated design-time catalog (custom controls in the designer) |
 | [PRD](PRD.md) | The authoritative feature checklist and roadmap |
 
 ## Control reference

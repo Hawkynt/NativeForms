@@ -40,6 +40,7 @@ box by box, rather than leaving the gap to be discovered.
 - Windows and Linux/GTK backends today, with a macOS backend tracked in the PRD
 - A large control inventory: `DataGridView`, ribbon, scheduler, property grid, code editor, pickers, toasts
 - A demo gallery with a headless autopilot, which is what generates the screenshots below
+- A standalone visual [designer](#-designer) that round-trips `MyForm.Designer.cs`, shipped as a dotnet tool
 
 ## 📦 Installation
 
@@ -158,6 +159,24 @@ Families are listed alphabetically, and so are the controls inside each one.
 `NativeForms.Demo` doubles as a tabbed gallery showing every one of these controls with
 representative property settings, plus the MVVM counter wiring.
 
+## 🎨 Designer
+
+The NativeForms Designer is a standalone visual designer built with NativeForms. It edits
+`MyForm.Designer.cs` and adds event handlers to `MyForm.cs`. It never compiles or instantiates your
+form, so generic forms and forms with private constructors open too.
+
+```sh
+dotnet tool install --global Hawkynt.NativeForms.Designer
+dotnet new install ./templates/nativeforms-form          # the item template, from a checkout
+dotnet new nativeforms-form -n MainForm                  # add --generic T or --no-default-ctor
+nativeforms-designer MainForm.cs
+```
+
+![The NativeForms Designer: toolbox, design surface, outline and property grid](docs/screenshots/designer-windows.png)
+
+Launch it from Visual Studio ("Open With…" or External Tools), VS Code (a task) or Rider (an External
+Tool): [`docs/designer.md`](docs/designer.md#launching-it-from-your-ide) has the set-up.
+
 ## 📋 Status
 
 **`docs/PRD.md`** is the authoritative checklist of every control and feature — per-control
@@ -173,6 +192,7 @@ Hawkynt.NativeForms                     Core: controls, layout, events, data-bin
 Hawkynt.NativeForms.Backends.Windows    Win32   via [LibraryImport]   — shipping
 Hawkynt.NativeForms.Backends.Gtk        GTK 3   via [LibraryImport]   — shipping
 Hawkynt.NativeForms.Backends.MacOS      Cocoa                         — NOT IMPLEMENTED (stub)
+Hawkynt.NativeForms.Designer            the designer app, dotnet tool `nativeforms-designer` (Roslyn, tool side)
 ```
 
 Core never calls a native API; it drives platform **peers** through `IPlatformBackend`. An app
