@@ -390,8 +390,14 @@ strategy (may differ per platform; note exceptions inline).
         (Win32 `WM_ENTERSIZEMOVE`/`WM_EXITSIZEMOVE`; default no-op where the window manager does not
         announce the gesture) (#59). GTK infers the gesture from `configure-event`s while the primary
         button is held and polls for its release, ignoring changes it requested itself (X11) (#162)
-  - [ ] `Form.ResizeBegin`/`ResizeEnd` on macOS (`windowWillMove:`/`windowDidMove:` with the mouse-up)
-        (#162)
+  - [~] `Form.ResizeBegin`/`ResizeEnd` on macOS (#162)
+    - [x] The gesture logic: `CocoaMoveSizeGesture` starts a move on `windowWillMove:` and a resize on
+          `windowWillStartLiveResize:`, only with the primary button held. A move ends on the left mouse-up
+          or a poll that finds the button released, and a resize on `windowDidEndLiveResize:`. Each end is
+          reported once. Covered by headless tests
+    - [ ] The AppKit wiring: a runtime `NSWindowDelegate` (`CocoaWindowDelegate`), the loop's mouse-up
+          observation and `pressedMouseButtons` poll, and `windowDidMove:`/`windowDidResize:` raising
+          `BoundsChangedByUser`. Implemented and compiles; not run on a Mac
   - [~] `ShowDialog()` modal + `DialogResult` (nested native loops, owner disable/transient,
         `AcceptButton`/`CancelButton` properties; Enter/Escape routing blocked on §7.1 focus model)
   - [x] `MdiParent`/MDI — documented non-goal in the `Form` remarks
@@ -434,7 +440,7 @@ strategy (may differ per platform; note exceptions inline).
       docked pane's edge from the tree), and `DockBeside`/`DockAsTab` dock relative to another pane (#61).
       A float window dragged by its caption over the panel raises the guides and docks when released on
       a button; anywhere else it only moves (Win32 and GTK on X11, through `Form.ResizeBegin`/`ResizeEnd`;
-      not yet on macOS) (#59, #162). A caption or tab dropped outside the panel tears the pane off into
+      the macOS wiring is not yet run on a Mac) (#59, #162). A caption or tab dropped outside the panel tears the pane off into
       a float window at the drop point, unless `AllowFloat` is off (#58).
       Empty manager ≈544 B, empty
       pane ≈368 B, populated repaint 0 B/frame

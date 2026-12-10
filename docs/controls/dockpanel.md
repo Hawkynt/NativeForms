@@ -83,9 +83,10 @@ while the pointer is over the panel, with the landing preview of the button unde
 Releasing the window on a button docks the pane there. Released anywhere else, the window only moves, so
 it can still float over the main window. Resizing a float window raises no guides. This follows the
 window through `Form.ResizeBegin`/`LocationChanged`/`ResizeEnd`, which the Win32 backend reports and the
-GTK backend infers on X11 from the window's moves while the pointer button is held (#162). On macOS, and
-under a Wayland compositor (which reports no window position), the drag is not followed, so a floating
-pane docks back there by assigning `DockState` or calling `Show()` after closing its window.
+GTK backend infers on X11 from the window's moves while the pointer button is held (#162). The macOS
+backend raises them from its window delegate and the mouse-up; that wiring compiles but has not been run
+on a Mac. Under a Wayland compositor (which reports no window position) the drag is not followed, so a
+floating pane docks back there by assigning `DockState` or calling `Show()` after closing its window.
 
 Adjacent regions are separated by draggable splitters (the band shows the sizing cursor and resizes
 live). `Ctrl+Tab` / `Ctrl+Shift+Tab` cycle the document well; the caption buttons close, float and

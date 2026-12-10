@@ -1,0 +1,128 @@
+using System.Collections.Concurrent;
+using System.Runtime.InteropServices;
+
+namespace Hawkynt.NativeForms.Backends.MacOS;
+
+/// <summary>What a window's delegate heard, as <see cref="ICocoaWindowDelegateTarget.OnWindowNotice"/> passes it on.</summary>
+internal enum CocoaWindowNotice : byte {
+  /// <summary><c>windowWillMove:</c> — the user is about to drag the window.</summary>
+  WillMove,
+
+  /// <summary><c>windowDidMove:</c> — the frame's origin changed.</summary>
+  DidMove,
+
+  /// <summary><c>windowDidResize:</c> — the frame's size changed.</summary>
+  DidResize,
+
+  /// <summary><c>windowWillStartLiveResize:</c> — the user is about to resize the window by its frame.</summary>
+  WillStartLiveResize,
+
+  /// <summary><c>windowDidEndLiveResize:</c> — that resize is over.</summary>
+  DidEndLiveResize,
+}
+
+/// <summary>Something that wants to hear what AppKit tells a window's delegate.</summary>
+internal interface ICocoaWindowDelegateTarget {
+  /// <summary>The window's delegate received <paramref name="notice"/>.</summary>
+  void OnWindowNotice(CocoaWindowNotice notice);
+}
+
+/// <summary>
+/// The object AppKit tells about a window's moves and resizes: an <c>NSWindowDelegate</c> built at run
+/// time, one per window (#162).
+/// </summary>
+/// <remarks>
+/// <para>
+/// The delegate methods are the only place AppKit announces that the user is about to drag a window or
+/// resize it — <c>NSWindow</c> has no method to override for either. They want an object, and there is no
+/// managed instance Objective-C can message, so the class is built with <c>objc_allocateClassPair</c>
+/// and its methods are <see cref="UnmanagedCallersOnlyAttribute"/> statics, the shape
+/// <see cref="CocoaAction"/> uses. The peer comes back out of a static map keyed by the delegate.
+/// </para>
+/// <para>
+/// A window does not retain its delegate, so the delegate is owned here until <see cref="Detach"/>
+/// takes it off the window again and releases it.
+/// </para>
+/// </remarks>
+internal static unsafe class CocoaWindowDelegate {
+  /// <summary>The runtime class, built on first use.</summary>
+  private static nint _class;
+
+  /// <summary>Whom each delegate reports to, by delegate pointer.</summary>
+  private static readonly ConcurrentDictionary<nint, ICocoaWindowDelegateTarget> _targets = new();
+
+  /// <summary>Makes a delegate reporting to <paramref name="target"/> the delegate of <paramref name="window"/>; answers it, or zero.</summary>
+  internal static nint Attach(nint window, ICocoaWindowDelegateTarget target) {
+    EnsureClass();
+    if (_class == 0 || window == 0)
+      return 0;
+
+    var allocated = CocoaRuntime.SendPointer(_class, CocoaRuntime.sel_registerName("alloc"));
+    var created = allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
+    if (created == 0)
+      return 0;
+
+    _targets[created] = target;
+    CocoaRuntime.SendVoid(window, CocoaRuntime.sel_registerName("setDelegate:"), created);
+    return created;
+  }
+
+  /// <summary>Takes <paramref name="created"/> off <paramref name="window"/> and lets it go.</summary>
+  internal static void Detach(nint window, nint created) {
+    if (created == 0)
+      return;
+
+    if (window != 0)
+      CocoaRuntime.SendVoid(window, CocoaRuntime.sel_registerName("setDelegate:"), 0);
+
+    _targets.TryRemove(created, out _);
+    CocoaRuntime.SendVoid(created, CocoaRuntime.sel_registerName("release"));
+  }
+
+  private static void EnsureClass() {
+    if (_class != 0 || !CocoaRuntime.Available)
+      return;
+
+    var superclass = CocoaRuntime.objc_getClass("NSObject");
+    if (superclass == 0)
+      return;
+
+    var created = CocoaRuntime.objc_allocateClassPair(superclass, "NativeFormsWindowDelegate", 0);
+    if (created == 0)
+      return;
+
+    // "v@:@": returns void, takes self, _cmd and the NSNotification.
+    Add(created, "windowWillMove:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&WillMove);
+    Add(created, "windowDidMove:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidMove);
+    Add(created, "windowDidResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidResize);
+    Add(created, "windowWillStartLiveResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&WillStartLiveResize);
+    Add(created, "windowDidEndLiveResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidEndLiveResize);
+    CocoaRuntime.objc_registerClassPair(created);
+    _class = created;
+
+    static void Add(nint cls, string selector, nint implementation)
+        => CocoaRuntime.class_addMethod(cls, CocoaRuntime.sel_registerName(selector), implementation, "v@:@");
+  }
+
+  private static void Notify(nint self, CocoaWindowNotice notice) {
+    if (_targets.TryGetValue(self, out var target))
+      target.OnWindowNotice(notice);
+  }
+
+  [UnmanagedCallersOnly]
+  private static void WillMove(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.WillMove);
+
+  [UnmanagedCallersOnly]
+  private static void DidMove(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.DidMove);
+
+  [UnmanagedCallersOnly]
+  private static void DidResize(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.DidResize);
+
+  [UnmanagedCallersOnly]
+  private static void WillStartLiveResize(nint self, nint selector, nint notification)
+      => Notify(self, CocoaWindowNotice.WillStartLiveResize);
+
+  [UnmanagedCallersOnly]
+  private static void DidEndLiveResize(nint self, nint selector, nint notification)
+      => Notify(self, CocoaWindowNotice.DidEndLiveResize);
+}

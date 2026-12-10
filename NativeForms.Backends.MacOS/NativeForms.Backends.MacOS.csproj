@@ -20,6 +20,12 @@
     <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
   </ItemGroup>
 
+  <!-- Pure state machines (the move/size gesture) are asserted directly rather than only on a Mac,
+       so the tests need the internal surface. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
     <None Include="README.md" Pack="true" PackagePath="\" />

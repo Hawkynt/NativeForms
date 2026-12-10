@@ -23,7 +23,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// fatal. What is genuinely missing is tracked in <c>docs/PRD.md</c> §2 rather than by exception.
 /// </para>
 /// </remarks>
-internal sealed class CocoaWindowPeer : IWindowPeer {
+internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget {
   private readonly CocoaBackend _backend;
   // NSWindowStyleMask
   private const nint _Titled = 1 << 0;
@@ -57,6 +57,18 @@ internal sealed class CocoaWindowPeer : IWindowPeer {
   // caption's buttons from it — so whatever was said about them has to be said again afterwards.
   private bool _minimizeBox = true;
   private bool _maximizeBox = true;
+
+  /// <summary>The window's delegate, which reports its moves and resizes (#162).</summary>
+  private readonly nint _delegate;
+
+  /// <summary>The user's move or resize in flight, if any (#162).</summary>
+  private CocoaMoveSizeGesture _gesture;
+
+  /// <summary>Set while <see cref="SetBounds"/> moves the window, so its own move is not reported back as the user's.</summary>
+  private bool _settingBounds;
+
+  /// <summary>The windows with a gesture in flight, which the event loop polls for its end.</summary>
+  private static readonly List<CocoaWindowPeer> _gestures = [];
 
   public CocoaWindowPeer(CocoaBackend backend) {
     _backend = backend;
@@ -97,6 +109,8 @@ internal sealed class CocoaWindowPeer : IWindowPeer {
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setContentView:"), content);
       CocoaExternalDrop.Attach(content, this);
     }
+
+    _delegate = CocoaWindowDelegate.Attach(_window, this);
   }
 
   /// <summary>The window handle, for the parts of the backend that message it directly.</summary>
@@ -114,6 +128,8 @@ internal sealed class CocoaWindowPeer : IWindowPeer {
   public event EventHandler? Closed;
   public event EventHandler<Rectangle>? BoundsChangedByUser;
   public event EventHandler<FormWindowState>? WindowStateChanged;
+  public event EventHandler? MoveSizeStarted;
+  public event EventHandler? MoveSizeEnded;
 
   /// <summary>The main screen's height, which is the axis every flip turns around.</summary>
   private static double ScreenHeight => CocoaNative.CGDisplayPixelsHigh(CocoaNative.CGMainDisplayID());
@@ -122,10 +138,133 @@ internal sealed class CocoaWindowPeer : IWindowPeer {
   private static CocoaRuntime.CGRect ToCocoa(Rectangle bounds)
       => new(bounds.X, ScreenHeight - bounds.Y - bounds.Height, bounds.Width, bounds.Height);
 
+  /// <summary>Turns a Cocoa frame back into the toolkit's top-left space.</summary>
+  private static Rectangle FromCocoa(CocoaRuntime.CGRect frame)
+      => new(
+          (int)Math.Round(frame.X),
+          (int)Math.Round(ScreenHeight - frame.Y - frame.Height),
+          (int)Math.Round(frame.Width),
+          (int)Math.Round(frame.Height));
+
   public void SetBounds(Rectangle bounds) {
     _bounds = bounds;
-    if (_window != 0)
+    if (_window == 0)
+      return;
+
+    _settingBounds = true;
+    try {
       CocoaRuntime.SendRectVoid(_window, CocoaRuntime.sel_registerName("setFrame:display:"), ToCocoa(bounds), true);
+    } finally {
+      _settingBounds = false;
+    }
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <para>
+  /// A move starts at <c>windowWillMove:</c> and a resize at <c>windowWillStartLiveResize:</c>, each only
+  /// with the primary button held. A resize ends at <c>windowDidEndLiveResize:</c>; a move ends at the
+  /// left mouse-up the event loop sees, or at the loop's poll of <c>+[NSEvent pressedMouseButtons]</c>,
+  /// because the window server runs a caption drag and the release may never come back as an event.
+  /// The decisions are <see cref="CocoaMoveSizeGesture"/>'s; this peer only feeds it.
+  /// </para>
+  /// <para>
+  /// The frame is read back before the end is reported, so a form hears the final
+  /// <c>LocationChanged</c> before <c>ResizeEnd</c> even where AppKit reports the move late.
+  /// </para>
+  /// </remarks>
+  public void OnWindowNotice(CocoaWindowNotice notice) {
+    switch (notice) {
+      case CocoaWindowNotice.WillMove:
+        if (_gesture.OnWillMove(PrimaryButtonHeld()))
+          this.StartGesture();
+        break;
+      case CocoaWindowNotice.WillStartLiveResize:
+        if (_gesture.OnWillStartLiveResize(PrimaryButtonHeld()))
+          this.StartGesture();
+        break;
+      case CocoaWindowNotice.DidEndLiveResize:
+        this.SyncFrame();
+        if (_gesture.OnDidEndLiveResize())
+          this.EndGesture();
+        break;
+      case CocoaWindowNotice.DidMove:
+      case CocoaWindowNotice.DidResize:
+        this.SyncFrame();
+        break;
+    }
+  }
+
+  /// <summary>Whether the primary mouse button is down right now, whatever the event queue says.</summary>
+  private static bool PrimaryButtonHeld() {
+    var events = CocoaRuntime.objc_getClass("NSEvent");
+    return events != 0 && (CocoaRuntime.SendInteger(events, CocoaRuntime.sel_registerName("pressedMouseButtons")) & 1) != 0;
+  }
+
+  /// <summary>
+  /// Reports where the window really is when that differs from what the toolkit last knew — the user's
+  /// move or resize. The peer's own <see cref="SetBounds"/> is not reported back.
+  /// </summary>
+  private void SyncFrame() {
+    if (_window == 0 || _settingBounds || _closed)
+      return;
+
+    var actual = FromCocoa(CocoaRuntime.SendRect(_window, CocoaRuntime.sel_registerName("frame")));
+    if (actual == _bounds)
+      return;
+
+    _bounds = actual;
+    BoundsChangedByUser?.Invoke(this, actual);
+  }
+
+  private void StartGesture() {
+    _gestures.Add(this);
+    MoveSizeStarted?.Invoke(this, EventArgs.Empty);
+  }
+
+  private void EndGesture() {
+    _gestures.Remove(this);
+    MoveSizeEnded?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>
+  /// One turn of the event loop: every window mid-gesture reads its frame back — a caption drag the
+  /// window server runs may report its moves late — and ends its gesture once the button is up.
+  /// </summary>
+  internal static void PollGestures() {
+    if (_gestures.Count == 0)
+      return;
+
+    var held = PrimaryButtonHeld();
+    for (var i = _gestures.Count - 1; i >= 0; --i) {
+      if (i >= _gestures.Count)
+        continue; // an earlier end's handlers closed more than one window
+
+      var peer = _gestures[i];
+      peer.SyncFrame();
+      if (peer._gesture.OnPoll(held))
+        peer.EndGesture();
+    }
+  }
+
+  /// <summary>Offers an event the loop is about to dispatch: a left mouse-up ends every gesture in flight. Never consumes it.</summary>
+  internal static void ObserveEvent(nint theEvent) {
+    if (_gestures.Count == 0 || theEvent == 0)
+      return;
+
+    // NSEventTypeLeftMouseUp
+    if (CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type")) != 2)
+      return;
+
+    for (var i = _gestures.Count - 1; i >= 0; --i) {
+      if (i >= _gestures.Count)
+        continue;
+
+      var peer = _gestures[i];
+      peer.SyncFrame();
+      if (peer._gesture.OnLeftMouseUp())
+        peer.EndGesture();
+    }
   }
 
   public void SetText(string text) {
@@ -160,7 +299,11 @@ internal sealed class CocoaWindowPeer : IWindowPeer {
       return;
 
     _closed = true;
+    if (_gesture.Abandon())
+      _gestures.Remove(this);
+
     if (_window != 0) {
+      CocoaWindowDelegate.Detach(_window, _delegate);
       CocoaExternalDrop.Forget(CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView")));
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("close"));
     }
@@ -418,7 +561,6 @@ internal sealed class CocoaWindowPeer : IWindowPeer {
     PointerMove?.Invoke(this, new(MouseButtons.None, 0, 0, 0));
     ContextMenuRequested?.Invoke(this, new(Point.Empty));
     CloseRequested?.Invoke(this, new());
-    BoundsChangedByUser?.Invoke(this, _bounds);
     WindowStateChanged?.Invoke(this, FormWindowState.Normal);
   }
 }
