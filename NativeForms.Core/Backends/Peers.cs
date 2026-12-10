@@ -699,7 +699,7 @@ public interface ITrackBarPeer : IControlPeer {
 
 /// <summary>
 /// The native side of a <see cref="WebView"/>: a child widget hosting the platform's browser engine
-/// (WebView2 on Windows, WebKitGTK on GTK). Created only by a backend that has an engine — see
+/// (WebView2 on Windows, WebKitGTK on GTK, WKWebView on macOS). Created only by a backend that has an engine — see
 /// <see cref="IPlatformBackend.CreateWebView"/>.
 /// </summary>
 /// <remarks>
@@ -752,4 +752,26 @@ public interface IWebViewPeer : IControlPeer {
 
   /// <summary>Reloads the current document.</summary>
   void Reload();
+
+  /// <summary>
+  /// Opens the engine's own print UI for the current document. The default does nothing, for an engine
+  /// without one. Called only once a document has loaded.
+  /// </summary>
+  void Print() { }
+
+  /// <summary>
+  /// Runs <paramref name="script"/> in the current document and reports its completion value as JSON —
+  /// <c>null</c> for <c>undefined</c> — or the failure: a script exception or an engine error as a
+  /// <see cref="WebViewScriptException"/>. <paramref name="completed"/> is called exactly once, on any thread,
+  /// unless the peer is disposed first; after <see cref="IDisposable.Dispose"/> it is never called. The
+  /// default reports <see cref="NotSupportedException"/>, for an engine that cannot run scripts.
+  /// </summary>
+  void ExecuteScript(string script, Action<string?, Exception?> completed)
+      => completed(null, new NotSupportedException("This browser engine cannot run scripts."));
+
+  /// <summary>
+  /// Scales the page's content by <paramref name="factor"/> (1 is the engine's own size at the display's
+  /// DPI, which every engine applies by itself). The default does nothing.
+  /// </summary>
+  void SetZoomFactor(double factor) { }
 }

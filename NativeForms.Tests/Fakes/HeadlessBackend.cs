@@ -1756,6 +1756,33 @@ internal sealed class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
 
   public void Reload() => ++this.ReloadCalls;
 
+  public int PrintCalls { get; private set; }
+
+  public void Print() => ++this.PrintCalls;
+
+  /// <summary>Every zoom factor the core set, in order.</summary>
+  public List<double> ZoomFactors { get; } = [];
+
+  public void SetZoomFactor(double factor) => this.ZoomFactors.Add(factor);
+
+  /// <summary>Every script the core asked to run, in order, with the callback that answers it.</summary>
+  public List<(string Script, Action<string?, Exception?> Completed)> Scripts { get; } = [];
+
+  /// <summary>When set, a script is answered at once with this JSON, as a fast engine would.</summary>
+  public string? ImmediateScriptResult { get; set; }
+
+  public void ExecuteScript(string script, Action<string?, Exception?> completed) {
+    this.Scripts.Add((script, completed));
+    if (this.ImmediateScriptResult is { } json)
+      completed(json, null);
+  }
+
+  /// <summary>Answers the script at <paramref name="index"/> with a JSON result.</summary>
+  public void CompleteScript(int index, string? json) => this.Scripts[index].Completed(json, null);
+
+  /// <summary>Answers the script at <paramref name="index"/> with a failure.</summary>
+  public void FailScript(int index, Exception error) => this.Scripts[index].Completed(null, error);
+
   /// <summary>Plays one top-level navigation: Navigating first, then — unless the core cancelled it — the
   /// history entry and Navigated. Returns whether it went ahead.</summary>
   public bool SimulateNavigation(string url) {
