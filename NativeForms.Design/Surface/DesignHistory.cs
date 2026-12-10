@@ -20,6 +20,7 @@ namespace Hawkynt.NativeForms.Design;
 /// </example>
 public sealed class DesignHistory {
   private readonly Func<string, bool>? _isEnumType;
+  private readonly string _rootType;
   private readonly List<Entry> _undo = [];
   private readonly List<Entry> _redo = [];
   private string _text;
@@ -38,6 +39,7 @@ public sealed class DesignHistory {
 
     this.Document = document;
     _isEnumType = isEnumType;
+    _rootType = document.RootType;
     _text = document.Write();
     _codeBehind = codeBehind;
   }
@@ -181,7 +183,7 @@ public sealed class DesignHistory {
     return true;
   }
 
-  private DesignDocument Read(string text) => DesignDocument.Parse(text, _isEnumType);
+  private DesignDocument Read(string text) => DesignDocument.Parse(text, _isEnumType, _rootType);
 
   private sealed record Entry(string Description, string Before, string After, string? CodeBefore, string? CodeAfter, string? MergeKey);
 }

@@ -79,7 +79,10 @@ Names are kept unescaped (`class`, `knöpfchen`). Keywords are written escaped (
 
 The type header (`DesignTypeHeader`) is copied verbatim: name, type parameters, constraints,
 modifiers, attributes, base type, namespace and containing types. `RootType` maps the base list to
-`Form` or `UserControl`. A `.Designer.cs` without a base list (the usual case) is a `Form`.
+`Form` or `UserControl`. A `.Designer.cs` usually has no base list, because `MyForm.cs` declares the base.
+Read it with `CodeBehind.RootType(codeBehindText, header)` and pass it to
+`DesignDocument.Parse(text, rootType: ...)`; without one the type is a `Form`. A `DesignHistory` keeps the
+root type of the document it starts with, so undo and redo do not turn a user control into a form.
 
 ## How it writes
 
