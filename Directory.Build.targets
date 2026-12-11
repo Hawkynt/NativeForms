@@ -4,7 +4,8 @@
        Directory.Build.props is imported before the project body, where <IsPackable> has not been
        written yet, so anything keyed on it has to live here: this file is imported afterwards.
        Non-shipping projects (demo, tests, benchmarks, trim probe, generator) set IsPackable=false
-       and are skipped by every condition below. -->
+       and are skipped by every condition below. The template package builds no assembly, so it
+       has no symbols to ship. -->
 
   <PropertyGroup Condition="'$(IsPackable)' != 'false'">
     <!-- nuget.org shows this on the package page; without it every pack emits NU5039-adjacent
@@ -15,7 +16,7 @@
          DebugType=portable cannot live here: the SDK derives _DebugSymbolsProduced from DebugType
          while importing its own targets, which happens before this file is read, so a PDB written
          here would never reach the output folder. Each shipping csproj sets it instead. -->
-    <IncludeSymbols>true</IncludeSymbols>
+    <IncludeSymbols Condition="'$(PackageType)' != 'Template'">true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 

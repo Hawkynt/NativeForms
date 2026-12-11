@@ -242,4 +242,97 @@ internal sealed class CodeBehindTests {
     => Assert.That(CodeBehind.RootType(code, DesignDocument.Parse("partial class MainForm { private void InitializeComponent() { } }").Header), Is.EqualTo(expected));
 
   #endregion
+
+  #region RenameType
+
+  private const string RenameCode = """
+    using Hawkynt.NativeForms;
+
+    namespace App;
+
+    public partial class MainForm : Form
+    {
+        public static MainForm Create() => new MainForm();
+
+        public MainForm()
+        {
+            InitializeComponent();
+        }
+
+        ~MainForm() { }
+
+        private string Label => nameof(MainForm) + other.MainForm + Settings.MainForm;
+
+        private void Call() => Show(MainForm: 1);
+
+        private Other other = new();
+    }
+
+    public class Other { public int MainForm; }
+    """;
+
+  private const string RenameDesigner = """
+    namespace App;
+
+    partial class MainForm
+    {
+        private void InitializeComponent()
+        {
+            // MainForm
+            this.Name = "MainForm";
+            this.Text = "MainForm";
+        }
+    }
+    """;
+
+  private static DesignTypeHeader RenameHeader => DesignDocument.Parse(RenameDesigner).Header;
+
+  [Test]
+  public void Given_ACodeBehind_When_TheTypeIsRenamed_Then_ItsPartConstructorsFinalizerAndUsesChangeButOtherMembersNot() {
+    var result = CodeBehind.RenameType(RenameCode, RenameHeader, "Editor");
+
+    var expected = RenameCode
+      .Replace("public partial class MainForm", "public partial class Editor")
+      .Replace("static MainForm Create() => new MainForm()", "static Editor Create() => new Editor()")
+      .Replace("public MainForm()", "public Editor()")
+      .Replace("~MainForm()", "~Editor()")
+      .Replace("nameof(MainForm)", "nameof(Editor)");
+    Assert.That(result, Is.EqualTo(expected));
+    AssertParses(result);
+  }
+
+  [Test]
+  public void Given_TheDesignerFile_When_RenamedWithItsExtras_Then_TheBannerAndTheNameLiteralFollowButTheCaptionNot() {
+    var result = CodeBehind.RenameType(RenameDesigner, RenameHeader, "Editor", designerExtras: true);
+
+    Assert.That(result, Is.EqualTo(RenameDesigner
+      .Replace("partial class MainForm", "partial class Editor")
+      .Replace("// MainForm", "// Editor")
+      .Replace("this.Name = \"MainForm\"", "this.Name = \"Editor\"")));
+  }
+
+  [Test]
+  public void Given_AGenericPart_When_Renamed_Then_ItsTypeParametersStay() {
+    var result = CodeBehind.RenameType(InspectorSamples.GenericCode, GenericHeader, "Chooser");
+
+    Assert.Multiple(() => {
+      Assert.That(result, Does.Not.Contain("Picker"));
+      Assert.That(result.Replace("Chooser", "Picker"), Is.EqualTo(InspectorSamples.GenericCode));
+    });
+    AssertParses(result);
+  }
+
+  [Test]
+  public void Given_AKeywordName_When_Renamed_Then_ItIsEscapedOrRefused() {
+    Assert.That(CodeBehind.RenameType(RenameDesigner, RenameHeader, "class"), Does.Contain("partial class @class"));
+    Assert.Throws<ArgumentException>(() => CodeBehind.RenameType(RenameDesigner, RenameHeader, "1x"));
+  }
+
+  [Test]
+  public void Given_TheSameNameOrAnEmptyFile_When_Renamed_Then_TheTextIsUnchanged() {
+    Assert.That(CodeBehind.RenameType(RenameCode, RenameHeader, "MainForm"), Is.SameAs(RenameCode));
+    Assert.That(CodeBehind.RenameType("", RenameHeader, "Editor"), Is.Empty);
+  }
+
+  #endregion
 }

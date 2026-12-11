@@ -7,7 +7,7 @@ using Hawkynt.NativeForms.Design;
 using Hawkynt.NativeForms.Designer;
 
 var commandLine = DesignerCommandLine.Parse(args);
-if (commandLine.ShowHelp || commandLine.Error is not null)
+if (commandLine.ShowHelp || commandLine.Error is not null || commandLine.Smoke)
   ConsoleOutput.AttachToParent();
 
 if (commandLine.ShowHelp) {
@@ -18,6 +18,14 @@ if (commandLine.ShowHelp) {
 BackendRegistry.Register(new Win32Backend());
 BackendRegistry.Register(new GtkBackend());
 BackendRegistry.Register(new CocoaBackend());
+
+if (commandLine.Smoke && commandLine.Error is null) {
+  var smokePrompts = new SmokePrompts();
+  var smokeWindow = new DesignerWindow(smokePrompts, ToolkitCatalog.Catalog);
+  var smoke = DesignerSmoke.Attach(smokeWindow, smokePrompts, commandLine.File, commandLine.Project, Console.Out);
+  Application.Run(smokeWindow);
+  return smoke.ExitCode;
+}
 
 var prompts = new DialogPrompts();
 var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog);

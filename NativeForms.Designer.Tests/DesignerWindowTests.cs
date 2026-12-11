@@ -18,19 +18,32 @@ internal sealed class DesignerWindowTests {
       return this.SaveAnswer;
     }
 
-    public bool AskReloadChangedFile(string documentName) {
+    public bool AskReloadChangedFile(string documentName, IReadOnlyList<string> conflicts) {
       ++this.ReloadQuestions;
+      this.Conflicts = conflicts;
       return this.ReloadAnswer;
     }
 
     public string? AskOpenFile() => this.OpenAnswer;
+
+    public NewFormRequest? NewFormAnswer { get; set; }
+    public (string Folder, string Namespace)? NewFormQuestion { get; private set; }
+    public string? SaveAsAnswer { get; set; }
+    public IReadOnlyList<string> Conflicts { get; private set; } = [];
+
+    public NewFormRequest? AskNewForm(string folder, string namespaceName) {
+      this.NewFormQuestion = (folder, namespaceName);
+      return this.NewFormAnswer;
+    }
+
+    public string? AskSaveAsFile(string current) => this.SaveAsAnswer;
 
     public void ShowError(string message) => this.Errors.Add(message);
   }
 
   private static (DesignerWindow Window, ScriptedPrompts Prompts) NewWindow() {
     var prompts = new ScriptedPrompts();
-    return (new DesignerWindow(prompts, ToolkitCatalog.Catalog), prompts);
+    return (new DesignerWindow(prompts, ToolkitCatalog.Catalog, loadProjectCatalogs: false), prompts);
   }
 
   private static void Edit(DesignerWindow window)
@@ -325,5 +338,111 @@ internal sealed class DesignerWindowTests {
 
     Assert.That(window.Save(), Is.True);
     Assert.That(window.StatusText, Is.EqualTo("Saved MainForm.Designer.cs. Moved to MainForm.cs: 1 statement into OnComponentsInitialized()."));
+  }
+
+  [Test]
+  public void Given_ADirtyDocument_When_AnotherProgramChangesOtherLines_Then_TheChangesAreMergedWithoutAsking() {
+    using var scratch = new ScratchFolder();
+    var (window, prompts) = NewWindow();
+    var designer = scratch.MainForm();
+    window.Open(designer);
+    Edit(window);
+    DesignerSamples.Write(designer, DesignerSamples.Designer.Replace("new Size(400, 300)", "new Size(640, 480)"), DesignerSamples.Utf8Bom);
+
+    Assert.That(window.CheckExternalChanges(), Is.True);
+    Assert.Multiple(() => {
+      Assert.That(prompts.ReloadQuestions, Is.Zero);
+      Assert.That(window.Session!.History.Text, Does.Contain("\"Save\"").And.Contain("640, 480"));
+      Assert.That(window.Session.IsDirty, Is.True);
+      Assert.That(window.Text, Does.EndWith("* - NativeForms Designer"));
+      Assert.That(window.StatusText, Does.StartWith("Merged the changes"));
+    });
+  }
+
+  [Test]
+  public void Given_ADirtyDocument_When_AnotherProgramChangesTheSameLine_Then_TheQuestionNamesTheConflict() {
+    using var scratch = new ScratchFolder();
+    var (window, prompts) = NewWindow();
+    var designer = scratch.MainForm();
+    window.Open(designer);
+    Edit(window);
+    DesignerSamples.Write(designer, DesignerSamples.Designer.Replace("\"OK\"", "\"Go\""), DesignerSamples.Utf8Bom);
+
+    window.CheckExternalChanges();
+
+    Assert.That(prompts.Conflicts, Is.EqualTo(new[] { "MainForm.Designer.cs: line 13 here, line 13 on disk" }));
+  }
+
+  [Test]
+  public void Given_NewForm_When_Answered_Then_BothFilesAreCreatedAndOpened() {
+    using var scratch = new ScratchFolder();
+    File.WriteAllText(scratch.File("App.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><RootNamespace>Acme.App</RootNamespace></PropertyGroup></Project>");
+    var (window, prompts) = NewWindow();
+    window.Open(scratch.MainForm());
+    prompts.NewFormAnswer = new(scratch.File("Forms"), "Settings", "Acme.App.Forms", "UserControl");
+
+    Assert.That(window.NewForm(), Is.True);
+    Assert.Multiple(() => {
+      Assert.That(prompts.NewFormQuestion, Is.EqualTo((scratch.Path, "Acme.App")), "the folder of the open form and the project's namespace are offered");
+      Assert.That(window.Session!.Paths.DesignerFile, Is.EqualTo(scratch.File("Forms/Settings.Designer.cs")));
+      Assert.That(window.Session.History.Document.RootType, Is.EqualTo("UserControl"));
+      Assert.That(File.ReadAllText(scratch.File("Forms/Settings.cs")), Does.Contain("namespace Acme.App.Forms;").And.Contain("public partial class Settings : UserControl"));
+      Assert.That(window.StatusText, Is.EqualTo("Created Settings.Designer.cs and Settings.cs"));
+    });
+  }
+
+  [Test]
+  public void Given_NewForm_When_Cancelled_Then_NothingChanges() {
+    var (window, prompts) = NewWindow();
+    Assert.That(window.NewForm(), Is.False);
+    Assert.That(window.Session, Is.Null);
+  }
+
+  [Test]
+  public void Given_NewFormOverAnExistingOne_When_Answered_Then_ItIsRefused() {
+    using var scratch = new ScratchFolder();
+    scratch.MainForm();
+    var (window, prompts) = NewWindow();
+    prompts.NewFormAnswer = new(scratch.Path, "MainForm", "Sample", "Form");
+
+    Assert.That(window.NewForm(), Is.False);
+    Assert.That(prompts.Errors.Single(), Does.Contain("already exists"));
+  }
+
+  [Test]
+  public void Given_SaveAs_When_Answered_Then_TheWindowEditsTheNewFiles() {
+    using var scratch = new ScratchFolder();
+    var (window, prompts) = NewWindow();
+    window.Open(scratch.MainForm());
+    prompts.SaveAsAnswer = scratch.File("Renamed.cs");
+
+    Assert.That(window.SaveAs(), Is.True);
+    Assert.Multiple(() => {
+      Assert.That(window.Session!.DisplayName, Is.EqualTo("Renamed.Designer.cs"));
+      Assert.That(window.Text, Is.EqualTo("Renamed.Designer.cs - NativeForms Designer"));
+      Assert.That(window.StatusText, Is.EqualTo("Saved as Renamed.Designer.cs"));
+      Assert.That(File.Exists(scratch.File("Renamed.cs")), Is.True);
+    });
+  }
+
+  [Test]
+  public void Given_AFormInAProjectWithItsOwnControl_When_Opened_Then_TheToolboxListsIt() {
+    using var scratch = new ScratchFolder();
+    File.WriteAllText(scratch.File("App.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\" />");
+    File.WriteAllText(scratch.File("Gauge.cs"), "namespace Acme;\n\npublic class Gauge : Hawkynt.NativeForms.Panel\n{\n    public int Value { get; set; }\n}\n");
+    var prompts = new ScriptedPrompts();
+    var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog);
+
+    window.Open(scratch.MainForm());
+
+    var groups = ToolboxView.Groups(window.Catalog);
+    Assert.Multiple(() => {
+      Assert.That(groups.Single(g => g.Category == "App").Types.Select(t => t.FullName), Is.EqualTo(new[] { "Acme.Gauge" }));
+      Assert.That(window.Toolbox.Nodes.Cast<TreeNode>().Select(n => n.Text), Does.Contain("App"));
+      Assert.That(window.StatusText, Does.EndWith("; 1 control of the project in the toolbox"));
+      Assert.That(window.AddFromToolbox("Acme.Gauge"), Is.EqualTo("gauge1"));
+      Assert.That(window.Session!.History.Text, Does.Contain("this.gauge1 = new Acme.Gauge();"));
+      Assert.That(window.Surface!.Scene.Find("gauge1"), Is.InstanceOf<Panel>());
+    });
   }
 }

@@ -2092,9 +2092,13 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] `dotnet new nativeforms-form -n MyForm` item template (`templates/nativeforms-form`) with
       `--generic T`, `--no-default-ctor` and `--namespace`; every shape compiles against the toolkit and
       opens in the designer (tested through the real `dotnet new`).
-- [ ] A three-way merge for an external edit while the document is dirty (Should; reload or keep for now).
-- [ ] Loading the control catalogs of the project's own libraries into the toolbox (Should; they show as
-      placeholders for now).
-- [ ] File > New and Save As (Could; the item template creates forms).
-- [ ] The item template as a NuGet template package (Could; it installs from the checkout).
-- [ ] A CI smoke run of the app on a real display (Should; the headless tests drive the window's logic).
+- [x] A three-way merge for an external edit while the document is dirty: a clean merge is reparsed and
+      applied as one undo step; a conflict keeps the reload-or-keep question and names the conflicting
+      lines.
+- [x] The project's own controls in the toolbox, read with Roslyn from its sources and project references
+      (no loading, no reflection), each replayed onto its nearest toolkit base, under its own category.
+- [x] File > New (name, namespace, base; the item template's shape) and Save As (both files under a new
+      name, the type renamed).
+- [x] The item template as the NuGet template package `Hawkynt.NativeForms.Templates` (tested through the
+      real `dotnet new` in a private hive).
+- [x] A CI smoke run of the app on a real display: `--smoke` under Xvfb.

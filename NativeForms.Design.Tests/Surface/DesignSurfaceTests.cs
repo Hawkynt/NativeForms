@@ -504,6 +504,24 @@ internal sealed class DesignSurfaceTests {
   }
 
   [Test]
+  public void Given_AProjectTypeNamedLikeAToolkitType_When_BothAreDropped_Then_TheProjectsIsWrittenWithItsNamespaceAndBothResolve() {
+    var acme = new ComponentModel.DesignerTypeInfo("Acme.Button", typeof(Button), "App", "Button", true, static () => new Button(), [], []);
+    var catalog = ComponentModel.DesignerCatalog.Combine(ToolkitCatalog.Catalog, new([acme], []));
+    var surface = new DesignSurface(SurfaceSamples.History(SurfaceSamples.PanelOnly), catalog);
+
+    Assert.That(surface.Drop("Acme.Button", new(200, 20)), Is.EqualTo("button1"));
+    Assert.That(surface.Drop("Hawkynt.NativeForms.Button", new(200, 60)), Is.EqualTo("button2"));
+
+    var text = surface.History.Document.Write();
+    Assert.Multiple(() => {
+      Assert.That(text, Does.Contain("this.button1 = new Acme.Button();"));
+      Assert.That(text, Does.Contain("this.button2 = new Button();"));
+      Assert.That(surface.Scene.Find("button1"), Is.TypeOf<Button>());
+      Assert.That(surface.Scene.Find("button2"), Is.TypeOf<Button>(), "a simple name another catalogued type shares is still the toolkit's");
+    });
+  }
+
+  [Test]
   public void Given_TwoDrops_When_Named_Then_UniqueNamesAndOneUndoEach() {
     var surface = SurfaceSamples.Surface(SurfaceSamples.PanelOnly);
     Assert.That(surface.Drop("Button", new(200, 20)), Is.EqualTo("button1"));

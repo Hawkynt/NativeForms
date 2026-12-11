@@ -479,6 +479,8 @@ public sealed class DesignSurface {
 
     var document = this.History.Document;
     var name = DesignNames.Unique(document, type.Name);
+    // The designer file imports the toolkit only, so a type of another library goes in with its namespace.
+    var written = ToolkitCatalog.Catalog.Find(type.FullName) is not null ? type.Name : type.FullName;
     var instance = type.CreateInstance();
     bool added;
     if (instance is Control control) {
@@ -492,13 +494,13 @@ public sealed class DesignSurface {
 
       var size = control.Size.Width > 0 && control.Size.Height > 0 ? control.Size : DropSize;
       added = this.Run("Add " + name, d => {
-        d.AddComponent(name, type.Name, container);
+        d.AddComponent(name, written, container);
         d.SetProperty(name, "Location", DesignValue.Point(location.X, location.Y));
         d.SetProperty(name, "Name", DesignValue.String(name));
         d.SetProperty(name, "Size", DesignValue.Size(size.Width, size.Height));
       });
     } else
-      added = this.Run("Add " + name, d => d.AddComponent(name, type.Name, null));
+      added = this.Run("Add " + name, d => d.AddComponent(name, written, null));
 
     if (!added)
       return null;

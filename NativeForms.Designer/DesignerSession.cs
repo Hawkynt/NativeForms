@@ -101,6 +101,48 @@ internal sealed class DesignerSession {
   }
 
   /// <summary>
+  /// Writes the form under a new name, as File &gt; Save As does: both halves go next to the given file
+  /// (<c>NewName.Designer.cs</c> and <c>NewName.cs</c>), and the type is renamed in both
+  /// (<see cref="CodeBehind.RenameType"/>). The old files stay as they are on disk; the returned session
+  /// edits the new ones. The same name as now is a plain <see cref="Save"/>.
+  /// </summary>
+  /// <param name="file">Either half of the new name (<c>Other.cs</c> or <c>Other.Designer.cs</c>).</param>
+  /// <returns>The session over the new files.</returns>
+  /// <exception cref="DesignerException">The name is no type name, a target file exists, or a write failed.</exception>
+  public DesignerSession SaveAs(string file) {
+    ArgumentException.ThrowIfNullOrEmpty(file);
+    var full = Path.GetFullPath(file);
+    var folder = Path.GetDirectoryName(full)!;
+    var fileName = Path.GetFileName(full);
+    var name = fileName.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase) ? fileName[..^".Designer.cs".Length]
+      : fileName.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) ? fileName[..^3]
+      : fileName;
+    if (!FormFiles.IsTypeName(name))
+      throw new DesignerException($"'{name}' is not a valid type name.");
+
+    var designerPath = Path.Combine(folder, name + ".Designer.cs");
+    var codePath = Path.Combine(folder, name + ".cs");
+    if (string.Equals(designerPath, this.Paths.DesignerFile, StringComparison.Ordinal)) {
+      this.Save();
+      return this;
+    }
+
+    foreach (var path in new[] { designerPath, codePath })
+      if (File.Exists(path))
+        throw new DesignerException($"'{path}' already exists. Choose another name.");
+
+    this.History.Relocate();
+    var header = this.History.Document.Header;
+    var designer = CodeBehind.RenameType(this.History.Text, header, name, designerExtras: true);
+    var code = this.History.CodeBehind is { } existing ? CodeBehind.RenameType(existing, header, name) : null;
+
+    if (code is not null)
+      TextFile.Write(codePath, code, _codeEncoding);
+    TextFile.Write(designerPath, designer, _encoding);
+    return Open(new DesignerPaths(designerPath, codePath, this.Paths.Project));
+  }
+
+  /// <summary>
   /// Whether another program changed either file since the designer read or wrote it. A touch that
   /// leaves the text as it was, and a deleted file, count as no change.
   /// </summary>
@@ -116,6 +158,41 @@ internal sealed class DesignerSession {
       this.AcknowledgeExternalChanges();
 
     return changed;
+  }
+
+  /// <summary>
+  /// Combines the changes another program made to the files with the designer's unsaved ones: a three-way
+  /// merge per file of the last loaded or saved text (base), the designer's text (ours) and the file on disk
+  /// (theirs). A clean merge becomes one undo step and the disk's text the new saved state, so the session
+  /// stays dirty with only the designer's own changes. With a conflict, or a merged <c>.Designer.cs</c> that
+  /// no longer reads, nothing changes.
+  /// </summary>
+  /// <returns>The conflicts per file name; empty when the merge was applied.</returns>
+  public IReadOnlyList<(string File, MergeConflict Conflict)> MergeExternalChanges() {
+    var diskDesigner = ReadOrNull(this.Paths.DesignerFile) ?? _savedText;
+    var diskCode = File.Exists(this.Paths.CodeFile) ? ReadOrNull(this.Paths.CodeFile) ?? _savedCode : _savedCode;
+
+    var designer = ThreeWayMerge.Merge(_savedText, this.History.Text, diskDesigner);
+    var code = ThreeWayMerge.Merge(_savedCode ?? "", this.History.CodeBehind ?? "", diskCode ?? "");
+    List<(string, MergeConflict)> conflicts = [
+      .. designer.Conflicts.Select(c => (Path.GetFileName(this.Paths.DesignerFile), c)),
+      .. code.Conflicts.Select(c => (Path.GetFileName(this.Paths.CodeFile), c)),
+    ];
+    if (conflicts.Count > 0)
+      return conflicts;
+
+    var mergedCode = code.Text!.Length == 0 && this.History.CodeBehind is null && diskCode is null ? null : code.Text;
+    try {
+      this.History.Replace("Merge external changes", designer.Text!, mergedCode);
+    } catch (ArgumentException e) {
+      return [(Path.GetFileName(this.Paths.DesignerFile), new MergeConflict(1, [], 1, [], 1, [e.Message]))];
+    }
+
+    _savedText = diskDesigner;
+    _savedCode = diskCode;
+    this.AcknowledgeExternalChanges();
+    this.StateChanged?.Invoke(this, EventArgs.Empty);
+    return [];
   }
 
   /// <summary>Accepts the files as they are on disk now without reading them: the user keeps the designer's version, which the next save writes.</summary>

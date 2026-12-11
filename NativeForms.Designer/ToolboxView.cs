@@ -17,7 +17,7 @@ internal sealed class ToolboxView : TreeView {
     foreach (var group in Groups(catalog)) {
       var category = new TreeNode(group.Category);
       foreach (var type in group.Types)
-        category.Nodes.Add(new TreeNode(type.Name) { Tag = type.Name });
+        category.Nodes.Add(new TreeNode(type.Name) { Tag = ReferenceEquals(catalog.Find(type.Name), type) ? type.Name : type.FullName });
 
       this.Nodes.Add(category);
       category.Expand();

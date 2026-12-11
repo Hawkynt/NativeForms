@@ -156,7 +156,7 @@ public sealed class DesignScene {
   }
 
   private void ApplyRoot(DesignComponent root, DesignerCatalog catalog) {
-    var panel = catalog.Find("Panel");
+    var panel = Resolve(catalog, "Panel");
     Size? clientSize = null, size = null;
     foreach (var property in root.Properties)
       switch (property.Name) {
@@ -250,7 +250,10 @@ public sealed class DesignScene {
     if (catalog.Find(typeName) is { } type)
       return type;
 
+    // The designer file imports the toolkit only, so a simple name another catalogued type shares is still the toolkit's.
     var dot = typeName.LastIndexOf('.');
-    return dot < 0 ? null : catalog.Find(typeName[(dot + 1)..]);
+    return dot < 0 ? catalog.Find(ToolkitNamespace + typeName) : catalog.Find(typeName[(dot + 1)..]);
   }
+
+  private const string ToolkitNamespace = "Hawkynt.NativeForms.";
 }

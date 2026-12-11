@@ -23,8 +23,13 @@ internal sealed class DesignerWindow : Form {
   private readonly Panel _surfaceHost = new() { Dock = DockStyle.Fill, AutoScroll = true };
   private readonly Panel _outlineHost = new() { Dock = DockStyle.Fill };
   private readonly Panel _inspectorHost = new() { Dock = DockStyle.Fill };
+  private readonly Panel _toolboxHost = new() { Dock = DockStyle.Fill };
+  private readonly DesignerCatalog _baseCatalog;
+  private readonly bool _loadProjectCatalogs;
+  private readonly Dictionary<string, DesignerCatalog> _projectCatalogs = new(StringComparer.Ordinal);
   private readonly ToolStripStatusLabel _status = new() { Spring = true };
   private readonly ToolStripMenuItem _save = new("&Save") { ShortcutKeys = Keys.Control | Keys.S };
+  private readonly ToolStripMenuItem _saveAs = new("Save &As...");
   // Undo, redo and delete are the surface's own keys while it has the focus; as menu shortcuts they would
   // also fire inside the property grid's editors.
   private readonly ToolStripMenuItem _undo = new("&Undo") { ShortcutKeyDisplayString = "Ctrl+Z" };
@@ -34,7 +39,10 @@ internal sealed class DesignerWindow : Form {
   private bool _checking;
 
   /// <summary>Builds the window with an empty workspace.</summary>
-  public DesignerWindow(IDesignerPrompts prompts, DesignerCatalog catalog) {
+  /// <param name="prompts">How the window asks the user.</param>
+  /// <param name="catalog">The toolkit's catalog (plus any fixed third-party ones).</param>
+  /// <param name="loadProjectCatalogs">Whether opening a form also loads the controls of its project and the libraries it references into the toolbox (<see cref="ProjectCatalog"/>).</param>
+  public DesignerWindow(IDesignerPrompts prompts, DesignerCatalog catalog, bool loadProjectCatalogs = true) {
     ArgumentNullException.ThrowIfNull(prompts);
     ArgumentNullException.ThrowIfNull(catalog);
     _prompts = prompts;
@@ -42,8 +50,10 @@ internal sealed class DesignerWindow : Form {
     this.ClientSize = new(1200, 760);
     this.StartPosition = FormStartPosition.CenterScreen;
 
-    this.Toolbox = new ToolboxView(catalog) { Dock = DockStyle.Fill };
-    this.Toolbox.ItemActivated += (_, type) => this.AddFromToolbox(type);
+    _baseCatalog = catalog;
+    _loadProjectCatalogs = loadProjectCatalogs;
+    this.Toolbox = this.NewToolbox(catalog);
+    _toolboxHost.Controls.Add(this.Toolbox);
 
     var side = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 240 };
     side.Panel1.Controls.Add(_outlineHost);
@@ -54,7 +64,7 @@ internal sealed class DesignerWindow : Form {
     right.Panel2.Controls.Add(side);
 
     var main = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterDistance = 200 };
-    main.Panel1.Controls.Add(this.Toolbox);
+    main.Panel1.Controls.Add(_toolboxHost);
     main.Panel2.Controls.Add(right);
 
     var status = new StatusStrip { Dock = DockStyle.Bottom };
@@ -74,14 +84,14 @@ internal sealed class DesignerWindow : Form {
     this.UpdateState();
   }
 
-  /// <summary>The catalog the toolbox and the surface use.</summary>
-  public DesignerCatalog Catalog { get; }
+  /// <summary>The catalog the toolbox and the surface use: the one given, plus the open form's project catalog.</summary>
+  public DesignerCatalog Catalog { get; private set; }
 
   /// <summary>The open document, or <see langword="null"/>.</summary>
   public DesignerSession? Session { get; private set; }
 
-  /// <summary>The toolbox.</summary>
-  public ToolboxView Toolbox { get; }
+  /// <summary>The toolbox; it is rebuilt when a form of another project opens.</summary>
+  public ToolboxView Toolbox { get; private set; }
 
   /// <summary>The surface of the open document, or <see langword="null"/>.</summary>
   public DesignSurface? Surface { get; private set; }
@@ -124,6 +134,66 @@ internal sealed class DesignerWindow : Form {
   /// <summary>Asks for a form and opens it.</summary>
   public bool OpenWithPrompt() => _prompts.AskOpenFile() is { } file && this.Open(file);
 
+  /// <summary>
+  /// File &gt; New: after offering to save the open form, asks for the name, namespace, base type and folder,
+  /// writes the two files as the item template does, and opens them.
+  /// </summary>
+  /// <returns>Whether a new form was created and opened; a failure is shown to the user.</returns>
+  public bool NewForm() {
+    if (!this.ConfirmDiscard())
+      return false;
+
+    var folder = this.Session is { } session ? Path.GetDirectoryName(session.Paths.DesignerFile)! : Environment.CurrentDirectory;
+    var project = this.Session?.Paths.Project ?? DesignerPaths.FindProject(folder);
+    if (_prompts.AskNewForm(folder, FormFiles.DefaultNamespace(project)) is not { } request)
+      return false;
+
+    DesignerPaths paths;
+    try {
+      paths = FormFiles.Create(request);
+    } catch (DesignerException e) {
+      _prompts.ShowError(e.Message);
+      return false;
+    }
+
+    try {
+      this.Show(DesignerSession.Open(paths));
+    } catch (DesignerException e) {
+      _prompts.ShowError(e.Message);
+      return false;
+    }
+
+    _status.Text = $"Created {Path.GetFileName(paths.DesignerFile)} and {Path.GetFileName(paths.CodeFile)}";
+    return true;
+  }
+
+  /// <summary>File &gt; Save As: writes both halves under a new name, renaming the type, and goes on editing the new files.</summary>
+  /// <returns>Whether it was saved; a failure is shown to the user.</returns>
+  public bool SaveAs() {
+    if (this.Session is not { } session || _prompts.AskSaveAsFile(session.Paths.DesignerFile) is not { } file)
+      return false;
+
+    return this.SaveAs(file);
+  }
+
+  /// <summary>Writes both halves under the name of <paramref name="file"/> and goes on editing them.</summary>
+  public bool SaveAs(string file) {
+    ArgumentNullException.ThrowIfNull(file);
+    if (this.Session is not { } session)
+      return false;
+
+    try {
+      var saved = session.SaveAs(file);
+      if (!ReferenceEquals(saved, session))
+        this.Show(saved);
+      _status.Text = "Saved as " + saved.DisplayName;
+      return true;
+    } catch (DesignerException e) {
+      _prompts.ShowError(e.Message);
+      return false;
+    }
+  }
+
   /// <summary>Saves the open document.</summary>
   /// <returns>Whether everything was saved; a failure is shown to the user.</returns>
   public bool Save() {
@@ -158,19 +228,28 @@ internal sealed class DesignerWindow : Form {
   }
 
   /// <summary>
-  /// Looks for changes another program made to the open files: a clean document reloads, a dirty one
-  /// asks whether to reload or keep the designer's version.
+  /// Looks for changes another program made to the open files: a clean document reloads; a dirty one
+  /// merges them with its own (three-way), and only when both changed the same lines asks whether to
+  /// reload or keep the designer's version.
   /// </summary>
-  /// <returns>Whether the document was reloaded.</returns>
+  /// <returns>Whether the document was reloaded or the changes were merged.</returns>
   public bool CheckExternalChanges() {
     if (_checking || this.Session is not { } session || !session.HasExternalChanges())
       return false;
 
     _checking = true;
     try {
-      if (session.IsDirty && !_prompts.AskReloadChangedFile(session.DisplayName)) {
-        session.AcknowledgeExternalChanges();
-        return false;
+      if (session.IsDirty) {
+        var conflicts = session.MergeExternalChanges();
+        if (conflicts.Count == 0) {
+          _status.Text = "Merged the changes another program made to " + session.DisplayName;
+          return true;
+        }
+
+        if (!_prompts.AskReloadChangedFile(session.DisplayName, [.. conflicts.Select(c => $"{c.File}: {c.Conflict.Describe()}")])) {
+          session.AcknowledgeExternalChanges();
+          return false;
+        }
       }
 
       DesignerSession reloaded;
@@ -210,6 +289,7 @@ internal sealed class DesignerWindow : Form {
 
     this.Session = session;
     session.StateChanged += this.OnSessionStateChanged;
+    var catalogNote = this.UseCatalogOf(session.Paths.Project);
 
     var surface = new DesignSurface(session.History, this.Catalog);
     var inspector = new DesignInspector(surface);
@@ -227,8 +307,50 @@ internal sealed class DesignerWindow : Form {
     this.InspectorView = inspectorView;
     this.OutlineView = outlineView;
 
-    _status.Text = session.Paths.Project is { } project ? "Project: " + project : "No project found";
+    _status.Text = (session.Paths.Project is { } project ? "Project: " + project : "No project found") + catalogNote;
     this.UpdateState();
+  }
+
+  private ToolboxView NewToolbox(DesignerCatalog catalog) {
+    var toolbox = new ToolboxView(catalog) { Dock = DockStyle.Fill };
+    toolbox.ItemActivated += (_, type) => this.AddFromToolbox(type);
+    return toolbox;
+  }
+
+  /// <summary>
+  /// Switches the catalog to the given one plus the project's own (read once per project), rebuilding the
+  /// toolbox when it changes.
+  /// </summary>
+  /// <returns>A note for the status line: how many project types were loaded, or why none were.</returns>
+  private string UseCatalogOf(string? project) {
+    var catalog = _baseCatalog;
+    var note = "";
+    if (_loadProjectCatalogs && project is not null) {
+      if (!_projectCatalogs.TryGetValue(project, out var combined)) {
+        try {
+          var own = ProjectCatalog.Load(project, _baseCatalog);
+          combined = own.Types.Count == 0 ? _baseCatalog : DesignerCatalog.Combine(_baseCatalog, own);
+        } catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) {
+          combined = _baseCatalog;
+          note = "; its controls could not be loaded: " + e.Message;
+        }
+
+        _projectCatalogs[project] = combined;
+      }
+
+      catalog = combined;
+      var extra = catalog.Types.Count - _baseCatalog.Types.Count;
+      if (extra > 0)
+        note = $"; {extra} control{(extra == 1 ? "" : "s")} of the project in the toolbox";
+    }
+
+    if (!ReferenceEquals(catalog, this.Catalog)) {
+      this.Catalog = catalog;
+      this.Toolbox = this.NewToolbox(catalog);
+      Replace(_toolboxHost, this.Toolbox);
+    }
+
+    return note;
   }
 
   private static void Replace(Panel host, Control view) {
@@ -259,17 +381,23 @@ internal sealed class DesignerWindow : Form {
     _undo.Text = session?.History.UndoDescription is { } undo ? "&Undo " + undo : "&Undo";
     _redo.Text = session?.History.RedoDescription is { } redo ? "&Redo " + redo : "&Redo";
     _delete.Enabled = session is not null;
+    _saveAs.Enabled = session is not null;
   }
 
   private MenuStrip BuildMenu() {
+    var create = new ToolStripMenuItem("&New...") { ShortcutKeys = Keys.Control | Keys.N };
+    create.Click += (_, _) => this.NewForm();
     var open = new ToolStripMenuItem("&Open...") { ShortcutKeys = Keys.Control | Keys.O };
     open.Click += (_, _) => this.OpenWithPrompt();
     _save.Click += (_, _) => this.Save();
+    _saveAs.Click += (_, _) => this.SaveAs();
     var exit = new ToolStripMenuItem("E&xit");
     exit.Click += (_, _) => this.Close();
     var file = new ToolStripMenuItem("&File");
+    file.DropDownItems.Add(create);
     file.DropDownItems.Add(open);
     file.DropDownItems.Add(_save);
+    file.DropDownItems.Add(_saveAs);
     file.DropDownItems.Add(new ToolStripSeparator());
     file.DropDownItems.Add(exit);
 

@@ -292,4 +292,145 @@ internal sealed class DesignerSessionTests {
     // The save moves the code again; undo is never lost data.
     Assert.That(File.ReadAllText(scratch.File("MainForm.cs")), Does.Contain("LoadSettings();"));
   }
+
+  // ---- three-way merge of an external change -----------------------------------------------------------
+
+  [Test]
+  public void Given_ADirtySessionAndAnExternalEditElsewhere_When_Merged_Then_BothAreInOneUndoStepAndOnlyOursIsUnsaved() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var session = DesignerSession.Open(designer);
+    Rename(session, "Save");
+    var external = DesignerSamples.Designer.Replace("new Size(400, 300)", "new Size(640, 480)");
+    DesignerSamples.Write(designer, external, DesignerSamples.Utf8Bom);
+
+    Assert.That(session.HasExternalChanges(), Is.True);
+    var conflicts = session.MergeExternalChanges();
+
+    Assert.Multiple(() => {
+      Assert.That(conflicts, Is.Empty);
+      Assert.That(session.History.Text, Is.EqualTo(external.Replace("this.okButton.Text = \"OK\";", "this.okButton.Text = \"Save\";")));
+      Assert.That(session.History.UndoDescription, Is.EqualTo("Merge external changes"));
+      Assert.That(session.IsDirty, Is.True, "our own edit is still unsaved");
+      Assert.That(session.HasExternalChanges(), Is.False);
+    });
+
+    session.History.Undo();
+    Assert.That(session.History.Text, Does.Contain("\"Save\"").And.Contain("400, 300"), "one undo takes the merge back");
+    session.History.Redo();
+    session.Save();
+    Assert.That(File.ReadAllText(designer), Does.Contain("\"Save\"").And.Contain("640, 480"));
+  }
+
+  [Test]
+  public void Given_ADirtySessionAndAnExternalEditOfTheCodeBehind_When_Merged_Then_TheCodeBehindHasBoth() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var session = DesignerSession.Open(designer);
+    session.History.Execute("Stub", (_, code) => code!.Replace("    }\r\n}", "    }\r\n\r\n    private void A() { }\r\n}"));
+    DesignerSamples.Write(scratch.File("MainForm.cs"), "// header\r\n" + DesignerSamples.Code, DesignerSamples.Utf8);
+
+    Assert.That(session.MergeExternalChanges(), Is.Empty);
+    Assert.That(session.History.CodeBehind, Does.StartWith("// header\r\n").And.Contain("private void A() { }"));
+  }
+
+  [Test]
+  public void Given_ADirtySessionAndAConflictingExternalEdit_When_Merged_Then_NothingChangesAndTheConflictIsReported() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var session = DesignerSession.Open(designer);
+    Rename(session, "Save");
+    var before = session.History.Text;
+    DesignerSamples.Write(designer, DesignerSamples.Designer.Replace("\"OK\"", "\"Go\""), DesignerSamples.Utf8Bom);
+
+    var conflicts = session.MergeExternalChanges();
+
+    Assert.Multiple(() => {
+      Assert.That(conflicts.Select(c => c.File), Is.EqualTo(new[] { "MainForm.Designer.cs" }));
+      Assert.That(conflicts[0].Conflict.Describe(), Is.EqualTo("line 13 here, line 13 on disk"));
+      Assert.That(session.History.Text, Is.SameAs(before));
+      Assert.That(session.History.UndoDescription, Is.EqualTo("Text"));
+    });
+  }
+
+  [Test]
+  public void Given_AMergeThatBreaksTheDesignerFile_When_Merged_Then_ItIsRefused() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var session = DesignerSession.Open(designer);
+    Rename(session, "Save");
+    DesignerSamples.Write(designer, DesignerSamples.Designer.Replace("    private Panel panel1;", "    private Panel panel1"), DesignerSamples.Utf8Bom);
+
+    var conflicts = session.MergeExternalChanges();
+
+    Assert.Multiple(() => {
+      Assert.That(conflicts, Has.Count.EqualTo(1));
+      Assert.That(session.History.Text, Does.Contain("private Panel panel1;"));
+    });
+  }
+
+  // ---- Save As --------------------------------------------------------------------------------------------
+
+  [Test]
+  public void Given_AnOpenForm_When_SavedAs_Then_BothHalvesAreWrittenUnderTheNewNameWithTheTypeRenamed() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    var oldDesigner = File.ReadAllBytes(designer);
+    var session = DesignerSession.Open(designer);
+    Rename(session, "Save");
+
+    var saved = session.SaveAs(scratch.File("OtherForm.cs"));
+
+    var newDesigner = File.ReadAllText(scratch.File("OtherForm.Designer.cs"));
+    var newCode = File.ReadAllText(scratch.File("OtherForm.cs"));
+    Assert.Multiple(() => {
+      Assert.That(saved.Paths.DesignerFile, Is.EqualTo(scratch.File("OtherForm.Designer.cs")));
+      Assert.That(saved.IsDirty, Is.False);
+      Assert.That(saved.History.Document.Header.Name, Is.EqualTo("OtherForm"));
+      Assert.That(newDesigner, Does.Contain("partial class OtherForm\r\n").And.Contain("\"Save\"").And.Not.Contain("MainForm"));
+      Assert.That(newCode, Does.Contain("public partial class OtherForm : Form").And.Contain("public OtherForm()").And.Not.Contain("MainForm"));
+      Assert.That(File.ReadAllBytes(scratch.File("OtherForm.Designer.cs")).Take(3), Is.EqualTo(DesignerSamples.Utf8Bom.GetPreamble()), "the encoding stays");
+      Assert.That(File.ReadAllBytes(designer), Is.EqualTo(oldDesigner), "the old files stay as they were");
+    });
+  }
+
+  [Test]
+  public void Given_TheSameName_When_SavedAs_Then_ItIsAPlainSave() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    Rename(session, "Save");
+
+    Assert.That(session.SaveAs(scratch.File("MainForm.Designer.cs")), Is.SameAs(session));
+    Assert.That(session.IsDirty, Is.False);
+  }
+
+  [TestCase("Existing.cs", "already exists")]
+  [TestCase("class.cs", "not a valid type name")]
+  [TestCase("1st.cs", "not a valid type name")]
+  public void Given_ABadTarget_When_SavedAs_Then_ItIsRefused(string target, string reason) {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    File.WriteAllText(scratch.File("Existing.Designer.cs"), "");
+
+    var e = Assert.Throws<DesignerException>(() => session.SaveAs(scratch.File(target)));
+    Assert.That(e!.Message, Does.Contain(reason));
+  }
+
+  [Test]
+  public void Given_AGenericFormWithAFactory_When_SavedAs_Then_TheNewFilesCompile() {
+    using var scratch = new ScratchFolder();
+    DesignerSamples.Write(scratch.File("Picker.Designer.cs"), DesignerSamples.GenericDesigner, DesignerSamples.Utf8);
+    var code = DesignerSamples.GenericCode.Replace("    private Picker(T seed)", "    public static Picker<T> Create(T seed) => new Picker<T>(seed);\n\n    public string Kind => nameof(Picker<T>);\n\n    private Picker(T seed)");
+    DesignerSamples.Write(scratch.File("Picker.cs"), code, DesignerSamples.Utf8);
+    File.WriteAllText(scratch.File("Usings.cs"), "global using Hawkynt.NativeForms;\nglobal using System.Drawing;\n");
+    var session = DesignerSession.Open(scratch.File("Picker.cs"));
+
+    session.SaveAs(scratch.File("Chooser.Designer.cs"));
+
+    File.Delete(scratch.File("Picker.cs"));
+    File.Delete(scratch.File("Picker.Designer.cs"));
+    var renamed = File.ReadAllText(scratch.File("Chooser.cs"));
+    Assert.That(renamed, Does.Not.Contain("Picker").And.Contain("public static Chooser<T> Create(T seed) => new Chooser<T>(seed);").And.Contain("nameof(Chooser<T>)"));
+    FormTemplateTests.AssertCompiles(scratch.Path);
+  }
 }

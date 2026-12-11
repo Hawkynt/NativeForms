@@ -362,6 +362,77 @@ public static class CodeBehind {
     return sb.ToString();
   }
 
+  /// <summary>
+  /// Renames the designed type in a file, for a "save as": the name of each of its parts, its constructors
+  /// and finalizer, and its uses inside those parts (<c>new MyForm()</c>, <c>MyForm.Create()</c>,
+  /// <c>nameof(MyForm)</c>, <c>MyForm&lt;T&gt;</c>). A member of another object of that name
+  /// (<c>other.MyForm</c>) and everything outside the parts are left alone. Only identifier tokens change.
+  /// </summary>
+  /// <param name="text">The file's text.</param>
+  /// <param name="header">The designed type, as the <c>.Designer.cs</c> declares it.</param>
+  /// <param name="newName">The new name.</param>
+  /// <param name="designerExtras">Also renames what the designer writes about the form in <c>InitializeComponent</c>: its
+  /// <c>// MyForm</c> banner comment and the <c>"MyForm"</c> literal of <c>this.Name</c>.</param>
+  /// <returns>The new text; the same text when the type does not occur.</returns>
+  /// <exception cref="ArgumentException">An invalid name.</exception>
+  public static string RenameType(string text, DesignTypeHeader header, string newName, bool designerExtras = false) {
+    ArgumentNullException.ThrowIfNull(text);
+    ArgumentNullException.ThrowIfNull(header);
+    CodeNames.ThrowIfInvalid(newName, nameof(newName));
+    var oldName = header.Name;
+    if (oldName == newName || text.Length == 0)
+      return text;
+
+    var escaped = CodeNames.Escape(newName);
+    List<(int Start, int End, string Text)> edits = [];
+    foreach (var part in Parts(Parse(text), header)) {
+      foreach (var token in part.DescendantTokens()) {
+        if (!token.IsKind(SyntaxKind.IdentifierToken) || token.ValueText != oldName)
+          continue;
+
+        var renames = token.Parent switch {
+          ClassDeclarationSyntax c => c == part,
+          ConstructorDeclarationSyntax or DestructorDeclarationSyntax => true,
+          SimpleNameSyntax name => name.Parent switch {
+            MemberAccessExpressionSyntax member when member.Name == name => false,
+            MemberBindingExpressionSyntax or NameColonSyntax => false,
+            QualifiedNameSyntax q when q.Right == name => false,
+            _ => true,
+          },
+          _ => false,
+        };
+        if (renames)
+          edits.Add((token.SpanStart, token.Span.End, escaped));
+      }
+
+      if (!designerExtras)
+        continue;
+
+      foreach (var method in part.Members.OfType<MethodDeclarationSyntax>().Where(m => m.Identifier.ValueText == "InitializeComponent" && m.Body is not null)) {
+        foreach (var trivia in method.Body!.DescendantTrivia())
+          if (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) && trivia.ToString()[2..].Trim() == oldName) {
+            var at = trivia.SpanStart + trivia.ToString().LastIndexOf(oldName, StringComparison.Ordinal);
+            edits.Add((at, at + oldName.Length, newName));
+          }
+
+        foreach (var assignment in method.Body.DescendantNodes().OfType<AssignmentExpressionSyntax>())
+          if (assignment.Left is var left && (left is IdentifierNameSyntax { Identifier.ValueText: "Name" } || left is MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax, Name.Identifier.ValueText: "Name" })
+              && assignment.Right is LiteralExpressionSyntax { RawKind: (int)SyntaxKind.StringLiteralExpression } literal
+              && literal.Token.ValueText == oldName)
+            edits.Add((literal.SpanStart, literal.Span.End, SymbolDisplay.FormatLiteral(newName, quote: true)));
+      }
+    }
+
+    if (edits.Count == 0)
+      return text;
+
+    var sb = new StringBuilder(text);
+    foreach (var (start, end, replacement) in edits.Distinct().OrderByDescending(e => e.Start))
+      sb.Remove(start, end - start).Insert(start, replacement);
+
+    return sb.ToString();
+  }
+
   /// <summary>The right-most identifier of a type name (<c>System.EventArgs</c> and <c>EventArgs?</c> give <c>EventArgs</c>).</summary>
   internal static string SimpleTypeName(string type) {
     var name = type.Trim().TrimEnd('?');

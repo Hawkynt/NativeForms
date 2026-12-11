@@ -84,6 +84,42 @@ internal sealed class FormTemplateTests {
     AssertCompiles(folder);
   }
 
+  [Test]
+  public void Given_FileNew_When_ComparedWithTheTemplate_Then_BothWriteTheSameFiles() {
+    var folder = this.Create("MainForm", "--namespace", "Acme.Ui");
+    var (designer, code) = FormFiles.Texts("MainForm", "Acme.Ui", "Form");
+
+    // The template's files carry the checkout's line endings (CRLF on a Windows runner); File > New writes LF.
+    Assert.Multiple(() => {
+      Assert.That(designer, Is.EqualTo(File.ReadAllText(Path.Combine(folder, "MainForm.Designer.cs")).ReplaceLineEndings("\n")));
+      Assert.That(code, Is.EqualTo(File.ReadAllText(Path.Combine(folder, "MainForm.cs")).ReplaceLineEndings("\n")));
+    });
+  }
+
+  /// <summary>
+  /// The template package: <c>dotnet pack</c> of templates/NativeForms.Templates.csproj, then
+  /// <c>dotnet new install</c> of the .nupkg into a private hive, then the form from it.
+  /// </summary>
+  [Test]
+  public void Given_TheTemplatePackage_When_InstalledFromItsNupkg_Then_ItCreatesAFormThatCompiles() {
+    var project = Path.Combine(Path.GetDirectoryName(FindTemplate())!, "NativeForms.Templates.csproj");
+    var output = _scratch.File("nupkg");
+    var (packed, packOutput) = Dotnet(_scratch.Path, ["pack", project, "-c", "Release", "-o", output, "-p:BaseIntermediateOutputPath=" + _scratch.File("pack-obj") + "/", "-p:BaseOutputPath=" + _scratch.File("pack-bin") + "/"]);
+    Assert.That(packed, Is.Zero, packOutput);
+    var nupkg = Directory.GetFiles(output, "Hawkynt.NativeForms.Templates.*.nupkg").Single();
+
+    var hive = _scratch.File("package-hive");
+    var (installed, installOutput) = DotnetNew(_scratch.Path, "install", nupkg, "--debug:custom-hive", hive);
+    Assert.That(installed, Is.Zero, installOutput);
+
+    var folder = _scratch.File("FromPackage");
+    var (created, createOutput) = DotnetNew(_scratch.Path, "nativeforms-form", "-n", "Packed", "--generic", "T", "-o", folder, "--debug:custom-hive", hive);
+    Assert.That(created, Is.Zero, createOutput);
+    Assert.That(File.ReadAllText(Path.Combine(folder, "Packed.cs")), Does.Contain("public partial class Packed<T> : Form"));
+    AssertCompiles(folder);
+    AssertDesignable(folder, "Packed");
+  }
+
   private string Create(string name, params string[] options) {
     var folder = _scratch.File(name + "-" + Guid.NewGuid().ToString("N")[..6]);
     var (code, output) = DotnetNew(_scratch.Path, ["nativeforms-form", "-n", name, "-o", folder, "--debug:custom-hive", _hive, .. options]);
@@ -92,7 +128,7 @@ internal sealed class FormTemplateTests {
   }
 
   /// <summary>Both halves compile against the toolkit with no error.</summary>
-  private static void AssertCompiles(string folder) {
+  internal static void AssertCompiles(string folder) {
     var trees = Directory.GetFiles(folder, "*.cs").Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f), new CSharpParseOptions(LanguageVersion.Preview), f));
     var platform = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
     var references = platform.Append(typeof(Form).Assembly.Location).Select(p => MetadataReference.CreateFromFile(p));
@@ -122,14 +158,15 @@ internal sealed class FormTemplateTests {
     throw new DirectoryNotFoundException("templates/nativeforms-form was not found above " + TestContext.CurrentContext.TestDirectory);
   }
 
-  private static (int ExitCode, string Output) DotnetNew(string workingDirectory, params string[] args) {
+  private static (int ExitCode, string Output) DotnetNew(string workingDirectory, params string[] args) => Dotnet(workingDirectory, ["new", .. args]);
+
+  private static (int ExitCode, string Output) Dotnet(string workingDirectory, string[] args) {
     var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet") {
       WorkingDirectory = workingDirectory,
       RedirectStandardOutput = true,
       RedirectStandardError = true,
       UseShellExecute = false,
     };
-    start.ArgumentList.Add("new");
     foreach (var arg in args)
       start.ArgumentList.Add(arg);
     start.Environment["DOTNET_NOLOGO"] = "1";
