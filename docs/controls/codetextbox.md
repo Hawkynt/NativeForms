@@ -72,7 +72,9 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `CurrentSnapshot` | `TextSnapshot` | — | An immutable copy of the text at `TextVersion`, shared by every request made at that version. |
 | `CompletionProvider` | `Func<string, IReadOnlyList<string>>?` | `null` | Produces candidates for the identifier prefix before the caret. Invoked on Ctrl+Space and as an identifier is typed; return an empty list to close the list. |
 | `HoverSource` | `Func<HoverRequest, CancellationToken, ValueTask<string?>>?` | `null` | Asynchronous hover content for the character the pointer rests on, asked after `MouseHoverOffset` unless a handler took the hover; shown above the markers' tips. Moving the pointer cancels it. |
-| `HighlightCurrentLine` | `bool` | `true` | Whether the caret's line is tinted. |
+| `ColumnRulers` | `IReadOnlyList<int>` | empty | Columns at which a vertical ruler is drawn, such as `[80, 120]`. |
+| `HighlightCurrentLine` | `bool` | `true` | Whether the caret's line is tinted (with word wrap, all its rows). |
+| `IndentGuides` | `bool` | `false` | A thin guide at each indent level of the leading whitespace; blank lines carry their neighbours' guides. |
 | `RichCompletionProvider` | `Func<string, IReadOnlyList<CodeCompletionItem>>?` | `null` | Produces rich completion items for the identifier prefix; wins over `CompletionProvider`. `null` entries are skipped, a `null` list closes the drop-down. |
 | `Lines` | `IReadOnlyList<string>` | one empty line | The document lines. |
 | `SelectedText` | `string` | empty | The selected text, lines joined with `\n`. Assigning replaces the selection (or inserts at the caret), leaves the caret after it and raises `TextChanged`. |
@@ -103,7 +105,12 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `ShowMarkerMargin` | `bool` | `false` | Keeps the marker margin (the glyph column left of the line numbers) open; it also opens while any gutter marker exists. |
 | `SmartIndent` | `bool` | `true` | Enter after an opening bracket indents a level (a closing bracket after the caret moves to its own line); a closing bracket typed first on a line outdents to its partner's line. |
 | `StatefulTokenizer` | `Func<string, int, (IReadOnlyList<CodeToken> Tokens, int EndState)>?` | `null` | A tokenizer carrying state across lines (multi-line comments/strings): gets a line and the state entering it (`0` on line one), returns its spans and the state entering the next line. States are cached per line and recomputed from an edited line down. Wins over `Tokenizer`. |
-| `TabWidth` | `int` | `4` | Tab stop width in spaces; Tab inserts this many. Clamped to 1–16. |
+| `ShowLineEndings` | `bool` | `false` | A `CRLF`, `LF` or `CR` box at each line break: the style the text was set with. |
+| `ShowWhitespace` | `bool` | `false` | Spaces as centred dots, tabs as arrows across their width. |
+| `TabWidth` | `int` | `4` | Tab stop width in spaces; Tab inserts this many, and a tab character advances to the next stop. Clamped to 1–16. |
+| `WordWrap` | `bool` | `false` | Soft-wraps long lines onto further rows (see below). |
+| `WordWrapColumn` | `int` | `0` | The column to wrap at; 0 wraps at the viewport's width. |
+| `ZoomPercent` | `int` | `100` | Text zoom, 10–500 %: font, line height, character width and the gutter scale (`ZoomChanged`). |
 | `TextVersion` | `int` | `0` | Incremented by every edit. |
 | `Text` | `string` | empty | The whole document. Getting joins lines with `\n`; setting splits on newlines and resets the caret. |
 | `Tokenizer` | `Func<string, IReadOnlyList<CodeToken>>?` | `null` | Splits one line into coloured spans. Called per visible line per paint — keep it cheap. |
@@ -291,6 +298,28 @@ elsewhere (or Undo) ends the session.
 is the final caret (else the snippet's end), and `\$`, `\}`, `\\` escape. Lines after the first take the
 caret line's indent. The first placeholder is selected; Tab and Shift+Tab move between them, Tab after the
 last or Enter goes to `$0` and ends the session, Escape ends it where it is. Placeholders do not nest.
+
+### View options
+
+- **Word wrap.** `WordWrap` breaks a line into rows at `WordWrapColumn` or, when that is 0, at the
+  viewport's width (less the minimap and one column for the caret), after the row's last space where
+  there is one (spaces stay at the end of their row) and mid-word otherwise. Rows are cached per line
+  text and width, so an unchanged line is not measured again. A wrapped row shows a hook in the gutter
+  instead of a line number; markers and the lightbulb stay on the line's first row. Up/Down move by row
+  keeping the x, Home and End go to the row's start and end, a click lands in the row under it. While
+  wrapping, folded sections show expanded and the fold margin is inert.
+- **Whitespace and line endings.** `ShowWhitespace` draws a dot in each space and an arrow across each
+  tab; tab characters always advance to the next `TabWidth` stop. `ShowLineEndings` boxes the document's
+  line-break style (detected when `Text` is set; lines are kept split, so one style holds) after every
+  line but the last.
+- **Guides and rulers.** `IndentGuides` draws a line every `TabWidth` columns inside the leading
+  whitespace; `ColumnRulers` draws a vertical line at each listed column behind the text.
+- **Zoom.** `ZoomPercent` scales the text font (and with it the line height, character width and gutter)
+  between 10 and 500 %. Ctrl+wheel and Ctrl+Plus/Minus step it by 10, Ctrl+0 resets it to 100; the caret
+  stays on its character and is scrolled into view. Popups keep the normal font; their rows follow the
+  zoomed line height.
+
+All sizes come from the measured font and `LogicalToDevice`, so they follow the DPI.
 
 ### Minimap
 

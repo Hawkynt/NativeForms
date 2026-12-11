@@ -445,7 +445,7 @@ public partial class CodeTextBox {
   /// <summary>The folded section a row continues through after <paramref name="from"/> on a line ending at
   /// <paramref name="lineEnd"/>: the first folded start in between, the widest of those starting there.</summary>
   private FoldingSection? FoldedSectionOnLine(int from, int lineEnd) {
-    if (_foldState is not { Sections.Count: > 0 } state)
+    if (_foldState is not { Sections.Count: > 0 } state || this.WordWrap)
       return null;
 
     FoldingSection? best = null;
@@ -462,7 +462,7 @@ public partial class CodeTextBox {
 
   /// <summary>The outermost folded section hiding <paramref name="offset"/> (starting before it and ending at or after it).</summary>
   private FoldingSection? HidingSection(int offset) {
-    if (_foldState is not { Sections.Count: > 0 } state)
+    if (_foldState is not { Sections.Count: > 0 } state || this.WordWrap)
       return null;
 
     var hits = state.Scratch;
@@ -546,24 +546,15 @@ public partial class CodeTextBox {
     return Math.Min(line, _lines.Count);
   }
 
-  /// <summary>The row start line under client y, or -1 below the last row.</summary>
-  private int RowLineAt(int y) {
-    if (y < 0)
-      return -1;
-
-    var row = _topLine;
-    for (var r = y / this.LineHeight; r > 0; --r) {
-      row = this.NextRowLine(row);
-      if (row >= _lines.Count)
-        return -1;
-    }
-
-    return row;
-  }
-
   /// <summary>The client top-left of a line/column position: the row it shows on, and its x across any
   /// placeholders before it on that row.</summary>
   private Point PixelOf(int line, int col) {
+    if (this.WordWrap) {
+      var wrapped = this.RowAt(line, col);
+      var top = this.RowsBetween(this.TopRow, wrapped, limit: 100_000) * this.LineHeight;
+      return new Point(this.ColumnX(_lines[line], wrapped.Col, col, this.TextLeft), top);
+    }
+
     var row = this.RowOf(line);
     var y = this.RowsBetween(_topLine, row, limit: 100_000) * this.LineHeight;
     var x = this.TextLeft;
@@ -677,7 +668,7 @@ public partial class CodeTextBox {
       g.FillRectangle(theme.SelectionBackground, box);
 
     g.DrawRectangle(theme.DisabledText, box);
-    g.DrawText(fold.CollapsedText, this.Font, theme.DisabledText, new Rectangle(x + this.LogicalToDevice(_PlaceholderPad), y, width, lineHeight), ContentAlignment.MiddleLeft);
+    g.DrawText(fold.CollapsedText, this.TextFont, theme.DisabledText, new Rectangle(x + this.LogicalToDevice(_PlaceholderPad), y, width, lineHeight), ContentAlignment.MiddleLeft);
     return width;
   }
 
@@ -711,7 +702,7 @@ public partial class CodeTextBox {
   /// <summary>Draws the scope line of the section whose glyph the pointer is over: from under the glyph
   /// down the fold margin to the section's last row.</summary>
   private void PaintFoldScope(IGraphics g, ITheme theme, int marginLeft, int lineHeight) {
-    if (_foldState is not { HoverScope: { IsFolded: false, Owner: not null } section })
+    if (_foldState is not { HoverScope: { IsFolded: false, Owner: not null } section } || this.WordWrap)
       return;
 
     var startRow = this.RowsBetween(_topLine, this.RowOf(this.PositionOf(section.StartOffset).Line), limit: 100_000);
@@ -737,7 +728,7 @@ public partial class CodeTextBox {
     if (e.X < left || e.X >= left + this.FoldMarginWidth)
       return false;
 
-    if (e.Button == MouseButtons.Left && this.RowLineAt(e.Y) is >= 0 and var row)
+    if (e.Button == MouseButtons.Left && !this.WordWrap && this.RowLineAt(e.Y) is >= 0 and var row)
       this.ToggleFolding(row);
 
     return true;

@@ -496,9 +496,10 @@ public partial class CodeTextBox {
       return;
 
     var point = state.HoverPoint;
-    var line = this.RowLineAt(point.Y);
-    if (line < 0)
+    if (this.RowAtY(point.Y) is not { } row)
       return;
+
+    var line = row.Line;
 
     if (point.X < this.MarkerMarginWidth) {
       this.ShowJoinedTips(this.GetGutterMarkers(line), static m => m.ToolTipText);
@@ -508,7 +509,7 @@ public partial class CodeTextBox {
     if (point.X < this.TextLeft)
       return;
 
-    var inside = this.PositionInRow(line, point.X, nearest: false, out var hitLine, out var hitCol, out var placeholder);
+    var inside = this.PositionInRow(row, point.X, nearest: false, out var hitLine, out var hitCol, out var placeholder);
     if (placeholder is not null) {
       if (inside && this.PlaceholderTip(placeholder) is { Length: > 0 } folded)
         this.ShowToolTip(folded);

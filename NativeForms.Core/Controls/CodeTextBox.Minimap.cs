@@ -130,7 +130,7 @@ public partial class CodeTextBox {
 
   /// <summary>The viewport's top and bottom in strip pixels.</summary>
   private (int Top, int Bottom) MinimapViewport(MinimapState state) {
-    var end = this.LastLineOfRows(_topLine, this.VisibleLines);
+    var end = this.LastLineOfRows(this.TopRow, this.VisibleLines);
     return (MinimapY(state, _topLine), MinimapY(state, end));
   }
 
@@ -214,8 +214,9 @@ public partial class CodeTextBox {
   /// <summary>Scrolls so the line at strip y is the top line (or centred in the view).</summary>
   private void ScrollMinimapTo(MinimapState state, int y, bool centre) {
     var line = Math.Clamp((int)(y / state.Scale), 0, _lines.Count - 1);
-    var top = centre ? this.AdvanceRows(this.RowOf(line), -(this.VisibleLines / 2)) : this.RowOf(line);
-    var maxTop = this.AdvanceRows(this.RowOf(_lines.Count - 1), 1 - this.VisibleLines);
-    _topLine = this.RowsBetween(maxTop, top, 1) > 0 ? maxTop : top;
+    var top = centre ? this.AdvanceRows(this.RowAt(line, 0), -(this.VisibleLines / 2)) : this.RowAt(line, 0);
+    var lastLine = _lines.Count - 1;
+    var maxTop = this.AdvanceRows(this.RowAt(lastLine, _lines[lastLine].Length), 1 - this.VisibleLines);
+    this.SetTop(this.RowsBetween(maxTop, top, 1) > 0 ? maxTop : top);
   }
 }

@@ -1024,6 +1024,10 @@ strategy (may differ per platform; note exceptions inline).
         on the bulb opens a menu grouped by kind (fixes, refactorings, other) with glyphs and nested
         submenus; the selected entry's diff (removed/added lines) previews beside it; Enter applies the
         action's edits as one undo step; edits arriving after the text changed are discarded and re-queried
+  - [x] View options (#195): `WordWrap` (at the viewport or `WordWrapColumn`, after spaces, a hook in
+        the gutter for wrapped rows, caret movement by row), `ShowWhitespace` (dots and tab arrows; tabs
+        advance to `TabWidth` stops), `ShowLineEndings` (CRLF/LF/CR boxes), `IndentGuides`, `ColumnRulers`,
+        `ZoomPercent` (Ctrl+wheel, Ctrl+Plus/Minus, Ctrl+0), `HighlightCurrentLine` kept; DPI-aware
   - [x] Linked editing and snippets (#199): `BeginLinkedEdit(ranges, primary)` edits every range together
         (outlined, with an "Enter to apply, Esc to cancel" hint), Enter commits (`LinkedEditCommitted`),
         Escape restores the originals, `LinkedEditChanged` can mark conflicting ranges (red outline);

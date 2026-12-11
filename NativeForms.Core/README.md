@@ -44,7 +44,7 @@ one page per control in the [repository docs](https://github.com/Hawkynt/NativeF
 | [Data grid](https://github.com/Hawkynt/NativeForms/blob/main/docs/controls/datagridview.md) | ✅ | Virtualized; 15 column kinds, editing, sorting, frozen columns, reorder, merged rows |
 | [Scheduling](https://github.com/Hawkynt/NativeForms/blob/main/docs/controls/calendarview.md) | ✅ | Outlook-style Day/Work Week/Week/Month, virtualized, overlap packing |
 | [Text & input](https://github.com/Hawkynt/NativeForms/blob/main/docs/controls/textbox.md) | ✅ | Masked, numeric, rich, search and token/chip inputs |
-| [Editors & inspectors](https://github.com/Hawkynt/NativeForms/blob/main/docs/controls/propertygrid.md) | ✅ | `CodeTextBox` (gutter, tokenizer, completion, markers, folding, multi-caret, find & replace, brackets, minimap, signature help, code actions, linked editing and snippets), attribute-driven `PropertyGrid` |
+| [Editors & inspectors](https://github.com/Hawkynt/NativeForms/blob/main/docs/controls/propertygrid.md) | ✅ | `CodeTextBox` (gutter, tokenizer, completion, markers, folding, multi-caret, find & replace, brackets, minimap, signature help, code actions, linked editing and snippets, word wrap and view options), attribute-driven `PropertyGrid` |
 | [Menus, toolbars, status](https://github.com/Hawkynt/NativeForms/blob/main/docs/controls/menustrip.md) | ✅ | Plus `Breadcrumb`, `NotifyIcon`, `ToolTip` |
 | Focus model · DPI and dark-mode live switching · accessibility | ⚠️ | Tracked box-by-box in [`docs/PRD.md`](https://github.com/Hawkynt/NativeForms/blob/main/docs/PRD.md) |
 

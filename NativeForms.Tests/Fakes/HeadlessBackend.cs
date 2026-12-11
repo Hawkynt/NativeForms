@@ -268,8 +268,16 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   /// <summary>7 px per character and a 16 px line, scaled by <see cref="DpiScale"/> when
   /// <see cref="ScalesText"/> is set.</summary>
+  /// <summary>When set, <see cref="MeasureText"/> scales its answer by the font's size over this size in
+  /// points, as a real backend's text grows with the font — for zoom tests. Unset by default.</summary>
+  public float? FontScaleBase { get; set; }
+
   public Size MeasureText(string text, Font font) {
     var size = RecordingGraphics.Measure(text);
+    if (this.FontScaleBase is { } fontBase && fontBase > 0) {
+      var factor = font.SizeInPoints / fontBase;
+      size = new((int)Math.Round(size.Width * factor), (int)Math.Round(size.Height * factor));
+    }
     return this.ScalesText
         ? new((int)Math.Round(size.Width * this.DpiScale), (int)Math.Round(size.Height * this.DpiScale))
         : size;
