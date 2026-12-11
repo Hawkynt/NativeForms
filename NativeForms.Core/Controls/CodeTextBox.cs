@@ -45,8 +45,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
   private int _completionDocLines;  // height of the documentation strip in lines; 0 = no strip
 
   // Undo/redo history, created on the first edit. A step is one Replace: the text it removed and
-  // inserted at an offset, plus the selection before it so undo can put that back.
-  private readonly record struct EditStep(int Offset, string Removed, string Inserted, int AnchorBefore, int CaretBefore, bool Typing);
+  // inserted at an offset, plus the selection before it so undo can put that back. A batch (a command
+  // over several carets, ApplyEdits) is one step holding its parts in Group and the carets before it.
+  private readonly record struct EditStep(int Offset, string Removed, string Inserted, int AnchorBefore, int CaretBefore, bool Typing, EditStep[]? Group = null, CaretSelection[]? CaretsBefore = null);
   private List<EditStep>? _undo, _redo;
   private bool _typingRun; // the last edit was a typed character and the caret has not moved since
 
@@ -132,6 +133,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
         _lines.Add(string.Empty);
 
       _caretLine = _caretCol = _anchorLine = _anchorCol = _topLine = 0;
+      this.DropSecondaryCarets();
       this.UpdateMarkers(0, oldLength, this.TextLength);
       this.OnVersionChanged();
       this.ReloadFoldings();
@@ -180,7 +182,10 @@ public partial class CodeTextBox : OwnerDrawnControl {
       var (startLine, startCol, endLine, endCol) = this.OrderedSelection();
       return this.GetRange(startLine, startCol, endLine, endCol);
     }
-    set => this.ReplaceSelection(Normalize(value));
+    set {
+      this.DropSecondaryCarets();
+      this.ReplaceSelection(Normalize(value));
+    }
   }
 
   /// <summary>Selects <paramref name="length"/> characters from offset <paramref name="start"/>; both
@@ -188,6 +193,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// <see cref="ScrollToCaret"/> for that.</summary>
   public void Select(int start, int length) {
     _typingRun = false;
+    this.DropSecondaryCarets();
     var total = this.TextLength;
     start = Math.Clamp(start, 0, total);
     var end = start + Math.Clamp(length, 0, total - start);
@@ -199,6 +205,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// <summary>Selects the whole document.</summary>
   public void SelectAll() {
     _typingRun = false;
+    this.DropSecondaryCarets();
     _anchorLine = _anchorCol = 0;
     _caretLine = _lines.Count - 1;
     _caretCol = _lines[_caretLine].Length;
@@ -231,14 +238,24 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// <see cref="Rectangle.Bottom"/> is where a completion or parameter-info popup goes.</summary>
   public Rectangle CaretBounds => new(this.PixelOf(_caretLine, _caretCol), new Size(1, this.LineHeight));
 
-  /// <summary>Copies the selection to the clipboard; does nothing when nothing is selected.</summary>
+  /// <summary>Copies the selection to the clipboard; does nothing when nothing is selected. With
+  /// several carets, their selections are copied one per line.</summary>
   public void Copy() {
-    if (this.HasSelection)
+    if (this.MultiCaret)
+      this.Backend?.SetClipboardText(this.SelectedTextOfCarets());
+    else if (this.HasSelection)
       this.Backend?.SetClipboardText(this.SelectedText);
   }
 
-  /// <summary>Moves the selection to the clipboard; does nothing when nothing is selected.</summary>
+  /// <summary>Moves the selection to the clipboard; does nothing when nothing is selected. With several
+  /// carets, their selections are cut one per line.</summary>
   public void Cut() {
+    if (this.MultiCaret && this.Backend is { } multi) {
+      multi.SetClipboardText(this.SelectedTextOfCarets());
+      this.EditCarets(static c => new CaretEdit(c.Start, c.End, string.Empty, 0));
+      return;
+    }
+
     if (!this.HasSelection || this.Backend is not { } backend)
       return;
 
@@ -247,9 +264,15 @@ public partial class CodeTextBox : OwnerDrawnControl {
   }
 
   /// <summary>Replaces the selection with the clipboard text (line breaks normalized to '\n'); does
-  /// nothing when the clipboard holds no text.</summary>
+  /// nothing when the clipboard holds no text. With several carets, a text of as many lines as there are
+  /// carets gives each caret its own line; any other text is pasted at every caret.</summary>
   public void Paste() {
-    if (this.Backend?.GetClipboardText() is { Length: > 0 } text)
+    if (this.Backend?.GetClipboardText() is not { Length: > 0 } text)
+      return;
+
+    if (this.MultiCaret)
+      this.PasteAtCarets(Normalize(text));
+    else
       this.ReplaceSelection(Normalize(text));
   }
 
@@ -260,8 +283,10 @@ public partial class CodeTextBox : OwnerDrawnControl {
   private protected override Color FallbackBackColor => this.Theme.FieldBackground;
 
   /// <summary>Tab indents and Enter inserts a line, so both are claimed from the form's dialog-key
-  /// routing (Tab navigation, AcceptButton) and delivered to the editor instead.</summary>
-  protected override bool IsInputKey(Keys keyData) => (keyData & Keys.KeyCode) is Keys.Tab or Keys.Enter || base.IsInputKey(keyData);
+  /// routing (Tab navigation, AcceptButton) and delivered to the editor instead; so is Escape while
+  /// there are several carets, to collapse them.</summary>
+  protected override bool IsInputKey(Keys keyData)
+      => (keyData & Keys.KeyCode) is Keys.Tab or Keys.Enter || ((keyData & Keys.KeyCode) == Keys.Escape && this.MultiCaret) || base.IsInputKey(keyData);
 
   private bool HasSelection => _anchorLine != _caretLine || _anchorCol != _caretCol;
 
@@ -354,6 +379,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
     if (this.Focused && !this.HasSelection)
       this.PaintCaret(g, theme, lineHeight);
 
+    if (this.Focused && _caretState is not null)
+      this.PaintSecondaryCarets(g, theme, lineHeight);
+
     g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
   }
 
@@ -372,6 +400,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
         this.PaintMarkers(g, line, lineStart, col, to, x, y, lineHeight, background: true);
 
       this.PaintSelection(g, theme, line, col, to, x, y, charWidth, lineHeight, rowEnd: fold is null);
+      if (_caretState is not null)
+        this.PaintSecondarySelections(g, theme, line, col, to, x, y, charWidth, lineHeight, rowEnd: fold is null);
+
       if (_asyncState is null || !this.PaintSemanticLine(g, line, lineStart, col, to, x, y, charWidth, lineHeight))
         this.PaintLine(g, line, col, to, x, y, charWidth, lineHeight);
 
@@ -491,7 +522,8 @@ public partial class CodeTextBox : OwnerDrawnControl {
     if (caret.Y < 0 || caret.Y >= this.Height)
       return;
 
-    g.DrawLine(theme.ControlText, caret.X, caret.Y + 1, caret.X, caret.Y + lineHeight - 1);
+    var x = caret.X + this.PrimaryVirtualX;
+    g.DrawLine(theme.ControlText, x, caret.Y + 1, x, caret.Y + lineHeight - 1);
   }
 
   // --- Selection helpers -----------------------------------------------------------------------
@@ -562,6 +594,11 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// <summary>Pushes an edit onto the undo history, discarding the redo branch. A typed character
   /// directly after the previous typed run extends that step, so a word undoes at once.</summary>
   private void Record(int offset, string removed, string inserted, bool typing) {
+    if (_batch is { } batch) {
+      batch.Add(new(offset, removed, inserted, 0, 0, false));
+      return;
+    }
+
     _redo?.Clear();
     var undo = _undo ??= [];
     if (typing && _typingRun && removed.Length == 0 && undo.Count > 0
@@ -588,6 +625,14 @@ public partial class CodeTextBox : OwnerDrawnControl {
     var step = undo[^1];
     undo.RemoveAt(undo.Count - 1);
     (_redo ??= []).Add(step);
+    this.DropSecondaryCarets();
+    if (step.Group is { } group) {
+      this.ApplyGroup(group, undo: true);
+      this.SetCarets(step.CaretsBefore!);
+      this.ScrollToCaret();
+      return;
+    }
+
     var (startLine, startCol) = this.PositionOf(step.Offset);
     var (endLine, endCol) = this.PositionOf(step.Offset + step.Inserted.Length);
     this.Replace(startLine, startCol, endLine, endCol, step.Removed, record: false);
@@ -604,6 +649,13 @@ public partial class CodeTextBox : OwnerDrawnControl {
     var step = redo[^1];
     redo.RemoveAt(redo.Count - 1);
     _undo!.Add(step);
+    this.DropSecondaryCarets();
+    if (step.Group is { } group) {
+      this.ApplyGroup(group, undo: false);
+      this.ScrollToCaret();
+      return;
+    }
+
     var (startLine, startCol) = this.PositionOf(step.Offset);
     var (endLine, endCol) = this.PositionOf(step.Offset + step.Removed.Length);
     this.Replace(startLine, startCol, endLine, endCol, step.Inserted, record: false);
@@ -654,7 +706,10 @@ public partial class CodeTextBox : OwnerDrawnControl {
     _typingRun = typing;
     this.EnsureCaretVisible();
     this.Invalidate();
-    this.OnTextChanged(EventArgs.Empty);
+    if (_batchDepth > 0)
+      _batchChanged = true;
+    else
+      this.OnTextChanged(EventArgs.Empty);
   }
 
   // --- Input -----------------------------------------------------------------------------------
@@ -663,7 +718,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   protected override void OnMouseDown(MouseEventArgs e) {
     this.Focus();
     this.EndHover(left: false);
-    if (this.HandleMarginPress(e) || this.HandleFoldMarginPress(e) || e.Button != MouseButtons.Left)
+    if (this.HandleMarginPress(e) || this.HandleFoldMarginPress(e) || this.HandleCaretMouseDown(e) || e.Button != MouseButtons.Left)
       return;
 
     if (this.CaretFromPoint(e.X, e.Y, out _caretLine, out _caretCol) is { } placeholder)
@@ -676,6 +731,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseMove(MouseEventArgs e) {
+    if (this.HandleCaretMouseMove(e))
+      return;
+
     if ((e.Button & MouseButtons.Left) == 0) {
       this.TrackHover(e.Location);
       this.TrackFoldHover(e.Location);
@@ -704,12 +762,21 @@ public partial class CodeTextBox : OwnerDrawnControl {
   }
 
   /// <inheritdoc/>
+  protected override void OnMouseUp(MouseEventArgs e) => this.EndCaretDrag();
+
+  /// <inheritdoc/>
   protected override void OnMouseLeave(EventArgs e) => this.EndHover(left: true);
 
   /// <inheritdoc/>
   protected override void OnKeyPress(KeyPressEventArgs e) {
     if (char.IsControl(e.KeyChar))
       return;
+
+    if (this.MultiCaret) {
+      this.TypeAtCarets(e.KeyChar.ToString());
+      e.Handled = true;
+      return;
+    }
 
     this.InsertText(e.KeyChar.ToString(), typing: true);
     e.Handled = true;
@@ -726,6 +793,14 @@ public partial class CodeTextBox : OwnerDrawnControl {
       return;
     }
 
+    if (this.HandleCaretKeys(e)) {
+      e.Handled = true;
+      this.EnsureCaretVisible();
+      this.Invalidate();
+      return;
+    }
+
+    this.EndRectangle(); // Alt+Shift+arrows after any other key start a new rectangle
     switch (e.KeyCode) {
       case Keys.Left: this.MoveCaret(0, -1, e.Shift); break;
       case Keys.Right: this.MoveCaret(0, 1, e.Shift); break;

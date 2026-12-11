@@ -63,7 +63,10 @@ internal sealed partial class MainForm {
         "    var name = \"sum\";",
         "    return a + b; // 42",
         "}");
-    code.TextChanged += (_, _) => this.SetStatus($"CodeTextBox: line {code.CaretLine + 1}, col {code.CaretColumn + 1}.");
+    // Ctrl+click, Ctrl+Alt+Up/Down and Alt+drag make several carets; the status counts them.
+    code.TextChanged += (_, _) => this.SetStatus(code.Carets.Count > 1
+        ? $"CodeTextBox: {code.Carets.Count} carets, primary at line {code.CaretLine + 1}, col {code.CaretColumn + 1}."
+        : $"CodeTextBox: line {code.CaretLine + 1}, col {code.CaretColumn + 1}.");
 
     // A diagnostic that follows edits, its gutter glyph, and breakpoints toggled from the marker margin.
     var unused = code.Text.IndexOf("name", StringComparison.Ordinal);
