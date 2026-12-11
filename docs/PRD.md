@@ -1019,6 +1019,11 @@ strategy (may differ per platform; note exceptions inline).
         updates as the caret moves; `1 of 2`, current parameter bold, Up/Down cycle overloads, closes on
         `)`, Escape or leaving the argument list) and `QuickInfoSource` (paragraphs of styled runs, code
         blocks, separators; on hover or Ctrl+K,I) in passive, themed, DPI-scaled, word-wrapped popups
+  - [x] Code-action lightbulb (#198): async `CodeActionsSource` asked 300 ms after the caret, selection
+        or text settles; a lightbulb in the marker margin on the caret line; Ctrl+., Alt+Enter or a click
+        on the bulb opens a menu grouped by kind (fixes, refactorings, other) with glyphs and nested
+        submenus; the selected entry's diff (removed/added lines) previews beside it; Enter applies the
+        action's edits as one undo step; edits arriving after the text changed are discarded and re-queried
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls
