@@ -110,6 +110,12 @@ internal sealed partial class MainForm : Form {
     this.Publish("chrome.toolTip", _toolTip);
     this.LayoutChrome();
     this.Resize += (_, _) => this.LayoutChrome();
+
+    // A compact window drops the status-bar progress meter; the switch is a breakpoint, not resize code.
+    this.Breakpoints.Add(new Breakpoint("Compact", 0));
+    this.Breakpoints.Add(new Breakpoint("Full", 1100));
+    this.AddBreakpointOverride("Compact", _statusProgress, "Visible", static c => c.Visible, static (c, v) => c.Visible = v, false);
+    this.Publish("chrome.statusProgress", _statusProgress);
     this.TryShowTrayIcon();
   }
 

@@ -20,7 +20,7 @@ namespace Hawkynt.NativeForms;
 /// counterpart on GTK or Cocoa — use multiple top-level forms or a <see cref="TabControl"/> instead.
 /// </remarks>
 [DesignerBrowsable(false)]
-public class Form : Control {
+public partial class Form : Control {
   private IWindowPeer? _window;
   private Control? _activeControl;
   private bool _modal;
@@ -709,6 +709,9 @@ public class Form : Control {
     window.SetOpacity(this.Opacity);
     if (_iconPixels is { } pixels)
       window.SetIcon(_iconWidth, _iconHeight, pixels);
+
+    // The DPI scale is known from here on, and with it the logical width the breakpoints compare.
+    this.UpdateBreakpoint();
   }
 
   /// <inheritdoc/>
