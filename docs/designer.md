@@ -785,6 +785,19 @@ signature-help providers are internal, so this is built on its public semantic m
   `int List<int>.this[int index]`, `Dictionary<TKey, TValue>`; each overload's XML summary and each
   parameter's `<param>` text show below it.
 
+## Quick info in the code view
+
+`DesignCodeServices` answers the editor's `QuickInfoSource` (#209) from Roslyn's `QuickInfoService`: resting
+the pointer on a symbol, or Ctrl+K, I at the caret, shows
+
+- its signature in the highlighting's colours: `event EventHandler? Control.Click`,
+  `(local variable) int counter`, `(field) readonly Button MyForm.button1`. Roslyn writes an event like a
+  property; the designer adds the `event` keyword;
+- a rule, then the XML documentation summary and what Roslyn adds after it: returns, exceptions, type
+  parameters, captured variables, nullability ("'x' is not null here"), each a word-wrapped paragraph.
+
+Whitespace, comments and punctuation without a symbol show nothing.
+
 ## Organize usings and formatting
 
 `DesignCodeServices` has the commands a code view binds to its menu and keys (#218); each is one undo step
