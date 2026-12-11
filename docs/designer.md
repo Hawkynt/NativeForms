@@ -1066,8 +1066,43 @@ await foreach (var e in loop.RunAsync(ChatMessage.User("Make OK the default butt
 - **Tests without network.** `FakeChatProvider` plays scripted replies. `RecordedChatProvider` replays a
   JSON transcript: replies of `text`, `reasoning`, `tool_call`, `tool_input` and `stop` events. A reply
   can state what its request must contain, such as the last user text or the number of tool results and
-  errors. The assistant tests run under `NetworkGuard`, an `EventListener` on the runtime's socket and
-  HTTP telemetry, which fails them on any connection that leaves the machine.
+  errors. The assistant tests run under `NetworkGuard`, an `EventListener` on the runtime's DNS and socket
+  telemetry. It fails the test during which a host was looked up or a connection left the machine.
+  Requests answered by a replay handler resolve and connect nothing, so they pass.
+
+### The Anthropic provider
+
+`AnthropicChatProvider` (kind `anthropic`, #247) talks to the Messages API through the official Anthropic
+C# SDK (NuGet `Anthropic`, Apache-2.0). Its default model is `claude-opus-5-5`.
+
+```csharp
+var catalog = new ChatProviderCatalog().Add(new AnthropicChatProviderFactory());
+var settings = new ChatProviderSettings {
+  Kind = "anthropic", Name = "Anthropic",
+  BaseUrl = "https://gateway.example.com",         // optional; default https://api.anthropic.com
+  ApiKeyId = id,                                    // the key's id in the OS secret store
+  Headers = new Dictionary<string, string> { ["X-Team"] = "forms" },    // optional extra headers
+  Options = new Dictionary<string, string> { ["effort"] = "high" },     // low, medium, high, xhigh, max
+};
+var provider = catalog.Create(settings, keys.Read);
+```
+
+- **Streaming.** Every request streams. Text, thinking and tool-input deltas map to the chat events as they arrive.
+- **Adaptive thinking**, with summarized thinking text. `Options["thinking"] = "omit"` leaves it out for
+  endpoints that reject it. Thinking blocks keep their signature (and redacted blocks their data) in
+  `ChatReasoning.ProviderData`, so they go back unchanged with the next request of the turn.
+- **Tools** are sent with eager input streaming. The tool loop then validates each input against the
+  command's schema before it runs. A reply that stops at `max_tokens` or with a refusal runs no tool.
+- **Prompt caching.** The system prompt and the stable context are system blocks; the last one carries
+  the cache breakpoint. Volatile context goes into the last user message, after the cached prefix.
+- **Custom endpoints.** The base URL, extra headers and the model list (`ListModelsAsync`, paged) come
+  from the settings. The key is sent as `Authorization: Bearer`, as the SDK does. The provider never
+  reads `ANTHROPIC_API_KEY` or other ambient credentials: no key in the settings means no key.
+- **Errors** come back in plain words with the status code (401: "The API key was rejected (401): check
+  the key in the provider settings"). The SDK retries transient failures twice.
+- **Tests** replay hand-written SSE fixtures (`Assist/Fixtures/anthropic-*.sse`) through
+  `ReplayHttpHandler`, an `HttpMessageHandler` that also records each request, so the request body,
+  headers and URL are asserted without a network.
 
 ## Not yet
 

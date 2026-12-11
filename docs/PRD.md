@@ -2391,7 +2391,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       turn share a merge key, so one undo reverts the turn; `max_tokens`, refusals and errors run no pending
       call and tell the user why.
 - [x] `FakeChatProvider` and `RecordedChatProvider` (JSON transcripts) so CI runs every assistant test without
-      keys or network; a socket and HTTP telemetry guard fails the assistant tests on any non-loopback
-      connection.
+      keys or network; a DNS and socket telemetry guard fails the assistant test during which a host was
+      looked up or a non-loopback connection opened.
 - [x] Providers are plugins: `IChatProviderFactory` per kind in an explicit `ChatProviderCatalog`, no assembly
       scanning and no reflection; nothing is sent until the user starts a request.
+- [x] Anthropic provider (#247): official Anthropic C# SDK, default `claude-opus-5-5`, streaming, adaptive
+      thinking with signed blocks echoed back, eager tool-input streaming, cache breakpoint after the stable
+      prefix, custom base URL, headers and model list, no ambient credentials, errors in plain words;
+      tested against recorded SSE fixtures.
