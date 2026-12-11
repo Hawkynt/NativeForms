@@ -5,6 +5,8 @@
     <RootNamespace>Hawkynt.NativeForms.Design.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- The LibraryImport generator needs it for the private bus of LibSecretStoreTests. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

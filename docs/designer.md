@@ -1104,6 +1104,38 @@ var provider = catalog.Create(settings, keys.Read);
   `ReplayHttpHandler`, an `HttpMessageHandler` that also records each request, so the request body,
   headers and URL are asserted without a network.
 
+## API keys and the OS secret store
+
+The assistant's provider keys live only in the operating system's secret store, never in the settings
+file, a project file or a log (#245). Settings keep an opaque id (`nf-key-` and 32 hex digits) in the
+key's place.
+
+| OS | Store | Entry |
+|---|---|---|
+| Windows | Credential Manager, encrypted by DPAPI (`CredWriteW`, `CredReadW`, `CredDeleteW`) | generic credential `NativeForms Designer/<id>` |
+| macOS | Keychain (`SecItemAdd`, `SecItemUpdate`, `SecItemCopyMatching`, `SecItemDelete`) | generic password, service `NativeForms Designer`, account `<id>` |
+| Linux | Secret Service through libsecret: GNOME Keyring, KeePassXC, KWallet | schema `org.hawkynt.NativeForms.Designer`, attribute `id`, default collection |
+
+```csharp
+var keys = new ApiKeyVault(SecretStores.ForCurrentPlatform(), SecretRedactor.Shared);
+var id = keys.Save(typedKey);          // the id goes into the settings, the key into the OS store
+var key = keys.Read(id);               // after a restart; null when the entry is gone
+```
+
+- **No fallback.** On Linux without a running Secret Service, saving throws `SecretStoreException`
+  with a message naming what to start (`gnome-keyring-daemon`, KeePassXC's Secret Service integration,
+  KWallet). Nothing is written to disk instead.
+- **Redaction.** `ApiKeyVault` registers every key it saves or reads with `SecretRedactor`. The
+  redactor masks those, and anything shaped like a key, as `[redacted]`: `sk-…` and `sk-ant-…`
+  tokens, `Authorization: Bearer …`, `x-api-key: …`, `api_key=…`. The designer's console output and
+  error output go through a `RedactingTextWriter`. It redacts per line, so a key written in pieces is
+  still masked.
+- **Tests.** Credential Manager and the Keychain are tested on their CI legs (`OsSecretStoreTests`).
+  `LibSecretStoreTests` starts a private D-Bus session bus with nothing on it and checks its GUID first,
+  so the desktop's own keyring is never touched. It tests the "no Secret Service" failure, then starts
+  `gnome-keyring-daemon` on that bus for the round trip. Set `NATIVEFORMS_TEST_KEYRING_DAEMON` to a
+  daemon that is not on `PATH`.
+
 ## Not yet
 
 The language services are not in the designer app yet: they attach to the code view of #204, which also

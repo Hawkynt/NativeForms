@@ -10,6 +10,14 @@ var commandLine = DesignerCommandLine.Parse(args);
 if (commandLine.ShowHelp || commandLine.Error is not null || commandLine.Smoke)
   ConsoleOutput.AttachToParent();
 
+// Everything the designer prints passes the secret redactor, so an API key never reaches a console or a log.
+Console.SetOut(new RedactingTextWriter(Console.Out, SecretRedactor.Shared));
+Console.SetError(new RedactingTextWriter(Console.Error, SecretRedactor.Shared));
+AppDomain.CurrentDomain.ProcessExit += (_, _) => {
+  Console.Out.Flush();
+  Console.Error.Flush();
+};
+
 if (commandLine.ShowHelp) {
   Console.WriteLine(DesignerCommandLine.Usage);
   return 0;

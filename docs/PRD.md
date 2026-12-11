@@ -2413,3 +2413,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       thinking with signed blocks echoed back, eager tool-input streaming, cache breakpoint after the stable
       prefix, custom base URL, headers and model list, no ambient credentials, errors in plain words;
       tested against recorded SSE fixtures.
+- [x] API keys only in the OS secret store (#245): `ISecretStore` with `WindowsCredentialStore`
+      (Credential Manager, `CredWriteW`/`CredReadW`, DPAPI by the OS), `MacKeychainStore` (Keychain,
+      `SecItemAdd`/`SecItemCopyMatching`) and `LibSecretStore` (Secret Service, `secret_password_storev_sync`);
+      `[LibraryImport]` only; no plain-text fallback.
+- [x] Settings refer to a key by an opaque id (`SecretIds`, `ApiKeyVault`); the key never reaches the
+      settings file.
+- [x] No Secret Service on Linux: saving fails with a message naming what to start, and nothing is written
+      to disk (tested on a private D-Bus session bus; the round trip with GNOME Keyring on the same bus).
+- [x] Redaction: `SecretRedactor` masks every saved or read key and key-shaped tokens (`sk-…`,
+      `Authorization: Bearer …`, `x-api-key: …`); the designer's console output goes through
+      `RedactingTextWriter`.
