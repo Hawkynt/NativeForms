@@ -854,6 +854,9 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `CodeTextBox` | `CodeTextBox()` |  |
+| `AutoCloseBrackets` | `bool AutoCloseBrackets { get; set; }` | Whether typing an opening character of `AutoClosingPairs` inserts its partner, typing the partner over it steps past, Backspace between an empty pair deletes both, and an opening character typed over a selection wraps it. Default `true`. |
+| `AutoClosingPairs` | `string AutoClosingPairs { get; set; }` | The pairs auto-closing knows, as consecutive opening/closing characters. Default `()[]{}""''`. |
+| `BracketPairs` | `string BracketPairs { get; set; }` | The bracket pairs matching and smart indentation know, as consecutive opening/closing characters. Default `()[]{}`; add `<>` for markup or generics. |
 | `CanRedo` | `bool CanRedo { get; }` | Whether there is an undone edit to redo. |
 | `CanUndo` | `bool CanUndo { get; }` | Whether there is an edit to undo. |
 | `CaretBounds` | `Rectangle CaretBounds { get; }` | The caret as a one-pixel-wide, line-high rectangle in client coordinates — its `Bottom` is where a completion or parameter-info popup goes. |
@@ -876,8 +879,10 @@ Inherits `OwnerDrawnControl`.
 | `GutterMarkers` | `IReadOnlyCollection<GutterMarker> GutterMarkers { get; }` | The gutter markers, in line order. |
 | `HighlightCurrentLine` | `bool HighlightCurrentLine { get; set; }` | Whether the caret's line is tinted. Defaults to `true`. |
 | `HoverSource` | `Func<HoverRequest, CancellationToken, ValueTask<string>> HoverSource { get; set; }` | An asynchronous provider of hover content for the character the pointer rests on, asked after `MouseHoverOffset` unless a handler took the hover. Its text shows above the tooltips of the markers there; moving the pointer cancels it. |
+| `IndentationStrategy` | `Func<TextSnapshot, int, string> IndentationStrategy { get; set; }` | A language service's indentation rule: given the text and the caret offset where Enter is pressed, the indentation for the new line, or `null` for the built-in rule. |
 | `Lines` | `IReadOnlyList<string> Lines { get; }` | The document lines. |
 | `Markers` | `IReadOnlyCollection<TextMarker> Markers { get; }` | The text markers, in start order. |
+| `MatchBrackets` | `bool MatchBrackets { get; set; }` | Whether the bracket beside the caret and its partner are highlighted (an unmatched one in red). Default `true`. |
 | `ReplaceText` | `string ReplaceText { get; set; }` | The find bar's replacement text. |
 | `RichCompletionProvider` | `Func<string, IReadOnlyList<CodeCompletionItem>> RichCompletionProvider { get; set; }` | Produces rich completion items (kind glyph, detail, documentation, insert text) for the identifier prefix before the caret, or `null` to fall back to `CompletionProvider`. Invoked like it; `null` entries are skipped. |
 | `SelectedText` | `string SelectedText { get; set; }` | The selected text, lines joined with '\n'. Assigning replaces the selection (or inserts at the caret when nothing is selected), leaves the caret after the new text and raises `TextChanged`. |
@@ -887,6 +892,7 @@ Inherits `OwnerDrawnControl`.
 | `ShowFolding` | `bool ShowFolding { get; set; }` | Whether code folding is on: a fold margin with expand/collapse glyphs right of the line numbers, sections from `FoldingRangesSource`, `FoldingProvider` or the built-in `FoldingStrategy`, Ctrl+M,M (toggle at the caret), Ctrl+M,O (collapse to definitions) and Ctrl+M,L (expand all, or collapse all when nothing is folded). Defaults to `false`. |
 | `ShowLineNumbers` | `bool ShowLineNumbers { get; set; }` | Whether the line-number gutter is drawn. Defaults to `true`. |
 | `ShowMarkerMargin` | `bool ShowMarkerMargin { get; set; }` | Whether the marker margin — the glyph column left of the line numbers — is always shown. It also shows, without this, while any `GutterMarkers` exist. Defaults to `false`. |
+| `SmartIndent` | `bool SmartIndent { get; set; }` | Whether Enter after an opening bracket indents one level (putting a closing bracket that followed the caret on its own line), and a closing bracket typed at the start of a line outdents it to its partner's line. Default `true`. |
 | `StatefulTokenizer` | `Func<string, int, ValueTuple<IReadOnlyList<CodeToken>, int>> StatefulTokenizer { get; set; }` | A tokenizer that carries state across lines — inside a multi-line comment or string, say. It gets a line and the state entering it (0 for the first line) and returns the line's spans and the state entering the next line. The states are cached per line and recomputed from an edited line down, so a repaint tokenizes only the visible lines. Takes precedence over `Tokenizer`. |
 | `TabWidth` | `int TabWidth { get; set; }` | The tab stop width in spaces. Tab inserts this many spaces. Defaults to 4. |
 | `TextVersion` | `int TextVersion { get; }` | The text version: incremented by every edit, so a provider's result can be matched to the text it was computed for. |
@@ -915,6 +921,7 @@ Inherits `OwnerDrawnControl`.
 | `GetGutterMarkers` | `IReadOnlyList<GutterMarker> GetGutterMarkers(int line)` | The gutter markers on `line`, in the order they were placed. |
 | `GetLineFromCharIndex` | `int GetLineFromCharIndex(int index)` | The zero-based line holding the character at `index`, clamped to the document. |
 | `GetMarkersAt` | `IReadOnlyList<TextMarker> GetMarkersAt(int offset)` | The markers whose range contains `offset` (start ≤ offset ≤ end), in start order. |
+| `GetMatchingBracketOffset` | `int GetMatchingBracketOffset()` | The offset of the bracket matching the one beside the caret (before it first), or -1. |
 | `GetPositionFromCharIndex` | `Point GetPositionFromCharIndex(int index)` | The client-coordinate top-left of the character cell at `index` (clamped to the document), following the gutter and the vertical scroll; a line above the view yields a negative Y. Pass it to `PointToScreen` to place a popup. |
 | `HideFindBar` | `void HideFindBar()` | Closes the find bar, drops its highlights and returns the focus to the text. |
 | `HideToolTip` | `void HideToolTip()` | Closes the hover tooltip, if one is up. |

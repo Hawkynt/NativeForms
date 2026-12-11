@@ -1007,6 +1007,11 @@ strategy (may differ per platform; note exceptions inline).
         all as one undo step with `$1` substitution; matches highlighted as markers with `3 of 17`; an
         invalid pattern shows the parser's message; `Find`/`FindNext`/`Replace`/`ReplaceAll`/
         `SelectAllMatches` for hosts with their own UI; bar texts in `Strings`
+  - [x] Bracket matching, auto-closing pairs and smart indentation (#192): the bracket beside the caret
+        and its partner boxed (unmatched in red; `BracketPairs` configurable, strings and comments skipped
+        by token kind), Ctrl+] jumps; `AutoClosingPairs` with type-over, Backspace deleting an empty pair
+        and wrapping a selection, quotes not paired inside strings or after a word; Enter after `{`
+        indents and moves `}` down, a typed `}` outdents, `IndentationStrategy` overrides
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls
