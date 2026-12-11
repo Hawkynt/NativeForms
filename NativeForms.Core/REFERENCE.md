@@ -4109,6 +4109,7 @@ Inherits `Control`.
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Forces this control onto a real platform widget (`true`) or onto the owner-drawn painter (`false`); `null` — the default — follows `PreferNativeWidgets`. Controls that have no platform counterpart ignore it entirely (PRD §12). |
 | `Theme` | `protected ITheme Theme { get; }` | The theme to paint with — `Theme` when the application supplies one, else the backend's native theme; the fallback until the control is realized. |
+| `DrawTo` | `void DrawTo(IGraphics graphics)` | Paints the control into any `IGraphics` with its top-left corner at the origin, as it paints on screen and clipped to its size: an export to an off-screen `IBitmapSurface`, a print preview or a designer thumbnail (the counterpart of Windows Forms' `DrawToBitmap`). Children are not painted; draw each at its own location. It works on an unrealized control, which paints in the default theme until it is realized. |
 | `Invalidate` | `override void Invalidate()` | Requests a full repaint of the canvas surface. |
 | `Invalidate` | `override void Invalidate(Rectangle region)` | Requests a repaint of a sub-region of the canvas surface. |
 | `OnMouseDown` | `protected virtual void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |

@@ -269,6 +269,25 @@ public abstract class OwnerDrawnControl : Control {
     this.Invalidate();
   }
 
+  /// <summary>
+  /// Paints the control into any <see cref="IGraphics"/> with its top-left corner at the origin, as it
+  /// paints on screen and clipped to its size: an export to an off-screen <c>IBitmapSurface</c>, a print
+  /// preview or a designer thumbnail (the counterpart of Windows Forms' <c>DrawToBitmap</c>). Children
+  /// are not painted; draw each at its own location. It works on an unrealized control, which paints in
+  /// the default theme until it is realized.
+  /// </summary>
+  /// <param name="graphics">Where to paint.</param>
+  public void DrawTo(IGraphics graphics) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    var bounds = new Rectangle(0, 0, this.Width, this.Height);
+    graphics.PushClip(bounds);
+    try {
+      this.OnPaint(new PaintEventArgs(graphics, bounds));
+    } finally {
+      graphics.PopClip();
+    }
+  }
+
   /// <summary>Paints the control. Override to draw through <see cref="PaintEventArgs.Graphics"/>.</summary>
   protected virtual void OnPaint(PaintEventArgs e) { }
 
