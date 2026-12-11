@@ -246,10 +246,15 @@ public partial class CodeTextBox {
 
   // --- Edits -----------------------------------------------------------------------------------
 
+  /// <summary>Whether anything holds offsets that edits must move — so an editor without markers or
+  /// semantic ranges skips the offset arithmetic.</summary>
+  private bool TracksOffsets => _markerState is not null || _asyncState?.SemanticRanges is not null;
+
   /// <summary>Moves the markers for an edit that replaced <paramref name="removed"/> characters at
   /// <paramref name="offset"/> with <paramref name="inserted"/>, dropping the
   /// <see cref="TextMarkerTrackingMode.Remove"/> ones whose text went entirely.</summary>
   private void UpdateMarkers(int offset, int removed, int inserted) {
+    _asyncState?.SemanticRanges?.UpdateOffsets(offset, removed, inserted);
     if (_markerState is not { } state)
       return;
 
@@ -442,7 +447,7 @@ public partial class CodeTextBox {
   /// <summary>Restarts the hover delay as the pointer moves over the editor; a shown tip closes once
   /// the pointer drifts away from where it opened.</summary>
   private void TrackHover(Point point) {
-    if (_markerState is null && _mouseHoverOffset is null)
+    if (_markerState is null && _mouseHoverOffset is null && this.HoverSource is null)
       return;
 
     var state = this.Markers_;
@@ -454,6 +459,7 @@ public partial class CodeTextBox {
 
     state.Hovering = true;
     state.HoverPoint = point;
+    this.CancelHoverRequest();
     if (state.TipShown || this.Backend is not { } backend)
       return;
 
@@ -473,6 +479,7 @@ public partial class CodeTextBox {
       return;
 
     state.HoverTimer?.Stop();
+    this.CancelHoverRequest();
     if (left)
       state.Hovering = false;
 
@@ -511,17 +518,24 @@ public partial class CodeTextBox {
         if (offset < marker.EndOffset || marker.Length == 0)
           hits.Add(marker);
 
-    this.ShowJoinedTips(hits, static m => m.ToolTipText);
+    var tips = JoinTips(hits, static m => m.ToolTipText);
+    if (!this.RequestHover(offset, point, tips) && tips is not null)
+      this.ShowToolTip(tips);
   }
 
   private void ShowJoinedTips<T>(IReadOnlyList<T> markers, Func<T, string?> tipOf) {
+    if (JoinTips(markers, tipOf) is { } tips)
+      this.ShowToolTip(tips);
+  }
+
+  /// <summary>The distinct tooltips of some markers, one per line, or <see langword="null"/> when none has one.</summary>
+  private static string? JoinTips<T>(IReadOnlyList<T> markers, Func<T, string?> tipOf) {
     var tips = new List<string>();
     foreach (var marker in markers)
       if (tipOf(marker) is { Length: > 0 } tip && !tips.Contains(tip))
         tips.Add(tip);
 
-    if (tips.Count > 0)
-      this.ShowToolTip(string.Join('\n', tips));
+    return tips.Count == 0 ? null : string.Join('\n', tips);
   }
 
   /// <summary>The offset of the character cell under a client point — <see langword="false"/> past
@@ -546,6 +560,7 @@ public partial class CodeTextBox {
   /// <inheritdoc/>
   private protected override void OnUnrealized() {
     base.OnUnrealized();
+    this.DisposeAsyncState();
     if (_markerState is not { } state)
       return;
 
