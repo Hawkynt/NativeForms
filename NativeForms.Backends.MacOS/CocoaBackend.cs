@@ -581,6 +581,8 @@ public sealed class CocoaBackend : IPlatformBackend {
       while (_posted.TryDequeue(out var action))
         action();
 
+      CocoaWindowPeer.PollGestures();
+
       var next = CocoaRuntime.SendEvent(app, nextEvent, unchecked((nint)ulong.MaxValue), distantPast, mode, true);
       if (next == 0) {
         // Nothing waiting: yield rather than spin, so an idle application is not a busy one.
@@ -663,9 +665,15 @@ public sealed class CocoaBackend : IPlatformBackend {
   /// now: a modal session dispatches its own events, so <see cref="RunModal"/> has to make the same
   /// offer or a dialog becomes a place where popups do not close.
   /// </para>
+  /// <para>
+  /// A window being moved by the user looks first, without consuming anything: the left mouse-up is
+  /// what ends its move (#162).
+  /// </para>
   /// </remarks>
-  private static bool Intercept(nint theEvent)
-      => CocoaPopupPeer.Intercept(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent);
+  private static bool Intercept(nint theEvent) {
+    CocoaWindowPeer.ObserveEvent(theEvent);
+    return CocoaPopupPeer.Intercept(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent);
+  }
 
   private volatile bool _running;
 
@@ -701,7 +709,7 @@ public sealed class CocoaBackend : IPlatformBackend {
   /// </para>
   /// <para>
   /// Three things end it, and the first is the one that matters: the window is gone. A dialog closed
-  /// with its own close box tells the toolkit nothing — there is no window delegate on this backend —
+  /// with its own close box tells the toolkit nothing — the window delegate does not answer <c>windowShouldClose:</c> —
   /// so the flag the peer sets when the core closes it cannot be the only exit, or a user dismissing
   /// a dialog by its red button would hang the application. <c>isVisible</c> is asked as well, which
   /// covers both. Quitting ends it too, so a session cannot outlive the application that owns it.
@@ -751,6 +759,7 @@ public sealed class CocoaBackend : IPlatformBackend {
         while (_posted.TryDequeue(out var action))
           action();
 
+        CocoaWindowPeer.PollGestures();
         System.Threading.Thread.Sleep(5); // the session returns at once when the queue is empty
       }
     } finally {

@@ -190,15 +190,7 @@ internal static unsafe class GtkFileDragSource {
   }
 
   /// <summary>Whether <paramref name="window"/> lives on an X11 display (its display's type is <c>GdkX11Display</c>).</summary>
-  private static bool IsX11(nint window) {
-    var display = NativeMethods.gdk_window_get_display(window);
-    if (display == 0)
-      return false;
-
-    // G_OBJECT_TYPE_NAME: the instance's class pointer comes first, and the class starts with its GType.
-    var type = *(nuint*)*(nint*)display;
-    return Marshal.PtrToStringUTF8(NativeMethods.g_type_name(type)) == "GdkX11Display";
-  }
+  private static bool IsX11(nint window) => GtkBackend.IsX11Display(NativeMethods.gdk_window_get_display(window));
 
   /// <summary>The GDK action mask for toolkit effects.</summary>
   internal static int ToActions(DragDropEffects effects) {

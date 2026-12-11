@@ -41,6 +41,28 @@ public sealed partial class GtkBackend : IPlatformBackend {
     }
   }
 
+  /// <summary>
+  /// Whether GTK runs on an X11 display rather than, say, a Wayland compositor. GDK picks Wayland whenever
+  /// <c>WAYLAND_DISPLAY</c> is set, whatever <c>DISPLAY</c> says, and a Wayland compositor neither reports
+  /// nor honours a top-level window's position.
+  /// </summary>
+  internal static bool IsX11 {
+    get {
+      EnsureInitialized();
+      return IsX11Display(NativeMethods.gdk_display_get_default());
+    }
+  }
+
+  /// <summary>Whether <paramref name="display"/> is an X11 display (its type is <c>GdkX11Display</c>).</summary>
+  internal static unsafe bool IsX11Display(nint display) {
+    if (display == 0)
+      return false;
+
+    // G_OBJECT_TYPE_NAME: the instance's class pointer comes first, and the class starts with its GType.
+    var type = *(nuint*)*(nint*)display;
+    return Marshal.PtrToStringUTF8(NativeMethods.g_type_name(type)) == "GdkX11Display";
+  }
+
   private static nint _measureContext;
 
   /// <summary>

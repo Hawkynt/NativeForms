@@ -6,7 +6,8 @@ namespace Hawkynt.NativeForms.Tests;
 /// <summary>
 /// Moving panes between the panel and floating windows with the mouse: a floating window dragged over the
 /// panel raises the dock guides and docks where it is released on one (#59); a pane dragged out of the
-/// panel tears off into a floating window at the drop point (#58).
+/// panel tears off into a floating window (#58) that follows the rest of the drag, so the same drag can
+/// drop it back onto the panel (#162).
 /// </summary>
 [TestFixture]
 [NonParallelizable]
@@ -271,6 +272,144 @@ internal sealed class DockPanelFloatDragTests {
 
       Assert.That(tool.DockState, Is.EqualTo(DockState.Docked));
       Assert.That(scene.Dock.FloatingWindowCount, Is.Zero);
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  // --- #162: the torn-off window follows the drag ------------------------------------------------
+
+  private static Point FloatLocationAt(Scene scene, Point clientPoint) {
+    var screen = scene.Dock.PointToScreen(clientPoint);
+    return new(screen.X - DockPanel.TearOffGrab.Width, screen.Y - DockPanel.TearOffGrab.Height);
+  }
+
+  [Test]
+  public void Given_a_caption_drag_when_it_leaves_the_panel_then_the_pane_floats_at_once_under_the_pointer_and_the_drag_goes_on() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      DragCaption(scene, tool, new(-40, 200), release: false);
+
+      Assert.Multiple(() => {
+        Assert.That(tool.DockState, Is.EqualTo(DockState.Floating));
+        Assert.That(scene.Dock.FloatingWindowCount, Is.EqualTo(1));
+        Assert.That(((Form)tool.Parent!).Location, Is.EqualTo(FloatLocationAt(scene, new(-40, 200))));
+        Assert.That(OverlayShown(scene.Dock), Is.True, "the button is still held");
+      });
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Given_a_torn_off_pane_when_the_drag_moves_on_then_its_window_follows_the_pointer() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      DragCaption(scene, tool, new(-40, 200), release: false);
+      var window = (Form)tool.Parent!;
+
+      scene.Canvas.RaiseMouseMove(-120, 260);
+      var first = window.Location;
+      scene.Canvas.RaiseMouseMove(300, 450);
+
+      Assert.Multiple(() => {
+        Assert.That(first, Is.EqualTo(FloatLocationAt(scene, new(-120, 260))));
+        Assert.That(window.Location, Is.EqualTo(FloatLocationAt(scene, new(300, 450))));
+        Assert.That(scene.Dock.FloatingWindowCount, Is.EqualTo(1), "one window, carried, not one per move");
+      });
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Given_a_torn_off_pane_when_the_same_drag_ends_over_the_document_well_centre_then_it_docks_there() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      DragCaption(scene, tool, new(-40, 200), release: false);
+      var window = (Form)tool.Parent!;
+      var centre = Center(scene.Dock.GroupOf(doc)!.Bounds);
+
+      scene.Canvas.RaiseMouseMove(centre.X, centre.Y);
+      Assert.That(window.Location, Is.EqualTo(FloatLocationAt(scene, centre)), "it follows over the panel too");
+      scene.Canvas.RaiseMouseUp(centre.X, centre.Y);
+
+      Assert.Multiple(() => {
+        Assert.That(tool.DockState, Is.EqualTo(DockState.Document));
+        Assert.That(scene.Dock.GroupOf(tool), Is.SameAs(scene.Dock.GroupOf(doc)));
+        Assert.That(scene.Dock.FloatingWindowCount, Is.Zero);
+        Assert.That(OverlayShown(scene.Dock), Is.False);
+      });
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Given_a_torn_off_pane_when_the_drag_ends_outside_then_it_stays_floating_where_it_was_released() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      DragCaption(scene, tool, new(-40, 200), release: false);
+      var window = (Form)tool.Parent!;
+      scene.Canvas.RaiseMouseMove(-200, -60);
+      scene.Canvas.RaiseMouseUp(-200, -60);
+
+      Assert.Multiple(() => {
+        Assert.That(tool.DockState, Is.EqualTo(DockState.Floating));
+        Assert.That(tool.Parent, Is.SameAs(window), "the window that was carried is the one left floating");
+        Assert.That(window.Location, Is.EqualTo(FloatLocationAt(scene, new(-200, -60))));
+        Assert.That(OverlayShown(scene.Dock), Is.False);
+      });
+
+      // The drag is over: a later move of the panel's pointer no longer moves the window.
+      scene.Canvas.RaiseMouseMove(-10, -10);
+      Assert.That(window.Location, Is.EqualTo(FloatLocationAt(scene, new(-200, -60))));
+    }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
+  }
+
+  [Test]
+  public void Given_a_torn_off_document_when_escape_is_pressed_then_it_returns_to_the_document_well() {
+    var a = Pane("a");
+    var b = Pane("b");
+    InLoop(scene => {
+      var tab = scene.Dock.TabBounds(a)!.Value;
+      scene.Canvas.RaiseMouseDown(tab.X + 4, tab.Y + (tab.Height / 2));
+      scene.Canvas.RaiseMouseMove(-50, -50);
+      Assert.That(a.DockState, Is.EqualTo(DockState.Floating));
+
+      scene.Canvas.RaiseKeyDown(Keys.Escape);
+      scene.Canvas.RaiseMouseUp(-50, -50);
+
+      Assert.Multiple(() => {
+        Assert.That(a.DockState, Is.EqualTo(DockState.Document));
+        Assert.That(scene.Dock.GroupOf(a), Is.SameAs(scene.Dock.GroupOf(b)));
+        Assert.That(scene.Dock.FloatingWindowCount, Is.Zero);
+        Assert.That(OverlayShown(scene.Dock), Is.False);
+      });
+    }, (a, DockState.Document, DockEdge.Left), (b, DockState.Document, DockEdge.Left));
+  }
+
+  [Test]
+  public void Given_a_torn_off_pane_when_its_own_window_reports_a_move_size_gesture_then_the_panel_drag_is_not_disturbed() {
+    var doc = Pane("doc");
+    var tool = Pane("tool");
+    InLoop(scene => {
+      DragCaption(scene, tool, new(-40, 200), release: false);
+      var window = (Form)tool.Parent!;
+      var peer = (HeadlessWindowPeer)window.WindowPeer!;
+      var centre = Center(scene.Dock.GroupOf(doc)!.Bounds);
+
+      // A backend that mistakes the carry's programmatic moves for the user's (the GTK heuristic's grace
+      // can run out) must not let the float-window path finish the panel's drag.
+      peer.FireMoveSizeStarted();
+      scene.Backend.CursorPosition = scene.Dock.PointToScreen(centre);
+      peer.FireBoundsChanged(window.Bounds with { X = window.Left + 5 });
+      peer.FireMoveSizeEnded();
+
+      Assert.Multiple(() => {
+        Assert.That(tool.DockState, Is.EqualTo(DockState.Floating));
+        Assert.That(OverlayShown(scene.Dock), Is.True);
+      });
+
+      scene.Canvas.RaiseMouseMove(centre.X, centre.Y);
+      scene.Canvas.RaiseMouseUp(centre.X, centre.Y);
+      Assert.That(tool.DockState, Is.EqualTo(DockState.Document));
     }, (doc, DockState.Document, DockEdge.Left), (tool, DockState.Docked, DockEdge.Right));
   }
 

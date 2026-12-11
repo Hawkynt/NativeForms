@@ -13,7 +13,9 @@ namespace Hawkynt.NativeForms.Tests;
 /// The CI display has no window manager, so the test plays its part: it holds the button through the peer's
 /// probe seam and moves the window with <c>gtk_window_move</c> on the native handle — not through
 /// <see cref="Control.Location"/>, which the peer would attribute to the application. The pointer is not
-/// moved: the main window is placed so the guide sits under it. Without a display it reports itself ignored.
+/// moved: the main window is placed so the guide sits under it. Without a display, or when GDK picks a Wayland
+/// compositor (<c>WAYLAND_DISPLAY</c> set, as in a desktop session), it reports itself ignored: run it as
+/// <c>env -u WAYLAND_DISPLAY xvfb-run -a dotnet test ...</c>.
 /// </summary>
 [TestFixture]
 [NonParallelizable]
@@ -31,6 +33,9 @@ public sealed class GtkDockFloatDragTests {
       Assert.Ignore("No DISPLAY: this needs a real GTK display.");
 
     var backend = new GtkBackend();
+    if (!GtkBackend.IsX11)
+      Assert.Ignore("GDK is not on X11 (WAYLAND_DISPLAY is set): a Wayland compositor neither reports nor honours window positions.");
+
     BackendRegistry.Register(backend);
     GtkWindowPeer.PrimaryButtonProbe = static () => _held;
     _held = false;
