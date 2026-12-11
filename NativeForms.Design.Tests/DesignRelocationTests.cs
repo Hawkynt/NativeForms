@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Design.Tests;
 [TestFixture]
 internal sealed class DesignRelocationTests {
   /// <summary>A form with a component, a foreign statement, a helper method, a plain field and a customized Dispose.</summary>
-  private const string Mixed = """
+  private static readonly string Mixed = Samples.ToLf("""
     using System;
     using Hawkynt.NativeForms;
 
@@ -55,9 +55,9 @@ internal sealed class DesignRelocationTests {
     }
 
     static class Strings { public const string Ok = "OK"; }
-    """;
+    """);
 
-  private const string MixedCode = """
+  private static readonly string MixedCode = Samples.ToLf("""
     namespace Sample;
 
     public partial class MainForm : Form
@@ -67,12 +67,14 @@ internal sealed class DesignRelocationTests {
             InitializeComponent();
         }
     }
-    """;
+    """);
 
   /// <summary>The WinForms-style designer file with only designer members and a standard Dispose.</summary>
-  private static string Standard => Samples.ToLf(Samples.WinForms);
+  private static readonly string Standard = Samples.ToLf(Samples.WinForms);
 
-  private static DesignRelocationResult Relocate(string designer, string? code = MixedCode, string rootType = "Form")
+  private static DesignRelocationResult Relocate(string designer) => Relocate(designer, MixedCode);
+
+  private static DesignRelocationResult Relocate(string designer, string? code, string rootType = "Form")
     => DesignRelocation.Relocate(designer, code, rootType);
 
   private static IEnumerable<DesignRelocationEntry> Kept(DesignRelocationResult r) => r.Entries.Where(e => e.Kind == DesignRelocationKind.Kept);
@@ -101,7 +103,7 @@ internal sealed class DesignRelocationTests {
   [TestCase("if (disposing && this.components is not null) { this.components.Dispose(); }\nbase.Dispose(disposing);")]
   [TestCase("if (disposing)\n{\n    components?.Dispose(); // the container\n}\nbase.Dispose(disposing);")]
   public void Given_AStandardDispose_When_Relocated_Then_ItStays(string body) {
-    var designer = $$"""
+    var designer = Samples.ToLf($$"""
       partial class F
       {
           private System.ComponentModel.IContainer components = null;
@@ -113,7 +115,7 @@ internal sealed class DesignRelocationTests {
           {
           }
       }
-      """;
+      """);
 
     Assert.That(Relocate(designer, null).HasMoves, Is.False);
   }
@@ -140,7 +142,7 @@ internal sealed class DesignRelocationTests {
 
     Assert.Multiple(() => {
       Assert.That(result.DesignerText, Does.Not.Contain("Dispose"));
-      Assert.That(result.CodeBehind, Does.Contain("""
+      Assert.That(result.CodeBehind, Does.Contain(Samples.ToLf("""
             /// <summary>Releases the cache too.</summary>
             protected void Dispose(bool disposing)
             {
@@ -148,14 +150,14 @@ internal sealed class DesignRelocationTests {
                     _count = 0;
             }
 
-        """));
+        """)));
       Assert.That(result.Entries.Single(e => e.Kind == DesignRelocationKind.Dispose).What, Is.EqualTo("Dispose(bool)"));
     });
   }
 
   [Test]
   public void Given_OnlyACustomizedDispose_When_Relocated_Then_OnlyItMovesAndTheRestIsByteIdentical() {
-    const string designer = """
+    var designer = Samples.ToLf("""
       partial class F
       {
           protected override void Dispose(bool disposing)
@@ -169,12 +171,12 @@ internal sealed class DesignRelocationTests {
               this.Text = "F";
           }
       }
-      """;
+      """);
 
     var result = Relocate(designer, null);
 
     Assert.Multiple(() => {
-      Assert.That(result.DesignerText, Is.EqualTo("""
+      Assert.That(result.DesignerText, Is.EqualTo(Samples.ToLf("""
         partial class F
         {
             private void InitializeComponent()
@@ -182,7 +184,7 @@ internal sealed class DesignRelocationTests {
                 this.Text = "F";
             }
         }
-        """));
+        """)));
       Assert.That(result.Entries.Select(e => e.Kind), Is.EqualTo(new[] { DesignRelocationKind.Dispose }));
     });
   }
@@ -198,7 +200,7 @@ internal sealed class DesignRelocationTests {
 
   [Test]
   public void Given_EveryKindOfForeignMember_When_Relocated_Then_EachMovesAndIsReported() {
-    const string designer = """
+    var designer = Samples.ToLf("""
       partial class F
       {
           private void InitializeComponent()
@@ -214,7 +216,7 @@ internal sealed class DesignRelocationTests {
           ~F() { }
           private Button notCreated;
       }
-      """;
+      """);
 
     var result = Relocate(designer, null);
 
@@ -222,20 +224,20 @@ internal sealed class DesignRelocationTests {
       Assert.That(result.Entries.Where(e => e.Kind == DesignRelocationKind.Member).Select(e => e.What), Is.EqualTo(new[] {
         "constructor F(int)", "property Title", "event Changed", "type Nested", "delegate D", "indexer", "finalizer ~F()", "field notCreated",
       }));
-      Assert.That(result.DesignerText, Is.EqualTo("""
+      Assert.That(result.DesignerText, Is.EqualTo(Samples.ToLf("""
         partial class F
         {
             private void InitializeComponent()
             {
             }
         }
-        """));
+        """)));
     });
   }
 
   [Test]
   public void Given_ARegionOfForeignMembers_When_Relocated_Then_TheRegionMovesWhole() {
-    const string designer = """
+    var designer = Samples.ToLf("""
       partial class F
       {
           #region Designer
@@ -249,12 +251,12 @@ internal sealed class DesignRelocationTests {
           private void B() { }
           #endregion
       }
-      """;
+      """);
 
     var result = Relocate(designer, null);
 
     Assert.Multiple(() => {
-      Assert.That(result.DesignerText, Is.EqualTo("""
+      Assert.That(result.DesignerText, Is.EqualTo(Samples.ToLf("""
         partial class F
         {
             #region Designer
@@ -263,14 +265,14 @@ internal sealed class DesignRelocationTests {
             }
             #endregion
         }
-        """));
+        """)));
       Assert.That(result.CodeBehind, Does.Contain("    #region Helpers\n    private void A() { }\n    private void B() { }\n    #endregion\n"));
     });
   }
 
   [Test]
   public void Given_AMemberInARegionWithKeptMembers_When_Relocated_Then_TheDirectivesStay() {
-    const string designer = """
+    var designer = Samples.ToLf("""
       partial class F
       {
           #region Windows Form Designer generated code
@@ -281,12 +283,12 @@ internal sealed class DesignRelocationTests {
           }
           #endregion
       }
-      """;
+      """);
 
     var result = Relocate(designer, null);
 
     Assert.Multiple(() => {
-      Assert.That(result.DesignerText, Is.EqualTo("""
+      Assert.That(result.DesignerText, Is.EqualTo(Samples.ToLf("""
         partial class F
         {
             #region Windows Form Designer generated code
@@ -295,7 +297,7 @@ internal sealed class DesignRelocationTests {
             }
             #endregion
         }
-        """));
+        """)));
       Assert.That(result.CodeBehind, Does.Not.Contain("#region"));
     });
   }
@@ -318,20 +320,20 @@ internal sealed class DesignRelocationTests {
       Assert.That(result.DesignerText, Does.Not.Contain("LoadSettings();"));
       Assert.That(result.DesignerText, Does.Contain("this.button1.Tag = Strings.Ok;"));
       Assert.That(result.DesignerText, Does.Contain("        this.ResumeLayout(false);\n        this.OnComponentsInitialized();\n    }\n\n    partial void OnComponentsInitialized();\n"));
-      Assert.That(result.CodeBehind, Does.Contain("""
+      Assert.That(result.CodeBehind, Does.Contain(Samples.ToLf("""
             partial void OnComponentsInitialized()
             {
                 // read the settings first
                 LoadSettings(); // keep me
             }
 
-        """));
+        """)));
     });
   }
 
   [Test]
   public void Given_SeveralForeignStatements_When_Relocated_Then_TheyKeepTheirOrder() {
-    const string designer = """
+    var designer = Samples.ToLf("""
       partial class F
       {
           private void InitializeComponent()
@@ -344,7 +346,7 @@ internal sealed class DesignRelocationTests {
 
           private int _value;
       }
-      """;
+      """);
 
     var result = Relocate(designer, "partial class F { }");
     var code = result.CodeBehind!;
@@ -359,7 +361,7 @@ internal sealed class DesignRelocationTests {
 
   [Test]
   public void Given_AnExistingOnComponentsInitialized_When_MoreStatementsMove_Then_TheyAreAppendedToIt() {
-    const string designer = """
+    var designer = Samples.ToLf("""
       partial class F
       {
           private void InitializeComponent()
@@ -370,8 +372,8 @@ internal sealed class DesignRelocationTests {
 
           partial void OnComponentsInitialized();
       }
-      """;
-    const string code = """
+      """);
+    var code = Samples.ToLf("""
       partial class F
       {
           partial void OnComponentsInitialized()
@@ -379,7 +381,7 @@ internal sealed class DesignRelocationTests {
               First();
           }
       }
-      """;
+      """);
 
     var result = Relocate(designer, code);
 
@@ -407,7 +409,7 @@ internal sealed class DesignRelocationTests {
 
   [Test]
   public void Given_AStatementSharingALocalWithAKeptOne_When_Relocated_Then_BothStay() {
-    const string designer = """
+    var designer = Samples.ToLf("""
       partial class F
       {
           private void InitializeComponent()
@@ -420,7 +422,7 @@ internal sealed class DesignRelocationTests {
 
           private Button b;
       }
-      """;
+      """);
 
     var result = Relocate(designer, null);
 
@@ -466,7 +468,7 @@ internal sealed class DesignRelocationTests {
 
   [Test]
   public void Given_AGenericFormWithoutAPartInTheCodeBehind_When_Relocated_Then_APartWithTheIdenticalHeaderIsCreatedAndItCompiles() {
-    const string designer = """
+    var designer = Samples.ToLf("""
       using Hawkynt.NativeForms;
 
       namespace Sample
@@ -490,15 +492,15 @@ internal sealed class DesignRelocationTests {
               }
           }
       }
-      """;
-    const string code = """
+      """);
+    var code = Samples.ToLf("""
       namespace Sample
       {
           public partial class Outer
           {
           }
       }
-      """;
+      """);
 
     var result = Relocate(designer, code);
 
