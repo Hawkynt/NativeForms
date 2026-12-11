@@ -2309,6 +2309,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       constructor initializers, indexers, attributes, generic type arguments; overloads filtered by the
       argument position, the best fit chosen by argument types, the current parameter by position or name;
       XML summaries per overload and parameter.
+- [x] Quick info on hover (#209) from Roslyn's `QuickInfoService`: the classified signature in the
+      highlighting's colours, then documentation, returns, exceptions, type parameters and nullability.
 - [ ] Static symbols drawn bold (Could; `CodeToken` carries a colour only, a font style needs the editor's
       paint path to take one).
 
