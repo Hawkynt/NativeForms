@@ -5,6 +5,7 @@ using Hawkynt.NativeForms.Backends.Gtk;
 using Hawkynt.NativeForms.Backends.MacOS;
 using Hawkynt.NativeForms.Backends.Windows;
 using Hawkynt.NativeForms.Demo;
+using Hawkynt.NativeForms.Drawing;
 
 // Started before any work so --measure-startup reports the whole cold path: backend registration,
 // the gallery's construction, its realization and the first window being shown.
@@ -29,6 +30,21 @@ if (Array.IndexOf(args, "--classic") >= 0 && OperatingSystem.IsWindows())
 BackendRegistry.Register(new Win32Backend());
 BackendRegistry.Register(new GtkBackend());
 BackendRegistry.Register(new CocoaBackend());
+
+// --theme FILE paints the gallery with a *.nftheme theme resource; --follow-theme LIGHT DARK follows
+// the desktop's light/dark setting with two of them (docs/controls/application.md#theme-resources).
+var themeIndex = Array.IndexOf(args, "--theme");
+if (themeIndex >= 0 && themeIndex + 1 < args.Length) {
+  using var themeStream = File.OpenRead(args[themeIndex + 1]);
+  Application.Theme = ThemeResource.Load(themeStream);
+}
+
+var followIndex = Array.IndexOf(args, "--follow-theme");
+if (followIndex >= 0 && followIndex + 2 < args.Length) {
+  using var lightStream = File.OpenRead(args[followIndex + 1]);
+  using var darkStream = File.OpenRead(args[followIndex + 2]);
+  Application.FollowSystemTheme(ThemeResource.Read(lightStream), ThemeResource.Read(darkStream));
+}
 
 var shooting = Array.IndexOf(args, "--shoot") >= 0;
 var shootFailures = 0;

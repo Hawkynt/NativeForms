@@ -1,0 +1,11 @@
+{
+  "format": "nftheme",
+  "version": 1,
+  "name": "Harbour (light)",
+  "basedOn": "light",
+  "colors": {
+    "accent": "#0062B8",
+    "selectionBackground": "#0062B8"
+  },
+  "metrics": { "buttonCornerRadius": 4 }
+}

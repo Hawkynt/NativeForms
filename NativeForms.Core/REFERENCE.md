@@ -162,11 +162,15 @@ Entry point for a NativeForms UI. Selects a backend, realizes the main form's co
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `IsFollowingSystemTheme` | `static bool IsFollowingSystemTheme { get; }` | Whether `Theme` follows the desktop: set by `FollowSystemTheme`, cleared by `StopFollowingSystemTheme` or any assignment to `Theme`. |
 | `PreferNativeWidgets` | `static bool PreferNativeWidgets { get; set; }` | Whether controls that have a faithful platform counterpart realize onto a **real native widget** instead of the owner-drawn surface, when their configured properties stay inside what that widget supports (PRD §12). Defaults to `true`. |
 | `Theme` | `static ITheme Theme { get; set; }` | The application's own theme, or `null` (the default) to paint with the backend's native one. Owner-drawn controls read it in place of `Theme`, so an application can supply, for example, dark chrome on a light desktop without wrapping the backend. |
 | `Exit` | `static void Exit()` | Requests the running message loop to exit. |
+| `FollowSystemTheme` | `static void FollowSystemTheme(ITheme light, ITheme dark)` | Makes `Theme` follow the desktop with two fixed themes; see `FollowSystemTheme`. |
+| `FollowSystemTheme` | `static void FollowSystemTheme(ThemeResource light, ThemeResource dark)` | Makes `Theme` follow the desktop: `light` while the desktop runs a light theme, `dark` while it runs a dark one, switched without a restart when the desktop changes. A high-contrast desktop always wins: while one is active the application paints with the desktop's own theme (`Theme` is `null`). |
 | `Run` | `static void Run(Form mainForm)` | Shows `mainForm` and runs the message loop until it closes, choosing the backend registered for the current platform. |
 | `Run` | `static void Run(Form mainForm, IPlatformBackend backend)` | Shows `mainForm` and runs the message loop on an explicit backend. The calling thread becomes the UI thread: its id anchors `InvokeRequired`, and a `NativeFormsSynchronizationContext` is installed on it for the duration of the loop so `await` continuations resume on the loop. |
+| `StopFollowingSystemTheme` | `static void StopFollowingSystemTheme()` | Stops following the desktop; `Theme` keeps its current value. |
 | `ThemeChanged` | `static event EventHandler ThemeChanged` | Raised after every assignment to `Theme`; realized controls listen to it to adopt the new value. |
 
 #### `Appointment`
@@ -5878,7 +5882,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeResource`](#themeresource)
 
 #### `AnimatedImage`
 
@@ -5913,6 +5917,35 @@ Alignment of content within a rectangle — the nine anchor points, matching the
 | `BottomLeft` | `6` | Bottom edge, left aligned. |
 | `BottomCenter` | `7` | Bottom edge, centered horizontally. |
 | `BottomRight` | `8` | Bottom edge, right aligned. |
+
+#### `DarkTheme`
+
+A neutral dark-mode theme, the dark counterpart of `DefaultTheme`: the base a theme resource names with `"basedOn": "dark"`. Values approximate the Fluent dark palette.
+
+Implements `ITheme`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DarkTheme` | `DarkTheme()` |  |
+| `Accent` | `Color Accent { get; }` | The system accent color (focus, checkmarks, selection tint). |
+| `Border` | `Color Border { get; }` | Border/separator color. |
+| `ButtonCornerRadius` | `int ButtonCornerRadius { get; }` | The corner radius the desktop rounds a push button to, in logical pixels; 0 for square corners. |
+| `ControlBackground` | `Color ControlBackground { get; }` | Background of a control surface (panels, buttons at rest). |
+| `ControlText` | `Color ControlText { get; }` | Primary text color on a control. |
+| `DefaultFont` | `Font DefaultFont { get; }` | The default UI font. |
+| `DisabledText` | `Color DisabledText { get; }` | Text color for disabled elements. |
+| `DoubleClickTime` | `int DoubleClickTime { get; }` | The maximum interval, in milliseconds, between two clicks that count as a double-click — the user's own setting (`GetDoubleClickTime` on Windows, the `gtk-double-click-time` setting on GTK), 500 in the fallback theme. |
+| `FieldBackground` | `Color FieldBackground { get; }` | Background of editable/list fields (text boxes, list boxes, grid cells). |
+| `GridLine` | `Color GridLine { get; }` | Grid line color for tabular controls. |
+| `HeaderBackground` | `Color HeaderBackground { get; }` | Background of a column/row header. |
+| `HeaderText` | `Color HeaderText { get; }` | Text color of a header. |
+| `Instance` | `static DarkTheme Instance { get; }` | The shared instance. |
+| `IsHighContrast` | `bool IsHighContrast { get; }` | Whether the desktop runs a high-contrast scheme (Windows: `SPI_GETHIGHCONTRAST`; GTK: a HighContrast theme name). Owner-drawn chrome that would blend colors should fall back to the plain palette entries while this is set. |
+| `RowHeight` | `int RowHeight { get; }` | The natural height of a list/grid row, in logical pixels (primary-monitor scale). |
+| `ScrollBarSize` | `int ScrollBarSize { get; }` | The thickness of a scrollbar, in logical pixels (primary-monitor scale). |
+| `SelectionBackground` | `Color SelectionBackground { get; }` | Background of a selected item. |
+| `SelectionText` | `Color SelectionText { get; }` | Text color on a selected item. |
+| `WindowBackground` | `Color WindowBackground { get; }` | Background of a top-level window. |
 
 #### `DashStyle`
 
@@ -6055,6 +6088,35 @@ The axis a `FillGradient` runs along.
 | `Vertical` | `0` | From the start colour in the top row to the end colour in the bottom row. |
 | `Horizontal` | `1` | From the start colour in the left column to the end colour in the right column. |
 
+#### `HighContrastTheme`
+
+A high-contrast theme modelled on Windows' "High Contrast Black": white text on black, a yellow selection and a cyan accent. The base a theme resource names with `"basedOn": "highContrast"`. A theme that follows the desktop uses the desktop's own high-contrast theme whenever one is active.
+
+Implements `ITheme`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `HighContrastTheme` | `HighContrastTheme()` |  |
+| `Accent` | `Color Accent { get; }` | The system accent color (focus, checkmarks, selection tint). |
+| `Border` | `Color Border { get; }` | Border/separator color. |
+| `ButtonCornerRadius` | `int ButtonCornerRadius { get; }` | The corner radius the desktop rounds a push button to, in logical pixels; 0 for square corners. |
+| `ControlBackground` | `Color ControlBackground { get; }` | Background of a control surface (panels, buttons at rest). |
+| `ControlText` | `Color ControlText { get; }` | Primary text color on a control. |
+| `DefaultFont` | `Font DefaultFont { get; }` | The default UI font. |
+| `DisabledText` | `Color DisabledText { get; }` | Text color for disabled elements. |
+| `DoubleClickTime` | `int DoubleClickTime { get; }` | The maximum interval, in milliseconds, between two clicks that count as a double-click — the user's own setting (`GetDoubleClickTime` on Windows, the `gtk-double-click-time` setting on GTK), 500 in the fallback theme. |
+| `FieldBackground` | `Color FieldBackground { get; }` | Background of editable/list fields (text boxes, list boxes, grid cells). |
+| `GridLine` | `Color GridLine { get; }` | Grid line color for tabular controls. |
+| `HeaderBackground` | `Color HeaderBackground { get; }` | Background of a column/row header. |
+| `HeaderText` | `Color HeaderText { get; }` | Text color of a header. |
+| `Instance` | `static HighContrastTheme Instance { get; }` | The shared instance. |
+| `IsHighContrast` | `bool IsHighContrast { get; }` | Whether the desktop runs a high-contrast scheme (Windows: `SPI_GETHIGHCONTRAST`; GTK: a HighContrast theme name). Owner-drawn chrome that would blend colors should fall back to the plain palette entries while this is set. |
+| `RowHeight` | `int RowHeight { get; }` | The natural height of a list/grid row, in logical pixels (primary-monitor scale). |
+| `ScrollBarSize` | `int ScrollBarSize { get; }` | The thickness of a scrollbar, in logical pixels (primary-monitor scale). |
+| `SelectionBackground` | `Color SelectionBackground { get; }` | Background of a selected item. |
+| `SelectionText` | `Color SelectionText { get; }` | Text color on a selected item. |
+| `WindowBackground` | `Color WindowBackground { get; }` | Background of a top-level window. |
+
 #### `IBitmapSurface`
 
 An off-screen bitmap with an `IGraphics` over it — a chart rendered for export, a thumbnail, a picture composed once and drawn many times. Created by `IPlatformBackend.CreateBitmapSurface`; it is an `IImage`, so any `DrawImage` of the same backend draws what was painted on it so far.
@@ -6181,6 +6243,17 @@ What `DrawText` does with text wider than its rectangle. Either way nothing is p
 | `None` | `0` | The text is drawn as given and clipped at the rectangle's edges. |
 | `Ellipsis` | `1` | The text is shortened to the longest prefix of whole characters that fits together with a trailing "…" (see `Ellipsize`). |
 
+#### `ThemeBase`
+
+The theme a `ThemeResource` starts from; it only states its differences.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `System` | `0` | The desktop's own theme, as the backend reports it when the resource is applied. |
+| `Light` | `1` | `DefaultTheme`, the toolkit's light theme. |
+| `Dark` | `2` | `DarkTheme`, the toolkit's dark theme. |
+| `HighContrast` | `3` | `HighContrastTheme`. |
+
 #### `ThemePart`
 
 A standard piece of control chrome the platform knows how to draw in its own visual style — the glyphs and buttons owner-drawn controls share with the stock ones. See `DrawThemePart`.
@@ -6219,6 +6292,45 @@ The interaction and value state a `ThemePart` is drawn in; flags combine.
 | `Disabled` | `4` | Unavailable. |
 | `Checked` | `8` | A check box or radio button that is on. |
 | `Mixed` | `16` | A check box in its indeterminate state. |
+
+#### `ThemeResource`
+
+A theme as data: the `*.nftheme` resource format, a small versioned JSON document that names a `BasedOn` theme and overrides only what differs — any `ITheme` colour, the default font and the metrics. `Load` turns one into an `ITheme` to assign to `Theme`; `Save` writes it back; `FollowSystemTheme` switches between a light and a dark resource as the desktop does.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ThemeResource` | `ThemeResource()` |  |
+| `CurrentVersion` | `const int CurrentVersion` | The format version this toolkit writes and the newest it reads. |
+| `FileExtension` | `const string FileExtension` | The file extension theme resources use. |
+| `FormatName` | `const string FormatName` | The value of the document's `format` key. |
+| `Accent` | `Color? Accent { get; set; }` | Override of `Accent`. |
+| `BasedOn` | `ThemeBase BasedOn { get; set; }` | The theme the resource starts from. Defaults to `System`. |
+| `Border` | `Color? Border { get; set; }` | Override of `Border`. |
+| `ButtonCornerRadius` | `int? ButtonCornerRadius { get; set; }` | Override of `ButtonCornerRadius`, in logical pixels; 0 is square. |
+| `CheckBoxSize` | `int? CheckBoxSize { get; set; }` | Override of `CheckBoxSize`, in pixels. |
+| `ControlBackground` | `Color? ControlBackground { get; set; }` | Override of `ControlBackground`. |
+| `ControlText` | `Color? ControlText { get; set; }` | Override of `ControlText`. |
+| `DefaultFont` | `Font? DefaultFont { get; set; }` | The overridden default font, or `null` for the base's. |
+| `DisabledText` | `Color? DisabledText { get; set; }` | Override of `DisabledText`. |
+| `DoubleClickTime` | `int? DoubleClickTime { get; set; }` | Override of `DoubleClickTime`, in milliseconds. |
+| `FieldBackground` | `Color? FieldBackground { get; set; }` | Override of `FieldBackground`. |
+| `GridLine` | `Color? GridLine { get; set; }` | Override of `GridLine`. |
+| `HeaderBackground` | `Color? HeaderBackground { get; set; }` | Override of `HeaderBackground`. |
+| `HeaderText` | `Color? HeaderText { get; set; }` | Override of `HeaderText`. |
+| `Name` | `string Name { get; set; }` | A display name, or `null`. |
+| `RowHeight` | `int? RowHeight { get; set; }` | Override of `RowHeight`, in logical pixels. |
+| `ScrollBarSize` | `int? ScrollBarSize { get; set; }` | Override of `ScrollBarSize`, in logical pixels. |
+| `SelectionBackground` | `Color? SelectionBackground { get; set; }` | Override of `SelectionBackground`. |
+| `SelectionText` | `Color? SelectionText { get; set; }` | Override of `SelectionText`. |
+| `WindowBackground` | `Color? WindowBackground { get; set; }` | Override of `WindowBackground`; `null` keeps the base's. |
+| `BaseTheme` | `static ITheme BaseTheme(ThemeBase basedOn, ITheme system = null)` | The base theme for `basedOn`: `system` (or the running backend's theme, or `DefaultTheme` without one) for `System`, else the built-in light, dark or high-contrast theme. |
+| `CreateTheme` | `ITheme CreateTheme(ITheme system = null)` | Builds the theme this resource describes over its base; entries it does not state are the base's. `system` is the desktop theme a `System` resource starts from. |
+| `FromTheme` | `static ThemeResource FromTheme(ITheme theme, ThemeBase basedOn = 1, ITheme system = null)` | Describes `theme` as a resource over `basedOn`: only the entries that differ from the base are stated. Translucent colours are made opaque. |
+| `Load` | `static ITheme Load(Stream stream, ITheme system = null)` | Reads a theme resource and builds its theme in one step. |
+| `Parse` | `static ThemeResource Parse(string json)` | Reads a theme resource from its JSON text. |
+| `Read` | `static ThemeResource Read(Stream stream)` | Reads a theme resource document. |
+| `Save` | `void Save(Stream stream)` | Writes the resource as an indented `*.nftheme` document; only stated entries are written. |
+| `ToJson` | `string ToJson()` | The resource as `*.nftheme` JSON text. |
 
 ### Namespace `Hawkynt.NativeForms.Text`
 
