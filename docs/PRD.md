@@ -205,6 +205,10 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
   - [x] Follow the OS (#274): `Application.FollowSystemTheme(light, dark)` picks the light or dark resource
         from the desktop theme's background and switches on `ThemeChanged` without a restart; a
         high-contrast desktop always wins; assigning `Theme` stops following
+  - [x] Per-subtree theme (#201): `Control.ThemeOverride`, ambient like `Font` (nearest wins), for owner-drawn
+        paint, native widget colours and unset colour fallbacks; setting it repaints the subtree, a realized
+        control moved under one adopts it. `Application.SystemTheme` / `SystemThemeChanged` expose the
+        desktop's own theme while the application themes itself. `ThemeOverrideTests`
   - [x] Native widgets take the application theme's colours when none are set (#122): field
         colours for editors and lists, control colours for captions, buttons and the window;
         explicit or inherited colours win; nothing is pushed under the backend's own theme; a
@@ -2259,6 +2263,12 @@ constructors work. The details are in [`designer.md`](designer.md).
       Flat) for colour accents; DPI variants in the image lists; toolbox icons by `[DesignerIcon]` key,
       type name or nearest toolkit base, `Component` as fallback; a pinned rasterizer script; the
       licence notices in the tool package. No system emoji font for the designer's chrome.
+- [x] Themes and switcher (#201): View > Theme (System, Light, Dark) switches `Application.Theme` at run
+      time; the designer's own light and dark `ITheme`s take the desktop's fonts and metrics, round their
+      buttons and carry the desktop's accent or a chosen one (View > Accent); a high-contrast desktop
+      turns them off and the desktop's theme paints; View > Form preview (System, Light, Dark) themes only
+      the design surface through `Control.ThemeOverride`, System being the desktop's theme the app will
+      run in; the choices persist in the designer's `settings.json`.
 
 ### 17.6 Code view language services (`NativeForms.Design/CodeIntel`, epic #282)
 

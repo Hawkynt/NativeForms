@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Design;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Designer;
 
@@ -38,16 +39,25 @@ internal sealed class DesignerWindow : Form {
   private readonly ToolStripMenuItem _redo = new("&Redo") { ShortcutKeyDisplayString = "Ctrl+Y" };
   private readonly ToolStripMenuItem _delete = new("&Delete") { ShortcutKeyDisplayString = "Del" };
   private readonly Timer _watch = new() { Interval = WatchInterval };
+  private readonly string? _settingsPath;
+  private readonly ToolStripMenuItem _themeMenu = new("&Theme");
+  private readonly ToolStripMenuItem _accentMenu = new("&Accent");
+  private readonly ToolStripMenuItem _previewMenu = new("Form &preview");
   private bool _checking;
 
   /// <summary>Builds the window with an empty workspace.</summary>
   /// <param name="prompts">How the window asks the user.</param>
   /// <param name="catalog">The toolkit's catalog (plus any fixed third-party ones).</param>
   /// <param name="loadProjectCatalogs">Whether opening a form also loads the controls of its project and the libraries it references into the toolbox (<see cref="ProjectCatalog"/>).</param>
-  public DesignerWindow(IDesignerPrompts prompts, DesignerCatalog catalog, bool loadProjectCatalogs = true) {
+  /// <param name="settings">The user's settings (theme, accent, form preview); the defaults when <see langword="null"/>.</param>
+  /// <param name="settingsPath">Where a changed setting is saved; nowhere when <see langword="null"/>.</param>
+  /// <param name="desktop">Reads the desktop's theme; <see cref="Application.SystemTheme"/> by default.</param>
+  public DesignerWindow(IDesignerPrompts prompts, DesignerCatalog catalog, bool loadProjectCatalogs = true, DesignerSettings? settings = null, string? settingsPath = null, Func<ITheme>? desktop = null) {
     ArgumentNullException.ThrowIfNull(prompts);
     ArgumentNullException.ThrowIfNull(catalog);
     _prompts = prompts;
+    this.Appearance = new(settings ?? new(), desktop);
+    _settingsPath = settingsPath;
     this.Catalog = catalog;
     this.ClientSize = new(1200, 760);
     this.StartPosition = FormStartPosition.CenterScreen;
@@ -78,12 +88,19 @@ internal sealed class DesignerWindow : Form {
     this.Controls.Add(this.BuildMenu());
 
     _watch.Tick += (_, _) => this.CheckExternalChanges();
-    this.Load += (_, _) => _watch.Start();
+    this.Load += (_, _) => {
+      _watch.Start();
+      this.ApplyAppearance();
+      Application.SystemThemeChanged += this.OnSystemThemeChanged;
+    };
     this.FormClosing += (_, e) => {
       if (!this.ConfirmDiscard())
         e.Cancel = true;
     };
-    this.FormClosed += (_, _) => _watch.Stop();
+    this.FormClosed += (_, _) => {
+      _watch.Stop();
+      Application.SystemThemeChanged -= this.OnSystemThemeChanged;
+    };
     this.UpdateState();
   }
 
@@ -130,6 +147,105 @@ internal sealed class DesignerWindow : Form {
     var result = rules.ApplyFix(fix);
     this.ShowError(result.Error);
     return result.Changed;
+  }
+
+  /// <summary>The theme settings and their effect (<see cref="Application.Theme"/>, the form preview).</summary>
+  public DesignerAppearance Appearance { get; }
+
+  /// <summary>View &gt; Theme: System, Light, Dark; disabled on a high-contrast desktop.</summary>
+  public ToolStripMenuItem ThemeMenu => _themeMenu;
+
+  /// <summary>View &gt; Accent: the desktop's, or one of <see cref="DesignerAppearance.Accents"/>.</summary>
+  public ToolStripMenuItem AccentMenu => _accentMenu;
+
+  /// <summary>View &gt; Form preview: the theme the surface shows the form in.</summary>
+  public ToolStripMenuItem PreviewMenu => _previewMenu;
+
+  /// <summary>Switches the designer's theme at once and remembers it.</summary>
+  public void SetTheme(DesignerThemeChoice theme) {
+    this.Appearance.Settings.Theme = theme;
+    this.SettingsChanged();
+  }
+
+  /// <summary>Switches the accent colour (<see langword="null"/>: the desktop's) and remembers it.</summary>
+  public void SetAccent(Color? accent) {
+    this.Appearance.Settings.Accent = accent;
+    this.SettingsChanged();
+  }
+
+  /// <summary>Switches the theme the surface previews the form in; the rest of the window keeps its theme.</summary>
+  public void SetFormPreview(DesignerThemeChoice preview) {
+    this.Appearance.Settings.FormPreview = preview;
+    this.SettingsChanged(chrome: false);
+  }
+
+  private void SettingsChanged(bool chrome = true) {
+    if (chrome)
+      this.ApplyAppearance();
+    else {
+      if (this.SurfaceView is { } view)
+        view.FormTheme = this.Appearance.FormTheme;
+
+      this.ApplyMenuChecks();
+    }
+
+    if (_settingsPath is { } path)
+      this.Appearance.Settings.Save(path);
+  }
+
+  private void OnSystemThemeChanged(object? sender, EventArgs e) => this.ApplyAppearance();
+
+  /// <summary>Puts the settings into effect and updates the View menu's checks.</summary>
+  private void ApplyAppearance() {
+    this.Appearance.Apply();
+    if (this.SurfaceView is { } view)
+      view.FormTheme = this.Appearance.FormTheme;
+
+    var highContrast = this.Appearance.IsHighContrast;
+    _themeMenu.Enabled = !highContrast;
+    _accentMenu.Enabled = !highContrast;
+    _themeMenu.ToolTipText = highContrast ? "High contrast is on: the designer uses the desktop's theme." : null;
+    this.ApplyMenuChecks();
+  }
+
+  private ToolStripMenuItem BuildViewMenu() {
+    foreach (var (text, choice) in (ReadOnlySpan<(string, DesignerThemeChoice)>)[("&System", DesignerThemeChoice.System), ("&Light", DesignerThemeChoice.Light), ("&Dark", DesignerThemeChoice.Dark)]) {
+      var theme = new ToolStripMenuItem(text) { Tag = choice };
+      theme.Click += (_, _) => this.SetTheme(choice);
+      _themeMenu.DropDownItems.Add(theme);
+      var preview = new ToolStripMenuItem(text) { Tag = choice };
+      preview.Click += (_, _) => this.SetFormPreview(choice);
+      _previewMenu.DropDownItems.Add(preview);
+    }
+
+    var system = new ToolStripMenuItem("&System") { Tag = null };
+    system.Click += (_, _) => this.SetAccent(null);
+    _accentMenu.DropDownItems.Add(system);
+    _accentMenu.DropDownItems.Add(new ToolStripSeparator());
+    foreach (var (name, color) in DesignerAppearance.Accents) {
+      var accent = new ToolStripMenuItem(name) { Tag = color };
+      accent.Click += (_, _) => this.SetAccent(color);
+      _accentMenu.DropDownItems.Add(accent);
+    }
+
+    var view = new ToolStripMenuItem("&View");
+    view.DropDownItems.Add(_themeMenu);
+    view.DropDownItems.Add(_accentMenu);
+    view.DropDownItems.Add(new ToolStripSeparator());
+    view.DropDownItems.Add(_previewMenu);
+    this.ApplyMenuChecks();
+    return view;
+  }
+
+  /// <summary>Sets the View menu's checks without touching <see cref="Application.Theme"/> (the window applies the theme when it loads).</summary>
+  private void ApplyMenuChecks() {
+    var settings = this.Appearance.Settings;
+    foreach (var item in _themeMenu.DropDownItems.OfType<ToolStripMenuItem>())
+      item.Checked = item.Tag is DesignerThemeChoice choice && choice == settings.Theme;
+    foreach (var item in _accentMenu.DropDownItems.OfType<ToolStripMenuItem>())
+      item.Checked = Equals(item.Tag as Color?, settings.Accent);
+    foreach (var item in _previewMenu.DropDownItems.OfType<ToolStripMenuItem>())
+      item.Checked = item.Tag is DesignerThemeChoice choice && choice == settings.FormPreview;
   }
 
   /// <summary>The title the window shows: the document, a <c>*</c> while it has unsaved changes, and the app.</summary>
@@ -318,7 +434,7 @@ internal sealed class DesignerWindow : Form {
     var surface = new DesignSurface(session.History, this.Catalog);
     session.Commands = surface.Commands;
     var inspector = new DesignInspector(surface);
-    var surfaceView = new DesignSurfaceView(surface) { Dock = DockStyle.Fill };
+    var surfaceView = new DesignSurfaceView(surface) { Dock = DockStyle.Fill, FormTheme = this.Appearance.FormTheme };
     var inspectorView = new DesignInspectorView(inspector) { Dock = DockStyle.Fill };
     var outlineView = new DesignOutlineView(new DesignOutline(surface)) { Dock = DockStyle.Fill };
     surfaceView.ComponentDoubleClick += (_, _) => this.ShowHandler(inspector.CreateDefaultHandler(), inspector.LastError);
@@ -479,6 +595,7 @@ internal sealed class DesignerWindow : Form {
     var menu = new MenuStrip { Dock = DockStyle.Top };
     menu.Items.Add(file);
     menu.Items.Add(edit);
+    menu.Items.Add(this.BuildViewMenu());
     menu.Items.Add(_rules);
     return menu;
   }

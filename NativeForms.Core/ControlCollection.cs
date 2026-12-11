@@ -28,6 +28,7 @@ public class ControlCollection : IReadOnlyList<Control> {
     ArgumentNullException.ThrowIfNull(control);
     control.Parent = _owner;
     _items.Add(control);
+    control.AdoptInheritedTheme();
     _owner.RealizeAddedChild(control);
     _owner.NotifyChildAdded(control);
   }

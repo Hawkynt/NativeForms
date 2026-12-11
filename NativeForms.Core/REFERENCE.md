@@ -164,6 +164,7 @@ Entry point for a NativeForms UI. Selects a backend, realizes the main form's co
 | --- | --- | --- |
 | `IsFollowingSystemTheme` | `static bool IsFollowingSystemTheme { get; }` | Whether `Theme` follows the desktop: set by `FollowSystemTheme`, cleared by `StopFollowingSystemTheme` or any assignment to `Theme`. |
 | `PreferNativeWidgets` | `static bool PreferNativeWidgets { get; set; }` | Whether controls that have a faithful platform counterpart realize onto a **real native widget** instead of the owner-drawn surface, when their configured properties stay inside what that widget supports (PRD §12). Defaults to `true`. |
+| `SystemTheme` | `static ITheme SystemTheme { get; }` | The desktop's own theme: the running backend's (light, dark or high contrast, with its fonts and metrics), or `DefaultTheme` outside `Run`. Unlike `Theme` it never holds the application's choice, so an application that themes itself can still show something in the desktop's look, or tell whether the desktop runs high contrast. |
 | `Theme` | `static ITheme Theme { get; set; }` | The application's own theme, or `null` (the default) to paint with the backend's native one. Owner-drawn controls read it in place of `Theme`, so an application can supply, for example, dark chrome on a light desktop without wrapping the backend. |
 | `Exit` | `static void Exit()` | Requests the running message loop to exit. |
 | `FollowSystemTheme` | `static void FollowSystemTheme(ITheme light, ITheme dark)` | Makes `Theme` follow the desktop with two fixed themes; see `FollowSystemTheme`. |
@@ -171,6 +172,7 @@ Entry point for a NativeForms UI. Selects a backend, realizes the main form's co
 | `Run` | `static void Run(Form mainForm)` | Shows `mainForm` and runs the message loop until it closes, choosing the backend registered for the current platform. |
 | `Run` | `static void Run(Form mainForm, IPlatformBackend backend)` | Shows `mainForm` and runs the message loop on an explicit backend. The calling thread becomes the UI thread: its id anchors `InvokeRequired`, and a `NativeFormsSynchronizationContext` is installed on it for the duration of the loop so `await` continuations resume on the loop. |
 | `StopFollowingSystemTheme` | `static void StopFollowingSystemTheme()` | Stops following the desktop; `Theme` keeps its current value. |
+| `SystemThemeChanged` | `static event EventHandler SystemThemeChanged` | Raised when the desktop's theme changed (`SystemTheme` has new values), while a loop runs. |
 | `ThemeChanged` | `static event EventHandler ThemeChanged` | Raised after every assignment to `Theme`; realized controls listen to it to adopt the new value. |
 
 #### `ApplicationMenu`
@@ -1305,6 +1307,7 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `TabStop` | `bool TabStop { get; set; }` | Whether Tab stops on this control. Until assigned it follows the per-kind default: focusable controls are tab stops, static and container kinds (labels, panels, group boxes, picture boxes, progress bars, scroll bars, strips) are not, and the menu bar opts out because Alt — not Tab — reaches it, matching Windows Forms. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary caller-owned data attached to the control, exactly like Windows Forms — the toolkit never reads it. |
 | `Text` | `virtual string Text { get; set; }` | The caption text: a button label, a form's title bar, a label's text. |
+| `ThemeOverride` | `ITheme ThemeOverride { get; set; }` | A theme for this control and everything inside it, in place of `Theme` and the desktop's: owner-drawn controls paint with it and native widgets take its colours. Like `Font` it is ambient: children inherit it unless they set their own. `null` (the default) inherits from the parent, else follows the application. |
 | `Top` | `int Top { get; set; }` | The y-coordinate of the top edge. |
 | `UseNativeWidget` | `bool? UseNativeWidget { get; set; }` |  |
 | `Visible` | `bool Visible { get; set; }` | Whether the widget is shown. The getter is effective, exactly like Windows Forms: a control inside a hidden ancestor reports `false` even while its own flag is still set. A container that hides its content wholesale without touching the children's flags — a collapsed `Expander`, a collapsed `SplitContainer` panel — counts as such an ancestor: its veto (`GetChildPeerVisible`) is what the peer obeys, so reporting anything else here would contradict the pixels. The setter only writes this control's own flag; the peer receives the local value — native widget nesting already hides children with their parent. |
@@ -4109,7 +4112,7 @@ Inherits `Control`.
 | `OwnerDrawnControl` | `protected OwnerDrawnControl()` |  |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Forces this control onto a real platform widget (`true`) or onto the owner-drawn painter (`false`); `null` — the default — follows `PreferNativeWidgets`. Controls that have no platform counterpart ignore it entirely (PRD §12). |
-| `Theme` | `protected ITheme Theme { get; }` | The theme to paint with — `Theme` when the application supplies one, else the backend's native theme; the fallback until the control is realized. |
+| `Theme` | `protected ITheme Theme { get; }` | The theme to paint with — the nearest `ThemeOverride`, else `Theme` when the application supplies one, else the backend's native theme; the fallback until the control is realized. |
 | `DrawTo` | `void DrawTo(IGraphics graphics)` | Paints the control into any `IGraphics` with its top-left corner at the origin, as it paints on screen and clipped to its size: an export to an off-screen `IBitmapSurface`, a print preview or a designer thumbnail (the counterpart of Windows Forms' `DrawToBitmap`). Children are not painted; draw each at its own location. It works on an unrealized control, which paints in the default theme until it is realized. |
 | `Invalidate` | `override void Invalidate()` | Requests a full repaint of the canvas surface. |
 | `Invalidate` | `override void Invalidate(Rectangle region)` | Requests a repaint of a sub-region of the canvas surface. |

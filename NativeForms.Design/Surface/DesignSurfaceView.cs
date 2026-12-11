@@ -49,6 +49,19 @@ public sealed class DesignSurfaceView : Panel {
   /// <summary>The surface shown.</summary>
   public DesignSurface Surface { get; }
 
+  /// <summary>
+  /// The theme the form is previewed in, set as the form's <see cref="Control.ThemeOverride"/> so it is
+  /// independent of the theme of the window around it; <see langword="null"/> to inherit that theme.
+  /// </summary>
+  public ITheme? FormTheme {
+    get;
+    set {
+      field = value;
+      if (_root is not null)
+        _root.ThemeOverride = value;
+    }
+  }
+
   /// <summary>The adorners currently shown, topmost last: what they are and where, in view coordinates.</summary>
   public IEnumerable<(AdornerKind Kind, Rectangle Bounds)> Adorners
     => _glyphs.Where(g => g.Visible).Select(g => (g.Kind, g.Bounds));
@@ -76,6 +89,7 @@ public sealed class DesignSurfaceView : Panel {
 
     var scene = this.Surface.Scene;
     _root = scene.Root;
+    _root.ThemeOverride = this.FormTheme;
     _root.Location = FormOffset;
     this.Controls.Add(_root);
     this.HookTree(_root);

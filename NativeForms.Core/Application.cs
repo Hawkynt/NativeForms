@@ -188,6 +188,7 @@ public static class Application {
     ArgumentNullException.ThrowIfNull(backend);
 
     Current = backend;
+    backend.ThemeChanged += OnSystemThemeChanged;
     if (IsFollowingSystemTheme)
       AttachFollow(backend);
 
@@ -201,9 +202,23 @@ public static class Application {
     } finally {
       SynchronizationContext.SetSynchronizationContext(previousContext);
       _loopThreadId = -1;
+      backend.ThemeChanged -= OnSystemThemeChanged;
       Current = null;
     }
   }
+
+  /// <summary>
+  /// The desktop's own theme: the running backend's (light, dark or high contrast, with its fonts and
+  /// metrics), or <see cref="DefaultTheme"/> outside <see cref="Run(Form)"/>. Unlike <see cref="Theme"/>
+  /// it never holds the application's choice, so an application that themes itself can still show
+  /// something in the desktop's look, or tell whether the desktop runs high contrast.
+  /// </summary>
+  public static ITheme SystemTheme => Current?.Theme ?? DefaultTheme.Instance;
+
+  /// <summary>Raised when the desktop's theme changed (<see cref="SystemTheme"/> has new values), while a loop runs.</summary>
+  public static event EventHandler? SystemThemeChanged;
+
+  private static void OnSystemThemeChanged(object? sender, EventArgs e) => SystemThemeChanged?.Invoke(null, EventArgs.Empty);
 
   /// <summary>Requests the running message loop to exit.</summary>
   public static void Exit() => Current?.Quit();

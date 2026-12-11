@@ -104,6 +104,9 @@ public abstract class Control {
 
     /// <summary>The explicitly set role, or <see cref="AccessibleRole.Default"/> for the control's own.</summary>
     public AccessibleRole AccessibleRole;
+
+    /// <summary>The theme set for this subtree, or <see langword="null"/> for the ambient one.</summary>
+    public ITheme? Theme;
   }
 
   /// <summary>The caption text: a button label, a form's title bar, a label's text.</summary>
@@ -1599,7 +1602,66 @@ public abstract class Control {
   private protected abstract IControlPeer CreatePeer(IPlatformBackend backend);
 
   /// <summary>The theme the ambient appearance defaults resolve against; the neutral fallback until realized.</summary>
-  private ITheme AmbientTheme => _backend is { } backend ? Application.ThemeFor(backend) : Application.Theme ?? DefaultTheme.Instance;
+  private ITheme AmbientTheme => _backend is { } backend ? this.ThemeFor(backend) : this.InheritedThemeOverride ?? Application.Theme ?? DefaultTheme.Instance;
+
+  /// <summary>
+  /// A theme for this control and everything inside it, in place of <see cref="Application.Theme"/> and
+  /// the desktop's: owner-drawn controls paint with it and native widgets take its colours. Like
+  /// <see cref="Font"/> it is ambient: children inherit it unless they set their own.
+  /// <see langword="null"/> (the default) inherits from the parent, else follows the application.
+  /// </summary>
+  /// <remarks>
+  /// A designer previews a form in light or dark this way while its own chrome follows another theme.
+  /// Setting it repaints the subtree at once; <see cref="Application.ThemeChanged"/> is not raised.
+  /// </remarks>
+  public ITheme? ThemeOverride {
+    get => _appearance?.Theme;
+    set {
+      if (ReferenceEquals(_appearance?.Theme, value))
+        return;
+
+      (_appearance ??= new()).Theme = value;
+      this.PushTheme();
+    }
+  }
+
+  /// <summary>The nearest <see cref="ThemeOverride"/> up the parent chain, or <see langword="null"/>.</summary>
+  internal ITheme? InheritedThemeOverride {
+    get {
+      for (var c = this; c is not null; c = c.Parent)
+        if (c._appearance?.Theme is { } theme)
+          return theme;
+
+      return null;
+    }
+  }
+
+  /// <summary>The theme this control paints with on a backend: the inherited override, else the application's, else the backend's.</summary>
+  internal ITheme ThemeFor(IPlatformBackend backend) => this.InheritedThemeOverride ?? Application.ThemeFor(backend);
+
+  /// <summary>A realized control moved under a <see cref="ThemeOverride"/>: take its theme.</summary>
+  internal void AdoptInheritedTheme() {
+    if (_backend is not null && this.InheritedThemeOverride is not null)
+      this.PushTheme();
+  }
+
+  /// <summary>Re-resolves the theme of this subtree after an override changed, then re-pushes the colours.</summary>
+  private void PushTheme() {
+    this.RefreshTheme();
+    this.PushAmbientColors();
+  }
+
+  private void RefreshTheme() {
+    this.OnInheritedThemeChanged();
+    if (_controls is not { } children)
+      return;
+
+    for (var i = 0; i < children.Count; ++i)
+      children[i].RefreshTheme();
+  }
+
+  /// <summary>The theme this control inherits may have changed (<see cref="ThemeOverride"/> set here or above).</summary>
+  private protected virtual void OnInheritedThemeChanged() { }
 
   /// <summary>The theme text color an unset <see cref="ForeColor"/> resolves to.</summary>
   private protected virtual Color FallbackForeColor => this.AmbientTheme.ControlText;
@@ -1621,7 +1683,7 @@ public abstract class Control {
   private (Color Fore, Color Back) GetPeerColors() {
     var fore = this.GetAmbientForeColor();
     var back = this.GetAmbientBackColor();
-    if (Application.Theme is not { } theme || !this.IsNativeWidget)
+    if ((this.InheritedThemeOverride ?? Application.Theme) is not { } theme || !this.IsNativeWidget)
       return (fore, back);
 
     if (fore.IsEmpty)
