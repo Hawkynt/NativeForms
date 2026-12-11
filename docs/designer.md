@@ -62,7 +62,7 @@ What the app does with the files:
 - **A user control** whose `: UserControl` lives in `MyControl.cs` is designed as a user control.
 - **Edit** has Undo, Redo and Delete. They are also the surface's own Ctrl+Z, Ctrl+Y and Del while it
   has the focus. As menu shortcuts they would fire inside the property grid's editors too.
-- **The toolbox** lists the catalog's toolbox types by category. Drag an item onto the surface, or
+- **The toolbox** lists the catalog's toolbox types by category, each with its [icon](#icons). Drag an item onto the surface, or
   double-click it (or press Enter) to add it to the selected container, else to the form.
 - **The project's own controls** join the toolbox when a form opens inside a project. See
   [the project's catalog](#the-projects-own-controls).
@@ -193,6 +193,33 @@ form in a temporary folder, checks that it renders and that the toolbox is fille
 from the toolbox, saves, reopens the file to find the button, and exits. Any failed step, or a
 minute's timeout, exits with 1. `nativeforms-designer MyForm.cs --smoke` does the same with a copy of
 that form, and leaves the original untouched. CI runs both under Xvfb after the demo's autopilot.
+
+### Icons
+
+The designer's icons are its own, pre-rendered PNGs embedded in the tool, so they look the same on
+every platform. Each has a semantic name (`Save`, `Undo`, `AlignLeft`, `Event`, `Binding`, `Method`,
+`Table`…) and comes in 16, 20, 24, 32 and 48 px. An image list built from them carries the larger
+renders as per-DPI variants, so 125-300 % displays and Retina get crisp icons.
+
+- **Command and toolbox icons** are [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)
+  (MIT), Regular style. They are monochrome template images that paint in the theme's text colour
+  (selection and disabled colours in those states), so they follow light, dark and high-contrast themes.
+- **Colour accents** for the welcome page, empty states and the like are
+  [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT), Flat style, in full colour.
+- **Country flags** come from the `Hawkynt.NativeForms.Flags` package (flag-icons, MIT).
+
+The designer does not use the system's emoji font for its own chrome. It differs between platforms,
+Linux may have no colour emoji font, and Windows has no country flags. Emoji typed into a `Text`
+property still go through the toolkit's colour-emoji path, so the surface shows them as the app will.
+
+A toolbox type shows its `[DesignerIcon("Key")]` icon when the set has that key. Otherwise it shows
+the icon for its name, or the one for its nearest toolkit base (a grid derived from `DataGridView`
+shows `Table`), or else `Component`.
+
+`NativeForms.Designer/Icons/icons.txt` lists every icon with its source and asset name.
+`Icons/rasterize.sh` (needs curl, rsvg-convert and ImageMagick) renders them from pinned commits of
+both repositories; the build only embeds the committed PNGs. The licences ship in the tool package as
+`THIRD-PARTY-NOTICE.FluentUI.txt` and `THIRD-PARTY-NOTICE.FluentEmoji.txt`.
 
 ## The file convention
 
@@ -415,11 +442,12 @@ duplicate type and a simple name that two catalogs share resolves only by its fu
 designer has no catalog for still round-trips through the code model; the design surface shows it as
 a labelled placeholder box.
 
-Shape what the designer shows with three attributes. They are metadata only, so trimming removes them
+Shape what the designer shows with four attributes. They are metadata only, so trimming removes them
 from an app that never builds a catalog:
 
 ```csharp
 [DesignerCategory("Gauges")]                     // toolbox group; default Controls or Components
+[DesignerIcon("Progress")]                       // toolbox icon; default the type name
 public class Gauge : OwnerDrawnControl {
   /// <summary>The needle position.</summary>    // becomes the property's description
   [DesignerCategory("Behavior")]                 // property-grid category; default Misc
@@ -731,5 +759,5 @@ The inspector's Should items (#113): modal editors for `Font`, `Image` and the c
 get-only, have no row yet. Also open: the default event from an attribute instead of
 the built-in preference list; and reordering siblings in the outline.
 
-The catalog's Should items (#111) are open: a `ShouldSerializeX()` method convention for defaults that
-are not constants, and a per-type `[DesignerIcon]` key (the icon key is the simple type name for now).
+The catalog's Should item (#111) is open: a `ShouldSerializeX()` method convention for defaults that
+are not constants.

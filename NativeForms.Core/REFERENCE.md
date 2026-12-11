@@ -6811,7 +6811,7 @@ Implements `IContainerPeer`, `IControlPeer`, `IDisposable`.
 
 ### Namespace `Hawkynt.NativeForms.ComponentModel`
 
-[`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`Component`](#component) · [`Container`](#container) · [`DesignerBrowsableAttribute`](#designerbrowsableattribute) · [`DesignerCatalog`](#designercatalog) · [`DesignerCategoryAttribute`](#designercategoryattribute) · [`DesignerDefaultAttribute`](#designerdefaultattribute) · [`DesignerEventInfo`](#designereventinfo) · [`DesignerPropertyInfo`](#designerpropertyinfo) · [`DesignerTypeInfo`](#designertypeinfo) · [`GenerateDesignerCatalogAttribute`](#generatedesignercatalogattribute) · [`IContainer`](#icontainer) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt)
+[`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`Component`](#component) · [`Container`](#container) · [`DesignerBrowsableAttribute`](#designerbrowsableattribute) · [`DesignerCatalog`](#designercatalog) · [`DesignerCategoryAttribute`](#designercategoryattribute) · [`DesignerDefaultAttribute`](#designerdefaultattribute) · [`DesignerEventInfo`](#designereventinfo) · [`DesignerIconAttribute`](#designericonattribute) · [`DesignerPropertyInfo`](#designerpropertyinfo) · [`DesignerTypeInfo`](#designertypeinfo) · [`GenerateDesignerCatalogAttribute`](#generatedesignercatalogattribute) · [`IContainer`](#icontainer) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt)
 
 #### `BindingExtensions`
 
@@ -6957,6 +6957,22 @@ Implements `IEquatable<DesignerEventInfo>`.
 | `Description` | `string Description { get; init; }` | The summary from the XML documentation, as plain text, or `null`. |
 | `HandlerType` | `Type HandlerType { get; init; }` | The delegate type (`EventHandler`). |
 | `Name` | `string Name { get; init; }` | The event name (`Click`). |
+
+#### `DesignerIconAttribute`
+
+The key the designer looks a type's toolbox icon up by, such as `Table` or `Calendar`; without it the key is the simple type name. The NativeForms Designer resolves the key against its icon set (Fluent UI System Icons) and falls back to a generic component icon for a key it does not know.
+
+Inherits `Attribute`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerIconAttribute` | `DesignerIconAttribute(string key)` | The key the designer looks a type's toolbox icon up by, such as `Table` or `Calendar`; without it the key is the simple type name. The NativeForms Designer resolves the key against its icon set (Fluent UI System Icons) and falls back to a generic component icon for a key it does not know. |
+| `Key` | `string Key { get; }` | The icon key. |
+
+```csharp
+[DesignerIcon("Table")]
+public class InvoiceGrid : DataGridView;
+```
 
 #### `DesignerPropertyInfo`
 

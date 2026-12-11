@@ -26,3 +26,6 @@ package-lock.json
 
 # Claude Code / agent local state
 .claude
+
+# Icon rasterizer downloads (NativeForms.Designer/Icons/rasterize.sh)
+NativeForms.Designer/Icons/.download/

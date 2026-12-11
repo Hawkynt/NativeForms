@@ -322,12 +322,13 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
       var isControl = DerivesFrom(type, ControlType);
       var category = OwnStringArgument(type, "DesignerCategoryAttribute") ?? (isControl ? "Controls" : "Components");
       var toolbox = OwnBoolArgument(type, "DesignerBrowsableAttribute") ?? true;
+      var icon = OwnStringArgument(type, "DesignerIconAttribute") ?? type.Name;
 
       sb.AppendLine();
       sb.Append("        private static ").Append(Model).Append("DesignerTypeInfo __DesignerType")
         .Append(index.ToString(CultureInfo.InvariantCulture)).AppendLine("() => new(");
       sb.Append("            ").Append(Quote(fullName)).Append(", typeof(").Append(typeName).Append("), ")
-        .Append(Quote(category)).Append(", ").Append(Quote(type.Name)).Append(", ")
+        .Append(Quote(category)).Append(", ").Append(Quote(icon)).Append(", ")
         .Append(toolbox ? "true" : "false").AppendLine(",");
       sb.Append("            static () => new ").Append(typeName).AppendLine("(),");
       sb.Append("            new ").Append(Model).Append("DesignerPropertyInfo[] {");

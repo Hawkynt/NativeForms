@@ -41,6 +41,7 @@ public static class ProjectCatalog {
   private const string BrowsableAttribute = "Hawkynt.NativeForms.ComponentModel.DesignerBrowsableAttribute";
   private const string CategoryAttribute = "Hawkynt.NativeForms.ComponentModel.DesignerCategoryAttribute";
   private const string DefaultAttribute = "Hawkynt.NativeForms.ComponentModel.DesignerDefaultAttribute";
+  private const string IconAttribute = "Hawkynt.NativeForms.ComponentModel.DesignerIconAttribute";
   private static readonly HashSet<string> _SkippedFolders = new(StringComparer.OrdinalIgnoreCase) { "bin", "obj", ".git", ".vs", "node_modules" };
 
   /// <summary>Reads the catalog of a project; see the type's remarks for what it lists.</summary>
@@ -360,7 +361,7 @@ public static class ProjectCatalog {
       var own = this.OwnProperties(type, toolkitBase);
       var ownEvents = this.OwnEvents(type, toolkitBase);
       return new(
-        FullName(type), runtimeType, category, type.Name, browsable, factory,
+        FullName(type), runtimeType, category, StringArgument(type, IconAttribute) ?? type.Name, browsable, factory,
         [.. own, .. inherited.Where(p => !own.Exists(o => o.Name == p.Name))],
         [.. ownEvents, .. inheritedEvents.Where(e => !ownEvents.Exists(o => o.Name == e.Name))]);
     }
