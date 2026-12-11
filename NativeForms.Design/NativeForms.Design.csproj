@@ -35,6 +35,9 @@
     <!-- The assistant's Anthropic provider (Assist/AnthropicChatProvider.cs): the official Anthropic C# SDK,
          Apache-2.0. -->
     <PackageReference Include="Anthropic" Version="13.20.0" />
+    <!-- The assistant's OpenAI-compatible provider (Assist/OpenAIChatProvider.cs): the official OpenAI .NET SDK,
+         MIT. -->
+    <PackageReference Include="OpenAI" Version="2.15.0" />
   </ItemGroup>
 
   <ItemGroup>
