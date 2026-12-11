@@ -1,0 +1,666 @@
+using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
+using Hawkynt.NativeForms.Design;
+
+namespace Hawkynt.NativeForms.Designer;
+
+/// <summary>
+/// The window's shell: every command once (<see cref="ShellCommand"/>), shown by the ribbon, its backstage
+/// and the hamburger menu; the dock panes and their saved layout; the recent forms; and the status bar.
+/// </summary>
+internal sealed partial class DesignerWindow {
+  /// <summary>Below this client width the ribbon minimizes and the hamburger menu appears on the Quick Access Toolbar.</summary>
+  public const int MinimumRibbonWidth = 640;
+
+  /// <summary>How many recent forms the backstage keeps, pinned ones aside.</summary>
+  public const int RecentCount = 12;
+
+  private readonly ImageList _images = DesignerIcons.CreateImageList(16);
+  private readonly DockPanel _dock = new() { Dock = DockStyle.Fill };
+  private readonly DockContent _documentPane = new("Design") { PersistId = "design", AllowClose = false, ImageKey = "Design" };
+  private readonly DockContent _toolboxPane = new("Toolbox") { PersistId = "toolbox", ImageKey = "Toolbox" };
+  private readonly DockContent _outlinePane = new("Outline") { PersistId = "outline", ImageKey = "Outline" };
+  private readonly DockContent _propertiesPane = new("Properties") { PersistId = "properties", ImageKey = "Properties" };
+  private readonly DockContent _errorsPane = new("Errors") { PersistId = "errors", ImageKey = "Error" };
+  private readonly ListView _errorList = new() { Dock = DockStyle.Fill, View = ListViewView.Details, FullRowSelect = true, MultiSelect = false };
+  private readonly Ribbon _ribbon = new() { Dock = DockStyle.Top };
+  private readonly RibbonTab _insertTab = new("Insert");
+  private readonly RibbonTab _controlTab = new("Control");
+  private readonly RibbonContextualTabGroup _controlTools = new("Selection", Color.FromArgb(0xFF, 0x00, 0x67, 0xC0));
+  private readonly ContextMenuStrip _hamburgerMenu = new();
+  private readonly RibbonButton _hamburger = new("Menu") { ToolTipText = "Every command" };
+  private readonly ToolStripMenuItem _insertMenu = new("&Insert");
+  private readonly ToolStripMenuItem _recentMenu = new("&Recent");
+  private readonly Backstage _backstage = new();
+  private readonly ListView _recentList = new() { Dock = DockStyle.Fill, View = ListViewView.Details, FullRowSelect = true, MultiSelect = false };
+  private readonly List<(BackstageCommand Item, ShellCommand Command)> _backstageCommands = [];
+  private readonly List<ComboBox> _settingsBoxes = [];
+  private readonly RecentItems _recent = new() { MaxCount = RecentCount };
+  private readonly Dictionary<string, ShellCommand> _commands = new(StringComparer.Ordinal);
+  private DesignLayoutMode _layoutMode = DesignLayoutMode.SnapLines;
+  private string _defaultLayout = "";
+  private bool _minimizedBeforeNarrow;
+  private bool _syncingSettings;
+
+  /// <summary>The ribbon across the top.</summary>
+  public Ribbon Ribbon => _ribbon;
+
+  /// <summary>The ribbon's Insert tab: a group per toolbox category, a button per control.</summary>
+  public RibbonTab InsertTab => _insertTab;
+
+  /// <summary>The contextual tab for the selected control: its type as the caption, dock, events and delete.</summary>
+  public RibbonTab ControlTab => _controlTab;
+
+  /// <summary>The Quick Access Toolbar's hamburger button; on the toolbar only while the window is narrow.</summary>
+  public RibbonButton HamburgerButton => _hamburger;
+
+  /// <summary>The hamburger menu: every command of the ribbon and the backstage, by tab.</summary>
+  public ContextMenuStrip HamburgerMenu => _hamburgerMenu;
+
+  /// <summary>Whether the window is narrower than <see cref="MinimumRibbonWidth"/>: the ribbon is minimized and the hamburger shows.</summary>
+  public bool IsNarrow { get; private set; }
+
+  /// <summary>The ribbon's backstage (File): New, Open, Save, Save As, Recent, Settings, About, Exit.</summary>
+  public Backstage Backstage => _backstage;
+
+  /// <summary>The commands by id (<c>file.save</c>, <c>edit.undo</c>, <c>insert.Button</c>, …).</summary>
+  public IReadOnlyDictionary<string, ShellCommand> Commands => _commands;
+
+  /// <summary>The panes: the design surface in the document well, the tool panes around it.</summary>
+  public DockPanel Panes => _dock;
+
+  /// <summary>The design surface's pane, in the document well.</summary>
+  public DockContent DocumentPane => _documentPane;
+
+  /// <summary>The toolbox pane.</summary>
+  public DockContent ToolboxPane => _toolboxPane;
+
+  /// <summary>The outline pane.</summary>
+  public DockContent OutlinePane => _outlinePane;
+
+  /// <summary>The property and events grid's pane.</summary>
+  public DockContent PropertiesPane => _propertiesPane;
+
+  /// <summary>The rule findings' pane.</summary>
+  public DockContent ErrorsPane => _errorsPane;
+
+  /// <summary>The rule findings, one row each; activating a row selects its component.</summary>
+  public ListView ErrorList => _errorList;
+
+  /// <summary>The recently opened forms, pinned ones first.</summary>
+  public RecentItems Recent => _recent;
+
+  private void BuildShell() {
+    this.BuildCommands();
+    this.BuildPanes();
+    this.BuildRibbon();
+    this.BuildHamburgerMenu();
+    this.BuildBackstage();
+    _recent.Changed += (_, _) => {
+      this.ShowRecent();
+      this.SaveRecent();
+    };
+    this.ShowRecent();
+  }
+
+  private ShellCommand Command(string id) => _commands[id];
+
+  private ShellCommand Add(string id, ShellCommand command) {
+    _commands[id] = command;
+    return command;
+  }
+
+  #region Commands
+
+  private void BuildCommands() {
+    var hasDocument = () => this.Session is not null;
+    var hasControls = () => this.Surface is { } s && s.Selection.Names.Any(n => n != DesignDocument.RootName);
+    var hasSeveral = () => this.Surface is { } s && s.Selection.Count > 1 && s.Selection.Primary != DesignDocument.RootName;
+
+    this.Add("file.new", new("&New", "New", () => this.NewForm()) { ShortcutKeys = Keys.Control | Keys.N, Description = "New form" });
+    this.Add("file.open", new("&Open", "Open", () => this.OpenWithPrompt()) { ShortcutKeys = Keys.Control | Keys.O, Description = "Open a form" });
+    this.Add("file.save", new("&Save", "Save", () => this.Save()) { ShortcutKeys = Keys.Control | Keys.S, CanExecute = () => this.Session is { IsDirty: true } });
+    this.Add("file.saveAs", new("Save &As", "SaveAs", () => this.SaveAs()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.S, CanExecute = hasDocument });
+    this.Add("file.exit", new("E&xit", "Exit", this.Close));
+
+    // Undo, redo and delete are the surface's own keys while it has the focus; as ribbon shortcuts they
+    // would also fire inside the property grid's editors.
+    this.Add("edit.undo", new("&Undo", "Undo", () => this.Surface?.Undo()) {
+      ShortcutText = "Ctrl+Z",
+      CanExecute = () => this.Session is { History.CanUndo: true },
+      Remark = () => this.Session?.History.UndoDescription,
+    });
+    this.Add("edit.redo", new("&Redo", "Redo", () => this.Surface?.Redo()) {
+      ShortcutText = "Ctrl+Y",
+      CanExecute = () => this.Session is { History.CanRedo: true },
+      Remark = () => this.Session?.History.RedoDescription,
+    });
+    this.Add("edit.delete", new("&Delete", "Delete", () => this.Surface?.DeleteSelection()) { ShortcutText = "Del", CanExecute = hasDocument });
+
+    foreach (var (id, text, icon, alignment) in (ReadOnlySpan<(string, string, string, DesignAlignment)>)[
+        ("align.lefts", "&Lefts", "AlignLeft", DesignAlignment.Lefts),
+        ("align.centers", "&Centers", "AlignCenter", DesignAlignment.Centers),
+        ("align.rights", "&Rights", "AlignRight", DesignAlignment.Rights),
+        ("align.tops", "&Tops", "AlignTop", DesignAlignment.Tops),
+        ("align.middles", "&Middles", "AlignMiddle", DesignAlignment.Middles),
+        ("align.bottoms", "&Bottoms", "AlignBottom", DesignAlignment.Bottoms)])
+      this.Add(id, new(text, icon, () => this.Arrange(s => s.Align(alignment))) { CanExecute = hasSeveral, Description = $"Align {ShellCommand.StripMnemonic(text).ToLowerInvariant()} to the primary selection" });
+
+    this.Add("size.width", new("Same &width", "SameSize", () => this.Arrange(s => s.MakeSameSize(true, false))) { CanExecute = hasSeveral });
+    this.Add("size.height", new("Same &height", "SameSize", () => this.Arrange(s => s.MakeSameSize(false, true))) { CanExecute = hasSeveral });
+    this.Add("size.both", new("Same &size", "SameSize", () => this.Arrange(s => s.MakeSameSize(true, true))) { CanExecute = hasSeveral });
+
+    foreach (var (id, text, icon, mode) in (ReadOnlySpan<(string, string, string, DesignLayoutMode)>)[
+        ("snap.lines", "Snap &lines", "Measure", DesignLayoutMode.SnapLines),
+        ("snap.grid", "Snap to &grid", "Grid", DesignLayoutMode.SnapToGrid),
+        ("snap.none", "&No snapping", "Layout", DesignLayoutMode.None)])
+      this.Add(id, new(text, icon, () => this.SetLayoutMode(mode)) { IsChecked = () => _layoutMode == mode });
+
+    foreach (var dock in (ReadOnlySpan<DockStyle>)[DockStyle.None, DockStyle.Top, DockStyle.Bottom, DockStyle.Left, DockStyle.Right, DockStyle.Fill]) {
+      var value = dock.ToString();
+      this.Add("dock." + value, new(dock == DockStyle.None ? "No dock" : value, "Dock", () => this.Arrange(s => s.SetSelectionProperty("Dock", value))) {
+        CanExecute = hasControls,
+        Description = dock == DockStyle.None ? "Undock the selection" : $"Dock the selection: {value}",
+      });
+    }
+
+    this.Add("code.handler", new("Default &handler", "Event", this.CreateDefaultHandler) {
+      CanExecute = () => this.Surface?.Selection.Primary is not null,
+      Description = "Create or show the selected component's default event handler",
+    });
+
+    this.Add("view.toolbox", new("&Toolbox", "Toolbox", () => this.ShowPane(_toolboxPane)) { ShortcutKeys = Keys.Control | Keys.Alt | Keys.X });
+    this.Add("view.outline", new("&Outline", "Outline", () => this.ShowPane(_outlinePane)));
+    this.Add("view.properties", new("&Properties", "Properties", () => this.ShowPane(_propertiesPane)) { ShortcutKeys = Keys.F4 });
+    this.Add("view.errors", new("&Errors", "Error", () => this.ShowPane(_errorsPane)));
+    this.Add("view.resetLayout", new("&Reset layout", "ResetLayout", this.ResetLayout) { Description = "Put the panes back where they started" });
+
+    this.Add("tools.serveMcp", new("Serve over &MCP", "Launch", () => _ = this.ToggleMcpAsync()) {
+      IsChecked = () => this.Mcp.IsServing,
+      Description = "Serve the open form to assistant tools over MCP",
+    });
+    this.Add("tools.copyMcpToken", new("Copy MCP &token", "Copy", this.CopyMcpToken) { CanExecute = () => this.Mcp.IsServing });
+
+    var highContrast = () => this.Appearance.IsHighContrast ? "High contrast is on: the designer uses the desktop's theme." : null;
+    this.Add("view.theme", new("&Theme", "Theme", this.FillThemeChoices) { CanExecute = () => !this.Appearance.IsHighContrast, Remark = highContrast, Description = "The designer's theme" });
+    this.Add("view.accent", new("&Accent", "Palette", this.FillAccentChoices) { CanExecute = () => !this.Appearance.IsHighContrast, Remark = highContrast, Description = "The accent colour" });
+    this.Add("view.preview", new("Form &preview", "Preview", this.FillPreviewChoices) { Description = "The theme the form is shown in" });
+  }
+
+  private void Arrange(Func<DesignSurface, bool> change) {
+    if (this.Surface is not { } surface)
+      return;
+
+    change(surface);
+    this.ShowError(surface.LastError);
+  }
+
+  private void SetLayoutMode(DesignLayoutMode mode) {
+    _layoutMode = mode;
+    if (this.Surface is { } surface)
+      surface.LayoutMode = mode;
+
+    this.UpdateState();
+  }
+
+  private void CreateDefaultHandler() {
+    if (_inspector is { } inspector)
+      this.ShowHandler(inspector.CreateDefaultHandler(), inspector.LastError);
+  }
+
+  private void FillThemeChoices(ToolStripItemCollection items) {
+    foreach (var (text, choice) in (ReadOnlySpan<(string, DesignerThemeChoice)>)[("&System", DesignerThemeChoice.System), ("&Light", DesignerThemeChoice.Light), ("&Dark", DesignerThemeChoice.Dark)]) {
+      var item = new ToolStripMenuItem(text) { Tag = choice };
+      item.Click += (_, _) => this.SetTheme(choice);
+      items.Add(item);
+    }
+  }
+
+  private void FillPreviewChoices(ToolStripItemCollection items) {
+    foreach (var (text, choice) in (ReadOnlySpan<(string, DesignerThemeChoice)>)[("&System", DesignerThemeChoice.System), ("&Light", DesignerThemeChoice.Light), ("&Dark", DesignerThemeChoice.Dark)]) {
+      var item = new ToolStripMenuItem(text) { Tag = choice };
+      item.Click += (_, _) => this.SetFormPreview(choice);
+      items.Add(item);
+    }
+  }
+
+  private void FillAccentChoices(ToolStripItemCollection items) {
+    var system = new ToolStripMenuItem("&System") { Tag = null };
+    system.Click += (_, _) => this.SetAccent(null);
+    items.Add(system);
+    items.Add(new ToolStripSeparator());
+    foreach (var (name, color) in DesignerAppearance.Accents) {
+      var accent = new ToolStripMenuItem(name) { Tag = color };
+      accent.Click += (_, _) => this.SetAccent(color);
+      items.Add(accent);
+    }
+  }
+
+  /// <summary>Checks the current theme, accent and preview in every menu and settings box that offers them, and enables them.</summary>
+  private void ApplyMenuChecks() {
+    var settings = this.Appearance.Settings;
+    foreach (var item in ChoicesOf(this.Command("view.theme")))
+      item.Checked = item.Tag is DesignerThemeChoice choice && choice == settings.Theme;
+    foreach (var item in ChoicesOf(this.Command("view.accent")))
+      item.Checked = Equals(item.Tag as Color?, settings.Accent);
+    foreach (var item in ChoicesOf(this.Command("view.preview")))
+      item.Checked = item.Tag is DesignerThemeChoice choice && choice == settings.FormPreview;
+
+    this.Command("view.theme").Refresh();
+    this.Command("view.accent").Refresh();
+
+    _syncingSettings = true;
+    try {
+      if (_settingsBoxes.Count == 3) {
+        _settingsBoxes[0].SelectedIndex = (int)settings.Theme;
+        _settingsBoxes[1].SelectedIndex = settings.Accent is { } accent ? 1 + DesignerAppearance.Accents.ToList().FindIndex(a => a.Color.ToArgb() == accent.ToArgb()) : 0;
+        _settingsBoxes[2].SelectedIndex = (int)settings.FormPreview;
+        _settingsBoxes[0].Enabled = _settingsBoxes[1].Enabled = !this.Appearance.IsHighContrast;
+      }
+    } finally {
+      _syncingSettings = false;
+    }
+
+    static IEnumerable<ToolStripMenuItem> ChoicesOf(ShellCommand command)
+      => command.Views.SelectMany(view => view switch {
+        ToolStripMenuItem menu => menu.DropDownItems.OfType<ToolStripMenuItem>(),
+        RibbonButton { DropDownMenu: { } drop } => drop.Items.OfType<ToolStripMenuItem>(),
+        _ => [],
+      });
+  }
+
+  #endregion
+
+  #region Ribbon and hamburger menu
+
+  private void BuildRibbon() {
+    _ribbon.ImageList = _images;
+    var home = new RibbonTab("Home");
+    home.Groups.AddRange(
+        this.Group("Edit", RibbonItemSize.Large, "edit.undo", "edit.redo", "edit.delete"),
+        this.Group("Align", RibbonItemSize.Small, "align.lefts", "align.centers", "align.rights", "align.tops", "align.middles", "align.bottoms"),
+        this.Group("Size", RibbonItemSize.Small, "size.width", "size.height", "size.both"));
+
+    var layout = new RibbonTab("Layout");
+    layout.Groups.AddRange(
+        this.Group("Snap", RibbonItemSize.Small, "snap.lines", "snap.grid", "snap.none"),
+        this.Group("Dock", RibbonItemSize.Small, "dock.None", "dock.Top", "dock.Bottom", "dock.Left", "dock.Right", "dock.Fill"));
+
+    var code = new RibbonTab("Code");
+    code.Groups.Add(this.Group("Events", RibbonItemSize.Large, "code.handler"));
+
+    var view = new RibbonTab("View");
+    view.Groups.AddRange(
+        this.Group("Panes", RibbonItemSize.Small, "view.toolbox", "view.outline", "view.properties", "view.errors"),
+        this.Group("Layout", RibbonItemSize.Large, "view.resetLayout"),
+        this.Group("Appearance", RibbonItemSize.Large, "view.theme", "view.accent", "view.preview"));
+
+    _controlTab.Groups.AddRange(
+        this.Group("Dock", RibbonItemSize.Small, "dock.None", "dock.Top", "dock.Bottom", "dock.Left", "dock.Right", "dock.Fill"),
+        this.Group("Events", RibbonItemSize.Large, "code.handler"),
+        this.Group("Edit", RibbonItemSize.Large, "edit.delete"));
+
+    var tools = new RibbonTab("Tools");
+    tools.Groups.Add(this.Group("MCP", RibbonItemSize.Large, "tools.serveMcp", "tools.copyMcpToken"));
+
+    _ribbon.Tabs.AddRange(home, _insertTab, layout, code, view, tools, _controlTab);
+    _ribbon.ContextualTabGroups.Add(_controlTools);
+    _controlTools.Add(_controlTab);
+    this.FillInsertTab();
+
+    _ribbon.QuickAccessItems.AddRange(
+        (RibbonButton)this.Command("file.save").CreateButton(_images, RibbonItemSize.Small),
+        (RibbonButton)this.Command("edit.undo").CreateButton(_images, RibbonItemSize.Small),
+        (RibbonButton)this.Command("edit.redo").CreateButton(_images, RibbonItemSize.Small));
+    _hamburger.DropDownMenu = _hamburgerMenu;
+
+    _ribbon.Height = _ribbon.NaturalHeight;
+    _ribbon.PreferredHeightChanged += (_, _) => {
+      if (!_ribbon.Minimized && _ribbon.Height != _ribbon.NaturalHeight)
+        _ribbon.Height = _ribbon.NaturalHeight;
+    };
+  }
+
+  private RibbonGroup Group(string text, RibbonItemSize size, params string[] commands) {
+    var group = new RibbonGroup(text) { ImageKey = this.Command(commands[0]).Icon };
+    foreach (var id in commands) {
+      var item = this.Command(id).CreateButton(_images, size);
+      item.Tag = id;
+      group.Items.Add(item);
+    }
+
+    return group;
+  }
+
+  /// <summary>Fills the Insert tab and the hamburger menu's Insert menu from the toolbox: a group per category, a button per control.</summary>
+  private void FillInsertTab() {
+    foreach (var id in _commands.Keys.Where(k => k.StartsWith("insert.", StringComparison.Ordinal)).ToList())
+      _commands.Remove(id);
+
+    _insertTab.Groups.Clear();
+    _insertMenu.DropDownItems.Clear();
+    foreach (var (category, types) in ToolboxView.Groups(this.Catalog)) {
+      var group = new RibbonGroup(category) { ImageKey = types.Count > 0 ? DesignerIcons.ToolboxKey(types[0]) : DesignerIcons.Fallback };
+      var menu = new ToolStripMenuItem(category);
+      foreach (var type in types) {
+        var typeName = ReferenceEquals(this.Catalog.Find(type.Name), type) ? type.Name : type.FullName;
+        var command = this.Add("insert." + typeName, new(type.Name, DesignerIcons.ToolboxKey(type), () => this.AddFromToolbox(typeName)) {
+          CanExecute = () => this.Session is not null,
+          Description = $"Add a {type.Name} to the selected container",
+        });
+        var button = command.CreateButton(_images, RibbonItemSize.Small);
+        button.Tag = "insert." + typeName;
+        group.Items.Add(button);
+        menu.DropDownItems.Add(command.CreateMenuItem(_images));
+      }
+
+      _insertTab.Groups.Add(group);
+      _insertMenu.DropDownItems.Add(menu);
+    }
+  }
+
+  private void BuildHamburgerMenu() {
+    var file = new ToolStripMenuItem("&File");
+    foreach (var id in (ReadOnlySpan<string>)["file.new", "file.open"])
+      file.DropDownItems.Add(this.Command(id).CreateMenuItem(_images));
+    file.DropDownItems.Add(_recentMenu);
+    foreach (var id in (ReadOnlySpan<string>)["file.save", "file.saveAs"])
+      file.DropDownItems.Add(this.Command(id).CreateMenuItem(_images));
+    file.DropDownItems.Add(new ToolStripSeparator());
+    file.DropDownItems.Add(this.Command("file.exit").CreateMenuItem(_images));
+    _hamburgerMenu.Items.Add(file);
+
+    foreach (var tab in _ribbon.Tabs) {
+      if (ReferenceEquals(tab, _controlTab))
+        continue;
+
+      if (ReferenceEquals(tab, _insertTab)) {
+        _hamburgerMenu.Items.Add(_insertMenu);
+        continue;
+      }
+
+      var menu = new ToolStripMenuItem("&" + tab.Text);
+      foreach (var group in tab.Groups) {
+        if (menu.DropDownItems.Count > 0)
+          menu.DropDownItems.Add(new ToolStripSeparator());
+
+        foreach (var item in group.Items)
+          if (item.Tag is string id)
+            menu.DropDownItems.Add(this.Command(id).CreateMenuItem(_images));
+      }
+
+      _hamburgerMenu.Items.Add(menu);
+    }
+
+    _hamburgerMenu.Items.Add(_rules);
+    this.ThemeMenu = (ToolStripMenuItem)this.Command("view.theme").Views.Last();
+    this.AccentMenu = (ToolStripMenuItem)this.Command("view.accent").Views.Last();
+    this.PreviewMenu = (ToolStripMenuItem)this.Command("view.preview").Views.Last();
+    this.ApplyMenuChecks();
+  }
+
+  /// <summary>
+  /// Minimizes the ribbon and puts the hamburger menu on the Quick Access Toolbar while the window is
+  /// narrower than <see cref="MinimumRibbonWidth"/>; a wide window gets the ribbon back as it was.
+  /// </summary>
+  private void FitRibbonToWidth() {
+    var narrow = this.ClientSize.Width < MinimumRibbonWidth;
+    if (narrow == this.IsNarrow)
+      return;
+
+    this.IsNarrow = narrow;
+    if (narrow) {
+      _minimizedBeforeNarrow = _ribbon.Minimized;
+      _ribbon.Minimized = true;
+      _ribbon.QuickAccessItems.Add(_hamburger);
+    } else {
+      _ribbon.QuickAccessItems.Remove(_hamburger);
+      _ribbon.Minimized = _minimizedBeforeNarrow;
+    }
+  }
+
+  #endregion
+
+  #region Backstage
+
+  private void BuildBackstage() {
+    foreach (var id in (ReadOnlySpan<string>)["file.new", "file.open", "file.save", "file.saveAs"])
+      this.AddBackstageCommand(id);
+
+    var recentButtons = new Panel { Dock = DockStyle.Top, Height = 36 };
+    var open = new Button { Text = "&Open", Bounds = new(0, 4, 96, 28) };
+    open.Click += (_, _) => this.OpenRecent();
+    var pin = new Button { Text = "&Pin / unpin", Bounds = new(104, 4, 112, 28) };
+    pin.Click += (_, _) => {
+      if (_recentList.SelectedItem?.Tag is RecentItem item)
+        _recent.SetPinned(item.Path, !item.Pinned);
+    };
+    var remove = new Button { Text = "&Remove", Bounds = new(224, 4, 96, 28) };
+    remove.Click += (_, _) => {
+      if (_recentList.SelectedItem?.Tag is RecentItem item)
+        _recent.Remove(item.Path);
+    };
+    recentButtons.Controls.AddRange(open, pin, remove);
+    _recentList.Columns.AddRange([new ColumnHeader("Form", 220), new ColumnHeader("Folder", 420), new ColumnHeader("Pinned", 70)]);
+    _recentList.ItemActivate += (_, _) => this.OpenRecent();
+    var recentPage = new Panel();
+    recentPage.Controls.Add(_recentList);
+    recentPage.Controls.Add(recentButtons);
+    _backstage.Items.Add(new BackstagePage("Recent", recentPage));
+
+    _backstage.Items.Add(new BackstagePage("Settings", this.BuildSettingsPage()));
+    _backstage.Items.Add(new BackstagePage("About", new Label {
+      Text = $"{AppName}{Environment.NewLine}{Environment.NewLine}"
+        + $"A form designer for NativeForms, built from NativeForms controls.{Environment.NewLine}"
+        + "Icons: Fluent UI System Icons and Fluent Emoji (MIT licence).",
+    }));
+    this.AddBackstageCommand("file.exit");
+
+    _ribbon.ApplicationButton = new RibbonApplicationButton("File") { Backstage = _backstage, ShortcutKeys = Keys.Alt | Keys.F };
+  }
+
+  private void AddBackstageCommand(string id) {
+    var command = this.Command(id);
+    var item = new BackstageCommand(ShellCommand.StripMnemonic(command.Text)) { Enabled = command.Enabled };
+    item.Click += (_, _) => command.Execute();
+    _backstage.Items.Add(item);
+    _backstageCommands.Add((item, command));
+  }
+
+  private Panel BuildSettingsPage() {
+    var page = new Panel();
+    string[][] choices = [
+      ["System", "Light", "Dark"],
+      ["System", .. DesignerAppearance.Accents.Select(a => a.Name)],
+      ["System", "Light", "Dark"],
+    ];
+    string[] captions = ["Designer theme", "Accent colour", "Form preview"];
+    for (var i = 0; i < captions.Length; ++i) {
+      page.Controls.Add(new Label { Text = captions[i], Bounds = new(0, 8 + (i * 36), 140, 24) });
+      var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Bounds = new(150, 4 + (i * 36), 180, 28) };
+      box.Items.AddRange(choices[i]);
+      var which = i;
+      box.SelectedIndexChanged += (_, _) => {
+        if (_syncingSettings || box.SelectedIndex < 0)
+          return;
+
+        switch (which) {
+          case 0:
+            this.SetTheme((DesignerThemeChoice)box.SelectedIndex);
+            break;
+          case 1:
+            this.SetAccent(box.SelectedIndex == 0 ? null : DesignerAppearance.Accents[box.SelectedIndex - 1].Color);
+            break;
+          default:
+            this.SetFormPreview((DesignerThemeChoice)box.SelectedIndex);
+            break;
+        }
+      };
+      _settingsBoxes.Add(box);
+      page.Controls.Add(box);
+    }
+
+    return page;
+  }
+
+  private void OpenRecent() {
+    if (_recentList.SelectedItem?.Tag is not RecentItem item)
+      return;
+
+    _backstage.Close();
+    this.Open(item.Path);
+  }
+
+  /// <summary>Records an opened form in the recent list and the settings.</summary>
+  private void Remember(string path) => _recent.Add(Path.GetFullPath(path));
+
+  private void SaveRecent() {
+    var text = new StringWriter();
+    _recent.Save(text);
+    this.Appearance.Settings.Recent = text.ToString();
+    this.SaveSettings();
+  }
+
+  /// <summary>Shows the recent forms in the backstage and the hamburger menu.</summary>
+  private void ShowRecent() {
+    _recentList.Items.Clear();
+    _recentMenu.DropDownItems.Clear();
+    foreach (var item in _recent) {
+      _recentList.Items.Add(new ListViewItem(item.DisplayName, Path.GetDirectoryName(item.Path) ?? "", item.Pinned ? "Pinned" : "") { Tag = item });
+      var path = item.Path;
+      var menuItem = new ToolStripMenuItem(item.DisplayName) { ToolTipText = path, ImageList = item.Pinned ? _images : null, ImageKey = item.Pinned ? "Pin" : null };
+      menuItem.Click += (_, _) => this.Open(path);
+      _recentMenu.DropDownItems.Add(menuItem);
+    }
+
+    if (_recent.Count == 0)
+      _recentMenu.DropDownItems.Add(new ToolStripMenuItem("No recent forms") { Enabled = false });
+
+  }
+
+  #endregion
+
+  #region Panes and layout
+
+  private void BuildPanes() {
+    _dock.ImageList = _images;
+    _surfaceHost.Controls.Add(new Label {
+      Text = "Open a form (Ctrl+O) or create one (Ctrl+N).",
+      Bounds = new(24, 24, 480, 24),
+    });
+    _documentPane.Controls.Add(_surfaceHost);
+    _toolboxPane.Controls.Add(_toolboxHost);
+    _outlinePane.Controls.Add(_outlineHost);
+    _propertiesPane.Controls.Add(_inspectorHost);
+    _errorList.Columns.AddRange([new ColumnHeader("Severity", 90), new ColumnHeader("Rule", 80), new ColumnHeader("Component", 140), new ColumnHeader("Message", 600)]);
+    _errorList.ItemActivate += (_, _) => {
+      if (_errorList.SelectedItem?.Tag is DesignFinding finding)
+        this.Surface?.Selection.Set(finding.Component);
+    };
+    _errorsPane.Controls.Add(_errorList);
+
+    // A closed tool pane only hides, so the View tab can bring it back to where it was.
+    _dock.ContentClosing += (_, e) => {
+      e.Cancel = true;
+      if (!ReferenceEquals(e.Content, _documentPane))
+        e.Content.DockState = DockState.Hidden;
+    };
+  }
+
+  /// <summary>The default arrangement: the toolbox left, the outline over the properties right, the errors along the bottom.</summary>
+  private void ArrangeDefault() {
+    _dock.AddDocument(_documentPane);
+    _dock.Add(_toolboxPane, DockState.Docked, DockEdge.Left);
+    _dock.Add(_outlinePane, DockState.Docked, DockEdge.Right);
+    _dock.DockBeside(_propertiesPane, _outlinePane, DockEdge.Bottom);
+    _dock.Add(_errorsPane, DockState.Docked, DockEdge.Bottom);
+    _documentPane.Activate();
+  }
+
+  private DockContent? PaneOf(string id) => id switch {
+    "design" => _documentPane,
+    "toolbox" => _toolboxPane,
+    "outline" => _outlinePane,
+    "properties" => _propertiesPane,
+    "errors" => _errorsPane,
+    _ => null,
+  };
+
+  /// <summary>Arranges the panes as the settings remember them, or the default way.</summary>
+  private void RestoreLayout() {
+    this.ArrangeDefault();
+    _defaultLayout = _dock.SaveLayout();
+    if (this.Appearance.Settings.Layout is not { } layout)
+      return;
+
+    try {
+      _dock.LoadLayout(layout, this.PaneOf);
+    } catch (Exception e) when (e is FormatException or ArgumentException or InvalidOperationException or IndexOutOfRangeException) {
+      _dock.LoadLayout(_defaultLayout, this.PaneOf);
+      return;
+    }
+
+    // A layout that lost a pane (an older version, a hand-edited file) is no layout to keep.
+    if (!_dock.Contents.Contains(_documentPane) || _documentPane.DockState != DockState.Document)
+      _dock.LoadLayout(_defaultLayout, this.PaneOf);
+  }
+
+  /// <summary>Remembers the panes' arrangement in the settings; the window does this when it closes.</summary>
+  public void SaveLayout() {
+    this.Appearance.Settings.Layout = _dock.SaveLayout();
+    this.SaveSettings();
+  }
+
+  /// <summary>Puts the panes back into the default arrangement, and forgets the saved one.</summary>
+  public void ResetLayout() {
+    _dock.LoadLayout(_defaultLayout, this.PaneOf);
+    this.Appearance.Settings.Layout = null;
+    this.SaveSettings();
+  }
+
+  /// <summary>Shows a pane where it was last docked and brings it to the front.</summary>
+  public void ShowPane(DockContent pane) {
+    ArgumentNullException.ThrowIfNull(pane);
+    if (pane.DockState == DockState.Hidden)
+      pane.Show();
+
+    pane.Activate();
+  }
+
+  private void ShowFindingsList(IReadOnlyList<DesignFinding> findings) {
+    _errorList.Items.Clear();
+    foreach (var finding in findings)
+      _errorList.Items.Add(new ListViewItem(finding.Severity.ToString(), finding.RuleId, finding.Component, finding.Message) { Tag = finding });
+
+    _errorsPane.Title = findings.Count == 0 ? "Errors" : $"Errors ({findings.Count})";
+  }
+
+  #endregion
+
+  /// <summary>Puts the document's state into the title, the commands, the contextual tab and the status bar.</summary>
+  private void UpdateState() {
+    var session = this.Session;
+    this.Text = TitleOf(session);
+    foreach (var command in _commands.Values)
+      command.Refresh();
+    foreach (var (item, command) in _backstageCommands)
+      item.Enabled = command.Enabled;
+
+    if (session is null)
+      _documentPane.Title = "Design";
+
+    var surface = this.Surface;
+    var primary = surface?.Selection.Primary;
+    var control = primary is null || primary == DesignDocument.RootName ? null : surface!.Scene.Find(primary);
+    _controlTools.Visible = control is not null;
+    if (control is not null && surface!.History.Document.FindComponent(primary!) is { } component)
+      _controlTab.Text = component.TypeName[(component.TypeName.LastIndexOf('.') + 1)..];
+
+    _selectionInfo.Text = surface is null || primary is null || surface.Scene.Find(primary) is not { } selected
+      ? ""
+      : primary == DesignDocument.RootName
+        ? $"{primary}  {selected.Width} × {selected.Height}"
+        : $"{primary}  {selected.Left}, {selected.Top}  {selected.Width} × {selected.Height}"
+          + (surface.Selection.Count > 1 ? $"  (+{surface.Selection.Count - 1})" : "");
+  }
+}

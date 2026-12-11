@@ -18,7 +18,8 @@ internal enum DesignerThemeChoice {
 }
 
 /// <summary>
-/// The designer's per-user settings: the chrome theme, the accent colour and the form preview's theme.
+/// The designer's per-user settings: the chrome theme, the accent colour, the form preview's theme, the
+/// pane layout and the recently opened forms.
 /// They live in <c>settings.json</c> under the user's application-data folder
 /// (<c>NativeForms/Designer</c>), or at <c>NATIVEFORMS_DESIGNER_SETTINGS</c> when that is set. A missing
 /// or unreadable file gives the defaults: System, the desktop's accent, System.
@@ -41,6 +42,12 @@ internal sealed class DesignerSettings {
   /// <see langword="null"/>, the default, offers none and calls nothing.
   /// </summary>
   public string? TranslationProvider { get; set; }
+
+  /// <summary>The panes' arrangement as <see cref="DockPanel.SaveLayout"/> wrote it, or <see langword="null"/> for the default layout.</summary>
+  public string? Layout { get; set; }
+
+  /// <summary>The recently opened forms as <see cref="RecentItems.Save"/> wrote them, or <see langword="null"/>.</summary>
+  public string? Recent { get; set; }
 
   /// <summary>The settings file: <see cref="PathVariable"/>, else <c>settings.json</c> in the user's application-data folder.</summary>
   public static string DefaultPath
@@ -66,6 +73,8 @@ internal sealed class DesignerSettings {
     settings.FormPreview = Choice(root["formPreview"], settings.FormPreview);
     settings.Accent = ParseColor(Text(root["accent"]));
     settings.TranslationProvider = Text(root["translationProvider"]) is { Length: > 0 } provider ? provider : null;
+    settings.Layout = Raw(root["layout"]);
+    settings.Recent = Raw(root["recent"]);
     return settings;
   }
 
@@ -77,6 +86,8 @@ internal sealed class DesignerSettings {
       ["theme"] = Name(this.Theme),
       ["accent"] = this.Accent is { } accent ? FormatColor(accent) : null,
       ["formPreview"] = Name(this.FormPreview),
+      ["layout"] = this.Layout,
+      ["recent"] = this.Recent,
     };
     if (this.TranslationProvider is { Length: > 0 } provider)
       root["translationProvider"] = provider;
@@ -113,6 +124,9 @@ internal sealed class DesignerSettings {
     "dark" => DesignerThemeChoice.Dark,
     _ => fallback,
   };
+
+  private static string? Raw(JsonNode? node)
+    => node is JsonValue value && value.TryGetValue<string>(out var text) && text.Length > 0 ? text : null;
 
   private static string? Text(JsonNode? node)
     => node is JsonValue value && value.TryGetValue<string>(out var text) ? text.Trim() : null;
