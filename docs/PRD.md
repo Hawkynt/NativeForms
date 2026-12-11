@@ -2156,7 +2156,8 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] No reflection: the generated code is checked for `System.Reflection`, `Activator`, `GetType` and
       `TypeDescriptor` use.
 - [ ] `ShouldSerializeX()` method convention for defaults that are not constants (Should).
-- [ ] `[DesignerIcon]` toolbox icon key (Could; the simple type name for now).
+- [x] `[DesignerIcon("Key")]` toolbox icon key (`DesignerTypeInfo.IconKey`; the simple type name
+      without one), read by the generator and by the project catalog (#200).
 
 ### 17.3 Design surface (`NativeForms.Design`, #112)
 
@@ -2253,6 +2254,11 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] The item template as the NuGet template package `Hawkynt.NativeForms.Templates` (tested through the
       real `dotnet new` in a private hive).
 - [x] A CI smoke run of the app on a real display: `--smoke` under Xvfb.
+- [x] Icon set (#200): semantic names over pre-rendered PNGs at 16/20/24/32/48 px, embedded in the
+      tool. Fluent UI System Icons (MIT, Regular) as theme-tinted template images, Fluent Emoji (MIT,
+      Flat) for colour accents; DPI variants in the image lists; toolbox icons by `[DesignerIcon]` key,
+      type name or nearest toolkit base, `Component` as fallback; a pinned rasterizer script; the
+      licence notices in the tool package. No system emoji font for the designer's chrome.
 
 ### 17.6 Code view language services (`NativeForms.Design/CodeIntel`, epic #282)
 

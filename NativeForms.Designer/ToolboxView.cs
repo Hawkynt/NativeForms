@@ -4,20 +4,28 @@ using Hawkynt.NativeForms.ComponentModel;
 namespace Hawkynt.NativeForms.Designer;
 
 /// <summary>
-/// The toolbox: the catalog's toolbox types, grouped by category. Drag an item onto the design surface to
-/// place it there, or double-click it (or press Enter) to add it to the selected container.
+/// The toolbox: the catalog's toolbox types with their icons, grouped by category. Drag an item onto the
+/// design surface to place it there, or double-click it (or press Enter) to add it to the selected container.
 /// </summary>
 internal sealed class ToolboxView : TreeView {
   private const int DragThreshold = 4;
   private Point? _press;
 
-  /// <summary>Lists a catalog's toolbox.</summary>
+  /// <summary>Lists a catalog's toolbox, each type with its icon (<see cref="DesignerIcons.ToolboxKey"/>).</summary>
   public ToolboxView(DesignerCatalog catalog) {
     ArgumentNullException.ThrowIfNull(catalog);
-    foreach (var group in Groups(catalog)) {
+    var groups = Groups(catalog);
+    this.ImageList = DesignerIcons.CreateImageList(16, [.. groups.SelectMany(g => g.Types).Select(DesignerIcons.ToolboxKey)]);
+    foreach (var group in groups) {
       var category = new TreeNode(group.Category);
-      foreach (var type in group.Types)
-        category.Nodes.Add(new TreeNode(type.Name) { Tag = ReferenceEquals(catalog.Find(type.Name), type) ? type.Name : type.FullName });
+      foreach (var type in group.Types) {
+        var icon = DesignerIcons.ToolboxKey(type);
+        category.Nodes.Add(new TreeNode(type.Name) {
+          Tag = ReferenceEquals(catalog.Find(type.Name), type) ? type.Name : type.FullName,
+          ImageKey = icon,
+          SelectedImageKey = icon,
+        });
+      }
 
       this.Nodes.Add(category);
       category.Expand();

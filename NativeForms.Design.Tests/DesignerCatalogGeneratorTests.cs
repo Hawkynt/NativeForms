@@ -60,6 +60,7 @@ internal sealed class DesignerCatalogGeneratorTests {
     public sealed class ValueEventArgs : EventArgs;
 
     [DesignerCategory("Gauges")]
+    [DesignerIcon("Table")]
     public sealed class BigGauge : Gauge {
       [DesignerBrowsable(false)] public new int Value { get; set; }
     }
@@ -159,6 +160,7 @@ internal sealed class DesignerCatalogGeneratorTests {
       Assert.That(Type("BigGauge").Category, Is.EqualTo("Gauges"));
       Assert.That(Type("Ticker").Category, Is.EqualTo("Components"));
       Assert.That(Type("Gauge").IconKey, Is.EqualTo("Gauge"));
+      Assert.That(Type("BigGauge").IconKey, Is.EqualTo("Table"), "[DesignerIcon] names the key");
     });
   }
 

@@ -28,6 +28,23 @@ public sealed class DesignerCategoryAttribute(string category) : Attribute {
 }
 
 /// <summary>
+/// The key the designer looks a type's toolbox icon up by, such as <c>Table</c> or <c>Calendar</c>; without
+/// it the key is the simple type name. The NativeForms Designer resolves the key against its icon set
+/// (Fluent UI System Icons) and falls back to a generic component icon for a key it does not know.
+/// </summary>
+/// <example>
+/// <code>
+/// [DesignerIcon("Table")]
+/// public class InvoiceGrid : DataGridView;
+/// </code>
+/// </example>
+[AttributeUsage(AttributeTargets.Class)]
+public sealed class DesignerIconAttribute(string key) : Attribute {
+  /// <summary>The icon key.</summary>
+  public string Key { get; } = key;
+}
+
+/// <summary>
 /// States a property's design-time default: the value at which the designer does not write the
 /// property into <c>InitializeComponent</c>. Without it, the default is whatever a freshly constructed
 /// instance of the designed type reports, which is right for almost every property; use the attribute

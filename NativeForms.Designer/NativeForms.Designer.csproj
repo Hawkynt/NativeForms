@@ -44,4 +44,10 @@
     <None Include="THIRD-PARTY-NOTICE.*.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <!-- The icon set (DesignerIcons): PNGs rendered once by Icons/rasterize.sh from Fluent UI System Icons
+       and Fluent Emoji (both MIT, notices beside this file), so the build needs no SVG renderer. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Icons\png\*.png" LogicalName="icons.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

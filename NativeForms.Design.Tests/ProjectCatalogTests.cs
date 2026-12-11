@@ -46,6 +46,7 @@ internal sealed class ProjectCatalogTests {
 
     /// <summary>A round gauge.</summary>
     [DesignerCategory("Gauges")]
+    [DesignerIcon("Progress")]
     public class Gauge : Panel {
       /// <summary>The largest value the <see cref="Gauge"/> shows.</summary>
       public int Maximum { get; set; } = 100;
@@ -72,6 +73,7 @@ internal sealed class ProjectCatalogTests {
     Assert.Multiple(() => {
       Assert.That(gauge.Name, Is.EqualTo("Gauge"));
       Assert.That(gauge.Category, Is.EqualTo("Gauges"));
+      Assert.That(gauge.IconKey, Is.EqualTo("Progress"), "[DesignerIcon] is read from source");
       Assert.That(gauge.IsToolboxItem, Is.True);
       Assert.That(gauge.Type, Is.EqualTo(typeof(Panel)));
       Assert.That(gauge.CreateInstance(), Is.TypeOf<Panel>());
