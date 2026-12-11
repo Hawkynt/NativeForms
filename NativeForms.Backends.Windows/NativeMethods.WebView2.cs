@@ -20,6 +20,10 @@ internal static unsafe partial class NativeMethods {
   internal static readonly Guid IID_ICoreWebView2NavigationStartingEventHandler = new("9adbe429-f36d-432b-9ddc-f8881fbd76e3");
   internal static readonly Guid IID_ICoreWebView2NavigationCompletedEventHandler = new("d33a35bf-1c49-4f98-93ab-006e0533fe1c");
   internal static readonly Guid IID_ICoreWebView2DocumentTitleChangedEventHandler = new("f5f2b923-953e-4042-9f95-f3a118e1afd4");
+  internal static readonly Guid IID_ICoreWebView2ExecuteScriptCompletedHandler = new("49511172-cc67-4bca-9923-137112f4c4cc");
+  internal static readonly Guid IID_ICoreWebView2ExecuteScriptWithResultCompletedHandler = new("1bb5317b-8238-4c67-a7ff-baf6558f289d");
+  internal static readonly Guid IID_ICoreWebView2_16 = new("0eb34dc9-9f91-41e1-8639-95cd5943906b");
+  internal static readonly Guid IID_ICoreWebView2_21 = new("c4980dea-587b-43b9-8143-3ef3bf552d95");
 
   // --- ICoreWebView2Environment ---
   internal const int WV2_Environment_CreateCoreWebView2Controller = 3;
@@ -27,6 +31,7 @@ internal static unsafe partial class NativeMethods {
   // --- ICoreWebView2Controller ---
   internal const int WV2_Controller_put_IsVisible = 4;
   internal const int WV2_Controller_put_Bounds = 6;
+  internal const int WV2_Controller_put_ZoomFactor = 8;
   internal const int WV2_Controller_MoveFocus = 12;
   internal const int WV2_Controller_Close = 24;
   internal const int WV2_Controller_get_CoreWebView2 = 25;
@@ -39,6 +44,7 @@ internal static unsafe partial class NativeMethods {
   internal const int WV2_remove_NavigationStarting = 8;
   internal const int WV2_add_NavigationCompleted = 15;
   internal const int WV2_remove_NavigationCompleted = 16;
+  internal const int WV2_ExecuteScript = 29;
   internal const int WV2_Reload = 31;
   internal const int WV2_get_CanGoBack = 38;
   internal const int WV2_get_CanGoForward = 39;
@@ -47,6 +53,19 @@ internal static unsafe partial class NativeMethods {
   internal const int WV2_add_DocumentTitleChanged = 46;
   internal const int WV2_remove_DocumentTitleChanged = 47;
   internal const int WV2_get_DocumentTitle = 48;
+
+  // --- ICoreWebView2_16 / ICoreWebView2_21 (the same vtable, extended) ---
+  internal const int WV2_16_ShowPrintUI = 114;
+  internal const int WV2_21_ExecuteScriptWithResult = 122;
+
+  // --- ICoreWebView2ExecuteScriptResult ---
+  internal const int WV2_ScriptResult_get_Succeeded = 3;
+  internal const int WV2_ScriptResult_get_ResultAsJson = 4;
+  internal const int WV2_ScriptResult_get_Exception = 6;
+
+  // --- ICoreWebView2ScriptException ---
+  internal const int WV2_ScriptException_get_Name = 5;
+  internal const int WV2_ScriptException_get_Message = 6;
 
   // --- ICoreWebView2NavigationStartingEventArgs ---
   internal const int WV2_Starting_get_Uri = 3;
@@ -57,6 +76,9 @@ internal static unsafe partial class NativeMethods {
   internal const int WV2_Completed_get_IsSuccess = 3;
   internal const int WV2_Completed_get_WebErrorStatus = 4;
   internal const int WV2_Completed_get_NavigationId = 5;
+
+  /// <summary><c>COREWEBVIEW2_PRINT_DIALOG_KIND_BROWSER</c>: the engine's own print preview dialog.</summary>
+  internal const int COREWEBVIEW2_PRINT_DIALOG_KIND_BROWSER = 0;
 
   /// <summary><c>COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC</c>.</summary>
   internal const int COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC = 0;
@@ -94,6 +116,22 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Calls a method taking one 32-bit argument (a BOOL or an enum).</summary>
   internal static int ComCallInt(nint self, int slot, int arg)
       => ((delegate* unmanaged<nint, int, int>)Slot(self, slot))(self, arg);
+
+  /// <summary>Calls a method taking one <c>double</c>.</summary>
+  internal static int ComCallDouble(nint self, int slot, double arg)
+      => ((delegate* unmanaged<nint, double, int>)Slot(self, slot))(self, arg);
+
+  /// <summary>Calls a method taking one string and one interface pointer.</summary>
+  internal static int ComCallString(nint self, int slot, string text, nint arg) {
+    fixed (char* chars = text)
+      return ((delegate* unmanaged<nint, char*, nint, int>)Slot(self, slot))(self, chars, arg);
+  }
+
+  /// <summary>Calls a property getter returning an interface pointer, owned by the caller; zero on failure.</summary>
+  internal static nint ComGetPointer(nint self, int slot) {
+    nint result = 0;
+    return ComCall(self, slot, (nint)(&result)) >= 0 ? result : 0;
+  }
 
   /// <summary>Calls a property getter returning a 32-bit value (a BOOL or an enum).</summary>
   internal static int ComGetInt(nint self, int slot, out int value) {

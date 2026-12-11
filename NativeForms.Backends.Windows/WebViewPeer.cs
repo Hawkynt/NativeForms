@@ -23,6 +23,12 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// Every handler WebView2 calls is a <see cref="Win32ComObject"/> over a small sink that points back here; the
 /// sinks are cut loose on <see cref="Dispose"/>, so a late callback finds no peer and does nothing.
 /// </para>
+/// <para>
+/// Scripts run through <c>ICoreWebView2_21::ExecuteScriptWithResult</c> where the runtime has it, which tells a
+/// thrown exception from a <c>null</c> result; an older runtime falls back to <c>ExecuteScript</c>, where an
+/// exception reads as <c>null</c>. Printing opens the runtime's own print preview
+/// (<c>ICoreWebView2_16::ShowPrintUI</c>), or <c>window.print()</c> on a runtime without it.
+/// </para>
 /// </remarks>
 internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   private const int _Starting = 0;
@@ -31,6 +37,8 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
   private static void** _eventVtable;
   private static void** _controllerVtable;
+  private static void** _scriptVtable;
+  private static void** _scriptWithResultVtable;
 
   private nint _controller;
   private nint _core;
@@ -41,6 +49,8 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   private bool _disposed;
   private string? _pendingUrl;
   private string? _pendingHtml;
+  private double _zoom = 1.0;
+  private List<(string Script, Action<string?, Exception?> Completed)>? _pendingScripts;
   private string _title = string.Empty;
   private string _startingUrl = string.Empty;
   private ulong _cancelledNavigation = ulong.MaxValue;
@@ -137,6 +147,107 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
       NativeMethods.ComCall(_core, NativeMethods.WV2_Reload);
   }
 
+  /// <inheritdoc/>
+  public void Print() {
+    if (_core == 0)
+      return;
+
+    if (NativeMethods.QueryInterface(_core, NativeMethods.IID_ICoreWebView2_16, out var core16) >= 0 && core16 != 0) {
+      var hr = NativeMethods.ComCallInt(core16, NativeMethods.WV2_16_ShowPrintUI, NativeMethods.COREWEBVIEW2_PRINT_DIALOG_KIND_BROWSER);
+      NativeMethods.Release(core16);
+      if (hr >= 0)
+        return;
+    }
+
+    this.ExecuteScript("window.print()", static (_, _) => { });
+  }
+
+  /// <inheritdoc/>
+  public void SetZoomFactor(double factor) {
+    _zoom = factor;
+    if (_controller != 0)
+      NativeMethods.ComCallDouble(_controller, NativeMethods.WV2_Controller_put_ZoomFactor, factor);
+  }
+
+  /// <inheritdoc/>
+  public void ExecuteScript(string script, Action<string?, Exception?> completed) {
+    if (_dead || _disposed) {
+      completed(null, new WebViewScriptException(Strings.WebViewUnavailable));
+      return;
+    }
+
+    if (_core == 0) {
+      (_pendingScripts ??= []).Add((script, completed));
+      return;
+    }
+
+    int hr;
+    if (NativeMethods.QueryInterface(_core, NativeMethods.IID_ICoreWebView2_21, out var core21) >= 0 && core21 != 0) {
+      if (_scriptWithResultVtable == null) {
+        var vtable = Win32ComObject.CreateVtable(4);
+        vtable[3] = (delegate* unmanaged<nint, int, nint, int>)&ScriptWithResultCompleted;
+        _scriptWithResultVtable = vtable;
+      }
+
+      var handler = Win32ComObject.Create(_scriptWithResultVtable, new ScriptSink(this, completed, NativeMethods.IID_ICoreWebView2ExecuteScriptWithResultCompletedHandler));
+      hr = NativeMethods.ComCallString(core21, NativeMethods.WV2_21_ExecuteScriptWithResult, script, handler);
+      NativeMethods.Release(handler);
+      NativeMethods.Release(core21);
+    } else {
+      if (_scriptVtable == null) {
+        var vtable = Win32ComObject.CreateVtable(4);
+        vtable[3] = (delegate* unmanaged<nint, int, char*, int>)&ScriptCompleted;
+        _scriptVtable = vtable;
+      }
+
+      var handler = Win32ComObject.Create(_scriptVtable, new ScriptSink(this, completed, NativeMethods.IID_ICoreWebView2ExecuteScriptCompletedHandler));
+      hr = NativeMethods.ComCallString(_core, NativeMethods.WV2_ExecuteScript, script, handler);
+      NativeMethods.Release(handler);
+    }
+
+    if (hr < 0)
+      completed(null, new WebViewScriptException($"WebView2 refused the script (0x{hr:X8}).", hr));
+  }
+
+  /// <summary><c>ICoreWebView2ExecuteScriptCompletedHandler::Invoke(HRESULT, LPCWSTR resultObjectAsJson)</c>.</summary>
+  [UnmanagedCallersOnly]
+  private static int ScriptCompleted(nint self, int hr, char* json) {
+    if (Win32ComObject.Target<ScriptSink>(self) is not { Peer._disposed: false } sink)
+      return NativeMethods.S_OK;
+
+    if (hr < 0)
+      sink.Completed(null, new WebViewScriptException($"WebView2 could not run the script (0x{hr:X8}).", hr));
+    else
+      sink.Completed(json == null ? null : new string(json), null);
+
+    return NativeMethods.S_OK;
+  }
+
+  /// <summary><c>ICoreWebView2ExecuteScriptWithResultCompletedHandler::Invoke(HRESULT, ICoreWebView2ExecuteScriptResult*)</c>.</summary>
+  [UnmanagedCallersOnly]
+  private static int ScriptWithResultCompleted(nint self, int hr, nint result) {
+    if (Win32ComObject.Target<ScriptSink>(self) is not { Peer._disposed: false } sink)
+      return NativeMethods.S_OK;
+
+    if (hr < 0 || result == 0) {
+      sink.Completed(null, new WebViewScriptException($"WebView2 could not run the script (0x{hr:X8}).", hr));
+      return NativeMethods.S_OK;
+    }
+
+    NativeMethods.ComGetInt(result, NativeMethods.WV2_ScriptResult_get_Succeeded, out var succeeded);
+    if (succeeded != 0) {
+      sink.Completed(NativeMethods.ComGetString(result, NativeMethods.WV2_ScriptResult_get_ResultAsJson), null);
+      return NativeMethods.S_OK;
+    }
+
+    var exception = NativeMethods.ComGetPointer(result, NativeMethods.WV2_ScriptResult_get_Exception);
+    var name = exception == 0 ? string.Empty : NativeMethods.ComGetString(exception, NativeMethods.WV2_ScriptException_get_Name);
+    var message = exception == 0 ? string.Empty : NativeMethods.ComGetString(exception, NativeMethods.WV2_ScriptException_get_Message);
+    NativeMethods.Release(exception);
+    sink.Completed(null, new WebViewScriptException(name.Length == 0 ? message : message.Length == 0 ? name : $"{name}: {message}"));
+    return NativeMethods.S_OK;
+  }
+
   /// <summary>The shared environment exists: ask it for this view's controller, hosted in our window.</summary>
   internal void OnEnvironmentReady(nint environment) {
     if (_disposed || _dead || this.Handle == 0)
@@ -162,6 +273,12 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
       return;
 
     _dead = true;
+    var scripts = _pendingScripts;
+    _pendingScripts = null;
+    if (scripts is not null)
+      foreach (var (_, completed) in scripts)
+        completed(null, new WebViewScriptException(Strings.WebViewUnavailable, hr));
+
     NavigationFailed?.Invoke(this, new(_pendingUrl ?? string.Empty, WebViewError.EngineUnavailable, hr));
   }
 
@@ -207,6 +324,8 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
     this.FitController();
     NativeMethods.ComCallInt(controller, NativeMethods.WV2_Controller_put_IsVisible, NativeMethods.IsWindowVisible(this.Handle) ? 1 : 0);
+    if (_zoom != 1.0)
+      NativeMethods.ComCallDouble(controller, NativeMethods.WV2_Controller_put_ZoomFactor, _zoom);
 
     if (_pendingHtml is { } html)
       NativeMethods.ComCallString(core, NativeMethods.WV2_NavigateToString, html);
@@ -214,6 +333,13 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
       NativeMethods.ComCallString(core, NativeMethods.WV2_Navigate, url);
 
     (_pendingUrl, _pendingHtml) = (null, null);
+
+    // Scripts asked for while the controller was starting run on the document just requested.
+    var scripts = _pendingScripts;
+    _pendingScripts = null;
+    if (scripts is not null)
+      foreach (var (script, completed) in scripts)
+        this.ExecuteScript(script, completed);
   }
 
   private long AddHandler(int slot, int kind, Guid iid) {
@@ -299,6 +425,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   public override void Dispose() {
     if (!_disposed) {
       _disposed = true;
+      _pendingScripts = null;
       Win32WebView2.Forget(this);
       if (_sink is { } sink)
         sink.Peer = null;
@@ -324,6 +451,14 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   /// <summary>The managed side of the controller-completed handler; <see cref="Peer"/> is cut on dispose.</summary>
   private sealed class Sink(WebViewPeer peer, Guid iid) : IWin32ComCallable {
     public WebViewPeer? Peer = peer;
+
+    public bool Supports(in Guid id) => id == iid;
+  }
+
+  /// <summary>The managed side of one script's completion handler: the peer, and whom to tell.</summary>
+  private sealed class ScriptSink(WebViewPeer peer, Action<string?, Exception?> completed, Guid iid) : IWin32ComCallable {
+    public readonly WebViewPeer Peer = peer;
+    public readonly Action<string?, Exception?> Completed = completed;
 
     public bool Supports(in Guid id) => id == iid;
   }

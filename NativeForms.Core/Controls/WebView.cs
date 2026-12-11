@@ -5,7 +5,7 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms;
 
 /// <summary>
-/// Hosts the platform's own browser engine as a child control — WebView2 on Windows, WebKitGTK on GTK —
+/// Hosts the platform's own browser engine as a child control — WebView2 on Windows, WebKitGTK on GTK, WKWebView on macOS —
 /// for showing http(s) or local <c>file:///</c> pages inside a form.
 /// </summary>
 /// <remarks>
@@ -27,6 +27,11 @@ namespace Hawkynt.NativeForms;
 /// (relative paths, <c>javascript:</c>, <c>data:</c>, …) throws <see cref="ArgumentException"/>. Use
 /// <see cref="NavigateToString"/> for generated HTML.
 /// </para>
+/// <para>
+/// <see cref="Print"/>, <see cref="ExecuteScriptAsync(string, CancellationToken)"/> and <see cref="ZoomFactor"/>
+/// may be used before the control is realized: a print waits for the first loaded document, a script runs once
+/// the engine is attached, and the zoom is applied as it attaches.
+/// </para>
 /// </remarks>
 public class WebView : OwnerDrawnControl, IDisposable {
   private IWebViewPeer? _web;
@@ -35,6 +40,10 @@ public class WebView : OwnerDrawnControl, IDisposable {
   private string _title = string.Empty;
   private bool _engineFailed;
   private bool _reportedUnavailable;
+  private bool _documentLoaded;
+  private bool _printPending;
+  private double _zoom = 1.0;
+  private List<ScriptRequest>? _scripts;
 
   /// <summary>
   /// Whether a browser engine can be hosted: the running (or else the registered) backend has an engine and
@@ -69,6 +78,27 @@ public class WebView : OwnerDrawnControl, IDisposable {
 
   /// <summary>The loaded document's title, or an empty string.</summary>
   public string DocumentTitle => _title;
+
+  /// <summary>
+  /// How much larger than the engine's own size the page's content is drawn: 1 (the default) is the size the
+  /// engine picks for the display, so the content already follows the display's DPI by itself. Engines clamp to
+  /// their own range (WebView2 0.25–5). The form's <see cref="Form.AutoScaleMode"/> scaling multiplies it, except
+  /// for <see cref="AutoScaleMode.Dpi"/>, which every engine already follows.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a positive finite number.</exception>
+  public double ZoomFactor {
+    get => _zoom;
+    set {
+      if (!(double.IsFinite(value) && value > 0))
+        throw new ArgumentOutOfRangeException(nameof(value), value, "The zoom factor must be a positive finite number.");
+
+      if (value == _zoom)
+        return;
+
+      _zoom = value;
+      _web?.SetZoomFactor(value);
+    }
+  }
 
   /// <summary>Whether there is a history entry behind the current one; <see langword="false"/> without an engine.</summary>
   public bool CanGoBack => _web?.CanGoBack == true;
@@ -152,6 +182,126 @@ public class WebView : OwnerDrawnControl, IDisposable {
     _web?.Reload();
   }
 
+  /// <summary>
+  /// Opens the engine's own print UI for the current document. Before a document has loaded — and before the
+  /// control is realized — the request waits and the UI opens once the next document has loaded. A no-op on the
+  /// placeholder.
+  /// </summary>
+  /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
+  public void Print() {
+    this.ThrowIfDisposed();
+    if (this.IsRealized && _web is null)
+      return;
+
+    if (_web is { } web && _documentLoaded) {
+      web.Print();
+      return;
+    }
+
+    _printPending = true;
+  }
+
+  /// <summary>
+  /// Runs <paramref name="script"/> in the current document and returns its completion value as JSON —
+  /// <c>"null"</c> for <c>undefined</c> and for values JSON cannot express. A script requested before the
+  /// control is realized runs once the engine is attached. The task completes on the UI thread.
+  /// </summary>
+  /// <param name="script">The JavaScript to run, e.g. <c>"document.title"</c>.</param>
+  /// <param name="cancellationToken">Cancels the wait for the result; the engine may still run the script.</param>
+  /// <returns>
+  /// The result as JSON. The task faults with <see cref="WebViewScriptException"/> when the script throws or the
+  /// engine cannot run it, with <see cref="InvalidOperationException"/> on the placeholder (no engine), and is
+  /// cancelled when the control is disposed or loses its engine before the result arrives.
+  /// </returns>
+  /// <exception cref="ArgumentNullException"><paramref name="script"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
+  public Task<string> ExecuteScriptAsync(string script, CancellationToken cancellationToken = default) {
+    this.ThrowIfDisposed();
+    ArgumentNullException.ThrowIfNull(script);
+    if (cancellationToken.IsCancellationRequested)
+      return Task.FromCanceled<string>(cancellationToken);
+
+    if (this.IsRealized && _web is null)
+      return Task.FromException<string>(new InvalidOperationException(Strings.WebViewUnavailable));
+
+    var request = new ScriptRequest(script);
+    if (cancellationToken.CanBeCanceled)
+      request.Registration = cancellationToken.Register(static (state, token) => ((ScriptRequest)state!).Completion.TrySetCanceled(token), request);
+
+    (_scripts ??= []).Add(request);
+    if (_web is { } web)
+      this.Send(web, request);
+
+    return request.Completion.Task;
+  }
+
+  /// <summary>Hands a script to the engine; its answer comes back through the backend's queue, on the UI thread.</summary>
+  private void Send(IWebViewPeer web, ScriptRequest request) {
+    request.Sent = true;
+    if (request.Completion.Task.IsCompleted) {
+      this.Forget(request);
+      return;
+    }
+
+    var backend = this.Backend;
+    web.ExecuteScript(request.Script, (json, error) => {
+      if (backend is null)
+        this.Finish(request, json, error);
+      else
+        backend.Post(() => this.Finish(request, json, error));
+    });
+  }
+
+  private void Finish(ScriptRequest request, string? json, Exception? error) {
+    this.Forget(request);
+    if (error is not null)
+      request.Completion.TrySetException(error);
+    else
+      request.Completion.TrySetResult(string.IsNullOrEmpty(json) ? "null" : json);
+  }
+
+  private void Forget(ScriptRequest request) {
+    _scripts?.Remove(request);
+    request.Registration.Dispose();
+  }
+
+  /// <summary>Ends every script that is waiting — those already with the engine, or all of them.</summary>
+  private void CancelScripts(bool sentOnly) {
+    if (_scripts is not { Count: > 0 } scripts)
+      return;
+
+    for (var i = scripts.Count - 1; i >= 0; --i) {
+      var request = scripts[i];
+      if (sentOnly && !request.Sent)
+        continue;
+
+      scripts.RemoveAt(i);
+      request.Registration.Dispose();
+      request.Completion.TrySetCanceled();
+    }
+  }
+
+  /// <summary>Faults every waiting script: there is no engine to run it.</summary>
+  private void FailScripts() {
+    if (_scripts is not { Count: > 0 } scripts)
+      return;
+
+    _scripts = null;
+    foreach (var request in scripts) {
+      request.Registration.Dispose();
+      request.Completion.TrySetException(new InvalidOperationException(Strings.WebViewUnavailable));
+    }
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>Scales the zoom along with the layout, except for <see cref="AutoScaleMode.Dpi"/>: every engine
+  /// already draws at the display's DPI, so zooming as well would scale the content twice.</remarks>
+  protected override void ScaleControl(SizeF factor) {
+    base.ScaleControl(factor);
+    if (this.FindForm() is not { AutoScaleMode: AutoScaleMode.Dpi })
+      this.ZoomFactor = _zoom * factor.Height;
+  }
+
   /// <summary>Raises <see cref="Navigating"/>.</summary>
   protected virtual void OnNavigating(WebViewNavigatingEventArgs e) => this.Navigating?.Invoke(this, e);
 
@@ -180,6 +330,9 @@ public class WebView : OwnerDrawnControl, IDisposable {
     this.IsDisposed = true;
     if (!disposing)
       return;
+
+    _printPending = false;
+    this.CancelScripts(sentOnly: false);
 
     if (this.Parent is { } parent)
       parent.Controls.Remove(this);
@@ -221,14 +374,26 @@ public class WebView : OwnerDrawnControl, IDisposable {
   private protected override void OnRealized(IControlPeer peer) {
     base.OnRealized(peer);
     if (_web is { } web) {
+      if (_zoom != 1.0)
+        web.SetZoomFactor(_zoom);
+
       // The buffered request, html first because it is always the later of the two (Navigate clears it).
       if (_html is { } html)
         web.NavigateToString(html);
       else if (_url is { } url)
         web.Navigate(url);
 
+      if (_scripts is { } scripts)
+        foreach (var request in scripts.ToArray())
+          if (!request.Sent)
+            this.Send(web, request);
+
       return;
     }
+
+    // The placeholder: nothing will ever be printed or run.
+    _printPending = false;
+    this.FailScripts();
 
     if (_reportedUnavailable)
       return;
@@ -247,6 +412,10 @@ public class WebView : OwnerDrawnControl, IDisposable {
       _web = null;
     }
 
+    // The engine's answers die with it; a script still queued runs on the next engine.
+    _documentLoaded = false;
+    this.CancelScripts(sentOnly: true);
+
     base.OnUnrealized();
   }
 
@@ -255,7 +424,19 @@ public class WebView : OwnerDrawnControl, IDisposable {
   private void OnPeerNavigated(object? sender, WebViewNavigatedEventArgs e) {
     _url = e.Url;
     _html = null;
+    _documentLoaded = true;
     this.OnNavigated(e);
+    if (!_printPending || this.Backend is not { } backend)
+      return;
+
+    // Not from inside the engine's own load callback: a print UI may run a nested loop.
+    _printPending = false;
+    backend.Post(this.PrintLoadedDocument);
+  }
+
+  private void PrintLoadedDocument() {
+    if (!this.IsDisposed && _documentLoaded)
+      _web?.Print();
   }
 
   private void OnPeerNavigationFailed(object? sender, WebViewNavigationFailedEventArgs e) {
@@ -299,5 +480,13 @@ public class WebView : OwnerDrawnControl, IDisposable {
     g.DrawText(Strings.WebViewUnavailable, font, this.ForeColor, new Rectangle(0, 0, this.Width, half), ContentAlignment.BottomCenter);
     if (_url is { Length: > 0 } url)
       g.DrawText(url, font, theme.DisabledText, new Rectangle(0, half, this.Width, this.Height - half), ContentAlignment.TopCenter);
+  }
+
+  /// <summary>One <see cref="ExecuteScriptAsync(string, CancellationToken)"/> call, from request to result.</summary>
+  private sealed class ScriptRequest(string script) {
+    public readonly string Script = script;
+    public readonly TaskCompletionSource<string> Completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    public CancellationTokenRegistration Registration;
+    public bool Sent;
   }
 }

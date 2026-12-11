@@ -20,10 +20,19 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// WebKit asks <c>decide-policy</c> for sub-frame navigations too and offers no main-frame test on the decision,
 /// so Navigating is also raised for an <c>&lt;iframe&gt;</c> load here; cancelling it keeps the frame empty.
 /// </para>
+/// <para>
+/// Print opens GTK's print dialog through <c>webkit_print_operation_run_dialog</c>, parented to the toplevel
+/// window. The zoom is <c>webkit_web_view_set_zoom_level</c>; WebKit already draws at the widget's scale factor,
+/// so 1 is the right size for the display. A script's answer arrives on the main loop through a
+/// <c>GAsyncReadyCallback</c> whose user data is a handle to the pending call; a call whose peer was disposed in
+/// the meantime frees the handle and reports nothing.
+/// </para>
 /// </remarks>
 internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   private string? _pendingUrl;
   private string? _pendingHtml;
+  private double _zoom = 1.0;
+  private List<(string Script, Action<string?, Exception?> Completed)>? _pendingScripts;
   private string _title = string.Empty;
   private string _loadingUrl = string.Empty;
   private bool _loadFailed;
@@ -54,12 +63,110 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
     NativeMethods.g_signal_connect_data(_widget, "load-failed", (nint)(delegate* unmanaged[Cdecl]<nint, int, nint, nint, nint, int>)&OnLoadFailed, self, 0, 0);
     NativeMethods.g_signal_connect_data(_widget, "notify::title", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnTitle, self, 0, 0);
 
+    if (_zoom != 1.0 && GtkWebKit.set_zoom_level != null)
+      GtkWebKit.set_zoom_level(_widget, _zoom);
+
     if (_pendingHtml is { } html)
       this.LoadHtml(html);
     else if (_pendingUrl is { } url)
       this.LoadUri(url);
 
     (_pendingUrl, _pendingHtml) = (null, null);
+
+    var scripts = _pendingScripts;
+    _pendingScripts = null;
+    if (scripts is not null)
+      foreach (var (script, completed) in scripts)
+        this.ExecuteScript(script, completed);
+  }
+
+  /// <inheritdoc/>
+  public void Print() {
+    if (_widget == 0 || GtkWebKit.print_operation_new == null || GtkWebKit.print_operation_run_dialog == null)
+      return;
+
+    var operation = GtkWebKit.print_operation_new(_widget);
+    if (operation == 0)
+      return;
+
+    var toplevel = NativeMethods.gtk_widget_get_toplevel(_widget);
+    var parent = toplevel != 0 && NativeMethods.gtk_widget_is_toplevel(toplevel) != 0 ? toplevel : 0;
+
+    // Modal: GTK runs the dialog's own loop; WebKit keeps the operation alive while it prints.
+    GtkWebKit.print_operation_run_dialog(operation, parent);
+    NativeMethods.g_object_unref(operation);
+  }
+
+  /// <inheritdoc/>
+  public void SetZoomFactor(double factor) {
+    _zoom = factor;
+    if (_widget != 0 && GtkWebKit.set_zoom_level != null)
+      GtkWebKit.set_zoom_level(_widget, factor);
+  }
+
+  /// <inheritdoc/>
+  public void ExecuteScript(string script, Action<string?, Exception?> completed) {
+    if (!GtkWebKit.CanRunScripts) {
+      completed(null, new NotSupportedException("This WebKitGTK cannot run scripts."));
+      return;
+    }
+
+    if (_widget == 0) {
+      (_pendingScripts ??= []).Add((script, completed));
+      return;
+    }
+
+    var call = GCHandle.ToIntPtr(GCHandle.Alloc(new ScriptCall(this, completed)));
+    fixed (byte* text = GtkWebKit.Utf8(script))
+      if (GtkWebKit.evaluate_javascript != null)
+        GtkWebKit.evaluate_javascript(_widget, text, -1, null, null, 0, (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScriptEvaluated, call);
+      else
+        GtkWebKit.run_javascript(_widget, text, 0, (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScriptRun, call);
+  }
+
+  /// <summary><c>GAsyncReadyCallback</c> for <c>webkit_web_view_evaluate_javascript</c>: the answer is a <c>JSCValue</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+  private static void OnScriptEvaluated(nint view, nint result, nint userData) {
+    nint error = 0;
+    var value = GtkWebKit.evaluate_javascript_finish(view, result, &error);
+    Complete(userData, value, error);
+    if (value != 0)
+      NativeMethods.g_object_unref(value);
+  }
+
+  /// <summary><c>GAsyncReadyCallback</c> for <c>webkit_web_view_run_javascript</c>: the answer wraps a <c>JSCValue</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+  private static void OnScriptRun(nint view, nint result, nint userData) {
+    nint error = 0;
+    var wrapped = GtkWebKit.run_javascript_finish(view, result, &error);
+    Complete(userData, wrapped == 0 ? 0 : GtkWebKit.javascript_result_get_js_value(wrapped), error);
+    if (wrapped != 0)
+      GtkWebKit.javascript_result_unref(wrapped);
+  }
+
+  /// <summary>Reports one script's answer — JSON of <paramref name="value"/>, or the <paramref name="error"/> — and frees the call.</summary>
+  private static void Complete(nint userData, nint value, nint error) {
+    var handle = GCHandle.FromIntPtr(userData);
+    var call = handle.Target as ScriptCall;
+    handle.Free();
+
+    string? json = null;
+    Exception? failure = null;
+    if (error != 0) {
+      var (code, message) = GtkWebKit.ErrorOf(error);
+      GtkWebKit.g_error_free(error);
+      failure = new WebViewScriptException(message, code);
+    } else if (value != 0) {
+      // NULL for undefined and for values JSON cannot express: the core reads that as "null".
+      var text = GtkWebKit.jsc_value_to_json(value, 0);
+      if (text != 0) {
+        json = GtkWebKit.Text(text);
+        NativeMethods.g_free(text);
+      }
+    }
+
+    if (call is { Peer._disposed: false })
+      call.Completed(json, failure);
   }
 
   /// <inheritdoc/>
@@ -183,6 +290,13 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   /// <inheritdoc/>
   public override void Dispose() {
     _disposed = true; // destroying emits signals; none may reach the core any more
+    _pendingScripts = null;
     base.Dispose();
+  }
+
+  /// <summary>One script on its way through WebKit: the peer that asked, and whom to tell.</summary>
+  private sealed class ScriptCall(GtkWebViewPeer peer, Action<string?, Exception?> completed) {
+    public readonly GtkWebViewPeer Peer = peer;
+    public readonly Action<string?, Exception?> Completed = completed;
   }
 }

@@ -64,6 +64,21 @@ public sealed class GtkWebViewTests {
     });
   }
 
+  [Test]
+  public void Given_a_loaded_page_then_scripts_answer_JSON_a_throw_faults_and_the_zoom_reaches_the_layout() {
+    if (!OperatingSystem.IsLinux())
+      Assert.Ignore("GTK is only exercised on Linux.");
+
+    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")))
+      Assert.Ignore("No DISPLAY: WebKitGTK needs a real display.");
+
+    var backend = new GtkBackend();
+    if (!backend.IsWebViewAvailable)
+      Assert.Ignore("WebKitGTK (libwebkit2gtk-4.1 or -4.0) is not installed.");
+
+    WebViewEngineScenario.Verify(WebViewEngineScenario.Run(backend));
+  }
+
   [TestCase("WebKitNetworkError", 302, WebViewError.Aborted)]
   [TestCase("WebKitNetworkError", 399, WebViewError.Unknown)]
   [TestCase("g-resolver-error-quark", 0, WebViewError.HostNotFound)]

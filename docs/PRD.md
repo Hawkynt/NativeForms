@@ -767,16 +767,18 @@ strategy (may differ per platform; note exceptions inline).
 - [~] `NotifyIcon` (tray) — Win32 `Shell_NotifyIconW` with message-only callback window done;
       GTK throws (GtkStatusIcon deprecated; StatusNotifier/D-Bus is the tracked follow-up)
 - [x] `WebView` (native host, #134) — WebView2 on Win32 (hand-written COM vtables, no SDK; shipped
-      loader or installed Evergreen runtime) and WebKitGTK 4.1/4.0 on GTK, both loaded lazily; `Url`,
+      loader or installed Evergreen runtime), WebKitGTK 4.1/4.0 on GTK and WKWebView on macOS, all loaded lazily; `Url`,
       `Navigate`, `GoBack`/`GoForward`/`CanGoBack`/`CanGoForward`, `Reload`, `DocumentTitle`, `Navigated`,
       `NavigationFailed`, `DocumentTitleChanged`, static `IsAvailable`, themed placeholder reporting
       `EngineUnavailable`, `WebViewEnvironment.UserDataFolder`; see [controls/webview.md](controls/webview.md)
 - [x] `WebView.Navigating` — cancelable, before every top-level navigation (#134)
 - [x] `WebView.NavigateToString` (#134)
-- [ ] `WebView` on macOS — `WKWebView` peer (placeholder today) (#134)
-- [ ] `WebView.Print()` — the engine's own print UI (#134)
-- [ ] `WebView.ExecuteScriptAsync` returning JSON (#134)
-- [ ] `WebView` zoom factor following `AutoScaleMode` (#134)
+- [x] `WebView` on macOS — `WKWebView` peer (WebKit.framework through the Objective-C runtime; run-time
+      navigation delegate, title by key-value observing) (#134)
+- [x] `WebView.Print()` — the engine's own print UI, waiting for a loaded document (#134)
+- [x] `WebView.ExecuteScriptAsync` returning JSON — completes on the UI thread, faults with
+      `WebViewScriptException`, cancelled by its token, `Dispose` or a lost engine (#134)
+- [x] `WebView.ZoomFactor` following `AutoScaleMode` (DPI is left to the engine, which already follows it) (#134)
 - [x] `PropertyGrid` (owner) — category grouping, per-type editors reusing the real pickers, and the
       source-generated `PopulateGrid` of §16; see [controls/propertygrid.md](controls/propertygrid.md)
 

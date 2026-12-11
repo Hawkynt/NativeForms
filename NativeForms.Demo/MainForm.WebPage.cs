@@ -14,7 +14,7 @@ internal sealed partial class MainForm {
     view.NavigateToString(
         "<!doctype html><html><head><title>NativeForms WebView</title></head>"
         + "<body style=\"font-family:sans-serif\"><h1>WebView</h1>"
-        + "<p>This page is rendered by the platform's own browser engine: WebView2 on Windows, WebKitGTK on GTK.</p>"
+        + "<p>This page is rendered by the platform's own browser engine: WebView2 on Windows, WebKitGTK on GTK, WKWebView on macOS.</p>"
         + "</body></html>");
 
     state.Text = WebView.IsAvailable ? "Engine available — loading…" : "No browser engine: the placeholder is shown.";

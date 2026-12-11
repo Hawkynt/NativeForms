@@ -15,6 +15,12 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// missing library must answer "not available" instead of throwing on the first call; function pointers resolved
 /// once are as trim- and AOT-safe as the generated stubs.
 /// </para>
+/// <para>
+/// The entry points behind printing, zooming and scripts are optional: a WebKitGTK without one still hosts pages,
+/// and the member it serves does nothing (or, for a script, reports that it cannot run). Scripts prefer
+/// <c>webkit_web_view_evaluate_javascript</c> (WebKitGTK 2.40) and fall back to the older
+/// <c>webkit_web_view_run_javascript</c>; both hand back a <c>JSCValue</c> that <c>jsc_value_to_json</c> serializes.
+/// </para>
 /// <para>All strings are UTF-8; strings WebKit returns are owned by the object they came from.</para>
 /// </remarks>
 internal static unsafe class GtkWebKit {
@@ -49,6 +55,25 @@ internal static unsafe class GtkWebKit {
   internal static delegate* unmanaged[Cdecl]<nint, nint> navigation_action_get_request;
   internal static delegate* unmanaged[Cdecl]<nint, nint> uri_request_get_uri;
   internal static delegate* unmanaged[Cdecl]<nint, void> policy_decision_ignore;
+
+  // Optional: zero when this WebKitGTK lacks them.
+  internal static delegate* unmanaged[Cdecl]<nint, double, void> set_zoom_level;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> print_operation_new;
+  internal static delegate* unmanaged[Cdecl]<nint, nint, int> print_operation_run_dialog;
+  internal static delegate* unmanaged[Cdecl]<nint, byte*, nint, byte*, byte*, nint, nint, nint, void> evaluate_javascript;
+  internal static delegate* unmanaged[Cdecl]<nint, nint, nint*, nint> evaluate_javascript_finish;
+  internal static delegate* unmanaged[Cdecl]<nint, byte*, nint, nint, nint, void> run_javascript;
+  internal static delegate* unmanaged[Cdecl]<nint, nint, nint*, nint> run_javascript_finish;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> javascript_result_get_js_value;
+  internal static delegate* unmanaged[Cdecl]<nint, void> javascript_result_unref;
+  internal static delegate* unmanaged[Cdecl]<nint, uint, nint> jsc_value_to_json;
+  internal static delegate* unmanaged[Cdecl]<nint, void> g_error_free;
+
+  /// <summary>Whether scripts can run: one of the two script entry points, its result reader and the serializer.</summary>
+  internal static bool CanRunScripts
+      => jsc_value_to_json != null && g_error_free != null
+      && (evaluate_javascript != null && evaluate_javascript_finish != null
+          || run_javascript != null && run_javascript_finish != null && javascript_result_get_js_value != null && javascript_result_unref != null);
 
   /// <summary>Whether WebKitGTK is installed and every entry point the peer calls was found.</summary>
   internal static bool IsAvailable {
@@ -100,6 +125,26 @@ internal static unsafe class GtkWebKit {
     navigation_action_get_request = (delegate* unmanaged[Cdecl]<nint, nint>)all[11];
     uri_request_get_uri = (delegate* unmanaged[Cdecl]<nint, nint>)all[12];
     policy_decision_ignore = (delegate* unmanaged[Cdecl]<nint, void>)all[13];
+
+    set_zoom_level = (delegate* unmanaged[Cdecl]<nint, double, void>)Export("webkit_web_view_set_zoom_level");
+    print_operation_new = (delegate* unmanaged[Cdecl]<nint, nint>)Export("webkit_print_operation_new");
+    print_operation_run_dialog = (delegate* unmanaged[Cdecl]<nint, nint, int>)Export("webkit_print_operation_run_dialog");
+    evaluate_javascript = (delegate* unmanaged[Cdecl]<nint, byte*, nint, byte*, byte*, nint, nint, nint, void>)Export("webkit_web_view_evaluate_javascript");
+    evaluate_javascript_finish = (delegate* unmanaged[Cdecl]<nint, nint, nint*, nint>)Export("webkit_web_view_evaluate_javascript_finish");
+    run_javascript = (delegate* unmanaged[Cdecl]<nint, byte*, nint, nint, nint, void>)Export("webkit_web_view_run_javascript");
+    run_javascript_finish = (delegate* unmanaged[Cdecl]<nint, nint, nint*, nint>)Export("webkit_web_view_run_javascript_finish");
+    javascript_result_get_js_value = (delegate* unmanaged[Cdecl]<nint, nint>)Export("webkit_javascript_result_get_js_value");
+    javascript_result_unref = (delegate* unmanaged[Cdecl]<nint, void>)Export("webkit_javascript_result_unref");
+    g_error_free = (delegate* unmanaged[Cdecl]<nint, void>)Export("g_error_free");
+
+    // JavaScriptCore is the engine's own dependency; dlsym on WebKit's handle searches it too, but ask it by
+    // name when that does not answer.
+    var toJson = Export("jsc_value_to_json");
+    if (toJson == 0
+        && (NativeLibrary.TryLoad("libjavascriptcoregtk-4.1.so.0", out var jsc) || NativeLibrary.TryLoad("libjavascriptcoregtk-4.0.so.18", out jsc)))
+      NativeLibrary.TryGetExport(jsc, "jsc_value_to_json", out toJson);
+
+    jsc_value_to_json = (delegate* unmanaged[Cdecl]<nint, uint, nint>)toJson;
     return true;
   }
 
@@ -109,6 +154,10 @@ internal static unsafe class GtkWebKit {
     Encoding.UTF8.GetBytes(text, bytes);
     return bytes;
   }
+
+  /// <summary>A <c>GError</c>'s code and message — <c>{ GQuark domain; gint code; gchar* message; }</c>.</summary>
+  internal static (int Code, string Message) ErrorOf(nint error)
+      => error == 0 ? (0, string.Empty) : (*(int*)(error + sizeof(uint)), Text(*(nint*)(error + 8)));
 
   /// <summary>A borrowed <c>const gchar*</c> as a string; empty for null.</summary>
   internal static string Text(nint utf8) => Marshal.PtrToStringUTF8(utf8) ?? string.Empty;

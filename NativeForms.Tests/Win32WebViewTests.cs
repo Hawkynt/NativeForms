@@ -187,6 +187,10 @@ public sealed partial class Win32WebViewTests {
     Assert.DoesNotThrow(() => PumpUntil(() => false, 2000), "the late controller callback finds no peer");
   }
 
+  [Test]
+  public void Given_a_loaded_page_then_scripts_answer_JSON_a_throw_faults_and_the_zoom_reaches_the_layout()
+      => WebViewEngineScenario.Verify(WebViewEngineScenario.Run(new Win32Backend()));
+
   [TestCase(13, WebViewError.HostNotFound)]
   [TestCase(7, WebViewError.Timeout)]
   [TestCase(1, WebViewError.Certificate)]

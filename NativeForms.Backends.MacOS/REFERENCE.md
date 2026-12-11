@@ -23,6 +23,7 @@ Implements `IPlatformBackend`.
 | `ButtonRendersImageWithText` | `bool ButtonRendersImageWithText { get; }` |  |
 | `ClientAreaAnimation` | `bool? ClientAreaAnimation { get; }` |  |
 | `IsSupported` | `bool IsSupported { get; }` |  |
+| `IsWebViewAvailable` | `bool IsWebViewAvailable { get; }` |  |
 | `Name` | `string Name { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |
 | `CreateBitmapSurface` | `IBitmapSurface CreateBitmapSurface(int width, int height, Color background)` |  |
@@ -44,6 +45,7 @@ Implements `IPlatformBackend`.
 | `CreateTextBox` | `ITextBoxPeer CreateTextBox()` |  |
 | `CreateTimer` | `ITimerPeer CreateTimer()` |  |
 | `CreateTrackBar` | `ITrackBarPeer CreateTrackBar(bool vertical)` |  |
+| `CreateWebView` | `IWebViewPeer CreateWebView()` |  |
 | `CreateWindow` | `IWindowPeer CreateWindow()` |  |
 | `GetClipboardText` | `string GetClipboardText()` |  |
 | `GetCursorPosition` | `Point? GetCursorPosition()` |  |
