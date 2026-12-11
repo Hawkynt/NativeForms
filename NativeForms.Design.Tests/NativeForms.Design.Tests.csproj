@@ -27,6 +27,8 @@
   <ItemGroup>
     <!-- Recorded provider transcripts (AssistantToolLoopTests). -->
     <None Include="Assist\Transcripts\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Recorded HTTP responses for the vendor providers (AnthropicChatProviderTests, ...). -->
+    <None Include="Assist\Fixtures\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
