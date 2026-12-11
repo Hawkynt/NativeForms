@@ -125,7 +125,7 @@ internal sealed class ScratchFolder : IDisposable {
 
   public string Path { get; }
 
-  public string File(string relative) => System.IO.Path.Combine(this.Path, relative);
+  public string File(string relative) => System.IO.Path.Combine(this.Path, relative.Replace('/', System.IO.Path.DirectorySeparatorChar));
 
   /// <summary>Writes <c>MainForm.Designer.cs</c> (UTF-8 with BOM) and <c>MainForm.cs</c> (UTF-8) and returns the designer path.</summary>
   public string MainForm(bool withCode = true) {

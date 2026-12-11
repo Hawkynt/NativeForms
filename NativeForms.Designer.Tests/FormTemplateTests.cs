@@ -89,9 +89,10 @@ internal sealed class FormTemplateTests {
     var folder = this.Create("MainForm", "--namespace", "Acme.Ui");
     var (designer, code) = FormFiles.Texts("MainForm", "Acme.Ui", "Form");
 
+    // The template's files carry the checkout's line endings (CRLF on a Windows runner); File > New writes LF.
     Assert.Multiple(() => {
-      Assert.That(designer, Is.EqualTo(File.ReadAllText(Path.Combine(folder, "MainForm.Designer.cs"))));
-      Assert.That(code, Is.EqualTo(File.ReadAllText(Path.Combine(folder, "MainForm.cs"))));
+      Assert.That(designer, Is.EqualTo(File.ReadAllText(Path.Combine(folder, "MainForm.Designer.cs")).ReplaceLineEndings("\n")));
+      Assert.That(code, Is.EqualTo(File.ReadAllText(Path.Combine(folder, "MainForm.cs")).ReplaceLineEndings("\n")));
     });
   }
 

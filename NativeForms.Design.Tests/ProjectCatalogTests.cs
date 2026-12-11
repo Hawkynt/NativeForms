@@ -23,7 +23,7 @@ internal sealed class ProjectCatalogTests {
   }
 
   private string Write(string relative, string text) {
-    var path = Path.Combine(_folder, relative);
+    var path = Path.Combine(_folder, relative.Replace('/', Path.DirectorySeparatorChar));
     Directory.CreateDirectory(Path.GetDirectoryName(path)!);
     File.WriteAllText(path, text);
     return path;
