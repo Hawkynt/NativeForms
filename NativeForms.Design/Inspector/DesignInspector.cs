@@ -1,12 +1,14 @@
-using System.Globalization;
+using System.Runtime.ExceptionServices;
+using System.Text.Json.Nodes;
 using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms.Design;
 
 /// <summary>
 /// The property grid and events tab of the designer without their display: the rows for the surface's
-/// selection, built from the catalog, and the commands behind them. Every change is one command on the
-/// surface's <see cref="DesignHistory"/>, so it can be undone and the files keep their exact text.
+/// selection, built from the catalog, and the commands behind them. Every change is one command of the
+/// surface's command layer (<c>property.set</c>, <c>component.rename</c>, <c>event.wire</c>…), one step on
+/// its <see cref="DesignHistory"/>, so it can be undone and the files keep their exact text.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -97,30 +99,14 @@ public sealed class DesignInspector {
   public bool SetValue(string property, string text) {
     ArgumentNullException.ThrowIfNull(property);
     ArgumentNullException.ThrowIfNull(text);
-    var targets = this.Targets(property);
-    var info = targets[0].Property;
-    if (!DesignPropertyText.IsEditable(info.PropertyType))
-      throw new ArgumentException($"'{property}' cannot be edited here.", nameof(property));
-
-    var value = DesignPropertyText.Parse(text, info.PropertyType);
-    return this.Run("Set " + property, d => {
-      foreach (var (name, type, p) in targets)
-        if (Equals(value, type.GetDefaultValue(p)))
-          d.RemoveProperty(name, property);
-        else
-          d.SetProperty(name, property, DesignPropertyText.ToCode(value));
-    });
+    return this.Run("property.set", new() { ["components"] = this.SelectedArray(), ["property"] = property, ["value"] = text });
   }
 
   /// <summary>Puts a property of every selected component back to its default by removing its assignment, as one undo step.</summary>
   /// <returns>Whether any assignment was removed.</returns>
   public bool Reset(string property) {
     ArgumentNullException.ThrowIfNull(property);
-    var targets = this.Targets(property);
-    return this.Run("Reset " + property, d => {
-      foreach (var (name, _, _) in targets)
-        d.RemoveProperty(name, property);
-    });
+    return this.Run("property.reset", new() { ["components"] = this.SelectedArray(), ["property"] = property });
   }
 
   /// <summary>Whether any selected component assigns the property, so <see cref="Reset"/> would change something.</summary>
@@ -145,23 +131,7 @@ public sealed class DesignInspector {
     var selection = this.Surface.Selection;
     if (selection.Count != 1 || selection.Primary is not { } old || old == DesignDocument.RootName)
       throw new InvalidOperationException("Select one component to rename.");
-    if (newName == old)
-      return false;
-
-    if (!CodeNames.IsValid(newName))
-      throw new ArgumentException($"'{newName}' is not a valid name.", nameof(newName));
-
-    var header = this.Document.Header;
-    if (this.Document.IsNameInUse(newName) || CodeBehind.MemberNames(this.History.CodeBehind, header).Contains(newName) || newName == header.Name)
-      throw new ArgumentException($"'{newName}' is already in use.", nameof(newName));
-
-    var designer = CodeBehind.Rename(this.History.Text, header, old, newName, designerExtras: true);
-    var code = this.History.CodeBehind is { } behind ? CodeBehind.Rename(behind, header, old, newName) : null;
-    if (!this.History.Replace("Rename " + old, designer, code))
-      return false;
-
-    selection.Set(newName);
-    return true;
+    return this.Run("component.rename", new() { ["component"] = old, ["name"] = newName });
   }
 
   #endregion
@@ -176,10 +146,7 @@ public sealed class DesignInspector {
 
   /// <summary>The methods of the designed type (both files) that can handle the selected component's event, in file order.</summary>
   public IReadOnlyList<string> CompatibleHandlers(string eventName)
-    => Compatible(this.AllMethods(), this.EventInfo(eventName));
-
-  private static List<string> Compatible(List<CodeBehindMethod> methods, DesignerEventInfo info)
-    => [.. methods.Where(m => m.IsCompatibleWith(info.ArgumentsTypeName)).Select(m => m.Name).Distinct()];
+    => DesignHandlers.Compatible(DesignHandlers.AllMethods(this.History), this.EventInfo(eventName));
 
   /// <summary>
   /// The handler name a double-click would use: <c>button1_Click</c> (the type's name for the form), reused
@@ -187,19 +154,7 @@ public sealed class DesignInspector {
   /// of that name.
   /// </summary>
   public string DefaultHandlerName(string eventName)
-    => this.SuggestHandlerName(this.Single()!, this.EventInfo(eventName), this.AllMethods(), this.TakenNames());
-
-  private string SuggestHandlerName(string name, DesignerEventInfo info, List<CodeBehindMethod> methods, HashSet<string> taken) {
-    var stem = (name == DesignDocument.RootName ? this.Document.Header.Name : name) + "_" + info.Name;
-    if (methods.Any(m => m.Name == stem && m.IsCompatibleWith(info.ArgumentsTypeName)) || !taken.Contains(stem))
-      return stem;
-
-    for (var i = 1; ; ++i) {
-      var candidate = stem + "_" + i.ToString(CultureInfo.InvariantCulture);
-      if (!taken.Contains(candidate))
-        return candidate;
-    }
-  }
+    => DesignHandlers.SuggestName(this.Document, this.Single()!, this.EventInfo(eventName), DesignHandlers.AllMethods(this.History), DesignHandlers.TakenNames(this.History));
 
   /// <summary>
   /// Wires an event of the selected component to a method, replacing what was wired, as one undo step.
@@ -209,31 +164,9 @@ public sealed class DesignInspector {
   /// <returns>Whether anything changed.</returns>
   /// <exception cref="ArgumentException">An invalid name, or an existing member of that name that cannot handle the event.</exception>
   public bool WireHandler(string eventName, string? method) {
-    var info = this.EventInfo(eventName);
-    var name = this.Single()!;
-    var wired = this.Document.FindComponent(name)!.Events.Where(e => e.Name == eventName).Select(e => e.Handler).ToList();
-    if (string.IsNullOrEmpty(method))
-      return this.Run("Remove handler", d => {
-        foreach (var handler in wired)
-          d.RemoveEventHandler(name, eventName, handler);
-      });
-
-    CodeNames.ThrowIfInvalid(method, nameof(method));
-    var methods = this.AllMethods();
-    var exists = methods.Any(m => m.Name == method);
-    if (exists && !methods.Any(m => m.Name == method && m.IsCompatibleWith(info.ArgumentsTypeName)) || !exists && this.TakenNames().Contains(method))
-      throw new ArgumentException($"'{method}' cannot handle {eventName}: it needs (object sender, {CodeBehind.SimpleTypeName(info.ArgumentsTypeName)} e).", nameof(method));
-
-    var header = this.Document.Header;
-    var rootType = this.Document.RootType;
-    var newLine = this.History.Text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
-    return this.Run("Handle " + eventName, (d, code) => {
-      foreach (var handler in wired.Where(h => h != method))
-        d.RemoveEventHandler(name, eventName, handler);
-
-      d.AddEventHandler(name, eventName, method);
-      return exists ? code : CodeBehind.AddHandler(code, header, rootType, method, info.ArgumentsTypeName, newLine);
-    });
+    ArgumentNullException.ThrowIfNull(eventName);
+    var name = this.Single() ?? throw new InvalidOperationException("Select one component.");
+    return this.Run("event.wire", new() { ["component"] = name, ["event"] = eventName, ["handler"] = method ?? string.Empty });
   }
 
   /// <summary>
@@ -244,16 +177,11 @@ public sealed class DesignInspector {
   /// <returns>The handler to show in the code-behind, or <see langword="null"/> when the component has no events.</returns>
   public string? CreateDefaultHandler(string? eventName = null) {
     var name = this.Single() ?? throw new InvalidOperationException("Select one component.");
-    eventName ??= this.TypeOf(name) is { } type ? DefaultEvent(type) : null;
-    if (eventName is null)
-      return null;
+    JsonObject arguments = new() { ["component"] = name };
+    if (eventName is not null)
+      arguments["event"] = eventName;
 
-    if (this.HandlerOf(eventName) is { } existing)
-      return existing;
-
-    var method = this.DefaultHandlerName(eventName);
-    this.WireHandler(eventName, method);
-    return method;
+    return this.Execute("handler.create", arguments)?.Value as string;
   }
 
   #endregion
@@ -307,13 +235,13 @@ public sealed class DesignInspector {
       return [];
 
     // Both files are read once for all rows, not once per event.
-    var methods = this.AllMethods();
-    var taken = this.TakenNames();
+    var methods = DesignHandlers.AllMethods(this.History);
+    var taken = DesignHandlers.TakenNames(this.History);
     List<PropertyGridRow> rows = [];
     foreach (var e in type.Events) {
       var eventName = e.Name;
-      List<string> choices = ["", .. Compatible(methods, e)];
-      var suggested = this.SuggestHandlerName(name, e, methods, taken);
+      List<string> choices = ["", .. DesignHandlers.Compatible(methods, e)];
+      var suggested = DesignHandlers.SuggestName(this.Document, name, e, methods, taken);
       if (!choices.Contains(suggested))
         choices.Add(suggested);
 
@@ -365,22 +293,7 @@ public sealed class DesignInspector {
   private bool IsReadOnly(IEnumerable<string> names, string property)
     => this.Document.Statements.Any(s => s.Kind == DesignStatementKind.Opaque && s.Member == property && names.Contains(s.Target));
 
-  private List<(string Name, DesignerTypeInfo Type, DesignerPropertyInfo Property)> Targets(string property) {
-    List<(string, DesignerTypeInfo, DesignerPropertyInfo)> targets = [];
-    foreach (var name in this.Surface.Selection.Names) {
-      if (this.Document.FindComponent(name) is null)
-        continue;
-
-      var type = this.TypeOf(name) ?? throw new ArgumentException($"'{name}' is of a type the catalog does not know.", nameof(property));
-      var info = type.FindProperty(property) ?? throw new ArgumentException($"'{name}' has no property '{property}'.", nameof(property));
-      targets.Add((name, type, info));
-    }
-
-    return targets.Count > 0 ? targets : throw new ArgumentException("Nothing is selected.", nameof(property));
-  }
-
-  private DesignerTypeInfo? TypeOf(string name)
-    => this.Document.FindComponent(name) is { } component ? DesignScene.Resolve(this.Surface.Catalog, component.TypeName) : null;
+  private DesignerTypeInfo? TypeOf(string name) => DesignHandlers.TypeOf(this.Document, this.Surface.Catalog, name);
 
   private string? Single() => this.Surface.Selection is { Count: 1, Primary: { } primary } && this.Document.FindComponent(primary) is not null ? primary : null;
 
@@ -390,30 +303,32 @@ public sealed class DesignInspector {
     return this.TypeOf(name)?.FindEvent(eventName) ?? throw new ArgumentException($"'{name}' has no event '{eventName}'.", nameof(eventName));
   }
 
-  private List<CodeBehindMethod> AllMethods() {
-    var header = this.Document.Header;
-    return [.. CodeBehind.Methods(this.History.Text, header), .. CodeBehind.Methods(this.History.CodeBehind, header)];
+  private JsonArray SelectedArray() {
+    var names = this.Surface.Selection.Names.Where(n => this.Document.FindComponent(n) is not null).ToList();
+    return names.Count > 0 ? new([.. names.Select(n => (JsonNode)n)]) : throw new ArgumentException("Nothing is selected.");
   }
 
-  private HashSet<string> TakenNames() {
-    var header = this.Document.Header;
-    HashSet<string> taken = [.. CodeBehind.MemberNames(this.History.Text, header), .. CodeBehind.MemberNames(this.History.CodeBehind, header)];
-    taken.Add(header.Name);
-    return taken;
-  }
+  /// <summary>
+  /// Executes a command. Arguments it cannot run with throw what they threw before the command layer
+  /// existed (<see cref="FormatException"/> for a bad value, <see cref="ArgumentException"/> otherwise);
+  /// a refused step returns <see langword="false"/> and says why in <see cref="LastError"/>.
+  /// </summary>
+  private bool Run(string command, JsonObject arguments) => this.Execute(command, arguments) is { Changed: true };
 
-  private bool Run(string description, Action<DesignDocument> edit) => this.Run(description, (d, code) => {
-    edit(d);
-    return code;
-  });
-
-  private bool Run(string description, Func<DesignDocument, string?, string?> edit) {
+  /// <returns>The result, or <see langword="null"/> when the step was refused.</returns>
+  private DesignerCommandResult? Execute(string command, JsonObject arguments) {
     this.LastError = null;
+    DesignerCommandResult result;
     try {
-      return this.History.Execute(description, edit);
-    } catch (Exception e) when (e is InvalidOperationException or ArgumentException) {
-      this.LastError = e.Message;
-      return false;
+      result = this.Surface.Commands.Execute(command, arguments);
+    } catch (DesignerCommandException e) {
+      if (e.InnerException is { } inner)
+        ExceptionDispatchInfo.Capture(inner).Throw();
+
+      throw new ArgumentException(e.Reason, e.Field, e);
     }
+
+    this.LastError = result.Error;
+    return result.Succeeded ? result : null;
   }
 }

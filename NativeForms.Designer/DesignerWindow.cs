@@ -292,6 +292,7 @@ internal sealed class DesignerWindow : Form {
     var catalogNote = this.UseCatalogOf(session.Paths.Project);
 
     var surface = new DesignSurface(session.History, this.Catalog);
+    session.Commands = surface.Commands;
     var inspector = new DesignInspector(surface);
     var surfaceView = new DesignSurfaceView(surface) { Dock = DockStyle.Fill };
     var inspectorView = new DesignInspectorView(inspector) { Dock = DockStyle.Fill };

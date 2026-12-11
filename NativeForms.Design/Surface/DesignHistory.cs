@@ -143,7 +143,7 @@ public sealed class DesignHistory {
   /// <returns>The report of what moved where and what stayed.</returns>
   public DesignRelocationResult Relocate(string description = "Move code to the code-behind") {
     ArgumentNullException.ThrowIfNull(description);
-    var result = DesignRelocation.Relocate(_text, _codeBehind, _rootType, _isEnumType);
+    var result = this.PreviewRelocation();
     if (result.HasMoves) {
       this.EndMerge();
       this.Replace(description, result.DesignerText, result.CodeBehind);
@@ -151,6 +151,29 @@ public sealed class DesignHistory {
 
     return result;
   }
+
+  /// <summary>
+  /// Runs an edit on a copy of the document and returns both texts as they would be, without changing
+  /// the document or recording anything: the dry run behind a command's preview.
+  /// </summary>
+  /// <param name="edit">The edit, as <see cref="Execute(string, Func{DesignDocument, string?, string?}, string?)"/> takes it.</param>
+  /// <returns>The <c>.Designer.cs</c> text and the code-behind text the edit would leave.</returns>
+  /// <exception cref="InvalidOperationException">The edit was refused (rethrown from the edit).</exception>
+  public (string Text, string? CodeBehind) DryRun(Func<DesignDocument, string?, string?> edit) {
+    ArgumentNullException.ThrowIfNull(edit);
+    var copy = this.Read(_text);
+    var code = edit(copy, _codeBehind);
+    return (copy.Write(), code);
+  }
+
+  /// <summary>Both texts as <see cref="Undo"/> would leave them, or <see langword="null"/> when there is nothing to undo.</summary>
+  public (string Text, string? CodeBehind)? UndoTexts => _undo.Count > 0 ? (_undo[^1].Before, _undo[^1].CodeBefore) : null;
+
+  /// <summary>Both texts as <see cref="Redo"/> would leave them, or <see langword="null"/> when there is nothing to redo.</summary>
+  public (string Text, string? CodeBehind)? RedoTexts => _redo.Count > 0 ? (_redo[^1].After, _redo[^1].CodeAfter) : null;
+
+  /// <summary>What <see cref="Relocate"/> would move, without moving it.</summary>
+  public DesignRelocationResult PreviewRelocation() => DesignRelocation.Relocate(_text, _codeBehind, _rootType, _isEnumType);
 
   private bool Commit(string description, string after, string? code, string? mergeKey, DesignDocument? replacement) {
     if (after == _text && code == _codeBehind)

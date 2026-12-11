@@ -1,11 +1,13 @@
+using Hawkynt.NativeForms.Drawing;
+
 namespace Hawkynt.NativeForms.Designer;
 
 /// <summary>
 /// <c>nativeforms-designer --smoke [MyForm.cs]</c>: proves the app works on a real display without a
 /// person in front of it. It copies the form (or, without one, creates a new form as File &gt; New does)
 /// into a temporary folder, opens the copy, lets the window render, adds a button from the toolbox,
-/// saves, reads the saved file back, and closes. The exit code says whether every step passed; the
-/// original files are never written.
+/// renders the form to a PNG through the command layer, saves, reads the saved file back, and closes.
+/// The exit code says whether every step passed; the original files are never written.
 /// </summary>
 internal sealed class DesignerSmoke {
   /// <summary>How long the whole run may take before it counts as hung, in milliseconds.</summary>
@@ -66,6 +68,14 @@ internal sealed class DesignerSmoke {
           this.Pass($"added {_added}");
           break;
         case 3:
+          // form.render through the backend's own off-screen bitmap, the path a tool host takes.
+          var render = _window.Surface!.Commands.Execute("form.render");
+          var (width, height, _) = ImageDecoder.DecodePng((byte[])render.Value!);
+          var expected = _window.Surface.Scene.Root.Size;
+          this.Check(width == expected.Width && height == expected.Height, $"form.render gave {width}x{height}, not {expected.Width}x{expected.Height}");
+          this.Pass($"rendered the form to a {width}x{height} PNG");
+          break;
+        case 4:
           this.Check(_window.Save(), "the save failed");
           var reopened = DesignerSession.Open(_window.Session!.Paths);
           this.Check(reopened.History.Document.FindComponent(_added!) is not null, "the saved file lost the button");

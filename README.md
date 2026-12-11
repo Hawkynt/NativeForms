@@ -186,6 +186,9 @@ nativeforms-designer MainForm.cs                         # --project App.csproj 
 File > New and Save As write and rename both halves of a form. A form changed on disk while it has
 unsaved edits is merged three ways, and conflicting lines are named before anything is lost. Opened
 inside a project, the toolbox also lists that project's own controls, read from source with Roslyn.
+Every edit is a named command with a JSON schema, a diff preview and one undo step. The same commands
+drive a windowless `DesignSession` for scripts and tool servers, including `form.render` to a PNG
+([`docs/designer.md`](docs/designer.md#the-command-layer)).
 
 ![The NativeForms Designer: toolbox, design surface, outline and property grid](docs/screenshots/designer-windows.png)
 

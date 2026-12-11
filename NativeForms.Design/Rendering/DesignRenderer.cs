@@ -1,0 +1,80 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
+
+namespace Hawkynt.NativeForms.Design;
+
+/// <summary>A rendered design scene: its size, its pixels and the PNG of them.</summary>
+/// <param name="Width">Width in pixels.</param>
+/// <param name="Height">Height in pixels.</param>
+/// <param name="Argb">Row-major 0xAARRGGBB pixels.</param>
+/// <param name="Png">The pixels as a PNG file.</param>
+public sealed record DesignRendering(int Width, int Height, int[] Argb, byte[] Png);
+
+/// <summary>
+/// Draws a <see cref="DesignScene"/> (the form's client area and every control in it) onto an off-screen
+/// bitmap, without a window: each owner-drawn control paints itself through
+/// <see cref="OwnerDrawnControl.DrawTo"/>, offset and zoomed to its place; native text boxes are drawn as a
+/// themed field. Children are clipped to their containers, in <c>Controls</c> order.
+/// </summary>
+public static class DesignRenderer {
+  /// <summary>Renders a scene.</summary>
+  /// <param name="scene">The scene to draw.</param>
+  /// <param name="scale">The zoom factor (1 = the form's real size).</param>
+  /// <param name="createSurface">Creates the bitmap (a backend's <c>CreateBitmapSurface</c>, or <see cref="SoftwareBitmapSurface"/>).</param>
+  /// <returns>The picture.</returns>
+  public static DesignRendering Render(DesignScene scene, double scale, Func<int, int, Color, IBitmapSurface> createSurface) {
+    ArgumentNullException.ThrowIfNull(scene);
+    ArgumentNullException.ThrowIfNull(createSurface);
+    ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scale);
+
+    var root = scene.Root;
+    var width = Math.Max(1, (int)Math.Round(root.Width * scale));
+    var height = Math.Max(1, (int)Math.Round(root.Height * scale));
+    using var surface = createSurface(width, height, root.BackColor);
+    var graphics = surface.Graphics;
+    Draw(graphics, root, Point.Empty, scale);
+
+    var argb = new int[width * height];
+    surface.CopyPixels(argb);
+    return new(width, height, argb, PngWriter.Encode(width, height, argb));
+  }
+
+  private static void Draw(IGraphics graphics, Control control, Point origin, double scale) {
+    var at = new Point((int)Math.Round(origin.X * scale), (int)Math.Round(origin.Y * scale));
+    var local = new TransformedGraphics(graphics, at, scale);
+    local.PushClip(new(0, 0, control.Width, control.Height));
+    try {
+      switch (control) {
+        case OwnerDrawnControl drawn:
+          drawn.DrawTo(local);
+          break;
+        case TextBox box:
+          DrawTextBox(local, box);
+          break;
+        default:
+          local.FillRectangle(control.BackColor, new(0, 0, control.Width, control.Height));
+          break;
+      }
+
+      foreach (var child in control.Controls)
+        if (child.Visible)
+          Draw(graphics, child, new(origin.X + child.Left, origin.Y + child.Top), scale);
+    } finally {
+      local.PopClip();
+    }
+  }
+
+  private static void DrawTextBox(IGraphics g, TextBox box) {
+    var theme = DefaultTheme.Instance;
+    var bounds = new Rectangle(0, 0, box.Width, box.Height);
+    g.FillRectangle(box.BackColor, bounds);
+    if (box.BorderStyle != BorderStyle.None)
+      g.DrawRectangle(theme.Border, bounds);
+
+    var text = box.UseSystemPasswordChar ? new string('●', box.Text.Length)
+      : box.PasswordChar != '\0' ? new string(box.PasswordChar, box.Text.Length)
+      : box.Text;
+    var inner = Rectangle.Inflate(bounds, -3, -2);
+    g.DrawText(text, box.Font, box.Enabled ? box.ForeColor : theme.DisabledText, inner, box.Multiline ? ContentAlignment.TopLeft : ContentAlignment.MiddleLeft);
+  }
+}

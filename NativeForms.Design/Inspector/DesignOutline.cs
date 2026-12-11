@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace Hawkynt.NativeForms.Design;
 
 /// <summary>One entry of the document outline: a component and the controls it contains.</summary>
@@ -47,11 +49,13 @@ public sealed class DesignOutline {
   public bool CanReparent(string name, string parent) {
     ArgumentNullException.ThrowIfNull(name);
     ArgumentNullException.ThrowIfNull(parent);
-    var document = this.Surface.History.Document;
+    return CanReparentIn(this.Surface.History.Document, this.Surface.Scene, name, parent);
+  }
+
+  internal static bool CanReparentIn(DesignDocument document, DesignScene scene, string name, string parent) {
     if (name == DesignDocument.RootName || document.FindComponent(name) is null || document.FindComponent(parent) is null)
       return false;
 
-    var scene = this.Surface.Scene;
     if (!scene.Contains(name) || !scene.IsContainer(parent))
       return false;
 
@@ -68,7 +72,8 @@ public sealed class DesignOutline {
     if (!this.CanReparent(name, parent))
       return false;
 
-    if (!this.Surface.History.Execute("Move " + name, d => d.SetParent(name, parent)))
+    var result = this.Surface.Commands.Execute("component.reparent", new JsonObject { ["component"] = name, ["parent"] = parent });
+    if (!result.Changed)
       return false;
 
     this.Surface.Selection.Set(name);

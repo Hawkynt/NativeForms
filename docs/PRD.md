@@ -2270,3 +2270,22 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `Changed`; consumers take `DesignSnapshot`s (document, text, semantic model).
 - [x] A 200-file project loads and compiles under 5 s on the CI runners (fixture projects in
       `NativeForms.Design.Tests`).
+
+### 17.7 Command layer (`NativeForms.Design`, #243)
+
+- [x] `DesignerCommands` registry: each command has a dotted name, a title, a description, hand-written
+      JSON schemas for its arguments and result (`DesignerSchema`, no reflection), and a planner;
+      `Describe()` lists them for tool hosts; `Register` adds more.
+- [x] Schema validation before anything runs; a failure names the field (`moves[1].x`) in
+      `DesignerCommandException` and changes nothing.
+- [x] `Preview` dry-runs on a copy of the document and returns a unified diff per file it would touch;
+      `Execute` is one `DesignHistory` step (merge keys fold nudges), with a result object and `Executed`.
+- [x] Built-ins for the existing operations: `component.add/remove/move/resize/reparent/rename`,
+      `property.set/reset`, `event.wire`, `handler.create`, `code.relocate`, `history.undo/redo`.
+- [x] The surface, the inspector, the outline, save / save as and undo/redo run through the commands;
+      every existing designer test passes unchanged.
+- [x] `form.render`: the scene to PNG through an off-screen bitmap (`OwnerDrawnControl.DrawTo` per
+      control), headless through the managed `SoftwareBitmapSurface`.
+- [x] `DesignSession`: the windowless host (history, surface, inspector, outline, commands).
+- [ ] The commands of later features (bindings, resources, refactorings, import, graphs, sketch)
+      register as they land.
