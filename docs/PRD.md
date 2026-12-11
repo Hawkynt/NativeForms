@@ -962,6 +962,14 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `NavigationView` / side-bar shell (owner) — a collapsible left navigation pane of icon+caption
       items (and sub-items), a selected-item accent, an optional hamburger collapse to icons-only, and a
       content region; the modern settings/browser app frame. `Accordion` is close but is not a nav shell
+  - [x] `PaneDisplayMode` (#183): `Inline`, `CompactOverlay` (icon rail; the open pane floats over the
+        content as a light-dismiss popup, content bounds unchanged) and `Minimal` (only the hamburger
+        button; the pane slides in over the content); `IsPaneOpen`, `OpenPaneLength`, Escape/selection
+        close; a 150 ms slide on `FrameClock`, instant under reduced motion
+- [x] `MenuButton` (owner) — the hamburger menu button (#183): vector three-bar glyph (or `Image`), opens a
+      cascading `ContextMenuStrip` below or beside itself on the press and keeps it open on the release
+      of the same click (#56 guard); Space/Enter/Down and a form-wide `ShortcutKeys` chord (Alt+F) open
+      it, Escape closes it and returns the focus; hostable through `ToolStripControlHost`
 - [x] `InfoBar` / banner + in-app `Toast` (owner) — an inline dismissible message strip (info/success/
       warning/error severity with an icon, title, message and optional action button) and a transient
       corner toast over the form. `NotifyIcon` is only the OS tray; there is no in-window messaging surface
@@ -1488,7 +1496,8 @@ same commit. `—` = not applicable.
 | `SegmentedControl`                                                               | ✔     | ✔    | [controls/segmentedcontrol.md](controls/segmentedcontrol.md)                                         |
 | `RangeSlider` (two-thumb)                                                        | ✔     | ✔    | [controls/rangeslider.md](controls/rangeslider.md)                                                   |
 | `InfoBar` + `Toast` (stacked, fading)                                            | ✔     | ✔    | [controls/infobar.md](controls/infobar.md)                                                           |
-| `NavigationView` (collapsible rail)                                              | ✔     | ✔    | [controls/navigationview.md](controls/navigationview.md)                                             |
+| `NavigationView` (collapsible rail, overlay pane modes)                          | ✔     | ✔    | [controls/navigationview.md](controls/navigationview.md)                                             |
+| `MenuButton` (hamburger menu)                                                    | ✔     | ✔    | [controls/menubutton.md](controls/menubutton.md)                                                     |
 | `TokenBox` (chips, autocomplete, per-chip style)                                 | ✔     | ✔    | [controls/tokenbox.md](controls/tokenbox.md)                                                         |
 | `ZoomPanel` (wheel-zoom, pan, rulers, grid, zoom slider)                         | ✔     | ✔    | [controls/zoompanel.md](controls/zoompanel.md)                                                       |
 | `Ruler` (units, zoom, origin, highlight, guides)                                 | ✔     | ✔    | [controls/ruler.md](controls/ruler.md)                                                               |
