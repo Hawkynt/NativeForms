@@ -17,6 +17,13 @@
     <Using Include="NUnit.Framework" />
   </ItemGroup>
 
+  <!-- Real-world .resx files from dotnet/winforms (MIT, see the notice in the folder) for the
+       resource model's round-trip tests. -->
+  <ItemGroup>
+    <EmbeddedResource Remove="Resources\Corpus\*.resx" />
+    <None Include="Resources\Corpus\*.resx" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\NativeForms.Design\NativeForms.Design.csproj" />
     <!-- As a library, not an analyzer: DesignerCatalogGeneratorTests drives the generator in-process over

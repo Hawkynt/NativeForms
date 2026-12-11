@@ -43,8 +43,10 @@ widget · `owner` = we draw it ourselves in the native theme.
 ### Non-goals
 - Binary/ABI compatibility with real WinForms (drop-in DLL replacement).
 - The full `System.Drawing.Common` GDI+ surface. We define our own minimal drawing abstraction.
-- `.resx` resources and a designer hosted inside Visual Studio. The standalone designer, which reads
-  and writes `.Designer.cs`, is in scope: see §17 (epic #115).
+- A designer hosted inside Visual Studio. The standalone designer, which reads and writes
+  `.Designer.cs`, is in scope: see §17 (epic #115). `.resx` resources are in scope too (owner
+  decision on #177): the designer reads and writes them losslessly and localizes forms with them, see
+  §17.9 (epic #179).
 - Web/mobile targets.
 
 ---
@@ -2355,3 +2357,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Findings as badges on the surface (`DesignSurface.Badges`), a count in the status bar and a Rules
       menu with Select and the fixes; `DesignSession.Rules` for windowless hosts.
 - [ ] Findings in the Errors pane (source "Designer") with the shell redesign (#202).
+
+### 17.9 Resources and localization (`NativeForms.Design`, epic #179)
+
+- [x] `ResxDocument`: data and metadata rows (name, value, comment, `type`, `mimetype`, `xml:space`),
+      `ResXFileRef` links, assembly aliases, headers and the schema; unedited files write back byte for
+      byte, an edit rewrites only its own row (order, whitespace, line endings and BOM kept) (#226).
+- [x] Value kinds without loading a type: string, primitive, typed converter text (`System.Drawing`),
+      byte array (images, icons, files), file link, and serialized objects kept verbatim and read-only
+      (never deserialized, no `BinaryFormatter`) (#226).
+- [x] `ResxCultureSet`: `Strings.resx`, `Strings.de.resx`, `Strings.fr-CA.resx` grouped by base name;
+      the SDK builds `de/<App>.resources.dll` from a culture file (build test) (#226).
+- [x] Round trip of 22 real-world `.resx` files from dotnet/winforms (MIT), LF and CRLF (#226).
