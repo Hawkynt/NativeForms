@@ -253,6 +253,66 @@ internal sealed class ResourceEditorWindow : Form {
     return value is not null && (value == (entry?.Value ?? "") || this.SetCell(key, culture, value));
   }
 
+  /// <summary>
+  /// Imports a CSV or XLIFF file: shows the diff preview (added, changed, unknown keys) and applies it as
+  /// one undo step; unknown keys are added only when the user chooses so.
+  /// </summary>
+  /// <param name="path">The file; <see langword="null"/> asks for one.</param>
+  /// <returns>Whether anything changed.</returns>
+  public bool Import(string? path = null) {
+    path ??= _prompts.AskImportFile();
+    if (path is null)
+      return false;
+
+    ResourceImportPlan plan;
+    try {
+      plan = ResourceExchange.Plan(this.Table, ResourceExchange.Read(path, File.ReadAllText(path)));
+    } catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException) {
+      _prompts.ShowError($"{Path.GetFileName(path)} could not be imported: {e.Message}");
+      return false;
+    }
+
+    var decision = _prompts.AskApplyImport(path, plan);
+    if (decision == ImportDecision.Cancel)
+      return false;
+
+    var applied = 0;
+    return this.Try(() => applied = ResourceExchange.Apply(this.Table, plan, decision == ImportDecision.ApplyWithUnknownKeys, "Import " + Path.GetFileName(path))) && applied > 0;
+  }
+
+  /// <summary>
+  /// Exports for translators: CSV with every language, or XLIFF for one language (the current column's,
+  /// else the first).
+  /// </summary>
+  /// <param name="format">The format.</param>
+  /// <param name="path">The file; <see langword="null"/> asks for one.</param>
+  /// <returns>Whether a file was written.</returns>
+  public bool Export(ResourceExchangeFormat format, string? path = null) {
+    var culture = this.CurrentCulture is { Length: > 0 } current ? current : _columnCultures.FirstOrDefault();
+    if (format != ResourceExchangeFormat.Csv && culture is null) {
+      _prompts.ShowError("Add a language first: XLIFF is exported for one target language.");
+      return false;
+    }
+
+    var folder = this.Table.Set.Directory;
+    var suggested = Path.Combine(folder, format == ResourceExchangeFormat.Csv ? this.Table.Set.BaseName + ".csv" : $"{this.Table.Set.BaseName}.{culture}.xlf");
+    path ??= _prompts.AskExportFile(format, suggested);
+    if (path is null)
+      return false;
+
+    try {
+      if (format == ResourceExchangeFormat.Csv)
+        File.WriteAllBytes(path, ResourceExchange.ExportCsvBytes(this.Table));
+      else
+        File.WriteAllText(path, format == ResourceExchangeFormat.Xliff12 ? ResourceExchange.ExportXliff12(this.Table, culture!) : ResourceExchange.ExportXliff20(this.Table, culture!));
+
+      return true;
+    } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+      _prompts.ShowError($"The export failed: {e.Message}");
+      return false;
+    }
+  }
+
   /// <summary>Reverts the last edit.</summary>
   public void Undo() => this.Table.Undo();
 
@@ -737,8 +797,20 @@ internal sealed class ResourceEditorWindow : Form {
     _save.Click += (_, _) => this.Save();
     var close = new ToolStripMenuItem("&Close");
     close.Click += (_, _) => this.Close();
+    var import = new ToolStripMenuItem("&Import translations...");
+    import.Click += (_, _) => this.Import();
+    var export = new ToolStripMenuItem("&Export translations");
+    foreach (var (caption, format) in new[] { ("&CSV (all languages)...", ResourceExchangeFormat.Csv), ("XLIFF &1.2 (current language)...", ResourceExchangeFormat.Xliff12), ("XLIFF &2.0 (current language)...", ResourceExchangeFormat.Xliff20) }) {
+      var item = new ToolStripMenuItem(caption);
+      item.Click += (_, _) => this.Export(format);
+      export.DropDownItems.Add(item);
+    }
+
     var file = new ToolStripMenuItem("&File");
     file.DropDownItems.Add(_save);
+    file.DropDownItems.Add(new ToolStripSeparator());
+    file.DropDownItems.Add(import);
+    file.DropDownItems.Add(export);
     file.DropDownItems.Add(new ToolStripSeparator());
     file.DropDownItems.Add(close);
 

@@ -26,6 +26,20 @@ internal sealed class ResourceEditorWindowTests {
       return this.ValueAnswer;
     }
 
+    public string? ImportFile { get; set; }
+    public string? ExportFile { get; set; }
+    public ImportDecision ImportAnswer { get; set; } = ImportDecision.Apply;
+    public ResourceImportPlan? Preview { get; private set; }
+
+    public string? AskImportFile() => this.ImportFile;
+
+    public string? AskExportFile(ResourceExchangeFormat format, string suggested) => this.ExportFile ?? suggested;
+
+    public ImportDecision AskApplyImport(string fileName, ResourceImportPlan plan) {
+      this.Preview = plan;
+      return this.ImportAnswer;
+    }
+
     public void ShowError(string message) => this.Errors.Add(message);
   }
 
@@ -263,5 +277,51 @@ internal sealed class ResourceEditorWindowTests {
     window.SetCell("Save", "de", "Sichern");
 
     Assert.That(window.CellBackColor("Save", "de"), Is.Not.Null.And.Not.EqualTo(Color.Empty));
+  }
+
+  [Test]
+  public void Given_AnExportedXliff_When_TranslatedAndImported_Then_ThePreviewListsItAndOneUndoRevertsIt() {
+    var (window, prompts) = this.Open();
+    window.SelectCell("Save", "de");
+    Assert.That(window.Export(ResourceExchangeFormat.Xliff20), Is.True);
+    var path = Path.Combine(_root, "Strings.de.xlf");
+    var xliff = File.ReadAllText(path);
+    Assert.That(xliff, Does.Contain("trgLang=\"de\""));
+
+    // A translator fills in the missing unit.
+    File.WriteAllText(path, xliff.Replace("<source xml:space=\"preserve\">Edit</source>", "<source xml:space=\"preserve\">Edit</source><target>Bearbeiten</target>"));
+    Assert.That(window.Import(path), Is.True);
+
+    Assert.Multiple(() => {
+      Assert.That(prompts.Preview!.Changes.Single(), Is.EqualTo(new ResourceImportChange("Menu.Edit", "de", ResourceImportChangeKind.Added, null, "Bearbeiten")));
+      Assert.That(window.Table.GetValue("Menu.Edit", "de"), Is.EqualTo("Bearbeiten"));
+      Assert.That(window.Table.UndoDescription, Is.EqualTo("Import Strings.de.xlf"));
+    });
+
+    window.Undo();
+    Assert.That(window.Table.GetValue("Menu.Edit", "de"), Is.Null);
+  }
+
+  [Test]
+  public void Given_ACsvRoundTrip_When_ImportedUnchanged_Then_NothingChanges() {
+    var (window, prompts) = this.Open();
+    Assert.That(window.Export(ResourceExchangeFormat.Csv), Is.True);
+
+    Assert.That(window.Import(Path.Combine(_root, "Strings.csv")), Is.False);
+    Assert.Multiple(() => {
+      Assert.That(prompts.Preview!.IsEmpty, Is.True);
+      Assert.That(window.Table.IsDirty, Is.False);
+      Assert.That(prompts.Errors, Is.Empty);
+    });
+  }
+
+  [Test]
+  public void Given_ABrokenImport_When_Read_Then_TheUserIsTold() {
+    var (window, prompts) = this.Open();
+    var path = Path.Combine(_root, "broken.xlf");
+    File.WriteAllText(path, "<html/>");
+
+    Assert.That(window.Import(path), Is.False);
+    Assert.That(prompts.Errors.Single(), Does.Contain("broken.xlf could not be imported"));
   }
 }

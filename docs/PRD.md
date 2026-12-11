@@ -2408,6 +2408,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `DataGridView` with a frozen key column, severity colours and icons, a multi-line edit window,
       `CulturePicker` with flags to add languages, filter and search toolbar, statistics strip (#228).
 - [x] `DataGridViewColumn.WrapText`: word-wrapped text cells in tall rows (#228).
+- [x] Translation exchange (`ResourceExchange`): CSV (RFC 4180, UTF-8 BOM, a column per culture) and
+      XLIFF 1.2 and 2.0 (a file per target culture, states, notes from comments) export and import; the
+      import's diff preview lists added, changed and unknown keys, unknown keys are added only when chosen,
+      and the import is one undo step (#233).
 - [ ] The resource editor docked in the designer's document well, with the shell redesign (#202).
 
 ### 17.10 Assistant (`NativeForms.Design/Assist`, epic #180)
