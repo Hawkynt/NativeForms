@@ -705,34 +705,35 @@ internal abstract class GtkControlPeer : IControlPeer {
   private AccessibleRole _accessibleRole;
 
   /// <summary>
-  /// The <c>AtkRole</c> matching one of ours. The numbers are ATK's enumeration order, which is ABI —
+  /// The <c>AtkRole</c> matching one of ours. The numbers are ATK's enumeration order, which is ABI (checked against
+  /// <c>atk_role_get_name</c>, and read back over AT-SPI by <c>AccessibilityTreeTests</c>) —
   /// a role ATK has no word for maps to <c>ATK_ROLE_UNKNOWN</c> rather than being guessed at.
   /// </summary>
   private static int AtkRoleOf(AccessibleRole role)
       => role switch {
-        AccessibleRole.StaticText => 60,    // ATK_ROLE_LABEL
+        AccessibleRole.StaticText => 28,    // ATK_ROLE_LABEL
         AccessibleRole.PushButton => 42,    // ATK_ROLE_PUSH_BUTTON
-        AccessibleRole.CheckButton => 8,    // ATK_ROLE_CHECK_BOX
-        AccessibleRole.RadioButton => 44,   // ATK_ROLE_RADIO_BUTTON
-        AccessibleRole.Text => 70,          // ATK_ROLE_TEXT
+        AccessibleRole.CheckButton => 7,    // ATK_ROLE_CHECK_BOX
+        AccessibleRole.RadioButton => 43,   // ATK_ROLE_RADIO_BUTTON
+        AccessibleRole.Text => 60,          // ATK_ROLE_TEXT
         AccessibleRole.ComboBox => 11,      // ATK_ROLE_COMBO_BOX
-        AccessibleRole.List => 32,          // ATK_ROLE_LIST
-        AccessibleRole.ListItem => 33,      // ATK_ROLE_LIST_ITEM
-        AccessibleRole.Tree => 72,          // ATK_ROLE_TREE
-        AccessibleRole.Table => 65,         // ATK_ROLE_TABLE
-        AccessibleRole.Slider => 56,        // ATK_ROLE_SLIDER
+        AccessibleRole.List => 30,          // ATK_ROLE_LIST
+        AccessibleRole.ListItem => 31,      // ATK_ROLE_LIST_ITEM
+        AccessibleRole.Tree => 64,          // ATK_ROLE_TREE
+        AccessibleRole.Table => 54,         // ATK_ROLE_TABLE
+        AccessibleRole.Slider => 50,        // ATK_ROLE_SLIDER
         AccessibleRole.ProgressBar => 41,   // ATK_ROLE_PROGRESS_BAR
-        AccessibleRole.ScrollBar => 48,     // ATK_ROLE_SCROLL_BAR
-        AccessibleRole.Link => 88,          // ATK_ROLE_LINK
-        AccessibleRole.Grouping => 26,      // ATK_ROLE_PANEL is closest for a captioned group
-        AccessibleRole.PageTabList => 39,   // ATK_ROLE_PAGE_TAB_LIST
-        AccessibleRole.PageTab => 38,       // ATK_ROLE_PAGE_TAB
-        AccessibleRole.MenuBar => 36,       // ATK_ROLE_MENU_BAR
-        AccessibleRole.MenuItem => 37,      // ATK_ROLE_MENU_ITEM
-        AccessibleRole.ToolBar => 71,       // ATK_ROLE_TOOL_BAR
-        AccessibleRole.Window => 77,        // ATK_ROLE_WINDOW
-        AccessibleRole.Pane => 40,          // ATK_ROLE_PANEL
-        AccessibleRole.Graphic => 25,       // ATK_ROLE_IMAGE
+        AccessibleRole.ScrollBar => 47,     // ATK_ROLE_SCROLL_BAR
+        AccessibleRole.Link => 86,          // ATK_ROLE_LINK
+        AccessibleRole.Grouping => 97,      // ATK_ROLE_GROUPING
+        AccessibleRole.PageTabList => 37,   // ATK_ROLE_PAGE_TAB_LIST
+        AccessibleRole.PageTab => 36,       // ATK_ROLE_PAGE_TAB
+        AccessibleRole.MenuBar => 33,       // ATK_ROLE_MENU_BAR
+        AccessibleRole.MenuItem => 34,      // ATK_ROLE_MENU_ITEM
+        AccessibleRole.ToolBar => 62,       // ATK_ROLE_TOOL_BAR
+        AccessibleRole.Window => 68,        // ATK_ROLE_WINDOW
+        AccessibleRole.Pane => 38,          // ATK_ROLE_PANEL
+        AccessibleRole.Graphic => 26,       // ATK_ROLE_IMAGE
         _ => 0,                             // ATK_ROLE_INVALID / unknown
       };
 
