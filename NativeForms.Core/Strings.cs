@@ -218,6 +218,15 @@ public static class Strings {
     }
   } = CultureInfo.InvariantCulture;
 
+  /// <summary>The hint a <see cref="CodeTextBox"/> linked edit (an inline rename) shows after its line.</summary>
+  public static string LinkedEditHint {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Enter to apply, Esc to cancel";
+
   /// <summary>Restores every provider to its built-in default.</summary>
   public static void Reset() {
     SearchPlaceholder = "Search";
@@ -228,6 +237,7 @@ public static class Strings {
     FindTimedOut = "The search timed out";
     ReplaceButton = "Replace";
     SignatureOverloadCount = "{0} of {1}";
+    LinkedEditHint = "Enter to apply, Esc to cancel";
     ReplaceAllButton = "All";
     FilterAll = "(All)";
     FilterBlank = "(Blank)";

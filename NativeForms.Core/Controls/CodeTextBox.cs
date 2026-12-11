@@ -289,7 +289,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// there are several carets (to collapse them) or the find bar is open (to close it).</summary>
   protected override bool IsInputKey(Keys keyData)
       => (keyData & Keys.KeyCode) is Keys.Tab or Keys.Enter
-          || ((keyData & Keys.KeyCode) == Keys.Escape && (this.MultiCaret || this.FindBarVisible || this.SignatureHelpVisible))
+          || ((keyData & Keys.KeyCode) == Keys.Escape && (this.MultiCaret || this.FindBarVisible || this.SignatureHelpVisible || this.LinkedEditActive))
           || base.IsInputKey(keyData);
 
   private bool HasSelection => _anchorLine != _caretLine || _anchorCol != _caretCol;
@@ -352,6 +352,8 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
       row = this.PaintRow(g, theme, row, y, textLeft, charWidth, lineHeight, markers);
     }
+
+    this.PaintLinkedRanges(g, theme, lineHeight);
 
     // The gutter is drawn last so it overlays the current-line tint and never scrolls text under it.
     if (gutterWidth > 0) {
@@ -744,6 +746,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     this.ClearSelection();
     this.Invalidate();
     this.UpdateSignatureHelp();
+    this.CheckLinkedCaret();
   }
 
   /// <inheritdoc/>
@@ -801,6 +804,11 @@ public partial class CodeTextBox : OwnerDrawnControl {
     if (char.IsControl(e.KeyChar))
       return;
 
+    if (this.HandleLinkedChar(e.KeyChar)) {
+      e.Handled = true;
+      return;
+    }
+
     if (this.MultiCaret) {
       this.TypeAtCarets(e.KeyChar.ToString());
       e.Handled = true;
@@ -840,7 +848,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
       return;
     }
 
-    if (this.HandleQuickInfoChord(e) || this.HandleSignatureKeys(e)) {
+    if (this.HandleQuickInfoChord(e) || this.HandleSignatureKeys(e) || this.HandleLinkedKeys(e)) {
       e.Handled = true;
       return;
     }
@@ -892,6 +900,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     this.EnsureCaretVisible();
     this.Invalidate();
     this.UpdateSignatureHelp();
+    this.CheckLinkedCaret();
   }
 
   // --- Autocomplete drop-down ------------------------------------------------------------------

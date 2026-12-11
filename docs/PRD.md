@@ -1024,6 +1024,11 @@ strategy (may differ per platform; note exceptions inline).
         on the bulb opens a menu grouped by kind (fixes, refactorings, other) with glyphs and nested
         submenus; the selected entry's diff (removed/added lines) previews beside it; Enter applies the
         action's edits as one undo step; edits arriving after the text changed are discarded and re-queried
+  - [x] Linked editing and snippets (#199): `BeginLinkedEdit(ranges, primary)` edits every range together
+        (outlined, with an "Enter to apply, Esc to cancel" hint), Enter commits (`LinkedEditCommitted`),
+        Escape restores the originals, `LinkedEditChanged` can mark conflicting ranges (red outline);
+        `InsertSnippet` with `$1`/`${1:default}` tab stops, linked mirrors, `$0` final caret, Tab/Shift+Tab
+        navigation; each keystroke is one undo step across all ranges through `ApplyEdits`
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls
