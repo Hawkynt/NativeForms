@@ -255,6 +255,7 @@ public partial class CodeTextBox {
   /// <see cref="TextMarkerTrackingMode.Remove"/> ones whose text went entirely.</summary>
   private void UpdateMarkers(int offset, int removed, int inserted) {
     _asyncState?.SemanticRanges?.UpdateOffsets(offset, removed, inserted);
+    this.ScheduleFindRefresh();
     if (_markerState is not { } state)
       return;
 
@@ -555,6 +556,7 @@ public partial class CodeTextBox {
     base.OnUnrealized();
     this.DisposeAsyncState();
     this.DisposeFoldState();
+    this.DisposeFindState();
     if (_markerState is not { } state)
       return;
 

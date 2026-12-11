@@ -1001,6 +1001,12 @@ strategy (may differ per platform; note exceptions inline).
         padded on typing; typing, Enter, Tab, Backspace, Delete, cut, copy and paste at every caret as one
         undo step that restores the carets; one pasted line per caret when the counts match; carets and
         overlapping selections merge; `ApplyEdits` batches replacements into one change and undo step
+  - [x] Find and replace (#191): a find bar (Ctrl+F) and replace row (Ctrl+H) at the top-right with native
+        text boxes; match case, whole word, regex (.NET `Regex`, timeout reported) and in selection
+        (scope follows edits); F3/Shift+F3, Alt+Enter selects every match as carets, replace one, replace
+        all as one undo step with `$1` substitution; matches highlighted as markers with `3 of 17`; an
+        invalid pattern shows the parser's message; `Find`/`FindNext`/`Replace`/`ReplaceAll`/
+        `SelectAllMatches` for hosts with their own UI; bar texts in `Strings`
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls

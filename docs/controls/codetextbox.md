@@ -78,6 +78,10 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `FoldingProvider` | `Func<TextSnapshot, IReadOnlyList<FoldingRange>>?` | `null` | Synchronous foldable ranges; wins over `FoldingStrategy`. |
 | `FoldingRangesSource` | `Func<FoldingRangesRequest, CancellationToken, ValueTask<IReadOnlyList<FoldingRange>>>?` | `null` | Asynchronous foldable ranges, asked 250 ms after edits; stale results are discarded and asked for again. Wins over `FoldingProvider`. |
 | `FoldingStrategy` | `CodeFoldingStrategy` | `Braces` | The built-in fallback: `Braces` (multi-line `{ … }` outside the tokenizer's strings and comments), `Indentation` (runs indented deeper than their header line) or `None`. |
+| `FindBarOptions` | `CodeSearchOptions` | empty | The find bar's text and toggles; setting it searches again. |
+| `FindBarResult` | `CodeSearchResult` | empty | The find bar's matches, or the error it shows. |
+| `FindBarVisible` | `bool` | `false` | Whether the find bar is open. |
+| `FindText` / `ReplaceText` | `string` | `""` | The find bar's search and replacement texts. |
 | `Foldings` | `IReadOnlyCollection<FoldingSection>` | empty | The folding sections, in start order. |
 | `GutterMarkers` | `IReadOnlyCollection<GutterMarker>` | empty | The gutter markers, in line order. |
 | `Markers` | `IReadOnlyCollection<TextMarker>` | empty | The text markers, in start order. |
@@ -102,6 +106,8 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `ClearGutterMarkers()` / `ClearMarkers()` | Removes every gutter / text marker. |
 | `CollapseCarets()` | Drops every caret but the primary — Escape. |
 | `CollapseToDefinitions()` | Folds the definition sections (method and type bodies) and unfolds the rest — Ctrl+M,O. |
+| `Find(CodeSearchOptions)` | Every match in document order, without moving the selection; an invalid pattern or a timeout gives no matches and an `Error`. |
+| `FindNext(CodeSearchOptions, bool backward = false)` | Selects the next (previous) match after (before) the selection, wrapping; `false` when there is none. F3 / Shift+F3. |
 | `FoldAll()` / `UnfoldAll()` | Folds / unfolds every section. |
 | `ClearUndo()` | Forgets the undo and redo history. |
 | `Copy()` | Copies the selection to the clipboard; no-op without a selection. With several carets their selections are copied one per line. |
@@ -119,12 +125,16 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `RemoveMarker(TextMarker)` / `RemoveMarkers(Predicate)` | Removes one / every matching marker; the predicate form returns the count. |
 | `ToggleFolding(int line)` | Folds or unfolds the outermost section starting on a line; `false` when there is none. |
 | `UpdateFoldings()` | Asks the provider (or the fallback) for sections now, keeping the folded state of those that survive. |
+| `Replace(CodeSearchOptions, string)` | Replaces the selection when it is a match, then selects the next one. |
+| `ReplaceAll(CodeSearchOptions, string)` | Replaces every match as one edit and one undo step; on an invalid pattern or a timeout nothing is replaced. |
 | `Redo()` | Re-applies the last undone edit, caret after it; no-op when there is nothing to redo. |
 | `ScrollToCaret()` | Scrolls the caret's line into view. |
 | `Select(int start, int length)` | Selects a run of characters, both arguments clamped to the document; the caret moves to its end. Does not scroll. |
 | `SelectAll()` | Selects the whole document. |
+| `SelectAllMatches(CodeSearchOptions)` | A caret selecting each match (Alt+Enter in the find bar); returns the count. |
 | `SelectRectangle(int anchorLine, int anchorColumn, int caretLine, int caretColumn)` | A rectangular selection: one caret per line, columns may lie past a line's end (virtual space). |
 | `SetCarets(IReadOnlyList<CaretSelection>)` | Replaces every caret; the first is the primary. Overlapping ones merge. |
+| `ShowFindBar(bool replace = false)` / `HideFindBar()` | Opens (Ctrl+F; with the replace row Ctrl+H) / closes (Escape) the find bar. |
 | `ShowToolTip(string)` | Shows a tooltip under the resting pointer (else under the caret) — call it from `MouseHoverOffset`. Closes when the pointer moves on, leaves, clicks or a key is pressed. |
 | `ShowCompletion()` | Opens or refilters the completion list for the identifier before the caret. |
 | `Undo()` | Reverts the last edit and restores the selection it replaced; no-op when there is nothing to undo. |
@@ -195,6 +205,27 @@ primary first; `SelectionStart`, `CaretLine` and scrolling follow the primary.
   line break does not count); any other text goes whole to every caret. Copy joins the selections with
   line breaks, so copy and paste between two rectangles of the same height round-trips.
 
+### Find and replace
+
+`CodeSearchOptions(Pattern)` with `MatchCase`, `WholeWord`, `UseRegex` (.NET `Regex`, multiline, a
+replacement may use `$1`, `${name}`, `$$`), `InSelection` and `Timeout` (default 1 s) drives the search
+API; a `CodeSearchResult` holds the `Matches` (`CodeSearchMatch(Offset, Length)`), or the `Error` (the
+parser's message, or `Strings.FindTimedOut` with `TimedOut` set). Hosts with their own UI (find in
+files) use the API; the editor's own UI is the find bar.
+
+- **The bar** sits at the editor's top-right corner: the search box (a native `TextBox`), toggles for
+  match case (Alt+C), whole word (Alt+W), regex (Alt+R) and in selection (Alt+L), the position
+  (`3 of 17`), previous/next and close; Ctrl+H adds the replace row with Replace and All. An invalid
+  pattern or a timeout shows in a row below.
+- **Keys in the bar.** Enter / Shift+Enter (and F3 / Shift+F3) go to the next / previous match,
+  Alt+Enter puts a caret on every match and closes the bar, Escape closes it. In the replace box Enter
+  replaces one, Ctrl+Alt+Enter replaces all.
+- **Opening.** A selection on one line becomes the search text; a selection over several lines turns on
+  in selection, its range kept as a faint background marker that follows edits. Typing in the search box
+  selects the first match after where the bar was opened.
+- **Highlights.** Every match is a `Background` marker (at most 5000); they follow edits and are
+  searched again 250 ms after the last one. Closing the bar removes them.
+
 ### `TextSegment` and `TextSegmentCollection<T>`
 
 `Hawkynt.NativeForms.Text.TextSegment` is the offset-tracking range markers are built on; a
@@ -243,6 +274,7 @@ One completion entry. `new CodeCompletionItem(text)` or `new CodeCompletionItem(
 - **Offsets** (`SelectionStart`, `Select`, `GetFirstCharIndexFromLine`) index into `Text`, so a line break counts as one character.
 - **Undo history**: every edit (typing, Enter, Backspace/Delete, cut, paste, `SelectedText`, an accepted completion) is one step; consecutive typed characters merge into one until the caret moves. Setting `Text` clears the history. The history is unbounded.
 - Editing keys: arrows/Home/End/PageUp/PageDown (with Shift to extend the selection), Ctrl+A, Ctrl+C/Ctrl+Insert (copy), Ctrl+X/Shift+Delete (cut), Ctrl+V/Shift+Insert (paste), Ctrl+Z (undo), Ctrl+Y/Ctrl+Shift+Z (redo), Enter (splits and copies the leading indent), Tab (inserts spaces), Backspace and Delete (merging lines at the boundaries).
+- **Chords are not text.** A Ctrl/Alt chord the editor handled (Ctrl+F, Ctrl+A, …) drops the character GTK reports for it afterwards.
 - **Tab and Enter are claimed via `IsInputKey`** (and Escape while there are several carets), so the form's dialog-key chain does not steal Tab for focus navigation or Enter for the accept button.
 - **Driving an own popup** (rich completion, parameter info) while the editor keeps focus: handle `KeyDown` and set `Handled` for the keys the popup takes (Up/Down/Enter/Tab); claim Escape — which the form would send to its `CancelButton` — with `PreviewKeyDown` and `IsInputKey = true`, then handle it in `KeyDown` too.
 - The caret, selection and coloured spans are positioned by **measured** substring widths, not a monospace estimate, so they stay aligned under a proportional font.
@@ -267,4 +299,4 @@ No equivalent; `RichTextBox` is the nearest and offers no gutter, tokenizer or c
 
 ## Not yet implemented
 
-See [docs/PRD.md](../PRD.md) §7.10: find & replace, bracket matching, and word wrap.
+See [docs/PRD.md](../PRD.md) §7.10: bracket matching and word wrap.

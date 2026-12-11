@@ -63,7 +63,7 @@ internal sealed partial class MainForm {
         "    var name = \"sum\";",
         "    return a + b; // 42",
         "}");
-    // Ctrl+click, Ctrl+Alt+Up/Down and Alt+drag make several carets; the status counts them.
+    // Ctrl+click, Ctrl+Alt+Up/Down and Alt+drag make several carets; Ctrl+F / Ctrl+H open the find bar.
     code.TextChanged += (_, _) => this.SetStatus(code.Carets.Count > 1
         ? $"CodeTextBox: {code.Carets.Count} carets, primary at line {code.CaretLine + 1}, col {code.CaretColumn + 1}."
         : $"CodeTextBox: line {code.CaretLine + 1}, col {code.CaretColumn + 1}.");
