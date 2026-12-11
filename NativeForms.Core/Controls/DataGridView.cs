@@ -38,7 +38,7 @@ namespace Hawkynt.NativeForms;
 /// calls. User keystrokes flow into the hosted editor's native widget and are read back on commit.
 /// </para>
 /// </remarks>
-public class DataGridView : OwnerDrawnControl {
+public partial class DataGridView : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Table;
 
@@ -542,7 +542,10 @@ public class DataGridView : OwnerDrawnControl {
       : _domainEditor;
 
   /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
-  protected virtual void OnSelectionChanged(EventArgs e) => this.SelectionChanged?.Invoke(this, e);
+  protected virtual void OnSelectionChanged(EventArgs e) {
+    this.NotifyAccessibleCurrentCell();
+    this.SelectionChanged?.Invoke(this, e);
+  }
 
   /// <summary>
   /// Runs the row-validation pair for leaving the current row: <see cref="RowValidating"/> first —
@@ -707,6 +710,7 @@ public class DataGridView : OwnerDrawnControl {
 
     _sortDirty = true;
     this.InvalidateDisplayText();
+    this.ResetAccessibleRows();
     this.ClampScroll();
     this.Invalidate();
     this.SyncEditorToScroll();

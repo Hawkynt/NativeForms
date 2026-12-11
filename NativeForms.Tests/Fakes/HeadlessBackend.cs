@@ -352,6 +352,17 @@ internal abstract class HeadlessPeer : IControlPeer {
     this.AccessibleDescription = description;
     this.AccessibleRole = role;
   }
+
+  /// <summary>The control the core attached for accessibility queries.</summary>
+  public Control? AccessibleOwner { get; private set; }
+
+  /// <summary>Every accessibility notification the core raised, in order; null until the first.</summary>
+  public List<(AccessibleEvent Kind, AccessibleObject Element)>? AccessibleEvents { get; private set; }
+
+  public void AttachAccessible(Control owner) => this.AccessibleOwner = owner;
+
+  public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element)
+      => (this.AccessibleEvents ??= []).Add((kind, element));
   public bool Visible { get; private set; }
   public bool Enabled { get; private set; }
   public bool Disposed { get; private set; }

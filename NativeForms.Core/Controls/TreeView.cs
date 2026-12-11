@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms;
 /// has no dashed strokes. Label editing (<c>LabelEdit</c>/<c>BeginEdit</c>, F2) overlays a hosted text box,
 /// multi-selection, and a virtual-mode node API.
 /// </remarks>
-public class TreeView : OwnerDrawnControl, ITreeNodeHost {
+public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Tree;
 
@@ -81,8 +81,13 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
         this.ScrollNodeIntoView(value);
 
       this.Invalidate();
-      if (value is not null)
+      if (value is not null) {
+        this.NotifyAccessibleNode(value, AccessibleEvent.Selection);
+        if (this.Focused)
+          this.NotifyAccessibleNode(value, AccessibleEvent.Focus);
+
         this.OnAfterSelect(new TreeViewEventArgs(value));
+      }
     }
   }
 
@@ -323,9 +328,17 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
   void ITreeNodeHost.OnBeforeCheck(TreeViewCancelEventArgs e) => this.OnBeforeCheck(e);
   void ITreeNodeHost.OnBeforeExpand(TreeViewCancelEventArgs e) => this.OnBeforeExpand(e);
-  void ITreeNodeHost.OnAfterExpand(TreeViewEventArgs e) => this.OnAfterExpand(e);
+  void ITreeNodeHost.OnAfterExpand(TreeViewEventArgs e) {
+    this.NotifyAccessibleNode(e.Node, AccessibleEvent.StateChange);
+    this.OnAfterExpand(e);
+  }
+
   void ITreeNodeHost.OnBeforeCollapse(TreeViewCancelEventArgs e) => this.OnBeforeCollapse(e);
-  void ITreeNodeHost.OnAfterCollapse(TreeViewEventArgs e) => this.OnAfterCollapse(e);
+  void ITreeNodeHost.OnAfterCollapse(TreeViewEventArgs e) {
+    this.NotifyAccessibleNode(e.Node, AccessibleEvent.StateChange);
+    this.OnAfterCollapse(e);
+  }
+
   void ITreeNodeHost.OnStructureChanged() => this.OnStructureChanged();
   void ITreeNodeHost.OnNodeChecked(TreeNode node) => this.OnNodeChecked(node);
   void ITreeNodeHost.ScrollNodeIntoView(TreeNode node) => this.ScrollNodeIntoView(node);
@@ -333,6 +346,7 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
   /// <summary>Called by nodes/collections after any structural change: re-flatten lazily and repaint.</summary>
   internal void OnStructureChanged() {
     _rows.MarkDirty();
+    this.NotifyAccessible(AccessibleEvent.Reorder);
     if (_selectedNode is not null && !ReferenceEquals(_selectedNode.Host, this))
       _selectedNode = null;
 
@@ -342,6 +356,7 @@ public class TreeView : OwnerDrawnControl, ITreeNodeHost {
   /// <summary>Called by a node after its check state changed.</summary>
   internal void OnNodeChecked(TreeNode node) {
     this.Invalidate();
+    this.NotifyAccessibleNode(node, AccessibleEvent.StateChange);
     this.OnAfterCheck(new TreeViewEventArgs(node));
   }
 

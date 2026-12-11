@@ -107,6 +107,9 @@ public abstract class Control {
 
     /// <summary>The theme set for this subtree, or <see langword="null"/> for the ambient one.</summary>
     public ITheme? Theme;
+
+    /// <summary>The control's accessible element, made on the first request.</summary>
+    public AccessibleObject? Accessibility;
   }
 
   /// <summary>The caption text: a button label, a form's title bar, a label's text.</summary>
@@ -731,12 +734,58 @@ public abstract class Control {
   /// <summary>What this kind of control is. Overridden by every control with a role worth announcing.</summary>
   private protected virtual AccessibleRole DefaultAccessibleRole => AccessibleRole.Default;
 
+  /// <summary>The name announced: <see cref="AccessibleName"/>, else <see cref="DefaultAccessibleName"/>.</summary>
+  internal string? EffectiveAccessibleName => this.AccessibleName ?? this.DefaultAccessibleName;
+
+  /// <summary>The role announced: <see cref="AccessibleRole"/>, else <see cref="DefaultAccessibleRole"/>.</summary>
+  internal AccessibleRole EffectiveAccessibleRole
+      => this.AccessibleRole == AccessibleRole.Default ? this.DefaultAccessibleRole : this.AccessibleRole;
+
+  /// <summary>States this kind of control adds to the common ones: a check box's mark, for instance.</summary>
+  internal virtual AccessibleStates AccessibleStateFlags => AccessibleStates.None;
+
   /// <summary>Hands the peer the current name, description and role.</summary>
-  private protected void PushAccessibility()
-      => _peer?.SetAccessibleInfo(
-          this.AccessibleName ?? this.DefaultAccessibleName,
-          this.AccessibleDescription,
-          this.AccessibleRole == AccessibleRole.Default ? this.DefaultAccessibleRole : this.AccessibleRole);
+  private protected void PushAccessibility() {
+    if (_peer is not { } peer)
+      return;
+
+    peer.SetAccessibleInfo(this.EffectiveAccessibleName, this.AccessibleDescription, this.EffectiveAccessibleRole);
+    this.NotifyAccessible(AccessibleEvent.NameChange);
+  }
+
+  /// <summary>
+  /// The element assistive technology knows this control by, with its children for an item-based
+  /// control. Made on the first request (normally the platform's, when a screen reader looks), so an
+  /// application nobody reads with assistive technology never allocates it.
+  /// </summary>
+  public AccessibleObject AccessibilityObject {
+    get {
+      if (_appearance?.Accessibility is { } made)
+        return made;
+
+      var created = this.CreateAccessibilityInstance();
+      (_appearance ??= new()).Accessibility = created;
+      return created;
+    }
+  }
+
+  /// <summary>Whether <see cref="AccessibilityObject"/> was ever asked for.</summary>
+  internal bool HasAccessibilityObject => _appearance?.Accessibility is not null;
+
+  /// <summary>
+  /// Creates <see cref="AccessibilityObject"/>; a control with parts a screen reader should reach
+  /// (rows, nodes, items) returns its own <see cref="ControlAccessibleObject"/> subclass with children.
+  /// </summary>
+  protected virtual AccessibleObject CreateAccessibilityInstance() => new ControlAccessibleObject(this);
+
+  /// <summary>
+  /// Tells the platform that <paramref name="element"/> (the control itself when null) changed. Nothing
+  /// happens until the accessibility object exists: no client has asked, so nobody is listening.
+  /// </summary>
+  internal void NotifyAccessible(AccessibleEvent kind, AccessibleObject? element = null) {
+    if (_peer is { } peer && _appearance?.Accessibility is { } root)
+      peer.NotifyAccessible(kind, element ?? root);
+  }
 
   public bool? UseNativeWidget {
     get => (_state & State.NativePreferenceAssigned) == 0 ? null : (_state & State.NativePreference) != 0;
@@ -2112,6 +2161,7 @@ public abstract class Control {
     this.PushPeerBounds();
     peer.SetText(this.Text);
     peer.SetEnabled(_enabled);
+    peer.AttachAccessible(this);
     this.PushAccessibility();
     this.PushPeerVisible();
 

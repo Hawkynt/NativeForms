@@ -82,4 +82,19 @@ public enum AccessibleRole {
 
   /// <summary>An image.</summary>
   Graphic,
+
+  /// <summary>One row of a <see cref="Table"/>.</summary>
+  Row,
+
+  /// <summary>One cell of a <see cref="Row"/>.</summary>
+  Cell,
+
+  /// <summary>The header of one column of a table or a multi-column list.</summary>
+  ColumnHeader,
+
+  /// <summary>The header of one row of a table.</summary>
+  RowHeader,
+
+  /// <summary>One node of a <see cref="Tree"/>; its children are the node's own when it is expanded.</summary>
+  TreeItem,
 }

@@ -42,7 +42,14 @@ public class ToggleSwitch : OwnerDrawnControl {
   protected override bool Focusable => true;
 
   /// <summary>Raises <see cref="CheckedChanged"/>.</summary>
-  protected virtual void OnCheckedChanged(EventArgs e) => this.CheckedChanged?.Invoke(this, e);
+  protected virtual void OnCheckedChanged(EventArgs e) {
+    this.NotifyAccessible(AccessibleEvent.StateChange);
+    this.CheckedChanged?.Invoke(this, e);
+  }
+
+  internal override AccessibleStates AccessibleStateFlags => this.Checked ? AccessibleStates.Checked : AccessibleStates.None;
+
+  private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.CheckButton;
 
   /// <summary>Toggles the switch and raises <see cref="Control.Click"/>.</summary>
   protected void Toggle() => this.OnClick(EventArgs.Empty);

@@ -12,6 +12,13 @@ public class CheckBox : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.CheckButton;
 
+  internal override AccessibleStates AccessibleStateFlags
+      => this.CheckState switch {
+        CheckState.Checked => AccessibleStates.Checked,
+        CheckState.Indeterminate => AccessibleStates.Mixed,
+        _ => AccessibleStates.None,
+      };
+
   private const int _TextGap = 6;
 
   private ICheckBoxPeer? _native;
@@ -165,7 +172,10 @@ public class CheckBox : OwnerDrawnControl {
   protected virtual void OnCheckedChanged(EventArgs e) => this.CheckedChanged?.Invoke(this, e);
 
   /// <summary>Raises <see cref="CheckStateChanged"/>.</summary>
-  protected virtual void OnCheckStateChanged(EventArgs e) => this.CheckStateChanged?.Invoke(this, e);
+  protected virtual void OnCheckStateChanged(EventArgs e) {
+    this.NotifyAccessible(AccessibleEvent.StateChange);
+    this.CheckStateChanged?.Invoke(this, e);
+  }
 
   /// <summary>Toggles the checked state and raises <see cref="Control.Click"/>.</summary>
   protected void Toggle() => this.OnClick(EventArgs.Empty);
