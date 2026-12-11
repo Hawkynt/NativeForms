@@ -325,6 +325,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
+    this.TrackCodeActionSpan();
     var g = e.Graphics;
     var theme = this.Theme;
     var lineHeight = this.LineHeight;
@@ -362,8 +363,10 @@ public partial class CodeTextBox : OwnerDrawnControl {
       for (var r = 0; r < rows && row < _lines.Count; ++r) {
         var y = r * lineHeight;
         var lineStart = marginWidth > 0 || _foldState is not null ? this.OffsetOf(row, 0) : 0;
-        if (marginWidth > 0)
+        if (marginWidth > 0) {
           this.PaintGutterMarkers(g, row, lineStart, y, marginWidth, lineHeight);
+          this.PaintLightbulb(g, row, y, marginWidth, lineHeight);
+        }
 
         if (this.ShowLineNumbers) {
           var color = row == caretRow ? theme.ControlText : theme.DisabledText;
@@ -731,7 +734,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
     this.Focus();
     this.EndHover(left: false);
-    if (this.HandleMarginPress(e) || this.HandleFoldMarginPress(e) || this.HandleCaretMouseDown(e) || e.Button != MouseButtons.Left)
+    if (this.HandleLightbulbPress(e) || this.HandleMarginPress(e) || this.HandleFoldMarginPress(e) || this.HandleCaretMouseDown(e) || e.Button != MouseButtons.Left)
       return;
 
     if (this.CaretFromPoint(e.X, e.Y, out _caretLine, out _caretCol) is { } placeholder)
@@ -876,6 +879,8 @@ public partial class CodeTextBox : OwnerDrawnControl {
       case Keys.Space when e.Control && e.Shift: this.ShowSignatureHelp(); e.Handled = true; return;
       case Keys.Space when e.Control: this.ShowCompletion(); e.Handled = true; return;
       case Keys.OemCloseBrackets when e.Control && !e.Alt: this.JumpToMatchingBracket(e.Shift); break;
+      case Keys.OemPeriod when e.Control && !e.Alt && !e.Shift: this.ShowCodeActions(); e.Handled = true; return;
+      case Keys.Enter when e.Alt && !e.Control && !e.Shift: this.ShowCodeActions(); e.Handled = true; return;
       case Keys.Enter: this.InsertNewLine(); break;
       case Keys.Tab: this.InsertText(new string(' ', this.TabWidth)); break;
       case Keys.Back: this.Backspace(); break;

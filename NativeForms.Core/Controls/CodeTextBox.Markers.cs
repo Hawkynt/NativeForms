@@ -241,9 +241,9 @@ public partial class CodeTextBox {
 
   // --- Layout ----------------------------------------------------------------------------------
 
-  /// <summary>The marker margin's width: one line height when shown, else 0.</summary>
+  /// <summary>The marker margin's width: one line height when shown (also for the lightbulb of <see cref="CodeActionsSource"/>), else 0.</summary>
   private int MarkerMarginWidth
-      => _markerState is { } state && (state.ShowMargin || state.GutterMarkers is { Count: > 0 }) ? this.LineHeight : 0;
+      => (_markerState is { } state && (state.ShowMargin || state.GutterMarkers is { Count: > 0 })) || this.CodeActionsSource is not null ? this.LineHeight : 0;
 
   // --- Edits -----------------------------------------------------------------------------------
 
@@ -559,6 +559,7 @@ public partial class CodeTextBox {
     this.DisposeFoldState();
     this.DisposeFindState();
     this.DisposeInfoState();
+    this.DisposeActionState();
     _minimapState?.Surface?.Dispose();
     if (_minimapState is { } minimap)
       minimap.Surface = null;

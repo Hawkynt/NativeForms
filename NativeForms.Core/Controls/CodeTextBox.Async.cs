@@ -173,6 +173,7 @@ public partial class CodeTextBox {
   /// the semantic debounce.</summary>
   private void OnVersionChanged() {
     ++_version;
+    this.CodeActionsTextChanged();
     if (_asyncState is not { } state)
       return;
 
