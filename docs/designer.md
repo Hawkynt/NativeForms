@@ -765,6 +765,26 @@ then assign the scheme to `DesignCodeServices.Scheme` again to recolour.
 Without the workspace's MSBuild evaluation, documentation comes from the XML files that packages ship next
 to their reference assemblies.
 
+## Parameter info in the code view
+
+`DesignCodeServices` answers the editor's `SignatureHelpSource` (#208), so typing `(` or `,`, Ctrl+Shift+Space,
+and moving the caret inside an argument list show the overloads above the caret line. Roslyn's own
+signature-help providers are internal, so this is built on its public semantic model:
+
+- **Where.** The innermost argument list around the caret: a call (methods, extension methods, delegates),
+  `new T(` and target-typed `new(`, `base(`/`this(`, an indexer's `[`, an attribute's `(`, and a generic
+  name's `<` (its type parameters). After the closing parenthesis there is no help.
+- **Which overloads.** All accessible ones that can take an argument at the caret's position (with
+  `MessageBox.Show("a", ` the one-parameter overload is gone), fewest parameters first.
+- **Which one is shown.** The overload the call already resolves to, else the one whose parameter types take
+  most of the arguments typed so far, so `MessageBox.Show("a", ` picks `Show(string text, string caption)` and
+  not an `owner` overload.
+- **Which parameter is bold.** The one the caret's argument goes to: by position, by name for a named
+  argument (`Place(top: 1, left: ` makes `left` current), the `params` one past the end.
+- Labels read `DialogResult MessageBox.Show(string text, string caption)`, `Point(int x, int y)`,
+  `int List<int>.this[int index]`, `Dictionary<TKey, TValue>`; each overload's XML summary and each
+  parameter's `<param>` text show below it.
+
 ## Organize usings and formatting
 
 `DesignCodeServices` has the commands a code view binds to its menu and keys (#218); each is one undo step

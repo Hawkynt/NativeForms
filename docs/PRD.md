@@ -2305,6 +2305,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       (MSBuild's, or the folder chain in the ad-hoc workspace); format on `;`/`}` and on paste as options.
 - [x] The designer's handler stubs and new code-behind files follow the `.editorconfig` brace style,
       indentation and line ending (`CodeStyle`, `DesignerCommands.CodeStyle`).
+- [x] Parameter info (#208) on Roslyn's public semantic model: calls, constructors (also target-typed),
+      constructor initializers, indexers, attributes, generic type arguments; overloads filtered by the
+      argument position, the best fit chosen by argument types, the current parameter by position or name;
+      XML summaries per overload and parameter.
 - [ ] Static symbols drawn bold (Could; `CodeToken` carries a colour only, a font style needs the editor's
       paint path to take one).
 
