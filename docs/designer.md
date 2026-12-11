@@ -458,8 +458,9 @@ catalog pays nothing. The model types are trimmed away when unused, and `Control
 
 ## The design surface
 
-The surface edits a document through the catalog. Every change is a `DesignDocument` command, so the
-file stays the single source of truth:
+The surface edits a document through the catalog. Every change is a command of the
+[command layer](#the-command-layer), one `DesignHistory` step, so the file stays the single source of
+truth:
 
 ```csharp
 var history = new DesignHistory(DesignDocument.Parse(text));    // undo/redo over the document
@@ -653,6 +654,67 @@ Roslyn's MEF host composes its services by reflection over Roslyn's own assembli
 designer tool only. The no-reflection rule covers Core, the backends and apps, none of which reference
 `NativeForms.Design`, and our own code stays reflection-free. The MSBuild packages are compile-time only:
 the SDK's MSBuild is the one that runs.
+
+## The command layer
+
+Every designer operation is a named command with a JSON schema for its arguments and its result. The
+surface, the property grid, the events tab, the outline, save and the Edit menu all run their edits
+through it, and so can menus, tool servers and scripts. That gives one code path per operation, and
+every change can be undone and previewed whoever made it.
+
+```csharp
+var session = DesignSession.Open(designerText, codeText, designerFileName: "MyForm.Designer.cs");  // no window
+var commands = session.Commands;                                  // the surface's DesignerCommands
+
+var preview = commands.Preview("property.set", """{ "component": "button1", "property": "Text", "value": "OK" }""");
+Console.Write(preview.Diff);                                       // unified diff of every file it would touch
+commands.Execute("property.set", """{ "component": "button1", "property": "Text", "value": "OK" }""");   // one undo step
+commands.Execute("form.render", """{ "file": "MyForm.png", "scale": 2 }""");
+var listing = commands.Describe();                                 // name, title, description, argument and result schemas
+```
+
+- **Validation.** Arguments are checked against the command's schema first. Then the planner checks
+  what a schema cannot: that a component exists, that a value parses as the property's type. A
+  failure throws `DesignerCommandException`, whose `Field` names the argument (`moves[1].x`,
+  `components[0]`), and nothing changes.
+- **Preview.** `Preview` dry-runs the edit on a copy of the document (`DesignHistory.DryRun`) and
+  returns one `DesignerFileDiff` per file that would change. Each has both texts and a unified diff
+  with three lines of context. Nothing is recorded.
+- **Execute.** `Execute` takes one `DesignHistory` step and returns a `DesignerCommandResult`: whether
+  the document changed, the result object and a .NET `Value` for in-process callers. A step the
+  document refuses (a property written by code the designer cannot model) comes back with `Error`
+  set and changes nothing. A merge key folds a run of steps (arrow-key nudges) into one. `Executed`
+  is raised after every command.
+- **Extending.** `Register` adds a `DesignerCommand`: a name, a title, a description, the two schemas
+  (built with `DesignerSchema`, plain JSON Schema) and a planner that returns a `DesignerCommandPlan`
+  (`Edit`, `Replace`, `Query` or `Custom`). The schemas are hand-written data, with no reflection.
+
+The built-in commands:
+
+| Command | Does | Used by |
+|---|---|---|
+| `component.add` | Adds a catalogued type: a control into a container (`parent`, default the form) at `x`, `y` with its own size, or `width`/`height`; a non-visual one to the tray. Unique name unless `name` is given; the new component is selected. Result: `name`. | toolbox drop and double-click |
+| `component.remove` | Removes `components` (never the form) with their children. | Delete |
+| `component.move` | Sets `Location` of each `moves[]` entry, as one step. | drag, arrow keys |
+| `component.resize` | Sets location (`x`, `y`) and/or size (`width`, `height`) per `changes[]` entry; the form takes `ClientSize` (or `Size`). | grips, Shift+arrows |
+| `component.reparent` | Moves a control into another container, not into itself or a descendant. | outline drag |
+| `component.rename` | Renames a component in both files. | `(Name)` row |
+| `property.set` | Sets `property` of `component` (or `components`) from its text as typed in the grid; a default value removes the assignment. | property grid |
+| `property.reset` | Removes the assignment. | Reset |
+| `event.wire` | Wires `event` to `handler` (stub written when new), or unwires with an empty name. | events tab |
+| `handler.create` | Returns the wired handler, or creates the default one (`button1_Click`). Result: `handler`, `created`. | double-click |
+| `code.relocate` | Moves what is not UI initialization into the code-behind. Result: `moved`, `summary`. | Save, Save As |
+| `history.undo`, `history.redo` | One step back or forward, in both files; the preview shows the diff. | Edit menu, Ctrl+Z / Ctrl+Y |
+| `form.render` | Renders the form's client area with its controls to a PNG, at `scale` 0.25 to 4, into `file` or as base64 `png`. Changes nothing. | automation |
+
+`form.render` draws the scene onto an off-screen bitmap. Each owner-drawn control paints itself
+through `OwnerDrawnControl.DrawTo`, offset and zoomed to its place, and is clipped to its container.
+When a backend runs, the bitmap is the platform's `CreateBitmapSurface`, with real text. In a headless
+host the managed `SoftwareBitmapSurface` is used: shapes are exact, but text is drawn as greeked bars,
+because there is no font engine. `DesignerCommands.BitmapFactory` picks another surface.
+
+`DesignSession` is the windowless host: history, surface, inspector, outline and command layer, wired
+as the designer app wires them. Tool servers, scripts and tests drive it.
 
 ## Not yet
 

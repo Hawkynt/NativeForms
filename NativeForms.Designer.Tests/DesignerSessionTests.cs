@@ -433,4 +433,18 @@ internal sealed class DesignerSessionTests {
     Assert.That(renamed, Does.Not.Contain("Picker").And.Contain("public static Chooser<T> Create(T seed) => new Chooser<T>(seed);").And.Contain("nameof(Chooser<T>)"));
     FormTemplateTests.AssertCompiles(scratch.Path);
   }
+
+  [Test]
+  public void Given_ASave_When_CodeMoves_Then_ItRunsThroughTheCodeRelocateCommand() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    List<string> executed = [];
+    session.Commands.Executed += (_, e) => executed.Add(e.Command.Name);
+    session.Save();
+    Assert.Multiple(() => {
+      Assert.That(executed, Is.EqualTo(new[] { "code.relocate" }));
+      Assert.That(session.Commands.DesignerFileName, Is.EqualTo("MainForm.Designer.cs"));
+      Assert.That(session.Commands.CodeFileName, Is.EqualTo("MainForm.cs"));
+    });
+  }
 }

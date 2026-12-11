@@ -14,6 +14,7 @@ internal sealed class DesignerSession {
   private string? _savedCode;
   private Stamp _designerStamp;
   private Stamp _codeStamp;
+  private DesignerCommands? _commands;
 
   private DesignerSession(DesignerPaths paths, DesignHistory history, TextFileEncoding encoding, TextFileEncoding codeEncoding, string? code) {
     this.Paths = paths;
@@ -32,6 +33,23 @@ internal sealed class DesignerSession {
 
   /// <summary>The edits; its text is what a save writes.</summary>
   public DesignHistory History { get; }
+
+  /// <summary>
+  /// The command layer save runs its relocation through: the surface's once the window shows the
+  /// session, a toolkit-catalog one before.
+  /// </summary>
+  public DesignerCommands Commands {
+    get => _commands ??= new DesignerCommands(this.History, ToolkitCatalog.Catalog) {
+      DesignerFileName = Path.GetFileName(this.Paths.DesignerFile),
+      CodeFileName = Path.GetFileName(this.Paths.CodeFile),
+    };
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      value.DesignerFileName = Path.GetFileName(this.Paths.DesignerFile);
+      value.CodeFileName = Path.GetFileName(this.Paths.CodeFile);
+      _commands = value;
+    }
+  }
 
   /// <summary>The designed type's name, as the title shows it (<c>MyForm.Designer.cs</c>).</summary>
   public string DisplayName => Path.GetFileName(this.Paths.DesignerFile);
@@ -75,13 +93,13 @@ internal sealed class DesignerSession {
   /// Writes the files that changed since they were read or last saved: the <c>.Designer.cs</c>, and
   /// <c>MyForm.cs</c> when a handler stub, a rename or a move changed it (it is created when it did not
   /// exist). First, what is not UI initialization moves from the <c>.Designer.cs</c> to <c>MyForm.cs</c>
-  /// (<see cref="DesignHistory.Relocate"/>), as one undo step. Each file keeps its byte-order mark and line
-  /// endings, and each write is atomic.
+  /// (the <c>code.relocate</c> command, <see cref="DesignHistory.Relocate"/>), as one undo step. Each file
+  /// keeps its byte-order mark and line endings, and each write is atomic.
   /// </summary>
   /// <returns>The report of what moved; <see cref="DesignRelocationResult.HasMoves"/> is false when nothing did.</returns>
   /// <exception cref="DesignerException">A file cannot be written; what was written before stays saved.</exception>
   public DesignRelocationResult Save() {
-    var relocation = this.History.Relocate();
+    var relocation = this.Relocate();
     var text = this.History.Text;
     if (!string.Equals(text, _savedText, StringComparison.Ordinal)) {
       TextFile.Write(this.Paths.DesignerFile, text, _encoding);
@@ -131,7 +149,7 @@ internal sealed class DesignerSession {
       if (File.Exists(path))
         throw new DesignerException($"'{path}' already exists. Choose another name.");
 
-    this.History.Relocate();
+    this.Relocate();
     var header = this.History.Document.Header;
     var designer = CodeBehind.RenameType(this.History.Text, header, name, designerExtras: true);
     var code = this.History.CodeBehind is { } existing ? CodeBehind.RenameType(existing, header, name) : null;
@@ -141,6 +159,8 @@ internal sealed class DesignerSession {
     TextFile.Write(designerPath, designer, _encoding);
     return Open(new DesignerPaths(designerPath, codePath, this.Paths.Project));
   }
+
+  private DesignRelocationResult Relocate() => (DesignRelocationResult)this.Commands.Execute("code.relocate").Value!;
 
   /// <summary>
   /// Whether another program changed either file since the designer read or wrote it. A touch that

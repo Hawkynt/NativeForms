@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Text.Json.Nodes;
 using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms.Design;
@@ -18,8 +19,9 @@ public enum DesignLayoutMode {
 /// <summary>
 /// The design surface without its display: selection, hit-testing, moving and resizing by mouse and
 /// keyboard, snap lines, rubber-band selection and toolbox drops, over the live <see cref="Scene"/>.
-/// Every change is a command on the <see cref="DesignHistory"/>, so the file stays the single source of
-/// truth and undo and redo cover everything. A host feeds it pointer and key input in surface
+/// Every change runs through the command layer (<see cref="Commands"/>) as one step on the
+/// <see cref="DesignHistory"/>, so the file stays the single source of truth and undo and redo cover
+/// everything. A host feeds it pointer and key input in surface
 /// coordinates and draws <see cref="GripsOf"/>, <see cref="SnapLines"/> and <see cref="RubberBand"/>.
 /// </summary>
 /// <example>
@@ -55,6 +57,7 @@ public sealed class DesignSurface {
     this.History = history;
     this.Catalog = catalog;
     this.Scene = DesignScene.Build(history.Document, catalog);
+    this.Commands = new DesignerCommands(history, catalog) { Selection = this.Selection, SceneSource = () => this.Scene };
     this.Selection.Set(DesignDocument.RootName);
     this.Selection.Changed += (_, _) => this.AdornersChanged?.Invoke(this, EventArgs.Empty);
     history.Changed += (_, _) => this.Rebuild();
@@ -67,6 +70,9 @@ public sealed class DesignSurface {
 
   /// <summary>The design-time catalog.</summary>
   public DesignerCatalog Catalog { get; }
+
+  /// <summary>The command layer over this surface's document: every edit the surface makes goes through it.</summary>
+  public DesignerCommands Commands { get; }
 
   /// <summary>The live controls of the current document; replaced after every change.</summary>
   public DesignScene Scene { get; private set; }
@@ -309,27 +315,24 @@ public sealed class DesignSurface {
   }
 
   private void CommitMove() {
-    var moves = _dragged.Select(d => (d.Name, Location: new Point(d.Start.X + _delta.X, d.Start.Y + _delta.Y))).ToList();
-    this.Run("Move", d => {
-      foreach (var (name, location) in moves)
-        d.SetProperty(name, "Location", DesignValue.Point(location.X, location.Y));
-    });
+    this.Run("component.move", Moves(_dragged.Select(d => (d.Name, new Point(d.Start.X + _delta.X, d.Start.Y + _delta.Y)))));
   }
 
   private void CommitResize() {
     var (name, start) = _dragged[0];
     var bounds = _preview;
-    this.Run("Resize", d => {
-      if (name == DesignDocument.RootName) {
-        d.SetProperty(name, RootSizeProperty(d), DesignValue.Size(bounds.Width, bounds.Height));
-        return;
-      }
+    var change = new JsonObject { ["component"] = name };
+    if (name != DesignDocument.RootName && bounds.Location != start.Location) {
+      change["x"] = bounds.X;
+      change["y"] = bounds.Y;
+    }
 
-      if (bounds.Location != start.Location)
-        d.SetProperty(name, "Location", DesignValue.Point(bounds.X, bounds.Y));
-      if (bounds.Size != start.Size)
-        d.SetProperty(name, "Size", DesignValue.Size(bounds.Width, bounds.Height));
-    });
+    if (name == DesignDocument.RootName || bounds.Size != start.Size) {
+      change["width"] = bounds.Width;
+      change["height"] = bounds.Height;
+    }
+
+    this.Run("component.resize", new() { ["changes"] = new JsonArray(change) });
   }
 
   private void EndDrag() {
@@ -415,11 +418,8 @@ public sealed class DesignSurface {
     if (names.Count == 0)
       return false;
 
-    var moves = names.Select(n => (Name: n, Location: Step(this.Scene.Find(n)!.Location, dx, dy, toGrid ? this.GridSize : Size.Empty))).ToList();
-    this.Run("Move", d => {
-      foreach (var (name, location) in moves)
-        d.SetProperty(name, "Location", DesignValue.Point(location.X, location.Y));
-    }, "move|" + string.Join(",", names));
+    var moves = names.Select(n => (n, Step(this.Scene.Find(n)!.Location, dx, dy, toGrid ? this.GridSize : Size.Empty)));
+    this.Run("component.move", Moves(moves), "move|" + string.Join(",", names));
     return true;
   }
 
@@ -448,10 +448,8 @@ public sealed class DesignSurface {
     if (sizes.Count == 0)
       return false;
 
-    this.Run("Resize", d => {
-      foreach (var (name, size) in sizes)
-        d.SetProperty(name, name == DesignDocument.RootName ? RootSizeProperty(d) : "Size", DesignValue.Size(size.Width, size.Height));
-    }, "size|" + string.Join(",", sizes.Select(s => s.Name)));
+    var changes = new JsonArray([.. sizes.Select(s => (JsonNode)new JsonObject { ["component"] = s.Name, ["width"] = s.Size.Width, ["height"] = s.Size.Height })]);
+    this.Run("component.resize", new() { ["changes"] = changes }, "size|" + string.Join(",", sizes.Select(s => s.Name)));
     return true;
   }
 
@@ -477,13 +475,8 @@ public sealed class DesignSurface {
     if (DesignScene.Resolve(this.Catalog, typeName) is not { } type)
       return null;
 
-    var document = this.History.Document;
-    var name = DesignNames.Unique(document, type.Name);
-    // The designer file imports the toolkit only, so a type of another library goes in with its namespace.
-    var written = ToolkitCatalog.Catalog.Find(type.FullName) is not null ? type.Name : type.FullName;
-    var instance = type.CreateInstance();
-    bool added;
-    if (instance is Control control) {
+    JsonObject args = new() { ["type"] = typeName };
+    if (type.CreateInstance() is Control) {
       if (this.Scene.ContainerAt(point) is not { } container)
         return null;
 
@@ -492,19 +485,15 @@ public sealed class DesignSurface {
       if (this.LayoutMode == DesignLayoutMode.SnapToGrid)
         location = new(DesignGeometry.ToGrid(location.X, this.GridSize.Width), DesignGeometry.ToGrid(location.Y, this.GridSize.Height));
 
-      var size = control.Size.Width > 0 && control.Size.Height > 0 ? control.Size : DropSize;
-      added = this.Run("Add " + name, d => {
-        d.AddComponent(name, written, container);
-        d.SetProperty(name, "Location", DesignValue.Point(location.X, location.Y));
-        d.SetProperty(name, "Name", DesignValue.String(name));
-        d.SetProperty(name, "Size", DesignValue.Size(size.Width, size.Height));
-      });
-    } else
-      added = this.Run("Add " + name, d => d.AddComponent(name, written, null));
+      args["parent"] = container;
+      args["x"] = location.X;
+      args["y"] = location.Y;
+    }
 
-    if (!added)
+    if (this.Run("component.add", args) is not { Changed: true } result)
       return null;
 
+    var name = result.Result["name"]!.GetValue<string>();
     this.Selection.Set(name);
     return name;
   }
@@ -516,42 +505,52 @@ public sealed class DesignSurface {
     if (names.Count == 0)
       return false;
 
-    return this.Run("Delete", d => {
-      foreach (var name in names)
-        d.RemoveComponent(name);
-    });
+    return this.Run("component.remove", new() { ["components"] = new JsonArray([.. names.Select(n => (JsonNode)n)]) }) is { Changed: true };
   }
 
   /// <summary>Reverts the last command.</summary>
   /// <returns>Whether there was one.</returns>
   public bool Undo() {
     this.Cancel();
-    return this.History.Undo();
+    return this.Commands.Execute("history.undo").Changed;
   }
 
   /// <summary>Repeats the last undone command.</summary>
   /// <returns>Whether there was one.</returns>
   public bool Redo() {
     this.Cancel();
-    return this.History.Redo();
+    return this.Commands.Execute("history.redo").Changed;
   }
 
-  /// <summary>Runs a command; a refused one (a property written by code the designer cannot model) is reported in <see cref="LastError"/>.</summary>
-  private bool Run(string description, Action<DesignDocument> edit, string? mergeKey = null) {
+  /// <summary>
+  /// Executes a command; a refused one (a property written by code the designer cannot model) is reported
+  /// in <see cref="LastError"/> and the live controls go back to what the document says.
+  /// </summary>
+  /// <returns>The result when the document changed, else <see langword="null"/>.</returns>
+  private DesignerCommandResult? Run(string command, JsonObject arguments, string? mergeKey = null) {
     this.LastError = null;
+    DesignerCommandResult result;
     try {
-      if (this.History.Execute(description, edit, mergeKey))
-        return true;
-    } catch (Exception e) when (e is InvalidOperationException or ArgumentException) {
+      result = this.Commands.Execute(command, arguments, mergeKey);
+    } catch (DesignerCommandException e) {
       this.LastError = e.Message;
+      this.Rebuild();
+      return null;
     }
 
+    if (result.Changed)
+      return result;
+
+    this.LastError = result.Error;
     this.Rebuild();
-    return false;
+    return null;
   }
 
+  private static JsonObject Moves(IEnumerable<(string Name, Point Location)> moves)
+    => new() { ["moves"] = new JsonArray([.. moves.Select(m => (JsonNode)new JsonObject { ["component"] = m.Name, ["x"] = m.Location.X, ["y"] = m.Location.Y })]) };
+
   /// <summary>The root's size property: <c>ClientSize</c>, unless the file sizes the form by <c>Size</c> alone.</summary>
-  private static string RootSizeProperty(DesignDocument document)
+  internal static string RootSizeProperty(DesignDocument document)
     => document.RootComponent.Properties.Any(p => p.Name == "Size") && !document.RootComponent.Properties.Any(p => p.Name == "ClientSize") ? "Size" : "ClientSize";
 
   private void Rebuild() {
