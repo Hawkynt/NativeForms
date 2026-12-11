@@ -488,7 +488,7 @@ public class ComboBox : OwnerDrawnControl {
       var fieldRect = new Rectangle(0, 0, width - buttonWidth, height);
       if (_selectedIndex >= 0) {
         var item = this.Items[_selectedIndex];
-        ListBox.DrawRowContent(g, theme, fieldRect, this.DisplaySelector(item), this.IconOf(item), false);
+        ListBox.DrawRowContent(g, theme, fieldRect, this.DisplaySelector(item), this.IconOf(item, theme, ImageDrawState.Normal), false);
       } else if (this.PlaceholderText.Length > 0)
         g.DrawText(this.PlaceholderText, this.Font, theme.DisabledText, new Rectangle(fieldRect.X + 2, fieldRect.Y, fieldRect.Width - 2, fieldRect.Height), ContentAlignment.MiddleLeft);
     }
@@ -687,7 +687,7 @@ public class ComboBox : OwnerDrawnControl {
         GlyphRenderer.FillSelection(g, theme, rowRect);
 
       var item = this.Items[this.ItemIndexAt(row)];
-      ListBox.DrawRowContent(g, theme, rowRect, this.DisplaySelector(item), this.IconOf(item), hovered);
+      ListBox.DrawRowContent(g, theme, rowRect, this.DisplaySelector(item), this.IconOf(item, theme, hovered ? ImageDrawState.Selected : ImageDrawState.Normal), hovered);
     }
 
     g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
@@ -957,7 +957,7 @@ public class ComboBox : OwnerDrawnControl {
 
   /// <summary>The icon for an item: <see cref="ImageSelector"/> first, then
   /// <see cref="ImageList"/> + <see cref="ImageIndexSelector"/> (materialized lazily).</summary>
-  private IImage? IconOf(object? item) {
+  private IImage? IconOf(object? item, ITheme theme, ImageDrawState state) {
     var direct = this.ImageSelector?.Invoke(item);
     if (direct is not null)
       return direct;
@@ -969,7 +969,9 @@ public class ComboBox : OwnerDrawnControl {
       return null;
 
     var index = selector(item);
-    return index >= 0 && index < images.Count ? images.GetImage(index, backend) : null;
+    return index >= 0 && index < images.Count
+        ? images.GetImage(index, backend, images.ImageSize, theme, this.Enabled ? state : ImageDrawState.Disabled)
+        : null;
   }
 
   /// <summary>Creates the hosted editor of the editable style and mirrors its text into

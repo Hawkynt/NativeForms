@@ -1287,7 +1287,7 @@ public partial class Ribbon : OwnerDrawnControl {
       if (i == _hotQat && item.Enabled)
         g.FillRectangle(theme.HeaderBackground, rect);
 
-      if (item.ResolveImage(this.Backend) is { } icon)
+      if (item.ResolveImage(this.Backend, new Size(this.QatIconSize, this.QatIconSize), theme) is { } icon)
         g.DrawImage(icon, new Rectangle(
             rect.X + ((this.QatButtonSize - this.QatIconSize) / 2),
             rect.Y + ((stripHeight - this.QatIconSize) / 2),
@@ -1376,10 +1376,10 @@ public partial class Ribbon : OwnerDrawnControl {
     var face = new Rectangle(bounds.X + _GroupPadding, bounds.Y + _GroupPadding, bounds.Width - (2 * _GroupPadding), contentHeight);
     var groupImage = ImageList.ResolveIndex(this.ImageList, group.ImageIndex, group.ImageKey);
     if (this.ImageList is { } images && groupImage >= 0 && groupImage < images.Count && this.Backend is { } backend) {
-      var size = images.ImageSize;
-      g.DrawImage(
-          images.GetImage(groupImage, backend),
-          new Rectangle(face.X + ((face.Width - this.LargeIconSize) / 2), face.Y + 2, this.LargeIconSize, this.LargeIconSize));
+      images.Draw(
+          g, backend, theme, groupImage,
+          new Rectangle(face.X + ((face.Width - this.LargeIconSize) / 2), face.Y + 2, this.LargeIconSize, this.LargeIconSize),
+          this.Enabled ? ImageDrawState.Normal : ImageDrawState.Disabled);
     }
 
     Glyphs.PaintTriangle(
@@ -1402,7 +1402,8 @@ public partial class Ribbon : OwnerDrawnControl {
       g.DrawRectangle(theme.Accent, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
 
     var textColor = !item.Enabled ? theme.DisabledText : pressed ? theme.SelectionText : theme.ControlText;
-    var icon = item.ResolveImage(this.Backend);
+    var iconEdge = isLarge ? this.LargeIconSize : this.SmallIconSize;
+    var icon = item.ResolveImage(this.Backend, new Size(iconEdge, iconEdge), theme, pressed ? ImageDrawState.Selected : ImageDrawState.Normal);
     var font = theme.DefaultFont;
 
     if (isLarge) {

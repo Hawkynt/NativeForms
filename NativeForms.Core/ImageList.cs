@@ -16,7 +16,28 @@ public sealed class ImageList : IDisposable {
   private readonly List<IImage?> _realized = [];
   private readonly List<string?> _keys = [];
   private readonly List<AnimatedImage?> _animated = [];
+  private readonly List<Variant[]?> _variants = [];
+  private readonly List<bool> _templates = [];
   private IPlatformBackend? _backend;
+
+  // One extra resolution of an entry: its pixels at Scale × ImageSize, realized lazily like the base.
+  private sealed class Variant(double scale, int width, int height, int[] pixels) {
+    public double Scale { get; } = scale;
+    public int Width { get; } = width;
+    public int Height { get; } = height;
+    public int[] Pixels { get; } = pixels;
+    public IImage? Realized { get; set; }
+  }
+
+  // Tinted template images, keyed by (index, colour, size); a bounded ring so a long-running app with
+  // many colours does not grow without limit. Dropped whenever the theme changes.
+  private int[]? _tintIndex;
+  private int[]? _tintColor;
+  private int[]? _tintSize;
+  private IImage?[]? _tintImage;
+  private int _tintNext;
+  private ITheme? _tintTheme;
+  private int _tintThemeVersion;
 
   /// <summary>
   /// Raised as any animated entry's frame advances, so every control drawing from this list can
@@ -55,10 +76,17 @@ public sealed class ImageList : IDisposable {
     if (argb.Length != expected)
       throw new ArgumentException($"Expected {expected} pixels ({this.ImageSize.Width}×{this.ImageSize.Height}), got {argb.Length}.", nameof(argb));
 
-    _pixels.Add(argb.ToArray());
+    return this.Append(argb.ToArray(), null);
+  }
+
+  // Every entry is added here, so the parallel per-entry lists cannot drift apart.
+  private int Append(int[] pixels, AnimatedImage? animated) {
+    _pixels.Add(pixels);
     _realized.Add(null);
     _keys.Add(null);
-    _animated.Add(null);
+    _animated.Add(animated);
+    _variants.Add(null);
+    _templates.Add(false);
     return _pixels.Count - 1;
   }
 
@@ -71,14 +99,11 @@ public sealed class ImageList : IDisposable {
   /// </summary>
   public int Add(AnimatedImage image) {
     ArgumentNullException.ThrowIfNull(image);
-    _pixels.Add([]);
-    _realized.Add(null);
-    _keys.Add(null);
-    _animated.Add(image);
+    var index = this.Append([], image);
     if (image.IsAnimated)
       AnimationClock.Instance.Register(image, image, static () => true, this.RaiseFrameChanged);
 
-    return _pixels.Count - 1;
+    return index;
   }
 
   /// <summary>Adds an <see cref="AnimatedImage"/> under a lookup <paramref name="key"/>.</summary>
@@ -154,9 +179,13 @@ public sealed class ImageList : IDisposable {
   private int AddScaled(int width, int height, int[] argb) {
     var targetWidth = this.ImageSize.Width;
     var targetHeight = this.ImageSize.Height;
-    if (width == targetWidth && height == targetHeight)
-      return this.Add(argb);
+    return width == targetWidth && height == targetHeight
+        ? this.Add(argb)
+        : this.Add(Resample(argb, width, height, targetWidth, targetHeight));
+  }
 
+  /// <summary>Nearest-neighbor resampling — crisp for icon art, no filtering.</summary>
+  private static int[] Resample(int[] argb, int width, int height, int targetWidth, int targetHeight) {
     var scaled = new int[targetWidth * targetHeight];
     for (var y = 0; y < targetHeight; ++y) {
       var sourceRow = (int)((long)y * height / targetHeight) * width;
@@ -165,7 +194,258 @@ public sealed class ImageList : IDisposable {
         scaled[targetRow + x] = argb[sourceRow + (int)((long)x * width / targetWidth)];
     }
 
-    return this.Add(scaled);
+    return scaled;
+  }
+
+  // ---- Per-DPI variants ------------------------------------------------------------------------------
+
+  /// <summary>
+  /// Adds one resolution of the image stored under <paramref name="key"/>: <paramref name="scale"/> 1 is
+  /// the <see cref="ImageSize"/> original, 1.25, 1.5 and 2 are the crisp variants for those display
+  /// scales, so a 16-pixel list takes 20-, 24- and 32-pixel art. The first call for a key creates the
+  /// entry (from a larger variant, downsampled, until the 1x original arrives); later calls add
+  /// variants to it. Drawing picks the variant closest to the size it draws at and scales only when
+  /// none matches. Returns the entry's index.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="scale"/> is not positive.</exception>
+  /// <exception cref="FormatException">The bytes are not a PNG in the supported subset.</exception>
+  public int AddPng(string key, ReadOnlySpan<byte> png, double scale) {
+    ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(scale, 0);
+    var (width, height, argb) = ImageDecoder.DecodePng(png);
+    var index = this.IndexOfKey(key);
+    if (index < 0)
+      index = this.SetKey(this.AddScaled(width, height, argb), key);
+    else if (scale == 1) {
+      // The real original replaces whatever was downsampled from a variant.
+      _pixels[index] = width == this.ImageSize.Width && height == this.ImageSize.Height
+          ? argb
+          : Resample(argb, width, height, this.ImageSize.Width, this.ImageSize.Height);
+      _realized[index]?.Dispose();
+      _realized[index] = null;
+      this.DropTints();
+    }
+
+    if (scale != 1)
+      this.AddVariant(index, argb, width, height, scale);
+
+    return index;
+  }
+
+  /// <summary>
+  /// Adds a variant of entry <paramref name="index"/> at <paramref name="scale"/> × <see cref="ImageSize"/>
+  /// from row-major 32-bit ARGB pixels of <paramref name="width"/> × <paramref name="height"/>; pixels of
+  /// another size are resampled to the scaled size. A variant at a scale already present replaces it.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The index is out of range, or a size or the scale is
+  /// not positive.</exception>
+  /// <exception cref="ArgumentException">The pixel count is not <c>width * height</c>.</exception>
+  public void AddVariant(int index, ReadOnlySpan<int> argb, int width, int height, double scale) {
+    ArgumentOutOfRangeException.ThrowIfNegative(index);
+    ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _pixels.Count);
+    ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(width, 0);
+    ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(height, 0);
+    ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(scale, 0);
+    if (argb.Length != width * height)
+      throw new ArgumentException($"Expected {width * height} pixels ({width}×{height}), got {argb.Length}.", nameof(argb));
+
+    this.AddVariant(index, argb.ToArray(), width, height, scale);
+  }
+
+  private void AddVariant(int index, int[] argb, int width, int height, double scale) {
+    var targetWidth = Math.Max(1, (int)Math.Round(this.ImageSize.Width * scale));
+    var targetHeight = Math.Max(1, (int)Math.Round(this.ImageSize.Height * scale));
+    var pixels = width == targetWidth && height == targetHeight ? argb : Resample(argb, width, height, targetWidth, targetHeight);
+    var variant = new Variant(scale, targetWidth, targetHeight, pixels);
+
+    var existing = _variants[index];
+    if (existing is not null)
+      for (var i = 0; i < existing.Length; ++i)
+        if (existing[i].Scale == scale) {
+          existing[i].Realized?.Dispose();
+          existing[i] = variant;
+          this.DropTints();
+          return;
+        }
+
+    _variants[index] = existing is null ? [variant] : [.. existing, variant];
+    this.DropTints();
+  }
+
+  /// <summary>The scales stored for entry <paramref name="index"/>, the 1x original first.</summary>
+  public double[] GetScales(int index) {
+    var variants = _variants[index];
+    var scales = new double[1 + (variants?.Length ?? 0)];
+    scales[0] = 1;
+    for (var i = 1; i < scales.Length; ++i)
+      scales[i] = variants![i - 1].Scale;
+
+    return scales;
+  }
+
+  /// <summary>Whether any entry carries per-DPI variants — then controls that draw at
+  /// <see cref="ImageSize"/> draw at <see cref="ImageSize"/> × the display scale instead, from the
+  /// matching variant.</summary>
+  public bool HasVariants {
+    get {
+      foreach (var variants in _variants)
+        if (variants is not null)
+          return true;
+
+      return false;
+    }
+  }
+
+  /// <summary>The size a control draws an entry at on a display of <paramref name="scale"/>: the scaled
+  /// size when the list carries variants, else <see cref="ImageSize"/> as before.</summary>
+  internal Size SizeAt(double scale)
+      => this.HasVariants && scale != 1
+          ? new Size((int)Math.Round(this.ImageSize.Width * scale), (int)Math.Round(this.ImageSize.Height * scale))
+          : this.ImageSize;
+
+  // ---- Template images and tint ------------------------------------------------------------------------
+
+  /// <summary>
+  /// Marks entry <paramref name="index"/> as a template image: only its alpha channel counts, and it is
+  /// painted in a colour that follows the state it is drawn in — <see cref="Tint"/> (by default the
+  /// theme's text colour) at rest, the theme's selection text colour when selected and its disabled
+  /// text colour when disabled. Monochrome icon sets stay legible on light and dark themes this way.
+  /// </summary>
+  public void SetTemplate(int index, bool isTemplate = true) {
+    if (_templates[index] == isTemplate)
+      return;
+
+    _templates[index] = isTemplate;
+    this.DropTints();
+  }
+
+  /// <summary>Whether entry <paramref name="index"/> is a template image.</summary>
+  public bool IsTemplate(int index) => index >= 0 && index < _templates.Count && _templates[index];
+
+  /// <summary>The colour template images are painted in at rest, or <see langword="null"/> (the default)
+  /// for the theme's text colour. Selected and disabled states keep the theme's colours.</summary>
+  public Color? Tint {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.RaiseFrameChanged();
+    }
+  }
+
+  /// <summary>How many tinted images are kept, 64 by default; the oldest is dropped first. Lower it on
+  /// memory-starved targets; 0 still works but re-tints every paint.</summary>
+  public int TintCacheCapacity {
+    get => field;
+    set {
+      ArgumentOutOfRangeException.ThrowIfNegative(value);
+      if (field == value)
+        return;
+
+      field = value;
+      this.DropTints();
+      _tintIndex = null;
+      _tintColor = null;
+      _tintSize = null;
+      _tintImage = null;
+    }
+  } = 64;
+
+  /// <summary>The number of tinted images currently cached.</summary>
+  internal int TintCacheCount {
+    get {
+      var count = 0;
+      if (_tintImage is { } images)
+        foreach (var image in images)
+          if (image is not null)
+            ++count;
+
+      return count;
+    }
+  }
+
+  private void DropTints() {
+    if (_tintImage is not { } images)
+      return;
+
+    for (var i = 0; i < images.Length; ++i) {
+      images[i]?.Dispose();
+      images[i] = null;
+    }
+  }
+
+  /// <summary>
+  /// Draws entry <paramref name="index"/> into <paramref name="bounds"/>: the variant whose size is
+  /// closest to the bounds (unscaled when one matches), tinted for <paramref name="state"/> when it is a
+  /// template image. The path every image-bearing control paints through.
+  /// </summary>
+  internal void Draw(IGraphics g, IPlatformBackend backend, ITheme theme, int index, Rectangle bounds, ImageDrawState state = ImageDrawState.Normal)
+      => g.DrawImage(this.GetImage(index, backend, bounds.Size, theme, state), bounds);
+
+  /// <summary>The image <see cref="Draw"/> would paint.</summary>
+  internal IImage GetImage(int index, IPlatformBackend backend, Size target, ITheme theme, ImageDrawState state) {
+    var image = this.GetImage(index, backend, target);
+    if (!_templates[index] || _animated[index] is not null)
+      return image;
+
+    var color = state switch {
+      ImageDrawState.Selected => theme.SelectionText,
+      ImageDrawState.Disabled => theme.DisabledText,
+      _ => this.Tint ?? theme.ControlText,
+    };
+    return this.Tinted(index, backend, image.Width, image.Height, color, theme);
+  }
+
+  private IImage Tinted(int index, IPlatformBackend backend, int width, int height, Color color, ITheme theme) {
+    if (!ReferenceEquals(_tintTheme, theme) || _tintThemeVersion != Application.ThemeVersion) {
+      this.DropTints();
+      _tintTheme = theme;
+      _tintThemeVersion = Application.ThemeVersion;
+    }
+
+    var argb = color.ToArgb();
+    var capacity = this.TintCacheCapacity;
+    if (capacity > 0) {
+      _tintIndex ??= new int[capacity];
+      _tintColor ??= new int[capacity];
+      _tintSize ??= new int[capacity];
+      _tintImage ??= new IImage?[capacity];
+      for (var i = 0; i < capacity; ++i)
+        if (_tintImage[i] is { } cached && _tintIndex[i] == index && _tintColor[i] == argb && _tintSize[i] == width)
+          return cached;
+    }
+
+    var source = this.PixelsFor(index, width, height);
+    var tinted = new int[source.Length];
+    var rgb = argb & 0x00FFFFFF;
+    var alpha = color.A;
+    for (var i = 0; i < source.Length; ++i) {
+      var a = (int)((uint)source[i] >> 24) * alpha / 0xFF;
+      tinted[i] = (a << 24) | rgb;
+    }
+
+    var image = backend.CreateImage(width, height, tinted);
+    if (capacity == 0)
+      return image;
+
+    _tintImage![_tintNext]?.Dispose();
+    _tintIndex![_tintNext] = index;
+    _tintColor![_tintNext] = argb;
+    _tintSize![_tintNext] = width;
+    _tintImage[_tintNext] = image;
+    _tintNext = (_tintNext + 1) % capacity;
+    return image;
+  }
+
+  // The stored pixels of the variant that is width × height (the original when none is).
+  private int[] PixelsFor(int index, int width, int height) {
+    if (_variants[index] is { } variants)
+      foreach (var variant in variants)
+        if (variant.Width == width && variant.Height == height)
+          return variant.Pixels;
+
+    return _pixels[index];
   }
 
   /// <summary>
@@ -213,11 +493,7 @@ public sealed class ImageList : IDisposable {
         pixels[target] = BlendOver(badgeArgb[(y * badgeWidth) + x], pixels[target]);
       }
 
-    _pixels.Add(pixels);
-    _realized.Add(null);
-    _keys.Add(null);
-    _animated.Add(null);
-    return _pixels.Count - 1;
+    return this.Append(pixels, null);
   }
 
   /// <summary>Composes one straight-alpha ARGB source pixel over a destination pixel (Porter-Duff
@@ -251,10 +527,17 @@ public sealed class ImageList : IDisposable {
 
   /// <summary>Removes all images and disposes any realized native bitmaps.</summary>
   public void Clear() {
+    foreach (var animated in _animated)
+      if (animated is not null)
+        AnimationClock.Instance.Unregister(animated);
+
     this.DisposeRealized();
     _pixels.Clear();
     _realized.Clear();
     _keys.Clear();
+    _animated.Clear();
+    _variants.Clear();
+    _templates.Clear();
   }
 
   /// <summary>
@@ -275,6 +558,33 @@ public sealed class ImageList : IDisposable {
     return _realized[index] ??= backend.CreateImage(this.ImageSize.Width, this.ImageSize.Height, _pixels[index]);
   }
 
+  /// <summary>
+  /// The native bitmap of the variant of <paramref name="index"/> closest in size to
+  /// <paramref name="target"/>: an exact match is drawn unscaled; otherwise the nearest one, preferring
+  /// the larger on a tie, since scaling down loses less than scaling up.
+  /// </summary>
+  internal IImage GetImage(int index, IPlatformBackend backend, Size target) {
+    var original = this.GetImage(index, backend);
+    if (_variants[index] is not { } variants || _animated[index] is not null)
+      return original;
+
+    var best = -1;
+    var bestDistance = Math.Abs(this.ImageSize.Width - target.Width);
+    for (var i = 0; i < variants.Length; ++i) {
+      var distance = Math.Abs(variants[i].Width - target.Width);
+      if (distance < bestDistance || (distance == bestDistance && variants[i].Width > (best < 0 ? this.ImageSize.Width : variants[best].Width))) {
+        best = i;
+        bestDistance = distance;
+      }
+    }
+
+    if (best < 0)
+      return original;
+
+    var variant = variants[best];
+    return variant.Realized ??= backend.CreateImage(variant.Width, variant.Height, variant.Pixels);
+  }
+
   /// <summary>Disposes all realized native bitmaps; the pixel data stays usable.</summary>
   public void Dispose() {
     foreach (var animated in _animated)
@@ -289,6 +599,25 @@ public sealed class ImageList : IDisposable {
     for (var i = 0; i < _realized.Count; ++i) {
       _realized[i]?.Dispose();
       _realized[i] = null;
+      if (_variants[i] is { } variants)
+        foreach (var variant in variants) {
+          variant.Realized?.Dispose();
+          variant.Realized = null;
+        }
     }
+
+    this.DropTints();
   }
+}
+
+/// <summary>The state an <see cref="ImageList"/> entry is drawn in, which picks a template image's colour.</summary>
+public enum ImageDrawState {
+  /// <summary>At rest: <see cref="ImageList.Tint"/>, else the theme's text colour.</summary>
+  Normal,
+
+  /// <summary>Selected or highlighted: the theme's selection text colour.</summary>
+  Selected,
+
+  /// <summary>Disabled: the theme's disabled text colour.</summary>
+  Disabled,
 }

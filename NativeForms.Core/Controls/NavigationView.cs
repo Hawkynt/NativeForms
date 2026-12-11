@@ -116,8 +116,8 @@ public class NavigationView : OwnerDrawnControl {
 
       var item = _items[i];
       if (this.ImageList is { } images && item.ImageIndex >= 0 && item.ImageIndex < images.Count && backend is { }) {
-        var size = images.ImageSize;
-        g.DrawImage(images.GetImage(item.ImageIndex, backend), new Rectangle(((_IconZone - size.Width) / 2) + _Stripe, row.Y + ((_RowHeight - size.Height) / 2), size.Width, size.Height));
+        var size = images.SizeAt(backend.GetDpiScale());
+        images.Draw(g, backend, theme, item.ImageIndex, new Rectangle(((_IconZone - size.Width) / 2) + _Stripe, row.Y + ((_RowHeight - size.Height) / 2), size.Width, size.Height), this.Enabled ? ImageDrawState.Normal : ImageDrawState.Disabled);
       }
 
       if (!this.Collapsed)

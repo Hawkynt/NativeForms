@@ -357,7 +357,7 @@ public class ToolStrip : OwnerDrawnControl {
 
     var textColor = !item.Enabled ? theme.DisabledText : pressed ? theme.SelectionText : theme.ControlText;
     var x = bounds.X + ButtonPadding;
-    var icon = item.ResolveImage(this.Backend);
+    var icon = item.ResolveImage(this.Backend, new Size(IconSize, IconSize), theme, pressed ? ImageDrawState.Selected : ImageDrawState.Normal);
     if (icon is not null) {
       g.DrawImage(icon, new(x, bounds.Y + ((bounds.Height - IconSize) / 2), IconSize, IconSize));
       x += IconSize + (item.DisplayText.Length > 0 ? ButtonPadding : 0);

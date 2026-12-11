@@ -244,7 +244,7 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public ICanvasPeer CreateCanvas() => this.Track(this.OfferVirtualFileDrag ? new HeadlessVirtualFileCanvasPeer() : new HeadlessCanvasPeer());
   public IPopupPeer CreatePopup(IWindowPeer? owner) => this.Track(new HeadlessPopupPeer { OwnerWindow = owner });
-  public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb) => new HeadlessImage(width, height);
+  public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb) => new HeadlessImage(width, height, argb.ToArray());
   public IBitmapSurface CreateBitmapSurface(int width, int height, Color background) => new HeadlessBitmapSurface(width, height, background);
 
   /// <summary>The colour the fake eyedropper samples; <see cref="Color.Empty"/> models an unsupported screen.</summary>
@@ -971,10 +971,15 @@ internal sealed class HeadlessNotifyIconPeer : INotifyIconPeer {
   public void FireDoubleClick() => this.DoubleClick?.Invoke(this, EventArgs.Empty);
 }
 
-internal sealed class HeadlessImage(int width, int height) : IImage {
+internal sealed class HeadlessImage(int width, int height, int[]? pixels = null) : IImage {
   public int Width { get; } = width;
   public int Height { get; } = height;
-  public void Dispose() { }
+
+  /// <summary>The ARGB pixels the image was created from, when it came from <see cref="HeadlessBackend.CreateImage"/>.</summary>
+  public int[]? Pixels { get; } = pixels;
+
+  public bool IsDisposed { get; private set; }
+  public void Dispose() => this.IsDisposed = true;
 }
 
 /// <summary>

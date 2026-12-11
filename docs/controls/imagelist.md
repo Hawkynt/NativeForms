@@ -30,7 +30,10 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 | Name | Type | Description |
 |---|---|---|
 | `Count` | `int` (read-only) | The number of images stored. |
+| `HasVariants` | `bool` (read-only) | Whether any entry carries per-DPI variants. |
 | `ImageSize` | `Size` (read-only) | The fixed pixel size every image in this list has — exactly like the WinForms namesake. |
+| `Tint` | `Color?` | The colour template images are painted in at rest; `null` (default) = the theme's text colour. |
+| `TintCacheCapacity` | `int` | How many tinted images are kept (default 64); the oldest is dropped first. |
 
 ### Methods
 
@@ -40,6 +43,10 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 | `AddBadged(int baseIndex, ReadOnlySpan<int> badgeArgb, int badgeWidth, int badgeHeight, ContentAlignment corner = BottomRight)` | Adds a **copy** of the base image with a badge composed onto it (status overlays like "modified" or "locked") and returns the new entry's index; the base entry stays untouched. Throws `ArgumentOutOfRangeException` for a bad index or a badge that is empty or larger than `ImageSize`, `ArgumentException` for a pixel-count mismatch. |
 | `AddIco(ReadOnlySpan<byte> ico)` | Decodes the ICO entry closest to `ImageSize` and adds it, resampled the same way, returning its index. |
 | `AddPng(ReadOnlySpan<byte> png)` | Decodes a PNG (the core decoder's 8-bit non-interlaced subset) and adds it, returning its index; a size other than `ImageSize` is nearest-neighbor-resampled to fit. Throws `FormatException` outside the subset. |
+| `AddPng(string key, ReadOnlySpan<byte> png, double scale)` | Adds one resolution of the image under `key`: scale 1 is the `ImageSize` original, 1.25/1.5/2 the variants. The first call for a key creates the entry; later calls add variants. Returns the entry's index. |
+| `AddVariant(int index, ReadOnlySpan<int> argb, int width, int height, double scale)` | Adds (or replaces) the variant of an entry at `scale`; pixels of another size are resampled to `ImageSize × scale`. |
+| `GetScales(int index)` | The scales stored for an entry, 1 first. |
+| `IsTemplate(int index)` / `SetTemplate(int index, bool isTemplate = true)` | Reads or sets whether an entry is a template image (alpha mask painted in the state's colour). |
 | `Clear()` | Removes all images and disposes any realized native bitmaps. |
 | `Dispose()` | Disposes all realized native bitmaps; the pixel data stays usable, so the list can re-materialize later. |
 
@@ -47,6 +54,16 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 
 - **Pre-realization storage**: `Add` works with no backend present — typically while a form is still being constructed — because only raw pixels are stored. The native `IImage` for an entry is created against the running backend on first use (internal `GetImage`) and cached per index; a backend swap (possible only in tests) drops the foreign cache and rebuilds.
 - **AddBadged blending**: a straight-alpha Porter-Duff "over" in integer math — opaque badge pixels overwrite, fully transparent ones preserve the base, semi-transparent ones mix (e.g. 50 % red over opaque blue yields `FF80007F`). `corner` anchors the badge at one of the nine `ContentAlignment` points, bottom-right by default.
+- **Per-DPI variants**: a control asks for the size it draws at, and the list hands over the variant whose width is closest — an exact match is drawn unscaled, a tie goes to the larger one. Controls that draw at `ImageSize` (tabs, the navigation rail, dock captions, accordion panes) draw at `ImageSize × display scale` once the list carries variants, so a 16-pixel list with a 24-pixel variant is crisp at 150 %. A list without variants keeps drawing at `ImageSize`.
+
+  ```csharp
+  var icons = new ImageList(16);
+  icons.AddPng("save", save16Png, 1);
+  icons.AddPng("save", save24Png, 1.5);
+  icons.AddPng("save", save32Png, 2);
+  ```
+- **Template images**: `icons.SetTemplate(index)` turns an entry into an alpha mask. It is filled with `Tint` (or the theme's text colour) at rest, `SelectionText` on a selected row, hovered menu item or pressed button, and `DisabledText` when the item or control is disabled. Tinted bitmaps are cached per (index, colour, size) up to `TintCacheCapacity`; a theme change drops them, so a live light/dark switch repaints in the new colours, and a warm cache repaints without allocating. Animated entries are never tinted.
+- **Native peers**: no native widget takes an `ImageList` today (the list-like controls are owner-drawn), so variants reach the screen only through owner-drawn painting.
 - `Dispose` differs from `Clear`: `Clear` drops the pixels too, `Dispose` only the native bitmaps.
 - `ImageListTests` pin the backend-free adds, the size validation, lazy materialization with per-index caching, the backend-swap rebuild and pixels-survive-dispose; `ImageListBadgeTests` pin the overwrite/preserve/blend cases, all corner anchors, base immutability and the argument validation.
 - Consumed via `ImageList` + `ImageIndex` pairs across the toolkit — [`ListView`](listview.md), [`TreeView`](treeview.md), [`ComboBox`](combobox.md), [`TabControl`](tabcontrol.md) and the strips.

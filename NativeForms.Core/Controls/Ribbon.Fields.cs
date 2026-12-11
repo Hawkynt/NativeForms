@@ -150,7 +150,7 @@ public partial class Ribbon {
     var box = FieldBox(field, rect);
 
     var x = rect.X + _ItemPadding;
-    if (field.ResolveImage(this.Backend) is { } icon) {
+    if (field.ResolveImage(this.Backend, new Size(this.SmallIconSize, this.SmallIconSize), theme) is { } icon) {
       g.DrawImage(icon, new Rectangle(x, rect.Y + ((rect.Height - this.SmallIconSize) / 2), this.SmallIconSize, this.SmallIconSize));
       x += this.SmallIconSize + _ItemPadding;
     }

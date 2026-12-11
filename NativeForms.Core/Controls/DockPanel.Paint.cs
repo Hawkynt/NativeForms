@@ -97,9 +97,9 @@ public partial class DockPanel {
     var textLeft = bounds.X + _CaptionInset;
     var activeImage = ImageList.ResolveIndex(this.ImageList, active.ImageIndex, active.ImageKey);
     if (this.ImageList is { } images && activeImage >= 0 && activeImage < images.Count && this.Backend is { } backend) {
-      var size = images.ImageSize;
+      var size = images.SizeAt(backend.GetDpiScale());
       var top = bounds.Y + ((bounds.Height - size.Height) / 2);
-      g.DrawImage(images.GetImage(activeImage, backend), new Rectangle(textLeft, top, size.Width, size.Height));
+      images.Draw(g, backend, this.Theme, activeImage, new Rectangle(textLeft, top, size.Width, size.Height));
       textLeft += size.Width + _IconGap;
     }
 
@@ -335,9 +335,9 @@ public partial class DockPanel {
       var iconLeft = cell.X + 4;
       var paneImage = ImageList.ResolveIndex(this.ImageList, pane.ImageIndex, pane.ImageKey);
       if (this.ImageList is { } images && paneImage >= 0 && paneImage < images.Count && this.Backend is { } backend) {
-        var size = images.ImageSize;
+        var size = images.SizeAt(backend.GetDpiScale());
         var top = cell.Y + ((cell.Height - size.Height) / 2);
-        g.DrawImage(images.GetImage(paneImage, backend), new Rectangle(iconLeft, top, size.Width, size.Height));
+        images.Draw(g, backend, theme, paneImage, new Rectangle(iconLeft, top, size.Width, size.Height), hot ? ImageDrawState.Selected : ImageDrawState.Normal);
         iconLeft += size.Width + _IconGap;
       }
 

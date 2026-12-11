@@ -584,9 +584,9 @@ internal sealed class MenuDropDown {
       var textColor = !item.Enabled ? theme.DisabledText : hovered ? theme.SelectionText : theme.ControlText;
 
       // The leading column: an icon when the item has one, else its check/radio mark.
-      var icon = item.ResolveImage(_backend);
+      var edge = rowHeight - 6;
+      var icon = item.ResolveImage(_backend, new Size(edge, edge), theme, hovered ? ImageDrawState.Selected : ImageDrawState.Normal);
       if (icon is not null) {
-        var edge = rowHeight - 6;
         g.DrawImage(icon, new(row.X + ((IconColumnWidth - edge) / 2), row.Y + 3, edge, edge));
       } else if (item is ToolStripMenuItem { Checked: true } checkedItem)
         if (checkedItem.CheckedGroup is not null)
