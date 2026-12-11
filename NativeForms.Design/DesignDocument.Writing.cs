@@ -22,6 +22,9 @@ public sealed partial class DesignDocument {
   private string WriteNew() {
     var nl = _newLine;
     var sb = new StringBuilder();
+    if (_statements.Exists(s => !s.Removed && s.Kind == DesignStatementKind.Binding))
+      sb.Append("using ").Append(BindingNamespace).Append(';').Append(nl).Append(nl);
+
     if (this.Header.Namespace.Length > 0)
       sb.Append("namespace ").Append(this.Header.Namespace).Append(';').Append(nl).Append(nl);
 
@@ -47,6 +50,7 @@ public sealed partial class DesignDocument {
       this.AddStatementInsertions(body, edits);
 
     this.AddFieldEdits(edits);
+    this.AddBindingUsing(edits);
     return Apply(_text, edits);
   }
 

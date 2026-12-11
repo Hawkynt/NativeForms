@@ -888,6 +888,9 @@ The built-in commands:
 | `property.reset` | Removes the assignment. | Reset |
 | `event.wire` | Wires `event` to `handler` (stub written when new), or unwires with an empty name. | events tab |
 | `handler.create` | Returns the wired handler, or creates the default one (`button1_Click`). Result: `handler`, `created`. | double-click |
+| `binding.add` | Binds `property` of `component` to `path` on the form's member `source` (`mode`, `sourceType`, `event`, `converter`, `convertBack`, `defaultValue`, `nullReplacement`). | automation |
+| `binding.edit` | Changes the given arguments of a binding (`newProperty` binds another property); an empty string clears an optional one. | automation |
+| `binding.remove` | Removes the binding of `property` of `component`. | automation |
 | `code.relocate` | Moves what is not UI initialization into the code-behind. Result: `moved`, `summary`. | Save, Save As |
 | `history.undo`, `history.redo` | One step back or forward, in both files; the preview shows the diff. | Edit menu, Ctrl+Z / Ctrl+Y |
 | `form.render` | Renders the form's client area with its controls to a PNG, at `scale` 0.25 to 4, into `file` or as base64 `png`. Changes nothing. | automation |
@@ -931,6 +934,39 @@ A rule turned off in `.editorconfig` (`none`) does not run. In the designer app,
 badge on the component's top-right corner, coloured by severity, and as a count in the status bar.
 The **Rules** menu lists them, with *Select* and each fix as sub-items. The rules, their ids and the
 `.editorconfig` keys are listed in [designer-rules.md](designer-rules.md).
+
+## Data bindings
+
+The code model reads and writes data bindings (#220). Following the owner's decision on #177, a binding
+is one `Bind` statement in `InitializeComponent`, after the components are set up, against a member
+of the designed type that the code-behind declares; the designer never creates the view model, so
+injected view models and ones without a parameterless constructor work alike:
+
+```csharp
+this.nameLabel.Bind(this.ViewModel, nameof(PersonViewModel.Name), m => m.Name, (c, v) => c.Text = v);
+this.nameTextBox.Bind(this.ViewModel, nameof(PersonViewModel.Name), m => m.Name, (c, v) => c.Text = v,
+    (m, v) => m.Name = v, c => c.Text, (c, h) => c.TextChanged += h, (c, h) => c.TextChanged -= h, BindingMode.TwoWay);
+```
+
+(one line each in the file). These are the toolkit's own lambda overloads (`BindingExtensions`), so a
+binding is compiled code: no reflection, AOT-safe. `DesignBinding` models one statement: target component
+and property, source member and property path, mode, the view model's type for `nameof` (a string literal
+without it), the change event for the modes that write back (default `<Property>Changed`), converter and
+convert-back methods of the form (`m => this.Shout(m.Name)`, `(m, v) => m.Name = this.Parse(v)`), and the
+`defaultValue:` and `nullReplacement:` arguments as code.
+
+`DesignDocument.Bindings` (and `DesignComponent.Bindings`) list them; `AddBinding`, `SetBinding` and
+`RemoveBinding` edit them, and the commands `binding.add`, `binding.edit` and `binding.remove` do the same
+as one undo step each. A new binding goes after the last one, before `OnComponentsInitialized()`, and the
+file gets `using Hawkynt.NativeForms.ComponentModel;` when it lacks it; an edit rewrites only that
+statement and a removal deletes only its lines. Hand-written bindings in the same shape are read whatever
+their lambda parameter names; any other `Bind` call is kept verbatim, listed in `UnmodeledBindings` and
+shown read-only. Removing a component removes its bindings.
+
+`DesignBindingSources.Find(compilation, "Sample.PersonForm")` lists the members of the designed type, in
+any part of it, whose type notifies changes (`INotifyPropertyChanged`, which `ObservableObject`
+implements), with their public properties, read from the workspace's semantic model: the choices for a
+binding's source and path.
 
 ## Resource files
 

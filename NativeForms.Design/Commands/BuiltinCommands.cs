@@ -7,7 +7,7 @@ using static Hawkynt.NativeForms.Design.DesignerSchema;
 namespace Hawkynt.NativeForms.Design;
 
 /// <summary>The commands every <see cref="DesignerCommands"/> starts with: the operations of the surface, the property grid, the events tab, the outline, save, undo and render.</summary>
-internal static class BuiltinCommands {
+internal static partial class BuiltinCommands {
   private static readonly JsonObject _NoResult = Object("Nothing.");
 
   public static IEnumerable<DesignerCommand> Create() => [
@@ -21,6 +21,9 @@ internal static class BuiltinCommands {
     PropertyReset(),
     EventWire(),
     HandlerCreate(),
+    BindingAdd(),
+    BindingEdit(),
+    BindingRemove(),
     CodeRelocate(),
     HistoryStep(undo: true),
     HistoryStep(undo: false),
