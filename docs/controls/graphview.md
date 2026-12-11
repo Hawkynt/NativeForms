@@ -142,8 +142,8 @@ view draws frames around the members anyway. Self-loops get no route.
 In incremental mode an edge between two known nodes that now points against their remembered layers
 cannot be honoured; the layout then starts from scratch for that call.
 
-1 000 nodes with 2 000 edges are laid out within the 200 ms budget (`NativeForms.Benchmarks`,
-`scale.layeredLayout1000x2000`).
+The budget is 200 ms for 1 000 nodes with 2 000 edges; `NativeForms.Benchmarks` gates it
+(`scale.layeredLayout1000x2000`).
 
 **Sourcing.** The pipeline is converted from [Dagre](https://github.com/dagrejs/dagre) 0.8.5 (MIT; see
 `NativeForms.Core/THIRD-PARTY-NOTICE.Dagre.txt`). [MSAGL](https://github.com/microsoft/automatic-graph-layout)
