@@ -96,7 +96,7 @@ A grid, a tree or a list view paints many things a user acts on — rows, cells,
 
 The elements are created only when something asks for them: a control nobody reads with assistive technology allocates no accessible object at all. They are kept while the control's content stays the same, so asking twice returns the same element; changing the rows or nodes drops the cached children.
 
-The children reach assistive technology on GTK (the canvas widget's `AtkObject` answers with ATK objects for each element, with extents, focus and the default action). On Win32 and macOS the owner-drawn control is still announced as a whole; its parts are not published there yet.
+The children reach assistive technology on GTK (the canvas widget's `AtkObject` answers with ATK objects for each element, with extents, focus and the default action) and on Win32, where the canvas answers UI Automation with a provider of its own: the control is a fragment root, each part a fragment with its bounds, focus and the toggle, expand/collapse, selection-item or invoke pattern its state calls for, and focus, selection and state changes are raised as UIA events. MSAA clients keep the stock-control shadow described above. On macOS the owner-drawn control is still announced as a whole; its parts are not published there yet.
 
 #### Testing the tree a screen reader sees
 

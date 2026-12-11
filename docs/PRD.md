@@ -1240,7 +1240,12 @@ strategy (may differ per platform; note exceptions inline).
           `g_type_register_static` with function pointers; focus moves raise `active-descendant-changed`.
           Read back over AT-SPI: the 3×3 grid is a table of three rows of three named cells, and moving
           the current row in code selects that row's element.
-    - [ ] Win32: a UI Automation provider for the parts (hand-built COM vtables, MSAA as fallback).
+    - [x] Win32/UI Automation: the canvas answers `WM_GETOBJECT` for `UiaRootObjectId` with a provider
+          built from hand-made COM vtables (no COM interop, AOT-safe): the control is an
+          `IRawElementProviderFragmentRoot`, each part an `IRawElementProviderFragment` with toggle,
+          expand/collapse, selection-item or invoke pattern objects as its state calls for; focus,
+          selection and state changes are raised as UIA events while a client listens. MSAA keeps the
+          stock-control shadow. Read back through the UI Automation client on the Windows CI leg.
     - [ ] macOS: `NSAccessibilityElement` children for the parts.
   - [ ] macOS/NSAccessibility (`CocoaAccessibility.Describe` ships: it sets `setAccessibilityLabel:`,
         `setAccessibilityHelp:` and a real AppKit role constant — resolved out of the framework's
