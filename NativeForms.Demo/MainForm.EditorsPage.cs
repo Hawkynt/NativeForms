@@ -72,6 +72,7 @@ internal sealed partial class MainForm {
     squiggle.ToolTipText = "CS0219: The variable 'name' is assigned but its value is never used";
     code.AddGutterMarker(code.GetLineFromCharIndex(unused), GutterMarkerKind.Warning).ToolTipText = squiggle.ToolTipText;
     code.ShowMarkerMargin = true;
+    code.ShowFolding = true; // brace blocks fold from the margin, Ctrl+M,M / Ctrl+M,O / Ctrl+M,L
     code.GutterMarkerClick += (_, e) => {
       if (e.Button != MouseButtons.Left)
         return;
