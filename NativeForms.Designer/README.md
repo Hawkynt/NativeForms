@@ -19,7 +19,10 @@ and macOS.
 
 ## ✨ Features
 
-- Toolbox, design surface with component tray, property and events grid, and document outline.
+- Toolbox, design surface with component tray, property and events grid, document outline and the
+  rule findings, as docking panes in a ribbon shell built from NativeForms controls: a backstage with
+  recent forms and settings, a contextual tab for the selected control, a hamburger menu with every
+  command when the window is narrow, and a pane layout that is saved.
 - `MyForm.Designer.cs` is the single source of truth. The designer never compiles or instantiates your
   type, so generic forms and forms with private or parametrized constructors open too.
 - A save changes only what you changed: the rest of the file, its line endings and its byte-order mark
@@ -29,7 +32,7 @@ and macOS.
   are merged as one undo step, and only lines both changed differently make it ask.
 - The project's own controls join the toolbox, read from its source with Roslyn: nothing is built or
   loaded.
-- File > New and Save As (which renames the type in both files).
+- New and Save As (which renames the type in both files).
 - `--smoke` drives one create, render, add, save and reopen round trip and exits non-zero on failure.
 - An MCP server: `nativeforms-designer mcp <MyForm.cs>` serves the form to MCP clients over stdio, or with
   `--http <port>` over loopback HTTP with a session token. The tools are the designer's commands. Tools > Serve

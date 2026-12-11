@@ -144,7 +144,7 @@ already carries `Text` (with `&` mnemonic parsing), `Image` / `ImageList` + `Ima
 
 | Type | Adds |
 |---|---|
-| `RibbonButton` | Nothing — a push button. Constructors: `()`, `(string text)`, `(string text, RibbonItemSize size)`. |
+| `RibbonButton` | `DropDownMenu` (`ContextMenuStrip?`): a menu the button opens instead of clicking — on the Quick Access Toolbar a hamburger button (three bars without an image), in a group a drop-down button whose menu opens under it (under the tab strip from a flyout); a second click closes it. Constructors: `()`, `(string text)`, `(string text, RibbonItemSize size)`. |
 | `RibbonToggleButton` | `Checked` (`bool`) and `CheckedChanged`; a click flips `Checked` and the ribbon paints it held down. Same constructors. |
 | `RibbonHostItem` | `Control` (the hosted control) and `HostWidth` (`int`, default `120`). Constructor: `(Control control)`; defaults to `Small`. |
 | `RibbonComboBox` | A drop-down list field: `Items` (`ObservableList<string>`, created on first use), `SelectedIndex` (`int`, `-1` = none; out of range selects nothing, list edits keep the same entry selected), `SelectedItem` (`string?`), `SelectedIndexChanged`, and `FieldWidth`. Clicking it opens the entries under the box; the arrows walk the open list, Enter commits, Escape closes it unchanged; with the box clicked and the list closed, Up/Down change the selection and Alt+Down / F4 open it. Constructors: `()`, `(string text)` — the text is the caption left of the box. |
@@ -178,7 +178,8 @@ already carries `Text` (with `&` mnemonic parsing), `Image` / `ImageList` + `Ima
   one measured line of text tall. Measurements are cached per font and DPI scale, so a DPI change
   re-measures even though the font's point size stays the same. Pinned by `RibbonDpiTests`.
 - **Overflow.** When the groups outgrow the width, the rightmost ones collapse — one at a time,
-  Office-style — into a fixed-width drop-down button that opens the group's own layout, at its
+  Office-style — into a drop-down button (68 px, or as wide as the group's caption needs, so the
+  caption is never clipped; a group no wider expanded is left alone) that opens the group's own layout, at its
   natural width, in a light-dismiss flyout under the button. Every item works there as on the
   expanded ribbon: a button runs and closes the flyout, a field keeps it open for the next value, a
   combo box's list opens chained to it. Escape or an outside click closes it, committing a pending
@@ -198,6 +199,9 @@ already carries `Text` (with `&` mnemonic parsing), `Image` / `ImageList` + `Ima
   ribbon would. It dismisses on an outside click, on Escape, and once a button inside it is activated;
   selecting a different tab swaps it. Fields work in it; a collapsed group in it opens its own flyout
   chained to it; hosted controls show a placeholder (see above).
+- **Tooltips.** Hovering a Quick Access button shows its `ToolTipText`, or its caption when it has
+  none (the button shows only its icon); hovering a group item shows its `ToolTipText`. The tip
+  appears after the tooltip delay and goes away when the pointer leaves or presses.
 - **Keyboard** (the control is focusable): Left/Right move the tab selection without wrapping,
   Ctrl+Tab / Ctrl+Shift+Tab cycle with wraparound.
 - **Measurement is cached.** Every caption width is cached and dropped only when the caption changes
