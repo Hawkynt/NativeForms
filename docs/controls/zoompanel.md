@@ -57,6 +57,7 @@ canvas.PaintContent += (_, e) =>
 
 - The wheel zooms about the cursor; a left or middle drag pans. `+`/`-` zoom about the centre, Ctrl+0 is actual size and Ctrl+9 fits.
 - The zoom control's slider is logarithmic, so equal pixel steps multiply the zoom by a constant factor. **Clicking the percentage read-out turns it into a text field** — type an exact level and press Enter.
+- The rulers are drawn by [`Ruler`](ruler.md); place standalone `Ruler`s beside a surface when you need units, guides or a selection band.
 - Content is rendered as `view = content × Zoom + Origin`; hosts draw in view space through `ToView` because `IGraphics` has no transform stack.
 
 ## Differences from WinForms

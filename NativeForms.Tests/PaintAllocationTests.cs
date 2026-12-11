@@ -55,6 +55,25 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(dock), Is.Zero);
   }
 
+  // ---- Rulers ----
+
+  [Test]
+  public void Ruler_steady_state_repaint_allocates_nothing() {
+    // Labels, minor ticks, a highlight, markers and the pointer hairline: the labels are formatted
+    // once into the ruler's cache and the vertical ruler's single digits come from a static table.
+    var ruler = new Ruler { Bounds = new(0, 0, 600, 22), Zoom = 1.7, Origin = -35, Units = RulerUnit.Millimeter, Position = 40, HighlightStart = 10, HighlightLength = 30 };
+    ruler.Markers.Add(25);
+
+    Assert.That(MeasureSteadyStatePaint(ruler), Is.Zero);
+  }
+
+  [Test]
+  public void Vertical_Ruler_steady_state_repaint_allocates_nothing() {
+    var ruler = new Ruler { Orientation = Orientation.Vertical, Bounds = new(0, 0, 22, 400), Zoom = 0.4 };
+
+    Assert.That(MeasureSteadyStatePaint(ruler), Is.Zero);
+  }
+
   // ---- Toggles, indicators, labels ----
 
   [Test]

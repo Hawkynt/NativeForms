@@ -99,6 +99,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `RangeSlider` | owner-drawn | [rangeslider.md](controls/rangeslider.md) |
 | `Ribbon` (tabs, groups, items) | owner-drawn + popup | [ribbon.md](controls/ribbon.md) |
 | `RichTextBox` | native | [richtextbox.md](controls/richtextbox.md) |
+| `Ruler` | owner-drawn | [ruler.md](controls/ruler.md) |
 | `SearchBox` | owner-drawn + hosted editor | [searchbox.md](controls/searchbox.md) |
 | `SegmentedControl` | owner-drawn | [segmentedcontrol.md](controls/segmentedcontrol.md) |
 | `SplitButton` / `DropDownButton` | owner-drawn | [splitbutton.md](controls/splitbutton.md) |

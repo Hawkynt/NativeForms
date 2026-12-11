@@ -928,6 +928,15 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls
+- [x] `Ruler` (owner) — a standalone horizontal/vertical ruler beside any surface (#182): `Units` (pixels,
+      logical pixels, mm, cm, inch, point via `PixelsPerInch`), `Zoom`, `Origin` (scroll offset), a
+      `MajorStep` of 1/2/5 × 10ⁿ chosen for the zoom so labels never overlap, minor ticks, DPI-scaled
+      thickness, theme font and header colours, RTL-mirrored horizontal ruler
+  - [x] Pointer hairline (`Position`) and a shaded selection span (`HighlightStart`/`HighlightLength`)
+  - [x] Guide `Markers`; a drag raises `GuideDragStarted`/`GuideDragged`/`GuideDropped` in surface
+        coordinates, and dragging a marker moves it
+  - [x] `ZoomPanel` paints its rulers through `Ruler`; its paint is call-for-call identical to the former
+        private painter (recorded golden), and a ruler repaint allocates nothing
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object
@@ -1471,6 +1480,7 @@ same commit. `—` = not applicable.
 | `NavigationView` (collapsible rail)                                              | ✔     | ✔    | [controls/navigationview.md](controls/navigationview.md)                                             |
 | `TokenBox` (chips, autocomplete, per-chip style)                                 | ✔     | ✔    | [controls/tokenbox.md](controls/tokenbox.md)                                                         |
 | `ZoomPanel` (wheel-zoom, pan, rulers, grid, zoom slider)                         | ✔     | ✔    | [controls/zoompanel.md](controls/zoompanel.md)                                                       |
+| `Ruler` (units, zoom, origin, highlight, guides)                                 | ✔     | ✔    | [controls/ruler.md](controls/ruler.md)                                                               |
 | `PropertyGrid` (typed rows, pickers, attribute generator)                        | ✔     | ✔    | [controls/propertygrid.md](controls/propertygrid.md)                                                 |
 | `CodeTextBox` (gutter, tokenizer, completion)                                    | ✔     | ✔    | [controls/codetextbox.md](controls/codetextbox.md)                                                   |
 | `WebView` (WebView2 / WebKitGTK, placeholder)                                    | ✔     | ✔    | [controls/webview.md](controls/webview.md)                                                           |

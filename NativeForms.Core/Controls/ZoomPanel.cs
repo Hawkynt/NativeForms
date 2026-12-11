@@ -29,7 +29,7 @@ public sealed class ZoomPanelPaintEventArgs(IGraphics graphics, double zoom, Poi
 /// <see cref="PaintContent"/>) scaled by <see cref="Zoom"/> and offset by a pan the user drives with a
 /// left-drag; the mouse wheel zooms about the cursor. <see cref="FitToWindow"/> and
 /// <see cref="ActualSize"/> frame the content, and optional <see cref="ShowRulers"/> draw tick bands along
-/// the top and left. The working surface for an image editor and a document / media viewport.
+/// the top and left (drawn by <see cref="Ruler"/>). The working surface for an image editor and a document / media viewport.
 /// </summary>
 public class ZoomPanel : OwnerDrawnControl {
   private const int _RulerSize = 16;
@@ -247,47 +247,22 @@ public class ZoomPanel : OwnerDrawnControl {
       g.DrawLine(color, view.X, (int)Math.Round(y), view.Right, (int)Math.Round(y));
   }
 
+  // The rulers are two Ruler painters in their fixed ZoomPanel style, created on first use.
+  private Ruler? _topRuler;
+  private Ruler? _leftRuler;
+
   private void PaintRulers(IGraphics g, ITheme theme, Rectangle view) {
-    var band = theme.HeaderBackground;
-    g.FillRectangle(band, new Rectangle(0, 0, this.Width, _RulerSize));
-    g.FillRectangle(band, new Rectangle(0, 0, _RulerSize, this.Height));
+    var top = _topRuler ??= Ruler.CreateZoomPanelPainter(Orientation.Horizontal);
+    var left = _leftRuler ??= Ruler.CreateZoomPanelPainter(Orientation.Vertical);
+    top.SetZoomForPainter(_zoom);
+    left.SetZoomForPainter(_zoom);
 
-    var step = NiceStep(50.0 / _zoom); // aim for ticks roughly 50 px apart
-    var tick = theme.Border;
-    var label = theme.HeaderText;
-
-    // Top ruler: content x = k·step maps to view x.
-    var firstX = (int)Math.Floor((-_offX / _zoom) / step) * (int)step;
-    for (var cx = firstX; ; cx += (int)step) {
-      var vx = (int)Math.Round(view.X + _offX + (cx * _zoom));
-      if (vx > this.Width)
-        break;
-      if (vx < _RulerSize)
-        continue;
-
-      g.DrawLine(tick, vx, _RulerSize - 5, vx, _RulerSize);
-      g.DrawText(cx.ToString(), this.Font, label, new Rectangle(vx + 1, 0, 40, _RulerSize - 4), ContentAlignment.TopLeft);
-    }
-
-    // Left ruler: content y = k·step maps to view y; the number is drawn stacked one digit per line
-    // (there is no rotated text) so the vertical ruler carries values too. The line is what the font
-    // measures rather than a fixed guess, because the three text engines disagree about a box the
-    // glyph does not fit in: GDI clips it, Cairo and CoreText let it spill over the digit below, and
-    // the desktop's own UI font is taller than any guess on at least one of them.
-    var lineHeight = Math.Max(1, g.MeasureText("0", this.Font).Height);
-    var firstY = (int)Math.Floor((-_offY / _zoom) / step) * (int)step;
-    for (var cy = firstY; ; cy += (int)step) {
-      var vy = (int)Math.Round(view.Y + _offY + (cy * _zoom));
-      if (vy > this.Height)
-        break;
-      if (vy < _RulerSize)
-        continue;
-
-      g.DrawLine(tick, _RulerSize - 5, vy, _RulerSize, vy);
-      var digits = cy.ToString();
-      for (var d = 0; d < digits.Length; ++d)
-        g.DrawText(digits[d].ToString(), this.Font, label, new Rectangle(1, vy + 1 + (d * lineHeight), _RulerSize, lineHeight), ContentAlignment.TopCenter);
-    }
+    var topBand = new Rectangle(0, 0, this.Width, _RulerSize);
+    var leftBand = new Rectangle(0, 0, _RulerSize, this.Height);
+    top.PaintBackground(g, theme, topBand);
+    left.PaintBackground(g, theme, leftBand);
+    top.PaintScale(g, theme, this.Font, topBand, _RulerSize, view.X + _offX);
+    left.PaintScale(g, theme, this.Font, leftBand, _RulerSize, view.Y + _offY);
   }
 
   // The bottom-right zoom control: [ − ][ slider ][ + ]  NNN%. The slider maps [MinZoom, MaxZoom] on a
@@ -392,17 +367,6 @@ public class ZoomPanel : OwnerDrawnControl {
     var lo = Math.Log(this.MinZoom);
     var hi = Math.Log(this.MaxZoom);
     return Math.Exp(lo + (Math.Clamp(fraction, 0, 1) * (hi - lo)));
-  }
-
-  // Rounds a raw spacing up to a 1/2/5·10^n step so ruler labels stay readable at any zoom.
-  private static double NiceStep(double raw) {
-    if (raw <= 1)
-      return 1;
-
-    var pow = Math.Pow(10, Math.Floor(Math.Log10(raw)));
-    var frac = raw / pow;
-    var nice = frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 5 ? 5 : 10;
-    return nice * pow;
   }
 
   /// <inheritdoc/>
