@@ -289,7 +289,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// there are several carets (to collapse them) or the find bar is open (to close it).</summary>
   protected override bool IsInputKey(Keys keyData)
       => (keyData & Keys.KeyCode) is Keys.Tab or Keys.Enter
-          || ((keyData & Keys.KeyCode) == Keys.Escape && (this.MultiCaret || this.FindBarVisible))
+          || ((keyData & Keys.KeyCode) == Keys.Escape && (this.MultiCaret || this.FindBarVisible || this.SignatureHelpVisible))
           || base.IsInputKey(keyData);
 
   private bool HasSelection => _anchorLine != _caretLine || _anchorCol != _caretCol;
@@ -740,6 +740,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     _typingRun = false;
     this.ClearSelection();
     this.Invalidate();
+    this.UpdateSignatureHelp();
   }
 
   /// <inheritdoc/>
@@ -806,6 +807,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     if (this.HandleAutoClose(e.KeyChar)) {
       e.Handled = true;
       this.MaybeAutoComplete(e.KeyChar);
+      this.SignatureHelpAfterTyping(e.KeyChar);
       return;
     }
 
@@ -813,6 +815,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     this.OutdentClosingBracket();
     e.Handled = true;
     this.MaybeAutoComplete(e.KeyChar);
+    this.SignatureHelpAfterTyping(e.KeyChar);
   }
 
   /// <inheritdoc/>
@@ -831,6 +834,11 @@ public partial class CodeTextBox : OwnerDrawnControl {
       e.Handled = true;
       this.EnsureCaretVisible();
       this.Invalidate();
+      return;
+    }
+
+    if (this.HandleQuickInfoChord(e) || this.HandleSignatureKeys(e)) {
+      e.Handled = true;
       return;
     }
 
@@ -865,6 +873,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
       case Keys.Delete when e.Shift: this.Cut(); break;
       case Keys.V when e.Control: this.Paste(); break;
       case Keys.Insert when e.Shift: this.Paste(); break;
+      case Keys.Space when e.Control && e.Shift: this.ShowSignatureHelp(); e.Handled = true; return;
       case Keys.Space when e.Control: this.ShowCompletion(); e.Handled = true; return;
       case Keys.OemCloseBrackets when e.Control && !e.Alt: this.JumpToMatchingBracket(e.Shift); break;
       case Keys.Enter: this.InsertNewLine(); break;
@@ -877,6 +886,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     e.Handled = true;
     this.EnsureCaretVisible();
     this.Invalidate();
+    this.UpdateSignatureHelp();
   }
 
   // --- Autocomplete drop-down ------------------------------------------------------------------

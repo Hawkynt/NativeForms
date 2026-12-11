@@ -214,6 +214,7 @@ public partial class CodeTextBox {
 
   /// <summary>Closes the hover tooltip, if one is up.</summary>
   public void HideToolTip() {
+    this.HideQuickInfo();
     if (_markerState is not { TipShown: true } state)
       return;
 
@@ -447,7 +448,7 @@ public partial class CodeTextBox {
   /// <summary>Restarts the hover delay as the pointer moves over the editor; a shown tip closes once
   /// the pointer drifts away from where it opened.</summary>
   private void TrackHover(Point point) {
-    if (_markerState is null && _mouseHoverOffset is null && this.HoverSource is null && _foldState is null)
+    if (_markerState is null && _mouseHoverOffset is null && this.HoverSource is null && this.QuickInfoSource is null && _foldState is null)
       return;
 
     var state = this.Markers_;
@@ -532,7 +533,7 @@ public partial class CodeTextBox {
           hits.Add(marker);
 
     var tips = JoinTips(hits, static m => m.ToolTipText);
-    if (!this.RequestHover(offset, point, tips) && tips is not null)
+    if (!this.RequestQuickInfo(offset, point, tips) && !this.RequestHover(offset, point, tips) && tips is not null)
       this.ShowToolTip(tips);
   }
 
@@ -557,6 +558,7 @@ public partial class CodeTextBox {
     this.DisposeAsyncState();
     this.DisposeFoldState();
     this.DisposeFindState();
+    this.DisposeInfoState();
     _minimapState?.Surface?.Dispose();
     if (_minimapState is { } minimap)
       minimap.Surface = null;

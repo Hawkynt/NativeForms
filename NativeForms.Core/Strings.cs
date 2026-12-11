@@ -71,6 +71,15 @@ public static class Strings {
     }
   } = "The search timed out";
 
+  /// <summary>A <see cref="CodeTextBox"/> signature-help popup's overload position: <c>{0}</c> the shown one, <c>{1}</c> the count.</summary>
+  public static string SignatureOverloadCount {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0} of {1}";
+
   /// <summary>A <see cref="CodeTextBox"/> replace bar's button replacing one match.</summary>
   public static string ReplaceButton {
     get => field;
@@ -218,6 +227,7 @@ public static class Strings {
     FindMatchCount = "{0} of {1}";
     FindTimedOut = "The search timed out";
     ReplaceButton = "Replace";
+    SignatureOverloadCount = "{0} of {1}";
     ReplaceAllButton = "All";
     FilterAll = "(All)";
     FilterBlank = "(Blank)";
