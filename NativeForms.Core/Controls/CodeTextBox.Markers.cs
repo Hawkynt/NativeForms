@@ -557,6 +557,9 @@ public partial class CodeTextBox {
     this.DisposeAsyncState();
     this.DisposeFoldState();
     this.DisposeFindState();
+    _minimapState?.Surface?.Dispose();
+    if (_minimapState is { } minimap)
+      minimap.Surface = null;
     if (_markerState is not { } state)
       return;
 

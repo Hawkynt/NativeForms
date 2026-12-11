@@ -1012,6 +1012,9 @@ strategy (may differ per platform; note exceptions inline).
         by token kind), Ctrl+] jumps; `AutoClosingPairs` with type-over, Backspace deleting an empty pair
         and wrapping a selection, quotes not paired inside strings or after a word; Enter after `{`
         indents and moves `}` down, a typed `}` outdents, `IndentationStrategy` overrides
+  - [x] Minimap (#196): `ShowMinimap` strip of token-coloured line blocks scaled to fit, rendered into an
+        off-screen `IBitmapSurface` redrawn per changed line; viewport outline (click centres, drag
+        scrolls); marker ticks for diagnostics and find hits
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls

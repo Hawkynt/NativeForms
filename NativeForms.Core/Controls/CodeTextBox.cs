@@ -135,6 +135,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
       _caretLine = _caretCol = _anchorLine = _anchorCol = _topLine = 0;
       this.DropSecondaryCarets();
+      this.MinimapLinesChanged(0, _lines.Count - 1);
       this.UpdateMarkers(0, oldLength, this.TextLength);
       this.OnVersionChanged();
       this.ReloadFoldings();
@@ -385,6 +386,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     if (this.Focused && _caretState is not null)
       this.PaintSecondaryCarets(g, theme, lineHeight);
 
+    this.PaintMinimap(g, theme);
     this.PaintFindBar(g, theme);
 
     g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
@@ -705,6 +707,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
     var lastSegment = prefix + text[segmentStart..];
     _lines.Insert(line, lastSegment + tail);
+    this.MinimapLinesChanged(startLine, line);
     this.UpdateMarkers(offset, removedLength, text.Length);
     this.UpdateFoldingsForEdit(offset, removedLength, text.Length);
     this.OnVersionChanged();
@@ -723,7 +726,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
-    if (this.HandleFindBarPress(e))
+    if (this.HandleFindBarPress(e) || this.HandleMinimapPress(e))
       return;
 
     this.Focus();
@@ -741,7 +744,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseMove(MouseEventArgs e) {
-    if (this.HandleCaretMouseMove(e))
+    if (this.HandleMinimapDrag(e) || this.HandleCaretMouseMove(e))
       return;
 
     if ((e.Button & MouseButtons.Left) == 0) {
@@ -772,7 +775,10 @@ public partial class CodeTextBox : OwnerDrawnControl {
   }
 
   /// <inheritdoc/>
-  protected override void OnMouseUp(MouseEventArgs e) => this.EndCaretDrag();
+  protected override void OnMouseUp(MouseEventArgs e) {
+    this.EndCaretDrag();
+    this.EndMinimapDrag();
+  }
 
   /// <inheritdoc/>
   protected override void OnMouseLeave(EventArgs e) => this.EndHover(left: true);
