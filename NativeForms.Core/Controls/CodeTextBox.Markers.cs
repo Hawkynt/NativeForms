@@ -248,7 +248,7 @@ public partial class CodeTextBox {
 
   /// <summary>Whether anything holds offsets that edits must move — so an editor without markers or
   /// semantic ranges skips the offset arithmetic.</summary>
-  private bool TracksOffsets => _markerState is not null || _asyncState?.SemanticRanges is not null;
+  private bool TracksOffsets => _markerState is not null || _foldState is not null || _asyncState?.SemanticRanges is not null;
 
   /// <summary>Moves the markers for an edit that replaced <paramref name="removed"/> characters at
   /// <paramref name="offset"/> with <paramref name="inserted"/>, dropping the
@@ -291,25 +291,24 @@ public partial class CodeTextBox {
 
   /// <summary>Paints one line's markers of either the background layer (under the selection) or the
   /// line layer (squiggles, underlines, strikethroughs and borders, over the selection and text).</summary>
-  private void PaintMarkers(IGraphics g, int lineIndex, int lineStart, int y, int textLeft, int lineHeight, bool background) {
+  private void PaintMarkers(IGraphics g, int lineIndex, int lineStart, int from, int to, int x0, int y, int lineHeight, bool background) {
     if (_markerState is not { Visible.Count: > 0 } state)
       return;
 
     var text = _lines[lineIndex];
-    var lineEnd = lineStart + text.Length;
+    var pieceStart = lineStart + from;
+    var pieceEnd = lineStart + to;
     foreach (var marker in state.Visible) {
       if ((marker.Kind == TextMarkerKind.Background) != background)
         continue;
 
       var start = marker.StartOffset;
       var end = start + marker.Length;
-      if (end < lineStart || start > lineEnd || (marker.Length > 0 && (end == lineStart || start == lineEnd)))
+      if (end < pieceStart || start > pieceEnd || (marker.Length > 0 && (end == pieceStart || start == pieceEnd)))
         continue;
 
-      var from = Math.Max(start, lineStart) - lineStart;
-      var to = Math.Min(end, lineEnd) - lineStart;
-      var x1 = textLeft + this.MeasureWidth(text[..from]);
-      var x2 = textLeft + this.MeasureWidth(text[..to]);
+      var x1 = this.ColumnX(text, from, Math.Max(start, pieceStart) - lineStart, x0);
+      var x2 = this.ColumnX(text, from, Math.Min(end, pieceEnd) - lineStart, x0);
       if (x2 <= x1)
         x2 = x1 + Math.Max(2, this.CharWidth / 2); // an empty marker still shows as a sliver
 
@@ -436,8 +435,8 @@ public partial class CodeTextBox {
     if (margin == 0 || e.X >= margin)
       return false;
 
-    var line = _topLine + (e.Y / this.LineHeight);
-    if (line < 0 || line >= _lines.Count)
+    var line = this.RowLineAt(e.Y);
+    if (line < 0)
       return true;
 
     this.GutterMarkerClick?.Invoke(this, new GutterMarkerClickEventArgs(line, this.GetGutterMarkers(line), e.Button));
@@ -447,7 +446,7 @@ public partial class CodeTextBox {
   /// <summary>Restarts the hover delay as the pointer moves over the editor; a shown tip closes once
   /// the pointer drifts away from where it opened.</summary>
   private void TrackHover(Point point) {
-    if (_markerState is null && _mouseHoverOffset is null && this.HoverSource is null)
+    if (_markerState is null && _mouseHoverOffset is null && this.HoverSource is null && _foldState is null)
       return;
 
     var state = this.Markers_;
@@ -495,8 +494,8 @@ public partial class CodeTextBox {
       return;
 
     var point = state.HoverPoint;
-    var line = _topLine + (point.Y / this.LineHeight);
-    if (line < 0 || line >= _lines.Count)
+    var line = this.RowLineAt(point.Y);
+    if (line < 0)
       return;
 
     if (point.X < this.MarkerMarginWidth) {
@@ -504,8 +503,21 @@ public partial class CodeTextBox {
       return;
     }
 
-    if (point.X < this.TextLeft || !this.CharAt(point, out var offset))
+    if (point.X < this.TextLeft)
       return;
+
+    var inside = this.PositionInRow(line, point.X, nearest: false, out var hitLine, out var hitCol, out var placeholder);
+    if (placeholder is not null) {
+      if (inside && this.PlaceholderTip(placeholder) is { Length: > 0 } folded)
+        this.ShowToolTip(folded);
+
+      return;
+    }
+
+    if (!inside)
+      return;
+
+    var offset = this.OffsetOf(hitLine, hitCol);
 
     var args = new CodeHoverEventArgs(offset, point);
     _mouseHoverOffset?.Invoke(this, args);
@@ -538,29 +550,11 @@ public partial class CodeTextBox {
     return tips.Count == 0 ? null : string.Join('\n', tips);
   }
 
-  /// <summary>The offset of the character cell under a client point — <see langword="false"/> past
-  /// the end of the line or below the last one.</summary>
-  private bool CharAt(Point point, out int offset) {
-    offset = 0;
-    var line = _topLine + (point.Y / this.LineHeight);
-    if (point.Y < 0 || line >= _lines.Count)
-      return false;
-
-    var text = _lines[line];
-    var target = point.X - this.TextLeft;
-    for (var i = 1; i <= text.Length; ++i)
-      if (this.MeasureWidth(text[..i]) > target) {
-        offset = this.OffsetOf(line, i - 1);
-        return target >= 0;
-      }
-
-    return false;
-  }
-
   /// <inheritdoc/>
   private protected override void OnUnrealized() {
     base.OnUnrealized();
     this.DisposeAsyncState();
+    this.DisposeFoldState();
     if (_markerState is not { } state)
       return;
 

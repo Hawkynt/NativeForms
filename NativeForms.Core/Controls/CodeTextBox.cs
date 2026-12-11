@@ -134,6 +134,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
       _caretLine = _caretCol = _anchorLine = _anchorCol = _topLine = 0;
       this.UpdateMarkers(0, oldLength, this.TextLength);
       this.OnVersionChanged();
+      this.ReloadFoldings();
       this.ClearUndo();
       _lineStates?.Clear();
       this.Invalidate();
@@ -252,9 +253,6 @@ public partial class CodeTextBox : OwnerDrawnControl {
       this.ReplaceSelection(Normalize(text));
   }
 
-  private Point PixelOf(int line, int col)
-      => new(this.TextLeft + this.MeasureWidth(_lines[line][..col]), (line - _topLine) * this.LineHeight);
-
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
@@ -276,7 +274,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
       => text.Length == 0 ? 0 : this.Backend?.MeasureText(text, this.Font).Width ?? (text.Length * this.CharWidth);
   private int VisibleLines => Math.Max(1, this.Height / this.LineHeight);
   private int LineNumbersWidth => this.ShowLineNumbers ? (Math.Max(2, _lines.Count.ToString().Length) * this.CharWidth) + (2 * _GutterPad) : 0;
-  private int GutterWidth => this.MarkerMarginWidth + this.LineNumbersWidth;
+  private int GutterWidth => this.MarkerMarginWidth + this.LineNumbersWidth + this.FoldMarginWidth;
   private int TextLeft => this.GutterWidth + _TextPad;
 
   private Color ColorFor(CodeTokenKind kind) => kind switch {
@@ -304,53 +302,89 @@ public partial class CodeTextBox : OwnerDrawnControl {
     var charWidth = this.CharWidth;
     var textLeft = this.TextLeft;
     var gutterWidth = this.GutterWidth;
+    var rows = this.VisibleLines + 1;
 
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
 
-    var last = Math.Min(_lines.Count, _topLine + this.VisibleLines + 1);
+    // The rows on screen: each starts at a visible line and, across folded sections, may end on a later one.
+    var last = this.LastLineOfRows(_topLine, rows);
     var markers = _markerState is not null;
-    var firstOffset = markers || _asyncState is not null ? this.OffsetOf(_topLine, 0) : 0;
     this.CollectVisibleMarkers(_topLine, last);
     if (this.SemanticRangesSource is not null)
       this.EnsureSemanticCoverage(this.OffsetOf(_topLine, 0), this.OffsetOf(last - 1, _lines[last - 1].Length));
-    for (int i = _topLine, lineStart = firstOffset; i < last; lineStart += _lines[i].Length + 1, ++i) {
-      var y = (i - _topLine) * lineHeight;
-      if (this.HighlightCurrentLine && i == _caretLine && this.Focused)
+
+    var caretRow = this.RowOf(_caretLine);
+    var row = _topLine;
+    for (var r = 0; r < rows && row < _lines.Count; ++r) {
+      var y = r * lineHeight;
+      if (this.HighlightCurrentLine && row == caretRow && this.Focused)
         g.FillRectangle(Blend(theme.Accent, this.BackColor, 0.08), new Rectangle(textLeft - _TextPad, y, this.Width - textLeft, lineHeight));
 
-      if (markers)
-        this.PaintMarkers(g, i, lineStart, y, textLeft, lineHeight, background: true);
-
-      this.PaintSelection(g, theme, i, y, textLeft, charWidth, lineHeight);
-      if (_asyncState is null || !this.PaintSemanticLine(g, i, lineStart, y, textLeft, charWidth, lineHeight))
-        this.PaintLine(g, i, y, textLeft, charWidth, lineHeight);
-
-      if (markers)
-        this.PaintMarkers(g, i, lineStart, y, textLeft, lineHeight, background: false);
+      row = this.PaintRow(g, theme, row, y, textLeft, charWidth, lineHeight, markers);
     }
 
     // The gutter is drawn last so it overlays the current-line tint and never scrolls text under it.
     if (gutterWidth > 0) {
       var marginWidth = this.MarkerMarginWidth;
+      var numbersWidth = this.LineNumbersWidth;
       g.FillRectangle(theme.HeaderBackground, new Rectangle(0, 0, gutterWidth, this.Height));
       g.DrawLine(theme.Border, gutterWidth, 0, gutterWidth, this.Height);
-      for (int i = _topLine, lineStart = firstOffset; i < last; lineStart += _lines[i].Length + 1, ++i) {
-        var y = (i - _topLine) * lineHeight;
+      row = _topLine;
+      for (var r = 0; r < rows && row < _lines.Count; ++r) {
+        var y = r * lineHeight;
+        var lineStart = marginWidth > 0 || _foldState is not null ? this.OffsetOf(row, 0) : 0;
         if (marginWidth > 0)
-          this.PaintGutterMarkers(g, i, lineStart, y, marginWidth, lineHeight);
+          this.PaintGutterMarkers(g, row, lineStart, y, marginWidth, lineHeight);
 
-        if (!this.ShowLineNumbers)
-          continue;
+        if (this.ShowLineNumbers) {
+          var color = row == caretRow ? theme.ControlText : theme.DisabledText;
+          g.DrawText((row + 1).ToString(), this.Font, color, new Rectangle(marginWidth, y, numbersWidth - _GutterPad, lineHeight), ContentAlignment.MiddleRight);
+        }
 
-        var color = i == _caretLine ? theme.ControlText : theme.DisabledText;
-        g.DrawText((i + 1).ToString(), this.Font, color, new Rectangle(marginWidth, y, gutterWidth - marginWidth - _GutterPad, lineHeight), ContentAlignment.MiddleRight);
+        if (this.ShowFolding)
+          this.PaintFoldGlyph(g, theme, row, lineStart, y, marginWidth + numbersWidth, lineHeight);
+
+        row = this.NextRowLine(row);
       }
+
+      if (this.ShowFolding)
+        this.PaintFoldScope(g, theme, marginWidth + numbersWidth, lineHeight);
     }
 
     if (this.Focused && !this.HasSelection)
-      this.PaintCaret(g, theme, textLeft, charWidth, lineHeight);
+      this.PaintCaret(g, theme, lineHeight);
 
     g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+  }
+
+  /// <summary>Paints the row starting at <paramref name="line"/>: each text piece's background markers,
+  /// selection, text and line markers, and a boxed placeholder for each folded section in it.
+  /// Returns the line the next row starts at.</summary>
+  private int PaintRow(IGraphics g, ITheme theme, int line, int y, int textLeft, int charWidth, int lineHeight, bool markers) {
+    var col = 0;
+    var x = textLeft;
+    while (true) {
+      var text = _lines[line];
+      var lineStart = markers || _asyncState is not null || _foldState is not null ? this.OffsetOf(line, 0) : 0;
+      var fold = this.FoldedSectionOnLine(lineStart + col, lineStart + text.Length);
+      var to = fold is null ? text.Length : fold.StartOffset - lineStart;
+      if (markers)
+        this.PaintMarkers(g, line, lineStart, col, to, x, y, lineHeight, background: true);
+
+      this.PaintSelection(g, theme, line, col, to, x, y, charWidth, lineHeight, rowEnd: fold is null);
+      if (_asyncState is null || !this.PaintSemanticLine(g, line, lineStart, col, to, x, y, charWidth, lineHeight))
+        this.PaintLine(g, line, col, to, x, y, charWidth, lineHeight);
+
+      if (markers)
+        this.PaintMarkers(g, line, lineStart, col, to, x, y, lineHeight, background: false);
+
+      if (fold is null)
+        return line + 1;
+
+      x = this.ColumnX(text, col, to, x);
+      x += this.PaintFoldPlaceholder(g, theme, fold, x, y, lineHeight);
+      (line, col) = this.PositionOf(fold.EndOffset);
+    }
   }
 
   /// <summary>The spans of one line: from <see cref="StatefulTokenizer"/> fed the cached state entering
@@ -375,43 +409,62 @@ public partial class CodeTextBox : OwnerDrawnControl {
     return tokens;
   }
 
-  private void PaintLine(IGraphics g, int lineIndex, int y, int textLeft, int charWidth, int lineHeight) {
+  /// <summary>The x of column <paramref name="col"/> in a piece of a line that starts at column
+  /// <paramref name="from"/> drawn from <paramref name="x0"/>.</summary>
+  private int ColumnX(string text, int from, int col, int x0) => col <= from ? x0 : x0 + this.MeasureWidth(text[from..col]);
+
+  /// <summary>Draws the columns [<paramref name="from"/>, <paramref name="to"/>) of a line from <paramref name="x0"/>.</summary>
+  private void PaintLine(IGraphics g, int lineIndex, int from, int to, int x0, int y, int charWidth, int lineHeight) {
     var text = _lines[lineIndex];
-    if (text.Length == 0)
+    if (to <= from)
       return;
 
     var tokens = this.TokensFor(lineIndex);
     if (tokens is null || tokens.Count == 0) {
-      g.DrawText(text, this.Font, this.ForeColor, new Rectangle(textLeft, y, this.Width - textLeft, lineHeight), ContentAlignment.MiddleLeft);
+      if (from == 0 && to == text.Length)
+        g.DrawText(text, this.Font, this.ForeColor, new Rectangle(x0, y, this.Width - x0, lineHeight), ContentAlignment.MiddleLeft);
+      else
+        this.DrawSpan(g, text, from, to - from, this.ForeColor, x0, from, y, charWidth, lineHeight);
+
       return;
     }
 
     // Draw each token span at its column; gaps between spans fall back to the foreground colour.
-    var col = 0;
+    var col = from;
     foreach (var token in tokens) {
-      if (token.Start > col)
-        this.DrawSpan(g, text, col, token.Start - col, this.ForeColor, textLeft, y, charWidth, lineHeight);
-
       var start = Math.Clamp(token.Start, 0, text.Length);
-      var length = Math.Clamp(token.Length, 0, text.Length - start);
-      this.DrawSpan(g, text, start, length, token.Color.IsEmpty ? this.ColorFor(token.Kind) : token.Color, textLeft, y, charWidth, lineHeight);
-      col = start + length;
+      var end = start + Math.Clamp(token.Length, 0, text.Length - start);
+      if (end <= from)
+        continue;
+
+      if (start >= to)
+        break;
+
+      start = Math.Max(start, from);
+      end = Math.Min(end, to);
+      if (start > col)
+        this.DrawSpan(g, text, col, start - col, this.ForeColor, x0, from, y, charWidth, lineHeight);
+
+      this.DrawSpan(g, text, start, end - start, token.Color.IsEmpty ? this.ColorFor(token.Kind) : token.Color, x0, from, y, charWidth, lineHeight);
+      col = Math.Max(col, end);
     }
 
-    if (col < text.Length)
-      this.DrawSpan(g, text, col, text.Length - col, this.ForeColor, textLeft, y, charWidth, lineHeight);
+    if (col < to)
+      this.DrawSpan(g, text, col, to - col, this.ForeColor, x0, from, y, charWidth, lineHeight);
   }
 
-  private void DrawSpan(IGraphics g, string text, int start, int length, Color color, int textLeft, int y, int charWidth, int lineHeight) {
+  private void DrawSpan(IGraphics g, string text, int start, int length, Color color, int x0, int from, int y, int charWidth, int lineHeight) {
     if (length <= 0)
       return;
 
     var slice = text.Substring(start, length);
-    var x = textLeft + this.MeasureWidth(text[..start]);
+    var x = this.ColumnX(text, from, start, x0);
     g.DrawText(slice, this.Font, color, new Rectangle(x, y, this.MeasureWidth(slice) + charWidth, lineHeight), ContentAlignment.MiddleLeft);
   }
 
-  private void PaintSelection(IGraphics g, ITheme theme, int lineIndex, int y, int textLeft, int charWidth, int lineHeight) {
+  /// <summary>Fills the selected part of the columns [<paramref name="from"/>, <paramref name="to"/>) of a
+  /// line; at the end of a row a selected line break shows as a trailing sliver.</summary>
+  private void PaintSelection(IGraphics g, ITheme theme, int lineIndex, int from, int to, int x0, int y, int charWidth, int lineHeight, bool rowEnd) {
     if (!this.HasSelection)
       return;
 
@@ -420,22 +473,25 @@ public partial class CodeTextBox : OwnerDrawnControl {
       return;
 
     var line = _lines[lineIndex];
-    var from = lineIndex == startLine ? startCol : 0;
-    var to = lineIndex == endLine ? endCol : line.Length;
-    var x = textLeft + this.MeasureWidth(line[..Math.Min(from, line.Length)]);
-    var width = this.MeasureWidth(line[Math.Min(from, line.Length)..Math.Min(to, line.Length)]);
-    if (lineIndex != endLine)
+    var selFrom = Math.Max(from, lineIndex == startLine ? startCol : 0);
+    var selTo = Math.Min(to, lineIndex == endLine ? endCol : line.Length);
+    var newline = rowEnd && lineIndex != endLine;
+    if (selTo < selFrom)
+      return;
+
+    var x = this.ColumnX(line, from, selFrom, x0);
+    var width = this.ColumnX(line, from, selTo, x0) - x;
+    if (newline)
       width += charWidth; // a trailing sliver hints the wrapped newline is part of the selection
     g.FillRectangle(theme.SelectionBackground, new Rectangle(x, y, Math.Max(charWidth / 2, width), lineHeight));
   }
 
-  private void PaintCaret(IGraphics g, ITheme theme, int textLeft, int charWidth, int lineHeight) {
-    if (_caretLine < _topLine || _caretLine >= _topLine + this.VisibleLines + 1)
+  private void PaintCaret(IGraphics g, ITheme theme, int lineHeight) {
+    var caret = this.PixelOf(_caretLine, _caretCol);
+    if (caret.Y < 0 || caret.Y >= this.Height)
       return;
 
-    var x = textLeft + this.MeasureWidth(_lines[_caretLine][.._caretCol]);
-    var y = (_caretLine - _topLine) * lineHeight;
-    g.DrawLine(theme.ControlText, x, y + 1, x, y + lineHeight - 1);
+    g.DrawLine(theme.ControlText, caret.X, caret.Y + 1, caret.X, caret.Y + lineHeight - 1);
   }
 
   // --- Selection helpers -----------------------------------------------------------------------
@@ -591,6 +647,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     var lastSegment = prefix + text[segmentStart..];
     _lines.Insert(line, lastSegment + tail);
     this.UpdateMarkers(offset, removedLength, text.Length);
+    this.UpdateFoldingsForEdit(offset, removedLength, text.Length);
     this.OnVersionChanged();
     _caretLine = _anchorLine = line;
     _caretCol = _anchorCol = lastSegment.Length;
@@ -606,10 +663,12 @@ public partial class CodeTextBox : OwnerDrawnControl {
   protected override void OnMouseDown(MouseEventArgs e) {
     this.Focus();
     this.EndHover(left: false);
-    if (this.HandleMarginPress(e) || e.Button != MouseButtons.Left)
+    if (this.HandleMarginPress(e) || this.HandleFoldMarginPress(e) || e.Button != MouseButtons.Left)
       return;
 
-    this.CaretFromPoint(e.X, e.Y, out _caretLine, out _caretCol);
+    if (this.CaretFromPoint(e.X, e.Y, out _caretLine, out _caretCol) is { } placeholder)
+      placeholder.IsFolded = false; // a click on a placeholder unfolds it
+
     _typingRun = false;
     this.ClearSelection();
     this.Invalidate();
@@ -619,6 +678,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   protected override void OnMouseMove(MouseEventArgs e) {
     if ((e.Button & MouseButtons.Left) == 0) {
       this.TrackHover(e.Location);
+      this.TrackFoldHover(e.Location);
       return;
     }
 
@@ -626,30 +686,20 @@ public partial class CodeTextBox : OwnerDrawnControl {
     this.Invalidate();
   }
 
-  private void CaretFromPoint(int x, int y, out int line, out int col) {
-    line = Math.Clamp(_topLine + (y / this.LineHeight), 0, _lines.Count - 1);
-
-    // Walk columns, accumulating measured widths, and land on the glyph boundary nearest the click.
-    var text = _lines[line];
-    var target = x - this.TextLeft;
-    var prev = 0;
-    col = text.Length;
-    for (var i = 1; i <= text.Length; ++i) {
-      var w = this.MeasureWidth(text[..i]);
-      if (w >= target) {
-        col = target - prev < w - target ? i - 1 : i;
-        return;
-      }
-
-      prev = w;
-    }
+  /// <summary>Moves a line/column to the character boundary nearest a client point, on the row under it
+  /// (clamped to the first and last rows); returns the folded section when the point is on its placeholder.</summary>
+  private FoldingSection? CaretFromPoint(int x, int y, out int line, out int col) {
+    var row = this.AdvanceRows(_topLine, (int)Math.Floor(y / (double)this.LineHeight));
+    this.PositionInRow(row, x, nearest: true, out line, out col, out var placeholder);
+    return placeholder;
   }
 
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
     this.EndHover(left: false);
-    var maxTop = Math.Max(0, _lines.Count - this.VisibleLines);
-    _topLine = Math.Clamp(_topLine - (e.Delta > 0 ? 3 : -3), 0, maxTop);
+    var maxTop = this.AdvanceRows(this.RowOf(_lines.Count - 1), 1 - this.VisibleLines);
+    var top = this.AdvanceRows(_topLine, e.Delta > 0 ? -3 : 3);
+    _topLine = this.RowsBetween(maxTop, top, 1) > 0 ? maxTop : top;
     this.Invalidate();
   }
 
@@ -669,13 +719,24 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
     this.EndHover(left: false);
+    if (this.HandleFoldingChord(e)) {
+      e.Handled = true;
+      this.EnsureCaretVisible();
+      this.Invalidate();
+      return;
+    }
+
     switch (e.KeyCode) {
       case Keys.Left: this.MoveCaret(0, -1, e.Shift); break;
       case Keys.Right: this.MoveCaret(0, 1, e.Shift); break;
       case Keys.Up: this.MoveCaret(-1, 0, e.Shift); break;
       case Keys.Down: this.MoveCaret(1, 0, e.Shift); break;
-      case Keys.Home: this.MoveCaretTo(_caretLine, 0, e.Shift); break;
-      case Keys.End: this.MoveCaretTo(_caretLine, _lines[_caretLine].Length, e.Shift); break;
+      case Keys.Home: this.MoveCaretTo(this.RowOf(_caretLine), 0, e.Shift); break;
+      case Keys.End: {
+        var (endLine, endCol) = this.RowEnd(this.RowOf(_caretLine));
+        this.MoveCaretTo(endLine, endCol, e.Shift);
+        break;
+      }
       case Keys.PageUp: this.MoveCaret(-this.VisibleLines, 0, e.Shift); break;
       case Keys.PageDown: this.MoveCaret(this.VisibleLines, 0, e.Shift); break;
       case Keys.A when e.Control: this.SelectAll(); break;
@@ -969,11 +1030,14 @@ public partial class CodeTextBox : OwnerDrawnControl {
     this.Replace(_caretLine, _completionWordStart, _caretLine, _caretCol, Normalize(item.InsertText ?? item.Text));
   }
 
+  /// <summary>Moves the caret <paramref name="dLine"/> rows (keeping its x) or <paramref name="dCol"/>
+  /// characters (wrapping at line ends and stepping over folded text).</summary>
   private void MoveCaret(int dLine, int dCol, bool select) {
     _typingRun = false;
     if (dLine != 0) {
-      _caretLine = Math.Clamp(_caretLine + dLine, 0, _lines.Count - 1);
-      _caretCol = Math.Min(_caretCol, _lines[_caretLine].Length);
+      var x = this.PixelOf(_caretLine, _caretCol).X;
+      var row = this.AdvanceRows(this.RowOf(_caretLine), dLine);
+      this.PositionInRow(row, x, nearest: true, out _caretLine, out _caretCol, out _);
     } else if (dCol != 0) {
       _caretCol += dCol;
       if (_caretCol < 0) {
@@ -989,6 +1053,8 @@ public partial class CodeTextBox : OwnerDrawnControl {
         } else
           _caretCol = _lines[_caretLine].Length;
       }
+
+      this.SnapCaretOutOfFolds(forward: dCol > 0);
     }
 
     if (!select)
@@ -1032,12 +1098,14 @@ public partial class CodeTextBox : OwnerDrawnControl {
   }
 
   private void EnsureCaretVisible() {
-    if (_caretLine < _topLine)
-      _topLine = _caretLine;
-    else if (_caretLine >= _topLine + this.VisibleLines)
-      _topLine = _caretLine - this.VisibleLines + 1;
-
-    _topLine = Math.Clamp(_topLine, 0, Math.Max(0, _lines.Count - 1));
+    var row = this.RowOf(_caretLine);
+    _topLine = this.RowOf(Math.Clamp(_topLine, 0, _lines.Count - 1));
+    var visible = this.VisibleLines;
+    var offset = this.RowsBetween(_topLine, row, visible + 1);
+    if (offset < 0)
+      _topLine = row;
+    else if (offset >= visible)
+      _topLine = this.AdvanceRows(row, 1 - visible);
   }
 
   private static string LeadingWhitespace(string line) {

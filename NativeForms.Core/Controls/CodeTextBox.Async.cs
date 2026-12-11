@@ -290,9 +290,10 @@ public partial class CodeTextBox {
     this.ScheduleSemanticRanges();
   }
 
-  /// <summary>Draws a line whose tokens are overlaid by semantic ranges: merges both into one colour per
-  /// character (in a reused buffer) and draws each run of one colour.</summary>
-  private bool PaintSemanticLine(IGraphics g, int lineIndex, int lineStart, int y, int textLeft, int charWidth, int lineHeight) {
+  /// <summary>Draws the columns [<paramref name="from"/>, <paramref name="to"/>) of a line whose tokens are
+  /// overlaid by semantic ranges: merges both into one colour per character (in a reused buffer) and
+  /// draws each run of one colour from <paramref name="x0"/>.</summary>
+  private bool PaintSemanticLine(IGraphics g, int lineIndex, int lineStart, int from, int to, int x0, int y, int charWidth, int lineHeight) {
     if (_asyncState is not { SemanticRanges.Count: > 0 } state)
       return false;
 
@@ -322,10 +323,10 @@ public partial class CodeTextBox {
     }
 
     ranges.Clear();
-    var runStart = 0;
-    for (var i = 1; i <= text.Length; ++i)
-      if (i == text.Length || colors[i] != colors[runStart]) {
-        this.DrawSpan(g, text, runStart, i - runStart, colors[runStart], textLeft, y, charWidth, lineHeight);
+    var runStart = from;
+    for (var i = from + 1; i <= to; ++i)
+      if (i == to || colors[i] != colors[runStart]) {
+        this.DrawSpan(g, text, runStart, i - runStart, colors[runStart], x0, from, y, charWidth, lineHeight);
         runStart = i;
       }
 

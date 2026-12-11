@@ -990,6 +990,12 @@ strategy (may differ per platform; note exceptions inline).
         through the backend loop and dropped when stale; semantic ranges (debounced, re-asked when stale)
         are merged over the tokenizer's colours and follow edits until replaced; completion trigger
         kinds and `CompletionTriggerCharacters`; the synchronous delegates keep working
+  - [x] Code folding (#193): `FoldingSection`s from `FoldingRangesSource` (async), `FoldingProvider` or the
+        `Braces`/`Indentation` fallback (strings and comments skipped, Allman headers, definition detection);
+        a fold margin with toggle glyphs and a hover scope line; folded rows draw a boxed placeholder (tooltip
+        = folded text, click unfolds) and keep the real line numbers; caret, scrolling and hit testing work
+        on visible rows; Ctrl+M,M / Ctrl+M,O / Ctrl+M,L; editing inside a fold expands it, destroying its
+        start removes it; folded state survives provider updates
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls

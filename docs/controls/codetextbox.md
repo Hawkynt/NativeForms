@@ -35,6 +35,10 @@ editor.SemanticRangesSource = async (request, token) =>          // CodeTokens w
     await service.ClassifyAsync(request.Snapshot.GetText(), request.StartOffset, request.Length, token);
 editor.HoverSource = async (request, token) => await service.QuickInfoAsync(request.Snapshot.GetText(), request.Offset, token);
 
+// Folding: brace blocks by default, or ranges from a language service.
+editor.ShowFolding = true;
+editor.FoldingProvider = snapshot => [new FoldingRange(start, end, "#region Helpers", IsCollapsedByDefault: true)];
+
 // Diagnostics: a squiggle that follows edits, with a hover tooltip, and a glyph beside its line.
 var squiggle = editor.AddMarker(start, length);                  // TextMarkerKind.Squiggle by default
 squiggle.ToolTipText = "CS0103: The name 'foo' does not exist";
@@ -70,9 +74,14 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `SelectedText` | `string` | empty | The selected text, lines joined with `\n`. Assigning replaces the selection (or inserts at the caret), leaves the caret after it and raises `TextChanged`. |
 | `SelectionLength` | `int` | `0` | Selected characters, a line break counting as one. Setting keeps `SelectionStart`. |
 | `SelectionStart` | `int` | `0` | Offset of the selection's lower end (the caret when nothing is selected). Setting keeps `SelectionLength`. |
+| `FoldingProvider` | `Func<TextSnapshot, IReadOnlyList<FoldingRange>>?` | `null` | Synchronous foldable ranges; wins over `FoldingStrategy`. |
+| `FoldingRangesSource` | `Func<FoldingRangesRequest, CancellationToken, ValueTask<IReadOnlyList<FoldingRange>>>?` | `null` | Asynchronous foldable ranges, asked 250 ms after edits; stale results are discarded and asked for again. Wins over `FoldingProvider`. |
+| `FoldingStrategy` | `CodeFoldingStrategy` | `Braces` | The built-in fallback: `Braces` (multi-line `{ … }` outside the tokenizer's strings and comments), `Indentation` (runs indented deeper than their header line) or `None`. |
+| `Foldings` | `IReadOnlyCollection<FoldingSection>` | empty | The folding sections, in start order. |
 | `GutterMarkers` | `IReadOnlyCollection<GutterMarker>` | empty | The gutter markers, in line order. |
 | `Markers` | `IReadOnlyCollection<TextMarker>` | empty | The text markers, in start order. |
 | `SemanticRangesSource` | `Func<SemanticRangesRequest, CancellationToken, ValueTask<IReadOnlyList<CodeToken>>>?` | `null` | Asynchronous coloured ranges (tokens whose `Start` is a document offset) for the visible text and a page around it, painted over the tokenizer's colours. Asked 250 ms after edits and scrolls past the covered range; ranges for an older version are discarded and asked for again. Held ranges follow edits until fresh ones arrive. |
+| `ShowFolding` | `bool` | `false` | Turns code folding on: a fold margin right of the line numbers and the Ctrl+M chords. |
 | `ShowLineNumbers` | `bool` | `true` | Whether the line numbers are drawn. |
 | `ShowMarkerMargin` | `bool` | `false` | Keeps the marker margin (the glyph column left of the line numbers) open; it also opens while any gutter marker exists. |
 | `StatefulTokenizer` | `Func<string, int, (IReadOnlyList<CodeToken> Tokens, int EndState)>?` | `null` | A tokenizer carrying state across lines (multi-line comments/strings): gets a line and the state entering it (`0` on line one), returns its spans and the state entering the next line. States are cached per line and recomputed from an edited line down. Wins over `Tokenizer`. |
@@ -88,11 +97,14 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `AddGutterMarker(int line, GutterMarkerKind)` / `AddGutterMarker(GutterMarker)` | Adds a glyph beside a line (clamped); it stays with that line's text. |
 | `AddMarker(int start, int length, TextMarkerKind = Squiggle)` / `AddMarker(TextMarker)` | Adds a marker (clamped to the document) that follows edits. |
 | `ClearGutterMarkers()` / `ClearMarkers()` | Removes every gutter / text marker. |
+| `CollapseToDefinitions()` | Folds the definition sections (method and type bodies) and unfolds the rest — Ctrl+M,O. |
+| `FoldAll()` / `UnfoldAll()` | Folds / unfolds every section. |
 | `ClearUndo()` | Forgets the undo and redo history. |
 | `Copy()` | Copies the selection to the clipboard; no-op without a selection. |
 | `Cut()` | Moves the selection to the clipboard; no-op without a selection. |
 | `GetFirstCharIndexFromLine(int)` | Offset of a line's first character, or `-1` for a line that does not exist. |
 | `GetCharIndexFromPosition(Point)` | The offset of the character boundary nearest a client point. |
+| `GetFoldingAt(int line)` | The outermost folding section starting on a line, or `null`. |
 | `GetGutterMarkers(int line)` | The gutter markers on a line. |
 | `GetMarkersAt(int offset)` | The markers containing an offset (start ≤ offset ≤ end), in start order. |
 | `GetLineFromCharIndex(int)` | The line holding an offset, clamped to the document. |
@@ -101,6 +113,8 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `HideToolTip()` | Closes the hover tooltip. |
 | `RemoveGutterMarker(GutterMarker)` / `RemoveGutterMarkers(Predicate)` | Removes one / every matching gutter marker. |
 | `RemoveMarker(TextMarker)` / `RemoveMarkers(Predicate)` | Removes one / every matching marker; the predicate form returns the count. |
+| `ToggleFolding(int line)` | Folds or unfolds the outermost section starting on a line; `false` when there is none. |
+| `UpdateFoldings()` | Asks the provider (or the fallback) for sections now, keeping the folded state of those that survive. |
 | `Redo()` | Re-applies the last undone edit, caret after it; no-op when there is nothing to redo. |
 | `ScrollToCaret()` | Scrolls the caret's line into view. |
 | `Select(int start, int length)` | Selects a run of characters, both arguments clamped to the document; the caret moves to its end. Does not scroll. |
@@ -130,6 +144,31 @@ A glyph beside a line: `Kind` (`Error`, `Warning`, `Information`, `Breakpoint`, 
 `ChangedLine` — a bar at the margin's edge), `Color` (overrides the kind's), `Line` (follows edits),
 `ToolTipText`, `Tag`, `Owner`. Several on one line are drawn back to front: change bar, bookmark,
 breakpoint, then the diagnostics.
+
+### Folding
+
+A `FoldingSection` (a `TextSegment`) has `IsFolded` (settable), `CollapsedText`, `IsDefinition`, `Tag`
+and `Owner`. A provider reports `FoldingRange(StartOffset, EndOffset, CollapsedText, IsCollapsedByDefault,
+IsDefinition)`. While a section is folded, the lines after its start line up to its end line are
+hidden: its start line shows the text before the fold, a boxed placeholder (`{...}`), then the text after
+the fold on its end line. Line numbers stay the real ones; the line after the region is drawn directly
+under the header.
+
+- **Rows.** Caret movement, scrolling, clicks, hover and `GetPositionFromCharIndex` all work on rows, so
+  Up/Down skip folded lines, Left/Right step over folded text, Home/End go to the row's ends, and the
+  wheel's range counts visible rows.
+- **Fold margin.** The glyph (⊟/⊞) beside a section's first line toggles it. Hovering the glyph draws the
+  section's scope line down the margin. Clicking a placeholder unfolds it; hovering it shows the folded
+  text (at most 12 lines) as a tooltip.
+- **Keys.** Ctrl+M,M toggles the innermost section at the caret, Ctrl+M,O collapses to definitions, and
+  Ctrl+M,L expands all (or collapses all when nothing is folded).
+- **Edits.** Editing inside a folded section unfolds it; an edit that destroys a section's start removes
+  the section, so its text shows again. Sections follow edits, and the provider is asked again 250 ms
+  later; a section whose start and end survive keeps its folded state. `IsCollapsedByDefault` applies
+  when `Text` is set.
+- **Brace fallback.** A brace alone on its line folds from the end of the header line above it (placeholder
+  `...`). A block is a definition when its header is not a statement (`if`, `for`, `=`, `=>`, …) and it
+  holds no other definition — method bodies, not the types around them.
 
 ### `TextSegment` and `TextSegmentCollection<T>`
 
@@ -203,4 +242,4 @@ No equivalent; `RichTextBox` is the nearest and offers no gutter, tokenizer or c
 
 ## Not yet implemented
 
-See [docs/PRD.md](../PRD.md) §7.10: find & replace, bracket matching, code folding, and word wrap.
+See [docs/PRD.md](../PRD.md) §7.10: find & replace, bracket matching, and word wrap.
