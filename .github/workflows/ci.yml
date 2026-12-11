@@ -31,6 +31,12 @@ jobs:
       package-readme-os: ubuntu-latest
       # No coverage leg here — the real signal is the autopilot and the screenshots below.
       coverage: false
+      # GNOME Keyring for LibSecretStoreTests (#245). The test starts it on a private D-Bus session bus,
+      # never on the runner's own, so it needs only the binaries.
+      setup-command: >-
+        if [ "$RUNNER_OS" = Linux ]; then
+        sudo apt-get update && sudo apt-get install -y --no-install-recommends gnome-keyring libsecret-1-0 dbus;
+        fi
 
   autopilot:
     name: autopilot (linux/gtk)

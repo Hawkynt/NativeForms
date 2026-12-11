@@ -1198,7 +1198,7 @@ var key = keys.Read(id);               // after a restart; null when the entry i
   `LibSecretStoreTests` starts a private D-Bus session bus with nothing on it and checks its GUID first,
   so the desktop's own keyring is never touched. It tests the "no Secret Service" failure, then starts
   `gnome-keyring-daemon` on that bus for the round trip. Set `NATIVEFORMS_TEST_KEYRING_DAEMON` to a
-  daemon that is not on `PATH`.
+  daemon that is not on `PATH`. The Linux CI leg installs GNOME Keyring, so both tests run there.
 
 ## The approval gate
 
