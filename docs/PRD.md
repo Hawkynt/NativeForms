@@ -2270,6 +2270,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `Changed`; consumers take `DesignSnapshot`s (document, text, semantic model).
 - [x] A 200-file project loads and compiles under 5 s on the CI runners (fixture projects in
       `NativeForms.Design.Tests`).
+- [x] C# highlighting (#206): a lexical pass from Roslyn's lexer per line (`CSharpLexicalTokenizer`, state =
+      open comment, verbatim or raw string) for immediate colours, and the semantic pass from Roslyn's
+      `Classifier` for the visible region through `CodeTextBox.SemanticRangesSource`; `DesignCodeServices`
+      wires an editor to the workspace.
+- [x] `CSharpColorScheme`: a colour per Roslyn classification, light and dark palettes picked by the
+      background, family fallbacks, user overrides.
+- [ ] Static symbols drawn bold (Could; `CodeToken` carries a colour only, a font style needs the editor's
+      paint path to take one).
 
 ### 17.7 Command layer (`NativeForms.Design`, #243)
 
