@@ -1,0 +1,120 @@
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+
+namespace Hawkynt.NativeForms.StartupProbe;
+
+/// <summary>
+/// The startup report of PRD §4 (#277), shared by the probe and the demo's <c>--measure-startup</c>: a thin
+/// owner-drawn strip docked to the form's bottom edge marks the first paint, and the first timer tick after it
+/// writes one <see cref="Prefix"/> line of JSON and closes the form. <c>NativeForms.Benchmarks startup</c> reads
+/// that line.
+/// </summary>
+/// <remarks>
+/// The strip is docked last, so it claims its edge before any other docked child and nothing covers it: a
+/// covered surface may never be asked to paint (Win32 clips siblings), and then no first paint would be seen.
+/// Memory is read on the tick after the paint, once the paint's own transients are behind it.
+/// </remarks>
+internal static class StartupReport {
+  /// <summary>Starts the report line; the JSON object follows on the same line.</summary>
+  public const string Prefix = "startup-report ";
+
+  /// <summary>How long after the form loaded a first paint may take before the report gives up.</summary>
+  private const int PaintTimeoutMilliseconds = 30_000;
+
+  private static Stopwatch _sinceMain = null!;
+  private static Form _form = null!;
+  private static string _scenario = string.Empty;
+  private static double _loadedMs = -1;
+  private static double _paintMs = -1;
+  private static double _sinceProcessStartMs = -1;
+  private static bool _reported;
+
+  /// <summary>0 once the report is written, 2 when no first paint was seen.</summary>
+  public static int ExitCode { get; private set; } = 2;
+
+  /// <summary>Arms the report on <paramref name="form"/>, which must not be shown yet.</summary>
+  /// <param name="form">The form being measured.</param>
+  /// <param name="sinceMain">The stopwatch started first thing in <c>Main</c>.</param>
+  /// <param name="scenario">The name the report carries.</param>
+  public static void Attach(Form form, Stopwatch sinceMain, string scenario) {
+    _form = form;
+    _sinceMain = sinceMain;
+    _scenario = scenario;
+    form.Controls.Add(new PaintSentinel { Dock = DockStyle.Bottom, Height = 2 });
+    form.Load += static (_, _) => {
+      _loadedMs = _sinceMain.Elapsed.TotalMilliseconds;
+      var watchdog = new Timer { Interval = PaintTimeoutMilliseconds };
+      watchdog.Tick += (_, _) => {
+        watchdog.Stop();
+        if (_reported)
+          return;
+
+        Console.Error.WriteLine($"startup-report: no first paint within {PaintTimeoutMilliseconds} ms of loading");
+        _form.Close();
+      };
+      watchdog.Start();
+    };
+  }
+
+  private static void FirstPaint() {
+    _paintMs = _sinceMain.Elapsed.TotalMilliseconds;
+
+    // Read here rather than at start, so the query does not sit on the path it measures.
+    using var self = Process.GetCurrentProcess();
+    _sinceProcessStartMs = (DateTime.Now - self.StartTime).TotalMilliseconds;
+
+    var settle = new Timer { Interval = 1 };
+    settle.Tick += (_, _) => {
+      settle.Stop();
+      Report();
+      _form.Close();
+    };
+    settle.Start();
+  }
+
+  private static void Report() {
+    _reported = true;
+    using var buffer = new MemoryStream();
+    using (var json = new Utf8JsonWriter(buffer)) {
+      json.WriteStartObject();
+      json.WriteString("scenario", _scenario);
+      json.WriteString("runtime", RuntimeFeature.IsDynamicCodeSupported ? "jit" : "aot");
+      json.WriteString("os", OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux");
+      json.WriteNumber("processors", Environment.ProcessorCount);
+      json.WriteNumber("controls", CountControls(_form) - 2);
+      json.WriteNumber("startup_ms", Math.Round(_sinceProcessStartMs, 1));
+      json.WriteNumber("main_to_paint_ms", Math.Round(_paintMs, 1));
+      json.WriteNumber("main_to_loaded_ms", Math.Round(_loadedMs, 1));
+      json.WriteNumber("working_set_kb", Environment.WorkingSet / 1024);
+      json.WriteNumber("managed_heap_kb", GC.GetTotalMemory(false) / 1024);
+      json.WriteEndObject();
+    }
+
+    Console.Out.WriteLine(Prefix + System.Text.Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length));
+    Console.Out.Flush();
+    ExitCode = 0;
+  }
+
+  /// <summary>Every control in the tree, the form and the sentinel included; the report subtracts both.</summary>
+  private static int CountControls(Control control) {
+    var count = 1;
+    foreach (var child in control.Controls)
+      count += CountControls(child);
+
+    return count;
+  }
+
+  /// <summary>The strip whose first paint is the form's.</summary>
+  private sealed class PaintSentinel : OwnerDrawnControl {
+    private bool _painted;
+
+    protected override void OnPaint(PaintEventArgs e) {
+      if (_painted)
+        return;
+
+      _painted = true;
+      FirstPaint();
+    }
+  }
+}

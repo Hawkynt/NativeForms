@@ -101,20 +101,13 @@ if (!minimalStartup && pageIndex >= 0 && pageIndex + 1 < args.Length && int.TryP
 if (measureStartup)
   Console.WriteLine($"  phase constructed: {startup.Elapsed.TotalMilliseconds:F1} ms");
 
-// --measure-startup stops the clock when the form loads (its whole peer tree realized, the window
-// up) and reports the cold time to first window, then closes on the first tick — once the message
-// loop is actually running, so the shutdown is clean — without driving the gallery.
-if (measureStartup && !shooting)
-  form.Load += (_, _) => {
-    startup.Stop();
-    Console.WriteLine($"startup-to-loaded: {startup.Elapsed.TotalMilliseconds:F1} ms");
-    var closer = new Hawkynt.NativeForms.Timer { Interval = 1 };
-    closer.Tick += (_, _) => {
-      closer.Stop();
-      form.Close();
-    };
-    closer.Start();
-  };
+// --measure-startup reports the cold time to the form's load (its whole peer tree realized) and then the
+// startup report of PRD §4 (#277): process start to first paint, working set and managed heap, on one
+// line NativeForms.Benchmarks reads. It closes once that is written, without driving the gallery.
+if (measureStartup && !shooting) {
+  form.Load += (_, _) => Console.WriteLine($"startup-to-loaded: {startup.Elapsed.TotalMilliseconds:F1} ms");
+  Hawkynt.NativeForms.StartupProbe.StartupReport.Attach(form, startup, minimalStartup ? "demo-minimal" : "demo");
+}
 
 // --shoot photographs the gallery and exits. It exists so "what does this actually look like on
 // Windows" has an answer that does not depend on someone having a Windows desktop in front of them:
@@ -314,5 +307,8 @@ Application.Run(form);
 // is invisible without this line.
 if (shooting)
   Note($"loop returned, {shootShots} shot(s) taken");
+
+if (measureStartup && !shooting)
+  return Hawkynt.NativeForms.StartupProbe.StartupReport.ExitCode;
 
 return shootFailures > 0 ? 1 : Autopilot.ExitCode;

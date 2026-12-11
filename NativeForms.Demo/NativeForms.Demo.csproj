@@ -20,6 +20,11 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
+  <!-- The measure-startup switch writes the same startup report as the startup probe (PRD §4, #277). -->
+  <ItemGroup>
+    <Compile Include="..\NativeForms.StartupProbe\StartupReport.cs" Link="StartupReport.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
     <ProjectReference Include="..\NativeForms.Flags\NativeForms.Flags.csproj" />
