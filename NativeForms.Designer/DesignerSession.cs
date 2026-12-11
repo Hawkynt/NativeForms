@@ -73,11 +73,15 @@ internal sealed class DesignerSession {
 
   /// <summary>
   /// Writes the files that changed since they were read or last saved: the <c>.Designer.cs</c>, and
-  /// <c>MyForm.cs</c> when a handler stub or a rename changed it (it is created when it did not exist).
-  /// Each keeps its byte-order mark and line endings, and each write is atomic.
+  /// <c>MyForm.cs</c> when a handler stub, a rename or a move changed it (it is created when it did not
+  /// exist). First, what is not UI initialization moves from the <c>.Designer.cs</c> to <c>MyForm.cs</c>
+  /// (<see cref="DesignHistory.Relocate"/>), as one undo step. Each file keeps its byte-order mark and line
+  /// endings, and each write is atomic.
   /// </summary>
+  /// <returns>The report of what moved; <see cref="DesignRelocationResult.HasMoves"/> is false when nothing did.</returns>
   /// <exception cref="DesignerException">A file cannot be written; what was written before stays saved.</exception>
-  public void Save() {
+  public DesignRelocationResult Save() {
+    var relocation = this.History.Relocate();
     var text = this.History.Text;
     if (!string.Equals(text, _savedText, StringComparison.Ordinal)) {
       TextFile.Write(this.Paths.DesignerFile, text, _encoding);
@@ -93,6 +97,7 @@ internal sealed class DesignerSession {
     }
 
     this.StateChanged?.Invoke(this, EventArgs.Empty);
+    return relocation;
   }
 
   /// <summary>

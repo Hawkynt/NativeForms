@@ -43,6 +43,9 @@ public sealed record CodeBehindMethod(string Name, IReadOnlyList<string> Paramet
 public static class CodeBehind {
   private const string DefaultIndent = "    ";
 
+  /// <summary>Where new members go: their indentation, the file's indent step, brace style and line ending.</summary>
+  internal readonly record struct MemberLayout(string Indent, string Unit, bool Allman, string NewLine);
+
   /// <summary>The methods of the designed type declared in a file, in file order; empty for no text.</summary>
   /// <param name="text">The file's text, or <see langword="null"/> when it does not exist.</param>
   /// <param name="header">The designed type.</param>
@@ -137,21 +140,44 @@ public static class CodeBehind {
     ArgumentNullException.ThrowIfNull(newLine);
     argumentsTypeName = argumentsTypeName.Replace('+', '.');
 
-    if (string.IsNullOrEmpty(text))
-      return NewFile(header, rootType, methodName, argumentsTypeName, newLine);
-
-    var root = Parse(text);
-    var nl = DetectNewLine(text) ?? newLine;
-    if (Parts(root, header).FirstOrDefault() is not { } part)
-      return AppendPart(text, root, header, rootType, methodName, argumentsTypeName, nl);
+    if (string.IsNullOrEmpty(text)) {
+      var dot = argumentsTypeName.LastIndexOf('.');
+      return dot > 0
+        ? NewFile(header, rootType, [$"using {argumentsTypeName[..dot]};"], l => Stub(methodName, argumentsTypeName[(dot + 1)..], l.Indent, l.Allman, l.NewLine), newLine)
+        : NewFile(header, rootType, [], l => Stub(methodName, argumentsTypeName, l.Indent, l.Allman, l.NewLine), newLine);
+    }
 
     if (Methods(text, header).Any(m => m.Name == methodName))
       return text;
 
-    var args = ArgumentsType(root, argumentsTypeName, header.Namespace);
+    var args = ArgumentsType(Parse(text), argumentsTypeName, header.Namespace);
+    return AddMembers(text, header, rootType, l => Stub(methodName, args, l.Indent, l.Allman, l.NewLine), newLine);
+  }
+
+  /// <summary>
+  /// Adds members to the designed type: before the closing brace of its first part in the file (after a
+  /// blank line), in the file's indentation, line ending and brace style. A file without such a part gets
+  /// one appended with the type's header (inside the matching namespace); no file at all gets a new one.
+  /// </summary>
+  /// <param name="text">The file's text, or <see langword="null"/> when it does not exist yet.</param>
+  /// <param name="header">The designed type.</param>
+  /// <param name="rootType">The base type of a new part when the header has none.</param>
+  /// <param name="members">Renders the members for a layout; each line ends with its line ending.</param>
+  /// <param name="newLine">The line ending of a new file.</param>
+  /// <param name="usings">The using directives a new file starts with.</param>
+  /// <exception cref="InvalidOperationException">The file declares another file-scoped namespace.</exception>
+  internal static string AddMembers(string? text, DesignTypeHeader header, string rootType, Func<MemberLayout, string> members, string newLine, IReadOnlyList<string>? usings = null) {
+    if (string.IsNullOrEmpty(text))
+      return NewFile(header, rootType, usings ?? [], members, newLine);
+
+    var root = Parse(text);
+    var nl = DetectNewLine(text) ?? newLine;
+    if (Parts(root, header).FirstOrDefault() is not { } part)
+      return AppendPart(text, root, header, rootType, members, nl);
+
     var unit = IndentUnit(text, part);
     var memberIndent = part.Members.FirstOrDefault() is { } first ? IndentOfLine(text, first.SpanStart) : IndentOfLine(text, part.SpanStart) + unit;
-    var stub = Stub(methodName, args, memberIndent, IsAllman(text, part), nl);
+    var body = members(new(memberIndent, unit, IsAllman(text, part), nl));
 
     var close = part.CloseBraceToken.SpanStart;
     var lineStart = LineStart(text, close);
@@ -161,13 +187,119 @@ public static class CodeBehind {
       sb.Append(nl);
     if (part.Members.Count > 0)
       sb.Append(nl);
-    sb.Append(stub);
+    sb.Append(body);
     if (!onOwnLine)
       sb.Append(IndentOfLine(text, part.SpanStart));
 
     var at = onOwnLine ? lineStart : close;
     return text.Insert(at, sb.ToString());
   }
+
+  /// <summary>
+  /// Appends statements to the end of the block body of a parameterless method of the designed type
+  /// (<c>OnComponentsInitialized</c>) in the file.
+  /// </summary>
+  /// <param name="text">The file's text.</param>
+  /// <param name="header">The designed type.</param>
+  /// <param name="methodName">The method.</param>
+  /// <param name="statements">Renders the statements for an indentation and a line ending; each line ends with its line ending.</param>
+  /// <returns>The new text, or <see langword="null"/> when the type has no such method with a block body.</returns>
+  internal static string? AppendToMethod(string text, DesignTypeHeader header, string methodName, Func<string, string, string> statements) {
+    var root = Parse(text);
+    var method = Parts(root, header)
+      .SelectMany(p => p.Members.OfType<MethodDeclarationSyntax>())
+      .FirstOrDefault(m => m.Identifier.ValueText == methodName && m.ParameterList.Parameters.Count == 0 && m.Body is not null);
+    if (method?.Body is not { } body)
+      return null;
+
+    var nl = DetectNewLine(text) ?? "\n";
+    var indent = body.Statements.FirstOrDefault() is { } first
+      ? IndentOfLine(text, first.SpanStart)
+      : IndentOfLine(text, method.SpanStart) + DetectIndentUnit(text);
+    var close = body.CloseBraceToken.SpanStart;
+    var lineStart = LineStart(text, close);
+    var onOwnLine = text.AsSpan(lineStart, close - lineStart).Trim().Length == 0;
+    var rendered = statements(indent, nl);
+    return onOwnLine
+      ? text.Insert(lineStart, rendered)
+      : text.Insert(close, nl + rendered + IndentOfLine(text, method.SpanStart));
+  }
+
+  /// <summary>
+  /// Adds using directives the file lacks, after its last top-level one (or at its start); the directives
+  /// are compared as written, without whitespace.
+  /// </summary>
+  internal static string AddUsings(string text, IEnumerable<string> usings) {
+    var root = Parse(text);
+    var present = root.Usings.Select(u => Squeeze(u.ToString())).ToHashSet(StringComparer.Ordinal);
+    var missing = usings.Where(u => present.Add(Squeeze(u))).ToList();
+    if (missing.Count == 0)
+      return text;
+
+    var nl = DetectNewLine(text) ?? "\n";
+    var sb = new StringBuilder();
+    if (root.Usings.LastOrDefault() is { } last) {
+      var at = last.FullSpan.End;
+      var lead = text[at - 1] == '\n' ? "" : nl;
+      sb.Append(lead);
+      foreach (var u in missing)
+        sb.Append(IndentOfLine(text, last.SpanStart)).Append(u).Append(nl);
+      return text.Insert(at, lead.Length == 0 ? sb.ToString() : sb.ToString().TrimEnd('\r', '\n'));
+    }
+
+    foreach (var u in missing)
+      sb.Append(u).Append(nl);
+    sb.Append(nl);
+    var start = root.Externs.LastOrDefault() is { } e ? e.FullSpan.End : 0;
+    return text.Insert(start, sb.ToString());
+  }
+
+  /// <summary>Whether a file has syntax errors.</summary>
+  internal static bool HasSyntaxErrors(string text) => Parse(text).GetDiagnostics().Any(d => d.Severity == DiagnosticSeverity.Error);
+
+  /// <summary>
+  /// Whether the designed type declares, in a file, a member that a member of the <c>.Designer.cs</c> would
+  /// clash with: a method of the same name and parameter types (a partial declaration and its
+  /// implementation do not clash), or any other member of the same name.
+  /// </summary>
+  internal static bool Declares(string? text, DesignTypeHeader header, MemberDeclarationSyntax member) {
+    if (string.IsNullOrEmpty(text))
+      return false;
+
+    var parts = Parts(Parse(text), header).ToList();
+    if (member is MethodDeclarationSyntax method) {
+      var signature = Signature(method);
+      var isPartial = method.Modifiers.Any(SyntaxKind.PartialKeyword);
+      return parts.SelectMany(p => p.Members.OfType<MethodDeclarationSyntax>()).Any(m =>
+        Signature(m) == signature
+        && !(isPartial && m.Modifiers.Any(SyntaxKind.PartialKeyword) && (m.Body is null && m.ExpressionBody is null) != (method.Body is null && method.ExpressionBody is null)));
+    }
+
+    if (member is ConstructorDeclarationSyntax ctor) {
+      var signature = Squeeze(ctor.ParameterList.ToString());
+      return parts.SelectMany(p => p.Members.OfType<ConstructorDeclarationSyntax>())
+        .Any(c => c.Modifiers.Any(SyntaxKind.StaticKeyword) == ctor.Modifiers.Any(SyntaxKind.StaticKeyword) && Squeeze(c.ParameterList.ToString()) == signature);
+    }
+
+    var names = MemberNames(text, header);
+    return DeclaredNames(member).Any(names.Contains);
+  }
+
+  /// <summary>The names a member declares: its identifier, or each variable of a field.</summary>
+  internal static IEnumerable<string> DeclaredNames(MemberDeclarationSyntax member) => member switch {
+    BaseFieldDeclarationSyntax f => f.Declaration.Variables.Select(v => v.Identifier.ValueText),
+    MethodDeclarationSyntax m => [m.Identifier.ValueText],
+    PropertyDeclarationSyntax p => [p.Identifier.ValueText],
+    EventDeclarationSyntax e => [e.Identifier.ValueText],
+    BaseTypeDeclarationSyntax t => [t.Identifier.ValueText],
+    DelegateDeclarationSyntax d => [d.Identifier.ValueText],
+    _ => [],
+  };
+
+  private static string Signature(MethodDeclarationSyntax m)
+    => m.Identifier.ValueText + "`" + (m.TypeParameterList?.Parameters.Count ?? 0) + "(" + string.Join(",", m.ParameterList.Parameters.Select(p => Squeeze(p.Type?.ToString() ?? ""))) + ")";
+
+  private static string Squeeze(string code) => string.Concat(code.Where(c => !char.IsWhiteSpace(c)));
 
   /// <summary>
   /// Renames a component's uses inside the designed type: <c>this.old</c>, a bare <c>old</c> that is not a
@@ -342,27 +474,23 @@ public static class CodeBehind {
     return sb.Append(indent).Append('}').Append(nl).ToString();
   }
 
-  /// <summary>A new <c>MyForm.cs</c>: the imports the stub needs, the namespace, the containing types and the part.</summary>
-  private static string NewFile(DesignTypeHeader header, string rootType, string methodName, string argumentsTypeName, string nl) {
+  /// <summary>A new <c>MyForm.cs</c>: the usings, the namespace, the containing types and the part with its members.</summary>
+  private static string NewFile(DesignTypeHeader header, string rootType, IReadOnlyList<string> usings, Func<MemberLayout, string> members, string nl) {
     var sb = new StringBuilder();
-    var dot = argumentsTypeName.LastIndexOf('.');
-    var args = argumentsTypeName;
-    if (dot > 0) {
-      var ns = argumentsTypeName[..dot];
-      sb.Append("using ").Append(ns).Append(';').Append(nl).Append(nl);
-      args = argumentsTypeName[(dot + 1)..];
-    }
+    foreach (var u in usings)
+      sb.Append(u).Append(nl);
+    if (usings.Count > 0)
+      sb.Append(nl);
 
     if (header.Namespace.Length > 0)
       sb.Append("namespace ").Append(header.Namespace).Append(';').Append(nl).Append(nl);
 
-    sb.Append(PartText(header, rootType, methodName, args, "", DefaultIndent, nl));
+    sb.Append(PartText(header, rootType, members, "", DefaultIndent, nl));
     return sb.ToString();
   }
 
   /// <summary>Appends a part of the designed type to a file that has none, inside the matching namespace.</summary>
-  private static string AppendPart(string text, CompilationUnitSyntax root, DesignTypeHeader header, string rootType, string methodName, string argumentsTypeName, string nl) {
-    var args = ArgumentsType(root, argumentsTypeName, header.Namespace);
+  private static string AppendPart(string text, CompilationUnitSyntax root, DesignTypeHeader header, string rootType, Func<MemberLayout, string> members, string nl) {
     var unit = DetectIndentUnit(text);
     var tail = text.EndsWith('\n') ? "" : nl;
     var fileScoped = root.Members.OfType<FileScopedNamespaceDeclarationSyntax>().FirstOrDefault();
@@ -370,7 +498,7 @@ public static class CodeBehind {
       if (fileScoped.Name.ToString() != header.Namespace)
         throw new InvalidOperationException($"The file is in namespace '{fileScoped.Name}', not '{header.Namespace}'; the designed type cannot be added to it.");
 
-      return text + tail + nl + PartText(header, rootType, methodName, args, "", unit, nl);
+      return text + tail + nl + PartText(header, rootType, members, "", unit, nl);
     }
 
     if (header.Namespace.Length > 0
@@ -378,21 +506,21 @@ public static class CodeBehind {
       var close = block.CloseBraceToken.SpanStart;
       var lineStart = LineStart(text, close);
       var indent = IndentOfLine(text, block.SpanStart) + unit;
-      var part = PartText(header, rootType, methodName, args, indent, unit, nl);
+      var part = PartText(header, rootType, members, indent, unit, nl);
       return text.AsSpan(lineStart, close - lineStart).Trim().Length == 0
         ? text.Insert(lineStart, (block.Members.Count > 0 ? nl : "") + part)
         : text.Insert(close, nl + part);
     }
 
     if (header.Namespace.Length == 0)
-      return text + tail + nl + PartText(header, rootType, methodName, args, "", unit, nl);
+      return text + tail + nl + PartText(header, rootType, members, "", unit, nl);
 
-    var body = PartText(header, rootType, methodName, args, unit, unit, nl);
+    var body = PartText(header, rootType, members, unit, unit, nl);
     return text + tail + nl + "namespace " + header.Namespace + nl + "{" + nl + body + "}" + nl;
   }
 
-  /// <summary>The part's declaration (wrapped in its containing types) holding one stub, Allman style.</summary>
-  private static string PartText(DesignTypeHeader header, string rootType, string methodName, string args, string indent, string unit, string nl) {
+  /// <summary>The part's declaration (wrapped in its containing types) holding the members, Allman style.</summary>
+  private static string PartText(DesignTypeHeader header, string rootType, Func<MemberLayout, string> members, string indent, string unit, string nl) {
     var sb = new StringBuilder();
     var current = indent;
     foreach (var outer in header.ContainingTypes) {
@@ -412,7 +540,7 @@ public static class CodeBehind {
       sb.Append(' ').Append(header.Constraints);
 
     sb.Append(nl).Append(current).Append('{').Append(nl)
-      .Append(Stub(methodName, args, current + unit, allman: true, nl))
+      .Append(members(new(current + unit, unit, true, nl)))
       .Append(current).Append('}').Append(nl);
 
     for (var i = header.ContainingTypes.Count - 1; i >= 0; --i) {

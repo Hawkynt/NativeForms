@@ -15,6 +15,24 @@ public sealed partial class DesignDocument {
   private bool _qualify = true;
   private Func<string, bool> _isEnumType = ToolkitCatalog.IsEnumType;
 
+  /// <summary>The parsed text.</summary>
+  internal string SourceText => _text;
+
+  /// <summary>The file's line ending.</summary>
+  internal string NewLine => _newLine;
+
+  /// <summary>The designed class, or <see langword="null"/> for a new or class-less document.</summary>
+  internal ClassDeclarationSyntax? ClassSyntax => _class;
+
+  /// <summary><c>InitializeComponent</c>, or <see langword="null"/>.</summary>
+  internal MethodDeclarationSyntax? MethodSyntax => _method;
+
+  /// <summary>Whether the file writes <c>this.</c> before its members.</summary>
+  internal bool QualifiesMembers => _qualify;
+
+  /// <summary>Whether a field is the <c>components</c> container or a component the file creates.</summary>
+  internal bool IsDesignerField(string name) => name == ContainerField || _fields.Exists(f => f.IsComponent && f.Name == name);
+
   private DesignDocument(string text, string newLine, bool isNew) {
     _text = text;
     _newLine = newLine;
@@ -189,6 +207,9 @@ public sealed partial class DesignDocument {
   }
 
   private DesignStatement Classify(StatementSyntax statement, HashSet<string> components) {
+    if (IsInitializedHook(statement))
+      return new(DesignStatementKind.ComponentsInitialized, RootName, DesignRelocation.HookName) { Original = statement };
+
     var result = statement is ExpressionStatementSyntax { Expression: var expression }
       ? expression switch {
         AssignmentExpressionSyntax assignment => this.ClassifyAssignment(statement, assignment, components),
@@ -199,6 +220,15 @@ public sealed partial class DesignDocument {
 
     return result ?? Fallback(statement, components);
   }
+
+  /// <summary><c>this.OnComponentsInitialized();</c> or <c>OnComponentsInitialized();</c>.</summary>
+  internal static bool IsInitializedHook(StatementSyntax statement)
+    => statement is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { ArgumentList.Arguments.Count: 0 } invocation }
+      && invocation.Expression switch {
+        MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression, Expression: ThisExpressionSyntax, Name: IdentifierNameSyntax n } => n.Identifier.ValueText == DesignRelocation.HookName,
+        IdentifierNameSyntax n => n.Identifier.ValueText == DesignRelocation.HookName,
+        _ => false,
+      };
 
   /// <summary>Whatever the subset does not cover: opaque when it touches a component, foreign otherwise.</summary>
   private static DesignStatement Fallback(StatementSyntax statement, HashSet<string> components, string? target = null, string? member = null) {

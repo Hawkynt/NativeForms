@@ -4,7 +4,7 @@
 
 This page covers the designer (epic #115): [the designer app](#the-designer-app) with its
 [IDE launch](#launching-it-from-your-ide) and [item template](#the-item-template) (#114), the code model
-(#110), the design-time catalog (#111), including
+(#110) with [the move of non-UI code on save](#moving-code-out-of-the-designer-file-on-save), the design-time catalog (#111), including
 [custom controls in the designer](#custom-controls-in-the-designer), the
 [design surface](#the-design-surface) (#112), and the
 [property grid, events and outline](#property-grid-events-and-outline) (#113).
@@ -33,8 +33,10 @@ What the app does with the files:
 
 - **It never compiles or instantiates your form.** A generic form with only a private constructor
   opens, takes edits and saves like any other.
-- **Save** (Ctrl+S) writes what changed: `MyForm.Designer.cs`, and `MyForm.cs` when a handler stub or a
-  rename changed it (it is created when it did not exist). Each file keeps its byte-order mark (UTF-8,
+- **Save** (Ctrl+S) writes what changed: `MyForm.Designer.cs`, and `MyForm.cs` when a handler stub, a
+  rename or a [move](#moving-code-out-of-the-designer-file-on-save) changed it (it is created when it did
+  not exist). Code that is not UI initialization moves out of `MyForm.Designer.cs` first, and the status
+  line reports what moved. Each file keeps its byte-order mark (UTF-8,
   UTF-8 with BOM, UTF-16 LE/BE) and its line endings. Every write goes to a temporary file that then
   replaces the original in one rename, so a failed save leaves the old file intact. A file that is
   neither UTF-8 nor UTF-16 is refused instead of being mangled.
@@ -187,7 +189,8 @@ Each statement of `InitializeComponent` becomes a `DesignStatement` with a `Kind
 | `ComponentsAdd` | `this.components.Add(this.x);` |
 | `Layout` | `SuspendLayout()`, `ResumeLayout(...)`, `PerformLayout()` |
 | `Opaque` | UI initialization outside the subset (it touches a component): `this.button1.Text = Strings.Ok;`, `this.grid.Columns.Add(MakeColumn());`, a lambda handler, a loop over a component |
-| `Foreign` | a statement that touches no component: `LoadSettings();`, `_cache = new();`, logging |
+| `Foreign` | a statement that touches no component: `LoadSettings();`, `_cache = new();`, logging. A save [moves it](#moving-code-out-of-the-designer-file-on-save) to `MyForm.cs` |
+| `ComponentsInitialized` | `this.OnComponentsInitialized();`, the call that runs the moved statements |
 
 Readable values (`DesignValueKind`) are literals, `null`, enum members (including `|` flags and the
 casts Windows Forms writes around them), `Color.Name` / `SystemColors.Name` / `Color.FromArgb(...)`,
@@ -235,6 +238,59 @@ the fields.
 A document with errors (`HasErrors`: syntax errors, no class, an expression-bodied
 `InitializeComponent`) refuses to `Write()` and editing throws `InvalidOperationException`. A save
 never guesses.
+
+## Moving code out of the designer file on save
+
+The designer owns only the component fields, `components`, `InitializeComponent` and the standard
+`Dispose(bool)`. Everything else in `MyForm.Designer.cs` moves to `MyForm.cs` on save
+(`DesignRelocation.Relocate`, or `DesignHistory.Relocate()`, which the app calls before it writes):
+
+| What | Where it goes |
+|---|---|
+| A foreign member: a method, a non-component field, a property, an event, a constructor, a nested type, ... | `MyForm.cs`, as written, with the comments right above it. A `#region` whose members all move goes whole. |
+| A customized `Dispose(bool)`: anything but the `if (disposing && components != null) components.Dispose(); base.Dispose(disposing);` pattern (in its usual spellings) | `MyForm.cs`, whole. The designer never writes a `Dispose` of its own. |
+| A `Foreign` statement of `InitializeComponent` (`LoadSettings();`, `_cache = new();`) | `partial void OnComponentsInitialized()` in `MyForm.cs`, in order, after what an earlier save put there. |
+
+For moved statements, `.Designer.cs` declares `partial void OnComponentsInitialized();` after
+`InitializeComponent` and calls it as the method's last statement. Moved statements keep their order
+among themselves. They now run after the UI initialization, which they do not touch. Statements the
+designer adds later go before that call.
+
+```csharp
+// MyForm.Designer.cs after the save
+        this.ResumeLayout(false);
+        this.OnComponentsInitialized();
+    }
+
+    partial void OnComponentsInitialized();
+
+// MyForm.cs
+    partial void OnComponentsInitialized()
+    {
+        LoadSettings();
+    }
+```
+
+- **Byte-preserving.** Both files get text edits only. The moved lines leave `.Designer.cs` and nothing
+  else in it changes. `MyForm.cs` gets insertions at the end of the type's first part. The moved text
+  takes that file's indentation and line endings. A multi-line string inside it stays exactly as it
+  was. The using directives of `.Designer.cs` that `MyForm.cs` lacks are added to it.
+- **A missing part or file.** When `MyForm.cs` has no part of the type, one with the identical header
+  is appended (namespace, containing types, modifiers, type parameters and constraints). When the file
+  does not exist, it is created.
+- **Undo and idempotence.** The move is one undo step, *Move code to the code-behind*, over both files.
+  A second save moves nothing.
+- **The save report.** `DesignRelocationResult.Entries` lists every move, and `Summary("MyForm.cs")`
+  puts it on one line, which the app shows on its status line:
+  `Saved MyForm.Designer.cs. Moved to MyForm.cs: method LoadSettings(), field _count, 1 statement into OnComponentsInitialized().`
+- **What stays, and why** (`Kept` entries, also in the report):
+  - a member `MyForm.cs` already declares;
+  - a field declaration that mixes components and other fields;
+  - a statement that shares a local variable with one that stays;
+  - a `return`, `goto`, label or `yield`, since moving it would change the control flow.
+
+  Nothing moves at all when the class uses `#if`, when `MyForm.cs` has syntax errors or another
+  file-scoped namespace, or when the result would not parse.
 
 ## The design-time catalog
 
@@ -519,11 +575,6 @@ The inspector's Should items (#113): modal editors for `Font`, `Image` and the c
 `Columns`, `TabPages`). `Font` and `Image` rows are read-only for now, and the collections, being
 get-only, have no row yet. Also open: the default event from an attribute instead of
 the built-in preference list; and reordering siblings in the outline.
-
-Moving content that is not UI out of `.Designer.cs` is the remaining part of #110. That covers foreign
-members, a customized `Dispose`, and `Foreign` statements, which go into
-`partial void OnComponentsInitialized()` in `MyForm.cs`, with a save report. The model already
-classifies `Foreign` statements and keeps them in place, so nothing is lost meanwhile.
 
 The catalog's Should items (#111) are open: a `ShouldSerializeX()` method convention for defaults that
 are not constants, and a per-type `[DesignerIcon]` key (the icon key is the simple type name for now).
