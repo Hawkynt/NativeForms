@@ -25,6 +25,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Recorded provider transcripts (AssistantToolLoopTests). -->
+    <None Include="Assist\Transcripts\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NativeForms.Design\NativeForms.Design.csproj" />
     <!-- As a library, not an analyzer: DesignerCatalogGeneratorTests drives the generator in-process over
          small sample compilations (the cases the toolkit itself does not contain). -->

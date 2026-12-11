@@ -2369,3 +2369,21 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] `ResxCultureSet`: `Strings.resx`, `Strings.de.resx`, `Strings.fr-CA.resx` grouped by base name;
       the SDK builds `de/<App>.resources.dll` from a culture file (build test) (#226).
 - [x] Round trip of 22 real-world `.resx` files from dotnet/winforms (MIT), LF and CRLF (#226).
+
+### 17.10 Assistant (`NativeForms.Design/Assist`, epic #180)
+
+- [x] Provider-neutral chat (#244): `IChatProvider` lists models and streams a reply to a conversation
+      (system prompt, stable context, messages with text, image, tool-call, tool-result and reasoning parts,
+      tool definitions with JSON schemas, volatile context last) as text, reasoning and tool-call deltas,
+      then one `ChatCompleted` with the stop reason (end turn, tool use, max tokens, refusal, error) and
+      usage.
+- [x] `AssistantToolLoop`: tool calls run only through the command layer (`DesignerCommandTools`, one tool per
+      command); inputs are parsed as JSON and validated against the command's schema before anything runs, a
+      failure goes back to the model as an error result; `IAssistantApproval` decides per call; all steps of a
+      turn share a merge key, so one undo reverts the turn; `max_tokens`, refusals and errors run no pending
+      call and tell the user why.
+- [x] `FakeChatProvider` and `RecordedChatProvider` (JSON transcripts) so CI runs every assistant test without
+      keys or network; a socket and HTTP telemetry guard fails the assistant tests on any non-loopback
+      connection.
+- [x] Providers are plugins: `IChatProviderFactory` per kind in an explicit `ChatProviderCatalog`, no assembly
+      scanning and no reflection; nothing is sent until the user starts a request.
