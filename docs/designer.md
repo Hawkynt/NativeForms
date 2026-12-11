@@ -710,6 +710,31 @@ without a colour falls back to its family (XML documentation parts, regex and JS
 overloaded operators), else to `Text`. Override a colour with `scheme[ClassificationTypeNames.LocalName] = …`,
 then assign the scheme to `DesignCodeServices.Scheme` again to recolour.
 
+## Completion in the code view
+
+`DesignCodeServices` answers the editor's `CompletionSource` from Roslyn's `CompletionService` (#207):
+
+- **When.** Ctrl+Space; the first letter of a word where Roslyn would complete (later letters refilter the
+  same list, so a fast typist still gets one); and `.`, a space (after `new`, `override`, `partial`), `#`,
+  `<`, `[` and `:` when Roslyn's `ShouldTriggerCompletion` agrees. A space after an ordinary word asks for
+  nothing.
+- **What.** Members after `.`, types, keywords, locals, `override` and `partial` members, and the types of
+  namespaces not imported yet (their namespace is shown after the signature). Each item has the editor's
+  glyph for its kind, its signature as the detail and the XML documentation summary in the strip below.
+- **Matching.** The typed prefix ranks the list: exact, then prefix (case first), then camel-case humps
+  (`AL` → `AppendLine`, `sb` → `StringBuilder`), then substring. Roslyn's own best match (`FilterItems`)
+  leads its group, and an empty prefix keeps Roslyn's priority and sort order. The list holds 200 items and
+  scrolls.
+- **Commit.** Enter, Tab or a click accept. So does a commit character from Roslyn's rules (`.`, `(`, `;`,
+  …), but never a space, and only for an item that matched by prefix or humps. Roslyn's `CompletionChange`
+  is what gets applied: it can edit outside the word (`using System.Text;` at the top for an unimported
+  type, the whole `protected override void OnLoad(EventArgs e) { base.OnLoad(e); }` for an override) and
+  place the caret. It is applied as one undo step. The change is computed on the text the list was made for
+  and carried over the letters typed since.
+
+Without the workspace's MSBuild evaluation, documentation comes from the XML files that packages ship next
+to their reference assemblies.
+
 ## The command layer
 
 Every designer operation is a named command with a JSON schema for its arguments and its result. The

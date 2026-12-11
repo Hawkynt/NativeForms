@@ -2282,6 +2282,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       wires an editor to the workspace.
 - [x] `CSharpColorScheme`: a colour per Roslyn classification, light and dark palettes picked by the
       background, family fallbacks, user overrides.
+- [x] IntelliSense completion (#207) from Roslyn's `CompletionService`: Ctrl+Space, word starts and
+      trigger characters (`.`, space after `new`/`override`, …); kind glyph, signature, XML docs;
+      prefix/camel-hump ranking with Roslyn's best match first; commit characters; `override`/`partial`
+      members and unimported types; the item's `CompletionChange` (usings, signatures, caret) applied as
+      one undo step.
+- [x] `CodeTextBox` completion: `CodeCompletionItem.CommitCharacters` and `GetChange` (edits outside the
+      word, one undo step, fallback to `InsertText`), lists of up to 200 items scrolling 8 rows at a time.
 - [ ] Static symbols drawn bold (Could; `CodeToken` carries a colour only, a font style needs the editor's
       paint path to take one).
 
