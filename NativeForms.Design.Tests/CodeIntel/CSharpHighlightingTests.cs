@@ -104,17 +104,19 @@ internal sealed class CSharpHighlightingTests {
     var (workspace, services, editor, _) = await this.Open(code);
     using (workspace)
     using (services) {
-      var line = code.IndexOf("var x", StringComparison.Ordinal);
-      var ranges = await services.ClassifyAsync(editor.CurrentSnapshot, 0, code.Length, CancellationToken.None);
+      // Offsets are the editor's: it joins lines with \n, while a checkout may give this file \r\n.
+      var text = editor.Text;
+      var line = text.IndexOf("var x", StringComparison.Ordinal);
+      var ranges = await services.ClassifyAsync(editor.CurrentSnapshot, 0, text.Length, CancellationToken.None);
 
       Assert.Multiple(() => {
         Assert.That(ColorAt(ranges, line + "var x = new ".Length), Is.EqualTo(_Light[ClassificationTypeNames.ClassName]), "Button");
         Assert.That(ColorAt(ranges, line + "var ".Length), Is.EqualTo(_Light[ClassificationTypeNames.LocalName]), "x");
-        Assert.That(ColorAt(ranges, code.IndexOf("Controls", StringComparison.Ordinal)), Is.EqualTo(_Light[ClassificationTypeNames.PropertyName]));
-        Assert.That(ColorAt(ranges, code.IndexOf("Add(", StringComparison.Ordinal)), Is.EqualTo(_Light[ClassificationTypeNames.MethodName]));
-        Assert.That(ColorAt(ranges, code.IndexOf("MyForm :", StringComparison.Ordinal)), Is.EqualTo(_Light[ClassificationTypeNames.ClassName]));
-        Assert.That(ColorAt(ranges, code.IndexOf("Form {", StringComparison.Ordinal)), Is.EqualTo(_Light[ClassificationTypeNames.ClassName]));
-        Assert.That(ranges.Any(r => At([r], code.IndexOf("\"", StringComparison.Ordinal)) is not null), Is.False, "literals stay the lexer's");
+        Assert.That(ColorAt(ranges, text.IndexOf("Controls", StringComparison.Ordinal)), Is.EqualTo(_Light[ClassificationTypeNames.PropertyName]));
+        Assert.That(ColorAt(ranges, text.IndexOf("Add(", StringComparison.Ordinal)), Is.EqualTo(_Light[ClassificationTypeNames.MethodName]));
+        Assert.That(ColorAt(ranges, text.IndexOf("MyForm :", StringComparison.Ordinal)), Is.EqualTo(_Light[ClassificationTypeNames.ClassName]));
+        Assert.That(ColorAt(ranges, text.IndexOf("Form {", StringComparison.Ordinal)), Is.EqualTo(_Light[ClassificationTypeNames.ClassName]));
+        Assert.That(ranges.Any(r => At([r], text.IndexOf("\"", StringComparison.Ordinal)) is not null), Is.False, "literals stay the lexer's");
       });
     }
   }
