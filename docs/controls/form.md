@@ -50,6 +50,38 @@ paddings. An auto-sized label moves but keeps the size its text measures, and fo
 where the scaled design puts them. The default `AutoScaleMode.None` keeps every size a device pixel,
 for code that already sizes from measured fonts.
 
+## Responsive breakpoints
+
+`Breakpoints` are named width thresholds that switch the form between layouts at run time — a side
+panel that becomes a hamburger pane on a small laptop, a ribbon that minimizes — without resize code:
+
+```csharp
+Breakpoints.Add(new Breakpoint("Narrow", 0));
+Breakpoints.Add(new Breakpoint("Wide", 800));
+AddBreakpointOverride("Narrow", details, "Visible", static c => c.Visible, static (c, v) => c.Visible = v, false);
+AddBreakpointOverride("Narrow", nav, "PaneDisplayMode", static c => c.PaneDisplayMode,
+    static (c, v) => c.PaneDisplayMode = v, NavigationViewPaneDisplayMode.Minimal);
+AddBreakpointOverride("Narrow", grid.ColumnStyles[1], "Width", static c => c.Width, static (c, v) => c.Width = v, 0f);
+BreakpointChanged += (_, e) => status.Text = e.Current?.Name ?? "";
+```
+
+- Widths are **logical (96-dpi) pixels**: the client width divided by the display scale, so 800 means
+  the same physical width at 100 % and at 150 %. A breakpoint can also require a minimum
+  `MinDpiScale` or an `Orientation` (`Landscape`/`Portrait`).
+- Of the breakpoints whose conditions hold, the one with the largest `MinWidth` the width reaches is
+  `ActiveBreakpoint` (`null` below every threshold).
+- **Hysteresis**: once one is active, the width must move `BreakpointHysteresis` (default 4) logical
+  pixels past a threshold before the layout switches, so dragging the window edge across 800 does not
+  flip it on every pixel. Adding or removing breakpoints re-evaluates without the band.
+- Overrides are a table of (component, property name, getter, setter, value) — delegates, no
+  reflection, so it trims and AOT-compiles. Every override of a switch is applied inside one
+  `SuspendLayout`/`ResumeLayout`, then the virtual `ApplyBreakpoint(Breakpoint?)` runs for anything the
+  table cannot express, and `BreakpointChanged` is raised once. A property's value outside every
+  breakpoint that overrides it is captured when the first override replaces it and restored when
+  none applies.
+- Evaluation happens when the form realizes and on every resize the backend reports — all three
+  backends deliver size changes during a live resize, so the switch happens while dragging.
+
 ## Window management
 
 All window-management state is buffered in managed fields until the form is realized, flushed into the peer when the native window is created, and forwarded live afterwards.

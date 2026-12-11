@@ -407,6 +407,16 @@ strategy (may differ per platform; note exceptions inline).
         (Win32 `WM_ENTERSIZEMOVE`/`WM_EXITSIZEMOVE`; default no-op where the window manager does not
         announce the gesture) (#59). GTK infers the gesture from `configure-event`s while the primary
         button is held and polls for its release, ignoring changes it requested itself (X11) (#162)
+  - [x] Responsive breakpoints (#264): `Form.Breakpoints` (named minimum widths in logical pixels,
+        optional `MinDpiScale`/`Orientation`), `ActiveBreakpoint` + `BreakpointChanged`, a reflection-free
+        override table (`AddBreakpointOverride` with getter/setter delegates, base values captured and
+        restored) applied inside one `SuspendLayout`/`ResumeLayout`, the `ApplyBreakpoint` hook, and
+        hysteresis (`BreakpointHysteresis`, 4 px) so a width oscillating at a threshold does not flap.
+        Tested for visibility, dock, size, `NavigationView.PaneDisplayMode`, `Ribbon.Minimized`, table-layout
+        column styles (`BreakpointTests`);
+        the demo's main form uses one, so the NativeAOT publish covers it
+    - [ ] Designer: author per-breakpoint overrides and emit them into `.Designer.cs`
+    - [ ] Verify on macOS that live resize switches during the drag (Cocoa delivers size changes; not watched yet)
   - [~] `Form.ResizeBegin`/`ResizeEnd` on macOS (#162)
     - [x] The gesture logic: `CocoaMoveSizeGesture` starts a move on `windowWillMove:` and a resize on
           `windowWillStartLiveResize:`, only with the primary button held. A move ends on the left mouse-up
