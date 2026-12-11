@@ -58,6 +58,7 @@ public sealed partial class DesignCodeServices : IDisposable {
     services.AttachFormatting();
     services.AttachSignatureHelp();
     services.AttachQuickInfo();
+    services.AttachRename();
     return services;
   }
 
@@ -75,6 +76,7 @@ public sealed partial class DesignCodeServices : IDisposable {
     this.DetachFormatting();
     this.DetachSignatureHelp();
     this.DetachQuickInfo();
+    this.DetachRename();
   }
 
   /// <summary>
