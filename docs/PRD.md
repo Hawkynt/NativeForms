@@ -1200,6 +1200,14 @@ strategy (may differ per platform; note exceptions inline).
         genuine check box. That control group is what distinguishes "our reply did not take" from "this
         machine cannot tell a check box from a pane"; without it the test would have looked like a defect
         in the toolkit.
+  - [x] **Accessibility-tree tests per backend** (#270): `AccessibilityTreeTests` dumps the tree of real
+        windows as assistive technology reads it (AT-SPI over D-Bus on Linux, the UI Automation client on
+        Windows, the NSAccessibility attributes on macOS through the gallery's `--a11y-tree` switch) and
+        compares it with committed per-platform snapshots: one window per control, the gallery's Basics
+        page, and a pass over every gallery page that fails on an unknown role or an unnamed button,
+        check box, radio button, link, tab or menu item. Reading the GTK tree back this way found 20 of the
+        23 ATK role numbers wrong (a check box was announced as a check menu item, a label as text); they
+        are corrected against `atk_role_get_name`.
   - [ ] macOS/NSAccessibility (`CocoaAccessibility.Describe` ships: it sets `setAccessibilityLabel:`,
         `setAccessibilityHelp:` and a real AppKit role constant — resolved out of the framework's
         exported symbols rather than hardcoded — behind a `respondsToSelector:` guard, and both

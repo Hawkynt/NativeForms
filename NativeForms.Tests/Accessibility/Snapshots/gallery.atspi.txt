@@ -1,0 +1,49 @@
+## Basics
+page tab "Basics"
+  label "Button + MVVM counter"
+  label "Click the button."
+  progress bar
+  button "Click me 🎨" [focusable]
+  button "Disabled" [disabled, focusable]
+  label "Button → modal dialog"
+  button "Show a modal MessageBox…" [focusable]
+  label "Result: (not asked yet)"
+  button "Custom MessageBox…" [focusable]
+  label "Button: FlatStyle (painted)"
+  button "Flat" [focusable]
+  button "Popup" [focusable]
+  label "Label"
+  label "AutoSize measures this label."
+  label "TextAlign = MiddleCenter"
+  label "LinkLabel"
+  link "Open the project page 🔗" [focusable]
+  label "CheckBox"
+  check box "Plain check box ☑️" [focusable]
+  check box "Checked from the start" [checked, focusable]
+  check box "With an animated icon" [focusable]
+  check box "Disabled" [disabled, focusable]
+  check box "Tri-state (click me: on → mixed → off)" [disabled, checked, mixed, focusable]
+  label "ToggleSwitch"
+  panel "Notifications 🔔 (colour emoji)" [focusable]
+  label "Label: mnemonic and image"
+  label "&Underlined mnemonic"
+  label "&Literal"
+  panel
+  label "…a picture, and no caption at all"
+  panel "…and one with a &caption beside it"
+  label "RadioButton (nested in a GroupBox)"
+  grouping "Size 📏"
+    radio button "Small 🐣" [focusable]
+    radio button "Medium" [focusable]
+    radio button "Large" [focusable]
+  label "ProgressBar"
+  progress bar
+  progress bar
+  progress bar
+  progress bar
+  label "0 %"
+  label "50 %"
+  label "100 %"
+  label "PictureBox (animated + gradients)"
+  image
+

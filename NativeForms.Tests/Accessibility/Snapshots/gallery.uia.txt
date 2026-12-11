@@ -1,0 +1,56 @@
+## Basics
+Pane "Basics" [focusable]
+  Text "Button + MVVM counter"
+  Text "Click the button."
+  ProgressBar "Click the button." [focusable]
+  Button "Click me 🎨" [focusable]
+    Button "Click me 🎨" [focusable]
+  Button "Disabled" [disabled, focusable]
+  Text "Button → modal dialog"
+  Button "Show a modal MessageBox…" [focusable]
+  Text "Result: (not asked yet)"
+  Button "Custom MessageBox…" [focusable]
+  Text "Button: FlatStyle (painted)"
+  Button "Flat" [focusable]
+    Button "Flat" [focusable]
+  Button "Popup" [focusable]
+    Button "Popup" [focusable]
+  Text "Label"
+  Text "AutoSize measures this label."
+  Text "TextAlign = MiddleCenter"
+  Text "LinkLabel"
+  Pane "Open the project page 🔗" [focusable]
+  Text "CheckBox"
+  CheckBox "Plain check box ☑️" [focusable]
+  CheckBox "Checked from the start" [checked, focusable]
+  CheckBox "With an animated icon" [focusable]
+    CheckBox "With an animated icon" [focusable]
+  CheckBox "Disabled" [disabled, focusable]
+  CheckBox "Tri-state (click me: on → mixed → off)" [mixed, focusable]
+  Text "ToggleSwitch"
+  Pane "Notifications 🔔 (colour emoji)" [focusable]
+  Text "Label: mnemonic and image"
+  Text "Underlined mnemonic"
+  Text "Literal"
+  Pane [focusable]
+  Text "…a picture, and no caption at all"
+  Pane "…and one with a caption beside it" [focusable]
+  Text "RadioButton (nested in a GroupBox)"
+  Group "Size 📏" [focusable]
+    RadioButton "Small 🐣" [focusable]
+      RadioButton "Small 🐣" [focusable]
+    RadioButton "Medium" [focusable]
+      RadioButton "Medium" [focusable]
+    RadioButton "Large" [focusable]
+      RadioButton "Large" [focusable]
+    Group "Size 📏" [focusable]
+  Text "ProgressBar"
+  ProgressBar "ProgressBar" [focusable]
+  ProgressBar "ProgressBar" [focusable]
+  ProgressBar "ProgressBar" [focusable]
+  ProgressBar "ProgressBar" [focusable]
+  Text "0 %"
+  Text "50 %"
+  Text "100 %"
+  Text "PictureBox (animated + gradients)"
+  Pane [focusable]

@@ -88,6 +88,18 @@ This matters most for **owner-drawn** controls. A real platform widget answers f
 
 On Win32 the role needs more than a name, because MSAA takes it from the window class — so an owner-drawn control keeps a real, invisible instance of the stock control it imitates beside it and hands out *that* window's accessible object. Windows supplies the role, name and state; the toolkit implements nothing. The shadow appears only when something first asks for accessibility information, paints nothing, and is transparent to the mouse and the keyboard, so an application nobody is reading with assistive technology never allocates one. Roles with no faithful stock control keep the generic one rather than being mapped onto an approximation. See [PRD §8](../PRD.md#8-cross-cutting-features).
 
+#### Testing the tree a screen reader sees
+
+`AccessibilityTreeTests` reads whole windows back through each platform's assistive-technology API, never through the toolkit's own objects, and compares the result with committed snapshots under `NativeForms.Tests/Accessibility/Snapshots/` (`*.atspi.txt`, `*.uia.txt`, `*.ax.txt`). Each line is one element: the role in the platform's own words, the name in quotes and the stable states (`disabled`, `checked`, `mixed`, `expanded`, `collapsed`, `focusable`, `selected`, …), indented by depth.
+
+| Platform | Read through | Where |
+| -------- | ------------ | ----- |
+| Linux (GTK) | AT-SPI over D-Bus (GDBus), from a second thread while the GTK loop answers | in the test process; needs a display and an AT-SPI bus: `xvfb-run -a dbus-run-session -- dotnet test …` |
+| Windows | UI Automation client (`IUIAutomation`, control-view walker), from an MTA thread | in the test process |
+| macOS | the NSAccessibility attributes VoiceOver reads (`AXChildren`, `AXRole`, `AXTitle`, `AXDescription`, …) | in the gallery started with `--a11y-tree FILE`, because AppKit answers on the main thread only |
+
+The cases are one window per control (`AccessibilityCases` in the demo) and the gallery's Basics page; a further pass opens every gallery page and fails on an element with an unknown role, or on a button, check box, radio button, link, tab or menu item without a name (the inner parts a native widget makes for itself, such as a combo box's arrow, are exempt). Elements that are not on screen, such as the other pages of a tab control or rows scrolled away, are left out of the dumps. A mismatch, or a case with no snapshot yet, fails with the tree that was read. `NATIVEFORMS_UPDATE_A11Y_SNAPSHOTS=1` rewrites this machine's snapshot file instead. Without a display or an AT-SPI bus, the Linux fixture reports itself ignored.
+
 ### Keyboard navigation
 
 Tab and Shift+Tab walk the tab order described above. `Ctrl+Tab`/`Ctrl+Shift+Tab` switch the pages of the innermost [`TabControl`](tabcontrol.md) containing the focused control — from anywhere inside a page, not only when the header has focus — and are left alone when there is no tab control above, so they stay available to an application that wants them.

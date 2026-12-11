@@ -1,0 +1,110 @@
+## Button
+frame "a11y Button"
+  panel
+    panel
+      button "OK" [focusable]
+
+## Button disabled
+frame "a11y Button disabled"
+  panel
+    panel
+      button "Disabled" [disabled, focusable]
+
+## CheckBox native
+frame "a11y CheckBox native"
+  panel
+    panel
+      check box "Native check" [focusable]
+
+## CheckBox painted checked
+frame "a11y CheckBox painted checked"
+  panel
+    panel
+      check box "Remember me" [focusable]
+
+## ComboBox
+frame "a11y ComboBox"
+  panel
+    panel
+      combo box "Size"
+
+## DataGridView 3x3
+frame "a11y DataGridView 3x3"
+  panel
+    panel
+      table "Grid" [focusable]
+
+## GroupBox
+frame "a11y GroupBox"
+  panel
+    panel
+      grouping "Group"
+        panel "Group"
+          label "Group"
+        button "Inside" [focusable]
+
+## Label
+frame "a11y Label"
+  panel
+    panel
+      label "Caption"
+
+## LinkLabel
+frame "a11y LinkLabel"
+  panel
+    panel
+      link "Project page" [focusable]
+
+## ListBox
+frame "a11y ListBox"
+  panel
+    panel
+      list "Colours" [focusable]
+        table [focusable]
+          table cell "Red" [focusable, selectable, selected]
+          table cell "Green" [focusable, selectable]
+          table cell "Blue" [focusable, selectable]
+
+## ListView
+frame "a11y ListView"
+  panel
+    panel
+      list "Files" [focusable]
+
+## ProgressBar
+frame "a11y ProgressBar"
+  panel
+    panel
+      progress bar "Progress"
+
+## RadioButton
+frame "a11y RadioButton"
+  panel
+    panel
+      radio button "Option" [checked, focusable]
+
+## TabControl
+frame "a11y TabControl"
+  panel
+    panel
+      page tab list [focusable]
+        page tab "General"
+
+## TextBox
+frame "a11y TextBox"
+  panel
+    panel
+      text "Search" [editable, focusable]
+
+## TrackBar
+frame "a11y TrackBar"
+  panel
+    panel
+      slider "Volume" [focusable]
+
+## TreeView
+frame "a11y TreeView"
+  panel
+    panel
+      tree "Folders" [focusable]
+

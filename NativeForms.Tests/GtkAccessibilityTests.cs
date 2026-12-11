@@ -126,7 +126,7 @@ public sealed class GtkAccessibilityTests {
 
   [Test]
   public void An_owner_drawn_control_tells_ATK_what_it_is()
-      => Assert.That(Result().OwnerDrawnRole, Is.EqualTo(8), "ATK_ROLE_CHECK_BOX");
+      => Assert.That(Result().OwnerDrawnRole, Is.EqualTo(7), "ATK_ROLE_CHECK_BOX");
 
   [Test]
   public void An_explicit_accessible_name_reaches_ATK_instead_of_the_glyph()

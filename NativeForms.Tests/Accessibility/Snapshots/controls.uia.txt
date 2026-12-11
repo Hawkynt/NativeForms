@@ -1,0 +1,80 @@
+## Button
+Window "a11y Button" [focusable]
+  Button "OK" [focusable]
+
+## Button disabled
+Window "a11y Button disabled" [focusable]
+  Button "Disabled" [disabled, focusable]
+
+## CheckBox native
+Window "a11y CheckBox native" [focusable]
+  CheckBox "Native check" [focusable]
+
+## CheckBox painted checked
+Window "a11y CheckBox painted checked" [focusable]
+  CheckBox "Remember me" [focusable]
+    CheckBox "Remember me" [focusable]
+
+## ComboBox
+Window "a11y ComboBox" [focusable]
+  ComboBox [collapsed, focusable]
+    Button "Open"
+
+## DataGridView 3x3
+Window "a11y DataGridView 3x3" [focusable]
+  Pane "Grid" [focusable]
+
+## GroupBox
+Window "a11y GroupBox" [focusable]
+  Group "Group" [focusable]
+    Button "Inside" [focusable]
+    Group "Group" [focusable]
+    Group "Group" [focusable]
+
+## Label
+Window "a11y Label" [focusable]
+  Text "Caption"
+
+## LinkLabel
+Window "a11y LinkLabel" [focusable]
+  Pane "Project page" [focusable]
+
+## ListBox
+Window "a11y ListBox" [focusable]
+  List [focusable]
+    ListItem "Red" [focusable, selected]
+    ListItem "Green" [focusable]
+    ListItem "Blue" [focusable]
+
+## ListView
+Window "a11y ListView" [focusable]
+  List [focusable]
+    List [focusable]
+
+## ProgressBar
+Window "a11y ProgressBar" [focusable]
+  ProgressBar [focusable]
+
+## RadioButton
+Window "a11y RadioButton" [focusable]
+  RadioButton "Option" [focusable, selected]
+
+## TabControl
+Window "a11y TabControl" [focusable]
+  Pane [focusable]
+    Pane "General" [focusable]
+
+## TextBox
+Window "a11y TextBox" [focusable]
+  Edit [focusable]
+
+## TrackBar
+Window "a11y TrackBar" [focusable]
+  Slider [focusable]
+    Button "Page left"
+    Thumb "Position"
+    Button "Page right"
+
+## TreeView
+Window "a11y TreeView" [focusable]
+  Pane "Folders" [focusable]
