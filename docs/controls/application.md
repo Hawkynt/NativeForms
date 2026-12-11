@@ -101,6 +101,8 @@ ThemeResource.FromTheme(myTheme, ThemeBase.Light).Save(File.Create("mine.nftheme
 | `Name`, `DefaultFont`, one nullable property per `ITheme` colour and metric | The stated entries; `null` keeps the base's. |
 | `Application.FollowSystemTheme(light, dark)` | Follows the desktop: the dark resource while the desktop theme's window background is dark, the light one otherwise, switched on every desktop theme change. A high-contrast desktop always wins (`Theme` becomes `null`). Overloads take `ThemeResource`s or `ITheme`s. |
 | `Application.StopFollowingSystemTheme()` / `IsFollowingSystemTheme` | Stops or reports following. Assigning `Theme` also stops it. |
+| `Application.SystemTheme` / `SystemThemeChanged` | The desktop's own theme (the running backend's; `DefaultTheme` outside `Run`), never the application's, and the event raised when the desktop changes it. Use them to show something in the desktop's look, or to tell whether the desktop runs high contrast, while the application themes itself. |
+| `Control.ThemeOverride` | A theme for one control and everything inside it, in place of `Application.Theme` and the desktop's. Owner-drawn controls paint with it, native widgets take its colours, and unset `ForeColor`/`BackColor` resolve against it. Children inherit it, and the nearest one wins. Setting it repaints the subtree. A designer uses it to preview a form in light or dark inside chrome of another theme. |
 
 Rules: colour keys are the `ITheme` property names in camel case (`windowBackground`, `controlBackground`,
 `controlText`, `disabledText`, `fieldBackground`, `accent`, `selectionBackground`, `selectionText`,

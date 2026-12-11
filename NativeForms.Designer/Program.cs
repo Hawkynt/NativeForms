@@ -28,7 +28,8 @@ if (commandLine.Smoke && commandLine.Error is null) {
 }
 
 var prompts = new DialogPrompts();
-var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog);
+var settingsPath = DesignerSettings.DefaultPath;
+var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog, settings: DesignerSettings.Load(settingsPath), settingsPath: settingsPath);
 
 // Message boxes need the running loop, so a bad command line and the first file wait for the window.
 window.Load += (_, _) => {

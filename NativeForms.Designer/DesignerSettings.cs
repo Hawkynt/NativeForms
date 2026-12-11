@@ -1,0 +1,109 @@
+using System.Drawing;
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Hawkynt.NativeForms.Designer;
+
+/// <summary>Which theme a part of the designer shows.</summary>
+internal enum DesignerThemeChoice {
+  /// <summary>The desktop's: light or dark as it is, high contrast when it is.</summary>
+  System,
+
+  /// <summary>Light.</summary>
+  Light,
+
+  /// <summary>Dark.</summary>
+  Dark,
+}
+
+/// <summary>
+/// The designer's per-user settings: the chrome theme, the accent colour and the form preview's theme.
+/// They live in <c>settings.json</c> under the user's application-data folder
+/// (<c>NativeForms/Designer</c>), or at <c>NATIVEFORMS_DESIGNER_SETTINGS</c> when that is set. A missing
+/// or unreadable file gives the defaults: System, the desktop's accent, System.
+/// </summary>
+internal sealed class DesignerSettings {
+  /// <summary>The environment variable that points the settings at another file (tests, portable installs).</summary>
+  public const string PathVariable = "NATIVEFORMS_DESIGNER_SETTINGS";
+
+  /// <summary>The designer chrome's theme.</summary>
+  public DesignerThemeChoice Theme { get; set; } = DesignerThemeChoice.System;
+
+  /// <summary>The accent colour, or <see langword="null"/> for the desktop's.</summary>
+  public Color? Accent { get; set; }
+
+  /// <summary>The theme the design surface previews the form in; System is the theme the app will run in.</summary>
+  public DesignerThemeChoice FormPreview { get; set; } = DesignerThemeChoice.System;
+
+  /// <summary>The settings file: <see cref="PathVariable"/>, else <c>settings.json</c> in the user's application-data folder.</summary>
+  public static string DefaultPath
+    => Environment.GetEnvironmentVariable(PathVariable) is { Length: > 0 } path
+      ? path
+      : System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NativeForms", "Designer", "settings.json");
+
+  /// <summary>Reads settings; the defaults for a missing, unreadable or malformed file, and per unknown value.</summary>
+  public static DesignerSettings Load(string path) {
+    ArgumentNullException.ThrowIfNull(path);
+    var settings = new DesignerSettings();
+    JsonObject? root;
+    try {
+      root = File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path)) as JsonObject : null;
+    } catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) {
+      root = null;
+    }
+
+    if (root is null)
+      return settings;
+
+    settings.Theme = Choice(root["theme"], settings.Theme);
+    settings.FormPreview = Choice(root["formPreview"], settings.FormPreview);
+    settings.Accent = ParseColor(Text(root["accent"]));
+    return settings;
+  }
+
+  /// <summary>Writes the settings, creating the folder; failures are swallowed, as a lost preference is no reason to fail.</summary>
+  /// <returns>Whether the file was written.</returns>
+  public bool Save(string path) {
+    ArgumentNullException.ThrowIfNull(path);
+    var root = new JsonObject {
+      ["theme"] = Name(this.Theme),
+      ["accent"] = this.Accent is { } accent ? FormatColor(accent) : null,
+      ["formPreview"] = Name(this.FormPreview),
+    };
+    try {
+      if (System.IO.Path.GetDirectoryName(path) is { Length: > 0 } folder)
+        Directory.CreateDirectory(folder);
+
+      File.WriteAllText(path, root.ToJsonString(new() { WriteIndented = true }) + Environment.NewLine);
+      return true;
+    } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+      return false;
+    }
+  }
+
+  /// <summary><c>#RRGGBB</c>.</summary>
+  public static string FormatColor(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+
+  /// <summary>An opaque colour from <c>#RRGGBB</c>, or <see langword="null"/>.</summary>
+  public static Color? ParseColor(string? text)
+    => text is { Length: 7 } && text[0] == '#' && int.TryParse(text.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb)
+      ? Color.FromArgb(unchecked((int)0xFF000000) | rgb)
+      : null;
+
+  private static string Name(DesignerThemeChoice choice) => choice switch {
+    DesignerThemeChoice.Light => "light",
+    DesignerThemeChoice.Dark => "dark",
+    _ => "system",
+  };
+
+  private static DesignerThemeChoice Choice(JsonNode? node, DesignerThemeChoice fallback) => Text(node)?.ToLowerInvariant() switch {
+    "system" => DesignerThemeChoice.System,
+    "light" => DesignerThemeChoice.Light,
+    "dark" => DesignerThemeChoice.Dark,
+    _ => fallback,
+  };
+
+  private static string? Text(JsonNode? node)
+    => node is JsonValue value && value.TryGetValue<string>(out var text) ? text.Trim() : null;
+}

@@ -19,8 +19,9 @@ public abstract class OwnerDrawnControl : Control {
   private ICanvasPeer? _canvas;
   private IPlatformBackend? _themeSource;
 
-  /// <summary>The theme to paint with — <see cref="Application.Theme"/> when the application supplies
-  /// one, else the backend's native theme; the fallback until the control is realized.</summary>
+  /// <summary>The theme to paint with — the nearest <see cref="Control.ThemeOverride"/>, else
+  /// <see cref="Application.Theme"/> when the application supplies one, else the backend's native theme;
+  /// the fallback until the control is realized.</summary>
   protected internal ITheme Theme { get; private set; } = DefaultTheme.Instance;
 
   /// <summary>Owner-drawn surfaces take no focus by default; interactive controls override.</summary>
@@ -42,7 +43,7 @@ public abstract class OwnerDrawnControl : Control {
   public override void Invalidate(Rectangle region) => _canvas?.Invalidate(region);
 
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) {
-    this.Theme = Application.ThemeFor(backend);
+    this.Theme = this.ThemeFor(backend);
     var canvas = backend.CreateCanvas();
     _canvas = canvas;
     _themeSource = backend;
@@ -102,11 +103,14 @@ public abstract class OwnerDrawnControl : Control {
     if (_themeSource is not { } backend)
       return;
 
-    this.Theme = Application.ThemeFor(backend);
+    this.Theme = this.ThemeFor(backend);
     this.OnThemeChanged();
     this.GrowToContentHeight();
     this.Invalidate();
   }
+
+  /// <inheritdoc/>
+  private protected override void OnInheritedThemeChanged() => this.OnBackendThemeChanged(this, EventArgs.Empty);
 
   /// <summary>
   /// The control has adopted a fresh theme snapshot — new colours, and possibly a new font or row

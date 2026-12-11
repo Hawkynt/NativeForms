@@ -68,6 +68,32 @@ What the app does with the files:
   [the project's catalog](#the-projects-own-controls).
 - Double-clicking a component creates or finds its default event handler in `MyForm.cs`. The status
   line names it, and it is written on save.
+- **View** switches the [theme](#themes), the accent colour and the form preview.
+
+### Themes
+
+The designer shows off `Application.Theme`. **View > Theme** offers three choices:
+
+- **System** (the default) follows the desktop's light or dark setting as it changes.
+- **Light** and **Dark** pick one theme explicitly.
+
+The switch takes effect at once: every pane repaints, and native widgets take the new colours. The
+designer's own light and dark themes use a current palette and rounded buttons. They take the
+desktop's fonts and metrics, so they fit the platform. **View > Accent** keeps the desktop's accent
+colour or picks one of six (Blue, Teal, Green, Purple, Orange, Red). Selection colours derive from the
+accent, with text that keeps at least 4.5:1 contrast.
+
+On a high-contrast desktop the designer uses the desktop's own theme, and Theme and Accent are
+disabled. The designer follows a change to or from high contrast at run time.
+
+The design surface keeps showing the form in the theme the app will run in: the desktop's, whatever
+theme the designer chrome uses. **View > Form preview** switches only the form between System, the
+toolkit's Light (`DefaultTheme`) and Dark (`DarkTheme`). It does this with `Control.ThemeOverride` on
+the form, so the toolbox, the grids and the menus keep their theme.
+
+The choices are saved in `settings.json` under the user's application-data folder
+(`NativeForms/Designer`). The environment variable `NATIVEFORMS_DESIGNER_SETTINGS` points the designer
+at another file. A missing or unreadable file means System, the desktop's accent and System.
 
 ### Launching it from your IDE
 
