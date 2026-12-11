@@ -196,6 +196,15 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       `Application.ThemeChanged`; assigning repaints realized owner-drawn controls through the same
       path as a desktop change, reassigning the same instance re-announces it, and a desktop change
       keeps the application's theme. Backends stay sealed. Pinned by `ApplicationThemeTests`.
+  - [x] Theme resources (#274): the versioned `*.nftheme` JSON format (`ThemeResource`) — `basedOn`
+        system/light/dark/high contrast plus only the differing colours, default font and metrics;
+        `ThemeResource.Load(stream)` → `ITheme` through a hand-written `Utf8JsonReader` loop (no
+        reflection, no serializer); `Save`/`ToJson`/`FromTheme` write differences only; translucent
+        colours, unknown keys, newer versions and bad metrics are refused; built-in `DarkTheme` and
+        `HighContrastTheme` bases. `ThemeResourceTests`
+  - [x] Follow the OS (#274): `Application.FollowSystemTheme(light, dark)` picks the light or dark resource
+        from the desktop theme's background and switches on `ThemeChanged` without a restart; a
+        high-contrast desktop always wins; assigning `Theme` stops following
   - [x] Native widgets take the application theme's colours when none are set (#122): field
         colours for editors and lists, control colours for captions, buttons and the window;
         explicit or inherited colours win; nothing is pushed under the backend's own theme; a

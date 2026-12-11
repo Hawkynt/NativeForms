@@ -1,3 +1,4 @@
+using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 
@@ -34,17 +35,112 @@ public static class Application {
   /// change still repaints, but keeps the application's theme. See <c>docs/application.md</c>.
   /// </remarks>
   public static ITheme? Theme {
-    get => field;
+    get => _theme;
     set {
-      field = value;
-      ++ThemeVersion;
-      ThemeChanged?.Invoke(null, EventArgs.Empty);
+      StopFollowingSystemTheme();
+      AssignTheme(value);
     }
   }
+
+  private static ITheme? _theme;
 
   /// <summary>Counts assignments to <see cref="Theme"/>, so a cache built from theme colours can tell
   /// that the same instance announced new values.</summary>
   internal static int ThemeVersion { get; private set; }
+
+  private static void AssignTheme(ITheme? value) {
+    _theme = value;
+    ++ThemeVersion;
+    ThemeChanged?.Invoke(null, EventArgs.Empty);
+  }
+
+  // ---- Following the desktop's light/dark setting -------------------------------------------------
+
+  private static Func<ITheme, ITheme>? _followLight;
+  private static Func<ITheme, ITheme>? _followDark;
+  private static IPlatformBackend? _followBackend;
+
+  /// <summary>
+  /// Whether <see cref="Theme"/> follows the desktop: set by
+  /// <see cref="FollowSystemTheme(ThemeResource, ThemeResource)"/>, cleared by
+  /// <see cref="StopFollowingSystemTheme"/> or any assignment to <see cref="Theme"/>.
+  /// </summary>
+  public static bool IsFollowingSystemTheme => _followLight is not null;
+
+  /// <summary>
+  /// Makes <see cref="Theme"/> follow the desktop: <paramref name="light"/> while the desktop runs a light
+  /// theme, <paramref name="dark"/> while it runs a dark one, switched without a restart when the desktop
+  /// changes. A high-contrast desktop always wins: while one is active the application paints with the
+  /// desktop's own theme (<see cref="Theme"/> is <see langword="null"/>).
+  /// </summary>
+  /// <remarks>Light or dark is read from the desktop theme's window background (its luminance), which every
+  /// backend queries from the platform, so the decision needs nothing platform-specific.</remarks>
+  public static void FollowSystemTheme(ThemeResource light, ThemeResource dark) {
+    ArgumentNullException.ThrowIfNull(light);
+    ArgumentNullException.ThrowIfNull(dark);
+    FollowSystemTheme(light.CreateTheme, dark.CreateTheme);
+  }
+
+  /// <summary>Makes <see cref="Theme"/> follow the desktop with two fixed themes; see
+  /// <see cref="FollowSystemTheme(ThemeResource, ThemeResource)"/>.</summary>
+  public static void FollowSystemTheme(ITheme light, ITheme dark) {
+    ArgumentNullException.ThrowIfNull(light);
+    ArgumentNullException.ThrowIfNull(dark);
+    FollowSystemTheme(_ => light, _ => dark);
+  }
+
+  private static void FollowSystemTheme(Func<ITheme, ITheme> light, Func<ITheme, ITheme> dark) {
+    StopFollowingSystemTheme();
+    _followLight = light;
+    _followDark = dark;
+    if (Current is { } backend)
+      AttachFollow(backend);
+    else
+      ApplyFollowedTheme(null);
+  }
+
+  /// <summary>Stops following the desktop; <see cref="Theme"/> keeps its current value.</summary>
+  public static void StopFollowingSystemTheme() {
+    if (_followBackend is { } backend)
+      backend.ThemeChanged -= OnFollowedBackendThemeChanged;
+
+    _followBackend = null;
+    _followLight = null;
+    _followDark = null;
+  }
+
+  private static void AttachFollow(IPlatformBackend backend) {
+    if (ReferenceEquals(_followBackend, backend))
+      return;
+
+    if (_followBackend is { } previous)
+      previous.ThemeChanged -= OnFollowedBackendThemeChanged;
+
+    _followBackend = backend;
+    backend.ThemeChanged += OnFollowedBackendThemeChanged;
+    ApplyFollowedTheme(backend.Theme);
+  }
+
+  private static void OnFollowedBackendThemeChanged(object? sender, EventArgs e) {
+    if (_followBackend is { } backend)
+      ApplyFollowedTheme(backend.Theme);
+  }
+
+  private static void ApplyFollowedTheme(ITheme? system) {
+    if (_followLight is not { } light || _followDark is not { } dark)
+      return;
+
+    var desktop = system ?? DefaultTheme.Instance;
+    if (desktop.IsHighContrast) {
+      AssignTheme(null);
+      return;
+    }
+
+    AssignTheme(IsDark(desktop.WindowBackground) ? dark(desktop) : light(desktop));
+  }
+
+  /// <summary>Whether a background reads as dark: relative luminance (sRGB weights) under one half.</summary>
+  internal static bool IsDark(Color color) => ((0.2126 * color.R) + (0.7152 * color.G) + (0.0722 * color.B)) < 128;
 
   /// <summary>Raised after every assignment to <see cref="Theme"/>; realized controls listen to it to
   /// adopt the new value.</summary>
@@ -92,6 +188,9 @@ public static class Application {
     ArgumentNullException.ThrowIfNull(backend);
 
     Current = backend;
+    if (IsFollowingSystemTheme)
+      AttachFollow(backend);
+
     _loopThreadId = Environment.CurrentManagedThreadId;
     var previousContext = SynchronizationContext.Current;
     SynchronizationContext.SetSynchronizationContext(new NativeFormsSynchronizationContext(backend));

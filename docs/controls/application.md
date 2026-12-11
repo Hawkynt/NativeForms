@@ -62,6 +62,54 @@ theme and repaint. While a theme is set, a desktop theme change still repaints b
 application's theme. The backends stay sealed: an application supplies a theme, it does not subclass a
 backend.
 
+### Theme resources
+
+A theme can ship as data: a `*.nftheme` file names a base and states only what differs. It is read
+without reflection, so it is safe under trimming and NativeAOT.
+
+```json
+{
+  "format": "nftheme",
+  "version": 1,
+  "name": "Harbour",
+  "basedOn": "dark",
+  "colors": { "accent": "#0A84FF", "selectionBackground": "#0A84FF" },
+  "fonts": { "default": { "family": "Segoe UI", "size": 9.5, "style": "regular" } },
+  "metrics": { "rowHeight": 24, "buttonCornerRadius": 4 }
+}
+```
+
+```csharp
+using var stream = File.OpenRead("harbour.nftheme");
+Application.Theme = ThemeResource.Load(stream);          // ITheme, ready to assign
+
+var light = ThemeResource.Read(File.OpenRead("light.nftheme"));
+var dark = ThemeResource.Read(File.OpenRead("dark.nftheme"));
+Application.FollowSystemTheme(light, dark);             // switches with the desktop, no restart
+
+ThemeResource.FromTheme(myTheme, ThemeBase.Light).Save(File.Create("mine.nftheme"));
+```
+
+| Member | Description |
+|---|---|
+| `ThemeResource.Load(Stream, ITheme? system = null)` | Reads a resource and builds its `ITheme`. `system` is the desktop theme a `"basedOn": "system"` resource starts from (default: the running backend's). |
+| `ThemeResource.Read(Stream)` / `Parse(string)` | Reads a resource without building it. Throws `FormatException` naming the problem. |
+| `ThemeResource.CreateTheme(ITheme? system = null)` | Builds the theme: the base's entries, overridden by the stated ones. |
+| `ThemeResource.FromTheme(ITheme, ThemeBase, ITheme? system = null)` | Describes a theme as the differences from a base. |
+| `Save(Stream)` / `ToJson()` | Writes the resource; only stated entries are written. |
+| `BasedOn` | `System` (the desktop's theme), `Light` (`DefaultTheme`), `Dark` (`DarkTheme`) or `HighContrast` (`HighContrastTheme`). |
+| `Name`, `DefaultFont`, one nullable property per `ITheme` colour and metric | The stated entries; `null` keeps the base's. |
+| `Application.FollowSystemTheme(light, dark)` | Follows the desktop: the dark resource while the desktop theme's window background is dark, the light one otherwise, switched on every desktop theme change. A high-contrast desktop always wins (`Theme` becomes `null`). Overloads take `ThemeResource`s or `ITheme`s. |
+| `Application.StopFollowingSystemTheme()` / `IsFollowingSystemTheme` | Stops or reports following. Assigning `Theme` also stops it. |
+
+Rules: colour keys are the `ITheme` property names in camel case (`windowBackground`, `controlBackground`,
+`controlText`, `disabledText`, `fieldBackground`, `accent`, `selectionBackground`, `selectionText`,
+`border`, `gridLine`, `headerBackground`, `headerText`), written `#RRGGBB`. Every colour must be opaque
+because controls paint these entries as solid fills. Metrics are `rowHeight`, `scrollBarSize`,
+`buttonCornerRadius`, `checkBoxSize` and `doubleClickTime`. Comments and trailing commas are accepted.
+Unknown keys, a missing `version`, a newer `version` or a non-positive metric are refused, so a typo
+never silently falls back to the base.
+
 Native widgets follow it too. While `Theme` is set, a native widget whose `BackColor`/`ForeColor` is
 unset on it and on every parent takes the theme's colours: editors and lists (`TextBox`, `RichTextBox`,
 `MaskedTextBox`, a native `ListBox` or `ComboBox`) get `FieldBackground` and `ControlText`; labels,
