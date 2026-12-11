@@ -932,6 +932,50 @@ badge on the component's top-right corner, coloured by severity, and as a count 
 The **Rules** menu lists them, with *Select* and each fix as sub-items. The rules, their ids and the
 `.editorconfig` keys are listed in [designer-rules.md](designer-rules.md).
 
+## Resource files
+
+`.resx` files are in scope for the designer (epic #179). `ResxDocument` reads and writes them without
+losing anything: an unedited file writes back byte for byte, and an edit rewrites only the row it
+touches, so the file's order, whitespace, line endings and byte-order mark stay as they were.
+
+```csharp
+var strings = ResxDocument.Load("Strings.de.resx");
+strings.SetValue("Greeting", "Hallo");          // a missing key becomes a new string row
+strings.SetComment("Greeting", "Start page");
+strings.Rename("Save", "SaveCommand");           // refused when the new key exists
+strings.Remove("Obsolete");                      // the row and its line
+strings.Save("Strings.de.resx");
+```
+
+Each row is a `ResxEntry`: name, value text, comment, `type`, `mimetype` and `xml:space`, and whether it
+is a `<data>` or a `<metadata>` row. The model reads values as text and never loads a type, so
+`Kind` tells what a value is from its attributes alone:
+
+| Kind | Rows | Editable |
+| --- | --- | --- |
+| `String` | no `type`, no `mimetype` | yes |
+| `Primitive` | `System.Int32`, `System.Boolean`, … as invariant text | yes |
+| `Typed` | another type's converter text (`System.Drawing.Size` as `75, 23`, an enum member) | yes, as text |
+| `ByteArray` | `bytearray.base64`: images, icons, files (`GetBytes()`) | yes |
+| `FileReference` | `System.Resources.ResXFileRef`: `path;type[;encoding]` (`FileReference`) | yes |
+| `Serialized` | `binary.base64` or `soap.base64` | no: kept verbatim, never deserialized |
+
+Assembly aliases (`<assembly alias="System.Drawing" …/>`) resolve with `ResolveTypeName`; headers are in
+`Headers`; a key that occurs twice is listed in `DuplicateKeys`, and only its first row is edited. New
+rows follow the file's indentation and line ending, laid out as `ResXResourceWriter` does (base64 wrapped
+at 80 characters). `ResxDocument.CreateEmpty()` starts a new file from the Visual Studio template.
+
+Culture files are grouped by base name with `ResxCultureSet`: `Strings.resx` (neutral), `Strings.de.resx`
+and `Strings.fr-CA.resx` form one set. The culture is the last dotted part of the file name when it is a
+culture name, as MSBuild's `AssignCulture` reads it, so `Main.Designer.resx` has none. Nothing has to be
+configured for the build: `.resx` files are `EmbeddedResource` items, and the SDK compiles
+`Strings.de.resx` into `de/<App>.resources.dll`.
+
+The format follows dotnet/winforms' `ResXResourceReader` and `ResXResourceWriter` (MIT) without their
+`BinaryFormatter` and `TypeConverter` paths; the empty template is theirs
+(`NativeForms.Design/Resources/THIRD-PARTY-NOTICE.dotnet-winforms.txt`). The round-trip tests run over 22
+real-world files from that repository.
+
 ## Not yet
 
 The language services are not in the designer app yet: they attach to the code view of #204, which also
