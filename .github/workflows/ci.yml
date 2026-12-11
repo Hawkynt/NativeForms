@@ -236,3 +236,96 @@ jobs:
         run: |
           echo "### NativeAOT size — ${{ matrix.rid }}" >> "$GITHUB_STEP_SUMMARY"
           ls -lh aot-out/Hawkynt.NativeForms.Demo* 2>/dev/null | awk '{print $5, $NF}' >> "$GITHUB_STEP_SUMMARY" || true
+
+  # Startup and memory budgets (PRD §4, #277, docs/performance.md): cold start to first paint, working set and
+  # managed heap of the demo and the designer-generated fixture forms, in JIT and NativeAOT builds, held against
+  # NativeForms.Benchmarks/startup-budgets.json. The harness exits 1 naming each metric that regressed past its
+  # tolerance. Linux also runs the constrained profiles inside cgroups (systemd-run, `--cgroup require`), so a
+  # runner that cannot apply the limits fails rather than measuring something else.
+  startup:
+    name: startup budgets (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+            profiles: desktop low tiny
+          - os: windows-latest
+            rid: win-x64
+            profiles: desktop
+          - os: macos-latest
+            rid: osx-arm64
+            profiles: desktop
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install GTK, a virtual display and the NativeAOT prerequisites (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-0 xvfb clang zlib1g-dev
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      - name: Publish the demo and the startup probe with NativeAOT
+        shell: bash
+        run: |
+          for project in NativeForms.Demo/NativeForms.Demo.csproj NativeForms.StartupProbe/NativeForms.StartupProbe.csproj; do
+            dotnet publish "$project" --configuration Release --runtime ${{ matrix.rid }} --self-contained \
+              -p:PublishAot=true -p:TreatWarningsAsErrors=true -o aot-out
+          done
+      # Every profile and build is measured even after one fails, so the artifact always carries the whole
+      # picture; the step fails at the end if any of them did.
+      - name: Measure against the budgets
+        shell: bash
+        run: |
+          mkdir -p startup-results
+          run() {
+            if [ "$RUNNER_OS" = "Linux" ]; then
+              xvfb-run -a --server-args="-screen 0 1600x1000x24" "$@"
+            else
+              "$@"
+            fi
+          }
+          suffix=""
+          [ "$RUNNER_OS" = "Windows" ] && suffix=".exe"
+          status=0
+          for profile in ${{ matrix.profiles }}; do
+            cgroup=off
+            [ "$profile" != "desktop" ] && cgroup=require
+            for build in jit aot; do
+              extra=()
+              if [ "$build" = "aot" ]; then
+                extra=(--demo "aot-out/Hawkynt.NativeForms.Demo$suffix" --probe "aot-out/Hawkynt.NativeForms.StartupProbe$suffix")
+              fi
+              echo "::group::$profile $build"
+              run dotnet run --project NativeForms.Benchmarks --configuration Release --no-build -- startup \
+                --build "$build" --profile "$profile" --cgroup "$cgroup" "${extra[@]}" \
+                --out "startup-results/startup-$profile-$build-${{ matrix.rid }}.json" \
+                | tee "startup-results/startup-$profile-$build-${{ matrix.rid }}.txt" || status=1
+              echo "::endgroup::"
+            done
+          done
+          exit $status
+      - name: Publish the numbers to the step summary
+        if: always()
+        shell: bash
+        run: |
+          echo "### Startup budgets — ${{ matrix.rid }}" >> "$GITHUB_STEP_SUMMARY"
+          for file in startup-results/*.txt; do
+            [ -f "$file" ] || continue
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat "$file" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: startup-results-${{ matrix.rid }}
+          path: startup-results/
+          if-no-files-found: warn

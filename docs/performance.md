@@ -87,6 +87,14 @@ artifact.
 | `--os NAME` | Check against another system's budgets. |
 | `--out FILE` | Write the results as JSON. |
 
+## In CI
+
+The `startup budgets` job of `ci.yml` runs on the Linux, Windows and macOS runners. It builds the
+solution, publishes the demo and the probe with NativeAOT, and runs the harness for both builds:
+`desktop` on every runner, and `low` and `tiny` with `--cgroup require` on Linux, under Xvfb. Every
+profile and build is measured even after one fails. The tables go to the step summary, and the
+results JSON goes to the `startup-results-<rid>` artifact. The job fails if any metric regressed.
+
 ## Profiles and budgets
 
 `NativeForms.Benchmarks/startup-budgets.json` holds a tolerance per metric and the profiles:
