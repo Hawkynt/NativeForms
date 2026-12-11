@@ -93,6 +93,7 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `SemanticRangesSource` | `Func<SemanticRangesRequest, CancellationToken, ValueTask<IReadOnlyList<CodeToken>>>?` | `null` | Asynchronous coloured ranges (tokens whose `Start` is a document offset) for the visible text and a page around it, painted over the tokenizer's colours. Asked 250 ms after edits and scrolls past the covered range; ranges for an older version are discarded and asked for again. Held ranges follow edits until fresh ones arrive. |
 | `ShowFolding` | `bool` | `false` | Turns code folding on: a fold margin right of the line numbers and the Ctrl+M chords. |
 | `ShowLineNumbers` | `bool` | `true` | Whether the line numbers are drawn. |
+| `ShowMinimap` | `bool` | `false` | Shows the minimap strip at the right edge. |
 | `ShowMarkerMargin` | `bool` | `false` | Keeps the marker margin (the glyph column left of the line numbers) open; it also opens while any gutter marker exists. |
 | `SmartIndent` | `bool` | `true` | Enter after an opening bracket indents a level (a closing bracket after the caret moves to its own line); a closing bracket typed first on a line outdents to its partner's line. |
 | `StatefulTokenizer` | `Func<string, int, (IReadOnlyList<CodeToken> Tokens, int EndState)>?` | `null` | A tokenizer carrying state across lines (multi-line comments/strings): gets a line and the state entering it (`0` on line one), returns its spans and the state entering the next line. States are cached per line and recomputed from an edited line down. Wins over `Tokenizer`. |
@@ -226,6 +227,20 @@ primary first; `SelectionStart`, `CaretLine` and scrolling follow the primary.
   bracket; `{|}` + Enter leaves the caret on the indented blank line and `}` on the next line, one undo
   step. A closer typed first on its line takes its partner's indent in the same undo step.
   `IndentationStrategy` replaces the rule. With several carets, typing and Enter skip these rules.
+
+### Minimap
+
+`ShowMinimap` adds a strip at the right edge (90 px at 96 dpi, at most a third of the width) drawing every
+line as blocks in its token colours, one pixel per column and two pixels per line, squeezed to fit when
+the document is taller than the strip. Folded lines are drawn too.
+
+- **Bitmap.** The blocks live in an off-screen bitmap (`IBitmapSurface`): an edit redraws only the bands of
+  the lines it changed; a new line count, size or scale redraws all of them. A repaint without edits draws
+  the bitmap and nothing else.
+- **Viewport.** The visible lines are outlined over a faint wash. A click outside it centres the clicked
+  line; dragging (from inside it, or after such a click) scrolls with the pointer.
+- **Ticks.** Each marker puts a tick at the strip's right edge on its line: squiggles in their colour, the
+  rest (find hits, highlights) in theirs or the accent.
 
 ### Find and replace
 

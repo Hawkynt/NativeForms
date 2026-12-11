@@ -76,6 +76,7 @@ internal sealed partial class MainForm {
     code.AddGutterMarker(code.GetLineFromCharIndex(unused), GutterMarkerKind.Warning).ToolTipText = squiggle.ToolTipText;
     code.ShowMarkerMargin = true;
     code.ShowFolding = true; // brace blocks fold from the margin, Ctrl+M,M / Ctrl+M,O / Ctrl+M,L
+    code.ShowMinimap = true;
     code.GutterMarkerClick += (_, e) => {
       if (e.Button != MouseButtons.Left)
         return;
