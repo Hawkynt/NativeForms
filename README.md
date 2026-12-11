@@ -16,6 +16,7 @@
 [![NuGet](https://img.shields.io/nuget/v/Hawkynt.NativeForms?label=NativeForms)](https://www.nuget.org/packages/Hawkynt.NativeForms/)
 [![NuGet Windows](https://img.shields.io/nuget/v/Hawkynt.NativeForms.Backends.Windows?label=Backends.Windows)](https://www.nuget.org/packages/Hawkynt.NativeForms.Backends.Windows/)
 [![NuGet Gtk](https://img.shields.io/nuget/v/Hawkynt.NativeForms.Backends.Gtk?label=Backends.Gtk)](https://www.nuget.org/packages/Hawkynt.NativeForms.Backends.Gtk/)
+[![NuGet MacOS](https://img.shields.io/nuget/v/Hawkynt.NativeForms.Backends.MacOS?label=Backends.MacOS)](https://www.nuget.org/packages/Hawkynt.NativeForms.Backends.MacOS/)
 
 > A fast, tiny, trim/AOT-compatible UI toolkit with a Windows Forms-shaped API. Windows, buttons,
 > labels and text boxes are real platform widgets (Win32, GTK, Cocoa) driven via P/Invoke; every other
@@ -38,9 +39,10 @@ box by box, rather than leaving the gap to be discovered.
 - The `System.Windows.Forms` API surface — forms, controls, events, layout containers, docking
 - Real native widgets for windows and text-bearing primitives; owner-drawn controls elsewhere, in the host's visual style
 - Windows/Win32 and Linux/GTK backends, plus a macOS/Cocoa backend under construction (its gaps are listed in [Backends compared](docs/backends.md))
-- A large control inventory: `DataGridView`, ribbon, scheduler, property grid, code editor, pickers, toasts
+- A large control inventory: `DataGridView`, ribbon, scheduler, property grid, code editor, web view, pickers, toasts
+- An `IGraphics` drawing API with polygons, Bezier curves, dashed strokes and off-screen bitmap surfaces
 - A demo gallery with a headless autopilot, which is what generates the screenshots below
-- A standalone visual [designer](#-designer) that round-trips `MyForm.Designer.cs`, shipped as a dotnet tool
+- A standalone visual [designer](#-designer) that round-trips `MyForm.Designer.cs`, packaged as a dotnet tool, plus a `dotnet new` item template
 
 ## 📦 Installation
 
@@ -56,6 +58,10 @@ references but never registers is dropped again by the trimmer. The core package
 `[GridEditable]` source generator with it as a compile-time analyzer; nothing to reference, and no
 reflection reaches the running app. The Cocoa backend reaches AppKit, CoreGraphics and CoreText
 through the Objective-C runtime; it is still under construction (see [Status](#-status)).
+
+The designer tool (`Hawkynt.NativeForms.Designer`) and the item template package
+(`Hawkynt.NativeForms.Templates`) are not on NuGet yet; [Designer](#-designer) shows how to pack them
+from a checkout.
 
 ## 🚀 Quick start
 
@@ -144,10 +150,10 @@ Families are listed alphabetically, and so are the controls inside each one.
 |---|---|
 | App shell & notifications | [`InfoBar`](docs/controls/infobar.md) (inline banner) · [`NavigationView`](docs/controls/navigationview.md) (collapsible side rail) · [`SegmentedControl`](docs/controls/segmentedcontrol.md) · [`Toast`](docs/controls/infobar.md#toast) (transient corner notification) |
 | Buttons & toggles | [`Button`](docs/controls/button.md) · [`CheckBox`](docs/controls/checkbox.md) · [`ColorPicker`](docs/controls/colorpicker.md) (SV/wheel mixer, RGB·HSL·HSV·CMYK tabs, eyedropper) · [`GridPicker`](docs/controls/gridpicker.md) (Office table-size chooser) · [`LinkLabel`](docs/controls/linklabel.md) · [`RadioButton`](docs/controls/radiobutton.md) · [`SplitButton` / `DropDownButton`](docs/controls/splitbutton.md) · [`ToggleSwitch`](docs/controls/toggleswitch.md) |
-| Containers & layout | [`Accordion`](docs/controls/accordion.md) · [`DockPanel`](docs/controls/dockpanel.md) · [`Expander`](docs/controls/expander.md) · [`FlowLayoutPanel`](docs/controls/flowlayoutpanel.md) · [`GroupBox`](docs/controls/groupbox.md) · [`Panel`](docs/controls/panel.md) (AutoScroll) · [`Ribbon`](docs/controls/ribbon.md) · [`SplitContainer`](docs/controls/splitcontainer.md) · [`TabControl`](docs/controls/tabcontrol.md) · [`TableLayoutPanel`](docs/controls/tablelayoutpanel.md) · [`ZoomPanel`](docs/controls/zoompanel.md) (wheel-zoom / drag-pan canvas) |
+| Containers & layout | [`Accordion`](docs/controls/accordion.md) · [`DockPanel`](docs/controls/dockpanel.md) (float, auto-hide, drag back to re-dock) · [`Expander`](docs/controls/expander.md) · [`FlowLayoutPanel`](docs/controls/flowlayoutpanel.md) · [`GroupBox`](docs/controls/groupbox.md) · [`Panel`](docs/controls/panel.md) (AutoScroll) · [`Ribbon`](docs/controls/ribbon.md) · [`SplitContainer`](docs/controls/splitcontainer.md) · [`TabControl`](docs/controls/tabcontrol.md) · [`TableLayoutPanel`](docs/controls/tablelayoutpanel.md) · [`ZoomPanel`](docs/controls/zoompanel.md) (wheel-zoom / drag-pan canvas) |
 | Data grid | [`DataGridView`](docs/controls/datagridview.md) — virtualized, 15 column kinds, editing, sorting, frozen columns, reorder, merged rows, clipboard copy/paste |
-| Editors & inspectors | [`CodeTextBox`](docs/controls/codetextbox.md) (gutter, tokenizer, completion) · [`PropertyGrid`](docs/controls/propertygrid.md) (typed rows, attribute-driven via source generator) |
-| Labels & media | [`IconLabel`](docs/controls/iconlabel.md) (image **and** text) · [`ImageList`](docs/controls/imagelist.md) (icons + badges) · [`Label`](docs/controls/label.md) · [`PictureBox`](docs/controls/picturebox.md) · [`WebView`](docs/controls/webview.md) (WebView2 / WebKitGTK / WKWebView, placeholder without an engine) |
+| Editors & inspectors | [`CodeTextBox`](docs/controls/codetextbox.md) (gutter, tokenizer, completion list with kind glyphs, details and documentation) · [`PropertyGrid`](docs/controls/propertygrid.md) (typed rows, attribute-driven via source generator) |
+| Labels & media | [`IconLabel`](docs/controls/iconlabel.md) (image **and** text) · [`ImageList`](docs/controls/imagelist.md) (icons + badges) · [`Label`](docs/controls/label.md) · [`PictureBox`](docs/controls/picturebox.md) · [`WebView`](docs/controls/webview.md) (WebView2 / WebKitGTK / WKWebView, script execution, print, zoom; placeholder without an engine) |
 | Lists & trees | [`CheckedListBox`](docs/controls/checkedlistbox.md) · [`ComboBox`](docs/controls/combobox.md) · [`ListBox`](docs/controls/listbox.md) · [`ListView`](docs/controls/listview.md) (5 views, groups, virtual mode) · [`TreeListView`](docs/controls/treelistview.md) · [`TreeView`](docs/controls/treeview.md) |
 | Menus, toolbars, status | [`Breadcrumb`](docs/controls/breadcrumb.md) (Explorer navigation bar) · [`ContextMenuStrip`](docs/controls/contextmenustrip.md) · [`MenuStrip`](docs/controls/menustrip.md) · [`NotifyIcon`](docs/controls/notifyicon.md) · [`StatusStrip`](docs/controls/statusstrip.md) · [`ToolStrip`](docs/controls/toolstrip.md) · [`ToolTip`](docs/controls/tooltip.md) |
 | Non-visual | [`Application` & backends](docs/controls/application.md) · [`Control` base class](docs/controls/control.md) · [`Timer`](docs/controls/timer.md) |
@@ -166,17 +172,30 @@ The NativeForms Designer is a standalone visual designer built with NativeForms.
 `MyForm.Designer.cs` and adds event handlers to `MyForm.cs`. It never compiles or instantiates your
 form, so generic forms and forms with private constructors open too.
 
+Neither package is on NuGet yet, so pack them from a checkout first:
+
 ```sh
-dotnet tool install --global Hawkynt.NativeForms.Designer
-dotnet new install Hawkynt.NativeForms.Templates         # the item template package
+dotnet pack NativeForms.sln -c Release -o dist
+dotnet tool install --global Hawkynt.NativeForms.Designer --add-source ./dist
+dotnet new install ./dist/Hawkynt.NativeForms.Templates.1.0.0.nupkg   # the item template package
 dotnet new nativeforms-form -n MainForm                  # add --generic T or --no-default-ctor
-nativeforms-designer MainForm.cs
+nativeforms-designer MainForm.cs                         # --project App.csproj names the project
 ```
+
+File > New and Save As write and rename both halves of a form. A form changed on disk while it has
+unsaved edits is merged three ways, and conflicting lines are named before anything is lost. Opened
+inside a project, the toolbox also lists that project's own controls, read from source with Roslyn.
 
 ![The NativeForms Designer: toolbox, design surface, outline and property grid](docs/screenshots/designer-windows.png)
 
 Launch it from Visual Studio ("Open With…" or External Tools), VS Code (a task) or Rider (an External
 Tool): [`docs/designer.md`](docs/designer.md#launching-it-from-your-ide) has the set-up.
+
+**Roadmap.** The designer is to become the toolkit's control showcase, with a modern ribbon-and-docking
+shell, themes and a full code editor. The plan is the epic
+[#177](https://github.com/Hawkynt/NativeForms/issues/177); its sub-epics include showcased controls #280,
+shell and modern UI #281, code editor #282, bindings and dependency graphs #283, UserControls #284,
+responsive layouts #285, accessibility #286, low-resource targets #287 and a WinForms project importer #178.
 
 ## 📋 Status
 
@@ -196,6 +215,7 @@ Hawkynt.NativeForms.Backends.Windows    Win32   via [LibraryImport]   — shippi
 Hawkynt.NativeForms.Backends.Gtk        GTK 3   via [LibraryImport]   — shipping
 Hawkynt.NativeForms.Backends.MacOS      Cocoa   via objc_msgSend      — under construction
 Hawkynt.NativeForms.Designer            the designer app, dotnet tool `nativeforms-designer` (Roslyn, tool side)
+Hawkynt.NativeForms.Templates           the `dotnet new nativeforms-form` item template
 ```
 
 Core never calls a native API; it drives platform **peers** through `IPlatformBackend`. An app
