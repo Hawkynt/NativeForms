@@ -27,6 +27,7 @@ internal sealed partial class Autopilot {
     this.DrivePickers();
     this.DriveRibbonPage();
     this.DriveCalendar();
+    this.DriveDiagram();
     this.DriveMenus();
     this.DriveChrome();
     this.DriveModalDialog();
