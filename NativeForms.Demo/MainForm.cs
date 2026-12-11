@@ -94,7 +94,8 @@ internal sealed partial class MainForm : Form {
         this.BuildWidgetsPage(),
         this.BuildEditorsPage(),
         this.BuildNativePage(),
-        this.BuildWebPage());
+        this.BuildWebPage(),
+        this.BuildDiagramPage());
 
     // Building the pages set initial selections, and those raised the same change events a user
     // click does — so the status line already carried a grid message before anyone touched

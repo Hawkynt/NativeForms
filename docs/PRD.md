@@ -969,6 +969,19 @@ strategy (may differ per platform; note exceptions inline).
         coordinates, and dragging a marker moves it
   - [x] `ZoomPanel` paints its rulers through `Ruler`; its paint is call-for-call identical to the former
         private painter (recorded golden), and a ruler repaint allocates nothing
+- [x] `GraphView` / node-port-edge diagram (owner, #186) — `GraphNode` (id, title, icon, accent, body
+      text, ports, value-type position and size), `GraphPort` (in/out, type tag, multiplicity),
+      `GraphEdge` (port to port or node to node, label, solid/dashed/dotted, arrowheads, layout route),
+      `GraphGroup` (nested, collapsible: a collapsed group is one box that takes its members' edges).
+      Spline, orthogonal or straight edges; click, Ctrl/Shift and rubber-band selection; node drag;
+      drag from a port to a port the `CanConnect` delegate accepts (drop target ringed), cancellable
+      `EdgeCreating` then `EdgeCreated`; Delete with a cancellable `SelectionDeleting`; double-click and
+      Enter activate; hover tips; a right-click selects for the context menu. Wheel zoom about the
+      pointer, pan by empty-space drag or the middle button, `FitToContent` (Ctrl+0), a minimap whose
+      click centres the view; arrow keys follow edges. `HighlightPath` emphasizes a path and dims the
+      rest. Layout is pluggable (`IGraphLayout` over value-type arrays, `ApplyGraphLayout`). Painting is
+      virtualized (only visible items are drawn; 5 000 nodes tested) and a pan frame allocates nothing
+      (`GraphViewTests`, autopilot "Diagram")
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object
@@ -1523,6 +1536,7 @@ same commit. `—` = not applicable.
 | `TokenBox` (chips, autocomplete, per-chip style)                                 | ✔     | ✔    | [controls/tokenbox.md](controls/tokenbox.md)                                                         |
 | `ZoomPanel` (wheel-zoom, pan, rulers, grid, zoom slider)                         | ✔     | ✔    | [controls/zoompanel.md](controls/zoompanel.md)                                                       |
 | `Ruler` (units, zoom, origin, highlight, guides)                                 | ✔     | ✔    | [controls/ruler.md](controls/ruler.md)                                                               |
+| `GraphView` (nodes, ports, edges, groups, minimap, highlighting, layout hook)     | ✔     | ✔    | [controls/graphview.md](controls/graphview.md)                                                       |
 | `PropertyGrid` (typed rows, pickers, attribute generator)                        | ✔     | ✔    | [controls/propertygrid.md](controls/propertygrid.md)                                                 |
 | `CodeTextBox` (gutter, tokenizer, completion)                                    | ✔     | ✔    | [controls/codetextbox.md](controls/codetextbox.md)                                                   |
 | `WebView` (WebView2 / WebKitGTK, placeholder)                                    | ✔     | ✔    | [controls/webview.md](controls/webview.md)                                                           |
