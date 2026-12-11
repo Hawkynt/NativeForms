@@ -853,14 +853,32 @@ public partial class Ribbon : OwnerDrawnControl {
       return;
 
     var group = selected.Groups[pressedGroup];
-    if (this.HitTestGroup(e.X, e.Y) != pressedGroup || this.HitTestItem(group, e.X, e.Y, this.GroupAreaHeight) != pressedItem)
+    if (this.HitTestGroup(e.X, e.Y) != pressedGroup || this.HitTestItem(group, group.Bounds, group.IsCollapsed, e.X, e.Y, this.GroupAreaHeight, out var itemBounds) != pressedItem)
       return;
 
-    // A grid button opens its Table picker in a popup under the group; everything else clicks.
+    // A grid button opens its Table picker in a popup under the group, a drop-down button its menu
+    // under itself; everything else clicks.
     if (group.Items[pressedItem] is RibbonGridButton gridButton)
       this.OpenGridPicker(gridButton, group);
-    else
+    else if (!this.TryOpenDropDown(group.Items[pressedItem], new Point(itemBounds.X, itemBounds.Bottom)))
       group.Items[pressedItem].PerformClick();
+  }
+
+  /// <summary>
+  /// Opens a <see cref="RibbonButton.DropDownMenu"/> at a client point in place of a click, as a split-less
+  /// drop-down button does; a press while it is open closes it.
+  /// </summary>
+  /// <returns>Whether <paramref name="item"/> has a drop-down menu.</returns>
+  private bool TryOpenDropDown(ToolStripItem item, Point at) {
+    if (item is not RibbonButton { DropDownMenu: { } menu })
+      return false;
+
+    if (menu.IsOpen)
+      menu.Close();
+    else
+      menu.Show(this, at);
+
+    return true;
   }
 
   /// <inheritdoc/>
@@ -1142,7 +1160,7 @@ public partial class Ribbon : OwnerDrawnControl {
 
     var item = group.Items[itemIndex];
     this.CloseFlyout();
-    if (item is not RibbonGridButton)
+    if (item is not RibbonGridButton && !this.TryOpenDropDown(item, new Point(itemBounds.X, this.TabStripHeight)))
       item.PerformClick();
   }
 
