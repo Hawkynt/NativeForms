@@ -39,7 +39,8 @@ public sealed class StartupFixtureTests {
       File.WriteAllText(path, expected);
 
     Assert.That(File.Exists(path), Is.True, $"{path} is missing; regenerate with NATIVEFORMS_REGENERATE_FIXTURES=1.");
-    Assert.That(File.ReadAllText(path), Is.EqualTo(expected),
+    // A Windows checkout may have turned the line endings into CRLF; the text is what has to match.
+    Assert.That(File.ReadAllText(path).ReplaceLineEndings("\n"), Is.EqualTo(expected),
         "The fixture differs from the designer's output; regenerate with NATIVEFORMS_REGENERATE_FIXTURES=1.");
   }
 

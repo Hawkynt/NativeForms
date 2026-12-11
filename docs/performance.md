@@ -19,10 +19,11 @@ Each scenario is a fresh process. A run counts as one measurement once it has re
 | `managed_heap_kb` | `GC.GetTotalMemory(false)` at the same moment. |
 | `controls` | Controls in the form's tree, counting the children that composite controls create. Reported, not budgeted. |
 
-The first paint is observed, not assumed. A 2-pixel owner-drawn strip is docked to the form's bottom
+The first paint is observed, not assumed. A 2-pixel owner-drawn strip is docked to the form's top
 edge, and its first `OnPaint` is the form's first paint. It is docked last, so it claims its edge
 before every other docked child and nothing covers it. That matters on Win32, where a covered
-sibling is clipped and might never be asked to paint. The next timer tick reads the memory, writes
+sibling is clipped and might never be asked to paint. It takes the top edge because the bottom of a
+window as tall as a small screen sits under the Windows taskbar. The next timer tick reads the memory, writes
 the report and closes the form.
 
 The scenarios:
@@ -101,8 +102,16 @@ memory on shared runners, so `startup_ms` gets a wider tolerance than the two me
 metric with a budget that a run did not report fails. A metric reported without a budget is
 printed and not checked.
 
-When an improvement lands, lower the budget to the new figure in the same change, so the next
-regression is measured from there.
+The budgets are the figures of the GitHub-hosted runners, with headroom: about 15 % over the
+measured median for `startup_ms` on Linux (20 % on Windows, 30 % on macOS, whose runners vary
+more) and 10 % for memory. A busy or slower machine exceeds the timings, so read a local run's
+numbers rather than its verdicts, or pass a budget file of its own. When an improvement lands,
+lower the budget to the new figure in the same change, so the next regression is measured from
+there.
+
+For scale, the Linux runner measured the NativeAOT demo at about 170 ms from process start to first
+paint, with a 105 MB working set and a 7.5 MB managed heap. The 1 000-control fixture took about
+280 ms, 110 MB and 1.4 MB.
 
 ### Limits on Linux
 

@@ -6,13 +6,15 @@ namespace Hawkynt.NativeForms.StartupProbe;
 
 /// <summary>
 /// The startup report of PRD §4 (#277), shared by the probe and the demo's <c>--measure-startup</c>: a thin
-/// owner-drawn strip docked to the form's bottom edge marks the first paint, and the first timer tick after it
+/// owner-drawn strip docked to the form's top edge marks the first paint, and the first timer tick after it
 /// writes one <see cref="Prefix"/> line of JSON and closes the form. <c>NativeForms.Benchmarks startup</c> reads
 /// that line.
 /// </summary>
 /// <remarks>
 /// The strip is docked last, so it claims its edge before any other docked child and nothing covers it: a
 /// covered surface may never be asked to paint (Win32 clips siblings), and then no first paint would be seen.
+/// The top edge rather than the bottom one, because a window as tall as a small screen reaches under the
+/// Windows taskbar there, and the strip would be covered after all.
 /// Memory is read on the tick after the paint, once the paint's own transients are behind it.
 /// </remarks>
 internal static class StartupReport {
@@ -41,7 +43,7 @@ internal static class StartupReport {
     _form = form;
     _sinceMain = sinceMain;
     _scenario = scenario;
-    form.Controls.Add(new PaintSentinel { Dock = DockStyle.Bottom, Height = 2 });
+    form.Controls.Add(new PaintSentinel { Dock = DockStyle.Top, Height = 2 });
     form.Load += static (_, _) => {
       _loadedMs = _sinceMain.Elapsed.TotalMilliseconds;
       var watchdog = new Timer { Interval = PaintTimeoutMilliseconds };

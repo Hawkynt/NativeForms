@@ -147,7 +147,7 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
 - [x] **Startup and memory budgets** (#277, [performance.md](performance.md)): `NativeForms.Benchmarks startup`
       launches the demo and the designer-generated fixture forms of `NativeForms.StartupProbe` (100 and
       1 000 controls) as fresh processes, in JIT and NativeAOT builds, and reads cold start to first paint
-      (observed by an owner-drawn strip's first `OnPaint`), working set and managed heap after it. The
+      (observed by the first `OnPaint` of an owner-drawn strip docked to the top edge), working set and managed heap after it. The
       medians are held against per-profile JSON budgets (`desktop`, `low` = 1 core / 512 MiB, `tiny` =
       1 core / 256 MiB, per operating system) with a tolerance per metric. A regression exits 1 and names
       the metric. A budgeted metric that was not reported fails too, and a crashed or silent run exits 2.

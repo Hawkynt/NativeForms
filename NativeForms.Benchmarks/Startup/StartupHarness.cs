@@ -97,6 +97,7 @@ internal static class StartupHarness {
     var identity = launcher == CgroupLauncher.Sudo ? UserIdentity() : (Uid: 0, Gid: 0);
     var results = new List<ScenarioResult>();
     var verdicts = new List<BudgetVerdict>();
+    var errors = new List<string>();
     foreach (var scenario in options.Scenarios) {
       var (exe, arguments) = scenario switch {
         "demo" => (demo, new[] { "--measure-startup" }),
@@ -104,12 +105,20 @@ internal static class StartupHarness {
         _ => (probe, new[] { "--scenario", scenario }),
       };
 
+      // A scenario that crashes or never paints is reported and the others still run, so one broken
+      // scenario does not hide the numbers of the rest; the exit code says 2 all the same.
       var command = Wrap(launcher, profile.Limits, identity.Uid, identity.Gid, exe, arguments);
       var runs = new List<IReadOnlyDictionary<string, double>>();
-      for (var run = 0; run <= options.Runs; ++run) {
-        var report = RunOnce(command, scenario);
-        if (run > 0)
-          runs.Add(report);
+      try {
+        for (var run = 0; run <= options.Runs; ++run) {
+          var report = RunOnce(command, scenario);
+          if (run > 0)
+            runs.Add(report);
+        }
+      } catch (StartupHarnessException e) {
+        Console.Error.WriteLine($"startup: {e.Message}");
+        errors.Add(scenario);
+        continue;
       }
 
       var key = $"{scenario}/{options.Build}";
@@ -121,18 +130,23 @@ internal static class StartupHarness {
     var constrained = launcher != CgroupLauncher.None;
     PrintTable(profile, os, constrained, results, verdicts);
     if (options.OutPath is { } outPath)
-      File.WriteAllText(outPath, ResultsJson(profile, os, options.Build, constrained, launcher, constraintNote, results, verdicts));
+      File.WriteAllText(outPath, ResultsJson(profile, os, options.Build, constrained, launcher, constraintNote, results, verdicts, errors));
 
     var failures = verdicts.Where(v => v.Failed).ToList();
-    if (failures.Count == 0)
-      return 0;
+    if (failures.Count > 0) {
+      Console.WriteLine();
+      Console.WriteLine("Startup budgets exceeded:");
+      foreach (var failure in failures)
+        Console.WriteLine($"  {failure}");
+    }
 
-    Console.WriteLine();
-    Console.WriteLine("Startup budgets exceeded:");
-    foreach (var failure in failures)
-      Console.WriteLine($"  {failure}");
+    if (errors.Count > 0) {
+      Console.WriteLine();
+      Console.WriteLine($"Not measured (the runs failed): {string.Join(", ", errors)}");
+      return 2;
+    }
 
-    return 1;
+    return failures.Count == 0 ? 0 : 1;
   }
 
   /// <summary>
@@ -311,7 +325,7 @@ internal static class StartupHarness {
   private static string Cell(IReadOnlyDictionary<string, double> values, string metric)
     => values.TryGetValue(metric, out var value) ? value.ToString("0.#", CultureInfo.InvariantCulture) : "-";
 
-  private static string ResultsJson(StartupProfile profile, string os, string build, bool constrained, CgroupLauncher launcher, string? note, List<ScenarioResult> results, List<BudgetVerdict> verdicts) {
+  private static string ResultsJson(StartupProfile profile, string os, string build, bool constrained, CgroupLauncher launcher, string? note, List<ScenarioResult> results, List<BudgetVerdict> verdicts, List<string> errors) {
     using var buffer = new MemoryStream();
     using (var json = new Utf8JsonWriter(buffer, new JsonWriterOptions { Indented = true })) {
       json.WriteStartObject();
@@ -332,6 +346,11 @@ internal static class StartupHarness {
       if (note is not null)
         json.WriteString("note", note);
 
+      json.WriteStartArray("errors");
+      foreach (var error in errors)
+        json.WriteStringValue(error);
+
+      json.WriteEndArray();
       json.WriteStartArray("scenarios");
       foreach (var result in results) {
         json.WriteStartObject();
