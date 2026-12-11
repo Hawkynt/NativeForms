@@ -38,7 +38,7 @@ if (commandLine.Smoke && commandLine.Error is null) {
 if (commandLine.Resources && commandLine.Error is null && !commandLine.Smoke) {
   ResourceEditorWindow editor;
   try {
-    editor = ResourceEditorWindow.Open(new ResourceEditorDialogs(), commandLine.File!, ResourceEditorWindow.Providers.Create(DesignerSettings.Load(DesignerSettings.DefaultPath).TranslationProvider));
+    editor = ResourceEditorWindow.Open(new ResourceEditorDialogs(), commandLine.File!, ResourceEditorWindow.Providers.Create(DesignerSettings.Load(DesignerSettings.DefaultPath).TranslationProvider), WorkspaceCodeScope.For(commandLine.File!));
   } catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException) {
     ConsoleOutput.AttachToParent();
     Console.Error.WriteLine(e.Message);

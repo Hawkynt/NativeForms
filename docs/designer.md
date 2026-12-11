@@ -1229,6 +1229,39 @@ the file facts and the image header (PNG, GIF, BMP, JPEG, ICO) without decoding 
 `FromFile` builds a linked or embedded entry, `Normalize` checks typed text, and `Relink` moves a
 link. `ResourceTable` adds `Describe`, `AddFiles`, `ReplaceFromFile`, `Relink` and `ExportValue`.
 
+### Renaming keys and finding uses
+
+When the `.resx` file belongs to a project (a `.csproj` in its folder or above), the editor loads that
+project's code and renaming a key becomes a refactoring (#230):
+
+- **Rename.** Edit > Rename resource, or typing over a key in the grid, renames the key in every
+  culture file. It also updates every use of the generated accessor (`Strings.Greeting`,
+  `Strings.Keys.Greeting`, `Strings.Images.Logo`) and every lookup by name (`Strings.GetString("Greeting")`,
+  `GetString`, `GetObject` and `GetStream` on a `ResourceManager`). One Undo takes back the key and the
+  code together, and Redo puts both back.
+- **Refused renames.** A rename is refused with the reason when the new key exists, when its accessor
+  would clash with a member of the accessor class (`GetString`), or when the changed code would no
+  longer compile.
+- **Files edited elsewhere.** Undo and Redo write a code file only while it still has the text the
+  rename left. A file changed in another editor in the meantime is left alone and named.
+- **Uses.** A Uses column counts each key's uses, with `unused` in grey and the first uses in the
+  tooltip. Edit > Find usages (Shift+F12) lists every use with file, line and code; Open opens the
+  file.
+- **From code.** A rename started on an accessor member in the code view (F2 on `Strings.Greeting`)
+  renames the key the same way. The result includes the `.resx` files, and the new key is the
+  identifier typed.
+
+Without a project the editor works as before: renames stay in the `.resx` files and the Uses column is
+not shown. The project is loaded the way the code view loads it, with MSBuild when an SDK is found.
+Otherwise it is loaded ad hoc, and then the project's `AdditionalFiles` items (plain paths, `*` in the
+file name, `**` folders) give the generator its `.resx` files.
+
+`ResourceKeyRefactoring` (`NativeForms.Design`) is the model. `FindUsagesAsync` and
+`FindAllUsagesAsync` find uses with Roslyn's `SymbolFinder` and the lookups' semantic model, generated
+code excluded. `PlanRenameAsync` computes the new text of every code file without writing anything,
+and `AccessorName` names a key's member the way the generator does. The keys of a localizable form's
+`.resx` (`button1.Text`) follow a component rename instead (#231).
+
 ## The assistant: providers and the tool loop
 
 The assistant talks to a hosted language model through `IChatProvider`, a vendor-neutral interface

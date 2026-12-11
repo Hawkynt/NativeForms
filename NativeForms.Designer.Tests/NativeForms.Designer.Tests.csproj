@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\NativeForms.Designer\NativeForms.Designer.csproj" />
+    <!-- As a library: the resource editor's rename tests run the accessor generator in an ad-hoc workspace. -->
+    <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj" />
   </ItemGroup>
 
 </Project>

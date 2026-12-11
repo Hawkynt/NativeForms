@@ -97,6 +97,39 @@ public static class ProjectCatalog {
     return files;
   }
 
+  /// <summary>
+  /// The <c>AdditionalFiles</c> items a project file names (<c>Resources\Strings*.resx</c>): plain paths, and
+  /// wildcards in the file name or a <c>**</c> folder segment; MSBuild properties are not evaluated.
+  /// </summary>
+  internal static List<string> AdditionalFiles(string projectPath) {
+    var folder = Path.GetDirectoryName(projectPath)!;
+    List<string> files = [];
+    try {
+      foreach (var item in XDocument.Load(projectPath).Root!.Descendants().Where(e => e.Name.LocalName == "AdditionalFiles"))
+        foreach (var include in (item.Attribute("Include")?.Value ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+          if (!include.Contains('$') && !include.Contains('@') && !include.Contains('%'))
+            files.AddRange(Expand(folder, include.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar)));
+    } catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Xml.XmlException) {
+    }
+
+    return [.. files.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+
+    static IEnumerable<string> Expand(string folder, string include) {
+      var full = Path.GetFullPath(Path.Combine(folder, include));
+      var deep = full.IndexOf(Path.DirectorySeparatorChar + "**" + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+      var directory = deep >= 0 ? full[..deep] : Path.GetDirectoryName(full)!;
+      var pattern = Path.GetFileName(full);
+      if (deep < 0 && pattern.IndexOfAny(['*', '?']) < 0)
+        return File.Exists(full) ? [full] : [];
+
+      try {
+        return Directory.Exists(directory) ? Directory.GetFiles(directory, pattern, deep >= 0 ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly) : [];
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        return [];
+      }
+    }
+  }
+
   private static CSharpCompilation Compile(string projectPath, List<MetadataReference> metadata, Dictionary<string, CSharpCompilation> done, HashSet<string> visiting) {
     if (done.TryGetValue(projectPath, out var existing))
       return existing;

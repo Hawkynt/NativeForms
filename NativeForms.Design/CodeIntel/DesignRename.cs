@@ -64,6 +64,11 @@ internal static class DesignRename {
   public static async Task<DesignRenameResult> RenameAsync(Solution solution, ISymbol symbol, string newName, DesignRenameOptions? options, CancellationToken cancellationToken) {
     options ??= new();
     var oldName = symbol.Name;
+
+    // A generated resource accessor (Strings.Greeting) is renamed through its key (#230).
+    if (await ResourceKeyRefactoring.RenameAccessorAsync(solution, symbol, newName, cancellationToken) is { } resource)
+      return resource;
+
     if (Invalid(newName) is { } invalid)
       return new(oldName, newName, new Dictionary<string, string>(), [invalid], []);
 
@@ -98,7 +103,7 @@ internal static class DesignRename {
   /// The compiler errors the rename adds: a name that now clashes (CS0102 a duplicate member, CS0128 a duplicate local,
   /// CS0136 a local hiding another, CS0111 a duplicate signature) or binds differently.
   /// </summary>
-  private static async Task<IEnumerable<string>> NewErrorsAsync(Project before, Project after, CancellationToken cancellationToken) {
+  internal static async Task<IEnumerable<string>> NewErrorsAsync(Project before, Project after, CancellationToken cancellationToken) {
     static Dictionary<string, int> Count(IEnumerable<Diagnostic> errors) => errors.GroupBy(e => e.Id).ToDictionary(g => g.Key, g => g.Count());
 
     var old = await before.GetCompilationAsync(cancellationToken);

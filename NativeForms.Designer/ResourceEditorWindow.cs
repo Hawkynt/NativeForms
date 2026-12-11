@@ -74,15 +74,22 @@ internal sealed class ResourceEditorWindow : Form {
   private readonly Dictionary<string, IImage?> _thumbnails = new(StringComparer.Ordinal);
   private ImageList? _galleryImages;
   private string? _detailsKey;
+  private readonly IResourceCodeScope? _code;
+  private readonly List<(int Depth, ResourceKeyRename Rename)> _codeUndo = [];
+  private readonly List<(int Depth, ResourceKeyRename Rename)> _codeRedo = [];
+  private IReadOnlyDictionary<string, IReadOnlyList<ResourceKeyUsage>>? _usages;
+  private bool _replaying;
 
   /// <summary>Builds the editor over a table.</summary>
   /// <param name="prompts">How the window asks the user.</param>
   /// <param name="table">The resources.</param>
   /// <param name="suggestions">The translation-suggestion provider the settings chose; <see langword="null"/> hides the Suggest commands.</param>
-  public ResourceEditorWindow(IResourceEditorPrompts prompts, ResourceTable table, ITranslationSuggestionProvider? suggestions = null) {
+  /// <param name="code">The project's code, so a rename follows into it and uses can be found; <see langword="null"/> renames in the <c>.resx</c> files only.</param>
+  public ResourceEditorWindow(IResourceEditorPrompts prompts, ResourceTable table, ITranslationSuggestionProvider? suggestions = null, IResourceCodeScope? code = null) {
     ArgumentNullException.ThrowIfNull(prompts);
     ArgumentNullException.ThrowIfNull(table);
     _prompts = prompts;
+    _code = code;
     this.Table = table;
     this.SuggestionProvider = suggestions;
     this.ClientSize = new(1240, 700);
@@ -129,6 +136,9 @@ internal sealed class ResourceEditorWindow : Form {
     this.Controls.Add(this.BuildMenu());
 
     this.Table.Changed += (_, _) => {
+      // A new edit drops the undone steps, and with them the code they would have redone.
+      if (!_replaying && !this.Table.CanRedo)
+        _codeRedo.Clear();
       _thumbnails.Clear();
       this.RefreshView();
     };
@@ -136,6 +146,7 @@ internal sealed class ResourceEditorWindow : Form {
       if (!this.ConfirmDiscard())
         e.Cancel = true;
     };
+    this.FormClosed += (_, _) => (_code as IDisposable)?.Dispose();
     this.RebuildColumns();
     this.RefreshView();
   }
@@ -143,8 +154,18 @@ internal sealed class ResourceEditorWindow : Form {
   /// <summary>Opens the set a file belongs to.</summary>
   /// <exception cref="FormatException">A file is not a resource file.</exception>
   /// <exception cref="IOException">A file cannot be read.</exception>
-  public static ResourceEditorWindow Open(IResourceEditorPrompts prompts, string path, ITranslationSuggestionProvider? suggestions = null)
-    => new(prompts, ResourceTable.Load(path), suggestions);
+  public static ResourceEditorWindow Open(IResourceEditorPrompts prompts, string path, ITranslationSuggestionProvider? suggestions = null, IResourceCodeScope? code = null) {
+    var window = new ResourceEditorWindow(prompts, ResourceTable.Load(path), suggestions, code);
+    if (code is not null)
+      _ = window.RefreshUsagesAsync();
+    return window;
+  }
+
+  /// <summary>Whether the editor knows the project's code (renames follow into it; the Uses column and Find usages show).</summary>
+  public bool HasCode => _code is not null;
+
+  /// <summary>How many uses a key has in code, or <see langword="null"/> while they are not known (no project, or not searched yet).</summary>
+  public int? UsageCount(string key) => _usages?.GetValueOrDefault(key)?.Count ?? (_usages is null ? null : 0);
 
   /// <summary>The details of the selected resource: its type, a typed editor per language, and the file or image facts.</summary>
   public PropertyGrid Details { get; }
@@ -286,9 +307,170 @@ internal sealed class ResourceEditorWindow : Form {
   public bool DuplicateKey()
     => this.SelectedKey is { } key && _prompts.AskKeyName("Duplicate " + key, key + "Copy") is { Length: > 0 } name && this.Try(() => this.Table.DuplicateKey(key, name)) && this.SelectCell(name, "");
 
-  /// <summary>Asks for a new name for the selected key.</summary>
-  public bool RenameKey()
-    => this.SelectedKey is { } key && _prompts.AskKeyName("Rename " + key, key) is { Length: > 0 } name && name != key && this.Try(() => this.Table.RenameKey(key, name)) && this.SelectCell(name, "");
+  /// <summary>Asks for a new name for the selected key and renames it (<see cref="RenameKeyTo"/>).</summary>
+  public Task<bool> RenameKey()
+    => this.SelectedKey is { } key && _prompts.AskKeyName("Rename " + key, key) is { Length: > 0 } name && name != key
+      ? this.RenameKeyTo(key, name)
+      : Task.FromResult(false);
+
+  /// <summary>
+  /// Renames a key (#230) in every culture file and, with the project's code known, in every use of its
+  /// accessor and every lookup by its name; one undo step takes both back. A rename to a key that exists,
+  /// one whose accessor would clash, or one that would leave the project with new compile errors is
+  /// refused with the reason.
+  /// </summary>
+  /// <returns>Whether the key was renamed.</returns>
+  public async Task<bool> RenameKeyTo(string key, string newKey) {
+    ArgumentNullException.ThrowIfNull(key);
+    ArgumentNullException.ThrowIfNull(newKey);
+    newKey = newKey.Trim();
+    if (newKey == key)
+      return false;
+
+    if (_code is null)
+      return this.Try(() => this.Table.RenameKey(key, newKey)) && this.SelectCell(newKey, "");
+
+    ResourceKeyRename plan;
+    _status.Text = $"Finding the uses of {key}...";
+    try {
+      this.PushResources();
+      var solution = await _code.GetSolutionAsync(CancellationToken.None).ConfigureAwait(true);
+      if (solution is null)
+        return this.Try(() => this.Table.RenameKey(key, newKey)) && this.SelectCell(newKey, "");
+
+      plan = await Task.Run(() => ResourceKeyRefactoring.PlanRenameAsync(solution, this.Table, key, newKey)).ConfigureAwait(true);
+    } catch (Exception e) when (e is IOException or InvalidOperationException or UnauthorizedAccessException) {
+      _prompts.ShowError($"The uses of '{key}' could not be found: {e.Message}");
+      return false;
+    } finally {
+      this.UpdateState(this.VisibleKeys.Count);
+    }
+
+    if (!plan.Succeeded) {
+      _prompts.ShowError($"'{key}' cannot be renamed to '{newKey}': {string.Join(" ", plan.Conflicts)}");
+      return false;
+    }
+
+    // The table may have changed while the code was searched.
+    if (!this.Table.Keys.Contains(key) || this.Table.Keys.Contains(newKey)) {
+      _prompts.ShowError($"'{key}' changed while its uses were searched; rename it again.");
+      return false;
+    }
+
+    if (plan.Originals.Where(p => _code.ReadFile(p.Key) != p.Value).Select(p => Path.GetFileName(p.Key)).ToList() is { Count: > 0 } stale) {
+      _prompts.ShowError($"{string.Join(", ", stale)} changed on disk while the uses were searched; rename it again.");
+      return false;
+    }
+
+    if (!this.WriteCode(plan.Files, plan.Originals, out var written)) {
+      this.WriteCode(written.ToDictionary(f => f, f => plan.Originals[f]), plan.Files, out _);
+      return false;
+    }
+
+    if (!this.Try(() => this.Table.RenameKey(key, newKey))) {
+      this.WriteCode(plan.Originals, plan.Files, out _);
+      return false;
+    }
+
+    _codeUndo.Add((this.Table.UndoDepth, plan));
+    this.PushResources();
+    _ = this.RefreshUsagesAsync();
+    return this.SelectCell(newKey, "");
+  }
+
+  /// <summary>
+  /// Lists the uses of the selected key in code (Edit &gt; Find usages) and opens the one picked.
+  /// </summary>
+  /// <returns>The uses found; empty without the project's code.</returns>
+  public async Task<IReadOnlyList<ResourceKeyUsage>> FindUsagesAsync() {
+    if (this.SelectedKey is not { } key)
+      return [];
+
+    if (_code is null) {
+      _prompts.ShowError("Uses can only be found when the .resx file belongs to a project.");
+      return [];
+    }
+
+    IReadOnlyList<ResourceKeyUsage> usages;
+    _status.Text = $"Finding the uses of {key}...";
+    try {
+      this.PushResources();
+      if (await _code.GetSolutionAsync(CancellationToken.None).ConfigureAwait(true) is not { } solution) {
+        _prompts.ShowError("The project could not be loaded, so its code cannot be searched.");
+        return [];
+      }
+
+      usages = await Task.Run(() => ResourceKeyRefactoring.FindUsagesAsync(solution, this.Table, key)).ConfigureAwait(true);
+    } catch (Exception e) when (e is IOException or InvalidOperationException or UnauthorizedAccessException) {
+      _prompts.ShowError($"The uses of '{key}' could not be found: {e.Message}");
+      return [];
+    } finally {
+      this.UpdateState(this.VisibleKeys.Count);
+    }
+
+    if (_prompts.ShowUsages(key, usages) is { } usage)
+      _prompts.OpenCode(usage.File, usage.Line);
+    return usages;
+  }
+
+  /// <summary>Counts the uses of every key in code for the Uses column; nothing without the project's code.</summary>
+  public async Task RefreshUsagesAsync() {
+    if (_code is null)
+      return;
+
+    try {
+      this.PushResources();
+      if (await _code.GetSolutionAsync(CancellationToken.None).ConfigureAwait(true) is not { } solution)
+        return;
+
+      var keys = this.Table.Keys.ToList();
+      _usages = await Task.Run(() => ResourceKeyRefactoring.FindAllUsagesAsync(solution, this.Table, keys)).ConfigureAwait(true);
+    } catch (Exception e) when (e is IOException or InvalidOperationException or UnauthorizedAccessException) {
+      return;
+    }
+
+    this.RefreshView();
+  }
+
+  /// <summary>Hands the code scope the <c>.resx</c> texts as they are now.</summary>
+  private void PushResources() {
+    if (_code is null)
+      return;
+
+    var texts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { [Path.GetFullPath(this.Table.Set.PathOf(null))] = this.Table.Neutral.ToText() };
+    foreach (var culture in this.Table.Cultures)
+      if (this.Table.Document(culture) is { } document)
+        texts[Path.GetFullPath(this.Table.Set.PathOf(culture))] = document.ToText();
+    _code.UpdateResources(texts);
+  }
+
+  /// <summary>
+  /// Writes code files a rename changes, each only while it still has the text the rename expects; a file
+  /// edited elsewhere since is left alone and named.
+  /// </summary>
+  /// <returns>Whether every file was written or left alone on purpose; <see langword="false"/> after a write failed.</returns>
+  private bool WriteCode(IReadOnlyDictionary<string, string> texts, IReadOnlyDictionary<string, string> expected, out List<string> written) {
+    written = [];
+    List<string> skipped = [];
+    foreach (var (file, text) in texts) {
+      if (_code!.ReadFile(file) is not { } current || current != expected[file]) {
+        skipped.Add(Path.GetFileName(file));
+        continue;
+      }
+
+      try {
+        _code.WriteFile(file, text);
+        written.Add(file);
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        _prompts.ShowError($"{Path.GetFileName(file)} could not be written: {e.Message}");
+        return false;
+      }
+    }
+
+    if (skipped.Count > 0)
+      _prompts.ShowError($"Changed since the rename, so left as they are: {string.Join(", ", skipped)}.");
+    return true;
+  }
 
   /// <summary>Removes the selected key from every culture.</summary>
   public bool RemoveKey() => this.SelectedKey is { } key && this.Try(() => this.Table.RemoveKey(key));
@@ -491,11 +673,43 @@ internal sealed class ResourceEditorWindow : Form {
     return true;
   }
 
-  /// <summary>Reverts the last edit.</summary>
-  public void Undo() => this.Table.Undo();
+  /// <summary>Reverts the last edit; a key rename also takes its code changes back.</summary>
+  public void Undo() {
+    var depth = this.Table.UndoDepth;
+    var linked = _codeUndo.Count > 0 && _codeUndo[^1].Depth == depth ? _codeUndo[^1] : default;
+    this.Replay(this.Table.Undo);
+    if (linked.Rename is null || this.Table.UndoDepth == depth)
+      return;
 
-  /// <summary>Repeats the last undone edit.</summary>
-  public void Redo() => this.Table.Redo();
+    _codeUndo.RemoveAt(_codeUndo.Count - 1);
+    _codeRedo.Add(linked);
+    this.WriteCode(linked.Rename.Originals, linked.Rename.Files, out _);
+    this.PushResources();
+    _ = this.RefreshUsagesAsync();
+  }
+
+  /// <summary>Repeats the last undone edit; a key rename also puts its code changes back.</summary>
+  public void Redo() {
+    var linked = _codeRedo.Count > 0 ? _codeRedo[^1] : default;
+    this.Replay(this.Table.Redo);
+    if (linked.Rename is null || this.Table.UndoDepth != linked.Depth)
+      return;
+
+    _codeRedo.RemoveAt(_codeRedo.Count - 1);
+    _codeUndo.Add(linked);
+    this.WriteCode(linked.Rename.Files, linked.Rename.Originals, out _);
+    this.PushResources();
+    _ = this.RefreshUsagesAsync();
+  }
+
+  private void Replay(Action step) {
+    _replaying = true;
+    try {
+      step();
+    } finally {
+      _replaying = false;
+    }
+  }
 
   /// <summary>Saves the changed files; a failure is shown to the user.</summary>
   /// <returns>Whether everything was saved.</returns>
@@ -505,6 +719,7 @@ internal sealed class ResourceEditorWindow : Form {
 
     try {
       this.Table.Save();
+      this.PushResources();
       return true;
     } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
       _prompts.ShowError($"The resources could not be saved: {e.Message}");
@@ -618,7 +833,7 @@ internal sealed class ResourceEditorWindow : Form {
         var key = ((ResourceRow)o!).Key;
         var name = v.Trim();
         if (name.Length > 0 && name != key)
-          this.Defer(() => this.Table.RenameKey(key, name));
+          this.Defer(() => _ = this.RenameKeyTo(key, name));
       },
       TooltipSelector = o => this.KeyTooltip(((ResourceRow)o!).Key),
     });
@@ -675,10 +890,34 @@ internal sealed class ResourceEditorWindow : Form {
       });
     }
 
+    if (_code is not null) {
+      this.Grid.Columns.Add(new DataGridViewColumn("Uses", o => this.UsesText(((ResourceRow)o!).Key)) {
+        Width = 64,
+        ReadOnly = true,
+        SortMode = DataGridViewColumnSortMode.Automatic,
+        TooltipSelector = o => this.UsesTooltip(((ResourceRow)o!).Key),
+        CellStyleSelector = o => this.UsageCount(((ResourceRow)o!).Key) == 0 ? new(SystemColors.GrayText, null) : default,
+      });
+    }
+
     this.ApplyWrap();
     this.RebuildStatistics();
     if (current.SelectedKey is not null)
       this.SelectCell(current.SelectedKey, current.CurrentCulture);
+  }
+
+  private string UsesText(string key) => this.UsageCount(key) switch {
+    null => "",
+    0 => "unused",
+    var n => n.Value.ToString(CultureInfo.InvariantCulture),
+  };
+
+  private string? UsesTooltip(string key) {
+    if (_usages?.GetValueOrDefault(key) is not { Count: > 0 } usages)
+      return _usages is null ? null : "No code uses this resource. Find usages: Shift+F12";
+
+    var lines = usages.Take(8).Select(u => $"{Path.GetFileName(u.File)}({u.Line}): {u.LineText}");
+    return string.Join("\n", lines) + (usages.Count > 8 ? $"\n... and {usages.Count - 8} more" : "") + "\nFind usages: Shift+F12";
   }
 
   private static string HeaderOf(string culture) {
@@ -1216,7 +1455,9 @@ internal sealed class ResourceEditorWindow : Form {
     edit.DropDownItems.Add(new ToolStripSeparator());
     edit.DropDownItems.Add(Item("&Add resource...", () => this.AddKey(), Keys.Control | Keys.N));
     edit.DropDownItems.Add(Item("D&uplicate resource...", () => this.DuplicateKey(), Keys.Control | Keys.D));
-    edit.DropDownItems.Add(Item("Re&name resource...", () => this.RenameKey()));
+    edit.DropDownItems.Add(Item("Re&name resource...", () => _ = this.RenameKey()));
+    if (_code is not null)
+      edit.DropDownItems.Add(Item("Find &usages", () => _ = this.FindUsagesAsync(), Keys.Shift | Keys.F12));
     edit.DropDownItems.Add(Item("Re&move resource", () => this.RemoveKey()));
     edit.DropDownItems.Add(new ToolStripSeparator());
     edit.DropDownItems.Add(Item("&Find", () => _search.Focus(), Keys.Control | Keys.F));

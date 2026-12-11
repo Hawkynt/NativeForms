@@ -217,6 +217,29 @@ public sealed class DesignWorkspace : IDisposable {
     }
   }
 
+  /// <summary>
+  /// Pushes the text of a project's additional file (a <c>.resx</c> the source generators read), so the
+  /// generated code follows; a file the project does not have as one is ignored.
+  /// </summary>
+  /// <returns>Whether a project has the file.</returns>
+  public bool UpdateAdditionalText(string filePath, string text) {
+    ArgumentException.ThrowIfNullOrEmpty(filePath);
+    ArgumentNullException.ThrowIfNull(text);
+    var full = Path.GetFullPath(filePath);
+    lock (_gate) {
+      ObjectDisposedException.ThrowIf(_disposed, this);
+      var ids = this.DocumentIds(full).Where(id => _solution.GetAdditionalDocument(id) is not null).ToList();
+      if (ids.Count == 0)
+        return false;
+
+      foreach (var id in ids)
+        _solution = _solution.WithAdditionalDocumentText(id, SourceText.From(text), PreservationMode.PreserveIdentity);
+
+      this.Edited(full);
+      return true;
+    }
+  }
+
   /// <summary>Drops the unsaved text of a file: the file's text on disk comes back, or a file added by <see cref="UpdateText"/> that was never saved leaves.</summary>
   /// <param name="filePath">The file.</param>
   public void Revert(string filePath) {
@@ -452,10 +475,18 @@ public sealed class DesignWorkspace : IDisposable {
       else
         diagnostics.Add($"The analyzer '{analyzer}' does not exist.");
 
+    // The project's AdditionalFiles (its .resx files), so the source generators see what MSBuild would give them.
+    List<DocumentInfo> additional = [];
+    if (isProject)
+      foreach (var file in ProjectCatalog.AdditionalFiles(path))
+        if (ReadFile(file) is { } text)
+          additional.Add(DocumentInfo.Create(DocumentId.CreateNewId(projectId, file), Path.GetFileName(file),
+            loader: TextLoader.From(TextAndVersion.Create(SourceText.From(text), VersionStamp.Create(), file)), filePath: file));
+
     var workspace = new AdhocWorkspace(MefHostServices.DefaultHost);
     workspace.AddProject(ProjectInfo.Create(projectId, VersionStamp.Create(), name, name, LanguageNames.CSharp,
       filePath: isProject ? path : null, compilationOptions: compilation, parseOptions: parse,
-      documents: documents, metadataReferences: references, analyzerReferences: analyzers)
+      documents: documents, metadataReferences: references, analyzerReferences: analyzers, additionalDocuments: additional)
       .WithAnalyzerConfigDocuments(EditorConfigs(folder, projectId)));
 
     var status = $"{(isProject ? Path.GetFileName(path) : folder)} loaded without MSBuild ({reason}): references and settings are approximated, "
