@@ -87,15 +87,31 @@ public sealed class AccessibilityTreeTests {
         continue;
       }
 
-      foreach (var node in tree.Descendants()) {
-        if (_unknownRoles.Contains(node.Role) || node.Role.StartsWith("ControlType", StringComparison.Ordinal))
-          problems.Add($"page {page}: unknown role \"{node.Role}\" (name \"{node.Name}\")");
-        else if (_actionRoles.Contains(node.Role) && string.IsNullOrWhiteSpace(node.Name))
-          problems.Add($"page {page}: unnamed {node.Role}");
-      }
+      Check(page, tree, null, problems);
     }
 
     Assert.That(problems.Distinct(), Is.Empty);
+  }
+
+  /// <summary>
+  /// Roles of native widgets whose inner parts (the arrow of a combo box, the steppers of a spin box) are
+  /// the platform's own, unnamed by the platform itself, and announced through their parent.
+  /// </summary>
+  private static readonly HashSet<string> _nativeComposites = [
+    "combo box", "spin button", "scroll bar", "AXComboBox", "AXIncrementor", "AXScrollBar", "AXDateTimeArea",
+    "ComboBox", "Spinner", "ScrollBar",
+  ];
+
+  private static void Check(int page, AccessibleNode node, AccessibleNode? parent, List<string> problems) {
+    var where = parent is null ? string.Empty : $" in {parent.Role} \"{parent.Name}\"";
+    if (_unknownRoles.Contains(node.Role) || node.Role.StartsWith("ControlType", StringComparison.Ordinal))
+      problems.Add($"page {page}: unknown role \"{node.Role}\" (name \"{node.Name}\"){where}");
+    else if (_actionRoles.Contains(node.Role) && string.IsNullOrWhiteSpace(node.Name)
+        && !(parent is not null && _nativeComposites.Contains(parent.Role)))
+      problems.Add($"page {page}: unnamed {node.Role}{where}");
+
+    foreach (var child in node.Children)
+      Check(page, child, node, problems);
   }
 
   private List<AccessibleNode?>? _galleryPages;

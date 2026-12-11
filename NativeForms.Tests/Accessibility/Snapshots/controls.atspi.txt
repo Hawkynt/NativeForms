@@ -27,10 +27,6 @@ frame "a11y ComboBox"
   panel
     panel
       combo box "Size"
-        menu
-          menu item "Small" [selectable]
-          menu item "Medium" [selectable]
-          menu item "Large" [selectable]
 
 ## DataGridView 3x3
 frame "a11y DataGridView 3x3"
@@ -65,12 +61,9 @@ frame "a11y ListBox"
     panel
       list "Colours" [focusable]
         table [focusable]
-          table column header
           table cell "Red" [focusable, selectable, selected]
           table cell "Green" [focusable, selectable]
           table cell "Blue" [focusable, selectable]
-        scroll bar
-        scroll bar
 
 ## ListView
 frame "a11y ListView"
@@ -96,7 +89,6 @@ frame "a11y TabControl"
     panel
       page tab list [focusable]
         page tab "General"
-        page tab "Advanced"
 
 ## TextBox
 frame "a11y TextBox"

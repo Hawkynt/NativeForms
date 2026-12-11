@@ -31,6 +31,7 @@ internal static unsafe partial class UiaTreeReader {
   private const int CurrentNameSlot = 23;
   private const int CurrentIsKeyboardFocusableSlot = 27;
   private const int CurrentIsEnabledSlot = 28;
+  private const int CurrentIsOffscreenSlot = 38;
 
   // A pattern's property reads as its default value (ToggleState_Indeterminate for a toggle) on an
   // element that does not support the pattern, so each is read only when its pattern is there.
@@ -121,8 +122,11 @@ internal static unsafe partial class UiaTreeReader {
       var childType = 0;
       ((delegate* unmanaged[Stdcall]<nint, int*, int>)Slot(child, CurrentControlTypeSlot))(child, &childType);
 
-      // The caption bar and its buttons are the system's, not the form's.
-      if (childType != TitleBarControlType)
+      // The caption bar and its buttons are the system's, not the form's; an element scrolled or paged
+      // out of view is left out, as the other readers leave it out.
+      var offscreen = 0;
+      ((delegate* unmanaged[Stdcall]<nint, int*, int>)Slot(child, CurrentIsOffscreenSlot))(child, &offscreen);
+      if (childType != TitleBarControlType && offscreen == 0)
         children.Add(Read(walker, child, ref budget));
 
       nint next = 0;

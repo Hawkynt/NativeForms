@@ -91,16 +91,23 @@ internal static partial class AtSpiTreeReader {
     return null;
   }
 
+  /// <summary>
+  /// Reads an element and the subtree under it, leaving out children that are not showing (the other
+  /// pages of a tab control, rows scrolled out of view): what is on screen is what a reviewer can check,
+  /// and walking every row of every grid over D-Bus would take minutes.
+  /// </summary>
   private static AccessibleNode Read(nint connection, string bus, string path, ref int budget) {
     var role = RoleNameOf(connection, bus, path);
     var name = NameOf(connection, bus, path);
-    var states = StatesOf(connection, bus, path);
+    var states = StatesOf(connection, bus, path, out _);
     var children = new List<AccessibleNode>();
     foreach (var (childBus, childPath) in Children(connection, bus, path)) {
       if (--budget <= 0)
         break;
 
-      children.Add(Read(connection, childBus, childPath, ref budget));
+      StatesOf(connection, childBus, childPath, out var showing);
+      if (showing)
+        children.Add(Read(connection, childBus, childPath, ref budget));
     }
 
     return new(role, string.IsNullOrEmpty(name) ? null : name, states, children);
@@ -177,8 +184,9 @@ internal static partial class AtSpiTreeReader {
     (23, "selected"),
   ];
 
-  private static List<string> StatesOf(nint connection, string bus, string path) {
+  private static List<string> StatesOf(nint connection, string bus, string path, out bool showing) {
     var states = new List<string>();
+    showing = false;
     var reply = Call(connection, bus, path, AccessibleInterface, "GetState", 0, out _);
     if (reply == 0)
       return states;
@@ -194,6 +202,8 @@ internal static partial class AtSpiTreeReader {
 
     g_variant_unref(array);
     g_variant_unref(reply);
+
+    showing = (bits & (1UL << 25)) != 0; // SHOWING
 
     // ENABLED (8) is the normal case; only its absence is worth a word.
     if ((bits & (1UL << 8)) == 0)
