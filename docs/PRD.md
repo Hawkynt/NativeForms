@@ -2430,7 +2430,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Anthropic provider (#247): official Anthropic C# SDK, default `claude-opus-5-5`, streaming, adaptive
       thinking with signed blocks echoed back, eager tool-input streaming, cache breakpoint after the stable
       prefix, custom base URL, headers and model list, no ambient credentials, errors in plain words;
-      tested against recorded SSE fixtures.
+      tested against hand-written SSE fixtures.
+- [x] OpenAI-compatible provider (#248): official OpenAI .NET SDK, Chat Completions and Responses API
+      (stateless, encrypted reasoning echoed back), streaming, function tools with JSON schemas, image inputs,
+      models from `GET /models`, custom base URL, organization and headers, no key means no `Authorization`
+      header; tested against hand-written SSE fixtures for both APIs.
 - [x] API keys only in the OS secret store (#245): `ISecretStore` with `WindowsCredentialStore`
       (Credential Manager, `CredWriteW`/`CredReadW`, DPAPI by the OS), `MacKeychainStore` (Keychain,
       `SecItemAdd`/`SecItemCopyMatching`) and `LibSecretStore` (Secret Service, `secret_password_storev_sync`);

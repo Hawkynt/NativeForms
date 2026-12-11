@@ -1144,6 +1144,41 @@ var provider = catalog.Create(settings, keys.Read);
   `ReplayHttpHandler`, an `HttpMessageHandler` that also records each request, so the request body,
   headers and URL are asserted without a network.
 
+### The OpenAI-compatible provider
+
+`OpenAIChatProvider` (kind `openai`, #248) talks to OpenAI and to OpenAI-compatible endpoints such as local
+servers and gateways. It uses the official OpenAI .NET SDK (NuGet `OpenAI`, MIT).
+
+```csharp
+var settings = new ChatProviderSettings {
+  Kind = "openai", Name = "Local",
+  BaseUrl = "http://localhost:11434/v1",            // default https://api.openai.com/v1
+  DefaultModel = "qwen3-coder",
+  Options = new Dictionary<string, string> { ["api"] = "chat" },   // chat or responses
+};
+```
+
+- **Two APIs.** `api` = `chat` uses Chat Completions, which compatible servers implement. `responses` uses
+  the Responses API. Without the option, OpenAI itself (no base URL) gets the Responses API and any other
+  endpoint gets Chat Completions.
+- **Streaming** in both. Text, tool-call arguments and, with the Responses API, reasoning summaries map to
+  the chat events as they arrive. Tools are function tools with the commands' JSON schemas. Images go as
+  base64 data URLs.
+- **Stops.** `length` and `max_output_tokens` become `MaxTokens`, a refusal or the content filter becomes
+  `Refusal`. The tool loop runs no tool call from such a reply.
+- **Stateless Responses.** `store` is off, so the whole conversation is sent each time. Reasoning comes
+  back with its encrypted content and goes back unchanged in the next request.
+- **Custom endpoints.** The base URL, organization, extra headers and the model list (`GET /models`) come
+  from the settings. The key is sent as `Authorization: Bearer`. Without a key there is no
+  `Authorization` header, and `OPENAI_API_KEY` is never read.
+- **Effort.** `Options["effort"]` (`minimal` … `max`) sets the reasoning effort. With the Responses API it
+  also asks for reasoning summaries.
+- **Tests** replay hand-written SSE fixtures for both APIs (`Assist/Fixtures/openai-*.sse`) through
+  `ReplayHttpHandler`.
+
+The SDK marks its Responses API types as evaluation-only (`OPENAI001`). The provider suppresses that
+diagnostic, and the request-shape tests catch a change in a future SDK version.
+
 ## API keys and the OS secret store
 
 The assistant's provider keys live only in the operating system's secret store, never in the settings
