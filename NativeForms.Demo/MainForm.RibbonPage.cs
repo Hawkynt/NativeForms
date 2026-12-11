@@ -123,6 +123,17 @@ internal sealed partial class MainForm {
     view.Groups.AddRange(zoom, pageSetup);
 
     ribbon.Tabs.AddRange(home, insert, view);
+
+    // The File button opens a backstage over the whole window: a page with a hosted label, a command
+    // that runs and closes it, and a second page whose content is only created when first shown.
+    var backstage = new Backstage();
+    backstage.Items.Add(new BackstagePage("Info", new Label { Text = "An owner-drawn backstage: Escape or the back arrow returns to the ribbon." }));
+    var backstageSave = new BackstageCommand("Save");
+    backstageSave.Click += (_, _) => this.SetStatus("Ribbon: Save chosen in the backstage.");
+    backstage.Items.Add(backstageSave);
+    backstage.Items.Add(new BackstagePage("About", new Label { Text = "NativeForms demo" }));
+    backstage.PageSelected += (_, e) => this.SetStatus($"Ribbon: backstage page \"{e.Page.Text}\".");
+    ribbon.ApplicationButton = new RibbonApplicationButton("File") { Backstage = backstage };
     ribbon.SelectedIndexChanged += (_, _)
         => this.SetStatus($"Ribbon: the {ribbon.SelectedTab?.Text} tab is showing.");
 
@@ -272,6 +283,7 @@ internal sealed partial class MainForm {
 
     this.Publish("ribbon.page", page);
     this.Publish("ribbon.control", ribbon);
+    this.Publish("ribbon.backstage", backstage);
     this.Publish("ribbon.accordion", accordion);
     this.Publish("ribbon.paste", paste);
     this.Publish("ribbon.bold", bold);

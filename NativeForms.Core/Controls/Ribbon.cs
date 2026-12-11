@@ -246,6 +246,11 @@ public partial class Ribbon : OwnerDrawnControl {
     if (keyData == Keys.None || !this.Enabled)
       return false;
 
+    if (this.ApplicationButton is { Enabled: true } application && application.ShortcutKeys == keyData) {
+      application.PerformClick();
+      return true;
+    }
+
     for (var i = 0; i < this.QuickAccessItems.Count; ++i)
       if (TryFire(this.QuickAccessItems[i], keyData))
         return true;
@@ -414,6 +419,7 @@ public partial class Ribbon : OwnerDrawnControl {
     for (var i = 0; i < this.Tabs.Count; ++i)
       this.Tabs[i].InvalidateMeasurements();
 
+    this.ApplicationButton?.CachedWidth = -1;
     return font;
   }
 
@@ -703,7 +709,9 @@ public partial class Ribbon : OwnerDrawnControl {
   /// <summary>The tab index under header x-coordinate <paramref name="x"/>, or -1.</summary>
   private int HitTestTab(int x) {
     var font = this.MeasurementFont();
-    var right = 0;
+    var right = this.ApplicationButtonWidth(font);
+    if (x < right)
+      return -1; // the application button
     for (var i = 0; i < this.Tabs.Count; ++i) {
       if (!this.Tabs[i].IsStripVisible)
         continue;
@@ -800,6 +808,11 @@ public partial class Ribbon : OwnerDrawnControl {
         return;
       }
 
+      if (this.HitTestApplicationButton(e.X)) {
+        this.ApplicationButton!.PerformClick();
+        return;
+      }
+
       this.HandleTabPress(e.X);
       return;
     }
@@ -851,14 +864,16 @@ public partial class Ribbon : OwnerDrawnControl {
     var inStrip = e.Y < this.TabStripHeight;
     var qat = inStrip ? this.HitTestQuickAccess(e.X) : -1;
     var tab = inStrip && qat < 0 ? this.HitTestTab(e.X) : -1;
+    var application = inStrip && qat < 0 && this.HitTestApplicationButton(e.X);
     var groupIndex = this.HitTestGroup(e.X, e.Y);
     var itemIndex = groupIndex >= 0 && this.SelectedTab is { } selected
         ? this.HitTestItem(selected.Groups[groupIndex], e.X, e.Y, this.GroupAreaHeight)
         : -1;
 
-    if (tab == _hotTab && qat == _hotQat && groupIndex == _hotGroup && itemIndex == _hotItem)
+    if (tab == _hotTab && qat == _hotQat && groupIndex == _hotGroup && itemIndex == _hotItem && application == _hotApplication)
       return;
 
+    _hotApplication = application;
     _hotTab = tab;
     _hotQat = qat;
     _hotGroup = groupIndex;
@@ -868,9 +883,10 @@ public partial class Ribbon : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseLeave(EventArgs e) {
-    if (_hotTab < 0 && _hotQat < 0 && _hotGroup < 0 && _hotItem < 0 && _pressedGroup < 0)
+    if (_hotTab < 0 && _hotQat < 0 && _hotGroup < 0 && _hotItem < 0 && _pressedGroup < 0 && !_hotApplication)
       return;
 
+    _hotApplication = false;
     _hotTab = _hotQat = _hotGroup = _hotItem = _pressedGroup = _pressedItem = -1;
     this.Invalidate();
   }
@@ -1245,7 +1261,8 @@ public partial class Ribbon : OwnerDrawnControl {
     var font = this.MeasurementFont();
     var qatLeft = this.QuickAccessLeft(); // tabs stop short of the quick-access buttons
     g.PushClip(new Rectangle(0, 0, qatLeft, stripHeight));
-    var x = 0;
+    var x = this.ApplicationButtonWidth(font);
+    this.PaintApplicationButton(g, theme, font, x, stripHeight);
     for (var i = 0; i < this.Tabs.Count && x < qatLeft; ++i) {
       var tab = this.Tabs[i];
       if (!tab.IsStripVisible)

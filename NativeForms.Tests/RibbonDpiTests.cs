@@ -183,4 +183,28 @@ internal sealed class RibbonDpiTests {
     canvas.RaiseMouseDown(_Width - 33, ribbon.TabStripHeight / 2);
     Assert.That(saves, Is.EqualTo(1), "the leftmost pixel of the 33 px button");
   }
+  [TestCase(1.0, 52)]
+  [TestCase(1.5, 66)]
+  public void The_application_button_measures_its_caption_at_the_scale_and_the_tabs_follow_it(double scale, int expectedWidth) {
+    var ribbon = new Ribbon { Bounds = new(0, 0, _Width, _Height), ApplicationButton = new RibbonApplicationButton("File") };
+    ribbon.Tabs.Add(new RibbonTab("Home"));
+    ribbon.Tabs.Add(new RibbonTab("View"));
+    var canvas = Realize(ribbon, scale, out _);
+    var clicks = 0;
+    ribbon.ApplicationButton.Click += (_, _) => ++clicks;
+
+    var g = canvas.RaisePaint();
+    var accent = ribbon.Theme.Accent;
+    var fill = $"fill #{accent.A:X2}{accent.R:X2}{accent.G:X2}{accent.B:X2} 0,0,{expectedWidth},{ribbon.TabStripHeight}";
+    var home = g.Operations.Single(o => o.StartsWith("text \"Home\""));
+    canvas.RaiseMouseDown(expectedWidth - 1, 5);
+    canvas.RaiseMouseDown(expectedWidth + 1, 5);
+
+    Assert.Multiple(() => {
+      Assert.That(g.Operations, Does.Contain(fill), "the caption measured at the scale plus the tab padding");
+      Assert.That(home, Does.Contain($"@{expectedWidth + 12},"), "the first tab starts where the button ends");
+      Assert.That(clicks, Is.EqualTo(1), "the last pixel is the button's, the next one the first tab's");
+      Assert.That(ribbon.SelectedIndex, Is.Zero);
+    });
+  }
 }

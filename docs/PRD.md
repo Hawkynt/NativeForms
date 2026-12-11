@@ -875,7 +875,19 @@ strategy (may differ per platform; note exceptions inline).
         widget into a non-activating popup breaks its focus and input on both backends — so its slot
         paints a placeholder there instead of vanishing; the owner-drawn fields are the way to keep a
         value editable in a collapsed group
-  - [ ] KeyTips (deferred — a `MenuStrip` above the ribbon already covers the application-menu case)
+  - [x] Application button and backstage (#184): `Ribbon.ApplicationButton` (`RibbonApplicationButton`:
+        caption and/or image on an accent tab at the left of the strip, the other tabs shifted right,
+        hover, disabled state, form-wide `ShortcutKeys`) opens a `Backstage` — an owner-drawn view over the
+        whole client area, back arrow and accent command list down the left (`BackstageCommand` raises
+        `Click` and closes, `BackstagePage` raises `PageSelected`), page content realized on its first
+        show, Escape/back arrow restore the window and the focus, Up/Down/Enter navigation — or else drops
+        an `ApplicationMenu` (`ContextMenuStrip` with a recent section rebuilt on every open,
+        `RecentItemClicked`). Pinned by `RibbonBackstageTests` and `RibbonDpiTests` (150 %)
+  - [x] `RecentItems` — path, pinned, last-used time; pinned first, then most recent; unpinned trimmed to
+        `MaxCount`; `Save`/`Load` as tab-separated lines without reflection, damaged lines skipped
+  - [ ] Recent items as a second column beside the commands in `ApplicationMenu` (today a section below
+        them, through the shared menu engine)
+  - [ ] KeyTips (deferred)
 - [x] `SearchBox` — hosted native TextBox + magnifier glyph + clear (×) with `SearchCleared`, and
       `SearchCommitted` on Enter from either surface: the seam this waited for is
       `ITextBoxPeer.KeyDown`, which claims Enter back from the hosted editor before the editor sees it,
@@ -1485,6 +1497,7 @@ same commit. `—` = not applicable.
 | `Accordion` / `AccordionPane`                                                    | ✔     | ✔    | [controls/accordion.md](controls/accordion.md)                                                       |
 | `Ribbon` (tabs, groups, items + fields, group/tab flyouts, minimize-to-strip)    | ✔     | ✔    | [controls/ribbon.md](controls/ribbon.md)                                                             |
 | `GridPicker` / `RibbonGridButton` (Office table-size chooser)                    | ✔     | ✔    | [controls/gridpicker.md](controls/gridpicker.md)                                                     |
+| `Backstage` / `RibbonApplicationButton` / `ApplicationMenu` / `RecentItems`      | ✔     | ✔    | [controls/backstage.md](controls/backstage.md)                                                       |
 | `DockPanel` / `DockContent` (dock, float, tab, split, auto-hide, persistence)    | ✔     | ✔    | [controls/dockpanel.md](controls/dockpanel.md)                                                       |
 | `FlowLayoutPanel`                                                                | ✔     | ✔    | [controls/flowlayoutpanel.md](controls/flowlayoutpanel.md)                                           |
 | `TableLayoutPanel`                                                               | ✔     | ✔    | [controls/tablelayoutpanel.md](controls/tablelayoutpanel.md)                                         |

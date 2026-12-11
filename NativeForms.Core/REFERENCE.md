@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms`
 
-[`AccessibleRole`](#accessiblerole) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Application`](#application) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AutoCompleteMode`](#autocompletemode) · [`AutoScaleMode`](#autoscalemode) · [`BindableAttribute`](#bindableattribute) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Button`](#button) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnStyle`](#columnstyle) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlCollection`](#controlcollection) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`HScrollBar`](#hscrollbar) · [`IBindableMembers`](#ibindablemembers) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarSeverity`](#infobarseverity) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`ListBox`](#listbox) · [`ListView`](#listview) · [`ListViewGroup`](#listviewgroup) · [`ListViewItem`](#listviewitem) · [`ListViewView`](#listviewview) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxIcon`](#messageboxicon) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`ScrollBar`](#scrollbar) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`SearchBox`](#searchbox) · [`SegmentedControl`](#segmentedcontrol) · [`SelectionMode`](#selectionmode) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`TabAlignment`](#tabalignment) · [`TabControl`](#tabcontrol) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolTip`](#tooltip) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`UpDownBase`](#updownbase) · [`VScrollBar`](#vscrollbar) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
+[`AccessibleRole`](#accessiblerole) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AutoCompleteMode`](#autocompletemode) · [`AutoScaleMode`](#autoscalemode) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Button`](#button) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnStyle`](#columnstyle) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlCollection`](#controlcollection) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`HScrollBar`](#hscrollbar) · [`IBindableMembers`](#ibindablemembers) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarSeverity`](#infobarseverity) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`ListBox`](#listbox) · [`ListView`](#listview) · [`ListViewGroup`](#listviewgroup) · [`ListViewItem`](#listviewitem) · [`ListViewView`](#listviewview) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxIcon`](#messageboxicon) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`ScrollBar`](#scrollbar) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`SearchBox`](#searchbox) · [`SegmentedControl`](#segmentedcontrol) · [`SelectionMode`](#selectionmode) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`TabAlignment`](#tabalignment) · [`TabControl`](#tabcontrol) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolTip`](#tooltip) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`UpDownBase`](#updownbase) · [`VScrollBar`](#vscrollbar) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
 
 #### `AccessibleRole`
 
@@ -173,6 +173,21 @@ Entry point for a NativeForms UI. Selects a backend, realizes the main form's co
 | `StopFollowingSystemTheme` | `static void StopFollowingSystemTheme()` | Stops following the desktop; `Theme` keeps its current value. |
 | `ThemeChanged` | `static event EventHandler ThemeChanged` | Raised after every assignment to `Theme`; realized controls listen to it to adopt the new value. |
 
+#### `ApplicationMenu`
+
+The light alternative to a `Backstage` behind `ApplicationButton`: a `ContextMenuStrip` with the application's commands in `Items` and, below them, a recent-items section filled from `RecentItems` each time it opens — pinned entries first, each showing the file name with the full path as its tooltip.
+
+Inherits `ContextMenuStrip`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ApplicationMenu` | `ApplicationMenu()` | Creates an empty application menu. |
+| `MaxRecentShown` | `int MaxRecentShown { get; set; }` | How many recent entries the menu shows at most. Defaults to 10. |
+| `RecentItems` | `RecentItems RecentItems { get; set; }` | The list shown below the commands, or `null` for none. |
+| `RecentTitle` | `string RecentTitle { get; set; }` | The heading of the recent section. Defaults to "Recent". |
+| `OnRecentItemClicked` | `protected virtual void OnRecentItemClicked(RecentItemEventArgs e)` | Raises `RecentItemClicked`. |
+| `RecentItemClicked` | `event EventHandler<RecentItemEventArgs> RecentItemClicked` | Raised when an entry of the recent section is chosen. |
+
 #### `Appointment`
 
 One scheduled item a `CalendarView` paints: a subject, a start/end instant (or an all-day span), an optional location, a category `Color` and an opaque `Tag` back to the caller's own model. A value type on purpose — the control keeps its bound appointments in one flat array, so a hundred thousand of them cost one allocation rather than a hundred thousand objects, and painting never boxes. The category colour is held as a packed ARGB integer so the struct stays small; `Color` is the value-shaped face of it.
@@ -237,6 +252,92 @@ What a `Form` scales its layout by when it opens on a display other than the one
 | `Font` | `1` | Scale by the form font's average character size against the designed one. |
 | `Dpi` | `2` | Scale by the display's DPI against the designed one. |
 | `Inherit` | `3` | Use the parent's mode; a top-level form has none, so it does not scale. |
+
+#### `Backstage`
+
+The Office-style backstage behind `ApplicationButton`: a view over the whole client area of the form, below the title bar, with a back arrow and a command list down the left and the selected `BackstagePage`'s content beside it. It hides the ribbon and everything else while open; Escape or the back arrow closes it and the window is as it was.
+
+Inherits `OwnerDrawnControl`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Backstage` | `Backstage()` | Creates an empty, closed backstage. |
+| `BackText` | `string BackText { get; set; }` | The caption of the back arrow, used by assistive technology and the tooltip. Defaults to "Back". |
+| `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
+| `IsOpen` | `bool IsOpen { get; }` | Whether the backstage is open. |
+| `Items` | `BackstageItemCollection Items { get; }` | The commands and pages of the list, top to bottom. |
+| `SelectedPage` | `BackstagePage SelectedPage { get; }` | The page shown, or `null` before any page was selected. |
+| `Close` | `void Close()` | Closes the backstage; the form shows what it showed before. |
+| `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
+| `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
+| `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
+| `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
+| `OnPageSelected` | `protected virtual void OnPageSelected(BackstagePageEventArgs e)` | Raises `PageSelected`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `Open` | `void Open(Form form)` | Opens the backstage over the whole client area of `form`, on top of every other control, and shows the selected page — the first page on the first open. |
+| `SelectPage` | `void SelectPage(BackstagePage page)` | Selects `page` and shows its content, realizing the content on its first show. |
+| `Closed` | `event EventHandler Closed` | Raised after the backstage closed. |
+| `Opened` | `event EventHandler Opened` | Raised after the backstage opened. |
+| `PageSelected` | `event EventHandler<BackstagePageEventArgs> PageSelected` | Raised when a page is selected and shown. |
+
+#### `BackstageCommand`
+
+A command of a `Backstage` — Save, Print, Close — that raises `Click`.
+
+Inherits `BackstageItem`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BackstageCommand` | `BackstageCommand(string text)` | Creates a command with the given caption. |
+| `ClosesBackstage` | `bool ClosesBackstage { get; set; }` | Whether choosing the command also closes the backstage. Defaults to `true`. |
+| `PerformClick` | `void PerformClick()` | Raises `Click`, unless disabled. |
+| `Click` | `event EventHandler Click` | Raised when the command is chosen. |
+
+#### `BackstageItem`
+
+An entry of a `Backstage`'s command list: a `BackstageCommand` or a `BackstagePage`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BackstageItem` | `protected BackstageItem()` |  |
+| `Enabled` | `bool Enabled { get; set; }` | Whether the entry can be chosen. |
+| `Text` | `string Text { get; set; }` | The caption in the command list. |
+
+#### `BackstageItemCollection`
+
+The entries of a `Backstage`, in command-list order.
+
+Inherits `Collection<BackstageItem>`. Implements `ICollection`, `ICollection<BackstageItem>`, `IEnumerable`, `IEnumerable<BackstageItem>`, `IList`, `IList<BackstageItem>`, `IReadOnlyCollection<BackstageItem>`, `IReadOnlyList<BackstageItem>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ClearItems` | `protected override void ClearItems()` |  |
+| `InsertItem` | `protected override void InsertItem(int index, BackstageItem item)` |  |
+| `RemoveItem` | `protected override void RemoveItem(int index)` |  |
+| `SetItem` | `protected override void SetItem(int index, BackstageItem item)` |  |
+
+#### `BackstagePage`
+
+A page of a `Backstage` — Open, Recent, Settings, About — that shows its `Content` to the right of the command list while selected.
+
+Inherits `BackstageItem`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BackstagePage` | `BackstagePage(string text, Control content = null)` | Creates a page with the given caption and content. |
+| `Content` | `Control Content { get; set; }` | The control the page shows. It joins the backstage — and so is realized — only when the page is first shown, so a backstage with ten pages costs one page's widgets until the user looks further. |
+
+#### `BackstagePageEventArgs`
+
+The page a `PageSelected` event is about.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BackstagePageEventArgs` | `BackstagePageEventArgs(BackstagePage page)` | The page a `PageSelected` event is about. |
+| `Page` | `BackstagePage Page { get; }` | The page now shown. |
 
 #### `BindableAttribute`
 
@@ -3383,6 +3484,51 @@ Inherits `OwnerDrawnControl`.
 | `OnRangeChanged` | `protected virtual void OnRangeChanged(EventArgs e)` | Raises `RangeChanged`. |
 | `RangeChanged` | `event EventHandler RangeChanged` | Raised when either `LowerValue` or `UpperValue` changes. |
 
+#### `RecentItem`
+
+One entry of a `RecentItems` list: a path, whether it is pinned, and when it was last used.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DisplayName` | `string DisplayName { get; }` | The caption to show: the file name of `Path`, or the path itself when it has none. |
+| `LastUsed` | `DateTime LastUsed { get; }` | When the item was last used, in UTC. |
+| `Path` | `string Path { get; }` | The full path (or any other key) of the item. |
+| `Pinned` | `bool Pinned { get; }` | Whether the item is pinned: pinned items sort above the others and are never trimmed. |
+| `ToString` | `override string ToString()` |  |
+
+#### `RecentItemEventArgs`
+
+The recent item a `RecentItemClicked` event is about.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `RecentItemEventArgs` | `RecentItemEventArgs(RecentItem item)` | The recent item a `RecentItemClicked` event is about. |
+| `Item` | `RecentItem Item { get; }` | The item that was chosen. |
+
+#### `RecentItems`
+
+The "recent files" list of an application menu or backstage: pinned items first, then the rest by most recent use, trimmed to `MaxCount` unpinned entries. It is plain data — any application can persist it with `Save` and `Load` (one line per item, no reflection), and an `ApplicationMenu` or a `Backstage` page shows it.
+
+Implements `IEnumerable`, `IEnumerable<RecentItem>`, `IReadOnlyCollection<RecentItem>`, `IReadOnlyList<RecentItem>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `RecentItems` | `RecentItems()` |  |
+| `Count` | `int Count { get; }` |  |
+| `Item` | `RecentItem this[int index] { get; }` |  |
+| `MaxCount` | `int MaxCount { get; set; }` | How many unpinned items are kept; older ones fall off the end. Defaults to 20. |
+| `Add` | `RecentItem Add(string path, DateTime? when = null)` | Records a use of `path`: adds it, or moves an existing entry up with the new time. The pin of an existing entry is kept. |
+| `Clear` | `void Clear()` | Removes every entry. |
+| `Find` | `RecentItem Find(string path)` | The entry for `path`, or `null`. |
+| `GetEnumerator` | `IEnumerator<RecentItem> GetEnumerator()` |  |
+| `Load` | `void Load(TextReader reader)` | Replaces the list with what `Save` wrote. Lines that do not parse are skipped, so a damaged file costs the damaged entries only. |
+| `Remove` | `bool Remove(string path)` | Removes the entry for `path`, pinned or not. |
+| `Save` | `void Save(TextWriter writer)` | Writes the list, one item per line: `pinned` (0 or 1), the UTC time in round-trip format, and the path, separated by tabs. |
+| `SetPinned` | `bool SetPinned(string path, bool pinned)` | Pins or unpins the entry for `path`. |
+| `Changed` | `event EventHandler Changed` | Raised after any change to the list or to an item's pin or time. |
+
 #### `RetrieveVirtualItemEventArgs`
 
 Requests the row at `ItemIndex` while a `ListView` is in `VirtualMode`; the handler assigns `Item`.
@@ -3418,10 +3564,13 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `Ribbon` | `Ribbon()` | Creates an empty ribbon. |
+| `ApplicationButtonBounds` | `Rectangle ApplicationButtonBounds { get; }` | Where the `ApplicationButton` sits in the tab strip, in client pixels; empty without one. The first tab starts at its right edge. |
+| `ApplicationButton` | `RibbonApplicationButton ApplicationButton { get; set; }` | The accent-coloured "File" tab at the left end of the tab strip, opening a `Backstage` or an `ApplicationMenu`; `null` (the default) for none. The other tabs move right to make room for it. |
 | `ContextualTabGroups` | `RibbonContextualTabGroupCollection ContextualTabGroups { get; }` | The contextual tab groups — colour-coded tab families shown only in context. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `GroupAreaHeight` | `int GroupAreaHeight { get; }` | The pixel height of the group area below the tab strip; zero while minimized. |
 | `ImageList` | `ImageList ImageList { get; set; }` | The icons `ImageIndex` and the items' image indices point into, or `null`. |
+| `IsBackstageOpen` | `bool IsBackstageOpen { get; }` | Whether the backstage of the `ApplicationButton` is open. |
 | `Minimized` | `bool Minimized { get; set; }` | Whether the group area is folded away, leaving only the tab strip — the Office "minimize the ribbon" state. Hosted controls go with it; the tabs stay clickable. |
 | `NaturalHeight` | `int NaturalHeight { get; }` | The height at which every item fits: the tab strip, then a group area holding three small items at the theme's row height or a large item's icon over two caption lines, whichever is taller, plus the group padding and a caption strip that holds a whole line. The theme's row height and font follow the display's scaling, so this does too; a host with no reason to choose a height of its own sizes the ribbon to this rather than to a fixed number. |
 | `PreferredHeight` | `int PreferredHeight { get; }` | The height the ribbon wants to be: just the `TabStripHeight` while `Minimized`, else the strip plus a full group area. Minimizing already shrinks the control to it and raises `PreferredHeightChanged`; this getter lets a host read the target directly. |
@@ -3443,6 +3592,23 @@ Inherits `OwnerDrawnControl`.
 | `MinimizedChanged` | `event EventHandler MinimizedChanged` | Raised after `Minimized` changes. |
 | `PreferredHeightChanged` | `event EventHandler PreferredHeightChanged` | Raised after `PreferredHeight` changes because the ribbon was minimized or restored, or after `NaturalHeight` changes because the font could first be measured or a theme or DPI change altered it, so a host can resize the ribbon and re-flow the content sitting below it. |
 | `SelectedIndexChanged` | `event EventHandler SelectedIndexChanged` | Raised when `SelectedIndex` changes. |
+
+#### `RibbonApplicationButton`
+
+The accent-coloured "File" tab at the left end of a `Ribbon`'s tab strip. A press opens its `Backstage` over the whole window, or else drops its `Menu` (typically an `ApplicationMenu`) below it, and always raises `Click`. Assign it to `ApplicationButton`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `RibbonApplicationButton` | `RibbonApplicationButton(string text = "File")` | Creates an application button with the given caption. |
+| `BackColor` | `Color? BackColor { get; set; }` | The tab colour, or `null` for the theme accent. |
+| `Backstage` | `Backstage Backstage { get; set; }` | The full-window page a press opens. Takes precedence over `Menu`. |
+| `Enabled` | `bool Enabled { get; set; }` | Whether the button reacts to presses. |
+| `Image` | `IImage Image { get; set; }` | An icon drawn before the caption, or `null`. |
+| `Menu` | `ContextMenuStrip Menu { get; set; }` | The menu a press drops when there is no `Backstage`. |
+| `ShortcutKeys` | `Keys ShortcutKeys { get; set; }` | A form-wide chord that presses the button, such as Alt+F; `None` (the default) for none. |
+| `Text` | `string Text { get; set; }` | The caption; empty for an image-only button. |
+| `PerformClick` | `void PerformClick()` | Presses the button: raises `Click`, then opens the backstage or the menu. A no-op while disabled. |
+| `Click` | `event EventHandler Click` | Raised on every press, before the backstage or menu opens. |
 
 #### `RibbonButton`
 

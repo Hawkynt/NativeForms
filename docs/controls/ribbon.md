@@ -86,7 +86,9 @@ ribbon.PreferredHeightChanged += (_, _) => LayoutContentBelow(ribbon.Bottom);
 
 | Property | Type | Default | Description |
 |---|---|---|---|
+| `ApplicationButton` | `RibbonApplicationButton?` | `null` | The accent-coloured "File" tab at the left end of the strip (`Text`, `Image`, `BackColor`, `Enabled`, `ShortcutKeys`, `Click`). A press opens its `Backstage` over the window, or drops its `Menu` (an `ApplicationMenu` with a recent section) below it. The other tabs move right. See [backstage.md](backstage.md). |
 | `ContextualTabGroups` | `RibbonContextualTabGroupCollection` | empty | Colour-coded tab families (`RibbonContextualTabGroup(text, color)`) shown only while `Visible` is set. Their tabs live in `Tabs` but are filtered out of the strip, hit-test and keyboard navigation while hidden, and wear the group colour while shown; hiding the group holding the selection hands it to the nearest shown tab. |
+| `IsBackstageOpen` | `bool` (get) | `false` | Whether the application button's backstage is open. |
 | `GroupAreaHeight` | `int` (get) | remaining height | Pixel height of the group area; `0` while minimized. |
 | `ImageList` | `ImageList?` | `null` | The icons the groups' and items' image indices point into. |
 | `Minimized` | `bool` | `false` | Collapses the ribbon onto its tab strip — the control shrinks its own `Height` to `TabStripHeight` (remembering the expanded height to restore) so a plain container re-flows the content below. Hosted controls go with it; the tabs stay clickable and open a flyout. |
