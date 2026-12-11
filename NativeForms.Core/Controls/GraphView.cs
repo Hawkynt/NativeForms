@@ -24,7 +24,7 @@ public partial class GraphView : OwnerDrawnControl {
   internal const float PortRowHeight = 20;
 
   /// <summary>The height of one body text line in graph units.</summary>
-  internal const float BodyLineHeight = 16;
+  internal const float BodyLineHeight = 18;
 
   /// <summary>The space below a node's last row in graph units.</summary>
   internal const float NodePadding = 6;
@@ -349,8 +349,8 @@ public partial class GraphView : OwnerDrawnControl {
   // ---- layout ----
 
   /// <summary>
-  /// Runs <see cref="GraphLayout"/> over the graph and adopts its node positions, edge routes and group
-  /// frames. Does nothing without a layout.
+  /// Runs <see cref="GraphLayout"/> over the graph and adopts its node positions and edge routes; group
+  /// frames follow their members. Does nothing without a layout.
   /// </summary>
   public void ApplyGraphLayout() {
     if (this.GraphLayout is not { } layout)

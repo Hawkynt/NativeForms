@@ -76,7 +76,7 @@ internal sealed class GraphViewTests {
 
     Assert.Multiple(() => {
       Assert.That(sized.Bounds.Size, Is.EqualTo(new SizeF(90, 70)));
-      Assert.That(body.Bounds.Height, Is.EqualTo(24 + (3 * 16) + 6));
+      Assert.That(body.Bounds.Height, Is.EqualTo(24 + (3 * 18) + 6));
     });
   }
 

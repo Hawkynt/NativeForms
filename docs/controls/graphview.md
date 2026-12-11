@@ -2,8 +2,6 @@
 
 > An owner-drawn node/port/edge diagram: cards with input and output ports, directed edges as splines, orthogonal or straight lines with arrowheads and labels, and collapsible groups. Users select by click or rubber band, drag nodes, wire ports by dragging from one to a compatible one, delete with the Delete key, zoom with the wheel, pan, and find their way with a minimap. Placement is pluggable through `IGraphLayout`. For workflow editors, node-based processing and dependency viewers.
 
-![GraphView in the NativeForms demo](../screenshots/32-diagram.png)
-
 `Hawkynt.NativeForms.GraphView` · strategy: **owner-drawn** · peer: `ICanvasPeer`
 
 ## Usage
@@ -72,7 +70,7 @@ Positions and sizes are value types in graph units: logical pixels at 100 % zoom
 
 | Name | Description |
 |---|---|
-| `ApplyGraphLayout()` | Runs `GraphLayout` and adopts its positions, edge routes and group frames. |
+| `ApplyGraphLayout()` | Runs `GraphLayout` and adopts its node positions and edge routes; group frames follow their members. |
 | `CanConnectPorts(a, b)` / `ConnectPorts(a, b)` | Checks, or performs exactly like a drag, a connection between two ports in either order. |
 | `CenterOn(PointF)` | Pans so a graph point is in the middle. |
 | `ClearHighlight()` | Ends the emphasis. |

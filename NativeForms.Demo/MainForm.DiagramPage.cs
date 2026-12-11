@@ -13,7 +13,7 @@ internal sealed partial class MainForm {
     var page = new TabPage("Diagram") { ImageIndex = _IconPurple };
     var hint = new Label {
       Bounds = new(16, 12, 760, 18),
-      Text = "Drag from a port to a port of the same type to connect · wheel zooms · drag empty space pans · Delete removes",
+      Text = "Drag between ports of one type to connect · wheel zooms · drag empty space pans · Delete removes",
     };
     var trace = new Button { Text = "Trace path", Bounds = new(800, 8, 110, 26) };
     var fit = new Button { Text = "Fit", Bounds = new(916, 8, 70, 26) };
