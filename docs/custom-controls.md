@@ -231,6 +231,33 @@ unaffected, and both paths measure with whichever renderer will paint them. See
 
 `IImage` — an opaque backend-owned bitmap (`Width`, `Height`, `IDisposable`), created decoder-free from 32-bit ARGB pixels via `IPlatformBackend.CreateImage(width, height, argb)`.
 
+`IBitmapSurface` — an off-screen `IImage` you draw on yourself: a chart rendered for export, a thumbnail, a picture composed once and blitted on every paint. `IPlatformBackend.CreateBitmapSurface(width, height, background)` creates one filled with an opaque background; draw through its `Graphics` (the same `IGraphics` a paint handler gets, in pixels from the top-left corner), hand the surface to `DrawImage` like any image, and read it back with `CopyPixels(Span<int>)` as row-major 0xAARRGGBB. Dispose it when done.
+
+```csharp
+var backend = BackendRegistry.Resolve();
+using var chart = backend.CreateBitmapSurface(400, 300, Color.White);
+chart.Graphics.DrawPolyline(Color.SteelBlue, points, 2);
+chart.Graphics.DrawText("Sales", font, Color.Black, new Rectangle(8, 8, 200, 24));
+
+var pixels = new int[400 * 300];
+chart.CopyPixels(pixels);          // hand these to an encoder
+```
+
+| Backend | Surface |
+|---|---|
+| Win32 | 32 bpp top-down DIB section in a memory DC, drawn by `Win32Graphics` (GDI + GDI+) |
+| GTK | Cairo ARGB32 image surface with its own `cairo_t`, drawn by `GtkGraphics` (Cairo + Pango) |
+| Cocoa | `CGBitmapContextCreate` context flipped to a top-left origin, drawn by `CocoaGraphics` |
+| Headless (tests) | A `RecordingGraphics` clipped to the bitmap; reads back as the background |
+
+Decisions, the same on every backend:
+
+- **A surface is always opaque.** It starts filled with `background`, which must have an alpha of 255 (anything else throws `ArgumentException`), and every pixel stays opaque: translucent paint is composited over what is already there, and `CopyPixels` reads every alpha as 255. There are no transparent surfaces. GDI writes alpha 0 into every DIB pixel it touches and GDI+ on a DC ignores the bitmap's alpha, so on Win32 the alpha channel cannot be trusted; promising transparency on two backends and not the third would make portable code wrong on one of them.
+- **`DrawText` works on every surface**, ClearType on Win32 included, because there is always an opaque colour under the glyphs to blend with. Text is drawn by the screen's engine at the screen's scale, so it measures as `MeasureText` says.
+- **Drawn as an image, a surface shows what is on it now.** Draw on it again and the next `DrawImage` shows the change; a disposed surface draws nothing.
+- A non-positive or unaddressably large size throws `ArgumentOutOfRangeException`; a `CopyPixels` buffer shorter than `Width × Height` throws `ArgumentException`; `Graphics` and `CopyPixels` throw `ObjectDisposedException` after `Dispose`. `DisabledImage` is `null`.
+- A backend that predates the member throws `NotSupportedException` (the default interface member).
+
 ## Notes
 
 **Allocation rules.** No per-frame allocation on the paint path: `OnPaint` runs on every repaint, so no string building, no LINQ, no captured closures, no `new` of reference types there — `Rectangle`/`Point`/`Size`/`Font` are value types and cost nothing. Construction is budgeted too: `AllocationBudgetTests` asserts an owner-drawn control allocates under 768 bytes.

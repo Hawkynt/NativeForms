@@ -230,15 +230,21 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
 
   /// <inheritdoc />
   public void DrawImage(IImage image, Rectangle bounds) {
-    if (image is not GtkImage native || native.Surface == 0)
+    // A bitmap surface is a Cairo image surface like any icon, so both paint the same way.
+    var surface = image switch {
+      GtkImage native => native.Surface,
+      GtkBitmapSurface offscreen => offscreen.Surface,
+      _ => 0,
+    };
+    if (surface == 0)
       return;
 
     NativeMethods.cairo_save(_cr);
     NativeMethods.cairo_translate(_cr, bounds.X, bounds.Y);
-    if (native.Width > 0 && native.Height > 0)
-      NativeMethods.cairo_scale(_cr, (double)bounds.Width / native.Width, (double)bounds.Height / native.Height);
+    if (image.Width > 0 && image.Height > 0)
+      NativeMethods.cairo_scale(_cr, (double)bounds.Width / image.Width, (double)bounds.Height / image.Height);
 
-    NativeMethods.cairo_set_source_surface(_cr, native.Surface, 0, 0);
+    NativeMethods.cairo_set_source_surface(_cr, surface, 0, 0);
     NativeMethods.cairo_paint(_cr);
     NativeMethods.cairo_restore(_cr);
   }

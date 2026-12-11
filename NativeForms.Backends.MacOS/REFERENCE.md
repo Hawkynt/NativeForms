@@ -25,6 +25,7 @@ Implements `IPlatformBackend`.
 | `IsSupported` | `bool IsSupported { get; }` |  |
 | `Name` | `string Name { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |
+| `CreateBitmapSurface` | `IBitmapSurface CreateBitmapSurface(int width, int height, Color background)` |  |
 | `CreateButton` | `IButtonPeer CreateButton()` |  |
 | `CreateCanvas` | `ICanvasPeer CreateCanvas()` |  |
 | `CreateCheckBox` | `ICheckBoxPeer CreateCheckBox()` |  |

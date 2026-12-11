@@ -22,6 +22,12 @@ leading bytes and returns a `DecodedImage` (one frame for the stills, several fo
 Every decoder produces row-major **0xAARRGGBB** pixels (straight alpha). The encoders live only in the
 test project, so the shipped library carries a decoder alone.
 
+To get pixels *out* of something you drew, paint it on an off-screen surface
+(`IPlatformBackend.CreateBitmapSurface`, see
+[custom-controls.md](custom-controls.md#api)) and read it back with `CopyPixels`: the same
+row-major 0xAARRGGBB layout, every pixel opaque. Since the library ships no encoder, writing a PNG
+from those pixels is up to the application's own encoder.
+
 `ImageList.AddPng` / `ImageList.AddIco` are conveniences that decode and store (nearest-neighbor
 resampled to the list's `ImageSize`).
 

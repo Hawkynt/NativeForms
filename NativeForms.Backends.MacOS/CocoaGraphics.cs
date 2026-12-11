@@ -287,13 +287,32 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
   /// </para>
   /// </remarks>
   public void DrawImage(IImage image, Rectangle bounds) {
-    if (image is not CocoaImage native || bounds.Width <= 0 || bounds.Height <= 0)
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    if (image is CocoaBitmapSurface surface) {
+      // A snapshot per draw: the surface may have been drawn on since the last one.
+      var snapshot = surface.CreateSnapshot();
+      if (snapshot == 0)
+        return;
+
+      this.DrawCGImage(snapshot, bounds);
+      CocoaNative.CGImageRelease(snapshot);
+      return;
+    }
+
+    if (image is not CocoaImage native)
       return;
 
     var handle = native.Handle;
     if (handle == 0)
       return;
 
+    this.DrawCGImage(handle, bounds);
+  }
+
+  /// <summary>Draws a <c>CGImage</c> upright into <paramref name="bounds"/> of this flipped context.</summary>
+  private void DrawCGImage(nint handle, Rectangle bounds) {
     CocoaNative.CGContextSaveGState(_context);
     CocoaNative.CGContextTranslateCTM(_context, bounds.X, bounds.Y + bounds.Height);
     CocoaNative.CGContextScaleCTM(_context, 1, -1);

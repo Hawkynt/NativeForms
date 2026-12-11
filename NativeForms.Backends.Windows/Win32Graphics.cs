@@ -524,10 +524,15 @@ internal sealed class Win32Graphics : IGraphics {
   /// <inheritdoc/>
   public void DrawImage(IImage image, Rectangle bounds) {
     ArgumentNullException.ThrowIfNull(image);
-    if (image is not Win32Image win32Image || win32Image.Handle == 0)
+    if (bounds.Width <= 0 || bounds.Height <= 0)
       return;
 
-    if (bounds.Width <= 0 || bounds.Height <= 0)
+    if (image is Win32BitmapSurface surface) {
+      this.DrawSurface(surface, bounds);
+      return;
+    }
+
+    if (image is not Win32Image win32Image || win32Image.Handle == 0)
       return;
 
     var memoryDc = NativeMethods.CreateCompatibleDC(this._hdc);
@@ -558,6 +563,37 @@ internal sealed class Win32Graphics : IGraphics {
 
     NativeMethods.SelectObject(memoryDc, oldBitmap);
     NativeMethods.DeleteDC(memoryDc);
+  }
+
+  /// <summary>
+  /// Copies an off-screen surface into <paramref name="bounds"/>, scaled to fit. Its DIB stays
+  /// selected in its own DC, so the blit reads from there; the blend uses a constant alpha because the
+  /// surface's alpha bytes are whatever GDI left in them (see <see cref="Win32BitmapSurface"/>).
+  /// </summary>
+  private void DrawSurface(Win32BitmapSurface surface, Rectangle bounds) {
+    var source = surface.Hdc;
+    if (source == 0 || source == this._hdc)
+      return;
+
+    var blend = new NativeMethods.BLENDFUNCTION {
+      BlendOp = NativeMethods.AC_SRC_OVER,
+      BlendFlags = 0,
+      SourceConstantAlpha = 0xFF,
+      AlphaFormat = 0,
+    };
+
+    NativeMethods.AlphaBlend(
+        this._hdc,
+        bounds.X,
+        bounds.Y,
+        bounds.Width,
+        bounds.Height,
+        source,
+        0,
+        0,
+        surface.Width,
+        surface.Height,
+        blend);
   }
 
   /// <inheritdoc/>

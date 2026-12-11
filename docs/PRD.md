@@ -233,8 +233,16 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       Default interface members compose them allocation-free from lines and rectangles; GDI+, Cairo and
       Core Graphics draw them as native anti-aliased paths. Pinned headlessly by `PathPrimitiveTests`
       and on real surfaces by `Win32SmoothShapeTests` and `GtkPathPrimitiveTests`.
-- [ ] Off-screen bitmap surface (#66): an `IGraphics` over a backend bitmap that can be drawn as an
-      `IImage` and read back as ARGB pixels (for PNG export).
+- [x] Off-screen bitmap surface (#66): `IPlatformBackend.CreateBitmapSurface(width, height,
+      background)` returns an `IBitmapSurface` — an `IImage` with an `IGraphics` over a backend bitmap,
+      drawn through the ordinary `DrawImage` path and read back with `CopyPixels(Span<int>)` as ARGB
+      (for PNG export by the application's encoder). Win32: 32 bpp DIB section + memory DC; GTK: Cairo
+      image surface; Cocoa: `CGBitmapContextCreate`; headless: a recording surface; the default
+      member throws `NotSupportedException`. Decided: a surface is always opaque — filled with an
+      opaque background, read back with alpha 255 — because GDI writes alpha 0 into a DIB; so
+      `DrawText` (ClearType too) works on every backend. Pinned by `BitmapSurfaceTests` (headless) and
+      `NativeBitmapSurfaceTests` (real Cairo on Linux; the same assertions on GDI and CoreGraphics
+      under the Windows and macOS runners).
 - [x] Native-style primitives drawn via theme (`GlyphRenderer`): push button face, check/radio,
       progress fill, sort arrow, row marker, combo arrow, header cell, focus ring, selection
       highlight — adopted across the owner-drawn controls; scrollbars via the shared renderers.
