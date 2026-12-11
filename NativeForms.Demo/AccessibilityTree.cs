@@ -122,6 +122,10 @@ internal static partial class AccessibilityTree {
     if (string.IsNullOrEmpty(name))
       name = StringAttribute(element, "AXDescription");
 
+    // A label's text is its value, not its title.
+    if (string.IsNullOrEmpty(name) && role == "AXStaticText")
+      name = StringAttribute(element, "AXValue");
+
     var states = new List<string>();
     if (NumberAttribute(element, "AXEnabled") is 0)
       states.Add("disabled");

@@ -54,7 +54,7 @@ internal static class AccessibilityTreeHost {
   /// Runs <paramref name="form"/>, lets <paramref name="prepare"/> act on it once it is shown, then reads
   /// the platform tree of every window title <paramref name="read"/> asks for, and closes the form.
   /// </summary>
-  /// <param name="form">The form to show; it is closed afterwards.</param>
+  /// <param name="form">The form to show; it is closed and disposed afterwards.</param>
   /// <param name="read">Called with a session that reads the form's window tree, off the UI thread where the platform needs that.</param>
   /// <param name="prepare">Runs on the UI thread before the first read; may be null.</param>
   /// <returns>The failure, or <see langword="null"/>.</returns>
@@ -103,7 +103,16 @@ internal static class AccessibilityTreeHost {
     };
 
     form.Load += (_, _) => timer.Start();
-    Application.Run(form);
+
+    // A closed form keeps its controls subscribed to application-wide events (a theme change) until its
+    // peers are torn down; left alive, they would reach widgets GTK has already destroyed in later tests.
+    form.FormClosed += (_, _) => form.DisposePeerTree();
+    try {
+      Application.Run(form);
+    } finally {
+      timer.Dispose();
+    }
+
     return failure;
   }
 
