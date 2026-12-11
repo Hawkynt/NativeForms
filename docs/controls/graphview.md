@@ -104,6 +104,56 @@ Positions and sizes are value types in graph units: logical pixels at 100 % zoom
 port offsets, `Route` out) and `GraphLayoutGroup` (`Key`, `Parent`, `Bounds` out). An algorithm can
 therefore run and be tested headlessly, and serve a graph that is not in a `GraphView` at all.
 
+### LayeredGraphLayout
+
+The shipped layout arranges a directed graph in ranks (Sugiyama style), which suits call, type, data
+flow and dependency graphs:
+
+```csharp
+graph.GraphLayout = new LayeredGraphLayout {
+  Direction = LayeredGraphDirection.LeftRight, // ports sit on the left and right of a card
+  EdgeRouting = LayeredEdgeRouting.Spline,
+  Incremental = true,                          // keep what the user has seen while they edit
+};
+graph.ApplyGraphLayout();
+graph.FitToContent();
+```
+
+| Property | Default | Description |
+|---|---|---|
+| `Direction` | `TopDown` | `TopDown`, `BottomUp`, `LeftRight` or `RightLeft`: where edges point. |
+| `EdgeRouting` | `Spline` | `Spline`: a bend point per rank an edge crosses, which the view smooths; `Orthogonal`: axis-parallel segments that turn halfway between ranks (set the view's `EdgeRouting` to `Orthogonal` too). |
+| `NodeSeparation` / `EdgeSeparation` / `RankSeparation` | `50` / `20` / `50` | Gaps between nodes, between edges, and between ranks. |
+| `ClusterPadding` / `ClusterHeader` | `16` / `24` | Room kept around a group's members and above them for its title. |
+| `Margin` | `20` | Where the drawing starts. |
+| `Incremental` | `false` | Nodes laid out before (matched by `Key`) keep their layer and their order relative to each other; new nodes are fitted in. `Reset()` forgets. |
+
+The pipeline: cycles are broken by reversing a greedy feedback arc set (Eades, Lin, Smyth); ranks come
+from network simplex (Gansner et al.); crossings are reduced by alternating weighted-median sweeps,
+each followed by adjacent exchanges, with a pass that makes things worse undone; x coordinates come
+from Brandes-Köpf. Small graphs get several searches from both ends, exchanges that also try swaps of
+no gain to get off plateaus, and sifting (each node tries every place in its rank); large ones get
+one search with plain exchanges, which keeps them in budget. The result is deterministic.
+Ports count: an edge's median uses where its port sits on the node, so wires leave a card in port
+order. Groups become clusters: their members stay together, nested groups nest, and other nodes keep
+out of the frame. `Arrange` writes `GraphLayoutGroup.Bounds` (members plus padding and title); the
+view draws frames around the members anyway. Self-loops get no route.
+
+In incremental mode an edge between two known nodes that now points against their remembered layers
+cannot be honoured; the layout then starts from scratch for that call.
+
+The budget is 200 ms for 1 000 nodes with 2 000 edges; `NativeForms.Benchmarks` gates it
+(`scale.layeredLayout1000x2000`).
+
+**Sourcing.** The pipeline is converted from [Dagre](https://github.com/dagrejs/dagre) 0.8.5 (MIT; see
+`NativeForms.Core/THIRD-PARTY-NOTICE.Dagre.txt`). [MSAGL](https://github.com/microsoft/automatic-graph-layout)
+(MIT) is the second reference and the oracle: the ordering search follows MSAGL's (weighted median,
+exchanges, undoing worse passes; `THIRD-PARTY-NOTICE.MSAGL.txt`), and `LayeredGraphLayoutOracleTests`
+lays out a set of reference graphs with both and requires our crossing count to stay within 10 % of
+MSAGL's. Sifting, port-aware medians, cluster padding, orthogonal routes and incremental mode are
+additions. ELK (Eclipse Layout Kernel) is EPL-2.0
+without a secondary licence, so no ELK code is used.
+
 ## Interaction
 
 - **Select:** click; Ctrl+click toggles, Shift+click adds; a click on empty space clears. A band selects

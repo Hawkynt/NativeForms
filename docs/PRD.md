@@ -982,6 +982,14 @@ strategy (may differ per platform; note exceptions inline).
       rest. Layout is pluggable (`IGraphLayout` over value-type arrays, `ApplyGraphLayout`). Painting is
       virtualized (only visible items are drawn; 5 000 nodes tested) and a pan frame allocates nothing
       (`GraphViewTests`, autopilot "Diagram")
+- [x] `LayeredGraphLayout` / automatic layered graph layout (owner, #187) — an `IGraphLayout` converted
+      from Dagre (MIT): greedy feedback-arc-set cycle removal, network-simplex ranking, weighted-median
+      sweeps with MSAGL-style adjacent exchanges and sifting, Brandes-Köpf coordinates. Four directions, node/edge/rank
+      separation, port-aware ordering, groups kept together as clusters with room for their title,
+      spline (bend per rank) or orthogonal routes; `Incremental` keeps known nodes' layers and relative
+      order. Crossings checked against MSAGL as the oracle (within 10 % on the reference graphs),
+      1 000 nodes / 2 000 edges benchmarked against a 200 ms budget (`LayeredGraphLayoutTests`,
+      `LayeredGraphLayoutOracleTests`, `scale.layeredLayout1000x2000`)
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object
