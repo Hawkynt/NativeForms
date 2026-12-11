@@ -1051,11 +1051,35 @@ header shows the culture code and, when the runtime has culture data, the langua
   created on the first save after it gets a value, and holds only the entries edited. Closing with
   unsaved changes asks first.
 
+- **Translators.** File > Export translations writes CSV with every language, or XLIFF 1.2 or 2.0 for
+  the current column's language. File > Import translations reads them back. The diff preview lists
+  every added and changed value and every unknown key. Unknown keys are added only when the user
+  ticks the option. The whole import is one undo step.
+
 The model is `ResourceTable` in `NativeForms.Design`, for hosts without a window:
 `Load(path)`, `Keys`, `Cultures`, `GetState(key, culture)`, `Filter(ResourceFilter)`,
 `Search(text, regex)`, `TranslatedRatio(culture)`, the edits (`SetValue`, `SetEntry`, `SetComment`,
 `AddKey`, `RemoveKey`, `DuplicateKey`, `RenameKey`, `AddCulture`, `RemoveCulture`, `Batch`), `Undo`,
 `Redo`, `IsDirty` and `Save`.
+### Exchanging translations
+
+`ResourceExchange` (`NativeForms.Design`) carries the text rows of a `ResourceTable` (strings and
+primitives) to translators and back. Images and other kinds stay in the files.
+
+| Format | Export | Import |
+| --- | --- | --- |
+| CSV (RFC 4180) | UTF-8 with BOM; `Key`, `Comment`, `Neutral`, one column per culture; fields with commas, quotes or line breaks quoted | columns found by header; a column that is not a culture is skipped with a warning |
+| XLIFF 1.2 | a `trans-unit` per key (`resname`), the neutral value as `source`, `target` with `state` `translated` or `needs-translation`, the comment as `note` | `target` of every unit, under `target-language` |
+| XLIFF 2.0 | a `unit` per key (`name`), one `segment` with `state` `translated` or `initial`, a `target` only where the language has a value, the comment in `notes` | `target` of every segment, under `trgLang` |
+
+`ResourceExchange.Plan(table, import)` is the diff preview: `Added` (the language had no value),
+`Changed` and `UnknownKey` changes, new languages and the reader's warnings. `Apply(table, plan,
+addUnknownKeys)` applies it as one `Batch`. An empty cell or target means "not translated" and never
+clears a value. Inline XLIFF markup contributes its text. Comments are exported but not imported, so a
+translator's notes do not overwrite the developer's. Exporting and importing again without changes
+changes nothing. The formats are implemented from the OASIS XLIFF 1.2 and 2.0 specifications and RFC
+4180.
+
 ## The assistant: providers and the tool loop
 
 The assistant talks to a hosted language model through `IChatProvider`, a vendor-neutral interface

@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.Design;
 
 namespace Hawkynt.NativeForms.Designer;
 
@@ -24,8 +25,33 @@ internal interface IResourceEditorPrompts {
   /// <returns>The new value, or <see langword="null"/> when cancelled.</returns>
   string? EditValue(string key, string culture, string? neutral, string value);
 
+  /// <summary>Asks for a CSV or XLIFF file to import.</summary>
+  /// <returns>The file, or <see langword="null"/> when cancelled.</returns>
+  string? AskImportFile();
+
+  /// <summary>Asks where to export to.</summary>
+  /// <param name="format">The format.</param>
+  /// <param name="suggested">The suggested path.</param>
+  /// <returns>The file, or <see langword="null"/> when cancelled.</returns>
+  string? AskExportFile(ResourceExchangeFormat format, string suggested);
+
+  /// <summary>Shows an import's diff preview and asks whether to apply it.</summary>
+  ImportDecision AskApplyImport(string fileName, ResourceImportPlan plan);
+
   /// <summary>Tells the user something went wrong.</summary>
   void ShowError(string message);
+}
+
+/// <summary>The answer to an import's diff preview.</summary>
+internal enum ImportDecision {
+  /// <summary>Change nothing.</summary>
+  Cancel,
+
+  /// <summary>Apply the added and changed values; leave unknown keys out.</summary>
+  Apply,
+
+  /// <summary>Apply, and add the unknown keys too.</summary>
+  ApplyWithUnknownKeys,
 }
 
 /// <summary>The resource editor's prompts as the toolkit's dialogs.</summary>
@@ -53,7 +79,100 @@ internal sealed class ResourceEditorDialogs : IResourceEditorPrompts {
   }
 
   /// <inheritdoc/>
+  public string? AskImportFile() {
+    var dialog = new OpenFileDialog {
+      Title = "Import translations",
+      Filter = "Translations (*.csv;*.xlf;*.xliff)|*.csv;*.xlf;*.xliff|All files (*.*)|*.*",
+    };
+    return dialog.ShowDialog() == DialogResult.OK ? dialog.FileName : null;
+  }
+
+  /// <inheritdoc/>
+  public string? AskExportFile(ResourceExchangeFormat format, string suggested) {
+    var dialog = new SaveFileDialog {
+      Title = "Export translations",
+      Filter = format == ResourceExchangeFormat.Csv ? "CSV (*.csv)|*.csv|All files (*.*)|*.*" : "XLIFF (*.xlf)|*.xlf|All files (*.*)|*.*",
+      FileName = Path.GetFileName(suggested),
+      InitialDirectory = Path.GetDirectoryName(suggested) ?? "",
+    };
+    return dialog.ShowDialog() == DialogResult.OK ? dialog.FileName : null;
+  }
+
+  /// <inheritdoc/>
+  public ImportDecision AskApplyImport(string fileName, ResourceImportPlan plan) {
+    var dialog = new ResourceImportDialog(fileName, plan);
+    return dialog.ShowDialog() == DialogResult.OK ? dialog.Decision : ImportDecision.Cancel;
+  }
+
+  /// <inheritdoc/>
   public void ShowError(string message) => MessageBox.Show(message, Caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+}
+
+/// <summary>
+/// An import's diff preview: every added, changed and unknown value in a grid (what, key, language,
+/// now, imported), the reader's warnings, and whether to add the unknown keys.
+/// </summary>
+internal sealed class ResourceImportDialog : Form {
+  private readonly CheckBox _addUnknown;
+
+  public ResourceImportDialog(string fileName, ResourceImportPlan plan) {
+    this.Text = "Import " + Path.GetFileName(fileName);
+    this.ClientSize = new(760, 460);
+    this.StartPosition = FormStartPosition.CenterParent;
+    this.MinimumSize = new(480, 300);
+
+    var added = plan.Changes.Count(c => c.Kind == ResourceImportChangeKind.Added);
+    var changed = plan.Changes.Count(c => c.Kind == ResourceImportChangeKind.Changed);
+    var unknown = plan.UnknownKeys.Count;
+    var summary = $"{added} added, {changed} changed, {unknown} unknown {(unknown == 1 ? "key" : "keys")}";
+    if (plan.NewCultures.Count > 0)
+      summary += "; new languages: " + string.Join(", ", plan.NewCultures);
+    if (plan.Warnings.Count > 0)
+      summary += "; " + string.Join(" ", plan.Warnings.Take(3));
+
+    this.Controls.Add(new Label { Text = summary, Location = new(12, 12), Size = new(736, 36), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right });
+    var grid = new DataGridView {
+      Location = new(12, 52),
+      Size = new(736, 340),
+      Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+      ReadOnly = true,
+      ShowRowHeaders = false,
+      RowHeight = 22,
+    };
+    grid.Columns.Add(new DataGridViewColumn("", static o => ((ResourceImportChange)o!).Kind switch {
+      ResourceImportChangeKind.Added => "added",
+      ResourceImportChangeKind.Changed => "changed",
+      _ => "unknown key",
+    }) {
+      Width = 90,
+      CellStyleSelector = static o => ((ResourceImportChange)o!).Kind == ResourceImportChangeKind.UnknownKey ? new(Color.FromArgb(0xB2, 0x6B, 0x00), null) : default,
+    });
+    grid.Columns.Add(new DataGridViewColumn("Key", static o => ((ResourceImportChange)o!).Key) { Width = 180, SortMode = DataGridViewColumnSortMode.Automatic });
+    grid.Columns.Add(new DataGridViewColumn("Language", static o => ((ResourceImportChange)o!).Culture is { Length: > 0 } c ? c : "neutral") { Width = 80, SortMode = DataGridViewColumnSortMode.Automatic });
+    grid.Columns.Add(new DataGridViewColumn("Now", static o => ((ResourceImportChange)o!).OldValue ?? "") { Width = 180, CellStyleSelector = static _ => new(SystemColors.GrayText, null) });
+    grid.Columns.Add(new DataGridViewColumn("Imported", static o => ((ResourceImportChange)o!).NewValue) { Width = 200 });
+    grid.Items.AddRange(plan.Changes);
+    this.Controls.Add(grid);
+
+    _addUnknown = new() {
+      Text = unknown == 0 ? "No unknown keys" : $"&Add the {unknown} unknown {(unknown == 1 ? "key" : "keys")}",
+      Enabled = unknown > 0,
+      Location = new(12, 404),
+      Size = new(400, 24),
+      Anchor = AnchorStyles.Bottom | AnchorStyles.Left,
+    };
+    this.Controls.Add(_addUnknown);
+
+    var ok = new Button { Text = "Apply", Location = new(582, 420), Size = new(80, 28), DialogResult = DialogResult.OK, Anchor = AnchorStyles.Bottom | AnchorStyles.Right, Enabled = !plan.IsEmpty || unknown > 0 };
+    var cancel = new Button { Text = "Cancel", Location = new(668, 420), Size = new(80, 28), DialogResult = DialogResult.Cancel, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+    this.Controls.Add(ok);
+    this.Controls.Add(cancel);
+    this.AcceptButton = ok;
+    this.CancelButton = cancel;
+  }
+
+  /// <summary>Apply, with or without the unknown keys.</summary>
+  public ImportDecision Decision => _addUnknown.Checked ? ImportDecision.ApplyWithUnknownKeys : ImportDecision.Apply;
 }
 
 /// <summary>Asks for a resource key: one text field, OK and Cancel.</summary>
