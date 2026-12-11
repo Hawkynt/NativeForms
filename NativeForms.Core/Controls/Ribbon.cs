@@ -37,7 +37,7 @@ public partial class Ribbon : OwnerDrawnControl {
   /// <summary>Gap between two adjacent groups.</summary>
   private const int _GroupGap = 2;
 
-  /// <summary>Width a group folds down to once it has collapsed into its drop-down button.</summary>
+  /// <summary>Width a group folds down to once it has collapsed into its drop-down button; wider when its caption needs it.</summary>
   private const int _CollapsedGroupWidth = 68;
 
   /// <summary>Edge length of the icon on a large item.</summary>
@@ -501,6 +501,10 @@ public partial class Ribbon : OwnerDrawnControl {
     return Math.Max(content, caption) + (2 * _GroupPadding);
   }
 
+  /// <summary>The width of a group folded into its drop-down button: the button, or the caption under it when that is wider.</summary>
+  private int CollapsedWidth(RibbonGroup group)
+      => Math.Max(_CollapsedGroupWidth, group.CaptionWidth(this.Backend, this.MeasurementFont()) + (2 * _GroupPadding));
+
   /// <summary>The height available to a group's items, above its caption strip, for a group area of
   /// the given height.</summary>
   private int GroupContentHeight(int areaHeight)
@@ -594,17 +598,18 @@ public partial class Ribbon : OwnerDrawnControl {
     // Office folds the rightmost groups first; each one that goes shrinks to the chevron button.
     for (var g = groups.Count - 1; g >= 0 && total > width; --g) {
       var natural = this.GroupWidth(groups[g]);
-      if (natural <= _CollapsedGroupWidth)
+      var collapsed = this.CollapsedWidth(groups[g]);
+      if (natural <= collapsed)
         continue;
 
       groups[g].IsCollapsed = true;
-      total -= natural - _CollapsedGroupWidth;
+      total -= natural - collapsed;
     }
 
     var x = 0;
     for (var g = 0; g < groups.Count; ++g) {
       var group = groups[g];
-      var groupWidth = group.IsCollapsed ? _CollapsedGroupWidth : this.GroupWidth(group);
+      var groupWidth = group.IsCollapsed ? this.CollapsedWidth(group) : this.GroupWidth(group);
       group.Bounds = new(x, top, groupWidth, areaHeight);
       x += groupWidth + _GroupGap;
 

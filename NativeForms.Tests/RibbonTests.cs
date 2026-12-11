@@ -353,6 +353,26 @@ internal sealed class RibbonTests {
   }
 
   [Test]
+  public void A_collapsed_group_keeps_room_for_a_caption_wider_than_its_button() {
+    var ribbon = new Ribbon { Bounds = new(0, 0, 600, 120) };
+    var home = new RibbonTab("Home");
+    var first = new RibbonGroup("Clipboard");
+    first.Items.Add(new RibbonButton("Paste"));
+    var wide = new RibbonGroup("Controls A to K"); // 15 chars at 7 px: wider than the 68 px button
+    wide.Items.AddRange(Enumerable.Range(0, 12).Select(i => (ToolStripItem)new RibbonButton("Item " + i, RibbonItemSize.Small)).ToArray());
+    home.Groups.AddRange(first, wide);
+    ribbon.Tabs.Add(home);
+    Realize(ribbon, out _);
+
+    ribbon.Width = 200;
+
+    Assert.Multiple(() => {
+      Assert.That(wide.IsCollapsed, Is.True);
+      Assert.That(wide.Bounds.Width, Is.EqualTo((15 * 7) + (2 * 4)), "the caption plus the group padding");
+    });
+  }
+
+  [Test]
   public void Widening_the_ribbon_again_unfolds_the_collapsed_group() {
     var ribbon = HomeAndInsert(out _, out var font, out _);
     Realize(ribbon, out _);

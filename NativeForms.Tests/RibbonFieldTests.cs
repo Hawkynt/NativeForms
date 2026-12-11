@@ -570,7 +570,7 @@ internal sealed class RibbonFieldTests {
         new RibbonButton("Cut", RibbonItemSize.Small),
         new RibbonButton("Copy", RibbonItemSize.Small),
         new RibbonButton("Format", RibbonItemSize.Small));
-    var tables = new RibbonGroup("Tables and charts");
+    var tables = new RibbonGroup("Tables");
     var table = new RibbonGridButton("Table");
     tables.Items.AddRange(table, new RibbonButton("Chart"));
     home.Groups.AddRange(clipboard, tables);

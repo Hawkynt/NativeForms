@@ -332,31 +332,42 @@ internal sealed partial class DesignerWindow {
     return group;
   }
 
-  /// <summary>Fills the Insert tab and the hamburger menu's Insert menu from the toolbox: a group per category, a button per control.</summary>
+  /// <summary>The most buttons an Insert group holds: five columns of three, so a collapsed group's flyout stays narrow.</summary>
+  public const int InsertGroupSize = 15;
+
+  /// <summary>
+  /// Fills the Insert tab and the hamburger menu's Insert menu from the toolbox: a group per category, a
+  /// button per control. A category with more than <see cref="InsertGroupSize"/> controls is split into
+  /// alphabetical groups (<c>Controls A–D</c>), so each fits the ribbon or collapses into a short flyout.
+  /// </summary>
   private void FillInsertTab() {
     foreach (var id in _commands.Keys.Where(k => k.StartsWith("insert.", StringComparison.Ordinal)).ToList())
       _commands.Remove(id);
 
     _insertTab.Groups.Clear();
     _insertMenu.DropDownItems.Clear();
-    foreach (var (category, types) in ToolboxView.Groups(this.Catalog)) {
-      var group = new RibbonGroup(category) { ImageKey = types.Count > 0 ? DesignerIcons.ToolboxKey(types[0]) : DesignerIcons.Fallback };
-      var menu = new ToolStripMenuItem(category);
-      foreach (var type in types) {
-        var typeName = ReferenceEquals(this.Catalog.Find(type.Name), type) ? type.Name : type.FullName;
-        var command = this.Add("insert." + typeName, new(type.Name, DesignerIcons.ToolboxKey(type), () => this.AddFromToolbox(typeName)) {
-          CanExecute = () => this.Session is not null,
-          Description = $"Add a {type.Name} to the selected container",
-        });
-        var button = command.CreateButton(_images, RibbonItemSize.Small);
-        button.Tag = "insert." + typeName;
-        group.Items.Add(button);
-        menu.DropDownItems.Add(command.CreateMenuItem(_images));
-      }
+    foreach (var (category, types) in ToolboxView.Groups(this.Catalog))
+      foreach (var chunk in types.Chunk(InsertGroupSize)) {
+        var text = types.Count <= InsertGroupSize
+          ? category
+          : $"{category} {char.ToUpperInvariant(chunk[0].Name[0])}\u2013{char.ToUpperInvariant(chunk[^1].Name[0])}";
+        var group = new RibbonGroup(text) { ImageKey = DesignerIcons.ToolboxKey(chunk[0]) };
+        var menu = new ToolStripMenuItem(text);
+        foreach (var type in chunk) {
+          var typeName = ReferenceEquals(this.Catalog.Find(type.Name), type) ? type.Name : type.FullName;
+          var command = this.Add("insert." + typeName, new(type.Name, DesignerIcons.ToolboxKey(type), () => this.AddFromToolbox(typeName)) {
+            CanExecute = () => this.Session is not null,
+            Description = $"Add a {type.Name} to the selected container",
+          });
+          var button = command.CreateButton(_images, RibbonItemSize.Small);
+          button.Tag = "insert." + typeName;
+          group.Items.Add(button);
+          menu.DropDownItems.Add(command.CreateMenuItem(_images));
+        }
 
-      _insertTab.Groups.Add(group);
-      _insertMenu.DropDownItems.Add(menu);
-    }
+        _insertTab.Groups.Add(group);
+        _insertMenu.DropDownItems.Add(menu);
+      }
   }
 
   private void BuildHamburgerMenu() {
@@ -428,14 +439,14 @@ internal sealed partial class DesignerWindow {
       this.AddBackstageCommand(id);
 
     var recentButtons = new Panel { Dock = DockStyle.Top, Height = 36 };
-    var open = new Button { Text = "&Open", Bounds = new(0, 4, 96, 28) };
+    var open = new Button { Text = "Open", Bounds = new(0, 4, 120, 28) };
     open.Click += (_, _) => this.OpenRecent();
-    var pin = new Button { Text = "&Pin / unpin", Bounds = new(104, 4, 112, 28) };
+    var pin = new Button { Text = "Pin / unpin", Bounds = new(128, 4, 120, 28) };
     pin.Click += (_, _) => {
       if (_recentList.SelectedItem?.Tag is RecentItem item)
         _recent.SetPinned(item.Path, !item.Pinned);
     };
-    var remove = new Button { Text = "&Remove", Bounds = new(224, 4, 96, 28) };
+    var remove = new Button { Text = "Remove", Bounds = new(256, 4, 120, 28) };
     remove.Click += (_, _) => {
       if (_recentList.SelectedItem?.Tag is RecentItem item)
         _recent.Remove(item.Path);
@@ -567,12 +578,12 @@ internal sealed partial class DesignerWindow {
     };
   }
 
-  /// <summary>The default arrangement: the toolbox left, the outline over the properties right, the errors along the bottom.</summary>
+  /// <summary>The default arrangement: the toolbox left, the outline over the (taller) properties right, the errors along the bottom.</summary>
   private void ArrangeDefault() {
     _dock.AddDocument(_documentPane);
     _dock.Add(_toolboxPane, DockState.Docked, DockEdge.Left);
-    _dock.Add(_outlinePane, DockState.Docked, DockEdge.Right);
-    _dock.DockBeside(_propertiesPane, _outlinePane, DockEdge.Bottom);
+    _dock.Add(_propertiesPane, DockState.Docked, DockEdge.Right);
+    _dock.DockBeside(_outlinePane, _propertiesPane, DockEdge.Top);
     _dock.Add(_errorsPane, DockState.Docked, DockEdge.Bottom);
     _documentPane.Activate();
   }
@@ -659,7 +670,7 @@ internal sealed partial class DesignerWindow {
     _selectionInfo.Text = surface is null || primary is null || surface.Scene.Find(primary) is not { } selected
       ? ""
       : primary == DesignDocument.RootName
-        ? $"{primary}  {selected.Width} × {selected.Height}"
+        ? $"Form  {selected.Width} × {selected.Height}"
         : $"{primary}  {selected.Left}, {selected.Top}  {selected.Width} × {selected.Height}"
           + (surface.Selection.Count > 1 ? $"  (+{surface.Selection.Count - 1})" : "");
   }
