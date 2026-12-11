@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Hawkynt.NativeForms.Flags</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.Flags</RootNamespace>
+    <PackageId>Hawkynt.NativeForms.Flags</PackageId>
+    <Version>1.0.0</Version>
+    <Description>Country and region flags for NativeForms as pre-rendered PNG images at 16, 24 and 32 pixels, loaded into an ImageList keyed by region code, for the CulturePicker and any other control that shows flags. Rendered from flag-icons (MIT).</Description>
+    <PackageTags>ui;winforms;gui;cross-platform;native;flags;icons;culture;localization;aot;trimming</PackageTags>
+
+    <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this
+         overrides the repo-wide Release DebugType=none (see Directory.Build.props). -->
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+
+    <!-- The images are manifest resources read by name: nothing here needs reflection. -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Flags/<size>/<region>.png becomes the resource "flags.<size>.<region>.png", the same name on every OS. -->
+    <EmbeddedResource Include="Flags\16\*.png" LogicalName="flags.16.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Flags\24\*.png" LogicalName="flags.24.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Flags\32\*.png" LogicalName="flags.32.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="Flags\LICENSE-flag-icons.txt" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

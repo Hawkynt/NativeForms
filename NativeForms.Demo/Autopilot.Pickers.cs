@@ -30,6 +30,21 @@ internal sealed partial class Autopilot {
       this.Settle(80);
     });
 
+    this.Check("CulturePicker: a click opens the list, typing filters it and Enter chooses", () => {
+      var picker = _form.Part<CulturePicker>("pickers.culture");
+      this.Click(picker, 40, this.Read(() => picker.Height) / 2);
+      this.ExpectTrue("the list opened under the picker", this.Read(() => picker.DroppedDown) && this.Popups().Count >= 1);
+      this.Type("fr-FR");
+      this.Settle(120);
+      this.Expect("the filtered list", this.Read(() => string.Join(",", picker.FilteredCultures)), "fr-FR");
+      this.Screenshot("state-pickers-culture-list");
+
+      this.Key(KeySym.Return);
+      this.Expect("the chosen culture", this.Read(() => picker.SelectedCulture?.Name), "fr-FR");
+      this.Expect("the status line", this.Read(() => status.Text), "CulturePicker: fr-FR chosen.");
+      this.ExpectTrue("choosing closes the list", !this.Read(() => picker.DroppedDown));
+    });
+
     this.Check("FolderPicker: typing a path and pressing Enter commits it", () => {
       var picker = _form.Part<FolderPicker>("pickers.folder");
       this.Click(picker, 40, this.Read(() => picker.Height) / 2);
