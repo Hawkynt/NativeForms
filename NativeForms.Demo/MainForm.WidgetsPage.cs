@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Demo;
 
 internal sealed partial class MainForm {
   /// <summary>The Widgets page: the app-shell controls (§7.10) — segmented control, range slider, token
-  /// box, info bar, navigation view, property grid and a zoomable canvas.</summary>
+  /// box, info bar, navigation view, property grid, a zoomable canvas and a ruler.</summary>
   private TabPage BuildWidgetsPage() {
     var page = new TabPage("Widgets") { ImageIndex = _IconBlue };
 
@@ -68,6 +68,11 @@ internal sealed partial class MainForm {
     var actualButton = new Button { Bounds = new(658, 576, 90, 26), Text = "100%" };
     actualButton.Click += (_, _) => zoom.ActualSize();
 
+    // A standalone ruler in centimetres with a shaded span and one guide; dragging the guide moves it.
+    var ruler = new Ruler { Bounds = new(756, 578, 244, 22), Units = RulerUnit.Centimeter, HighlightStart = 38, HighlightLength = 76 };
+    ruler.Markers.Add(151);
+    ruler.GuideDropped += (_, e) => this.SetStatus($"Ruler: guide at {e.Position / 96 * 2.54:F2} cm.");
+
     page.Controls.AddRange(
         Caption("SegmentedControl (exclusive toggle group)", 16, 12, 400),
         segmented,
@@ -86,7 +91,8 @@ internal sealed partial class MainForm {
         Caption("ZoomPanel (wheel-zoom · drag-pan · rulers · fit/actual)", 560, 276, 440),
         zoom,
         fitButton,
-        actualButton);
+        actualButton,
+        ruler);
 
     return page;
   }

@@ -1,0 +1,295 @@
+== (200, 200, 400, 400, 0.5, 0, 0)
+clip 0,0,200,200
+fill #FFFDFDFD 0,0,200,200
+clip 16,16,184,184
+unclip
+fill #FFECECEC 0,0,200,16
+fill #FFECECEC 0,0,16,200
+line #FFC8C8C8 58,11-58,16
+text "100" #FF303030 TopLeft @59,0
+line #FFC8C8C8 108,11-108,16
+text "200" #FF303030 TopLeft @109,0
+line #FFC8C8C8 158,11-158,16
+text "300" #FF303030 TopLeft @159,0
+line #FFC8C8C8 11,58-16,58
+text "1" #FF303030 TopCenter @1,59
+text "0" #FF303030 TopCenter @1,75
+text "0" #FF303030 TopCenter @1,91
+line #FFC8C8C8 11,108-16,108
+text "2" #FF303030 TopCenter @1,109
+text "0" #FF303030 TopCenter @1,125
+text "0" #FF303030 TopCenter @1,141
+line #FFC8C8C8 11,158-16,158
+text "3" #FF303030 TopCenter @1,159
+text "0" #FF303030 TopCenter @1,175
+text "0" #FF303030 TopCenter @1,191
+rect #FFC8C8C8 0,0,199,199
+unclip
+== (400, 300, 100, 100, 1, 0, 0)
+clip 0,0,400,300
+fill #FFFDFDFD 0,0,400,300
+clip 16,16,384,284
+unclip
+fill #FFECECEC 0,0,400,16
+fill #FFECECEC 0,0,16,300
+line #FFC8C8C8 58,11-58,16
+text "-100" #FF303030 TopLeft @59,0
+line #FFC8C8C8 108,11-108,16
+text "-50" #FF303030 TopLeft @109,0
+line #FFC8C8C8 158,11-158,16
+text "0" #FF303030 TopLeft @159,0
+line #FFC8C8C8 208,11-208,16
+text "50" #FF303030 TopLeft @209,0
+line #FFC8C8C8 258,11-258,16
+text "100" #FF303030 TopLeft @259,0
+line #FFC8C8C8 308,11-308,16
+text "150" #FF303030 TopLeft @309,0
+line #FFC8C8C8 358,11-358,16
+text "200" #FF303030 TopLeft @359,0
+line #FFC8C8C8 11,58-16,58
+text "-" #FF303030 TopCenter @1,59
+text "5" #FF303030 TopCenter @1,75
+text "0" #FF303030 TopCenter @1,91
+line #FFC8C8C8 11,108-16,108
+text "0" #FF303030 TopCenter @1,109
+line #FFC8C8C8 11,158-16,158
+text "5" #FF303030 TopCenter @1,159
+text "0" #FF303030 TopCenter @1,175
+line #FFC8C8C8 11,208-16,208
+text "1" #FF303030 TopCenter @1,209
+text "0" #FF303030 TopCenter @1,225
+text "0" #FF303030 TopCenter @1,241
+line #FFC8C8C8 11,258-16,258
+text "1" #FF303030 TopCenter @1,259
+text "5" #FF303030 TopCenter @1,275
+text "0" #FF303030 TopCenter @1,291
+fillround #FFFDFDFD 192,274,200,18 r4
+round #FFC8C8C8 192,274,200,18 r4
+text "−" #FF1A1A1A MiddleCenter @192,274
+text "+" #FF1A1A1A MiddleCenter @330,274
+line #FFC8C8C8 210,283-330,283
+fill #FF0078D4 268,276,4,14
+text "100%" #FF1A1A1A MiddleLeft @350,274
+rect #FFC8C8C8 0,0,399,299
+unclip
+== (400, 300, 100, 100, 2.5, 37, -21)
+clip 0,0,400,300
+fill #FFFDFDFD 0,0,400,300
+clip 16,16,384,284
+unclip
+fill #FFECECEC 0,0,400,16
+fill #FFECECEC 0,0,16,300
+line #FFC8C8C8 20,11-20,16
+text "-40" #FF303030 TopLeft @21,0
+line #FFC8C8C8 70,11-70,16
+text "-20" #FF303030 TopLeft @71,0
+line #FFC8C8C8 120,11-120,16
+text "0" #FF303030 TopLeft @121,0
+line #FFC8C8C8 170,11-170,16
+text "20" #FF303030 TopLeft @171,0
+line #FFC8C8C8 220,11-220,16
+text "40" #FF303030 TopLeft @221,0
+line #FFC8C8C8 270,11-270,16
+text "60" #FF303030 TopLeft @271,0
+line #FFC8C8C8 320,11-320,16
+text "80" #FF303030 TopLeft @321,0
+line #FFC8C8C8 370,11-370,16
+text "100" #FF303030 TopLeft @371,0
+line #FFC8C8C8 11,62-16,62
+text "2" #FF303030 TopCenter @1,63
+text "0" #FF303030 TopCenter @1,79
+line #FFC8C8C8 11,112-16,112
+text "4" #FF303030 TopCenter @1,113
+text "0" #FF303030 TopCenter @1,129
+line #FFC8C8C8 11,162-16,162
+text "6" #FF303030 TopCenter @1,163
+text "0" #FF303030 TopCenter @1,179
+line #FFC8C8C8 11,212-16,212
+text "8" #FF303030 TopCenter @1,213
+text "0" #FF303030 TopCenter @1,229
+line #FFC8C8C8 11,262-16,262
+text "1" #FF303030 TopCenter @1,263
+text "0" #FF303030 TopCenter @1,279
+text "0" #FF303030 TopCenter @1,295
+fillround #FFFDFDFD 192,274,200,18 r4
+round #FFC8C8C8 192,274,200,18 r4
+text "−" #FF1A1A1A MiddleCenter @192,274
+text "+" #FF1A1A1A MiddleCenter @330,274
+line #FFC8C8C8 210,283-330,283
+fill #FF0078D4 286,276,4,14
+text "250%" #FF1A1A1A MiddleLeft @350,274
+rect #FFC8C8C8 0,0,399,299
+unclip
+== (640, 480, 2000, 1500, 0.13, -11, 5)
+clip 0,0,640,480
+fill #FFFDFDFD 0,0,640,480
+clip 16,16,624,464
+unclip
+fill #FFECECEC 0,0,640,16
+fill #FFECECEC 0,0,16,480
+line #FFC8C8C8 57,11-57,16
+text "-1000" #FF303030 TopLeft @58,0
+line #FFC8C8C8 122,11-122,16
+text "-500" #FF303030 TopLeft @123,0
+line #FFC8C8C8 187,11-187,16
+text "0" #FF303030 TopLeft @188,0
+line #FFC8C8C8 252,11-252,16
+text "500" #FF303030 TopLeft @253,0
+line #FFC8C8C8 317,11-317,16
+text "1000" #FF303030 TopLeft @318,0
+line #FFC8C8C8 382,11-382,16
+text "1500" #FF303030 TopLeft @383,0
+line #FFC8C8C8 447,11-447,16
+text "2000" #FF303030 TopLeft @448,0
+line #FFC8C8C8 512,11-512,16
+text "2500" #FF303030 TopLeft @513,0
+line #FFC8C8C8 577,11-577,16
+text "3000" #FF303030 TopLeft @578,0
+line #FFC8C8C8 11,26-16,26
+text "-" #FF303030 TopCenter @1,27
+text "1" #FF303030 TopCenter @1,43
+text "0" #FF303030 TopCenter @1,59
+text "0" #FF303030 TopCenter @1,75
+text "0" #FF303030 TopCenter @1,91
+line #FFC8C8C8 11,90-16,90
+text "-" #FF303030 TopCenter @1,91
+text "5" #FF303030 TopCenter @1,107
+text "0" #FF303030 TopCenter @1,123
+text "0" #FF303030 TopCenter @1,139
+line #FFC8C8C8 11,156-16,156
+text "0" #FF303030 TopCenter @1,157
+line #FFC8C8C8 11,220-16,220
+text "5" #FF303030 TopCenter @1,221
+text "0" #FF303030 TopCenter @1,237
+text "0" #FF303030 TopCenter @1,253
+line #FFC8C8C8 11,286-16,286
+text "1" #FF303030 TopCenter @1,287
+text "0" #FF303030 TopCenter @1,303
+text "0" #FF303030 TopCenter @1,319
+text "0" #FF303030 TopCenter @1,335
+line #FFC8C8C8 11,350-16,350
+text "1" #FF303030 TopCenter @1,351
+text "5" #FF303030 TopCenter @1,367
+text "0" #FF303030 TopCenter @1,383
+text "0" #FF303030 TopCenter @1,399
+line #FFC8C8C8 11,416-16,416
+text "2" #FF303030 TopCenter @1,417
+text "0" #FF303030 TopCenter @1,433
+text "0" #FF303030 TopCenter @1,449
+text "0" #FF303030 TopCenter @1,465
+line #FFC8C8C8 11,480-16,480
+text "2" #FF303030 TopCenter @1,481
+text "5" #FF303030 TopCenter @1,497
+text "0" #FF303030 TopCenter @1,513
+text "0" #FF303030 TopCenter @1,529
+fillround #FFFDFDFD 432,454,200,18 r4
+round #FFC8C8C8 432,454,200,18 r4
+text "−" #FF1A1A1A MiddleCenter @432,454
+text "+" #FF1A1A1A MiddleCenter @570,454
+line #FFC8C8C8 450,463-570,463
+fill #FF0078D4 467,456,4,14
+text "13%" #FF1A1A1A MiddleLeft @590,454
+rect #FFC8C8C8 0,0,639,479
+unclip
+== (320, 240, 64, 64, 7, 120, 90)
+clip 0,0,320,240
+fill #FFFDFDFD 0,0,320,240
+clip 16,16,304,224
+unclip
+fill #FFECECEC 0,0,320,16
+fill #FFECECEC 0,0,16,240
+line #FFC8C8C8 64,11-64,16
+text "0" #FF303030 TopLeft @65,0
+line #FFC8C8C8 134,11-134,16
+text "10" #FF303030 TopLeft @135,0
+line #FFC8C8C8 204,11-204,16
+text "20" #FF303030 TopLeft @205,0
+line #FFC8C8C8 274,11-274,16
+text "30" #FF303030 TopLeft @275,0
+line #FFC8C8C8 11,64-16,64
+text "1" #FF303030 TopCenter @1,65
+text "0" #FF303030 TopCenter @1,81
+line #FFC8C8C8 11,134-16,134
+text "2" #FF303030 TopCenter @1,135
+text "0" #FF303030 TopCenter @1,151
+line #FFC8C8C8 11,204-16,204
+text "3" #FF303030 TopCenter @1,205
+text "0" #FF303030 TopCenter @1,221
+fillround #FFFDFDFD 112,214,200,18 r4
+round #FFC8C8C8 112,214,200,18 r4
+text "−" #FF1A1A1A MiddleCenter @112,214
+text "+" #FF1A1A1A MiddleCenter @250,214
+line #FFC8C8C8 130,223-250,223
+fill #FF0078D4 227,216,4,14
+text "700%" #FF1A1A1A MiddleLeft @270,214
+rect #FFC8C8C8 0,0,319,239
+unclip
+== (500, 400, 3000, 3000, 1, -1700, -2200)
+clip 0,0,500,400
+fill #FFFDFDFD 0,0,500,400
+clip 16,16,484,384
+unclip
+fill #FFECECEC 0,0,500,16
+fill #FFECECEC 0,0,16,400
+line #FFC8C8C8 58,11-58,16
+text "3000" #FF303030 TopLeft @59,0
+line #FFC8C8C8 108,11-108,16
+text "3050" #FF303030 TopLeft @109,0
+line #FFC8C8C8 158,11-158,16
+text "3100" #FF303030 TopLeft @159,0
+line #FFC8C8C8 208,11-208,16
+text "3150" #FF303030 TopLeft @209,0
+line #FFC8C8C8 258,11-258,16
+text "3200" #FF303030 TopLeft @259,0
+line #FFC8C8C8 308,11-308,16
+text "3250" #FF303030 TopLeft @309,0
+line #FFC8C8C8 358,11-358,16
+text "3300" #FF303030 TopLeft @359,0
+line #FFC8C8C8 408,11-408,16
+text "3350" #FF303030 TopLeft @409,0
+line #FFC8C8C8 458,11-458,16
+text "3400" #FF303030 TopLeft @459,0
+line #FFC8C8C8 11,58-16,58
+text "3" #FF303030 TopCenter @1,59
+text "5" #FF303030 TopCenter @1,75
+text "5" #FF303030 TopCenter @1,91
+text "0" #FF303030 TopCenter @1,107
+line #FFC8C8C8 11,108-16,108
+text "3" #FF303030 TopCenter @1,109
+text "6" #FF303030 TopCenter @1,125
+text "0" #FF303030 TopCenter @1,141
+text "0" #FF303030 TopCenter @1,157
+line #FFC8C8C8 11,158-16,158
+text "3" #FF303030 TopCenter @1,159
+text "6" #FF303030 TopCenter @1,175
+text "5" #FF303030 TopCenter @1,191
+text "0" #FF303030 TopCenter @1,207
+line #FFC8C8C8 11,208-16,208
+text "3" #FF303030 TopCenter @1,209
+text "7" #FF303030 TopCenter @1,225
+text "0" #FF303030 TopCenter @1,241
+text "0" #FF303030 TopCenter @1,257
+line #FFC8C8C8 11,258-16,258
+text "3" #FF303030 TopCenter @1,259
+text "7" #FF303030 TopCenter @1,275
+text "5" #FF303030 TopCenter @1,291
+text "0" #FF303030 TopCenter @1,307
+line #FFC8C8C8 11,308-16,308
+text "3" #FF303030 TopCenter @1,309
+text "8" #FF303030 TopCenter @1,325
+text "0" #FF303030 TopCenter @1,341
+text "0" #FF303030 TopCenter @1,357
+line #FFC8C8C8 11,358-16,358
+text "3" #FF303030 TopCenter @1,359
+text "8" #FF303030 TopCenter @1,375
+text "5" #FF303030 TopCenter @1,391
+text "0" #FF303030 TopCenter @1,407
+fillround #FFFDFDFD 292,374,200,18 r4
+round #FFC8C8C8 292,374,200,18 r4
+text "−" #FF1A1A1A MiddleCenter @292,374
+text "+" #FF1A1A1A MiddleCenter @430,374
+line #FFC8C8C8 310,383-430,383
+fill #FF0078D4 368,376,4,14
+text "100%" #FF1A1A1A MiddleLeft @450,374
+rect #FFC8C8C8 0,0,499,399
+unclip

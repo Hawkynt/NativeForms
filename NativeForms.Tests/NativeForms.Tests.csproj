@@ -20,6 +20,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Recorded paint output that refactorings must reproduce call for call. -->
+    <None Include="Golden\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
     <!-- For GtkNativeSizingTests, which asserts against real GTK widgets; the fixture skips itself
          on any machine without a display, so the reference costs nothing elsewhere. -->
