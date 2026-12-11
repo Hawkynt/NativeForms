@@ -120,6 +120,39 @@ explicit or inherited colour still wins, half by half. With `Theme` left `null` 
 the widgets keep the system's colours exactly. Setting or clearing `Theme` at run time re-applies the
 colours to every open form.
 
+## Rendering mode
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `RenderingMode` | `RenderingMode` | `Full` | `Full`, or `Lite` for thin clients, embedded boards and remote desktops. Assigning it turns `AutoRenderingMode` off. |
+| `AutoRenderingMode` | `bool` | `false` | Let the toolkit choose: `Lite` while one of the `LiteModeTriggers` holds, re-checked when the loop starts and when the desktop announces a settings change. |
+| `LiteModeTriggers` | `LiteModeTriggers` | `RemoteSession \| ReducedMotion` | What makes automatic mode choose `Lite`. |
+| `RenderingModeChanged` | `event EventHandler?` | | Raised after the mode changes. |
+
+```csharp
+Application.AutoRenderingMode = true;               // Lite over RDP/SSH or with reduced motion
+Application.RenderingMode = RenderingMode.Lite;     // or force it
+```
+
+What `Lite` changes:
+
+- **No animations.** Animated images hold their first frame (the shared animation clock stops), tooltips
+  appear without fading, and controls that slide or fade jump to the end, as under reduced motion.
+- **No decorative anti-aliasing.** Shapes are drawn with hard edges: Win32 skips its GDI+ smoothing path,
+  GTK sets Cairo's antialias to none, Cocoa turns `CGContextSetShouldAntialias` off. Text keeps the
+  platform's font smoothing, which is legibility, not decoration.
+- **Flat fills, no shadows.** Every owner-drawn control paints through a wrapper that turns
+  `IGraphics.FillGradient` into one fill in the blend of its two colours and skips `DrawShadow`. That
+  includes the `OnPaint` of an application's own controls.
+- **Smaller caches.** An `ImageList` keeps at most 8 tinted template images instead of `TintCacheCapacity`.
+- **Buffering.** GTK 3 and AppKit already double-buffer every draw, and the toolkit adds no buffer of its
+  own there. Win32 keeps its single off-screen buffer, because GDI has none and painting straight to the
+  window would flicker.
+
+A change repaints every owner-drawn control at once. Remote sessions are detected through
+`IPlatformBackend.IsRemoteSession`: `GetSystemMetrics(SM_REMOTESESSION)` on Win32; on GTK an SSH session
+(`SSH_CONNECTION`/`SSH_CLIENT`) or a network `DISPLAY` (`host:0`) on X11; not on macOS.
+
 ## API
 
 `Application`:

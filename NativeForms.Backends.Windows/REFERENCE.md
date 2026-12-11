@@ -21,6 +21,7 @@ Implements `IPlatformBackend`.
 | --- | --- | --- |
 | `Win32Backend` | `Win32Backend()` | Registers this instance as the receiver of system theme-change notifications. |
 | `ClientAreaAnimation` | `bool? ClientAreaAnimation { get; }` |  |
+| `IsRemoteSession` | `bool? IsRemoteSession { get; }` |  |
 | `IsSupported` | `bool IsSupported { get; }` |  |
 | `IsWebViewAvailable` | `bool IsWebViewAvailable { get; }` |  |
 | `Name` | `string Name { get; }` |  |
@@ -56,6 +57,7 @@ Implements `IPlatformBackend`.
 | `Run` | `void Run(IWindowPeer mainWindow)` |  |
 | `SampleScreenPixel` | `Color SampleScreenPixel(Point screen)` |  |
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |
+| `SetLiteRendering` | `void SetLiteRendering(bool lite)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` |  |
 | `ShowFileDialog` | `string[] ShowFileDialog(in FileDialogOptions options)` |  |
 | `ShowFontDialog` | `Font? ShowFontDialog(Font font)` |  |

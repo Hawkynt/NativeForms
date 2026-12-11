@@ -57,6 +57,7 @@ Implements `IPlatformBackend`.
 | `Quit` | `void Quit()` |  |
 | `Run` | `void Run(IWindowPeer mainWindow)` |  |
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |
+| `SetLiteRendering` | `void SetLiteRendering(bool lite)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` |  |
 | `ShowFileDialog` | `string[] ShowFileDialog(in FileDialogOptions options)` |  |
 | `ShowFontDialog` | `Font? ShowFontDialog(Font font)` |  |

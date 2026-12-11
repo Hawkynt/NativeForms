@@ -107,6 +107,7 @@ internal static partial class CocoaNative {
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextSetRGBFillColor(nint context, double r, double g, double b, double a);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextSetRGBStrokeColor(nint context, double r, double g, double b, double a);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextSetLineWidth(nint context, double width);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextSetShouldAntialias(nint context, [MarshalAs(UnmanagedType.U1)] bool shouldAntialias);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextFillRect(nint context, CocoaRuntime.CGRect rect);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextStrokeRect(nint context, CocoaRuntime.CGRect rect);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextFillEllipseInRect(nint context, CocoaRuntime.CGRect rect);

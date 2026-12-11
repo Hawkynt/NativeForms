@@ -296,6 +296,14 @@ public sealed partial class Win32Backend : IPlatformBackend {
       => NativeMethods.SystemParametersInfoBool(NativeMethods.SPI_GETCLIENTAREAANIMATION, 0, out var enabled, 0) ? enabled != 0 : null;
 
   /// <inheritdoc/>
+  public bool? IsRemoteSession => NativeMethods.GetSystemMetrics(NativeMethods.SM_REMOTESESSION) != 0;
+
+  /// <inheritdoc/>
+  /// <remarks>Lite mode skips the GDI+ anti-aliased path and draws plain GDI shapes. The canvas keeps its
+  /// off-screen buffer: GDI has none of its own, and painting straight to the window would flicker.</remarks>
+  public void SetLiteRendering(bool lite) => Win32Smooth.Lite = lite;
+
+  /// <inheritdoc/>
   public ITimerPeer CreateTimer() => new Win32TimerPeer();
 
   /// <inheritdoc/>

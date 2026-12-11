@@ -20,6 +20,10 @@ internal static class Win32Smooth {
   /// <summary>0 before the first use, 1 once GDI+ is running, -1 when it could not be started.</summary>
   private static int _state;
 
+  /// <summary>Set in <see cref="RenderingMode.Lite"/>: <see cref="Begin"/> hands out no anti-aliasing
+  /// graphics, so every caller takes its plain GDI fall-back.</summary>
+  internal static bool Lite { get; set; }
+
   /// <summary>Whether GDI+ is running, starting it on first use.</summary>
   internal static bool IsAvailable {
     get {
@@ -48,7 +52,7 @@ internal static class Win32Smooth {
   /// horizontal or vertical stroke covers exactly one row or column. Release it with <see cref="End"/>.
   /// </summary>
   internal static nint Begin(nint hdc, bool stroke) {
-    if (!IsAvailable || NativeMethods.GdipCreateFromHDC(hdc, out var graphics) != 0)
+    if (Lite || !IsAvailable || NativeMethods.GdipCreateFromHDC(hdc, out var graphics) != 0)
       return 0;
 
     NativeMethods.GdipSetSmoothingMode(graphics, NativeMethods.SmoothingModeAntiAlias);

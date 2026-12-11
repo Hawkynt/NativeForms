@@ -122,6 +122,9 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Height of a horizontal scroll bar, in pixels.</summary>
   internal const int SM_CYHSCROLL = 3;
 
+  /// <summary>Nonzero when the process runs in a Remote Desktop Services session.</summary>
+  internal const int SM_REMOTESESSION = 0x1000;
+
   // --- Device caps (GetDeviceCaps indices) ---
 
   /// <summary>Logical pixels per inch along the screen height (the vertical DPI).</summary>

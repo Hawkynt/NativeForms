@@ -196,10 +196,12 @@ public static partial class Application {
     var previousContext = SynchronizationContext.Current;
     SynchronizationContext.SetSynchronizationContext(new NativeFormsSynchronizationContext(backend));
     try {
+      AttachRenderingMode(backend);
       var window = mainForm.RealizeWindow(backend);
       Timer.ArmPendingTimers();
       backend.Run(window);
     } finally {
+      DetachRenderingMode(backend);
       SynchronizationContext.SetSynchronizationContext(previousContext);
       _loopThreadId = -1;
       backend.ThemeChanged -= OnSystemThemeChanged;

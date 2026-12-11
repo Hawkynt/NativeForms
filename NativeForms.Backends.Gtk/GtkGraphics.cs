@@ -22,10 +22,18 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
   private FontStyle _layoutStyle;
 
   /// <summary>Wraps the Cairo context for the lifetime of one paint.</summary>
-  internal GtkGraphics(nint cr) => _cr = cr;
+  internal GtkGraphics(nint cr) => this.Bind(cr);
 
-  /// <summary>Rebinds the instance to the next draw's Cairo context — the peer-side reuse hook.</summary>
-  internal void Bind(nint cr) => _cr = cr;
+  /// <summary>Rebinds the instance to the next draw's Cairo context — the peer-side reuse hook. Shapes
+  /// are drawn without anti-aliasing in <see cref="RenderingMode.Lite"/>; text keeps its font options.</summary>
+  internal void Bind(nint cr) {
+    _cr = cr;
+    if (cr != 0)
+      NativeMethods.cairo_set_antialias(cr, Lite ? NativeMethods.CAIRO_ANTIALIAS_NONE : NativeMethods.CAIRO_ANTIALIAS_DEFAULT);
+  }
+
+  /// <summary>Set by <see cref="GtkBackend.SetLiteRendering"/>.</summary>
+  internal static bool Lite { get; set; }
 
   /// <summary>Releases the cached Pango layout.</summary>
   public void Dispose() {

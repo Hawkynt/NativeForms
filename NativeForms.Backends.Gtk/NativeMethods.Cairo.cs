@@ -94,6 +94,16 @@ internal static partial class NativeMethods {
   [LibraryImport(Cairo)]
   internal static partial void cairo_set_source_surface(nint cr, nint surface, double x, double y);
 
+  /// <summary><c>CAIRO_ANTIALIAS_DEFAULT</c>: the backend's usual anti-aliasing.</summary>
+  internal const int CAIRO_ANTIALIAS_DEFAULT = 0;
+
+  /// <summary><c>CAIRO_ANTIALIAS_NONE</c>: hard pixel edges.</summary>
+  internal const int CAIRO_ANTIALIAS_NONE = 1;
+
+  /// <summary>Sets how shapes are anti-aliased; text keeps its own font options.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_set_antialias(nint cr, int antialias);
+
   /// <summary>Sets the line width used by <see cref="cairo_stroke"/>.</summary>
   [LibraryImport(Cairo)]
   internal static partial void cairo_set_line_width(nint cr, double width);

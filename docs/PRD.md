@@ -233,6 +233,23 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)
+- [x] Lite rendering mode (#276): `Application.RenderingMode` = `Full` | `Lite`.
+      - Lite has no animations: the animation clock is held, animated images show their first frame,
+        tooltips do not fade.
+      - It skips decorative anti-aliasing: Win32 skips GDI+ smoothing, GTK sets the Cairo antialias to
+        none, Cocoa calls `CGContextSetShouldAntialias(false)`, and text is untouched.
+      - Every owner-drawn paint goes through a wrapper that flattens gradients and skips shadows, with
+        zero allocation per paint.
+      - Tint caches are smaller.
+      - No extra buffer is added where GTK/AppKit already buffer; Win32 keeps its only buffer.
+      - `AutoRenderingMode` + `LiteModeTriggers` (remote session, reduced motion) choose Lite automatically
+        from `IPlatformBackend.IsRemoteSession`: Win32 `SM_REMOTESESSION`, GTK SSH or network `DISPLAY`
+        heuristics, none on Cocoa.
+      - The backend hears the mode via `IPlatformBackend.SetLiteRendering`.
+      - Pinned by `LiteModeTests`.
+- [x] Lite-mode screenshots: the demo takes `--lite` (and `--auto-lite`), and the Windows CI leg shoots the
+      gallery a third time in Lite mode (`windows-screenshots-lite`)
+- [ ] Lite-mode strips on the GTK autopilot and macOS probe legs
 - [~] DPI: `GetDpiScale` + `Control.LogicalToDevice` groundwork done; GTK pins native
       widget text to the owner-drawn 96-DPI font-map baseline so labels match native
       controls on HiDPI screens; per-monitor rescale-on-move pending.

@@ -19,6 +19,14 @@ var measureStartup = minimalStartup || Array.IndexOf(args, "--measure-startup") 
 if (Array.IndexOf(args, "--autopilot") >= 0)
   Autopilot.Enable();
 
+// --lite paints in Lite rendering mode (no animations, gradients, shadows or decorative anti-aliasing),
+// so the comparison strips show what a thin client or a remote session gets; --auto-lite lets the
+// toolkit decide from the session (remote desktop, reduced motion).
+if (Array.IndexOf(args, "--lite") >= 0)
+  Application.RenderingMode = RenderingMode.Lite;
+else if (Array.IndexOf(args, "--auto-lite") >= 0)
+  Application.AutoRenderingMode = true;
+
 // --classic turns visual styles off for this process's controls before the first window, so the
 // stock widgets draw their classic faces and the painted twins can be compared with them there too.
 if (Array.IndexOf(args, "--classic") >= 0 && OperatingSystem.IsWindows())

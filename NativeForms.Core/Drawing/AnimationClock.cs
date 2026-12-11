@@ -15,6 +15,32 @@ internal sealed class AnimationClock {
   private readonly List<Entry> _entries = [];
   private Timer? _timer;
 
+  /// <summary>
+  /// Whether the clock is held, as in <see cref="RenderingMode.Lite"/>: the timer stops, subscribers stay
+  /// registered, and animated images paint their first frame until it is released.
+  /// </summary>
+  internal bool Suspended {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Sync();
+      if (value)
+        return;
+
+      // Released: every subscriber repaints once, so a still first frame moves on to the current one.
+      for (var i = 0; i < _entries.Count; ++i) {
+        _entries[i].LastFrame = -1;
+        _entries[i].Invalidate();
+      }
+    }
+  }
+
+  /// <summary>Whether the clock's timer is ticking.</summary>
+  internal bool IsTicking => _timer is { Enabled: true };
+
   private sealed class Entry(object key, AnimatedImage image, Func<bool> isVisible, Action invalidate) {
     public object Key { get; } = key;
     public AnimatedImage Image { get; } = image;
@@ -66,7 +92,7 @@ internal sealed class AnimationClock {
         interval = Math.Min(interval, entry.Image.ShortestDelayMilliseconds);
       }
 
-    if (!animated) {
+    if (!animated || this.Suspended) {
       if (_timer is { } idle)
         idle.Enabled = false;
 
