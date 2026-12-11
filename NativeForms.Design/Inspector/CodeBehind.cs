@@ -129,10 +129,11 @@ public static class CodeBehind {
   /// <param name="methodName">The handler's name.</param>
   /// <param name="argumentsTypeName">The event-arguments type (the catalog's full name); written by its simple name where the file imports its namespace.</param>
   /// <param name="newLine">The line ending of a new file.</param>
+  /// <param name="style">The project's <c>.editorconfig</c> settings; a brace style it sets wins over the file's.</param>
   /// <returns>The new text; the old one when the method already exists.</returns>
   /// <exception cref="ArgumentException">An invalid method or type name.</exception>
   /// <exception cref="InvalidOperationException">The file declares another file-scoped namespace, so the type cannot be added to it.</exception>
-  public static string AddHandler(string? text, DesignTypeHeader header, string rootType, string methodName, string argumentsTypeName, string newLine = "\n") {
+  public static string AddHandler(string? text, DesignTypeHeader header, string rootType, string methodName, string argumentsTypeName, string newLine = "\n", CodeStyle? style = null) {
     ArgumentNullException.ThrowIfNull(header);
     ArgumentNullException.ThrowIfNull(rootType);
     CodeNames.ThrowIfInvalid(methodName, nameof(methodName));
@@ -143,15 +144,15 @@ public static class CodeBehind {
     if (string.IsNullOrEmpty(text)) {
       var dot = argumentsTypeName.LastIndexOf('.');
       return dot > 0
-        ? NewFile(header, rootType, [$"using {argumentsTypeName[..dot]};"], l => Stub(methodName, argumentsTypeName[(dot + 1)..], l.Indent, l.Allman, l.NewLine), newLine)
-        : NewFile(header, rootType, [], l => Stub(methodName, argumentsTypeName, l.Indent, l.Allman, l.NewLine), newLine);
+        ? NewFile(header, rootType, [$"using {argumentsTypeName[..dot]};"], l => Stub(methodName, argumentsTypeName[(dot + 1)..], l.Indent, l.Allman, l.NewLine), newLine, style)
+        : NewFile(header, rootType, [], l => Stub(methodName, argumentsTypeName, l.Indent, l.Allman, l.NewLine), newLine, style);
     }
 
     if (Methods(text, header).Any(m => m.Name == methodName))
       return text;
 
     var args = ArgumentsType(Parse(text), argumentsTypeName, header.Namespace);
-    return AddMembers(text, header, rootType, l => Stub(methodName, args, l.Indent, l.Allman, l.NewLine), newLine);
+    return AddMembers(text, header, rootType, l => Stub(methodName, args, l.Indent, l.Allman, l.NewLine), newLine, style: style);
   }
 
   /// <summary>
@@ -165,19 +166,21 @@ public static class CodeBehind {
   /// <param name="members">Renders the members for a layout; each line ends with its line ending.</param>
   /// <param name="newLine">The line ending of a new file.</param>
   /// <param name="usings">The using directives a new file starts with.</param>
+  /// <param name="style">The project's <c>.editorconfig</c> settings: its brace style wins over the file's, its
+  /// indentation and line ending apply to a new file.</param>
   /// <exception cref="InvalidOperationException">The file declares another file-scoped namespace.</exception>
-  internal static string AddMembers(string? text, DesignTypeHeader header, string rootType, Func<MemberLayout, string> members, string newLine, IReadOnlyList<string>? usings = null) {
+  internal static string AddMembers(string? text, DesignTypeHeader header, string rootType, Func<MemberLayout, string> members, string newLine, IReadOnlyList<string>? usings = null, CodeStyle? style = null) {
     if (string.IsNullOrEmpty(text))
-      return NewFile(header, rootType, usings ?? [], members, newLine);
+      return NewFile(header, rootType, usings ?? [], members, newLine, style);
 
     var root = Parse(text);
     var nl = DetectNewLine(text) ?? newLine;
     if (Parts(root, header).FirstOrDefault() is not { } part)
-      return AppendPart(text, root, header, rootType, members, nl);
+      return AppendPart(text, root, header, rootType, members, nl, style);
 
     var unit = IndentUnit(text, part);
     var memberIndent = part.Members.FirstOrDefault() is { } first ? IndentOfLine(text, first.SpanStart) : IndentOfLine(text, part.SpanStart) + unit;
-    var body = members(new(memberIndent, unit, IsAllman(text, part), nl));
+    var body = members(new(memberIndent, unit, style?.MethodBraceOnNewLine ?? IsAllman(text, part), nl));
 
     var close = part.CloseBraceToken.SpanStart;
     var lineStart = LineStart(text, close);
@@ -546,7 +549,8 @@ public static class CodeBehind {
   }
 
   /// <summary>A new <c>MyForm.cs</c>: the usings, the namespace, the containing types and the part with its members.</summary>
-  private static string NewFile(DesignTypeHeader header, string rootType, IReadOnlyList<string> usings, Func<MemberLayout, string> members, string nl) {
+  private static string NewFile(DesignTypeHeader header, string rootType, IReadOnlyList<string> usings, Func<MemberLayout, string> members, string nl, CodeStyle? style) {
+    nl = style?.NewLine ?? nl;
     var sb = new StringBuilder();
     foreach (var u in usings)
       sb.Append(u).Append(nl);
@@ -556,12 +560,12 @@ public static class CodeBehind {
     if (header.Namespace.Length > 0)
       sb.Append("namespace ").Append(header.Namespace).Append(';').Append(nl).Append(nl);
 
-    sb.Append(PartText(header, rootType, members, "", DefaultIndent, nl));
+    sb.Append(PartText(header, rootType, members, "", style?.IndentUnit ?? DefaultIndent, nl, style));
     return sb.ToString();
   }
 
   /// <summary>Appends a part of the designed type to a file that has none, inside the matching namespace.</summary>
-  private static string AppendPart(string text, CompilationUnitSyntax root, DesignTypeHeader header, string rootType, Func<MemberLayout, string> members, string nl) {
+  private static string AppendPart(string text, CompilationUnitSyntax root, DesignTypeHeader header, string rootType, Func<MemberLayout, string> members, string nl, CodeStyle? style) {
     var unit = DetectIndentUnit(text);
     var tail = text.EndsWith('\n') ? "" : nl;
     var fileScoped = root.Members.OfType<FileScopedNamespaceDeclarationSyntax>().FirstOrDefault();
@@ -569,7 +573,7 @@ public static class CodeBehind {
       if (fileScoped.Name.ToString() != header.Namespace)
         throw new InvalidOperationException($"The file is in namespace '{fileScoped.Name}', not '{header.Namespace}'; the designed type cannot be added to it.");
 
-      return text + tail + nl + PartText(header, rootType, members, "", unit, nl);
+      return text + tail + nl + PartText(header, rootType, members, "", unit, nl, style);
     }
 
     if (header.Namespace.Length > 0
@@ -577,26 +581,30 @@ public static class CodeBehind {
       var close = block.CloseBraceToken.SpanStart;
       var lineStart = LineStart(text, close);
       var indent = IndentOfLine(text, block.SpanStart) + unit;
-      var part = PartText(header, rootType, members, indent, unit, nl);
+      var part = PartText(header, rootType, members, indent, unit, nl, style);
       return text.AsSpan(lineStart, close - lineStart).Trim().Length == 0
         ? text.Insert(lineStart, (block.Members.Count > 0 ? nl : "") + part)
         : text.Insert(close, nl + part);
     }
 
     if (header.Namespace.Length == 0)
-      return text + tail + nl + PartText(header, rootType, members, "", unit, nl);
+      return text + tail + nl + PartText(header, rootType, members, "", unit, nl, style);
 
-    var body = PartText(header, rootType, members, unit, unit, nl);
+    var body = PartText(header, rootType, members, unit, unit, nl, style);
     return text + tail + nl + "namespace " + header.Namespace + nl + "{" + nl + body + "}" + nl;
   }
 
-  /// <summary>The part's declaration (wrapped in its containing types) holding the members, Allman style.</summary>
-  private static string PartText(DesignTypeHeader header, string rootType, Func<MemberLayout, string> members, string indent, string unit, string nl) {
+  /// <summary>
+  /// The part's declaration (wrapped in its containing types) holding the members, Allman style unless the
+  /// <c>.editorconfig</c> says otherwise.
+  /// </summary>
+  private static string PartText(DesignTypeHeader header, string rootType, Func<MemberLayout, string> members, string indent, string unit, string nl, CodeStyle? style) {
+    var typeBrace = style?.TypeBraceOnNewLine ?? true;
+    string Open(string at) => typeBrace ? nl + at + "{" + nl : " {" + nl;
     var sb = new StringBuilder();
     var current = indent;
     foreach (var outer in header.ContainingTypes) {
-      sb.Append(current).Append(outer.Contains("partial", StringComparison.Ordinal) ? outer : "partial " + outer).Append(nl)
-        .Append(current).Append('{').Append(nl);
+      sb.Append(current).Append(outer.Contains("partial", StringComparison.Ordinal) ? outer : "partial " + outer).Append(Open(current));
       current += unit;
     }
 
@@ -610,8 +618,8 @@ public static class CodeBehind {
     if (header.Constraints.Length > 0)
       sb.Append(' ').Append(header.Constraints);
 
-    sb.Append(nl).Append(current).Append('{').Append(nl)
-      .Append(members(new(current + unit, unit, true, nl)))
+    sb.Append(Open(current))
+      .Append(members(new(current + unit, unit, style?.MethodBraceOnNewLine ?? true, nl)))
       .Append(current).Append('}').Append(nl);
 
     for (var i = header.ContainingTypes.Count - 1; i >= 0; --i) {

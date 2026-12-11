@@ -433,6 +433,7 @@ internal sealed class DesignerWindow : Form {
 
     var surface = new DesignSurface(session.History, this.Catalog);
     session.Commands = surface.Commands;
+    surface.Commands.CodeStyle = CodeStyle.ForFile(session.Paths.CodeFile);
     var inspector = new DesignInspector(surface);
     var surfaceView = new DesignSurfaceView(surface) { Dock = DockStyle.Fill, FormTheme = this.Appearance.FormTheme };
     var inspectorView = new DesignInspectorView(inspector) { Dock = DockStyle.Fill };

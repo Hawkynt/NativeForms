@@ -89,6 +89,13 @@ public sealed class DesignerCommands {
   /// </summary>
   public Func<int, int, Color, IBitmapSurface>? BitmapFactory { get; set; }
 
+  /// <summary>
+  /// The project's <c>.editorconfig</c> settings for the code-behind (<see cref="Design.CodeStyle.ForFile"/>), which
+  /// the handler stubs of <c>event.wire</c> and <c>handler.create</c> follow; <see langword="null"/> follows the
+  /// file alone.
+  /// </summary>
+  public CodeStyle? CodeStyle { get; set; }
+
   /// <summary>Every registered command, in registration order.</summary>
   public IReadOnlyCollection<DesignerCommand> All => _commands.Values;
 

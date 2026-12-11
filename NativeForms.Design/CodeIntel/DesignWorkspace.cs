@@ -455,11 +455,47 @@ public sealed class DesignWorkspace : IDisposable {
     var workspace = new AdhocWorkspace(MefHostServices.DefaultHost);
     workspace.AddProject(ProjectInfo.Create(projectId, VersionStamp.Create(), name, name, LanguageNames.CSharp,
       filePath: isProject ? path : null, compilationOptions: compilation, parseOptions: parse,
-      documents: documents, metadataReferences: references, analyzerReferences: analyzers));
+      documents: documents, metadataReferences: references, analyzerReferences: analyzers)
+      .WithAnalyzerConfigDocuments(EditorConfigs(folder, projectId)));
 
     var status = $"{(isProject ? Path.GetFileName(path) : folder)} loaded without MSBuild ({reason}): references and settings are approximated, "
       + "so some symbols may not resolve.";
     return new DesignWorkspace(workspace, projectId, DesignWorkspaceKind.AdHoc, isProject ? path : null, status, diagnostics, options.Debounce);
+  }
+
+  /// <summary>
+  /// The <c>.editorconfig</c> files from the project's folder up to the root (or to one marked <c>root = true</c>), as
+  /// the SDK hands them to the compiler; formatting and the code style read their settings from these.
+  /// </summary>
+  private static List<DocumentInfo> EditorConfigs(string folder, ProjectId projectId) {
+    List<DocumentInfo> configs = [];
+    for (var current = new DirectoryInfo(Path.GetFullPath(folder)); current is not null; current = current.Parent) {
+      var file = Path.Combine(current.FullName, ".editorconfig");
+      if (!File.Exists(file) || ReadFile(file) is not { } text)
+        continue;
+
+      configs.Add(DocumentInfo.Create(DocumentId.CreateNewId(projectId, file), ".editorconfig",
+        loader: TextLoader.From(TextAndVersion.Create(SourceText.From(text), VersionStamp.Create(), file)), filePath: file));
+      if (IsRootConfig(text))
+        break;
+    }
+
+    return configs;
+  }
+
+  /// <summary>Whether an <c>.editorconfig</c> says <c>root = true</c> before its first section.</summary>
+  internal static bool IsRootConfig(string text) {
+    foreach (var raw in text.Split('\n')) {
+      var line = raw.Trim();
+      if (line.StartsWith('['))
+        return false;
+
+      var equals = line.IndexOf('=');
+      if (equals > 0 && line[..equals].Trim().Equals("root", StringComparison.OrdinalIgnoreCase))
+        return line[(equals + 1)..].Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
+    }
+
+    return false;
   }
 
   /// <summary>

@@ -55,6 +55,7 @@ public sealed partial class DesignCodeServices : IDisposable {
     var services = new DesignCodeServices(editor, workspace, Path.GetFullPath(filePath), scheme ?? CSharpColorScheme.For(editor.BackColor));
     services.AttachHighlighting();
     services.AttachCompletion();
+    services.AttachFormatting();
     return services;
   }
 
@@ -69,6 +70,7 @@ public sealed partial class DesignCodeServices : IDisposable {
 
     this.DetachHighlighting();
     this.DetachCompletion();
+    this.DetachFormatting();
   }
 
   /// <summary>
