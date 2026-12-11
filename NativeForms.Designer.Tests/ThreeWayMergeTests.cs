@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms.Designer.Tests;
 /// <summary>#114: the line-based three-way merge an external edit of a dirty document goes through.</summary>
 [TestFixture]
 internal sealed class ThreeWayMergeTests {
-  private const string Base = """
+  private static readonly string Base = """
     partial class MainForm
     {
         private void InitializeComponent()
@@ -17,7 +17,7 @@ internal sealed class ThreeWayMergeTests {
         }
     }
 
-    """;
+    """.ReplaceLineEndings("\n");
 
   private static string Change(string text, string from, string to) {
     Assert.That(text, Does.Contain(from), "the test's own edit must apply");
