@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Linq;
+using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
 
 namespace Hawkynt.NativeForms.Tests;
@@ -862,5 +863,403 @@ internal sealed class CodeTextBoxTests {
     box.Text = "xyz";
 
     Assert.That((box.SelectionStart, box.SelectionLength), Is.EqualTo((0, 0)));
+  }
+
+  // ---- Rich completion items ----
+
+  private static HeadlessPopupPeer OpenCompletion(HeadlessBackend backend, HeadlessCanvasPeer canvas) {
+    canvas.RaiseKeyDown(Keys.Space, KeyModifiers.Control);
+    return backend.Created.OfType<HeadlessPopupPeer>().Last();
+  }
+
+  [Test]
+  public void A_string_converts_to_a_plain_text_item() {
+    CodeCompletionItem item = "select";
+
+    Assert.Multiple(() => {
+      Assert.That(item.Text, Is.EqualTo("select"));
+      Assert.That(item.Kind, Is.EqualTo(CodeCompletionKind.Text));
+      Assert.That(item.Detail, Is.Null);
+      Assert.That(item.Documentation, Is.Null);
+      Assert.That(item.InsertText, Is.Null);
+      Assert.That(item.Image, Is.Null);
+      Assert.That(item.ToString(), Is.EqualTo("select"));
+    });
+  }
+
+  [Test]
+  public void An_item_without_text_is_refused()
+      => Assert.That(() => new CodeCompletionItem(null!, CodeCompletionKind.Method), Throws.ArgumentNullException);
+
+  [Test]
+  public void Plain_provider_strings_become_text_items() {
+    var box = CreateWithBackend(out _, out var canvas);
+    box.CompletionProvider = _ => new[] { "foo", "bar" };
+
+    canvas.RaiseKeyDown(Keys.Space, KeyModifiers.Control);
+
+    Assert.Multiple(() => {
+      Assert.That(box.CompletionItemsForTest.Select(i => i.Text), Is.EqualTo(new[] { "foo", "bar" }));
+      Assert.That(box.CompletionItemsForTest.Select(i => i.Kind), Is.All.EqualTo(CodeCompletionKind.Text));
+    });
+  }
+
+  [Test]
+  public void The_rich_provider_wins_over_the_plain_one() {
+    var box = CreateWithBackend(out _, out var canvas);
+    box.CompletionProvider = _ => new[] { "plain" };
+    box.RichCompletionProvider = _ => new[] { new CodeCompletionItem("Rich", CodeCompletionKind.Class) };
+
+    canvas.RaiseKeyDown(Keys.Space, KeyModifiers.Control);
+
+    Assert.That(box.CompletionsForTest, Is.EqualTo(new[] { "Rich" }));
+  }
+
+  [Test]
+  public void The_rich_provider_alone_opens_on_typing_and_keeps_kinds() {
+    var box = CreateWithBackend(out _, out var canvas);
+    box.RichCompletionProvider = p => new CodeCompletionItem[] {
+      new("Count", CodeCompletionKind.Property),
+      new("CopyTo", CodeCompletionKind.Method),
+    }.Where(i => i.Text.StartsWith(p, StringComparison.Ordinal)).ToArray();
+
+    canvas.RaiseKeyPress('C');
+
+    Assert.Multiple(() => {
+      Assert.That(box.CompletionShownForTest, Is.True);
+      Assert.That(box.CompletionItemsForTest.Select(i => i.Kind), Is.EqualTo(new[] { CodeCompletionKind.Property, CodeCompletionKind.Method }));
+    });
+  }
+
+  [Test]
+  public void Null_lists_and_null_entries_are_skipped() {
+    var box = CreateWithBackend(out _, out var canvas);
+    box.RichCompletionProvider = _ => new CodeCompletionItem[] { null!, "kept", null! };
+
+    canvas.RaiseKeyDown(Keys.Space, KeyModifiers.Control);
+    Assert.That(box.CompletionsForTest, Is.EqualTo(new[] { "kept" }));
+
+    box.RichCompletionProvider = _ => null!;
+    canvas.RaiseKeyDown(Keys.Space, KeyModifiers.Control);
+    Assert.That(box.CompletionShownForTest, Is.False, "a null list closes the drop-down like an empty one");
+  }
+
+  [Test]
+  public void Accepting_an_item_commits_its_insert_text() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.Text = "Wr";
+    box.Select(2, 0);
+    box.RichCompletionProvider = _ => new[] {
+      new CodeCompletionItem("WriteLine", CodeCompletionKind.Method) { InsertText = "WriteLine()" },
+    };
+
+    OpenCompletion(backend, canvas).RaiseKeyDown(Keys.Enter);
+
+    Assert.Multiple(() => {
+      Assert.That(box.Text, Is.EqualTo("WriteLine()"));
+      Assert.That(box.CaretColumn, Is.EqualTo(11));
+    });
+  }
+
+  [Test]
+  public void Insert_text_may_span_lines_and_is_normalized() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.RichCompletionProvider = _ => new[] {
+      new CodeCompletionItem("if", CodeCompletionKind.Snippet) { InsertText = "if (x)\r\n{\r\n}" },
+    };
+
+    OpenCompletion(backend, canvas).RaiseKeyDown(Keys.Enter);
+
+    Assert.Multiple(() => {
+      Assert.That(box.Lines, Is.EqualTo(new[] { "if (x)", "{", "}" }));
+      Assert.That((box.CaretLine, box.CaretColumn), Is.EqualTo((2, 1)));
+    });
+  }
+
+  [Test]
+  public void Without_insert_text_the_item_text_is_committed() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.RichCompletionProvider = _ => new[] { new CodeCompletionItem("Length", CodeCompletionKind.Property) { Detail = "int" } };
+
+    OpenCompletion(backend, canvas).RaiseKeyDown(Keys.Tab);
+
+    Assert.That(box.Text, Is.EqualTo("Length"));
+  }
+
+  [Test]
+  public void Popup_width_follows_the_widest_text_plus_detail() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    // 7-px characters: "Substring" 63 + gap 16 + "string Substring(int)" 147 = 226, + glyph cell 16 + 2 after it + 2 * 4 pad = 252.
+    box.RichCompletionProvider = _ => new[] {
+      new CodeCompletionItem("Substring", CodeCompletionKind.Method) { Detail = "string Substring(int)" },
+      new CodeCompletionItem("Length", CodeCompletionKind.Property),
+    };
+
+    var popup = OpenCompletion(backend, canvas);
+
+    Assert.That(popup.ShowCalls.Last().Size, Is.EqualTo(new Size(252, 2 * 16)));
+  }
+
+  [Test]
+  public void A_plain_list_has_no_glyph_column_and_a_narrow_list_gets_the_minimum_width() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.CompletionProvider = _ => new[] { "ab", "abc" };
+
+    var popup = OpenCompletion(backend, canvas);
+    var g = popup.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(popup.ShowCalls.Last().Size, Is.EqualTo(new Size(120, 32)));
+      Assert.That(g.TextRects.Single(t => t.Text == "ab").Bounds.X, Is.EqualTo(4), "no glyph cell in front of plain text");
+    });
+  }
+
+  [Test]
+  public void A_very_long_item_clamps_to_the_maximum_width_and_is_ellipsized() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    var huge = new string('x', 500);
+    box.RichCompletionProvider = _ => new[] { new CodeCompletionItem(huge, CodeCompletionKind.Field) { Detail = "very long detail" } };
+
+    var popup = OpenCompletion(backend, canvas);
+    var g = popup.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(popup.ShowCalls.Last().Size.Width, Is.EqualTo(480));
+      Assert.That(g.TextRects.Any(t => t.Text.StartsWith("xxx", StringComparison.Ordinal) && t.Text.EndsWith('…') && t.Bounds.Right <= 476), Is.True,
+          "the text is ellipsized inside the popup");
+      Assert.That(g.TextRects.Any(t => t.Text.Contains("detail", StringComparison.Ordinal)), Is.False, "no room is left for the detail");
+    });
+  }
+
+  [Test]
+  public void An_empty_list_measures_the_minimum_width_and_shows_nothing() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.RichCompletionProvider = _ => System.Array.Empty<CodeCompletionItem>();
+
+    canvas.RaiseKeyDown(Keys.Space, KeyModifiers.Control);
+
+    Assert.Multiple(() => {
+      Assert.That(box.CompletionShownForTest, Is.False);
+      Assert.That(backend.Created.OfType<HeadlessPopupPeer>(), Is.Empty);
+      Assert.That(box.LayoutCompletion(), Is.EqualTo(new Size(120, 0)));
+    });
+  }
+
+  [Test]
+  public void Popup_geometry_scales_with_the_dpi() {
+    var box = new CodeTextBox { Bounds = new(0, 0, 400, 200) };
+    var backend = new HeadlessBackend { DpiScale = 2.0, ScalesText = true };
+    var form = new Form();
+    form.Controls.Add(box);
+    Application.Run(form, backend);
+    var canvas = backend.Created.OfType<HeadlessCanvasPeer>().First();
+    box.RichCompletionProvider = _ => new[] { new CodeCompletionItem(new string('x', 500), CodeCompletionKind.Field), "a" };
+
+    var popup = OpenCompletion(backend, canvas);
+
+    Assert.That(popup.ShowCalls.Last().Size, Is.EqualTo(new Size(960, 2 * 32)), "maximum width and row height both double");
+  }
+
+  [Test]
+  public void Refiltering_an_open_list_resizes_it_in_place() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.RichCompletionProvider = p => new CodeCompletionItem[] {
+      new("alpha", CodeCompletionKind.Variable) { Detail = new string('d', 40) },
+      new("alphabet", CodeCompletionKind.Variable),
+      new("alps", CodeCompletionKind.Variable),
+    }.Where(i => i.Text.StartsWith(p, StringComparison.Ordinal)).ToArray();
+
+    canvas.RaiseKeyPress('a');
+    var popup = backend.Created.OfType<HeadlessPopupPeer>().Last();
+    var opened = popup.ShowCalls.Last().Size;
+    popup.RaiseKeyPress('l');
+    popup.RaiseKeyPress('p');
+    popup.RaiseKeyPress('s');
+
+    Assert.Multiple(() => {
+      Assert.That(popup.ShowCalls, Has.Count.EqualTo(1), "refiltering does not reopen the popup");
+      Assert.That(popup.ResizeCalls.Last(), Is.EqualTo(new Size(120, 16)));
+      Assert.That(popup.ResizeCalls.Last().Width, Is.LessThan(opened.Width));
+    });
+  }
+
+  [Test]
+  public void Rich_rows_draw_a_glyph_and_the_detail_right_aligned() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.RichCompletionProvider = _ => new[] { new CodeCompletionItem("Run", CodeCompletionKind.Method) { Detail = "void Run()" } };
+
+    var g = OpenCompletion(backend, canvas).RaisePaint();
+    var text = g.TextRects.Single(t => t.Text == "Run").Bounds;
+    var detail = g.TextRects.Single(t => t.Text == "void Run()").Bounds;
+
+    Assert.Multiple(() => {
+      Assert.That(text.X, Is.EqualTo(4 + 16 + 2), "the text starts after the glyph cell and its gap");
+      // 4 pad + 16 glyph + 2 + "Run" 21 + 16 gap + "void Run()" 70 + 4 pad = 133 px wide.
+      Assert.That(detail.Right, Is.EqualTo(133 - 4), "the detail ends at the right padding");
+      Assert.That(g.Operations.Any(o => o.StartsWith("fill " + Hex(DefaultTheme.Instance.SelectionText), StringComparison.Ordinal)), Is.True,
+          "the selected row's diamond is filled in the selection text colour");
+    });
+  }
+
+  [TestCaseSource(nameof(AllKinds))]
+  public void Every_kind_paints_a_glyph_inside_its_cell(CodeCompletionKind kind) {
+    var cell = new Rectangle(4, 16, 16, 16);
+    var g = new RecordingGraphics { Surface = cell };
+
+    CompletionGlyphs.Paint(g, DefaultTheme.Instance, kind, cell, selected: false);
+
+    Assert.Multiple(() => {
+      Assert.That(g.Operations, Is.Not.Empty);
+      Assert.That(g.OutOfBoundsOperations, Is.Empty, "nothing is painted outside the cell");
+    });
+  }
+
+  private static IEnumerable<CodeCompletionKind> AllKinds() => System.Enum.GetValues<CodeCompletionKind>();
+
+  [Test]
+  public void The_selected_row_draws_its_glyph_in_the_selection_text_colour() {
+    var theme = DefaultTheme.Instance;
+    var g = new RecordingGraphics { Surface = new Rectangle(0, 0, 100, 100) };
+
+    CompletionGlyphs.Paint(g, theme, CodeCompletionKind.Class, new Rectangle(0, 0, 16, 16), selected: true);
+
+    Assert.That(g.Operations.TrueForAll(o => o.Contains(Hex(theme.SelectionText), StringComparison.Ordinal)), Is.True);
+  }
+
+  private static string Hex(Color c) => $"#{c.A:X2}{c.R:X2}{c.G:X2}{c.B:X2}";
+
+  [Test]
+  public void Kinds_map_to_distinct_glyph_colours_by_group() {
+    var theme = DefaultTheme.Instance;
+
+    Assert.Multiple(() => {
+      Assert.That(CompletionGlyphs.ColorFor(CodeCompletionKind.Field, theme), Is.EqualTo(theme.Accent));
+      Assert.That(CompletionGlyphs.ColorFor(CodeCompletionKind.Method, theme), Is.EqualTo(CompletionGlyphs.ColorFor(CodeCompletionKind.Function, theme)));
+      Assert.That(CompletionGlyphs.ColorFor(CodeCompletionKind.Method, theme), Is.Not.EqualTo(theme.Accent));
+      Assert.That(CompletionGlyphs.ColorFor(CodeCompletionKind.Text, theme), Is.EqualTo(theme.DisabledText));
+      Assert.That(CompletionGlyphs.ColorFor(CodeCompletionKind.Keyword, theme), Is.EqualTo(theme.ControlText));
+      Assert.That(CompletionGlyphs.ColorFor(CodeCompletionKind.Class, theme), Is.Not.EqualTo(CompletionGlyphs.ColorFor(CodeCompletionKind.Field, theme)));
+    });
+  }
+
+  [Test]
+  public void An_item_image_replaces_the_glyph() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    var image = new HeadlessImage(16, 16);
+    box.RichCompletionProvider = _ => new[] { new CodeCompletionItem("Table1", CodeCompletionKind.Class) { Image = image } };
+
+    var g = OpenCompletion(backend, canvas).RaisePaint();
+
+    Assert.That(g.DrawnImages, Is.EqualTo(new[] { image }));
+  }
+
+  [Test]
+  public void Documentation_of_the_selected_item_is_shown_in_a_strip_under_the_list() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.RichCompletionProvider = _ => new[] {
+      new CodeCompletionItem("Open", CodeCompletionKind.Method) { Documentation = "Opens the connection." },
+      new CodeCompletionItem("Close", CodeCompletionKind.Method) { Documentation = "Closes it." },
+      new CodeCompletionItem("State", CodeCompletionKind.Property),
+    };
+
+    var popup = OpenCompletion(backend, canvas);
+    var first = popup.RaisePaint();
+    popup.RaiseKeyDown(Keys.Down);
+    var second = popup.RaisePaint();
+    popup.RaiseKeyDown(Keys.Down);
+    var third = popup.RaisePaint();
+
+    Assert.Multiple(() => {
+      // 3 rows of 16 px + one 16-px documentation line + 2 * 4 pad + the 1-px separator; minimum width with docs.
+      Assert.That(popup.ShowCalls.Last().Size, Is.EqualTo(new Size(240, (3 * 16) + 16 + 8 + 1)));
+      Assert.That(first.TextRects.Single(t => t.Text == "Opens the connection.").Bounds.Y, Is.EqualTo((3 * 16) + 1 + 4));
+      Assert.That(first.TextRects.Any(t => t.Text == "Closes it."), Is.False);
+      Assert.That(second.TextRects.Any(t => t.Text == "Closes it."), Is.True);
+      Assert.That(second.TextRects.Any(t => t.Text == "Opens the connection."), Is.False);
+      Assert.That(third.TextRects.Any(t => t.Text.Contains('.')), Is.False, "an item without documentation leaves the strip empty");
+      Assert.That(popup.ResizeCalls, Is.Empty, "moving the selection never resizes the popup");
+    });
+  }
+
+  [Test]
+  public void Long_documentation_wraps_and_is_capped_with_an_ellipsis() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    var words = string.Join(' ', Enumerable.Repeat("word", 100));
+    box.RichCompletionProvider = _ => new[] { new CodeCompletionItem("Long", CodeCompletionKind.Function) { Documentation = words } };
+
+    var popup = OpenCompletion(backend, canvas);
+    var g = popup.RaisePaint();
+    var docLines = g.TextRects.Where(t => t.Text.StartsWith("word", StringComparison.Ordinal)).ToList();
+
+    Assert.Multiple(() => {
+      Assert.That(docLines, Has.Count.EqualTo(4));
+      Assert.That(docLines[^1].Text, Does.EndWith("…"));
+      Assert.That(docLines.TrueForAll(t => t.Bounds.Right <= 240 - 4), Is.True);
+      Assert.That(popup.ShowCalls.Last().Size.Height, Is.EqualTo(16 + (4 * 16) + 8 + 1));
+    });
+  }
+
+  [Test]
+  public void Keyboard_navigation_is_unchanged_for_rich_items() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.RichCompletionProvider = _ => new CodeCompletionItem[] {
+      new("one", CodeCompletionKind.Keyword), new("two", CodeCompletionKind.Keyword), new("three", CodeCompletionKind.Keyword),
+    };
+
+    var popup = OpenCompletion(backend, canvas);
+    var start = box.CompletionSelectionForTest;
+    popup.RaiseKeyDown(Keys.Up);
+    var wrappedUp = box.CompletionSelectionForTest;
+    popup.RaiseKeyDown(Keys.Down);
+    var wrappedDown = box.CompletionSelectionForTest;
+    popup.RaiseKeyDown(Keys.Down);
+    popup.RaiseKeyDown(Keys.Escape);
+    var closed = !box.CompletionShownForTest;
+    popup = OpenCompletion(backend, canvas);
+    popup.RaiseKeyDown(Keys.Down);
+    popup.RaiseKeyDown(Keys.Enter);
+
+    Assert.Multiple(() => {
+      Assert.That((start, wrappedUp, wrappedDown), Is.EqualTo((0, 2, 0)));
+      Assert.That(closed, Is.True, "Escape closes the list");
+      Assert.That(box.Text, Is.EqualTo("two"), "Escape resets the selection; Down then Enter picks the second row");
+    });
+  }
+
+  [Test]
+  public void Clicking_the_documentation_strip_commits_nothing() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.RichCompletionProvider = _ => new[] { new CodeCompletionItem("Open", CodeCompletionKind.Method) { Documentation = "Opens." } };
+
+    var popup = OpenCompletion(backend, canvas);
+    popup.RaiseMouseDown(10, 20);
+
+    Assert.Multiple(() => {
+      Assert.That(box.Text, Is.Empty);
+      Assert.That(box.CompletionShownForTest, Is.True);
+    });
+  }
+
+  [Test]
+  public void A_rich_completion_popup_repaint_allocates_nothing() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.RichCompletionProvider = _ => new[] {
+      new CodeCompletionItem("Substring", CodeCompletionKind.Method) { Detail = "string Substring(int)", Documentation = "Retrieves a substring from this instance." },
+      new CodeCompletionItem(new string('x', 200), CodeCompletionKind.Field) { Detail = "a detail that will not fit", Documentation = string.Join(' ', Enumerable.Repeat("long", 80)) },
+      new CodeCompletionItem("Image", CodeCompletionKind.Class) { Image = new HeadlessImage(16, 16) },
+      new CodeCompletionItem("Event", CodeCompletionKind.Event), new CodeCompletionItem("Ns", CodeCompletionKind.Namespace),
+      new CodeCompletionItem("Snip", CodeCompletionKind.Snippet), new CodeCompletionItem("Ctor", CodeCompletionKind.Constructor),
+    };
+    var popup = OpenCompletion(backend, canvas);
+    popup.RaiseKeyDown(Keys.Down); // a row whose text and documentation are both cut
+    var graphics = new NullGraphics();
+    for (var i = 0; i < 3; ++i)
+      popup.RaisePaint(graphics);
+
+    var before = GC.GetAllocatedBytesForCurrentThread();
+    for (var i = 0; i < 100; ++i)
+      popup.RaisePaint(graphics);
+
+    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
   }
 }
