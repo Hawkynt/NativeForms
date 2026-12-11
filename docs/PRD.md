@@ -996,6 +996,11 @@ strategy (may differ per platform; note exceptions inline).
         = folded text, click unfolds) and keep the real line numbers; caret, scrolling and hit testing work
         on visible rows; Ctrl+M,M / Ctrl+M,O / Ctrl+M,L; editing inside a fold expands it, destroying its
         start removes it; folded state survives provider updates
+  - [x] Multiple carets and rectangular selection (#194): `Carets`/`SetCarets`/`AddCaret`/`CollapseCarets`,
+        Ctrl+click, Ctrl+Alt+Up/Down, Alt+drag and Alt+Shift+arrows (`SelectRectangle`) with virtual space
+        padded on typing; typing, Enter, Tab, Backspace, Delete, cut, copy and paste at every caret as one
+        undo step that restores the carets; one pasted line per caret when the counts match; carets and
+        overlapping selections merge; `ApplyEdits` batches replacements into one change and undo step
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls

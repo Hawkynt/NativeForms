@@ -62,6 +62,7 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `CanUndo` | `bool` | `false` | Whether there is an edit to undo. |
 | `CaretBounds` | `Rectangle` | — | The caret as a 1-px-wide, line-high rectangle in client coordinates; its bottom is where a popup goes. |
 | `CaretColumn` | `int` | `0` | The caret's zero-based column. |
+| `Carets` | `IReadOnlyList<CaretSelection>` | the caret | Every caret with its selection, the primary first. |
 | `CaretLine` | `int` | `0` | The caret's zero-based line. |
 | `CompletionSource` | `Func<CompletionRequest, CancellationToken, ValueTask<CompletionResult>>?` | `null` | Asynchronous completion; wins over both synchronous providers. A newer request cancels the older one's token; a result shows only while the text version and caret are those it was asked for. A provider that throws or is cancelled shows nothing. |
 | `CompletionTriggerCharacters` | `string` | empty | Characters that ask `CompletionSource` for a list when typed (e.g. `.`). |
@@ -94,14 +95,17 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 
 | Name | Description |
 |---|---|
+| `AddCaret(int offset)` / `AddSelection(CaretSelection)` | Adds a caret (it becomes the primary); the others stay. |
 | `AddGutterMarker(int line, GutterMarkerKind)` / `AddGutterMarker(GutterMarker)` | Adds a glyph beside a line (clamped); it stays with that line's text. |
 | `AddMarker(int start, int length, TextMarkerKind = Squiggle)` / `AddMarker(TextMarker)` | Adds a marker (clamped to the document) that follows edits. |
+| `ApplyEdits(IReadOnlyList<TextEdit>)` | Applies non-overlapping replacements (offsets in the text before the batch) as one edit, one `TextChanged` and one undo step. |
 | `ClearGutterMarkers()` / `ClearMarkers()` | Removes every gutter / text marker. |
+| `CollapseCarets()` | Drops every caret but the primary — Escape. |
 | `CollapseToDefinitions()` | Folds the definition sections (method and type bodies) and unfolds the rest — Ctrl+M,O. |
 | `FoldAll()` / `UnfoldAll()` | Folds / unfolds every section. |
 | `ClearUndo()` | Forgets the undo and redo history. |
-| `Copy()` | Copies the selection to the clipboard; no-op without a selection. |
-| `Cut()` | Moves the selection to the clipboard; no-op without a selection. |
+| `Copy()` | Copies the selection to the clipboard; no-op without a selection. With several carets their selections are copied one per line. |
+| `Cut()` | Moves the selection to the clipboard; no-op without a selection. With several carets, as `Copy` then deletes them. |
 | `GetFirstCharIndexFromLine(int)` | Offset of a line's first character, or `-1` for a line that does not exist. |
 | `GetCharIndexFromPosition(Point)` | The offset of the character boundary nearest a client point. |
 | `GetFoldingAt(int line)` | The outermost folding section starting on a line, or `null`. |
@@ -109,7 +113,7 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `GetMarkersAt(int offset)` | The markers containing an offset (start ≤ offset ≤ end), in start order. |
 | `GetLineFromCharIndex(int)` | The line holding an offset, clamped to the document. |
 | `GetPositionFromCharIndex(int)` | Client-coordinate top-left of an offset's character cell, after the gutter and the scroll (negative Y above the view). |
-| `Paste()` | Replaces the selection with the clipboard text (line breaks normalized); no-op when the clipboard holds no text. |
+| `Paste()` | Replaces the selection with the clipboard text (line breaks normalized); no-op when the clipboard holds no text. With several carets, a text of as many lines as carets gives each its own line. |
 | `HideToolTip()` | Closes the hover tooltip. |
 | `RemoveGutterMarker(GutterMarker)` / `RemoveGutterMarkers(Predicate)` | Removes one / every matching gutter marker. |
 | `RemoveMarker(TextMarker)` / `RemoveMarkers(Predicate)` | Removes one / every matching marker; the predicate form returns the count. |
@@ -119,6 +123,8 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `ScrollToCaret()` | Scrolls the caret's line into view. |
 | `Select(int start, int length)` | Selects a run of characters, both arguments clamped to the document; the caret moves to its end. Does not scroll. |
 | `SelectAll()` | Selects the whole document. |
+| `SelectRectangle(int anchorLine, int anchorColumn, int caretLine, int caretColumn)` | A rectangular selection: one caret per line, columns may lie past a line's end (virtual space). |
+| `SetCarets(IReadOnlyList<CaretSelection>)` | Replaces every caret; the first is the primary. Overlapping ones merge. |
 | `ShowToolTip(string)` | Shows a tooltip under the resting pointer (else under the caret) — call it from `MouseHoverOffset`. Closes when the pointer moves on, leaves, clicks or a key is pressed. |
 | `ShowCompletion()` | Opens or refilters the completion list for the identifier before the caret. |
 | `Undo()` | Reverts the last edit and restores the selection it replaced; no-op when there is nothing to undo. |
@@ -170,6 +176,25 @@ under the header.
   `...`). A block is a definition when its header is not a statement (`if`, `for`, `=`, `=>`, …) and it
   holds no other definition — method bodies, not the types around them.
 
+### Multiple carets and rectangular selection
+
+`Carets` lists every caret as a `CaretSelection(Anchor, Caret, AnchorVirtual, CaretVirtual)`, the
+primary first; `SelectionStart`, `CaretLine` and scrolling follow the primary.
+
+- **Making carets.** Ctrl+click adds one; Ctrl+Alt+Up/Down adds one above the topmost / below the
+  bottommost caret at its column. Alt+drag or Alt+Shift+arrows select a rectangle: one caret per line,
+  each selecting the rectangle's columns. A plain click, `Select`, `SelectAll`, setting `Text`, Undo/Redo
+  of a single edit or Escape return to one caret.
+- **Editing.** Typing, Enter (with each line's indent), Tab, Backspace, Delete, cut and paste act at
+  every caret, and a command is one undo step that restores every caret. Carets that end up on the same
+  spot, or selections that overlap, merge.
+- **Virtual space.** A rectangle reaching past a short line's end selects virtual columns there
+  (`AnchorVirtual`/`CaretVirtual`, painted as selection); typing or pasting pads the line with spaces
+  first, Backspace in virtual space only moves the caret back.
+- **Paste.** A clipboard text with as many lines as there are carets goes one line per caret (a trailing
+  line break does not count); any other text goes whole to every caret. Copy joins the selections with
+  line breaks, so copy and paste between two rectangles of the same height round-trips.
+
 ### `TextSegment` and `TextSegmentCollection<T>`
 
 `Hawkynt.NativeForms.Text.TextSegment` is the offset-tracking range markers are built on; a
@@ -218,7 +243,7 @@ One completion entry. `new CodeCompletionItem(text)` or `new CodeCompletionItem(
 - **Offsets** (`SelectionStart`, `Select`, `GetFirstCharIndexFromLine`) index into `Text`, so a line break counts as one character.
 - **Undo history**: every edit (typing, Enter, Backspace/Delete, cut, paste, `SelectedText`, an accepted completion) is one step; consecutive typed characters merge into one until the caret moves. Setting `Text` clears the history. The history is unbounded.
 - Editing keys: arrows/Home/End/PageUp/PageDown (with Shift to extend the selection), Ctrl+A, Ctrl+C/Ctrl+Insert (copy), Ctrl+X/Shift+Delete (cut), Ctrl+V/Shift+Insert (paste), Ctrl+Z (undo), Ctrl+Y/Ctrl+Shift+Z (redo), Enter (splits and copies the leading indent), Tab (inserts spaces), Backspace and Delete (merging lines at the boundaries).
-- **Tab and Enter are claimed via `IsInputKey`**, so the form's dialog-key chain does not steal Tab for focus navigation or Enter for the accept button.
+- **Tab and Enter are claimed via `IsInputKey`** (and Escape while there are several carets), so the form's dialog-key chain does not steal Tab for focus navigation or Enter for the accept button.
 - **Driving an own popup** (rich completion, parameter info) while the editor keeps focus: handle `KeyDown` and set `Handled` for the keys the popup takes (Up/Down/Enter/Tab); claim Escape — which the form would send to its `CancelButton` — with `PreviewKeyDown` and `IsInputKey = true`, then handle it in `KeyDown` too.
 - The caret, selection and coloured spans are positioned by **measured** substring widths, not a monospace estimate, so they stay aligned under a proportional font.
 - The completion list is a grabbing popup whose keys are routed back into the editor; Enter or Tab accepts, Escape closes, and typing keeps filtering. It shows at most 8 rows.
