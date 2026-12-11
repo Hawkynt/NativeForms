@@ -614,6 +614,46 @@ control inside one, moves it there with `DesignDocument.SetParent`. That edit mo
 parent's block. A control cannot go into itself or a descendant, and a tray component cannot be
 reparented.
 
+## The Roslyn workspace
+
+The code view's language services (highlighting, completion, diagnostics, navigation and refactorings, epic
+#282) work on a semantic model of the designed project, `DesignWorkspace` (#205):
+
+```csharp
+using var workspace = await DesignWorkspace.LoadAsync("App/App.csproj");
+Console.WriteLine(workspace.Status);          // "App.csproj loaded with MSBuild 10.0.114 (.NET Core SDK) in 1.8 s."
+
+workspace.Changed += (_, e) => view.BeginInvoke(() => Refresh(e.Files));   // raised on a pool thread
+workspace.UpdateText("App/MyForm.cs", editor.Text);                         // on every edit, never saved
+
+var snapshot = await workspace.GetSnapshotAsync("App/MyForm.cs");
+var symbol = snapshot!.SemanticModel.GetSymbolInfo(node).Symbol;
+```
+
+- **MSBuild first.** `MSBuildLocator` finds Visual Studio's or the .NET SDK's MSBuild, and Roslyn's build
+  host evaluates the project out of process. References, package references, analyzers, source generators
+  (the toolkit's own catalog and bindable generators among them) and compiler settings are the build's.
+  Only the project and the projects it references are loaded, never the rest of a solution. The project has
+  to be restored (`dotnet restore`), as for any IDE.
+- **Ad hoc without MSBuild.** Without an SDK, or when the evaluation fails, the workspace assembles the
+  project itself: the `.cs` files below the project folder (skipping `bin`, `obj` and nested projects),
+  the platform's reference assemblies, the compile assets and C# analyzers of the restored packages
+  (`obj/project.assets.json`) and the toolkit. `IsReducedAccuracy` is set and `Status` says why and that
+  some symbols may not resolve: conditions, imports and custom targets are not evaluated. A folder with no
+  project loads the same way.
+- **Unsaved text.** `UpdateText` pushes an open document's whole text on every edit and bumps `Version`;
+  a `.cs` file the project does not have yet (a new `MyForm.cs`) is added. `Revert` drops the edit. The
+  workspace never writes a file; saving stays the designer's.
+- **Background compilation.** Each edit cancels the pending compilation and starts one after `Debounce`
+  (250 ms). When it finishes, `Changed` reports the version and the files edited since the last one.
+  Snapshots are computed on demand and always reflect the latest text; `WhenIdleAsync` waits for the
+  pending compilation.
+
+Roslyn's MEF host composes its services by reflection over Roslyn's own assemblies. That happens inside the
+designer tool only. The no-reflection rule covers Core, the backends and apps, none of which reference
+`NativeForms.Design`, and our own code stays reflection-free. The MSBuild packages are compile-time only:
+the SDK's MSBuild is the one that runs.
+
 ## Not yet
 
 The surface shows a control whose file sets no `Size` and whose type has no default size (a hand-written

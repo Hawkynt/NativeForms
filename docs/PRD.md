@@ -2253,3 +2253,20 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] The item template as the NuGet template package `Hawkynt.NativeForms.Templates` (tested through the
       real `dotnet new` in a private hive).
 - [x] A CI smoke run of the app on a real display: `--smoke` under Xvfb.
+
+### 17.6 Code view language services (`NativeForms.Design/CodeIntel`, epic #282)
+
+Roslyn on the tool side only. Its MEF host composes its services by reflection inside the designer; the
+no-reflection rule (§2) covers Core, backends and apps, which never reference `NativeForms.Design`.
+
+- [x] `DesignWorkspace` (#205): the designed project loaded with MSBuild (`MSBuildLocator`, Roslyn's
+      out-of-process build host), so package references, analyzers and source generators (the toolkit's
+      own) are the compiler's; only the project and the projects it references are loaded.
+- [x] Ad-hoc fallback without an SDK or when MSBuild fails: the folder's sources, platform and restored
+      package reference assemblies and package analyzers, the toolkit; `Status` explains the reduced
+      accuracy.
+- [x] Open documents pushed as unsaved text on every edit (versioned; new files are added, `Revert`
+      drops the edit), never written to disk; a debounced, cancellable background compilation raises
+      `Changed`; consumers take `DesignSnapshot`s (document, text, semantic model).
+- [x] A 200-file project loads and compiles under 5 s on the CI runners (fixture projects in
+      `NativeForms.Design.Tests`).
