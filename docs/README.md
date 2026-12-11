@@ -74,6 +74,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `FlowLayoutPanel` | owner-drawn layout | [flowlayoutpanel.md](controls/flowlayoutpanel.md) |
 | `FolderPicker` | owner-drawn + hosted editor | [folderpicker.md](controls/folderpicker.md) |
 | `Form` (incl. modal + window management) | native | [form.md](controls/form.md) |
+| `GraphView` (node/port/edge diagram) | owner-drawn | [graphview.md](controls/graphview.md) |
 | `GridPicker` (Office table-size chooser) | owner-drawn | [gridpicker.md](controls/gridpicker.md) |
 | `GroupBox` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [groupbox.md](controls/groupbox.md) |
 | `HScrollBar` / `VScrollBar` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [scrollbar.md](controls/scrollbar.md) |
