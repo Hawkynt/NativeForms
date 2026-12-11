@@ -893,6 +893,16 @@ strategy (may differ per platform; note exceptions inline).
       `ITextBoxPeer.KeyDown`, which claims Enter back from the hosted editor before the editor sees it,
       so the key commits the search rather than reaching the form's `AcceptButton`
 - [x] Badge/overlay support on `ImageList` images (`AddBadged`: integer alpha-over composition, corner anchoring)
+- [x] `CulturePicker` (owner + popup, #188) — every culture from `CultureInfo.GetCultures` (neutral and
+      specific; `CultureTypes`, the `Cultures` filter delegate or an explicit `AvailableCultures` list),
+      each row with flag, English name, native name, code and an RTL badge on right-to-left languages,
+      a globe for a neutral culture; type-ahead search across all three names; `SelectedCulture` +
+      `SelectedCultureChanged`; `MultiSelect` with check boxes, `CheckedCultures` + `CheckedCulturesChanged`.
+      Under `InvariantGlobalization` the list degrades to code-only entries instead of throwing. Pinned by
+      `CulturePickerTests`
+- [x] Optional asset package `Hawkynt.NativeForms.Flags` — flag-icons (MIT) SVG flags rasterized once to
+      square 16/24/32 px PNGs (271 regions) with the licence shipped alongside; `FlagImages.CreateImageList()`
+      keys them by region and attaches 24/32 px as the 150 %/200 % variants (#188)
 - [x] `FilePicker` / `FolderPicker` (owner-drawn shell + hosted native TextBox) — shared `PathPickerBase`
       over the existing common dialogs: `SelectedPath`, `PathChanged`, `ReadOnlyText`, `PlaceholderText`,
       `PerformBrowse()`, and a `PathExists` evaluated only at commit points (Enter via
@@ -1492,6 +1502,7 @@ same commit. `—` = not applicable.
 | `MaskedTextBox`                                                                  | ✔     | ✔    | [controls/maskedtextbox.md](controls/maskedtextbox.md)                                               |
 | `RichTextBox` (+ RTF subset)                                                     | ✔     | ✔    | [controls/richtextbox.md](controls/richtextbox.md)                                                   |
 | `SearchBox`                                                                      | ✔     | ✔    | [controls/searchbox.md](controls/searchbox.md)                                                       |
+| `CulturePicker` (flags, search, RTL badge, multi-select) + `Flags` package        | ✔     | ✔    | [controls/culturepicker.md](controls/culturepicker.md)                                               |
 | `FilePicker` / `FolderPicker`                                                    | ✔     | ✔    | [controls/filepicker.md](controls/filepicker.md) · [folderpicker.md](controls/folderpicker.md)       |
 | `IconLabel` (image **and** text)                                                 | ✔     | ✔    | [controls/iconlabel.md](controls/iconlabel.md)                                                       |
 | `CheckBox` / `RadioButton` (images)                                              | ✔     | ✔    | [controls/checkbox.md](controls/checkbox.md) · [radiobutton.md](controls/radiobutton.md)             |

@@ -155,7 +155,7 @@ Families are listed alphabetically, and so are the controls inside each one.
 | Diagrams | [`GraphView`](docs/controls/graphview.md) (nodes, typed ports, edges drawn by drag, groups, zoom/pan, minimap, path highlighting, pluggable layout) |
 | Editors & inspectors | [`CodeTextBox`](docs/controls/codetextbox.md) (gutter, tokenizer, completion list with kind glyphs, details and documentation) · [`PropertyGrid`](docs/controls/propertygrid.md) (typed rows, attribute-driven via source generator) · [`Ruler`](docs/controls/ruler.md) (units, zoom, guides) |
 | Labels & media | [`IconLabel`](docs/controls/iconlabel.md) (image **and** text) · [`ImageList`](docs/controls/imagelist.md) (icons + badges) · [`Label`](docs/controls/label.md) · [`PictureBox`](docs/controls/picturebox.md) · [`WebView`](docs/controls/webview.md) (WebView2 / WebKitGTK / WKWebView, script execution, print, zoom; placeholder without an engine) |
-| Lists & trees | [`CheckedListBox`](docs/controls/checkedlistbox.md) · [`ComboBox`](docs/controls/combobox.md) · [`ListBox`](docs/controls/listbox.md) · [`ListView`](docs/controls/listview.md) (5 views, groups, virtual mode) · [`TreeListView`](docs/controls/treelistview.md) · [`TreeView`](docs/controls/treeview.md) |
+| Lists & trees | [`CheckedListBox`](docs/controls/checkedlistbox.md) · [`ComboBox`](docs/controls/combobox.md) · [`CulturePicker`](docs/controls/culturepicker.md) (languages with flags, search, RTL badge) · [`ListBox`](docs/controls/listbox.md) · [`ListView`](docs/controls/listview.md) (5 views, groups, virtual mode) · [`TreeListView`](docs/controls/treelistview.md) · [`TreeView`](docs/controls/treeview.md) |
 | Menus, toolbars, status | [`Breadcrumb`](docs/controls/breadcrumb.md) (Explorer navigation bar) · [`ContextMenuStrip`](docs/controls/contextmenustrip.md) · [`MenuButton`](docs/controls/menubutton.md) (hamburger) · [`MenuStrip`](docs/controls/menustrip.md) · [`NotifyIcon`](docs/controls/notifyicon.md) · [`StatusStrip`](docs/controls/statusstrip.md) · [`ToolStrip`](docs/controls/toolstrip.md) · [`ToolTip`](docs/controls/tooltip.md) |
 | Non-visual | [`Application` & backends](docs/controls/application.md) · [`Control` base class](docs/controls/control.md) · [`Timer`](docs/controls/timer.md) |
 | Paths | [`FilePicker`](docs/controls/filepicker.md) (open/save, filters, multi-select) · [`FolderPicker`](docs/controls/folderpicker.md) |
@@ -215,6 +215,7 @@ Hawkynt.NativeForms                     Core: controls, layout, events, data-bin
 Hawkynt.NativeForms.Backends.Windows    Win32   via [LibraryImport]   — shipping
 Hawkynt.NativeForms.Backends.Gtk        GTK 3   via [LibraryImport]   — shipping
 Hawkynt.NativeForms.Backends.MacOS      Cocoa   via objc_msgSend      — under construction
+Hawkynt.NativeForms.Flags               optional asset package: country/region flag PNGs (16/24/32 px)
 Hawkynt.NativeForms.Designer            the designer app, dotnet tool `nativeforms-designer` (Roslyn, tool side)
 Hawkynt.NativeForms.Templates           the `dotnet new nativeforms-form` item template
 ```

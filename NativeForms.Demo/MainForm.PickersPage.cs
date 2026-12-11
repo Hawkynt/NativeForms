@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.Flags;
 
 namespace Hawkynt.NativeForms.Demo;
 
@@ -142,6 +143,23 @@ internal sealed partial class MainForm {
         Caption("IconLabel (image and text together)", 340, 12),
         iconBefore, iconAfter, iconAbove, iconCentered, iconAuto, iconDisabled);
 
+    // --- Column 2, below: languages ----------------------------------------------------------
+
+    // Flags come from the optional Hawkynt.NativeForms.Flags package. The demo runs with invariant
+    // globalization, so the runtime has no culture names and the pickers list codes only.
+    var flags = FlagImages.CreateImageList();
+    var culturePicker = new CulturePicker { Bounds = new(340, 284, 300, 26), Flags = flags, Cultures = c => !c.IsNeutral };
+    culturePicker.SelectCulture("de-DE");
+    culturePicker.SelectedCultureChanged += (_, _) => this.SetStatus($"CulturePicker: {culturePicker.SelectedCulture?.Name ?? "nothing"} chosen.");
+    var cultureMulti = new CulturePicker { Bounds = new(340, 340, 300, 26), Flags = flags, MultiSelect = true, PlaceholderText = "Add languages" };
+    cultureMulti.CheckedCulturesChanged += (_, _) => this.SetStatus($"CulturePicker: {cultureMulti.CheckedCultures.Count} language(s) checked.");
+
+    page.Controls.AddRange(
+        Caption("CulturePicker (flags, type to search)", 340, 260),
+        culturePicker,
+        Caption("CulturePicker (multi-select)", 340, 316),
+        cultureMulti);
+
     // --- Column 3: drive tiles ---------------------------------------------------------------
 
     var systemDrive = new ProgressTile {
@@ -245,6 +263,8 @@ internal sealed partial class MainForm {
 
     this.Publish("pickers.page", page);
     this.Publish("pickers.breadcrumb", breadcrumb);
+    this.Publish("pickers.culture", culturePicker);
+    this.Publish("pickers.cultureMulti", cultureMulti);
     this.Publish("pickers.open", openPicker);
     this.Publish("pickers.save", savePicker);
     this.Publish("pickers.multi", multiPicker);

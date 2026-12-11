@@ -65,6 +65,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `ComboBox` | native or owner-drawn + popup — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [combobox.md](controls/combobox.md) |
 | `ContextMenuStrip` | owner-drawn (popup engine) | [contextmenustrip.md](controls/contextmenustrip.md) |
 | `Control` (base class) | — | [control.md](controls/control.md) |
+| `CulturePicker` | owner-drawn + popup | [culturepicker.md](controls/culturepicker.md) |
 | `DataGridView` | owner-drawn | [datagridview.md](controls/datagridview.md) |
 | `DateTimePicker` | owner-drawn + popup calendar | [datetimepicker.md](controls/datetimepicker.md) |
 | `DockPanel` / `DockContent` | owner-drawn + windows | [dockpanel.md](controls/dockpanel.md) |
