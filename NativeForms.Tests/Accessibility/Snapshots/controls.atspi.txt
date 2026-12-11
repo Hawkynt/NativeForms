@@ -20,7 +20,7 @@ frame "a11y CheckBox native"
 frame "a11y CheckBox painted checked"
   panel
     panel
-      check box "Remember me" [focusable]
+      check box "Remember me" [checked, focusable]
 
 ## ComboBox
 frame "a11y ComboBox"
@@ -33,6 +33,21 @@ frame "a11y DataGridView 3x3"
   panel
     panel
       table "Grid" [focusable]
+        table column header "A"
+        table column header "B"
+        table column header "C"
+        table row "Row 1" [focusable, selectable]
+          table cell "a1" [focusable, selectable]
+          table cell "b1" [focusable, selectable]
+          table cell "c1" [focusable, selectable]
+        table row "Row 2" [focusable, selectable]
+          table cell "a2" [focusable, selectable]
+          table cell "b2" [focusable, selectable]
+          table cell "c2" [focusable, selectable]
+        table row "Row 3" [focusable, selectable]
+          table cell "a3" [focusable, selectable]
+          table cell "b3" [focusable, selectable]
+          table cell "c3" [focusable, selectable]
 
 ## GroupBox
 frame "a11y GroupBox"
@@ -70,6 +85,8 @@ frame "a11y ListView"
   panel
     panel
       list "Files" [focusable]
+        list item "readme.md" [focusable, selectable]
+        list item "build.sh" [focusable, selectable]
 
 ## ProgressBar
 frame "a11y ProgressBar"
@@ -107,4 +124,8 @@ frame "a11y TreeView"
   panel
     panel
       tree "Folders" [focusable]
+        tree item "Root" [expandable, expanded, focusable, selectable]
+          tree item "Child one" [focusable, selectable]
+          tree item "Child two" [focusable, selectable]
+        tree item "Second" [focusable, selectable]
 
