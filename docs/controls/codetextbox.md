@@ -384,7 +384,7 @@ requests. The synchronous `Tokenizer`, `StatefulTokenizer`, `CompletionProvider`
 
 ### `CodeToken`
 
-A span within a single line: `Start`, `Length` and either a `CodeTokenKind` of `Comment`, `Keyword`, `Number`, `Plain`, `String` or `Type`, each mapped to a colour, or — via `new CodeToken(start, length, color)` — an explicit `Color` for any further token class (operators, parameters, functions, …). `Color.Empty` draws the span as plain text.
+A span within a single line: `Start`, `Length` and either a `CodeTokenKind` of `Comment`, `Keyword`, `Number`, `Plain`, `String` or `Type`, each mapped to a colour, or — via `new CodeToken(start, length, color)` — an explicit `Color` for any further token class (operators, parameters, functions, …). `Color.Empty` draws the span as plain text. `new CodeToken(start, length, kind, color)` gives both: drawn in the colour, while bracket matching, folding and the minimap still treat a `String` or `Comment` span as one, for a highlighter with its own palette.
 
 ### `CodeCompletionItem`
 

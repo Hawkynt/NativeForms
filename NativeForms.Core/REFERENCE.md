@@ -1054,9 +1054,10 @@ A coloured span within a single line, produced by a `Tokenizer`: characters `[St
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `CodeToken` | `CodeToken(int start, int length, CodeTokenKind kind)` | A span coloured by its syntactic class. |
+| `CodeToken` | `CodeToken(int start, int length, CodeTokenKind kind, Color color)` | A span of a syntactic class in an explicit colour: drawn in `color`, while bracket matching, folding and the minimap still know a `String` or `Comment` as such — for a highlighter with its own palette. |
 | `CodeToken` | `CodeToken(int start, int length, Color color)` | A span in an explicit colour — for token classes beyond `CodeTokenKind` (operators, parameters, functions, …). `Empty` draws it as plain text. |
 | `Color` | `Color Color { get; }` | The explicit colour, or `Empty` to use `Kind`'s. |
-| `Kind` | `CodeTokenKind Kind { get; }` | The span's syntactic class; `Plain` for an explicitly coloured span. |
+| `Kind` | `CodeTokenKind Kind { get; }` | The span's syntactic class; `Plain` for a span given only a colour. |
 | `Length` | `int Length { get; }` | The span length in characters. |
 | `Start` | `int Start { get; }` | The zero-based character offset of the span within its line. |
 

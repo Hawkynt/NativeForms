@@ -655,6 +655,33 @@ designer tool only. The no-reflection rule covers Core, the backends and apps, n
 `NativeForms.Design`, and our own code stays reflection-free. The MSBuild packages are compile-time only:
 the SDK's MSBuild is the one that runs.
 
+## C# highlighting in the code view
+
+`DesignCodeServices.Attach(editor, workspace, "App/MyForm.cs")` wires a `CodeTextBox` to the workspace's
+language services for one file (#206 onwards); disposing it unhooks the editor. The highlighting has two
+passes:
+
+- **Lexical, at once.** `CSharpLexicalTokenizer` is the editor's `StatefulTokenizer`. Roslyn's lexer colours one
+  line at a time: keywords and control keywords, literals, comments, documentation comments, directives and the
+  contextual keywords that are keywords in practice (`var`, `async`, `await`, …). The state handed from line to
+  line is the lexer mode left open: a `/* */` comment, a verbatim string, or a multi-line raw string with its
+  quote count. Editing the middle of a raw string therefore keeps every line of it a string. Lines are cached
+  by text and state, so a repaint does not lex them again. Re-colouring the visible lines after a keystroke in
+  a 5 000-line file takes well under a frame. Strings and comments keep their `CodeTokenKind`, so bracket
+  matching and folding still skip them.
+- **Semantic, in the background.** The editor's `SemanticRangesSource` asks Roslyn's `Classifier` for the visible
+  region of the document at the editor's version; the editor's text is pushed into the workspace first. It
+  keeps what only the semantic model knows: classes, structs, interfaces, enums, delegates and type parameters,
+  methods and extension methods, properties, events, fields, constants and enum members, locals, parameters,
+  labels, namespaces, contextual keywords and excluded code. `var x = new Button();` colours `Button` as a
+  class and `x` as a local.
+
+`CSharpColorScheme` maps each Roslyn classification (`ClassificationTypeNames`) to a colour. It has a light and
+a dark palette after Visual Studio's, and `CSharpColorScheme.For(editor.BackColor)` picks one. A classification
+without a colour falls back to its family (XML documentation parts, regex and JSON inside strings, records,
+overloaded operators), else to `Text`. Override a colour with `scheme[ClassificationTypeNames.LocalName] = …`,
+then assign the scheme to `DesignCodeServices.Scheme` again to recolour.
+
 ## The command layer
 
 Every designer operation is a named command with a JSON schema for its arguments and its result. The
@@ -717,6 +744,9 @@ because there is no font engine. `DesignerCommands.BitmapFactory` picks another 
 as the designer app wires them. Tool servers, scripts and tests drive it.
 
 ## Not yet
+
+The language services are not in the designer app yet: they attach to the code view of #204. Static
+symbols are not drawn bold, because `CodeToken` carries a colour and no font style.
 
 The surface shows a control whose file sets no `Size` and whose type has no default size (a hand-written
 `Button`, a `CheckBox`) as 0×0; files the designer writes always set it.
