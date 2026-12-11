@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms`
 
-[`AccessibleRole`](#accessiblerole) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AutoCompleteMode`](#autocompletemode) · [`AutoScaleMode`](#autoscalemode) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Button`](#button) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnStyle`](#columnstyle) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlCollection`](#controlcollection) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`HScrollBar`](#hscrollbar) · [`IBindableMembers`](#ibindablemembers) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarSeverity`](#infobarseverity) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`ListBox`](#listbox) · [`ListView`](#listview) · [`ListViewGroup`](#listviewgroup) · [`ListViewItem`](#listviewitem) · [`ListViewView`](#listviewview) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxIcon`](#messageboxicon) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`ScrollBar`](#scrollbar) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`SearchBox`](#searchbox) · [`SegmentedControl`](#segmentedcontrol) · [`SelectionMode`](#selectionmode) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`TabAlignment`](#tabalignment) · [`TabControl`](#tabcontrol) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolTip`](#tooltip) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`UpDownBase`](#updownbase) · [`VScrollBar`](#vscrollbar) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
+[`AccessibleRole`](#accessiblerole) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AutoCompleteMode`](#autocompletemode) · [`AutoScaleMode`](#autoscalemode) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Button`](#button) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnStyle`](#columnstyle) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlCollection`](#controlcollection) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`HScrollBar`](#hscrollbar) · [`IBindableMembers`](#ibindablemembers) · [`IGraphLayout`](#igraphlayout) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarSeverity`](#infobarseverity) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`ListBox`](#listbox) · [`ListView`](#listview) · [`ListViewGroup`](#listviewgroup) · [`ListViewItem`](#listviewitem) · [`ListViewView`](#listviewview) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxIcon`](#messageboxicon) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`ScrollBar`](#scrollbar) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`SearchBox`](#searchbox) · [`SegmentedControl`](#segmentedcontrol) · [`SelectionMode`](#selectionmode) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`TabAlignment`](#tabalignment) · [`TabControl`](#tabcontrol) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolTip`](#tooltip) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`UpDownBase`](#updownbase) · [`VScrollBar`](#vscrollbar) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
 
 #### `AccessibleRole`
 
@@ -2006,6 +2006,410 @@ Whether a `Form` is shown normally, minimized or maximized. Two-way: assigning `
 | `Minimized` | `1` | The window is minimized (iconified). |
 | `Maximized` | `2` | The window fills the screen's working area. |
 
+#### `GraphArrowheads`
+
+Which ends of a `GraphEdge` carry an arrowhead.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | No arrowhead. |
+| `Target` | `1` | An arrowhead where the edge ends (the default). |
+| `Source` | `2` | An arrowhead where the edge starts. |
+| `Both` | `3` | Arrowheads at both ends. |
+
+#### `GraphEdge`
+
+A directed connection of a `GraphView`: from an output port to an input port, or from node to node when the graph has no ports (a call or dependency graph).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphEdge` | `GraphEdge(GraphNode source, GraphNode target)` | Creates an edge from node to node. |
+| `GraphEdge` | `GraphEdge(GraphPort source, GraphPort target)` | Creates an edge from an output port to an input port. |
+| `Arrowheads` | `GraphArrowheads Arrowheads { get; set; }` | Which ends carry an arrowhead. Defaults to `Target`. |
+| `Color` | `Color Color { get; set; }` | The stroke colour; `Empty` (the default) uses the theme's text colour. |
+| `IsHighlighted` | `bool IsHighlighted { get; }` | Whether the edge is part of the path set by `HighlightPath`. |
+| `Label` | `string Label { get; set; }` | Text drawn at the middle of the edge, or `null`. |
+| `LineStyle` | `DashStyle LineStyle { get; set; }` | The stroke pattern: `Solid`, `Dash` or `Dot`. |
+| `Route` | `PointF[] Route { get; set; }` | The bend points between the two ends, in graph units, as a layout routed them; `null` or empty draws the edge directly between its ends. Dragging either end node clears it. |
+| `Selected` | `bool Selected { get; set; }` | Whether the edge is selected. Setting it on an edge in a view raises `SelectionChanged`. |
+| `SourcePort` | `GraphPort SourcePort { get; }` | The output port the edge starts at, or `null` for a node-to-node edge. |
+| `Source` | `GraphNode Source { get; }` | The node the edge starts at. |
+| `Tag` | `object Tag { get; set; }` | Arbitrary caller data. |
+| `TargetPort` | `GraphPort TargetPort { get; }` | The input port the edge ends at, or `null` for a node-to-node edge. |
+| `Target` | `GraphNode Target { get; }` | The node the edge ends at. |
+| `ToolTipText` | `string ToolTipText { get; set; }` | The hover tip, or `null` for none. |
+| `View` | `GraphView View { get; }` | The view this edge belongs to, or `null` while detached. |
+| `Touches` | `bool Touches(GraphNode node)` | Whether the edge touches `node` at either end. |
+
+#### `GraphEdgeCollection`
+
+The edges of a `GraphView`.
+
+Implements `IEnumerable`, `IEnumerable<GraphEdge>`, `IReadOnlyCollection<GraphEdge>`, `IReadOnlyList<GraphEdge>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Count` | `int Count { get; }` | The number of edges. |
+| `Item` | `GraphEdge this[int index] { get; }` | The edge at the given index. |
+| `Add` | `GraphEdge Add(GraphEdge edge)` | Adds an edge whose ends are nodes of this view and returns it. |
+| `Add` | `GraphEdge Add(GraphNode source, GraphNode target)` | Connects two nodes and returns the new edge. |
+| `Add` | `GraphEdge Add(GraphPort source, GraphPort target)` | Connects an output port to an input port and returns the new edge. |
+| `Clear` | `void Clear()` | Removes every edge. |
+| `Contains` | `bool Contains(GraphEdge edge)` | Whether the edge is in this collection. |
+| `Contains` | `bool Contains(GraphPort source, GraphPort target)` | Whether an edge already joins exactly these two ports. |
+| `CountAttachedTo` | `int CountAttachedTo(GraphPort port)` | The number of edges attached to the port. |
+| `GetEnumerator` | `Enumerator<GraphEdge> GetEnumerator()` |  |
+| `IndexOf` | `int IndexOf(GraphEdge edge)` | The index of the edge, or -1. |
+| `Remove` | `bool Remove(GraphEdge edge)` | Removes an edge. |
+
+#### `GraphEdgeCreatingEventArgs`
+
+Raised before a `GraphView` adds an edge the user drew from port to port. Set `Cancel` to refuse it; edit `Edge` (label, style) to shape it.
+
+Inherits `CancelEventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphEdgeCreatingEventArgs` | `GraphEdgeCreatingEventArgs(GraphEdge edge)` | Raised before a `GraphView` adds an edge the user drew from port to port. Set `Cancel` to refuse it; edit `Edge` (label, style) to shape it. |
+| `Edge` | `GraphEdge Edge { get; }` | The edge about to be added, not yet in `Edges`. |
+| `Source` | `GraphPort Source { get; }` | The output port the edge starts at. |
+| `Target` | `GraphPort Target { get; }` | The input port the edge ends at. |
+
+#### `GraphEdgeEventArgs`
+
+Identifies the edge a `GraphView` event is about.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphEdgeEventArgs` | `GraphEdgeEventArgs(GraphEdge edge)` | Identifies the edge a `GraphView` event is about. |
+| `Edge` | `GraphEdge Edge { get; }` | The edge. |
+
+#### `GraphEdgeRouting`
+
+How a `GraphView` draws edges that carry no layout `Route`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Spline` | `0` | A smooth cubic curve leaving and entering along the port sides (the default). |
+| `Orthogonal` | `1` | Horizontal and vertical segments with a vertical jog half-way. |
+| `Straight` | `2` | A straight line. |
+
+#### `GraphEmptySpaceDrag`
+
+What a left-button drag that starts on empty space does in a `GraphView`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Pan` | `0` | Pans the view (the default); Shift or Ctrl held draws a selection band instead. |
+| `Select` | `1` | Draws a selection band; the middle button still pans. |
+
+#### `GraphGroup`
+
+A titled cluster of a `GraphView`: a frame drawn behind the nodes whose `Group` it is (and behind its child groups), which collapses into a single box — edges to its members then end at that box.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphGroup` | `GraphGroup(string id, string title = null)` | Creates a group. |
+| `Bounds` | `RectangleF Bounds { get; }` | The frame in graph units: around its members while expanded, the collapsed box otherwise. Empty while the group has no members or is detached. |
+| `Color` | `Color Color { get; set; }` | The frame's tint; `Empty` (the default) uses the theme accent. |
+| `Id` | `string Id { get; }` | A key the application chooses. |
+| `IsCollapsed` | `bool IsCollapsed { get; set; }` | Whether the group is shown as one box with its members hidden. |
+| `Parent` | `GraphGroup Parent { get; set; }` | The group this one is nested in, or `null`. |
+| `Tag` | `object Tag { get; set; }` | Arbitrary caller data. |
+| `Title` | `string Title { get; set; }` | The caption drawn in the frame's header. |
+| `View` | `GraphView View { get; }` | The view this group belongs to, or `null` while detached. |
+| `IsWithin` | `bool IsWithin(GraphGroup other)` | Whether this group is `other` or nested in it at any depth. |
+
+#### `GraphGroupCollection`
+
+The groups of a `GraphView`.
+
+Implements `IEnumerable`, `IEnumerable<GraphGroup>`, `IReadOnlyCollection<GraphGroup>`, `IReadOnlyList<GraphGroup>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Count` | `int Count { get; }` | The number of groups. |
+| `Item` | `GraphGroup this[int index] { get; }` | The group at the given index. |
+| `Add` | `GraphGroup Add(GraphGroup group)` | Adds a group and returns it. |
+| `Add` | `GraphGroup Add(string id, string title, GraphGroup parent = null)` | Creates a group, adds it and returns it. |
+| `Find` | `GraphGroup Find(string id)` | The first group with the given id, or `null`. |
+| `GetEnumerator` | `Enumerator<GraphGroup> GetEnumerator()` |  |
+| `Remove` | `bool Remove(GraphGroup group)` | Removes a group; its members and child groups move to its parent. |
+
+#### `GraphHitArea`
+
+Which part of a `GraphView` a point is over.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | Empty space. |
+| `Node` | `1` | A node's card. |
+| `Port` | `2` | A port dot. |
+| `Edge` | `3` | An edge. |
+| `Group` | `4` | A group's header or collapsed box. |
+| `Minimap` | `5` | The minimap overlay. |
+
+#### `GraphHitTestInfo`
+
+The answer of `HitTest`.
+
+Implements `IEquatable<GraphHitTestInfo>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphHitTestInfo` | `GraphHitTestInfo(GraphHitArea Area, GraphNode Node, GraphPort Port, GraphEdge Edge, GraphGroup Group)` | The answer of `HitTest`. |
+| `Area` | `GraphHitArea Area { get; init; }` |  |
+| `Edge` | `GraphEdge Edge { get; init; }` |  |
+| `Group` | `GraphGroup Group { get; init; }` |  |
+| `Node` | `GraphNode Node { get; init; }` |  |
+| `Nowhere` | `static GraphHitTestInfo Nowhere { get; }` | Nothing is under the point. |
+| `Port` | `GraphPort Port { get; init; }` |  |
+
+#### `GraphLayoutEdge`
+
+One directed edge handed to an `IGraphLayout`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `HasSourcePort` | `bool HasSourcePort { get; set; }` | Whether `SourceOffset` holds a port position. |
+| `HasTargetPort` | `bool HasTargetPort { get; set; }` | Whether `TargetOffset` holds a port position. |
+| `Route` | `PointF[] Route { get; set; }` | The bend points the layout routed the edge through (output), or `null`. |
+| `SourceOffset` | `PointF SourceOffset { get; set; }` | The source port's position relative to the source node's top-left corner. |
+| `Source` | `int Source { get; set; }` | The index of the source node in `Nodes`. |
+| `TargetOffset` | `PointF TargetOffset { get; set; }` | The target port's position relative to the target node's top-left corner. |
+| `Target` | `int Target { get; set; }` | The index of the target node in `Nodes`. |
+
+#### `GraphLayoutGraph`
+
+The graph an `IGraphLayout` arranges: three arrays of value types it edits in place.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphLayoutGraph` | `GraphLayoutGraph(GraphLayoutNode[] nodes, GraphLayoutEdge[] edges, GraphLayoutGroup[] groups = null)` | Creates the graph. |
+| `Edges` | `GraphLayoutEdge[] Edges { get; }` | The directed edges. |
+| `Groups` | `GraphLayoutGroup[] Groups { get; }` | The clusters. |
+| `Nodes` | `GraphLayoutNode[] Nodes { get; }` | The nodes. |
+
+#### `GraphLayoutGroup`
+
+One cluster handed to an `IGraphLayout`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Bounds` | `RectangleF Bounds { get; set; }` | The frame the layout reserved for the group (output), or empty. |
+| `Key` | `string Key { get; set; }` | A stable identity across calls (the view passes `Id`), or `null`. |
+| `Parent` | `int Parent { get; set; }` | The index of the enclosing group, or -1. |
+
+#### `GraphLayoutNode`
+
+One node handed to an `IGraphLayout`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Group` | `int Group { get; set; }` | The index of the node's group in `Groups`, or -1. |
+| `Key` | `string Key { get; set; }` | A stable identity across calls (the view passes `Id`), or `null`. |
+| `Position` | `PointF Position { get; set; }` | The node's top-left corner: where it is on entry, where the layout puts it on exit. |
+| `Size` | `SizeF Size { get; set; }` | The node's size in graph units (input). |
+
+#### `GraphNode`
+
+One box of a `GraphView`: a card with a header (icon, title, accent colour), a column of input ports on the left and output ports on the right, and optional body text below them. Positions and sizes are in graph units (logical pixels at 100 % zoom).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphNode` | `GraphNode(string id, string title = null)` | Creates a node. |
+| `Accent` | `Color Accent { get; set; }` | The header's accent colour; `Empty` (the default) uses the theme accent. |
+| `BodyText` | `string BodyText { get; set; }` | Text drawn below the ports, one line per `\n`, or `null`. |
+| `Bounds` | `RectangleF Bounds { get; }` | The node's rectangle in graph units. |
+| `Group` | `GraphGroup Group { get; set; }` | The group this node is drawn inside, or `null`. |
+| `Icon` | `IImage Icon { get; set; }` | The icon drawn at the left of the header, or `null`. |
+| `Id` | `string Id { get; }` | A key the application chooses, unique within its view by convention. |
+| `IsHighlighted` | `bool IsHighlighted { get; }` | Whether the node is part of the path set by `HighlightPath`. |
+| `IsVisible` | `bool IsVisible { get; }` | Whether the node is on screen: no group it sits in is collapsed. |
+| `Ports` | `GraphPortCollection Ports { get; }` | The node's input and output ports. |
+| `Position` | `PointF Position { get; set; }` | The top-left corner in graph units. |
+| `Selected` | `bool Selected { get; set; }` | Whether the node is selected. Setting it on a node in a view raises `SelectionChanged`. |
+| `Size` | `SizeF Size { get; set; }` | The size in graph units; `Empty` (the default) sizes the node from its header, port rows and body lines, `DefaultNodeWidth` wide. |
+| `Tag` | `object Tag { get; set; }` | Arbitrary caller data. |
+| `Title` | `string Title { get; set; }` | The header caption. |
+| `ToolTipText` | `string ToolTipText { get; set; }` | The hover tip, or `null` for none. |
+| `View` | `GraphView View { get; }` | The view this node belongs to, or `null` while detached. |
+| `GetPortLocation` | `PointF GetPortLocation(GraphPort port)` | The centre of a port's dot in graph units. |
+
+#### `GraphNodeCollection`
+
+The nodes of a `GraphView`, in paint order (later nodes are drawn on top).
+
+Implements `IEnumerable`, `IEnumerable<GraphNode>`, `IReadOnlyCollection<GraphNode>`, `IReadOnlyList<GraphNode>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Count` | `int Count { get; }` | The number of nodes. |
+| `Item` | `GraphNode this[int index] { get; }` | The node at the given index. |
+| `AddRange` | `void AddRange(params GraphNode[] nodes)` | Adds several nodes. |
+| `Add` | `GraphNode Add(GraphNode node)` | Adds a node and returns it. |
+| `Add` | `GraphNode Add(string id, string title, PointF position = null)` | Creates a node with the given id and title, adds it at `position` and returns it. |
+| `Clear` | `void Clear()` | Removes every node and every edge. |
+| `Contains` | `bool Contains(GraphNode node)` | Whether the node is in this collection. |
+| `Find` | `GraphNode Find(string id)` | The first node with the given `Id`, or `null`. |
+| `GetEnumerator` | `Enumerator<GraphNode> GetEnumerator()` |  |
+| `IndexOf` | `int IndexOf(GraphNode node)` | The index of the node, or -1. |
+| `Remove` | `bool Remove(GraphNode node)` | Removes a node together with every edge attached to it. |
+
+#### `GraphNodeEventArgs`
+
+Identifies the node a `GraphView` event is about.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphNodeEventArgs` | `GraphNodeEventArgs(GraphNode node)` | Identifies the node a `GraphView` event is about. |
+| `Node` | `GraphNode Node { get; }` | The node. |
+
+#### `GraphNodesMovedEventArgs`
+
+Raised after the user dragged nodes to a new place in a `GraphView`.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphNodesMovedEventArgs` | `GraphNodesMovedEventArgs(GraphNode[] nodes, SizeF offset)` | Raised after the user dragged nodes to a new place in a `GraphView`. |
+| `Nodes` | `IReadOnlyList<GraphNode> Nodes { get; }` | The nodes that moved. |
+| `Offset` | `SizeF Offset { get; }` | How far they moved, in graph units. |
+
+#### `GraphPort`
+
+A connection point on a `GraphNode`: a named input or output with a type tag that decides, together with `CanConnect`, which ports may be wired together.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphPort` | `GraphPort(string name, GraphPortDirection direction, string typeTag = null)` | Creates a port. |
+| `Direction` | `GraphPortDirection Direction { get; }` | Whether edges end (input) or start (output) here. |
+| `Multiplicity` | `GraphPortMultiplicity Multiplicity { get; set; }` | How many edges may meet here. Defaults to `Multiple`. |
+| `Name` | `string Name { get; set; }` | The caption drawn next to the port dot. |
+| `Node` | `GraphNode Node { get; }` | The node this port belongs to, or `null` while detached. |
+| `Tag` | `object Tag { get; set; }` | Arbitrary caller data. |
+| `ToolTipText` | `string ToolTipText { get; set; }` | The hover tip; when empty the tip shows the name and the type tag. |
+| `TypeTag` | `string TypeTag { get; set; }` | What flows through the port (a type name, a channel kind), or `null` for anything. The default connection rule only joins ports whose tags are equal or where either tag is `null`. |
+
+#### `GraphPortCollection`
+
+The ports of a `GraphNode`, inputs and outputs in the order they were added.
+
+Implements `IEnumerable`, `IEnumerable<GraphPort>`, `IReadOnlyCollection<GraphPort>`, `IReadOnlyList<GraphPort>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Count` | `int Count { get; }` | The number of ports. |
+| `InputCount` | `int InputCount { get; }` | The number of input ports. |
+| `Item` | `GraphPort this[int index] { get; }` | The port at the given index. |
+| `OutputCount` | `int OutputCount { get; }` | The number of output ports. |
+| `AddInput` | `GraphPort AddInput(string name, string typeTag = null)` | Adds an input port and returns it. |
+| `AddOutput` | `GraphPort AddOutput(string name, string typeTag = null)` | Adds an output port and returns it. |
+| `Add` | `GraphPort Add(GraphPort port)` | Adds a port and returns it. |
+| `Find` | `GraphPort Find(string name)` | The first port with the given name, or `null`. |
+| `GetEnumerator` | `Enumerator<GraphPort> GetEnumerator()` |  |
+| `IndexOf` | `int IndexOf(GraphPort port)` | The index of the port, or -1. |
+| `Remove` | `bool Remove(GraphPort port)` | Removes a port, and every edge attached to it when the node is in a `GraphView`. |
+
+#### `GraphPortDirection`
+
+Which way data flows through a `GraphPort`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Input` | `0` | An input: edges end here. Drawn on the node's left side. |
+| `Output` | `1` | An output: edges start here. Drawn on the node's right side. |
+
+#### `GraphPortMultiplicity`
+
+How many edges may meet at a `GraphPort`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Multiple` | `0` | Any number of edges. |
+| `Single` | `1` | At most one edge: the default connection rule refuses a second. |
+
+#### `GraphSelectionDeletingEventArgs`
+
+Raised before a `GraphView` deletes its selection on the Delete key; set `Cancel` to keep it.
+
+Inherits `CancelEventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphSelectionDeletingEventArgs` | `GraphSelectionDeletingEventArgs(GraphNode[] nodes, GraphEdge[] edges)` | Raised before a `GraphView` deletes its selection on the Delete key; set `Cancel` to keep it. |
+| `Edges` | `IReadOnlyList<GraphEdge> Edges { get; }` | The selected edges. |
+| `Nodes` | `IReadOnlyList<GraphNode> Nodes { get; }` | The selected nodes, which go with every edge attached to them. |
+
+#### `GraphView`
+
+A node/port/edge diagram: cards with input and output ports, directed edges drawn as splines, orthogonal or straight lines with arrowheads and labels, and collapsible groups. The user selects by click or rubber band, drags nodes, draws an edge by dragging from a port to a compatible port (`CanConnect`), deletes with the Delete key, zooms with the wheel, pans by dragging empty space or with the middle button, and finds the way with an optional `ShowMinimap`. Placement is pluggable through `GraphLayout`; without one, nodes stay where they are put.
+
+Inherits `OwnerDrawnControl`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GraphView` | `GraphView()` | Creates an empty diagram. |
+| `AllowNodeDrag` | `bool AllowNodeDrag { get; set; }` | Whether the user may drag nodes. Defaults to `true`. |
+| `CanConnect` | `Func<GraphPort, GraphPort, bool> CanConnect { get; set; }` | Decides whether an output port may be wired to an input port; consulted while the user drags and by `ConnectPorts`. `null` (the default) uses `DefaultCanConnect`. The first argument is always the output, the second the input. |
+| `ContentBounds` | `RectangleF ContentBounds { get; }` | The bounds of every visible node and group, in graph units; empty for an empty graph. |
+| `DefaultNodeWidth` | `float DefaultNodeWidth { get; set; }` | The width, in graph units, of nodes whose `Size` is empty. Defaults to 160. |
+| `EdgeRouting` | `GraphEdgeRouting EdgeRouting { get; set; }` | How edges without a layout route are drawn. Defaults to `Spline`. |
+| `Edges` | `GraphEdgeCollection Edges { get; }` | The edges. |
+| `EmptySpaceDrag` | `GraphEmptySpaceDrag EmptySpaceDrag { get; set; }` | What a left-drag on empty space does. Defaults to `Pan`. |
+| `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
+| `FocusedNode` | `GraphNode FocusedNode { get; set; }` | The node the keyboard works on: arrow keys move it along edges, Enter activates it. |
+| `GraphLayout` | `IGraphLayout GraphLayout { get; set; }` | The placement algorithm `ApplyGraphLayout` runs, or `null` to keep positions as they are. |
+| `Groups` | `GraphGroupCollection Groups { get; }` | The groups. |
+| `IsHighlightActive` | `bool IsHighlightActive { get; }` | Whether a `HighlightPath` emphasis is active. |
+| `MaxZoom` | `double MaxZoom { get; set; }` | The largest zoom. Defaults to 4. |
+| `MinZoom` | `double MinZoom { get; set; }` | The smallest zoom. Defaults to 0.05. |
+| `Nodes` | `GraphNodeCollection Nodes { get; }` | The nodes, in paint order. |
+| `PanOffset` | `PointF PanOffset { get; set; }` | The client position of graph point (0, 0), in device pixels. Setting it pans. |
+| `ReadOnly` | `bool ReadOnly { get; set; }` | Whether the user may not draw or delete edges and nodes. Moving nodes is still allowed unless `AllowNodeDrag` is off. |
+| `SelectedEdges` | `IReadOnlyList<GraphEdge> SelectedEdges { get; }` | The selected edges (a snapshot). |
+| `SelectedNodes` | `IReadOnlyList<GraphNode> SelectedNodes { get; }` | The selected nodes, in paint order (a snapshot). |
+| `ShowMinimap` | `bool ShowMinimap { get; set; }` | Whether the overview of the whole graph is drawn in the bottom-right corner. Defaults to `false`. |
+| `VisibleGraphBounds` | `RectangleF VisibleGraphBounds { get; }` | The part of the graph that is on screen, in graph units. |
+| `Zoom` | `double Zoom { get; set; }` | The scale factor (1 = graph units are logical pixels). Setting it zooms about the centre. |
+| `ApplyGraphLayout` | `void ApplyGraphLayout()` | Runs `GraphLayout` over the graph and adopts its node positions and edge routes; group frames follow their members. Does nothing without a layout. |
+| `CanConnectPorts` | `bool CanConnectPorts(GraphPort a, GraphPort b)` | Whether the two ports, in either order, may be joined: one output and one input of two different nodes of this view, which `CanConnect` (or `DefaultCanConnect`) accepts. |
+| `CenterOn` | `void CenterOn(PointF graph)` | Pans so that the graph point is at the centre of the view. |
+| `ClearHighlight` | `void ClearHighlight()` | Ends a `HighlightPath` emphasis. |
+| `ClearSelection` | `void ClearSelection()` | Unselects every node and edge. |
+| `ClientToGraph` | `PointF ClientToGraph(PointF client)` | Maps a client (device) point to graph coordinates. |
+| `ConnectPorts` | `GraphEdge ConnectPorts(GraphPort a, GraphPort b)` | Joins the two ports, in either order, exactly as a drag from one to the other does: when `CanConnectPorts` agrees and no `EdgeCreating` handler cancels, the edge is added, `EdgeCreated` is raised and the edge returned; otherwise `null`. |
+| `DefaultCanConnect` | `bool DefaultCanConnect(GraphPort output, GraphPort input)` | The connection rule used when `CanConnect` is not set: the type tags are equal (or one is `null`), the two ports are not joined yet, and neither end is a `Single` port that already has an edge. |
+| `DeleteSelection` | `bool DeleteSelection()` | Removes the selected nodes (with their edges) and edges after `SelectionDeleting` allowed it; the Delete key calls this unless `ReadOnly` is set. Returns whether anything was removed. |
+| `EnsureVisible` | `void EnsureVisible(GraphNode node)` | Pans the least distance that brings the node fully into view (as much as fits). |
+| `FitToContent` | `void FitToContent()` | Zooms and pans so the whole graph fits the view, never enlarging past 100 %. Ctrl+0 does this. |
+| `GraphToClient` | `PointF GraphToClient(PointF graph)` | Maps a graph point to client (device) coordinates. |
+| `HighlightPath` | `void HighlightPath(IEnumerable<GraphNode> nodes, IEnumerable<GraphEdge> edges)` | Emphasizes the given nodes and edges and dims everything else, the way a traced data stream or call path is shown; replaces any earlier emphasis. Items of other views are ignored. |
+| `HitTest` | `GraphHitTestInfo HitTest(Point client)` | What is under a client (device) point: the minimap, a port, a node, a group header or box, an edge, or nothing. |
+| `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
+| `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
+| `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
+| `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
+| `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
+| `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `SelectAll` | `void SelectAll()` | Selects every visible node. |
+| `ZoomAt` | `void ZoomAt(double zoom, Point anchor)` | Zooms to `zoom` keeping the graph point under `anchor` (client pixels) fixed. |
+| `EdgeActivated` | `event EventHandler<GraphEdgeEventArgs> EdgeActivated` | Raised when an edge is double-clicked. |
+| `EdgeCreated` | `event EventHandler<GraphEdgeEventArgs> EdgeCreated` | Raised after such an edge was added. |
+| `EdgeCreating` | `event EventHandler<GraphEdgeCreatingEventArgs> EdgeCreating` | Raised before an edge the user drew (or `ConnectPorts` asked for) is added; cancellable. |
+| `NodeActivated` | `event EventHandler<GraphNodeEventArgs> NodeActivated` | Raised when a node is double-clicked or Enter is pressed on the `FocusedNode`. |
+| `NodesMoved` | `event EventHandler<GraphNodesMovedEventArgs> NodesMoved` | Raised after the user dragged nodes. |
+| `SelectionChanged` | `event EventHandler SelectionChanged` | Raised when nodes or edges become selected or unselected. |
+| `SelectionDeleting` | `event EventHandler<GraphSelectionDeletingEventArgs> SelectionDeleting` | Raised before the Delete key removes the selection; cancellable. |
+| `ViewportChanged` | `event EventHandler ViewportChanged` | Raised whenever the zoom or the pan changes. |
+
 #### `GridCategoryAttribute`
 
 The category header a generated row groups under.
@@ -2277,6 +2681,14 @@ The compile-time member lookup a `BindableAttribute` model gains.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `GetMemberAccessor` | `static Func<object, object> GetMemberAccessor(string memberName)` | The accessor for the named public readable property, or `null` when the type has no such member. |
+
+#### `IGraphLayout`
+
+An automatic placement algorithm for a `GraphView` (or for any graph: it sees only arrays of value types, never a control). `ApplyGraphLayout` fills a `GraphLayoutGraph` from the view, calls `Arrange`, and copies the positions, edge routes and group frames back.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Arrange` | `void Arrange(GraphLayoutGraph graph)` | Writes `Position` for every node, and optionally `Route` and `Bounds`. On entry each position holds where the node is now, which an incremental layout may use to stay stable. |
 
 #### `IconLabel`
 
