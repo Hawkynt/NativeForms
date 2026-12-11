@@ -37,9 +37,14 @@ public static class Application {
     get => field;
     set {
       field = value;
+      ++ThemeVersion;
       ThemeChanged?.Invoke(null, EventArgs.Empty);
     }
   }
+
+  /// <summary>Counts assignments to <see cref="Theme"/>, so a cache built from theme colours can tell
+  /// that the same instance announced new values.</summary>
+  internal static int ThemeVersion { get; private set; }
 
   /// <summary>Raised after every assignment to <see cref="Theme"/>; realized controls listen to it to
   /// adopt the new value.</summary>

@@ -648,9 +648,9 @@ public class Accordion : OwnerDrawnControl {
     var textLeft = bounds.X + _GlyphInset + _GlyphSize + _Gap;
     var paneImage = ImageList.ResolveIndex(this.ImageList, pane.ImageIndex, pane.ImageKey);
     if (this.ImageList is { } images && paneImage >= 0 && paneImage < images.Count && this.Backend is { } backend) {
-      var size = images.ImageSize;
+      var size = images.SizeAt(backend.GetDpiScale());
       var iconTop = bounds.Y + ((bounds.Height - size.Height) / 2);
-      g.DrawImage(images.GetImage(paneImage, backend), new Rectangle(textLeft, iconTop, size.Width, size.Height));
+      images.Draw(g, backend, this.Theme, paneImage, new Rectangle(textLeft, iconTop, size.Width, size.Height), this.Enabled ? ImageDrawState.Normal : ImageDrawState.Disabled);
       textLeft += size.Width + _Gap;
     }
 

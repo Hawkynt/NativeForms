@@ -289,7 +289,7 @@ public class Breadcrumb : OwnerDrawnControl {
     var textLeft = rect.X + _Padding;
     if (index >= 0 && this.ImageList is { } images && item.ResolveImageIndex(images) is var icon && icon >= 0 && icon < images.Count && this.Backend is { } backend) {
       var top = rect.Y + ((rect.Height - _IconSize) / 2);
-      g.DrawImage(images.GetImage(icon, backend), new Rectangle(textLeft, top, _IconSize, _IconSize));
+      images.Draw(g, backend, theme, icon, new Rectangle(textLeft, top, _IconSize, _IconSize), this.Enabled ? ImageDrawState.Normal : ImageDrawState.Disabled);
       textLeft += _IconSize + _IconGap;
     }
 

@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Windows.Input;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
@@ -198,7 +199,9 @@ public abstract class ToolStripItem {
 
   /// <summary>The effective icon: <see cref="Image"/> first, then <see cref="ImageList"/> +
   /// <see cref="ImageIndex"/>/<see cref="ImageKey"/> materialized against <paramref name="backend"/>.</summary>
-  internal IImage? ResolveImage(IPlatformBackend? backend) {
+  /// <remarks>With a <paramref name="target"/> size the list's variant closest to it is chosen, and a
+  /// template image is tinted for <paramref name="state"/> in <paramref name="theme"/>'s colours.</remarks>
+  internal IImage? ResolveImage(IPlatformBackend? backend, Size target = default, ITheme? theme = null, ImageDrawState state = ImageDrawState.Normal) {
     // An AnimatedImage — what the decoders hand back, and what a caller builds for a drawn icon —
     // describes pixels rather than being a bitmap the backend can blit, so it is resolved to its
     // current frame here. Handing it over raw paints nothing at all.
@@ -209,9 +212,12 @@ public abstract class ToolStripItem {
 
     var images = this.ImageList;
     var index = ImageList.ResolveIndex(images, this.ImageIndex, this.ImageKey);
-    return images is not null && backend is not null && index >= 0 && index < images.Count
+    if (images is null || backend is null || index < 0 || index >= images.Count)
+      return null;
+
+    return target.IsEmpty || theme is null
         ? images.GetImage(index, backend)
-        : null;
+        : images.GetImage(index, backend, target, theme, this.Enabled ? state : ImageDrawState.Disabled);
   }
 
   /// <summary>Whether this item shows any icon — a direct <see cref="Image"/> or a resolvable

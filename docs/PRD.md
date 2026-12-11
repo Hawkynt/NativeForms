@@ -764,6 +764,17 @@ strategy (may differ per platform; note exceptions inline).
       fixed `ImageSize`, dispose drops native bitmaps but keeps pixels, badge overlays
       (`AddBadged`, §7.9); wired into ListBox/ListView/TreeView/TreeListView/ComboBox/TabControl
       via `ImageIndex`-style members (`ImageKey` string lookup not offered — indices only)
+  - [x] Per-DPI variants (#185): `AddPng(key, png, scale)` / `AddVariant` store 1x/1.25x/1.5x/2x art of one
+        logical image; drawing picks the variant closest to the drawn size (unscaled on a match, the
+        larger on a tie), and controls that drew at `ImageSize` draw at `ImageSize` × the display scale
+        once the list carries variants
+  - [x] Template images (#185): `SetTemplate` marks an alpha mask that is filled with `Tint` (default the
+        theme's text colour), `SelectionText` when selected and `DisabledText` when disabled, cached per
+        (index, colour, size) in a bounded ring (`TintCacheCapacity`); a theme change (snapshot or
+        `Application.Theme` assignment) drops the cache; a warm repaint allocates nothing
+  - [x] Every image-bearing control passes its state: ToolStrip, StatusStrip, menus, Ribbon (items, QAT,
+        fields, collapsed groups), TreeView, TreeListView, ListView, ComboBox, TabControl, Accordion,
+        NavigationView, Breadcrumb, DockPanel captions and auto-hide tabs (PropertyGrid draws no images)
 - [~] `NotifyIcon` (tray) — Win32 `Shell_NotifyIconW` with message-only callback window done;
       GTK throws (GtkStatusIcon deprecated; StatusNotifier/D-Bus is the tracked follow-up)
 - [x] `WebView` (native host, #134) — WebView2 on Win32 (hand-written COM vtables, no SDK; shipped
@@ -1423,7 +1434,7 @@ same commit. `—` = not applicable.
 | `Control` base (incl. `Margin`, `PointToScreen`/`Client`, `ContextMenuStrip`)    | ✔     | ✔    | [controls/control.md](controls/control.md)                                                           |
 | `Form` (modal, window management, icon)                                          | ✔     | ✔    | [controls/form.md](controls/form.md)                                                                 |
 | `Timer`                                                                          | ✔     | ✔    | [controls/timer.md](controls/timer.md)                                                               |
-| `ImageList` (+ badges)                                                           | ✔     | ✔    | [controls/imagelist.md](controls/imagelist.md)                                                       |
+| `ImageList` (+ badges, per-DPI variants, template tint)                          | ✔     | ✔    | [controls/imagelist.md](controls/imagelist.md)                                                       |
 | `Button` (image, `DialogResult`)                                                 | ✔     | ✔    | [controls/button.md](controls/button.md)                                                             |
 | `Label` (AutoSize/TextAlign/mnemonics/image)                                     | ✔     | ✔    | [controls/label.md](controls/label.md)                                                               |
 | `LinkLabel`                                                                      | ✔     | ✔    | [controls/linklabel.md](controls/linklabel.md)                                                       |

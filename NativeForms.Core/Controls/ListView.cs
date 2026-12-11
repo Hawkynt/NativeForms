@@ -1246,7 +1246,9 @@ public class ListView : OwnerDrawnControl {
   }
 
   /// <summary>The icon to draw for an item: its explicit image, or its index into the view's image list.</summary>
-  private IImage? GetIcon(ListViewItem item) {
+  /// <remarks>With a <paramref name="target"/> size the list's variant closest to it is chosen, and a
+  /// template image is tinted for <paramref name="state"/>.</remarks>
+  private IImage? GetIcon(ListViewItem item, Size target = default, ImageDrawState state = ImageDrawState.Normal) {
     // Resolve through CurrentFrameOf: an explicitly assigned image may be an AnimatedImage — what
     // the decoders return, and what a caller builds for a thumbnail — which describes pixels
     // rather than being a bitmap the backend can blit. Handed over raw it paints nothing.
@@ -1259,7 +1261,12 @@ public class ListView : OwnerDrawnControl {
       return null;
 
     var index = ImageList.ResolveIndex(list, item.ImageIndex, item.ImageKey);
-    return index >= 0 && index < list.Count ? list.GetImage(index, backend) : null;
+    if (index < 0 || index >= list.Count)
+      return null;
+
+    return target.IsEmpty
+        ? list.GetImage(index, backend)
+        : list.GetImage(index, backend, target, this.Theme, this.Enabled ? state : ImageDrawState.Disabled);
   }
 
   // --- Input -----------------------------------------------------------------------------------
@@ -1834,8 +1841,9 @@ public class ListView : OwnerDrawnControl {
       left += this.Theme.CheckBoxSize + _CheckGap;
     }
 
-    if (this.GetIcon(item) is { } icon) {
-      var iconSize = rowHeight - 4;
+    var primaryIcon = rowHeight - 4;
+    if (this.GetIcon(item, new Size(primaryIcon, primaryIcon), textColor == theme.SelectionText ? ImageDrawState.Selected : ImageDrawState.Normal) is { } icon) {
+      var iconSize = primaryIcon;
       g.DrawImage(icon, new Rectangle(left, y + 2, iconSize, iconSize));
       left += iconSize + _IconGap;
     }
@@ -1860,7 +1868,7 @@ public class ListView : OwnerDrawnControl {
       }
 
       var iconSize = this.SmallIconSize;
-      if (this.GetIcon(item) is { } icon) {
+      if (this.GetIcon(item, iconSize, selected ? ImageDrawState.Selected : ImageDrawState.Normal) is { } icon) {
         g.DrawImage(icon, new Rectangle(left, y + Math.Max(0, (rowHeight - iconSize.Height) / 2), iconSize.Width, iconSize.Height));
         left += iconSize.Width + _IconGap;
       }
@@ -1880,7 +1888,7 @@ public class ListView : OwnerDrawnControl {
       GlyphRenderer.FillSelection(g, theme, new Rectangle(cellX, y, cellWidth, rowHeight));
 
     var iconSize = this.LargeIconSize;
-    if (this.GetIcon(item) is { } icon)
+    if (this.GetIcon(item, iconSize, selected ? ImageDrawState.Selected : ImageDrawState.Normal) is { } icon)
       g.DrawImage(icon, new Rectangle(cellX + ((cellWidth - iconSize.Width) / 2), y + 2, iconSize.Width, iconSize.Height));
 
     // Centred, so clipping alone would eat the start of the name as well as the end and say
@@ -1901,7 +1909,7 @@ public class ListView : OwnerDrawnControl {
       GlyphRenderer.FillSelection(g, theme, new Rectangle(cellX, y, cellWidth, rowHeight));
 
     var iconSize = this.LargeIconSize;
-    if (this.GetIcon(item) is { } icon)
+    if (this.GetIcon(item, iconSize, selected ? ImageDrawState.Selected : ImageDrawState.Normal) is { } icon)
       g.DrawImage(icon, new Rectangle(cellX + _CellPad, y + Math.Max(0, (rowHeight - iconSize.Height) / 2), iconSize.Width, iconSize.Height));
 
     var left = cellX + _CellPad + iconSize.Width + _IconGap;

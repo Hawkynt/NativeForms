@@ -164,7 +164,7 @@ public class StatusStrip : OwnerDrawnControl {
     }
 
     var x = bounds.X + PanelPadding;
-    var icon = item.ResolveImage(this.Backend);
+    var icon = item.ResolveImage(this.Backend, new Size(IconSize, IconSize), theme);
     if (icon is not null) {
       g.DrawImage(icon, new(x, bounds.Y + ((bounds.Height - IconSize) / 2), IconSize, IconSize));
       x += IconSize + (item.DisplayText.Length > 0 ? PanelPadding : 0);

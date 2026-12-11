@@ -799,7 +799,8 @@ public class TreeListView : OwnerDrawnControl, ITreeNodeHost {
       return x;
 
     var iconSize = rowHeight - 4;
-    g.DrawImage(images.GetImage(index, backend), new Rectangle(x + _TextPad, y + 2, iconSize, iconSize));
+    var state = !this.Enabled ? ImageDrawState.Disabled : selected ? ImageDrawState.Selected : ImageDrawState.Normal;
+    images.Draw(g, backend, this.Theme, index, new Rectangle(x + _TextPad, y + 2, iconSize, iconSize), state);
     return x + iconSize + _IconGap;
   }
 }

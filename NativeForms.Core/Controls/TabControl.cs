@@ -518,9 +518,9 @@ public class TabControl : OwnerDrawnControl {
     var textLeft = tab.X + _TabPadding;
     var imageIndex = page.ResolveImageIndex(this.ImageList);
     if (this.ImageList is { } images && imageIndex >= 0 && imageIndex < images.Count && this.Backend is { } backend) {
-      var iconSize = images.ImageSize;
+      var iconSize = images.SizeAt(backend.GetDpiScale());
       var iconTop = tab.Y + ((tab.Height - iconSize.Height) / 2);
-      g.DrawImage(images.GetImage(imageIndex, backend), new Rectangle(textLeft, iconTop, iconSize.Width, iconSize.Height));
+      images.Draw(g, backend, theme, imageIndex, new Rectangle(textLeft, iconTop, iconSize.Width, iconSize.Height), this.Enabled ? ImageDrawState.Normal : ImageDrawState.Disabled);
       textLeft += iconSize.Width + _IconGap;
     }
 
