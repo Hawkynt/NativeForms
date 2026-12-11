@@ -26,6 +26,69 @@ public static class Strings {
     }
   } = "Search";
 
+  /// <summary>The placeholder of a <see cref="CodeTextBox"/> find bar's search box.</summary>
+  public static string FindPlaceholder {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Find";
+
+  /// <summary>The placeholder of a <see cref="CodeTextBox"/> find bar's replacement box.</summary>
+  public static string ReplacePlaceholder {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Replace";
+
+  /// <summary>What a <see cref="CodeTextBox"/> find bar shows when nothing matches.</summary>
+  public static string FindNoResults {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "No results";
+
+  /// <summary>A <see cref="CodeTextBox"/> find bar's position among the matches: <c>{0}</c> the current one, <c>{1}</c> the count.</summary>
+  public static string FindMatchCount {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0} of {1}";
+
+  /// <summary>What a <see cref="CodeTextBox"/> search reports when a regular expression ran past its timeout.</summary>
+  public static string FindTimedOut {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "The search timed out";
+
+  /// <summary>A <see cref="CodeTextBox"/> replace bar's button replacing one match.</summary>
+  public static string ReplaceButton {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Replace";
+
+  /// <summary>A <see cref="CodeTextBox"/> replace bar's button replacing every match.</summary>
+  public static string ReplaceAllButton {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "All";
+
   /// <summary>The all-or-nothing entry heading a column's filter menu.</summary>
   public static string FilterAll {
     get => field;
@@ -149,6 +212,13 @@ public static class Strings {
   /// <summary>Restores every provider to its built-in default.</summary>
   public static void Reset() {
     SearchPlaceholder = "Search";
+    FindPlaceholder = "Find";
+    ReplacePlaceholder = "Replace";
+    FindNoResults = "No results";
+    FindMatchCount = "{0} of {1}";
+    FindTimedOut = "The search timed out";
+    ReplaceButton = "Replace";
+    ReplaceAllButton = "All";
     FilterAll = "(All)";
     FilterBlank = "(Blank)";
     NoColor = "(none)";

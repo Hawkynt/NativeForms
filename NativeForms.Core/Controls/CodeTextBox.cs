@@ -50,6 +50,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   private readonly record struct EditStep(int Offset, string Removed, string Inserted, int AnchorBefore, int CaretBefore, bool Typing, EditStep[]? Group = null, CaretSelection[]? CaretsBefore = null);
   private List<EditStep>? _undo, _redo;
   private bool _typingRun; // the last edit was a typed character and the caret has not moved since
+  private Keys _chordKey;   // a Ctrl/Alt chord OnKeyDown handled, whose character OnKeyPress drops
 
   // The StatefulTokenizer state entering each line, valid for the prefix held; an edit truncates it
   // after the edited line, since a line's entry state depends only on the lines above it.
@@ -284,9 +285,11 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   /// <summary>Tab indents and Enter inserts a line, so both are claimed from the form's dialog-key
   /// routing (Tab navigation, AcceptButton) and delivered to the editor instead; so is Escape while
-  /// there are several carets, to collapse them.</summary>
+  /// there are several carets (to collapse them) or the find bar is open (to close it).</summary>
   protected override bool IsInputKey(Keys keyData)
-      => (keyData & Keys.KeyCode) is Keys.Tab or Keys.Enter || ((keyData & Keys.KeyCode) == Keys.Escape && this.MultiCaret) || base.IsInputKey(keyData);
+      => (keyData & Keys.KeyCode) is Keys.Tab or Keys.Enter
+          || ((keyData & Keys.KeyCode) == Keys.Escape && (this.MultiCaret || this.FindBarVisible))
+          || base.IsInputKey(keyData);
 
   private bool HasSelection => _anchorLine != _caretLine || _anchorCol != _caretCol;
 
@@ -381,6 +384,8 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
     if (this.Focused && _caretState is not null)
       this.PaintSecondaryCarets(g, theme, lineHeight);
+
+    this.PaintFindBar(g, theme);
 
     g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
   }
@@ -716,6 +721,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
+    if (this.HandleFindBarPress(e))
+      return;
+
     this.Focus();
     this.EndHover(left: false);
     if (this.HandleMarginPress(e) || this.HandleFoldMarginPress(e) || this.HandleCaretMouseDown(e) || e.Button != MouseButtons.Left)
@@ -769,6 +777,15 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnKeyPress(KeyPressEventArgs e) {
+    // GTK reports the character of a Ctrl/Alt chord too (Ctrl+F also types 'f'); the chord's key
+    // was handled in OnKeyDown, so its character is not text.
+    var chord = _chordKey;
+    _chordKey = Keys.None;
+    if (chord != Keys.None && char.ToUpperInvariant(e.KeyChar) == (char)chord) {
+      e.Handled = true;
+      return;
+    }
+
     if (char.IsControl(e.KeyChar))
       return;
 
@@ -785,6 +802,13 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
+    _chordKey = Keys.None;
+    this.HandleKeyDown(e);
+    if (e.Handled && e.KeyCode is >= Keys.A and <= Keys.Z or >= Keys.D0 and <= Keys.D9)
+      _chordKey = e.KeyCode; // a letter or digit is text only through OnKeyPress, so a handled one was a command
+  }
+
+  private void HandleKeyDown(KeyEventArgs e) {
     this.EndHover(left: false);
     if (this.HandleFoldingChord(e)) {
       e.Handled = true;
@@ -793,7 +817,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
       return;
     }
 
-    if (this.HandleCaretKeys(e)) {
+    if (this.HandleCaretKeys(e) || this.HandleFindKeys(e)) {
       e.Handled = true;
       this.EnsureCaretVisible();
       this.Invalidate();
