@@ -1054,4 +1054,62 @@ internal sealed class RibbonTests {
       Assert.That(group.Owner, Is.Null);
     });
   }
+
+  // --- Hover tips -------------------------------------------------------------------------------
+
+  private static HeadlessPopupPeer TipOf(HeadlessBackend backend)
+    => backend.Created.OfType<HeadlessPopupPeer>().Single();
+
+  [Test]
+  public void A_quick_access_button_shows_its_tip_after_the_hover_delay() {
+    var ribbon = new Ribbon { Bounds = new(0, 0, 600, 120) };
+    ribbon.Tabs.Add(new RibbonTab("Home"));
+    ribbon.QuickAccessItems.AddRange(new RibbonButton("Save") { ToolTipText = "Save (Ctrl+S)" }, new RibbonButton("&Undo"));
+    var canvas = Realize(ribbon, out var backend);
+    canvas.RaisePaint();
+
+    canvas.RaiseMouseMove(567, _TabStrip / 2);
+    var timer = backend.Timers.Single();
+    Assert.That(timer.StartedIntervals, Is.EqualTo(new[] { 500 }));
+    timer.FireTick();
+    Assert.That(TipOf(backend).RaisePaint().DrewText("Save (Ctrl+S)"), Is.True);
+
+    canvas.RaiseMouseMove(589, _TabStrip / 2);
+    Assert.That(TipOf(backend).IsShown, Is.False, "the previous tip goes with the hover");
+    backend.Timers.Single().FireTick();
+    Assert.That(TipOf(backend).RaisePaint().DrewText("Undo"), Is.True, "an icon-only button without a tip shows its caption");
+  }
+
+  [Test]
+  public void A_group_items_tip_hides_when_the_pointer_leaves_or_presses() {
+    var ribbon = HomeAndInsert(out var clipboard, out _, out _);
+    clipboard.Items[0].ToolTipText = "Paste from the clipboard";
+    var canvas = Realize(ribbon, out var backend);
+    canvas.RaisePaint();
+
+    canvas.RaiseMouseMove(10, _GroupTop + 20);
+    backend.Timers.Single().FireTick();
+    var tip = TipOf(backend);
+    Assert.That(tip.RaisePaint().DrewText("Paste from the clipboard"), Is.True);
+
+    canvas.RaiseMouseLeave();
+    Assert.That(tip.IsShown, Is.False, "leaving hides the tip");
+
+    canvas.RaiseMouseMove(10, _GroupTop + 20);
+    backend.Timers.Single().FireTick();
+    Assert.That(tip.IsShown, Is.True);
+    canvas.RaiseMouseDown(10, _GroupTop + 20);
+    Assert.That(tip.IsShown, Is.False, "a press hides the tip");
+  }
+
+  [Test]
+  public void A_group_item_without_tip_text_never_arms_the_delay() {
+    var ribbon = HomeAndInsert(out _, out _, out _);
+    var canvas = Realize(ribbon, out var backend);
+    canvas.RaisePaint();
+
+    canvas.RaiseMouseMove(10, _GroupTop + 20);
+
+    Assert.That(backend.Timers.Where(t => t.StartedIntervals.Contains(500)), Is.Empty);
+  }
 }

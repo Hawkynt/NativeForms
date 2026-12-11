@@ -116,6 +116,7 @@ public partial class Ribbon : OwnerDrawnControl {
   private int _hotQat = -1;
   private int _hotGroup = -1;
   private int _hotItem = -1;
+  private HoverTip? _tip;
   private int _pressedGroup = -1;
   private int _pressedItem = -1;
 
@@ -693,6 +694,8 @@ public partial class Ribbon : OwnerDrawnControl {
   private protected override void OnUnrealized() {
     base.OnUnrealized();
     this.DisposeFieldPopups();
+    _tip?.Dispose();
+    _tip = null;
 
     _flyoutPopup?.Dispose();
     _flyoutPopup = null;
@@ -781,6 +784,7 @@ public partial class Ribbon : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
+    _tip?.Hide();
     this.Focus();
     if (e.Button != MouseButtons.Left)
       return;
@@ -878,11 +882,34 @@ public partial class Ribbon : OwnerDrawnControl {
     _hotQat = qat;
     _hotGroup = groupIndex;
     _hotItem = itemIndex;
+    var tip = _tip ??= new HoverTip(this, this.HoveredTipText);
+    tip.Location = e.Location;
+    tip.Arm();
     this.Invalidate();
+  }
+
+  /// <summary>
+  /// The tip of the hovered Quick Access button or group item: its <see cref="ToolStripItem.ToolTipText"/>,
+  /// else, for a Quick Access button (icon only) or a collapsed caption, its text; <see langword="null"/> for none.
+  /// </summary>
+  private string? HoveredTipText() {
+    if (_hotQat >= 0 && _hotQat < this.QuickAccessItems.Count) {
+      var button = this.QuickAccessItems[_hotQat];
+      return button.ToolTipText is { Length: > 0 } tip ? tip : Mnemonics.Strip(button.Text) is { Length: > 0 } text ? text : null;
+    }
+
+    if (_hotGroup >= 0 && _hotItem >= 0 && this.SelectedTab is { } tab && _hotGroup < tab.Groups.Count) {
+      var items = tab.Groups[_hotGroup].Items;
+      if (_hotItem < items.Count && items[_hotItem] is { ToolTipText: { Length: > 0 } itemTip })
+        return itemTip;
+    }
+
+    return null;
   }
 
   /// <inheritdoc/>
   protected override void OnMouseLeave(EventArgs e) {
+    _tip?.Hide();
     if (_hotTab < 0 && _hotQat < 0 && _hotGroup < 0 && _hotItem < 0 && _pressedGroup < 0 && !_hotApplication)
       return;
 
