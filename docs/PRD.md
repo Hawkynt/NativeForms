@@ -1015,6 +1015,10 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Minimap (#196): `ShowMinimap` strip of token-coloured line blocks scaled to fit, rendered into an
         off-screen `IBitmapSurface` redrawn per changed line; viewport outline (click centres, drag
         scrolls); marker ticks for diagnostics and find hits
+  - [x] Signature help and quick info (#197): async `SignatureHelpSource` (on `(`/`,`, Ctrl+Shift+Space,
+        updates as the caret moves; `1 of 2`, current parameter bold, Up/Down cycle overloads, closes on
+        `)`, Escape or leaving the argument list) and `QuickInfoSource` (paragraphs of styled runs, code
+        blocks, separators; on hover or Ctrl+K,I) in passive, themed, DPI-scaled, word-wrapped popups
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls

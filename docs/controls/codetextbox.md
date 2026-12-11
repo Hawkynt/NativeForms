@@ -93,6 +93,9 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `SemanticRangesSource` | `Func<SemanticRangesRequest, CancellationToken, ValueTask<IReadOnlyList<CodeToken>>>?` | `null` | Asynchronous coloured ranges (tokens whose `Start` is a document offset) for the visible text and a page around it, painted over the tokenizer's colours. Asked 250 ms after edits and scrolls past the covered range; ranges for an older version are discarded and asked for again. Held ranges follow edits until fresh ones arrive. |
 | `ShowFolding` | `bool` | `false` | Turns code folding on: a fold margin right of the line numbers and the Ctrl+M chords. |
 | `ShowLineNumbers` | `bool` | `true` | Whether the line numbers are drawn. |
+| `QuickInfoSource` | `Func<QuickInfoRequest, CancellationToken, ValueTask<IReadOnlyList<QuickInfoBlock>?>>` | `null` | Rich hover content, shown after the hover delay or on Ctrl+K,I. |
+| `QuickInfoVisible` / `SignatureHelpVisible` | `bool` | `false` | Whether the quick-info / signature-help popup is open. |
+| `SignatureHelpSource` | `Func<SignatureHelpRequest, CancellationToken, ValueTask<SignatureHelp?>>` | `null` | Parameter info, asked on `(`, `,`, Ctrl+Shift+Space and as the caret moves while open. |
 | `ShowMinimap` | `bool` | `false` | Shows the minimap strip at the right edge. |
 | `ShowMarkerMargin` | `bool` | `false` | Keeps the marker margin (the glyph column left of the line numbers) open; it also opens while any gutter marker exists. |
 | `SmartIndent` | `bool` | `true` | Enter after an opening bracket indents a level (a closing bracket after the caret moves to its own line); a closing bracket typed first on a line outdents to its partner's line. |
@@ -143,6 +146,8 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `SelectRectangle(int anchorLine, int anchorColumn, int caretLine, int caretColumn)` | A rectangular selection: one caret per line, columns may lie past a line's end (virtual space). |
 | `SetCarets(IReadOnlyList<CaretSelection>)` | Replaces every caret; the first is the primary. Overlapping ones merge. |
 | `ShowFindBar(bool replace = false)` / `HideFindBar()` | Opens (Ctrl+F; with the replace row Ctrl+H) / closes (Escape) the find bar. |
+| `ShowQuickInfo()` / `HideQuickInfo()` | Asks `QuickInfoSource` at the caret (Ctrl+K,I) / closes the popup. |
+| `ShowSignatureHelp()` / `HideSignatureHelp()` | Asks `SignatureHelpSource` at the caret (Ctrl+Shift+Space) / closes the popup. |
 | `ShowToolTip(string)` | Shows a tooltip under the resting pointer (else under the caret) — call it from `MouseHoverOffset`. Closes when the pointer moves on, leaves, clicks or a key is pressed. |
 | `ShowCompletion()` | Opens or refilters the completion list for the identifier before the caret. |
 | `Undo()` | Reverts the last edit and restores the selection it replaced; no-op when there is nothing to undo. |
@@ -227,6 +232,24 @@ primary first; `SelectionStart`, `CaretLine` and scrolling follow the primary.
   bracket; `{|}` + Enter leaves the caret on the indented blank line and `}` on the next line, one undo
   step. A closer typed first on its line takes its partner's indent in the same undo step.
   `IndentationStrategy` replaces the rule. With several carets, typing and Enter skip these rules.
+
+### Signature help and quick info
+
+Both popups are passive (`IPopupPeer` without light dismiss), so the editor keeps the keyboard and the
+pointer; they are themed, DPI-scaled and word-wrap at 500 px (96 dpi).
+
+- **Signature help.** `SignatureHelpSource` gets a `SignatureHelpRequest` (snapshot, caret, trigger kind
+  and character) and answers a `SignatureHelp(Signatures, ActiveSignature, ActiveParameter)` of
+  `CodeSignature(Label, Parameters, Documentation)` with `CodeSignatureParameter(Label, Documentation)`.
+  The popup sits above the caret line (below it at the screen's top): `1 of 2` (`Strings.SignatureOverloadCount`),
+  the label with the current parameter bold (found as the parameter's label in it), then the parameter's
+  and the overload's documentation. Up/Down cycle the overloads; an update keeps the cycled overload while
+  the set is the same. `)`, Escape, an empty answer, or the caret moving before where the session started
+  close it. A newer request cancels the older one and stale answers are dropped.
+- **Quick info.** `QuickInfoSource` answers `QuickInfoBlock`s: paragraphs of `QuickInfoRun(Text, Color,
+  Bold)` (wrapped at spaces and line breaks), code blocks (unwrapped, tinted) and separators. It replaces
+  `HoverSource` and the markers' tooltips while it has content (an empty answer falls back to them),
+  shows below the pointer, and closes when the pointer moves on or leaves, on a click or a key.
 
 ### Minimap
 
