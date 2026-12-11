@@ -19,15 +19,28 @@ internal sealed partial class Autopilot {
 
     this.Check("Ribbon: clicking a tab header switches the shown groups", () => {
       var stripY = this.Read(() => ribbon.TabStripHeight) / 2;
+      var tabs = this.Read(() => ribbon.ApplicationButtonBounds.Right); // the tabs start after the File button
       this.Expect("the tab the page starts on", this.Read(() => ribbon.SelectedIndex), 0);
 
       // "Home" is the first caption, so a click well past it lands on "Insert".
-      this.Click(ribbon, 80, stripY);
+      this.Click(ribbon, tabs + 80, stripY);
       this.Expect("the selected tab after clicking the second header", this.Read(() => ribbon.SelectedIndex), 1);
       this.Expect("the status line", this.Read(() => status.Text), "Ribbon: the Insert tab is showing.");
 
-      this.Click(ribbon, 20, stripY);
+      this.Click(ribbon, tabs + 20, stripY);
       this.Expect("the selected tab after clicking back on the first header", this.Read(() => ribbon.SelectedIndex), 0);
+    });
+
+    this.Check("Ribbon: the File button opens the backstage over the window and Escape closes it", () => {
+      var backstage = _form.Part<Backstage>("ribbon.backstage");
+      var file = this.Read(() => ribbon.ApplicationButtonBounds);
+      this.Click(ribbon, file.X + (file.Width / 2), file.Y + (file.Height / 2));
+      this.Expect("the backstage after clicking File", this.Read(() => backstage.IsOpen), true);
+      this.Expect("the backstage covers the client area", this.Read(() => backstage.Bounds.Size == _form.ClientSize), true);
+      this.Screenshot("state-ribbon-backstage");
+
+      this.Key(KeySym.Escape);
+      this.Expect("the backstage after Escape", this.Read(() => backstage.IsOpen), false);
     });
 
     this.Check("Ribbon: the arrow keys walk the tab strip", () => {
@@ -111,7 +124,7 @@ internal sealed partial class Autopilot {
       var strip = this.Read(() => ribbon.TabStripHeight);
 
       this.Click(minimize, 8, 10); // minimize
-      this.Click(ribbon, 80, strip / 2); // click the Insert header
+      this.Click(ribbon, this.Read(() => ribbon.ApplicationButtonBounds.Right) + 80, strip / 2); // click the Insert header
       this.Expect("the selected tab while minimized", this.Read(() => ribbon.SelectedIndex), 1);
 
       var flyout = this.WaitForPopup();
@@ -134,11 +147,11 @@ internal sealed partial class Autopilot {
       this.Do(() => ribbon.Minimized = false);
       this.Settle(700); // clear the double-click window
 
-      this.DoubleClick(ribbon, 20, strip / 2);
+      this.DoubleClick(ribbon, this.Read(() => ribbon.ApplicationButtonBounds.Right) + 20, strip / 2);
       this.Expect("double-clicking a tab minimizes the ribbon", this.Read(() => ribbon.Minimized), true);
 
       this.Settle(700);
-      this.DoubleClick(ribbon, 20, strip / 2);
+      this.DoubleClick(ribbon, this.Read(() => ribbon.ApplicationButtonBounds.Right) + 20, strip / 2);
       this.Expect("double-clicking again restores it", this.Read(() => ribbon.Minimized), false);
     });
 

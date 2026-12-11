@@ -53,6 +53,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 |---|---|---|
 | `Accordion` / `AccordionPane` | owner-drawn | [accordion.md](controls/accordion.md) |
 | `Application` + `BackendRegistry` | — | [application.md](controls/application.md) |
+| `Backstage` / `RibbonApplicationButton` / `ApplicationMenu` | owner-drawn + popup | [backstage.md](controls/backstage.md) |
 | `Breadcrumb` | owner-drawn | [breadcrumb.md](controls/breadcrumb.md) |
 | `Button` | native | [button.md](controls/button.md) |
 | `CalendarView` | owner-drawn | [calendarview.md](controls/calendarview.md) |
