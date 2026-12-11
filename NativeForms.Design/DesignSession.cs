@@ -17,6 +17,8 @@ namespace Hawkynt.NativeForms.Design;
 /// </code>
 /// </example>
 public sealed class DesignSession {
+  private DesignRuleEngine? _rules;
+
   private DesignSession(DesignHistory history, DesignerCatalog catalog, string designerFileName, string codeFileName) {
     this.History = history;
     this.Surface = new DesignSurface(history, catalog);
@@ -40,6 +42,23 @@ public sealed class DesignSession {
 
   /// <summary>The command layer over the document (the surface's).</summary>
   public DesignerCommands Commands => this.Surface.Commands;
+
+  /// <summary>
+  /// The designer rules over the document, started on first use with the built-in rules and default
+  /// severities; their findings show as badges on the surface. Set <see cref="DesignRuleEngine.Settings"/>
+  /// from <see cref="DesignRuleSettings.Load"/> to apply a project's <c>.editorconfig</c>.
+  /// </summary>
+  public DesignRuleEngine Rules {
+    get {
+      if (_rules is null) {
+        _rules = new(this.Commands);
+        _rules.FindingsChanged += (_, _) => this.Surface.ShowFindings(_rules.Findings);
+        this.Surface.ShowFindings(_rules.Findings);
+      }
+
+      return _rules;
+    }
+  }
 
   /// <summary>Opens a session over the text of a <c>.Designer.cs</c> and its code-behind.</summary>
   /// <param name="designerText">The <c>.Designer.cs</c> text.</param>

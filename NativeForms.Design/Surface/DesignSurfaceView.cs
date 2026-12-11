@@ -22,6 +22,9 @@ public sealed class DesignSurfaceView : Panel {
   /// <summary>The gap between the form and the component tray.</summary>
   public const int TrayGap = 12;
 
+  /// <summary>The edge of a rule badge, centred on its component's top-right corner.</summary>
+  public const int BadgeSize = 10;
+
   private readonly List<AdornerGlyph> _glyphs = [];
   private readonly List<Label> _tray = [];
   private Control? _root;
@@ -128,6 +131,17 @@ public sealed class DesignSurfaceView : Panel {
     if (!surface.RubberBand.IsEmpty)
       this.Frame(ref used, AdornerKind.RubberBand, surface.RubberBand);
 
+    foreach (var (name, finding) in surface.Badges)
+      if (scene.Contains(name) || name == DesignDocument.RootName) {
+        var bounds = name == DesignDocument.RootName ? new Rectangle(Point.Empty, scene.Root.Size) : scene.BoundsOf(name);
+        var kind = finding.Severity switch {
+          DesignRuleSeverity.Error => AdornerKind.ErrorBadge,
+          DesignRuleSeverity.Warning => AdornerKind.WarningBadge,
+          _ => AdornerKind.SuggestionBadge,
+        };
+        this.Place(ref used, kind, new(bounds.Right - BadgeSize / 2, bounds.Top - BadgeSize / 2, BadgeSize, BadgeSize), finding.Message);
+      }
+
     for (var i = used; i < _glyphs.Count; ++i)
       _glyphs[i].Visible = false;
   }
@@ -140,7 +154,7 @@ public sealed class DesignSurfaceView : Panel {
     this.Place(ref used, kind, new(r.Right, r.Top, 1, r.Height));
   }
 
-  private void Place(ref int used, AdornerKind kind, Rectangle surfaceBounds) {
+  private void Place(ref int used, AdornerKind kind, Rectangle surfaceBounds, string? description = null) {
     if (used == _glyphs.Count) {
       var created = new AdornerGlyph();
       this.Hook(created);
@@ -150,6 +164,7 @@ public sealed class DesignSurfaceView : Panel {
 
     var glyph = _glyphs[used++];
     glyph.Kind = kind;
+    glyph.AccessibleName = description;
     glyph.Bounds = new(surfaceBounds.X + FormOffset.X, surfaceBounds.Y + FormOffset.Y, surfaceBounds.Width, surfaceBounds.Height);
     glyph.Visible = true;
     glyph.Invalidate();
@@ -216,11 +231,22 @@ public enum AdornerKind {
 
   /// <summary>One edge of the rubber band.</summary>
   RubberBand,
+
+  /// <summary>A rule finding of error severity on a component (<see cref="DesignSurface.Badges"/>).</summary>
+  ErrorBadge,
+
+  /// <summary>A rule finding of warning severity on a component.</summary>
+  WarningBadge,
+
+  /// <summary>A rule finding of suggestion severity on a component.</summary>
+  SuggestionBadge,
 }
 
 /// <summary>One adorner: a small opaque control that paints a grip, a frame edge, a snap line or the container glyph.</summary>
 internal sealed class AdornerGlyph : OwnerDrawnControl {
   private static readonly Color _SnapLineColor = Color.FromArgb(0, 0, 255);
+  private static readonly Color _ErrorColor = Color.FromArgb(0xD1, 0x34, 0x38);
+  private static readonly Color _WarningColor = Color.FromArgb(0xF7, 0xB5, 0x00);
 
   public AdornerKind Kind { get; set; }
 
@@ -248,6 +274,17 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
         break;
       case AdornerKind.SnapLine:
         g.FillRectangle(_SnapLineColor, all);
+        break;
+      case AdornerKind.ErrorBadge:
+      case AdornerKind.WarningBadge:
+      case AdornerKind.SuggestionBadge:
+        g.FillRectangle(theme.WindowBackground, all);
+        g.FillEllipse(this.Kind switch {
+          AdornerKind.ErrorBadge => _ErrorColor,
+          AdornerKind.WarningBadge => _WarningColor,
+          _ => theme.SelectionBackground,
+        }, edge);
+        g.DrawEllipse(theme.ControlText, edge);
         break;
       case AdornerKind.ContainerGlyph:
         g.FillRectangle(theme.WindowBackground, all);

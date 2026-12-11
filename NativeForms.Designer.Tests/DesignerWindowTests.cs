@@ -445,4 +445,50 @@ internal sealed class DesignerWindowTests {
       Assert.That(window.Surface!.Scene.Find("gauge1"), Is.InstanceOf<Panel>());
     });
   }
+
+  [Test]
+  public void Given_AControlOutsideTheForm_Then_TheWindowShowsTheFindingAndItsFixIsOneMenuClick() {
+    using var scratch = new ScratchFolder();
+    var (window, _) = NewWindow();
+    Assert.That(window.Open(scratch.MainForm()), Is.True);
+    Assert.Multiple(() => {
+      Assert.That(window.Rules!.Findings, Is.Empty);
+      Assert.That(window.FindingsText, Is.Empty);
+      Assert.That(window.RulesMenu.DropDownItems[0].Text, Is.EqualTo("No findings"));
+    });
+
+    window.Surface!.Commands.Execute("component.resize", """{ "changes": [ { "component": "okButton", "x": 390, "y": 12, "width": 75, "height": 23 } ] }""");
+    var item = (ToolStripMenuItem)window.RulesMenu.DropDownItems[0];
+    Assert.Multiple(() => {
+      Assert.That(window.FindingsText, Is.EqualTo("1 warning"));
+      Assert.That(item.Text, Does.StartWith("NFD2001 okButton: "));
+      Assert.That(item.DropDownItems.Cast<ToolStripItem>().Select(i => i.Text), Is.EqualTo(new[] { "&Select okButton", "Move inside the form", "Shrink to fit the form" }));
+      Assert.That(window.Surface.Badges.Keys, Is.EqualTo(new[] { "okButton" }));
+    });
+
+    item.DropDownItems[0].PerformClick();
+    Assert.That(window.Surface.Selection.Primary, Is.EqualTo("okButton"));
+
+    item.DropDownItems[1].PerformClick();
+    Assert.Multiple(() => {
+      Assert.That(window.Session!.History.Text, Does.Contain("this.okButton.Location = new Point(325, 12);"));
+      Assert.That(window.Session.History.UndoDescription, Is.EqualTo("Move"));
+      Assert.That(window.FindingsText, Is.Empty);
+      Assert.That(window.Surface.Badges, Is.Empty);
+    });
+  }
+
+  [Test]
+  public void Given_AnEditorConfigNextToTheForm_Then_ItsSeveritiesApply() {
+    using var scratch = new ScratchFolder();
+    File.WriteAllText(scratch.File(".editorconfig"), "root = true\n\n[*.Designer.cs]\nnativeforms_designer.rule.NFD2001.severity = error\n");
+    var (window, _) = NewWindow();
+    Assert.That(window.Open(scratch.MainForm()), Is.True);
+    window.Surface!.Commands.Execute("component.resize", """{ "changes": [ { "component": "okButton", "x": 390, "y": 12, "width": 75, "height": 23 } ] }""");
+
+    Assert.Multiple(() => {
+      Assert.That(window.Rules!.Settings.Severities["NFD2001"], Is.EqualTo(DesignRuleSeverity.Error));
+      Assert.That(window.FindingsText, Is.EqualTo("1 error"));
+    });
+  }
 }
