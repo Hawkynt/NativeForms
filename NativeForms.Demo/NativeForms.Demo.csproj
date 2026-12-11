@@ -26,6 +26,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- AccessibilityTreeTests opens the gallery's MainForm and reads its tree back per platform. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
     <ProjectReference Include="..\NativeForms.Flags\NativeForms.Flags.csproj" />
     <ProjectReference Include="..\NativeForms.Backends.Windows\NativeForms.Backends.Windows.csproj" />

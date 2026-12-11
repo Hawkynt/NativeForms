@@ -98,6 +98,13 @@ Form form = minimalStartup
 if (!minimalStartup)
   Autopilot.Attach((MainForm)form);
 
+// --a11y-tree FILE writes the NSAccessibility tree of each accessibility test case and of every gallery
+// page, then exits. macOS only: AccessibilityTreeTests starts it there, because AppKit answers only on
+// the main thread and a test runner's thread is not that.
+var treeIndex = Array.IndexOf(args, "--a11y-tree");
+if (!minimalStartup && treeIndex >= 0 && treeIndex + 1 < args.Length)
+  return AccessibilityTree.Dump((MainForm)form, args[treeIndex + 1]);
+
 // --page N opens the gallery on its Nth tab — a still frame for a real screen grab, which (unlike the
 // in-process shot) shows stock controls exactly as the desktop composes them.
 var pageIndex = Array.IndexOf(args, "--page");
