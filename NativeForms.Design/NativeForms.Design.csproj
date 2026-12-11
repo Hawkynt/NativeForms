@@ -38,6 +38,9 @@
     <!-- The assistant's OpenAI-compatible provider (Assist/OpenAIChatProvider.cs): the official OpenAI .NET SDK,
          MIT. -->
     <PackageReference Include="OpenAI" Version="2.15.0" />
+    <!-- The designer's MCP server (Assist/DesignerMcpServer.cs): the official Model Context Protocol C# SDK,
+         Apache-2.0. Only the core package: the HTTP transport runs on HttpListener, without ASP.NET Core. -->
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" />
   </ItemGroup>
 
   <ItemGroup>

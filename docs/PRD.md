@@ -2519,6 +2519,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       user declined; applied changes stay one undo step per turn.
 - [x] Activity log with origin (`DesignerCommandOrigin`: user, assistant, `MCP: <client>`) for every
       executed or declined command.
+- [x] MCP server (#250): `DesignerMcpServer` on the official MCP C# SDK; one tool per designer command with the
+      command's schema (tools follow the command registry), schema errors as tool errors, every change an undo
+      step; resources for the project, the document (JSON and `.Designer.cs`), the code-behind, diagnostics, the
+      commands and the form's resource tables.
+- [x] `nativeforms-designer mcp [--stdio | --http <port>] <form> [--project <path>]`: headless, saves each change;
+      HTTP on `127.0.0.1` only, with a per-session bearer token and `Host`/`Origin` checks.
+- [x] Tools > Serve over MCP: the open form over HTTP, commands on the UI thread, changes through the approval
+      gate and its window, origin `MCP: <client>` in the activity log.
 
 ### 17.11 Data bindings in the code model (`NativeForms.Design`, #220)
 

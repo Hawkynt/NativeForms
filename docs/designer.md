@@ -1476,6 +1476,49 @@ var loop = new AssistantToolLoop(provider, tools) { Approval = gate };
   `Origin` property), `MCP: <client>` for MCP clients. It flows with async calls:
   `using (DesignerCommandOrigin.Use("MCP: vscode")) …`.
 
+## The MCP server
+
+External assistant tools drive the designer through the Model Context Protocol (#250). `DesignerMcpServer`
+is built on the official MCP C# SDK (`ModelContextProtocol.Core`, Apache-2.0).
+
+```bash
+nativeforms-designer mcp MainForm.cs                    # stdio: the client starts the process
+nativeforms-designer mcp --http 8765 MainForm.cs        # loopback HTTP; prints the endpoint and the token
+```
+
+- **Tools are the designer commands.** There is one tool per command of the command layer (`property.set`,
+  `component.add`, `event.wire`, `form.render`, …), and the tool's input schema is the command's argument
+  schema. Commands that land later show up as tools with no MCP code. Each call is parsed and validated
+  against the schema first: invalid input returns a tool error naming the field, and nothing runs. A change
+  is one undo step. `form.render` returns its picture as an image, headless too.
+- **Resources.**
+
+  | URI | Content |
+  | --- | --- |
+  | `nativeforms://project` | The project and the form's files |
+  | `nativeforms://form/document` | The components with their types, parents, properties and events (JSON) |
+  | `nativeforms://form/designer` | The `.Designer.cs` text |
+  | `nativeforms://form/code` | The code-behind |
+  | `nativeforms://form/diagnostics` | Problems in the designer file and the rule findings |
+  | `nativeforms://commands` | The command descriptions |
+  | `nativeforms://resources/<file>.resx` | The form's resource tables, one per culture |
+
+- **Headless** (`mcp`). No window and no backend. Every change is saved at once, so the files on disk always
+  show the last call. In stdio mode, standard output carries only the protocol, and messages go to standard
+  error.
+- **In the app.** *Tools > Serve over MCP* serves the open form at `http://127.0.0.1:8765/mcp` and copies the
+  token to the clipboard. Commands run on the UI thread, and every change goes through the approval gate:
+  it waits in an approval window with its diff, and the activity log records `MCP: <client>` as its origin.
+  These changes are not saved for you; they are undo steps like your own.
+- **HTTP security.** The Streamable HTTP transport runs on `HttpListener` bound to `127.0.0.1`, so other
+  hosts cannot connect. Each start creates a random token (32 bytes), which clients send as
+  `Authorization: Bearer <token>`. Requests without it get 401. A request whose `Host` or `Origin` names
+  another host is refused, which stops DNS rebinding from a web page. Each client has its own session
+  (`Mcp-Session-Id`).
+- **Tests.** Contract tests use the SDK's own client: over in-memory pipes for stdio, and over loopback
+  HTTP with the token, without it and with a wrong one. A further test connects to the machine's other
+  addresses and expects a refusal.
+
 ## Importing WinForms: the mapping table
 
 Every step of the WinForms importer (epic #178) reads one table, `WinFormsMapping.Default`

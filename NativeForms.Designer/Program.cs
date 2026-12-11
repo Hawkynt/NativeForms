@@ -7,7 +7,8 @@ using Hawkynt.NativeForms.Design;
 using Hawkynt.NativeForms.Designer;
 
 var commandLine = DesignerCommandLine.Parse(args);
-if (commandLine.ShowHelp || commandLine.Error is not null || commandLine.Smoke)
+// The HTTP MCP server prints its endpoint and token, so it needs the console before the writers are wrapped.
+if (commandLine.ShowHelp || commandLine.Error is not null || commandLine.Smoke || commandLine.Mcp == DesignerMcpMode.Http)
   ConsoleOutput.AttachToParent();
 
 // Everything the designer prints passes the secret redactor, so an API key never reaches a console or a log.
@@ -21,6 +22,16 @@ AppDomain.CurrentDomain.ProcessExit += (_, _) => {
 if (commandLine.ShowHelp) {
   Console.WriteLine(DesignerCommandLine.Usage);
   return 0;
+}
+
+// Headless MCP server: no window and no backend. Standard output carries only the protocol in stdio mode.
+if (commandLine.Mcp != DesignerMcpMode.None && commandLine.Error is null) {
+  using var stop = new CancellationTokenSource();
+  Console.CancelKeyPress += (_, e) => {
+    e.Cancel = true;
+    stop.Cancel();
+  };
+  return DesignerMcpHost.RunAsync(commandLine, Console.OpenStandardInput(), Console.OpenStandardOutput(), Console.Error, stop.Token).GetAwaiter().GetResult();
 }
 
 BackendRegistry.Register(new Win32Backend());
