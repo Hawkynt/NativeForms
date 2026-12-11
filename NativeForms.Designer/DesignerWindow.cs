@@ -28,6 +28,8 @@ internal sealed class DesignerWindow : Form {
   private readonly bool _loadProjectCatalogs;
   private readonly Dictionary<string, DesignerCatalog> _projectCatalogs = new(StringComparer.Ordinal);
   private readonly ToolStripStatusLabel _status = new() { Spring = true };
+  private readonly ToolStripStatusLabel _findings = new();
+  private readonly ToolStripMenuItem _rules = new("&Rules");
   private readonly ToolStripMenuItem _save = new("&Save") { ShortcutKeys = Keys.Control | Keys.S };
   private readonly ToolStripMenuItem _saveAs = new("Save &As...");
   // Undo, redo and delete are the surface's own keys while it has the focus; as menu shortcuts they would
@@ -69,6 +71,7 @@ internal sealed class DesignerWindow : Form {
 
     var status = new StatusStrip { Dock = DockStyle.Bottom };
     status.Items.Add(_status);
+    status.Items.Add(_findings);
 
     this.Controls.Add(main);
     this.Controls.Add(status);
@@ -107,6 +110,27 @@ internal sealed class DesignerWindow : Form {
 
   /// <summary>The status line.</summary>
   public string StatusText => _status.Text;
+
+  /// <summary>The rule findings' summary in the status bar (<c>1 warning, 2 suggestions</c>), empty when there are none.</summary>
+  public string FindingsText => _findings.Text;
+
+  /// <summary>The <c>Rules</c> menu: one item per finding (selecting it selects the component), with its fixes as sub-items.</summary>
+  public ToolStripMenuItem RulesMenu => _rules;
+
+  /// <summary>The designer rules over the open document, with the severities of its <c>.editorconfig</c>; <see langword="null"/> without a document.</summary>
+  public DesignRuleEngine? Rules { get; private set; }
+
+  /// <summary>Applies a rule finding's fix: one undo step.</summary>
+  /// <returns>Whether the document changed.</returns>
+  public bool ApplyFix(DesignFix fix) {
+    ArgumentNullException.ThrowIfNull(fix);
+    if (this.Rules is not { } rules)
+      return false;
+
+    var result = rules.ApplyFix(fix);
+    this.ShowError(result.Error);
+    return result.Changed;
+  }
 
   /// <summary>The title the window shows: the document, a <c>*</c> while it has unsaved changes, and the app.</summary>
   public static string TitleOf(DesignerSession? session)
@@ -303,13 +327,54 @@ internal sealed class DesignerWindow : Form {
     Replace(_surfaceHost, surfaceView);
     Replace(_inspectorHost, inspectorView);
     Replace(_outlineHost, outlineView);
+    this.Rules?.Dispose();
+    var rules = new DesignRuleEngine(surface.Commands, settings: DesignRuleSettings.Load(session.Paths.DesignerFile));
+    rules.FindingsChanged += (_, _) => this.ShowFindings();
+    this.Rules = rules;
     this.Surface = surface;
     this.SurfaceView = surfaceView;
     this.InspectorView = inspectorView;
     this.OutlineView = outlineView;
 
     _status.Text = (session.Paths.Project is { } project ? "Project: " + project : "No project found") + catalogNote;
+    this.ShowFindings();
     this.UpdateState();
+  }
+
+  /// <summary>Shows the rule findings: badges on the surface, the count in the status bar and the Rules menu.</summary>
+  private void ShowFindings() {
+    var findings = this.Rules?.Findings ?? [];
+    this.Surface?.ShowFindings(findings);
+    _findings.Text = string.Join(", ", findings
+      .GroupBy(f => f.Severity)
+      .OrderByDescending(g => g.Key)
+      .Select(g => Count(g.Count(), g.Key switch {
+        DesignRuleSeverity.Error => "error",
+        DesignRuleSeverity.Warning => "warning",
+        _ => "suggestion",
+      })));
+    _findings.ToolTipText = string.Join(Environment.NewLine, findings.Select(f => f.ToString()));
+
+    _rules.DropDownItems.Clear();
+    foreach (var finding in findings) {
+      var item = new ToolStripMenuItem($"{finding.RuleId} {finding.Component}: {finding.Message}");
+      var component = finding.Component;
+      var select = new ToolStripMenuItem("&Select " + component);
+      select.Click += (_, _) => this.Surface?.Selection.Set(component);
+      item.DropDownItems.Add(select);
+      foreach (var fix in finding.Fixes) {
+        var apply = new ToolStripMenuItem(fix.Title);
+        apply.Click += (_, _) => this.ApplyFix(fix);
+        item.DropDownItems.Add(apply);
+      }
+
+      _rules.DropDownItems.Add(item);
+    }
+
+    if (findings.Count == 0)
+      _rules.DropDownItems.Add(new ToolStripMenuItem("No findings") { Enabled = false });
+
+    static string Count(int n, string noun) => $"{n} {noun}{(n == 1 ? "" : "s")}";
   }
 
   private ToolboxView NewToolbox(DesignerCatalog catalog) {
@@ -414,6 +479,7 @@ internal sealed class DesignerWindow : Form {
     var menu = new MenuStrip { Dock = DockStyle.Top };
     menu.Items.Add(file);
     menu.Items.Add(edit);
+    menu.Items.Add(_rules);
     return menu;
   }
 }

@@ -47,6 +47,7 @@ public sealed class DesignSurface {
   private Rectangle _preview;
   private Point _delta;
   private IReadOnlyList<SnapLine> _snapLines = [];
+  private Dictionary<string, DesignFinding> _badges = new(StringComparer.Ordinal);
 
   /// <summary>Opens a surface on a history's document.</summary>
   /// <param name="history">The document and its undo stack.</param>
@@ -101,10 +102,28 @@ public sealed class DesignSurface {
   /// <summary>Why the last command was refused (a property the code model cannot write), or <see langword="null"/>.</summary>
   public string? LastError { get; private set; }
 
+  /// <summary>The rule badges: the most severe finding per component (<see cref="ShowFindings"/>).</summary>
+  public IReadOnlyDictionary<string, DesignFinding> Badges => _badges;
+
+  /// <summary>Shows rule findings as badges on their components, the most severe one per component.</summary>
+  public void ShowFindings(IEnumerable<DesignFinding> findings) {
+    ArgumentNullException.ThrowIfNull(findings);
+    Dictionary<string, DesignFinding> badges = new(StringComparer.Ordinal);
+    foreach (var finding in findings)
+      if (finding.Severity != DesignRuleSeverity.None && (!badges.TryGetValue(finding.Component, out var shown) || finding.Severity > shown.Severity))
+        badges[finding.Component] = finding;
+
+    if (badges.Count == _badges.Count && badges.All(b => _badges.TryGetValue(b.Key, out var old) && old == b.Value))
+      return;
+
+    _badges = badges;
+    this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+  }
+
   /// <summary>Raised after <see cref="Scene"/> was rebuilt from the document.</summary>
   public event EventHandler? SceneChanged;
 
-  /// <summary>Raised when what the adorner layer draws changed: selection, drag preview, snap lines or rubber band.</summary>
+  /// <summary>Raised when what the adorner layer draws changed: selection, drag preview, snap lines, rubber band or badges.</summary>
   public event EventHandler? AdornersChanged;
 
   /// <summary>The grips of a shown component (none for a tray component), disabled where they would fight its dock.</summary>

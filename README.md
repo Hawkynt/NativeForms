@@ -188,7 +188,9 @@ unsaved edits is merged three ways, and conflicting lines are named before anyth
 inside a project, the toolbox also lists that project's own controls, read from source with Roslyn.
 Every edit is a named command with a JSON schema, a diff preview and one undo step. The same commands
 drive a windowless `DesignSession` for scripts and tool servers, including `form.render` to a PNG
-([`docs/designer.md`](docs/designer.md#the-command-layer)).
+([`docs/designer.md`](docs/designer.md#the-command-layer)). Designer rules check accessibility,
+clipping and resource use after every edit. Findings show as badges with one-click fixes, and their
+severities come from `.editorconfig` ([`docs/designer-rules.md`](docs/designer-rules.md)).
 
 ![The NativeForms Designer: toolbox, design surface, outline and property grid](docs/screenshots/designer-windows.png)
 

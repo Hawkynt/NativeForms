@@ -716,6 +716,37 @@ because there is no font engine. `DesignerCommands.BitmapFactory` picks another 
 `DesignSession` is the windowless host: history, surface, inspector, outline and command layer, wired
 as the designer app wires them. Tool servers, scripts and tests drive it.
 
+## The rule engine
+
+Checks over the design document are `DesignRule`s, and a `DesignRuleEngine` runs them. A rule has:
+
+- an id (`NFD2001`), a title, a category and a default severity;
+- `Check(component, context)`, which returns findings. A finding names the component and the
+  property, has a message, and may offer fixes. A fix is a designer command with its arguments.
+
+The context gives the rule the document, the catalog and the live scene (controls with their bounds),
+so a rule reads typed properties without reflection.
+
+```csharp
+var session = DesignSession.Open(designerText, code);
+session.Rules.Settings = DesignRuleSettings.Load("Forms/MainForm.Designer.cs"); // the .editorconfig severities
+foreach (var finding in session.Rules.Findings)
+  Console.WriteLine(finding);              // button1: warning NFD2001: button1 (...) reaches outside the form ...
+session.Rules.ApplyFix(session.Rules.Findings[0].Fixes[0]);   // one undo step; the finding goes away
+```
+
+The engine follows the document's history, so it sees commands, undo, redo and reloads alike. After
+each change it compares every component with its state before the change. It re-checks a component
+with a rule only when the component is new, changed its type or parent, or changed one of the
+properties in the rule's `Properties` set. A rule that `WatchesRelatives` also re-checks the parent and
+children of a changed component: a clipping check re-runs for the children when their container is
+resized. `CheckCount` counts the single checks.
+
+A rule turned off in `.editorconfig` (`none`) does not run. In the designer app, findings show as a
+badge on the component's top-right corner, coloured by severity, and as a count in the status bar.
+The **Rules** menu lists them, with *Select* and each fix as sub-items. The rules, their ids and the
+`.editorconfig` keys are listed in [designer-rules.md](designer-rules.md).
+
 ## Not yet
 
 The surface shows a control whose file sets no `Size` and whose type has no default size (a hand-written

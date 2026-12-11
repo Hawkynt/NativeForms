@@ -2289,3 +2289,20 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] `DesignSession`: the windowless host (history, surface, inspector, outline, commands).
 - [ ] The commands of later features (bindings, resources, refactorings, import, graphs, sketch)
       register as they land.
+
+### 17.8 Rule engine (`NativeForms.Design`, #268)
+
+- [x] `DesignRule` (id, title, category, default severity, `Check(component, context)` → findings with
+      component, property, message and fixes as commands of 17.7); `DesignRuleEngine` with `Findings`,
+      `FindingsChanged` and `ApplyFix` (one undo step).
+- [x] Incremental: after each history change only the changed components re-check, and only with the
+      rules interested in the changed properties (`Properties`); `WatchesRelatives` adds the parent and
+      children; tested with a check counter.
+- [x] Severities per project from `.editorconfig` (`nativeforms_designer.rule.<id>.severity =
+      none|suggestion|warning|error|default`), read upwards to `root = true`, with EditorConfig globs.
+- [x] Built-in rules NFD1001 (image-only control without an accessible name), NFD2001 (control outside
+      its container), NFD2002 (zero width or height), NFD3001 (timer faster than the screen); ids in
+      `docs/designer-rules.md`.
+- [x] Findings as badges on the surface (`DesignSurface.Badges`), a count in the status bar and a Rules
+      menu with Select and the fixes; `DesignSession.Rules` for windowless hosts.
+- [ ] Findings in the Errors pane (source "Designer") with the shell redesign (#202).
