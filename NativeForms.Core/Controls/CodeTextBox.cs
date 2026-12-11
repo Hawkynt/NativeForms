@@ -15,7 +15,8 @@ namespace Hawkynt.NativeForms;
 public partial class CodeTextBox : OwnerDrawnControl {
   private const int _GutterPad = 6;
   private const int _TextPad = 4;
-  private const int _MaxCompletionRows = 8;
+  private const int _MaxCompletionRows = 8;     // rows visible at once; longer lists scroll
+  private const int _MaxCompletionItems = 200;  // items a list holds
 
   // Completion popup geometry in 96-dpi logical pixels, scaled through LogicalToDevice where used.
   private const int _CompletionPad = 4;           // left/right inset of a row's content
@@ -38,6 +39,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   private IPopupPeer? _completionPopup;
   private readonly List<CompletionRow> _completions = [];
   private int _completionHover = -1;
+  private int _completionTop;   // the first visible row of a list longer than _MaxCompletionRows
   private bool _completionShown;
   private int _completionWordStart;
   private Size _completionSize;
@@ -119,6 +121,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   /// <summary>The selected completion row, -1 when none — for headless tests.</summary>
   internal int CompletionSelectionForTest => _completionHover;
+
+  /// <summary>The first visible row of a scrolling completion list — for headless tests.</summary>
+  internal int CompletionTopForTest => _completionTop;
 
   /// <summary>The whole document. Getting joins the lines with '\n'; setting splits on newlines and
   /// resets the caret to the start.</summary>
@@ -875,6 +880,11 @@ public partial class CodeTextBox : OwnerDrawnControl {
     if (char.IsControl(e.KeyChar))
       return;
 
+    if (this.CommitCompletionWith(e.KeyChar)) {
+      e.Handled = true;
+      return;
+    }
+
     if (this.HandleLinkedChar(e.KeyChar)) {
       e.Handled = true;
       return;
@@ -1048,6 +1058,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
     if (_completionHover >= _completions.Count || _completionHover < 0)
       _completionHover = 0;
+    this.ScrollCompletionTo(_completionHover);
 
     var size = this.LayoutCompletion();
     var popup = _completionPopup ??= this.CreateCompletionPopup(backend);
@@ -1071,15 +1082,17 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// <summary>Appends a candidate with its measurements; <see langword="true"/> once the list is full.</summary>
   private bool AddCompletion(CodeCompletionItem item) {
     _completions.Add(new CompletionRow(item, this.MeasureWidth(item.Text), this.MeasureWidth(item.Detail ?? string.Empty), null));
-    return _completions.Count >= _MaxCompletionRows;
+    return _completions.Count >= _MaxCompletionItems;
   }
 
   /// <summary>
   /// Sizes the popup to its rows: wide enough for the widest text plus its detail (and the glyph column when
-  /// any row has a kind or an image), clamped to the logical minimum and maximum, then scaled to the DPI.
-  /// Wraps each row's documentation to that width and makes the strip under the list as tall as the
-  /// longest wrap, capped at <see cref="_CompletionMaxDocLines"/> lines, so moving the selection never
-  /// resizes the popup. An empty list yields the minimum width and no height.
+  /// any row has a kind or an image), clamped to the logical minimum and maximum, then scaled to the DPI,
+  /// and as tall as <see cref="_MaxCompletionRows"/> rows at most (a longer list scrolls). Wraps each row's
+  /// documentation to that width and makes the strip under the list as tall as the longest wrap, capped at
+  /// <see cref="_CompletionMaxDocLines"/> lines, so moving the selection never resizes the popup; a list
+  /// that scrolls takes the cap and wraps a row's documentation when it is shown. An empty list yields
+  /// the minimum width and no height.
   /// </summary>
   internal Size LayoutCompletion() {
     var lineHeight = this.LineHeight;
@@ -1100,31 +1113,65 @@ public partial class CodeTextBox : OwnerDrawnControl {
     var width = Math.Clamp(pad + (glyphs ? lineHeight + (pad / 2) : 0) + content + pad, min, max);
 
     var docLines = 0;
-    if (docs)
-      for (var i = 0; i < _completions.Count; ++i) {
-        var row = _completions[i];
-        if (string.IsNullOrEmpty(row.Item.Documentation))
-          continue;
-
-        var lines = TextWrapper.Wrap(row.Item.Documentation, width - (2 * pad), this.MeasureWidth, breakLongWords: true);
-        if (lines.Count > _CompletionMaxDocLines) {
-          lines.RemoveRange(_CompletionMaxDocLines, lines.Count - _CompletionMaxDocLines);
-          lines[^1] += TextTrim.Ellipsis; // drawn ellipsized, so the cut always shows
-        }
-
-        _completions[i] = row with { Documentation = lines };
-        docLines = Math.Max(docLines, lines.Count);
-      }
+    var scrolls = _completions.Count > _MaxCompletionRows;
+    if (docs && scrolls)
+      docLines = _CompletionMaxDocLines;
+    else if (docs)
+      for (var i = 0; i < _completions.Count; ++i)
+        if (this.WrapCompletionDocumentation(i, width) is { } lines)
+          docLines = Math.Max(docLines, lines.Count);
 
     _completionGlyphs = glyphs;
     _completionDocLines = docLines;
-    var height = (_completions.Count * lineHeight) + (docLines > 0 ? (docLines * lineHeight) + (2 * pad) + 1 : 0);
+    var visible = Math.Min(_completions.Count, _MaxCompletionRows);
+    var height = (visible * lineHeight) + (docLines > 0 ? (docLines * lineHeight) + (2 * pad) + 1 : 0);
     return new Size(width, height);
+  }
+
+  /// <summary>A row's documentation wrapped to the popup's width (and kept with the row), capped at
+  /// <see cref="_CompletionMaxDocLines"/> lines; <see langword="null"/> when it has none.</summary>
+  private List<string>? WrapCompletionDocumentation(int index, int width) {
+    var row = _completions[index];
+    if (row.Documentation is { } wrapped)
+      return wrapped;
+    if (string.IsNullOrEmpty(row.Item.Documentation))
+      return null;
+
+    var pad = this.LogicalToDevice(_CompletionPad);
+    var lines = TextWrapper.Wrap(row.Item.Documentation, width - (2 * pad), this.MeasureWidth, breakLongWords: true);
+    if (lines.Count > _CompletionMaxDocLines) {
+      lines.RemoveRange(_CompletionMaxDocLines, lines.Count - _CompletionMaxDocLines);
+      lines[^1] += TextTrim.Ellipsis; // drawn ellipsized, so the cut always shows
+    }
+
+    _completions[index] = row with { Documentation = lines };
+    return lines;
+  }
+
+  /// <summary>Scrolls a list longer than the popup so the row at <paramref name="index"/> is visible.</summary>
+  private void ScrollCompletionTo(int index) {
+    var last = Math.Max(0, _completions.Count - _MaxCompletionRows);
+    if (index < _completionTop)
+      _completionTop = index;
+    else if (index >= _completionTop + _MaxCompletionRows)
+      _completionTop = index - _MaxCompletionRows + 1;
+    _completionTop = Math.Clamp(_completionTop, 0, last);
+  }
+
+  /// <summary>Moves the selection to <paramref name="index"/> (clamped) and scrolls it into view.</summary>
+  private void SelectCompletion(int index) {
+    if (_completions.Count == 0)
+      return;
+
+    _completionHover = Math.Clamp(index, 0, _completions.Count - 1);
+    this.ScrollCompletionTo(_completionHover);
+    _completionPopup?.InvalidateAll();
   }
 
   private void HideCompletion() {
     this.CancelCompletionRequest();
     _completionHover = -1;
+    _completionTop = 0;
     if (!_completionShown)
       return;
 
@@ -1138,6 +1185,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     popup.Paint += (_, e) => this.OnCompletionPaint(e.Graphics);
     popup.MouseMove += (_, e) => this.OnCompletionMouseMove(e);
     popup.MouseDown += (_, e) => this.OnCompletionMouseDown(e);
+    popup.MouseWheel += (_, e) => this.OnCompletionMouseWheel(e);
     popup.KeyDown += (_, e) => this.OnCompletionKeyDown(e);
     popup.KeyPress += (_, e) => this.OnCompletionKeyPress(e);
     popup.Dismissed += (_, _) => { _completionShown = false; _completionHover = -1; };
@@ -1151,13 +1199,15 @@ public partial class CodeTextBox : OwnerDrawnControl {
     var pad = this.LogicalToDevice(_CompletionPad);
     var gap = this.LogicalToDevice(_CompletionDetailGap);
     var width = _completionSize.Width;
-    var rows = _completions.Count;
+    var rows = Math.Min(_completions.Count, _MaxCompletionRows);
+    var scrolls = _completions.Count > rows;
     g.FillRectangle(theme.FieldBackground, new Rectangle(0, 0, width, _completionSize.Height));
-    for (var i = 0; i < rows; ++i) {
+    for (var r = 0; r < rows && _completionTop + r < _completions.Count; ++r) {
+      var i = _completionTop + r;
       var row = _completions[i];
       var item = row.Item;
       var selected = i == _completionHover;
-      var bounds = new Rectangle(0, i * lineHeight, width, lineHeight);
+      var bounds = new Rectangle(0, r * lineHeight, width, lineHeight);
       if (selected)
         GlyphRenderer.FillSelection(g, theme, bounds);
 
@@ -1174,7 +1224,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
       }
 
       // The text keeps its full width when it can; the detail takes what is left, right-aligned.
-      var right = width - pad;
+      var right = width - pad - (scrolls ? pad : 0);
       var textWidth = Math.Min(row.TextWidth, Math.Max(0, right - x));
       var textColor = selected ? theme.SelectionText : theme.ControlText;
       g.DrawText(item.Text, font, textColor, new Rectangle(x, bounds.Y, textWidth, lineHeight), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
@@ -1186,10 +1236,18 @@ public partial class CodeTextBox : OwnerDrawnControl {
       }
     }
 
+    if (scrolls) {
+      // A thumb at the right edge shows where the visible rows are in the list.
+      var track = rows * lineHeight;
+      var thumb = Math.Max(lineHeight / 2, track * rows / _completions.Count);
+      var thumbTop = (track - thumb) * _completionTop / Math.Max(1, _completions.Count - rows);
+      g.FillRectangle(theme.Border, new Rectangle(width - pad, thumbTop + 1, Math.Max(2, pad - 2), Math.Max(1, thumb - 2)));
+    }
+
     if (_completionDocLines > 0) {
       var top = rows * lineHeight;
       g.DrawLine(theme.Border, 0, top, width, top);
-      if (_completionHover >= 0 && _completionHover < rows && _completions[_completionHover].Documentation is { } doc)
+      if (_completionHover >= 0 && _completionHover < _completions.Count && this.WrapCompletionDocumentation(_completionHover, width) is { } doc)
         for (var i = 0; i < doc.Count; ++i)
           g.DrawText(doc[i], font, theme.ControlText,
               new Rectangle(pad, top + 1 + pad + (i * lineHeight), width - (2 * pad), lineHeight), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
@@ -1199,21 +1257,38 @@ public partial class CodeTextBox : OwnerDrawnControl {
   }
 
   private void OnCompletionMouseMove(MouseEventArgs e) {
-    var hover = e.Y / this.LineHeight;
-    if (hover == _completionHover || hover < 0 || hover >= _completions.Count)
+    var row = e.Y / this.LineHeight;
+    var hover = _completionTop + row;
+    if (hover == _completionHover || row < 0 || row >= _MaxCompletionRows || hover >= _completions.Count)
       return;
 
     _completionHover = hover;
     _completionPopup?.InvalidateAll();
   }
 
-  private void OnCompletionMouseDown(MouseEventArgs e) => this.AcceptCompletion(e.Y / this.LineHeight);
+  private void OnCompletionMouseDown(MouseEventArgs e) {
+    var row = e.Y / this.LineHeight;
+    if (row >= 0 && row < _MaxCompletionRows)
+      this.AcceptCompletion(_completionTop + row);
+  }
+
+  private void OnCompletionMouseWheel(MouseEventArgs e) {
+    var last = Math.Max(0, _completions.Count - _MaxCompletionRows);
+    var top = Math.Clamp(_completionTop - (Math.Sign(e.Delta) * 3), 0, last);
+    if (top == _completionTop)
+      return;
+
+    _completionTop = top;
+    _completionPopup?.InvalidateAll();
+  }
 
   private void OnCompletionKeyDown(KeyEventArgs e) {
     var count = _completions.Count;
     switch (e.KeyCode) {
-      case Keys.Down: _completionHover = _completionHover + 1 >= count ? 0 : _completionHover + 1; _completionPopup?.InvalidateAll(); e.Handled = true; break;
-      case Keys.Up: _completionHover = _completionHover <= 0 ? count - 1 : _completionHover - 1; _completionPopup?.InvalidateAll(); e.Handled = true; break;
+      case Keys.Down: this.SelectCompletion(_completionHover + 1 >= count ? 0 : _completionHover + 1); e.Handled = true; break;
+      case Keys.Up: this.SelectCompletion(_completionHover <= 0 ? count - 1 : _completionHover - 1); e.Handled = true; break;
+      case Keys.PageDown: this.SelectCompletion(_completionHover + _MaxCompletionRows); e.Handled = true; break;
+      case Keys.PageUp: this.SelectCompletion(_completionHover - _MaxCompletionRows); e.Handled = true; break;
       case Keys.Enter or Keys.Tab: this.AcceptCompletion(_completionHover); e.Handled = true; break;
       case Keys.Escape: this.HideCompletion(); e.Handled = true; break;
       case Keys.Back:
@@ -1228,22 +1303,79 @@ public partial class CodeTextBox : OwnerDrawnControl {
   }
 
   private void OnCompletionKeyPress(KeyPressEventArgs e) {
-    if (char.IsControl(e.KeyChar))
+    if (char.IsControl(e.KeyChar) || this.CommitCompletionWith(e.KeyChar))
       return;
 
     this.InsertText(e.KeyChar.ToString(), typing: true);
     this.MaybeAutoComplete(e.KeyChar); // refilter against the extended prefix
   }
 
-  /// <summary>Replaces the current word with the completion at <paramref name="index"/>: its
-  /// <see cref="CodeCompletionItem.InsertText"/> when set, else its text.</summary>
-  private void AcceptCompletion(int index) {
+  /// <summary>Accepts the selected completion when <paramref name="c"/> is one of its commit characters, then
+  /// types <paramref name="c"/> as if the list had been closed.</summary>
+  private bool CommitCompletionWith(char c) {
+    if (!_completionShown || _completionHover < 0 || _completionHover >= _completions.Count
+        || _completions[_completionHover].Item.CommitCharacters is not { } commit || !commit.Contains(c))
+      return false;
+
+    this.AcceptCompletion(_completionHover, c);
+    return true;
+  }
+
+  /// <summary>Replaces the current word with the completion at <paramref name="index"/>: what its
+  /// <see cref="CodeCompletionItem.GetChange"/> answers, else its <see cref="CodeCompletionItem.InsertText"/>
+  /// when set, else its text; then types the commit character, if any.</summary>
+  private void AcceptCompletion(int index, char commitCharacter = '\0') {
     if (index < 0 || index >= _completions.Count)
       return;
 
     var item = _completions[index].Item;
     this.HideCompletion();
+    if (item.GetChange is { } getChange) {
+      var request = new CodeCompletionCommitRequest(this.CurrentSnapshot, this.OffsetOf(_caretLine, _completionWordStart), this.OffsetOf(_caretLine, _caretCol), commitCharacter);
+      var token = Renew(ref this.Async_.Completion).Token;
+      this.Await(ChangeOrNull(getChange, request, token), token, change => this.ApplyCompletionChange(item, request, change));
+      return;
+    }
+
     this.Replace(_caretLine, _completionWordStart, _caretLine, _caretCol, Normalize(item.InsertText ?? item.Text));
+    this.TypeCommitCharacter(commitCharacter);
+  }
+
+  /// <summary>A change provider's answer, with a failure turned into <see langword="null"/> (the fallback insert).</summary>
+  private static async ValueTask<CodeCompletionChange?> ChangeOrNull(Func<CodeCompletionCommitRequest, CancellationToken, ValueTask<CodeCompletionChange?>> getChange, CodeCompletionCommitRequest request, CancellationToken token) {
+    try {
+      return await getChange(request, token).ConfigureAwait(false);
+    } catch (Exception) when (!token.IsCancellationRequested) {
+      return null;
+    }
+  }
+
+  /// <summary>Applies an accepted item's change as one undo step — only to the text it was computed for.</summary>
+  private void ApplyCompletionChange(CodeCompletionItem item, CodeCompletionCommitRequest request, CodeCompletionChange? change) {
+    if (request.Snapshot.Version != _version)
+      return;
+
+    if (change is null || change.Edits.Count == 0) {
+      var (line, start) = this.PositionOf(request.WordStart);
+      var (endLine, end) = this.PositionOf(request.CaretOffset);
+      this.Replace(line, start, endLine, end, Normalize(item.InsertText ?? item.Text));
+      this.TypeCommitCharacter(request.CommitCharacter);
+      return;
+    }
+
+    this.ApplyEdits(change.Edits);
+    if (change.CaretOffset is { } caret)
+      this.Select(Math.Clamp(caret, 0, this.TextLength), 0);
+    if (!change.IncludesCommitCharacter)
+      this.TypeCommitCharacter(request.CommitCharacter);
+    this.EnsureCaretVisible();
+    this.Invalidate();
+  }
+
+  /// <summary>Types a commit character the way a key press would; <c>'\0'</c> types nothing.</summary>
+  private void TypeCommitCharacter(char c) {
+    if (c != '\0')
+      this.OnKeyPress(new KeyPressEventArgs(c));
   }
 
   /// <summary>Moves the caret <paramref name="dLine"/> rows (keeping its x) or <paramref name="dCol"/>

@@ -398,6 +398,8 @@ One completion entry. `new CodeCompletionItem(text)` or `new CodeCompletionItem(
 | `Documentation` | `string?` | Help text shown in a strip under the list while the item is selected; word-wrapped, line breaks kept. |
 | `InsertText` | `string?` | Committed instead of `Text`; may span lines. |
 | `Image` | `IImage?` | Drawn instead of the kind's glyph, scaled to the glyph cell. |
+| `CommitCharacters` | `string?` | Characters that accept the selected item when typed and are then typed themselves (`.`, `(`, `;` after a member name); `null` for none, so typing only refilters. |
+| `GetChange` | `Func<CodeCompletionCommitRequest, CancellationToken, ValueTask<CodeCompletionChange?>>?` | Computes what accepting the item changes: `TextEdit`s that may reach outside the word (a `using` at the top, a whole `override` signature), a caret offset and whether the commit character is already in them. Applied with `ApplyEdits` as one undo step if the text is still the one it was asked for; a failure or `null` falls back to `InsertText`. |
 
 ## Notes
 
@@ -408,10 +410,10 @@ One completion entry. `new CodeCompletionItem(text)` or `new CodeCompletionItem(
 - **Tab and Enter are claimed via `IsInputKey`** (and Escape while there are several carets), so the form's dialog-key chain does not steal Tab for focus navigation or Enter for the accept button.
 - **Driving an own popup** (rich completion, parameter info) while the editor keeps focus: handle `KeyDown` and set `Handled` for the keys the popup takes (Up/Down/Enter/Tab); claim Escape — which the form would send to its `CancelButton` — with `PreviewKeyDown` and `IsInputKey = true`, then handle it in `KeyDown` too.
 - The caret, selection and coloured spans are positioned by **measured** substring widths, not a monospace estimate, so they stay aligned under a proportional font.
-- The completion list is a grabbing popup whose keys are routed back into the editor; Enter or Tab accepts, Escape closes, and typing keeps filtering. It shows at most 8 rows.
+- The completion list is a grabbing popup whose keys are routed back into the editor; Enter or Tab accepts, a commit character accepts and is typed, Escape closes, and typing keeps filtering. It holds up to 200 items and shows 8 rows at a time: a longer list scrolls with the selection (Up/Down, PageUp/PageDown) and the mouse wheel, with a thumb at the right edge.
 - **Rich items**: every kind has a built-in glyph drawn through `IGraphics` (no image resources): data members in the theme accent, callables purple, types and literals in the token palette, words in the text colours; on the selected row the glyph takes the selection text colour. A list made only of `Text` items without images has no glyph column, so a plain `CompletionProvider` looks as before.
 - **Popup width** is measured from the widest row (glyph cell + text + 16 px gap + detail + padding), clamped to 120–480 px (240 px minimum when an item has documentation), all in 96-dpi pixels scaled to the DPI. A text or detail that does not fit is ellipsized; the text keeps priority over the detail. Refiltering resizes the open popup in place.
-- **Documentation** is a strip at the bottom of the same popup, not a second popup: it is as tall as the longest wrapped documentation among the shown items (at most 4 lines, the cut marked with `…`), so moving the selection never resizes or moves anything. Measurement and wrapping happen when the list is built; a repaint neither measures nor allocates.
+- **Documentation** is a strip at the bottom of the same popup, not a second popup: it is as tall as the longest wrapped documentation among the shown items (at most 4 lines, the cut marked with `…`), so moving the selection never resizes or moves anything. Measurement and wrapping happen when the list is built; a repaint neither measures nor allocates. A list that scrolls keeps the strip at 4 lines and wraps an item's documentation the first time it is selected.
 
 - **Markers**: background markers are painted under the selection; squiggles, underlines,
   strikethroughs and borders over the selection and the text, so a selected error stays visible.
