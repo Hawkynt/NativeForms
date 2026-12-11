@@ -95,6 +95,7 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `ShowLineNumbers` | `bool` | `true` | Whether the line numbers are drawn. |
 | `CodeActionsSource` | `Func<CodeActionsRequest, CancellationToken, ValueTask<IReadOnlyList<CodeAction>?>>?` | `null` | Quick fixes and refactorings for the caret or selection, asked 300 ms after it settles; any answer shows the lightbulb. Setting it opens the marker margin. |
 | `CodeActionsVisible` / `LightbulbVisible` | `bool` | `false` | Whether the code-action menu is open / the lightbulb shows. |
+| `LinkedEditActive` | `bool` | `false` | Whether a linked edit or a snippet session is running. |
 | `QuickInfoSource` | `Func<QuickInfoRequest, CancellationToken, ValueTask<IReadOnlyList<QuickInfoBlock>?>>` | `null` | Rich hover content, shown after the hover delay or on Ctrl+K,I. |
 | `QuickInfoVisible` / `SignatureHelpVisible` | `bool` | `false` | Whether the quick-info / signature-help popup is open. |
 | `SignatureHelpSource` | `Func<SignatureHelpRequest, CancellationToken, ValueTask<SignatureHelp?>>` | `null` | Parameter info, asked on `(`, `,`, Ctrl+Shift+Space and as the caret moves while open. |
@@ -148,6 +149,9 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `SelectRectangle(int anchorLine, int anchorColumn, int caretLine, int caretColumn)` | A rectangular selection: one caret per line, columns may lie past a line's end (virtual space). |
 | `SetCarets(IReadOnlyList<CaretSelection>)` | Replaces every caret; the first is the primary. Overlapping ones merge. |
 | `ShowFindBar(bool replace = false)` / `HideFindBar()` | Opens (Ctrl+F; with the replace row Ctrl+H) / closes (Escape) the find bar. |
+| `BeginLinkedEdit(IReadOnlyList<LinkedRange>, int primary = 0)` | Edits the ranges together (an inline rename), selecting the primary; throws on ranges outside the text or overlapping. |
+| `CommitLinkedEdit()` / `CancelLinkedEdit()` | Ends a linked edit keeping the text (Enter, raises `LinkedEditCommitted`) / restoring the originals (Escape). |
+| `InsertSnippet(string)` | Inserts a snippet with tab stops at the caret and starts a session on its placeholders. |
 | `ShowCodeActions()` / `HideCodeActions()` | Opens the code-action menu at the caret (Ctrl+., Alt+Enter), asking the source first when needed / closes it. |
 | `ShowQuickInfo()` / `HideQuickInfo()` | Asks `QuickInfoSource` at the caret (Ctrl+K,I) / closes the popup. |
 | `ShowSignatureHelp()` / `HideSignatureHelp()` | Asks `SignatureHelpSource` at the caret (Ctrl+Shift+Space) / closes the popup. |
@@ -160,6 +164,8 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | Name | Args | Description |
 |---|---|---|
 | `GutterMarkerClick` | `GutterMarkerClickEventArgs` (`Line`, `Markers`, `Button`) | A line's cell in the marker margin was pressed; the caret does not move. |
+| `LinkedEditChanged` | `LinkedEditChangedEventArgs` (`Text`, `Ranges`, `MarkInvalid(int)`, `HasConflicts`) | A linked edit's text changed; mark ranges whose new text conflicts. |
+| `LinkedEditCommitted` | `LinkedEditCommittedEventArgs` (`OriginalText`, `Text`, `Ranges`, `HasConflicts`) | Enter or `CommitLinkedEdit` ended a linked edit. |
 | `MouseHoverOffset` | `CodeHoverEventArgs` (`Offset`, `Location`, `Handled`) | The pointer rested on a character for the hover delay (500 ms). Call `ShowToolTip` or set `Handled` to replace the markers' own tooltip. |
 
 ### `TextMarker`
@@ -267,6 +273,24 @@ hovered entry's preview shows in a passive panel beside the menu, from `Preview`
 (the touched lines as removed and added). Enter or a click applies the edits through `ApplyEdits`, as one
 undo step. When the text changed before the edits arrive they are discarded and the actions are asked for
 again; Ctrl+. after an edit asks again rather than listing the old actions.
+
+### Linked editing and snippets
+
+`BeginLinkedEdit(ranges, primary)` selects the primary range; what is typed, deleted (Backspace/Delete
+stop at the range's edges) or pasted (line breaks become spaces) inside it is written into every range
+through `ApplyEdits`, so each keystroke is one undo step across all of them. The ranges are outlined in the
+accent colour and `Strings.LinkedEditHint` shows after the primary's line. After each change
+`LinkedEditChanged` (`Text`, `Ranges`) lets the host call `MarkInvalid(index)` on conflicting ranges,
+outlined red until the next change. Enter commits and raises `LinkedEditCommitted` (`OriginalText`,
+`Text`, `Ranges`, `HasConflicts`); Escape restores every range's original text in one undo step. Moving
+the caret into another range makes it the primary; moving it out of all of them commits. An edit made
+elsewhere (or Undo) ends the session.
+
+`InsertSnippet(text)` replaces the selection with the snippet in one undo step: `$1`, `${1}` and
+`${1:default}` are tab stops, a number used twice is a linked mirror (it takes the first default), `$0`
+is the final caret (else the snippet's end), and `\$`, `\}`, `\\` escape. Lines after the first take the
+caret line's indent. The first placeholder is selected; Tab and Shift+Tab move between them, Tab after the
+last or Enter goes to `$0` and ends the session, Escape ends it where it is. Placeholders do not nest.
 
 ### Minimap
 

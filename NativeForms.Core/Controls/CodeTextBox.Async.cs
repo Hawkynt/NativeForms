@@ -174,6 +174,7 @@ public partial class CodeTextBox {
   private void OnVersionChanged() {
     ++_version;
     this.CodeActionsTextChanged();
+    this.LinkedTextChanged();
     if (_asyncState is not { } state)
       return;
 
