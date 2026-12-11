@@ -1355,6 +1355,30 @@ var loop = new AssistantToolLoop(provider, tools) { Approval = gate };
   `Origin` property), `MCP: <client>` for MCP clients. It flows with async calls:
   `using (DesignerCommandOrigin.Use("MCP: vscode")) …`.
 
+## Importing WinForms: the mapping table
+
+Every step of the WinForms importer (epic #178) reads one table, `WinFormsMapping.Default`
+(`NativeForms.Design/Import`, #235): data, not code, so coverage is measurable and a new mapping is one line.
+
+- **Types** map to a NativeForms type, or to none, with the fallback the importer applies (owner decision on
+  #177): a placeholder panel that names the original type for a control, `#if WINFORMS_ORIGINAL` for other
+  code, a shim only where its behaviour is clear.
+- **Properties, events and methods** are `Same`, `Rename`, `Convert` (an enum through its member map, a font,
+  an image, a cursor, a URI, or an event whose handler takes other arguments), `Drop` with the reason nothing
+  visible is lost, or `Unsupported` with a fallback. A member a type does not list is looked up on its base
+  type's entry (`FindProperty("Button", "FlatStyle")` finds `ButtonBase`'s); `InheritsMembers = false` stops
+  that where the NativeForms type is built differently (`ContextMenuStrip` is a component).
+- **Enums** list every WinForms member with its NativeForms member, or none.
+- The table has a `Version`; it goes up whenever a mapping changes meaning.
+
+`WinFormsMappingTests` checks every name on both sides: NativeForms members against the toolkit catalog (a
+designable control's mapped members must be in it) and assembly, WinForms members against the
+`Microsoft.WindowsDesktop.App.Ref` reference assemblies, which the test project downloads as metadata
+(nothing links WinForms, and it works on Linux). Another test fails when a public WinForms component class has
+no entry. [winforms-import.md](winforms-import.md) is generated from the table: per type mapped, partial or
+unsupported, with its properties and events, and the types NativeForms lacks. A test fails when it is stale;
+`NATIVEFORMS_REGENERATE_DOCS=1` rewrites it.
+
 ## Not yet
 
 The language services are not in the designer app yet: they attach to the code view of #204, which also
