@@ -25,8 +25,16 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
   /// <summary>Saves the state this instance will restore, leaving the flipped view's transform alone.</summary>
   private static nint Enter(nint context) {
     CocoaNative.CGContextSaveGState(context);
+
+    // Lite mode: shapes with hard edges. The saved state restores the setting when the paint ends.
+    if (Lite)
+      CocoaNative.CGContextSetShouldAntialias(context, false);
+
     return context;
   }
+
+  /// <summary>Set by <see cref="CocoaBackend.SetLiteRendering"/>.</summary>
+  internal static bool Lite { get; set; }
 
   private void SetColor(Color color, bool fill) {
     double r = color.R / 255.0, g = color.G / 255.0, b = color.B / 255.0, a = color.A / 255.0;

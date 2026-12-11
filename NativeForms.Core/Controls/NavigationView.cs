@@ -205,7 +205,7 @@ public class NavigationView : OwnerDrawnControl {
 
     var pane = _pane ??= this.CreatePanePopup(backend);
     _overlayOpen = true;
-    var animate = backend.ClientAreaAnimation ?? true;
+    var animate = Application.AnimationsAllowed(backend);
     _paneProgress = animate ? 0 : 1;
     pane.ShowAt(this.PointToScreen(Point.Empty), new Size(this.OverlayWidth, this.OverlayHeight));
     this.Invalidate();
@@ -218,7 +218,7 @@ public class NavigationView : OwnerDrawnControl {
     if (!_overlayOpen)
       return;
 
-    if (animate && (this.Backend?.ClientAreaAnimation ?? true) && _pane is not null) {
+    if (animate && Application.AnimationsAllowed(this.Backend) && _pane is not null) {
       this.StartSlide(opening: false);
       return;
     }

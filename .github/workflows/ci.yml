@@ -148,6 +148,19 @@ jobs:
             ${{ runner.temp }}/shots-classic/*.png
             ${{ runner.temp }}/shots-classic/*.log
           if-no-files-found: warn
+      # The same walk in Lite rendering mode (#276): no animations, gradients, shadows or GDI+
+      # smoothing. What a thin client or a remote desktop session gets, side by side with the above.
+      - name: Shoot the gallery in Lite mode
+        run: dotnet run --project NativeForms.Demo --configuration Release --no-build -- --shoot "${{ runner.temp }}/shots-lite" --lite
+      - name: Upload Lite screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-screenshots-lite
+          path: |
+            ${{ runner.temp }}/shots-lite/*.png
+            ${{ runner.temp }}/shots-lite/*.log
+          if-no-files-found: warn
 
   macos-probe:
     name: macos probe

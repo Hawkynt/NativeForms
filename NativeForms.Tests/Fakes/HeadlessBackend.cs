@@ -261,6 +261,14 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// Off by default, so no test starts the shared frame clock (and leaves its timer to the next test)
   /// unless it asks for animation.</summary>
   public bool? ClientAreaAnimation { get; set; } = false;
+
+  /// <summary>What <see cref="IPlatformBackend.IsRemoteSession"/> reports; <see langword="null"/> plays a backend that cannot tell.</summary>
+  public bool? IsRemoteSession { get; set; }
+
+  /// <summary>Every <see cref="IPlatformBackend.SetLiteRendering"/> call, in order.</summary>
+  public List<bool> LiteRenderingCalls { get; } = [];
+
+  public void SetLiteRendering(bool lite) => this.LiteRenderingCalls.Add(lite);
   /// <summary>Whether <see cref="MeasureText"/> scales its 96-dpi answer by <see cref="DpiScale"/>, as a
   /// real backend's text grows with the DPI (the <see cref="IPlatformBackend.MeasureText"/> contract).
   /// Off by default, so tests that only scale geometry keep the plain 7 px/16 px measure.</summary>

@@ -277,6 +277,38 @@ public sealed partial class GtkBackend : IPlatformBackend {
   }
 
   /// <inheritdoc />
+  /// <inheritdoc/>
+  /// <remarks>An X display reached over SSH (<c>SSH_CONNECTION</c>/<c>SSH_CLIENT</c> set) or over the network
+  /// (a host in <c>DISPLAY</c>) counts as remote; a local X or Wayland session does not.</remarks>
+  public bool? IsRemoteSession => DetectRemoteSession(Environment.GetEnvironmentVariable);
+
+  /// <summary>The remote-session heuristic over an environment lookup, testable without a session.</summary>
+  internal static bool DetectRemoteSession(Func<string, string?> environment) {
+    if (!string.IsNullOrEmpty(environment("SSH_CONNECTION")) || !string.IsNullOrEmpty(environment("SSH_CLIENT")))
+      return true;
+
+    // Wayland is always local; DISPLAY is ignored when GTK talks Wayland.
+    if (!string.IsNullOrEmpty(environment("WAYLAND_DISPLAY")))
+      return false;
+
+    // "host:0" or "host:0.0" names a network display; ":0", "unix:0" and a socket path are local.
+    var display = environment("DISPLAY");
+    if (string.IsNullOrEmpty(display) || display[0] == '/')
+      return false;
+
+    var colon = display.LastIndexOf(':');
+    if (colon <= 0)
+      return false;
+
+    var host = display[..colon];
+    return host is not ("unix" or "localhost" or "127.0.0.1" or "::1") && !host.StartsWith('/');
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>Lite mode draws shapes without anti-aliasing. GTK 3 already double-buffers every draw, so
+  /// there is no extra buffer of the toolkit's own to drop.</remarks>
+  public void SetLiteRendering(bool lite) => GtkGraphics.Lite = lite;
+
   public bool? ClientAreaAnimation {
     get {
       EnsureInitialized();

@@ -49,14 +49,25 @@ public abstract class OwnerDrawnControl : Control {
     _themeSource = backend;
     backend.ThemeChanged += this.OnBackendThemeChanged;
     Application.ThemeChanged += this.OnBackendThemeChanged;
+    Application.RenderingModeChanged += this.OnRenderingModeChanged;
     return canvas;
   }
+
+  /// <summary>
+  /// The Lite-mode wrapper around the paint surface, shared by every control (painting runs on the UI
+  /// thread) so Lite mode adds nothing to a control's footprint; created on the first Lite paint.
+  /// </summary>
+  private static LiteGraphics? _lite;
+
+  /// <summary>Repaints in the new <see cref="Application.RenderingMode"/>.</summary>
+  private void OnRenderingModeChanged(object? sender, EventArgs e) => this.Invalidate();
 
   /// <inheritdoc/>
   private protected override void OnUnrealized() {
     if (_themeSource is { } backend) {
       backend.ThemeChanged -= this.OnBackendThemeChanged;
       Application.ThemeChanged -= this.OnBackendThemeChanged;
+      Application.RenderingModeChanged -= this.OnRenderingModeChanged;
       _themeSource = null;
     }
 
@@ -173,9 +184,23 @@ public abstract class OwnerDrawnControl : Control {
     canvas.Paint += (_, e) => {
       var graphics = e.Graphics;
       graphics.PushClip(new Rectangle(0, 0, this.Width, this.Height));
+
+      // Lite mode paints through a wrapper that flattens gradients and drops shadows, for every
+      // owner-drawn control and every OnPaint an application writes. Rebinding one cached wrapper
+      // keeps the paint allocation-free; the backend's own surface is restored for the next frame.
+      var lite = Application.IsLite ? _lite ??= new() : null;
+      var outer = lite?.Inner;
+      if (lite is not null)
+        e.Reset(lite.Bind(graphics), e.ClipRectangle);
+
       try {
         this.OnPaint(e);
       } finally {
+        if (lite is not null) {
+          lite.Bind(outer!); // a paint nested in another control's paint hands the wrapper back
+          e.Reset(graphics, e.ClipRectangle);
+        }
+
         graphics.PopClip();
       }
     };

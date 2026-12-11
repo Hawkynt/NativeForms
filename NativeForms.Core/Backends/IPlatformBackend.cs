@@ -167,6 +167,20 @@ public interface IPlatformBackend {
   /// </summary>
   bool? ClientAreaAnimation => null;
 
+  /// <summary>
+  /// Whether the application runs in a remote session — a Windows remote desktop, an X display reached
+  /// over SSH or the network — or <see langword="null"/> when the platform cannot tell (the default).
+  /// <see cref="Application.AutoRenderingMode"/> reads it to choose <see cref="RenderingMode.Lite"/>.
+  /// </summary>
+  bool? IsRemoteSession => null;
+
+  /// <summary>
+  /// Tells the backend that <see cref="Application.RenderingMode"/> switched to or from
+  /// <see cref="RenderingMode.Lite"/>: turn decorative anti-aliasing off and skip an off-screen buffer of
+  /// its own where the platform already buffers. The default does nothing.
+  /// </summary>
+  void SetLiteRendering(bool lite) { }
+
   /// <summary>Creates a stopped UI-thread timer peer.</summary>
   ITimerPeer CreateTimer();
 

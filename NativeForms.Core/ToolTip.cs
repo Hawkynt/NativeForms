@@ -276,8 +276,9 @@ public sealed class ToolTip : Component {
     _shownSize = size;
     _shown = true;
 
-    // Fade only where the user lets applications animate; otherwise the tip appears whole at once.
-    var fade = this.UseFading && (backend.ClientAreaAnimation ?? true);
+    // Fade only where the user lets applications animate and Lite mode is off; otherwise the tip
+    // appears whole at once.
+    var fade = this.UseFading && Application.AnimationsAllowed(backend);
     _opacity = fade ? 0 : 1;
     popup.SetOpacity(_opacity);
     popup.ShowAt(screenLocation, size);

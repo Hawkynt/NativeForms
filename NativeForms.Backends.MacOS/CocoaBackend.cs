@@ -125,6 +125,11 @@ public sealed class CocoaBackend : IPlatformBackend {
   public INotifyIconPeer CreateNotifyIcon() => new CocoaNotifyIconPeer();
 
   /// <inheritdoc/>
+  /// <remarks>Lite mode draws shapes without anti-aliasing. AppKit already buffers every view, so there is
+  /// no extra buffer of the toolkit's own to drop. Remote sessions are not detected on macOS.</remarks>
+  public void SetLiteRendering(bool lite) => CocoaGraphics.Lite = lite;
+
+  /// <inheritdoc/>
   public bool? ClientAreaAnimation {
     get {
       var workspace = CocoaRuntime.SendToClass("NSWorkspace", "sharedWorkspace");

@@ -334,8 +334,13 @@ public sealed class ImageList : IDisposable {
     }
   }
 
-  /// <summary>How many tinted images are kept, 64 by default; the oldest is dropped first. Lower it on
-  /// memory-starved targets; 0 still works but re-tints every paint.</summary>
+  /// <summary>How many tinted images are kept in <see cref="RenderingMode.Lite"/>, at most.</summary>
+  internal const int LiteTintCacheCapacity = 8;
+
+  private bool _tintLite;
+
+  /// <summary>How many tinted images are kept, 64 by default (at most 8 in <see cref="RenderingMode.Lite"/>);
+  /// the oldest is dropped first. Lower it on memory-starved targets; 0 still works but re-tints every paint.</summary>
   public int TintCacheCapacity {
     get => field;
     set {
@@ -404,13 +409,23 @@ public sealed class ImageList : IDisposable {
       _tintThemeVersion = Application.ThemeVersion;
     }
 
+    // Lite mode keeps a smaller cache; switching modes starts it afresh.
+    var lite = Application.IsLite;
+    if (lite != _tintLite) {
+      this.DropTints();
+      _tintLite = lite;
+    }
+
     var argb = color.ToArgb();
-    var capacity = this.TintCacheCapacity;
+    var capacity = lite ? Math.Min(this.TintCacheCapacity, LiteTintCacheCapacity) : this.TintCacheCapacity;
     if (capacity > 0) {
-      _tintIndex ??= new int[capacity];
-      _tintColor ??= new int[capacity];
-      _tintSize ??= new int[capacity];
-      _tintImage ??= new IImage?[capacity];
+      _tintIndex ??= new int[this.TintCacheCapacity];
+      _tintColor ??= new int[this.TintCacheCapacity];
+      _tintSize ??= new int[this.TintCacheCapacity];
+      _tintImage ??= new IImage?[this.TintCacheCapacity];
+      if (_tintNext >= capacity)
+        _tintNext = 0;
+
       for (var i = 0; i < capacity; ++i)
         if (_tintImage[i] is { } cached && _tintIndex[i] == index && _tintColor[i] == argb && _tintSize[i] == width)
           return cached;
