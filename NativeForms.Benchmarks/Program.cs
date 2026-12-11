@@ -125,6 +125,9 @@ internal static class Program {
     BuildAccordion(1000, budgetMs: 15); // ~3.6 ms linear; ~42 ms if it went quadratic
     BuildDockPanel(1000, budgetMs: 15); // ~4 ms linear; ~26 ms if it went quadratic
 
+    // Automatic graph layout: the #187 budget is 1 000 nodes / 2 000 edges in under 200 ms.
+    LayoutGraph(1000, 2000, budgetMs: 200);
+
     PrintTable();
 
     if (_failures.Count == 0)
@@ -390,6 +393,48 @@ internal static class Program {
 
     var ms = watch.Elapsed.TotalMilliseconds;
     Emit($"scale.buildCalendar{n}", $"{{\"ms\":{F(ms)}}}", $"{ms,10:F2} ms   (bind {n} appointments)");
+  }
+
+  private static void LayoutGraph(int nodes, int edges, double budgetMs) {
+    LayeredGraphLayout layout = new();
+    layout.Arrange(MakeLayoutGraph(100, 200)); // warm-up
+
+    // The best of three, so one descheduled run on a shared runner does not fail the gate.
+    var best = double.MaxValue;
+    for (var run = 0; run < 3; ++run) {
+      var graph = MakeLayoutGraph(nodes, edges);
+      var watch = Stopwatch.StartNew();
+      layout.Arrange(graph);
+      watch.Stop();
+      best = Math.Min(best, watch.Elapsed.TotalMilliseconds);
+    }
+
+    Emit($"scale.layeredLayout{nodes}x{edges}", $"{{\"ms\":{F(best)}}}", $"{best,10:F2} ms   (layered layout, {nodes} nodes / {edges} edges)");
+    if (best > budgetMs)
+      _failures.Add($"scale.layeredLayout{nodes}x{edges}: {best:F1} ms exceeds the {budgetMs} ms budget");
+  }
+
+  /// <summary>A random DAG with a fixed seed: edges run from a lower to a higher node index.</summary>
+  private static GraphLayoutGraph MakeLayoutGraph(int nodes, int edges) {
+    var random = new Random(187);
+    var n = new GraphLayoutNode[nodes];
+    for (var i = 0; i < nodes; ++i)
+      n[i] = new GraphLayoutNode { Size = new SizeF(160, 54), Group = -1 };
+
+    var pairs = new HashSet<(int, int)>();
+    while (pairs.Count < edges) {
+      var a = random.Next(nodes);
+      var b = random.Next(nodes);
+      if (a != b)
+        pairs.Add(a < b ? (a, b) : (b, a));
+    }
+
+    var e = new GraphLayoutEdge[edges];
+    var k = 0;
+    foreach (var (a, b) in pairs)
+      e[k++] = new GraphLayoutEdge { Source = a, Target = b };
+
+    return new GraphLayoutGraph(n, e);
   }
 
   private static void BuildAccordion(int n, double budgetMs = double.MaxValue) {
