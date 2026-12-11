@@ -1,0 +1,830 @@
+using System.Drawing;
+using System.Runtime.InteropServices;
+
+namespace Hawkynt.NativeForms.Backends.Windows;
+
+/// <summary>
+/// A UI Automation provider for an owner-drawn control (PRD §8, #269): the control is a fragment root
+/// whose fragments are the parts its <see cref="AccessibleObject"/> publishes — the rows and cells of a
+/// grid, the nodes of a tree, the items of a list view — so a screen reader can walk into them, follow
+/// the focus between them and read their state.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Built without COM interop, like <see cref="Win32ComObject"/>: each element is a block of native memory
+/// holding three vtable pointers (<c>IRawElementProviderSimple</c>, <c>IRawElementProviderFragment</c>,
+/// <c>IRawElementProviderFragmentRoot</c>), the <see cref="GCHandle"/> of its managed half and the
+/// reference count. An interface pointer is the address of its vtable field, so a method finds the block
+/// by subtracting that field's offset. Patterns (toggle, expand/collapse, selection item, invoke) are
+/// separate one-interface objects built by <see cref="Win32ComObject"/>.
+/// </para>
+/// <para>
+/// UI Automation calls a window's provider on the thread that owns the window, so the managed objects are
+/// read on the UI thread. Elements are created when a client first asks for them and kept, one reference
+/// owned here, until the control's content changes (<see cref="AccessibleEvent.Reorder"/>) or the canvas
+/// goes; a client still holding one then gets <c>UIA_E_ELEMENTNOTAVAILABLE</c>. MSAA clients keep getting
+/// the stock-control shadow of <see cref="Win32AccessibleShadow"/>.
+/// </para>
+/// </remarks>
+internal sealed unsafe class Win32UiaProvider {
+  [StructLayout(LayoutKind.Sequential)]
+  private struct Block {
+    public void** Simple;
+    public void** Fragment;
+    public void** Root;
+    public nint Handle;
+    public int References;
+  }
+
+  private const int SimpleOffset = 0;
+  private static readonly int FragmentOffset = sizeof(void*);
+  private static readonly int RootOffset = 2 * sizeof(void*);
+
+  private static readonly void** _simpleVtable = CreateSimpleVtable();
+  private static readonly void** _fragmentVtable = CreateFragmentVtable();
+  private static readonly void** _rootVtable = CreateRootVtable();
+
+  private readonly nint _hwnd;
+  private readonly Control _owner;
+  private readonly Dictionary<AccessibleObject, Element> _elements = new(ReferenceEqualityComparer.Instance);
+  private int _nextId;
+
+  /// <summary>A provider for the canvas <paramref name="hwnd"/> showing <paramref name="owner"/>.</summary>
+  internal Win32UiaProvider(nint hwnd, Control owner) {
+    _hwnd = hwnd;
+    _owner = owner;
+  }
+
+  /// <summary>The element of <paramref name="accessible"/>, created on first use; owned here.</summary>
+  private Element ElementOf(AccessibleObject accessible) {
+    if (!_elements.TryGetValue(accessible, out var element))
+      _elements[accessible] = element = new(this, accessible, ++_nextId);
+
+    return element;
+  }
+
+  private Element RootElement => this.ElementOf(_owner.AccessibilityObject);
+
+  /// <summary>Answers <c>WM_GETOBJECT</c> for <see cref="NativeMethods.UiaRootObjectId"/>.</summary>
+  internal nint Reply(nint wParam, nint lParam)
+      => NativeMethods.UiaReturnRawElementProvider(_hwnd, wParam, lParam, this.RootElement.Native);
+
+  /// <summary>Raises the UIA event matching <paramref name="kind"/> for <paramref name="accessible"/>.</summary>
+  internal void Notify(AccessibleEvent kind, AccessibleObject accessible) {
+    if (kind == AccessibleEvent.Reorder) {
+      this.ReleaseParts();
+      if (NativeMethods.UiaClientsAreListening())
+        NativeMethods.UiaRaiseStructureChangedEvent(
+            this.RootElement.Native, NativeMethods.StructureChangeType_ChildrenInvalidated, null, 0);
+
+      return;
+    }
+
+    if (!NativeMethods.UiaClientsAreListening())
+      return;
+
+    var element = this.ElementOf(accessible);
+    switch (kind) {
+      case AccessibleEvent.Focus:
+        NativeMethods.UiaRaiseAutomationEvent(element.Native, NativeMethods.UIA_AutomationFocusChangedEventId);
+        break;
+
+      case AccessibleEvent.Selection:
+        NativeMethods.UiaRaiseAutomationEvent(element.Native, NativeMethods.UIA_SelectionItem_ElementSelectedEventId);
+        RaiseChange(element, NativeMethods.UIA_SelectionItemIsSelectedPropertyId);
+        break;
+
+      case AccessibleEvent.StateChange:
+        RaiseChange(element, NativeMethods.UIA_ToggleToggleStatePropertyId);
+        RaiseChange(element, NativeMethods.UIA_ExpandCollapseExpandCollapseStatePropertyId);
+        RaiseChange(element, NativeMethods.UIA_SelectionItemIsSelectedPropertyId);
+        break;
+
+      case AccessibleEvent.NameChange:
+        RaiseChange(element, NativeMethods.UIA_NamePropertyId);
+        break;
+    }
+  }
+
+  private static void RaiseChange(Element element, int property) {
+    NativeMethods.VARIANT before = default, after = default;
+    if (!element.Fill(property, &after))
+      return;
+
+    NativeMethods.UiaRaiseAutomationPropertyChangedEvent(element.Native, property, &before, &after);
+    if (after.vt == NativeMethods.VT_BSTR)
+      NativeMethods.SysFreeString((nint)after.value);
+  }
+
+  /// <summary>Drops every element but the root: the control's parts changed.</summary>
+  private void ReleaseParts() {
+    var root = _owner.HasAccessibilityObject ? _owner.AccessibilityObject : null;
+    foreach (var (accessible, element) in _elements.ToArray())
+      if (!ReferenceEquals(accessible, root)) {
+        _elements.Remove(accessible);
+        element.Disconnect();
+      }
+  }
+
+  /// <summary>Drops every element, the root included: the canvas is going.</summary>
+  internal void Dispose() {
+    foreach (var element in _elements.Values)
+      element.Disconnect();
+
+    _elements.Clear();
+    NativeMethods.UiaReturnRawElementProvider(_hwnd, 0, 0, 0);
+  }
+
+  /// <summary>Whether <paramref name="accessible"/> still belongs to the control's tree.</summary>
+  private bool Holds(AccessibleObject accessible) => _elements.TryGetValue(accessible, out _);
+
+  /// <summary>One element: the managed half of a provider block.</summary>
+  private sealed class Element : IDisposable {
+    private readonly Win32UiaProvider _provider;
+    private readonly int _id;
+    private bool _connected = true;
+
+    internal Element(Win32UiaProvider provider, AccessibleObject accessible, int id) {
+      _provider = provider;
+      this.Accessible = accessible;
+      _id = id;
+      var block = (Block*)NativeMemory.AllocZeroed((nuint)sizeof(Block));
+      block->Simple = _simpleVtable;
+      block->Fragment = _fragmentVtable;
+      block->Root = _rootVtable;
+      block->Handle = GCHandle.ToIntPtr(GCHandle.Alloc(this));
+      block->References = 1;
+      this.Native = (nint)block;
+    }
+
+    internal AccessibleObject Accessible { get; }
+
+    /// <summary>The <c>IRawElementProviderSimple</c> pointer, which is also the block's address and its identity.</summary>
+    internal nint Native { get; }
+
+    internal nint FragmentPointer => this.Native + FragmentOffset;
+
+    internal bool IsRoot => ReferenceEquals(this.Accessible, _provider._owner.HasAccessibilityObject ? _provider._owner.AccessibilityObject : null);
+
+    internal bool Alive => _connected && _provider.Holds(this.Accessible);
+
+    internal Win32UiaProvider Provider => _provider;
+
+    /// <summary>Lets go of this element: clients are told it is gone, and our reference is released.</summary>
+    internal void Disconnect() {
+      if (!_connected)
+        return;
+
+      _connected = false;
+      NativeMethods.UiaDisconnectProvider(this.Native);
+      ReleaseBlock(this.Native);
+    }
+
+    public void Dispose() { }
+
+    // --- what the element answers ---
+
+    internal int ControlType => ControlTypeOf(this.Accessible.Role, this.IsRoot);
+
+    internal bool HasPattern(int pattern) {
+      var state = this.Accessible.State;
+      var role = this.Accessible.Role;
+      return pattern switch {
+        NativeMethods.UIA_TogglePatternId => role == AccessibleRole.CheckButton,
+        NativeMethods.UIA_ExpandCollapsePatternId => (state & (AccessibleStates.Expanded | AccessibleStates.Collapsed)) != 0,
+        NativeMethods.UIA_SelectionItemPatternId => role == AccessibleRole.RadioButton || (state & AccessibleStates.Selectable) != 0,
+        NativeMethods.UIA_InvokePatternId => role is AccessibleRole.PushButton or AccessibleRole.Link or AccessibleRole.MenuItem,
+        _ => false,
+      };
+    }
+
+    /// <summary>Writes the value of <paramref name="property"/>; false leaves it to UIA's default (or the host).</summary>
+    internal bool Fill(int property, NativeMethods.VARIANT* value) {
+      var accessible = this.Accessible;
+      var state = accessible.State;
+      switch (property) {
+        case NativeMethods.UIA_ControlTypePropertyId:
+          if (accessible.Role == AccessibleRole.Default)
+            return false;
+
+          return SetInt(value, this.ControlType);
+
+        case NativeMethods.UIA_NamePropertyId:
+          return accessible.Name is { Length: > 0 } name && SetString(value, name);
+
+        case NativeMethods.UIA_HelpTextPropertyId:
+          return accessible.Description is { Length: > 0 } help && SetString(value, help);
+
+        case NativeMethods.UIA_IsEnabledPropertyId:
+          return SetBool(value, (state & AccessibleStates.Unavailable) == 0);
+
+        case NativeMethods.UIA_IsKeyboardFocusablePropertyId:
+          return SetBool(value, (state & AccessibleStates.Focusable) != 0);
+
+        case NativeMethods.UIA_HasKeyboardFocusPropertyId:
+          return SetBool(value, (state & AccessibleStates.Focused) != 0 && _provider._owner.Focused);
+
+        case NativeMethods.UIA_IsOffscreenPropertyId:
+          return SetBool(value, (state & (AccessibleStates.Offscreen | AccessibleStates.Invisible)) != 0);
+
+        case NativeMethods.UIA_ToggleToggleStatePropertyId:
+          return this.HasPattern(NativeMethods.UIA_TogglePatternId) && SetInt(value, ToggleStateOf(state));
+
+        case NativeMethods.UIA_ExpandCollapseExpandCollapseStatePropertyId:
+          return this.HasPattern(NativeMethods.UIA_ExpandCollapsePatternId) && SetInt(value, ExpandStateOf(state));
+
+        case NativeMethods.UIA_SelectionItemIsSelectedPropertyId:
+          return this.HasPattern(NativeMethods.UIA_SelectionItemPatternId) && SetBool(value, this.IsSelected);
+
+        default:
+          return false;
+      }
+    }
+
+    internal bool IsSelected {
+      get {
+        var state = this.Accessible.State;
+        return this.Accessible.Role == AccessibleRole.RadioButton
+            ? (state & AccessibleStates.Checked) != 0
+            : (state & AccessibleStates.Selected) != 0;
+      }
+    }
+
+    /// <summary>Where the element is on screen; empty for the root, whose window the host describes.</summary>
+    internal NativeMethods.UiaRect ScreenBounds {
+      get {
+        if (this.IsRoot)
+          return default;
+
+        var bounds = this.Accessible.Bounds;
+        var origin = new NativeMethods.POINT { x = bounds.X, y = bounds.Y };
+        NativeMethods.ClientToScreen(_provider._hwnd, ref origin);
+        return new() { left = origin.x, top = origin.y, width = bounds.Width, height = bounds.Height };
+      }
+    }
+
+    /// <summary>The element <paramref name="direction"/> leads to (UIA's <c>NavigateDirection</c>), or null.</summary>
+    internal Element? Navigate(int direction) {
+      var accessible = this.Accessible;
+      switch (direction) {
+        case 0: // parent
+          return this.IsRoot || accessible.Parent is not { } parent ? null : _provider.ElementOf(parent);
+
+        case 1: // next sibling
+        case 2: // previous sibling
+          if (this.IsRoot || accessible.Parent is not { } container)
+            return null;
+
+          var index = accessible.IndexInParent + (direction == 1 ? 1 : -1);
+          return index >= 0 && index < container.GetChildCount() && container.GetChild(index) is { } sibling
+              ? _provider.ElementOf(sibling)
+              : null;
+
+        case 3: // first child
+        case 4: // last child
+          var count = accessible.GetChildCount();
+          if (count == 0)
+            return null;
+
+          return accessible.GetChild(direction == 3 ? 0 : count - 1) is { } child ? _provider.ElementOf(child) : null;
+
+        default:
+          return null;
+      }
+    }
+
+    /// <summary>The deepest shown part under the screen point, or the root itself.</summary>
+    internal Element FromPoint(double x, double y) {
+      var point = new NativeMethods.POINT { x = (int)x, y = (int)y };
+      NativeMethods.ScreenToClient(_provider._hwnd, ref point);
+      var current = this.Accessible;
+      for (var depth = 0; depth < 64; ++depth) {
+        AccessibleObject? hit = null;
+        var count = current.GetChildCount();
+        for (var i = 0; i < count; ++i)
+          if (current.GetChild(i) is { } child
+              && (child.State & (AccessibleStates.Offscreen | AccessibleStates.Invisible)) == 0
+              && child.Bounds.Contains(point.x, point.y)) {
+            hit = child;
+            break;
+          }
+
+        if (hit is null)
+          break;
+
+        current = hit;
+      }
+
+      return _provider.ElementOf(current);
+    }
+
+    internal Element? Focused
+        => this.Accessible.GetFocused() is { } focused && !ReferenceEquals(focused, this.Accessible)
+            ? _provider.ElementOf(focused)
+            : null;
+
+    internal Element Root => _provider.RootElement;
+
+    internal int Id => _id;
+
+    internal nint Hwnd => _provider._hwnd;
+  }
+
+  // --- VARIANT helpers ---
+
+  private static bool SetInt(NativeMethods.VARIANT* value, int number) {
+    value->vt = NativeMethods.VT_I4;
+    value->value = number;
+    return true;
+  }
+
+  private static bool SetBool(NativeMethods.VARIANT* value, bool flag) {
+    value->vt = NativeMethods.VT_BOOL;
+    value->value = flag ? 0xFFFF : 0;
+    return true;
+  }
+
+  private static bool SetString(NativeMethods.VARIANT* value, string text) {
+    value->vt = NativeMethods.VT_BSTR;
+    value->value = NativeMethods.AllocBstr(text);
+    return true;
+  }
+
+  private static int ToggleStateOf(AccessibleStates state)
+      => (state & AccessibleStates.Mixed) != 0 ? 2 : (state & AccessibleStates.Checked) != 0 ? 1 : 0;
+
+  private static int ExpandStateOf(AccessibleStates state)
+      => (state & AccessibleStates.Expanded) != 0 ? 1 : (state & AccessibleStates.Collapsed) != 0 ? 0 : 3;
+
+  /// <summary>The UIA control type id (<c>UIA_*ControlTypeId</c>) announcing <paramref name="role"/>.</summary>
+  internal static int ControlTypeOf(AccessibleRole role, bool isRoot) => role switch {
+    AccessibleRole.StaticText => 50020,   // Text
+    AccessibleRole.PushButton => 50000,   // Button
+    AccessibleRole.CheckButton => 50002,  // CheckBox
+    AccessibleRole.RadioButton => 50013,  // RadioButton
+    AccessibleRole.Text => 50004,         // Edit
+    AccessibleRole.ComboBox => 50003,     // ComboBox
+    AccessibleRole.List => 50008,         // List
+    AccessibleRole.ListItem => 50007,     // ListItem
+    AccessibleRole.Tree => 50023,         // Tree
+    AccessibleRole.TreeItem => 50024,     // TreeItem
+    AccessibleRole.Table => 50028,        // DataGrid
+    AccessibleRole.Row => 50029,          // DataItem
+    AccessibleRole.Cell => 50029,         // DataItem
+    AccessibleRole.ColumnHeader => 50035, // HeaderItem
+    AccessibleRole.RowHeader => 50035,    // HeaderItem
+    AccessibleRole.Slider => 50015,       // Slider
+    AccessibleRole.ProgressBar => 50012,  // ProgressBar
+    AccessibleRole.ScrollBar => 50014,    // ScrollBar
+    AccessibleRole.Link => 50005,         // Hyperlink
+    AccessibleRole.Grouping => 50026,     // Group
+    AccessibleRole.PageTabList => 50018,  // Tab
+    AccessibleRole.PageTab => 50019,      // TabItem
+    AccessibleRole.MenuBar => 50010,      // MenuBar
+    AccessibleRole.MenuItem => 50011,     // MenuItem
+    AccessibleRole.ToolBar => 50021,      // ToolBar
+    AccessibleRole.Window => 50032,       // Window
+    AccessibleRole.Graphic => 50006,      // Image
+    _ => isRoot ? 50033 : 50025,          // Pane for a control, Custom for a part
+  };
+
+  // --- the native side ---
+
+  private static Element? From(nint self, int offset) {
+    if (self == 0)
+      return null;
+
+    var block = (Block*)(self - offset);
+    return GCHandle.FromIntPtr(block->Handle).Target as Element;
+  }
+
+  private static void AddRefBlock(nint block) => Interlocked.Increment(ref ((Block*)block)->References);
+
+  private static void ReleaseBlock(nint block) {
+    if (Interlocked.Decrement(ref ((Block*)block)->References) != 0)
+      return;
+
+    GCHandle.FromIntPtr(((Block*)block)->Handle).Free();
+    NativeMemory.Free((void*)block);
+  }
+
+  /// <summary>An interface pointer of <paramref name="element"/>, with a reference for the caller.</summary>
+  private static nint Hand(Element? element, int offset) {
+    if (element is null)
+      return 0;
+
+    AddRefBlock(element.Native);
+    return element.Native + offset;
+  }
+
+  private static int QueryInterface(nint self, int offset, Guid* iid, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    if (iid == null)
+      return NativeMethods.E_INVALIDARG;
+
+    var block = self - offset;
+    var element = From(self, offset);
+    int target;
+    if (*iid == NativeMethods.IID_IUnknown || *iid == NativeMethods.IID_IRawElementProviderSimple)
+      target = SimpleOffset;
+    else if (*iid == NativeMethods.IID_IRawElementProviderFragment)
+      target = FragmentOffset;
+    else if (*iid == NativeMethods.IID_IRawElementProviderFragmentRoot && element is { IsRoot: true })
+      target = RootOffset;
+    else
+      return NativeMethods.E_NOINTERFACE;
+
+    AddRefBlock(block);
+    *result = block + target;
+    return NativeMethods.S_OK;
+  }
+
+  private static uint AddRef(nint self, int offset) => (uint)Interlocked.Increment(ref ((Block*)(self - offset))->References);
+
+  private static uint Release(nint self, int offset) {
+    var block = self - offset;
+    var left = Interlocked.Decrement(ref ((Block*)block)->References);
+    if (left != 0)
+      return (uint)left;
+
+    GCHandle.FromIntPtr(((Block*)block)->Handle).Free();
+    NativeMemory.Free((void*)block);
+    return 0;
+  }
+
+  private static void** CreateUnknown(int slots,
+      delegate* unmanaged<nint, Guid*, nint*, int> query,
+      delegate* unmanaged<nint, uint> addRef,
+      delegate* unmanaged<nint, uint> release) {
+    var vtable = (void**)NativeMemory.AllocZeroed((nuint)slots, (nuint)sizeof(void*));
+    vtable[0] = query;
+    vtable[1] = addRef;
+    vtable[2] = release;
+    return vtable;
+  }
+
+  private static void** CreateSimpleVtable() {
+    var vtable = CreateUnknown(7, &SimpleQuery, &SimpleAddRef, &SimpleRelease);
+    vtable[3] = (delegate* unmanaged<nint, int*, int>)&GetProviderOptions;
+    vtable[4] = (delegate* unmanaged<nint, int, nint*, int>)&GetPatternProvider;
+    vtable[5] = (delegate* unmanaged<nint, int, NativeMethods.VARIANT*, int>)&GetPropertyValue;
+    vtable[6] = (delegate* unmanaged<nint, nint*, int>)&GetHostRawElementProvider;
+    return vtable;
+  }
+
+  private static void** CreateFragmentVtable() {
+    var vtable = CreateUnknown(9, &FragmentQuery, &FragmentAddRef, &FragmentRelease);
+    vtable[3] = (delegate* unmanaged<nint, int, nint*, int>)&Navigate;
+    vtable[4] = (delegate* unmanaged<nint, nint*, int>)&GetRuntimeId;
+    vtable[5] = (delegate* unmanaged<nint, NativeMethods.UiaRect*, int>)&GetBoundingRectangle;
+    vtable[6] = (delegate* unmanaged<nint, nint*, int>)&GetEmbeddedFragmentRoots;
+    vtable[7] = (delegate* unmanaged<nint, int>)&SetFocus;
+    vtable[8] = (delegate* unmanaged<nint, nint*, int>)&GetFragmentRoot;
+    return vtable;
+  }
+
+  private static void** CreateRootVtable() {
+    var vtable = CreateUnknown(5, &RootQuery, &RootAddRef, &RootRelease);
+    vtable[3] = (delegate* unmanaged<nint, double, double, nint*, int>)&ElementProviderFromPoint;
+    vtable[4] = (delegate* unmanaged<nint, nint*, int>)&GetFocus;
+    return vtable;
+  }
+
+  [UnmanagedCallersOnly] private static int SimpleQuery(nint self, Guid* iid, nint* result) => QueryInterface(self, SimpleOffset, iid, result);
+  [UnmanagedCallersOnly] private static uint SimpleAddRef(nint self) => AddRef(self, SimpleOffset);
+  [UnmanagedCallersOnly] private static uint SimpleRelease(nint self) => Release(self, SimpleOffset);
+  [UnmanagedCallersOnly] private static int FragmentQuery(nint self, Guid* iid, nint* result) => QueryInterface(self, FragmentOffset, iid, result);
+  [UnmanagedCallersOnly] private static uint FragmentAddRef(nint self) => AddRef(self, FragmentOffset);
+  [UnmanagedCallersOnly] private static uint FragmentRelease(nint self) => Release(self, FragmentOffset);
+  [UnmanagedCallersOnly] private static int RootQuery(nint self, Guid* iid, nint* result) => QueryInterface(self, RootOffset, iid, result);
+  [UnmanagedCallersOnly] private static uint RootAddRef(nint self) => AddRef(self, RootOffset);
+  [UnmanagedCallersOnly] private static uint RootRelease(nint self) => Release(self, RootOffset);
+
+  /// <summary>Runs <paramref name="body"/> for a live element; an exception must not unwind into native frames.</summary>
+  private static int Guard(nint self, int offset, Func<Element, int> body) {
+    try {
+      return From(self, offset) is { Alive: true } element ? body(element) : NativeMethods.UIA_E_ELEMENTNOTAVAILABLE;
+    } catch {
+      return NativeMethods.E_FAIL;
+    }
+  }
+
+  // --- IRawElementProviderSimple ---
+
+  [UnmanagedCallersOnly]
+  private static int GetProviderOptions(nint self, int* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = NativeMethods.ProviderOptions_ServerSideProvider;
+    return NativeMethods.S_OK;
+  }
+
+  [UnmanagedCallersOnly]
+  private static int GetPatternProvider(nint self, int pattern, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    return Guard(self, SimpleOffset, element => {
+      if (element.HasPattern(pattern))
+        *result = Win32UiaPattern.Create(element.Accessible, pattern, element.Root.Native);
+
+      return NativeMethods.S_OK;
+    });
+  }
+
+  [UnmanagedCallersOnly]
+  private static int GetPropertyValue(nint self, int property, NativeMethods.VARIANT* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = default;
+    return Guard(self, SimpleOffset, element => {
+      if (!element.Fill(property, result))
+        *result = default;
+
+      return NativeMethods.S_OK;
+    });
+  }
+
+  [UnmanagedCallersOnly]
+  private static int GetHostRawElementProvider(nint self, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    return Guard(self, SimpleOffset, element => element.IsRoot
+        ? NativeMethods.UiaHostProviderFromHwnd(element.Hwnd, out *result)
+        : NativeMethods.S_OK);
+  }
+
+  // --- IRawElementProviderFragment ---
+
+  [UnmanagedCallersOnly]
+  private static int Navigate(nint self, int direction, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    return Guard(self, FragmentOffset, element => {
+      *result = Hand(element.Navigate(direction), FragmentOffset);
+      return NativeMethods.S_OK;
+    });
+  }
+
+  [UnmanagedCallersOnly]
+  private static int GetRuntimeId(nint self, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    return Guard(self, FragmentOffset, element => {
+      // The root's id is its window's, which the host provider supplies.
+      if (element.IsRoot)
+        return NativeMethods.S_OK;
+
+      var array = NativeMethods.SafeArrayCreateVector(NativeMethods.VT_I4, 0, 2);
+      if (array == 0)
+        return NativeMethods.E_OUTOFMEMORY;
+
+      NativeMethods.SafeArrayAccessData(array, out var data);
+      ((int*)data)[0] = NativeMethods.UiaAppendRuntimeId;
+      ((int*)data)[1] = element.Id;
+      NativeMethods.SafeArrayUnaccessData(array);
+      *result = array;
+      return NativeMethods.S_OK;
+    });
+  }
+
+  [UnmanagedCallersOnly]
+  private static int GetBoundingRectangle(nint self, NativeMethods.UiaRect* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = default;
+    return Guard(self, FragmentOffset, element => {
+      *result = element.ScreenBounds;
+      return NativeMethods.S_OK;
+    });
+  }
+
+  [UnmanagedCallersOnly]
+  private static int GetEmbeddedFragmentRoots(nint self, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    return NativeMethods.S_OK;
+  }
+
+  [UnmanagedCallersOnly]
+  private static int SetFocus(nint self) => Guard(self, FragmentOffset, element => {
+    element.Accessible.Focus();
+    return NativeMethods.S_OK;
+  });
+
+  [UnmanagedCallersOnly]
+  private static int GetFragmentRoot(nint self, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    return Guard(self, FragmentOffset, element => {
+      *result = Hand(element.Root, RootOffset);
+      return NativeMethods.S_OK;
+    });
+  }
+
+  // --- IRawElementProviderFragmentRoot ---
+
+  [UnmanagedCallersOnly]
+  private static int ElementProviderFromPoint(nint self, double x, double y, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    return Guard(self, RootOffset, element => {
+      *result = Hand(element.FromPoint(x, y), FragmentOffset);
+      return NativeMethods.S_OK;
+    });
+  }
+
+  [UnmanagedCallersOnly]
+  private static int GetFocus(nint self, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    return Guard(self, RootOffset, element => {
+      *result = Hand(element.Focused, FragmentOffset);
+      return NativeMethods.S_OK;
+    });
+  }
+}
+
+/// <summary>
+/// One control pattern of an element — toggle, expand/collapse, selection item or invoke — as a
+/// one-interface COM object built by <see cref="Win32ComObject"/>; it acts on the managed element.
+/// </summary>
+internal sealed unsafe class Win32UiaPattern : IWin32ComCallable, IDisposable {
+  private static readonly void** _toggle = CreateToggle();
+  private static readonly void** _expandCollapse = CreateExpandCollapse();
+  private static readonly void** _selectionItem = CreateSelectionItem();
+  private static readonly void** _invoke = CreateInvoke();
+
+  private readonly AccessibleObject _element;
+  private readonly Guid _iid;
+  private readonly nint _container;
+
+  private Win32UiaPattern(AccessibleObject element, Guid iid, nint container) {
+    _element = element;
+    _iid = iid;
+    _container = container;
+    NativeMethods.AddRef(container);
+  }
+
+  /// <summary>A pattern object for <paramref name="pattern"/> with one reference for the caller, or 0.</summary>
+  internal static nint Create(AccessibleObject element, int pattern, nint container) => pattern switch {
+    NativeMethods.UIA_TogglePatternId => Win32ComObject.Create(_toggle, new Win32UiaPattern(element, NativeMethods.IID_IToggleProvider, container)),
+    NativeMethods.UIA_ExpandCollapsePatternId => Win32ComObject.Create(_expandCollapse, new Win32UiaPattern(element, NativeMethods.IID_IExpandCollapseProvider, container)),
+    NativeMethods.UIA_SelectionItemPatternId => Win32ComObject.Create(_selectionItem, new Win32UiaPattern(element, NativeMethods.IID_ISelectionItemProvider, container)),
+    NativeMethods.UIA_InvokePatternId => Win32ComObject.Create(_invoke, new Win32UiaPattern(element, NativeMethods.IID_IInvokeProvider, container)),
+    _ => 0,
+  };
+
+  public bool Supports(in Guid iid) => iid == _iid;
+
+  public void Dispose() => NativeMethods.Release(_container);
+
+  private static int Run(nint self, Func<AccessibleObject, int> body) {
+    try {
+      return Win32ComObject.Target<Win32UiaPattern>(self) is { } pattern ? body(pattern._element) : NativeMethods.E_FAIL;
+    } catch {
+      return NativeMethods.E_FAIL;
+    }
+  }
+
+  private static void** CreateToggle() {
+    var vtable = Win32ComObject.CreateVtable(5);
+    vtable[3] = (delegate* unmanaged<nint, int>)&Toggle;
+    vtable[4] = (delegate* unmanaged<nint, int*, int>)&GetToggleState;
+    return vtable;
+  }
+
+  private static void** CreateExpandCollapse() {
+    var vtable = Win32ComObject.CreateVtable(6);
+    vtable[3] = (delegate* unmanaged<nint, int>)&Expand;
+    vtable[4] = (delegate* unmanaged<nint, int>)&Collapse;
+    vtable[5] = (delegate* unmanaged<nint, int*, int>)&GetExpandCollapseState;
+    return vtable;
+  }
+
+  private static void** CreateSelectionItem() {
+    var vtable = Win32ComObject.CreateVtable(8);
+    vtable[3] = (delegate* unmanaged<nint, int>)&Select;
+    vtable[4] = (delegate* unmanaged<nint, int>)&Select;
+    vtable[5] = (delegate* unmanaged<nint, int>)&RemoveFromSelection;
+    vtable[6] = (delegate* unmanaged<nint, int*, int>)&GetIsSelected;
+    vtable[7] = (delegate* unmanaged<nint, nint*, int>)&GetSelectionContainer;
+    return vtable;
+  }
+
+  private static void** CreateInvoke() {
+    var vtable = Win32ComObject.CreateVtable(4);
+    vtable[3] = (delegate* unmanaged<nint, int>)&Invoke;
+    return vtable;
+  }
+
+  private static int Act(nint self) => Run(self, element => {
+    element.DoDefaultAction();
+    return NativeMethods.S_OK;
+  });
+
+  [UnmanagedCallersOnly] private static int Toggle(nint self) => Act(self);
+  [UnmanagedCallersOnly] private static int Invoke(nint self) => Act(self);
+
+  [UnmanagedCallersOnly]
+  private static int GetToggleState(nint self, int* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    return Run(self, element => {
+      var state = element.State;
+      *result = (state & AccessibleStates.Mixed) != 0 ? 2 : (state & AccessibleStates.Checked) != 0 ? 1 : 0;
+      return NativeMethods.S_OK;
+    });
+  }
+
+  [UnmanagedCallersOnly]
+  private static int Expand(nint self) => Run(self, element => {
+    if ((element.State & AccessibleStates.Collapsed) != 0)
+      element.DoDefaultAction();
+
+    return NativeMethods.S_OK;
+  });
+
+  [UnmanagedCallersOnly]
+  private static int Collapse(nint self) => Run(self, element => {
+    if ((element.State & AccessibleStates.Expanded) != 0)
+      element.DoDefaultAction();
+
+    return NativeMethods.S_OK;
+  });
+
+  [UnmanagedCallersOnly]
+  private static int GetExpandCollapseState(nint self, int* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    return Run(self, element => {
+      var state = element.State;
+      *result = (state & AccessibleStates.Expanded) != 0 ? 1 : (state & AccessibleStates.Collapsed) != 0 ? 0 : 3;
+      return NativeMethods.S_OK;
+    });
+  }
+
+  [UnmanagedCallersOnly]
+  private static int Select(nint self) => Run(self, element => {
+    element.Focus();
+    return NativeMethods.S_OK;
+  });
+
+  [UnmanagedCallersOnly]
+  private static int RemoveFromSelection(nint self) => NativeMethods.S_OK;
+
+  [UnmanagedCallersOnly]
+  private static int GetIsSelected(nint self, int* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    return Run(self, element => {
+      var state = element.State;
+      var selected = element.Role == AccessibleRole.RadioButton
+          ? (state & AccessibleStates.Checked) != 0
+          : (state & AccessibleStates.Selected) != 0;
+      *result = selected ? 1 : 0;
+      return NativeMethods.S_OK;
+    });
+  }
+
+  [UnmanagedCallersOnly]
+  private static int GetSelectionContainer(nint self, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    return Run(self, element => {
+      if (element.Role == AccessibleRole.RadioButton)
+        return NativeMethods.S_OK;
+
+      var pattern = Win32ComObject.Target<Win32UiaPattern>(self)!;
+      NativeMethods.AddRef(pattern._container);
+      *result = pattern._container;
+      return NativeMethods.S_OK;
+    });
+  }
+}

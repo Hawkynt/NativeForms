@@ -148,6 +148,18 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   /// <summary>The role the control asked to be announced as.</summary>
   private AccessibleRole _accessibleRole;
 
+  /// <summary>The control whose <see cref="Control.AccessibilityObject"/> the UIA provider publishes.</summary>
+  private Control? _accessibleOwner;
+
+  /// <summary>The UI Automation provider, created on the first UIA request.</summary>
+  private Win32UiaProvider? _uia;
+
+  /// <inheritdoc/>
+  public void AttachAccessible(Control owner) => _accessibleOwner = owner;
+
+  /// <inheritdoc/>
+  public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) => _uia?.Notify(kind, element);
+
   /// <summary>
   /// The stock control whose accessible identity this canvas borrows, created on the first request.
   /// </summary>
@@ -163,6 +175,14 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   /// creates a shadow window at all, which is what keeps this off the footprint budget of §4.
   /// </remarks>
   private nint OnGetObject(nint wParam, nint lParam) {
+    if ((int)lParam == NativeMethods.UiaRootObjectId) {
+      if (_accessibleOwner is not { } owner || _accessibleRole == AccessibleRole.Default || this.Handle == 0)
+        return 0;
+
+      _uia ??= new(this.Handle, owner);
+      return _uia.Reply(wParam, lParam);
+    }
+
     if ((int)lParam != NativeMethods.OBJID_CLIENT || _accessibleRole == AccessibleRole.Default)
       return 0;
 
@@ -233,6 +253,8 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   /// <inheritdoc/>
   public override void Dispose() {
     this.ReleaseBuffer();
+    _uia?.Dispose();
+    _uia = null;
     if (_accessibleShadow != 0) {
       Win32ShadowProc.Forget(_accessibleShadow);
       NativeMethods.DestroyWindow(_accessibleShadow);

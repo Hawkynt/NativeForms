@@ -63,12 +63,12 @@ public sealed class AccessibilityTreeTests {
 
   /// <summary>
   /// The grid's rows are live elements: moving the current row in code is read back as the second row
-  /// selected, with nothing re-created around it. The bridge publishes composite children on GTK so far.
+  /// selected. The parts of composite controls are published on GTK and Win32 so far.
   /// </summary>
   [Test]
   public void Moving_the_grids_current_row_selects_that_rows_element() {
-    if (!OperatingSystem.IsLinux())
-      Assert.Ignore("the grid's rows and cells are published on GTK so far");
+    if (OperatingSystem.IsMacOS())
+      Assert.Ignore("the grid's rows and cells are not published on macOS yet");
 
     const string name = "DataGridView 3x3";
     var grid = (DataGridView)AccessibilityCases.All.First(c => c.Name == name).Create();
