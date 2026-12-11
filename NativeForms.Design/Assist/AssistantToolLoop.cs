@@ -150,6 +150,9 @@ public sealed class AssistantToolLoop {
   /// <summary>The most model calls of one turn; a turn still asking for tools after that stops.</summary>
   public int MaxRounds { get; set; } = 16;
 
+  /// <summary>Who the changes come from, for the activity log (<see cref="DesignerCommandOrigin"/>).</summary>
+  public string Origin { get; set; } = "Assistant";
+
   /// <summary>The approval gate; by default every call runs (and stays undoable).</summary>
   public IAssistantApproval Approval { get; set; } = AssistantApprovals.RunAll;
 
@@ -274,6 +277,7 @@ public sealed class AssistantToolLoop {
     if (errors.Count > 0)
       return Refuse("The input does not match the tool's schema: " + string.Join("; ", errors.Select(e => e.ToString())));
 
+    using var origin = DesignerCommandOrigin.Use(this.Origin);
     var decision = await this.Approval.ReviewAsync(new(call, command, input, turnKey), cancellationToken);
     if (decision == AssistantToolDecision.Decline)
       return Refuse("The user declined this change.", declined: true);

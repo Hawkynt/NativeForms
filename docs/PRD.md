@@ -2442,3 +2442,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Redaction: `SecretRedactor` masks every saved or read key and key-shaped tokens (`sk-…`,
       `Authorization: Bearer …`, `x-api-key: …`); the designer's console output goes through
       `RedactingTextWriter`.
+- [x] Approval gate (#249): `AssistantApprovalGate` previews each automated change and asks through
+      `AssistantApprovalView` (per-file unified diff, Apply / Skip / Apply all); modes ask for every change,
+      ask for code changes only, apply automatically; read-only commands never ask; Skip tells the model the
+      user declined; applied changes stay one undo step per turn.
+- [x] Activity log with origin (`DesignerCommandOrigin`: user, assistant, `MCP: <client>`) for every
+      executed or declined command.
