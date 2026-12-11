@@ -199,6 +199,14 @@ public sealed class DataGridViewColumn {
   /// <see cref="DataGridViewAutoSizeColumnMode.None"/>.</summary>
   public DataGridViewAutoSizeColumnMode AutoSizeMode { get; set; }
 
+  /// <summary>
+  /// Whether a text cell without an icon breaks its text into lines at word boundaries and at its own
+  /// line breaks, instead of one line ending in an ellipsis. The lines start at the cell's top; the
+  /// last line that fits ends in an ellipsis when more text follows. The row height is not changed:
+  /// give tall rows with <see cref="DataGridView.RowHeightSelector"/>. Defaults to <see langword="false"/>.
+  /// </summary>
+  public bool WrapText { get; set; }
+
   /// <summary>Whether the column is pinned at the left edge: frozen columns form the leading run of
   /// the display order and stay put while <see cref="DataGridView.HorizontalOffset"/> scrolls the
   /// rest underneath them.</summary>

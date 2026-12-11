@@ -88,8 +88,8 @@ internal sealed class DialogPrompts : IDesignerPrompts {
   /// <inheritdoc/>
   public string? AskOpenFile() {
     var dialog = new OpenFileDialog {
-      Title = "Open a form",
-      Filter = "C# forms (*.cs)|*.cs|All files (*.*)|*.*",
+      Title = "Open a form or resource file",
+      Filter = "C# forms (*.cs)|*.cs|Resource files (*.resx)|*.resx|All files (*.*)|*.*",
     };
     return dialog.ShowDialog() == DialogResult.OK ? dialog.FileName : null;
   }
