@@ -5102,6 +5102,7 @@ A platform toolkit binding. One implementation exists per windowing system (Win3
 | `IsWebViewAvailable` | `bool IsWebViewAvailable { get; }` | Whether this backend can host a browser engine right now — the engine library is present and its runtime installed. Cheap enough to ask before creating a `WebView`; defaults to `false`, so a backend without an engine needs no code to report that. |
 | `Name` | `string Name { get; }` | A short, stable identifier used in diagnostics (for example `"Win32"`). |
 | `Theme` | `ITheme Theme { get; }` | The native theme (colors, font, metrics) owner-drawn controls paint with. |
+| `CreateBitmapSurface` | `IBitmapSurface CreateBitmapSurface(int width, int height, Color background)` | Creates an off-screen bitmap of `width` × `height` pixels, filled with `background`, that can be drawn on through `Graphics`, drawn as an image and read back as ARGB pixels. The surface is opaque; see `IBitmapSurface`. The default throws, so a backend that predates the member keeps compiling. |
 | `CreateButton` | `IButtonPeer CreateButton()` | Creates an unrealized push-button peer. |
 | `CreateCanvas` | `ICanvasPeer CreateCanvas()` | Creates an unrealized owner-draw canvas peer (the surface all custom controls use). |
 | `CreateCheckBox` | `ICheckBoxPeer CreateCheckBox()` | Creates a native check-box peer, or `null` to decline — which is the default, so a backend opts in by overriding rather than being broken by a new member. Declining leaves the control on its owner-drawn path (PRD §12). |
@@ -5672,7 +5673,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate)
 
 #### `AnimatedImage`
 
@@ -5848,6 +5849,17 @@ The axis a `FillGradient` runs along.
 | --- | --- | --- |
 | `Vertical` | `0` | From the start colour in the top row to the end colour in the bottom row. |
 | `Horizontal` | `1` | From the start colour in the left column to the end colour in the right column. |
+
+#### `IBitmapSurface`
+
+An off-screen bitmap with an `IGraphics` over it — a chart rendered for export, a thumbnail, a picture composed once and drawn many times. Created by `IPlatformBackend.CreateBitmapSurface`; it is an `IImage`, so any `DrawImage` of the same backend draws what was painted on it so far.
+
+Implements `IDisposable`, `IImage`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Graphics` | `IGraphics Graphics { get; }` | The drawing surface over the bitmap, in pixels from its top-left corner. The same instance for the surface's whole life; `PushClip` and `PopClip` must be balanced as in a paint handler. |
+| `CopyPixels` | `void CopyPixels(Span<int> argb)` | Copies the bitmap into `argb` as row-major 0xAARRGGBB pixels (alpha always 255) — the layout `IPlatformBackend.CreateImage` takes and a PNG encoder wants. |
 
 #### `IGraphics`
 
