@@ -20,8 +20,8 @@ public abstract class RibbonItem : ToolStripItem {
 
   /// <summary>
   /// The rarely needed per-item state, allocated lazily so a typical item keeps a single null
-  /// reference: the two-line wrap of a large caption, and a shortcut chord. Only items that wrap or
-  /// carry a shortcut ever allocate it.
+  /// reference: the two-line wrap of a large caption, a shortcut chord and a drop-down menu. Only
+  /// items that wrap, carry a shortcut or drop a menu ever allocate it.
   /// </summary>
   private sealed class Extras {
     public bool WrapValid;
@@ -29,6 +29,7 @@ public abstract class RibbonItem : ToolStripItem {
     public string? Line2;
     public int Width;
     public Keys Shortcut;
+    public ContextMenuStrip? DropDownMenu;
   }
 
   private Extras? _extras;
@@ -45,6 +46,17 @@ public abstract class RibbonItem : ToolStripItem {
         return;
 
       (_extras ??= new()).Shortcut = value;
+    }
+  }
+
+  /// <summary>Stored in the lazy extras so a plain button pays nothing for it; see <see cref="RibbonButton.DropDownMenu"/>.</summary>
+  private protected ContextMenuStrip? DropDownMenuSlot {
+    get => _extras?.DropDownMenu;
+    set {
+      if (value is null && _extras is null)
+        return;
+
+      (_extras ??= new()).DropDownMenu = value;
     }
   }
 

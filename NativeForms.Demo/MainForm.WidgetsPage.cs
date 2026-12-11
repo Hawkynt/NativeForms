@@ -60,6 +60,22 @@ internal sealed partial class MainForm {
     var navContent = new Label { Bounds = new(742, 44, 260, 22), Text = "NavigationView content: Home" };
     nav.SelectedIndexChanged += (_, _) => navContent.Text = $"NavigationView content: {nav.Items[nav.SelectedIndex]}";
 
+    // The hamburger menu button: a cascading command menu that opens on the press (Alt+F as well).
+    ToolStripMenuItem Item(string text, string status) {
+      var item = new ToolStripMenuItem(text);
+      item.Click += (_, _) => this.SetStatus(status);
+      return item;
+    }
+
+    var hamburgerMenu = new ContextMenuStrip();
+    hamburgerMenu.Items.Add(Item("New window", "MenuButton: New window."));
+    var recent = new ToolStripMenuItem("Recent");
+    recent.DropDownItems.Add(Item("report.txt", "MenuButton: report.txt."));
+    recent.DropDownItems.Add(Item("notes.md", "MenuButton: notes.md."));
+    hamburgerMenu.Items.Add(recent);
+    hamburgerMenu.Items.Add(Item("Settings", "MenuButton: Settings."));
+    var hamburger = new MenuButton { Bounds = new(742, 76, 32, 32), Menu = hamburgerMenu, ShortcutKeys = Keys.None };
+
     var zoom = new ZoomPanel { Bounds = new(560, 300, 440, 268), ShowRulers = true, GridSize = 16 };
     zoom.Image = _backend.CreateImage(320, 200, GradientPixels(320, 200, Color.RoyalBlue, Color.Orange));
     zoom.ZoomChanged += (_, _) => this.SetStatus($"ZoomPanel: {zoom.Zoom * 100:F0}%.");
@@ -88,6 +104,7 @@ internal sealed partial class MainForm {
         Caption("NavigationView (side rail · hamburger collapses to icons)", 560, 12, 420),
         nav,
         navContent,
+        hamburger,
         Caption("ZoomPanel (wheel-zoom · drag-pan · rulers · fit/actual)", 560, 276, 440),
         zoom,
         fitButton,

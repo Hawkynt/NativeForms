@@ -95,6 +95,21 @@ public static class FrameClock {
     }
   }
 
+  /// <summary>
+  /// Drops every subscriber and the timer. The clock is static and its timer belongs to the backend
+  /// the first subscriber ran on, so a test that drives frames starts from here rather than inherit a
+  /// clock another fixture left running.
+  /// </summary>
+  internal static void Reset() {
+    _frame = null;
+    if (_timer is not { } timer)
+      return;
+
+    _timer = null;
+    timer.Tick -= OnTick;
+    timer.Dispose();
+  }
+
   private static void OnTick(object? sender, EventArgs e) {
     if (_frame is not { } frame)
       return;

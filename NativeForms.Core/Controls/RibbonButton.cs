@@ -18,4 +18,14 @@ public class RibbonButton : RibbonItem {
     this.Text = text;
     this.ItemSize = size;
   }
+
+  /// <summary>
+  /// A menu the button drops on the press instead of raising <see cref="ToolStripItem.Click"/>. In the
+  /// Quick Access Toolbar this makes the hamburger menu of <see cref="MenuButton"/>: without an image the
+  /// button shows the three-bar glyph, the menu opens below it on the press and stays open on the release.
+  /// </summary>
+  public ContextMenuStrip? DropDownMenu {
+    get => this.DropDownMenuSlot;
+    set => this.DropDownMenuSlot = value;
+  }
 }

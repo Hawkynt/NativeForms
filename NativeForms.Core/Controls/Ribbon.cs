@@ -785,7 +785,18 @@ public partial class Ribbon : OwnerDrawnControl {
     if (e.Y < this.TabStripHeight) {
       var qat = this.HitTestQuickAccess(e.X);
       if (qat >= 0) {
-        this.QuickAccessItems[qat].PerformClick();
+        var button = this.QuickAccessItems[qat];
+        if (button.DropDownMenu is { } menu) {
+          // Opens on the press, like MenuButton; a press while it is open closes it.
+          if (menu.IsOpen)
+            menu.Close();
+          else if (button.Enabled)
+            menu.Show(this, new Point(this.QuickAccessLeft() + (qat * this.QatButtonSize), this.TabStripHeight));
+
+          return;
+        }
+
+        button.PerformClick();
         return;
       }
 
@@ -1293,6 +1304,8 @@ public partial class Ribbon : OwnerDrawnControl {
             rect.Y + ((stripHeight - this.QatIconSize) / 2),
             this.QatIconSize,
             this.QatIconSize));
+      else if (item.DropDownMenu is not null)
+        MenuButton.PaintGlyph(g, item.Enabled ? theme.ControlText : theme.DisabledText, rect, this.QatIconSize, this.QatIconSize / 3, Math.Max(1, this.QatIconSize / 8));
     }
   }
 

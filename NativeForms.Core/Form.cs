@@ -485,7 +485,8 @@ public class Form : Control {
     return true;
   }
 
-  /// <summary>Depth-first dispatch of a shortcut chord to every <see cref="MenuStrip"/> hosted on the form.</summary>
+  /// <summary>Depth-first dispatch of a shortcut chord to every <see cref="MenuStrip"/>, <see cref="Ribbon"/> and
+  /// <see cref="MenuButton"/> hosted on the form.</summary>
   private static bool DispatchMenuShortcut(Control parent, Keys keyData) {
     if (parent.ChildrenOrNull is not { } children)
       return false;
@@ -496,6 +497,9 @@ public class Form : Control {
         return true;
 
       if (child is Ribbon ribbon && ribbon.ProcessShortcut(keyData))
+        return true;
+
+      if (child is MenuButton menuButton && menuButton.ProcessShortcut(keyData))
         return true;
 
       if (DispatchMenuShortcut(child, keyData))
