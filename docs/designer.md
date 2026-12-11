@@ -1176,6 +1176,39 @@ var key = keys.Read(id);               // after a restart; null when the entry i
   `gnome-keyring-daemon` on that bus for the round trip. Set `NATIVEFORMS_TEST_KEYRING_DAEMON` to a
   daemon that is not on `PATH`.
 
+## The approval gate
+
+Nothing an automated caller does changes the design without the user seeing it first (#249).
+`AssistantApprovalGate` sits between the assistant (and later MCP clients) and the command layer. It
+previews each change with `DesignerCommands.Preview` and, depending on the mode, lets it through or asks.
+
+```csharp
+var gate = new AssistantApprovalGate(session.Commands);
+var view = new AssistantApprovalView(gate) { Dock = DockStyle.Fill };
+gate.Ask = view.AskAsync;                     // each change waits in the view until the user answers
+var loop = new AssistantToolLoop(provider, tools) { Approval = gate };
+```
+
+- **The view** shows who asks and what (`Assistant wants to: Set property (property.set) — Set Text`),
+  one tab per file with the change as a unified diff, added lines on green and removed lines on red,
+  and **Apply**, **Skip** and **Apply all**. It is read-only. A change that arrives while another
+  waits is queued behind it. Cancelling the turn skips what is still waiting.
+- **Modes.** *Ask for every change* (the default), *Ask for code changes only* (changes to the
+  code-behind file wait, design changes apply at once) and *Apply automatically*. The mode picker in the
+  view sets `gate.Mode`.
+- **Skip** declines the change: the command does not run, and the model gets the tool result "The user
+  declined this change." **Apply all** applies the rest of the same turn without asking.
+- **Read-only commands never ask.** A command whose preview changes nothing (a query, a render) runs at
+  once.
+- **No asker, no change.** Without `Ask`, a change that needs asking is declined.
+- **Undo.** Applied changes are normal undo steps. The tool loop groups a turn under one merge key, so
+  one undo reverts the turn, whether its steps were approved one by one or applied automatically.
+- **Activity log.** `gate.Activity` records every executed command with its origin, arguments and
+  outcome (`applied`, `unchanged`, `failed: …`, `declined`). The origin comes from
+  `DesignerCommandOrigin`: `User` for the designer's own UI, `Assistant` for the tool loop (its
+  `Origin` property), `MCP: <client>` for MCP clients. It flows with async calls:
+  `using (DesignerCommandOrigin.Use("MCP: vscode")) …`.
+
 ## Not yet
 
 The language services are not in the designer app yet: they attach to the code view of #204, which also
