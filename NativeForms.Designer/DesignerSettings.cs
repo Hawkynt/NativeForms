@@ -36,6 +36,12 @@ internal sealed class DesignerSettings {
   /// <summary>The theme the design surface previews the form in; System is the theme the app will run in.</summary>
   public DesignerThemeChoice FormPreview { get; set; } = DesignerThemeChoice.System;
 
+  /// <summary>
+  /// The translation-suggestion provider the resource editor offers (#234), by name (<c>pseudo</c>);
+  /// <see langword="null"/>, the default, offers none and calls nothing.
+  /// </summary>
+  public string? TranslationProvider { get; set; }
+
   /// <summary>The settings file: <see cref="PathVariable"/>, else <c>settings.json</c> in the user's application-data folder.</summary>
   public static string DefaultPath
     => Environment.GetEnvironmentVariable(PathVariable) is { Length: > 0 } path
@@ -59,6 +65,7 @@ internal sealed class DesignerSettings {
     settings.Theme = Choice(root["theme"], settings.Theme);
     settings.FormPreview = Choice(root["formPreview"], settings.FormPreview);
     settings.Accent = ParseColor(Text(root["accent"]));
+    settings.TranslationProvider = Text(root["translationProvider"]) is { Length: > 0 } provider ? provider : null;
     return settings;
   }
 
@@ -71,6 +78,9 @@ internal sealed class DesignerSettings {
       ["accent"] = this.Accent is { } accent ? FormatColor(accent) : null,
       ["formPreview"] = Name(this.FormPreview),
     };
+    if (this.TranslationProvider is { Length: > 0 } provider)
+      root["translationProvider"] = provider;
+
     try {
       if (System.IO.Path.GetDirectoryName(path) is { Length: > 0 } folder)
         Directory.CreateDirectory(folder);

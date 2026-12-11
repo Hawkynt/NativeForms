@@ -1056,6 +1056,12 @@ header shows the culture code and, when the runtime has culture data, the langua
   every added and changed value and every unknown key. Unknown keys are added only when the user
   ticks the option. The whole import is one undo step.
 
+- **Suggestions.** With a provider named in the settings (`"translationProvider": "pseudo"`),
+  Edit > Suggest translations (Ctrl+T) fills the selected rows, or every missing and untranslated cell
+  of the current language, as one undo step. Each suggestion is marked *needs review* (purple). Edit >
+  Accept suggestion clears the mark. Without a provider the commands are not shown and nothing is
+  called.
+
 The model is `ResourceTable` in `NativeForms.Design`, for hosts without a window:
 `Load(path)`, `Keys`, `Cultures`, `GetState(key, culture)`, `Filter(ResourceFilter)`,
 `Search(text, regex)`, `TranslatedRatio(culture)`, the edits (`SetValue`, `SetEntry`, `SetComment`,
@@ -1079,6 +1085,23 @@ clears a value. Inline XLIFF markup contributes its text. Comments are exported 
 translator's notes do not overwrite the developer's. Exporting and importing again without changes
 changes nothing. The formats are implemented from the OASIS XLIFF 1.2 and 2.0 specifications and RFC
 4180.
+
+### Translation suggestions
+
+`ITranslationSuggestionProvider.SuggestAsync(items, sourceCulture, targetCulture, glossary)` suggests a
+batch of translations. A provider is never wired in by the toolkit. A host registers factories in a
+`TranslationSuggestionProviders` list, and the designer settings select one by name. Nothing is loaded
+from an assembly path: that would need reflection, which the designer app does not use. The factory
+runs only when its provider is selected, and the provider is called only when the user asks.
+`TranslationSuggestions.SuggestAsync(table, provider, culture, keys)` sends the neutral text and
+comment of the text keys. It writes the answers as one `Batch` and marks each with the culture row's
+comment `needs review`. XLIFF 1.2 exports carry `state="needs-review-translation"`. `Accept` removes the
+mark.
+
+The designer registers one provider, `pseudo` (`PseudoLocalizationProvider`). It accents every letter,
+pads the text with `!` by the growth a translation typically brings, and brackets it: `Save` becomes
+`[Šåvé !!!]`. Format items such as `{0}` are kept. The result shows clipped text and strings that were
+never localized.
 
 ## The assistant: providers and the tool loop
 

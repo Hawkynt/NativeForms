@@ -247,8 +247,9 @@ public static class ResourceExchange {
 
   /// <summary>
   /// The table's text keys for one target culture as XLIFF 1.2: a <c>trans-unit</c> per key with the
-  /// neutral value as source, the culture's value as target (<c>state</c> <c>translated</c>, or
-  /// <c>needs-translation</c> for a missing or untranslated value) and the comment as a note.
+  /// neutral value as source, the culture's value as target (<c>state</c> <c>translated</c>,
+  /// <c>needs-review-translation</c> for an unreviewed suggestion, or <c>needs-translation</c> for a missing
+  /// or untranslated value) and the comment as a note.
   /// </summary>
   /// <param name="table">The resources.</param>
   /// <param name="culture">The target culture.</param>
@@ -276,7 +277,7 @@ public static class ResourceExchange {
         xml.WriteAttributeString("xml", "space", null, "preserve");
         xml.WriteElementString("source", Xliff12Namespace, source);
         xml.WriteStartElement("target", Xliff12Namespace);
-        xml.WriteAttributeString("state", state is ResourceCellState.Translated ? "translated" : "needs-translation");
+        xml.WriteAttributeString("state", state is not ResourceCellState.Translated ? "needs-translation" : TranslationSuggestions.NeedsReview(table, key, culture) ? "needs-review-translation" : "translated");
         xml.WriteString(target ?? "");
         xml.WriteEndElement();
         if (table.GetComment(key) is { Length: > 0 } comment)

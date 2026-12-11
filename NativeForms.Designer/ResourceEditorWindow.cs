@@ -60,15 +60,21 @@ internal sealed class ResourceEditorWindow : Form {
   private readonly Dictionary<string, ToolStripStatusLabel> _statLabels = new(StringComparer.OrdinalIgnoreCase);
   private readonly List<string> _columnCultures = [];
   private (IImage? Missing, IImage? Untranslated)? _stateIcons;
+  private readonly List<ToolStripMenuItem> _suggestItems = [];
+  private static readonly Color _ReviewBack = Color.FromArgb(0xEC, 0xE3, 0xF7);
   private Action? _pendingEdit;
   private bool _syncingFilter;
 
   /// <summary>Builds the editor over a table.</summary>
-  public ResourceEditorWindow(IResourceEditorPrompts prompts, ResourceTable table) {
+  /// <param name="prompts">How the window asks the user.</param>
+  /// <param name="table">The resources.</param>
+  /// <param name="suggestions">The translation-suggestion provider the settings chose; <see langword="null"/> hides the Suggest commands.</param>
+  public ResourceEditorWindow(IResourceEditorPrompts prompts, ResourceTable table, ITranslationSuggestionProvider? suggestions = null) {
     ArgumentNullException.ThrowIfNull(prompts);
     ArgumentNullException.ThrowIfNull(table);
     _prompts = prompts;
     this.Table = table;
+    this.SuggestionProvider = suggestions;
     this.ClientSize = new(1100, 680);
     this.StartPosition = FormStartPosition.CenterScreen;
 
@@ -106,7 +112,23 @@ internal sealed class ResourceEditorWindow : Form {
   /// <summary>Opens the set a file belongs to.</summary>
   /// <exception cref="FormatException">A file is not a resource file.</exception>
   /// <exception cref="IOException">A file cannot be read.</exception>
-  public static ResourceEditorWindow Open(IResourceEditorPrompts prompts, string path) => new(prompts, ResourceTable.Load(path));
+  public static ResourceEditorWindow Open(IResourceEditorPrompts prompts, string path, ITranslationSuggestionProvider? suggestions = null)
+    => new(prompts, ResourceTable.Load(path), suggestions);
+
+  /// <summary>The translation-suggestion providers the designer offers: the pseudo-localizer, and nothing that calls a network.</summary>
+  public static TranslationSuggestionProviders Providers { get; } = CreateProviders();
+
+  private static TranslationSuggestionProviders CreateProviders() {
+    var providers = new TranslationSuggestionProviders();
+    providers.Register(PseudoLocalizationProvider.ProviderName, static () => new PseudoLocalizationProvider());
+    return providers;
+  }
+
+  /// <summary>The provider behind Suggest, or <see langword="null"/> when the settings name none (the commands are hidden).</summary>
+  public ITranslationSuggestionProvider? SuggestionProvider { get; }
+
+  /// <summary>The Suggest menu items; empty without a provider.</summary>
+  public IReadOnlyList<ToolStripMenuItem> SuggestMenuItems => _suggestItems;
 
   /// <summary>The files and their edits.</summary>
   public ResourceTable Table { get; }
@@ -313,6 +335,36 @@ internal sealed class ResourceEditorWindow : Form {
     }
   }
 
+  /// <summary>
+  /// Asks the provider for the selected keys (all missing and untranslated keys when none is selected) in
+  /// the current language; the suggestions are one undo step and stay marked for review until accepted.
+  /// </summary>
+  /// <returns>How many values were suggested.</returns>
+  public async Task<int> SuggestAsync() {
+    if (this.SuggestionProvider is not { } provider)
+      return 0;
+
+    if (this.CurrentCulture is not { Length: > 0 } culture) {
+      _prompts.ShowError("Choose a cell in a language column first.");
+      return 0;
+    }
+
+    var selected = this.Grid.SelectedItems.OfType<ResourceRow>().Where(r => r.Header is null).Select(r => r.Key).ToList();
+    var keys = selected.Count > 0
+      ? selected
+      : this.VisibleKeys.Where(k => this.Table.GetState(k, culture) is ResourceCellState.Missing or ResourceCellState.Untranslated).ToList();
+    try {
+      return await TranslationSuggestions.SuggestAsync(this.Table, provider, culture, keys).ConfigureAwait(true);
+    } catch (Exception e) when (e is InvalidOperationException or HttpRequestException or TaskCanceledException or IOException) {
+      _prompts.ShowError($"{provider.Name} could not suggest translations: {e.Message}");
+      return 0;
+    }
+  }
+
+  /// <summary>Accepts the suggestion in the current cell: the value stays, the review mark goes.</summary>
+  public bool AcceptSuggestion()
+    => this.SelectedKey is { } key && this.CurrentCulture is { Length: > 0 } culture && TranslationSuggestions.Accept(this.Table, key, culture);
+
   /// <summary>Reverts the last edit.</summary>
   public void Undo() => this.Table.Undo();
 
@@ -485,6 +537,7 @@ internal sealed class ResourceEditorWindow : Form {
     => this.Table.GetState(key, culture) switch {
       ResourceCellState.Missing => new(SystemColors.GrayText, _MissingBack),
       ResourceCellState.Untranslated => new(_SeverityText, _UntranslatedBack),
+      _ when TranslationSuggestions.NeedsReview(this.Table, key, culture) => new(_SeverityText, _ReviewBack),
       _ when this.Table.IsChanged(key, culture) => new(_SeverityText, _ChangedBack),
       _ => default,
     };
@@ -493,6 +546,7 @@ internal sealed class ResourceEditorWindow : Form {
     => this.Table.GetState(key, culture) switch {
       ResourceCellState.Missing => $"Missing in {culture}: the neutral value shows.",
       ResourceCellState.Untranslated => $"Untranslated in {culture}: the value is the neutral one.",
+      _ when TranslationSuggestions.NeedsReview(this.Table, key, culture) => "A suggestion that needs review: Edit > Accept suggestion keeps it.",
       ResourceCellState.NotApplicable when this.Table.GetEntry(key, culture) is not null => $"'{key}' is only in the {culture} file; the neutral file does not have it.",
       _ when this.Table.IsChanged(key, culture) => "Changed since the last save.",
       _ => null,
@@ -841,6 +895,13 @@ internal sealed class ResourceEditorWindow : Form {
     edit.DropDownItems.Add(Item("Re&move resource", () => this.RemoveKey()));
     edit.DropDownItems.Add(new ToolStripSeparator());
     edit.DropDownItems.Add(Item("&Find", () => _search.Focus(), Keys.Control | Keys.F));
+    if (this.SuggestionProvider is { } provider) {
+      _suggestItems.Add(Item($"&Suggest translations ({provider.Name})", () => _ = this.SuggestAsync(), Keys.Control | Keys.T));
+      _suggestItems.Add(Item("Acce&pt suggestion", () => this.AcceptSuggestion()));
+      edit.DropDownItems.Add(new ToolStripSeparator());
+      foreach (var item in _suggestItems)
+        edit.DropDownItems.Add(item);
+    }
 
     var language = new ToolStripMenuItem("&Language");
     language.DropDownItems.Add(Item("&Add language...", () => _addCulture.ShowDropDown()));

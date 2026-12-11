@@ -324,4 +324,62 @@ internal sealed class ResourceEditorWindowTests {
     Assert.That(window.Import(path), Is.False);
     Assert.That(prompts.Errors.Single(), Does.Contain("broken.xlf could not be imported"));
   }
+
+  private sealed class SpyProvider : ITranslationSuggestionProvider {
+    public int Calls { get; private set; }
+
+    public string Name => "spy";
+
+    public Task<IReadOnlyList<string?>> SuggestAsync(IReadOnlyList<TranslationRequest> items, string sourceCulture, string targetCulture, IReadOnlyDictionary<string, string> glossary, CancellationToken cancellationToken = default) {
+      ++this.Calls;
+      return Task.FromResult<IReadOnlyList<string?>>([.. items.Select(_ => (string?)null)]);
+    }
+  }
+
+  [Test]
+  public void Given_NoProviderConfigured_Then_TheSuggestCommandsAreHidden_AndNothingIsCalled() {
+    var neutral = this.Write("Strings.resx", ("Save", "Save"));
+    var settings = new DesignerSettings();
+    var window = new ResourceEditorWindow(new ScriptedPrompts(), ResourceTable.Load(neutral), ResourceEditorWindow.Providers.Create(settings.TranslationProvider));
+
+    Assert.Multiple(() => {
+      Assert.That(window.SuggestionProvider, Is.Null);
+      Assert.That(window.SuggestMenuItems, Is.Empty);
+      Assert.That(window.SuggestAsync().GetAwaiter().GetResult(), Is.Zero);
+    });
+
+    var spy = new SpyProvider();
+    var spied = new ResourceEditorWindow(new ScriptedPrompts(), ResourceTable.Load(neutral), spy);
+    Assert.That(spied.SuggestMenuItems, Has.Count.EqualTo(2));
+    Assert.That(spy.Calls, Is.Zero, "nothing is sent until the user asks");
+  }
+
+  [Test]
+  public void Given_ThePseudoProvider_When_SuggestingTheMissingCells_Then_SaveBecomesPseudoLocalizedAndMarkedForReview() {
+    var (window, _) = this.Open();
+    var pseudo = new ResourceEditorWindow(new ScriptedPrompts(), window.Table, ResourceEditorWindow.Providers.Create("pseudo"));
+    pseudo.AddCulture("fr");
+    pseudo.Grid.SelectedRowIndex = -1;
+    pseudo.Grid.CurrentColumnIndex = pseudo.ColumnOf("fr");
+
+    Assert.That(pseudo.SuggestAsync().GetAwaiter().GetResult(), Is.EqualTo(4));
+    Assert.Multiple(() => {
+      Assert.That(pseudo.Table.GetValue("Save", "fr"), Is.EqualTo("[Šåvé !!!]"));
+      Assert.That(TranslationSuggestions.NeedsReview(pseudo.Table, "Save", "fr"), Is.True);
+      Assert.That(pseudo.CellBackColor("Save", "fr"), Is.Not.Null);
+    });
+
+    pseudo.SelectCell("Save", "fr");
+    Assert.That(pseudo.AcceptSuggestion(), Is.True);
+    Assert.That(TranslationSuggestions.NeedsReview(pseudo.Table, "Save", "fr"), Is.False);
+  }
+
+  [Test]
+  public void Given_ATranslationProviderInTheSettings_When_SavedAndLoaded_Then_ItIsKept() {
+    var path = Path.Combine(_root, "settings.json");
+    new DesignerSettings { TranslationProvider = "pseudo" }.Save(path);
+    Assert.That(DesignerSettings.Load(path).TranslationProvider, Is.EqualTo("pseudo"));
+    new DesignerSettings().Save(path);
+    Assert.That(File.ReadAllText(path), Does.Not.Contain("translationProvider"));
+  }
 }
