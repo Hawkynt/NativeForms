@@ -3,16 +3,15 @@ using System.Runtime.InteropServices;
 namespace Hawkynt.NativeForms.Demo;
 
 /// <summary>
-/// <c>--a11y-tree FILE</c>: on macOS, reads the NSAccessibility tree of every case in
-/// <see cref="AccessibilityCases"/> and of every gallery page, and writes them to
-/// that file as <c>## case NAME</c> and <c>## page N</c> sections in
-/// <see cref="AccessibleNode.Format"/>'s text.
+/// <c>--a11y-tree FILE [--a11y-case NAME]</c>: on macOS, reads the NSAccessibility tree of every gallery
+/// page, or of one case of <see cref="AccessibilityCases"/>, and writes it to that file as
+/// <c>## page N</c> or <c>## case NAME</c> sections in <see cref="AccessibleNode.Format"/>'s text.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <c>AccessibilityTreeTests</c> starts this on macOS. AppKit answers accessibility queries, and creates
 /// windows, only on the process's main thread, which a test runner's worker thread is not, so the tree is
-/// read here, where <c>Application.Run</c> owns the main thread. Linux and Windows read theirs inside the
+/// read here, where <c>Application.Run</c> owns the main thread, one process per window. Linux and Windows read theirs inside the
 /// test process, over AT-SPI and UI Automation.
 /// </para>
 /// <para>
@@ -27,58 +26,87 @@ internal static partial class AccessibilityTree {
   private const string _ObjC = "/usr/lib/libobjc.A.dylib";
   private const int _MaxNodes = 20000;
 
-  /// <summary>Runs the dump with <paramref name="gallery"/> as the main window; returns the exit code.</summary>
-  public static int Dump(MainForm gallery, string file) {
-    if (!OperatingSystem.IsMacOS()) {
-      Console.Error.WriteLine("--a11y-tree reads NSAccessibility and runs on macOS only.");
+  /// <summary>
+  /// Writes the tree of one <see cref="AccessibilityCases"/> entry, shown as the application's only
+  /// window, as section <c>case NAME</c>; returns the exit code.
+  /// </summary>
+  public static int DumpCase(string name, string file) {
+    if (Unsupported())
+      return 2;
+
+    var found = AccessibilityCases.All.FirstOrDefault(c => c.Name == name);
+    if (found.Create is null) {
+      Console.Error.WriteLine($"No accessibility case \"{name}\".");
       return 2;
     }
 
+    var form = AccessibilityCases.FormFor(name, found.Create());
+    return Drive(form, file, 1, (_, _) => "case " + name);
+  }
+
+  /// <summary>Writes the tree of the gallery with each page in front in turn, as sections <c>page N</c>.</summary>
+  public static int Dump(MainForm gallery, string file) {
+    if (Unsupported())
+      return 2;
+
+    return Drive(gallery, file, gallery.Tabs.TabPages.Count, static (form, page) => {
+      ((MainForm)form).OpenPage(page);
+      return "page " + page;
+    });
+  }
+
+  private static bool Unsupported() {
+    if (OperatingSystem.IsMacOS())
+      return false;
+
+    Console.Error.WriteLine("--a11y-tree reads NSAccessibility and runs on macOS only.");
+    return true;
+  }
+
+  /// <summary>
+  /// Runs <paramref name="form"/>; once it has been up for a second, reads its tree
+  /// <paramref name="reads"/> times, a few ticks apart, calling <paramref name="prepare"/> (which
+  /// returns the section name) before each, then closes it.
+  /// </summary>
+  private static int Drive(Form form, string file, int reads, Func<Form, int, string> prepare) {
     File.WriteAllText(file, string.Empty);
     var failures = 0;
-    var step = 0;
-    var cases = AccessibilityCases.All;
-    Form? open = null;
-
-    gallery.Load += (_, _) => {
+    var tick = 0;
+    var read = 0;
+    string? section = null;
+    form.Load += (_, _) => {
       var timer = new Timer { Interval = 200 };
       timer.Tick += (_, _) => {
-        try {
-          // Two ticks per case: show its window, then read it once AppKit has laid it out.
-          if (step < cases.Count * 2) {
-            var index = step / 2;
-            if (step % 2 == 0) {
-              open = AccessibilityCases.FormFor(cases[index].Name, cases[index].Create());
-              open.Show();
-            } else {
-              Write(file, "case " + cases[index].Name, open!);
-              open!.Close();
-              open = null;
-            }
-          } else {
-            var page = (step - cases.Count * 2) / 2;
-            if (page >= gallery.Tabs.TabPages.Count) {
-              timer.Stop();
-              gallery.Close();
-              return;
-            }
+        ++tick;
+        if (tick < 5)
+          return; // let AppKit finish laying the window out
 
-            if (step % 2 == 0)
-              gallery.OpenPage(page);
-            else
-              Write(file, "page " + page, gallery);
+        try {
+          if (read >= reads) {
+            timer.Stop();
+            form.Close();
+            return;
+          }
+
+          // Odd ticks prepare (select the page), even ticks read what the platform then reports.
+          if (section is null)
+            section = prepare(form, read);
+          else {
+            Write(file, section, form);
+            section = null;
+            ++read;
           }
         } catch (Exception exception) {
           ++failures;
-          File.AppendAllText(file, $"## error at step {step}\n{exception}\n\n");
+          File.AppendAllText(file, $"## error\n{exception}\n\n");
+          timer.Stop();
+          form.Close();
         }
-
-        ++step;
       };
       timer.Start();
     };
 
-    Application.Run(gallery);
+    Application.Run(form);
     return failures == 0 ? 0 : 1;
   }
 

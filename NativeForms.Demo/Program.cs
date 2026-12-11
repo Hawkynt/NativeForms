@@ -90,6 +90,13 @@ if (shooting) {
 if (measureStartup)
   Console.WriteLine($"  phase backends-registered: {startup.Elapsed.TotalMilliseconds:F1} ms");
 
+// --a11y-tree FILE --a11y-case NAME writes the NSAccessibility tree of one accessibility test case
+// shown as the only window, then exits (macOS only; see the gallery variant below).
+var caseIndex = Array.IndexOf(args, "--a11y-case");
+var treeIndex = Array.IndexOf(args, "--a11y-tree");
+if (caseIndex >= 0 && caseIndex + 1 < args.Length && treeIndex >= 0 && treeIndex + 1 < args.Length)
+  return AccessibilityTree.DumpCase(args[caseIndex + 1], args[treeIndex + 1]);
+
 // --measure-startup-minimal isolates the toolkit's cold floor from the gallery's construction cost:
 // a bare one-label window instead of the whole tabbed showcase.
 Form form = minimalStartup
@@ -98,10 +105,9 @@ Form form = minimalStartup
 if (!minimalStartup)
   Autopilot.Attach((MainForm)form);
 
-// --a11y-tree FILE writes the NSAccessibility tree of each accessibility test case and of every gallery
-// page, then exits. macOS only: AccessibilityTreeTests starts it there, because AppKit answers only on
-// the main thread and a test runner's thread is not that.
-var treeIndex = Array.IndexOf(args, "--a11y-tree");
+// --a11y-tree FILE writes the NSAccessibility tree of every gallery page, then exits. macOS only:
+// AccessibilityTreeTests starts it there, because AppKit answers only on the main thread and a test
+// runner's thread is not that.
 if (!minimalStartup && treeIndex >= 0 && treeIndex + 1 < args.Length)
   return AccessibilityTree.Dump((MainForm)form, args[treeIndex + 1]);
 

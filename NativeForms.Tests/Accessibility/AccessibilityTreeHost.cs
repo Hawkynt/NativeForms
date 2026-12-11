@@ -107,19 +107,22 @@ internal static class AccessibilityTreeHost {
     return failure;
   }
 
-  private static Dictionary<string, AccessibleNode>? _macTrees;
+  private static Dictionary<string, AccessibleNode>? _macGallery;
 
   /// <summary>
-  /// The macOS trees, read once by starting the gallery with <c>--a11y-tree</c>: <c>case NAME</c> for each
-  /// <see cref="AccessibilityCases"/> entry and <c>page N</c> for each gallery page.
+  /// The macOS trees of the gallery, read once by starting it with <c>--a11y-tree</c>: <c>page N</c> for
+  /// each page.
   /// </summary>
-  public static IReadOnlyDictionary<string, AccessibleNode> MacTrees() {
-    if (_macTrees is { } done)
-      return done;
+  public static IReadOnlyDictionary<string, AccessibleNode> MacGallery() => _macGallery ??= RunGallery([]);
 
+  /// <summary>The macOS tree of one <see cref="AccessibilityCases"/> entry, read by its own gallery process.</summary>
+  public static AccessibleNode? MacCase(string name)
+      => RunGallery(["--a11y-case", name]).GetValueOrDefault("case " + name);
+
+  private static Dictionary<string, AccessibleNode> RunGallery(string[] extra) {
     var directory = Path.Combine(Path.GetTempPath(), "nativeforms-a11y-" + Environment.ProcessId);
     Directory.CreateDirectory(directory);
-    var file = Path.Combine(directory, "trees.txt");
+    var file = Path.Combine(directory, Guid.NewGuid().ToString("N") + ".txt");
     var demo = Path.Combine(AppContext.BaseDirectory, "Hawkynt.NativeForms.Demo.dll");
     var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet") {
       UseShellExecute = false,
@@ -129,6 +132,8 @@ internal static class AccessibilityTreeHost {
     start.ArgumentList.Add(demo);
     start.ArgumentList.Add("--a11y-tree");
     start.ArgumentList.Add(file);
+    foreach (var argument in extra)
+      start.ArgumentList.Add(argument);
 
     using var process = Process.Start(start) ?? throw new InvalidOperationException("the gallery did not start");
     var output = process.StandardOutput.ReadToEndAsync();
@@ -139,6 +144,7 @@ internal static class AccessibilityTreeHost {
     }
 
     var text = File.Exists(file) ? File.ReadAllText(file) : string.Empty;
+    File.Delete(file);
     if (process.ExitCode != 0)
       throw new InvalidOperationException($"the gallery's --a11y-tree run exited {process.ExitCode}:\n{text}\n{output.Result}\n{errors.Result}");
 
@@ -149,7 +155,10 @@ internal static class AccessibilityTreeHost {
         trees[section[..newline].Trim()] = tree;
     }
 
-    return _macTrees = trees;
+    if (trees.Count == 0)
+      throw new InvalidOperationException($"the gallery's --a11y-tree run wrote no tree:\n{text}\n{output.Result}\n{errors.Result}");
+
+    return trees;
   }
 
   /// <summary>What a test does while its form is shown.</summary>

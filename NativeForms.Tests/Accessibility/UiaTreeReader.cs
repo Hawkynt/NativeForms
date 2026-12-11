@@ -32,6 +32,11 @@ internal static unsafe partial class UiaTreeReader {
   private const int CurrentIsKeyboardFocusableSlot = 27;
   private const int CurrentIsEnabledSlot = 28;
 
+  // A pattern's property reads as its default value (ToggleState_Indeterminate for a toggle) on an
+  // element that does not support the pattern, so each is read only when its pattern is there.
+  private const int IsTogglePatternAvailableProperty = 30041;
+  private const int IsExpandCollapsePatternAvailableProperty = 30028;
+  private const int IsSelectionItemPatternAvailableProperty = 30036;
   private const int ToggleStateProperty = 30086;
   private const int ExpandCollapseStateProperty = 30070;
   private const int SelectionItemIsSelectedProperty = 30079;
@@ -82,7 +87,7 @@ internal static unsafe partial class UiaTreeReader {
     if (enabled == 0)
       states.Add("disabled");
 
-    switch (IntProperty(element, ToggleStateProperty)) {
+    switch (IntProperty(element, IsTogglePatternAvailableProperty) is 1 ? IntProperty(element, ToggleStateProperty) : null) {
       case 1:
         states.Add("checked");
         break;
@@ -91,7 +96,7 @@ internal static unsafe partial class UiaTreeReader {
         break;
     }
 
-    switch (IntProperty(element, ExpandCollapseStateProperty)) {
+    switch (IntProperty(element, IsExpandCollapsePatternAvailableProperty) is 1 ? IntProperty(element, ExpandCollapseStateProperty) : null) {
       case 0:
         states.Add("collapsed");
         break;
@@ -106,7 +111,7 @@ internal static unsafe partial class UiaTreeReader {
     if (focusable != 0)
       states.Add("focusable");
 
-    if (IntProperty(element, SelectionItemIsSelectedProperty) is 1)
+    if (IntProperty(element, IsSelectionItemPatternAvailableProperty) is 1 && IntProperty(element, SelectionItemIsSelectedProperty) is 1)
       states.Add("selected");
 
     var children = new List<AccessibleNode>();

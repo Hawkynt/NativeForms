@@ -33,7 +33,7 @@ public sealed class AccessibilityTreeTests {
   public void A_controls_tree_matches_its_snapshot(string name) {
     AccessibleNode? tree;
     if (OperatingSystem.IsMacOS())
-      tree = AccessibilityTreeHost.MacTrees().GetValueOrDefault("case " + name);
+      tree = AccessibilityTreeHost.MacCase(name);
     else {
       var form = AccessibilityCases.FormFor(name, AccessibilityCases.All.First(c => c.Name == name).Create());
       AccessibleNode? read = null;
@@ -107,7 +107,7 @@ public sealed class AccessibilityTreeTests {
 
     var pages = new List<AccessibleNode?>();
     if (OperatingSystem.IsMacOS()) {
-      var trees = AccessibilityTreeHost.MacTrees();
+      var trees = AccessibilityTreeHost.MacGallery();
       for (var page = 0; trees.TryGetValue("page " + page, out var tree); ++page)
         pages.Add(tree);
     } else {
