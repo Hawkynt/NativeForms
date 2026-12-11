@@ -798,6 +798,30 @@ the pointer on a symbol, or Ctrl+K, I at the caret, shows
 
 Whitespace, comments and punctuation without a symbol show nothing.
 
+## Rename
+
+**In the code view** (#212), F2 or Ctrl+R, R on a symbol declared in the project starts an inline rename: its
+occurrences in the file are edited together (the editor's linked edit). A type's constructors are among them.
+While you type, an occurrence where the new name would mean another symbol (a field, a method, a local in
+scope, a member of a base) or which is no identifier (`class`, `1st`) is outlined red. Enter commits, Escape
+restores the old name. A commit with a red occurrence is refused and the old name comes back. Otherwise
+Roslyn's `Renamer` computes the rename across the project: it is refused too when it leaves new compiler errors
+(a duplicate member, a duplicate local), else the file gets the rest of Roslyn's change (comments and strings
+with `RenameOptions.InComments`/`InStrings`, overloads with `Overloads`), and `Renamed` hands the host every
+changed file. For a type, `FileRenames` offers `MyForm.cs` → `NewForm.cs` and `MyForm.Designer.cs` →
+`NewForm.Designer.cs`.
+
+**Components.** `DesignComponentRenamer` connects this to the designer:
+
+- `Apply(history, result, editor.Text)` takes a rename from the code view that renamed a component's field
+  (`button1` → `okButton`): the designer file is renamed the designer's way (field, `InitializeComponent`,
+  banner comments, `Name` value), the code-behind takes the editor's text, and the surface's component
+  follows. One undo reverts both files.
+- Set as `DesignerCommands.Renamer`, it makes `component.rename` (the `(Name)` row) semantic: the code-behind
+  changes only where it means the field, so a parameter that happens to be called `button1` keeps its name,
+  and a name the compiler would reject is refused. Without a renamer, or when the workspace does not find the
+  field, the rename stays syntactic.
+
 ## Organize usings and formatting
 
 `DesignCodeServices` has the commands a code view binds to its menu and keys (#218); each is one undo step
@@ -859,7 +883,7 @@ The built-in commands:
 | `component.move` | Sets `Location` of each `moves[]` entry, as one step. | drag, arrow keys |
 | `component.resize` | Sets location (`x`, `y`) and/or size (`width`, `height`) per `changes[]` entry; the form takes `ClientSize` (or `Size`). | grips, Shift+arrows |
 | `component.reparent` | Moves a control into another container, not into itself or a descendant. | outline drag |
-| `component.rename` | Renames a component in both files. | `(Name)` row |
+| `component.rename` | Renames a component in both files (semantically with `Renamer` set). | `(Name)` row |
 | `property.set` | Sets `property` of `component` (or `components`) from its text as typed in the grid; a default value removes the assignment. | property grid |
 | `property.reset` | Removes the assignment. | Reset |
 | `event.wire` | Wires `event` to `handler` (stub written when new), or unwires with an empty name. | events tab |
@@ -911,7 +935,8 @@ The **Rules** menu lists them, with *Select* and each fix as sub-items. The rule
 ## Not yet
 
 The language services are not in the designer app yet: they attach to the code view of #204, which also
-binds the organize and format commands to its menu and keys. Changes to an `.editorconfig` after the
+binds the organize and format commands to its menu and keys, loads the workspace the `(Name)` row's semantic
+rename needs, and applies a code-view rename's other files and file renames. Changes to an `.editorconfig` after the
 ad-hoc workspace loaded are not picked up. Static
 symbols are not drawn bold, because `CodeToken` carries a colour and no font style.
 

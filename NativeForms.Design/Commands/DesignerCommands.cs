@@ -96,6 +96,13 @@ public sealed class DesignerCommands {
   /// </summary>
   public CodeStyle? CodeStyle { get; set; }
 
+  /// <summary>
+  /// Renames components semantically for <c>component.rename</c> (the <c>(Name)</c> row): Roslyn renames the field
+  /// across the project and refuses a name that clashes. <see langword="null"/>, or a field the workspace does not
+  /// find, renames syntactically in the two files.
+  /// </summary>
+  public DesignComponentRenamer? Renamer { get; set; }
+
   /// <summary>Every registered command, in registration order.</summary>
   public IReadOnlyCollection<DesignerCommand> All => _commands.Values;
 

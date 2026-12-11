@@ -2311,6 +2311,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       XML summaries per overload and parameter.
 - [x] Quick info on hover (#209) from Roslyn's `QuickInfoService`: the classified signature in the
       highlighting's colours, then documentation, returns, exceptions, type parameters and nullability.
+- [x] Rename symbol (#212): F2 / Ctrl+R, R starts an inline rename over the file's occurrences (linked edit);
+      clashes outlined while typing; Roslyn's `Renamer` across the project, refused on a clash or new compiler
+      errors; options for comments, strings and overloads; file renames offered for a type.
+- [x] Designer sync: a component's field renamed in code renames the component in the design document
+      (`DesignComponentRenamer.Apply`, one undo step for both files); the `(Name)` row renames semantically
+      through `DesignerCommands.Renamer`, the syntactic rename staying the fallback.
 - [ ] Static symbols drawn bold (Could; `CodeToken` carries a colour only, a font style needs the editor's
       paint path to take one).
 

@@ -173,7 +173,7 @@ internal static class BuiltinCommands {
   private static DesignerCommand ComponentRename() => new(
     "component.rename",
     "Rename",
-    "Renames a component: its field, every use in InitializeComponent (banner and Name value included) and its uses inside the designed type in the code-behind. Handler names stay. The component is selected.",
+    "Renames a component: its field, every use in InitializeComponent (banner and Name value included) and its uses inside the designed type in the code-behind (semantically, across the project, when a renamer is set). Handler names stay. The component is selected.",
     Object("The component and its new name.",
       Required("component", String("The component's name.")),
       Required("name", String("The new name: a valid identifier not yet in use."))),
@@ -191,8 +191,20 @@ internal static class BuiltinCommands {
       if (history.Document.IsNameInUse(newName) || CodeBehind.MemberNames(history.CodeBehind, header).Contains(newName) || newName == header.Name)
         throw a.Error("name", $"'{newName}' is already in use.");
 
-      var designer = CodeBehind.Rename(history.Text, header, old, newName, designerExtras: true);
-      var code = history.CodeBehind is { } behind ? CodeBehind.Rename(behind, header, old, newName) : null;
+      string designer;
+      string? code;
+      if (c.Renamer?.Rename(history.Text, history.CodeBehind, old, newName) is { } semantic) {
+        if (!semantic.Succeeded)
+          throw a.Error("name", semantic.Conflicts[0]);
+
+        // Roslyn's code-behind; the designer file the designer's way, banner comments and Name value included.
+        designer = CodeBehind.Rename(history.Text, header, old, newName, designerExtras: true);
+        code = history.CodeBehind is null ? null : semantic.Files.GetValueOrDefault(c.Renamer.CodeFile, history.CodeBehind);
+      } else {
+        designer = CodeBehind.Rename(history.Text, header, old, newName, designerExtras: true);
+        code = history.CodeBehind is { } behind ? CodeBehind.Rename(behind, header, old, newName) : null;
+      }
+
       return DesignerCommandPlan.Replace(history, "Rename " + old, designer, code).Then(() => c.Selection?.Set(newName));
     });
 
