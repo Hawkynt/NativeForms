@@ -42,13 +42,25 @@ public readonly struct CodeToken {
     this.Color = color;
   }
 
+  /// <summary>
+  /// A span of a syntactic class in an explicit colour: drawn in <paramref name="color"/>, while bracket
+  /// matching, folding and the minimap still know a <see cref="CodeTokenKind.String"/> or
+  /// <see cref="CodeTokenKind.Comment"/> as such — for a highlighter with its own palette.
+  /// </summary>
+  public CodeToken(int start, int length, CodeTokenKind kind, Color color) {
+    this.Start = start;
+    this.Length = length;
+    this.Kind = kind;
+    this.Color = color;
+  }
+
   /// <summary>The zero-based character offset of the span within its line.</summary>
   public int Start { get; }
 
   /// <summary>The span length in characters.</summary>
   public int Length { get; }
 
-  /// <summary>The span's syntactic class; <see cref="CodeTokenKind.Plain"/> for an explicitly coloured span.</summary>
+  /// <summary>The span's syntactic class; <see cref="CodeTokenKind.Plain"/> for a span given only a colour.</summary>
   public CodeTokenKind Kind { get; }
 
   /// <summary>The explicit colour, or <see cref="System.Drawing.Color.Empty"/> to use <see cref="Kind"/>'s.</summary>

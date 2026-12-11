@@ -78,6 +78,24 @@ internal sealed class CodeTextBoxBracketTests {
   }
 
   [Test]
+  public void Brackets_inside_strings_with_an_explicit_colour_are_still_skipped() {
+    var box = Create(out var canvas);
+    var orange = System.Drawing.Color.FromArgb(0xFF, 0xD6, 0x9D, 0x85);
+    box.Tokenizer = line => [.. StringsAndComments(line).Select(t => new CodeToken(t.Start, t.Length, t.Kind, orange))];
+    box.Text = "f(\")\", x) // )";
+    box.Select(2, 0);
+
+    var g = canvas.RaisePaint();
+    var token = box.Tokenizer(box.Text)[0];
+
+    Assert.Multiple(() => {
+      Assert.That(box.GetMatchingBracketOffset(), Is.EqualTo(8));
+      Assert.That((token.Kind, token.Color), Is.EqualTo((CodeTokenKind.String, orange)));
+      Assert.That(g.Operations, Has.Some.Contains("#FFD69D85"), "drawn in its own colour");
+    });
+  }
+
+  [Test]
   public void An_unmatched_bracket_has_no_partner_and_is_boxed_in_red() {
     var box = Create(out var canvas);
     box.Text = "f(a";
