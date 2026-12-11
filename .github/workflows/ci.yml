@@ -60,7 +60,7 @@ jobs:
       - name: Install GTK and a virtual display
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgtk-3-0 xvfb libwebkit2gtk-4.1-0
+          sudo apt-get install -y --no-install-recommends libgtk-3-0 xvfb libwebkit2gtk-4.1-0 at-spi2-core dbus
       - name: Build
         run: dotnet build NativeForms.sln --configuration Release
       # The only place the WebKitGTK peer meets a real engine: the ordinary test legs have no display
@@ -70,6 +70,15 @@ jobs:
           xvfb-run -a --server-args="-screen 0 1600x1000x24"
           dotnet test NativeForms.Tests --configuration Release --no-build
           --filter "FullyQualifiedName~GtkWebViewTests"
+      # The accessibility tree as a screen reader reads it, over AT-SPI (#270): the ordinary test legs
+      # have no display and no accessibility bus, so there the fixture ignores itself. dbus-run-session
+      # gives the run a session bus of its own, which starts the AT-SPI bus on demand.
+      - name: Accessibility-tree tests (AT-SPI)
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dbus-run-session --
+          dotnet test NativeForms.Tests --configuration Release --no-build
+          --filter "FullyQualifiedName~AccessibilityTreeTests|FullyQualifiedName~GtkAccessibilityTests"
       # The pass/fail gate for "the demo works and looks right": every page driven with real input,
       # real control state asserted, and a layout audit per page. This is the tier the headless fakes
       # cannot reach — a control sized from a wrong system metric passes every unit test and fails
