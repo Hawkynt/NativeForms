@@ -38,6 +38,21 @@ internal interface IResourceEditorPrompts {
   /// <summary>Shows an import's diff preview and asks whether to apply it.</summary>
   ImportDecision AskApplyImport(string fileName, ResourceImportPlan plan);
 
+  /// <summary>Asks for files to add or to replace a value with.</summary>
+  /// <param name="title">What the files are for.</param>
+  /// <param name="multiple">Whether several may be picked.</param>
+  /// <returns>The files, or <see langword="null"/> when cancelled.</returns>
+  IReadOnlyList<string>? AskFiles(string title, bool multiple);
+
+  /// <summary>Asks where to save a value to.</summary>
+  /// <param name="title">What is saved.</param>
+  /// <param name="suggested">The suggested path.</param>
+  /// <returns>The file, or <see langword="null"/> when cancelled.</returns>
+  string? AskSaveFile(string title, string suggested);
+
+  /// <summary>Shows a folder in the platform's file manager.</summary>
+  void OpenFolder(string folder);
+
   /// <summary>Tells the user something went wrong.</summary>
   void ShowError(string message);
 }
@@ -102,6 +117,36 @@ internal sealed class ResourceEditorDialogs : IResourceEditorPrompts {
   public ImportDecision AskApplyImport(string fileName, ResourceImportPlan plan) {
     var dialog = new ResourceImportDialog(fileName, plan);
     return dialog.ShowDialog() == DialogResult.OK ? dialog.Decision : ImportDecision.Cancel;
+  }
+
+  /// <inheritdoc/>
+  public IReadOnlyList<string>? AskFiles(string title, bool multiple) {
+    var dialog = new OpenFileDialog {
+      Title = title,
+      Multiselect = multiple,
+      Filter = "Images and icons (*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.ico)|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.ico|Text files (*.txt)|*.txt|All files (*.*)|*.*",
+    };
+    return dialog.ShowDialog() == DialogResult.OK ? (multiple ? dialog.FileNames : [dialog.FileName]) : null;
+  }
+
+  /// <inheritdoc/>
+  public string? AskSaveFile(string title, string suggested) {
+    var dialog = new SaveFileDialog {
+      Title = title,
+      FileName = Path.GetFileName(suggested),
+      InitialDirectory = Path.GetDirectoryName(suggested) ?? "",
+      Filter = "All files (*.*)|*.*",
+    };
+    return dialog.ShowDialog() == DialogResult.OK ? dialog.FileName : null;
+  }
+
+  /// <inheritdoc/>
+  public void OpenFolder(string folder) {
+    try {
+      using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true });
+    } catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException) {
+      this.ShowError($"The folder could not be opened: {e.Message}");
+    }
   }
 
   /// <inheritdoc/>

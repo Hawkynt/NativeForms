@@ -2434,6 +2434,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       from an explicit `TranslationSuggestionProviders` list in the designer settings, off by default and
       never called unless asked; suggestions are one undo step marked for review until accepted; the
       `pseudo` provider pseudo-localizes (`Save` → `[Šåvé !!!]`) (#234).
+- [x] Typed resources (`ResourceValues`): a Type column, thumbnails and a gallery for images and icons, a
+      details pane with typed editors (numbers, Booleans, colours, checked as the reader reads them),
+      file size, image size and every icon size; files added by drop or menu, linked as `ResXFileRef` or
+      embedded, as one undo step; a per-language replace, export, and relink of a missing file (#229).
 - [ ] The resource editor docked in the designer's document well, with the shell redesign (#202).
 
 ### 17.10 Assistant (`NativeForms.Design/Assist`, epic #180)

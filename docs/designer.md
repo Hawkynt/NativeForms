@@ -1020,7 +1020,7 @@ NativeAOT publish in CI covers the generated code.
 
 `nativeforms-designer resx Strings.resx` (or any `.resx` file given to the designer or opened with File >
 Open) shows the file and all its languages as one table, built from the toolkit's own controls. The
-columns are Key (frozen on the left), Comment, Neutral and one column per language. Each language
+columns are Key (frozen on the left), Type, Comment, Neutral and one column per language. Each language
 header shows the culture code and, when the runtime has culture data, the language's native name.
 
 - **Severity.** A key a language lacks is *missing*: its cell is red with an error icon and shows,
@@ -1029,8 +1029,8 @@ header shows the culture code and, when the runtime has culture data, the langua
   says which.
 - **Editing.** Type in a cell or press F2. A value with line breaks opens the edit window, as does
   Edit > Edit value in a window (Ctrl+Enter). That window shows the neutral value above the
-  translation. Emptying a missing cell leaves it missing. Images, byte arrays and file links are
-  read-only here.
+  translation. Emptying a missing cell leaves it missing. Images, icons and other files are replaced
+  from a file rather than typed (see Typed resources below).
 - **Keys.** Add (Ctrl+N), Duplicate (Ctrl+D) with all translations, Rename and Remove act on every
   language at once. Sort by any column header, or View > Group by prefix: `Menu.File.Open` sits under
   a `Menu.File` header.
@@ -1102,6 +1102,34 @@ The designer registers one provider, `pseudo` (`PseudoLocalizationProvider`). It
 pads the text with `!` by the growth a translation typically brings, and brackets it: `Save` becomes
 `[Šåvé !!!]`. Format items such as `{0}` are kept. The result shows clipped text and strings that were
 never localized.
+
+### Typed resources
+
+The editor shows what a value is, not only its text (#229). The Type column summarises it
+(`Image, 48 × 48 PNG, linked`), and image and icon cells carry a thumbnail. View > Gallery (Ctrl+G)
+replaces the table with a grid of the images and icons.
+
+- **Details.** The pane on the right lists the selected resource: its .NET type, a value row per
+  language, and for files the path, the size, the image format and size, and every size an icon
+  holds. A larger preview sits below it.
+- **Typed values.** Numbers (`System.Int32`, `System.Double` and the other primitives), Booleans and
+  colours get a matching editor. A value the resource reader could not read back is refused with the
+  reason, and colours are stored the way WinForms writes them (`Red`, `255, 128, 0`).
+- **Adding files.** Drop files onto the table or use Edit > Add files. Each becomes a key named after
+  the file. Images are read as `Bitmap`, `.ico` as `Icon`, `.txt` and similar as text, anything else as
+  a byte array. By default a file is linked (a `ResXFileRef` relative to the `.resx`, as Visual Studio
+  does); View > Embed added files stores the bytes in the `.resx` instead. Adding several files is one
+  undo step.
+- **Per language.** Edit > Replace from file sets the current cell's language to another file, so a
+  German screenshot is a translation like any string. Edit > Export to file saves the value.
+- **Missing files.** A linked file that is not there is red, with the path in the tooltip. Edit >
+  Relink file points the resource at the file's new place, keeping its type. Edit > Open containing
+  folder opens the file's folder.
+
+`ResourceValues` (`NativeForms.Design`) is the model: `Describe(entry, directory)` reads the type,
+the file facts and the image header (PNG, GIF, BMP, JPEG, ICO) without decoding the image,
+`FromFile` builds a linked or embedded entry, `Normalize` checks typed text, and `Relink` moves a
+link. `ResourceTable` adds `Describe`, `AddFiles`, `ReplaceFromFile`, `Relink` and `ExportValue`.
 
 ## The assistant: providers and the tool loop
 
