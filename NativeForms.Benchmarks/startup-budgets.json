@@ -1,0 +1,63 @@
+{
+  "tolerance": {"startup_ms": 0.5, "working_set_kb": 0.25, "managed_heap_kb": 0.25},
+  "profiles": {
+    "desktop": {
+      "description": "A developer or office machine: every core and all the memory there is. Gated on Linux, Windows and macOS.",
+      "limits": null,
+      "budgets": {
+        "linux": {
+          "demo/jit": {"startup_ms": 610, "working_set_kb": 154000, "managed_heap_kb": 7850},
+          "fixture-100/jit": {"startup_ms": 290, "working_set_kb": 137000, "managed_heap_kb": 300},
+          "fixture-1000/jit": {"startup_ms": 660, "working_set_kb": 174000, "managed_heap_kb": 1650},
+          "demo/aot": {"startup_ms": 270, "working_set_kb": 118000, "managed_heap_kb": 8450},
+          "fixture-100/aot": {"startup_ms": 200, "working_set_kb": 102000, "managed_heap_kb": 300},
+          "fixture-1000/aot": {"startup_ms": 480, "working_set_kb": 124000, "managed_heap_kb": 1550}
+        },
+        "windows": {
+          "demo/jit": {"startup_ms": 480, "working_set_kb": 79000, "managed_heap_kb": 8600},
+          "fixture-100/jit": {"startup_ms": 330, "working_set_kb": 43000, "managed_heap_kb": 1000},
+          "fixture-1000/jit": {"startup_ms": 1060, "working_set_kb": 64000, "managed_heap_kb": 2600},
+          "demo/aot": {"startup_ms": 270, "working_set_kb": 54000, "managed_heap_kb": 8600},
+          "fixture-100/aot": {"startup_ms": 200, "working_set_kb": 21000, "managed_heap_kb": 350},
+          "fixture-1000/aot": {"startup_ms": 820, "working_set_kb": 26000, "managed_heap_kb": 1850}
+        },
+        "macos": {
+          "demo/jit": {"startup_ms": 1280, "working_set_kb": 183000, "managed_heap_kb": 8350},
+          "fixture-100/jit": {"startup_ms": 510, "working_set_kb": 139000, "managed_heap_kb": 400},
+          "fixture-1000/jit": {"startup_ms": 1720, "working_set_kb": 214000, "managed_heap_kb": 2150},
+          "demo/aot": {"startup_ms": 1390, "working_set_kb": 157000, "managed_heap_kb": 8800},
+          "fixture-100/aot": {"startup_ms": 810, "working_set_kb": 116000, "managed_heap_kb": 400},
+          "fixture-1000/aot": {"startup_ms": 3890, "working_set_kb": 244000, "managed_heap_kb": 2000}
+        }
+      }
+    },
+    "low": {
+      "description": "A low-end machine or a small VM: 1 core, 512 MiB. Gated on Linux inside a cgroup.",
+      "limits": {"cpus": 1, "memory_mb": 512},
+      "budgets": {
+        "linux": {
+          "demo/jit": {"startup_ms": 600, "working_set_kb": 154000, "managed_heap_kb": 7850},
+          "fixture-100/jit": {"startup_ms": 340, "working_set_kb": 137000, "managed_heap_kb": 300},
+          "fixture-1000/jit": {"startup_ms": 670, "working_set_kb": 174000, "managed_heap_kb": 1650},
+          "demo/aot": {"startup_ms": 290, "working_set_kb": 118000, "managed_heap_kb": 8450},
+          "fixture-100/aot": {"startup_ms": 220, "working_set_kb": 102000, "managed_heap_kb": 300},
+          "fixture-1000/aot": {"startup_ms": 510, "working_set_kb": 124000, "managed_heap_kb": 1550}
+        }
+      }
+    },
+    "tiny": {
+      "description": "An embedded board or a thin container: 1 core, 256 MiB. Gated on Linux inside a cgroup.",
+      "limits": {"cpus": 1, "memory_mb": 256},
+      "budgets": {
+        "linux": {
+          "demo/jit": {"startup_ms": 590, "working_set_kb": 154000, "managed_heap_kb": 7850},
+          "fixture-100/jit": {"startup_ms": 330, "working_set_kb": 137000, "managed_heap_kb": 300},
+          "fixture-1000/jit": {"startup_ms": 660, "working_set_kb": 174000, "managed_heap_kb": 1650},
+          "demo/aot": {"startup_ms": 290, "working_set_kb": 118000, "managed_heap_kb": 8450},
+          "fixture-100/aot": {"startup_ms": 210, "working_set_kb": 101000, "managed_heap_kb": 300},
+          "fixture-1000/aot": {"startup_ms": 490, "working_set_kb": 124000, "managed_heap_kb": 1550}
+        }
+      }
+    }
+  }
+}

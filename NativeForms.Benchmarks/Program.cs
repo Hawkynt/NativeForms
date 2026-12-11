@@ -36,7 +36,12 @@ internal static class Program {
 
   private sealed record Row(string Name, int Value);
 
-  private static int Main() {
+  private static int Main(string[] args) {
+    // `startup` is the cold-start and memory harness of #277 (Startup/StartupHarness.cs): it launches the
+    // demo and the startup probe as processes and checks them against startup-budgets.json.
+    if (args.Length > 0 && args[0] == "startup")
+      return Startup.StartupHarness.Run(args[1..]);
+
     // Construction: what a bare `new` costs per §4-governed control class.
     Construct("Button", static () => new Button(), _PlainConstructionBudget);
     Construct("Label", static () => new Label(), _PlainConstructionBudget);
