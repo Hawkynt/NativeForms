@@ -654,11 +654,15 @@ private void button1_Click(object? sender, EventArgs e)
 - The stub is the only edit outside `.Designer.cs`. It is inserted into the first part of the designed
   type in `MyForm.cs`, which is found by namespace, containing types, name and number of type parameters,
   so `MyForm<T>` and nested types work. It follows the file's indentation, line ending and brace style,
-  and nothing else in the file changes. The argument type is written by its simple name when the file
+  and nothing else in the file changes. A brace style the project's `.editorconfig` sets
+  (`csharp_new_line_before_open_brace`, read through `DesignerCommands.CodeStyle`) wins over the file's, so
+  `none` gives `private void button1_Click(object? sender, EventArgs e) {`. The argument type is written by its simple name when the file
   imports its namespace, else in full.
 - When `MyForm.cs` has no part of the type, one is appended inside the matching namespace. When the file
   does not exist yet, it is created. Either way the part repeats the header: namespace, containing
   types, modifiers, type parameters and constraints, plus the base type when `.Designer.cs` has none.
+  A new file takes its braces, indentation (`indent_style`, `indent_size`) and line ending (`end_of_line`)
+  from the `.editorconfig`, else Allman style with four spaces.
 
 ### The outline
 
@@ -761,6 +765,24 @@ then assign the scheme to `DesignCodeServices.Scheme` again to recolour.
 Without the workspace's MSBuild evaluation, documentation comes from the XML files that packages ship next
 to their reference assemblies.
 
+## Organize usings and formatting
+
+`DesignCodeServices` has the commands a code view binds to its menu and keys (#218); each is one undo step
+and does nothing if the text changed while Roslyn worked:
+
+- `OrganizeUsingsAsync` removes the usings the compiler reports as unnecessary (CS8019, what Visual
+  Studio's IDE0005 fix removes) and sorts the rest with Roslyn's `Formatter.OrganizeImportsAsync`: `System`
+  first, unless `dotnet_sort_system_directives_first = false`. Documentation comments are parsed for this,
+  so a using only a `<see cref="..."/>` needs stays. Global usings are left alone.
+- `FormatDocumentAsync` and `FormatSelectionAsync` (the lines the selection touches) run Roslyn's formatter.
+- `FormatOnType`: typing `;` formats the statement or member it ends, `}` the block, member or type it
+  closes. `FormatOnPaste`: Ctrl+V and Shift+Insert format what was pasted. Both are off by default.
+
+The settings are the project's `.editorconfig` files: MSBuild hands them to the workspace, and the ad-hoc
+workspace reads them from the project folder up to the root (or the first `root = true`) when it loads.
+With `csharp_new_line_before_open_brace = none` the formatter keeps braces on their line, as the designer's
+own stubs then do (see the events tab above).
+
 ## The command layer
 
 Every designer operation is a named command with a JSON schema for its arguments and its result. The
@@ -855,7 +877,9 @@ The **Rules** menu lists them, with *Select* and each fix as sub-items. The rule
 
 ## Not yet
 
-The language services are not in the designer app yet: they attach to the code view of #204. Static
+The language services are not in the designer app yet: they attach to the code view of #204, which also
+binds the organize and format commands to its menu and keys. Changes to an `.editorconfig` after the
+ad-hoc workspace loaded are not picked up. Static
 symbols are not drawn bold, because `CodeToken` carries a colour and no font style.
 
 The surface shows a control whose file sets no `Size` and whose type has no default size (a hand-written

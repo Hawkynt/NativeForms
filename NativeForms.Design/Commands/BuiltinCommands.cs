@@ -345,12 +345,13 @@ internal static class BuiltinCommands {
     var header = history.Document.Header;
     var rootType = history.Document.RootType;
     var newLine = history.Text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+    var style = c.CodeStyle;
     return DesignerCommandPlan.Edit(history, "Handle " + eventName, (d, code) => {
       foreach (var handler in wired.Where(h => h != method))
         d.RemoveEventHandler(name, eventName, handler);
 
       d.AddEventHandler(name, eventName, method);
-      return exists ? code : CodeBehind.AddHandler(code, header, rootType, method, info.ArgumentsTypeName, newLine);
+      return exists ? code : CodeBehind.AddHandler(code, header, rootType, method, info.ArgumentsTypeName, newLine, style);
     });
   }
 

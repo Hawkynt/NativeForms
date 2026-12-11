@@ -2299,6 +2299,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       one undo step.
 - [x] `CodeTextBox` completion: `CodeCompletionItem.CommitCharacters` and `GetChange` (edits outside the
       word, one undo step, fallback to `InsertText`), lists of up to 200 items scrolling 8 rows at a time.
+- [x] Organize usings (#218): unnecessary usings removed (CS8019, the IDE0005 fix's diagnostic, with
+      documentation comments parsed), the rest sorted by `Formatter.OrganizeImportsAsync`, System first.
+- [x] Format document and selection with Roslyn's `Formatter`, honouring the project's `.editorconfig`
+      (MSBuild's, or the folder chain in the ad-hoc workspace); format on `;`/`}` and on paste as options.
+- [x] The designer's handler stubs and new code-behind files follow the `.editorconfig` brace style,
+      indentation and line ending (`CodeStyle`, `DesignerCommands.CodeStyle`).
 - [ ] Static symbols drawn bold (Could; `CodeToken` carries a colour only, a font style needs the editor's
       paint path to take one).
 
