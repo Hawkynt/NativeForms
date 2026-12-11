@@ -408,6 +408,8 @@ public partial class CodeTextBox : OwnerDrawnControl {
       if (_caretState is not null)
         this.PaintSecondarySelections(g, theme, line, col, to, x, y, charWidth, lineHeight, rowEnd: fold is null);
 
+      this.PaintBracketHighlight(g, theme, line, col, to, x, y, lineHeight);
+
       if (_asyncState is null || !this.PaintSemanticLine(g, line, lineStart, col, to, x, y, charWidth, lineHeight))
         this.PaintLine(g, line, col, to, x, y, charWidth, lineHeight);
 
@@ -781,7 +783,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     // was handled in OnKeyDown, so its character is not text.
     var chord = _chordKey;
     _chordKey = Keys.None;
-    if (chord != Keys.None && char.ToUpperInvariant(e.KeyChar) == (char)chord) {
+    if (chord != Keys.None && (char.ToUpperInvariant(e.KeyChar) == (char)chord || (!char.IsLetterOrDigit(e.KeyChar) && !char.IsWhiteSpace(e.KeyChar) && chord is not (>= Keys.A and <= Keys.Z or >= Keys.D0 and <= Keys.D9)))) {
       e.Handled = true;
       return;
     }
@@ -795,7 +797,14 @@ public partial class CodeTextBox : OwnerDrawnControl {
       return;
     }
 
+    if (this.HandleAutoClose(e.KeyChar)) {
+      e.Handled = true;
+      this.MaybeAutoComplete(e.KeyChar);
+      return;
+    }
+
     this.InsertText(e.KeyChar.ToString(), typing: true);
+    this.OutdentClosingBracket();
     e.Handled = true;
     this.MaybeAutoComplete(e.KeyChar);
   }
@@ -804,8 +813,10 @@ public partial class CodeTextBox : OwnerDrawnControl {
   protected override void OnKeyDown(KeyEventArgs e) {
     _chordKey = Keys.None;
     this.HandleKeyDown(e);
-    if (e.Handled && e.KeyCode is >= Keys.A and <= Keys.Z or >= Keys.D0 and <= Keys.D9)
-      _chordKey = e.KeyCode; // a letter or digit is text only through OnKeyPress, so a handled one was a command
+    // A letter or digit is text only through OnKeyPress, so a handled one was a command; so was any
+    // other handled key held with Ctrl or Alt (but not both: Ctrl+Alt is AltGr, whose character is text).
+    if (e.Handled && (e.KeyCode is >= Keys.A and <= Keys.Z or >= Keys.D0 and <= Keys.D9 || e.Control != e.Alt))
+      _chordKey = e.KeyCode;
   }
 
   private void HandleKeyDown(KeyEventArgs e) {
@@ -849,6 +860,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
       case Keys.V when e.Control: this.Paste(); break;
       case Keys.Insert when e.Shift: this.Paste(); break;
       case Keys.Space when e.Control: this.ShowCompletion(); e.Handled = true; return;
+      case Keys.OemCloseBrackets when e.Control && !e.Alt: this.JumpToMatchingBracket(e.Shift); break;
       case Keys.Enter: this.InsertNewLine(); break;
       case Keys.Tab: this.InsertText(new string(' ', this.TabWidth)); break;
       case Keys.Back: this.Backspace(); break;
@@ -1171,14 +1183,13 @@ public partial class CodeTextBox : OwnerDrawnControl {
   private void InsertText(string text, bool typing = false) => this.ReplaceSelection(text, typing);
 
   /// <summary>Splits the line at the caret (replacing any selection), carrying the leading indent of the
-  /// joined line over to the new one.</summary>
-  private void InsertNewLine() {
-    var (startLine, startCol, endLine, endCol) = this.OrderedSelection();
-    var indent = LeadingWhitespace(_lines[startLine][..startCol] + _lines[endLine][endCol..]);
-    this.Replace(startLine, startCol, endLine, endCol, "\n" + indent);
-  }
+  /// joined line over to the new one — one level deeper after an opening bracket (see <see cref="SmartIndent"/>).</summary>
+  private void InsertNewLine() => this.SmartNewLine();
 
   private void Backspace() {
+    if (this.BackspaceEmptyPair())
+      return;
+
     if (this.HasSelection)
       this.ReplaceSelection(string.Empty);
     else if (_caretCol > 0)

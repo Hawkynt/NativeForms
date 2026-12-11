@@ -62,6 +62,9 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `CanUndo` | `bool` | `false` | Whether there is an edit to undo. |
 | `CaretBounds` | `Rectangle` | — | The caret as a 1-px-wide, line-high rectangle in client coordinates; its bottom is where a popup goes. |
 | `CaretColumn` | `int` | `0` | The caret's zero-based column. |
+| `AutoCloseBrackets` | `bool` | `true` | Typing an opener of `AutoClosingPairs` inserts its partner; the partner is typed over, Backspace between an empty pair deletes both, an opener over a selection wraps it. |
+| `AutoClosingPairs` | `string` | `()[]{}""''` | The pairs auto-closing knows, as opening/closing characters. |
+| `BracketPairs` | `string` | `()[]{}` | The pairs matching and smart indentation know; add `<>` for markup or generics. |
 | `Carets` | `IReadOnlyList<CaretSelection>` | the caret | Every caret with its selection, the primary first. |
 | `CaretLine` | `int` | `0` | The caret's zero-based line. |
 | `CompletionSource` | `Func<CompletionRequest, CancellationToken, ValueTask<CompletionResult>>?` | `null` | Asynchronous completion; wins over both synchronous providers. A newer request cancels the older one's token; a result shows only while the text version and caret are those it was asked for. A provider that throws or is cancelled shows nothing. |
@@ -82,13 +85,16 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `FindBarResult` | `CodeSearchResult` | empty | The find bar's matches, or the error it shows. |
 | `FindBarVisible` | `bool` | `false` | Whether the find bar is open. |
 | `FindText` / `ReplaceText` | `string` | `""` | The find bar's search and replacement texts. |
+| `IndentationStrategy` | `Func<TextSnapshot, int, string?>` | `null` | A language service's indentation for the line Enter starts (text, caret offset); `null` result = built-in rule. |
 | `Foldings` | `IReadOnlyCollection<FoldingSection>` | empty | The folding sections, in start order. |
 | `GutterMarkers` | `IReadOnlyCollection<GutterMarker>` | empty | The gutter markers, in line order. |
+| `MatchBrackets` | `bool` | `true` | Boxes the bracket beside the caret and its partner (an unmatched one in red). |
 | `Markers` | `IReadOnlyCollection<TextMarker>` | empty | The text markers, in start order. |
 | `SemanticRangesSource` | `Func<SemanticRangesRequest, CancellationToken, ValueTask<IReadOnlyList<CodeToken>>>?` | `null` | Asynchronous coloured ranges (tokens whose `Start` is a document offset) for the visible text and a page around it, painted over the tokenizer's colours. Asked 250 ms after edits and scrolls past the covered range; ranges for an older version are discarded and asked for again. Held ranges follow edits until fresh ones arrive. |
 | `ShowFolding` | `bool` | `false` | Turns code folding on: a fold margin right of the line numbers and the Ctrl+M chords. |
 | `ShowLineNumbers` | `bool` | `true` | Whether the line numbers are drawn. |
 | `ShowMarkerMargin` | `bool` | `false` | Keeps the marker margin (the glyph column left of the line numbers) open; it also opens while any gutter marker exists. |
+| `SmartIndent` | `bool` | `true` | Enter after an opening bracket indents a level (a closing bracket after the caret moves to its own line); a closing bracket typed first on a line outdents to its partner's line. |
 | `StatefulTokenizer` | `Func<string, int, (IReadOnlyList<CodeToken> Tokens, int EndState)>?` | `null` | A tokenizer carrying state across lines (multi-line comments/strings): gets a line and the state entering it (`0` on line one), returns its spans and the state entering the next line. States are cached per line and recomputed from an edited line down. Wins over `Tokenizer`. |
 | `TabWidth` | `int` | `4` | Tab stop width in spaces; Tab inserts this many. Clamped to 1–16. |
 | `TextVersion` | `int` | `0` | Incremented by every edit. |
@@ -115,6 +121,7 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `GetFirstCharIndexFromLine(int)` | Offset of a line's first character, or `-1` for a line that does not exist. |
 | `GetCharIndexFromPosition(Point)` | The offset of the character boundary nearest a client point. |
 | `GetFoldingAt(int line)` | The outermost folding section starting on a line, or `null`. |
+| `GetMatchingBracketOffset()` | The offset of the partner of the bracket beside the caret (before it first), or `-1`. |
 | `GetGutterMarkers(int line)` | The gutter markers on a line. |
 | `GetMarkersAt(int offset)` | The markers containing an offset (start ≤ offset ≤ end), in start order. |
 | `GetLineFromCharIndex(int)` | The line holding an offset, clamped to the document. |
@@ -204,6 +211,21 @@ primary first; `SelectionStart`, `CaretLine` and scrolling follow the primary.
 - **Paste.** A clipboard text with as many lines as there are carets goes one line per caret (a trailing
   line break does not count); any other text goes whole to every caret. Copy joins the selections with
   line breaks, so copy and paste between two rectangles of the same height round-trips.
+
+### Brackets and indentation
+
+- **Matching.** The bracket before the caret (else after it) and its partner are boxed; an unmatched
+  one is boxed in red. Brackets inside the tokenizer's `String` and `Comment` spans are skipped; the
+  search reaches at most 5000 lines either way. Ctrl+] moves the caret to the partner (Shift extends
+  the selection), on the same side of it, so a second Ctrl+] comes back.
+- **Auto-closing.** An opener gets its partner when the caret is before whitespace, the line's end, a
+  closer, `;` or `,`, and not inside a string or comment. A quote is not paired after a word character
+  (`don't`) or when it closes a string opened earlier on the line. Typing the closer the caret sits
+  before steps over it.
+- **Indentation.** Enter keeps the line's indent, one level (`TabWidth` spaces) deeper after an opening
+  bracket; `{|}` + Enter leaves the caret on the indented blank line and `}` on the next line, one undo
+  step. A closer typed first on its line takes its partner's indent in the same undo step.
+  `IndentationStrategy` replaces the rule. With several carets, typing and Enter skip these rules.
 
 ### Find and replace
 
