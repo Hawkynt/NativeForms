@@ -2369,6 +2369,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] `ResxCultureSet`: `Strings.resx`, `Strings.de.resx`, `Strings.fr-CA.resx` grouped by base name;
       the SDK builds `de/<App>.resources.dll` from a culture file (build test) (#226).
 - [x] Round trip of 22 real-world `.resx` files from dotnet/winforms (MIT), LF and CRLF (#226).
+- [x] Typed accessors generated from `.resx` `AdditionalFiles` (`ResxAccessorGenerator`): a property per
+      string, `ReadOnlySpan<byte>` per byte array, `Images` decoded through `ImageDecoder`, `Keys`
+      constants and `GetString(key)`; culture values compiled in, no reflection and no `ResourceManager`;
+      a renamed key makes stale uses compile errors (#227).
+- [x] `Application.UICulture` (a culture name, works under `InvariantGlobalization`),
+      `UICultureChanged` and `UICultureFallbacks`; accessors switch language at run time (#227).
+- [x] NativeAOT publish of the demo with a generated accessor (its window title) has no IL2xxx/IL3xxx
+      warnings (#227).
 
 ### 17.10 Assistant (`NativeForms.Design/Assist`, epic #180)
 

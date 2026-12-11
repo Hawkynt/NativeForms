@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.ComponentModel;
+using Hawkynt.NativeForms.Demo.Resources;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Demo;
@@ -62,7 +63,8 @@ internal sealed partial class MainForm : Form {
   public void OpenPage(int index) => _tabs.SelectedIndex = Math.Clamp(index, 0, _tabs.TabPages.Count - 1);
 
   public MainForm() {
-    this.Text = "NativeForms Gallery";
+    this.Text = GalleryStrings.Title;
+    Application.UICultureChanged += (_, _) => this.Text = GalleryStrings.Title;
     // Laid out in 96-dpi pixels; the form scales itself to the display before it opens.
     this.AutoScaleDimensions = new SizeF(96f, 96f);
     this.AutoScaleMode = AutoScaleMode.Dpi;

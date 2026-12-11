@@ -24,6 +24,11 @@ if (Array.IndexOf(args, "--autopilot") >= 0)
 if (Array.IndexOf(args, "--classic") >= 0 && OperatingSystem.IsWindows())
   ShootWindows.UseClassicControls();
 
+// --culture NAME shows the gallery in that language where it has resources (GalleryStrings.de.resx).
+var cultureIndex = Array.IndexOf(args, "--culture");
+if (cultureIndex >= 0 && cultureIndex + 1 < args.Length)
+  Application.UICulture = args[cultureIndex + 1];
+
 // Register the backends this build ships. Referencing the concrete types keeps the linker from
 // trimming them; only the backend whose IsSupported matches the current OS is ever realized.
 // Ship just one to shrink a single-platform build.
