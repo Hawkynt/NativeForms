@@ -81,12 +81,22 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | `AccessibleDescription` | `string?` | `null` | A longer description announced after the name |
 | `AccessibleName` | `string?` | `null` | What assistive technology calls the control; unset, the control's `Text` is used |
 | `AccessibleRole` | `AccessibleRole` | `Default` | What the control is; unset, each control reports its own kind |
+| `AccessibilityObject` | `AccessibleObject` | created on first read | The element assistive technology talks to: name, role, state, bounds, default action and, for composite controls, the inner parts as child elements |
+| `CreateAccessibilityInstance()` | `AccessibleObject` (protected virtual) | a `ControlAccessibleObject` | Override to publish a control's own parts, as `DataGridView`, `TreeView` and `ListView` do |
 
 A control with a caption is already named — set `AccessibleName` only where the visible text is not the whole story: a toolbar button showing an icon, a close glyph, a field whose meaning lives in a separate label. Renaming a control renames it for a screen reader too, unless you named it explicitly.
 
 This matters most for **owner-drawn** controls. A real platform widget answers for itself — a promoted [`CheckBox`](checkbox.md) tells the screen reader it is a check box with its caption, unprompted — but an owner-drawn control is a blank drawing surface to an accessibility client however carefully it is painted, so the toolkit publishes the name and role on its behalf. On GTK that goes to the widget's `AtkObject` (verified against ATK itself in `GtkAccessibilityTests`); on Win32 the name becomes the canvas window's text, which is what MSAA reads for a window it knows nothing else about.
 
 On Win32 the role needs more than a name, because MSAA takes it from the window class — so an owner-drawn control keeps a real, invisible instance of the stock control it imitates beside it and hands out *that* window's accessible object. Windows supplies the role, name and state; the toolkit implements nothing. The shadow appears only when something first asks for accessibility information, paints nothing, and is transparent to the mouse and the keyboard, so an application nobody is reading with assistive technology never allocates one. Roles with no faithful stock control keep the generic one rather than being mapped onto an approximation. See [PRD §8](../PRD.md#8-cross-cutting-features).
+
+#### The inner parts of composite controls
+
+A grid, a tree or a list view paints many things a user acts on — rows, cells, nodes, items — inside one canvas. Each exposes them as child elements of its `AccessibilityObject`, the way Windows Forms does: `DataGridView` publishes its column headers, then one row per shown row (in sorted and filtered order) holding one cell per visible column, named by the cell's text; `TreeView` publishes its nodes, with the children of an expanded node only, `expanded`/`collapsed` state and *Expand*/*Collapse* as the default action; `ListView` publishes one item per row. Selection, the current cell or node, check marks and parts scrolled out of view are states of those elements, and moving them raises a notification so a screen reader follows the focus inside the control. `CheckBox`, `RadioButton` and `ToggleSwitch` report their checked state the same way.
+
+The elements are created only when something asks for them: a control nobody reads with assistive technology allocates no accessible object at all. They are kept while the control's content stays the same, so asking twice returns the same element; changing the rows or nodes drops the cached children.
+
+The children reach assistive technology on GTK (the canvas widget's `AtkObject` answers with ATK objects for each element, with extents, focus and the default action). On Win32 and macOS the owner-drawn control is still announced as a whole; its parts are not published there yet.
 
 #### Testing the tree a screen reader sees
 
