@@ -2453,7 +2453,11 @@ public class DataGridView : OwnerDrawnControl {
           var icon = this.CurrentFrameOf(column.ImageSelector?.Invoke(item));
           if (icon is null) {
             var plain = new Rectangle(cellRect.X + _CellPadding, cellRect.Y, Math.Max(0, cellRect.Width - (2 * _CellPadding)), cellRect.Height);
-            g.DrawText(TextTrim.ToWidth(g, text, this.Font, plain.Width), this.Font, foreColor, plain, alignment);
+            if (column.WrapText)
+              this.PaintWrapped(g, text, foreColor, plain, alignment);
+            else
+              g.DrawText(TextTrim.ToWidth(g, text, this.Font, plain.Width), this.Font, foreColor, plain, alignment);
+
             break;
           }
 
@@ -2497,6 +2501,44 @@ public class DataGridView : OwnerDrawnControl {
     }
 
     g.PopClip();
+  }
+
+  /// <summary>The wrapped lines of the cells painted lately, by text and width, so a repaint allocates nothing.</summary>
+  private readonly Dictionary<(string Text, int Width), List<string>> _wrapped = [];
+
+  /// <summary>Paints a <see cref="DataGridViewColumn.WrapText"/> cell: as many wrapped lines as fit, from the top.</summary>
+  private void PaintWrapped(IGraphics g, string text, Color foreColor, Rectangle bounds, ContentAlignment alignment) {
+    if (text.Length == 0 || bounds.Width <= 0)
+      return;
+
+    if (!_wrapped.TryGetValue((text, bounds.Width), out var lines)) {
+      if (_wrapped.Count > 4096)
+        _wrapped.Clear();
+
+      var font = this.Font;
+      _wrapped[(text, bounds.Width)] = lines = TextWrapper.Wrap(text, bounds.Width, line => g.MeasureText(line, font).Width, breakLongWords: true);
+    }
+
+    var lineHeight = Math.Max(1, g.MeasureText("Ag", this.Font).Height);
+    var fitting = Math.Max(1, (bounds.Height - _CellPadding) / lineHeight);
+    if (lines.Count == 1 || fitting == 1) {
+      // One line, or a row too short for two: the classic single line, vertically aligned as before.
+      var single = lines.Count == 1 ? lines[0] : lines[0] + TextTrim.Ellipsis;
+      g.DrawText(TextTrim.ToWidth(g, single, this.Font, bounds.Width), this.Font, foreColor, bounds, alignment);
+      return;
+    }
+
+    var horizontal = alignment switch {
+      ContentAlignment.TopCenter or ContentAlignment.MiddleCenter or ContentAlignment.BottomCenter => ContentAlignment.TopCenter,
+      ContentAlignment.TopRight or ContentAlignment.MiddleRight or ContentAlignment.BottomRight => ContentAlignment.TopRight,
+      _ => ContentAlignment.TopLeft,
+    };
+    var y = bounds.Y + (_CellPadding / 2);
+    for (var i = 0; i < lines.Count && i < fitting; ++i) {
+      var line = i == fitting - 1 && i < lines.Count - 1 ? TextTrim.ToWidth(g, lines[i] + TextTrim.Ellipsis, this.Font, bounds.Width) : lines[i];
+      g.DrawText(line, this.Font, foreColor, new Rectangle(bounds.X, y, bounds.Width, lineHeight), horizontal);
+      y += lineHeight;
+    }
   }
 
   /// <summary>The box a cell icon occupies: the column's explicit <see cref="DataGridViewColumn.ImageSize"/>

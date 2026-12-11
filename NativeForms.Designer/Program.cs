@@ -27,6 +27,20 @@ if (commandLine.Smoke && commandLine.Error is null) {
   return smoke.ExitCode;
 }
 
+if (commandLine.Resources && commandLine.Error is null && !commandLine.Smoke) {
+  ResourceEditorWindow editor;
+  try {
+    editor = ResourceEditorWindow.Open(new ResourceEditorDialogs(), commandLine.File!);
+  } catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException) {
+    ConsoleOutput.AttachToParent();
+    Console.Error.WriteLine(e.Message);
+    return 1;
+  }
+
+  Application.Run(editor);
+  return 0;
+}
+
 var prompts = new DialogPrompts();
 var settingsPath = DesignerSettings.DefaultPath;
 var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog, settings: DesignerSettings.Load(settingsPath), settingsPath: settingsPath);

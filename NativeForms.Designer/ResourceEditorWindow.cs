@@ -1,0 +1,792 @@
+using System.Drawing;
+using System.Globalization;
+using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Design;
+using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.Flags;
+
+namespace Hawkynt.NativeForms.Designer;
+
+/// <summary>A row of the resource grid: a key, or a group header when grouping by prefix.</summary>
+/// <param name="Key">The key, or the group's prefix for a header.</param>
+/// <param name="Header">The header text, or <see langword="null"/> for a key row.</param>
+internal sealed record ResourceRow(string Key, string? Header = null);
+
+/// <summary>
+/// The resource editor (#228): one base name with all its cultures as a table. A key column frozen on
+/// the left, the comment, the neutral value and one column per culture; missing and untranslated cells
+/// stand out by colour and icon; filters, search, grouping by prefix, statistics per culture, undo and
+/// redo over every edit, and a save that writes only the files that changed. It is built from the
+/// toolkit's own controls: <see cref="DataGridView"/>, <see cref="ToolStrip"/>, <see cref="SearchBox"/>,
+/// <see cref="CulturePicker"/> and <see cref="StatusStrip"/>.
+/// </summary>
+internal sealed class ResourceEditorWindow : Form {
+  /// <summary>The window's name, as the title shows it.</summary>
+  public const string AppName = "NativeForms Resource Editor";
+
+  private const int _KeyColumn = 0;
+  private const int _CommentColumn = 1;
+  private const int _NeutralColumn = 2;
+  private const int _FirstCultureColumn = 3;
+
+  // Severity colours with a dark text colour of their own, so they read the same in a dark theme.
+  private static readonly Color _MissingBack = Color.FromArgb(0xFD, 0xE2, 0xE1);
+  private static readonly Color _UntranslatedBack = Color.FromArgb(0xFF, 0xF1, 0xC6);
+  private static readonly Color _ChangedBack = Color.FromArgb(0xDE, 0xEC, 0xF9);
+  private static readonly Color _SeverityText = Color.FromArgb(0x24, 0x24, 0x24);
+  private static readonly Color _MissingIcon = Color.FromArgb(0xC4, 0x2B, 0x1C);
+  private static readonly Color _UntranslatedIcon = Color.FromArgb(0xB2, 0x6B, 0x00);
+
+  private static readonly Lazy<ImageList> _Flags = new(FlagImages.CreateImageList);
+
+  private readonly IResourceEditorPrompts _prompts;
+  private readonly ToolStripMenuItem _undo = new("&Undo") { ShortcutKeys = Keys.Control | Keys.Z };
+  private readonly ToolStripMenuItem _redo = new("&Redo") { ShortcutKeys = Keys.Control | Keys.Y };
+  private readonly ToolStripMenuItem _save = new("&Save") { ShortcutKeys = Keys.Control | Keys.S };
+  private readonly ToolStripMenuItem _group = new("&Group by prefix") { CheckOnClick = true };
+  private readonly ToolStripMenuItem _wrap = new("&Wrap long values") { CheckOnClick = true };
+  private readonly ToolStripButton _undoButton = new() { ToolTipText = "Undo (Ctrl+Z)" };
+  private readonly ToolStripButton _redoButton = new() { ToolTipText = "Redo (Ctrl+Y)" };
+  private readonly ToolStripButton _saveButton = new() { ToolTipText = "Save (Ctrl+S)" };
+  private readonly ToolStripButton _regexButton = new(".*") { CheckOnClick = true, ToolTipText = "Search with a regular expression" };
+  private readonly ComboBox _show = new() { DropDownStyle = ComboBoxStyle.DropDownList, Size = new(200, 24) };
+  private readonly ComboBox _kind = new() { DropDownStyle = ComboBoxStyle.DropDownList, Size = new(120, 24) };
+  private readonly SearchBox _search = new() { PlaceholderText = "Search keys, values, comments", Size = new(240, 24) };
+  private readonly CulturePicker _addCulture = new() { PlaceholderText = "Add a language", Size = new(200, 24) };
+  private readonly StatusStrip _statusStrip = new() { Dock = DockStyle.Bottom };
+  private readonly ToolStripStatusLabel _status = new() { Spring = true };
+  private readonly ImageList _icons = DesignerIcons.CreateImageList(16, ["Save", "Undo", "Redo", "New", "Copy", "Delete", "Property", "Search", "ResourceFile", "World"]);
+  private readonly Dictionary<string, ToolStripProgressBarItem> _statBars = new(StringComparer.OrdinalIgnoreCase);
+  private readonly Dictionary<string, ToolStripStatusLabel> _statLabels = new(StringComparer.OrdinalIgnoreCase);
+  private readonly List<string> _columnCultures = [];
+  private (IImage? Missing, IImage? Untranslated)? _stateIcons;
+  private Action? _pendingEdit;
+  private bool _syncingFilter;
+
+  /// <summary>Builds the editor over a table.</summary>
+  public ResourceEditorWindow(IResourceEditorPrompts prompts, ResourceTable table) {
+    ArgumentNullException.ThrowIfNull(prompts);
+    ArgumentNullException.ThrowIfNull(table);
+    _prompts = prompts;
+    this.Table = table;
+    this.ClientSize = new(1100, 680);
+    this.StartPosition = FormStartPosition.CenterScreen;
+
+    this.Grid = new() {
+      Dock = DockStyle.Fill,
+      RowHeight = 24,
+      ShowRowHeaders = false,
+      AllowUserToResizeColumns = true,
+      FullRowTextSelector = static o => ((ResourceRow)o!).Header,
+    };
+    this.Grid.RowHeightSelector = this.RowHeightOf;
+    this.Grid.CellEndEdit += (_, _) => this.ApplyPendingEdit();
+    this.Grid.CellBeginEdit += this.OnCellBeginEdit;
+    this.Grid.CellDoubleClick += (_, e) => {
+      // A value with line breaks does not fit the one-line cell editor; it opens the edit window.
+      if (e.ColumnIndex >= _NeutralColumn && this.Grid.SelectedItem is ResourceRow { Header: null } row && this.ValueOf(row.Key, e.ColumnIndex)?.Contains('\n') == true)
+        this.EditInWindow();
+    };
+
+    _statusStrip.Items.Add(_status);
+    this.Controls.Add(this.Grid);
+    this.Controls.Add(this.BuildToolStrip());
+    this.Controls.Add(_statusStrip);
+    this.Controls.Add(this.BuildMenu());
+
+    this.Table.Changed += (_, _) => this.RefreshView();
+    this.FormClosing += (_, e) => {
+      if (!this.ConfirmDiscard())
+        e.Cancel = true;
+    };
+    this.RebuildColumns();
+    this.RefreshView();
+  }
+
+  /// <summary>Opens the set a file belongs to.</summary>
+  /// <exception cref="FormatException">A file is not a resource file.</exception>
+  /// <exception cref="IOException">A file cannot be read.</exception>
+  public static ResourceEditorWindow Open(IResourceEditorPrompts prompts, string path) => new(prompts, ResourceTable.Load(path));
+
+  /// <summary>The files and their edits.</summary>
+  public ResourceTable Table { get; }
+
+  /// <summary>The grid.</summary>
+  public DataGridView Grid { get; }
+
+  /// <summary>The status line: how many keys are shown out of how many.</summary>
+  public string StatusText => _status.Text;
+
+  /// <summary>The cultures, as their columns show them, left to right.</summary>
+  public IReadOnlyList<string> ColumnCultures => _columnCultures;
+
+  /// <summary>The keys the grid shows, top to bottom (group headers left out).</summary>
+  public IReadOnlyList<string> VisibleKeys => [.. this.Grid.Items.Cast<ResourceRow>().Where(r => r.Header is null).Select(r => r.Key)];
+
+  /// <summary>The rows the grid shows, group headers included.</summary>
+  public IReadOnlyList<ResourceRow> Rows => [.. this.Grid.Items.Cast<ResourceRow>()];
+
+  /// <summary>The filter in effect; setting it refreshes the grid.</summary>
+  public ResourceFilter Filter {
+    get;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+      this.SyncFilterControls();
+      this.RefreshView();
+    }
+  } = ResourceFilter.None;
+
+  /// <summary>Whether keys are grouped by their prefix (<c>Menu.File.Open</c> under <c>Menu.File</c>).</summary>
+  public bool GroupByPrefix {
+    get => _group.Checked;
+    set {
+      _group.Checked = value;
+      this.RefreshView();
+    }
+  }
+
+  /// <summary>Whether long values wrap over several lines in taller rows.</summary>
+  public bool WrapValues {
+    get => _wrap.Checked;
+    set {
+      _wrap.Checked = value;
+      this.ApplyWrap();
+    }
+  }
+
+  /// <summary>The selected key, or <see langword="null"/>.</summary>
+  public string? SelectedKey => this.Grid.SelectedItem is ResourceRow { Header: null } row ? row.Key : null;
+
+  /// <summary>The culture of the current column: empty for the neutral and other columns, <see langword="null"/> when none is current.</summary>
+  public string? CurrentCulture
+    => this.Grid.CurrentColumnIndex switch {
+      < 0 => null,
+      >= _FirstCultureColumn and var c when c - _FirstCultureColumn < _columnCultures.Count => _columnCultures[c - _FirstCultureColumn],
+      _ => "",
+    };
+
+  /// <summary>The grid column of a culture (empty: neutral), or -1.</summary>
+  public int ColumnOf(string? culture) {
+    if (string.IsNullOrEmpty(culture))
+      return _NeutralColumn;
+
+    var index = _columnCultures.FindIndex(c => string.Equals(c, culture, StringComparison.OrdinalIgnoreCase));
+    return index < 0 ? -1 : _FirstCultureColumn + index;
+  }
+
+  /// <summary>The statistics strip's text for a culture (<c>de 40 % (2/5)</c>), or <see langword="null"/>.</summary>
+  public string? StatisticsOf(string culture) => _statLabels.GetValueOrDefault(culture)?.Text;
+
+  /// <summary>The background a culture cell paints with: severity first (missing, untranslated), then changed since save.</summary>
+  public Color? CellBackColor(string key, string culture) {
+    var style = this.CultureCellStyle(key, culture);
+    return style.BackColor;
+  }
+
+  /// <summary>
+  /// Searches keys, values of every culture and comments; the first match's row is selected and, for a
+  /// value match, the cell of that culture made current. Rows that do not match are hidden.
+  /// </summary>
+  /// <returns>Whether anything matched.</returns>
+  public bool Search(string text, bool useRegex = false) {
+    _regexButton.Checked = useRegex;
+    this.Filter = this.Filter with { Search = text ?? "", UseRegex = useRegex };
+    return this.SelectFirstMatch();
+  }
+
+  #region Edits
+
+  /// <summary>Sets a value as the grid's editor does (culture empty: neutral); a failure is shown to the user.</summary>
+  /// <returns>Whether the edit was applied.</returns>
+  public bool SetCell(string key, string? culture, string? value) => this.Try(() => this.Table.SetValue(key, culture, value));
+
+  /// <summary>Asks for a name and adds a key (Add key).</summary>
+  public bool AddKey() {
+    var suggestion = this.SelectedKey is { } key && ResourceTable.GroupOf(key) is { Length: > 0 } group ? group + "." : "";
+    return _prompts.AskKeyName("Add a resource", suggestion) is { Length: > 0 } name && this.Try(() => this.Table.AddKey(name)) && this.SelectCell(name, "");
+  }
+
+  /// <summary>Asks for a name and copies the selected key with all its values.</summary>
+  public bool DuplicateKey()
+    => this.SelectedKey is { } key && _prompts.AskKeyName("Duplicate " + key, key + "Copy") is { Length: > 0 } name && this.Try(() => this.Table.DuplicateKey(key, name)) && this.SelectCell(name, "");
+
+  /// <summary>Asks for a new name for the selected key.</summary>
+  public bool RenameKey()
+    => this.SelectedKey is { } key && _prompts.AskKeyName("Rename " + key, key) is { Length: > 0 } name && name != key && this.Try(() => this.Table.RenameKey(key, name)) && this.SelectCell(name, "");
+
+  /// <summary>Removes the selected key from every culture.</summary>
+  public bool RemoveKey() => this.SelectedKey is { } key && this.Try(() => this.Table.RemoveKey(key));
+
+  /// <summary>Adds a culture column (the language picker does this when a language is chosen).</summary>
+  public bool AddCulture(string culture) {
+    if (!this.Try(() => this.Table.AddCulture(culture)))
+      return false;
+
+    this.SelectCell(this.SelectedKey, culture);
+    return true;
+  }
+
+  /// <summary>Removes the current column's culture; the save deletes its file.</summary>
+  public bool RemoveCulture(string? culture = null) {
+    culture ??= this.CurrentCulture;
+    return !string.IsNullOrEmpty(culture) && this.Try(() => this.Table.RemoveCulture(culture));
+  }
+
+  /// <summary>Opens the multi-line edit window on the current cell.</summary>
+  public bool EditInWindow() {
+    if (this.SelectedKey is not { } key || this.CurrentCulture is not { } culture)
+      return false;
+
+    if (this.Grid.CurrentColumnIndex is _KeyColumn or _CommentColumn) {
+      var comment = _prompts.EditValue(key + " comment", "", null, this.Table.GetComment(key) ?? "");
+      return comment is not null && this.Try(() => this.Table.SetComment(key, comment));
+    }
+
+    var entry = this.Table.GetEntry(key, culture);
+    if (entry is { IsEditable: false } || this.Table.KindOf(key) is not ResxValueKind.String and not ResxValueKind.Primitive) {
+      _prompts.ShowError($"'{key}' is not text: {entry?.ReadOnlyReason ?? "edit it in the neutral file's type editor."}");
+      return false;
+    }
+
+    var value = _prompts.EditValue(key, culture, culture.Length == 0 ? null : this.Table.GetValue(key), entry?.Value ?? "");
+    return value is not null && (value == (entry?.Value ?? "") || this.SetCell(key, culture, value));
+  }
+
+  /// <summary>Reverts the last edit.</summary>
+  public void Undo() => this.Table.Undo();
+
+  /// <summary>Repeats the last undone edit.</summary>
+  public void Redo() => this.Table.Redo();
+
+  /// <summary>Saves the changed files; a failure is shown to the user.</summary>
+  /// <returns>Whether everything was saved.</returns>
+  public bool Save() {
+    if (this.Grid.IsEditing && !this.Grid.CommitEdit())
+      return false;
+
+    try {
+      this.Table.Save();
+      return true;
+    } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+      _prompts.ShowError($"The resources could not be saved: {e.Message}");
+      return false;
+    }
+  }
+
+  /// <summary>Asks to save unsaved changes.</summary>
+  /// <returns>Whether it is fine to go on (saved, discarded, or nothing to save).</returns>
+  public bool ConfirmDiscard()
+    => !this.Table.IsDirty || _prompts.AskSaveChanges(this.Table.Set.BaseName + ".resx") switch {
+      SaveChoice.Save => this.Save(),
+      SaveChoice.Discard => true,
+      _ => false,
+    };
+
+  private bool Try(Action edit) {
+    try {
+      edit();
+      return true;
+    } catch (Exception e) when (e is ArgumentException or InvalidOperationException or KeyNotFoundException) {
+      _prompts.ShowError(e.Message);
+      return false;
+    }
+  }
+
+  private void ApplyPendingEdit() {
+    var edit = _pendingEdit;
+    _pendingEdit = null;
+    if (edit is not null)
+      this.Try(edit);
+  }
+
+  private void OnCellBeginEdit(object? sender, DataGridViewCellCancelEventArgs e) {
+    if (this.Grid.Items.Count <= e.RowIndex || this.Grid.Items[e.RowIndex] is not ResourceRow { Header: null } row)
+      return;
+
+    // Multi-line text goes to the edit window instead of the one-line editor.
+    if (e.ColumnIndex >= _NeutralColumn && this.ValueOf(row.Key, e.ColumnIndex)?.Contains('\n') == true)
+      e.Cancel = true;
+  }
+
+  // The grid calls the setters while it commits; the table changes once the editor is gone.
+  private void Defer(Action edit) => _pendingEdit = edit;
+
+  #endregion
+
+  #region View
+
+  private string? ValueOf(string key, int column) => column switch {
+    _NeutralColumn => this.Table.GetValue(key),
+    >= _FirstCultureColumn when column - _FirstCultureColumn < _columnCultures.Count => this.Table.GetValue(key, _columnCultures[column - _FirstCultureColumn]),
+    _ => null,
+  };
+
+  private static string DisplayOf(ResxEntry? entry) => entry switch {
+    null => "",
+    { Kind: ResxValueKind.ByteArray } => $"[{entry.TypeFullName ?? "bytes"}, {entry.GetBytes()?.Length ?? 0} bytes]",
+    { Kind: ResxValueKind.FileReference } => "[file] " + entry.FileReference?.Path,
+    { Kind: ResxValueKind.Serialized } => "[serialized " + (entry.TypeFullName ?? "object") + "]",
+    { Kind: ResxValueKind.Typed } => entry.Value + "  (" + entry.TypeFullName + ")",
+    _ => entry.Value ?? "",
+  };
+
+  private void RebuildColumns() {
+    var cultures = this.Table.Cultures;
+    if (this.Grid.Columns.Count > 0 && cultures.SequenceEqual(_columnCultures, StringComparer.OrdinalIgnoreCase))
+      return;
+
+    var current = (this.SelectedKey, this.CurrentCulture);
+    _columnCultures.Clear();
+    _columnCultures.AddRange(cultures);
+    this.Grid.Columns.Clear();
+
+    this.Grid.Columns.Add(new DataGridViewColumn("Key", static o => ((ResourceRow)o!).Key) {
+      Width = 220,
+      Frozen = true,
+      SortMode = DataGridViewColumnSortMode.Automatic,
+      TextSetter = (o, v) => {
+        var key = ((ResourceRow)o!).Key;
+        var name = v.Trim();
+        if (name.Length > 0 && name != key)
+          this.Defer(() => this.Table.RenameKey(key, name));
+      },
+      TooltipSelector = o => this.KeyTooltip(((ResourceRow)o!).Key),
+    });
+    this.Grid.Columns.Add(new DataGridViewColumn("Comment", o => this.Table.GetComment(((ResourceRow)o!).Key)) {
+      Width = 180,
+      SortMode = DataGridViewColumnSortMode.Automatic,
+      ReadOnlyCellSelector = o => this.Table.Neutral.Find(((ResourceRow)o!).Key) is null,
+      TextSetter = (o, v) => {
+        var key = ((ResourceRow)o!).Key;
+        if (v != (this.Table.GetComment(key) ?? ""))
+          this.Defer(() => this.Table.SetComment(key, v));
+      },
+      CellStyleSelector = static _ => new(SystemColors.GrayText, null),
+    });
+    this.Grid.Columns.Add(new DataGridViewColumn("Neutral", o => this.Table.GetValue(((ResourceRow)o!).Key)) {
+      Width = 240,
+      SortMode = DataGridViewColumnSortMode.Automatic,
+      DisplayTextSelector = o => DisplayOf(this.Table.GetEntry(((ResourceRow)o!).Key)),
+      ReadOnlyCellSelector = o => this.Table.GetEntry(((ResourceRow)o!).Key) is { } e ? !e.IsEditable || e.Kind is ResxValueKind.ByteArray or ResxValueKind.FileReference : false,
+      TextSetter = (o, v) => {
+        var key = ((ResourceRow)o!).Key;
+        if (v != (this.Table.GetValue(key) ?? ""))
+          this.Defer(() => this.Table.SetValue(key, null, v));
+      },
+      CellStyleSelector = o => this.Table.IsChanged(((ResourceRow)o!).Key) ? new(_SeverityText, _ChangedBack) : default,
+    });
+
+    foreach (var culture in cultures) {
+      var name = culture;
+      this.Grid.Columns.Add(new DataGridViewColumn(HeaderOf(name), o => this.Table.GetValue(((ResourceRow)o!).Key, name)) {
+        Width = 220,
+        SortMode = DataGridViewColumnSortMode.Automatic,
+        DisplayTextSelector = o => this.CultureText(((ResourceRow)o!).Key, name),
+        ReadOnlyCellSelector = o => this.Table.KindOf(((ResourceRow)o!).Key) is ResxValueKind.ByteArray or ResxValueKind.FileReference or ResxValueKind.Serialized,
+        TextSetter = (o, v) => {
+          var key = ((ResourceRow)o!).Key;
+          var before = this.Table.GetValue(key, name);
+          // An untouched empty editor on a missing cell is not a translation.
+          if (v != (before ?? "") || (before is null && v.Length > 0))
+            this.Defer(() => this.Table.SetValue(key, name, v));
+        },
+        CellStyleSelector = o => this.CultureCellStyle(((ResourceRow)o!).Key, name),
+        ImageSelector = o => this.StateIcon(((ResourceRow)o!).Key, name),
+        TooltipSelector = o => this.CultureTooltip(((ResourceRow)o!).Key, name),
+      });
+    }
+
+    this.ApplyWrap();
+    this.RebuildStatistics();
+    if (current.SelectedKey is not null)
+      this.SelectCell(current.SelectedKey, current.CurrentCulture);
+  }
+
+  private static string HeaderOf(string culture) {
+    try {
+      var info = CultureInfo.GetCultureInfo(culture, predefinedOnly: true);
+      return info.NativeName.Length > 0 && !string.Equals(info.NativeName, culture, StringComparison.OrdinalIgnoreCase) ? $"{culture} – {info.NativeName}" : culture;
+    } catch (CultureNotFoundException) {
+      return culture;
+    }
+  }
+
+  private string CultureText(string key, string culture) {
+    var entry = this.Table.GetEntry(key, culture);
+    if (entry is not null)
+      return DisplayOf(entry);
+
+    // A missing cell shows what the user sees at run time: the neutral value.
+    return this.Table.GetEntry(key) is { } neutral ? DisplayOf(neutral) : "";
+  }
+
+  private DataGridViewCellStyle CultureCellStyle(string key, string culture)
+    => this.Table.GetState(key, culture) switch {
+      ResourceCellState.Missing => new(SystemColors.GrayText, _MissingBack),
+      ResourceCellState.Untranslated => new(_SeverityText, _UntranslatedBack),
+      _ when this.Table.IsChanged(key, culture) => new(_SeverityText, _ChangedBack),
+      _ => default,
+    };
+
+  private string? CultureTooltip(string key, string culture)
+    => this.Table.GetState(key, culture) switch {
+      ResourceCellState.Missing => $"Missing in {culture}: the neutral value shows.",
+      ResourceCellState.Untranslated => $"Untranslated in {culture}: the value is the neutral one.",
+      ResourceCellState.NotApplicable when this.Table.GetEntry(key, culture) is not null => $"'{key}' is only in the {culture} file; the neutral file does not have it.",
+      _ when this.Table.IsChanged(key, culture) => "Changed since the last save.",
+      _ => null,
+    };
+
+  private string? KeyTooltip(string key) {
+    var group = ResourceTable.GroupOf(key);
+    var kind = this.Table.KindOf(key);
+    return kind == ResxValueKind.String ? (group.Length == 0 ? null : "Group: " + group) : $"{kind}: {this.Table.GetEntry(key)?.TypeFullName}";
+  }
+
+  private IImage? StateIcon(string key, string culture) {
+    var state = this.Table.GetState(key, culture);
+    if (state is not (ResourceCellState.Missing or ResourceCellState.Untranslated))
+      return null;
+
+    _stateIcons ??= (TintedIcon("Error", _MissingIcon), TintedIcon("Warning", _UntranslatedIcon));
+    return state == ResourceCellState.Missing ? _stateIcons.Value.Missing : _stateIcons.Value.Untranslated;
+  }
+
+  /// <summary>A monochrome icon in a severity colour; <see langword="null"/> without a backend (headless).</summary>
+  private static IImage? TintedIcon(string key, Color color) {
+    try {
+      var backend = BackendRegistry.Resolve();
+      var (width, height, argb) = ImageDecoder.DecodePng(DesignerIcons.Png(key, 16));
+      var rgb = color.ToArgb() & 0x00FFFFFF;
+      for (var i = 0; i < argb.Length; ++i)
+        argb[i] = (argb[i] & unchecked((int)0xFF000000)) | rgb;
+
+      return backend.CreateImage(width, height, argb);
+    } catch (PlatformNotSupportedException) {
+      return null;
+    }
+  }
+
+  private int? RowHeightOf(object? item) {
+    if (!this.WrapValues || item is not ResourceRow { Header: null } row)
+      return null;
+
+    // Taller rows for multi-line values: a line per explicit break and per ~40 characters, up to four.
+    var longest = 1;
+    foreach (var culture in _columnCultures.Prepend(""))
+      if (this.Table.GetEntry(row.Key, culture) is { Kind: ResxValueKind.String or ResxValueKind.Primitive, Value: { } value })
+        longest = Math.Max(longest, value.Split('\n').Sum(line => 1 + (line.Length / 40)));
+
+    return longest == 1 ? null : 6 + (Math.Min(4, longest) * 18);
+  }
+
+  private void ApplyWrap() {
+    for (var i = _NeutralColumn; i < this.Grid.Columns.Count; ++i)
+      this.Grid.Columns[i].WrapText = this.WrapValues;
+
+    if (this.Grid.Columns.Count > _CommentColumn)
+      this.Grid.Columns[_CommentColumn].WrapText = this.WrapValues;
+    this.Grid.Invalidate();
+  }
+
+  /// <summary>Rebuilds the rows from the table and the filter, keeping the selection.</summary>
+  private void RefreshView() {
+    if (this.Grid is null)
+      return;
+
+    this.RebuildColumns();
+    var (selected, culture) = (this.SelectedKey, this.CurrentCulture);
+    IReadOnlyList<string> keys;
+    try {
+      keys = this.Table.Filter(this.Filter);
+    } catch (ArgumentException) {
+      keys = []; // a regular expression still being typed
+    }
+
+    var rows = new List<ResourceRow>(keys.Count + 16);
+    if (this.GroupByPrefix) {
+      foreach (var group in keys.GroupBy(ResourceTable.GroupOf, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)) {
+        var count = group.Count();
+        rows.Add(new(group.Key, $"{(group.Key.Length == 0 ? "(no prefix)" : group.Key)}  ·  {count} {(count == 1 ? "key" : "keys")}"));
+        rows.AddRange(group.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).Select(k => new ResourceRow(k)));
+      }
+    } else
+      rows.AddRange(keys.Select(k => new ResourceRow(k)));
+
+    foreach (var column in this.Grid.Columns)
+      column.SortMode = this.GroupByPrefix ? DataGridViewColumnSortMode.NotSortable : DataGridViewColumnSortMode.Automatic;
+
+    if (this.GroupByPrefix && this.Grid.SortedColumn is not null)
+      this.Grid.Sort(null, SortOrder.None);
+
+    this.Grid.Items.Clear();
+    this.Grid.Items.AddRange(rows);
+    if (selected is not null)
+      this.SelectCell(selected, culture);
+
+    this.UpdateState(keys.Count);
+  }
+
+  /// <summary>Selects a key's row and makes a culture's column current (empty: neutral; <see langword="null"/>: keep the column).</summary>
+  /// <returns>Whether the key is shown.</returns>
+  public bool SelectCell(string? key, string? culture) {
+    if (key is null)
+      return false;
+
+    for (var i = 0; i < this.Grid.Items.Count; ++i)
+      if (this.Grid.Items[i] is ResourceRow { Header: null } row && row.Key == key) {
+        this.Grid.SelectedRowIndex = i;
+        if (this.ColumnOf(culture) is >= 0 and var column && culture is not null)
+          this.Grid.CurrentColumnIndex = column;
+
+        this.Grid.EnsureVisible(i);
+        return true;
+      }
+
+    return false;
+  }
+
+  private bool SelectFirstMatch() {
+    if (string.IsNullOrEmpty(this.Filter.Search))
+      return false;
+
+    IReadOnlyList<ResourceMatch> matches;
+    try {
+      matches = this.Table.Search(this.Filter.Search, this.Filter.UseRegex);
+    } catch (ArgumentException) {
+      return false;
+    }
+
+    var visible = this.VisibleKeys.ToHashSet(StringComparer.Ordinal);
+    var match = this.VisibleKeys.Select(k => matches.FirstOrDefault(m => m.Key == k)).FirstOrDefault(m => m is not null && visible.Contains(m.Key));
+    if (match is null)
+      return false;
+
+    this.SelectCell(match.Key, match.Culture ?? (match.InComment ? null : ""));
+    if (match.Culture is null)
+      this.Grid.CurrentColumnIndex = match.InKey ? _KeyColumn : _CommentColumn;
+
+    return true;
+  }
+
+  private void RebuildStatistics() {
+    foreach (var item in _statLabels.Values.Cast<ToolStripItem>().Concat(_statBars.Values))
+      _statusStrip.Items.Remove(item);
+
+    _statLabels.Clear();
+    _statBars.Clear();
+    foreach (var culture in _columnCultures) {
+      var bar = new ToolStripProgressBarItem { Width = 60, Minimum = 0, Maximum = 100 };
+      var label = new ToolStripStatusLabel();
+      _statBars[culture] = bar;
+      _statLabels[culture] = label;
+      _statusStrip.Items.Add(label);
+      _statusStrip.Items.Add(bar);
+    }
+  }
+
+  private void UpdateState(int shown) {
+    var total = this.Table.Keys.Count;
+    _status.Text = shown == total ? $"{total} {(total == 1 ? "key" : "keys")}" : $"{shown} of {total} keys shown";
+    foreach (var culture in _columnCultures) {
+      var ratio = this.Table.TranslatedRatio(culture);
+      var strings = this.Table.Neutral.Entries.Count(e => e.Kind == ResxValueKind.String);
+      var percent = (int)Math.Round(ratio * 100);
+      _statLabels[culture].Text = $"{culture} {percent} % ({(int)Math.Round(ratio * strings)}/{strings})";
+      _statBars[culture].Value = percent;
+    }
+
+    _undo.Enabled = _undoButton.Enabled = this.Table.CanUndo;
+    _redo.Enabled = _redoButton.Enabled = this.Table.CanRedo;
+    _undo.Text = this.Table.UndoDescription is { } u ? $"&Undo {u}" : "&Undo";
+    _redo.Text = this.Table.RedoDescription is { } r ? $"&Redo {r}" : "&Redo";
+    _undoButton.ToolTipText = this.Table.UndoDescription is { } ut ? $"Undo {ut} (Ctrl+Z)" : "Undo (Ctrl+Z)";
+    _redoButton.ToolTipText = this.Table.RedoDescription is { } rt ? $"Redo {rt} (Ctrl+Y)" : "Redo (Ctrl+Y)";
+    _save.Enabled = _saveButton.Enabled = this.Table.IsDirty;
+    this.Text = $"{this.Table.Set.BaseName}.resx{(this.Table.IsDirty ? " *" : "")} - {AppName}";
+    this.SyncShowChoices();
+  }
+
+  #endregion
+
+  #region Chrome
+
+  private const string _ShowAll = "All keys";
+  private const string _ShowMissingAny = "Missing in any language";
+  private const string _ShowChanged = "Changed since save";
+  private const string _ShowMissingIn = "Missing in ";
+  private static readonly (string Caption, ResxValueKind? Kind)[] _Kinds = [
+    ("All types", null), ("Text", ResxValueKind.String), ("Typed values", ResxValueKind.Primitive), ("Images and bytes", ResxValueKind.ByteArray), ("Linked files", ResxValueKind.FileReference),
+  ];
+
+  private void SyncShowChoices() {
+    var choices = new List<string> { _ShowAll, _ShowMissingAny };
+    choices.AddRange(_columnCultures.Select(c => _ShowMissingIn + c));
+    choices.Add(_ShowChanged);
+    if (_show.Items.Count == choices.Count && _show.Items.Cast<string>().SequenceEqual(choices))
+      return;
+
+    _syncingFilter = true;
+    _show.Items.Clear();
+    foreach (var choice in choices)
+      _show.Items.Add(choice);
+
+    _syncingFilter = false;
+    this.SyncFilterControls();
+  }
+
+  private void SyncFilterControls() {
+    _syncingFilter = true;
+    try {
+      var filter = this.Filter;
+      var show = filter switch {
+        { ChangedOnly: true } => _ShowChanged,
+        { Missing: ResourceMissingFilter.AnyCulture } => _ShowMissingAny,
+        { Missing: ResourceMissingFilter.SelectedCulture, Culture: { } c } => _ShowMissingIn + c,
+        _ => _ShowAll,
+      };
+      if (_show.Items.Contains(show))
+        _show.SelectedItem = show;
+
+      var kind = Array.FindIndex(_Kinds, k => k.Kind == filter.Kind);
+      if (kind >= 0 && _kind.Items.Count > kind)
+        _kind.SelectedIndex = kind;
+
+      if (_search.Text != filter.Search)
+        _search.Text = filter.Search;
+
+      _regexButton.Checked = filter.UseRegex;
+    } finally {
+      _syncingFilter = false;
+    }
+  }
+
+  private void OnFilterControlsChanged() {
+    if (_syncingFilter)
+      return;
+
+    var show = _show.SelectedItem as string ?? _ShowAll;
+    var filter = new ResourceFilter(
+      show == _ShowMissingAny ? ResourceMissingFilter.AnyCulture : show.StartsWith(_ShowMissingIn, StringComparison.Ordinal) ? ResourceMissingFilter.SelectedCulture : ResourceMissingFilter.All,
+      show.StartsWith(_ShowMissingIn, StringComparison.Ordinal) ? show[_ShowMissingIn.Length..] : null,
+      show == _ShowChanged,
+      _search.Text,
+      _regexButton.Checked,
+      _kind.SelectedIndex > 0 ? _Kinds[_kind.SelectedIndex].Kind : null);
+    if (filter == this.Filter)
+      return;
+
+    var searchChanged = filter.Search != this.Filter.Search || filter.UseRegex != this.Filter.UseRegex;
+    this.Filter = filter;
+    if (searchChanged)
+      this.SelectFirstMatch();
+  }
+
+  private ToolStrip BuildToolStrip() {
+    _saveButton.ImageList = _undoButton.ImageList = _redoButton.ImageList = _icons;
+    _saveButton.ImageKey = "Save";
+    _undoButton.ImageKey = "Undo";
+    _redoButton.ImageKey = "Redo";
+    _saveButton.Click += (_, _) => this.Save();
+    _undoButton.Click += (_, _) => this.Undo();
+    _redoButton.Click += (_, _) => this.Redo();
+
+    ToolStripButton Button(string text, string icon, string tip, Action click) {
+      var button = new ToolStripButton(text) { ImageList = _icons, ImageKey = icon, ToolTipText = tip };
+      button.Click += (_, _) => click();
+      return button;
+    }
+
+    foreach (var (caption, _) in _Kinds)
+      _kind.Items.Add(caption);
+    _kind.SelectedIndex = 0;
+    _show.SelectedIndexChanged += (_, _) => this.OnFilterControlsChanged();
+    _kind.SelectedIndexChanged += (_, _) => this.OnFilterControlsChanged();
+    _search.TextChanged += (_, _) => this.OnFilterControlsChanged();
+    _search.SearchCommitted += (_, _) => this.SelectFirstMatch();
+    _regexButton.CheckedChanged += (_, _) => this.OnFilterControlsChanged();
+
+    _addCulture.SelectedCultureChanged += (_, _) => {
+      if (_addCulture.SelectedCulture is { } entry && !_columnCultures.Contains(entry.Name, StringComparer.OrdinalIgnoreCase))
+        this.AddCulture(entry.Name);
+    };
+    // The flags load once per process, when a window is shown.
+    this.Load += (_, _) => _addCulture.Flags = _Flags.Value;
+
+    var strip = new ToolStrip { Dock = DockStyle.Top };
+    strip.Items.Add(_saveButton);
+    strip.Items.Add(_undoButton);
+    strip.Items.Add(_redoButton);
+    strip.Items.Add(new ToolStripSeparator());
+    strip.Items.Add(Button("Add", "New", "Add a resource", () => this.AddKey()));
+    strip.Items.Add(Button("Duplicate", "Copy", "Copy the selected resource with all its translations", () => this.DuplicateKey()));
+    strip.Items.Add(Button("Remove", "Delete", "Remove the selected resource from every language", () => this.RemoveKey()));
+    strip.Items.Add(new ToolStripSeparator());
+    strip.Items.Add(new ToolStripControlHost(_addCulture) { ToolTipText = "Add a language column", HostWidth = 190 });
+    strip.Items.Add(Button("", "Delete", "Remove the current language column", () => this.RemoveCulture()));
+    strip.Items.Add(new ToolStripSeparator());
+    strip.Items.Add(new ToolStripControlHost(_show) { ToolTipText = "Which keys to show", HostWidth = 190 });
+    strip.Items.Add(new ToolStripControlHost(_kind) { ToolTipText = "Which kind of value to show", HostWidth = 130 });
+    strip.Items.Add(new ToolStripControlHost(_search) { HostWidth = 260 });
+    strip.Items.Add(_regexButton);
+    return strip;
+  }
+
+  private MenuStrip BuildMenu() {
+    _save.Click += (_, _) => this.Save();
+    var close = new ToolStripMenuItem("&Close");
+    close.Click += (_, _) => this.Close();
+    var file = new ToolStripMenuItem("&File");
+    file.DropDownItems.Add(_save);
+    file.DropDownItems.Add(new ToolStripSeparator());
+    file.DropDownItems.Add(close);
+
+    _undo.Click += (_, _) => {
+      if (!this.Grid.IsEditing)
+        this.Undo();
+    };
+    _redo.Click += (_, _) => {
+      if (!this.Grid.IsEditing)
+        this.Redo();
+    };
+
+    ToolStripMenuItem Item(string text, Action click, Keys keys = Keys.None) {
+      var item = new ToolStripMenuItem(text) { ShortcutKeys = keys };
+      item.Click += (_, _) => click();
+      return item;
+    }
+
+    var edit = new ToolStripMenuItem("&Edit");
+    edit.DropDownItems.Add(_undo);
+    edit.DropDownItems.Add(_redo);
+    edit.DropDownItems.Add(new ToolStripSeparator());
+    edit.DropDownItems.Add(Item("&Edit value in a window...", () => this.EditInWindow(), Keys.Control | Keys.Enter));
+    edit.DropDownItems.Add(new ToolStripSeparator());
+    edit.DropDownItems.Add(Item("&Add resource...", () => this.AddKey(), Keys.Control | Keys.N));
+    edit.DropDownItems.Add(Item("D&uplicate resource...", () => this.DuplicateKey(), Keys.Control | Keys.D));
+    edit.DropDownItems.Add(Item("Re&name resource...", () => this.RenameKey()));
+    edit.DropDownItems.Add(Item("Re&move resource", () => this.RemoveKey()));
+    edit.DropDownItems.Add(new ToolStripSeparator());
+    edit.DropDownItems.Add(Item("&Find", () => _search.Focus(), Keys.Control | Keys.F));
+
+    var language = new ToolStripMenuItem("&Language");
+    language.DropDownItems.Add(Item("&Add language...", () => _addCulture.ShowDropDown()));
+    language.DropDownItems.Add(Item("&Remove current language", () => this.RemoveCulture()));
+
+    _group.CheckedChanged += (_, _) => this.RefreshView();
+    _wrap.CheckedChanged += (_, _) => this.ApplyWrap();
+    var view = new ToolStripMenuItem("&View");
+    view.DropDownItems.Add(_group);
+    view.DropDownItems.Add(_wrap);
+
+    var menu = new MenuStrip { Dock = DockStyle.Top };
+    menu.Items.Add(file);
+    menu.Items.Add(edit);
+    menu.Items.Add(language);
+    menu.Items.Add(view);
+    return menu;
+  }
+
+  #endregion
+}

@@ -1016,6 +1016,46 @@ instead) and typed values such as `System.Drawing.Size`. A file that does not pa
 The demo takes its window title from such an accessor (`--culture de` shows it in German), so the
 NativeAOT publish in CI covers the generated code.
 
+### The resource editor
+
+`nativeforms-designer resx Strings.resx` (or any `.resx` file given to the designer or opened with File >
+Open) shows the file and all its languages as one table, built from the toolkit's own controls. The
+columns are Key (frozen on the left), Comment, Neutral and one column per language. Each language
+header shows the culture code and, when the runtime has culture data, the language's native name.
+
+- **Severity.** A key a language lacks is *missing*: its cell is red with an error icon and shows,
+  greyed, the neutral value the user sees at run time. A value equal to the neutral one is
+  *untranslated*: amber with a warning icon. A cell changed since the last save is blue. The tooltip
+  says which.
+- **Editing.** Type in a cell or press F2. A value with line breaks opens the edit window, as does
+  Edit > Edit value in a window (Ctrl+Enter). That window shows the neutral value above the
+  translation. Emptying a missing cell leaves it missing. Images, byte arrays and file links are
+  read-only here.
+- **Keys.** Add (Ctrl+N), Duplicate (Ctrl+D) with all translations, Rename and Remove act on every
+  language at once. Sort by any column header, or View > Group by prefix: `Menu.File.Open` sits under
+  a `Menu.File` header.
+- **Languages.** The language picker in the toolbar adds a column; it searches by English name, native
+  name and code and shows flags. Language > Remove current language drops the current column, and the
+  save deletes its file.
+- **Finding things.** The toolbar filters to all keys, missing in any language, missing in one
+  language, or changed since save, and by value type. The search box matches keys, comments and the
+  values of every language, optionally as a regular expression (`.*`). It selects the first match's
+  row and makes the matching language's cell current.
+- **View > Wrap long values.** Values break over several lines in taller rows; this uses the grid's
+  `DataGridViewColumn.WrapText`.
+- **Statistics.** The status bar shows the share of neutral strings each language translates, as a
+  percentage and a bar.
+- **Undo and save.** Every edit is one undo step (Ctrl+Z, Ctrl+Y), and a batch such as an import is one
+  step too. The steps are byte snapshots of the files, so an edit that is undone saves back
+  byte-identical. Save (Ctrl+S) writes only the files that differ from disk. A new language's file is
+  created on the first save after it gets a value, and holds only the entries edited. Closing with
+  unsaved changes asks first.
+
+The model is `ResourceTable` in `NativeForms.Design`, for hosts without a window:
+`Load(path)`, `Keys`, `Cultures`, `GetState(key, culture)`, `Filter(ResourceFilter)`,
+`Search(text, regex)`, `TranslatedRatio(culture)`, the edits (`SetValue`, `SetEntry`, `SetComment`,
+`AddKey`, `RemoveKey`, `DuplicateKey`, `RenameKey`, `AddCulture`, `RemoveCulture`, `Batch`), `Undo`,
+`Redo`, `IsDirty` and `Save`.
 ## The assistant: providers and the tool loop
 
 The assistant talks to a hosted language model through `IChatProvider`, a vendor-neutral interface

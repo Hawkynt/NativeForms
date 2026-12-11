@@ -147,6 +147,7 @@ Core members:
 | `FillWeight` | `float` | `100` | The column's share of the leftover viewport width under `AutoSizeMode.Fill`, relative to the other fill columns' weights. |
 | `FormatSelector` | `Func<object?, string>?` | `null` | Formats the `ValueSelector` result into display text — the reflection-free `CellFormatting` seam. Shapes the displayed text only (editors still seed from the raw value); the result is cached per cell until the row changes. |
 | `Frozen` | `bool` | `false` | Pins the column at the left edge: frozen columns form the leading display run and stay put while `HorizontalOffset` scrolls the rest underneath. |
+| `WrapText` | `bool` | `false` | A text cell without an icon breaks its text at words and line breaks over as many lines as the row is tall; the last visible line ends in an ellipsis when text follows. Give tall rows with `RowHeightSelector`. |
 | `HeaderText` | `string` | ctor | Text painted in the column header. |
 | `ImageGap` | `int` | `4` | Gap between adjacent icons of a `MultiImage` cell. |
 | `ImagePadding` | `int` | `2` | Inset from the cell edges for a `MultiImage` cell's icon strip. |

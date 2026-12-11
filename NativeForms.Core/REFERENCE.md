@@ -1797,6 +1797,7 @@ A column definition for a `DataGridView`. Cell values are produced by reflection
 | `ValueSelector` | `Func<object, object> ValueSelector { get; set; }` | Maps a row item to the value shown in this cell (rendered via `ToString()`). |
 | `ValueSetter` | `Action<object, object> ValueSetter { get; set; }` | Writes the choice picked in a `ComboBox` editor back to the row item (row item, chosen value). |
 | `Width` | `int Width { get; set; }` | The column width in pixels. |
+| `WrapText` | `bool WrapText { get; set; }` | Whether a text cell without an icon breaks its text into lines at word boundaries and at its own line breaks, instead of one line ending in an ellipsis. The lines start at the cell's top; the last line that fits ends in an ellipsis when more text follows. The row height is not changed: give tall rows with `RowHeightSelector`. Defaults to `false`. |
 
 #### `DataGridViewColumnKind`
 

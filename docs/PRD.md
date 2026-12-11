@@ -2391,6 +2391,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `UICultureChanged` and `UICultureFallbacks`; accessors switch language at run time (#227).
 - [x] NativeAOT publish of the demo with a generated accessor (its window title) has no IL2xxx/IL3xxx
       warnings (#227).
+- [x] `ResourceTable`: every culture of a base name as one table: missing, untranslated and translated
+      cells, filters (missing in any or one culture, changed since save, type), search over keys, values
+      and comments (regex optional), grouping by prefix, % translated per culture, add, remove, duplicate
+      and rename keys and cultures; undo and redo as byte snapshots (an undone edit saves byte-identical);
+      the save writes only changed files, and a new culture file holds only its edited entries (#228).
+- [x] The resource editor (`nativeforms-designer resx <file>`, or a `.resx` opened in the designer):
+      `DataGridView` with a frozen key column, severity colours and icons, a multi-line edit window,
+      `CulturePicker` with flags to add languages, filter and search toolbar, statistics strip (#228).
+- [x] `DataGridViewColumn.WrapText`: word-wrapped text cells in tall rows (#228).
+- [ ] The resource editor docked in the designer's document well, with the shell redesign (#202).
 
 ### 17.10 Assistant (`NativeForms.Design/Assist`, epic #180)
 

@@ -256,6 +256,9 @@ internal sealed class DesignerWindow : Form {
   /// <returns>Whether it opened; a failure is shown to the user.</returns>
   public bool Open(string file, string? project = null) {
     ArgumentNullException.ThrowIfNull(file);
+    if (file.EndsWith(".resx", StringComparison.OrdinalIgnoreCase))
+      return this.OpenResources(file);
+
     if (!this.ConfirmDiscard())
       return false;
 
@@ -269,6 +272,17 @@ internal sealed class DesignerWindow : Form {
 
     this.Show(session);
     return true;
+  }
+
+  /// <summary>Opens a resource file with all its languages in a resource editor window beside this one.</summary>
+  private bool OpenResources(string file) {
+    try {
+      ResourceEditorWindow.Open(new ResourceEditorDialogs(), file).Show();
+      return true;
+    } catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException) {
+      _prompts.ShowError($"{Path.GetFileName(file)} could not be opened: {e.Message}");
+      return false;
+    }
   }
 
   /// <summary>Asks for a form and opens it.</summary>

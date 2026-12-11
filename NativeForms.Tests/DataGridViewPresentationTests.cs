@@ -361,4 +361,36 @@ internal sealed class DataGridViewPresentationTests {
 
     Assert.That(backend.Timers, Is.Empty);
   }
+
+  [Test]
+  public void WrapText_paints_a_long_value_over_several_lines_of_a_tall_row() {
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 200), RowHeightSelector = static _ => 80 };
+    grid.Columns.Add(new DataGridViewColumn("Text", static o => (string)o!) { Width = 100, WrapText = true });
+    grid.Columns.Add(new DataGridViewColumn("Same", static o => (string)o!) { Width = 100 });
+    grid.Items.Add("alpha beta\ngamma");
+    var canvas = Realize(grid);
+
+    var g = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(g.DrewText("alpha beta"), Is.True, "the first line");
+      Assert.That(g.DrewText("gamma"), Is.True, "the explicit line break starts a line");
+      Assert.That(g.DrewText("alpha beta\ngamma"), Is.False, "the wrapping column does not draw the raw text");
+    });
+  }
+
+  [Test]
+  public void WrapText_in_a_short_row_draws_one_line_ending_in_an_ellipsis() {
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    grid.Columns.Add(new DataGridViewColumn("Text", static o => (string)o!) { Width = 150, WrapText = true });
+    grid.Items.Add("one\ntwo");
+    var canvas = Realize(grid);
+
+    var g = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(g.DrewText("one…"), Is.True);
+      Assert.That(g.DrewText("two"), Is.False);
+    });
+  }
 }
