@@ -977,6 +977,13 @@ strategy (may differ per platform; note exceptions inline).
         built-in glyph per `CodeCompletionKind` drawn in theme colours; the selected item's documentation
         in a strip under the list; the popup width measured from the widest text + detail, clamped and
         DPI-scaled; `InsertText` committed on accept; allocation-free repaint
+  - [x] Text markers and adornments (#190): `TextMarker` (`Squiggle`/`Background`/`Border`/
+        `Strikethrough`/`Underline`, colour, tooltip, tag, `TrackingMode` collapse or remove) held in a
+        `TextSegmentCollection<T>` (augmented red-black tree converted from AvalonEdit, MIT) that shifts,
+        grows and clips them with every edit in O(log n); a paint queries only the visible lines' markers;
+        `GutterMarker` glyphs (error, warning, information, breakpoint, bookmark, changed-line bar) that
+        stay with their line, in a marker margin with `GutterMarkerClick`; `MouseHoverOffset` after the
+        hover delay, `ShowToolTip`/`HideToolTip`, marker tooltips; `GetCharIndexFromPosition`
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls

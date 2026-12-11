@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms;
 /// native-themed). The editing centrepiece an IDE builds on — richer than <see cref="RichTextBox"/>'s flat
 /// RTF for source code.
 /// </summary>
-public class CodeTextBox : OwnerDrawnControl {
+public partial class CodeTextBox : OwnerDrawnControl {
   private const int _GutterPad = 6;
   private const int _TextPad = 4;
   private const int _MaxCompletionRows = 8;
@@ -123,6 +123,7 @@ public class CodeTextBox : OwnerDrawnControl {
   public override string Text {
     get => string.Join('\n', _lines);
     set {
+      var oldLength = _markerState is null ? 0 : this.TextLength;
       _lines.Clear();
       foreach (var line in Normalize(value).Split('\n'))
         _lines.Add(line);
@@ -131,6 +132,7 @@ public class CodeTextBox : OwnerDrawnControl {
         _lines.Add(string.Empty);
 
       _caretLine = _caretCol = _anchorLine = _anchorCol = _topLine = 0;
+      this.UpdateMarkers(0, oldLength, this.TextLength);
       this.ClearUndo();
       _lineStates?.Clear();
       this.Invalidate();
@@ -272,7 +274,8 @@ public class CodeTextBox : OwnerDrawnControl {
   private int MeasureWidth(string text)
       => text.Length == 0 ? 0 : this.Backend?.MeasureText(text, this.Font).Width ?? (text.Length * this.CharWidth);
   private int VisibleLines => Math.Max(1, this.Height / this.LineHeight);
-  private int GutterWidth => this.ShowLineNumbers ? (Math.Max(2, _lines.Count.ToString().Length) * this.CharWidth) + (2 * _GutterPad) : 0;
+  private int LineNumbersWidth => this.ShowLineNumbers ? (Math.Max(2, _lines.Count.ToString().Length) * this.CharWidth) + (2 * _GutterPad) : 0;
+  private int GutterWidth => this.MarkerMarginWidth + this.LineNumbersWidth;
   private int TextLeft => this.GutterWidth + _TextPad;
 
   private Color ColorFor(CodeTokenKind kind) => kind switch {
@@ -304,23 +307,38 @@ public class CodeTextBox : OwnerDrawnControl {
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
 
     var last = Math.Min(_lines.Count, _topLine + this.VisibleLines + 1);
-    for (var i = _topLine; i < last; ++i) {
+    var markers = _markerState is not null;
+    var firstOffset = markers ? this.OffsetOf(_topLine, 0) : 0;
+    this.CollectVisibleMarkers(_topLine, last);
+    for (int i = _topLine, lineStart = firstOffset; i < last; lineStart += _lines[i].Length + 1, ++i) {
       var y = (i - _topLine) * lineHeight;
       if (this.HighlightCurrentLine && i == _caretLine && this.Focused)
         g.FillRectangle(Blend(theme.Accent, this.BackColor, 0.08), new Rectangle(textLeft - _TextPad, y, this.Width - textLeft, lineHeight));
 
+      if (markers)
+        this.PaintMarkers(g, i, lineStart, y, textLeft, lineHeight, background: true);
+
       this.PaintSelection(g, theme, i, y, textLeft, charWidth, lineHeight);
       this.PaintLine(g, i, y, textLeft, charWidth, lineHeight);
+      if (markers)
+        this.PaintMarkers(g, i, lineStart, y, textLeft, lineHeight, background: false);
     }
 
     // The gutter is drawn last so it overlays the current-line tint and never scrolls text under it.
-    if (this.ShowLineNumbers) {
+    if (gutterWidth > 0) {
+      var marginWidth = this.MarkerMarginWidth;
       g.FillRectangle(theme.HeaderBackground, new Rectangle(0, 0, gutterWidth, this.Height));
       g.DrawLine(theme.Border, gutterWidth, 0, gutterWidth, this.Height);
-      for (var i = _topLine; i < last; ++i) {
+      for (int i = _topLine, lineStart = firstOffset; i < last; lineStart += _lines[i].Length + 1, ++i) {
         var y = (i - _topLine) * lineHeight;
+        if (marginWidth > 0)
+          this.PaintGutterMarkers(g, i, lineStart, y, marginWidth, lineHeight);
+
+        if (!this.ShowLineNumbers)
+          continue;
+
         var color = i == _caretLine ? theme.ControlText : theme.DisabledText;
-        g.DrawText((i + 1).ToString(), this.Font, color, new Rectangle(0, y, gutterWidth - _GutterPad, lineHeight), ContentAlignment.MiddleRight);
+        g.DrawText((i + 1).ToString(), this.Font, color, new Rectangle(marginWidth, y, gutterWidth - marginWidth - _GutterPad, lineHeight), ContentAlignment.MiddleRight);
       }
     }
 
@@ -543,8 +561,10 @@ public class CodeTextBox : OwnerDrawnControl {
   /// new text, scrolls it into view, repaints and raises <see cref="Control.TextChanged"/>.
   /// </summary>
   private void Replace(int startLine, int startCol, int endLine, int endCol, string text, bool typing = false, bool record = true) {
+    var offset = record || _markerState is not null ? this.OffsetOf(startLine, startCol) : 0;
+    var removedLength = _markerState is null ? 0 : this.OffsetOf(endLine, endCol) - offset;
     if (record)
-      this.Record(this.OffsetOf(startLine, startCol), this.GetRange(startLine, startCol, endLine, endCol), text, typing);
+      this.Record(offset, this.GetRange(startLine, startCol, endLine, endCol), text, typing);
 
     if (_lineStates is { } states && states.Count > startLine + 1)
       states.RemoveRange(startLine + 1, states.Count - startLine - 1);
@@ -564,6 +584,7 @@ public class CodeTextBox : OwnerDrawnControl {
 
     var lastSegment = prefix + text[segmentStart..];
     _lines.Insert(line, lastSegment + tail);
+    this.UpdateMarkers(offset, removedLength, text.Length);
     _caretLine = _anchorLine = line;
     _caretCol = _anchorCol = lastSegment.Length;
     _typingRun = typing;
@@ -577,7 +598,8 @@ public class CodeTextBox : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
     this.Focus();
-    if (e.Button != MouseButtons.Left)
+    this.EndHover(left: false);
+    if (this.HandleMarginPress(e) || e.Button != MouseButtons.Left)
       return;
 
     this.CaretFromPoint(e.X, e.Y, out _caretLine, out _caretCol);
@@ -588,8 +610,10 @@ public class CodeTextBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseMove(MouseEventArgs e) {
-    if ((e.Button & MouseButtons.Left) == 0)
+    if ((e.Button & MouseButtons.Left) == 0) {
+      this.TrackHover(e.Location);
       return;
+    }
 
     this.CaretFromPoint(e.X, e.Y, out _caretLine, out _caretCol);
     this.Invalidate();
@@ -616,10 +640,14 @@ public class CodeTextBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
+    this.EndHover(left: false);
     var maxTop = Math.Max(0, _lines.Count - this.VisibleLines);
     _topLine = Math.Clamp(_topLine - (e.Delta > 0 ? 3 : -3), 0, maxTop);
     this.Invalidate();
   }
+
+  /// <inheritdoc/>
+  protected override void OnMouseLeave(EventArgs e) => this.EndHover(left: true);
 
   /// <inheritdoc/>
   protected override void OnKeyPress(KeyPressEventArgs e) {
@@ -633,6 +661,7 @@ public class CodeTextBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
+    this.EndHover(left: false);
     switch (e.KeyCode) {
       case Keys.Left: this.MoveCaret(0, -1, e.Shift); break;
       case Keys.Right: this.MoveCaret(0, 1, e.Shift); break;
