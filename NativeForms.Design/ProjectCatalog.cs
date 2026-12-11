@@ -167,9 +167,9 @@ public static class ProjectCatalog {
   /// (<c>obj/project.assets.json</c>), the extra ones given, and the toolkit next to the designer when no
   /// package brought it.
   /// </summary>
-  private static List<MetadataReference> PlatformReferences(string projectPath, IEnumerable<string>? extra) {
+  internal static List<MetadataReference> PlatformReferences(string? projectPath, IEnumerable<string>? extra) {
     var byName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-    foreach (var path in PackageAssets(projectPath).Concat(extra ?? []))
+    foreach (var path in (projectPath is null ? [] : PackageAssets(projectPath)).Concat(extra ?? []))
       if (File.Exists(path))
         byName.TryAdd(Path.GetFileName(path), path);
 
@@ -185,7 +185,15 @@ public static class ProjectCatalog {
   }
 
   /// <summary>The compile assets of the first target in <c>obj/project.assets.json</c>, as full paths.</summary>
-  internal static IEnumerable<string> PackageAssets(string projectPath) {
+  internal static IEnumerable<string> PackageAssets(string projectPath) => ReadAssets(projectPath, analyzers: false);
+
+  /// <summary>
+  /// The C# analyzers and source generators of the packages in <c>obj/project.assets.json</c>
+  /// (<c>analyzers/dotnet/cs/*.dll</c> and <c>analyzers/dotnet/*.dll</c>), as full paths.
+  /// </summary>
+  internal static IEnumerable<string> PackageAnalyzers(string projectPath) => ReadAssets(projectPath, analyzers: true);
+
+  private static IEnumerable<string> ReadAssets(string projectPath, bool analyzers) {
     var assets = Path.Combine(Path.GetDirectoryName(projectPath)!, "obj", "project.assets.json");
     if (!File.Exists(assets))
       return [];
@@ -201,16 +209,22 @@ public static class ProjectCatalog {
       foreach (var target in targets.EnumerateObject().Take(1))
         foreach (var library in target.Value.EnumerateObject()) {
           if (!library.Value.TryGetProperty("type", out var type) || type.GetString() != "package"
-              || !library.Value.TryGetProperty("compile", out var compile)
               || !libraries.TryGetProperty(library.Name, out var info) || !info.TryGetProperty("path", out var pathElement))
             continue;
 
-          foreach (var asset in compile.EnumerateObject()) {
-            if (asset.Name.EndsWith("/_._", StringComparison.Ordinal))
-              continue;
+          IEnumerable<string> names;
+          if (analyzers)
+            names = info.TryGetProperty("files", out var files)
+              ? files.EnumerateArray().Select(f => f.GetString() ?? "").Where(IsCSharpAnalyzer)
+              : [];
+          else if (library.Value.TryGetProperty("compile", out var compile))
+            names = compile.EnumerateObject().Select(a => a.Name).Where(n => !n.EndsWith("/_._", StringComparison.Ordinal));
+          else
+            continue;
 
+          foreach (var name in names) {
             foreach (var folder in folders) {
-              var candidate = Path.GetFullPath(Path.Combine(folder, pathElement.GetString()!, asset.Name));
+              var candidate = Path.GetFullPath(Path.Combine(folder, pathElement.GetString()!, name));
               if (File.Exists(candidate)) {
                 result.Add(candidate);
                 break;
@@ -222,6 +236,14 @@ public static class ProjectCatalog {
       return result;
     } catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException) {
       return [];
+    }
+
+    static bool IsCSharpAnalyzer(string file) {
+      if (!file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".resources.dll", StringComparison.OrdinalIgnoreCase))
+        return false;
+
+      var slash = file.LastIndexOf('/');
+      return slash > 0 && file[..slash] is "analyzers/dotnet/cs" or "analyzers/dotnet";
     }
   }
 
