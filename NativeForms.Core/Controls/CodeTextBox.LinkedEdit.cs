@@ -479,6 +479,6 @@ public partial class CodeTextBox {
     var end = this.PixelOf(primaryLine, _lines[primaryLine].Length);
     var x = end.X + (2 * this.CharWidth);
     if (end.Y >= 0 && end.Y < this.Height && x < this.Width)
-      g.DrawText(Strings.LinkedEditHint, this.Font, theme.DisabledText, new Rectangle(x, end.Y, this.Width - x, lineHeight), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
+      g.DrawText(Strings.LinkedEditHint, this.TextFont, theme.DisabledText, new Rectangle(x, end.Y, this.Width - x, lineHeight), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
   }
 }

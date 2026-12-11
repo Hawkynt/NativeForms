@@ -306,7 +306,7 @@ public partial class CodeTextBox {
 
   /// <summary>The column at client x on a line, counting past its end into virtual space by the average character width.</summary>
   private int ColumnAt(int line, int x) {
-    var row = this.RowOf(line);
+    var row = this.RowAt(line, 0);
     this.PositionInRow(row, x, nearest: true, out var hitLine, out var col, out _);
     if (hitLine != line || col < _lines[line].Length)
       return col;
