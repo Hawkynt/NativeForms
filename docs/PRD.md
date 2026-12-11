@@ -144,6 +144,20 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
       theme CSS and fontconfig on the first GTK call), a GTK cost the toolkit cannot shrink; the
       **< 50 ms** target is a Win32-class figure, unreachable under `gtk_init` on GTK. Construction
       and realize allocate the budgeted kilobytes; no toolkit hotspot remains to remove.
+- [x] **Startup and memory budgets** (#277, [performance.md](performance.md)): `NativeForms.Benchmarks startup`
+      launches the demo and the designer-generated fixture forms of `NativeForms.StartupProbe` (100 and
+      1 000 controls) as fresh processes, in JIT and NativeAOT builds, and reads cold start to first paint
+      (observed by an owner-drawn strip's first `OnPaint`), working set and managed heap after it. The
+      medians are held against per-profile JSON budgets (`desktop`, `low` = 1 core / 512 MiB, `tiny` =
+      1 core / 256 MiB, per operating system) with a tolerance per metric. A regression exits 1 and names
+      the metric. A budgeted metric that was not reported fails too, and a crashed or silent run exits 2.
+      Budget file, verdicts, report parsing and command line are unit-tested (`StartupBudgetTests`), and
+      the fixtures are pinned to the designer's output (`StartupFixtureTests`).
+- [x] Constrained runs on Linux: each process of a profile with limits runs in a transient systemd scope
+      (`MemoryMax`, `MemorySwapMax=0`, `CPUQuota`), through `systemd-run --user` or `sudo -n systemd-run
+      --uid`. The runtime sees one processor under `low` and `tiny` (verified under Xvfb, cgroup applied).
+- [ ] Startup budgets run in CI on all three legs (`desktop` everywhere, `low` and `tiny` under cgroups on
+      Linux) with the results JSON as an artifact.
 - [x] Backend linking: `NativeForms.TrimProbe` (GTK-only) publishes without the Windows/macOS
       assemblies (asserted in nightly CI); AOT probe 1.4 MB vs 2.4 MB all-backends demo.
 - [x] Data structures: Span at the pixel/text seams, LINQ eliminated from all paint/input/
