@@ -216,6 +216,7 @@ public sealed partial class DesignDocument {
       ? expression switch {
         AssignmentExpressionSyntax assignment => this.ClassifyAssignment(statement, assignment, components),
         InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee } invocation => this.ClassifyCall(statement, invocation, callee, components),
+        InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "AddBreakpointOverride" } } invocation => this.ClassifyOverride(statement, invocation, components),
         _ => null,
       }
       : null;
@@ -298,6 +299,12 @@ public sealed partial class DesignDocument {
     if (owner is Owner.Component or Owner.Root && path.Length == 0 && method == "Bind" && (owner == Owner.Component || qualified)
         && DesignBinding.TryParse(invocation, target, e => this.MemberOfType(e, components)) is { } binding)
       return new(DesignStatementKind.Binding, target, binding.TargetProperty) { Original = statement, Binding = binding };
+
+    if (owner == Owner.Root && path == "Breakpoints" && method == "Add" && ClassifyBreakpoint(statement, invocation) is { } breakpoint)
+      return breakpoint;
+
+    if (owner == Owner.Root && path.Length == 0 && qualified && method == "AddBreakpointOverride" && this.ClassifyOverride(statement, invocation, components) is { } overridden)
+      return overridden;
 
     if (owner == Owner.Field && target == ContainerField && path.Length == 0 && method == "Add"
         && arguments is [var added] && ComponentName(added.Expression, components) is { } addedName)

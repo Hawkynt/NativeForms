@@ -891,6 +891,10 @@ The built-in commands:
 | `binding.add` | Binds `property` of `component` to `path` on the form's member `source` (`mode`, `sourceType`, `event`, `converter`, `convertBack`, `defaultValue`, `nullReplacement`). | automation |
 | `binding.edit` | Changes the given arguments of a binding (`newProperty` binds another property); an empty string clears an optional one. | automation |
 | `binding.remove` | Removes the binding of `property` of `component`. | automation |
+| `breakpoint.add` | Adds a breakpoint `name` at `minWidth` (`minDpiScale`, `orientation`). | automation |
+| `breakpoint.edit` | Changes a breakpoint (`newName`, `minWidth`, `minDpiScale`, `orientation`); a rename carries its overrides. | automation |
+| `breakpoint.remove` | Removes a breakpoint and its overrides. | automation |
+| `breakpoint.activate` | Chooses the breakpoint being designed (empty: the base values); changes no file. | automation |
 | `code.relocate` | Moves what is not UI initialization into the code-behind. Result: `moved`, `summary`. | Save, Save As |
 | `history.undo`, `history.redo` | One step back or forward, in both files; the preview shows the diff. | Edit menu, Ctrl+Z / Ctrl+Y |
 | `form.render` | Renders the form's client area with its controls to a PNG, at `scale` 0.25 to 4, into `file` or as base64 `png`. Changes nothing. | automation |
@@ -967,6 +971,28 @@ shown read-only. Removing a component removes its bindings.
 any part of it, whose type notifies changes (`INotifyPropertyChanged`, which `ObservableObject`
 implements), with their public properties, read from the workspace's semantic model: the choices for a
 binding's source and path.
+
+## Responsive breakpoints
+
+A form's breakpoints (#264) and their property overrides are part of the code model. In
+`InitializeComponent` a breakpoint is one `this.Breakpoints.Add(new Breakpoint("Narrow", 0));`
+statement, with `{ MinDpiScale = 1.5, Orientation = BreakpointOrientation.Landscape }` when it needs
+them. An override is one
+`this.AddBreakpointOverride("Narrow", this.sidePanel, "Visible", static c => c.Visible, static (c, v) => c.Visible = v, false);`:
+the table the form applies when the breakpoint becomes active, read and written through the lambdas
+with no reflection. The base value stays in the component's ordinary assignment.
+
+`DesignDocument.Breakpoints` and `BreakpointOverrides` (and `DesignComponent.BreakpointOverrides`)
+list them. `AddBreakpoint`, `SetBreakpoint` (a rename carries the overrides) and `RemoveBreakpoint`
+(its overrides go too) edit the breakpoints. `SetBreakpointOverride` and `RemoveBreakpointOverride`
+edit the overrides; a changed value replaces only the value's text. Removing a component removes its
+overrides. A statement in another shape, such as a getter that reads a different property, is kept
+verbatim and read-only. An unedited file writes back byte-identical.
+
+`breakpoint.activate` chooses the breakpoint being designed (`DesignerCommands.ActiveBreakpoint`).
+While one is active, `property.set` writes an override for it and leaves the base value alone, and
+`property.reset` removes the override. An empty name designs the base values again. All breakpoint
+commands are undo steps.
 
 ## Resource files
 

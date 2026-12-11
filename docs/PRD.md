@@ -2503,6 +2503,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       its lines; unknown `Bind` shapes are kept verbatim and read-only (`UnmodeledBindings`).
 - [x] `DesignBindingSources`: the code-behind's notifying members and their properties from Roslyn.
 
+### 17.12 Responsive breakpoints in the code model (`NativeForms.Design`, #265)
+
+- [x] `DesignBreakpoint` and `DesignBreakpointOverride`: `Breakpoints.Add(new Breakpoint(...))` and the
+      reflection-free `AddBreakpointOverride` table read and written in `InitializeComponent`; unedited files
+      stay byte-identical, other shapes are kept verbatim and read-only.
+- [x] Commands `breakpoint.add/edit/remove/activate`; while a breakpoint is active `property.set` writes an
+      override and the base value stays, `property.reset` removes the override; every edit is an undo step.
+- [ ] The surface previewing the active breakpoint's overrides, with the shell redesign (#202).
+
 ### 17.13 WinForms import (`NativeForms.Design/Import`, epic #178)
 
 - [x] Mapping table (#235): `WinFormsMapping` types (or none, with the fallback), properties, events and
