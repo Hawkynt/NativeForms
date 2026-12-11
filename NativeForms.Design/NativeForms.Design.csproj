@@ -8,6 +8,8 @@
     <AssemblyName>Hawkynt.NativeForms.Design</AssemblyName>
     <RootNamespace>Hawkynt.NativeForms.Design</RootNamespace>
     <IsPackable>false</IsPackable>
+    <!-- The LibraryImport generator needs it for the OS secret stores (Assist/). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
