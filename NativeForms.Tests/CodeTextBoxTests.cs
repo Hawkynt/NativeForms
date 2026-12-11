@@ -1200,6 +1200,36 @@ internal sealed class CodeTextBoxTests {
   }
 
   [Test]
+  public void A_long_list_shows_eight_rows_and_scrolls_with_the_selection_the_wheel_and_pages() {
+    var box = CreateWithBackend(out var backend, out var canvas);
+    box.RichCompletionProvider = _ => [.. Enumerable.Range(0, 30).Select(i => new CodeCompletionItem($"item{i:00}", CodeCompletionKind.Field) { Documentation = $"Doc {i}." })];
+
+    var popup = OpenCompletion(backend, canvas);
+    Assert.Multiple(() => {
+      Assert.That(box.CompletionsForTest, Has.Count.EqualTo(30), "the whole list is held");
+      Assert.That(popup.ShowCalls.Last().Size.Height, Is.EqualTo((8 * 16) + (4 * 16) + 8 + 1), "eight rows and the documentation strip");
+    });
+
+    for (var i = 0; i < 9; ++i)
+      popup.RaiseKeyDown(Keys.Down);
+    var g = popup.RaisePaint();
+    Assert.Multiple(() => {
+      Assert.That(box.CompletionSelectionForTest, Is.EqualTo(9));
+      Assert.That(box.CompletionTopForTest, Is.EqualTo(2), "the selection stays in view");
+      Assert.That(g.TextRects.Select(t => t.Text), Has.Member("item09").And.Member("Doc 9.").And.No.Member("item01"));
+    });
+
+    popup.RaiseKeyDown(Keys.PageDown);
+    Assert.That(box.CompletionSelectionForTest, Is.EqualTo(17));
+
+    popup.RaiseMouseWheel(120);
+    Assert.That(box.CompletionTopForTest, Is.EqualTo(7));
+
+    popup.RaiseMouseDown(5, 16 + 4);
+    Assert.That(box.Lines[0], Is.EqualTo("item08"), "a click takes the row under it in the scrolled list");
+  }
+
+  [Test]
   public void Keyboard_navigation_is_unchanged_for_rich_items() {
     var box = CreateWithBackend(out var backend, out var canvas);
     box.RichCompletionProvider = _ => new CodeCompletionItem[] {

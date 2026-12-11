@@ -123,6 +123,93 @@ internal sealed class CodeTextBoxAsyncTests {
   }
 
   [Test]
+  public void A_commit_character_accepts_the_selected_item_and_is_then_typed() {
+    var box = Create(out var canvas, out var backend);
+    box.CompletionSource = (request, _) => ValueTask.FromResult(new CompletionResult([new CodeCompletionItem("WriteLine") { CommitCharacters = "(.;" }]));
+
+    canvas.RaiseKeyPress('W');
+    backend.Created.OfType<HeadlessPopupPeer>().Last().RaiseKeyPress('.');
+
+    Assert.Multiple(() => {
+      Assert.That(box.Lines[0], Is.EqualTo("WriteLine."));
+      Assert.That(box.SelectionStart, Is.EqualTo(10));
+    });
+  }
+
+  [Test]
+  public void A_character_that_is_not_a_commit_character_only_refilters() {
+    var box = Create(out var canvas, out _);
+    box.CompletionSource = (request, _) => ValueTask.FromResult(new CompletionResult([new CodeCompletionItem("Write" + request.Prefix) { CommitCharacters = "(" }]));
+
+    canvas.RaiseKeyPress('W');
+    canvas.RaiseKeyPress('x');
+
+    Assert.Multiple(() => {
+      Assert.That(box.Lines[0], Is.EqualTo("Wx"));
+      Assert.That(box.CompletionsForTest, Is.EqualTo(new[] { "WriteWx" }));
+    });
+  }
+
+  [Test]
+  public void An_items_change_edits_outside_the_word_places_the_caret_and_undoes_in_one_step() {
+    var box = Create(out var canvas, out var backend);
+    CodeCompletionCommitRequest? asked = null;
+    var item = new CodeCompletionItem("StringBuilder") {
+      GetChange = (request, _) => {
+        asked = request;
+        return ValueTask.FromResult<CodeCompletionChange?>(new([
+          new TextEdit(0, 0, "using System.Text;\n\n"),
+          new TextEdit(request.WordStart, request.CaretOffset - request.WordStart, "StringBuilder()"),
+        ], caretOffset: "using System.Text;\n\nvar b = new StringBuilder(".Length));
+      },
+    };
+    box.Text = "var b = new Str";
+    box.Select(15, 0);
+    box.CompletionSource = (_, _) => ValueTask.FromResult(new CompletionResult([item]));
+
+    box.ShowCompletion();
+    backend.Created.OfType<HeadlessPopupPeer>().Last().RaiseKeyDown(Keys.Enter);
+
+    Assert.Multiple(() => {
+      Assert.That(asked!.WordStart, Is.EqualTo(12));
+      Assert.That(asked.CaretOffset, Is.EqualTo(15));
+      Assert.That(asked.CommitCharacter, Is.EqualTo('\0'));
+      Assert.That(box.Text, Is.EqualTo("using System.Text;\n\nvar b = new StringBuilder()"));
+      Assert.That(box.SelectionStart, Is.EqualTo("using System.Text;\n\nvar b = new StringBuilder(".Length));
+    });
+
+    box.Undo();
+    Assert.That(box.Text, Is.EqualTo("var b = new Str"), "one undo step");
+  }
+
+  [Test]
+  public void A_failing_change_falls_back_to_the_insert_text() {
+    var box = Create(out var canvas, out var backend);
+    var item = new CodeCompletionItem("Console") { InsertText = "Console", GetChange = (_, _) => throw new InvalidOperationException("boom") };
+    box.CompletionSource = (_, _) => ValueTask.FromResult(new CompletionResult([item]));
+
+    canvas.RaiseKeyPress('C');
+    backend.Created.OfType<HeadlessPopupPeer>().Last().RaiseKeyDown(Keys.Enter);
+
+    Assert.That(box.Lines[0], Is.EqualTo("Console"));
+  }
+
+  [Test]
+  public void A_change_arriving_after_the_text_changed_is_dropped() {
+    var box = Create(out var canvas, out var backend);
+    var answer = new TaskCompletionSource<CodeCompletionChange?>();
+    var item = new CodeCompletionItem("Console") { GetChange = (_, _) => new ValueTask<CodeCompletionChange?>(answer.Task) };
+    box.CompletionSource = (_, _) => ValueTask.FromResult(new CompletionResult([item]));
+
+    canvas.RaiseKeyPress('C');
+    backend.Created.OfType<HeadlessPopupPeer>().Last().RaiseKeyDown(Keys.Enter);
+    box.SelectedText = "!";
+    answer.SetResult(new([new TextEdit(0, 1, "Console")]));
+
+    Assert.That(box.Lines[0], Is.EqualTo("C!"));
+  }
+
+  [Test]
   public void A_faulting_or_cancelled_provider_shows_nothing() {
     var box = Create(out var canvas, out _);
     box.CompletionSource = (_, _) => throw new InvalidOperationException("boom");

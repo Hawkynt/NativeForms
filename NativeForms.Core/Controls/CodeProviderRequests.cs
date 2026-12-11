@@ -87,3 +87,40 @@ public sealed class HoverRequest {
   /// <summary>The offset of the character under the pointer.</summary>
   public int Offset { get; }
 }
+
+/// <summary>What a <see cref="CodeCompletionItem.GetChange"/> is asked when its item is accepted.</summary>
+public sealed class CodeCompletionCommitRequest {
+  internal CodeCompletionCommitRequest(TextSnapshot snapshot, int wordStart, int caretOffset, char commitCharacter) {
+    this.Snapshot = snapshot;
+    this.WordStart = wordStart;
+    this.CaretOffset = caretOffset;
+    this.CommitCharacter = commitCharacter;
+  }
+
+  /// <summary>The text when the item was accepted; safe to read from any thread.</summary>
+  public TextSnapshot Snapshot { get; }
+
+  /// <summary>Where the identifier the item replaces starts.</summary>
+  public int WordStart { get; }
+
+  /// <summary>The caret offset in <see cref="Snapshot"/>, the end of that identifier.</summary>
+  public int CaretOffset { get; }
+
+  /// <summary>The commit character typed to accept the item, or <c>'\0'</c> for Enter, Tab or a click.</summary>
+  public char CommitCharacter { get; }
+}
+
+/// <summary>What accepting a completion item changes: an answer of <see cref="CodeCompletionItem.GetChange"/>.</summary>
+/// <param name="edits">Replacements in the text the item was accepted in; they must not overlap.</param>
+/// <param name="caretOffset">Where the caret goes, as an offset in the text after the edits; <see langword="null"/> puts it after the last edit.</param>
+/// <param name="includesCommitCharacter">Whether the edits already contain the commit character, so it is not typed after them.</param>
+public sealed class CodeCompletionChange(IReadOnlyList<TextEdit> edits, int? caretOffset = null, bool includesCommitCharacter = false) {
+  /// <summary>Replacements in the text the item was accepted in.</summary>
+  public IReadOnlyList<TextEdit> Edits { get; } = edits ?? [];
+
+  /// <summary>Where the caret goes, as an offset in the text after the edits, or <see langword="null"/> for after the last edit.</summary>
+  public int? CaretOffset { get; } = caretOffset;
+
+  /// <summary>Whether the edits already contain the commit character.</summary>
+  public bool IncludesCommitCharacter { get; } = includesCommitCharacter;
+}

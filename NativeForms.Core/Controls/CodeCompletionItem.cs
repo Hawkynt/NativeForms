@@ -99,6 +99,20 @@ public sealed class CodeCompletionItem {
   /// <see langword="null"/> for the glyph.</summary>
   public IImage? Image { get; init; }
 
+  /// <summary>
+  /// Characters that accept the item when typed while it is selected, and are then typed themselves — <c>.</c>,
+  /// <c>(</c> or <c>;</c> after a member name, say — or <see langword="null"/> for none: typing then only refilters.
+  /// </summary>
+  public string? CommitCharacters { get; init; }
+
+  /// <summary>
+  /// Computes what accepting the item changes, or <see langword="null"/> to replace the identifier before the
+  /// caret with <see cref="InsertText"/>. The change may edit outside the word (add a <c>using</c>, expand a
+  /// signature) and place the caret; it is applied as one undo step if the text is still the one it was asked
+  /// for. A provider that fails or answers <see langword="null"/> falls back to <see cref="InsertText"/>.
+  /// </summary>
+  public Func<CodeCompletionCommitRequest, CancellationToken, ValueTask<CodeCompletionChange?>>? GetChange { get; init; }
+
   /// <summary>A plain <see cref="CodeCompletionKind.Text"/> item, so a string list works where items are expected.</summary>
   public static implicit operator CodeCompletionItem(string text) => new(text);
 

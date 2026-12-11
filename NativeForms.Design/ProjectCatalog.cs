@@ -182,7 +182,13 @@ public static class ProjectCatalog {
     if (File.Exists(toolkit))
       byName.TryAdd(Path.GetFileName(toolkit), toolkit);
 
-    return [.. byName.Values.Select(p => (MetadataReference)MetadataReference.CreateFromFile(p))];
+    return [.. byName.Values.Select(Reference)];
+  }
+
+  /// <summary>A reference to an assembly, with its XML documentation when the file lies beside it (packages and reference packs ship one).</summary>
+  internal static MetadataReference Reference(string path) {
+    var xml = Path.ChangeExtension(path, ".xml");
+    return MetadataReference.CreateFromFile(path, documentation: File.Exists(xml) ? XmlDocumentationProvider.CreateFromFile(xml) : null);
   }
 
   /// <summary>The compile assets of the first target in <c>obj/project.assets.json</c>, as full paths.</summary>
