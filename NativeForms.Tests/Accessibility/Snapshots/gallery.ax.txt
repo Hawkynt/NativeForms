@@ -1,0 +1,30 @@
+## Basics
+AXWindow "NativeForms Gallery"
+  AXStaticText "Button + MVVM counter"
+  AXStaticText "Click the button."
+  AXProgressIndicator
+  AXStaticText "Button → modal dialog"
+  AXStaticText "Result: (not asked yet)"
+  AXStaticText "Button: FlatStyle (painted)"
+  AXStaticText "Label"
+  AXStaticText "AutoSize measures this label."
+  AXStaticText "TextAlign = MiddleCenter"
+  AXStaticText "LinkLabel"
+  AXLink "Open the project page 🔗"
+  AXStaticText "CheckBox"
+  AXStaticText "ToggleSwitch"
+  AXStaticText "Label: mnemonic and image"
+  AXStaticText "Underlined mnemonic"
+  AXStaticText "&Literal"
+  AXStaticText "…a picture, and no caption at all"
+  AXStaticText "RadioButton (nested in a GroupBox)"
+  AXStaticText "ProgressBar"
+  AXProgressIndicator
+  AXProgressIndicator
+  AXProgressIndicator
+  AXBusyIndicator
+  AXStaticText "0 %"
+  AXStaticText "50 %"
+  AXStaticText "100 %"
+  AXStaticText "PictureBox (animated + gradients)"
+  AXStaticText "NativeForms Gallery"

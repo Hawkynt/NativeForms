@@ -1,0 +1,82 @@
+## Button
+AXWindow "a11y Button"
+  AXStaticText "a11y Button"
+
+## Button disabled
+AXWindow "a11y Button disabled"
+  AXStaticText "a11y Button disabled"
+
+## CheckBox native
+AXWindow "a11y CheckBox native"
+  AXStaticText "a11y CheckBox native"
+
+## CheckBox painted checked
+AXWindow "a11y CheckBox painted checked"
+  AXStaticText "a11y CheckBox painted checked"
+
+## ComboBox
+AXWindow "a11y ComboBox"
+  AXStaticText "a11y ComboBox"
+
+## DataGridView 3x3
+AXWindow "a11y DataGridView 3x3"
+  AXStaticText "a11y DataGridView 3x3"
+
+## GroupBox
+AXWindow "a11y GroupBox"
+  AXGroup
+    AXStaticText "Group"
+  AXStaticText "a11y GroupBox"
+
+## Label
+AXWindow "a11y Label"
+  AXStaticText "Caption"
+  AXStaticText "a11y Label"
+
+## LinkLabel
+AXWindow "a11y LinkLabel"
+  AXLink "Project page"
+  AXStaticText "a11y LinkLabel"
+
+## ListBox
+AXWindow "a11y ListBox"
+  AXScrollArea
+    AXTable
+      AXRow [selected]
+        AXTextField
+      AXRow
+        AXTextField
+      AXRow
+        AXTextField
+      AXColumn
+  AXStaticText "a11y ListBox"
+
+## ListView
+AXWindow "a11y ListView"
+  AXStaticText "a11y ListView"
+
+## ProgressBar
+AXWindow "a11y ProgressBar"
+  AXProgressIndicator
+  AXStaticText "a11y ProgressBar"
+
+## RadioButton
+AXWindow "a11y RadioButton"
+  AXStaticText "a11y RadioButton"
+
+## TabControl
+AXWindow "a11y TabControl"
+  AXStaticText "a11y TabControl"
+
+## TextBox
+AXWindow "a11y TextBox"
+  AXTextField
+  AXStaticText "a11y TextBox"
+
+## TrackBar
+AXWindow "a11y TrackBar"
+  AXStaticText "a11y TrackBar"
+
+## TreeView
+AXWindow "a11y TreeView"
+  AXStaticText "a11y TreeView"
