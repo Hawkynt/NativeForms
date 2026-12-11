@@ -123,7 +123,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   public override string Text {
     get => string.Join('\n', _lines);
     set {
-      var oldLength = _markerState is null ? 0 : this.TextLength;
+      var oldLength = this.TracksOffsets ? this.TextLength : 0;
       _lines.Clear();
       foreach (var line in Normalize(value).Split('\n'))
         _lines.Add(line);
@@ -133,6 +133,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
       _caretLine = _caretCol = _anchorLine = _anchorCol = _topLine = 0;
       this.UpdateMarkers(0, oldLength, this.TextLength);
+      this.OnVersionChanged();
       this.ClearUndo();
       _lineStates?.Clear();
       this.Invalidate();
@@ -308,8 +309,10 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
     var last = Math.Min(_lines.Count, _topLine + this.VisibleLines + 1);
     var markers = _markerState is not null;
-    var firstOffset = markers ? this.OffsetOf(_topLine, 0) : 0;
+    var firstOffset = markers || _asyncState is not null ? this.OffsetOf(_topLine, 0) : 0;
     this.CollectVisibleMarkers(_topLine, last);
+    if (this.SemanticRangesSource is not null)
+      this.EnsureSemanticCoverage(this.OffsetOf(_topLine, 0), this.OffsetOf(last - 1, _lines[last - 1].Length));
     for (int i = _topLine, lineStart = firstOffset; i < last; lineStart += _lines[i].Length + 1, ++i) {
       var y = (i - _topLine) * lineHeight;
       if (this.HighlightCurrentLine && i == _caretLine && this.Focused)
@@ -319,7 +322,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
         this.PaintMarkers(g, i, lineStart, y, textLeft, lineHeight, background: true);
 
       this.PaintSelection(g, theme, i, y, textLeft, charWidth, lineHeight);
-      this.PaintLine(g, i, y, textLeft, charWidth, lineHeight);
+      if (_asyncState is null || !this.PaintSemanticLine(g, i, lineStart, y, textLeft, charWidth, lineHeight))
+        this.PaintLine(g, i, y, textLeft, charWidth, lineHeight);
+
       if (markers)
         this.PaintMarkers(g, i, lineStart, y, textLeft, lineHeight, background: false);
     }
@@ -561,8 +566,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// new text, scrolls it into view, repaints and raises <see cref="Control.TextChanged"/>.
   /// </summary>
   private void Replace(int startLine, int startCol, int endLine, int endCol, string text, bool typing = false, bool record = true) {
-    var offset = record || _markerState is not null ? this.OffsetOf(startLine, startCol) : 0;
-    var removedLength = _markerState is null ? 0 : this.OffsetOf(endLine, endCol) - offset;
+    var tracks = this.TracksOffsets;
+    var offset = record || tracks ? this.OffsetOf(startLine, startCol) : 0;
+    var removedLength = tracks ? this.OffsetOf(endLine, endCol) - offset : 0;
     if (record)
       this.Record(offset, this.GetRange(startLine, startCol, endLine, endCol), text, typing);
 
@@ -585,6 +591,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     var lastSegment = prefix + text[segmentStart..];
     _lines.Insert(line, lastSegment + tail);
     this.UpdateMarkers(offset, removedLength, text.Length);
+    this.OnVersionChanged();
     _caretLine = _anchorLine = line;
     _caretCol = _anchorCol = lastSegment.Length;
     _typingRun = typing;
@@ -656,7 +663,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
     this.InsertText(e.KeyChar.ToString(), typing: true);
     e.Handled = true;
-    this.MaybeAutoComplete();
+    this.MaybeAutoComplete(e.KeyChar);
   }
 
   /// <inheritdoc/>
@@ -707,20 +714,33 @@ public partial class CodeTextBox : OwnerDrawnControl {
     return i;
   }
 
-  /// <summary>Auto-opens (or refilters) the completion list as an identifier is typed.</summary>
-  private void MaybeAutoComplete() {
-    if (this.CompletionProvider is null && this.RichCompletionProvider is null)
+  /// <summary>Auto-opens (or refilters) the completion list as an identifier — or, for
+  /// <see cref="CompletionSource"/>, a <see cref="CompletionTriggerCharacters"/> character — is typed.</summary>
+  private void MaybeAutoComplete(char typed) {
+    if (this.CompletionProvider is null && this.RichCompletionProvider is null && this.CompletionSource is null)
       return;
 
     if (_caretCol > 0 && IsWordChar(_lines[_caretLine][_caretCol - 1]))
-      this.ShowCompletion();
+      this.ShowCompletion(CompletionTriggerKind.Typing, typed);
+    else if (typed != '\0' && this.CompletionSource is not null && this.CompletionTriggerCharacters.Contains(typed))
+      this.ShowCompletion(CompletionTriggerKind.TriggerCharacter, typed);
     else
       this.HideCompletion();
   }
 
-  /// <summary>Opens or refilters the completion list for the identifier before the caret.</summary>
-  public void ShowCompletion() {
-    if ((this.CompletionProvider is null && this.RichCompletionProvider is null) || this.Backend is not { } backend)
+  /// <summary>Opens or refilters the completion list for the identifier before the caret — at once from
+  /// the synchronous providers, or when <see cref="CompletionSource"/> answers.</summary>
+  public void ShowCompletion() => this.ShowCompletion(CompletionTriggerKind.Invoked, '\0');
+
+  private void ShowCompletion(CompletionTriggerKind kind, char trigger) {
+    if (this.CompletionSource is { } source) {
+      if (this.Backend is not null)
+        this.RequestCompletion(source, kind, trigger);
+
+      return;
+    }
+
+    if (this.CompletionProvider is null && this.RichCompletionProvider is null)
       return;
 
     _completionWordStart = this.WordStart();
@@ -735,6 +755,14 @@ public partial class CodeTextBox : OwnerDrawnControl {
       foreach (var text in plain(prefix) ?? [])
         if (text is not null && this.AddCompletion(new CodeCompletionItem(text)))
           break;
+
+    this.PresentCompletion();
+  }
+
+  /// <summary>Shows, refilters or — when empty — closes the drop-down over the rows in <see cref="_completions"/>.</summary>
+  private void PresentCompletion() {
+    if (this.Backend is not { } backend)
+      return;
 
     if (_completions.Count == 0) {
       this.HideCompletion();
@@ -818,6 +846,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   }
 
   private void HideCompletion() {
+    this.CancelCompletionRequest();
     _completionHover = -1;
     if (!_completionShown)
       return;
@@ -915,7 +944,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
         this.Backspace();
         this.EnsureCaretVisible();
         this.Invalidate();
-        this.MaybeAutoComplete();
+        this.MaybeAutoComplete('\0');
         e.Handled = true;
         break;
     }
@@ -926,7 +955,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
       return;
 
     this.InsertText(e.KeyChar.ToString(), typing: true);
-    this.MaybeAutoComplete(); // refilter against the extended prefix
+    this.MaybeAutoComplete(e.KeyChar); // refilter against the extended prefix
   }
 
   /// <summary>Replaces the current word with the completion at <paramref name="index"/>: its

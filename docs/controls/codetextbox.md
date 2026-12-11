@@ -26,6 +26,15 @@ editor.RichCompletionProvider = prefix => [
 editor.Text = File.ReadAllText(path);
 form.Controls.Add(editor);
 
+// Asynchronous language services (Roslyn, an LSP server, ...): each runs on a TextSnapshot under a
+// cancellation token; results arriving for an outdated text are dropped.
+editor.CompletionTriggerCharacters = ".";
+editor.CompletionSource = async (request, token) =>
+    new CompletionResult(await service.CompleteAsync(request.Snapshot.GetText(), request.CaretOffset, token));
+editor.SemanticRangesSource = async (request, token) =>          // CodeTokens with document offsets
+    await service.ClassifyAsync(request.Snapshot.GetText(), request.StartOffset, request.Length, token);
+editor.HoverSource = async (request, token) => await service.QuickInfoAsync(request.Snapshot.GetText(), request.Offset, token);
+
 // Diagnostics: a squiggle that follows edits, with a hover tooltip, and a glyph beside its line.
 var squiggle = editor.AddMarker(start, length);                  // TextMarkerKind.Squiggle by default
 squiggle.ToolTipText = "CS0103: The name 'foo' does not exist";
@@ -50,7 +59,11 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `CaretBounds` | `Rectangle` | — | The caret as a 1-px-wide, line-high rectangle in client coordinates; its bottom is where a popup goes. |
 | `CaretColumn` | `int` | `0` | The caret's zero-based column. |
 | `CaretLine` | `int` | `0` | The caret's zero-based line. |
+| `CompletionSource` | `Func<CompletionRequest, CancellationToken, ValueTask<CompletionResult>>?` | `null` | Asynchronous completion; wins over both synchronous providers. A newer request cancels the older one's token; a result shows only while the text version and caret are those it was asked for. A provider that throws or is cancelled shows nothing. |
+| `CompletionTriggerCharacters` | `string` | empty | Characters that ask `CompletionSource` for a list when typed (e.g. `.`). |
+| `CurrentSnapshot` | `TextSnapshot` | — | An immutable copy of the text at `TextVersion`, shared by every request made at that version. |
 | `CompletionProvider` | `Func<string, IReadOnlyList<string>>?` | `null` | Produces candidates for the identifier prefix before the caret. Invoked on Ctrl+Space and as an identifier is typed; return an empty list to close the list. |
+| `HoverSource` | `Func<HoverRequest, CancellationToken, ValueTask<string?>>?` | `null` | Asynchronous hover content for the character the pointer rests on, asked after `MouseHoverOffset` unless a handler took the hover; shown above the markers' tips. Moving the pointer cancels it. |
 | `HighlightCurrentLine` | `bool` | `true` | Whether the caret's line is tinted. |
 | `RichCompletionProvider` | `Func<string, IReadOnlyList<CodeCompletionItem>>?` | `null` | Produces rich completion items for the identifier prefix; wins over `CompletionProvider`. `null` entries are skipped, a `null` list closes the drop-down. |
 | `Lines` | `IReadOnlyList<string>` | one empty line | The document lines. |
@@ -59,10 +72,12 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `SelectionStart` | `int` | `0` | Offset of the selection's lower end (the caret when nothing is selected). Setting keeps `SelectionLength`. |
 | `GutterMarkers` | `IReadOnlyCollection<GutterMarker>` | empty | The gutter markers, in line order. |
 | `Markers` | `IReadOnlyCollection<TextMarker>` | empty | The text markers, in start order. |
+| `SemanticRangesSource` | `Func<SemanticRangesRequest, CancellationToken, ValueTask<IReadOnlyList<CodeToken>>>?` | `null` | Asynchronous coloured ranges (tokens whose `Start` is a document offset) for the visible text and a page around it, painted over the tokenizer's colours. Asked 250 ms after edits and scrolls past the covered range; ranges for an older version are discarded and asked for again. Held ranges follow edits until fresh ones arrive. |
 | `ShowLineNumbers` | `bool` | `true` | Whether the line numbers are drawn. |
 | `ShowMarkerMargin` | `bool` | `false` | Keeps the marker margin (the glyph column left of the line numbers) open; it also opens while any gutter marker exists. |
 | `StatefulTokenizer` | `Func<string, int, (IReadOnlyList<CodeToken> Tokens, int EndState)>?` | `null` | A tokenizer carrying state across lines (multi-line comments/strings): gets a line and the state entering it (`0` on line one), returns its spans and the state entering the next line. States are cached per line and recomputed from an edited line down. Wins over `Tokenizer`. |
 | `TabWidth` | `int` | `4` | Tab stop width in spaces; Tab inserts this many. Clamped to 1–16. |
+| `TextVersion` | `int` | `0` | Incremented by every edit. |
 | `Text` | `string` | empty | The whole document. Getting joins lines with `\n`; setting splits on newlines and resets the caret. |
 | `Tokenizer` | `Func<string, IReadOnlyList<CodeToken>>?` | `null` | Splits one line into coloured spans. Called per visible line per paint — keep it cheap. |
 
@@ -125,6 +140,22 @@ breakpoint, then the diagnostics.
 grows it; at its start it pushes it along; at its end it is not taken in. Add, remove and an edit
 are O(log n); a query is O(log n + hits). It is converted from AvalonEdit's (MIT) augmented
 red-black tree — see `THIRD-PARTY-NOTICE.AvalonEdit.txt`.
+
+### Asynchronous providers
+
+| Type | Members |
+|---|---|
+| `TextSnapshot` (`Hawkynt.NativeForms.Text`) | `Version`, `LineCount`, `Lines`, `Length`, `GetLine`, `GetText()`, `GetText(offset, length)`, `GetOffset(line, column)`, `GetPosition(offset)` — immutable, safe on any thread. |
+| `CompletionRequest` | `Snapshot`, `CaretOffset`, `WordStart`, `Prefix`, `TriggerKind` (`Invoked`, `Typing`, `TriggerCharacter`), `TriggerCharacter`. |
+| `CompletionResult` | `Items` (`null` entries skipped, empty closes the list), `Empty`. |
+| `SemanticRangesRequest` | `Snapshot`, `StartOffset`, `Length`. |
+| `HoverRequest` | `Snapshot`, `Offset`. |
+
+Results come back on the UI thread: an already-finished `ValueTask` is applied at once, anything else
+through the backend's message loop (the same path `NativeFormsSynchronizationContext` uses), and only
+if its token was not cancelled meanwhile. Every edit cancels the outstanding completion and hover
+requests. The synchronous `Tokenizer`, `StatefulTokenizer`, `CompletionProvider` and
+`RichCompletionProvider` keep working unchanged.
 
 ### `CodeToken`
 

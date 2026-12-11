@@ -984,6 +984,12 @@ strategy (may differ per platform; note exceptions inline).
         `GutterMarker` glyphs (error, warning, information, breakpoint, bookmark, changed-line bar) that
         stay with their line, in a marker margin with `GutterMarkerClick`; `MouseHoverOffset` after the
         hover delay, `ShowToolTip`/`HideToolTip`, marker tooltips; `GetCharIndexFromPosition`
+  - [x] Asynchronous providers with cancellation (#189): `CompletionSource`, `SemanticRangesSource` and
+        `HoverSource` run on an immutable `TextSnapshot` (`TextVersion`, `CurrentSnapshot`) under a
+        `CancellationToken`; a newer request or an edit cancels the older one, results are posted back
+        through the backend loop and dropped when stale; semantic ranges (debounced, re-asked when stale)
+        are merged over the tokenizer's colours and follow edits until replaced; completion trigger
+        kinds and `CompletionTriggerCharacters`; the synchronous delegates keep working
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls
