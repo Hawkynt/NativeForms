@@ -38,6 +38,8 @@
     <ProjectReference Include="..\NativeForms.Backends.MacOS\NativeForms.Backends.MacOS.csproj" />
     <!-- The optional flag images, asserted for every rendered size and fed to CulturePicker. -->
     <ProjectReference Include="..\NativeForms.Flags\NativeForms.Flags.csproj" />
+    <!-- The startup harness of #277: budget parsing, verdicts and the cgroup command line (StartupBudgetTests). -->
+    <ProjectReference Include="..\NativeForms.Benchmarks\NativeForms.Benchmarks.csproj" />
     <!-- The property-grid populator source generator (compile-time only; no runtime assembly). -->
     <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
