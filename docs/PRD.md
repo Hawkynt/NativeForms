@@ -156,8 +156,9 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
 - [x] Constrained runs on Linux: each process of a profile with limits runs in a transient systemd scope
       (`MemoryMax`, `MemorySwapMax=0`, `CPUQuota`), through `systemd-run --user` or `sudo -n systemd-run
       --uid`. The runtime sees one processor under `low` and `tiny` (verified under Xvfb, cgroup applied).
-- [ ] Startup budgets run in CI on all three legs (`desktop` everywhere, `low` and `tiny` under cgroups on
-      Linux) with the results JSON as an artifact.
+- [x] Startup budgets run in CI on all three legs (`startup budgets` job of `ci.yml`: `desktop` everywhere,
+      `low` and `tiny` under cgroups on Linux with `--cgroup require`), in JIT and NativeAOT builds, with the
+      results JSON and tables as artifacts and in the step summary.
 - [x] Backend linking: `NativeForms.TrimProbe` (GTK-only) publishes without the Windows/macOS
       assemblies (asserted in nightly CI); AOT probe 1.4 MB vs 2.4 MB all-backends demo.
 - [x] Data structures: Span at the pixel/text seams, LINQ eliminated from all paint/input/
