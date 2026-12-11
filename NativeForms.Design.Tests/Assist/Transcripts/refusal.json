@@ -1,0 +1,11 @@
+{
+  "replies": [
+    {
+      "events": [
+        { "type": "tool_call", "index": 0, "id": "toolu_01", "name": "component_remove" },
+        { "type": "tool_input", "index": 0, "json": "{ \"components\": [ \"button1\" ] }" },
+        { "type": "stop", "reason": "refusal", "detail": "The request was declined by the safety system.", "usage": { "input": 900, "output": 5 } }
+      ]
+    }
+  ]
+}

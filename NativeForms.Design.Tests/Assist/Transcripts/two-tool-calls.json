@@ -1,0 +1,26 @@
+{
+  "replies": [
+    {
+      "expect": { "lastUserText": "Make the button say Cancel and move it to the right." },
+      "events": [
+        { "type": "text", "text": "I'll change the text " },
+        { "type": "text", "text": "and then move it." },
+        { "type": "tool_call", "index": 0, "id": "toolu_01", "name": "property_set" },
+        { "type": "tool_input", "index": 0, "json": "{ \"component\": \"button1\", " },
+        { "type": "tool_input", "index": 0, "json": "\"property\": \"Text\", \"value\": \"Cancel\" }" },
+        { "type": "tool_call", "index": 1, "id": "toolu_02", "name": "component_move" },
+        { "type": "tool_input", "index": 1, "json": "{ \"moves\": [ { \"component\": \"button1\"," },
+        { "type": "tool_input", "index": 1, "json": " \"x\": 120, \"y\": 20 } ] }" },
+        { "type": "stop", "reason": "tool_use", "usage": { "input": 900, "output": 80 } }
+      ]
+    },
+    {
+      "expect": { "toolResults": 2, "toolErrors": 0 },
+      "events": [
+        { "type": "text", "text": "Done: the button now says " },
+        { "type": "text", "text": "Cancel and sits at 120, 20." },
+        { "type": "stop", "reason": "end_turn", "usage": { "input": 1000, "output": 20 } }
+      ]
+    }
+  ]
+}

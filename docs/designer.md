@@ -976,6 +976,59 @@ The format follows dotnet/winforms' `ResXResourceReader` and `ResXResourceWriter
 (`NativeForms.Design/Resources/THIRD-PARTY-NOTICE.dotnet-winforms.txt`). The round-trip tests run over 22
 real-world files from that repository.
 
+## The assistant: providers and the tool loop
+
+The assistant talks to a hosted language model through `IChatProvider`, a vendor-neutral interface
+(#244). A provider lists its models and streams one reply to a conversation. The Anthropic and
+OpenAI-compatible providers wrap their vendors' SDKs. The pane, the tool loop and the tests only see the
+interface.
+
+```csharp
+var loop = new AssistantToolLoop(provider, new DesignerCommandTools(session.Commands)) {
+  Model = "claude-opus-5-5",
+  System = "You help design NativeForms forms.",
+  Approval = gate,                              // IAssistantApproval; default: run every call
+};
+await foreach (var e in loop.RunAsync(ChatMessage.User("Make OK the default button."), [selection, screenshot]))
+  switch (e) {
+    case AssistantStreamed { Event: ChatTextDelta d }: pane.Append(d.Text); break;
+    case AssistantToolExecuted x: pane.ShowCard(x.Call, x.Result); break;
+    case AssistantTurnStopped s: pane.ShowNotice(s.Explanation); break;
+  }
+```
+
+- **A request** has the model, the system prompt, stable context (the designer's schema, the project), the
+  conversation, the tools and volatile context. A message is a list of parts: text, images, tool calls,
+  tool results and reasoning. Reasoning keeps the provider's own data, such as a thinking signature, so
+  it goes back unchanged. Volatile context (the selection, a screenshot, the latest diff) goes after
+  everything a provider caches and is not kept in the conversation.
+- **A reply** streams as `ChatTextDelta`, `ChatReasoningDelta`, `ChatToolCallStarted` and
+  `ChatToolInputDelta`. It ends with one `ChatCompleted`, which carries the whole message, the stop
+  reason (`EndTurn`, `ToolUse`, `MaxTokens`, `Refusal`, `Error`) and the token usage.
+- **Tools are the designer commands.** `DesignerCommandTools` offers one tool per command (`property.set`
+  becomes `property_set`, as providers allow no dots), with the command's argument schema. `Filter`
+  narrows the list.
+- **The tool loop** runs a turn round by round. Each tool call's input is parsed as JSON (never by string
+  matching) and validated against the command's schema. On a failure, an unknown tool, or a command
+  that refuses its arguments, the call does not run, and the reason goes back to the model as an error
+  result. A valid call then goes to the approval gate, `IAssistantApproval`, which can decline it. An
+  approved call runs through `DesignerCommands.Execute`. All steps of one turn share a merge key, so one
+  undo reverts the turn.
+- **Stops.** A reply that ends with `max_tokens`, a refusal or an error runs none of its tool calls.
+  `AssistantTurnStopped` says why, and the conversation keeps no call without a result. A turn still
+  calling tools after `MaxRounds` model calls stops too.
+- **Providers are plugins.** An `IChatProviderFactory` per kind (`anthropic`, `openai`) creates providers
+  from a `ChatProviderSettings` entry: name, base URL, the API key's id in the OS secret store,
+  organization, extra headers, default model and options. The host registers factories in a
+  `ChatProviderCatalog`, an explicit list. There is no assembly scanning and no reflection.
+- **Nothing is sent** until the user has configured a provider and starts a request. Creating providers
+  and loops makes no call.
+- **Tests without network.** `FakeChatProvider` plays scripted replies. `RecordedChatProvider` replays a
+  JSON transcript: replies of `text`, `reasoning`, `tool_call`, `tool_input` and `stop` events. A reply
+  can state what its request must contain, such as the last user text or the number of tool results and
+  errors. The assistant tests run under `NetworkGuard`, an `EventListener` on the runtime's socket and
+  HTTP telemetry, which fails them on any connection that leaves the machine.
+
 ## Not yet
 
 The language services are not in the designer app yet: they attach to the code view of #204, which also
