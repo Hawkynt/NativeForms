@@ -26,6 +26,14 @@ editor.RichCompletionProvider = prefix => [
 editor.Text = File.ReadAllText(path);
 form.Controls.Add(editor);
 
+// Diagnostics: a squiggle that follows edits, with a hover tooltip, and a glyph beside its line.
+var squiggle = editor.AddMarker(start, length);                  // TextMarkerKind.Squiggle by default
+squiggle.ToolTipText = "CS0103: The name 'foo' does not exist";
+editor.AddGutterMarker(editor.GetLineFromCharIndex(start), GutterMarkerKind.Error);
+editor.AddMarker(hitStart, hitLength, TextMarkerKind.Background);  // a search hit, a reference
+editor.GutterMarkerClick += (_, e) => ToggleBreakpoint(e.Line, e.Markers);
+editor.MouseHoverOffset += (_, e) => editor.ShowToolTip(QuickInfo(e.Offset));
+
 // Place an own popup (parameter info, rich completion) under the caret:
 var caret = editor.CaretBounds;
 var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
@@ -49,7 +57,10 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `SelectedText` | `string` | empty | The selected text, lines joined with `\n`. Assigning replaces the selection (or inserts at the caret), leaves the caret after it and raises `TextChanged`. |
 | `SelectionLength` | `int` | `0` | Selected characters, a line break counting as one. Setting keeps `SelectionStart`. |
 | `SelectionStart` | `int` | `0` | Offset of the selection's lower end (the caret when nothing is selected). Setting keeps `SelectionLength`. |
-| `ShowLineNumbers` | `bool` | `true` | Whether the gutter is drawn. |
+| `GutterMarkers` | `IReadOnlyCollection<GutterMarker>` | empty | The gutter markers, in line order. |
+| `Markers` | `IReadOnlyCollection<TextMarker>` | empty | The text markers, in start order. |
+| `ShowLineNumbers` | `bool` | `true` | Whether the line numbers are drawn. |
+| `ShowMarkerMargin` | `bool` | `false` | Keeps the marker margin (the glyph column left of the line numbers) open; it also opens while any gutter marker exists. |
 | `StatefulTokenizer` | `Func<string, int, (IReadOnlyList<CodeToken> Tokens, int EndState)>?` | `null` | A tokenizer carrying state across lines (multi-line comments/strings): gets a line and the state entering it (`0` on line one), returns its spans and the state entering the next line. States are cached per line and recomputed from an edited line down. Wins over `Tokenizer`. |
 | `TabWidth` | `int` | `4` | Tab stop width in spaces; Tab inserts this many. Clamped to 1–16. |
 | `Text` | `string` | empty | The whole document. Getting joins lines with `\n`; setting splits on newlines and resets the caret. |
@@ -59,19 +70,61 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 
 | Name | Description |
 |---|---|
+| `AddGutterMarker(int line, GutterMarkerKind)` / `AddGutterMarker(GutterMarker)` | Adds a glyph beside a line (clamped); it stays with that line's text. |
+| `AddMarker(int start, int length, TextMarkerKind = Squiggle)` / `AddMarker(TextMarker)` | Adds a marker (clamped to the document) that follows edits. |
+| `ClearGutterMarkers()` / `ClearMarkers()` | Removes every gutter / text marker. |
 | `ClearUndo()` | Forgets the undo and redo history. |
 | `Copy()` | Copies the selection to the clipboard; no-op without a selection. |
 | `Cut()` | Moves the selection to the clipboard; no-op without a selection. |
 | `GetFirstCharIndexFromLine(int)` | Offset of a line's first character, or `-1` for a line that does not exist. |
+| `GetCharIndexFromPosition(Point)` | The offset of the character boundary nearest a client point. |
+| `GetGutterMarkers(int line)` | The gutter markers on a line. |
+| `GetMarkersAt(int offset)` | The markers containing an offset (start ≤ offset ≤ end), in start order. |
 | `GetLineFromCharIndex(int)` | The line holding an offset, clamped to the document. |
 | `GetPositionFromCharIndex(int)` | Client-coordinate top-left of an offset's character cell, after the gutter and the scroll (negative Y above the view). |
 | `Paste()` | Replaces the selection with the clipboard text (line breaks normalized); no-op when the clipboard holds no text. |
+| `HideToolTip()` | Closes the hover tooltip. |
+| `RemoveGutterMarker(GutterMarker)` / `RemoveGutterMarkers(Predicate)` | Removes one / every matching gutter marker. |
+| `RemoveMarker(TextMarker)` / `RemoveMarkers(Predicate)` | Removes one / every matching marker; the predicate form returns the count. |
 | `Redo()` | Re-applies the last undone edit, caret after it; no-op when there is nothing to redo. |
 | `ScrollToCaret()` | Scrolls the caret's line into view. |
 | `Select(int start, int length)` | Selects a run of characters, both arguments clamped to the document; the caret moves to its end. Does not scroll. |
 | `SelectAll()` | Selects the whole document. |
+| `ShowToolTip(string)` | Shows a tooltip under the resting pointer (else under the caret) — call it from `MouseHoverOffset`. Closes when the pointer moves on, leaves, clicks or a key is pressed. |
 | `ShowCompletion()` | Opens or refilters the completion list for the identifier before the caret. |
 | `Undo()` | Reverts the last edit and restores the selection it replaced; no-op when there is nothing to undo. |
+
+### Events
+
+| Name | Args | Description |
+|---|---|---|
+| `GutterMarkerClick` | `GutterMarkerClickEventArgs` (`Line`, `Markers`, `Button`) | A line's cell in the marker margin was pressed; the caret does not move. |
+| `MouseHoverOffset` | `CodeHoverEventArgs` (`Offset`, `Location`, `Handled`) | The pointer rested on a character for the hover delay (500 ms). Call `ShowToolTip` or set `Handled` to replace the markers' own tooltip. |
+
+### `TextMarker`
+
+A decorated range that follows edits: `StartOffset`, `Length`, `EndOffset` (from `TextSegment`), `Kind`
+(`Squiggle`, `Background`, `Border`, `Strikethrough`, `Underline`), `Color` (`Color.Empty` = red for a
+squiggle, the theme accent for the others), `ToolTipText`, `TrackingMode` (`Collapse` keeps it at zero
+length when an edit removes all its text, `Remove` drops it), `Tag` and `Owner`. Changing a property
+repaints the editor.
+
+### `GutterMarker`
+
+A glyph beside a line: `Kind` (`Error`, `Warning`, `Information`, `Breakpoint`, `Bookmark`,
+`ChangedLine` — a bar at the margin's edge), `Color` (overrides the kind's), `Line` (follows edits),
+`ToolTipText`, `Tag`, `Owner`. Several on one line are drawn back to front: change bar, bookmark,
+breakpoint, then the diagnostics.
+
+### `TextSegment` and `TextSegmentCollection<T>`
+
+`Hawkynt.NativeForms.Text.TextSegment` is the offset-tracking range markers are built on; a
+`TextSegmentCollection<T>` holds any number of them, moves them for an edit reported through
+`UpdateOffsets(offset, removalLength, insertionLength)`, and finds the ones overlapping a range
+(`FindOverlappingSegments`, also into a caller's reused list). Insertion strictly inside a segment
+grows it; at its start it pushes it along; at its end it is not taken in. Add, remove and an edit
+are O(log n); a query is O(log n + hits). It is converted from AvalonEdit's (MIT) augmented
+red-black tree — see `THIRD-PARTY-NOTICE.AvalonEdit.txt`.
 
 ### `CodeToken`
 
@@ -102,6 +155,16 @@ One completion entry. `new CodeCompletionItem(text)` or `new CodeCompletionItem(
 - **Rich items**: every kind has a built-in glyph drawn through `IGraphics` (no image resources): data members in the theme accent, callables purple, types and literals in the token palette, words in the text colours; on the selected row the glyph takes the selection text colour. A list made only of `Text` items without images has no glyph column, so a plain `CompletionProvider` looks as before.
 - **Popup width** is measured from the widest row (glyph cell + text + 16 px gap + detail + padding), clamped to 120–480 px (240 px minimum when an item has documentation), all in 96-dpi pixels scaled to the DPI. A text or detail that does not fit is ellipsized; the text keeps priority over the detail. Refiltering resizes the open popup in place.
 - **Documentation** is a strip at the bottom of the same popup, not a second popup: it is as tall as the longest wrapped documentation among the shown items (at most 4 lines, the cut marked with `…`), so moving the selection never resizes or moves anything. Measurement and wrapping happen when the list is built; a repaint neither measures nor allocates.
+
+- **Markers**: background markers are painted under the selection; squiggles, underlines,
+  strikethroughs and borders over the selection and the text, so a selected error stays visible.
+  Only markers overlapping the visible lines are looked at during a paint (one O(log n) query per
+  paint into a reused list), and the squiggle wave is built in a stack buffer. An empty marker
+  shows as a sliver. Setting `Text` is one edit replacing the whole document: `Collapse` markers end
+  at offset 0, `Remove` markers go.
+- **Hover**: resting the pointer 500 ms on a character raises `MouseHoverOffset`; unless the handler
+  showed its own tip (or set `Handled`), the tooltips of the markers there show, joined by line
+  breaks. Over the marker margin the line's gutter-marker tooltips show instead.
 
 ## Differences from WinForms
 

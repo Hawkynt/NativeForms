@@ -65,6 +65,26 @@ internal sealed partial class MainForm {
         "}");
     code.TextChanged += (_, _) => this.SetStatus($"CodeTextBox: line {code.CaretLine + 1}, col {code.CaretColumn + 1}.");
 
+    // A diagnostic that follows edits, its gutter glyph, and breakpoints toggled from the marker margin.
+    var unused = code.Text.IndexOf("name", StringComparison.Ordinal);
+    var squiggle = code.AddMarker(unused, 4);
+    squiggle.Color = Color.FromArgb(0xE8, 0x8A, 0x00);
+    squiggle.ToolTipText = "CS0219: The variable 'name' is assigned but its value is never used";
+    code.AddGutterMarker(code.GetLineFromCharIndex(unused), GutterMarkerKind.Warning).ToolTipText = squiggle.ToolTipText;
+    code.ShowMarkerMargin = true;
+    code.GutterMarkerClick += (_, e) => {
+      if (e.Button != MouseButtons.Left)
+        return;
+
+      var breakpoint = e.Markers.FirstOrDefault(m => m.Kind == GutterMarkerKind.Breakpoint);
+      if (breakpoint is null)
+        code.AddGutterMarker(e.Line, GutterMarkerKind.Breakpoint);
+      else
+        code.RemoveGutterMarker(breakpoint);
+
+      this.SetStatus($"CodeTextBox: breakpoint {(breakpoint is null ? "set on" : "cleared from")} line {e.Line + 1}.");
+    };
+
     page.Controls.AddRange(
         Caption("PropertyGrid (typed inline editors)", 16, 12, 398),
         grid,
