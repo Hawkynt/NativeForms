@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace Hawkynt.NativeForms.StartupProbe;
@@ -13,11 +14,11 @@ namespace Hawkynt.NativeForms.StartupProbe;
 /// <remarks>
 /// The strip is docked last, so it claims its edge before any other docked child and nothing covers it: a
 /// covered surface may never be asked to paint (Win32 clips siblings), and then no first paint would be seen.
-/// The top edge rather than the bottom one, because a window as tall as a small screen reaches under the
-/// Windows taskbar there, and the strip would be covered after all.
+/// A form that lays out its chrome by hand can still put a sibling over the strip, as the demo's menu bar
+/// does; on Win32 the strip's window is therefore raised to the top of its siblings once it exists.
 /// Memory is read on the tick after the paint, once the paint's own transients are behind it.
 /// </remarks>
-internal static class StartupReport {
+internal static partial class StartupReport {
   /// <summary>Starts the report line; the JSON object follows on the same line.</summary>
   public const string Prefix = "startup-report ";
 
@@ -26,6 +27,7 @@ internal static class StartupReport {
 
   private static Stopwatch _sinceMain = null!;
   private static Form _form = null!;
+  private static PaintSentinel _sentinel = null!;
   private static string _scenario = string.Empty;
   private static double _loadedMs = -1;
   private static double _paintMs = -1;
@@ -43,9 +45,13 @@ internal static class StartupReport {
     _form = form;
     _sinceMain = sinceMain;
     _scenario = scenario;
-    form.Controls.Add(new PaintSentinel { Dock = DockStyle.Top, Height = 2 });
+    _sentinel = new PaintSentinel { Dock = DockStyle.Top, Height = 2 };
+    form.Controls.Add(_sentinel);
     form.Load += static (_, _) => {
       _loadedMs = _sinceMain.Elapsed.TotalMilliseconds;
+      if (OperatingSystem.IsWindows() && _sentinel.Handle != 0)
+        SetWindowPos(_sentinel.Handle, HwndTop, 0, 0, 0, 0, SwpNoSize | SwpNoMove | SwpNoActivate);
+
       var watchdog = new Timer { Interval = PaintTimeoutMilliseconds };
       watchdog.Tick += (_, _) => {
         watchdog.Stop();
@@ -106,6 +112,15 @@ internal static class StartupReport {
 
     return count;
   }
+
+  private const nint HwndTop = 0;
+  private const uint SwpNoSize = 0x0001;
+  private const uint SwpNoMove = 0x0002;
+  private const uint SwpNoActivate = 0x0010;
+
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  private static partial bool SetWindowPos(nint hwnd, nint insertAfter, int x, int y, int width, int height, uint flags);
 
   /// <summary>The strip whose first paint is the form's.</summary>
   private sealed class PaintSentinel : OwnerDrawnControl {

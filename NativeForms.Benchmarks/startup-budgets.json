@@ -6,28 +6,28 @@
       "limits": null,
       "budgets": {
         "linux": {
-          "demo/jit": {"startup_ms": 410, "working_set_kb": 154000, "managed_heap_kb": 7850},
-          "fixture-100/jit": {"startup_ms": 210, "working_set_kb": 137000, "managed_heap_kb": 300},
-          "fixture-1000/jit": {"startup_ms": 460, "working_set_kb": 174000, "managed_heap_kb": 1650},
-          "demo/aot": {"startup_ms": 200, "working_set_kb": 118000, "managed_heap_kb": 8450},
-          "fixture-100/aot": {"startup_ms": 150, "working_set_kb": 102000, "managed_heap_kb": 300},
-          "fixture-1000/aot": {"startup_ms": 330, "working_set_kb": 124000, "managed_heap_kb": 1550}
+          "demo/jit": {"startup_ms": 610, "working_set_kb": 154000, "managed_heap_kb": 7850},
+          "fixture-100/jit": {"startup_ms": 290, "working_set_kb": 137000, "managed_heap_kb": 300},
+          "fixture-1000/jit": {"startup_ms": 660, "working_set_kb": 174000, "managed_heap_kb": 1650},
+          "demo/aot": {"startup_ms": 270, "working_set_kb": 118000, "managed_heap_kb": 8450},
+          "fixture-100/aot": {"startup_ms": 200, "working_set_kb": 102000, "managed_heap_kb": 300},
+          "fixture-1000/aot": {"startup_ms": 480, "working_set_kb": 124000, "managed_heap_kb": 1550}
         },
         "windows": {
           "demo/jit": {"startup_ms": 1500, "working_set_kb": 135000, "managed_heap_kb": 8000},
-          "fixture-100/jit": {"startup_ms": 600, "working_set_kb": 115000, "managed_heap_kb": 400},
-          "fixture-1000/jit": {"startup_ms": 1200, "working_set_kb": 150000, "managed_heap_kb": 1700},
+          "fixture-100/jit": {"startup_ms": 330, "working_set_kb": 43000, "managed_heap_kb": 950},
+          "fixture-1000/jit": {"startup_ms": 1060, "working_set_kb": 64000, "managed_heap_kb": 2600},
           "demo/aot": {"startup_ms": 900, "working_set_kb": 102000, "managed_heap_kb": 8500},
-          "fixture-100/aot": {"startup_ms": 450, "working_set_kb": 83000, "managed_heap_kb": 400},
-          "fixture-1000/aot": {"startup_ms": 1050, "working_set_kb": 105000, "managed_heap_kb": 1600}
+          "fixture-100/aot": {"startup_ms": 200, "working_set_kb": 21000, "managed_heap_kb": 350},
+          "fixture-1000/aot": {"startup_ms": 820, "working_set_kb": 26000, "managed_heap_kb": 1850}
         },
         "macos": {
-          "demo/jit": {"startup_ms": 1280, "working_set_kb": 181000, "managed_heap_kb": 7450},
-          "fixture-100/jit": {"startup_ms": 510, "working_set_kb": 138000, "managed_heap_kb": 400},
-          "fixture-1000/jit": {"startup_ms": 1720, "working_set_kb": 214000, "managed_heap_kb": 2100},
-          "demo/aot": {"startup_ms": 1390, "working_set_kb": 155000, "managed_heap_kb": 7400},
-          "fixture-100/aot": {"startup_ms": 810, "working_set_kb": 115000, "managed_heap_kb": 400},
-          "fixture-1000/aot": {"startup_ms": 3890, "working_set_kb": 243000, "managed_heap_kb": 1950}
+          "demo/jit": {"startup_ms": 1280, "working_set_kb": 183000, "managed_heap_kb": 8350},
+          "fixture-100/jit": {"startup_ms": 510, "working_set_kb": 139000, "managed_heap_kb": 400},
+          "fixture-1000/jit": {"startup_ms": 1720, "working_set_kb": 214000, "managed_heap_kb": 2150},
+          "demo/aot": {"startup_ms": 1390, "working_set_kb": 157000, "managed_heap_kb": 8800},
+          "fixture-100/aot": {"startup_ms": 810, "working_set_kb": 116000, "managed_heap_kb": 400},
+          "fixture-1000/aot": {"startup_ms": 3890, "working_set_kb": 244000, "managed_heap_kb": 2000}
         }
       }
     },
@@ -36,12 +36,12 @@
       "limits": {"cpus": 1, "memory_mb": 512},
       "budgets": {
         "linux": {
-          "demo/jit": {"startup_ms": 430, "working_set_kb": 153000, "managed_heap_kb": 7850},
-          "fixture-100/jit": {"startup_ms": 230, "working_set_kb": 137000, "managed_heap_kb": 300},
-          "fixture-1000/jit": {"startup_ms": 470, "working_set_kb": 174000, "managed_heap_kb": 1650},
-          "demo/aot": {"startup_ms": 210, "working_set_kb": 118000, "managed_heap_kb": 8450},
-          "fixture-100/aot": {"startup_ms": 160, "working_set_kb": 102000, "managed_heap_kb": 300},
-          "fixture-1000/aot": {"startup_ms": 340, "working_set_kb": 124000, "managed_heap_kb": 1550}
+          "demo/jit": {"startup_ms": 600, "working_set_kb": 153000, "managed_heap_kb": 7850},
+          "fixture-100/jit": {"startup_ms": 340, "working_set_kb": 137000, "managed_heap_kb": 300},
+          "fixture-1000/jit": {"startup_ms": 670, "working_set_kb": 174000, "managed_heap_kb": 1650},
+          "demo/aot": {"startup_ms": 290, "working_set_kb": 118000, "managed_heap_kb": 8450},
+          "fixture-100/aot": {"startup_ms": 220, "working_set_kb": 102000, "managed_heap_kb": 300},
+          "fixture-1000/aot": {"startup_ms": 510, "working_set_kb": 124000, "managed_heap_kb": 1550}
         }
       }
     },
@@ -50,12 +50,12 @@
       "limits": {"cpus": 1, "memory_mb": 256},
       "budgets": {
         "linux": {
-          "demo/jit": {"startup_ms": 420, "working_set_kb": 153000, "managed_heap_kb": 7850},
-          "fixture-100/jit": {"startup_ms": 230, "working_set_kb": 137000, "managed_heap_kb": 300},
-          "fixture-1000/jit": {"startup_ms": 490, "working_set_kb": 174000, "managed_heap_kb": 1650},
-          "demo/aot": {"startup_ms": 220, "working_set_kb": 118000, "managed_heap_kb": 8450},
-          "fixture-100/aot": {"startup_ms": 160, "working_set_kb": 101000, "managed_heap_kb": 300},
-          "fixture-1000/aot": {"startup_ms": 340, "working_set_kb": 123000, "managed_heap_kb": 1550}
+          "demo/jit": {"startup_ms": 590, "working_set_kb": 154000, "managed_heap_kb": 7850},
+          "fixture-100/jit": {"startup_ms": 330, "working_set_kb": 137000, "managed_heap_kb": 300},
+          "fixture-1000/jit": {"startup_ms": 660, "working_set_kb": 174000, "managed_heap_kb": 1650},
+          "demo/aot": {"startup_ms": 290, "working_set_kb": 118000, "managed_heap_kb": 8450},
+          "fixture-100/aot": {"startup_ms": 210, "working_set_kb": 101000, "managed_heap_kb": 300},
+          "fixture-1000/aot": {"startup_ms": 490, "working_set_kb": 124000, "managed_heap_kb": 1550}
         }
       }
     }

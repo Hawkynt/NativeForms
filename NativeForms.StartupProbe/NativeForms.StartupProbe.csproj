@@ -15,6 +15,9 @@
 
     <!-- The themed stock controls on Windows, as the demo has them, so both measure the same thing. -->
     <ApplicationManifest>..\NativeForms.Demo\app.manifest</ApplicationManifest>
+
+    <!-- The LibraryImport generator needs it for SetWindowPos (StartupReport.cs). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <!-- The fixture forms are designer output, which names Point and Size without a using of its own. -->

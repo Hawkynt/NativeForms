@@ -22,8 +22,10 @@ Each scenario is a fresh process. A run counts as one measurement once it has re
 The first paint is observed, not assumed. A 2-pixel owner-drawn strip is docked to the form's top
 edge, and its first `OnPaint` is the form's first paint. It is docked last, so it claims its edge
 before every other docked child and nothing covers it. That matters on Win32, where a covered
-sibling is clipped and might never be asked to paint. It takes the top edge because the bottom of a
-window as tall as a small screen sits under the Windows taskbar. The next timer tick reads the memory, writes
+sibling is clipped and might never be asked to paint. A form that lays out its chrome by hand can still
+put a sibling over the strip, as the demo's menu bar does, so on Win32 the strip's window is raised
+to the top of its siblings once it exists. (GTK draws covered siblings anyway, and a Cocoa view added
+last is already on top.) The next timer tick reads the memory, writes
 the report and closes the form.
 
 The scenarios:
