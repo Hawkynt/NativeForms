@@ -166,6 +166,8 @@ Entry point for a NativeForms UI. Selects a backend, realizes the main form's co
 | `PreferNativeWidgets` | `static bool PreferNativeWidgets { get; set; }` | Whether controls that have a faithful platform counterpart realize onto a **real native widget** instead of the owner-drawn surface, when their configured properties stay inside what that widget supports (PRD §12). Defaults to `true`. |
 | `SystemTheme` | `static ITheme SystemTheme { get; }` | The desktop's own theme: the running backend's (light, dark or high contrast, with its fonts and metrics), or `DefaultTheme` outside `Run`. Unlike `Theme` it never holds the application's choice, so an application that themes itself can still show something in the desktop's look, or tell whether the desktop runs high contrast. |
 | `Theme` | `static ITheme Theme { get; set; }` | The application's own theme, or `null` (the default) to paint with the backend's native one. Owner-drawn controls read it in place of `Theme`, so an application can supply, for example, dark chrome on a light desktop without wrapping the backend. |
+| `UICultureFallbacks` | `static ReadOnlySpan<string> UICultureFallbacks { get; }` | The cultures to look a localized value up in, most specific first, without the neutral one: `de-AT` gives `de-AT`, `de`; `zh-Hant-TW` gives `zh-Hant-TW`, `zh-Hant`, `zh`; an empty `UICulture` gives nothing. The names are lower case, so a lookup can compare them ordinally. |
+| `UICulture` | `static string UICulture { get; set; }` | The language the user interface shows, as a culture name (`de`, `fr-CA`; empty for the neutral resources). Generated resource accessors read it on every access, and forms with localized properties re-apply them when it changes, so assigning it switches the language at run time. |
 | `Exit` | `static void Exit()` | Requests the running message loop to exit. |
 | `FollowSystemTheme` | `static void FollowSystemTheme(ITheme light, ITheme dark)` | Makes `Theme` follow the desktop with two fixed themes; see `FollowSystemTheme`. |
 | `FollowSystemTheme` | `static void FollowSystemTheme(ThemeResource light, ThemeResource dark)` | Makes `Theme` follow the desktop: `light` while the desktop runs a light theme, `dark` while it runs a dark one, switched without a restart when the desktop changes. A high-contrast desktop always wins: while one is active the application paints with the desktop's own theme (`Theme` is `null`). |
@@ -174,6 +176,7 @@ Entry point for a NativeForms UI. Selects a backend, realizes the main form's co
 | `StopFollowingSystemTheme` | `static void StopFollowingSystemTheme()` | Stops following the desktop; `Theme` keeps its current value. |
 | `SystemThemeChanged` | `static event EventHandler SystemThemeChanged` | Raised when the desktop's theme changed (`SystemTheme` has new values), while a loop runs. |
 | `ThemeChanged` | `static event EventHandler ThemeChanged` | Raised after every assignment to `Theme`; realized controls listen to it to adopt the new value. |
+| `UICultureChanged` | `static event EventHandler UICultureChanged` | Raised after `UICulture` changed. |
 
 #### `ApplicationMenu`
 

@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// native widgets, and pumps the platform message loop — the moral equivalent of
 /// <c>System.Windows.Forms.Application</c>.
 /// </summary>
-public static class Application {
+public static partial class Application {
   /// <summary>
   /// Whether controls that have a faithful platform counterpart realize onto a **real native widget**
   /// instead of the owner-drawn surface, when their configured properties stay inside what that widget

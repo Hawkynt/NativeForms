@@ -976,6 +976,46 @@ The format follows dotnet/winforms' `ResXResourceReader` and `ResXResourceWriter
 (`NativeForms.Design/Resources/THIRD-PARTY-NOTICE.dotnet-winforms.txt`). The round-trip tests run over 22
 real-world files from that repository.
 
+### Typed resource accessors
+
+An application reads its resources through accessors the toolkit's source generator writes, with no
+reflection, no `ResourceManager` and no satellite-assembly lookup at run time. Give the `.resx` files
+to the compiler as `AdditionalFiles`, the culture files included:
+
+```xml
+<ItemGroup>
+  <AdditionalFiles Include="Resources\Strings*.resx" />
+  <!-- Optional: the accessors carry the values, so nothing needs the embedded copies. -->
+  <EmbeddedResource Remove="Resources\Strings*.resx" />
+</ItemGroup>
+```
+
+`Resources/Strings.resx` with `Strings.de.resx` and `Strings.de-CH.resx` becomes
+`internal static partial class Strings` in the namespace of the folder (`<RootNamespace>.Resources`):
+
+```csharp
+label.Text = Strings.Greeting;                 // one property per string row
+var key = Strings.Keys.Greeting;               // the keys as constants
+var text = Strings.GetString("Greeting");      // by key, null when there is none
+ReadOnlySpan<byte> png = Strings.Logo;         // byte arrays, from static data
+DecodedImage logo = Strings.Images.Logo;       // images, decoded by ImageDecoder (PNG, ICO, BMP, JPEG, GIF)
+```
+
+The values of every culture are compiled into the assembly, and each read picks them by
+`Application.UICulture`: assigning `Application.UICulture = "de"` switches every accessor at once, and
+`UICultureChanged` tells the UI to re-read. The lookup runs from the most specific culture to the
+neutral file (`de-CH`, then `de`, then neutral; `Application.UICultureFallbacks`), per key, so a key
+missing in `de` shows the neutral text. `UICulture` is a culture name rather than a `CultureInfo`, so
+this works under `InvariantGlobalization`, which the toolkit's projects set; where the runtime can
+create the culture, `CultureInfo.CurrentUICulture` follows it.
+
+A renamed key renames its property, so every stale use is a compile error. A key that is not an
+identifier is made one (`button1.Text` → `button1_Text`, a clash gets `_2`; info NFG022). Rows without
+an accessor kind are reported as NFG021 and skipped: serialized objects, file links (embed the file
+instead) and typed values such as `System.Drawing.Size`. A file that does not parse is warning NFG020.
+The demo takes its window title from such an accessor (`--culture de` shows it in German), so the
+NativeAOT publish in CI covers the generated code.
+
 ## The assistant: providers and the tool loop
 
 The assistant talks to a hosted language model through `IChatProvider`, a vendor-neutral interface

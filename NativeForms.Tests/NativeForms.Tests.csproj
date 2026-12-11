@@ -27,6 +27,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Typed resource accessors (#227): the generator turns these into Resources.TestStrings. -->
+    <AdditionalFiles Include="Resources\TestStrings*.resx" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
     <!-- For GtkNativeSizingTests, which asserts against real GTK widgets; the fixture skips itself
          on any machine without a display, so the reference costs nothing elsewhere. -->

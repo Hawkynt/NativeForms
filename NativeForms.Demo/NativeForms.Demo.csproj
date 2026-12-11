@@ -26,6 +26,16 @@
     <ProjectReference Include="..\NativeForms.Backends.Windows\NativeForms.Backends.Windows.csproj" />
     <ProjectReference Include="..\NativeForms.Backends.Gtk\NativeForms.Backends.Gtk.csproj" />
     <ProjectReference Include="..\NativeForms.Backends.MacOS\NativeForms.Backends.MacOS.csproj" />
+    <!-- The source generators, compile-time only, as the Core package carries them for an app. -->
+    <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- The window title comes from a generated resource accessor (#227), so the AOT publish proves the
+       accessors trim clean; the culture switch in Program.cs shows the German one. -->
+  <ItemGroup>
+    <AdditionalFiles Include="Resources\GalleryStrings*.resx" />
+    <EmbeddedResource Remove="Resources\GalleryStrings*.resx" />
   </ItemGroup>
 
 </Project>
