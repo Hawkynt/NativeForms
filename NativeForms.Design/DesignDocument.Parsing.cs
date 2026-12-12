@@ -290,6 +290,10 @@ public sealed partial class DesignDocument {
     if (owner is Owner.Component or Owner.Root && path.Length == 0 && _LayoutMethods.Contains(method) && (owner == Owner.Component || qualified))
       return new(DesignStatementKind.Layout, target, method) { Original = statement, Arguments = [.. arguments.Select(a => a.ToString())] };
 
+    if (owner is Owner.Component or Owner.Root && path.Length == 0 && method == "Bind" && (owner == Owner.Component || qualified)
+        && DesignBinding.TryParse(invocation, target, e => this.MemberOfType(e, components)) is { } binding)
+      return new(DesignStatementKind.Binding, target, binding.TargetProperty) { Original = statement, Binding = binding };
+
     if (owner == Owner.Field && target == ContainerField && path.Length == 0 && method == "Add"
         && arguments is [var added] && ComponentName(added.Expression, components) is { } addedName)
       return new(DesignStatementKind.ComponentsAdd, null, ContainerField) { Original = statement, Arguments = [addedName] };
@@ -321,6 +325,16 @@ public sealed partial class DesignDocument {
       return Fallback(statement, components, target);
 
     return null;
+  }
+
+  /// <summary>A member of the designed type that is neither a component nor a designer field: <c>this.ViewModel</c> or <c>ViewModel</c>.</summary>
+  private string? MemberOfType(ExpressionSyntax expression, HashSet<string> components) {
+    var name = expression switch {
+      MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression, Expression: ThisExpressionSyntax, Name: IdentifierNameSyntax n } => n.Identifier.ValueText,
+      IdentifierNameSyntax n => n.Identifier.ValueText,
+      _ => null,
+    };
+    return name is null || components.Contains(name) || name == ContainerField ? null : name;
   }
 
   private static string? ComponentName(ExpressionSyntax expression, HashSet<string> components) => expression switch {

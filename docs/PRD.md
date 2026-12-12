@@ -2478,3 +2478,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       user declined; applied changes stay one undo step per turn.
 - [x] Activity log with origin (`DesignerCommandOrigin`: user, assistant, `MCP: <client>`) for every
       executed or declined command.
+
+### 17.11 Data bindings in the code model (`NativeForms.Design`, #220)
+
+- [x] `DesignBinding`: one `Bind` statement in `InitializeComponent` against a code-behind member (owner
+      decision on #177), with mode, `nameof` type, change event, converter, convert-back, `defaultValue`
+      and `nullReplacement`; read and written in the toolkit's lambda form.
+- [x] `AddBinding`/`SetBinding`/`RemoveBinding` and the commands `binding.add/edit/remove` as undo steps
+      with byte-exact undo; an add writes exactly one statement (and the using it needs), a removal only
+      its lines; unknown `Bind` shapes are kept verbatim and read-only (`UnmodeledBindings`).
+- [x] `DesignBindingSources`: the code-behind's notifying members and their properties from Roslyn.

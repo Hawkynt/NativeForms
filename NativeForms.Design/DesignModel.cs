@@ -82,6 +82,12 @@ public enum DesignStatementKind {
   /// statements a save moved to the code-behind.
   /// </summary>
   ComponentsInitialized,
+
+  /// <summary>
+  /// <c>this.x.Bind(this.ViewModel, ...);</c> in the shape the designer writes (<see cref="DesignBinding"/>);
+  /// another shape of <c>Bind</c> call is <see cref="Opaque"/>.
+  /// </summary>
+  Binding,
 }
 
 /// <summary>One statement of <c>InitializeComponent</c>, as the designer understood it.</summary>
@@ -99,10 +105,13 @@ public sealed class DesignStatement {
   public string? Target { get; }
 
   /// <summary>The property path, event, collection (<c>Controls</c>, <c>Items</c>) or layout method; or <see langword="null"/>.</summary>
-  public string? Member { get; }
+  public string? Member { get; internal set; }
 
   /// <summary>The assigned value of a <see cref="DesignStatementKind.Property"/> statement.</summary>
   public DesignValue? Value { get; internal set; }
+
+  /// <summary>The binding of a <see cref="DesignStatementKind.Binding"/> statement.</summary>
+  public DesignBinding? Binding { get; internal set; }
 
   /// <summary>The handler method of an <see cref="DesignStatementKind.Event"/> statement.</summary>
   public string? Handler { get; internal init; }
@@ -139,7 +148,7 @@ public sealed class DesignStatement {
   internal string? Banner { get; set; }
 
   /// <summary>Renders the code of a new statement; for a parsed one, applies its edits to the original text.</summary>
-  internal Func<string>? Renderer { get; init; }
+  internal Func<string>? Renderer { get; set; }
 
   private string Render() {
     if (this.Original is not { } original)
@@ -203,6 +212,10 @@ public sealed class DesignComponent {
   /// <summary>The wired events, in file order.</summary>
   public IReadOnlyList<DesignEvent> Events
     => [.. _document.LiveStatements.Where(s => s.Kind == DesignStatementKind.Event && s.Target == this.Name).Select(s => new DesignEvent(s.Member!, s.Handler!))];
+
+  /// <summary>The data bindings of this component, in file order.</summary>
+  public IReadOnlyList<DesignBinding> Bindings
+    => [.. _document.LiveStatements.Where(s => s.Kind == DesignStatementKind.Binding && s.Target == this.Name).Select(s => s.Binding!)];
 
   /// <summary>The child controls, in <c>Controls.Add</c> order.</summary>
   public IReadOnlyList<DesignComponent> Children
