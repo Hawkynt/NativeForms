@@ -2492,6 +2492,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       with byte-exact undo; an add writes exactly one statement (and the using it needs), a removal only
       its lines; unknown `Bind` shapes are kept verbatim and read-only (`UnmodeledBindings`).
 - [x] `DesignBindingSources`: the code-behind's notifying members and their properties from Roslyn.
+
 ### 17.13 WinForms import (`NativeForms.Design/Import`, epic #178)
 
 - [x] Mapping table (#235): `WinFormsMapping` types (or none, with the fallback), properties, events and
