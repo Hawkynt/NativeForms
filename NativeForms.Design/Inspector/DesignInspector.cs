@@ -37,6 +37,9 @@ public sealed class DesignInspector {
   /// <summary>The name of the row that renames a component.</summary>
   public const string NameRow = "(Name)";
 
+  /// <summary>The form's row that turns per-culture property values on (#231); see <see cref="DesignLocalization"/>.</summary>
+  public const string LocalizableRow = "Localizable";
+
   /// <summary>The category of <see cref="NameRow"/>.</summary>
   public const string DesignCategory = "Design";
 
@@ -186,6 +189,21 @@ public sealed class DesignInspector {
 
   #endregion
 
+  /// <summary>
+  /// Turns <see cref="LocalizableRow"/> on or off: the call of <c>ApplyCultureResources</c> in
+  /// <c>InitializeComponent</c>, one undo step; the save brings the <c>.resx</c> in line.
+  /// </summary>
+  /// <returns>Whether the text was <c>True</c> or <c>False</c>; otherwise <see cref="LastError"/> says why not.</returns>
+  public bool SetLocalizable(string text) {
+    if (!bool.TryParse(text.Trim(), out var on)) {
+      this.LastError = $"'{text}' is not True or False.";
+      return false;
+    }
+
+    this.History.Execute(on ? "Make localizable" : "Make not localizable", d => d.SetAppliesCultureResources(on));
+    return true;
+  }
+
   /// <summary>Rebuilds the rows for the current selection and document.</summary>
   public void Refresh() {
     _propertyRows = this.BuildPropertyRows();
@@ -206,6 +224,13 @@ public sealed class DesignInspector {
         Category = DesignCategory,
         Description = isRoot ? "The designed type; rename it in code." : "The name of the component's field in code.",
       });
+      if (isRoot)
+        rows.Add(new(LocalizableRow, () => this.Document.AppliesCultureResources ? "True" : "False", this.Command(s => this.SetLocalizable(s))) {
+          Category = DesignCategory,
+          Description = "Whether property values can differ per language: the neutral ones stay in code, each language's go to MyForm.<culture>.resx.",
+          Editor = DesignPropertyText.EditorOf(typeof(bool)),
+          Choices = DesignPropertyText.ChoicesOf(typeof(bool)),
+        });
     }
 
     var types = selected.Select(this.TypeOf).ToList();

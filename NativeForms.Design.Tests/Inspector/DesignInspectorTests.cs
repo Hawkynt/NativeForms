@@ -422,5 +422,24 @@ internal sealed class DesignInspectorTests {
   public void Given_AType_When_AskedForItsDefaultEvent_Then_TheWindowsFormsOneIsChosen(string type, string expected)
     => Assert.That(DesignInspector.DefaultEvent(ToolkitCatalog.Catalog.Find(type)!), Is.EqualTo(expected));
 
+  [Test]
+  public void Given_TheForm_When_LocalizableIsTurnedOn_Then_InitializeComponentAppliesTheCultureValues_AndUndoTakesItBack() {
+    var inspector = InspectorSamples.Inspector(InspectorSamples.Editor);
+    var row = inspector.PropertyRows.Row(DesignInspector.LocalizableRow);
+    var before = row.Get();
+
+    row.Set!("True");
+    var after = (inspector.PropertyRows.Row(DesignInspector.LocalizableRow).Get(), Text(inspector).Contains("this.ApplyCultureResources();"));
+    inspector.Surface.History.Undo();
+
+    Assert.Multiple(() => {
+      Assert.That(before, Is.EqualTo("False"));
+      Assert.That(after, Is.EqualTo(("True", true)));
+      Assert.That(Text(inspector), Does.Not.Contain("ApplyCultureResources"));
+      Assert.That(() => row.Set!("maybe"), Throws.InvalidOperationException);
+      Assert.That(InspectorSamples.Inspector(InspectorSamples.Editor, null, "button1").PropertyRows.Any(r => r.Name == DesignInspector.LocalizableRow), Is.False, "only the form has it");
+    });
+  }
+
   #endregion
 }

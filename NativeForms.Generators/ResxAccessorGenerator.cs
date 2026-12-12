@@ -56,17 +56,25 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
   private static readonly Regex _CultureName = new("^[A-Za-z]{2,3}(-[A-Za-z]{4})?(-([A-Za-z]{2}|[0-9]{3}))?(-([A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*$", RegexOptions.CultureInvariant);
 
   /// <summary>One <c>.resx</c> file, read.</summary>
-  private sealed class ResxFile {
+  internal sealed class ResxFile {
     public string Path = "";
     public string Directory = "";
     public string BaseName = "";
     public string? Culture;
     public List<Entry> Entries = [];
+    public List<Entry> Metadata = [];
     public string? Error;
+
+    /// <summary>
+    /// Whether the file belongs to a form rather than to code: a row of the form itself (<c>$this.Text</c>,
+    /// the <c>$this.Localizable</c> metadata). Such files get no accessor class, which would clash with the
+    /// form's class; <see cref="FormResourceGenerator"/> reads them.
+    /// </summary>
+    public bool IsFormResources => this.Entries.Concat(this.Metadata).Any(e => e.Name.StartsWith("$this.", StringComparison.Ordinal));
   }
 
-  /// <summary>One row of a <c>.resx</c> file that has an accessor kind.</summary>
-  private sealed class Entry {
+  /// <summary>One row of a <c>.resx</c> file.</summary>
+  internal sealed class Entry {
     public string Name = "";
     public string? Value;
     public string? Comment;
@@ -104,7 +112,7 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
       var used = new HashSet<string>(StringComparer.Ordinal);
       foreach (var group in groups) {
         var neutral = group.FirstOrDefault(f => f.Culture is null);
-        if (neutral is null)
+        if (neutral is null || neutral.IsFormResources)
           continue;
 
         var cultures = group.Where(f => f.Culture is not null).OrderBy(f => f.Culture, StringComparer.OrdinalIgnoreCase).ToList();
@@ -119,7 +127,7 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
     });
   }
 
-  private static ResxFile Read(string path, string? text) {
+  internal static ResxFile Read(string path, string? text) {
     var file = new ResxFile { Path = path, Directory = System.IO.Path.GetDirectoryName(path) ?? "" };
     var name = System.IO.Path.GetFileNameWithoutExtension(path);
     var dot = name.LastIndexOf('.');
@@ -145,9 +153,9 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
         switch (reader.NodeType) {
           case XmlNodeType.Element:
             ++depth;
-            if (depth == 2 && reader.LocalName == "data" && reader.GetAttribute("name") is { } key) {
+            if (depth == 2 && reader.LocalName is "data" or "metadata" && reader.GetAttribute("name") is { } key) {
               current = new() { Name = key, TypeName = reader.GetAttribute("type"), MimeType = reader.GetAttribute("mimetype") };
-              file.Entries.Add(current);
+              (reader.LocalName == "data" ? file.Entries : file.Metadata).Add(current);
               buffer.Clear();
               if (reader.IsEmptyElement) {
                 current = null;
@@ -226,7 +234,7 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
     return Kind.None;
   }
 
-  private static string? TypeFullName(string? typeName) {
+  internal static string? TypeFullName(string? typeName) {
     if (typeName is null)
       return null;
 

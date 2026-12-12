@@ -2438,6 +2438,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       details pane with typed editors (numbers, Booleans, colours, checked as the reader reads them),
       file size, image size and every icon size; files added by drop or menu, linked as `ResXFileRef` or
       embedded, as one undo step; a per-language replace, export, and relink of a missing file (#229).
+- [x] Localizable forms (#231): neutral values stay literals in `InitializeComponent`, each culture's go to
+      `MyForm.<culture>.resx` under WinForms' names (`button1.Text`, `$this.Text`); `DesignLocalization`
+      reads and writes both sides, folds neutral `.resx` values into code, and keeps culture files when
+      Localizable goes off; the form's Localizable row in the inspector; the save brings the `.resx` in line.
+- [x] `FormResourceGenerator`: a reflection-free `ApplyCultureResources` with typed assignments per culture
+      (strings, numbers, enums and flags, `Point`/`Size`/`Rectangle`, `Padding`, `Font`, `Color`), checked
+      against the form's members at compile time (NFG023, NFG024); neutral values recorded on the first
+      call, so a switch at run time (`UICultureChanged`) restores them; the demo's About box is one, so the
+      AOT publish covers it (#231).
+- [ ] Localized images on forms (`Image`, `BackgroundImage`, `Icon` rows); they are reported as NFG024.
 - [ ] The resource editor docked in the designer's document well, with the shell redesign (#202).
 
 ### 17.10 Assistant (`NativeForms.Design/Assist`, epic #180)

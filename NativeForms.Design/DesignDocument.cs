@@ -378,8 +378,8 @@ public sealed partial class DesignDocument {
     if (index < 0)
       index = target == RootName || closing < 0 ? _statements.Count : closing;
 
-    // The call of OnComponentsInitialized stays the last statement.
-    var hook = _statements.FindIndex(s => !s.Removed && s.Kind == DesignStatementKind.ComponentsInitialized);
+    // The call of OnComponentsInitialized stays the last statement, and the culture values apply after every neutral one.
+    var hook = _statements.FindIndex(s => !s.Removed && s.Kind is DesignStatementKind.ComponentsInitialized or DesignStatementKind.CultureResources);
     if (hook >= 0 && index > hook)
       index = hook;
 

@@ -48,4 +48,10 @@
     <EmbeddedResource Remove="Resources\GalleryStrings*.resx" />
   </ItemGroup>
 
+  <!-- Help > About is a localizable form (#231): its generated ApplyCultureResources is in the AOT publish too. -->
+  <ItemGroup>
+    <AdditionalFiles Include="AboutForm*.resx" />
+    <EmbeddedResource Remove="AboutForm*.resx" />
+  </ItemGroup>
+
 </Project>

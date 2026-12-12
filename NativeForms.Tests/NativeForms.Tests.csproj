@@ -31,6 +31,10 @@
   <ItemGroup>
     <!-- Typed resource accessors (#227): the generator turns these into Resources.TestStrings. -->
     <AdditionalFiles Include="Resources\TestStrings*.resx" />
+    <!-- A localizable form (#231): the generator writes its ApplyCultureResources from these. The typed
+         rows (a Size) would need System.Resources.Extensions as embedded resources, and nothing reads them. -->
+    <AdditionalFiles Include="Localization\LocalizedTestForm*.resx" />
+    <EmbeddedResource Remove="Localization\LocalizedTestForm*.resx" />
   </ItemGroup>
 
   <ItemGroup>

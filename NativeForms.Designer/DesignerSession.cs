@@ -114,8 +114,27 @@ internal sealed class DesignerSession {
       _codeStamp = Stamp.Of(this.Paths.CodeFile);
     }
 
+    this.SaveCultureResources();
     this.StateChanged?.Invoke(this, EventArgs.Empty);
     return relocation;
+  }
+
+  /// <summary>
+  /// Brings a localizable form's <c>.resx</c> files in line with the code (#231): the <c>Localizable</c>
+  /// row follows the <c>ApplyCultureResources</c> call, and rows of deleted components go.
+  /// </summary>
+  private void SaveCultureResources() {
+    var resources = DesignLocalization.ResourcePathOf(this.Paths.DesignerFile);
+    if (!this.History.Document.AppliesCultureResources && !File.Exists(resources))
+      return;
+
+    try {
+      var localization = DesignLocalization.Open(this.History.Document, this.Paths.DesignerFile);
+      localization.Synchronize();
+      localization.Save();
+    } catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException) {
+      throw new DesignerException($"{Path.GetFileName(resources)} could not be updated: {e.Message}", e);
+    }
   }
 
   /// <summary>

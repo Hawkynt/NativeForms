@@ -237,7 +237,7 @@ internal sealed partial class MainForm : Form {
 
   /// <summary>
   /// The menu bar: a File menu with icons, shortcut display, a checkable Autosave item and an Exit
-  /// item calling <see cref="Application.Exit"/>, plus a Help menu opening a native message box.
+  /// item calling <see cref="Application.Exit"/>, plus a Help menu opening the localized <see cref="AboutForm"/>.
   /// </summary>
   private MenuStrip BuildMenuStrip() {
     var strip = new MenuStrip();
@@ -271,12 +271,7 @@ internal sealed partial class MainForm : Form {
 
     var help = new ToolStripMenuItem("&Help");
     var about = new ToolStripMenuItem("&About…") { ShortcutKeyDisplayString = "F1" };
-    about.Click += (_, _) =>
-        MessageBox.Show(
-            "A WinForms-shaped UI toolkit rendering through native widgets.",
-            "About NativeForms",
-            MessageBoxButtons.OK,
-            MessageBoxIcon.Information);
+    about.Click += (_, _) => new AboutForm().ShowDialog(this);
     help.DropDownItems.Add(about);
 
     strip.Items.AddRange(file, help);
