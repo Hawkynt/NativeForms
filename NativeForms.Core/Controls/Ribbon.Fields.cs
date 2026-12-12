@@ -810,9 +810,10 @@ public partial class Ribbon {
     var fromRibbon = state.GroupPopupParent is null;
     this.CloseGroupFlyout();
     this.CloseFlyout();
-    if (item is not RibbonGridButton grid)
-      item.PerformClick();
-    else if (fromRibbon)
+    if (item is not RibbonGridButton grid) {
+      if (!this.TryOpenDropDown(item, fromRibbon ? new Point(group.Bounds.X, group.Bounds.Bottom) : new Point(0, this.TabStripHeight)))
+        item.PerformClick();
+    } else if (fromRibbon)
       this.OpenGridPicker(grid, group); // under the collapsed group's button, where the flyout was
   }
 }

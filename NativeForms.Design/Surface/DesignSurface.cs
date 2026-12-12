@@ -4,6 +4,27 @@ using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms.Design;
 
+/// <summary>Which edge or centre line <see cref="DesignSurface.Align"/> lines the selection up on.</summary>
+public enum DesignAlignment {
+  /// <summary>The left edges.</summary>
+  Lefts,
+
+  /// <summary>The vertical centre lines.</summary>
+  Centers,
+
+  /// <summary>The right edges.</summary>
+  Rights,
+
+  /// <summary>The top edges.</summary>
+  Tops,
+
+  /// <summary>The horizontal centre lines.</summary>
+  Middles,
+
+  /// <summary>The bottom edges.</summary>
+  Bottoms,
+}
+
 /// <summary>How moving and resizing align a component.</summary>
 public enum DesignLayoutMode {
   /// <summary>Edges snap to sibling and container edges within <see cref="DesignSurface.SnapThreshold"/> pixels, and snap lines show.</summary>
@@ -515,6 +536,84 @@ public sealed class DesignSurface {
     var name = result.Result["name"]!.GetValue<string>();
     this.Selection.Set(name);
     return name;
+  }
+
+  /// <summary>
+  /// Lines the selected controls up on the primary one's edge or centre line, as one undo step; only the
+  /// movable ones in the primary's container move, as in Windows Forms.
+  /// </summary>
+  /// <returns>Whether anything moved.</returns>
+  public bool Align(DesignAlignment alignment) {
+    if (this.ArrangeTargets() is not { } targets)
+      return false;
+
+    var (primary, others) = targets;
+    List<(string Name, Point Location)> moves = [];
+    foreach (var (name, b) in others) {
+      var location = alignment switch {
+        DesignAlignment.Lefts => new Point(primary.Left, b.Y),
+        DesignAlignment.Centers => new Point(primary.Left + ((primary.Width - b.Width) / 2), b.Y),
+        DesignAlignment.Rights => new Point(primary.Right - b.Width, b.Y),
+        DesignAlignment.Tops => new Point(b.X, primary.Top),
+        DesignAlignment.Middles => new Point(b.X, primary.Top + ((primary.Height - b.Height) / 2)),
+        DesignAlignment.Bottoms => new Point(b.X, primary.Bottom - b.Height),
+        _ => throw new ArgumentOutOfRangeException(nameof(alignment), alignment, null),
+      };
+      if (location != b.Location)
+        moves.Add((name, location));
+    }
+
+    return moves.Count > 0 && this.Run("component.move", Moves(moves)) is { Changed: true };
+  }
+
+  /// <summary>Gives the selected controls in the primary one's container its width, height or both, as one undo step.</summary>
+  /// <returns>Whether anything was resized.</returns>
+  public bool MakeSameSize(bool width, bool height) {
+    if ((!width && !height) || this.ArrangeTargets() is not { } targets)
+      return false;
+
+    var (primary, others) = targets;
+    var changes = new JsonArray();
+    foreach (var (name, b) in others) {
+      var size = new Size(width ? primary.Width : b.Width, height ? primary.Height : b.Height);
+      if (size != b.Size)
+        changes.Add(new JsonObject { ["component"] = name, ["width"] = size.Width, ["height"] = size.Height });
+    }
+
+    return changes.Count > 0 && this.Run("component.resize", new() { ["changes"] = changes }) is { Changed: true };
+  }
+
+  /// <summary>
+  /// Sets a property of every selected component except the form, from its text as the property grid
+  /// takes it (<c>Fill</c>, <c>True</c>, <c>10</c>), as one undo step; a refusal is in <see cref="LastError"/>.
+  /// </summary>
+  /// <returns>Whether the document changed.</returns>
+  public bool SetSelectionProperty(string property, string value) {
+    ArgumentNullException.ThrowIfNull(property);
+    ArgumentNullException.ThrowIfNull(value);
+    var names = this.Selection.Names.Where(n => n != DesignDocument.RootName).ToList();
+    if (names.Count == 0)
+      return false;
+
+    return this.Run("property.set", new() {
+      ["components"] = new JsonArray([.. names.Select(n => (JsonNode)n)]),
+      ["property"] = property,
+      ["value"] = value,
+    }) is { Changed: true };
+  }
+
+  /// <summary>The primary selected control's bounds and the other movable selected controls in its container, or <see langword="null"/> when there are none.</summary>
+  private (Rectangle Primary, List<(string Name, Rectangle Bounds)> Others)? ArrangeTargets() {
+    if (this.Selection.Primary is not { } primaryName || primaryName == DesignDocument.RootName || this.Scene.Find(primaryName) is not { } primary)
+      return null;
+
+    var parent = this.Scene.ParentOf(primaryName);
+    List<(string, Rectangle)> others = [];
+    foreach (var name in this.Selection.Names)
+      if (name != primaryName && this.IsMovable(name) && this.Scene.ParentOf(name) == parent && this.Scene.Find(name) is { } control)
+        others.Add((name, control.Bounds));
+
+    return others.Count == 0 ? null : (primary.Bounds, others);
   }
 
   /// <summary>Removes the selected components (never the form) with their children, as one undo step.</summary>

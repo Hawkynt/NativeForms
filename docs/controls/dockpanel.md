@@ -107,7 +107,8 @@ pin (auto-hide) the active pane.
 and the floating windows' bounds — to a compact, reflection-free string;
 `LoadLayout(layout, key => content)` restores it, resolving each pane by its key (`PersistId`, else
 `Name`), and gives each docked pane the edge its group sits on. A key the resolver cannot map is skipped and a malformed token collapses to nothing, so an
-older or partial layout still loads.
+older or partial layout still loads. A pane the panel owns that the layout does not place — it was
+hidden when the layout was saved — is hidden after the load, and `Show()` returns it to its last place.
 
 ```csharp
 var saved = dock.SaveLayout();          // "NFDOCK1|S(V,250,G(0,0,tool.solution),G(1,0,doc.program))|A(L:tool.box)|F()"
@@ -161,7 +162,8 @@ WinForms ships no docking manager — this mirrors the widely used *DockPanel Su
 Docked-pane *edges* are not stored in the layout string (the tree geometry is); `LoadLayout` derives
 them from the tree instead — the group reached by walking toward an edge at every split along its axis
 and toward the document well at every split across it is that edge's group — so `DockToEdge` after a
-load joins it. Auto-hide edges are stored.
+load joins it. A group split off an edge group (a Properties pane under the Outline) takes the side of
+the document well it lies on, decided at the split that separates the two. Auto-hide edges are stored.
 
 ## Memory & paint
 

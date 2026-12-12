@@ -6,12 +6,13 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms.Designer;
 
 /// <summary>
-/// The designer's main window: a menu, the toolbox on the left, the design surface (with its component
-/// tray) in the middle, and the outline over the property and events grid on the right. It edits one
-/// <see cref="DesignerSession"/> at a time and asks through <see cref="IDesignerPrompts"/> before it
-/// loses unsaved changes.
+/// The designer's main window, built from the toolkit's own shell controls: a <see cref="Ribbon"/> with a
+/// backstage, and a hamburger menu for narrow windows; a <see cref="DockPanel"/> holding the toolbox, the
+/// outline, the property and events grid and the rule findings around the design surface; and a status
+/// bar. It edits one <see cref="DesignerSession"/> at a time and asks through
+/// <see cref="IDesignerPrompts"/> before it loses unsaved changes.
 /// </summary>
-internal sealed class DesignerWindow : Form {
+internal sealed partial class DesignerWindow : Form {
   /// <summary>The application name, as the title shows it.</summary>
   public const string AppName = "NativeForms Designer";
 
@@ -29,29 +30,19 @@ internal sealed class DesignerWindow : Form {
   private readonly bool _loadProjectCatalogs;
   private readonly Dictionary<string, DesignerCatalog> _projectCatalogs = new(StringComparer.Ordinal);
   private readonly ToolStripStatusLabel _status = new() { Spring = true };
+  private readonly ToolStripStatusLabel _selectionInfo = new();
   private readonly ToolStripStatusLabel _findings = new();
   private readonly ToolStripMenuItem _rules = new("&Rules");
-  private readonly ToolStripMenuItem _save = new("&Save") { ShortcutKeys = Keys.Control | Keys.S };
-  private readonly ToolStripMenuItem _saveAs = new("Save &As...");
-  // Undo, redo and delete are the surface's own keys while it has the focus; as menu shortcuts they would
-  // also fire inside the property grid's editors.
-  private readonly ToolStripMenuItem _undo = new("&Undo") { ShortcutKeyDisplayString = "Ctrl+Z" };
-  private readonly ToolStripMenuItem _redo = new("&Redo") { ShortcutKeyDisplayString = "Ctrl+Y" };
-  private readonly ToolStripMenuItem _delete = new("&Delete") { ShortcutKeyDisplayString = "Del" };
   private readonly Timer _watch = new() { Interval = WatchInterval };
   private readonly string? _settingsPath;
-  private readonly ToolStripMenuItem _themeMenu = new("&Theme");
-  private readonly ToolStripMenuItem _accentMenu = new("&Accent");
-  private readonly ToolStripMenuItem _previewMenu = new("Form &preview");
-  private readonly ToolStripMenuItem _serveMcp = new("Serve over &MCP") { CheckOnClick = false };
-  private readonly ToolStripMenuItem _copyMcpToken = new("Copy MCP &token") { Enabled = false };
+  private DesignInspector? _inspector;
   private bool _checking;
 
   /// <summary>Builds the window with an empty workspace.</summary>
   /// <param name="prompts">How the window asks the user.</param>
   /// <param name="catalog">The toolkit's catalog (plus any fixed third-party ones).</param>
   /// <param name="loadProjectCatalogs">Whether opening a form also loads the controls of its project and the libraries it references into the toolbox (<see cref="ProjectCatalog"/>).</param>
-  /// <param name="settings">The user's settings (theme, accent, form preview); the defaults when <see langword="null"/>.</param>
+  /// <param name="settings">The user's settings (theme, accent, form preview, layout, recent forms); the defaults when <see langword="null"/>.</param>
   /// <param name="settingsPath">Where a changed setting is saved; nowhere when <see langword="null"/>.</param>
   /// <param name="desktop">Reads the desktop's theme; <see cref="Application.SystemTheme"/> by default.</param>
   public DesignerWindow(IDesignerPrompts prompts, DesignerCatalog catalog, bool loadProjectCatalogs = true, DesignerSettings? settings = null, string? settingsPath = null, Func<ITheme>? desktop = null) {
@@ -66,45 +57,43 @@ internal sealed class DesignerWindow : Form {
 
     _baseCatalog = catalog;
     _loadProjectCatalogs = loadProjectCatalogs;
+    if (this.Appearance.Settings.Recent is { } recent)
+      _recent.Load(new StringReader(recent));
+
     this.Toolbox = this.NewToolbox(catalog);
     _toolboxHost.Controls.Add(this.Toolbox);
-
-    var side = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 240 };
-    side.Panel1.Controls.Add(_outlineHost);
-    side.Panel2.Controls.Add(_inspectorHost);
-
-    var right = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel2, SplitterDistance = 640 };
-    right.Panel1.Controls.Add(_surfaceHost);
-    right.Panel2.Controls.Add(side);
-
-    var main = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterDistance = 200 };
-    main.Panel1.Controls.Add(_toolboxHost);
-    main.Panel2.Controls.Add(right);
+    this.Mcp = new(this);
+    this.BuildShell();
 
     var status = new StatusStrip { Dock = DockStyle.Bottom };
     status.Items.Add(_status);
+    status.Items.Add(_selectionInfo);
     status.Items.Add(_findings);
 
-    this.Controls.Add(main);
+    this.Controls.Add(_dock);
     this.Controls.Add(status);
-    this.Controls.Add(this.BuildMenu());
+    this.Controls.Add(_ribbon);
+    this.RestoreLayout();
+    this.Resize += (_, _) => this.FitRibbonToWidth();
 
     _watch.Tick += (_, _) => this.CheckExternalChanges();
     this.Load += (_, _) => {
       _watch.Start();
       this.ApplyAppearance();
+      this.FitRibbonToWidth();
       Application.SystemThemeChanged += this.OnSystemThemeChanged;
     };
     this.FormClosing += (_, e) => {
       if (!this.ConfirmDiscard())
         e.Cancel = true;
     };
-    this.Mcp = new(this);
     this.FormClosed += (_, _) => {
       _ = this.Mcp.StopAsync();
       _watch.Stop();
       Application.SystemThemeChanged -= this.OnSystemThemeChanged;
+      this.SaveLayout();
     };
+    this.ShowFindings();
     this.UpdateState();
   }
 
@@ -132,11 +121,11 @@ internal sealed class DesignerWindow : Form {
   /// <summary>The status line.</summary>
   public string StatusText => _status.Text;
 
-  /// <summary>The in-app MCP server (Tools &gt; Serve over MCP).</summary>
+  /// <summary>The in-app MCP server (the Tools tab's Serve over MCP).</summary>
   public DesignerMcpService Mcp { get; }
 
-  /// <summary>Tools &gt; Serve over MCP: checked while the open form is served.</summary>
-  public ToolStripMenuItem ServeMcpMenu => _serveMcp;
+  /// <summary>The hamburger menu's Tools &gt; Serve over MCP: checked while the open form is served.</summary>
+  public ToolStripMenuItem ServeMcpMenu => (ToolStripMenuItem)this.Command("tools.serveMcp").Views.Last();
 
   /// <summary>
   /// Starts or stops serving the open form to MCP clients. Starting copies the session token to the clipboard and
@@ -153,8 +142,12 @@ internal sealed class DesignerWindow : Form {
       _status.Text = $"Serving over MCP at {http.Endpoint}" + (copied ? "; the token is on the clipboard." : ".");
     }
 
-    _serveMcp.Checked = this.Mcp.IsServing;
-    _copyMcpToken.Enabled = this.Mcp.IsServing;
+    this.UpdateState();
+  }
+
+  private void CopyMcpToken() {
+    if (this.Mcp.Http is { } http && TryCopy(http.Token))
+      _status.Text = "The MCP token is on the clipboard.";
   }
 
   private static bool TryCopy(string text) {
@@ -166,10 +159,13 @@ internal sealed class DesignerWindow : Form {
     }
   }
 
+  /// <summary>The selection's name and bounds in the status bar (<c>okButton  12, 8  75 × 23</c>), empty without one.</summary>
+  public string SelectionText => _selectionInfo.Text;
+
   /// <summary>The rule findings' summary in the status bar (<c>1 warning, 2 suggestions</c>), empty when there are none.</summary>
   public string FindingsText => _findings.Text;
 
-  /// <summary>The <c>Rules</c> menu: one item per finding (selecting it selects the component), with its fixes as sub-items.</summary>
+  /// <summary>The hamburger menu's <c>Rules</c> menu: one item per finding (selecting it selects the component), with its fixes as sub-items.</summary>
   public ToolStripMenuItem RulesMenu => _rules;
 
   /// <summary>The designer rules over the open document, with the severities of its <c>.editorconfig</c>; <see langword="null"/> without a document.</summary>
@@ -190,14 +186,14 @@ internal sealed class DesignerWindow : Form {
   /// <summary>The theme settings and their effect (<see cref="Application.Theme"/>, the form preview).</summary>
   public DesignerAppearance Appearance { get; }
 
-  /// <summary>View &gt; Theme: System, Light, Dark; disabled on a high-contrast desktop.</summary>
-  public ToolStripMenuItem ThemeMenu => _themeMenu;
+  /// <summary>The hamburger menu's View &gt; Theme: System, Light, Dark; disabled on a high-contrast desktop.</summary>
+  public ToolStripMenuItem ThemeMenu { get; private set; } = null!;
 
-  /// <summary>View &gt; Accent: the desktop's, or one of <see cref="DesignerAppearance.Accents"/>.</summary>
-  public ToolStripMenuItem AccentMenu => _accentMenu;
+  /// <summary>The hamburger menu's View &gt; Accent: the desktop's, or one of <see cref="DesignerAppearance.Accents"/>.</summary>
+  public ToolStripMenuItem AccentMenu { get; private set; } = null!;
 
-  /// <summary>View &gt; Form preview: the theme the surface shows the form in.</summary>
-  public ToolStripMenuItem PreviewMenu => _previewMenu;
+  /// <summary>The hamburger menu's View &gt; Form preview: the theme the surface shows the form in.</summary>
+  public ToolStripMenuItem PreviewMenu { get; private set; } = null!;
 
   /// <summary>Switches the designer's theme at once and remembers it.</summary>
   public void SetTheme(DesignerThemeChoice theme) {
@@ -227,63 +223,23 @@ internal sealed class DesignerWindow : Form {
       this.ApplyMenuChecks();
     }
 
+    this.SaveSettings();
+  }
+
+  private void SaveSettings() {
     if (_settingsPath is { } path)
       this.Appearance.Settings.Save(path);
   }
 
   private void OnSystemThemeChanged(object? sender, EventArgs e) => this.ApplyAppearance();
 
-  /// <summary>Puts the settings into effect and updates the View menu's checks.</summary>
+  /// <summary>Puts the settings into effect and updates the theme menus' checks and states.</summary>
   private void ApplyAppearance() {
     this.Appearance.Apply();
     if (this.SurfaceView is { } view)
       view.FormTheme = this.Appearance.FormTheme;
 
-    var highContrast = this.Appearance.IsHighContrast;
-    _themeMenu.Enabled = !highContrast;
-    _accentMenu.Enabled = !highContrast;
-    _themeMenu.ToolTipText = highContrast ? "High contrast is on: the designer uses the desktop's theme." : null;
     this.ApplyMenuChecks();
-  }
-
-  private ToolStripMenuItem BuildViewMenu() {
-    foreach (var (text, choice) in (ReadOnlySpan<(string, DesignerThemeChoice)>)[("&System", DesignerThemeChoice.System), ("&Light", DesignerThemeChoice.Light), ("&Dark", DesignerThemeChoice.Dark)]) {
-      var theme = new ToolStripMenuItem(text) { Tag = choice };
-      theme.Click += (_, _) => this.SetTheme(choice);
-      _themeMenu.DropDownItems.Add(theme);
-      var preview = new ToolStripMenuItem(text) { Tag = choice };
-      preview.Click += (_, _) => this.SetFormPreview(choice);
-      _previewMenu.DropDownItems.Add(preview);
-    }
-
-    var system = new ToolStripMenuItem("&System") { Tag = null };
-    system.Click += (_, _) => this.SetAccent(null);
-    _accentMenu.DropDownItems.Add(system);
-    _accentMenu.DropDownItems.Add(new ToolStripSeparator());
-    foreach (var (name, color) in DesignerAppearance.Accents) {
-      var accent = new ToolStripMenuItem(name) { Tag = color };
-      accent.Click += (_, _) => this.SetAccent(color);
-      _accentMenu.DropDownItems.Add(accent);
-    }
-
-    var view = new ToolStripMenuItem("&View");
-    view.DropDownItems.Add(_themeMenu);
-    view.DropDownItems.Add(_accentMenu);
-    view.DropDownItems.Add(new ToolStripSeparator());
-    view.DropDownItems.Add(_previewMenu);
-    this.ApplyMenuChecks();
-    return view;
-  }
-
-  /// <summary>Sets the View menu's checks without touching <see cref="Application.Theme"/> (the window applies the theme when it loads).</summary>
-  private void ApplyMenuChecks() {
-    var settings = this.Appearance.Settings;
-    foreach (var item in _themeMenu.DropDownItems.OfType<ToolStripMenuItem>())
-      item.Checked = item.Tag is DesignerThemeChoice choice && choice == settings.Theme;
-    foreach (var item in _accentMenu.DropDownItems.OfType<ToolStripMenuItem>())
-      item.Checked = Equals(item.Tag as Color?, settings.Accent);
-    foreach (var item in _previewMenu.DropDownItems.OfType<ToolStripMenuItem>())
-      item.Checked = item.Tag is DesignerThemeChoice choice && choice == settings.FormPreview;
   }
 
   /// <summary>The title the window shows: the document, a <c>*</c> while it has unsaved changes, and the app.</summary>
@@ -483,10 +439,12 @@ internal sealed class DesignerWindow : Form {
     session.StateChanged += this.OnSessionStateChanged;
     var catalogNote = this.UseCatalogOf(session.Paths.Project);
 
-    var surface = new DesignSurface(session.History, this.Catalog);
+    var surface = new DesignSurface(session.History, this.Catalog) { LayoutMode = _layoutMode };
     session.Commands = surface.Commands;
     surface.Commands.CodeStyle = CodeStyle.ForFile(session.Paths.CodeFile);
     var inspector = new DesignInspector(surface);
+    surface.Selection.Changed += (_, _) => this.UpdateState();
+    surface.SceneChanged += (_, _) => this.UpdateState();
     var surfaceView = new DesignSurfaceView(surface) { Dock = DockStyle.Fill, FormTheme = this.Appearance.FormTheme };
     var inspectorView = new DesignInspectorView(inspector) { Dock = DockStyle.Fill };
     var outlineView = new DesignOutlineView(new DesignOutline(surface)) { Dock = DockStyle.Fill };
@@ -504,13 +462,16 @@ internal sealed class DesignerWindow : Form {
     this.SurfaceView = surfaceView;
     this.InspectorView = inspectorView;
     this.OutlineView = outlineView;
+    _inspector = inspector;
+    _documentPane.Title = session.DisplayName;
+    this.Remember(session.Paths.DesignerFile);
 
     _status.Text = (session.Paths.Project is { } project ? "Project: " + project : "No project found") + catalogNote;
     this.ShowFindings();
     this.UpdateState();
   }
 
-  /// <summary>Shows the rule findings: badges on the surface, the count in the status bar and the Rules menu.</summary>
+  /// <summary>Shows the rule findings: badges on the surface, the Errors pane, the count in the status bar and the Rules menu.</summary>
   private void ShowFindings() {
     var findings = this.Rules?.Findings ?? [];
     this.Surface?.ShowFindings(findings);
@@ -523,6 +484,7 @@ internal sealed class DesignerWindow : Form {
         _ => "suggestion",
       })));
     _findings.ToolTipText = string.Join(Environment.NewLine, findings.Select(f => f.ToString()));
+    this.ShowFindingsList(findings);
 
     _rules.DropDownItems.Clear();
     foreach (var finding in findings) {
@@ -583,6 +545,7 @@ internal sealed class DesignerWindow : Form {
       this.Catalog = catalog;
       this.Toolbox = this.NewToolbox(catalog);
       Replace(_toolboxHost, this.Toolbox);
+      this.FillInsertTab();
     }
 
     return note;
@@ -606,60 +569,4 @@ internal sealed class DesignerWindow : Form {
   }
 
   private void OnSessionStateChanged(object? sender, EventArgs e) => this.UpdateState();
-
-  private void UpdateState() {
-    var session = this.Session;
-    this.Text = TitleOf(session);
-    _save.Enabled = session is { IsDirty: true };
-    _undo.Enabled = session is { History.CanUndo: true };
-    _redo.Enabled = session is { History.CanRedo: true };
-    _undo.Text = session?.History.UndoDescription is { } undo ? "&Undo " + undo : "&Undo";
-    _redo.Text = session?.History.RedoDescription is { } redo ? "&Redo " + redo : "&Redo";
-    _delete.Enabled = session is not null;
-    _saveAs.Enabled = session is not null;
-  }
-
-  private MenuStrip BuildMenu() {
-    var create = new ToolStripMenuItem("&New...") { ShortcutKeys = Keys.Control | Keys.N };
-    create.Click += (_, _) => this.NewForm();
-    var open = new ToolStripMenuItem("&Open...") { ShortcutKeys = Keys.Control | Keys.O };
-    open.Click += (_, _) => this.OpenWithPrompt();
-    _save.Click += (_, _) => this.Save();
-    _saveAs.Click += (_, _) => this.SaveAs();
-    var exit = new ToolStripMenuItem("E&xit");
-    exit.Click += (_, _) => this.Close();
-    var file = new ToolStripMenuItem("&File");
-    file.DropDownItems.Add(create);
-    file.DropDownItems.Add(open);
-    file.DropDownItems.Add(_save);
-    file.DropDownItems.Add(_saveAs);
-    file.DropDownItems.Add(new ToolStripSeparator());
-    file.DropDownItems.Add(exit);
-
-    _undo.Click += (_, _) => this.Surface?.Undo();
-    _redo.Click += (_, _) => this.Surface?.Redo();
-    _delete.Click += (_, _) => this.Surface?.DeleteSelection();
-    var edit = new ToolStripMenuItem("&Edit");
-    edit.DropDownItems.Add(_undo);
-    edit.DropDownItems.Add(_redo);
-    edit.DropDownItems.Add(new ToolStripSeparator());
-    edit.DropDownItems.Add(_delete);
-
-    _serveMcp.Click += async (_, _) => await this.ToggleMcpAsync();
-    _copyMcpToken.Click += (_, _) => {
-      if (this.Mcp.Http is { } http && TryCopy(http.Token))
-        _status.Text = "The MCP token is on the clipboard.";
-    };
-    var tools = new ToolStripMenuItem("&Tools");
-    tools.DropDownItems.Add(_serveMcp);
-    tools.DropDownItems.Add(_copyMcpToken);
-
-    var menu = new MenuStrip { Dock = DockStyle.Top };
-    menu.Items.Add(file);
-    menu.Items.Add(edit);
-    menu.Items.Add(this.BuildViewMenu());
-    menu.Items.Add(_rules);
-    menu.Items.Add(tools);
-    return menu;
-  }
 }

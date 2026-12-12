@@ -183,24 +183,27 @@ dotnet new nativeforms-form -n MainForm                  # add --generic T or --
 nativeforms-designer MainForm.cs                         # --project App.csproj names the project
 ```
 
-File > New and Save As write and rename both halves of a form. A form changed on disk while it has
+Its window is built from the toolkit's own shell controls: a ribbon with a backstage (recent forms
+with pins, settings) and a contextual tab for the selected control, docking panes whose layout is
+saved, and a hamburger menu with every command once the window gets narrow
+([the window](docs/designer.md#the-window)). New and Save As write and rename both halves of a form. A form changed on disk while it has
 unsaved edits is merged three ways, and conflicting lines are named before anything is lost. Opened
 inside a project, the toolbox also lists that project's own controls, read from source with Roslyn.
 Every edit is a named command with a JSON schema, a diff preview and one undo step. The same commands
 drive a windowless `DesignSession` for scripts and tool servers, including `form.render` to a PNG
 ([`docs/designer.md`](docs/designer.md#the-command-layer)). Designer rules check accessibility,
 clipping and resource use after every edit. Findings show as badges with one-click fixes, and their
-severities come from `.editorconfig` ([`docs/designer-rules.md`](docs/designer-rules.md)). View
-switches the designer between the desktop's theme, light and dark at run time, and previews the form
+severities come from `.editorconfig` ([`docs/designer-rules.md`](docs/designer-rules.md)). The View
+tab switches the designer between the desktop's theme, light and dark at run time, and previews the form
 in light or dark on its own ([themes](docs/designer.md#themes)).
 
-![The NativeForms Designer: toolbox, design surface, outline and property grid](docs/screenshots/designer-windows.png)
+![The NativeForms Designer: ribbon, toolbox, design surface, outline, property grid and Errors pane](docs/screenshots/designer-gtk.png)
 
 Launch it from Visual Studio ("Open With…" or External Tools), VS Code (a task) or Rider (an External
 Tool): [`docs/designer.md`](docs/designer.md#launching-it-from-your-ide) has the set-up.
 
-**Roadmap.** The designer is to become the toolkit's control showcase, with a modern ribbon-and-docking
-shell, themes and a full code editor. The plan is the epic
+**Roadmap.** The designer is to become the toolkit's control showcase, with a full code editor next to
+its ribbon-and-docking shell and themes. The plan is the epic
 [#177](https://github.com/Hawkynt/NativeForms/issues/177); its sub-epics include showcased controls #280,
 shell and modern UI #281, code editor #282, bindings and dependency graphs #283, UserControls #284,
 responsive layouts #285, accessibility #286, low-resource targets #287 and a WinForms project importer #178.

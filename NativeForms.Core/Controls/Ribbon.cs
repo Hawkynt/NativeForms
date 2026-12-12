@@ -37,7 +37,7 @@ public partial class Ribbon : OwnerDrawnControl {
   /// <summary>Gap between two adjacent groups.</summary>
   private const int _GroupGap = 2;
 
-  /// <summary>Width a group folds down to once it has collapsed into its drop-down button.</summary>
+  /// <summary>Width a group folds down to once it has collapsed into its drop-down button; wider when its caption needs it.</summary>
   private const int _CollapsedGroupWidth = 68;
 
   /// <summary>Edge length of the icon on a large item.</summary>
@@ -116,6 +116,7 @@ public partial class Ribbon : OwnerDrawnControl {
   private int _hotQat = -1;
   private int _hotGroup = -1;
   private int _hotItem = -1;
+  private HoverTip? _tip;
   private int _pressedGroup = -1;
   private int _pressedItem = -1;
 
@@ -500,6 +501,10 @@ public partial class Ribbon : OwnerDrawnControl {
     return Math.Max(content, caption) + (2 * _GroupPadding);
   }
 
+  /// <summary>The width of a group folded into its drop-down button: the button, or the caption under it when that is wider.</summary>
+  private int CollapsedWidth(RibbonGroup group)
+      => Math.Max(_CollapsedGroupWidth, group.CaptionWidth(this.Backend, this.MeasurementFont()) + (2 * _GroupPadding));
+
   /// <summary>The height available to a group's items, above its caption strip, for a group area of
   /// the given height.</summary>
   private int GroupContentHeight(int areaHeight)
@@ -593,17 +598,18 @@ public partial class Ribbon : OwnerDrawnControl {
     // Office folds the rightmost groups first; each one that goes shrinks to the chevron button.
     for (var g = groups.Count - 1; g >= 0 && total > width; --g) {
       var natural = this.GroupWidth(groups[g]);
-      if (natural <= _CollapsedGroupWidth)
+      var collapsed = this.CollapsedWidth(groups[g]);
+      if (natural <= collapsed)
         continue;
 
       groups[g].IsCollapsed = true;
-      total -= natural - _CollapsedGroupWidth;
+      total -= natural - collapsed;
     }
 
     var x = 0;
     for (var g = 0; g < groups.Count; ++g) {
       var group = groups[g];
-      var groupWidth = group.IsCollapsed ? _CollapsedGroupWidth : this.GroupWidth(group);
+      var groupWidth = group.IsCollapsed ? this.CollapsedWidth(group) : this.GroupWidth(group);
       group.Bounds = new(x, top, groupWidth, areaHeight);
       x += groupWidth + _GroupGap;
 
@@ -693,6 +699,8 @@ public partial class Ribbon : OwnerDrawnControl {
   private protected override void OnUnrealized() {
     base.OnUnrealized();
     this.DisposeFieldPopups();
+    _tip?.Dispose();
+    _tip = null;
 
     _flyoutPopup?.Dispose();
     _flyoutPopup = null;
@@ -781,6 +789,7 @@ public partial class Ribbon : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
+    _tip?.Hide();
     this.Focus();
     if (e.Button != MouseButtons.Left)
       return;
@@ -849,14 +858,32 @@ public partial class Ribbon : OwnerDrawnControl {
       return;
 
     var group = selected.Groups[pressedGroup];
-    if (this.HitTestGroup(e.X, e.Y) != pressedGroup || this.HitTestItem(group, e.X, e.Y, this.GroupAreaHeight) != pressedItem)
+    if (this.HitTestGroup(e.X, e.Y) != pressedGroup || this.HitTestItem(group, group.Bounds, group.IsCollapsed, e.X, e.Y, this.GroupAreaHeight, out var itemBounds) != pressedItem)
       return;
 
-    // A grid button opens its Table picker in a popup under the group; everything else clicks.
+    // A grid button opens its Table picker in a popup under the group, a drop-down button its menu
+    // under itself; everything else clicks.
     if (group.Items[pressedItem] is RibbonGridButton gridButton)
       this.OpenGridPicker(gridButton, group);
-    else
+    else if (!this.TryOpenDropDown(group.Items[pressedItem], new Point(itemBounds.X, itemBounds.Bottom)))
       group.Items[pressedItem].PerformClick();
+  }
+
+  /// <summary>
+  /// Opens a <see cref="RibbonButton.DropDownMenu"/> at a client point in place of a click, as a split-less
+  /// drop-down button does; a press while it is open closes it.
+  /// </summary>
+  /// <returns>Whether <paramref name="item"/> has a drop-down menu.</returns>
+  private bool TryOpenDropDown(ToolStripItem item, Point at) {
+    if (item is not RibbonButton { DropDownMenu: { } menu })
+      return false;
+
+    if (menu.IsOpen)
+      menu.Close();
+    else
+      menu.Show(this, at);
+
+    return true;
   }
 
   /// <inheritdoc/>
@@ -878,11 +905,34 @@ public partial class Ribbon : OwnerDrawnControl {
     _hotQat = qat;
     _hotGroup = groupIndex;
     _hotItem = itemIndex;
+    var tip = _tip ??= new HoverTip(this, this.HoveredTipText);
+    tip.Location = e.Location;
+    tip.Arm();
     this.Invalidate();
+  }
+
+  /// <summary>
+  /// The tip of the hovered Quick Access button or group item: its <see cref="ToolStripItem.ToolTipText"/>,
+  /// else, for a Quick Access button (icon only) or a collapsed caption, its text; <see langword="null"/> for none.
+  /// </summary>
+  private string? HoveredTipText() {
+    if (_hotQat >= 0 && _hotQat < this.QuickAccessItems.Count) {
+      var button = this.QuickAccessItems[_hotQat];
+      return button.ToolTipText is { Length: > 0 } tip ? tip : Mnemonics.Strip(button.Text) is { Length: > 0 } text ? text : null;
+    }
+
+    if (_hotGroup >= 0 && _hotItem >= 0 && this.SelectedTab is { } tab && _hotGroup < tab.Groups.Count) {
+      var items = tab.Groups[_hotGroup].Items;
+      if (_hotItem < items.Count && items[_hotItem] is { ToolTipText: { Length: > 0 } itemTip })
+        return itemTip;
+    }
+
+    return null;
   }
 
   /// <inheritdoc/>
   protected override void OnMouseLeave(EventArgs e) {
+    _tip?.Hide();
     if (_hotTab < 0 && _hotQat < 0 && _hotGroup < 0 && _hotItem < 0 && _pressedGroup < 0 && !_hotApplication)
       return;
 
@@ -1115,7 +1165,7 @@ public partial class Ribbon : OwnerDrawnControl {
 
     var item = group.Items[itemIndex];
     this.CloseFlyout();
-    if (item is not RibbonGridButton)
+    if (item is not RibbonGridButton && !this.TryOpenDropDown(item, new Point(itemBounds.X, this.TabStripHeight)))
       item.PerformClick();
   }
 

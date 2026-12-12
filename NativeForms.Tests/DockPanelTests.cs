@@ -331,6 +331,51 @@ internal sealed class DockPanelTests {
     Assert.That(dock.FloatingWindowCount, Is.EqualTo(1));
   }
 
+  [Test]
+  public void A_pane_hidden_when_the_layout_was_saved_is_hidden_after_loading_it_and_shows_where_it_was() {
+    var dock = new DockPanel();
+    var doc = Pane("doc");
+    var errors = Pane("errors");
+    Realize(dock);
+    dock.AddDocument(doc);
+    dock.Add(errors, DockState.Docked, DockEdge.Bottom);
+    errors.DockState = DockState.Hidden;
+    var saved = dock.SaveLayout();
+    errors.Show();
+    Assert.That(errors.DockState, Is.EqualTo(DockState.Docked));
+
+    dock.LoadLayout(saved, key => key == "doc" ? doc : key == "errors" ? errors : null);
+    Assert.That(errors.DockState, Is.EqualTo(DockState.Hidden), "not docked without a group to show it");
+
+    errors.Show();
+    Assert.Multiple(() => {
+      Assert.That(errors.DockState, Is.EqualTo(DockState.Docked));
+      Assert.That(errors.DockEdge, Is.EqualTo(DockEdge.Bottom));
+    });
+  }
+
+  [Test]
+  public void A_loaded_pane_split_off_an_edge_group_takes_that_edge() {
+    var dock = new DockPanel();
+    var doc = Pane("doc");
+    var outline = Pane("outline");
+    var props = Pane("props");
+    Realize(dock);
+    dock.AddDocument(doc);
+    dock.Add(outline, DockState.Docked, DockEdge.Right);
+    dock.DockBeside(props, outline, DockEdge.Bottom);
+    var saved = dock.SaveLayout();
+    dock.DockToEdge(outline, DockEdge.Left);
+    dock.DockToEdge(props, DockEdge.Top);
+
+    dock.LoadLayout(saved, key => key switch { "doc" => doc, "outline" => outline, "props" => props, _ => null });
+
+    Assert.Multiple(() => {
+      Assert.That(outline.DockEdge, Is.EqualTo(DockEdge.Right));
+      Assert.That(props.DockEdge, Is.EqualTo(DockEdge.Right));
+    });
+  }
+
   [TestCase("Data (1)")]
   [TestCase("(start")]
   [TestCase("mid:dle")]

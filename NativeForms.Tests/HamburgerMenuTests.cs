@@ -170,6 +170,36 @@ internal sealed class HamburgerMenuTests {
     });
   }
 
+  [Test]
+  public void A_group_button_with_a_menu_is_a_drop_down_that_opens_on_the_click() {
+    var ribbon = new Ribbon { Bounds = new(0, 0, 500, 120) };
+    var home = new RibbonTab("Home");
+    var group = new RibbonGroup("View");
+    var theme = new RibbonButton("Theme") { DropDownMenu = Menu() };
+    group.Items.Add(theme);
+    home.Groups.Add(group);
+    ribbon.Tabs.Add(home);
+    var backend = new HeadlessBackend();
+    var form = new Form { Bounds = new(0, 0, 600, 300) };
+    form.Controls.Add(ribbon);
+    Application.Run(form, backend);
+    var canvas = backend.Created.OfType<HeadlessCanvasPeer>().First(c => c.Bounds == ribbon.Bounds);
+    var clicks = 0;
+    theme.Click += (_, _) => ++clicks;
+    canvas.RaisePaint();
+
+    canvas.RaiseMouseDown(10, 50);
+    canvas.RaiseMouseUp(10, 50);
+    Assert.Multiple(() => {
+      Assert.That(theme.DropDownMenu!.IsOpen, Is.True);
+      Assert.That(clicks, Is.Zero, "the menu replaces Click");
+    });
+
+    canvas.RaiseMouseDown(10, 50);
+    canvas.RaiseMouseUp(10, 50);
+    Assert.That(theme.DropDownMenu!.IsOpen, Is.False, "a second click closes it");
+  }
+
   // ---- NavigationView overlay modes -------------------------------------------------------------
 
   private (NavigationView Nav, Panel Content, HeadlessBackend Backend, Form Form) CreateNav(NavigationViewPaneDisplayMode mode, bool animate = false) {

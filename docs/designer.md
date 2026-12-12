@@ -11,11 +11,13 @@ This page covers the designer (epic #115): [the designer app](#the-designer-app)
 
 ## The designer app
 
-![The NativeForms Designer on Windows: toolbox, design surface with its tray, outline and property grid](screenshots/designer-windows.png)
+![The NativeForms Designer on GTK: the ribbon with the selected button's contextual tab, the toolbox, the design surface, outline, property grid and the Errors pane](screenshots/designer-gtk.png)
 
-`NativeForms.Designer` is a NativeForms application that hosts the parts described below: the
-toolbox on the left, the design surface with its component tray in the middle, and the outline over
-the property and events grid on the right. It ships as the dotnet tool `nativeforms-designer`:
+`NativeForms.Designer` is a NativeForms application that hosts the parts described below, in a
+[shell](#the-window) built from the toolkit's own `Ribbon`, `Backstage` and `DockPanel`: the toolbox on
+the left, the design surface with its component tray in the middle, the outline over the property and
+events grid on the right, and the rule findings along the bottom. It ships as the dotnet tool
+`nativeforms-designer`:
 
 ```sh
 dotnet tool install --global Hawkynt.NativeForms.Designer
@@ -25,7 +27,7 @@ nativeforms-designer MainForm.cs --project App.csproj    # name the project inst
 
 | Argument | Meaning |
 |---|---|
-| `<file>` | Either half of the form. The designer opens `MyForm.Designer.cs` and uses `MyForm.cs` next to it (its name may differ in case). Without a file the window opens empty; **File > Open** opens one. |
+| `<file>` | Either half of the form. The designer opens `MyForm.Designer.cs` and uses `MyForm.cs` next to it (its name may differ in case). Without a file the window opens empty; **Open** (Ctrl+O, or in the File backstage) opens one. |
 | `--project <path>`, `-p`, `--project=<path>` | The project the form belongs to. Without it, the nearest folder upwards with one `.csproj` (or, with several, the one named like its folder) is used. The status line shows it. |
 | `-h`, `--help` | The usage text. |
 
@@ -52,34 +54,74 @@ What the app does with the files:
   the designer asks: reload and lose your changes, or keep them, which the next save writes over the
   file. The question names each conflict (`MyForm.Designer.cs: line 13 here, line 13 on disk`). A
   change that breaks the file is reported once and the document stays as it was.
-- **File > New** (Ctrl+N) asks for a name, a namespace (the project's `RootNamespace` by default) and
+- **New** (Ctrl+N) asks for a name, a namespace (the project's `RootNamespace` by default) and
   a base (`Form` or `UserControl`). It writes both files in the [item template](#the-item-template)'s
   shape and opens them; existing files are never overwritten.
-- **File > Save As** takes either half's new file name, writes both halves there and renames the type
+- **Save As** (Ctrl+Shift+S) takes either half's new file name, writes both halves there and renames the type
   in them: its declarations, constructors and finalizer, its uses inside its own parts, the
   `// MyForm` comment and the `this.Name` value. The old files stay; the window switches to the new
   ones. An existing target is refused.
 - **A user control** whose `: UserControl` lives in `MyControl.cs` is designed as a user control.
-- **Edit** has Undo, Redo and Delete. They are also the surface's own Ctrl+Z, Ctrl+Y and Del while it
-  has the focus. As menu shortcuts they would fire inside the property grid's editors too.
+- **Undo, Redo and Delete** are on the Home tab. They are also the surface's own Ctrl+Z, Ctrl+Y and Del
+  while it has the focus. As ribbon shortcuts they would fire inside the property grid's editors too.
 - **The toolbox** lists the catalog's toolbox types by category, each with its [icon](#icons). Drag an item onto the surface, or
-  double-click it (or press Enter) to add it to the selected container, else to the form.
+  double-click it (or press Enter) to add it to the selected container, else to the form. The Insert tab
+  does the same with one click.
 - **The project's own controls** join the toolbox when a form opens inside a project. See
   [the project's catalog](#the-projects-own-controls).
 - Double-clicking a component creates or finds its default event handler in `MyForm.cs`. The status
   line names it, and it is written on save.
-- **View** switches the [theme](#themes), the accent colour and the form preview.
+- **The View tab** switches the [theme](#themes), the accent colour and the form preview.
+
+### The window
+
+The window shows the toolkit's shell controls at work.
+
+**The ribbon.** Every command is one `ShellCommand`: the ribbon, the hamburger menu and the backstage
+show it with the same text, icon, state and shortcut, and its tooltip names the shortcut.
+
+| Tab | Groups |
+|---|---|
+| Home | Edit (Undo, Redo, Delete), Align (lefts, centers, rights, tops, middles, bottoms on the primary selection), Size (same width, height, size) |
+| Insert | The toolbox's categories, a button per control; a category of more than 15 controls splits into alphabetical groups (`Controls A–D`), which fold into drop-down buttons when the window is too narrow for them |
+| Layout | Snap (snap lines, snap to grid, none), Dock (none, top, bottom, left, right, fill) |
+| Code | The selected component's default event handler |
+| View | Panes (Toolbox, Outline, Properties, Errors), Reset layout, Theme, Accent, Form preview |
+| Tools | MCP: [serve the open form over MCP](#the-mcp-server), copy the token |
+| *Type* | A contextual tab named after the selected control's type: Dock, its default handler, Delete |
+
+The Quick Access Toolbar holds Save, Undo and Redo. **File** (Alt+F) opens the backstage: New, Open,
+Save, Save As, **Recent** (the last twelve forms, plus pinned ones, with Open, Pin and Remove),
+**Settings** (theme, accent, form preview), **About** and Exit.
+
+**Narrow windows.** Below 640 px the ribbon minimizes to its tab strip (a tab click still drops its
+groups) and a hamburger button joins the Quick Access Toolbar. Its menu has every command: File with
+Recent, a menu per tab, and Rules. A wider window gets the ribbon back as it was.
+
+**Panes.** A `DockPanel` holds the Toolbox (left), the Outline over the Properties (right), the Errors
+(bottom) and the design surface in the document well. Drag a pane by its caption or tab to dock it
+elsewhere, float it, or pin it to an edge. Closing a pane hides it; its View button brings it back where
+it was. The arrangement is saved with the settings when the window closes and restored on the next
+start; **Reset layout** puts the panes back and forgets the saved one. The Errors pane lists the
+[rule findings](#the-rule-engine); activating a row selects its component.
+
+**Shortcuts.** Ctrl+N new, Ctrl+O open, Ctrl+S save, Ctrl+Shift+S save as, F4 properties, Ctrl+Alt+X
+toolbox, Alt+F the backstage.
+
+**The status bar** shows the last message, the selection's name, location and size, and the findings
+count.
 
 ### Themes
 
-The designer shows off `Application.Theme`. **View > Theme** offers three choices:
+The designer shows off `Application.Theme`. **Theme** on the View tab (or **File > Settings**) offers
+three choices:
 
 - **System** (the default) follows the desktop's light or dark setting as it changes.
 - **Light** and **Dark** pick one theme explicitly.
 
 The switch takes effect at once: every pane repaints, and native widgets take the new colours. The
 designer's own light and dark themes use a current palette and rounded buttons. They take the
-desktop's fonts and metrics, so they fit the platform. **View > Accent** keeps the desktop's accent
+desktop's fonts and metrics, so they fit the platform. **Accent** keeps the desktop's accent
 colour or picks one of six (Blue, Teal, Green, Purple, Orange, Red). Selection colours derive from the
 accent, with text that keeps at least 4.5:1 contrast.
 
@@ -87,11 +129,11 @@ On a high-contrast desktop the designer uses the desktop's own theme, and Theme 
 disabled. The designer follows a change to or from high contrast at run time.
 
 The design surface keeps showing the form in the theme the app will run in: the desktop's, whatever
-theme the designer chrome uses. **View > Form preview** switches only the form between System, the
+theme the designer chrome uses. **Form preview** switches only the form between System, the
 toolkit's Light (`DefaultTheme`) and Dark (`DarkTheme`). It does this with `Control.ThemeOverride` on
 the form, so the toolbox, the grids and the menus keep their theme.
 
-The choices are saved in `settings.json` under the user's application-data folder
+The choices, the pane layout and the recent forms are saved in `settings.json` under the user's application-data folder
 (`NativeForms/Designer`). The environment variable `NATIVEFORMS_DESIGNER_SETTINGS` points the designer
 at another file. A missing or unreadable file means System, the desktop's accent and System.
 
@@ -843,7 +885,7 @@ own stubs then do (see the events tab above).
 ## The command layer
 
 Every designer operation is a named command with a JSON schema for its arguments and its result. The
-surface, the property grid, the events tab, the outline, save and the Edit menu all run their edits
+surface, the property grid, the events tab, the outline, save and the ribbon all run their edits
 through it, and so can menus, tool servers and scripts. That gives one code path per operation, and
 every change can be undone and previewed whoever made it.
 
@@ -896,7 +938,7 @@ The built-in commands:
 | `breakpoint.remove` | Removes a breakpoint and its overrides. | automation |
 | `breakpoint.activate` | Chooses the breakpoint being designed (empty: the base values); changes no file. | automation |
 | `code.relocate` | Moves what is not UI initialization into the code-behind. Result: `moved`, `summary`. | Save, Save As |
-| `history.undo`, `history.redo` | One step back or forward, in both files; the preview shows the diff. | Edit menu, Ctrl+Z / Ctrl+Y |
+| `history.undo`, `history.redo` | One step back or forward, in both files; the preview shows the diff. | Home tab, Quick Access Toolbar, Ctrl+Z / Ctrl+Y |
 | `form.render` | Renders the form's client area with its controls to a PNG, at `scale` 0.25 to 4, into `file` or as base64 `png`. Changes nothing. | automation |
 
 `form.render` draws the scene onto an off-screen bitmap. Each owner-drawn control paints itself
@@ -935,8 +977,9 @@ children of a changed component: a clipping check re-runs for the children when 
 resized. `CheckCount` counts the single checks.
 
 A rule turned off in `.editorconfig` (`none`) does not run. In the designer app, findings show as a
-badge on the component's top-right corner, coloured by severity, and as a count in the status bar.
-The **Rules** menu lists them, with *Select* and each fix as sub-items. The rules, their ids and the
+badge on the component's top-right corner, coloured by severity, as rows in the Errors pane and as a
+count in the status bar. The hamburger menu's **Rules** menu lists them, with *Select* and each fix as
+sub-items. The rules, their ids and the
 `.editorconfig` keys are listed in [designer-rules.md](designer-rules.md).
 
 ## Data bindings
@@ -1506,7 +1549,7 @@ nativeforms-designer mcp --http 8765 MainForm.cs        # loopback HTTP; prints 
 - **Headless** (`mcp`). No window and no backend. Every change is saved at once, so the files on disk always
   show the last call. In stdio mode, standard output carries only the protocol, and messages go to standard
   error.
-- **In the app.** *Tools > Serve over MCP* serves the open form at `http://127.0.0.1:8765/mcp` and copies the
+- **In the app.** *Serve over MCP* on the Tools tab serves the open form at `http://127.0.0.1:8765/mcp` and copies the
   token to the clipboard. Commands run on the UI thread, and every change goes through the approval gate:
   it waits in an approval window with its diff, and the activity log records `MCP: <client>` as its origin.
   These changes are not saved for you; they are undo steps like your own.
@@ -1583,6 +1626,12 @@ binds the organize and format commands to its menu and keys, loads the workspace
 rename needs, and applies a code-view rename's other files and file renames. Changes to an `.editorconfig` after the
 ad-hoc workspace loaded are not picked up. Static
 symbols are not drawn bold, because `CodeToken` carries a colour and no font style.
+
+The shell (#202) has no code view switch (F7) and no code or resource documents yet (#204), no zoom or
+caret position in the status bar (#203, #204), no Order group (z-order needs a reorder edit in the code
+model), no clipboard commands, no import of a WinForms project or resources on the Tools tab, no Bindings,
+Find results or Graphs panes, and no anchor editing on the Layout tab. The Insert tab's groups are
+ribbon buttons; the ribbon has no scrolling gallery control.
 
 The surface shows a control whose file sets no `Size` and whose type has no default size (a hand-written
 `Button`, a `CheckBox`) as 0×0; files the designer writes always set it.

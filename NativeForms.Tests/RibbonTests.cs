@@ -353,6 +353,26 @@ internal sealed class RibbonTests {
   }
 
   [Test]
+  public void A_collapsed_group_keeps_room_for_a_caption_wider_than_its_button() {
+    var ribbon = new Ribbon { Bounds = new(0, 0, 600, 120) };
+    var home = new RibbonTab("Home");
+    var first = new RibbonGroup("Clipboard");
+    first.Items.Add(new RibbonButton("Paste"));
+    var wide = new RibbonGroup("Controls A to K"); // 15 chars at 7 px: wider than the 68 px button
+    wide.Items.AddRange(Enumerable.Range(0, 12).Select(i => (ToolStripItem)new RibbonButton("Item " + i, RibbonItemSize.Small)).ToArray());
+    home.Groups.AddRange(first, wide);
+    ribbon.Tabs.Add(home);
+    Realize(ribbon, out _);
+
+    ribbon.Width = 200;
+
+    Assert.Multiple(() => {
+      Assert.That(wide.IsCollapsed, Is.True);
+      Assert.That(wide.Bounds.Width, Is.EqualTo((15 * 7) + (2 * 4)), "the caption plus the group padding");
+    });
+  }
+
+  [Test]
   public void Widening_the_ribbon_again_unfolds_the_collapsed_group() {
     var ribbon = HomeAndInsert(out _, out var font, out _);
     Realize(ribbon, out _);
@@ -1053,5 +1073,63 @@ internal sealed class RibbonTests {
       Assert.That(tab.Groups, Has.Count.EqualTo(1));
       Assert.That(group.Owner, Is.Null);
     });
+  }
+
+  // --- Hover tips -------------------------------------------------------------------------------
+
+  private static HeadlessPopupPeer TipOf(HeadlessBackend backend)
+    => backend.Created.OfType<HeadlessPopupPeer>().Single();
+
+  [Test]
+  public void A_quick_access_button_shows_its_tip_after_the_hover_delay() {
+    var ribbon = new Ribbon { Bounds = new(0, 0, 600, 120) };
+    ribbon.Tabs.Add(new RibbonTab("Home"));
+    ribbon.QuickAccessItems.AddRange(new RibbonButton("Save") { ToolTipText = "Save (Ctrl+S)" }, new RibbonButton("&Undo"));
+    var canvas = Realize(ribbon, out var backend);
+    canvas.RaisePaint();
+
+    canvas.RaiseMouseMove(567, _TabStrip / 2);
+    var timer = backend.Timers.Single();
+    Assert.That(timer.StartedIntervals, Is.EqualTo(new[] { 500 }));
+    timer.FireTick();
+    Assert.That(TipOf(backend).RaisePaint().DrewText("Save (Ctrl+S)"), Is.True);
+
+    canvas.RaiseMouseMove(589, _TabStrip / 2);
+    Assert.That(TipOf(backend).IsShown, Is.False, "the previous tip goes with the hover");
+    backend.Timers.Single().FireTick();
+    Assert.That(TipOf(backend).RaisePaint().DrewText("Undo"), Is.True, "an icon-only button without a tip shows its caption");
+  }
+
+  [Test]
+  public void A_group_items_tip_hides_when_the_pointer_leaves_or_presses() {
+    var ribbon = HomeAndInsert(out var clipboard, out _, out _);
+    clipboard.Items[0].ToolTipText = "Paste from the clipboard";
+    var canvas = Realize(ribbon, out var backend);
+    canvas.RaisePaint();
+
+    canvas.RaiseMouseMove(10, _GroupTop + 20);
+    backend.Timers.Single().FireTick();
+    var tip = TipOf(backend);
+    Assert.That(tip.RaisePaint().DrewText("Paste from the clipboard"), Is.True);
+
+    canvas.RaiseMouseLeave();
+    Assert.That(tip.IsShown, Is.False, "leaving hides the tip");
+
+    canvas.RaiseMouseMove(10, _GroupTop + 20);
+    backend.Timers.Single().FireTick();
+    Assert.That(tip.IsShown, Is.True);
+    canvas.RaiseMouseDown(10, _GroupTop + 20);
+    Assert.That(tip.IsShown, Is.False, "a press hides the tip");
+  }
+
+  [Test]
+  public void A_group_item_without_tip_text_never_arms_the_delay() {
+    var ribbon = HomeAndInsert(out _, out _, out _);
+    var canvas = Realize(ribbon, out var backend);
+    canvas.RaisePaint();
+
+    canvas.RaiseMouseMove(10, _GroupTop + 20);
+
+    Assert.That(backend.Timers.Where(t => t.StartedIntervals.Contains(500)), Is.Empty);
   }
 }

@@ -884,6 +884,12 @@ public partial class DockPanel : OwnerDrawnControl {
     _autoHide?.Clear();
     _flyout = null;
     _active = null;
+
+    // A pane the layout does not place (it was hidden when the layout was saved) ends up hidden, not in
+    // a state no group backs; Show brings it back to where it last was.
+    if (_contents is not null)
+      foreach (var content in _contents)
+        content.SetStateInternal(DockState.Hidden);
   }
 
   /// <summary>The floating panes and their window bounds, for the serializer.</summary>
@@ -933,6 +939,31 @@ public partial class DockPanel : OwnerDrawnControl {
       if (this.FindEdgeGroup(edge) is { } group)
         for (var i = 0; i < group.Contents.Count; ++i)
           group.Contents[i].SetEdgeInternal(edge);
+
+    // A tool group split off an edge group (the properties under the outline) borders no edge on its
+    // own; it sits on the side of the document well that the split separating the two puts it.
+    if (_documentGroup is { } documents)
+      WalkGroups(root, group => {
+        if (!group.IsDocument && SideOfDocuments(root, group, documents) is { } side)
+          for (var i = 0; i < group.Contents.Count; ++i)
+            group.Contents[i].SetEdgeInternal(side);
+      });
+  }
+
+  /// <summary>The side of <paramref name="documents"/> that <paramref name="group"/> lies on, decided at the
+  /// split that separates them; <see langword="null"/> when no split does.</summary>
+  private static DockEdge? SideOfDocuments(DockNode? node, DockTabGroupNode group, DockTabGroupNode documents) {
+    while (node is DockSplitNode split) {
+      var groupFirst = ContainsNode(split.First, group);
+      if (groupFirst != ContainsNode(split.First, documents))
+        return split.Orientation == Orientation.Vertical
+            ? groupFirst ? DockEdge.Left : DockEdge.Right
+            : groupFirst ? DockEdge.Top : DockEdge.Bottom;
+
+      node = groupFirst ? split.First : split.Second;
+    }
+
+    return null;
   }
 
   /// <summary>Adds a pane to the auto-hide strip during a load.</summary>

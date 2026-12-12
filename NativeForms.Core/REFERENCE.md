@@ -4767,7 +4767,7 @@ Inherits `RibbonItem`.
 | `RibbonButton` | `RibbonButton()` | Creates an empty ribbon button. |
 | `RibbonButton` | `RibbonButton(string text)` | Creates a large ribbon button with the given caption. |
 | `RibbonButton` | `RibbonButton(string text, RibbonItemSize size)` | Creates a ribbon button with the given caption and size. |
-| `DropDownMenu` | `ContextMenuStrip DropDownMenu { get; set; }` | A menu the button drops on the press instead of raising `Click`. In the Quick Access Toolbar this makes the hamburger menu of `MenuButton`: without an image the button shows the three-bar glyph, the menu opens below it on the press and stays open on the release. |
+| `DropDownMenu` | `ContextMenuStrip DropDownMenu { get; set; }` | A menu the button drops on the press instead of raising `Click`. In the Quick Access Toolbar this makes the hamburger menu of `MenuButton`: without an image the button shows the three-bar glyph, the menu opens below it on the press and stays open on the release. In a group it is a drop-down button: the click opens the menu under the button (under the tab strip when the group sits in a flyout). |
 
 #### `RibbonComboBox`
 

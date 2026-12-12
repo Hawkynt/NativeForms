@@ -502,7 +502,10 @@ strategy (may differ per platform; note exceptions inline).
       Closing a float window hides its pane instead of moving it into the document well, and
       `DockContent.Show()` returns a hidden pane to the place it was docked before (#60).
       `DockToEdge` joins the group already on that edge, also after `LoadLayout` (which derives each
-      docked pane's edge from the tree), and `DockBeside`/`DockAsTab` dock relative to another pane (#61).
+      docked pane's edge from the tree, a pane split off an edge group included: it takes the side of the
+      document well it lies on, #202), and `DockBeside`/`DockAsTab` dock relative to another pane (#61).
+      A pane the loaded layout leaves out (hidden when it was saved) is hidden after the load, and
+      `Show()` returns it to its last place (#202).
       A float window dragged by its caption over the panel raises the guides and docks when released on
       a button; anywhere else it only moves (Win32 and GTK on X11, through `Form.ResizeBegin`/`ResizeEnd`;
       the macOS wiring is not yet run on a Mac) (#59, #162). A caption or tab carried outside the panel
@@ -889,6 +892,12 @@ strategy (may differ per platform; note exceptions inline).
         through one shared `GridPickerCore`
   - [x] Quick Access Toolbar (`QuickAccessItems`): icon-only `RibbonButton` commands painted at the
         right of the tab strip, hover-highlit, hit-tested ahead of the tabs, reachable from any tab
+  - [x] Hover tips (#202): a Quick Access button shows its `ToolTipText` (else its caption) and a group
+        item its `ToolTipText` after the tooltip delay; leaving or pressing hides it
+  - [x] A group `RibbonButton` with a `DropDownMenu` is a drop-down button (#202): the click opens the
+        menu under it (under the tab strip from a flyout), a second click closes it
+  - [x] A collapsed group is as wide as its caption needs (#202), so the caption under the drop-down
+        button is never clipped; a group no wider expanded than collapsed does not collapse
   - [x] Contextual tab groups (`ContextualTabGroups`): a colour-coded family (`Text` + `Color`) whose
         tabs show only while the group's `Visible` is set — filtered out of the strip paint, hit-test
         and keyboard nav otherwise, and marked in the group colour while shown; hiding the group that
@@ -2332,6 +2341,25 @@ constructors work. The details are in [`designer.md`](designer.md).
       turns them off and the desktop's theme paints; View > Form preview (System, Light, Dark) themes only
       the design surface through `Control.ThemeOverride`, System being the desktop's theme the app will
       run in; the choices persist in the designer's `settings.json`.
+- [x] Shell from the toolkit's own controls (#202): a `Ribbon` (Home: Edit, Align, Size; Insert: the
+      toolbox categories as button groups of at most 15; Layout: snap mode, Dock; Code: default handler;
+      View: panes, Reset layout, theme, accent, form preview; Tools: serve over MCP, copy the MCP token;
+      a contextual tab named after the selected
+      control's type), the Quick Access Toolbar (Save, Undo, Redo) and a `Backstage` (New, Open, Save,
+      Save As, Recent with pins, Settings, About, Exit). Every command is one `ShellCommand` that the
+      ribbon, the hamburger menu and the backstage show, with its state, icon and shortcut in each.
+- [x] `DockPanel` panes: Toolbox left, Outline over Properties right, Errors (the rule findings) bottom,
+      the design surface in the document well; closing a pane hides it and its View command brings it
+      back; the layout is saved with the settings and restored on start; Reset layout.
+- [x] Narrow windows: below 640 px the ribbon minimizes and a hamburger button on the Quick Access
+      Toolbar opens a menu of every command; a wide window gets the ribbon back as it was.
+- [x] Status bar: status, the selection's name and bounds, the findings count. Shortcuts: Ctrl+N, Ctrl+O,
+      Ctrl+S, Ctrl+Shift+S, F4 (properties), Ctrl+Alt+X (toolbox), Alt+F (backstage); every tooltip
+      shows its command's shortcut.
+- [ ] Code view switch (F7) and code files as documents (#204); zoom and caret position in the status
+      bar (#203, #204); Order (z-order commands need a reorder edit in the code model); clipboard
+      commands; import a WinForms project and resources on the Tools tab; Bindings, Find results and Graphs
+      panes; anchor editing on the Layout tab; rulers and grid (#203).
 
 ### 17.6 Code view language services (`NativeForms.Design/CodeIntel`, epic #282)
 
@@ -2417,7 +2445,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `docs/designer-rules.md`.
 - [x] Findings as badges on the surface (`DesignSurface.Badges`), a count in the status bar and a Rules
       menu with Select and the fixes; `DesignSession.Rules` for windowless hosts.
-- [ ] Findings in the Errors pane (source "Designer") with the shell redesign (#202).
+- [x] Findings in the Errors pane with the shell redesign (#202): severity, rule, component, message;
+      activating a row selects the component.
 
 ### 17.9 Resources and localization (`NativeForms.Design`, epic #179)
 
