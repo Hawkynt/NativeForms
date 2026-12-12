@@ -70,7 +70,7 @@ internal sealed class DesignLocalizationTests {
       Assert.That(neutral.FindMetadata("$this.Localizable")!.Value, Is.EqualTo("True"));
       Assert.That(neutral.Entries, Is.Empty, "neutral values stay in code");
       Assert.That(code, Does.Contain("this.button1.Text = \"Save\";"));
-      Assert.That(code, Does.Contain("        this.Text = \"Main\";\n        this.ApplyCultureResources();\n        this.ResumeLayout(false);"));
+      Assert.That(code.ReplaceLineEndings("\n"), Does.Contain("        this.Text = \"Main\";\n        this.ApplyCultureResources();\n        this.ResumeLayout(false);"));
       Assert.That(localization.Document.AppliesCultureResources, Is.True);
       Assert.That(DesignDocument.Parse(code).Statements.Single(s => s.Kind == DesignStatementKind.CultureResources).Target, Is.EqualTo(DesignDocument.RootName));
     });
@@ -230,7 +230,7 @@ internal sealed class DesignLocalizationTests {
 
   [Test]
   public void Given_TheCallOfAParsedFile_Then_ItIsKeptInPlace_AndNewFormValuesGoBeforeIt() {
-    var text = Designer.Replace("        this.ResumeLayout(false);", "        this.ApplyCultureResources();\n        this.ResumeLayout(false);");
+    var text = Designer.ReplaceLineEndings("\n").Replace("        this.ResumeLayout(false);", "        this.ApplyCultureResources();\n        this.ResumeLayout(false);");
     var document = DesignDocument.Parse(text);
 
     document.SetProperty(DesignDocument.RootName, "BackColor", DesignValue.Parse("Color.White"));
