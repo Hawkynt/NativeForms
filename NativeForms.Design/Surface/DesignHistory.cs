@@ -119,19 +119,24 @@ public sealed class DesignHistory {
   /// <param name="description">What the command does, for an undo menu.</param>
   /// <param name="designerText">The new <c>.Designer.cs</c> text; it must read without errors.</param>
   /// <param name="codeBehind">The new code-behind text, or <see langword="null"/> for none.</param>
+  /// <param name="mergeKey">Folds this step into the previous one when that has the same key, as typing in a code view does.</param>
   /// <returns>Whether anything changed.</returns>
   /// <exception cref="ArgumentException">The designer text has errors.</exception>
-  public bool Replace(string description, string designerText, string? codeBehind) {
+  public bool Replace(string description, string designerText, string? codeBehind, string? mergeKey = null) {
     ArgumentNullException.ThrowIfNull(description);
     ArgumentNullException.ThrowIfNull(designerText);
     if (designerText == _text && codeBehind == _codeBehind)
       return false;
 
+    // Only the code-behind changed: the document stays, nothing is parsed again.
+    if (designerText == _text)
+      return this.Commit(description, designerText, codeBehind, mergeKey, null);
+
     var document = this.Read(designerText);
     if (document.HasErrors)
       throw new ArgumentException("The new text has errors: " + document.Diagnostics.First(d => d.IsError), nameof(designerText));
 
-    return this.Commit(description, designerText, codeBehind, null, document);
+    return this.Commit(description, designerText, codeBehind, mergeKey, document);
   }
 
   /// <summary>
