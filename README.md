@@ -186,7 +186,9 @@ nativeforms-designer MainForm.cs                         # --project App.csproj 
 Its window is built from the toolkit's own shell controls: a ribbon with a backstage (recent forms
 with pins, settings) and a contextual tab for the selected control, docking panes whose layout is
 saved, and a hamburger menu with every command once the window gets narrow
-([the window](docs/designer.md#the-window)). New and Save As write and rename both halves of a form. A form changed on disk while it has
+([the window](docs/designer.md#the-window)). The surface has rulers with guides to pull out, grid
+dots, snap lines to edges, text baselines and margins with the distance shown, and zooms from 25% to
+400%. New and Save As write and rename both halves of a form. A form changed on disk while it has
 unsaved edits is merged three ways, and conflicting lines are named before anything is lost. Opened
 inside a project, the toolbox also lists that project's own controls, read from source with Roslyn.
 Every edit is a named command with a JSON schema, a diff preview and one undo step. The same commands
@@ -197,7 +199,7 @@ severities come from `.editorconfig` ([`docs/designer-rules.md`](docs/designer-r
 tab switches the designer between the desktop's theme, light and dark at run time, and previews the form
 in light or dark on its own ([themes](docs/designer.md#themes)).
 
-![The NativeForms Designer: ribbon, toolbox, design surface, outline, property grid and Errors pane](docs/screenshots/designer-gtk.png)
+![The NativeForms Designer: ribbon, toolbox, design surface with rulers, guides and grid, outline, property grid and Errors pane](docs/screenshots/designer-gtk.png)
 
 Launch it from Visual Studio ("Open With…" or External Tools), VS Code (a task) or Rider (an External
 Tool): [`docs/designer.md`](docs/designer.md#launching-it-from-your-ide) has the set-up.

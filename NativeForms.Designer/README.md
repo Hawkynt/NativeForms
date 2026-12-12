@@ -23,6 +23,8 @@ and macOS.
   rule findings, as docking panes in a ribbon shell built from NativeForms controls: a backstage with
   recent forms and settings, a contextual tab for the selected control, a hamburger menu with every
   command when the window is narrow, and a pane layout that is saved.
+- Rulers with guides pulled out of them, grid dots, snap lines to edges, text baselines and margins
+  with the distance shown, and zoom from 25% to 400% (Ctrl+wheel, ribbon, status bar).
 - `MyForm.Designer.cs` is the single source of truth. The designer never compiles or instantiates your
   type, so generic forms and forms with private or parametrized constructors open too.
 - A save changes only what you changed: the rest of the file, its line endings and its byte-order mark
