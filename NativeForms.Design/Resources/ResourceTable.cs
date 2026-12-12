@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Hawkynt.NativeForms.Design;
@@ -424,6 +425,73 @@ public sealed class ResourceTable {
         _removed.Add(culture);
     });
     return true;
+  }
+
+  /// <summary>What a key's value is in a culture (<see langword="null"/> or empty: neutral), falling back to the neutral value.</summary>
+  /// <returns>The description, or <see langword="null"/> when neither has the key.</returns>
+  public ResourceValueInfo? Describe(string key, string? culture = null)
+    => (this.GetEntry(key, culture) ?? this.GetEntry(key)) is { } entry ? ResourceValues.Describe(entry, this.Set.Directory) : null;
+
+  /// <summary>
+  /// Adds files as new keys in one undo step (#229): each key is the file name made an identifier, made
+  /// unique with a number. Linked files become <c>ResXFileRef</c> entries relative to the <c>.resx</c>;
+  /// embedded ones carry their bytes.
+  /// </summary>
+  /// <returns>The new keys, in the order of the files.</returns>
+  /// <exception cref="IOException">An embedded file cannot be read.</exception>
+  public IReadOnlyList<string> AddFiles(IEnumerable<string> files, bool embed) {
+    ArgumentNullException.ThrowIfNull(files);
+    var list = files.ToList();
+    var keys = new List<string>(list.Count);
+    if (list.Count == 0)
+      return keys;
+
+    this.Batch(list.Count == 1 ? "Add " + Path.GetFileName(list[0]) : $"Add {list.Count} files", t => {
+      var taken = t.Keys.ToHashSet(StringComparer.Ordinal);
+      foreach (var file in list) {
+        var key = ResourceValues.KeyFor(file);
+        for (var n = 2; taken.Contains(key); ++n)
+          key = ResourceValues.KeyFor(file) + "_" + n.ToString(CultureInfo.InvariantCulture);
+
+        taken.Add(key);
+        keys.Add(key);
+        t.SetEntry(null, key, ResourceValues.FromFile(key, file, t.Set.Directory, embed));
+      }
+    });
+    return keys;
+  }
+
+  /// <summary>
+  /// Replaces a key's value in a culture (<see langword="null"/> or empty: neutral) with a file, linked or
+  /// embedded; a culture gets its own image this way. The neutral comment stays.
+  /// </summary>
+  /// <exception cref="KeyNotFoundException">The culture is not a column.</exception>
+  /// <exception cref="IOException">An embedded file cannot be read.</exception>
+  public void ReplaceFromFile(string key, string? culture, string file, bool embed) {
+    ArgumentException.ThrowIfNullOrEmpty(key);
+    var comment = string.IsNullOrEmpty(culture) ? this.GetEntry(key)?.Comment : null;
+    this.SetEntry(culture, key, ResourceValues.FromFile(key, file, this.Set.Directory, embed, comment));
+  }
+
+  /// <summary>Points a linked value at another file (a moved or renamed one).</summary>
+  /// <exception cref="InvalidOperationException">The value is not a linked file.</exception>
+  public void Relink(string key, string? culture, string file) {
+    var entry = this.GetEntry(key, culture) ?? throw new InvalidOperationException($"'{key}' has no value in {(string.IsNullOrEmpty(culture) ? "the neutral file" : culture)}.");
+    this.SetEntry(culture, key, ResourceValues.Relink(entry, file, this.Set.Directory));
+  }
+
+  /// <summary>Writes a value's bytes (or text) to a file: an embedded image, a linked file's content, a string.</summary>
+  /// <exception cref="InvalidOperationException">The value has no bytes to write (a missing linked file, a typed value).</exception>
+  public void ExportValue(string key, string? culture, string file) {
+    var entry = this.GetEntry(key, culture) ?? this.GetEntry(key) ?? throw new InvalidOperationException($"There is no resource '{key}'.");
+    if (entry.Kind == ResxValueKind.String) {
+      File.WriteAllText(file, entry.Value ?? "");
+      return;
+    }
+
+    var bytes = ResourceValues.ReadBytes(entry, this.Set.Directory)
+      ?? throw new InvalidOperationException(entry.FileReference is { } link ? $"The linked file {link.Path} is missing." : $"'{key}' is not a file or image.");
+    File.WriteAllBytes(file, bytes);
   }
 
   /// <summary>

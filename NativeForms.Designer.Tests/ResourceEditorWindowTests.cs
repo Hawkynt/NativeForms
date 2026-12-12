@@ -41,6 +41,16 @@ internal sealed class ResourceEditorWindowTests {
     }
 
     public void ShowError(string message) => this.Errors.Add(message);
+
+    public Queue<IReadOnlyList<string>?> Files { get; } = new();
+    public string? SaveFile { get; set; }
+    public List<string> OpenedFolders { get; } = [];
+
+    public IReadOnlyList<string>? AskFiles(string title, bool multiple) => this.Files.Count > 0 ? this.Files.Dequeue() : null;
+
+    public string? AskSaveFile(string title, string suggested) => this.SaveFile;
+
+    public void OpenFolder(string folder) => this.OpenedFolders.Add(folder);
   }
 
   private string _root = null!;
@@ -78,12 +88,12 @@ internal sealed class ResourceEditorWindowTests {
   }
 
   [Test]
-  public void Given_ASet_When_Opened_Then_KeyCommentNeutralAndACulturePerColumn() {
+  public void Given_ASet_When_Opened_Then_KeyTypeCommentNeutralAndACulturePerColumn() {
     var (window, _) = this.Open();
 
     Assert.Multiple(() => {
-      Assert.That(window.Grid.Columns.Select(c => c.HeaderText).Take(3), Is.EqualTo(new[] { "Key", "Comment", "Neutral" }));
-      Assert.That(window.Grid.Columns[3].HeaderText, Does.StartWith("de"));
+      Assert.That(window.Grid.Columns.Select(c => c.HeaderText).Take(4), Is.EqualTo(new[] { "Key", "Type", "Comment", "Neutral" }));
+      Assert.That(window.Grid.Columns[4].HeaderText, Does.StartWith("de"));
       Assert.That(window.Grid.Columns[0].Frozen, Is.True);
       Assert.That(window.ColumnCultures, Is.EqualTo(new[] { "de" }));
       Assert.That(window.VisibleKeys, Is.EqualTo(new[] { "Save", "Open", "Menu.File", "Menu.Edit" }));
@@ -108,7 +118,7 @@ internal sealed class ResourceEditorWindowTests {
       Assert.That(translated, Is.Null);
       Assert.That(window.VisibleKeys, Is.EqualTo(new[] { "Menu.Edit" }));
       Assert.That(window.StatusText, Is.EqualTo("1 of 4 keys shown"));
-      Assert.That(window.Grid.Columns[3].DisplayTextSelector!(new ResourceRow("Menu.Edit")), Is.EqualTo("Edit"), "a missing cell shows the neutral value it falls back to");
+      Assert.That(window.Grid.Columns[4].DisplayTextSelector!(new ResourceRow("Menu.Edit")), Is.EqualTo("Edit"), "a missing cell shows the neutral value it falls back to");
     });
   }
 
@@ -118,7 +128,7 @@ internal sealed class ResourceEditorWindowTests {
 
     Assert.That(window.AddCulture("fr"), Is.True);
     Assert.That(window.ColumnCultures, Is.EqualTo(new[] { "de", "fr" }));
-    Assert.That(window.Grid.Columns.Count, Is.EqualTo(5));
+    Assert.That(window.Grid.Columns.Count, Is.EqualTo(6));
     Assert.That(window.SetCell("Save", "fr", "Enregistrer"), Is.True);
     Assert.That(window.Text, Does.Contain("Strings.resx *"));
     Assert.That(window.Save(), Is.True);
@@ -236,7 +246,7 @@ internal sealed class ResourceEditorWindowTests {
   public void Given_ARemovedCulture_When_Undone_Then_ItsColumnReturns() {
     var (window, _) = this.Open();
     Assert.That(window.RemoveCulture("de"), Is.True);
-    Assert.That(window.Grid.Columns.Count, Is.EqualTo(3));
+    Assert.That(window.Grid.Columns.Count, Is.EqualTo(4));
 
     window.Undo();
     Assert.That(window.ColumnCultures, Is.EqualTo(new[] { "de" }));
@@ -249,8 +259,9 @@ internal sealed class ResourceEditorWindowTests {
     window.WrapValues = true;
 
     Assert.Multiple(() => {
-      Assert.That(window.Grid.Columns.Skip(1).All(c => c.WrapText), Is.True);
+      Assert.That(window.Grid.Columns.Skip(2).All(c => c.WrapText), Is.True);
       Assert.That(window.Grid.Columns[0].WrapText, Is.False);
+      Assert.That(window.Grid.Columns[1].WrapText, Is.False, "the type summary stays on one line");
       Assert.That(window.Grid.RowHeightSelector!(new ResourceRow("Open")), Is.GreaterThan(window.Grid.RowHeight));
       Assert.That(window.Grid.RowHeightSelector!(new ResourceRow("Save")), Is.Null);
     });
@@ -381,5 +392,167 @@ internal sealed class ResourceEditorWindowTests {
     Assert.That(DesignerSettings.Load(path).TranslationProvider, Is.EqualTo("pseudo"));
     new DesignerSettings().Save(path);
     Assert.That(File.ReadAllText(path), Does.Not.Contain("translationProvider"));
+  }
+
+  private string Png(string name, string icon = "Save", int size = 16) {
+    var path = Path.Combine(_root, name);
+    File.WriteAllBytes(path, DesignerIcons.Png(icon, size));
+    return path;
+  }
+
+  [Test]
+  public void Given_APngDroppedOntoTheGrid_Then_AnImageEntryWithAThumbnailIsAdded_AndLinkedOrEmbeddedAsChosen() {
+    var (window, _) = this.Open();
+    var png = this.Png("logo.png");
+
+    Assert.That(window.DropFiles(new[] { png }), Is.True);
+    var info = window.Table.Describe("logo")!;
+    Assert.Multiple(() => {
+      Assert.That(window.SelectedKey, Is.EqualTo("logo"));
+      Assert.That(info.Type, Is.EqualTo(ResourceValueType.Image));
+      Assert.That(window.Grid.Columns[1].ValueSelector(new ResourceRow("logo")), Is.EqualTo("Image, 16 × 16 PNG, linked"));
+      Assert.That(ResourceThumbnails.Pixels(window.Table.GetEntry("logo")!, _root, 16)!.Any(p => p != 0), Is.True, "a thumbnail");
+      Assert.That(window.DropFiles("not files"), Is.False);
+    });
+
+    window.EmbedFiles = true;
+    window.DropFiles(new[] { this.Png("embedded.png", "Undo") });
+    Assert.That(window.Save(), Is.True);
+    var saved = File.ReadAllText(Path.Combine(_root, "Strings.resx"));
+    Assert.Multiple(() => {
+      Assert.That(saved, Does.Contain("<value>logo.png;System.Drawing.Bitmap, System.Drawing"), "linked by default");
+      Assert.That(window.Table.GetEntry("embedded")!.MimeType, Is.EqualTo(ResxEntry.ByteArrayMimeType));
+      Assert.That(window.Table.GetEntry("embedded")!.GetBytes(), Is.EqualTo(DesignerIcons.Png("Undo", 16)));
+    });
+  }
+
+  [Test]
+  public void Given_AMissingLinkedFile_Then_ItIsFlagged_AndRelinkFixesIt() {
+    var (window, prompts) = this.Open();
+    var png = this.Png("logo.png");
+    window.AddFiles([png]);
+    File.Move(png, Path.Combine(_root, "moved.png"));
+
+    var missing = window.CellBackColor("logo", "");
+    Assert.Multiple(() => {
+      Assert.That(window.Table.Describe("logo")!.IsMissing, Is.True);
+      Assert.That(missing, Is.Not.Null);
+      Assert.That(window.Grid.Columns[3].TooltipSelector!(new ResourceRow("logo")), Does.Contain("missing"));
+    });
+
+    window.SelectCell("logo", "");
+    prompts.Files.Enqueue([Path.Combine(_root, "moved.png")]);
+    Assert.That(window.Relink(), Is.True);
+    Assert.Multiple(() => {
+      Assert.That(window.Table.Describe("logo")!.IsMissing, Is.False);
+      Assert.That(window.Table.GetValue("logo"), Does.StartWith("moved.png;System.Drawing.Bitmap, System.Drawing"));
+      Assert.That(window.CellBackColor("logo", ""), Is.Not.EqualTo(missing), "changed since save, no longer missing");
+      Assert.That(window.OpenContainingFolder(), Is.True);
+      Assert.That(prompts.OpenedFolders.Single(), Is.EqualTo(Path.GetFullPath(_root)));
+    });
+  }
+
+  [Test]
+  public void Given_AnIcoEntry_When_Selected_Then_AllItsSizesAreListed() {
+    var (window, _) = this.Open();
+    var ico = Path.Combine(_root, "app.ico");
+    File.WriteAllBytes(ico, Icon(16, 32));
+    window.AddFiles([ico]);
+    window.SelectCell("app", "");
+
+    var rows = window.Details.Rows.Where(r => r.Category == "Icon sizes").Select(r => r.Get()).ToList();
+    Assert.Multiple(() => {
+      Assert.That(rows, Is.EqualTo(new[] { "32 × 32, 32 bpp", "16 × 16, 32 bpp" }), "largest first");
+      Assert.That(window.Table.Describe("app")!.Type, Is.EqualTo(ResourceValueType.Icon));
+      Assert.That(window.Grid.Columns[1].ValueSelector(new ResourceRow("app")), Is.EqualTo("Icon, 32 × 32 ICO, 2 sizes, linked"));
+    });
+  }
+
+  /// <summary>An ICO directory with one 32-bit entry per size; the image data is only a placeholder.</summary>
+  private static byte[] Icon(params int[] sizes) {
+    const int imageLength = 40;
+    var data = new byte[6 + sizes.Length * (16 + imageLength)];
+    System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(2), 1);
+    System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(4), (ushort)sizes.Length);
+    for (var i = 0; i < sizes.Length; ++i) {
+      var entry = data.AsSpan(6 + i * 16, 16);
+      entry[0] = entry[1] = (byte)sizes[i];
+      System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(entry[4..], 1);
+      System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(entry[6..], 32);
+      System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(entry[8..], imageLength);
+      System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(entry[12..], 6 + sizes.Length * 16 + i * imageLength);
+    }
+
+    return data;
+  }
+
+  [Test]
+  public void Given_TypedValues_When_Edited_Then_TheyAreCheckedAndNormalized() {
+    var neutral = Path.Combine(_root, "Settings.resx");
+    var document = ResxDocument.CreateEmpty();
+    document.Set(new ResxEntry("Retries", "3", TypeName: "System.Int32, mscorlib"));
+    document.Set(new ResxEntry("Accent", "Blue", TypeName: "System.Drawing.Color, System.Drawing"));
+    document.Save(neutral);
+    var prompts = new ScriptedPrompts();
+    var window = ResourceEditorWindow.Open(prompts, neutral);
+
+    window.SelectCell("Retries", "");
+    var retries = window.Details.Rows.Single(r => r.Name == "Neutral");
+    Assert.Multiple(() => {
+      Assert.That(retries.Editor, Is.EqualTo(PropertyGridEditor.Number));
+      Assert.That(retries.Validate!("abc"), Does.Contain("not a Int32"));
+      Assert.That(retries.Validate!("42"), Is.Null);
+    });
+    retries.Set!("42");
+    Assert.That(window.Table.GetValue("Retries"), Is.EqualTo("42"));
+
+    window.SelectCell("Accent", "");
+    var accent = window.Details.Rows.Single(r => r.Name == "Neutral");
+    Assert.Multiple(() => {
+      Assert.That(accent.Editor, Is.EqualTo(PropertyGridEditor.Color));
+      Assert.That(accent.Get(), Is.EqualTo("#0000FF"));
+    });
+    accent.Set!("#FF0000");
+    Assert.That(window.Table.GetValue("Accent"), Is.EqualTo("Red"));
+  }
+
+  [Test]
+  public void Given_TheGallery_When_On_Then_ItShowsOnlyImagesAndIcons_AndAGermanImageIsItsOwnValue() {
+    var (window, prompts) = this.Open();
+    window.AddFiles([this.Png("logo.png"), this.Png("banner.png", "Redo")]);
+    window.Gallery = true;
+
+    Assert.Multiple(() => {
+      Assert.That(window.GalleryView.Items.Select(i => i.Text), Is.EqualTo(new[] { "logo", "banner" }));
+      Assert.That(window.GalleryView.LargeImageList!.Count, Is.EqualTo(2));
+      Assert.That(window.Grid.Visible, Is.False);
+    });
+
+    window.Gallery = false;
+    window.SelectCell("logo", "de");
+    prompts.Files.Enqueue([this.Png("logo-de.png", "Copy", 32)]);
+    Assert.That(window.ReplaceFromFile(), Is.True);
+    Assert.Multiple(() => {
+      Assert.That(window.Table.Describe("logo", "de")!.Image, Is.EqualTo(new ResourceImageInfo("PNG", 32, 32)));
+      Assert.That(window.Table.Describe("logo")!.Image, Is.EqualTo(new ResourceImageInfo("PNG", 16, 16)));
+      Assert.That(window.Table.GetState("logo", "de"), Is.EqualTo(ResourceCellState.Translated));
+    });
+
+    prompts.SaveFile = Path.Combine(_root, "export.png");
+    Assert.That(window.ExportValue(), Is.True);
+    Assert.That(File.ReadAllBytes(prompts.SaveFile), Is.EqualTo(DesignerIcons.Png("Copy", 32)));
+  }
+
+  [Test]
+  public void Given_ThumbnailScaling_Then_TheImageIsCentredAndKeepsItsAspect() {
+    // A 4×2 red image into a 4×4 box: rows 1 and 2 are red, rows 0 and 3 transparent.
+    var red = unchecked((int)0xFFFF0000);
+    var pixels = ResourceThumbnails.Fit(Enumerable.Repeat(red, 8).ToArray(), 4, 2, 4, 4);
+
+    Assert.Multiple(() => {
+      Assert.That(pixels[..4], Is.All.EqualTo(0));
+      Assert.That(pixels[4..12], Is.All.EqualTo(red));
+      Assert.That(pixels[12..], Is.All.EqualTo(0));
+    });
   }
 }
