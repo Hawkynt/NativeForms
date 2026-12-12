@@ -118,7 +118,7 @@ internal sealed class WinFormsMappingTests {
 
   [Test]
   public void Given_TheTable_Then_TheCommittedCoverageDocumentIsCurrent() {
-    var expected = WinFormsCoverage.Render(Mapping, WinFormsReference.Instance);
+    var expected = WinFormsCoverage.Render(Mapping, WinFormsReference.Instance).ReplaceLineEndings("\n");
     var path = Path.Combine(RepositoryRoot(), "docs", "winforms-import.md");
     if (Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1")
       File.WriteAllText(path, expected);
