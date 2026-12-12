@@ -209,6 +209,8 @@ public sealed partial class DesignDocument {
   private DesignStatement Classify(StatementSyntax statement, HashSet<string> components) {
     if (IsInitializedHook(statement))
       return new(DesignStatementKind.ComponentsInitialized, RootName, DesignRelocation.HookName) { Original = statement };
+    if (IsCall(statement, CultureResourcesMethod))
+      return new(DesignStatementKind.CultureResources, RootName, CultureResourcesMethod) { Original = statement };
 
     var result = statement is ExpressionStatementSyntax { Expression: var expression }
       ? expression switch {
@@ -222,11 +224,14 @@ public sealed partial class DesignDocument {
   }
 
   /// <summary><c>this.OnComponentsInitialized();</c> or <c>OnComponentsInitialized();</c>.</summary>
-  internal static bool IsInitializedHook(StatementSyntax statement)
+  internal static bool IsInitializedHook(StatementSyntax statement) => IsCall(statement, DesignRelocation.HookName);
+
+  /// <summary><c>this.Method();</c> or <c>Method();</c>, without arguments.</summary>
+  private static bool IsCall(StatementSyntax statement, string method)
     => statement is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { ArgumentList.Arguments.Count: 0 } invocation }
       && invocation.Expression switch {
-        MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression, Expression: ThisExpressionSyntax, Name: IdentifierNameSyntax n } => n.Identifier.ValueText == DesignRelocation.HookName,
-        IdentifierNameSyntax n => n.Identifier.ValueText == DesignRelocation.HookName,
+        MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression, Expression: ThisExpressionSyntax, Name: IdentifierNameSyntax n } => n.Identifier.ValueText == method,
+        IdentifierNameSyntax n => n.Identifier.ValueText == method,
         _ => false,
       };
 

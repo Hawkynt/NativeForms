@@ -1050,7 +1050,69 @@ identifier is made one (`button1.Text` → `button1_Text`, a clash gets `_2`; in
 an accessor kind are reported as NFG021 and skipped: serialized objects, file links (embed the file
 instead) and typed values such as `System.Drawing.Size`. A file that does not parse is warning NFG020.
 The demo takes its window title from such an accessor (`--culture de` shows it in German), so the
-NativeAOT publish in CI covers the generated code.
+NativeAOT publish in CI covers the generated code. A form's own `.resx` (one with a `$this.` row) gets no
+accessor class, since that class would clash with the form; see the next section.
+
+### Localizable forms
+
+A form can show different property values per language: text, sizes and positions, fonts, reading
+order (#231). Set **Localizable** on the form (Design category in the inspector). The neutral values
+stay what they are, literals in `InitializeComponent`, so the code reads as before. Each language
+keeps only what it changes, in `MainForm.<culture>.resx`, under the names WinForms uses:
+
+```xml
+<!-- MainForm.de.resx -->
+<data name="saveButton.Text" xml:space="preserve"><value>Speichern</value></data>
+<data name="saveButton.Size" type="System.Drawing.Size, System.Drawing"><value>96, 23</value></data>
+<data name="$this.Text" xml:space="preserve"><value>Einstellungen</value></data>
+```
+
+`MainForm.resx` holds the `$this.Localizable` metadata row, as Visual Studio writes it, and
+`InitializeComponent` ends with `this.ApplyCultureResources();` before its closing layout call. The
+toolkit's source generator writes that method from the `.resx` files. It contains one method per
+culture with typed assignments (`this.saveButton.Size = new global::System.Drawing.Size(96, 23);`).
+There is no `ComponentResourceManager.ApplyResources`, no `ResourceManager` and no reflection, so it
+trims and publishes with NativeAOT. Give the files to the compiler as for accessors, and keep them out
+of the embedded resources. The typed rows would otherwise need `System.Resources.Extensions`, and
+nothing reads them at run time:
+
+```xml
+<ItemGroup>
+  <AdditionalFiles Include="MainForm*.resx" />
+  <EmbeddedResource Remove="MainForm*.resx" />
+</ItemGroup>
+```
+
+At run time the form follows `Application.UICulture`. The first call records the neutral value of
+every property a language changes. Each later call restores those values, then applies the language
+from the least specific culture to the most specific one (`de`, then `de-CH`). Assigning
+`Application.UICulture` re-applies the values to every open localizable form, and switching back to
+the neutral culture shows the literals again. A form unsubscribes when it closes, and the subscription
+holds the form only weakly.
+
+The generator checks every row against the form's members and the property's type. It reads the text
+WinForms' type converters write: `75, 23`, `Top, Left`, `Segoe UI, 9pt, style=Bold`, `Red` or
+`255, 128, 0`, numbers and Booleans in invariant form, and enum members by name. Supported types are
+strings, numbers, Booleans, characters, enums, `Point`, `Size`, `Rectangle` (and their `F` forms),
+`Padding`, `Font` and `Color`. A row for a member the form lacks, a value that does not parse, or
+another type (images, for now) is warning NFG024, and the row is skipped. A `.resx` marked localizable
+without a partial class of that name in the same folder is warning NFG023.
+
+The code model is `DesignLocalization` (`NativeForms.Design`):
+
+- **`SetLocalizable(on)`** sets the metadata row and the call. Neutral values found in `MainForm.resx`,
+  where WinForms keeps them, move into the code as literals.
+- **Turning it off** keeps the culture files: the row says `False` and the generator ignores them until
+  the form is localizable again.
+- **Reading and writing values:** `GetValue` and `SetValue(component, property, culture, value)` read
+  and write either side (empty culture: the code). `GetEffectiveValue` falls back from `de-CH` to `de`
+  to neutral. `Overrides(culture)` lists a language's values.
+- **Renames and deletes:** `RenameComponent` and `Prune` keep the rows in step with the components.
+  The designer's save calls `Synchronize`, so undo and redo of Localizable, and deleted components,
+  reach the `.resx` files.
+
+`DesignResourceValue` converts between a `DesignValue` and its `.resx` row. The demo's Help > About is
+a localizable form (`--culture de` shows it in German).
 
 ### The resource editor
 

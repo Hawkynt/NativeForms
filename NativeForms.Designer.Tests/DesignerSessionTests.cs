@@ -447,4 +447,38 @@ internal sealed class DesignerSessionTests {
       Assert.That(session.Commands.CodeFileName, Is.EqualTo("MainForm.cs"));
     });
   }
+
+  [Test]
+  public void Given_ALocalizableForm_When_Saved_Then_TheResxFollowsTheCode_AndDeletedComponentsLoseTheirRows() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    session.History.Execute("Localizable", d => d.SetAppliesCultureResources(true));
+    var german = ResxDocument.CreateEmpty();
+    german.Set(ResxEntry.String("okButton.Text", "Speichern"));
+    german.Set(ResxEntry.String("gone.Text", "Weg"));
+    german.Save(scratch.File("MainForm.de.resx"));
+
+    session.Save();
+    var neutral = ResxDocument.Load(scratch.File("MainForm.resx"));
+    var saved = ResxDocument.Load(scratch.File("MainForm.de.resx"));
+    session.History.Undo();
+    session.Save();
+
+    Assert.Multiple(() => {
+      Assert.That(neutral.FindMetadata("$this.Localizable")!.Value, Is.EqualTo("True"));
+      Assert.That(saved.Entries.Select(e => e.Name), Is.EqualTo(new[] { "okButton.Text" }));
+      Assert.That(ResxDocument.Load(scratch.File("MainForm.resx")).FindMetadata("$this.Localizable")!.Value, Is.EqualTo("False"), "undone, then saved");
+    });
+  }
+
+  [Test]
+  public void Given_AFormThatIsNotLocalizable_When_Saved_Then_NoResxIsCreated() {
+    using var scratch = new ScratchFolder();
+    var session = DesignerSession.Open(scratch.MainForm());
+    Rename(session, "Save");
+
+    session.Save();
+
+    Assert.That(File.Exists(scratch.File("MainForm.resx")), Is.False);
+  }
 }

@@ -88,6 +88,13 @@ public enum DesignStatementKind {
   /// another shape of <c>Bind</c> call is <see cref="Opaque"/>.
   /// </summary>
   Binding,
+
+  /// <summary>
+  /// <c>this.ApplyCultureResources();</c> in a localizable form (#231): applies the property values of
+  /// <c>Application.UICulture</c> from the form's culture <c>.resx</c> files after the neutral values, and
+  /// again whenever the culture changes. The method is generated from the <c>.resx</c> files.
+  /// </summary>
+  CultureResources,
 }
 
 /// <summary>One statement of <c>InitializeComponent</c>, as the designer understood it.</summary>
