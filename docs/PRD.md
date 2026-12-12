@@ -1080,6 +1080,9 @@ strategy (may differ per platform; note exceptions inline).
         Escape restores the originals, `LinkedEditChanged` can mark conflicting ranges (red outline);
         `InsertSnippet` with `$1`/`${1:default}` tab stops, linked mirrors, `$0` final caret, Tab/Shift+Tab
         navigation; each keystroke is one undo step across all ranges through `ApplyEdits`
+  - [x] `ReadOnly` (#204): typing, Enter, Tab, Backspace, Delete, cut, paste, undo, redo, replace,
+        completion and code actions leave the text alone; the caret still moves and selects, copy and
+        find still work
 - [x] `ZoomPanel` / zoomable-pannable canvas (owner) — a scrollable viewport that scales and pans its
       content (mouse-wheel zoom, drag-pan, fit/actual-size), optional rulers; the image editor's working
       surface and a document/media viewport. `PictureBox` only displays; `Panel.AutoScroll` only scrolls
@@ -2360,10 +2363,20 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Status bar: status, the selection's name and bounds, the findings count. Shortcuts: Ctrl+N, Ctrl+O,
       Ctrl+S, Ctrl+Shift+S, F4 (properties), Ctrl+Alt+X (toolbox), Alt+F (backstage); every tooltip
       shows its command's shortcut.
-- [ ] Code view switch (F7) and code files as documents (#204); zoom and caret position in the status
-      bar (#203, #204); Order (z-order commands need a reorder edit in the code model); clipboard
-      commands; import a WinForms project and resources on the Tools tab; Bindings, Find results and Graphs
-      panes; anchor editing on the Layout tab; rulers and grid (#203).
+- [x] Code view (#204): F7 shows `MyForm.cs`, Shift+F7 the design, and a Design|Code switch heads every
+      document; `MyForm.Designer.cs` opens read-only under a warning bar whose action allows editing. The
+      code documents are `CodeTextBox` tabs (line numbers, C# colouring) whose edits go into the form's
+      `DesignHistory` (a typing run is one step), so undo in either view walks both files in order; a
+      `.Designer.cs` edit that does not parse keeps the last good design, shows an error bar and an
+      Errors row, and blocks saving until fixed. Tabs show a `*` while unsaved, close (middle-click too)
+      and reopen with Ctrl+Shift+T; the status bar shows the active file's encoding and line break,
+      which a save keeps; `ShowCode(file, start, length)` opens and selects; a new or double-clicked
+      handler opens with the caret in its body; `CodeDocumentOpened` lets language services attach.
+- [x] Handled Ctrl/Alt chords do not type their character into an owner-drawn editor on GTK (#204).
+- [ ] Caret position in the status bar; resource files as documents; Order (z-order commands need a
+      reorder edit in the code model); clipboard commands; import a WinForms project and resources on the
+      Tools tab; Bindings, Find results and Graphs panes; anchor editing on the Layout tab; the language
+      services (#205–#218) attached to the code view.
 
 ### 17.6 Code view language services (`NativeForms.Design/CodeIntel`, epic #282)
 

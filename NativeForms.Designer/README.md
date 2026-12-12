@@ -25,6 +25,9 @@ and macOS.
   command when the window is narrow, and a pane layout that is saved.
 - Rulers with guides pulled out of them, grid dots, snap lines to edges, text baselines and margins
   with the distance shown, and zoom from 25% to 400% (Ctrl+wheel, ribbon, status bar).
+- A code view (F7 / Shift+F7): `MyForm.cs` and, read-only until you choose to edit it,
+  `MyForm.Designer.cs` as editor tabs that share one undo history with the surface. A designer file
+  that does not parse keeps the last good design and blocks saving until fixed.
 - `MyForm.Designer.cs` is the single source of truth. The designer never compiles or instantiates your
   type, so generic forms and forms with private or parametrized constructors open too.
 - A save changes only what you changed: the rest of the file, its line endings and its byte-order mark
