@@ -11,7 +11,7 @@ This page covers the designer (epic #115): [the designer app](#the-designer-app)
 
 ## The designer app
 
-![The NativeForms Designer on GTK: the ribbon with the selected button's contextual tab, the toolbox, the design surface, outline, property grid and the Errors pane](screenshots/designer-gtk.png)
+![The NativeForms Designer on GTK: the ribbon's View tab with the selected button's contextual tab beside it, the toolbox, the design surface with rulers, a guide pair and grid dots, outline, property grid and the Errors pane](screenshots/designer-gtk.png)
 
 `NativeForms.Designer` is a NativeForms application that hosts the parts described below, in a
 [shell](#the-window) built from the toolkit's own `Ribbon`, `Backstage` and `DockPanel`: the toolbox on
@@ -84,9 +84,9 @@ show it with the same text, icon, state and shortcut, and its tooltip names the 
 |---|---|
 | Home | Edit (Undo, Redo, Delete), Align (lefts, centers, rights, tops, middles, bottoms on the primary selection), Size (same width, height, size) |
 | Insert | The toolbox's categories, a button per control; a category of more than 15 controls splits into alphabetical groups (`Controls A–D`), which fold into drop-down buttons when the window is too narrow for them |
-| Layout | Snap (snap lines, snap to grid, none), Dock (none, top, bottom, left, right, fill) |
+| Layout | Snap (snap lines, snap to grid, none), Snap to (baselines, spacing, grid size), Dock (none, top, bottom, left, right, fill) |
 | Code | The selected component's default event handler |
-| View | Panes (Toolbox, Outline, Properties, Errors), Reset layout, Theme, Accent, Form preview |
+| View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview |
 | Tools | MCP: [serve the open form over MCP](#the-mcp-server), copy the token |
 | *Type* | A contextual tab named after the selected control's type: Dock, its default handler, Delete |
 
@@ -106,10 +106,19 @@ start; **Reset layout** puts the panes back and forgets the saved one. The Error
 [rule findings](#the-rule-engine); activating a row selects its component.
 
 **Shortcuts.** Ctrl+N new, Ctrl+O open, Ctrl+S save, Ctrl+Shift+S save as, F4 properties, Ctrl+Alt+X
-toolbox, Alt+F the backstage.
+toolbox, Alt+F the backstage, Ctrl+Plus / Ctrl+Minus / Ctrl+0 zoom in, out and to 100%.
 
-**The status bar** shows the last message, the selection's name, location and size, and the findings
-count.
+**Rulers, guides and zoom.** The surface sits in a `DesignRulerFrame`: a `Ruler` above and left of it
+and scroll bars. The rulers count design pixels at any zoom, follow the scrolling, draw the pointer as a
+hairline and shade the primary selection's span. Drag out of a ruler onto the form to add a guide; edges
+snap to it like to a sibling's edge. Drag its marker along the ruler to move it, or off the ruler (away
+from the form) to remove it; **Clear guides** removes them all. Ctrl+wheel zooms around the pointer,
+the wheel scrolls (Shift: sideways). **Grid** draws dots at the grid pitch (**Grid size**, 8 px by
+default), left out while zoomed out so far that they would be under 4 px apart. Rulers, grid and grid
+size are saved with the settings.
+
+**The status bar** shows the last message, the pointer in design pixels, the selection's name,
+location and size, the findings count and the zoom, whose drop-down lists the zoom levels.
 
 ### Themes
 
@@ -574,14 +583,16 @@ The parts, all testable without a display:
 | Type | Does |
 |---|---|
 | `DesignHistory` | Runs commands on the document and keeps the file text before and after each one. Undo and redo re-read that text, so they are exact to the byte and replace `Document`. Commands with the same merge key fold into one step. A command that changes nothing records nothing. A command that throws leaves the document as it was. |
-| `DesignScene` | The live picture: real toolkit controls created by the catalog, under a `Panel` standing in for the form's client area (`ClientSize`, else `Size`, else 300×300). The toolkit's Dock/Anchor engine lays them out. Event handlers are never wired, so clicks, focus and timers do nothing. `Visible = false` is not replayed, because the designer shows hidden controls. Values outside the readable subset (a `Font`, opaque code) keep their defaults. Unknown types show as a `DesignPlaceholder`. Components without a parent are listed in `Tray`. Hit-testing, bounds and drop containers work in surface coordinates, with the origin at the form's top-left. |
-| `DesignValueConverter` | Turns a `DesignValue` back into an object: literals, enums (flags and casts included), `Color`/`SystemColors`/`FromArgb`, `Point`/`Size`/`Rectangle`/`Padding`/`…F` and component references. |
+| `DesignScene` | The live picture: real toolkit controls created by the catalog, under a `Panel` standing in for the form's client area (`ClientSize`, else `Size`, else 300×300). The toolkit's Dock/Anchor engine lays them out. Event handlers are never wired, so clicks, focus and timers do nothing. `Visible = false` is not replayed, because the designer shows hidden controls. Values outside the readable subset (opaque code) keep their defaults. Unknown types show as a `DesignPlaceholder`. Components without a parent are listed in `Tray`. Hit-testing, bounds and drop containers work in surface coordinates, with the origin at the form's top-left. |
+| `DesignValueConverter` | Turns a `DesignValue` back into an object: literals, enums (flags and casts included), `Color`/`SystemColors`/`FromArgb`, `Point`/`Size`/`Rectangle`/`Padding`/`…F`, `new Font(family, size[, style])` and component references. |
 | `DesignSelection` | The selected names. The first is the primary; the form is only ever selected alone. |
 | `DesignGeometry` | The 8 grips (7 px), which grips the dock allows, resize maths with a minimum size, and grid steps. |
-| `SnapEngine` | Pulls moving edges onto sibling and container edges within 4 px and reports the snap lines. |
+| `SnapEngine` | Pulls moving edges within 4 px onto sibling and container edges, ruler guides, sibling text baselines and the recommended spacing (the facing margins of two siblings; the container's padding plus the control's margin), and reports each snap line with its kind and, for spacing, the distance. |
+| `DesignBaseline` | Where a control's line of text sits, from its font size and vertical text alignment (ascent 0.905 em, descent 0.212 em), so baselines line up the same way on every backend. |
 | `DesignNames` | The first free `button1`, `button2`, … for a type. |
 | `DesignSurface` | Pointer and key input, drags, drops, deletion, undo and redo. It raises `SceneChanged` and `AdornersChanged`. |
-| `DesignSurfaceView` | The thin host: the live form at `FormOffset`, the adorners as small opaque controls over it (so they draw over native widgets on every backend), and the tray below. It routes the input of every child to the surface. |
+| `DesignSurfaceView` | The thin host: the live form at `FormOffset`, the adorners as small opaque controls over it (so they draw over native widgets on every backend), and the tray below. It routes the input of every child to the surface. At a `Zoom` other than 100% (25% to 400%) it shows the form as a picture painted through the renderer's path, every control at its real size times the zoom, and maps pointer input back through the zoom: hit-testing, drags and nudges stay in design pixels, and grips keep their size on screen. It scrolls itself (`ScrollOffset`), draws the guides and, with `ShowGrid`, grid dots. |
+| `DesignRulerFrame` | The view between two rulers and two scroll bars; turns ruler drags into guides. |
 
 The scene is rebuilt from the document after every change. While a drag is in progress, only the live
 controls move. The document is written once, on release.
@@ -604,7 +615,11 @@ controls move. The document is written once, on release.
 | Toolbox drop | `Drop(type, point)`, or drag a `DesignerTypeInfo` or a type name onto the view. The control gets a unique name and goes into the deepest container under the point: the form, a `Panel` (tab pages, flow and table panels) or a `GroupBox`. It is created with its `Location`, `Name` and `Size` (its own default, or 75×23 when it has none). A non-visual type goes to the tray. |
 
 `LayoutMode` chooses `SnapLines` (the default: edges within `SnapThreshold` px of a sibling's or the
-container's edge snap, and the lines show), `SnapToGrid` (to `GridSize`, 8×8) or `None`. A property that
+container's edge snap, and the lines show), `SnapToGrid` (to `GridSize`, 8×8) or `None`. In `SnapLines`
+mode a move also lines up text baselines (`SnapBaselines`) and edges snap to the recommended spacing
+(`SnapSpacing`), with the distance drawn beside its line, and to the guides in `VerticalGuides` and
+`HorizontalGuides`. The snap lines draw in their kind's colour: edges and spacing blue, baselines
+magenta, guides teal. A property that
 opaque code writes cannot be changed. The edit is then refused, and `LastError` says why.
 
 ## Property grid, events and outline
@@ -1627,8 +1642,8 @@ rename needs, and applies a code-view rename's other files and file renames. Cha
 ad-hoc workspace loaded are not picked up. Static
 symbols are not drawn bold, because `CodeToken` carries a colour and no font style.
 
-The shell (#202) has no code view switch (F7) and no code or resource documents yet (#204), no zoom or
-caret position in the status bar (#203, #204), no Order group (z-order needs a reorder edit in the code
+The shell (#202) has no code view switch (F7) and no code or resource documents yet (#204), no
+caret position in the status bar (#204), no Order group (z-order needs a reorder edit in the code
 model), no clipboard commands, no import of a WinForms project or resources on the Tools tab, no Bindings,
 Find results or Graphs panes, and no anchor editing on the Layout tab. The Insert tab's groups are
 ribbon buttons; the ribbon has no scrolling gallery control.
@@ -1636,10 +1651,11 @@ ribbon buttons; the ribbon has no scrolling gallery control.
 The surface shows a control whose file sets no `Size` and whose type has no default size (a hand-written
 `Button`, a `CheckBox`) as 0×0; files the designer writes always set it.
 
-The surface's Should items (#112): snap lines to text baselines and margin spacing, drops into
-SplitContainer panels and TableLayoutPanel cells, reparenting by drag on the surface (the outline does
-it), z-order commands (which need a reorder edit in the code model), cut/copy/paste/duplicate, and
-drawn grid dots.
+The surface's Should items (#112): drops into SplitContainer panels and TableLayoutPanel cells,
+reparenting by drag on the surface (the outline does it), z-order commands (which need a reorder edit in
+the code model), and cut/copy/paste/duplicate. Guides are not saved with the form. On GTK a press on a
+native widget of the live form (a `Button`) does not reach the surface, so such a control is selected
+from the outline, by a rubber band, or at a zoom other than 100%, where the form is a picture.
 
 The inspector's Should items (#113): modal editors for `Font`, `Image` and the collections (`Items`,
 `Columns`, `TabPages`). `Font` and `Image` rows are read-only for now, and the collections, being

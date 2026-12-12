@@ -2256,12 +2256,16 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Every change is a `DesignDocument` command on `DesignHistory`: byte-exact undo/redo, coalesced
       drags and nudges; refused edits (a property written by opaque code) leave the document untouched.
 - [x] `DesignSurfaceView`: the thin host (live form, opaque adorner controls, tray, input routing).
-- [ ] Snap lines to text baselines and margin spacing (Should).
+- [x] Snap lines to text baselines and margin/padding spacing with distance labels; ruler guides that
+      edges snap to (#203).
+- [x] Rulers around the surface (pointer hairline, selection span, design units at any zoom), zoom
+      25–400% (Ctrl+wheel, ribbon, status bar) through the off-screen rendering path with hit-testing
+      and nudging in design pixels, and scrolling (#203).
 - [ ] Drops into SplitContainer panels and TableLayoutPanel cells; reparenting by drag on the surface
       (Should; the outline reparents, 17.4).
 - [ ] Z-order commands (Should; needs a reorder edit in the code model).
 - [ ] Cut, copy, paste and duplicate through the document serializer (Should).
-- [ ] Grid dots drawn on the surface (Could).
+- [x] Grid dots drawn on the surface, pitch configurable, hidden under 4 px on screen (#203).
 
 ### 17.4 Property grid, events and handler stubs, outline (`NativeForms.Design`, #113)
 

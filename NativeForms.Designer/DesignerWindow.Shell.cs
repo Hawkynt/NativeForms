@@ -38,6 +38,10 @@ internal sealed partial class DesignerWindow {
   private readonly RecentItems _recent = new() { MaxCount = RecentCount };
   private readonly Dictionary<string, ShellCommand> _commands = new(StringComparer.Ordinal);
   private DesignLayoutMode _layoutMode = DesignLayoutMode.SnapLines;
+  private readonly ToolStripDropDownButton _zoomButton = new("100%") { ToolTipText = "Zoom (Ctrl+wheel)" };
+  private readonly ToolStripStatusLabel _pointerInfo = new();
+  private bool _snapBaselines = true;
+  private bool _snapSpacing = true;
   private string _defaultLayout = "";
   private bool _minimizedBeforeNarrow;
   private bool _syncingSettings;
@@ -156,6 +160,16 @@ internal sealed partial class DesignerWindow {
         ("snap.none", "&No snapping", "Layout", DesignLayoutMode.None)])
       this.Add(id, new(text, icon, () => this.SetLayoutMode(mode)) { IsChecked = () => _layoutMode == mode });
 
+    this.Add("snap.baselines", new("&Baselines", "Font", () => this.SetSnapOption(baselines: !_snapBaselines, spacing: _snapSpacing)) {
+      IsChecked = () => _snapBaselines,
+      Description = "Snap text baselines to the siblings' baselines",
+    });
+    this.Add("snap.spacing", new("&Spacing", "Layout", () => this.SetSnapOption(baselines: _snapBaselines, spacing: !_snapSpacing)) {
+      IsChecked = () => _snapSpacing,
+      Description = "Snap to the margins and the container's padding, with the distance shown",
+    });
+    this.Add("layout.gridSize", new("Grid si&ze", "Grid", this.FillGridChoices) { Description = "The grid's pitch, for the dots and for snapping to the grid" });
+
     foreach (var dock in (ReadOnlySpan<DockStyle>)[DockStyle.None, DockStyle.Top, DockStyle.Bottom, DockStyle.Left, DockStyle.Right, DockStyle.Fill]) {
       var value = dock.ToString();
       this.Add("dock." + value, new(dock == DockStyle.None ? "No dock" : value, "Dock", () => this.Arrange(s => s.SetSelectionProperty("Dock", value))) {
@@ -174,6 +188,29 @@ internal sealed partial class DesignerWindow {
     this.Add("view.properties", new("&Properties", "Properties", () => this.ShowPane(_propertiesPane)) { ShortcutKeys = Keys.F4 });
     this.Add("view.errors", new("&Errors", "Error", () => this.ShowPane(_errorsPane)));
     this.Add("view.resetLayout", new("&Reset layout", "ResetLayout", this.ResetLayout) { Description = "Put the panes back where they started" });
+    var hasView = () => this.SurfaceView is not null;
+    this.Add("view.zoomIn", new("Zoom &in", "ZoomIn", () => this.SurfaceView?.ZoomIn()) {
+      ShortcutKeys = Keys.Control | Keys.Oemplus,
+      CanExecute = () => this.SurfaceView is { } view && view.Zoom < DesignSurfaceView.MaxZoom,
+    });
+    this.Add("view.zoomOut", new("Zoom &out", "ZoomOut", () => this.SurfaceView?.ZoomOut()) {
+      ShortcutKeys = Keys.Control | Keys.OemMinus,
+      CanExecute = () => this.SurfaceView is { } view && view.Zoom > DesignSurfaceView.MinZoom,
+    });
+    this.Add("view.zoom100", new("&100%", "ZoomFit", () => this.SetZoom(1)) { ShortcutKeys = Keys.Control | Keys.D0, CanExecute = hasView, Description = "Show the form at its real size" });
+    this.Add("view.zoom", new("&Zoom", "ZoomIn", this.FillZoomChoices) { CanExecute = hasView, Description = "Zoom from 25% to 400%" });
+    this.Add("view.rulers", new("R&ulers", "Rulers", () => this.SetShowRulers(!this.Appearance.Settings.ShowRulers)) {
+      IsChecked = () => this.Appearance.Settings.ShowRulers,
+      Description = "Rulers around the form: drag out of one to add a guide",
+    });
+    this.Add("view.grid", new("&Grid", "Grid", () => this.SetShowGrid(!this.Appearance.Settings.ShowGrid)) {
+      IsChecked = () => this.Appearance.Settings.ShowGrid,
+      Description = "Grid dots on the form; hidden while zoomed out too far to tell them apart",
+    });
+    this.Add("view.clearGuides", new("&Clear guides", "Delete", this.ClearGuides) {
+      CanExecute = () => this.Surface is { } surface && surface.VerticalGuides.Count + surface.HorizontalGuides.Count > 0,
+      Description = "Remove every guide pulled out of the rulers",
+    });
 
     this.Add("tools.serveMcp", new("Serve over &MCP", "Launch", () => _ = this.ToggleMcpAsync()) {
       IsChecked = () => this.Mcp.IsServing,
@@ -202,6 +239,78 @@ internal sealed partial class DesignerWindow {
 
     this.UpdateState();
   }
+
+  private void SetSnapOption(bool baselines, bool spacing) {
+    _snapBaselines = baselines;
+    _snapSpacing = spacing;
+    if (this.Surface is { } surface) {
+      surface.SnapBaselines = baselines;
+      surface.SnapSpacing = spacing;
+    }
+
+    this.UpdateState();
+  }
+
+  private void SetZoom(double zoom) {
+    if (this.SurfaceView is { } view)
+      view.Zoom = zoom;
+  }
+
+  private void SetShowRulers(bool show) {
+    this.Appearance.Settings.ShowRulers = show;
+    if (this.SurfaceFrame is { } frame)
+      frame.ShowRulers = show;
+    this.SaveSettings();
+    this.UpdateState();
+  }
+
+  private void SetShowGrid(bool show) {
+    this.Appearance.Settings.ShowGrid = show;
+    if (this.SurfaceView is { } view)
+      view.ShowGrid = show;
+    this.SaveSettings();
+    this.UpdateState();
+  }
+
+  private void SetGridSize(int pitch) {
+    this.Appearance.Settings.GridSize = pitch;
+    if (this.Surface is { } surface)
+      surface.GridSize = new(pitch, pitch);
+    if (this.SurfaceView is { } view) {
+      view.ShowGrid = !view.ShowGrid;
+      view.ShowGrid = this.Appearance.Settings.ShowGrid;
+    }
+
+    this.SaveSettings();
+    this.UpdateState();
+  }
+
+  private void ClearGuides() {
+    if (this.Surface is not { } surface)
+      return;
+
+    surface.VerticalGuides.Clear();
+    surface.HorizontalGuides.Clear();
+    this.UpdateState();
+  }
+
+  private void FillZoomChoices(ToolStripItemCollection items) {
+    foreach (var level in DesignSurfaceView.ZoomLevels.Reverse()) {
+      var item = new ToolStripMenuItem(ZoomText(level)) { Tag = level };
+      item.Click += (_, _) => this.SetZoom(level);
+      items.Add(item);
+    }
+  }
+
+  private void FillGridChoices(ToolStripItemCollection items) {
+    foreach (var pitch in (ReadOnlySpan<int>)[4, 5, 8, 10, 16, 20, 24]) {
+      var item = new ToolStripMenuItem($"{pitch} px") { Tag = pitch };
+      item.Click += (_, _) => this.SetGridSize(pitch);
+      items.Add(item);
+    }
+  }
+
+  private static string ZoomText(double zoom) => $"{Math.Round(zoom * 100)}%";
 
   private void CreateDefaultHandler() {
     if (_inspector is { } inspector)
@@ -260,14 +369,15 @@ internal sealed partial class DesignerWindow {
     } finally {
       _syncingSettings = false;
     }
-
-    static IEnumerable<ToolStripMenuItem> ChoicesOf(ShellCommand command)
-      => command.Views.SelectMany(view => view switch {
-        ToolStripMenuItem menu => menu.DropDownItems.OfType<ToolStripMenuItem>(),
-        RibbonButton { DropDownMenu: { } drop } => drop.Items.OfType<ToolStripMenuItem>(),
-        _ => [],
-      });
   }
+
+  /// <summary>The choice items of a command with <see cref="ShellCommand.Choices"/>, in every view of it.</summary>
+  private static IEnumerable<ToolStripMenuItem> ChoicesOf(ShellCommand command)
+    => command.Views.SelectMany(view => view switch {
+      ToolStripMenuItem menu => menu.DropDownItems.OfType<ToolStripMenuItem>(),
+      RibbonButton { DropDownMenu: { } drop } => drop.Items.OfType<ToolStripMenuItem>(),
+      _ => [],
+    });
 
   #endregion
 
@@ -284,6 +394,7 @@ internal sealed partial class DesignerWindow {
     var layout = new RibbonTab("Layout");
     layout.Groups.AddRange(
         this.Group("Snap", RibbonItemSize.Small, "snap.lines", "snap.grid", "snap.none"),
+        this.Group("Snap to", RibbonItemSize.Small, "snap.baselines", "snap.spacing", "layout.gridSize"),
         this.Group("Dock", RibbonItemSize.Small, "dock.None", "dock.Top", "dock.Bottom", "dock.Left", "dock.Right", "dock.Fill"));
 
     var code = new RibbonTab("Code");
@@ -292,6 +403,8 @@ internal sealed partial class DesignerWindow {
     var view = new RibbonTab("View");
     view.Groups.AddRange(
         this.Group("Panes", RibbonItemSize.Small, "view.toolbox", "view.outline", "view.properties", "view.errors"),
+        this.Group("Zoom", RibbonItemSize.Small, "view.zoomIn", "view.zoomOut", "view.zoom100", "view.zoom"),
+        this.Group("Show", RibbonItemSize.Small, "view.rulers", "view.grid", "view.clearGuides"),
         this.Group("Layout", RibbonItemSize.Large, "view.resetLayout"),
         this.Group("Appearance", RibbonItemSize.Large, "view.theme", "view.accent", "view.preview"));
 
@@ -654,6 +767,13 @@ internal sealed partial class DesignerWindow {
     this.Text = TitleOf(session);
     foreach (var command in _commands.Values)
       command.Refresh();
+    var zoom = this.SurfaceView?.Zoom ?? 1;
+    _zoomButton.Text = ZoomText(zoom);
+    _zoomButton.Enabled = this.SurfaceView is not null;
+    foreach (var item in ChoicesOf(this.Command("view.zoom")).Concat(_zoomButton.DropDownItems.OfType<ToolStripMenuItem>()))
+      item.Checked = item.Tag is double level && Math.Abs(level - zoom) < 1e-9;
+    foreach (var item in ChoicesOf(this.Command("layout.gridSize")))
+      item.Checked = item.Tag is int pitch && pitch == this.Appearance.Settings.GridSize;
     foreach (var (item, command) in _backstageCommands)
       item.Enabled = command.Enabled;
 

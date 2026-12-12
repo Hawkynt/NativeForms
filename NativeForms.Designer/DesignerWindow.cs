@@ -22,7 +22,7 @@ internal sealed partial class DesignerWindow : Form {
   private static readonly Point _ToolboxDropOffset = new(8, 8);
 
   private readonly IDesignerPrompts _prompts;
-  private readonly Panel _surfaceHost = new() { Dock = DockStyle.Fill, AutoScroll = true };
+  private readonly Panel _surfaceHost = new() { Dock = DockStyle.Fill };
   private readonly Panel _outlineHost = new() { Dock = DockStyle.Fill };
   private readonly Panel _inspectorHost = new() { Dock = DockStyle.Fill };
   private readonly Panel _toolboxHost = new() { Dock = DockStyle.Fill };
@@ -67,8 +67,11 @@ internal sealed partial class DesignerWindow : Form {
 
     var status = new StatusStrip { Dock = DockStyle.Bottom };
     status.Items.Add(_status);
+    status.Items.Add(_pointerInfo);
     status.Items.Add(_selectionInfo);
     status.Items.Add(_findings);
+    status.Items.Add(_zoomButton);
+    this.FillZoomChoices(_zoomButton.DropDownItems);
 
     this.Controls.Add(_dock);
     this.Controls.Add(status);
@@ -111,6 +114,12 @@ internal sealed partial class DesignerWindow : Form {
 
   /// <summary>The surface view, or <see langword="null"/>.</summary>
   public DesignSurfaceView? SurfaceView { get; private set; }
+
+  /// <summary>The rulers and scroll bars around <see cref="SurfaceView"/>, or <see langword="null"/> before a form is open.</summary>
+  public DesignRulerFrame? SurfaceFrame { get; private set; }
+
+  /// <summary>The status bar's zoom button: the current zoom, and the zoom levels as its drop-down.</summary>
+  public ToolStripDropDownButton ZoomButton => _zoomButton;
 
   /// <summary>The property and events grid, or <see langword="null"/>.</summary>
   public DesignInspectorView? InspectorView { get; private set; }
@@ -439,19 +448,29 @@ internal sealed partial class DesignerWindow : Form {
     session.StateChanged += this.OnSessionStateChanged;
     var catalogNote = this.UseCatalogOf(session.Paths.Project);
 
-    var surface = new DesignSurface(session.History, this.Catalog) { LayoutMode = _layoutMode };
+    var settings = this.Appearance.Settings;
+    var surface = new DesignSurface(session.History, this.Catalog) {
+      LayoutMode = _layoutMode,
+      GridSize = new(settings.GridSize, settings.GridSize),
+      SnapBaselines = _snapBaselines,
+      SnapSpacing = _snapSpacing,
+    };
     session.Commands = surface.Commands;
     surface.Commands.CodeStyle = CodeStyle.ForFile(session.Paths.CodeFile);
     var inspector = new DesignInspector(surface);
     surface.Selection.Changed += (_, _) => this.UpdateState();
     surface.SceneChanged += (_, _) => this.UpdateState();
-    var surfaceView = new DesignSurfaceView(surface) { Dock = DockStyle.Fill, FormTheme = this.Appearance.FormTheme };
+    surface.GuidesChanged += (_, _) => this.UpdateState();
+    var surfaceView = new DesignSurfaceView(surface) { FormTheme = this.Appearance.FormTheme, ShowGrid = settings.ShowGrid };
+    var surfaceFrame = new DesignRulerFrame(surfaceView) { Dock = DockStyle.Fill, ShowRulers = settings.ShowRulers };
+    surfaceView.ViewportChanged += (_, _) => this.UpdateState();
+    surfaceView.PointerMoved += (_, p) => _pointerInfo.Text = $"{p.X}, {p.Y}";
     var inspectorView = new DesignInspectorView(inspector) { Dock = DockStyle.Fill };
     var outlineView = new DesignOutlineView(new DesignOutline(surface)) { Dock = DockStyle.Fill };
     surfaceView.ComponentDoubleClick += (_, _) => this.ShowHandler(inspector.CreateDefaultHandler(), inspector.LastError);
     inspectorView.HandlerActivated += (_, handler) => this.ShowHandler(handler, null);
 
-    Replace(_surfaceHost, surfaceView);
+    Replace(_surfaceHost, surfaceFrame);
     Replace(_inspectorHost, inspectorView);
     Replace(_outlineHost, outlineView);
     this.Rules?.Dispose();
@@ -460,6 +479,7 @@ internal sealed partial class DesignerWindow : Form {
     this.Rules = rules;
     this.Surface = surface;
     this.SurfaceView = surfaceView;
+    this.SurfaceFrame = surfaceFrame;
     this.InspectorView = inspectorView;
     this.OutlineView = outlineView;
     _inspector = inspector;

@@ -49,6 +49,15 @@ internal sealed class DesignerSettings {
   /// <summary>The recently opened forms as <see cref="RecentItems.Save"/> wrote them, or <see langword="null"/>.</summary>
   public string? Recent { get; set; }
 
+  /// <summary>Whether rulers frame the design surface; on by default.</summary>
+  public bool ShowRulers { get; set; } = true;
+
+  /// <summary>Whether the layout grid shows as dots on the form; off by default.</summary>
+  public bool ShowGrid { get; set; }
+
+  /// <summary>The layout grid's pitch in pixels, for the dots and for snapping to the grid; 8 by default.</summary>
+  public int GridSize { get; set; } = 8;
+
   /// <summary>The settings file: <see cref="PathVariable"/>, else <c>settings.json</c> in the user's application-data folder.</summary>
   public static string DefaultPath
     => Environment.GetEnvironmentVariable(PathVariable) is { Length: > 0 } path
@@ -75,8 +84,14 @@ internal sealed class DesignerSettings {
     settings.TranslationProvider = Text(root["translationProvider"]) is { Length: > 0 } provider ? provider : null;
     settings.Layout = Raw(root["layout"]);
     settings.Recent = Raw(root["recent"]);
+    settings.ShowRulers = Flag(root["rulers"], settings.ShowRulers);
+    settings.ShowGrid = Flag(root["grid"], settings.ShowGrid);
+    settings.GridSize = root["gridSize"] is JsonValue size && size.TryGetValue<int>(out var pitch) && pitch is >= 2 and <= 100 ? pitch : settings.GridSize;
     return settings;
   }
+
+  private static bool Flag(JsonNode? node, bool fallback)
+    => node is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : fallback;
 
   /// <summary>Writes the settings, creating the folder; failures are swallowed, as a lost preference is no reason to fail.</summary>
   /// <returns>Whether the file was written.</returns>
@@ -88,6 +103,9 @@ internal sealed class DesignerSettings {
       ["formPreview"] = Name(this.FormPreview),
       ["layout"] = this.Layout,
       ["recent"] = this.Recent,
+      ["rulers"] = this.ShowRulers,
+      ["grid"] = this.ShowGrid,
+      ["gridSize"] = this.GridSize,
     };
     if (this.TranslationProvider is { Length: > 0 } provider)
       root["translationProvider"] = provider;

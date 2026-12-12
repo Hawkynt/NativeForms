@@ -32,16 +32,47 @@ public static class DesignRenderer {
     var height = Math.Max(1, (int)Math.Round(root.Height * scale));
     using var surface = createSurface(width, height, root.BackColor);
     var graphics = surface.Graphics;
-    Draw(graphics, root, Point.Empty, scale);
+    var grid = root is DesignRootPanel panel ? panel.GridDots : Size.Empty;
+    if (root is DesignRootPanel hidden)
+      hidden.GridDots = Size.Empty;
+
+    try {
+      Draw(graphics, root, Point.Empty, scale);
+    } finally {
+      if (root is DesignRootPanel shown)
+        shown.GridDots = grid;
+    }
 
     var argb = new int[width * height];
     surface.CopyPixels(argb);
     return new(width, height, argb, PngWriter.Encode(width, height, argb));
   }
 
-  private static void Draw(IGraphics graphics, Control control, Point origin, double scale) {
-    var at = new Point((int)Math.Round(origin.X * scale), (int)Math.Round(origin.Y * scale));
+  /// <summary>
+  /// Paints a scene straight onto a graphics, zoomed, with design (0, 0) at <paramref name="at"/>: the
+  /// zoomed surface view draws the form this way. Grid dots, when asked for, go between the form's
+  /// background and its controls, one pixel each at any zoom.
+  /// </summary>
+  internal static void Paint(IGraphics graphics, Control root, Point at, double scale, Size gridDots) {
     var local = new TransformedGraphics(graphics, at, scale);
+    local.PushClip(new(0, 0, root.Width, root.Height));
+    try {
+      if (root is OwnerDrawnControl drawn)
+        drawn.DrawTo(local);
+      else
+        local.FillRectangle(root.BackColor, new(0, 0, root.Width, root.Height));
+
+      DesignRootPanel.DrawGrid(graphics, gridDots, root.Size, scale, at, DesignRootPanel.GridColor(root.BackColor));
+      foreach (var child in root.Controls)
+        if (child.Visible)
+          Draw(graphics, child, new(child.Left, child.Top), scale, at);
+    } finally {
+      local.PopClip();
+    }
+  }
+
+  private static void Draw(IGraphics graphics, Control control, Point origin, double scale, Point at = default) {
+    var local = new TransformedGraphics(graphics, new(at.X + (int)Math.Round(origin.X * scale), at.Y + (int)Math.Round(origin.Y * scale)), scale);
     local.PushClip(new(0, 0, control.Width, control.Height));
     try {
       switch (control) {
@@ -58,7 +89,7 @@ public static class DesignRenderer {
 
       foreach (var child in control.Controls)
         if (child.Visible)
-          Draw(graphics, child, new(origin.X + child.Left, origin.Y + child.Top), scale);
+          Draw(graphics, child, new(origin.X + child.Left, origin.Y + child.Top), scale, at);
     } finally {
       local.PopClip();
     }
