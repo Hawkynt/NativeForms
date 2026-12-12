@@ -45,7 +45,7 @@ internal sealed class DesignBindingTests {
   private static readonly DesignBinding _TwoWay = new("nameTextBox", "Text", "ViewModel", "Name", BindingMode.TwoWay, "PersonViewModel");
 
   private static string Bound(params string[] statements) {
-    var text = Form.Replace("this.ResumeLayout(false);\n", "this.ResumeLayout(false);\n" + string.Concat(statements.Select(s => "        " + s + "\n")));
+    var text = Form.ReplaceLineEndings("\n").Replace("this.ResumeLayout(false);\n", "this.ResumeLayout(false);\n" + string.Concat(statements.Select(s => "        " + s + "\n")));
     return text.Replace("using Hawkynt.NativeForms;\n", "using Hawkynt.NativeForms;\nusing Hawkynt.NativeForms.ComponentModel;\n");
   }
 
