@@ -2430,6 +2430,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       XLIFF 1.2 and 2.0 (a file per target culture, states, notes from comments) export and import; the
       import's diff preview lists added, changed and unknown keys, unknown keys are added only when chosen,
       and the import is one undo step (#233).
+- [x] `ITranslationSuggestionProvider` (batch, async, source and target culture, glossary), chosen by name
+      from an explicit `TranslationSuggestionProviders` list in the designer settings, off by default and
+      never called unless asked; suggestions are one undo step marked for review until accepted; the
+      `pseudo` provider pseudo-localizes (`Save` → `[Šåvé !!!]`) (#234).
 - [ ] The resource editor docked in the designer's document well, with the shell redesign (#202).
 
 ### 17.10 Assistant (`NativeForms.Design/Assist`, epic #180)
