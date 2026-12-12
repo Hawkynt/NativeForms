@@ -9,20 +9,22 @@
 
 ### Namespace `Hawkynt.NativeForms.Designer`
 
-[`DesignerCommandLine`](#designercommandline)
+[`DesignerCommandLine`](#designercommandline) · [`DesignerMcpMode`](#designermcpmode)
 
 #### `DesignerCommandLine`
 
-The designer's command line: `nativeforms-designer [<MyForm.cs|MyForm.Designer.cs>] [--project <path.csproj>]`, `nativeforms-designer resx <Strings.resx>` for the resource editor, or `nativeforms-designer report <migration.json>` for a WinForms migration report.
+The designer's command line: `nativeforms-designer [<MyForm.cs|MyForm.Designer.cs>] [--project <path.csproj>]`, `nativeforms-designer resx <Strings.resx>` for the resource editor, or `nativeforms-designer report <migration.json>` for a WinForms migration report, or `nativeforms-designer mcp [--stdio | --http <port>] <MyForm.cs>` for a headless MCP server.
 
 Implements `IEquatable<DesignerCommandLine>`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `DesignerCommandLine` | `DesignerCommandLine(string File, string Project, bool ShowHelp, string Error, bool Smoke = false, bool Resources = false, bool Report = false)` | The designer's command line: `nativeforms-designer [<MyForm.cs\|MyForm.Designer.cs>] [--project <path.csproj>]`, `nativeforms-designer resx <Strings.resx>` for the resource editor, or `nativeforms-designer report <migration.json>` for a WinForms migration report. |
+| `DesignerCommandLine` | `DesignerCommandLine(string File, string Project, bool ShowHelp, string Error, bool Smoke = false, bool Resources = false, bool Report = false, DesignerMcpMode Mcp = 0, int McpPort = 0)` | The designer's command line: `nativeforms-designer [<MyForm.cs\|MyForm.Designer.cs>] [--project <path.csproj>]`, `nativeforms-designer resx <Strings.resx>` for the resource editor, or `nativeforms-designer report <migration.json>` for a WinForms migration report, or `nativeforms-designer mcp [--stdio \| --http <port>] <MyForm.cs>` for a headless MCP server. |
 | `Usage` | `const string Usage` | The usage text. |
 | `Error` | `string Error { get; init; }` | Why the arguments were refused, or `null`. |
 | `File` | `string File { get; init; }` | The form to open, or `null` for an empty window. |
+| `McpPort` | `int McpPort { get; init; }` | The loopback port of `mcp --http`. |
+| `Mcp` | `DesignerMcpMode Mcp { get; init; }` | Whether `mcp` asked for a headless MCP server, and over which transport. |
 | `Project` | `string Project { get; init; }` | The project given with `--project`, or `null` to look for one. |
 | `Report` | `bool Report { get; init; }` | Whether `File` is a migration report to show (`report <file>`). |
 | `Resources` | `bool Resources { get; init; }` | Whether `File` opens in the resource editor (`resx <file>`, or any `.resx` file). |
@@ -33,4 +35,16 @@ Implements `IEquatable<DesignerCommandLine>`.
 ```csharp
 var line = DesignerCommandLine.Parse(["MainForm.cs", "--project", "App.csproj"]);
 // line.File == "MainForm.cs", line.Project == "App.csproj", line.Error == null
+var mcp = DesignerCommandLine.Parse(["mcp", "--http", "8765", "MainForm.cs"]);
+// mcp.Mcp == DesignerMcpMode.Http, mcp.McpPort == 8765
 ```
+
+#### `DesignerMcpMode`
+
+How `nativeforms-designer mcp` serves the form, or that it does not.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | No MCP server: the designer window. |
+| `Stdio` | `1` | Headless, over the process's standard input and output. |
+| `Http` | `2` | Headless, over HTTP on a loopback port. |

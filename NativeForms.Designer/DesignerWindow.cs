@@ -43,6 +43,8 @@ internal sealed class DesignerWindow : Form {
   private readonly ToolStripMenuItem _themeMenu = new("&Theme");
   private readonly ToolStripMenuItem _accentMenu = new("&Accent");
   private readonly ToolStripMenuItem _previewMenu = new("Form &preview");
+  private readonly ToolStripMenuItem _serveMcp = new("Serve over &MCP") { CheckOnClick = false };
+  private readonly ToolStripMenuItem _copyMcpToken = new("Copy MCP &token") { Enabled = false };
   private bool _checking;
 
   /// <summary>Builds the window with an empty workspace.</summary>
@@ -97,7 +99,9 @@ internal sealed class DesignerWindow : Form {
       if (!this.ConfirmDiscard())
         e.Cancel = true;
     };
+    this.Mcp = new(this);
     this.FormClosed += (_, _) => {
+      _ = this.Mcp.StopAsync();
       _watch.Stop();
       Application.SystemThemeChanged -= this.OnSystemThemeChanged;
     };
@@ -127,6 +131,40 @@ internal sealed class DesignerWindow : Form {
 
   /// <summary>The status line.</summary>
   public string StatusText => _status.Text;
+
+  /// <summary>The in-app MCP server (Tools &gt; Serve over MCP).</summary>
+  public DesignerMcpService Mcp { get; }
+
+  /// <summary>Tools &gt; Serve over MCP: checked while the open form is served.</summary>
+  public ToolStripMenuItem ServeMcpMenu => _serveMcp;
+
+  /// <summary>
+  /// Starts or stops serving the open form to MCP clients. Starting copies the session token to the clipboard and
+  /// shows the endpoint in the status line.
+  /// </summary>
+  public async Task ToggleMcpAsync() {
+    if (this.Mcp.IsServing) {
+      await this.Mcp.StopAsync();
+      _status.Text = "Stopped serving over MCP.";
+    } else if (this.Mcp.Start() is { } error)
+      this.ShowError(error);
+    else if (this.Mcp.Http is { } http) {
+      var copied = TryCopy(http.Token);
+      _status.Text = $"Serving over MCP at {http.Endpoint}" + (copied ? "; the token is on the clipboard." : ".");
+    }
+
+    _serveMcp.Checked = this.Mcp.IsServing;
+    _copyMcpToken.Enabled = this.Mcp.IsServing;
+  }
+
+  private static bool TryCopy(string text) {
+    try {
+      Clipboard.SetText(text);
+      return true;
+    } catch (Exception e) when (e is InvalidOperationException or NotSupportedException or PlatformNotSupportedException) {
+      return false;
+    }
+  }
 
   /// <summary>The rule findings' summary in the status bar (<c>1 warning, 2 suggestions</c>), empty when there are none.</summary>
   public string FindingsText => _findings.Text;
@@ -607,11 +645,21 @@ internal sealed class DesignerWindow : Form {
     edit.DropDownItems.Add(new ToolStripSeparator());
     edit.DropDownItems.Add(_delete);
 
+    _serveMcp.Click += async (_, _) => await this.ToggleMcpAsync();
+    _copyMcpToken.Click += (_, _) => {
+      if (this.Mcp.Http is { } http && TryCopy(http.Token))
+        _status.Text = "The MCP token is on the clipboard.";
+    };
+    var tools = new ToolStripMenuItem("&Tools");
+    tools.DropDownItems.Add(_serveMcp);
+    tools.DropDownItems.Add(_copyMcpToken);
+
     var menu = new MenuStrip { Dock = DockStyle.Top };
     menu.Items.Add(file);
     menu.Items.Add(edit);
     menu.Items.Add(this.BuildViewMenu());
     menu.Items.Add(_rules);
+    menu.Items.Add(tools);
     return menu;
   }
 }
