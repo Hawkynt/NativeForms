@@ -13,17 +13,18 @@
 
 #### `DesignerCommandLine`
 
-The designer's command line: `nativeforms-designer [<MyForm.cs|MyForm.Designer.cs>] [--project <path.csproj>]`, or `nativeforms-designer resx <Strings.resx>` for the resource editor.
+The designer's command line: `nativeforms-designer [<MyForm.cs|MyForm.Designer.cs>] [--project <path.csproj>]`, `nativeforms-designer resx <Strings.resx>` for the resource editor, or `nativeforms-designer report <migration.json>` for a WinForms migration report.
 
 Implements `IEquatable<DesignerCommandLine>`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `DesignerCommandLine` | `DesignerCommandLine(string File, string Project, bool ShowHelp, string Error, bool Smoke = false, bool Resources = false)` | The designer's command line: `nativeforms-designer [<MyForm.cs\|MyForm.Designer.cs>] [--project <path.csproj>]`, or `nativeforms-designer resx <Strings.resx>` for the resource editor. |
+| `DesignerCommandLine` | `DesignerCommandLine(string File, string Project, bool ShowHelp, string Error, bool Smoke = false, bool Resources = false, bool Report = false)` | The designer's command line: `nativeforms-designer [<MyForm.cs\|MyForm.Designer.cs>] [--project <path.csproj>]`, `nativeforms-designer resx <Strings.resx>` for the resource editor, or `nativeforms-designer report <migration.json>` for a WinForms migration report. |
 | `Usage` | `const string Usage` | The usage text. |
 | `Error` | `string Error { get; init; }` | Why the arguments were refused, or `null`. |
 | `File` | `string File { get; init; }` | The form to open, or `null` for an empty window. |
 | `Project` | `string Project { get; init; }` | The project given with `--project`, or `null` to look for one. |
+| `Report` | `bool Report { get; init; }` | Whether `File` is a migration report to show (`report <file>`). |
 | `Resources` | `bool Resources { get; init; }` | Whether `File` opens in the resource editor (`resx <file>`, or any `.resx` file). |
 | `ShowHelp` | `bool ShowHelp { get; init; }` | Whether `--help` was asked for. |
 | `Smoke` | `bool Smoke { get; init; }` | Whether `--smoke` asked for an unattended check of the app (`DesignerSmoke`). |

@@ -1,0 +1,276 @@
+using System.Text.Json;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+namespace Hawkynt.NativeForms.Design.Tests;
+
+/// <summary>#236: the importer's fallback policy and the migration report.</summary>
+[TestFixture]
+internal sealed class WinFormsFallbacksTests {
+  // A form as the rewrite step leaves it: toolkit types by simple name, except what has no counterpart.
+  private const string Designer = """
+    using System.Drawing;
+    using Hawkynt.NativeForms;
+
+    namespace App;
+
+    partial class MainForm {
+      private System.Windows.Forms.DataVisualization.Charting.Chart chart1;
+      private Button button1;
+      private LinkLabel link1;
+      private System.Windows.Forms.StatusBarPanel statusPanel1;
+
+      private void InitializeComponent() {
+        this.chart1 = new System.Windows.Forms.DataVisualization.Charting.Chart();
+        this.button1 = new Button();
+        this.link1 = new LinkLabel();
+        this.statusPanel1 = new System.Windows.Forms.StatusBarPanel();
+        ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();
+        this.SuspendLayout();
+        this.chart1.Location = new Point(12, 40);
+        this.chart1.Name = "chart1";
+        this.chart1.Size = new Size(300, 200);
+        this.chart1.Dock = DockStyle.Fill;
+        this.chart1.Palette = System.Windows.Forms.DataVisualization.Charting.ChartColorPalette.Pastel;
+        this.chart1.Controls.Add(this.button1);
+        this.button1.Text = "OK";
+        this.link1.UseMnemonic = false;
+        this.statusPanel1.Text = "Ready";
+        this.Controls.Add(this.chart1);
+        this.Controls.Add(this.link1);
+        this.chart1.Tag = this.statusPanel1;
+        this.IsMdiContainer = true;
+        this.Text = "Main";
+        ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();
+        this.ResumeLayout(false);
+      }
+    }
+    """;
+
+  private const string CodeBehind = """
+    using Hawkynt.NativeForms;
+
+    namespace App;
+
+    public partial class MainForm : Form {
+      public MainForm() {
+        this.InitializeComponent();
+        this.chart1.Series.Clear();
+        this.chart1.Visible = true;
+        this.statusPanel1.Width = 5;
+      }
+    }
+    """;
+
+  // The expectations are written with \n; a checkout with \r\n gives the raw strings those.
+  private static WinFormsFallbackResult Run()
+    => WinFormsFallbacks.Apply("MainForm.Designer.cs", Designer.ReplaceLineEndings("\n"), "MainForm.cs", CodeBehind.ReplaceLineEndings("\n"));
+
+  [Test]
+  public void Given_AChart_Then_APlaceholderPanelNamedChart1WithTheSameBoundsExists_AndTheReportListsItWithItsLocation() {
+    var result = Run();
+    var entry = result.Report.Items.Single(i => i.Item == "chart1 (Chart)");
+
+    Assert.Multiple(() => {
+      Assert.That(result.Designer, Does.Contain("[global::Hawkynt.NativeForms.ComponentModel.MigratedFrom(\"System.Windows.Forms.DataVisualization.Charting.Chart\")]\n  private global::Hawkynt.NativeForms.Panel chart1;"));
+      Assert.That(result.Designer, Does.Contain("this.chart1 = new global::Hawkynt.NativeForms.Panel();"));
+      Assert.That(result.Designer, Does.Contain("this.chart1.Location = new Point(12, 40);"));
+      Assert.That(result.Designer, Does.Contain("this.chart1.Size = new Size(300, 200);"));
+      Assert.That(result.Designer, Does.Contain("this.chart1.Dock = DockStyle.Fill;"));
+      Assert.That(result.Designer, Does.Contain("this.chart1.Controls.Add(this.button1);"), "children stay");
+      Assert.That(entry.Outcome, Is.EqualTo(MigrationOutcome.Fallback));
+      Assert.That((entry.File, entry.Line), Is.EqualTo(("MainForm.Designer.cs", 7)));
+    });
+  }
+
+  [Test]
+  public void Given_UnsupportedSettings_Then_TheyMoveToOnUnsupportedWinFormsMembers_UnderTheOriginalSymbol_WithFileAndLine() {
+    var result = Run();
+    var mdi = result.Report.Items.Single(i => i.Item == "this.IsMdiContainer");
+    var mnemonic = result.Report.Items.Single(i => i.Item == "link1.UseMnemonic");
+    var palette = result.Report.Items.Single(i => i.Item == "chart1.Palette");
+
+    Assert.Multiple(() => {
+      Assert.That(result.Designer, Does.Not.Contain("IsMdiContainer").And.Not.Contain("UseMnemonic").And.Not.Contain("Palette").And.Not.Contain("BeginInit"));
+      Assert.That(result.Designer, Does.Contain("this.OnUnsupportedWinFormsMembers();\n  }"));
+      Assert.That(result.Designer, Does.Contain("partial void OnUnsupportedWinFormsMembers();"));
+      Assert.That(result.CodeBehind, Does.Contain("partial void OnUnsupportedWinFormsMembers() {\n#if WINFORMS_ORIGINAL\n    ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();"));
+      Assert.That(result.CodeBehind, Does.Contain("    this.link1.UseMnemonic = false;\n    this.IsMdiContainer = true;\n    ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();\n#endif\n  }"));
+      Assert.That((mdi.File, mdi.Line, mdi.Outcome), Is.EqualTo(("MainForm.Designer.cs", 31, MigrationOutcome.Fallback)));
+      Assert.That(mdi.Original, Is.EqualTo("this.IsMdiContainer = true;"));
+      Assert.That(mdi.MovedTo, Does.StartWith("MainForm.cs:"));
+      Assert.That(result.CodeBehind.Split('\n')[int.Parse(mdi.MovedTo!.Split(':')[1]) - 1].Trim(), Is.EqualTo("this.IsMdiContainer = true;"));
+      Assert.That(mnemonic.Outcome, Is.EqualTo(MigrationOutcome.Fallback));
+      Assert.That(palette.Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+      Assert.That(result.Report.Items.Where(i => i.Item.EndsWith("(as ISupportInitialize)", StringComparison.Ordinal)).Select(i => i.Item), Is.EqualTo(new[] { "chart1.BeginInit (as ISupportInitialize)", "chart1.EndInit (as ISupportInitialize)" }));
+    });
+  }
+
+  [Test]
+  public void Given_AMissingComponent_Then_ItAndEveryStatementUsingItAreKeptUnderTheOriginalSymbol() {
+    var result = Run();
+
+    Assert.Multiple(() => {
+      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n  private System.Windows.Forms.StatusBarPanel statusPanel1;\n#endif"));
+      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.chart1.Tag = this.statusPanel1;\n#endif"), "a placeholder statement that uses the component too");
+      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.statusPanel1.Text = \"Ready\";\n#endif"));
+      Assert.That(result.Report.Items.Single(i => i.Item == "statusPanel1 (StatusBarPanel)").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+    });
+  }
+
+  [Test]
+  public void Given_CodeBehindUsingWhatAPlaceholderLacks_Then_ItIsGuarded_AndWhatItHasStays() {
+    var result = Run();
+    var series = result.Report.Items.Single(i => i.Item == "this.chart1.Series.Clear();");
+
+    Assert.Multiple(() => {
+      Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    this.chart1.Series.Clear();\n#endif"));
+      Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    this.statusPanel1.Width = 5;\n#endif"));
+      Assert.That(result.CodeBehind, Does.Contain("\n    this.chart1.Visible = true;"));
+      Assert.That(result.CodeBehind, Does.Not.Contain("#if WINFORMS_ORIGINAL\n    this.chart1.Visible"));
+      Assert.That((series.File, series.Line, series.Outcome), Is.EqualTo(("MainForm.cs", 8, MigrationOutcome.NeedsAttention)));
+    });
+  }
+
+  [Test]
+  public void Given_TheRewrittenForm_Then_TheProjectStillBuilds_AndBuildsWithTheOriginalSymbolUndefined() {
+    var result = Run();
+    var parse = new CSharpParseOptions(LanguageVersion.Preview);
+    var compilation = CSharpCompilation.Create("Fallbacks" + Guid.NewGuid().ToString("N"),
+      [CSharpSyntaxTree.ParseText(result.Designer, parse, "MainForm.Designer.cs"), CSharpSyntaxTree.ParseText(result.CodeBehind, parse, "MainForm.cs")],
+      References(), new(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Disable));
+    var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
+
+    Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors) + Environment.NewLine + result.Designer + Environment.NewLine + result.CodeBehind);
+  }
+
+  [Test]
+  public void Given_FilesWithCrLf_Then_TheRewrittenFilesKeepCrLf() {
+    var result = WinFormsFallbacks.Apply("MainForm.Designer.cs", Designer.ReplaceLineEndings("\r\n"), "MainForm.cs", CodeBehind.ReplaceLineEndings("\r\n"));
+
+    Assert.Multiple(() => {
+      Assert.That(result.Designer.Replace("\r\n", ""), Does.Not.Contain('\n'));
+      Assert.That(result.CodeBehind.Replace("\r\n", ""), Does.Not.Contain('\n'));
+      Assert.That(result.CodeBehind, Does.Contain("partial void OnUnsupportedWinFormsMembers() {\r\n#if WINFORMS_ORIGINAL\r\n"));
+    });
+  }
+
+  [Test]
+  public void Given_AFormWithNothingUnsupported_Then_BothFilesStayByteForByte() {
+    const string designer = """
+      using Hawkynt.NativeForms;
+      namespace App;
+      partial class Plain {
+        private Button button1;
+        private void InitializeComponent() {
+          this.button1 = new Button();
+          this.button1.Text = "OK";
+          this.Controls.Add(this.button1);
+        }
+      }
+      """;
+    const string code = "using Hawkynt.NativeForms;\nnamespace App;\npublic partial class Plain : Form { }\n";
+
+    var result = WinFormsFallbacks.Apply("Plain.Designer.cs", designer, "Plain.cs", code);
+
+    Assert.Multiple(() => {
+      Assert.That(result.Designer, Is.EqualTo(designer));
+      Assert.That(result.CodeBehind, Is.EqualTo(code));
+      Assert.That(result.Report.Items, Is.Empty);
+    });
+  }
+
+  [Test]
+  public void Given_AReport_Then_MarkdownListsEachFile_WithTheEntriesNeedingAttentionFirst() {
+    var markdown = Run().Report.ToMarkdown();
+
+    Assert.Multiple(() => {
+      Assert.That(markdown, Does.StartWith("# Migration report\n"));
+      Assert.That(markdown, Does.Contain("## MainForm.Designer.cs").And.Contain("## MainForm.cs"));
+      Assert.That(markdown, Does.Contain("| 7 | chart1 (Chart) | fallback |"));
+      Assert.That(markdown.IndexOf("needs attention |", StringComparison.Ordinal), Is.LessThan(markdown.IndexOf("| fallback |", StringComparison.Ordinal)));
+    });
+  }
+
+  [Test]
+  public void Given_AReport_Then_ItsJsonFollowsTheSchema_AndReadsBack() {
+    var report = Run().Report;
+    var json = report.ToJson();
+    var back = MigrationReport.FromJson(json);
+
+    using var schema = JsonDocument.Parse(MigrationReport.JsonSchema);
+    using var document = JsonDocument.Parse(json);
+    var problems = new List<string>();
+    Validate(schema.RootElement, document.RootElement, "$", problems);
+
+    Assert.Multiple(() => {
+      Assert.That(problems, Is.Empty, string.Join(Environment.NewLine, problems));
+      Assert.That(back.Items, Is.EqualTo(report.Items));
+      Assert.That(document.RootElement.GetProperty("summary").GetProperty("needsAttention").GetInt32(), Is.EqualTo(report.Count(MigrationOutcome.NeedsAttention)));
+    });
+  }
+
+  [Test]
+  public void Given_TheSchema_Then_ItRejectsAnUnknownOutcome_AndAMissingField() {
+    using var schema = JsonDocument.Parse(MigrationReport.JsonSchema);
+    using var bad = JsonDocument.Parse("""{ "version": 1, "summary": { "mapped": 0, "adjusted": 0, "fallback": 0, "needsAttention": 0 }, "items": [ { "file": "a", "line": 1, "item": "x", "outcome": "lost" } ] }""");
+    var problems = new List<string>();
+    Validate(schema.RootElement, bad.RootElement, "$", problems);
+
+    Assert.Multiple(() => {
+      Assert.That(problems, Has.Some.Contains("$.items[0].outcome"));
+      Assert.That(problems, Has.Some.Contains("detail"));
+      Assert.Throws<FormatException>(() => MigrationReport.FromJson("""{ "version": 2, "items": [] }"""));
+    });
+  }
+
+  /// <summary>The part of JSON Schema the report's schema uses: type, const, enum, minimum, required, properties, additionalProperties, items.</summary>
+  private static void Validate(JsonElement schema, JsonElement value, string path, List<string> problems) {
+    if (schema.TryGetProperty("type", out var type)) {
+      var ok = type.GetString() switch {
+        "object" => value.ValueKind == JsonValueKind.Object,
+        "array" => value.ValueKind == JsonValueKind.Array,
+        "string" => value.ValueKind == JsonValueKind.String,
+        "integer" => value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out _),
+        _ => false,
+      };
+      if (!ok) {
+        problems.Add($"{path} is not {type.GetString()}");
+        return;
+      }
+    }
+
+    if (schema.TryGetProperty("const", out var constant) && constant.GetRawText() != value.GetRawText())
+      problems.Add($"{path} is not {constant.GetRawText()}");
+    if (schema.TryGetProperty("enum", out var values) && !values.EnumerateArray().Any(v => v.GetRawText() == value.GetRawText()))
+      problems.Add($"{path} is not one of {values.GetRawText()}");
+    if (schema.TryGetProperty("minimum", out var minimum) && value.GetInt64() < minimum.GetInt64())
+      problems.Add($"{path} is below {minimum.GetInt64()}");
+
+    if (value.ValueKind == JsonValueKind.Object) {
+      if (schema.TryGetProperty("required", out var required))
+        foreach (var name in required.EnumerateArray().Select(r => r.GetString()!))
+          if (!value.TryGetProperty(name, out _))
+            problems.Add($"{path} lacks {name}");
+
+      var properties = schema.TryGetProperty("properties", out var p) ? p : default;
+      foreach (var property in value.EnumerateObject())
+        if (properties.ValueKind == JsonValueKind.Object && properties.TryGetProperty(property.Name, out var sub))
+          Validate(sub, property.Value, path + "." + property.Name, problems);
+        else if (schema.TryGetProperty("additionalProperties", out var additional) && additional.ValueKind == JsonValueKind.False)
+          problems.Add($"{path} has {property.Name}");
+    }
+
+    if (value.ValueKind == JsonValueKind.Array && schema.TryGetProperty("items", out var items)) {
+      var i = 0;
+      foreach (var element in value.EnumerateArray())
+        Validate(items, element, $"{path}[{i++}]", problems);
+    }
+  }
+
+  private static IEnumerable<MetadataReference> References() {
+    var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    paths.Add(typeof(Control).Assembly.Location);
+    return paths.Where(File.Exists).Select(p => (MetadataReference)MetadataReference.CreateFromFile(p));
+  }
+}
