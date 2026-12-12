@@ -24,7 +24,7 @@ page tab "Basics"
   check box "Disabled" [disabled, focusable]
   check box "Tri-state (click me: on → mixed → off)" [disabled, checked, mixed, focusable]
   label "ToggleSwitch"
-  panel "Notifications 🔔 (colour emoji)" [focusable]
+  check box "Notifications 🔔 (colour emoji)" [checked, focusable]
   label "Label: mnemonic and image"
   label "&Underlined mnemonic"
   label "&Literal"
@@ -34,7 +34,7 @@ page tab "Basics"
   label "RadioButton (nested in a GroupBox)"
   grouping "Size 📏"
     radio button "Small 🐣" [focusable]
-    radio button "Medium" [focusable]
+    radio button "Medium" [checked, focusable]
     radio button "Large" [focusable]
   label "ProgressBar"
   progress bar

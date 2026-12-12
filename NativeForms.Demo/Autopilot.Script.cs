@@ -339,7 +339,7 @@ internal sealed partial class Autopilot {
       this.Expect(
           "the widget five pixels inside the right edge, where the spinner buttons paint (the hosted editor should stop a scrollbar-width short of it)",
           landed,
-          "GtkFixed");
+          "NativeFormsCanvas");
       this.Expect("NumericUpDown.Value", this.Read(() => numeric.Value), before + this.Read(() => numeric.Increment));
     });
 
@@ -1176,7 +1176,7 @@ internal sealed partial class Autopilot {
       var strip = this.ScreenOf(panel, size.Width - (thickness / 2), size.Height / 2);
       var landed = this.PressAt(strip);
       this.ReleaseAt(strip);
-      this.Expect("the widget a press on the scrollbar strip reached", landed, "GtkFixed");
+      this.Expect("the widget a press on the scrollbar strip reached", landed, "NativeFormsCanvas");
     });
 
     this.Check("Panel: scrolling moves a child out of the client area", () => {

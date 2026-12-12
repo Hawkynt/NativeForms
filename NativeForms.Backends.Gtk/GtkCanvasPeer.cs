@@ -73,7 +73,9 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
     // A GtkFixed rather than a GtkDrawingArea: same "draw" signal, but it can also host native
     // children. GtkFixed is window-less by default, so give it its own GDK window (before
     // realization) to receive input, and app-paintable so the theme leaves the pixels to us.
-    var widget = NativeMethods.gtk_fixed_new();
+    // A GtkFixed subclass whose accessible also publishes the control's element children (rows,
+    // cells, nodes, items); see GtkAccessibility.
+    var widget = GtkAccessibility.CreateCanvasWidget();
     NativeMethods.gtk_widget_set_has_window(widget, Bool(true));
     NativeMethods.gtk_widget_set_app_paintable(widget, Bool(true));
     return widget;
@@ -81,6 +83,9 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
 
   /// <inheritdoc />
   protected override void OnWidgetRealized() {
+    if (_accessibleOwner is { } owner)
+      GtkAccessibility.Attach(_widget, owner);
+
     NativeMethods.gtk_widget_set_can_focus(_widget, Bool(_focusable));
     NativeMethods.gtk_widget_add_events(_widget, GdkEventMask);
 
@@ -226,7 +231,20 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   }
 
   /// <inheritdoc />
+  public void AttachAccessible(Control owner) {
+    _accessibleOwner = owner;
+    GtkAccessibility.Attach(_widget, owner); // a no-op until the widget exists; OnWidgetRealized repeats it
+  }
+
+  /// <inheritdoc />
+  public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) => GtkAccessibility.Notify(_widget, kind, element);
+
+  /// <summary>The control this canvas realizes, for the accessibility bridge.</summary>
+  private Control? _accessibleOwner;
+
+  /// <inheritdoc />
   public override void Dispose() {
+    GtkAccessibility.Detach(_widget, _accessibleOwner);
     _graphics?.Dispose();
     _graphics = null;
     base.Dispose();

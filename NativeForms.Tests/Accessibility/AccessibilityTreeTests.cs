@@ -61,6 +61,30 @@ public sealed class AccessibilityTreeTests {
     AccessibilitySnapshots.Match(GalleryFixture, "Basics", page!);
   }
 
+  /// <summary>
+  /// The grid's rows are live elements: moving the current row in code is read back as the second row
+  /// selected. The parts of composite controls are published on GTK and Win32 so far.
+  /// </summary>
+  [Test]
+  public void Moving_the_grids_current_row_selects_that_rows_element() {
+    if (OperatingSystem.IsMacOS())
+      Assert.Ignore("the grid's rows and cells are not published on macOS yet");
+
+    const string name = "DataGridView 3x3";
+    var grid = (DataGridView)AccessibilityCases.All.First(c => c.Name == name).Create();
+    var form = AccessibilityCases.FormFor(name, grid);
+    AccessibleNode? before = null, after = null;
+    var failure = AccessibilityTreeHost.Run(form, session => {
+      before = session.Read();
+      session.OnUiThread(() => grid.SelectedRowIndex = 1);
+      after = session.Read();
+    });
+    Assert.That(failure, Is.Null, failure);
+    Assert.That(before?.Find("Row 2")?.States, Does.Not.Contain("selected"), before?.Format());
+    Assert.That(after?.Find("Row 2")?.States, Does.Contain("selected"), after?.Format());
+    Assert.That(after?.Find("Row 1")?.States, Does.Not.Contain("selected"), after?.Format());
+  }
+
   private const string BasicsFirstCaption = "Button + MVVM counter";
 
   /// <summary>Roles a user acts on, per platform API; each needs a name to be announced as more than its role.</summary>

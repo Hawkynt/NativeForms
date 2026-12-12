@@ -1226,6 +1226,27 @@ strategy (may differ per platform; note exceptions inline).
         check box, radio button, link, tab or menu item. Reading the GTK tree back this way found 20 of the
         23 ATK role numbers wrong (a check box was announced as a check menu item, a label as text); they
         are corrected against `atk_role_get_name`.
+  - [~] **Child elements of composite owner-drawn controls** (#269). Core grows a Windows-Forms-shaped
+        `AccessibleObject` (name, role, state, bounds, default action, children, focus) behind
+        `Control.AccessibilityObject`/`CreateAccessibilityInstance`, created only when asked for and kept
+        while the content holds. `DataGridView` publishes column headers, rows and cells in display order,
+        `TreeView` its visible nodes with expanded/collapsed state and an expand/collapse action,
+        `ListView` its items; check boxes, radio buttons and toggle switches report their checked state.
+        Selection, focus, state, name and structure changes reach the peer as notifications
+        (`IControlPeer.NotifyAccessible`). Asserted headlessly in `AccessibleObjectTests` and through the
+        platform in `AccessibilityTreeTests`.
+    - [x] GTK/ATK: the canvas widget's accessible is a `GtkContainerAccessible` subclass whose children
+          are `AtkObject`s implementing `AtkComponent` and `AtkAction`, all registered at run time through
+          `g_type_register_static` with function pointers; focus moves raise `active-descendant-changed`.
+          Read back over AT-SPI: the 3×3 grid is a table of three rows of three named cells, and moving
+          the current row in code selects that row's element.
+    - [x] Win32/UI Automation: the canvas answers `WM_GETOBJECT` for `UiaRootObjectId` with a provider
+          built from hand-made COM vtables (no COM interop, AOT-safe): the control is an
+          `IRawElementProviderFragmentRoot`, each part an `IRawElementProviderFragment` with toggle,
+          expand/collapse, selection-item or invoke pattern objects as its state calls for; focus,
+          selection and state changes are raised as UIA events while a client listens. MSAA keeps the
+          stock-control shadow. Read back through the UI Automation client on the Windows CI leg.
+    - [ ] macOS: `NSAccessibilityElement` children for the parts.
   - [ ] macOS/NSAccessibility (`CocoaAccessibility.Describe` ships: it sets `setAccessibilityLabel:`,
         `setAccessibilityHelp:` and a real AppKit role constant — resolved out of the framework's
         exported symbols rather than hardcoded — behind a `respondsToSelector:` guard, and both

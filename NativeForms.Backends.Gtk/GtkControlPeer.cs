@@ -709,7 +709,7 @@ internal abstract class GtkControlPeer : IControlPeer {
   /// <c>atk_role_get_name</c>, and read back over AT-SPI by <c>AccessibilityTreeTests</c>) —
   /// a role ATK has no word for maps to <c>ATK_ROLE_UNKNOWN</c> rather than being guessed at.
   /// </summary>
-  private static int AtkRoleOf(AccessibleRole role)
+  internal static int AtkRoleOf(AccessibleRole role)
       => role switch {
         AccessibleRole.StaticText => 28,    // ATK_ROLE_LABEL
         AccessibleRole.PushButton => 42,    // ATK_ROLE_PUSH_BUTTON
@@ -734,6 +734,11 @@ internal abstract class GtkControlPeer : IControlPeer {
         AccessibleRole.Window => 68,        // ATK_ROLE_WINDOW
         AccessibleRole.Pane => 38,          // ATK_ROLE_PANEL
         AccessibleRole.Graphic => 26,       // ATK_ROLE_IMAGE
+        AccessibleRole.Row => 88,           // ATK_ROLE_TABLE_ROW
+        AccessibleRole.Cell => 55,          // ATK_ROLE_TABLE_CELL
+        AccessibleRole.ColumnHeader => 56,  // ATK_ROLE_TABLE_COLUMN_HEADER
+        AccessibleRole.RowHeader => 57,     // ATK_ROLE_TABLE_ROW_HEADER
+        AccessibleRole.TreeItem => 89,      // ATK_ROLE_TREE_ITEM
         _ => 0,                             // ATK_ROLE_INVALID / unknown
       };
 

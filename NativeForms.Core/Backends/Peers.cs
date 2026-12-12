@@ -130,6 +130,19 @@ public interface IControlPeer : IDisposable {
   /// <param name="description">A longer description, or <see langword="null"/> for none.</param>
   /// <param name="role">What the control is; <see cref="AccessibleRole.Default"/> leaves the platform's own.</param>
   void SetAccessibleInfo(string? name, string? description, AccessibleRole role) { }
+
+  /// <summary>
+  /// Tells the peer which control it stands for, so it can answer the platform's accessibility queries
+  /// from <see cref="Control.AccessibilityObject"/> and its children when they arrive. Keeping the
+  /// reference costs nothing; the object itself is made only when something asks.
+  /// </summary>
+  /// <param name="owner">The control this peer realizes.</param>
+  void AttachAccessible(Control owner) { }
+
+  /// <summary>Raises a change of an element of this control's accessibility tree to the platform.</summary>
+  /// <param name="kind">What changed.</param>
+  /// <param name="element">The element that changed: the control's own, or one of its children.</param>
+  void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) { }
 }
 
 /// <summary>

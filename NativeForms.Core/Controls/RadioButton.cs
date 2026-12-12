@@ -13,6 +13,8 @@ public class RadioButton : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.RadioButton;
 
+  internal override AccessibleStates AccessibleStateFlags => this.Checked ? AccessibleStates.Checked : AccessibleStates.None;
+
   private const int _TextGap = 6;
 
   /// <summary>Whether this button is the selected one in its group.</summary>
@@ -111,7 +113,10 @@ public class RadioButton : OwnerDrawnControl {
   }
 
   /// <summary>Raises <see cref="CheckedChanged"/>.</summary>
-  protected virtual void OnCheckedChanged(EventArgs e) => this.CheckedChanged?.Invoke(this, e);
+  protected virtual void OnCheckedChanged(EventArgs e) {
+    this.NotifyAccessible(AccessibleEvent.StateChange);
+    this.CheckedChanged?.Invoke(this, e);
+  }
 
   /// <summary>Selects this button (checking it) and raises <see cref="Control.Click"/>.</summary>
   protected void Select() => this.OnClick(EventArgs.Empty);

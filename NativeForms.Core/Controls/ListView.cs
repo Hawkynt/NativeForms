@@ -41,7 +41,7 @@ namespace Hawkynt.NativeForms;
 /// </para>
 /// <para>TODO: a virtual-mode item API.</para>
 /// </remarks>
-public class ListView : OwnerDrawnControl {
+public partial class ListView : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.List;
 
@@ -591,7 +591,10 @@ public class ListView : OwnerDrawnControl {
   private int CheckIndent => this.CheckBoxes ? this.Theme.CheckBoxSize + _CheckGap : 0;
 
   /// <summary>Raises <see cref="SelectedIndexChanged"/>.</summary>
-  protected virtual void OnSelectedIndexChanged(EventArgs e) => this.SelectedIndexChanged?.Invoke(this, e);
+  protected virtual void OnSelectedIndexChanged(EventArgs e) {
+    this.NotifyAccessibleFocusedItem();
+    this.SelectedIndexChanged?.Invoke(this, e);
+  }
 
   /// <summary>Raises <see cref="ColumnClick"/>.</summary>
   protected virtual void OnColumnClick(ColumnClickEventArgs e) => this.ColumnClick?.Invoke(this, e);
@@ -816,6 +819,7 @@ public class ListView : OwnerDrawnControl {
   // --- Collection bookkeeping ------------------------------------------------------------------
 
   private void OnItemsChanged(object? sender, ListChangedEventArgs e) {
+    this.ResetAccessibleItems();
     var count = this.Items.Count;
     var changed = false;
     switch (e.ChangeType) {
