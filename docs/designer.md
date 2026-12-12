@@ -1441,6 +1441,39 @@ no entry. [winforms-import.md](winforms-import.md) is generated from the table: 
 unsupported, with its properties and events, and the types NativeForms lacks. A test fails when it is stale;
 `NATIVEFORMS_REGENERATE_DOCS=1` rewrites it.
 
+### Fallbacks and the migration report
+
+A migration never drops anything silently (#236). `WinFormsFallbacks.Apply` applies the fallback policy to one
+form, its `.Designer.cs` and its code-behind, and adds an entry with file and line to a `MigrationReport` for
+every change:
+
+- **Controls without a counterpart** (`Chart`, `StatusBar`, `ToolBar`, `DataGrid`) become a `Panel` with the
+  same name. The statements a panel takes stay: bounds, docking, anchoring, children, colours, events. The field
+  keeps the original type in `[MigratedFrom("System.Windows.Forms.DataVisualization.Charting.Chart")]`
+  (`Hawkynt.NativeForms.ComponentModel`).
+- **Components without a counterpart** (`MainMenu`, `StatusBarPanel`), the field and every statement that
+  uses it, are kept under `#if WINFORMS_ORIGINAL`.
+- **Unsupported and dropped settings.** Some `InitializeComponent` statements cannot stay: an assignment,
+  event hook-up or call that the table marks unsupported or dropped (`IsMdiContainer`,
+  `LinkLabel.UseMnemonic`, `ImeMode`), or one a placeholder cannot take (`chart1.Palette`, `BeginInit`). Each
+  moves to `partial void OnUnsupportedWinFormsMembers()` in the code-behind, under `#if WINFORMS_ORIGINAL`.
+  The form compiles, the code is kept, and the report says where it went (`MainForm.cs:31`).
+- **Code-behind** statements that use what a placeholder or a missing component lacks
+  (`chart1.Series.Clear()`) stay where they are, under `#if WINFORMS_ORIGINAL`, and the report lists them as
+  needing attention.
+- **Shims** are only generated where their behaviour is clear; this pass generates none.
+
+The pass handles fallbacks only; the rewrite of what the table maps (#238) adds its own mapped and adjusted
+entries to the same report. The report has four outcomes: mapped, adjusted (with what), fallback (with which)
+and needs attention (with why). It is written two ways:
+
+- `ToMarkdown()`: one table per file, the entries needing attention first.
+- `ToJson()`: the layout `MigrationReport.JsonSchema` (JSON Schema 2020-12) describes; a test checks the
+  output against it.
+
+`nativeforms-designer report migration.json` shows a report as a grid. The entries needing attention come
+first, with a filter by outcome; double-click or Enter opens the entry's file.
+
 ## Not yet
 
 The language services are not in the designer app yet: they attach to the code view of #204, which also

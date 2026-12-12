@@ -75,3 +75,21 @@ public sealed class GenerateDesignerCatalogAttribute(params Type[] assemblyOf) :
   /// <summary>One type from each assembly to catalogue; empty for the declaring assembly.</summary>
   public Type[] AssemblyOf { get; } = assemblyOf;
 }
+
+/// <summary>
+/// Marks a field the WinForms importer turned into a placeholder: the control's WinForms type had no
+/// NativeForms counterpart, so a <see cref="Panel"/> with the same name, bounds, docking and children
+/// stands in for it, and this attribute keeps the original type for the migration report and for whoever
+/// replaces the placeholder. Metadata only.
+/// </summary>
+/// <example>
+/// <code>
+/// [MigratedFrom("System.Windows.Forms.DataVisualization.Charting.Chart")]
+/// private Panel chart1;
+/// </code>
+/// </example>
+[AttributeUsage(AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Class)]
+public sealed class MigratedFromAttribute(string typeName) : Attribute {
+  /// <summary>The full name of the original WinForms type.</summary>
+  public string TypeName { get; } = typeName;
+}

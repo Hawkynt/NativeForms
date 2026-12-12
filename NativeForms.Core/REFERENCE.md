@@ -6868,7 +6868,7 @@ Implements `IContainerPeer`, `IControlPeer`, `IDisposable`.
 
 ### Namespace `Hawkynt.NativeForms.ComponentModel`
 
-[`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`Component`](#component) · [`Container`](#container) · [`DesignerBrowsableAttribute`](#designerbrowsableattribute) · [`DesignerCatalog`](#designercatalog) · [`DesignerCategoryAttribute`](#designercategoryattribute) · [`DesignerDefaultAttribute`](#designerdefaultattribute) · [`DesignerEventInfo`](#designereventinfo) · [`DesignerIconAttribute`](#designericonattribute) · [`DesignerPropertyInfo`](#designerpropertyinfo) · [`DesignerTypeInfo`](#designertypeinfo) · [`GenerateDesignerCatalogAttribute`](#generatedesignercatalogattribute) · [`IContainer`](#icontainer) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt)
+[`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`Component`](#component) · [`Container`](#container) · [`DesignerBrowsableAttribute`](#designerbrowsableattribute) · [`DesignerCatalog`](#designercatalog) · [`DesignerCategoryAttribute`](#designercategoryattribute) · [`DesignerDefaultAttribute`](#designerdefaultattribute) · [`DesignerEventInfo`](#designereventinfo) · [`DesignerIconAttribute`](#designericonattribute) · [`DesignerPropertyInfo`](#designerpropertyinfo) · [`DesignerTypeInfo`](#designertypeinfo) · [`GenerateDesignerCatalogAttribute`](#generatedesignercatalogattribute) · [`IContainer`](#icontainer) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`MigratedFromAttribute`](#migratedfromattribute) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt)
 
 #### `BindingExtensions`
 
@@ -7132,6 +7132,22 @@ Inherits `EventArgs`.
 | `ChangeType` | `ListChangeType ChangeType { get; }` | What happened. |
 | `Index` | `int Index { get; }` | The affected (or destination) index, or -1 for `Reset`. |
 | `OldIndex` | `int OldIndex { get; }` | The source index for a `Moved` change; -1 otherwise. |
+
+#### `MigratedFromAttribute`
+
+Marks a field the WinForms importer turned into a placeholder: the control's WinForms type had no NativeForms counterpart, so a `Panel` with the same name, bounds, docking and children stands in for it, and this attribute keeps the original type for the migration report and for whoever replaces the placeholder. Metadata only.
+
+Inherits `Attribute`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `MigratedFromAttribute` | `MigratedFromAttribute(string typeName)` | Marks a field the WinForms importer turned into a placeholder: the control's WinForms type had no NativeForms counterpart, so a `Panel` with the same name, bounds, docking and children stands in for it, and this attribute keeps the original type for the migration report and for whoever replaces the placeholder. Metadata only. |
+| `TypeName` | `string TypeName { get; }` | The full name of the original WinForms type. |
+
+```csharp
+[MigratedFrom("System.Windows.Forms.DataVisualization.Charting.Chart")]
+private Panel chart1;
+```
 
 #### `ObservableList<T>`
 

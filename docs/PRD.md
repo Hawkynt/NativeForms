@@ -2513,4 +2513,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       class has an entry.
 - [x] `docs/winforms-import.md` generated from the table (mapped, partial, unsupported per type, with
       properties and events, and the missing types); a test fails when it is stale.
-- [ ] Follow-up issues for the NativeForms controls the table lists as missing.
+- [x] Follow-up issues for the NativeForms controls the table lists as missing (#347 to #354).
+- [x] Fallback policy (#236, `WinFormsFallbacks`): placeholder `Panel` with name, bounds, docking and children
+      and `[MigratedFrom]` for a control without a counterpart; components without one kept under
+      `#if WINFORMS_ORIGINAL`; unsupported and dropped `InitializeComponent` statements moved to
+      `partial void OnUnsupportedWinFormsMembers()` in the code-behind under `#if WINFORMS_ORIGINAL`; code-behind
+      uses of missing members guarded in place; the form still compiles (tested with Roslyn).
+- [x] `MigrationReport` (#236): mapped, adjusted, fallback and needs-attention entries with file, line, original
+      code and where it moved; Markdown and JSON with a JSON Schema checked by a test; `nativeforms-designer
+      report <file>` shows it as a filterable grid that opens the entry's file.

@@ -49,6 +49,20 @@ if (commandLine.Resources && commandLine.Error is null && !commandLine.Smoke) {
   return 0;
 }
 
+if (commandLine.Report && commandLine.Error is null && !commandLine.Smoke) {
+  MigrationReportWindow report;
+  try {
+    report = MigrationReportWindow.Open(new MigrationReportDialogs(), commandLine.File!);
+  } catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException) {
+    ConsoleOutput.AttachToParent();
+    Console.Error.WriteLine(e.Message);
+    return 1;
+  }
+
+  Application.Run(report);
+  return 0;
+}
+
 var prompts = new DialogPrompts();
 var settingsPath = DesignerSettings.DefaultPath;
 var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog, settings: DesignerSettings.Load(settingsPath), settingsPath: settingsPath);
