@@ -58,6 +58,18 @@ internal sealed class DesignerSession {
   public bool IsDirty => !string.Equals(this.History.Text, _savedText, StringComparison.Ordinal)
     || !string.Equals(this.History.CodeBehind, _savedCode, StringComparison.Ordinal);
 
+  /// <summary>Whether the <c>.Designer.cs</c> differs from what is on disk as far as the designer knows.</summary>
+  public bool IsDesignerDirty => !string.Equals(this.History.Text, _savedText, StringComparison.Ordinal);
+
+  /// <summary>Whether <c>MyForm.cs</c> differs from what is on disk as far as the designer knows.</summary>
+  public bool IsCodeDirty => !string.Equals(this.History.CodeBehind, _savedCode, StringComparison.Ordinal);
+
+  /// <summary>How the <c>.Designer.cs</c> is encoded; a save keeps it.</summary>
+  public TextFileEncoding DesignerEncoding => _encoding;
+
+  /// <summary>How <c>MyForm.cs</c> is encoded (the <c>.Designer.cs</c>'s encoding when it does not exist yet); a save keeps it.</summary>
+  public TextFileEncoding CodeEncoding => _codeEncoding;
+
   /// <summary>Raised when an edit, an undo, a redo or a save may have changed <see cref="IsDirty"/>.</summary>
   public event EventHandler? StateChanged;
 
