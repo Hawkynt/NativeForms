@@ -1,0 +1,687 @@
+namespace Hawkynt.NativeForms.Design;
+
+// The table itself. Names without a namespace are System.Windows.Forms types; members a type does not list
+// fall through to its base type's entry. WinFormsMappingTests checks every name on both sides, and
+// docs/winforms-import.md is generated from it (NATIVEFORMS_REGENERATE_DOCS=1 rewrites it).
+public sealed partial class WinFormsMapping {
+  /// <summary>The version of <see cref="Default"/>; raise it whenever a mapping changes meaning.</summary>
+  public const int CurrentVersion = 1;
+
+  private const string Forms = "System.Windows.Forms.";
+  private const string Component = "System.ComponentModel.Component";
+  private const string NoIsupportInitialize = "NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.";
+  private const string VisualStyles = "NativeForms always draws in the current theme; there is no classic look to opt out of.";
+  private const string AutoScaleOnForms = "NativeForms scales at the form: only Form has AutoScaleMode and AutoScaleDimensions.";
+  private const string TextRendering = "NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.";
+
+  /// <summary>The mapping NativeForms ships.</summary>
+  public static WinFormsMapping Default { get; } = new(CurrentVersion, CreateTypes(), CreateEnums());
+
+  private static IEnumerable<WinFormsTypeMap> CreateTypes() => [
+    // Bases.
+    Base(Component, null, null),
+    Base("BindableComponent", Component, null),
+    Map("Control", Component, "Control") with {
+      IsBase = true,
+      Properties = [
+        ..Same("AccessibleDescription", "AccessibleName", "AllowDrop", "BackColor", "ContextMenuStrip", "Enabled", "ForeColor", "Location", "Margin", "Name", "Padding", "Size", "TabIndex", "TabStop", "Tag", "Text", "Visible"),
+        Enum("AccessibleRole"),
+        Enum("Anchor"),
+        Convert("Cursor", WinFormsConversion.Cursor),
+        Enum("Dock"),
+        Convert("Font", WinFormsConversion.Font),
+        Enum("RightToLeft"),
+        Drop("ImeMode", "The platform's input method handles text entry; NativeForms has no per-control IME mode."),
+        Unsupported("DataBindings", WinFormsFallback.ConditionalCode, "WinForms bindings name members by string and convert by reflection; rebind with Bind (docs/designer.md, Data bindings)."),
+      ],
+      Events = [
+        ..Same("Click", "DoubleClick", "DragDrop", "DragEnter", "DragLeave", "DragOver", "Enter", "KeyDown", "KeyPress", "KeyUp", "Leave", "LocationChanged", "MouseDoubleClick", "MouseDown", "MouseEnter", "MouseLeave", "MouseMove", "MouseUp", "Move", "PreviewKeyDown", "Resize", "SizeChanged", "TextChanged"),
+      ],
+      Methods = [
+        ..Same("SuspendLayout", "ResumeLayout", "PerformLayout", "Controls.Add", "Controls.AddRange"),
+      ],
+    },
+    Map("ScrollableControl", "Control", null) with {
+      IsBase = true,
+      Note = "Scrolling belongs to Panel and Form in NativeForms.",
+    },
+    Map("ContainerControl", "ScrollableControl", null) with {
+      IsBase = true,
+      Properties = [
+        Drop("AutoScaleDimensions", AutoScaleOnForms),
+        Drop("AutoScaleMode", AutoScaleOnForms),
+      ],
+    },
+    Map("ButtonBase", "Control", null) with {
+      IsBase = true,
+      Properties = [
+        Enum("FlatStyle"),
+        Convert("Image", WinFormsConversion.Image),
+        Enum("ImageAlign"),
+        Enum("TextImageRelation"),
+        Drop("UseVisualStyleBackColor", VisualStyles),
+        Drop("UseCompatibleTextRendering", TextRendering),
+      ],
+    },
+    Map("TextBoxBase", "Control", null) with {
+      IsBase = true,
+      Properties = [
+        ..Same("AcceptsTab", "MaxLength", "Multiline", "ReadOnly"),
+        Enum("BorderStyle"),
+      ],
+    },
+    Map("ListControl", "Control", null) with {
+      IsBase = true,
+      Properties = [
+        ..Same("SelectedIndex"),
+        Unsupported("DataSource", WinFormsFallback.ConditionalCode, "The designer does not offer DataSource on list controls; bind the items to a view model with Bind, or set DataSource in code."),
+      ],
+    },
+    Map("UpDownBase", "ContainerControl", "UpDownBase") with { IsBase = true },
+    Map("ScrollBar", "Control", "ScrollBar") with {
+      IsBase = true,
+      Properties = [
+        ..Same("LargeChange", "Maximum", "Minimum", "SmallChange", "Value"),
+      ],
+      Events = [
+        ..Same("Scroll", "ValueChanged"),
+      ],
+    },
+    Map("WebBrowserBase", "Control", null) with { IsBase = true },
+    Map("CommonDialog", Component, "CommonDialog") with { IsBase = true },
+    Map("FileDialog", "CommonDialog", "FileDialog") with {
+      IsBase = true,
+      Properties = [
+        ..Same("FileName", "Filter", "FilterIndex", "InitialDirectory", "Title"),
+      ],
+    },
+    Map("ToolStripItem", "BindableComponent", "ToolStripItem") with {
+      IsBase = true,
+      Properties = [
+        ..Same("Enabled", "Tag", "Text", "ToolTipText", "Visible"),
+        Convert("Image", WinFormsConversion.Image),
+        Drop("Name", "NativeForms tool strip items have no Name; the field identifies the item."),
+      ],
+      Events = [
+        ..Same("Click"),
+      ],
+    },
+    Map("ToolStripDropDownItem", "ToolStripItem", "ToolStripDropDownItem") with {
+      IsBase = true,
+      Methods = [
+        ..Same("DropDownItems.Add", "DropDownItems.AddRange"),
+      ],
+    },
+    Map("ToolStripControlHost", "ToolStripItem", "ToolStripControlHost") with { IsBase = true },
+    Map("ToolStripDropDown", "ToolStrip", null) with {
+      IsBase = true,
+      Note = "A drop-down is a window of its own in WinForms; NativeForms' ContextMenuStrip is a component.",
+    },
+    Map("ToolStripDropDownMenu", "ToolStripDropDown", null) with { IsBase = true },
+    Base("Menu", Component, null),
+    Base("DataGridColumnStyle", Component, null),
+
+    // Forms and containers.
+    Map("Form", "ContainerControl", "Form") with {
+      Properties = [
+        ..Same("AutoScaleDimensions"),
+        Enum("AutoScaleMode"),
+        ..Same("AcceptButton", "CancelButton", "ClientSize", "MaximizeBox", "MaximumSize", "MinimizeBox", "MinimumSize", "Opacity", "TopMost"),
+        Enum("FormBorderStyle"),
+        Enum("StartPosition"),
+        Enum("WindowState"),
+        Unsupported("IsMdiContainer", WinFormsFallback.ConditionalCode, "NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL."),
+        Drop("MainMenuStrip", "NativeForms has no main-menu designation; the MenuStrip stays an ordinary child control."),
+      ],
+      Events = [
+        ..Same("FormClosing", "Load", "ResizeBegin", "ResizeEnd"),
+        Handler("FormClosed", "EventArgs", "The close reason is not passed (FormClosing has it)."),
+      ],
+    },
+    Map("UserControl", "ContainerControl", "Panel") with {
+      Note = "The designer designs a user control's root as UserControl; the toolkit builds it on Panel, so its members map onto Panel's.",
+      Properties = [
+        Enum("BorderStyle"),
+      ],
+    },
+    Map("Panel", "ScrollableControl", "Panel") with {
+      Properties = [
+        ..Same("AutoScroll"),
+        Enum("BorderStyle"),
+      ],
+    },
+    Map("FlowLayoutPanel", "Panel", "FlowLayoutPanel") with {
+      Properties = [
+        ..Same("WrapContents"),
+        Enum("FlowDirection"),
+      ],
+    },
+    Map("TableLayoutPanel", "Panel", "TableLayoutPanel") with {
+      Properties = [
+        ..Same("ColumnCount", "RowCount"),
+        Enum("CellBorderStyle"),
+      ],
+      Methods = [
+        ..Same("ColumnStyles.Add", "RowStyles.Add"),
+      ],
+    },
+    Map("GroupBox", "Control", "GroupBox") with {
+      Properties = [
+        Drop("UseCompatibleTextRendering", TextRendering),
+      ],
+    },
+    Map("SplitContainer", "ContainerControl", "SplitContainer") with {
+      Properties = [
+        ..Same("Panel1Collapsed", "Panel1MinSize", "Panel2Collapsed", "Panel2MinSize", "SplitterDistance", "SplitterWidth"),
+        Enum("FixedPanel"),
+        Enum("Orientation"),
+      ],
+      Events = [
+        Handler("SplitterMoved", "EventArgs", "The new position is read from SplitterDistance."),
+      ],
+      Methods = [
+        ..Same("Panel1.Controls.Add", "Panel2.Controls.Add"),
+        Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
+        Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
+    Map("SplitterPanel", "Panel", "Panel") with {
+      Note = "SplitContainer.Panel1 and Panel2 are plain panels in NativeForms.",
+    },
+    Map("TabControl", "Control", "TabControl") with {
+      Properties = [
+        ..Same("ImageList"),
+        Enum("Alignment"),
+        Drop("Padding", "WinForms' TabControl.Padding is the space around each tab's caption (a Point); NativeForms sizes the captions itself."),
+      ],
+      Events = [
+        ..Same("SelectedIndexChanged"),
+      ],
+      Methods = [
+        Rename("Controls.Add", "TabPages.Add", "A tab page is added as a page of the TabControl."),
+      ],
+    },
+    Map("TabPage", "Panel", "TabPage") with {
+      Properties = [
+        ..Same("ImageIndex", "ImageKey"),
+        Drop("UseVisualStyleBackColor", VisualStyles),
+      ],
+    },
+
+    // Common controls.
+    Map("Button", "ButtonBase", "Button") with {
+      Properties = [
+        Enum("DialogResult"),
+      ],
+    },
+    Map("CheckBox", "ButtonBase", "CheckBox") with {
+      Properties = [
+        ..Same("Checked", "ThreeState"),
+        Enum("CheckState"),
+        ..NoButtonLook("CheckBox"),
+      ],
+      Events = [
+        ..Same("CheckedChanged", "CheckStateChanged"),
+      ],
+    },
+    Map("RadioButton", "ButtonBase", "RadioButton") with {
+      Properties = [
+        ..Same("Checked"),
+        ..NoButtonLook("RadioButton"),
+      ],
+      Events = [
+        ..Same("CheckedChanged"),
+      ],
+    },
+    Map("Label", "Control", "Label") with {
+      Properties = [
+        ..Same("AutoSize", "UseMnemonic"),
+        Enum("BorderStyle"),
+        Convert("Image", WinFormsConversion.Image),
+        Enum("ImageAlign"),
+        Enum("TextAlign"),
+        Drop("UseCompatibleTextRendering", TextRendering),
+      ],
+    },
+    Map("LinkLabel", "Label", "LinkLabel") with {
+      Note = "NativeForms' LinkLabel is a control of its own, not a Label: the label's layout settings do not carry over.",
+      Properties = [
+        ..Same("LinkVisited"),
+        Unsupported("AutoSize", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no AutoSize; it keeps the designed size."),
+        Unsupported("UseMnemonic", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no mnemonic."),
+        Unsupported("BorderStyle", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no border."),
+        Unsupported("Image", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no image."),
+        Unsupported("ImageAlign", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no image."),
+        Unsupported("TextAlign", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no TextAlign."),
+      ],
+      Events = [
+        Handler("LinkClicked", "EventArgs", "A NativeForms LinkLabel is one link, so the clicked link is not passed."),
+      ],
+    },
+    Map("TextBox", "TextBoxBase", "TextBox") with {
+      Properties = [
+        ..Same("AcceptsReturn", "PasswordChar", "PlaceholderText", "UseSystemPasswordChar"),
+        Enum("CharacterCasing"),
+      ],
+    },
+    Map("MaskedTextBox", "TextBoxBase", "MaskedTextBox") with {
+      Properties = [
+        ..Same("Mask", "PasswordChar", "PromptChar", "UseSystemPasswordChar"),
+      ],
+      Events = [
+        ..Same("MaskInputRejected"),
+      ],
+    },
+    Map("RichTextBox", "TextBoxBase", "RichTextBox") with {
+      Properties = [
+        ..Same("DetectUrls", "ZoomFactor"),
+      ],
+      Events = [
+        ..Same("LinkClicked"),
+      ],
+    },
+    Map("ListBox", "ListControl", "ListBox") with {
+      Properties = [
+        ..Same("ItemHeight"),
+        Enum("SelectionMode"),
+      ],
+      Events = [
+        ..Same("SelectedIndexChanged"),
+      ],
+      Methods = [
+        ..Same("Items.Add", "Items.AddRange"),
+      ],
+    },
+    Map("CheckedListBox", "ListBox", "CheckedListBox") with {
+      Properties = [
+        ..Same("CheckOnClick"),
+      ],
+      Events = [
+        ..Same("ItemCheck"),
+      ],
+    },
+    Map("ComboBox", "ListControl", "ComboBox") with {
+      Properties = [
+        ..Same("MaxDropDownItems"),
+        Enum("AutoCompleteMode"),
+        Enum("DropDownStyle"),
+      ],
+      Events = [
+        ..Same("DropDown", "DropDownClosed", "SelectedIndexChanged"),
+      ],
+      Methods = [
+        ..Same("Items.Add", "Items.AddRange"),
+      ],
+    },
+    Map("NumericUpDown", "UpDownBase", "NumericUpDown") with {
+      Properties = [
+        ..Same("DecimalPlaces", "Increment", "Maximum", "Minimum", "ThousandsSeparator", "Value"),
+      ],
+      Events = [
+        ..Same("ValueChanged"),
+      ],
+      Methods = [
+        Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
+        Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
+    Map("DomainUpDown", "UpDownBase", "DomainUpDown") with {
+      Properties = [
+        ..Same("Wrap"),
+      ],
+      Events = [
+        ..Same("SelectedItemChanged"),
+      ],
+      Methods = [
+        ..Same("Items.Add"),
+      ],
+    },
+    Map("PictureBox", "Control", "PictureBox") with {
+      Properties = [
+        Enum("BorderStyle"),
+        Convert("Image", WinFormsConversion.Image),
+        Enum("SizeMode"),
+      ],
+      Methods = [
+        Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
+        Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
+    Map("ProgressBar", "Control", "ProgressBar") with {
+      Properties = [
+        ..Same("MarqueeAnimationSpeed", "Maximum", "Minimum", "Step", "Value"),
+        Enum("Style"),
+      ],
+    },
+    Map("TrackBar", "Control", "TrackBar") with {
+      Properties = [
+        ..Same("LargeChange", "Maximum", "Minimum", "SmallChange", "TickFrequency", "Value"),
+        Enum("Orientation"),
+        Enum("TickStyle"),
+      ],
+      Events = [
+        ..Same("Scroll", "ValueChanged"),
+      ],
+      Methods = [
+        Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
+        Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
+    Map("HScrollBar", "ScrollBar", "HScrollBar"),
+    Map("VScrollBar", "ScrollBar", "VScrollBar"),
+    Map("DateTimePicker", "Control", "DateTimePicker") with {
+      Properties = [
+        ..Same("Checked", "CustomFormat", "MaxDate", "MinDate", "ShowCheckBox", "Value"),
+        Enum("Format"),
+      ],
+      Events = [
+        ..Same("CloseUp", "DropDown", "ValueChanged"),
+      ],
+    },
+    Map("MonthCalendar", "Control", "MonthCalendar") with {
+      Properties = [
+        ..Same("MaxDate", "MaxSelectionCount", "MinDate", "TodayDate"),
+        Enum("FirstDayOfWeek"),
+      ],
+      Events = [
+        ..Same("DateChanged", "DateSelected"),
+      ],
+    },
+    Map("ListView", "Control", "ListView") with {
+      Properties = [
+        ..Same("CheckBoxes", "FullRowSelect", "LabelEdit", "LargeImageList", "MultiSelect", "ShowGroups", "SmallImageList", "VirtualListSize", "VirtualMode"),
+        Enum("Sorting"),
+        Enum("View"),
+      ],
+      Events = [
+        ..Same("AfterLabelEdit", "BeforeLabelEdit", "ColumnClick", "ItemActivate", "ItemCheck", "ItemChecked", "ItemDrag", "RetrieveVirtualItem", "SelectedIndexChanged"),
+      ],
+      Methods = [
+        ..Same("Columns.Add", "Columns.AddRange", "Groups.Add", "Groups.AddRange", "Items.Add", "Items.AddRange"),
+      ],
+    },
+    Map("ColumnHeader", Component, "ColumnHeader") with {
+      Properties = [
+        ..Same("Text", "Width"),
+        Enum("TextAlign"),
+      ],
+    },
+    Map("TreeView", "Control", "TreeView") with {
+      Properties = [
+        ..Same("CheckBoxes", "ImageList", "ItemHeight", "LabelEdit", "ShowLines", "ShowNodeToolTips", "ShowPlusMinus", "ShowRootLines"),
+      ],
+      Events = [
+        ..Same("AfterCheck", "AfterCollapse", "AfterExpand", "AfterLabelEdit", "AfterSelect", "BeforeCheck", "BeforeCollapse", "BeforeExpand", "BeforeLabelEdit", "BeforeSelect"),
+        Handler("ItemDrag", "TreeViewEventArgs", "The dragged node is passed as Node; the mouse button is not."),
+      ],
+      Methods = [
+        ..Same("Nodes.Add", "Nodes.AddRange"),
+      ],
+    },
+    Map("DataGridView", "Control", "DataGridView") with {
+      Properties = [
+        ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "MultiSelect", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
+        Enum("EditMode"),
+      ],
+      Events = [
+        ..Same("CellBeginEdit", "CellClick", "CellContentClick", "CellDoubleClick", "CellEndEdit", "CellValidating", "ColumnHeaderMouseClick", "CurrentCellDirtyStateChanged", "RowValidated", "RowValidating", "SelectionChanged"),
+      ],
+      Methods = [
+        Rename("Columns.AddRange", "Columns.Add", "The columns are added one by one."),
+        ..Same("Columns.Add"),
+        Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
+        Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
+    Map("PropertyGrid", "ContainerControl", "PropertyGrid") with {
+      Events = [
+        ..Same("PropertyValueChanged"),
+      ],
+    },
+    Map("WebBrowser", "WebBrowserBase", "WebView") with {
+      Note = "WebView hosts the platform's browser engine instead of Internet Explorer.",
+      Properties = [
+        Convert("Url", WinFormsConversion.Uri),
+      ],
+      Events = [
+        Handler("Navigated", "WebViewNavigatedEventArgs", "The address is a string."),
+        Handler("Navigating", "WebViewNavigatingEventArgs", "The address is a string; the target frame is not passed."),
+      ],
+    },
+
+    // Menus and tool strips.
+    Map("ToolStrip", "ScrollableControl", "ToolStrip") with {
+      Methods = [
+        ..Same("Items.Add", "Items.AddRange"),
+      ],
+    },
+    Map("MenuStrip", "ToolStrip", "MenuStrip"),
+    Map("StatusStrip", "ToolStrip", "StatusStrip") with {
+      Properties = [
+        ..Same("SizingGrip"),
+      ],
+    },
+    Map("ContextMenuStrip", "ToolStripDropDownMenu", "ContextMenuStrip") with {
+      InheritsMembers = false,
+      Note = "NativeForms' ContextMenuStrip is a component, not a control: only the members listed here carry over.",
+      Events = [
+        ..Same("Opening"),
+        Handler("Closed", "EventArgs", "The close reason is not passed."),
+      ],
+      Methods = [
+        ..Same("Items.Add", "Items.AddRange"),
+      ],
+    },
+    Map("ToolStripButton", "ToolStripItem", "ToolStripButton") with {
+      Properties = [
+        ..Same("Checked", "CheckOnClick"),
+      ],
+      Events = [
+        ..Same("CheckedChanged"),
+      ],
+    },
+    Map("ToolStripMenuItem", "ToolStripDropDownItem", "ToolStripMenuItem") with {
+      Properties = [
+        ..Same("Checked", "CheckOnClick", "ShortcutKeyDisplayString"),
+        Enum("ShortcutKeys"),
+      ],
+      Events = [
+        ..Same("CheckedChanged"),
+      ],
+    },
+    Map("ToolStripDropDownButton", "ToolStripDropDownItem", "ToolStripDropDownButton"),
+    Map("ToolStripSplitButton", "ToolStripDropDownItem", "ToolStripSplitButton"),
+    Map("ToolStripSeparator", "ToolStripItem", "ToolStripSeparator"),
+    Map("ToolStripLabel", "ToolStripItem", "ToolStripStatusLabel") with {
+      Note = "Approximated by ToolStripStatusLabel, which draws the same text and image; links (IsLink) are lost.",
+    },
+    Map("ToolStripStatusLabel", "ToolStripLabel", "ToolStripStatusLabel") with {
+      Properties = [
+        ..Same("Spring"),
+      ],
+    },
+    Map("ToolStripProgressBar", "ToolStripControlHost", "ToolStripProgressBarItem") with {
+      Properties = [
+        ..Same("Maximum", "Minimum", "Value"),
+      ],
+    },
+
+    // Components.
+    Map("Timer", Component, "Timer") with {
+      Properties = [
+        ..Same("Enabled", "Interval"),
+      ],
+      Events = [
+        ..Same("Tick"),
+      ],
+    },
+    Map("ToolTip", Component, "ToolTip") with {
+      Properties = [
+        Unsupported("Active", WinFormsFallback.ConditionalCode, "The designer does not offer Active; set it in code."),
+        ..Same("AutoPopDelay", "InitialDelay", "OwnerDraw", "UseFading"),
+      ],
+      Events = [
+        ..Same("Draw", "Popup"),
+      ],
+      Methods = [
+        ..Same("SetToolTip"),
+      ],
+    },
+    Map("NotifyIcon", Component, "NotifyIcon") with {
+      Properties = [
+        ..Same("Text", "Visible"),
+      ],
+      Events = [
+        ..Same("Click", "DoubleClick"),
+      ],
+    },
+    Map("ImageList", Component, "ImageList") with {
+      Properties = [
+        ..Same("ImageSize"),
+        Unsupported("ImageStream", WinFormsFallback.ConditionalCode, "The images are a binary-serialized stream in the .resx; add them to Images instead."),
+      ],
+      Methods = [
+        Unsupported("Images.SetKeyName", WinFormsFallback.ConditionalCode, "Names belong to the images added in place of ImageStream."),
+      ],
+    },
+    Map("OpenFileDialog", "FileDialog", "OpenFileDialog") with {
+      Properties = [
+        ..Same("Multiselect"),
+      ],
+    },
+    Map("SaveFileDialog", "FileDialog", "SaveFileDialog"),
+    Map("FolderBrowserDialog", "CommonDialog", "FolderBrowserDialog") with {
+      Properties = [
+        ..Same("Description", "SelectedPath"),
+      ],
+    },
+    Map("ColorDialog", "CommonDialog", "ColorDialog") with {
+      Properties = [
+        ..Same("Color"),
+      ],
+    },
+    Map("FontDialog", "CommonDialog", "FontDialog") with {
+      Properties = [
+        Convert("Font", WinFormsConversion.Font),
+      ],
+    },
+
+    // No NativeForms counterpart (yet).
+    Missing("BindingNavigator", "ToolStrip", WinFormsFallback.Placeholder, "No record navigator; NativeForms binds to view models (Bind) instead of currency managers."),
+    Missing("BindingSource", Component, WinFormsFallback.ConditionalCode, "No currency manager; bind to a view model member with Bind."),
+    Missing("ErrorProvider", Component, WinFormsFallback.ConditionalCode, "No error provider yet."),
+    Missing("HelpProvider", Component, WinFormsFallback.ConditionalCode, "No help provider."),
+    Missing("MdiClient", "Control", WinFormsFallback.Placeholder, "NativeForms has no MDI."),
+    Missing("Splitter", "Control", WinFormsFallback.Placeholder, "Use SplitContainer."),
+    Missing("PrintPreviewControl", "Control", WinFormsFallback.Placeholder, "No printing support."),
+    Missing("PrintPreviewDialog", "Form", WinFormsFallback.ConditionalCode, "No printing support."),
+    Missing("PrintDialog", "CommonDialog", WinFormsFallback.ConditionalCode, "No printing support."),
+    Missing("PageSetupDialog", "CommonDialog", WinFormsFallback.ConditionalCode, "No printing support."),
+    Missing("System.Drawing.Printing.PrintDocument", Component, WinFormsFallback.ConditionalCode, "No printing support."),
+    Missing("ThreadExceptionDialog", "Form", WinFormsFallback.ConditionalCode, "Created in code, not designed; NativeForms has no stock exception dialog."),
+    Missing("ToolStripComboBox", "ToolStripControlHost", WinFormsFallback.ConditionalCode, "No combo box item for tool strips yet."),
+    Missing("ToolStripTextBox", "ToolStripControlHost", WinFormsFallback.ConditionalCode, "No text box item for tool strips yet."),
+    Missing("ToolStripOverflowButton", "ToolStripDropDownButton", WinFormsFallback.ConditionalCode, "Created by the tool strip itself, never designed."),
+    Missing("ToolStripOverflow", "ToolStripDropDown", WinFormsFallback.ConditionalCode, "Created by the tool strip itself, never designed."),
+    Missing("ToolStripContainer", "ContainerControl", WinFormsFallback.Placeholder, "No tool strip container (docking tool strips at the form's edges) yet."),
+    Missing("ToolStripContentPanel", "Panel", WinFormsFallback.Placeholder, "Part of ToolStripContainer."),
+    Missing("ToolStripPanel", "ContainerControl", WinFormsFallback.Placeholder, "Part of ToolStripContainer."),
+    Missing("ToolStripPanelRow", Component, WinFormsFallback.ConditionalCode, "Part of ToolStripContainer."),
+    Missing("DataGridViewComboBoxEditingControl", "ComboBox", WinFormsFallback.ConditionalCode, "Created by DataGridView while a cell is edited, never designed."),
+    Missing("DataGridViewTextBoxEditingControl", "TextBox", WinFormsFallback.ConditionalCode, "Created by DataGridView while a cell is edited, never designed."),
+    Missing("DataGrid", "Control", WinFormsFallback.Placeholder, "Removed from .NET; use DataGridView."),
+    Missing("DataGridTextBox", "TextBox", WinFormsFallback.Placeholder, "Removed from .NET along with DataGrid."),
+    Missing("DataGridTableStyle", Component, WinFormsFallback.ConditionalCode, "Removed from .NET along with DataGrid."),
+    Missing("DataGridBoolColumn", "DataGridColumnStyle", WinFormsFallback.ConditionalCode, "Removed from .NET along with DataGrid."),
+    Missing("DataGridTextBoxColumn", "DataGridColumnStyle", WinFormsFallback.ConditionalCode, "Removed from .NET along with DataGrid."),
+    Missing("MainMenu", "Menu", WinFormsFallback.ConditionalCode, "Removed from .NET; use MenuStrip."),
+    Missing("ContextMenu", "Menu", WinFormsFallback.ConditionalCode, "Removed from .NET; use ContextMenuStrip."),
+    Missing("MenuItem", "Menu", WinFormsFallback.ConditionalCode, "Removed from .NET; use ToolStripMenuItem."),
+    Missing("StatusBar", "Control", WinFormsFallback.Placeholder, "Removed from .NET; use StatusStrip."),
+    Missing("StatusBarPanel", Component, WinFormsFallback.ConditionalCode, "Removed from .NET; use ToolStripStatusLabel."),
+    Missing("ToolBar", "Control", WinFormsFallback.Placeholder, "Removed from .NET; use ToolStrip."),
+    Missing("ToolBarButton", Component, WinFormsFallback.ConditionalCode, "Removed from .NET; use ToolStripButton."),
+    Missing("System.Windows.Forms.DataVisualization.Charting.Chart", "Control", WinFormsFallback.Placeholder, "No chart control; the WinForms chart is a separate package (System.Windows.Forms.DataVisualization) for .NET Framework."),
+  ];
+
+  private static IEnumerable<WinFormsEnumMap> CreateEnums() => [
+    EnumMap("AccessibleRole", "AccessibleRole", "Default", "None=", "TitleBar=", "MenuBar", "ScrollBar", "Grip=", "Sound=", "Cursor=", "Caret=", "Alert=", "Window", "Client=", "MenuPopup=", "MenuItem", "ToolTip=", "Application=", "Document=", "Pane", "Chart=", "Dialog=", "Border=", "Grouping", "Separator=", "ToolBar", "StatusBar=", "Table", "ColumnHeader=", "RowHeader=", "Column=", "Row=", "Cell=", "Link", "HelpBalloon=", "Character=", "List", "ListItem", "Outline=Tree", "OutlineItem=", "PageTab", "PropertyPage=", "Indicator=", "Graphic", "StaticText", "Text", "PushButton", "CheckButton", "RadioButton", "ComboBox", "DropList=ComboBox", "ProgressBar", "Dial=", "HotkeyField=", "Slider", "SpinButton=", "Diagram=", "Animation=", "Equation=", "ButtonDropDown=PushButton", "ButtonMenu=PushButton", "ButtonDropDownGrid=PushButton", "WhiteSpace=", "PageTabList", "Clock=", "SplitButton=PushButton", "IpAddress=", "OutlineButton="),
+    EnumMap("AnchorStyles", "AnchorStyles", "None", "Top", "Bottom", "Left", "Right"),
+    EnumMap("AutoCompleteMode", "AutoCompleteMode", "None", "Suggest", "Append", "SuggestAppend"),
+    EnumMap("AutoScaleMode", "AutoScaleMode", "None", "Font", "Dpi", "Inherit"),
+    EnumMap("BorderStyle", "BorderStyle", "None", "FixedSingle", "Fixed3D"),
+    EnumMap("CharacterCasing", "CharacterCasing", "Normal", "Upper", "Lower"),
+    EnumMap("CheckState", "CheckState", "Unchecked", "Checked", "Indeterminate"),
+    EnumMap("ComboBoxStyle", "ComboBoxStyle", "Simple", "DropDown", "DropDownList"),
+    EnumMap("System.Drawing.ContentAlignment", "Drawing.ContentAlignment", "TopLeft", "TopCenter", "TopRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "BottomLeft", "BottomCenter", "BottomRight"),
+    EnumMap("DataGridViewEditMode", "DataGridViewEditMode", "EditOnEnter", "EditOnKeystroke=EditOnKeystrokeOrF2", "EditOnKeystrokeOrF2", "EditOnF2=EditOnKeystrokeOrF2", "EditProgrammatically"),
+    EnumMap("DateTimePickerFormat", "DateTimePickerFormat", "Long", "Short", "Time", "Custom"),
+    EnumMap("Day", "System.DayOfWeek", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Default="),
+    EnumMap("DialogResult", "DialogResult", "None", "OK", "Cancel", "Abort", "Retry", "Ignore", "Yes", "No", "TryAgain=Retry", "Continue="),
+    EnumMap("DockStyle", "DockStyle", "None", "Top", "Bottom", "Left", "Right", "Fill"),
+    EnumMap("FixedPanel", "FixedPanel", "None", "Panel1", "Panel2"),
+    EnumMap("FlatStyle", "FlatStyle", "Flat", "Popup", "Standard", "System"),
+    EnumMap("FlowDirection", "FlowDirection", "LeftToRight", "TopDown", "RightToLeft", "BottomUp"),
+    EnumMap("FormBorderStyle", "FormBorderStyle", "None", "FixedSingle", "Fixed3D=FixedSingle", "FixedDialog", "Sizable", "FixedToolWindow", "SizableToolWindow=Sizable"),
+    EnumMap("FormStartPosition", "FormStartPosition", "Manual", "CenterScreen", "WindowsDefaultLocation=", "WindowsDefaultBounds=", "CenterParent"),
+    EnumMap("FormWindowState", "FormWindowState", "Normal", "Minimized", "Maximized"),
+    EnumMap("HorizontalAlignment", "Drawing.ContentAlignment", "Left=MiddleLeft", "Right=MiddleRight", "Center=MiddleCenter"),
+    EnumMap("Keys", "Keys", "KeyCode", "Modifiers", "None", "LButton=", "RButton=", "Cancel=", "MButton=", "XButton1=", "XButton2=", "Back", "Tab", "LineFeed=", "Clear=", "Return", "Enter", "ShiftKey", "ControlKey", "Menu", "Pause=", "Capital=", "CapsLock=", "KanaMode=", "HanguelMode=", "HangulMode=", "JunjaMode=", "FinalMode=", "HanjaMode=", "KanjiMode=", "Escape", "IMEConvert=", "IMENonconvert=", "IMEAccept=", "IMEAceept=", "IMEModeChange=", "Space", "Prior=PageUp", "PageUp", "Next=PageDown", "PageDown", "End", "Home", "Left", "Up", "Right", "Down", "Select=", "Print=", "Execute=", "Snapshot=", "PrintScreen=", "Insert", "Delete", "Help=", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "LWin=", "RWin=", "Apps", "Sleep=", "NumPad0", "NumPad1", "NumPad2", "NumPad3", "NumPad4", "NumPad5", "NumPad6", "NumPad7", "NumPad8", "NumPad9", "Multiply", "Add", "Separator=", "Subtract", "Decimal", "Divide", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13=", "F14=", "F15=", "F16=", "F17=", "F18=", "F19=", "F20=", "F21=", "F22=", "F23=", "F24=", "NumLock=", "Scroll=", "LShiftKey=ShiftKey", "RShiftKey=ShiftKey", "LControlKey=ControlKey", "RControlKey=ControlKey", "LMenu=Menu", "RMenu=Menu", "BrowserBack=", "BrowserForward=", "BrowserRefresh=", "BrowserStop=", "BrowserSearch=", "BrowserFavorites=", "BrowserHome=", "VolumeMute=", "VolumeDown=", "VolumeUp=", "MediaNextTrack=", "MediaPreviousTrack=", "MediaStop=", "MediaPlayPause=", "LaunchMail=", "SelectMedia=", "LaunchApplication1=", "LaunchApplication2=", "OemSemicolon", "Oem1", "Oemplus", "Oemcomma", "OemMinus", "OemPeriod", "OemQuestion", "Oem2", "Oem3", "Oemtilde", "OemOpenBrackets", "Oem4", "OemPipe", "Oem5", "OemCloseBrackets", "Oem6", "Oem7", "OemQuotes", "Oem8", "Oem102", "OemBackslash", "ProcessKey=", "Packet=", "Attn=", "Crsel=", "Exsel=", "EraseEof=", "Play=", "Zoom=", "NoName=", "Pa1=", "OemClear=", "Shift", "Control", "Alt"),
+    EnumMap("Orientation", "Orientation", "Horizontal", "Vertical"),
+    EnumMap("PictureBoxSizeMode", "PictureBoxSizeMode", "Normal", "StretchImage", "AutoSize=", "CenterImage", "Zoom"),
+    EnumMap("ProgressBarStyle", "ProgressBarStyle", "Blocks", "Continuous=Blocks", "Marquee"),
+    EnumMap("RightToLeft", "RightToLeft", "No", "Yes", "Inherit"),
+    EnumMap("SelectionMode", "SelectionMode", "None", "One", "MultiSimple", "MultiExtended"),
+    EnumMap("SizeType", "SizeType", "AutoSize", "Absolute", "Percent"),
+    EnumMap("SortOrder", "SortOrder", "None", "Ascending", "Descending"),
+    EnumMap("TabAlignment", "TabAlignment", "Top", "Bottom", "Left", "Right"),
+    EnumMap("TableLayoutPanelCellBorderStyle", "TableLayoutPanelCellBorderStyle", "None", "Single", "Inset=Single", "InsetDouble=Single", "Outset=Single", "OutsetDouble=Single", "OutsetPartial=Single"),
+    EnumMap("TextImageRelation", "Drawing.TextImageRelation", "Overlay", "ImageAboveText", "TextAboveImage", "ImageBeforeText", "TextBeforeImage"),
+    EnumMap("TickStyle", "TickStyle", "None", "TopLeft", "BottomRight", "Both"),
+    EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
+  ];
+
+  /// <summary>What a check box or radio button does not take over from WinForms' ButtonBase.</summary>
+  private static IEnumerable<WinFormsMemberMap> NoButtonLook(string control) => [
+    Unsupported("FlatStyle", WinFormsFallback.ConditionalCode, $"A NativeForms {control} has no FlatStyle; it is drawn in the theme's style."),
+    Unsupported("ImageAlign", WinFormsFallback.ConditionalCode, $"A NativeForms {control} has no ImageAlign."),
+    Unsupported("TextImageRelation", WinFormsFallback.ConditionalCode, $"A NativeForms {control} has no TextImageRelation."),
+  ];
+
+  private static string Full(string name) => name.Contains('.', StringComparison.Ordinal) ? name : Forms + name;
+
+  private static WinFormsTypeMap Map(string source, string? @base, string? target)
+    => new(Full(source), @base is null ? null : Full(@base), target);
+
+  private static WinFormsTypeMap Base(string source, string? @base, string? target)
+    => Map(source, @base, target) with { IsBase = true };
+
+  private static WinFormsTypeMap Missing(string source, string @base, WinFormsFallback fallback, string note)
+    => Map(source, @base, null) with { Fallback = fallback, Note = note };
+
+  private static IEnumerable<WinFormsMemberMap> Same(params string[] names)
+    => names.Select(static n => new WinFormsMemberMap(n, WinFormsMemberKind.Same, n));
+
+  private static WinFormsMemberMap Rename(string source, string target, string? note = null) => new(source, WinFormsMemberKind.Rename, target, Note: note);
+
+  private static WinFormsMemberMap Enum(string name) => new(name, WinFormsMemberKind.Convert, name, WinFormsConversion.Enum);
+
+  private static WinFormsMemberMap Convert(string name, WinFormsConversion conversion, string? note = null)
+    => new(name, WinFormsMemberKind.Convert, name, conversion, note);
+
+  private static WinFormsMemberMap Handler(string name, string args, string note)
+    => new(name, WinFormsMemberKind.Convert, name, WinFormsConversion.EventArgs, note, Args: args);
+
+  private static WinFormsMemberMap Drop(string name, string reason) => new(name, WinFormsMemberKind.Drop, Note: reason);
+
+  private static WinFormsMemberMap Unsupported(string name, WinFormsFallback fallback, string reason)
+    => new(name, WinFormsMemberKind.Unsupported, Note: reason, Fallback: fallback);
+
+  /// <summary>An enum map; a member is <c>Name</c> (same name), <c>Name=Other</c>, or <c>Name=</c> (no equivalent).</summary>
+  private static WinFormsEnumMap EnumMap(string source, string target, params string[] members)
+    => new(source.Contains('.', StringComparison.Ordinal) ? source : Forms + source,
+      target.StartsWith("System.", StringComparison.Ordinal) ? target : "Hawkynt.NativeForms." + target,
+      [.. members.Select(static m => m.IndexOf('=', StringComparison.Ordinal) is var i and >= 0
+        ? new KeyValuePair<string, string?>(m[..i], i == m.Length - 1 ? null : m[(i + 1)..])
+        : new KeyValuePair<string, string?>(m, m))]);
+}

@@ -2492,3 +2492,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       with byte-exact undo; an add writes exactly one statement (and the using it needs), a removal only
       its lines; unknown `Bind` shapes are kept verbatim and read-only (`UnmodeledBindings`).
 - [x] `DesignBindingSources`: the code-behind's notifying members and their properties from Roslyn.
+
+### 17.13 WinForms import (`NativeForms.Design/Import`, epic #178)
+
+- [x] Mapping table (#235): `WinFormsMapping` types (or none, with the fallback), properties, events and
+      methods (same, rename, value or handler conversion, drop with reason, unsupported with fallback), enums
+      member by member; versioned; base-type entries pass members on.
+- [x] Both sides checked by tests: NativeForms targets against the toolkit catalog and assembly, WinForms
+      sources against `Microsoft.WindowsDesktop.App.Ref` (metadata only); every public WinForms component
+      class has an entry.
+- [x] `docs/winforms-import.md` generated from the table (mapped, partial, unsupported per type, with
+      properties and events, and the missing types); a test fails when it is stale.
+- [ ] Follow-up issues for the NativeForms controls the table lists as missing.

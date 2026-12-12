@@ -33,6 +33,24 @@
     <None Include="Assist\Fixtures\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The WinForms reference assemblies, as metadata only: WinFormsMappingTests checks every WinForms name of
+       the import mapping (#235) against them. A download, not a reference, so nothing here links WinForms;
+       the path reaches the tests as assembly metadata. -->
+  <PropertyGroup>
+    <WindowsDesktopRefVersion>10.0.14</WindowsDesktopRefVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageDownload Include="Microsoft.WindowsDesktop.App.Ref" Version="[$(WindowsDesktopRefVersion)]" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>WindowsDesktopRef</_Parameter1>
+      <_Parameter2>$(NuGetPackageRoot)microsoft.windowsdesktop.app.ref/$(WindowsDesktopRefVersion)/ref/net10.0</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>WindowsDesktopRefVersion</_Parameter1>
+      <_Parameter2>$(WindowsDesktopRefVersion)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\NativeForms.Design\NativeForms.Design.csproj" />
     <!-- As a library, not an analyzer: DesignerCatalogGeneratorTests drives the generator in-process over

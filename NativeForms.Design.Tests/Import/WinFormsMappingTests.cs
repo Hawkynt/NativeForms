@@ -1,0 +1,162 @@
+namespace Hawkynt.NativeForms.Design.Tests;
+
+/// <summary>#235: the WinForms → NativeForms mapping table, checked against both sides.</summary>
+[TestFixture]
+internal sealed class WinFormsMappingTests {
+  private static WinFormsMapping Mapping => WinFormsMapping.Default;
+
+  [Test]
+  public void Given_TheTable_Then_EveryNameExistsOnBothSides() {
+    var problems = WinFormsMappingValidator.Validate(Mapping, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.That(problems, Is.Empty, string.Join(Environment.NewLine, problems));
+  }
+
+  [Test]
+  public void Given_ATargetMemberTheCatalogLacks_Then_TheCheckFails() {
+    var bogus = new WinFormsMapping(1, [
+      .. Mapping.Types.Where(t => t.Name != "Button"),
+      Mapping.FindType("Button")! with { Properties = [new("Text", WinFormsMemberKind.Rename, "Caption")] },
+    ], Mapping.Enums);
+
+    var problems = WinFormsMappingValidator.Validate(bogus, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.That(problems, Has.Some.Contains("Button.Text → Button.Caption: no such toolkit property."));
+  }
+
+  [Test]
+  public void Given_AControlPropertyTheDesignerDoesNotOffer_Then_TheCheckFails() {
+    // A toolkit property that exists but is not in the catalog (the designer could not show it).
+    var hidden = ToolkitCatalog.Catalog.Find("Button")!;
+    var notCatalogued = WinFormsReference.Instance.Target("Button")!.GetMembers().OfType<Microsoft.CodeAnalysis.IPropertySymbol>()
+      .First(p => p.DeclaredAccessibility == Microsoft.CodeAnalysis.Accessibility.Public && hidden.FindProperty(p.Name) is null).Name;
+    var bogus = new WinFormsMapping(1, [
+      .. Mapping.Types.Where(t => t.Name != "Button"),
+      Mapping.FindType("Button")! with { Properties = [new("Text", WinFormsMemberKind.Rename, notCatalogued)] },
+    ], Mapping.Enums);
+
+    var problems = WinFormsMappingValidator.Validate(bogus, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.That(problems, Has.Some.Contains($"Button.Text → Button.{notCatalogued}: not in the toolkit catalog."));
+  }
+
+  [Test]
+  public void Given_AWinFormsNameThatDoesNotExist_Then_TheCheckFails() {
+    var bogus = new WinFormsMapping(1, [
+      .. Mapping.Types.Where(t => t.Name != "Label"),
+      Mapping.FindType("Label")! with { Events = [new("Clicked", WinFormsMemberKind.Same, "Click")] },
+    ], [.. Mapping.Enums.Where(e => !e.Source.EndsWith(".DockStyle", StringComparison.Ordinal)),
+      new("System.Windows.Forms.DockStyle", "Hawkynt.NativeForms.DockStyle", [new("Top", "Top")])]);
+
+    var problems = WinFormsMappingValidator.Validate(bogus, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.Multiple(() => {
+      Assert.That(problems, Has.Some.Contains("Label.Clicked: no such WinForms event."));
+      Assert.That(problems, Has.Some.Contains("System.Windows.Forms.DockStyle.Fill: not listed."));
+    });
+  }
+
+  [Test]
+  public void Given_ButtonFlatStyle_Then_ItMapsToFlatStyleThroughTheEnumMap() {
+    var flatStyle = Mapping.FindProperty("Button", "FlatStyle")!;
+    var map = Mapping.FindEnum("System.Windows.Forms.FlatStyle")!;
+
+    Assert.Multiple(() => {
+      Assert.That(flatStyle.Target, Is.EqualTo("FlatStyle"));
+      Assert.That(flatStyle.Conversion, Is.EqualTo(WinFormsConversion.Enum));
+      Assert.That(map.Target, Is.EqualTo("Hawkynt.NativeForms.FlatStyle"));
+      Assert.That(map.Map("Popup"), Is.EqualTo("Popup"));
+      Assert.That(map.Map("System"), Is.EqualTo("System"));
+    });
+  }
+
+  [Test]
+  public void Given_FormIsMdiContainer_Then_ItIsUnsupportedWithItsFallbackNamed() {
+    var mdi = Mapping.FindProperty("System.Windows.Forms.Form", "IsMdiContainer")!;
+
+    Assert.Multiple(() => {
+      Assert.That(mdi.Kind, Is.EqualTo(WinFormsMemberKind.Unsupported));
+      Assert.That(mdi.Fallback, Is.EqualTo(WinFormsFallback.ConditionalCode));
+      Assert.That(mdi.Target, Is.Null);
+      Assert.That(mdi.Note, Does.Contain("MDI"));
+    });
+  }
+
+  [Test]
+  public void Given_ADerivedType_Then_MembersFallThroughToItsBaseEntries() {
+    Assert.Multiple(() => {
+      Assert.That(Mapping.FindProperty("CheckBox", "Anchor")!.Target, Is.EqualTo("Anchor"), "from Control");
+      Assert.That(Mapping.FindProperty("CheckBox", "UseVisualStyleBackColor")!.Kind, Is.EqualTo(WinFormsMemberKind.Drop), "from ButtonBase");
+      Assert.That(Mapping.FindMethod("Form", "SuspendLayout")!.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(Mapping.FindProperty("ContextMenuStrip", "Anchor"), Is.Null, "a component inherits no control members");
+      Assert.That(Mapping.FindProperty("Button", "NoSuchProperty"), Is.Null);
+      Assert.That(Mapping.FindType("ErrorProvider")!.IsSupported, Is.False);
+      Assert.That(Mapping.FindEnum("FormBorderStyle")!.Map("Fixed3D"), Is.EqualTo("FixedSingle"));
+      Assert.That(Mapping.FindEnum("FormStartPosition")!.Map("WindowsDefaultLocation"), Is.Null);
+    });
+  }
+
+  [Test]
+  public void Given_EveryWinFormsToolboxType_Then_TheTableHasAnEntry() {
+    // Coverage is measurable only if no designable type is silently missing: every public, concrete
+    // component class of System.Windows.Forms needs an entry, mapped or not.
+    var reference = WinFormsReference.Instance;
+    var component = reference.Source("System.ComponentModel.Component")!;
+    var forms = reference.WinForms.References.Select(reference.WinForms.GetAssemblyOrModuleSymbol)
+      .OfType<Microsoft.CodeAnalysis.IAssemblySymbol>().Single(a => a.Name == "System.Windows.Forms");
+    var missing = forms.GlobalNamespace.GetNamespaceMembers().Single(n => n.Name == "System").GetNamespaceMembers().Single(n => n.Name == "Windows")
+      .GetNamespaceMembers().Single(n => n.Name == "Forms").GetTypeMembers()
+      .Where(t => t.DeclaredAccessibility == Microsoft.CodeAnalysis.Accessibility.Public && t is { IsAbstract: false, TypeKind: Microsoft.CodeAnalysis.TypeKind.Class })
+      .Where(t => Derives(t, component))
+      .Select(t => t.ToDisplayString())
+      .Where(name => Mapping.FindType(name) is null)
+      .Order(StringComparer.Ordinal)
+      .ToList();
+
+    Assert.That(missing, Is.Empty);
+  }
+
+  [Test]
+  public void Given_TheTable_Then_TheCommittedCoverageDocumentIsCurrent() {
+    var expected = WinFormsCoverage.Render(Mapping, WinFormsReference.Instance).ReplaceLineEndings("\n");
+    var path = Path.Combine(RepositoryRoot(), "docs", "winforms-import.md");
+    if (Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1")
+      File.WriteAllText(path, expected);
+
+    Assert.That(File.Exists(path), Is.True, $"{path} is missing; regenerate with NATIVEFORMS_REGENERATE_DOCS=1.");
+    Assert.That(File.ReadAllText(path).ReplaceLineEndings("\n"), Is.EqualTo(expected),
+      "docs/winforms-import.md is stale; regenerate with NATIVEFORMS_REGENERATE_DOCS=1.");
+  }
+
+  [Test]
+  public void Given_TheCoverage_Then_StatusesFollowTheOwnMembers() {
+    var reference = WinFormsReference.Instance;
+
+    Assert.Multiple(() => {
+      Assert.That(WinFormsCoverage.Of(Mapping.FindType("ErrorProvider")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Unsupported));
+      Assert.That(WinFormsCoverage.Of(Mapping.FindType("HScrollBar")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Mapped));
+      Assert.That(WinFormsCoverage.Of(Mapping.FindType("Form")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Partial));
+      Assert.That(WinFormsCoverage.Of(Mapping.FindType("ListBox")!, reference).Properties.Single(p => p.Name == "Items").IsHandled, Is.True, "through Items.AddRange");
+    });
+  }
+
+  [Test]
+  public void Given_ATypeListedTwice_Then_TheTableIsRejected()
+    => Assert.That(() => new WinFormsMapping(1, [Mapping.Types[0], Mapping.Types[0]], []), Throws.ArgumentException);
+
+  private static bool Derives(Microsoft.CodeAnalysis.INamedTypeSymbol type, Microsoft.CodeAnalysis.INamedTypeSymbol root) {
+    for (var t = type.BaseType; t is not null; t = t.BaseType)
+      if (Microsoft.CodeAnalysis.SymbolEqualityComparer.Default.Equals(t, root))
+        return true;
+
+    return false;
+  }
+
+  private static string RepositoryRoot() {
+    var root = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+    while (root is not null && !File.Exists(Path.Combine(root.FullName, "NativeForms.sln")))
+      root = root.Parent;
+
+    return root?.FullName ?? throw new InvalidOperationException("The repository root was not found.");
+  }
+}

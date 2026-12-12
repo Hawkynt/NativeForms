@@ -1,0 +1,196 @@
+using System.Text;
+using Microsoft.CodeAnalysis;
+
+namespace Hawkynt.NativeForms.Design.Tests;
+
+/// <summary>Renders <c>docs/winforms-import.md</c> from the mapping and the WinForms reference assemblies.</summary>
+internal static class WinFormsCoverage {
+  /// <summary>How completely one type carries over.</summary>
+  internal enum Status { Mapped, Partial, Unsupported }
+
+  /// <summary>One designable WinForms member and what happens to it.</summary>
+  internal sealed record Member(string Name, WinFormsMemberMap? Map) {
+    public bool IsHandled => this.Map is { Kind: not WinFormsMemberKind.Unsupported };
+  }
+
+  /// <summary>What the table does with one type's own members.</summary>
+  internal sealed record TypeCoverage(WinFormsTypeMap Type, Status Status, IReadOnlyList<Member> Properties, IReadOnlyList<Member> Events, IReadOnlyList<WinFormsMemberMap> Methods);
+
+  /// <summary>
+  /// The coverage of a type: the properties and events it declares that the WinForms designer offers, plus
+  /// any the table lists for it. A collection property counts as handled when the table maps a method on
+  /// it (<c>Items.AddRange</c>).
+  /// </summary>
+  public static TypeCoverage Of(WinFormsTypeMap type, WinFormsReference reference) {
+    var (properties, events) = WinFormsMappingValidator.IsOutsideReferencePack(type) || reference.Source(type.Source) is not { } source
+      ? ([], [])
+      : WinFormsReference.Designable(source);
+
+    var propertyNames = properties.Select(p => p.Name).Concat(type.Properties.Select(p => p.Source)).Distinct().Order(StringComparer.Ordinal);
+    var eventNames = events.Select(e => e.Name).Concat(type.Events.Select(e => e.Source)).Distinct().Order(StringComparer.Ordinal);
+    var props = propertyNames.Select(n => new Member(n, type.Properties.FirstOrDefault(p => p.Source == n)
+      ?? type.Methods.FirstOrDefault(m => m.Source.StartsWith(n + ".", StringComparison.Ordinal) && m.IsMapped))).ToList();
+    var evs = eventNames.Select(n => new Member(n, type.Events.FirstOrDefault(e => e.Source == n))).ToList();
+
+    var status = !type.IsSupported ? Status.Unsupported
+      : props.Concat(evs).All(m => m.IsHandled) ? Status.Mapped
+      : Status.Partial;
+    return new(type, status, props, evs, type.Methods);
+  }
+
+  public static string Render(WinFormsMapping mapping, WinFormsReference reference) {
+    var all = mapping.Types.Select(t => Of(t, reference)).ToList();
+    var placed = all.Where(c => !c.Type.IsBase).OrderBy(c => c.Type.Name, StringComparer.Ordinal).ToList();
+    var bases = all.Where(c => c.Type.IsBase).ToList();
+    var text = new StringBuilder();
+    text.Append($"""
+      # Importing WinForms: the mapping
+
+      <!-- Generated from WinFormsMapping (NativeForms.Design/Import) by WinFormsMappingTests; do not edit.
+           Regenerate with NATIVEFORMS_REGENERATE_DOCS=1 after changing the table. -->
+
+      How System.Windows.Forms maps to NativeForms (#235): the table every step of the WinForms importer (#178)
+      reads. Mapping version {mapping.Version}; the WinForms side is checked against
+      `Microsoft.WindowsDesktop.App.Ref` {reference.Version}, the NativeForms side against the toolkit catalog
+      and assembly.
+
+      A type's own members are the properties and events it declares that the WinForms designer offers (plus
+      any the table lists, such as `Name`); inherited ones are counted where they are declared.
+
+      - **mapped**: every own member carries over, or is dropped without a visible difference;
+      - **partial**: some own members have no counterpart yet (listed under the type);
+      - **unsupported**: NativeForms has no such type, and the fallback applies.
+
+      Fallbacks (owner decision on #177): a control becomes a **placeholder** panel that names the original
+      type, so the layout survives; other code is kept under **`#if WINFORMS_ORIGINAL`**; a **shim** stands in
+      only where its behaviour is clear.
+
+      ## Summary
+
+      | Status | Types |
+      | --- | ---: |
+      | mapped | {placed.Count(c => c.Status == Status.Mapped)} |
+      | partial | {placed.Count(c => c.Status == Status.Partial)} |
+      | unsupported | {placed.Count(c => c.Status == Status.Unsupported)} |
+
+      | WinForms | NativeForms | Status | Properties | Events |
+      | --- | --- | --- | ---: | ---: |
+
+      """);
+    foreach (var c in placed)
+      text.Append($"| `{c.Type.Name}` | {Code(c.Type.Target)} | {Name(c.Status)} | {Count(c.Properties)} | {Count(c.Events)} |\n");
+
+    text.Append("""
+
+      ## Missing in NativeForms
+
+      | WinForms | Fallback | Why |
+      | --- | --- | --- |
+
+      """);
+    foreach (var c in placed.Where(c => c.Status == Status.Unsupported))
+      text.Append($"| `{c.Type.Name}` | {Name(c.Type.Fallback)} | {c.Type.Note} |\n");
+
+    text.Append("\n## Controls and components\n");
+    foreach (var c in placed.Where(c => c.Type.IsSupported))
+      AppendType(text, c);
+
+    text.Append("\n## Base types\n\nMembers declared here apply to every type that derives from them.\n");
+    foreach (var c in bases)
+      AppendType(text, c);
+
+    text.Append("""
+
+      ## Enums
+
+      | WinForms | NativeForms | Mapped to another member | Without equivalent |
+      | --- | --- | --- | --- |
+
+      """);
+    foreach (var e in mapping.Enums.OrderBy(e => e.Source, StringComparer.Ordinal)) {
+      var renamed = e.Members.Where(m => m.Value is not null && m.Value != m.Key).Select(m => $"`{m.Key}` → `{m.Value}`");
+      var lost = e.Members.Where(m => m.Value is null).Select(m => $"`{m.Key}`");
+      text.Append($"| `{e.Source}` | `{e.Target}` | {Join(renamed)} | {Join(lost)} |\n");
+    }
+
+    return text.ToString();
+  }
+
+  private static void AppendType(StringBuilder text, TypeCoverage c) {
+    var type = c.Type;
+    text.Append($"\n### `{type.Name}`{(type.Target is null ? "" : $" → `{type.Target}`")}{(type.IsBase ? "" : $" ({Name(c.Status)})")}\n");
+    var about = new List<string>();
+    if (type.Base is { } @base && @base != "System.ComponentModel.Component")
+      about.Add($"Derives from `{@base[(@base.LastIndexOf('.') + 1)..]}`{(type.InheritsMembers ? "" : "; its members do not carry over")}.");
+    if (type.Note is { } note)
+      about.Add(note);
+    if (about.Count > 0)
+      text.Append('\n').Append(string.Join(' ', about)).Append('\n');
+
+    AppendMembers(text, "Properties", c.Properties);
+    AppendMembers(text, "Events", c.Events);
+    if (c.Methods.Count > 0) {
+      text.Append("\n- Methods:\n");
+      AppendGroup(text, "mapped", c.Methods.Where(m => m.IsMapped && m.Note is null).Select(m => Describe(m.Source, m)));
+      AppendNotes(text, "mapped with a difference", c.Methods.Where(m => m.IsMapped && m.Note is not null));
+      AppendNotes(text, "dropped", c.Methods.Where(m => m.Kind == WinFormsMemberKind.Drop));
+      AppendNotes(text, "unsupported", c.Methods.Where(m => m.Kind == WinFormsMemberKind.Unsupported));
+    }
+  }
+
+  private static void AppendMembers(StringBuilder text, string label, IReadOnlyList<Member> members) {
+    if (members.Count == 0)
+      return;
+
+    text.Append($"\n- {label}:\n");
+    AppendGroup(text, "mapped", members.Where(m => m.Map is { IsMapped: true, Note: null }).Select(m => Describe(m.Name, m.Map!)));
+    AppendNotes(text, "mapped with a difference", members.Where(m => m.Map is { IsMapped: true, Note: not null }).Select(m => m.Map!));
+    AppendNotes(text, "dropped", members.Where(m => m.Map is { Kind: WinFormsMemberKind.Drop }).Select(m => m.Map!));
+    AppendNotes(text, "unsupported", members.Where(m => m.Map is { Kind: WinFormsMemberKind.Unsupported }).Select(m => m.Map!));
+    AppendGroup(text, "not mapped yet", members.Where(m => m.Map is null).Select(m => $"`{m.Name}`"));
+  }
+
+  private static void AppendGroup(StringBuilder text, string heading, IEnumerable<string> items) {
+    if (string.Join(", ", items) is { Length: > 0 } list)
+      text.Append($"  - {heading}: {list}\n");
+  }
+
+  /// <summary>Members with a note (why dropped or unsupported, what a mapping loses), one line each.</summary>
+  private static void AppendNotes(StringBuilder text, string heading, IEnumerable<WinFormsMemberMap> members) {
+    var list = members.ToList();
+    if (list.Count == 0)
+      return;
+
+    text.Append($"  - {heading}:\n");
+    foreach (var m in list)
+      text.Append($"    - {(m.IsMapped ? Describe(m.Source, m with { Note = null }) : $"`{m.Source}`")}{(m.Kind == WinFormsMemberKind.Unsupported ? $" ({Name(m.Fallback)})" : "")}: {m.Note}\n");
+  }
+
+  /// <summary>A mapped member; a collection property filled by a method names it (<c>Items</c> through <c>Items.AddRange</c>).</summary>
+  private static string Describe(string name, WinFormsMemberMap m) {
+    var details = new List<string>();
+    if (m.Source != name)
+      details.Add($"through `{m.Source}`");
+    if (m.Kind == WinFormsMemberKind.Rename)
+      details.Add($"→ `{m.Target}`");
+    if (m.Kind == WinFormsMemberKind.Convert)
+      details.Add(m.Conversion == WinFormsConversion.EventArgs ? $"handler takes `{m.Args}`" : m.Conversion.ToString().ToLowerInvariant());
+
+    return details.Count == 0 ? $"`{name}`" : $"`{name}` ({string.Join("; ", details)})";
+  }
+
+  private static string Count(IReadOnlyList<Member> members) => members.Count == 0 ? "–" : $"{members.Count(m => m.IsHandled)}/{members.Count}";
+
+  private static string Join(IEnumerable<string> items) => string.Join(", ", items) is { Length: > 0 } s ? s : "–";
+
+  private static string Code(string? name) => name is null ? "–" : $"`{name}`";
+
+  private static string Name(Status status) => status.ToString().ToLowerInvariant();
+
+  private static string Name(WinFormsFallback fallback) => fallback switch {
+    WinFormsFallback.Placeholder => "placeholder",
+    WinFormsFallback.ConditionalCode => "`#if WINFORMS_ORIGINAL`",
+    WinFormsFallback.Shim => "shim",
+    _ => "none",
+  };
+}
