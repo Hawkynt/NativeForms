@@ -114,6 +114,12 @@ public static class DesignValueConverter {
       };
     }
 
+    if (type == "Font" && arguments.Count is 2 or 3 && Evaluate(arguments[0].Expression, typeof(string)) is string family) {
+      var size = Convert.ToSingle(Evaluate(arguments[1].Expression, typeof(float)), CultureInfo.InvariantCulture);
+      var style = arguments.Count == 3 ? Evaluate(arguments[2].Expression, typeof(Drawing.FontStyle)) : Drawing.FontStyle.Regular;
+      return style is Drawing.FontStyle s ? new Drawing.Font(family, size, s) : null;
+    }
+
     var a = Arguments(arguments);
     return (type, a.Length) switch {
       ("Point", 2) => new Point(a[0], a[1]),

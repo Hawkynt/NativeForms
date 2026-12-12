@@ -52,12 +52,20 @@ public static class DesignGeometry {
   /// <param name="bounds">The selected component, in surface coordinates.</param>
   /// <param name="dock">The component's dock; it disables the grips that would fight it.</param>
   /// <param name="isRoot">Whether it is the form itself, which only grows to the right and bottom.</param>
-  public static Grip[] Grips(Rectangle bounds, DockStyle dock, bool isRoot) {
+  public static Grip[] Grips(Rectangle bounds, DockStyle dock, bool isRoot) => Grips(bounds, dock, isRoot, GripSize);
+
+  /// <summary>The eight grips of a selection frame, each <paramref name="size"/> pixels square (a zoomed view keeps them the same size on screen).</summary>
+  /// <param name="bounds">The selected component, in surface coordinates.</param>
+  /// <param name="dock">The component's dock; it disables the grips that would fight it.</param>
+  /// <param name="isRoot">Whether it is the form itself, which only grows to the right and bottom.</param>
+  /// <param name="size">The grip's edge length, at least 1.</param>
+  public static Grip[] Grips(Rectangle bounds, DockStyle dock, bool isRoot, int size) {
+    size = Math.Max(1, size);
     var grips = new Grip[_AllGrips.Length];
     for (var i = 0; i < grips.Length; ++i) {
       var kind = _AllGrips[i];
       var (x, y) = Anchor(bounds, kind);
-      grips[i] = new(kind, new(x - GripSize / 2, y - GripSize / 2, GripSize, GripSize), IsGripEnabled(kind, dock, isRoot));
+      grips[i] = new(kind, new(x - size / 2, y - size / 2, size, size), IsGripEnabled(kind, dock, isRoot));
     }
 
     return grips;

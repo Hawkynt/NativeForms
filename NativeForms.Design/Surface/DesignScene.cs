@@ -40,7 +40,7 @@ public sealed class DesignScene {
     ArgumentNullException.ThrowIfNull(document);
     ArgumentNullException.ThrowIfNull(catalog);
 
-    var scene = new DesignScene(new Panel { Size = DefaultRootSize });
+    var scene = new DesignScene(new DesignRootPanel { Size = DefaultRootSize });
     scene._controls[DesignDocument.RootName] = scene.Root;
     scene._names[scene.Root] = DesignDocument.RootName;
     scene.ApplyRoot(document.RootComponent, catalog);

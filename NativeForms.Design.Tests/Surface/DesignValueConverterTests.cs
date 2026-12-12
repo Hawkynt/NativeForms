@@ -110,8 +110,17 @@ internal sealed class DesignValueConverterTests {
     => Assert.That(DesignValueConverter.TryConvert(DesignValue.Null, typeof(int), null, out _), Is.False);
 
   [Test]
-  public void Given_Font_When_Converted_Then_RefusedSoTheDefaultStays()
-    => Assert.That(Refuses("new System.Drawing.Font(\"Segoe UI\", 9F, System.Drawing.FontStyle.Bold)", typeof(Hawkynt.NativeForms.Drawing.Font)), Is.True);
+  public void Given_Font_When_Converted_Then_ItIsBuiltWithItsStyle() {
+    var converted = DesignValueConverter.TryConvert(DesignValue.Parse("new System.Drawing.Font(\"Segoe UI\", 9F, System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic)"), typeof(Hawkynt.NativeForms.Drawing.Font), null, out var font);
+    Assert.Multiple(() => {
+      Assert.That(converted, Is.True);
+      Assert.That(font, Is.EqualTo(new Hawkynt.NativeForms.Drawing.Font("Segoe UI", 9, Hawkynt.NativeForms.Drawing.FontStyle.Bold | Hawkynt.NativeForms.Drawing.FontStyle.Italic)));
+    });
+  }
+
+  [Test]
+  public void Given_Font_without_a_size_When_Converted_Then_RefusedSoTheDefaultStays()
+    => Assert.That(Refuses("new Font(\"Segoe UI\")", typeof(Hawkynt.NativeForms.Drawing.Font)), Is.True);
 
   [Test]
   public void Given_StringForAnInt_When_Converted_Then_Refused()

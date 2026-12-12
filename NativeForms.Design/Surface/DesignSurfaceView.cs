@@ -6,14 +6,22 @@ namespace Hawkynt.NativeForms.Design;
 
 /// <summary>
 /// The thin control that shows a <see cref="DesignSurface"/>: the live form at <see cref="FormOffset"/>,
-/// the adorners (grips, selection frames, the container glyph, snap lines, the rubber band) as small
-/// controls over it, and the component tray below it. Pointer and key input on any of them is
+/// the adorners (grips, selection frames, the container glyph, snap lines, ruler guides, the rubber band)
+/// as small controls over it, and the component tray below it. Pointer and key input on any of them is
 /// translated to surface coordinates and handed to the surface; nothing else reacts to it.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The adorners are separate, opaque controls rather than a translucent layer, so they draw over native
 /// widgets on every backend. A toolbox drags a <see cref="DesignerTypeInfo"/> or a type name onto the
 /// view; <see cref="DropToolboxItem"/> does the same from code.
+/// </para>
+/// <para>
+/// At a <see cref="Zoom"/> other than 100% the form is shown as a picture painted through the
+/// off-screen rendering path, every control at its real size times the zoom; pointer input on it maps
+/// back through the zoom, so hit-testing, grips and nudging keep working in design pixels. The view
+/// scrolls itself (<see cref="ScrollOffset"/>): the wheel scrolls, Ctrl+wheel zooms around the pointer.
+/// </para>
 /// </remarks>
 public sealed class DesignSurfaceView : Panel {
   /// <summary>The margin around the form, room for the grips and the container glyph.</summary>
@@ -25,14 +33,33 @@ public sealed class DesignSurfaceView : Panel {
   /// <summary>The edge of a rule badge, centred on its component's top-right corner.</summary>
   public const int BadgeSize = 10;
 
+  /// <summary>The smallest zoom, 25%.</summary>
+  public const double MinZoom = 0.25;
+
+  /// <summary>The largest zoom, 400%.</summary>
+  public const double MaxZoom = 4;
+
+  /// <summary>The smallest on-screen grid pitch, in pixels, at which grid dots are still drawn; below it they would merge into a tint.</summary>
+  public const int MinGridPitch = 4;
+
+  /// <summary>The zoom steps Ctrl+wheel, <see cref="ZoomIn"/> and <see cref="ZoomOut"/> walk through.</summary>
+  public static IReadOnlyList<double> ZoomLevels { get; } = [0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+
+  private const int _WheelStep = 48;
+
   private readonly List<AdornerGlyph> _glyphs = [];
   private readonly List<Label> _tray = [];
+  private readonly ScenePicture _picture;
+  private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, object?> _hooked = [];
   private Control? _root;
+  private (bool Vertical, int Position)? _guidePreview;
 
   /// <summary>Shows a surface.</summary>
   public DesignSurfaceView(DesignSurface surface) {
     ArgumentNullException.ThrowIfNull(surface);
     this.Surface = surface;
+    _picture = new(this);
+    this.Hook(_picture);
     this.AllowDrop = true;
     this.Hook(this);
     this.DragOver += (_, e) => e.Effect = this.ToolboxType(e.Data) is not null ? DragDropEffects.Copy : DragDropEffects.None;
@@ -42,7 +69,12 @@ public sealed class DesignSurfaceView : Panel {
     };
 
     surface.SceneChanged += (_, _) => this.ShowScene();
-    surface.AdornersChanged += (_, _) => this.Arrange();
+    surface.AdornersChanged += (_, _) => {
+      this.Arrange();
+      if (_picture.Parent is not null)
+        _picture.Invalidate();
+    };
+    this.Resize += (_, _) => this.ScrollOffset = this.ScrollOffset;
     this.ShowScene();
   }
 
@@ -58,24 +90,155 @@ public sealed class DesignSurfaceView : Panel {
     set {
       field = value;
       if (_root is not null)
-        _root.ThemeOverride = value;
+        _root.ThemeOverride = this.RootTheme;
+      _picture.Invalidate();
     }
   }
+
+  /// <summary>
+  /// The zoom, from <see cref="MinZoom"/> to <see cref="MaxZoom"/> (1 = the form's real size); values
+  /// outside are clamped. Changing it keeps the form's top-left corner where it is on screen.
+  /// </summary>
+  public double Zoom {
+    get => this.Surface.Zoom;
+    set => this.ZoomAt(value, this.SurfaceToView(Point.Empty));
+  }
+
+  /// <summary>Whether the layout grid shows as dots on the form; the pitch is <see cref="DesignSurface.GridSize"/>.</summary>
+  /// <remarks>Dots are left out while the zoomed pitch is under <see cref="MinGridPitch"/> pixels.</remarks>
+  public bool ShowGrid {
+    get;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.ApplyGrid();
+    }
+  }
+
+  /// <summary>Whether grid dots are drawn right now: <see cref="ShowGrid"/> on and the zoomed pitch big enough.</summary>
+  public bool IsGridDrawn {
+    get {
+      var grid = this.Surface.GridSize;
+      return this.ShowGrid && grid.Width > 0 && grid.Height > 0 && Math.Min(grid.Width, grid.Height) * this.Zoom >= MinGridPitch;
+    }
+  }
+
+  /// <summary>How far the content is scrolled, in view pixels; clamped to the content.</summary>
+  public Point ScrollOffset {
+    get;
+    set {
+      var size = this.ContentSize;
+      var clamped = new Point(Math.Clamp(value.X, 0, Math.Max(0, size.Width - this.Width)), Math.Clamp(value.Y, 0, Math.Max(0, size.Height - this.Height)));
+      if (field == clamped)
+        return;
+
+      field = clamped;
+      this.Relayout();
+    }
+  }
+
+  /// <summary>The size of everything the view shows, in view pixels: the zoomed form with its margins and the tray.</summary>
+  public Size ContentSize {
+    get {
+      var root = this.Surface.Scene.Root.Size;
+      var width = FormOffset.X * 2 + (int)Math.Round(root.Width * this.Zoom);
+      var height = FormOffset.Y * 2 + (int)Math.Round(root.Height * this.Zoom);
+      if (_tray.Count > 0) {
+        height += _tray.Max(l => l.Height) + TrayGap;
+        width = Math.Max(width, _tray[^1].Left + _tray[^1].Width + this.ScrollOffset.X + FormOffset.X);
+      }
+
+      return new(width, height);
+    }
+  }
+
+  /// <summary>Where surface (0, 0), the form's top-left corner, is in view coordinates.</summary>
+  public Point Origin => new(FormOffset.X - this.ScrollOffset.X, FormOffset.Y - this.ScrollOffset.Y);
+
+  /// <summary>The control that shows the form: the live form at 100%, its zoomed picture otherwise.</summary>
+  public Control FormControl => this.Zoom == 1 && _root is not null ? _root : _picture;
 
   /// <summary>The adorners currently shown, topmost last: what they are and where, in view coordinates.</summary>
   public IEnumerable<(AdornerKind Kind, Rectangle Bounds)> Adorners
     => _glyphs.Where(g => g.Visible).Select(g => (g.Kind, g.Bounds));
 
+  /// <summary>The distance labels currently shown beside spacing snap lines, with where they are.</summary>
+  public IEnumerable<(string Text, Rectangle Bounds)> DistanceLabels
+    => _glyphs.Where(g => g.Visible && g.Kind == AdornerKind.Distance).Select(g => (g.Label ?? string.Empty, g.Bounds));
+
   /// <summary>The tray entries shown under the form, one per non-visual component.</summary>
   public IReadOnlyList<Label> TrayItems => _tray;
+
+  /// <summary>Raised when the pointer moves over the view, with its position in surface coordinates (for rulers and a status bar).</summary>
+  public event EventHandler<Point>? PointerMoved;
+
+  /// <summary>Raised when <see cref="Zoom"/>, <see cref="ScrollOffset"/> or the content's size changed.</summary>
+  public event EventHandler? ViewportChanged;
 
   /// <summary>Drops a toolbox item at a point in view coordinates.</summary>
   /// <returns>The new component's name, or <see langword="null"/> when refused.</returns>
   public string? DropToolboxItem(string typeName, Point viewPoint)
-    => this.Surface.Drop(typeName, ToSurface(viewPoint));
+    => this.Surface.Drop(typeName, this.ViewToSurface(viewPoint));
 
-  /// <summary>A view point in surface coordinates.</summary>
+  /// <summary>A view point in surface coordinates at 100% and no scrolling.</summary>
   public static Point ToSurface(Point viewPoint) => new(viewPoint.X - FormOffset.X, viewPoint.Y - FormOffset.Y);
+
+  /// <summary>A view point in surface coordinates, through the current scroll offset and zoom.</summary>
+  public Point ViewToSurface(Point viewPoint) {
+    var origin = this.Origin;
+    var zoom = this.Zoom;
+    return new((int)Math.Floor((viewPoint.X - origin.X) / zoom), (int)Math.Floor((viewPoint.Y - origin.Y) / zoom));
+  }
+
+  /// <summary>A surface point in view coordinates.</summary>
+  public Point SurfaceToView(Point surfacePoint) {
+    var origin = this.Origin;
+    return new(origin.X + (int)Math.Round(surfacePoint.X * this.Zoom), origin.Y + (int)Math.Round(surfacePoint.Y * this.Zoom));
+  }
+
+  /// <summary>A surface rectangle in view coordinates.</summary>
+  public Rectangle SurfaceToView(Rectangle surface) {
+    var a = this.SurfaceToView(surface.Location);
+    var b = this.SurfaceToView(new Point(surface.Right, surface.Bottom));
+    return Rectangle.FromLTRB(a.X, a.Y, b.X, b.Y);
+  }
+
+  /// <summary>Zooms in to the next of the <see cref="ZoomLevels"/>.</summary>
+  public void ZoomIn() => this.Zoom = ZoomLevels.FirstOrDefault(z => z > this.Zoom + 1e-9, MaxZoom);
+
+  /// <summary>Zooms out to the previous of the <see cref="ZoomLevels"/>.</summary>
+  public void ZoomOut() => this.Zoom = ZoomLevels.LastOrDefault(z => z < this.Zoom - 1e-9, MinZoom);
+
+  /// <summary>Changes the zoom keeping the surface point under a view point where it is (Ctrl+wheel zooms around the pointer).</summary>
+  /// <param name="zoom">The new zoom, clamped to <see cref="MinZoom"/>..<see cref="MaxZoom"/>.</param>
+  /// <param name="viewPoint">The view point that stays put.</param>
+  public void ZoomAt(double zoom, Point viewPoint) {
+    zoom = Math.Clamp(Math.Round(zoom, 4), MinZoom, MaxZoom);
+    if (zoom == this.Zoom)
+      return;
+
+    var origin = this.Origin;
+    var anchor = new PointF((float)((viewPoint.X - origin.X) / this.Zoom), (float)((viewPoint.Y - origin.Y) / this.Zoom));
+    this.Surface.Zoom = zoom;
+    var scroll = new Point(
+      FormOffset.X + (int)Math.Round(anchor.X * zoom) - viewPoint.X,
+      FormOffset.Y + (int)Math.Round(anchor.Y * zoom) - viewPoint.Y);
+    this.ShowScene();
+    this.ScrollOffset = scroll;
+    this.ViewportChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>Shows where a guide being pulled out of a ruler would land, or hides it with <see langword="null"/>.</summary>
+  /// <param name="vertical">Whether the guide is vertical (from the horizontal ruler).</param>
+  /// <param name="position">Its surface coordinate, or <see langword="null"/> to hide the preview.</param>
+  public void ShowGuidePreview(bool vertical, int? position) {
+    _guidePreview = position is { } p ? (vertical, p) : null;
+    this.Arrange();
+  }
+
+  private ITheme? RootTheme => this.Zoom == 1 ? this.FormTheme : this.FormTheme ?? this.Theme;
 
   private string? ToolboxType(object data) => data switch {
     DesignerTypeInfo type => type.Name,
@@ -84,29 +247,30 @@ public sealed class DesignSurfaceView : Panel {
   };
 
   private void ShowScene() {
-    if (_root is not null)
+    if (_root is not null && ReferenceEquals(_root.Parent, this))
       this.Controls.Remove(_root);
+    if (_picture.Parent is not null)
+      this.Controls.Remove(_picture);
 
     var scene = this.Surface.Scene;
     _root = scene.Root;
-    _root.ThemeOverride = this.FormTheme;
-    _root.Location = FormOffset;
-    this.Controls.Add(_root);
-    this.HookTree(_root);
+    _root.ThemeOverride = this.RootTheme;
+    if (this.Zoom == 1) {
+      this.Controls.Add(_root);
+      this.HookTree(_root);
+    } else
+      this.Controls.Add(_picture);
 
     foreach (var label in _tray)
       this.Controls.Remove(label);
     _tray.Clear();
 
-    var x = FormOffset.X;
-    var y = FormOffset.Y + _root.Height + TrayGap;
     foreach (var component in scene.Tray) {
       var name = component.Name;
-      var label = new Label { Text = name, Location = new(x, y), AutoSize = true };
+      var label = new Label { Text = name, AutoSize = true };
       label.MouseDown += (_, _) => this.Surface.Selection.Set(name);
       this.Controls.Add(label);
       _tray.Add(label);
-      x += label.Width + TrayGap;
     }
 
     // The live form replaced the adorners at the top of the z-order; put them back over it.
@@ -115,7 +279,36 @@ public sealed class DesignSurfaceView : Panel {
       this.Controls.Add(glyph);
     }
 
+    this.ApplyGrid();
+    this.Relayout();
+  }
+
+  /// <summary>Puts the form, its picture and the tray where the scroll offset and zoom say, then the adorners.</summary>
+  private void Relayout() {
+    var origin = this.Origin;
+    var root = this.Surface.Scene.Root;
+    if (this.Zoom == 1)
+      root.Location = origin;
+    else
+      _picture.Bounds = new(origin, new((int)Math.Round(root.Width * this.Zoom), (int)Math.Round(root.Height * this.Zoom)));
+
+    var x = origin.X;
+    var y = origin.Y + (int)Math.Round(root.Height * this.Zoom) + TrayGap;
+    foreach (var label in _tray) {
+      label.Location = new(x, y);
+      x += label.Width + TrayGap;
+    }
+
     this.Arrange();
+    this.ViewportChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  private void ApplyGrid() {
+    var dots = this.IsGridDrawn ? this.Surface.GridSize : Size.Empty;
+    if (this.Surface.Scene.Root is DesignRootPanel panel)
+      panel.GridDots = this.Zoom == 1 ? dots : Size.Empty;
+    _picture.GridDots = dots;
+    _picture.Invalidate();
   }
 
   /// <summary>Lays the adorner controls out for the current selection and drag.</summary>
@@ -137,10 +330,27 @@ public sealed class DesignSurfaceView : Panel {
     if (surface.ContainerGlyph is { IsEmpty: false } glyph)
       this.Place(ref used, AdornerKind.ContainerGlyph, glyph);
 
-    foreach (var line in surface.SnapLines)
-      this.Place(ref used, AdornerKind.SnapLine, line.Vertical
-        ? new(line.Position, line.Start, 1, Math.Max(1, line.End - line.Start))
-        : new(line.Start, line.Position, Math.Max(1, line.End - line.Start), 1));
+    foreach (var x in surface.VerticalGuides)
+      this.PlaceGuide(ref used, true, x, AdornerKind.Guide);
+    foreach (var y in surface.HorizontalGuides)
+      this.PlaceGuide(ref used, false, y, AdornerKind.Guide);
+    if (_guidePreview is var (vertical, position))
+      this.PlaceGuide(ref used, vertical, position, AdornerKind.GuidePreview);
+
+    foreach (var line in surface.SnapLines) {
+      var kind = line.Kind switch {
+        SnapLineKind.Baseline => AdornerKind.BaselineSnapLine,
+        SnapLineKind.Margin => AdornerKind.SpacingSnapLine,
+        SnapLineKind.Guide => AdornerKind.GuideSnapLine,
+        _ => AdornerKind.SnapLine,
+      };
+      var a = this.SurfaceToView(line.Vertical ? new Point(line.Position, line.Start) : new Point(line.Start, line.Position));
+      var b = this.SurfaceToView(line.Vertical ? new Point(line.Position, line.End) : new Point(line.End, line.Position));
+      var bounds = line.Vertical ? new Rectangle(a.X, a.Y, 1, Math.Max(1, b.Y - a.Y)) : new Rectangle(a.X, a.Y, Math.Max(1, b.X - a.X), 1);
+      this.PlaceView(ref used, kind, bounds);
+      if (line.Label is { } label)
+        this.PlaceView(ref used, AdornerKind.Distance, DistanceBounds(label, bounds, line.Vertical), label);
+    }
 
     if (!surface.RubberBand.IsEmpty)
       this.Frame(ref used, AdornerKind.RubberBand, surface.RubberBand);
@@ -153,22 +363,44 @@ public sealed class DesignSurfaceView : Panel {
           DesignRuleSeverity.Warning => AdornerKind.WarningBadge,
           _ => AdornerKind.SuggestionBadge,
         };
-        this.Place(ref used, kind, new(bounds.Right - BadgeSize / 2, bounds.Top - BadgeSize / 2, BadgeSize, BadgeSize), finding.Message);
+        var corner = this.SurfaceToView(new Point(bounds.Right, bounds.Top));
+        this.PlaceView(ref used, kind, new(corner.X - BadgeSize / 2, corner.Y - BadgeSize / 2, BadgeSize, BadgeSize), description: finding.Message);
       }
 
     for (var i = used; i < _glyphs.Count; ++i)
       _glyphs[i].Visible = false;
   }
 
-  /// <summary>A rectangle outline as four one-pixel strips just outside it.</summary>
-  private void Frame(ref int used, AdornerKind kind, Rectangle r) {
-    this.Place(ref used, kind, new(r.Left - 1, r.Top - 1, r.Width + 2, 1));
-    this.Place(ref used, kind, new(r.Left - 1, r.Bottom, r.Width + 2, 1));
-    this.Place(ref used, kind, new(r.Left - 1, r.Top, 1, r.Height));
-    this.Place(ref used, kind, new(r.Right, r.Top, 1, r.Height));
+  /// <summary>A small box for a distance label, beside the middle of its line.</summary>
+  private static Rectangle DistanceBounds(string text, Rectangle line, bool vertical) {
+    var width = 6 + 6 * text.Length;
+    const int height = 13;
+    return vertical
+      ? new(line.X + 3, line.Y + (line.Height - height) / 2, width, height)
+      : new(line.X + (line.Width - width) / 2, line.Y + 3, width, height);
   }
 
-  private void Place(ref int used, AdornerKind kind, Rectangle surfaceBounds, string? description = null) {
+  /// <summary>A guide across the whole view at a surface coordinate.</summary>
+  private void PlaceGuide(ref int used, bool vertical, int position, AdornerKind kind) {
+    var at = this.SurfaceToView(vertical ? new Point(position, 0) : new Point(0, position));
+    this.PlaceView(ref used, kind, vertical ? new(at.X, 0, 1, Math.Max(1, this.Height)) : new(0, at.Y, Math.Max(1, this.Width), 1));
+  }
+
+  /// <summary>A rectangle outline as four one-pixel strips just outside it.</summary>
+  private void Frame(ref int used, AdornerKind kind, Rectangle surface) {
+    var r = this.SurfaceToView(surface);
+    this.PlaceView(ref used, kind, new(r.Left - 1, r.Top - 1, r.Width + 2, 1));
+    this.PlaceView(ref used, kind, new(r.Left - 1, r.Bottom, r.Width + 2, 1));
+    this.PlaceView(ref used, kind, new(r.Left - 1, r.Top, 1, r.Height));
+    this.PlaceView(ref used, kind, new(r.Right, r.Top, 1, r.Height));
+  }
+
+  private void Place(ref int used, AdornerKind kind, Rectangle surfaceBounds) {
+    var r = this.SurfaceToView(surfaceBounds);
+    this.PlaceView(ref used, kind, new(r.X, r.Y, Math.Max(1, r.Width), Math.Max(1, r.Height)));
+  }
+
+  private void PlaceView(ref int used, AdornerKind kind, Rectangle viewBounds, string? label = null, string? description = null) {
     if (used == _glyphs.Count) {
       var created = new AdornerGlyph();
       this.Hook(created);
@@ -178,13 +410,17 @@ public sealed class DesignSurfaceView : Panel {
 
     var glyph = _glyphs[used++];
     glyph.Kind = kind;
-    glyph.AccessibleName = description;
-    glyph.Bounds = new(surfaceBounds.X + FormOffset.X, surfaceBounds.Y + FormOffset.Y, surfaceBounds.Width, surfaceBounds.Height);
+    glyph.Label = label;
+    glyph.AccessibleName = description ?? label;
+    glyph.Bounds = viewBounds;
     glyph.Visible = true;
     glyph.Invalidate();
   }
 
   private void HookTree(Control control) {
+    if (!_hooked.TryAdd(control, null))
+      return;
+
     this.Hook(control);
     foreach (var child in control.Controls)
       this.HookTree(child);
@@ -196,10 +432,37 @@ public sealed class DesignSurfaceView : Panel {
       if (this.Surface.MouseDown(this.ToSurface(control, e), e.Button, e.Modifiers))
         this.Focus();
     };
-    control.MouseMove += (_, e) => this.Surface.MouseMove(this.ToSurface(control, e));
+    control.MouseMove += (_, e) => {
+      var point = this.ToSurface(control, e);
+      this.Surface.MouseMove(point);
+      this.PointerMoved?.Invoke(this, point);
+    };
     control.MouseUp += (_, e) => this.Surface.MouseUp(this.ToSurface(control, e));
+    control.MouseWheel += (_, e) => this.Wheel(this.ToView(control, e), e.Delta, e.Modifiers);
     control.KeyDown += (_, e) => e.Handled = this.Surface.KeyDown(e.KeyCode, e.Modifiers);
     control.DoubleClick += (_, _) => this.PerformComponentDoubleClick();
+  }
+
+  /// <summary>The wheel turned at a view point: Ctrl zooms around it, Shift scrolls sideways, otherwise it scrolls down or up.</summary>
+  /// <param name="viewPoint">Where the pointer is, in view coordinates.</param>
+  /// <param name="delta">The wheel delta; positive turns away from the user (zoom in, scroll up).</param>
+  /// <param name="modifiers">The keys held.</param>
+  public void Wheel(Point viewPoint, int delta, KeyModifiers modifiers) {
+    if (delta == 0)
+      return;
+
+    if ((modifiers & KeyModifiers.Control) != 0) {
+      var next = delta > 0
+        ? ZoomLevels.FirstOrDefault(z => z > this.Zoom + 1e-9, MaxZoom)
+        : ZoomLevels.LastOrDefault(z => z < this.Zoom - 1e-9, MinZoom);
+      this.ZoomAt(next, viewPoint);
+      return;
+    }
+
+    var step = -Math.Sign(delta) * _WheelStep;
+    this.ScrollOffset = (modifiers & KeyModifiers.Shift) != 0
+      ? new(this.ScrollOffset.X + step, this.ScrollOffset.Y)
+      : new(this.ScrollOffset.X, this.ScrollOffset.Y + step);
   }
 
   /// <summary>
@@ -214,12 +477,22 @@ public sealed class DesignSurfaceView : Panel {
       this.ComponentDoubleClick?.Invoke(this, EventArgs.Empty);
   }
 
-  private Point ToSurface(Control control, MouseEventArgs e) {
+  private Point ToView(Control control, MouseEventArgs e) {
     var p = new Point(e.X, e.Y);
     for (var c = control; c is not null && !ReferenceEquals(c, this); c = c.Parent)
       p.Offset(c.Location);
 
-    return ToSurface(p);
+    return p;
+  }
+
+  private Point ToSurface(Control control, MouseEventArgs e) => this.ViewToSurface(this.ToView(control, e));
+
+  /// <summary>The zoomed form: the scene painted through the off-screen rendering path at the view's zoom.</summary>
+  private sealed class ScenePicture(DesignSurfaceView owner) : OwnerDrawnControl {
+    public Size GridDots { get; set; }
+
+    protected override void OnPaint(PaintEventArgs e)
+      => DesignRenderer.Paint(e.Graphics, owner.Surface.Scene.Root, Point.Empty, owner.Zoom, this.GridDots);
   }
 }
 
@@ -246,6 +519,24 @@ public enum AdornerKind {
   /// <summary>One edge of the rubber band.</summary>
   RubberBand,
 
+  /// <summary>A snap line between two text baselines.</summary>
+  BaselineSnapLine,
+
+  /// <summary>A snap line across a gap of the recommended spacing; a <see cref="Distance"/> label goes with it.</summary>
+  SpacingSnapLine,
+
+  /// <summary>A snap line along a ruler guide an edge is on.</summary>
+  GuideSnapLine,
+
+  /// <summary>The distance a spacing snap line spans, as a small label.</summary>
+  Distance,
+
+  /// <summary>A ruler guide (<see cref="DesignSurface.VerticalGuides"/>, <see cref="DesignSurface.HorizontalGuides"/>).</summary>
+  Guide,
+
+  /// <summary>A guide being pulled out of a ruler, not dropped yet.</summary>
+  GuidePreview,
+
   /// <summary>A rule finding of error severity on a component (<see cref="DesignSurface.Badges"/>).</summary>
   ErrorBadge,
 
@@ -259,10 +550,15 @@ public enum AdornerKind {
 /// <summary>One adorner: a small opaque control that paints a grip, a frame edge, a snap line or the container glyph.</summary>
 internal sealed class AdornerGlyph : OwnerDrawnControl {
   private static readonly Color _SnapLineColor = Color.FromArgb(0, 0, 255);
+  private static readonly Color _BaselineColor = Color.FromArgb(0xD0, 0x00, 0xD0);
+  private static readonly Color _GuideColor = Color.FromArgb(0x00, 0xA0, 0xC8);
   private static readonly Color _ErrorColor = Color.FromArgb(0xD1, 0x34, 0x38);
   private static readonly Color _WarningColor = Color.FromArgb(0xF7, 0xB5, 0x00);
 
   public AdornerKind Kind { get; set; }
+
+  /// <summary>The text a <see cref="AdornerKind.Distance"/> label shows.</summary>
+  public string? Label { get; set; }
 
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
@@ -287,7 +583,22 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
         g.FillRectangle(theme.ControlText, all);
         break;
       case AdornerKind.SnapLine:
+      case AdornerKind.SpacingSnapLine:
         g.FillRectangle(_SnapLineColor, all);
+        break;
+      case AdornerKind.BaselineSnapLine:
+        g.FillRectangle(_BaselineColor, all);
+        break;
+      case AdornerKind.Guide:
+      case AdornerKind.GuideSnapLine:
+        g.FillRectangle(_GuideColor, all);
+        break;
+      case AdornerKind.GuidePreview:
+        g.FillRectangle(theme.ControlText, all);
+        break;
+      case AdornerKind.Distance:
+        g.FillRectangle(_SnapLineColor, all);
+        g.DrawText(this.Label ?? string.Empty, new(theme.DefaultFont.Family, 7), Color.White, all, ContentAlignment.MiddleCenter);
         break;
       case AdornerKind.ErrorBadge:
       case AdornerKind.WarningBadge:

@@ -69,6 +69,8 @@ public sealed class DesignSurface {
   private Point _delta;
   private IReadOnlyList<SnapLine> _snapLines = [];
   private Dictionary<string, DesignFinding> _badges = new(StringComparer.Ordinal);
+  private readonly System.Collections.ObjectModel.ObservableCollection<int> _verticalGuides = [];
+  private readonly System.Collections.ObjectModel.ObservableCollection<int> _horizontalGuides = [];
 
   /// <summary>Opens a surface on a history's document.</summary>
   /// <param name="history">The document and its undo stack.</param>
@@ -83,6 +85,8 @@ public sealed class DesignSurface {
     this.Selection.Set(DesignDocument.RootName);
     this.Selection.Changed += (_, _) => this.AdornersChanged?.Invoke(this, EventArgs.Empty);
     history.Changed += (_, _) => this.Rebuild();
+    _verticalGuides.CollectionChanged += (_, _) => this.OnGuidesChanged();
+    _horizontalGuides.CollectionChanged += (_, _) => this.OnGuidesChanged();
   }
 
   private enum Mode { Idle, PendingMove, Moving, Resizing, PendingBand, Band }
@@ -110,6 +114,34 @@ public sealed class DesignSurface {
 
   /// <summary>The snap-line pull distance in pixels.</summary>
   public int SnapThreshold { get; set; } = SnapEngine.DefaultThreshold;
+
+  /// <summary>
+  /// The zoom of the view showing the surface (1 = real size). Grips and the container glyph shrink by it
+  /// in surface coordinates, so they keep their size on screen and stay as easy to hit at any zoom.
+  /// </summary>
+  public double Zoom {
+    get;
+    set {
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+      if (field == value)
+        return;
+
+      field = value;
+      this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+    }
+  } = 1;
+
+  /// <summary>The x of the vertical guides pulled out of the ruler, in surface coordinates; edges snap to them in <see cref="DesignLayoutMode.SnapLines"/>.</summary>
+  public IList<int> VerticalGuides => _verticalGuides;
+
+  /// <summary>The y of the horizontal guides, in surface coordinates.</summary>
+  public IList<int> HorizontalGuides => _horizontalGuides;
+
+  /// <summary>Whether a move snaps text baselines to the siblings' baselines; on by default.</summary>
+  public bool SnapBaselines { get; set; } = true;
+
+  /// <summary>Whether edges snap to the recommended spacing (the margins and the container's padding); on by default.</summary>
+  public bool SnapSpacing { get; set; } = true;
 
   /// <summary>The snap lines of the drag in progress, in surface coordinates; empty otherwise.</summary>
   public IReadOnlyList<SnapLine> SnapLines => _snapLines;
@@ -141,6 +173,14 @@ public sealed class DesignSurface {
     this.AdornersChanged?.Invoke(this, EventArgs.Empty);
   }
 
+  /// <summary>Raised when a guide was added, moved or removed (<see cref="VerticalGuides"/>, <see cref="HorizontalGuides"/>).</summary>
+  public event EventHandler? GuidesChanged;
+
+  private void OnGuidesChanged() {
+    this.GuidesChanged?.Invoke(this, EventArgs.Empty);
+    this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+  }
+
   /// <summary>Raised after <see cref="Scene"/> was rebuilt from the document.</summary>
   public event EventHandler? SceneChanged;
 
@@ -153,14 +193,26 @@ public sealed class DesignSurface {
     if (this.Scene.Find(name) is not { } control)
       return [];
 
-    return DesignGeometry.Grips(this.Scene.BoundsOf(name), control.Dock, name == DesignDocument.RootName);
+    return DesignGeometry.Grips(this.Scene.BoundsOf(name), control.Dock, name == DesignDocument.RootName, this.OnScreen(DesignGeometry.GripSize));
   }
 
   /// <summary>The move glyph of the primary selection when it is a movable container, else empty.</summary>
   public Rectangle ContainerGlyph
     => this.Selection.Primary is { } primary && primary != DesignDocument.RootName && this.Scene.IsContainer(primary) && this.IsMovable(primary)
-      ? DesignGeometry.ContainerGlyph(this.Scene.BoundsOf(primary))
+      ? this.ScaledGlyph(this.Scene.BoundsOf(primary))
       : Rectangle.Empty;
+
+  /// <summary>A length in screen pixels as surface pixels at the current <see cref="Zoom"/>.</summary>
+  private int OnScreen(int pixels) => Math.Max(1, (int)Math.Round(pixels / this.Zoom));
+
+  private Rectangle ScaledGlyph(Rectangle bounds) {
+    var glyph = DesignGeometry.ContainerGlyph(bounds);
+    if (this.Zoom == 1)
+      return glyph;
+
+    var size = this.OnScreen(DesignGeometry.ContainerGlyphSize);
+    return new(bounds.X + this.OnScreen(DesignGeometry.GripSize + 3), bounds.Y - size - this.OnScreen(2), size, size);
+  }
 
   /// <summary>Whether a component can be moved: shown, not the form, and not docked.</summary>
   public bool IsMovable(string name)
@@ -305,7 +357,7 @@ public sealed class DesignSurface {
     var moved = new Rectangle(start.X + dx, start.Y + dy, start.Width, start.Height);
     switch (this.LayoutMode) {
       case DesignLayoutMode.SnapLines:
-        var snap = SnapEngine.Snap(Offset(moved, origin), this.SnapTargets(primary.Name), SnapEdges.All, this.SnapThreshold);
+        var snap = SnapEngine.SnapTo(Offset(moved, origin), this.SnapTargets(primary.Name), SnapEdges.All, this.SnapThreshold, this.BaselineOf(primary.Name), this.MarginOf(primary.Name));
         moved = Offset(snap.Bounds, new(-origin.X, -origin.Y));
         _snapLines = snap.Lines;
         break;
@@ -328,7 +380,7 @@ public sealed class DesignSurface {
     switch (this.LayoutMode) {
       case DesignLayoutMode.SnapLines when name != DesignDocument.RootName:
         var origin = this.ParentOrigin(name);
-        var snap = SnapEngine.Snap(Offset(resized, origin), this.SnapTargets(name), edges, this.SnapThreshold);
+        var snap = SnapEngine.SnapTo(Offset(resized, origin), this.SnapTargets(name), edges, this.SnapThreshold, null, this.MarginOf(name));
         resized = Offset(snap.Bounds, new(-origin.X, -origin.Y));
         _snapLines = snap.Lines;
         break;
@@ -386,16 +438,38 @@ public sealed class DesignSurface {
       this.AdornersChanged?.Invoke(this, EventArgs.Empty);
   }
 
-  /// <summary>The siblings a component may align with plus its container's client area, in surface coordinates.</summary>
-  private List<Rectangle> SnapTargets(string name) {
+  /// <summary>
+  /// What a component may align with, in surface coordinates: its container's client area, its siblings
+  /// (with their baselines and margins) and the ruler guides.
+  /// </summary>
+  private List<SnapTarget> SnapTargets(string name) {
     var parent = this.Scene.ParentOf(name) ?? DesignDocument.RootName;
-    List<Rectangle> targets = [this.Scene.BoundsOf(parent)];
+    var spacing = this.SnapSpacing;
+    List<SnapTarget> targets = [new(this.Scene.BoundsOf(parent), SnapTargetRole.Container) { Spacing = spacing ? this.Scene.Find(parent)!.Padding : default }];
     foreach (var sibling in this.Scene.ChildrenOf(parent))
-      if (!this.Selection.Contains(sibling))
-        targets.Add(this.Scene.BoundsOf(sibling));
+      if (!this.Selection.Contains(sibling)) {
+        var bounds = this.Scene.BoundsOf(sibling);
+        var control = this.Scene.Find(sibling)!;
+        targets.Add(new(bounds) {
+          Baseline = this.SnapBaselines && DesignBaseline.Of(control) is { } offset ? bounds.Top + offset : null,
+          Spacing = spacing ? control.Margin : default,
+        });
+      }
+
+    var root = this.Scene.Root.Size;
+    foreach (var x in _verticalGuides)
+      targets.Add(SnapTarget.VerticalGuide(x, 0, root.Height));
+    foreach (var y in _horizontalGuides)
+      targets.Add(SnapTarget.HorizontalGuide(y, 0, root.Width));
 
     return targets;
   }
+
+  private int? BaselineOf(string name)
+    => this.SnapBaselines && this.Scene.Find(name) is { } control ? DesignBaseline.Of(control) : null;
+
+  private Padding MarginOf(string name)
+    => this.SnapSpacing && this.Scene.Find(name) is { } control ? control.Margin : default;
 
   private Point ParentOrigin(string name)
     => this.Scene.ParentOf(name) is { } parent ? this.Scene.ClientOriginOf(parent) : Point.Empty;
