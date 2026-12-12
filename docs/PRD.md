@@ -2448,6 +2448,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       call, so a switch at run time (`UICultureChanged`) restores them; the demo's About box is one, so the
       AOT publish covers it (#231).
 - [ ] Localized images on forms (`Image`, `BackgroundImage`, `Icon` rows); they are reported as NFG024.
+- [x] Key rename as a refactoring (`ResourceKeyRefactoring`): every culture file, every accessor use and
+      every lookup by name across the project (Roslyn), refused for an existing key, an accessor clash or
+      new compile errors, one undo step over the `.resx` and code files; also started from the code view
+      on an accessor member (#230).
+- [x] Find usages of a key (Shift+F12) and a Uses column with each key's count; the ad-hoc workspace
+      reads the project's `AdditionalFiles` (#230).
 - [ ] The resource editor docked in the designer's document well, with the shell redesign (#202).
 
 ### 17.10 Assistant (`NativeForms.Design/Assist`, epic #180)

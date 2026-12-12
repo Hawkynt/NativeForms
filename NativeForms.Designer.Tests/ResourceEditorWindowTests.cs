@@ -51,6 +51,17 @@ internal sealed class ResourceEditorWindowTests {
     public string? AskSaveFile(string title, string suggested) => this.SaveFile;
 
     public void OpenFolder(string folder) => this.OpenedFolders.Add(folder);
+
+    public IReadOnlyList<ResourceKeyUsage>? ShownUsages { get; private set; }
+    public int PickUsage { get; set; } = -1;
+    public List<(string File, int Line)> OpenedCode { get; } = [];
+
+    public ResourceKeyUsage? ShowUsages(string key, IReadOnlyList<ResourceKeyUsage> usages) {
+      this.ShownUsages = usages;
+      return this.PickUsage >= 0 && this.PickUsage < usages.Count ? usages[this.PickUsage] : null;
+    }
+
+    public void OpenCode(string file, int line) => this.OpenedCode.Add((file, line));
   }
 
   private string _root = null!;
@@ -202,7 +213,7 @@ internal sealed class ResourceEditorWindowTests {
     Assert.That(window.SelectedKey, Is.EqualTo("Menu.Close"));
 
     prompts.Names.Enqueue("Menu.Quit");
-    Assert.That(window.RenameKey(), Is.True);
+    Assert.That(window.RenameKey().Result, Is.True);
     prompts.Names.Enqueue("Save");
     Assert.That(window.DuplicateKey(), Is.False, "a clash is refused");
     Assert.That(prompts.Errors.Single(), Does.Contain("already exists"));
@@ -555,4 +566,133 @@ internal sealed class ResourceEditorWindowTests {
       Assert.That(pixels[12..], Is.All.EqualTo(0));
     });
   }
+
+  #region Key rename across the code (#230)
+
+  private const string CodeProgram = """
+    namespace App;
+
+    internal static class Program {
+      public static string? Title => Strings.Greeting;
+      public static string? ByName => Strings.GetString("Greeting");
+      public static string? Other => Strings.Farewell;
+    }
+    """;
+
+  private (ResourceEditorWindow Window, ScriptedPrompts Prompts, string Program) OpenWithCode() {
+    File.WriteAllText(Path.Combine(_root, "App.csproj"), """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <ItemGroup>
+          <AdditionalFiles Include="Strings*.resx" />
+        </ItemGroup>
+      </Project>
+      """);
+    var program = Path.Combine(_root, "Program.cs");
+    File.WriteAllText(program, CodeProgram);
+    var neutral = this.Write("Strings.resx", ("Greeting", "Hello"), ("Farewell", "Bye"), ("Unused", "x"));
+    this.Write("Strings.de.resx", ("Greeting", "Hallo"), ("Farewell", "Tschüss"));
+    this.Write("Strings.fr.resx", ("Greeting", "Bonjour"));
+    var prompts = new ScriptedPrompts();
+    var scope = new WorkspaceCodeScope(Path.Combine(_root, "App.csproj"), new() {
+      UseMSBuild = false,
+      AdditionalAnalyzers = [typeof(global::NativeForms.Generators.ResxAccessorGenerator).Assembly.Location],
+    });
+    return (new ResourceEditorWindow(prompts, ResourceTable.Load(neutral), code: scope), prompts, program);
+  }
+
+  [Test]
+  public async Task Given_AProject_When_AKeyIsRenamed_Then_EveryCultureAndEveryUseFollows_AndOneUndoTakesAllBack() {
+    var (window, prompts, program) = this.OpenWithCode();
+
+    var renamed = await window.RenameKeyTo("Greeting", "WelcomeText");
+    var code = File.ReadAllText(program);
+    var cultures = new[] { "", "de", "fr" }.Select(c => window.Table.GetValue("WelcomeText", c)).ToList();
+
+    Assert.Multiple(() => {
+      Assert.That(renamed, Is.True, string.Join(Environment.NewLine, prompts.Errors));
+      Assert.That(cultures, Is.EqualTo(new[] { "Hello", "Hallo", "Bonjour" }));
+      Assert.That(code, Does.Contain("Title => Strings.WelcomeText;"));
+      Assert.That(code, Does.Contain("Strings.GetString(\"WelcomeText\")"));
+      Assert.That(window.SelectedKey, Is.EqualTo("WelcomeText"));
+    });
+
+    window.Undo();
+    Assert.Multiple(() => {
+      Assert.That(File.ReadAllText(program), Is.EqualTo(CodeProgram));
+      Assert.That(window.Table.Keys, Does.Contain("Greeting").And.Not.Contain("WelcomeText"));
+    });
+
+    window.Redo();
+    Assert.That(File.ReadAllText(program), Does.Contain("Strings.WelcomeText"));
+
+    Assert.That(window.Save(), Is.True);
+    var saved = new[] { "Strings.resx", "Strings.de.resx", "Strings.fr.resx" }.Select(f => ResxDocument.Load(Path.Combine(_root, f)).Contains("WelcomeText"));
+    Assert.That(saved, Is.All.True, "every culture file is written with the new key");
+  }
+
+  [Test]
+  public async Task Given_AProject_When_RenamedToAnExistingKey_Then_ItIsRefused_AndNeitherTableNorCodeChange() {
+    var (window, prompts, program) = this.OpenWithCode();
+
+    var renamed = await window.RenameKeyTo("Greeting", "Farewell");
+
+    Assert.Multiple(() => {
+      Assert.That(renamed, Is.False);
+      Assert.That(prompts.Errors.Single(), Does.Contain("'Farewell' already exists"));
+      Assert.That(window.Table.CanUndo, Is.False);
+      Assert.That(File.ReadAllText(program), Is.EqualTo(CodeProgram));
+    });
+  }
+
+  [Test]
+  public async Task Given_AProject_Then_TheUsesColumnCountsUses_AndFindUsagesOpensThePickedOne() {
+    var (window, prompts, program) = this.OpenWithCode();
+
+    await window.RefreshUsagesAsync();
+    window.SelectCell("Greeting", "");
+    prompts.PickUsage = 1;
+    var usages = await window.FindUsagesAsync();
+    var uses = window.Grid.Columns.Single(c => c.HeaderText == "Uses");
+
+    Assert.Multiple(() => {
+      Assert.That(window.HasCode, Is.True);
+      Assert.That(window.UsageCount("Greeting"), Is.EqualTo(2));
+      Assert.That(window.UsageCount("Farewell"), Is.EqualTo(1));
+      Assert.That(window.UsageCount("Unused"), Is.EqualTo(0));
+      Assert.That(uses.ValueSelector(new ResourceRow("Unused")), Is.EqualTo("unused"));
+      Assert.That(uses.ValueSelector(new ResourceRow("Greeting")), Is.EqualTo("2"));
+      Assert.That(usages, Has.Count.EqualTo(2));
+      Assert.That(prompts.ShownUsages, Is.SameAs(usages));
+      Assert.That(prompts.OpenedCode.Single(), Is.EqualTo((program, 5)));
+    });
+  }
+
+  [Test]
+  public async Task Given_ACodeFileEditedElsewhere_When_TheRenameIsUndone_Then_ThatFileIsLeftAlone_AndNamed() {
+    var (window, prompts, program) = this.OpenWithCode();
+    Assert.That(await window.RenameKeyTo("Greeting", "WelcomeText"), Is.True);
+    File.WriteAllText(program, "// edited in another editor");
+
+    window.Undo();
+
+    Assert.Multiple(() => {
+      Assert.That(File.ReadAllText(program), Is.EqualTo("// edited in another editor"));
+      Assert.That(prompts.Errors.Single(), Does.Contain("Program.cs"));
+      Assert.That(window.Table.Keys, Does.Contain("Greeting"));
+    });
+  }
+
+  [Test]
+  public void Given_NoProject_Then_ThereIsNoUsesColumn_AndRenameStaysInTheResx() {
+    var (window, _) = this.Open();
+
+    Assert.Multiple(() => {
+      Assert.That(window.HasCode, Is.False);
+      Assert.That(window.UsageCount("Save"), Is.Null);
+      Assert.That(window.Grid.Columns.Select(c => c.HeaderText), Does.Not.Contain("Uses"));
+      Assert.That(window.RenameKeyTo("Save", "Store").Result, Is.True);
+    });
+  }
+
+  #endregion
 }

@@ -277,7 +277,7 @@ internal sealed class DesignerWindow : Form {
   /// <summary>Opens a resource file with all its languages in a resource editor window beside this one.</summary>
   private bool OpenResources(string file) {
     try {
-      ResourceEditorWindow.Open(new ResourceEditorDialogs(), file, ResourceEditorWindow.Providers.Create(this.Appearance.Settings.TranslationProvider)).Show();
+      ResourceEditorWindow.Open(new ResourceEditorDialogs(), file, ResourceEditorWindow.Providers.Create(this.Appearance.Settings.TranslationProvider), WorkspaceCodeScope.For(file)).Show();
       return true;
     } catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException) {
       _prompts.ShowError($"{Path.GetFileName(file)} could not be opened: {e.Message}");

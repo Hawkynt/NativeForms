@@ -287,6 +287,9 @@ public sealed class ResourceTable {
   /// <summary>Whether there is an undone edit to redo.</summary>
   public bool CanRedo => _redo.Count > 0;
 
+  /// <summary>The number of steps <see cref="Undo"/> can take; a host ties its own changes to a step by it (#230).</summary>
+  public int UndoDepth => _undo.Count;
+
   /// <summary>What <see cref="Undo"/> would revert, or <see langword="null"/>.</summary>
   public string? UndoDescription => _undo.Count > 0 ? _undo[^1].Description : null;
 

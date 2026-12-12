@@ -53,6 +53,13 @@ internal interface IResourceEditorPrompts {
   /// <summary>Shows a folder in the platform's file manager.</summary>
   void OpenFolder(string folder);
 
+  /// <summary>Lists the uses of a key in code (Find usages) and lets the user pick one to open.</summary>
+  /// <returns>The use to open, or <see langword="null"/> when none is picked.</returns>
+  ResourceKeyUsage? ShowUsages(string key, IReadOnlyList<ResourceKeyUsage> usages);
+
+  /// <summary>Opens a code file in the code editor the platform has for it.</summary>
+  void OpenCode(string file, int line);
+
   /// <summary>Tells the user something went wrong.</summary>
   void ShowError(string message);
 }
@@ -150,7 +157,74 @@ internal sealed class ResourceEditorDialogs : IResourceEditorPrompts {
   }
 
   /// <inheritdoc/>
+  public ResourceKeyUsage? ShowUsages(string key, IReadOnlyList<ResourceKeyUsage> usages) {
+    var dialog = new ResourceUsagesDialog(key, usages);
+    return dialog.ShowDialog() == DialogResult.OK ? dialog.Selected : null;
+  }
+
+  /// <inheritdoc/>
+  public void OpenCode(string file, int line) {
+    try {
+      using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file) { UseShellExecute = true });
+    } catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException) {
+      this.ShowError($"{Path.GetFileName(file)} could not be opened: {e.Message}");
+    }
+  }
+
+  /// <inheritdoc/>
   public void ShowError(string message) => MessageBox.Show(message, Caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+}
+
+/// <summary>
+/// Find usages: every use of a key in the project's code, one row each (file, line, how it is used, the
+/// line itself); double-click or Open opens the file.
+/// </summary>
+internal sealed class ResourceUsagesDialog : Form {
+  private readonly DataGridView _grid;
+
+  public ResourceUsagesDialog(string key, IReadOnlyList<ResourceKeyUsage> usages) {
+    this.Text = usages.Count == 1 ? $"1 use of {key}" : $"{usages.Count} uses of {key}";
+    this.ClientSize = new(760, 360);
+    this.StartPosition = FormStartPosition.CenterParent;
+    this.MinimumSize = new(420, 220);
+
+    _grid = new() {
+      Location = new(12, 12),
+      Size = new(736, 296),
+      Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+      ReadOnly = true,
+      ShowRowHeaders = false,
+      RowHeight = 22,
+    };
+    _grid.Columns.Add(new DataGridViewColumn("File", static o => Path.GetFileName(((ResourceKeyUsage)o!).File)) {
+      Width = 180,
+      SortMode = DataGridViewColumnSortMode.Automatic,
+      TooltipSelector = static o => ((ResourceKeyUsage)o!).File,
+    });
+    _grid.Columns.Add(new DataGridViewColumn("Line", static o => ((ResourceKeyUsage)o!).Line.ToString(System.Globalization.CultureInfo.InvariantCulture)) { Width = 56 });
+    _grid.Columns.Add(new DataGridViewColumn("Use", static o => ((ResourceKeyUsage)o!).Kind switch {
+      ResourceKeyUsageKind.Accessor => "accessor",
+      ResourceKeyUsageKind.KeyConstant => "key constant",
+      _ => "lookup",
+    }) { Width = 100, CellStyleSelector = static _ => new(SystemColors.GrayText, null) });
+    _grid.Columns.Add(new DataGridViewColumn("Code", static o => ((ResourceKeyUsage)o!).LineText) { Width = 396 });
+    _grid.Items.AddRange(usages);
+    _grid.CellDoubleClick += (_, _) => {
+      if (this.Selected is not null)
+        this.DialogResult = DialogResult.OK;
+    };
+    this.Controls.Add(_grid);
+
+    var open = new Button { Text = "Open", Location = new(582, 320), Size = new(80, 28), DialogResult = DialogResult.OK, Anchor = AnchorStyles.Bottom | AnchorStyles.Right, Enabled = usages.Count > 0 };
+    var close = new Button { Text = "Close", Location = new(668, 320), Size = new(80, 28), DialogResult = DialogResult.Cancel, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+    this.Controls.Add(open);
+    this.Controls.Add(close);
+    this.AcceptButton = open;
+    this.CancelButton = close;
+  }
+
+  /// <summary>The use picked, or <see langword="null"/>.</summary>
+  public ResourceKeyUsage? Selected => _grid.SelectedItem as ResourceKeyUsage;
 }
 
 /// <summary>
