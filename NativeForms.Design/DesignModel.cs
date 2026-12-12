@@ -95,6 +95,15 @@ public enum DesignStatementKind {
   /// again whenever the culture changes. The method is generated from the <c>.resx</c> files.
   /// </summary>
   CultureResources,
+
+  /// <summary><c>this.Breakpoints.Add(new Breakpoint("Narrow", 0));</c> (<see cref="DesignBreakpoint"/>).</summary>
+  Breakpoint,
+
+  /// <summary>
+  /// <c>this.AddBreakpointOverride("Narrow", this.x, "Visible", static c =&gt; c.Visible, static (c, v) =&gt; c.Visible = v, false);</c>
+  /// in the shape the designer writes (<see cref="DesignBreakpointOverride"/>); another shape is <see cref="Opaque"/>.
+  /// </summary>
+  BreakpointOverride,
 }
 
 /// <summary>One statement of <c>InitializeComponent</c>, as the designer understood it.</summary>
@@ -119,6 +128,12 @@ public sealed class DesignStatement {
 
   /// <summary>The binding of a <see cref="DesignStatementKind.Binding"/> statement.</summary>
   public DesignBinding? Binding { get; internal set; }
+
+  /// <summary>The breakpoint of a <see cref="DesignStatementKind.Breakpoint"/> statement.</summary>
+  public DesignBreakpoint? Breakpoint { get; internal set; }
+
+  /// <summary>The override of a <see cref="DesignStatementKind.BreakpointOverride"/> statement.</summary>
+  public DesignBreakpointOverride? Override { get; internal set; }
 
   /// <summary>The handler method of an <see cref="DesignStatementKind.Event"/> statement.</summary>
   public string? Handler { get; internal init; }
@@ -223,6 +238,10 @@ public sealed class DesignComponent {
   /// <summary>The data bindings of this component, in file order.</summary>
   public IReadOnlyList<DesignBinding> Bindings
     => [.. _document.LiveStatements.Where(s => s.Kind == DesignStatementKind.Binding && s.Target == this.Name).Select(s => s.Binding!)];
+
+  /// <summary>This component's per-breakpoint property overrides, in file order.</summary>
+  public IReadOnlyList<DesignBreakpointOverride> BreakpointOverrides
+    => [.. _document.LiveStatements.Where(s => s.Kind == DesignStatementKind.BreakpointOverride && s.Target == this.Name).Select(s => s.Override!)];
 
   /// <summary>The child controls, in <c>Controls.Add</c> order.</summary>
   public IReadOnlyList<DesignComponent> Children

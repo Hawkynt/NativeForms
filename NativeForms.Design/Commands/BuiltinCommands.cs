@@ -24,6 +24,10 @@ internal static partial class BuiltinCommands {
     BindingAdd(),
     BindingEdit(),
     BindingRemove(),
+    BreakpointAdd(),
+    BreakpointEdit(),
+    BreakpointRemove(),
+    BreakpointActivate(),
     CodeRelocate(),
     HistoryStep(undo: true),
     HistoryStep(undo: false),
@@ -223,7 +227,7 @@ internal static partial class BuiltinCommands {
   private static DesignerCommand PropertySet() => new(
     "property.set",
     "Set property",
-    "Sets a property of one or more components from its text as typed in the property grid (True, Fill, Top, Left, 10, 20, #FF0000). A value equal to the type's default removes the assignment. A property written by code the designer cannot model is refused.",
+    "Sets a property of one or more components from its text as typed in the property grid (True, Fill, Top, Left, 10, 20, #FF0000). A value equal to the type's default removes the assignment. While a breakpoint is designed (breakpoint.activate), the value is written as that breakpoint's override and the base value stays. A property written by code the designer cannot model is refused.",
     Object("The components, the property and the value.", [.. _Targets,
       Required("property", String("The property name (Text).")),
       Required("value", Scalar("The value as typed in the grid."))]),
@@ -243,6 +247,13 @@ internal static partial class BuiltinCommands {
         throw a.Error("value", e.Message, e);
       }
 
+      // While a breakpoint is designed, the value becomes its override and the base value stays.
+      if (c.ActiveBreakpoint is { } breakpoint && c.History.Document.FindBreakpoint(breakpoint) is not null)
+        return DesignerCommandPlan.Edit(c.History, $"Set {property} at {breakpoint}", d => {
+          foreach (var (name, _, _) in targets)
+            d.SetBreakpointOverride(breakpoint, name, property, DesignPropertyText.ToCode(value));
+        });
+
       return DesignerCommandPlan.Edit(c.History, "Set " + property, d => {
         foreach (var (name, type, p) in targets)
           if (Equals(value, type.GetDefaultValue(p)))
@@ -255,12 +266,18 @@ internal static partial class BuiltinCommands {
   private static DesignerCommand PropertyReset() => new(
     "property.reset",
     "Reset property",
-    "Puts a property of one or more components back to its default by removing its assignment.",
+    "Puts a property of one or more components back to its default by removing its assignment; while a breakpoint is designed (breakpoint.activate), removes that breakpoint's override instead.",
     Object("The components and the property.", [.. _Targets, Required("property", String("The property name."))]),
     _NoResult,
     static (c, a) => {
       var property = a.String("property");
       var targets = Targets(c, a, property);
+      if (c.ActiveBreakpoint is { } breakpoint && c.History.Document.FindBreakpoint(breakpoint) is not null)
+        return DesignerCommandPlan.Edit(c.History, $"Reset {property} at {breakpoint}", d => {
+          foreach (var (name, _, _) in targets)
+            d.RemoveBreakpointOverride(breakpoint, name, property);
+        });
+
       return DesignerCommandPlan.Edit(c.History, "Reset " + property, d => {
         foreach (var (name, _, _) in targets)
           d.RemoveProperty(name, property);

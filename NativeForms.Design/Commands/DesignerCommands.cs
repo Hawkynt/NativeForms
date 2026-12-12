@@ -103,6 +103,12 @@ public sealed class DesignerCommands {
   /// </summary>
   public DesignComponentRenamer? Renamer { get; set; }
 
+  /// <summary>
+  /// The breakpoint being designed (<c>breakpoint.activate</c>), or <see langword="null"/> for the base values.
+  /// While one is active, <c>property.set</c> and <c>property.reset</c> write and remove its overrides.
+  /// </summary>
+  public string? ActiveBreakpoint { get; set; }
+
   /// <summary>Every registered command, in registration order.</summary>
   public IReadOnlyCollection<DesignerCommand> All => _commands.Values;
 
