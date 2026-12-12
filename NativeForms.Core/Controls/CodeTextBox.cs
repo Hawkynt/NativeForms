@@ -64,6 +64,26 @@ public partial class CodeTextBox : OwnerDrawnControl {
     set => field = Math.Clamp(value, 1, 16);
   } = 4;
 
+  /// <summary>
+  /// Whether the user cannot change the text. Typing, deleting, Enter, Tab, cutting, pasting, undo and
+  /// redo, replacing from the find bar, code actions and completion are refused; moving the caret,
+  /// selecting, copying, finding, folding and zooming still work. Setting <see cref="Text"/> from code
+  /// is not affected. Defaults to <see langword="false"/>.
+  /// </summary>
+  public bool ReadOnly {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      if (value)
+        this.HideCompletion();
+
+      this.Invalidate();
+    }
+  }
+
   /// <summary>Whether the line-number gutter is drawn. Defaults to <see langword="true"/>.</summary>
   public bool ShowLineNumbers {
     get => field;
@@ -258,6 +278,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// <summary>Moves the selection to the clipboard; does nothing when nothing is selected. With several
   /// carets, their selections are cut one per line.</summary>
   public void Cut() {
+    if (this.ReadOnly)
+      return;
+
     if (this.MultiCaret && this.Backend is { } multi) {
       multi.SetClipboardText(this.SelectedTextOfCarets());
       this.EditCarets(static c => new CaretEdit(c.Start, c.End, string.Empty, 0));
@@ -275,6 +298,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// nothing when the clipboard holds no text. With several carets, a text of as many lines as there are
   /// carets gives each caret its own line; any other text is pasted at every caret.</summary>
   public void Paste() {
+    if (this.ReadOnly)
+      return;
+
     if (this.Backend?.GetClipboardText() is not { Length: > 0 } text)
       return;
 
@@ -703,6 +729,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
   /// <summary>Reverts the last edit and restores the selection it replaced. Consecutive typing is one
   /// step. No-op when there is nothing to undo.</summary>
   public void Undo() {
+    if (this.ReadOnly)
+      return;
+
     if (_undo is not { Count: > 0 } undo)
       return;
 
@@ -727,6 +756,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   /// <summary>Re-applies the last undone edit, leaving the caret after it. No-op when there is nothing to redo.</summary>
   public void Redo() {
+    if (this.ReadOnly)
+      return;
+
     if (_redo is not { Count: > 0 } redo)
       return;
 
@@ -880,6 +912,11 @@ public partial class CodeTextBox : OwnerDrawnControl {
     if (char.IsControl(e.KeyChar))
       return;
 
+    if (this.ReadOnly) {
+      e.Handled = true;
+      return;
+    }
+
     if (this.CommitCompletionWith(e.KeyChar)) {
       e.Handled = true;
       return;
@@ -926,6 +963,11 @@ public partial class CodeTextBox : OwnerDrawnControl {
       e.Handled = true;
       this.EnsureCaretVisible();
       this.Invalidate();
+      return;
+    }
+
+    if (this.ReadOnly && IsEditingKey(e)) {
+      e.Handled = true;
       return;
     }
 
@@ -988,6 +1030,17 @@ public partial class CodeTextBox : OwnerDrawnControl {
     this.CheckLinkedCaret();
   }
 
+  /// <summary>Whether a key would change the text: what <see cref="ReadOnly"/> refuses.</summary>
+  private static bool IsEditingKey(KeyEventArgs e) => e.KeyCode switch {
+    Keys.Back or Keys.Delete or Keys.Tab => true,
+    Keys.Enter => true,
+    Keys.Insert => e.Shift,
+    Keys.X or Keys.V or Keys.Y or Keys.Z => e.Control,
+    Keys.Space => e.Control && !e.Shift,
+    Keys.OemPeriod => e.Control,
+    _ => false,
+  };
+
   // --- Autocomplete drop-down ------------------------------------------------------------------
 
   private static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c == '_';
@@ -1020,6 +1073,9 @@ public partial class CodeTextBox : OwnerDrawnControl {
   public void ShowCompletion() => this.ShowCompletion(CompletionTriggerKind.Invoked, '\0');
 
   private void ShowCompletion(CompletionTriggerKind kind, char trigger) {
+    if (this.ReadOnly)
+      return;
+
     if (this.CompletionSource is { } source) {
       if (this.Backend is not null)
         this.RequestCompletion(source, kind, trigger);

@@ -106,6 +106,9 @@ public partial class CodeTextBox {
   /// <summary>Replaces the selection when it is a match (expanding <c>$1</c> and the like for a regular
   /// expression), then selects the next match. <see langword="true"/> when something was replaced.</summary>
   public bool Replace(CodeSearchOptions options, string replacement) {
+    if (this.ReadOnly)
+      return false;
+
     ArgumentNullException.ThrowIfNull(options);
     ArgumentNullException.ThrowIfNull(replacement);
     var start = this.SelectionStart;
@@ -134,7 +137,7 @@ public partial class CodeTextBox {
     ArgumentNullException.ThrowIfNull(replacement);
     var regexMatches = new List<Match>();
     var result = this.Search(options, regexMatches, out _);
-    if (!result.Succeeded || result.Matches.Count == 0)
+    if (!result.Succeeded || result.Matches.Count == 0 || this.ReadOnly)
       return result;
 
     replacement = Normalize(replacement);
