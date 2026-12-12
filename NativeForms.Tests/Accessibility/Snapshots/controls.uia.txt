@@ -12,8 +12,7 @@ Window "a11y CheckBox native" [focusable]
 
 ## CheckBox painted checked
 Window "a11y CheckBox painted checked" [focusable]
-  CheckBox "Remember me" [focusable]
-    CheckBox "Remember me" [focusable]
+  CheckBox "Remember me" [checked, focusable]
 
 ## ComboBox
 Window "a11y ComboBox" [focusable]
@@ -22,13 +21,27 @@ Window "a11y ComboBox" [focusable]
 
 ## DataGridView 3x3
 Window "a11y DataGridView 3x3" [focusable]
-  Pane "Grid" [focusable]
+  DataGrid "Grid" [focusable]
+    HeaderItem "A"
+    HeaderItem "B"
+    HeaderItem "C"
+    DataItem "Row 1" [focusable]
+      DataItem "a1" [focusable]
+      DataItem "b1" [focusable]
+      DataItem "c1" [focusable]
+    DataItem "Row 2" [focusable]
+      DataItem "a2" [focusable]
+      DataItem "b2" [focusable]
+      DataItem "c2" [focusable]
+    DataItem "Row 3" [focusable]
+      DataItem "a3" [focusable]
+      DataItem "b3" [focusable]
+      DataItem "c3" [focusable]
 
 ## GroupBox
 Window "a11y GroupBox" [focusable]
-  Group "Group" [focusable]
+  Group "Group"
     Button "Inside" [focusable]
-    Group "Group" [focusable]
     Group "Group" [focusable]
 
 ## Label
@@ -37,7 +50,7 @@ Window "a11y Label" [focusable]
 
 ## LinkLabel
 Window "a11y LinkLabel" [focusable]
-  Pane "Project page" [focusable]
+  Hyperlink "Project page" [focusable]
 
 ## ListBox
 Window "a11y ListBox" [focusable]
@@ -48,8 +61,9 @@ Window "a11y ListBox" [focusable]
 
 ## ListView
 Window "a11y ListView" [focusable]
-  List [focusable]
-    List [focusable]
+  List "Files" [focusable]
+    ListItem "readme.md" [focusable]
+    ListItem "build.sh" [focusable]
 
 ## ProgressBar
 Window "a11y ProgressBar" [focusable]
@@ -61,8 +75,8 @@ Window "a11y RadioButton" [focusable]
 
 ## TabControl
 Window "a11y TabControl" [focusable]
-  Pane [focusable]
-    Pane "General" [focusable]
+  Tab [focusable]
+    TabItem "General"
 
 ## TextBox
 Window "a11y TextBox" [focusable]
@@ -77,4 +91,8 @@ Window "a11y TrackBar" [focusable]
 
 ## TreeView
 Window "a11y TreeView" [focusable]
-  Pane "Folders" [focusable]
+  Tree "Folders" [focusable]
+    TreeItem "Root" [expanded, focusable]
+      TreeItem "Child one" [focusable]
+      TreeItem "Child two" [focusable]
+    TreeItem "Second" [focusable]
