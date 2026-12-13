@@ -86,7 +86,7 @@ show it with the same text, icon, state and shortcut, and its tooltip names the 
 | Insert | The toolbox's categories, a button per control; a category of more than 15 controls splits into alphabetical groups (`Controls A–D`), which fold into drop-down buttons when the window is too narrow for them |
 | Layout | Snap (snap lines, snap to grid, none), Snap to (baselines, spacing, grid size), Tab order (automatic, after selection, set by clicking), Dock (none, top, bottom, left, right, fill) |
 | Code | View (Code F7, Design Shift+F7), Files (the designer file, reopen closed Ctrl+Shift+T), the selected component's default event handler |
-| View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview, Form theme (New theme, Edit theme) |
+| View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview, Form theme (New theme, Edit theme), Accessibility (Vision simulation) |
 | Tools | MCP: [serve the open form over MCP](#the-mcp-server), copy the token |
 | *Type* | A contextual tab named after the selected control's type: Dock, its default handler, Delete |
 
@@ -193,6 +193,32 @@ document tab:
 
 While a theme is open in the editor and previewed, each change repaints the sample board and the form
 at once. Closing a changed theme, or the window, asks whether to save it.
+
+### Vision simulation
+
+View > Vision simulation opens a pane beside the Errors. It renders the form off-screen, in the theme it
+is previewed in, and shows it next to the same picture as seen with:
+
+| Mode | Model |
+|---|---|
+| Protanopia, deuteranopia | Viénot, Brettel and Mollon (1999) |
+| Protanomaly, deuteranomaly | Machado, Oliveira and Fernandes (2009), by severity (between their 0.1 steps the matrices are interpolated) |
+| Tritanopia, tritanomaly | Brettel, Viénot and Mollon (1997), two half-planes; tritanomaly blends with the original by severity |
+| Achromatopsia | Every pixel a grey of its relative luminance (0.2126 R + 0.7152 G + 0.0722 B) |
+| Blurred vision (low acuity) | A Gaussian blur, sigma up to 8 px at full severity |
+| Reduced contrast | Every colour pulled towards mid-grey, down to 10% of the contrast at full severity |
+
+The simulation works in linear sRGB. The constants are the precomputed sRGB ones of libDaltonLens
+(public domain). The severity slider is enabled for the modes that take one. **Side by side** shows
+the normal rendering beside the simulated one, and **Export…** saves what the pane shows as a PNG. The
+picture follows every edit and every change of the form preview. For the OS high-contrast theme, preview
+the form in High contrast. While the form is behind another document tab (the code view), the
+pane waits and catches up once the design shows again.
+
+`VisionSimulation` (NativeForms.Design) does the work on any pixels, and `form.render` takes `vision`
+and `severity`, so a tool host can render the form as seen.
+
+![The vision simulation on GTK: a red Failed and a green Passed status, both olive under deuteranopia](screenshots/designer-vision-gtk.png)
 
 The choices, the pane layout and the recent forms are saved in `settings.json` under the user's application-data folder
 (`NativeForms/Designer`). The environment variable `NATIVEFORMS_DESIGNER_SETTINGS` points the designer
@@ -1028,13 +1054,15 @@ The built-in commands:
 | `breakpoint.activate` | Chooses the breakpoint being designed (empty: the base values); changes no file. | automation |
 | `code.relocate` | Moves what is not UI initialization into the code-behind. Result: `moved`, `summary`. | Save, Save As |
 | `history.undo`, `history.redo` | One step back or forward, in both files; the preview shows the diff. | Home tab, Quick Access Toolbar, Ctrl+Z / Ctrl+Y |
-| `form.render` | Renders the form's client area with its controls to a PNG, at `scale` 0.25 to 4, into `file` or as base64 `png`. Changes nothing. | automation |
+| `form.render` | Renders the form's client area with its controls to a PNG, at `scale` 0.25 to 4, into `file` or as base64 `png`; `vision` (`deuteranopia`, `lowAcuity`, …) and `severity` show it as seen with a colour-vision deficiency or low vision. Changes nothing. | automation |
 
 `form.render` draws the scene onto an off-screen bitmap. Each owner-drawn control paints itself
 through `OwnerDrawnControl.DrawTo`, offset and zoomed to its place, and is clipped to its container.
 When a backend runs, the bitmap is the platform's `CreateBitmapSurface`, with real text. In a headless
 host the managed `SoftwareBitmapSurface` is used: shapes are exact, but text is drawn as greeked bars,
-because there is no font engine. `DesignerCommands.BitmapFactory` picks another surface.
+because there is no font engine. `DesignerCommands.BitmapFactory` picks another surface. Controls
+are drawn only when the form is visible. A form behind another document tab of the designer (its code
+view) renders without them.
 
 `DesignSession` is the windowless host: history, surface, inspector, outline and command layer, wired
 as the designer app wires them. Tool servers, scripts and tests drive it.

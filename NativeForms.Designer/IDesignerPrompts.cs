@@ -50,6 +50,12 @@ internal interface IDesignerPrompts {
   /// <returns>The path, or <see langword="null"/> when cancelled.</returns>
   string? AskSaveThemeFile(string folder, string fileName) => null;
 
+  /// <summary>Asks where to save a picture (the vision simulation's export).</summary>
+  /// <param name="folder">The folder to start in: the form's.</param>
+  /// <param name="fileName">The suggested file name.</param>
+  /// <returns>The path, or <see langword="null"/> when cancelled.</returns>
+  string? AskSaveImageFile(string folder, string fileName) => null;
+
   /// <summary>Tells the user something went wrong.</summary>
   void ShowError(string message);
 }
@@ -96,6 +102,17 @@ internal sealed class DialogPrompts : IDesignerPrompts {
     var dialog = new SaveFileDialog {
       Title = "Save the theme as",
       Filter = "NativeForms themes (*.nftheme)|*.nftheme|All files (*.*)|*.*",
+      FileName = fileName,
+      InitialDirectory = folder,
+    };
+    return dialog.ShowDialog() == DialogResult.OK ? dialog.FileName : null;
+  }
+
+  /// <inheritdoc/>
+  public string? AskSaveImageFile(string folder, string fileName) {
+    var dialog = new SaveFileDialog {
+      Title = "Export the picture as",
+      Filter = "PNG images (*.png)|*.png|All files (*.*)|*.*",
       FileName = fileName,
       InitialDirectory = folder,
     };

@@ -2363,9 +2363,14 @@ constructors work. The details are in [`designer.md`](designer.md).
       Esc ending it.
 - [x] Rule `NFD1002`: two controls with one access key, with a fix that moves the later one to a free
       letter; rules can ask to be re-checked on any change in the form (`WatchesForm`) (#267).
+- [x] Vision simulation (#273): View > Vision simulation renders the form off-screen in its preview theme
+      and shows it beside itself as seen with protanopia, deuteranopia (Viénot 1999), protanomaly,
+      deuteranomaly (Machado 2009, by severity), tritanopia, tritanomaly (Brettel 1997), achromatopsia,
+      low acuity (blur) or reduced contrast, in linear sRGB; a severity slider, side by side, PNG export;
+      `form.render` takes `vision` and `severity`.
 - [x] Shell from the toolkit's own controls (#202): a `Ribbon` (Home: Edit, Align, Size; Insert: the
       toolbox categories as button groups of at most 15; Layout: snap mode, Tab order, Dock; Code: default handler;
-      View: panes, Reset layout, theme, accent, form preview; Tools: serve over MCP, copy the MCP token;
+      View: panes, Reset layout, theme, accent, form preview, vision simulation; Tools: serve over MCP, copy the MCP token;
       a contextual tab named after the selected
       control's type), the Quick Access Toolbar (Save, Undo, Redo) and a `Backstage` (New, Open, Save,
       Save As, Recent with pins, Settings, About, Exit). Every command is one `ShellCommand` that the

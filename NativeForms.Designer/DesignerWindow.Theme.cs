@@ -281,5 +281,6 @@ internal sealed partial class DesignerWindow {
 
     this.ShowPreviewChoice();
     this.UpdateState();
+    this.RefreshVision();
   }
 }

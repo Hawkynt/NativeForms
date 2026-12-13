@@ -191,6 +191,7 @@ dots, snap lines to edges, text baselines and margins with the distance shown, a
 400%. F7 shows the code-behind in an editor tab that shares the surface's undo history.
 The form previews in any of the project's themes, which a theme editor builds with contrast warnings.
 The tab order is set in reading order or by clicking numbered badges, and duplicate access keys are flagged.
+A vision simulation shows it as seen with a colour-vision deficiency, blurred vision or reduced contrast.
 New and Save As write and rename both halves of a form. A form changed on disk while it has
 unsaved edits is merged three ways, and conflicting lines are named before anything is lost. Opened
 inside a project, the toolbox also lists that project's own controls, read from source with Roslyn.

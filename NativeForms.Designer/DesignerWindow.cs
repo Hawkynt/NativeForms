@@ -479,7 +479,10 @@ internal sealed partial class DesignerWindow : Form {
         this.UpdateState();
       }
     };
-    surface.SceneChanged += (_, _) => this.UpdateState();
+    surface.SceneChanged += (_, _) => {
+      this.UpdateState();
+      this.RefreshVision();
+    };
     surface.GuidesChanged += (_, _) => this.UpdateState();
     var surfaceView = new DesignSurfaceView(surface) { FormTheme = this.PreviewTheme, ShowGrid = settings.ShowGrid };
     var surfaceFrame = new DesignRulerFrame(surfaceView) { Dock = DockStyle.Fill, ShowRulers = settings.ShowRulers };
@@ -507,6 +510,7 @@ internal sealed partial class DesignerWindow : Form {
     this.Remember(session.Paths.DesignerFile);
     this.RebindCodeDocuments(session);
     this.RefreshPreviewChoices();
+    this.RefreshVision();
 
     _status.Text = (session.Paths.Project is { } project ? "Project: " + project : "No project found") + catalogNote;
     this.ShowFindings();
