@@ -32,6 +32,9 @@ and macOS.
   a theme editor with contrast warnings and a live sample board of every control.
 - Tab order set automatically in reading order (right to left where the form is), after the selected
   control, or by clicking the controls on numbered badges; duplicate access keys are flagged with a fix.
+- A vision simulation beside the design: the form as seen with protanopia, deuteranopia, tritanopia,
+  their anomalous forms by severity, achromatopsia, blurred vision or reduced contrast, side by side
+  with the normal rendering, and exported as a PNG.
 - `MyForm.Designer.cs` is the single source of truth. The designer never compiles or instantiates your
   type, so generic forms and forms with private or parametrized constructors open too.
 - A save changes only what you changed: the rest of the file, its line endings and its byte-order mark

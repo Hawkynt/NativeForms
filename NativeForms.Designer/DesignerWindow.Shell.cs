@@ -262,6 +262,10 @@ internal sealed partial class DesignerWindow {
       Description = "Edit the project theme the form is previewed in",
     });
     this.Add("view.preview", new("Form &preview", "Preview", this.FillPreviewChoices) { Description = "The theme the form is shown in" });
+    this.Add("view.vision", new("&Vision simulation", "Preview", () => { this.ShowVisionPreview(); }) {
+      CanExecute = () => this.Surface is not null,
+      Description = "See the form with a colour-vision deficiency, blurred vision or reduced contrast, beside the normal rendering",
+    });
   }
 
   private void Arrange(Func<DesignSurface, bool> change) {
@@ -461,7 +465,8 @@ internal sealed partial class DesignerWindow {
         this.Group("Show", RibbonItemSize.Small, "view.rulers", "view.grid", "view.clearGuides"),
         this.Group("Layout", RibbonItemSize.Large, "view.resetLayout"),
         this.Group("Appearance", RibbonItemSize.Large, "view.theme", "view.accent", "view.preview"),
-        this.Group("Form theme", RibbonItemSize.Large, "theme.new", "theme.edit"));
+        this.Group("Form theme", RibbonItemSize.Large, "theme.new", "theme.edit"),
+        this.Group("Accessibility", RibbonItemSize.Large, "view.vision"));
 
     _controlTab.Groups.AddRange(
         this.Group("Dock", RibbonItemSize.Small, "dock.None", "dock.Top", "dock.Bottom", "dock.Left", "dock.Right", "dock.Fill"),
@@ -765,7 +770,11 @@ internal sealed partial class DesignerWindow {
       if (!ReferenceEquals(e.Content, _documentPane))
         e.Content.DockState = DockState.Hidden;
     };
-    _dock.ActiveContentChanged += (_, _) => this.ShowDocumentInfo();
+    _dock.ActiveContentChanged += (_, _) => {
+      this.ShowDocumentInfo();
+      if (_vision is { IsStale: true })
+        this.RefreshVision();
+    };
   }
 
   /// <summary>The default arrangement: the toolbox left, the outline over the (taller) properties right, the errors along the bottom.</summary>

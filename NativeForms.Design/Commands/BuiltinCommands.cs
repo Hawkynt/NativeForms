@@ -428,9 +428,11 @@ internal static partial class BuiltinCommands {
   private static DesignerCommand FormRender() => new(
     "form.render",
     "Render form",
-    "Renders the form's client area with its controls to a PNG through an off-screen bitmap: the platform's when a backend runs, a managed one in a headless host. Changes nothing.",
+    "Renders the form's client area with its controls to a PNG through an off-screen bitmap: the platform's when a backend runs, a managed one in a headless host. It can show the form as seen with a colour-vision deficiency or low vision. Changes nothing.",
     Object("How to render.",
       Optional("scale", Number("The zoom factor, 0.25 to 4. Default: 1.", 0.25, 4)),
+      Optional("vision", String("Simulates a way of seeing the form. Default: normal.", [.. Enum.GetValues<VisionMode>().Select(VisionSimulation.CommandName)])),
+      Optional("severity", Number("The severity of an anomaly, blur or contrast loss, 0 to 1. Default: 0.6.", 0, 1)),
       Optional("file", String("Writes the PNG to this path; otherwise the result carries it as base64."))),
     Object("The picture.",
       Required("width", Integer("Its width in pixels.")),
@@ -439,10 +441,14 @@ internal static partial class BuiltinCommands {
       Optional("png", String("The PNG as base64, when no file was given."))),
     static (c, a) => {
       var scale = a.OptionalNumber("scale") ?? 1;
+      var vision = a.OptionalString("vision") is { } name
+        ? Enum.GetValues<VisionMode>().First(m => VisionSimulation.CommandName(m) == name)
+        : VisionMode.Normal;
+      var severity = a.OptionalNumber("severity") ?? VisionSimulation.DefaultSeverity;
       var file = a.OptionalString("file");
       DesignRendering? picture = null;
       return DesignerCommandPlan.Query(c.History, "Render form", () => {
-        picture = DesignRenderer.Render(c.Scene, scale, c.CreateBitmap);
+        picture = VisionSimulation.Apply(DesignRenderer.Render(c.Scene, scale, c.CreateBitmap), vision, severity);
         if (file is not null)
           File.WriteAllBytes(file, picture.Png);
       }).Returning(() => {
