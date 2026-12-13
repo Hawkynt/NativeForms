@@ -13,8 +13,12 @@ partial class MyForm
     {
         this.SuspendLayout();
         // MyForm
+#if (isUserControl)
+        this.ClientSize = new Size(320, 240);
+#else
         this.ClientSize = new Size(640, 400);
         this.Text = "MyForm";
+#endif
         this.ResumeLayout(false);
     }
 }

@@ -9,6 +9,10 @@
       "longName": "generic",
       "shortName": ""
     },
+    "base": {
+      "longName": "base",
+      "shortName": ""
+    },
     "NoDefaultCtor": {
       "longName": "no-default-ctor",
       "shortName": ""

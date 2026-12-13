@@ -1,0 +1,38 @@
+# UserControl
+
+> The base of a reusable piece of UI designed like a form: a [`Panel`](panel.md) with its own `InitializeComponent` in a `.Designer.cs`, placed on forms like any control.
+
+`Hawkynt.NativeForms.UserControl` · strategy: **owner-drawn** (a `Panel`) · peer: `ICanvasPeer`
+
+## Usage
+
+```csharp
+// AddressBox.cs
+public partial class AddressBox : UserControl
+{
+    public AddressBox() => InitializeComponent();
+
+    public string? Caption { get; set; }
+}
+
+// MainForm.Designer.cs
+this.shipping = new Acme.AddressBox();
+this.shipping.Location = new Point(12, 12);
+this.Controls.Add(this.shipping);
+```
+
+Create one with the designer's File > New (base `UserControl`) or
+`dotnet new nativeforms-form -n AddressBox --base UserControl`. In the
+[designer](../designer.md#user-controls) the project's user controls are in the toolbox group
+Project, and other forms show them with their own design.
+
+## API
+
+Everything of [`Panel`](panel.md), and:
+
+| Name | Type | Description |
+|---|---|---|
+| `ClientSize` | `Size` | The size of the area its controls are laid out in, which a `.Designer.cs` sets as for a form. The same as `Size`, as for a `Form`. |
+
+`UserControl` itself is not in the designer's toolbox (`[DesignerBrowsable(false)]`); the types derived
+from it are.

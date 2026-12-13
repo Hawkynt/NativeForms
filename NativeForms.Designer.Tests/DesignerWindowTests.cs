@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms.Designer.Tests;
 /// <summary>#114: the window wires the parts, shows the dirty flag and asks before it loses changes.</summary>
 [TestFixture]
 internal sealed class DesignerWindowTests {
-  private sealed class ScriptedPrompts : IDesignerPrompts {
+  internal sealed class ScriptedPrompts : IDesignerPrompts {
     public SaveChoice SaveAnswer { get; set; } = SaveChoice.Cancel;
     public bool ReloadAnswer { get; set; }
     public string? OpenAnswer { get; set; }

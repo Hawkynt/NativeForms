@@ -2368,6 +2368,12 @@ constructors work. The details are in [`designer.md`](designer.md).
       deuteranomaly (Machado 2009, by severity), tritanopia, tritanomaly (Brettel 1997), achromatopsia,
       low acuity (blur) or reduced contrast, in linear sRGB; a severity slider, side by side, PNG export;
       `form.render` takes `vision` and `severity`.
+- [x] User controls (#261): `UserControl` in the toolkit (a `Panel` with `ClientSize`); File > New and the
+      item template (`--base UserControl`) create one; the project's user controls with a `.Designer.cs`
+      in the toolbox group Project (`ProjectCatalog.Read` returns their files); on other forms their
+      `InitializeComponent` is replayed inside them (recursively, 8 levels, a placeholder for one that
+      contains itself), they are one component, drop at their designed size, keep their own properties
+      and events in the grid, and show their new design when their file changes on disk.
 - [x] Shell from the toolkit's own controls (#202): a `Ribbon` (Home: Edit, Align, Size; Insert: the
       toolbox categories as button groups of at most 15; Layout: snap mode, Tab order, Dock; Code: default handler;
       View: panes, Reset layout, theme, accent, form preview, vision simulation; Tools: serve over MCP, copy the MCP token;

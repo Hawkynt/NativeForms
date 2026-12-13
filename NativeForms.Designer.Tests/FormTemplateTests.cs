@@ -85,6 +85,27 @@ internal sealed class FormTemplateTests {
   }
 
   [Test]
+  public void Given_TheUserControlBase_When_Created_Then_AUserControlCompilesAndOpensAsOne() {
+    var folder = this.Create("AddressBox", "--base", "UserControl", "--namespace", "Acme.Ui");
+    var (designer, code) = FormFiles.Texts("AddressBox", "Acme.Ui", "UserControl");
+    Assert.Multiple(() => {
+      Assert.That(File.ReadAllText(Path.Combine(folder, "AddressBox.cs")), Does.Contain("public partial class AddressBox : UserControl"));
+      Assert.That(designer, Is.EqualTo(File.ReadAllText(Path.Combine(folder, "AddressBox.Designer.cs")).ReplaceLineEndings("\n")), "File > New writes the same");
+      Assert.That(code, Is.EqualTo(File.ReadAllText(Path.Combine(folder, "AddressBox.cs")).ReplaceLineEndings("\n")));
+      Assert.That(DesignerSession.Open(Path.Combine(folder, "AddressBox.cs")).History.Document.RootType, Is.EqualTo("UserControl"));
+    });
+    AssertCompiles(folder);
+    AssertDesignable(folder, "AddressBox");
+  }
+
+  [Test]
+  public void Given_AGenericUserControl_When_Created_Then_BothOptionsCombine() {
+    var folder = this.Create("Picker", "--base", "UserControl", "--generic", "TItem");
+    Assert.That(File.ReadAllText(Path.Combine(folder, "Picker.cs")), Does.Contain("public partial class Picker<TItem> : UserControl"));
+    AssertCompiles(folder);
+  }
+
+  [Test]
   public void Given_FileNew_When_ComparedWithTheTemplate_Then_BothWriteTheSameFiles() {
     var folder = this.Create("MainForm", "--namespace", "Acme.Ui");
     var (designer, code) = FormFiles.Texts("MainForm", "Acme.Ui", "Form");

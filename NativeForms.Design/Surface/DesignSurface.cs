@@ -615,6 +615,11 @@ public sealed class DesignSurface {
       args["parent"] = container;
       args["x"] = location.X;
       args["y"] = location.Y;
+      // A user control comes at the size it is designed at.
+      if (this.UserControls?.SizeOf(type.FullName) is { } size) {
+        args["width"] = size.Width;
+        args["height"] = size.Height;
+      }
     }
 
     if (this.Run("component.add", args) is not { Changed: true } result)
@@ -837,13 +842,38 @@ public sealed class DesignSurface {
   internal static string RootSizeProperty(DesignDocument document)
     => document.RootComponent.Properties.Any(p => p.Name == "Size") && !document.RootComponent.Properties.Any(p => p.Name == "ClientSize") ? "Size" : "ClientSize";
 
+  /// <summary>
+  /// The designs of the project's user controls, which the scene shows inside them; <see langword="null"/>
+  /// (the default) shows them empty. Setting it builds the scene again.
+  /// </summary>
+  public DesignUserControls? UserControls {
+    get;
+    set {
+      if (ReferenceEquals(field, value))
+        return;
+
+      field = value;
+      this.Rebuild();
+    }
+  }
+
+  /// <summary>Builds the scene again when a user control it shows changed on disk (<see cref="DesignUserControls.HasChanges"/>).</summary>
+  /// <returns>Whether it was built again.</returns>
+  public bool RefreshUserControls() {
+    if (this.UserControls is not { } designs || !designs.HasChanges())
+      return false;
+
+    this.Rebuild();
+    return true;
+  }
+
   /// <summary>Builds the scene again from the document; a history step that changed only the code-behind (<paramref name="force"/> off) keeps it.</summary>
   private void Rebuild(bool force = true) {
     if (!force && string.Equals(_sceneText, this.History.Text, StringComparison.Ordinal))
       return;
 
     _sceneText = this.History.Text;
-    this.Scene = DesignScene.Build(this.History.Document, this.Catalog);
+    this.Scene = DesignScene.Build(this.History.Document, this.Catalog, this.UserControls);
     var document = this.History.Document;
     this.Selection.Retain(n => document.FindComponent(n) is not null);
     if (this.Selection.Count == 0)

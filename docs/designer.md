@@ -292,6 +292,7 @@ dotnet new install ./templates/nativeforms-form      # once, from a NativeForms 
 dotnet new nativeforms-form -n MainForm              # MainForm.cs + MainForm.Designer.cs
 dotnet new nativeforms-form -n Picker --generic T    # partial class Picker<T> : Form
 dotnet new nativeforms-form -n Dialog --no-default-ctor   # private Dialog() + static Dialog Create()
+dotnet new nativeforms-form -n AddressBox --base UserControl   # partial class AddressBox : UserControl
 ```
 
 | Option | Effect |
@@ -299,6 +300,7 @@ dotnet new nativeforms-form -n Dialog --no-default-ctor   # private Dialog() + s
 | `-n <name>` | The form's name and file names. |
 | `--generic <T>` | Makes the form generic with that type parameter, in both halves. |
 | `--no-default-ctor` | A private constructor and a `static Create()` factory instead of a public parameterless constructor. |
+| `--base UserControl` | A user control instead of a form, sized 320×240 and without a caption, as File > New writes it. |
 | `--namespace <ns>` | The namespace. Default: the project's `RootNamespace` (the project must be restored), else `MyApp`. |
 
 Every shape compiles against the toolkit and opens in the designer; the tests run the real
@@ -340,6 +342,33 @@ A dropped project control is written with its namespace (`new Acme.Gauge()`), be
 file imports only the toolkit. A simple name that a project type shares with the toolkit's
 (`Acme.Button`) still means the toolkit's in the designer file. The status line counts the controls it
 added, or says why they could not be read.
+
+#### User controls
+
+A user control derives from `UserControl` (a `Panel` with a `ClientSize`, as a form has) and is
+designed like a form, in its own `.Designer.cs`. File > New with the base `UserControl`, or the item
+template's `--base UserControl`, creates one.
+
+The project's user controls with a `.Designer.cs` are listed in the toolbox group **Project**, unless
+`[DesignerCategory]` names another. `ProjectCatalog.Read` returns their designer files beside the
+catalog. On another form a user control shows its own design. The scene replays its
+`InitializeComponent` inside it, at its designed size first, so the size the form gives it anchors
+its controls as at run time. Nothing of the project's code runs. The rules:
+
+- The user control is one component. A click on any of its controls selects it, its controls are not
+  in the outline, and nothing can be dropped into it.
+- A dropped one comes at its designed size.
+- Its own public properties with setters of types the toolkit uses (`Caption`) are in the grid. Their
+  values are written to the file, but they do not change the picture: that would take running its code.
+  Its public events are in the events tab.
+- User controls inside user controls are replayed too, up to `DesignScene.MaxNesting` (8) levels. One
+  that contains itself, directly or through others, is a placeholder that says `contains itself`.
+- When a user control's `.Designer.cs` changes on disk, for instance saved from another designer
+  window, every form open with it shows the new design within a second (`DesignUserControls`,
+  `DesignSurface.RefreshUserControls`). A file that does not parse shows the plain user control.
+- A user control created with File > New joins its project's toolbox at once.
+
+![A form with two AddressBox user controls on GTK, each showing its own Street and City fields; the wider one stretches its anchored boxes, and the grid shows its own Caption](screenshots/designer-usercontrol-gtk.png)
 
 ### The smoke run
 

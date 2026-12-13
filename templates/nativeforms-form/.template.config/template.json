@@ -4,7 +4,7 @@
   "classifications": [ "NativeForms", "Desktop", "UI" ],
   "identity": "Hawkynt.NativeForms.Form",
   "name": "NativeForms Form",
-  "description": "A NativeForms form: MyForm.cs for your code and MyForm.Designer.cs for the NativeForms Designer.",
+  "description": "A NativeForms form or user control: MyForm.cs for your code and MyForm.Designer.cs for the NativeForms Designer.",
   "shortName": "nativeforms-form",
   "sourceName": "MyForm",
   "preferNameDirectory": false,
@@ -43,6 +43,20 @@
     "isGeneric": {
       "type": "computed",
       "value": "(generic != \"\")"
+    },
+    "base": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The base type: a form or a user control.",
+      "choices": [
+        { "choice": "Form", "description": "A form (a window)." },
+        { "choice": "UserControl", "description": "A user control to place on forms." }
+      ],
+      "defaultValue": "Form"
+    },
+    "isUserControl": {
+      "type": "computed",
+      "value": "(base == \"UserControl\")"
     },
     "NoDefaultCtor": {
       "type": "parameter",
