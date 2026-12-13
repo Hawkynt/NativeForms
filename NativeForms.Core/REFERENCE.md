@@ -4300,6 +4300,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnResize` | `protected override void OnResize(EventArgs e)` | The viewport changed size: the child peers were trimmed to the old one (a panel realized while still 0×0 trims them to nothing), so they are placed again, and the scroll offset is kept within the content. |
 
 #### `PathPickerBase`
 

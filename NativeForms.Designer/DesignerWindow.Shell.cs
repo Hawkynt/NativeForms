@@ -241,6 +241,13 @@ internal sealed partial class DesignerWindow {
     var highContrast = () => this.Appearance.IsHighContrast ? "High contrast is on: the designer uses the desktop's theme." : null;
     this.Add("view.theme", new("&Theme", "Theme", this.FillThemeChoices) { CanExecute = () => !this.Appearance.IsHighContrast, Remark = highContrast, Description = "The designer's theme" });
     this.Add("view.accent", new("&Accent", "Palette", this.FillAccentChoices) { CanExecute = () => !this.Appearance.IsHighContrast, Remark = highContrast, Description = "The accent colour" });
+    this.Add("theme.new", new("&New theme", "New", () => { this.NewTheme(); }) {
+      Description = "Start a theme from the one the form is previewed in, and edit it beside the form",
+    });
+    this.Add("theme.edit", new("&Edit theme", "Palette", this.EditPreviewTheme) {
+      CanExecute = () => _preview?.FilePath is not null,
+      Description = "Edit the project theme the form is previewed in",
+    });
     this.Add("view.preview", new("Form &preview", "Preview", this.FillPreviewChoices) { Description = "The theme the form is shown in" });
   }
 
@@ -429,7 +436,8 @@ internal sealed partial class DesignerWindow {
         this.Group("Zoom", RibbonItemSize.Small, "view.zoomIn", "view.zoomOut", "view.zoom100", "view.zoom"),
         this.Group("Show", RibbonItemSize.Small, "view.rulers", "view.grid", "view.clearGuides"),
         this.Group("Layout", RibbonItemSize.Large, "view.resetLayout"),
-        this.Group("Appearance", RibbonItemSize.Large, "view.theme", "view.accent", "view.preview"));
+        this.Group("Appearance", RibbonItemSize.Large, "view.theme", "view.accent", "view.preview"),
+        this.Group("Form theme", RibbonItemSize.Large, "theme.new", "theme.edit"));
 
     _controlTab.Groups.AddRange(
         this.Group("Dock", RibbonItemSize.Small, "dock.None", "dock.Top", "dock.Bottom", "dock.Left", "dock.Right", "dock.Fill"),
@@ -700,6 +708,8 @@ internal sealed partial class DesignerWindow {
     _designSwitch.Location = new(6, 4);
     _designSwitch.SelectedIndexChanged += (_, _) => this.OnSwitch(_designSwitch);
     designHeader.Controls.Add(_designSwitch);
+    _previewBox.SelectedIndexChanged += (_, _) => this.OnPreviewBoxChanged();
+    designHeader.Controls.Add(_previewBox);
     _documentPane.Controls.Add(designHeader);
     _toolboxPane.Controls.Add(_toolboxHost);
     _outlinePane.Controls.Add(_outlineHost);
@@ -721,6 +731,11 @@ internal sealed partial class DesignerWindow {
     _dock.ContentClosing += (_, e) => {
       if (ReferenceEquals(e.Content, _closingPane) || this.CloseCodeDocument(e.Content))
         return;
+
+      if (this.CloseThemeEditor(e.Content, out var keep)) {
+        e.Cancel = keep;
+        return;
+      }
 
       e.Cancel = true;
       if (!ReferenceEquals(e.Content, _documentPane))

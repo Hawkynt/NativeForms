@@ -88,7 +88,7 @@ internal sealed partial class DesignerWindow : Form {
       Application.SystemThemeChanged += this.OnSystemThemeChanged;
     };
     this.FormClosing += (_, e) => {
-      if (!this.ConfirmDiscard())
+      if (!this.ConfirmDiscard() || !this.ConfirmThemes())
         e.Cancel = true;
     };
     this.FormClosed += (_, _) => {
@@ -98,6 +98,7 @@ internal sealed partial class DesignerWindow : Form {
       this.SaveLayout();
     };
     this.ShowFindings();
+    this.RefreshPreviewChoices();
     this.UpdateState();
   }
 
@@ -219,6 +220,7 @@ internal sealed partial class DesignerWindow : Form {
 
   /// <summary>Switches the theme the surface previews the form in; the rest of the window keeps its theme.</summary>
   public void SetFormPreview(DesignerThemeChoice preview) {
+    _preview = null;
     this.Appearance.Settings.FormPreview = preview;
     this.SettingsChanged(chrome: false);
   }
@@ -228,9 +230,10 @@ internal sealed partial class DesignerWindow : Form {
       this.ApplyAppearance();
     else {
       if (this.SurfaceView is { } view)
-        view.FormTheme = this.Appearance.FormTheme;
+        view.FormTheme = this.PreviewTheme;
 
       this.ApplyMenuChecks();
+      this.ShowPreviewChoice();
     }
 
     this.SaveSettings();
@@ -247,7 +250,7 @@ internal sealed partial class DesignerWindow : Form {
   private void ApplyAppearance() {
     this.Appearance.Apply();
     if (this.SurfaceView is { } view)
-      view.FormTheme = this.Appearance.FormTheme;
+      view.FormTheme = this.PreviewTheme;
 
     this.ApplyMenuChecks();
   }
@@ -262,6 +265,9 @@ internal sealed partial class DesignerWindow : Form {
     ArgumentNullException.ThrowIfNull(file);
     if (file.EndsWith(".resx", StringComparison.OrdinalIgnoreCase))
       return this.OpenResources(file);
+
+    if (file.EndsWith(ThemeResource.FileExtension, StringComparison.OrdinalIgnoreCase))
+      return this.OpenTheme(file) is not null;
 
     if (!this.ConfirmDiscard())
       return false;
@@ -467,7 +473,7 @@ internal sealed partial class DesignerWindow : Form {
     surface.Selection.Changed += (_, _) => this.UpdateState();
     surface.SceneChanged += (_, _) => this.UpdateState();
     surface.GuidesChanged += (_, _) => this.UpdateState();
-    var surfaceView = new DesignSurfaceView(surface) { FormTheme = this.Appearance.FormTheme, ShowGrid = settings.ShowGrid };
+    var surfaceView = new DesignSurfaceView(surface) { FormTheme = this.PreviewTheme, ShowGrid = settings.ShowGrid };
     var surfaceFrame = new DesignRulerFrame(surfaceView) { Dock = DockStyle.Fill, ShowRulers = settings.ShowRulers };
     surfaceView.ViewportChanged += (_, _) => this.UpdateState();
     surfaceView.PointerMoved += (_, p) => _pointerInfo.Text = $"{p.X}, {p.Y}";
@@ -492,6 +498,7 @@ internal sealed partial class DesignerWindow : Form {
     _documentPane.Title = session.DisplayName;
     this.Remember(session.Paths.DesignerFile);
     this.RebindCodeDocuments(session);
+    this.RefreshPreviewChoices();
 
     _status.Text = (session.Paths.Project is { } project ? "Project: " + project : "No project found") + catalogNote;
     this.ShowFindings();
