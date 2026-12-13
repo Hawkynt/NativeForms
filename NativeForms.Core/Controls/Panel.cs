@@ -212,6 +212,29 @@ public class Panel : OwnerDrawnControl {
     this.Invalidate();
   }
 
+  /// <summary>
+  /// The viewport changed size: the child peers were trimmed to the old one (a panel realized while
+  /// still 0×0 trims them to nothing), so they are placed again, and the scroll offset is kept within
+  /// the content.
+  /// </summary>
+  protected override void OnResize(EventArgs e) {
+    base.OnResize(e);
+    if (!this.AutoScroll || this.ChildrenOrNull is not { Count: > 0 } children)
+      return;
+
+    this.GetScrollState(out var extent, out _, out _, out var viewport);
+    _scroll = new(
+        Math.Clamp(_scroll.X, 0, Math.Max(0, extent.Width - viewport.Width)),
+        Math.Clamp(_scroll.Y, 0, Math.Max(0, extent.Height - viewport.Height)));
+    _scrollPassViewport = viewport;
+    try {
+      for (var i = 0; i < children.Count; ++i)
+        children[i].PushPeerBounds();
+    } finally {
+      _scrollPassViewport = null;
+    }
+  }
+
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
     if (!this.AutoScroll)
