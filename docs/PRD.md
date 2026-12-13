@@ -2348,6 +2348,14 @@ constructors work. The details are in [`designer.md`](designer.md).
       turns them off and the desktop's theme paints; View > Form preview (System, Light, Dark) themes only
       the design surface through `Control.ThemeOverride`, System being the desktop's theme the app will
       run in; the choices persist in the designer's `settings.json`.
+- [x] Theme editor and per-theme form preview (#275): a switcher above the surface with System, Light,
+      Dark, High contrast and the project's `*.nftheme` themes; theme documents with a `PropertyGrid` of
+      the entries by area (colour pickers; a value equal to the base's is no override), a WCAG contrast
+      check of the text/background pairs (below 4.5:1 marks both rows and a warning bar), a sample board
+      of every toolbox control in the theme, Import from system and Save; edits repaint the board and a
+      form previewed in the theme live; File > Open opens a theme; closing a changed one asks.
+- [x] `Panel` with `AutoScroll` places its child peers again when it is resized, so children realized
+      while the panel was still 0×0 show up (#275).
 - [x] Shell from the toolkit's own controls (#202): a `Ribbon` (Home: Edit, Align, Size; Insert: the
       toolbox categories as button groups of at most 15; Layout: snap mode, Dock; Code: default handler;
       View: panes, Reset layout, theme, accent, form preview; Tools: serve over MCP, copy the MCP token;
