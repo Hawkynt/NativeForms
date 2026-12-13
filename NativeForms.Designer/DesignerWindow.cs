@@ -70,6 +70,7 @@ internal sealed partial class DesignerWindow : Form {
     status.Items.Add(_pointerInfo);
     status.Items.Add(_selectionInfo);
     status.Items.Add(_findings);
+    status.Items.Add(_documentInfo);
     status.Items.Add(_zoomButton);
     this.FillZoomChoices(_zoomButton.DropDownItems);
 
@@ -357,6 +358,11 @@ internal sealed partial class DesignerWindow : Form {
     if (this.Session is not { } session)
       return true;
 
+    if (this.BrokenDesignerDocument is { Error: { } error } broken) {
+      _prompts.ShowError($"{Path.GetFileName(broken.FilePath)} does not parse, so the form cannot be saved: {error.Message}");
+      return false;
+    }
+
     try {
       var relocation = session.Save();
       var report = relocation.Summary(Path.GetFileName(session.Paths.CodeFile));
@@ -374,7 +380,7 @@ internal sealed partial class DesignerWindow : Form {
   /// </summary>
   /// <returns>Whether to go on: nothing unsaved, saved, or discarded; <see langword="false"/> when cancelled or the save failed.</returns>
   public bool ConfirmDiscard() {
-    if (this.Session is not { IsDirty: true } session)
+    if (this.Session is not { } session || (!session.IsDirty && this.BrokenDesignerDocument is null))
       return true;
 
     return _prompts.AskSaveChanges(session.DisplayName) switch {
@@ -485,6 +491,7 @@ internal sealed partial class DesignerWindow : Form {
     _inspector = inspector;
     _documentPane.Title = session.DisplayName;
     this.Remember(session.Paths.DesignerFile);
+    this.RebindCodeDocuments(session);
 
     _status.Text = (session.Paths.Project is { } project ? "Project: " + project : "No project found") + catalogNote;
     this.ShowFindings();
@@ -576,10 +583,12 @@ internal sealed partial class DesignerWindow : Form {
     host.Controls.Add(view);
   }
 
+  /// <summary>Shows a created or chosen handler in the code view, with the caret inside its body.</summary>
   private void ShowHandler(string? handler, string? error) {
-    if (handler is not null && this.Session is { } session)
+    if (handler is not null && this.Session is { } session) {
+      this.ShowHandlerCode(handler);
       _status.Text = $"Handler {handler} is in {Path.GetFileName(session.Paths.CodeFile)}; it is written on save";
-    else
+    } else
       this.ShowError(error);
   }
 

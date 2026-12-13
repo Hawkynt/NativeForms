@@ -18,6 +18,7 @@ public abstract class OwnerDrawnControl : Control {
 
   private ICanvasPeer? _canvas;
   private IPlatformBackend? _themeSource;
+  private Keys _handledChord;   // a handled Ctrl/Alt chord, whose character the next KeyPress drops
 
   /// <summary>The theme to paint with — the nearest <see cref="Control.ThemeOverride"/>, else
   /// <see cref="Application.Theme"/> when the application supplies one, else the backend's native theme;
@@ -264,26 +265,47 @@ public abstract class OwnerDrawnControl : Control {
       if (!this.Enabled)
         return;
 
+      _handledChord = Keys.None;
+
       // The form's dialog-key chain previews every key ahead of the control — Tab navigation,
       // Enter/Escape routing, menu shortcuts and Alt+mnemonics — unless IsInputKey claims it.
-      if (this.FindForm() is { } form && form.ProcessDialogKey(this, e)) {
+      if (this.FindForm() is { } form && form.ProcessDialogKey(this, e))
         e.Handled = true;
-        return;
-      }
+      else
+        this.DispatchKeyDown(e);
 
-      this.DispatchKeyDown(e);
+      // A Ctrl or Alt chord that was handled (a menu shortcut, a KeyDown handler) is a command; GTK
+      // still reports its character (Ctrl+S also types 's'), which must not reach the control as text.
+      // Ctrl+Alt is AltGr, whose character is text.
+      if (e.Handled && e.Control != e.Alt)
+        _handledChord = e.KeyCode;
     };
     canvas.KeyUp += (_, e) => {
       if (this.Enabled)
         this.DispatchKeyUp(e);
     };
     canvas.KeyPress += (_, e) => {
-      if (this.Enabled)
+      var chord = _handledChord;
+      _handledChord = Keys.None;
+      if (this.Enabled && !IsCharacterOf(chord, e.KeyChar))
         this.DispatchKeyPress(e);
     };
 
     // A backend now exists, so an animated image assigned before realization can finally subscribe.
     this.UpdateImageAnimation();
+  }
+
+  /// <summary>Whether a typed character is the one a handled chord's key produces: its letter or digit, a control character, or the punctuation of a non-letter key.</summary>
+  private static bool IsCharacterOf(Keys chord, char c) {
+    if (chord == Keys.None)
+      return false;
+
+    if (char.IsControl(c))
+      return true;
+
+    return chord is >= Keys.A and <= Keys.Z or >= Keys.D0 and <= Keys.D9
+      ? char.ToUpperInvariant(c) == (char)chord
+      : !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c);
   }
 
   /// <inheritdoc/>

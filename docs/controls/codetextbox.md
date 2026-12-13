@@ -75,6 +75,7 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `ColumnRulers` | `IReadOnlyList<int>` | empty | Columns at which a vertical ruler is drawn, such as `[80, 120]`. |
 | `HighlightCurrentLine` | `bool` | `true` | Whether the caret's line is tinted (with word wrap, all its rows). |
 | `IndentGuides` | `bool` | `false` | A thin guide at each indent level of the leading whitespace; blank lines carry their neighbours' guides. |
+| `ReadOnly` | `bool` | `false` | Refuses every user edit (typing, Enter, Tab, Backspace, Delete, cut, paste, undo, redo, replacing from the find bar, code actions, completion); the caret, selection, copy, find, folding and zoom still work. Setting `Text` from code is not affected. |
 | `RichCompletionProvider` | `Func<string, IReadOnlyList<CodeCompletionItem>>?` | `null` | Produces rich completion items for the identifier prefix; wins over `CompletionProvider`. `null` entries are skipped, a `null` list closes the drop-down. |
 | `Lines` | `IReadOnlyList<string>` | one empty line | The document lines. |
 | `SelectedText` | `string` | empty | The selected text, lines joined with `\n`. Assigning replaces the selection (or inserts at the caret), leaves the caret after it and raises `TextChanged`. |

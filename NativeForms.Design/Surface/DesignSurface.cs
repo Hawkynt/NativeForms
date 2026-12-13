@@ -69,6 +69,7 @@ public sealed class DesignSurface {
   private Point _delta;
   private IReadOnlyList<SnapLine> _snapLines = [];
   private Dictionary<string, DesignFinding> _badges = new(StringComparer.Ordinal);
+  private string? _sceneText;
   private readonly System.Collections.ObjectModel.ObservableCollection<int> _verticalGuides = [];
   private readonly System.Collections.ObjectModel.ObservableCollection<int> _horizontalGuides = [];
 
@@ -81,10 +82,11 @@ public sealed class DesignSurface {
     this.History = history;
     this.Catalog = catalog;
     this.Scene = DesignScene.Build(history.Document, catalog);
+    _sceneText = history.Text;
     this.Commands = new DesignerCommands(history, catalog) { Selection = this.Selection, SceneSource = () => this.Scene };
     this.Selection.Set(DesignDocument.RootName);
     this.Selection.Changed += (_, _) => this.AdornersChanged?.Invoke(this, EventArgs.Empty);
-    history.Changed += (_, _) => this.Rebuild();
+    history.Changed += (_, _) => this.Rebuild(force: false);
     _verticalGuides.CollectionChanged += (_, _) => this.OnGuidesChanged();
     _horizontalGuides.CollectionChanged += (_, _) => this.OnGuidesChanged();
   }
@@ -745,7 +747,12 @@ public sealed class DesignSurface {
   internal static string RootSizeProperty(DesignDocument document)
     => document.RootComponent.Properties.Any(p => p.Name == "Size") && !document.RootComponent.Properties.Any(p => p.Name == "ClientSize") ? "Size" : "ClientSize";
 
-  private void Rebuild() {
+  /// <summary>Builds the scene again from the document; a history step that changed only the code-behind (<paramref name="force"/> off) keeps it.</summary>
+  private void Rebuild(bool force = true) {
+    if (!force && string.Equals(_sceneText, this.History.Text, StringComparison.Ordinal))
+      return;
+
+    _sceneText = this.History.Text;
     this.Scene = DesignScene.Build(this.History.Document, this.Catalog);
     var document = this.History.Document;
     this.Selection.Retain(n => document.FindComponent(n) is not null);

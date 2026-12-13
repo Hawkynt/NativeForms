@@ -92,6 +92,9 @@ public partial class CodeTextBox {
   /// else as soon as the source answers. Nothing opens when there are none or no source is set.
   /// </summary>
   public void ShowCodeActions() {
+    if (this.ReadOnly)
+      return;
+
     if (this.CodeActionsSource is null)
       return;
 

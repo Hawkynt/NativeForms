@@ -123,7 +123,7 @@ internal sealed partial class DesignerWindow {
 
     this.Add("file.new", new("&New", "New", () => this.NewForm()) { ShortcutKeys = Keys.Control | Keys.N, Description = "New form" });
     this.Add("file.open", new("&Open", "Open", () => this.OpenWithPrompt()) { ShortcutKeys = Keys.Control | Keys.O, Description = "Open a form" });
-    this.Add("file.save", new("&Save", "Save", () => this.Save()) { ShortcutKeys = Keys.Control | Keys.S, CanExecute = () => this.Session is { IsDirty: true } });
+    this.Add("file.save", new("&Save", "Save", () => this.Save()) { ShortcutKeys = Keys.Control | Keys.S, CanExecute = () => this.Session is { IsDirty: true } || this.BrokenDesignerDocument is not null });
     this.Add("file.saveAs", new("Save &As", "SaveAs", () => this.SaveAs()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.S, CanExecute = hasDocument });
     this.Add("file.exit", new("E&xit", "Exit", this.Close));
 
@@ -181,6 +181,26 @@ internal sealed partial class DesignerWindow {
     this.Add("code.handler", new("Default &handler", "Event", this.CreateDefaultHandler) {
       CanExecute = () => this.Surface?.Selection.Primary is not null,
       Description = "Create or show the selected component's default event handler",
+    });
+
+    this.Add("view.code", new("&Code", "Code", () => this.ViewCode()) {
+      ShortcutKeys = Keys.F7,
+      CanExecute = hasDocument,
+      Description = "Show the form's code-behind",
+    });
+    this.Add("view.designer", new("&Design", "Design", this.ViewDesigner) {
+      ShortcutKeys = Keys.Shift | Keys.F7,
+      CanExecute = hasDocument,
+      Description = "Show the design surface",
+    });
+    this.Add("view.designerFile", new("Designer &file", "CodeFile", () => this.ViewDesignerFile()) {
+      CanExecute = hasDocument,
+      Description = "Show the code the designer writes, read-only until you choose to edit it",
+    });
+    this.Add("file.reopenClosed", new("Reopen &closed", "Recent", () => this.ReopenClosedDocument()) {
+      ShortcutKeys = Keys.Control | Keys.Shift | Keys.T,
+      CanExecute = () => this.Session is not null && _closedDocuments.Count > 0,
+      Description = "Open the code document closed last again",
     });
 
     this.Add("view.toolbox", new("&Toolbox", "Toolbox", () => this.ShowPane(_toolboxPane)) { ShortcutKeys = Keys.Control | Keys.Alt | Keys.X });
@@ -398,7 +418,10 @@ internal sealed partial class DesignerWindow {
         this.Group("Dock", RibbonItemSize.Small, "dock.None", "dock.Top", "dock.Bottom", "dock.Left", "dock.Right", "dock.Fill"));
 
     var code = new RibbonTab("Code");
-    code.Groups.Add(this.Group("Events", RibbonItemSize.Large, "code.handler"));
+    code.Groups.AddRange(
+        this.Group("View", RibbonItemSize.Large, "view.code", "view.designer"),
+        this.Group("Files", RibbonItemSize.Small, "view.designerFile", "file.reopenClosed"),
+        this.Group("Events", RibbonItemSize.Large, "code.handler"));
 
     var view = new RibbonTab("View");
     view.Groups.AddRange(
@@ -673,22 +696,37 @@ internal sealed partial class DesignerWindow {
       Bounds = new(24, 24, 480, 24),
     });
     _documentPane.Controls.Add(_surfaceHost);
+    var designHeader = new Panel { Dock = DockStyle.Top, Height = CodeDocument.HeaderHeight };
+    _designSwitch.Location = new(6, 4);
+    _designSwitch.SelectedIndexChanged += (_, _) => this.OnSwitch(_designSwitch);
+    designHeader.Controls.Add(_designSwitch);
+    _documentPane.Controls.Add(designHeader);
     _toolboxPane.Controls.Add(_toolboxHost);
     _outlinePane.Controls.Add(_outlineHost);
     _propertiesPane.Controls.Add(_inspectorHost);
     _errorList.Columns.AddRange([new ColumnHeader("Severity", 90), new ColumnHeader("Rule", 80), new ColumnHeader("Component", 140), new ColumnHeader("Message", 600)]);
     _errorList.ItemActivate += (_, _) => {
-      if (_errorList.SelectedItem?.Tag is DesignFinding finding)
-        this.Surface?.Selection.Set(finding.Component);
+      switch (_errorList.SelectedItem?.Tag) {
+        case DesignFinding finding:
+          this.Surface?.Selection.Set(finding.Component);
+          break;
+        case CodeDocument { Error: { } error } document:
+          this.ShowCode(document.FilePath, error.Start, error.Length);
+          break;
+      }
     };
     _errorsPane.Controls.Add(_errorList);
 
-    // A closed tool pane only hides, so the View tab can bring it back to where it was.
+    // A closed tool pane only hides, so the View tab can bring it back to where it was; a code document closes.
     _dock.ContentClosing += (_, e) => {
+      if (ReferenceEquals(e.Content, _closingPane) || this.CloseCodeDocument(e.Content))
+        return;
+
       e.Cancel = true;
       if (!ReferenceEquals(e.Content, _documentPane))
         e.Content.DockState = DockState.Hidden;
     };
+    _dock.ActiveContentChanged += (_, _) => this.ShowDocumentInfo();
   }
 
   /// <summary>The default arrangement: the toolbox left, the outline over the (taller) properties right, the errors along the bottom.</summary>
@@ -753,10 +791,16 @@ internal sealed partial class DesignerWindow {
 
   private void ShowFindingsList(IReadOnlyList<DesignFinding> findings) {
     _errorList.Items.Clear();
+    var count = findings.Count;
+    if (this.BrokenDesignerDocument is { Error: { } error } broken) {
+      _errorList.Items.Add(new ListViewItem(nameof(DesignRuleSeverity.Error), "CS", Path.GetFileName(broken.FilePath), error.Message) { Tag = broken });
+      ++count;
+    }
+
     foreach (var finding in findings)
       _errorList.Items.Add(new ListViewItem(finding.Severity.ToString(), finding.RuleId, finding.Component, finding.Message) { Tag = finding });
 
-    _errorsPane.Title = findings.Count == 0 ? "Errors" : $"Errors ({findings.Count})";
+    _errorsPane.Title = count == 0 ? "Errors" : $"Errors ({count})";
   }
 
   #endregion
@@ -779,6 +823,9 @@ internal sealed partial class DesignerWindow {
 
     if (session is null)
       _documentPane.Title = "Design";
+
+    this.ShowDocumentTitles();
+    this.ShowDocumentInfo();
 
     var surface = this.Surface;
     var primary = surface?.Selection.Primary;

@@ -206,4 +206,32 @@ internal sealed class DesignHistoryTests {
     Assert.That(history.Undo(), Is.True);
     Assert.That(history.Document.RootType, Is.EqualTo("UserControl"), "after undo");
   }
+  [Test]
+  public void Given_ACodeViewTypingRun_When_ReplacedWithTheSameMergeKey_Then_ItIsOneUndoStep() {
+    var history = SurfaceSamples.History(SurfaceSamples.Editor);
+    var document = history.Document;
+    Assert.That(history.Replace("Edit MainForm.cs", history.Text, "a", "code:MainForm.cs"), Is.True);
+    Assert.That(history.Replace("Edit MainForm.cs", history.Text, "ab", "code:MainForm.cs"), Is.True);
+    Assert.Multiple(() => {
+      Assert.That(history.Document, Is.SameAs(document), "only the code-behind changed: nothing was parsed again");
+      Assert.That(history.CodeBehind, Is.EqualTo("ab"));
+    });
+
+    Assert.That(history.Undo(), Is.True);
+    Assert.Multiple(() => {
+      Assert.That(history.CodeBehind, Is.Null);
+      Assert.That(history.CanUndo, Is.False, "the run was one step");
+    });
+  }
+
+  [Test]
+  public void Given_ASurface_When_OnlyTheCodeBehindChanges_Then_TheSceneIsKept() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor);
+    var scene = surface.Scene;
+    surface.History.Replace("Edit code", surface.History.Text, "class C { }");
+    Assert.That(surface.Scene, Is.SameAs(scene));
+
+    surface.History.Execute("Move", Move);
+    Assert.That(surface.Scene, Is.Not.SameAs(scene), "a design edit builds it again");
+  }
 }

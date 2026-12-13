@@ -188,7 +188,8 @@ with pins, settings) and a contextual tab for the selected control, docking pane
 saved, and a hamburger menu with every command once the window gets narrow
 ([the window](docs/designer.md#the-window)). The surface has rulers with guides to pull out, grid
 dots, snap lines to edges, text baselines and margins with the distance shown, and zooms from 25% to
-400%. New and Save As write and rename both halves of a form. A form changed on disk while it has
+400%. F7 shows the code-behind in an editor tab that shares the surface's undo history.
+New and Save As write and rename both halves of a form. A form changed on disk while it has
 unsaved edits is merged three ways, and conflicting lines are named before anything is lost. Opened
 inside a project, the toolbox also lists that project's own controls, read from source with Roslyn.
 Every edit is a named command with a JSON schema, a diff preview and one undo step. The same commands

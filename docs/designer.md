@@ -85,7 +85,7 @@ show it with the same text, icon, state and shortcut, and its tooltip names the 
 | Home | Edit (Undo, Redo, Delete), Align (lefts, centers, rights, tops, middles, bottoms on the primary selection), Size (same width, height, size) |
 | Insert | The toolbox's categories, a button per control; a category of more than 15 controls splits into alphabetical groups (`Controls A–D`), which fold into drop-down buttons when the window is too narrow for them |
 | Layout | Snap (snap lines, snap to grid, none), Snap to (baselines, spacing, grid size), Dock (none, top, bottom, left, right, fill) |
-| Code | The selected component's default event handler |
+| Code | View (Code F7, Design Shift+F7), Files (the designer file, reopen closed Ctrl+Shift+T), the selected component's default event handler |
 | View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview |
 | Tools | MCP: [serve the open form over MCP](#the-mcp-server), copy the token |
 | *Type* | A contextual tab named after the selected control's type: Dock, its default handler, Delete |
@@ -106,7 +106,33 @@ start; **Reset layout** puts the panes back and forgets the saved one. The Error
 [rule findings](#the-rule-engine); activating a row selects its component.
 
 **Shortcuts.** Ctrl+N new, Ctrl+O open, Ctrl+S save, Ctrl+Shift+S save as, F4 properties, Ctrl+Alt+X
-toolbox, Alt+F the backstage, Ctrl+Plus / Ctrl+Minus / Ctrl+0 zoom in, out and to 100%.
+toolbox, Alt+F the backstage, Ctrl+Plus / Ctrl+Minus / Ctrl+0 zoom in, out and to 100%, F7 code,
+Shift+F7 design, Ctrl+Shift+T reopen a closed code tab.
+
+**The code view.** F7, or **Code** on a document's Design|Code switch, opens `MyForm.cs` as a tab
+beside the design (`MyForm.cs [Design]`); Shift+F7 or **Design** goes back. **Designer file** opens
+`MyForm.Designer.cs`, read-only under a "Written by the designer" bar whose **Edit anyway** allows
+editing. Both are `CodeTextBox`es with line numbers and C# colouring.
+
+![The designer's code view on GTK: MyForm.cs in a code tab beside the design and the designer file, with the Design|Code switch on top and the file's encoding in the status bar](screenshots/designer-code-gtk.png)
+
+- **One history.** An edit in a code tab goes into the form's `DesignHistory`, a run of typing as one
+  step, so Ctrl+Z in a code tab or on the surface undoes the last change of either file, in order. A
+  change made anywhere else (the surface, the property grid, a handler stub, an undo) shows in the open
+  tabs.
+- **Parse errors keep the design.** A `.Designer.cs` edit that does not parse leaves the surface on the
+  last text that did; the tab shows the first error (`Line 13: ; expected`) in a red bar, the Errors pane
+  lists it (activating the row selects it in the code), and Save says why it cannot save until the text
+  parses again.
+- **Documents.** A tab's title gets a `*` while its file has unsaved changes. A code tab closes from its
+  close button or a middle-click, and Ctrl+Shift+T reopens the last one closed. The status bar shows the
+  active file's encoding and line break (`UTF-8 BOM · CRLF`); the editor works in `\n`, and a save
+  writes the file's own line break and byte-order mark again. Opening another form closes the old one's
+  code tabs.
+- **Navigation.** `ShowCode(file, start, length)` opens one of the form's files and selects the range
+  (offsets in the file's text, CRLF counted as two). A double-click on a component or an event row opens
+  the handler with the caret on the first line of its body. `CodeDocumentOpened` is the hook for
+  language services.
 
 **Rulers, guides and zoom.** The surface sits in a `DesignRulerFrame`: a `Ruler` above and left of it
 and scroll bars. The rulers count design pixels at any zoom, follow the scrolling, draw the pointer as a
@@ -118,7 +144,8 @@ default), left out while zoomed out so far that they would be under 4 px apart. 
 size are saved with the settings.
 
 **The status bar** shows the last message, the pointer in design pixels, the selection's name,
-location and size, the findings count and the zoom, whose drop-down lists the zoom levels.
+location and size, the findings count, the active file's encoding and line break, and the zoom, whose
+drop-down lists the zoom levels.
 
 ### Themes
 
@@ -1636,14 +1663,14 @@ first, with a filter by outcome; double-click or Enter opens the entry's file.
 
 ## Not yet
 
-The language services are not in the designer app yet: they attach to the code view of #204, which also
-binds the organize and format commands to its menu and keys, loads the workspace the `(Name)` row's semantic
+The language services are not in the designer app yet: they attach to the code view (#204,
+`CodeDocumentOpened`), which also has to bind the organize and format commands to its menu and keys, loads the workspace the `(Name)` row's semantic
 rename needs, and applies a code-view rename's other files and file renames. Changes to an `.editorconfig` after the
 ad-hoc workspace loaded are not picked up. Static
 symbols are not drawn bold, because `CodeToken` carries a colour and no font style.
 
-The shell (#202) has no code view switch (F7) and no code or resource documents yet (#204), no
-caret position in the status bar (#204), no Order group (z-order needs a reorder edit in the code
+The code view (#204) has the editor without the language services yet, no caret position in the
+status bar, and no resource files as documents. The shell (#202) has no Order group (z-order needs a reorder edit in the code
 model), no clipboard commands, no import of a WinForms project or resources on the Tools tab, no Bindings,
 Find results or Graphs panes, and no anchor editing on the Layout tab. The Insert tab's groups are
 ribbon buttons; the ribbon has no scrolling gallery control.
