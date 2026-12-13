@@ -168,6 +168,19 @@ internal sealed partial class DesignerWindow {
       IsChecked = () => _snapSpacing,
       Description = "Snap to the margins and the container's padding, with the distance shown",
     });
+    this.Add("taborder.auto", new("&Automatic", "TabOrder", () => this.Arrange(s => s.AutoTabOrder())) {
+      CanExecute = hasDocument,
+      Description = "Number the tab order row by row, left to right (right to left on a right-to-left form), containers as units",
+    });
+    this.Add("taborder.after", new("After &selection", "TabOrder", () => this.Arrange(s => s.Selection.Primary is { } p && s.AutoTabOrderAfter(p))) {
+      CanExecute = () => this.Surface is { } s && s.Selection.Primary is { } p && DesignTabOrder.TakesPart(s.Scene, p),
+      Description = "Keep the order up to the selected control and number the rest in reading order",
+    });
+    this.Add("taborder.manual", new("Set by &clicking", "TabOrder", this.ToggleTabOrderMode) {
+      CanExecute = hasDocument,
+      IsChecked = () => this.Surface?.TabOrderMode == true,
+      Description = "Show the tab order on the form; click the controls in order, Esc ends",
+    });
     this.Add("layout.gridSize", new("Grid si&ze", "Grid", this.FillGridChoices) { Description = "The grid's pitch, for the dots and for snapping to the grid" });
 
     foreach (var dock in (ReadOnlySpan<DockStyle>)[DockStyle.None, DockStyle.Top, DockStyle.Bottom, DockStyle.Left, DockStyle.Right, DockStyle.Fill]) {
@@ -257,6 +270,16 @@ internal sealed partial class DesignerWindow {
 
     change(surface);
     this.ShowError(surface.LastError);
+  }
+
+  /// <summary>Turns the tab-order overlay on or off.</summary>
+  private void ToggleTabOrderMode() {
+    if (this.Surface is not { } surface)
+      return;
+
+    surface.TabOrderMode = !surface.TabOrderMode;
+    _status.Text = surface.TabOrderMode ? "Click the controls in tab order; Esc ends." : "Tab order set.";
+    this.UpdateState();
   }
 
   private void SetLayoutMode(DesignLayoutMode mode) {
@@ -422,6 +445,7 @@ internal sealed partial class DesignerWindow {
     layout.Groups.AddRange(
         this.Group("Snap", RibbonItemSize.Small, "snap.lines", "snap.grid", "snap.none"),
         this.Group("Snap to", RibbonItemSize.Small, "snap.baselines", "snap.spacing", "layout.gridSize"),
+        this.Group("Tab order", RibbonItemSize.Small, "taborder.auto", "taborder.after", "taborder.manual"),
         this.Group("Dock", RibbonItemSize.Small, "dock.None", "dock.Top", "dock.Bottom", "dock.Left", "dock.Right", "dock.Fill"));
 
     var code = new RibbonTab("Code");

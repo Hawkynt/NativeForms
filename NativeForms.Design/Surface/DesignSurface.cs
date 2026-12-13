@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Hawkynt.NativeForms.ComponentModel;
 
@@ -228,6 +229,13 @@ public sealed class DesignSurface {
   /// </summary>
   /// <returns>Whether the press was on the surface.</returns>
   public bool MouseDown(Point point, MouseButtons button, KeyModifiers modifiers) {
+    if (this.TabOrderMode) {
+      if (button == MouseButtons.Left && this.TabOrderTarget(point) is { } clicked)
+        this.ClickTabOrder(clicked);
+
+      return true;
+    }
+
     this.Cancel();
     _start = point;
     if (button != MouseButtons.Left) {
@@ -499,6 +507,9 @@ public sealed class DesignSurface {
         return this.Redo();
       case Keys.Delete:
         return this.DeleteSelection();
+      case Keys.Escape when this.TabOrderMode:
+        this.TabOrderMode = false;
+        return true;
       case Keys.Escape:
         if (_mode != Mode.Idle) {
           this.Cancel();
@@ -701,6 +712,85 @@ public sealed class DesignSurface {
 
     return this.Run("component.remove", new() { ["components"] = new JsonArray([.. names.Select(n => (JsonNode)n)]) }) is { Changed: true };
   }
+
+  #region Tab order
+
+  private readonly List<string> _tabOrderClicks = [];
+  private int _tabOrderSession;
+
+  /// <summary>
+  /// Whether the manual tab-order overlay is on: every component that takes part shows its nested
+  /// number, a click gives the clicked component the next number in its container (all clicks of one
+  /// overlay are one undo step), and Escape ends it.
+  /// </summary>
+  public bool TabOrderMode {
+    get;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Cancel();
+      _tabOrderClicks.Clear();
+      ++_tabOrderSession;
+      this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+    }
+  }
+
+  /// <summary>The components clicked since the overlay opened, oldest first.</summary>
+  public IReadOnlyList<string> TabOrderClicks => _tabOrderClicks;
+
+  /// <summary>Numbers every component of the form in reading order (<see cref="DesignTabOrder.Automatic"/>): one undo step.</summary>
+  /// <returns>Whether any TabIndex changed.</returns>
+  public bool AutoTabOrder() => this.ApplyTabOrder("Tab order", DesignTabOrder.Automatic(this.Scene));
+
+  /// <summary>Keeps the order up to a component and numbers what follows it in reading order (<see cref="DesignTabOrder.AutomaticAfter"/>): one undo step.</summary>
+  /// <returns>Whether any TabIndex changed.</returns>
+  public bool AutoTabOrderAfter(string name) {
+    ArgumentNullException.ThrowIfNull(name);
+    return this.ApplyTabOrder("Tab order after " + name, DesignTabOrder.AutomaticAfter(this.Scene, name));
+  }
+
+  /// <summary>A click in the tab-order overlay: the component gets the next number in its container.</summary>
+  /// <returns>Whether it takes part in the tab order.</returns>
+  public bool ClickTabOrder(string name) {
+    ArgumentNullException.ThrowIfNull(name);
+    if (!DesignTabOrder.TakesPart(this.Scene, name))
+      return false;
+
+    _tabOrderClicks.Remove(name);
+    _tabOrderClicks.Add(name);
+    var container = this.Scene.ParentOf(name) ?? DesignDocument.RootName;
+    this.ApplyTabOrder("Tab order", DesignTabOrder.Clicked(this.Scene, _tabOrderClicks, container), "taborder:" + _tabOrderSession.ToString(CultureInfo.InvariantCulture));
+    this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+    return true;
+  }
+
+  private bool ApplyTabOrder(string description, IReadOnlyDictionary<string, int> plan) => this.ApplyTabOrder(description, plan, null);
+
+  private bool ApplyTabOrder(string description, IReadOnlyDictionary<string, int> plan, string? mergeKey) {
+    var changes = plan.Where(p => this.Scene.Find(p.Key) is { } control && control.TabIndex != p.Value).ToList();
+    if (changes.Count == 0)
+      return false;
+
+    var done = this.History.Execute(description, d => {
+      foreach (var (name, index) in changes)
+        d.SetProperty(name, "TabIndex", DesignValue.Int(index));
+    }, mergeKey);
+    this.LastError = null;
+    return done;
+  }
+
+  /// <summary>The innermost component at a point that takes part in the tab order.</summary>
+  private string? TabOrderTarget(Point point) {
+    for (var name = this.Scene.HitTest(point); name is not null && name != DesignDocument.RootName; name = this.Scene.ParentOf(name))
+      if (DesignTabOrder.TakesPart(this.Scene, name))
+        return name;
+
+    return null;
+  }
+
+  #endregion
 
   /// <summary>Reverts the last command.</summary>
   /// <returns>Whether there was one.</returns>

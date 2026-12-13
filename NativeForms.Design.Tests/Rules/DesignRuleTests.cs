@@ -111,7 +111,8 @@ public sealed class DesignRuleTests {
     var before = rules.CheckCount;
     Run(session, "property.set", """{ "component": "button1", "property": "Text", "value": "Save" }""");
 
-    Assert.That(rules.CheckCount - before, Is.EqualTo(1), "only NFD1001 (Text) looks at button1");
+    var components = session.History.Document.Components.Count;
+    Assert.That(rules.CheckCount - before, Is.EqualTo(1 + components + 1), "NFD1001 (Text) looks at button1, NFD1002 (access keys) at every component and the form; no layout rule runs");
   }
 
   [Test]

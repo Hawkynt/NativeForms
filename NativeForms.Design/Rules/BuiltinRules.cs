@@ -9,6 +9,7 @@ namespace Hawkynt.NativeForms.Design;
 internal static class BuiltinRules {
   public static IReadOnlyList<DesignRule> Create() => [
     new ImageWithoutAccessibleName(),
+    new DuplicateAccessKey(),
     new OutsideContainer(),
     new ZeroSize(),
     new FastTimer(),
@@ -69,6 +70,96 @@ internal static class BuiltinRules {
           ["property"] = "AccessibleName",
           ["value"] = name,
         }));
+    }
+  }
+
+  /// <summary>The access key of a text: the character after a single <c>&amp;</c> (<c>&amp;&amp;</c> is a literal ampersand), upper-cased; <see langword="null"/> without one.</summary>
+  internal static char? AccessKey(string? text) {
+    if (text is null)
+      return null;
+
+    for (var i = 0; i < text.Length - 1; ++i)
+      if (text[i] == '&') {
+        if (text[i + 1] == '&') {
+          ++i;
+          continue;
+        }
+
+        return char.ToUpperInvariant(text[i + 1]);
+      }
+
+    return null;
+  }
+
+  /// <summary>A text with its access key moved to the first letter or digit that is not taken, or <see langword="null"/> when every one is.</summary>
+  internal static string? WithFreeAccessKey(string text, IReadOnlySet<char> taken) {
+    // The text without its access-key marker, and where each of its characters came from.
+    var plain = new StringBuilder();
+    for (var i = 0; i < text.Length; ++i) {
+      if (text[i] == '&') {
+        if (i + 1 < text.Length && text[i + 1] == '&') {
+          plain.Append("&&");
+          ++i;
+        }
+
+        continue;
+      }
+
+      plain.Append(text[i]);
+    }
+
+    var s = plain.ToString();
+    for (var i = 0; i < s.Length; ++i) {
+      if (s[i] == '&') {
+        ++i;
+        continue;
+      }
+
+      if (char.IsLetterOrDigit(s[i]) && !taken.Contains(char.ToUpperInvariant(s[i])))
+        return s[..i] + "&" + s[i..];
+    }
+
+    return null;
+  }
+
+  /// <summary>
+  /// NFD1002: two controls of a form share an access key (<c>&amp;Save</c> and <c>&amp;Search</c>), so Alt+S
+  /// reaches only one of them. A label's key counts too: it moves the focus to the control after it.
+  /// Every control after the first that uses the key is reported, with a free letter of its text.
+  /// </summary>
+  private sealed class DuplicateAccessKey() : DesignRule("NFD1002", "Access key used twice", "Accessibility", DesignRuleSeverity.Warning) {
+    private static readonly HashSet<string> _Properties = Set("Text");
+
+    public override IReadOnlySet<string> Properties => _Properties;
+
+    public override bool WatchesForm => true;
+
+    public override IEnumerable<DesignFinding> Check(DesignComponent component, DesignRuleContext context) {
+      if (component.Name == DesignDocument.RootName || context.ControlOf(component.Name) is not { } control || AccessKey(control.Text) is not { } key)
+        yield break;
+
+      var keys = context.Document.Components
+        .Where(c => c.Name != DesignDocument.RootName)
+        .Select(c => (c.Name, Key: context.ControlOf(c.Name) is { } other ? AccessKey(other.Text) : null))
+        .Where(c => c.Key is not null)
+        .ToList();
+      var first = keys.First(k => k.Key == key).Name;
+      if (first == component.Name)
+        yield break;
+
+      var taken = keys.Where(k => k.Name != component.Name).Select(k => k.Key!.Value).ToHashSet();
+      var label = $"Alt+{key}";
+      List<DesignFix> fixes = [];
+      if (WithFreeAccessKey(control.Text, taken) is { } fixedText)
+        fixes.Add(new($"Set Text to \"{fixedText}\" (Alt+{AccessKey(fixedText)})", "property.set", new() {
+          ["component"] = component.Name,
+          ["property"] = "Text",
+          ["value"] = fixedText,
+        }));
+
+      yield return this.Finding(component, "Text",
+        $"{component.Name} (\"{control.Text}\") and {first} both use {label}; only one of them gets it." + (fixes.Count > 0 ? $" Free: Alt+{AccessKey(((string)fixes[0].Arguments["value"]!))}." : " Every letter of its text is taken."),
+        [.. fixes]);
     }
   }
 

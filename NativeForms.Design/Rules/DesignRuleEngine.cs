@@ -131,6 +131,9 @@ public sealed class DesignRuleEngine : IDisposable {
         foreach (var name in removed)
           AddRelatives(name);
 
+      if (rule.WatchesForm && (targets.Count > 0 || removed.Count > 0))
+        targets.UnionWith(components.Keys);
+
       foreach (var name in targets)
         if (components.TryGetValue(name, out var component))
           this.Run(rule, component, context);

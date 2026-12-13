@@ -2356,8 +2356,15 @@ constructors work. The details are in [`designer.md`](designer.md).
       form previewed in the theme live; File > Open opens a theme; closing a changed one asks.
 - [x] `Panel` with `AutoScroll` places its child peers again when it is resized, so children realized
       while the panel was still 0×0 show up (#275).
+- [x] Tab order (#267): Layout > Tab order: Automatic numbers `TabIndex` in reading order (rows by
+      vertical overlap, right to left on a right-to-left container, containers as units with their own
+      order), After selection keeps the order up to the selected control, and Set by clicking shows
+      nested-number badges (`2.1`) and puts each clicked control next, the whole session one undo step,
+      Esc ending it.
+- [x] Rule `NFD1002`: two controls with one access key, with a fix that moves the later one to a free
+      letter; rules can ask to be re-checked on any change in the form (`WatchesForm`) (#267).
 - [x] Shell from the toolkit's own controls (#202): a `Ribbon` (Home: Edit, Align, Size; Insert: the
-      toolbox categories as button groups of at most 15; Layout: snap mode, Dock; Code: default handler;
+      toolbox categories as button groups of at most 15; Layout: snap mode, Tab order, Dock; Code: default handler;
       View: panes, Reset layout, theme, accent, form preview; Tools: serve over MCP, copy the MCP token;
       a contextual tab named after the selected
       control's type), the Quick Access Toolbar (Save, Undo, Redo) and a `Backstage` (New, Open, Save,

@@ -84,7 +84,7 @@ show it with the same text, icon, state and shortcut, and its tooltip names the 
 |---|---|
 | Home | Edit (Undo, Redo, Delete), Align (lefts, centers, rights, tops, middles, bottoms on the primary selection), Size (same width, height, size) |
 | Insert | The toolbox's categories, a button per control; a category of more than 15 controls splits into alphabetical groups (`Controls A–D`), which fold into drop-down buttons when the window is too narrow for them |
-| Layout | Snap (snap lines, snap to grid, none), Snap to (baselines, spacing, grid size), Dock (none, top, bottom, left, right, fill) |
+| Layout | Snap (snap lines, snap to grid, none), Snap to (baselines, spacing, grid size), Tab order (automatic, after selection, set by clicking), Dock (none, top, bottom, left, right, fill) |
 | Code | View (Code F7, Design Shift+F7), Files (the designer file, reopen closed Ctrl+Shift+T), the selected component's default event handler |
 | View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview, Form theme (New theme, Edit theme) |
 | Tools | MCP: [serve the open form over MCP](#the-mcp-server), copy the token |
@@ -673,6 +673,28 @@ mode a move also lines up text baselines (`SnapBaselines`) and edges snap to the
 `HorizontalGuides`. The snap lines draw in their kind's colour: edges and spacing blue, baselines
 magenta, guides teal. A property that
 opaque code writes cannot be changed. The edit is then refused, and `LastError` says why.
+
+### Tab order
+
+`DesignTabOrder` decides which components take part (tab stops, labels, whose access key moves the
+focus to the control after them, and containers holding any of these) and in what order. The surface
+writes the order as `TabIndex`, one undo step per pass:
+
+| Command | Effect |
+|---|---|
+| `AutoTabOrder()` (Layout > Automatic) | Numbers every container in reading order: rows by vertical overlap (half the smaller height), then left to right, or right to left where `RightToLeft` is `Yes`, inherited from the parents. A container is one stop, and its contents are numbered from 0. |
+| `AutoTabOrderAfter(name)` (Layout > After selection) | Keeps the order of the selected control's siblings up to and including it, and numbers the rest after it in reading order. |
+| `TabOrderMode` (Layout > Set by clicking) | Badges show each component's nested number (`4.1`: the second stop in the container whose `TabIndex` is 4). Each click puts the clicked control next in its container: the clicked ones first, in click order, then the others as they were. Clicks of one session are one undo step. Esc or the ribbon button ends it. Clicks don't select. |
+
+On GTK a click on a native button or text box does not reach the designer (selection works the same
+way), so click its badge instead.
+
+The rule `NFD1002` reports two controls with the same access key, with a fix that moves the later one to a free
+letter ([rules](designer-rules.md#nfd1002-access-key-used-twice)).
+
+![Tab order on GTK: Automatic numbered the form, then Save, the name box and the City label were clicked in that order](screenshots/designer-taborder-gtk.png)
+
+Not yet: the order does not set `TabStop`, and there is no command-layer (MCP) command for it.
 
 ## Property grid, events and outline
 
