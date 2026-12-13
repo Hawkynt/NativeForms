@@ -13,6 +13,13 @@ namespace Hawkynt.NativeForms.Design;
 /// Surface coordinates have their origin at the root's top-left corner. A type the catalog does not
 /// know is shown as a <see cref="DesignPlaceholder"/> box. Components without a parent (timers, tool
 /// tips, context menus) are not shown on the form; they are listed in <see cref="Tray"/>.
+/// <para>
+/// A user control with a designer file (<see cref="DesignUserControls"/>) shows its own design: its
+/// <c>InitializeComponent</c> is replayed inside it, recursively up to <see cref="MaxNesting"/> levels.
+/// Its inner controls are part of it, not components of this document: a click selects the user control,
+/// and nothing can be dropped into it. One that contains itself, directly or through others, is a
+/// placeholder saying so.
+/// </para>
 /// </remarks>
 public sealed class DesignScene {
   /// <summary>The form's size when the document does not state one (the Windows Forms default client size).</summary>
@@ -21,6 +28,12 @@ public sealed class DesignScene {
   private readonly Dictionary<string, Control> _controls = [];
   private readonly Dictionary<Control, string> _names = new(ReferenceEqualityComparer.Instance);
   private readonly List<DesignComponent> _tray = [];
+  private readonly HashSet<string> _userControls = new(StringComparer.Ordinal);
+  private readonly List<string> _nesting = [];
+  private DesignUserControls? _designs;
+
+  /// <summary>How deep user controls are replayed inside each other before the next one shows as a placeholder.</summary>
+  public const int MaxNesting = 8;
 
   private DesignScene(Panel root) => this.Root = root;
 
@@ -36,11 +49,14 @@ public sealed class DesignScene {
   /// <summary>Builds the scene of a document.</summary>
   /// <param name="document">The document to show.</param>
   /// <param name="catalog">Creates the controls and sets their properties.</param>
-  public static DesignScene Build(DesignDocument document, DesignerCatalog catalog) {
+  /// <param name="userControls">The designs of the project's user controls, shown inside them; <see langword="null"/> shows them empty.</param>
+  public static DesignScene Build(DesignDocument document, DesignerCatalog catalog, DesignUserControls? userControls = null) {
     ArgumentNullException.ThrowIfNull(document);
     ArgumentNullException.ThrowIfNull(catalog);
 
-    var scene = new DesignScene(new DesignRootPanel { Size = DefaultRootSize });
+    var scene = new DesignScene(new DesignRootPanel { Size = DefaultRootSize }) { _designs = userControls };
+    // A user control being designed must not show itself inside.
+    scene._nesting.Add(DesignUserControls.FullName(document));
     scene._controls[DesignDocument.RootName] = scene.Root;
     scene._names[scene.Root] = DesignDocument.RootName;
     scene.ApplyRoot(document.RootComponent, catalog);
@@ -64,9 +80,12 @@ public sealed class DesignScene {
   /// <summary>Whether a component is shown on the form.</summary>
   public bool Contains(string name) => _controls.ContainsKey(name);
 
-  /// <summary>Whether a component accepts dropped controls: the form, panels (tab pages, flow and table panels) and group boxes.</summary>
+  /// <summary>Whether a component accepts dropped controls: the form, panels (tab pages, flow and table panels) and group boxes; not a user control showing its own design.</summary>
   public bool IsContainer(string name)
-    => name == DesignDocument.RootName || _controls.GetValueOrDefault(name) is Panel or GroupBox;
+    => name == DesignDocument.RootName || (!_userControls.Contains(name) && _controls.GetValueOrDefault(name) is Panel or GroupBox);
+
+  /// <summary>Whether a component is a user control shown with its own design inside.</summary>
+  public bool IsUserControl(string name) => _userControls.Contains(name);
 
   /// <summary>The containing component of a shown one, or <see langword="null"/> for the root.</summary>
   public string? ParentOf(string name) {
@@ -181,33 +200,72 @@ public sealed class DesignScene {
       this.Root.Size = s;
   }
 
-  private Control BuildControl(DesignComponent component, DesignerCatalog catalog) {
+  private Control BuildControl(DesignComponent component, DesignerCatalog catalog, bool own = true) {
     var type = Resolve(catalog, component.TypeName);
-    Control control = type?.CreateInstance() as Control ?? new DesignPlaceholder(component.TypeName);
-    _controls[component.Name] = control;
-    _names[control] = component.Name;
+    var design = type is null ? null : _designs?.Find(type.FullName);
+    Control control = design is null ? type?.CreateInstance() as Control ?? new DesignPlaceholder(component.TypeName)
+      : _nesting.Contains(type!.FullName, StringComparer.Ordinal) ? new DesignPlaceholder(component.TypeName, "contains itself")
+      : _nesting.Count > MaxNesting ? new DesignPlaceholder(component.TypeName, $"nested more than {MaxNesting} deep")
+      : type.CreateInstance() as Control ?? new DesignPlaceholder(component.TypeName);
+    if (own) {
+      _controls[component.Name] = control;
+      _names[control] = component.Name;
+    }
+
+    // A user control's own design first, at its own size, so the size the form gives it anchors its controls.
+    if (design is not null && control is not DesignPlaceholder) {
+      if (own)
+        _userControls.Add(component.Name);
+      this.Replay(control, design, type!.FullName, catalog);
+    }
 
     // Own properties first, so a container has its written size before its children are laid out in it.
     if (type is not null && control is not DesignPlaceholder)
       foreach (var property in component.Properties)
-        this.Apply(control, type, property);
+        this.Apply(control, type, property, own);
     else
       foreach (var property in component.Properties)
         ApplyLayout(control, property);
 
     foreach (var child in component.Children)
-      control.Controls.Add(this.BuildControl(child, catalog));
+      control.Controls.Add(this.BuildControl(child, catalog, own));
 
     return control;
   }
 
+  /// <summary>Shows a user control's design inside it: its root's properties and its controls, which are not components of this scene.</summary>
+  private void Replay(Control control, DesignDocument design, string typeName, DesignerCatalog catalog) {
+    _nesting.Add(typeName);
+    try {
+      var userControl = Resolve(catalog, "UserControl");
+      foreach (var property in design.RootComponent.Properties)
+        switch (property.Name) {
+          case "ClientSize" or "Size" when TryConvert<System.Drawing.Size>(property.Value, out var size):
+            control.Size = size;
+            break;
+          case "ClientSize" or "Size" or "Location" or "Name" or "TabIndex" or "Dock" or "Anchor" or "Text":
+            break;
+          default:
+            if (userControl is not null)
+              this.Apply(control, userControl, property, own: false);
+            break;
+        }
+
+      foreach (var child in design.RootComponent.Children)
+        control.Controls.Add(this.BuildControl(child, catalog, own: false));
+    } finally {
+      _nesting.RemoveAt(_nesting.Count - 1);
+    }
+  }
+
   /// <summary>Sets one property on a live control; values outside the convertible subset and nested paths keep the default.
   /// <c>Visible</c> is not replayed: the designer shows hidden controls.</summary>
-  private void Apply(Control control, DesignerTypeInfo type, DesignProperty property) {
+  private void Apply(Control control, DesignerTypeInfo type, DesignProperty property, bool own = true) {
     if (property.Name == "Visible" || type.FindProperty(property.Name) is not { } info)
       return;
 
-    if (!DesignValueConverter.TryConvert(property.Value, info.PropertyType, this.Find, out var value))
+    // A user control's design names its own components, not this document's: its references keep their defaults.
+    if (!DesignValueConverter.TryConvert(property.Value, info.PropertyType, own ? this.Find : static _ => null, out var value))
       return;
 
     try {

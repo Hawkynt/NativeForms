@@ -194,7 +194,8 @@ The tab order is set in reading order or by clicking numbered badges, and duplic
 A vision simulation shows it as seen with a colour-vision deficiency, blurred vision or reduced contrast.
 New and Save As write and rename both halves of a form. A form changed on disk while it has
 unsaved edits is merged three ways, and conflicting lines are named before anything is lost. Opened
-inside a project, the toolbox also lists that project's own controls, read from source with Roslyn.
+inside a project, the toolbox also lists that project's own controls, read from source with Roslyn,
+and its user controls show their own design on other forms.
 Every edit is a named command with a JSON schema, a diff preview and one undo step. The same commands
 drive a windowless `DesignSession` for scripts and tool servers, including `form.render` to a PNG
 ([`docs/designer.md`](docs/designer.md#the-command-layer)). Designer rules check accessibility,

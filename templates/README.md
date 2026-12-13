@@ -17,8 +17,8 @@ dotnet new install Hawkynt.NativeForms.Templates
 
 - `nativeforms-form` creates `MyForm.cs` for your code and `MyForm.Designer.cs` for the designer.
 - `--generic T` makes the form generic, `--no-default-ctor` gives it a private constructor and a
-  `static Create()` factory, and `--namespace` sets the namespace (default: the project's
-  `RootNamespace`).
+  `static Create()` factory, `--base UserControl` makes a user control instead of a form, and
+  `--namespace` sets the namespace (default: the project's `RootNamespace`).
 - Every shape compiles against [NativeForms](https://www.nuget.org/packages/Hawkynt.NativeForms/) and
   opens in the [NativeForms Designer](https://www.nuget.org/packages/Hawkynt.NativeForms.Designer/).
 
@@ -27,6 +27,7 @@ dotnet new install Hawkynt.NativeForms.Templates
 ```bash
 dotnet new nativeforms-form -n MainForm
 dotnet new nativeforms-form -n Picker --generic T
+dotnet new nativeforms-form -n AddressBox --base UserControl
 nativeforms-designer MainForm.cs
 ```
 

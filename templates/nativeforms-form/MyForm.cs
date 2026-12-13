@@ -2,8 +2,12 @@ using Hawkynt.NativeForms;
 
 namespace Company.Namespace;
 
-#if (isGeneric)
+#if (isGeneric && isUserControl)
+public partial class MyForm<TParameter> : UserControl
+#elseif (isGeneric)
 public partial class MyForm<TParameter> : Form
+#elseif (isUserControl)
+public partial class MyForm : UserControl
 #else
 public partial class MyForm : Form
 #endif

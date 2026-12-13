@@ -28,7 +28,8 @@ internal sealed partial class DesignerWindow : Form {
   private readonly Panel _toolboxHost = new() { Dock = DockStyle.Fill };
   private readonly DesignerCatalog _baseCatalog;
   private readonly bool _loadProjectCatalogs;
-  private readonly Dictionary<string, DesignerCatalog> _projectCatalogs = new(StringComparer.Ordinal);
+  private readonly Dictionary<string, (DesignerCatalog Catalog, DesignUserControls? UserControls)> _projectCatalogs = new(StringComparer.Ordinal);
+  private DesignUserControls? _userControls;
   private readonly ToolStripStatusLabel _status = new() { Spring = true };
   private readonly ToolStripStatusLabel _selectionInfo = new();
   private readonly ToolStripStatusLabel _findings = new();
@@ -80,7 +81,10 @@ internal sealed partial class DesignerWindow : Form {
     this.RestoreLayout();
     this.Resize += (_, _) => this.FitRibbonToWidth();
 
-    _watch.Tick += (_, _) => this.CheckExternalChanges();
+    _watch.Tick += (_, _) => {
+      this.CheckExternalChanges();
+      this.CheckUserControlChanges();
+    };
     this.Load += (_, _) => {
       _watch.Start();
       this.ApplyAppearance();
@@ -320,6 +324,10 @@ internal sealed partial class DesignerWindow : Form {
       return false;
     }
 
+    // A new user control joins the project's toolbox: read the project again.
+    if (paths.Project is { } created)
+      _projectCatalogs.Remove(created);
+
     try {
       this.Show(DesignerSession.Open(paths));
     } catch (DesignerException e) {
@@ -438,6 +446,16 @@ internal sealed partial class DesignerWindow : Form {
     }
   }
 
+  /// <summary>Shows the form again when the designer file of a user control on it changed on disk.</summary>
+  /// <returns>Whether the form was shown again.</returns>
+  public bool CheckUserControlChanges() {
+    if (this.Surface?.RefreshUserControls() != true)
+      return false;
+
+    _status.Text = "A user control on the form changed; it shows its new design";
+    return true;
+  }
+
   /// <summary>Adds a toolbox type to the selected container (or the form), near its top-left corner.</summary>
   /// <returns>The new component's name, or <see langword="null"/>.</returns>
   public string? AddFromToolbox(string typeName) {
@@ -462,6 +480,7 @@ internal sealed partial class DesignerWindow : Form {
 
     var settings = this.Appearance.Settings;
     var surface = new DesignSurface(session.History, this.Catalog) {
+      UserControls = _userControls,
       LayoutMode = _layoutMode,
       GridSize = new(settings.GridSize, settings.GridSize),
       SnapBaselines = _snapBaselines,
@@ -568,20 +587,22 @@ internal sealed partial class DesignerWindow : Form {
   private string UseCatalogOf(string? project) {
     var catalog = _baseCatalog;
     var note = "";
+    _userControls = null;
     if (_loadProjectCatalogs && project is not null) {
       if (!_projectCatalogs.TryGetValue(project, out var combined)) {
         try {
-          var own = ProjectCatalog.Load(project, _baseCatalog);
-          combined = own.Types.Count == 0 ? _baseCatalog : DesignerCatalog.Combine(_baseCatalog, own);
+          var own = ProjectCatalog.Read(project, _baseCatalog);
+          combined = (own.Catalog.Types.Count == 0 ? _baseCatalog : DesignerCatalog.Combine(_baseCatalog, own.Catalog),
+            own.UserControlFiles.Count == 0 ? null : new DesignUserControls(own.UserControlFiles));
         } catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) {
-          combined = _baseCatalog;
+          combined = (_baseCatalog, null);
           note = "; its controls could not be loaded: " + e.Message;
         }
 
         _projectCatalogs[project] = combined;
       }
 
-      catalog = combined;
+      (catalog, _userControls) = combined;
       var extra = catalog.Types.Count - _baseCatalog.Types.Count;
       if (extra > 0)
         note = $"; {extra} control{(extra == 1 ? "" : "s")} of the project in the toolbox";

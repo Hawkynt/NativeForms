@@ -19,7 +19,9 @@ namespace Hawkynt.NativeForms.Design;
 /// Listed, as the generator does it (<see cref="GenerateDesignerCatalogAttribute"/>): every public,
 /// non-abstract, non-generic, non-obsolete <c>Control</c> or <c>Component</c> outside the toolkit with a
 /// public parameterless constructor. <c>[DesignerBrowsable(false)]</c> keeps a type out of the toolbox,
-/// <c>[DesignerCategory]</c> names its toolbox group; without one the group is the assembly's name.
+/// <c>[DesignerCategory]</c> names its toolbox group; without one the group is the assembly's name, or
+/// <c>Project</c> for a user control with a <c>.Designer.cs</c>: <see cref="Read"/> also returns those files,
+/// so a <see cref="DesignScene"/> shows such a user control with its own design.
 /// </para>
 /// <para>
 /// The type's own browsable properties (public getter and setter) and events come first, then those of
@@ -35,7 +37,11 @@ namespace Hawkynt.NativeForms.Design;
 /// </code>
 /// </example>
 public static class ProjectCatalog {
+  /// <summary>The toolbox group of a project's user controls that have a designer file.</summary>
+  public const string UserControlCategory = "Project";
+
   private const string ToolkitAssembly = "Hawkynt.NativeForms";
+  private const string UserControlType = "Hawkynt.NativeForms.UserControl";
   private const string ControlType = "Hawkynt.NativeForms.Control";
   private const string ComponentType = "Hawkynt.NativeForms.ComponentModel.Component";
   private const string BrowsableAttribute = "Hawkynt.NativeForms.ComponentModel.DesignerBrowsableAttribute";
@@ -50,7 +56,16 @@ public static class ProjectCatalog {
   /// <param name="references">Assemblies to compile against besides the platform's and the toolkit's (a test passes a library here); <see langword="null"/> for none.</param>
   /// <returns>The catalog; empty when the project has no such types.</returns>
   /// <exception cref="FileNotFoundException">The project does not exist.</exception>
-  public static DesignerCatalog Load(string projectPath, DesignerCatalog? toolkit = null, IEnumerable<string>? references = null) {
+  public static DesignerCatalog Load(string projectPath, DesignerCatalog? toolkit = null, IEnumerable<string>? references = null)
+    => Read(projectPath, toolkit, references).Catalog;
+
+  /// <summary>Reads the catalog of a project and the designer files of its user controls.</summary>
+  /// <param name="projectPath">The <c>.csproj</c>.</param>
+  /// <param name="toolkit">The toolkit's catalog the types are replayed onto; <see langword="null"/> means <see cref="ToolkitCatalog.Catalog"/>.</param>
+  /// <param name="references">Assemblies to compile against besides the platform's and the toolkit's; <see langword="null"/> for none.</param>
+  /// <returns>The catalog, and the <c>.Designer.cs</c> of each listed user control by its full type name (for <see cref="DesignUserControls"/>).</returns>
+  /// <exception cref="FileNotFoundException">The project does not exist.</exception>
+  public static ProjectCatalogContents Read(string projectPath, DesignerCatalog? toolkit = null, IEnumerable<string>? references = null) {
     ArgumentException.ThrowIfNullOrEmpty(projectPath);
     var full = Path.GetFullPath(projectPath);
     if (!File.Exists(full))
@@ -68,7 +83,7 @@ public static class ProjectCatalog {
       if (main.GetAssemblyOrModuleSymbol(reference) is IAssemblySymbol assembly && builder.IsLibrary(assembly))
         builder.AddAssembly(assembly);
 
-    return builder.Build();
+    return new(builder.Build(), builder.UserControlFiles);
   }
 
   /// <summary>The sources of a project: every <c>.cs</c> below its folder, skipping <c>bin</c>, <c>obj</c> and folders of other projects.</summary>
@@ -300,6 +315,10 @@ public static class ProjectCatalog {
     private readonly Dictionary<string, Type> _knownHandlers = toolkit.Types.SelectMany(t => t.Events).Select(e => e.HandlerType)
       .Where(t => t.FullName is not null).DistinctBy(t => t.FullName).ToDictionary(t => t.FullName!, t => t);
     private readonly HashSet<IAssemblySymbol> _seen = new(SymbolEqualityComparer.Default);
+    private readonly Dictionary<string, string> _userControlFiles = new(StringComparer.Ordinal);
+
+    /// <summary>The <c>.Designer.cs</c> of each listed user control, by full type name.</summary>
+    public IReadOnlyDictionary<string, string> UserControlFiles => _userControlFiles;
 
     /// <summary>Whether a referenced assembly is a library that can hold controls: it references the toolkit and is not the toolkit.</summary>
     public bool IsLibrary(IAssemblySymbol assembly)
@@ -396,7 +415,14 @@ public static class ProjectCatalog {
       }
 
       var browsable = BoolArgument(type, BrowsableAttribute) ?? true;
-      var category = StringArgument(type, CategoryAttribute) ?? assembly.Name;
+      // A user control designed in a .Designer.cs part shows its design on other forms, and has its own group.
+      var designerFile = isControl && DerivesFrom(type, UserControlType)
+        ? type.DeclaringSyntaxReferences.Select(r => r.SyntaxTree.FilePath).FirstOrDefault(p => p.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase))
+        : null;
+      if (designerFile is not null)
+        _userControlFiles[FullName(type)] = designerFile;
+
+      var category = StringArgument(type, CategoryAttribute) ?? (designerFile is not null ? UserControlCategory : assembly.Name);
       var own = this.OwnProperties(type, toolkitBase);
       var ownEvents = this.OwnEvents(type, toolkitBase);
       return new(
@@ -604,3 +630,8 @@ public static class ProjectCatalog {
     }
   }
 }
+
+/// <summary>What <see cref="ProjectCatalog.Read"/> found in a project.</summary>
+/// <param name="Catalog">The project's controls and components.</param>
+/// <param name="UserControlFiles">The <c>.Designer.cs</c> of each user control in <paramref name="Catalog"/> that has one, by full type name.</param>
+public sealed record ProjectCatalogContents(DesignerCatalog Catalog, IReadOnlyDictionary<string, string> UserControlFiles);

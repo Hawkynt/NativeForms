@@ -44,6 +44,8 @@ and macOS.
   are merged as one undo step, and only lines both changed differently make it ask.
 - The project's own controls join the toolbox, read from its source with Roslyn: nothing is built or
   loaded.
+- User controls: designed like forms, listed in the toolbox group Project, and shown on other forms
+  with their own design, which follows their file when it changes.
 - New and Save As (which renames the type in both files).
 - `--smoke` drives one create, render, add, save and reopen round trip and exits non-zero on failure.
 - An MCP server: `nativeforms-designer mcp <MyForm.cs>` serves the form to MCP clients over stdio, or with
@@ -84,8 +86,9 @@ Every public and protected member of all 2 types, generated from the built assem
 
 ## ⚠️ Limitations
 
-- Your own controls are drawn as their nearest toolkit base (a `Gauge : Panel` as a `Panel`). Their own
-  properties are edited and written, but do not change the picture.
+- Your own controls are drawn as their nearest toolkit base (a `Gauge : Panel` as a `Panel`); a user
+  control with a `.Designer.cs` shows its design. Their own properties are edited and written, but do
+  not change the picture.
 - When an edit on disk and yours change the same lines, you choose between reloading and keeping yours.
 
 ## ❤️ Support
