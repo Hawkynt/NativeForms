@@ -29,6 +29,9 @@ internal sealed class DesignerAppearance(DesignerSettings settings, Func<ITheme>
   /// <summary>Whether the desktop runs high contrast, which turns the designer's own themes off.</summary>
   public bool IsHighContrast => _desktop().IsHighContrast;
 
+  /// <summary>The desktop's theme, as the backend reports it now.</summary>
+  public ITheme DesktopTheme => _desktop();
+
   /// <summary>Sets <see cref="Application.Theme"/> from the settings: following the desktop for System, else the chosen theme; the desktop's own on high contrast.</summary>
   public void Apply() {
     var desktop = _desktop();

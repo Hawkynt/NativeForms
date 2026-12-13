@@ -44,6 +44,12 @@ internal interface IDesignerPrompts {
   /// <returns>The chosen file, or <see langword="null"/> when cancelled.</returns>
   string? AskSaveAsFile(string current);
 
+  /// <summary>Asks where to save a new theme resource.</summary>
+  /// <param name="folder">The folder to start in: the project's.</param>
+  /// <param name="fileName">The suggested file name.</param>
+  /// <returns>The path, or <see langword="null"/> when cancelled.</returns>
+  string? AskSaveThemeFile(string folder, string fileName) => null;
+
   /// <summary>Tells the user something went wrong.</summary>
   void ShowError(string message);
 }
@@ -86,10 +92,21 @@ internal sealed class DialogPrompts : IDesignerPrompts {
   }
 
   /// <inheritdoc/>
+  public string? AskSaveThemeFile(string folder, string fileName) {
+    var dialog = new SaveFileDialog {
+      Title = "Save the theme as",
+      Filter = "NativeForms themes (*.nftheme)|*.nftheme|All files (*.*)|*.*",
+      FileName = fileName,
+      InitialDirectory = folder,
+    };
+    return dialog.ShowDialog() == DialogResult.OK ? dialog.FileName : null;
+  }
+
+  /// <inheritdoc/>
   public string? AskOpenFile() {
     var dialog = new OpenFileDialog {
-      Title = "Open a form or resource file",
-      Filter = "C# forms (*.cs)|*.cs|Resource files (*.resx)|*.resx|All files (*.*)|*.*",
+      Title = "Open a form, resource file or theme",
+      Filter = "C# forms (*.cs)|*.cs|Resource files (*.resx)|*.resx|Themes (*.nftheme)|*.nftheme|All files (*.*)|*.*",
     };
     return dialog.ShowDialog() == DialogResult.OK ? dialog.FileName : null;
   }

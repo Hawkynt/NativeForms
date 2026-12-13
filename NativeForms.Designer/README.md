@@ -28,6 +28,8 @@ and macOS.
 - A code view (F7 / Shift+F7): `MyForm.cs` and, read-only until you choose to edit it,
   `MyForm.Designer.cs` as editor tabs that share one undo history with the surface. A designer file
   that does not parse keeps the last good design and blocks saving until fixed.
+- A form preview in system, light, dark, high contrast or any of the project's `*.nftheme` themes, and
+  a theme editor with contrast warnings and a live sample board of every control.
 - `MyForm.Designer.cs` is the single source of truth. The designer never compiles or instantiates your
   type, so generic forms and forms with private or parametrized constructors open too.
 - A save changes only what you changed: the rest of the file, its line endings and its byte-order mark

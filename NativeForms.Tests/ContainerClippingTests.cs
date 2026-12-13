@@ -135,6 +135,23 @@ internal sealed class ContainerClippingTests {
         "no child peer may reach past the panel's viewport: " + string.Join(" | ", overhang));
   }
 
+  /// <summary>
+  /// A panel realized while still 0×0 (docked into a pane that is laid out later) trims every child
+  /// peer to nothing; growing must place them again, or a child whose own bounds never change (one
+  /// column of a flow panel) stays invisible.
+  /// </summary>
+  [Test]
+  public void Growing_an_autoscroll_panel_gives_the_child_peers_their_size_back() {
+    var panel = new Panel { Bounds = new(0, 0, 0, 0), AutoScroll = true };
+    panel.Controls.Add(new Button { Bounds = new(4, 4, 80, 30) });
+    var canvas = Realize(panel, out _);
+    var peer = canvas.Children.OfType<HeadlessPeer>().Single();
+    Assert.That(peer.Bounds.Size, Is.EqualTo(Size.Empty), "trimmed to the empty viewport");
+
+    panel.Size = new(200, 100);
+    Assert.That(peer.Bounds, Is.EqualTo(new Rectangle(4, 4, 80, 30)));
+  }
+
   [Test]
   public void An_autoscroll_panels_own_paint_stays_inside_the_client_rectangle_while_scrolled() {
     var panel = new Panel { Bounds = new(0, 0, 100, 60), AutoScroll = true };

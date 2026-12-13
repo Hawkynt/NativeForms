@@ -86,7 +86,7 @@ show it with the same text, icon, state and shortcut, and its tooltip names the 
 | Insert | The toolbox's categories, a button per control; a category of more than 15 controls splits into alphabetical groups (`Controls A–D`), which fold into drop-down buttons when the window is too narrow for them |
 | Layout | Snap (snap lines, snap to grid, none), Snap to (baselines, spacing, grid size), Dock (none, top, bottom, left, right, fill) |
 | Code | View (Code F7, Design Shift+F7), Files (the designer file, reopen closed Ctrl+Shift+T), the selected component's default event handler |
-| View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview |
+| View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview, Form theme (New theme, Edit theme) |
 | Tools | MCP: [serve the open form over MCP](#the-mcp-server), copy the token |
 | *Type* | A contextual tab named after the selected control's type: Dock, its default handler, Delete |
 
@@ -168,6 +168,31 @@ The design surface keeps showing the form in the theme the app will run in: the 
 theme the designer chrome uses. **Form preview** switches only the form between System, the
 toolkit's Light (`DefaultTheme`) and Dark (`DarkTheme`). It does this with `Control.ThemeOverride` on
 the form, so the toolbox, the grids and the menus keep their theme.
+
+**The preview switcher** above the surface (next to the Design|Code switch) offers System, Light,
+Dark, **High contrast** (`HighContrastTheme`) and every `*.nftheme` theme resource in the project's
+folder (subfolders too, without `bin`, `obj` and hidden folders), by its name. The form renders in the
+chosen theme at once. The built-in choices are the saved **Form preview** setting; a project theme is
+picked per session.
+
+**The theme editor.** **New theme** on the View tab starts a theme from the one the form is previewed in,
+**Edit theme** opens the previewed project theme, and **File > Open** opens any `*.nftheme`. Each is a
+document tab:
+
+- a `PropertyGrid` of the entries grouped by area (Theme: name and base; Surfaces; Lines; Text; Accent;
+  Font; Metrics), colours through the grid's colour picker. Setting an entry back to its base theme's
+  value removes the override, so the file states only what differs;
+- a contrast check on every text/background pair (`ControlText` on the control, window and field
+  backgrounds, `SelectionText` on `SelectionBackground`, `HeaderText` on `HeaderBackground`). A pair
+  below 4.5:1 (WCAG 2 AA) marks both rows and fills a warning bar with the ratios;
+- a sample board: one captioned sample of every control in the toolbox, painted in the theme;
+- **Import from system** replaces the entries with the desktop's current theme; **Save** writes the
+  file (asking where for a new theme, in the project's folder).
+
+![The theme editor on GTK: the entries in a property grid, a low-contrast warning, and the sample board](screenshots/designer-theme-gtk.png)
+
+While a theme is open in the editor and previewed, each change repaints the sample board and the form
+at once. Closing a changed theme, or the window, asks whether to save it.
 
 The choices, the pane layout and the recent forms are saved in `settings.json` under the user's application-data folder
 (`NativeForms/Designer`). The environment variable `NATIVEFORMS_DESIGNER_SETTINGS` points the designer
