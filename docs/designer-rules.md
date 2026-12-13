@@ -37,6 +37,14 @@ button that shows an image and no text, has no `AccessibleName`. A screen reader
 the control's type. **Fix:** set `AccessibleName` to the component's name as words (`savePictureBox` →
 "Save picture box"). Rename the value to what the image means.
 
+## NFD1002 Access key used twice
+
+*Accessibility, warning.* Two controls of the form have the same access key (`&Save` and `&Search` both
+take Alt+S), so the key reaches only one of them. A label's key counts too: it moves the focus to the
+control after the label. Every control after the first one in the file that uses the key is reported,
+and a change to any `Text` re-checks the whole form. **Fix:** move the `&` to the first letter or digit
+of the text that no other control uses (`S&earch`, Alt+E).
+
 ## NFD2001 Control outside its container
 
 *Layout, warning.* An undocked control reaches past its container's client area (the form, a panel,

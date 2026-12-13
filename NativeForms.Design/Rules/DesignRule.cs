@@ -107,6 +107,9 @@ public abstract class DesignRule {
   /// <summary>Whether a change of a component's parent or children also re-checks it (a clipping check depends on the parent's size).</summary>
   public virtual bool WatchesRelatives => false;
 
+  /// <summary>Whether a watched change anywhere in the form re-checks every component (a conflict between any two components of the form).</summary>
+  public virtual bool WatchesForm => false;
+
   /// <summary>Whether the rule checks this component at all; by default every component and the form.</summary>
   public virtual bool AppliesTo(DesignComponent component, DesignRuleContext context) => true;
 

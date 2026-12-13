@@ -471,6 +471,14 @@ internal sealed partial class DesignerWindow : Form {
     surface.Commands.CodeStyle = CodeStyle.ForFile(session.Paths.CodeFile);
     var inspector = new DesignInspector(surface);
     surface.Selection.Changed += (_, _) => this.UpdateState();
+    var tabOrderMode = false;
+    surface.AdornersChanged += (_, _) => {
+      // Escape on the surface ends the tab-order overlay: the ribbon's check follows.
+      if (surface.TabOrderMode != tabOrderMode) {
+        tabOrderMode = surface.TabOrderMode;
+        this.UpdateState();
+      }
+    };
     surface.SceneChanged += (_, _) => this.UpdateState();
     surface.GuidesChanged += (_, _) => this.UpdateState();
     var surfaceView = new DesignSurfaceView(surface) { FormTheme = this.PreviewTheme, ShowGrid = settings.ShowGrid };

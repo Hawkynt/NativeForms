@@ -367,9 +367,23 @@ public sealed class DesignSurfaceView : Panel {
         this.PlaceView(ref used, kind, new(corner.X - BadgeSize / 2, corner.Y - BadgeSize / 2, BadgeSize, BadgeSize), description: finding.Message);
       }
 
+    if (surface.TabOrderMode)
+      foreach (var name in DesignTabOrder.All(scene)) {
+        var number = DesignTabOrder.Number(scene, name);
+        var corner = this.SurfaceToView(scene.BoundsOf(name).Location);
+        var kind = surface.TabOrderClicks.Contains(name) ? AdornerKind.TabOrderSet : AdornerKind.TabOrder;
+        this.PlaceView(ref used, kind, new(corner.X, corner.Y, TabOrderBadgeWidth(number), TabOrderBadgeHeight), number, $"{name}: tab index {number}");
+      }
+
     for (var i = used; i < _glyphs.Count; ++i)
       _glyphs[i].Visible = false;
   }
+
+  /// <summary>The height of a tab-order number badge.</summary>
+  public const int TabOrderBadgeHeight = 15;
+
+  /// <summary>The width of a tab-order number badge: room for its digits and dots.</summary>
+  public static int TabOrderBadgeWidth(string number) => 8 + (6 * number.Length);
 
   /// <summary>A small box for a distance label, beside the middle of its line.</summary>
   private static Rectangle DistanceBounds(string text, Rectangle line, bool vertical) {
@@ -545,6 +559,12 @@ public enum AdornerKind {
 
   /// <summary>A rule finding of suggestion severity on a component.</summary>
   SuggestionBadge,
+
+  /// <summary>A component's nested tab-order number in the manual overlay (<see cref="DesignSurface.TabOrderMode"/>).</summary>
+  TabOrder,
+
+  /// <summary>The tab-order number of a component clicked since the overlay opened.</summary>
+  TabOrderSet,
 }
 
 /// <summary>One adorner: a small opaque control that paints a grip, a frame edge, a snap line or the container glyph.</summary>
@@ -554,6 +574,7 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
   private static readonly Color _GuideColor = Color.FromArgb(0x00, 0xA0, 0xC8);
   private static readonly Color _ErrorColor = Color.FromArgb(0xD1, 0x34, 0x38);
   private static readonly Color _WarningColor = Color.FromArgb(0xF7, 0xB5, 0x00);
+  private static readonly Color _TabOrderColor = Color.FromArgb(0x40, 0x40, 0x48);
 
   public AdornerKind Kind { get; set; }
 
@@ -595,6 +616,11 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
         break;
       case AdornerKind.GuidePreview:
         g.FillRectangle(theme.ControlText, all);
+        break;
+      case AdornerKind.TabOrder:
+      case AdornerKind.TabOrderSet:
+        g.FillRectangle(this.Kind == AdornerKind.TabOrderSet ? theme.Accent : _TabOrderColor, all);
+        g.DrawText(this.Label ?? string.Empty, new(theme.DefaultFont.Family, 7.5f, FontStyle.Bold), Color.White, all, ContentAlignment.MiddleCenter);
         break;
       case AdornerKind.Distance:
         g.FillRectangle(_SnapLineColor, all);
