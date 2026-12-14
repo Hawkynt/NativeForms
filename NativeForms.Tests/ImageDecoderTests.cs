@@ -95,19 +95,80 @@ internal sealed class ImageDecoderTests {
       => Assert.Throws<FormatException>(() => ImageDecoder.DecodePng(new byte[64]));
 
   [Test]
-  public void Png_rejects_16_bit_channels() {
+  public void Png_rejects_a_bit_depth_its_color_type_does_not_allow() {
     var png = TestImageEncoder.EncodeRgba(4, 4, SamplePixels());
-    png[24] = 16; // the IHDR bit-depth byte
+    png[24] = 4; // the IHDR bit-depth byte: RGBA exists at 8 and 16 bits only
 
     Assert.Throws<FormatException>(() => ImageDecoder.DecodePng(png));
   }
 
   [Test]
-  public void Png_rejects_interlaced_images() {
+  public void Png_rejects_an_unknown_interlace_method() {
     var png = TestImageEncoder.EncodeRgba(4, 4, SamplePixels());
-    png[28] = 1; // the IHDR interlace byte (Adam7)
+    png[28] = 2; // the IHDR interlace byte: 0 (none) and 1 (Adam7) exist
 
     Assert.Throws<FormatException>(() => ImageDecoder.DecodePng(png));
+  }
+
+  [Test]
+  public void Png_palette_takes_its_alpha_from_tRNS_and_entries_past_the_chunk_stay_opaque() {
+    byte[] palette = [255, 0, 0, 0, 255, 0, 0, 0, 255, 9, 9, 9];
+    byte[] transparency = [0x00, 0x80]; // entries 0 and 1 only
+
+    var (_, _, argb) = ImageDecoder.DecodePng(TestImageEncoder.EncodePacked(4, 1, 8, 3, [0, 1, 2, 3], palette, transparency));
+
+    Assert.That(argb, Is.EqualTo(new[] { 0x00FF0000, unchecked((int)0x8000FF00), unchecked((int)0xFF0000FF), unchecked((int)0xFF090909) }));
+  }
+
+  [Test]
+  public void Png_palette_at_2_bits_unpacks_four_pixels_per_byte_through_tRNS() {
+    byte[] palette = [10, 10, 10, 20, 20, 20, 30, 30, 30, 40, 40, 40];
+    byte[] transparency = [0xFF, 0x00, 0x40];
+
+    var (_, _, argb) = ImageDecoder.DecodePng(TestImageEncoder.EncodePacked(5, 1, 2, 3, [0b00_01_10_11, 0b01_000000], palette, transparency));
+
+    Assert.That(argb, Is.EqualTo(new[] {
+      unchecked((int)0xFF0A0A0A), 0x00141414, 0x401E1E1E, unchecked((int)0xFF282828), 0x00141414,
+    }));
+  }
+
+  [Test]
+  public void Png_grey_colour_key_at_4_bits_is_compared_before_scaling() {
+    // 4-bit grey 0x3 (0x33 once scaled) is the key; 0xF stays opaque white.
+    var (_, _, argb) = ImageDecoder.DecodePng(TestImageEncoder.EncodePacked(2, 1, 4, 0, [0x3F], transparency: [0x00, 0x03]));
+
+    Assert.That(argb, Is.EqualTo(new[] { 0x00333333, unchecked((int)0xFFFFFFFF) }));
+  }
+
+  [Test]
+  public void Png_16_bit_colour_key_is_compared_at_full_precision() {
+    // Both pixels round to the same 8-bit colour; only the one matching the 16-bit key is transparent.
+    byte[] scanline = [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x12, 0x35, 0x56, 0x78, 0x9A, 0xBC];
+    byte[] key = [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC];
+
+    var (_, _, argb) = ImageDecoder.DecodePng(TestImageEncoder.EncodePacked(2, 1, 16, 2, scanline, transparency: key));
+
+    Assert.Multiple(() => {
+      Assert.That(argb[0], Is.EqualTo(0x0012569A));
+      Assert.That(argb[1], Is.EqualTo(unchecked((int)0xFF12569A)));
+    });
+  }
+
+  [Test]
+  public void Png_16_bit_samples_are_rounded_to_8_bits() {
+    byte[] scanline = [0x00, 0x80, 0x01, 0x7F, 0xFE, 0x7E, 0xFF, 0xFF]; // grey + alpha, two pixels
+
+    var (_, _, argb) = ImageDecoder.DecodePng(TestImageEncoder.EncodePacked(2, 1, 16, 4, scanline));
+
+    // v·255/65535 rounded: 0x0080 → 0.498 → 0, 0x017F → 1.490 → 1, 0xFE7E → 253.502 → 254, 0xFFFF → 255
+    Assert.That(argb, Is.EqualTo(new[] { 0x01000000, unchecked((int)0xFFFEFEFE) }));
+  }
+
+  [Test]
+  public void Png_tRNS_on_a_type_with_its_own_alpha_is_ignored() {
+    var (_, _, argb) = ImageDecoder.DecodePng(TestImageEncoder.EncodePacked(1, 1, 8, 4, [7, 0x80], transparency: [0, 7]));
+
+    Assert.That(argb, Is.EqualTo(new[] { unchecked((int)0x80070707) }));
   }
 
   [Test]

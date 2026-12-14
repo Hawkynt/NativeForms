@@ -1335,8 +1335,8 @@ strategy (may differ per platform; note exceptions inline).
         implemented, promise delegate tested through `objc_msgSend` on the macOS runner, not verified
         with Finder or Mail
 - [x] `ImageDecoder`: pure-managed multi-format decode into a frame model (`DecodedImage`/`ImageFrame`,
-      ARGB + per-frame delay + loop count) via a magic-byte `Decode` dispatcher — PNG (8-bit, all
-      filters, non-interlaced), BMP (OS/2 core to V5 headers; 1/4/8/16/24/32 bpp; BI_RGB,
+      ARGB + per-frame delay + loop count) via a magic-byte `Decode` dispatcher — PNG (every colour type and
+      bit depth, Adam7, all filters, `tRNS` palette alpha and colour keys; libpng-identical on PngSuite), BMP (OS/2 core to V5 headers; 1/4/8/16/24/32 bpp; BI_RGB,
       BI_BITFIELDS incl. alpha, RLE4/RLE8 (#139)), JPEG (baseline + progressive DCT, any
       sampling, restart intervals), PCX (8-bit palette / 24-bit planes),
       ICO/CUR (PNG, 32-bit, and 1/4/8/16/24-bit + AND-mask entries), animated GIF (LZW, disposal/transparency, NETSCAPE

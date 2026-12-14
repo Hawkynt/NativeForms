@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.IO.Compression;
 
 namespace Hawkynt.NativeForms.Drawing;
 
@@ -7,11 +6,9 @@ namespace Hawkynt.NativeForms.Drawing;
 /// A small pure-managed image decoder, so icons ship as ordinary <c>.png</c>/<c>.ico</c> bytes
 /// without dragging a native codec or an imaging library into the footprint (PRD §8). Deliberately a
 /// subset, honest about its edges:
-/// PNG — 8-bit-per-channel non-interlaced images in grayscale, grayscale+alpha, RGB, RGBA or
-/// palette form, all five scanline filters; the zlib stream is inflated with
-/// <see cref="DeflateStream"/> (header and Adler32 trailer skipped), and chunk CRCs are not
-/// verified — the input is the application's own embedded resource, not hostile data. <c>tRNS</c>
-/// palette transparency and 16-bit channels are not supported.
+/// PNG — every colour type at every bit depth the specification allows (1/2/4/8/16), plain or
+/// Adam7-interlaced, all five scanline filters, and <c>tRNS</c> transparency (palette alpha, or the
+/// grey/RGB colour key). See <c>ImageDecoder.Png.cs</c>.
 /// ICO/CUR — directory parsing plus per-entry decoding of embedded PNGs and classic bitmaps: 32-bit
 /// BGRA (its own alpha channel), and 1/4/8/16/24-bit entries with the 1-bit AND mask supplying
 /// transparency; a CUR is an ICO with directory type 2.
@@ -73,119 +70,6 @@ public static partial class ImageDecoder {
   /// <summary>Wraps a single decoded frame as a still <see cref="DecodedImage"/>.</summary>
   private static DecodedImage Still((int Width, int Height, int[] Argb) decoded)
       => new(decoded.Width, decoded.Height, [new ImageFrame(decoded.Argb, 0)]);
-
-  /// <summary>
-  /// Decodes a PNG (see the class summary for the supported subset) into row-major 32-bit ARGB
-  /// pixels.
-  /// </summary>
-  /// <exception cref="FormatException">The data is not a PNG or uses an unsupported feature.</exception>
-  public static (int Width, int Height, int[] Argb) DecodePng(ReadOnlySpan<byte> data) {
-    if (data.Length < PngSignature.Length + 25 || !data.StartsWith(PngSignature))
-      throw new FormatException("Not a PNG: the file signature is missing.");
-
-    // --- IHDR: always the first chunk. ---
-    var offset = PngSignature.Length;
-    ReadChunkHeader(data, ref offset, out var headerLength, out var headerType);
-    if (headerType != 0x49484452u || headerLength != 13) // "IHDR"
-      throw new FormatException("Not a PNG: the IHDR chunk is missing or malformed.");
-
-    var width = BinaryPrimitives.ReadInt32BigEndian(data[offset..]);
-    var height = BinaryPrimitives.ReadInt32BigEndian(data[(offset + 4)..]);
-    var bitDepth = data[offset + 8];
-    var colorType = data[offset + 9];
-    var interlace = data[offset + 12];
-    offset += 13 + 4; // data + CRC
-
-    if (width <= 0 || height <= 0)
-      throw new FormatException("Not a PNG: the IHDR dimensions are invalid.");
-    if (bitDepth != 8)
-      throw new FormatException($"Unsupported PNG: bit depth {bitDepth} (only 8-bit channels are decoded).");
-    if (interlace != 0)
-      throw new FormatException("Unsupported PNG: interlaced images are not decoded.");
-
-    var channels = colorType switch {
-      0 => 1, // grayscale
-      2 => 3, // RGB
-      3 => 1, // palette index
-      4 => 2, // grayscale + alpha
-      6 => 4, // RGBA
-      _ => throw new FormatException($"Unsupported PNG: color type {colorType}."),
-    };
-
-    // --- Remaining chunks: collect the palette and the IDAT segments. ---
-    ReadOnlySpan<byte> palette = default;
-    var compressedLength = 0;
-    var scan = offset;
-    while (scan < data.Length - 4) {
-      ReadChunkHeader(data, ref scan, out var length, out var type);
-      if (scan + length + 4 > data.Length)
-        throw new FormatException("Not a PNG: a chunk overruns the file.");
-
-      switch (type) {
-        case 0x504C5445u: // "PLTE"
-          palette = data.Slice(scan, length);
-          break;
-        case 0x49444154u: // "IDAT"
-          compressedLength += length;
-          break;
-      }
-
-      scan += length + 4;
-      if (type == 0x49454E44u) // "IEND"
-        break;
-    }
-
-    if (compressedLength < 3)
-      throw new FormatException("Not a PNG: no image data (IDAT) found.");
-    if (colorType == 3 && (palette.IsEmpty || palette.Length % 3 != 0))
-      throw new FormatException("Not a PNG: the palette (PLTE) is missing or malformed.");
-
-    // --- Concatenate the IDAT payloads and inflate, skipping the 2-byte zlib header. ---
-    var compressed = new byte[compressedLength];
-    var copied = 0;
-    scan = offset;
-    while (scan < data.Length - 4) {
-      ReadChunkHeader(data, ref scan, out var length, out var type);
-      if (type == 0x49444154u) {
-        data.Slice(scan, length).CopyTo(compressed.AsSpan(copied));
-        copied += length;
-      }
-
-      scan += length + 4;
-      if (type == 0x49454E44u)
-        break;
-    }
-
-    var stride = width * channels;
-    var raw = new byte[(stride + 1) * height];
-    try {
-      using var inflater = new DeflateStream(new MemoryStream(compressed, 2, compressed.Length - 2, writable: false), CompressionMode.Decompress);
-      inflater.ReadExactly(raw);
-    } catch (Exception exception) when (exception is InvalidDataException or EndOfStreamException) {
-      throw new FormatException("Not a PNG: the image data does not inflate to the expected size.", exception);
-    }
-
-    Unfilter(raw, height, stride, channels);
-
-    // --- Expand the unfiltered scanlines into ARGB. ---
-    var argb = new int[width * height];
-    for (var y = 0; y < height; ++y) {
-      var row = raw.AsSpan((y * (stride + 1)) + 1, stride);
-      var target = y * width;
-      for (var x = 0; x < width; ++x) {
-        var source = x * channels;
-        argb[target + x] = colorType switch {
-          0 => Argb(0xFF, row[source], row[source], row[source]),
-          2 => Argb(0xFF, row[source], row[source + 1], row[source + 2]),
-          3 => PaletteArgb(palette, row[source]),
-          4 => Argb(row[source + 1], row[source], row[source], row[source]),
-          _ => Argb(row[source + 3], row[source], row[source + 1], row[source + 2]),
-        };
-      }
-    }
-
-    return (width, height, argb);
-  }
 
   /// <summary>
   /// Decodes an ICO container, picking the entry whose width is closest to
@@ -753,87 +637,6 @@ public static partial class ImageDecoder {
           canvas[(targetRow * screenWidth) + targetCol] = 0;
       }
     }
-  }
-
-  /// <summary>Reads a chunk's big-endian length and four-byte type, advancing <paramref name="offset"/> past both.</summary>
-  private static void ReadChunkHeader(ReadOnlySpan<byte> data, ref int offset, out int length, out uint type) {
-    if (offset + 8 > data.Length)
-      throw new FormatException("Not a PNG: a chunk header is truncated.");
-
-    length = BinaryPrimitives.ReadInt32BigEndian(data[offset..]);
-    type = BinaryPrimitives.ReadUInt32BigEndian(data[(offset + 4)..]);
-    if (length < 0)
-      throw new FormatException("Not a PNG: a chunk declares a negative length.");
-
-    offset += 8;
-  }
-
-  /// <summary>Reverses the per-scanline filters in place: each row starts with its filter-type byte
-  /// (None, Sub, Up, Average, Paeth) followed by the filtered bytes.</summary>
-  private static void Unfilter(byte[] raw, int height, int stride, int bytesPerPixel) {
-    for (var y = 0; y < height; ++y) {
-      var rowStart = y * (stride + 1);
-      var filter = raw[rowStart];
-      var row = rowStart + 1;
-      var previous = row - (stride + 1);
-      switch (filter) {
-        case 0: // None
-          break;
-
-        case 1: // Sub
-          for (var i = bytesPerPixel; i < stride; ++i)
-            raw[row + i] = (byte)(raw[row + i] + raw[row + i - bytesPerPixel]);
-          break;
-
-        case 2: // Up
-          if (y > 0)
-            for (var i = 0; i < stride; ++i)
-              raw[row + i] = (byte)(raw[row + i] + raw[previous + i]);
-          break;
-
-        case 3: // Average
-          for (var i = 0; i < stride; ++i) {
-            var left = i >= bytesPerPixel ? raw[row + i - bytesPerPixel] : 0;
-            var up = y > 0 ? raw[previous + i] : 0;
-            raw[row + i] = (byte)(raw[row + i] + ((left + up) >> 1));
-          }
-
-          break;
-
-        case 4: // Paeth
-          for (var i = 0; i < stride; ++i) {
-            var left = i >= bytesPerPixel ? raw[row + i - bytesPerPixel] : 0;
-            var up = y > 0 ? raw[previous + i] : 0;
-            var upLeft = y > 0 && i >= bytesPerPixel ? raw[previous + i - bytesPerPixel] : 0;
-            raw[row + i] = (byte)(raw[row + i] + Paeth(left, up, upLeft));
-          }
-
-          break;
-
-        default:
-          throw new FormatException($"Not a PNG: unknown scanline filter {filter}.");
-      }
-    }
-  }
-
-  /// <summary>The Paeth predictor: whichever neighbor is closest to <c>left + up − upLeft</c>.</summary>
-  private static int Paeth(int left, int up, int upLeft) {
-    var estimate = left + up - upLeft;
-    var distanceLeft = Math.Abs(estimate - left);
-    var distanceUp = Math.Abs(estimate - up);
-    var distanceUpLeft = Math.Abs(estimate - upLeft);
-    return distanceLeft <= distanceUp && distanceLeft <= distanceUpLeft ? left
-        : distanceUp <= distanceUpLeft ? up
-        : upLeft;
-  }
-
-  /// <summary>Looks a palette index up as an opaque ARGB pixel.</summary>
-  private static int PaletteArgb(ReadOnlySpan<byte> palette, int index) {
-    var entry = index * 3;
-    if (entry + 3 > palette.Length)
-      throw new FormatException("Not a PNG: a pixel indexes past the palette.");
-
-    return Argb(0xFF, palette[entry], palette[entry + 1], palette[entry + 2]);
   }
 
   /// <summary>Packs channels into one 32-bit ARGB pixel.</summary>
