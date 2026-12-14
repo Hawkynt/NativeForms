@@ -158,7 +158,7 @@ public class GroupBox : OwnerDrawnControl {
         out var textRect);
 
     if (image is not null)
-      g.DrawImage(this.CurrentFrameOf(image)!, imageRect);
+      IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
 
     if (!string.IsNullOrEmpty(caption))
       g.DrawText(caption, font, this.Enabled ? this.ForeColor : theme.DisabledText, textRect, ContentAlignment.TopLeft);

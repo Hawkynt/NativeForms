@@ -61,7 +61,8 @@ internal sealed class ImageListVariantTests {
 
   [Test]
   public void The_closest_variant_wins_and_ties_prefer_the_larger() {
-    var list = new ImageList(16);
+    // Smooth hands the chosen variant to the surface as it is; Crisp rescales it to the exact size.
+    var list = new ImageList(16) { Scaling = ImageScaling.Smooth };
     var index = list.Add(Solid(16, -1));
     list.AddVariant(index, Solid(20, -1), 20, 20, 1.25);
     list.AddVariant(index, Solid(32, -1), 32, 32, 2);
@@ -73,6 +74,21 @@ internal sealed class ImageListVariantTests {
       Assert.That(list.GetImage(index, backend, new Size(40, 40)).Width, Is.EqualTo(32));
       Assert.That(list.GetImage(index, backend, new Size(16, 16)).Width, Is.EqualTo(16));
       Assert.That(list.GetScales(index), Is.EqualTo(new[] { 1, 1.25, 2 }));
+    });
+  }
+
+  [Test]
+  public void Under_crisp_scaling_a_size_between_variants_is_made_from_the_closest_one() {
+    var list = new ImageList(16);
+    var index = list.Add(Solid(16, unchecked((int)0xFF0000FF)));
+    list.AddVariant(index, Solid(32, unchecked((int)0xFF00FF00)), 32, 32, 2);
+    var backend = new HeadlessBackend();
+
+    var image = (HeadlessImage)list.GetImage(index, backend, new Size(28, 28));
+
+    Assert.Multiple(() => {
+      Assert.That(image.Width, Is.EqualTo(28));
+      Assert.That(image.Pixels, Is.All.EqualTo(unchecked((int)0xFF00FF00)), "reduced from the 32 px variant, not enlarged from the original");
     });
   }
 

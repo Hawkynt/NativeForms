@@ -244,7 +244,12 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public ICanvasPeer CreateCanvas() => this.Track(this.OfferVirtualFileDrag ? new HeadlessVirtualFileCanvasPeer() : new HeadlessCanvasPeer());
   public IPopupPeer CreatePopup(IWindowPeer? owner) => this.Track(new HeadlessPopupPeer { OwnerWindow = owner });
-  public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb) => new HeadlessImage(width, height, argb.ToArray());
+  public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb)
+      => this.ImageFactory is { } factory ? factory(width, height, argb.ToArray()) : new HeadlessImage(width, height, argb.ToArray());
+
+  /// <summary>Makes the images <see cref="CreateImage"/> hands out instead of <see cref="HeadlessImage"/>s —
+  /// a real backend's, so a control realized here can be painted onto that backend's surface.</summary>
+  public Func<int, int, int[], IImage>? ImageFactory { get; set; }
   public IBitmapSurface CreateBitmapSurface(int width, int height, Color background) => new HeadlessBitmapSurface(width, height, background);
 
   /// <summary>The colour the fake eyedropper samples; <see cref="Color.Empty"/> models an unsupported screen.</summary>
@@ -1430,6 +1435,17 @@ internal sealed class RecordingGraphics : IGraphics {
     this.DrawnImages.Add(image);
     this.Record($"image {image.Width}x{image.Height} @{bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
   }
+
+  /// <summary>Every <see cref="ImageScaling"/> an image was drawn with, in order; the two-argument overload records none.</summary>
+  public List<ImageScaling> DrawnScalings { get; } = [];
+
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) {
+    this.DrawnScalings.Add(scaling);
+    this.DrawImage(image, bounds);
+  }
+
+  /// <summary>The device scale this fake surface reports; 1 unless a test models a HiDPI surface.</summary>
+  public double DeviceScale { get; set; } = 1;
 
   public void PushClip(Rectangle bounds) {
     this.Operations.Add($"clip {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}");

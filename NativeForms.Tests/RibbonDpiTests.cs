@@ -111,7 +111,7 @@ internal sealed class RibbonDpiTests {
   }
 
   [Test]
-  public void At_150_percent_a_32_px_image_is_scaled_up_into_the_48_px_box() {
+  public void At_150_percent_a_32_px_image_is_drawn_from_a_48_px_copy_filling_the_48_px_box() {
     var ribbon = LayoutRibbon(32, 16, out var large, out var small);
     using var largeImages = large;
     using var smallImages = small;
@@ -119,9 +119,11 @@ internal sealed class RibbonDpiTests {
 
     var g = canvas.RaisePaint();
 
+    // The lists rescale to the box themselves, so the surface is never asked to stretch an icon.
     Assert.Multiple(() => {
-      Assert.That(ImageBox(g, 32).Size, Is.EqualTo(new Size(48, 48)));
-      Assert.That(ImageBox(g, 16).Size, Is.EqualTo(new Size(24, 24)));
+      Assert.That(ImageBox(g, 48).Size, Is.EqualTo(new Size(48, 48)));
+      Assert.That(ImageBox(g, 24).Size, Is.EqualTo(new Size(24, 24)));
+      Assert.That(g.Operations.Any(o => o.StartsWith("image 32x32") || o.StartsWith("image 16x16")), Is.False, string.Join("\n", g.Operations));
     });
   }
 
@@ -173,9 +175,9 @@ internal sealed class RibbonDpiTests {
     var canvas = Realize(ribbon, 1.5, out _);
 
     var g = canvas.RaisePaint();
-    var box = ImageBox(g, 16);
+    var box = ImageBox(g, 24);
 
-    Assert.That(box.Size, Is.EqualTo(new Size(24, 24)));
+    Assert.That(box.Size, Is.EqualTo(new Size(24, 24)), "the 16 px icon is drawn from a 24 px copy");
 
     canvas.RaiseMouseDown(_Width - 34, ribbon.TabStripHeight / 2);
     Assert.That(saves, Is.Zero, "just left of the 33 px button");

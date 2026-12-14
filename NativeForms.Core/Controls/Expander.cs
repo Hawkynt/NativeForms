@@ -186,7 +186,7 @@ public class Expander : OwnerDrawnControl {
     var captionSize = string.IsNullOrEmpty(this.Text) ? Size.Empty : g.MeasureText(this.Text, theme.DefaultFont);
     var imageSize = new Size(image.Width, image.Height);
     ContentLayout.Arrange(content, imageSize, captionSize, this.TextImageRelation, ContentAlignment.MiddleLeft, out var imageRect, out var textRect);
-    g.DrawImage(this.CurrentFrameOf(image)!, imageRect);
+    IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
     if (!string.IsNullOrEmpty(this.Text))
       g.DrawText(this.Text, theme.DefaultFont, theme.ControlText, textRect, ContentAlignment.MiddleLeft);
   }

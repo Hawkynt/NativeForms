@@ -1365,12 +1365,12 @@ public partial class Ribbon : OwnerDrawnControl {
       if (i == _hotQat && item.Enabled)
         g.FillRectangle(theme.HeaderBackground, rect);
 
-      if (item.ResolveImage(this.Backend, new Size(this.QatIconSize, this.QatIconSize), theme) is { } icon)
-        g.DrawImage(icon, new Rectangle(
+      if (item.ResolveImage(this.Backend, IconPlacement.DeviceSize(g, new Size(this.QatIconSize, this.QatIconSize)), theme) is { } icon)
+        IconPlacement.Draw(g, icon, new Rectangle(
             rect.X + ((this.QatButtonSize - this.QatIconSize) / 2),
             rect.Y + ((stripHeight - this.QatIconSize) / 2),
             this.QatIconSize,
-            this.QatIconSize));
+            this.QatIconSize), item.IconScaling);
       else if (item.DropDownMenu is not null)
         MenuButton.PaintGlyph(g, item.Enabled ? theme.ControlText : theme.DisabledText, rect, this.QatIconSize, this.QatIconSize / 3, Math.Max(1, this.QatIconSize / 8));
     }
@@ -1483,12 +1483,12 @@ public partial class Ribbon : OwnerDrawnControl {
 
     var textColor = !item.Enabled ? theme.DisabledText : pressed ? theme.SelectionText : theme.ControlText;
     var iconEdge = isLarge ? this.LargeIconSize : this.SmallIconSize;
-    var icon = item.ResolveImage(this.Backend, new Size(iconEdge, iconEdge), theme, pressed ? ImageDrawState.Selected : ImageDrawState.Normal);
+    var icon = item.ResolveImage(this.Backend, IconPlacement.DeviceSize(g, new Size(iconEdge, iconEdge)), theme, pressed ? ImageDrawState.Selected : ImageDrawState.Normal);
     var font = theme.DefaultFont;
 
     if (isLarge) {
       if (icon is not null)
-        g.DrawImage(icon, new Rectangle(bounds.X + ((bounds.Width - this.LargeIconSize) / 2), bounds.Y + 2, this.LargeIconSize, this.LargeIconSize));
+        IconPlacement.Draw(g, icon, new Rectangle(bounds.X + ((bounds.Width - this.LargeIconSize) / 2), bounds.Y + 2, this.LargeIconSize, this.LargeIconSize), item.IconScaling);
 
       var textTop = bounds.Y + 2 + (icon is not null ? this.LargeIconSize + 2 : 0);
       var captionHeight = Math.Max(0, bounds.Bottom - textTop);
@@ -1506,7 +1506,7 @@ public partial class Ribbon : OwnerDrawnControl {
 
     var x = bounds.X + _ItemPadding;
     if (icon is not null) {
-      g.DrawImage(icon, new Rectangle(x, bounds.Y + ((bounds.Height - this.SmallIconSize) / 2), this.SmallIconSize, this.SmallIconSize));
+      IconPlacement.Draw(g, icon, new Rectangle(x, bounds.Y + ((bounds.Height - this.SmallIconSize) / 2), this.SmallIconSize, this.SmallIconSize), item.IconScaling);
       x += this.SmallIconSize + _ItemPadding;
     }
 

@@ -828,6 +828,15 @@ strategy (may differ per platform; note exceptions inline).
         logical image; drawing picks the variant closest to the drawn size (unscaled on a match, the
         larger on a tie), and controls that drew at `ImageSize` draw at `ImageSize` × the display scale
         once the list carries variants
+  - [x] Crisp icon scaling: `ImageList.Scaling` (`ImageScaling.Crisp`, the default, or `Smooth`). Under
+        `Crisp` an entry drawn at a size no variant has — in the surface's device pixels — is drawn from a
+        copy the list makes once at exactly that size: enlarged with xBRZ (2×–6×, converted from
+        Hawkynt's C# Framework Extensions, `THIRD-PARTY-NOTICE.Xbrz.txt`) and area-averaged down where
+        the factor overshoots, never bilinearly stretched; at most `RescaledPerEntry` copies per entry.
+        The ribbon, tool strip, status strip, menus and the image-bearing buttons and labels draw icons
+        through it; an image set directly on a control is enlarged by whole factors, nearest-neighbour.
+        `Smooth` leaves the stretching to the surface, for thumbnails. Pinned by `XbrzTests`,
+        `ImageListRescaleTests` and `GtkIconCrispnessTests`.
   - [x] Template images (#185): `SetTemplate` marks an alpha mask that is filled with `Tint` (default the
         theme's text colour), `SelectionText` when selected and `DisabledText` when disabled, cached per
         (index, colour, size) in a bounded ring (`TintCacheCapacity`); a theme change (snapshot or
@@ -1197,6 +1206,14 @@ strategy (may differ per platform; note exceptions inline).
         narrowest large column and the caption wrap width. The caption band holds a measured line, and
         cached measurements are keyed by font *and* DPI scale, so a DPI change re-measures. Pinned by
         `RibbonDpiTests`.
+  - [x] **GTK and Cocoa report a DPI scale of 1; the screen's pixels are `IGraphics.DeviceScale`.** Both
+        platforms lay out, deliver events and paint in logical units (GTK pixels, AppKit points) and map
+        them onto a 2× screen themselves, so reporting the monitor's factor from `GetDpiScale` scaled every
+        `LogicalToDevice` length a second time: on a 2× GTK screen a ribbon's 32-unit icon box became 64
+        units — 128 pixels — and the icon was stretched four times over, bilinearly. A paint now asks its
+        surface: `DeviceScale` is the device pixels per unit (Cairo's transformation times the surface's
+        device scale; Core Graphics' user-to-device size; 1 on Win32, where units are pixels). Pinned by
+        `GtkIconCrispnessTests`.
   - [ ] Rescale an auto-scaled form when `WM_DPICHANGED` moves it to a display of another scale (the
         theme already re-measures; authored bounds do not yet).
   - [ ] macOS backing-scale (`CocoaBackend.GetDpiScale` reads `backingScaleFactor` through the real

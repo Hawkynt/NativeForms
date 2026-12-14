@@ -18,9 +18,14 @@ public sealed class ImageList : IDisposable {
   private readonly List<AnimatedImage?> _animated = [];
   private readonly List<Variant[]?> _variants = [];
   private readonly List<bool> _templates = [];
+  private readonly List<Variant[]?> _rescaled = [];
   private IPlatformBackend? _backend;
 
+  /// <summary>How many rescaled copies of one entry are kept, at most; the oldest is dropped first.</summary>
+  internal const int RescaledPerEntry = 4;
+
   // One extra resolution of an entry: its pixels at Scale × ImageSize, realized lazily like the base.
+  // Rescaled copies (see Rescaled) use the same shape with a scale of 0.
   private sealed class Variant(double scale, int width, int height, int[] pixels) {
     public double Scale { get; } = scale;
     public int Width { get; } = width;
@@ -87,6 +92,7 @@ public sealed class ImageList : IDisposable {
     _animated.Add(animated);
     _variants.Add(null);
     _templates.Add(false);
+    _rescaled.Add(null);
     return _pixels.Count - 1;
   }
 
@@ -222,6 +228,7 @@ public sealed class ImageList : IDisposable {
           : Resample(argb, width, height, this.ImageSize.Width, this.ImageSize.Height);
       _realized[index]?.Dispose();
       _realized[index] = null;
+      this.DropRescaled(index);
       this.DropTints();
     }
 
@@ -263,11 +270,13 @@ public sealed class ImageList : IDisposable {
         if (existing[i].Scale == scale) {
           existing[i].Realized?.Dispose();
           existing[i] = variant;
+          this.DropRescaled(index);
           this.DropTints();
           return;
         }
 
     _variants[index] = existing is null ? [variant] : [.. existing, variant];
+    this.DropRescaled(index);
     this.DropTints();
   }
 
@@ -386,7 +395,7 @@ public sealed class ImageList : IDisposable {
   /// template image. The path every image-bearing control paints through.
   /// </summary>
   internal void Draw(IGraphics g, IPlatformBackend backend, ITheme theme, int index, Rectangle bounds, ImageDrawState state = ImageDrawState.Normal)
-      => g.DrawImage(this.GetImage(index, backend, bounds.Size, theme, state), bounds);
+      => IconPlacement.Draw(g, this.GetImage(index, backend, IconPlacement.DeviceSize(g, bounds.Size), theme, state), bounds, this.Scaling);
 
   /// <summary>The image <see cref="Draw"/> would paint.</summary>
   internal IImage GetImage(int index, IPlatformBackend backend, Size target, ITheme theme, ImageDrawState state) {
@@ -453,12 +462,17 @@ public sealed class ImageList : IDisposable {
     return image;
   }
 
-  // The stored pixels of the variant that is width × height (the original when none is).
+  // The stored pixels of the variant or rescaled copy that is width × height (the original when none is).
   private int[] PixelsFor(int index, int width, int height) {
     if (_variants[index] is { } variants)
       foreach (var variant in variants)
         if (variant.Width == width && variant.Height == height)
           return variant.Pixels;
+
+    if (_rescaled[index] is { } rescaled)
+      foreach (var copy in rescaled)
+        if (copy.Width == width && copy.Height == height)
+          return copy.Pixels;
 
     return _pixels[index];
   }
@@ -553,6 +567,7 @@ public sealed class ImageList : IDisposable {
     _animated.Clear();
     _variants.Clear();
     _templates.Clear();
+    _rescaled.Clear();
   }
 
   /// <summary>
@@ -576,28 +591,160 @@ public sealed class ImageList : IDisposable {
   /// <summary>
   /// The native bitmap of the variant of <paramref name="index"/> closest in size to
   /// <paramref name="target"/>: an exact match is drawn unscaled; otherwise the nearest one, preferring
-  /// the larger on a tie, since scaling down loses less than scaling up.
+  /// the larger on a tie, since scaling down loses less than scaling up. Under
+  /// <see cref="ImageScaling.Crisp"/> a target no variant matches gets a copy rescaled to exactly that
+  /// size (see <see cref="Rescale"/>), made once and cached, so the backend never resamples an icon.
   /// </summary>
   internal IImage GetImage(int index, IPlatformBackend backend, Size target) {
     var original = this.GetImage(index, backend);
-    if (_variants[index] is not { } variants || _animated[index] is not null)
+    if (_animated[index] is not null)
       return original;
 
+    var variants = _variants[index];
     var best = -1;
+    var bestWidth = this.ImageSize.Width;
     var bestDistance = Math.Abs(this.ImageSize.Width - target.Width);
-    for (var i = 0; i < variants.Length; ++i) {
-      var distance = Math.Abs(variants[i].Width - target.Width);
-      if (distance < bestDistance || (distance == bestDistance && variants[i].Width > (best < 0 ? this.ImageSize.Width : variants[best].Width))) {
-        best = i;
-        bestDistance = distance;
+    if (variants is not null)
+      for (var i = 0; i < variants.Length; ++i) {
+        var distance = Math.Abs(variants[i].Width - target.Width);
+        if (distance < bestDistance || (distance == bestDistance && variants[i].Width > bestWidth)) {
+          best = i;
+          bestWidth = variants[i].Width;
+          bestDistance = distance;
+        }
       }
-    }
+
+    var (width, height, pixels) = best < 0
+        ? (this.ImageSize.Width, this.ImageSize.Height, _pixels[index])
+        : (variants![best].Width, variants[best].Height, variants[best].Pixels);
+    if (this.Scaling == ImageScaling.Crisp && target.Width > 0 && target.Height > 0 && (width != target.Width || height != target.Height))
+      return this.Rescaled(index, backend, pixels, width, height, target);
 
     if (best < 0)
       return original;
 
-    var variant = variants[best];
+    var variant = variants![best];
     return variant.Realized ??= backend.CreateImage(variant.Width, variant.Height, variant.Pixels);
+  }
+
+  /// <summary>
+  /// How an entry is resampled when it is drawn at a size none of its variants has. The default,
+  /// <see cref="ImageScaling.Crisp"/>, suits icon art: the list makes a copy at exactly the drawn
+  /// size in device pixels — enlarged with the xBRZ pixel-art scaler, reduced with an area filter —
+  /// and the platform draws that copy pixel for pixel. <see cref="ImageScaling.Smooth"/> leaves the
+  /// scaling to the platform's smooth filter, which suits a list of photograph thumbnails.
+  /// </summary>
+  public ImageScaling Scaling {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      for (var i = 0; i < _rescaled.Count; ++i)
+        this.DropRescaled(i);
+
+      this.DropTints();
+      this.RaiseFrameChanged();
+    }
+  } = ImageScaling.Crisp;
+
+  /// <summary>The cached copy of entry <paramref name="index"/> rescaled to <paramref name="target"/>, made on first use.</summary>
+  private IImage Rescaled(int index, IPlatformBackend backend, int[] pixels, int width, int height, Size target) {
+    var copies = _rescaled[index];
+    if (copies is not null)
+      foreach (var copy in copies)
+        if (copy.Width == target.Width && copy.Height == target.Height)
+          return copy.Realized ??= backend.CreateImage(copy.Width, copy.Height, copy.Pixels);
+
+    var made = new Variant(0, target.Width, target.Height, Rescale(pixels, width, height, target.Width, target.Height));
+    if (copies is null)
+      _rescaled[index] = [made];
+    else if (copies.Length < RescaledPerEntry)
+      _rescaled[index] = [.. copies, made];
+    else {
+      copies[0].Realized?.Dispose();
+      _rescaled[index] = [.. copies.AsSpan(1), made];
+    }
+
+    return made.Realized = backend.CreateImage(made.Width, made.Height, made.Pixels);
+  }
+
+  /// <summary>Drops the rescaled copies of entry <paramref name="index"/>, after its pixels changed.</summary>
+  private void DropRescaled(int index) {
+    if (_rescaled[index] is not { } copies)
+      return;
+
+    foreach (var copy in copies)
+      copy.Realized?.Dispose();
+
+    _rescaled[index] = null;
+  }
+
+  /// <summary>The number of rescaled copies entry <paramref name="index"/> currently keeps.</summary>
+  internal int RescaledCount(int index) => _rescaled[index]?.Length ?? 0;
+
+  /// <summary>
+  /// Straight-alpha ARGB pixels resampled to <paramref name="targetWidth"/> × <paramref name="targetHeight"/>
+  /// for <see cref="ImageScaling.Crisp"/>. An enlargement goes through xBRZ at the smallest whole
+  /// factor (2× to 6×, repeated beyond that) that reaches the target, so hard edges stay hard and
+  /// diagonals are smoothed rather than stepped; whatever that overshoots, and any reduction, is then
+  /// area-averaged down to the exact size in premultiplied alpha. Nothing on this path interpolates
+  /// bilinearly.
+  /// </summary>
+  internal static int[] Rescale(int[] argb, int width, int height, int targetWidth, int targetHeight) {
+    while (width < targetWidth || height < targetHeight) {
+      var needed = Math.Max((targetWidth + width - 1) / width, (targetHeight + height - 1) / height);
+      var factor = Math.Clamp(needed, Xbrz.MinScale, Xbrz.MaxScale);
+      argb = Xbrz.ScaleIcon(argb, width, height, factor);
+      width *= factor;
+      height *= factor;
+    }
+
+    return width == targetWidth && height == targetHeight ? argb : AreaDownscale(argb, width, height, targetWidth, targetHeight);
+  }
+
+  /// <summary>
+  /// Box-filters straight-alpha ARGB pixels down to the target size: every target pixel is the
+  /// coverage-weighted mean of the source pixels under it, taken in premultiplied alpha so a
+  /// transparent neighbour does not darken an edge.
+  /// </summary>
+  internal static int[] AreaDownscale(int[] argb, int width, int height, int targetWidth, int targetHeight) {
+    var result = new int[targetWidth * targetHeight];
+    var scaleX = (double)width / targetWidth;
+    var scaleY = (double)height / targetHeight;
+    for (var ty = 0; ty < targetHeight; ++ty) {
+      var top = ty * scaleY;
+      var bottom = top + scaleY;
+      for (var tx = 0; tx < targetWidth; ++tx) {
+        var left = tx * scaleX;
+        var right = left + scaleX;
+        double a = 0, r = 0, g = 0, b = 0;
+        for (var sy = (int)top; sy < Math.Min(height, (int)Math.Ceiling(bottom)); ++sy) {
+          var wy = Math.Min(bottom, sy + 1) - Math.Max(top, sy);
+          for (var sx = (int)left; sx < Math.Min(width, (int)Math.Ceiling(right)); ++sx) {
+            var weight = wy * (Math.Min(right, sx + 1) - Math.Max(left, sx));
+            var pixel = (uint)argb[(sy * width) + sx];
+            var alpha = (pixel >> 24) * weight;
+            a += alpha;
+            r += ((pixel >> 16) & 0xFF) * alpha;
+            g += ((pixel >> 8) & 0xFF) * alpha;
+            b += (pixel & 0xFF) * alpha;
+          }
+        }
+
+        var area = scaleX * scaleY;
+        var outAlpha = (int)Math.Round(a / area);
+        result[(ty * targetWidth) + tx] = outAlpha <= 0
+            ? 0
+            : (Math.Min(255, outAlpha) << 24)
+              | (Math.Min(255, (int)Math.Round(r / a)) << 16)
+              | (Math.Min(255, (int)Math.Round(g / a)) << 8)
+              | Math.Min(255, (int)Math.Round(b / a));
+      }
+    }
+
+    return result;
   }
 
   /// <summary>Disposes all realized native bitmaps; the pixel data stays usable.</summary>
@@ -618,6 +765,12 @@ public sealed class ImageList : IDisposable {
         foreach (var variant in variants) {
           variant.Realized?.Dispose();
           variant.Realized = null;
+        }
+
+      if (_rescaled[i] is { } rescaled)
+        foreach (var copy in rescaled) {
+          copy.Realized?.Dispose();
+          copy.Realized = null;
         }
     }
 

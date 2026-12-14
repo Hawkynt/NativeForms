@@ -188,7 +188,7 @@ public class MenuButton : OwnerDrawnControl {
     var color = !this.Enabled ? theme.DisabledText : open ? theme.SelectionText : theme.ControlText;
     if (this.Image is { } image && this.CurrentFrameOf(image) is { } frame) {
       var size = new Size(Math.Min(frame.Width, this.Width), Math.Min(frame.Height, this.Height));
-      g.DrawImage(frame, new Rectangle((this.Width - size.Width) / 2, (this.Height - size.Height) / 2, size.Width, size.Height));
+      IconPlacement.Draw(g, frame, new Rectangle((this.Width - size.Width) / 2, (this.Height - size.Height) / 2, size.Width, size.Height));
       return;
     }
 
