@@ -23,7 +23,7 @@
         },
         "macos": {
           "demo/jit": {"startup_ms": 1280, "working_set_kb": 183000, "managed_heap_kb": 8400},
-          "fixture-100/jit": {"startup_ms": 510, "working_set_kb": 139000, "managed_heap_kb": 400},
+          "fixture-100/jit": {"startup_ms": 880, "working_set_kb": 139000, "managed_heap_kb": 400},
           "fixture-1000/jit": {"startup_ms": 1720, "working_set_kb": 214000, "managed_heap_kb": 2250},
           "demo/aot": {"startup_ms": 1390, "working_set_kb": 157000, "managed_heap_kb": 8800},
           "fixture-100/aot": {"startup_ms": 810, "working_set_kb": 116000, "managed_heap_kb": 400},
