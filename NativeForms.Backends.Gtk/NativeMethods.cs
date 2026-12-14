@@ -647,6 +647,14 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial nint gtk_image_new_from_surface(nint surface);
 
+  /// <summary>Replaces the Cairo surface a <c>GtkImage</c> widget displays; its device scale is respected.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_image_set_from_surface(nint image, nint surface);
+
+  /// <summary>The integer scale factor GTK paints <paramref name="widget"/> at: 2 on a 2× monitor.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_widget_get_scale_factor(nint widget);
+
   /// <summary>Sets (or with 0 clears) the image widget shown beside a button's label.</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_button_set_image(nint button, nint image);

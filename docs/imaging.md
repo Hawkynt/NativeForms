@@ -71,5 +71,8 @@ form.Cursor = Cursor.FromBytes(File.ReadAllBytes("wait.ani"));
 
 The backend realizes it natively — `gdk_cursor_new_from_pixbuf` on GTK, `CreateIconIndirect` (with a
 zero `fIcon` and the hotspot) on Win32 — so the pointer changes for real while it is over the control.
+A cursor is pixel art: on a GTK window with a scale factor of 2 it is built from a surface of twice
+its pixels, nearest-neighbour, at a device scale of 2 (`gdk_cursor_new_from_surface`), so it keeps its
+size and hotspot and stays sharp; on macOS the `NSImage` carries a doubled representation for Retina.
 Animated-cursor frames are not driven by the OS here; the `.ani`'s first frame is used as a still
 pointer.

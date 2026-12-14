@@ -82,6 +82,13 @@ internal sealed class GtkButtonPeer : GtkControlPeer, IButtonPeer {
       this.ApplyDefault();
   }
 
+  /// <inheritdoc />
+  protected override void OnScaleFactorChanged() {
+    base.OnScaleFactorChanged();
+    if (_image is not null)
+      this.ApplyImage();
+  }
+
   /// <summary>Pushes the buffered image (or its removal) onto the live button.</summary>
   private void ApplyImage() {
     if (_image is not { Surface: not 0 } image) {
@@ -89,7 +96,11 @@ internal sealed class GtkButtonPeer : GtkControlPeer, IButtonPeer {
       return;
     }
 
-    NativeMethods.gtk_button_set_image(_widget, NativeMethods.gtk_image_new_from_surface(image.Surface));
+    // At the window's own pixels: a directly set image is an icon, and a 1× surface on a 2× window
+    // would go through Cairo's interpolating filter.
+    var scale = Math.Max(1, NativeMethods.gtk_widget_get_scale_factor(_widget));
+    NativeMethods.gtk_button_set_image(_widget, NativeMethods.gtk_image_new_from_surface(image.SurfaceAtScale(scale)));
+    this.HookScaleFactor();
     NativeMethods.gtk_button_set_image_position(_widget, _relation switch {
       TextImageRelation.TextBeforeImage => NativeMethods.GTK_POS_RIGHT,
       TextImageRelation.ImageAboveText => NativeMethods.GTK_POS_TOP,
