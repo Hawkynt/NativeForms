@@ -35,7 +35,9 @@ jobs:
           ref: ${{ github.sha }}
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            10.0.x
+            11.0.x
       # The harness asserts the PRD §4 regression thresholds itself (construction byte budgets with
       # 2x headroom, zero steady-state paint allocation) and exits non-zero on a regression — the
       # pipefail keeps that exit code visible through the tee.
@@ -66,7 +68,9 @@ jobs:
           ref: ${{ github.sha }}
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Install NativeAOT prerequisites
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
       # The probe references every backend assembly but registers only GtkBackend, so a trimmed
