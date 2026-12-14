@@ -1,5 +1,7 @@
 using System.Drawing;
+#if !NETFRAMEWORK // .NET Framework gets these aliases globally (build/NetFrameworkAliases.cs)
 using Font = Hawkynt.NativeForms.Drawing.Font;
+#endif
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
 
@@ -11,7 +13,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// beside it in whatever visual style the desktop runs.
 /// </summary>
 [TestFixture]
-internal sealed class ThemePartTests {
+internal sealed partial class ThemePartTests {
   private static RecordingGraphics Paint(Control control, bool acceptParts = true, Size? size = null, ITheme? theme = null) {
     var backend = new HeadlessBackend();
     if (theme is not null)
@@ -211,7 +213,7 @@ internal sealed class ThemePartTests {
   }
 
   /// <summary>The default theme with another check-box size.</summary>
-  private sealed class SizedTheme(int checkBoxSize) : ITheme {
+  private sealed partial class SizedTheme(int checkBoxSize) : ITheme {
     private static readonly ITheme _Base = new DefaultTheme();
     public Color WindowBackground => _Base.WindowBackground;
     public Color ControlBackground => _Base.ControlBackground;

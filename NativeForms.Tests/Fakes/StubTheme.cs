@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Tests.Fakes;
 /// tests can script a desktop theme change (a different accent, a high-contrast flag) and assert
 /// that controls repaint with the new values.
 /// </summary>
-internal sealed class StubTheme : ITheme {
+internal sealed partial class StubTheme : ITheme {
   private static readonly DefaultTheme _defaults = DefaultTheme.Instance;
 
   public Color WindowBackground { get; set; } = _defaults.WindowBackground;

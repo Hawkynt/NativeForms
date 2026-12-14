@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// the result has to fit, and the cut has to land between glyphs rather than inside one.
 /// </summary>
 [TestFixture]
-internal sealed class TextTrimTests {
+internal sealed partial class TextTrimTests {
   /// <summary>Ordinary characters are this wide.</summary>
   private const int Narrow = 10;
 
@@ -22,7 +22,7 @@ internal sealed class TextTrimTests {
   /// glyph however many code points spell it, and it is wider than a letter. A char-counting
   /// measurement would make every assertion here pass for the wrong reason.
   /// </summary>
-  private sealed class ShapingGraphics : IGraphics {
+  private sealed partial class ShapingGraphics : IGraphics {
     public void FillRectangle(Color color, Rectangle bounds) { }
     public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1) { }
     public void FillEllipse(Color color, Rectangle bounds) { }
@@ -262,9 +262,20 @@ internal sealed class TextTrimTests {
 
     Assert.Multiple(() => {
       Assert.That(ShapingGraphics.Width(trimmed), Is.LessThanOrEqualTo((6 * Wide) + (6 * Narrow)));
-      Assert.That(trimmed.EnumerateRunes().Any(r => r.Value == 0xFFFD), Is.False, "no orphaned surrogate");
+      Assert.That(HasOrphanedSurrogate(trimmed), Is.False, "no orphaned surrogate");
       Assert.That(Clusters(trimmed), Has.All.Not.EqualTo("\uD83C"), "no half emoji");
     });
+  }
+
+  private static bool HasOrphanedSurrogate(string text) {
+    for (var i = 0; i < text.Length; ++i) {
+      if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+        ++i;
+      else if (char.IsSurrogate(text[i]))
+        return true;
+    }
+
+    return false;
   }
 
   /// <summary>
@@ -288,7 +299,7 @@ internal sealed class TextTrimTests {
   }
 
   /// <summary>Counts what it is asked to measure.</summary>
-  private sealed class CountingGraphics : IGraphics {
+  private sealed partial class CountingGraphics : IGraphics {
     internal int Measured;
     public void FillRectangle(Color color, Rectangle bounds) { }
     public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1) { }
