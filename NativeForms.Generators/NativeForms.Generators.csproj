@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;PublishTrimmed">
 
   <!-- A Roslyn source generator that turns [GridEditable] models into PopulateGrid(PropertyGrid) methods.
        It must target netstandard2.0 (the analyzer contract), overriding the repo-wide net10.0 default, and
@@ -21,6 +21,9 @@
          property to every project it references; a netstandard2.0 analyzer would refuse it (NETSDK1207).
          It runs inside the compiler, never in the app, so it is never compiled ahead of time. -->
     <PublishAot>false</PublishAot>
+    <!-- The same for a trimmed publish (-p:PublishTrimmed=true): a netstandard2.0 project refuses it
+         with NETSDK1124, and there is nothing of the analyzer in the app to trim. -->
+    <PublishTrimmed>false</PublishTrimmed>
     <NoWarn>$(NoWarn);RS2008</NoWarn>
   </PropertyGroup>
 
