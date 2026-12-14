@@ -95,6 +95,37 @@ internal static class TestImageEncoder {
     return output.ToArray();
   }
 
+  /// <summary>
+  /// Encodes already packed scanlines (no filter bytes; sub-byte samples packed most significant bits
+  /// first, 16-bit samples big-endian) at any bit depth, unfiltered and not interlaced, with an
+  /// optional palette and <c>tRNS</c> chunk.
+  /// </summary>
+  public static byte[] EncodePacked(int width, int height, byte bitDepth, byte colorType, byte[] scanlines, byte[]? palette = null, byte[]? transparency = null) {
+    var stride = scanlines.Length / height;
+    var raw = new byte[(stride + 1) * height];
+    for (var y = 0; y < height; ++y)
+      scanlines.AsSpan(y * stride, stride).CopyTo(raw.AsSpan((y * (stride + 1)) + 1));
+
+    using var output = new MemoryStream();
+    output.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+
+    Span<byte> header = stackalloc byte[13];
+    BinaryPrimitives.WriteInt32BigEndian(header, width);
+    BinaryPrimitives.WriteInt32BigEndian(header[4..], height);
+    header[8] = bitDepth;
+    header[9] = colorType;
+    WriteChunk(output, "IHDR", header);
+
+    if (palette is not null)
+      WriteChunk(output, "PLTE", palette);
+    if (transparency is not null)
+      WriteChunk(output, "tRNS", transparency);
+
+    WriteChunk(output, "IDAT", ZlibCompress(raw));
+    WriteChunk(output, "IEND", []);
+    return output.ToArray();
+  }
+
   /// <summary>Builds an ICO container around pre-encoded entries (PNG bytes or classic BMP blocks).</summary>
   public static byte[] EncodeIco(params (int Width, int Height, byte[] Data)[] entries) => EncodeIconContainer(1, 1, 32, entries);
 

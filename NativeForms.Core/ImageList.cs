@@ -159,12 +159,12 @@ public sealed class ImageList : IDisposable {
       => imageIndex >= 0 ? imageIndex : images?.IndexOfKey(imageKey) ?? -1;
 
   /// <summary>
-  /// Adds an image from encoded PNG bytes (the <see cref="ImageDecoder"/> subset: 8-bit
-  /// non-interlaced grayscale/RGB/RGBA/palette) and returns its index. A decoded size other than
+  /// Adds an image from encoded PNG bytes (any colour type and bit depth, interlaced or not, with
+  /// <c>tRNS</c> transparency; see <see cref="ImageDecoder"/>) and returns its index. A decoded size other than
   /// <see cref="ImageSize"/> is resampled to fit with nearest-neighbor scaling — crisp for the
   /// icon-sized art this list holds, no filtering.
   /// </summary>
-  /// <exception cref="FormatException">The bytes are not a PNG in the supported subset.</exception>
+  /// <exception cref="FormatException">The bytes are not a valid PNG.</exception>
   public int AddPng(ReadOnlySpan<byte> png) {
     var (width, height, argb) = ImageDecoder.DecodePng(png);
     return this.AddScaled(width, height, argb);
@@ -214,7 +214,7 @@ public sealed class ImageList : IDisposable {
   /// none matches. Returns the entry's index.
   /// </summary>
   /// <exception cref="ArgumentOutOfRangeException"><paramref name="scale"/> is not positive.</exception>
-  /// <exception cref="FormatException">The bytes are not a PNG in the supported subset.</exception>
+  /// <exception cref="FormatException">The bytes are not a valid PNG.</exception>
   public int AddPng(string key, ReadOnlySpan<byte> png, double scale) {
     ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(scale, 0);
     var (width, height, argb) = ImageDecoder.DecodePng(png);

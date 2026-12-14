@@ -26,6 +26,8 @@
     <None Include="Golden\**" CopyToOutputDirectory="PreserveNewest" />
     <!-- The accessibility trees each platform reported, per control and for the gallery's Basics page. -->
     <None Include="Accessibility\Snapshots\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- PngSuite and what libpng decodes it to (Fixtures/PngSuite/THIRD-PARTY-NOTICE.PngSuite.txt). -->
+    <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2400,7 +2400,7 @@ public partial class DataGridView : OwnerDrawnControl {
           var iconTop = cellRect.Y + inset + Math.Max(0, (cellRect.Height - (2 * inset) - iconSize) / 2);
           for (var i = 0; i < images.Count; ++i) {
             if (this.CurrentFrameOf(images[i]) is { } frame)
-              g.DrawImage(frame, new Rectangle(x, iconTop, iconSize, iconSize));
+              IconPlacement.Draw(g, frame, new Rectangle(x, iconTop, iconSize, iconSize), column.ImageScaling);
             x += stride;
           }
 
@@ -2479,8 +2479,16 @@ public partial class DataGridView : OwnerDrawnControl {
               out var textRect);
 
           if (!imageRect.IsEmpty) {
-            g.DrawImage(icon, imageRect);
-            this.PaintOverlays(g, column, item, imageRect);
+            // An explicit box with the aspect ratio switched off asks for the image stretched over it;
+            // everything else is placed like any icon (or filled smoothly, for a column of pictures).
+            Rectangle drawn;
+            if (!column.ImageSize.IsEmpty && !column.KeepImageAspectRatio) {
+              g.DrawImage(icon, imageRect, column.ImageScaling);
+              drawn = imageRect;
+            } else
+              drawn = IconPlacement.Draw(g, icon, imageRect, column.ImageScaling);
+
+            this.PaintOverlays(g, column, item, drawn);
           }
 
           if (text.Length > 0) {
@@ -2575,7 +2583,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var y = host.Bottom - badge;
     for (var i = 0; i < overlays.Count && x + badge > host.Left; ++i, x -= badge)
       if (this.CurrentFrameOf(overlays[i]) is { } frame)
-        g.DrawImage(frame, new Rectangle(x, y, badge, badge));
+        IconPlacement.Draw(g, frame, new Rectangle(x, y, badge, badge));
   }
 
   /// <summary>The icon edge and stride of a <see cref="DataGridViewColumnKind.MultiImage"/> cell, shared

@@ -44,7 +44,7 @@ Inherits the common members of [`Control`](control.md).
 | `SetDataSource<T>(IEnumerable<T>, string?)` | Replaces the items and resolves `displayMember` through the `[Bindable]` generator — the Windows Forms shape, without reflection. See [MVVM](../mvvm.md#binding-a-list-by-member-name--bindable). |
 | `DisplaySelector` | `Func<object?, string>` | `ToString()` | Produces the display text for an item. Setting `null` restores the default. |
 | `FocusedIndex` | `int` (get) | `-1` | The caret row keyboard navigation operates on — independent of the selection in the multi modes. |
-| `ImageSelector` | `Func<object?, IImage?>?` | `null` | Optional selector producing a leading icon per item; `null` result means none. |
+| `ImageSelector` | `Func<object?, IImage?>?` | `null` | Optional selector producing a leading icon per item; `null` result means none. The icon's box is the row height minus 4; an icon is drawn pixel for pixel when it matches the box's device size, enlarged by whole factors (nearest-neighbour, centred) when smaller, reduced smoothly when larger. |
 | `ItemHeight` | `int` | theme row height | Pixel height of a row. |
 | `Items` | `ObservableList<object?>` | empty | The items shown. Mutating the collection repaints the control. |
 | `SelectedIndex` | `int` | `-1` | The first selected index, `-1` for none. Setting replaces the whole selection with the one item (in `None` mode it only moves the caret); out-of-range values coerce to `-1`. |

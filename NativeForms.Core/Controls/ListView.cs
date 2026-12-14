@@ -1249,28 +1249,51 @@ public partial class ListView : OwnerDrawnControl {
     }
   }
 
-  /// <summary>The icon to draw for an item: its explicit image, or its index into the view's image list.</summary>
-  /// <remarks>With a <paramref name="target"/> size the list's variant closest to it is chosen, and a
-  /// template image is tinted for <paramref name="state"/>.</remarks>
-  private IImage? GetIcon(ListViewItem item, Size target = default, ImageDrawState state = ImageDrawState.Normal) {
+  /// <summary>
+  /// Paints an item's icon into <paramref name="box"/> through the shared icon path and says whether it
+  /// had one. An image-list entry is drawn by <see cref="ImageList.Draw"/>: the variant or rescaled copy
+  /// at the box's device size, under the list's <see cref="ImageList.Scaling"/>, tinted for
+  /// <paramref name="state"/> when it is a template. An explicit <see cref="ListViewItem.Image"/> has no
+  /// pixels to rescale and is placed like every other directly set icon (whole-factor enlargement,
+  /// smooth reduction).
+  /// </summary>
+  private bool PaintIcon(IGraphics g, ListViewItem item, Rectangle box, ImageDrawState state) {
+    if (item.Image is { } image) {
+      if (this.CurrentFrameOf(image) is not { } frame)
+        return false;
+
+      IconPlacement.Draw(g, frame, box);
+      return true;
+    }
+
+    var (list, index) = this.IconEntry(item);
+    if (list is null || this.Backend is not { } backend)
+      return false;
+
+    list.Draw(g, backend, this.Theme, index, box, this.Enabled ? state : ImageDrawState.Disabled);
+    return true;
+  }
+
+  /// <summary>The image list and entry an item's icon resolves to, or a <see langword="null"/> list when it has none.</summary>
+  private (ImageList? List, int Index) IconEntry(ListViewItem item) {
+    var list = this.View is ListViewView.LargeIcon or ListViewView.Tile ? this.LargeImageList : this.SmallImageList;
+    if (list is null)
+      return (null, -1);
+
+    var index = ImageList.ResolveIndex(list, item.ImageIndex, item.ImageKey);
+    return index < 0 || index >= list.Count ? (null, -1) : (list, index);
+  }
+
+  /// <summary>The icon an item shows, if any: its explicit image, or its entry in the view's image list.</summary>
+  private IImage? GetIcon(ListViewItem item) {
     // Resolve through CurrentFrameOf: an explicitly assigned image may be an AnimatedImage — what
     // the decoders return, and what a caller builds for a thumbnail — which describes pixels
     // rather than being a bitmap the backend can blit. Handed over raw it paints nothing.
     if (item.Image is { } image)
       return this.CurrentFrameOf(image);
 
-    var list = this.View is ListViewView.LargeIcon or ListViewView.Tile ? this.LargeImageList : this.SmallImageList;
-    var backend = this.Backend;
-    if (list is null || backend is null)
-      return null;
-
-    var index = ImageList.ResolveIndex(list, item.ImageIndex, item.ImageKey);
-    if (index < 0 || index >= list.Count)
-      return null;
-
-    return target.IsEmpty
-        ? list.GetImage(index, backend)
-        : list.GetImage(index, backend, target, this.Theme, this.Enabled ? state : ImageDrawState.Disabled);
+    var (list, index) = this.IconEntry(item);
+    return list is null || this.Backend is not { } backend ? null : list.GetImage(index, backend);
   }
 
   // --- Input -----------------------------------------------------------------------------------
@@ -1862,11 +1885,8 @@ public partial class ListView : OwnerDrawnControl {
     }
 
     var primaryIcon = rowHeight - 4;
-    if (this.GetIcon(item, new Size(primaryIcon, primaryIcon), textColor == theme.SelectionText ? ImageDrawState.Selected : ImageDrawState.Normal) is { } icon) {
-      var iconSize = primaryIcon;
-      g.DrawImage(icon, new Rectangle(left, y + 2, iconSize, iconSize));
-      left += iconSize + _IconGap;
-    }
+    if (this.PaintIcon(g, item, new Rectangle(left, y + 2, primaryIcon, primaryIcon), textColor == theme.SelectionText ? ImageDrawState.Selected : ImageDrawState.Normal))
+      left += primaryIcon + _IconGap;
 
     var textRect = new Rectangle(left, y, x + width - left - _CellPad, rowHeight);
     g.DrawText(TextTrim.ToWidth(g, item.Text, this.Font, textRect.Width), this.Font, textColor, textRect, alignment);
@@ -1888,10 +1908,8 @@ public partial class ListView : OwnerDrawnControl {
       }
 
       var iconSize = this.SmallIconSize;
-      if (this.GetIcon(item, iconSize, selected ? ImageDrawState.Selected : ImageDrawState.Normal) is { } icon) {
-        g.DrawImage(icon, new Rectangle(left, y + Math.Max(0, (rowHeight - iconSize.Height) / 2), iconSize.Width, iconSize.Height));
+      if (this.PaintIcon(g, item, new Rectangle(left, y + Math.Max(0, (rowHeight - iconSize.Height) / 2), iconSize.Width, iconSize.Height), selected ? ImageDrawState.Selected : ImageDrawState.Normal))
         left += iconSize.Width + _IconGap;
-      }
 
       var textColor = selected ? theme.SelectionText : this.ForeColor;
       g.DrawText(item.Text, this.Font, textColor, new Rectangle(left, y, cellX + cellWidth - left - _CellPad, rowHeight), ContentAlignment.MiddleLeft);
@@ -1908,8 +1926,7 @@ public partial class ListView : OwnerDrawnControl {
       GlyphRenderer.FillSelection(g, theme, new Rectangle(cellX, y, cellWidth, rowHeight));
 
     var iconSize = this.LargeIconSize;
-    if (this.GetIcon(item, iconSize, selected ? ImageDrawState.Selected : ImageDrawState.Normal) is { } icon)
-      g.DrawImage(icon, new Rectangle(cellX + ((cellWidth - iconSize.Width) / 2), y + 2, iconSize.Width, iconSize.Height));
+    this.PaintIcon(g, item, new Rectangle(cellX + ((cellWidth - iconSize.Width) / 2), y + 2, iconSize.Width, iconSize.Height), selected ? ImageDrawState.Selected : ImageDrawState.Normal);
 
     // Centred, so clipping alone would eat the start of the name as well as the end and say
     // nothing about either. Shortened to fit, the name keeps the part that identifies it.
@@ -1929,8 +1946,7 @@ public partial class ListView : OwnerDrawnControl {
       GlyphRenderer.FillSelection(g, theme, new Rectangle(cellX, y, cellWidth, rowHeight));
 
     var iconSize = this.LargeIconSize;
-    if (this.GetIcon(item, iconSize, selected ? ImageDrawState.Selected : ImageDrawState.Normal) is { } icon)
-      g.DrawImage(icon, new Rectangle(cellX + _CellPad, y + Math.Max(0, (rowHeight - iconSize.Height) / 2), iconSize.Width, iconSize.Height));
+    this.PaintIcon(g, item, new Rectangle(cellX + _CellPad, y + Math.Max(0, (rowHeight - iconSize.Height) / 2), iconSize.Width, iconSize.Height), selected ? ImageDrawState.Selected : ImageDrawState.Normal);
 
     var left = cellX + _CellPad + iconSize.Width + _IconGap;
     var labelWidth = Math.Max(0, cellX + cellWidth - left - _CellPad);
