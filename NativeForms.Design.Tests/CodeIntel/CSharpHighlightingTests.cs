@@ -209,8 +209,46 @@ internal sealed class CSharpHighlightingTests {
     });
   }
 
+  // The gate holds the recolour against a baseline measured on the same runner in the same run: the
+  // whole file tokenized once. A hosted runner can be several times slower than a workstation, but both
+  // sides slow down together. The two are timed in alternation, so JIT tiering and a busy neighbour
+  // affect them alike, and the best of seven of each is compared.
   [Test]
+  public void Given_A5000LineFile_When_ALineIsEdited_Then_RecolouringCostsAFractionOfTokenizingTheFile() {
+    var (lexer, lines, states) = FiveThousandLines();
+
+    var edit = TimeSpan.MaxValue;
+    var whole = TimeSpan.MaxValue;
+    for (var run = -1; run < 7; ++run) {
+      var recolour = Time(() => RecolourAfterAnEdit(lexer, lines, states, run));
+      var all = Time(() => TokenizeFile(lexer, lines));
+      if (run < 0)
+        continue; // warm-up
+
+      edit = recolour < edit ? recolour : edit;
+      whole = all < whole ? all : whole;
+    }
+
+    // 90 tokenized lines against 5000: about a 55th, if a line costs the same wherever it is and whatever
+    // came before. A tenth leaves a wide margin for noise; a recolour whose cost grows with the file, or
+    // a lexer state that makes later lines expensive, does not fit under it.
+    TestContext.Out.WriteLine($"recolour: {edit.TotalMilliseconds:0.000} ms, whole file: {whole.TotalMilliseconds:0.000} ms");
+    Assert.That(edit.Ticks, Is.LessThan(whole.Ticks / 10));
+  }
+
+  // Wall-clock against a fixed number, so advisory: run with --filter TestCategory=Performance.
+  [Test]
+  [Category("Performance")]
+  [Explicit("Wall-clock budget; run with --filter TestCategory=Performance.")]
   public void Given_A5000LineFile_When_ALineIsEdited_Then_RecolouringTheVisibleLinesTakesLessThanAFrame() {
+    var (lexer, lines, states) = FiveThousandLines();
+
+    var best = BestOf(5, run => RecolourAfterAnEdit(lexer, lines, states, run));
+
+    Assert.That(best, Is.LessThan(TimeSpan.FromMilliseconds(16)));
+  }
+
+  private static (CSharpLexicalTokenizer Lexer, List<string> Lines, int[] States) FiveThousandLines() {
     var lexer = new CSharpLexicalTokenizer(_Light);
     var lines = new List<string>();
     for (var i = 0; i < 5000; ++i)
@@ -220,23 +258,43 @@ internal sealed class CSharpHighlightingTests {
     for (var i = 0; i < lines.Count; ++i)
       states[i + 1] = lexer.Tokenize(lines[i], states[i]).EndState;
 
-    // One keystroke in the middle, then the paint of the 60 visible lines around it: the editor re-derives the
-    // states from the edited line down and tokenizes what is visible. Best of five, against scheduling noise.
+    return (lexer, lines, states);
+  }
+
+  /// <summary>One keystroke in the middle, then the paint of the 60 visible lines around it: the editor
+  /// re-derives the states from the edited line down and tokenizes what is visible.</summary>
+  private static void RecolourAfterAnEdit(CSharpLexicalTokenizer lexer, List<string> lines, int[] states, int run) {
+    lines[2500] = lines[2500] + (run % 2 == 0 ? "x" : "");
+    var state = states[2500];
+    for (var i = 2500; i < 2530; ++i)
+      state = lexer.Tokenize(lines[i], state).EndState;
+    for (var i = 2470; i < 2530; ++i)
+      _ = lexer.Tokenize(lines[i], states[i]);
+  }
+
+  private static void TokenizeFile(CSharpLexicalTokenizer lexer, List<string> lines) {
+    var state = 0;
+    foreach (var line in lines)
+      state = lexer.Tokenize(line, state).EndState;
+  }
+
+  private static TimeSpan Time(Action work) {
+    var watch = Stopwatch.StartNew();
+    work();
+    return watch.Elapsed;
+  }
+
+  /// <summary>The fastest of <paramref name="runs"/> timed runs after one untimed warm-up: the least disturbed by scheduling.</summary>
+  private static TimeSpan BestOf(int runs, Action<int> work) {
+    work(-1);
     var best = TimeSpan.MaxValue;
-    for (var run = 0; run < 5; ++run) {
-      lines[2500] = lines[2500] + (run % 2 == 0 ? "x" : "");
-      var watch = Stopwatch.StartNew();
-      var state = states[2500];
-      for (var i = 2500; i < 2530; ++i)
-        state = lexer.Tokenize(lines[i], state).EndState;
-      for (var i = 2470; i < 2530; ++i)
-        _ = lexer.Tokenize(lines[i], states[i]);
-      watch.Stop();
-      if (watch.Elapsed < best)
-        best = watch.Elapsed;
+    for (var run = 0; run < runs; ++run) {
+      var elapsed = Time(() => work(run));
+      if (elapsed < best)
+        best = elapsed;
     }
 
-    Assert.That(best, Is.LessThan(TimeSpan.FromMilliseconds(16)));
+    return best;
   }
 
   [Test]
