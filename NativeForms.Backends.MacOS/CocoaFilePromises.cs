@@ -31,7 +31,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// <see cref="UnmanagedCallersOnlyAttribute"/> function pointer, so nothing is marshalled.
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaFilePromises {
+internal static unsafe partial class CocoaFilePromises {
   /// <summary><c>BLOCK_IS_GLOBAL</c>: the literal lives forever and copying it returns itself.</summary>
   private const int BlockIsGlobal = 1 << 28;
 
@@ -121,14 +121,14 @@ internal static unsafe class CocoaFilePromises {
       CocoaRuntime.class_addMethod(
           created,
           CocoaRuntime.sel_registerName("filePromiseProvider:fileNameForType:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nint, nint>)&FileName,
+          FileNamePointer,
           "@@:@@");
 
       // "v@:@@@?": the provider, the destination URL, and the completion block.
       CocoaRuntime.class_addMethod(
           created,
           CocoaRuntime.sel_registerName("filePromiseProvider:writePromiseToURL:completionHandler:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, void>)&WritePromise,
+          WritePromisePointer,
           "v@:@@@?");
       CocoaRuntime.objc_registerClassPair(created);
       _delegateClass = created;
@@ -187,7 +187,7 @@ internal static unsafe class CocoaFilePromises {
       return;
 
     var invoke = ((BlockLiteral*)block)->Invoke;
-    ((delegate* unmanaged<nint, nint, void>)invoke)(block, error);
+    ((delegate* unmanaged[Cdecl]<nint, nint, void>)invoke)(block, error);
   }
 
   /// <summary>An autoreleased <c>NSError</c> in <c>NSCocoaErrorDomain</c> (<c>NSFileWriteUnknownError</c>) with a description.</summary>
@@ -358,7 +358,7 @@ internal static unsafe class CocoaFilePromises {
     var reader = (BlockLiteral*)NativeMemory.AllocZeroed((nuint)sizeof(BlockLiteral));
     reader->Isa = globalBlockClass;
     reader->Flags = BlockIsGlobal;
-    reader->Invoke = (nint)(delegate* unmanaged<nint, nint, nint, void>)&Received;
+    reader->Invoke = ReceivedPointer;
     reader->Descriptor = (nint)descriptor;
     _reader = reader;
     return reader;

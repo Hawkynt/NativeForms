@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// <summary>
 /// The Cairo and Pango entry points the GTK backend draws with. Cairo provides the immediate-mode
 /// vector surface handed to each "draw" callback; Pango (via PangoCairo) lays out and renders text.
-/// Bound with <see cref="LibraryImportAttribute"/> so nothing is marshalled by reflection at runtime.
+/// Bound with <c>[LibraryImport]</c> so nothing is marshalled by reflection at runtime.
 /// </summary>
 internal static partial class NativeMethods {
   private const string Cairo = "libcairo.so.2";

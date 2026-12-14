@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// <remarks>
 /// <para>
 /// WebKitGTK is optional: a desktop without it must still run every other control. The library is loaded
-/// with <see cref="NativeLibrary.TryLoad(string, out nint)"/> — <c>libwebkit2gtk-4.1</c> (libsoup 3), falling
+/// with <see cref="NativeLibrary.TryLoad(string, out IntPtr)"/> — <c>libwebkit2gtk-4.1</c> (libsoup 3), falling
 /// back to <c>libwebkit2gtk-4.0</c> (libsoup 2); both are the GTK 3 builds — and its exports are called through
 /// unmanaged function pointers. <c>[LibraryImport]</c> cannot name a library with two possible sonames, and a
 /// missing library must answer "not available" instead of throwing on the first call; function pointers resolved
@@ -151,7 +151,11 @@ internal static unsafe class GtkWebKit {
   /// <summary>A null-terminated UTF-8 copy of <paramref name="text"/> for a <c>const gchar*</c> argument.</summary>
   internal static byte[] Utf8(string text) {
     var bytes = new byte[Encoding.UTF8.GetByteCount(text) + 1];
+#if NETCOREAPP2_1_OR_GREATER || NETSTANDARD2_1_OR_GREATER
     Encoding.UTF8.GetBytes(text, bytes);
+#else
+    Encoding.UTF8.GetBytes(text, 0, text.Length, bytes, 0);
+#endif
     return bytes;
   }
 

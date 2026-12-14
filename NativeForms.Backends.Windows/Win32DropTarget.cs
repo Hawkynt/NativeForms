@@ -22,7 +22,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <c>WM_DROPFILES</c> drop, which carries only real paths and only the final drop.
 /// </para>
 /// </remarks>
-internal sealed unsafe class Win32DropTarget : IWin32ComCallable {
+internal sealed unsafe partial class Win32DropTarget : IWin32ComCallable {
   private static readonly void** _vtable = CreateVtable();
 
   private readonly IWindowPeer _window;
@@ -54,10 +54,10 @@ internal sealed unsafe class Win32DropTarget : IWin32ComCallable {
 
   private static void** CreateVtable() {
     var vtable = Win32ComObject.CreateVtable(7);
-    vtable[3] = (delegate* unmanaged<nint, nint, uint, NativeMethods.POINT, uint*, int>)&DragEnter;
-    vtable[4] = (delegate* unmanaged<nint, uint, NativeMethods.POINT, uint*, int>)&DragOver;
-    vtable[5] = (delegate* unmanaged<nint, int>)&DragLeave;
-    vtable[6] = (delegate* unmanaged<nint, nint, uint, NativeMethods.POINT, uint*, int>)&Drop;
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, nint, uint, NativeMethods.POINT, uint*, int>)DragEnterPointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, uint, NativeMethods.POINT, uint*, int>)DragOverPointer;
+    vtable[5] = (delegate* unmanaged[Stdcall]<nint, int>)DragLeavePointer;
+    vtable[6] = (delegate* unmanaged[Stdcall]<nint, nint, uint, NativeMethods.POINT, uint*, int>)DropPointer;
     return vtable;
   }
 

@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// native dialogs, and owner-drawn rendering through CoreGraphics/CoreText. It is still under
 /// construction; the gaps are documented in <c>docs/backends.md</c> and tracked in <c>docs/PRD.md</c>.
 /// </summary>
-public sealed class CocoaBackend : IPlatformBackend {
+public sealed partial class CocoaBackend : IPlatformBackend {
   /// <inheritdoc/>
   public string Name => "Cocoa";
 

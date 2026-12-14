@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
 
 namespace Hawkynt.NativeForms.Backends.Windows;
@@ -13,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// position out of the control rather than the message, whose 16-bit field would truncate a long range —
 /// applies it, and then reports the gesture so the core can clamp and raise its own events.
 /// </remarks>
-internal sealed class ScrollBarPeer : Win32ChildPeer, IScrollBarPeer {
+internal sealed partial class ScrollBarPeer : Win32ChildPeer, IScrollBarPeer {
   private readonly bool _vertical;
   private int _minimum;
   private int _maximum = 100;
@@ -96,7 +97,7 @@ internal sealed class ScrollBarPeer : Win32ChildPeer, IScrollBarPeer {
       return;
 
     var info = new NativeMethods.SCROLLINFO {
-      cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.SCROLLINFO>(),
+      cbSize = (uint)Marshal.SizeOf<NativeMethods.SCROLLINFO>(),
       fMask = mask,
       nMin = _minimum,
       nMax = _maximum,
@@ -110,7 +111,7 @@ internal sealed class ScrollBarPeer : Win32ChildPeer, IScrollBarPeer {
   /// <summary>Reads the selected members out of the control.</summary>
   private NativeMethods.SCROLLINFO Query(uint mask) {
     var info = new NativeMethods.SCROLLINFO {
-      cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.SCROLLINFO>(),
+      cbSize = (uint)Marshal.SizeOf<NativeMethods.SCROLLINFO>(),
       fMask = mask,
     };
 

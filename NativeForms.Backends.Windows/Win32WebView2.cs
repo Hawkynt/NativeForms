@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// years; the SDK's own loader is a closed binary.
 /// </para>
 /// <para>
-/// Both libraries are resolved with <see cref="NativeLibrary.TryLoad(string, out nint)"/> and called through
+/// Both libraries are resolved with <see cref="NativeLibrary.TryLoad(string, out IntPtr)"/> and called through
 /// unmanaged function pointers rather than <c>[LibraryImport]</c>: neither sits on the DLL search path under a
 /// fixed name (the runtime's folder carries its version), and a missing one must answer "not available" rather
 /// than fail the call.
@@ -29,7 +29,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// the thread must be an STA — the same demand OLE drag and drop makes (<see cref="Win32Ole"/>).
 /// </para>
 /// </remarks>
-internal static unsafe class Win32WebView2 {
+internal static unsafe partial class Win32WebView2 {
   /// <summary><c>RPC_E_CHANGED_MODE</c>: the thread is a multithreaded apartment, which WebView2 cannot run in.
   /// Reported as the failure's native status so a host can tell "no runtime" from "wrong thread".</summary>
   private const int _RpcChangedMode = unchecked((int)0x80010106);
@@ -38,10 +38,10 @@ internal static unsafe class Win32WebView2 {
   private static int _probe;
 
   /// <summary><c>WebView2Loader.dll!CreateCoreWebView2EnvironmentWithOptions(browserFolder, userDataFolder, options, handler)</c>.</summary>
-  private static delegate* unmanaged<char*, char*, nint, nint, int> _createWithLoader;
+  private static delegate* unmanaged[Stdcall]<char*, char*, nint, nint, int> _createWithLoader;
 
   /// <summary><c>EmbeddedBrowserWebView.dll!CreateWebViewEnvironmentWithOptionsInternal(checkRunningInstance, runtimeType, userDataFolder, options, handler)</c>.</summary>
-  private static delegate* unmanaged<int, int, char*, nint, nint, int> _createInternal;
+  private static delegate* unmanaged[Stdcall]<int, int, char*, nint, nint, int> _createInternal;
 
   /// <summary>The handler vtable for <c>ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler</c>.</summary>
   private static void** _completedVtable;
@@ -64,7 +64,7 @@ internal static unsafe class Win32WebView2 {
   private static bool Probe() {
     if (NativeLibrary.TryLoad("WebView2Loader.dll", typeof(Win32WebView2).Assembly, DllImportSearchPath.ApplicationDirectory | DllImportSearchPath.AssemblyDirectory, out var loader)
         && NativeLibrary.TryGetExport(loader, "CreateCoreWebView2EnvironmentWithOptions", out var create)) {
-      _createWithLoader = (delegate* unmanaged<char*, char*, nint, nint, int>)create;
+      _createWithLoader = (delegate* unmanaged[Stdcall]<char*, char*, nint, nint, int>)create;
       // The loader itself is not the runtime: a loader without an installed runtime fails every creation,
       // so ask it whether there is one, the way its own documentation recommends.
       return !NativeLibrary.TryGetExport(loader, "GetAvailableCoreWebView2BrowserVersionString", out var version) || HasBrowserVersion(version);
@@ -75,13 +75,13 @@ internal static unsafe class Win32WebView2 {
         || !NativeLibrary.TryGetExport(library, "CreateWebViewEnvironmentWithOptionsInternal", out var entry))
       return false;
 
-    _createInternal = (delegate* unmanaged<int, int, char*, nint, nint, int>)entry;
+    _createInternal = (delegate* unmanaged[Stdcall]<int, int, char*, nint, nint, int>)entry;
     return true;
   }
 
   private static bool HasBrowserVersion(nint export) {
     char* version = null;
-    var hr = ((delegate* unmanaged<char*, char**, int>)export)(null, &version);
+    var hr = ((delegate* unmanaged[Stdcall]<char*, char**, int>)export)(null, &version);
     if (version != null)
       NativeMethods.CoTaskMemFree((nint)version);
 
@@ -153,7 +153,7 @@ internal static unsafe class Win32WebView2 {
 
     if (_completedVtable == null) {
       var vtable = Win32ComObject.CreateVtable(4);
-      vtable[3] = (delegate* unmanaged<nint, int, nint, int>)&EnvironmentCompleted;
+      vtable[3] = (delegate* unmanaged[Stdcall]<nint, int, nint, int>)EnvironmentCompletedPointer;
       _completedVtable = vtable;
     }
 

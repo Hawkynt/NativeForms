@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// returns); rendering image and text together would need a composite <c>GtkBox</c>, so a captioned
 /// label keeps its text and does not render the image. The image alignment is not rendered either.
 /// </summary>
-internal sealed class GtkLabelPeer : GtkControlPeer, ILabelPeer {
+internal sealed partial class GtkLabelPeer : GtkControlPeer, ILabelPeer {
   private ContentAlignment _textAlign;
   private bool _useMnemonic = true;
   private GtkImage? _image;

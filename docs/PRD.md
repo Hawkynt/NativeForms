@@ -127,6 +127,19 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
 - [x] **Trim/AOT can't regress**: per-platform NativeAOT publish in CI runs with
       `-p:TreatWarningsAsErrors=true`, so any IL2xxx/IL3xxx warning fails the build. Demo AOT binary is
       **~1.6 MB** self-contained (whole app + runtime); size reported in CI every run.
+- [x] **Every package, as a consumer meets it**: `NativeForms.AotSmoke` references core, the three
+      backends and the flags, is published with NativeAOT (warnings as errors) on each OS and run — a
+      window to first paint, an off-screen render read back, the flag images decoded — so a package
+      that trims or compiles ahead of time wrongly fails CI rather than a consumer.
+- [x] **Wide library targets, newest-only applications**: the packages build for .NET Framework 4.5
+      and 4.7, .NET Standard 2.0/2.1, .NET Core 3.1 and .NET 5 to 11 (macOS backend: no .NET
+      Framework), with FrameworkExtensions.Backports below .NET 10; the apps target .NET 11 only.
+      Below .NET 5 callbacks go through kept-alive delegates, below .NET 8 `[LibraryImport]` becomes
+      `[DllImport]`, and without default interface members the defaults are generated
+      (`NativeForms.DownLevel.Generators`). The suite runs on .NET 11, and on .NET 10 everywhere and
+      .NET Framework 4.8.1 on Windows less the tests that drive an application (gallery accessibility
+      trees, startup harness; on .NET Framework also the Cocoa tests and the virtual-file tests, which
+      call COM through function pointers). See [backends.md](backends.md#runtimes).
 - [x] Append to a bound `ObservableList<T>` with no listener allocates **0 bytes** (null-conditional
       short-circuits the event args) — asserted.
 - [x] Empty `Form` realized: **< 8 KB** managed allocation (measured ~920 B, asserted).

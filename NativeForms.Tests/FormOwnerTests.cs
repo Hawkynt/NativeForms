@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// </summary>
 [TestFixture]
 [NonParallelizable]
-internal sealed class FormOwnerTests {
+internal sealed partial class FormOwnerTests {
   private static HeadlessWindowPeer PeerOf(Form form) => (HeadlessWindowPeer)form.WindowPeer!;
 
   [Test]
@@ -108,5 +108,5 @@ internal sealed class FormOwnerTests {
   }
 
   /// <summary>Snapshot of the owner a peer held at one moment.</summary>
-  private sealed record IWindowPeerProbe(Backends.IWindowPeer? Owner);
+  private sealed partial record IWindowPeerProbe(Backends.IWindowPeer? Owner);
 }

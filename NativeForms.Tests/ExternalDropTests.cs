@@ -5,7 +5,7 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms.Tests;
 
 [TestFixture]
-internal sealed class ExternalDropTests {
+internal sealed partial class ExternalDropTests {
   [Test]
   public void Drop_accepted_by_realized_form_raises_enter_and_drop() {
     var files = new[] { "first.png", "second.png" };
@@ -48,7 +48,7 @@ internal sealed class ExternalDropTests {
     });
   }
 
-  private sealed class DropBackend(object data, Point point, DragDropEffects allowed) : IPlatformBackend {
+  private sealed partial class DropBackend(object data, Point point, DragDropEffects allowed) : IPlatformBackend {
     private readonly FakeWindowPeer _window = new();
     public DragDropEffects Result { get; private set; }
     public string Name => "Drop test";
@@ -79,7 +79,7 @@ internal sealed class ExternalDropTests {
     public void Quit() { }
   }
 
-  private sealed class FakeWindowPeer : IWindowPeer {
+  private sealed partial class FakeWindowPeer : IWindowPeer {
     private Rectangle _bounds;
     public event EventHandler? GotFocus { add { } remove { } }
     public event EventHandler? LostFocus { add { } remove { } }

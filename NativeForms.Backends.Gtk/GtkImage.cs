@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// straight-alpha source is premultiplied into a private, unmanaged buffer kept alive for the surface's
 /// lifetime, since <c>cairo_image_surface_create_for_data</c> does not copy the pixels it wraps.
 /// </summary>
-internal sealed class GtkImage : IImage {
+internal sealed partial class GtkImage : IImage {
   private nint _surface;
   private nint _buffer;
   private readonly int _stride;
@@ -102,7 +102,11 @@ internal sealed class GtkImage : IImage {
     if (Vector.IsHardwareAccelerated) {
       var opaque = new Vector<uint>(0xFF000000u);
       for (; x <= row.Length - Vector<uint>.Count; x += Vector<uint>.Count)
+#if NETCOREAPP3_0_OR_GREATER
         if (!Vector.GreaterThanOrEqualAll(new Vector<uint>(row[x..]), opaque))
+#else
+        if (!Vector.GreaterThanOrEqualAll(MemoryMarshal.Read<Vector<uint>>(MemoryMarshal.AsBytes(row[x..])), opaque))
+#endif
           return false;
     }
 

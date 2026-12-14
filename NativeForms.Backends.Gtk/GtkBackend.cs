@@ -105,7 +105,7 @@ public sealed partial class GtkBackend : IPlatformBackend {
       return;
 
     unsafe {
-      var handler = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnSettingsChanged;
+      var handler = OnSettingsChangedPointer;
       NativeMethods.g_signal_connect_data(settings, "notify::gtk-theme-name", handler, 0, 0, 0);
       NativeMethods.g_signal_connect_data(settings, "notify::gtk-application-prefer-dark-theme", handler, 0, 0, 0);
 
@@ -474,7 +474,7 @@ public sealed partial class GtkBackend : IPlatformBackend {
     EnsureInitialized();
     var handle = GCHandle.Alloc(action);
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, int>)&OnIdle;
+      var callback = OnIdlePointer;
       NativeMethods.g_idle_add_full(NativeMethods.G_PRIORITY_DEFAULT, callback, GCHandle.ToIntPtr(handle), 0);
     }
   }

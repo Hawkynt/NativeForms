@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// and delivered as a <c>VirtualFile[]</c> (<see cref="CocoaFilePromises"/>). A drag this process
 /// started itself that comes back delivers its original payload.
 /// </summary>
-internal static unsafe class CocoaExternalDrop {
+internal static unsafe partial class CocoaExternalDrop {
   private const nuint _Copy = 1; // NSDragOperationCopy
 
   private static readonly ConcurrentDictionary<nint, CocoaWindowPeer> _windows = new();
@@ -31,12 +31,12 @@ internal static unsafe class CocoaExternalDrop {
       CocoaRuntime.class_addMethod(
           cls,
           CocoaRuntime.sel_registerName("draggingEntered:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nuint>)&DraggingEntered,
+          DraggingEnteredPointer,
           "Q@:@");
       CocoaRuntime.class_addMethod(
           cls,
           CocoaRuntime.sel_registerName("performDragOperation:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, byte>)&PerformDragOperation,
+          PerformDragOperationPointer,
           "c@:@");
       _installedClass = cls;
     }

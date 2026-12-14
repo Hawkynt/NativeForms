@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// call, and whose font description is only rebuilt when the font actually changes. The clip stack
 /// is Cairo's own save/restore, so <see cref="PushClip"/>/<see cref="PopClip"/> must be balanced.
 /// </summary>
-internal sealed class GtkGraphics : IGraphics, IDisposable {
+internal sealed partial class GtkGraphics : IGraphics, IDisposable {
   private nint _cr;
 
   // The reusable Pango layout plus the font identity it currently carries.

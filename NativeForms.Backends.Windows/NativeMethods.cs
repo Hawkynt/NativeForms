@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <summary>
 /// The complete Win32 surface this backend touches: USER32/KERNEL32 entry points, the handful of
 /// structs the message loop needs, and the window-style/message constants. Everything here is
-/// source-generated P/Invoke (<see cref="LibraryImportAttribute"/>) over blittable, pointer-sized
+/// source-generated P/Invoke (<c>[LibraryImport]</c>) over blittable, pointer-sized
 /// handles (<see cref="nint"/>/<see cref="nuint"/>) so the whole layer stays trim- and AOT-safe.
 /// </summary>
 internal static partial class NativeMethods {
@@ -315,7 +315,7 @@ internal static partial class NativeMethods {
     /// <summary>Class style flags (<c>CS_*</c>).</summary>
     public uint style;
 
-    /// <summary>Pointer to the window procedure (a <c>delegate* unmanaged</c> function pointer).</summary>
+    /// <summary>Pointer to the window procedure (a <c>delegate* unmanaged[Stdcall]</c> function pointer).</summary>
     public nint lpfnWndProc;
 
     /// <summary>Extra bytes to allocate following the window-class structure.</summary>

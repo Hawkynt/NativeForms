@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// timer id, the same state-recovery pattern the window procedures use. Because <c>WM_TIMER</c> only
 /// flows while the loop pumps, ticks always arrive on the UI thread.
 /// </summary>
-internal sealed unsafe class Win32TimerPeer : ITimerPeer {
+internal sealed unsafe partial class Win32TimerPeer : ITimerPeer {
   /// <summary>Maps a live timer id to its peer so the static <see cref="TimerProc"/> can find it.</summary>
   private static readonly ConcurrentDictionary<nuint, Win32TimerPeer> _timers = new();
 
@@ -25,7 +25,7 @@ internal sealed unsafe class Win32TimerPeer : ITimerPeer {
   /// <inheritdoc/>
   public void Start(int intervalMs) {
     this.Stop();
-    var callback = (nint)(delegate* unmanaged<nint, uint, nuint, uint, void>)&TimerProc;
+    var callback = TimerProcPointer;
     var id = NativeMethods.SetTimer(0, 0, (uint)intervalMs, callback);
     if (id == 0)
       return;

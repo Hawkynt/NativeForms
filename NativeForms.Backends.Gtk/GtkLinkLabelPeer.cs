@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// the caption to <c>xdg-open</c>. The widget still marks itself visited on activation, which is why the
 /// core's flag is pushed back in rather than left to drift.
 /// </remarks>
-internal sealed class GtkLinkLabelPeer : GtkControlPeer, ILinkLabelPeer {
+internal sealed partial class GtkLinkLabelPeer : GtkControlPeer, ILinkLabelPeer {
   private bool _visited;
 
   /// <inheritdoc />
@@ -39,7 +39,7 @@ internal sealed class GtkLinkLabelPeer : GtkControlPeer, ILinkLabelPeer {
 
     var data = this.PinSelf();
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int>)&OnActivateLink;
+      var callback = OnActivateLinkPointer;
       NativeMethods.g_signal_connect_data(_widget, "activate-link", callback, data, 0, 0);
     }
   }

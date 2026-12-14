@@ -25,6 +25,40 @@ own in-process capture. Nothing is staged, and nothing is a mock-up.
 | Drops in                                  | final drop, file URIs         | OLE `IDropTarget`: hover + virtual files | final drop, file URLs + file promises (promises not verified)                                                                                |
 | CI verification                           | autopilot, 160 checks, gating | 16-page shoot + real `SendInput`, gating | 16-page shoot + `NSEvent`s posted into the application's own queue (no Accessibility grant needed), reporting                                 |
 
+## Runtimes
+
+The packages are libraries, so they build for every runtime a consumer may still be on; the demo,
+the designer and the probes are applications and target the newest .NET only.
+
+| Package                              | Target frameworks                                                                 | Runs on                                                                 |
+| ------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `Hawkynt.NativeForms` (core), `.Flags` | net11.0 – net5.0, netcoreapp3.1, netstandard2.1, netstandard2.0, net47, net45    | .NET Framework 4.5+, .NET Core 3.1, .NET 5 – 11, any .NET Standard 2.0 host |
+| `Hawkynt.NativeForms.Backends.Windows` | the same                                                                        | Windows: .NET Framework 4.5+ and .NET Core 3.1 / .NET 5+                |
+| `Hawkynt.NativeForms.Backends.Gtk`     | the same                                                                        | Linux (GTK 3): .NET Core 3.1 / .NET 5+, and Mono for the .NET Framework assets |
+| `Hawkynt.NativeForms.Backends.MacOS`   | the same without .NET Framework                                                 | macOS: .NET Core 3.1 / .NET 5+ — no .NET Framework runs on macOS        |
+
+What changes between them is how the toolkit reaches the platform, never what it does:
+
+- **Native callbacks.** From .NET 5 a callback is an `[UnmanagedCallersOnly]` method handed over by
+  address: no delegate, nothing to keep alive. Before that the same method is wrapped in a delegate
+  of the same signature and calling convention, `Marshal.GetFunctionPointerForDelegate` makes the
+  thunk, and the delegate is held for the life of the process. The `NativeForms.DownLevel.Generators`
+  analyzer writes both forms from the one method.
+- **P/Invoke.** `[LibraryImport]` from .NET 8; before that (.NET 7 included, whose generator cannot
+  marshal `in Guid`) the same declarations compile to `[DllImport]` with the identical native
+  signature (UTF-8 strings are encoded and pinned by hand).
+- **Interfaces.** The backend and drawing interfaces give optional members a default body from
+  .NET Core 3.0 and .NET Standard 2.1. Before that they are abstract and the analyzer gives each
+  implementing class the same default, so a custom backend or `IGraphics` must be `partial` there.
+- **BCL surface.** Below .NET 10 the missing APIs come from
+  [FrameworkExtensions.Backports](https://www.nuget.org/packages/FrameworkExtensions.Backports);
+  .NET 10 and 11 consumers carry no extra dependency.
+- **Trimming and Native AOT.** Every package is marked AOT-compatible from .NET 7, and CI publishes
+  a consumer of all of them with Native AOT, warnings as errors, and runs it on each platform.
+
+.NET Framework 3.5 and 4.0 are not supported: the public API is built on `IReadOnlyList<T>` and
+`IReadOnlyCollection<T>`, which those runtimes lack.
+
 ## Side by side
 
 Every page of the gallery, left to right: GTK 3, Win32, Cocoa. Nothing is scaled — each panel is that

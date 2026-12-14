@@ -32,7 +32,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// subclass on the EDIT: the replacement proc is a static function pointer and the peer is recovered
 /// from a handle-keyed map, never from a captured closure or a marshalled delegate.
 /// </remarks>
-internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
+internal unsafe partial class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
   /// <summary>Maps a live EDIT window to its peer so the static <see cref="EditProc"/> can find it.</summary>
   private static readonly ConcurrentDictionary<nint, TextBoxPeer> _edits = new();
 
@@ -98,7 +98,7 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
     _edits[Handle] = this;
     NativeMethods.SetWindowSubclass(
         Handle,
-        (nint)(delegate* unmanaged<nint, uint, nint, nint, nuint, nint, nint>)&EditProc,
+        EditProcPointer,
         _EditSubclassId,
         0);
   }
@@ -110,7 +110,7 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
 
     NativeMethods.RemoveWindowSubclass(
         Handle,
-        (nint)(delegate* unmanaged<nint, uint, nint, nint, nuint, nint, nint>)&EditProc,
+        EditProcPointer,
         _EditSubclassId);
 
     _edits.TryRemove(Handle, out _);

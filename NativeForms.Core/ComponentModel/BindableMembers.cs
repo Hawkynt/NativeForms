@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace Hawkynt.NativeForms;
 
 /// <summary>
@@ -20,8 +22,29 @@ internal static class BindableMembers {
   /// <exception cref="ArgumentException">No public readable property of that name exists.</exception>
   public static Func<object?, object?> Require<T>(string memberName, string parameterName)
       where T : IBindableMembers
+#if SUPPORTS_STATIC_ABSTRACT_INTERFACE_MEMBERS
       => T.GetMemberAccessor(memberName)
+#else
+      => BindableMemberLookup<T>.GetMemberAccessor?.Invoke(memberName)
+#endif
          ?? throw new ArgumentException(
              $"'{memberName}' is not a public readable property of {typeof(T).Name}.",
              parameterName);
 }
+
+#if !SUPPORTS_STATIC_ABSTRACT_INTERFACE_MEMBERS
+/// <summary>
+/// Where a <see cref="BindableAttribute"/> model's generated lookup is found on frameworks without
+/// static abstract interface members.
+/// </summary>
+/// <remarks>
+/// The generated code registers the type's lookup here from a module initializer, so it is in place
+/// before any code of the model's assembly runs. Not meant to be called directly.
+/// </remarks>
+/// <typeparam name="T">The model type.</typeparam>
+[EditorBrowsable(EditorBrowsableState.Never)]
+public static class BindableMemberLookup<T> where T : IBindableMembers {
+  /// <summary>The model's member lookup, set by its generated code.</summary>
+  public static Func<string, Func<object?, object?>?>? GetMemberAccessor { get; set; }
+}
+#endif

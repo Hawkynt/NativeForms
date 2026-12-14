@@ -346,7 +346,7 @@ internal static partial class NativeMethods {
   internal static unsafe int GetAccessibleRole(nint accessible, out VARIANT role) {
     var self = VARIANT.Self;
     fixed (VARIANT* r = &role)
-      return ((delegate* unmanaged<nint, VARIANT*, VARIANT*, int>)(((void**)*(void**)accessible)[13]))(
+      return ((delegate* unmanaged[Stdcall]<nint, VARIANT*, VARIANT*, int>)(((void**)*(void**)accessible)[13]))(
           accessible, &self, r);
   }
 
