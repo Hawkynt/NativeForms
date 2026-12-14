@@ -1127,10 +1127,13 @@ internal class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDragSourcePe
   /// client rectangle, so anything drawn past it lands in
   /// <see cref="RecordingGraphics.OutOfBoundsOperations"/> — a real backend's window would clip it
   /// away, and the fake must not pretend otherwise.</summary>
-  public RecordingGraphics RaisePaint() {
-    var client = new Rectangle(Point.Empty, this.Bounds.Size);
-    var graphics = new RecordingGraphics { Surface = client };
-    this.Paint?.Invoke(this, new PaintEventArgs(graphics, client));
+  public RecordingGraphics RaisePaint() => this.RaisePaint(new Rectangle(Point.Empty, this.Bounds.Size));
+
+  /// <summary>Raises <see cref="Paint"/> for an invalidated part of the canvas, as a real peer
+  /// passes the region the window system asked to have redrawn.</summary>
+  public RecordingGraphics RaisePaint(Rectangle clip) {
+    var graphics = new RecordingGraphics { Surface = new Rectangle(Point.Empty, this.Bounds.Size) };
+    this.Paint?.Invoke(this, new PaintEventArgs(graphics, clip));
     return graphics;
   }
 

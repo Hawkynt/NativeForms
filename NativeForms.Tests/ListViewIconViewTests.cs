@@ -155,4 +155,28 @@ internal sealed class ListViewIconViewTests {
     var textOps = g.Operations.Count(static o => o.StartsWith("text "));
     Assert.That(textOps, Is.LessThan(60), "only the visible cells are painted");
   }
+
+  [Test]
+  public void A_paint_for_one_cell_draws_that_cell_and_no_other() {
+    var list = MakeIconList(ListViewView.LargeIcon, 12);
+    var canvas = Realize(list);
+
+    var g = canvas.RaisePaint(list.GetItemBounds(5));
+
+    var labels = g.Operations.Where(static o => o.StartsWith("text ")).ToList();
+    Assert.Multiple(() => {
+      Assert.That(labels, Has.Count.EqualTo(1), "a cell the clip does not touch is not drawn");
+      Assert.That(labels[0], Does.Contain("\"Item5\""));
+    });
+  }
+
+  [Test]
+  public void A_paint_of_the_whole_canvas_still_draws_every_visible_cell() {
+    var list = MakeIconList(ListViewView.LargeIcon, 12);
+    var canvas = Realize(list);
+
+    var g = canvas.RaisePaint(new Rectangle(0, 0, 300, 220));
+
+    Assert.That(g.Operations.Count(static o => o.StartsWith("text ")), Is.EqualTo(12));
+  }
 }
