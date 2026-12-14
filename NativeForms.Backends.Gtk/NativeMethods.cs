@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 
 /// <summary>
 /// The complete set of GTK 3, GObject and GLib entry points this backend needs, bound with
-/// source-generated <see cref="LibraryImportAttribute"/> stubs so nothing is marshalled by
+/// source-generated <c>[LibraryImport]</c> stubs so nothing is marshalled by
 /// reflection at runtime — keeping the assembly trim- and NativeAOT-safe. All widget and
 /// <c>gpointer</c> handles are represented as <see cref="nint"/>; GTK strings are UTF-8.
 /// </summary>

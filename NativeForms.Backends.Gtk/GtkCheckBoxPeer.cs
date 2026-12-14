@@ -23,7 +23,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// from checked back to unchecked on one desktop out of three.
 /// </para>
 /// </remarks>
-internal sealed class GtkCheckBoxPeer : GtkControlPeer, ICheckBoxPeer {
+internal sealed partial class GtkCheckBoxPeer : GtkControlPeer, ICheckBoxPeer {
   private CheckState _state;
   private bool _threeState;
   private bool _suppressToggle;
@@ -85,7 +85,7 @@ internal sealed class GtkCheckBoxPeer : GtkControlPeer, ICheckBoxPeer {
 
     var data = this.PinSelf();
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnToggled;
+      var callback = OnToggledPointer;
       NativeMethods.g_signal_connect_data(_widget, "toggled", callback, data, 0, 0);
     }
   }

@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Drawing;
 /// the blend of its two colours, and a shadow is not drawn at all. One instance per control, rebound
 /// to each paint's surface, so a steady-state Lite repaint allocates nothing.
 /// </summary>
-internal sealed class LiteGraphics : IGraphics {
+internal sealed partial class LiteGraphics : IGraphics {
   private IGraphics _inner = null!;
 
   /// <summary>Rebinds the wrapper to the next paint's surface.</summary>

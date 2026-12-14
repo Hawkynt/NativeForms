@@ -1,6 +1,13 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;PublishTrimmed">
 
   <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(NativeFormsLibraryTargetFrameworks)</TargetFrameworks>
+    <!-- An app published with -p:PublishAot=true or -p:PublishTrimmed=true hands that global property
+         to every project it references, and the SDK refuses it for the older frameworks here
+         (NETSDK1207, NETSDK1124). A library is never published itself: the app compiles it. -->
+    <PublishAot>false</PublishAot>
+    <PublishTrimmed>false</PublishTrimmed>
     <AssemblyName>Hawkynt.NativeForms</AssemblyName>
     <RootNamespace>Hawkynt.NativeForms</RootNamespace>
     <PackageId>Hawkynt.NativeForms</PackageId>
@@ -16,7 +23,7 @@
     <!-- Headline goal of this repo: consumers can trim and NativeAOT-compile against us.
          IsAotCompatible turns on the trim + AOT + single-file analyzers so any reflection or
          unbounded generic sneaking in fails the build here rather than in a consumer's app. -->
-    <IsAotCompatible>true</IsAotCompatible>
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">true</IsAotCompatible>
   </PropertyGroup>
 
   <!-- Tests assert against internal seams (peer wiring, lazy materialization) that must not
@@ -29,6 +36,13 @@
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.Windows" />
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.Gtk" />
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.MacOS" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Compile-time only: the default interface members for the frameworks before them. -->
+    <ProjectReference Include="..\NativeForms.DownLevel.Generators\NativeForms.DownLevel.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
+                      SetTargetFramework="TargetFramework=netstandard2.0" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 
   <!-- Bundle the PropertyGrid source generator INSIDE this package as an analyzer asset. It is not a

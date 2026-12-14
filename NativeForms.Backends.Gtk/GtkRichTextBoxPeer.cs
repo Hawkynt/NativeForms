@@ -27,7 +27,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// masking and max length remain single-line-entry features and are no-ops here, exactly like the
 /// multiline half of <see cref="GtkTextBoxPeer"/>.
 /// </remarks>
-internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
+internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   private const string _BulletPrefix = "• ";
 
   private bool _readOnly;
@@ -88,13 +88,13 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
       _selfHandle = GCHandle.Alloc(this);
 
     unsafe {
-      var changed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnChanged;
+      var changed = OnChangedPointer;
       NativeMethods.g_signal_connect_data(this.Buffer, "changed", changed, GCHandle.ToIntPtr(_selfHandle), 0, 0);
 
-      var released = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnButtonReleased;
+      var released = OnButtonReleasedPointer;
       NativeMethods.g_signal_connect_data(_textView, "button-release-event", released, GCHandle.ToIntPtr(_selfHandle), 0, 0);
 
-      var keyPressed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress;
+      var keyPressed = OnKeyPressPointer;
       NativeMethods.g_signal_connect_data(_textView, "key-press-event", keyPressed, GCHandle.ToIntPtr(_selfHandle), 0, 0);
     }
   }

@@ -22,7 +22,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// no reason to stay put.
 /// </para>
 /// </remarks>
-internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextBoxPeer {
+internal sealed unsafe partial class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextBoxPeer {
   private static readonly nint _ForegroundColour = CocoaRuntime.Constant("NSForegroundColorAttributeName");
   private static readonly nint _Font = CocoaRuntime.Constant("NSFontAttributeName");
   private static readonly nint _Underline = CocoaRuntime.Constant("NSUnderlineStyleAttributeName");
@@ -128,7 +128,7 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
     var length = (int)CocoaRuntime.SendInteger(data, CocoaRuntime.sel_registerName("length"));
     return bytes == 0 || length <= 0
         ? null
-        : System.Text.Encoding.UTF8.GetString(new ReadOnlySpan<byte>((void*)bytes, length));
+        : System.Text.Encoding.UTF8.GetString((byte*)bytes, length);
   }
 
   private static nint EmptyDictionary() => CocoaRuntime.SendToClass("NSDictionary", "dictionary");

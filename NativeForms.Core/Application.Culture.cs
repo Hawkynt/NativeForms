@@ -37,7 +37,12 @@ public static partial class Application {
       _uiCultureFallbacks = FallbacksOf(value);
       try {
         var culture = CultureInfo.GetCultureInfo(value);
+#if NETFRAMEWORK && !NET46_OR_GREATER
+        // .NET Framework 4.5 has no setter on CultureInfo; this is what the setter does.
+        Thread.CurrentThread.CurrentUICulture = culture;
+#else
         CultureInfo.CurrentUICulture = culture;
+#endif
         CultureInfo.DefaultThreadCurrentUICulture = culture;
       } catch (CultureNotFoundException) {
         // InvariantGlobalization, or a name the runtime does not know: the toolkit still switches.

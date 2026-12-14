@@ -59,6 +59,11 @@ references but never registers is dropped again by the trimmer. The core package
 reflection reaches the running app. The Cocoa backend reaches AppKit, CoreGraphics and CoreText
 through the Objective-C runtime; it is still under construction (see [Status](#-status)).
 
+The packages target .NET 5 to 11, .NET Core 3.1, .NET Standard 2.0/2.1 and .NET Framework 4.5 and
+4.7 (the macOS backend leaves .NET Framework out), and are AOT-compatible from .NET 7. Which runtime
+each backend runs on, and what differs below .NET 5 and .NET 7, is in
+[Backends compared](docs/backends.md#runtimes).
+
 [Try the designer](#-designer) from this checkout, or [import an existing app](#import-an-existing-app).
 
 ## 🚀 Quick start

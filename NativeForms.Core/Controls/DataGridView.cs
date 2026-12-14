@@ -1099,7 +1099,12 @@ public partial class DataGridView : OwnerDrawnControl {
         else
           next.Remove(text);
 
+#if NETFRAMEWORK && !NET46_OR_GREATER
+        // HashSet<T> is an IReadOnlyCollection<T> only from .NET Framework 4.6.
+        this.SetColumnFilter(column, next.Count == values.Count ? null : new ReadOnlySetView<string>(next));
+#else
         this.SetColumnFilter(column, next.Count == values.Count ? null : next);
+#endif
       };
 
       menu.Items.Add(item);

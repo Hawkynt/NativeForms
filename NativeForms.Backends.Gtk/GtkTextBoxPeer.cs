@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// single-line-only until an owner-drawn hint / core-side limit is added. Character casing is
 /// normalized by the core.
 /// </remarks>
-internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
+internal sealed partial class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   private bool _multiline;
   private string _placeholder = string.Empty;
   private char _passwordChar;
@@ -87,7 +87,7 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
       _selfHandle = GCHandle.Alloc(this);
 
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnChanged;
+      var callback = OnChangedPointer;
       NativeMethods.g_signal_connect_data(
           _multiline ? this.Buffer : _widget, "changed", callback, GCHandle.ToIntPtr(_selfHandle), 0, 0);
 
@@ -95,14 +95,14 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
       // refusal on every key before GtkEntry/GtkTextView runs its own binding for it. A
       // G_CONNECT_AFTER handler would be useless here: "key-press-event" accumulates on the
       // handled flag, so the widget consuming the key ends the emission before it.
-      var keyPressed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress;
+      var keyPressed = OnKeyPressPointer;
       NativeMethods.g_signal_connect_data(
           _multiline ? _textView : _widget, "key-press-event", keyPressed, GCHandle.ToIntPtr(_selfHandle), 0, 0);
 
       // GtkTextView has no native placeholder, so paint one after its own draw when the buffer is
       // empty — the multiline counterpart of GtkEntry's gtk_entry_set_placeholder_text.
       if (_multiline) {
-        var draw = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnTextViewDraw;
+        var draw = OnTextViewDrawPointer;
         NativeMethods.g_signal_connect_data(
             _textView, "draw", draw, GCHandle.ToIntPtr(_selfHandle), 0, NativeMethods.G_CONNECT_AFTER);
       }
@@ -329,7 +329,7 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
     _caretRestoreQueued = true;
     var handle = GCHandle.Alloc(this);
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, int>)&OnCaretIdle;
+      var callback = OnCaretIdlePointer;
       NativeMethods.g_idle_add_full(_GPriorityHigh, callback, GCHandle.ToIntPtr(handle), 0);
     }
   }

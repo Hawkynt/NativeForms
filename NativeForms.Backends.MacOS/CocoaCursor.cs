@@ -227,7 +227,7 @@ internal static unsafe partial class CocoaCursor {
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("cursorUpdate:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, void>)&CursorUpdate,
+        CursorUpdatePointer,
         "v@:@");
 
     CocoaRuntime.objc_registerClassPair(created);

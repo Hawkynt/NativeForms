@@ -28,7 +28,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// as long as the list holds them makes both questions go away.
 /// </para>
 /// </remarks>
-internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
+internal sealed partial class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
   private readonly nint _table;
   private readonly nint _source;
   private readonly nint _doubleTarget;
@@ -295,7 +295,7 @@ internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
 /// <c>NSInteger</c> and <c>@</c> an object — because they are what the runtime consults when anything
 /// asks the class about itself.
 /// </remarks>
-internal static unsafe class CocoaTableSource {
+internal static unsafe partial class CocoaTableSource {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _class;
 
@@ -338,21 +338,21 @@ internal static unsafe class CocoaTableSource {
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("numberOfRowsInTableView:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint>)&NumberOfRows,
+        NumberOfRowsPointer,
         "q@:@");
 
     // "@@:@@q": returns an object, takes self, _cmd, the table, the column and the row.
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("tableView:objectValueForTableColumn:row:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, nint>)&ObjectValue,
+        ObjectValuePointer,
         "@@:@@q");
 
     // "v@:@": returns void, takes self, _cmd and the notification.
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("tableViewSelectionDidChange:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, void>)&SelectionDidChange,
+        SelectionDidChangePointer,
         "v@:@");
 
     CocoaRuntime.objc_registerClassPair(created);

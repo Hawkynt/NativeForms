@@ -103,28 +103,28 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>Calls a no-argument method returning an HRESULT.</summary>
   internal static int ComCall(nint self, int slot)
-      => ((delegate* unmanaged<nint, int>)Slot(self, slot))(self);
+      => ((delegate* unmanaged[Stdcall]<nint, int>)Slot(self, slot))(self);
 
   /// <summary>Calls a method taking one pointer-sized argument.</summary>
   internal static int ComCall(nint self, int slot, nint arg)
-      => ((delegate* unmanaged<nint, nint, int>)Slot(self, slot))(self, arg);
+      => ((delegate* unmanaged[Stdcall]<nint, nint, int>)Slot(self, slot))(self, arg);
 
   /// <summary>Calls a method taking two pointer-sized arguments.</summary>
   internal static int ComCall(nint self, int slot, nint arg1, nint arg2)
-      => ((delegate* unmanaged<nint, nint, nint, int>)Slot(self, slot))(self, arg1, arg2);
+      => ((delegate* unmanaged[Stdcall]<nint, nint, nint, int>)Slot(self, slot))(self, arg1, arg2);
 
   /// <summary>Calls a method taking one 32-bit argument (a BOOL or an enum).</summary>
   internal static int ComCallInt(nint self, int slot, int arg)
-      => ((delegate* unmanaged<nint, int, int>)Slot(self, slot))(self, arg);
+      => ((delegate* unmanaged[Stdcall]<nint, int, int>)Slot(self, slot))(self, arg);
 
   /// <summary>Calls a method taking one <c>double</c>.</summary>
   internal static int ComCallDouble(nint self, int slot, double arg)
-      => ((delegate* unmanaged<nint, double, int>)Slot(self, slot))(self, arg);
+      => ((delegate* unmanaged[Stdcall]<nint, double, int>)Slot(self, slot))(self, arg);
 
   /// <summary>Calls a method taking one string and one interface pointer.</summary>
   internal static int ComCallString(nint self, int slot, string text, nint arg) {
     fixed (char* chars = text)
-      return ((delegate* unmanaged<nint, char*, nint, int>)Slot(self, slot))(self, chars, arg);
+      return ((delegate* unmanaged[Stdcall]<nint, char*, nint, int>)Slot(self, slot))(self, chars, arg);
   }
 
   /// <summary>Calls a property getter returning an interface pointer, owned by the caller; zero on failure.</summary>
@@ -136,7 +136,7 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Calls a property getter returning a 32-bit value (a BOOL or an enum).</summary>
   internal static int ComGetInt(nint self, int slot, out int value) {
     int result;
-    var hr = ((delegate* unmanaged<nint, int*, int>)Slot(self, slot))(self, &result);
+    var hr = ((delegate* unmanaged[Stdcall]<nint, int*, int>)Slot(self, slot))(self, &result);
     value = hr >= 0 ? result : 0;
     return hr;
   }
@@ -144,7 +144,7 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Calls a property getter returning a <c>UINT64</c>.</summary>
   internal static int ComGetUInt64(nint self, int slot, out ulong value) {
     ulong result;
-    var hr = ((delegate* unmanaged<nint, ulong*, int>)Slot(self, slot))(self, &result);
+    var hr = ((delegate* unmanaged[Stdcall]<nint, ulong*, int>)Slot(self, slot))(self, &result);
     value = hr >= 0 ? result : 0;
     return hr;
   }
@@ -152,7 +152,7 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Calls a property getter returning a <c>CoTaskMemAlloc</c>'d string, and frees it.</summary>
   internal static string ComGetString(nint self, int slot) {
     char* text = null;
-    var hr = ((delegate* unmanaged<nint, char**, int>)Slot(self, slot))(self, &text);
+    var hr = ((delegate* unmanaged[Stdcall]<nint, char**, int>)Slot(self, slot))(self, &text);
     if (hr < 0 || text == null)
       return string.Empty;
 
@@ -166,24 +166,24 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Calls a method taking one string.</summary>
   internal static int ComCallString(nint self, int slot, string text) {
     fixed (char* chars = text)
-      return ((delegate* unmanaged<nint, char*, int>)Slot(self, slot))(self, chars);
+      return ((delegate* unmanaged[Stdcall]<nint, char*, int>)Slot(self, slot))(self, chars);
   }
 
   /// <summary>Calls an <c>add_*</c> event registration: the handler in, the <c>EventRegistrationToken</c> out.</summary>
   internal static long ComAddHandler(nint self, int slot, nint handler) {
     long token = 0;
-    var hr = ((delegate* unmanaged<nint, nint, long*, int>)Slot(self, slot))(self, handler, &token);
+    var hr = ((delegate* unmanaged[Stdcall]<nint, nint, long*, int>)Slot(self, slot))(self, handler, &token);
     return hr >= 0 ? token : 0;
   }
 
   /// <summary>Calls a <c>remove_*</c> event registration with the token <c>add_*</c> returned.</summary>
   internal static void ComRemoveHandler(nint self, int slot, long token)
-      => ((delegate* unmanaged<nint, long, int>)Slot(self, slot))(self, token);
+      => ((delegate* unmanaged[Stdcall]<nint, long, int>)Slot(self, slot))(self, token);
 
   /// <summary>Calls <c>ICoreWebView2Controller::put_Bounds</c>, which takes the RECT by value.</summary>
   internal static int ComPutBounds(nint controller, RECT bounds)
-      => ((delegate* unmanaged<nint, RECT, int>)Slot(controller, WV2_Controller_put_Bounds))(controller, bounds);
+      => ((delegate* unmanaged[Stdcall]<nint, RECT, int>)Slot(controller, WV2_Controller_put_Bounds))(controller, bounds);
 
   /// <summary><c>IUnknown::AddRef</c>; release with <see cref="Release"/>.</summary>
-  internal static void ComAddRef(nint self) => ((delegate* unmanaged<nint, uint>)Slot(self, 1))(self);
+  internal static void ComAddRef(nint self) => ((delegate* unmanaged[Stdcall]<nint, uint>)Slot(self, 1))(self);
 }

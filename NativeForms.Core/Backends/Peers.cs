@@ -115,7 +115,11 @@ public interface IControlPeer : IDisposable {
   /// HWND on Windows, the <c>GtkWidget*</c> on GTK (the <c>GtkWindow*</c> for a window), the
   /// <c>NSView*</c> on macOS (the <c>NSWindow*</c> for a window). 0 when the peer has none.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   nint NativeHandle => 0;
+#else
+  nint NativeHandle { get; }
+#endif
 
   /// <summary>
   /// Publishes what this control is called and what it is, so assistive technology can announce it.
@@ -129,7 +133,11 @@ public interface IControlPeer : IDisposable {
   /// <param name="name">The control's name, or <see langword="null"/> to leave the platform's own.</param>
   /// <param name="description">A longer description, or <see langword="null"/> for none.</param>
   /// <param name="role">What the control is; <see cref="AccessibleRole.Default"/> leaves the platform's own.</param>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetAccessibleInfo(string? name, string? description, AccessibleRole role) { }
+#else
+  void SetAccessibleInfo(string? name, string? description, AccessibleRole role);
+#endif
 
   /// <summary>
   /// Tells the peer which control it stands for, so it can answer the platform's accessibility queries
@@ -137,12 +145,20 @@ public interface IControlPeer : IDisposable {
   /// reference costs nothing; the object itself is made only when something asks.
   /// </summary>
   /// <param name="owner">The control this peer realizes.</param>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void AttachAccessible(Control owner) { }
+#else
+  void AttachAccessible(Control owner);
+#endif
 
   /// <summary>Raises a change of an element of this control's accessibility tree to the platform.</summary>
   /// <param name="kind">What changed.</param>
   /// <param name="element">The element that changed: the control's own, or one of its children.</param>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) { }
+#else
+  void NotifyAccessible(AccessibleEvent kind, AccessibleObject element);
+#endif
 }
 
 /// <summary>
@@ -230,7 +246,11 @@ public interface IWindowPeer : IContainerPeer {
   /// its owner and is minimized with it. A no-op on a backend without window ownership.
   /// </summary>
   /// <param name="owner">The owning window, or <see langword="null"/> to clear the ownership.</param>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetOwner(IWindowPeer? owner) { }
+#else
+  void SetOwner(IWindowPeer? owner);
+#endif
 
   /// <summary>
   /// Whether closing this window should quit the application's message loop. The main window (and a
@@ -278,14 +298,22 @@ public interface IWindowPeer : IContainerPeer {
   /// or <c>windowWillStartLiveResize:</c> with the button held on macOS. The seam behind <see cref="Form.ResizeBegin"/>. A backend whose window manager does not
   /// report the start of the gesture keeps the default, which never raises it.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   event EventHandler? MoveSizeStarted { add { } remove { } }
+#else
+  event EventHandler? MoveSizeStarted;
+#endif
 
   /// <summary>
   /// Raised when the user releases the window after moving or resizing it — <c>WM_EXITSIZEMOVE</c> on
   /// Win32, the pointer button found released on GTK, the left mouse-up or <c>windowDidEndLiveResize:</c> on
   /// macOS. The seam behind <see cref="Form.ResizeEnd"/>.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   event EventHandler? MoveSizeEnded { add { } remove { } }
+#else
+  event EventHandler? MoveSizeEnded;
+#endif
 }
 
 /// <summary>A push-button peer — the native side of a <see cref="Button"/>.</summary>
@@ -524,14 +552,26 @@ public interface ICheckBoxPeer : IControlPeer {
   /// satisfies the contract; such a peer simply never reports <see cref="CheckState.Indeterminate"/>,
   /// and <see cref="CheckBox"/> keeps its own state authoritative either way.
   /// </remarks>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetThreeState(bool value) { }
+#else
+  void SetThreeState(bool value);
+#endif
 
   /// <summary>Pushes the three-valued state into the widget without raising
   /// <see cref="CheckedChanged"/>; the two-valued <see cref="SetChecked"/> is the fallback.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetCheckState(CheckState value) => this.SetChecked(value is not CheckState.Unchecked);
+#else
+  void SetCheckState(CheckState value);
+#endif
 
   /// <summary>The widget's current three-valued state, read when it reports a change.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   CheckState GetCheckState() => this.GetChecked() ? CheckState.Checked : CheckState.Unchecked;
+#else
+  CheckState GetCheckState();
+#endif
 }
 
 
@@ -773,7 +813,11 @@ public interface IWebViewPeer : IControlPeer {
   /// Opens the engine's own print UI for the current document. The default does nothing, for an engine
   /// without one. Called only once a document has loaded.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void Print() { }
+#else
+  void Print();
+#endif
 
   /// <summary>
   /// Runs <paramref name="script"/> in the current document and reports its completion value as JSON —
@@ -782,12 +826,20 @@ public interface IWebViewPeer : IControlPeer {
   /// unless the peer is disposed first; after <see cref="IDisposable.Dispose"/> it is never called. The
   /// default reports <see cref="NotSupportedException"/>, for an engine that cannot run scripts.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void ExecuteScript(string script, Action<string?, Exception?> completed)
       => completed(null, new NotSupportedException("This browser engine cannot run scripts."));
+#else
+  void ExecuteScript(string script, Action<string?, Exception?> completed);
+#endif
 
   /// <summary>
   /// Scales the page's content by <paramref name="factor"/> (1 is the engine's own size at the display's
   /// DPI, which every engine applies by itself). The default does nothing.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetZoomFactor(double factor) { }
+#else
+  void SetZoomFactor(double factor);
+#endif
 }

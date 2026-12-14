@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// reserves for the border and label, and the same layout would sit differently on the two rendering
 /// paths.
 /// </remarks>
-internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
+internal sealed partial class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
   private nint _frame;
   private List<GtkControlPeer>? _children;
   private Size _size;

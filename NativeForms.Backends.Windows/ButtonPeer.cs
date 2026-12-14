@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// BUTTON cannot render image and text together — themed common controls draw both, classic rendering
 /// keeps the text — and it offers no image placement, so alignment and relation are not rendered.
 /// </summary>
-internal sealed class ButtonPeer : Win32ChildPeer, IButtonPeer {
+internal sealed partial class ButtonPeer : Win32ChildPeer, IButtonPeer {
   private Win32Image? _image;
 
   /// <inheritdoc/>

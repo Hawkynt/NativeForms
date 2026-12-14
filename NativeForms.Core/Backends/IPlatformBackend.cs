@@ -64,7 +64,11 @@ public interface IPlatformBackend {
   /// backend opts in by overriding rather than being broken by a new member. Declining leaves the
   /// control on its owner-drawn path (PRD §12).
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   ICheckBoxPeer? CreateCheckBox() => null;
+#else
+  ICheckBoxPeer? CreateCheckBox();
+#endif
 
   /// <summary>
   /// Whether this backend's button widget can render an image <em>and</em> a caption on one face.
@@ -79,47 +83,91 @@ public interface IPlatformBackend {
   /// <see langword="false"/> keeps a backend that has not been asked this question correct rather
   /// than silently dropping half of what it was told to show.
   /// </remarks>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   bool ButtonRendersImageWithText => false;
+#else
+  bool ButtonRendersImageWithText { get; }
+#endif
 
   /// <summary>Creates a native progress-indicator peer, or <see langword="null"/> to decline (PRD §12).</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   IProgressBarPeer? CreateProgressBar() => null;
+#else
+  IProgressBarPeer? CreateProgressBar();
+#endif
 
   /// <summary>Creates a native slider peer, or <see langword="null"/> to decline (PRD §12).</summary>
   /// <param name="vertical">Whether the slider runs vertically; GTK fixes this at construction.</param>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   ITrackBarPeer? CreateTrackBar(bool vertical) => null;
+#else
+  ITrackBarPeer? CreateTrackBar(bool vertical);
+#endif
 
   /// <summary>Creates a native radio-button peer, or <see langword="null"/> to decline (PRD §12).</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   IRadioButtonPeer? CreateRadioButton() => null;
+#else
+  IRadioButtonPeer? CreateRadioButton();
+#endif
 
   /// <summary>Creates a native scroll-bar peer, or <see langword="null"/> to decline (PRD §12).</summary>
   /// <param name="vertical">Whether the bar runs vertically; both platforms fix this at construction.</param>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   IScrollBarPeer? CreateScrollBar(bool vertical) => null;
+#else
+  IScrollBarPeer? CreateScrollBar(bool vertical);
+#endif
 
   /// <summary>Creates a native caption-frame peer, or <see langword="null"/> to decline (PRD §12).</summary>
   /// <remarks>The peer hosts the control's children itself; see <see cref="IGroupBoxPeer"/> for why.</remarks>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   IGroupBoxPeer? CreateGroupBox() => null;
+#else
+  IGroupBoxPeer? CreateGroupBox();
+#endif
 
   /// <summary>Creates a native drop-down-list peer, or <see langword="null"/> to decline (PRD §12).</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   IComboBoxPeer? CreateComboBox() => null;
+#else
+  IComboBoxPeer? CreateComboBox();
+#endif
 
   /// <summary>Creates a native string-list peer, or <see langword="null"/> to decline (PRD §12).</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   IListBoxPeer? CreateListBox() => null;
+#else
+  IListBoxPeer? CreateListBox();
+#endif
 
   /// <summary>Creates a native hyperlink peer, or <see langword="null"/> to decline (PRD §12).</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   ILinkLabelPeer? CreateLinkLabel() => null;
+#else
+  ILinkLabelPeer? CreateLinkLabel();
+#endif
 
   /// <summary>
   /// Whether this backend can host a browser engine right now — the engine library is present and its
   /// runtime installed. Cheap enough to ask before creating a <see cref="WebView"/>; defaults to
   /// <see langword="false"/>, so a backend without an engine needs no code to report that.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   bool IsWebViewAvailable => false;
+#else
+  bool IsWebViewAvailable { get; }
+#endif
 
   /// <summary>
   /// Creates a browser-engine peer, or <see langword="null"/> when there is no engine — the default. A
   /// <see langword="null"/> makes the <see cref="WebView"/> realize as its themed placeholder.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   IWebViewPeer? CreateWebView() => null;
+#else
+  IWebViewPeer? CreateWebView();
+#endif
 
   /// <summary>Creates a hidden light-dismiss popup surface peer (drop-downs, menus, tooltips).</summary>
   /// <param name="owner">
@@ -146,22 +194,34 @@ public interface IPlatformBackend {
   /// <exception cref="ArgumentOutOfRangeException">A side is zero or negative, or the bitmap is too large.</exception>
   /// <exception cref="ArgumentException"><paramref name="background"/> is not fully opaque.</exception>
   /// <exception cref="NotSupportedException">The backend has no off-screen surfaces.</exception>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   IBitmapSurface CreateBitmapSurface(int width, int height, Color background)
       => throw new NotSupportedException($"The {this.Name} backend has no off-screen bitmap surfaces.");
+#else
+  IBitmapSurface CreateBitmapSurface(int width, int height, Color background);
+#endif
 
   /// <summary>
   /// Reads the on-screen colour at a screen point — the eyedropper's source. Returns
   /// <see cref="Color.Empty"/> when the platform cannot sample the screen (Wayland forbids reading
   /// other surfaces, the placeholder backends do not implement it), so a caller falls back gracefully.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   Color SampleScreenPixel(Point screen) => Color.Empty;
+#else
+  Color SampleScreenPixel(Point screen);
+#endif
 
   /// <summary>
   /// The pointer's current position in screen coordinates (top-left origin, the space
   /// <see cref="Control.PointToScreen"/> maps into), or <see langword="null"/> when the platform
   /// cannot report it — the default, so a backend that predates the member keeps compiling.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   Point? GetCursorPosition() => null;
+#else
+  Point? GetCursorPosition();
+#endif
 
   /// <summary>
   /// Whether the user lets applications animate their client area — <see langword="false"/> when a
@@ -169,21 +229,33 @@ public interface IPlatformBackend {
   /// default, so a backend that predates the member keeps compiling). Read it through
   /// <see cref="SystemInformation.ClientAreaAnimation"/>.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   bool? ClientAreaAnimation => null;
+#else
+  bool? ClientAreaAnimation { get; }
+#endif
 
   /// <summary>
   /// Whether the application runs in a remote session — a Windows remote desktop, an X display reached
   /// over SSH or the network — or <see langword="null"/> when the platform cannot tell (the default).
   /// <see cref="Application.AutoRenderingMode"/> reads it to choose <see cref="RenderingMode.Lite"/>.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   bool? IsRemoteSession => null;
+#else
+  bool? IsRemoteSession { get; }
+#endif
 
   /// <summary>
   /// Tells the backend that <see cref="Application.RenderingMode"/> switched to or from
   /// <see cref="RenderingMode.Lite"/>: turn decorative anti-aliasing off and skip an off-screen buffer of
   /// its own where the platform already buffers. The default does nothing.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetLiteRendering(bool lite) { }
+#else
+  void SetLiteRendering(bool lite);
+#endif
 
   /// <summary>Creates a stopped UI-thread timer peer.</summary>
   ITimerPeer CreateTimer();

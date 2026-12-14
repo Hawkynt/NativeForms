@@ -1,6 +1,13 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;PublishTrimmed">
 
   <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(NativeFormsPortableTargetFrameworks)</TargetFrameworks>
+    <!-- An app published with -p:PublishAot=true or -p:PublishTrimmed=true hands that global property
+         to every project it references, and the SDK refuses it for the older frameworks here
+         (NETSDK1207, NETSDK1124). A library is never published itself: the app compiles it. -->
+    <PublishAot>false</PublishAot>
+    <PublishTrimmed>false</PublishTrimmed>
     <AssemblyName>Hawkynt.NativeForms.Backends.MacOS</AssemblyName>
     <RootNamespace>Hawkynt.NativeForms.Backends.MacOS</RootNamespace>
     <PackageId>Hawkynt.NativeForms.Backends.MacOS</PackageId>
@@ -12,12 +19,16 @@
          overrides the repo-wide Release DebugType=none (see Directory.Build.props). -->
     <DebugType>portable</DebugType>
     <DebugSymbols>true</DebugSymbols>
-    <IsAotCompatible>true</IsAotCompatible>
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">true</IsAotCompatible>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+    <!-- Compile-time only: [LibraryImport] and [UnmanagedCallersOnly] for the frameworks before them. -->
+    <ProjectReference Include="..\NativeForms.DownLevel.Generators\NativeForms.DownLevel.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
+                      SetTargetFramework="TargetFramework=netstandard2.0" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 
   <!-- Pure state machines (the move/size gesture) are asserted directly rather than only on a Mac,

@@ -42,7 +42,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// very slow stream still completes on disk but the target may report the save as failed.
 /// </para>
 /// </remarks>
-internal static unsafe class GtkFileDragSource {
+internal static unsafe partial class GtkFileDragSource {
   /// <summary>The target-list info of <c>text/uri-list</c>.</summary>
   private const uint _UriListInfo = 0;
 
@@ -79,11 +79,11 @@ internal static unsafe class GtkFileDragSource {
   /// <summary>Connects the drag-source signals to <paramref name="widget"/>; once per widget.</summary>
   internal static void Connect(nint widget) {
     NativeMethods.g_signal_connect_data(
-        widget, "drag-data-get", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, uint, uint, nint, void>)&OnDragDataGet, 0, 0, 0);
+        widget, "drag-data-get", OnDragDataGetPointer, 0, 0, 0);
     NativeMethods.g_signal_connect_data(
-        widget, "drag-failed", (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, nint, int>)&OnDragFailed, 0, 0, 0);
+        widget, "drag-failed", OnDragFailedPointer, 0, 0, 0);
     NativeMethods.g_signal_connect_data(
-        widget, "drag-end", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnDragEnd, 0, 0, 0);
+        widget, "drag-end", OnDragEndPointer, 0, 0, 0);
   }
 
   /// <summary>Starts the drag of <paramref name="paths"/> from <paramref name="widget"/>, whose signals

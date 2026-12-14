@@ -1353,7 +1353,7 @@ public class PropertyGrid : OwnerDrawnControl {
 
     _flagsVisual = visual;
     _flagsChecked.Clear();
-    foreach (var part in row.Get().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    foreach (var part in TrimmedSplit.Split(row.Get(), ','))
       _flagsChecked.Add(part);
 
     var popup = _flagsPopup ??= this.CreateFlagsPopup(backend);

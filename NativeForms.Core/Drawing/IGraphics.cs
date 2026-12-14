@@ -59,7 +59,11 @@ public interface IGraphics {
   /// <see cref="DrawImage(IImage, Rectangle)"/> otherwise. The box is not adjusted — placing an icon on
   /// whole multiples of its size is the caller's part. The default draws as the two-argument overload.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) => this.DrawImage(image, bounds);
+#else
+  void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling);
+#endif
 
   /// <summary>
   /// How many device pixels one unit of this surface covers along each axis: 1 where units are
@@ -67,7 +71,11 @@ public interface IGraphics {
   /// on a Retina display, where the platform scales logical units itself. An image as many pixels
   /// wide as a box is units wide times this scale is drawn unscaled.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   double DeviceScale => 1.0;
+#else
+  double DeviceScale { get; }
+#endif
 
   /// <summary>Intersects the clip region with <paramref name="bounds"/> and pushes it on a stack.</summary>
   void PushClip(Rectangle bounds);
@@ -79,6 +87,7 @@ public interface IGraphics {
   /// Draws text within <paramref name="bounds"/>, shortening it first as <paramref name="trimming"/>
   /// asks when it is wider than the rectangle.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming) {
     if (trimming == TextTrimming.Ellipsis) {
       text = this.Ellipsize(text, font, bounds.Width);
@@ -88,6 +97,9 @@ public interface IGraphics {
 
     this.DrawText(text, font, color, bounds, alignment);
   }
+#else
+  void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming);
+#endif
 
   /// <summary>
   /// Fits <paramref name="text"/> to <paramref name="maxWidth"/> pixels: the same string when it
@@ -96,15 +108,23 @@ public interface IGraphics {
   /// Measured with <see cref="MeasureText"/>, so the answer is what this surface will draw; results
   /// are memoized, so a repaint allocates nothing.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   string Ellipsize(string text, Font font, int maxWidth) => TextTrim.ToWidth(this, text, font, maxWidth);
+#else
+  string Ellipsize(string text, Font font, int maxWidth);
+#endif
 
   /// <summary>
   /// Fills a rectangle — rounded when <paramref name="radius"/> is positive — with a linear gradient:
   /// the first row (or column) is <paramref name="start"/>, the last <paramref name="end"/>, every
   /// channel including alpha linear in between. The radius is clamped to half the shorter side.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void FillGradient(Color start, Color end, Rectangle bounds, GradientDirection direction, int radius = 0)
       => Shading.FillGradient(this, start, end, bounds, direction, radius);
+#else
+  void FillGradient(Color start, Color end, Rectangle bounds, GradientDirection direction, int radius = 0);
+#endif
 
   /// <summary>
   /// Paints a soft shadow for a (rounded) <paramref name="shape"/>, moved by <paramref name="offset"/>
@@ -112,8 +132,12 @@ public interface IGraphics {
   /// <paramref name="color"/>'s opacity. A <paramref name="blur"/> of 0 or less is a hard shadow.
   /// Paint the shadow first and the shape over it — the shadow also covers the area under the shape.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void DrawShadow(Rectangle shape, int radius, Point offset, int blur, Color color)
       => Shading.DrawShadow(this, shape, radius, offset, blur, color);
+#else
+  void DrawShadow(Rectangle shape, int radius, Point offset, int blur, Color color);
+#endif
 
   /// <summary>
   /// Draws a standard piece of chrome — a check box, a scroll-bar arrow, a tree glyph — exactly as the
@@ -127,13 +151,18 @@ public interface IGraphics {
   /// Windows the parts come from the visual style (XP, 7, 10, 11 — whatever the desktop runs) at the
   /// surface's DPI, and from the classic frame controls when visual styles are off.
   /// </remarks>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   bool DrawThemePart(ThemePart part, ThemePartState state, Rectangle bounds) => false;
+#else
+  bool DrawThemePart(ThemePart part, ThemePartState state, Rectangle bounds);
+#endif
 
   /// <summary>
   /// Draws a straight line in a dash pattern; <see cref="DashStyle.Solid"/> is
   /// <see cref="DrawLine(Color,int,int,int,int,int)"/>. The pattern starts at
   /// (<paramref name="x1"/>, <paramref name="y1"/>).
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle) {
     if (dashStyle == DashStyle.Solid) {
       this.DrawLine(color, x1, y1, x2, y2, thickness);
@@ -143,6 +172,9 @@ public interface IGraphics {
     ReadOnlySpan<Point> ends = [new(x1, y1), new(x2, y2)];
     this.DrawPolyline(color, ends, thickness, dashStyle);
   }
+#else
+  void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle);
+#endif
 
   /// <summary>
   /// Strokes the open path through <paramref name="points"/> as one line: a dash pattern runs on
@@ -152,15 +184,23 @@ public interface IGraphics {
   /// The default composes the path from <see cref="DrawLine(Color,int,int,int,int,int)"/> calls; the
   /// shipped backends draw it as one native, anti-aliased path.
   /// </remarks>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void DrawPolyline(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
       => Strokes.Polyline(this, color, points, thickness, dashStyle, closed: false);
+#else
+  void DrawPolyline(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid);
+#endif
 
   /// <summary>
   /// Strokes the closed outline through <paramref name="points"/> — the last point joins back to the
   /// first. Fewer than two points draw nothing.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void DrawPolygon(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
       => Strokes.Polyline(this, color, points, thickness, dashStyle, closed: true);
+#else
+  void DrawPolygon(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid);
+#endif
 
   /// <summary>
   /// Fills the polygon through <paramref name="points"/> by the nonzero winding rule (a
@@ -172,7 +212,11 @@ public interface IGraphics {
   /// The default fills it with one rectangle per run of pixels whose centres are inside; the shipped
   /// backends fill it as one native, anti-aliased path.
   /// </remarks>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void FillPolygon(Color color, ReadOnlySpan<Point> points) => Strokes.FillPolygon(this, color, points);
+#else
+  void FillPolygon(Color color, ReadOnlySpan<Point> points);
+#endif
 
   /// <summary>
   /// Strokes the cubic Bezier curve from <paramref name="start"/> to <paramref name="end"/> pulled
@@ -182,6 +226,10 @@ public interface IGraphics {
   /// The default flattens the curve into a <see cref="DrawPolyline"/> of chords at most about two
   /// pixels long; the shipped backends draw it as one native, anti-aliased curve.
   /// </remarks>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
       => Strokes.Bezier(this, color, start, control1, control2, end, thickness, dashStyle);
+#else
+  void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid);
+#endif
 }

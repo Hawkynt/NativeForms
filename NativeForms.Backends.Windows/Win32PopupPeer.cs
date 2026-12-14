@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// Because the surface never activates, keyboard messages only arrive while it is explicitly focused;
 /// forwarding richer keyboard input into an unfocused popup is left to the owning control.
 /// </summary>
-internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
+internal sealed partial class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
   private bool _shown;
 
   /// <summary>The window that owns the surface, or zero. An owned <c>WS_POPUP</c> stays above its

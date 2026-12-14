@@ -17,7 +17,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// peer purely through the static <see cref="_windows"/> map keyed by HWND — no captured state crosses
 /// the native boundary.
 /// </remarks>
-internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
+internal sealed unsafe partial class WindowPeer : Win32ControlPeer, IWindowPeer {
   private const string ClassName = "HawkyntNativeFormsWindow";
 
   /// <summary>Maps a live HWND to its managed peer so the static <see cref="WndProc"/> can find it.</summary>
@@ -494,7 +494,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
     var wc = new NativeMethods.WNDCLASSEXW {
       cbSize = (uint)sizeof(NativeMethods.WNDCLASSEXW),
       style = NativeMethods.CS_HREDRAW | NativeMethods.CS_VREDRAW,
-      lpfnWndProc = (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&WndProc,
+      lpfnWndProc = WndProcPointer,
       hInstance = NativeMethods.GetModuleHandleW(null),
       hCursor = NativeMethods.LoadCursorW(0, NativeMethods.IDC_ARROW),
       hbrBackground = NativeMethods.COLOR_WINDOW + 1,

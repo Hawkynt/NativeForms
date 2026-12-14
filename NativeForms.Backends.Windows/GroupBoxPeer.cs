@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// dead. Hosting the frame instead of being hosted by it keeps both the layout and the routing that the
 /// container already implements.
 /// </remarks>
-internal sealed class GroupBoxPeer : Win32CanvasPeer, IGroupBoxPeer {
+internal sealed partial class GroupBoxPeer : Win32CanvasPeer, IGroupBoxPeer {
   private nint _frame;
 
   /// <summary>The stock <c>BS_GROUPBOX</c> window drawn under the hosted children.</summary>
