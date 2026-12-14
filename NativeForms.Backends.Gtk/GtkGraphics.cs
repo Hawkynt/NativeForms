@@ -238,9 +238,11 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
 
   /// <inheritdoc />
   public void DrawImage(IImage image, Rectangle bounds) {
-    // A bitmap surface is a Cairo image surface like any icon, so both paint the same way.
+    // A bitmap surface is a Cairo image surface like any icon, so both paint the same way. A large
+    // image drawn small paints from a halved copy near the drawn size (GtkImage.SurfaceFor).
+    var (width, height) = (image.Width, image.Height);
     var surface = image switch {
-      GtkImage native => native.Surface,
+      GtkImage native => native.SurfaceFor(bounds.Width, bounds.Height, out width, out height),
       GtkBitmapSurface offscreen => offscreen.Surface,
       _ => 0,
     };
@@ -249,10 +251,13 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
 
     NativeMethods.cairo_save(_cr);
     NativeMethods.cairo_translate(_cr, bounds.X, bounds.Y);
-    if (image.Width > 0 && image.Height > 0)
-      NativeMethods.cairo_scale(_cr, (double)bounds.Width / image.Width, (double)bounds.Height / image.Height);
+    if (width > 0 && height > 0)
+      NativeMethods.cairo_scale(_cr, (double)bounds.Width / width, (double)bounds.Height / height);
 
     NativeMethods.cairo_set_source_surface(_cr, surface, 0, 0);
+    if (width != image.Width)
+      NativeMethods.cairo_pattern_set_filter(NativeMethods.cairo_get_source(_cr), NativeMethods.CAIRO_FILTER_BILINEAR);
+
     NativeMethods.cairo_paint(_cr);
     NativeMethods.cairo_restore(_cr);
   }

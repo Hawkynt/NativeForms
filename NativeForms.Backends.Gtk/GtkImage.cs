@@ -13,6 +13,12 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 internal sealed class GtkImage : IImage {
   private nint _surface;
   private nint _buffer;
+  private readonly int _stride;
+
+  /// <summary>Halved copies of a large image, each half the size of the one before, built when first drawn that small.</summary>
+  private readonly List<Level> _levels = [];
+
+  private readonly record struct Level(nint Buffer, nint Surface, int Width, int Height, int Stride);
 
   /// <summary>Premultiplies the ARGB pixels into a Cairo ARGB32 surface (native-endian 0xAARRGGBB).</summary>
   internal GtkImage(int width, int height, ReadOnlySpan<int> argb) {
@@ -22,7 +28,7 @@ internal sealed class GtkImage : IImage {
     this.Width = width;
     this.Height = height;
 
-    var stride = NativeMethods.cairo_format_stride_for_width(NativeMethods.CAIRO_FORMAT_ARGB32, width);
+    var stride = _stride = NativeMethods.cairo_format_stride_for_width(NativeMethods.CAIRO_FORMAT_ARGB32, width);
     _buffer = Marshal.AllocHGlobal(stride * height);
 
     unsafe {
@@ -32,6 +38,10 @@ internal sealed class GtkImage : IImage {
     _surface = NativeMethods.cairo_image_surface_create_for_data(
         _buffer, NativeMethods.CAIRO_FORMAT_ARGB32, width, height, stride);
     NativeMethods.cairo_surface_mark_dirty(_surface);
+
+    // The halved copies are made here, on the thread that creates the image, rather than at its
+    // first paint: an application that prepares pictures off the window's thread keeps that work off it.
+    this.SurfaceFor(1, 1, out _, out _);
   }
 
   /// <summary>How many pixels an image needs before its rows are premultiplied on several threads.</summary>
@@ -112,6 +122,85 @@ internal sealed class GtkImage : IImage {
   /// <summary>The underlying Cairo surface handle, drawn by <see cref="GtkGraphics.DrawImage"/>.</summary>
   internal nint Surface => _surface;
 
+  /// <summary>How many pixels an image needs before a reduced draw paints from a halved copy.</summary>
+  internal const int ReducedCopyPixels = 1 << 20;
+
+  /// <summary>
+  /// The surface to paint for a draw at <paramref name="width"/> × <paramref name="height"/>: this
+  /// image, or for a large image drawn at less than half its size, the smallest halved copy that is
+  /// still at least that size.
+  /// </summary>
+  /// <remarks>
+  /// Cairo scales an image down with an area filter over every source pixel it covers, on every
+  /// paint: a 24-megapixel photograph fitted into a window took 125 to 180 ms each time it was
+  /// painted. Painting from a copy within a factor of two of the drawn size, bilinearly, costs a few
+  /// milliseconds and looks the same. The copies are box-averaged 2×2 from the premultiplied pixels,
+  /// built with the image (a third more memory, for large images only) and freed with it. Small
+  /// images, icons above all, paint from their own pixels exactly as before.
+  /// </remarks>
+  internal nint SurfaceFor(int width, int height, out int surfaceWidth, out int surfaceHeight) {
+    surfaceWidth = this.Width;
+    surfaceHeight = this.Height;
+    if ((long)this.Width * this.Height < ReducedCopyPixels || _surface == 0)
+      return _surface;
+
+    var surface = _surface;
+    var buffer = _buffer;
+    var stride = _stride;
+    for (var i = 0; surfaceWidth / 2 >= Math.Max(1, width) && surfaceHeight / 2 >= Math.Max(1, height); ++i) {
+      if (i == _levels.Count)
+        _levels.Add(Halve(buffer, surfaceWidth, surfaceHeight, stride));
+
+      var level = _levels[i];
+      (surface, buffer, stride, surfaceWidth, surfaceHeight) = (level.Surface, level.Buffer, level.Stride, level.Width, level.Height);
+    }
+
+    return surface;
+  }
+
+  private static Level Halve(nint source, int width, int height, int sourceStride) {
+    var half = (Width: width / 2, Height: height / 2);
+    var stride = NativeMethods.cairo_format_stride_for_width(NativeMethods.CAIRO_FORMAT_ARGB32, half.Width);
+    var buffer = Marshal.AllocHGlobal(stride * half.Height);
+    unsafe {
+      Average2x2((byte*)source, sourceStride, (byte*)buffer, stride, half.Width, half.Height);
+    }
+
+    var surface = NativeMethods.cairo_image_surface_create_for_data(
+        buffer, NativeMethods.CAIRO_FORMAT_ARGB32, half.Width, half.Height, stride);
+    NativeMethods.cairo_surface_mark_dirty(surface);
+    return new(buffer, surface, half.Width, half.Height, stride);
+  }
+
+  /// <summary>
+  /// Writes a <paramref name="width"/> × <paramref name="height"/> image whose every pixel is the
+  /// rounded average of a 2×2 block of the source, channel by channel. An odd last row or column of
+  /// the source is left out. Averaging premultiplied pixels keeps them premultiplied.
+  /// </summary>
+  internal static unsafe void Average2x2(byte* source, int sourceStride, byte* destination, int stride, int width, int height) {
+    var from = (nint)source;
+    var to = (nint)destination;
+    if ((long)width * height * 4 < ParallelPixels)
+      for (var y = 0; y < height; ++y)
+        AverageRow(from, sourceStride, to, stride, width, y);
+    else
+      Parallel.For(0, height, y => AverageRow(from, sourceStride, to, stride, width, y));
+  }
+
+  private static unsafe void AverageRow(nint source, int sourceStride, nint destination, int stride, int width, int y) {
+    var top = (uint*)(source + (nint)(2 * y) * sourceStride);
+    var bottom = (uint*)(source + (nint)(2 * y + 1) * sourceStride);
+    var target = (uint*)(destination + (nint)y * stride);
+    for (var x = 0; x < width; ++x) {
+      uint p = top[2 * x], q = top[2 * x + 1], r = bottom[2 * x], t = bottom[2 * x + 1];
+
+      // Two channels at a time, each in its own 16-bit lane: four bytes sum to at most 1020.
+      var redBlue = (p & 0x00FF00FFu) + (q & 0x00FF00FFu) + (r & 0x00FF00FFu) + (t & 0x00FF00FFu);
+      var alphaGreen = ((p >> 8) & 0x00FF00FFu) + ((q >> 8) & 0x00FF00FFu) + ((r >> 8) & 0x00FF00FFu) + ((t >> 8) & 0x00FF00FFu);
+      target[x] = ((((alphaGreen + 0x00020002u) >> 2) & 0x00FF00FFu) << 8) | (((redBlue + 0x00020002u) >> 2) & 0x00FF00FFu);
+    }
+  }
+
   private GtkImage? _disabled;
 
   /// <inheritdoc />
@@ -150,6 +239,13 @@ internal sealed class GtkImage : IImage {
   public void Dispose() {
     _disabled?.Dispose();
     _disabled = null;
+
+    foreach (var level in _levels) {
+      NativeMethods.cairo_surface_destroy(level.Surface);
+      Marshal.FreeHGlobal(level.Buffer);
+    }
+
+    _levels.Clear();
 
     if (_surface != 0) {
       NativeMethods.cairo_surface_destroy(_surface);

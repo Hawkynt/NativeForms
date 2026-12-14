@@ -94,6 +94,17 @@ internal static partial class NativeMethods {
   [LibraryImport(Cairo)]
   internal static partial void cairo_set_source_surface(nint cr, nint surface, double x, double y);
 
+  /// <summary>The current source pattern of <paramref name="cr"/>, owned by the context (no reference added).</summary>
+  [LibraryImport(Cairo)]
+  internal static partial nint cairo_get_source(nint cr);
+
+  /// <summary>Sets how <paramref name="pattern"/> is sampled when it is scaled.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_pattern_set_filter(nint pattern, int filter);
+
+  /// <summary><c>CAIRO_FILTER_BILINEAR</c>: linear interpolation in two dimensions, no area filtering.</summary>
+  internal const int CAIRO_FILTER_BILINEAR = 4;
+
   /// <summary><c>CAIRO_ANTIALIAS_DEFAULT</c>: the backend's usual anti-aliasing.</summary>
   internal const int CAIRO_ANTIALIAS_DEFAULT = 0;
 
