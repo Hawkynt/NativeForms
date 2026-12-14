@@ -443,10 +443,7 @@ internal abstract partial class GtkControlPeer : IControlPeer {
       return;
 
     _scaleHookedWidget = _widget;
-    unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScaleFactorNotify;
-      NativeMethods.g_signal_connect_data(_widget, "notify::scale-factor", callback, this.PinSelf(), 0, 0);
-    }
+    NativeMethods.g_signal_connect_data(_widget, "notify::scale-factor", OnScaleFactorNotifyPointer, this.PinSelf(), 0, 0);
   }
 
   /// <summary>Native "notify::scale-factor" handler, shaped as <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
