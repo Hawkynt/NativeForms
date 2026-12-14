@@ -353,11 +353,15 @@ internal abstract class GtkControlPeer : IControlPeer {
 
     var display = NativeMethods.gtk_widget_get_display(_widget);
     if (cursor.Kind == CursorKind.Custom && cursor.Pixels is { } pixels) {
-      var custom = CreateCustomCursor(display, pixels, cursor.Width, cursor.Height, cursor.HotspotX, cursor.HotspotY);
+      var scale = Math.Max(1, NativeMethods.gdk_window_get_scale_factor(window));
+      var custom = scale > 1
+          ? CreateScaledCursor(display, pixels, cursor.Width, cursor.Height, cursor.HotspotX, cursor.HotspotY, scale)
+          : CreateCustomCursor(display, pixels, cursor.Width, cursor.Height, cursor.HotspotX, cursor.HotspotY);
       NativeMethods.gdk_window_set_cursor(window, custom); // the window keeps its own reference
       if (custom != 0)
         NativeMethods.g_object_unref(custom);
 
+      this.HookScaleFactor();
       return;
     }
 
@@ -391,6 +395,71 @@ internal abstract class GtkControlPeer : IControlPeer {
     var cursor = NativeMethods.gdk_cursor_new_from_pixbuf(display, pixbuf, hotspotX, hotspotY);
     NativeMethods.g_object_unref(pixbuf);
     return cursor;
+  }
+
+  /// <summary>
+  /// Builds a custom cursor for a window GTK paints at <paramref name="scale"/>: the pixels repeated
+  /// <paramref name="scale"/> times each way (a cursor is pixel art, so nearest-neighbour) on a surface
+  /// of that device scale, which GDK shows at the cursor's own size with the hotspot where it was.
+  /// From a 1× pixbuf it is either half the size or stretched with an interpolating filter.
+  /// </summary>
+  private static nint CreateScaledCursor(nint display, int[] argb, int width, int height, int hotspotX, int hotspotY, int scale) {
+    if (width <= 0 || height <= 0 || display == 0)
+      return 0;
+
+    // A surface that owns its pixels: GDK may keep a reference to it for as long as the cursor lives.
+    var (scaledWidth, scaledHeight) = (width * scale, height * scale);
+    var surface = NativeMethods.cairo_image_surface_create(NativeMethods.CAIRO_FORMAT_ARGB32, scaledWidth, scaledHeight);
+    if (surface == 0)
+      return 0;
+
+    var enlarged = new int[scaledWidth * scaledHeight];
+    for (var y = 0; y < scaledHeight; ++y)
+      for (var x = 0; x < scaledWidth; ++x)
+        enlarged[(y * scaledWidth) + x] = argb[((y / scale) * width) + (x / scale)];
+
+    NativeMethods.cairo_surface_flush(surface);
+    unsafe {
+      GtkImage.Premultiply(enlarged, scaledWidth, scaledHeight, (byte*)NativeMethods.cairo_image_surface_get_data(surface), NativeMethods.cairo_image_surface_get_stride(surface));
+    }
+
+    NativeMethods.cairo_surface_mark_dirty(surface);
+    NativeMethods.cairo_surface_set_device_scale(surface, scale, scale);
+    var cursor = NativeMethods.gdk_cursor_new_from_surface(display, surface, hotspotX, hotspotY);
+    NativeMethods.cairo_surface_destroy(surface);
+    return cursor;
+  }
+
+  /// <summary>The widget whose "notify::scale-factor" signal is connected, so a recreated widget is connected again.</summary>
+  private nint _scaleHookedWidget;
+
+  /// <summary>
+  /// Connects the current widget's "notify::scale-factor" signal once: a peer that hands GTK pixels
+  /// (an image, a custom cursor) builds them for the window's scale factor, and builds them again when
+  /// the window moves to a monitor of another one.
+  /// </summary>
+  protected void HookScaleFactor() {
+    if (_widget == 0 || _scaleHookedWidget == _widget)
+      return;
+
+    _scaleHookedWidget = _widget;
+    unsafe {
+      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScaleFactorNotify;
+      NativeMethods.g_signal_connect_data(_widget, "notify::scale-factor", callback, this.PinSelf(), 0, 0);
+    }
+  }
+
+  /// <summary>Native "notify::scale-factor" handler, shaped as <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static void OnScaleFactorNotify(nint widget, nint spec, nint userData) {
+    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer && peer._widget == widget)
+      peer.OnScaleFactorChanged();
+  }
+
+  /// <summary>The widget's scale factor changed: pixels handed to GTK are rebuilt for the new one.</summary>
+  protected virtual void OnScaleFactorChanged() {
+    if (_cursor is { Kind: CursorKind.Custom })
+      this.ApplyCursor();
   }
 
   /// <summary>Connects the "realize" signal once so late GDK-window state (the cursor) is applied on show.</summary>

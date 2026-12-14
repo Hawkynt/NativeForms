@@ -120,6 +120,10 @@ internal static partial class NativeMethods {
   [LibraryImport(Cairo)]
   internal static partial void cairo_surface_get_device_scale(nint surface, out double xScale, out double yScale);
 
+  /// <summary>Sets how many device pixels <paramref name="surface"/> has per unit: a surface of twice an icon's pixels at a scale of 2 is drawn at the icon's own size, pixel for pixel on a 2× window.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_surface_set_device_scale(nint surface, double xScale, double yScale);
+
   /// <summary><c>CAIRO_ANTIALIAS_DEFAULT</c>: the backend's usual anti-aliasing.</summary>
   internal const int CAIRO_ANTIALIAS_DEFAULT = 0;
 

@@ -121,6 +121,15 @@ internal static partial class NativeMethods {
   [LibraryImport(Gdk)]
   internal static partial nint gdk_cursor_new_from_pixbuf(nint display, nint pixbuf, int x, int y);
 
+  /// <summary>Creates a cursor from a Cairo surface, honouring its device scale, with the hotspot at
+  /// (<paramref name="x"/>, <paramref name="y"/>) in the surface's units. Owned by the caller.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial nint gdk_cursor_new_from_surface(nint display, nint surface, double x, double y);
+
+  /// <summary>The integer scale factor of a <c>GdkWindow</c>: 2 on a 2× monitor.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial int gdk_window_get_scale_factor(nint window);
+
   /// <summary>Sets (or, with 0, clears) the cursor shown while the pointer is over a <c>GdkWindow</c>.</summary>
   [LibraryImport(Gdk)]
   internal static partial void gdk_window_set_cursor(nint window, nint cursor);

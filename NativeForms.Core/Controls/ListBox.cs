@@ -667,11 +667,12 @@ public class ListBox : OwnerDrawnControl {
       IImage? icon,
       bool selected,
       Font? font = null,
-      Color foreColor = default) {
+      Color foreColor = default,
+      ImageScaling scaling = ImageScaling.Crisp) {
     var textLeft = bounds.X + 2;
     if (icon is not null) {
-      var iconSize = bounds.Height - 4;
-      IconPlacement.Draw(g, icon, new Rectangle(textLeft, bounds.Y + 2, iconSize, iconSize));
+      var iconSize = RowIconSize(bounds);
+      IconPlacement.Draw(g, icon, new Rectangle(textLeft, bounds.Y + 2, iconSize, iconSize), scaling);
       textLeft += iconSize + _IconGap;
     }
 
@@ -679,6 +680,9 @@ public class ListBox : OwnerDrawnControl {
     var textRect = new Rectangle(textLeft, bounds.Y, bounds.Right - textLeft, bounds.Height);
     g.DrawText(text, font ?? theme.DefaultFont, textColor, textRect, ContentAlignment.MiddleLeft);
   }
+
+  /// <summary>The edge of the square icon box <see cref="DrawRowContent"/> gives a row of <paramref name="bounds"/>.</summary>
+  internal static int RowIconSize(Rectangle bounds) => bounds.Height - 4;
 
   /// <summary>A live, allocation-free mapping of the selected indices onto their items.</summary>
   private sealed class SelectedItemList(ListBox owner) : IReadOnlyList<object?> {

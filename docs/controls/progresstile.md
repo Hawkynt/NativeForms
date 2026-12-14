@@ -32,7 +32,7 @@ form.Controls.Add(drive);
 |---|---|---|---|
 | `Clickable` | `bool` | `false` | Whether the tile behaves as a button: focusable, hover-highlighted, raising `Click`. |
 | `Compact` | `bool` | `false` | Short one-row layout: the icon on the left with the caption stacked directly over the usage bar to its right, the two sized to the icon's height. The `SecondaryText` line is not shown in this mode. |
-| `Image` | `IImage?` | `null` | The icon at the leading edge, or `null` for a text-only tile. |
+| `Image` | `IImage?` | `null` | The icon at the leading edge, or `null` for a text-only tile. Drawn at its own size as an icon: pixel for pixel, and on a HiDPI surface enlarged by whole factors (nearest-neighbour), never smeared. |
 | `IsWarning` | `bool` | `false` | Whether the bar is currently past the threshold. |
 | `Maximum` | `int` | `100` | The highest value the bar can represent. |
 | `SecondaryText` | `string` | `""` | The line under the caption. Empty hides the line. |

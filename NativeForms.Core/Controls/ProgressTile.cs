@@ -227,7 +227,7 @@ public class ProgressTile : OwnerDrawnControl {
   private void PaintStackContent(IGraphics g, ITheme theme, Rectangle content, Color textColor, Font font, int lineHeight) {
     if (this.Image is { } image) {
       var iconTop = content.Y + Math.Max(0, (content.Height - image.Height) / 2);
-      g.DrawImage(this.CurrentFrameOf(image)!, new Rectangle(content.X, iconTop, image.Width, image.Height));
+      IconPlacement.Draw(g, this.CurrentFrameOf(image)!, new Rectangle(content.X, iconTop, image.Width, image.Height));
       var shift = image.Width + _IconGap;
       content = new(content.X + shift, content.Y, Math.Max(0, content.Width - shift), content.Height);
     }
@@ -269,7 +269,7 @@ public class ProgressTile : OwnerDrawnControl {
     var iconWidth = 0;
     if (this.Image is { } image) {
       var iconTop = content.Y + Math.Max(0, (content.Height - image.Height) / 2);
-      g.DrawImage(this.CurrentFrameOf(image)!, new Rectangle(content.X, iconTop, image.Width, image.Height));
+      IconPlacement.Draw(g, this.CurrentFrameOf(image)!, new Rectangle(content.X, iconTop, image.Width, image.Height));
       iconWidth = image.Width + _IconGap;
     }
 

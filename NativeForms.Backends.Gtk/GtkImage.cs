@@ -122,6 +122,48 @@ internal sealed class GtkImage : IImage {
   /// <summary>The underlying Cairo surface handle, drawn by <see cref="GtkGraphics.DrawImage(IImage, System.Drawing.Rectangle)"/>.</summary>
   internal nint Surface => _surface;
 
+  /// <summary>Copies enlarged by a whole factor for native widgets on a HiDPI window, one per factor asked for.</summary>
+  private readonly List<Level> _enlarged = [];
+
+  /// <summary>
+  /// The surface a native widget — a button's or a label's image, a custom cursor — shows on a
+  /// window GTK paints at a <paramref name="scale"/> factor: this image for 1, otherwise a copy
+  /// <paramref name="scale"/> times as large in each direction, each pixel repeated
+  /// (nearest-neighbour), with a device scale of <paramref name="scale"/>.
+  /// </summary>
+  /// <remarks>
+  /// A directly set image is an icon, and GTK draws a 1× surface onto a 2× window through Cairo's
+  /// interpolating filter. A copy at the window's own pixels with the matching device scale keeps
+  /// the widget's size and is drawn pixel for pixel. The copy is made once per factor and freed
+  /// with the image.
+  /// </remarks>
+  internal nint SurfaceAtScale(int scale) {
+    if (scale <= 1 || _surface == 0)
+      return _surface;
+
+    foreach (var level in _enlarged)
+      if (level.Width == this.Width * scale)
+        return level.Surface;
+
+    var (width, height) = (this.Width * scale, this.Height * scale);
+    var stride = NativeMethods.cairo_format_stride_for_width(NativeMethods.CAIRO_FORMAT_ARGB32, width);
+    var buffer = Marshal.AllocHGlobal(stride * height);
+    unsafe {
+      for (var y = 0; y < height; ++y) {
+        var source = (uint*)(_buffer + (nint)(y / scale) * _stride);
+        var target = (uint*)(buffer + (nint)y * stride);
+        for (var x = 0; x < width; ++x)
+          target[x] = source[x / scale];
+      }
+    }
+
+    var surface = NativeMethods.cairo_image_surface_create_for_data(buffer, NativeMethods.CAIRO_FORMAT_ARGB32, width, height, stride);
+    NativeMethods.cairo_surface_mark_dirty(surface);
+    NativeMethods.cairo_surface_set_device_scale(surface, scale, scale);
+    _enlarged.Add(new(buffer, surface, width, height, stride));
+    return surface;
+  }
+
   /// <summary>How many pixels an image needs before a reduced draw paints from a halved copy.</summary>
   internal const int ReducedCopyPixels = 1 << 20;
 
@@ -246,6 +288,13 @@ internal sealed class GtkImage : IImage {
     }
 
     _levels.Clear();
+
+    foreach (var level in _enlarged) {
+      NativeMethods.cairo_surface_destroy(level.Surface);
+      Marshal.FreeHGlobal(level.Buffer);
+    }
+
+    _enlarged.Clear();
 
     if (_surface != 0) {
       NativeMethods.cairo_surface_destroy(_surface);

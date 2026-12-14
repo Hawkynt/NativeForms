@@ -53,6 +53,13 @@ internal sealed class TransformedGraphics(IGraphics inner, Point origin, double 
 
   public void DrawImage(IImage image, Rectangle bounds) => inner.DrawImage(image, this.R(bounds));
 
+  // An icon keeps its scaling through the zoom, and the zoom counts towards the device pixels a box
+  // covers: at 200 % an image list hands over its copy at twice the size rather than having the
+  // surface stretch the 1× one.
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) => inner.DrawImage(image, this.R(bounds), scaling);
+
+  public double DeviceScale => inner.DeviceScale * scale;
+
   public void PushClip(Rectangle bounds) => inner.PushClip(this.R(bounds));
 
   public void PopClip() => inner.PopClip();

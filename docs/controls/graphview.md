@@ -35,7 +35,7 @@ such edges leave and enter through the side of the card that faces the other end
 
 | Type | What it is |
 |---|---|
-| `GraphNode` | `Id`, `Title`, `Icon`, `Accent`, `BodyText`, `Ports`, `Position`, `Size` (empty = automatic), `Group`, `ToolTipText`, `Tag`, `Selected`, `IsHighlighted`, `IsVisible`, `Bounds`, `GetPortLocation(port)`. |
+| `GraphNode` | `Id`, `Title`, `Icon` (an icon in the header, 16 units scaled by the zoom: pixel for pixel, enlarged by whole factors nearest-neighbour, reduced smoothly), `Accent`, `BodyText`, `Ports`, `Position`, `Size` (empty = automatic), `Group`, `ToolTipText`, `Tag`, `Selected`, `IsHighlighted`, `IsVisible`, `Bounds`, `GetPortLocation(port)`. |
 | `GraphPort` | `Name`, `Direction` (`Input` on the left, `Output` on the right), `TypeTag`, `Multiplicity` (`Multiple`, `Single`), `ToolTipText`, `Tag`, `Node`. |
 | `GraphEdge` | `Source`/`Target` nodes, `SourcePort`/`TargetPort` (or `null`), `Label`, `LineStyle` (`DashStyle.Solid`/`Dash`/`Dot`), `Arrowheads` (`Target`, `Source`, `Both`, `None`), `Color`, `Route` (bend points), `ToolTipText`, `Tag`, `Selected`, `IsHighlighted`. |
 | `GraphGroup` | `Id`, `Title`, `Parent` (nesting), `Color`, `IsCollapsed`, `Tag`, `Bounds`. Members are the nodes whose `Group` it is; a collapsed group is one box and edges to its members end there. |

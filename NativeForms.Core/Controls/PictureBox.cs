@@ -47,6 +47,13 @@ public class PictureBox : OwnerDrawnControl {
   } = PictureBoxSizeMode.Normal;
 
   /// <summary>
+  /// Set by an owner that shows an icon in the box rather than a picture — the custom icon of a
+  /// message box: it is then placed like any directly set icon (pixel for pixel at the box's device
+  /// size, enlarged by whole factors, nearest-neighbour) instead of fitted through the smooth filter.
+  /// </summary>
+  internal bool ShowsIcon { get; init; }
+
+  /// <summary>
   /// The border drawn around the box — <see cref="BorderStyle.None"/> or
   /// <see cref="BorderStyle.FixedSingle"/> in the theme's border color.
   /// </summary>
@@ -102,7 +109,11 @@ public class PictureBox : OwnerDrawnControl {
     // disabled) and returns a still image unchanged, so one path serves both.
     if (this.Image is { Width: > 0, Height: > 0 } image && this.CurrentFrameOf(image) is { } frame) {
       g.PushClip(client);
-      g.DrawImage(frame, GetImageRectangle(client.Size, new Size(image.Width, image.Height), this.SizeMode));
+      var placed = GetImageRectangle(client.Size, new Size(image.Width, image.Height), this.SizeMode);
+      if (this.ShowsIcon)
+        IconPlacement.Draw(g, frame, placed);
+      else
+        g.DrawImage(frame, placed);
       g.PopClip();
     }
 

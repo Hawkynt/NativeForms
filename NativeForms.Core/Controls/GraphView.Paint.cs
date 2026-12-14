@@ -96,7 +96,8 @@ public partial class GraphView {
       var titleLeft = header.X + pad;
       if (node.Icon is { } icon) {
         var side = (int)Math.Round(16 * s);
-        g.DrawImage(icon, new Rectangle(titleLeft, header.Y + ((header.Height - side) / 2), side, side));
+        // An icon: pixel for pixel, or enlarged by whole factors as the zoom allows, never smeared.
+        IconPlacement.Draw(g, icon, new Rectangle(titleLeft, header.Y + ((header.Height - side) / 2), side, side));
         titleLeft += side + pad;
       }
 

@@ -78,11 +78,12 @@ internal sealed class MessageBoxForm : Form {
     var clientHeight = (2 * pad) + textHeight + gap + buttonHeight;
     this.ClientSize = new(clientWidth, clientHeight);
 
-    // Icon column: a PictureBox for a custom image (still or animated), or a themed severity glyph.
+    // Icon column: a PictureBox showing the custom image as an icon (still or animated), or a themed severity glyph.
     if (iconImage is not null)
       this.Controls.Add(new PictureBox {
         Bounds = new(pad, pad, iconSize, iconSize),
         SizeMode = PictureBoxSizeMode.Zoom,
+        ShowsIcon = true,
         Image = iconImage,
       });
     else if (standardIcon != MessageBoxIcon.None)

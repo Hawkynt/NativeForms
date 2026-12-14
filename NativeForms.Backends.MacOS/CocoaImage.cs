@@ -154,8 +154,15 @@ internal sealed partial class CocoaImage(int width, int height, ReadOnlySpan<int
 
   /// <summary>
   /// Builds an <c>NSImage</c> from 32-bit ARGB pixels, or zero — the shape AppKit wants wherever an
-  /// application hands the toolkit an icon rather than a drawing.
+  /// application hands the toolkit an icon rather than a drawing: a button's or a label's image, a
+  /// custom cursor, a status-bar item.
   /// </summary>
+  /// <remarks>
+  /// An icon also gets a second representation at twice its pixels, each one repeated
+  /// (nearest-neighbour), at the same size in points. AppKit picks the representation that matches
+  /// the screen, so on a Retina display the icon is drawn pixel for pixel instead of being enlarged
+  /// through the context's interpolating filter, and a standard display keeps the original.
+  /// </remarks>
   internal static nint CreateNSImage(int width, int height, ReadOnlySpan<int> argb) {
     var image = CreateCGImage(width, height, argb);
     if (image == 0)
@@ -171,7 +178,36 @@ internal sealed partial class CocoaImage(int width, int height, ReadOnlySpan<int
             new CocoaRuntime.CGSize(width, height));
 
     CocoaNative.CGImageRelease(image);
+    if (wrapped != 0 && (long)width * height <= DoubledRepresentationPixels)
+      AddDoubledRepresentation(wrapped, width, height, argb);
+
     return wrapped;
+  }
+
+  /// <summary>The most pixels an image may have and still get the doubled representation: icons, not pictures.</summary>
+  internal const int DoubledRepresentationPixels = 256 * 256;
+
+  /// <summary>Adds the Retina representation <see cref="CreateNSImage"/> describes.</summary>
+  private static void AddDoubledRepresentation(nint image, int width, int height, ReadOnlySpan<int> argb) {
+    var (doubledWidth, doubledHeight) = (width * 2, height * 2);
+    var doubled = new int[doubledWidth * doubledHeight];
+    for (var y = 0; y < doubledHeight; ++y)
+      for (var x = 0; x < doubledWidth; ++x)
+        doubled[(y * doubledWidth) + x] = argb[((y / 2) * width) + (x / 2)];
+
+    var picture = CreateCGImage(doubledWidth, doubledHeight, doubled);
+    if (picture == 0)
+      return;
+
+    var allocated = CocoaRuntime.Allocate("NSBitmapImageRep");
+    var representation = allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("initWithCGImage:"), picture);
+    CocoaNative.CGImageRelease(picture);
+    if (representation == 0)
+      return;
+
+    CocoaRuntime.SendVoid(representation, CocoaRuntime.sel_registerName("setSize:"), new CocoaRuntime.CGSize(width, height));
+    CocoaRuntime.SendVoid(image, CocoaRuntime.sel_registerName("addRepresentation:"), representation);
+    CocoaRuntime.SendVoid(representation, CocoaRuntime.sel_registerName("release"));
   }
 
   /// <summary>One pixel with its colour scaled by its own alpha.</summary>
