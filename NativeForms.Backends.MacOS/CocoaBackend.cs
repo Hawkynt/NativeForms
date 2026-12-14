@@ -73,23 +73,14 @@ public sealed class CocoaBackend : IPlatformBackend {
 
   /// <inheritdoc/>
   /// <remarks>
-  /// <c>[[NSScreen mainScreen] backingScaleFactor]</c>: 2.0 on a Retina display, 1.0 otherwise. Also
-  /// the first thing in this backend to go through Objective-C messaging, which makes it the check
-  /// that the messaging layer works on a real machine — a wrong <c>objc_msgSend</c> signature does not
-  /// fail, it returns plausible nonsense, so the first use of it wants to be something whose right
-  /// answer is known.
+  /// Always 1. AppKit lays out and draws in points and maps them onto the screen's pixels itself: on a
+  /// Retina display a view's frame, its events and the context it draws on are all in points, with
+  /// twice as many pixels below. A toolkit length is a point, so reporting the screen's
+  /// <c>backingScaleFactor</c> here scaled every <see cref="Control.LogicalToDevice(int)"/> length a
+  /// second time, and a ribbon's 32-point icon box became 64 points. What a paint needs to know about
+  /// the pixels is <see cref="Drawing.IGraphics.DeviceScale"/>.
   /// </remarks>
-  public double GetDpiScale() {
-    if (!CocoaRuntime.Available)
-      return 1.0;
-
-    var screen = CocoaRuntime.SendToClass("NSScreen", "mainScreen");
-    if (screen == 0)
-      return 1.0;
-
-    var scale = CocoaRuntime.SendDouble(screen, CocoaRuntime.sel_registerName("backingScaleFactor"));
-    return scale is > 0 and < 16 ? scale : 1.0;
-  }
+  public double GetDpiScale() => 1.0;
 
   /// <inheritdoc/>
   public IWindowPeer CreateWindow() => new CocoaWindowPeer(this);

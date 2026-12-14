@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 
 /// <summary>
 /// An off-screen bitmap: a Cairo ARGB32 image surface that owns its pixels, with a
-/// <see cref="GtkGraphics"/> over a context of its own. <see cref="GtkGraphics.DrawImage"/> paints it
+/// <see cref="GtkGraphics"/> over a context of its own. <see cref="GtkGraphics.DrawImage(IImage, System.Drawing.Rectangle)"/> paints it
 /// like a <see cref="GtkImage"/>; <see cref="CopyPixels"/> flushes Cairo and reads the buffer back.
 /// </summary>
 internal sealed class GtkBitmapSurface : IBitmapSurface {
@@ -37,7 +37,7 @@ internal sealed class GtkBitmapSurface : IBitmapSurface {
   /// <inheritdoc />
   public int Height { get; }
 
-  /// <summary>The Cairo surface, drawn by <see cref="GtkGraphics.DrawImage"/>; 0 once disposed.</summary>
+  /// <summary>The Cairo surface, drawn by <see cref="GtkGraphics.DrawImage(IImage, System.Drawing.Rectangle)"/>; 0 once disposed.</summary>
   internal nint Surface => _surface;
 
   /// <inheritdoc />

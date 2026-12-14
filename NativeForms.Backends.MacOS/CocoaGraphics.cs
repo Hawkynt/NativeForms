@@ -319,6 +319,35 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
     this.DrawCGImage(handle, bounds);
   }
 
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <see cref="ImageScaling.Crisp"/> turns interpolation off wherever the image is not reduced in
+  /// device pixels, so the copy an image list makes at a box's exact pixel size lands pixel for pixel
+  /// on a Retina display rather than through Core Graphics' default filter.
+  /// </remarks>
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) {
+    var scale = this.DeviceScale;
+    if (scaling != ImageScaling.Crisp || bounds.Width * scale < image.Width - 0.5 || bounds.Height * scale < image.Height - 0.5) {
+      this.DrawImage(image, bounds);
+      return;
+    }
+
+    CocoaNative.CGContextSaveGState(_context);
+    CocoaNative.CGContextSetInterpolationQuality(_context, CocoaNative.kCGInterpolationNone);
+    this.DrawImage(image, bounds);
+    CocoaNative.CGContextRestoreGState(_context);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>2 on a Retina display, where AppKit draws a view in points on a context of twice as many pixels.</remarks>
+  public double DeviceScale {
+    get {
+      var size = CocoaNative.CGContextConvertSizeToDeviceSpace(_context, new CocoaRuntime.CGSize(1, 1));
+      var scale = Math.Abs(size.Width);
+      return scale > 0 && double.IsFinite(scale) ? scale : 1;
+    }
+  }
+
   /// <summary>Draws a <c>CGImage</c> upright into <paramref name="bounds"/> of this flipped context.</summary>
   private void DrawCGImage(nint handle, Rectangle bounds) {
     CocoaNative.CGContextSaveGState(_context);

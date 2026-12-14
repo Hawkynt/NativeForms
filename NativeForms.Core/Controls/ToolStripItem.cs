@@ -220,6 +220,10 @@ public abstract class ToolStripItem {
         : images.GetImage(index, backend, target, theme, this.Enabled ? state : ImageDrawState.Disabled);
   }
 
+  /// <summary>How this item's icon is resampled in its slot: its <see cref="ImageList"/>'s
+  /// <see cref="NativeForms.ImageList.Scaling"/>, and <see cref="ImageScaling.Crisp"/> for a direct <see cref="Image"/>.</summary>
+  internal ImageScaling IconScaling => this.Image is null && this.ImageList is { } images ? images.Scaling : ImageScaling.Crisp;
+
   /// <summary>Whether this item shows any icon — a direct <see cref="Image"/> or a resolvable
   /// <see cref="ImageIndex"/>/<see cref="ImageKey"/> in the owning <see cref="ImageList"/>.</summary>
   internal bool HasIcon => this.Image is not null || ImageList.ResolveIndex(this.ImageList, this.ImageIndex, this.ImageKey) >= 0;

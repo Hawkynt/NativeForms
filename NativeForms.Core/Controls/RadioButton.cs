@@ -206,7 +206,7 @@ public class RadioButton : OwnerDrawnControl {
           alignment,
           out var imageRect,
           out var textRect);
-      g.DrawImage(this.CurrentFrameOf(image)!, imageRect);
+      IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
       g.DrawText(this.Text, font, textColor, textRect, alignment);
     } else
       g.DrawText(this.Text, font, textColor, content, alignment);

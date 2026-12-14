@@ -119,7 +119,7 @@ public abstract class DropDownButtonBase : OwnerDrawnControl {
         out var imageRect,
         out var textRect);
     if (image is not null)
-      g.DrawImage(this.CurrentFrameOf(image)!, imageRect);
+      IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
 
     if (this.Text.Length > 0)
       g.DrawText(this.Text, theme.DefaultFont, textColor, textRect, ContentAlignment.MiddleCenter);

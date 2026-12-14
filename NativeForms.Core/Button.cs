@@ -276,7 +276,7 @@ public class Button : OwnerDrawnControl {
         out var imageRect,
         out var textRect);
 
-    g.DrawImage(this.CurrentFrameOf(image)!, imageRect);
+    IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
     if (caption.Length > 0)
       this.PaintCaption(g, font, color, caption, textRect, ContentAlignment.MiddleCenter);
   }

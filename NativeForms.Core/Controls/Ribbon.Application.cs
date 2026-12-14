@@ -86,7 +86,7 @@ public partial class Ribbon {
     var x = _TabPadding;
     if (button.Image is { } image) {
       var size = this.QatIconSize;
-      g.DrawImage(image, new Rectangle(x, (stripHeight - size) / 2, size, size));
+      IconPlacement.Draw(g, image, new Rectangle(x, (stripHeight - size) / 2, size, size));
       x += size + this.LogicalToDevice(_ApplicationImageGap);
     }
 

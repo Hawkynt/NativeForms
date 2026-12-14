@@ -972,7 +972,7 @@ public abstract class Control {
   /// <remarks>
   /// Every control that paints an image has to go through here, including the ones an application
   /// writes for itself — an <see cref="AnimatedImage"/> handed straight to
-  /// <see cref="IGraphics.DrawImage"/> has no frame to draw and silently paints nothing. It was
+  /// <see cref="IGraphics.DrawImage(IImage, System.Drawing.Rectangle)"/> has no frame to draw and silently paints nothing. It was
   /// <c>private protected</c>, which is to say unreachable from a control in any other assembly, so
   /// an application deriving from <see cref="OwnerDrawnControl"/> had no way to draw an image that
   /// might be animated and no hint as to why its picture was missing.

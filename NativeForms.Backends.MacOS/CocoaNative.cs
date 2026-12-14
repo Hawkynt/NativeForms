@@ -124,6 +124,15 @@ internal static partial class CocoaNative {
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextAddArcToPoint(nint context, double x1, double y1, double x2, double y2, double radius);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextDrawImage(nint context, CocoaRuntime.CGRect rect, nint image);
 
+  /// <summary>Maps a size from user space to device space: the points-to-pixels factor a context draws at.</summary>
+  [LibraryImport(_CoreGraphics)] internal static partial CocoaRuntime.CGSize CGContextConvertSizeToDeviceSpace(nint context, CocoaRuntime.CGSize size);
+
+  /// <summary>Sets how images are sampled when they are scaled.</summary>
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextSetInterpolationQuality(nint context, int quality);
+
+  /// <summary><c>kCGInterpolationNone</c>: the nearest pixel, no interpolation.</summary>
+  internal const int kCGInterpolationNone = 1;
+
   /// <summary>The context AppKit has made current for the view being drawn.</summary>
   internal static nint CurrentContext() {
     var graphicsContext = CocoaRuntime.SendToClass("NSGraphicsContext", "currentContext");

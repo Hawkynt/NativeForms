@@ -134,7 +134,7 @@ public class IconLabel : OwnerDrawnControl {
         out var imageRect,
         out var textRect);
 
-    g.DrawImage(this.CurrentFrameOf(image)!, imageRect);
+    IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
     if (text.Length > 0)
       g.DrawText(text, font, color, textRect, ContentAlignment.MiddleCenter);
   }

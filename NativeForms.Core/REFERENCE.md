@@ -3322,6 +3322,7 @@ Implements `IDisposable`.
 | `Count` | `int Count { get; }` | The number of images stored. |
 | `HasVariants` | `bool HasVariants { get; }` | Whether any entry carries per-DPI variants — then controls that draw at `ImageSize` draw at `ImageSize` × the display scale instead, from the matching variant. |
 | `ImageSize` | `Size ImageSize { get; }` | The fixed pixel size every image in this list has. |
+| `Scaling` | `ImageScaling Scaling { get; set; }` | How an entry is resampled when it is drawn at a size none of its variants has. The default, `Crisp`, suits icon art: the list makes a copy at exactly the drawn size in device pixels — enlarged with the xBRZ pixel-art scaler, reduced with an area filter — and the platform draws that copy pixel for pixel. `Smooth` leaves the scaling to the platform's smooth filter, which suits a list of photograph thumbnails. |
 | `TintCacheCapacity` | `int TintCacheCapacity { get; set; }` | How many tinted images are kept, 64 by default (at most 8 in `Lite`); the oldest is dropped first. Lower it on memory-starved targets; 0 still works but re-tints every paint. |
 | `Tint` | `Color? Tint { get; set; }` | The colour template images are painted in at rest, or `null` (the default) for the theme's text colour. Selected and disabled states keep the theme's colours. |
 | `AddBadged` | `int AddBadged(int baseIndex, ReadOnlySpan<int> badgeArgb, int badgeWidth, int badgeHeight, ContentAlignment corner = 8)` | Adds a copy of the image at `baseIndex` with a badge composed onto it — small status overlays like "modified" or "locked" — and returns the new entry's index. The badge pixels (row-major 32-bit ARGB, `badgeWidth`×`badgeHeight`) are blended over the base with a straight alpha-over: opaque badge pixels overwrite, fully transparent ones preserve the base. `corner` anchors the badge within the image, bottom-right by default. The base entry stays untouched. |
@@ -7356,7 +7357,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeResource`](#themeresource)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeResource`](#themeresource)
 
 #### `AnimatedImage`
 
@@ -7608,9 +7609,11 @@ The drawing surface passed to a control's paint handler. A minimal, immediate-mo
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `DeviceScale` | `double DeviceScale { get; }` | How many device pixels one unit of this surface covers along each axis: 1 where units are pixels (a Win32 window, any off-screen surface), 2 on a GTK window under a 2× scale factor or on a Retina display, where the platform scales logical units itself. An image as many pixels wide as a box is units wide times this scale is drawn unscaled. |
 | `DrawBezier` | `void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = 0)` | Strokes the cubic Bezier curve from `start` to `end` pulled towards `control1` and `control2`. |
 | `DrawEllipse` | `void DrawEllipse(Color color, Rectangle bounds, int thickness = 1)` | Strokes the outline of an ellipse inscribed in the given bounds. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle bounds)` | Draws an image, scaled into `bounds`. |
+| `DrawImage` | `void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling)` | Draws an image scaled into `bounds`, resampled as `scaling` asks: nearest-neighbour where `Crisp` enlarges it, the smooth filter of `DrawImage` otherwise. The box is not adjusted — placing an icon on whole multiples of its size is the caller's part. The default draws as the two-argument overload. |
 | `DrawLine` | `void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1)` | Draws a straight line. |
 | `DrawLine` | `void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle)` | Draws a straight line in a dash pattern; `Solid` is `DrawLine`. The pattern starts at (`x1`, `y1`). |
 | `DrawPolygon` | `void DrawPolygon(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = 0)` | Strokes the closed outline through `points` — the last point joins back to the first. Fewer than two points draw nothing. |
@@ -7695,6 +7698,15 @@ One frame of a decoded image: its row-major 32-bit ARGB pixels (0xAARRGGBB, stra
 | `ImageFrame` | `ImageFrame(int[] argb, int delayMilliseconds)` | One frame of a decoded image: its row-major 32-bit ARGB pixels (0xAARRGGBB, straight alpha) and how long the frame is shown before the next. A static image is a single frame with delay 0. |
 | `Argb` | `int[] Argb { get; }` | The frame's row-major ARGB pixels. |
 | `DelayMilliseconds` | `int DelayMilliseconds { get; }` | How long the frame is shown, in milliseconds; 0 for a static image. |
+
+#### `ImageScaling`
+
+How an image is resampled when it is drawn into a box of another size, in device pixels — a 16-pixel icon in a 20-pixel slot at 125 %, or in a 16-point slot on a 2× HiDPI screen.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Crisp` | `0` | For icon art, and the default. An image already as many device pixels as the box is copied pixel for pixel. An `ImageList` entry drawn at another size is drawn from a copy the list makes at exactly that size, once: enlarged with the xBRZ pixel-art scaler (2× to 6×), which keeps hard edges hard and smooths stair-stepped diagonals, then area-averaged down to the box where the factor overshoots — never bilinearly interpolated. An image that has no pixels to give (a native image set directly on a control) is enlarged by the largest whole factor that fits, with nearest-neighbour sampling and centred, and reduced smoothly when larger than the box. A variant added for the drawn size (`AddVariant`) is always preferred to any of this. |
+| `Smooth` | `1` | For pictures. The image fills the box, resampled with the platform's smooth filter at any factor — soft rather than blocky when enlarged. |
 
 #### `TextImageRelation`
 

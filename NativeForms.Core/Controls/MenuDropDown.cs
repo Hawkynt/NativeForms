@@ -585,9 +585,9 @@ internal sealed class MenuDropDown {
 
       // The leading column: an icon when the item has one, else its check/radio mark.
       var edge = rowHeight - 6;
-      var icon = item.ResolveImage(_backend, new Size(edge, edge), theme, hovered ? ImageDrawState.Selected : ImageDrawState.Normal);
+      var icon = item.ResolveImage(_backend, IconPlacement.DeviceSize(g, new Size(edge, edge)), theme, hovered ? ImageDrawState.Selected : ImageDrawState.Normal);
       if (icon is not null) {
-        g.DrawImage(icon, new(row.X + ((IconColumnWidth - edge) / 2), row.Y + 3, edge, edge));
+        IconPlacement.Draw(g, icon, new(row.X + ((IconColumnWidth - edge) / 2), row.Y + 3, edge, edge), item.IconScaling);
       } else if (item is ToolStripMenuItem { Checked: true } checkedItem)
         if (checkedItem.CheckedGroup is not null)
           ToolStripRenderer.PaintRadioMark(g, textColor, row.X, row.Y, IconColumnWidth, rowHeight);
