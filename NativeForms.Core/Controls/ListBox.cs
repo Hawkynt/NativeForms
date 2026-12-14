@@ -671,7 +671,7 @@ public class ListBox : OwnerDrawnControl {
     var textLeft = bounds.X + 2;
     if (icon is not null) {
       var iconSize = bounds.Height - 4;
-      g.DrawImage(icon, new Rectangle(textLeft, bounds.Y + 2, iconSize, iconSize));
+      IconPlacement.Draw(g, icon, new Rectangle(textLeft, bounds.Y + 2, iconSize, iconSize));
       textLeft += iconSize + _IconGap;
     }
 

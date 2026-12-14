@@ -198,8 +198,12 @@ removing the edited item abandons the edit without an event. F2 edits the caret 
 
 **Icons.** An item's explicit `Image` wins; otherwise `ImageIndex` resolves against
 `LargeImageList` in the LargeIcon and Tile views and against `SmallImageList` everywhere else.
-Details and List scale the icon to the row height minus 4 px; the icon views draw it at the image
-list's native size, and that size drives their cell geometry (defaults: 32×32 large, 16×16 small).
+Details and List draw the icon in a box of the row height minus 4 px; the icon views draw it at the
+image list's native size, and that size drives their cell geometry (defaults: 32×32 large, 16×16
+small). An image-list icon is drawn like a ribbon's: pixel for pixel when the list has it at the box's
+device size, otherwise from the copy the list makes at that size under its `Scaling` (xBRZ for the
+default `Crisp`; a thumbnail list sets `Smooth`). A directly set `Image` is placed like any directly
+set icon: enlarged by whole factors with nearest-neighbour sampling and centred, reduced smoothly.
 
 **Keyboard.** Up/Down move by one row — one rank of cells in the icon views, where Left/Right move
 by one cell. Home/End jump to the first/last item, PageUp/PageDown by one visible page. Navigation

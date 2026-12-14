@@ -325,9 +325,10 @@ internal sealed class DataGridViewColumnTypesTests {
 
     var g = canvas.RaisePaint();
 
-    // 18px icon at the cell padding, text shifted right past icon + gap: 4 + 18 + 4 = 26.
+    // 18px icon box at the cell padding, text shifted right past box + gap: 4 + 18 + 4 = 26. The 8px
+    // icon is doubled (the largest whole factor that fits) and centred in the box.
     Assert.Multiple(() => {
-      Assert.That(g.Operations.Exists(o => o.StartsWith("image 8x8 @4,24")), Is.True, "icon before text");
+      Assert.That(g.Operations.Exists(o => o.StartsWith("image 8x8 @5,25,16,16")), Is.True, "icon before text");
       Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Alice\"") && o.Contains("@26,22")), Is.True, "text after icon");
     });
   }
@@ -560,9 +561,9 @@ internal sealed class DataGridViewColumnTypesTests {
 
     var g = canvas.RaisePaint();
 
-    // The 18px icon box now trails the 35px text: 4 + 35 + 4 = 43.
+    // The 18px icon box now trails the 35px text: 4 + 35 + 4 = 43; the doubled icon is centred in it.
     Assert.Multiple(() => {
-      Assert.That(g.Operations.Exists(o => o.StartsWith("image 8x8 @43,24")), Is.True, "icon after text");
+      Assert.That(g.Operations.Exists(o => o.StartsWith("image 8x8 @44,25,16,16")), Is.True, "icon after text");
       Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Alice\"") && o.Contains("@4,22")), Is.True, "text leads");
     });
   }
@@ -578,8 +579,9 @@ internal sealed class DataGridViewColumnTypesTests {
 
     var g = canvas.RaisePaint();
 
-    Assert.That(g.Operations.Exists(o => o.StartsWith("image 8x4 @") && o.EndsWith(",20,10")), Is.True,
-        "a 2:1 icon in a 20x20 box is drawn 20x10, not stretched");
+    // The letterbox is 20x10; the icon fills it by the largest whole factor, 2x: 16x8, centred.
+    Assert.That(g.Operations.Exists(o => o.StartsWith("image 8x4 @") && o.EndsWith(",16,8")), Is.True,
+        "a 2:1 icon in a 20x20 box keeps its aspect ratio, not stretched");
   }
 
   [Test]
@@ -612,8 +614,9 @@ internal sealed class DataGridViewColumnTypesTests {
 
     var g = canvas.RaisePaint();
     Assert.Multiple(() => {
-      Assert.That(g.Operations.Exists(o => o.StartsWith("image 8x8 @4,") && o.EndsWith(",10,10")), Is.True, "first icon capped to 10px");
-      Assert.That(g.Operations.Exists(o => o.StartsWith("image 8x8 @20,") && o.EndsWith(",10,10")), Is.True, "second icon one 16px stride along");
+      // 10px slots; an 8px icon fits once and is centred in its slot.
+      Assert.That(g.Operations.Exists(o => o.StartsWith("image 8x8 @5,") && o.EndsWith(",8,8")), Is.True, "first icon capped to its 10px slot");
+      Assert.That(g.Operations.Exists(o => o.StartsWith("image 8x8 @21,") && o.EndsWith(",8,8")), Is.True, "second icon one 16px stride along");
     });
 
     canvas.RaiseMouseDown(22, 22 + 5); // inside the second icon
@@ -649,10 +652,11 @@ internal sealed class DataGridViewColumnTypesTests {
 
     var g = canvas.RaisePaint();
 
-    // 18px host icon at (4,24) -> 9px badges at its bottom-right, the second shifted one badge left.
+    // The 16px icon sits unscaled at (5,25) in its 18px box -> 8px badges at the icon's bottom-right,
+    // the second shifted one badge left; each badge is drawn at its own size, centred in its square.
     Assert.Multiple(() => {
-      Assert.That(g.Operations.Exists(o => o.StartsWith("image 4x4 @13,33,9,9")), Is.True, "first badge bottom-right");
-      Assert.That(g.Operations.Exists(o => o.StartsWith("image 5x5 @4,33,9,9")), Is.True, "second badge stacks left");
+      Assert.That(g.Operations.Exists(o => o.StartsWith("image 4x4 @13,33,8,8")), Is.True, "first badge bottom-right");
+      Assert.That(g.Operations.Exists(o => o.StartsWith("image 5x5 @6,34,5,5")), Is.True, "second badge stacks left");
     });
   }
 

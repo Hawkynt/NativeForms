@@ -36,9 +36,12 @@ internal static class IconPlacement {
     return new(box.X + ((box.Width - drawnWidth) / 2), box.Y + ((box.Height - drawnHeight) / 2), drawnWidth, drawnHeight);
   }
 
-  /// <summary>Draws <paramref name="image"/> into <paramref name="box"/> as <paramref name="scaling"/> places it.</summary>
-  internal static void Draw(IGraphics g, IImage image, Rectangle box, ImageScaling scaling = ImageScaling.Crisp)
-      => g.DrawImage(image, Place(image.Width, image.Height, box, Scale(g), scaling), scaling);
+  /// <summary>Draws <paramref name="image"/> into <paramref name="box"/> as <paramref name="scaling"/> places it, and returns where it landed.</summary>
+  internal static Rectangle Draw(IGraphics g, IImage image, Rectangle box, ImageScaling scaling = ImageScaling.Crisp) {
+    var placed = Place(image.Width, image.Height, box, Scale(g), scaling);
+    g.DrawImage(image, placed, scaling);
+    return placed;
+  }
 
   private static double Scale(IGraphics g) => g.DeviceScale is var scale && scale > 0 && double.IsFinite(scale) ? scale : 1;
 }

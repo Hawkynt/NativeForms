@@ -837,6 +837,14 @@ strategy (may differ per platform; note exceptions inline).
         through it; an image set directly on a control is enlarged by whole factors, nearest-neighbour.
         `Smooth` leaves the stretching to the surface, for thumbnails. Pinned by `XbrzTests`,
         `ImageListRescaleTests` and `GtkIconCrispnessTests`.
+  - [x] Lists and grids on the same path: `ListView` image-list icons (every view) go through
+        `ImageList.Draw` at the box's device size; a direct `ListViewItem.Image`, `ListBox`/`ComboBox` row
+        icons and `DataGridView` cell, multi-image and badge icons are placed like any directly set icon.
+        The rule: an image list decides by its `Scaling`; a directly set image is an icon (`Crisp`)
+        unless its owner says it shows pictures — `DataGridViewColumn.ImageScaling = Smooth` fills the
+        box with the smooth filter, and an explicit `ImageSize` with `KeepImageAspectRatio = false`
+        still stretches. Check boxes and sort arrows are vector glyphs and need no rescaling. Pinned by
+        `GtkIconCrispnessTests` (1× pixel-exact, 2× xBRZ/nearest, the copy made once, the smooth column).
   - [x] Template images (#185): `SetTemplate` marks an alpha mask that is filled with `Tint` (default the
         theme's text colour), `SelectionText` when selected and `DisabledText` when disabled, cached per
         (index, colour, size) in a bounded ring (`TintCacheCapacity`); a theme change (snapshot or

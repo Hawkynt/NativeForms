@@ -82,8 +82,20 @@ public sealed class DataGridViewColumn {
   /// size it to the row height. See <see cref="KeepImageAspectRatio"/>.</summary>
   public Size ImageSize { get; set; }
 
+  /// <summary>
+  /// How the <see cref="ImageSelector"/> and <see cref="ImagesSelector"/> images are resampled into their
+  /// box. <see cref="Drawing.ImageScaling.Crisp"/> (the default) treats them as icons: drawn pixel for
+  /// pixel when they match the box's device size, enlarged by whole factors with nearest-neighbour
+  /// sampling and centred when smaller, reduced smoothly when larger. Set
+  /// <see cref="Drawing.ImageScaling.Smooth"/> for a column of pictures (photographs, previews), which
+  /// then fill their box through the platform's smooth filter at any factor. Badges from
+  /// <see cref="OverlayImagesSelector"/> are always icons.
+  /// </summary>
+  public ImageScaling ImageScaling { get; set; } = ImageScaling.Crisp;
+
   /// <summary>Whether an icon drawn into an explicit <see cref="ImageSize"/> keeps its aspect ratio,
-  /// letterboxed inside that box rather than stretched. Defaults to <see langword="true"/>.</summary>
+  /// letterboxed inside that box rather than stretched. Defaults to <see langword="true"/>;
+  /// <see langword="false"/> stretches it over the whole box, resampled as <see cref="ImageScaling"/> says.</summary>
   public bool KeepImageAspectRatio { get; set; } = true;
 
   /// <summary>The largest edge, in pixels, of one icon in a

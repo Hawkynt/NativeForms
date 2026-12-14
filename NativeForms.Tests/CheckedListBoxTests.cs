@@ -168,7 +168,8 @@ internal sealed class CheckedListBoxTests {
     var g = canvas.RaisePaint();
 
     Assert.Multiple(() => {
-      Assert.That(g.Operations.Exists(o => o.StartsWith("image ") && o.Contains("@22,2,")), Is.True, "icon past the glyph");
+      // The 18px icon box starts past the glyph; the 8px icon is doubled and centred in it.
+      Assert.That(g.Operations.Exists(o => o.StartsWith("image ") && o.Contains("@23,3,16,16")), Is.True, "icon past the glyph");
       Assert.That(g.Operations.Exists(o => o.StartsWith("text \"a\"") && o.EndsWith("@44,0")), Is.True, "text past the icon");
     });
   }

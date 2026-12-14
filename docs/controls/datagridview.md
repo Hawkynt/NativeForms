@@ -152,9 +152,10 @@ Core members:
 | `ImageGap` | `int` | `4` | Gap between adjacent icons of a `MultiImage` cell. |
 | `ImagePadding` | `int` | `2` | Inset from the cell edges for a `MultiImage` cell's icon strip. |
 | `ImageSelector` | `Func<object?, IImage?>?` | `null` | Optional per-cell icon beside the text (text kinds); `null` result means none. `TextImageRelation` picks the side. |
+| `ImageScaling` | `ImageScaling` | `Crisp` | How `ImageSelector`/`ImagesSelector` images are resampled into their box. `Crisp` treats them as icons: pixel for pixel at the box's device size, enlarged by whole factors (nearest-neighbour, centred) when smaller, reduced smoothly when larger. `Smooth` is for a column of pictures (photographs, previews): they fill the box through the platform's smooth filter. Badges from `OverlayImagesSelector` are always icons and sit on the drawn icon's corner. |
 | `ImageSize` | `Size` | `Empty` | Fixed box for the `ImageSelector` icon; empty sizes it to the row height. |
 | `ImageTooltipSelector` | `Func<object?, int, string?>?` | `null` | Per-icon tooltip for a `MultiImage` cell, taking the row item and icon index; a `null` result falls back to `TooltipSelector`. |
-| `KeepImageAspectRatio` | `bool` | `true` | Whether an icon drawn into an explicit `ImageSize` is letterboxed rather than stretched. |
+| `KeepImageAspectRatio` | `bool` | `true` | Whether an icon drawn into an explicit `ImageSize` is letterboxed rather than stretched. `false` stretches it over the whole box, resampled as `ImageScaling` says. |
 | `Kind` | `DataGridViewColumnKind` | `Text` | How the column renders and reacts to clicks (see *Column kinds*). |
 | `MaxImageSize` | `int` | `0` | Largest edge of one icon in a `MultiImage` cell; `0` fills the row height. |
 | `MinimumWidth` | `int` | `8` | The narrowest width the column accepts (floored at 2 px): the lower bound of a divider drag and of a `Fill` column's share. |
