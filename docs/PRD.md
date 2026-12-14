@@ -845,6 +845,30 @@ strategy (may differ per platform; note exceptions inline).
         box with the smooth filter, and an explicit `ImageSize` with `KeepImageAspectRatio = false`
         still stretches. Check boxes and sort arrows are vector glyphs and need no rescaling. Pinned by
         `GtkIconCrispnessTests` (1× pixel-exact, 2× xBRZ/nearest, the copy made once, the smooth column).
+  - [x] Every other image on the same rule. Icons (crisp): image lists in `TreeView`, `TreeListView` (and
+        their drag images), `TabControl`, `Accordion`, `Breadcrumb`, `NavigationView`, `DockPanel`
+        captions, `PropertyGrid`, `CulturePicker` flags, the ribbon, strips and menus through
+        `ImageList.Draw`; `ComboBox` image-list icons at the icon box's device size under the list's
+        `Scaling` (they were taken at `ImageSize` and doubled nearest-neighbour); directly set icons
+        through the shared placement — `Button`/`CheckBox`/`RadioButton`/`Label`/`IconLabel`/`GroupBox`/
+        `Expander`/`MenuButton`/drop-down buttons, `ProgressTile.Image`, `GraphNode.Icon` (16 units × the
+        zoom), `CodeCompletionItem.Image`, and the custom icon of `MessageBox.Show(…, IImage)` (a
+        `PictureBox` told it shows an icon). The designer's zoomed surface (`TransformedGraphics`)
+        forwards the icon's scaling and multiplies `DeviceScale` by the zoom, so at 200 % an image list
+        hands over its 2× copy. Native widgets that draw an icon themselves: a GTK button's image and a
+        custom GTK cursor get a copy of the window's scale factor in pixels, nearest-neighbour, at that
+        device scale (rebuilt on `notify::scale-factor`); every AppKit icon (`NSButton`/label image,
+        `NSCursor`, status item) carries a doubled representation at the same point size; Win32
+        `BUTTON`/`STATIC` bitmaps and custom cursors are handed over as they are and never resampled. Pictures (smooth): `PictureBox`,
+        `ZoomPanel`, `DataGridViewColumn.ImageScaling = Smooth`, `ImageList.Scaling = Smooth`.
+        Rendered content (smooth, drawn at its logical size): `ColorPicker` gradients, the
+        `CodeTextBox` minimap. Vector glyphs, drawn at device resolution and never an image: the
+        `CodeTextBox` gutter (breakpoint, bookmark, diagnostics, change bar, fold boxes), completion
+        kind glyphs, `MessageBox` standard icons, check marks, sort arrows. Left to the shell: window
+        icons (`gtk_window_set_icon`, `WM_SETICON`) and the Win32 tray icon, which the desktop scales.
+        A `Label` with an image is always painted, so the GTK label peer never shows one. Pinned by
+        `GtkIconCrispnessTests` (1× pixel-exact, 2× nearest/xBRZ, cached copies, smooth pictures),
+        `TransformedGraphicsIconTests` and `CocoaIconRepresentationTests` (macOS).
   - [x] Template images (#185): `SetTemplate` marks an alpha mask that is filled with `Tint` (default the
         theme's text colour), `SelectionText` when selected and `DisabledText` when disabled, cached per
         (index, colour, size) in a bounded ring (`TintCacheCapacity`); a theme change (snapshot or
