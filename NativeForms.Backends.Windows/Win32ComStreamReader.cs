@@ -42,7 +42,12 @@ internal sealed unsafe class Win32ComStreamReader : Stream {
   public override int Read(byte[] buffer, int offset, int count) => this.Read(buffer.AsSpan(offset, count));
 
   /// <inheritdoc/>
+#if NETCOREAPP2_1_OR_GREATER || NETSTANDARD2_1_OR_GREATER
   public override int Read(Span<byte> buffer) {
+#else
+  // Stream has no span overload to override before .NET Core 2.1.
+  public int Read(Span<byte> buffer) {
+#endif
     ObjectDisposedException.ThrowIf(_medium.handle == 0, this);
     if (Environment.CurrentManagedThreadId != _thread)
       throw new InvalidOperationException("A dropped file's content can only be read on the UI thread.");

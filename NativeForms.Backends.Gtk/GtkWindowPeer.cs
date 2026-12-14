@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// <c>GtkFixed</c>; child peers are dropped into that <c>GtkFixed</c> by absolute coordinates to
 /// mirror Windows Forms' absolute layout.
 /// </summary>
-internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
+internal sealed partial class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   private readonly nint _fixed;
   private readonly nint _layout;
 
@@ -80,22 +80,22 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     this.PinSelf();
     unsafe {
       var userData = GCHandle.ToIntPtr(_selfHandle);
-      var destroyCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnDestroy;
+      var destroyCallback = OnDestroyPointer;
       NativeMethods.g_signal_connect_data(_widget, "destroy", destroyCallback, userData, 0, 0);
 
-      var deleteCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnDeleteEvent;
+      var deleteCallback = OnDeleteEventPointer;
       NativeMethods.g_signal_connect_data(_widget, "delete-event", deleteCallback, userData, 0, 0);
 
-      var configureCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnConfigureEvent;
+      var configureCallback = OnConfigureEventPointer;
       NativeMethods.g_signal_connect_data(_widget, "configure-event", configureCallback, userData, 0, 0);
 
-      var stateCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnWindowStateEvent;
+      var stateCallback = OnWindowStateEventPointer;
       NativeMethods.g_signal_connect_data(_widget, "window-state-event", stateCallback, userData, 0, 0);
 
-      var dropCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int, uint, nint, int>)&OnDragDrop;
+      var dropCallback = OnDragDropPointer;
       NativeMethods.g_signal_connect_data(_widget, "drag-drop", dropCallback, userData, 0, 0);
 
-      var dataCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int, nint, uint, uint, nint, void>)&OnDragDataReceived;
+      var dataCallback = OnDragDataReceivedPointer;
       NativeMethods.g_signal_connect_data(_widget, "drag-data-received", dataCallback, userData, 0, 0);
     }
 
@@ -418,7 +418,7 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       return;
 
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, int>)&OnGesturePoll;
+      var callback = OnGesturePollPointer;
       _gesturePoll = NativeMethods.g_timeout_add_full(
           NativeMethods.G_PRIORITY_DEFAULT, GtkMoveSizeGesture.PollIntervalMs, callback, this.PinSelf(), 0);
     }

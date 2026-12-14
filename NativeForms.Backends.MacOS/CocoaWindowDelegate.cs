@@ -44,7 +44,7 @@ internal interface ICocoaWindowDelegateTarget {
 /// takes it off the window again and releases it.
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaWindowDelegate {
+internal static unsafe partial class CocoaWindowDelegate {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _class;
 
@@ -92,11 +92,11 @@ internal static unsafe class CocoaWindowDelegate {
       return;
 
     // "v@:@": returns void, takes self, _cmd and the NSNotification.
-    Add(created, "windowWillMove:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&WillMove);
-    Add(created, "windowDidMove:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidMove);
-    Add(created, "windowDidResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidResize);
-    Add(created, "windowWillStartLiveResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&WillStartLiveResize);
-    Add(created, "windowDidEndLiveResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidEndLiveResize);
+    Add(created, "windowWillMove:", WillMovePointer);
+    Add(created, "windowDidMove:", DidMovePointer);
+    Add(created, "windowDidResize:", DidResizePointer);
+    Add(created, "windowWillStartLiveResize:", WillStartLiveResizePointer);
+    Add(created, "windowDidEndLiveResize:", DidEndLiveResizePointer);
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;
 

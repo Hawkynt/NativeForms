@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// it to the native HWND once one exists (immediately for a window, on first parenting for a child).
 /// Property writes made before the handle is created are flushed by <see cref="FlushState"/>.
 /// </summary>
-internal abstract class Win32ControlPeer : IControlPeer {
+internal abstract partial class Win32ControlPeer : IControlPeer {
   /// <summary>Buffered caption/content text, applied whenever a native handle exists.</summary>
   protected string _text = string.Empty;
 

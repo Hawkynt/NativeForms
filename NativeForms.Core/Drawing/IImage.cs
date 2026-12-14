@@ -18,5 +18,9 @@ public interface IImage : IDisposable {
   /// the image. Rendering backends realise it lazily from their own pixels; the headless and
   /// benchmark fakes have no pixels and return <see langword="null"/>.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   IImage? DisabledImage => null;
+#else
+  IImage? DisabledImage { get; }
+#endif
 }

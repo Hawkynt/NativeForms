@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// buffered and placed as soon as the widget exists. <see cref="GtkPopupPeer"/> derives from it,
 /// hosting the same canvas widget inside a popup top-level for the light-dismiss surface.
 /// </summary>
-internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
+internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
   private const int GdkEventMask =
       NativeMethods.GDK_BUTTON_PRESS_MASK
       | NativeMethods.GDK_BUTTON_RELEASE_MASK
@@ -99,15 +99,15 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
       // The "draw" pair brackets our own painting with a cairo clip so no OnPaint can bleed
       // past the control's rectangle. The allocation clamp that confines the native children
       // is the shared one on GtkControlPeer.
-      Connect("draw", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnDraw, data);
-      ConnectAfter("draw", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnDrawAfter, data);
-      Connect("button-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnButtonPress, data);
-      Connect("button-release-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnButtonRelease, data);
-      Connect("motion-notify-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnMotion, data);
-      Connect("scroll-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnScroll, data);
-      Connect("leave-notify-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnLeave, data);
-      Connect("key-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress, data);
-      Connect("key-release-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyRelease, data);
+      Connect("draw", OnDrawPointer, data);
+      ConnectAfter("draw", OnDrawAfterPointer, data);
+      Connect("button-press-event", OnButtonPressPointer, data);
+      Connect("button-release-event", OnButtonReleasePointer, data);
+      Connect("motion-notify-event", OnMotionPointer, data);
+      Connect("scroll-event", OnScrollPointer, data);
+      Connect("leave-notify-event", OnLeavePointer, data);
+      Connect("key-press-event", OnKeyPressPointer, data);
+      Connect("key-release-event", OnKeyReleasePointer, data);
     }
   }
 

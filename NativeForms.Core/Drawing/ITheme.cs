@@ -84,7 +84,11 @@ public interface ITheme {
   /// rather than in the renderer because the answer belongs to the desktop: GTK reads it from the
   /// button's own style context, so it follows the user's theme rather than a number picked here.
   /// </remarks>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   int ButtonCornerRadius => 0;
+#else
+  int ButtonCornerRadius { get; }
+#endif
 
   /// <summary>
   /// The edge length of a check-box square and a radio-button circle, in pixels at the primary
@@ -93,5 +97,9 @@ public interface ITheme {
   /// check columns of lists, trees and grids size their glyph from it, so a painted twin matches the
   /// widget beside it at any DPI. 14 by default.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   int CheckBoxSize => GlyphRenderer.CheckBoxSize;
+#else
+  int CheckBoxSize { get; }
+#endif
 }

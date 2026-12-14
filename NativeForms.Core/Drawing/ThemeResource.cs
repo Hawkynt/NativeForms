@@ -50,7 +50,7 @@ public enum ThemeBase {
 /// so it is trim- and NativeAOT-safe.
 /// </para>
 /// </remarks>
-public sealed class ThemeResource {
+public sealed partial class ThemeResource {
   /// <summary>The format version this toolkit writes and the newest it reads.</summary>
   public const int CurrentVersion = 1;
 
@@ -506,7 +506,7 @@ public sealed class ThemeResource {
   }
 
   // The built theme: an immutable snapshot, as every ITheme is.
-  private sealed class ResourceTheme(Color[] colors, Font font, bool highContrast, int rowHeight, int scrollBarSize, int buttonCornerRadius, int checkBoxSize, int doubleClickTime) : ITheme {
+  private sealed partial class ResourceTheme(Color[] colors, Font font, bool highContrast, int rowHeight, int scrollBarSize, int buttonCornerRadius, int checkBoxSize, int doubleClickTime) : ITheme {
     public Color WindowBackground => colors[0];
     public Color ControlBackground => colors[1];
     public Color ControlText => colors[2];
@@ -527,6 +527,6 @@ public sealed class ThemeResource {
     public int ButtonCornerRadius => buttonCornerRadius;
     public int CheckBoxSize => checkBoxSize;
 
-    public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"ThemeResource theme ({font})");
+    public override string ToString() => string.Format(CultureInfo.InvariantCulture, "ThemeResource theme ({0})", font);
   }
 }

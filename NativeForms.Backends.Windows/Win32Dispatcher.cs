@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// other callback in this backend — drains the queue on the loop thread. Actions posted before the
 /// loop starts are held in the queue and drained when <see cref="EnsureCreated"/> runs.
 /// </summary>
-internal static unsafe class Win32Dispatcher {
+internal static unsafe partial class Win32Dispatcher {
   private const string _ClassName = "HawkyntNativeFormsDispatcher";
 
   /// <summary>The private message that wakes the dispatcher window up to drain the queue
@@ -78,7 +78,7 @@ internal static unsafe class Win32Dispatcher {
 
     var wc = new NativeMethods.WNDCLASSEXW {
       cbSize = (uint)sizeof(NativeMethods.WNDCLASSEXW),
-      lpfnWndProc = (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&WndProc,
+      lpfnWndProc = WndProcPointer,
       hInstance = NativeMethods.GetModuleHandleW(null),
       lpszClassName = _classNamePtr,
     };

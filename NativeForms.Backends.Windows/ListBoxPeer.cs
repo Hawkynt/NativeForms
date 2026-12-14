@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <c>LBS_NOTIFY</c> is what makes the control report selections and double clicks through
 /// <c>WM_COMMAND</c> at all; without it a list box is silent.
 /// </remarks>
-internal sealed class ListBoxPeer : Win32ChildPeer, IListBoxPeer {
+internal sealed partial class ListBoxPeer : Win32ChildPeer, IListBoxPeer {
   private string[] _items = [];
   private int _selectedIndex = -1;
 

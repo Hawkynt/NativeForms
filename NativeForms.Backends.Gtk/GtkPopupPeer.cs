@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// hide. The keyboard is deliberately not grabbed, so Escape only arrives while the application holds
 /// keyboard focus; richer keyboard forwarding is left to the owning control.
 /// </summary>
-internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
+internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   private readonly nint _window;
   private bool _shown;
 
@@ -73,23 +73,23 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
     var data = GCHandle.ToIntPtr(_selfHandle);
     unsafe {
       NativeMethods.g_signal_connect_data(
-          _window, "button-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnWindowButtonPress, data, 0, 0);
+          _window, "button-press-event", OnWindowButtonPressPointer, data, 0, 0);
       NativeMethods.g_signal_connect_data(
-          _window, "key-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnWindowKeyPress, data, 0, 0);
+          _window, "key-press-event", OnWindowKeyPressPointer, data, 0, 0);
 
       // The seat/GTK grab redirects motion over another window in the application to this one when it
       // is the deepest menu level, but delivers it to the top-level rather than the canvas child — so
       // the canvas motion pipeline never sees a move over a shallower menu level. Catching it here and
       // reporting the screen point lets the menu re-highlight and cascade the level under the pointer.
       NativeMethods.g_signal_connect_data(
-          _window, "motion-notify-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnWindowMotion, data, 0, 0);
+          _window, "motion-notify-event", OnWindowMotionPointer, data, 0, 0);
 
       // A window manager stealing the pointer/keyboard — Alt-Tab to another application, another
       // app taking a grab — breaks our seat grab and fires grab-broken. That is the one focus
       // change a light-dismiss surface must honor, the way Windows Forms closes a drop-down when
       // its owner deactivates; the grab-shadow focus-out the owner reports meanwhile is not it.
       NativeMethods.g_signal_connect_data(
-          _window, "grab-broken-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnWindowGrabBroken, data, 0, 0);
+          _window, "grab-broken-event", OnWindowGrabBrokenPointer, data, 0, 0);
     }
   }
 

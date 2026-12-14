@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// the signal handlers do, and returns 1 (<c>G_SOURCE_CONTINUE</c>) so the source keeps firing until
 /// it is removed. Ticks are dispatched by <c>gtk_main</c>, so they always arrive on the UI thread.
 /// </summary>
-internal sealed class GtkTimerPeer : ITimerPeer {
+internal sealed partial class GtkTimerPeer : ITimerPeer {
   /// <summary>Pinning handle that keeps this peer reachable from the native timeout callback.</summary>
   private GCHandle _selfHandle;
 
@@ -28,7 +28,7 @@ internal sealed class GtkTimerPeer : ITimerPeer {
       _selfHandle = GCHandle.Alloc(this);
 
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, int>)&OnTimeout;
+      var callback = OnTimeoutPointer;
       _sourceId = NativeMethods.g_timeout_add_full(
           NativeMethods.G_PRIORITY_DEFAULT, (uint)intervalMs, callback, GCHandle.ToIntPtr(_selfHandle), 0);
     }

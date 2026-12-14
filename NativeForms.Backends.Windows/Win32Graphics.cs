@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// does on GTK; rectangles, horizontal and vertical lines and text stay on GDI, pixel-exact. When
 /// GDI+ cannot be started the GDI drawing stays as the fallback, with hard edges.
 /// </remarks>
-internal sealed class Win32Graphics : IGraphics {
+internal sealed partial class Win32Graphics : IGraphics {
   /// <summary>The cache ceiling; reaching it flushes everything (a paint immediately re-primes the
   /// handful of theme entries, so the flush is a rare, cheap safety valve against unbounded growth).</summary>
   private const int _CacheLimit = 64;

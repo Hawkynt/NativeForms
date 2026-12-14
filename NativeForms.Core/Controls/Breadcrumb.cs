@@ -756,7 +756,7 @@ public class Breadcrumb : OwnerDrawnControl {
   /// <summary>Splits a path on <see cref="PathSeparator"/>, dropping empty parts.</summary>
   private IReadOnlyList<BreadcrumbItem> DefaultParse(string text) {
     var result = new List<BreadcrumbItem>();
-    foreach (var part in text.Split(this.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    foreach (var part in TrimmedSplit.Split(text, this.PathSeparator))
       result.Add(new BreadcrumbItem(part));
 
     return result;

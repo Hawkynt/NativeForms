@@ -25,7 +25,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// completion come back out of a static map keyed by the instance rather than out of a closure.
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaFileDragSource {
+internal static unsafe partial class CocoaFileDragSource {
   /// <summary><c>NSDragOperationCopy</c>.</summary>
   internal const nuint NSDragOperationCopy = 1;
 
@@ -242,14 +242,14 @@ internal static unsafe class CocoaFileDragSource {
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("draggingSession:sourceOperationMaskForDraggingContext:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, nuint>)&SourceOperationMask,
+        SourceOperationMaskPointer,
         "Q@:@q");
 
     // "v@:@{CGPoint=dd}Q": the session, where it ended on screen, and the operation performed.
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("draggingSession:endedAtPoint:operation:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, CocoaRuntime.CGPoint, nuint, void>)&Ended,
+        EndedPointer,
         "v@:@{CGPoint=dd}Q");
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;

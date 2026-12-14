@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Drawing;
 /// A neutral light-mode theme used when no native theme is available (headless tests) and as the base
 /// a backend can selectively override. Values approximate the classic Windows/Fluent light palette.
 /// </summary>
-public sealed class DefaultTheme : ITheme {
+public sealed partial class DefaultTheme : ITheme {
   /// <summary>The shared instance.</summary>
   public static DefaultTheme Instance { get; } = new();
 

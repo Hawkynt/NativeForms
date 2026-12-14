@@ -367,7 +367,7 @@ public class Ruler : OwnerDrawnControl {
     var mantissa = step / Math.Pow(10, Math.Floor(Math.Log10(step)));
     var minSpacing = this.LogicalToDevice(_MinorSpacing);
     var divisions = 0;
-    foreach (var candidate in Math.Round(mantissa) == 2 ? (ReadOnlySpan<int>)[4, 2] : [10, 5, 2]) {
+    foreach (var candidate in Math.Round(mantissa) == 2 ? (ReadOnlySpan<byte>)[4, 2] : [10, 5, 2]) {
       var minor = step / candidate;
       if (IsIntegral(this.Units) && minor < 1)
         continue;

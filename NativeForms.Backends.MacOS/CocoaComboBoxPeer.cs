@@ -22,7 +22,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// what the property asks for — the user sees the list — does happen.
 /// </para>
 /// </remarks>
-internal sealed class CocoaComboBoxPeer : CocoaControlPeer, IComboBoxPeer {
+internal sealed partial class CocoaComboBoxPeer : CocoaControlPeer, IComboBoxPeer {
   /// <summary>The names AppKit posts when a menu starts and stops tracking.</summary>
   private static readonly nint _BeganTracking = CocoaRuntime.Constant("NSMenuDidBeginTrackingNotification");
   private static readonly nint _EndedTracking = CocoaRuntime.Constant("NSMenuDidEndTrackingNotification");

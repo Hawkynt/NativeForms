@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// </summary>
 /// <remarks>
 /// COM, reached without COM interop: only the two factory entry points are imported, and every interface
-/// method is called by indexing the object's vtable through a <c>delegate* unmanaged</c>. That keeps the
+/// method is called by indexing the object's vtable through a <c>delegate* unmanaged[Stdcall]</c>. That keeps the
 /// rules of §2 — no <c>[ComImport]</c>, no <c>Marshal.GetObjectForIUnknown</c>, no runtime type system —
 /// and costs nothing per call. The price is that the slot numbers below are load-bearing: each one is
 /// counted from the interface's own declaration order, inherited methods first, and is written next to
@@ -183,27 +183,27 @@ internal static unsafe partial class NativeMethods {
   /// <summary><c>IUnknown::Release</c> — slot 2.</summary>
   internal static void Release(nint instance) {
     if (instance != 0)
-      ((delegate* unmanaged<nint, uint>)Slot(instance, 2))(instance);
+      ((delegate* unmanaged[Stdcall]<nint, uint>)Slot(instance, 2))(instance);
   }
 
   /// <summary><c>ID2D1Factory::CreateDCRenderTarget</c> — slot 16 (3 IUnknown + 13 of its own).</summary>
   internal static int CreateDCRenderTarget(nint factory, in D2D1_RENDER_TARGET_PROPERTIES properties, out nint target) {
     fixed (D2D1_RENDER_TARGET_PROPERTIES* p = &properties)
     fixed (nint* t = &target)
-      return ((delegate* unmanaged<nint, D2D1_RENDER_TARGET_PROPERTIES*, nint*, int>)Slot(factory, 16))(factory, p, t);
+      return ((delegate* unmanaged[Stdcall]<nint, D2D1_RENDER_TARGET_PROPERTIES*, nint*, int>)Slot(factory, 16))(factory, p, t);
   }
 
   /// <summary><c>ID2D1DCRenderTarget::BindDC</c> — slot 57, the one method it adds to ID2D1RenderTarget.</summary>
   internal static int BindDC(nint target, nint hdc, in RECT subRect) {
     fixed (RECT* r = &subRect)
-      return ((delegate* unmanaged<nint, nint, RECT*, int>)Slot(target, 57))(target, hdc, r);
+      return ((delegate* unmanaged[Stdcall]<nint, nint, RECT*, int>)Slot(target, 57))(target, hdc, r);
   }
 
   /// <summary><c>ID2D1RenderTarget::CreateSolidColorBrush</c> — slot 8.</summary>
   internal static int CreateSolidColorBrush(nint target, in D2D1_COLOR_F color, out nint brush) {
     fixed (D2D1_COLOR_F* c = &color)
     fixed (nint* b = &brush)
-      return ((delegate* unmanaged<nint, D2D1_COLOR_F*, nint, nint*, int>)Slot(target, 8))(target, c, 0, b);
+      return ((delegate* unmanaged[Stdcall]<nint, D2D1_COLOR_F*, nint, nint*, int>)Slot(target, 8))(target, c, 0, b);
   }
 
   /// <summary><c>ID2D1RenderTarget::DrawText</c> — slot 27.</summary>
@@ -217,17 +217,17 @@ internal static unsafe partial class NativeMethods {
       uint options,
       uint measuringMode) {
     fixed (D2D1_RECT_F* r = &layoutRect)
-      ((delegate* unmanaged<nint, char*, uint, nint, D2D1_RECT_F*, nint, uint, uint, void>)Slot(target, 27))(
+      ((delegate* unmanaged[Stdcall]<nint, char*, uint, nint, D2D1_RECT_F*, nint, uint, uint, void>)Slot(target, 27))(
           target, text, length, textFormat, r, brush, options, measuringMode);
   }
 
   /// <summary><c>ID2D1RenderTarget::BeginDraw</c> — slot 48.</summary>
   internal static void BeginDraw(nint target)
-      => ((delegate* unmanaged<nint, void>)Slot(target, 48))(target);
+      => ((delegate* unmanaged[Stdcall]<nint, void>)Slot(target, 48))(target);
 
   /// <summary><c>ID2D1RenderTarget::EndDraw</c> — slot 49.</summary>
   internal static int EndDraw(nint target)
-      => ((delegate* unmanaged<nint, nint, nint, int>)Slot(target, 49))(target, 0, 0);
+      => ((delegate* unmanaged[Stdcall]<nint, nint, nint, int>)Slot(target, 49))(target, 0, 0);
 
   /// <summary><c>IDWriteFactory::CreateTextFormat</c> — slot 15.</summary>
   internal static int CreateTextFormat(
@@ -242,7 +242,7 @@ internal static unsafe partial class NativeMethods {
     fixed (char* family = fontFamily)
     fixed (char* loc = locale)
     fixed (nint* f = &format)
-      return ((delegate* unmanaged<nint, char*, nint, uint, uint, uint, float, char*, nint*, int>)Slot(factory, 15))(
+      return ((delegate* unmanaged[Stdcall]<nint, char*, nint, uint, uint, uint, float, char*, nint*, int>)Slot(factory, 15))(
           factory, family, 0, weight, style, stretch, size, loc, f);
   }
 
@@ -256,7 +256,7 @@ internal static unsafe partial class NativeMethods {
       float maxHeight,
       out nint layout) {
     fixed (nint* l = &layout)
-      return ((delegate* unmanaged<nint, char*, uint, nint, float, float, nint*, int>)Slot(factory, 18))(
+      return ((delegate* unmanaged[Stdcall]<nint, char*, uint, nint, float, float, nint*, int>)Slot(factory, 18))(
           factory, text, length, format, maxWidth, maxHeight, l);
   }
 
@@ -266,18 +266,18 @@ internal static unsafe partial class NativeMethods {
   /// </summary>
   internal static int GetTextMetrics(nint layout, out DWRITE_TEXT_METRICS metrics) {
     fixed (DWRITE_TEXT_METRICS* m = &metrics)
-      return ((delegate* unmanaged<nint, DWRITE_TEXT_METRICS*, int>)Slot(layout, 60))(layout, m);
+      return ((delegate* unmanaged[Stdcall]<nint, DWRITE_TEXT_METRICS*, int>)Slot(layout, 60))(layout, m);
   }
 
   /// <summary><c>IDWriteTextFormat::SetTextAlignment</c> — slot 3.</summary>
   internal static int SetTextAlignment(nint format, uint alignment)
-      => ((delegate* unmanaged<nint, uint, int>)Slot(format, 3))(format, alignment);
+      => ((delegate* unmanaged[Stdcall]<nint, uint, int>)Slot(format, 3))(format, alignment);
 
   /// <summary><c>IDWriteTextFormat::SetParagraphAlignment</c> — slot 4.</summary>
   internal static int SetParagraphAlignment(nint format, uint alignment)
-      => ((delegate* unmanaged<nint, uint, int>)Slot(format, 4))(format, alignment);
+      => ((delegate* unmanaged[Stdcall]<nint, uint, int>)Slot(format, 4))(format, alignment);
 
   /// <summary><c>IDWriteTextFormat::SetWordWrapping</c> — slot 5.</summary>
   internal static int SetWordWrapping(nint format, uint wrapping)
-      => ((delegate* unmanaged<nint, uint, int>)Slot(format, 5))(format, wrapping);
+      => ((delegate* unmanaged[Stdcall]<nint, uint, int>)Slot(format, 5))(format, wrapping);
 }

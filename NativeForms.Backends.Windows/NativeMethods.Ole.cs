@@ -188,24 +188,24 @@ internal static unsafe partial class NativeMethods {
   internal static int QueryInterface(nint instance, in Guid iid, out nint result) {
     fixed (Guid* i = &iid)
     fixed (nint* r = &result)
-      return ((delegate* unmanaged<nint, Guid*, nint*, int>)Slot(instance, 0))(instance, i, r);
+      return ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)Slot(instance, 0))(instance, i, r);
   }
 
   /// <summary><c>IUnknown::AddRef</c> — slot 1.</summary>
   internal static void AddRef(nint instance) {
     if (instance != 0)
-      ((delegate* unmanaged<nint, uint>)Slot(instance, 1))(instance);
+      ((delegate* unmanaged[Stdcall]<nint, uint>)Slot(instance, 1))(instance);
   }
 
   /// <summary><c>IDataObject::GetData</c> — slot 3.</summary>
   internal static int GetData(nint dataObject, FORMATETC* format, STGMEDIUM* medium)
-      => ((delegate* unmanaged<nint, FORMATETC*, STGMEDIUM*, int>)Slot(dataObject, 3))(dataObject, format, medium);
+      => ((delegate* unmanaged[Stdcall]<nint, FORMATETC*, STGMEDIUM*, int>)Slot(dataObject, 3))(dataObject, format, medium);
 
   /// <summary><c>IDataObject::QueryGetData</c> — slot 5.</summary>
   internal static int QueryGetData(nint dataObject, FORMATETC* format)
-      => ((delegate* unmanaged<nint, FORMATETC*, int>)Slot(dataObject, 5))(dataObject, format);
+      => ((delegate* unmanaged[Stdcall]<nint, FORMATETC*, int>)Slot(dataObject, 5))(dataObject, format);
 
   /// <summary><c>ISequentialStream::Read</c> — slot 3.</summary>
   internal static int StreamRead(nint stream, void* buffer, uint count, uint* read)
-      => ((delegate* unmanaged<nint, void*, uint, uint*, int>)Slot(stream, 3))(stream, buffer, count, read);
+      => ((delegate* unmanaged[Stdcall]<nint, void*, uint, uint*, int>)Slot(stream, 3))(stream, buffer, count, read);
 }

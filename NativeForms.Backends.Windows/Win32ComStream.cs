@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// managed stream is disposed with the last reference. A failure while producing the content is
 /// answered with <c>STG_E_READFAULT</c>, which Explorer reports as a failed copy of that file.
 /// </remarks>
-internal sealed unsafe class Win32ComStream : IWin32ComCallable, IDisposable {
+internal sealed unsafe partial class Win32ComStream : IWin32ComCallable, IDisposable {
   private static readonly void** _vtable = CreateVtable();
 
   private readonly Stream _stream;
@@ -44,17 +44,17 @@ internal sealed unsafe class Win32ComStream : IWin32ComCallable, IDisposable {
 
   private static void** CreateVtable() {
     var vtable = Win32ComObject.CreateVtable(14);
-    vtable[3] = (delegate* unmanaged<nint, byte*, uint, uint*, int>)&Read;
-    vtable[4] = (delegate* unmanaged<nint, byte*, uint, uint*, int>)&Write;
-    vtable[5] = (delegate* unmanaged<nint, long, uint, ulong*, int>)&Seek;
-    vtable[6] = (delegate* unmanaged<nint, ulong, int>)&SetSize;
-    vtable[7] = (delegate* unmanaged<nint, nint, ulong, ulong*, ulong*, int>)&CopyTo;
-    vtable[8] = (delegate* unmanaged<nint, uint, int>)&Commit;
-    vtable[9] = (delegate* unmanaged<nint, int>)&Revert;
-    vtable[10] = (delegate* unmanaged<nint, ulong, ulong, uint, int>)&LockRegion;
-    vtable[11] = (delegate* unmanaged<nint, ulong, ulong, uint, int>)&LockRegion; // UnlockRegion: same shape, same answer
-    vtable[12] = (delegate* unmanaged<nint, NativeMethods.STATSTG*, uint, int>)&Stat;
-    vtable[13] = (delegate* unmanaged<nint, nint*, int>)&Clone;
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, byte*, uint, uint*, int>)ReadPointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, byte*, uint, uint*, int>)WritePointer;
+    vtable[5] = (delegate* unmanaged[Stdcall]<nint, long, uint, ulong*, int>)SeekPointer;
+    vtable[6] = (delegate* unmanaged[Stdcall]<nint, ulong, int>)SetSizePointer;
+    vtable[7] = (delegate* unmanaged[Stdcall]<nint, nint, ulong, ulong*, ulong*, int>)CopyToPointer;
+    vtable[8] = (delegate* unmanaged[Stdcall]<nint, uint, int>)CommitPointer;
+    vtable[9] = (delegate* unmanaged[Stdcall]<nint, int>)RevertPointer;
+    vtable[10] = (delegate* unmanaged[Stdcall]<nint, ulong, ulong, uint, int>)LockRegionPointer;
+    vtable[11] = (delegate* unmanaged[Stdcall]<nint, ulong, ulong, uint, int>)LockRegionPointer; // UnlockRegion: same shape, same answer
+    vtable[12] = (delegate* unmanaged[Stdcall]<nint, NativeMethods.STATSTG*, uint, int>)StatPointer;
+    vtable[13] = (delegate* unmanaged[Stdcall]<nint, nint*, int>)ClonePointer;
     return vtable;
   }
 

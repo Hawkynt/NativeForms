@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Drawing;
 /// A neutral dark-mode theme, the dark counterpart of <see cref="DefaultTheme"/>: the base a theme
 /// resource names with <c>"basedOn": "dark"</c>. Values approximate the Fluent dark palette.
 /// </summary>
-public sealed class DarkTheme : ITheme {
+public sealed partial class DarkTheme : ITheme {
   /// <summary>The shared instance.</summary>
   public static DarkTheme Instance { get; } = new();
 

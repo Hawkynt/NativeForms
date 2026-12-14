@@ -24,7 +24,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// control.
 /// </para>
 /// </remarks>
-internal class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
+internal partial class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
   /// <summary>NSButtonType: switch 3, radio 4.</summary>
   private protected const nint _Switch = 3;
   private protected const nint _Radio = 4;
@@ -141,7 +141,7 @@ internal class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
 /// two cannot reach different answers — which is why this asks for the real radio type rather than
 /// dressing a switch up as one and losing the platform's keyboard behaviour with it.
 /// </remarks>
-internal sealed class CocoaRadioButtonPeer : CocoaCheckBoxPeer, IRadioButtonPeer {
+internal sealed partial class CocoaRadioButtonPeer : CocoaCheckBoxPeer, IRadioButtonPeer {
   public CocoaRadioButtonPeer()
       : base(_Radio) {
   }
@@ -169,7 +169,7 @@ internal sealed class CocoaRadioButtonPeer : CocoaCheckBoxPeer, IRadioButtonPeer
 /// drawn in the wrong half, which reads as a layout bug rather than a coordinate one.
 /// </para>
 /// </remarks>
-internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
+internal sealed partial class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
   private readonly nint _box;
 
   public CocoaGroupBoxPeer()
@@ -264,7 +264,7 @@ internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
 /// one reach the same answer by the same arithmetic rather than by coincidence.
 /// </para>
 /// </remarks>
-internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPeer {
+internal sealed unsafe partial class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPeer {
   private static readonly nint _Link = CocoaRuntime.Constant("NSLinkAttributeName");
   private static readonly nint _Underline = CocoaRuntime.Constant("NSUnderlineStyleAttributeName");
   private static readonly nint _Foreground = CocoaRuntime.Constant("NSForegroundColorAttributeName");
@@ -325,7 +325,7 @@ internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPe
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("textView:clickedOnLink:atIndex:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, byte>)&ClickedOnLink,
+        ClickedOnLinkPointer,
         "c@:@@Q");
 
     CocoaRuntime.objc_registerClassPair(created);
@@ -428,7 +428,7 @@ internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPe
 /// Both are therefore refused rather than inherited: a progress bar has no caption to set, and macOS
 /// has no disabled look for one.
 /// </remarks>
-internal sealed class CocoaProgressBarPeer : CocoaControlPeer, IProgressBarPeer {
+internal sealed partial class CocoaProgressBarPeer : CocoaControlPeer, IProgressBarPeer {
   public CocoaProgressBarPeer()
       : base(Create()) {
   }

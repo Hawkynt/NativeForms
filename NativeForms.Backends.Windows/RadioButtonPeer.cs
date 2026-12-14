@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// controls sharing a parent) and would have the two fighting over the selection. The plain style only
 /// reports the click; the core checks the button and clears its siblings, as it does when owner-drawn.
 /// </remarks>
-internal sealed class RadioButtonPeer : Win32ChildPeer, IRadioButtonPeer {
+internal sealed partial class RadioButtonPeer : Win32ChildPeer, IRadioButtonPeer {
   /// <inheritdoc/>
   internal override bool ShowsParentBackground => true;
 

@@ -18,7 +18,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// moment it is created. <see cref="Win32PopupPeer"/> derives from it, reusing the same window class,
 /// procedure and event pipeline for the light-dismiss popup surface.
 /// </summary>
-internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
+internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
   /// <summary>The shared canvas window class every owner-drawn surface (canvas or popup) is built from.</summary>
   private protected const string ClassName = "HawkyntNativeFormsCanvas";
 
@@ -570,7 +570,7 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
     var wc = new NativeMethods.WNDCLASSEXW {
       cbSize = (uint)sizeof(NativeMethods.WNDCLASSEXW),
       style = NativeMethods.CS_HREDRAW | NativeMethods.CS_VREDRAW,
-      lpfnWndProc = (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&WndProc,
+      lpfnWndProc = WndProcPointer,
       hInstance = NativeMethods.GetModuleHandleW(null),
       hCursor = NativeMethods.LoadCursorW(0, NativeMethods.IDC_ARROW),
 

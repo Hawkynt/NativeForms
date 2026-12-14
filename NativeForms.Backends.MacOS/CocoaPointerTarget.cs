@@ -24,7 +24,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// for all of them.
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaPointerTarget {
+internal static unsafe partial class CocoaPointerTarget {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _class;
 
@@ -90,9 +90,9 @@ internal static unsafe class CocoaPointerTarget {
 
     // "v@:@": returns void, takes self, _cmd and the event. Entering is a move like any other;
     // leaving is what lets a tip go away again.
-    Add(created, "mouseMoved:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&Moved);
-    Add(created, "mouseEntered:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&Moved);
-    Add(created, "mouseExited:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&Exited);
+    Add(created, "mouseMoved:", MovedPointer);
+    Add(created, "mouseEntered:", MovedPointer);
+    Add(created, "mouseExited:", ExitedPointer);
 
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;

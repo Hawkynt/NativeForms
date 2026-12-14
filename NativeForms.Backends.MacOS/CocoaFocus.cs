@@ -44,7 +44,7 @@ internal interface ICocoaFocusTarget {
 /// <c>NSTextView</c> holding it.
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaFocus {
+internal static unsafe partial class CocoaFocus {
   /// <summary>The peers that can hold the keyboard, by the view AppKit would name.</summary>
   private static readonly ConcurrentDictionary<nint, ICocoaFocusTarget> _targets = new();
 
@@ -188,7 +188,7 @@ internal static unsafe class CocoaFocus {
           ref _windowBase,
           "NSWindow",
           "NativeFormsWindow",
-          (nint)(delegate* unmanaged<nint, nint, nint, byte>)&WindowMakeFirstResponder);
+          WindowMakeFirstResponderPointer);
 
   /// <summary>
   /// The class a popup allocates: the same reporting, on an <c>NSPanel</c> so it can be told to work
@@ -200,7 +200,7 @@ internal static unsafe class CocoaFocus {
           ref _panelBase,
           "NSPanel",
           "NativeFormsPanel",
-          (nint)(delegate* unmanaged<nint, nint, nint, byte>)&PanelMakeFirstResponder);
+          PanelMakeFirstResponderPointer);
 
   /// <summary>Builds one of the two runtime classes, or answers zero where AppKit is not here.</summary>
   private static nint Ensure(ref nint cls, ref nint baseImplementation, string superName, string name, nint implementation) {
@@ -269,7 +269,7 @@ internal static unsafe class CocoaFocus {
     byte accepted;
     ++_depth;
     try {
-      accepted = ((delegate* unmanaged<nint, nint, nint, byte>)implementation)(self, selector, responder);
+      accepted = ((delegate* unmanaged[Cdecl]<nint, nint, nint, byte>)implementation)(self, selector, responder);
     } finally {
       --_depth;
     }

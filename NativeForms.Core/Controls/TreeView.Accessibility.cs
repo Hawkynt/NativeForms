@@ -35,7 +35,7 @@ public partial class TreeView {
   /// element is made per node when first asked for and lives as long as the node does.
   /// </summary>
   private sealed class TreeAccessibleObject(TreeView tree) : ControlAccessibleObject(tree) {
-    private readonly ConditionalWeakTable<TreeNode, NodeAccessibleObject> _nodes = [];
+    private readonly ConditionalWeakTable<TreeNode, NodeAccessibleObject> _nodes = new();
 
     public TreeView Tree => tree;
 

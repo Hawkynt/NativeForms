@@ -130,7 +130,7 @@ internal sealed unsafe class Win32DroppedData {
       var buffer = new char[capacity];
       fixed (char* destination = buffer) {
         var written = NativeMethods.DragQueryFileW(hDrop, i, destination, (uint)capacity);
-        files[i] = new string(buffer.AsSpan(0, (int)written));
+        files[i] = new string(buffer, 0, (int)written);
       }
     }
 
@@ -185,7 +185,7 @@ internal sealed unsafe class Win32DroppedData {
       var flags = BinaryPrimitives.ReadUInt32LittleEndian(descriptor);
       var name = MemoryMarshal.Cast<byte, char>(descriptor.Slice(72, NativeMethods.MAX_PATH * sizeof(char)));
       var end = name.IndexOf('\0');
-      var path = new string(end < 0 ? name : name[..end]).Replace('\\', '/');
+      var path = (end < 0 ? name : name[..end]).ToString().Replace('\\', '/');
 
       var isDirectory = (flags & NativeMethods.FD_ATTRIBUTES) != 0
           && (BinaryPrimitives.ReadUInt32LittleEndian(descriptor[36..]) & NativeMethods.FILE_ATTRIBUTE_DIRECTORY) != 0;

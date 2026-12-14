@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using System.Runtime.InteropServices;
 
 namespace Hawkynt.NativeForms.Backends.MacOS;
 
@@ -21,7 +22,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// the same name fails, and a gallery has dozens of canvases.
 /// </para>
 /// </remarks>
-internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
+internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _viewClass;
 
@@ -165,7 +166,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("drawRect:"),
-        (nint)(delegate* unmanaged<nint, nint, CocoaRuntime.CGRect, void>)&DrawRect,
+        DrawRectPointer,
         "v@:{CGRect={CGPoint=dd}{CGSize=dd}}");
 
     // A flipped view puts its origin at the top left with y growing down, which is the toolkit's
@@ -175,47 +176,47 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("isFlipped"),
-        (nint)(delegate* unmanaged<nint, nint, byte>)&IsFlipped,
+        IsFlippedPointer,
         "c@:");
 
     // The input selectors. AppKit delivers each as a method on the view, so each is a function
     // pointer on the runtime class exactly as drawRect: is — the pattern, repeated, rather than a
     // second mechanism.
-    Add(created, "mouseDown:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseDown);
-    Add(created, "mouseUp:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseUp);
-    Add(created, "mouseDragged:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseMoved);
-    Add(created, "mouseMoved:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseMoved);
+    Add(created, "mouseDown:", OnMouseDownPointer);
+    Add(created, "mouseUp:", OnMouseUpPointer);
+    Add(created, "mouseDragged:", OnMouseMovedPointer);
+    Add(created, "mouseMoved:", OnMouseMovedPointer);
 
     // The tracking area's own pair. Entering is a move like any other, so it goes to the same
     // place; leaving is what puts a highlight out again, and without it the last cell the pointer
     // touched stays lit after the pointer has gone somewhere else entirely.
-    Add(created, "mouseEntered:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseMoved);
-    Add(created, "mouseExited:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseExited);
-    Add(created, "rightMouseDown:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnRightMouseDown);
+    Add(created, "mouseEntered:", OnMouseMovedPointer);
+    Add(created, "mouseExited:", OnMouseExitedPointer);
+    Add(created, "rightMouseDown:", OnRightMouseDownPointer);
 
     // Everything that is neither the left nor the right button — the wheel pressed, and the two
     // side buttons a mouse puts under the thumb — arrives through this one pair and says which it
     // was in buttonNumber. Without them AppKit had no way to report any of the three.
-    Add(created, "otherMouseDown:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnOtherMouseDown);
-    Add(created, "otherMouseUp:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnOtherMouseUp);
-    Add(created, "otherMouseDragged:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseMoved);
-    Add(created, "scrollWheel:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnScrollWheel);
-    Add(created, "keyDown:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&KeyDownEvent);
-    Add(created, "keyUp:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&KeyUpEvent);
+    Add(created, "otherMouseDown:", OnOtherMouseDownPointer);
+    Add(created, "otherMouseUp:", OnOtherMouseUpPointer);
+    Add(created, "otherMouseDragged:", OnMouseMovedPointer);
+    Add(created, "scrollWheel:", OnScrollWheelPointer);
+    Add(created, "keyDown:", KeyDownEventPointer);
+    Add(created, "keyUp:", KeyUpEventPointer);
 
     // The pointer's shape. AppKit has no "set the cursor on this view" message: a view declares
     // the rectangles it wants a shape over when asked to, and this is the asking.
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("resetCursorRects"),
-        (nint)(delegate* unmanaged<nint, nint, void>)&ResetCursorRects,
+        ResetCursorRectsPointer,
         "v@:");
 
     // Without this the view never becomes first responder and no key ever arrives.
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("acceptsFirstResponder"),
-        (nint)(delegate* unmanaged<nint, nint, byte>)&AcceptsFirstResponder,
+        AcceptsFirstResponderPointer,
         "c@:");
 
     CocoaRuntime.objc_registerClassPair(created);
@@ -237,7 +238,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// which is what it did before this question existed and what keeps a container out of the way of
   /// the children it holds.
   /// </remarks>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static byte AcceptsFirstResponder(nint self, nint selector)
       => CanvasOf(self) is { } canvas && !canvas._focusable ? (byte)0 : (byte)1;
 
@@ -269,7 +270,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
 
   private static CocoaCanvasPeer? CanvasOf(nint self) => _canvases.TryGetValue(self, out var canvas) ? canvas : null;
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnMouseDown(nint self, nint selector, nint theEvent) {
     if (CanvasOf(self) is not { } canvas)
       return;
@@ -278,7 +279,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnMouseUp(nint self, nint selector, nint theEvent) {
     if (CanvasOf(self) is not { } canvas)
       return;
@@ -287,7 +288,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     canvas.MouseUp?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnOtherMouseDown(nint self, nint selector, nint theEvent) {
     if (CanvasOf(self) is not { } canvas)
       return;
@@ -296,7 +297,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     canvas.MouseDown?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnOtherMouseUp(nint self, nint selector, nint theEvent) {
     if (CanvasOf(self) is not { } canvas)
       return;
@@ -315,7 +316,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
         _ => MouseButtons.None,
       };
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnMouseMoved(nint self, nint selector, nint theEvent) {
     if (CanvasOf(self) is not { } canvas)
       return;
@@ -324,13 +325,13 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     canvas.MouseMove?.Invoke(canvas, new(MouseButtons.None, at.X, at.Y, 0, ModifiersOf(theEvent)));
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnMouseExited(nint self, nint selector, nint theEvent) {
     if (CanvasOf(self) is { } canvas)
       canvas.MouseLeave?.Invoke(canvas, EventArgs.Empty);
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnRightMouseDown(nint self, nint selector, nint theEvent) {
     if (CanvasOf(self) is not { } canvas)
       return;
@@ -340,7 +341,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     canvas.ContextMenuRequested?.Invoke(canvas, new(at));
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnScrollWheel(nint self, nint selector, nint theEvent) {
     if (CanvasOf(self) is not { } canvas)
       return;
@@ -351,7 +352,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     canvas.MouseWheel?.Invoke(canvas, new(MouseButtons.None, at.X, at.Y, delta, ModifiersOf(theEvent)));
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void KeyDownEvent(nint self, nint selector, nint theEvent) {
     if (CanvasOf(self) is not { } canvas)
       return;
@@ -370,7 +371,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
         canvas.KeyPress?.Invoke(canvas, new(c));
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void KeyUpEvent(nint self, nint selector, nint theEvent) {
     if (CanvasOf(self) is { } canvas)
       canvas.KeyUp?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
@@ -472,7 +473,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// of these too without having a peer behind it. <c>NSView</c>'s own implementation claims nothing,
   /// so overriding it without calling up loses no platform behaviour.
   /// </remarks>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void ResetCursorRects(nint self, nint selector) {
     var cursor = CocoaCursor.For(self);
     if (cursor == 0)
@@ -483,11 +484,11 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   }
 
   /// <summary>Answers YES, so this view's coordinates run top-left down like the toolkit's.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static byte IsFlipped(nint self, nint selector) => 1;
 
   /// <summary>AppKit's paint callback, dispatched to the canvas that owns the view.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void DrawRect(nint self, nint selector, CocoaRuntime.CGRect dirty) {
     if (!_canvases.TryGetValue(self, out var canvas))
       return;
