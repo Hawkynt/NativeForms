@@ -488,7 +488,8 @@ public class ComboBox : OwnerDrawnControl {
       var fieldRect = new Rectangle(0, 0, width - buttonWidth, height);
       if (_selectedIndex >= 0) {
         var item = this.Items[_selectedIndex];
-        ListBox.DrawRowContent(g, theme, fieldRect, this.DisplaySelector(item), this.IconOf(item, theme, ImageDrawState.Normal), false);
+        var (icon, scaling) = this.IconOf(g, fieldRect, item, theme, ImageDrawState.Normal);
+        ListBox.DrawRowContent(g, theme, fieldRect, this.DisplaySelector(item), icon, false, scaling: scaling);
       } else if (this.PlaceholderText.Length > 0)
         g.DrawText(this.PlaceholderText, this.Font, theme.DisabledText, new Rectangle(fieldRect.X + 2, fieldRect.Y, fieldRect.Width - 2, fieldRect.Height), ContentAlignment.MiddleLeft);
     }
@@ -687,7 +688,8 @@ public class ComboBox : OwnerDrawnControl {
         GlyphRenderer.FillSelection(g, theme, rowRect);
 
       var item = this.Items[this.ItemIndexAt(row)];
-      ListBox.DrawRowContent(g, theme, rowRect, this.DisplaySelector(item), this.IconOf(item, theme, hovered ? ImageDrawState.Selected : ImageDrawState.Normal), hovered);
+      var (icon, scaling) = this.IconOf(g, rowRect, item, theme, hovered ? ImageDrawState.Selected : ImageDrawState.Normal);
+      ListBox.DrawRowContent(g, theme, rowRect, this.DisplaySelector(item), icon, hovered, scaling: scaling);
     }
 
     g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
@@ -955,23 +957,29 @@ public class ComboBox : OwnerDrawnControl {
       this.OnSelectedIndexChanged(EventArgs.Empty);
   }
 
-  /// <summary>The icon for an item: <see cref="ImageSelector"/> first, then
-  /// <see cref="ImageList"/> + <see cref="ImageIndexSelector"/> (materialized lazily).</summary>
-  private IImage? IconOf(object? item, ITheme theme, ImageDrawState state) {
+  /// <summary>The icon for an item drawn into a row of <paramref name="row"/> on <paramref name="g"/>, and
+  /// how it is scaled: <see cref="ImageSelector"/> first, a directly set icon; then
+  /// <see cref="ImageList"/> + <see cref="ImageIndexSelector"/>, the list's entry at the icon box's
+  /// device size (its variant or its <see cref="ImageScaling.Crisp"/> copy), under the list's
+  /// <see cref="NativeForms.ImageList.Scaling"/>.</summary>
+  private (IImage? Icon, ImageScaling Scaling) IconOf(IGraphics g, Rectangle row, object? item, ITheme theme, ImageDrawState state) {
     var direct = this.ImageSelector?.Invoke(item);
     if (direct is not null)
-      return direct;
+      return (direct, ImageScaling.Crisp);
 
     var images = this.ImageList;
     var selector = this.ImageIndexSelector;
     var backend = this.Backend;
     if (images is null || selector is null || backend is null)
-      return null;
+      return (null, ImageScaling.Crisp);
 
     var index = selector(item);
-    return index >= 0 && index < images.Count
-        ? images.GetImage(index, backend, images.ImageSize, theme, this.Enabled ? state : ImageDrawState.Disabled)
-        : null;
+    if (index < 0 || index >= images.Count)
+      return (null, ImageScaling.Crisp);
+
+    var edge = Math.Max(1, ListBox.RowIconSize(row));
+    var target = IconPlacement.DeviceSize(g, new Size(edge, edge));
+    return (images.GetImage(index, backend, target, theme, this.Enabled ? state : ImageDrawState.Disabled), images.Scaling);
   }
 
   /// <summary>Creates the hosted editor of the editable style and mirrors its text into

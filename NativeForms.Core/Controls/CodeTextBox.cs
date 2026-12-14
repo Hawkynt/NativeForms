@@ -1272,7 +1272,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
         var cell = new Rectangle(x, bounds.Y, lineHeight, lineHeight);
         if (item.Image is { } image) {
           var inset = Math.Max(1, lineHeight / 8);
-          g.DrawImage(image, Rectangle.Inflate(cell, -inset, -inset));
+          IconPlacement.Draw(g, image, Rectangle.Inflate(cell, -inset, -inset));
         } else
           CompletionGlyphs.Paint(g, theme, item.Kind, cell, selected);
 

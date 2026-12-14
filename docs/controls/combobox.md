@@ -39,8 +39,8 @@ Plain values work without any selector: the default `DisplaySelector` calls `ToS
 | `DisplaySelector` | `Func<object?, string>` | `ToString()` | Produces the display text for an item. Setting `null` restores the default. |
 | `DropDownStyle` | `ComboBoxStyle` | `DropDownList` | Closed and owner-painted (`DropDownList`) or editable through a hosted native `TextBox` (`DropDown`). `Simple` throws `NotSupportedException`. |
 | `DroppedDown` | `bool` | `false` | Whether the drop-down is currently open. Settable, like its WinForms namesake. |
-| `ImageList` / `ImageIndexSelector` | `ImageList?` / `Func<object?, int>?` | `null` | Icon store plus an index selector (negative index means no icon); images materialize lazily. |
-| `ImageSelector` | `Func<object?, IImage?>?` | `null` | Optional selector producing an icon per item; wins over `ImageList` + `ImageIndexSelector` when both are set. |
+| `ImageList` / `ImageIndexSelector` | `ImageList?` / `Func<object?, int>?` | `null` | Icon store plus an index selector (negative index means no icon); images materialize lazily. An entry is drawn at the icon box's device size (row height minus 4) under the list's `Scaling`: its variant or, under `Crisp`, the list's xBRZ copy made once; a `Smooth` list is stretched by the platform's filter. |
+| `ImageSelector` | `Func<object?, IImage?>?` | `null` | Optional selector producing an icon per item; wins over `ImageList` + `ImageIndexSelector` when both are set. Placed like any directly set icon: pixel for pixel, enlarged by whole factors (nearest-neighbour), reduced smoothly. |
 | `Items` | `ObservableList<object?>` | empty | The items offered by the drop-down. Mutating the collection repaints the control and keeps the selection on the same item across inserts/removes. |
 | `MaxDropDownItems` | `int` | `8` | Maximum rows the drop-down shows before it scrolls. |
 | `PlaceholderText` | `string` | `""` | Greyed hint shown while nothing is selected (closed style) or the hosted editor is empty. |

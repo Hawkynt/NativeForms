@@ -398,7 +398,7 @@ One completion entry. `new CodeCompletionItem(text)` or `new CodeCompletionItem(
 | `Detail` | `string?` | A short annotation (signature, type) drawn right-aligned in the row in the disabled-text colour. |
 | `Documentation` | `string?` | Help text shown in a strip under the list while the item is selected; word-wrapped, line breaks kept. |
 | `InsertText` | `string?` | Committed instead of `Text`; may span lines. |
-| `Image` | `IImage?` | Drawn instead of the kind's glyph, scaled to the glyph cell. |
+| `Image` | `IImage?` | Drawn instead of the kind's glyph in the glyph cell, as an icon: pixel for pixel at the cell's device size, enlarged by whole factors (nearest-neighbour, centred) when smaller, reduced smoothly when larger. |
 | `CommitCharacters` | `string?` | Characters that accept the selected item when typed and are then typed themselves (`.`, `(`, `;` after a member name); `null` for none, so typing only refilters. |
 | `GetChange` | `Func<CodeCompletionCommitRequest, CancellationToken, ValueTask<CodeCompletionChange?>>?` | Computes what accepting the item changes: `TextEdit`s that may reach outside the word (a `using` at the top, a whole `override` signature), a caret offset and whether the commit character is already in them. Applied with `ApplyEdits` as one undo step if the text is still the one it was asked for; a failure or `null` falls back to `InsertText`. |
 

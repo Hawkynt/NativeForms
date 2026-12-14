@@ -46,7 +46,13 @@ public sealed partial class GtkIconCrispnessTests {
   }
 
   /// <summary>Paints <paramref name="control"/> onto an ARGB32 surface of <paramref name="scale"/> device pixels per unit; returns its pixels, row-major.</summary>
-  private static uint[] Paint(OwnerDrawnControl control, int scale) {
+  private static uint[] Paint(OwnerDrawnControl control, int scale) => Paint(control.DrawTo, scale);
+
+  /// <summary>Runs <paramref name="draw"/> on an ARGB32 surface of <paramref name="scale"/> device pixels per unit; returns its pixels, row-major.</summary>
+  private static uint[] Paint(Action<IGraphics> draw, int scale) => Paint((_, graphics) => draw(graphics), scale);
+
+  /// <summary>Runs <paramref name="draw"/> with the Cairo context and its graphics on an ARGB32 surface of <paramref name="scale"/> device pixels per unit; returns its pixels, row-major.</summary>
+  private static uint[] Paint(Action<nint, IGraphics> draw, int scale) {
     var (width, height) = (_Width * scale, _Height * scale);
     var stride = NativeMethods.cairo_format_stride_for_width(_ArgB32, width);
     var buffer = Marshal.AllocHGlobal(stride * height);
@@ -57,7 +63,7 @@ public sealed partial class GtkIconCrispnessTests {
       using var graphics = new GtkGraphics(cr);
       Assert.That(((IGraphics)graphics).DeviceScale, Is.EqualTo(scale), "the surface's device scale is what the paint sees");
       graphics.FillRectangle(Color.FromArgb(unchecked((int)_Background)), new Rectangle(0, 0, _Width, _Height));
-      control.DrawTo(graphics);
+      draw(cr, graphics);
       cairo_surface_flush(surface);
 
       var pixels = new uint[width * height];

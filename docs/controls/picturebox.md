@@ -27,7 +27,7 @@ form.Controls.Add(box);
 |---|---|---|---|
 | `AnimatedImage` | `AnimatedImage?` | `null` | A decoded still or animated image; when animated, the shared animation clock repaints the box as the frame advances. Takes precedence over `Image`. A hidden box is not repainted but shows the correct frame when shown again (the frame is a function of elapsed time). **Disabling** the box freezes the animation on its current frame and renders it **grayscale**; re-enabling resumes exactly where it stopped (the paused span is excluded from the clock). |
 | `BorderStyle` | `BorderStyle` | `None` | `None` or `FixedSingle` — a single line in the theme's border color. |
-| `Image` | `IImage?` | `null` | The static image to display, or `null` for background (and border) only. |
+| `Image` | `IImage?` | `null` | The static image to display, or `null` for background (and border) only. A picture box shows pictures: a scaled image goes through the platform's smooth filter. (The icon of `MessageBox.Show(…, IImage icon)` is the exception: that box places it as an icon, pixel for pixel or enlarged by whole factors.) |
 | `SizeMode` | `PictureBoxSizeMode` | `Normal` | How the image is fitted into the client area (see the geometries below). |
 | `TransparencyGridColor1` / `TransparencyGridColor2` | `Color` | white / light grey | The two checker colours of the transparency backdrop. |
 | `TransparencyGridSize` | `int` | `0` | Checker tile size in pixels of a transparency backdrop drawn behind the image, so translucent regions read against a grid instead of a flat fill. `0` keeps the plain `ControlBackground` fill; any positive value turns the checkerboard on. |
