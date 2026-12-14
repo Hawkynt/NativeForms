@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;PublishTrimmed">
+
+  <!-- Source generators that let the backends' interop compile for the frameworks that predate it:
+       [LibraryImport] (.NET 7) becomes [DllImport] with hand-marshalled UTF-8 strings, and every
+       [UnmanagedCallersOnly] callback (.NET 5) gains a function-pointer accessor that is the method's
+       own address where the runtime supports that and a kept-alive delegate's thunk where it does not.
+       Where interfaces cannot carry default members (.NET Framework, .NET Standard 2.0), every toolkit
+       class that leaves one out gets an explicit implementation forwarding to the moved body.
+       On .NET 7 and later nothing is generated beyond the accessors, which compile to the same
+       address-of the code used to write by hand. Used inside this repository only; never packed. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsAotCompatible>false</IsAotCompatible>
+    <!-- Same reasons as NativeForms.Generators: a referencing app's -p:PublishAot / -p:PublishTrimmed
+         must not reach a netstandard2.0 analyzer (NETSDK1207 / NETSDK1124). -->
+    <PublishAot>false</PublishAot>
+    <PublishTrimmed>false</PublishTrimmed>
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
