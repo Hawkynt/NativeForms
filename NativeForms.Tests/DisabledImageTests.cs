@@ -10,10 +10,10 @@ namespace Hawkynt.NativeForms.Tests;
 /// than computing the grey itself, so the disabled look lives with the image.
 /// </summary>
 [TestFixture]
-internal sealed class DisabledImageTests {
+internal sealed partial class DisabledImageTests {
   /// <summary>A stand-in image whose <see cref="DisabledImage"/> is a distinct size, so the recorder
   /// tells which one was drawn.</summary>
-  private sealed class FakeImage(int width, int height, IImage? disabled = null) : IImage {
+  private sealed partial class FakeImage(int width, int height, IImage? disabled = null) : IImage {
     public int Width => width;
     public int Height => height;
     public IImage? DisabledImage => disabled;
