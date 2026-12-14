@@ -286,4 +286,42 @@ internal sealed class TextTrimTests {
       Assert.That(TrimMiddle(Name, width), Is.EqualTo(middleAfter));
     });
   }
+
+  /// <summary>Counts what it is asked to measure.</summary>
+  private sealed class CountingGraphics : IGraphics {
+    internal int Measured;
+    public void FillRectangle(Color color, Rectangle bounds) { }
+    public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1) { }
+    public void FillEllipse(Color color, Rectangle bounds) { }
+    public void DrawEllipse(Color color, Rectangle bounds, int thickness = 1) { }
+    public void FillRoundedRectangle(Color color, Rectangle bounds, int radius) { }
+    public void DrawRoundedRectangle(Color color, Rectangle bounds, int radius, int thickness = 1) { }
+    public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1) { }
+    public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = ContentAlignment.TopLeft) { }
+    public void DrawImage(IImage image, Rectangle bounds) { }
+    public void PushClip(Rectangle bounds) { }
+    public void PopClip() { }
+
+    public Size MeasureText(string text, Font font) {
+      ++this.Measured;
+      return new(ShapingGraphics.Width(text), 16);
+    }
+  }
+
+  [Test]
+  public void A_label_that_fits_is_measured_once_however_often_it_is_drawn() {
+    var g = new CountingGraphics();
+    var name = "fits once " + Guid.NewGuid().ToString("N")[..8];
+
+    var first = TextTrim.ToWidth(g, name, TestFont, 1000);
+    var measured = g.Measured;
+    for (var frame = 0; frame < 10; ++frame)
+      Assert.That(TextTrim.ToWidth(g, name, TestFont, 1000), Is.SameAs(name));
+
+    Assert.Multiple(() => {
+      Assert.That(first, Is.SameAs(name));
+      Assert.That(measured, Is.EqualTo(1));
+      Assert.That(g.Measured, Is.EqualTo(measured), "later frames are answered from the memo");
+    });
+  }
 }

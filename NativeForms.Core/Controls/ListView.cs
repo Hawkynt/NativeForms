@@ -1712,16 +1712,32 @@ public partial class ListView : OwnerDrawnControl {
     if (gutter > 0)
       g.PushClip(new Rectangle(0, 0, Math.Max(0, width - gutter), height));
 
+    // Only what the invalidated region touches is drawn. A cell is a picture and a measured, laid-out
+    // name; when one thumbnail arrives in a list of a hundred cells on screen, drawing all hundred
+    // for the sake of one is most of the frame, and the backend would clip ninety-nine of them away.
+    var clip = e.ClipRectangle;
+    var clipped = clip.Width > 0 && clip.Height > 0 && (clip.Left > 0 || clip.Top > 0 || clip.Right < width || clip.Bottom < height);
     for (var r = _topIndex; r < rowCount && y < height; ++r) {
       var row = this.GetFlatRow(r);
       var rowHeight = this.RowHeightOf(row);
+      if (row.Count == 0)
+        break; // the row source ran out (unknown-size virtual mode discovers the end as it paints)
+
+      if (clipped && (y >= clip.Bottom || y + rowHeight <= clip.Top)) {
+        y += rowHeight;
+        continue;
+      }
+
       if (row.Count < 0)
         this.PaintGroupHeader(g, theme, row.GroupIndex, y, rowHeight);
-      else if (row.Count == 0)
-        break; // the row source ran out (unknown-size virtual mode discovers the end as it paints)
       else
-        for (var k = 0; k < row.Count; ++k)
-          this.PaintItem(g, theme, this.DisplayItem(row.Start + k), k * cell.Width, y, cell.Width, rowHeight);
+        for (var k = 0; k < row.Count; ++k) {
+          var cellX = k * cell.Width;
+          if (clipped && this.IsGridView && (cellX >= clip.Right || cellX + cell.Width <= clip.Left))
+            continue;
+
+          this.PaintItem(g, theme, this.DisplayItem(row.Start + k), cellX, y, cell.Width, rowHeight);
+        }
 
       y += rowHeight;
     }

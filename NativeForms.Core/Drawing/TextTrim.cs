@@ -102,11 +102,10 @@ internal static class TextTrim {
     if (string.IsNullOrEmpty(text) || maxWidth <= 0)
       return string.Empty;
 
-    // The overwhelmingly common case is a label that fits, and it costs exactly one measurement
-    // and no allocation — the string that came in is the string that goes out.
-    if (g.MeasureText(text, font).Width <= maxWidth)
-      return text;
-
+    // The memo is asked first, for labels that fit as much as for shortened ones. A label that fits
+    // is the overwhelmingly common case, and answering it by measuring cost a text layout per cell
+    // per frame: a list of thumbnails repainted while it scrolls spent more of each frame measuring
+    // names that had fitted the frame before than drawing them.
     var cache = _cache;
     var mask = cache.Length - 1;
     for (var slot = Slot(text, maxWidth, middle) & mask; ; slot = (slot + 1) & mask) {
@@ -118,7 +117,8 @@ internal static class TextTrim {
         return memo.Result;
     }
 
-    var trimmed = Shorten(g, text, font, maxWidth, middle);
+    // A label that fits comes back as itself, so remembering it allocates nothing.
+    var trimmed = g.MeasureText(text, font).Width <= maxWidth ? text : Shorten(g, text, font, maxWidth, middle);
     Remember(text, font, maxWidth, middle, trimmed);
     return trimmed;
   }
