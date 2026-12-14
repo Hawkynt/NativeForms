@@ -237,7 +237,16 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
   }
 
   /// <inheritdoc />
-  public void DrawImage(IImage image, Rectangle bounds) {
+  public void DrawImage(IImage image, Rectangle bounds) => this.DrawImage(image, bounds, ImageScaling.Smooth);
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// <see cref="ImageScaling.Crisp"/> samples the nearest pixel wherever the image is not reduced in
+  /// device pixels. That covers the copy an image list makes at a box's exact device size, which on a
+  /// 2× window is drawn into half as many units and must come out pixel for pixel rather than through
+  /// Cairo's default filter, which interpolates as soon as the mapping is anything but the identity.
+  /// </remarks>
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) {
     // A bitmap surface is a Cairo image surface like any icon, so both paint the same way. A large
     // image drawn small paints from a halved copy near the drawn size (GtkImage.SurfaceFor).
     var (width, height) = (image.Width, image.Height);
@@ -255,11 +264,42 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
       NativeMethods.cairo_scale(_cr, (double)bounds.Width / width, (double)bounds.Height / height);
 
     NativeMethods.cairo_set_source_surface(_cr, surface, 0, 0);
-    if (width != image.Width)
+    if (scaling == ImageScaling.Crisp && !this.Reduces(width, height, bounds))
+      NativeMethods.cairo_pattern_set_filter(NativeMethods.cairo_get_source(_cr), NativeMethods.CAIRO_FILTER_NEAREST);
+    else if (width != image.Width)
       NativeMethods.cairo_pattern_set_filter(NativeMethods.cairo_get_source(_cr), NativeMethods.CAIRO_FILTER_BILINEAR);
 
     NativeMethods.cairo_paint(_cr);
     NativeMethods.cairo_restore(_cr);
+  }
+
+  /// <summary>Whether a <paramref name="width"/> × <paramref name="height"/> image drawn into <paramref name="bounds"/> covers fewer device pixels than it has.</summary>
+  private bool Reduces(int width, int height, Rectangle bounds) {
+    var scale = this.DeviceScale;
+    return bounds.Width * scale < width - 0.5 || bounds.Height * scale < height - 0.5;
+  }
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// What one unit maps to on the target: the current transformation times the device scale of the
+  /// surface being drawn on. GTK paints a widget on a 2× scale factor into a surface with a device
+  /// scale of 2, which Cairo keeps apart from the transformation; an off-screen surface has none.
+  /// </remarks>
+  public double DeviceScale {
+    get {
+      if (_cr == 0)
+        return 1;
+
+      double dx = 1, dy = 0;
+      NativeMethods.cairo_user_to_device_distance(_cr, ref dx, ref dy);
+      var scale = Math.Sqrt((dx * dx) + (dy * dy));
+      if (NativeMethods.cairo_get_group_target(_cr) is var surface && surface != 0) {
+        NativeMethods.cairo_surface_get_device_scale(surface, out var deviceScale, out _);
+        scale *= deviceScale;
+      }
+
+      return scale > 0 && double.IsFinite(scale) ? scale : 1;
+    }
   }
 
   /// <inheritdoc />

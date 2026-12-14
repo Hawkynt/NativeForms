@@ -119,7 +119,7 @@ internal sealed class GtkImage : IImage {
   /// <inheritdoc />
   public int Height { get; }
 
-  /// <summary>The underlying Cairo surface handle, drawn by <see cref="GtkGraphics.DrawImage"/>.</summary>
+  /// <summary>The underlying Cairo surface handle, drawn by <see cref="GtkGraphics.DrawImage(IImage, System.Drawing.Rectangle)"/>.</summary>
   internal nint Surface => _surface;
 
   /// <summary>How many pixels an image needs before a reduced draw paints from a halved copy.</summary>

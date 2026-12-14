@@ -53,6 +53,22 @@ public interface IGraphics {
   /// <summary>Draws an image, scaled into <paramref name="bounds"/>.</summary>
   void DrawImage(IImage image, Rectangle bounds);
 
+  /// <summary>
+  /// Draws an image scaled into <paramref name="bounds"/>, resampled as <paramref name="scaling"/>
+  /// asks: nearest-neighbour where <see cref="ImageScaling.Crisp"/> enlarges it, the smooth filter of
+  /// <see cref="DrawImage(IImage, Rectangle)"/> otherwise. The box is not adjusted — placing an icon on
+  /// whole multiples of its size is the caller's part. The default draws as the two-argument overload.
+  /// </summary>
+  void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) => this.DrawImage(image, bounds);
+
+  /// <summary>
+  /// How many device pixels one unit of this surface covers along each axis: 1 where units are
+  /// pixels (a Win32 window, any off-screen surface), 2 on a GTK window under a 2× scale factor or
+  /// on a Retina display, where the platform scales logical units itself. An image as many pixels
+  /// wide as a box is units wide times this scale is drawn unscaled.
+  /// </summary>
+  double DeviceScale => 1.0;
+
   /// <summary>Intersects the clip region with <paramref name="bounds"/> and pushes it on a stack.</summary>
   void PushClip(Rectangle bounds);
 

@@ -152,22 +152,16 @@ public sealed partial class GtkBackend : IPlatformBackend {
   public event EventHandler? ThemeChanged;
 
   /// <inheritdoc />
-  public double GetDpiScale() {
-    EnsureInitialized();
-    var display = NativeMethods.gdk_display_get_default();
-    if (display == 0)
-      return 1.0;
-
-    var monitor = NativeMethods.gdk_display_get_primary_monitor(display);
-    if (monitor == 0)
-      monitor = NativeMethods.gdk_display_get_monitor(display, 0);
-
-    if (monitor == 0)
-      return 1.0;
-
-    var scale = NativeMethods.gdk_monitor_get_scale_factor(monitor);
-    return scale > 0 ? scale : 1.0;
-  }
+  /// <remarks>
+  /// Always 1. GTK lays out and paints in logical pixels and maps them onto the screen itself: under
+  /// a scale factor of 2 every widget's allocation, every event coordinate and every Cairo context a
+  /// widget draws on is already in logical units, with a device scale of 2 on the surface below. A
+  /// toolkit length is one of those units, so reporting the monitor's factor here scaled every
+  /// <see cref="Control.LogicalToDevice(int)"/> length a second time — a ribbon's 32-pixel icon box
+  /// became 64 units, 128 screen pixels, and the icon was stretched four times over. What a paint needs
+  /// to know about the screen's pixels is <see cref="Drawing.IGraphics.DeviceScale"/>.
+  /// </remarks>
+  public double GetDpiScale() => 1.0;
 
   /// <inheritdoc />
   /// <remarks>GTK has a real check button, so this backend accepts the promotion (PRD §12).</remarks>

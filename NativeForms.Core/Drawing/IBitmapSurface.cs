@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms.Drawing;
 /// An off-screen bitmap with an <see cref="IGraphics"/> over it — a chart rendered for export, a
 /// thumbnail, a picture composed once and drawn many times. Created by
 /// <c>IPlatformBackend.CreateBitmapSurface</c>; it is an <see cref="IImage"/>, so any
-/// <see cref="IGraphics.DrawImage"/> of the same backend draws what was painted on it so far.
+/// <see cref="IGraphics.DrawImage(IImage, System.Drawing.Rectangle)"/> of the same backend draws what was painted on it so far.
 /// </summary>
 /// <remarks>
 /// <para>

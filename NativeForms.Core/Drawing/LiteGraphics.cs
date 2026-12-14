@@ -41,6 +41,10 @@ internal sealed class LiteGraphics : IGraphics {
 
   public void DrawImage(IImage image, Rectangle bounds) => _inner.DrawImage(image, bounds);
 
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) => _inner.DrawImage(image, bounds, scaling);
+
+  public double DeviceScale => _inner.DeviceScale;
+
   public void PushClip(Rectangle bounds) => _inner.PushClip(bounds);
 
   public void PopClip() => _inner.PopClip();

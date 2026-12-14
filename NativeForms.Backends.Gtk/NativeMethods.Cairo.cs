@@ -105,6 +105,21 @@ internal static partial class NativeMethods {
   /// <summary><c>CAIRO_FILTER_BILINEAR</c>: linear interpolation in two dimensions, no area filtering.</summary>
   internal const int CAIRO_FILTER_BILINEAR = 4;
 
+  /// <summary><c>CAIRO_FILTER_NEAREST</c>: the nearest source pixel, no interpolation at all.</summary>
+  internal const int CAIRO_FILTER_NEAREST = 3;
+
+  /// <summary>Maps a distance from user space through the current transformation, without translation. The surface's device scale is not part of it.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_user_to_device_distance(nint cr, ref double dx, ref double dy);
+
+  /// <summary>The surface <paramref name="cr"/> currently draws on — the innermost pushed group, else its target. Owned by the context.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial nint cairo_get_group_target(nint cr);
+
+  /// <summary>The device scale of <paramref name="surface"/>: 2 for a GDK window surface under a scale factor of 2.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_surface_get_device_scale(nint surface, out double xScale, out double yScale);
+
   /// <summary><c>CAIRO_ANTIALIAS_DEFAULT</c>: the backend's usual anti-aliasing.</summary>
   internal const int CAIRO_ANTIALIAS_DEFAULT = 0;
 
