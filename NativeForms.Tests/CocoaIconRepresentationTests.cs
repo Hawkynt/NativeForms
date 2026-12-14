@@ -32,12 +32,12 @@ public sealed class CocoaIconRepresentationTests {
     var image = CocoaImage.CreateNSImage(16, 16, Checker(16, 16));
     try {
       var representations = Representations(image);
-      Assert.That(CocoaRuntime.SendInteger(representations, CocoaRuntime.sel_registerName("count")), Is.EqualTo(2));
+      Assert.That((int)CocoaRuntime.SendInteger(representations, CocoaRuntime.sel_registerName("count")), Is.EqualTo(2));
 
       var doubled = CocoaRuntime.SendPointer(representations, CocoaRuntime.sel_registerName("objectAtIndex:"), 1);
       Assert.Multiple(() => {
-        Assert.That(CocoaRuntime.SendInteger(doubled, CocoaRuntime.sel_registerName("pixelsWide")), Is.EqualTo(32));
-        Assert.That(CocoaRuntime.SendInteger(doubled, CocoaRuntime.sel_registerName("pixelsHigh")), Is.EqualTo(32));
+        Assert.That((int)CocoaRuntime.SendInteger(doubled, CocoaRuntime.sel_registerName("pixelsWide")), Is.EqualTo(32));
+        Assert.That((int)CocoaRuntime.SendInteger(doubled, CocoaRuntime.sel_registerName("pixelsHigh")), Is.EqualTo(32));
       });
     } finally {
       CocoaRuntime.SendVoid(image, CocoaRuntime.sel_registerName("release"));
@@ -49,7 +49,7 @@ public sealed class CocoaIconRepresentationTests {
     const int edge = 512;
     var image = CocoaImage.CreateNSImage(edge, edge, new int[edge * edge]);
     try {
-      Assert.That(CocoaRuntime.SendInteger(Representations(image), CocoaRuntime.sel_registerName("count")), Is.EqualTo(1));
+      Assert.That((int)CocoaRuntime.SendInteger(Representations(image), CocoaRuntime.sel_registerName("count")), Is.EqualTo(1));
     } finally {
       CocoaRuntime.SendVoid(image, CocoaRuntime.sel_registerName("release"));
     }
