@@ -1150,7 +1150,8 @@ strategy (may differ per platform; note exceptions inline).
       click centres the view; arrow keys follow edges. `HighlightPath` emphasizes a path and dims the
       rest. Layout is pluggable (`IGraphLayout` over value-type arrays, `ApplyGraphLayout`). Painting is
       virtualized (only visible items are drawn; 5 000 nodes tested) and a pan frame allocates nothing
-      (`GraphViewTests`, autopilot "Diagram")
+      (`GraphViewTests`, autopilot "Diagram"). The allocation check (#315) replays the same
+      warmed 50-frame path with preallocated input events and a zero-byte budget.
 - [x] `LayeredGraphLayout` / automatic layered graph layout (owner, #187) — an `IGraphLayout` converted
       from Dagre (MIT): greedy feedback-arc-set cycle removal, network-simplex ranking, weighted-median
       sweeps with MSAGL-style adjacent exchanges and sifting, Brandes-Köpf coordinates. Four directions, node/edge/rank
