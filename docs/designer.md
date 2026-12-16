@@ -1725,6 +1725,31 @@ assembly attributes, icons, manifests and resource nesting. Packages from `packa
 become package references. Check the report for custom targets, imports and assembly references
 before building. Conversion reads project XML without running the build steps.
 
+### Converting WinForms C#
+
+`ProjectImporter` converts WinForms sources during staging. For in-memory use, pass a dictionary
+of relative paths and C# text to `WinFormsConverter.Convert`. Its result contains the rewritten
+files, paths of forms and user controls, and a migration report. It reads syntax and metadata
+without running the input project. The installed Windows Desktop reference pack or a cached
+`Microsoft.WindowsDesktop.App.Ref` gives Roslyn the original types on any host. If neither is
+available, the report flags the reduced accuracy of name-based mapping.
+
+The converter registers all three backends, translates designer fields, events, component cleanup,
+fonts, enums, invocations and calls to `DataBindings.Add` on known observable sources. It converts
+table coordinates, grid columns, unbound rows and data tables. Check custom column selectors,
+virtual grids, GDI+ painting and third-party themes in the report. The initial compiler check
+can flag references supplied by sibling projects, restored packages or source generators. Build
+the converted solution to verify those references. Unsupported WinForms-only operations and
+extension classes stay under `#if WINFORMS_ORIGINAL` with their location in the report.
+
+### Opening nested forms
+
+The design surface replays `TabPages`, both panels of a `SplitContainer`, table cell coordinates,
+row and column sizing and spans. Strip buttons, menu trees and grid columns appear in their
+owning control. Combo and list boxes show literal items. The preview ignores expressions such as
+factory calls, custom value selectors and event handlers. They stay in the document for runtime.
+Deleting a component removes its collection entry, including an entry in an `AddRange` array.
+
 ### The WinForms mapping table
 
 Every step of the WinForms importer (epic #178) reads one table, `WinFormsMapping.Default`

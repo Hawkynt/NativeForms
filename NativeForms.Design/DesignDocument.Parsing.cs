@@ -310,14 +310,29 @@ public sealed partial class DesignDocument {
         && arguments is [var added] && ComponentName(added.Expression, components) is { } addedName)
       return new(DesignStatementKind.ComponentsAdd, null, ContainerField) { Original = statement, Arguments = [addedName] };
 
-    if (owner is Owner.Component or Owner.Root && path is "Controls" or "Items" && arguments is [var single]) {
-      var isControls = path == "Controls";
+    if (owner == Owner.Component && path == "Controls" && method == "Add"
+        && arguments is [var placed, var column, var row] && ComponentName(placed.Expression, components) is { } placedName
+        && Integer(column.Expression) is int x and >= -1 && Integer(row.Expression) is int y and >= -1)
+      return new(DesignStatementKind.ControlsAdd, target, path) { Original = statement, Arguments = [placedName], Cell = new(x, y) };
+
+    if (owner == Owner.Component && path.Length == 0 && method is "SetColumnSpan" or "SetRowSpan"
+        && arguments is [var item, var count] && ComponentName(item.Expression, components) is { } spanned
+        && Integer(count.Expression) is > 0)
+      return new(DesignStatementKind.Layout, target, method) { Original = statement, Arguments = [spanned, count.Expression.ToString()] };
+
+    var isControls = path is "Controls" or "TabPages" or "Panel1.Controls" or "Panel2.Controls";
+    if (owner is Owner.Component or Owner.Root && (isControls || path is "Items" or "Columns" or "DropDownItems" or "ColumnStyles" or "RowStyles")
+        && arguments is [var single]) {
       if (method == "Add") {
+        if (path is "Columns" or "DropDownItems" && ComponentName(single.Expression, components) is null)
+          return Fallback(statement, components, target);
         if (!isControls)
           return new(DesignStatementKind.ItemsAdd, target, path) { Original = statement, Arguments = [single.Expression.ToString()] };
         if (ComponentName(single.Expression, components) is { } child)
           return new(DesignStatementKind.ControlsAdd, target, path) { Original = statement, Arguments = [child] };
       } else if (method == "AddRange" && RangeOf(single.Expression) is { } elements) {
+        if (path is "Columns" or "DropDownItems" && elements.Any(e => ComponentName(e, components) is null))
+          return Fallback(statement, components, target);
         if (!isControls)
           return new(DesignStatementKind.ItemsAddRange, target, path) {
             Original = statement,
@@ -338,6 +353,12 @@ public sealed partial class DesignDocument {
 
     return null;
   }
+
+  private static int? Integer(ExpressionSyntax expression) => expression switch {
+    LiteralExpressionSyntax { Token.Value: int n } => n,
+    PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.UnaryMinusExpression, Operand: LiteralExpressionSyntax { Token.Value: int n } } => -n,
+    _ => null,
+  };
 
   /// <summary>A member of the designed type that is neither a component nor a designer field: <c>this.ViewModel</c> or <c>ViewModel</c>.</summary>
   private string? MemberOfType(ExpressionSyntax expression, HashSet<string> components) {

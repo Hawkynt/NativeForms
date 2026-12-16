@@ -1,0 +1,128 @@
+using System.Text;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Hawkynt.NativeForms.Design;
+
+/// <summary>The editable C# project after applying the WinForms mapping and fallback policy.</summary>
+public sealed record WinFormsConversionResult(IReadOnlyDictionary<string, string> Files, IReadOnlyList<string> Forms, MigrationReport Report);
+
+/// <summary>Converts C# source in memory. Uses reference assemblies as metadata without running project code.</summary>
+public static class WinFormsConverter {
+  internal const string DesignerSuffix = ".Designer.cs";
+  private static readonly Lazy<MetadataReference[]> Platform = new(() => {
+    var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location);
+    return ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+      .Where(p => Path.GetDirectoryName(p) == runtime && File.Exists(p))
+      .Distinct(ProjectImporter.Paths).Select(ProjectCatalog.Reference).ToArray();
+  });
+
+  /// <summary>
+  /// Converts the C# sources, keyed by their project-relative paths. The optional reference directory
+  /// contains the Windows Desktop reference pack's DLLs. Otherwise the installed SDK and NuGet caches
+  /// are searched, with a reported syntactic fallback when no pack is installed.
+  /// </summary>
+  public static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources,
+      string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default) {
+    ArgumentNullException.ThrowIfNull(sources);
+    report ??= new();
+    var files = new Dictionary<string, string>(sources, ProjectImporter.Paths);
+    var forms = new List<string>();
+    var controls = new HashSet<string>(ProjectImporter.Paths);
+    foreach (var (file, designer) in sources) {
+      cancellationToken.ThrowIfCancellationRequested();
+      if (!file.EndsWith(DesignerSuffix, StringComparison.OrdinalIgnoreCase) || !designer.Contains("InitializeComponent", StringComparison.Ordinal))
+        continue;
+
+      var codeFile = file[..^DesignerSuffix.Length] + ".cs";
+      var code = files.GetValueOrDefault(codeFile, "");
+      var model = DesignDocument.Parse(designer);
+      var rootType = CodeBehind.RootType(code, model.Header) ?? model.RootType;
+      if (!model.HasInitializeComponent)
+        continue;
+      if (model.HasErrors) {
+        foreach (var error in model.Diagnostics.Where(d => d.IsError))
+          report.Add(new(file, error.Line, error.Id, MigrationOutcome.NeedsAttention, error.Message));
+        continue;
+      }
+
+      if (rootType == "UserControl")
+        controls.Add(file);
+      forms.Add(file);
+      var fallback = WinFormsFallbacks.Apply(file, designer, codeFile, code, report: report);
+      files[file] = fallback.Designer;
+      if (fallback.CodeBehind.Length > 0)
+        files[codeFile] = fallback.CodeBehind;
+    }
+
+    var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report);
+    var trees = files.Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: cancellationToken)).ToArray();
+    var implicitUsings = CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using System.Windows.Forms;");
+    var original = CSharpCompilation.Create("BeforeImport", [.. trees, implicitUsings], references, new(OutputKind.DynamicallyLinkedLibrary));
+    var formSet = new HashSet<string>(forms, ProjectImporter.Paths);
+    foreach (var tree in trees) {
+      cancellationToken.ThrowIfCancellationRequested();
+      var rewriter = new WinFormsRewriter(original.GetSemanticModel(tree), report, formSet.Contains(tree.FilePath), controls.Contains(tree.FilePath));
+      var rewritten = rewriter.Rewrite(tree.GetCompilationUnitRoot(cancellationToken));
+      var before = files[tree.FilePath];
+      if (rewritten != before)
+        files[tree.FilePath] = rewritten.ReplaceLineEndings(before.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
+    }
+
+    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken);
+    return new(files, forms, report);
+  }
+
+  private static IEnumerable<MetadataReference> SourceReferences(string? directory, MigrationReport report) {
+    if (directory is null || !File.Exists(Path.Combine(directory, "System.Windows.Forms.dll"))) {
+      report.Add(new("", 0, "Microsoft.WindowsDesktop.App.Ref", MigrationOutcome.NeedsAttention,
+        "Windows Desktop reference pack not found. Unresolved WinForms names use the syntax mapping. Check aliases and custom types."));
+      return Platform.Value;
+    }
+
+    var refs = Directory.GetFiles(directory, "*.dll");
+    var names = refs.Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    return Platform.Value.Where(r => !names.Contains(Path.GetFileName(r.Display))).Concat(refs.Select(ProjectCatalog.Reference));
+  }
+
+  private static string? LocateReferencePack() {
+    var cache = Environment.GetEnvironmentVariable("NUGET_PACKAGES") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
+    var packs = new[] {
+      Path.GetFullPath("../../../packs/Microsoft.WindowsDesktop.App.Ref", Path.GetDirectoryName(typeof(object).Assembly.Location)!),
+      Path.Combine(cache, "microsoft.windowsdesktop.app.ref"),
+    };
+    return packs.Where(Directory.Exists).SelectMany(Directory.EnumerateDirectories)
+      .Select(p => (Path: p, Version: Version.TryParse(Path.GetFileName(p), out var version) ? version : null))
+      .Where(p => p.Version?.Major is >= 6 and <= 10).OrderByDescending(p => p.Version)
+      .Select(p => Path.Combine(p.Path, "ref", $"net{p.Version!.Major}.0"))
+      .FirstOrDefault(p => File.Exists(Path.Combine(p, "System.Windows.Forms.dll")));
+  }
+}
+
+internal sealed partial class ProjectConversion {
+  private void ConvertWinForms(IEnumerable<string> files, List<string> forms, CancellationToken token) {
+    var sources = new Dictionary<string, string>(ProjectImporter.Paths);
+    var encodings = new Dictionary<string, Encoding>(ProjectImporter.Paths);
+    foreach (var file in files.Where(p => p.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))) {
+      token.ThrowIfCancellationRequested();
+      var relative = Path.GetRelativePath(_root, file);
+      using var reader = new StreamReader(file, new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: true);
+      sources[relative] = reader.ReadToEnd();
+      encodings[relative] = reader.CurrentEncoding;
+    }
+    if (sources.Count == 0)
+      return;
+
+    var result = WinFormsConverter.Convert(sources, report: _report, cancellationToken: token);
+    if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
+        && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))
+      foreach (var package in _items.Elements("PackageReference").Concat(_xml.Descendants("PackageReference"))
+                   .Where(p => Include(p) is "MetroFramework" or "MetroFramework.RunTime" or "MetroFramework.Design" or "MetroFramework.Fonts").ToList())
+        this.Remove(package, "MetroForm replaced by NativeForms Form.");
+    forms.AddRange(result.Forms);
+    foreach (var (file, text) in result.Files)
+      if (sources.GetValueOrDefault(file) != text)
+        File.WriteAllText(Path.Combine(_root, file), text, encodings.GetValueOrDefault(file, new UTF8Encoding(false)));
+  }
+}

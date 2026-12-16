@@ -21,7 +21,7 @@ namespace Hawkynt.NativeForms.Design;
 /// placeholder saying so.
 /// </para>
 /// </remarks>
-public sealed class DesignScene {
+public sealed partial class DesignScene {
   /// <summary>The form's size when the document does not state one (the Windows Forms default client size).</summary>
   public static readonly Size DefaultRootSize = new(300, 300);
 
@@ -61,11 +61,10 @@ public sealed class DesignScene {
     scene._names[scene.Root] = DesignDocument.RootName;
     scene.ApplyRoot(document.RootComponent, catalog);
 
-    foreach (var child in document.RootComponent.Children)
-      scene.Root.Controls.Add(scene.BuildControl(child, catalog));
+    scene.Populate(scene.Root, document.RootComponent, catalog, own: true);
 
     foreach (var component in document.Components)
-      if (component.Parent is null)
+      if (component.Parent is null && !scene._items.Contains(component))
         scene._tray.Add(component);
 
     return scene;
@@ -219,6 +218,9 @@ public sealed class DesignScene {
       this.Replay(control, design, type!.FullName, catalog);
     }
 
+    if (control is TabPage page && ConstructorText(component) is { } caption)
+      page.Text = caption;
+
     // Own properties first, so a container has its written size before its children are laid out in it.
     if (type is not null && control is not DesignPlaceholder)
       foreach (var property in component.Properties)
@@ -227,8 +229,12 @@ public sealed class DesignScene {
       foreach (var property in component.Properties)
         ApplyLayout(control, property);
 
-    foreach (var child in component.Children)
-      control.Controls.Add(this.BuildControl(child, catalog, own));
+    this.Populate(control, component, catalog, own);
+
+    // Selection needs the pages or items to exist.
+    if (type is not null && control is TabControl or ComboBox or ListBox)
+      foreach (var property in component.Properties.Where(p => p.Name == "SelectedIndex"))
+        this.Apply(control, type, property, own);
 
     return control;
   }
@@ -251,8 +257,7 @@ public sealed class DesignScene {
             break;
         }
 
-      foreach (var child in design.RootComponent.Children)
-        control.Controls.Add(this.BuildControl(child, catalog, own: false));
+      this.Populate(control, design.RootComponent, catalog, own: false);
     } finally {
       _nesting.RemoveAt(_nesting.Count - 1);
     }

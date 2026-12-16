@@ -1,0 +1,213 @@
+using Hawkynt.NativeForms.ComponentModel;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
+
+namespace Hawkynt.NativeForms.Design;
+
+internal sealed partial class WinFormsRewriter {
+  private static bool DisposeOverride(MethodDeclarationSyntax method) =>
+    method.Identifier.ValueText == "Dispose" && method.Modifiers.Any(SyntaxKind.OverrideKeyword)
+    && method.ParameterList.Parameters is [{ Type: PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.BoolKeyword } }];
+
+  public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node) {
+    if (node.ParameterList.Parameters.Any(p => p.Type is { } type && this.SourceType(type) == Forms + ".PaintEventArgs")
+        && node.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().Any(c => this.SourceType(c.Type) is
+          "System.Drawing.Pen" or "System.Drawing.SolidBrush" or "System.Drawing.StringFormat" or "System.Drawing.Drawing2D.GraphicsPath"))
+      return this.KeepOriginal(node, node.Identifier.ValueText, "Port GDI+ drawing to the NativeForms graphics interface.");
+    if (node.ParameterList.Parameters.Any(p => p.Type is { } type && this.SourceType(type) is
+        Forms + ".DataGridViewCellPaintingEventArgs" or Forms + ".DataGridViewCellValueEventArgs" or Forms + ".DataGridViewEditingControlShowingEventArgs"))
+      return this.KeepOriginal(node, node.Identifier.ValueText, "This grid event uses WinForms-specific cell or editor objects.");
+    if (designer && DisposeOverride(node)) {
+      this.Record(node, "Dispose", "Run the component cleanup when the form closes or the user control loses its handle.");
+      var body = node.Body ?? Block();
+      var calls = body.DescendantNodes().OfType<ExpressionStatementSyntax>().Where(s =>
+        s.Expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax, Name.Identifier.ValueText: "Dispose" } });
+      // Keep any hand-written cleanup code and the original disposing parameter.
+      return node.WithModifiers(TokenList(Token(SyntaxKind.PrivateKeyword).WithTrailingTrivia(Space)))
+        .WithIdentifier(Identifier("DisposeImportedComponents")).WithBody(body.RemoveNodes(calls, SyntaxRemoveOptions.KeepExteriorTrivia))
+        .WithExpressionBody(null).WithSemicolonToken(default).WithTriviaFrom(node);
+    }
+
+    var wasInitializing = _initializing;
+    _initializing = designer && node.Identifier.ValueText == "InitializeComponent";
+    var result = base.VisitMethodDeclaration(node);
+    _initializing = wasInitializing;
+    return result;
+  }
+
+  public override SyntaxNode? VisitBlock(BlockSyntax node) {
+    var statements = new List<StatementSyntax>();
+    var trivia = new SyntaxTriviaList();
+    foreach (var statement in node.Statements) {
+      var rewritten = this.Statements(statement).ToList();
+      if (rewritten.Count == 0) {
+        trivia = trivia.AddRange(statement.GetLeadingTrivia()).AddRange(statement.GetTrailingTrivia());
+        continue;
+      }
+
+      if (trivia.Count != 0) {
+        rewritten[0] = rewritten[0].WithLeadingTrivia(trivia.AddRange(rewritten[0].GetLeadingTrivia()));
+        trivia = default;
+      }
+      statements.AddRange(rewritten);
+    }
+    if (_initializing && _dispose && node.Parent is MethodDeclarationSyntax) {
+      var signal = userControl ? "HandleDestroyed" : "FormClosed";
+      statements.Add(ParseStatement($"this.{signal} += (_, _) => this.DisposeImportedComponents(true);\n")
+        .WithLeadingTrivia(LineFeed, Whitespace("    ")));
+    }
+
+    return node.WithStatements(List(statements)).WithCloseBraceToken(node.CloseBraceToken.WithLeadingTrivia(trivia.AddRange(node.CloseBraceToken.LeadingTrivia)));
+  }
+
+  public override SyntaxNode? VisitGlobalStatement(GlobalStatementSyntax node) {
+    // A top-level program has no BlockSyntax around Application.Run.
+    var statements = this.Statements(node.Statement).ToList();
+    return statements.Count switch {
+      0 => node.WithStatement(EmptyStatement().WithTriviaFrom(node.Statement)),
+      1 => node.WithStatement(statements[0]),
+      _ => node.WithStatement(Block(statements).NormalizeWhitespace().WithTriviaFrom(node.Statement)),
+    };
+  }
+
+  public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node) {
+    if (node.Parent is BlockSyntax or GlobalStatementSyntax || node.Expression is not InvocationExpressionSyntax {
+        Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Run" } run }
+        || this.SourceType(run.Expression) != Forms + ".Application")
+      return base.VisitExpressionStatement(node);
+    return Block(this.Statements(node)).NormalizeWhitespace().WithTriviaFrom(node);
+  }
+
+  private IEnumerable<StatementSyntax> Statements(StatementSyntax statement) {
+    if (statement is not ExpressionStatementSyntax expression) {
+      yield return (StatementSyntax)this.Visit(statement)!;
+      yield break;
+    }
+
+    if (this.GridStatement(expression.Expression) is { } grid) {
+      yield return ParseStatement(grid).WithTriviaFrom(statement);
+      yield break;
+    }
+
+    if (expression.Expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax call } invocation) {
+      var method = call.Name.Identifier.ValueText;
+      var owner = this.SourceType(call.Expression);
+      if (owner == Forms + ".Application" && method is "EnableVisualStyles" or "SetHighDpiMode" or "SetCompatibleTextRenderingDefault"
+          || method == "Initialize" && call.Expression.ToString() == "ApplicationConfiguration" && model.GetSymbolInfo(call.Expression).Symbol is null) {
+        this.Record(statement, method, "Theme, high DPI and text rendering are supplied by the backend.");
+        yield break;
+      }
+      if (owner == Forms + ".Application" && method == "Run") {
+        this.Record(statement, "Application.Run", "Register the Win32, GTK and Cocoa backends before running the form.");
+        foreach (var line in Expand(statement, [
+          "global::Hawkynt.NativeForms.Backends.BackendRegistry.Register(new global::Hawkynt.NativeForms.Backends.Windows.Win32Backend());",
+          "global::Hawkynt.NativeForms.Backends.BackendRegistry.Register(new global::Hawkynt.NativeForms.Backends.Gtk.GtkBackend());",
+          "global::Hawkynt.NativeForms.Backends.BackendRegistry.Register(new global::Hawkynt.NativeForms.Backends.MacOS.CocoaBackend());",
+          base.VisitExpressionStatement(expression)!.ToString(),
+        ]))
+          yield return line;
+        yield break;
+      }
+
+      if (method == "Add" && call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "DataBindings" } bindings
+          && this.Binding(invocation, bindings.Expression) is { } binding) {
+        this.Record(statement, "DataBindings.Add", "Use a typed NativeForms binding to the source property.");
+        yield return ParseStatement(binding).WithTriviaFrom(statement);
+        yield break;
+      }
+
+      if (method == "AddRange" && call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Columns" } columns
+          && this.Owner(columns.Expression) == "DataGridView" && invocation.ArgumentList.Arguments is [var array]
+          && Elements(array.Expression) is { } elements) {
+        this.Record(statement, "Columns.AddRange", "Add grid columns in the original order.");
+        foreach (var line in Expand(statement, elements.Select(e => $"{columns}.Add({this.Visit(e)});").ToArray()))
+          yield return line;
+        yield break;
+      }
+    }
+
+    if (_initializing && expression.Expression is AssignmentExpressionSyntax { Right: ObjectCreationExpressionSyntax creation } assignment) {
+      var type = this.SourceType(creation.Type);
+      var field = assignment.Left.ToString();
+      if (creation.Initializer is null && this.GridKind(creation.Type) is { } kind) {
+        this.Record(statement, field, $"Create a {kind} column. Set its selector to read the bound model.");
+        foreach (var line in Expand(statement, [
+          $"{field} = new global::Hawkynt.NativeForms.DataGridViewColumn(\"\", static _ => null);",
+          $"{field}.Kind = global::Hawkynt.NativeForms.DataGridViewColumnKind.{kind};",
+        ]))
+          yield return line;
+        yield break;
+      }
+      if (type is Forms + ".Timer" or Forms + ".NotifyIcon" or Forms + ".ToolTip" or Forms + ".ContextMenuStrip"
+          && creation.ArgumentList?.Arguments is [var container] && DesignValue.LastIdentifier(container.Expression) == "components") {
+        this.Record(statement, field, "Add to the form's component container.");
+        foreach (var line in Expand(statement, [
+          $"{field} = new global::{this.TargetType(type)}();",
+          $"{container.Expression}.Add({field});",
+        ]))
+          yield return line;
+        yield break;
+      }
+    }
+
+    var result = (StatementSyntax)this.Visit(statement)!;
+    if (_initializing) {
+      var item = expression.Expression switch {
+        AssignmentExpressionSyntax a => a.Left.ToString(),
+        InvocationExpressionSyntax i => i.Expression.ToString(),
+        _ => expression.Expression.ToString(),
+      };
+      this.Record(statement, item, "Carried over to InitializeComponent.", MigrationOutcome.Mapped);
+    }
+    yield return result;
+  }
+
+  private string? Binding(InvocationExpressionSyntax invocation, ExpressionSyntax target) {
+    if (invocation.ArgumentList.Arguments is not [var to, var source, var from, ..]
+        || model.GetConstantValue(to.Expression).Value as string is not { } targetProperty
+        || model.GetConstantValue(from.Expression).Value as string is not { } path
+        || !CodeNames.IsValid(targetProperty) || !CodeNames.IsValid(path)
+        || model.GetTypeInfo(source.Expression).Type is not INamedTypeSymbol sourceType
+        || sourceType.GetMembers(path).OfType<IPropertySymbol>().FirstOrDefault() is not { GetMethod: not null } property
+        || !sourceType.AllInterfaces.Any(t => t.ToDisplayString() == "System.ComponentModel.INotifyPropertyChanged"))
+      return null;
+
+    var sourceName = DesignValue.LastIdentifier(source.Expression);
+    if (!CodeNames.IsValid(sourceName) || source.Expression is not (IdentifierNameSyntax or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax }))
+      return null;
+
+    var writes = property.SetMethod?.DeclaredAccessibility == Accessibility.Public && targetProperty is "Text" or "Checked" or "SelectedIndex" or "Value"
+      && !invocation.ArgumentList.Arguments.Any(a => a.Expression.ToString().EndsWith("DataSourceUpdateMode.Never", StringComparison.Ordinal));
+    var binding = new DesignBinding(target.ToString(), targetProperty, sourceName, path, writes ? BindingMode.TwoWay : BindingMode.OneWay,
+      sourceType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
+    _imports.Add(Components);
+    return binding.Render(_ => source.Expression.ToString(), target.ToString());
+  }
+
+  private static IEnumerable<StatementSyntax> Expand(StatementSyntax original, string[] replacements) {
+    var indent = original.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToFullString();
+    for (var i = 0; i < replacements.Length; i++)
+      yield return ParseStatement(replacements[i])
+        .WithLeadingTrivia(i == 0 ? original.GetLeadingTrivia() : TriviaList(Whitespace(indent)))
+        .WithTrailingTrivia(i == replacements.Length - 1 ? original.GetTrailingTrivia() : TriviaList(LineFeed));
+  }
+
+  private static IEnumerable<ExpressionSyntax>? Elements(ExpressionSyntax array) => array switch {
+    ArrayCreationExpressionSyntax { Initializer: { } initializer } => initializer.Expressions,
+    ImplicitArrayCreationExpressionSyntax a => a.Initializer.Expressions,
+    CollectionExpressionSyntax c when c.Elements.All(e => e is ExpressionElementSyntax) => c.Elements.Cast<ExpressionElementSyntax>().Select(e => e.Expression),
+    _ => null,
+  };
+
+  private static string? ColumnKind(string type) => type switch {
+    "DataGridViewTextBoxColumn" or "DataGridViewColumn" => "Text",
+    "DataGridViewCheckBoxColumn" => "Check",
+    "DataGridViewButtonColumn" => "Button",
+    "DataGridViewComboBoxColumn" => "ComboBox",
+    "DataGridViewLinkColumn" => "Link",
+    "DataGridViewImageColumn" => "MultiImage",
+    _ => null,
+  };
+}

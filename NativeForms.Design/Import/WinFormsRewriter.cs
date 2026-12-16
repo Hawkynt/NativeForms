@@ -1,0 +1,247 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
+
+namespace Hawkynt.NativeForms.Design;
+
+/// <summary>Source-symbol rewrites shared by designer files and hand-written C#. Trivia stays on the original nodes.</summary>
+internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationReport report, bool designer, bool userControl) : CSharpSyntaxRewriter {
+  private const string Forms = "System.Windows.Forms";
+  private const string Toolkit = "Hawkynt.NativeForms";
+  private const string Components = Toolkit + ".ComponentModel";
+  private static readonly WinFormsMapping Mapping = WinFormsMapping.Default;
+  private readonly HashSet<string> _imports = new(StringComparer.Ordinal);
+  private readonly Dictionary<string, string> _fields = new(StringComparer.Ordinal);
+  private bool _initializing;
+  private bool _dispose;
+  private bool _metroForm;
+
+  internal string Rewrite(CompilationUnitSyntax root) {
+    _metroForm = root.DescendantNodes().OfType<BaseTypeSyntax>().Any(b => b.Type.ToString() is "MetroForm" or "MetroFramework.Forms.MetroForm"
+      && (b.Type is QualifiedNameSyntax || root.Usings.Any(u => u.Name?.ToString() == "MetroFramework.Forms"))
+      && model.GetTypeInfo(b.Type).Type?.Locations.Any(l => l.IsInSource) != true);
+    if (designer) {
+      foreach (var field in root.DescendantNodes().OfType<FieldDeclarationSyntax>())
+        foreach (var variable in field.Declaration.Variables)
+          _fields[variable.Identifier.ValueText] = this.SourceType(field.Declaration.Type) ?? DesignValue.LastIdentifier(field.Declaration.Type);
+      _dispose = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(DisposeOverride);
+      _imports.Add(Toolkit);
+    }
+    var rewritten = (CompilationUnitSyntax)this.Visit(root)!;
+    foreach (var name in _imports.Order(StringComparer.Ordinal))
+      if (!rewritten.Usings.Any(u => u.Alias is null && u.Name?.ToString() == name)) {
+        var directive = UsingDirective(ParseName(name)).NormalizeWhitespace().WithTrailingTrivia(LineFeed);
+        if (rewritten.Usings.LastOrDefault() is { } previous && !previous.GetTrailingTrivia().Any(t => t.IsKind(SyntaxKind.EndOfLineTrivia)))
+          directive = directive.WithLeadingTrivia(LineFeed);
+        rewritten = rewritten.AddUsings(directive);
+      }
+
+    return rewritten.ToFullString();
+  }
+
+  private void Record(SyntaxNode node, string item, string reason, MigrationOutcome outcome = MigrationOutcome.Adjusted)
+    => report.Add(new(model.SyntaxTree.FilePath, node.GetLocation().GetLineSpan().StartLinePosition.Line + 1, item, outcome, reason) {
+      Original = outcome == MigrationOutcome.Mapped ? null : node.ToString(),
+    });
+
+  private static string Simple(string name) => name[(name.LastIndexOf('.') + 1)..];
+
+  // Do not turn a user-defined Button, Timer or Application into a toolkit type.
+  private string? SourceType(ExpressionSyntax syntax) {
+    var symbol = model.GetSymbolInfo(syntax).Symbol;
+    if (symbol is IAliasSymbol alias)
+      symbol = alias.Target;
+    if (symbol is INamedTypeSymbol { TypeKind: not TypeKind.Error } type)
+      return type.ToDisplayString();
+    if (symbol is not null && symbol.Kind != SymbolKind.ErrorType)
+      return null;
+
+    var written = syntax.ToString().Replace("global::", "", StringComparison.Ordinal);
+    if (written.StartsWith(Forms + ".", StringComparison.Ordinal) || written.StartsWith("System.Drawing.", StringComparison.Ordinal)
+        || written.StartsWith("System.ComponentModel.", StringComparison.Ordinal))
+      return written;
+    if (written.Contains('.') || syntax is not IdentifierNameSyntax)
+      return null;
+    if (syntax.Parent is MemberAccessExpressionSyntax access && access.Name == syntax || syntax.Parent is QualifiedNameSyntax or NameEqualsSyntax)
+      return null;
+    return Mapping.FindType(written)?.Source ?? Mapping.FindEnum(written)?.Source ?? (written switch {
+      "Bitmap" or "Image" or "Font" or "FontStyle" => "System.Drawing." + written,
+      "Application" or "MessageBox" or "MessageBoxButtons" or "MessageBoxIcon" or "MethodInvoker" or "Cursors" or "RowStyle" or "ColumnStyle" => Forms + "." + written,
+      _ when ColumnKind(written) is not null => Forms + "." + written,
+      _ => null,
+    });
+  }
+
+  private string? TargetType(string? type) {
+    if (type is null)
+      return null;
+
+    if (type.StartsWith(Forms + ".", StringComparison.Ordinal)) {
+      var name = Simple(type);
+      if (ColumnKind(name) is not null)
+        return Toolkit + ".DataGridViewColumn";
+      if (name == "MethodInvoker")
+        return "System.Action";
+      if (name == "UserControl")
+        return Toolkit + ".UserControl";
+      if (name is "FormClosedEventArgs" or "LinkLabelLinkClickedEventArgs" or "SplitterEventArgs" or "ToolStripDropDownClosedEventArgs")
+        return "System.EventArgs";
+      if (Mapping.FindEnum(type) is { } mappedEnum)
+        return mappedEnum.Target;
+      return Toolkit + "." + (Mapping.FindType(type)?.Target ?? name);
+    }
+
+    return type switch {
+      "System.Drawing.Font" or "System.Drawing.FontStyle" or "System.Drawing.ContentAlignment" => Toolkit + ".Drawing." + Simple(type),
+      "System.Drawing.Image" or "System.Drawing.Bitmap" or "System.Drawing.Icon" => Toolkit + ".Drawing.IImage",
+      "System.ComponentModel.IContainer" or "System.ComponentModel.Container" when designer => Components + "." + Simple(type),
+      _ => null,
+    };
+  }
+
+  public override SyntaxNode? VisitUsingDirective(UsingDirectiveSyntax node) {
+    if (_metroForm && node.Name?.ToString() == "MetroFramework.Forms")
+      return node.WithName(ParseName(Toolkit).WithTriviaFrom(node.Name));
+    if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == Forms) {
+      this.Record(node, Forms, "Import the NativeForms namespace.");
+      return node.WithName(ParseName(Toolkit).WithTriviaFrom(node.Name));
+    }
+    return base.VisitUsingDirective(node);
+  }
+
+  public override SyntaxNode? VisitQualifiedName(QualifiedNameSyntax node) {
+    if (this.CustomColumn(node) is not null)
+      return ParseName("global::" + Toolkit + ".DataGridViewColumn").WithTriviaFrom(node);
+    if (this.TargetType(this.SourceType(node)) is { } target)
+      return ParseName("global::" + target).WithTriviaFrom(node);
+    return base.VisitQualifiedName(node);
+  }
+
+  public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node) {
+    if (node.Parent is QualifiedNameSyntax or AliasQualifiedNameSyntax or NameEqualsSyntax or NameColonSyntax
+        || node.Parent is MemberAccessExpressionSyntax m && m.Name == node)
+      return node;
+    var type = this.SourceType(node);
+    if (type?.StartsWith("System.Drawing.", StringComparison.Ordinal) == true && Simple(type) is "Size" or "Point" or "SizeF" or "PointF" or "Rectangle" or "RectangleF" or "Color" or "SystemColors")
+      _imports.Add("System.Drawing");
+    if (this.CustomColumn(node) is not null)
+      return ParseName("global::" + Toolkit + ".DataGridViewColumn").WithTriviaFrom(node);
+    if (this.TargetType(type) is not { } target)
+      return node;
+
+    // Unqualified names which are unchanged stay readable and round-trip in the designer.
+    if (target == Toolkit + "." + node.Identifier.ValueText && node.Identifier.ValueText is not "Timer" and not "ApplicationConfiguration") {
+      _imports.Add(Toolkit);
+      return node;
+    }
+    return ParseName("global::" + target).WithTriviaFrom(node);
+  }
+
+  public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) {
+    var name = node.Name.Identifier.ValueText;
+    var type = this.SourceType(node.Expression);
+    if (type is not null && Mapping.FindEnum(type) is { } mapped && mapped.Map(name) is { } member) {
+      if (member != name || Simple(mapped.Target) != Simple(type))
+        this.Record(node, node.ToString(), $"Use {mapped.Target}.{member}.");
+      return ParseExpression("global::" + mapped.Target + "." + member).WithTriviaFrom(node);
+    }
+
+    if (type == Forms + ".Cursors") {
+      var cursor = name switch { "WaitCursor" => "Wait", "Default" => "Arrow", _ => name };
+      return ParseExpression("global::" + Toolkit + ".Cursors." + cursor).WithTriviaFrom(node);
+    }
+
+    if (this.TargetType(this.SourceType(node)) is { } target)
+      return ParseExpression("global::" + target).WithTriviaFrom(node);
+
+    if (model.GetSymbolInfo(node).Symbol is { ContainingType: { } owner } symbol && !symbol.IsStatic) {
+      var source = owner.ToDisplayString();
+      if (source == Forms + ".DataGridView" && name == "ColumnCount" && (node.Parent is not AssignmentExpressionSyntax assignment || assignment.Left != node)) {
+        this.Record(node, name, "Use the column collection count.");
+        return ParseExpression($"{this.Visit(node.Expression)}.Columns.Count").WithTriviaFrom(node);
+      }
+      if (source == Forms + ".DataGridView" && name is "RowHeadersVisible" or "ColumnHeadersVisible" or "ColumnHeadersHeight" or "RowHeadersWidth") {
+        var replacement = name switch {
+          "RowHeadersVisible" => "ShowRowHeaders", "ColumnHeadersVisible" => "ShowColumnHeaders",
+          "ColumnHeadersHeight" => "ColumnHeaderHeight", _ => "RowHeaderWidth",
+        };
+        this.Record(node, name, $"Renamed to {replacement}.");
+        return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName(replacement).WithTriviaFrom(node.Name));
+      }
+      var map = symbol is IEventSymbol ? Mapping.FindEvent(source, name) : Mapping.FindProperty(source, name);
+      if (map is { Kind: WinFormsMemberKind.Rename, Target: { } renamed }) {
+        this.Record(node, name, $"Renamed to {renamed}.");
+        return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName(renamed).WithTriviaFrom(node.Name));
+      }
+    }
+    return base.VisitMemberAccessExpression(node);
+  }
+
+  public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {
+    var source = this.SourceType(node.Type);
+    var result = (ObjectCreationExpressionSyntax)base.VisitObjectCreationExpression(node)!;
+    if (this.GridKind(node.Type) is { } kind && node.ArgumentList?.Arguments.Count is null or 0) {
+      this.Record(node, node.Type.ToString(), $"Use a {kind} column. Set its selector to read the bound model.");
+      var init = result.Initializer ?? InitializerExpression(SyntaxKind.ObjectInitializerExpression);
+      var member = ParseExpression($"Kind = global::{Toolkit}.DataGridViewColumnKind.{kind}");
+      return result.WithArgumentList(ParseArgumentList("(\"\", static _ => null)"))
+        .WithInitializer(init.WithExpressions(init.Expressions.Insert(0, member))).WithTriviaFrom(node);
+    }
+    if (source == "System.Drawing.Font" && result.ArgumentList is { Arguments.Count: > 3 } font) {
+      this.Record(node, "Font", "Keep family, point size and style. Check the original graphics unit and character set.");
+      return result.WithArgumentList(font.WithArguments(SeparatedList(font.Arguments.Take(3))));
+    }
+    return result;
+  }
+
+  public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node) {
+    var visited = (AssignmentExpressionSyntax)base.VisitAssignmentExpression(node)!;
+    if (node.IsKind(SyntaxKind.AddAssignmentExpression)
+        && node.Right is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var method] } handler
+        && (model.GetTypeInfo(handler).Type?.TypeKind == TypeKind.Delegate || designer && handler.Type.ToString().EndsWith("EventHandler", StringComparison.Ordinal)))
+      return visited.WithRight(((ExpressionSyntax)this.Visit(method.Expression)!).WithTriviaFrom(node.Right));
+
+    if (node.IsKind(SyntaxKind.SimpleAssignmentExpression) && node.Left is MemberAccessExpressionSyntax access
+        && access.Name.Identifier.ValueText == "Url" && this.Owner(access.Expression) == "WebBrowser"
+        && model.GetTypeInfo(node.Right).Type?.ToDisplayString() == "System.Uri")
+      return visited.WithRight(ParseExpression($"({visited.Right})?.ToString()").WithTriviaFrom(node.Right));
+    return visited;
+  }
+
+  private string? Owner(ExpressionSyntax expression) {
+    if (model.GetTypeInfo(expression).Type is INamedTypeSymbol { TypeKind: not TypeKind.Error } type)
+      return type.ContainingNamespace.ToDisplayString() == Forms ? type.Name : null;
+    return _fields.TryGetValue(DesignValue.LastIdentifier(expression), out var field) ? Simple(field) : null;
+  }
+
+  public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) {
+    var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
+    var method = DesignValue.LastIdentifier(node.Expression);
+    if (method is "Invoke" or "BeginInvoke" && node.ArgumentList.Arguments is [var arg]
+        && arg.Expression is ObjectCreationExpressionSyntax wrapper && this.SourceType(wrapper.Type) == Forms + ".MethodInvoker"
+        && visited.ArgumentList.Arguments[0].Expression is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var inner] }) {
+      this.Record(node, method, "Pass the callback directly to the NativeForms Action overload.");
+      return visited.WithArgumentList(ArgumentList(SingletonSeparatedList(inner)));
+    }
+    if (node.Expression is not MemberAccessExpressionSyntax call || visited.Expression is not MemberAccessExpressionSyntax next)
+      return visited;
+
+    if (method is "GetColumn" or "GetRow" && this.Owner(call.Expression) == "TableLayoutPanel") {
+      this.Record(node, method, "Read the corresponding coordinate of GetCellPosition.");
+      return ParseExpression($"{next.Expression}.GetCellPosition{visited.ArgumentList}.{method[3..]}").WithTriviaFrom(node);
+    }
+    if (method == "GetControlFromPosition" && this.Owner(call.Expression) == "TableLayoutPanel"
+        && visited.ArgumentList.Arguments is [var x, var y]) {
+      this.Record(node, method, "Look up the child at the explicit cell coordinates. Check auto-positioned and spanning cells.");
+      return ParseExpression($"global::System.Linq.Enumerable.FirstOrDefault({next.Expression}.Controls, __child => {next.Expression}.GetCellPosition(__child) == new global::{Toolkit}.TableLayoutPanelCellPosition({x}, {y}))").WithTriviaFrom(node);
+    }
+    if (call.Expression is MemberAccessExpressionSyntax collection && this.Owner(collection.Expression) is { } owner
+        && Mapping.FindMethod(owner, collection.Name.Identifier.ValueText + "." + method) is { Kind: WinFormsMemberKind.Rename, Target: { } target }
+        && target == "TabPages.Add") {
+      this.Record(node, node.ToString(), "Register the page with TabPages.");
+      return visited.WithExpression(ParseExpression($"{collection.Expression}.{target}").WithTriviaFrom(node.Expression));
+    }
+    return visited;
+  }
+}

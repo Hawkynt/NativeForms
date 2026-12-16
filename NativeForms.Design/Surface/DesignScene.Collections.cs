@@ -1,0 +1,167 @@
+using System.Globalization;
+using Hawkynt.NativeForms.ComponentModel;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Hawkynt.NativeForms.Design;
+
+public sealed partial class DesignScene {
+  private readonly HashSet<DesignComponent> _items = [];
+  private readonly HashSet<DesignComponent> _building = [];
+
+  // Use only known collection operations and literals. Never run constructors or expressions from the project.
+  private void Populate(Control control, DesignComponent component, DesignerCatalog catalog, bool own) {
+    _building.Add(component);
+    var operations = component.Operations.ToList();
+    Dictionary<string, Control>? cells = control is TableLayoutPanel ? [] : null;
+    control.SuspendLayout();
+    try {
+      foreach (var statement in operations) {
+        if (statement.Kind is DesignStatementKind.ItemsAdd or DesignStatementKind.ItemsAddRange) {
+          foreach (var argument in statement.Arguments)
+            this.AddItem(control, component.Document, statement.Member!, argument);
+          continue;
+        }
+
+        if (statement.Kind is not (DesignStatementKind.ControlsAdd or DesignStatementKind.ControlsAddRange))
+          continue;
+        foreach (var name in statement.Arguments) {
+          if (component.Document.FindComponent(name) is not { } child || _building.Contains(child) || _building.Count >= 128)
+            continue;
+          var view = this.BuildControl(child, catalog, own);
+          cells?[name] = view;
+          switch (control) {
+            case TabControl tabs when view is TabPage page:
+              tabs.TabPages.Add(page);
+              break;
+            case SplitContainer split when statement.Member == "Panel1.Controls":
+              split.Panel1.Controls.Add(view);
+              break;
+            case SplitContainer split when statement.Member == "Panel2.Controls":
+              split.Panel2.Controls.Add(view);
+              break;
+            case TableLayoutPanel table when statement.Cell is { } cell:
+              table.Controls.Add(view, cell.Column, cell.Row);
+              break;
+            default:
+              control.Controls.Add(view);
+              break;
+          }
+        }
+      }
+
+      if (control is TableLayoutPanel layout)
+        foreach (var op in operations)
+          if (op.Kind == DesignStatementKind.Layout && op.Member is "SetColumnSpan" or "SetRowSpan"
+              && op.Arguments is [var name, var size] && int.TryParse(size, NumberStyles.Integer, CultureInfo.InvariantCulture, out var span)
+              && cells!.TryGetValue(name, out var child)) {
+            if (op.Member == "SetColumnSpan")
+              layout.SetColumnSpan(child, span);
+            else
+              layout.SetRowSpan(child, span);
+          }
+    } finally {
+      control.ResumeLayout(true);
+      _building.Remove(component);
+    }
+  }
+
+  private void AddItem(Control control, DesignDocument document, string path, string code) {
+    if (path == "Items" && control is ComboBox or ListBox && SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax literal) {
+      if (control is ComboBox combo)
+        combo.Items.Add(literal.Token.Value);
+      else
+        ((ListBox)control).Items.Add(literal.Token.Value);
+      return;
+    }
+    if (control is TableLayoutPanel table && path is "ColumnStyles" or "RowStyles") {
+      ApplyStyle(table, path, code);
+      return;
+    }
+    if (DesignDocument.ReferencedName(code) is not { } name || document.FindComponent(name) is not { } component)
+      return;
+    if (control is DataGridView grid && path == "Columns") {
+      var column = new DataGridViewColumn("", static _ => null);
+      foreach (var p in component.Properties)
+        switch (p.Name) {
+          case "HeaderText" when TryConvert<string>(p.Value, out var text): column.HeaderText = text; break;
+          case "Kind" when TryConvert<DataGridViewColumnKind>(p.Value, out var kind): column.Kind = kind; break;
+          case "Width" when TryConvert<int>(p.Value, out var width) && width > 0: column.Width = width; break;
+          case "ReadOnly" when TryConvert<bool>(p.Value, out var locked): column.ReadOnly = locked; break;
+          case "Frozen" when TryConvert<bool>(p.Value, out var frozen): column.Frozen = frozen; break;
+          case "WrapText" when TryConvert<bool>(p.Value, out var wrap): column.WrapText = wrap; break;
+          case "AutoSizeMode" when TryConvert<DataGridViewAutoSizeColumnMode>(p.Value, out var mode): column.AutoSizeMode = mode; break;
+        }
+      grid.Columns.Add(column);
+      _items.Add(component);
+      return;
+    }
+
+    var collection = control switch {
+      MenuStrip menu => menu.Items,
+      ToolStrip tools => tools.Items,
+      StatusStrip status => status.Items,
+      _ => null,
+    };
+    if (path == "Items" && collection is not null)
+      this.AddStripItem(collection, component);
+  }
+
+  private void AddStripItem(ToolStripItemCollection items, DesignComponent component) {
+    if (_building.Contains(component) || _building.Count >= 128)
+      return;
+    ToolStripItem? item = component.TypeName.Split('.')[^1] switch {
+      nameof(ToolStripMenuItem) => new ToolStripMenuItem(),
+      nameof(ToolStripButton) => new ToolStripButton(),
+      nameof(ToolStripDropDownButton) => new ToolStripDropDownButton(),
+      nameof(ToolStripSplitButton) => new ToolStripSplitButton(),
+      nameof(ToolStripSeparator) => new ToolStripSeparator(),
+      nameof(ToolStripStatusLabel) => new ToolStripStatusLabel(),
+      nameof(ToolStripProgressBarItem) => new ToolStripProgressBarItem(),
+      _ => null,
+    };
+    if (item is null)
+      return;
+    _items.Add(component);
+    _building.Add(component);
+    if (ConstructorText(component) is { } caption)
+      item.Text = caption;
+    foreach (var p in component.Properties)
+      switch (p.Name) {
+        case "Text" when TryConvert<string>(p.Value, out var text): item.Text = text; break;
+        case "Enabled" when TryConvert<bool>(p.Value, out var enabled): item.Enabled = enabled; break;
+        case "ToolTipText" when TryConvert<string>(p.Value, out var tip): item.ToolTipText = tip; break;
+        case "Checked" when item is ToolStripMenuItem menu && TryConvert<bool>(p.Value, out var check): menu.Checked = check; break;
+        case "Checked" when item is ToolStripButton button && TryConvert<bool>(p.Value, out var check): button.Checked = check; break;
+        case "Spring" when item is ToolStripStatusLabel label && TryConvert<bool>(p.Value, out var spring): label.Spring = spring; break;
+      }
+    if (item is ToolStripDropDownItem parent)
+      foreach (var op in component.Operations)
+        if (op.Member == "DropDownItems" && op.Kind is DesignStatementKind.ItemsAdd or DesignStatementKind.ItemsAddRange)
+          foreach (var code in op.Arguments)
+            if (DesignDocument.ReferencedName(code) is { } name && component.Document.FindComponent(name) is { } child)
+              this.AddStripItem(parent.DropDownItems, child);
+    items.Add(item);
+    _building.Remove(component);
+  }
+
+  private static string? ConstructorText(DesignComponent component)
+    => component.CreationArguments is { Length: > 0 } code && SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax { Token.Value: string text } ? text : null;
+
+  private static void ApplyStyle(TableLayoutPanel table, string path, string code) {
+    if (SyntaxFactory.ParseExpression(code) is not ObjectCreationExpressionSyntax { ArgumentList.Arguments: var args } creation
+        || args.Count > 2 || DesignValue.LastIdentifier(creation.Type) != (path == "ColumnStyles" ? "ColumnStyle" : "RowStyle"))
+      return;
+    var kind = SizeType.AutoSize;
+    var size = 0f;
+    var scope = new ValueScope(static _ => false, ToolkitCatalog.IsEnumType);
+    if (args.Count > 0 && (DesignValue.Classify(args[0].Expression, scope) is not { } type || !TryConvert(type, out kind)))
+      return;
+    if (args.Count == 2 && (DesignValue.Classify(args[1].Expression, scope) is not { } amount || !TryConvert(amount, out size) || !float.IsFinite(size) || size < 0))
+      return;
+    if (path == "ColumnStyles")
+      table.ColumnStyles.Add(new(kind, size));
+    else
+      table.RowStyles.Add(new(kind, size));
+  }
+}
