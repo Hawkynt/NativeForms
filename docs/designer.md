@@ -1742,6 +1742,19 @@ can flag references supplied by sibling projects, restored packages or source ge
 the converted solution to verify those references. Unsupported WinForms-only operations and
 extension classes stay under `#if WINFORMS_ORIGINAL` with their location in the report.
 
+### Imported settings
+
+The importer reads the active defaults from `Settings.settings` and `app.config`. Configuration
+values override declared defaults. It keeps an original `Settings.Designer.cs` alongside the new
+`Settings.NativeForms.cs` and removes the old file from compilation. Calls such as
+`Properties.Settings.Default.LastPath`, `Save()`, `Reload()` and `Reset()` keep their names.
+
+The generated class persists user values as invariant strings in a JSON file in the user's
+application data folder, under the settings namespace. Application values are read-only.
+Missing or corrupt files use the project defaults. Existing user profiles are left in place.
+Review custom types, providers and configuration keys that cannot be used as property names in
+the migration report. Code that accesses the Windows registry directly remains platform-specific.
+
 ### Opening nested forms
 
 The design surface replays `TabPages`, both panels of a `SplitContainer`, table cell coordinates,
