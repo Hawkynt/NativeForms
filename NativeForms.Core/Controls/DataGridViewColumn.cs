@@ -214,8 +214,8 @@ public sealed class DataGridViewColumn {
   /// <summary>
   /// Whether a text cell without an icon breaks its text into lines at word boundaries and at its own
   /// line breaks, instead of one line ending in an ellipsis. The lines start at the cell's top; the
-  /// last line that fits ends in an ellipsis when more text follows. The row height is not changed:
-  /// give tall rows with <see cref="DataGridView.RowHeightSelector"/>. Defaults to <see langword="false"/>.
+  /// last line that fits ends in an ellipsis when more text follows. To grow rows automatically
+  /// set <see cref="DataGridView.AutoSizeRowsMode"/>. Defaults to <see langword="false"/>.
   /// </summary>
   public bool WrapText { get; set; }
 

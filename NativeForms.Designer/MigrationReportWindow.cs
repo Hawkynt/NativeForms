@@ -89,6 +89,7 @@ internal sealed class MigrationReportWindow : Form {
       ReadOnly = true,
       ShowRowHeaders = false,
       RowHeight = 24,
+      AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
       AllowUserToResizeColumns = true,
     };
     this.Grid.Columns.Add(new DataGridViewColumn("File", static o => ((MigrationItem)o!).File) { Width = 200, SortMode = DataGridViewColumnSortMode.Automatic });
