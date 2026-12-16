@@ -2699,4 +2699,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] WinForms C# conversion (#238, #239). Read designer files and code-behind as a project, keep
       layout and scaling, wire events and components, map grid columns, bind typed source properties
       and register the backends at startup. Check the result with Roslyn and report unsupported APIs.
-- [ ] Convert localized resources, image streams and settings (#240).
+- [x] Generate typed settings from Settings.settings and app.config, including defaults, application
+      and user scope, JSON save and reload, and a report for custom providers (#240).
+- [x] Convert WinForms resource managers, localized forms, application accessors, bitmap and icon
+      bytes and ImageList streams into typed resources (#238, #240). Verify a real WinForms stream,
+      alpha masks, named PNGs, generated C#, neutral and translated captions, and damaged resources.

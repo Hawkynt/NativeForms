@@ -114,15 +114,23 @@ internal sealed partial class ProjectConversion {
     if (sources.Count == 0)
       return;
 
-    var result = WinFormsConverter.Convert(sources, report: _report, cancellationToken: token);
+    var prepared = this.RewriteResources(sources, token);
+    var result = WinFormsConverter.Convert(prepared, report: _report, cancellationToken: token);
     if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
         && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))
       foreach (var package in _items.Elements("PackageReference").Concat(_xml.Descendants("PackageReference"))
                    .Where(p => Include(p) is "MetroFramework" or "MetroFramework.RunTime" or "MetroFramework.Design" or "MetroFramework.Fonts").ToList())
         this.Remove(package, "MetroForm replaced by NativeForms Form.");
     forms.AddRange(result.Forms);
-    foreach (var (file, text) in result.Files)
+    foreach (var (file, converted) in result.Files) {
+      var text = converted;
+      if (_formResources.TryGetValue(file, out var resources) && resources.Localizable) {
+        var doc = DesignDocument.Parse(converted);
+        if (!doc.HasErrors && doc.SetAppliesCultureResources(true))
+          text = doc.Write();
+      }
       if (sources.GetValueOrDefault(file) != text)
         File.WriteAllText(Path.Combine(_root, file), text, encodings.GetValueOrDefault(file, new UTF8Encoding(false)));
+    }
   }
 }

@@ -15,6 +15,8 @@
   <ItemGroup>
     <!-- The SDK's solution readers, for both .sln and .slnx. Tool side only. -->
     <PackageReference Include="Microsoft.VisualStudio.SolutionPersistence" Version="1.0.52" />
+    <!-- Inspect known records in legacy .resx files without instantiating the serialized types. -->
+    <PackageReference Include="System.Formats.Nrbf" Version="10.0.16" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
     <!-- The language services of the code view (CodeIntel/): the workspace, its MSBuild loader and the
          C# features (completion, classification, code fixes and refactorings). Roslyn's MEF host

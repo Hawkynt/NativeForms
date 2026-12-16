@@ -85,8 +85,11 @@ internal sealed partial class ProjectConversion {
 
     this.ConvertPackages();
     this.ConvertItems(legacy, files);
-    if (winForms)
+    files = this.ConvertSettings(files);
+    if (winForms) {
+      files = this.ConvertResources(files, token);
       this.ConvertWinForms(files, forms, token);
+    }
     if (usesToolkit) {
       // The four packages are released independently. Pin a matching, published set.
       this.AddPackage("Hawkynt.NativeForms", "1.0.0.336");
@@ -102,6 +105,40 @@ internal sealed partial class ProjectConversion {
     if (_items.HasElements)
       _xml.Add(_items);
     _xml.Save(_path);
+  }
+
+  private bool ExplicitSources => _properties.Elements("EnableDefaultCompileItems").Concat(_xml.Descendants("EnableDefaultCompileItems"))
+    .Any(e => e.Value.Equals("false", StringComparison.OrdinalIgnoreCase))
+    || _xml.Descendants("EnableDefaultItems").Any(e => e.Value.Equals("false", StringComparison.OrdinalIgnoreCase));
+
+  private void WriteSource(string path, string code) {
+    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+    using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write))
+    using (var writer = new StreamWriter(stream))
+      writer.Write(code);
+    if (this.ExplicitSources)
+      _items.Add(new XElement("Compile", new XAttribute("Include", Path.GetRelativePath(_folder, path))));
+  }
+
+  private void ExcludeSource(string path) {
+    var file = Path.GetRelativePath(_folder, path);
+    _items.Add(new XElement("Compile", new XAttribute("Remove", file)));
+    this.Change(_xml, file, "Kept as original source outside compilation.");
+  }
+
+  private string RootNamespace {
+    get {
+      var value = _xml.Descendants("RootNamespace").FirstOrDefault()?.Value;
+      if (!string.IsNullOrEmpty(value) && value.Split('.').All(CodeNames.IsValid))
+        return value;
+      var name = Path.GetFileNameWithoutExtension(_project);
+      return string.Join('.', name.Split('.').Select(Identifier));
+    }
+  }
+
+  private static string Identifier(string name) {
+    var safe = new string(name.Select(c => Microsoft.CodeAnalysis.CSharp.SyntaxFacts.IsIdentifierPartCharacter(c) ? c : '_').ToArray());
+    return CodeNames.IsValid(safe) ? safe : "_" + safe;
   }
 
   private IEnumerable<string> Files(string folder, CancellationToken token) {
