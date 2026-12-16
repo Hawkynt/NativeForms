@@ -413,7 +413,8 @@ strategy (may differ per platform; note exceptions inline).
       + owner-drawn adoption), `Padding` (+`DisplayRectangle`), `Margin`, `Anchor`, `Dock`
       (flag-packed, zero-cost defaults)
 - [~] Layout engine: anchoring (per-edge deltas against the container's display rectangle),
-      docking (Controls-order edge claiming + Fill remainder), `Suspend`/`ResumeLayout`,
+      docking (Controls-order edge claiming + Fill remainder, hidden docks release their space
+      until shown again, #356), `Suspend`/`ResumeLayout`,
       free adoption by every plain container, TLP in-cell Dock/Anchor done; generalized
       `AutoSize` and flow-row cross-axis anchoring pending
 
@@ -520,7 +521,8 @@ strategy (may differ per platform; note exceptions inline).
       `Controls.Add(control, column, row)` via `TableLayoutControlCollection`) done;
       grid auto-grow and invisible-child skip pending
 - [x] `Panel.AutoScroll` — themed scrollbars (shared `ScrollBarRenderer`), wheel + thumb drag,
-      children scrolled via the logical→peer bounds mapping seam (`AutoScrollPosition`)
+      children scrolled via the logical→peer bounds mapping seam (`AutoScrollPosition`). Hiding
+      overflow releases the scrollbars and clamps the offset and child peer bounds (#356)
 
 ### 7.3 Buttons & simple inputs
 - [~] `Button` (native, with an owner-drawn half — §12) — click, text *(done: click/text/bounds/enable/visible)*

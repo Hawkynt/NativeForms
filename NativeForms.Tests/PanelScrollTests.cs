@@ -27,6 +27,29 @@ internal sealed class PanelScrollTests {
   }
 
   [Test]
+  public void Hiding_the_only_overflow_reclaims_the_scrollbars_and_restores_the_peer_viewport() {
+    var panel = new Panel { Size = new(100, 100), AutoScroll = true };
+    var button = new Button { Bounds = new(5, 5, 90, 20) };
+    var overflow = new Panel { Bounds = new(0, 150, 40, 30) };
+    panel.Controls.AddRange(button, overflow);
+    var canvas = Realize(panel, out var backend);
+    var peer = backend.Created.OfType<HeadlessButtonPeer>().Single();
+    canvas.RaiseMouseWheel(-120);
+    Assert.That(panel.AutoScrollPosition.Y, Is.Negative);
+
+    overflow.Visible = false;
+    Assert.Multiple(() => {
+      Assert.That(panel.AutoScrollPosition, Is.EqualTo(Point.Empty));
+      Assert.That(panel.DisplayRectangle, Is.EqualTo(new Rectangle(0, 0, 100, 100)));
+      Assert.That(peer.Bounds, Is.EqualTo(button.Bounds));
+      Assert.That(canvas.RaisePaint().Operations.Exists(o => o.StartsWith(_TrackFill)), Is.False);
+    });
+
+    overflow.Visible = true;
+    Assert.That(peer.Bounds.Width, Is.EqualTo(100 - _ScrollBarSize - button.Left));
+  }
+
+  [Test]
   public void No_scrollbars_paint_while_content_fits() {
     var panel = new Panel { Bounds = new(0, 0, 100, 100), AutoScroll = true };
     panel.Controls.Add(new Button { Bounds = new(10, 10, 60, 30) });

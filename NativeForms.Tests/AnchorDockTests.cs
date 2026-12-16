@@ -359,6 +359,40 @@ internal sealed class AnchorDockTests {
   }
 
   [Test]
+  public void Hidden_docks_release_their_edge_and_reclaim_it_when_shown() {
+    var panel = MakeContainer();
+    var fill = new Panel { Dock = DockStyle.Fill };
+    var top = new Panel { Height = 20, Dock = DockStyle.Top, Visible = false };
+    var left = new Panel { Width = 30, Dock = DockStyle.Left };
+    panel.Controls.AddRange(fill, top, left);
+    Assert.That(fill.Bounds, Is.EqualTo(new Rectangle(30, 0, 170, 100)));
+
+    top.Visible = true;
+    Assert.That(fill.Bounds, Is.EqualTo(new Rectangle(30, 20, 170, 80)));
+    panel.SuspendLayout();
+    left.Visible = false;
+    Assert.That(fill.Bounds, Is.EqualTo(new Rectangle(30, 20, 170, 80)));
+    panel.ResumeLayout();
+    Assert.That(top.Bounds, Is.EqualTo(new Rectangle(0, 0, 200, 20)));
+    Assert.That(fill.Bounds, Is.EqualTo(new Rectangle(0, 20, 200, 80)));
+  }
+
+  [Test]
+  public void A_hidden_parent_still_lays_out_its_locally_visible_children() {
+    var panel = MakeContainer();
+    panel.Visible = false;
+    var fill = new Panel { Dock = DockStyle.Fill };
+    var other = new Panel { Dock = DockStyle.Fill, Visible = false, Bounds = new(7, 8, 9, 10) };
+    var bottom = new Panel { Height = 15, Dock = DockStyle.Bottom };
+    panel.Controls.AddRange(fill, other, bottom);
+    panel.Size = new(240, 150);
+    Assert.That(fill.Bounds, Is.EqualTo(new Rectangle(0, 0, 240, 135)));
+    Assert.That(other.Bounds, Is.EqualTo(new Rectangle(7, 8, 9, 10)));
+    other.Visible = true;
+    Assert.That(other.Bounds, Is.EqualTo(fill.Bounds));
+  }
+
+  [Test]
   public void Removing_a_docked_child_reflows_the_remaining_ones() {
     var panel = MakeContainer(200, 100);
     var top = MakeChild(0, 0, 10, 20);

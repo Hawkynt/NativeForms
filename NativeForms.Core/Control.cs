@@ -233,6 +233,7 @@ public abstract class Control {
         return;
 
       _visible = value;
+      this.Parent?.OnChildVisibilityChanged(this);
 
       // The whole subtree, not just this peer: a container between here and a descendant may
       // veto that descendant's visibility (a collapsed Expander), and showing an ancestor has
@@ -1884,6 +1885,12 @@ public abstract class Control {
   /// </summary>
   private protected virtual void OnChildLayoutChanged(Control child) => this.PerformLayout();
 
+  /// <summary>A docked child releases or reclaims its edge when its own visibility changes.</summary>
+  private protected virtual void OnChildVisibilityChanged(Control child) {
+    if (child.Dock != DockStyle.None)
+      this.PerformLayout();
+  }
+
   /// <summary>
   /// Suspends the layout engine on this container until a matching <see cref="ResumeLayout()"/>,
   /// so bulk changes (adding many children, resizing several of them) coalesce into one pass.
@@ -1964,6 +1971,11 @@ public abstract class Control {
     var fills = false;
     for (var i = count - 1; i >= 0; --i) {
       var child = children[i];
+      // A hidden dock gives up its edge. A hidden ancestor (e.g. another tab)
+      // must still lay out its children ready for when it comes into view.
+      if (!child.IsVisibleLocal)
+        continue;
+
       var size = child.Bounds.Size;
       switch (child.Dock) {
         case DockStyle.Top:
@@ -1996,7 +2008,7 @@ public abstract class Control {
     if (fills)
       for (var i = 0; i < count; ++i) {
         var child = children[i];
-        if (child.Dock == DockStyle.Fill)
+        if (child.Dock == DockStyle.Fill && child.IsVisibleLocal)
           child.Bounds = remaining;
       }
 
