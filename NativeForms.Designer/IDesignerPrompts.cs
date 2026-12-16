@@ -122,8 +122,8 @@ internal sealed class DialogPrompts : IDesignerPrompts {
   /// <inheritdoc/>
   public string? AskOpenFile() {
     var dialog = new OpenFileDialog {
-      Title = "Open a form, resource file or theme",
-      Filter = "C# forms (*.cs)|*.cs|Resource files (*.resx)|*.resx|Themes (*.nftheme)|*.nftheme|All files (*.*)|*.*",
+      Title = "Open a form, project, view, resource file or theme",
+      Filter = "Forms, projects and views|*.cs;*.csproj;*.sln;*.slnx;*.xaml;*.aspx;*.ascx|Resource files (*.resx)|*.resx|Themes (*.nftheme)|*.nftheme|All files (*.*)|*.*",
     };
     return dialog.ShowDialog() == DialogResult.OK ? dialog.FileName : null;
   }

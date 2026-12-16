@@ -267,6 +267,8 @@ internal sealed partial class DesignerWindow : Form {
   /// <returns>Whether it opened; a failure is shown to the user.</returns>
   public bool Open(string file, string? project = null) {
     ArgumentNullException.ThrowIfNull(file);
+    if (ImportWizard.Accepts(file))
+      return this.ImportProject(file);
     if (file.EndsWith(".resx", StringComparison.OrdinalIgnoreCase))
       return this.OpenResources(file);
 

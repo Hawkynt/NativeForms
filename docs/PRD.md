@@ -2709,3 +2709,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       and leave an already converted project untouched. Cover the CLI and wizard with headless tests.
 - [ ] Check the import wizard, report navigation and first form interactively on each backend
       (GTK 3 checked, Windows and macOS pending).
+
+### 17.14 XAML and WebForms import
+
+- [x] Import WPF, WinUI and MAUI XAML and WebForms ASPX and ASCX through File > Open,
+      the import wizard and the CLI. Accept a standalone view, a project or a solution.
+- [x] Generate editable form and user control pairs, grid tracks and spans, flow layouts,
+      common input controls, list items, names and simple handlers. Keep the original markup,
+      sources and project. Report expressions, unsupported elements and incompatible members.
+- [x] Build converted Microsoft examples and exercise designer open, render, edit and save
+      under GTK. Verify calculator input, alignment, paragraph wrapping and page navigation.
+- [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
+      beyond the current control mappings. Check the converted examples on Windows and macOS.
