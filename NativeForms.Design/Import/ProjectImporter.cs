@@ -11,6 +11,9 @@ public sealed record ProjectImportOptions {
   /// <summary>Apply the staged conversion to the originals after making a separate backup.</summary>
   public bool InPlace { get; init; }
 
+  /// <summary>A file the caller will write after building. Refuse collisions before publishing a conversion.</summary>
+  public string? ReservedReportPath { get; init; }
+
   /// <summary>Receives the names of the files being processed.</summary>
   public IProgress<string>? Progress { get; init; }
 }
@@ -81,6 +84,11 @@ public static class ProjectImporter {
       }
 
       cancellationToken.ThrowIfCancellationRequested();
+      if (options.ReservedReportPath is { } reserved) {
+        var path = Path.GetFullPath(reserved);
+        if (Path.Exists(path) || Within(output, path) && Path.Exists(Path.Combine(stage, Path.GetRelativePath(output, path))))
+          throw new IOException($"Choose a new report file. '{path}' is already in use.");
+      }
       if (options.InPlace) {
         var backup = root + ".backup-" + Guid.NewGuid().ToString("N")[..12];
         Directory.Move(original, backup);

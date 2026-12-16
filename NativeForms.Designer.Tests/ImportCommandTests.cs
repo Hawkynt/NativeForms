@@ -1,0 +1,199 @@
+using Hawkynt.NativeForms.Design;
+
+namespace Hawkynt.NativeForms.Designer.Tests;
+
+[TestFixture]
+[NonParallelizable]
+internal sealed class ImportCommandTests {
+  [Test]
+  public void Import_parses_paths_and_flags_without_starting_the_window() {
+    var cli = DesignerCommandLine.Parse(["import", "--no-build", "One Project.sln", "--out", "my dir", "--report=changes.json"]);
+    Assert.Multiple(() => {
+      Assert.That(cli.Error, Is.Null);
+      Assert.That(cli.Import, Is.EqualTo(new ImportRequest("One Project.sln", "my dir", false, "changes.json", false)));
+      Assert.That(DesignerCommandLine.Parse(["import", "Local.csproj", "--in-place"]).Import, Is.EqualTo(new ImportRequest("Local.csproj", InPlace: true)));
+      Assert.That(DesignerCommandLine.Parse(["import", "--help"]).ShowHelp, Is.True);
+      Assert.That(DesignerCommandLine.Usage, Does.Contain("import").And.Contain("--no-build").And.Contain("--in-place"));
+    });
+  }
+
+  [TestCase("import")]
+  [TestCase("import", "App.csproj", "--out")]
+  [TestCase("import", "App.csproj", "--out", "--no-build")]
+  [TestCase("import", "App.csproj", "--report=")]
+  [TestCase("import", "App.csproj", "--report", "one", "--report", "two")]
+  [TestCase("import", "App.csproj", "--in-place", "--out", "place")]
+  [TestCase("import", "App.csproj", "--in-place", "--in-place")]
+  [TestCase("import", "App.csproj", "App.sln")]
+  [TestCase("import", "App.csproj", "--smoke")]
+  public void Invalid_import_options_are_refused(params string[] args)
+    => Assert.That(DesignerCommandLine.Parse(args).Error, Is.Not.Null.And.Not.Empty);
+
+  private static string Project(ScratchFolder scratch, bool winForms = false) {
+    var folder = Directory.CreateDirectory(scratch.File("Source files")).FullName;
+    var file = Path.Combine(folder, "App.csproj");
+    File.WriteAllText(file, winForms
+      ? """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><UseWindowsForms>true</UseWindowsForms></PropertyGroup></Project>"""
+      : """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>""");
+    if (winForms) {
+      File.WriteAllText(Path.Combine(folder, "Home.cs"), "namespace App;\r\npartial class Home : System.Windows.Forms.Form {\r\n  public Home() { InitializeComponent(); }\r\n}\r\n");
+      File.WriteAllText(Path.Combine(folder, "Home.Designer.cs"), """
+        namespace App;
+        partial class Home {
+          private System.Windows.Forms.Button go;
+          void InitializeComponent() {
+            go = new System.Windows.Forms.Button();
+            go.Text = "Go";
+            Controls.Add(go);
+          }
+        }
+        """);
+    }
+    return file;
+  }
+
+  [TestCase(true)]
+  [TestCase(false)]
+  public async Task CLI_builds_the_converted_tree_and_returns_the_real_build_result(bool valid) {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch);
+    var root = Path.GetDirectoryName(file)!;
+    File.WriteAllText(Path.Combine(root, "NuGet.Config"), "<configuration><packageSources><clear/></packageSources></configuration>");
+    File.WriteAllText(Path.Combine(root, "Source.cs"), valid ? "public class A {}" : "public class A {\n  BadType value;\n}");
+    var output = scratch.File("Ready for use");
+    var report = scratch.File("migration.json");
+    var writer = new StringWriter();
+    var result = await ImportCommand.RunAsync(new(file, output, ReportPath: report), writer, writer);
+    var data = MigrationReport.FromJson(File.ReadAllText(report));
+    Assert.Multiple(() => {
+      Assert.That(result, Is.EqualTo(valid ? 0 : 1), writer.ToString());
+      Assert.That(File.Exists(Path.Combine(output, "bin", "Release", "net10.0", "App.dll")), Is.EqualTo(valid));
+      Assert.That(data.Items.Any(i => i.Item == "CS0246" && i.File.EndsWith("Source.cs", StringComparison.Ordinal) && i.Line == 2), Is.EqualTo(!valid));
+      Assert.That(File.ReadAllText(file), Does.Contain("net8.0"));
+      Assert.That(writer.ToString(), Does.Contain(output).And.Contain(report));
+      Assert.That(Directory.Exists(Path.Combine(root, "obj")), Is.False);
+    });
+  }
+
+  [Test]
+  public async Task Skip_build_and_repeat_without_overwriting_the_report_or_project() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch, true);
+    var first = await ProjectMigration.RunAsync(new(file, Build: false));
+    Assert.That(first.Project.Forms, Has.Count.EqualTo(1));
+    var output = Path.GetDirectoryName(first.Project.EntryPoint)!;
+    Assert.That(first.ReportPath, Is.EqualTo(Path.Combine(output, "migration.json")));
+    var before = Directory.EnumerateFiles(output, "*", SearchOption.AllDirectories)
+      .ToDictionary(f => f, f => (File.GetLastWriteTimeUtc(f), File.ReadAllText(f)));
+    var second = await ProjectMigration.RunAsync(new(first.Project.EntryPoint));
+    var after = Directory.EnumerateFiles(output, "*", SearchOption.AllDirectories)
+      .ToDictionary(f => f, f => (File.GetLastWriteTimeUtc(f), File.ReadAllText(f)));
+    Assert.Multiple(() => {
+      Assert.That(second.Project.AlreadyImported, Is.True);
+      Assert.That(after, Is.EqualTo(before));
+      Assert.That(Directory.Exists(Path.Combine(output, "obj")), Is.False);
+      Assert.That(first.Project.Report.Items.Count, Is.GreaterThan(1));
+      Assert.That(second.Project.Report.Items.Count, Is.EqualTo(first.Project.Report.Items.Count));
+      Assert.That(second.Project.Forms, Is.EqualTo(first.Project.Forms));
+    });
+  }
+
+  [Test]
+  public async Task Requested_report_must_not_overwrite_unrelated_files() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch, true);
+    var before = File.ReadAllText(file);
+    var result = await ImportCommand.RunAsync(new(file, ReportPath: file, Build: false), TextWriter.Null, TextWriter.Null);
+    Assert.That(result, Is.Not.Zero);
+    Assert.That(File.ReadAllText(file), Is.EqualTo(before));
+    Assert.That(Directory.Exists(scratch.File("App.NativeForms")), Is.False);
+  }
+
+  [Test]
+  public async Task Reusing_an_existing_report_refuses_before_import_unless_it_is_the_converted_tree() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch);
+    var report = scratch.File("previous.json");
+    var first = await ProjectMigration.RunAsync(new(file, ReportPath: report, Build: false));
+    var other = scratch.File("other copy");
+    var bytes = File.ReadAllText(report);
+    var result = await ImportCommand.RunAsync(new(file, other, ReportPath: report, Build: false), TextWriter.Null, TextWriter.Null);
+    var same = await ProjectMigration.RunAsync(new(first.Project.EntryPoint, ReportPath: report));
+    Assert.Multiple(() => {
+      Assert.That(result, Is.Not.Zero);
+      Assert.That(Directory.Exists(other), Is.False);
+      Assert.That(File.ReadAllText(report), Is.EqualTo(bytes));
+      Assert.That(same.Project.AlreadyImported, Is.True);
+      Assert.That(same.Project.Report.Items, Is.EqualTo(first.Project.Report.Items));
+    });
+  }
+
+  [Test]
+  public async Task Default_report_avoids_existing_files_and_an_in_place_import_explains_the_backup() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch);
+    var folder = Path.GetDirectoryName(file)!;
+    File.WriteAllText(Path.Combine(folder, "migration.json"), "my data");
+    File.WriteAllText(Path.Combine(folder, "migration.nativeforms.json"), "other data");
+    var first = await ProjectMigration.RunAsync(new(file, InPlace: true, Build: false));
+    var same = await ProjectMigration.RunAsync(new(file));
+    Assert.Multiple(() => {
+      Assert.That(File.ReadAllText(Path.Combine(folder, "migration.json")), Is.EqualTo("my data"));
+      Assert.That(File.ReadAllText(Path.Combine(folder, "migration.nativeforms.json")), Is.EqualTo("other data"));
+      Assert.That(File.Exists(first.ReportPath), Is.True);
+      Assert.That(first.Project.Report.Items.Any(i => i.Detail.Contains(first.Project.BackupDirectory!, StringComparison.Ordinal)), Is.True);
+      Assert.That(same.ReportPath, Is.EqualTo(first.ReportPath));
+    });
+  }
+
+  [Test]
+  public async Task Explicit_markdown_report_can_be_reused_on_the_imported_copy() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch);
+    var report = scratch.File("migration.md");
+    var first = await ProjectMigration.RunAsync(new(file, ReportPath: report, Build: false));
+    var time = File.GetLastWriteTimeUtc(report);
+    var second = await ProjectMigration.RunAsync(new(first.Project.EntryPoint, ReportPath: report));
+    Assert.Multiple(() => {
+      Assert.That(File.ReadAllText(report), Does.StartWith("# Migration report").And.Contain("App.csproj"));
+      Assert.That(second.Project.AlreadyImported, Is.True);
+      Assert.That(File.GetLastWriteTimeUtc(report), Is.EqualTo(time));
+    });
+  }
+
+  [Test]
+  public async Task Wizard_reports_progress_opens_the_first_form_and_navigates_from_report() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch, true);
+    var window = new DesignerWindow(new DesignerWindowTests.ScriptedPrompts(), ToolkitCatalog.Catalog, loadProjectCatalogs: false);
+    Assert.That(window.Commands.ContainsKey("file.import"), Is.True);
+    Assert.That(window.Backstage.Items.Any(i => i.Text.Contains("Import", StringComparison.Ordinal)), Is.True);
+    var wizard = new ImportWizard(window) { SourcePath = file, OutputDirectory = scratch.File("Output"), Build = false };
+    var result = await wizard.ImportAsync();
+    Assert.That(result, Is.Not.Null);
+    var report = window.OpenMigration(result!);
+    Assert.That(window.Session?.Paths.DesignerFile, Is.EqualTo(result!.Project.Forms.Single()));
+    var item = report.VisibleItems.Single(i => i.Item == "go.Text");
+    report.Grid.SelectedItem = item;
+    Assert.That(report.OpenSelected(), Is.True);
+    var document = window.CodeDocuments.Single();
+    Assert.Multiple(() => {
+      Assert.That(document.Kind, Is.EqualTo(CodeDocumentKind.Designer));
+      Assert.That(document.Editor.CaretLine, Is.EqualTo(item.Line - 1));
+      Assert.That(document.Editor.Text.Split('\n')[document.Editor.CaretLine], Does.Contain("go.Text"));
+      Assert.That(wizard.Busy, Is.False);
+      Assert.That(wizard.StatusText, Does.Contain("migration.json"));
+    });
+  }
+
+  [Test]
+  public async Task Cancelled_conversion_does_not_publish_a_report() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch, true);
+    using var stop = new CancellationTokenSource();
+    stop.Cancel();
+    var code = await ImportCommand.RunAsync(new(file), TextWriter.Null, TextWriter.Null, stop.Token);
+    Assert.That(code, Is.EqualTo(130));
+    Assert.That(Directory.Exists(scratch.File("App.NativeForms")), Is.False);
+  }
+}
