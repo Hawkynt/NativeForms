@@ -15,6 +15,7 @@
   <ItemGroup>
     <!-- The SDK's solution readers, for both .sln and .slnx. Tool side only. -->
     <PackageReference Include="Microsoft.VisualStudio.SolutionPersistence" Version="1.0.52" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
     <!-- Inspect known records in legacy .resx files without instantiating the serialized types. -->
     <PackageReference Include="System.Formats.Nrbf" Version="10.0.16" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
