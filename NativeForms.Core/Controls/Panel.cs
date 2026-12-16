@@ -128,7 +128,7 @@ public class Panel : OwnerDrawnControl {
   }
 
   /// <summary>
-  /// The union bottom-right corner of all children plus the trailing <see cref="Control.Padding"/>
+  /// The union bottom-right corner of locally visible children plus the trailing <see cref="Control.Padding"/>
   /// — the size of the scrollable content, so a padded panel keeps breathing room after the last
   /// child exactly like its Windows Forms namesake.
   /// </summary>
@@ -141,7 +141,11 @@ public class Panel : OwnerDrawnControl {
     // never needed — straight off the per-instance allocation budget.
     if (this.ChildrenOrNull is { } children)
       for (var i = 0; i < children.Count; ++i) {
-        var bounds = children[i].Bounds;
+        var child = children[i];
+        if (!child.IsVisibleLocal)
+          continue;
+
+        var bounds = child.Bounds;
         width = Math.Max(width, bounds.Right);
         height = Math.Max(height, bounds.Bottom);
       }
@@ -219,6 +223,22 @@ public class Panel : OwnerDrawnControl {
   /// </summary>
   protected override void OnResize(EventArgs e) {
     base.OnResize(e);
+    this.UpdateScrollViewport();
+  }
+
+  private protected override void OnChildVisibilityChanged(Control child) {
+    if (!this.AutoScroll) {
+      base.OnChildVisibilityChanged(child);
+      return;
+    }
+
+    // Even an undocked child can change both scrollbars and hence the dockable area.
+    this.PerformLayout();
+    this.UpdateScrollViewport();
+    this.Invalidate();
+  }
+
+  private void UpdateScrollViewport() {
     if (!this.AutoScroll || this.ChildrenOrNull is not { Count: > 0 } children)
       return;
 
