@@ -1,0 +1,208 @@
+using System.Xml;
+using System.Xml.Linq;
+
+namespace Hawkynt.NativeForms.Design;
+
+/// <summary>One staged project. Keep the job's relative paths in the report, never a temporary name.</summary>
+internal sealed partial class ProjectConversion {
+  private const string Marker = "NativeFormsImported";
+  private readonly string _root;
+  private readonly string _project;
+  private readonly string _path;
+  private readonly string _folder;
+  private readonly MigrationReport _report;
+  private readonly XElement _xml;
+  private readonly XElement _properties = new("PropertyGroup");
+  private readonly XElement _items = new("ItemGroup");
+
+  internal ProjectConversion(string root, string project, MigrationReport report) {
+    _root = root;
+    _project = project;
+    _report = report;
+    _path = Path.Combine(root, project);
+    _folder = Path.GetDirectoryName(_path)!;
+    _xml = XElement.Load(_path, LoadOptions.SetLineInfo);
+  }
+
+  internal static bool IsImported(string path) => XElement.Load(path).Descendants(Marker).Any(x => x.Value == "true");
+
+  internal void Convert(List<string> forms, CancellationToken token) {
+    if (_xml.Name.LocalName != "Project")
+      throw new InvalidDataException($"'{_project}' is not an MSBuild project.");
+    if (_xml.Descendants(Marker).Any(x => x.Value == "true"))
+      return;
+
+    var legacy = _xml.Attribute("Sdk") is null;
+    // Legacy MSBuild elements live in a default XML namespace. Extension payloads may use other ones.
+    var ns = _xml.Name.Namespace;
+    if (ns != XNamespace.None) {
+      foreach (var e in _xml.DescendantsAndSelf().Where(e => e.Name.Namespace == ns))
+        e.Name = e.Name.LocalName;
+      _xml.DescendantsAndSelf().Attributes().Where(a => a.IsNamespaceDeclaration && a.Value == ns.NamespaceName).Remove();
+    }
+
+    var winForms = _xml.Descendants("UseWindowsForms").Any(IsTrue) || _xml.Descendants("Reference").Any(e => Include(e).Split(',')[0] == "System.Windows.Forms");
+    var executable = _xml.Descendants("OutputType").Any(e => e.Value.ToLowerInvariant() is "exe" or "winexe");
+    var usesToolkit = winForms || executable || _xml.Descendants("Compile").Any(c => c.Element("SubType")?.Value is "Form" or "UserControl");
+    var files = this.Files(_folder, token).ToArray();
+    _xml.SetAttributeValue("Sdk", "Microsoft.NET.Sdk");
+    _xml.Attribute("ToolsVersion")?.Remove();
+    _xml.Attribute("DefaultTargets")?.Remove();
+    this.Change(_xml, "Project", "Use Microsoft.NET.Sdk and target net10.0.");
+    _properties.Add(new XElement("TargetFramework", "net10.0"), new XElement(Marker, "true"));
+    if (files.Any(f => Path.GetFileName(f).Equals("AssemblyInfo.cs", StringComparison.OrdinalIgnoreCase))) {
+      _properties.Add(new XElement("GenerateAssemblyInfo", "false"));
+      this.Change(_xml, "AssemblyInfo", "Keep the existing assembly attributes.");
+    }
+    foreach (var group in _xml.Descendants("PropertyGroup").ToList()) {
+      foreach (var p in group.Elements().ToList())
+        switch (p.Name.LocalName) {
+          case "TargetFramework":
+          case "TargetFrameworks":
+          case "TargetFrameworkVersion":
+          case "TargetFrameworkProfile":
+          case "UseWindowsForms":
+          case "ImportWindowsDesktopTargets":
+          case "EnableWindowsTargeting":
+          case "GenerateAssemblyInfo" when _properties.Element("GenerateAssemblyInfo") is not null:
+          case "LangVersion" when legacy:
+            this.Remove(p, "Replaced by the SDK project defaults or target framework.");
+            break;
+        }
+    }
+
+    foreach (var import in _xml.Descendants("Import").ToList()) {
+      var project = (string?)import.Attribute("Project") ?? "";
+      var name = Path.GetFileName(project.Replace('\\', '/'));
+      if (name is "Microsoft.CSharp.targets" or "Microsoft.Common.props" or "Microsoft.Common.targets")
+        this.Remove(import, "Microsoft.NET.Sdk supplies the standard build imports.");
+      else
+        this.Review(import, project, "Custom import kept. Check its location and compatibility before building.");
+    }
+
+    foreach (var target in _xml.Descendants("Target"))
+      this.Review(target, (string?)target.Attribute("Name") ?? "Target", "Custom build target kept. Review its tasks before building.");
+
+    this.ConvertPackages();
+    this.ConvertItems(legacy, files);
+    if (usesToolkit) {
+      // The four packages are released independently. Pin a matching, published set.
+      this.AddPackage("Hawkynt.NativeForms", "1.0.0.336");
+      if (executable) {
+        this.AddPackage("Hawkynt.NativeForms.Backends.Windows", "1.0.0.90");
+        this.AddPackage("Hawkynt.NativeForms.Backends.Gtk", "1.0.0.102");
+        this.AddPackage("Hawkynt.NativeForms.Backends.MacOS", "1.0.0.111");
+      }
+    }
+
+    _xml.Elements().Where(e => e.Name.LocalName is "PropertyGroup" or "ItemGroup" && !e.HasElements && !e.Nodes().Any()).Remove();
+    _xml.AddFirst(_properties);
+    if (_items.HasElements)
+      _xml.Add(_items);
+    _xml.Save(_path);
+  }
+
+  private IEnumerable<string> Files(string folder, CancellationToken token) {
+    foreach (var path in Directory.EnumerateFiles(folder).Order(StringComparer.Ordinal)) {
+      token.ThrowIfCancellationRequested();
+      yield return path;
+    }
+    foreach (var child in Directory.EnumerateDirectories(folder).Order(StringComparer.Ordinal))
+      if (!Directory.EnumerateFiles(child, "*.csproj").Any())
+        foreach (var file in this.Files(child, token))
+          yield return file;
+  }
+
+  private void ConvertPackages() {
+    var config = Path.Combine(_folder, "packages.config");
+    var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    if (File.Exists(config))
+      foreach (var p in XElement.Load(config).Elements("package")) {
+        var id = (string?)p.Attribute("id");
+        var version = (string?)p.Attribute("version");
+        if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(version))
+          throw new InvalidDataException($"Invalid package entry in '{Path.GetRelativePath(_root, config)}'.");
+        names.Add(id);
+        this.AddPackage(id, version, (bool?)p.Attribute("developmentDependency") == true);
+      }
+
+    foreach (var reference in _xml.Descendants("Reference").ToList()) {
+      var name = Include(reference).Split(',')[0].Trim();
+      if (names.Contains(name) || name is "mscorlib" or "System" or "System.Core" or "System.Xml" or "System.Data"
+          or "System.Xml.Linq" or "System.Drawing" or "System.Windows.Forms" or "System.Deployment" or "Microsoft.CSharp"
+          or "System.Net.Http" or "System.Data.DataSetExtensions" or "System.Configuration" or "System.Runtime.Serialization")
+        this.Remove(reference, "Replaced by an SDK, NativeForms or package reference.");
+      else
+        this.Review(reference, name, "Assembly reference kept. Check the target framework and HintPath.");
+    }
+
+    foreach (var reference in _xml.Descendants("FrameworkReference").Where(r => Include(r).StartsWith("Microsoft.WindowsDesktop.App", StringComparison.Ordinal)).ToList())
+      this.Remove(reference, "NativeForms supplies the user interface.");
+    foreach (var reference in _xml.Descendants("ProjectReference"))
+      this.Change(reference, Include(reference), "Project reference kept.", MigrationOutcome.Mapped);
+  }
+
+  private void AddPackage(string name, string version, bool development = false) {
+    if (_xml.Descendants("PackageReference").Concat(_items.Elements("PackageReference")).Any(e => Include(e).Equals(name, StringComparison.OrdinalIgnoreCase)))
+      return;
+
+    var package = new XElement("PackageReference", new XAttribute("Include", name), new XAttribute("Version", version));
+    if (development)
+      package.SetAttributeValue("PrivateAssets", "all");
+    _items.Add(package);
+    this.Change(_xml, name, "Added PackageReference " + version + ".");
+  }
+
+  private void ConvertItems(bool legacy, IReadOnlyList<string> files) {
+    // Explicit Compile lists can exclude scratch code or have conditions, links or metadata.
+    // Keep that intent, even for files which the SDK would pick up by convention.
+    foreach (var kind in new[] { "Compile", "EmbeddedResource", "None" }) {
+      var property = "EnableDefault" + kind + "Items";
+      if (legacy && _xml.Descendants(kind).Any(e => e.Attribute("Include") is not null) && !_xml.Descendants(property).Any())
+        _properties.Add(new XElement(property, "false"));
+    }
+
+    foreach (var file in files) {
+      var designer = file.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase);
+      if (!designer && !file.EndsWith(".resx", StringComparison.OrdinalIgnoreCase))
+        continue;
+
+      var stem = designer ? file[..^".Designer.cs".Length]
+        : Path.Combine(Path.GetDirectoryName(file)!, ResxCultureSet.Split(Path.GetFileName(file)).BaseName);
+      if (!File.Exists(stem + ".cs"))
+        continue;
+
+      var kind = designer ? "Compile" : "EmbeddedResource";
+      var item = _xml.Descendants(kind).FirstOrDefault(e =>
+        ((string?)e.Attribute("Include") ?? (string?)e.Attribute("Update")) is { } path && !path.Contains('*') &&
+        ProjectImporter.Paths.Equals(ProjectImporter.Resolve(_folder, path), file));
+      if (item is null) {
+        if (_properties.Element("EnableDefault" + kind + "Items") is not null)
+          continue;
+        item = new XElement(kind, new XAttribute("Update", Path.GetRelativePath(_folder, file)));
+        _items.Add(item);
+      }
+      if (item.Element("DependentUpon") is not null)
+        continue;
+      var parent = Path.GetFileName(stem) + ".cs";
+      item.Add(new XElement("DependentUpon", parent));
+      this.Change(item, Path.GetFileName(file), "Nested under " + parent + ".");
+    }
+  }
+
+  private static bool IsTrue(XElement element) => string.Equals(element.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase);
+
+  private static string Include(XElement element) => (string?)element.Attribute("Include") ?? "";
+
+  private void Remove(XElement element, string detail) {
+    this.Change(element, element.Name.LocalName, detail);
+    element.Remove();
+  }
+
+  private void Review(XElement element, string item, string detail) => this.Change(element, item, detail, MigrationOutcome.NeedsAttention);
+
+  private void Change(XElement element, string item, string detail, MigrationOutcome outcome = MigrationOutcome.Adjusted)
+    => _report.Add(new(_project, ((IXmlLineInfo)element).LineNumber, item, outcome, detail) {
+      Original = element == _xml ? null : element.ToString(SaveOptions.DisableFormatting),
+    });
+}

@@ -2687,3 +2687,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] `MigrationReport` (#236): mapped, adjusted, fallback and needs-attention entries with file, line, original
       code and where it moved; Markdown and JSON with a JSON Schema checked by a test; `nativeforms-designer
       report <file>` shows it as a filterable grid that opens the entry's file.
+- [x] Project import (#237): read C# projects and .sln/.slnx solutions, convert legacy and SDK
+      projects to net10.0, preserve explicit file lists, nesting, icons, manifests, assembly attributes,
+      project references and custom build steps, and replace packages.config with PackageReference.
+      Stage a separate copy by default. In-place import makes a sibling backup before replacing files.
