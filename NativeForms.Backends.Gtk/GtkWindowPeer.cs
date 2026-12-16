@@ -80,6 +80,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     this.PinSelf();
     unsafe {
       var userData = GCHandle.ToIntPtr(_selfHandle);
+      var keyCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnMnemonic;
+      NativeMethods.g_signal_connect_data(_widget, "key-press-event", keyCallback, userData, 0, 0);
       var destroyCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnDestroy;
       NativeMethods.g_signal_connect_data(_widget, "destroy", destroyCallback, userData, 0, 0);
 
@@ -352,6 +354,15 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
       NativeMethods.gtk_drag_finish(context, Bool(success), 0, time);
     }
+  }
+
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static unsafe int OnMnemonic(nint widget, nint evt, nint userData) {
+    ref var key = ref Unsafe.AsRef<GdkEventKey>((void*)evt);
+    if (GtkCanvasPeer.ToModifiers(key.State) != KeyModifiers.Alt || userData == 0
+        || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer window)
+      return 0;
+    return Form.FromWindowPeer(window)?.ProcessMnemonic(GtkCanvasPeer.ToKey(in key)) == true ? 1 : 0;
   }
 
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]

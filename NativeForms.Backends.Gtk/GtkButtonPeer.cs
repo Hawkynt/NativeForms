@@ -45,7 +45,7 @@ internal sealed class GtkButtonPeer : GtkControlPeer, IButtonPeer {
   protected override nint CreateWidget() => NativeMethods.gtk_button_new_with_label(_text);
 
   /// <inheritdoc />
-  protected override void ApplyText(string text) => NativeMethods.gtk_button_set_label(_widget, text);
+  protected override void ApplyText(string text) => NativeMethods.gtk_button_set_label(_widget, GtkLabelPeer.TranslateMnemonics(text));
 
   /// <inheritdoc />
   public void SetImage(IImage? image, ContentAlignment imageAlign, TextImageRelation relation) {
@@ -57,6 +57,8 @@ internal sealed class GtkButtonPeer : GtkControlPeer, IButtonPeer {
 
   /// <inheritdoc />
   protected override void OnWidgetRealized() {
+    NativeMethods.gtk_button_set_use_underline(_widget, 1);
+    this.ApplyText(_text);
     // The toolkit's bounds cap the button (GtkControlPeer.ClampAllocation), so a caption wider
     // than them has to give way; elide its tail the way GTK itself does rather than let it draw
     // over the neighbouring controls.

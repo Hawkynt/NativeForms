@@ -634,6 +634,8 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
 /// </remarks>
 internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
   private readonly nint _target;
+  private char _mnemonic;
+  private bool _isDefault;
 
   public CocoaButtonPeer()
       : base(Create()) {
@@ -687,14 +689,20 @@ internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
 
   /// <summary>A button carries its caption as a title, not as a string value.</summary>
   public override void SetText(string text) {
-    if (this.Handle == 0)
+    _mnemonic = Mnemonics.CharOf(text);
+    SetCaption(this.Handle, text);
+    SetShortcut(this.Handle, _mnemonic, _isDefault);
+  }
+
+  internal static void SetCaption(nint handle, string text) {
+    if (handle == 0)
       return;
 
-    var title = CocoaRuntime.NSString(text);
+    var title = CocoaRuntime.NSString(Mnemonics.Strip(text));
     if (title == 0)
       return;
 
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setTitle:"), title);
+    CocoaRuntime.SendVoid(handle, CocoaRuntime.sel_registerName("setTitle:"), title);
     CocoaNative.CFRelease(title);
   }
 
@@ -704,14 +712,20 @@ internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
   /// one rather than through a style flag.
   /// </remarks>
   public void SetDefault(bool isDefault) {
-    if (this.Handle == 0)
+    _isDefault = isDefault;
+    SetShortcut(this.Handle, _mnemonic, isDefault);
+  }
+
+  internal static void SetShortcut(nint handle, char mnemonic, bool isDefault) {
+    if (handle == 0)
       return;
 
-    var equivalent = CocoaRuntime.NSString(isDefault ? "\r" : string.Empty);
+    var equivalent = CocoaRuntime.NSString(isDefault ? "\r" : mnemonic == '\0' ? "" : char.ToLowerInvariant(mnemonic).ToString());
     if (equivalent == 0)
       return;
 
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setKeyEquivalent:"), equivalent);
+    CocoaRuntime.SendVoid(handle, CocoaRuntime.sel_registerName("setKeyEquivalent:"), equivalent);
+    CocoaRuntime.SendVoid(handle, CocoaRuntime.sel_registerName("setKeyEquivalentModifierMask:"), isDefault ? 0 : 1 << 19); // Option
     CocoaNative.CFRelease(equivalent);
   }
 

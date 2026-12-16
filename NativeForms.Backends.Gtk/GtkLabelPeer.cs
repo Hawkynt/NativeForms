@@ -127,7 +127,7 @@ internal sealed class GtkLabelPeer : GtkControlPeer, ILabelPeer {
   /// Translates WinForms mnemonic text to GTK's: <c>&amp;x</c> becomes <c>_x</c>, <c>&amp;&amp;</c>
   /// a literal <c>&amp;</c>, and a literal <c>_</c> is escaped as <c>__</c>.
   /// </summary>
-  private static string TranslateMnemonics(string text) {
+  internal static string TranslateMnemonics(string text) {
     if (text.IndexOf('&') < 0 && text.IndexOf('_') < 0)
       return text;
 
@@ -150,7 +150,8 @@ internal sealed class GtkLabelPeer : GtkControlPeer, ILabelPeer {
         continue;
       }
 
-      result.Append('_');
+      if (i + 1 < text.Length)
+        result.Append('_');
     }
 
     return result.ToString();

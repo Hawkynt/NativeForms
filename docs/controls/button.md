@@ -23,6 +23,7 @@ var ok = new Button { Text = "OK", DialogResult = DialogResult.OK };
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `UseMnemonic` | `bool` | `true` | A single `&` marks an access key and `&&` displays one ampersand. Alt plus the marked letter activates the control. Set this property to false for literal text. |
 | `Command` | `ICommand?` | `null` | The MVVM command a click executes, passing `CommandParameter`. Attaching one tracks `CanExecute` to drive the button's `Enabled` (and follows the command's `CanExecuteChanged`), delegate-based and reflection-free. |
 | `CommandParameter` | `object?` | `null` | The argument passed to `Command.Execute`/`CanExecute`. |
 | `DialogResult` | `DialogResult` | `None` | The verdict a click reports to the owning [`Form`](form.md). Anything other than `None` makes a click set `Form.DialogResult`, which closes the form when it is shown modally — the WinForms dialog contract. |
@@ -35,6 +36,9 @@ Inherits the common members of [`Control`](control.md). Native activation — mo
 Enter — raises the inherited `Click` event; `PerformClick()` raises it programmatically.
 
 ## Notes
+
+On macOS, a native button uses Option as the mnemonic modifier. A default button reserves
+its native key equivalent for Return. Removing the default restores the marked shortcut.
 
 - The peer is created via `IPlatformBackend.CreateButton()`; the control wires the peer's `Clicked` event to `Click` on realization.
 - `Text`, `Bounds`, `Enabled` and `Visible` set before realization are buffered and flushed into the native widget when it is created; writes afterwards forward immediately. The image triple (`Image`, `ImageAlign`, `TextImageRelation`) is buffered the same way and forwarded to the peer as one `SetImage` call.

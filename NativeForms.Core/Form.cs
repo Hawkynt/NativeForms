@@ -512,14 +512,14 @@ public partial class Form : Control {
   /// <summary>
   /// Alt+letter/digit handling: opens the matching <see cref="MenuStrip"/> top-level menu, or — for
   /// a <see cref="Label"/> mnemonic — focuses the next tab stop after the label, the WinForms label
-  /// contract. Owner-drawn surfaces feed this; button mnemonics stay with the native widgets.
+  /// contract. Buttons, check boxes and radio buttons follow the same tab order.
   /// </summary>
-  private bool ProcessMnemonic(Keys keyCode) {
+  internal bool ProcessMnemonic(Keys keyCode) {
     if (keyCode is not ((>= Keys.A and <= Keys.Z) or (>= Keys.D0 and <= Keys.D9)))
       return false;
 
     var mnemonic = (char)keyCode;
-    return OpenMenuMnemonic(this, mnemonic) || this.FocusLabelMnemonic(mnemonic);
+    return OpenMenuMnemonic(this, mnemonic) || this.ActivateMnemonic(mnemonic);
   }
 
   /// <summary>Finds the first <see cref="MenuStrip"/> whose top-level mnemonic matches and opens that menu.</summary>
@@ -551,11 +551,19 @@ public partial class Form : Control {
     return order;
   }
 
-  /// <summary>Finds the label carrying <paramref name="mnemonic"/> and focuses the next tab stop after it.</summary>
-  private bool FocusLabelMnemonic(char mnemonic) {
+  /// <summary>Activate the first matching button or the tab stop after a matching label.</summary>
+  private bool ActivateMnemonic(char mnemonic) {
     var order = this.BuildTabOrder();
     for (var i = 0; i < order.Count; ++i) {
-      if (order[i] is not Label label || label.Mnemonic != mnemonic)
+      var control = order[i];
+      if (!control.Visible || !control.Enabled)
+        continue;
+      if (control is Button { UseMnemonic: true } or CheckBox { UseMnemonic: true } or RadioButton { UseMnemonic: true }
+          && Drawing.Mnemonics.CharOf(control.Text) == mnemonic) {
+        control.PerformClick();
+        return true;
+      }
+      if (control is not Label label || label.Mnemonic != mnemonic)
         continue;
 
       // The label itself never takes focus: move on to the next tab stop, wrapping around.

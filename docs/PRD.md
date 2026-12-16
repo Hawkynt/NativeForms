@@ -525,6 +525,10 @@ strategy (may differ per platform; note exceptions inline).
       overflow releases the scrollbars and clamps the offset and child peer bounds (#356)
 
 ### 7.3 Buttons & simple inputs
+- [x] Button, CheckBox and RadioButton mnemonic parsing, literal mode, painted captions and
+      Alt activation (#358). Test focus in a GTK text box and native captions with literal
+      ampersands and underscores. Alt on a label focuses its next tab stop.
+- [ ] Check native access keys on Windows and macOS, including AppKit's Return key default.
 - [~] `Button` (native, with an owner-drawn half — §12) — click, text *(done: click/text/bounds/enable/visible)*
   - [~] [x] `DialogResult` (click walks to the owning Form, closes modal); [x] default/accept styling
         — `Form.AcceptButton` marks the button on its peer (`IButtonPeer.SetDefault`), painted by the

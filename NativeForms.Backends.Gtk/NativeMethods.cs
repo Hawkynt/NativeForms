@@ -582,6 +582,9 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
   internal static partial void gtk_button_set_label(nint button, string label);
 
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_button_set_use_underline(nint button, int useUnderline);
+
   /// <summary>Creates a static-text label carrying the given text (UTF-8).</summary>
   [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
   internal static partial nint gtk_label_new(string str);

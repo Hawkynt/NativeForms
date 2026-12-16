@@ -121,7 +121,7 @@ public abstract class Control {
         return;
 
       field = value;
-      _peer?.SetText(value);
+      _peer?.SetText(this.PeerCaption);
 
       // The caption is the accessible name unless one was given, so renaming the control renames
       // it for a screen reader too.
@@ -1257,6 +1257,7 @@ public abstract class Control {
 
   /// <summary>The realized native peer, or <see langword="null"/> before realization.</summary>
   internal IControlPeer? Peer => _peer;
+  private protected virtual string PeerCaption => this.Text;
 
   /// <summary>Whether the control has a live peer. Containers that lay their children out on add can
   /// skip that pass while unrealized — construction ends with one layout on <c>OnRealized</c>, so a
@@ -2174,7 +2175,7 @@ public abstract class Control {
     peer.LostFocus += this.OnPeerLostFocus;
     peer.ContextMenuRequested += this.OnPeerContextMenuRequested;
     this.PushPeerBounds();
-    peer.SetText(this.Text);
+    peer.SetText(this.PeerCaption);
     peer.SetEnabled(_enabled);
     peer.AttachAccessible(this);
     this.PushAccessibility();

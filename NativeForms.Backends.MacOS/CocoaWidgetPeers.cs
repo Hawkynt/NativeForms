@@ -65,15 +65,8 @@ internal class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
 
   /// <summary>A button carries its caption as a title, not as a string value.</summary>
   public override void SetText(string text) {
-    if (this.Handle == 0)
-      return;
-
-    var title = CocoaRuntime.NSString(text);
-    if (title == 0)
-      return;
-
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setTitle:"), title);
-    CocoaNative.CFRelease(title);
+    CocoaButtonPeer.SetCaption(this.Handle, text);
+    CocoaButtonPeer.SetShortcut(this.Handle, Drawing.Mnemonics.CharOf(text), false);
   }
 
   /// <inheritdoc/>

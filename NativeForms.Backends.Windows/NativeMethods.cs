@@ -533,6 +533,9 @@ internal static partial class NativeMethods {
   [LibraryImport("user32.dll")]
   internal static partial int GetMessageW(out MSG lpMsg, nint hWnd, uint wMsgFilterMin, uint wMsgFilterMax);
 
+  [LibraryImport("user32.dll")]
+  internal static partial nint GetAncestor(nint hwnd, uint flags);
+
   /// <summary>Translates virtual-key messages into character messages.</summary>
   [LibraryImport("user32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]

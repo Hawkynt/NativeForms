@@ -631,6 +631,50 @@ internal sealed class FocusModelTests {
   }
 
   [Test]
+  public void Button_check_and_radio_mnemonics_activate_once_and_respect_literal_and_disabled_text() {
+    var window = new Form();
+    var source = new CheckBox();
+    var save = new Button { Text = "&Save && Exit" };
+    var check = new CheckBox { Text = "&Check" };
+    var radio = new RadioButton { Text = "&Radio" };
+    var actions = 0;
+    save.Click += (_, _) => ++actions;
+    window.Controls.AddRange(source, save, check, radio);
+    Realize(window);
+    var canvas = CanvasOf(source);
+    canvas.RaiseKeyDown(Keys.S, KeyModifiers.Alt);
+    canvas.RaiseKeyDown(Keys.C, KeyModifiers.Alt);
+    canvas.RaiseKeyDown(Keys.R, KeyModifiers.Alt);
+    Assert.That(actions, Is.EqualTo(1));
+    Assert.That(check.Checked && radio.Checked, Is.True);
+    save.UseMnemonic = check.UseMnemonic = radio.UseMnemonic = false;
+    canvas.RaiseKeyDown(Keys.S, KeyModifiers.Alt);
+    canvas.RaiseKeyDown(Keys.C, KeyModifiers.Alt);
+    save.UseMnemonic = true;
+    save.Enabled = false;
+    canvas.RaiseKeyDown(Keys.S, KeyModifiers.Alt);
+    Assert.That(actions, Is.EqualTo(1));
+    Assert.That(check.Checked, Is.True);
+  }
+
+  [Test]
+  public void Painted_captions_hide_the_mark_and_allow_literal_ampersands() {
+    var window = new Form();
+    var save = new Button { UseNativeWidget = false };
+    var check = new CheckBox { UseNativeWidget = false };
+    var radio = new RadioButton { UseNativeWidget = false };
+    window.Controls.AddRange(save, check, radio);
+    Realize(window);
+    foreach (var control in window.Controls) {
+      control.Text = "R&&D &now";
+      Assert.That(CanvasOf(control).RaisePaint().DrewText("R&D now"), Is.True);
+    }
+    save.UseMnemonic = check.UseMnemonic = radio.UseMnemonic = false;
+    foreach (var control in window.Controls)
+      Assert.That(CanvasOf(control).RaisePaint().DrewText("R&&D &now"), Is.True);
+  }
+
+  [Test]
   public void Label_mnemonic_focuses_the_next_control_in_tab_order() {
     var form = new Form();
     var box = new CheckBox { TabIndex = 0 };
