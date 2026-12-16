@@ -562,6 +562,10 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `Label` (native, with an owner-drawn half for the case no platform static can express)
   - [x] Text
   - [x] `AutoSize` (canvas-free `IPlatformBackend.MeasureText`), `TextAlign`, `BorderStyle`
+  - [x] Fixed-width wrapping (#357) and measured `PreferredHeight`. Check GTK layout line count
+        and headless resize, explicit breaks and mnemonic text. Interactive labels deliver a
+        click on left press and release inside and restore the static after the last handler.
+  - [ ] Verify wrapped native label alignment on Win32 and Cocoa.
   - [x] `DefaultSize` 100×23 (`Control.DefaultSize`, Windows Forms semantics), so a docked label is visible
   - [x] `Padding` insets the caption: a padded label moves to its painted half (no platform static can
         inset text), and back when the padding is cleared

@@ -40,6 +40,7 @@ public sealed partial class GtkNativeSizingTests {
     public Measured? NarrowButton;
     public Measured? WideButton;
     public Measured? Label;
+    public int LabelLines;
     public Measured? TextBox;
     public int DiscreteWheelOverChild;
     public int SmoothWheelOverChild;
@@ -169,6 +170,7 @@ public sealed partial class GtkNativeSizingTests {
 
     // Index 2: the first two GtkLabels are the captions inside the two buttons above.
     measurements.Label = Snapshot(OfType("GtkLabel", 2), new Rectangle(10, 90, 70, 20));
+    measurements.LabelLines = pango_layout_get_line_count(gtk_label_get_layout(OfType("GtkLabel", 2)));
     measurements.TextBox = Snapshot(OfType("GtkEntry", 0), new Rectangle(10, 120, 50, 18));
 
     var canvas = gtk_widget_get_parent(inner);
@@ -306,6 +308,10 @@ public sealed partial class GtkNativeSizingTests {
     var measured = Result().WideButton!;
     Assert.That(measured.Allocated, Is.EqualTo(measured.Requested));
   }
+
+  [Test]
+  public void Fixed_width_native_label_wraps_in_the_actual_Pango_layout()
+    => Assert.That(Result().LabelLines, Is.GreaterThan(1));
 
   [Test]
   public void Label_narrower_than_its_caption_is_allocated_exactly_its_bounds() {
@@ -499,6 +505,8 @@ public sealed partial class GtkNativeSizingTests {
   [LibraryImport(Gtk)] private static partial nint gtk_button_get_label(nint button);
   [LibraryImport(Gtk)] private static partial nint gtk_container_get_children(nint container);
   [LibraryImport(Gtk)] private static partial nint gtk_window_list_toplevels();
+  [LibraryImport(Gtk)] private static partial nint gtk_label_get_layout(nint label);
+  [LibraryImport("libpango-1.0.so.0")] private static partial int pango_layout_get_line_count(nint layout);
   [LibraryImport(Gtk)] private static partial int gtk_test_widget_wait_for_draw(nint widget);
   [LibraryImport(Gtk)] private static partial int gtk_events_pending();
   [LibraryImport(Gtk)] private static partial int gtk_main_iteration_do(int blocking);

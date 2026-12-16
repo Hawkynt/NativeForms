@@ -828,7 +828,25 @@ public abstract class Control {
   internal ControlCollection? ChildrenOrNull => _controls;
 
   /// <summary>Raised when the control is activated by the user.</summary>
-  public event EventHandler? Click;
+  public event EventHandler? Click {
+    add {
+      var first = _click is null;
+      _click += value;
+      if (first && _click is not null)
+        this.OnClickInterestChanged();
+    }
+    remove {
+      if (_click is null)
+        return;
+      _click -= value;
+      if (_click is null)
+        this.OnClickInterestChanged();
+    }
+  }
+
+  private EventHandler? _click;
+  private protected bool HandlesClick => _click is not null;
+  private protected virtual void OnClickInterestChanged() { }
 
   /// <summary>Raised after <see cref="Text"/> changes.</summary>
   public event EventHandler? TextChanged;
@@ -865,7 +883,7 @@ public abstract class Control {
   public event EventHandler<DragEventArgs>? DragDrop;
 
   /// <summary>Raises <see cref="Click"/>.</summary>
-  protected virtual void OnClick(EventArgs e) => this.Click?.Invoke(this, e);
+  protected virtual void OnClick(EventArgs e) => _click?.Invoke(this, e);
 
   /// <summary>Raises <see cref="TextChanged"/>.</summary>
   protected virtual void OnTextChanged(EventArgs e) => this.TextChanged?.Invoke(this, e);

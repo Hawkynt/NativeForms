@@ -20,6 +20,7 @@ internal sealed class LabelPeer : Win32ChildPeer, ILabelPeer {
   private ContentAlignment _textAlign;
   private BorderStyle _borderStyle;
   private bool _useMnemonic = true;
+  private bool _wrap;
   private Win32Image? _image;
 
   /// <summary>Whether the static renders the bitmap instead of text.</summary>
@@ -42,7 +43,7 @@ internal sealed class LabelPeer : Win32ChildPeer, ILabelPeer {
         _ => NativeMethods.SS_LEFT,
       };
 
-      if (_textAlign is ContentAlignment.MiddleLeft or ContentAlignment.MiddleCenter or ContentAlignment.MiddleRight)
+      if (!_wrap && _textAlign is ContentAlignment.MiddleLeft or ContentAlignment.MiddleCenter or ContentAlignment.MiddleRight)
         style |= NativeMethods.SS_CENTERIMAGE;
 
       if (_borderStyle != BorderStyle.None)
@@ -61,6 +62,14 @@ internal sealed class LabelPeer : Win32ChildPeer, ILabelPeer {
 
     if (this.IsImageOnly && _image is { Handle: not 0 } image)
       NativeMethods.SendMessageW(Handle, NativeMethods.STM_SETIMAGE, NativeMethods.IMAGE_BITMAP, image.Handle);
+  }
+
+  /// <inheritdoc/>
+  public void SetWordWrap(bool wrap) {
+    var before = this.ExtraStyle;
+    _wrap = wrap;
+    if (before != this.ExtraStyle)
+      this.RecreateHandle();
   }
 
   /// <inheritdoc/>

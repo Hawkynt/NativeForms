@@ -1,6 +1,6 @@
 # Label
 
-> A non-interactive line of static text, backed by the platform's native label widget, with WinForms-style `AutoSize`, `TextAlign`, `BorderStyle`, mnemonic rendering and an image beside the caption.
+> A caption with automatic sizing, text wrapping, alignment, border, mnemonics, optional images and click handling.
 
 ![Label in the NativeForms demo](../screenshots/01-basics.png)
 
@@ -21,7 +21,8 @@ label.Text = "Updated"; // forwarded to the native widget, raises TextChanged, r
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `AutoSize` | `bool` | `false` | Sizes the label to fit its text in the theme's default font, via the backend's text measurement — on realization and on every `Text` change. Buffered before realization. |
+| `AutoSize` | `bool` | `false` | Measures the displayed caption with the current font on realization and on text changes. |
+| `PreferredHeight` | `int` | Read-only | Measures wrapped text at the current width. Returns the current height before realization and for image or auto-sized labels. |
 | `BorderStyle` | `BorderStyle` | `None` | `None` or `FixedSingle`. Rendered natively on Win32 (`WS_BORDER`); GTK has no native label frame, so the value is not rendered there. |
 | `Image` | `IImage?` | `null` | The image shown beside the caption. Assigning one moves the label off the platform static and onto the painter (no platform static renders a bitmap and a caption together); clearing it moves the label back. The swap keeps every property. |
 | `ImageAlign` | `ContentAlignment` | `MiddleCenter` | Where the image anchors when it is the only content — a caption-less label places its image by this rather than by `TextAlign`, matching Windows Forms. |
@@ -33,7 +34,8 @@ A new label is 100×23 (`DefaultSize`), so a docked label is visible without a s
 
 ## Notes
 
-- The peer is `IPlatformBackend.CreateLabel()` while the label has no image and no `Padding`, and a canvas once it has either (no platform static can inset its text, so a padded label is painted and lays its caption out inside `DisplayRectangle`); `IsNativeWidget` says which. `UseNativeWidget = false` pins the label to the painter whatever it is showing. The gate is the image alone rather than image-with-a-caption: the image-only rendering the three widgets *do* offer is three different placements, and the same control has to look the same on every backend.
+- A plain label uses the native widget. Images, padding, a `Click` subscription or `UseNativeWidget = false` use the painted label. A left press and release inside it fires a click. Removing the last handler restores the native widget when eligible.
+- With a fixed width, GTK uses word and character wrapping, Cocoa uses a wrapping text cell and Win32 uses multiline static text. Win32 vertically centers single lines only.
 - `ILabelPeer` adds `ILabelPeer` adds the alignment, border, mnemonic and image setters on top of the base `IControlPeer` surface. All settings are buffered before realization and flushed into the fresh widget; changing them afterwards forwards immediately (Win32 recreates the HWND in place where a creation-time style demands it).
 - `Text` is normalized: assigning `null` stores `string.Empty`, and `TextChanged` fires only on actual change.
 - With `AutoSize` off, a caption that holds line breaks or is wider than the label word-wraps into it, as in Windows Forms and a native static. The wrapped block is aligned by `TextAlign`, an over-long word is broken by character rather than clipped, and the mnemonic is underlined on the line that holds it. The painted label caches the wrapped lines until the text, width or font changes, so repainting allocates nothing (`LabelWrapTests`).

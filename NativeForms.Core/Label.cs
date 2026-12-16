@@ -5,13 +5,13 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms;
 
 /// <summary>
-/// A non-interactive line of static text, backed by the platform's native label widget. Supports
+/// A caption backed by the platform's native label widget. Supports
 /// WinForms-style <see cref="AutoSize"/>, <see cref="TextAlign"/>, <see cref="BorderStyle"/>,
 /// mnemonic rendering (<see cref="UseMnemonic"/>) and an <see cref="Image"/> beside the caption.
 /// </summary>
 /// <remarks>
-/// The widget is used whenever it can express what the label is showing, which is every label without
-/// an image (PRD §12). No platform static renders a bitmap and a caption together — Win32's
+/// The widget is used for static text without padding. A click handler, padding or an image
+/// uses the painted control (PRD §12). No platform static renders a bitmap and a caption together — Win32's
 /// <c>SS_BITMAP</c> is image-only, GTK swaps the whole widget for a <c>GtkImage</c>, Cocoa for an
 /// <c>NSImageView</c> — so a label carrying an image gives up the widget and is drawn instead, through
 /// the same <see cref="Drawing.ContentLayout"/> geometry <see cref="Button"/>, <see cref="CheckBox"/>
@@ -22,6 +22,7 @@ namespace Hawkynt.NativeForms;
 public class Label : OwnerDrawnControl {
   private ILabelPeer? _labelPeer;
   private WrapCache? _wrap;
+  private bool _pressed;
 
   /// <summary>Static text never takes keyboard focus (and so never joins the tab order).</summary>
   protected override bool Focusable => false;
@@ -52,7 +53,36 @@ public class Label : OwnerDrawnControl {
 
       field = value;
       this.ApplyAutoSize();
+      this.UpdateWrapping();
+      this.Invalidate();
     }
+  }
+
+  /// <summary>Measured height of the current caption at the available width after realization.</summary>
+  public int PreferredHeight {
+    get {
+      if (this.Backend is not { } backend || this.AutoSize || this.Image is not null)
+        return this.Height;
+      var font = this.Font;
+      var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
+      var lines = TextWrapper.Wrap(caption, Math.Max(1, this.DisplayRectangle.Width), s => backend.MeasureText(s, font).Width, breakLongWords: true);
+      return lines.Count * backend.MeasureText("Ag", font).Height + this.Padding.Vertical;
+    }
+  }
+
+  private void UpdateWrapping() {
+    if (_labelPeer is not { } label || this.Backend is not { } backend)
+      return;
+    // Win32's SS_CENTERIMAGE forces one line. Keep it only when the caption fits.
+    var middle = this.TextAlign is ContentAlignment.MiddleCenter or ContentAlignment.MiddleLeft or ContentAlignment.MiddleRight;
+    label.SetWordWrap(!this.AutoSize && (!middle || this.Text.Contains('\n')
+        || backend.MeasureText(this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text, this.Font).Width > this.Width));
+  }
+
+  /// <inheritdoc/>
+  protected override void OnSizeChanged(EventArgs e) {
+    base.OnSizeChanged(e);
+    this.UpdateWrapping();
   }
 
   /// <summary>
@@ -68,6 +98,7 @@ public class Label : OwnerDrawnControl {
 
       field = value;
       _labelPeer?.SetTextAlign(value);
+      this.UpdateWrapping();
       this.Invalidate();
     }
   }
@@ -105,6 +136,8 @@ public class Label : OwnerDrawnControl {
 
       field = value;
       _labelPeer?.SetUseMnemonic(value);
+      this.ApplyAutoSize();
+      this.UpdateWrapping();
       this.Invalidate();
     }
   } = true;
@@ -172,12 +205,31 @@ public class Label : OwnerDrawnControl {
   public override bool IsNativeWidget => _labelPeer is not null;
 
   /// <summary>
-  /// Whether the current property values are all expressible by a platform static. Everything is
-  /// except an <see cref="Image"/> — none of the three renders a bitmap and a caption in one widget,
-  /// and the image-only renderings they do offer disagree with each other about placement — and a
-  /// <see cref="Control.Padding"/>, which no platform static can inset its text by.
+  /// Whether the static widget can express the current content and input behavior.
   /// </summary>
-  private bool IsNativeEligible => this.Image is null && this.Padding == default;
+  private bool IsNativeEligible => this.Image is null && this.Padding == default && !this.HandlesClick;
+
+  // Static widgets do not offer a portable press/release pair. Keep the painter only
+  // for the lifetime of the subscription, including one made via a Control reference.
+  private protected override void OnClickInterestChanged() {
+    if (this.IsRealized && this.IsNativeWidget != this.WouldBeNative)
+      this.RerealizePeer();
+  }
+
+  /// <inheritdoc/>
+  protected override void OnMouseDown(MouseEventArgs e) {
+    base.OnMouseDown(e);
+    _pressed = e.Button == MouseButtons.Left && new Rectangle(Point.Empty, this.Size).Contains(e.Location);
+  }
+
+  /// <inheritdoc/>
+  protected override void OnMouseUp(MouseEventArgs e) {
+    var pressed = _pressed;
+    _pressed = false;
+    base.OnMouseUp(e);
+    if (pressed && e.Button == MouseButtons.Left && new Rectangle(Point.Empty, this.Size).Contains(e.Location))
+      this.PerformClick();
+  }
 
   /// <summary>Setting or clearing <see cref="Control.Padding"/> can move the label between the
   /// platform static and the painter, the same swap an <see cref="Image"/> makes.</summary>
@@ -186,6 +238,7 @@ public class Label : OwnerDrawnControl {
       this.RerealizePeer();
 
     base.OnAppearanceChanged();
+    this.UpdateWrapping();
   }
 
   /// <summary>What <see cref="IsNativeWidget"/> would be if the peer were built right now.</summary>
@@ -217,6 +270,7 @@ public class Label : OwnerDrawnControl {
       label.SetTextAlign(this.TextAlign);
       label.SetBorderStyle(this.BorderStyle);
       label.SetUseMnemonic(this.UseMnemonic);
+      this.UpdateWrapping();
     }
 
     this.PushImage();
@@ -242,6 +296,7 @@ public class Label : OwnerDrawnControl {
 
   /// <inheritdoc/>
   private protected override void OnUnrealized() {
+    _pressed = false;
     _labelPeer = null;
     base.OnUnrealized();
   }
@@ -250,6 +305,7 @@ public class Label : OwnerDrawnControl {
   protected override void OnTextChanged(EventArgs e) {
     base.OnTextChanged(e);
     this.ApplyAutoSize();
+    this.UpdateWrapping();
   }
 
   /// <inheritdoc/>
@@ -373,8 +429,8 @@ public class Label : OwnerDrawnControl {
     if (!this.AutoSize || this.Backend is not { } backend)
       return;
 
-    var caption = this.Text;
-    var textSize = backend.MeasureText(caption, Application.ThemeFor(backend).DefaultFont);
+    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
+    var textSize = backend.MeasureText(caption, this.Font);
     if (this.Image is not { } image) {
       this.Size = textSize;
       return;

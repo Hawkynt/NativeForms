@@ -613,6 +613,12 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_label_set_ellipsize(nint label, int mode);
 
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_label_set_line_wrap(nint label, int wrap);
+
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_label_set_line_wrap_mode(nint label, int mode);
+
   /// <summary>Returns the single child of a <c>GtkBin</c> (a button's label or box), or 0.</summary>
   [LibraryImport(Gtk)]
   internal static partial nint gtk_bin_get_child(nint bin);

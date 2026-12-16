@@ -781,6 +781,8 @@ internal sealed class HeadlessButtonPeer : HeadlessPeer, IButtonPeer {
 }
 
 internal sealed class HeadlessLabelPeer : HeadlessPeer, ILabelPeer {
+  public bool WordWrap { get; private set; }
+  public void SetWordWrap(bool wrap) => this.WordWrap = wrap;
   public ContentAlignment TextAlign { get; private set; }
   public BorderStyle BorderStyle { get; private set; }
   public bool UseMnemonic { get; private set; } = true;
