@@ -1707,7 +1707,25 @@ nativeforms-designer mcp --http 8765 MainForm.cs        # loopback HTTP; prints 
   HTTP with the token, without it and with a wrong one. A further test connects to the machine's other
   addresses and expects a refusal.
 
-## Importing WinForms: the mapping table
+## Importing existing projects
+
+`ProjectImporter.ImportAsync` accepts a C# project, a Visual Studio solution or an XML solution.
+Select the containing solution when a project references a sibling folder. The importer follows
+project references inside the selected tree. It reports other project languages and skips links,
+build outputs, package caches and version-control folders. It leaves the solution file intact.
+
+The default destination is a sibling folder named `<project>.NativeForms`. You can supply an empty
+folder with `ProjectImportOptions.OutputDirectory`. With `InPlace`, the importer takes a snapshot,
+converts a copy, then leaves the snapshot in a sibling backup folder. It checks each original
+against the snapshot before replacing it and rolls back replacements if the operation fails.
+Importing the converted project again leaves the files untouched.
+
+Each converted project targets .NET 10. Legacy projects keep their explicit source lists,
+assembly attributes, icons, manifests and resource nesting. Packages from `packages.config`
+become package references. Check the report for custom targets, imports and assembly references
+before building. Conversion reads project XML without running the build steps.
+
+### The WinForms mapping table
 
 Every step of the WinForms importer (epic #178) reads one table, `WinFormsMapping.Default`
 (`NativeForms.Design/Import`, #235): data, not code, so coverage is measurable and a new mapping is one line.

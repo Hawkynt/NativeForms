@@ -1,0 +1,248 @@
+using System.Xml.Linq;
+using Microsoft.VisualStudio.SolutionPersistence.Serializer;
+
+namespace Hawkynt.NativeForms.Design;
+
+/// <summary>Destination and progress for a project or solution migration.</summary>
+public sealed record ProjectImportOptions {
+  /// <summary>A new or empty folder. Defaults to a sibling named after the input.</summary>
+  public string? OutputDirectory { get; init; }
+
+  /// <summary>Apply the staged conversion to the originals after making a separate backup.</summary>
+  public bool InPlace { get; init; }
+
+  /// <summary>Receives the names of the files being processed.</summary>
+  public IProgress<string>? Progress { get; init; }
+}
+
+/// <summary>The project or solution to build, its projects and forms, and the changes made.</summary>
+public sealed record ProjectImportResult(string EntryPoint, IReadOnlyList<string> Projects, IReadOnlyList<string> Forms,
+    MigrationReport Report, string? BackupDirectory, bool AlreadyImported);
+
+/// <summary>
+/// Converts a C# project or a solution to NativeForms without executing the source project's MSBuild
+/// targets, constructors or resource code. Only a successfully converted tree is published.
+/// </summary>
+public static class ProjectImporter {
+  internal static readonly StringComparer Paths = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+
+  /// <summary>Imports a .csproj, .sln or .slnx. A second import of the converted project does nothing.</summary>
+  public static async Task<ProjectImportResult> ImportAsync(string input, ProjectImportOptions? options = null, CancellationToken cancellationToken = default) {
+    ArgumentException.ThrowIfNullOrWhiteSpace(input);
+    options ??= new();
+    cancellationToken.ThrowIfCancellationRequested();
+    if (options.InPlace && options.OutputDirectory is not null)
+      throw new ArgumentException("Choose either an output directory or an in-place conversion.", nameof(options));
+
+    var entry = Path.GetFullPath(input);
+    var root = Path.GetDirectoryName(entry)!;
+    if (!File.Exists(entry))
+      throw new FileNotFoundException("The selected project or solution does not exist.", entry);
+    if (Directory.GetParent(root) is not { } parent)
+      throw new ArgumentException("Select a project in its own folder.", nameof(input));
+
+    var report = new MigrationReport();
+    var projects = await ProjectsAsync(entry, root, report, cancellationToken).ConfigureAwait(false);
+    var forms = new List<string>();
+    ProjectImportResult Result(string directory, string? backup = null, bool alreadyImported = false)
+      => new(Path.Combine(directory, Path.GetFileName(entry)), projects.Select(p => Path.Combine(directory, p)).ToArray(),
+        forms.Select(p => Path.Combine(directory, p)).ToArray(), report, backup, alreadyImported);
+
+    if (projects.All(p => ProjectConversion.IsImported(Path.Combine(root, p)))) {
+      report.Add(new(Path.GetFileName(entry), 0, "Project", MigrationOutcome.Mapped, "Already imported. No files changed."));
+      return Result(root, alreadyImported: true);
+    }
+
+    var output = options.InPlace ? root : Path.TrimEndingDirectorySeparator(Path.GetFullPath(options.OutputDirectory
+      ?? Path.Combine(parent.FullName, Path.GetFileNameWithoutExtension(entry) + ".NativeForms")));
+    if (!options.InPlace) {
+      var sourcePath = PhysicalDirectory(root);
+      var destinationPath = PhysicalDirectory(output);
+      if (Within(sourcePath, destinationPath) || Within(destinationPath, sourcePath))
+        throw new ArgumentException("Choose a destination outside the source folder.", nameof(options));
+      if (File.Exists(output) || Directory.Exists(output) && (IsLink(output) || Directory.EnumerateFileSystemEntries(output).Any()))
+        throw new IOException($"The destination '{output}' must be new or empty.");
+    }
+
+    var destinationParent = Directory.GetParent(output)!.FullName;
+    Directory.CreateDirectory(destinationParent);
+    var workspace = Directory.CreateDirectory(Path.Combine(destinationParent, ".nativeforms-" + Guid.NewGuid().ToString("N"))).FullName;
+    try {
+      var stage = Directory.CreateDirectory(Path.Combine(workspace, "converted")).FullName;
+      var original = options.InPlace ? Directory.CreateDirectory(Path.Combine(workspace, "original")).FullName : stage;
+      CopySources(root, original, report, options.Progress, cancellationToken);
+      if (options.InPlace)
+        CopySources(original, stage, null, null, cancellationToken);
+      foreach (var project in projects) {
+        cancellationToken.ThrowIfCancellationRequested();
+        options.Progress?.Report(project);
+        var conversion = new ProjectConversion(stage, project, report);
+        conversion.Convert(forms, cancellationToken);
+      }
+
+      cancellationToken.ThrowIfCancellationRequested();
+      if (options.InPlace) {
+        var backup = root + ".backup-" + Guid.NewGuid().ToString("N")[..12];
+        Directory.Move(original, backup);
+        ApplyChanges(stage, root, backup, cancellationToken);
+        return Result(root, backup);
+      }
+
+      // An existing directory is removed only if it is still empty. A concurrent writer
+      // makes the operation fail before the rename and keeps all of their files.
+      if (Directory.Exists(output))
+        Directory.Delete(output);
+      Directory.Move(stage, output);
+      return Result(output);
+    } finally {
+      Directory.Delete(workspace, recursive: true);
+    }
+  }
+
+  private static async Task<List<string>> ProjectsAsync(string entry, string root, MigrationReport report, CancellationToken token) {
+    var projects = new List<string>();
+    if (Path.GetExtension(entry).Equals(".csproj", StringComparison.OrdinalIgnoreCase))
+      Add(entry);
+    else {
+      var serializer = SolutionSerializers.GetSerializerByMoniker(entry)
+        ?? throw new ArgumentException("Choose a .csproj, .sln or .slnx file.", nameof(entry));
+      var solution = await serializer.OpenAsync(entry, token).ConfigureAwait(false);
+      foreach (var project in solution.SolutionProjects)
+        Add(Resolve(root, project.FilePath));
+    }
+
+    // Follow references even when the solution omits a helper project. A cycle is visited once.
+    for (var i = 0; i < projects.Count; ++i) {
+      token.ThrowIfCancellationRequested();
+      var project = Path.Combine(root, projects[i]);
+      var xml = XElement.Load(project);
+      foreach (var reference in xml.Descendants().Where(e => e.Name.LocalName == "ProjectReference"))
+        if ((string?)reference.Attribute("Include") is { } path && !path.Contains("$(", StringComparison.Ordinal))
+          Add(Resolve(Path.GetDirectoryName(project)!, path));
+    }
+
+    if (projects.Count == 0)
+      throw new InvalidDataException("The solution contains no C# projects.");
+    return projects;
+
+    void Add(string path) {
+      if (!Within(root, path))
+        throw new InvalidDataException($"'{path}' is outside the selected folder. Import the containing solution instead.");
+      var relative = Path.GetRelativePath(root, path);
+      if (!path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)) {
+        report.Add(new(relative, 0, "Project", MigrationOutcome.NeedsAttention, "Only C# projects can be converted. This project was left unchanged."));
+        return;
+      }
+
+      if (projects.Contains(relative, Paths))
+        return;
+      RejectLinkedParents(root, Path.GetDirectoryName(path)!);
+      if (!File.Exists(path) || IsLink(path))
+        throw new InvalidDataException($"The referenced project '{relative}' is missing or is a link.");
+      projects.Add(relative);
+    }
+  }
+
+  internal static string Resolve(string folder, string path)
+    => Path.GetFullPath(path.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar), folder);
+
+  internal static bool Within(string root, string path) {
+    var relative = Path.GetRelativePath(root, path);
+    return !Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+  }
+
+  private static bool IsLink(string path) => (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+
+  // Resolve existing ancestors for the overlap check. System temp folders themselves can
+  // be aliases (e.g. /var on macOS), but links below the source root must never be followed.
+  private static string PhysicalDirectory(string path) {
+    var current = Path.GetPathRoot(path)!;
+    foreach (var part in path[current.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries)) {
+      current = Path.Combine(current, part);
+      if (Directory.Exists(current) && IsLink(current))
+        current = Directory.ResolveLinkTarget(current, returnFinalTarget: true)!.FullName;
+    }
+    return current;
+  }
+
+  private static void RejectLinkedParents(string root, string folder) {
+    for (var directory = new DirectoryInfo(folder); directory is not null && !Paths.Equals(root, directory.FullName); directory = directory.Parent)
+      if (directory.Exists && directory.Attributes.HasFlag(FileAttributes.ReparsePoint))
+        throw new IOException($"The path '{folder}' crosses a directory link. Use its real path for conversion.");
+  }
+
+  private static void CopySources(string root, string output, MigrationReport? report, IProgress<string>? progress, CancellationToken token) {
+    Visit(root);
+
+    void Visit(string directory) {
+      foreach (var file in Directory.EnumerateFileSystemEntries(directory).Order(StringComparer.Ordinal)) {
+        token.ThrowIfCancellationRequested();
+        var name = Path.GetFileName(file);
+        var relative = Path.GetRelativePath(root, file);
+        if (name is ".git" or ".svn" or ".hg" or ".vs" or ".idea")
+          continue;
+        var attributes = File.GetAttributes(file);
+        if ((attributes & FileAttributes.ReparsePoint) != 0) {
+          report?.Add(new(relative, 0, "Link", MigrationOutcome.NeedsAttention, "Skipped a file or directory link. Copy its contents explicitly if needed."));
+          continue;
+        }
+
+        var target = Path.Combine(output, relative);
+        if ((attributes & FileAttributes.Directory) != 0) {
+          if (name.Equals("bin", StringComparison.OrdinalIgnoreCase) || name.Equals("obj", StringComparison.OrdinalIgnoreCase)
+              || name is "node_modules" or "packages")
+            continue;
+          Directory.CreateDirectory(target);
+          Visit(file);
+        } else {
+          progress?.Report(relative);
+          File.Copy(file, target);
+        }
+      }
+    }
+  }
+
+  private static void ApplyChanges(string stage, string root, string backup, CancellationToken token) {
+    var applied = new Stack<(string Path, string Original)>();
+    try {
+      foreach (var file in Directory.EnumerateFiles(stage, "*", SearchOption.AllDirectories)) {
+        token.ThrowIfCancellationRequested();
+        var relative = Path.GetRelativePath(stage, file);
+        var target = Path.Combine(root, relative);
+        var original = Path.Combine(backup, relative);
+        if (File.Exists(original) && Identical(file, original))
+          continue;
+
+        RejectLinkedParents(root, Path.GetDirectoryName(target)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        if (File.Exists(target) != File.Exists(original) || File.Exists(target) && (IsLink(target) || !Identical(target, original)))
+          throw new IOException($"'{relative}' changed during import. The backup is at '{backup}'.");
+        File.Move(file, target, overwrite: File.Exists(original));
+        applied.Push((target, original));
+      }
+    } catch {
+      while (applied.TryPop(out var change)) {
+        if (File.Exists(change.Original))
+          File.Copy(change.Original, change.Path, overwrite: true);
+        else
+          File.Delete(change.Path);
+      }
+      throw;
+    }
+  }
+
+  private static bool Identical(string a, string b) {
+    using var first = File.OpenRead(a);
+    using var second = File.OpenRead(b);
+    if (first.Length != second.Length)
+      return false;
+    Span<byte> left = stackalloc byte[4096];
+    Span<byte> right = stackalloc byte[4096];
+    while (first.ReadAtLeast(left, left.Length, throwOnEndOfStream: false) is var length && length > 0) {
+      second.ReadExactly(right[..length]);
+      if (!left[..length].SequenceEqual(right[..length]))
+        return false;
+    }
+    return true;
+  }
+}
