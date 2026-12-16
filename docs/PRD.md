@@ -2704,3 +2704,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Convert WinForms resource managers, localized forms, application accessors, bitmap and icon
       bytes and ImageList streams into typed resources (#238, #240). Verify a real WinForms stream,
       alpha masks, named PNGs, generated C#, neutral and translated captions, and damaged resources.
+- [x] Import command and wizard (#241). Share conversion, progress, cancellation, optional Release
+      build, diagnostic report, open-first-form and jump-to-code logic. Preserve existing reports
+      and leave an already converted project untouched. Cover the CLI and wizard with headless tests.
+- [ ] Check the import wizard, report navigation and first form interactively on each backend
+      (GTK 3 checked, Windows and macOS pending).

@@ -1709,6 +1709,32 @@ nativeforms-designer mcp --http 8765 MainForm.cs        # loopback HTTP; prints 
 
 ## Importing existing projects
 
+Choose **File > Import project** or **Tools > Import project**. Pick a project or solution and
+leave the destination blank for a separate copy. The wizard shows progress, opens the first
+converted form and displays a report. Double-click an entry or press Enter to jump to the
+corresponding code. Other files open in a read-only viewer.
+
+The same conversion works from a terminal without a display.
+
+```sh
+nativeforms-designer import "My App.sln" --out "My App.NativeForms"
+nativeforms-designer report "My App.NativeForms/migration.json"
+nativeforms-designer import MyApp.csproj --no-build --report changes.md
+```
+
+By default the importer runs `dotnet build` in Release mode on the result. **Build only projects
+you trust.** Build steps can execute code. Turn off **Build after import** or supply `--no-build`
+to inspect a conversion first. A failed build leaves the converted source and compiler locations
+in the report for review. The command returns 0 for success, 1 for a conversion or build failure,
+2 for invalid options and 130 for cancellation. Cancel or Ctrl+C stops the current operation.
+Cancelling the build leaves the already converted files in place.
+
+Use `--report` with a new filename to write JSON or with a `.md` extension for Markdown. An
+existing `migration.json` in the input is preserved. The default report gets a distinct name in
+that case. Use `--in-place` only if you intend to change the source tree. It creates a sibling
+backup and cannot be combined with `--out`. Running the importer on the converted project again
+skips the build and leaves the existing files, including the report, alone.
+
 `ProjectImporter.ImportAsync` accepts a C# project, a Visual Studio solution or an XML solution.
 Select the containing solution when a project references a sibling folder. The importer follows
 project references inside the selected tree. It reports other project languages and skips links,
@@ -1846,7 +1872,7 @@ symbols are not drawn bold, because `CodeToken` carries a colour and no font sty
 
 The code view (#204) has the editor without the language services yet, no caret position in the
 status bar, and no resource files as documents. The shell (#202) has no Order group (z-order needs a reorder edit in the code
-model), no clipboard commands, no import of a WinForms project or resources on the Tools tab, no Bindings,
+model), no clipboard commands, no import of resources on the Tools tab, no Bindings,
 Find results or Graphs panes, and no anchor editing on the Layout tab. The Insert tab's groups are
 ribbon buttons; the ribbon has no scrolling gallery control.
 

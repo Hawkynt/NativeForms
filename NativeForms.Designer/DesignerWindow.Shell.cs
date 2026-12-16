@@ -123,6 +123,7 @@ internal sealed partial class DesignerWindow {
 
     this.Add("file.new", new("&New", "New", () => this.NewForm()) { ShortcutKeys = Keys.Control | Keys.N, Description = "New form" });
     this.Add("file.open", new("&Open", "Open", () => this.OpenWithPrompt()) { ShortcutKeys = Keys.Control | Keys.O, Description = "Open a form" });
+    this.Add("file.import", new("Import project", "Open", this.ImportProject) { Description = "Convert an existing project or solution to NativeForms" });
     this.Add("file.save", new("&Save", "Save", () => this.Save()) { ShortcutKeys = Keys.Control | Keys.S, CanExecute = () => this.Session is { IsDirty: true } || this.BrokenDesignerDocument is not null });
     this.Add("file.saveAs", new("Save &As", "SaveAs", () => this.SaveAs()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.S, CanExecute = hasDocument });
     this.Add("file.exit", new("E&xit", "Exit", this.Close));
@@ -474,6 +475,7 @@ internal sealed partial class DesignerWindow {
         this.Group("Edit", RibbonItemSize.Large, "edit.delete"));
 
     var tools = new RibbonTab("Tools");
+    tools.Groups.Add(this.Group("Migration", RibbonItemSize.Large, "file.import"));
     tools.Groups.Add(this.Group("MCP", RibbonItemSize.Large, "tools.serveMcp", "tools.copyMcpToken"));
 
     _ribbon.Tabs.AddRange(home, _insertTab, layout, code, view, tools, _controlTab);
@@ -545,7 +547,7 @@ internal sealed partial class DesignerWindow {
 
   private void BuildHamburgerMenu() {
     var file = new ToolStripMenuItem("&File");
-    foreach (var id in (ReadOnlySpan<string>)["file.new", "file.open"])
+    foreach (var id in (ReadOnlySpan<string>)["file.new", "file.open", "file.import"])
       file.DropDownItems.Add(this.Command(id).CreateMenuItem(_images));
     file.DropDownItems.Add(_recentMenu);
     foreach (var id in (ReadOnlySpan<string>)["file.save", "file.saveAs"])
@@ -608,7 +610,7 @@ internal sealed partial class DesignerWindow {
   #region Backstage
 
   private void BuildBackstage() {
-    foreach (var id in (ReadOnlySpan<string>)["file.new", "file.open", "file.save", "file.saveAs"])
+    foreach (var id in (ReadOnlySpan<string>)["file.new", "file.open", "file.import", "file.save", "file.saveAs"])
       this.AddBackstageCommand(id);
 
     var recentButtons = new Panel { Dock = DockStyle.Top, Height = 36 };

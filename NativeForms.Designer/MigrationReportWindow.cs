@@ -13,13 +13,36 @@ internal interface IMigrationReportPrompts {
   void ShowError(string message);
 }
 
-/// <summary>The report window's prompts as the platform's file opener and a message box.</summary>
-internal sealed class MigrationReportDialogs : IMigrationReportPrompts {
+/// <summary>Navigate to the converted code. Never shell-execute a path supplied in a report.</summary>
+internal sealed class MigrationReportDialogs(DesignerWindow? owner = null, IReadOnlyList<string>? forms = null) : IMigrationReportPrompts {
   /// <inheritdoc/>
   public void OpenCode(string file, int line) {
     try {
-      using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file) { UseShellExecute = true });
-    } catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException) {
+      var source = File.ReadAllText(file);
+      var offset = 0;
+      for (var n = 1; n < line && source.IndexOf('\n', offset) is >= 0 and var end; ++n)
+        offset = end + 1;
+      if (owner is not null) {
+        if (owner.ShowCode(file, offset) is not null)
+          return;
+        var designer = forms?.FirstOrDefault(f => f == file || f[..^".Designer.cs".Length] + ".cs" == file);
+        if (designer is not null) {
+          if (owner.Open(designer))
+            owner.ShowCode(file, offset);
+          return;
+        }
+      }
+
+      var editor = new CodeTextBox { ReadOnly = true, Dock = DockStyle.Fill, Text = CodeDocument.ToEditor(source) };
+      var viewer = new Form { Text = file, ClientSize = new(960, 600), StartPosition = FormStartPosition.CenterScreen };
+      viewer.Controls.Add(editor);
+      viewer.Load += (_, _) => {
+        editor.Select(CodeDocument.ToEditorOffset(source, offset), 0);
+        editor.ScrollToCaret();
+        editor.Focus();
+      };
+      viewer.Show();
+    } catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or PlatformNotSupportedException) {
       this.ShowError($"{Path.GetFileName(file)} could not be opened: {e.Message}");
     }
   }
@@ -156,7 +179,13 @@ internal sealed class MigrationReportWindow : Form {
     if (this.Grid.SelectedItem is not MigrationItem item || item.File.Length == 0)
       return false;
 
-    var path = Path.IsPathRooted(item.File) ? item.File : Path.GetFullPath(Path.Combine(this.Folder, item.File));
+    string path;
+    try {
+      path = Path.GetFullPath(item.File, Path.GetFullPath(this.Folder));
+    } catch (Exception e) when (e is ArgumentException or IOException or NotSupportedException) {
+      _prompts.ShowError(e.Message);
+      return false;
+    }
     if (!File.Exists(path)) {
       _prompts.ShowError($"{item.File} is not in {this.Folder}.");
       return false;
