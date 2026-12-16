@@ -92,27 +92,53 @@ internal sealed class DesignerVisionTests {
   }
 
   [Test]
-  public void A_preview_theme_chosen_while_the_code_view_hides_the_form_shows_once_the_design_is_back() {
+  public void Rendering_a_background_document_keeps_nested_controls_and_respects_hidden_children() {
+    using var scratch = new ScratchFolder();
+    var window = Open(scratch);
+    var root = window.Surface!.Scene.Root;
+    var group = new Panel { Bounds = new(0, 0, 64, 64) };
+    var color = new Panel { Dock = DockStyle.Fill, BackColor = System.Drawing.Color.Magenta };
+    group.Controls.Add(color);
+    root.Controls.Add(group);
+    byte[] Render() => (byte[])window.Surface.Commands.Execute("form.render").Value!;
+
+    var shown = Render();
+    color.Visible = false;
+    var hidden = Render();
+    Assert.That(shown, Is.Not.EqualTo(hidden));
+    window.Commands["view.code"].Execute();
+    Assert.That(root.Visible, Is.False);
+    Assert.That(Render(), Is.EqualTo(hidden));
+    color.Visible = true;
+    Assert.That(Render(), Is.EqualTo(shown));
+    Assert.That(root.Visible, Is.False, "rendering must not switch tabs");
+    Assert.That(window.Surface.Scene.HitTest(new(20, 70)), Is.EqualTo("panel1"));
+
+    var split = new SplitContainer { Bounds = new(0, 0, 160, 100), Panel1Collapsed = true };
+    root.Controls.Add(split);
+    var collapsed = Render();
+    split.Panel1.Controls.Add(new Panel { Dock = DockStyle.Fill, BackColor = System.Drawing.Color.Cyan });
+    Assert.That(Render(), Is.EqualTo(collapsed), "a collapsed panel still vetoes its children");
+    split.Panel1Collapsed = false;
+    Assert.That(Render(), Is.Not.EqualTo(collapsed));
+  }
+
+  [Test]
+  public void A_preview_theme_chosen_while_the_code_view_hides_the_form_updates_the_simulation_immediately() {
     using var scratch = new ScratchFolder();
     var window = Open(scratch);
     var vision = window.ShowVisionPreview();
     var before = vision.Normal!;
 
     window.Commands["view.code"].Execute();
-    Assume.That(window.Surface!.Scene.Root.Visible, Is.False, "the design is behind the code tab");
+    Assert.That(window.Surface!.Scene.Root.Visible, Is.False, "the design is behind the code tab");
     window.SelectPreview(window.PreviewChoices.Single(c => c.Label == "Dark"));
-    Assert.Multiple(() => {
-      Assert.That(vision.IsStale, Is.True);
-      Assert.That(vision.Normal, Is.SameAs(before), "a hidden form would render without its controls");
-    });
+    var background = vision.Normal!;
+    Assert.That(background.Argb, Is.Not.EqualTo(before.Argb), "the dark form");
 
     window.Commands["view.designer"].Execute();
     var (_, _, now) = ImageDecoder.DecodePng((byte[])window.Surface.Commands.Execute("form.render").Value!);
-    Assert.Multiple(() => {
-      Assert.That(vision.IsStale, Is.False);
-      Assert.That(vision.Normal!.Argb, Is.Not.EqualTo(before.Argb), "the dark form");
-      Assert.That(vision.Normal.Argb, Is.EqualTo(now));
-    });
+    Assert.That(background.Argb, Is.EqualTo(now));
   }
 
   [Test]

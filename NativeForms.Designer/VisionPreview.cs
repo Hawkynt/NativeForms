@@ -115,9 +115,6 @@ internal sealed class VisionPreview {
   /// <summary>The last simulated rendering.</summary>
   public DesignRendering? Simulated { get; private set; }
 
-  /// <summary>Whether the form changed while it could not be rendered (hidden behind another document); the next <see cref="Refresh"/> catches up.</summary>
-  public bool IsStale { get; private set; }
-
   /// <summary>What an export writes: both side by side when comparing, else the simulated one.</summary>
   public DesignRendering? Picture
     => this.Normal is null || this.Simulated is null ? null
@@ -135,13 +132,6 @@ internal sealed class VisionPreview {
       return;
     }
 
-    // A form behind another document tab is not visible, and its controls would not be drawn.
-    if (!surface.Scene.Root.Visible) {
-      this.IsStale = true;
-      return;
-    }
-
-    this.IsStale = false;
     var png = (byte[])surface.Commands.Execute("form.render").Value!;
     var (width, height, argb) = ImageDecoder.DecodePng(png);
     this.Normal = new(width, height, argb, png);

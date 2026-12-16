@@ -2519,7 +2519,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] The surface, the inspector, the outline, save / save as and undo/redo run through the commands;
       every existing designer test passes unchanged.
 - [x] `form.render`: the scene to PNG through an off-screen bitmap (`OwnerDrawnControl.DrawTo` per
-      control), headless through the managed `SoftwareBitmapSurface`.
+      control), headless through the managed `SoftwareBitmapSurface`. Background documents render
+      the same controls as the foreground, including in the vision simulation (#369).
 - [x] `DesignSession`: the windowless host (history, surface, inspector, outline, commands).
 - [ ] The commands of later features (bindings, resources, refactorings, import, graphs, sketch)
       register as they land.
