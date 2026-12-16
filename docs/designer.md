@@ -212,8 +212,7 @@ The simulation works in linear sRGB. The constants are the precomputed sRGB ones
 (public domain). The severity slider is enabled for the modes that take one. **Side by side** shows
 the normal rendering beside the simulated one, and **Export…** saves what the pane shows as a PNG. The
 picture follows every edit and every change of the form preview. For the OS high-contrast theme, preview
-the form in High contrast. While the form is behind another document tab (the code view), the
-pane waits and catches up once the design shows again.
+the form in High contrast. The simulation also updates while you edit the form in code view.
 
 `VisionSimulation` (NativeForms.Design) does the work on any pixels, and `form.render` takes `vision`
 and `severity`, so a tool host can render the form as seen.
@@ -1089,9 +1088,9 @@ The built-in commands:
 through `OwnerDrawnControl.DrawTo`, offset and zoomed to its place, and is clipped to its container.
 When a backend runs, the bitmap is the platform's `CreateBitmapSurface`, with real text. In a headless
 host the managed `SoftwareBitmapSurface` is used: shapes are exact, but text is drawn as greeked bars,
-because there is no font engine. `DesignerCommands.BitmapFactory` picks another surface. Controls
-are drawn only when the form is visible. A form behind another document tab of the designer (its code
-view) renders without them.
+because there is no font engine. `DesignerCommands.BitmapFactory` picks another surface. The picture
+is the same whichever document tab is active. Collapsed panels and inactive pages within the
+form stay hidden.
 
 `DesignSession` is the windowless host: history, surface, inspector, outline and command layer, wired
 as the designer app wires them. Tool servers, scripts and tests drive it.

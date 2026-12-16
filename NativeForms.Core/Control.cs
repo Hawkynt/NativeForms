@@ -268,6 +268,9 @@ public abstract class Control {
   /// value peers are fed and container vetoes combine with.</summary>
   internal bool IsVisibleLocal => _visible;
 
+  /// <summary>Visibility at the immediate parent's boundary, including the container's veto.</summary>
+  internal bool IsVisibleInParent => this.Parent is { } parent ? parent.GetChildPeerVisible(this) : _visible;
+
   /// <summary>Arbitrary caller-owned data attached to the control, exactly like Windows Forms —
   /// the toolkit never reads it.</summary>
   public object? Tag { get; set; }
@@ -2114,7 +2117,7 @@ public abstract class Control {
 
   /// <summary>Re-applies this control's local visibility to its peer through the parent's veto.</summary>
   internal void PushPeerVisible()
-      => _peer?.SetVisible(this.Parent is { } parent ? parent.GetChildPeerVisible(this) : _visible);
+      => _peer?.SetVisible(this.IsVisibleInParent);
 
   /// <summary>
   /// Re-applies visibility to this control's peer and, depth-first, to every descendant's — each

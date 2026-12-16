@@ -64,7 +64,7 @@ public static class DesignRenderer {
 
       DesignRootPanel.DrawGrid(graphics, gridDots, root.Size, scale, at, DesignRootPanel.GridColor(root.BackColor));
       foreach (var child in root.Controls)
-        if (child.Visible)
+        if (child.IsVisibleInParent)
           Draw(graphics, child, new(child.Left, child.Top), scale, at);
     } finally {
       local.PopClip();
@@ -87,8 +87,10 @@ public static class DesignRenderer {
           break;
       }
 
+      // Recursion already tested every ancestor inside the scene. The host's
+      // selected document must have no bearing on the off-screen picture.
       foreach (var child in control.Controls)
-        if (child.Visible)
+        if (child.IsVisibleInParent)
           Draw(graphics, child, new(origin.X + child.Left, origin.Y + child.Top), scale, at);
     } finally {
       local.PopClip();

@@ -14,8 +14,7 @@ internal sealed partial class DesignerWindow {
     if (_vision is null) {
       _vision = new(() => this.Surface);
       _vision.ExportRequested += (_, _) => this.ExportVision();
-      // Beside the design, not in its well: a form behind another document renders without its controls,
-      // and the simulation follows the edits while the form stays in view.
+      // Keep the simulation beside the design so edits are visible in both.
       if (_errorsPane.DockState == DockState.Docked)
         _dock.DockAsTab(_vision.Pane, _errorsPane);
       else

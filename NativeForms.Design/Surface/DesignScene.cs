@@ -137,7 +137,7 @@ public sealed class DesignScene {
       var children = parent.Controls;
       for (var i = children.Count - 1; i >= 0; --i) {
         var child = children[i];
-        if (!child.Visible)
+        if (!child.IsVisibleInParent)
           continue;
 
         var bounds = child.Bounds;

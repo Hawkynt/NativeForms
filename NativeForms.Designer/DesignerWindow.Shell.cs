@@ -770,11 +770,7 @@ internal sealed partial class DesignerWindow {
       if (!ReferenceEquals(e.Content, _documentPane))
         e.Content.DockState = DockState.Hidden;
     };
-    _dock.ActiveContentChanged += (_, _) => {
-      this.ShowDocumentInfo();
-      if (_vision is { IsStale: true })
-        this.RefreshVision();
-    };
+    _dock.ActiveContentChanged += (_, _) => this.ShowDocumentInfo();
   }
 
   /// <summary>The default arrangement: the toolbox left, the outline over the (taller) properties right, the errors along the bottom.</summary>
