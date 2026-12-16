@@ -67,6 +67,21 @@ internal sealed class WinFormsFallbacksTests {
     => WinFormsFallbacks.Apply("MainForm.Designer.cs", Designer.ReplaceLineEndings("\n"), "MainForm.cs", CodeBehind.ReplaceLineEndings("\n"));
 
   [Test]
+  public void Inline_statements_do_not_swallow_siblings_or_move_hooks_outside_the_class() {
+    const string designer = "partial class Home { private void InitializeComponent() { Text = \"A\"; this.IsMdiContainer = true; this.TopMost = true; } }";
+    const string code = "partial class Home : Form { public Home() { InitializeComponent(); } }";
+    var result = WinFormsFallbacks.Apply("Home.Designer.cs", designer, "Home.cs", code);
+    Assert.Multiple(() => {
+      Assert.That(result.Designer, Does.Contain("Text = \"A\";").And.Contain("this.TopMost = true;"));
+      Assert.That(result.Designer, Does.Not.Contain("this.IsMdiContainer = true;"));
+      Assert.That(result.CodeBehind, Does.Contain("this.IsMdiContainer = true;"));
+      Assert.That(DesignDocument.Parse(result.Designer).HasInitializeComponent, Is.True);
+      Assert.That(CSharpSyntaxTree.ParseText(result.Designer).GetDiagnostics(), Is.Empty);
+      Assert.That(CSharpSyntaxTree.ParseText(result.CodeBehind).GetDiagnostics(), Is.Empty);
+    });
+  }
+
+  [Test]
   public void Given_AChart_Then_APlaceholderPanelNamedChart1WithTheSameBoundsExists_AndTheReportListsItWithItsLocation() {
     var result = Run();
     var entry = result.Report.Items.Single(i => i.Item == "chart1 (Chart)");

@@ -152,6 +152,7 @@ public static class WinFormsFallbacks {
         var source = ownerMap.Source;
         var map = target.Kind switch {
           TargetKind.Event => mapping.FindEvent(source, member),
+          TargetKind.Call when target.CastType is { } castType => mapping.FindMethod(source, Simple(castType) + "." + member),
           TargetKind.Call => mapping.FindMethod(source, member) ?? mapping.FindProperty(source, member.Split('.')[0]),
           _ => mapping.FindProperty(source, member.Split('.')[0]),
         };
@@ -350,7 +351,8 @@ public static class WinFormsFallbacks {
     } else {
       var close = type.CloseBraceToken.SpanStart;
       var lineStart = text.Lines.GetLineFromPosition(close).Start;
-      result = text.WithChanges(new TextChange(new(lineStart, 0), method.ToString())).ToString();
+      var insertion = text.ToString(TextSpan.FromBounds(lineStart, close)).AsSpan().Trim().IsEmpty ? lineStart : close;
+      result = text.WithChanges(new TextChange(new(insertion, 0), method.ToString())).ToString();
     }
 
     // Each moved statement's line in the code-behind, for the report.
@@ -404,11 +406,13 @@ public static class WinFormsFallbacks {
     return content[..(content.Length - content.TrimStart().Length)];
   }
 
-  /// <summary>The whole lines a node stands on, line break included.</summary>
+  /// <summary>Include indentation and the line break only where this node owns the line.</summary>
   private static TextSpan FullLines(SourceText text, SyntaxNode node) {
     var first = text.Lines.GetLineFromPosition(node.SpanStart);
     var last = text.Lines.GetLineFromPosition(node.Span.End);
-    return TextSpan.FromBounds(first.Start, last.EndIncludingLineBreak);
+    var start = text.ToString(TextSpan.FromBounds(first.Start, node.SpanStart)).AsSpan().Trim().IsEmpty ? first.Start : node.SpanStart;
+    var end = text.ToString(TextSpan.FromBounds(node.Span.End, last.End)).AsSpan().Trim().IsEmpty ? last.EndIncludingLineBreak : node.Span.End;
+    return TextSpan.FromBounds(start, end);
   }
 
   /// <summary>Puts a node's lines between <c>#if WINFORMS_ORIGINAL</c> and <c>#endif</c>.</summary>
@@ -418,7 +422,8 @@ public static class WinFormsFallbacks {
     if (!lines.EndsWith('\n'))
       lines += "\n";
 
-    return new(span, $"#if {OriginalSymbol}\n{lines}#endif\n");
+    var prefix = span.Start > 0 && text[span.Start - 1] != '\n' ? "\n" : "";
+    return new(span, $"{prefix}#if {OriginalSymbol}\n{lines}#endif\n");
   }
 
   /// <summary>The changes in text order; an insertion at a removed span's start comes first.</summary>

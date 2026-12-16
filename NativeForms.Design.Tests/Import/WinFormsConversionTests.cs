@@ -1,0 +1,253 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+namespace Hawkynt.NativeForms.Design.Tests;
+
+[TestFixture]
+internal sealed class WinFormsConversionTests {
+  private const string Designer = """
+    using System.Windows.Forms;
+    namespace Store;
+    partial class Home {
+      private System.ComponentModel.IContainer components;
+      protected override void Dispose(bool disposing) {
+        if (disposing && components != null) components.Dispose();
+        base.Dispose(disposing);
+      }
+
+      private void InitializeComponent() {
+        this.components = new System.ComponentModel.Container();
+        this.tabs = new System.Windows.Forms.TabControl();
+        this.orders = new System.Windows.Forms.TabPage();
+        this.split = new SplitContainer();
+        this.grid = new DataGridView();
+        this.what = new DataGridViewTextBoxColumn();
+        this.done = new DataGridViewCheckBoxColumn();
+        this.visit = new DataGridViewLinkColumn();
+        this.bar = new ToolStrip();
+        this.open = new ToolStripButton();
+        this.ticker = new System.Windows.Forms.Timer(components);
+        this.table = new TableLayoutPanel();
+        this.greeting = new Label();
+        ((System.ComponentModel.ISupportInitialize)(this.grid)).BeginInit();
+        this.SuspendLayout();
+        this.tabs.Dock = DockStyle.Fill;
+        this.tabs.Controls.Add(this.orders);
+        this.orders.Text = "Orders";
+        this.orders.Controls.Add(this.split);
+        this.split.Dock = DockStyle.Fill;
+        this.split.Panel1.Controls.Add(this.table);
+        this.split.Panel2.Controls.Add(this.grid);
+        this.table.Dock = DockStyle.Fill;
+        this.table.ColumnCount = 2;
+        this.table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 25F));
+        this.table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        this.table.Controls.Add(this.greeting, 1, 0);
+        this.greeting.Text = "Hello";
+        this.greeting.Font = new System.Drawing.Font("Arial", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+        this.greeting.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+        this.grid.Dock = DockStyle.Fill;
+        this.what.HeaderText = "What";
+        this.what.Width = 180;
+        this.done.HeaderText = "Done";
+        this.visit.HeaderText = "Visit";
+        this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.what, this.done, this.visit });
+        this.open.Text = "Open";
+        this.open.Click += new System.EventHandler(this.OpenOrder);
+        this.bar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.open });
+        this.ticker.Interval = 250;
+        this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+        this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+        this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Fixed3D;
+        this.ClientSize = new System.Drawing.Size(640, 480);
+        this.Controls.Add(this.tabs);
+        this.Controls.Add(this.bar);
+        ((System.ComponentModel.ISupportInitialize)(this.grid)).EndInit();
+        this.ResumeLayout(false);
+      }
+      private System.Windows.Forms.TabControl tabs;
+      private TabPage orders;
+      private SplitContainer split;
+      private DataGridView grid;
+      private DataGridViewTextBoxColumn what;
+      private DataGridViewCheckBoxColumn done;
+      private DataGridViewLinkColumn visit;
+      private ToolStrip bar;
+      private ToolStripButton open;
+      private System.Windows.Forms.Timer ticker;
+      private TableLayoutPanel table;
+      private Label greeting;
+    }
+    """;
+
+  private const string Code = """
+    using System;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Home : Form {
+      public Home() { InitializeComponent(); }
+      private void OpenOrder(object sender, EventArgs e) {
+        MessageBox.Show("Open?", "Orders", MessageBoxButtons.YesNo);
+      }
+    }
+    """;
+
+  [Test]
+  public void Nested_designer_reopens_with_real_pages_cells_columns_and_tool_items() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Home.Designer.cs"] = Designer,
+      ["Home.cs"] = Code,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Home.Designer.cs"];
+    Compile(result.Files);
+    var doc = DesignDocument.Parse(converted);
+    Assert.That(doc.Diagnostics, Is.Empty, converted);
+    Assert.That(doc.HasInitializeComponent, Is.True);
+    Assert.That(doc.Write(), Is.EqualTo(converted));
+    var scene = DesignScene.Build(doc, ToolkitCatalog.Catalog);
+    Assert.Multiple(() => {
+      Assert.That(scene.Root.Size, Is.EqualTo(new Size(640, 480)));
+      Assert.That(scene.Find("tabs"), Is.TypeOf<TabControl>());
+      Assert.That(scene.Find("orders"), Is.TypeOf<TabPage>());
+      Assert.That(scene.Find("grid"), Is.TypeOf<DataGridView>());
+      Assert.That(scene.Find("greeting"), Is.TypeOf<Label>());
+      Assert.That(scene.Find("bar"), Is.TypeOf<ToolStrip>());
+      Assert.That(converted, Does.Contain("AutoScaleDimensions").And.Contain("AutoScaleMode.Font").And.Contain("FormBorderStyle.FixedSingle"));
+      Assert.That(converted, Does.Contain("components.Add(").And.Not.Contain("override void Dispose("));
+      Assert.That(converted, Does.Not.Contain("System.Windows.Forms."));
+      Assert.That(result.Report.Items.Any(i => i.Item.Contains("BeginInit", StringComparison.Ordinal)), Is.True);
+      Assert.That(result.Report.Items.Any(i => i.Outcome == MigrationOutcome.Mapped && i.Item.Contains("greeting", StringComparison.Ordinal)), Is.True);
+    });
+    var split = (SplitContainer)scene.Find("split")!;
+    var table = (TableLayoutPanel)scene.Find("table")!;
+    var label = (Label)scene.Find("greeting")!;
+    var grid = (DataGridView)scene.Find("grid")!;
+    Assert.Multiple(() => {
+      Assert.That(((TabControl)scene.Find("tabs")!).TabPages.Single().Text, Is.EqualTo("Orders"));
+      Assert.That(grid.Parent, Is.SameAs(split.Panel2));
+      Assert.That(table.Parent, Is.SameAs(split.Panel1));
+      Assert.That(table.GetCellPosition(label), Is.EqualTo(new TableLayoutPanelCellPosition(1, 0)));
+      Assert.That(table.ColumnStyles.Count, Is.EqualTo(2));
+      Assert.That(label.Left, Is.EqualTo(25));
+      Assert.That(label.TextAlign, Is.EqualTo(ContentAlignment.MiddleCenter));
+      Assert.That(label.Font.Style, Is.EqualTo(FontStyle.Bold));
+      Assert.That(grid.Columns.Select(c => c.Kind), Is.EqualTo(new[] { DataGridViewColumnKind.Text, DataGridViewColumnKind.Check, DataGridViewColumnKind.Link }));
+      Assert.That(grid.Columns.Select(c => c.HeaderText), Is.EqualTo(new[] { "What", "Done", "Visit" }));
+      Assert.That(grid.Columns.First().Width, Is.EqualTo(180));
+      Assert.That(((ToolStrip)scene.Find("bar")!).Items.Single().Text, Is.EqualTo("Open"));
+      Assert.That(doc.FindComponent("open")!.Events.Single().Handler, Is.EqualTo("OpenOrder"));
+      Assert.That(DesignRenderer.Render(scene, 1, (w, h, color) => new SoftwareBitmapSurface(w, h, color)).Argb.Distinct().Count(), Is.GreaterThan(2));
+    });
+  }
+
+  [Test]
+  public void Code_behind_uses_symbols_preserves_unrelated_names_and_keeps_unavailable_calls() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Home.cs"] = """
+        using System;
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        using Forms = System.Windows.Forms;
+        namespace Store;
+        class Person : INotifyPropertyChanged {
+          public string Name { get; set; }
+          public event PropertyChangedEventHandler PropertyChanged;
+        }
+        class Button { public string Caption => "Button"; }
+        partial class Home : Forms.Form {
+          private Person person = new Person();
+          public Home() {
+            InitializeComponent();
+            edit.DataBindings.Add("Text", person, "Name");
+            var myButton = new Button();
+            edit.Text = myButton.Caption;
+            this.BeginInvoke(new MethodInvoker(() => edit.Text = "OK"));
+            this.Refresh();
+            MessageBox.Show(edit.Text, "Name", MessageBoxButtons.YesNo);
+          }
+        }
+        """,
+      ["Home.Designer.cs"] = """
+        namespace Store;
+        partial class Home {
+          private System.Windows.Forms.TextBox edit;
+          private void InitializeComponent() {
+            edit = new System.Windows.Forms.TextBox();
+            edit.Left = 10;
+            edit.ShortcutsEnabled = false;
+            Controls.Add(edit);
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["Home.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("edit.Bind(").And.Contain("m => m.Name").And.Contain("c.Text = v"));
+      Assert.That(code, Does.Contain("new Button()").And.Contain("myButton.Caption"));
+      Assert.That(code, Does.Contain("MessageBox.Show(edit.Text, \"Name\", MessageBoxButtons.YesNo);"));
+      Assert.That(code, Does.Contain("BeginInvoke(").And.Not.Contain("new MethodInvoker("));
+      Assert.That(result.Files.Values.Any(t => t.Contains("ShortcutsEnabled", StringComparison.Ordinal)), Is.True);
+      Assert.That(result.Report.Items.Any(i => i.Outcome == MigrationOutcome.NeedsAttention && i.Original?.Contains("ShortcutsEnabled") == true), Is.True);
+    });
+    Compile(result.Files);
+  }
+
+  [Test]
+  public void Application_startup_registers_all_backends_once_and_leaves_strings_and_comments_alone() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Program.cs"] = """
+        using System.Windows.Forms;
+        class Program {
+          static void Main() {
+            // System.Windows.Forms.Application.Run
+            Application.EnableVisualStyles();
+            Application.SetHighDpiMode(HighDpiMode.SystemAware);
+            Application.SetCompatibleTextRenderingDefault(false);
+            ApplicationConfiguration.Initialize();
+            Application.Run(new Form { Text = "System.Windows.Forms.Button" });
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["Program.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code.Split("BackendRegistry.Register").Length - 1, Is.EqualTo(3), code);
+      Assert.That(code, Does.Contain("Application.Run(").And.Contain("Win32Backend()").And.Contain("CocoaBackend()").And.Contain("GtkBackend()"));
+      Assert.That(code, Does.Contain("// System.Windows.Forms.Application.Run").And.Contain("\"System.Windows.Forms.Button\""));
+      Assert.That(code, Does.Not.Contain("SetHighDpiMode(").And.Not.Contain("EnableVisualStyles(").And.Not.Contain("ApplicationConfiguration.Initialize("));
+    });
+  }
+
+  [Test]
+  public async Task Project_conversion_preserves_BOM_line_endings_user_controls_and_source_files() {
+    var temp = Directory.CreateTempSubdirectory("nf-control-import-");
+    try {
+      var root = temp.CreateSubdirectory("App").FullName;
+      var project = Path.Combine(root, "App.csproj");
+      File.WriteAllText(project, """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><UseWindowsForms>true</UseWindowsForms></PropertyGroup></Project>""");
+      var source = "using System.Windows.Forms;\r\npartial class Entry : UserControl { public Entry() { InitializeComponent(); } }\r\n";
+      File.WriteAllText(Path.Combine(root, "Entry.cs"), source, new System.Text.UTF8Encoding(true));
+      File.WriteAllText(Path.Combine(root, "Entry.Designer.cs"), "partial class Entry { void InitializeComponent() { this.Size = new System.Drawing.Size(80, 90); } }");
+      var migrated = await ProjectImporter.ImportAsync(project);
+      var form = migrated.Forms.Single();
+      var code = Path.Combine(Path.GetDirectoryName(form)!, "Entry.cs");
+      Assert.Multiple(() => {
+        Assert.That(File.ReadAllText(code), Does.Contain("UserControl").And.Contain("\r\n").And.Not.Contain("System.Windows.Forms"));
+        Assert.That(File.ReadAllBytes(code).Take(3), Is.EqualTo(new byte[] { 0xef, 0xbb, 0xbf }));
+        Assert.That(File.ReadAllText(Path.Combine(root, "Entry.cs")), Is.EqualTo(source));
+        Assert.That(DesignDocument.Parse(File.ReadAllText(form), rootType: "UserControl").RootComponent.Properties.Single().Name, Is.EqualTo("Size"));
+      });
+    } finally {
+      temp.Delete(true);
+    }
+  }
+
+  internal static void Compile(IReadOnlyDictionary<string, string> files) {
+    var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
+    var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+    var errors = result.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
+    Assert.That(errors, Is.Empty, string.Join("\n", errors) + "\n" + string.Join("\n", files.Values));
+  }
+}

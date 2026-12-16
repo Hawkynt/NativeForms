@@ -85,6 +85,8 @@ internal sealed partial class ProjectConversion {
 
     this.ConvertPackages();
     this.ConvertItems(legacy, files);
+    if (winForms)
+      this.ConvertWinForms(files, forms, token);
     if (usesToolkit) {
       // The four packages are released independently. Pin a matching, published set.
       this.AddPackage("Hawkynt.NativeForms", "1.0.0.336");
