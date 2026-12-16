@@ -21,6 +21,28 @@ internal sealed class ThemeResourceTests {
 
   private static Stream Utf8(string text) => new MemoryStream(Encoding.UTF8.GetBytes(text));
 
+  [Test]
+  public void Explicit_application_theme_controls_the_native_appearance_until_cleared_or_following_the_desktop() {
+    var backend = new HeadlessBackend();
+    Application.Theme = DarkTheme.Instance;
+    backend.RunAction = () => {
+      Assert.That(backend.DarkAppearance, Is.True);
+      Application.Theme = DefaultTheme.Instance;
+      Assert.That(backend.DarkAppearance, Is.False);
+      Application.Theme = null;
+      Assert.That(backend.DarkAppearance, Is.Null);
+      Application.Theme = DarkTheme.Instance;
+      Application.FollowSystemTheme(DefaultTheme.Instance, DarkTheme.Instance);
+      Assert.That(backend.DarkAppearance, Is.Null, "Following must not pin the current system appearance.");
+      backend.FireThemeChanged();
+      Assert.That(backend.DarkAppearance, Is.Null);
+      Application.Theme = DarkTheme.Instance;
+      Assert.That(backend.DarkAppearance, Is.True);
+    };
+    Application.Run(new Form(), backend);
+    Assert.That(backend.DarkAppearance, Is.Null, "Release the override when the application loop exits.");
+  }
+
   private static readonly Func<ITheme, object>[] _entries = [
     t => t.WindowBackground, t => t.ControlBackground, t => t.ControlText, t => t.DisabledText,
     t => t.FieldBackground, t => t.Accent, t => t.SelectionBackground, t => t.SelectionText, t => t.Border,

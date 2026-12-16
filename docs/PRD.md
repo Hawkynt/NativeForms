@@ -213,6 +213,9 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       `Application.ThemeChanged`; assigning repaints realized owner-drawn controls through the same
       path as a desktop change, reassigning the same instance re-announces it, and a desktop change
       keeps the application's theme. Backends stay sealed. Pinned by `ApplicationThemeTests`.
+  - [x] Forward explicit light/dark choices to the backend before realization and on changes. Clear
+        overrides on return to system colours, desktop following and loop exit (#317, `ThemeResourceTests`).
+  - [ ] Verify native Aqua and Dark Aqua window chrome, menus and dialogs on macOS (#317).
   - [x] Theme resources (#274): the versioned `*.nftheme` JSON format (`ThemeResource`) — `basedOn`
         system/light/dark/high contrast plus only the differing colours, default font and metrics;
         `ThemeResource.Load(stream)` → `ITheme` through a hand-written `Utf8JsonReader` loop (no

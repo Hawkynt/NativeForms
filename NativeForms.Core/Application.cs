@@ -51,6 +51,8 @@ public static partial class Application {
   private static void AssignTheme(ITheme? value) {
     _theme = value;
     ++ThemeVersion;
+    if (!IsFollowingSystemTheme)
+      Current?.SetApplicationAppearance(value is null ? null : IsDark(value.WindowBackground));
     ThemeChanged?.Invoke(null, EventArgs.Empty);
   }
 
@@ -93,9 +95,11 @@ public static partial class Application {
     StopFollowingSystemTheme();
     _followLight = light;
     _followDark = dark;
-    if (Current is { } backend)
+    if (Current is { } backend) {
+      // Remove any explicit override before sampling and observing the desktop.
+      backend.SetApplicationAppearance(null);
       AttachFollow(backend);
-    else
+    } else
       ApplyFollowedTheme(null);
   }
 
@@ -197,6 +201,8 @@ public static partial class Application {
     SynchronizationContext.SetSynchronizationContext(new NativeFormsSynchronizationContext(backend));
     try {
       AttachRenderingMode(backend);
+      if (!IsFollowingSystemTheme && _theme is { } theme)
+        backend.SetApplicationAppearance(IsDark(theme.WindowBackground));
       var window = mainForm.RealizeWindow(backend);
       Timer.ArmPendingTimers();
       backend.Run(window);
@@ -206,6 +212,8 @@ public static partial class Application {
       _loopThreadId = -1;
       backend.ThemeChanged -= OnSystemThemeChanged;
       Current = null;
+      if (!IsFollowingSystemTheme && _theme is not null)
+        backend.SetApplicationAppearance(null);
     }
   }
 
