@@ -4,6 +4,15 @@ Visual Studio settings designer and the .NET client settings store.
 https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/SettingsDesigner/SettingsSerializer.vb
 https://github.com/dotnet/runtime/blob/890ea413d7f80a3c758c495df72a27bd691d737a/src/libraries/System.Configuration.ConfigurationManager/src/System/Configuration/ClientSettingsStore.cs
 
+The image importer uses System.Formats.Nrbf and adapts ImageListStreamer and
+RunLengthEncoder from dotnet/winforms. The binary image list test fixture
+comes from the same revision of WinformsControlsTest/TreeViewTest.resx.
+
+https://github.com/dotnet/runtime/tree/890ea413d7f80a3c758c495df72a27bd691d737a/src/libraries/System.Formats.Nrbf
+https://github.com/dotnet/winforms/blob/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/System.Windows.Forms/System/Windows/Forms/Components/ImageList/ImageListStreamer.cs
+https://github.com/dotnet/winforms/blob/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/System.Private.Windows.Core/src/System/IO/Compression/RunLengthEncoder.cs
+https://github.com/dotnet/winforms/blob/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/test/integration/WinformsControlsTest/TreeViewTest.resx
+
 The MIT License (MIT)
 
 Copyright (c) .NET Foundation and Contributors

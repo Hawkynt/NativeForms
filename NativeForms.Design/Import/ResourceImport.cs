@@ -1,0 +1,167 @@
+using System.Xml.Linq;
+using Microsoft.CodeAnalysis.CSharp;
+
+namespace Hawkynt.NativeForms.Design;
+
+internal sealed partial class ProjectConversion {
+  private readonly Dictionary<string, FormResources> _formResources = new(ProjectImporter.Paths);
+  private readonly Dictionary<string, string> _imageProperties = new(StringComparer.Ordinal);
+
+  private string[] ConvertResources(string[] files, CancellationToken token) {
+    var result = files.ToList();
+    foreach (var file in files.Where(f => f.EndsWith(".resx", StringComparison.OrdinalIgnoreCase))) {
+      token.ThrowIfCancellationRequested();
+      var set = ResxCultureSet.Of(file);
+      if (set.NeutralPath is null || !ProjectImporter.Paths.Equals(set.NeutralPath, file))
+        continue;
+
+      var designer = Path.ChangeExtension(file, ".Designer.cs");
+      var source = File.Exists(designer) ? File.ReadAllText(designer) : "";
+      var form = source.Contains("InitializeComponent", StringComparison.Ordinal);
+      var accessor = source.Contains("ResourceManager", StringComparison.Ordinal) && !form;
+      if (!form && !accessor && !set.BaseName.Equals("Resources", StringComparison.OrdinalIgnoreCase))
+        continue;
+      if (accessor) {
+        this.ExcludeSource(designer);
+        result.Remove(designer);
+      }
+      var data = ResxDocument.Load(file);
+      var relative = Path.GetRelativePath(_root, designer);
+      var localize = form && (set.Cultures.Count > 0 || source.Contains(".ApplyResources(", StringComparison.Ordinal)
+        || data.FindMetadata(DesignLocalization.LocalizableKey)?.Value?.Equals("true", StringComparison.OrdinalIgnoreCase) == true);
+      FormResources? resources = null;
+      if (form) {
+        resources = new(file, data, localize);
+        _formResources.Add(relative, resources);
+        data.SetMetadata(new(DesignLocalization.LocalizableKey, localize ? "True" : "False", TypeName: "System.Boolean, mscorlib"));
+      }
+      this.ConvertEntries(set, file, data, resources, neutral: true, token);
+      foreach (var satellite in set.Cultures.Values) {
+        token.ThrowIfCancellationRequested();
+        this.ConvertEntries(set, satellite, ResxDocument.Load(satellite), resources, neutral: false, token);
+      }
+    }
+    return result.ToArray();
+  }
+
+  private void ConvertEntries(ResxCultureSet set, string file, ResxDocument data, FormResources? form, bool neutral, CancellationToken token) {
+    var relative = Path.GetRelativePath(_root, file);
+    var assetName = set.BaseName + "Assets";
+    var ns = this.ResourceNamespace(set.Directory);
+    var assets = ResxDocument.CreateEmpty(data.NewLine);
+    foreach (var entry in data.Entries) {
+      token.ThrowIfCancellationRequested();
+      if (entry.Kind is not (ResxValueKind.FileReference or ResxValueKind.Serialized or ResxValueKind.ByteArray))
+        continue;
+
+      try {
+        var bytes = this.ImageData(file, entry);
+        if (bytes is null)
+          continue;
+        var decoded = LegacyImages.Decode(bytes);
+        var list = decoded.Kind == "ImageList";
+        var type = "global::" + ns + "." + CodeNames.Escape(Identifier(form is null ? set.BaseName : assetName));
+        var keys = new List<string>();
+        var target = form is null ? data : assets;
+        for (var i = 0; i < decoded.Images.Count; ++i) {
+          var key = list ? Identifier(entry.Name) + "_" + i : form is null ? entry.Name : Identifier(entry.Name);
+          if ((form is not null || list) && target.Contains(key))
+            throw new InvalidDataException($"Duplicate resource name '{key}' after migration.");
+          if (!list && form is null && !entry.IsEditable)
+            data.Remove(entry.Name);
+          target.Set(ResxEntry.Bytes(key, decoded.Images[i], comment: entry.Comment));
+          keys.Add(type + "." + CodeNames.Escape(Identifier(key)));
+        }
+        if (form is not null || list)
+          data.Remove(entry.Name);
+        if (neutral) {
+          if (form is not null)
+            form.Images[entry.Name] = new(decoded.Width, decoded.Height, keys, list);
+          else if (!list) {
+            var key = CodeNames.Escape(Identifier(entry.Name));
+            _imageProperties[$"{ns}.{set.BaseName}.{key}"] = keys[0];
+          }
+        }
+        _report.Add(new(relative, 0, entry.Name, MigrationOutcome.Adjusted,
+          list ? $"Extracted {keys.Count} PNGs in index order." : $"Converted {decoded.Kind} to typed image bytes.") {
+          MovedTo = form is null ? null : assetName + ".resx",
+        });
+      } catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException) {
+        _report.Add(new(relative, 0, entry.Name, MigrationOutcome.NeedsAttention, $"Original resource retained. {ex.Message}"));
+      }
+    }
+
+    if (assets.Entries.Count > 0) {
+      var culture = ResxCultureSet.Split(Path.GetFileName(file)).Culture;
+      var path = Path.Combine(set.Directory, assetName + (culture is null ? "" : "." + culture) + ".resx");
+      using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write))
+        stream.Write(assets.ToBytes());
+      this.UseGenerator(path);
+    }
+
+    if ((!neutral || form is null) && data.IsModified)
+      data.Save(file);
+    this.UseGenerator(file);
+  }
+
+  private byte[]? ImageData(string file, ResxEntry entry) {
+    if (entry.Kind == ResxValueKind.FileReference) {
+      if (entry.FileReference is not { } link)
+        throw new FormatException("Invalid resource link.");
+      if (link.TypeName.Split(',')[0] is not ("System.Drawing.Bitmap" or "System.Drawing.Image" or "System.Drawing.Icon"))
+        throw new FormatException("Check the linked resource's type and path.");
+      var path = ProjectImporter.Resolve(Path.GetDirectoryName(file)!, link.Path);
+      if (!ProjectImporter.Within(_root, path) || !File.Exists(path))
+        throw new FormatException("Image link is outside the imported tree or missing.");
+      if (new FileInfo(path).Length > 64 * 1024 * 1024)
+        throw new FormatException("Linked image is too large.");
+      return File.ReadAllBytes(path);
+    }
+    if (entry.Value is null)
+      throw new FormatException("Resource is empty.");
+    if (entry.Kind == ResxValueKind.ByteArray && entry.TypeFullName is not ("System.Drawing.Bitmap" or "System.Drawing.Image" or "System.Drawing.Icon")
+        && !entry.Name.EndsWith(".Image", StringComparison.Ordinal) && !entry.Name.EndsWith(".ImageStream", StringComparison.Ordinal))
+      return null;
+    return System.Convert.FromBase64String(entry.Value);
+  }
+
+  private string ResourceNamespace(string folder) {
+    var path = Path.GetRelativePath(_folder, folder);
+    return CodeNames.EscapePath(this.RootNamespace) + (path == "." ? "" : "." +
+      string.Join('.', path.Split(Path.DirectorySeparatorChar).Select(s => CodeNames.Escape(Identifier(s)))));
+  }
+
+  private void UseGenerator(string path) {
+    var relative = Path.GetRelativePath(_folder, path);
+    // Keep the .resx files editable and let the toolkit's generators read them. MSBuild's standard
+    // resgen would load Windows-only types and cannot process old serialized objects on .NET 10.
+    _items.Add(new XElement("EmbeddedResource", new XAttribute("Remove", relative)));
+    if (_xml.Descendants("AdditionalFiles").Any())
+      _items.Add(new XElement("AdditionalFiles", new XAttribute("Remove", relative)));
+    _items.Add(new XElement("AdditionalFiles", new XAttribute("Include", relative)));
+  }
+
+  private Dictionary<string, string> RewriteResources(Dictionary<string, string> sources, CancellationToken token) {
+    var result = new Dictionary<string, string>(sources, ProjectImporter.Paths);
+    foreach (var (file, source) in sources) {
+      token.ThrowIfCancellationRequested();
+      var form = _formResources.GetValueOrDefault(file);
+      if (form is null && file.EndsWith(WinFormsConverter.DesignerSuffix, StringComparison.OrdinalIgnoreCase) && source.Contains("ImageList", StringComparison.Ordinal))
+        form = new("", ResxDocument.CreateEmpty(), false);
+      if (form is null && _imageProperties.Count == 0)
+        continue;
+      var tree = CSharpSyntaxTree.ParseText(source, path: file, cancellationToken: token);
+      var rewriter = new ResourceRewriter(file, form, _imageProperties, _report);
+      result[file] = rewriter.Rewrite(tree.GetCompilationUnitRoot(token));
+      if (form is { Path.Length: > 0 } && form.Data.IsModified)
+        form.Data.Save(form.Path);
+    }
+    return result;
+  }
+}
+
+internal sealed record FormResources(string Path, ResxDocument Data, bool Localizable) {
+  public Dictionary<string, ImportedImages> Images { get; } = new(StringComparer.Ordinal);
+}
+
+internal sealed record ImportedImages(int Width, int Height, IReadOnlyList<string> Keys, bool IsList);

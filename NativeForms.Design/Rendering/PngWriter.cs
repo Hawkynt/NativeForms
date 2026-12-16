@@ -5,7 +5,7 @@ using System.Text;
 namespace Hawkynt.NativeForms.Design;
 
 /// <summary>
-/// Writes opaque ARGB pixels as a PNG (8-bit RGB, no interlace, filter type None per row, zlib through
+/// Writes ARGB pixels as a PNG (8-bit RGB or RGBA, no interlace, filter type None per row, zlib through
 /// <see cref="ZLibStream"/>), as the PNG specification (ISO/IEC 15948, W3C PNG 2nd edition) lays it out.
 /// The CRC is the specification's CRC-32 (polynomial 0xEDB88320).
 /// </summary>
@@ -17,13 +17,18 @@ public static class PngWriter {
   /// <param name="height">Height in pixels.</param>
   /// <param name="argb">Row-major 0xAARRGGBB pixels; alpha is ignored.</param>
   /// <returns>The PNG file's bytes.</returns>
-  public static byte[] Encode(int width, int height, ReadOnlySpan<int> argb) {
+  public static byte[] Encode(int width, int height, ReadOnlySpan<int> argb) => Encode(width, height, argb, alpha: false);
+
+  /// <summary>Encodes pixels with straight alpha, including transparent pixels from image list masks.</summary>
+  public static byte[] EncodeRgba(int width, int height, ReadOnlySpan<int> argb) => Encode(width, height, argb, alpha: true);
+
+  private static byte[] Encode(int width, int height, ReadOnlySpan<int> argb, bool alpha) {
     ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
     ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
-    if (argb.Length < width * height)
-      throw new ArgumentException($"{width}×{height} needs {width * height} pixels.", nameof(argb));
+    if (argb.Length < (long)width * height)
+      throw new ArgumentException($"{width}×{height} needs {(long)width * height} pixels.", nameof(argb));
 
-    var raw = new byte[height * (1 + width * 3)];
+    var raw = new byte[checked(height * (1 + width * (alpha ? 4 : 3)))];
     var k = 0;
     for (var y = 0; y < height; ++y) {
       raw[k++] = 0;
@@ -32,6 +37,8 @@ public static class PngWriter {
         raw[k++] = (byte)(p >> 16);
         raw[k++] = (byte)(p >> 8);
         raw[k++] = (byte)p;
+        if (alpha)
+          raw[k++] = (byte)(p >> 24);
       }
     }
 
@@ -45,7 +52,7 @@ public static class PngWriter {
     BinaryPrimitives.WriteInt32BigEndian(header, width);
     BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), height);
     header[8] = 8;   // bit depth
-    header[9] = 2;   // colour type: truecolour
+    header[9] = alpha ? (byte)6 : (byte)2;
     Chunk(png, "IHDR", header);
     Chunk(png, "IDAT", compressed.ToArray());
     Chunk(png, "IEND", []);
