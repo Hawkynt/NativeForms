@@ -144,6 +144,9 @@ public sealed class DesignStatement {
   /// </summary>
   public IReadOnlyList<string> Arguments { get; internal set; } = [];
 
+  /// <summary>The explicit table cell of a three-argument Controls.Add call.</summary>
+  public TableLayoutPanelCellPosition? Cell { get; internal init; }
+
   /// <summary>The created type of a <see cref="DesignStatementKind.Creation"/>.</summary>
   public string? TypeName { get; internal init; }
 
@@ -198,6 +201,10 @@ public sealed record DesignEvent(string Name, string Handler);
 /// <summary>A component of the designed form, or the form itself; a live view over the document.</summary>
 public sealed class DesignComponent {
   private readonly DesignDocument _document;
+
+  internal DesignDocument Document => _document;
+
+  internal IEnumerable<DesignStatement> Operations => _document.LiveStatements.Where(s => s.Target == this.Name);
 
   internal DesignComponent(DesignDocument document, string name, string typeName) {
     _document = document;

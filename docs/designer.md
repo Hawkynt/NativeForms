@@ -1725,6 +1725,14 @@ assembly attributes, icons, manifests and resource nesting. Packages from `packa
 become package references. Check the report for custom targets, imports and assembly references
 before building. Conversion reads project XML without running the build steps.
 
+### Opening nested forms
+
+The design surface replays `TabPages`, both panels of a `SplitContainer`, table cell coordinates,
+row and column sizing and spans. Strip buttons, menu trees and grid columns appear in their
+owning control. Combo and list boxes show literal items. The preview ignores expressions such as
+factory calls, custom value selectors and event handlers. They stay in the document for runtime.
+Deleting a component removes its collection entry, including an entry in an `AddRange` array.
+
 ### The WinForms mapping table
 
 Every step of the WinForms importer (epic #178) reads one table, `WinFormsMapping.Default`

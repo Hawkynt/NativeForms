@@ -2296,6 +2296,8 @@ constructors work. The details are in [`designer.md`](designer.md).
       form's client area, Dock/Anchor are laid out live, no event is wired, hidden controls still show.
       Unknown types are labelled placeholder boxes; parentless components go to the tray.
 - [x] Hit-testing (topmost, deepest component; deepest drop container) in surface coordinates.
+- [x] Replay tab pages, split panels, table cells, spans and styles, lists, strip menus and grid columns
+      from designer code (#238). Keep child relationships and remove collection entries on deletion.
 - [x] Selection with primary and secondary, Ctrl toggles, Shift adds, the form only alone; rubber band.
 - [x] Move by drag (one undo step, live preview), by arrows (1 px; Ctrl: next grid line; a run is one
       undo step); docked controls do not move; a selected container's children move with it; the

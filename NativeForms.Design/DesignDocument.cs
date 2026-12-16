@@ -145,10 +145,7 @@ public sealed partial class DesignDocument {
     _components[name] = component;
 
     if (parent is not null)
-      this.InsertInBlock(parent, new(DesignStatementKind.ControlsAdd, parent, "Controls") {
-        Arguments = [name],
-        Renderer = () => $"{this.Access(parent, "Controls")}.Add({this.Ref(name)});",
-      });
+      this.AddToParent(name, parent);
 
     return component;
   }
@@ -163,17 +160,20 @@ public sealed partial class DesignDocument {
     ArgumentNullException.ThrowIfNull(name);
     if (name == RootName)
       throw new ArgumentException("The form itself cannot be removed.", nameof(name));
-    if (!_components.TryGetValue(name, out var component))
+    if (!_components.Remove(name, out var component))
       return false;
 
     foreach (var child in component.Children)
       this.RemoveComponent(child.Name);
 
     foreach (var s in this.LiveStatements.ToList())
-      if (s.Target == name || (s.Kind is DesignStatementKind.ControlsAdd or DesignStatementKind.ComponentsAdd && s.Arguments.Contains(name))) {
+      if (s.Target == name || (s.Kind is DesignStatementKind.ControlsAdd or DesignStatementKind.ComponentsAdd && s.Arguments.Contains(name))
+          || s.Kind == DesignStatementKind.ItemsAdd && ReferencedName(s.Arguments[0]) == name
+          || IsSpanFor(s, name)) {
         s.RemoveBanner = true;
         this.Remove(s);
-      } else if (s.Kind == DesignStatementKind.ControlsAddRange && s.Arguments.Contains(name))
+      } else if (s.Kind == DesignStatementKind.ControlsAddRange && s.Arguments.Contains(name)
+                 || s.Kind == DesignStatementKind.ItemsAddRange && s.Arguments.Any(a => ReferencedName(a) == name))
         this.CutRangeElement(s, name);
       else if (s.Value is { Kind: DesignValueKind.ComponentReference } v && ReferencedName(v.Code) == name)
         this.Remove(s);
@@ -184,9 +184,11 @@ public sealed partial class DesignDocument {
       else
         field.Removed = true;
 
-    _components.Remove(name);
     return true;
   }
+
+  private static bool IsSpanFor(DesignStatement statement, string name)
+    => statement is { Kind: DesignStatementKind.Layout, Member: "SetColumnSpan" or "SetRowSpan" } && statement.Arguments[0] == name;
 
   /// <summary>
   /// Moves a control into another container: its <c>Controls.Add</c> (or its element of an
@@ -204,25 +206,32 @@ public sealed partial class DesignDocument {
 
     this.ThrowIfUnknown(name, nameof(name));
     this.ThrowIfUnknown(parent, nameof(parent));
+    HashSet<string> visited = [name];
     for (var p = this.FindComponent(parent); p is not null; p = p.Parent)
-      if (p.Name == name)
+      if (!visited.Add(p.Name))
         throw new ArgumentException($"'{name}' cannot be moved into itself or one of its descendants.", nameof(parent));
 
     if (this.FindComponent(name)!.Parent?.Name == parent)
       return false;
 
     this.EnsureSeeded();
-    foreach (var s in this.LiveStatements.Where(s => s.Kind is DesignStatementKind.ControlsAdd or DesignStatementKind.ControlsAddRange && s.Arguments.Contains(name)).ToList())
-      if (s.Kind == DesignStatementKind.ControlsAdd)
+    foreach (var s in this.LiveStatements.Where(s => s.Kind is DesignStatementKind.ControlsAdd or DesignStatementKind.ControlsAddRange && s.Arguments.Contains(name) || IsSpanFor(s, name)).ToList())
+      if (s.Kind != DesignStatementKind.ControlsAddRange)
         this.Remove(s);
       else
         this.CutRangeElement(s, name);
 
-    this.InsertInBlock(parent, new(DesignStatementKind.ControlsAdd, parent, "Controls") {
-      Arguments = [name],
-      Renderer = () => $"{this.Access(parent, "Controls")}.Add({this.Ref(name)});",
-    });
+    this.AddToParent(name, parent);
     return true;
+  }
+
+  private void AddToParent(string name, string parent) {
+    var path = this.FindComponent(parent)!.TypeName.Split('.')[^1] == "TabControl" && _components[name].TypeName.Split('.')[^1] == "TabPage"
+      ? "TabPages" : "Controls";
+    this.InsertInBlock(parent, new(DesignStatementKind.ControlsAdd, parent, path) {
+      Arguments = [name],
+      Renderer = () => $"{this.Access(parent, path)}.Add({this.Ref(name)});",
+    });
   }
 
   /// <summary>Wires an event to a handler method (<c>this.x.Click += this.Handler;</c>); a no-op when already wired.</summary>
@@ -262,7 +271,8 @@ public sealed partial class DesignDocument {
   }
 
   private void CutRangeElement(DesignStatement statement, string name) {
-    var kept = statement.Arguments.Where(a => a != name).ToList();
+    var items = statement.Kind == DesignStatementKind.ItemsAddRange;
+    var kept = statement.Arguments.Where(a => (items ? ReferencedName(a) : a) != name).ToList();
     if (kept.Count == 0) {
       this.Remove(statement);
       return;
@@ -275,7 +285,7 @@ public sealed partial class DesignDocument {
     var elements = statement.RangeElements;
     var keep = new bool[elements.Count];
     for (var i = 0; i < elements.Count; ++i)
-      keep[i] = kept.Contains(ReferencedName(elements[i].ToString()) ?? string.Empty);
+      keep[i] = kept.Contains(items ? elements[i].ToString() : ReferencedName(elements[i].ToString()) ?? string.Empty);
 
     statement.Edits.Clear();
     statement.Edits.AddRange(CutEdits(elements, keep));
@@ -303,7 +313,7 @@ public sealed partial class DesignDocument {
   }
 
   /// <summary>The component a reference expression names (<c>this.x</c> or <c>x</c>), unescaped.</summary>
-  private static string? ReferencedName(string code) {
+  internal static string? ReferencedName(string code) {
     var name = code.StartsWith("this.", StringComparison.Ordinal) ? code[5..] : code;
     name = name.StartsWith('@') ? name[1..] : name;
     return CodeNames.IsValid(name) ? name : null;
