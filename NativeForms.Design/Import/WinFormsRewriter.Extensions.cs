@@ -19,7 +19,33 @@ internal sealed partial class WinFormsRewriter {
         || type.BaseType?.ToDisplayString() is Forms + ".DataGridViewTextBoxCell" or Forms + ".DataGridViewCell"
         || type.AllInterfaces.Any(i => i.ToDisplayString() == Forms + ".IDataGridViewEditingControl")))
       return this.KeepOriginal(node, type.Name, "NativeForms uses column kinds and typed selectors. Port custom cell behaviour to the column.");
-    return base.VisitClassDeclaration(node);
+    var enclosing = _clickableLabels;
+    _clickableLabels = null;
+    var rewritten = (ClassDeclarationSyntax)base.VisitClassDeclaration(node)!;
+    var needsClicks = _clickableLabels is not null;
+    _clickableLabels = enclosing;
+    if (!needsClicks)
+      return rewritten;
+
+    // The pinned release exposes pointer events on the painted label. On releases that
+    // already raise Click before MouseUp the Click handler disarms the fallback.
+    return rewritten.AddMembers(ParseMemberDeclaration("""
+
+        private static void EnableImportedLabelClicks(global::Hawkynt.NativeForms.Label label) {
+          label.UseNativeWidget = false;
+          var pressed = false;
+          label.MouseDown += (_, e) => pressed = e.Button == global::Hawkynt.NativeForms.MouseButtons.Left;
+          label.Click += (_, _) => pressed = false;
+          label.MouseUp += (_, e) => {
+            var activate = pressed && e.Button == global::Hawkynt.NativeForms.MouseButtons.Left
+              && e.X >= 0 && e.Y >= 0 && e.X < label.Width && e.Y < label.Height;
+            pressed = false;
+            if (activate)
+              label.PerformClick();
+          };
+        }
+
+      """)!);
   }
 
   private T KeepOriginal<T>(T node, string item, string reason) where T : MemberDeclarationSyntax {

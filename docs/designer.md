@@ -1768,6 +1768,10 @@ can flag references supplied by sibling projects, restored packages or source ge
 the converted solution to verify those references. Unsupported WinForms-only operations and
 extension classes stay under `#if WINFORMS_ORIGINAL` with their location in the report.
 
+The importer wires clickable labels to the painted widget for the pinned package versions.
+It also lists platform compatibility warnings (CA1416) even after a successful build. Review
+uses of Windows APIs such as registry-backed settings before running the app elsewhere.
+
 ### Imported resources
 
 The importer reads the form's neutral values from `resources.ApplyResources` and `GetString`

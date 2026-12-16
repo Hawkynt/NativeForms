@@ -76,6 +76,21 @@ internal sealed class ImportCommandTests {
   }
 
   [Test]
+  public async Task Successful_build_still_reports_platform_specific_registry_access() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch);
+    File.WriteAllText(Path.Combine(Path.GetDirectoryName(file)!, "Game.cs"), """
+      using Microsoft.Win32;
+      class Game {
+        object Read() => Registry.CurrentUser;
+      }
+      """);
+    var result = await ProjectMigration.RunAsync(new(file));
+    Assert.That(result.Built, Is.True);
+    Assert.That(result.Project.Report.Items.Any(i => i.Item == "CA1416" && i.Line == 3 && i.File == "Game.cs"), Is.True);
+  }
+
+  [Test]
   public async Task Skip_build_and_repeat_without_overwriting_the_report_or_project() {
     using var scratch = new ScratchFolder();
     var file = Project(scratch, true);

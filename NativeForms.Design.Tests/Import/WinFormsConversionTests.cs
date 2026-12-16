@@ -7,6 +7,38 @@ namespace Hawkynt.NativeForms.Design.Tests;
 
 [TestFixture]
 internal sealed class WinFormsConversionTests {
+  [Test]
+  public void Clickable_labels_work_with_the_pinned_toolkit_and_duplicate_imports_are_avoided() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Game.Designer.cs"] = """
+        using System.Windows.Forms;
+        partial class Game {
+          private Label card;
+          void InitializeComponent() {
+            card = new Label();
+            card.Click += Pick;
+            card.Click += SelectCard;
+            Controls.Add(card);
+          }
+        }
+        """,
+      ["Game.cs"] = """
+        using System;
+        using MetroFramework.Forms;
+        using System.Windows.Forms;
+        partial class Game : MetroForm {
+          void Pick(object sender, EventArgs e) {}
+          void SelectCard(object sender, EventArgs e) {}
+        }
+        """,
+    });
+    Compile(result.Files);
+    var file = result.Files["Game.Designer.cs"];
+    Assert.That(file, Does.Contain("MouseUp +=").And.Contain("PerformClick()"));
+    Assert.That(file.Split("EnableImportedLabelClicks(card)"), Has.Length.EqualTo(2));
+    Assert.That(result.Files["Game.cs"].Split("using Hawkynt.NativeForms;"), Has.Length.EqualTo(2));
+  }
+
   private const string Designer = """
     using System.Windows.Forms;
     namespace Store;
