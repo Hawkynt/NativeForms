@@ -40,9 +40,6 @@ public sealed partial class DesignScene {
             case SplitContainer split when statement.Member == "Panel2.Controls":
               split.Panel2.Controls.Add(view);
               break;
-            case TableLayoutPanel table when statement.Cell is { } cell:
-              table.Controls.Add(view, cell.Column, cell.Row);
-              break;
             default:
               control.Controls.Add(view);
               break;
@@ -51,8 +48,12 @@ public sealed partial class DesignScene {
       }
 
       if (control is TableLayoutPanel layout)
-        foreach (var op in operations)
-          if (op.Kind == DesignStatementKind.Layout && op.Member is "SetColumnSpan" or "SetRowSpan"
+        // Replay placements in source order after attaching the children. SetCellPosition can
+        // precede Controls.Add or override the coordinates of an earlier three-argument Add.
+        foreach (var op in operations) {
+          if (op.Cell is { } cell && cells!.TryGetValue(op.Arguments[0], out var placed))
+            layout.SetCellPosition(placed, cell.Column, cell.Row);
+          else if (op.Kind == DesignStatementKind.Layout && op.Member is "SetColumnSpan" or "SetRowSpan"
               && op.Arguments is [var name, var size] && int.TryParse(size, NumberStyles.Integer, CultureInfo.InvariantCulture, out var span)
               && cells!.TryGetValue(name, out var child)) {
             if (op.Member == "SetColumnSpan")
@@ -60,6 +61,7 @@ public sealed partial class DesignScene {
             else
               layout.SetRowSpan(child, span);
           }
+        }
     } finally {
       control.ResumeLayout(true);
       _building.Remove(component);

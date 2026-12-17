@@ -62,6 +62,33 @@ internal sealed class MarkupImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Out_of_order_grid_buttons_keep_their_cells_in_preview_and_leave_no_detached_layout_calls() {
+    this.Write("Calculator.xaml", """
+      <ContentPage><Grid ColumnDefinitions="*,*" RowDefinitions="*,*">
+        <Button Name="seven" Text="7" Grid.Row="1" Grid.Column="0"/>
+        <Button Name="divide" Text="÷" Grid.Row="0" Grid.Column="1"/>
+      </Grid></ContentPage>
+      """);
+    var result = await this.Import("Calculator.xaml");
+    var source = File.ReadAllText(result.Forms.Single());
+    var doc = DesignDocument.Parse(source);
+    var scene = DesignScene.Build(doc, ToolkitCatalog.Catalog);
+    var table = (TableLayoutPanel)scene.Find("seven")!.Parent!;
+    var named = DesignDocument.Parse(source.Replace("SetCellPosition(this.divide, 1, 0)", "SetCellPosition(this.divide, column: 1, row: 0)"));
+    var namedScene = DesignScene.Build(named, ToolkitCatalog.Catalog);
+    Assert.Multiple(() => {
+      Assert.That(namedScene.BoundsOf("divide"), Is.EqualTo(scene.BoundsOf("divide")));
+      Assert.That(table.GetCellPosition(scene.Find("divide")!), Is.EqualTo(new TableLayoutPanelCellPosition(1, 0)));
+      Assert.That(scene.BoundsOf("divide").Top, Is.LessThan(scene.BoundsOf("seven").Top));
+      Assert.That(scene.BoundsOf("divide").Left, Is.GreaterThan(scene.BoundsOf("seven").Left));
+      Assert.That(doc.Write(), Is.EqualTo(source));
+      Assert.That(doc.SetParent("seven", DesignDocument.RootName), Is.True);
+      Assert.That(doc.RemoveComponent("divide"), Is.True);
+      Assert.That(doc.Write(), Does.Not.Contain("SetCellPosition(this.seven").And.Not.Contain("SetCellPosition(this.divide"));
+    });
+  }
+
+  [Test]
   public async Task Grid_alignment_keeps_labels_and_thin_decorations_from_covering_each_other() {
     this.Write("Calculator.xaml", """
       <ContentPage><Grid>
