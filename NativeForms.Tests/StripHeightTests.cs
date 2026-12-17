@@ -29,6 +29,28 @@ internal sealed class StripHeightTests {
   }
 
   [Test]
+  public void Gallery_chrome_honours_strip_growth_and_resizing() {
+    var window = new Form { Size = new Size(1320, 720) };
+    var menu = new MenuStrip();
+    var tools = new ToolStrip();
+    var tabs = new TabControl();
+    var status = new StatusStrip();
+    Demo.MainForm.AttachChrome(window, menu, tools, tabs, status);
+    status.Height = 25;
+    Assert.That(status.Bounds.Bottom, Is.EqualTo(window.Height));
+    Assert.That(tabs.Bounds.Bottom, Is.EqualTo(status.Top));
+    menu.Height = 30;
+    tools.Height = 33;
+    window.Size = new(960, 600);
+    Assert.Multiple(() => {
+      Assert.That(menu.Bounds, Is.EqualTo(new Rectangle(0, 0, 960, 30)));
+      Assert.That(tools.Bounds, Is.EqualTo(new Rectangle(0, 30, 960, 33)));
+      Assert.That(tabs.Bounds, Is.EqualTo(new Rectangle(0, 63, 960, 512)));
+      Assert.That(status.Bounds, Is.EqualTo(new Rectangle(0, 575, 960, 25)));
+    });
+  }
+
+  [Test]
   public void Strips_start_at_their_Windows_Forms_default_sizes() {
     Assert.Multiple(() => {
       Assert.That(new ToolStrip().Size, Is.EqualTo(new Size(100, 25)));
