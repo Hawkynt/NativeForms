@@ -102,8 +102,9 @@ Recent, a menu per tab, and Rules. A wider window gets the ribbon back as it was
 (bottom) and the design surface in the document well. Drag a pane by its caption or tab to dock it
 elsewhere, float it, or pin it to an edge. Closing a pane hides it; its View button brings it back where
 it was. The arrangement is saved with the settings when the window closes and restored on the next
-start; **Reset layout** puts the panes back and forgets the saved one. The Errors pane lists the
-[rule findings](#the-rule-engine); activating a row selects its component.
+start. **Reset layout** puts the panes back and forgets the saved one. The Errors pane lists
+[rule findings](#the-rule-engine) and [code diagnostics](#live-diagnostics). Activate a row to
+select the component or jump to the source.
 
 **Shortcuts.** Ctrl+N new, Ctrl+O open, Ctrl+S save, Ctrl+Shift+S save as, F4 properties, Ctrl+Alt+X
 toolbox, Alt+F the backstage, Ctrl+Plus / Ctrl+Minus / Ctrl+0 zoom in, out and to 100%, F7 code,
@@ -982,6 +983,22 @@ the pointer on a symbol, or Ctrl+K, I at the caret, shows
   parameters, captured variables, nullability ("'x' is not null here"), each a word-wrapped paragraph.
 
 Whitespace, comments and punctuation without a symbol show nothing.
+
+## Live diagnostics
+
+Open the code tab with F7. After a 250 ms pause in typing the designer checks the unsaved code
+and designer file together. Compiler and analyzer messages for open tabs appear under **View →
+Errors**, with a coloured underline and a gutter icon in the editor. Hover for the message.
+Double-click a row or press Enter to select the affected text. A design rule takes you to the
+component on the surface.
+
+Choose **Errors**, **Warnings** or **Suggestions** to narrow the list. **Current document** follows
+the active tab. The design surface shares its findings with the designer file. Closing a code tab
+removes its compiler messages. Reopen it with Ctrl+Shift+T to check it again.
+
+Use the code editor with trusted projects. Project evaluation, source generators and analyzers can
+execute project-supplied code. The first check loads the project and may take longer. Without a
+working SDK the [workspace](#the-roslyn-workspace) uses the references it can resolve locally.
 
 ## Rename
 

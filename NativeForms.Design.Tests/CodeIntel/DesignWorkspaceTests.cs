@@ -151,6 +151,20 @@ internal sealed class DesignWorkspaceTests {
   }
 
   [Test]
+  public async Task Waiting_for_compilation_survives_rapidly_superseded_edits() {
+    using var workspace = await DesignWorkspace.LoadAsync(_app, new() { UseMSBuild = false });
+    var file = this.AppFile("MyForm.cs");
+    var waits = new List<Task>();
+    for (var index = 0; index < 64; ++index) {
+      workspace.UpdateText(file, MyForm + "\n// " + index);
+      waits.Add(workspace.WhenIdleAsync());
+    }
+
+    await Task.WhenAll(waits);
+    Assert.That(workspace.Version, Is.EqualTo(64));
+  }
+
+  [Test]
   public async Task Given_EditsInQuickSuccession_When_Compiled_Then_OneChangedCoversTheLastVersionAndEveryFile() {
     using var workspace = await DesignWorkspace.LoadAsync(_app, new() { UseMSBuild = false, Debounce = TimeSpan.FromMilliseconds(200) });
     List<DesignWorkspaceChangedEventArgs> raised = [];

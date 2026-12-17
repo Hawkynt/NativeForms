@@ -87,6 +87,7 @@ internal sealed partial class DesignerWindow : Form {
     };
     this.Load += (_, _) => {
       _watch.Start();
+      this.EnableCodeDiagnostics();
       this.ApplyAppearance();
       this.FitRibbonToWidth();
       Application.SystemThemeChanged += this.OnSystemThemeChanged;
@@ -100,6 +101,7 @@ internal sealed partial class DesignerWindow : Form {
         document.EndRename();
       _ = this.Mcp.StopAsync();
       _watch.Stop();
+      this.StopCodeDiagnostics();
       Application.SystemThemeChanged -= this.OnSystemThemeChanged;
       this.SaveLayout();
     };
@@ -553,7 +555,7 @@ internal sealed partial class DesignerWindow : Form {
         _ => "suggestion",
       })));
     _findings.ToolTipText = string.Join(Environment.NewLine, findings.Select(f => f.ToString()));
-    this.ShowFindingsList(findings);
+    this.RefreshErrorList();
 
     _rules.DropDownItems.Clear();
     foreach (var finding in findings) {

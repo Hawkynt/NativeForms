@@ -203,6 +203,7 @@ internal sealed partial class DesignerWindow {
       }
     } finally {
       _syncingEditors = false;
+      this.ScheduleDiagnostics();
       this.ShowFindings();
       this.UpdateState();
     }
@@ -242,6 +243,7 @@ internal sealed partial class DesignerWindow {
       }
     } finally {
       _syncingEditors = false;
+      this.ScheduleDiagnostics();
     }
   }
 
@@ -301,6 +303,7 @@ internal sealed partial class DesignerWindow {
     document.EndRename();
     _codeDocuments.Remove(document);
     _closedDocuments.Push(document.Kind);
+    this.ScheduleDiagnostics();
     if (document.Error is not null)
       _status.Text = $"{Path.GetFileName(document.FilePath)} was closed with an edit that did not parse; the design keeps the last version that did.";
 

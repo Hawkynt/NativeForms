@@ -2518,6 +2518,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       XML summaries per overload and parameter.
 - [x] Quick info on hover (#209) from Roslyn's `QuickInfoService`: the classified signature in the
       highlighting's colours, then documentation, returns, exceptions, type parameters and nullability.
+- [x] Live diagnostics (#210) check both unsaved partials in the background. The Errors grid filters
+      compiler, analyzer and designer findings by severity and document. Enter and double-click
+      select the code span or component. Gutter icons and squiggles show messages on hover.
 - [x] Rename symbol (#212): F2 / Ctrl+R, R starts an inline rename over the file's occurrences (linked edit);
       clashes outlined while typing; Roslyn's `Renamer` across the project, refused on a clash or new compiler
       errors; options for comments, strings and overloads; file renames offered for a type.

@@ -1014,7 +1014,7 @@ internal sealed class ResourceEditorWindow : Form {
   }
 
   /// <summary>A monochrome icon in a severity colour; <see langword="null"/> without a backend (headless).</summary>
-  private static IImage? TintedIcon(string key, Color color) {
+  internal static IImage? TintedIcon(string key, Color color) {
     try {
       var backend = BackendRegistry.Resolve();
       var (width, height, argb) = ImageDecoder.DecodePng(DesignerIcons.Png(key, 16));

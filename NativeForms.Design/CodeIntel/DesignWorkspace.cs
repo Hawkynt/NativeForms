@@ -339,10 +339,12 @@ public sealed class DesignWorkspace : IDisposable {
     _pending.Add(fullPath);
     _compile?.Cancel();
     _compile?.Dispose();
-    var cancellation = _compile = new CancellationTokenSource();
+    _compile = new CancellationTokenSource();
+    // The next keystroke can dispose the source before the queued delegate even starts.
+    var token = _compile.Token;
     var version = _version;
     var solution = _solution;
-    _idle = Task.Run(() => this.CompileAsync(solution, version, cancellation.Token));
+    _idle = Task.Run(() => this.CompileAsync(solution, version, token), token);
   }
 
   private async Task CompileAsync(Solution solution, int version, CancellationToken cancellationToken) {
