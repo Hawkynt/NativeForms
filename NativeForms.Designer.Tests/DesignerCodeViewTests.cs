@@ -43,6 +43,100 @@ internal sealed class DesignerCodeViewTests {
   private static void MoveOk(DesignerWindow window, int x)
     => window.Surface!.History.Execute("Move", d => d.SetProperty("okButton", "Location", DesignValue.Point(x, 12)));
 
+  private static async Task Rename(DesignerWindow window, CodeDocument code, string name, string replacement, Action? meanwhile = null) {
+    code.Editor.Select(code.Editor.Text.IndexOf(name, StringComparison.Ordinal) + 1, 0);
+    Assert.That(await window.StartCodeRenameAsync(code), Is.True);
+    var services = code.RenameServices!;
+    Assert.That(code.Editor.LinkedEditActive, Is.True);
+    // The headless editor has no keyboard peer. End its selection and commit the same Roslyn session.
+    code.Editor.CancelLinkedEdit();
+    meanwhile?.Invoke();
+    services.CommitRename(new(name, replacement, [], false));
+    await services.PendingRename;
+  }
+
+  [Test]
+  public async Task Code_rename_moves_both_halves_and_updates_project_references_as_one_undo_step() {
+    using var scratch = new ScratchFolder();
+    var project = scratch.File("Sample.csproj");
+    File.WriteAllText(project, """<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><Compile Include="MainForm.cs" /><Compile Include="MainForm.Designer.cs"><DependentUpon>MainForm.cs</DependentUpon></Compile></ItemGroup></Project>""");
+    var factory = scratch.File("Factory.cs");
+    File.WriteAllText(factory, "namespace Sample;\r\nclass Factory { MainForm Create() => new MainForm(); }\r\n", System.Text.Encoding.Unicode);
+    File.WriteAllText(scratch.File("MainForm.fr.resx"), "<root />");
+    var (window, prompts) = Open(scratch);
+    var originals = Directory.GetFiles(scratch.Path).ToDictionary(p => p, File.ReadAllBytes);
+    var designer = window.ViewDesignerFile()!;
+    var code = window.ViewCode()!;
+    MoveOk(window, 44);
+    await Rename(window, code, "MainForm", "Home");
+    Assert.That(prompts.Errors, Is.Empty);
+    Assert.Multiple(() => {
+      Assert.That(designer.FilePath, Is.EqualTo(scratch.File("Home.Designer.cs")));
+      Assert.That(code.FilePath, Is.EqualTo(scratch.File("Home.cs")));
+      Assert.That(window.Session!.Paths.CodeFile, Is.EqualTo(code.FilePath));
+      Assert.That(code.Editor.Text, Does.Contain("public Home()"));
+      Assert.That(File.ReadAllText(code.FilePath), Does.Contain("class Home").And.Contain("\r\n"));
+      Assert.That(File.ReadAllText(designer.FilePath), Does.Contain("class Home").And.Contain("44"));
+      Assert.That(File.ReadAllText(designer.FilePath), Does.Contain("// Home"));
+      Assert.That(File.ReadAllText(factory), Does.Contain("Home Create() => new Home()"));
+      Assert.That(File.ReadAllText(project), Does.Contain("Home.Designer.cs").And.Contain(">Home.cs<"));
+      Assert.That(File.Exists(scratch.File("MainForm.cs")), Is.False);
+      Assert.That(File.Exists(scratch.File("Home.fr.resx")), Is.True);
+      Assert.That(window.Session.IsDirty, Is.False);
+      Assert.That(window.Session.HasExternalChanges(), Is.False);
+    });
+
+    Assert.That(window.Surface!.Undo(), Is.True);
+    foreach (var (path, bytes) in originals)
+      Assert.That(File.ReadAllBytes(path), Is.EqualTo(bytes), path);
+    Assert.That(File.Exists(scratch.File("Home.cs")), Is.False);
+    Assert.That(code.FilePath, Is.EqualTo(scratch.File("MainForm.cs")));
+    Assert.That(LocationOf(window, "okButton").X, Is.EqualTo(44));
+    Assert.That(window.Session!.IsDirty, Is.True);
+    Assert.That(window.Surface.Redo(), Is.True);
+    Assert.That(code.Editor.Text, Does.Contain("class Home"));
+    Assert.That(File.ReadAllText(factory), Does.Contain("new Home()"));
+    File.AppendAllText(factory, "// external", System.Text.Encoding.Unicode);
+    Assert.That(window.Surface.Undo(), Is.False);
+    Assert.That(File.ReadAllText(factory), Does.Contain("// external"));
+    Assert.That(code.FilePath, Is.EqualTo(scratch.File("Home.cs")));
+    Assert.That(prompts.Errors, Is.Not.Empty);
+  }
+
+  [TestCase(true)]
+  [TestCase(false)]
+  public async Task Code_rename_refuses_occupied_destinations_and_concurrent_changes_without_partial_writes(bool collision) {
+    using var scratch = new ScratchFolder();
+    var factory = scratch.File("Factory.cs");
+    File.WriteAllText(factory, "namespace Sample; class Factory { MainForm Create() => new MainForm(); }");
+    var (window, prompts) = Open(scratch);
+    var code = window.ViewCode()!;
+    var occupied = collision ? scratch.File("Home.Designer.cs") : factory;
+    await Rename(window, code, "MainForm", "Home", () => File.WriteAllText(occupied, "// keep"));
+    Assert.That(prompts.Errors, Is.Not.Empty);
+    Assert.That(File.ReadAllText(occupied), Is.EqualTo("// keep"));
+    Assert.That(File.ReadAllText(code.FilePath), Is.EqualTo(DesignerSamples.Code));
+    Assert.That(code.Editor.Text, Does.Contain("class MainForm"));
+    Assert.That(File.Exists(scratch.File("Home.cs")), Is.False);
+    Assert.That(window.Session!.History.CanUndo, Is.False);
+  }
+
+  [Test]
+  public async Task Code_rename_preserves_a_shadowing_local_and_updates_the_component_name_and_banner() {
+    using var scratch = new ScratchFolder();
+    var (window, prompts) = Open(scratch);
+    var code = window.ViewCode()!;
+    Type(code.Editor, "InitializeComponent();", "InitializeComponent();\n        this.okButton.Focus();\n        int okButton = 1;");
+    await Rename(window, code, "okButton", "applyButton");
+    Assert.That(prompts.Errors, Is.Empty);
+    Assert.That(code.Editor.Text, Does.Contain("this.applyButton.Focus()").And.Contain("int okButton = 1"));
+    var designer = File.ReadAllText(window.Session!.Paths.DesignerFile);
+    Assert.That(designer, Does.Contain("//   applyButton").And.Contain("this.applyButton.Name = \"applyButton\""));
+    Assert.That(window.Surface!.Undo(), Is.True);
+    Assert.That(code.Editor.Text, Does.Contain("this.okButton.Focus()"));
+    Assert.That(File.ReadAllText(code.FilePath), Is.EqualTo(DesignerSamples.Code));
+  }
+
   [Test]
   public void Double_clicking_a_button_creates_the_stub_and_opens_the_code_view_with_the_caret_inside_it() {
     using var scratch = new ScratchFolder();

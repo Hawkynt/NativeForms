@@ -239,13 +239,15 @@ public static class ResourceKeyRefactoring {
       return new(symbol.Name, newName, new Dictionary<string, string>(), rename.Conflicts, []);
 
     Dictionary<string, string> files = new(rename.Files, StringComparer.Ordinal);
+    Dictionary<string, string> originals = new(rename.Originals, StringComparer.Ordinal);
     foreach (var culture in table.Cultures.Prepend(null))
       if (table.Document(culture) is { } document && document.Contains(key)) {
+        originals[Path.GetFullPath(resx.PathOf(culture))] = document.ToText();
         document.Rename(key, newKey);
         files[Path.GetFullPath(resx.PathOf(culture))] = document.ToText();
       }
 
-    return new(symbol.Name, newName, files, [], [], rename.NewSolution);
+    return new(symbol.Name, newName, files, [], [], rename.NewSolution) { Originals = originals };
   }
 
   private static bool IsGenerated(INamedTypeSymbol type)

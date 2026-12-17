@@ -14,6 +14,16 @@ public sealed partial class DesignCodeServices {
   private bool _renameChord;
   private bool _swallowR;
 
+  // The designer commits the complete project change to its shared history, including this editor.
+  private bool _hostedRename;
+
+  internal static DesignCodeServices ForRename(CodeTextBox editor, DesignWorkspace workspace, string path) {
+    var services = new DesignCodeServices(editor, workspace, path, CSharpColorScheme.For(editor.BackColor)) { _hostedRename = true };
+    editor.LinkedEditChanged += services.OnRenameChanged;
+    editor.LinkedEditCommitted += services.OnRenameCommitted;
+    return services;
+  }
+
   /// <summary>What a rename started from the editor also changes.</summary>
   public DesignRenameOptions RenameOptions { get; set; } = new();
 
@@ -78,7 +88,7 @@ public sealed partial class DesignCodeServices {
     var snapshot = this.Editor.CurrentSnapshot;
     var caret = this.Editor.SelectionStart;
     var session = await Task.Run(() => this.RenameSessionAsync(snapshot, caret, cancellationToken), cancellationToken);
-    if (session is null || this.Editor.CurrentSnapshot.Version != snapshot.Version)
+    if (_disposed || session is null || this.Editor.CurrentSnapshot.Version != snapshot.Version)
       return false;
 
     var primary = 0;
@@ -171,7 +181,8 @@ public sealed partial class DesignCodeServices {
       return;
 
     if (e.HasConflicts) {
-      this.Revert(e);
+      if (!_hostedRename)
+        this.Revert(e);
       this.Renamed?.Invoke(this, new(e.OriginalText, e.Text, new Dictionary<string, string>(), [$"'{e.Text}' clashes with another symbol here."], []));
       return;
     }
@@ -184,7 +195,21 @@ public sealed partial class DesignCodeServices {
 
   private async Task FinishRenameAsync(RenameSession session, RenameCommit e) {
     var committed = this.Editor.CurrentSnapshot;
-    var result = await Task.Run(() => DesignRename.RenameAsync(session.Document.Project.Solution, session.Symbol, e.Text, this.RenameOptions, CancellationToken.None));
+    DesignRenameResult result;
+    try {
+      result = await Task.Run(() => DesignRename.RenameAsync(session.Document.Project.Solution, session.Symbol, e.Text, this.RenameOptions, CancellationToken.None));
+    } catch (Exception error) when (_hostedRename && error is not OutOfMemoryException) {
+      result = new(e.OriginalText, e.Text, new Dictionary<string, string>(), [error.Message], []);
+    }
+
+    if (_disposed)
+      return;
+    if (_hostedRename) {
+      if (this.Editor.CurrentSnapshot.Version != committed.Version)
+        result = new(e.OriginalText, e.Text, new Dictionary<string, string>(), ["The editor changed during the rename."], []);
+      this.Renamed?.Invoke(this, result);
+      return;
+    }
     if (this.Editor.CurrentSnapshot.Version != committed.Version) {
       this.Renamed?.Invoke(this, result);
       return;

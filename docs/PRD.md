@@ -2521,6 +2521,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Rename symbol (#212): F2 / Ctrl+R, R starts an inline rename over the file's occurrences (linked edit);
       clashes outlined while typing; Roslyn's `Renamer` across the project, refused on a clash or new compiler
       errors; options for comments, strings and overloads; file renames offered for a type.
+- [x] Apply an inline rename across affected project files in one reversible step (#360). Keep
+      open tabs, partial forms, resource paths and explicit project items in sync. Refuse occupied
+      targets and external edits before writing or undoing (`DesignerCodeViewTests`).
 - [x] Designer sync: a component's field renamed in code renames the component in the design document
       (`DesignComponentRenamer.Apply`, one undo step for both files); the `(Name)` row renames semantically
       through `DesignerCommands.Renamer`, the syntactic rename staying the fallback.

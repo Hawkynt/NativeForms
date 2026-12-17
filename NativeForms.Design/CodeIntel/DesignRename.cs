@@ -42,6 +42,8 @@ public sealed class DesignRenameResult {
   /// <summary>The new text of each file the rename changes, by full path.</summary>
   public IReadOnlyDictionary<string, string> Files { get; }
 
+  internal IReadOnlyDictionary<string, string> Originals { get; init; } = new Dictionary<string, string>();
+
   /// <summary>Why the rename is refused (an invalid name, a name that clashes with another symbol); empty when it is not.</summary>
   public IReadOnlyList<string> Conflicts { get; }
 
@@ -79,15 +81,20 @@ internal static class DesignRename {
     var changes = renamed.GetChanges(solution);
     var changed = changes.GetProjectChanges().SelectMany(p => p.GetChangedDocuments(onlyGetDocumentsWithTextChanges: true)).ToList();
     Dictionary<string, string> files = new(StringComparer.Ordinal);
+    Dictionary<string, string> originals = new(StringComparer.Ordinal);
     foreach (var id in changed)
-      if (renamed.GetDocument(id) is { FilePath: { } path } document)
+      if (renamed.GetDocument(id) is { FilePath: { } path } document) {
         files[path] = (await document.GetTextAsync(cancellationToken)).ToString();
+        originals[path] = (await solution.GetDocument(id)!.GetTextAsync(cancellationToken)).ToString();
+      }
 
     List<string> conflicts = [];
     foreach (var projectId in changed.Select(d => d.ProjectId).Distinct())
       conflicts.AddRange(await NewErrorsAsync(solution.GetProject(projectId)!, renamed.GetProject(projectId)!, cancellationToken));
 
-    return new(oldName, newName, files, conflicts, symbol is INamedTypeSymbol ? FileRenames(solution, symbol, oldName, newName) : [], renamed);
+    return new(oldName, newName, files, conflicts, symbol is INamedTypeSymbol ? FileRenames(solution, symbol, oldName, newName.TrimStart('@')) : [], renamed) {
+      Originals = originals,
+    };
   }
 
   /// <summary>Why a name cannot be an identifier, or <see langword="null"/>.</summary>

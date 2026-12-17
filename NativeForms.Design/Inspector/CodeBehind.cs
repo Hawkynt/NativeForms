@@ -382,14 +382,21 @@ public static class CodeBehind {
     ArgumentNullException.ThrowIfNull(text);
     ArgumentNullException.ThrowIfNull(header);
     CodeNames.ThrowIfInvalid(newName, nameof(newName));
-    var oldName = header.Name;
+    return RenameTypeCore(text, header, header.Name, newName, designerExtras, renameIdentifiers: true);
+  }
+
+  // Roslyn has already renamed the identifiers. Only the form's banner and matching Name literal remain.
+  internal static string RenameFormMetadata(string text, DesignTypeHeader renamed, string oldName)
+    => RenameTypeCore(text, renamed, oldName, renamed.Name, designerExtras: true, renameIdentifiers: false);
+
+  private static string RenameTypeCore(string text, DesignTypeHeader header, string oldName, string newName, bool designerExtras, bool renameIdentifiers) {
     if (oldName == newName || text.Length == 0)
       return text;
 
     var escaped = CodeNames.Escape(newName);
     List<(int Start, int End, string Text)> edits = [];
     foreach (var part in Parts(Parse(text), header)) {
-      foreach (var token in part.DescendantTokens()) {
+      foreach (var token in renameIdentifiers ? part.DescendantTokens() : []) {
         if (!token.IsKind(SyntaxKind.IdentifierToken) || token.ValueText != oldName)
           continue;
 

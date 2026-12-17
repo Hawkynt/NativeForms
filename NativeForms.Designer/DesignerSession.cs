@@ -29,7 +29,18 @@ internal sealed class DesignerSession {
   }
 
   /// <summary>The files.</summary>
-  public DesignerPaths Paths { get; }
+  public DesignerPaths Paths { get; private set; }
+
+  internal (string Designer, string? Code) SavedTexts => (_savedText, _savedCode);
+
+  internal void AcceptRename(DesignerPaths paths, string designer, string? code) {
+    this.Paths = paths;
+    _savedText = designer;
+    _savedCode = code;
+    this.Commands.DesignerFileName = Path.GetFileName(paths.DesignerFile);
+    this.Commands.CodeFileName = Path.GetFileName(paths.CodeFile);
+    this.AcknowledgeExternalChanges();
+  }
 
   /// <summary>The edits; its text is what a save writes.</summary>
   public DesignHistory History { get; }

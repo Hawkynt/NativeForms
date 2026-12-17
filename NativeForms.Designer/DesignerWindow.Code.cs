@@ -114,6 +114,7 @@ internal sealed partial class DesignerWindow {
   }
 
   private void Hook(CodeDocument document) {
+    this.HookRename(document);
     var editor = document.Editor;
     editor.TextChanged += (_, _) => this.OnEditorChanged(document);
     editor.KeyDown += (_, e) => this.OnCodeKeyDown(e);
@@ -173,7 +174,7 @@ internal sealed partial class DesignerWindow {
 
   /// <summary>The user changed a code document: the text goes into the history as one typing step.</summary>
   private void OnEditorChanged(CodeDocument document) {
-    if (_syncingEditors || this.Session is not { } session)
+    if (_syncingEditors || this.Session is not { } session || document.RenameServices is not null && document.Editor.LinkedEditActive)
       return;
 
     var history = session.History;
@@ -267,6 +268,7 @@ internal sealed partial class DesignerWindow {
   /// <summary>A new session: documents of the same files follow its text, others close.</summary>
   private void RebindCodeDocuments(DesignerSession session) {
     foreach (var document in _codeDocuments.ToArray()) {
+      document.EndRename();
       var path = document.Kind == CodeDocumentKind.CodeBehind ? session.Paths.CodeFile : session.Paths.DesignerFile;
       if (!PathsEqual(path, document.FilePath)) {
         _codeDocuments.Remove(document);
@@ -296,6 +298,7 @@ internal sealed partial class DesignerWindow {
     if (_codeDocuments.FirstOrDefault(d => ReferenceEquals(d.Pane, pane)) is not { } document)
       return false;
 
+    document.EndRename();
     _codeDocuments.Remove(document);
     _closedDocuments.Push(document.Kind);
     if (document.Error is not null)

@@ -50,6 +50,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Design.Tests" />
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Designer" />
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Designer.Tests" />
   </ItemGroup>
 
   <!-- The toolkit itself, and the generator that turns [GenerateDesignerCatalog] (ToolkitCatalog.cs) into
