@@ -1,0 +1,11 @@
+Company.ControlLibrary1.csproj | Hawkynt.NativeForms | Adjusted | 1
+Company.ControlLibrary1.csproj | Project | Adjusted | 1
+Company.ControlLibrary1.csproj | TargetFramework | Adjusted | 2
+Company.ControlLibrary1.csproj | UseWindowsForms | Adjusted | 1
+Company.ControlLibrary1.csproj | UserControl1.Designer.cs | Adjusted | 1
+UserControl1.Designer.cs | ClientSize | Mapped | 1
+UserControl1.Designer.cs | Dispose | Adjusted | 1
+UserControl1.Designer.cs | components | Mapped | 1
+UserControl1.Designer.cs | this.AutoScaleMode | Adjusted | 1
+UserControl1.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
+UserControl1.cs | System.Windows.Forms | Adjusted | 1

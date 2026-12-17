@@ -1814,6 +1814,33 @@ following snapshots.
 | [maui-samples](https://github.com/dotnet/maui-samples/tree/a04fa61c7102b925f889c2d9ece93f4f8ba2fef2/10.0/Apps/Calculator/src/Calculator) | Calculator, including the original arithmetic helper and button handlers |
 | [AspNetDocs](https://github.com/dotnet/AspNetDocs/blob/cb9441a5ef5ac5cf006cee3ef602082a4fe47576/aspnet/config-builder/MyConfigBuilders/Default.aspx) | Standalone WebForms page |
 
+### Repeating the sample conversions
+
+Run `python tests/import-corpus/run.py` from the repository root with .NET 10 and Python 3.10+
+installed. Linux needs GTK 3 and `xvfb-run`. Use `--headless` to skip native windows on a development
+machine. The script downloads the selected source and licence files, verifies each SHA-256 against
+[`sources.json`](../tests/import-corpus/sources.json) and copies only those files into a temporary
+directory. It builds the converted projects, so review new inputs and build targets before changing
+the pins. The cache holds input bytes indexed by digest.
+
+The eight inputs are the five markup examples above plus the following MIT-licensed WinForms examples.
+
+| Source | Coverage |
+|---|---|
+| [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/upgrades/matching-game-netframework/winforms/cs) | Matching Game, a legacy solution with two projects, a timer and a table of clickable labels |
+| [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/datagridview/CSWinFormDataGridView) | Five DataGridView forms, including custom columns, paging and editing controls |
+| [dotnet/winforms](https://github.com/dotnet/winforms/tree/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/pkg/Microsoft.Dotnet.WinForms.ProjectTemplates/content/WinFormsControlLibrary-CSharp/net6.0) | UserControl class library template |
+
+The script checks all 17 converted forms and user controls on each host. Linux and Windows also run the
+designer smoke test on a copy, capture the form before editing and verify save and reopen. macOS
+uses the managed renderer. Find the PNGs, full migration reports and `actual.txt` files under
+`artifacts/import-corpus`. A changed baseline names the affected file, item, outcome and count.
+Review the change and any rendering differences before copying an improved `actual.txt` to
+`tests/import-corpus/baselines/<sample>.txt`. The comparison counts mapped statements once when
+there is an extra compatibility note. The full reports retain those notes and platform-specific
+compiler warnings. These checks cover migration and designer replay. They do not exercise databases,
+custom painting, server-side behavior or every other application dependency.
+
 ### Converting WinForms C#
 
 `ProjectImporter` converts WinForms sources during staging. For in-memory use, pass a dictionary

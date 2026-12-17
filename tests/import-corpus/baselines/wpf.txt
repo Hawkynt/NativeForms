@@ -1,0 +1,15 @@
+App.cs | Source | NeedsAttention | 1
+App.xaml | Application | NeedsAttention | 1
+HelloWorld.csproj | Project | NeedsAttention | 1
+MainWindow.cs | Source | NeedsAttention | 1
+MainWindow.xaml | HorizontalAlignment | NeedsAttention | 1
+MainWindow.xaml | Icon | NeedsAttention | 1
+MainWindow.xaml | VerticalAlignment | NeedsAttention | 1
+MainWindow.xaml | Window | Adjusted | 1
+MainWindow.xaml | label1 | Mapped | 1
+MainWindow.xaml | tableLayoutPanel1 | Mapped | 1
+NativeFormsViews/MainWindow.Designer.cs | component | Label | 1
+NativeFormsViews/MainWindow.Designer.cs | component | TableLayoutPanel | 1
+Properties/AssemblyInfo.cs | Source | NeedsAttention | 1
+Properties/Resources.Designer.cs | Source | NeedsAttention | 1
+Properties/Settings.Designer.cs | Source | NeedsAttention | 1

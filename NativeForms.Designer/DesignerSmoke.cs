@@ -61,6 +61,12 @@ internal sealed class DesignerSmoke {
           this.Check(_window.SurfaceView is { Width: > 0, Height: > 0 }, "the design surface has no size");
           this.Check(_window.Toolbox.Nodes.Count > 0, "the toolbox is empty");
           this.Pass($"rendered {_window.Session!.DisplayName}: surface {_window.SurfaceView!.Width}x{_window.SurfaceView.Height}");
+          // Capture the original form before the smoke test adds its own button.
+          if (Environment.GetEnvironmentVariable("NATIVEFORMS_SMOKE_PNG") is { Length: > 0 } path) {
+            var png = (byte[])_window.Surface!.Commands.Execute("form.render").Value!;
+            using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+            stream.Write(png);
+          }
           break;
         case 2:
           _added = _window.AddFromToolbox("Button");
