@@ -56,6 +56,7 @@ Implements `IPlatformBackend`.
 | `PumpEvents` | `int PumpEvents(int limit = 64)` | Runs whatever is waiting in the application's queue through one turn of this loop — the toolkit's interception first, then AppKit's own dispatch — and answers how many events it handled. |
 | `Quit` | `void Quit()` |  |
 | `Run` | `void Run(IWindowPeer mainWindow)` |  |
+| `SetApplicationAppearance` | `void SetApplicationAppearance(bool? dark)` |  |
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |
 | `SetLiteRendering` | `void SetLiteRendering(bool lite)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` |  |
