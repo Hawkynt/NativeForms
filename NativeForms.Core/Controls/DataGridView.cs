@@ -128,6 +128,19 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>The row items shown. Mutating this collection repaints the control.</summary>
   public ObservableList<object?> Items { get; }
 
+  /// <summary>Grow rows for wrapped text. Explicit <see cref="RowHeightSelector"/> values take priority.</summary>
+  public DataGridViewAutoSizeRowsMode AutoSizeRowsMode {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.ClampScroll();
+      this.SyncEditorToScroll();
+      this.Invalidate();
+    }
+  }
+
   /// <summary>The pixel height of a data row. Defaults to the theme row height.</summary>
   public int RowHeight {
     get => _rowHeight ?? this.Theme.RowHeight;
@@ -272,7 +285,7 @@ public partial class DataGridView : OwnerDrawnControl {
   public Func<object?, Color?>? RowBackColorSelector { get; set; }
 
   /// <summary>Optional per-row pixel height over the row item; <see langword="null"/> (selector or
-  /// result) uses <see cref="RowHeight"/>. Evaluated linearly over the visible window only.</summary>
+  /// result) uses <see cref="RowHeight"/> and <see cref="AutoSizeRowsMode"/>.</summary>
   public Func<object?, int?>? RowHeightSelector { get; set; }
 
   /// <summary>Optional predicate hiding rows; hidden rows are skipped by painting, hit-testing and
@@ -489,6 +502,8 @@ public partial class DataGridView : OwnerDrawnControl {
     get {
       this.UpdateScrollBarVisibility();
       var height = this.Height - this.HeaderHeight - (_horizontalScrollBarVisible ? this.Theme.ScrollBarSize : 0);
+      if (this.MeasureRows)
+        return this.RowsFitting(_topRow, 1, height);
       return Math.Max(1, height / this.RowHeight);
     }
   }
@@ -687,8 +702,10 @@ public partial class DataGridView : OwnerDrawnControl {
 
     if (display < _topRow)
       _topRow = display;
-    else if (display >= _topRow + this.VisibleRowCount)
-      _topRow = display - this.VisibleRowCount + 1;
+    else if (display >= _topRow + this.VisibleRowCount) {
+      var page = this.MeasureRows ? this.RowsFitting(display, -1, this.DataHeight) : this.VisibleRowCount;
+      _topRow = display - page + 1;
+    }
 
     this.ClampScroll();
     this.SyncEditorToScroll();
@@ -717,7 +734,7 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   private void ClampScroll() {
-    var maxTop = Math.Max(0, this.RowSourceCount - this.VisibleRowCount);
+    var maxTop = Math.Max(0, this.RowSourceCount - this.ScrollPageSize);
     _topRow = Math.Clamp(_topRow, 0, maxTop);
   }
 
@@ -1214,7 +1231,51 @@ public partial class DataGridView : OwnerDrawnControl {
     this.OnSelectionChanged(EventArgs.Empty);
   }
 
-  private int GetRowHeightFor(object? item) => Math.Max(1, this.RowHeightSelector?.Invoke(item) ?? this.RowHeight);
+  // Avoid probing arbitrary items from a virtual provider just to size its scroll thumb.
+  private bool MeasureRows => this.AutoSizeRowsMode != DataGridViewAutoSizeRowsMode.None && this.Backend is not null && !this.VirtualMode;
+  private int DataHeight => this.Height - this.HeaderHeight - (_horizontalScrollBarVisible ? this.Theme.ScrollBarSize : 0);
+
+  private int ScrollPageSize {
+    get {
+      if (!this.MeasureRows)
+        return this.VisibleRowCount;
+      this.UpdateScrollBarVisibility();
+      return this.RowsFitting(this.RowSourceCount - 1, -1, this.DataHeight);
+    }
+  }
+
+  private int RowsFitting(int start, int direction, int height) {
+    this.EnsureSortMap();
+    var count = 0;
+    for (var i = start; (uint)i < (uint)this.Items.Count; i += direction) {
+      var model = this.ToModelIndex(i);
+      var item = this.Items[model];
+      if (!this.IsRowHidden(item) && (height -= this.GetRowHeightFor(item, model)) < 0)
+        break;
+      ++count;
+    }
+    return Math.Max(1, count);
+  }
+
+  private int GetRowHeightFor(object? item, int modelIndex) {
+    if (this.RowHeightSelector?.Invoke(item) is { } explicitHeight)
+      return Math.Max(1, explicitHeight);
+    var height = this.RowHeight;
+    if (this.AutoSizeRowsMode == DataGridViewAutoSizeRowsMode.None || this.Backend is not { } backend || this.MergedTextOf(item) is not null)
+      return height;
+    for (var i = 0; i < _columns.Count; ++i) {
+      var column = _columns[i];
+      var width = column.Width - 2 * _CellPadding;
+      if (!column.WrapText || width <= 0 || column.Kind != DataGridViewColumnKind.Text || column.ImageSelector?.Invoke(item) is not null)
+        continue;
+      var text = this.GetDisplayText(column, item, modelIndex);
+      if (text.Length == 0)
+        continue;
+      var wrapped = this.WrappedLines(text, width, backend, null);
+      height = Math.Max(height, wrapped.Lines.Count * wrapped.LineHeight + _CellPadding);
+    }
+    return height;
+  }
 
   /// <summary>The text a cell displays, cached per model row in the column: selectors, boxing and
   /// formatting run once per changed cell, never per frame, so a steady-state repaint (and a
@@ -1318,7 +1379,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.IsRowHidden(item))
         continue;
 
-      var h = this.GetRowHeightFor(item);
+      var h = this.GetRowHeightFor(item, modelIndex);
       if (y < currentY + h) {
         rowTop = currentY;
         rowHeight = h;
@@ -1403,7 +1464,13 @@ public partial class DataGridView : OwnerDrawnControl {
     var viewportWidth = this.Width - this.ContentLeft;
     var viewportHeight = this.Height - this.HeaderHeight;
     var contentWidth = this.TotalColumnWidth;
-    var contentHeight = this.RowSourceCount * this.RowHeight;
+    var contentHeight = (long)this.RowSourceCount * this.RowHeight;
+    if (this.MeasureRows && contentHeight <= viewportHeight) {
+      contentHeight = 0;
+      for (var i = 0; i < this.Items.Count && contentHeight <= viewportHeight; ++i)
+        if (!this.IsRowHidden(this.Items[i]))
+          contentHeight += this.GetRowHeightFor(this.Items[i], i);
+    }
     var vertical = contentHeight > viewportHeight;
     var horizontal = contentWidth > viewportWidth - (vertical ? size : 0);
     if (horizontal)
@@ -1437,7 +1504,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// visible page as the thumb's share.</summary>
   private void GetVerticalScrollRange(out int maximum, out int largeChange) {
     maximum = Math.Max(0, this.RowSourceCount - 1);
-    largeChange = this.VisibleRowCount;
+    largeChange = this.ScrollPageSize;
   }
 
   /// <summary>The horizontal scroll range in pixels over the scrolling (non-frozen) columns:
@@ -2000,7 +2067,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex);
       if (band.Y < y + rowHeight && band.Bottom > y && this.IsRowNavigable(modelIndex))
         into.Add(modelIndex);
 
@@ -2141,7 +2208,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex);
       var selected = this.IsRowSelected(modelIndex);
       if (selected)
         GlyphRenderer.FillSelection(g, theme, new Rectangle(0, y, width, rowHeight));
@@ -2276,7 +2343,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex);
       if (this.MergedTextOf(item) is null)
         this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, this.IsRowSelected(modelIndex), frozen);
 
@@ -2323,7 +2390,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex);
       if (this.MergedTextOf(item) is null)
         this.PaintColumnGridLines(g, theme, y, y + rowHeight);
 
@@ -2516,22 +2583,27 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   /// <summary>The wrapped lines of the cells painted lately, by text and width, so a repaint allocates nothing.</summary>
-  private readonly Dictionary<(string Text, int Width), List<string>> _wrapped = [];
+  private readonly Dictionary<(string Text, int Width, Font Font, double Scale), (List<string> Lines, int LineHeight)> _wrapped = [];
+
+  private (List<string> Lines, int LineHeight) WrappedLines(string text, int width, IPlatformBackend? backend, IGraphics? graphics) {
+    var key = (text, width, this.Font, this.Backend?.GetDpiScale() ?? 1);
+    if (_wrapped.TryGetValue(key, out var lines))
+      return lines;
+    if (_wrapped.Count >= 4096)
+      _wrapped.Clear();
+    var lineHeight = (graphics?.MeasureText("Ag", this.Font) ?? backend!.MeasureText("Ag", this.Font)).Height;
+    return _wrapped[key] = (Measure(text, width, this.Font, backend, graphics), Math.Max(1, lineHeight));
+
+    static List<string> Measure(string caption, int available, Font font, IPlatformBackend? platform, IGraphics? g)
+      => TextWrapper.Wrap(caption, available, s => (g?.MeasureText(s, font) ?? platform!.MeasureText(s, font)).Width, breakLongWords: true);
+  }
 
   /// <summary>Paints a <see cref="DataGridViewColumn.WrapText"/> cell: as many wrapped lines as fit, from the top.</summary>
   private void PaintWrapped(IGraphics g, string text, Color foreColor, Rectangle bounds, ContentAlignment alignment) {
     if (text.Length == 0 || bounds.Width <= 0)
       return;
 
-    if (!_wrapped.TryGetValue((text, bounds.Width), out var lines)) {
-      if (_wrapped.Count > 4096)
-        _wrapped.Clear();
-
-      var font = this.Font;
-      _wrapped[(text, bounds.Width)] = lines = TextWrapper.Wrap(text, bounds.Width, line => g.MeasureText(line, font).Width, breakLongWords: true);
-    }
-
-    var lineHeight = Math.Max(1, g.MeasureText("Ag", this.Font).Height);
+    var (lines, lineHeight) = this.WrappedLines(text, bounds.Width, null, g);
     var fitting = Math.Max(1, (bounds.Height - _CellPadding) / lineHeight);
     if (lines.Count == 1 || fitting == 1) {
       // One line, or a row too short for two: the classic single line, vertically aligned as before.
@@ -2615,7 +2687,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex);
       if (modelIndex == _selectedRowIndex)
         GlyphRenderer.DrawRowMarker(g, theme.HeaderText, new Rectangle(0, y, rowHeaderWidth, rowHeight));
 
@@ -2654,7 +2726,7 @@ public partial class DataGridView : OwnerDrawnControl {
         if (this.IsRowHidden(item))
           continue;
 
-        var rowHeight = this.GetRowHeightFor(item);
+        var rowHeight = this.GetRowHeightFor(item, modelIndex);
         var cellWidth = g.MeasureText(this.GetDisplayText(column, item, modelIndex), font).Width;
         if (column.ImageSelector?.Invoke(item) is not null)
           cellWidth += rowHeight - 4 + _IconGap;
@@ -3357,7 +3429,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.IsRowHidden(item))
         continue;
 
-      var h = this.GetRowHeightFor(item);
+      var h = this.GetRowHeightFor(item, modelIndex);
       if (modelIndex == rowIndex) {
         rowTop = y;
         rowHeight = h;

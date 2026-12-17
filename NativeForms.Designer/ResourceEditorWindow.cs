@@ -102,7 +102,6 @@ internal sealed class ResourceEditorWindow : Form {
       AllowUserToResizeColumns = true,
       FullRowTextSelector = static o => ((ResourceRow)o!).Header,
     };
-    this.Grid.RowHeightSelector = this.RowHeightOf;
     this.Grid.AllowDrop = true;
     this.Grid.DragEnter += (_, e) => e.Effect = FilesIn(e.Data) is null ? DragDropEffects.None : DragDropEffects.Copy;
     this.Grid.DragOver += (_, e) => e.Effect = FilesIn(e.Data) is null ? DragDropEffects.None : DragDropEffects.Copy;
@@ -1029,25 +1028,13 @@ internal sealed class ResourceEditorWindow : Form {
     }
   }
 
-  private int? RowHeightOf(object? item) {
-    if (!this.WrapValues || item is not ResourceRow { Header: null } row)
-      return null;
-
-    // Taller rows for multi-line values: a line per explicit break and per ~40 characters, up to four.
-    var longest = 1;
-    foreach (var culture in _columnCultures.Prepend(""))
-      if (this.Table.GetEntry(row.Key, culture) is { Kind: ResxValueKind.String or ResxValueKind.Primitive, Value: { } value })
-        longest = Math.Max(longest, value.Split('\n').Sum(line => 1 + (line.Length / 40)));
-
-    return longest == 1 ? null : 6 + (Math.Min(4, longest) * 18);
-  }
-
   private void ApplyWrap() {
     for (var i = _NeutralColumn; i < this.Grid.Columns.Count; ++i)
       this.Grid.Columns[i].WrapText = this.WrapValues;
 
     if (this.Grid.Columns.Count > _CommentColumn)
       this.Grid.Columns[_CommentColumn].WrapText = this.WrapValues;
+    this.Grid.AutoSizeRowsMode = this.WrapValues ? DataGridViewAutoSizeRowsMode.AllCells : DataGridViewAutoSizeRowsMode.None;
     this.Grid.Invalidate();
   }
 

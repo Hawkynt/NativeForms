@@ -363,6 +363,41 @@ internal sealed class DataGridViewPresentationTests {
   }
 
   [Test]
+  public void Auto_sized_rows_use_display_text_padding_and_column_width_for_paint_and_hit_testing() {
+    var grid = new DataGridView { Bounds = new(0, 0, 240, 160), AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells };
+    var column = new DataGridViewColumn("Text", static _ => "x") {
+      Width = 43, WrapText = true, DisplayTextSelector = static o => (string)o!,
+    };
+    grid.Columns.Add(column);
+    grid.Items.AddRange(["alpha beta\ngamma", "other"]);
+    var canvas = Realize(grid);
+    var first = grid.GetCellBounds(0, 0);
+    Assert.That(first.Height, Is.EqualTo(52));
+    Assert.That(grid.GetCellBounds(1, 0).Top, Is.EqualTo(first.Bottom));
+    Assert.That(canvas.RaisePaint().DrewText("gamma"), Is.True);
+    canvas.RaiseMouseDown(first.X + 8, first.Bottom - 2);
+    Assert.That(grid.SelectedRowIndex, Is.EqualTo(0));
+    column.Width = 108;
+    Assert.That(grid.GetCellBounds(0, 0).Height, Is.EqualTo(36));
+    grid.RowHeightSelector = static _ => 67;
+    Assert.That(grid.GetCellBounds(0, 0).Height, Is.EqualTo(67));
+    grid.RowHeightSelector = null;
+    grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+    Assert.That(grid.GetCellBounds(0, 0).Height, Is.EqualTo(grid.RowHeight));
+  }
+
+  [Test]
+  public void Tall_wrapped_rows_can_scroll_to_the_last_item_even_when_the_nominal_heights_fit() {
+    var grid = new DataGridView { Bounds = new(0, 0, 160, 100), AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells };
+    grid.Columns.Add(new DataGridViewColumn("Text", static o => o) { Width = 110, WrapText = true });
+    grid.Items.AddRange(["a\nb\nc\nd", "e\nf\ng\nh", "last"]);
+    Realize(grid);
+    Assert.That(grid.IsVerticalScrollBarVisible, Is.True);
+    grid.EnsureVisible(2);
+    Assert.That(grid.GetCellBounds(2, 0), Is.Not.EqualTo(Rectangle.Empty));
+  }
+
+  [Test]
   public void WrapText_paints_a_long_value_over_several_lines_of_a_tall_row() {
     var grid = new DataGridView { Bounds = new(0, 0, 200, 200), RowHeightSelector = static _ => 80 };
     grid.Columns.Add(new DataGridViewColumn("Text", static o => (string)o!) { Width = 100, WrapText = true });

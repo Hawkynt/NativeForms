@@ -677,6 +677,9 @@ strategy (may differ per platform; note exceptions inline).
       (`TreeListViewColumn.Frozen`, the leading run only); column sorting, interactive column
       resize, label editing pending
 - [~] `DataGridView` (owner) — **flagship owner-drawn control**:
+  - [x] `AutoSizeRowsMode.AllCells` (#359) grows wrapped rows from the formatted cell text,
+        column width and font. Test bounds, painting, hit testing, resizing and scrolling.
+        Use it in the migration report and the resource editor's wrap mode.
   - [x] Column types (single `DataGridViewColumn` + `Kind` enum + per-kind selectors, one
         allocation-free paint switch): [x] text, [x] image, [x] image+text, [x] check (toggle via
         setter, read-only-gated), [x] button (per-cell enabled à la

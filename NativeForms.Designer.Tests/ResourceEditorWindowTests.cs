@@ -273,9 +273,11 @@ internal sealed class ResourceEditorWindowTests {
       Assert.That(window.Grid.Columns.Skip(2).All(c => c.WrapText), Is.True);
       Assert.That(window.Grid.Columns[0].WrapText, Is.False);
       Assert.That(window.Grid.Columns[1].WrapText, Is.False, "the type summary stays on one line");
-      Assert.That(window.Grid.RowHeightSelector!(new ResourceRow("Open")), Is.GreaterThan(window.Grid.RowHeight));
-      Assert.That(window.Grid.RowHeightSelector!(new ResourceRow("Save")), Is.Null);
+      Assert.That(window.Grid.AutoSizeRowsMode, Is.EqualTo(DataGridViewAutoSizeRowsMode.AllCells));
+      Assert.That(window.Grid.RowHeightSelector, Is.Null);
     });
+    window.WrapValues = false;
+    Assert.That(window.Grid.AutoSizeRowsMode, Is.EqualTo(DataGridViewAutoSizeRowsMode.None));
   }
 
   [TestCase("resx", "Strings.resx")]
