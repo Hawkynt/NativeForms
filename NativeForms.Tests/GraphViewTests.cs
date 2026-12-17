@@ -543,32 +543,22 @@ internal sealed class GraphViewTests {
 
     view.ShowMinimap = true;
     var graphics = new NullGraphics();
+    var moves = new MouseEventArgs[50];
+    for (var frame = 0; frame < moves.Length; ++frame)
+      moves[frame] = new(MouseButtons.None, 10 + (frame % 2), 5 + frame, 0);
     canvas.RaiseMouseDown(5, 5, MouseButtons.Middle);
-    for (var warm = 0; warm < 3; ++warm) {
-      canvas.RaiseMouseMove(5 + warm, 5);
-      canvas.RaisePaint(graphics);
-    }
-
-    var move = new MouseEventArgs(MouseButtons.None, 0, 0, 0);
+    Pan(); // Warm the same positions and visible edges as the measured pass.
     var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var frame = 0; frame < 50; ++frame) {
-      canvas.RaiseMouseMove(10 + (frame % 2), 5 + frame);
-      canvas.RaisePaint(graphics);
-    }
-
+    Pan();
     var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
     canvas.RaiseMouseUp(60, 55, MouseButtons.Middle);
+    Assert.That(bytes, Is.Zero);
 
-    // The fake's own MouseEventArgs per move is the caller's, not the control's: allow exactly that.
-    var perMove = MeasureMoveArgs();
-    Assert.That(bytes, Is.LessThanOrEqualTo(50 * perMove));
-
-    static long MeasureMoveArgs() {
-      var start = GC.GetAllocatedBytesForCurrentThread();
-      for (var i = 0; i < 100; ++i)
-        GC.KeepAlive(new MouseEventArgs(MouseButtons.None, i, i, 0));
-
-      return (GC.GetAllocatedBytesForCurrentThread() - start) / 100;
+    void Pan() {
+      foreach (var move in moves) {
+        canvas.RaiseMouseMove(move);
+        canvas.RaisePaint(graphics);
+      }
     }
   }
 

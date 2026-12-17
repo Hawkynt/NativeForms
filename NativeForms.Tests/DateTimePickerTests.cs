@@ -28,6 +28,23 @@ internal sealed class DateTimePickerTests {
     popup.RaiseMouseUp(x, y);
   }
 
+  [TestCase(2026, 12, 17)]
+  [TestCase(2026, 12, 10)]
+  [TestCase(2026, 12, 24)]
+  [TestCase(2024, 2, 29)]
+  [TestCase(2025, 2, 1)]
+  public void Autopilot_commits_a_different_day_in_the_current_month(int year, int month, int day) {
+    var picker = CreatePicker(out _, out var backend);
+    picker.Value = new(year, month, day);
+    picker.OpenDropDown();
+    var popup = PopupOf(backend);
+    var at = Demo.Autopilot.PickerDayCell(new(182, 176), 22, picker.Value);
+    ClickPopup(popup, at.X, at.Y);
+    Assert.That(picker.DroppedDown, Is.False);
+    Assert.That(picker.Value.Date, Is.Not.EqualTo(new DateTime(year, month, day)));
+    Assert.That(picker.Value.Month, Is.EqualTo(month));
+  }
+
   [Test]
   public void Defaults_show_the_long_date_with_no_check_box() {
     var picker = new DateTimePicker();
