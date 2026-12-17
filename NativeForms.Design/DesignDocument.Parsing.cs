@@ -310,10 +310,18 @@ public sealed partial class DesignDocument {
         && arguments is [var added] && ComponentName(added.Expression, components) is { } addedName)
       return new(DesignStatementKind.ComponentsAdd, null, ContainerField) { Original = statement, Arguments = [addedName] };
 
-    if (owner == Owner.Component && path == "Controls" && method == "Add"
-        && arguments is [var placed, var column, var row] && ComponentName(placed.Expression, components) is { } placedName
-        && Integer(column.Expression) is int x and >= -1 && Integer(row.Expression) is int y and >= -1)
-      return new(DesignStatementKind.ControlsAdd, target, path) { Original = statement, Arguments = [placedName], Cell = new(x, y) };
+    if (owner == Owner.Component && (path == "Controls" && method == "Add" || path.Length == 0 && method == "SetCellPosition")
+        && arguments is [var placed, var column, var row]
+        && placed.NameColon?.Name.Identifier.ValueText is null or "control"
+        && column.NameColon?.Name.Identifier.ValueText is null or "column"
+        && row.NameColon?.Name.Identifier.ValueText is null or "row"
+        && ComponentName(placed.Expression, components) is { } placedName
+        && Integer(column.Expression) is int x and >= -1 && Integer(row.Expression) is int y and >= -1) {
+      var add = method == "Add";
+      return new(add ? DesignStatementKind.ControlsAdd : DesignStatementKind.Layout, target, add ? path : method) {
+        Original = statement, Arguments = [placedName], Cell = new(x, y),
+      };
+    }
 
     if (owner == Owner.Component && path.Length == 0 && method is "SetColumnSpan" or "SetRowSpan"
         && arguments is [var item, var count] && ComponentName(item.Expression, components) is { } spanned

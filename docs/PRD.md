@@ -2739,6 +2739,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 
 ### 17.14 XAML and WebForms import
 
+- [x] Replay explicit grid cells in the designer even when markup order differs from display
+      order. Remove old placements on reparent and delete (`MarkupImportTests`).
+
 - [x] Import WPF, WinUI and MAUI XAML and WebForms ASPX and ASCX through File > Open,
       the import wizard and the CLI. Accept a standalone view, a project or a solution.
 - [x] Generate editable form and user control pairs, grid tracks and spans, flow layouts,

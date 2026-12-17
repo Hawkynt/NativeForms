@@ -169,7 +169,7 @@ public sealed partial class DesignDocument {
     foreach (var s in this.LiveStatements.ToList())
       if (s.Target == name || (s.Kind is DesignStatementKind.ControlsAdd or DesignStatementKind.ComponentsAdd && s.Arguments.Contains(name))
           || s.Kind == DesignStatementKind.ItemsAdd && ReferencedName(s.Arguments[0]) == name
-          || IsSpanFor(s, name)) {
+          || IsCellLayoutFor(s, name)) {
         s.RemoveBanner = true;
         this.Remove(s);
       } else if (s.Kind == DesignStatementKind.ControlsAddRange && s.Arguments.Contains(name)
@@ -187,8 +187,8 @@ public sealed partial class DesignDocument {
     return true;
   }
 
-  private static bool IsSpanFor(DesignStatement statement, string name)
-    => statement is { Kind: DesignStatementKind.Layout, Member: "SetColumnSpan" or "SetRowSpan" } && statement.Arguments[0] == name;
+  private static bool IsCellLayoutFor(DesignStatement statement, string name)
+    => statement is { Kind: DesignStatementKind.Layout, Member: "SetColumnSpan" or "SetRowSpan" or "SetCellPosition" } && statement.Arguments[0] == name;
 
   /// <summary>
   /// Moves a control into another container: its <c>Controls.Add</c> (or its element of an
@@ -215,7 +215,7 @@ public sealed partial class DesignDocument {
       return false;
 
     this.EnsureSeeded();
-    foreach (var s in this.LiveStatements.Where(s => s.Kind is DesignStatementKind.ControlsAdd or DesignStatementKind.ControlsAddRange && s.Arguments.Contains(name) || IsSpanFor(s, name)).ToList())
+    foreach (var s in this.LiveStatements.Where(s => s.Kind is DesignStatementKind.ControlsAdd or DesignStatementKind.ControlsAddRange && s.Arguments.Contains(name) || IsCellLayoutFor(s, name)).ToList())
       if (s.Kind != DesignStatementKind.ControlsAddRange)
         this.Remove(s);
       else
