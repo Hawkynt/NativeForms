@@ -23,6 +23,15 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   /// <summary>Maps a live HWND to its managed peer so the static <see cref="WndProc"/> can find it.</summary>
   private static readonly ConcurrentDictionary<nint, WindowPeer> _windows = new();
 
+  // Translate Alt+key at the top level, including when a native child has focus.
+  internal static bool DispatchMnemonic(in NativeMethods.MSG message) {
+    if (message.message != NativeMethods.WM_SYSKEYDOWN || (message.lParam & (1 << 29)) == 0
+        || NativeMethods.GetKeyState(NativeMethods.VK_CONTROL) < 0 || NativeMethods.GetKeyState(NativeMethods.VK_SHIFT) < 0)
+      return false;
+    var root = NativeMethods.GetAncestor(message.hwnd, 2); // GA_ROOT
+    return _windows.TryGetValue(root, out var window) && Form.FromWindowPeer(window)?.ProcessMnemonic((Keys)message.wParam) == true;
+  }
+
   private static int _classRegistered;
   private static nint _classNamePtr;
 
@@ -383,6 +392,8 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
           break;
         }
 
+        if (DispatchMnemonic(in msg))
+          continue;
         NativeMethods.TranslateMessage(in msg);
         NativeMethods.DispatchMessageW(in msg);
       }

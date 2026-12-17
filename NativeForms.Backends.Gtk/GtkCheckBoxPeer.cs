@@ -35,7 +35,7 @@ internal sealed class GtkCheckBoxPeer : GtkControlPeer, ICheckBoxPeer {
   protected override nint CreateWidget() => NativeMethods.gtk_check_button_new_with_label(_text);
 
   /// <inheritdoc />
-  protected override void ApplyText(string text) => NativeMethods.gtk_button_set_label(_widget, text);
+  protected override void ApplyText(string text) => NativeMethods.gtk_button_set_label(_widget, GtkLabelPeer.TranslateMnemonics(text));
 
   /// <inheritdoc />
   public void SetChecked(bool value) => this.SetCheckState(value ? CheckState.Checked : CheckState.Unchecked);
@@ -78,6 +78,8 @@ internal sealed class GtkCheckBoxPeer : GtkControlPeer, ICheckBoxPeer {
 
   /// <inheritdoc />
   protected override void OnWidgetRealized() {
+    NativeMethods.gtk_button_set_use_underline(_widget, 1);
+    this.ApplyText(_text);
     // Flush the state buffered before the widget existed, then start listening.
     this.Apply(_state);
 

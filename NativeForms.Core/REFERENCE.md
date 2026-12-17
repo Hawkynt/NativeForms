@@ -587,6 +587,7 @@ Inherits `OwnerDrawnControl`.
 | `Image` | `IImage Image { get; set; }` | The image shown on the button face, or `null` for a text-only button. An image on its own is rendered by the widget, which centres it on all three platforms. An image beside a caption is the promotion gate (§12): none of the three draws both the same way — GTK places the image, a classic Win32 button renders the bitmap alone and drops the caption, AppKit has its own idea — so a captioned image gives up the widget and is painted through the shared `ContentLayout`, which comes out identical everywhere. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Forces this control onto a real platform widget (`true`) or onto the owner-drawn painter (`false`); `null` — the default — follows `PreferNativeWidgets`. Controls that have no platform counterpart ignore it entirely (PRD §12). |
 | `TextImageRelation` | `TextImageRelation TextImageRelation { get; set; }` | How image and text share the button face. Honoured exactly by the painted face — which is the half that draws whenever there is both an image and a caption to arrange. On the widget it is advisory: GTK maps the four directional values onto the button's image position (`Overlay` renders as `ImageBeforeText`), and Win32 offers no placement control at all. |
+| `UseMnemonic` | `bool UseMnemonic { get; set; }` | Interpret a single ampersand as an Alt access key and two as one literal ampersand. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Space and Enter work the button rather than reaching the form's accept routing. |
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Raises `Click`, executes `Command` when its guard agrees, then reports `DialogResult` to the owning form. |
 | `OnKeyUp` | `protected override void OnKeyUp(KeyEventArgs e)` | Space and Enter activate on the key release, like the Windows Forms button base — a held key must not auto-repeat the click. |
@@ -694,6 +695,7 @@ Inherits `OwnerDrawnControl`.
 | `Image` | `IImage Image { get; set; }` | An optional icon rendered between the check square and the caption through the shared content layout; the text shifts right to make room. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Whether the control is currently backed by a real platform check box. |
 | `ThreeState` | `bool ThreeState { get; set; }` | Whether clicking cycles through `Indeterminate` as well. Off by default, so a plain box keeps toggling between two states; the third can still be assigned directly, which is how a box that summarises a set shows the set disagreeing without inviting the user to pick "mixed" by hand. |
+| `UseMnemonic` | `bool UseMnemonic { get; set; }` | Interpret a single ampersand as an Alt access key and two as one literal ampersand. |
 | `OnCheckStateChanged` | `protected virtual void OnCheckStateChanged(EventArgs e)` | Raises `CheckStateChanged`. |
 | `OnCheckedChanged` | `protected virtual void OnCheckedChanged(EventArgs e)` | Raises `CheckedChanged`. |
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Advances `CheckState`, then raises `Click` — the Windows Forms order (`CheckedChanged` first), shared by mouse, Space and `PerformClick`. |
@@ -4607,6 +4609,7 @@ Inherits `OwnerDrawnControl`.
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `Image` | `IImage Image { get; set; }` | An optional icon rendered between the ring and the caption through the shared content layout; the text shifts right to make room. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Whether this button is currently rendered by a real platform widget. |
+| `UseMnemonic` | `bool UseMnemonic { get; set; }` | Interpret a single ampersand as an Alt access key and two as one literal ampersand. |
 | `OnCheckedChanged` | `protected virtual void OnCheckedChanged(EventArgs e)` | Raises `CheckedChanged`. |
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Checks the button, then raises `Click` — the Windows Forms order (`CheckedChanged` first), shared by mouse, Space and `PerformClick`. |
 | `OnGotFocus` | `protected override void OnGotFocus(EventArgs e)` | Focus arriving while no mouse press is in flight checks the button, like tabbing onto a Windows Forms radio selects it. The pipeline records the press before click-to-focus runs, so `IsMousePressInFlight` is the honest keyboard gate — a click defers selection to the click path and selects exactly once. |

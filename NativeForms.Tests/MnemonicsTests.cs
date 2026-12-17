@@ -9,6 +9,12 @@ namespace Hawkynt.NativeForms.Tests;
 /// </summary>
 [TestFixture]
 internal sealed class MnemonicsTests {
+  [TestCase("R&&D_1 &Save", "R&D__1 _Save")]
+  [TestCase("Trailing&", "Trailing")]
+  [TestCase("&&Name", "&Name")]
+  public void Gtk_caption_escapes_underscores_and_translates_access_keys(string text, string expected)
+    => Assert.That(Backends.Gtk.GtkLabelPeer.TranslateMnemonics(text), Is.EqualTo(expected));
+
   [TestCase("plain", "plain", -1, '\0')]
   [TestCase("&Save", "Save", 0, 'S')]
   [TestCase("Sa&ve", "Save", 2, 'V')]

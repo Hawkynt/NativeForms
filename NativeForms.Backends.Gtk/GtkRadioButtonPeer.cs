@@ -32,7 +32,7 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
   }
 
   /// <inheritdoc />
-  protected override void ApplyText(string text) => NativeMethods.gtk_button_set_label(_widget, text);
+  protected override void ApplyText(string text) => NativeMethods.gtk_button_set_label(_widget, GtkLabelPeer.TranslateMnemonics(text));
 
   /// <inheritdoc />
   public void SetChecked(bool value) {
@@ -54,6 +54,8 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
 
   /// <inheritdoc />
   protected override void OnWidgetRealized() {
+    NativeMethods.gtk_button_set_use_underline(_widget, 1);
+    this.ApplyText(_text);
     this.SetChecked(_checked); // flush the state buffered before the widget existed
 
     var data = this.PinSelf();

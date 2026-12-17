@@ -414,6 +414,8 @@ public sealed partial class Win32Backend : IPlatformBackend {
       if (result is 0 or -1)
         break;
 
+      if (WindowPeer.DispatchMnemonic(in msg))
+        continue;
       NativeMethods.TranslateMessage(in msg);
       NativeMethods.DispatchMessageW(in msg);
     }

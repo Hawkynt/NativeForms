@@ -20,6 +20,7 @@ form.Controls.Add(check);
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `UseMnemonic` | `bool` | `true` | A single `&` marks an access key and `&&` displays one ampersand. Alt plus the marked letter activates the control. Set this property to false for literal text. |
 | `Checked` | `bool` | `false` | Whether the box is checked. `Indeterminate` reads as `true` — the Windows Forms rule, so code asking only the boolean question never mistakes mixed for off. Assigning projects back onto the two plain states. |
 | `CheckState` | `CheckState` | `Unchecked` | The three-valued state: `Unchecked`, `Checked`, `Indeterminate`. |
 | `ThreeState` | `bool` | `false` | Whether clicking cycles through `Indeterminate` as well. The third state can still be *assigned* without this, which is how a box that summarises a set shows the set disagreeing without inviting the user to pick "mixed" by hand. |

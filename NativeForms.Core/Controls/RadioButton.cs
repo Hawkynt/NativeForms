@@ -10,6 +10,20 @@ namespace Hawkynt.NativeForms;
 /// and raises <see cref="Control.Click"/>. Clearing <see cref="Checked"/> directly is permitted.
 /// </summary>
 public class RadioButton : OwnerDrawnControl {
+  /// <summary>Interpret a single ampersand as an Alt access key and two as one literal ampersand.</summary>
+  public bool UseMnemonic {
+    get => field;
+    set {
+      if (field == value)
+        return;
+      field = value;
+      this.Peer?.SetText(this.PeerCaption);
+      this.Invalidate();
+    }
+  } = true;
+
+  private protected override string PeerCaption => this.UseMnemonic ? this.Text : this.Text.Replace("&", "&&", StringComparison.Ordinal);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.RadioButton;
 
@@ -197,18 +211,21 @@ public class RadioButton : OwnerDrawnControl {
     GlyphRenderer.DrawRadioButton(g, theme, circle, this.Checked, this.Enabled);
 
     var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
+    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
     if (this.Image is { } image) {
       ContentLayout.Arrange(
           content,
           new Size(image.Width, image.Height),
-          g.MeasureText(this.Text, font),
+          g.MeasureText(caption, font),
           rtl ? TextImageRelation.TextBeforeImage : TextImageRelation.ImageBeforeText,
           alignment,
           out var imageRect,
           out var textRect);
       IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
-      g.DrawText(this.Text, font, textColor, textRect, alignment);
-    } else
-      g.DrawText(this.Text, font, textColor, content, alignment);
+      content = textRect;
+    }
+    g.DrawText(caption, font, textColor, content, alignment);
+    if (this.UseMnemonic)
+      Mnemonics.Underline(g, this.Text, caption, font, textColor, content, alignment);
   }
 }

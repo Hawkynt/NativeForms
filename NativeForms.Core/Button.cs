@@ -11,6 +11,20 @@ namespace Hawkynt.NativeForms;
 /// the one face no platform button can express, an image beside a caption (PRD §12).
 /// </summary>
 public class Button : OwnerDrawnControl {
+  /// <summary>Interpret a single ampersand as an Alt access key and two as one literal ampersand.</summary>
+  public bool UseMnemonic {
+    get => field;
+    set {
+      if (field == value)
+        return;
+      field = value;
+      this.Peer?.SetText(this.PeerCaption);
+      this.Invalidate();
+    }
+  } = true;
+
+  private protected override string PeerCaption => this.UseMnemonic ? this.Text : this.Text.Replace("&", "&&", StringComparison.Ordinal);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.PushButton;
 
@@ -257,7 +271,7 @@ public class Button : OwnerDrawnControl {
     if (_isDefault)
       g.DrawRoundedRectangle(theme.Accent, face, theme.ButtonCornerRadius);
 
-    var caption = Mnemonics.Strip(this.Text);
+    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
     var color = this.Enabled ? this.ForeColor : theme.DisabledText;
     var client = this.DisplayRectangle;
     if (this.Image is not { } image) {
@@ -292,7 +306,8 @@ public class Button : OwnerDrawnControl {
           new(2, 2, Math.Max(0, this.Width - 5), Math.Max(0, this.Height - 5)),
           Math.Max(0, this.Theme.ButtonCornerRadius - 2)); // inset by the same amount as the ring
 
-    Mnemonics.Underline(g, this.Text, caption, font, color, bounds, alignment);
+    if (this.UseMnemonic)
+      Mnemonics.Underline(g, this.Text, caption, font, color, bounds, alignment);
   }
 
   /// <inheritdoc/>
