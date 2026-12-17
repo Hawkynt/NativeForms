@@ -2710,6 +2710,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       and leave an already converted project untouched. Cover the CLI and wizard with headless tests.
 - [ ] Check the import wizard, report navigation and first form interactively on each backend
       (GTK 3 checked, Windows and macOS pending).
+- [x] Pin licensed source files, compare migration outcomes and mapping counts, build and open every
+      converted view without parse diagnostics or scene placeholders (#238, #242). Exercise 17 views
+      across eight inputs on Linux and capture each GTK rendering before editing the form.
+- [ ] Confirm the Windows native captures and macOS build and open checks in CI (#242).
 
 ### 17.14 XAML and WebForms import
 

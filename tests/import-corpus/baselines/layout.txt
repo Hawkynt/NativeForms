@@ -1,0 +1,16 @@
+App.cs | Source | NeedsAttention | 1
+App.xaml | Application | NeedsAttention | 1
+MainWindow.cs | Source | NeedsAttention | 1
+MainWindow.xaml | HorizontalAlignment | NeedsAttention | 4
+MainWindow.xaml | VerticalAlignment | NeedsAttention | 1
+MainWindow.xaml | Window | Adjusted | 1
+MainWindow.xaml | button1 | Mapped | 1
+MainWindow.xaml | button2 | Mapped | 1
+MainWindow.xaml | button3 | Mapped | 1
+MainWindow.xaml | flowLayoutPanel1 | Mapped | 1
+NativeFormsViews/MainWindow.Designer.cs | component | Button | 3
+NativeFormsViews/MainWindow.Designer.cs | component | FlowLayoutPanel | 1
+Properties/AssemblyInfo.cs | Source | NeedsAttention | 1
+Properties/Resources.Designer.cs | Source | NeedsAttention | 1
+Properties/Settings.Designer.cs | Source | NeedsAttention | 1
+SimpleLayout.csproj | Project | NeedsAttention | 1
