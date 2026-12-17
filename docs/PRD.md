@@ -1408,6 +1408,9 @@ strategy (may differ per platform; note exceptions inline).
 ---
 
 ## 9. Quality gates
+
+- [x] Fit the gallery's menu, tool and status strips around the tabs after font growth and
+      resizing. Check strip edges in `StripHeightTests` and the GTK layout audit.
 - [x] Unit tests (NUnit 4) for platform-agnostic behavior — model, realization, registry, binding,
       focus/keyboard, layout, appearance, threading, decoding, and every control's paint/input
       (~2384 `[Test]`/`[TestCase]` declarations; the 1989-test run recorded below is the authority on

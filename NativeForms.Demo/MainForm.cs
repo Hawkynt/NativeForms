@@ -104,14 +104,12 @@ internal sealed partial class MainForm : Form {
     // anything. Reset it now that the gallery is assembled.
     this.SetStatus("Ready.");
 
-    this.Controls.AddRange(_menu, _tools, _tabs, _status);
+    AttachChrome(this, _menu, _tools, _tabs, _status);
     this.Publish("chrome.tabs", _tabs);
     this.Publish("chrome.menu", _menu);
     this.Publish("chrome.tools", _tools);
     this.Publish("chrome.statusLabel", _statusLabel);
     this.Publish("chrome.toolTip", _toolTip);
-    this.LayoutChrome();
-    this.Resize += (_, _) => this.LayoutChrome();
 
     // A compact window drops the status-bar progress meter; the switch is a breakpoint, not resize code.
     this.Breakpoints.Add(new Breakpoint("Compact", 0));
@@ -201,15 +199,15 @@ internal sealed partial class MainForm : Form {
     this.SetStatus("Ready.");
   }
 
-  /// <summary>Re-docks the chrome rows and the tab control to the current window size.</summary>
-  private void LayoutChrome() {
-    var width = this.Width;
-    var height = this.Height;
-    _menu.Bounds = new(0, 0, width, _MenuHeight);
-    _tools.Bounds = new(0, _MenuHeight, width, _ToolHeight);
-    _status.Bounds = new(0, height - _StatusHeight, width, _StatusHeight);
-    var top = _MenuHeight + _ToolHeight;
-    _tabs.Bounds = new(0, top, width, Math.Max(0, height - top - _StatusHeight));
+  /// <summary>Dock in reverse control order so larger font metrics can grow any strip after realization.</summary>
+  internal static void AttachChrome(Form window, MenuStrip menu, ToolStrip tools, TabControl tabs, StatusStrip status) {
+    menu.Height = _MenuHeight;
+    tools.Height = _ToolHeight;
+    status.Height = _StatusHeight;
+    menu.Dock = tools.Dock = DockStyle.Top;
+    status.Dock = DockStyle.Bottom;
+    tabs.Dock = DockStyle.Fill;
+    window.Controls.AddRange(tabs, status, tools, menu);
   }
 
   /// <summary>Reports a one-line message into the status strip.</summary>
