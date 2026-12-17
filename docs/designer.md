@@ -1709,6 +1709,32 @@ nativeforms-designer mcp --http 8765 MainForm.cs        # loopback HTTP; prints 
 
 ## Importing existing projects
 
+Choose **File > Import project** or **Tools > Import project**. Pick a project or solution and
+leave the destination blank for a separate copy. The wizard shows progress, opens the first
+converted form and displays a report. Double-click an entry or press Enter to jump to the
+corresponding code. Other files open in a read-only viewer.
+
+The same conversion works from a terminal without a display.
+
+```sh
+nativeforms-designer import "My App.sln" --out "My App.NativeForms"
+nativeforms-designer report "My App.NativeForms/migration.json"
+nativeforms-designer import MyApp.csproj --no-build --report changes.md
+```
+
+By default the importer runs `dotnet build` in Release mode on the result. **Build only projects
+you trust.** Build steps can execute code. Turn off **Build after import** or supply `--no-build`
+to inspect a conversion first. A failed build leaves the converted source and compiler locations
+in the report for review. The command returns 0 for success, 1 for a conversion or build failure,
+2 for invalid options and 130 for cancellation. Cancel or Ctrl+C stops the current operation.
+Cancelling the build leaves the already converted files in place.
+
+Use `--report` with a new filename to write JSON or with a `.md` extension for Markdown. An
+existing `migration.json` in the input is preserved. The default report gets a distinct name in
+that case. Use `--in-place` only if you intend to change the source tree. It creates a sibling
+backup and cannot be combined with `--out`. Running the importer on the converted project again
+skips the build and leaves the existing files, including the report, alone.
+
 `ProjectImporter.ImportAsync` accepts a C# project, a Visual Studio solution or an XML solution.
 Select the containing solution when a project references a sibling folder. The importer follows
 project references inside the selected tree. It reports other project languages and skips links,
@@ -1724,6 +1750,44 @@ Each converted project targets .NET 10. Legacy projects keep their explicit sour
 assembly attributes, icons, manifests and resource nesting. Packages from `packages.config`
 become package references. Check the report for custom targets, imports and assembly references
 before building. Conversion reads project XML without running the build steps.
+
+### Opening WPF, WinUI, MAUI and WebForms views
+
+Use **File > Open** to select a solution, C# project or a single `.xaml`, `.aspx` or `.ascx`
+file. The wizard fills in the source path. Choose the project to include related views and
+helper code. A single view imports just the view and adjacent `.cs` file into a new project.
+
+```sh
+nativeforms-designer import Desktop.sln
+nativeforms-designer import Mobile.csproj --out ConvertedMobile
+nativeforms-designer import Views/MainWindow.xaml --no-build
+nativeforms-designer import Orders.aspx --report orders.json
+```
+
+In the output, open `NativeFormsViews/<Name>.Designer.cs` to change the layout and
+`NativeFormsViews/<Name>.cs` to edit the code. Run the new project with `dotnet run --project`
+followed by its path. A project containing only user controls builds as a library.
+
+The importer reads XAML as XML and WebForms with Html Agility Pack. It maps common inputs,
+labels, lists, grids, stacks, positions, simple text and checked state. Roslyn checks the
+generated classes together with candidate methods and helper files. Compatible handlers can
+run in the new app. Review them before starting it. The original source stays alongside the
+generated files. The original project is saved with the suffix `.csproj.original`. The new SDK
+project uses an explicit compile list and NativeForms packages. Review any other dependencies,
+build settings and assets you need to bring back.
+
+Look in the report for unsupported controls represented by panels, original C# outside the
+compile list, markup expressions, resource dictionaries and bindings. Navigation shells may
+use buttons to open separate forms. Templates, CSS, browser links, master pages, ASP.NET server
+events and postbacks need application-specific work. The sample checks on Linux used the
+following snapshots.
+
+| Source | Example |
+|---|---|
+| [WPF-Samples](https://github.com/microsoft/WPF-Samples/tree/0cf356469b29e246ba5d16589ed5ec3e59c88b45/Getting%20Started) | HelloWorld and SimpleLayout |
+| [WindowsAppSDK-Samples](https://github.com/microsoft/WindowsAppSDK-Samples/tree/87e6982b5fad443a2918430b6802456efda7926b/Samples/AppLifecycle/RestartRegistration/cs-winui-packaged) | Six WinUI views and fallback navigation |
+| [maui-samples](https://github.com/dotnet/maui-samples/tree/a04fa61c7102b925f889c2d9ece93f4f8ba2fef2/10.0/Apps/Calculator/src/Calculator) | Calculator, including the original arithmetic helper and button handlers |
+| [AspNetDocs](https://github.com/dotnet/AspNetDocs/blob/cb9441a5ef5ac5cf006cee3ef602082a4fe47576/aspnet/config-builder/MyConfigBuilders/Default.aspx) | Standalone WebForms page |
 
 ### Converting WinForms C#
 
@@ -1846,7 +1910,7 @@ symbols are not drawn bold, because `CodeToken` carries a colour and no font sty
 
 The code view (#204) has the editor without the language services yet, no caret position in the
 status bar, and no resource files as documents. The shell (#202) has no Order group (z-order needs a reorder edit in the code
-model), no clipboard commands, no import of a WinForms project or resources on the Tools tab, no Bindings,
+model), no clipboard commands, no import of resources on the Tools tab, no Bindings,
 Find results or Graphs panes, and no anchor editing on the Layout tab. The Insert tab's groups are
 ribbon buttons; the ribbon has no scrolling gallery control.
 

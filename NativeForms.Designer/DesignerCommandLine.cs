@@ -36,11 +36,15 @@ public enum DesignerMcpMode {
 /// </code>
 /// </example>
 public sealed record DesignerCommandLine(string? File, string? Project, bool ShowHelp, string? Error, bool Smoke = false, bool Resources = false, bool Report = false, DesignerMcpMode Mcp = DesignerMcpMode.None, int McpPort = 0) {
+  internal ImportRequest? Import { get; init; }
+
   /// <summary>The usage text.</summary>
   public const string Usage = """
     Usage: nativeforms-designer [<MyForm.cs|MyForm.Designer.cs>] [--project <path.csproj>] [--smoke]
            nativeforms-designer resx <Strings.resx>
            nativeforms-designer report <migration.json>
+           nativeforms-designer import <project.csproj|solution.sln|solution.slnx|view.xaml|page.aspx|control.ascx>
+             [--out <directory> | --in-place] [--report <path>] [--no-build]
            nativeforms-designer mcp [--stdio | --http <port>] <MyForm.cs> [--project <path.csproj>]
 
     Opens a NativeForms form or user control in the designer. Either half of the
@@ -56,6 +60,13 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
                         worked. The given files are not changed.
       -h, --help        Shows this text.
 
+    import converts a project or solution and builds the result in Release mode.
+    Only build projects you trust. Build tasks can run arbitrary code.
+      --out <directory> Write a new copy (default: a sibling named <name>.NativeForms).
+      --in-place        Update the source folder after making a backup next to it.
+      --report <path>   Write a JSON or .md report (default: migration.json in the copy).
+      --no-build        Skip running dotnet build on the converted files.
+
     mcp serves the form to MCP clients without a window (the tools are the designer's
     commands; each change is saved at once):
       --stdio           Over standard input and output (the default).
@@ -67,6 +78,8 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
   /// <summary>Reads the arguments. Never throws: a refusal is reported in <see cref="Error"/>.</summary>
   public static DesignerCommandLine Parse(IReadOnlyList<string> args) {
     ArgumentNullException.ThrowIfNull(args);
+    if (args.Count > 0 && args[0] == "import")
+      return ParseImport(args);
     string? file = null, project = null;
     var help = false;
     var smoke = false;
@@ -164,6 +177,45 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
       resources |= !report && file is not null && file.EndsWith(".resx", StringComparison.OrdinalIgnoreCase);
 
     return new(file, project, help, null, smoke, resources, report, mcp, mcp == DesignerMcpMode.Http ? port : 0);
+  }
+
+  private static DesignerCommandLine ParseImport(IReadOnlyList<string> args) {
+    string? input = null, output = null, report = null;
+    var seen = new HashSet<string>(StringComparer.Ordinal);
+    for (var i = 1; i < args.Count; ++i) {
+      var arg = args[i];
+      if (arg is "--help" or "-?" or "-h" or "/?")
+        return new(null, null, true, null);
+      if (!arg.StartsWith('-')) {
+        if (input is not null || string.IsNullOrWhiteSpace(arg))
+          return Refuse("Give one project or solution to import.");
+        input = arg;
+        continue;
+      }
+
+      var split = arg.IndexOf('=');
+      var option = split < 0 ? arg : arg[..split];
+      if (!seen.Add(option))
+        return Refuse($"{option} is given twice.");
+      if (split < 0 && option is "--in-place" or "--no-build")
+        continue;
+      if (option is not ("--out" or "--report"))
+        return Refuse($"Unknown import option '{arg}'.");
+      var value = split >= 0 ? arg[(split + 1)..] : ++i < args.Count && !args[i].StartsWith('-') ? args[i] : null;
+      if (string.IsNullOrWhiteSpace(value))
+        return Refuse($"{option} needs a path.");
+      if (option == "--out")
+        output = value;
+      else
+        report = value;
+    }
+
+    if (input is null)
+      return Refuse("Give a project or solution to import.");
+    var inPlace = seen.Contains("--in-place");
+    if (inPlace && output is not null)
+      return Refuse("Choose either --out or --in-place.");
+    return new(null, null, false, null) { Import = new(input, output, inPlace, report, !seen.Contains("--no-build")) };
   }
 
   private static DesignerCommandLine Refuse(string error) => new(null, null, false, error);

@@ -47,6 +47,11 @@ and macOS.
 - User controls: designed like forms, listed in the toolbox group Project, and shown on other forms
   with their own design, which follows their file when it changes.
 - New and Save As (which renames the type in both files).
+- **File > Import project** and `nativeforms-designer import MyApp.sln` convert a C# WinForms
+  project or solution to an editable copy and open or write a migration report. WPF, WinUI,
+  MAUI and WebForms imports accept projects and individual XAML, ASPX and ASCX views.
+  Review flagged code, bindings, styling and server behavior in the originals. Only build
+  trusted projects. Use `--no-build` to review the conversion before running project build steps.
 - `--smoke` drives one create, render, add, save and reopen round trip and exits non-zero on failure.
 - An MCP server: `nativeforms-designer mcp <MyForm.cs>` serves the form to MCP clients over stdio, or with
   `--http <port>` over loopback HTTP with a session token. The tools are the designer's commands. Tools > Serve

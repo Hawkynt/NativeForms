@@ -8,7 +8,7 @@ using Hawkynt.NativeForms.Designer;
 
 var commandLine = DesignerCommandLine.Parse(args);
 // The HTTP MCP server prints its endpoint and token, so it needs the console before the writers are wrapped.
-if (commandLine.ShowHelp || commandLine.Error is not null || commandLine.Smoke || commandLine.Mcp == DesignerMcpMode.Http)
+if (commandLine.ShowHelp || commandLine.Error is not null || commandLine.Import is not null || commandLine.Smoke || commandLine.Mcp == DesignerMcpMode.Http)
   ConsoleOutput.AttachToParent();
 
 // Everything the designer prints passes the secret redactor, so an API key never reaches a console or a log.
@@ -24,13 +24,21 @@ if (commandLine.ShowHelp) {
   return 0;
 }
 
-// Headless MCP server: no window and no backend. Standard output carries only the protocol in stdio mode.
-if (commandLine.Mcp != DesignerMcpMode.None && commandLine.Error is null) {
+if (args is ["import", ..] && commandLine.Error is { } problem) {
+  Console.Error.WriteLine(problem);
+  Console.Error.WriteLine(DesignerCommandLine.Usage);
+  return 2;
+}
+
+// Neither the importer nor the MCP server needs a display.
+if (commandLine.Import is not null || commandLine.Mcp != DesignerMcpMode.None && commandLine.Error is null) {
   using var stop = new CancellationTokenSource();
   Console.CancelKeyPress += (_, e) => {
     e.Cancel = true;
     stop.Cancel();
   };
+  if (commandLine.Import is { } import)
+    return ImportCommand.RunAsync(import, Console.Out, Console.Error, stop.Token).GetAwaiter().GetResult();
   return DesignerMcpHost.RunAsync(commandLine, Console.OpenStandardInput(), Console.OpenStandardOutput(), Console.Error, stop.Token).GetAwaiter().GetResult();
 }
 

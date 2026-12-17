@@ -263,7 +263,7 @@ internal sealed class DesignerShellTests {
       Assert.That(reloaded.Recent.Select(r => r.Path), Is.EqualTo(new[] { Path.GetFullPath(file) }));
       Assert.That(reloaded.Recent[0].Pinned, Is.True);
       Assert.That(recentMenu.DropDownItems[0].Text, Is.EqualTo(reloaded.Recent[0].DisplayName));
-      Assert.That(reloaded.Backstage.Items.Select(i => i.Text), Is.EqualTo(new[] { "New", "Open", "Save", "Save As", "Recent", "Settings", "About", "Exit" }));
+      Assert.That(reloaded.Backstage.Items.Select(i => i.Text), Is.EqualTo(new[] { "New", "Open", "Import project", "Save", "Save As", "Recent", "Settings", "About", "Exit" }));
     });
 
     recentMenu.DropDownItems[0].PerformClick();

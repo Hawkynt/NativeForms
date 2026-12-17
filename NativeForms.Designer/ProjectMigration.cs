@@ -1,0 +1,232 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Hawkynt.NativeForms.Design;
+
+namespace Hawkynt.NativeForms.Designer;
+
+internal sealed record ImportRequest(string Input, string? OutputDirectory = null, bool InPlace = false, string? ReportPath = null, bool Build = true);
+
+internal sealed record MigrationResult(ProjectImportResult Project, string ReportPath, bool? Built);
+
+internal static class ImportCommand {
+  internal static async Task<int> RunAsync(ImportRequest request, TextWriter output, TextWriter errors, CancellationToken token = default) {
+    try {
+      var result = await ProjectMigration.RunAsync(request, token: token).ConfigureAwait(false);
+      var project = result.Project;
+      output.WriteLine(project.EntryPoint);
+      if (project.BackupDirectory is { } backup)
+        output.WriteLine($"Backup: {backup}");
+      if (project.AlreadyImported)
+        output.WriteLine("Already imported. No files changed.");
+      if (File.Exists(result.ReportPath))
+        output.WriteLine($"Report: {result.ReportPath}");
+      output.WriteLine(FormattableString.Invariant($"{project.Forms.Count} forms, {project.Report.Count(MigrationOutcome.Fallback)} fallbacks, {project.Report.Count(MigrationOutcome.NeedsAttention)} need attention."));
+      if (result.Built is false) {
+        errors.WriteLine("Build failed.");
+        foreach (var item in project.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention))
+          errors.WriteLine($"{item.File}({item.Line}): {item.Item} {item.Detail}");
+        return 1;
+      }
+      if (result.Built is true)
+        output.WriteLine("Build succeeded.");
+      return 0;
+    } catch (OperationCanceledException) when (token.IsCancellationRequested) {
+      errors.WriteLine("Import cancelled.");
+      return 130;
+    } catch (Exception e) {
+      errors.WriteLine(e.Message);
+      return 1;
+    }
+  }
+}
+
+/// <summary>One operation for both entry points. Project conversion never runs a build itself.</summary>
+internal static partial class ProjectMigration {
+  internal static Task<MigrationResult> RunAsync(ImportRequest request, IProgress<string>? progress = null, CancellationToken token = default)
+    => Task.Run(() => ConvertAsync(request, progress, token), token);
+
+  private static async Task<MigrationResult> ConvertAsync(ImportRequest request, IProgress<string>? progress, CancellationToken token) {
+    var requested = request.ReportPath is null ? null : Path.GetFullPath(request.ReportPath);
+    var input = Path.GetFullPath(request.Input);
+    progress?.Report("Converting " + Path.GetFileName(input));
+    var project = await ProjectImporter.ImportAsync(input, new() {
+      OutputDirectory = request.OutputDirectory, InPlace = request.InPlace, Progress = progress, ReservedReportPath = requested,
+    }, token).ConfigureAwait(false);
+    var folder = Path.GetDirectoryName(project.EntryPoint)!;
+    if (project.AlreadyImported)
+      return PreviousResult(project, folder, requested, token);
+
+    var reportPath = requested ?? DefaultReport(folder, findExisting: false);
+    var report = LocateItems(project.Report, folder);
+    if (project.BackupDirectory is { } backup)
+      report.Add(new(Path.GetFileName(project.EntryPoint), 0, "Backup", MigrationOutcome.Adjusted, $"Original files saved in {backup}"));
+    bool? built = null;
+    if (request.Build) {
+      progress?.Report("Building " + Path.GetFileName(project.EntryPoint));
+      built = await BuildAsync(project.EntryPoint, folder, report, token).ConfigureAwait(false);
+      if (built.Value) {
+        var confirmed = new MigrationReport();
+        foreach (var item in report.Items)
+          if (!item.Detail.StartsWith("Check after restoring the project. ", StringComparison.Ordinal))
+            confirmed.Add(item);
+        report = confirmed;
+      }
+    }
+
+    token.ThrowIfCancellationRequested();
+    var directory = Directory.CreateDirectory(Path.GetDirectoryName(reportPath)!).FullName;
+    var external = Relocate(report, folder, directory);
+    var content = reportPath.EndsWith(".md", StringComparison.OrdinalIgnoreCase) ? external.ToMarkdown() : external.ToJson();
+    using (var stream = new FileStream(reportPath, FileMode.CreateNew, FileAccess.Write))
+    using (var writer = new StreamWriter(stream))
+      writer.Write(content);
+    return new(project with { Report = report }, reportPath, built);
+  }
+
+  private static string DefaultReport(string folder, bool findExisting) {
+    for (var n = 0; ; ++n) {
+      var file = n switch {
+        0 => "migration.json",
+        1 => "migration.nativeforms.json",
+        _ => FormattableString.Invariant($"migration.nativeforms-{n}.json"),
+      };
+      var path = Path.Combine(folder, file);
+      if (!Path.Exists(path) || findExisting && AlreadyReported(path))
+        return path;
+    }
+  }
+
+  private static bool AlreadyReported(string path) {
+    if (!File.Exists(path) || !path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+      return false;
+    try {
+      _ = MigrationReport.FromJson(File.ReadAllText(path));
+      return true;
+    } catch (FormatException) {
+      return false;
+    }
+  }
+
+  private static MigrationResult PreviousResult(ProjectImportResult project, string folder, string? requested, CancellationToken token) {
+    var reportPath = requested ?? DefaultReport(folder, findExisting: true);
+    if (AlreadyReported(reportPath)) {
+      var saved = MigrationReport.FromJson(File.ReadAllText(reportPath));
+      project = project with { Report = Relocate(saved, Path.GetDirectoryName(reportPath)!, folder) };
+    }
+    var forms = new List<string>();
+    foreach (var path in project.Projects)
+      Visit(Path.GetDirectoryName(path)!);
+    return new(project with { Forms = forms }, reportPath, null);
+
+    void Visit(string directory) {
+      foreach (var file in Directory.EnumerateFileSystemEntries(directory).Order(StringComparer.Ordinal)) {
+        token.ThrowIfCancellationRequested();
+        if (Path.GetFileName(file) is "bin" or "obj" or ".git" or ".vs" or "node_modules" or "packages"
+            || File.GetAttributes(file).HasFlag(FileAttributes.ReparsePoint))
+          continue;
+        if (Directory.Exists(file)) {
+          if (!Directory.EnumerateFiles(file, "*.csproj").Any())
+            Visit(file);
+        } else if (file.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase)
+            && DesignDocument.Parse(File.ReadAllText(file)).HasInitializeComponent)
+          forms.Add(file);
+      }
+    }
+  }
+
+  private static MigrationReport Relocate(MigrationReport report, string from, string to) {
+    if (from == to)
+      return report;
+    var moved = new MigrationReport();
+    foreach (var item in report.Items)
+      moved.Add(item.File.Length == 0 ? item : item with { File = Path.GetRelativePath(to, Path.GetFullPath(item.File, from)) });
+    return moved;
+  }
+
+  // The rewrite can insert imports, resource assignments or guarded statements ahead of a
+  // location. Navigate to the occurrence in the final file closest to the source line.
+  private static MigrationReport LocateItems(MigrationReport original, string folder) {
+    var report = new MigrationReport();
+    var sources = new Dictionary<string, string[]>(StringComparer.Ordinal);
+    foreach (var item in original.Items) {
+      var line = item.Line;
+      if (line > 0 && item.File.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) {
+        if (!sources.TryGetValue(item.File, out var lines)) {
+          var file = Path.Combine(folder, item.File);
+          sources[item.File] = lines = File.Exists(file) ? File.ReadAllLines(file) : [];
+        }
+        if (lines.Length > 0) {
+          line = Math.Clamp(line, 1, lines.Length);
+          var needle = item.Original?.Split('\n', 2)[0].Trim();
+          line = Find(needle) ?? Find(item.Item) ?? line;
+          int? Find(string? name) {
+            if (string.IsNullOrEmpty(name))
+              return null;
+            for (var delta = 0; delta < lines.Length; ++delta) {
+              if (line + delta <= lines.Length && lines[line + delta - 1].Contains(name, StringComparison.Ordinal))
+                return line + delta;
+              if (delta > 0 && line - delta > 0 && lines[line - delta - 1].Contains(name, StringComparison.Ordinal))
+                return line - delta;
+            }
+            return null;
+          }
+        }
+      }
+      report.Add(item with { Line = line });
+    }
+    return report;
+  }
+
+  [GeneratedRegex(@"^(?<file>.+?)(?:\((?<line>\d+)(?:,\d+)*\))?\s*:\s*error\s+(?<code>[A-Z]+\d+)\s*:\s*(?<message>.+)$", RegexOptions.CultureInvariant)]
+  private static partial Regex BuildError();
+
+  private static async Task<bool> BuildAsync(string entry, string folder, MigrationReport report, CancellationToken token) {
+    var info = new ProcessStartInfo("dotnet") {
+      ArgumentList = { "build", entry, "-c", "Release", "--nologo", "--disable-build-servers", "-v", "minimal" },
+      WorkingDirectory = folder,
+      RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
+      Environment = { ["DOTNET_CLI_UI_LANGUAGE"] = "en" },
+    };
+    using var process = new Process { StartInfo = info };
+    try {
+      token.ThrowIfCancellationRequested();
+      process.Start();
+    } catch (System.ComponentModel.Win32Exception e) {
+      report.Add(new(Path.GetFileName(entry), 0, "dotnet build", MigrationOutcome.NeedsAttention, e.Message));
+      return false;
+    }
+    var stdout = process.StandardOutput.ReadToEndAsync();
+    var stderr = process.StandardError.ReadToEndAsync();
+    try {
+      await process.WaitForExitAsync(token).ConfigureAwait(false);
+    } catch (OperationCanceledException) {
+      try {
+        process.Kill(entireProcessTree: true);
+      } catch (InvalidOperationException) when (process.HasExited) { }
+      await process.WaitForExitAsync().ConfigureAwait(false);
+      throw;
+    } finally {
+      await Task.WhenAll(stdout, stderr).ConfigureAwait(false);
+    }
+    if (process.ExitCode == 0)
+      return true;
+
+    var log = SecretRedactor.Shared.Redact(stdout.Result + Environment.NewLine + stderr.Result);
+    var found = new HashSet<MigrationItem>();
+    foreach (var text in log.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)) {
+      var match = BuildError().Match(text);
+      if (!match.Success)
+        continue;
+      var file = match.Groups["file"].Value.Trim();
+      file = Path.IsPathRooted(file) ? Path.GetRelativePath(folder, file) : File.Exists(Path.Combine(folder, file)) ? file : Path.GetFileName(entry);
+      _ = int.TryParse(match.Groups["line"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var line);
+      var item = new MigrationItem(file, line, match.Groups["code"].Value, MigrationOutcome.NeedsAttention, match.Groups["message"].Value);
+      if (found.Add(item))
+        report.Add(item);
+    }
+    if (found.Count == 0)
+      report.Add(new(Path.GetFileName(entry), 0, "dotnet build", MigrationOutcome.NeedsAttention, log.Trim()));
+    return false;
+  }
+}

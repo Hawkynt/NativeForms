@@ -413,6 +413,8 @@ internal abstract class HeadlessPeer : IControlPeer {
   public void RaisePointerMove(int x, int y)
       => this.PointerMove?.Invoke(this, new MouseEventArgs(MouseButtons.None, x, y, 0));
 
+  protected void RaisePointerMove(MouseEventArgs move) => this.PointerMove?.Invoke(this, move);
+
   /// <summary>Simulates the pointer leaving this peer.</summary>
   public void RaisePointerLeave() => this.PointerLeave?.Invoke(this, EventArgs.Empty);
 
@@ -1163,11 +1165,13 @@ internal class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDragSourcePe
   public void RaiseMouseUp(int x, int y, MouseButtons button = MouseButtons.Left, KeyModifiers modifiers = KeyModifiers.None)
       => this.MouseUp?.Invoke(this, new MouseEventArgs(button, x, y, 0, modifiers));
 
-  public void RaiseMouseMove(int x, int y) {
+  public void RaiseMouseMove(int x, int y) => this.RaiseMouseMove(new MouseEventArgs(MouseButtons.None, x, y, 0));
+
+  public void RaiseMouseMove(MouseEventArgs move) {
     // Mirrors the real canvas peers, which bridge a move onto the shared pointer channel so a
     // control's MouseMove/MouseEnter surface for owner-drawn surfaces exactly as for native ones.
-    this.MouseMove?.Invoke(this, new MouseEventArgs(MouseButtons.None, x, y, 0));
-    this.RaisePointerMove(x, y);
+    this.MouseMove?.Invoke(this, move);
+    this.RaisePointerMove(move);
   }
 
   public void RaiseMouseWheel(int delta, int x = 0, int y = 0, KeyModifiers modifiers = KeyModifiers.None)

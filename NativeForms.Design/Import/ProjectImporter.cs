@@ -11,6 +11,9 @@ public sealed record ProjectImportOptions {
   /// <summary>Apply the staged conversion to the originals after making a separate backup.</summary>
   public bool InPlace { get; init; }
 
+  /// <summary>A file the caller will write after building. Refuse collisions before publishing a conversion.</summary>
+  public string? ReservedReportPath { get; init; }
+
   /// <summary>Receives the names of the files being processed.</summary>
   public IProgress<string>? Progress { get; init; }
 }
@@ -42,13 +45,17 @@ public static class ProjectImporter {
       throw new ArgumentException("Select a project in its own folder.", nameof(input));
 
     var report = new MigrationReport();
-    var projects = await ProjectsAsync(entry, root, report, cancellationToken).ConfigureAwait(false);
+    var single = ProjectConversion.IsView(entry);
+    if (single && options.InPlace)
+      throw new ArgumentException("Choose a separate output folder when importing a single view.");
+    var entryName = single ? Path.GetFileNameWithoutExtension(entry) + ".csproj" : Path.GetFileName(entry);
+    List<string> projects = single ? [entryName] : await ProjectsAsync(entry, root, report, cancellationToken).ConfigureAwait(false);
     var forms = new List<string>();
     ProjectImportResult Result(string directory, string? backup = null, bool alreadyImported = false)
-      => new(Path.Combine(directory, Path.GetFileName(entry)), projects.Select(p => Path.Combine(directory, p)).ToArray(),
+      => new(Path.Combine(directory, entryName), projects.Select(p => Path.Combine(directory, p)).ToArray(),
         forms.Select(p => Path.Combine(directory, p)).ToArray(), report, backup, alreadyImported);
 
-    if (projects.All(p => ProjectConversion.IsImported(Path.Combine(root, p)))) {
+    if (!single && projects.All(p => ProjectConversion.IsImported(Path.Combine(root, p)))) {
       report.Add(new(Path.GetFileName(entry), 0, "Project", MigrationOutcome.Mapped, "Already imported. No files changed."));
       return Result(root, alreadyImported: true);
     }
@@ -70,7 +77,15 @@ public static class ProjectImporter {
     try {
       var stage = Directory.CreateDirectory(Path.Combine(workspace, "converted")).FullName;
       var original = options.InPlace ? Directory.CreateDirectory(Path.Combine(workspace, "original")).FullName : stage;
-      CopySources(root, original, report, options.Progress, cancellationToken);
+      if (single) {
+        if (IsLink(entry))
+          throw new IOException("Select the original view instead of a file link.");
+        File.Copy(entry, Path.Combine(stage, Path.GetFileName(entry)));
+        if (File.Exists(entry + ".cs") && !IsLink(entry + ".cs"))
+          File.Copy(entry + ".cs", Path.Combine(stage, Path.GetFileName(entry) + ".cs"));
+        File.WriteAllText(Path.Combine(stage, entryName), "<Project />");
+      } else
+        CopySources(root, original, report, options.Progress, cancellationToken);
       if (options.InPlace)
         CopySources(original, stage, null, null, cancellationToken);
       foreach (var project in projects) {
@@ -81,6 +96,11 @@ public static class ProjectImporter {
       }
 
       cancellationToken.ThrowIfCancellationRequested();
+      if (options.ReservedReportPath is { } reserved) {
+        var path = Path.GetFullPath(reserved);
+        if (Path.Exists(path) || Within(output, path) && Path.Exists(Path.Combine(stage, Path.GetRelativePath(output, path))))
+          throw new IOException($"Choose a new report file. '{path}' is already in use.");
+      }
       if (options.InPlace) {
         var backup = root + ".backup-" + Guid.NewGuid().ToString("N")[..12];
         Directory.Move(original, backup);

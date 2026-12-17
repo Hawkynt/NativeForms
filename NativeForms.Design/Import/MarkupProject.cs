@@ -1,0 +1,233 @@
+using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Hawkynt.NativeForms.Design;
+
+internal sealed partial class ProjectConversion {
+  internal static bool IsView(string file) => Path.GetExtension(file).ToLowerInvariant() is ".xaml" or ".aspx" or ".ascx";
+
+  private bool ConvertViews(string[] files, List<string> forms, CancellationToken token) {
+    var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var views = new List<MarkupView>();
+    foreach (var file in files.Where(IsView)) {
+      token.ThrowIfCancellationRequested();
+      var view = new MarkupView(Path.GetRelativePath(_root, file), _report);
+      if (view.Read(file, this.RootNamespace, used))
+        views.Add(view);
+    }
+    if (views.Count == 0)
+      throw new InvalidDataException($"No supported visual root in {_project}. Choose a window, page or user control.");
+
+    // Keep an exact copy of the input project. An explicit compile list avoids platform
+    // targets, server lifecycle code, duplicate generated sources and old entry points.
+    var original = _path + ".original";
+    File.Copy(_path, original);
+    this.Review(_xml, "Project", $"Review references, startup, assets and build settings in {Path.GetFileName(original)}. The new project includes the converted UI and compatible C#.");
+    var main = views.FirstOrDefault(v => !v.UserControl && v.ClassName == "MainWindow")
+      ?? views.FirstOrDefault(v => !v.UserControl && v.ClassName is "MainPage" or "Default" or "_Default")
+      ?? views.FirstOrDefault(v => !v.UserControl) ?? views[0];
+    views.Remove(main);
+    views.Insert(0, main);
+    var folder = Path.Combine(_folder, "NativeFormsViews");
+    if (Path.Exists(folder))
+      throw new IOException($"The generated view folder already exists in {_project}.");
+    Directory.CreateDirectory(folder);
+    var code = new ViewCode(_root, _report);
+    foreach (var view in views) {
+      view.AddPageLinks(views);
+      code.Read(view);
+    }
+    foreach (var file in files.Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))) {
+      var relative = Path.GetRelativePath(_root, file);
+      if (views.Any(v => ProjectImporter.Paths.Equals(v.Path + ".cs", relative)))
+        continue;
+      code.AddHelper(relative);
+    }
+    code.Check(views, token);
+    foreach (var view in views) {
+      var designer = view.ClassName + ".Designer.cs";
+      var hand = view.ClassName + ".cs";
+      Write(hand, code.Source(view));
+      Write(designer, code.Designer(view), hand);
+      forms.Add(Path.GetRelativePath(_root, Path.Combine(folder, designer)));
+    }
+    foreach (var file in code.Helpers.Keys)
+      _items.Add(new XElement("Compile", new XAttribute("Include", Path.GetRelativePath(_folder, Path.Combine(_root, file)))));
+
+    this.AddPackageForView("Hawkynt.NativeForms", "1.0.0.336");
+    _properties.Add(new XElement("TargetFramework", "net10.0"), new XElement(Marker, true),
+      new XElement("EnableDefaultItems", false), new XElement("ImplicitUsings", "enable"));
+    if (!main.UserControl) {
+      _properties.Add(new XElement("OutputType", "WinExe"), new XElement("StartupObject", "NativeFormsStartup"));
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.Windows", "1.0.0.90");
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.Gtk", "1.0.0.102");
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.MacOS", "1.0.0.111");
+      Write("NativeFormsStartup.g.cs", $$"""
+        using Hawkynt.NativeForms;
+        using Hawkynt.NativeForms.Backends;
+
+        internal static class NativeFormsStartup {
+          [System.STAThread]
+          private static void Main() {
+            BackendRegistry.Register(new Hawkynt.NativeForms.Backends.Windows.Win32Backend());
+            BackendRegistry.Register(new Hawkynt.NativeForms.Backends.Gtk.GtkBackend());
+            BackendRegistry.Register(new Hawkynt.NativeForms.Backends.MacOS.CocoaBackend());
+            Application.Run(new global::{{main.Namespace}}.{{main.ClassName}}());
+          }
+        }
+        """);
+    }
+    new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"), _properties, _items).Save(_path);
+    return true;
+
+    void Write(string file, string source, string? parent = null) {
+      var path = Path.Combine(folder, file);
+      using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+      using var writer = new StreamWriter(stream);
+      writer.Write(source);
+      _items.Add(new XElement("Compile", new XAttribute("Include", Path.GetRelativePath(_folder, path)),
+        parent is null ? null : new XElement("DependentUpon", parent)));
+    }
+  }
+
+  private void AddPackageForView(string name, string version)
+    => _items.Add(new XElement("PackageReference", new XAttribute("Include", name), new XAttribute("Version", version)));
+}
+
+/// <summary>Check candidates together so handlers can use other methods, fields and helper files.
+/// An unsupported member stays in its original file with a report entry at its original line.</summary>
+internal sealed class ViewCode(string root, MigrationReport report) {
+  private sealed record Member(string File, int Line, string Name, string Source);
+  private readonly Dictionary<MarkupView, List<Member>> _members = [];
+  internal readonly Dictionary<string, string> Helpers = new(ProjectImporter.Paths);
+
+  internal void Read(MarkupView view) {
+    var members = _members[view] = [];
+    var file = view.Path + ".cs";
+    var path = Path.Combine(root, file);
+    if (!File.Exists(path))
+      return;
+    var syntax = CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetCompilationUnitRoot();
+    var classes = syntax.DescendantNodes().OfType<ClassDeclarationSyntax>().ToArray();
+    var type = classes.FirstOrDefault(t => t.Identifier.ValueText == view.ClassName) ?? classes.FirstOrDefault();
+    report.Add(new(file, 1, "Code-behind", MigrationOutcome.Adjusted,
+      "Original code retained. Review constructors, imports, inheritance and lifecycle calls in the converted class."));
+    if (type is null)
+      return;
+    foreach (var member in type.Members) {
+      var line = member.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+      var name = member is MethodDeclarationSyntax m ? m.Identifier.ValueText : member.Kind().ToString();
+      if (member is not (MethodDeclarationSyntax or FieldDeclarationSyntax or PropertyDeclarationSyntax or ConstructorDeclarationSyntax)
+          || member is ConstructorDeclarationSyntax ctor && (ctor.ParameterList.Parameters.Count > 0 || ctor.Identifier.ValueText != view.ClassName
+              || !ctor.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call => call.Expression.ToString() is "InitializeComponent" or "this.InitializeComponent"))
+          || member.ContainsDiagnostics || member.ContainsDirectives || name == "InitializeComponent") {
+        this.Attention(file, line, name, "Review this original declaration.");
+        continue;
+      }
+      var rewritten = member;
+      if (member is MethodDeclarationSyntax method && view.Events.Any(e => e.Method == name) && method.ParameterList.Parameters.Count == 2 &&
+          method.ParameterList.Parameters[1].Type is { } eventType && eventType.ToString().EndsWith("EventArgs", StringComparison.Ordinal))
+        rewritten = method.ReplaceNode(eventType, SyntaxFactory.ParseTypeName("EventArgs").WithTriviaFrom(eventType));
+      members.Add(new(file, line, name, rewritten.ToString()));
+    }
+  }
+
+  internal void AddHelper(string file) {
+    var text = File.ReadAllText(Path.Combine(root, file));
+    var syntax = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
+    if (file.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(file) is "AssemblyInfo.cs" or "Program.cs" or "MauiProgram.cs"
+        || file.Contains(".xaml.", StringComparison.OrdinalIgnoreCase) || syntax.Members.OfType<GlobalStatementSyntax>().Any()
+        || !syntax.DescendantNodes().OfType<BaseTypeDeclarationSyntax>().Any() || file.IndexOfAny(['*', '?', ';', '$', '%', '@']) >= 0)
+      this.Attention(file, 1, "Source", "Original source kept outside compilation.");
+    else
+      this.Helpers.Add(file, text);
+  }
+
+  private void Attention(string file, int line, string name, string reason)
+    => report.Add(new(file, line, name, MigrationOutcome.NeedsAttention, $"Review {name} in the original source. {reason}"));
+
+  internal string Source(MarkupView view) {
+    var members = _members[view];
+    var ctor = members.Any(m => m.Name == "ConstructorDeclaration") ? "" : $"  public {view.ClassName}() {{ InitializeComponent(); }}";
+    return $$"""
+      using System;
+      using Hawkynt.NativeForms;
+
+      namespace {{view.Namespace}};
+
+      public partial class {{view.ClassName}} : Hawkynt.NativeForms.{{(view.UserControl ? "UserControl" : "Form")}} {
+      {{ctor}}
+      {{string.Join("\n\n", members.Select(m => "  " + m.Source))}}
+      {{string.Join("\n", view.Links.Select(l => $"  private void {l.Button}_Click(object sender, EventArgs e) => new global::{l.Destination.Namespace}.{l.Destination.ClassName}().Show();"))}}
+      }
+      """;
+  }
+
+  internal string Designer(MarkupView view) => view.Designer(view.Events.Select(e => $"{e.Target}.{e.Event} += this.{e.Method};")
+    .Concat(view.Links.Select(l => $"this.{l.Button}.Click += this.{l.Button}_Click;")));
+
+  internal void Check(List<MarkupView> views, CancellationToken token) {
+    foreach (var view in views)
+      foreach (var hook in view.Events.ToArray())
+        if (!CodeNames.IsValid(hook.Method) || !_members[view].Any(m => m.Name == hook.Method)) {
+          this.Attention(view.Path, hook.Line, hook.Method, "Handler was not found.");
+          view.Events.Remove(hook);
+        }
+    MetadataReference[] references = [..WinFormsConverter.Platform.Value, MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)];
+    var imports = CSharpSyntaxTree.ParseText("global using System; global using System.Linq; global using System.Collections.Generic; global using System.Threading.Tasks; global using System.IO;");
+    for (;;) {
+      token.ThrowIfCancellationRequested();
+      var trees = new List<SyntaxTree> { imports };
+      var owners = new Dictionary<SyntaxTree, (MarkupView View, bool Designer)>();
+      foreach (var view in views) {
+        foreach (var designer in new[] { false, true }) {
+          var tree = CSharpSyntaxTree.ParseText(designer ? this.Designer(view) : this.Source(view), cancellationToken: token);
+          trees.Add(tree);
+          owners.Add(tree, (view, designer));
+        }
+      }
+      trees.AddRange(this.Helpers.Select(h => CSharpSyntaxTree.ParseText(h.Value, path: h.Key, cancellationToken: token)));
+      var compilation = CSharpCompilation.Create("ViewConversion", trees, references, new(OutputKind.DynamicallyLinkedLibrary));
+      var errors = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource);
+      var changed = false;
+      foreach (var group in errors.GroupBy(e => e.Location.SourceTree!)) {
+        var tree = group.Key;
+        if (this.Helpers.Remove(tree.FilePath)) {
+          this.Attention(tree.FilePath, group.First().Location.GetLineSpan().StartLinePosition.Line + 1, "Source", group.First().GetMessage());
+          changed = true;
+          continue;
+        }
+        if (!owners.TryGetValue(tree, out var owner))
+          continue;
+        var view = owner.View;
+        var syntax = tree.GetCompilationUnitRoot(token);
+        var declarations = syntax.DescendantNodes().OfType<ClassDeclarationSyntax>().First().Members;
+        var list = _members[view];
+        // The synthesized constructor precedes original declarations. Navigation handlers follow them.
+        var skip = list.Any(m => m.Name == "ConstructorDeclaration") ? 0 : 1;
+        var members = list.ToArray();
+        foreach (var error in group) {
+          var node = syntax.FindNode(error.Location.SourceSpan);
+          if (owner.Designer) {
+            var assignment = node.AncestorsAndSelf().OfType<AssignmentExpressionSyntax>().FirstOrDefault();
+            var hook = view.Events.FindIndex(e => assignment?.Right.ToString() == "this." + e.Method && assignment.Left.ToString() == e.Target + "." + e.Event);
+            if (hook >= 0) {
+              var item = view.Events[hook];
+              this.Attention(view.Path, item.Line, item.Method, error.GetMessage());
+              view.Events.RemoveAt(hook);
+              changed = true;
+            }
+          } else if (node.AncestorsAndSelf().OfType<MemberDeclarationSyntax>().FirstOrDefault() is { } declaration
+              && declarations.IndexOf(declaration) - skip is >= 0 and var i && i < members.Length && list.Remove(members[i])) {
+            this.Attention(members[i].File, members[i].Line, members[i].Name, error.GetMessage());
+            changed = true;
+          }
+        }
+      }
+      if (!changed)
+        break;
+    }
+  }
+}
