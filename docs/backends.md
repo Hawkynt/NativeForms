@@ -472,6 +472,11 @@ removed while the process is being torn down is a message to objects AppKit may 
 of, where one left in place costs a pointer and cannot misfire. The snapshot is dropped before the
 event is raised, because a handler's first move is to repaint and a repaint reads the theme.
 
+On macOS 10.14 and later, an explicit `Application.Theme` also sets `NSApp.appearance` to
+Aqua or Dark Aqua according to the theme's window background. Clearing the theme, calling
+`FollowSystemTheme` or leaving the application loop releases the override. Following the desktop
+leaves the appearance unset so AppKit continues to report desktop changes through KVO.
+
 Raising the event turned out to be only half of it, and the other half is the reason a first attempt
 photographed identically in both appearances. A semantic `NSColor` is not a colour, it is a rule
 evaluated against `NSAppearance`'s current one — which AppKit sets while a view is drawing and

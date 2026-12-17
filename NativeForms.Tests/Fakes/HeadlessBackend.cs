@@ -69,6 +69,9 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// <inheritdoc/>
   public event EventHandler? ThemeChanged;
 
+  public bool? DarkAppearance { get; private set; }
+  public void SetApplicationAppearance(bool? dark) => this.DarkAppearance = dark;
+
   /// <summary>Raises <see cref="ThemeChanged"/> as the platform would after a desktop theme change.</summary>
   public void FireThemeChanged() => this.ThemeChanged?.Invoke(this, EventArgs.Empty);
 

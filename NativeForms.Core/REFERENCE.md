@@ -6799,6 +6799,7 @@ A platform toolkit binding. One implementation exists per windowing system (Win3
 | `Quit` | `void Quit()` | Requests that the running message loop exit. |
 | `Run` | `void Run(IWindowPeer mainWindow)` | Enters the platform message loop and blocks until the main window closes or `Quit` is called. Must be invoked on the thread that created the widgets. |
 | `SampleScreenPixel` | `Color SampleScreenPixel(Point screen)` | Reads the on-screen colour at a screen point — the eyedropper's source. Returns `Empty` when the platform cannot sample the screen (Wayland forbids reading other surfaces, the placeholder backends do not implement it), so a caller falls back gracefully. |
+| `SetApplicationAppearance` | `void SetApplicationAppearance(bool? dark)` | Requests dark or light native chrome for an explicit application theme. A null value restores the desktop appearance. |
 | `SetClipboardText` | `void SetClipboardText(string text)` | Places plain text on the system clipboard, replacing its current content. The seam behind copy gestures (a grid's Ctrl+C); non-text formats are not part of the contract. |
 | `SetLiteRendering` | `void SetLiteRendering(bool lite)` | Tells the backend that `RenderingMode` switched to or from `Lite`: turn decorative anti-aliasing off and skip an off-screen buffer of its own where the platform already buffers. The default does nothing. |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` | Shows the platform's native color picker preselecting `color`, application-modal. Returns the chosen color, or `null` when cancelled. |

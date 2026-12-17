@@ -29,6 +29,10 @@ public interface IPlatformBackend {
   /// </summary>
   event EventHandler? ThemeChanged;
 
+  /// <summary>Requests dark or light native chrome for an explicit application theme.
+  /// A null value restores the desktop appearance.</summary>
+  void SetApplicationAppearance(bool? dark) { }
+
   /// <summary>
   /// The ratio of device pixels to logical (96-DPI) pixels on the primary monitor — 1.0 at 100%,
   /// 1.5 at 150%, and so on. The groundwork for per-monitor DPI awareness: callers map logical

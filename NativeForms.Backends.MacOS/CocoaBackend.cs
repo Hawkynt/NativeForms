@@ -27,6 +27,40 @@ public sealed class CocoaBackend : IPlatformBackend {
   /// </remarks>
   public ITheme Theme => _theme ??= new CocoaTheme();
 
+  private static class AppearanceNames {
+    internal static readonly nint Dark = CocoaRuntime.Constant("NSAppearanceNameDarkAqua");
+    internal static readonly nint Light = CocoaRuntime.Constant("NSAppearanceNameAqua");
+  }
+
+  private bool? _explicitDark;
+
+  /// <inheritdoc/>
+  public void SetApplicationAppearance(bool? dark) {
+    if (dark == _explicitDark || !OperatingSystem.IsMacOSVersionAtLeast(10, 14))
+      return;
+
+    var app = CocoaRuntime.SendToClass("NSApplication", "sharedApplication");
+    if (app == 0 || !CocoaRuntime.Responds(app, "setAppearance:"))
+      return;
+
+    nint appearance = 0;
+    if (dark is { } useDark) {
+      var name = useDark ? AppearanceNames.Dark : AppearanceNames.Light;
+      if (name == 0)
+        return;
+
+      appearance = CocoaRuntime.SendPointer(CocoaRuntime.objc_getClass("NSAppearance"),
+        CocoaRuntime.sel_registerName("appearanceNamed:"), name);
+      if (appearance == 0)
+        return;
+    }
+
+    // Changing the effective appearance can synchronously notify observers.
+    _explicitDark = dark;
+    _theme = null;
+    CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("setAppearance:"), appearance);
+  }
+
   /// <summary>The KVO observer watching the application's appearance, or zero while none is installed.</summary>
   private nint _appearance;
 
