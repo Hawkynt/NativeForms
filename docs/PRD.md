@@ -2700,7 +2700,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       layout and scaling, wire events and components, map grid columns, bind typed source properties
       and register the backends at startup. Check the result with Roslyn and report unsupported APIs.
 - [x] Keep compiler diagnostics relative to the converted tree when the system temporary directory or
-      output path has a linked ancestor (`ImportCommandTests`).
+      output path has linked ancestors, including nested aliases (`ImportCommandTests`).
 - [x] Preserve clickable WinForms labels with the pinned packages. Surface CA1416 platform
       warnings in the migration report even when the converted project builds successfully.
 - [x] Generate typed settings from Settings.settings and app.config, including defaults, application

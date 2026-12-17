@@ -99,8 +99,10 @@ internal sealed class ImportCommandTests {
     using var scratch = new ScratchFolder();
     var file = Project(scratch);
     File.WriteAllText(Path.Combine(Path.GetDirectoryName(file)!, "Game.cs"), "class Game { Missing type; }");
-    var physical = Directory.CreateDirectory(scratch.File("physical")).FullName;
-    var link = Directory.CreateSymbolicLink(scratch.File("alias"), physical);
+    // macOS /var is itself a link. The output link may also name its target through /var.
+    var physical = Directory.CreateDirectory(scratch.File("physical/output-root"));
+    var parent = Directory.CreateSymbolicLink(scratch.File("temporary"), physical.Parent!.FullName);
+    var link = Directory.CreateSymbolicLink(scratch.File("alias"), Path.Combine(parent.FullName, physical.Name));
     var result = await ProjectMigration.RunAsync(new(file, Path.Combine(link.FullName, "output")));
     Assert.That(result.Built, Is.False);
     Assert.That(result.Project.Report.Items.Any(i => i.Item == "CS0246" && i.File == "Game.cs"), Is.True,
