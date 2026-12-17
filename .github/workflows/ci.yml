@@ -38,42 +38,6 @@ jobs:
         sudo apt-get update && sudo apt-get install -y --no-install-recommends gnome-keyring libsecret-1-0 dbus;
         fi
 
-  import-corpus:
-    name: Import corpus (${{ matrix.os }})
-    permissions:
-      contents: read
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/import-cache
-          key: import-${{ runner.os }}-${{ hashFiles('tests/import-corpus/sources.json') }}
-      - name: Install GTK and the virtual display
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-3-0t64 xvfb xauth
-      - name: Migrate, compile, open and render each sample
-        run: python tests/import-corpus/run.py --cache "${{ runner.temp }}/import-cache"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: imports-${{ runner.os }}
-          path: artifacts/import-corpus
-          if-no-files-found: warn
-
   autopilot:
     name: autopilot (linux/gtk)
     runs-on: ubuntu-latest

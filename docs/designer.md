@@ -1806,7 +1806,7 @@ The eight inputs are the five markup examples above plus the following MIT-licen
 | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/datagridview/CSWinFormDataGridView) | Five DataGridView forms, including custom columns, paging and editing controls |
 | [dotnet/winforms](https://github.com/dotnet/winforms/tree/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/pkg/Microsoft.Dotnet.WinForms.ProjectTemplates/content/WinFormsControlLibrary-CSharp/net6.0) | UserControl class library template |
 
-CI checks all 17 converted forms and user controls on each host. Linux and Windows also run the
+The script checks all 17 converted forms and user controls on each host. Linux and Windows also run the
 designer smoke test on a copy, capture the form before editing and verify save and reopen. macOS
 uses the managed renderer. Find the PNGs, full migration reports and `actual.txt` files under
 `artifacts/import-corpus`. A changed baseline names the affected file, item, outcome and count.
