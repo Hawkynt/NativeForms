@@ -50,9 +50,9 @@ internal sealed partial class DesignerWindow {
   private IImage? SeverityIcon(string severity) {
     if (!_severityIcons.TryGetValue(severity, out var icon))
       _severityIcons[severity] = icon = severity switch {
-        "Error" => DesignerIcons.TintedIcon("Error", Color.Crimson),
-        "Warning" => DesignerIcons.TintedIcon("Warning", Color.DarkOrange),
-        _ => DesignerIcons.TintedIcon("Info", Color.DodgerBlue),
+        "Error" => ResourceEditorWindow.TintedIcon("Error", Color.Crimson),
+        "Warning" => ResourceEditorWindow.TintedIcon("Warning", Color.DarkOrange),
+        _ => ResourceEditorWindow.TintedIcon("Info", Color.DodgerBlue),
       };
     return icon;
   }

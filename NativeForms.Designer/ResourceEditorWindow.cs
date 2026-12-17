@@ -1010,8 +1010,23 @@ internal sealed class ResourceEditorWindow : Form {
     if (state is not (ResourceCellState.Missing or ResourceCellState.Untranslated))
       return null;
 
-    _stateIcons ??= (DesignerIcons.TintedIcon("Error", _MissingIcon), DesignerIcons.TintedIcon("Warning", _UntranslatedIcon));
+    _stateIcons ??= (TintedIcon("Error", _MissingIcon), TintedIcon("Warning", _UntranslatedIcon));
     return state == ResourceCellState.Missing ? _stateIcons.Value.Missing : _stateIcons.Value.Untranslated;
+  }
+
+  /// <summary>A monochrome icon in a severity colour; <see langword="null"/> without a backend (headless).</summary>
+  internal static IImage? TintedIcon(string key, Color color) {
+    try {
+      var backend = BackendRegistry.Resolve();
+      var (width, height, argb) = ImageDecoder.DecodePng(DesignerIcons.Png(key, 16));
+      var rgb = color.ToArgb() & 0x00FFFFFF;
+      for (var i = 0; i < argb.Length; ++i)
+        argb[i] = (argb[i] & unchecked((int)0xFF000000)) | rgb;
+
+      return backend.CreateImage(width, height, argb);
+    } catch (PlatformNotSupportedException) {
+      return null;
+    }
   }
 
   private int? RowHeightOf(object? item) {

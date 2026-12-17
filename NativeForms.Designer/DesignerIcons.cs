@@ -1,7 +1,4 @@
-using System.Drawing;
-using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.ComponentModel;
-using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Designer;
 
@@ -19,21 +16,6 @@ namespace Hawkynt.NativeForms.Designer;
 /// render through the toolkit's colour-emoji path, so the surface shows them as the app will.
 /// </remarks>
 internal static class DesignerIcons {
-  /// <summary>A monochrome icon in a severity colour; <see langword="null"/> without a backend (headless).</summary>
-  public static IImage? TintedIcon(string key, Color color) {
-    try {
-      var backend = BackendRegistry.Resolve();
-      var (width, height, argb) = ImageDecoder.DecodePng(DesignerIcons.Png(key, 16));
-      var rgb = color.ToArgb() & 0x00FFFFFF;
-      for (var i = 0; i < argb.Length; ++i)
-        argb[i] = (argb[i] & unchecked((int)0xFF000000)) | rgb;
-
-      return backend.CreateImage(width, height, argb);
-    } catch (PlatformNotSupportedException) {
-      return null;
-    }
-  }
-
   /// <summary>The pixel sizes every icon is rendered at.</summary>
   public static readonly int[] Sizes = [16, 20, 24, 32, 48];
 
