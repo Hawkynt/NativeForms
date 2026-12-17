@@ -16,6 +16,47 @@ internal sealed class LabelTests {
   }
 
   [Test]
+  public void Fixed_width_labels_wrap_and_remeasure_when_the_width_or_mode_changes() {
+    var label = new Label { Text = "&one two three", Size = new(50, 80) };
+    var (_, peer) = Realize(label);
+    Assert.That(peer.WordWrap, Is.True);
+    Assert.That(label.PreferredHeight, Is.EqualTo(32));
+    label.Width = 35;
+    Assert.That(label.PreferredHeight, Is.EqualTo(48));
+    label.AutoSize = true;
+    Assert.That(peer.WordWrap, Is.False);
+    Assert.That(label.Size, Is.EqualTo(new Size(91, 16)));
+    label.UseMnemonic = false;
+    Assert.That(label.Width, Is.EqualTo(98));
+    label.AutoSize = false;
+    label.Text = "one\r\ntwo";
+    Assert.That(peer.WordWrap, Is.True);
+    Assert.That(label.PreferredHeight, Is.EqualTo(32));
+  }
+
+  [Test]
+  public void Interactive_labels_raise_one_click_for_a_left_press_and_release_inside() {
+    var label = new Label { Size = new(60, 36) };
+    Realize(label);
+    var clicks = 0;
+    EventHandler handler = (_, _) => ++clicks;
+    Control control = label;
+    control.Click += handler;
+    var peer = (HeadlessCanvasPeer)label.Peer!;
+    peer.RaiseMouseUp(1, 1);
+    peer.RaiseMouseDown(10, 12, MouseButtons.Right);
+    peer.RaiseMouseUp(10, 12, MouseButtons.Right);
+    peer.RaiseMouseDown(1, 1);
+    peer.RaiseMouseUp(70, 1);
+    Assert.That(clicks, Is.Zero);
+    peer.RaiseMouseDown(1, 1);
+    peer.RaiseMouseUp(15, 20);
+    Assert.That(clicks, Is.EqualTo(1));
+    control.Click -= handler;
+    Assert.That(label.IsNativeWidget, Is.True);
+  }
+
+  [Test]
   public void Backend_text_measurement_is_deterministic() {
     var backend = new HeadlessBackend();
     var font = backend.Theme.DefaultFont;

@@ -3574,7 +3574,7 @@ Virtual key codes for the keys the toolkit reacts to. Values follow the Win32 vi
 
 #### `Label`
 
-A non-interactive line of static text, backed by the platform's native label widget. Supports WinForms-style `AutoSize`, `TextAlign`, `BorderStyle`, mnemonic rendering (`UseMnemonic`) and an `Image` beside the caption.
+A caption backed by the platform's native label widget. Supports WinForms-style `AutoSize`, `TextAlign`, `BorderStyle`, mnemonic rendering (`UseMnemonic`) and an `Image` beside the caption.
 
 Inherits `OwnerDrawnControl`.
 
@@ -3588,10 +3588,14 @@ Inherits `OwnerDrawnControl`.
 | `ImageAlign` | `ContentAlignment ImageAlign { get; set; }` | Where the image anchors within the label's bounds when it is the only content — a caption-less label places its image by this rather than by `TextAlign`, matching Windows Forms. Defaults to `MiddleCenter`. |
 | `Image` | `IImage Image { get; set; }` | The image shown beside the caption, or `null`. Assigning one moves the label off the platform's static widget and onto the painter, because no platform static renders a bitmap and a caption together; clearing it moves the label back. The swap is invisible to the application — every property keeps its value across it. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Whether this label is currently rendered by a real platform widget. |
+| `PreferredHeight` | `int PreferredHeight { get; }` | Measured height of the current caption at the available width after realization. |
 | `TextAlign` | `ContentAlignment TextAlign { get; set; }` | Where the text sits within the label's bounds. Win32 static controls honor the horizontal component plus a coarse vertical centering only; GTK honors all nine anchors. A label carrying an image is painted, and honors all nine everywhere. |
 | `TextImageRelation` | `TextImageRelation TextImageRelation { get; set; }` | How the image sits relative to the caption. Defaults to `ImageBeforeText` — the icon leads, the caption follows. |
 | `UseMnemonic` | `bool UseMnemonic { get; set; }` | Whether `&` in `Text` marks the following character as a mnemonic and renders it underlined (`&&` escapes a literal ampersand). Alt+mnemonic focuses the next tab stop after the label through the owning form's dialog-key chain — fed by owner-drawn surfaces; keys held inside native widgets cannot trigger it yet. Defaults to `true`. |
+| `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
+| `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnSizeChanged` | `protected override void OnSizeChanged(EventArgs e)` | Raises `SizeChanged`. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 | `ScaleControl` | `protected override void ScaleControl(SizeF factor)` | Scales this control's own pixel state — by default its `Bounds`, `Margin` and `Padding`. Override to scale pixel state of your own as well (call the base), or to keep a size the control computes itself (an auto-sized label keeps its measured size). Children are scaled separately, after this returns. |
 
@@ -6695,6 +6699,7 @@ Implements `IControlPeer`, `IDisposable`.
 | `SetImage` | `void SetImage(IImage image, ContentAlignment imageAlign)` | Shows `image` in the label, or clears it for `null`. No toolkit renders image and text in one static widget, so backends render the image natively only while the caption is empty (Win32 `SS_BITMAP` static, GTK swaps in a `GtkImage`); a captioned label keeps its text and the image stays pending. `imageAlign` is forwarded as advisory state — the native image-only renderings ignore it. |
 | `SetTextAlign` | `void SetTextAlign(ContentAlignment alignment)` | Aligns the text within the label's bounds. Win32 static controls honor the horizontal component plus a coarse vertical centering only (`SS_CENTERIMAGE`); GTK maps to the label's x/y-alignment and honors all nine anchors. |
 | `SetUseMnemonic` | `void SetUseMnemonic(bool useMnemonic)` | Whether `&` in the text marks the following character as a mnemonic and renders it underlined (`&&` escapes a literal ampersand). |
+| `SetWordWrap` | `void SetWordWrap(bool wrap)` | Wrap a fixed-width caption at word boundaries when it exceeds its allocation. |
 
 #### `ILinkLabelPeer`
 

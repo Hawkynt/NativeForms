@@ -16,6 +16,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 internal sealed class GtkLabelPeer : GtkControlPeer, ILabelPeer {
   private ContentAlignment _textAlign;
   private bool _useMnemonic = true;
+  private bool _wrap;
   private GtkImage? _image;
   private bool _widgetIsImage;
 
@@ -35,11 +36,24 @@ internal sealed class GtkLabelPeer : GtkControlPeer, ILabelPeer {
     if (_widgetIsImage)
       return;
 
-    // Bounds narrower than the caption clamp the label (GtkControlPeer.ClampAllocation); elide
-    // the tail rather than paint across whatever sits beside it.
-    NativeMethods.gtk_label_set_ellipsize(_widget, NativeMethods.PANGO_ELLIPSIZE_END);
+    this.ApplyWrapping();
     this.ApplyText(_text);
     this.ApplyAlignment();
+  }
+
+  /// <inheritdoc />
+  public void SetWordWrap(bool wrap) {
+    if (_wrap == wrap)
+      return;
+    _wrap = wrap;
+    if (_widget != 0 && !_widgetIsImage)
+      this.ApplyWrapping();
+  }
+
+  private void ApplyWrapping() {
+    NativeMethods.gtk_label_set_ellipsize(_widget, _wrap ? 0 : NativeMethods.PANGO_ELLIPSIZE_END);
+    NativeMethods.gtk_label_set_line_wrap_mode(_widget, 2); // PANGO_WRAP_WORD_CHAR
+    NativeMethods.gtk_label_set_line_wrap(_widget, _wrap ? 1 : 0);
   }
 
   /// <inheritdoc />

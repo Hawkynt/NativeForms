@@ -298,6 +298,7 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
 
   private string _text = string.Empty;
   private bool _useMnemonic = true;
+  private bool _wrap;
   private ContentAlignment _textAlign;
   private BorderStyle _borderStyle;
   private CocoaImage? _image;
@@ -483,11 +484,23 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
     }
 
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setBezeled:"), _borderStyle != BorderStyle.None);
+    var cell = CocoaRuntime.SendPointer(this.Handle, CocoaRuntime.sel_registerName("cell"));
+    CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setUsesSingleLineMode:"), !_wrap);
+    CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setWraps:"), _wrap);
+    CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setLineBreakMode:"), _wrap ? 0 : 2);
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAlignment:"), this.Alignment);
 
     var (caption, mnemonic) = _useMnemonic ? WithoutMnemonics(_text) : (_text, -1);
     if (mnemonic < 0 || !this.SetUnderlined(caption, mnemonic))
       base.SetText(caption);
+  }
+
+  /// <inheritdoc/>
+  public void SetWordWrap(bool wrap) {
+    if (_wrap == wrap)
+      return;
+    _wrap = wrap;
+    this.Apply();
   }
 
   private nint Alignment => CocoaRuntime.TextAlignment(_textAlign);
@@ -577,8 +590,10 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
   private nint ParagraphStyle() {
     var allocated = CocoaRuntime.Allocate("NSMutableParagraphStyle");
     var style = allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
-    if (style != 0)
+    if (style != 0) {
       CocoaRuntime.SendVoid(style, CocoaRuntime.sel_registerName("setAlignment:"), this.Alignment);
+      CocoaRuntime.SendVoid(style, CocoaRuntime.sel_registerName("setLineBreakMode:"), _wrap ? 0 : 2);
+    }
 
     return style;
   }
