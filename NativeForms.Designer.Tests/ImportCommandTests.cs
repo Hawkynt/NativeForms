@@ -6,6 +6,16 @@ namespace Hawkynt.NativeForms.Designer.Tests;
 [NonParallelizable]
 internal sealed class ImportCommandTests {
   [Test]
+  public void Open_routes_project_and_view_files_to_the_wizard_without_building_them() {
+    foreach (var name in new[] { "Sales.SLN", "Sales.slnx", "Sales.csproj", "Main.xaml", "Contacts.aspx", "Toolbar.ascx" }) {
+      var command = DesignerCommandLine.Parse([name]);
+      Assert.That(command.Import, Is.Null);
+      Assert.That(ImportWizard.Accepts(command.File!), Is.True);
+    }
+    Assert.That(ImportWizard.Accepts("Form.Designer.cs"), Is.False);
+  }
+
+  [Test]
   public void Import_parses_paths_and_flags_without_starting_the_window() {
     var cli = DesignerCommandLine.Parse(["import", "--no-build", "One Project.sln", "--out", "my dir", "--report=changes.json"]);
     Assert.Multiple(() => {

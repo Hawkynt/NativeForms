@@ -11,7 +11,7 @@ public sealed record WinFormsConversionResult(IReadOnlyDictionary<string, string
 /// <summary>Converts C# source in memory. Uses reference assemblies as metadata without running project code.</summary>
 public static class WinFormsConverter {
   internal const string DesignerSuffix = ".Designer.cs";
-  private static readonly Lazy<MetadataReference[]> Platform = new(() => {
+  internal static readonly Lazy<MetadataReference[]> Platform = new(() => {
     var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location);
     return ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
       .Where(p => Path.GetDirectoryName(p) == runtime && File.Exists(p))

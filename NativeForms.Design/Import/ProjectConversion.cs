@@ -45,6 +45,8 @@ internal sealed partial class ProjectConversion {
     var executable = _xml.Descendants("OutputType").Any(e => e.Value.ToLowerInvariant() is "exe" or "winexe");
     var usesToolkit = winForms || executable || _xml.Descendants("Compile").Any(c => c.Element("SubType")?.Value is "Form" or "UserControl");
     var files = this.Files(_folder, token).ToArray();
+    if (!winForms && files.Any(IsView) && this.ConvertViews(files, forms, token))
+      return;
     _xml.SetAttributeValue("Sdk", "Microsoft.NET.Sdk");
     _xml.Attribute("ToolsVersion")?.Remove();
     _xml.Attribute("DefaultTargets")?.Remove();

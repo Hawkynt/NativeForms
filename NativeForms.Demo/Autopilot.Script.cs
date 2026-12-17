@@ -479,7 +479,7 @@ internal sealed partial class Autopilot {
       var bounds = this.Read(() => Injection.WindowBounds(popups[0]));
       var rowHeight = this.Read(() => Theme.RowHeight);
       var before = this.Read(() => picker.Value);
-      var cell = DayCell(bounds.Size, rowHeight, row: 2, column: 3);
+      var cell = PickerDayCell(bounds.Size, rowHeight, before);
       this.ClickAt(new(bounds.X + cell.X, bounds.Y + cell.Y));
       this.ExpectTrue("the drop-down stayed open after a day was clicked", !this.Read(() => picker.DroppedDown));
       this.ExpectChanged("DateTimePicker.Value", before.Date, this.Read(() => picker.Value).Date);
@@ -1613,6 +1613,11 @@ internal sealed partial class Autopilot {
 
     return count;
   }
+
+  // The second week contains days 2–14, the fourth days 16–28, for any starting weekday.
+  // Aim in the opposite half so selecting a date always changes the value.
+  internal static Point PickerDayCell(Size size, int rowHeight, DateTime before)
+    => DayCell(size, rowHeight, row: before.Day <= 14 ? 3 : 1, column: 3);
 
   /// <summary>Counts a sequence without pulling LINQ into the demo.</summary>
   private static int Count(IEnumerable<object?> items) {

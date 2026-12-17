@@ -1,10 +1,14 @@
 namespace Hawkynt.NativeForms.Designer;
 
 internal sealed partial class DesignerWindow {
-  private void ImportProject() {
-    var wizard = new ImportWizard(this);
-    if (wizard.ShowDialog(this) == DialogResult.OK && wizard.Result is { } result)
-      this.OpenMigration(result).Show();
+  private void ImportProject() => this.ImportProject("");
+
+  private bool ImportProject(string source) {
+    var wizard = new ImportWizard(this) { SourcePath = source };
+    if (wizard.ShowDialog(this) != DialogResult.OK || wizard.Result is not { } result)
+      return false;
+    this.OpenMigration(result).Show();
+    return true;
   }
 
   internal MigrationReportWindow OpenMigration(MigrationResult result) {
@@ -24,6 +28,9 @@ internal sealed partial class DesignerWindow {
 
 /// <summary>File &gt; Import project. The default destination is a separate, editable copy.</summary>
 internal sealed class ImportWizard : Form {
+  internal static bool Accepts(string file)
+    => Path.GetExtension(file).ToLowerInvariant() is ".csproj" or ".sln" or ".slnx" or ".xaml" or ".aspx" or ".ascx";
+
   private readonly TextBox _source = new() { Bounds = new(18, 42, 480, 28) };
   private readonly TextBox _output = new() { Bounds = new(18, 111, 480, 28) };
   private readonly Button _browse = new() { Bounds = new(508, 42, 114, 28), Text = "Browse…" };
@@ -42,7 +49,7 @@ internal sealed class ImportWizard : Form {
     this.FormBorderStyle = FormBorderStyle.FixedDialog;
     this.StartPosition = FormStartPosition.CenterParent;
     this.Controls.AddRange(
-      new Label { Bounds = new(18, 16, 604, 22), Text = "C# project or solution" }, _source, _browse,
+      new Label { Bounds = new(18, 16, 604, 22), Text = "WinForms, WebForms, WPF, WinUI or MAUI project, solution or view" }, _source, _browse,
       new Label { Bounds = new(18, 85, 604, 22), Text = "New or empty folder (leave blank to create a .NativeForms copy)" },
       _output, _choose, _inPlace, _build, _progress, _status, _start, _cancel);
     this.AcceptButton = _start;
@@ -50,7 +57,7 @@ internal sealed class ImportWizard : Form {
     _browse.Click += (_, _) => {
       var dialog = new OpenFileDialog {
         Title = "Import project or solution",
-        Filter = "C# projects and solutions|*.csproj;*.sln;*.slnx|All files|*.*",
+        Filter = "Projects, solutions and views|*.csproj;*.sln;*.slnx;*.xaml;*.aspx;*.ascx|All files|*.*",
         InitialDirectory = Path.GetDirectoryName(owner.Session?.Paths.DesignerFile) ?? "",
       };
       if (dialog.ShowDialog() == DialogResult.OK)

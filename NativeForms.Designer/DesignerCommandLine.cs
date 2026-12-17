@@ -43,7 +43,7 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
     Usage: nativeforms-designer [<MyForm.cs|MyForm.Designer.cs>] [--project <path.csproj>] [--smoke]
            nativeforms-designer resx <Strings.resx>
            nativeforms-designer report <migration.json>
-           nativeforms-designer import <project.csproj|solution.sln|solution.slnx>
+           nativeforms-designer import <project.csproj|solution.sln|solution.slnx|view.xaml|page.aspx|control.ascx>
              [--out <directory> | --in-place] [--report <path>] [--no-build]
            nativeforms-designer mcp [--stdio | --http <port>] <MyForm.cs> [--project <path.csproj>]
 
