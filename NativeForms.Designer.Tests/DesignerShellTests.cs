@@ -278,10 +278,10 @@ internal sealed class DesignerShellTests {
     Assert.That(window.ErrorList.Items, Is.Empty);
 
     window.Surface!.Commands.Execute("component.resize", """{ "changes": [ { "component": "okButton", "x": 390, "y": 12, "width": 75, "height": 23 } ] }""");
-    var row = window.ErrorList.Items.Single();
+    var row = window.ErrorList.Items.Cast<ErrorRow>().Single();
     Assert.Multiple(() => {
-      Assert.That(row.Text, Is.EqualTo("Warning"));
-      Assert.That(row.SubItems, Is.EqualTo(new[] { "NFD2001", "okButton", window.Rules!.Findings[0].Message }));
+      Assert.That(row.Severity, Is.EqualTo("Warning"));
+      Assert.That((row.Code, row.Component, row.Message), Is.EqualTo(("NFD2001", "okButton", window.Rules!.Findings[0].Message)));
       Assert.That(window.ErrorsPane.Title, Is.EqualTo("Errors (1)"));
     });
   }

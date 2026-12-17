@@ -121,7 +121,7 @@ internal sealed class DesignerCodeViewTests {
       Assert.That(designer.Bar.Severity, Is.EqualTo(InfoBarSeverity.Error));
       Assert.That(window.Surface!.Scene.Contains("okButton"), Is.True, "the design keeps the last text that parsed");
       Assert.That(window.Session!.History.Text, Is.EqualTo(DesignerSamples.Designer));
-      Assert.That(window.ErrorList.Items.Cast<ListViewItem>().Select(i => i.Tag), Has.Member(designer));
+      Assert.That(window.ErrorList.Items.Cast<ErrorRow>().Select(i => i.Tag), Has.Member(designer));
       Assert.That(designer.Pane.Title, Does.EndWith("*"));
     });
 
@@ -135,7 +135,7 @@ internal sealed class DesignerCodeViewTests {
     Assert.Multiple(() => {
       Assert.That(designer.Error, Is.Null);
       Assert.That(designer.Bar.Visible, Is.False);
-      Assert.That(window.ErrorList.Items.Cast<ListViewItem>().Select(i => i.Tag), Has.No.Member(designer));
+      Assert.That(window.ErrorList.Items.Cast<ErrorRow>().Select(i => i.Tag), Has.No.Member(designer));
       Assert.That(window.Session!.History.Text, Does.Contain("this.okButton.Text = \"Go\";\r\n"));
       Assert.That(window.Surface!.Scene.Find("okButton")!.Text, Is.EqualTo("Go"));
     });

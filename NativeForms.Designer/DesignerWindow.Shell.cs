@@ -22,7 +22,7 @@ internal sealed partial class DesignerWindow {
   private readonly DockContent _outlinePane = new("Outline") { PersistId = "outline", ImageKey = "Outline" };
   private readonly DockContent _propertiesPane = new("Properties") { PersistId = "properties", ImageKey = "Properties" };
   private readonly DockContent _errorsPane = new("Errors") { PersistId = "errors", ImageKey = "Error" };
-  private readonly ListView _errorList = new() { Dock = DockStyle.Fill, View = ListViewView.Details, FullRowSelect = true, MultiSelect = false };
+  private readonly DataGridView _errorList = new() { Dock = DockStyle.Fill, ReadOnly = true, ShowRowHeaders = false, RowHeight = 24 };
   private readonly Ribbon _ribbon = new() { Dock = DockStyle.Top };
   private readonly RibbonTab _insertTab = new("Insert");
   private readonly RibbonTab _controlTab = new("Control");
@@ -88,8 +88,8 @@ internal sealed partial class DesignerWindow {
   /// <summary>The rule findings' pane.</summary>
   public DockContent ErrorsPane => _errorsPane;
 
-  /// <summary>The rule findings, one row each; activating a row selects its component.</summary>
-  public ListView ErrorList => _errorList;
+  /// <summary>Designer rules and code diagnostics with navigation to components and source.</summary>
+  public DataGridView ErrorList => _errorList;
 
   /// <summary>The recently opened forms, pinned ones first.</summary>
   public RecentItems Recent => _recent;
@@ -745,18 +745,7 @@ internal sealed partial class DesignerWindow {
     _toolboxPane.Controls.Add(_toolboxHost);
     _outlinePane.Controls.Add(_outlineHost);
     _propertiesPane.Controls.Add(_inspectorHost);
-    _errorList.Columns.AddRange([new ColumnHeader("Severity", 90), new ColumnHeader("Rule", 80), new ColumnHeader("Component", 140), new ColumnHeader("Message", 600)]);
-    _errorList.ItemActivate += (_, _) => {
-      switch (_errorList.SelectedItem?.Tag) {
-        case DesignFinding finding:
-          this.Surface?.Selection.Set(finding.Component);
-          break;
-        case CodeDocument { Error: { } error } document:
-          this.ShowCode(document.FilePath, error.Start, error.Length);
-          break;
-      }
-    };
-    _errorsPane.Controls.Add(_errorList);
+    this.BuildErrorsPane();
 
     // A closed tool pane only hides, so the View tab can bring it back to where it was; a code document closes.
     _dock.ContentClosing += (_, e) => {
@@ -772,7 +761,10 @@ internal sealed partial class DesignerWindow {
       if (!ReferenceEquals(e.Content, _documentPane))
         e.Content.DockState = DockState.Hidden;
     };
-    _dock.ActiveContentChanged += (_, _) => this.ShowDocumentInfo();
+    _dock.ActiveContentChanged += (_, _) => {
+      this.ShowDocumentInfo();
+      this.UpdateErrorScope();
+    };
   }
 
   /// <summary>The default arrangement: the toolbox left, the outline over the (taller) properties right, the errors along the bottom.</summary>
@@ -833,20 +825,6 @@ internal sealed partial class DesignerWindow {
       pane.Show();
 
     pane.Activate();
-  }
-
-  private void ShowFindingsList(IReadOnlyList<DesignFinding> findings) {
-    _errorList.Items.Clear();
-    var count = findings.Count;
-    if (this.BrokenDesignerDocument is { Error: { } error } broken) {
-      _errorList.Items.Add(new ListViewItem(nameof(DesignRuleSeverity.Error), "CS", Path.GetFileName(broken.FilePath), error.Message) { Tag = broken });
-      ++count;
-    }
-
-    foreach (var finding in findings)
-      _errorList.Items.Add(new ListViewItem(finding.Severity.ToString(), finding.RuleId, finding.Component, finding.Message) { Tag = finding });
-
-    _errorsPane.Title = count == 0 ? "Errors" : $"Errors ({count})";
   }
 
   #endregion
