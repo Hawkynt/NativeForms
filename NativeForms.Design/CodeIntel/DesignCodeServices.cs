@@ -71,12 +71,15 @@ public sealed partial class DesignCodeServices : IDisposable {
       _disposed = true;
     }
 
+    this.DetachRename();
+    if (_hostedRename)
+      return;
+
     this.DetachHighlighting();
     this.DetachCompletion();
     this.DetachFormatting();
     this.DetachSignatureHelp();
     this.DetachQuickInfo();
-    this.DetachRename();
   }
 
   /// <summary>

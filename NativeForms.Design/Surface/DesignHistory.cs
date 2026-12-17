@@ -123,6 +123,14 @@ public sealed class DesignHistory {
   /// <returns>Whether anything changed.</returns>
   /// <exception cref="ArgumentException">The designer text has errors.</exception>
   public bool Replace(string description, string designerText, string? codeBehind, string? mergeKey = null) {
+    return this.ReplaceCore(description, designerText, codeBehind, mergeKey, null);
+  }
+
+  // The host can associate a reversible disk change with a step. Refusal leaves both stacks intact.
+  internal bool ReplaceFiles(string description, string designerText, string? codeBehind, Func<bool, bool> write)
+    => this.ReplaceCore(description, designerText, codeBehind, null, write);
+
+  private bool ReplaceCore(string description, string designerText, string? codeBehind, string? mergeKey, Func<bool, bool>? write) {
     ArgumentNullException.ThrowIfNull(description);
     ArgumentNullException.ThrowIfNull(designerText);
     if (designerText == _text && codeBehind == _codeBehind)
@@ -130,13 +138,13 @@ public sealed class DesignHistory {
 
     // Only the code-behind changed: the document stays, nothing is parsed again.
     if (designerText == _text)
-      return this.Commit(description, designerText, codeBehind, mergeKey, null);
+      return this.Commit(description, designerText, codeBehind, mergeKey, null, write);
 
     var document = this.Read(designerText);
     if (document.HasErrors)
       throw new ArgumentException("The new text has errors: " + document.Diagnostics.First(d => d.IsError), nameof(designerText));
 
-    return this.Commit(description, designerText, codeBehind, mergeKey, document);
+    return this.Commit(description, designerText, codeBehind, mergeKey, document, write);
   }
 
   /// <summary>
@@ -180,8 +188,11 @@ public sealed class DesignHistory {
   /// <summary>What <see cref="Relocate"/> would move, without moving it.</summary>
   public DesignRelocationResult PreviewRelocation() => DesignRelocation.Relocate(_text, _codeBehind, _rootType, _isEnumType);
 
-  private bool Commit(string description, string after, string? code, string? mergeKey, DesignDocument? replacement) {
+  private bool Commit(string description, string after, string? code, string? mergeKey, DesignDocument? replacement, Func<bool, bool>? write = null) {
     if (after == _text && code == _codeBehind)
+      return false;
+
+    if (write is not null && !write(true))
       return false;
 
     if (mergeKey is not null && !_topSealed && _undo.Count > 0 && _undo[^1].MergeKey == mergeKey) {
@@ -191,7 +202,7 @@ public sealed class DesignHistory {
       else
         _undo[^1] = top with { After = after, CodeAfter = code };
     } else
-      _undo.Add(new(description, _text, after, _codeBehind, code, mergeKey));
+      _undo.Add(new(description, _text, after, _codeBehind, code, mergeKey, write));
 
     if (replacement is not null)
       this.Document = replacement;
@@ -220,6 +231,9 @@ public sealed class DesignHistory {
       return false;
 
     var entry = from[^1];
+    if (entry.Write is not null && !entry.Write(ReferenceEquals(from, _redo)))
+      return false;
+
     from.RemoveAt(from.Count - 1);
     to.Add(entry);
     (_text, _codeBehind) = texts(entry);
@@ -231,5 +245,5 @@ public sealed class DesignHistory {
 
   private DesignDocument Read(string text) => DesignDocument.Parse(text, _isEnumType, _rootType);
 
-  private sealed record Entry(string Description, string Before, string After, string? CodeBefore, string? CodeAfter, string? MergeKey);
+  private sealed record Entry(string Description, string Before, string After, string? CodeBefore, string? CodeAfter, string? MergeKey, Func<bool, bool>? Write);
 }

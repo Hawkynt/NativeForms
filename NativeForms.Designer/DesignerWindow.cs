@@ -96,6 +96,8 @@ internal sealed partial class DesignerWindow : Form {
         e.Cancel = true;
     };
     this.FormClosed += (_, _) => {
+      foreach (var document in _codeDocuments)
+        document.EndRename();
       _ = this.Mcp.StopAsync();
       _watch.Stop();
       Application.SystemThemeChanged -= this.OnSystemThemeChanged;

@@ -46,7 +46,19 @@ internal sealed class CodeDocument {
   public CodeDocumentKind Kind { get; }
 
   /// <summary>The file, as a full path.</summary>
-  public string FilePath { get; }
+  public string FilePath { get; internal set; }
+
+  internal DesignCodeServices? RenameServices { get; set; }
+
+  internal void EndRename() {
+    if (this.RenameServices is not { } services)
+      return;
+
+    this.Editor.CancelLinkedEdit();
+    this.RenameServices = null;
+    services.Dispose();
+    services.Workspace.Dispose();
+  }
 
   /// <summary>The file's line break (<c>\r\n</c> or <c>\n</c>); the editor works in <c>\n</c> and a save writes this.</summary>
   public string LineEnding { get; }

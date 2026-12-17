@@ -996,6 +996,14 @@ with `RenameOptions.InComments`/`InStrings`, overloads with `Overloads`), and `R
 changed file. For a type, `FileRenames` offers `MyForm.cs` → `NewForm.cs` and `MyForm.Designer.cs` →
 `NewForm.Designer.cs`.
 
+In the designer, **Enter writes the affected files immediately**, including edits already made
+in those buffers. The code view loads the project for rename, so open trusted projects only.
+Renaming a form also moves matching resource files and updates explicit project items such as
+`Compile` and `DependentUpon`. Ctrl+Z restores the original files and keeps prior unsaved edits
+in the designer. Ctrl+Y reapplies the rename. Both directions check for changes on disk and
+refuse to overwrite unrelated files. Review any custom build targets or paths computed from
+MSBuild properties separately.
+
 **Components.** `DesignComponentRenamer` connects this to the designer:
 
 - `Apply(history, result, editor.Text)` takes a rename from the code view that renamed a component's field
