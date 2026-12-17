@@ -178,8 +178,8 @@ internal static partial class ProjectMigration {
     return report;
   }
 
-  [GeneratedRegex(@"^(?<file>.+?)(?:\((?<line>\d+)(?:,\d+)*\))?\s*:\s*error\s+(?<code>[A-Z]+\d+)\s*:\s*(?<message>.+)$", RegexOptions.CultureInvariant)]
-  private static partial Regex BuildError();
+  [GeneratedRegex(@"^(?<file>.+?)(?:\((?<line>\d+)(?:,\d+)*\))?\s*:\s*(?<severity>error|warning)\s+(?<code>[A-Z]+\d+)\s*:\s*(?<message>.+)$", RegexOptions.CultureInvariant)]
+  private static partial Regex BuildDiagnostic();
 
   private static async Task<bool> BuildAsync(string entry, string folder, MigrationReport report, CancellationToken token) {
     var info = new ProcessStartInfo("dotnet") {
@@ -209,24 +209,27 @@ internal static partial class ProjectMigration {
     } finally {
       await Task.WhenAll(stdout, stderr).ConfigureAwait(false);
     }
-    if (process.ExitCode == 0)
-      return true;
-
+    var succeeded = process.ExitCode == 0;
+    var hasError = false;
     var log = SecretRedactor.Shared.Redact(stdout.Result + Environment.NewLine + stderr.Result);
     var found = new HashSet<MigrationItem>();
     foreach (var text in log.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)) {
-      var match = BuildError().Match(text);
+      var match = BuildDiagnostic().Match(text);
       if (!match.Success)
         continue;
+      var error = match.Groups["severity"].Value == "error";
+      if (!error && match.Groups["code"].Value != "CA1416")
+        continue;
+      hasError |= error;
       var file = match.Groups["file"].Value.Trim();
-      file = Path.IsPathRooted(file) ? Path.GetRelativePath(folder, file) : File.Exists(Path.Combine(folder, file)) ? file : Path.GetFileName(entry);
+      file = Path.IsPathRooted(file) ? ProjectImporter.RelativeDiagnosticPath(folder, file) : File.Exists(Path.Combine(folder, file)) ? file : Path.GetFileName(entry);
       _ = int.TryParse(match.Groups["line"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var line);
       var item = new MigrationItem(file, line, match.Groups["code"].Value, MigrationOutcome.NeedsAttention, match.Groups["message"].Value);
       if (found.Add(item))
         report.Add(item);
     }
-    if (found.Count == 0)
+    if (!succeeded && !hasError)
       report.Add(new(Path.GetFileName(entry), 0, "dotnet build", MigrationOutcome.NeedsAttention, log.Trim()));
-    return false;
+    return succeeded;
   }
 }

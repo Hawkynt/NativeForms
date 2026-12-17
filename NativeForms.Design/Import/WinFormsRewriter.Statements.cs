@@ -42,6 +42,13 @@ internal sealed partial class WinFormsRewriter {
     var trivia = new SyntaxTriviaList();
     foreach (var statement in node.Statements) {
       var rewritten = this.Statements(statement).ToList();
+      if (_initializing && statement is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax {
+            Left: MemberAccessExpressionSyntax { Expression: var label, Name.Identifier.ValueText: "Click" },
+          } subscription } && subscription.IsKind(SyntaxKind.AddAssignmentExpression)
+          && this.Owner(label) == "Label" && (_clickableLabels ??= new(StringComparer.Ordinal)).Add(DesignValue.LastIdentifier(label))) {
+        this.Record(statement, label + ".Click", "Enable pointer activation on published NativeForms labels.");
+        rewritten.Add(ParseStatement($"EnableImportedLabelClicks({label});\n").WithLeadingTrivia(Whitespace("    ")));
+      }
       if (rewritten.Count == 0) {
         trivia = trivia.AddRange(statement.GetLeadingTrivia()).AddRange(statement.GetTrailingTrivia());
         continue;

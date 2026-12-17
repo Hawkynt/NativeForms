@@ -173,14 +173,32 @@ public static class ProjectImporter {
 
   private static bool IsLink(string path) => (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
 
+  /// <summary>Make a compiler path relative to the output, including when MSBuild resolved a linked ancestor.</summary>
+  public static string RelativeDiagnosticPath(string folder, string file) {
+    if (!Within(folder, file)) {
+      var physical = PhysicalDirectory(folder);
+      if (Within(physical, file))
+        return Path.GetRelativePath(physical, file);
+    }
+
+    return Path.GetRelativePath(folder, file);
+  }
+
   // Resolve existing ancestors for the overlap check. System temp folders themselves can
   // be aliases (e.g. /var on macOS), but links below the source root must never be followed.
-  private static string PhysicalDirectory(string path) {
+  private static string PhysicalDirectory(string path, int depth = 0) {
+    if (depth > 40)
+      throw new IOException($"Too many nested directory links in '{path}'.");
+
     var current = Path.GetPathRoot(path)!;
     foreach (var part in path[current.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries)) {
       current = Path.Combine(current, part);
-      if (Directory.Exists(current) && IsLink(current))
-        current = Directory.ResolveLinkTarget(current, returnFinalTarget: true)!.FullName;
+      if (Directory.Exists(current) && IsLink(current)) {
+        // ResolveLinkTarget follows the last component. Its absolute target may still
+        // start with a link, for example /var inside a macOS temporary directory.
+        var target = Directory.ResolveLinkTarget(current, returnFinalTarget: true)!.FullName;
+        current = PhysicalDirectory(target, depth + 1);
+      }
     }
     return current;
   }

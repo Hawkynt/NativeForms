@@ -16,6 +16,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   private bool _initializing;
   private bool _dispose;
   private bool _metroForm;
+  private HashSet<string>? _clickableLabels;
 
   internal string Rewrite(CompilationUnitSyntax root) {
     _metroForm = root.DescendantNodes().OfType<BaseTypeSyntax>().Any(b => b.Type.ToString() is "MetroForm" or "MetroFramework.Forms.MetroForm"
@@ -101,8 +102,12 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   }
 
   public override SyntaxNode? VisitUsingDirective(UsingDirectiveSyntax node) {
-    if (_metroForm && node.Name?.ToString() == "MetroFramework.Forms")
+    if (_metroForm && node.Name?.ToString() == "MetroFramework.Forms") {
+      if (node.Alias is null && node.Parent?.ChildNodes().OfType<UsingDirectiveSyntax>().Any(u =>
+          u.Alias is null && u.Name?.ToString() is Forms or Toolkit) == true)
+        return null;
       return node.WithName(ParseName(Toolkit).WithTriviaFrom(node.Name));
+    }
     if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == Forms) {
       this.Record(node, Forms, "Import the NativeForms namespace.");
       return node.WithName(ParseName(Toolkit).WithTriviaFrom(node.Name));
