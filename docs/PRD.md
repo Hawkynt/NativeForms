@@ -1154,7 +1154,8 @@ strategy (may differ per platform; note exceptions inline).
       click centres the view; arrow keys follow edges. `HighlightPath` emphasizes a path and dims the
       rest. Layout is pluggable (`IGraphLayout` over value-type arrays, `ApplyGraphLayout`). Painting is
       virtualized (only visible items are drawn; 5 000 nodes tested) and a pan frame allocates nothing
-      (`GraphViewTests`, autopilot "Diagram")
+      (`GraphViewTests`, autopilot "Diagram"). The allocation check (#315) replays the same
+      warmed 50-frame path with preallocated input events and a zero-byte budget.
 - [x] `LayeredGraphLayout` / automatic layered graph layout (owner, #187) — an `IGraphLayout` converted
       from Dagre (MIT): greedy feedback-arc-set cycle removal, network-simplex ranking, weighted-median
       sweeps with MSAGL-style adjacent exchanges and sifting, Brandes-Köpf coordinates. Four directions, node/edge/rank
@@ -1432,6 +1433,8 @@ strategy (may differ per platform; note exceptions inline).
       (`gtk_widget_draw` → cairo → `cairo_surface_write_to_png`, no external tool). 325 check call
       sites in `Autopilot*.cs`, 160 checks in a full run;
       the pass/fail gate for "the demo works and looks right".
+  - [x] Exercise a different day in the picker regardless of today's date. Test both halves
+        of the month and leap February with a real popup click (`DateTimePickerTests`).
 - [~] **Real-GTK test tier**: fixtures that drive the actual backend (in-process `GdkEvent`
       injection via `gtk_main_do_event`/`gdk_display_put_event`, `gtk_test_widget_wait_for_draw`
       before capture) and self-skip without a `DISPLAY`, so CI stays headless-green while a
@@ -2713,3 +2716,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       and leave an already converted project untouched. Cover the CLI and wizard with headless tests.
 - [ ] Check the import wizard, report navigation and first form interactively on each backend
       (GTK 3 checked, Windows and macOS pending).
+
+### 17.14 XAML and WebForms import
+
+- [x] Import WPF, WinUI and MAUI XAML and WebForms ASPX and ASCX through File > Open,
+      the import wizard and the CLI. Accept a standalone view, a project or a solution.
+- [x] Generate editable form and user control pairs, grid tracks and spans, flow layouts,
+      common input controls, list items, names and simple handlers. Keep the original markup,
+      sources and project. Report expressions, unsupported elements and incompatible members.
+- [x] Build converted Microsoft examples and exercise designer open, render, edit and save
+      under GTK. Verify calculator input, alignment, paragraph wrapping and page navigation.
+- [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
+      beyond the current control mappings. Check the converted examples on Windows and macOS.

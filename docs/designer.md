@@ -1751,6 +1751,44 @@ assembly attributes, icons, manifests and resource nesting. Packages from `packa
 become package references. Check the report for custom targets, imports and assembly references
 before building. Conversion reads project XML without running the build steps.
 
+### Opening WPF, WinUI, MAUI and WebForms views
+
+Use **File > Open** to select a solution, C# project or a single `.xaml`, `.aspx` or `.ascx`
+file. The wizard fills in the source path. Choose the project to include related views and
+helper code. A single view imports just the view and adjacent `.cs` file into a new project.
+
+```sh
+nativeforms-designer import Desktop.sln
+nativeforms-designer import Mobile.csproj --out ConvertedMobile
+nativeforms-designer import Views/MainWindow.xaml --no-build
+nativeforms-designer import Orders.aspx --report orders.json
+```
+
+In the output, open `NativeFormsViews/<Name>.Designer.cs` to change the layout and
+`NativeFormsViews/<Name>.cs` to edit the code. Run the new project with `dotnet run --project`
+followed by its path. A project containing only user controls builds as a library.
+
+The importer reads XAML as XML and WebForms with Html Agility Pack. It maps common inputs,
+labels, lists, grids, stacks, positions, simple text and checked state. Roslyn checks the
+generated classes together with candidate methods and helper files. Compatible handlers can
+run in the new app. Review them before starting it. The original source stays alongside the
+generated files. The original project is saved with the suffix `.csproj.original`. The new SDK
+project uses an explicit compile list and NativeForms packages. Review any other dependencies,
+build settings and assets you need to bring back.
+
+Look in the report for unsupported controls represented by panels, original C# outside the
+compile list, markup expressions, resource dictionaries and bindings. Navigation shells may
+use buttons to open separate forms. Templates, CSS, browser links, master pages, ASP.NET server
+events and postbacks need application-specific work. The sample checks on Linux used the
+following snapshots.
+
+| Source | Example |
+|---|---|
+| [WPF-Samples](https://github.com/microsoft/WPF-Samples/tree/0cf356469b29e246ba5d16589ed5ec3e59c88b45/Getting%20Started) | HelloWorld and SimpleLayout |
+| [WindowsAppSDK-Samples](https://github.com/microsoft/WindowsAppSDK-Samples/tree/87e6982b5fad443a2918430b6802456efda7926b/Samples/AppLifecycle/RestartRegistration/cs-winui-packaged) | Six WinUI views and fallback navigation |
+| [maui-samples](https://github.com/dotnet/maui-samples/tree/a04fa61c7102b925f889c2d9ece93f4f8ba2fef2/10.0/Apps/Calculator/src/Calculator) | Calculator, including the original arithmetic helper and button handlers |
+| [AspNetDocs](https://github.com/dotnet/AspNetDocs/blob/cb9441a5ef5ac5cf006cee3ef602082a4fe47576/aspnet/config-builder/MyConfigBuilders/Default.aspx) | Standalone WebForms page |
+
 ### Converting WinForms C#
 
 `ProjectImporter` converts WinForms sources during staging. For in-memory use, pass a dictionary
