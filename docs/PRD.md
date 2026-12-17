@@ -1429,6 +1429,8 @@ strategy (may differ per platform; note exceptions inline).
       (`gtk_widget_draw` → cairo → `cairo_surface_write_to_png`, no external tool). 325 check call
       sites in `Autopilot*.cs`, 160 checks in a full run;
       the pass/fail gate for "the demo works and looks right".
+  - [x] Exercise a different day in the picker regardless of today's date. Test both halves
+        of the month and leap February with a real popup click (`DateTimePickerTests`).
 - [~] **Real-GTK test tier**: fixtures that drive the actual backend (in-process `GdkEvent`
       injection via `gtk_main_do_event`/`gdk_display_put_event`, `gtk_test_widget_wait_for_draw`
       before capture) and self-skip without a `DISPLAY`, so CI stays headless-green while a
