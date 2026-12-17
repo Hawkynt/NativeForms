@@ -161,6 +161,17 @@ public static class ProjectImporter {
 
   private static bool IsLink(string path) => (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
 
+  /// <summary>Make a compiler path relative to the output, including when MSBuild resolved a linked ancestor.</summary>
+  public static string RelativeDiagnosticPath(string folder, string file) {
+    if (!Within(folder, file)) {
+      var physical = PhysicalDirectory(folder);
+      if (Within(physical, file))
+        return Path.GetRelativePath(physical, file);
+    }
+
+    return Path.GetRelativePath(folder, file);
+  }
+
   // Resolve existing ancestors for the overlap check. System temp folders themselves can
   // be aliases (e.g. /var on macOS), but links below the source root must never be followed.
   private static string PhysicalDirectory(string path) {

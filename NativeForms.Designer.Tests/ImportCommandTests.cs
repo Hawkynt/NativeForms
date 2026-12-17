@@ -87,7 +87,24 @@ internal sealed class ImportCommandTests {
       """);
     var result = await ProjectMigration.RunAsync(new(file));
     Assert.That(result.Built, Is.True);
-    Assert.That(result.Project.Report.Items.Any(i => i.Item == "CA1416" && i.Line == 3 && i.File == "Game.cs"), Is.True);
+    Assert.That(result.Project.Report.Items.Any(i => i.Item == "CA1416" && i.Line == 3 && i.File == "Game.cs"), Is.True,
+      result.Project.Report.ToMarkdown());
+  }
+
+  [Test]
+  public async Task Compiler_diagnostics_use_the_output_folder_even_when_a_parent_is_a_link() {
+    if (OperatingSystem.IsWindows())
+      Assert.Ignore("Creating directory links requires elevated privileges on some Windows hosts.");
+
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch);
+    File.WriteAllText(Path.Combine(Path.GetDirectoryName(file)!, "Game.cs"), "class Game { Missing type; }");
+    var physical = Directory.CreateDirectory(scratch.File("physical")).FullName;
+    var link = Directory.CreateSymbolicLink(scratch.File("alias"), physical);
+    var result = await ProjectMigration.RunAsync(new(file, Path.Combine(link.FullName, "output")));
+    Assert.That(result.Built, Is.False);
+    Assert.That(result.Project.Report.Items.Any(i => i.Item == "CS0246" && i.File == "Game.cs"), Is.True,
+      result.Project.Report.ToMarkdown());
   }
 
   [Test]

@@ -222,7 +222,7 @@ internal static partial class ProjectMigration {
         continue;
       hasError |= error;
       var file = match.Groups["file"].Value.Trim();
-      file = Path.IsPathRooted(file) ? Path.GetRelativePath(folder, file) : File.Exists(Path.Combine(folder, file)) ? file : Path.GetFileName(entry);
+      file = Path.IsPathRooted(file) ? ProjectImporter.RelativeDiagnosticPath(folder, file) : File.Exists(Path.Combine(folder, file)) ? file : Path.GetFileName(entry);
       _ = int.TryParse(match.Groups["line"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var line);
       var item = new MigrationItem(file, line, match.Groups["code"].Value, MigrationOutcome.NeedsAttention, match.Groups["message"].Value);
       if (found.Add(item))
