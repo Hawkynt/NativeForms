@@ -509,6 +509,8 @@ internal sealed partial class DesignerWindow : Form {
       LayoutMode = _layoutMode,
       GridSize = new(settings.GridSize, settings.GridSize),
       SnapBaselines = _snapBaselines,
+      SnapFeatures = _snapFeatures,
+      SnapThreshold = _snapThreshold,
       SnapSpacing = _snapSpacing,
     };
     surface.Commands.CodeStyle = CodeStyle.ForFile(session.Paths.CodeFile);

@@ -37,6 +37,12 @@ public enum SnapLineKind {
 
   /// <summary>An edge with a guide pulled out of a ruler.</summary>
   Guide,
+
+  /// <summary>Two controls sharing a centre line.</summary>
+  Center,
+
+  /// <summary>An equal width or height during a resize.</summary>
+  Dimension,
 }
 
 /// <summary>A snap line the surface shows while an edge is aligned with another.</summary>
@@ -69,6 +75,8 @@ public enum SnapTargetRole {
 /// <param name="Bounds">Its bounds, in the moving rectangle's coordinates.</param>
 /// <param name="Role">What it is.</param>
 public readonly record struct SnapTarget(Rectangle Bounds, SnapTargetRole Role = SnapTargetRole.Sibling) {
+  internal bool IgnoreEdges { get; init; }
+
   /// <summary>The y of a sibling's text baseline, or <see langword="null"/> when it shows no text.</summary>
   public int? Baseline { get; init; }
 
@@ -92,7 +100,7 @@ public readonly record struct SnapTarget(Rectangle Bounds, SnapTargetRole Role =
 /// spacing (margins and the container's padding) when they come within a threshold, and reports the
 /// lines to draw.
 /// </summary>
-public static class SnapEngine {
+public static partial class SnapEngine {
   /// <summary>The default pull distance in pixels: an edge snaps when it is this close or closer.</summary>
   public const int DefaultThreshold = 4;
 
@@ -117,12 +125,16 @@ public static class SnapEngine {
   /// <param name="threshold">The pull distance; 0 or less only reports exact alignments.</param>
   /// <param name="baseline">The moving control's baseline as an offset from its top, or <see langword="null"/>; only a move snaps it.</param>
   /// <param name="margin">The moving control's <see cref="Control.Margin"/>, added to a sibling's margin or the container's padding for the spacing lines.</param>
-  public static SnapResult SnapTo(Rectangle moving, IReadOnlyList<SnapTarget> targets, SnapEdges edges, int threshold = DefaultThreshold, int? baseline = null, Padding margin = default) {
+  public static SnapResult SnapTo(Rectangle moving, IReadOnlyList<SnapTarget> targets, SnapEdges edges, int threshold = DefaultThreshold, int? baseline = null, Padding margin = default)
+    => SnapTo(moving, targets, edges, threshold, baseline, margin, SnapFeatures.Basic, null);
+
+  internal static SnapResult SnapTo(Rectangle moving, IReadOnlyList<SnapTarget> targets, SnapEdges edges, int threshold, int? baseline, Padding margin,
+      SnapFeatures features, SnapResult? previous) {
     ArgumentNullException.ThrowIfNull(targets);
     var resize = edges != SnapEdges.All;
     var movingBaseline = resize ? null : baseline;
-    var dx = Best(moving, edges & (SnapEdges.Left | SnapEdges.Right), targets, vertical: true, threshold, null, margin);
-    var dy = Best(moving, edges & (SnapEdges.Top | SnapEdges.Bottom), targets, vertical: false, threshold, movingBaseline, margin);
+    var dx = Best(moving, edges & (SnapEdges.Left | SnapEdges.Right), targets, true, threshold, null, margin, features, previous);
+    var dy = Best(moving, edges & (SnapEdges.Top | SnapEdges.Bottom), targets, false, threshold, movingBaseline, margin, features, previous);
 
     int left = moving.Left, top = moving.Top, right = moving.Right, bottom = moving.Bottom;
     if (dx is var (xEdge, xDelta)) {
@@ -146,12 +158,20 @@ public static class SnapEngine {
     }
 
     var snapped = Rectangle.FromLTRB(left, top, right, bottom);
-    return new(snapped, Lines(snapped, targets, edges, movingBaseline, margin));
+    var lines = Lines(snapped, targets, edges, movingBaseline, margin);
+    AddSmartLines(lines, snapped, targets, edges, features);
+    return new(snapped, lines);
   }
 
   /// <summary>The smallest pull (edge, delta) within the threshold, the first candidate winning a tie.</summary>
-  private static (SnapEdges Edge, int Delta)? Best(Rectangle moving, SnapEdges active, IReadOnlyList<SnapTarget> targets, bool vertical, int threshold, int? baseline, Padding margin) {
+  private static (SnapEdges Edge, int Delta)? Best(Rectangle moving, SnapEdges active, IReadOnlyList<SnapTarget> targets, bool vertical, int threshold, int? baseline,
+      Padding margin, SnapFeatures features, SnapResult? previous) {
+    if (active == SnapEdges.None)
+      return null;
+
     (SnapEdges Edge, int Delta)? best = null;
+    var held = false;
+    var last = previous is { } p && p.Lines.Any(line => line.MatchesAxis(vertical)) ? p.Bounds : (Rectangle?)null;
     var lowEdge = vertical ? SnapEdges.Left : SnapEdges.Top;
     var highEdge = vertical ? SnapEdges.Right : SnapEdges.Bottom;
     var low = vertical ? moving.Left : moving.Top;
@@ -174,12 +194,12 @@ public static class SnapEngine {
 
       var a = vertical ? t.Left : t.Top;
       var b = vertical ? t.Right : t.Bottom;
-      if (lowActive) {
+      if (lowActive && !target.IgnoreEdges) {
         Consider(lowEdge, a - low);
         Consider(lowEdge, b - low);
       }
 
-      if (highActive) {
+      if (highActive && !target.IgnoreEdges) {
         Consider(highEdge, a - high);
         Consider(highEdge, b - high);
       }
@@ -205,9 +225,26 @@ public static class SnapEngine {
       }
     }
 
+    if ((features & ~SnapFeatures.Basic) != 0)
+      foreach (var match in SmartMatches(moving, targets, active, vertical, features))
+        Consider(match.Edge, match.Delta);
+
     return best;
 
     void Consider(SnapEdges edge, int delta) {
+      // Keep the previous alignment for half a tolerance beyond its acquisition radius.
+      // Recheck the target each time so hidden guides and changed rows cannot hold a drag.
+      if (held)
+        return;
+      if (last is { } old && Math.Abs(delta) <= threshold + threshold / 2) {
+        var oldEdge = edge == lowEdge ? (vertical ? old.Left : old.Top) : (vertical ? old.Right : old.Bottom);
+        if (oldEdge == (edge == lowEdge ? low : high) + delta) {
+          best = (edge, delta);
+          held = true;
+          return;
+        }
+      }
+
       if (Math.Abs(delta) > Math.Max(0, threshold))
         return;
       if (best is not { } current || Math.Abs(delta) < Math.Abs(current.Delta))
@@ -259,7 +296,7 @@ public static class SnapEngine {
     var end = vertical ? moving.Bottom : moving.Right;
     var aligned = false;
     foreach (var target in targets) {
-      if (target.Role == SnapTargetRole.Guide)
+      if (target.Role == SnapTargetRole.Guide || target.IgnoreEdges)
         continue;
 
       var t = target.Bounds;

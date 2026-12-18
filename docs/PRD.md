@@ -2342,6 +2342,9 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] `DesignSurfaceView`: the thin host (live form, opaque adorner controls, tray, input routing).
 - [x] Snap lines to text baselines and margin/padding spacing with distance labels; ruler guides that
       edges snap to (#203).
+- [x] Independent snap targets for parent and control edges, centres, sibling dimensions, repeated
+      gaps and ruler guides. Adjustable tolerance and a larger release radius to prevent flicker
+      between guides (#403, GTK verified).
 - [x] Rulers around the surface (pointer hairline, selection span, design units at any zoom), zoom
       25–400% (Ctrl+wheel, ribbon, status bar) through the off-screen rendering path with hit-testing
       and nudging in design pixels, and scrolling (#203).
