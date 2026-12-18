@@ -14,6 +14,89 @@ internal sealed class DesignSurfaceArrangeTests {
 
   private static Rectangle Bounds(DesignSurface surface, string name) => surface.Scene.Find(name)!.Bounds;
 
+  [Test]
+  public void Selection_bounds_include_the_primary_and_move_it_in_one_step() {
+    var surface = Selected("button1", "label1", "panel1");
+    var before = surface.History.Text;
+    Assert.That(surface.Align(DesignAlignment.Rights, AlignmentTarget.Selection), Is.True);
+    foreach (var name in surface.Selection.Names)
+      Assert.That(Bounds(surface, name).Right, Is.EqualTo(350));
+    Assert.That(surface.Undo(), Is.True);
+    Assert.That(surface.History.Text, Is.EqualTo(before));
+  }
+
+  [Test]
+  public void Parent_alignment_uses_the_padded_display_area_for_one_control() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor.Replace("this.Controls.Add(this.button1);",
+      "this.panel1.Padding = new Padding(3, 5, 7, 9); this.panel1.Controls.Add(this.button1);"));
+    surface.Selection.Set("button1");
+    Assert.That(surface.Align(DesignAlignment.Rights, AlignmentTarget.Parent), Is.True);
+    Assert.That(Bounds(surface, "button1").Right, Is.EqualTo(143));
+    Assert.That(surface.Align(DesignAlignment.Bottoms, AlignmentTarget.Parent), Is.True);
+    Assert.That(Bounds(surface, "button1").Bottom, Is.EqualTo(111));
+    Assert.That(surface.Align(DesignAlignment.Bottoms, AlignmentTarget.Parent), Is.False);
+  }
+
+  [TestCase(true, 123)]
+  [TestCase(false, 141)]
+  public void Distribution_keeps_endpoints_and_rounds_once_per_control(bool gaps, int x) {
+    var surface = Selected("panel1", "label1", "button1");
+    Assert.That(surface.Distribute(horizontal: true, equalGaps: gaps), Is.True);
+    Assert.That(Bounds(surface, "label1").Location, Is.EqualTo(new Point(x, 100)));
+    Assert.That(Bounds(surface, "button1").Left, Is.EqualTo(20));
+    Assert.That(Bounds(surface, "panel1").Left, Is.EqualTo(200));
+    Assert.That(surface.Distribute(horizontal: true, equalGaps: gaps), Is.False);
+  }
+
+  [Test]
+  public void Distribution_in_a_column_ignores_the_order_of_selection() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor.Replace("200, 20", "200, 170"));
+    surface.Selection.Set(["panel1", "button1", "label1"]);
+    Assert.That(surface.Distribute(horizontal: false, equalGaps: true), Is.True);
+    Assert.That(Bounds(surface, "label1").Top, Is.EqualTo(97));
+  }
+
+  [Test]
+  public void A_flip_is_reversible_and_a_quarter_turn_swaps_the_box_dimensions() {
+    var surface = Selected("button1", "label1");
+    var before = surface.History.Text;
+    Assert.That(surface.Transform(LayoutTransform.FlipVertical), Is.True);
+    Assert.That(Bounds(surface, "button1").Bottom, Is.EqualTo(120));
+    Assert.That(Bounds(surface, "label1").Top, Is.EqualTo(20));
+    surface.Undo();
+    Assert.That(surface.Transform(LayoutTransform.RotateClockwise), Is.True);
+    Assert.That(Bounds(surface, "button1"), Is.EqualTo(new Rectangle(97, 20, 23, 75)));
+    Assert.That(Bounds(surface, "label1"), Is.EqualTo(new Rectangle(20, 40, 20, 50)));
+    surface.Undo();
+    Assert.That(surface.History.Text, Is.EqualTo(before));
+  }
+
+  [Test]
+  public void Mirrored_layout_aligns_visible_left_edges_and_preserves_logical_coordinates() {
+    var surface = Selected("button1", "label1");
+    surface.Scene.Root.RightToLeft = RightToLeft.Yes;
+    Assert.That(surface.Align(DesignAlignment.Lefts), Is.True);
+    Assert.That(Bounds(surface, "label1").Right, Is.EqualTo(Bounds(surface, "button1").Right));
+  }
+
+  [Test]
+  public void A_full_turn_restores_each_rectangle() {
+    var surface = Selected("panel1", "button1", "label1");
+    var before = surface.Selection.Names.Select(name => Bounds(surface, name)).ToArray();
+    for (var i = 0; i < 4; ++i)
+      Assert.That(surface.Transform(LayoutTransform.RotateClockwise), Is.True);
+    Assert.That(surface.Selection.Names.Select(name => Bounds(surface, name)), Is.EqualTo(before));
+  }
+
+  [Test]
+  public void Docked_controls_and_controls_in_other_containers_are_not_arranged() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Docked);
+    surface.Selection.Set(["top", "fill", "ok"]);
+    Assert.That(surface.Align(DesignAlignment.Lefts, AlignmentTarget.Parent), Is.False);
+    Assert.That(surface.Transform(LayoutTransform.FlipHorizontal), Is.False);
+    Assert.That(surface.History.CanUndo, Is.False);
+  }
+
   [TestCase(DesignAlignment.Lefts, 20, 100)]
   [TestCase(DesignAlignment.Centers, 32, 100)]
   [TestCase(DesignAlignment.Rights, 45, 100)]

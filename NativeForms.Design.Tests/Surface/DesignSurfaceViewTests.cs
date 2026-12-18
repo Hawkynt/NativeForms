@@ -47,6 +47,8 @@ internal sealed class DesignSurfaceViewTests {
     Assert.Multiple(() => {
       Assert.That(adorners.Count(a => a.Kind == AdornerKind.PrimaryGrip), Is.EqualTo(8));
       Assert.That(adorners.Count(a => a.Kind == AdornerKind.SecondaryGrip), Is.EqualTo(8));
+      var frames = adorners.Where(a => a.Kind == AdornerKind.Frame).Select(a => Math.Min(a.Bounds.Width, a.Bounds.Height));
+      Assert.That(frames, Is.EqualTo(new[] { 2, 2, 2, 2, 1, 1, 1, 1 }));
     });
   }
 

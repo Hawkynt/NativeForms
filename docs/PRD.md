@@ -2319,6 +2319,11 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Replay tab pages, split panels, table cells, spans and styles, lists, strip menus and grid columns
       from designer code (#238). Keep child relationships and remove collection entries on deletion.
 - [x] Selection with primary and secondary, Ctrl toggles, Shift adds, the form only alone; rubber band.
+- [x] Choose primary, selection bounds or padded parent for alignment. Distribute centres or
+      gaps on either axis and flip or rotate layout rectangles in one undo step. Distinguish the
+      primary frame during multi-selection (#403, GTK verified).
+- [ ] Direct spacing handles and exact distances, anchor preview, sibling constraints and
+      interactive docking previews (#403).
 - [x] Move by drag (one undo step, live preview), by arrows (1 px; Ctrl: next grid line; a run is one
       undo step); docked controls do not move; a selected container's children move with it; the
       container glyph drags a container.

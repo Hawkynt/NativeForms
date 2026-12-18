@@ -192,6 +192,24 @@ internal sealed class DesignerShellTests {
   }
 
   [Test]
+  public void The_alignment_target_changes_what_one_control_can_do() {
+    using var scratch = new ScratchFolder();
+    var window = Window();
+    window.Open(scratch.MainForm());
+    window.Surface!.Selection.Set("okButton");
+    Assert.That(window.Commands["align.tops"].Enabled, Is.False);
+    window.Commands["target.parent"].Execute();
+    Assert.That(window.Commands["align.tops"].Enabled, Is.True);
+    window.Commands["align.tops"].Execute();
+    Assert.That(window.Surface.Scene.Find("okButton")!.Top, Is.Zero);
+    window.Commands["edit.undo"].Execute();
+    Assert.That(window.Surface.Scene.Find("okButton")!.Top, Is.EqualTo(12));
+    window.Commands["target.selection"].Execute();
+    Assert.That(window.Commands["align.tops"].Enabled, Is.False);
+    Assert.That(window.Commands["gaps.horizontal"].Enabled, Is.False);
+  }
+
+  [Test]
   public void Given_Two_selected_controls_Then_the_align_and_size_commands_work_on_them() {
     using var scratch = new ScratchFolder();
     var window = Window();

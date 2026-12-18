@@ -85,7 +85,7 @@ show it with the same text, icon, state and shortcut, and its tooltip names the 
 
 | Tab | Groups |
 |---|---|
-| Home | Edit (Undo, Redo, Delete), Align (lefts, centers, rights, tops, middles, bottoms on the primary selection), Size (same width, height, size) |
+| Home | Undo, Redo, Delete, alignment and its reference, equal sizing, distribution, horizontal and vertical flips, and 90° layout rotation |
 | Insert | The toolbox's categories, a button per control; a category of more than 15 controls splits into alphabetical groups (`Controls A–D`), which fold into drop-down buttons when the window is too narrow for them |
 | Layout | Snap (snap lines, snap to grid, none), Snap to (baselines, spacing, grid size), Tab order (automatic, after selection, set by clicking), Dock (none, top, bottom, left, right, fill) |
 | Code | View (Code F7, Design Shift+F7), Files (the designer file, reopen closed Ctrl+Shift+T), the selected component's default event handler |
@@ -706,6 +706,22 @@ The parts, all testable without a display:
 
 The scene is rebuilt from the document after every change. While a drag is in progress, only the live
 controls move. The document is written once, on release.
+
+### Align and distribute
+
+On **Home**, choose **Align to** before clicking an edge or centre. **Primary** keeps the
+control with the thicker frame fixed. **Selection** uses the group's bounding box. **Parent**
+uses the container's display area inside its padding, even for one selected control.
+For example, select a button, choose **Parent**, then **Centers** to centre it horizontally.
+
+Select at least three controls for **Distribute**. Horizontal and Vertical space the centres
+evenly. Use the gap commands when controls have different sizes and the clear space between
+them should match. Both operations keep the first and last controls in place.
+
+**Flip** mirrors the layout within its current bounds. **Rotate 90°** rotates control rectangles
+clockwise, swaps width and height and keeps the group's top left corner fixed. Text stays upright.
+These commands act on movable siblings in the primary control's container. Docking and flow or
+table layout keep control of the positions they manage. Each arrangement takes one undo step.
 
 ### Mouse and keyboard
 

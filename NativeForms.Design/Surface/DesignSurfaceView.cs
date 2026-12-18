@@ -321,8 +321,8 @@ public sealed class DesignSurfaceView : Panel {
         continue;
 
       var bounds = scene.BoundsOf(name);
-      this.Frame(ref used, AdornerKind.Frame, bounds);
       var primary = name == surface.Selection.Primary;
+      this.Frame(ref used, AdornerKind.Frame, bounds, primary && surface.Selection.Count > 1 ? 2 : 1);
       foreach (var grip in surface.GripsOf(name))
         this.Place(ref used, !grip.Enabled ? AdornerKind.DisabledGrip : primary ? AdornerKind.PrimaryGrip : AdornerKind.SecondaryGrip, grip.Bounds);
     }
@@ -400,13 +400,13 @@ public sealed class DesignSurfaceView : Panel {
     this.PlaceView(ref used, kind, vertical ? new(at.X, 0, 1, Math.Max(1, this.Height)) : new(0, at.Y, Math.Max(1, this.Width), 1));
   }
 
-  /// <summary>A rectangle outline as four one-pixel strips just outside it.</summary>
-  private void Frame(ref int used, AdornerKind kind, Rectangle surface) {
+  /// <summary>Four strips outside the rectangle, with a heavier primary frame in a group.</summary>
+  private void Frame(ref int used, AdornerKind kind, Rectangle surface, int thickness = 1) {
     var r = this.SurfaceToView(surface);
-    this.PlaceView(ref used, kind, new(r.Left - 1, r.Top - 1, r.Width + 2, 1));
-    this.PlaceView(ref used, kind, new(r.Left - 1, r.Bottom, r.Width + 2, 1));
-    this.PlaceView(ref used, kind, new(r.Left - 1, r.Top, 1, r.Height));
-    this.PlaceView(ref used, kind, new(r.Right, r.Top, 1, r.Height));
+    this.PlaceView(ref used, kind, new(r.Left - thickness, r.Top - thickness, r.Width + 2 * thickness, thickness));
+    this.PlaceView(ref used, kind, new(r.Left - thickness, r.Bottom, r.Width + 2 * thickness, thickness));
+    this.PlaceView(ref used, kind, new(r.Left - thickness, r.Top, thickness, r.Height));
+    this.PlaceView(ref used, kind, new(r.Right, r.Top, thickness, r.Height));
   }
 
   private void Place(ref int used, AdornerKind kind, Rectangle surfaceBounds) {

@@ -5,7 +5,7 @@ using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms.Design;
 
-/// <summary>Which edge or centre line <see cref="DesignSurface.Align"/> lines the selection up on.</summary>
+/// <summary>Which edge or centre line <see cref="DesignSurface.Align(DesignAlignment)"/> lines the selection up on.</summary>
 public enum DesignAlignment {
   /// <summary>The left edges.</summary>
   Lefts,
@@ -55,7 +55,7 @@ public enum DesignLayoutMode {
 /// surface.Undo();                                                         // and back
 /// </code>
 /// </example>
-public sealed class DesignSurface {
+public sealed partial class DesignSurface {
   /// <summary>How far, in pixels, the pointer must travel with the button down before a press becomes a drag.</summary>
   public const int DragThreshold = 3;
 
@@ -644,38 +644,16 @@ public sealed class DesignSurface {
   /// movable ones in the primary's container move, as in Windows Forms.
   /// </summary>
   /// <returns>Whether anything moved.</returns>
-  public bool Align(DesignAlignment alignment) {
-    if (this.ArrangeTargets() is not { } targets)
-      return false;
-
-    var (primary, others) = targets;
-    List<(string Name, Point Location)> moves = [];
-    foreach (var (name, b) in others) {
-      var location = alignment switch {
-        DesignAlignment.Lefts => new Point(primary.Left, b.Y),
-        DesignAlignment.Centers => new Point(primary.Left + ((primary.Width - b.Width) / 2), b.Y),
-        DesignAlignment.Rights => new Point(primary.Right - b.Width, b.Y),
-        DesignAlignment.Tops => new Point(b.X, primary.Top),
-        DesignAlignment.Middles => new Point(b.X, primary.Top + ((primary.Height - b.Height) / 2)),
-        DesignAlignment.Bottoms => new Point(b.X, primary.Bottom - b.Height),
-        _ => throw new ArgumentOutOfRangeException(nameof(alignment), alignment, null),
-      };
-      if (location != b.Location)
-        moves.Add((name, location));
-    }
-
-    return moves.Count > 0 && this.Run("component.move", Moves(moves)) is { Changed: true };
-  }
+  public bool Align(DesignAlignment alignment) => this.Align(alignment, AlignmentTarget.Primary);
 
   /// <summary>Gives the selected controls in the primary one's container its width, height or both, as one undo step.</summary>
   /// <returns>Whether anything was resized.</returns>
   public bool MakeSameSize(bool width, bool height) {
-    if ((!width && !height) || this.ArrangeTargets() is not { } targets)
+    if ((!width && !height) || this.PrimaryControl is not { } primary)
       return false;
 
-    var (primary, others) = targets;
     var changes = new JsonArray();
-    foreach (var (name, b) in others) {
+    foreach (var (name, b) in this.ArrangeTargets(includePrimary: false)) {
       var size = new Size(width ? primary.Width : b.Width, height ? primary.Height : b.Height);
       if (size != b.Size)
         changes.Add(new JsonObject { ["component"] = name, ["width"] = size.Width, ["height"] = size.Height });
@@ -701,20 +679,6 @@ public sealed class DesignSurface {
       ["property"] = property,
       ["value"] = value,
     }) is { Changed: true };
-  }
-
-  /// <summary>The primary selected control's bounds and the other movable selected controls in its container, or <see langword="null"/> when there are none.</summary>
-  private (Rectangle Primary, List<(string Name, Rectangle Bounds)> Others)? ArrangeTargets() {
-    if (this.Selection.Primary is not { } primaryName || primaryName == DesignDocument.RootName || this.Scene.Find(primaryName) is not { } primary)
-      return null;
-
-    var parent = this.Scene.ParentOf(primaryName);
-    List<(string, Rectangle)> others = [];
-    foreach (var name in this.Selection.Names)
-      if (name != primaryName && this.IsMovable(name) && this.Scene.ParentOf(name) == parent && this.Scene.Find(name) is { } control)
-        others.Add((name, control.Bounds));
-
-    return others.Count == 0 ? null : (primary.Bounds, others);
   }
 
   /// <summary>Removes the selected components (never the form) with their children, as one undo step.</summary>
