@@ -38,6 +38,7 @@ internal sealed partial class DesignerWindow {
   private readonly RecentItems _recent = new() { MaxCount = RecentCount };
   private readonly Dictionary<string, ShellCommand> _commands = new(StringComparer.Ordinal);
   private DesignLayoutMode _layoutMode = DesignLayoutMode.SnapLines;
+  private AlignmentTarget _alignmentTarget = AlignmentTarget.Primary;
   private readonly ToolStripDropDownButton _zoomButton = new("100%") { ToolTipText = "Zoom (Ctrl+wheel)" };
   private readonly ToolStripStatusLabel _pointerInfo = new();
   private bool _snapBaselines = true;
@@ -119,7 +120,7 @@ internal sealed partial class DesignerWindow {
   private void BuildCommands() {
     var hasDocument = () => this.Session is not null;
     var hasControls = () => this.Surface is { } s && s.Selection.Names.Any(n => n != DesignDocument.RootName);
-    var hasSeveral = () => this.Surface is { } s && s.Selection.Count > 1 && s.Selection.Primary != DesignDocument.RootName;
+    var hasSeveral = () => this.Surface?.CanAlign(AlignmentTarget.Primary) == true;
 
     this.Add("file.new", new("&New", "New", () => this.NewForm()) { ShortcutKeys = Keys.Control | Keys.N, Description = "New form" });
     this.Add("file.open", new("&Open", "Open", () => this.OpenWithPrompt()) { ShortcutKeys = Keys.Control | Keys.O, Description = "Open a form" });
@@ -142,6 +143,12 @@ internal sealed partial class DesignerWindow {
     });
     this.Add("edit.delete", new("&Delete", "Delete", () => this.Surface?.DeleteSelection()) { ShortcutText = "Del", CanExecute = hasDocument });
 
+    foreach (var target in (ReadOnlySpan<AlignmentTarget>)[AlignmentTarget.Primary, AlignmentTarget.Selection, AlignmentTarget.Parent])
+      this.Add("target." + target.ToString().ToLowerInvariant(), new(target.ToString(), target == AlignmentTarget.Parent ? "Panel" : "Layout", () => {
+        _alignmentTarget = target;
+        this.UpdateState();
+      }) { IsChecked = () => _alignmentTarget == target, Description = $"Align relative to the {target.ToString().ToLowerInvariant()}" });
+
     foreach (var (id, text, icon, alignment) in (ReadOnlySpan<(string, string, string, DesignAlignment)>)[
         ("align.lefts", "&Lefts", "AlignLeft", DesignAlignment.Lefts),
         ("align.centers", "&Centers", "AlignCenter", DesignAlignment.Centers),
@@ -149,7 +156,27 @@ internal sealed partial class DesignerWindow {
         ("align.tops", "&Tops", "AlignTop", DesignAlignment.Tops),
         ("align.middles", "&Middles", "AlignMiddle", DesignAlignment.Middles),
         ("align.bottoms", "&Bottoms", "AlignBottom", DesignAlignment.Bottoms)])
-      this.Add(id, new(text, icon, () => this.Arrange(s => s.Align(alignment))) { CanExecute = hasSeveral, Description = $"Align {ShellCommand.StripMnemonic(text).ToLowerInvariant()} to the primary selection" });
+      this.Add(id, new(text, icon, () => this.Arrange(s => s.Align(alignment, _alignmentTarget))) {
+        CanExecute = () => this.Surface?.CanAlign(_alignmentTarget) == true,
+        Description = $"Align {ShellCommand.StripMnemonic(text).ToLowerInvariant()} to the chosen reference",
+      });
+
+    foreach (var horizontal in (ReadOnlySpan<bool>)[true, false]) {
+      var axis = horizontal ? "horizontal" : "vertical";
+      var icon = horizontal ? "AlignCenter" : "AlignMiddle";
+      this.Add("distribute." + axis, new(horizontal ? "Horizontal" : "Vertical", icon, () => this.Arrange(s => s.Distribute(horizontal, false))) {
+        CanExecute = () => this.Surface?.ArrangementCount >= 3, Description = $"Distribute centers along the {axis} axis",
+      });
+      this.Add("gaps." + axis, new(horizontal ? "Horizontal gaps" : "Vertical gaps", "Measure", () => this.Arrange(s => s.Distribute(horizontal, true))) {
+        CanExecute = () => this.Surface?.ArrangementCount >= 3, Description = $"Make {axis} gaps equal",
+      });
+    }
+
+    this.Add("flip.horizontal", new("Flip horizontal", "AlignCenter", () => this.Arrange(s => s.Transform(LayoutTransform.FlipHorizontal))) { CanExecute = () => this.Surface?.ArrangementCount >= 2 });
+    this.Add("flip.vertical", new("Flip vertical", "AlignMiddle", () => this.Arrange(s => s.Transform(LayoutTransform.FlipVertical))) { CanExecute = () => this.Surface?.ArrangementCount >= 2 });
+    this.Add("rotate.clockwise", new("Rotate 90°", "Redo", () => this.Arrange(s => s.Transform(LayoutTransform.RotateClockwise))) {
+      CanExecute = () => this.Surface?.ArrangementCount >= 1, Description = "Rotate layout clockwise and swap widths and heights. Text stays upright.",
+    });
 
     this.Add("size.width", new("Same &width", "SameSize", () => this.Arrange(s => s.MakeSameSize(true, false))) { CanExecute = hasSeveral });
     this.Add("size.height", new("Same &height", "SameSize", () => this.Arrange(s => s.MakeSameSize(false, true))) { CanExecute = hasSeveral });
@@ -446,8 +473,11 @@ internal sealed partial class DesignerWindow {
     var home = new RibbonTab("Home");
     home.Groups.AddRange(
         this.Group("Edit", RibbonItemSize.Large, "edit.undo", "edit.redo", "edit.delete"),
+        this.Group("Align to", RibbonItemSize.Small, "target.primary", "target.selection", "target.parent"),
         this.Group("Align", RibbonItemSize.Small, "align.lefts", "align.centers", "align.rights", "align.tops", "align.middles", "align.bottoms"),
-        this.Group("Size", RibbonItemSize.Small, "size.width", "size.height", "size.both"));
+        this.Group("Size", RibbonItemSize.Small, "size.width", "size.height", "size.both"),
+        this.Group("Distribute", RibbonItemSize.Small, "distribute.horizontal", "distribute.vertical", "gaps.horizontal", "gaps.vertical"),
+        this.Group("Transform", RibbonItemSize.Small, "flip.horizontal", "flip.vertical", "rotate.clockwise"));
 
     var layout = new RibbonTab("Layout");
     layout.Groups.AddRange(
