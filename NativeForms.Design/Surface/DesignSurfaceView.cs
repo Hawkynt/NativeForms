@@ -24,6 +24,9 @@ namespace Hawkynt.NativeForms.Design;
 /// </para>
 /// </remarks>
 public sealed class DesignSurfaceView : Panel {
+  /// <summary>Keeps keyboard focus on the stable host when an edit replaces the preview controls.</summary>
+  protected override bool Focusable => true;
+
   /// <summary>The margin around the form, room for the grips and the container glyph.</summary>
   public static readonly Point FormOffset = new(24, 24);
 
@@ -453,10 +456,14 @@ public sealed class DesignSurfaceView : Panel {
     };
     control.MouseMove += (_, e) => {
       var point = this.ToSurface(control, e);
-      this.Surface.MouseMove(point);
+      this.Surface.MouseMove(point, e.Modifiers);
       this.PointerMoved?.Invoke(this, point);
     };
-    control.MouseUp += (_, e) => this.Surface.MouseUp(this.ToSurface(control, e));
+    control.MouseUp += (_, e) => this.Surface.MouseUp(this.ToSurface(control, e), e.Modifiers);
+    control.PreviewKeyDown += (_, e) => {
+      if (e.KeyCode == Keys.Tab && (e.Modifiers & (Keys.Control | Keys.Alt)) == 0 && this.Surface.Scene.Root.Controls.Count > 0)
+        e.IsInputKey = true;
+    };
     control.MouseWheel += (_, e) => this.Wheel(this.ToView(control, e), e.Delta, e.Modifiers);
     control.KeyDown += (_, e) => e.Handled = this.Surface.KeyDown(e.KeyCode, e.Modifiers);
     control.DoubleClick += (_, _) => this.PerformComponentDoubleClick();

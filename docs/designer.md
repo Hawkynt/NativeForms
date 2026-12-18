@@ -730,11 +730,15 @@ table layout keep control of the positions they manage. Each arrangement takes o
 | Click | Selects the control under the pointer. On the form's empty area, selects the form. |
 | Shift+click / Ctrl+click | Adds to the selection (as primary) / toggles a control in or out of it. |
 | Drag a control | Moves the selection, one undo step. Docked controls stay. The children of a selected container move with it. The drag starts after 3 px. |
+| Shift+drag / Ctrl+drag | Restrict movement to the dominant axis / bypass snapping for this drag. Combine both to move freely on one axis. |
 | Drag the container glyph | Moves a selected container (the square above its top-left corner). |
 | Drag a grip | Resizes. Disabled grips (hollow) would fight the dock: none for `Fill`, only the free edge for an edge dock. The form has its right, bottom and corner grips, and writes `ClientSize` (or `Size` when the file uses only that). |
+| Shift+resize / Ctrl+resize | Preserve the aspect ratio / resize around the centre of an undocked control. Combine both for proportional scaling around the centre. |
 | Drag on the form's empty area | Rubber band: selects the form's controls it touches. |
 | Arrows / Ctrl+arrows | Move by 1 px / to the next grid line. A run of presses is one undo step. |
-| Shift+arrows / Ctrl+Shift+arrows | Resize at the right or bottom edge, by 1 px / to the next grid line. |
+| Shift+arrows | Move by a full grid cell, keeping the offset from the grid. For the form or an entirely docked selection this still resizes by 1 px. |
+| Alt+arrows / Ctrl+Shift+arrows | Resize at the right or bottom edge, by 1 px / to the next grid line. |
+| Tab / Shift+Tab | Cycle through controls on the surface in tab index order, forward or backward. Ctrl+Tab stays available to the host. |
 | Delete | Removes the selection and its children. |
 | Escape | Cancels a drag in progress, otherwise selects the container of the primary selection. |
 | Ctrl+Z / Ctrl+Y, Ctrl+Shift+Z | Undo / redo. |
@@ -1110,7 +1114,7 @@ The built-in commands:
 | `component.add` | Adds a catalogued type: a control into a container (`parent`, default the form) at `x`, `y` with its own size, or `width`/`height`; a non-visual one to the tray. Unique name unless `name` is given; the new component is selected. Result: `name`. | toolbox drop and double-click |
 | `component.remove` | Removes `components` (never the form) with their children. | Delete |
 | `component.move` | Sets `Location` of each `moves[]` entry, as one step. | drag, arrow keys |
-| `component.resize` | Sets location (`x`, `y`) and/or size (`width`, `height`) per `changes[]` entry; the form takes `ClientSize` (or `Size`). | grips, Shift+arrows |
+| `component.resize` | Sets location (`x`, `y`) and/or size (`width`, `height`) per `changes[]` entry; the form takes `ClientSize` (or `Size`). | grips, Alt+arrows |
 | `component.reparent` | Moves a control into another container, not into itself or a descendant. | outline drag |
 | `component.rename` | Renames a component in both files (semantically with `Renamer` set). | `(Name)` row |
 | `property.set` | Sets `property` of `component` (or `components`) from its text as typed in the grid; a default value removes the assignment. | property grid |

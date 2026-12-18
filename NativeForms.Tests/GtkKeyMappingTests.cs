@@ -15,6 +15,19 @@ internal sealed class GtkKeyMappingTests {
   private const uint _GdkKeyF1 = 0xffbe;
 
   [Test]
+  public void Shift_tab_arrives_as_iso_left_tab_and_keeps_its_tab_key()
+    => Assert.That(GtkCanvasPeer.ToKey(0xfe20), Is.EqualTo(Keys.Tab));
+
+  [Test]
+  public void Motion_preserves_the_modifier_bits_while_a_mouse_button_is_down() {
+    var motion = new GdkEventMotion { X = 30, Y = 40, State = 0x100 | 1 | 4 | 8 };
+    var args = GtkCanvasPeer.MotionArgs(in motion);
+    Assert.That(args.Modifiers, Is.EqualTo(KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Alt));
+    Assert.That(args.X, Is.EqualTo(30));
+    Assert.That(args.Y, Is.EqualTo(40));
+  }
+
+  [Test]
   public void Every_function_key_maps_to_its_counterpart() {
     for (var offset = 0; offset < 12; ++offset)
       Assert.That(

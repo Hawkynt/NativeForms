@@ -142,6 +142,32 @@ public static class DesignGeometry {
     return Rectangle.FromLTRB(left, top, right, bottom);
   }
 
+  /// <summary>Resize around the centre with Ctrl or preserve the aspect ratio with Shift.</summary>
+  internal static Rectangle ConstrainedResize(Rectangle start, SnapEdges edges, int dx, int dy, KeyModifiers modifiers) {
+    var centered = (modifiers & KeyModifiers.Control) != 0;
+    var left = (edges & SnapEdges.Left) != 0;
+    var top = (edges & SnapEdges.Top) != 0;
+    var horizontal = left || (edges & SnapEdges.Right) != 0;
+    var vertical = top || (edges & SnapEdges.Bottom) != 0;
+    var factor = centered ? 2 : 1;
+    var dw = horizontal ? (left ? -dx : dx) * factor : 0;
+    var dh = vertical ? (top ? -dy : dy) * factor : 0;
+    var width = Math.Max(1, start.Width + dw);
+    var height = Math.Max(1, start.Height + dh);
+    if ((modifiers & KeyModifiers.Shift) != 0 && start.Width > 0 && start.Height > 0) {
+      // The larger proportional change drives both dimensions, even at a corner grip.
+      var ratio = (double)start.Width / start.Height;
+      if (!vertical || (horizontal && Math.Abs(dw) >= Math.Abs(dh) * ratio))
+        height = Math.Max(1, (int)Math.Round(width / ratio));
+      else
+        width = Math.Max(1, (int)Math.Round(height * ratio));
+    }
+
+    var x = centered || !horizontal ? start.X + (start.Width - width) / 2 : left ? start.Right - width : start.Left;
+    var y = centered || !vertical ? start.Y + (start.Height - height) / 2 : top ? start.Bottom - height : start.Top;
+    return new(x, y, width, height);
+  }
+
   /// <summary>The next grid line from <paramref name="value"/> in a direction: a value off the grid goes to the
   /// grid line on that side, one on the grid goes a whole cell.</summary>
   /// <param name="value">The coordinate.</param>

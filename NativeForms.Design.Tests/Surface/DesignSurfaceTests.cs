@@ -385,11 +385,94 @@ internal sealed class DesignSurfaceTests {
   }
 
   [Test]
-  public void Given_ShiftArrows_When_Pressed_Then_TheSizeChanges() {
+  public void Shift_arrows_move_by_a_whole_grid_cell_without_changing_the_offset() {
     var surface = SurfaceSamples.Surface(SurfaceSamples.Editor);
-    surface.Selection.Set("button1");
+    surface.GridSize = new(12, 9);
+    surface.Selection.Set(["button1", "label1"]);
     surface.KeyDown(Keys.Right, KeyModifiers.Shift);
     surface.KeyDown(Keys.Up, KeyModifiers.Shift);
+    Assert.That(surface.Scene.Find("button1")!.Bounds, Is.EqualTo(new Rectangle(32, 11, 75, 23)));
+    Assert.That(surface.Scene.Find("label1")!.Bounds, Is.EqualTo(new Rectangle(52, 91, 50, 20)));
+    surface.Undo();
+    Assert.That(surface.History.Text, Is.EqualTo(SurfaceSamples.Editor));
+  }
+
+  [Test]
+  public void Tab_and_shift_tab_cycle_by_tab_index_and_leave_ctrl_tab_to_the_host() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor);
+    surface.Scene.Find("panel1")!.TabIndex = 5;
+    Assert.That(surface.KeyDown(Keys.Tab, KeyModifiers.None), Is.True);
+    Assert.That(surface.Selection.Primary, Is.EqualTo("button1"));
+    surface.KeyDown(Keys.Tab, KeyModifiers.Shift);
+    Assert.That(surface.Selection.Primary, Is.EqualTo("panel1"));
+    surface.KeyDown(Keys.Tab, KeyModifiers.None);
+    Assert.That(surface.Selection.Primary, Is.EqualTo("button1"));
+    Assert.That(surface.KeyDown(Keys.Tab, KeyModifiers.Control), Is.False);
+    Assert.That(surface.History.CanUndo, Is.False);
+  }
+
+  [TestCase(59, 40, 48, 20)]
+  [TestCase(37, 65, 20, 56)]
+  public void Shift_drag_locks_one_axis_even_when_the_other_is_off_grid(int x, int y, int left, int top) {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor);
+    surface.LayoutMode = DesignLayoutMode.SnapToGrid;
+    Drag(surface, new(30, 30), new(x, y), KeyModifiers.Shift);
+    Assert.That(surface.Scene.Find("button1")!.Location, Is.EqualTo(new Point(left, top)));
+  }
+
+  [Test]
+  public void Shift_drag_on_an_unselected_control_does_not_move_the_previous_selection() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor);
+    surface.Selection.Set("panel1");
+    surface.LayoutMode = DesignLayoutMode.None;
+    Drag(surface, new(30, 30), new(48, 34), KeyModifiers.Shift);
+    Assert.That(surface.Selection.Names, Is.EqualTo(new[] { "button1" }));
+    Assert.That(surface.Scene.Find("button1")!.Location, Is.EqualTo(new Point(38, 20)));
+    Assert.That(surface.Scene.Find("panel1")!.Location, Is.EqualTo(new Point(200, 20)));
+  }
+
+  [Test]
+  public void Control_drag_of_a_selected_group_bypasses_the_grid_without_deselecting() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor);
+    surface.LayoutMode = DesignLayoutMode.SnapToGrid;
+    surface.Selection.Set(["button1", "label1"]);
+    Drag(surface, new(30, 30), new(41, 39), KeyModifiers.Control);
+    Assert.That(surface.Scene.Find("button1")!.Location, Is.EqualTo(new Point(31, 29)));
+    Assert.That(surface.Scene.Find("label1")!.Location, Is.EqualTo(new Point(51, 109)));
+    Assert.That(surface.Selection.Count, Is.EqualTo(2));
+    Assert.That(surface.LayoutMode, Is.EqualTo(DesignLayoutMode.SnapToGrid));
+  }
+
+  [Test]
+  public void Pressing_or_releasing_control_during_a_move_recalculates_from_the_original_bounds() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor);
+    surface.LayoutMode = DesignLayoutMode.SnapToGrid;
+    surface.MouseDown(new(30, 30), MouseButtons.Left, KeyModifiers.None);
+    surface.MouseMove(new(41, 39), KeyModifiers.Control);
+    Assert.That(surface.Scene.Find("button1")!.Location, Is.EqualTo(new Point(31, 29)));
+    surface.MouseUp(new(41, 39), KeyModifiers.None);
+    Assert.That(surface.Scene.Find("button1")!.Location, Is.EqualTo(new Point(32, 32)));
+  }
+
+  [TestCase(KeyModifiers.Control, 10, 5, 10, 15, 120, 60)]
+  [TestCase(KeyModifiers.Shift, 20, 3, 20, 20, 120, 60)]
+  [TestCase(KeyModifiers.Shift | KeyModifiers.Control, -5, -10, 40, 30, 60, 30)]
+  public void Modified_corner_resize_respects_the_centre_and_ratio(KeyModifiers modifiers, int dx, int dy, int x, int y, int w, int h) {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor.Replace("75, 23", "100, 50"));
+    surface.Selection.Set("button1");
+    var before = surface.History.Text;
+    Drag(surface, new(120, 70), new(120 + dx, 70 + dy), modifiers);
+    Assert.That(surface.Scene.Find("button1")!.Bounds, Is.EqualTo(new Rectangle(x, y, w, h)));
+    surface.Undo();
+    Assert.That(surface.History.Text, Is.EqualTo(before));
+  }
+
+  [Test]
+  public void Given_AltArrows_When_Pressed_Then_TheSizeChanges() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor);
+    surface.Selection.Set("button1");
+    surface.KeyDown(Keys.Right, KeyModifiers.Alt);
+    surface.KeyDown(Keys.Up, KeyModifiers.Alt);
     Assert.That(Property(surface, "button1", "Size"), Is.EqualTo(DesignValue.Size(76, 22)));
 
     surface.KeyDown(Keys.Right, KeyModifiers.Shift | KeyModifiers.Control);   // right edge 96 → 104
@@ -397,10 +480,10 @@ internal sealed class DesignSurfaceTests {
   }
 
   [Test]
-  public void Given_OnePixelWide_When_ShrunkByShiftArrow_Then_ItStaysOnePixel() {
+  public void Given_OnePixelWide_When_ShrunkByAltArrow_Then_ItStaysOnePixel() {
     var surface = SurfaceSamples.Surface(SurfaceSamples.Editor.Replace("new Size(75, 23)", "new Size(1, 23)"));
     surface.Selection.Set("button1");
-    Assert.That(surface.KeyDown(Keys.Left, KeyModifiers.Shift), Is.False);
+    Assert.That(surface.KeyDown(Keys.Left, KeyModifiers.Alt), Is.False);
   }
 
   [Test]

@@ -2327,8 +2327,11 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Move by drag (one undo step, live preview), by arrows (1 px; Ctrl: next grid line; a run is one
       undo step); docked controls do not move; a selected container's children move with it; the
       container glyph drags a container.
-- [x] Resize by the 8 grips and Shift+arrows; grips that would fight the dock are disabled; the form
+- [x] Resize by the 8 grips and Alt+arrows; grips that would fight the dock are disabled; the form
       resizes at its right and bottom (`ClientSize`, or `Size` when the file uses that).
+- [x] Shift+arrows move a full grid cell. Shift locks a move to one axis or preserves the resize
+      ratio. Ctrl bypasses move snapping or resizes about the centre. Tab and Shift+Tab cycle
+      the surface selection (#403).
 - [x] Snap lines to sibling and container edges within 4 px, with the lines reported; optional
       snap-to-grid mode.
 - [x] Toolbox drop: unique `button1`, `button2`… names, into the form, a panel (tab page, flow/table

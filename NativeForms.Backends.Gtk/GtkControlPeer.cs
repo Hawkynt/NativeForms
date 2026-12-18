@@ -731,8 +731,8 @@ internal abstract class GtkControlPeer : IControlPeer {
 
   /// <summary>Raises <see cref="PointerMove"/>; used by peers that feed the channel from a mouse
   /// pipeline they already own rather than from a connection of their own.</summary>
-  private protected void RaisePointerMove(int x, int y)
-      => this.PointerMove?.Invoke(this, new MouseEventArgs(MouseButtons.None, x, y, 0));
+  private protected void RaisePointerMove(MouseEventArgs e)
+      => this.PointerMove?.Invoke(this, e);
 
   /// <summary>Raises <see cref="PointerLeave"/>; the counterpart of <see cref="RaisePointerMove"/>.</summary>
   private protected void RaisePointerLeave() => this.PointerLeave?.Invoke(this, EventArgs.Empty);
@@ -838,7 +838,7 @@ internal abstract class GtkControlPeer : IControlPeer {
 
     unsafe {
       ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
-      handler(peer, new MouseEventArgs(MouseButtons.None, (int)e.X, (int)e.Y, 0));
+      handler(peer, GtkCanvasPeer.MotionArgs(in e));
     }
 
     return 0;
