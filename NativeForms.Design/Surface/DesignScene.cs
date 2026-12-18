@@ -139,7 +139,7 @@ public sealed partial class DesignScene {
         if (!child.IsVisibleInParent)
           continue;
 
-        var bounds = child.Bounds;
+        var bounds = VisualBounds(child);
         bounds.Offset(origin);
         if (!bounds.Contains(point))
           continue;
@@ -157,10 +157,17 @@ public sealed partial class DesignScene {
     }
   }
 
+  // A native peer mirrors its bounds, while Control.Location stays logical. Reflection is its
+  // own inverse, so the same transform maps drag and resize results back to the source file.
+  internal static Rectangle Reflect(Control control, Rectangle bounds)
+    => control.Parent is { IsRightToLeft: true } parent ? parent.MirrorChildHorizontally(bounds) : bounds;
+
+  internal static Rectangle VisualBounds(Control control) => Reflect(control, control.Bounds);
+
   private Point OriginOf(Control control) {
     var origin = Point.Empty;
     for (var c = control; c is not null && !ReferenceEquals(c, this.Root); c = c.Parent)
-      origin.Offset(c.Location);
+      origin.Offset(VisualBounds(c).Location);
 
     return origin;
   }

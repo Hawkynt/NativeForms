@@ -195,6 +195,11 @@ public sealed class DesignInspector {
   /// </summary>
   /// <returns>Whether the text was <c>True</c> or <c>False</c>; otherwise <see cref="LastError"/> says why not.</returns>
   public bool SetLocalizable(string text) {
+    if (this.History.ValidateCultureEdit is not null) {
+      this.LastError = "Switch to Default to change Localizable.";
+      return false;
+    }
+
     if (!bool.TryParse(text.Trim(), out var on)) {
       this.LastError = $"'{text}' is not True or False.";
       return false;

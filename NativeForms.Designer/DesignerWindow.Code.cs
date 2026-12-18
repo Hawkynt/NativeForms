@@ -96,6 +96,9 @@ internal sealed partial class DesignerWindow {
     if (this.Session is not { } session)
       return null;
 
+    if (this.Culture.Length != 0)
+      this.SelectCulture("");
+
     if (_codeDocuments.FirstOrDefault(d => d.Kind == kind) is not { } document) {
       var path = kind == CodeDocumentKind.CodeBehind ? session.Paths.CodeFile : session.Paths.DesignerFile;
       var text = kind == CodeDocumentKind.CodeBehind ? session.History.CodeBehind ?? string.Empty : session.History.Text;

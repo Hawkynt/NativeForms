@@ -15,6 +15,22 @@ internal sealed class DesignerSession {
   private Stamp _designerStamp;
   private Stamp _codeStamp;
   private DesignerCommands? _commands;
+  private ResourceTable? _resources;
+  private bool _resourcesDirty;
+  internal bool HasTranslationEdits => _resourcesDirty;
+
+  public ResourceTable FormResources {
+    get {
+      if (_resources is null) {
+        _resources = ResourceTable.Load(DesignLocalization.ResourcePathOf(this.Paths.DesignerFile));
+        _resources.Changed += (_, _) => {
+          _resourcesDirty = _resources.IsDirty;
+          this.StateChanged?.Invoke(this, EventArgs.Empty);
+        };
+      }
+      return _resources;
+    }
+  }
 
   private DesignerSession(DesignerPaths paths, DesignHistory history, TextFileEncoding encoding, TextFileEncoding codeEncoding, string? code) {
     this.Paths = paths;
@@ -34,6 +50,7 @@ internal sealed class DesignerSession {
   internal (string Designer, string? Code) SavedTexts => (_savedText, _savedCode);
 
   internal void AcceptRename(DesignerPaths paths, string designer, string? code) {
+    _resources = null;
     this.Paths = paths;
     _savedText = designer;
     _savedCode = code;
@@ -66,7 +83,7 @@ internal sealed class DesignerSession {
   public string DisplayName => Path.GetFileName(this.Paths.DesignerFile);
 
   /// <summary>Whether either file differs from what is on disk as far as the designer knows.</summary>
-  public bool IsDirty => !string.Equals(this.History.Text, _savedText, StringComparison.Ordinal)
+  public bool IsDirty => _resourcesDirty || !string.Equals(this.History.Text, _savedText, StringComparison.Ordinal)
     || !string.Equals(this.History.CodeBehind, _savedCode, StringComparison.Ordinal);
 
   /// <summary>Whether the <c>.Designer.cs</c> differs from what is on disk as far as the designer knows.</summary>
@@ -152,8 +169,9 @@ internal sealed class DesignerSession {
       return;
 
     try {
-      var localization = DesignLocalization.Open(this.History.Document, this.Paths.DesignerFile);
+      var localization = DesignLocalization.Over(this.History.Document, this.FormResources);
       localization.Synchronize();
+      this.FormResources.CheckBeforeSave();
       localization.Save();
     } catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException) {
       throw new DesignerException($"{Path.GetFileName(resources)} could not be updated: {e.Message}", e);
@@ -196,9 +214,21 @@ internal sealed class DesignerSession {
     var designer = CodeBehind.RenameType(this.History.Text, header, name, designerExtras: true);
     var code = this.History.CodeBehind is { } existing ? CodeBehind.RenameType(existing, header, name) : null;
 
+    var files = new Dictionary<string, byte[]> { [designerPath] = TextFile.Encode(designer, _encoding) };
     if (code is not null)
-      TextFile.Write(codePath, code, _codeEncoding);
-    TextFile.Write(designerPath, designer, _encoding);
+      files.Add(codePath, TextFile.Encode(code, _codeEncoding));
+    try {
+      if (this.History.Document.AppliesCultureResources || File.Exists(DesignLocalization.ResourcePathOf(this.Paths.DesignerFile))) {
+        var resources = this.FormResources;
+        var target = new ResxCultureSet(folder, name, null, new Dictionary<string, string>());
+        files.Add(target.PathOf(null), resources.Neutral.ToBytes());
+        foreach (var culture in resources.Cultures)
+          files.Add(target.PathOf(culture), resources.Document(culture)!.ToBytes());
+      }
+      TextFile.CreateCopies(files);
+    } catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException) {
+      throw new DesignerException($"Could not save a copy of the form. {error.Message}", error);
+    }
     return Open(new DesignerPaths(designerPath, codePath, this.Paths.Project));
   }
 

@@ -132,13 +132,13 @@ internal sealed partial class DesignerWindow {
     // would also fire inside the property grid's editors.
     this.Add("edit.undo", new("&Undo", "Undo", () => this.Surface?.Undo()) {
       ShortcutText = "Ctrl+Z",
-      CanExecute = () => this.Session is { History.CanUndo: true },
-      Remark = () => this.Session?.History.UndoDescription,
+      CanExecute = () => this.Surface is { History.CanUndo: true },
+      Remark = () => this.Surface?.History.UndoDescription,
     });
     this.Add("edit.redo", new("&Redo", "Redo", () => this.Surface?.Redo()) {
       ShortcutText = "Ctrl+Y",
-      CanExecute = () => this.Session is { History.CanRedo: true },
-      Remark = () => this.Session?.History.RedoDescription,
+      CanExecute = () => this.Surface is { History.CanRedo: true },
+      Remark = () => this.Surface?.History.RedoDescription,
     });
     this.Add("edit.delete", new("&Delete", "Delete", () => this.Surface?.DeleteSelection()) { ShortcutText = "Del", CanExecute = hasDocument });
 
@@ -232,6 +232,9 @@ internal sealed partial class DesignerWindow {
       CanExecute = () => this.SurfaceView is { } view && view.Zoom > DesignSurfaceView.MinZoom,
     });
     this.Add("view.zoom100", new("&100%", "ZoomFit", () => this.SetZoom(1)) { ShortcutKeys = Keys.Control | Keys.D0, CanExecute = hasView, Description = "Show the form at its real size" });
+    this.Add("view.culture", new("&Culture", "World", items => _cultureLists.Add(items)) {
+      CanExecute = () => _cultureMenu.Visible, Description = "Edit the form in a specific language",
+    });
     this.Add("view.zoom", new("&Zoom", "ZoomIn", this.FillZoomChoices) { CanExecute = hasView, Description = "Zoom from 25% to 400%" });
     this.Add("view.rulers", new("R&ulers", "Rulers", () => this.SetShowRulers(!this.Appearance.Settings.ShowRulers)) {
       IsChecked = () => this.Appearance.Settings.ShowRulers,
@@ -461,6 +464,7 @@ internal sealed partial class DesignerWindow {
 
     var view = new RibbonTab("View");
     view.Groups.AddRange(
+        this.Group("Language", RibbonItemSize.Large, "view.culture"),
         this.Group("Panes", RibbonItemSize.Small, "view.toolbox", "view.outline", "view.properties", "view.errors"),
         this.Group("Zoom", RibbonItemSize.Small, "view.zoomIn", "view.zoomOut", "view.zoom100", "view.zoom"),
         this.Group("Show", RibbonItemSize.Small, "view.rulers", "view.grid", "view.clearGuides"),
@@ -742,6 +746,7 @@ internal sealed partial class DesignerWindow {
     _previewBox.SelectedIndexChanged += (_, _) => this.OnPreviewBoxChanged();
     designHeader.Controls.Add(_previewBox);
     _documentPane.Controls.Add(designHeader);
+    _documentPane.Controls.Add(this.CultureBanner);
     _toolboxPane.Controls.Add(_toolboxHost);
     _outlinePane.Controls.Add(_outlineHost);
     _propertiesPane.Controls.Add(_inspectorHost);
@@ -762,6 +767,8 @@ internal sealed partial class DesignerWindow {
         e.Content.DockState = DockState.Hidden;
     };
     _dock.ActiveContentChanged += (_, _) => {
+      if (this.Culture.Length != 0 && _codeDocuments.Any(d => d.Pane == _dock.ActiveContent))
+        this.SelectCulture("", activateSurface: false);
       this.ShowDocumentInfo();
       this.UpdateErrorScope();
     };

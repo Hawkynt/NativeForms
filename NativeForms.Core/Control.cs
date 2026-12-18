@@ -2141,7 +2141,7 @@ public abstract class Control {
   }
 
   /// <summary>Reflects a child's peer rectangle across this container's client width.</summary>
-  private Rectangle MirrorChildHorizontally(Rectangle bounds) {
+  internal Rectangle MirrorChildHorizontally(Rectangle bounds) {
     var display = this.DisplayRectangle;
     return new Rectangle(display.Left + display.Right - bounds.Right, bounds.Y, bounds.Width, bounds.Height);
   }

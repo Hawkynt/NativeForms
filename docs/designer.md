@@ -1294,6 +1294,24 @@ accessor class, since that class would clash with the form; see the next section
 
 ### Localizable forms
 
+Choose **View → Culture** or use the language menu beside the zoom control. A yellow banner
+identifies the language being edited. The list comes from the resource files beside the form.
+For example, opening `MainForm.de-CH.resx` through the form's language menu shows Swiss German
+overrides, then any German translations, then the defaults. Editing the caption or size of a
+button changes only the Swiss German file. Use **Default** for code, wiring and structural changes.
+
+Undo and redo apply to the current editing session for that language. Switching languages keeps
+unsaved translations. Each new visit starts a fresh translation undo history. Opening code returns
+to the default form. **Save As** copies translations with the form. If a translation you edited
+has also changed on disk, save a copy or reload before continuing.
+
+For right-to-left languages such as Arabic the preview mirrors the scene while keeping the
+coordinates stored in the form. The **Errors** pane and surface show warning `NFD2320` for text
+that may be clipped in a button, check box, radio button or fixed-size label. The check estimates
+the space available for a caption. Review multiline labels and platform font differences visually.
+The editable surface uses the toolkit's themed controls for those four types to support mouse
+press and drag. This has no effect on the generated application's widget preferences.
+
 A form can show different property values per language: text, sizes and positions, fonts, reading
 order (#231). Set **Localizable** on the form (Design category in the inspector). The neutral values
 stay what they are, literals in `InitializeComponent`, so the code reads as before. Each language

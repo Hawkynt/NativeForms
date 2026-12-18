@@ -2620,6 +2620,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       against the form's members at compile time (NFG023, NFG024); neutral values recorded on the first
       call, so a switch at run time (`UICultureChanged`) restores them; the demo's About box is one, so the
       AOT publish covers it (#231).
+- [x] Edit existing form translations (#232) from the ribbon and status bar. Keep neutral code separate,
+      show inherited values and warn about clipped captions. Match RTL selection, dragging, zoom and
+      native preview positions on GTK. Save As carries the form's resource files with it.
+- [ ] Check the translated preview, selection and clipping badges on Windows and macOS (#232).
 - [ ] Localized images on forms (`Image`, `BackgroundImage`, `Icon` rows); they are reported as NFG024.
 - [x] Key rename as a refactoring (`ResourceKeyRefactoring`): every culture file, every accessor use and
       every lookup by name across the project (Roslyn), refused for an existing key, an accessor clash or

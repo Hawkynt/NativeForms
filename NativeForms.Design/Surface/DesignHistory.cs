@@ -72,6 +72,8 @@ public sealed class DesignHistory {
   /// <summary>Raised after a command, an undo or a redo changed the document.</summary>
   public event EventHandler? Changed;
 
+  internal Action<DesignDocument, string?>? ValidateCultureEdit { get; set; }
+
   /// <summary>
   /// Runs a command. A command that leaves the text unchanged records nothing; one that throws leaves the
   /// document as it was before it and rethrows.
@@ -191,6 +193,14 @@ public sealed class DesignHistory {
   private bool Commit(string description, string after, string? code, string? mergeKey, DesignDocument? replacement, Func<bool, bool>? write = null) {
     if (after == _text && code == _codeBehind)
       return false;
+
+    if (this.ValidateCultureEdit is { } validate)
+      try {
+        validate(replacement ?? this.Document, code);
+      } catch {
+        this.Document = this.Read(_text);
+        throw;
+      }
 
     if (write is not null && !write(true))
       return false;

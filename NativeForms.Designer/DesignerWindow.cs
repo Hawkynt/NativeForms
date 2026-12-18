@@ -72,6 +72,7 @@ internal sealed partial class DesignerWindow : Form {
     status.Items.Add(_selectionInfo);
     status.Items.Add(_findings);
     status.Items.Add(_documentInfo);
+    status.Items.Add(_cultureMenu);
     status.Items.Add(_zoomButton);
     this.FillZoomChoices(_zoomButton.DropDownItems);
 
@@ -484,15 +485,32 @@ internal sealed partial class DesignerWindow : Form {
     session.StateChanged += this.OnSessionStateChanged;
     var catalogNote = this.UseCatalogOf(session.Paths.Project);
 
+    this.InitializeCultures(session);
+    _defaultViews = this.CreateViews(session, session.History);
+    session.Commands = _defaultViews.SurfaceView.Surface.Commands;
+    this.BindViews(session, _defaultViews);
+    _documentPane.Title = session.DisplayName;
+    this.Remember(session.Paths.DesignerFile);
+    this.RebindCodeDocuments(session);
+    this.RefreshPreviewChoices();
+    this.RefreshVision();
+
+    _status.Text = (session.Paths.Project is { } project ? "Project: " + project : "No project found") + catalogNote;
+    this.ShowFindings();
+    this.UpdateState();
+  }
+
+  private sealed record FormViews(DesignSurfaceView SurfaceView, DesignRulerFrame Frame, DesignInspectorView Inspector, DesignOutlineView Outline);
+
+  private FormViews CreateViews(DesignerSession session, DesignHistory history) {
     var settings = this.Appearance.Settings;
-    var surface = new DesignSurface(session.History, this.Catalog) {
+    var surface = new DesignSurface(history, this.Catalog) {
       UserControls = _userControls,
       LayoutMode = _layoutMode,
       GridSize = new(settings.GridSize, settings.GridSize),
       SnapBaselines = _snapBaselines,
       SnapSpacing = _snapSpacing,
     };
-    session.Commands = surface.Commands;
     surface.Commands.CodeStyle = CodeStyle.ForFile(session.Paths.CodeFile);
     var inspector = new DesignInspector(surface);
     surface.Selection.Changed += (_, _) => this.UpdateState();
@@ -518,11 +536,18 @@ internal sealed partial class DesignerWindow : Form {
     surfaceView.ComponentDoubleClick += (_, _) => this.ShowHandler(inspector.CreateDefaultHandler(), inspector.LastError);
     inspectorView.HandlerActivated += (_, handler) => this.ShowHandler(handler, null);
 
+    return new(surfaceView, surfaceFrame, inspectorView, outlineView);
+  }
+
+  private void BindViews(DesignerSession session, FormViews views) {
+    var (surfaceView, surfaceFrame, inspectorView, outlineView) = views;
+    var surface = surfaceView.Surface;
+    var inspector = inspectorView.Inspector;
     Replace(_surfaceHost, surfaceFrame);
     Replace(_inspectorHost, inspectorView);
     Replace(_outlineHost, outlineView);
     this.Rules?.Dispose();
-    var rules = new DesignRuleEngine(surface.Commands, settings: DesignRuleSettings.Load(session.Paths.DesignerFile));
+    var rules = new DesignRuleEngine(surface.Commands, this.Culture.Length == 0 ? null : [.. DesignRuleEngine.Builtin, new TranslationOverflowRule(this.Culture)], settings: DesignRuleSettings.Load(session.Paths.DesignerFile));
     rules.FindingsChanged += (_, _) => this.ShowFindings();
     this.Rules = rules;
     this.Surface = surface;
@@ -531,15 +556,6 @@ internal sealed partial class DesignerWindow : Form {
     this.InspectorView = inspectorView;
     this.OutlineView = outlineView;
     _inspector = inspector;
-    _documentPane.Title = session.DisplayName;
-    this.Remember(session.Paths.DesignerFile);
-    this.RebindCodeDocuments(session);
-    this.RefreshPreviewChoices();
-    this.RefreshVision();
-
-    _status.Text = (session.Paths.Project is { } project ? "Project: " + project : "No project found") + catalogNote;
-    this.ShowFindings();
-    this.UpdateState();
   }
 
   /// <summary>Shows the rule findings: badges on the surface, the Errors pane, the count in the status bar and the Rules menu.</summary>
