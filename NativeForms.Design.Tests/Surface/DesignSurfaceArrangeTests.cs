@@ -15,6 +15,63 @@ internal sealed class DesignSurfaceArrangeTests {
   private static Rectangle Bounds(DesignSurface surface, string name) => surface.Scene.Find(name)!.Bounds;
 
   [Test]
+  public void Form_alignment_accounts_for_container_origin_and_retains_the_parent() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor.Replace("200, 20", "125, 20").Replace(
+      "this.Controls.Add(this.button1);", "this.panel1.Controls.Add(this.button1);"));
+    surface.Selection.Set("button1");
+    Assert.That(surface.Align(DesignAlignment.Centers, AlignmentTarget.Form), Is.True);
+    Assert.That(Bounds(surface, "button1").Left, Is.EqualTo(37));
+    Assert.That(surface.Scene.BoundsOf("button1").Left, Is.EqualTo(162));
+    Assert.That(surface.Scene.ParentOf("button1"), Is.EqualTo("panel1"));
+  }
+
+  [Test]
+  public void Swapping_locations_leaves_sizes_handlers_and_other_controls_alone() {
+    var surface = Selected("label1", "button1");
+    var before = surface.History.Text;
+    Assert.That(surface.SwapPositions(), Is.True);
+    Assert.That(Bounds(surface, "button1"), Is.EqualTo(new Rectangle(40, 100, 75, 23)));
+    Assert.That(Bounds(surface, "label1"), Is.EqualTo(new Rectangle(20, 20, 50, 20)));
+    Assert.That(Bounds(surface, "panel1").Left, Is.EqualTo(200));
+    surface.Undo();
+    Assert.That(surface.History.Text, Is.EqualTo(before));
+    surface.Selection.Set(["button1", "label1", "panel1"]);
+    Assert.That(surface.SwapPositions(), Is.False);
+  }
+
+  [Test]
+  public void Pack_preserves_margins_and_orthogonal_positions_and_undo_restores_the_original() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor.Replace("this.button1.Text", "this.button1.Margin = new Padding(3); this.button1.Text")
+      .Replace("this.label1.Text", "this.label1.Margin = new Padding(2); this.label1.Text"));
+    surface.Selection.Set(["panel1", "label1", "button1"]);
+    var before = surface.History.Text;
+    Assert.That(surface.Pack(horizontal: true), Is.True);
+    Assert.That(Bounds(surface, "label1").Location, Is.EqualTo(new Point(100, 100)));
+    Assert.That(Bounds(surface, "panel1").Location, Is.EqualTo(new Point(152, 20)));
+    Assert.That(surface.Pack(horizontal: true), Is.False);
+    surface.Undo();
+    Assert.That(surface.History.Text, Is.EqualTo(before));
+    Assert.That(surface.Pack(horizontal: false), Is.True);
+    Assert.That(Bounds(surface, "label1").Top, Is.EqualTo(168));
+  }
+
+  [TestCase(FlowDirection.LeftToRight, FlowDirection.RightToLeft)]
+  [TestCase(FlowDirection.BottomUp, FlowDirection.TopDown)]
+  public void Reversing_a_flow_panel_changes_only_its_direction(FlowDirection from, FlowDirection to) {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor.Replace("new Panel()", "new FlowLayoutPanel()")
+      .Replace("private Panel panel1", "private FlowLayoutPanel panel1")
+      .Replace("this.panel1.Name", $"this.panel1.FlowDirection = FlowDirection.{from}; this.panel1.Name")
+      .Replace("this.Controls.Add(this.button1);", "this.panel1.Controls.Add(this.button1);"));
+    surface.Selection.Set("panel1");
+    var before = surface.History.Text;
+    Assert.That(surface.ReverseFlow(), Is.True);
+    Assert.That(((FlowLayoutPanel)surface.Scene.Find("panel1")!).FlowDirection, Is.EqualTo(to));
+    Assert.That(surface.Scene.Find("button1")!.Text, Is.EqualTo("OK"));
+    surface.Undo();
+    Assert.That(surface.History.Text, Is.EqualTo(before));
+  }
+
+  [Test]
   public void Selection_bounds_include_the_primary_and_move_it_in_one_step() {
     var surface = Selected("button1", "label1", "panel1");
     var before = surface.History.Text;

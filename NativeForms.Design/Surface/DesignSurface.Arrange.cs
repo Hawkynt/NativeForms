@@ -11,6 +11,8 @@ public enum AlignmentTarget {
   Selection,
   /// <summary>The parent's padded display area.</summary>
   Parent,
+  /// <summary>The form's client area, including when the selection is nested.</summary>
+  Form,
 }
 
 /// <summary>Transform the selected rectangles while leaving their content upright.</summary>
@@ -43,7 +45,7 @@ public sealed partial class DesignSurface {
   public bool CanAlign(AlignmentTarget target) => target switch {
     AlignmentTarget.Primary => this.ArrangeTargets(includePrimary: false).Any(),
     AlignmentTarget.Selection => this.ArrangeTargets().Skip(1).Any(),
-    AlignmentTarget.Parent => this.ArrangeTargets().Any(),
+    AlignmentTarget.Parent or AlignmentTarget.Form => this.ArrangeTargets().Any(),
     _ => false,
   };
 
@@ -57,6 +59,7 @@ public sealed partial class DesignSurface {
       AlignmentTarget.Primary => DesignScene.VisualBounds(primary),
       AlignmentTarget.Selection => items.Select(item => item.Bounds).Aggregate(Rectangle.Union),
       AlignmentTarget.Parent => primary.Parent!.DisplayRectangle,
+      AlignmentTarget.Form => this.FormInParentCoordinates(primary),
       _ => throw new ArgumentOutOfRangeException(nameof(target)),
     };
     return this.ApplyArrangement(items.Select(item => {
@@ -72,6 +75,61 @@ public sealed partial class DesignSurface {
       };
       return (name, b);
     }));
+  }
+
+  private Rectangle FormInParentCoordinates(Control primary) {
+    // Infer the actual parent origin from the primary so unnamed split panels count too.
+    var local = DesignScene.VisualBounds(primary);
+    var absolute = this.Scene.BoundsOf(this.Selection.Primary!);
+    return new(new Point(local.X - absolute.X, local.Y - absolute.Y), this.Scene.Root.Size);
+  }
+
+  /// <summary>Exchanges the top left corners of exactly two movable siblings without resizing either one.</summary>
+  public bool SwapPositions() {
+    if (this.Selection.Count != 2 || this.ArrangeTargets().ToArray() is not [var first, var second])
+      return false;
+
+    return this.ApplyArrangement([
+      (first.Name, new(second.Bounds.Location, first.Bounds.Size)),
+      (second.Name, new(first.Bounds.Location, second.Bounds.Size)),
+    ]);
+  }
+
+  /// <summary>Closes gaps along one axis, keeping the first control in place and respecting facing margins.</summary>
+  public bool Pack(bool horizontal) {
+    var items = this.ArrangeTargets().OrderBy(item => horizontal ? item.Bounds.Left : item.Bounds.Top)
+      .ThenBy(item => horizontal ? item.Bounds.Top : item.Bounds.Left).ToArray();
+    if (items.Length < 2)
+      return false;
+
+    var mirrored = horizontal && this.PrimaryControl!.Parent!.IsRightToLeft;
+    for (var i = 1; i < items.Length; ++i) {
+      var previous = items[i - 1];
+      var a = this.Scene.Find(previous.Name)!.Margin;
+      var b = this.Scene.Find(items[i].Name)!.Margin;
+      var bounds = items[i].Bounds;
+      if (horizontal)
+        bounds.X = previous.Bounds.Right + (mirrored ? a.Left + b.Right : a.Right + b.Left);
+      else
+        bounds.Y = previous.Bounds.Bottom + a.Bottom + b.Top;
+      items[i].Bounds = bounds;
+    }
+
+    return this.ApplyArrangement(items);
+  }
+
+  /// <summary>Reverses the selected flow panel's layout direction without reordering fields or tab stops.</summary>
+  public bool ReverseFlow() {
+    if (this.Selection.Count != 1 || this.PrimaryControl is not FlowLayoutPanel panel)
+      return false;
+
+    var direction = panel.FlowDirection switch {
+      FlowDirection.LeftToRight => FlowDirection.RightToLeft,
+      FlowDirection.RightToLeft => FlowDirection.LeftToRight,
+      FlowDirection.TopDown => FlowDirection.BottomUp,
+      _ => FlowDirection.TopDown,
+    };
+    return this.SetSelectionProperty("FlowDirection", direction.ToString());
   }
 
   /// <summary>Spaces siblings at equal centre intervals or equal clear gaps with fixed endpoints.</summary>

@@ -2322,6 +2322,8 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Choose primary, selection bounds or padded parent for alignment. Distribute centres or
       gaps on either axis and flip or rotate layout rectangles in one undo step. Distinguish the
       primary frame during multi-selection (#403, GTK verified).
+- [x] Align to the full form from a nested container, swap two positions, pack a row or column
+      with margins and reverse a flow panel's direction without changing its tab order (#403).
 - [ ] Direct spacing handles and exact distances, anchor preview, sibling constraints and
       interactive docking previews (#403).
 - [x] Move by drag (one undo step, live preview), by arrows (1 px; Ctrl: next grid line; a run is one

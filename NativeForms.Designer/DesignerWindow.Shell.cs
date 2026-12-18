@@ -143,7 +143,7 @@ internal sealed partial class DesignerWindow {
     });
     this.Add("edit.delete", new("&Delete", "Delete", () => this.Surface?.DeleteSelection()) { ShortcutText = "Del", CanExecute = hasDocument });
 
-    foreach (var target in (ReadOnlySpan<AlignmentTarget>)[AlignmentTarget.Primary, AlignmentTarget.Selection, AlignmentTarget.Parent])
+    foreach (var target in (ReadOnlySpan<AlignmentTarget>)[AlignmentTarget.Primary, AlignmentTarget.Selection, AlignmentTarget.Parent, AlignmentTarget.Form])
       this.Add("target." + target.ToString().ToLowerInvariant(), new(target.ToString(), target == AlignmentTarget.Parent ? "Panel" : "Layout", () => {
         _alignmentTarget = target;
         this.UpdateState();
@@ -164,6 +164,9 @@ internal sealed partial class DesignerWindow {
     foreach (var horizontal in (ReadOnlySpan<bool>)[true, false]) {
       var axis = horizontal ? "horizontal" : "vertical";
       var icon = horizontal ? "AlignCenter" : "AlignMiddle";
+      this.Add("pack." + axis, new(horizontal ? "Pack row" : "Pack column", icon, () => this.Arrange(s => s.Pack(horizontal))) {
+        CanExecute = () => this.Surface?.ArrangementCount >= 2, Description = $"Close {axis} gaps, keeping the controls' margins",
+      });
       this.Add("distribute." + axis, new(horizontal ? "Horizontal" : "Vertical", icon, () => this.Arrange(s => s.Distribute(horizontal, false))) {
         CanExecute = () => this.Surface?.ArrangementCount >= 3, Description = $"Distribute centers along the {axis} axis",
       });
@@ -172,8 +175,15 @@ internal sealed partial class DesignerWindow {
       });
     }
 
-    this.Add("flip.horizontal", new("Flip horizontal", "AlignCenter", () => this.Arrange(s => s.Transform(LayoutTransform.FlipHorizontal))) { CanExecute = () => this.Surface?.ArrangementCount >= 2 });
-    this.Add("flip.vertical", new("Flip vertical", "AlignMiddle", () => this.Arrange(s => s.Transform(LayoutTransform.FlipVertical))) { CanExecute = () => this.Surface?.ArrangementCount >= 2 });
+    this.Add("position.swap", new("Swap positions", "Layout", () => this.Arrange(s => s.SwapPositions())) {
+      CanExecute = () => this.Surface is { Selection.Count: 2, ArrangementCount: 2 }, Description = "Exchange two controls' positions without resizing them",
+    });
+    this.Add("flow.reverse", new("Reverse flow", "Layout", () => this.Arrange(s => s.ReverseFlow())) {
+      CanExecute = () => this.Surface is { Selection.Count: 1, Selection.Primary: { } name } s && s.Scene.Find(name) is FlowLayoutPanel,
+      Description = "Reverse the selected flow panel's direction, keeping its tab order",
+    });
+    this.Add("flip.horizontal", new("Mirror left/right", "AlignCenter", () => this.Arrange(s => s.Transform(LayoutTransform.FlipHorizontal))) { CanExecute = () => this.Surface?.ArrangementCount >= 2 });
+    this.Add("flip.vertical", new("Mirror top/bottom", "AlignMiddle", () => this.Arrange(s => s.Transform(LayoutTransform.FlipVertical))) { CanExecute = () => this.Surface?.ArrangementCount >= 2 });
     this.Add("rotate.clockwise", new("Rotate 90°", "Redo", () => this.Arrange(s => s.Transform(LayoutTransform.RotateClockwise))) {
       CanExecute = () => this.Surface?.ArrangementCount >= 1, Description = "Rotate layout clockwise and swap widths and heights. Text stays upright.",
     });
@@ -473,11 +483,12 @@ internal sealed partial class DesignerWindow {
     var home = new RibbonTab("Home");
     home.Groups.AddRange(
         this.Group("Edit", RibbonItemSize.Large, "edit.undo", "edit.redo", "edit.delete"),
-        this.Group("Align to", RibbonItemSize.Small, "target.primary", "target.selection", "target.parent"),
+        this.Group("Align to", RibbonItemSize.Small, "target.primary", "target.selection", "target.parent", "target.form"),
         this.Group("Align", RibbonItemSize.Small, "align.lefts", "align.centers", "align.rights", "align.tops", "align.middles", "align.bottoms"),
         this.Group("Size", RibbonItemSize.Small, "size.width", "size.height", "size.both"),
         this.Group("Distribute", RibbonItemSize.Small, "distribute.horizontal", "distribute.vertical", "gaps.horizontal", "gaps.vertical"),
-        this.Group("Transform", RibbonItemSize.Small, "flip.horizontal", "flip.vertical", "rotate.clockwise"));
+        this.Group("Position", RibbonItemSize.Small, "position.swap", "pack.horizontal", "pack.vertical"),
+        this.Group("Transform", RibbonItemSize.Small, "flip.horizontal", "flip.vertical", "rotate.clockwise", "flow.reverse"));
 
     var layout = new RibbonTab("Layout");
     layout.Groups.AddRange(
