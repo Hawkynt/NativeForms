@@ -43,6 +43,8 @@ internal sealed partial class DesignerWindow {
   private readonly ToolStripStatusLabel _pointerInfo = new();
   private bool _snapBaselines = true;
   private bool _snapSpacing = true;
+  private SnapFeatures _snapFeatures = SnapFeatures.All;
+  private int _snapThreshold = SnapEngine.DefaultThreshold;
   private string _defaultLayout = "";
   private bool _minimizedBeforeNarrow;
   private bool _syncingSettings;
@@ -188,6 +190,20 @@ internal sealed partial class DesignerWindow {
         ("snap.none", "&No snapping", "Layout", DesignLayoutMode.None)])
       this.Add(id, new(text, icon, () => this.SetLayoutMode(mode)) { IsChecked = () => _layoutMode == mode });
 
+    foreach (var (id, label, icon, feature) in (ReadOnlySpan<(string, string, string, SnapFeatures)>)[
+        ("containerEdges", "Parent edges", "Panel", SnapFeatures.ContainerEdges),
+        ("controlEdges", "Control edges", "AlignLeft", SnapFeatures.ControlEdges),
+        ("centers", "Centers", "AlignCenter", SnapFeatures.Centers),
+        ("guides", "Ruler guides", "Measure", SnapFeatures.Guides),
+        ("dimensions", "Equal sizes", "SameSize", SnapFeatures.Dimensions),
+        ("gaps", "Equal gaps", "Layout", SnapFeatures.EqualGaps)])
+      this.Add("snap." + id, new(label, icon, () => {
+        _snapFeatures ^= feature;
+        if (this.Surface is { } surface)
+          surface.SnapFeatures = _snapFeatures;
+        this.UpdateState();
+      }) { IsChecked = () => (_snapFeatures & feature) != 0, Description = "Snap to " + label.ToLowerInvariant() });
+    this.Add("snap.tolerance", new("Tolerance", "Measure", this.FillToleranceChoices) { Description = "How close to get before a guide attracts a control" });
     this.Add("snap.baselines", new("&Baselines", "Font", () => this.SetSnapOption(baselines: !_snapBaselines, spacing: _snapSpacing)) {
       IsChecked = () => _snapBaselines,
       Description = "Snap text baselines to the siblings' baselines",
@@ -387,6 +403,19 @@ internal sealed partial class DesignerWindow {
     }
   }
 
+  private void FillToleranceChoices(ToolStripItemCollection items) {
+    foreach (var distance in (ReadOnlySpan<int>)[0, 2, 4, 6, 8, 10, 12]) {
+      var item = new ToolStripMenuItem($"{distance} px") { Tag = distance };
+      item.Click += (_, _) => {
+        _snapThreshold = distance;
+        if (this.Surface is { } surface)
+          surface.SnapThreshold = distance;
+        this.UpdateState();
+      };
+      items.Add(item);
+    }
+  }
+
   private void FillGridChoices(ToolStripItemCollection items) {
     foreach (var pitch in (ReadOnlySpan<int>)[4, 5, 8, 10, 16, 20, 24]) {
       var item = new ToolStripMenuItem($"{pitch} px") { Tag = pitch };
@@ -483,6 +512,8 @@ internal sealed partial class DesignerWindow {
     layout.Groups.AddRange(
         this.Group("Snap", RibbonItemSize.Small, "snap.lines", "snap.grid", "snap.none"),
         this.Group("Snap to", RibbonItemSize.Small, "snap.baselines", "snap.spacing", "layout.gridSize"),
+        this.Group("Alignment", RibbonItemSize.Small, "snap.containerEdges", "snap.controlEdges", "snap.centers"),
+        this.Group("Smart guides", RibbonItemSize.Small, "snap.guides", "snap.dimensions", "snap.gaps", "snap.tolerance"),
         this.Group("Tab order", RibbonItemSize.Small, "taborder.auto", "taborder.after", "taborder.manual"),
         this.Group("Dock", RibbonItemSize.Small, "dock.None", "dock.Top", "dock.Bottom", "dock.Left", "dock.Right", "dock.Fill"));
 
@@ -879,6 +910,8 @@ internal sealed partial class DesignerWindow {
       item.Checked = item.Tag is double level && Math.Abs(level - zoom) < 1e-9;
     foreach (var item in ChoicesOf(this.Command("layout.gridSize")))
       item.Checked = item.Tag is int pitch && pitch == this.Appearance.Settings.GridSize;
+    foreach (var item in ChoicesOf(this.Command("snap.tolerance")))
+      item.Checked = item.Tag is int distance && distance == _snapThreshold;
     foreach (var (item, command) in _backstageCommands)
       item.Enabled = command.Enabled;
 

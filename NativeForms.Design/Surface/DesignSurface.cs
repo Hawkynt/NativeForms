@@ -71,6 +71,7 @@ public sealed partial class DesignSurface {
   private Rectangle _preview;
   private Point _delta;
   private IReadOnlyList<SnapLine> _snapLines = [];
+  private SnapResult? _previousSnap;
   private Dictionary<string, DesignFinding> _badges = new(StringComparer.Ordinal);
   private string? _sceneText;
   private readonly System.Collections.ObjectModel.ObservableCollection<int> _verticalGuides = [];
@@ -119,6 +120,9 @@ public sealed partial class DesignSurface {
 
   /// <summary>The snap-line pull distance in pixels.</summary>
   public int SnapThreshold { get; set; } = SnapEngine.DefaultThreshold;
+
+  /// <summary>Which edges, guides and geometric relationships attract the active control.</summary>
+  public SnapFeatures SnapFeatures { get; set; } = SnapFeatures.Basic;
 
   /// <summary>
   /// The zoom of the view showing the surface (1 = real size). Grips and the container glyph shrink by it
@@ -386,12 +390,23 @@ public sealed partial class DesignSurface {
     var moved = new Rectangle(start.X + dx, start.Y + dy, start.Width, start.Height);
     var restrict = (_modifiers & KeyModifiers.Shift) != 0;
     var horizontal = Math.Abs(dx) >= Math.Abs(dy);
+    if (restrict) {
+      if (horizontal)
+        moved.Y = start.Y;
+      else
+        moved.X = start.X;
+    }
+
+    var previous = _previousSnap;
+    _previousSnap = null;
     _snapLines = [];
     switch ((_modifiers & KeyModifiers.Control) != 0 ? DesignLayoutMode.None : this.LayoutMode) {
       case DesignLayoutMode.SnapLines:
-        var snap = SnapEngine.SnapTo(Offset(moved, origin), this.SnapTargets(primary.Name), SnapEdges.All, this.SnapThreshold, this.BaselineOf(primary.Name), this.MarginOf(primary.Name));
+        var snap = SnapEngine.SnapTo(Offset(moved, origin), this.SnapTargets(primary.Name), SnapEdges.All, this.SnapThreshold,
+          this.BaselineOf(primary.Name), this.MarginOf(primary.Name), this.SnapFeatures, previous);
         moved = Offset(snap.Bounds, new(-origin.X, -origin.Y));
-        _snapLines = snap.Lines;
+        _snapLines = restrict ? [.. snap.Lines.Where(line => line.MatchesAxis(horizontal))] : snap.Lines;
+        _previousSnap = new(snap.Bounds, _snapLines);
         break;
       case DesignLayoutMode.SnapToGrid:
         moved.Location = new(DesignGeometry.ToGrid(moved.X, this.GridSize.Width), DesignGeometry.ToGrid(moved.Y, this.GridSize.Height));
@@ -403,7 +418,6 @@ public sealed partial class DesignSurface {
         moved.Y = start.Y;
       else
         moved.X = start.X;
-      _snapLines = [.. _snapLines.Where(line => line.Vertical == (line.Kind == SnapLineKind.Margin ? !horizontal : horizontal))];
     }
 
     _delta = new(moved.X - start.X, moved.Y - start.Y);
@@ -420,6 +434,8 @@ public sealed partial class DesignSurface {
     var control = this.Scene.Find(name)!;
     var resized = DesignGeometry.Resize(start, _grip, dx, dy, new(1, 1));
     var edges = DesignGeometry.EdgesOf(_grip);
+    var previous = _previousSnap;
+    _previousSnap = null;
     _snapLines = [];
     var constrained = _modifiers & (KeyModifiers.Control | KeyModifiers.Shift);
     if (constrained != 0 && name != DesignDocument.RootName && control.Dock == DockStyle.None)
@@ -428,7 +444,9 @@ public sealed partial class DesignSurface {
     switch (constrained == 0 ? this.LayoutMode : DesignLayoutMode.None) {
       case DesignLayoutMode.SnapLines when name != DesignDocument.RootName:
         var origin = this.ParentOrigin(name);
-        var snap = SnapEngine.SnapTo(Offset(resized, origin), this.SnapTargets(name), edges, this.SnapThreshold, null, this.MarginOf(name));
+        var snap = SnapEngine.SnapTo(Offset(resized, origin), this.SnapTargets(name), edges, this.SnapThreshold,
+          null, this.MarginOf(name), this.SnapFeatures, previous);
+        _previousSnap = snap;
         resized = Offset(snap.Bounds, new(-origin.X, -origin.Y));
         _snapLines = snap.Lines;
         break;
@@ -477,6 +495,7 @@ public sealed partial class DesignSurface {
   }
 
   private void EndDrag() {
+    _previousSnap = null;
     _toggleOnClick = null;
     _modifiers = KeyModifiers.None;
     _dragged.Clear();
@@ -495,17 +514,24 @@ public sealed partial class DesignSurface {
   /// </summary>
   private List<SnapTarget> SnapTargets(string name) {
     var parent = this.Scene.ParentOf(name) ?? DesignDocument.RootName;
+    var container = this.Scene.Find(name)?.Parent;
     var spacing = this.SnapSpacing;
-    List<SnapTarget> targets = [new(this.Scene.BoundsOf(parent), SnapTargetRole.Container) { Spacing = spacing ? this.Scene.Find(parent)!.Padding : default }];
+    List<SnapTarget> targets = [new(this.Scene.BoundsOf(parent), SnapTargetRole.Container) {
+      Spacing = spacing ? this.Scene.Find(parent)!.Padding : default,
+      IgnoreEdges = (this.SnapFeatures & SnapFeatures.ContainerEdges) == 0,
+    }];
     foreach (var sibling in this.Scene.ChildrenOf(parent))
-      if (!this.Selection.Contains(sibling)) {
+      if (!this.Selection.Contains(sibling) && this.Scene.Find(sibling) is { IsVisibleInParent: true } control && control.Parent == container) {
         var bounds = this.Scene.BoundsOf(sibling);
-        var control = this.Scene.Find(sibling)!;
         targets.Add(new(bounds) {
+          IgnoreEdges = (this.SnapFeatures & SnapFeatures.ControlEdges) == 0,
           Baseline = this.SnapBaselines && DesignBaseline.Of(control) is { } offset ? bounds.Top + offset : null,
           Spacing = spacing ? control.Margin : default,
         });
       }
+
+    if ((this.SnapFeatures & SnapFeatures.Guides) == 0)
+      return targets;
 
     var root = this.Scene.Root.Size;
     foreach (var x in _verticalGuides)

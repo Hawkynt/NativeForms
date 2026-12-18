@@ -250,6 +250,20 @@ internal sealed class DesignerShellTests {
   }
 
   [Test]
+  public void Smart_guide_switches_apply_to_the_current_and_next_document() {
+    using var scratch = new ScratchFolder();
+    var window = Window();
+    window.Open(scratch.MainForm());
+    window.Commands["snap.centers"].Execute();
+    Assert.That(window.Surface!.SnapFeatures.HasFlag(SnapFeatures.Centers), Is.False);
+    window.Commands["snap.controlEdges"].Execute();
+    window.Open(scratch.MainForm());
+    Assert.That(window.Surface!.SnapFeatures.HasFlag(SnapFeatures.ControlEdges), Is.False);
+    Assert.That(window.Surface.SnapFeatures.HasFlag(SnapFeatures.ContainerEdges), Is.True);
+    Assert.That(window.Surface.SnapFeatures.HasFlag(SnapFeatures.Centers), Is.False);
+  }
+
+  [Test]
   public void The_snap_commands_switch_the_layout_mode_and_check_the_current_one() {
     using var scratch = new ScratchFolder();
     var window = Window();

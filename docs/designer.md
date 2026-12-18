@@ -87,7 +87,7 @@ show it with the same text, icon, state and shortcut, and its tooltip names the 
 |---|---|
 | Home | Undo, Redo, Delete, alignment and its reference, equal sizing, distribution, horizontal and vertical flips, and 90° layout rotation |
 | Insert | The toolbox's categories, a button per control; a category of more than 15 controls splits into alphabetical groups (`Controls A–D`), which fold into drop-down buttons when the window is too narrow for them |
-| Layout | Snap (snap lines, snap to grid, none), Snap to (baselines, spacing, grid size), Tab order (automatic, after selection, set by clicking), Dock (none, top, bottom, left, right, fill) |
+| Layout | Snap mode and grid size, independent targets and tolerance, tab order and docking |
 | Code | View (Code F7, Design Shift+F7), Files (the designer file, reopen closed Ctrl+Shift+T), the selected component's default event handler |
 | View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview, Form theme (New theme, Edit theme), Accessibility (Vision simulation) |
 | Tools | MCP: [serve the open form over MCP](#the-mcp-server), copy the token |
@@ -744,13 +744,23 @@ table layout keep control of the positions they manage. Each arrangement takes o
 | Ctrl+Z / Ctrl+Y, Ctrl+Shift+Z | Undo / redo. |
 | Toolbox drop | `Drop(type, point)`, or drag a `DesignerTypeInfo` or a type name onto the view. The control gets a unique name and goes into the deepest container under the point: the form, a `Panel` (tab pages, flow and table panels) or a `GroupBox`. It is created with its `Location`, `Name` and `Size` (its own default, or 75×23 when it has none). A non-visual type goes to the tray. |
 
-`LayoutMode` chooses `SnapLines` (the default: edges within `SnapThreshold` px of a sibling's or the
-container's edge snap, and the lines show), `SnapToGrid` (to `GridSize`, 8×8) or `None`. In `SnapLines`
-mode a move also lines up text baselines (`SnapBaselines`) and edges snap to the recommended spacing
-(`SnapSpacing`), with the distance drawn beside its line, and to the guides in `VerticalGuides` and
-`HorizontalGuides`. The snap lines draw in their kind's colour: edges and spacing blue, baselines
-magenta, guides teal. A property that
-opaque code writes cannot be changed. The edit is then refused, and `LastError` says why.
+### Smart guides
+
+On **Layout**, choose **Snap lines**, **Snap to grid** (8 × 8 by default) or **No snapping**.
+With snap lines active, switch parent edges, control edges, centres, text baselines, spacing and
+ruler guides on or off independently. **Spacing** uses margins and container padding. **Equal gaps**
+repeats the actual gap between neighbours in a row or column, or places a control midway between
+them. **Equal sizes** matches a sibling's width or height as you resize. The labels show distances
+in design pixels.
+
+Use **Tolerance** to change how close the pointer must get. At the default 4 px a guide attracts
+within 4 px and lets go beyond 6 px. This prevents a drag from jumping between close targets.
+Choose 0 px for exact matches only. Hold Ctrl while moving to bypass snapping for that drag.
+
+The window enables all `SnapFeatures` initially. A standalone `DesignSurface` starts with
+`SnapFeatures.Basic` (edges and guides). Both also support `SnapBaselines` and `SnapSpacing`.
+Edges and spacing use blue lines, baselines magenta and ruler guides teal. If opaque code writes a
+property, the surface refuses the edit and `LastError` explains why.
 
 ### Tab order
 
