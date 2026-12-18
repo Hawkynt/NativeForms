@@ -64,6 +64,8 @@ public sealed class DesignSurface {
 
   private Mode _mode;
   private Point _start;
+  private KeyModifiers _modifiers;
+  private string? _toggleOnClick;
   private GripKind _grip;
   private readonly List<(string Name, Rectangle Start)> _dragged = [];
   private Rectangle _preview;
@@ -238,6 +240,7 @@ public sealed class DesignSurface {
 
     this.Cancel();
     _start = point;
+    _modifiers = modifiers;
     if (button != MouseButtons.Left) {
       if (this.Scene.HitTest(point) is not { } target)
         return false;
@@ -274,26 +277,37 @@ public sealed class DesignSurface {
       return true;
     }
 
-    if ((modifiers & KeyModifiers.Control) != 0)
-      this.Selection.Toggle(hit);
-    else if ((modifiers & KeyModifiers.Shift) != 0)
-      this.Selection.Add(hit);
-    else
-      this.Selection.MakePrimary(hit);
+    // Defer additive clicks until release. A modified drag of a new control must not
+    // accidentally pull the previous selection along with it.
+    if ((modifiers & KeyModifiers.Control) != 0 || ((modifiers & KeyModifiers.Shift) != 0 && !this.Selection.Contains(hit))) {
+      _toggleOnClick = hit;
+      _mode = Mode.PendingMove;
+      return true;
+    }
 
-    if (this.Selection.Contains(hit))
-      this.BeginMove();
-
+    this.Selection.MakePrimary(hit);
+    this.BeginMove();
     return true;
   }
 
   /// <summary>The pointer moved to a surface point; drives the drag in progress, if any.</summary>
-  public void MouseMove(Point point) {
+  public void MouseMove(Point point) => this.MouseMove(point, _modifiers);
+
+  /// <summary>Updates the live preview from the original bounds and current modifier keys.</summary>
+  public void MouseMove(Point point, KeyModifiers modifiers) {
+    _modifiers = modifiers;
     var dx = point.X - _start.X;
     var dy = point.Y - _start.Y;
     var beyond = Math.Max(Math.Abs(dx), Math.Abs(dy)) >= DragThreshold;
     switch (_mode) {
       case Mode.PendingMove when beyond:
+        if (_toggleOnClick is { } hit) {
+          _toggleOnClick = null;
+          this.Selection.MakePrimary(hit);
+          this.BeginMove();
+          if (_mode == Mode.Idle)
+            break;
+        }
         _mode = Mode.Moving;
         this.UpdateMove(dx, dy);
         break;
@@ -313,8 +327,13 @@ public sealed class DesignSurface {
   }
 
   /// <summary>The button came up at a surface point: commits a move or resize as one command, or ends a rubber band.</summary>
-  public void MouseUp(Point point) {
-    this.MouseMove(point);
+  public void MouseUp(Point point) => this.MouseUp(point, _modifiers);
+
+  /// <summary>Commits the preview using the modifier keys held at release.</summary>
+  public void MouseUp(Point point, KeyModifiers modifiers) {
+    this.MouseMove(point, modifiers);
+    if (_toggleOnClick is { } toggle)
+      this.Selection.Toggle(toggle);
     var mode = _mode;
     var band = this.RubberBand;
     _mode = Mode.Idle;
@@ -365,7 +384,10 @@ public sealed class DesignSurface {
     var origin = this.ParentOrigin(primary.Name);
     var start = primary.Start;
     var moved = new Rectangle(start.X + dx, start.Y + dy, start.Width, start.Height);
-    switch (this.LayoutMode) {
+    var restrict = (_modifiers & KeyModifiers.Shift) != 0;
+    var horizontal = Math.Abs(dx) >= Math.Abs(dy);
+    _snapLines = [];
+    switch ((_modifiers & KeyModifiers.Control) != 0 ? DesignLayoutMode.None : this.LayoutMode) {
       case DesignLayoutMode.SnapLines:
         var snap = SnapEngine.SnapTo(Offset(moved, origin), this.SnapTargets(primary.Name), SnapEdges.All, this.SnapThreshold, this.BaselineOf(primary.Name), this.MarginOf(primary.Name));
         moved = Offset(snap.Bounds, new(-origin.X, -origin.Y));
@@ -374,6 +396,14 @@ public sealed class DesignSurface {
       case DesignLayoutMode.SnapToGrid:
         moved.Location = new(DesignGeometry.ToGrid(moved.X, this.GridSize.Width), DesignGeometry.ToGrid(moved.Y, this.GridSize.Height));
         break;
+    }
+
+    if (restrict) {
+      if (horizontal)
+        moved.Y = start.Y;
+      else
+        moved.X = start.X;
+      _snapLines = [.. _snapLines.Where(line => line.Vertical == (line.Kind == SnapLineKind.Margin ? !horizontal : horizontal))];
     }
 
     _delta = new(moved.X - start.X, moved.Y - start.Y);
@@ -387,9 +417,15 @@ public sealed class DesignSurface {
 
   private void UpdateResize(int dx, int dy) {
     var (name, start) = _dragged[0];
+    var control = this.Scene.Find(name)!;
     var resized = DesignGeometry.Resize(start, _grip, dx, dy, new(1, 1));
     var edges = DesignGeometry.EdgesOf(_grip);
-    switch (this.LayoutMode) {
+    _snapLines = [];
+    var constrained = _modifiers & (KeyModifiers.Control | KeyModifiers.Shift);
+    if (constrained != 0 && name != DesignDocument.RootName && control.Dock == DockStyle.None)
+      resized = DesignGeometry.ConstrainedResize(start, edges, dx, dy, constrained);
+
+    switch (constrained == 0 ? this.LayoutMode : DesignLayoutMode.None) {
       case DesignLayoutMode.SnapLines when name != DesignDocument.RootName:
         var origin = this.ParentOrigin(name);
         var snap = SnapEngine.SnapTo(Offset(resized, origin), this.SnapTargets(name), edges, this.SnapThreshold, null, this.MarginOf(name));
@@ -409,7 +445,6 @@ public sealed class DesignSurface {
       return;
 
     _preview = resized;
-    var control = this.Scene.Find(name)!;
     if (name == DesignDocument.RootName)
       control.Size = resized.Size;
     else
@@ -442,6 +477,8 @@ public sealed class DesignSurface {
   }
 
   private void EndDrag() {
+    _toggleOnClick = null;
+    _modifiers = KeyModifiers.None;
     _dragged.Clear();
     _delta = Point.Empty;
     _grip = GripKind.None;
@@ -495,8 +532,8 @@ public sealed class DesignSurface {
   #region Keyboard
 
   /// <summary>
-  /// A key went down. Arrows move the selection by 1 px (Ctrl: to the next grid line), Shift+arrows resize
-  /// it, Delete removes it, Escape selects the container (or cancels a drag), Ctrl+Z undoes and Ctrl+Y or
+  /// Arrows move by 1 px, Shift by a grid cell, Ctrl to the next grid line. Alt resizes.
+  /// Delete removes the selection, Escape selects the container (or cancels a drag), Ctrl+Z undoes and Ctrl+Y or
   /// Ctrl+Shift+Z redoes.
   /// </summary>
   /// <returns>Whether the key was handled.</returns>
@@ -526,22 +563,44 @@ public sealed class DesignSurface {
         }
 
         return false;
-      case Keys.Left:
-        return shift ? this.ResizeBy(-1, 0, ctrl) : this.MoveBy(-1, 0, ctrl);
-      case Keys.Right:
-        return shift ? this.ResizeBy(1, 0, ctrl) : this.MoveBy(1, 0, ctrl);
-      case Keys.Up:
-        return shift ? this.ResizeBy(0, -1, ctrl) : this.MoveBy(0, -1, ctrl);
-      case Keys.Down:
-        return shift ? this.ResizeBy(0, 1, ctrl) : this.MoveBy(0, 1, ctrl);
+      case Keys.Tab when !ctrl && (modifiers & KeyModifiers.Alt) == 0:
+        return this.CycleSelection(shift);
+      case Keys.Left or Keys.Right or Keys.Up or Keys.Down:
+        var direction = key & Keys.KeyCode;
+        var dx = direction == Keys.Left ? -1 : direction == Keys.Right ? 1 : 0;
+        var dy = direction == Keys.Up ? -1 : direction == Keys.Down ? 1 : 0;
+        if ((modifiers & KeyModifiers.Alt) != 0 || (shift && (ctrl || !this.Selection.Names.Any(this.IsMovable))))
+          return this.ResizeBy(dx, dy, ctrl);
+
+        return shift ? this.MoveBy(dx * Math.Max(1, this.GridSize.Width), dy * Math.Max(1, this.GridSize.Height), false) : this.MoveBy(dx, dy, ctrl);
       default:
         return false;
     }
   }
 
+  private bool CycleSelection(bool reverse) {
+    List<string> order = [];
+    Visit(DesignDocument.RootName);
+    if (order.Count == 0)
+      return false;
+
+    var index = this.Selection.Primary is { } current ? order.IndexOf(current) : -1;
+    if (reverse && index == -1)
+      index = 0;
+    this.Selection.Set(order[(index + (reverse ? -1 : 1) + order.Count) % order.Count]);
+    return true;
+
+    void Visit(string parent) {
+      foreach (var child in this.Scene.ChildrenOf(parent).Where(n => this.Scene.Find(n)!.IsVisibleInParent).OrderBy(n => this.Scene.Find(n)!.TabIndex)) {
+        order.Add(child);
+        Visit(child);
+      }
+    }
+  }
+
   /// <summary>Moves the movable selected components one step; a run of steps is one undo step.</summary>
-  /// <param name="dx">-1, 0 or +1.</param>
-  /// <param name="dy">-1, 0 or +1.</param>
+  /// <param name="dx">Horizontal distance in pixels or grid direction.</param>
+  /// <param name="dy">Vertical distance in pixels or grid direction.</param>
   /// <param name="toGrid">Step to the next grid line instead of one pixel.</param>
   /// <returns>Whether anything could move.</returns>
   public bool MoveBy(int dx, int dy, bool toGrid) {

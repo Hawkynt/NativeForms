@@ -27,6 +27,16 @@ internal sealed class DesignSurfaceViewTests {
   }
 
   [Test]
+  public void The_surface_itself_can_keep_keyboard_focus_across_component_rebuilds() {
+    var view = new DesignSurfaceView(SurfaceSamples.Surface(SurfaceSamples.Editor));
+    Assert.That(view.TabStop, Is.True);
+    view.Surface.Selection.Set("button1");
+    view.Surface.KeyDown(Keys.Left, KeyModifiers.Shift);
+    Assert.That(view.Surface.KeyDown(Keys.Tab, KeyModifiers.None), Is.True);
+    Assert.That(view.Surface.Selection.Primary, Is.EqualTo("label1"));
+  }
+
+  [Test]
   public void Given_SelectedButton_When_Arranged_Then_EightPrimaryGripsAndAFrameOverIt() {
     var view = new DesignSurfaceView(SurfaceSamples.Surface(SurfaceSamples.Editor));
     view.Surface.Selection.Set("button1");

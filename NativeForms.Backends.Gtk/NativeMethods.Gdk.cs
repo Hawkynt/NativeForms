@@ -48,6 +48,7 @@ internal static partial class NativeMethods {
 
   internal const uint GDK_KEY_BackSpace = 0xff08;
   internal const uint GDK_KEY_Tab = 0xff09;
+  internal const uint GDK_KEY_ISO_Left_Tab = 0xfe20;
   internal const uint GDK_KEY_Return = 0xff0d;
   internal const uint GDK_KEY_KP_Enter = 0xff8d;
   internal const uint GDK_KEY_Escape = 0xff1b;

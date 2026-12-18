@@ -256,9 +256,12 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   private void RaiseMouseUp(MouseButtons button, int x, int y, KeyModifiers modifiers)
       => MouseUp?.Invoke(this, new MouseEventArgs(button, x, y, 0, modifiers));
 
-  private void RaiseMouseMove(int x, int y) {
-    MouseMove?.Invoke(this, new MouseEventArgs(MouseButtons.None, x, y, 0));
-    this.RaisePointerMove(x, y);
+  internal static MouseEventArgs MotionArgs(in GdkEventMotion e)
+    => new(MouseButtons.None, (int)e.X, (int)e.Y, 0, ToModifiers(e.State));
+
+  private void RaiseMouseMove(MouseEventArgs e) {
+    MouseMove?.Invoke(this, e);
+    this.RaisePointerMove(e);
   }
 
   private void RaiseMouseWheel(int delta, int x, int y, KeyModifiers modifiers)
@@ -390,7 +393,7 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   /// <summary>Maps a GDK key symbol to the toolkit's <see cref="Keys"/> (or <see cref="Keys.None"/>).</summary>
   internal static Keys ToKey(uint keyval) => keyval switch {
     NativeMethods.GDK_KEY_BackSpace => Keys.Back,
-    NativeMethods.GDK_KEY_Tab => Keys.Tab,
+    NativeMethods.GDK_KEY_Tab or NativeMethods.GDK_KEY_ISO_Left_Tab => Keys.Tab,
     NativeMethods.GDK_KEY_Return or NativeMethods.GDK_KEY_KP_Enter => Keys.Enter,
     NativeMethods.GDK_KEY_Escape => Keys.Escape,
     NativeMethods.GDK_KEY_space => Keys.Space,
@@ -529,7 +532,7 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
     if (peer is not null) {
       unsafe {
         ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
-        peer.RaiseMouseMove((int)e.X, (int)e.Y);
+        peer.RaiseMouseMove(MotionArgs(in e));
       }
     }
 

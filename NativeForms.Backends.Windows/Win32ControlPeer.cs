@@ -89,7 +89,9 @@ internal abstract class Win32ControlPeer : IControlPeer {
 
   /// <summary>Raises <see cref="PointerMove"/> from a decoded client-space position.</summary>
   private protected void RaisePointerMove(int x, int y)
-      => PointerMove?.Invoke(this, new MouseEventArgs(MouseButtons.None, x, y, 0));
+      => PointerMove?.Invoke(this, new MouseEventArgs(MouseButtons.None, x, y, 0, Win32CanvasPeer.CurrentModifiers()));
+
+  private protected void RaisePointerMove(MouseEventArgs e) => PointerMove?.Invoke(this, e);
 
   /// <summary>Raises <see cref="PointerLeave"/>.</summary>
   private protected void RaisePointerLeave() => PointerLeave?.Invoke(this, EventArgs.Empty);

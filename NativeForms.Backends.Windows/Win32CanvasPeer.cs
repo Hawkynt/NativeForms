@@ -515,8 +515,9 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
     };
     NativeMethods.TrackMouseEvent(ref track);
 
-    this.MouseMove?.Invoke(this, new MouseEventArgs(MouseButtons.None, LoWord(lParam), HiWord(lParam), 0));
-    this.RaisePointerMove(LoWord(lParam), HiWord(lParam));
+    var motion = new MouseEventArgs(MouseButtons.None, LoWord(lParam), HiWord(lParam), 0, CurrentModifiers());
+    this.MouseMove?.Invoke(this, motion);
+    this.RaisePointerMove(motion);
   }
 
   /// <summary>The canvas owns its window class and already tracks pointer messages, so it feeds the

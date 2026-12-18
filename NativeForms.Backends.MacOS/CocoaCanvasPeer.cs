@@ -321,13 +321,17 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       return;
 
     var at = LocationOf(self, theEvent);
-    canvas.MouseMove?.Invoke(canvas, new(MouseButtons.None, at.X, at.Y, 0, ModifiersOf(theEvent)));
+    var motion = new MouseEventArgs(MouseButtons.None, at.X, at.Y, 0, ModifiersOf(theEvent));
+    canvas.MouseMove?.Invoke(canvas, motion);
+    canvas.PointerMove?.Invoke(canvas, motion);
   }
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnMouseExited(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is { } canvas)
+    if (CanvasOf(self) is { } canvas) {
       canvas.MouseLeave?.Invoke(canvas, EventArgs.Empty);
+      canvas.PointerLeave?.Invoke(canvas, EventArgs.Empty);
+    }
   }
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
@@ -625,19 +629,5 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     _canvases.TryRemove(_view, out _);
     CocoaFocus.Forget(_view);
     CocoaCursor.Forget(_view);
-  }
-
-  /// <summary>
-  /// Keeps the two events a canvas never raises referenced, so the compiler does not report them as
-  /// dead.
-  /// </summary>
-  /// <remarks>
-  /// Both of them and no others. An owner-drawn control is watched through its own mouse pipeline
-  /// rather than through the peer's hover channel, so nothing here ever reports the pointer that way
-  /// — the channel exists because <c>IControlPeer</c> has it, and a native widget is what uses it.
-  /// </remarks>
-  private void Unused() {
-    PointerMove?.Invoke(this, new(MouseButtons.None, 0, 0, 0));
-    PointerLeave?.Invoke(this, EventArgs.Empty);
   }
 }
