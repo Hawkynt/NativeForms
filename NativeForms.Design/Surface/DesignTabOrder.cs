@@ -41,7 +41,9 @@ public static class DesignTabOrder {
   public static IReadOnlyList<string> ReadingOrder(DesignScene scene, string container) {
     ArgumentNullException.ThrowIfNull(scene);
     ArgumentNullException.ThrowIfNull(container);
-    var items = scene.ChildrenOf(container).Where(c => TakesPart(scene, c)).Select(c => (Name: c, Bounds: scene.BoundsOf(c))).OrderBy(i => i.Bounds.Top).ThenBy(i => i.Bounds.Left).ToList();
+    // Order siblings by their authored positions. BoundsOf already includes the peer's RTL
+    // reflection, so sorting those rectangles by direction here would reverse each row twice.
+    var items = scene.ChildrenOf(container).Where(c => TakesPart(scene, c)).Select(c => (Name: c, Bounds: scene.Find(c)!.Bounds)).OrderBy(i => i.Bounds.Top).ThenBy(i => i.Bounds.Left).ToList();
     var rightToLeft = IsRightToLeft(scene, container);
     List<string> order = [];
     var rest = items;

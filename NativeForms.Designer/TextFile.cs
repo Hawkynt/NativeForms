@@ -82,6 +82,30 @@ internal static class TextFile {
     }
   }
 
+  // Stage all files first, then move them without replacing any pre-existing form or translation.
+  internal static void CreateCopies(IReadOnlyDictionary<string, byte[]> files) {
+    List<string> temporary = [];
+    List<string> created = [];
+    try {
+      foreach (var (file, bytes) in files) {
+        var path = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+        temporary.Add(path);
+        stream.Write(bytes);
+      }
+      foreach (var file in files.Keys) {
+        File.Move(temporary[created.Count], file);
+        created.Add(file);
+      }
+    } catch {
+      foreach (var file in created)
+        TryDelete(file);
+      foreach (var file in temporary)
+        TryDelete(file);
+      throw;
+    }
+  }
+
   private static void TryDelete(string path) {
     try {
       File.Delete(path);

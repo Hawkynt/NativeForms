@@ -252,7 +252,7 @@ public sealed class DesignSurface {
       if (DesignGeometry.GripAt(this.GripsOf(name), point) is var grip and not GripKind.None) {
         this.Selection.MakePrimary(name);
         _grip = grip;
-        _dragged.Add((name, this.Scene.Find(name)!.Bounds));
+        _dragged.Add((name, DesignScene.VisualBounds(this.Scene.Find(name)!)));
         _preview = _dragged[0].Start;
         _mode = Mode.Resizing;
         return true;
@@ -347,7 +347,7 @@ public sealed class DesignSurface {
   private void BeginMove() {
     foreach (var name in this.Selection.Names)
       if (this.IsMovable(name) && !this.HasSelectedAncestor(name))
-        _dragged.Add((name, this.Scene.Find(name)!.Bounds));
+        _dragged.Add((name, DesignScene.VisualBounds(this.Scene.Find(name)!)));
 
     _mode = _dragged.Count > 0 ? Mode.PendingMove : Mode.Idle;
   }
@@ -377,8 +377,10 @@ public sealed class DesignSurface {
     }
 
     _delta = new(moved.X - start.X, moved.Y - start.Y);
-    foreach (var (name, bounds) in _dragged)
-      this.Scene.Find(name)!.Bounds = Offset(bounds, _delta);
+    foreach (var (name, bounds) in _dragged) {
+      var control = this.Scene.Find(name)!;
+      control.Bounds = DesignScene.Reflect(control, Offset(bounds, _delta));
+    }
 
     this.AdornersChanged?.Invoke(this, EventArgs.Empty);
   }
@@ -411,18 +413,20 @@ public sealed class DesignSurface {
     if (name == DesignDocument.RootName)
       control.Size = resized.Size;
     else
-      control.Bounds = resized;
+      control.Bounds = DesignScene.Reflect(control, resized);
 
     this.AdornersChanged?.Invoke(this, EventArgs.Empty);
   }
 
   private void CommitMove() {
-    this.Run("component.move", Moves(_dragged.Select(d => (d.Name, new Point(d.Start.X + _delta.X, d.Start.Y + _delta.Y)))));
+    this.Run("component.move", Moves(_dragged.Select(d => (d.Name, DesignScene.Reflect(this.Scene.Find(d.Name)!, Offset(d.Start, _delta)).Location))));
   }
 
   private void CommitResize() {
     var (name, start) = _dragged[0];
-    var bounds = _preview;
+    var control = this.Scene.Find(name)!;
+    var bounds = DesignScene.Reflect(control, _preview);
+    start = DesignScene.Reflect(control, start);
     var change = new JsonObject { ["component"] = name };
     if (name != DesignDocument.RootName && bounds.Location != start.Location) {
       change["x"] = bounds.X;
@@ -545,7 +549,12 @@ public sealed class DesignSurface {
     if (names.Count == 0)
       return false;
 
-    var moves = names.Select(n => (n, Step(this.Scene.Find(n)!.Location, dx, dy, toGrid ? this.GridSize : Size.Empty)));
+    var moves = names.Select(n => {
+      var control = this.Scene.Find(n)!;
+      var bounds = DesignScene.VisualBounds(control);
+      bounds.Location = Step(bounds.Location, dx, dy, toGrid ? this.GridSize : Size.Empty);
+      return (n, DesignScene.Reflect(control, bounds).Location);
+    });
     this.Run("component.move", Moves(moves), "move|" + string.Join(",", names));
     return true;
   }
@@ -774,6 +783,11 @@ public sealed class DesignSurface {
   private bool ApplyTabOrder(string description, IReadOnlyDictionary<string, int> plan) => this.ApplyTabOrder(description, plan, null);
 
   private bool ApplyTabOrder(string description, IReadOnlyDictionary<string, int> plan, string? mergeKey) {
+    if (this.History.ValidateCultureEdit is not null) {
+      this.LastError = "Switch to Default to change tab order.";
+      return false;
+    }
+
     var changes = plan.Where(p => this.Scene.Find(p.Key) is { } control && control.TabIndex != p.Value).ToList();
     if (changes.Count == 0)
       return false;

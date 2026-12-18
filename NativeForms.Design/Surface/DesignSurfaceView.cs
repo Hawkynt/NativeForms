@@ -256,8 +256,8 @@ public sealed class DesignSurfaceView : Panel {
     _root = scene.Root;
     _root.ThemeOverride = this.RootTheme;
     if (this.Zoom == 1) {
-      this.Controls.Add(_root);
       this.HookTree(_root);
+      this.Controls.Add(_root);
     } else
       this.Controls.Add(_picture);
 
@@ -435,6 +435,11 @@ public sealed class DesignSurfaceView : Panel {
     if (!_hooked.TryAdd(control, null))
       return;
 
+    // Widget activation alone has no press/drag/release sequence. Use the toolkit's themed
+    // input path for these design-time controls before the view creates their peers.
+    if (control is Button or Label or CheckBox or RadioButton)
+      control.UseNativeWidget = false;
+
     this.Hook(control);
     foreach (var child in control.Controls)
       this.HookTree(child);
@@ -494,7 +499,7 @@ public sealed class DesignSurfaceView : Panel {
   private Point ToView(Control control, MouseEventArgs e) {
     var p = new Point(e.X, e.Y);
     for (var c = control; c is not null && !ReferenceEquals(c, this); c = c.Parent)
-      p.Offset(c.Location);
+      p.Offset(DesignScene.VisualBounds(c).Location);
 
     return p;
   }

@@ -17,6 +17,16 @@ internal sealed class DesignSurfaceViewTests {
   }
 
   [Test]
+  public void Design_buttons_accept_press_and_drag_before_activation_without_changing_the_form_file() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.Editor);
+    var text = surface.History.Text;
+    _ = new DesignSurfaceView(surface);
+    var button = surface.Scene.Find("button1")!;
+    Assert.That(button.UseNativeWidget, Is.False, "native buttons expose click but no drag start");
+    Assert.That(surface.History.Text, Is.EqualTo(text));
+  }
+
+  [Test]
   public void Given_SelectedButton_When_Arranged_Then_EightPrimaryGripsAndAFrameOverIt() {
     var view = new DesignSurfaceView(SurfaceSamples.Surface(SurfaceSamples.Editor));
     view.Surface.Selection.Set("button1");

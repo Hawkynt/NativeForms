@@ -191,6 +191,21 @@ public sealed class ResourceTable {
   private static bool Same(ResxDocument document, byte[]? saved)
     => saved is null ? document.Entries.Count == 0 && document.Metadata.Count == 0 : document.ToBytes().AsSpan().SequenceEqual(saved);
 
+  // A designer may keep a translation open while the standalone resource editor changes the file.
+  internal void CheckBeforeSave() {
+    Check(null, _neutral, _savedNeutral);
+    foreach (var (culture, document) in _cultures)
+      Check(culture, document, _saved.GetValueOrDefault(culture));
+
+    void Check(string? culture, ResxDocument document, byte[]? saved) {
+      if (Same(document, saved))
+        return;
+      var file = this.Set.PathOf(culture);
+      if (File.Exists(file) ? saved is null || !File.ReadAllBytes(file).AsSpan().SequenceEqual(saved) : saved is not null)
+        throw new IOException($"'{file}' changed on disk. Reload the form or save a copy under another name.");
+    }
+  }
+
   /// <summary>The share of the neutral string keys a culture translates (present and different, or with an empty neutral value), 0 to 1.</summary>
   public double TranslatedRatio(string culture) {
     var keys = _neutral.Entries.Where(e => e.Kind == ResxValueKind.String).Select(e => e.Name).ToList();

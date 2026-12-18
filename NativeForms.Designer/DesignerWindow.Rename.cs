@@ -118,6 +118,8 @@ internal sealed partial class DesignerWindow {
     var files = new RenameFiles(session, result, designer, code);
     history.ReplaceFiles($"Rename {result.OldName} to {result.NewName}", designer, code, forward => {
       try {
+        if (session.HasTranslationEdits)
+          throw new DesignerException("Save the pending translations before renaming project files.");
         files.Apply(forward);
       } catch (Exception e) when (IsRenameError(e)) {
         _prompts.ShowError(e.Message);
