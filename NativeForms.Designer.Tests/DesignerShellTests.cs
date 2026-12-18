@@ -192,6 +192,23 @@ internal sealed class DesignerShellTests {
   }
 
   [Test]
+  public void Position_tools_are_enabled_for_the_selection_they_can_act_on() {
+    using var scratch = new ScratchFolder();
+    var window = Window();
+    window.Open(scratch.MainForm());
+    window.Surface!.Selection.Set("okButton");
+    Assert.That(window.Commands["position.swap"].Enabled, Is.False);
+    window.Commands["target.form"].Execute();
+    Assert.That(window.Commands["align.centers"].Enabled, Is.True);
+    window.Surface.Selection.Set(["okButton", "panel1"]);
+    Assert.That(window.Commands["position.swap"].Enabled, Is.True);
+    Assert.That(window.Commands["pack.horizontal"].Enabled, Is.True);
+    Assert.That(window.Commands["flow.reverse"].Enabled, Is.False);
+    window.Commands["position.swap"].Execute();
+    Assert.That(window.Surface.Scene.Find("okButton")!.Top, Is.EqualTo(60));
+  }
+
+  [Test]
   public void The_alignment_target_changes_what_one_control_can_do() {
     using var scratch = new ScratchFolder();
     var window = Window();

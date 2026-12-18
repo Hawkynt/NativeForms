@@ -711,14 +711,23 @@ controls move. The document is written once, on release.
 
 On **Home**, choose **Align to** before clicking an edge or centre. **Primary** keeps the
 control with the thicker frame fixed. **Selection** uses the group's bounding box. **Parent**
-uses the container's display area inside its padding, even for one selected control.
+uses the container's display area inside its padding, even for one selected control. **Form**
+uses the entire form's client area. A nested control keeps its parent, so check that the new
+position fits inside that container.
 For example, select a button, choose **Parent**, then **Centers** to centre it horizontally.
 
 Select at least three controls for **Distribute**. Horizontal and Vertical space the centres
 evenly. Use the gap commands when controls have different sizes and the clear space between
 them should match. Both operations keep the first and last controls in place.
 
-**Flip** mirrors the layout within its current bounds. **Rotate 90°** rotates control rectangles
+**Swap positions** exchanges the top left corners of two controls without resizing them.
+**Pack row** and **Pack column** close gaps along one axis while respecting facing margins.
+The first control stays put. Each control keeps its position on the other axis.
+
+**Mirror left/right** and **Mirror top/bottom** reflect positions within the selection.
+To change the direction of an entire stack, select a `FlowLayoutPanel` and use **Reverse flow**.
+The panel starts from the opposite edge and keeps its child collection and tab order intact.
+**Rotate 90°** rotates control rectangles
 clockwise, swaps width and height and keeps the group's top left corner fixed. Text stays upright.
 These commands act on movable siblings in the primary control's container. Docking and flow or
 table layout keep control of the positions they manage. Each arrangement takes one undo step.
