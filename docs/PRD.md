@@ -2377,6 +2377,9 @@ constructors work. The details are in [`designer.md`](designer.md).
 
 ### 17.5 Designer app, dotnet tool, IDE launch, item template (`NativeForms.Designer`, #114)
 
+- [x] The README shows every demo tab in order and a runnable PrintQuote form open in the
+      designer, with the selected button and its event handler visible. Verified on GTK.
+      Regression tests check the gallery files and the form's initial values, edit and undo.
 - [x] A NativeForms application (dogfooding): menu (File Open/Save/Exit, Edit Undo/Redo/Delete),
       toolbox by category (drag onto the surface, double-click or Enter adds to the selected
       container), design surface with its component tray, property and events grid, outline, status
