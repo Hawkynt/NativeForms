@@ -11,7 +11,10 @@ This page covers the designer (epic #115): [the designer app](#the-designer-app)
 
 ## The designer app
 
-![The NativeForms Designer on GTK: the ribbon's View tab with the selected button's contextual tab beside it, the toolbox, the design surface with rulers, a guide pair and grid dots, outline, property grid and the Errors pane](screenshots/designer-gtk.png)
+![Print estimate on GTK with the Copy quote button selected and its Click handler in Events](screenshots/designer-gtk.png)
+
+Open the [print estimate example](../examples/PrintQuote/) from the repository root with
+`dotnet run --project NativeForms.Designer -c Release -- examples/PrintQuote/QuoteForm.cs`.
 
 `NativeForms.Designer` is a NativeForms application that hosts the parts described below, in a
 [shell](#the-window) built from the toolkit's own `Ribbon`, `Backstage` and `DockPanel`: the toolbox on

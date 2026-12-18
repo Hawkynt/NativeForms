@@ -59,9 +59,7 @@ references but never registers is dropped again by the trimmer. The core package
 reflection reaches the running app. The Cocoa backend reaches AppKit, CoreGraphics and CoreText
 through the Objective-C runtime; it is still under construction (see [Status](#-status)).
 
-The designer tool (`Hawkynt.NativeForms.Designer`) and the item template package
-(`Hawkynt.NativeForms.Templates`) are not on NuGet yet; [Designer](#-designer) shows how to pack them
-from a checkout.
+[Try the designer](#-designer) from this checkout, or [import an existing app](#import-an-existing-app).
 
 ## 🚀 Quick start
 
@@ -88,19 +86,21 @@ reflection-free two-way `PropertyBinding<T>` live in `Hawkynt.NativeForms.Compon
 
 ## 🖼️ Screenshots
 
-The bundled `NativeForms.Demo` is a tabbed gallery of every control. These are captured on Linux/GTK
-by the demo's headless autopilot (`--autopilot`), which drives the whole gallery with synthesized
-input and photographs it in-process:
+Explore all 18 tabs in `NativeForms.Demo`, in the order they appear in the app. The demo's
+`--autopilot` walkthrough captured these on Linux with GTK. Click any image for the full view.
 
 | | | |
 |:---:|:---:|:---:|
-| ![Basics](docs/screenshots/01-basics.png)<br>**Buttons, MVVM, toggles** | ![Input](docs/screenshots/02-input.png)<br>**Text, spinners, dates** | ![Lists & trees](docs/screenshots/03-lists.png)<br>**Lists, trees, combos** |
-| ![DataGridView](docs/screenshots/04-grid.png)<br>**DataGridView (15 column kinds)** | ![Layout](docs/screenshots/05-layout.png)<br>**Layout containers** | ![Docking](docs/screenshots/06-docking.png)<br>**Dock / float / auto-hide** |
-| ![Pickers](docs/screenshots/07-pickers.png)<br>**File/folder/drive pickers** | ![Ribbon](docs/screenshots/08-ribbon.png)<br>**Office-style ribbon** | ![Calendar](docs/screenshots/09-calendar.png)<br>**Outlook-style scheduler** |
-| ![Menus](docs/screenshots/19-menus.png)<br>**Context menus & attach points** | ![Tools](docs/screenshots/20-toolbars.png)<br>**Hosted controls, animation states** | ![Date & Time](docs/screenshots/21-datetime.png)<br>**Day shading, blocked days, pickers** |
-| ![Widgets](docs/screenshots/28-widgets.png)<br>**App shell: rail, chips, toasts, zoom** | ![Editors](docs/screenshots/29-editors.png)<br>**PropertyGrid & code editor** | ![Colour mixer](docs/screenshots/25-colorpicker-mixer.png)<br>**ColorPicker mixer & numeric tabs** |
+| ![Buttons, MVVM counter and toggles](docs/screenshots/01-basics.png)<br>**Basics** | ![Text fields, spinners and dates](docs/screenshots/02-input.png)<br>**Input** | ![Lists, trees and combo boxes](docs/screenshots/03-lists.png)<br>**Lists** |
+| ![DataGridView column types](docs/screenshots/04-grid.png)<br>**Grid** | ![Layout containers](docs/screenshots/05-layout.png)<br>**Layout** | ![Docked, floating and auto-hide panes](docs/screenshots/06-docking.png)<br>**Dock** |
+| ![File, folder and drive pickers](docs/screenshots/07-pickers.png)<br>**Pickers** | ![Ribbon commands and groups](docs/screenshots/08-ribbon.png)<br>**Ribbon** | ![Appointment scheduler](docs/screenshots/09-calendar.png)<br>**Calendar** |
+| ![Context menus and attach points](docs/screenshots/19-menus.png)<br>**Menus** | ![Toolbars with hosted controls](docs/screenshots/20-toolbars.png)<br>**Tools** | ![Day shading, blocked dates and time pickers](docs/screenshots/21-datetime.png)<br>**Date/Time** |
+| ![PictureBox sizing and transparency](docs/screenshots/24-images.png)<br>**Images** | ![Navigation rail, chips and notifications](docs/screenshots/28-widgets.png)<br>**Widgets** | ![Property grid and code editor](docs/screenshots/29-editors.png)<br>**Editors** |
+| ![Native and themed controls side by side](docs/screenshots/30-native.png)<br>**Native** | ![Embedded page in WebKitGTK](docs/screenshots/31-web.png)<br>**Web** | ![GraphView pipeline with connected ports](docs/screenshots/32-diagram.png)<br>**Diagram** |
 
-More: [docking drag overlays](docs/screenshots/docking-drag.png) · [the month scheduler](docs/screenshots/calendar-month.png) · [a modal MessageBox](docs/screenshots/messagebox.png) · [a context menu](docs/screenshots/context-menu.png). The full set lives in [`docs/screenshots/`](docs/screenshots/).
+See the [colour mixer](docs/screenshots/25-colorpicker-mixer.png), [docking overlays](docs/screenshots/docking-drag.png),
+[month scheduler](docs/screenshots/calendar-month.png), [modal dialog](docs/screenshots/messagebox.png)
+and [context menu](docs/screenshots/context-menu.png) in action, or browse [all screenshots](docs/screenshots/).
 
 ## 🎯 What it is
 
@@ -169,51 +169,55 @@ representative property settings, plus the MVVM counter wiring.
 
 ## 🎨 Designer
 
-The NativeForms Designer is a standalone visual designer built with NativeForms. It edits
-`MyForm.Designer.cs` and adds event handlers to `MyForm.cs`. It never compiles or instantiates your
-form, so generic forms and forms with private constructors open too.
+Open the [print estimate example](examples/PrintQuote/) to try the designer with a working app.
+It calculates a quote from the number of copies, paper stock, ink and finishing options.
 
-Neither package is on NuGet yet, so pack them from a checkout first:
+![Print estimate open in the NativeForms designer on GTK with Copy quote selected, resize handles, the control tree and the Click handler in Events](docs/screenshots/designer-gtk.png)
+
+From the repository root with .NET 10, open the form and then run the app with these commands.
+
+```sh
+dotnet run --project NativeForms.Designer -c Release -- examples/PrintQuote/QuoteForm.cs
+dotnet run --project examples/PrintQuote -c Release
+```
+
+1. Select **Copy quote**. In **Events**, double-click the **Click** row to open `CopyQuoteClick` in the [code-behind](examples/PrintQuote/QuoteForm.cs).
+2. Return to **Design** with **Shift+F7**. Resize the button or change its **Text** in **Properties**. Use **Ctrl+Z** to undo.
+3. In the [running app](docs/screenshots/print-quote-gtk.png), clear **Full color**. The estimate for 250 two-sided matte copies drops from $120 to $50. **Copy quote** puts the details on the clipboard.
+
+The designer edits [the layout](examples/PrintQuote/QuoteForm.Designer.cs) without instantiating
+your form. Use **F7** for C# editing and compiler diagnostics. Only open trusted projects with
+project analysis enabled, as project evaluation and analyzers can run code.
+
+### Import an existing app
+
+Choose **File → Import project** for WinForms, ASP.NET Web Forms, WPF, WinUI or .NET MAUI.
+Select a project or solution and leave the destination blank to work on a separate copy.
+The designer opens the first converted form and a [migration report](docs/designer.md#importing-existing-projects).
+Double-click a finding to jump to the source. Review custom controls, bindings, platform-specific
+code and server logic that need a manual port.
+
+```sh
+dotnet run --project NativeForms.Designer -c Release -- import MyApp.sln --out MyApp.NativeForms
+```
+
+The importer builds the converted app by default. For untrusted projects, use the CLI with
+`--no-build` to inspect the conversion first.
+
+### Install the tool and form template
 
 ```sh
 dotnet pack NativeForms.sln -c Release -o dist
 dotnet tool install --global Hawkynt.NativeForms.Designer --add-source ./dist
-dotnet new install ./dist/Hawkynt.NativeForms.Templates.1.0.0.nupkg   # the item template package
-dotnet new nativeforms-form -n MainForm                  # add --generic T or --no-default-ctor
-nativeforms-designer MainForm.cs                         # --project App.csproj names the project
+dotnet new install ./dist/Hawkynt.NativeForms.Templates.1.0.0.nupkg
+dotnet new nativeforms-form -n MainForm
+nativeforms-designer MainForm.cs
 ```
 
-Its window is built from the toolkit's own shell controls: a ribbon with a backstage (recent forms
-with pins, settings) and a contextual tab for the selected control, docking panes whose layout is
-saved, and a hamburger menu with every command once the window gets narrow
-([the window](docs/designer.md#the-window)). The surface has rulers with guides to pull out, grid
-dots, snap lines to edges, text baselines and margins with the distance shown, and zooms from 25% to
-400%. F7 shows the code-behind in an editor tab that shares the surface's undo history.
-The form previews in any of the project's themes, which a theme editor builds with contrast warnings.
-The tab order is set in reading order or by clicking numbered badges, and duplicate access keys are flagged.
-A vision simulation shows it as seen with a colour-vision deficiency, blurred vision or reduced contrast.
-New and Save As write and rename both halves of a form. A form changed on disk while it has
-unsaved edits is merged three ways, and conflicting lines are named before anything is lost. Opened
-inside a project, the toolbox also lists that project's own controls, read from source with Roslyn,
-and its user controls show their own design on other forms.
-Every edit is a named command with a JSON schema, a diff preview and one undo step. The same commands
-drive a windowless `DesignSession` for scripts and tool servers, including `form.render` to a PNG
-([`docs/designer.md`](docs/designer.md#the-command-layer)). Designer rules check accessibility,
-clipping and resource use after every edit. Findings show as badges with one-click fixes, and their
-severities come from `.editorconfig` ([`docs/designer-rules.md`](docs/designer-rules.md)). The View
-tab switches the designer between the desktop's theme, light and dark at run time, and previews the form
-in light or dark on its own ([themes](docs/designer.md#themes)).
-
-![The NativeForms Designer: ribbon, toolbox, design surface with rulers, guides and grid, outline, property grid and Errors pane](docs/screenshots/designer-gtk.png)
-
-Launch it from Visual Studio ("Open With…" or External Tools), VS Code (a task) or Rider (an External
-Tool): [`docs/designer.md`](docs/designer.md#launching-it-from-your-ide) has the set-up.
-
-**Roadmap.** The designer is to become the toolkit's control showcase, with a full code editor next to
-its ribbon-and-docking shell and themes. The plan is the epic
-[#177](https://github.com/Hawkynt/NativeForms/issues/177); its sub-epics include showcased controls #280,
-shell and modern UI #281, code editor #282, bindings and dependency graphs #283, UserControls #284,
-responsive layouts #285, accessibility #286, low-resource targets #287 and a WinForms project importer #178.
+See the [designer guide](docs/designer.md) for [IDE setup](docs/designer.md#launching-it-from-your-ide),
+[layout and snapping](docs/designer.md#the-window), [themes](docs/designer.md#themes),
+[accessibility checks](docs/designer-rules.md) and [scripting](docs/designer.md#the-command-layer).
+Follow [#177](https://github.com/Hawkynt/NativeForms/issues/177) for the designer roadmap.
 
 ## 📋 Status
 
