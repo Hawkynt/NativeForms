@@ -748,6 +748,8 @@ table layout keep control of the positions they manage. Each arrangement takes o
 | Shift+arrows | Move by a full grid cell, keeping the offset from the grid. For the form or an entirely docked selection this still resizes by 1 px. |
 | Alt+arrows / Ctrl+Shift+arrows | Resize at the right or bottom edge, by 1 px / to the next grid line. |
 | Tab / Shift+Tab | Cycle through controls on the surface in tab index order, forward or backward. Ctrl+Tab stays available to the host. |
+| Alt+hover | With a control selected, shows its distances to the component under the pointer (the gap on each axis where they are apart, the edge offsets where they overlap or nest) and to its container's padded client area. Releasing Alt, moving without it or leaving the form hides them. |
+| Double-click a distance | Opens a box for the exact distance; Enter moves the primary selection so the distance matches, as one undo step, and Escape cancels. Docked controls do not move. |
 | Delete | Removes the selection and its children. |
 | Escape | Cancels a drag in progress, otherwise selects the container of the primary selection. |
 | Ctrl+Z / Ctrl+Y, Ctrl+Shift+Z | Undo / redo. |
