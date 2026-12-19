@@ -119,7 +119,7 @@ internal sealed class SettingsImportTests : ImportFixture {
     var emit = compilation.Emit(file);
     Assert.That(emit.Success, Is.True, string.Join("\n", emit.Diagnostics));
     File.WriteAllText(Path.ChangeExtension(file, ".runtimeconfig.json"), """
-      {"runtimeOptions":{"tfm":"net10.0","framework":{"name":"Microsoft.NETCore.App","version":"10.0.0"}}}
+      {"runtimeOptions":{"tfm":"net11.0","framework":{"name":"Microsoft.NETCore.App","version":"11.0.0"}}}
       """);
     var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, ArgumentList = { file } };
     start.Environment["XDG_CONFIG_HOME"] = Path.Combine(this.Output, "Config");
