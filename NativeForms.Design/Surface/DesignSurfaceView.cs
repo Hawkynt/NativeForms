@@ -432,6 +432,15 @@ public sealed class DesignSurfaceView : Panel {
     if (!surface.RubberBand.IsEmpty)
       this.Frame(ref used, AdornerKind.RubberBand, surface.RubberBand);
 
+    if (!surface.DockPreview.IsEmpty)
+      this.Frame(ref used, AdornerKind.DockPreview, surface.DockPreview, 3);
+    foreach (var (dock, bounds) in surface.DockTargets) {
+      this.Place(ref used, AdornerKind.DockTarget, bounds);
+      var target = _glyphs[used - 1];
+      target.SpacingSide = dock;
+      target.Highlight = dock == surface.DockTarget;
+    }
+
     foreach (var (name, finding) in surface.Badges)
       if (scene.Contains(name) || name == DesignDocument.RootName) {
         var bounds = name == DesignDocument.RootName ? new Rectangle(Point.Empty, scene.Root.Size) : scene.BoundsOf(name);
@@ -717,6 +726,12 @@ public enum AdornerKind {
 
   /// <summary>A draggable side of the current selection's margin or padding.</summary>
   SpacingHandle,
+
+  /// <summary>A dock target shown while one control is moved; its side is in the glyph.</summary>
+  DockTarget,
+
+  /// <summary>The frame of where the moved control would dock.</summary>
+  DockPreview,
 }
 
 /// <summary>One adorner: a small opaque control that paints a grip, a frame edge, a snap line or the container glyph.</summary>
@@ -739,6 +754,14 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
   /// <summary>The index of the measurement a distance label shows, or -1.</summary>
   public int Measurement { get; set; } = -1;
 
+  private static Rectangle DockGlyph(DockStyle side, Rectangle r) => side switch {
+    DockStyle.Top => new(r.X, r.Y, r.Width, Math.Max(2, r.Height / 3)),
+    DockStyle.Bottom => new(r.X, r.Bottom - Math.Max(2, r.Height / 3), r.Width, Math.Max(2, r.Height / 3)),
+    DockStyle.Left => new(r.X, r.Y, Math.Max(2, r.Width / 3), r.Height),
+    DockStyle.Right => new(r.Right - Math.Max(2, r.Width / 3), r.Y, Math.Max(2, r.Width / 3), r.Height),
+    _ => r,
+  };
+
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
@@ -749,6 +772,14 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
         g.FillRectangle(this.SpacingColor, all);
         g.DrawRectangle(this.Highlight ? Color.Black : Color.Gray, edge);
         g.DrawText(this.Label ?? string.Empty, new(theme.DefaultFont.Family, 8, FontStyle.Bold), Color.Black, all, ContentAlignment.MiddleCenter);
+        break;
+      case AdornerKind.DockTarget:
+        g.FillRectangle(this.Highlight ? Color.FromArgb(190, 234, 231) : theme.WindowBackground, all);
+        g.DrawRectangle(AnchorDiagram.DockColor, edge);
+        g.FillRectangle(AnchorDiagram.DockColor, DockGlyph(this.SpacingSide, Rectangle.Inflate(all, -4, -4)));
+        break;
+      case AdornerKind.DockPreview:
+        g.FillRectangle(AnchorDiagram.DockColor, all);
         break;
       case AdornerKind.PrimaryGrip:
         g.FillRectangle(theme.WindowBackground, all);

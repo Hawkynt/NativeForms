@@ -365,6 +365,9 @@ public sealed partial class DesignSurface {
     var band = this.RubberBand;
     _mode = Mode.Idle;
     switch (mode) {
+      case Mode.Moving when this.DockTarget is { } dock:
+        this.CommitDock(dock);
+        break;
       case Mode.Moving when _delta != Point.Empty:
         this.CommitMove();
         break;
@@ -449,6 +452,8 @@ public sealed partial class DesignSurface {
       control.Bounds = DesignScene.Reflect(control, Offset(bounds, _delta));
     }
 
+    this.UpdateDockTargets(new(_start.X + dx, _start.Y + dy));
+
     this.AdornersChanged?.Invoke(this, EventArgs.Empty);
   }
 
@@ -524,7 +529,7 @@ public sealed partial class DesignSurface {
     _dragged.Clear();
     _delta = Point.Empty;
     _grip = GripKind.None;
-    var changed = _snapLines.Count > 0 || !this.RubberBand.IsEmpty;
+    var changed = this.ClearDockTargets() | _snapLines.Count > 0 || !this.RubberBand.IsEmpty;
     _snapLines = [];
     this.RubberBand = Rectangle.Empty;
     if (changed)
