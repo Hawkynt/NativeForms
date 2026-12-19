@@ -175,6 +175,56 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_AFormUsingHelpProvider_Then_TheImportMapsItInsteadOfGuardingIt() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Ask.Designer.cs"] = """
+        namespace Store;
+        partial class Ask {
+          private void InitializeComponent() {
+            this.name = new System.Windows.Forms.TextBox();
+            this.help = new System.Windows.Forms.HelpProvider();
+            this.SuspendLayout();
+            this.help.HelpNamespace = "manual.html";
+            this.help.SetHelpKeyword(this.name, "names.html");
+            this.help.SetHelpNavigator(this.name, System.Windows.Forms.HelpNavigator.Topic);
+            this.help.SetHelpString(this.name, "Your name");
+            this.help.SetShowHelp(this.name, true);
+            this.name.Location = new System.Drawing.Point(12, 12);
+            this.name.Name = "name";
+            this.Controls.Add(this.name);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TextBox name;
+          private System.Windows.Forms.HelpProvider help;
+        }
+        """,
+      ["Ask.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Ask : Form {
+          public Ask() { InitializeComponent(); }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Ask.Designer.cs"];
+    Compile(result.Files);
+    var doc = DesignDocument.Parse(converted);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(converted, Does.Not.Contain("System.Windows.Forms."));
+      Assert.That(converted, Does.Contain("this.help.HelpNamespace = \"manual.html\";"));
+      Assert.That(converted, Does.Contain("this.help.SetHelpString(this.name, \"Your name\");"));
+      Assert.That(converted, Does.Contain("this.help.SetHelpKeyword(this.name, \"names.html\");"));
+      Assert.That(converted, Does.Contain("this.help.SetShowHelp(this.name, true);"));
+      Assert.That(converted, Does.Contain("HelpNavigator.Topic);"));
+      Assert.That(doc.Diagnostics, Is.Empty, converted);
+      Assert.That(doc.FindComponent("help"), Is.Not.Null);
+      Assert.That(result.Report.Items.Where(i => i.Item.Contains("help", StringComparison.Ordinal)).Select(i => i.Outcome), Has.None.EqualTo(MigrationOutcome.NeedsAttention));
+    });
+  }
+
+  [Test]
   public void Code_behind_uses_symbols_preserves_unrelated_names_and_keeps_unavailable_calls() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Home.cs"] = """
