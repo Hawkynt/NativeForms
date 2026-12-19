@@ -182,6 +182,10 @@ internal static partial class ProjectMigration {
   private static partial Regex BuildDiagnostic();
 
   private static async Task<bool> BuildAsync(string entry, string folder, MigrationReport report, CancellationToken token) {
+    // Build through the resolved path: given a path through a symbolic link, MSBuild keeps the link in
+    // ProjectDir while the compiler resolves its inputs, and the two no longer share a prefix.
+    entry = RealPath(entry);
+    folder = RealPath(folder);
     var info = new ProcessStartInfo("dotnet") {
       ArgumentList = { "build", entry, "-c", "Release", "--nologo", "--disable-build-servers", "-v", "minimal" },
       WorkingDirectory = folder,
@@ -231,5 +235,23 @@ internal static partial class ProjectMigration {
     if (!succeeded && !hasError)
       report.Add(new(Path.GetFileName(entry), 0, "dotnet build", MigrationOutcome.NeedsAttention, log.Trim()));
     return succeeded;
+  }
+
+  /// <summary>An existing path with every symbolic link or junction along it resolved; a missing part stays as written.</summary>
+  internal static string RealPath(string path) {
+    var full = Path.GetFullPath(path);
+    var root = Path.GetPathRoot(full) ?? "";
+    var current = root;
+    var parts = full[root.Length..].Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+    for (var i = 0; i < parts.Length; ++i) {
+      var next = Path.Combine(current, parts[i]);
+      FileSystemInfo info = Directory.Exists(next) ? new DirectoryInfo(next) : new FileInfo(next);
+      if (!info.Exists)
+        return Path.Combine([next, .. parts[(i + 1)..]]);
+      current = info.LinkTarget is not null && info.ResolveLinkTarget(returnFinalTarget: true) is { } target
+        ? RealPath(target.FullName)
+        : next;
+    }
+    return current;
   }
 }
