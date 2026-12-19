@@ -120,6 +120,47 @@ internal sealed class ImportCommandTests {
   }
 
   [Test]
+  public void Real_path_resolves_every_linked_folder_and_keeps_a_missing_tail() {
+    if (OperatingSystem.IsWindows())
+      Assert.Ignore("Creating directory links requires elevated privileges on some Windows hosts.");
+
+    using var scratch = new ScratchFolder();
+    var physical = Directory.CreateDirectory(scratch.File("physical/inner")).FullName;
+    var outer = Directory.CreateSymbolicLink(scratch.File("outer"), Path.GetDirectoryName(physical)!).FullName;
+    File.WriteAllText(Path.Combine(physical, "App.csproj"), "");
+    var expected = ProjectMigration.RealPath(Path.Combine(physical, "App.csproj"));
+    Assert.Multiple(() => {
+      Assert.That(ProjectMigration.RealPath(Path.Combine(outer, "inner", "App.csproj")), Is.EqualTo(expected));
+      Assert.That(ProjectMigration.RealPath(Path.Combine(outer, "inner", "missing", "x.cs")), Is.EqualTo(Path.Combine(Path.GetDirectoryName(expected)!, "missing", "x.cs")));
+    });
+  }
+
+  [Test]
+  public async Task A_resource_class_in_a_subfolder_builds_when_the_output_runs_through_a_link() {
+    if (OperatingSystem.IsWindows())
+      Assert.Ignore("Creating directory links requires elevated privileges on some Windows hosts.");
+
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch, winForms: true);
+    var folder = Path.GetDirectoryName(file)!;
+    Directory.CreateDirectory(Path.Combine(folder, "Texts"));
+    File.WriteAllText(Path.Combine(folder, "Texts", "Resources.resx"), """
+      <?xml version="1.0" encoding="utf-8"?>
+      <root>
+        <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+        <resheader name="version"><value>2.0</value></resheader>
+        <data name="Go" xml:space="preserve"><value>Go</value></data>
+      </root>
+      """);
+    File.WriteAllText(Path.Combine(folder, "Home.cs"), "namespace App;\r\npartial class Home : System.Windows.Forms.Form {\r\n  public Home() { InitializeComponent(); this.Text = App.Texts.Resources.Go; }\r\n}\r\n");
+    // macOS /var is itself a link: the build used to see ProjectDir through it and the resx without it.
+    var physical = Directory.CreateDirectory(scratch.File("physical"));
+    var link = Directory.CreateSymbolicLink(scratch.File("alias"), physical.FullName);
+    var result = await ProjectMigration.RunAsync(new(file, Path.Combine(link.FullName, "output")));
+    Assert.That(result.Built, Is.True, result.Project.Report.ToMarkdown());
+  }
+
+  [Test]
   public async Task Skip_build_and_repeat_without_overwriting_the_report_or_project() {
     using var scratch = new ScratchFolder();
     var file = Project(scratch, true);
