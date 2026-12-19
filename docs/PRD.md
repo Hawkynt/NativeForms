@@ -827,6 +827,11 @@ strategy (may differ per platform; note exceptions inline).
       `ToolStripMenuItem`), `ToolStripControlHost` hosting a real `Control` (combo/date/time/colour
       pickers), overflow chevron popup, `ImageList`, `DefaultSize` 100×25 growing to its item row
       when shorter (docked without a height); `MenuStrip` 200×24 and `StatusStrip` 200×22 alike
+  - [x] `ToolStripComboBox` and `ToolStripTextBox` — `ToolStripControlHost`s around the toolkit's
+        `ComboBox` and native `TextBox` with the WinForms surface (`Items`, `SelectedIndex`,
+        `DropDownStyle`, `Text`, `TextBoxTextAlign`, `ReadOnly`, `MaxLength`, their events; the host
+        forwards `TextChanged`/`Key*`/`Enter`/`Leave`/focus events), WinForms default widths (121/100),
+        listed in the overflow with the control's text (#350)
 - [x] `StatusStrip` — `ToolStripStatusLabel` (incl. `Spring`; `&` shown as typed, `ToolStripItem.UseMnemonic`), embedded progress item (shared
       renderer), size grip, hosted controls via `ToolStripControlHost` (`HostWidth` slot, inset 2 px,
       pushed right by springs, hidden with their item) (#105)
@@ -1762,6 +1767,8 @@ same commit. `—` = not applicable.
 | `MenuStrip` + item model                                                         | ✔     | ✔    | [controls/menustrip.md](controls/menustrip.md)                                                       |
 | `ContextMenuStrip`                                                               | ✔     | ✔    | [controls/contextmenustrip.md](controls/contextmenustrip.md)                                         |
 | `ToolStrip`                                                                      | ✔     | ✔    | [controls/toolstrip.md](controls/toolstrip.md)                                                       |
+| `ToolStripComboBox`                                                              | ✔     | ✔    | [controls/toolstripcombobox.md](controls/toolstripcombobox.md)                                       |
+| `ToolStripTextBox`                                                               | ✔     | ✔    | [controls/toolstriptextbox.md](controls/toolstriptextbox.md)                                         |
 | `StatusStrip`                                                                    | ✔     | ✔    | [controls/statusstrip.md](controls/statusstrip.md)                                                   |
 | `ToolTip`                                                                        | ✔     | ✔    | [controls/tooltip.md](controls/tooltip.md)                                                           |
 | `NotifyIcon`                                                                     | ✔     | —    | [controls/notifyicon.md](controls/notifyicon.md)                                                     |

@@ -119,6 +119,8 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `ToggleSwitch` | owner-drawn | [toggleswitch.md](controls/toggleswitch.md) |
 | `TokenBox` | owner-drawn + hosted editor | [tokenbox.md](controls/tokenbox.md) |
 | `ToolStrip` | owner-drawn | [toolstrip.md](controls/toolstrip.md) |
+| `ToolStripComboBox` | hosted `ComboBox` | [toolstripcombobox.md](controls/toolstripcombobox.md) |
+| `ToolStripTextBox` | hosted native `TextBox` | [toolstriptextbox.md](controls/toolstriptextbox.md) |
 | `ToolTip` | owner-drawn (popup) | [tooltip.md](controls/tooltip.md) |
 | `TrackBar` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [trackbar.md](controls/trackbar.md) |
 | `TreeListView` | owner-drawn | [treelistview.md](controls/treelistview.md) |
