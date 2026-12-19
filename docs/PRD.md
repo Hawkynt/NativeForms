@@ -832,6 +832,10 @@ strategy (may differ per platform; note exceptions inline).
         `DropDownStyle`, `Text`, `TextBoxTextAlign`, `ReadOnly`, `MaxLength`, their events; the host
         forwards `TextChanged`/`Key*`/`Enter`/`Leave`/focus events), WinForms default widths (121/100),
         listed in the overflow with the control's text (#350)
+    - [x] The WinForms importer maps both (`WinFormsMapping`, no longer guarded by
+          `#if WINFORMS_ORIGINAL`; `TextBox.TextAlign`/`TextBoxTextAlign` through the
+          `HorizontalAlignment` enum map) and the designer replays them inside a strip with their
+          literal entries, `Text`, `HostWidth` and settings (#350)
 - [x] `StatusStrip` — `ToolStripStatusLabel` (incl. `Spring`; `&` shown as typed, `ToolStripItem.UseMnemonic`), embedded progress item (shared
       renderer), size grip, hosted controls via `ToolStripControlHost` (`HostWidth` slot, inset 2 px,
       pushed right by springs, hidden with their item) (#105)
