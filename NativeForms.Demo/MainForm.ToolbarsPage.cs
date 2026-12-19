@@ -6,8 +6,8 @@ namespace Hawkynt.NativeForms.Demo;
 internal sealed partial class MainForm {
   /// <summary>
   /// The Toolbars page: every <see cref="ToolStrip"/> item kind (button, toggle, drop-down, split,
-  /// separator, disabled) plus hosted real controls (combo, date/time pickers, colour swatch, text
-  /// box, check box), the <see cref="IconLabel"/> image/text orderings, and an animated image shown
+  /// separator, disabled) plus hosted real controls (a <see cref="ToolStripComboBox"/>, date/time
+  /// pickers, colour swatch, a <see cref="ToolStripTextBox"/>, check box), the <see cref="IconLabel"/> image/text orderings, and an animated image shown
   /// running next to a disabled (frozen, grayscale) copy.
   /// </summary>
   private TabPage BuildToolbarsPage() {
@@ -28,23 +28,25 @@ internal sealed partial class MainForm {
     split.Click += (_, _) => this.SetStatus("Toolbar: Run.");
     split.DropDownItems.Add(new ToolStripMenuItem("Run tests"));
 
-    var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-    combo.Items.AddRange(["Draft", "Final"]);
+    var combo = new ToolStripComboBox { DropDownStyle = ComboBoxStyle.DropDownList, HostWidth = 96 };
+    combo.Items.AddRange(["Draft", "Review", "Final"]);
     combo.SelectedIndex = 0;
+    combo.SelectedIndexChanged += (_, _) => this.SetStatus($"Toolbar: stage {combo.Text}.");
     var date = new DateTimePicker { Format = DateTimePickerFormat.Short };
     var time = new TimePicker { ShowSeconds = false };
     var color = new ColorPicker { SelectedColor = Color.RoyalBlue, AlphaEnabled = true };
-    var text = new TextBox { Text = "field" };
+    var search = new ToolStripTextBox { PlaceholderText = "Search", HostWidth = 90 };
+    search.TextChanged += (_, _) => this.SetStatus($"Toolbar: search \"{search.Text}\".");
     var live = new CheckBox { Text = "Live" };
 
     strip.Items.AddRange(
         newButton, saveButton, bold, disabled, new ToolStripSeparator(),
         more, split, new ToolStripSeparator(),
-        new ToolStripControlHost(combo) { HostWidth = 96 },
+        combo,
         new ToolStripControlHost(date) { HostWidth = 110 },
         new ToolStripControlHost(time) { HostWidth = 80 },
         new ToolStripControlHost(color) { HostWidth = 44 },
-        new ToolStripControlHost(text) { HostWidth = 90 },
+        search,
         new ToolStripControlHost(live) { HostWidth = 64 });
 
     // IconLabel: image before / after text, and disabled (greyed).

@@ -714,6 +714,14 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_entry_set_invisible_char(nint entry, uint ch);
 
+  /// <summary>Places the entry's text horizontally: 0 left, 0.5 centred, 1 right (mirrored under RTL).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_entry_set_alignment(nint entry, float xalign);
+
+  /// <summary>Sets a text view's default justification (<c>GtkJustification</c>: 0 left, 1 right, 2 centre).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_text_view_set_justification(nint textView, int justification);
+
   /// <summary>Caps the number of characters the entry accepts; 0 means unlimited.</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_entry_set_max_length(nint entry, int max);

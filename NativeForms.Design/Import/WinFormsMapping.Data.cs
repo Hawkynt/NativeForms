@@ -262,6 +262,7 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("AcceptsReturn", "PasswordChar", "PlaceholderText", "UseSystemPasswordChar"),
         Enum("CharacterCasing"),
+        Enum("TextAlign"),
       ],
     },
     Map("MaskedTextBox", "TextBoxBase", "MaskedTextBox") with {
@@ -500,6 +501,32 @@ public sealed partial class WinFormsMapping {
         ..Same("Spring"),
       ],
     },
+    Map("ToolStripComboBox", "ToolStripControlHost", "ToolStripComboBox") with {
+      Properties = [
+        ..Same("MaxDropDownItems"),
+        Enum("AutoCompleteMode"),
+        Enum("DropDownStyle"),
+      ],
+      Events = [
+        ..Same("DropDown", "DropDownClosed", "SelectedIndexChanged", "TextChanged"),
+        ..HostedControlEvents(),
+      ],
+      Methods = [
+        ..Same("Items.Add", "Items.AddRange"),
+      ],
+    },
+    Map("ToolStripTextBox", "ToolStripControlHost", "ToolStripTextBox") with {
+      Properties = [
+        ..Same("AcceptsReturn", "AcceptsTab", "MaxLength", "Multiline", "ReadOnly"),
+        Enum("BorderStyle"),
+        Enum("CharacterCasing"),
+        Enum("TextBoxTextAlign"),
+      ],
+      Events = [
+        ..Same("TextChanged"),
+        ..HostedControlEvents(),
+      ],
+    },
     Map("ToolStripProgressBar", "ToolStripControlHost", "ToolStripProgressBarItem") with {
       Properties = [
         ..Same("Maximum", "Minimum", "Value"),
@@ -579,8 +606,6 @@ public sealed partial class WinFormsMapping {
     Missing("PageSetupDialog", "CommonDialog", WinFormsFallback.ConditionalCode, "No printing support."),
     Missing("System.Drawing.Printing.PrintDocument", Component, WinFormsFallback.ConditionalCode, "No printing support."),
     Missing("ThreadExceptionDialog", "Form", WinFormsFallback.ConditionalCode, "Created in code, not designed; NativeForms has no stock exception dialog."),
-    Missing("ToolStripComboBox", "ToolStripControlHost", WinFormsFallback.ConditionalCode, "No combo box item for tool strips yet."),
-    Missing("ToolStripTextBox", "ToolStripControlHost", WinFormsFallback.ConditionalCode, "No text box item for tool strips yet."),
     Missing("ToolStripOverflowButton", "ToolStripDropDownButton", WinFormsFallback.ConditionalCode, "Created by the tool strip itself, never designed."),
     Missing("ToolStripOverflow", "ToolStripDropDown", WinFormsFallback.ConditionalCode, "Created by the tool strip itself, never designed."),
     Missing("ToolStripContainer", "ContainerControl", WinFormsFallback.Placeholder, "No tool strip container (docking tool strips at the form's edges) yet."),
@@ -647,6 +672,10 @@ public sealed partial class WinFormsMapping {
     Unsupported("ImageAlign", WinFormsFallback.ConditionalCode, $"A NativeForms {control} has no ImageAlign."),
     Unsupported("TextImageRelation", WinFormsFallback.ConditionalCode, $"A NativeForms {control} has no TextImageRelation."),
   ];
+
+  /// <summary>The control events WinForms' ToolStripControlHost declares, which the toolkit's combo and
+  /// text box items forward from their hosted control (the progress bar item hosts none).</summary>
+  private static IEnumerable<WinFormsMemberMap> HostedControlEvents() => Same("Enter", "KeyDown", "KeyPress", "KeyUp", "Leave");
 
   private static string Full(string name) => name.Contains('.', StringComparison.Ordinal) ? name : Forms + name;
 

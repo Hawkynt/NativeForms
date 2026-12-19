@@ -878,6 +878,7 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   private bool _hasFrame = true;
   private bool _enabled = true;
   private string _placeholder = string.Empty;
+  private ContentAlignment _textAlign = ContentAlignment.MiddleLeft;
 
   public CocoaTextBoxPeer()
       : base(Create(secure: false)) {
@@ -959,6 +960,19 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
       CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setBorderType:"), hasFrame ? 2 : 0);
     else
       CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setBezeled:"), hasFrame);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// A field and a text view both answer <c>setAlignment:</c>, so the message goes to whichever of the
+  /// two does the editing; the value is translated per architecture, because AppKit numbers centre and
+  /// right differently on Intel and on Apple silicon.
+  /// </remarks>
+  public void SetTextAlign(ContentAlignment alignment) {
+    _textAlign = alignment;
+    var target = _textView != 0 ? _textView : this.Handle;
+    if (target != 0)
+      CocoaRuntime.SendVoid(target, CocoaRuntime.sel_registerName("setAlignment:"), CocoaRuntime.TextAlignment(alignment));
   }
 
   /// <inheritdoc/>
@@ -1074,6 +1088,8 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
     this.SetReadOnly(_readOnly);
     this.SetHasFrame(_hasFrame);
     this.SetPlaceholder(_placeholder);
+    if (_textAlign != ContentAlignment.MiddleLeft)
+      this.SetTextAlign(_textAlign);
     this.OnEditorChanged();
   }
 

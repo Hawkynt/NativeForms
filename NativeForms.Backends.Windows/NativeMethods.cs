@@ -100,6 +100,12 @@ internal static partial class NativeMethods {
   /// <summary>Scrolls text horizontally as the caret passes the right edge (single-line editing).</summary>
   internal const uint ES_AUTOHSCROLL = 0x0080;
 
+  /// <summary>Centres the text in an edit control.</summary>
+  internal const uint ES_CENTER = 0x0001;
+
+  /// <summary>Right-aligns the text in an edit control.</summary>
+  internal const uint ES_RIGHT = 0x0002;
+
   /// <summary>A multiline edit control.</summary>
   internal const uint ES_MULTILINE = 0x0004;
 

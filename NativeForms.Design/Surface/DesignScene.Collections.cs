@@ -120,6 +120,8 @@ public sealed partial class DesignScene {
       nameof(ToolStripSeparator) => new ToolStripSeparator(),
       nameof(ToolStripStatusLabel) => new ToolStripStatusLabel(),
       nameof(ToolStripProgressBarItem) => new ToolStripProgressBarItem(),
+      nameof(ToolStripComboBox) => new ToolStripComboBox(),
+      nameof(ToolStripTextBox) => new ToolStripTextBox(),
       _ => null,
     };
     if (item is null)
@@ -128,14 +130,30 @@ public sealed partial class DesignScene {
     _building.Add(component);
     if (ConstructorText(component) is { } caption)
       item.Text = caption;
+    // Entries first, so a Text naming one of them selects it.
+    if (item is ToolStripComboBox list)
+      foreach (var op in component.Operations)
+        if (op.Member == "Items" && op.Kind is DesignStatementKind.ItemsAdd or DesignStatementKind.ItemsAddRange)
+          foreach (var code in op.Arguments)
+            if (SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax literal)
+              list.Items.Add(literal.Token.Value);
     foreach (var p in component.Properties)
       switch (p.Name) {
+        case "Text" when item is ToolStripTextBox box && TryConvert<string>(p.Value, out var text): box.Text = text; break;
+        case "Text" when item is ToolStripComboBox combo && TryConvert<string>(p.Value, out var text): combo.Text = text; break;
         case "Text" when TryConvert<string>(p.Value, out var text): item.Text = text; break;
         case "Enabled" when TryConvert<bool>(p.Value, out var enabled): item.Enabled = enabled; break;
         case "ToolTipText" when TryConvert<string>(p.Value, out var tip): item.ToolTipText = tip; break;
         case "Checked" when item is ToolStripMenuItem menu && TryConvert<bool>(p.Value, out var check): menu.Checked = check; break;
         case "Checked" when item is ToolStripButton button && TryConvert<bool>(p.Value, out var check): button.Checked = check; break;
         case "Spring" when item is ToolStripStatusLabel label && TryConvert<bool>(p.Value, out var spring): label.Spring = spring; break;
+        case "HostWidth" when item is ToolStripControlHost host && TryConvert<int>(p.Value, out var width) && width > 0: host.HostWidth = width; break;
+        case "DropDownStyle" when item is ToolStripComboBox combo && TryConvert<ComboBoxStyle>(p.Value, out var style) && style != ComboBoxStyle.Simple: combo.DropDownStyle = style; break;
+        case "MaxDropDownItems" when item is ToolStripComboBox combo && TryConvert<int>(p.Value, out var rows) && rows > 0: combo.MaxDropDownItems = rows; break;
+        case "ReadOnly" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var locked): box.ReadOnly = locked; break;
+        case "MaxLength" when item is ToolStripTextBox box && TryConvert<int>(p.Value, out var length): box.MaxLength = length; break;
+        case "PlaceholderText" when item is ToolStripTextBox box && TryConvert<string>(p.Value, out var hint): box.PlaceholderText = hint; break;
+        case "TextBoxTextAlign" when item is ToolStripTextBox box && TryConvert<Drawing.ContentAlignment>(p.Value, out var align): box.TextBoxTextAlign = align; break;
       }
     if (item is ToolStripDropDownItem parent)
       foreach (var op in component.Operations)

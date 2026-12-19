@@ -1,4 +1,5 @@
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
 
@@ -24,12 +25,15 @@ public class TextBox : Control {
   private int _selectionStart;
   private int _selectionLength;
 
-  /// <summary>Bit 0: <see cref="Pushing"/>; bits 1–2: <see cref="BorderStyle"/>. One byte for both, so
-  /// the public border setting costs no footprint — hosted composites are budgeted to the byte.</summary>
+  /// <summary>Bit 0: <see cref="Pushing"/>; bits 1–2: <see cref="BorderStyle"/>; bits 3–4: the column of
+  /// <see cref="TextAlign"/>. One byte for all three, so the public settings cost no footprint —
+  /// hosted composites are budgeted to the byte.</summary>
   private byte _flags = (byte)BorderStyle.Fixed3D << _BorderShift;
 
   private const int _BorderShift = 1;
   private const int _BorderMask = 0b110;
+  private const int _AlignShift = 3;
+  private const int _AlignMask = 0b11000;
 
   /// <summary>Whether the core is currently writing to the widget, so its echo is not a user edit.</summary>
   private bool Pushing {
@@ -153,6 +157,26 @@ public class TextBox : Control {
     }
   }
 
+  /// <summary>
+  /// How the text sits in the box: left, centred or right. Only the column of the value counts — a
+  /// text box has one line to place, so <see cref="ContentAlignment.TopRight"/> reads back as
+  /// <see cref="ContentAlignment.MiddleRight"/>. The counterpart of WinForms' <c>TextAlign</c>, which
+  /// takes a <c>HorizontalAlignment</c>; the importer maps that enum onto these three values.
+  /// Defaults to <see cref="ContentAlignment.MiddleLeft"/>.
+  /// </summary>
+  public ContentAlignment TextAlign {
+    get => (ContentAlignment)((int)ContentAlignment.MiddleLeft + ((_flags & _AlignMask) >> _AlignShift));
+    set {
+      var column = (int)value % 3;
+      var current = (_flags & _AlignMask) >> _AlignShift;
+      if (column == current)
+        return;
+
+      _flags = (byte)((_flags & ~_AlignMask) | (column << _AlignShift));
+      _peer?.SetTextAlign(this.TextAlign);
+    }
+  }
+
   /// <summary>Whether the native editor draws its own frame.</summary>
   private bool HasFrame => this.BorderStyle != BorderStyle.None;
 
@@ -270,6 +294,8 @@ public class TextBox : Control {
     textBox.SetMaxLength(this.MaxLength);
     if (!this.HasFrame)
       textBox.SetHasFrame(false);
+    if (this.TextAlign != ContentAlignment.MiddleLeft)
+      textBox.SetTextAlign(this.TextAlign);
     textBox.SetSelection(_selectionStart, _selectionLength);
   }
 

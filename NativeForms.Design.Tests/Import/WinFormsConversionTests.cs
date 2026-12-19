@@ -276,6 +276,80 @@ internal sealed class WinFormsConversionTests {
     }
   }
 
+  [Test]
+  public void Given_a_form_with_a_tool_strip_combo_and_text_box_Then_the_import_maps_them_instead_of_guarding_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Finder.Designer.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        partial class Finder {
+          private void InitializeComponent() {
+            this.bar = new System.Windows.Forms.ToolStrip();
+            this.stage = new System.Windows.Forms.ToolStripComboBox();
+            this.query = new System.Windows.Forms.ToolStripTextBox();
+            this.SuspendLayout();
+            this.bar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.stage, this.query });
+            this.stage.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.stage.Items.AddRange(new object[] { "Draft", "Review", "Final" });
+            this.stage.MaxDropDownItems = 5;
+            this.stage.Name = "stage";
+            this.stage.SelectedIndexChanged += new System.EventHandler(this.StageChanged);
+            this.query.MaxLength = 40;
+            this.query.Name = "query";
+            this.query.ReadOnly = true;
+            this.query.Text = "needle";
+            this.query.TextBoxTextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            this.query.TextChanged += new System.EventHandler(this.QueryChanged);
+            this.query.KeyDown += new System.Windows.Forms.KeyEventHandler(this.QueryKey);
+            this.ClientSize = new System.Drawing.Size(400, 200);
+            this.Controls.Add(this.bar);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.ToolStrip bar;
+          private System.Windows.Forms.ToolStripComboBox stage;
+          private System.Windows.Forms.ToolStripTextBox query;
+        }
+        """,
+      ["Finder.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Finder : Form {
+          public Finder() { InitializeComponent(); }
+          private void StageChanged(object sender, EventArgs e) {}
+          private void QueryChanged(object sender, EventArgs e) {}
+          private void QueryKey(object sender, KeyEventArgs e) {}
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Finder.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted.Split('\n').Select(l => l.TrimStart()), Has.None.StartsWith("#if"), converted);
+      // Only the item names stay behind, as for every tool strip item: the toolkit's items have none.
+      Assert.That(result.Files["Finder.cs"].Split('\n').Where(l => l.Contains("this.stage") || l.Contains("this.query")).Select(l => l.Trim()),
+        Is.EqualTo(new[] { "this.stage.Name = \"stage\";", "this.query.Name = \"query\";" }), result.Files["Finder.cs"]);
+      Assert.That(converted, Does.Contain("new global::Hawkynt.NativeForms.ToolStripComboBox()").And.Contain("new global::Hawkynt.NativeForms.ToolStripTextBox()"));
+      Assert.That(converted, Does.Contain("ContentAlignment.MiddleRight"));
+      Assert.That(converted, Does.Contain("stage.SelectedIndexChanged +=").And.Contain("query.TextChanged +=").And.Contain("query.KeyDown +="));
+    });
+
+    var scene = DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog);
+    var items = ((ToolStrip)scene.Find("bar")!).Items;
+    Assert.That(items.Select(i => i.GetType()), Is.EqualTo(new[] { typeof(ToolStripComboBox), typeof(ToolStripTextBox) }));
+    var stage = (ToolStripComboBox)items[0];
+    var query = (ToolStripTextBox)items[1];
+    Assert.Multiple(() => {
+      Assert.That(stage.Items, Is.EqualTo(new[] { "Draft", "Review", "Final" }));
+      Assert.That(stage.DropDownStyle, Is.EqualTo(ComboBoxStyle.DropDownList));
+      Assert.That(query.Text, Is.EqualTo("needle"));
+      Assert.That(query.ReadOnly, Is.True);
+      Assert.That(query.MaxLength, Is.EqualTo(40));
+      Assert.That(query.TextBoxTextAlign, Is.EqualTo(ContentAlignment.MiddleRight));
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

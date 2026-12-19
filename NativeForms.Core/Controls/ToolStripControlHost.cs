@@ -36,6 +36,58 @@ public class ToolStripControlHost : ToolStripItem {
     }
   } = 120;
 
+  /// <summary>Gives the hosted control the keyboard focus.</summary>
+  public void Focus() => this.Control.Focus();
+
+  /// <summary>Raised when the hosted control's text changes — every keystroke in a text box, every
+  /// new selection or edit in a combo box.</summary>
+  public event EventHandler? TextChanged {
+    add => this.Control.TextChanged += value;
+    remove => this.Control.TextChanged -= value;
+  }
+
+  /// <summary>Raised when a key is pressed in the hosted control.</summary>
+  public event EventHandler<KeyEventArgs>? KeyDown {
+    add => this.Control.KeyDown += value;
+    remove => this.Control.KeyDown -= value;
+  }
+
+  /// <summary>Raised when a key is released in the hosted control.</summary>
+  public event EventHandler<KeyEventArgs>? KeyUp {
+    add => this.Control.KeyUp += value;
+    remove => this.Control.KeyUp -= value;
+  }
+
+  /// <summary>Raised for each character typed into the hosted control.</summary>
+  public event EventHandler<KeyPressEventArgs>? KeyPress {
+    add => this.Control.KeyPress += value;
+    remove => this.Control.KeyPress -= value;
+  }
+
+  /// <summary>Raised when the hosted control becomes the active control.</summary>
+  public event EventHandler? Enter {
+    add => this.Control.Enter += value;
+    remove => this.Control.Enter -= value;
+  }
+
+  /// <summary>Raised when the hosted control stops being the active control.</summary>
+  public event EventHandler? Leave {
+    add => this.Control.Leave += value;
+    remove => this.Control.Leave -= value;
+  }
+
+  /// <summary>Raised when the hosted control receives the keyboard focus.</summary>
+  public event EventHandler? GotFocus {
+    add => this.Control.GotFocus += value;
+    remove => this.Control.GotFocus -= value;
+  }
+
+  /// <summary>Raised when the hosted control loses the keyboard focus.</summary>
+  public event EventHandler? LostFocus {
+    add => this.Control.LostFocus += value;
+    remove => this.Control.LostFocus -= value;
+  }
+
   /// <summary>
   /// Whether the last layout pass placed the control on screen. The toolbar's child-peer veto reads
   /// it, so a hosted control pushed into the overflow keeps its own <see cref="Control.Visible"/>

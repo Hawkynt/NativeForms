@@ -853,6 +853,13 @@ internal class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
     this.Calls.Add($"hasFrame={hasFrame}");
   }
 
+  public ContentAlignment TextAlign { get; private set; } = ContentAlignment.MiddleLeft;
+
+  public void SetTextAlign(ContentAlignment alignment) {
+    this.TextAlign = alignment;
+    this.Calls.Add($"textAlign={alignment}");
+  }
+
   public void SetSelection(int start, int length) {
     this.SelectionStart = start;
     this.SelectionLength = length;

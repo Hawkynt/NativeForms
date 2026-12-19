@@ -375,6 +375,11 @@ public interface ITextBoxPeer : IControlPeer {
   /// of nesting a second border inside it.</summary>
   void SetHasFrame(bool hasFrame);
 
+  /// <summary>Aligns the text within the box. Only the column of <paramref name="alignment"/> counts —
+  /// left, centre or right; the core never sends a left alignment to a fresh widget, which starts
+  /// that way.</summary>
+  void SetTextAlign(ContentAlignment alignment) { }
+
   /// <summary>Selects <paramref name="length"/> characters starting at <paramref name="start"/> (length 0 places the caret).</summary>
   void SetSelection(int start, int length);
 

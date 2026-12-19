@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Backends.Windows;
 
@@ -45,6 +46,9 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
 
   private bool _multiline;
   private bool _hasFrame = true;
+
+  /// <summary>The alignment style bits — 0 (<c>ES_LEFT</c>), <c>ES_CENTER</c> or <c>ES_RIGHT</c>.</summary>
+  private uint _alignStyle;
   private string _placeholder = string.Empty;
   private char _passwordChar;
   private bool _readOnly;
@@ -67,6 +71,7 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
   protected override uint ExtraStyle
       => NativeMethods.WS_TABSTOP
          | (_hasFrame ? NativeMethods.WS_BORDER : 0)
+         | _alignStyle
          | (_multiline
              ? NativeMethods.ES_MULTILINE | NativeMethods.ES_AUTOVSCROLL | NativeMethods.WS_VSCROLL
              : NativeMethods.ES_AUTOHSCROLL);
@@ -233,11 +238,39 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
       return;
 
     _hasFrame = hasFrame;
+
+    // WS_BORDER is a creation-time style on an EDIT, so rebuild the HWND with the new bit.
+    this.Rebuild();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <c>ES_CENTER</c> and <c>ES_RIGHT</c> are creation-time styles as well — an EDIT reads them when it
+  /// is built and ignores a later <c>SetWindowLong</c> — so the HWND is rebuilt, as WinForms does when
+  /// <c>TextAlign</c> changes.
+  /// </remarks>
+  public void SetTextAlign(ContentAlignment alignment) {
+    var style = ((int)alignment % 3) switch {
+      1 => NativeMethods.ES_CENTER,
+      2 => NativeMethods.ES_RIGHT,
+      _ => 0u,
+    };
+    if (_alignStyle == style)
+      return;
+
+    _alignStyle = style;
+    this.Rebuild();
+  }
+
+  /// <summary>
+  /// Rebuilds a live HWND with the current style bits — the capture-text/selection, destroy and
+  /// recreate <see cref="SetMultiline"/> uses; the control id is reused, so the parent's
+  /// <c>WM_COMMAND</c> routing keeps working.
+  /// </summary>
+  private void Rebuild() {
     if (Handle == 0)
       return;
 
-    // WS_BORDER is a creation-time style on an EDIT, so rebuild the HWND with the new bit — the same
-    // capture-text/selection, destroy and recreate SetMultiline uses; the control id is reused.
     this.SetText(this.GetText());
     (_selectionStart, _selectionLength) = this.GetSelection();
     this.Unsubclass();

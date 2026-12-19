@@ -80,6 +80,17 @@ var zoom = new ComboBox { /* … */ };
 strip.Items.Add(new ToolStripControlHost(zoom) { HostWidth = 90 });
 ```
 
+`Focus()` focuses the hosted control, and the host forwards its `TextChanged`, `KeyDown`, `KeyUp`,
+`KeyPress`, `Enter`, `Leave`, `GotFocus` and `LostFocus` events.
+
+### ToolStripComboBox and ToolStripTextBox
+
+Ready-made hosts for the two most common toolbar fields, with the WinForms surface forwarded to the
+hosted control: [`ToolStripComboBox`](toolstripcombobox.md) (`Items`, `SelectedIndex`,
+`DropDownStyle`, `SelectedIndexChanged`, …) and [`ToolStripTextBox`](toolstriptextbox.md) (`Text`,
+`ReadOnly`, `MaxLength`, `TextBoxTextAlign`, …). In the overflow menu they are listed with the
+control's text.
+
 ## Notes
 
 - **Height.** A new strip starts at its Windows Forms `DefaultSize` (100×25); once realized, a strip shorter than its content (a 16 px icon or a text line, whichever is taller, plus padding) grows to it — on realization, theme and font changes — so a strip docked without a height is visible. A taller height is kept.
@@ -108,6 +119,7 @@ strip.Items.Add(new ToolStripControlHost(zoom) { HostWidth = 90 });
 - **No `ItemClicked`** — per-item `Click`/`Command` only — and **no `DropDownOpening`** on the
   drop-down items (see [menustrip.md](menustrip.md) for the shared item-model differences,
   including bool-only `Checked` and the `CheckedGroup` extension).
-- **No hosted-control items**: `ToolStripComboBox`/`ToolStripTextBox` and the generic
-  `ToolStripControlHost` do not exist — the item kinds are the owner-drawn set documented here.
+- **Hosted controls are not hosted in the overflow drop-down**: an overflowed `ToolStripControlHost`
+  is listed as a menu row (its caption; a combo or text box item shows the control's text), and its
+  control is hidden until the bar has room again.
 - No `GripStyle`/rafting/`ToolStripContainer`; the bar is a plain docked control.
