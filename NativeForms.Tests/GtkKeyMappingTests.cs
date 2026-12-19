@@ -14,6 +14,15 @@ internal sealed class GtkKeyMappingTests {
   // GDK names the function keys contiguously from 0xffbe, the same way Keys runs from F1.
   private const uint _GdkKeyF1 = 0xffbe;
 
+  [TestCase(0xffe1u, Keys.ShiftKey)]
+  [TestCase(0xffe2u, Keys.ShiftKey)]
+  [TestCase(0xffe3u, Keys.ControlKey)]
+  [TestCase(0xffe4u, Keys.ControlKey)]
+  [TestCase(0xffe9u, Keys.Menu)]
+  [TestCase(0xffeau, Keys.Menu)]
+  public void Modifier_keys_arrive_as_their_win32_virtual_keys(uint keyval, Keys expected)
+    => Assert.That(GtkCanvasPeer.ToKey(keyval), Is.EqualTo(expected));
+
   [Test]
   public void Shift_tab_arrives_as_iso_left_tab_and_keeps_its_tab_key()
     => Assert.That(GtkCanvasPeer.ToKey(0xfe20), Is.EqualTo(Keys.Tab));

@@ -412,6 +412,12 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
     NativeMethods.GDK_KEY_minus or NativeMethods.GDK_KEY_KP_Subtract => Keys.Subtract,
     NativeMethods.GDK_KEY_KP_Divide => Keys.Divide,
 
+    // The modifier keys themselves, as Win32 reports VK_SHIFT, VK_CONTROL and VK_MENU: without them a
+    // bare Alt press or release reaches controls as Keys.None and cannot be told from any other key.
+    NativeMethods.GDK_KEY_Shift_L or NativeMethods.GDK_KEY_Shift_R => Keys.ShiftKey,
+    NativeMethods.GDK_KEY_Control_L or NativeMethods.GDK_KEY_Control_R => Keys.ControlKey,
+    NativeMethods.GDK_KEY_Alt_L or NativeMethods.GDK_KEY_Alt_R => Keys.Menu,
+
     // The unshifted punctuation of the US layout names the OEM key it sits on, as Win32's VK_OEM_*
     // codes do; a shifted symbol (? : < {) is recovered through the other shift level.
     ';' => Keys.OemSemicolon,
