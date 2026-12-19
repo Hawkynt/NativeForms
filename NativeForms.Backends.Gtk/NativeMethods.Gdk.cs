@@ -66,6 +66,12 @@ internal static partial class NativeMethods {
 
   /// <summary>The function keys run contiguously from <c>F1</c>, so the whole block maps as a range.</summary>
   internal const uint GDK_KEY_F1 = 0xffbe;
+  internal const uint GDK_KEY_Shift_L = 0xffe1;
+  internal const uint GDK_KEY_Shift_R = 0xffe2;
+  internal const uint GDK_KEY_Control_L = 0xffe3;
+  internal const uint GDK_KEY_Control_R = 0xffe4;
+  internal const uint GDK_KEY_Alt_L = 0xffe9;
+  internal const uint GDK_KEY_Alt_R = 0xffea;
 
   /// <summary>The last function key this toolkit names; <see cref="Keys.F12"/> is its counterpart.</summary>
   internal const uint GDK_KEY_F12 = 0xffc9;
