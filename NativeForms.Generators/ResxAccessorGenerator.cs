@@ -254,27 +254,44 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
     if (root.Length > 0)
       parts.Add(root);
 
-    if (projectDir.Length > 0) {
-      var project = Canonical(projectDir);
-      var folder = Canonical(directory);
-      if (folder.StartsWith(project, StringComparison.OrdinalIgnoreCase))
-        foreach (var segment in folder.Substring(project.Length).Split(['/'], StringSplitOptions.RemoveEmptyEntries))
-          parts.Add(Identifier(segment));
-    }
+    if (projectDir.Length > 0)
+      foreach (var segment in Below(Segments(projectDir), Segments(directory)))
+        parts.Add(Identifier(segment));
 
     return string.Join(".", parts);
   }
 
+  private static string[] Segments(string path) => path.Replace('\\', '/').Split(['/'], StringSplitOptions.RemoveEmptyEntries);
+
   /// <summary>
-  /// A folder with forward slashes and one trailing slash. macOS's /private firmlink is dropped: the
-  /// temporary folder arrives both as /var/... and as /private/var/..., depending on whether the path
-  /// was resolved, and the project folder and an additional file need not agree.
+  /// The folders of <paramref name="folder"/> below <paramref name="project"/>. The two may reach the same
+  /// directory through different prefixes: the build resolves a symbolic link in the working directory
+  /// (macOS's /var is /private/var) while ProjectDir keeps the link, so when the whole project path is no
+  /// prefix the project's own trailing folders are looked up in the resx path instead.
   /// </summary>
-  private static string Canonical(string folder) {
-    var path = folder.Replace('\\', '/').TrimEnd('/') + "/";
-    return path.StartsWith("/private/var/", StringComparison.Ordinal) || path.StartsWith("/private/tmp/", StringComparison.Ordinal) || path.StartsWith("/private/etc/", StringComparison.Ordinal)
-        ? path.Substring("/private".Length)
-        : path;
+  private static IEnumerable<string> Below(string[] project, string[] folder) {
+    if (project.Length <= folder.Length && Matches(project, 0, folder, 0, project.Length))
+      return folder.Skip(project.Length);
+
+    var best = 0;
+    var at = -1;
+    for (var end = 1; end <= folder.Length; ++end) {
+      var length = 0;
+      while (length < project.Length && length < end && string.Equals(project[project.Length - 1 - length], folder[end - 1 - length], StringComparison.OrdinalIgnoreCase))
+        ++length;
+      if (length > best) {
+        best = length;
+        at = end;
+      }
+    }
+    return best > 0 ? folder.Skip(at) : [];
+  }
+
+  private static bool Matches(string[] a, int aStart, string[] b, int bStart, int length) {
+    for (var i = 0; i < length; ++i)
+      if (!string.Equals(a[aStart + i], b[bStart + i], StringComparison.OrdinalIgnoreCase))
+        return false;
+    return true;
   }
 
   /// <summary>A key as a C# identifier: invalid characters become '_', a leading digit gets a '_', a keyword an '@'.</summary>

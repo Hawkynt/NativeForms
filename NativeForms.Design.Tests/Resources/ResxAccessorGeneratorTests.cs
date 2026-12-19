@@ -161,12 +161,14 @@ internal sealed class ResxAccessorGeneratorTests {
     });
   }
 
-  // macOS reaches the temporary folder both as /var/... and through its /private/var/... firmlink, so the
-  // project folder and the resx path may disagree on the prefix of the very same directory.
-  [TestCase("/var/folders/t/App/", "/private/var/folders/t/App/Paging/MainFormAssets.resx")]
-  [TestCase("/private/var/folders/t/App/", "/var/folders/t/App/Paging/MainFormAssets.resx")]
-  [TestCase("/tmp/App/", "/private/tmp/App/Paging/MainFormAssets.resx")]
-  public void Given_TheMacOSPrivateFirmlinkOnOneSide_Then_TheNamespaceStillFollowsTheFolder(string projectDir, string path) {
+  // The build resolves a symbolic link in its working directory while ProjectDir keeps it (macOS's /var is
+  // /private/var), so the project folder and the resx path may disagree on the prefix of the same directory.
+  [TestCase("/var/folders/t/nf-1/converted/", "/private/var/folders/t/nf-1/converted/Paging/MainFormAssets.resx")]
+  [TestCase("/private/var/folders/t/nf-1/converted/", "/var/folders/t/nf-1/converted/Paging/MainFormAssets.resx")]
+  [TestCase("/home/me/link/nf-1/converted/", "/home/me/real/nf-1/converted/Paging/MainFormAssets.resx")]
+  [TestCase("/home/me/link/converted/", "/home/me/real/converted/Paging/MainFormAssets.resx")]
+  [TestCase("C:\\Users\\me\\App\\", "C:/Users/me/App/Paging/MainFormAssets.resx")]
+  public void Given_TheSameFolderThroughAnotherPrefix_Then_TheNamespaceStillFollowsTheFolder(string projectDir, string path) {
     var run = Run("public static class Probe { public static string A() => App.Paging.MainFormAssets.Title; }", [(path, Resx(("Title", "T")))], projectDir: projectDir);
 
     Assert.That(run.Output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error), Is.Empty);
