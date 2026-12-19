@@ -73,6 +73,7 @@
     <!-- The applications target the newest .NET only, so the tests that drive them do too. -->
     <Compile Remove="Accessibility\**" />
     <Compile Remove="StartupBudgetTests.cs" />
+    <Compile Remove="ReadmeGalleryTests.cs" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
