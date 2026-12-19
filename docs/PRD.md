@@ -2334,6 +2334,10 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Shift+arrows move a full grid cell. Shift locks a move to one axis or preserves the resize
       ratio. Ctrl bypasses move snapping or resizes about the centre. Tab and Shift+Tab cycle
       the surface selection (#403).
+- [x] Alt+hover shows distances from the primary selection to the hovered component (gaps, or
+      edge offsets when overlapping or nested) and to its container's padded client area;
+      double-clicking one moves the selection to an exact distance in one undo step, docked
+      controls refused (#403).
 - [x] Snap lines to sibling and container edges within 4 px, with the lines reported; optional
       snap-to-grid mode.
 - [x] Toolbox drop: unique `button1`, `button2`… names, into the form, a panel (tab page, flow/table

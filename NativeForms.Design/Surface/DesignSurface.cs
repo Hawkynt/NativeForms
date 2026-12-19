@@ -89,7 +89,10 @@ public sealed partial class DesignSurface {
     _sceneText = history.Text;
     this.Commands = new DesignerCommands(history, catalog) { Selection = this.Selection, SceneSource = () => this.Scene };
     this.Selection.Set(DesignDocument.RootName);
-    this.Selection.Changed += (_, _) => this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+    this.Selection.Changed += (_, _) => {
+      this.Remeasure();
+      this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+    };
     history.Changed += (_, _) => this.Rebuild(force: false);
     _verticalGuides.CollectionChanged += (_, _) => this.OnGuidesChanged();
     _horizontalGuides.CollectionChanged += (_, _) => this.OnGuidesChanged();
@@ -243,6 +246,7 @@ public sealed partial class DesignSurface {
     }
 
     this.Cancel();
+    this.HideMeasurements();
     _start = point;
     _modifiers = modifiers;
     if (button != MouseButtons.Left) {
@@ -297,9 +301,14 @@ public sealed partial class DesignSurface {
   /// <summary>The pointer moved to a surface point; drives the drag in progress, if any.</summary>
   public void MouseMove(Point point) => this.MouseMove(point, _modifiers);
 
-  /// <summary>Updates the live preview from the original bounds and current modifier keys.</summary>
+  /// <summary>Updates the live preview from the original bounds and current modifier keys; while idle, Alt shows <see cref="Measurements"/>.</summary>
   public void MouseMove(Point point, KeyModifiers modifiers) {
     _modifiers = modifiers;
+    if (_mode == Mode.Idle) {
+      this.Hover(point, modifiers);
+      return;
+    }
+
     var dx = point.X - _start.X;
     var dy = point.Y - _start.Y;
     var beyond = Math.Max(Math.Abs(dx), Math.Abs(dy)) >= DragThreshold;
@@ -558,7 +567,7 @@ public sealed partial class DesignSurface {
   #region Keyboard
 
   /// <summary>
-  /// Arrows move by 1 px, Shift by a grid cell, Ctrl to the next grid line. Alt resizes.
+  /// Arrows move by 1 px, Shift by a grid cell, Ctrl to the next grid line. Alt resizes; Alt alone shows <see cref="Measurements"/>.
   /// Delete removes the selection, Escape selects the container (or cancels a drag), Ctrl+Z undoes and Ctrl+Y or
   /// Ctrl+Shift+Z redoes.
   /// </summary>
@@ -567,6 +576,10 @@ public sealed partial class DesignSurface {
     var ctrl = (modifiers & KeyModifiers.Control) != 0;
     var shift = (modifiers & KeyModifiers.Shift) != 0;
     switch (key & Keys.KeyCode) {
+      case Keys.Menu when _mode == Mode.Idle:
+        _measuring = true;
+        this.Remeasure();
+        return false;
       case Keys.Z when ctrl && !shift:
         return this.Undo();
       case Keys.Y when ctrl:
@@ -943,6 +956,7 @@ public sealed partial class DesignSurface {
       this.Selection.Set(DesignDocument.RootName);
 
     this.SceneChanged?.Invoke(this, EventArgs.Empty);
+    this.Remeasure();
     this.AdornersChanged?.Invoke(this, EventArgs.Empty);
   }
 

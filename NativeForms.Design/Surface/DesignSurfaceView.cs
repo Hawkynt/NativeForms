@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Globalization;
 using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
@@ -56,6 +57,7 @@ public sealed class DesignSurfaceView : Panel {
   private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, object?> _hooked = [];
   private Control? _root;
   private (bool Vertical, int Position)? _guidePreview;
+  private DesignMeasurement _edited;
 
   /// <summary>Shows a surface.</summary>
   public DesignSurfaceView(DesignSurface surface) {
@@ -71,7 +73,10 @@ public sealed class DesignSurfaceView : Panel {
         this.DropToolboxItem(type, this.PointToClient(new(e.X, e.Y)));
     };
 
-    surface.SceneChanged += (_, _) => this.ShowScene();
+    surface.SceneChanged += (_, _) => {
+      this.CloseMeasurementEditor();
+      this.ShowScene();
+    };
     surface.AdornersChanged += (_, _) => {
       this.Arrange();
       if (_picture.Parent is not null)
@@ -167,9 +172,67 @@ public sealed class DesignSurfaceView : Panel {
   public IEnumerable<(AdornerKind Kind, Rectangle Bounds)> Adorners
     => _glyphs.Where(g => g.Visible).Select(g => (g.Kind, g.Bounds));
 
-  /// <summary>The distance labels currently shown beside spacing snap lines, with where they are.</summary>
+  /// <summary>The distance labels currently shown beside spacing snap lines and measurements, with where they are.</summary>
   public IEnumerable<(string Text, Rectangle Bounds)> DistanceLabels
     => _glyphs.Where(g => g.Visible && g.Kind == AdornerKind.Distance).Select(g => (g.Label ?? string.Empty, g.Bounds));
+
+  /// <summary>The inline box a double-clicked measurement label opened for an exact distance, or <see langword="null"/>.</summary>
+  public TextBox? MeasurementEditor { get; private set; }
+
+  /// <summary>
+  /// Opens <see cref="MeasurementEditor"/> over the label of one of the surface's
+  /// <see cref="DesignSurface.Measurements"/>, as double-clicking the label does. Enter moves the
+  /// selection to the typed distance in one undo step; Escape closes the box without a change.
+  /// </summary>
+  /// <param name="index">The measurement's index.</param>
+  /// <returns>Whether there was such a measurement.</returns>
+  public bool EditMeasurement(int index) {
+    var measurements = this.Surface.Measurements;
+    if ((uint)index >= (uint)measurements.Count)
+      return false;
+
+    this.CloseMeasurementEditor();
+    _edited = measurements[index];
+    var text = _edited.Distance.ToString(CultureInfo.InvariantCulture);
+    var label = DistanceBounds(text, this.LineBounds(_edited.Line), _edited.Line.Vertical);
+    var editor = new TextBox { Text = text, Bounds = new(label.X, label.Y, Math.Max(48, label.Width), 22) };
+    editor.KeyDown += (_, e) => e.Handled = this.MeasurementEditKey(e.KeyCode);
+    this.MeasurementEditor = editor;
+    this.Controls.Add(editor);
+    editor.Focus();
+    editor.SelectAll();
+    return true;
+  }
+
+  /// <summary>A key in the measurement editor: Enter applies a whole non-negative number, Escape cancels.</summary>
+  /// <returns>Whether the key was used.</returns>
+  internal bool MeasurementEditKey(Keys key) {
+    switch (key & Keys.KeyCode) {
+      case Keys.Escape:
+        this.CloseMeasurementEditor();
+        this.Focus();
+        return true;
+      case Keys.Enter:
+        if (this.MeasurementEditor is not { } editor
+            || !int.TryParse(editor.Text, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out var distance))
+          return true;
+
+        this.CloseMeasurementEditor();
+        this.Focus();
+        this.Surface.SetMeasurement(_edited, distance);
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  private void CloseMeasurementEditor() {
+    if (this.MeasurementEditor is not { } editor)
+      return;
+
+    this.MeasurementEditor = null;
+    this.Controls.Remove(editor);
+  }
 
   /// <summary>The tray entries shown under the form, one per non-visual component.</summary>
   public IReadOnlyList<Label> TrayItems => _tray;
@@ -347,12 +410,18 @@ public sealed class DesignSurfaceView : Panel {
         SnapLineKind.Guide => AdornerKind.GuideSnapLine,
         _ => AdornerKind.SnapLine,
       };
-      var a = this.SurfaceToView(line.Vertical ? new Point(line.Position, line.Start) : new Point(line.Start, line.Position));
-      var b = this.SurfaceToView(line.Vertical ? new Point(line.Position, line.End) : new Point(line.End, line.Position));
-      var bounds = line.Vertical ? new Rectangle(a.X, a.Y, 1, Math.Max(1, b.Y - a.Y)) : new Rectangle(a.X, a.Y, Math.Max(1, b.X - a.X), 1);
+      var bounds = this.LineBounds(line);
       this.PlaceView(ref used, kind, bounds);
       if (line.Label is { } label)
         this.PlaceView(ref used, AdornerKind.Distance, DistanceBounds(label, bounds, line.Vertical), label);
+    }
+
+    var measurements = surface.Measurements;
+    for (var i = 0; i < measurements.Count; ++i) {
+      var line = measurements[i].Line;
+      var bounds = this.LineBounds(line);
+      this.PlaceView(ref used, AdornerKind.Measurement, bounds);
+      this.PlaceView(ref used, AdornerKind.Distance, DistanceBounds(line.Label ?? string.Empty, bounds, line.Vertical), line.Label, measurement: i);
     }
 
     if (!surface.RubberBand.IsEmpty)
@@ -388,6 +457,13 @@ public sealed class DesignSurfaceView : Panel {
   /// <summary>The width of a tab-order number badge: room for its digits and dots.</summary>
   public static int TabOrderBadgeWidth(string number) => 8 + (6 * number.Length);
 
+  /// <summary>A snap or measurement line in view coordinates, at least one pixel across.</summary>
+  private Rectangle LineBounds(SnapLine line) {
+    var a = this.SurfaceToView(line.Vertical ? new Point(line.Position, line.Start) : new Point(line.Start, line.Position));
+    var b = this.SurfaceToView(line.Vertical ? new Point(line.Position, line.End) : new Point(line.End, line.Position));
+    return line.Vertical ? new(a.X, a.Y, 1, Math.Max(1, b.Y - a.Y)) : new(a.X, a.Y, Math.Max(1, b.X - a.X), 1);
+  }
+
   /// <summary>A small box for a distance label, beside the middle of its line.</summary>
   private static Rectangle DistanceBounds(string text, Rectangle line, bool vertical) {
     var width = 6 + 6 * text.Length;
@@ -417,7 +493,7 @@ public sealed class DesignSurfaceView : Panel {
     this.PlaceView(ref used, kind, new(r.X, r.Y, Math.Max(1, r.Width), Math.Max(1, r.Height)));
   }
 
-  private void PlaceView(ref int used, AdornerKind kind, Rectangle viewBounds, string? label = null, string? description = null) {
+  private void PlaceView(ref int used, AdornerKind kind, Rectangle viewBounds, string? label = null, string? description = null, int measurement = -1) {
     if (used == _glyphs.Count) {
       var created = new AdornerGlyph();
       this.Hook(created);
@@ -428,6 +504,7 @@ public sealed class DesignSurfaceView : Panel {
     var glyph = _glyphs[used++];
     glyph.Kind = kind;
     glyph.Label = label;
+    glyph.Measurement = measurement;
     glyph.AccessibleName = description ?? label;
     glyph.Bounds = viewBounds;
     glyph.Visible = true;
@@ -451,12 +528,18 @@ public sealed class DesignSurfaceView : Panel {
   /// <summary>Routes a control's pointer and key input to the surface, in surface coordinates.</summary>
   private void Hook(Control control) {
     control.MouseDown += (_, e) => {
+      // A measurement label takes its own double-click instead of selecting what lies under it.
+      if (control is AdornerGlyph { Measurement: >= 0 })
+        return;
+
       if (this.Surface.MouseDown(this.ToSurface(control, e), e.Button, e.Modifiers))
         this.Focus();
     };
     control.MouseMove += (_, e) => {
       var point = this.ToSurface(control, e);
-      this.Surface.MouseMove(point, e.Modifiers);
+      // Over a measurement label with Alt held, keep measuring what the label belongs to.
+      if (control is not AdornerGlyph { Measurement: >= 0 } || (e.Modifiers & KeyModifiers.Alt) == 0)
+        this.Surface.MouseMove(point, e.Modifiers);
       this.PointerMoved?.Invoke(this, point);
     };
     control.MouseUp += (_, e) => this.Surface.MouseUp(this.ToSurface(control, e), e.Modifiers);
@@ -466,7 +549,13 @@ public sealed class DesignSurfaceView : Panel {
     };
     control.MouseWheel += (_, e) => this.Wheel(this.ToView(control, e), e.Delta, e.Modifiers);
     control.KeyDown += (_, e) => e.Handled = this.Surface.KeyDown(e.KeyCode, e.Modifiers);
-    control.DoubleClick += (_, _) => this.PerformComponentDoubleClick();
+    control.KeyUp += (_, e) => this.Surface.KeyUp(e.KeyCode, e.Modifiers);
+    control.DoubleClick += (_, _) => {
+      if (control is AdornerGlyph { Measurement: >= 0 and var index })
+        this.EditMeasurement(index);
+      else
+        this.PerformComponentDoubleClick();
+    };
   }
 
   /// <summary>The wheel turned at a view point: Ctrl zooms around it, Shift scrolls sideways, otherwise it scrolls down or up.</summary>
@@ -577,6 +666,9 @@ public enum AdornerKind {
 
   /// <summary>The tab-order number of a component clicked since the overlay opened.</summary>
   TabOrderSet,
+
+  /// <summary>A distance shown while Alt is held (<see cref="DesignSurface.Measurements"/>); a <see cref="Distance"/> label goes with it.</summary>
+  Measurement,
 }
 
 /// <summary>One adorner: a small opaque control that paints a grip, a frame edge, a snap line or the container glyph.</summary>
@@ -592,6 +684,9 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
 
   /// <summary>The text a <see cref="AdornerKind.Distance"/> label shows.</summary>
   public string? Label { get; set; }
+
+  /// <summary>The index of the measurement a distance label shows, or -1.</summary>
+  public int Measurement { get; set; } = -1;
 
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
@@ -617,6 +712,7 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
         break;
       case AdornerKind.SnapLine:
       case AdornerKind.SpacingSnapLine:
+      case AdornerKind.Measurement:
         g.FillRectangle(_SnapLineColor, all);
         break;
       case AdornerKind.BaselineSnapLine:
