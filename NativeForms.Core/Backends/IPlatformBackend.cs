@@ -31,7 +31,11 @@ public interface IPlatformBackend {
 
   /// <summary>Requests dark or light native chrome for an explicit application theme.
   /// A null value restores the desktop appearance.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetApplicationAppearance(bool? dark) { }
+#else
+  void SetApplicationAppearance(bool? dark);
+#endif
 
   /// <summary>
   /// The ratio of device pixels to logical (96-DPI) pixels on the primary monitor — 1.0 at 100%,

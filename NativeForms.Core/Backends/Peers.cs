@@ -339,7 +339,11 @@ public interface IButtonPeer : IControlPeer {
 /// <summary>A static text peer — the native side of a <see cref="Label"/>.</summary>
 public interface ILabelPeer : IControlPeer {
   /// <summary>Wrap a fixed-width caption at word boundaries when it exceeds its allocation.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetWordWrap(bool wrap) { }
+#else
+  void SetWordWrap(bool wrap);
+#endif
 
   /// <summary>
   /// Aligns the text within the label's bounds. Win32 static controls honor the horizontal component

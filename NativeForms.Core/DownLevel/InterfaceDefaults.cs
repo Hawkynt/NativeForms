@@ -63,6 +63,8 @@ internal static class InterfaceDefaults {
 
   internal static bool? IPlatformBackend_IsRemoteSession(IPlatformBackend @this) => null;
 
+  internal static void IPlatformBackend_SetApplicationAppearance(IPlatformBackend @this, bool? dark) { }
+
   internal static void IPlatformBackend_SetLiteRendering(IPlatformBackend @this, bool lite) { }
 
   internal static void IPopupPeer_Resize(IPopupPeer @this, Size size) { }
@@ -76,6 +78,8 @@ internal static class InterfaceDefaults {
   internal static void IPopupPeer_SetOpacity(IPopupPeer @this, double opacity) { }
 
   internal static nint IControlPeer_NativeHandle(IControlPeer @this) => 0;
+
+  internal static void ILabelPeer_SetWordWrap(ILabelPeer @this, bool wrap) { }
 
   internal static void IControlPeer_SetAccessibleInfo(IControlPeer @this, string? name, string? description, AccessibleRole role) { }
 
