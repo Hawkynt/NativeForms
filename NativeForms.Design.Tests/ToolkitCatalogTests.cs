@@ -185,6 +185,19 @@ internal sealed class ToolkitCatalogTests {
     });
   }
 
+  [Test]
+  public void Given_ErrorProvider_When_Listed_Then_TheTrayOffersItWithItsSettings() {
+    var errors = Catalog.Find("ErrorProvider");
+    Assert.That(errors, Is.Not.Null);
+    Assert.Multiple(() => {
+      Assert.That(errors!.Category, Is.EqualTo("Components"));
+      Assert.That(Catalog.Toolbox, Does.Contain(errors));
+      Assert.That(errors.FindProperty("BlinkRate"), Is.Not.Null);
+      Assert.That(errors.FindProperty("BlinkStyle"), Is.Not.Null);
+      Assert.That(Catalog.IsEnumType("ErrorIconAlignment"), Is.True);
+    });
+  }
+
   [TestCase("Button", "Bounds", TestName = "a geometry alias hidden by [DesignerBrowsable(false)]")]
   [TestCase("Button", "Width", TestName = "Width is hidden in favour of Size")]
   [TestCase("Form", "Owner", TestName = "a run-time relation hidden by [DesignerBrowsable(false)]")]

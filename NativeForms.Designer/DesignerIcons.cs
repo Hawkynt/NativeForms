@@ -49,7 +49,7 @@ internal static class DesignerIcons {
     ["TrackBar"] = "Slider", ["RangeSlider"] = "Slider", ["HScrollBar"] = "Slider", ["VScrollBar"] = "Slider",
     ["ProgressBar"] = "Progress", ["ProgressTile"] = "Progress",
     ["WebView"] = "Web", ["Ribbon"] = "Ribbon", ["StatusStrip"] = "StatusBar", ["ToolStrip"] = "ToolBar",
-    ["MenuStrip"] = "Menu", ["ContextMenuStrip"] = "Menu", ["ToolTip"] = "Tooltip", ["HelpProvider"] = "Help", ["NotifyIcon"] = "Info",
+    ["MenuStrip"] = "Menu", ["ContextMenuStrip"] = "Menu", ["ToolTip"] = "Tooltip", ["HelpProvider"] = "Help", ["NotifyIcon"] = "Info", ["ErrorProvider"] = "Error",
     ["GraphView"] = "Graph", ["Ruler"] = "Rulers",
     ["Form"] = "Form", ["UserControl"] = "UserControl",
   };
