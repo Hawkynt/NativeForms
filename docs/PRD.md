@@ -2324,8 +2324,10 @@ constructors work. The details are in [`designer.md`](designer.md).
       primary frame during multi-selection (#403, GTK verified).
 - [x] Align to the full form from a nested container, swap two positions, pack a row or column
       with margins and reverse a flow panel's direction without changing its tab order (#403).
-- [ ] Direct spacing handles and exact distances, anchor preview, sibling constraints and
-      interactive docking previews (#403).
+- [x] Spacing tab: a box-model diagram and on-canvas handles drag margin (outward) or padding
+      (inward) as one undoable edit, Escape cancels, double-click or the side field enters an exact
+      value, linked sides and 0/4/8/16/32 presets; read-only assignments are never replaced (#403).
+- [ ] Exact distances, anchor preview, sibling constraints and interactive docking previews (#403).
 - [x] Move by drag (one undo step, live preview), by arrows (1 px; Ctrl: next grid line; a run is one
       undo step); docked controls do not move; a selected container's children move with it; the
       container glyph drags a container.

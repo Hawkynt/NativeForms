@@ -199,6 +199,20 @@ public sealed partial class DesignSurface {
   /// <summary>Raised when what the adorner layer draws changed: selection, drag preview, snap lines, rubber band or badges.</summary>
   public event EventHandler? AdornersChanged;
 
+  internal DesignSpacing? Spacing {
+    get;
+    set {
+      if (field is not null)
+        field.Changed -= this.SpacingChanged;
+      field = value;
+      if (field is not null)
+        field.Changed += this.SpacingChanged;
+      this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+    }
+  }
+
+  private void SpacingChanged(object? sender, EventArgs e) => this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+
   /// <summary>The grips of a shown component (none for a tray component), disabled where they would fight its dock.</summary>
   public Grip[] GripsOf(string name) {
     ArgumentNullException.ThrowIfNull(name);
@@ -587,6 +601,9 @@ public sealed partial class DesignSurface {
         return this.Redo();
       case Keys.Delete:
         return this.DeleteSelection();
+      case Keys.Escape when this.Spacing is { IsDragging: true } spacing:
+        spacing.Cancel();
+        return true;
       case Keys.Escape when this.TabOrderMode:
         this.TabOrderMode = false;
         return true;

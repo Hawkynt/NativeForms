@@ -17,7 +17,21 @@ public sealed class DesignInspectorView : TabControl {
     properties.Controls.Add(this.Properties);
     var events = new TabPage { Text = "Events" };
     events.Controls.Add(this.Events);
-    this.TabPages.AddRange(properties, events);
+    var spacing = new TabPage { Text = "Spacing" };
+    this.TabPages.AddRange(properties, events, spacing);
+    DesignSpacing? editor = null;
+    this.SelectedIndexChanged += (_, _) => {
+      if (this.SelectedTab == spacing) {
+        if (editor is null) {
+          editor = new(inspector);
+          spacing.Controls.Add(new SpacingPanel(editor) { Dock = DockStyle.Fill });
+        }
+        inspector.Surface.Spacing = editor;
+      } else if (editor is not null) {
+        editor.Cancel();
+        inspector.Surface.Spacing = null;
+      }
+    };
 
     this.Events.DoubleClick += (_, _) => {
       if (this.Events.SelectedRow is { } row)
