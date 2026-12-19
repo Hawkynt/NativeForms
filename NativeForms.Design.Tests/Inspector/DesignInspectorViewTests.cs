@@ -9,8 +9,9 @@ internal sealed class DesignInspectorViewTests {
     var view = new DesignInspectorView(inspector);
     inspector.Surface.Selection.Set("button1");
     Assert.Multiple(() => {
-      Assert.That(view.TabPages.Count, Is.EqualTo(3));
+      Assert.That(view.TabPages.Count, Is.EqualTo(4));
       Assert.That(view.TabPages[2].Text, Is.EqualTo("Spacing"));
+      Assert.That(view.TabPages[3].Text, Is.EqualTo("Anchor & Dock"));
       Assert.That(view.Properties.Rows, Is.EqualTo(inspector.PropertyRows));
       Assert.That(view.Events.Rows, Is.EqualTo(inspector.EventRows));
     });

@@ -2327,7 +2327,11 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Spacing tab: a box-model diagram and on-canvas handles drag margin (outward) or padding
       (inward) as one undoable edit, Escape cancels, double-click or the side field enters an exact
       value, linked sides and 0/4/8/16/32 presets; read-only assignments are never replaced (#403).
-- [ ] Exact distances, anchor preview, sibling constraints and interactive docking previews (#403).
+- [x] Anchor & Dock tab: edge toggles (checkboxes or the diagram) with a parent-resize preview that
+      reproduces the Anchor/Dock engine, a 3×3 dock picker (the six dock styles plus centre, fill
+      width and fill height) that previews on hover and applies dock, anchor and bounds as one undo
+      step; read-only assignments are never replaced (#403, GTK verified).
+- [ ] Exact distances, sibling constraints and drag-time docking targets on the surface (#403).
 - [x] Move by drag (one undo step, live preview), by arrows (1 px; Ctrl: next grid line; a run is one
       undo step); docked controls do not move; a selected container's children move with it; the
       container glyph drags a container.
