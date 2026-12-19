@@ -2331,7 +2331,10 @@ constructors work. The details are in [`designer.md`](designer.md).
       reproduces the Anchor/Dock engine, a 3×3 dock picker (the six dock styles plus centre, fill
       width and fill height) that previews on hover and applies dock, anchor and bounds as one undo
       step; read-only assignments are never replaced (#403, GTK verified).
-- [ ] Exact distances, sibling constraints and drag-time docking targets on the surface (#403).
+- [x] Dock targets while one control moves: a Top/Left/Fill/Right/Bottom compass at the container's
+      centre, a frame previewing the docked bounds, release docks as one undo step, Ctrl hides them
+      (#403, GTK verified).
+- [ ] Sibling constraints and turning a measurement into a persistent constraint (#403).
 - [x] Move by drag (one undo step, live preview), by arrows (1 px; Ctrl: next grid line; a run is one
       undo step); docked controls do not move; a selected container's children move with it; the
       container glyph drags a container.

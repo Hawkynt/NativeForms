@@ -740,6 +740,7 @@ table layout keep control of the positions they manage. Each arrangement takes o
 | Shift+click / Ctrl+click | Adds to the selection (as primary) / toggles a control in or out of it. |
 | Drag a control | Moves the selection, one undo step. Docked controls stay. The children of a selected container move with it. The drag starts after 3 px. |
 | Shift+drag / Ctrl+drag | Restrict movement to the dominant axis / bypass snapping for this drag. Combine both to move freely on one axis. |
+| Drag onto a dock target | While one control moves, five targets (Top, Left, Fill, Right, Bottom) sit at the centre of its container. Over a target the control stays put and a teal frame shows where docking puts it; releasing there sets `Dock`, one undo step. Ctrl+drag hides the targets. |
 | Drag the container glyph | Moves a selected container (the square above its top-left corner). |
 | Drag a grip | Resizes. Disabled grips (hollow) would fight the dock: none for `Fill`, only the free edge for an edge dock. The form has its right, bottom and corner grips, and writes `ClientSize` (or `Size` when the file uses only that). |
 | Shift+resize / Ctrl+resize | Preserve the aspect ratio / resize around the centre of an undocked control. Combine both for proportional scaling around the centre. |
