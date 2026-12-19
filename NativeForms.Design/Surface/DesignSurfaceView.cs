@@ -389,6 +389,11 @@ public sealed class DesignSurfaceView : Panel {
       var bounds = scene.BoundsOf(name);
       var primary = name == surface.Selection.Primary;
       this.Frame(ref used, AdornerKind.Frame, bounds, primary && surface.Selection.Count > 1 ? 2 : 1);
+      if (primary && surface.Spacing is { CanEdit: true } spacing && !surface.TabOrderMode) {
+        this.PlaceSpacing(ref used, spacing, this.SurfaceToView(bounds));
+        continue;
+      }
+
       foreach (var grip in surface.GripsOf(name))
         this.Place(ref used, !grip.Enabled ? AdornerKind.DisabledGrip : primary ? AdornerKind.PrimaryGrip : AdornerKind.SecondaryGrip, grip.Bounds);
     }
@@ -488,6 +493,27 @@ public sealed class DesignSurfaceView : Panel {
     this.PlaceView(ref used, kind, new(r.Right, r.Top, thickness, r.Height));
   }
 
+  private void PlaceSpacing(ref int used, DesignSpacing spacing, Rectangle bounds) {
+    var padding = spacing.Property == "Padding";
+    foreach (var side in DesignSpacing.Sides) {
+      var value = DesignSpacing.At(spacing.Value, side);
+      var text = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+      var width = Math.Max(20, 8 + text.Length * 7);
+      var horizontal = side is DockStyle.Left or DockStyle.Right;
+      var half = horizontal ? width / 2 : 10;
+      var distance = (int)Math.Round(value * this.Zoom);
+      var offset = padding ? Math.Min(Math.Max(half, distance), Math.Max(0, (horizontal ? bounds.Width : bounds.Height) / 2 - half))
+        : -Math.Max(half + 1, distance);
+      var x = side == DockStyle.Left ? bounds.Left + offset : side == DockStyle.Right ? bounds.Right - offset : bounds.Left + bounds.Width / 2;
+      var y = side == DockStyle.Top ? bounds.Top + offset : side == DockStyle.Bottom ? bounds.Bottom - offset : bounds.Top + bounds.Height / 2;
+      this.PlaceView(ref used, AdornerKind.SpacingHandle, new(x - width / 2, y - 10, width, 20), text, $"{spacing.Property} {side} {text}");
+      var glyph = _glyphs[used - 1];
+      glyph.SpacingSide = side;
+      glyph.SpacingColor = padding ? SpacingDiagram.PaddingColor : SpacingDiagram.MarginColor;
+      glyph.Highlight = side == spacing.Side;
+    }
+  }
+
   private void Place(ref int used, AdornerKind kind, Rectangle surfaceBounds) {
     var r = this.SurfaceToView(surfaceBounds);
     this.PlaceView(ref used, kind, new(r.X, r.Y, Math.Max(1, r.Width), Math.Max(1, r.Height)));
@@ -532,17 +558,33 @@ public sealed class DesignSurfaceView : Panel {
       if (control is AdornerGlyph { Measurement: >= 0 })
         return;
 
+      if (control is AdornerGlyph { Kind: AdornerKind.SpacingHandle } glyph && this.Surface.Spacing is { } spacing) {
+        if (e.Button == MouseButtons.Left) {
+          this.Focus();
+          spacing.Begin(spacing.Property, glyph.SpacingSide, this.ToSurface(control, e));
+        }
+        return;
+      }
       if (this.Surface.MouseDown(this.ToSurface(control, e), e.Button, e.Modifiers))
         this.Focus();
     };
     control.MouseMove += (_, e) => {
       var point = this.ToSurface(control, e);
+      if (this.Surface.Spacing is { IsDragging: true } spacing)
+        spacing.Move(point);
       // Over a measurement label with Alt held, keep measuring what the label belongs to.
-      if (control is not AdornerGlyph { Measurement: >= 0 } || (e.Modifiers & KeyModifiers.Alt) == 0)
+      else if (control is not AdornerGlyph { Measurement: >= 0 } || (e.Modifiers & KeyModifiers.Alt) == 0)
         this.Surface.MouseMove(point, e.Modifiers);
       this.PointerMoved?.Invoke(this, point);
     };
-    control.MouseUp += (_, e) => this.Surface.MouseUp(this.ToSurface(control, e), e.Modifiers);
+    control.MouseUp += (_, e) => {
+      var point = this.ToSurface(control, e);
+      if (this.Surface.Spacing is { IsDragging: true } spacing) {
+        spacing.Move(point);
+        spacing.End();
+      } else
+        this.Surface.MouseUp(point, e.Modifiers);
+    };
     control.PreviewKeyDown += (_, e) => {
       if (e.KeyCode == Keys.Tab && (e.Modifiers & (Keys.Control | Keys.Alt)) == 0 && this.Surface.Scene.Root.Controls.Count > 0)
         e.IsInputKey = true;
@@ -553,7 +595,10 @@ public sealed class DesignSurfaceView : Panel {
     control.DoubleClick += (_, _) => {
       if (control is AdornerGlyph { Measurement: >= 0 and var index })
         this.EditMeasurement(index);
-      else
+      else if (control is AdornerGlyph { Kind: AdornerKind.SpacingHandle } && this.Surface.Spacing is { } spacing) {
+        spacing.Cancel();
+        spacing.RequestExactValue();
+      } else
         this.PerformComponentDoubleClick();
     };
   }
@@ -669,6 +714,9 @@ public enum AdornerKind {
 
   /// <summary>A distance shown while Alt is held (<see cref="DesignSurface.Measurements"/>); a <see cref="Distance"/> label goes with it.</summary>
   Measurement,
+
+  /// <summary>A draggable side of the current selection's margin or padding.</summary>
+  SpacingHandle,
 }
 
 /// <summary>One adorner: a small opaque control that paints a grip, a frame edge, a snap line or the container glyph.</summary>
@@ -681,6 +729,9 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
   private static readonly Color _TabOrderColor = Color.FromArgb(0x40, 0x40, 0x48);
 
   public AdornerKind Kind { get; set; }
+  public DockStyle SpacingSide { get; set; }
+  public Color SpacingColor { get; set; }
+  public bool Highlight { get; set; }
 
   /// <summary>The text a <see cref="AdornerKind.Distance"/> label shows.</summary>
   public string? Label { get; set; }
@@ -694,6 +745,11 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
     var all = new Rectangle(0, 0, this.Width, this.Height);
     var edge = new Rectangle(0, 0, Math.Max(0, this.Width - 1), Math.Max(0, this.Height - 1));
     switch (this.Kind) {
+      case AdornerKind.SpacingHandle:
+        g.FillRectangle(this.SpacingColor, all);
+        g.DrawRectangle(this.Highlight ? Color.Black : Color.Gray, edge);
+        g.DrawText(this.Label ?? string.Empty, new(theme.DefaultFont.Family, 8, FontStyle.Bold), Color.Black, all, ContentAlignment.MiddleCenter);
+        break;
       case AdornerKind.PrimaryGrip:
         g.FillRectangle(theme.WindowBackground, all);
         g.DrawRectangle(theme.ControlText, edge);
