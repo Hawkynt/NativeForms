@@ -44,6 +44,7 @@ internal sealed partial class MainForm : Form {
   private readonly IPlatformBackend _backend = BackendRegistry.Resolve();
   private readonly ImageList _icons = new(_IconSize);
   private readonly ToolTip _toolTip = new();
+  private readonly HelpProvider _help = new();
 
   private readonly MenuStrip _menu;
   private readonly ToolStrip _tools;
@@ -110,6 +111,7 @@ internal sealed partial class MainForm : Form {
     this.Publish("chrome.tools", _tools);
     this.Publish("chrome.statusLabel", _statusLabel);
     this.Publish("chrome.toolTip", _toolTip);
+    this.Publish("chrome.help", _help);
 
     // A compact window drops the status-bar progress meter; the switch is a breakpoint, not resize code.
     this.Breakpoints.Add(new Breakpoint("Compact", 0));

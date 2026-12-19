@@ -24,6 +24,7 @@ internal sealed partial class MainForm {
     clickButton.Click += (_, _) => _viewModel.Increment.Execute(null);
     var disabledButton = new Button { Bounds = new(171, 88, 145, 30), Text = "Disabled", Enabled = false };
     _toolTip.SetToolTip(clickButton, "Executes the view-model's RelayCommand.");
+    _help.SetHelpString(clickButton, "Adds one to the counter through the view model's command; the label and the bar follow it.");
 
     _labelBinding = new(
         _viewModel,

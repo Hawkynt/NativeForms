@@ -17,6 +17,7 @@ internal sealed partial class MainForm {
     // --- Column 1: text editors -------------------------------------------------------------
 
     var single = new TextBox { Bounds = new(16, 36, 300, 26), Text = "A single-line text box." };
+    _help.SetHelpString(single, "Press F1 in a field to read its help, as you are doing now. Escape or a click closes it.");
     var placeholder = new TextBox { Bounds = new(16, 68, 300, 26), PlaceholderText = "Placeholder until you type…" };
     var password = new TextBox { Bounds = new(16, 100, 300, 26), UseSystemPasswordChar = true, Text = "hunter2" };
     var multiline = new TextBox {

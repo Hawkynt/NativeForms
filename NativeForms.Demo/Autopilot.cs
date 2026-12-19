@@ -576,6 +576,9 @@ internal static class KeySym {
   /// <summary>The Escape key.</summary>
   internal const uint Escape = 0xff1b;
 
+  /// <summary>The F1 key.</summary>
+  internal const uint F1 = 0xffbe;
+
   /// <summary>The space bar.</summary>
   internal const uint Space = 0x020;
 

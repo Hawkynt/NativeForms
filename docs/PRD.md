@@ -855,7 +855,8 @@ strategy (may differ per platform; note exceptions inline).
         `gtk_show_uri_on_window` (GTK), `-[NSWorkspace openURL:]` (Cocoa); relative paths resolve against
         the application folder, a `.chm` opens whole
   - [x] F1 is taken at each backend's top-level key hook (GTK window `key-press-event`, Win32 message
-        loop, Cocoa event loop) so native widgets ask for help too; Win32 and Cocoa checked by build only
+        loop, Cocoa event loop) so native widgets ask for help too; checked live on GTK under Xvfb
+        (demo autopilot), Win32 and Cocoa by build only
   - [x] WinForms import maps `HelpProvider`, its four setters, `HelpNamespace` and `HelpNavigator`
         instead of guarding them under `#if WINFORMS_ORIGINAL`; designer toolbox lists it (Help icon)
 
@@ -1789,6 +1790,7 @@ same commit. `—` = not applicable.
 | `ToolStripTextBox`                                                               | ✔     | ✔    | [controls/toolstriptextbox.md](controls/toolstriptextbox.md)                                         |
 | `StatusStrip`                                                                    | ✔     | ✔    | [controls/statusstrip.md](controls/statusstrip.md)                                                   |
 | `ToolTip`                                                                        | ✔     | ✔    | [controls/tooltip.md](controls/tooltip.md)                                                           |
+| `HelpProvider` + `Help` (F1 help strings and help targets)                       | ✔     | ✔    | [controls/helpprovider.md](controls/helpprovider.md)                                                 |
 | `NotifyIcon`                                                                     | ✔     | —    | [controls/notifyicon.md](controls/notifyicon.md)                                                     |
 | Modal forms + `MessageBox` + common dialogs                                      | ✔     | ✔    | [controls/dialogs.md](controls/dialogs.md)                                                           |
 | `SegmentedControl`                                                               | ✔     | ✔    | [controls/segmentedcontrol.md](controls/segmentedcontrol.md)                                         |
