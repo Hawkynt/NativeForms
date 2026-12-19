@@ -2779,6 +2779,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] `docs/winforms-import.md` generated from the table (mapped, partial, unsupported per type, with
       properties and events, and the missing types); a test fails when it is stale.
 - [x] Follow-up issues for the NativeForms controls the table lists as missing (#347 to #354).
+- [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
+      `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle` and `Icon` carried over, `ContainerControl`
+      and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind
+      validation stays live (`WinFormsConversionTests`)
 - [x] Fallback policy (#236, `WinFormsFallbacks`): placeholder `Panel` with name, bounds, docking and children
       and `[MigratedFrom]` for a control without a counterpart; components without one kept under
       `#if WINFORMS_ORIGINAL`; unsupported and dropped `InitializeComponent` statements moved to

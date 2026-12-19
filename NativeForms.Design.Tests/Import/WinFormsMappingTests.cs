@@ -90,7 +90,8 @@ internal sealed class WinFormsMappingTests {
       Assert.That(Mapping.FindMethod("Form", "SuspendLayout")!.Kind, Is.EqualTo(WinFormsMemberKind.Same));
       Assert.That(Mapping.FindProperty("ContextMenuStrip", "Anchor"), Is.Null, "a component inherits no control members");
       Assert.That(Mapping.FindProperty("Button", "NoSuchProperty"), Is.Null);
-      Assert.That(Mapping.FindType("ErrorProvider")!.IsSupported, Is.False);
+      Assert.That(Mapping.FindType("HelpProvider")!.IsSupported, Is.False);
+      Assert.That(Mapping.FindMethod("ErrorProvider", "SetError")!.Kind, Is.EqualTo(WinFormsMemberKind.Same), "#347");
       Assert.That(Mapping.FindEnum("FormBorderStyle")!.Map("Fixed3D"), Is.EqualTo("FixedSingle"));
       Assert.That(Mapping.FindEnum("FormStartPosition")!.Map("WindowsDefaultLocation"), Is.Null);
     });
@@ -133,7 +134,7 @@ internal sealed class WinFormsMappingTests {
     var reference = WinFormsReference.Instance;
 
     Assert.Multiple(() => {
-      Assert.That(WinFormsCoverage.Of(Mapping.FindType("ErrorProvider")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Unsupported));
+      Assert.That(WinFormsCoverage.Of(Mapping.FindType("HelpProvider")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Unsupported));
       Assert.That(WinFormsCoverage.Of(Mapping.FindType("HScrollBar")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Mapped));
       Assert.That(WinFormsCoverage.Of(Mapping.FindType("Form")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Partial));
       Assert.That(WinFormsCoverage.Of(Mapping.FindType("ListBox")!, reference).Properties.Single(p => p.Name == "Items").IsHandled, Is.True, "through Items.AddRange");
