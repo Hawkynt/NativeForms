@@ -366,6 +366,14 @@ public sealed partial class Win32Backend : IPlatformBackend {
   }
 
   /// <inheritdoc/>
+  /// <remarks><c>ShellExecuteW</c> with the "open" verb: the browser for a web address, the HTML Help
+  /// viewer for a <c>.chm</c>, whatever is registered for anything else.</remarks>
+  public bool OpenUri(string uri) {
+    ArgumentNullException.ThrowIfNull(uri);
+    return NativeMethods.ShellExecuteW(0, "open", uri, null, null, NativeMethods.SW_SHOWNORMAL) > 32;
+  }
+
+  /// <inheritdoc/>
   public string? GetClipboardText() {
     if (NativeMethods.OpenClipboard(0) == 0)
       return null;
@@ -414,7 +422,7 @@ public sealed partial class Win32Backend : IPlatformBackend {
       if (result is 0 or -1)
         break;
 
-      if (WindowPeer.DispatchMnemonic(in msg))
+      if (WindowPeer.DispatchMnemonic(in msg) || WindowPeer.DispatchHelp(in msg))
         continue;
       NativeMethods.TranslateMessage(in msg);
       NativeMethods.DispatchMessageW(in msg);

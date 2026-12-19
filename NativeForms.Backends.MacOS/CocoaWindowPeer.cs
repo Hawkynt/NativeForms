@@ -248,6 +248,21 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
   }
 
   /// <summary>Offers an event the loop is about to dispatch: a left mouse-up ends every gesture in flight. Never consumes it.</summary>
+  /// <summary>
+  /// F1 at the top level, before the first responder sees it: a native button or list keeps its keys to
+  /// itself, so this is the one place help can be requested for every control. Returns whether the
+  /// window's form consumed it; one nobody took is dispatched as usual.
+  /// </summary>
+  internal static bool InterceptHelp(nint theEvent) {
+    // NSEventTypeKeyDown.
+    if (theEvent == 0 || CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type")) != 10
+        || CocoaCanvasPeer.KeyOf(theEvent) != Keys.F1 || CocoaCanvasPeer.ModifiersOf(theEvent) != KeyModifiers.None)
+      return false;
+
+    var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
+    return window != 0 && Form.FromNativeWindow(window)?.ProcessHelpKey() == true;
+  }
+
   internal static void ObserveEvent(nint theEvent) {
     if (_gestures.Count == 0 || theEvent == 0)
       return;

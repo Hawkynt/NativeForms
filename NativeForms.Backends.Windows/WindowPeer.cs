@@ -32,6 +32,18 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
     return _windows.TryGetValue(root, out var window) && Form.FromWindowPeer(window)?.ProcessMnemonic((Keys)message.wParam) == true;
   }
 
+  // F1 at the top level, before the focused child sees it: a native button or list keeps its keys to
+  // itself, so this is the one place help can be requested for every control. A consumed F1 is not
+  // dispatched; one nobody took goes on to the focused window as usual.
+  internal static bool DispatchHelp(in NativeMethods.MSG message) {
+    if (message.message != NativeMethods.WM_KEYDOWN || message.wParam != NativeMethods.VK_F1
+        || NativeMethods.GetKeyState(NativeMethods.VK_CONTROL) < 0 || NativeMethods.GetKeyState(NativeMethods.VK_SHIFT) < 0
+        || NativeMethods.GetKeyState(NativeMethods.VK_MENU) < 0)
+      return false;
+    var root = NativeMethods.GetAncestor(message.hwnd, 2); // GA_ROOT
+    return _windows.TryGetValue(root, out var window) && Form.FromWindowPeer(window)?.ProcessHelpKey() == true;
+  }
+
   private static int _classRegistered;
   private static nint _classNamePtr;
 
@@ -392,7 +404,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
           break;
         }
 
-        if (DispatchMnemonic(in msg))
+        if (DispatchMnemonic(in msg) || DispatchHelp(in msg))
           continue;
         NativeMethods.TranslateMessage(in msg);
         NativeMethods.DispatchMessageW(in msg);

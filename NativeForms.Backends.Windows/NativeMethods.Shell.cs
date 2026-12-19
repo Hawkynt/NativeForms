@@ -95,6 +95,16 @@ internal static unsafe partial class NativeMethods {
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool Shell_NotifyIconW(uint dwMessage, in NOTIFYICONDATAW lpData);
 
+  /// <summary>
+  /// Performs a verb on a file or URI — here "open", which hands it to whatever is registered for it.
+  /// Returns a value greater than 32 on success.
+  /// </summary>
+  [LibraryImport("shell32.dll", StringMarshalling = StringMarshalling.Utf16)]
+  internal static partial nint ShellExecuteW(nint hwnd, string lpOperation, string lpFile, string? lpParameters, string? lpDirectory, int nShowCmd);
+
+  /// <summary><c>SW_SHOWNORMAL</c>: activate and show the window in its normal size and position.</summary>
+  internal const int SW_SHOWNORMAL = 1;
+
   /// <summary>Creates an icon (or cursor) from the bitmaps described by <paramref name="piconinfo"/>.</summary>
   [LibraryImport("user32.dll", SetLastError = true)]
   internal static partial nint CreateIconIndirect(in ICONINFO piconinfo);

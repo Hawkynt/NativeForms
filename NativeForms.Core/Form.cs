@@ -55,6 +55,19 @@ public partial class Form : Control {
     return null;
   }
 
+  /// <summary>The open form whose window peer's <see cref="IControlPeer.NativeHandle"/> is
+  /// <paramref name="handle"/> — for a backend that meets its windows as native objects (an event's window).</summary>
+  internal static Form? FromNativeWindow(nint handle) {
+    if (handle == 0 || _openWindows is not { } forms)
+      return null;
+
+    foreach (var form in forms)
+      if (form._window?.NativeHandle == handle)
+        return form;
+
+    return null;
+  }
+
   private void TrackOpenWindow(bool open) {
     if (open) {
       var forms = _openWindows ??= [];
@@ -432,9 +445,30 @@ public partial class Form : Control {
       case Keys.Escape:
         return PerformDialogClick(this.CancelButton);
 
+      case Keys.F1:
+        return RequestHelp(source);
+
       default:
         return false;
     }
+  }
+
+  /// <summary>
+  /// F1 as the window sees it, before any control does: the backends call this from their top-level
+  /// key hook, because a native widget (a button, a list, a check box) keeps its keys to itself and
+  /// would otherwise never ask for help. The key runs the same dialog-key chain a focused owner-drawn
+  /// control runs — a control claiming F1 keeps it, an F1 menu shortcut wins, and help is asked for
+  /// last — starting at the <see cref="ActiveControl"/>, or at the form when nothing has the focus.
+  /// Returns whether the key was consumed; an unconsumed F1 goes on to the focused widget.
+  /// </summary>
+  internal bool ProcessHelpKey() => this.ProcessDialogKey(_activeControl ?? this, new KeyEventArgs(Keys.F1, KeyModifiers.None));
+
+  /// <summary>Asks <paramref name="source"/> for help (see <see cref="Control.HelpRequested"/>), placing
+  /// the request just below the control. Returns whether anyone in its parent chain took it.</summary>
+  private static bool RequestHelp(Control source) {
+    var e = new HelpEventArgs(source.IsHandleCreated ? source.PointToScreen(new(0, source.Height)) : Point.Empty);
+    source.RaiseHelpRequested(e);
+    return e.Handled;
   }
 
   /// <summary>

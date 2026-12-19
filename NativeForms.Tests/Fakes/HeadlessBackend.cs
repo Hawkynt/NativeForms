@@ -56,6 +56,18 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// <summary>The scripted text <see cref="GetClipboardText"/> returns (null = no text on the clipboard).</summary>
   public string? ClipboardText { get; set; }
 
+  /// <summary>Every <see cref="OpenUri"/> call, in the order it arrived.</summary>
+  public List<string> OpenedUris { get; } = [];
+
+  /// <summary>The scripted verdict <see cref="OpenUri"/> returns.</summary>
+  public bool OpenUriResult { get; set; } = true;
+
+  /// <inheritdoc/>
+  public bool OpenUri(string uri) {
+    this.OpenedUris.Add(uri);
+    return this.OpenUriResult;
+  }
+
   /// <summary>Every action handed to <see cref="Post"/>, recorded before it executes.</summary>
   public List<Action> PostedActions { get; } = [];
 

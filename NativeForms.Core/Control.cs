@@ -1335,6 +1335,7 @@ public abstract class Control {
     public EventHandler<KeyEventArgs>? KeyDown;
     public EventHandler<KeyEventArgs>? KeyUp;
     public EventHandler<KeyPressEventArgs>? KeyPress;
+    public EventHandler<HelpEventArgs>? HelpRequested;
     public EventHandler? HandleCreated;
     public EventHandler? HandleDestroyed;
     public bool Hooked;
@@ -1485,6 +1486,34 @@ public abstract class Control {
     add => (_pointer ??= new()).KeyPress += value;
     remove { if (_pointer is { } relay) relay.KeyPress -= value; }
   }
+
+  /// <summary>
+  /// Raised when the user asks for help on this control — F1 while it, or a child that did not take
+  /// the request, has the focus. A handler takes the request, so it goes no further; one nobody here
+  /// takes moves on to the <see cref="Parent"/>. <see cref="HelpProvider"/> answers through this event.
+  /// </summary>
+  public event EventHandler<HelpEventArgs>? HelpRequested {
+    add => (_pointer ??= new()).HelpRequested += value;
+    remove { if (_pointer is { } relay) relay.HelpRequested -= value; }
+  }
+
+  /// <summary>
+  /// Raises <see cref="HelpRequested"/>, marking the request handled when a handler ran (as Windows
+  /// Forms does), and hands an untaken request to the <see cref="Parent"/>.
+  /// </summary>
+  protected virtual void OnHelpRequested(HelpEventArgs e) {
+    ArgumentNullException.ThrowIfNull(e);
+    if (_pointer?.HelpRequested is { } handler) {
+      handler(this, e);
+      e.Handled = true;
+    }
+
+    if (!e.Handled)
+      this.Parent?.OnHelpRequested(e);
+  }
+
+  /// <summary>Starts a help request at this control; the form's F1 handling calls it.</summary>
+  internal void RaiseHelpRequested(HelpEventArgs e) => this.OnHelpRequested(e);
 
   /// <summary>The control's own handling of a key going down. <see cref="KeyDown"/> has already been
   /// raised and left the key unhandled; set <see cref="KeyEventArgs.Handled"/> to keep it from the

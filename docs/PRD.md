@@ -844,6 +844,18 @@ strategy (may differ per platform; note exceptions inline).
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on
       `FrameClock` and shows them at once under reduced motion (#84);
       native-widget controls and per-item tips in lists/trees/grids pending
+- [x] `HelpProvider` (#354) — `SetHelpString`/`SetHelpKeyword`/`SetHelpNavigator`/`SetShowHelp`
+      (+ `ResetShowHelp`, `CanExtend`) and `HelpNamespace`; F1 raises `Control.HelpRequested` on the
+      focused control, bubbling to the parent until a handler takes it, through the form's dialog-key
+      chain (an input-key claim or an F1 menu shortcut wins)
+  - [x] F1 with a help string shows it in a themed popup below the control, wrapped at 320 px, closed by
+        a click, Escape or any key (`Help.ShowPopup`); with a `HelpNamespace` it opens the help target
+        instead, at the keyword for `HelpNavigator.Topic` (`Help.ShowHelp`/`ShowHelpIndex`)
+  - [x] Help targets open through `IPlatformBackend.OpenUri`: `ShellExecuteW` (Win32),
+        `gtk_show_uri_on_window` (GTK), `-[NSWorkspace openURL:]` (Cocoa); relative paths resolve against
+        the application folder, a `.chm` opens whole
+  - [x] F1 is taken at each backend's top-level key hook (GTK window `key-press-event`, Win32 message
+        loop, Cocoa event loop) so native widgets ask for help too; Win32 and Cocoa checked by build only
 
 ### 7.7 Media & misc
 - [x] `PictureBox` (owner) — `Image`, `SizeMode` (Normal/Stretch/Center/Zoom letterbox), `BorderStyle`
