@@ -857,7 +857,7 @@ strategy (may differ per platform; note exceptions inline).
   - [x] F1 is taken at each backend's top-level key hook (GTK window `key-press-event`, Win32 message
         loop, Cocoa event loop) so native widgets ask for help too; Win32 and Cocoa checked by build only
   - [x] WinForms import maps `HelpProvider`, its four setters, `HelpNamespace` and `HelpNavigator`
-        instead of guarding them under `#if WINFORMS_ORIGINAL`
+        instead of guarding them under `#if WINFORMS_ORIGINAL`; designer toolbox lists it (Help icon)
 
 ### 7.7 Media & misc
 - [x] `PictureBox` (owner) — `Image`, `SizeMode` (Normal/Stretch/Center/Zoom letterbox), `BorderStyle`
