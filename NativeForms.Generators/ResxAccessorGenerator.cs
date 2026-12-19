@@ -255,14 +255,26 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
       parts.Add(root);
 
     if (projectDir.Length > 0) {
-      var project = projectDir.Replace('\\', '/').TrimEnd('/') + "/";
-      var folder = directory.Replace('\\', '/').TrimEnd('/') + "/";
+      var project = Canonical(projectDir);
+      var folder = Canonical(directory);
       if (folder.StartsWith(project, StringComparison.OrdinalIgnoreCase))
         foreach (var segment in folder.Substring(project.Length).Split(['/'], StringSplitOptions.RemoveEmptyEntries))
           parts.Add(Identifier(segment));
     }
 
     return string.Join(".", parts);
+  }
+
+  /// <summary>
+  /// A folder with forward slashes and one trailing slash. macOS's /private firmlink is dropped: the
+  /// temporary folder arrives both as /var/... and as /private/var/..., depending on whether the path
+  /// was resolved, and the project folder and an additional file need not agree.
+  /// </summary>
+  private static string Canonical(string folder) {
+    var path = folder.Replace('\\', '/').TrimEnd('/') + "/";
+    return path.StartsWith("/private/var/", StringComparison.Ordinal) || path.StartsWith("/private/tmp/", StringComparison.Ordinal) || path.StartsWith("/private/etc/", StringComparison.Ordinal)
+        ? path.Substring("/private".Length)
+        : path;
   }
 
   /// <summary>A key as a C# identifier: invalid characters become '_', a leading digit gets a '_', a keyword an '@'.</summary>

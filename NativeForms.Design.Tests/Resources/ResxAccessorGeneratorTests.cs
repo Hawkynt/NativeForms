@@ -161,6 +161,17 @@ internal sealed class ResxAccessorGeneratorTests {
     });
   }
 
+  // macOS reaches the temporary folder both as /var/... and through its /private/var/... firmlink, so the
+  // project folder and the resx path may disagree on the prefix of the very same directory.
+  [TestCase("/var/folders/t/App/", "/private/var/folders/t/App/Paging/MainFormAssets.resx")]
+  [TestCase("/private/var/folders/t/App/", "/var/folders/t/App/Paging/MainFormAssets.resx")]
+  [TestCase("/tmp/App/", "/private/tmp/App/Paging/MainFormAssets.resx")]
+  public void Given_TheMacOSPrivateFirmlinkOnOneSide_Then_TheNamespaceStillFollowsTheFolder(string projectDir, string path) {
+    var run = Run("public static class Probe { public static string A() => App.Paging.MainFormAssets.Title; }", [(path, Resx(("Title", "T")))], projectDir: projectDir);
+
+    Assert.That(run.Output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error), Is.Empty);
+  }
+
   [Test]
   public void Given_AResxInASubfolder_Then_TheNamespaceFollowsTheFolder() {
     var run = Run("public static class Probe { public static string A() => App.Properties.Resources.Title; }", [("/src/App/Properties/Resources.resx", Resx(("Title", "T")))]);
@@ -208,7 +219,7 @@ internal sealed class ResxAccessorGeneratorTests {
     public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => _Empty;
   }
 
-  private static GeneratorRun Run(string source, (string Path, string Text)[] files, bool withToolkit = true) {
+  private static GeneratorRun Run(string source, (string Path, string Text)[] files, bool withToolkit = true, string projectDir = ProjectDir) {
     var references = withToolkit ? References() : References().Where(r => !(r.Display ?? "").EndsWith("Hawkynt.NativeForms.dll", StringComparison.OrdinalIgnoreCase)).ToImmutableArray();
     var compilation = CSharpCompilation.Create(
         "ResxSample" + Guid.NewGuid().ToString("N"),
@@ -216,7 +227,7 @@ internal sealed class ResxAccessorGeneratorTests {
         references,
         new(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 
-    var options = new OptionsProvider(new Options(new() { ["build_property.RootNamespace"] = "App", ["build_property.ProjectDir"] = ProjectDir }));
+    var options = new OptionsProvider(new Options(new() { ["build_property.RootNamespace"] = "App", ["build_property.ProjectDir"] = projectDir }));
     GeneratorDriver driver = CSharpGeneratorDriver.Create(
         [new ResxAccessorGenerator().AsSourceGenerator()],
         files.Select(f => (AdditionalText)new Text(f.Path, f.Text)),
