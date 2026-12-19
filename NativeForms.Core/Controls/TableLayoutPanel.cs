@@ -251,7 +251,11 @@ public class TableLayoutPanel : Panel {
 
     for (var i = 0; i < children; ++i) {
       var placement = this.GetSlot(this.Controls[i]);
-      if (placement.Column >= 0 && placement.Row >= 0) {
+      if (this.Controls[i].IsLayoutExempt) {
+        // Placed beside another child by its owner; it takes no cell.
+        placement.Column = -1;
+        placement.Row = -1;
+      } else if (placement.Column >= 0 && placement.Row >= 0) {
         placement.Column = Math.Min(placement.Column, columns - 1);
         placement.Row = Math.Min(placement.Row, rows - 1);
         placement.ColumnSpan = Math.Min(placement.ColumnSpan, columns - placement.Column);
@@ -270,7 +274,7 @@ public class TableLayoutPanel : Panel {
     var cursor = 0;
     for (var i = 0; i < children; ++i) {
       var placement = _placements[i];
-      if (placement.Column >= 0)
+      if (placement.Column >= 0 || this.Controls[i].IsLayoutExempt)
         continue;
 
       while (cursor < cells) {

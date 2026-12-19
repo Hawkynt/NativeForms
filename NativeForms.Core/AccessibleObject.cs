@@ -103,7 +103,7 @@ public class ControlAccessibleObject : AccessibleObject {
   public override string? Name => this.Owner.EffectiveAccessibleName;
 
   /// <inheritdoc/>
-  public override string? Description => this.Owner.AccessibleDescription;
+  public override string? Description => this.Owner.EffectiveAccessibleDescription;
 
   /// <inheritdoc/>
   public override AccessibleRole Role => this.Owner.EffectiveAccessibleRole;

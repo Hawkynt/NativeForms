@@ -859,6 +859,11 @@ strategy (may differ per platform; note exceptions inline).
         (demo autopilot), Win32 and Cocoa by build only
   - [x] WinForms import maps `HelpProvider`, its four setters, `HelpNamespace` and `HelpNavigator`
         instead of guarding them under `#if WINFORMS_ORIGINAL`; designer toolbox lists it (Help icon)
+- [x] `ErrorProvider` (#347) — `SetError`/`GetError`/`Clear`, `Icon` (standard red disc or an `IImage`),
+      `BlinkStyle`/`BlinkRate` (five blinks ending lit, WinForms phases), `SetIconAlignment`/`SetIconPadding`;
+      an owner-drawn icon beside the control in its parent, outside its bounds, that follows it on move,
+      resize, hide and reparent, is skipped by flow/table/anchor layout and Tab, shows the message as a
+      tip, and publishes it with the control's accessible description (`ErrorProviderTests`)
 
 ### 7.7 Media & misc
 - [x] `PictureBox` (owner) — `Image`, `SizeMode` (Normal/Stretch/Center/Zoom letterbox), `BorderStyle`
@@ -1791,6 +1796,7 @@ same commit. `—` = not applicable.
 | `StatusStrip`                                                                    | ✔     | ✔    | [controls/statusstrip.md](controls/statusstrip.md)                                                   |
 | `ToolTip`                                                                        | ✔     | ✔    | [controls/tooltip.md](controls/tooltip.md)                                                           |
 | `HelpProvider` + `Help` (F1 help strings and help targets)                       | ✔     | ✔    | [controls/helpprovider.md](controls/helpprovider.md)                                                 |
+| `ErrorProvider` (validation icon, tip, blink, accessible description)            | ✔     | —    | [controls/errorprovider.md](controls/errorprovider.md)                                               |
 | `NotifyIcon`                                                                     | ✔     | —    | [controls/notifyicon.md](controls/notifyicon.md)                                                     |
 | Modal forms + `MessageBox` + common dialogs                                      | ✔     | ✔    | [controls/dialogs.md](controls/dialogs.md)                                                           |
 | `SegmentedControl`                                                               | ✔     | ✔    | [controls/segmentedcontrol.md](controls/segmentedcontrol.md)                                         |

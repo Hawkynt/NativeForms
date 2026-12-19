@@ -31,6 +31,7 @@ public class ControlCollection : IReadOnlyList<Control> {
     control.AdoptInheritedTheme();
     _owner.RealizeAddedChild(control);
     _owner.NotifyChildAdded(control);
+    control.RaiseParentChanged();
   }
 
   /// <summary>Adds several controls in order. For absolutely-placed or anchored children this is
@@ -55,6 +56,7 @@ public class ControlCollection : IReadOnlyList<Control> {
     _owner.UnrealizeChildPeer(control);
     control.DisposePeerTree();
     _owner.NotifyChildRemoved(control);
+    control.RaiseParentChanged();
     return true;
   }
 
@@ -63,6 +65,9 @@ public class ControlCollection : IReadOnlyList<Control> {
 
   /// <summary>Removes every child, clearing their parents and disposing their peer trees.</summary>
   public void Clear() {
+    if (_items.Count == 0)
+      return;
+
     foreach (var control in _items) {
       control.Parent = null;
       _owner.UnrealizeChildPeer(control);
@@ -70,7 +75,12 @@ public class ControlCollection : IReadOnlyList<Control> {
       _owner.NotifyChildRemoved(control);
     }
 
+    // Told once the collection is empty: a listener may touch this collection again (an error
+    // icon leaving with its control), which it could not while the loop above enumerates it.
+    var removed = _items.ToArray();
     _items.Clear();
+    foreach (var control in removed)
+      control.RaiseParentChanged();
   }
 
   /// <inheritdoc/>
