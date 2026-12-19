@@ -41,6 +41,7 @@ box.SelectedText = "Jane";    // replace them, caret lands after the insertion
 | `SelectedText` | `string` | `""` | The selected run of `Text`; assigning replaces the selection and places the caret after the inserted text. |
 | `SelectionLength` | `int` | `0` | Number of selected characters. Buffered/live like `SelectionStart`. |
 | `SelectionStart` | `int` | `0` | Index of the first selected character (the caret position when nothing is selected). Buffered before realization, read live from the widget afterwards. |
+| `TextAlign` | `ContentAlignment` | `MiddleLeft` | Left, centred or right text. Only the column counts: any `Top…`/`Bottom…` value reads back as its `Middle…` sibling. Win32 rebuilds the `EDIT` with `ES_CENTER`/`ES_RIGHT` (creation-time styles); GTK uses `gtk_entry_set_alignment` or the text view's justification; Cocoa sends `setAlignment:` to the field or text view. |
 | `UseSystemPasswordChar` | `bool` | `false` | Masks with the platform's standard glyph (`●`), overriding `PasswordChar`. |
 
 ### Methods
@@ -69,6 +70,7 @@ Inherits the common members of [`Control`](control.md).
 ## Differences from System.Windows.Forms.TextBox
 
 - **`BorderStyle.FixedSingle` looks like `Fixed3D`** — the native editor has one frame style per platform, so only `None` vs. framed is distinguished.
+- **`TextAlign` is a `ContentAlignment`**, not a `HorizontalAlignment` — the toolkit has one alignment enum; `HorizontalAlignment.Left`/`Center`/`Right` are `MiddleLeft`/`MiddleCenter`/`MiddleRight`, which is how the WinForms importer maps them.
 - **`MaxLength` defaults to `0` = unlimited** — WinForms defaults to 32767. Same property name, different default and sentinel.
 - **No `Modified` flag, no undo** (`Undo`/`CanUndo`/`ClearUndo`), **no `ScrollBars`** (a multiline box always scrolls vertically), **no `Lines` array** and no `WordWrap` toggle.
 - `Select`/`SelectAll`/`Clear`/`AppendText` and the `Selection*` trio match WinForms; `AcceptsReturn`/`AcceptsTab` steer Enter/Tab through the peer key seam (see above).

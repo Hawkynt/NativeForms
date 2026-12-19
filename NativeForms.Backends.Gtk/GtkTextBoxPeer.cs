@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Backends.Gtk;
 
@@ -23,6 +24,9 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   private bool _readOnly;
   private int _maxLength;
   private bool _hasFrame = true;
+
+  /// <summary>The column of the text alignment: 0 left, 1 centre, 2 right.</summary>
+  private int _alignColumn;
   private int _selectionStart;
   private int _selectionLength;
 
@@ -226,6 +230,21 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   }
 
   /// <inheritdoc />
+  public void SetTextAlign(ContentAlignment alignment) {
+    _alignColumn = (int)alignment % 3;
+    if (_widget != 0)
+      this.ApplyTextAlign();
+  }
+
+  /// <summary>Pushes <see cref="_alignColumn"/> to whichever widget kind the box currently is.</summary>
+  private void ApplyTextAlign() {
+    if (_multiline)
+      NativeMethods.gtk_text_view_set_justification(_textView, _alignColumn switch { 1 => 2, 2 => 1, _ => 0 });
+    else
+      NativeMethods.gtk_entry_set_alignment(_widget, _alignColumn * 0.5f);
+  }
+
+  /// <inheritdoc />
   public void SetSelection(int start, int length) {
     _selectionStart = start;
     _selectionLength = length;
@@ -280,6 +299,9 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   private void FlushEditState() {
     if (!_hasFrame)
       this.SetHasFrame(false);
+
+    if (_alignColumn != 0)
+      this.ApplyTextAlign();
 
     if (_multiline)
       NativeMethods.gtk_text_view_set_editable(_textView, Bool(!_readOnly));
