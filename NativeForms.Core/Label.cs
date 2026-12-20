@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -19,6 +20,7 @@ namespace Hawkynt.NativeForms;
 /// image-only label would otherwise be a native widget on one backend and a painted surface on the
 /// next, and the same control has to look the same everywhere.
 /// </remarks>
+[DesignerCategory("Common controls")]
 public class Label : OwnerDrawnControl {
   private ILabelPeer? _labelPeer;
   private WrapCache? _wrap;

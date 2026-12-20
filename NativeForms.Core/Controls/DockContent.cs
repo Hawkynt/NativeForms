@@ -18,6 +18,7 @@ namespace Hawkynt.NativeForms;
 /// routes through the owning <see cref="DockPanel"/>, so the layout tree, z-order and persistence stay
 /// consistent; before a manager adopts the pane those setters only record the intended state.
 /// </remarks>
+[ComponentModel.DesignerCategory("Containers and layout")]
 public class DockContent : Panel {
   // Packed pane options — one byte instead of three bool fields, so an unshown pane stays cheap.
   [Flags]

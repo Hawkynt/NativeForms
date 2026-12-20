@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -17,6 +18,7 @@ namespace Hawkynt.NativeForms;
 /// auto-sized tracks from each child's last externally set size, distribute the rest, position.
 /// Children that no free cell can hold keep their bounds untouched.
 /// </remarks>
+[DesignerCategory("Containers and layout")]
 public class TableLayoutPanel : Panel {
   /// <summary>Weight marker for an auto-sized track while measuring.</summary>
   private const float _AutoSizeWeight = -1f;

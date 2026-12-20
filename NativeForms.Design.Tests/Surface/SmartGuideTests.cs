@@ -56,6 +56,38 @@ internal sealed class SmartGuideTests {
     Assert.That(surface.SnapLines.Count(l => l.Kind == SnapLineKind.Margin && l.Label == gap.ToString()), Is.EqualTo(2));
   }
 
+  // button1 (20,20 75x23), panel1 (110,20 75x23) and button2 (200,20 75x23): a row with two equal
+  // 15 px gaps, and label1 (50x20) dragged in from below.
+  private static string Row(int secondGap = 15) => SurfaceSamples.Editor
+    .Replace("this.panel1.Location = new Point(200, 20);", "this.panel1.Location = new Point(110, 20);")
+    .Replace("this.panel1.Size = new Size(150, 120);", $"this.panel1.Size = new Size(75, 23); this.button2 = new Button(); this.button2.Location = new Point({185 + secondGap}, 20); this.button2.Name = \"button2\"; this.button2.Size = new Size(75, 23); this.Controls.Add(this.button2);")
+    .Replace("private Button button1;", "private Button button1; private Button button2;");
+
+  [Test]
+  public void Equal_gaps_mark_every_pair_of_the_row_that_shares_the_snapped_gap() {
+    var surface = SurfaceSamples.Surface(Row());
+    surface.SnapFeatures = SnapFeatures.EqualGaps;
+    surface.SnapSpacing = surface.SnapBaselines = false;
+    surface.MouseDown(new(45, 105), MouseButtons.Left, KeyModifiers.None);
+    surface.MouseMove(new(298, 28)); // label at (293,23): 18 px after button2, the row's gap is 15
+    Assert.That(surface.Scene.Find("label1")!.Left, Is.EqualTo(290));
+    var arrows = surface.SnapLines.Where(l => l.Kind == SnapLineKind.Margin && l.Label == "15").Select(l => (l.Start, l.End)).ToArray();
+    Assert.That(arrows, Is.EquivalentTo(new[] { (95, 110), (185, 200), (275, 290) }), "all three gaps of the row, not only the moved control's pair");
+  }
+
+  [Test]
+  public void Equal_gaps_repeat_any_gap_of_the_row_not_only_the_nearest_pair() {
+    // button1-panel1 15 px, panel1-button2 30 px: the label after button2 still finds the 15.
+    var surface = SurfaceSamples.Surface(Row(secondGap: 30));
+    surface.SnapFeatures = SnapFeatures.EqualGaps;
+    surface.SnapSpacing = surface.SnapBaselines = false;
+    surface.MouseDown(new(45, 105), MouseButtons.Left, KeyModifiers.None);
+    surface.MouseMove(new(310, 28)); // label at (305,23): 15 px after button2 ends at 290
+    Assert.That(surface.Scene.Find("label1")!.Left, Is.EqualTo(305));
+    Assert.That(surface.SnapLines.Where(l => l.Kind == SnapLineKind.Margin && l.Label == "15").Select(l => (l.Start, l.End)),
+      Is.EquivalentTo(new[] { (95, 110), (290, 305) }));
+  }
+
   [Test]
   public void A_guide_holds_until_the_release_distance_then_lets_the_next_guide_win() {
     var surface = SurfaceSamples.Surface(SurfaceSamples.Editor);

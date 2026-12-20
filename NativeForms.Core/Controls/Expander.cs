@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -11,6 +12,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="Control.Visible"/> as <see langword="false"/>, because that getter is effective and the
 /// content genuinely is not on screen. A header click or the Space key toggles.
 /// </summary>
+[DesignerCategory("Containers and layout")]
 public class Expander : OwnerDrawnControl {
   private const int _GlyphSize = 8;
   private const int _GlyphInset = 6;

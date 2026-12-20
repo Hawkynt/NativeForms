@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -24,6 +25,7 @@ public enum InfoBarSeverity {
 /// notification surface is the OS tray <see cref="NotifyIcon"/>). Owner-drawn and native-themed;
 /// <see cref="Closed"/> fires when the user dismisses it, <see cref="ActionClicked"/> when the link is hit.
 /// </summary>
+[DesignerCategory("Common controls")]
 public class InfoBar : OwnerDrawnControl {
   // 96-dpi design lengths, scaled through LogicalToDevice wherever they are used.
   private const int _Stripe = 4;

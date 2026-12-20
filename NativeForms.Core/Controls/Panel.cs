@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -21,6 +22,7 @@ public enum BorderStyle {
 /// paints themed scrollbars whenever children overflow the client area and scrolls by physically
 /// moving the child peers — each child's logical <see cref="Control.Bounds"/> stays untouched.
 /// </summary>
+[DesignerCategory("Containers and layout")]
 public class Panel : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Pane;

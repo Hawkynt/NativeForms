@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -11,6 +12,7 @@ namespace Hawkynt.NativeForms;
 /// theme's grey. Per-character link ranges (WinForms <c>LinkArea</c>) are not modeled yet — the
 /// entire text is the link.
 /// </summary>
+[DesignerCategory("Common controls")]
 public class LinkLabel : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Link;

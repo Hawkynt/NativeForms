@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -33,6 +34,7 @@ namespace Hawkynt.NativeForms;
 /// the engine is attached, and the zoom is applied as it attaches.
 /// </para>
 /// </remarks>
+[DesignerCategory("Data and visualization")]
 public class WebView : OwnerDrawnControl, IDisposable {
   private IWebViewPeer? _web;
   private string? _url;

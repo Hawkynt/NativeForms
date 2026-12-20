@@ -18,6 +18,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="Backends.IControlPeer.ContextMenuRequested"/>, which each backend raises from a
 /// right-click or the Menu / Shift+F10 keyboard request.
 /// </remarks>
+[DesignerCategory("Menus and navigation")]
 public class ContextMenuStrip : Component {
   private MenuDropDown? _dropDown;
   private IPlatformBackend? _backend;

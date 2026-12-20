@@ -1,3 +1,5 @@
+using Hawkynt.NativeForms.ComponentModel;
+
 namespace Hawkynt.NativeForms;
 
 /// <summary>
@@ -6,6 +8,7 @@ namespace Hawkynt.NativeForms;
 /// owns the pane's bounds and vetoes its child peers while the pane is collapsed — a pane is never
 /// positioned by the Anchor/Dock engine.
 /// </summary>
+[DesignerCategory("Containers and layout")]
 public class AccordionPane : Panel {
   /// <summary>Creates an untitled pane.</summary>
   public AccordionPane() { }

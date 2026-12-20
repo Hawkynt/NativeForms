@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Globalization;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -28,6 +29,7 @@ namespace Hawkynt.NativeForms;
 /// where Space toggles too) and Escape closes.
 /// </para>
 /// </remarks>
+[DesignerCategory("Selectors")]
 public class CulturePicker : OwnerDrawnControl {
   private const int _Padding = 6;
   private const int _FlagSize = 16;

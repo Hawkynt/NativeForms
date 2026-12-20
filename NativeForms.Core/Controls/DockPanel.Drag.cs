@@ -1,8 +1,10 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
+[DesignerCategory("Containers and layout")]
 public partial class DockPanel {
   private const int _DragThreshold = 4;
   private const int _GuideSize = 30;

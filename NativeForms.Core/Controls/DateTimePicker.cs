@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Globalization;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -15,6 +16,7 @@ namespace Hawkynt.NativeForms;
 /// Up/Down step the day (the classic control steps whichever date part is focused — per-part focus is
 /// not implemented yet, and neither is time editing) and Alt+Down or F4 opens the calendar.
 /// </summary>
+[DesignerCategory("Date and time")]
 public class DateTimePicker : OwnerDrawnControl {
   /// <summary>The gap around the check box and before the text.</summary>
   private const int _Padding = 4;

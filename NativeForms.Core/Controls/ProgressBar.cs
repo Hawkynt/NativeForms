@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -15,6 +16,7 @@ namespace Hawkynt.NativeForms;
 /// milliseconds; each tick advances an integer phase and invalidates — nothing on the tick or paint
 /// path allocates. A speed of 0 pauses the animation.
 /// </remarks>
+[DesignerCategory("Data and visualization")]
 public class ProgressBar : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ProgressBar;

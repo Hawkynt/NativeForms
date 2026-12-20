@@ -2399,6 +2399,8 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Independent snap targets for parent and control edges, centres, sibling dimensions, repeated
       gaps and ruler guides. Adjustable tolerance and a larger release radius to prevent flicker
       between guides (#403, GTK verified).
+- [x] Equal gaps as presentation tools draw them: a moved control repeats any gap between neighbours
+      of its row or column, and every neighbouring pair keeping that gap gets its distance arrow (#403).
 - [x] Rulers around the surface (pointer hairline, selection span, design units at any zoom), zoom
       25–400% (Ctrl+wheel, ribbon, status bar) through the off-screen rendering path with hit-testing
       and nudging in design pixels, and scrolling (#203).
@@ -2449,6 +2451,10 @@ constructors work. The details are in [`designer.md`](designer.md).
       toolbox by category (drag onto the surface, double-click or Enter adds to the selected
       container), design surface with its component tray, property and events grid, outline, status
       line.
+- [x] Toolbox and Insert tab grouped by usage, not by name: Common controls, Text input, Selectors,
+      Date and time, Data and visualization, Containers and layout, Menus and navigation, Components
+      (`[DesignerCategory]` on every toolkit type), the project's own controls first, another library's
+      groups after; every group fits the ribbon without an alphabetical split.
 - [x] Shipped as the dotnet tool `nativeforms-designer [<MyForm.cs|MyForm.Designer.cs>] [--project <path>]`;
       either half finds its partner (case-insensitively), the nearest project is found upwards; bad
       arguments are refused with a reason and the usage.

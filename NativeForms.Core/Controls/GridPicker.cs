@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -25,6 +26,7 @@ public sealed class GridRangeEventArgs(int rows, int columns) : EventArgs {
 /// allocates nothing. Unlike Word the grid does not grow past <see cref="MaxColumns"/>/<see cref="MaxRows"/>
 /// when the pointer is dragged beyond its edge; size those to the largest table the picker should offer.
 /// </remarks>
+[DesignerCategory("Selectors")]
 public class GridPicker : OwnerDrawnControl {
   private readonly GridPickerCore _core = new();
 

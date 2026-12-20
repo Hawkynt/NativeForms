@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Drawing;
 using System.Globalization;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -93,6 +94,7 @@ public sealed class RulerMarkerCollection : Collection<double> {
 /// the ruler's leading edge. Surface coordinates are the surface's own pixels; <see cref="Units"/> only
 /// changes how they are labelled.
 /// </remarks>
+[DesignerCategory("Data and visualization")]
 public class Ruler : OwnerDrawnControl {
   private const int _DefaultThickness = 22;   // logical pixels across the ruler
   private const int _TargetSpacing = 50;      // logical pixels between labelled ticks, at least

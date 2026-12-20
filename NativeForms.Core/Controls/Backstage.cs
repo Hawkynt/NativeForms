@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -129,6 +130,7 @@ public sealed class BackstageItemCollection : Collection<BackstageItem> {
 /// whatever controls the application hands it, native widgets included.
 /// </para>
 /// </remarks>
+[DesignerCategory("Menus and navigation")]
 public class Backstage : OwnerDrawnControl {
   private const int _ListWidth = 180;
   private const int _RowPadding = 12;

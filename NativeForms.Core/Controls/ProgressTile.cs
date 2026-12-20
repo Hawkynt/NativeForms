@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -23,6 +24,7 @@ namespace Hawkynt.NativeForms;
 /// Space; left alone it is as inert as a label.
 /// </para>
 /// </remarks>
+[DesignerCategory("Data and visualization")]
 public class ProgressTile : OwnerDrawnControl {
   /// <summary>
   /// The padding between the tile's frame and its content.
