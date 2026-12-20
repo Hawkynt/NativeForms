@@ -99,6 +99,7 @@ internal sealed class SpacingPanel : Panel {
 internal sealed class SpacingDiagram : OwnerDrawnControl {
   internal static readonly Color MarginColor = Color.FromArgb(251, 199, 144);
   internal static readonly Color PaddingColor = Color.FromArgb(177, 219, 154);
+  internal static readonly Color BorderColor = Color.FromArgb(253, 221, 155);
   private static readonly Color _Ink = Color.FromArgb(29, 46, 61);
   private const int _Band = 34;
   private readonly DesignSpacing _spacing;

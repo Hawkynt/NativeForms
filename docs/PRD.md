@@ -2370,6 +2370,9 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Dock targets while one control moves: a Top/Left/Fill/Right/Bottom compass at the container's
       centre, a frame previewing the docked bounds, release docks as one undo step, Ctrl hides them
       (#403, GTK verified).
+- [x] Box model of the one selected control on the canvas: margin, border and padding bands in
+      DevTools colours, anchor lines with their distances to the padded client area, docked edges;
+      hidden for multi-selection and tab order, View > Box model toggles and saves it (#403).
 - [ ] Sibling constraints and turning a measurement into a persistent constraint (#403).
 - [x] Move by drag (one undo step, live preview), by arrows (1 px; Ctrl: next grid line; a run is one
       undo step); docked controls do not move; a selected container's children move with it; the

@@ -55,6 +55,9 @@ internal sealed class DesignerSettings {
   /// <summary>Whether the layout grid shows as dots on the form; off by default.</summary>
   public bool ShowGrid { get; set; }
 
+  /// <summary>Whether the selected control shows its margin, border, padding, anchors and dock; on by default.</summary>
+  public bool ShowBoxModel { get; set; } = true;
+
   /// <summary>The layout grid's pitch in pixels, for the dots and for snapping to the grid; 8 by default.</summary>
   public int GridSize { get; set; } = 8;
 
@@ -86,6 +89,7 @@ internal sealed class DesignerSettings {
     settings.Recent = Raw(root["recent"]);
     settings.ShowRulers = Flag(root["rulers"], settings.ShowRulers);
     settings.ShowGrid = Flag(root["grid"], settings.ShowGrid);
+    settings.ShowBoxModel = Flag(root["boxModel"], settings.ShowBoxModel);
     settings.GridSize = root["gridSize"] is JsonValue size && size.TryGetValue<int>(out var pitch) && pitch is >= 2 and <= 100 ? pitch : settings.GridSize;
     return settings;
   }
@@ -105,6 +109,7 @@ internal sealed class DesignerSettings {
       ["recent"] = this.Recent,
       ["rulers"] = this.ShowRulers,
       ["grid"] = this.ShowGrid,
+      ["boxModel"] = this.ShowBoxModel,
       ["gridSize"] = this.GridSize,
     };
     if (this.TranslationProvider is { Length: > 0 } provider)

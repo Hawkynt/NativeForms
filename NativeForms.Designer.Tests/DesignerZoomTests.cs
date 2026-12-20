@@ -68,7 +68,7 @@ internal sealed class DesignerZoomTests {
     var groups = window.Ribbon.Tabs.SelectMany(t => t.Groups.Select(g => (Tab: t.Text, Group: g.Text, Items: g.Items.Cast<ToolStripItem>().Select(i => i.Text.Replace("&", "")).ToList()))).ToList();
     Assert.Multiple(() => {
       Assert.That(groups.Single(g => g.Group == "Zoom").Items, Is.EqualTo(new[] { "Zoom in", "Zoom out", "100%", "Zoom" }));
-      Assert.That(groups.Single(g => g.Group == "Show").Items, Is.EqualTo(new[] { "Rulers", "Grid", "Clear guides" }));
+      Assert.That(groups.Single(g => g.Group == "Show").Items, Is.EqualTo(new[] { "Rulers", "Grid", "Box model", "Clear guides" }));
       Assert.That(groups.Single(g => g.Group == "Snap to").Items, Is.EqualTo(new[] { "Baselines", "Spacing", "Grid size" }));
     });
   }
@@ -82,10 +82,12 @@ internal sealed class DesignerZoomTests {
 
     window.Commands["view.rulers"].Execute();
     window.Commands["view.grid"].Execute();
+    window.Commands["view.boxModel"].Execute();
     window.Commands["layout.gridSize"].Views.OfType<RibbonButton>().First().DropDownMenu!.Items.OfType<ToolStripMenuItem>().Single(i => i.Text == "16 px").PerformClick();
     Assert.Multiple(() => {
       Assert.That(window.SurfaceFrame!.ShowRulers, Is.False);
       Assert.That(window.SurfaceView!.ShowGrid, Is.True);
+      Assert.That(window.Surface!.ShowBoxModel, Is.False);
       Assert.That(window.Surface!.GridSize, Is.EqualTo(new System.Drawing.Size(16, 16)));
     });
 
@@ -93,6 +95,7 @@ internal sealed class DesignerZoomTests {
     Assert.Multiple(() => {
       Assert.That(saved.ShowRulers, Is.False);
       Assert.That(saved.ShowGrid, Is.True);
+      Assert.That(saved.ShowBoxModel, Is.False);
       Assert.That(saved.GridSize, Is.EqualTo(16));
     });
 
@@ -101,6 +104,7 @@ internal sealed class DesignerZoomTests {
     Assert.Multiple(() => {
       Assert.That(next.SurfaceFrame!.ShowRulers, Is.False);
       Assert.That(next.SurfaceView!.ShowGrid, Is.True);
+      Assert.That(next.Surface!.ShowBoxModel, Is.False);
       Assert.That(next.Surface!.GridSize.Width, Is.EqualTo(16));
     });
   }

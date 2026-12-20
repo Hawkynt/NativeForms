@@ -382,6 +382,9 @@ public sealed class DesignSurfaceView : Panel {
     var surface = this.Surface;
     var scene = surface.Scene;
     var used = 0;
+    if (surface.BoxModel is { } model)
+      this.PlaceBoxModel(ref used, model, anchors: surface.Measurements.Count == 0);
+
     foreach (var name in surface.Selection.Names) {
       if (!scene.Contains(name))
         continue;
@@ -502,6 +505,62 @@ public sealed class DesignSurfaceView : Panel {
     this.PlaceView(ref used, kind, new(r.Right, r.Top, thickness, r.Height));
   }
 
+  /// <summary>
+  /// The selected control's box model: margin bands outside, border and padding bands inside, the
+  /// edges it is docked to, or the anchor lines to its container with their lengths.
+  /// </summary>
+  private void PlaceBoxModel(ref int used, DesignBoxModel model, bool anchors) {
+    var bounds = model.Bounds;
+    Bands(ref used, AdornerKind.MarginBand, model.MarginBounds, model.Margin, "Margin");
+    var border = new Padding(model.Border);
+    Bands(ref used, AdornerKind.BorderBand, bounds, border, "Border");
+    var inside = Rectangle.FromLTRB(bounds.Left + model.Border, bounds.Top + model.Border, Math.Max(bounds.Left + model.Border, bounds.Right - model.Border), Math.Max(bounds.Top + model.Border, bounds.Bottom - model.Border));
+    Bands(ref used, AdornerKind.PaddingBand, inside, model.Padding, "Padding");
+
+    if (model.Dock != DockStyle.None) {
+      var view = this.SurfaceToView(bounds);
+      const int edge = 3;
+      if (model.Dock is DockStyle.Top or DockStyle.Fill)
+        this.PlaceView(ref used, AdornerKind.DockEdge, new(view.Left, view.Top, view.Width, edge), description: $"Docked {model.Dock}");
+      if (model.Dock is DockStyle.Bottom or DockStyle.Fill)
+        this.PlaceView(ref used, AdornerKind.DockEdge, new(view.Left, view.Bottom - edge, view.Width, edge), description: $"Docked {model.Dock}");
+      if (model.Dock is DockStyle.Left or DockStyle.Fill)
+        this.PlaceView(ref used, AdornerKind.DockEdge, new(view.Left, view.Top, edge, view.Height), description: $"Docked {model.Dock}");
+      if (model.Dock is DockStyle.Right or DockStyle.Fill)
+        this.PlaceView(ref used, AdornerKind.DockEdge, new(view.Right - edge, view.Top, edge, view.Height), description: $"Docked {model.Dock}");
+    }
+
+    if (!anchors)
+      return;
+
+    foreach (var line in model.AnchorLines) {
+      var view = this.LineBounds(line);
+      this.PlaceView(ref used, AdornerKind.AnchorLine, view, description: $"Anchored, {line.Label} px to the container");
+      const int pin = 5;
+      var end = line.Vertical
+        ? new Rectangle(view.X - pin / 2, line.Start < bounds.Top ? view.Top : view.Bottom - pin, pin, pin)
+        : new Rectangle(line.Start < bounds.Left ? view.Left : view.Right - pin, view.Y - pin / 2, pin, pin);
+      this.PlaceView(ref used, AdornerKind.AnchorLine, end);
+      this.PlaceView(ref used, AdornerKind.AnchorDistance, DistanceBounds(line.Label ?? string.Empty, view, line.Vertical), line.Label);
+    }
+
+    // Four strips: the full width above and below, the height between them at the sides.
+    void Bands(ref int used, AdornerKind kind, Rectangle outer, Padding sides, string what) {
+      var left = Math.Min(sides.Left, outer.Width);
+      var right = Math.Min(sides.Right, Math.Max(0, outer.Width - left));
+      var top = Math.Min(sides.Top, outer.Height);
+      var bottom = Math.Min(sides.Bottom, Math.Max(0, outer.Height - top));
+      if (top > 0)
+        this.Place(ref used, kind, new(outer.Left, outer.Top, outer.Width, top), $"{what} top {sides.Top}");
+      if (bottom > 0)
+        this.Place(ref used, kind, new(outer.Left, outer.Bottom - bottom, outer.Width, bottom), $"{what} bottom {sides.Bottom}");
+      if (left > 0)
+        this.Place(ref used, kind, new(outer.Left, outer.Top + top, left, outer.Height - top - bottom), $"{what} left {sides.Left}");
+      if (right > 0)
+        this.Place(ref used, kind, new(outer.Right - right, outer.Top + top, right, outer.Height - top - bottom), $"{what} right {sides.Right}");
+    }
+  }
+
   private void PlaceSpacing(ref int used, DesignSpacing spacing, Rectangle bounds) {
     var padding = spacing.Property == "Padding";
     foreach (var side in DesignSpacing.Sides) {
@@ -523,9 +582,9 @@ public sealed class DesignSurfaceView : Panel {
     }
   }
 
-  private void Place(ref int used, AdornerKind kind, Rectangle surfaceBounds) {
+  private void Place(ref int used, AdornerKind kind, Rectangle surfaceBounds, string? description = null) {
     var r = this.SurfaceToView(surfaceBounds);
-    this.PlaceView(ref used, kind, new(r.X, r.Y, Math.Max(1, r.Width), Math.Max(1, r.Height)));
+    this.PlaceView(ref used, kind, new(r.X, r.Y, Math.Max(1, r.Width), Math.Max(1, r.Height)), description: description);
   }
 
   private void PlaceView(ref int used, AdornerKind kind, Rectangle viewBounds, string? label = null, string? description = null, int measurement = -1) {
@@ -732,6 +791,24 @@ public enum AdornerKind {
 
   /// <summary>The frame of where the moved control would dock.</summary>
   DockPreview,
+
+  /// <summary>One side of the selected control's margin (<see cref="DesignSurface.BoxModel"/>).</summary>
+  MarginBand,
+
+  /// <summary>One side of the selected control's border.</summary>
+  BorderBand,
+
+  /// <summary>One side of the selected control's padding.</summary>
+  PaddingBand,
+
+  /// <summary>An edge the selected control is docked to.</summary>
+  DockEdge,
+
+  /// <summary>An anchor line from the selected control to its container, or the pin at its end.</summary>
+  AnchorLine,
+
+  /// <summary>The length an anchor line keeps, as a small label.</summary>
+  AnchorDistance,
 }
 
 /// <summary>One adorner: a small opaque control that paints a grip, a frame edge, a snap line or the container glyph.</summary>
@@ -779,7 +856,24 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
         g.FillRectangle(AnchorDiagram.DockColor, DockGlyph(this.SpacingSide, Rectangle.Inflate(all, -4, -4)));
         break;
       case AdornerKind.DockPreview:
+      case AdornerKind.DockEdge:
         g.FillRectangle(AnchorDiagram.DockColor, all);
+        break;
+      case AdornerKind.MarginBand:
+        g.FillRectangle(SpacingDiagram.MarginColor, all);
+        break;
+      case AdornerKind.BorderBand:
+        g.FillRectangle(SpacingDiagram.BorderColor, all);
+        break;
+      case AdornerKind.PaddingBand:
+        g.FillRectangle(SpacingDiagram.PaddingColor, all);
+        break;
+      case AdornerKind.AnchorLine:
+        g.FillRectangle(AnchorDiagram.AnchorColor, all);
+        break;
+      case AdornerKind.AnchorDistance:
+        g.FillRectangle(AnchorDiagram.AnchorColor, all);
+        g.DrawText(this.Label ?? string.Empty, new(theme.DefaultFont.Family, 7), Color.White, all, ContentAlignment.MiddleCenter);
         break;
       case AdornerKind.PrimaryGrip:
         g.FillRectangle(theme.WindowBackground, all);
