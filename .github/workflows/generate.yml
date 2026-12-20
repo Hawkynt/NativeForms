@@ -1,0 +1,174 @@
+name: Generate
+
+# The derived files: every screenshot in docs/screenshots and every package API reference
+# (README.md / REFERENCE.md), regenerated on every working-branch push and committed straight back
+# onto that branch, and again on main after every merge-train landing (the train dispatches this;
+# whatever changed comes back as a `generated` pull request). Nothing here is copied by hand.
+#
+#   gtk      the gallery (autopilot captures and the --shoot pages), the designer scenes
+#            (nativeforms-designer --shoot) and the PrintQuote example, all on Xvfb
+#   win32    the gallery pages through the Win32 backend, for the comparison strips
+#   cocoa    the same through AppKit; reporting, so a failed probe keeps the old strips
+#   commit   composes the strips, keeps pictures whose only change is the clock, regenerates the
+#            API reference and commits what changed
+on:
+  push:
+    branches-ignore: [main, merge-train]
+  workflow_dispatch: {}
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: generate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+jobs:
+  gtk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
+      WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+      GDK_BACKEND: x11
+      # A private GTK settings file without animations and caret blinking: a capture must not catch a
+      # transition halfway.
+      XDG_CONFIG_HOME: ${{ runner.temp }}/config
+      SHOTS: ${{ runner.temp }}/shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install GTK, a virtual display and the capture tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-0 xvfb libwebkit2gtk-4.1-0 at-spi2-core dbus xdotool imagemagick
+          mkdir -p "$XDG_CONFIG_HOME/gtk-3.0" "$SHOTS/docs"
+          printf '[Settings]\ngtk-enable-animations=0\ngtk-cursor-blink=0\n' > "$XDG_CONFIG_HOME/gtk-3.0/settings.ini"
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      # The walkthrough photographs every page and every state worth a picture. It is ci.yml's gate,
+      # not this job's: a failed check here still leaves the pictures it took.
+      - name: Gallery (autopilot)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          NATIVEFORMS_AUTOPILOT_SHOTS: ${{ runner.temp }}/shots/autopilot
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dotnet run --project NativeForms.Demo --configuration Release --no-build -- --autopilot
+      - name: Gallery pages for the comparison strips
+        timeout-minutes: 5
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dotnet run --project NativeForms.Demo --configuration Release --no-build -- --shoot "$SHOTS/strips"
+      - name: Designer scenes
+        run: |
+          for scene in designer code taborder theme vision usercontrol; do
+            name="designer-$scene-gtk.png"
+            [ "$scene" = designer ] && name=designer-gtk.png
+            xvfb-run -a --server-args="-screen 0 1600x1000x24" \
+              dotnet run --project NativeForms.Designer --configuration Release --no-build -- --shoot "$scene" "$SHOTS/docs/$name"
+          done
+      - name: The PrintQuote example
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          scripts/shoot-window.sh "Print estimate" "$SHOTS/docs/print-quote-gtk.png" --
+          dotnet run --project examples/PrintQuote --configuration Release --no-build
+      # The autopilot names its captures for what they show; the docs know four of them by shorter names.
+      - name: Collect the gallery pictures
+        run: |
+          shopt -s nullglob
+          cp "$SHOTS"/autopilot/[0-9][0-9]-*.png "$SHOTS/docs/"
+          for pair in state-calendar-month:calendar-month state-basics-context-menu:context-menu \
+                      state-docking-drag:docking-drag state-dialog-messagebox:messagebox; do
+            [ -f "$SHOTS/autopilot/${pair%%:*}.png" ] && cp "$SHOTS/autopilot/${pair%%:*}.png" "$SHOTS/docs/${pair##*:}.png"
+          done
+          ls "$SHOTS/docs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtk
+          path: |
+            ${{ runner.temp }}/shots/docs/*.png
+            ${{ runner.temp }}/shots/strips/*.png
+          if-no-files-found: error
+
+  win32:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      - name: Shoot the gallery
+        run: dotnet run --project NativeForms.Demo --configuration Release --no-build -- --shoot "${{ runner.temp }}/shots"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win32
+          path: ${{ runner.temp }}/shots/*.png
+          if-no-files-found: error
+
+  cocoa:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      - name: Shoot the gallery
+        timeout-minutes: 3
+        run: dotnet run --project NativeForms.Demo --configuration Release --no-build -- --shoot "${{ runner.temp }}/shots"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cocoa
+          path: ${{ runner.temp }}/shots/*.png
+          if-no-files-found: error
+
+  commit:
+    needs: [gtk, win32, cocoa]
+    # The GTK pictures and the API reference do not wait for the other two platforms to succeed.
+    if: ${{ !cancelled() && needs.gtk.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick fonts-dejavu-core
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/artifacts
+      - name: Compose the comparison strips
+        run: |
+          a="${{ runner.temp }}/artifacts"
+          mkdir -p "$a/win32" "$a/cocoa"
+          scripts/compose-backend-strips.sh "$a/gtk/strips" "$a/win32" "$a/cocoa" "${{ runner.temp }}/backends"
+      - name: Update the pictures that changed
+        run: |
+          scripts/update-screenshots.sh "${{ runner.temp }}/artifacts/gtk/docs" docs/screenshots
+          scripts/update-screenshots.sh "${{ runner.temp }}/backends" docs/screenshots/backends
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      - name: Regenerate the API reference
+        uses: Hawkynt/RepositoryTemplate/package-readme@v1
+        with:
+          mode: write
+      - uses: Hawkynt/RepositoryTemplate/commit-generated-file@v1
+        with:
+          file: docs/screenshots/*.png docs/screenshots/backends/*.png */README.md */REFERENCE.md
+          message: '* docs: regenerate the screenshots and the API reference'

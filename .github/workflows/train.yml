@@ -25,4 +25,4 @@ jobs:
     secrets: inherit
     with:
       # Regenerate documents and images on main after every landing.
-      refresh-workflows: ''
+      refresh-workflows: generate.yml

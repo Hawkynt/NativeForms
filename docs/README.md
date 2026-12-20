@@ -35,6 +35,12 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 [the month scheduler](screenshots/calendar-month.png), [a modal MessageBox](screenshots/messagebox.png),
 [a context menu](screenshots/context-menu.png).
 
+Every picture in [`screenshots/`](screenshots/) is generated: `.github/workflows/generate.yml` runs the
+gallery's autopilot and `--shoot`, the designer's documentation scenes
+(`nativeforms-designer --shoot <scene> <file.png>`) and the PrintQuote example on each push, and
+commits the pictures that changed. A picture that differs only by the clock (dates, clock faces) keeps
+the committed file.
+
 ## Guides
 
 | Page | Covers |
