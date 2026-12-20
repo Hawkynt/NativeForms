@@ -53,6 +53,7 @@ Implements `IPlatformBackend`.
 | `GetDpiScale` | `double GetDpiScale()` |  |
 | `GetScreenSize` | `Size GetScreenSize()` |  |
 | `MeasureText` | `Size MeasureText(string text, Font font)` |  |
+| `OpenUri` | `bool OpenUri(string uri)` |  |
 | `Post` | `void Post(Action action)` |  |
 | `Quit` | `void Quit()` |  |
 | `Run` | `void Run(IWindowPeer mainWindow)` |  |

@@ -52,6 +52,7 @@ Implements `IPlatformBackend`.
 | `GetDpiScale` | `double GetDpiScale()` |  |
 | `GetScreenSize` | `Size GetScreenSize()` |  |
 | `MeasureText` | `Size MeasureText(string text, Font font)` |  |
+| `OpenUri` | `bool OpenUri(string uri)` |  |
 | `Post` | `void Post(Action action)` |  |
 | `PumpEvents` | `int PumpEvents(int limit = 64)` | Runs whatever is waiting in the application's queue through one turn of this loop — the toolkit's interception first, then AppKit's own dispatch — and answers how many events it handled. |
 | `Quit` | `void Quit()` |  |
