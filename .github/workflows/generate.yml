@@ -36,10 +36,6 @@ jobs:
       WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
       WEBKIT_DISABLE_COMPOSITING_MODE: '1'
       GDK_BACKEND: x11
-      # A private GTK settings file without animations and caret blinking: a capture must not catch a
-      # transition halfway.
-      XDG_CONFIG_HOME: ${{ runner.temp }}/config
-      SHOTS: ${{ runner.temp }}/shots
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -49,6 +45,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libgtk-3-0 xvfb libwebkit2gtk-4.1-0 at-spi2-core dbus xdotool imagemagick
+          # A private GTK settings file without animations and caret blinking: a capture must not catch
+          # a transition halfway. (runner.temp is not available to a job's env, hence GITHUB_ENV.)
+          XDG_CONFIG_HOME="$RUNNER_TEMP/config"
+          SHOTS="$RUNNER_TEMP/shots"
+          echo "XDG_CONFIG_HOME=$XDG_CONFIG_HOME" >> "$GITHUB_ENV"
+          echo "SHOTS=$SHOTS" >> "$GITHUB_ENV"
           mkdir -p "$XDG_CONFIG_HOME/gtk-3.0" "$SHOTS/docs"
           printf '[Settings]\ngtk-enable-animations=0\ngtk-cursor-blink=0\n' > "$XDG_CONFIG_HOME/gtk-3.0/settings.ini"
       - name: Build
