@@ -24,8 +24,8 @@ only where its behaviour is clear.
 | Status | Types |
 | --- | ---: |
 | mapped | 7 |
-| partial | 51 |
-| unsupported | 34 |
+| partial | 54 |
+| unsupported | 31 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -57,7 +57,7 @@ only where its behaviour is clear.
 | `Form` | `Form` | partial | 15/30 | 5/23 |
 | `GroupBox` | `GroupBox` | partial | 1/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
-| `HelpProvider` | – | unsupported | 0/2 | – |
+| `HelpProvider` | `HelpProvider` | partial | 1/2 | – |
 | `ImageList` | `ImageList` | partial | 1/5 | – |
 | `Label` | `Label` | partial | 7/13 | 0/2 |
 | `LinkLabel` | `LinkLabel` | partial | 1/13 | 1/1 |
@@ -93,14 +93,14 @@ only where its behaviour is clear.
 | `TabControl` | `TabControl` | partial | 3/11 | 1/7 |
 | `TabPage` | `TabPage` | partial | 3/4 | – |
 | `TableLayoutPanel` | `TableLayoutPanel` | partial | 3/4 | 0/1 |
-| `TextBox` | `TextBox` | partial | 5/10 | 0/1 |
+| `TextBox` | `TextBox` | partial | 6/10 | 0/1 |
 | `ThreadExceptionDialog` | – | unsupported | – | – |
 | `Timer` | `Timer` | partial | 2/3 | 1/1 |
 | `ToolBar` | – | unsupported | 0/11 | 0/3 |
 | `ToolBarButton` | – | unsupported | 0/11 | – |
 | `ToolStrip` | `ToolStrip` | partial | 1/15 | 0/10 |
 | `ToolStripButton` | `ToolStripButton` | partial | 2/3 | 1/2 |
-| `ToolStripComboBox` | – | unsupported | 0/12 | 0/5 |
+| `ToolStripComboBox` | `ToolStripComboBox` | partial | 4/12 | 9/11 |
 | `ToolStripContainer` | – | unsupported | 0/9 | – |
 | `ToolStripContentPanel` | – | unsupported | 0/1 | 0/2 |
 | `ToolStripDropDownButton` | `ToolStripDropDownButton` | partial | 0/1 | – |
@@ -114,7 +114,7 @@ only where its behaviour is clear.
 | `ToolStripSeparator` | `ToolStripSeparator` | mapped | – | – |
 | `ToolStripSplitButton` | `ToolStripSplitButton` | partial | 0/1 | 0/3 |
 | `ToolStripStatusLabel` | `ToolStripStatusLabel` | partial | 1/4 | – |
-| `ToolStripTextBox` | – | unsupported | 0/13 | 0/6 |
+| `ToolStripTextBox` | `ToolStripTextBox` | partial | 8/14 | 6/12 |
 | `ToolTip` | `ToolTip` | partial | 4/16 | 2/2 |
 | `TrackBar` | `TrackBar` | partial | 8/10 | 2/4 |
 | `TreeView` | `TreeView` | partial | 9/24 | 11/16 |
@@ -137,7 +137,6 @@ only where its behaviour is clear.
 | `DataGridTextBoxColumn` | `#if WINFORMS_ORIGINAL` | Removed from .NET along with DataGrid. |
 | `DataGridViewComboBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
 | `DataGridViewTextBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
-| `HelpProvider` | `#if WINFORMS_ORIGINAL` | No help provider. |
 | `MainMenu` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use MenuStrip. |
 | `MdiClient` | placeholder | NativeForms has no MDI. |
 | `MenuItem` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use ToolStripMenuItem. |
@@ -152,14 +151,12 @@ only where its behaviour is clear.
 | `ThreadExceptionDialog` | `#if WINFORMS_ORIGINAL` | Created in code, not designed; NativeForms has no stock exception dialog. |
 | `ToolBar` | placeholder | Removed from .NET; use ToolStrip. |
 | `ToolBarButton` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use ToolStripButton. |
-| `ToolStripComboBox` | `#if WINFORMS_ORIGINAL` | No combo box item for tool strips yet. |
 | `ToolStripContainer` | placeholder | No tool strip container (docking tool strips at the form's edges) yet. |
 | `ToolStripContentPanel` | placeholder | Part of ToolStripContainer. |
 | `ToolStripOverflow` | `#if WINFORMS_ORIGINAL` | Created by the tool strip itself, never designed. |
 | `ToolStripOverflowButton` | `#if WINFORMS_ORIGINAL` | Created by the tool strip itself, never designed. |
 | `ToolStripPanel` | placeholder | Part of ToolStripContainer. |
 | `ToolStripPanelRow` | `#if WINFORMS_ORIGINAL` | Part of ToolStripContainer. |
-| `ToolStripTextBox` | `#if WINFORMS_ORIGINAL` | No text box item for tool strips yet. |
 
 ## Controls and components
 
@@ -366,6 +363,15 @@ Derives from `Control`.
 ### `HScrollBar` → `HScrollBar` (mapped)
 
 Derives from `ScrollBar`.
+
+### `HelpProvider` → `HelpProvider` (partial)
+
+- Properties:
+  - mapped: `HelpNamespace`
+  - not mapped yet: `Tag`
+
+- Methods:
+  - mapped: `SetHelpKeyword`, `SetHelpNavigator`, `SetHelpString`, `SetShowHelp`
 
 ### `ImageList` → `ImageList` (partial)
 
@@ -670,8 +676,8 @@ Derives from `Panel`.
 Derives from `TextBoxBase`.
 
 - Properties:
-  - mapped: `AcceptsReturn`, `CharacterCasing` (enum), `PasswordChar`, `PlaceholderText`, `UseSystemPasswordChar`
-  - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `ScrollBars`, `TextAlign`
+  - mapped: `AcceptsReturn`, `CharacterCasing` (enum), `PasswordChar`, `PlaceholderText`, `TextAlign` (enum), `UseSystemPasswordChar`
+  - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `ScrollBars`
 
 - Events:
   - not mapped yet: `TextAlignChanged`
@@ -710,6 +716,21 @@ Derives from `ToolStripItem`.
 - Events:
   - mapped: `CheckedChanged`
   - not mapped yet: `CheckStateChanged`
+
+### `ToolStripComboBox` → `ToolStripComboBox` (partial)
+
+Derives from `ToolStripControlHost`.
+
+- Properties:
+  - mapped: `AutoCompleteMode` (enum), `DropDownStyle` (enum), `Items` (through `Items.Add`), `MaxDropDownItems`
+  - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteSource`, `DropDownHeight`, `DropDownWidth`, `FlatStyle`, `IntegralHeight`, `MaxLength`, `Sorted`
+
+- Events:
+  - mapped: `DropDown`, `DropDownClosed`, `Enter`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `SelectedIndexChanged`, `TextChanged`
+  - not mapped yet: `DropDownStyleChanged`, `TextUpdate`
+
+- Methods:
+  - mapped: `Items.Add`, `Items.AddRange`
 
 ### `ToolStripDropDownButton` → `ToolStripDropDownButton` (partial)
 
@@ -769,6 +790,18 @@ Derives from `ToolStripLabel`.
 - Properties:
   - mapped: `Spring`
   - not mapped yet: `BorderSides`, `BorderStyle`, `LiveSetting`
+
+### `ToolStripTextBox` → `ToolStripTextBox` (partial)
+
+Derives from `ToolStripControlHost`.
+
+- Properties:
+  - mapped: `AcceptsReturn`, `AcceptsTab`, `BorderStyle` (enum), `CharacterCasing` (enum), `MaxLength`, `Multiline`, `ReadOnly`, `TextBoxTextAlign` (enum)
+  - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `HideSelection`, `Lines`, `ShortcutsEnabled`
+
+- Events:
+  - mapped: `Enter`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `TextChanged`
+  - not mapped yet: `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `ModifiedChanged`, `ReadOnlyChanged`, `TextBoxTextAlignChanged`
 
 ### `ToolTip` → `ToolTip` (partial)
 
@@ -1073,6 +1106,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.FormBorderStyle` | `Hawkynt.NativeForms.FormBorderStyle` | `Fixed3D` → `FixedSingle`, `SizableToolWindow` → `Sizable` | – |
 | `System.Windows.Forms.FormStartPosition` | `Hawkynt.NativeForms.FormStartPosition` | – | `WindowsDefaultLocation`, `WindowsDefaultBounds` |
 | `System.Windows.Forms.FormWindowState` | `Hawkynt.NativeForms.FormWindowState` | – | – |
+| `System.Windows.Forms.HelpNavigator` | `Hawkynt.NativeForms.HelpNavigator` | – | – |
 | `System.Windows.Forms.HorizontalAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | `Left` → `MiddleLeft`, `Right` → `MiddleRight`, `Center` → `MiddleCenter` | – |
 | `System.Windows.Forms.Keys` | `Hawkynt.NativeForms.Keys` | `Prior` → `PageUp`, `Next` → `PageDown`, `LShiftKey` → `ShiftKey`, `RShiftKey` → `ShiftKey`, `LControlKey` → `ControlKey`, `RControlKey` → `ControlKey`, `LMenu` → `Menu`, `RMenu` → `Menu` | `LButton`, `RButton`, `Cancel`, `MButton`, `XButton1`, `XButton2`, `LineFeed`, `Clear`, `Pause`, `Capital`, `CapsLock`, `KanaMode`, `HanguelMode`, `HangulMode`, `JunjaMode`, `FinalMode`, `HanjaMode`, `KanjiMode`, `IMEConvert`, `IMENonconvert`, `IMEAccept`, `IMEAceept`, `IMEModeChange`, `Select`, `Print`, `Execute`, `Snapshot`, `PrintScreen`, `Help`, `LWin`, `RWin`, `Sleep`, `Separator`, `F13`, `F14`, `F15`, `F16`, `F17`, `F18`, `F19`, `F20`, `F21`, `F22`, `F23`, `F24`, `NumLock`, `Scroll`, `BrowserBack`, `BrowserForward`, `BrowserRefresh`, `BrowserStop`, `BrowserSearch`, `BrowserFavorites`, `BrowserHome`, `VolumeMute`, `VolumeDown`, `VolumeUp`, `MediaNextTrack`, `MediaPreviousTrack`, `MediaStop`, `MediaPlayPause`, `LaunchMail`, `SelectMedia`, `LaunchApplication1`, `LaunchApplication2`, `ProcessKey`, `Packet`, `Attn`, `Crsel`, `Exsel`, `EraseEof`, `Play`, `Zoom`, `NoName`, `Pa1`, `OemClear` |
 | `System.Windows.Forms.Orientation` | `Hawkynt.NativeForms.Orientation` | – | – |
