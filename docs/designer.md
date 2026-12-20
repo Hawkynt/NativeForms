@@ -768,8 +768,9 @@ table layout keep control of the positions they manage. Each arrangement takes o
 On **Layout**, choose **Snap lines**, **Snap to grid** (8 × 8 by default) or **No snapping**.
 With snap lines active, switch parent edges, control edges, centres, text baselines, spacing and
 ruler guides on or off independently. **Spacing** uses margins and container padding. **Equal gaps**
-repeats the actual gap between neighbours in a row or column, or places a control midway between
-them. **Equal sizes** matches a sibling's width or height as you resize. The labels show distances
+repeats any gap between neighbours in the moved control's row or column next to its nearest neighbour,
+or places it midway between two; once it matches, every neighbouring pair of the row that keeps the same
+gap shows its distance arrow, so a whole row reads as evenly spaced at a glance. **Equal sizes** matches a sibling's width or height as you resize. The labels show distances
 in design pixels.
 
 Use **Tolerance** to change how close the pointer must get. At the default 4 px a guide attracts
