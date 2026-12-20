@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -8,6 +9,7 @@ namespace Hawkynt.NativeForms;
 /// exposed, so mouse input there drags it — with live relayout while the button is held and a single
 /// <see cref="SplitterMoved"/> once it is released. Arrow keys nudge the splitter when it has focus.
 /// </summary>
+[DesignerCategory("Containers and layout")]
 public class SplitContainer : OwnerDrawnControl {
   private const int _KeyboardStep = 8;
   private const int _GripDotCount = 3;

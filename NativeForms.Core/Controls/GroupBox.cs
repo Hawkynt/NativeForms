@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -10,6 +11,7 @@ namespace Hawkynt.NativeForms;
 /// small <see cref="Image"/>. Purely decorative — it takes no focus and handles no input; children
 /// are added to <see cref="Control.Controls"/> as usual.
 /// </summary>
+[DesignerCategory("Containers and layout")]
 public class GroupBox : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Grouping;

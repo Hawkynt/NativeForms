@@ -1,4 +1,5 @@
 using System.Globalization;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -12,6 +13,7 @@ namespace Hawkynt.NativeForms;
 /// class's commit points (before a step, on focus loss) and additionally whenever <see cref="Value"/>
 /// is read while an edit is pending, mirroring the classic control's getter-side validation.
 /// </remarks>
+[DesignerCategory("Text input")]
 public class NumericUpDown : UpDownBase {
   private decimal _minimum;
   private decimal _maximum = 100m;

@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -20,6 +21,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ProcessShortcut"/> and Alt+letter into <see cref="OpenMnemonic"/>. Keys held inside
 /// native widgets (text boxes) cannot be previewed yet, so shortcuts don't fire from there.
 /// </remarks>
+[DesignerCategory("Menus and navigation")]
 public class MenuStrip : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.MenuBar;

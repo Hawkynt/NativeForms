@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -13,6 +14,7 @@ namespace Hawkynt.NativeForms;
 /// the current <see cref="SelectedColor"/> and a chevron; a click opens the light-dismiss mixer, and every edit
 /// sets the colour and raises <see cref="SelectedColorChanged"/>.
 /// </summary>
+[DesignerCategory("Selectors")]
 public class ColorPicker : OwnerDrawnControl {
   private const int _ArrowZone = 16;
   private const int _SwatchInset = 3;

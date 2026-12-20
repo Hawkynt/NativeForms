@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Globalization;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -24,6 +25,7 @@ namespace Hawkynt.NativeForms;
 /// minute becomes 23:00), which is what the Win32 date/time control does; a step that would leave
 /// [<see cref="MinTime"/>, <see cref="MaxTime"/>] is refused instead.
 /// </remarks>
+[DesignerCategory("Date and time")]
 public class TimePicker : OwnerDrawnControl {
   /// <summary>The gap before the first part and after the last one.</summary>
   private const int _Padding = 4;

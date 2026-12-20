@@ -2,6 +2,7 @@ using System.Collections;
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -20,6 +21,7 @@ namespace Hawkynt.NativeForms;
 /// documented deviation from Windows Forms). Header hit zones come from the most recent paint, which
 /// is also when tab captions are measured through <see cref="IGraphics.MeasureText"/>.
 /// </remarks>
+[DesignerCategory("Containers and layout")]
 public class TabControl : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.PageTabList;

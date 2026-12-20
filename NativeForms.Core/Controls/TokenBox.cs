@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -26,6 +27,7 @@ public readonly struct TokenChipStyle {
 /// <see cref="TextBox"/> holds the caret so typing, selection and clipboard stay platform-native.
 /// Used for tags, recipient fields and search scopes.
 /// </summary>
+[DesignerCategory("Text input")]
 public class TokenBox : OwnerDrawnControl {
   private const int _ChipHeight = 20;
   private const int _ChipGapX = 4;

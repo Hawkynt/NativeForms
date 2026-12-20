@@ -2,6 +2,7 @@ using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Text;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -21,6 +22,7 @@ namespace Hawkynt.NativeForms;
 /// before realization it is pushed into the fresh widget (after the plain <see cref="TextBox.Text"/>,
 /// so the richer of the two wins).
 /// </remarks>
+[DesignerCategory("Text input")]
 public class RichTextBox : TextBox {
   private IRichTextBoxPeer? _peer;
 

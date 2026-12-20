@@ -1,3 +1,5 @@
+using Hawkynt.NativeForms.ComponentModel;
+
 namespace Hawkynt.NativeForms;
 
 /// <summary>Why a candidate value was rejected by a <see cref="MaskedTextBox"/> mask; the member
@@ -51,6 +53,7 @@ public sealed class MaskInputRejectedEventArgs(int position, MaskedTextResultHin
 /// input always reads as an empty slot.
 /// </para>
 /// </remarks>
+[DesignerCategory("Text input")]
 public class MaskedTextBox : TextBox {
   /// <summary>What a single mask position accepts.</summary>
   private enum SlotKind : byte {

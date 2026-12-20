@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.ComponentModel;
+using Hawkynt.NativeForms.Design;
 
 namespace Hawkynt.NativeForms.Designer;
 
@@ -44,13 +45,30 @@ internal sealed class ToolboxView : TreeView {
   /// <summary>The type name of the selected item, or <see langword="null"/> for a category or nothing.</summary>
   public string? SelectedType => this.SelectedNode?.Tag as string;
 
-  /// <summary>The toolbox types by category, categories and types each in name order.</summary>
+  /// <summary>
+  /// The toolkit's toolbox groups in the order a form is usually built from them: what nearly every form
+  /// needs first, the specialised controls after, the non-visual components last. Names a type gives
+  /// with <c>[DesignerCategory]</c>; a group of another library follows them, in name order.
+  /// </summary>
+  public static readonly string[] CategoryOrder = [
+    ProjectCatalog.UserControlCategory,
+    "Common controls", "Text input", "Selectors", "Date and time", "Data and visualization",
+    "Containers and layout", "Menus and navigation", "Components",
+  ];
+
+  /// <summary>The toolbox types by category, the categories in <see cref="CategoryOrder"/>, then the rest and the types each in name order.</summary>
   public static IReadOnlyList<(string Category, IReadOnlyList<DesignerTypeInfo> Types)> Groups(DesignerCatalog catalog) {
     ArgumentNullException.ThrowIfNull(catalog);
     return [.. catalog.Toolbox
       .GroupBy(t => t.Category, StringComparer.Ordinal)
-      .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+      .OrderBy(g => Rank(g.Key))
+      .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
       .Select(g => (g.Key, (IReadOnlyList<DesignerTypeInfo>)[.. g.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)]))];
+
+    static int Rank(string category) {
+      var index = Array.IndexOf(CategoryOrder, category);
+      return index < 0 ? CategoryOrder.Length : index;
+    }
   }
 
   /// <summary>Raises <see cref="ItemActivated"/> for the selected item.</summary>

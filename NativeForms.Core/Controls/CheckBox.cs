@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -8,6 +9,7 @@ namespace Hawkynt.NativeForms;
 /// An owner-drawn check box painted in the native theme (themed box, accent checkmark, themed text).
 /// Toggles on click or Space and raises <see cref="CheckedChanged"/>.
 /// </summary>
+[DesignerCategory("Common controls")]
 public class CheckBox : OwnerDrawnControl {
   /// <summary>Interpret a single ampersand as an Alt access key and two as one literal ampersand.</summary>
   public bool UseMnemonic {

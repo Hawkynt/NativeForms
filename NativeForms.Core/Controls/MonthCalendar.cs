@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -12,6 +13,7 @@ namespace Hawkynt.NativeForms;
 /// (Enter/Space); the wheel pages months. Days outside [<see cref="MinDate"/>, <see cref="MaxDate"/>]
 /// paint disabled and reject clicks. Bolded dates are not implemented yet.
 /// </summary>
+[DesignerCategory("Date and time")]
 public class MonthCalendar : OwnerDrawnControl {
   private readonly CalendarCore _core;
   private bool _focused;

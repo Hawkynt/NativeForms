@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -9,6 +10,7 @@ namespace Hawkynt.NativeForms;
 /// right for on, and an optional caption beside it. Toggles on click or Space and raises
 /// <see cref="CheckedChanged"/>. The thumb snaps to its new side; there is no slide animation.
 /// </summary>
+[DesignerCategory("Common controls")]
 public class ToggleSwitch : OwnerDrawnControl {
   /// <summary>The pixel width of the track pill.</summary>
   internal const int TrackWidth = 36;

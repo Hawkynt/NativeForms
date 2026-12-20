@@ -1,7 +1,9 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
+[DesignerCategory("Data and visualization")]
 public partial class GraphView {
   /// <summary>The gesture the pointer is in.</summary>
   private enum DragKind : byte {

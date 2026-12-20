@@ -1,5 +1,6 @@
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -16,6 +17,7 @@ namespace Hawkynt.NativeForms;
 /// normalized here in the core — on assignment and on user input alike — so it behaves identically
 /// on every backend.
 /// </remarks>
+[DesignerCategory("Common controls")]
 public class TextBox : Control {
   /// <summary>The platform-standard masking glyph used when <see cref="UseSystemPasswordChar"/> is on.</summary>
   private const char _SystemPasswordChar = '●';

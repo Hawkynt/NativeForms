@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -10,6 +11,7 @@ namespace Hawkynt.NativeForms;
 /// a <see cref="SizeMode"/> policy (top-left at native size, stretched, centered, aspect-fit zoomed, or
 /// fit-to-width / fit-to-height), clipped to the client area, with an optional themed single-line border.
 /// </summary>
+[DesignerCategory("Common controls")]
 public class PictureBox : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Graphic;

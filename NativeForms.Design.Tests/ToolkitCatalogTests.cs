@@ -79,7 +79,7 @@ internal sealed class ToolkitCatalogTests {
       Assert.That(b, Is.Not.SameAs(a));
       Assert.That(ButtonInfo.Type, Is.EqualTo(typeof(Button)));
       Assert.That(ButtonInfo.FullName, Is.EqualTo("Hawkynt.NativeForms.Button"));
-      Assert.That(ButtonInfo.Category, Is.EqualTo("Controls"));
+      Assert.That(ButtonInfo.Category, Is.EqualTo("Common controls"));
       Assert.That(ButtonInfo.IconKey, Is.EqualTo("Button"));
     });
   }

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -19,6 +20,7 @@ namespace Hawkynt.NativeForms;
 /// because the native nesting hides it with its ancestor. Header captions are drawn straight into
 /// their row, so nothing on the pointer path ever measures text.
 /// </remarks>
+[DesignerCategory("Containers and layout")]
 public class Accordion : OwnerDrawnControl {
   private const int _GlyphSize = 8;
   private const int _GlyphInset = 8;

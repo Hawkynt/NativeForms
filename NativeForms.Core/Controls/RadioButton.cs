@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -9,6 +10,7 @@ namespace Hawkynt.NativeForms;
 /// Selecting it — by click or Space — checks it, unchecks its sibling radio buttons in the same parent
 /// and raises <see cref="Control.Click"/>. Clearing <see cref="Checked"/> directly is permitted.
 /// </summary>
+[DesignerCategory("Common controls")]
 public class RadioButton : OwnerDrawnControl {
   /// <summary>Interpret a single ampersand as an Alt access key and two as one literal ampersand.</summary>
   public bool UseMnemonic {

@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -9,6 +10,7 @@ namespace Hawkynt.NativeForms;
 /// filled with the accent. A click or the arrow keys move the selection and raise
 /// <see cref="SelectedIndexChanged"/>. Owner-drawn, so it looks native in either theme.
 /// </summary>
+[DesignerCategory("Selectors")]
 public class SegmentedControl : OwnerDrawnControl {
   private const int _Radius = 4;
 

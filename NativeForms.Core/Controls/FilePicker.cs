@@ -1,4 +1,5 @@
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -20,6 +21,7 @@ namespace Hawkynt.NativeForms;
 /// wanted value.
 /// </para>
 /// </remarks>
+[DesignerCategory("Selectors")]
 public class FilePicker : PathPickerBase {
   private string[] _selectedPaths = [];
 
