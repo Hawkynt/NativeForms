@@ -128,6 +128,20 @@ internal sealed class LiteModeTests {
   }
 
   [Test]
+  public void A_held_animation_clock_paints_the_first_frame_in_full_mode_too() {
+    var frames = new[] { new ImageFrame(new int[16 * 16], 50), new ImageFrame(Enumerable.Repeat(-1, 16 * 16).ToArray(), 50) };
+    var image = new AnimatedImage(new DecodedImage(16, 16, frames, 0));
+    AnimationClock.Instance.Suspended = true;
+    try {
+      Assert.That(image.CurrentFrameIndex(Environment.TickCount64 + 75), Is.Zero, "a picture taken while the clock is held never catches a frame");
+    } finally {
+      AnimationClock.Instance.Suspended = false;
+    }
+
+    Assert.That(image.CurrentFrameIndex(image.StartTick + 75), Is.EqualTo(1), "released, the image moves on");
+  }
+
+  [Test]
   public void In_lite_mode_a_tooltip_appears_at_once_without_the_frame_clock() {
     Application.RenderingMode = RenderingMode.Lite;
     var backend = new HeadlessBackend { ClientAreaAnimation = true };

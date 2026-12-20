@@ -109,8 +109,8 @@ public sealed class AnimatedImage : IImage {
   /// <summary>The current frame's index for a monotonic <paramref name="nowTick"/>, holding still
   /// while paused and excluding paused time so a resume continues where it froze.</summary>
   internal int CurrentFrameIndex(long nowTick) {
-    if (Application.IsLite)
-      return 0; // Lite mode does not animate: the first frame stands for the image
+    if (Application.IsLite || AnimationClock.Instance.Suspended)
+      return 0; // Lite mode, or a held clock, does not animate: the first frame stands for the image
 
     var reference = _pausedAtTick != 0 ? _pausedAtTick : nowTick;
     return this.FrameIndexAt(reference - this.StartTick - _pausedTotalMs);
