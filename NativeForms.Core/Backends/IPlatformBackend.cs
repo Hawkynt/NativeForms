@@ -254,6 +254,14 @@ public interface IPlatformBackend {
   string? GetClipboardText();
 
   /// <summary>
+  /// Hands an absolute URI — a web address, a <c>file:</c> URI of a document, a <c>mailto:</c> link —
+  /// to whatever the desktop opens it with (the browser, the help viewer, the mail client) and
+  /// returns whether the platform accepted it. The seam behind <see cref="Help.ShowHelp(Control, string)"/>.
+  /// The default declines, so a backend opts in by overriding rather than being broken by a new member.
+  /// </summary>
+  bool OpenUri(string uri) => false;
+
+  /// <summary>
   /// Queues <paramref name="action"/> for execution on the UI thread the message loop runs on and
   /// returns immediately. Safe to call from any thread; the loop executes queued work in posting
   /// order. The seam behind <see cref="Control.BeginInvoke"/> and the toolkit's

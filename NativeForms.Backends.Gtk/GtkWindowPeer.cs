@@ -359,8 +359,17 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static unsafe int OnMnemonic(nint widget, nint evt, nint userData) {
     ref var key = ref Unsafe.AsRef<GdkEventKey>((void*)evt);
-    if (GtkCanvasPeer.ToModifiers(key.State) != KeyModifiers.Alt || userData == 0
-        || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer window)
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer window)
+      return 0;
+
+    var modifiers = GtkCanvasPeer.ToModifiers(key.State);
+
+    // F1 is asked of the window before the focused widget sees it: a native button or list keeps its
+    // keys to itself, so this is the one place help can be requested for every control.
+    if (modifiers == KeyModifiers.None && GtkCanvasPeer.ToKey(in key) == Keys.F1)
+      return Form.FromWindowPeer(window)?.ProcessHelpKey() == true ? 1 : 0;
+
+    if (modifiers != KeyModifiers.Alt)
       return 0;
     return Form.FromWindowPeer(window)?.ProcessMnemonic(GtkCanvasPeer.ToKey(in key)) == true ? 1 : 0;
   }

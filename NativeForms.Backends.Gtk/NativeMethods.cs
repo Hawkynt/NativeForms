@@ -978,6 +978,18 @@ internal static partial class NativeMethods {
   [LibraryImport(GLib)]
   internal static partial void g_free(nint mem);
 
+  /// <summary>
+  /// Opens a URI with the desktop's handler for it (GTK 3.22): the browser, a document viewer, the mail
+  /// client. Returns non-zero on success; on failure <paramref name="error"/> holds a <c>GError</c> to free
+  /// with <see cref="g_error_free"/>.
+  /// </summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial int gtk_show_uri_on_window(nint parent, string uri, uint timestamp, out nint error);
+
+  /// <summary>Frees a <c>GError</c>.</summary>
+  [LibraryImport(GLib)]
+  internal static partial void g_error_free(nint error);
+
   /// <summary>The name of a <c>GQuark</c> — how a <c>GError</c>'s domain is told apart; the string is GLib's own.</summary>
   [LibraryImport(GLib)]
   internal static partial nint g_quark_to_string(uint quark);

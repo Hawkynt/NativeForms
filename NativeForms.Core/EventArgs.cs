@@ -158,3 +158,20 @@ public sealed class KeyPressEventArgs(char keyChar) : EventArgs {
   /// <summary>Set by a handler to indicate the character was consumed.</summary>
   public bool Handled { get; set; }
 }
+
+/// <summary>
+/// Describes a help request — F1 pressed while a control has the focus — matching
+/// <c>System.Windows.Forms.HelpEventArgs</c>. The request starts at the focused control and moves up
+/// its <see cref="Control.Parent"/> chain until a <see cref="Control.HelpRequested"/> handler takes it.
+/// </summary>
+public sealed class HelpEventArgs(Point mousePos) : EventArgs {
+  /// <summary>
+  /// Where help for the request belongs, in screen coordinates. A key press has no pointer to speak
+  /// of, so this is the point just below the focused control's left edge — where
+  /// <see cref="Help.ShowPopup"/> puts a help string so it reads as being about that control.
+  /// </summary>
+  public Point MousePos { get; } = mousePos;
+
+  /// <summary>Whether a handler took the request; an untaken one moves on to the parent.</summary>
+  public bool Handled { get; set; }
+}

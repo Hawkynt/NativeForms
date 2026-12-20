@@ -146,6 +146,7 @@ internal sealed class DesignerIconsTests {
       Assert.That(nodes["Button"], Is.EqualTo("Button"));
       Assert.That(nodes["DataGridView"], Is.EqualTo("Table"));
       Assert.That(nodes["CheckBox"], Is.EqualTo("CheckBox"));
+      Assert.That(nodes["HelpProvider"], Is.EqualTo("Help"));
       Assert.That(nodes.Values.Count(k => k == DesignerIcons.Fallback), Is.LessThanOrEqualTo(nodes.Count / 10), "the fallback stays the exception");
     });
   }

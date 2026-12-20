@@ -24,8 +24,8 @@ only where its behaviour is clear.
 | Status | Types |
 | --- | ---: |
 | mapped | 7 |
-| partial | 52 |
-| unsupported | 33 |
+| partial | 53 |
+| unsupported | 32 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -57,7 +57,7 @@ only where its behaviour is clear.
 | `Form` | `Form` | partial | 15/30 | 5/23 |
 | `GroupBox` | `GroupBox` | partial | 1/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
-| `HelpProvider` | – | unsupported | 0/2 | – |
+| `HelpProvider` | `HelpProvider` | partial | 1/2 | – |
 | `ImageList` | `ImageList` | partial | 1/5 | – |
 | `Label` | `Label` | partial | 7/13 | 0/2 |
 | `LinkLabel` | `LinkLabel` | partial | 1/13 | 1/1 |
@@ -138,7 +138,6 @@ only where its behaviour is clear.
 | `DataGridViewComboBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
 | `DataGridViewTextBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
 | `ErrorProvider` | `#if WINFORMS_ORIGINAL` | No error provider yet. |
-| `HelpProvider` | `#if WINFORMS_ORIGINAL` | No help provider. |
 | `MainMenu` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use MenuStrip. |
 | `MdiClient` | placeholder | NativeForms has no MDI. |
 | `MenuItem` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use ToolStripMenuItem. |
@@ -345,6 +344,15 @@ Derives from `Control`.
 ### `HScrollBar` → `HScrollBar` (mapped)
 
 Derives from `ScrollBar`.
+
+### `HelpProvider` → `HelpProvider` (partial)
+
+- Properties:
+  - mapped: `HelpNamespace`
+  - not mapped yet: `Tag`
+
+- Methods:
+  - mapped: `SetHelpKeyword`, `SetHelpNavigator`, `SetHelpString`, `SetShowHelp`
 
 ### `ImageList` → `ImageList` (partial)
 
@@ -1077,6 +1085,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.FormBorderStyle` | `Hawkynt.NativeForms.FormBorderStyle` | `Fixed3D` → `FixedSingle`, `SizableToolWindow` → `Sizable` | – |
 | `System.Windows.Forms.FormStartPosition` | `Hawkynt.NativeForms.FormStartPosition` | – | `WindowsDefaultLocation`, `WindowsDefaultBounds` |
 | `System.Windows.Forms.FormWindowState` | `Hawkynt.NativeForms.FormWindowState` | – | – |
+| `System.Windows.Forms.HelpNavigator` | `Hawkynt.NativeForms.HelpNavigator` | – | – |
 | `System.Windows.Forms.HorizontalAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | `Left` → `MiddleLeft`, `Right` → `MiddleRight`, `Center` → `MiddleCenter` | – |
 | `System.Windows.Forms.Keys` | `Hawkynt.NativeForms.Keys` | `Prior` → `PageUp`, `Next` → `PageDown`, `LShiftKey` → `ShiftKey`, `RShiftKey` → `ShiftKey`, `LControlKey` → `ControlKey`, `RControlKey` → `ControlKey`, `LMenu` → `Menu`, `RMenu` → `Menu` | `LButton`, `RButton`, `Cancel`, `MButton`, `XButton1`, `XButton2`, `LineFeed`, `Clear`, `Pause`, `Capital`, `CapsLock`, `KanaMode`, `HanguelMode`, `HangulMode`, `JunjaMode`, `FinalMode`, `HanjaMode`, `KanjiMode`, `IMEConvert`, `IMENonconvert`, `IMEAccept`, `IMEAceept`, `IMEModeChange`, `Select`, `Print`, `Execute`, `Snapshot`, `PrintScreen`, `Help`, `LWin`, `RWin`, `Sleep`, `Separator`, `F13`, `F14`, `F15`, `F16`, `F17`, `F18`, `F19`, `F20`, `F21`, `F22`, `F23`, `F24`, `NumLock`, `Scroll`, `BrowserBack`, `BrowserForward`, `BrowserRefresh`, `BrowserStop`, `BrowserSearch`, `BrowserFavorites`, `BrowserHome`, `VolumeMute`, `VolumeDown`, `VolumeUp`, `MediaNextTrack`, `MediaPreviousTrack`, `MediaStop`, `MediaPlayPause`, `LaunchMail`, `SelectMedia`, `LaunchApplication1`, `LaunchApplication2`, `ProcessKey`, `Packet`, `Attn`, `Crsel`, `Exsel`, `EraseEof`, `Play`, `Zoom`, `NoName`, `Pa1`, `OemClear` |
 | `System.Windows.Forms.Orientation` | `Hawkynt.NativeForms.Orientation` | – | – |

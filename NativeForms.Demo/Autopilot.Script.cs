@@ -32,6 +32,7 @@ internal sealed partial class Autopilot {
     this.DriveChrome();
     this.DriveModalDialog();
     this.DriveTextEntry();
+    this.DriveHelp();
     this.DrivePickerDialog();
     this.RunAudit();
     this.CaptureGallery();

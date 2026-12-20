@@ -123,6 +123,47 @@ internal sealed partial class Autopilot {
   }
 
   /// <summary>
+  /// F1 on a field with a help string — a native text box, then a native button, which keeps its keys
+  /// to itself and is only reached through the window's own key hook — puts the help popup up, and
+  /// Escape takes it down again.
+  /// </summary>
+  private void DriveHelp() {
+    var help = _form.Part<HelpProvider>("chrome.help");
+    var single = _form.Part<TextBox>("input.single");
+    this.SelectTab(1);
+    this.Check("HelpProvider: F1 in a text box shows its help string in a popup, and Escape closes it", () => {
+      this.ExpectTrue("the single-line field carries no help string", this.Read(() => help.GetHelpString(single)?.Length) > 0);
+      this.Click(single, this.Read(() => single.Width) - 12, this.Read(() => single.Height) / 2);
+      this.ExpectHelpPopup("TextBox");
+    });
+
+    var click = _form.Part<Button>("basics.click");
+    this.SelectTab(0);
+    this.Check("HelpProvider: F1 on a native button reaches its help through the window", () => {
+      this.ExpectTrue("the button carries no help string", this.Read(() => help.GetHelpString(click)?.Length) > 0);
+      this.FocusOn(click);
+      this.ExpectTrue("the button did not take the focus", this.HoldsFocus(click));
+      this.ExpectHelpPopup("Button");
+    });
+  }
+
+  /// <summary>Presses F1, expects a popup toplevel, then closes it with Escape.</summary>
+  private void ExpectHelpPopup(string what) {
+    this.Key(KeySym.F1);
+    var popup = this.WaitForPopup();
+    this.ExpectTrue($"no help popup appeared after F1 on the {what}", popup != 0);
+    if (popup == 0)
+      return;
+
+    this.KeyInto(popup, KeySym.Escape);
+    var deadline = Environment.TickCount64 + 1500;
+    while (this.Popups().Count > 0 && Environment.TickCount64 < deadline)
+      this.Settle(40);
+
+    this.ExpectTrue($"the help popup over the {what} stayed up after Escape", this.Popups().Count == 0);
+  }
+
+  /// <summary>
   /// Clicks into <paramref name="control"/> the way <paramref name="reach"/> says to, types
   /// <paramref name="typed"/>, and checks both that the click moved the focus and that the
   /// characters ended up in the control's own <see cref="Control.Text"/>.

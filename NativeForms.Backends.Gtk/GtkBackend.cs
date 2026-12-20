@@ -450,6 +450,23 @@ public sealed partial class GtkBackend : IPlatformBackend {
   }
 
   /// <inheritdoc />
+  /// <remarks>
+  /// <c>gtk_show_uri_on_window</c>, which goes through the desktop portal inside a sandbox and through
+  /// GIO's default handlers outside one — the same route <c>xdg-open</c> takes, without a process.
+  /// </remarks>
+  public bool OpenUri(string uri) {
+    ArgumentNullException.ThrowIfNull(uri);
+    EnsureInitialized();
+    if (NativeMethods.gtk_show_uri_on_window(0, uri, 0, out var error) != 0)
+      return true;
+
+    if (error != 0)
+      NativeMethods.g_error_free(error);
+
+    return false;
+  }
+
+  /// <inheritdoc />
   public string? GetClipboardText() {
     EnsureInitialized();
     var clipboard = NativeMethods.gtk_clipboard_get(NativeMethods.gdk_atom_intern("CLIPBOARD", 0));

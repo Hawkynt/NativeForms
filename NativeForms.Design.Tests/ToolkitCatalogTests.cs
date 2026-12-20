@@ -174,6 +174,17 @@ internal sealed class ToolkitCatalogTests {
     });
   }
 
+  [Test]
+  public void Given_TheHelpProvider_When_Listed_Then_ItIsAComponentInTheToolbox_WithItsHelpNamespace() {
+    var help = Catalog.Find("HelpProvider");
+    Assert.That(help, Is.Not.Null);
+    Assert.Multiple(() => {
+      Assert.That(help!.Category, Is.EqualTo("Components"));
+      Assert.That(Catalog.Toolbox, Does.Contain(help));
+      Assert.That(help.FindProperty("HelpNamespace")?.PropertyType, Is.EqualTo(typeof(string)));
+    });
+  }
+
   [TestCase("Button", "Bounds", TestName = "a geometry alias hidden by [DesignerBrowsable(false)]")]
   [TestCase("Button", "Width", TestName = "Width is hidden in favour of Size")]
   [TestCase("Form", "Owner", TestName = "a run-time relation hidden by [DesignerBrowsable(false)]")]

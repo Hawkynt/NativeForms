@@ -563,6 +563,28 @@ public sealed class CocoaBackend : IPlatformBackend {
 
   /// <inheritdoc/>
   /// <inheritdoc/>
+  /// <remarks><c>-[NSWorkspace openURL:]</c>: the default browser for a web address, the app that owns
+  /// the document type for a <c>file:</c> URI.</remarks>
+  public bool OpenUri(string uri) {
+    ArgumentNullException.ThrowIfNull(uri);
+    var workspace = CocoaRuntime.SendToClass("NSWorkspace", "sharedWorkspace");
+    var urlClass = CocoaRuntime.objc_getClass("NSURL");
+    if (workspace == 0 || urlClass == 0)
+      return false;
+
+    var text = CocoaRuntime.NSString(uri);
+    if (text == 0)
+      return false;
+
+    try {
+      var url = CocoaRuntime.SendPointer(urlClass, CocoaRuntime.sel_registerName("URLWithString:"), text);
+      return url != 0 && CocoaRuntime.SendBool(workspace, CocoaRuntime.sel_registerName("openURL:"), url);
+    } finally {
+      CocoaNative.CFRelease(text);
+    }
+  }
+
+  /// <inheritdoc/>
   public string? GetClipboardText() {
     var board = CocoaRuntime.SendToClass("NSPasteboard", "generalPasteboard");
     if (board == 0)
@@ -720,7 +742,7 @@ public sealed class CocoaBackend : IPlatformBackend {
   /// </remarks>
   private static bool Intercept(nint theEvent) {
     CocoaWindowPeer.ObserveEvent(theEvent);
-    return CocoaPopupPeer.Intercept(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent);
+    return CocoaPopupPeer.Intercept(theEvent) || CocoaWindowPeer.InterceptHelp(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent);
   }
 
   private volatile bool _running;

@@ -80,6 +80,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `GraphView` (node/port/edge diagram) | owner-drawn | [graphview.md](controls/graphview.md) |
 | `GridPicker` (Office table-size chooser) | owner-drawn | [gridpicker.md](controls/gridpicker.md) |
 | `GroupBox` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [groupbox.md](controls/groupbox.md) |
+| `HelpProvider` (+ `Help`) | owner-drawn (popup) + the platform's URI handler | [helpprovider.md](controls/helpprovider.md) |
 | `HScrollBar` / `VScrollBar` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [scrollbar.md](controls/scrollbar.md) |
 | `IconLabel` | owner-drawn | [iconlabel.md](controls/iconlabel.md) |
 | `ImageList` | — | [imagelist.md](controls/imagelist.md) |
