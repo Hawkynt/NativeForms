@@ -2399,6 +2399,8 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Independent snap targets for parent and control edges, centres, sibling dimensions, repeated
       gaps and ruler guides. Adjustable tolerance and a larger release radius to prevent flicker
       between guides (#403, GTK verified).
+- [x] Equal gaps as presentation tools draw them: a moved control repeats any gap between neighbours
+      of its row or column, and every neighbouring pair keeping that gap gets its distance arrow (#403).
 - [x] Rulers around the surface (pointer hairline, selection span, design units at any zoom), zoom
       25–400% (Ctrl+wheel, ribbon, status bar) through the off-screen rendering path with hit-testing
       and nudging in design pixels, and scrolling (#203).
