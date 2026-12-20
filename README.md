@@ -172,7 +172,7 @@ representative property settings, plus the MVVM counter wiring.
 Open the [print estimate example](examples/PrintQuote/) to try the designer with a working app.
 It calculates a quote from the number of copies, paper stock, ink and finishing options.
 
-![Print estimate open in the NativeForms designer on GTK with Copy quote selected, resize handles, the control tree and the Click handler in Events](docs/screenshots/designer-gtk.png)
+![Print estimate open in the NativeForms designer on GTK: the Estimated total panel selected with its margin, border and padding drawn around it, and Alt held over Copy quote showing the distances to it and to the form](docs/screenshots/designer-gtk.png)
 
 From the repository root with .NET 10, open the form and then run the app with these commands.
 

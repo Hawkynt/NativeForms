@@ -11,7 +11,7 @@ This page covers the designer (epic #115): [the designer app](#the-designer-app)
 
 ## The designer app
 
-![Print estimate on GTK with the Copy quote button selected and its Click handler in Events](screenshots/designer-gtk.png)
+![Print estimate on GTK: the Estimated total panel selected with its margin, border and padding drawn around it, and Alt held over Copy quote showing the distances to it and to the form](screenshots/designer-gtk.png)
 
 Open the [print estimate example](../examples/PrintQuote/) from the repository root with
 `dotnet run --project NativeForms.Designer -c Release -- examples/PrintQuote/QuoteForm.cs`.
@@ -121,7 +121,7 @@ beside the design (`MyForm.cs [Design]`); Shift+F7 or **Design** goes back. **De
 `MyForm.Designer.cs`, read-only under a "Written by the designer" bar whose **Edit anyway** allows
 editing. Both are `CodeTextBox`es with line numbers and C# colouring.
 
-![The designer's code view on GTK: MyForm.cs in a code tab beside the design and the designer file, with the Design|Code switch on top and the file's encoding in the status bar](screenshots/designer-code-gtk.png)
+![The designer's code view on GTK: QuoteForm.cs in a code tab beside the design, with the Design|Code switch on top and the file's encoding in the status bar](screenshots/designer-code-gtk.png)
 
 - **One history.** An edit in a code tab goes into the form's `DesignHistory`, a run of typing as one
   step, so Ctrl+Z in a code tab or on the surface undoes the last change of either file, in order. A
@@ -803,7 +803,7 @@ way), so click its badge instead.
 The rule `NFD1002` reports two controls with the same access key, with a fix that moves the later one to a free
 letter ([rules](designer-rules.md#nfd1002-access-key-used-twice)).
 
-![Tab order on GTK: Automatic numbered the form, then Save, the name box and the City label were clicked in that order](screenshots/designer-taborder-gtk.png)
+![Tab order on GTK: Automatic numbered the form, then Copy quote and Reset were clicked in that order](screenshots/designer-taborder-gtk.png)
 
 Not yet: the order does not set `TabStop`, and there is no command-layer (MCP) command for it.
 

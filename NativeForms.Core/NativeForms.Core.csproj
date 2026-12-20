@@ -29,6 +29,8 @@
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.Windows" />
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.Gtk" />
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.MacOS" />
+    <!-- The gallery's autopilot and shoot hold the animation clock, so a picture never catches a frame. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Demo" />
   </ItemGroup>
 
   <!-- Bundle the PropertyGrid source generator INSIDE this package as an analyzer asset. It is not a

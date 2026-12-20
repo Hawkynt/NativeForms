@@ -60,6 +60,11 @@ if (followIndex >= 0 && followIndex + 2 < args.Length) {
 }
 
 var shooting = Array.IndexOf(args, "--shoot") >= 0;
+
+// Animated images hold their first frame while the gallery is photographed: a spinner otherwise shows
+// whichever frame the capture happened to catch, and the docs would get a new picture every run.
+if (shooting || Autopilot.Enabled)
+  AnimationClock.Instance.Suspended = true;
 var shootFailures = 0;
 var shootShots = 0;
 

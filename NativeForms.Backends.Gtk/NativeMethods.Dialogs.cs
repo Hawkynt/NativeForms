@@ -74,6 +74,16 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_window_set_transient_for(nint window, nint parent);
 
+  /// <summary><c>GTK_WIN_POS_CENTER</c>: centre a window on the screen.</summary>
+  internal const int GTK_WIN_POS_CENTER = 1;
+
+  /// <summary><c>GTK_WIN_POS_CENTER_ON_PARENT</c>: centre a transient window over its parent.</summary>
+  internal const int GTK_WIN_POS_CENTER_ON_PARENT = 4;
+
+  /// <summary>Asks GTK itself to place <paramref name="window"/>, rather than leaving it to the window manager.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_window_set_position(nint window, int position);
+
   // --- Dialogs (shared) ---
 
   /// <summary>Runs a dialog's own modal loop until it emits a response; returns the response id.</summary>
