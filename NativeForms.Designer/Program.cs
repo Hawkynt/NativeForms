@@ -6,6 +6,12 @@ using Hawkynt.NativeForms.Backends.Windows;
 using Hawkynt.NativeForms.Design;
 using Hawkynt.NativeForms.Designer;
 
+// The documentation's pictures (DesignerShoot): one scene per process, photographed and closed.
+if (args is ["--shoot", var scene, var picture]) {
+  BackendRegistry.Register(new GtkBackend());
+  return DesignerShoot.Run(scene, picture, Console.Out);
+}
+
 var commandLine = DesignerCommandLine.Parse(args);
 // The HTTP MCP server prints its endpoint and token, so it needs the console before the writers are wrapped.
 if (commandLine.ShowHelp || commandLine.Error is not null || commandLine.Import is not null || commandLine.Smoke || commandLine.Mcp == DesignerMcpMode.Http)
