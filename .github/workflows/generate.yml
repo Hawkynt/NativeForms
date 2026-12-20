@@ -54,7 +54,10 @@ jobs:
           mkdir -p "$XDG_CONFIG_HOME/gtk-3.0" "$SHOTS/docs"
           printf '[Settings]\ngtk-enable-animations=0\ngtk-cursor-blink=0\n' > "$XDG_CONFIG_HOME/gtk-3.0/settings.ini"
       - name: Build
-        run: dotnet build NativeForms.sln --configuration Release
+        run: |
+          dotnet build NativeForms.sln --configuration Release
+          # The example is not part of the solution.
+          dotnet build examples/PrintQuote --configuration Release
       # The walkthrough photographs every page and every state worth a picture. It is ci.yml's gate,
       # not this job's: a failed check here still leaves the pictures it took.
       - name: Gallery (autopilot)
