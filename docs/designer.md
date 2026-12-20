@@ -147,6 +147,13 @@ the wheel scrolls (Shift: sideways). **Grid** draws dots at the grid pitch (**Gr
 default), left out while zoomed out so far that they would be under 4 px apart. Rulers, grid and grid
 size are saved with the settings.
 
+**Box model.** The one selected control shows its box model on the surface, in browser developer-tools
+colours: the margin in orange outside it, the border (from `BorderStyle`) in yellow on its edge and the
+padding in green inside it. A control that is not docked draws a violet line from each anchored edge to
+its container's padded client area, labelled with the distance the anchor keeps. A docked control marks
+the edges it is docked to in teal. Alt+hover distances replace the anchor lines while they show. The
+form shows its padding. **View > Box model** switches it off; the choice is saved with the settings.
+
 **The status bar** shows the last message, the pointer in design pixels, the selection's name,
 location and size, the findings count, the active file's encoding and line break, and the zoom, whose
 drop-down lists the zoom levels.

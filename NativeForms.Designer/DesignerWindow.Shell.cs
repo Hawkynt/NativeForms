@@ -297,6 +297,10 @@ internal sealed partial class DesignerWindow {
       IsChecked = () => this.Appearance.Settings.ShowGrid,
       Description = "Grid dots on the form; hidden while zoomed out too far to tell them apart",
     });
+    this.Add("view.boxModel", new("&Box model", "Layout", () => this.SetShowBoxModel(!this.Appearance.Settings.ShowBoxModel)) {
+      IsChecked = () => this.Appearance.Settings.ShowBoxModel,
+      Description = "The selected control's margin, border and padding, and the anchor lines or docked edges that tie it to its container",
+    });
     this.Add("view.clearGuides", new("&Clear guides", "Delete", this.ClearGuides) {
       CanExecute = () => this.Surface is { } surface && surface.VerticalGuides.Count + surface.HorizontalGuides.Count > 0,
       Description = "Remove every guide pulled out of the rulers",
@@ -379,6 +383,14 @@ internal sealed partial class DesignerWindow {
     this.Appearance.Settings.ShowGrid = show;
     if (this.SurfaceView is { } view)
       view.ShowGrid = show;
+    this.SaveSettings();
+    this.UpdateState();
+  }
+
+  private void SetShowBoxModel(bool show) {
+    this.Appearance.Settings.ShowBoxModel = show;
+    if (this.Surface is { } surface)
+      surface.ShowBoxModel = show;
     this.SaveSettings();
     this.UpdateState();
   }
@@ -539,7 +551,7 @@ internal sealed partial class DesignerWindow {
         this.Group("Language", RibbonItemSize.Large, "view.culture"),
         this.Group("Panes", RibbonItemSize.Small, "view.toolbox", "view.outline", "view.properties", "view.errors"),
         this.Group("Zoom", RibbonItemSize.Small, "view.zoomIn", "view.zoomOut", "view.zoom100", "view.zoom"),
-        this.Group("Show", RibbonItemSize.Small, "view.rulers", "view.grid", "view.clearGuides"),
+        this.Group("Show", RibbonItemSize.Small, "view.rulers", "view.grid", "view.boxModel", "view.clearGuides"),
         this.Group("Layout", RibbonItemSize.Large, "view.resetLayout"),
         this.Group("Appearance", RibbonItemSize.Large, "view.theme", "view.accent", "view.preview"),
         this.Group("Form theme", RibbonItemSize.Large, "theme.new", "theme.edit"),
