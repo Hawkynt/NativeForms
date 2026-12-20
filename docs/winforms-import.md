@@ -24,8 +24,8 @@ only where its behaviour is clear.
 | Status | Types |
 | --- | ---: |
 | mapped | 7 |
-| partial | 53 |
-| unsupported | 32 |
+| partial | 54 |
+| unsupported | 31 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -50,7 +50,7 @@ only where its behaviour is clear.
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DateTimePicker` | `DateTimePicker` | partial | 7/16 | 3/5 |
 | `DomainUpDown` | `DomainUpDown` | partial | 2/3 | 1/1 |
-| `ErrorProvider` | – | unsupported | 0/9 | 0/1 |
+| `ErrorProvider` | `ErrorProvider` | partial | 4/9 | 0/1 |
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | partial | 2/12 | – |
 | `FontDialog` | `FontDialog` | partial | 1/15 | 0/1 |
@@ -137,7 +137,6 @@ only where its behaviour is clear.
 | `DataGridTextBoxColumn` | `#if WINFORMS_ORIGINAL` | Removed from .NET along with DataGrid. |
 | `DataGridViewComboBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
 | `DataGridViewTextBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
-| `ErrorProvider` | `#if WINFORMS_ORIGINAL` | No error provider yet. |
 | `MainMenu` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use MenuStrip. |
 | `MdiClient` | placeholder | NativeForms has no MDI. |
 | `MenuItem` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use ToolStripMenuItem. |
@@ -284,6 +283,26 @@ Derives from `UpDownBase`.
 
 - Methods:
   - mapped: `Items.Add`
+
+### `ErrorProvider` → `ErrorProvider` (partial)
+
+- Properties:
+  - mapped: `BlinkRate`, `BlinkStyle` (enum), `Icon` (image)
+  - dropped:
+    - `ContainerControl`: Each icon goes into the parent of the control it marks; there is no container to name.
+  - unsupported:
+    - `DataMember` (`#if WINFORMS_ORIGINAL`): No currency manager; set the messages from the view model's validation with SetError.
+    - `DataSource` (`#if WINFORMS_ORIGINAL`): No currency manager; set the messages from the view model's validation with SetError.
+  - not mapped yet: `RightToLeft`, `Site`, `Tag`
+
+- Events:
+  - not mapped yet: `RightToLeftChanged`
+
+- Methods:
+  - mapped: `SetError`, `SetIconAlignment`, `SetIconPadding`
+  - dropped:
+    - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+    - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
 
 ### `FlowLayoutPanel` → `FlowLayoutPanel` (mapped)
 
@@ -1079,6 +1098,8 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.Day` | `System.DayOfWeek` | – | `Default` |
 | `System.Windows.Forms.DialogResult` | `Hawkynt.NativeForms.DialogResult` | `TryAgain` → `Retry` | `Continue` |
 | `System.Windows.Forms.DockStyle` | `Hawkynt.NativeForms.DockStyle` | – | – |
+| `System.Windows.Forms.ErrorBlinkStyle` | `Hawkynt.NativeForms.ErrorBlinkStyle` | – | – |
+| `System.Windows.Forms.ErrorIconAlignment` | `Hawkynt.NativeForms.ErrorIconAlignment` | – | – |
 | `System.Windows.Forms.FixedPanel` | `Hawkynt.NativeForms.FixedPanel` | – | – |
 | `System.Windows.Forms.FlatStyle` | `Hawkynt.NativeForms.FlatStyle` | – | – |
 | `System.Windows.Forms.FlowDirection` | `Hawkynt.NativeForms.FlowDirection` | – | – |

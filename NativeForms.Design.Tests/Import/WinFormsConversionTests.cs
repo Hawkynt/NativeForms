@@ -277,6 +277,80 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void ErrorProvider_imports_as_the_toolkit_component_instead_of_being_guarded() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Entry.Designer.cs"] = """
+        namespace Store;
+        partial class Entry {
+          private System.ComponentModel.IContainer components;
+          private void InitializeComponent() {
+            this.components = new System.ComponentModel.Container();
+            this.name = new System.Windows.Forms.TextBox();
+            this.errors = new System.Windows.Forms.ErrorProvider(this.components);
+            ((System.ComponentModel.ISupportInitialize)(this.errors)).BeginInit();
+            this.SuspendLayout();
+            this.name.Location = new System.Drawing.Point(12, 12);
+            this.name.Name = "name";
+            this.name.Size = new System.Drawing.Size(200, 23);
+            this.name.TextChanged += new System.EventHandler(this.OnNameChanged);
+            this.errors.SetIconAlignment(this.name, System.Windows.Forms.ErrorIconAlignment.MiddleLeft);
+            this.errors.SetIconPadding(this.name, 4);
+            this.errors.SetError(this.name, "Required");
+            this.errors.BlinkStyle = System.Windows.Forms.ErrorBlinkStyle.NeverBlink;
+            this.errors.BlinkRate = 500;
+            this.errors.ContainerControl = this;
+            this.ClientSize = new System.Drawing.Size(300, 100);
+            this.Controls.Add(this.name);
+            ((System.ComponentModel.ISupportInitialize)(this.errors)).EndInit();
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TextBox name;
+          private System.Windows.Forms.ErrorProvider errors;
+        }
+        """,
+      ["Entry.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Entry : Form {
+          public Entry() { InitializeComponent(); }
+          private void OnNameChanged(object sender, EventArgs e) {
+            errors.SetError(name, name.Text.Length == 0 ? "Required" : "");
+            errors.SetIconAlignment(name, ErrorIconAlignment.BottomRight);
+            if (errors.GetError(name).Length > 0)
+              errors.Clear();
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var designer = result.Files["Entry.Designer.cs"];
+    var code = result.Files["Entry.cs"];
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(designer, Does.Contain("new global::Hawkynt.NativeForms.ErrorProvider()").And.Contain("components.Add(this.errors)"));
+      Assert.That(designer, Does.Contain("this.errors.SetError(this.name, \"Required\");"));
+      Assert.That(designer, Does.Contain("SetIconAlignment(this.name, global::Hawkynt.NativeForms.ErrorIconAlignment.MiddleLeft)"));
+      Assert.That(designer, Does.Contain("this.errors.SetIconPadding(this.name, 4);"));
+      Assert.That(designer, Does.Contain("BlinkStyle = global::Hawkynt.NativeForms.ErrorBlinkStyle.NeverBlink").And.Contain("BlinkRate = 500"));
+      Assert.That(designer, Does.Not.Contain("System.Windows.Forms."));
+      Assert.That(code, Does.Contain("errors.SetError(name,").And.Contain("ErrorIconAlignment.BottomRight").And.Contain("errors.Clear()"));
+      Assert.That(code, Does.Not.Contain("if WINFORMS_ORIGINAL\n            errors.SetError"), "the validation code stays live");
+      Assert.That(designer + code, Does.Not.Contain("#if WINFORMS_ORIGINAL\n    this.errors.SetError"));
+      Assert.That(result.Report.Items.Any(i => i.Item.Contains("ContainerControl", StringComparison.Ordinal) && i.Outcome == MigrationOutcome.Adjusted), Is.True,
+        "ContainerControl is dropped with a reason");
+    });
+
+    var doc = DesignDocument.Parse(designer);
+    var scene = DesignScene.Build(doc, ToolkitCatalog.Catalog);
+    Assert.Multiple(() => {
+      Assert.That(doc.HasErrors, Is.False, designer);
+      Assert.That(scene.Tray.Select(c => c.Name), Does.Contain("errors"), "the designer tray shows it");
+      Assert.That(ToolkitCatalog.Catalog.Find(doc.FindComponent("errors")!.TypeName), Is.Not.Null);
+      Assert.That(doc.FindComponent("errors")!.Properties.Select(p => p.Name), Does.Contain("BlinkRate").And.Contain("BlinkStyle"));
+    });
+  }
+
+  [Test]
   public void Application_startup_registers_all_backends_once_and_leaves_strings_and_comments_alone() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Program.cs"] = """

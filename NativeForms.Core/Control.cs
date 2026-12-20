@@ -102,6 +102,10 @@ public abstract class Control {
     /// <summary>The explicitly set accessible description, or <see langword="null"/> for none.</summary>
     public string? AccessibleDescription;
 
+    /// <summary>The validation message an <see cref="ErrorProvider"/> shows for the control, or
+    /// <see langword="null"/> for none.</summary>
+    public string? ErrorText;
+
     /// <summary>The explicitly set role, or <see cref="AccessibleRole.Default"/> for the control's own.</summary>
     public AccessibleRole AccessibleRole;
 
@@ -239,6 +243,7 @@ public abstract class Control {
       // veto that descendant's visibility (a collapsed Expander), and showing an ancestor has
       // to give every such container its say again.
       this.PushPeerVisibleTree();
+      _pointer?.VisibleChanged?.Invoke(this, EventArgs.Empty);
     }
   }
 
@@ -718,6 +723,35 @@ public abstract class Control {
   }
 
   /// <summary>
+  /// The validation message an <see cref="ErrorProvider"/> currently shows beside this control, or
+  /// <see langword="null"/> for none. Assistive technology hears it with the description, so a field
+  /// that fails validation says why without the user finding the icon.
+  /// </summary>
+  internal string? AccessibleErrorText {
+    get => _appearance?.ErrorText;
+    set {
+      if (string.IsNullOrEmpty(value))
+        value = null;
+
+      if (value == _appearance?.ErrorText)
+        return;
+
+      (_appearance ??= new()).ErrorText = value;
+      this.PushAccessibility();
+    }
+  }
+
+  /// <summary>The description announced: <see cref="AccessibleDescription"/> followed by the
+  /// <see cref="AccessibleErrorText"/>, whichever of the two is set.</summary>
+  internal string? EffectiveAccessibleDescription {
+    get {
+      var description = this.AccessibleDescription;
+      var error = _appearance?.ErrorText;
+      return error is null ? description : string.IsNullOrEmpty(description) ? error : description + " " + error;
+    }
+  }
+
+  /// <summary>
   /// What this control is, announced after its name. Unset, it falls back to
   /// <see cref="DefaultAccessibleRole"/>, which every control overrides to say what it is.
   /// </summary>
@@ -753,7 +787,7 @@ public abstract class Control {
     if (_peer is not { } peer)
       return;
 
-    peer.SetAccessibleInfo(this.EffectiveAccessibleName, this.AccessibleDescription, this.EffectiveAccessibleRole);
+    peer.SetAccessibleInfo(this.EffectiveAccessibleName, this.EffectiveAccessibleDescription, this.EffectiveAccessibleRole);
     this.NotifyAccessible(AccessibleEvent.NameChange);
   }
 
@@ -1338,6 +1372,8 @@ public abstract class Control {
     public EventHandler<HelpEventArgs>? HelpRequested;
     public EventHandler? HandleCreated;
     public EventHandler? HandleDestroyed;
+    public EventHandler? VisibleChanged;
+    public EventHandler? ParentChanged;
     public bool Hooked;
     public bool Inside;
     public long LastPressTicks;
@@ -1414,6 +1450,31 @@ public abstract class Control {
     add => (_pointer ??= new()).HandleDestroyed += value;
     remove { if (_pointer is { } relay) relay.HandleDestroyed -= value; }
   }
+
+  /// <summary>Raised after this control's own <see cref="Visible"/> flag changed — the toolkit's
+  /// hook for companions drawn beside it (<see cref="ErrorProvider"/>).</summary>
+  internal event EventHandler? VisibleFlagChanged {
+    add => (_pointer ??= new()).VisibleChanged += value;
+    remove { if (_pointer is { } relay) relay.VisibleChanged -= value; }
+  }
+
+  /// <summary>Raised after this control joined or left a <see cref="ControlCollection"/>, once the
+  /// collection is consistent again — the toolkit's hook for companions that live in the same
+  /// parent (<see cref="ErrorProvider"/>).</summary>
+  internal event EventHandler? ParentChanged {
+    add => (_pointer ??= new()).ParentChanged += value;
+    remove { if (_pointer is { } relay) relay.ParentChanged -= value; }
+  }
+
+  /// <summary>Raises <see cref="ParentChanged"/>; called by <see cref="ControlCollection"/>.</summary>
+  internal void RaiseParentChanged() => _pointer?.ParentChanged?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>
+  /// Whether the parent's layout leaves this control where it is: no docking, no anchoring, no flow
+  /// or table cell. For a companion the toolkit places itself beside another control — an
+  /// <see cref="ErrorProvider"/> icon — which would otherwise take a cell of a layout panel.
+  /// </summary>
+  internal virtual bool IsLayoutExempt => false;
 
   /// <summary>Raises <see cref="HandleCreated"/>.</summary>
   protected virtual void OnHandleCreated(EventArgs e) => _pointer?.HandleCreated?.Invoke(this, e);
@@ -2074,7 +2135,7 @@ public abstract class Control {
 
     for (var i = 0; i < count; ++i) {
       var child = children[i];
-      if (child.Dock != DockStyle.None)
+      if (child.Dock != DockStyle.None || child.IsLayoutExempt)
         continue;
 
       var anchor = child.Anchor;

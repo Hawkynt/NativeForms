@@ -147,7 +147,7 @@ internal sealed partial class WinFormsRewriter {
           yield return line;
         yield break;
       }
-      if (type is Forms + ".Timer" or Forms + ".NotifyIcon" or Forms + ".ToolTip" or Forms + ".ContextMenuStrip"
+      if (type is Forms + ".Timer" or Forms + ".NotifyIcon" or Forms + ".ToolTip" or Forms + ".ContextMenuStrip" or Forms + ".ErrorProvider"
           && creation.ArgumentList?.Arguments is [var container] && DesignValue.LastIdentifier(container.Expression) == "components") {
         this.Record(statement, field, "Add to the form's component container.");
         foreach (var line in Expand(statement, [

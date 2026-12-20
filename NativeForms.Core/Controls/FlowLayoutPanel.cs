@@ -56,6 +56,9 @@ public class FlowLayoutPanel : Panel {
     var lineSize = 0;
     for (var i = 0; i < this.Controls.Count; ++i) {
       var child = this.Controls[i];
+      if (child.IsLayoutExempt)
+        continue;
+
       var margin = child.Margin;
       var size = child.Size;
       var mainConsumed = horizontal ? margin.Horizontal + size.Width : margin.Vertical + size.Height;

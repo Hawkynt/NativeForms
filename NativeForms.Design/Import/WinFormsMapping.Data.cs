@@ -570,6 +570,21 @@ public sealed partial class WinFormsMapping {
         ..Same("Click", "DoubleClick"),
       ],
     },
+    Map("ErrorProvider", Component, "ErrorProvider") with {
+      Properties = [
+        ..Same("BlinkRate"),
+        Enum("BlinkStyle"),
+        Convert("Icon", WinFormsConversion.Image),
+        Drop("ContainerControl", "Each icon goes into the parent of the control it marks; there is no container to name."),
+        Unsupported("DataSource", WinFormsFallback.ConditionalCode, "No currency manager; set the messages from the view model's validation with SetError."),
+        Unsupported("DataMember", WinFormsFallback.ConditionalCode, "No currency manager; set the messages from the view model's validation with SetError."),
+      ],
+      Methods = [
+        ..Same("SetError", "SetIconAlignment", "SetIconPadding"),
+        Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
+        Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
     Map("ImageList", Component, "ImageList") with {
       Properties = [
         ..Same("ImageSize"),
@@ -604,7 +619,6 @@ public sealed partial class WinFormsMapping {
     // No NativeForms counterpart (yet).
     Missing("BindingNavigator", "ToolStrip", WinFormsFallback.Placeholder, "No record navigator; NativeForms binds to view models (Bind) instead of currency managers."),
     Missing("BindingSource", Component, WinFormsFallback.ConditionalCode, "No currency manager; bind to a view model member with Bind."),
-    Missing("ErrorProvider", Component, WinFormsFallback.ConditionalCode, "No error provider yet."),
     Missing("MdiClient", "Control", WinFormsFallback.Placeholder, "NativeForms has no MDI."),
     Missing("Splitter", "Control", WinFormsFallback.Placeholder, "Use SplitContainer."),
     Missing("PrintPreviewControl", "Control", WinFormsFallback.Placeholder, "No printing support."),
@@ -651,6 +665,8 @@ public sealed partial class WinFormsMapping {
     EnumMap("Day", "System.DayOfWeek", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Default="),
     EnumMap("DialogResult", "DialogResult", "None", "OK", "Cancel", "Abort", "Retry", "Ignore", "Yes", "No", "TryAgain=Retry", "Continue="),
     EnumMap("DockStyle", "DockStyle", "None", "Top", "Bottom", "Left", "Right", "Fill"),
+    EnumMap("ErrorBlinkStyle", "ErrorBlinkStyle", "BlinkIfDifferentError", "AlwaysBlink", "NeverBlink"),
+    EnumMap("ErrorIconAlignment", "ErrorIconAlignment", "TopLeft", "TopRight", "MiddleLeft", "MiddleRight", "BottomLeft", "BottomRight"),
     EnumMap("FixedPanel", "FixedPanel", "None", "Panel1", "Panel2"),
     EnumMap("FlatStyle", "FlatStyle", "Flat", "Popup", "Standard", "System"),
     EnumMap("FlowDirection", "FlowDirection", "LeftToRight", "TopDown", "RightToLeft", "BottomUp"),

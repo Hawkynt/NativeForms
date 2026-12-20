@@ -72,6 +72,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `DateTimePicker` | owner-drawn + popup calendar | [datetimepicker.md](controls/datetimepicker.md) |
 | `DockPanel` / `DockContent` | owner-drawn + windows | [dockpanel.md](controls/dockpanel.md) |
 | `DomainUpDown` | owner-drawn + hosted editor | [domainupdown.md](controls/domainupdown.md) |
+| `ErrorProvider` | owner-drawn icon beside the control + tip | [errorprovider.md](controls/errorprovider.md) |
 | `Expander` | owner-drawn | [expander.md](controls/expander.md) |
 | `FilePicker` | owner-drawn + hosted editor | [filepicker.md](controls/filepicker.md) |
 | `FlowLayoutPanel` | owner-drawn layout | [flowlayoutpanel.md](controls/flowlayoutpanel.md) |
