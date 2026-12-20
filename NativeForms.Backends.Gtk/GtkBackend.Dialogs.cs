@@ -28,8 +28,13 @@ public sealed partial class GtkBackend {
     var dialog = NativeMethods.gtk_message_dialog_new(
         0, NativeMethods.GTK_DIALOG_MODAL, type, NativeMethods.GTK_BUTTONS_NONE, 0);
     try {
-      if (owner is GtkControlPeer ownerPeer && ownerPeer.WidgetHandle != 0)
+      // Centring the box is otherwise left to the window manager, and without one (a kiosk
+      // session, a bare X server) it opens at the screen's top-left corner, far from its owner.
+      if (owner is GtkControlPeer ownerPeer && ownerPeer.WidgetHandle != 0) {
         NativeMethods.gtk_window_set_transient_for(dialog, ownerPeer.WidgetHandle);
+        NativeMethods.gtk_window_set_position(dialog, NativeMethods.GTK_WIN_POS_CENTER_ON_PARENT);
+      } else
+        NativeMethods.gtk_window_set_position(dialog, NativeMethods.GTK_WIN_POS_CENTER);
 
       NativeMethods.g_object_set_string(dialog, "text", text, 0);
       NativeMethods.gtk_window_set_title(dialog, caption);
