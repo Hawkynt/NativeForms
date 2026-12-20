@@ -15,6 +15,7 @@ namespace Hawkynt.NativeForms;
 /// field area for free-text editing. Items are arbitrary objects; text, icon and value come from
 /// reflection-free selector delegates, so binding stays trim/AOT-safe.
 /// </summary>
+[DesignerCategory("Common controls")]
 public class ComboBox : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ComboBox;

@@ -29,6 +29,7 @@ namespace Hawkynt.NativeForms;
 /// a hover, a focus change or a vertical scroll all repaint allocation-free.
 /// </para>
 /// </remarks>
+[DesignerCategory("Date and time")]
 public class CalendarView : OwnerDrawnControl {
   private const int _GutterWidth = 52;
   private const int _ChipPadding = 3;

@@ -12,6 +12,7 @@ namespace Hawkynt.NativeForms;
 /// text is matched case-insensitively against <see cref="Items"/> — a hit selects that item and
 /// normalizes the casing, a miss reverts the editor to the current item.
 /// </remarks>
+[DesignerCategory("Text input")]
 public class DomainUpDown : UpDownBase {
   private int _selectedIndex = -1;
 

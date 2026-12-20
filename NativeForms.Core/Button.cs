@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Windows.Input;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -10,6 +11,7 @@ namespace Hawkynt.NativeForms;
 /// like every other button on the user's desktop — and owner-drawn in that platform's own theme for
 /// the one face no platform button can express, an image beside a caption (PRD §12).
 /// </summary>
+[DesignerCategory("Common controls")]
 public class Button : OwnerDrawnControl {
   /// <summary>Interpret a single ampersand as an Alt access key and two as one literal ampersand.</summary>
   public bool UseMnemonic {

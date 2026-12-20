@@ -1,4 +1,5 @@
 using CancelEventArgs = System.ComponentModel.CancelEventArgs;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -19,6 +20,7 @@ public sealed class RecentItemEventArgs(RecentItem item) : EventArgs {
 /// adds are its own and are removed again on the next open. A click on one raises
 /// <see cref="RecentItemClicked"/> rather than an item <c>Click</c> the application would have to wire.
 /// </remarks>
+[DesignerCategory("Menus and navigation")]
 public class ApplicationMenu : ContextMenuStrip {
   private readonly List<ToolStripItem> _recentRows = [];
 

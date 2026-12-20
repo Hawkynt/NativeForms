@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -16,6 +17,7 @@ namespace Hawkynt.NativeForms;
 /// the ambient <see cref="Control.Font"/> and <see cref="Control.ForeColor"/> so it still matches
 /// the desktop. Like <see cref="Label"/> it takes no focus and handles no input.
 /// </remarks>
+[DesignerCategory("Common controls")]
 public class IconLabel : OwnerDrawnControl {
   /// <summary>The image shown beside the caption, or <see langword="null"/> for text only.</summary>
   public IImage? Image {

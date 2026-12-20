@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -20,6 +21,7 @@ public enum MenuButtonDropDirection {
 /// chord (Alt+F by default) open it from the keyboard, Escape closes it and returns the focus here.
 /// Host it on a <see cref="ToolStrip"/> through <see cref="ToolStripControlHost"/>.
 /// </summary>
+[DesignerCategory("Menus and navigation")]
 public class MenuButton : OwnerDrawnControl {
   private const int _GlyphWidth = 14;
   private const int _GlyphGap = 4;

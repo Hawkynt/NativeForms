@@ -1,7 +1,9 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
+[DesignerCategory("Data and visualization")]
 public partial class DataGridView {
   /// <inheritdoc/>
   protected override AccessibleObject CreateAccessibilityInstance() => new GridAccessibleObject(this);

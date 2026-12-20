@@ -12,6 +12,7 @@ namespace Hawkynt.NativeForms;
 /// arbitrary objects; their text and icon are produced by reflection-free selector delegates, so
 /// binding stays trim/AOT-safe.
 /// </summary>
+[DesignerCategory("Common controls")]
 public class ListBox : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.List;

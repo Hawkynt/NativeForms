@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -10,6 +11,7 @@ namespace Hawkynt.NativeForms;
 /// leading ones fold behind a "…" overflow chip (the trailing path and the last segment always stay
 /// visible), so a deep path never spills out of frame. Owner-drawn in the platform theme.
 /// </summary>
+[DesignerCategory("Menus and navigation")]
 public class Breadcrumb : OwnerDrawnControl {
   private const int _Padding = 8;       // horizontal padding inside a segment
   private const int _ChevronSize = 6;   // chevron glyph edge

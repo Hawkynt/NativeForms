@@ -26,6 +26,7 @@ public sealed class ItemCheckEventArgs(int index, bool currentValue, bool newVal
 /// toggles its check (<see cref="CheckOnClick"/> makes every click toggle), Space toggles the
 /// selected rows, and every flip is announced through the vetoable <see cref="ItemCheck"/> event.
 /// </summary>
+[DesignerCategory("Data and visualization")]
 public class CheckedListBox : ListBox {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.List;

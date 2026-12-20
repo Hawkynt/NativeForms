@@ -1,9 +1,11 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
 /// <summary>A vertical <see cref="ScrollBar"/>: arrows at the top and bottom ends, the thumb
 /// travels along the y-axis.</summary>
+[DesignerCategory("Containers and layout")]
 public class VScrollBar : ScrollBar {
   /// <inheritdoc/>
   private protected override bool IsVertical => true;

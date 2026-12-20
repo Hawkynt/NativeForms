@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -128,6 +129,7 @@ public sealed class PropertyGridRow(string name, Func<string> get, Action<string
 /// rows are described by delegate get/set — with a description strip along the bottom and a draggable
 /// splitter. The inspector a settings screen, an IDE or a file-properties dialog is built from.
 /// </summary>
+[DesignerCategory("Data and visualization")]
 public class PropertyGrid : OwnerDrawnControl {
   private const int _MinDescriptionHeight = 46; // logical px: the strip's floor at 100 %
   private const int _DescriptionPad = 3;        // logical px above and below the strip's text

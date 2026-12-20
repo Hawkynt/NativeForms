@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -11,6 +12,7 @@ namespace Hawkynt.NativeForms;
 /// native trackbar: arrows step by <see cref="SmallChange"/> (Left/Up toward the minimum),
 /// PageUp/PageDown by <see cref="LargeChange"/>, Home/End jump to the ends.
 /// </summary>
+[DesignerCategory("Selectors")]
 public class TrackBar : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Slider;

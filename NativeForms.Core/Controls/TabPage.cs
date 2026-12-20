@@ -1,3 +1,5 @@
+using Hawkynt.NativeForms.ComponentModel;
+
 namespace Hawkynt.NativeForms;
 
 /// <summary>
@@ -5,6 +7,7 @@ namespace Hawkynt.NativeForms;
 /// the tab caption and whose children fill the tab control's content area. Pages are managed through
 /// <see cref="TabControl.TabPages"/> — the tab control owns their bounds and visibility.
 /// </summary>
+[DesignerCategory("Containers and layout")]
 public class TabPage : Panel {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.PageTab;

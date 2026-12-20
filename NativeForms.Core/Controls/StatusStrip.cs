@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -12,6 +13,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ToolStripControlHost.HostWidth"/>); panels marked
 /// <see cref="ToolStripStatusLabel.Spring"/> share whatever width is left over.
 /// </summary>
+[DesignerCategory("Menus and navigation")]
 public class StatusStrip : OwnerDrawnControl {
   /// <summary>The horizontal padding inside a panel.</summary>
   internal const int PanelPadding = 4;

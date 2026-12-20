@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -10,6 +11,7 @@ namespace Hawkynt.NativeForms;
 /// nudge the last-touched thumb — every gesture raising <see cref="RangeChanged"/>. Media trim, filter
 /// ranges and level endpoints. Owner-drawn and native-themed.
 /// </summary>
+[DesignerCategory("Selectors")]
 public class RangeSlider : OwnerDrawnControl {
   private const int _EndMargin = 8;
   private const int _ThumbLength = 10;

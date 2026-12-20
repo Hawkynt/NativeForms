@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Globalization;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -52,6 +53,7 @@ public enum ClockFacePrecision {
 /// lands. The minute and seconds rings are labelled at the twelve five-unit marks but a click or drag
 /// snaps to the nearest single unit, so any minute is reachable.</para>
 /// </remarks>
+[DesignerCategory("Date and time")]
 public class ClockFace : OwnerDrawnControl {
   /// <summary>The gap around the dial and header.</summary>
   private const int _Margin = 8;

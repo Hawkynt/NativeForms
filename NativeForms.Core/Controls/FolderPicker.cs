@@ -1,4 +1,5 @@
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -14,6 +15,7 @@ namespace Hawkynt.NativeForms;
 /// is a <em>directory</em>: a folder is exactly what this picker stands behind, so it is accepted,
 /// never refused. Use <see cref="FilePicker"/> when a file is the wanted value.
 /// </remarks>
+[DesignerCategory("Selectors")]
 public class FolderPicker : PathPickerBase {
   /// <summary>The browse dialog's title-bar caption; empty picks the platform default.</summary>
   public string Title { get; set; } = string.Empty;

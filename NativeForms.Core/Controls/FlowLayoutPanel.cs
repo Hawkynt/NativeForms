@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -9,6 +10,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="WrapContents"/> is on. Layout runs in logical space, so <see cref="Panel.AutoScroll"/>
 /// sees the flowed extent and scrolls the overflow by moving peers.
 /// </summary>
+[DesignerCategory("Containers and layout")]
 public class FlowLayoutPanel : Panel {
   /// <summary>The edge children flow from and the axis they advance along.</summary>
   public FlowDirection FlowDirection {

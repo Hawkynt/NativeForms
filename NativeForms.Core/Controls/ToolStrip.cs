@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -10,6 +11,7 @@ namespace Hawkynt.NativeForms;
 /// whose menus open through the shared <see cref="MenuDropDown"/> engine. When the bar is too narrow
 /// the trailing items collapse behind an overflow chevron that opens them as a popup menu.
 /// </summary>
+[DesignerCategory("Menus and navigation")]
 public class ToolStrip : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ToolBar;

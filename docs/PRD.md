@@ -2451,6 +2451,10 @@ constructors work. The details are in [`designer.md`](designer.md).
       toolbox by category (drag onto the surface, double-click or Enter adds to the selected
       container), design surface with its component tray, property and events grid, outline, status
       line.
+- [x] Toolbox and Insert tab grouped by usage, not by name: Common controls, Text input, Selectors,
+      Date and time, Data and visualization, Containers and layout, Menus and navigation, Components
+      (`[DesignerCategory]` on every toolkit type), the project's own controls first, another library's
+      groups after; every group fits the ribbon without an alphabetical split.
 - [x] Shipped as the dotnet tool `nativeforms-designer [<MyForm.cs|MyForm.Designer.cs>] [--project <path>]`;
       either half finds its partner (case-insensitively), the nearest project is found upwards; bad
       arguments are refused with a reason and the usage.

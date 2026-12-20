@@ -67,7 +67,10 @@ What the app does with the files:
 - **A user control** whose `: UserControl` lives in `MyControl.cs` is designed as a user control.
 - **Undo, Redo and Delete** are on the Home tab. They are also the surface's own Ctrl+Z, Ctrl+Y and Del
   while it has the focus. As ribbon shortcuts they would fire inside the property grid's editors too.
-- **The toolbox** lists the catalog's toolbox types by category, each with its [icon](#icons). Drag an item onto the surface, or
+- **The toolbox** lists the catalog's toolbox types by what they are for, each with its [icon](#icons):
+  the project's own controls, then **Common controls**, **Text input**, **Selectors**, **Date and time**,
+  **Data and visualization**, **Containers and layout**, **Menus and navigation** and **Components**, and
+  the groups of other libraries after them. Drag an item onto the surface, or
   double-click it (or press Enter) to add it to the selected container, else to the form. The Insert tab
   does the same with one click.
 - **The project's own controls** join the toolbox when a form opens inside a project. See
@@ -86,7 +89,7 @@ show it with the same text, icon, state and shortcut, and its tooltip names the 
 | Tab | Groups |
 |---|---|
 | Home | Undo, Redo, Delete, alignment and its reference, equal sizing, distribution, horizontal and vertical flips, and 90° layout rotation |
-| Insert | The toolbox's categories, a button per control; a category of more than 15 controls splits into alphabetical groups (`Controls A–D`), which fold into drop-down buttons when the window is too narrow for them |
+| Insert | The toolbox's categories in the same order, a button per control; the groups fold into drop-down buttons when the window is too narrow for them, and a library's category of more than 15 controls splits into alphabetical groups (`Gauges A–K`) |
 | Layout | Snap mode and grid size, independent targets and tolerance, tab order and docking |
 | Code | View (Code F7, Design Shift+F7), Files (the designer file, reopen closed Ctrl+Shift+T), the selected component's default event handler |
 | View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview, Form theme (New theme, Edit theme), Accessibility (Vision simulation) |

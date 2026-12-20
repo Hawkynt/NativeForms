@@ -6,13 +6,18 @@ namespace Hawkynt.NativeForms.Designer.Tests;
 [TestFixture]
 internal sealed class ToolboxViewTests {
   [Test]
-  public void Given_TheToolkitCatalog_When_Grouped_Then_EveryToolboxTypeIsListedOnceInNameOrder() {
+  public void Given_TheToolkitCatalog_When_Grouped_Then_EveryToolboxTypeIsListedOnceByUsage() {
     var groups = ToolboxView.Groups(ToolkitCatalog.Catalog);
     var listed = groups.SelectMany(g => g.Types).Select(t => t.Name).ToList();
     Assert.Multiple(() => {
       Assert.That(listed, Is.EquivalentTo(ToolkitCatalog.Catalog.Toolbox.Select(t => t.Name)));
       Assert.That(listed, Does.Contain("Button").And.Not.Contain("Form"));
-      Assert.That(groups.Select(g => g.Category), Is.Ordered.Using((IComparer<string>)StringComparer.OrdinalIgnoreCase));
+      Assert.That(groups.Select(g => g.Category), Is.EqualTo(new[] {
+        "Common controls", "Text input", "Selectors", "Date and time", "Data and visualization",
+        "Containers and layout", "Menus and navigation", "Components",
+      }), "grouped by what they are for, not by name");
+      Assert.That(groups.Single(g => g.Category == "Common controls").Types.Select(t => t.Name), Does.Contain("Button").And.Contain("TextBox").And.Contain("Label"));
+      Assert.That(groups.Single(g => g.Category == "Menus and navigation").Types.Select(t => t.Name), Does.Contain("ContextMenuStrip"), "a menu component sits with the menus");
       foreach (var group in groups)
         Assert.That(group.Types.Select(t => t.Name), Is.Ordered.Using((IComparer<string>)StringComparer.OrdinalIgnoreCase), group.Category);
     });
