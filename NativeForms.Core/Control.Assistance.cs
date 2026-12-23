@@ -5,6 +5,8 @@ namespace Hawkynt.NativeForms;
 // listens to pays nothing for any of them (PRD §4).
 public abstract partial class Control {
   private static readonly object _queryAccessibilityHelpEvent = new();
+  private static readonly object _giveFeedbackEvent = new();
+  private static readonly object _queryContinueDragEvent = new();
 
   /// <summary>
   /// Raised when an accessibility client asks for help on the control: its
@@ -33,4 +35,46 @@ public abstract partial class Control {
     this.OnQueryAccessibilityHelp(e);
     return e;
   }
+
+  /// <summary>
+  /// Raised on the source of a drag started with <see cref="DoDragDrop(object, DragDropEffects)"/> each
+  /// time the effect under the pointer may have changed: after every enter, move over and leave of a drop
+  /// target, and for a drag handed to the operating system each time the platform asks for feedback.
+  /// Clearing <see cref="GiveFeedbackEventArgs.UseDefaultCursors"/> keeps the platform's drag cursors off,
+  /// for a source that shows its own feedback.
+  /// </summary>
+  public event EventHandler<GiveFeedbackEventArgs>? GiveFeedback {
+    add => this.AddHandler(_giveFeedbackEvent, value);
+    remove => this.RemoveHandler(_giveFeedbackEvent, value);
+  }
+
+  /// <summary>Raises <see cref="GiveFeedback"/>.</summary>
+  protected virtual void OnGiveFeedback(GiveFeedbackEventArgs e)
+      => (this.GetHandler(_giveFeedbackEvent) as EventHandler<GiveFeedbackEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Routes the drag engine's feedback request into <see cref="OnGiveFeedback"/>.</summary>
+  internal void RaiseGiveFeedback(GiveFeedbackEventArgs e) => this.OnGiveFeedback(e);
+
+  /// <summary>
+  /// Raised on the source of a drag whenever the keyboard or mouse state changes while it is in flight:
+  /// each pointer move, each key, and the release of the button. <see cref="QueryContinueDragEventArgs.Action"/>
+  /// arrives as what happens by default — <see cref="DragAction.Cancel"/> for Escape,
+  /// <see cref="DragAction.Drop"/> for the release, <see cref="DragAction.Continue"/> otherwise — and a
+  /// handler may change it, to cancel a drag early or to keep it going.
+  /// </summary>
+  public event EventHandler<QueryContinueDragEventArgs>? QueryContinueDrag {
+    add => this.AddHandler(_queryContinueDragEvent, value);
+    remove => this.RemoveHandler(_queryContinueDragEvent, value);
+  }
+
+  /// <summary>Raises <see cref="QueryContinueDrag"/>.</summary>
+  protected virtual void OnQueryContinueDrag(QueryContinueDragEventArgs e)
+      => (this.GetHandler(_queryContinueDragEvent) as EventHandler<QueryContinueDragEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Whether a handler listens to <see cref="GiveFeedback"/> or <see cref="QueryContinueDrag"/>.</summary>
+  internal bool ListensToDragFeedback
+      => this.GetHandler(_giveFeedbackEvent) is not null || this.GetHandler(_queryContinueDragEvent) is not null;
+
+  /// <summary>Routes the drag engine's query into <see cref="OnQueryContinueDrag"/>.</summary>
+  internal void RaiseQueryContinueDrag(QueryContinueDragEventArgs e) => this.OnQueryContinueDrag(e);
 }

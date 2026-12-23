@@ -269,6 +269,12 @@ public abstract class OwnerDrawnControl : Control {
       this.CanvasMouseLeave?.Invoke(this, EventArgs.Empty);
     };
     canvas.KeyDown += (_, e) => {
+      // A drag in flight takes the keyboard too: Escape cancels it, a modifier may change its effect.
+      if (DragDropSession.RouteKey(this, e, down: true)) {
+        _handledChord = e.KeyCode;
+        return;
+      }
+
       if (!this.Enabled)
         return;
 
@@ -288,12 +294,18 @@ public abstract class OwnerDrawnControl : Control {
         _handledChord = e.KeyCode;
     };
     canvas.KeyUp += (_, e) => {
+      if (DragDropSession.RouteKey(this, e, down: false))
+        return;
+
       if (this.Enabled)
         this.DispatchKeyUp(e);
     };
     canvas.KeyPress += (_, e) => {
       var chord = _handledChord;
       _handledChord = Keys.None;
+      if (ReferenceEquals(DragDropSession.Source, this))
+        return;
+
       if (this.Enabled && !IsCharacterOf(chord, e.KeyChar))
         this.DispatchKeyPress(e);
     };

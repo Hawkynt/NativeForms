@@ -45,6 +45,47 @@ public sealed class DragEventArgs(object data, DragDropEffects allowedEffect, in
   public int Y { get; } = y;
 }
 
+/// <summary>How a drag goes on, matching <c>System.Windows.Forms.DragAction</c>.</summary>
+public enum DragAction {
+  /// <summary>The drag goes on.</summary>
+  Continue = 0,
+
+  /// <summary>The drag ends with a drop on the target under the pointer.</summary>
+  Drop = 1,
+
+  /// <summary>The drag ends without a drop.</summary>
+  Cancel = 2,
+}
+
+/// <summary>
+/// Describes the feedback a drag source may give, matching <c>System.Windows.Forms.GiveFeedbackEventArgs</c>:
+/// the effect the target under the pointer would have, and whether the platform's own drag cursors show it.
+/// </summary>
+public sealed class GiveFeedbackEventArgs(DragDropEffects effect, bool useDefaultCursors) : EventArgs {
+  /// <summary>The effect a drop here would have; <see cref="DragDropEffects.None"/> where nothing accepts the data.</summary>
+  public DragDropEffects Effect { get; } = effect;
+
+  /// <summary>Whether the platform's drag cursors show <see cref="Effect"/>; a source drawing its own feedback clears it.</summary>
+  public bool UseDefaultCursors { get; set; } = useDefaultCursors;
+}
+
+/// <summary>
+/// Asks the source of a drag whether to go on, matching <c>System.Windows.Forms.QueryContinueDragEventArgs</c>.
+/// </summary>
+public sealed class QueryContinueDragEventArgs(int keyState, bool escapePressed, DragAction action) : EventArgs {
+  /// <summary>
+  /// The buttons and keys held, as Windows Forms combines them: 1 left button, 2 right button, 4 Shift,
+  /// 8 Ctrl, 16 middle button, 32 Alt.
+  /// </summary>
+  public int KeyState { get; } = keyState;
+
+  /// <summary>Whether Escape was pressed.</summary>
+  public bool EscapePressed { get; } = escapePressed;
+
+  /// <summary>What happens next: proposed by the toolkit, and changeable by the handler.</summary>
+  public DragAction Action { get; set; } = action;
+}
+
 /// <summary>
 /// The toolkit's drag-and-drop routing engine (PRD §8). In-process drags are driven by the source's
 /// mouse stream; operating-system-originated drops are translated by a platform backend and forwarded
@@ -63,6 +104,12 @@ internal static class DragDropSession {
   private static Control? _target;
   private static DragDropEffects _effect;
   private static Action<DragDropEffects>? _completed;
+
+  /// <summary>The buttons the last pointer event of the drag reported held, for the key state of a key.</summary>
+  private static MouseButtons _buttons;
+
+  /// <summary>Where the last pointer event of the drag was, on screen: where a drop a key asks for lands.</summary>
+  private static Point _screen;
 
   /// <summary>The native drag a file list may be handed to when the pointer leaves the window, or <see langword="null"/>.</summary>
   private static Backends.IFileDragSourcePeer? _handover;
@@ -115,6 +162,18 @@ internal static class DragDropSession {
       return false;
 
     var screen = source.PointToScreen(e.Location);
+    _buttons = e.Button;
+    _screen = screen;
+    switch (Query(source, KeyStateOf(e.Button, e.Modifiers), false, DragAction.Continue)) {
+      case DragAction.Cancel:
+        Abandon();
+        return true;
+
+      case DragAction.Drop:
+        Finish(screen);
+        return true;
+    }
+
     var root = RootOf(source);
     if ((_handover is not null || _virtualHandover is not null) && !ScreenRectangleOf(root).Contains(screen)) {
       HandOver(source);
@@ -137,6 +196,34 @@ internal static class DragDropSession {
       _effect = args.Effect & _allowed;
     }
 
+    // Abandoned by a handler above (a target that started a drag of its own) leaves nothing to report.
+    if (ReferenceEquals(Source, source))
+      source.RaiseGiveFeedback(new GiveFeedbackEventArgs(_effect, true));
+
+    return true;
+  }
+
+  /// <summary>
+  /// Routes a key the drag source receives while its drag is in flight: the source is asked whether to go
+  /// on (<see cref="Control.QueryContinueDrag"/>), Escape proposing to cancel. Returns whether the key
+  /// belonged to an active drag; the drag consumes it, as the platform's drag loop does.
+  /// </summary>
+  internal static bool RouteKey(Control sender, KeyEventArgs e, bool down) {
+    if (Source is not { } source || !ReferenceEquals(sender, source))
+      return false;
+
+    var escape = down && e.KeyCode == Keys.Escape;
+    switch (Query(source, KeyStateOf(_buttons, e.Modifiers), escape, escape ? DragAction.Cancel : DragAction.Continue)) {
+      case DragAction.Cancel:
+        Abandon();
+        break;
+
+      case DragAction.Drop:
+        Finish(_screen);
+        break;
+    }
+
+    e.Handled = true;
     return true;
   }
 
@@ -148,7 +235,23 @@ internal static class DragDropSession {
     if (Source is not { } source || !ReferenceEquals(sender, source))
       return false;
 
-    var screen = source.PointToScreen(e.Location);
+    // The release proposes the drop; a handler may cancel it, or keep the drag going without the button.
+    _buttons = MouseButtons.None;
+    switch (Query(source, KeyStateOf(MouseButtons.None, e.Modifiers), false, DragAction.Drop)) {
+      case DragAction.Cancel:
+        Abandon();
+        return true;
+
+      case DragAction.Continue:
+        return true;
+    }
+
+    Finish(source.PointToScreen(e.Location));
+    return true;
+  }
+
+  /// <summary>Ends the drag in flight at <paramref name="screen"/>: a drop on the target that accepted an effect, otherwise a leave.</summary>
+  private static void Finish(Point screen) {
     var data = _data!;
     var allowed = _allowed;
     var target = _target;
@@ -164,7 +267,63 @@ internal static class DragDropSession {
       target.RaiseDragDrop(new DragEventArgs(data, allowed, screen.X, screen.Y) { Effect = effect });
 
     completed?.Invoke(effect);
-    return true;
+  }
+
+  /// <summary>Asks <paramref name="source"/> how its drag goes on, <paramref name="proposed"/> being the default.</summary>
+  private static DragAction Query(Control source, int keyState, bool escapePressed, DragAction proposed) {
+    var e = new QueryContinueDragEventArgs(keyState, escapePressed, proposed);
+    source.RaiseQueryContinueDrag(e);
+    return e.Action;
+  }
+
+  /// <summary>The Windows Forms key state (<see cref="QueryContinueDragEventArgs.KeyState"/>) of buttons and modifiers.</summary>
+  internal static int KeyStateOf(MouseButtons buttons, KeyModifiers modifiers) {
+    var state = 0;
+    if ((buttons & MouseButtons.Left) != 0)
+      state |= 1;
+    if ((buttons & MouseButtons.Right) != 0)
+      state |= 2;
+    if ((modifiers & KeyModifiers.Shift) != 0)
+      state |= 4;
+    if ((modifiers & KeyModifiers.Control) != 0)
+      state |= 8;
+    if ((buttons & MouseButtons.Middle) != 0)
+      state |= 16;
+    if ((modifiers & KeyModifiers.Alt) != 0)
+      state |= 32;
+
+    return state;
+  }
+
+  /// <summary>
+  /// The source of a drag the operating system is running after a handover, or <see langword="null"/>. Its
+  /// platform calls <see cref="QueryNativeDrag"/> and <see cref="GiveNativeFeedback"/> while it runs.
+  /// </summary>
+  internal static Control? NativeSource { get; private set; }
+
+  /// <summary>Whether <see cref="NativeSource"/> listens to <see cref="Control.QueryContinueDrag"/> or <see cref="Control.GiveFeedback"/>.</summary>
+  internal static bool NativeSourceListens => NativeSource?.ListensToDragFeedback == true;
+
+  /// <summary>
+  /// The platform drag of a handover asks whether to go on (OLE's <c>IDropSource::QueryContinueDrag</c>):
+  /// <see cref="Control.QueryContinueDrag"/> on the source decides, <paramref name="proposed"/> being the
+  /// platform's default. Without a source the default stands.
+  /// </summary>
+  internal static DragAction QueryNativeDrag(int keyState, bool escapePressed, DragAction proposed)
+      => NativeSource is { } source ? Query(source, keyState, escapePressed, proposed) : proposed;
+
+  /// <summary>
+  /// The platform drag of a handover reports the effect under the pointer (OLE's <c>IDropSource::GiveFeedback</c>,
+  /// GDK's <c>action-changed</c>): <see cref="Control.GiveFeedback"/> on the source runs, and the answer is
+  /// whether the platform's own drag cursors show it.
+  /// </summary>
+  internal static bool GiveNativeFeedback(DragDropEffects effect) {
+    if (NativeSource is not { } source)
+      return true;
+
+    var e = new GiveFeedbackEventArgs(effect & DragDropEffects.All, true);
+    source.RaiseGiveFeedback(e);
+    return e.UseDefaultCursors;
   }
 
   /// <summary>
@@ -189,11 +348,18 @@ internal static class DragDropSession {
     var paths = _paths;
     var files = _files;
     var native = allowed & DragDropEffects.All;
-    void Complete(DragDropEffects effect) => completed?.Invoke(effect & native);
+    void Complete(DragDropEffects effect) {
+      if (ReferenceEquals(NativeSource, source))
+        NativeSource = null;
+
+      completed?.Invoke(effect & native);
+    }
 
     // Idle before the platform runs: a modal drag (Win32) completes inside this call, and its
     // completion handler may start the next drag.
     Reset();
+    var outerNative = NativeSource;
+    NativeSource = source;
     var started = virtualHandover is not null
         ? virtualHandover.TryBeginVirtualFileDrag(files!, native, Complete)
         : (paths ?? TryMaterialize(files!)) is { } list && handover!.TryBeginFileDrag(list, native, Complete);
@@ -203,6 +369,7 @@ internal static class DragDropSession {
       return;
     }
 
+    NativeSource = outerNative;
     Source = source;
     _data = data;
     _allowed = allowed;
@@ -394,6 +561,8 @@ internal static class DragDropSession {
     _target = null;
     _effect = DragDropEffects.None;
     _completed = null;
+    _buttons = MouseButtons.None;
+    _screen = Point.Empty;
     _handover = null;
     _paths = null;
     _virtualHandover = null;
