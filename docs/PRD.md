@@ -665,18 +665,60 @@ strategy (may differ per platform; note exceptions inline).
   - [~] `ITextBoxPeer.KeyDown` seam exists (Win32 EDIT subclass, GTK pre-connected
         `key-press-event`, headless fake) — wired for `SearchBox` and now for
         `NumericUpDown`/`DomainUpDown` (Enter commits the pending edit, Up/Down step from inside the
-        editor). Grid-editor Enter/Escape, word-wrap control and the undo API are still pending
+        editor). Grid-editor Enter/Escape and the undo API are still pending
         (`AcceptsReturn`/`AcceptsTab` are done — see §7.1).
+  - [x] WinForms `TextBoxBase`/`TextBox` gaps (#444): `Lines` (WinForms splitting: `""` is no lines,
+        a trailing break a trailing empty line), `Modified` (user edits set it, a programmatic `Text`
+        clears it), `WordWrap` (Win32 `ES_AUTOHSCROLL` rebuild, GTK `GTK_WRAP_WORD_CHAR`, Cocoa
+        container tracking), `ScrollBars` (default `None`, as in WinForms: the multiline box no longer
+        always shows a vertical bar; Win32 `WS_HSCROLL`/`WS_VSCROLL`, GTK scroll policy with
+        `EXTERNAL` for a hidden bar, Cocoa `setHasVerticalScroller:`), `HideSelection` (Win32
+        `ES_NOHIDESEL`, GTK parks the selection while unfocused; Cocoa keeps its inactive-colour
+        selection, documented), `ShortcutsEnabled` (the core swallows the editing shortcuts on every
+        backend; Win32 and GTK also keep the native context menu shut) and the changed events
+        `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `ModifiedChanged`,
+        `MultilineChanged`, `ReadOnlyChanged`, `TextAlignChanged`. The rare state lives in the
+        control's attached-value slot and two freed bools moved into the flags word, so the
+        allocation budgets hold
+  - [x] Auto-complete (#444): `AutoCompleteMode` (`Suggest`/`Append`/`SuggestAppend`),
+        `AutoCompleteSource` (`CustomSource`, `FileSystem`, `FileSystemDirectories`) and
+        `AutoCompleteCustomSource`. One core engine (`AutoCompletion`, shared-ready for
+        `ComboBox`) and an owner-drawn suggestion popup on every backend: Down/Up hover a
+        suggestion into the box, Enter takes it, Escape restores what was typed, a click commits;
+        Append fills in the rest of the first match selected, and never after a deletion.
+        Single-line only, like WinForms
 - [x] `MaskedTextBox` (core mask engine over the native TextBox: 0/9/L/?/A/a/&/C + literals +
       escapes, `PromptChar`, transactional whole-text validation with revert, `MaskCompleted`,
       `MaskedTextChanged`, raw-text extraction; whole-text transitions documented — no per-key
       caret steering yet)
+  - [x] WinForms mask options (#444): `#` and the culture placeholders `. , : / $` (laid out again
+        when `Culture` changes), case markers `> < |`, insert mode by default with `InsertKeyMode`
+        and the Insert key toggling `IsOverwriteMode` (`IsOverwriteModeChanged`), deletes shifting the
+        later characters left, `TextMaskFormat`/`CutCopyMaskFormat` (default `IncludeLiterals`, as in
+        WinForms — `Text` now leaves the prompts out; the grid editor keeps the full rendering),
+        `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError` (`IPlatformBackend.Beep`: `MessageBeep`,
+        `gdk_display_beep`, `NSBeep`), `HidePromptOnLeave`, `RejectInputOnFirstFailure` (a lenient
+        paste skips what does not fit), `ResetOnPrompt`, `ResetOnSpace`, `SkipLiterals`,
+        `MaskChanged`, and `ValidatingType` + `TypeValidationCompleted` on leaving the box: the type
+        is parsed without reflection — the common `IParsable<T>` types by a switch, any other through
+        `SetValidatingType<T>()`; `Cancel` keeps the focus
 - [~] `RichTextBox` (native: Win32 RICHEDIT50W via CHARFORMAT2/PARAFORMAT2/EM_STREAM, GTK
       GtkTextView named tags; core `RichDocument` + `RtfSerializer` RTF subset as the
       platform-neutral round-trip) — character styles, `SelectionColor`/size, paragraph
       alignment, bullets, auto-links + `LinkClicked` (`EN_LINK` via `WM_NOTIFY` routing),
       `Rtf` get/set, zoom done; `LoadFile`/`SaveFile`, `PlaceholderText`, paragraph indent
       pending (GTK: literal-text bullets and code-point offsets documented)
+  - [x] WinForms view members (#444): `ScrollBars` (`RichTextBoxScrollBars`, forced kinds via
+        `ES_DISABLENOSCROLL` / `GTK_POLICY_ALWAYS` / non-autohiding scrollers), `RightMargin` (Win32
+        `EM_SETTARGETDEVICE`, GTK right padding from the box width, Cocoa container width),
+        `ShowSelectionMargin` (`ES_SELECTIONBAR`; a left gutter on GTK and Cocoa), `BulletIndent`
+        (`PARAFORMAT2.dxOffset`; Cocoa head indent; GTK's literal bullets carry none),
+        `AutoWordSelection` (`ECO_AUTOWORDSELECTION`; no counterpart on GTK or Cocoa),
+        `EnableAutoDragDrop` (default off as in WinForms: `ES_NOOLEDRAGDROP`, GTK refuses drops, Cocoa
+        unregisters its drag types), `SelectionProtected` + `Protected` (`CFE_PROTECTED`/`EN_PROTECTED`,
+        a non-editable GTK tag, a guarded attribute on Cocoa), `SelectionChanged` (all three),
+        `HScroll`/`VScroll` and `ContentsResized` (Win32 and GTK; not raised on Cocoa yet).
+        `ImeChange` is dropped from the import: only Rich Edit 1.0 ever sent it
 
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,

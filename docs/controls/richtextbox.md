@@ -28,13 +28,20 @@ var rtf = editor.Rtf;                        // the whole document as RTF
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `AutoWordSelection` | `bool` | `false` | Whether a drag selection extends by whole words (Win32 `ECO_AUTOWORDSELECTION`; GTK and Cocoa have no counterpart and ignore it). |
+| `BulletIndent` | `int` | `0` | Extra indent of bulleted text after its bullet, in pixels. |
 | `DetectUrls` | `bool` | `true` | Whether URLs in the text are detected, rendered as links and raise `LinkClicked`. |
+| `EnableAutoDragDrop` | `bool` | `false` | Whether text can be dragged within, into and out of the box. Off by default, as in WinForms. |
+| `RightMargin` | `int` | `0` | The width lines wrap at, in pixels from the left edge; 0 wraps at the box's width. |
 | `Rtf` | `string` | — | The whole document as RTF (the NativeForms subset). Buffered before realization; afterwards both directions go straight through the native widget. |
 | `SelectionAlignment` | `ContentAlignment` | `TopLeft` | Alignment of the paragraphs the selection touches. Only the horizontal component (left/center/right) is meaningful. |
 | `SelectionBold` / `SelectionItalic` / `SelectionUnderline` / `SelectionStrikeout` | `bool` | `false` | Whether the current selection carries the style. Writing formats the selection. |
 | `SelectionBullet` | `bool` | `false` | Whether the paragraphs the selection touches are bulleted list items. |
 | `SelectionColor` | `Color` | `Color.Empty` | Text color of the current selection; `Color.Empty` restores the default. |
 | `SelectionFontSize` | `float` | `0` | Font size of the current selection, in points; 0 means the default. |
+| `SelectionProtected` | `bool` | `false` | Whether the selected text is protected: the user cannot change it, and trying raises `Protected`. Write-through like the other `Selection…` properties. |
+| `ScrollBars` | `RichTextBoxScrollBars` | `Both` | The bars shown when the content needs them; the `Forced…` kinds show them always. |
+| `ShowSelectionMargin` | `bool` | `false` | Whether a gutter on the left lets a click select a whole line (a plain gutter on GTK and Cocoa). |
 | `ZoomFactor` | `float` | `1.0` | Display scale of the text — a pure view setting, not part of the document. Buffered before realization. |
 
 ### Events
@@ -42,6 +49,10 @@ var rtf = editor.Rtf;                        // the whole document as RTF
 | Name | Description |
 |---|---|
 | `LinkClicked` | Raised when the user activates an auto-detected link; `LinkClickedEventArgs.LinkText` carries the URL as it appears in the document. |
+| `ContentsResized` | The content's extent changed; `ContentsResizedEventArgs.NewRectangle` is the size it needs. Win32 and GTK. |
+| `HScroll` / `VScroll` | The user scrolled the view horizontally / vertically. Win32 and GTK. |
+| `Protected` | The user tried to change protected text. |
+| `SelectionChanged` | The selection or caret moved. |
 
 Inherits the members of [`TextBox`](textbox.md) and the common members of [`Control`](control.md). The constructor sets `Multiline = true`; assigning `Text` discards any RTF buffered for realization — last writer wins.
 
@@ -51,6 +62,7 @@ Inherits the members of [`TextBox`](textbox.md) and the common members of [`Cont
 - **The RTF subset** (`Hawkynt.NativeForms.Text.RtfSerializer` over the platform-neutral `RichDocument` model): character styles (bold/italic/underline/strikeout), text color, font size, paragraph alignment and bullets over plain text runs. The writer emits plain standard RTF (WordPad and Word open it); the reader is a tolerant subset parser that skips unknown control words, so it also digests the richer documents a native Win32 rich edit produces. Fonts are not part of the subset — everything maps to the single default font. `RtfSerializerTests` pin the round trip, escaping and merging.
 - Setting `Rtf` on a realized control hands the string to the widget, which reports the resulting plain text back like a user edit — `Text` and `TextChanged` follow. On unrealization the peer's last RTF is captured so a re-realized box keeps its formatting instead of flattening to plain text.
 - **GTK limitations, all documented in the peer.** GTK has no native RTF, so both directions round-trip through the core serializer; bullets are a literal `"• "` paragraph prefix (GTK text views have no list model), so they are part of the reported text; paragraph alignment is a text tag over the paragraph's characters, which an empty paragraph cannot hold; URL detection re-tags `http(s)://…` and `www.…` tokens after every change. Placeholder, password masking and max length remain single-line-entry features and are no-ops here.
+- **Per-backend notes for the view members.** Win32 maps them onto the Rich Edit control: `ES_DISABLENOSCROLL` for forced bars, `EM_SETTARGETDEVICE` for `RightMargin`, `ES_SELECTIONBAR`, `ES_NOOLEDRAGDROP`, `CFE_PROTECTED` with `EN_PROTECTED`, and `EN_SELCHANGE`/`EN_HSCROLL`/`EN_VSCROLL`/`EN_REQUESTRESIZE`. GTK uses the scrolled window's policy and adjustments, right padding computed from the box width, a left gutter, a non-editable tag for protected text (the key that hit it raises `Protected`) and refuses drops from its drag handlers. Cocoa uses the scroll view's scrollers, the text container's width, a container inset, a delegate-guarded attribute for protected text and unregisters the view's drag types; it does not raise `HScroll`, `VScroll` or `ContentsResized` yet.
 - Not yet implemented (see [docs/PRD.md](../PRD.md) §7.3): `PlaceholderText` rendering (multiline), a per-selection font family (`SelectionFont`), paragraph indent, and `LoadFile`/`SaveFile`.
 
 ## Differences from System.Windows.Forms.RichTextBox
@@ -59,3 +71,4 @@ Inherits the members of [`TextBox`](textbox.md) and the common members of [`Cont
 - **`SelectionAlignment` is a `ContentAlignment`**, not WinForms' `HorizontalAlignment`; only its horizontal component is meaningful.
 - **The `Selection…` getters return the last value written**, not the state under the caret — they are write-through commands, effective only while realized (see Notes).
 - `LinkClicked` matches WinForms; there is no `SelectionIndent`/`SelectionHangingIndent`, no `Find`, no `LoadFile`/`SaveFile` yet.
+- **No `ImeChange`**: only Rich Edit 1.0 ever raised it, and the importer drops it.
