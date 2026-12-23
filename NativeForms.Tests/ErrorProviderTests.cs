@@ -169,6 +169,31 @@ internal sealed class ErrorProviderTests {
   }
 
   [Test]
+  public void Given_RightToLeft_Then_TheAlignmentIsMirrored() {
+    var field = CreateField(out _, out _);
+    using var errors = new ErrorProvider();
+    var changes = 0;
+    errors.RightToLeftChanged += (_, _) => ++changes;
+    errors.SetError(field, "Required");
+
+    errors.RightToLeft = true;
+    var mirroredDefault = IconOf(field)!.Bounds;
+    errors.SetIconAlignment(field, ErrorIconAlignment.TopLeft);
+    var mirroredLeft = IconOf(field)!.Bounds;
+    errors.RightToLeft = true;
+
+    Assert.Multiple(() => {
+      Assert.That(mirroredDefault, Is.EqualTo(new Rectangle(0, 12, 16, 16)), "MiddleRight reads as MiddleLeft");
+      Assert.That(mirroredLeft, Is.EqualTo(new Rectangle(110, 10, 16, 16)), "TopLeft reads as TopRight");
+      Assert.That(errors.GetIconAlignment(field), Is.EqualTo(ErrorIconAlignment.TopLeft), "the stored alignment stays as set");
+      Assert.That(changes, Is.EqualTo(1), "raised once per change");
+    });
+
+    errors.RightToLeft = false;
+    Assert.That(IconOf(field)!.Bounds, Is.EqualTo(new Rectangle(0, 10, 16, 16)), "back to the left");
+  }
+
+  [Test]
   public void Given_AControlNeverMarked_Then_ItHasTheDefaults() {
     using var errors = new ErrorProvider();
     var field = new TextBox();

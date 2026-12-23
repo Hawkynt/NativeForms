@@ -414,6 +414,134 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_a_tool_tip_using_the_WinForms_options_Then_the_import_carries_them_over_and_the_designer_reopens_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Entry.Designer.cs"] = """
+        namespace Store;
+        partial class Entry {
+          private System.ComponentModel.IContainer components;
+          private void InitializeComponent() {
+            this.components = new System.ComponentModel.Container();
+            this.name = new System.Windows.Forms.TextBox();
+            this.tips = new System.Windows.Forms.ToolTip(this.components);
+            this.SuspendLayout();
+            this.name.Name = "name";
+            this.tips.Active = false;
+            this.tips.AutomaticDelay = 300;
+            this.tips.BackColor = System.Drawing.Color.LightYellow;
+            this.tips.ForeColor = System.Drawing.Color.Navy;
+            this.tips.IsBalloon = true;
+            this.tips.ReshowDelay = 40;
+            this.tips.ShowAlways = true;
+            this.tips.StripAmpersands = true;
+            this.tips.Tag = "help";
+            this.tips.ToolTipIcon = System.Windows.Forms.ToolTipIcon.Warning;
+            this.tips.ToolTipTitle = "Careful";
+            this.tips.UseAnimation = false;
+            this.tips.SetToolTip(this.name, "Your &name");
+            this.Controls.Add(this.name);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TextBox name;
+          private System.Windows.Forms.ToolTip tips;
+        }
+        """,
+      ["Entry.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Entry : Form {
+          public Entry() { InitializeComponent(); }
+          public void Quiet(bool on) { if (tips.Active == on) tips.Active = !on; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var designer = result.Files["Entry.Designer.cs"];
+    var code = result.Files["Entry.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code.Split("#if WINFORMS_ORIGINAL").Skip(1).Select(k => k.Split("#endif")[0].Trim()), Is.EqualTo(new[] { "this.tips.ShowAlways = true;" }),
+        "only the dropped ShowAlways is kept for reference");
+      Assert.That(designer, Does.Contain("this.tips.Enabled = false;"));
+      Assert.That(designer, Does.Contain("ToolTipIcon = global::Hawkynt.NativeForms.ToolTipIcon.Warning"));
+      Assert.That(designer, Does.Not.Contain("ShowAlways"));
+      Assert.That(code, Does.Contain("tips.Enabled == on").And.Contain("tips.Enabled = !on"));
+      Assert.That(result.Report.Items.Any(i => i.Item.Contains("ShowAlways", StringComparison.Ordinal) && i.Outcome == MigrationOutcome.Adjusted), Is.True);
+    });
+
+    var doc = DesignDocument.Parse(designer);
+    var properties = doc.FindComponent("tips")!.Properties.Select(p => p.Name).ToList();
+    Assert.Multiple(() => {
+      Assert.That(doc.HasErrors, Is.False, designer);
+      Assert.That(properties, Is.SupersetOf(new[] { "Enabled", "AutomaticDelay", "BackColor", "ForeColor", "IsBalloon", "ReshowDelay", "StripAmpersands", "ToolTipIcon", "ToolTipTitle", "UseAnimation" }));
+    });
+  }
+
+  [Test]
+  public void Given_a_notify_icon_with_balloons_menu_and_mouse_events_Then_the_import_carries_them_over() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Tray.Designer.cs"] = """
+        namespace Store;
+        partial class Tray {
+          private System.ComponentModel.IContainer components;
+          private void InitializeComponent() {
+            this.components = new System.ComponentModel.Container();
+            this.menu = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.icon = new System.Windows.Forms.NotifyIcon(this.components);
+            this.SuspendLayout();
+            this.icon.BalloonTipIcon = System.Windows.Forms.ToolTipIcon.Warning;
+            this.icon.BalloonTipText = "Disk almost full";
+            this.icon.BalloonTipTitle = "Storage";
+            this.icon.ContextMenuStrip = this.menu;
+            this.icon.Tag = "tray";
+            this.icon.Text = "Store";
+            this.icon.Visible = true;
+            this.icon.BalloonTipClicked += new System.EventHandler(this.OpenStorage);
+            this.icon.BalloonTipClosed += new System.EventHandler(this.Forget);
+            this.icon.BalloonTipShown += new System.EventHandler(this.Forget);
+            this.icon.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Pressed);
+            this.icon.MouseMove += new System.Windows.Forms.MouseEventHandler(this.Pressed);
+            this.icon.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Pressed);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.ContextMenuStrip menu;
+          private System.Windows.Forms.NotifyIcon icon;
+        }
+        """,
+      ["Tray.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Tray : Form {
+          public Tray() { InitializeComponent(); }
+          private void OpenStorage(object sender, EventArgs e) { icon.ShowBalloonTip(1000, "Opened", "Storage settings", ToolTipIcon.Info); }
+          private void Forget(object sender, EventArgs e) { }
+          private void Pressed(object sender, MouseEventArgs e) { if (e.Button == MouseButtons.Left) icon.ShowBalloonTip(3000); }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var designer = result.Files["Tray.Designer.cs"];
+    var code = result.Files["Tray.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(designer + code, Does.Not.Contain("WINFORMS_ORIGINAL"), designer + code);
+      Assert.That(designer, Does.Contain("BalloonTipIcon = global::Hawkynt.NativeForms.ToolTipIcon.Warning"));
+      Assert.That(designer, Does.Contain("this.icon.ContextMenuStrip = this.menu;"));
+      Assert.That(designer, Does.Contain("this.icon.MouseUp += this.Pressed;").Or.Contain("this.icon.MouseUp += new"));
+      Assert.That(code, Does.Contain("icon.ShowBalloonTip(1000, \"Opened\", \"Storage settings\", global::Hawkynt.NativeForms.ToolTipIcon.Info)"));
+    });
+
+    var doc = DesignDocument.Parse(designer);
+    var tray = doc.FindComponent("icon")!;
+    Assert.Multiple(() => {
+      Assert.That(doc.HasErrors, Is.False, designer);
+      Assert.That(tray.Properties.Select(p => p.Name), Is.SupersetOf(new[] { "BalloonTipIcon", "BalloonTipText", "BalloonTipTitle", "ContextMenuStrip", "Text", "Visible" }));
+      Assert.That(tray.Events.Select(e => e.Name), Is.SupersetOf(new[] { "BalloonTipClicked", "BalloonTipClosed", "BalloonTipShown", "MouseDown", "MouseMove", "MouseUp" }));
+    });
+  }
+
+  [Test]
   public void ErrorProvider_imports_as_the_toolkit_component_instead_of_being_guarded() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Entry.Designer.cs"] = """
@@ -435,6 +563,7 @@ internal sealed class WinFormsConversionTests {
             this.errors.SetError(this.name, "Required");
             this.errors.BlinkStyle = System.Windows.Forms.ErrorBlinkStyle.NeverBlink;
             this.errors.BlinkRate = 500;
+            this.errors.RightToLeft = true;
             this.errors.ContainerControl = this;
             this.ClientSize = new System.Drawing.Size(300, 100);
             this.Controls.Add(this.name);
@@ -483,7 +612,7 @@ internal sealed class WinFormsConversionTests {
       Assert.That(doc.HasErrors, Is.False, designer);
       Assert.That(scene.Tray.Select(c => c.Name), Does.Contain("errors"), "the designer tray shows it");
       Assert.That(ToolkitCatalog.Catalog.Find(doc.FindComponent("errors")!.TypeName), Is.Not.Null);
-      Assert.That(doc.FindComponent("errors")!.Properties.Select(p => p.Name), Does.Contain("BlinkRate").And.Contain("BlinkStyle"));
+      Assert.That(doc.FindComponent("errors")!.Properties.Select(p => p.Name), Does.Contain("BlinkRate").And.Contain("BlinkStyle").And.Contain("RightToLeft"));
     });
   }
 

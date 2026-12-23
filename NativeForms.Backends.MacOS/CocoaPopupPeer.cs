@@ -380,6 +380,71 @@ internal sealed class CocoaNotifyIconPeer : INotifyIconPeer {
 
     CocoaRuntime.SendVoid(button, CocoaRuntime.sel_registerName("setTarget:"), _target);
     CocoaRuntime.SendVoid(button, CocoaRuntime.sel_registerName("setAction:"), CocoaAction.Selector);
+
+    // Act on the right button's release too, so a ContextMenuStrip can open from it.
+    CocoaRuntime.SendInteger(button, CocoaRuntime.sel_registerName("sendActionOn:"), _LeftMouseUpMask | _RightMouseUpMask);
+  }
+
+  /// <summary>NSEventMaskLeftMouseUp and NSEventMaskRightMouseUp: the releases the button acts on.</summary>
+  private const nint _LeftMouseUpMask = 1 << 2;
+  private const nint _RightMouseUpMask = 1 << 4;
+
+  /// <summary>NSEventTypeRightMouseUp.</summary>
+  private const nint _RightMouseUp = 4;
+
+  /// <summary>The notification this icon put up last, retained, or 0.</summary>
+  private nint _note;
+
+  /// <inheritdoc/>
+  public event EventHandler<MouseEventArgs>? MouseDown;
+
+  /// <inheritdoc/>
+  public event EventHandler<MouseEventArgs>? MouseUp;
+
+  /// <inheritdoc/>
+  public event EventHandler? BalloonTipShown;
+
+  /// <inheritdoc/>
+  public event EventHandler? BalloonTipClicked;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// A user notification: <c>NSUserNotificationCenter</c>, which posts without asking for permission.
+  /// It exists only for an application with a bundle identifier; a process started from a terminal has
+  /// none, and then nothing shows. The notification centre does not report a notification going away,
+  /// so <see cref="INotifyIconPeer.BalloonTipClosed"/> is not raised here.
+  /// </remarks>
+  public void ShowBalloonTip(string title, string text, ToolTipIcon icon, int timeout) {
+    var note = CocoaNotifications.Deliver(title, text, icon, this.OnBalloonShown, this.OnBalloonClicked);
+    if (note == 0)
+      return;
+
+    this.ForgetNote();
+    _note = note;
+  }
+
+  private void OnBalloonShown() => this.BalloonTipShown?.Invoke(this, EventArgs.Empty);
+
+  private void OnBalloonClicked() => this.BalloonTipClicked?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>Takes this icon's last notification off the screen and out of the routing map.</summary>
+  private void ForgetNote() {
+    if (_note == 0)
+      return;
+
+    CocoaNotifications.Remove(_note);
+    _note = 0;
+  }
+
+  /// <summary>The pointer in screen coordinates, top-left origin, as the core expects.</summary>
+  private static MouseEventArgs AtPointer(MouseButtons button) {
+    var nsEvent = CocoaRuntime.objc_getClass("NSEvent");
+    if (nsEvent == 0)
+      return new(button, 0, 0, 0);
+
+    var location = CocoaRuntime.SendPoint(nsEvent, CocoaRuntime.sel_registerName("mouseLocation"));
+    var height = CocoaNative.CGDisplayPixelsHigh(CocoaNative.CGMainDisplayID());
+    return new(button, (int)Math.Round(location.X), (int)Math.Round(height - location.Y), 0);
   }
 
   /// <inheritdoc/>
@@ -441,20 +506,31 @@ internal sealed class CocoaNotifyIconPeer : INotifyIconPeer {
       CocoaRuntime.SendVoid(_item, CocoaRuntime.sel_registerName("setVisible:"), visible);
   }
 
-  /// <summary>The button was pressed; which event that is depends on how many clicks it took.</summary>
+  /// <summary>
+  /// The button was released; which event that is depends on the button and how many clicks it took.
+  /// The status item reports only the release, so the press is raised with it.
+  /// </summary>
   private void OnPressed() {
     var app = CocoaRuntime.SendToClass("NSApplication", "sharedApplication");
     var current = app == 0 ? 0 : CocoaRuntime.SendPointer(app, CocoaRuntime.sel_registerName("currentEvent"));
-    var clicks = current == 0 ? 1 : (int)CocoaRuntime.SendInteger(current, CocoaRuntime.sel_registerName("clickCount"));
+    var right = current != 0 && CocoaRuntime.SendInteger(current, CocoaRuntime.sel_registerName("type")) == _RightMouseUp;
+    var button = right ? MouseButtons.Right : MouseButtons.Left;
+    var at = AtPointer(button);
+    this.MouseDown?.Invoke(this, at);
+    if (!right) {
+      var clicks = current == 0 ? 1 : (int)CocoaRuntime.SendInteger(current, CocoaRuntime.sel_registerName("clickCount"));
+      if (clicks >= 2)
+        DoubleClick?.Invoke(this, EventArgs.Empty);
+      else
+        Click?.Invoke(this, EventArgs.Empty);
+    }
 
-    if (clicks >= 2)
-      DoubleClick?.Invoke(this, EventArgs.Empty);
-    else
-      Click?.Invoke(this, EventArgs.Empty);
+    this.MouseUp?.Invoke(this, at);
   }
 
   /// <inheritdoc/>
   public void Dispose() {
+    this.ForgetNote();
     CocoaAction.Forget(_target);
     if (_image != 0)
       CocoaRuntime.SendVoid(_image, CocoaRuntime.sel_registerName("release"));

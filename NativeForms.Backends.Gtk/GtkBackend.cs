@@ -367,15 +367,12 @@ public sealed partial class GtkBackend : IPlatformBackend {
 
   /// <inheritdoc />
   /// <remarks>
-  /// Not implemented: <c>GtkStatusIcon</c> has been deprecated since GTK 3.14 and is absent from
-  /// many desktops, and the replacement (the StatusNotifier D-Bus protocol) is a separate
-  /// integration tracked in <c>docs/PRD.md</c> §7.7. Failing here is more honest than adding an
-  /// icon no shell will show.
+  /// The peer has no tray icon: <c>GtkStatusIcon</c> has been deprecated since GTK 3.14 and is absent from
+  /// many desktops, and the replacement (the StatusNotifier D-Bus protocol) is a separate integration
+  /// tracked in <c>docs/PRD.md</c> §7.7, so showing the icon throws rather than add one no shell will show.
+  /// Its balloon tips are desktop notifications, which need no tray (<see cref="GtkNotifyIconPeer"/>).
   /// </remarks>
-  public INotifyIconPeer CreateNotifyIcon()
-      => throw new NotSupportedException(
-          "Tray icons are not supported by the GTK backend yet: GtkStatusIcon is deprecated and the "
-          + "StatusNotifier (D-Bus) integration is tracked in docs/PRD.md §7.7.");
+  public INotifyIconPeer CreateNotifyIcon() => new GtkNotifyIconPeer();
 
   /// <inheritdoc />
   public Size GetScreenSize() {

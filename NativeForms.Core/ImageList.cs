@@ -67,6 +67,129 @@ public sealed class ImageList : IDisposable {
   /// <summary>The fixed pixel size every image in this list has.</summary>
   public Size ImageSize { get; }
 
+  /// <summary>Arbitrary caller-owned data attached to the list, exactly like Windows Forms; the toolkit
+  /// never reads it.</summary>
+  public object? Tag { get; set; }
+
+  /// <summary>
+  /// The colour that is transparent in the images: an opaque pixel of exactly this colour is realized
+  /// fully transparent, the way WinForms masks a bitmap with it. Applies to every still entry, the ones
+  /// already in the list included (designer code sets it after adding the images); the stored pixels
+  /// stay as added, so changing it again brings them back. <see cref="Color.Transparent"/> (the default)
+  /// or any colour that is not opaque keys nothing.
+  /// </summary>
+  public Color TransparentColor {
+    get => field;
+    set {
+      if (field.ToArgb() == value.ToArgb())
+        return;
+
+      field = value;
+      this.AppearanceChanged();
+    }
+  } = Color.Transparent;
+
+  /// <summary>
+  /// The colour depth entries are realized in. <see cref="ColorDepth.Depth32Bit"/> (the default, as in
+  /// WinForms) keeps every colour and the alpha channel. Lower depths reduce an entry when it is
+  /// realized, as the WinForms list stores it: alpha becomes a mask (below half is transparent, the rest
+  /// opaque), 16 bits keep five bits per channel, 8 bits snap to the six-level colour cube and 4 bits to
+  /// the 16 standard colours. The stored pixels stay as added.
+  /// </summary>
+  public ColorDepth ColorDepth {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.AppearanceChanged();
+    }
+  } = ColorDepth.Depth32Bit;
+
+  /// <summary>Drops everything realized from the old look and asks the controls to repaint.</summary>
+  private void AppearanceChanged() {
+    this.DisposeRealized();
+    for (var i = 0; i < _rescaled.Count; ++i)
+      this.DropRescaled(i);
+
+    this.RaiseFrameChanged();
+  }
+
+  /// <summary>Whether <see cref="TransparentColor"/> or <see cref="ColorDepth"/> change what is realized.</summary>
+  private bool Reduces => this.TransparentColor.A == 0xFF || this.ColorDepth != ColorDepth.Depth32Bit;
+
+  /// <summary>Realizes stored pixels through <see cref="TransparentColor"/> and <see cref="ColorDepth"/>.</summary>
+  private IImage Realize(IPlatformBackend backend, int width, int height, int[] pixels)
+      => backend.CreateImage(width, height, this.Reduces ? this.Reduce(pixels) : pixels);
+
+  /// <summary>A copy of <paramref name="pixels"/> keyed by <see cref="TransparentColor"/> and reduced to
+  /// <see cref="ColorDepth"/>; only called when <see cref="Reduces"/>, once per realized image.</summary>
+  private int[] Reduce(int[] pixels) {
+    var key = this.TransparentColor.A == 0xFF ? this.TransparentColor.ToArgb() : 0;
+    var depth = this.ColorDepth;
+    var result = new int[pixels.Length];
+    for (var i = 0; i < pixels.Length; ++i) {
+      var pixel = pixels[i];
+      if (key != 0 && pixel == key)
+        continue;
+
+      result[i] = depth == ColorDepth.Depth32Bit ? pixel : ReduceDepth(pixel, depth);
+    }
+
+    return result;
+  }
+
+  // The 16 standard colours of the Windows default palette, the 4-bit depth's colours.
+  private static readonly int[] _SixteenColours = [
+    0x000000, 0x800000, 0x008000, 0x808000, 0x000080, 0x800080, 0x008080, 0xC0C0C0,
+    0x808080, 0xFF0000, 0x00FF00, 0xFFFF00, 0x0000FF, 0xFF00FF, 0x00FFFF, 0xFFFFFF,
+  ];
+
+  /// <summary>One pixel at a depth below 32 bits: a mask for alpha, the colour reduced.</summary>
+  private static int ReduceDepth(int pixel, ColorDepth depth) {
+    if ((uint)pixel >> 24 < 0x80)
+      return 0;
+
+    var r = (pixel >> 16) & 0xFF;
+    var g = (pixel >> 8) & 0xFF;
+    var b = pixel & 0xFF;
+    switch (depth) {
+      case ColorDepth.Depth16Bit:
+        r = Five(r);
+        g = Five(g);
+        b = Five(b);
+        break;
+
+      case ColorDepth.Depth8Bit:
+        r = Six(r);
+        g = Six(g);
+        b = Six(b);
+        break;
+
+      case ColorDepth.Depth4Bit:
+        var best = 0;
+        var bestDistance = int.MaxValue;
+        foreach (var colour in _SixteenColours) {
+          var dr = ((colour >> 16) & 0xFF) - r;
+          var dg = ((colour >> 8) & 0xFF) - g;
+          var db = (colour & 0xFF) - b;
+          var distance = (dr * dr) + (dg * dg) + (db * db);
+          if (distance < bestDistance) {
+            best = colour;
+            bestDistance = distance;
+          }
+        }
+
+        return unchecked((int)0xFF000000) | best;
+    }
+
+    return unchecked((int)0xFF000000) | (r << 16) | (g << 8) | b;
+
+    static int Five(int value) => ((value >> 3) << 3) | (value >> 5);
+    static int Six(int value) => (int)Math.Round(value / 51.0, MidpointRounding.AwayFromZero) * 51;
+  }
+
   /// <summary>The number of images stored.</summary>
   public int Count => _pixels.Count;
 
@@ -441,6 +564,9 @@ public sealed class ImageList : IDisposable {
     }
 
     var source = this.PixelsFor(index, width, height);
+    if (this.Reduces)
+      source = this.Reduce(source);
+
     var tinted = new int[source.Length];
     var rgb = argb & 0x00FFFFFF;
     var alpha = color.A;
@@ -585,7 +711,7 @@ public sealed class ImageList : IDisposable {
     if (_animated[index] is { } animated)
       return animated.FrameImage(backend, animated.CurrentFrameIndex(Environment.TickCount64));
 
-    return _realized[index] ??= backend.CreateImage(this.ImageSize.Width, this.ImageSize.Height, _pixels[index]);
+    return _realized[index] ??= this.Realize(backend, this.ImageSize.Width, this.ImageSize.Height, _pixels[index]);
   }
 
   /// <summary>
@@ -624,7 +750,7 @@ public sealed class ImageList : IDisposable {
       return original;
 
     var variant = variants![best];
-    return variant.Realized ??= backend.CreateImage(variant.Width, variant.Height, variant.Pixels);
+    return variant.Realized ??= this.Realize(backend, variant.Width, variant.Height, variant.Pixels);
   }
 
   /// <summary>
@@ -655,7 +781,7 @@ public sealed class ImageList : IDisposable {
     if (copies is not null)
       foreach (var copy in copies)
         if (copy.Width == target.Width && copy.Height == target.Height)
-          return copy.Realized ??= backend.CreateImage(copy.Width, copy.Height, copy.Pixels);
+          return copy.Realized ??= this.Realize(backend, copy.Width, copy.Height, copy.Pixels);
 
     var made = new Variant(0, target.Width, target.Height, Rescale(pixels, width, height, target.Width, target.Height));
     if (copies is null)
@@ -667,7 +793,7 @@ public sealed class ImageList : IDisposable {
       _rescaled[index] = [.. copies.AsSpan(1), made];
     }
 
-    return made.Realized = backend.CreateImage(made.Width, made.Height, made.Pixels);
+    return made.Realized = this.Realize(backend, made.Width, made.Height, made.Pixels);
   }
 
   /// <summary>Drops the rescaled copies of entry <paramref name="index"/>, after its pixels changed.</summary>
@@ -776,6 +902,24 @@ public sealed class ImageList : IDisposable {
 
     this.DropTints();
   }
+}
+
+/// <summary>The colour depth an <see cref="ImageList"/> realizes its entries in, as in WinForms.</summary>
+public enum ColorDepth {
+  /// <summary>The 16 standard colours, alpha as a mask.</summary>
+  Depth4Bit = 4,
+
+  /// <summary>The six-level colour cube, alpha as a mask.</summary>
+  Depth8Bit = 8,
+
+  /// <summary>Five bits per channel, alpha as a mask.</summary>
+  Depth16Bit = 16,
+
+  /// <summary>Full colour, alpha as a mask.</summary>
+  Depth24Bit = 24,
+
+  /// <summary>Full colour with the alpha channel: the pixels as added.</summary>
+  Depth32Bit = 32,
 }
 
 /// <summary>The state an <see cref="ImageList"/> entry is drawn in, which picks a template image's colour.</summary>

@@ -41,6 +41,7 @@ public sealed class ErrorProvider : Component {
   private int _blinkRate = _DefaultBlinkRate;
   private ErrorBlinkStyle _blinkStyle = ErrorBlinkStyle.BlinkIfDifferentError;
   private IImage? _icon;
+  private bool _rightToLeft;
   private bool _disposed;
 
   /// <summary>
@@ -82,6 +83,29 @@ public sealed class ErrorProvider : Component {
         this.StopBlinking();
     }
   }
+
+  /// <summary>
+  /// Whether the provider is used in a right-to-left layout: the icon alignment is mirrored, so a
+  /// <see cref="ErrorIconAlignment.MiddleRight"/> icon sits left of the control and a left one right of
+  /// it. <see cref="GetIconAlignment"/> still returns what was set.
+  /// Defaults to <see langword="false"/>, as in WinForms.
+  /// </summary>
+  public bool RightToLeft {
+    get => _rightToLeft;
+    set {
+      if (_rightToLeft == value)
+        return;
+
+      _rightToLeft = value;
+      foreach (var (control, entry) in _entries)
+        this.Place(control, entry);
+
+      this.RightToLeftChanged?.Invoke(this, EventArgs.Empty);
+    }
+  }
+
+  /// <summary>Raised when <see cref="RightToLeft"/> changes.</summary>
+  public event EventHandler? RightToLeftChanged;
 
   /// <summary>
   /// The image shown beside a control in error, at its own size, or <see langword="null"/> — the
@@ -272,7 +296,8 @@ public sealed class ErrorProvider : Component {
 
     var size = _icon is { } image ? new Size(image.Width, image.Height) : new Size(control.LogicalToDevice(IconSize), control.LogicalToDevice(IconSize));
     var bounds = control.Bounds;
-    var x = entry.Alignment is ErrorIconAlignment.TopLeft or ErrorIconAlignment.MiddleLeft or ErrorIconAlignment.BottomLeft
+    var left = entry.Alignment is ErrorIconAlignment.TopLeft or ErrorIconAlignment.MiddleLeft or ErrorIconAlignment.BottomLeft;
+    var x = left != _rightToLeft
         ? Math.Max(0, bounds.Left - size.Width - entry.Padding)
         : bounds.Right + entry.Padding;
     var y = entry.Alignment switch {

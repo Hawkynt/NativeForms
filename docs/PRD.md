@@ -385,7 +385,7 @@ strategy (may differ per platform; note exceptions inline).
       `GTK_WINDOW_POPUP` + seat/GTK grabs; `ShowAt`/`Hide`/`Dismissed`; `Control.PointToScreen`)
       — hosts ComboBox drop-downs, menus, tooltips, calendar fly-outs; `Control.CreatePopup()` hands
       application code the same owned, light-dismiss surface (#52)
-- [x] `Component`/`IContainer` designer-free model (Timer/ToolTip/NotifyIcon/ContextMenuStrip are components; `Container` disposes in reverse order)
+- [x] `Component`/`IContainer` designer-free model (Timer/ToolTip/NotifyIcon/ContextMenuStrip are components; `Container` disposes in reverse order; every component, and `ImageList`, carries a caller `Tag`, #463)
 - [x] `Cursor`/`Cursors` + ambient `Control.Cursor` (WM_SETCURSOR / gdk named cursors; LinkLabel hand);
       `Cursor.FromBytes` builds a custom bitmap pointer from a `.cur` (hotspot honoured), an `.ani`
       (first frame) or any still image, realized natively (`gdk_cursor_new_from_pixbuf` / `CreateIconIndirect`);
@@ -981,8 +981,12 @@ strategy (may differ per platform; note exceptions inline).
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on
-      `FrameClock` and shows them at once under reduced motion (#84);
-      native-widget controls and per-item tips in lists/trees/grids pending
+      `FrameClock` and shows them at once under reduced motion (#84); the Windows Forms options (#463):
+      `ToolTipTitle` with `ToolTipIcon` (title row with a status disc), `IsBalloon` (rounded frame and stem
+      under the pointer), `BackColor`/`ForeColor` (also on the owner-draw args), `StripAmpersands`,
+      `AutomaticDelay`, `ReshowDelay`, `UseAnimation` and `Enabled` (WinForms' `Active`) done, styled tips on
+      the toolkit surface over native widgets too, all mapped by the import (`ShowAlways` dropped: tips always
+      show) (`ToolTipWinFormsTests`); native-widget controls and per-item tips in lists/trees/grids pending
 - [x] `HelpProvider` (#354) — `SetHelpString`/`SetHelpKeyword`/`SetHelpNavigator`/`SetShowHelp`
       (+ `ResetShowHelp`, `CanExtend`) and `HelpNamespace`; F1 raises `Control.HelpRequested` on the
       focused control, bubbling to the parent until a handler takes it, through the form's dialog-key
@@ -1002,7 +1006,8 @@ strategy (may differ per platform; note exceptions inline).
       `BlinkStyle`/`BlinkRate` (five blinks ending lit, WinForms phases), `SetIconAlignment`/`SetIconPadding`;
       an owner-drawn icon beside the control in its parent, outside its bounds, that follows it on move,
       resize, hide and reparent, is skipped by flow/table/anchor layout and Tab, shows the message as a
-      tip, and publishes it with the control's accessible description (`ErrorProviderTests`)
+      tip, and publishes it with the control's accessible description; `RightToLeft` mirrors the alignment
+      (#463) (`ErrorProviderTests`)
 
 ### 7.7 Media & misc
 - [x] `PictureBox` (owner) — `Image`, `SizeMode` (Normal/Stretch/Center/Zoom letterbox), `BorderStyle`
@@ -1011,6 +1016,11 @@ strategy (may differ per platform; note exceptions inline).
       fixed `ImageSize`, dispose drops native bitmaps but keeps pixels, badge overlays
       (`AddBadged`, §7.9); wired into ListBox/ListView/TreeView/TreeListView/ComboBox/TabControl
       via `ImageIndex`-style members (`ImageKey` string lookup not offered — indices only)
+  - [x] `TransparentColor` and `ColorDepth` (#463): an opaque pixel of the transparent colour realizes
+        transparent, and depths below 32 bits reduce an entry when it is realized (alpha as a mask, 5 bits
+        per channel, the six-level cube, the 16 standard colours); the stored pixels stay as added, so
+        setting either after the images were added (designer order) applies too; both mapped by the
+        import (`ImageListColorTests`)
   - [x] Per-DPI variants (#185): `AddPng(key, png, scale)` / `AddVariant` store 1x/1.25x/1.5x/2x art of one
         logical image; drawing picks the variant closest to the drawn size (unscaled on a match, the
         larger on a tie), and controls that drew at `ImageSize` draw at `ImageSize` × the display scale
@@ -1065,6 +1075,12 @@ strategy (may differ per platform; note exceptions inline).
         NavigationView, Breadcrumb, DockPanel captions and auto-hide tabs (PropertyGrid draws no images)
 - [~] `NotifyIcon` (tray) — Win32 `Shell_NotifyIconW` with message-only callback window done;
       GTK throws (GtkStatusIcon deprecated; StatusNotifier/D-Bus is the tracked follow-up)
+  - [x] Notifications (#463): `ShowBalloonTip` (both overloads) with `BalloonTipText`/`Title`/`Icon` and
+        `BalloonTipShown`/`Clicked`/`Closed` — the shell balloon (`NIF_INFO`) on Win32, a desktop
+        notification over `org.freedesktop.Notifications` (GIO D-Bus) on GTK, `NSUserNotificationCenter`
+        on Cocoa; `MouseDown`/`MouseMove`/`MouseUp` with the screen position, `ContextMenuStrip` on a
+        right release, `Icon` as an `AnimatedImage`; all mapped by the import (`NotifyIconWinFormsTests`,
+        `GtkNotificationTests`, `Win32NotifyIconDataTests`)
 - [x] `WebView` (native host, #134) — WebView2 on Win32 (hand-written COM vtables, no SDK; shipped
       loader or installed Evergreen runtime), WebKitGTK 4.1/4.0 on GTK and WKWebView on macOS, all loaded lazily; `Url`,
       `Navigate`, `GoBack`/`GoForward`/`CanGoBack`/`CanGoForward`, `Reload`, `DocumentTitle`, `Navigated`,
@@ -1971,7 +1987,7 @@ same commit. `—` = not applicable.
 | MVVM primitives + binding + `ICommand` wiring                                    | ✔     | ✔    | [mvvm.md](mvvm.md)                                                                                   |
 | Owner-draw engine (`IGraphics`/`ITheme`/canvas/shared primitives)                | ✔     | ✔    | [custom-controls.md](custom-controls.md)                                                             |
 
-`NotifyIcon` has no gallery section (a tray icon in a demo is intrusive; Win32-only today).
+`NotifyIcon` has no gallery section (a tray icon in a demo is intrusive; no tray on GTK yet).
 Colour and font dialogs are demoed indirectly through the modal `MessageBox` round-trip. The file
 dialog is no longer indirect: the `FilePicker`'s browse button opens the platform's real chooser and
 the autopilot drives it — posting the click rather than awaiting it, then dismissing with Escape,
@@ -2985,8 +3001,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       (`WinFormsTierTests`), and the designer lists, edits and round-trips the members
       (`DesignDateControlMembersTests`).
 - [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
-      `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle` and `Icon` carried over, `ContainerControl`
-      and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind
+      `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle`, `Icon`, `RightToLeft` and `Tag` carried over
+      (#463), `ContainerControl`, `Site` and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind
       validation stays live (`WinFormsConversionTests`)
 - [x] Fallback policy (#236, `WinFormsFallbacks`): placeholder `Panel` with name, bounds, docking and children
       and `[MigratedFrom]` for a control without a counterpart; components without one kept under

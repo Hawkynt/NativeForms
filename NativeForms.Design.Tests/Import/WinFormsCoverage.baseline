@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 20
-members mapped: 591
-members not mapped: 762
-members unsupported: 19
-types mapped: 25
-types partial: 36
+members dropped: 22
+members mapped: 622
+members not mapped: 730
+members unsupported: 18
+types mapped: 29
+types partial: 32
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -341,10 +341,6 @@ member DateTimePicker.RightToLeftLayout: not mapped
 member DateTimePicker.RightToLeftLayoutChanged: not mapped
 member ErrorProvider.DataMember: unsupported
 member ErrorProvider.DataSource: unsupported
-member ErrorProvider.RightToLeft: not mapped
-member ErrorProvider.RightToLeftChanged: not mapped
-member ErrorProvider.Site: not mapped
-member ErrorProvider.Tag: not mapped
 member Form.Activated: not mapped
 member Form.AutoSize: not mapped
 member Form.AutoSizeChanged: not mapped
@@ -381,11 +377,7 @@ member GroupBox.AutoSize: not mapped
 member GroupBox.AutoSizeChanged: not mapped
 member GroupBox.AutoSizeMode: not mapped
 member GroupBox.FlatStyle: not mapped
-member HelpProvider.Tag: not mapped
-member ImageList.ColorDepth: not mapped
 member ImageList.ImageStream: unsupported
-member ImageList.Tag: not mapped
-member ImageList.TransparentColor: not mapped
 member Label.AutoEllipsis: not mapped
 member Label.AutoSizeChanged: not mapped
 member Label.FlatStyle: not mapped
@@ -474,18 +466,6 @@ member MenuItem.Visible: not mapped
 member MenuStrip.MdiWindowListItem: not mapped
 member MonthCalendar.RightToLeftLayout: not mapped
 member MonthCalendar.RightToLeftLayoutChanged: not mapped
-member NotifyIcon.BalloonTipClicked: not mapped
-member NotifyIcon.BalloonTipClosed: not mapped
-member NotifyIcon.BalloonTipIcon: not mapped
-member NotifyIcon.BalloonTipShown: not mapped
-member NotifyIcon.BalloonTipText: not mapped
-member NotifyIcon.BalloonTipTitle: not mapped
-member NotifyIcon.ContextMenuStrip: not mapped
-member NotifyIcon.Icon: not mapped
-member NotifyIcon.MouseDown: not mapped
-member NotifyIcon.MouseMove: not mapped
-member NotifyIcon.MouseUp: not mapped
-member NotifyIcon.Tag: not mapped
 member NumericUpDown.Hexadecimal: not mapped
 member PageSetupDialog.AllowMargins: not mapped
 member PageSetupDialog.AllowOrientation: not mapped
@@ -604,7 +584,6 @@ member TabControl.RightToLeftLayout: not mapped
 member TabControl.RightToLeftLayoutChanged: not mapped
 member TableLayoutPanel.CellPaint: not mapped
 member TableLayoutPanel.GrowStyle: not mapped
-member Timer.Tag: not mapped
 member ToolBar.Appearance: not mapped
 member ToolBar.AutoSize: not mapped
 member ToolBar.AutoSizeChanged: not mapped
@@ -749,18 +728,6 @@ member ToolStripTextBox.ModifiedChanged: not mapped
 member ToolStripTextBox.ReadOnlyChanged: not mapped
 member ToolStripTextBox.ShortcutsEnabled: not mapped
 member ToolStripTextBox.TextBoxTextAlignChanged: not mapped
-member ToolTip.Active: unsupported
-member ToolTip.AutomaticDelay: not mapped
-member ToolTip.BackColor: not mapped
-member ToolTip.ForeColor: not mapped
-member ToolTip.IsBalloon: not mapped
-member ToolTip.ReshowDelay: not mapped
-member ToolTip.ShowAlways: not mapped
-member ToolTip.StripAmpersands: not mapped
-member ToolTip.Tag: not mapped
-member ToolTip.ToolTipIcon: not mapped
-member ToolTip.ToolTipTitle: not mapped
-member ToolTip.UseAnimation: not mapped
 member TrackBar.AutoSize: not mapped
 member TrackBar.AutoSizeChanged: not mapped
 member TrackBar.RightToLeftLayout: not mapped
@@ -809,7 +776,6 @@ type DateTimePicker: partial
 type ErrorProvider: partial
 type Form: partial
 type GroupBox: partial
-type HelpProvider: partial
 type ImageList: partial
 type Label: partial
 type LinkLabel: partial
@@ -819,7 +785,6 @@ type MdiClient: unsupported
 type MenuItem: unsupported
 type MenuStrip: partial
 type MonthCalendar: partial
-type NotifyIcon: partial
 type NumericUpDown: partial
 type PageSetupDialog: unsupported
 type Panel: partial
@@ -838,7 +803,6 @@ type StatusBarPanel: unsupported
 type TabControl: partial
 type TableLayoutPanel: partial
 type ThreadExceptionDialog: unsupported
-type Timer: partial
 type ToolBar: unsupported
 type ToolBarButton: unsupported
 type ToolStrip: partial
@@ -852,7 +816,6 @@ type ToolStripPanelRow: unsupported
 type ToolStripProgressBar: partial
 type ToolStripStatusLabel: partial
 type ToolStripTextBox: partial
-type ToolTip: partial
 type TrackBar: partial
 type TreeView: partial
 type UserControl: partial

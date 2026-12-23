@@ -37,6 +37,9 @@ public sealed class AnimatedImage : IImage {
   /// <summary>Decodes bytes of any supported format into an animated image.</summary>
   public static AnimatedImage Decode(ReadOnlySpan<byte> data) => new(ImageDecoder.Decode(data));
 
+  /// <summary>The decoded frames, for consumers that need raw pixels (a tray icon).</summary>
+  internal DecodedImage Decoded => _decoded;
+
   /// <summary>The pixel width, shared by every frame.</summary>
   public int Width => _decoded.Width;
 

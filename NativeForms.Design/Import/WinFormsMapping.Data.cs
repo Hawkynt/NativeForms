@@ -637,7 +637,7 @@ public sealed partial class WinFormsMapping {
     // Components.
     Map("Timer", Component, "Timer") with {
       Properties = [
-        ..Same("Enabled", "Interval"),
+        ..Same("Enabled", "Interval", "Tag"),
       ],
       Events = [
         ..Same("Tick"),
@@ -645,8 +645,10 @@ public sealed partial class WinFormsMapping {
     },
     Map("ToolTip", Component, "ToolTip") with {
       Properties = [
-        Unsupported("Active", WinFormsFallback.ConditionalCode, "The designer does not offer Active; set it in code."),
-        ..Same("AutoPopDelay", "InitialDelay", "OwnerDraw", "UseFading"),
+        Rename("Active", "Enabled", "The toolkit's own Active reads whether a tip is up."),
+        ..Same("AutoPopDelay", "AutomaticDelay", "BackColor", "ForeColor", "InitialDelay", "IsBalloon", "OwnerDraw", "ReshowDelay", "StripAmpersands", "Tag", "ToolTipTitle", "UseAnimation", "UseFading"),
+        Enum("ToolTipIcon"),
+        Drop("ShowAlways", "Tips always show, over an inactive form too, which is what ShowAlways = true asks for; the designer writes nothing for the default."),
       ],
       Events = [
         ..Same("Draw", "Popup"),
@@ -657,7 +659,7 @@ public sealed partial class WinFormsMapping {
     },
     Map("HelpProvider", Component, "HelpProvider") with {
       Properties = [
-        ..Same("HelpNamespace"),
+        ..Same("HelpNamespace", "Tag"),
       ],
       Methods = [
         ..Same("SetHelpKeyword", "SetHelpNavigator", "SetHelpString", "SetShowHelp"),
@@ -665,22 +667,31 @@ public sealed partial class WinFormsMapping {
     },
     Map("NotifyIcon", Component, "NotifyIcon") with {
       Properties = [
-        ..Same("Text", "Visible"),
+        ..Same("BalloonTipText", "BalloonTipTitle", "ContextMenuStrip", "Tag", "Text", "Visible"),
+        Enum("BalloonTipIcon"),
+        Convert("Icon", WinFormsConversion.Image),
       ],
       Events = [
-        ..Same("Click", "DoubleClick"),
+        ..Same("BalloonTipClicked", "BalloonTipClosed", "BalloonTipShown", "Click", "DoubleClick"),
+        SameWith("MouseDown", "The position is the pointer's on the screen; WinForms passes 0, 0."),
+        SameWith("MouseMove", "The position is the pointer's on the screen; WinForms passes 0, 0. The macOS menu bar reports no movement."),
+        SameWith("MouseUp", "The position is the pointer's on the screen; WinForms passes 0, 0."),
         Translate("MouseClick", new() { Event = "Click", Args = TrayMouse(1) }, "Raised for the primary button only; the position is 0, 0, as in WinForms."),
         Translate("MouseDoubleClick", new() { Event = "DoubleClick", Args = TrayMouse(2) }, "Raised for the primary button only; the position is 0, 0, as in WinForms."),
       ],
     },
     Map("ErrorProvider", Component, "ErrorProvider") with {
       Properties = [
-        ..Same("BlinkRate"),
+        ..Same("BlinkRate", "RightToLeft", "Tag"),
         Enum("BlinkStyle"),
         Convert("Icon", WinFormsConversion.Image),
         Drop("ContainerControl", "Each icon goes into the parent of the control it marks; there is no container to name."),
+        Drop("Site", "The design-time site the WinForms designer hosts the component in; NativeForms components are not sited, and InitializeComponent never sets it."),
         Unsupported("DataSource", WinFormsFallback.ConditionalCode, "No currency manager; set the messages from the view model's validation with SetError."),
         Unsupported("DataMember", WinFormsFallback.ConditionalCode, "No currency manager; set the messages from the view model's validation with SetError."),
+      ],
+      Events = [
+        ..Same("RightToLeftChanged"),
       ],
       Methods = [
         ..Same("SetError", "SetIconAlignment", "SetIconPadding"),
@@ -690,7 +701,8 @@ public sealed partial class WinFormsMapping {
     },
     Map("ImageList", Component, "ImageList") with {
       Properties = [
-        ..Same("ImageSize"),
+        ..Same("ImageSize", "Tag", "TransparentColor"),
+        Enum("ColorDepth"),
         Unsupported("ImageStream", WinFormsFallback.ConditionalCode, "The images are a binary-serialized stream in the .resx; add them to Images instead."),
       ],
       Methods = [
@@ -773,6 +785,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("BorderStyle", "BorderStyle", "None", "FixedSingle", "Fixed3D"),
     EnumMap("CharacterCasing", "CharacterCasing", "Normal", "Upper", "Lower"),
     EnumMap("CheckState", "CheckState", "Unchecked", "Checked", "Indeterminate"),
+    EnumMap("ColorDepth", "ColorDepth", "Depth4Bit", "Depth8Bit", "Depth16Bit", "Depth24Bit", "Depth32Bit"),
     EnumMap("ComboBoxStyle", "ComboBoxStyle", "Simple", "DropDown", "DropDownList"),
     EnumMap("System.Drawing.ContentAlignment", "Drawing.ContentAlignment", "TopLeft", "TopCenter", "TopRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "BottomLeft", "BottomCenter", "BottomRight"),
     EnumMap("DataGridViewAutoSizeRowsMode", "DataGridViewAutoSizeRowsMode", "None", "AllHeaders=", "AllCellsExceptHeaders=AllCells", "AllCells", "DisplayedHeaders=", "DisplayedCellsExceptHeaders=AllCells", "DisplayedCells=AllCells"),
@@ -816,6 +829,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("TickStyle", "TickStyle", "None", "TopLeft", "BottomRight", "Both"),
     EnumMap("ToolStripDropDownDirection", "ToolStripDropDownDirection", "AboveLeft", "AboveRight", "BelowLeft", "BelowRight", "Left", "Right", "Default"),
     EnumMap("ToolStripStatusLabelBorderSides", "ToolStripStatusLabelBorderSides", "None", "Left", "Top", "Right", "Bottom", "All"),
+    EnumMap("ToolTipIcon", "ToolTipIcon", "None", "Info", "Warning", "Error"),
     EnumMap("TreeViewDrawMode", "TreeViewDrawMode", "Normal", "OwnerDrawText", "OwnerDrawAll"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
   ];

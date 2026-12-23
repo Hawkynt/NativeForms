@@ -25,9 +25,6 @@ public abstract class CommonDialog : Component {
     _backend = backend;
   }
 
-  /// <summary>Any object the application wants to keep with the dialog; the toolkit never reads it.</summary>
-  public object? Tag { get; set; }
-
   /// <summary>
   /// Raised when the user presses the dialog's Help button — shown when the dialog's <c>ShowHelp</c>
   /// is set and the platform's dialog can carry one (see <c>docs/backends.md</c>).

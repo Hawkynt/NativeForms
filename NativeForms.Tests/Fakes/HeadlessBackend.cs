@@ -1200,6 +1200,27 @@ internal sealed class HeadlessNotifyIconPeer : INotifyIconPeer {
 
   public event EventHandler? Click;
   public event EventHandler? DoubleClick;
+  public event EventHandler<MouseEventArgs>? MouseDown;
+  public event EventHandler<MouseEventArgs>? MouseMove;
+  public event EventHandler<MouseEventArgs>? MouseUp;
+  public event EventHandler? BalloonTipShown;
+  public event EventHandler? BalloonTipClicked;
+  public event EventHandler? BalloonTipClosed;
+
+  /// <summary>Every <see cref="ShowBalloonTip"/> call, in order.</summary>
+  public List<(string Title, string Text, ToolTipIcon Icon, int Timeout)> Balloons { get; } = [];
+
+  public void ShowBalloonTip(string title, string text, ToolTipIcon icon, int timeout) => this.Balloons.Add((title, text, icon, timeout));
+
+  /// <summary>Raises a mouse event as the shell would, at a screen position.</summary>
+  public void FireMouse(string kind, MouseButtons button, int x, int y) {
+    var args = new MouseEventArgs(button, x, y, 0);
+    (kind switch { "down" => this.MouseDown, "move" => this.MouseMove, _ => this.MouseUp })?.Invoke(this, args);
+  }
+
+  /// <summary>Raises the balloon events as the shell would.</summary>
+  public void FireBalloon(string kind)
+      => (kind switch { "shown" => this.BalloonTipShown, "clicked" => this.BalloonTipClicked, _ => this.BalloonTipClosed })?.Invoke(this, EventArgs.Empty);
 
   public void SetIcon(int width, int height, ReadOnlySpan<int> argb) {
     this.IconWidth = width;

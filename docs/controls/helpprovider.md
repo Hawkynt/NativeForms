@@ -37,6 +37,7 @@ Help.ShowHelp(this, "https://example.org/manual/", "names.html");
 | `SetHelpKeyword(Control, string?)` / `GetHelpKeyword` | method | `null` | The topic F1 opens in `HelpNamespace`. A non-null keyword turns `ShowHelp` on. |
 | `SetHelpNavigator(Control, HelpNavigator)` / `GetHelpNavigator` | method | `AssociateIndex` | How the keyword is read; only `Topic` changes what opens (see below). Turns `ShowHelp` on. |
 | `SetShowHelp(Control, bool)` / `GetShowHelp` / `ResetShowHelp` | method | `false` | Whether F1 on the control shows its help. Off keeps the settings; reset forgets the explicit value. |
+| `Tag` | `object?` | `null` | Arbitrary caller data; the toolkit never reads it (every `Component` has it). |
 | `CanExtend(object?)` | method | | `true` for any `Control`. |
 | `Control.HelpRequested` | event | | Raised by F1 on the focused control; moves up the parent chain until a handler takes it. |
 | `Help.ShowPopup(Control, string, Point)` | method | | Shows a help string at a screen point, wrapped at 320 px and painted in the theme; returns whether it showed. |
