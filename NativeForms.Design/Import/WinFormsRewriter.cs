@@ -210,6 +210,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return ParseExpression("global::" + target).WithTriviaFrom(node);
     }
 
+    if (this.RuntimeMember(node, type, name) is { } runtime)
+      return runtime;
+
     if ((this.TranslateRead(node, node.Expression, name) ?? this.CompatMember(node, node.Expression, name)) is { } tier)
       return tier;
 
