@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 21
-members mapped: 722
-members not mapped: 637
+members mapped: 744
+members not mapped: 616
 members unsupported: 12
-types mapped: 34
-types partial: 27
+types mapped: 36
+types partial: 25
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -544,16 +544,6 @@ member ToolStrip.RendererChanged: not mapped
 member ToolStrip.ShowItemToolTips: not mapped
 member ToolStrip.Stretch: not mapped
 member ToolStrip.TextDirection: not mapped
-member ToolStripComboBox.AutoCompleteCustomSource: not mapped
-member ToolStripComboBox.AutoCompleteSource: not mapped
-member ToolStripComboBox.DropDownHeight: not mapped
-member ToolStripComboBox.DropDownStyleChanged: not mapped
-member ToolStripComboBox.DropDownWidth: not mapped
-member ToolStripComboBox.FlatStyle: not mapped
-member ToolStripComboBox.IntegralHeight: not mapped
-member ToolStripComboBox.MaxLength: not mapped
-member ToolStripComboBox.Sorted: not mapped
-member ToolStripComboBox.TextUpdate: not mapped
 member ToolStripContainer.BottomToolStripPanel: not mapped
 member ToolStripContainer.BottomToolStripPanelVisible: not mapped
 member ToolStripContainer.ContentPanel: not mapped
@@ -628,17 +618,6 @@ member ToolStripPanelRow.Padding: not mapped
 member ToolStripProgressBar.RightToLeftLayout: not mapped
 member ToolStripProgressBar.RightToLeftLayoutChanged: not mapped
 member ToolStripStatusLabel.LiveSetting: not mapped
-member ToolStripTextBox.AcceptsTabChanged: not mapped
-member ToolStripTextBox.AutoCompleteCustomSource: not mapped
-member ToolStripTextBox.AutoCompleteMode: not mapped
-member ToolStripTextBox.AutoCompleteSource: not mapped
-member ToolStripTextBox.BorderStyleChanged: not mapped
-member ToolStripTextBox.HideSelection: not mapped
-member ToolStripTextBox.HideSelectionChanged: not mapped
-member ToolStripTextBox.ModifiedChanged: not mapped
-member ToolStripTextBox.ReadOnlyChanged: not mapped
-member ToolStripTextBox.ShortcutsEnabled: not mapped
-member ToolStripTextBox.TextBoxTextAlignChanged: not mapped
 member TrackBar.AutoSize: not mapped
 member TrackBar.AutoSizeChanged: not mapped
 member TrackBar.RightToLeftLayout: not mapped
@@ -703,7 +682,6 @@ type ThreadExceptionDialog: unsupported
 type ToolBar: unsupported
 type ToolBarButton: unsupported
 type ToolStrip: partial
-type ToolStripComboBox: partial
 type ToolStripContainer: unsupported
 type ToolStripContentPanel: unsupported
 type ToolStripOverflow: unsupported
@@ -712,7 +690,6 @@ type ToolStripPanel: unsupported
 type ToolStripPanelRow: unsupported
 type ToolStripProgressBar: partial
 type ToolStripStatusLabel: partial
-type ToolStripTextBox: partial
 type TrackBar: partial
 type TreeView: partial
 type UserControl: partial
