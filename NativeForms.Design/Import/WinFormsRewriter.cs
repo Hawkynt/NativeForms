@@ -86,7 +86,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return "System.Action";
       if (name == "UserControl")
         return Toolkit + ".UserControl";
-      if (name is "LinkLabelLinkClickedEventArgs" or "SplitterEventArgs")
+      if (name is "LinkLabelLinkClickedEventArgs" or "SplitterEventArgs" or "DataGridViewAutoSizeModeEventArgs")
         return "System.EventArgs";
       if (name is "WebBrowserNavigatedEventArgs" or "WebBrowserDocumentCompletedEventArgs")
         return Toolkit + ".WebViewNavigatedEventArgs";
@@ -175,14 +175,6 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         this.Record(node, name, "Use the column collection count.");
         return ParseExpression($"{this.Visit(node.Expression)}.Columns.Count").WithTriviaFrom(node);
       }
-      if (source == Forms + ".DataGridView" && name is "RowHeadersVisible" or "ColumnHeadersVisible" or "ColumnHeadersHeight" or "RowHeadersWidth") {
-        var replacement = name switch {
-          "RowHeadersVisible" => "ShowRowHeaders", "ColumnHeadersVisible" => "ShowColumnHeaders",
-          "ColumnHeadersHeight" => "ColumnHeaderHeight", _ => "RowHeaderWidth",
-        };
-        this.Record(node, name, $"Renamed to {replacement}.");
-        return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName(replacement).WithTriviaFrom(node.Name));
-      }
       var map = symbol is IEventSymbol ? Mapping.FindEvent(source, name) : Mapping.FindProperty(source, name);
       if (map is { Kind: WinFormsMemberKind.Rename, Target: { } renamed }) {
         this.Record(node, name, $"Renamed to {renamed}.");
@@ -211,6 +203,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
 
   public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node) {
     var visited = (AssignmentExpressionSyntax)base.VisitAssignmentExpression(node)!;
+    if (this.CellStyleMemberAssignment(node, visited) is { } copied)
+      return copied;
     if (node.IsKind(SyntaxKind.AddAssignmentExpression)
         && node.Right is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var method] } handler
         && (model.GetTypeInfo(handler).Type?.TypeKind == TypeKind.Delegate || designer && handler.Type.ToString().EndsWith("EventHandler", StringComparison.Ordinal)))

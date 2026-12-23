@@ -38,17 +38,17 @@ only where its behaviour is clear.
 | Status | Types |
 | --- | ---: |
 | mapped | 36 |
-| partial | 25 |
+| partial | 26 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 737 |
+| native | 783 |
 | translate | 5 |
 | compat | 2 |
 | drop | 21 |
-| unsupported | 12 |
-| not mapped yet | 616 |
+| unsupported | 13 |
+| not mapped yet | 582 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -68,7 +68,8 @@ only where its behaviour is clear.
 | `DataGridTableStyle` | – | unsupported | 0/20 | 0/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
 | `DataGridTextBoxColumn` | – | unsupported | 0/2 | – |
-| `DataGridView` | `DataGridView` | partial | 10/42 | 11/117 |
+| `DataGridView` | `DataGridView` | partial | 29/42 | 26/117 |
+| `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DateTimePicker` | `DateTimePicker` | partial | 15/16 | 4/5 |
@@ -247,14 +248,17 @@ Derives from `ToolStripDropDownMenu`. NativeForms' ContextMenuStrip is a compone
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AutoSizeRowsMode` (enum), `DataSource`, `EditMode` (enum), `MultiSelect`, `ReadOnly`, `ShowCellToolTips`, `VirtualMode`
+  - mapped: `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AlternatingRowsDefaultCellStyle`, `AutoSizeRowsMode` (enum), `BackgroundColor`, `BorderStyle` (enum), `CellBorderStyle` (enum), `ColumnHeadersBorderStyle` (→ `ColumnHeaderBorderStyle`), `ColumnHeadersDefaultCellStyle` (→ `ColumnHeaderDefaultCellStyle`), `ColumnHeadersHeight` (→ `ColumnHeaderHeight`), `ColumnHeadersHeightSizeMode` (→ `ColumnHeaderHeightSizeMode`), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `DataSource`, `DefaultCellStyle`, `EditMode` (enum), `EnableHeadersVisualStyles`, `GridColor`, `MultiSelect`, `ReadOnly`, `RowHeadersBorderStyle` (→ `RowHeaderBorderStyle`), `RowHeadersDefaultCellStyle` (→ `RowHeaderDefaultCellStyle`), `RowHeadersVisible` (→ `ShowRowHeaders`), `RowHeadersWidth` (→ `RowHeaderWidth`), `RowHeadersWidthSizeMode` (→ `RowHeaderWidthSizeMode`), `RowTemplate`, `RowsDefaultCellStyle`, `ShowCellToolTips`, `VirtualMode`
   - mapped with a difference:
     - `Columns.AddRange` (→ `Columns.Add`): The columns are added one by one.
-  - not mapped yet: `AllowUserToAddRows`, `AllowUserToDeleteRows`, `AllowUserToResizeRows`, `AlternatingRowsDefaultCellStyle`, `AutoSize`, `AutoSizeColumnsMode`, `BackgroundColor`, `BorderStyle`, `CellBorderStyle`, `ClipboardCopyMode`, `ColumnHeadersBorderStyle`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersHeight`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersVisible`, `DataMember`, `DefaultCellStyle`, `EnableHeadersVisualStyles`, `GridColor`, `RowHeadersBorderStyle`, `RowHeadersDefaultCellStyle`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthSizeMode`, `RowTemplate`, `RowsDefaultCellStyle`, `ScrollBars`, `SelectionMode`, `ShowCellErrors`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`
+  - not mapped yet: `AllowUserToAddRows`, `AllowUserToDeleteRows`, `AllowUserToResizeRows`, `AutoSize`, `AutoSizeColumnsMode`, `ClipboardCopyMode`, `DataMember`, `ScrollBars`, `SelectionMode`, `ShowCellErrors`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`
 
 - Events:
-  - mapped: `CellBeginEdit`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellValidating`, `ColumnHeaderMouseClick`, `CurrentCellDirtyStateChanged`, `RowValidated`, `RowValidating`, `SelectionChanged`
-  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AlternatingRowsDefaultCellStyleChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CancelRowEdit`, `CellBorderStyleChanged`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellErrorTextNeeded`, `CellFormatting`, `CellLeave`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting`, `CellParsing`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValidated`, `CellValueChanged`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnHeaderMouseDoubleClick`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeModeChanged`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `CurrentCellChanged`, `DataBindingComplete`, `DataError`, `DataMemberChanged`, `DataSourceChanged`, `DefaultCellStyleChanged`, `DefaultValuesNeeded`, `EditModeChanged`, `EditingControlShowing`, `GridColorChanged`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerDoubleClick`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowErrorTextNeeded`, `RowHeaderCellChanged`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyleChanged`, `RowHeadersWidthChanged`, `RowHeadersWidthSizeModeChanged`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowUnshared`, `RowsAdded`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `Scroll`, `SortCompare`, `Sorted`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow`
+  - mapped: `AlternatingRowsDefaultCellStyleChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellValidating`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyleChanged` (→ `ColumnHeaderBorderStyleChanged`), `ColumnHeadersDefaultCellStyleChanged` (→ `ColumnHeaderDefaultCellStyleChanged`), `ColumnHeadersHeightChanged` (→ `ColumnHeaderHeightChanged`), `CurrentCellDirtyStateChanged`, `DefaultCellStyleChanged`, `GridColorChanged`, `RowHeadersBorderStyleChanged` (→ `RowHeaderBorderStyleChanged`), `RowHeadersDefaultCellStyleChanged` (→ `RowHeaderDefaultCellStyleChanged`), `RowHeadersWidthChanged` (→ `RowHeaderWidthChanged`), `RowValidated`, `RowValidating`, `RowsDefaultCellStyleChanged`, `SelectionChanged`
+  - mapped with a difference:
+    - `ColumnHeadersHeightSizeModeChanged` (→ `ColumnHeaderHeightSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
+    - `RowHeadersWidthSizeModeChanged` (→ `RowHeaderWidthSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
+  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CancelRowEdit`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellErrorTextNeeded`, `CellFormatting`, `CellLeave`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting`, `CellParsing`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValidated`, `CellValueChanged`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnHeaderMouseDoubleClick`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `CurrentCellChanged`, `DataBindingComplete`, `DataError`, `DataMemberChanged`, `DataSourceChanged`, `DefaultValuesNeeded`, `EditModeChanged`, `EditingControlShowing`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerDoubleClick`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowErrorTextNeeded`, `RowHeaderCellChanged`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowUnshared`, `RowsAdded`, `RowsRemoved`, `Scroll`, `SortCompare`, `Sorted`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow`
 
 - Methods:
   - mapped: `Columns.Add`
@@ -263,6 +267,15 @@ Derives from `Control`.
   - dropped:
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+
+### `DataGridViewCellStyle` → `DataGridViewCellStyle` (partial)
+
+Derives from `Object`.
+
+- Properties:
+  - mapped: `Alignment` (enum), `BackColor`, `Font` (font), `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode` (enum)
+  - unsupported:
+    - `DataSourceNullValue` (`#if WINFORMS_ORIGINAL`): Edits write back through the column's setters, which receive the edited value; map an empty entry to the data source's null there.
 
 ### `DateTimePicker` → `DateTimePicker` (partial)
 
@@ -900,6 +913,8 @@ Derives from `WebBrowserBase`. WebView hosts the platform's browser engine inste
 
 Members declared here apply to every type that derives from them.
 
+### `Object`
+
 ### `Component`
 
 ### `BindableComponent`
@@ -1124,7 +1139,13 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.ColumnHeaderStyle` | `Hawkynt.NativeForms.ColumnHeaderStyle` | – | – |
 | `System.Windows.Forms.ComboBoxStyle` | `Hawkynt.NativeForms.ComboBoxStyle` | – | – |
 | `System.Windows.Forms.DataGridViewAutoSizeRowsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeRowsMode` | `AllCellsExceptHeaders` → `AllCells`, `DisplayedCellsExceptHeaders` → `AllCells`, `DisplayedCells` → `AllCells` | `AllHeaders`, `DisplayedHeaders` |
+| `System.Windows.Forms.DataGridViewCellBorderStyle` | `Hawkynt.NativeForms.DataGridViewCellBorderStyle` | – | – |
+| `System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode` | `Hawkynt.NativeForms.DataGridViewColumnHeadersHeightSizeMode` | – | – |
+| `System.Windows.Forms.DataGridViewContentAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | – | `NotSet` |
 | `System.Windows.Forms.DataGridViewEditMode` | `Hawkynt.NativeForms.DataGridViewEditMode` | `EditOnKeystroke` → `EditOnKeystrokeOrF2`, `EditOnF2` → `EditOnKeystrokeOrF2` | – |
+| `System.Windows.Forms.DataGridViewHeaderBorderStyle` | `Hawkynt.NativeForms.DataGridViewHeaderBorderStyle` | – | – |
+| `System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode` | `Hawkynt.NativeForms.DataGridViewRowHeadersWidthSizeMode` | – | – |
+| `System.Windows.Forms.DataGridViewTriState` | `Hawkynt.NativeForms.DataGridViewTriState` | – | – |
 | `System.Windows.Forms.DateTimePickerFormat` | `Hawkynt.NativeForms.DateTimePickerFormat` | – | – |
 | `System.Windows.Forms.Day` | `System.DayOfWeek` | – | `Default` |
 | `System.Windows.Forms.DialogResult` | `Hawkynt.NativeForms.DialogResult` | `TryAgain` → `Retry` | `Continue` |

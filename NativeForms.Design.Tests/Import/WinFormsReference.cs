@@ -137,6 +137,7 @@ internal static partial class WinFormsMappingValidator {
   private static readonly HashSet<(string Source, string Target)> _compatible = [
     ("IButtonControl", "Button"),   // AcceptButton, CancelButton: NativeForms buttons are the only button controls.
     ("Object", "IEnumerable"),      // DataSource
+    ("DataGridViewRow", "DataGridViewRowTemplate"), // RowTemplate: NativeForms rows are items, so the template is no row.
   ];
 
   public static IReadOnlyList<string> Validate(WinFormsMapping mapping, DesignerCatalog catalog, WinFormsReference reference) {
@@ -172,7 +173,7 @@ internal static partial class WinFormsMappingValidator {
       return;
     }
 
-    var actualBase = source.BaseType?.ToDisplayString();
+    var actualBase = source.BaseType?.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat.WithMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.None));
     if (type.Base != (type.Source == "System.ComponentModel.Component" ? null : actualBase))
       problems.Add($"{type.Source}: the base is {actualBase}, not {type.Base ?? "(none)"}.");
 

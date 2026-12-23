@@ -5,7 +5,6 @@ CSWinFormDataGridView.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted |
 CSWinFormDataGridView.csproj | Project | Adjusted | 1
 CSWinFormDataGridView.csproj | TargetFramework | Adjusted | 1
 CSWinFormDataGridView.csproj | UseWindowsForms | Adjusted | 1
-CustomDataGridViewColumn/MainForm.Designer.cs | CS1061 | NeedsAttention | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | DataGridView.Location | Same | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | DataGridView.Name | Same | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | DataGridView.Size | Same | 1
@@ -65,7 +64,8 @@ CustomDataGridViewColumn/MaskedTextBoxColumn.cs | MaskedTextBoxColumn | NeedsAtt
 CustomDataGridViewColumn/MaskedTextBoxColumn.cs | System.Windows.Forms | Adjusted | 1
 CustomDataGridViewColumn/MaskedTextBoxEditingControl.cs | MaskedTextBoxEditingControl | NeedsAttention | 1
 CustomDataGridViewColumn/MaskedTextBoxEditingControl.cs | System.Windows.Forms | Adjusted | 1
-DataGridViewPaging/MainForm.Designer.cs | CS1061 | NeedsAttention | 13
+DataGridViewPaging/MainForm.Designer.cs | CS1061 | NeedsAttention | 12
+DataGridViewPaging/MainForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.Anchor | Convert | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.Location | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.Name | Same | 1
@@ -167,7 +167,7 @@ DataGridViewPaging/MainForm.resx | toolStripButtonFirst.Image | Adjusted | 1
 DataGridViewPaging/MainForm.resx | toolStripButtonLast.Image | Adjusted | 1
 DataGridViewPaging/MainForm.resx | toolStripButtonNext.Image | Adjusted | 1
 DataGridViewPaging/MainForm.resx | toolStripButtonPrev.Image | Adjusted | 1
-EditingControlHosting/MainForm.Designer.cs | CS1061 | NeedsAttention | 1
+EditingControlHosting/MainForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 EditingControlHosting/MainForm.Designer.cs | DataGridView.Location | Same | 1
 EditingControlHosting/MainForm.Designer.cs | DataGridView.Name | Same | 1
 EditingControlHosting/MainForm.Designer.cs | DataGridView.Size | Same | 1
@@ -215,7 +215,7 @@ EditingControlHosting/MainForm.cs | DataGridViewTextBoxColumn | Adjusted | 1
 EditingControlHosting/MainForm.cs | Rows.Add | Adjusted | 1
 EditingControlHosting/MainForm.cs | System.Windows.Forms | Adjusted | 1
 EditingControlHosting/MainForm.cs | dataGridView1_EditingControlShowing | NeedsAttention | 1
-JustInTimeDataLoading/MainForm.Designer.cs | CS1061 | NeedsAttention | 1
+JustInTimeDataLoading/MainForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 JustInTimeDataLoading/MainForm.Designer.cs | DataGridView.Location | Same | 1
 JustInTimeDataLoading/MainForm.Designer.cs | DataGridView.Name | Same | 1
 JustInTimeDataLoading/MainForm.Designer.cs | DataGridView.Size | Same | 1
@@ -263,7 +263,7 @@ JustInTimeDataLoading/MainForm.cs | CS1061 | NeedsAttention | 2
 JustInTimeDataLoading/MainForm.cs | Columns.Add | Adjusted | 1
 JustInTimeDataLoading/MainForm.cs | System.Windows.Forms | Adjusted | 1
 JustInTimeDataLoading/MainForm.cs | dataGridView1_CellValueNeeded | NeedsAttention | 1
-MultipleLayeredColumnHeader/MainForm.Designer.cs | CS1061 | NeedsAttention | 1
+MultipleLayeredColumnHeader/MainForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | DataGridView.Location | Same | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | DataGridView.Name | Same | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | DataGridView.Size | Same | 1
@@ -306,13 +306,17 @@ MultipleLayeredColumnHeader/MainForm.Designer.cs | this.label1.Size | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.label1.TabIndex | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.label1.Text | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.cs | CS0103 | NeedsAttention | 1
-MultipleLayeredColumnHeader/MainForm.cs | CS1061 | NeedsAttention | 3
+MultipleLayeredColumnHeader/MainForm.cs | CS1061 | NeedsAttention | 1
 MultipleLayeredColumnHeader/MainForm.cs | ColumnCount | Adjusted | 1
+MultipleLayeredColumnHeader/MainForm.cs | ColumnHeadersDefaultCellStyle | Adjusted | 1
 MultipleLayeredColumnHeader/MainForm.cs | ColumnHeadersHeight | Adjusted | 2
+MultipleLayeredColumnHeader/MainForm.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 MultipleLayeredColumnHeader/MainForm.cs | Columns.Add | Adjusted | 6
+MultipleLayeredColumnHeader/MainForm.cs | DataGridViewContentAlignment.BottomCenter | Adjusted | 1
 MultipleLayeredColumnHeader/MainForm.cs | System.Windows.Forms | Adjusted | 1
 MultipleLayeredColumnHeader/MainForm.cs | dataGridView1_CellPainting | NeedsAttention | 1
 MultipleLayeredColumnHeader/MainForm.cs | dataGridView1_Paint | NeedsAttention | 1
+MultipleLayeredColumnHeader/MainForm.cs | this.dataGridView1.ColumnHeadersDefaultCellStyle.Alignment | Adjusted | 1
 Program.cs | Application.Run | Adjusted | 1
 Program.cs | EnableVisualStyles | Adjusted | 1
 Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1

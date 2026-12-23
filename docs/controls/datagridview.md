@@ -58,7 +58,18 @@ Inherits the common members of [`Control`](control.md).
 | `SetColumnFilter(DataGridViewColumn, IReadOnlyCollection<string>?)` | method | Applies a column's accepted display values (`null` clears the filter) and re-lays out. |
 | `AlternatingRowColor` | `Color` | theme-derived | Background tint of alternating rows. Unset, the theme's field background moved 4% toward its text colour (`#F6F6F6` on the default light theme, a lifted dark on a dark one); the plain field background in high contrast, so rows are not striped. An explicit colour wins; `ResetAlternatingRowColor()` or `Color.Empty` returns to the theme. |
 | `AlternatingRows` | `bool` | `false` | Whether every other data row (in display order) is tinted with `AlternatingRowColor`. |
-| `ColumnHeaderHeight` | `int` | `RetrieveVirtualRow` | `event EventHandler<RetrieveVirtualRowEventArgs>` | — | Fetches the row item at an index while `VirtualMode` is on. Called once per visible row per paint. |
+| `AlternatingRowsDefaultCellStyle` | `DataGridViewCellStyle` | empty | The style of the odd rows in display order (see *Cell styles*). Its `BackColor` stripes those rows whether or not `AlternatingRows` is on. |
+| `BackgroundColor` | `Color` | `Empty` | The area below the last row and right of the last column; `Empty` uses the theme's field background. |
+| `BorderStyle` | `BorderStyle` | `FixedSingle` | The frame around the grid: `None`, `FixedSingle` (a grid-coloured line) or `Fixed3D` (sunken). |
+| `CellBorderStyle` | `DataGridViewCellBorderStyle` | `Single` | Which cell edges are drawn and how: `Single`, `Raised`, `Sunken`, their `…Vertical`/`…Horizontal` variants, or `None`. |
+| `ColumnHeaderBorderStyle` / `RowHeaderBorderStyle` | `DataGridViewHeaderBorderStyle` | `Raised` | The edges of the header cells while `EnableHeadersVisualStyles` is off: `Single`, `Raised`, `Sunken` or `None`. |
+| `ColumnHeaderDefaultCellStyle` / `RowHeaderDefaultCellStyle` | `DataGridViewCellStyle` | empty | The style of the header cells. Font, alignment, padding and wrap mode always apply; colours only while `EnableHeadersVisualStyles` is off. Unset members fall back to `DefaultCellStyle`. |
+| `DefaultCellStyle` | `DataGridViewCellStyle` | empty | The bottom of the style chain: what a cell shows when no row, column or cell level sets a member. |
+| `EnableHeadersVisualStyles` | `bool` | `true` | Whether the headers paint as the platform's native header parts. Off, they paint flat in the header styles' colours with `…HeaderBorderStyle` edges. |
+| `GridColor` | `Color` | `Empty` | The colour of the grid lines and the single border; `Empty` uses the theme's grid-line colour. |
+| `ColumnHeaderHeight` | `int` | `22` | Pixel height of the column-header row; under `ColumnHeaderHeightSizeMode.AutoSize` it reads the height the header text needs. Raises `ColumnHeaderHeightChanged`. |
+| `ColumnHeaderHeightSizeMode` | `DataGridViewColumnHeadersHeightSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the header's bottom edge, `DisableResizing` does not, `AutoSize` fits the tallest (wrapped) header text. |
+| `RetrieveVirtualRow` | `event EventHandler<RetrieveVirtualRowEventArgs>` | — | Fetches the row item at an index while `VirtualMode` is on. Called once per visible row per paint. |
 | `Columns` | `IList<DataGridViewColumn>` | empty | The columns shown. Mutate, then call `Invalidate()` to repaint. |
 | `CurrentColumnIndex` | `int` | `0` | The column keyboard activation (Space/Enter) and F2 target; follows the last clicked cell. |
 | `DataSource` | `IEnumerable?` | `null` | Clears `Items` and copies the sequence in (one-way snapshot, not a live view); reads back the sequence last assigned. |
@@ -75,8 +86,11 @@ Inherits the common members of [`Control`](control.md).
 | `OverlaySize` | `int` | `0` | Edge of one overlay badge; `0` uses half the host icon. |
 | `ReadOnly` | `bool` | `false` | Whether every cell in the grid refuses edits and check toggling (see `IsCellReadOnly`). |
 | `RowBackColorSelector` | `Func<object?, Color?>?` | `null` | Per-row background color; `null` result keeps the default. |
-| `RowHeaderWidth` | `int` | `24` | Pixel width of the row-header column. |
-| `RowHeight` | Pixel height of the column-header row. |
+| `RowsDefaultCellStyle` | `DataGridViewCellStyle` | empty | The style of every row, below the alternating style on odd rows and above the column's. |
+| `RowStyleSelector` | `Func<object?, DataGridViewCellStyle>?` | `null` | A row's own style, over the row item: the row level of the chain, above every default. |
+| `RowTemplate` | `DataGridViewRowTemplate` | — | `Height` is `RowHeight`; `DefaultCellStyle` is a row-level style for every row, below `RowStyleSelector`. |
+| `RowHeaderWidth` | `int` | `24` | Pixel width of the row-header column; under the `AutoSize…` modes the width the marker needs. Raises `RowHeaderWidthChanged`. |
+| `RowHeaderWidthSizeMode` | `DataGridViewRowHeadersWidthSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the row headers' right edge, `DisableResizing` does not; the `AutoSize…` modes size the column to the marker (row headers carry no text). |
 | `RowHeight` | `int` | theme row height | Pixel height of a data row. |
 | `RowHeightSelector` | `Func<object?, int?>?` | `null` | Explicit pixel height for a row. A null result allows automatic sizing. |
 | `AutoSizeRowsMode` | `DataGridViewAutoSizeRowsMode` | `None` | `AllCells` grows each row from `RowHeight` to fit the tallest wrapped plain text cell. The grid measures rows on demand, using the current font and column width. Virtual scroll ranges still use estimated heights. |
@@ -87,7 +101,7 @@ Inherits the common members of [`Control`](control.md).
 | `SelectedRowIndex` | `int` | `-1` | The selected row's `Items` index (`-1` for none) — the current row while `MultiSelect` holds a wider set. Stable under sorting; assigning collapses a multi-selection to the one row. |
 | `ShowCellToolTips` | `bool` | `true` | Whether resting the pointer on a cell whose column has a `TooltipSelector` pops that text up near the cursor. |
 | `ShowColumnHeaders` | `bool` | `true` | Whether the header row is painted. |
-| `ShowGridLines` | `bool` | `true` | Whether horizontal and vertical grid lines are painted. |
+| `ShowGridLines` | `bool` | `true` | Whether grid lines are painted: `false` is `CellBorderStyle.None`, `true` restores `Single`. |
 | `ShowRowHeaders` | `bool` | `false` | Whether a header column is painted at the left edge, with a marker triangle on the selected row. |
 | `SortedColumn` | `DataGridViewColumn?` (get) | `null` | The column the grid is currently sorted by. |
 | `SortOrder` | `SortOrder` (get) | `None` | The active sort direction; `None` shows `Items` order. |
@@ -110,6 +124,10 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `CellItemCheck` | Raised before an item's tick flips inside a `CheckedListBox` cell's popup — the grid-side sibling of `CheckedListBox.ItemCheck`, with the same veto shape (reset `NewValue` to `CurrentValue`). `Index` indexes the popup's item list; the cell is the one `SelectedRowIndex`/`CurrentColumnIndex` report while the popup is open. |
 | `CellValidating` | Raised before an edit commits, carrying `ProposedValue` (typed by the column's kind: `string`, `decimal`, the chosen item, `DateTime`, or — for the set-valued kinds — the whole `IReadOnlyList<object?>` of picked items); set `Cancel` to veto the write and keep the cell in edit mode. |
 | `CellValidating` | Raised before an edit commits, carrying `ProposedValue` (typed by the column's kind: `string`, `decimal`, `TimeSpan`, the chosen item, or `DateTime`); set `Cancel` to veto the write and keep the cell in edit mode. |
+| `DefaultCellStyleChanged`, `AlternatingRowsDefaultCellStyleChanged`, `RowsDefaultCellStyleChanged`, `ColumnHeaderDefaultCellStyleChanged`, `RowHeaderDefaultCellStyleChanged` | Raised after the matching style property took a different value. |
+| `BackgroundColorChanged`, `GridColorChanged`, `BorderStyleChanged`, `CellBorderStyleChanged`, `ColumnHeaderBorderStyleChanged`, `RowHeaderBorderStyleChanged` | Raised after the matching appearance property took a different value. |
+| `ColumnHeaderHeightChanged`, `RowHeaderWidthChanged` | Raised after the header height or row-header width changed, by code or by the user dragging the header edge. |
+| `ColumnHeaderHeightSizeModeChanged`, `RowHeaderWidthSizeModeChanged` | Raised after the size mode changed. |
 | `CurrentCellDirtyStateChanged` | Raised when `IsCurrentCellDirty` flips — on the first editor change after the edit begins, and again when the edit ends. |
 | `PasteCompleted` | Raised after `Paste` processed clipboard text — every attempted cell already ran its own `CellValidating`. |
 | `RowValidated` | Raised after the current row was left without a `RowValidating` veto. |
@@ -142,7 +160,8 @@ Core members:
 |---|---|---|---|
 | `Alignment` | `ContentAlignment` | `MiddleLeft` | Alignment of header and cell content. |
 | `AutoSizeMode` | `DataGridViewAutoSizeColumnMode` | `None` | `AllCells` fits the widest cell text in the visible row window, remeasured each paint; `Fill` shares the leftover viewport width with the other fill columns by `FillWeight`, floored at `MinimumWidth`. |
-| `CellStyleSelector` | `Func<object?, DataGridViewCellStyle>?` | `null` | Per-cell style overrides — a value type with optional `ForeColor`, `BackColor` and `Alignment`; unset members keep the column/theme default. |
+| `CellStyleSelector` | `Func<object?, DataGridViewCellStyle>?` | `null` | A cell's own style, over the row item: the top of the chain (see *Cell styles*). Its colours also win over the selection colours, as before styles inherited. |
+| `DefaultCellStyle` | `DataGridViewCellStyle` | empty | The column level of the chain: `Format`, `NullValue`, `Alignment`, colours, font, padding and wrap mode for every cell of the column. |
 | `DisplayIndex` | `int` | `-1` | The column's position in the display order (negative = its `Columns` position). Drag-reorder rewrites it on every column; `Columns` itself is never reordered. |
 | `DisplayTextSelector` | `Func<object?, string?>?` | `null` | Overrides the displayed cell text wholesale; `null` result falls back to `FormatSelector`/`ValueSelector`. |
 | `FillWeight` | `float` | `100` | The column's share of the leftover viewport width under `AutoSizeMode.Fill`, relative to the other fill columns' weights. |
@@ -459,6 +478,41 @@ anything outside [`MinTime`, `MaxTime`]) — read-only cells, display-only colum
 text are skipped, their position still consumed, and every write runs `CellValidating` first (a veto skips
 that one cell). `PasteCompleted` closes the operation. Ctrl+V feeds it from the system clipboard.
 
+### Cell styles
+
+`DataGridViewCellStyle` is a value type; every member left at its default inherits. A cell resolves
+each member separately, WinForms order: the cell's own style (`CellStyleSelector`), the row's
+(`RowStyleSelector`, a `RowBackColorSelector` colour, `RowTemplate.DefaultCellStyle`),
+`AlternatingRowsDefaultCellStyle` on odd display rows, `RowsDefaultCellStyle`, the column's
+`DefaultCellStyle`, the grid's `DefaultCellStyle`, and finally the theme. Resolving copies structs
+only, so a styled grid repaints without allocating.
+
+| Member | Inherits when | Effect |
+|---|---|---|
+| `ForeColor` / `BackColor` | `Color.Empty` | Text and fill of an unselected cell. |
+| `SelectionForeColor` / `SelectionBackColor` | `Color.Empty` | Text and fill of a selected cell. |
+| `Font` | `null` | The font of the cell text; row heights follow it under `AutoSizeRowsMode.AllCells`. |
+| `Alignment` | `null` | Content alignment, over the column's `Alignment`. |
+| `WrapMode` | `NotSet` | `True` wraps text like `WrapText`, `False` keeps one line. |
+| `Padding` | `Padding.Empty` | Insets the content inside the cell. |
+| `Format` / `FormatProvider` | `""` / `null` | Composite format of an `IFormattable` value (`"N2"` shows 3.14159 as `3.14`), in the provider's culture. `FormatSelector` still wins. |
+| `NullValue` | unset | Shown for a `null` or `DBNull` value. |
+| `Tag` | `null` | Your own data. |
+
+A style held by a property is a copy: change one member with
+`grid.DefaultCellStyle = grid.DefaultCellStyle with { BackColor = Color.Beige };`.
+`InheritFrom(fallback)` merges two styles the way the chain does.
+
+```csharp
+grid.AlternatingRowsDefaultCellStyle = new() { BackColor = Color.LightGray }; // rows 1, 3, 5, …
+price.DefaultCellStyle = new() { Format = "N2", Alignment = ContentAlignment.MiddleRight, NullValue = "–" };
+grid.EnableHeadersVisualStyles = false;
+grid.ColumnHeaderDefaultCellStyle = new() { BackColor = Color.Navy, ForeColor = Color.White };
+```
+
+The `…Changed` event of each style and appearance property fires once per real change, never for an
+equal value.
+
 ### Theming
 
 Header band and row headers in the theme's header colors, data rows over field background with
@@ -475,7 +529,12 @@ data model is deliberately different, in service of trim-safety and constant mem
 
 - **No `Rows` collection, no cell objects.** Rows are your own objects in `Items`
   (`ObservableList<object?>`); every cell reads and writes through the column's selector/setter
-  lambdas. There are no `DataGridViewRow`/`DataGridViewCell` instances to index, style or tag.
+  lambdas. There are no `DataGridViewRow`/`DataGridViewCell` instances to index, style or tag: a
+  row's style comes from `RowStyleSelector`, a cell's from `CellStyleSelector`, and `RowTemplate` is
+  a `DataGridViewRowTemplate` holding the height and a style for every row.
+- **Styles are values.** `DataGridViewCellStyle` is a struct, so `grid.DefaultCellStyle.BackColor = c`
+  does not compile; assign a copy (`with { … }`). The importer rewrites the WinForms form. Colours use
+  `Color.Empty` for "inherit", and `DataSourceNullValue` does not exist (no data-source write-back).
 - **No `CurrentCell` object.** The current position is the pair `SelectedRowIndex` (model index
   into `Items`) + `CurrentColumnIndex` (model index into `Columns`).
 - **The edit pipeline is `CellValidating` → column setter → `CellEndEdit`.** There is no
@@ -500,4 +559,6 @@ data model is deliberately different, in service of trim-safety and constant mem
   headers carry no filter).
 - **Naming**: `GetCellBounds` (WinForms: `GetCellDisplayRectangle`), `TopRow` (WinForms:
   `FirstDisplayedScrollingRowIndex`), `ShowColumnHeaders`/`ShowRowHeaders` (WinForms:
-  `ColumnHeadersVisible`/`RowHeadersVisible`); all cell events carry model indices.
+  `ColumnHeadersVisible`/`RowHeadersVisible`), and the singular `ColumnHeader…`/`RowHeader…` for
+  WinForms' `ColumnHeaders…`/`RowHeaders…` members (`ColumnHeaderDefaultCellStyle`,
+  `ColumnHeaderHeight`, `RowHeaderWidthSizeMode`, …); all cell events carry model indices.

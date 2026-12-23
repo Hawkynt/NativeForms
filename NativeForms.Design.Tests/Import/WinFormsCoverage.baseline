@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 21
-members mapped: 744
-members not mapped: 616
-members unsupported: 12
+members mapped: 790
+members not mapped: 582
+members unsupported: 13
 types mapped: 36
-types partial: 25
+types partial: 26
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -177,20 +177,12 @@ member DataGridView.AllowUserToOrderColumnsChanged: not mapped
 member DataGridView.AllowUserToResizeColumnsChanged: not mapped
 member DataGridView.AllowUserToResizeRows: not mapped
 member DataGridView.AllowUserToResizeRowsChanged: not mapped
-member DataGridView.AlternatingRowsDefaultCellStyle: not mapped
-member DataGridView.AlternatingRowsDefaultCellStyleChanged: not mapped
 member DataGridView.AutoSize: not mapped
 member DataGridView.AutoSizeColumnModeChanged: not mapped
 member DataGridView.AutoSizeColumnsMode: not mapped
 member DataGridView.AutoSizeColumnsModeChanged: not mapped
 member DataGridView.AutoSizeRowsModeChanged: not mapped
-member DataGridView.BackgroundColor: not mapped
-member DataGridView.BackgroundColorChanged: not mapped
-member DataGridView.BorderStyle: not mapped
-member DataGridView.BorderStyleChanged: not mapped
 member DataGridView.CancelRowEdit: not mapped
-member DataGridView.CellBorderStyle: not mapped
-member DataGridView.CellBorderStyleChanged: not mapped
 member DataGridView.CellContentDoubleClick: not mapped
 member DataGridView.CellContextMenuStripChanged: not mapped
 member DataGridView.CellContextMenuStripNeeded: not mapped
@@ -227,15 +219,6 @@ member DataGridView.ColumnDividerDoubleClick: not mapped
 member DataGridView.ColumnDividerWidthChanged: not mapped
 member DataGridView.ColumnHeaderCellChanged: not mapped
 member DataGridView.ColumnHeaderMouseDoubleClick: not mapped
-member DataGridView.ColumnHeadersBorderStyle: not mapped
-member DataGridView.ColumnHeadersBorderStyleChanged: not mapped
-member DataGridView.ColumnHeadersDefaultCellStyle: not mapped
-member DataGridView.ColumnHeadersDefaultCellStyleChanged: not mapped
-member DataGridView.ColumnHeadersHeight: not mapped
-member DataGridView.ColumnHeadersHeightChanged: not mapped
-member DataGridView.ColumnHeadersHeightSizeMode: not mapped
-member DataGridView.ColumnHeadersHeightSizeModeChanged: not mapped
-member DataGridView.ColumnHeadersVisible: not mapped
 member DataGridView.ColumnMinimumWidthChanged: not mapped
 member DataGridView.ColumnNameChanged: not mapped
 member DataGridView.ColumnRemoved: not mapped
@@ -249,14 +232,9 @@ member DataGridView.DataError: not mapped
 member DataGridView.DataMember: not mapped
 member DataGridView.DataMemberChanged: not mapped
 member DataGridView.DataSourceChanged: not mapped
-member DataGridView.DefaultCellStyle: not mapped
-member DataGridView.DefaultCellStyleChanged: not mapped
 member DataGridView.DefaultValuesNeeded: not mapped
 member DataGridView.EditModeChanged: not mapped
 member DataGridView.EditingControlShowing: not mapped
-member DataGridView.EnableHeadersVisualStyles: not mapped
-member DataGridView.GridColor: not mapped
-member DataGridView.GridColorChanged: not mapped
 member DataGridView.MultiSelectChanged: not mapped
 member DataGridView.NewRowNeeded: not mapped
 member DataGridView.ReadOnlyChanged: not mapped
@@ -272,15 +250,6 @@ member DataGridView.RowErrorTextNeeded: not mapped
 member DataGridView.RowHeaderCellChanged: not mapped
 member DataGridView.RowHeaderMouseClick: not mapped
 member DataGridView.RowHeaderMouseDoubleClick: not mapped
-member DataGridView.RowHeadersBorderStyle: not mapped
-member DataGridView.RowHeadersBorderStyleChanged: not mapped
-member DataGridView.RowHeadersDefaultCellStyle: not mapped
-member DataGridView.RowHeadersDefaultCellStyleChanged: not mapped
-member DataGridView.RowHeadersVisible: not mapped
-member DataGridView.RowHeadersWidth: not mapped
-member DataGridView.RowHeadersWidthChanged: not mapped
-member DataGridView.RowHeadersWidthSizeMode: not mapped
-member DataGridView.RowHeadersWidthSizeModeChanged: not mapped
 member DataGridView.RowHeightChanged: not mapped
 member DataGridView.RowHeightInfoNeeded: not mapped
 member DataGridView.RowHeightInfoPushed: not mapped
@@ -289,11 +258,8 @@ member DataGridView.RowMinimumHeightChanged: not mapped
 member DataGridView.RowPostPaint: not mapped
 member DataGridView.RowPrePaint: not mapped
 member DataGridView.RowStateChanged: not mapped
-member DataGridView.RowTemplate: not mapped
 member DataGridView.RowUnshared: not mapped
 member DataGridView.RowsAdded: not mapped
-member DataGridView.RowsDefaultCellStyle: not mapped
-member DataGridView.RowsDefaultCellStyleChanged: not mapped
 member DataGridView.RowsRemoved: not mapped
 member DataGridView.Scroll: not mapped
 member DataGridView.ScrollBars: not mapped
@@ -307,6 +273,7 @@ member DataGridView.StandardTab: not mapped
 member DataGridView.UserAddedRow: not mapped
 member DataGridView.UserDeletedRow: not mapped
 member DataGridView.UserDeletingRow: not mapped
+member DataGridViewCellStyle.DataSourceNullValue: unsupported
 member DataGridViewComboBoxEditingControl.EditingControlDataGridView: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlFormattedValue: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlRowIndex: not mapped
@@ -648,6 +615,7 @@ type DataGridTableStyle: unsupported
 type DataGridTextBox: unsupported
 type DataGridTextBoxColumn: unsupported
 type DataGridView: partial
+type DataGridViewCellStyle: partial
 type DataGridViewComboBoxEditingControl: unsupported
 type DataGridViewTextBoxEditingControl: unsupported
 type DateTimePicker: partial
