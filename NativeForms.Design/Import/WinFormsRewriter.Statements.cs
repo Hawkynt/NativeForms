@@ -57,8 +57,11 @@ internal sealed partial class WinFormsRewriter {
             leading = leading.AddRange(parsed.GetLeadingTrivia()).Add(indent);
           rewritten.Add(parsed.WithLeadingTrivia(leading).WithTrailingTrivia(statement.GetTrailingTrivia()));
         }
-      } else
+      } else {
         rewritten = this.Statements(statement).ToList();
+        if (_initializing && rewritten.Count != 0)
+          rewritten.AddRange(this.ChartingDefaults(statement));
+      }
       if (_initializing && statement is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax {
             Left: MemberAccessExpressionSyntax { Expression: var label, Name.Identifier.ValueText: "Click" },
           } subscription } && subscription.IsKind(SyntaxKind.AddAssignmentExpression)

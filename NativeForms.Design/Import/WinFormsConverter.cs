@@ -12,6 +12,9 @@ public sealed record WinFormsConversionResult(IReadOnlyDictionary<string, string
 
   /// <summary>The third-party suites whose mapped types the converted files use (#473), so the project swaps their packages.</summary>
   public IReadOnlyList<WinFormsSuite> UsesSuites { get; init; } = [];
+
+  /// <summary>Whether a converted file uses a DataVisualization chart, so the project needs a reference to <see cref="WinFormsMapping.ChartingPackage"/>.</summary>
+  public bool UsesCharting { get; init; }
 }
 
 /// <summary>Converts C# source in memory. Uses reference assemblies as metadata without running project code.</summary>
@@ -92,6 +95,7 @@ public static class WinFormsConverter {
     var described = WinFormsRewriter.DescribedTypes(original, trees, report);
     var lists = WinFormsRewriter.ListBindings(original, trees, report);
     var suites = new List<WinFormsSuite>();
+    var usesCharting = false;
     foreach (var tree in trees) {
       cancellationToken.ThrowIfCancellationRequested();
       var rewriter = new WinFormsRewriter(original.GetSemanticModel(tree), report, formSet.Contains(tree.FilePath), controls.Contains(tree.FilePath), mapping) {
@@ -104,6 +108,7 @@ public static class WinFormsConverter {
       foreach (var suite in rewriter.UsedSuites)
         if (!suites.Contains(suite))
           suites.Add(suite);
+      usesCharting |= rewriter.UsesCharting;
       var before = files[tree.FilePath];
       if (rewritten != before)
         files[tree.FilePath] = rewritten.ReplaceLineEndings(before.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
@@ -112,7 +117,7 @@ public static class WinFormsConverter {
     var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
       .Select(s => s.Key).ToHashSet(ProjectImporter.Paths);
     ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted);
-    return new(files, forms, report) { UsesCompat = usesCompat, UsesSuites = suites };
+    return new(files, forms, report) { UsesCompat = usesCompat, UsesSuites = suites, UsesCharting = usesCharting };
   }
 
   private static IEnumerable<MetadataReference> SourceReferences(string? directory, MigrationReport report) {
@@ -172,6 +177,7 @@ internal sealed partial class ProjectConversion {
         this.Remove(package, "MetroForm replaced by NativeForms Form.");
     forms.AddRange(result.Forms);
     _usesCompat |= result.UsesCompat;
+    _usesCharting |= result.UsesCharting;
     foreach (var (file, converted) in result.Files) {
       var text = converted;
       if (_formResources.TryGetValue(file, out var resources) && resources.Localizable) {

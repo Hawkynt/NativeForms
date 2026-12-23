@@ -274,6 +274,9 @@ public sealed partial class WinFormsMapping {
   /// <summary>The package that serves the <see cref="WinFormsMemberKind.Compat"/> members; a converted project references it only when it uses one.</summary>
   public const string CompatPackage = "Hawkynt.NativeForms.WinForms";
 
+  /// <summary>The package that serves the DataVisualization chart; a converted project references it only when it uses a chart.</summary>
+  public const string ChartingPackage = "Hawkynt.NativeForms.Charting";
+
   /// <summary>The namespace of the <see cref="WinFormsMemberKind.Compat"/> members.</summary>
   public const string CompatNamespace = "Hawkynt.NativeForms.WinForms";
 

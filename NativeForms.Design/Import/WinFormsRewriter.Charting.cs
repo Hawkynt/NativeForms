@@ -1,0 +1,177 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
+
+namespace Hawkynt.NativeForms.Design;
+
+// System.Windows.Forms.DataVisualization.Charting ships as a package of its own, outside the reference pack, so
+// its types never resolve. The chart's element graph is resolved from the syntax instead: the declared or created
+// type of a local or field, then the member that leads to the next element (chart1.ChartAreas[0].AxisX is an Axis).
+internal sealed partial class WinFormsRewriter {
+  private const string ChartingSource = Forms + ".DataVisualization.Charting";
+  private const string ChartingTarget = Toolkit + ".Charting";
+  private bool _charting;
+
+  /// <summary>Whether the file uses a DataVisualization chart, so the project needs the charting package.</summary>
+  internal bool UsesCharting => _charting;
+
+  private static bool IsChartingSource(string? type) => type?.StartsWith(ChartingSource + ".", StringComparison.Ordinal) == true;
+
+  /// <summary>The simple DataVisualization type name a type written in the source names, or <see langword="null"/>.</summary>
+  private string? ChartingName(TypeSyntax? syntax) {
+    if (!_charting || syntax is null)
+      return null;
+
+    var written = syntax.ToString().Replace("global::", "", StringComparison.Ordinal);
+    if (IsChartingSource(written))
+      return Simple(written);
+    return syntax is IdentifierNameSyntax && IsChartingSource(Mapping.FindType(written)?.Source) ? written : null;
+  }
+
+  /// <summary>
+  /// The DataVisualization type an expression has, or <see langword="null"/>: a simple name such as <c>Axis</c>,
+  /// or an element type and <c>[]</c> for one of the chart's collections.
+  /// </summary>
+  private string? ChartingType(ExpressionSyntax? expression) {
+    switch (expression) {
+      case ParenthesizedExpressionSyntax p:
+        return this.ChartingType(p.Expression);
+      case CastExpressionSyntax c:
+        return this.ChartingName(c.Type);
+      case ObjectCreationExpressionSyntax o:
+        return this.ChartingName(o.Type);
+      case ElementAccessExpressionSyntax e:
+        return this.ChartingType(e.Expression) is { } collection && collection.EndsWith("[]", StringComparison.Ordinal) ? collection[..^2] : null;
+      case MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax, Name: var field }:
+        return this.ChartingVariable(field);
+      case MemberAccessExpressionSyntax m:
+        return this.ChartingType(m.Expression) is { } owner ? ChartingMember(owner, m.Name.Identifier.ValueText) : null;
+      case IdentifierNameSyntax i:
+        return this.ChartingVariable(i);
+      default:
+        return null;
+    }
+  }
+
+  private string? ChartingVariable(SimpleNameSyntax name) {
+    var symbol = model.GetSymbolInfo(name).Symbol;
+    if (symbol is ILocalSymbol or IFieldSymbol or IParameterSymbol)
+      foreach (var reference in symbol.DeclaringSyntaxReferences)
+        switch (reference.GetSyntax()) {
+          case VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax declaration } declarator:
+            return declaration.Type.IsVar ? this.ChartingType(declarator.Initializer?.Value) : this.ChartingName(declaration.Type);
+          case ParameterSyntax parameter:
+            return this.ChartingName(parameter.Type);
+        }
+    return symbol is null && _fields.TryGetValue(name.Identifier.ValueText, out var type) && IsChartingSource(type) ? Simple(type) : null;
+  }
+
+  /// <summary>The element a member of a DataVisualization type leads to.</summary>
+  private static string? ChartingMember(string owner, string member) => (owner, member) switch {
+    ("Chart", "ChartAreas") => "ChartArea[]",
+    ("Chart", "Series") => "Series[]",
+    ("Chart", "Legends") => "Legend[]",
+    ("Chart", "Titles") => "Title[]",
+    ("ChartArea", "AxisX" or "AxisY" or "AxisX2" or "AxisY2") => "Axis",
+    ("Axis", "MajorGrid" or "MinorGrid") => "Grid",
+    ("Axis", "LabelStyle") => "LabelStyle",
+    ("Series", "Points") => "DataPoint[]",
+    _ => null,
+  };
+
+  /// <summary>The owner of a chart member for the tier rules, or <see langword="null"/>.</summary>
+  private string? ChartingOwner(ExpressionSyntax expression)
+    => this.ChartingType(expression) is { } type && !type.EndsWith("[]", StringComparison.Ordinal) ? ChartingSource + "." + type : null;
+
+  /// <summary>A renamed member of a chart element, or <see langword="null"/>.</summary>
+  private SyntaxNode? ChartingRename(MemberAccessExpressionSyntax node) {
+    if (!_charting || this.ChartingOwner(node.Expression) is not { } owner)
+      return null;
+
+    var name = node.Name.Identifier.ValueText;
+    var map = Mapping.FindProperty(owner, name) ?? Mapping.FindEvent(owner, name);
+    if (map is not { Kind: WinFormsMemberKind.Rename, Target: { } renamed })
+      return null;
+
+    this.Record(node, name, $"Renamed to {renamed}.");
+    return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName(renamed).WithTriviaFrom(node.Name));
+  }
+
+  /// <summary>
+  /// The DataVisualization defaults that differ from the charting package's, for a chart element: a column chart in
+  /// the BrightPastel palette with no implicit legend, thin series without markers and grid lines on both axes. Each
+  /// is the WinForms member a later statement may set instead, and the NativeForms assignment.
+  /// </summary>
+  private static (string Source, string Target)[]? ChartingDefaults(string type) => type switch {
+    "Chart" => [
+      ("ChartType", $"ChartType = global::{ChartingTarget}.ChartType.Column"),
+      ("Palette", $"ColorPalette = global::{ChartingTarget}.ChartColorPalette.BrightPastel"),
+      ("ShowLegend", "ShowLegend = false"),
+    ],
+    "Series" => [
+      ("BorderWidth", "LineWidth = 1"),
+      ("MarkerStyle", $"MarkerStyle = global::{ChartingTarget}.ChartMarkerStyle.None"),
+      ("MarkerSize", "MarkerSize = 5"),
+    ],
+    "ChartArea" => [("AxisX.MajorGrid.Enabled", "XAxis.MajorGrid.Enabled = true")],
+    _ => null,
+  };
+
+  /// <summary>
+  /// The statements that restore the DataVisualization defaults after a designer statement creating a chart
+  /// element, but for the members a later statement of the block sets anyway.
+  /// </summary>
+  private IEnumerable<StatementSyntax> ChartingDefaults(StatementSyntax statement) {
+    if (!_charting)
+      return [];
+
+    var (target, creation) = statement switch {
+      ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { Left: var left, Right: ObjectCreationExpressionSyntax right } } => (left.ToString(), right),
+      LocalDeclarationStatementSyntax { Declaration.Variables: [{ Initializer.Value: ObjectCreationExpressionSyntax value } variable] } => (variable.Identifier.ValueText, value),
+      _ => (null, null),
+    };
+    if (target is null || this.ChartingName(creation?.Type) is not { } type || ChartingDefaults(type) is not { } defaults)
+      return [];
+
+    var later = statement.Parent is BlockSyntax block
+      ? block.Statements.SkipWhile(s => s != statement).Skip(1).OfType<ExpressionStatementSyntax>()
+        .Select(s => s.Expression).OfType<AssignmentExpressionSyntax>().Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal)
+      : [];
+    var statements = defaults.Where(d => !later.Contains(target + "." + d.Source)).Select(d => $"{target}.{d.Target};").ToArray();
+    if (statements.Length == 0)
+      return [];
+
+    this.Record(statement, type, "Keep the DataVisualization look: " + string.Join(" ", statements));
+    var indent = statement.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia));
+    return statements.Select(d => ParseStatement(d + "\n").WithLeadingTrivia(indent));
+  }
+
+  /// <summary>The object initializer members that restore the DataVisualization defaults for a chart element created in code.</summary>
+  private ObjectCreationExpressionSyntax ChartingDefaults(ObjectCreationExpressionSyntax original, ObjectCreationExpressionSyntax result) {
+    if (!_charting || _initializing || this.ChartingName(original.Type) is not { } type || ChartingDefaults(type) is not { } defaults)
+      return result;
+
+    var init = result.Initializer;
+    var set = init?.Expressions.OfType<AssignmentExpressionSyntax>().Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal) ?? [];
+    var members = defaults.Where(d => !set.Contains(d.Source) && !set.Contains(d.Target[..d.Target.IndexOf(' ')]))
+      .Select(d => d.Target.Replace(".MajorGrid.Enabled = true", " = { MajorGrid = { Enabled = true } }", StringComparison.Ordinal)).ToArray();
+    if (members.Length == 0)
+      return result;
+
+    this.Record(original, type, "Keep the DataVisualization look: " + string.Join(", ", members) + ".");
+    var comma = Token(SyntaxKind.CommaToken).WithTrailingTrivia(Space);
+    var expressions = members.Select(m => ParseExpression(m));
+    if (init is null || init.Expressions.Count == 0) {
+      var created = InitializerExpression(SyntaxKind.ObjectInitializerExpression,
+          SeparatedList(expressions, Enumerable.Repeat(comma, members.Length - 1)))
+        .WithOpenBraceToken(Token(SyntaxKind.OpenBraceToken).WithLeadingTrivia(Space).WithTrailingTrivia(Space))
+        .WithCloseBraceToken(Token(SyntaxKind.CloseBraceToken).WithLeadingTrivia(Space));
+      var call = result.ArgumentList ?? ArgumentList();
+      return result.WithType(result.Type.WithoutTrailingTrivia()).WithArgumentList(call.WithoutTrailingTrivia()).WithInitializer(created)
+        .WithTrailingTrivia(result.GetTrailingTrivia());
+    }
+    var all = SeparatedList(expressions.Concat(init.Expressions), Enumerable.Repeat(comma, members.Length).Concat(init.Expressions.GetSeparators()));
+    return result.WithInitializer(init.WithExpressions(all));
+  }
+}

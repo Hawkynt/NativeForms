@@ -12,12 +12,13 @@ namespace Hawkynt.NativeForms.Design;
 internal static class ImportDiagnostics {
   internal static readonly MetadataReference Toolkit = MetadataReference.CreateFromFile(typeof(Control).Assembly.Location);
   internal static readonly MetadataReference Compat = MetadataReference.CreateFromFile(typeof(WinForms.ControlCompat).Assembly.Location);
+  private static readonly MetadataReference ChartingReference = MetadataReference.CreateFromFile(typeof(Charting.Chart).Assembly.Location);
 
   /// <param name="unparsedBefore">The files whose original text already had syntax errors; for any other file, a syntax error is the converter's fault.</param>
   /// <param name="referenced">The converted sources of the projects this one references.</param>
   internal static void Check(Dictionary<string, string> files, MetadataReference[] platform, MigrationReport report, CancellationToken token,
       IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null) {
-    MetadataReference[] references = [.. platform, Toolkit, Compat];
+    MetadataReference[] references = [.. platform, Toolkit, Compat, ChartingReference];
     // The converted projects this one references, so their types are not taken for missing ones.
     if (referenced is { Count: > 0 })
       references = [.. references, CSharpCompilation.Create(WinFormsConverter.ReferencedProjects,
@@ -92,14 +93,14 @@ internal static class ImportDiagnostics {
 
   private static bool NativeMemberFailure(SemanticModel model, SyntaxNode node, string id) {
     if (id == "CS0103" && node.Parent is AssignmentExpressionSyntax add && add.IsKind(SyntaxKind.AddAssignmentExpression)
-        && model.GetSymbolInfo(add.Left).Symbol is IEventSymbol { ContainingAssembly.Name: "Hawkynt.NativeForms" })
+        && model.GetSymbolInfo(add.Left).Symbol is IEventSymbol { ContainingAssembly.Name: "Hawkynt.NativeForms" or "Hawkynt.NativeForms.Charting" })
       return true;
     if (id is not ("CS1061" or "CS0117" or "CS0200" or "CS0122" or "CS1501" or "CS1503" or "CS0029" or "CS0123" or "CS0079" or "CS1656" or "CS0021"))
       return false;
     foreach (var access in node.AncestorsAndSelf().OfType<MemberAccessExpressionSyntax>()) {
       var type = model.GetTypeInfo(access.Expression).Type as INamedTypeSymbol;
       for (; type is not null; type = type.BaseType)
-        if (type.ContainingAssembly?.Name == "Hawkynt.NativeForms")
+        if (type.ContainingAssembly?.Name is "Hawkynt.NativeForms" or "Hawkynt.NativeForms.Charting")
           return true;
     }
     return false;

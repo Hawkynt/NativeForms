@@ -220,6 +220,25 @@ internal sealed class WinFormsTierTests : ImportFixture {
         Assert.That(actual, Is.EqualTo(version), name);
   }
 
+  [TestCase(true)]
+  [TestCase(false)]
+  public async Task Given_AProject_Then_TheChartingPackageReplacesTheDataVisualizationPackageOnlyWhenItsCodeUsesAChart(bool uses) {
+    this.Write("Store.csproj", WinFormsProject.Replace("</Project>", """
+        <ItemGroup>
+          <PackageReference Include="System.Windows.Forms.DataVisualization" Version="1.0.0-prerelease.20110.1" />
+        </ItemGroup>
+      </Project>
+      """, StringComparison.Ordinal));
+    this.Write("Report.Designer.cs", uses ? WinFormsConversionTests.ChartDesigner : Designer);
+    this.Write("Report.cs", uses ? WinFormsConversionTests.ChartCode : Code);
+
+    await this.Import();
+    var packages = XElement.Parse(this.Read("Store.csproj")).Descendants("PackageReference").Select(p => (string?)p.Attribute("Include")).ToList();
+
+    Assert.That(packages.Contains(WinFormsMapping.ChartingPackage), Is.EqualTo(uses), string.Join(", ", packages));
+    Assert.That(packages.Contains("System.Windows.Forms.DataVisualization"), Is.EqualTo(!uses), string.Join(", ", packages));
+  }
+
   [Test]
   public void Given_date_controls_with_their_Windows_Forms_members_Then_every_member_converts_and_runs() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {

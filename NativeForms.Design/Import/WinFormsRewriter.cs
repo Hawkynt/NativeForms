@@ -22,6 +22,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
 
   internal string Rewrite(CompilationUnitSyntax root) {
     _namespaces = Namespaces(root);
+    _charting = model.Compilation.SyntaxTrees.Any(t => t.GetText().ToString().Contains("DataVisualization.Charting", StringComparison.Ordinal));
     _metroForm = root.DescendantNodes().OfType<BaseTypeSyntax>().Any(b => b.Type.ToString() is "MetroForm" or "MetroFramework.Forms.MetroForm"
       && (b.Type is QualifiedNameSyntax || root.Usings.Any(u => u.Name?.ToString() == "MetroFramework.Forms"))
       && model.GetTypeInfo(b.Type).Type?.Locations.Any(l => l.IsInSource) != true);
@@ -71,7 +72,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return null;
     if (syntax.Parent is MemberAccessExpressionSyntax access && access.Name == syntax || syntax.Parent is QualifiedNameSyntax or NameEqualsSyntax)
       return null;
-    return Mapping.FindType(written)?.Source ?? Mapping.FindEnum(written)?.Source ?? this.ThirdPartyName(written) ?? (written switch {
+    var mapped = Mapping.FindType(written)?.Source ?? Mapping.FindEnum(written)?.Source;
+    if (IsChartingSource(mapped) && !_charting)
+      return null;
+    return mapped ?? this.ThirdPartyName(written) ?? (written switch {
       "Bitmap" or "Image" or "Font" or "FontStyle" => "System.Drawing." + written,
       "Application" or "MessageBox" or "MessageBoxButtons" or "MessageBoxIcon" or "MethodInvoker" or "Cursors" or "RowStyle" or "ColumnStyle" => Forms + "." + written,
       _ when ColumnKind(written) is not null => Forms + "." + written,
@@ -110,7 +114,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return Toolkit + ".SelectedRowChangedEventArgs";
       if (Mapping.FindEnum(type) is { } mappedEnum)
         return mappedEnum.Target;
-      return Toolkit + "." + (Mapping.FindType(type)?.Target ?? name);
+      var mappedType = Mapping.FindType(type)?.Target ?? name;
+      return mappedType.StartsWith(Toolkit + ".", StringComparison.Ordinal) ? mappedType : Toolkit + "." + mappedType;
     }
 
     if (type.StartsWith(SourcePrinting + ".", StringComparison.Ordinal))
@@ -140,6 +145,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
           u.Alias is null && u.Name?.ToString() is Forms or Toolkit) == true)
         return null;
       return node.WithName(ParseName(Toolkit).WithTriviaFrom(node.Name));
+    }
+    if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == ChartingSource && node.Alias is null) {
+      this.Record(node, ChartingSource, "Import the NativeForms charting namespace.");
+      return node.WithName(ParseName(ChartingTarget).WithTriviaFrom(node.Name));
     }
     if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == Forms) {
       this.Record(node, Forms, "Import the NativeForms namespace.");
@@ -188,6 +197,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       _imports.Add(Printing);
       return node;
     }
+    if (target == ChartingTarget + "." + node.Identifier.ValueText) {
+      _imports.Add(ChartingTarget);
+      return node;
+    }
     return ParseName("global::" + target).WithTriviaFrom(node);
   }
 
@@ -228,7 +241,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName(renamed).WithTriviaFrom(node.Name));
       }
     }
-    return base.VisitMemberAccessExpression(node);
+    return this.ChartingRename(node) ?? base.VisitMemberAccessExpression(node);
   }
 
   public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {
@@ -245,7 +258,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       this.Record(node, "Font", "Keep family, point size and style. Check the original graphics unit and character set.");
       return result.WithArgumentList(font.WithArguments(SeparatedList(font.Arguments.Take(3))));
     }
-    return result;
+    return this.ChartingDefaults(node, result);
   }
 
   public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node) {
@@ -267,6 +280,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   private string? Owner(ExpressionSyntax expression) {
     if (model.GetTypeInfo(expression).Type is INamedTypeSymbol { TypeKind: not TypeKind.Error } type)
       return type.ContainingNamespace.ToDisplayString() == Forms ? type.Name : null;
+    if (_charting && this.ChartingOwner(expression) is { } chart)
+      return chart;
     return _fields.TryGetValue(DesignValue.LastIdentifier(expression), out var field) ? Simple(field) : null;
   }
 
