@@ -294,7 +294,7 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map("UserControl", "ContainerControl", "UserControl") with {
-      Note = "NativeForms' UserControl is a Panel, so the panel's members carry over.",
+      Note = "NativeForms' UserControl is a Panel with a designer file, so the panel's members carry over; a project's own user controls derive from it.",
       Properties = [
         ..Same("AutoSize"),
         Enum("AutoSizeMode"),
@@ -302,7 +302,7 @@ public sealed partial class WinFormsMapping {
         Enum("BorderStyle"),
       ],
       Events = [
-        ..Same("AutoSizeChanged", "AutoValidateChanged"),
+        ..Same("AutoSizeChanged", "AutoValidateChanged", "Load"),
       ],
       Methods = [
         ..Same("Validate", "ValidateChildren"),

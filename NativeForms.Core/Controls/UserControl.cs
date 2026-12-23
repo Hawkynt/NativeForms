@@ -23,6 +23,32 @@ public class UserControl : Panel {
   /// <summary>The Windows Forms default of 150×150 — what a user control whose designer sets no size shows at.</summary>
   protected override Size DefaultSize => new(150, 150);
 
+  private static readonly object _loadEvent = new();
+  private bool _loaded;
+
+  /// <summary>
+  /// Raised once, when the user control first gets its native handle: after its own controls got theirs,
+  /// so a handler can focus or measure them. As in Windows Forms, a later re-creation (removed from a form
+  /// and added again) does not raise it again.
+  /// </summary>
+  public event EventHandler? Load {
+    add => this.AddHandler(_loadEvent, value);
+    remove => this.RemoveHandler(_loadEvent, value);
+  }
+
+  /// <summary>Raises <see cref="Load"/>.</summary>
+  protected virtual void OnLoad(EventArgs e) => this.RaiseEvent(_loadEvent, e);
+
+  /// <inheritdoc/>
+  protected override void OnHandleCreated(EventArgs e) {
+    base.OnHandleCreated(e);
+    if (_loaded)
+      return;
+
+    _loaded = true;
+    this.OnLoad(e);
+  }
+
   /// <summary>
   /// The size of the area its controls are laid out in, which a <c>.Designer.cs</c> sets as for a form.
   /// The same as <see cref="Control.Size"/>, as for a <see cref="Form"/>.
