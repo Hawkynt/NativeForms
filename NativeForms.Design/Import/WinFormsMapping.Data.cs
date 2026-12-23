@@ -21,6 +21,7 @@ public sealed partial class WinFormsMapping {
 
   private static IEnumerable<WinFormsTypeMap> CreateTypes() => [
     // Bases.
+    Base("System.Object", null, null),
     Base(Component, null, null),
     Base("BindableComponent", Component, null),
     Map("Control", Component, "Control") with {
@@ -531,15 +532,48 @@ public sealed partial class WinFormsMapping {
         ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "MultiSelect", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
         Enum("AutoSizeRowsMode"),
         Enum("EditMode"),
+        ..Same("AlternatingRowsDefaultCellStyle", "BackgroundColor", "DefaultCellStyle", "EnableHeadersVisualStyles", "GridColor", "RowTemplate", "RowsDefaultCellStyle"),
+        Enum("BorderStyle"),
+        Enum("CellBorderStyle"),
+        Rename("ColumnHeadersDefaultCellStyle", "ColumnHeaderDefaultCellStyle"),
+        Rename("RowHeadersDefaultCellStyle", "RowHeaderDefaultCellStyle"),
+        Rename("ColumnHeadersHeight", "ColumnHeaderHeight"),
+        Rename("ColumnHeadersVisible", "ShowColumnHeaders"),
+        Rename("RowHeadersVisible", "ShowRowHeaders"),
+        Rename("RowHeadersWidth", "RowHeaderWidth"),
+        RenameEnum("ColumnHeadersBorderStyle", "ColumnHeaderBorderStyle"),
+        RenameEnum("RowHeadersBorderStyle", "RowHeaderBorderStyle"),
+        RenameEnum("ColumnHeadersHeightSizeMode", "ColumnHeaderHeightSizeMode"),
+        RenameEnum("RowHeadersWidthSizeMode", "RowHeaderWidthSizeMode"),
       ],
       Events = [
         ..Same("CellBeginEdit", "CellClick", "CellContentClick", "CellDoubleClick", "CellEndEdit", "CellValidating", "ColumnHeaderMouseClick", "CurrentCellDirtyStateChanged", "RowValidated", "RowValidating", "SelectionChanged"),
+        ..Same("AlternatingRowsDefaultCellStyleChanged", "BackgroundColorChanged", "BorderStyleChanged", "CellBorderStyleChanged", "DefaultCellStyleChanged", "GridColorChanged", "RowsDefaultCellStyleChanged"),
+        Rename("ColumnHeadersBorderStyleChanged", "ColumnHeaderBorderStyleChanged"),
+        Rename("ColumnHeadersDefaultCellStyleChanged", "ColumnHeaderDefaultCellStyleChanged"),
+        Rename("ColumnHeadersHeightChanged", "ColumnHeaderHeightChanged"),
+        RenameHandler("ColumnHeadersHeightSizeModeChanged", "ColumnHeaderHeightSizeModeChanged", "EventArgs", "Whether the previous mode sized automatically is not passed; read the mode."),
+        Rename("RowHeadersBorderStyleChanged", "RowHeaderBorderStyleChanged"),
+        Rename("RowHeadersDefaultCellStyleChanged", "RowHeaderDefaultCellStyleChanged"),
+        Rename("RowHeadersWidthChanged", "RowHeaderWidthChanged"),
+        RenameHandler("RowHeadersWidthSizeModeChanged", "RowHeaderWidthSizeModeChanged", "EventArgs", "Whether the previous mode sized automatically is not passed; read the mode."),
       ],
       Methods = [
         Rename("Columns.AddRange", "Columns.Add", "The columns are added one by one."),
         ..Same("Columns.Add"),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
+    // Not a component: the value the style properties above take. A value type in NativeForms, so the importer
+    // turns the designer's style locals into object initializers and `x.Style.Member = v` into `with` copies.
+    Map("DataGridViewCellStyle", "System.Object", "DataGridViewCellStyle") with {
+      Properties = [
+        ..Same("BackColor", "ForeColor", "Format", "FormatProvider", "NullValue", "Padding", "SelectionBackColor", "SelectionForeColor", "Tag"),
+        Enum("Alignment"),
+        Convert("Font", WinFormsConversion.Font),
+        Enum("WrapMode"),
+        Unsupported("DataSourceNullValue", WinFormsFallback.ConditionalCode, "Edits write back through the column's setters, which receive the edited value; map an empty entry to the data source's null there."),
       ],
     },
     Map("PropertyGrid", "ContainerControl", "PropertyGrid") with {
@@ -841,6 +875,12 @@ public sealed partial class WinFormsMapping {
     EnumMap("ComboBoxStyle", "ComboBoxStyle", "Simple", "DropDown", "DropDownList"),
     EnumMap("System.Drawing.ContentAlignment", "Drawing.ContentAlignment", "TopLeft", "TopCenter", "TopRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "BottomLeft", "BottomCenter", "BottomRight"),
     EnumMap("DataGridViewAutoSizeRowsMode", "DataGridViewAutoSizeRowsMode", "None", "AllHeaders=", "AllCellsExceptHeaders=AllCells", "AllCells", "DisplayedHeaders=", "DisplayedCellsExceptHeaders=AllCells", "DisplayedCells=AllCells"),
+    EnumMap("DataGridViewCellBorderStyle", "DataGridViewCellBorderStyle", "Custom", "Single", "Raised", "Sunken", "None", "SingleVertical", "RaisedVertical", "SunkenVertical", "SingleHorizontal", "RaisedHorizontal", "SunkenHorizontal"),
+    EnumMap("DataGridViewColumnHeadersHeightSizeMode", "DataGridViewColumnHeadersHeightSizeMode", "EnableResizing", "DisableResizing", "AutoSize"),
+    EnumMap("DataGridViewContentAlignment", "Drawing.ContentAlignment", "NotSet=", "TopLeft", "TopCenter", "TopRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "BottomLeft", "BottomCenter", "BottomRight"),
+    EnumMap("DataGridViewHeaderBorderStyle", "DataGridViewHeaderBorderStyle", "Custom", "Single", "Raised", "Sunken", "None"),
+    EnumMap("DataGridViewRowHeadersWidthSizeMode", "DataGridViewRowHeadersWidthSizeMode", "EnableResizing", "DisableResizing", "AutoSizeToAllHeaders", "AutoSizeToDisplayedHeaders", "AutoSizeToFirstHeader"),
+    EnumMap("DataGridViewTriState", "DataGridViewTriState", "NotSet", "True", "False"),
     EnumMap("DataGridViewEditMode", "DataGridViewEditMode", "EditOnEnter", "EditOnKeystroke=EditOnKeystrokeOrF2", "EditOnKeystrokeOrF2", "EditOnF2=EditOnKeystrokeOrF2", "EditProgrammatically"),
     EnumMap("DateTimePickerFormat", "DateTimePickerFormat", "Long", "Short", "Time", "Custom"),
     EnumMap("Day", "System.DayOfWeek", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Default="),
@@ -920,6 +960,8 @@ public sealed partial class WinFormsMapping {
 
   private static WinFormsMemberMap Enum(string name) => new(name, WinFormsMemberKind.Convert, name, WinFormsConversion.Enum);
 
+  private static WinFormsMemberMap RenameEnum(string source, string target) => new(source, WinFormsMemberKind.Rename, target, WinFormsConversion.Enum);
+
   private static WinFormsMemberMap Convert(string name, WinFormsConversion conversion, string? note = null)
     => new(name, WinFormsMemberKind.Convert, name, conversion, note);
 
@@ -932,6 +974,8 @@ public sealed partial class WinFormsMapping {
 
   /// <summary>A member the compatibility package serves under the same name; the note says what differs.</summary>
   private static WinFormsMemberMap Compat(string name, string? note = null) => new(name, WinFormsMemberKind.Compat, name, Note: note);
+  private static WinFormsMemberMap RenameHandler(string source, string target, string args, string note)
+    => new(source, WinFormsMemberKind.Rename, target, WinFormsConversion.EventArgs, note, Args: args);
 
   private static WinFormsMemberMap Drop(string name, string reason) => new(name, WinFormsMemberKind.Drop, Note: reason);
 

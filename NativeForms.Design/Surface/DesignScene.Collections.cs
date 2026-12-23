@@ -98,6 +98,7 @@ public sealed partial class DesignScene {
           case "Frozen" when TryConvert<bool>(p.Value, out var frozen): column.Frozen = frozen; break;
           case "WrapText" when TryConvert<bool>(p.Value, out var wrap): column.WrapText = wrap; break;
           case "AutoSizeMode" when TryConvert<DataGridViewAutoSizeColumnMode>(p.Value, out var mode): column.AutoSizeMode = mode; break;
+          case "DefaultCellStyle" when TryConvert<DataGridViewCellStyle>(p.Value, out var style): column.DefaultCellStyle = style; break;
         }
       grid.Columns.Add(column);
       _items.Add(component);

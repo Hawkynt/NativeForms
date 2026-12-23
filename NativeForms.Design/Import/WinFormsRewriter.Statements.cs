@@ -40,8 +40,21 @@ internal sealed partial class WinFormsRewriter {
   public override SyntaxNode? VisitBlock(BlockSyntax node) {
     var statements = new List<StatementSyntax>();
     var trivia = new SyntaxTriviaList();
+    var styles = _initializing ? this.PlanCellStyles(node.Statements) : null;
     foreach (var statement in node.Statements) {
-      var rewritten = this.Statements(statement).ToList();
+      List<StatementSyntax> rewritten;
+      if (styles is not null && styles.TryGetValue(statement, out var style)) {
+        rewritten = [];
+        if (style is not null) {
+          var parsed = ParseStatement(style);
+          var indent = statement.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia));
+          var leading = statement.GetLeadingTrivia();
+          if (parsed.GetLeadingTrivia().Count > 0)
+            leading = leading.AddRange(parsed.GetLeadingTrivia()).Add(indent);
+          rewritten.Add(parsed.WithLeadingTrivia(leading).WithTrailingTrivia(statement.GetTrailingTrivia()));
+        }
+      } else
+        rewritten = this.Statements(statement).ToList();
       if (_initializing && statement is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax {
             Left: MemberAccessExpressionSyntax { Expression: var label, Name.Identifier.ValueText: "Click" },
           } subscription } && subscription.IsKind(SyntaxKind.AddAssignmentExpression)
