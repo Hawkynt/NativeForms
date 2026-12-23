@@ -1,0 +1,253 @@
+using System.Drawing;
+using System.Reflection;
+using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.WinForms;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+namespace Hawkynt.NativeForms.Design.Tests;
+
+/// <summary>#470: GDI+ painting code converted onto the compatibility package's <c>Graphics</c> over <see cref="IGraphics"/>.</summary>
+[TestFixture]
+internal sealed class WinFormsDrawingConversionTests {
+  private const string Designer = """
+    namespace Store;
+    partial class Sketch {
+      private void InitializeComponent() {
+        this.canvas = new System.Windows.Forms.Panel();
+        this.SuspendLayout();
+        this.canvas.BackColor = System.Drawing.SystemColors.Control;
+        this.canvas.Location = new System.Drawing.Point(0, 0);
+        this.canvas.Name = "canvas";
+        this.canvas.Size = new System.Drawing.Size(200, 100);
+        this.canvas.Paint += new System.Windows.Forms.PaintEventHandler(this.CanvasPaint);
+        this.ClientSize = new System.Drawing.Size(200, 100);
+        this.Controls.Add(this.canvas);
+        this.ResumeLayout(false);
+      }
+      private System.Windows.Forms.Panel canvas;
+    }
+    """;
+
+  private const string Code = """
+    using System;
+    using System.Drawing;
+    using System.Drawing.Drawing2D;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Sketch : Form {
+      private readonly Pen _frame = new Pen(Color.Green);
+      public Sketch() {
+        InitializeComponent();
+        canvas.Paint += (s, args) => { args.Graphics.DrawLine(Pens.Red, 0, 0, 1, 1); };
+      }
+      public void CanvasPaint(object sender, PaintEventArgs e) {
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        e.Graphics.FillRectangle(Brushes.Red, new Rectangle(0, 0, 10, 10));
+        using var pen = new Pen(Color.Blue, 2);
+        e.Graphics.DrawLine(pen, 0, 50, 100, 50);
+        using (var path = new GraphicsPath()) {
+          path.AddRectangle(new Rectangle(20, 0, 10, 10));
+          e.Graphics.FillPath(SystemBrushes.Highlight, path);
+        }
+        TextRenderer.DrawText(e.Graphics, "Hi", this.Font, new Rectangle(0, 60, 80, 20), Color.Black, TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
+        Outline(e.Graphics);
+      }
+      private void Outline(Graphics g) => g.DrawRectangle(_frame, 0, 0, 9, 9);
+      public void Framed(PaintEventArgs e) => e.Graphics.DrawEllipse(Pens.Black, 0, 0, 5, 5);
+      private void Hatched(object sender, PaintEventArgs e) {
+        using var brush = new HatchBrush(HatchStyle.Cross, Color.Red);
+        e.Graphics.FillRectangle(brush, ClientRectangle);
+      }
+      private void Holed(PaintEventArgs e) {
+        e.Graphics.ExcludeClip(new Rectangle(0, 0, 1, 1));
+      }
+    }
+    """;
+
+  /// <summary>A surface that records the draw calls the test reads.</summary>
+  private sealed class Recording : IGraphics {
+    public readonly List<string> Calls = [];
+
+    public double DeviceScale => 1;
+    public void FillRectangle(Color color, Rectangle bounds) => this.Calls.Add($"fill {Name(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}");
+    public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1) => this.Calls.Add($"rect {Name(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} {thickness}");
+    public void FillEllipse(Color color, Rectangle bounds) => this.Calls.Add($"fillellipse {Name(color)}");
+    public void DrawEllipse(Color color, Rectangle bounds, int thickness = 1) => this.Calls.Add($"ellipse {Name(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}");
+    public void FillRoundedRectangle(Color color, Rectangle bounds, int radius) { }
+    public void DrawRoundedRectangle(Color color, Rectangle bounds, int radius, int thickness = 1) { }
+    public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1) => this.Calls.Add($"line {Name(color)} {x1},{y1} {x2},{y2} {thickness}");
+    public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle) => this.DrawLine(color, x1, y1, x2, y2, thickness);
+    public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => this.Calls.Add($"fillpath {Name(color)} {points.Length} {fillMode}");
+    public void DrawText(string text, Hawkynt.NativeForms.Drawing.Font font, Color color, Rectangle bounds, ContentAlignment alignment = ContentAlignment.TopLeft)
+      => this.Calls.Add($"text {text} {Name(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} {alignment}");
+    public void DrawText(string text, Hawkynt.NativeForms.Drawing.Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming) => this.DrawText(text, font, color, bounds, alignment);
+    public Size MeasureText(string text, Hawkynt.NativeForms.Drawing.Font font) => new(text.Length * 7, 15);
+    public void DrawImage(IImage image, Rectangle bounds) { }
+    public void PushClip(Rectangle bounds) { }
+    public void PopClip() { }
+
+    internal static string Name(Color color) => color.IsNamedColor ? color.Name : $"#{color.ToArgb():X8}";
+  }
+
+  private static WinFormsConversionResult Convert(string code, string? designer = Designer) {
+    var sources = new Dictionary<string, string> { ["Sketch.cs"] = code };
+    if (designer is not null)
+      sources["Sketch.Designer.cs"] = designer;
+    return WinFormsConverter.Convert(sources, referenceDirectory: WinFormsReference.Instance.Folder);
+  }
+
+  [Test]
+  public void Given_PaintHandlers_Then_TheyDrawThroughThePackagesGraphics() {
+    var result = Convert(Code);
+    var code = result.Files["Sketch.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("using var __graphics = new global::Hawkynt.NativeForms.WinForms.Drawing.Graphics(e.Graphics);"), code);
+      Assert.That(code, Does.Contain("__graphics.FillRectangle(global::Hawkynt.NativeForms.WinForms.Drawing.Brushes.Red, new Rectangle(0, 0, 10, 10));"), code);
+      Assert.That(code, Does.Contain("using var pen = new global::Hawkynt.NativeForms.WinForms.Drawing.Pen(Color.Blue, 2);"), code);
+      Assert.That(code, Does.Contain("private void Outline(global::Hawkynt.NativeForms.WinForms.Drawing.Graphics g)"), code);
+      Assert.That(code, Does.Contain("Outline(__graphics);"), code);
+      Assert.That(code, Does.Contain("using var __argsGraphics = new global::Hawkynt.NativeForms.WinForms.Drawing.Graphics(args.Graphics);"), "a lambda wraps its own surface");
+      Assert.That(code, Does.Contain("=> new global::Hawkynt.NativeForms.WinForms.Drawing.Graphics(e.Graphics).DrawEllipse("), "an expression body wraps the surface where it is used");
+      Assert.That(code, Does.Not.Contain("System.Drawing.Drawing2D"), "every Drawing2D name is written in full");
+      Assert.That(result.Files["Sketch.Designer.cs"], Does.Contain("this.canvas.BackColor = System.Drawing.SystemColors.Control;"), "the designer keeps its colours");
+      Assert.That(result.UsesCompat, Is.True, "the project needs the package");
+    });
+  }
+
+  [Test]
+  public void Given_ConvertedPaintHandler_Then_ItDrawsTheFillsLinesAndTextOfTheOriginal() {
+    var result = Convert(Code);
+    var form = Run(result.Files);
+    var surface = new Recording();
+
+    form.GetType().GetMethod("CanvasPaint")!.Invoke(form, [form, new PaintEventArgs(surface, new(0, 0, 200, 100))]);
+    form.GetType().GetMethod("Framed")!.Invoke(form, [new PaintEventArgs(surface, new(0, 0, 200, 100))]);
+
+    Assert.That(surface.Calls, Is.EqualTo(new[] {
+      "fill Red 0,0,10,10",
+      "line Blue 0,50 100,50 2",
+      $"fillpath {Recording.Name((Application.Theme ?? Application.SystemTheme).SelectionBackground)} 4 Alternate",
+      "text Hi Black 0,60,80,20 MiddleRight",
+      "rect Green 0,0,10,10 1",
+      "ellipse Black 0,0,6,6",
+    }), string.Join("\n", surface.Calls));
+  }
+
+  [Test]
+  public void Given_UnsupportedGdiPlusMembers_Then_TheMethodIsKeptAndReportedWithFileAndLine() {
+    var result = Convert(Code);
+    var code = result.Files["Sketch.cs"];
+    var hatched = result.Report.Items.Single(i => i.Item == "Hatched");
+    var holed = result.Report.Items.Single(i => i.Item == "Holed");
+
+    Assert.Multiple(() => {
+      Assert.That(hatched.Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+      Assert.That(hatched.File, Is.EqualTo("Sketch.cs"));
+      Assert.That(hatched.Line, Is.EqualTo(Line(Code, "private void Hatched(")));
+      Assert.That(hatched.Detail, Does.Contain("System.Drawing.Drawing2D.HatchBrush").And.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(holed.Detail, Does.Contain("Graphics.ExcludeClip"));
+      Assert.That(holed.Line, Is.EqualTo(Line(Code, "private void Holed(")));
+      Assert.That(code, Does.Match(@"#if WINFORMS_ORIGINAL\s+private void Hatched\("), code);
+    });
+  }
+
+  [Test]
+  public void Given_ConvertedSample_Then_ItBuildsAndTheDesignerOpensItWithoutParseDiagnostics() {
+    var result = Convert(Code);
+    WinFormsConversionTests.Compile(result.Files);
+    var designer = DesignDocument.Parse(result.Files["Sketch.Designer.cs"]);
+
+    Assert.Multiple(() => {
+      Assert.That(designer.Diagnostics, Is.Empty);
+      Assert.That(DesignScene.Build(designer, ToolkitCatalog.Catalog).Find("canvas"), Is.TypeOf<Panel>());
+      Assert.That(result.Report.Items.Where(i => i.Item.StartsWith("CS", StringComparison.Ordinal)), Is.Empty, "nothing is left for the compiler to report");
+    });
+  }
+
+  [Test]
+  public void Given_DrawingThatFailsOnAToolkitMember_Then_TheWholeMethodIsKeptAndThePackageIsNotNeeded() {
+    const string grid = """
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        private DataGridView grid = new DataGridView();
+        public Sketch() { grid.Paint += GridPaint; }
+        private void GridPaint(object sender, PaintEventArgs e) {
+          Rectangle r = grid.GetCellDisplayRectangle(0, -1, true);
+          r.Width = r.Width / grid.ColumnCount;
+          using (var brush = new SolidBrush(Color.Red))
+            e.Graphics.FillRectangle(brush, r);
+        }
+      }
+      """;
+    var result = Convert(grid, designer: null);
+    var code = result.Files["Sketch.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("#if WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Item == "GridPaint").Select(i => i.Outcome), Is.EqualTo(new[] { MigrationOutcome.NeedsAttention }));
+      Assert.That(result.Report.Items.Single(i => i.Item == "GridPaint").Detail, Does.Contain("GetCellDisplayRectangle"));
+      Assert.That(result.Report.Items.Where(i => i.Item == "ColumnCount"), Is.Empty, "what the conversion did inside the kept method is not reported");
+      Assert.That(result.UsesCompat, Is.False, "the drawing that would need the package is not compiled");
+    });
+    WinFormsConversionTests.Compile(result.Files);
+  }
+
+  [Test]
+  public void Given_TheGdiPlusTable_Then_EverySourceExistsInTheReferencePackAndEveryTargetInThePackage() {
+    var problems = new List<string>();
+    foreach (var type in GdiPlusMapping.Default.Types) {
+      var source = WinFormsReference.Instance.Source(type.Source);
+      if (source is null) {
+        problems.Add($"{type.Source}: not in the reference pack");
+        continue;
+      }
+
+      var members = source.GetMembers().Where(m => m.DeclaredAccessibility == Accessibility.Public && !m.IsImplicitlyDeclared
+        && m is not IMethodSymbol { MethodKind: not MethodKind.Ordinary } && !m.Name.EndsWith("Internal", StringComparison.Ordinal)
+        && m.Name is not ("Equals" or "GetHashCode" or "ToString" or "Finalize" or "value__"))
+        .Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
+      foreach (var member in type.Members)
+        if (!members.Contains(member.Source))
+          problems.Add($"{type.Source}.{member.Source}: not in the reference pack");
+      if (!type.AllMembers && type.IsSupported)
+        foreach (var member in members.Where(m => type.Members.All(l => l.Source != m)))
+          problems.Add($"{type.Source}.{member}: not listed");
+
+      if (type.Target is not { } target)
+        continue;
+      if (WinFormsReference.Instance.Target(target) is not { } shim) {
+        problems.Add($"{type.Source}: {target} does not exist");
+        continue;
+      }
+      if (target.StartsWith("System.", StringComparison.Ordinal) || !target.StartsWith(GdiPlusMapping.ShimNamespace, StringComparison.Ordinal))
+        continue;
+      var available = shim.GetMembers().Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
+      foreach (var member in type.AllMembers ? members.Where(type.Maps) : type.Members.Where(m => m.IsMapped).Select(m => m.Source))
+        if (!available.Contains(member))
+          problems.Add($"{type.Source}.{member}: {target} has no {member}");
+    }
+
+    Assert.That(problems, Is.Empty, string.Join("\n", problems));
+  }
+
+  private static int Line(string text, string marker) => text[..text.IndexOf(marker, StringComparison.Ordinal)].Count(c => c == '\n') + 1;
+
+  private static Form Run(IReadOnlyDictionary<string, string> files) {
+    WinFormsConversionTests.Compile(files);
+    var compilation = WinFormsReference.Instance.Toolkit
+      .AddSyntaxTrees(files.Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key)))
+      .WithAssemblyName("Converted" + Guid.NewGuid().ToString("N"))
+      .WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+    using var image = new MemoryStream();
+    var emitted = compilation.Emit(image);
+    Assert.That(emitted.Success, Is.True, string.Join("\n", emitted.Diagnostics));
+    _ = typeof(ControlCompat);
+    var assembly = Assembly.Load(image.ToArray());
+    return (Form)Activator.CreateInstance(assembly.GetType("Store.Sketch")!)!;
+  }
+}

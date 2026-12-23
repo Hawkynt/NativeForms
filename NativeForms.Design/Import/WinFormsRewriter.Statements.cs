@@ -12,10 +12,6 @@ internal sealed partial class WinFormsRewriter {
     && method.ParameterList.Parameters is [{ Type: PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.BoolKeyword } }];
 
   public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node) {
-    if (node.ParameterList.Parameters.Any(p => p.Type is { } type && this.SourceType(type) == Forms + ".PaintEventArgs")
-        && node.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().Any(c => this.SourceType(c.Type) is
-          "System.Drawing.Pen" or "System.Drawing.SolidBrush" or "System.Drawing.StringFormat" or "System.Drawing.Drawing2D.GraphicsPath"))
-      return this.KeepOriginal(node, node.Identifier.ValueText, "Port GDI+ drawing to the NativeForms graphics interface.");
     if (node.ParameterList.Parameters is [.., { Type: { } printArgs, Identifier.ValueText: var printName }] && this.SourceType(printArgs) == SourcePrinting + ".PrintPageEventArgs"
         && node.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(a => a.Name.Identifier.ValueText == "Graphics"
           && a.Expression is IdentifierNameSyntax { Identifier.ValueText: var owner } && owner == printName))
@@ -33,6 +29,9 @@ internal sealed partial class WinFormsRewriter {
         .WithIdentifier(Identifier("DisposeImportedComponents")).WithBody(body.RemoveNodes(calls, SyntaxRemoveOptions.KeepExteriorTrivia))
         .WithExpressionBody(null).WithSemicolonToken(default).WithTriviaFrom(node);
     }
+
+    if (this.DrawingMember(node, node.Identifier.ValueText, base.VisitMethodDeclaration) is { } drawn)
+      return drawn;
 
     var wasInitializing = _initializing;
     _initializing = designer && node.Identifier.ValueText == "InitializeComponent";
@@ -79,6 +78,10 @@ internal sealed partial class WinFormsRewriter {
         trivia = default;
       }
       statements.AddRange(rewritten);
+    }
+    if (this.SurfaceLocals(node).ToList() is { Count: > 0 } locals) {
+      var indent = node.Statements[0].GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia));
+      statements.InsertRange(0, locals.Select(l => l.WithLeadingTrivia(indent).WithTrailingTrivia(LineFeed)));
     }
     if (_initializing && _dispose && node.Parent is MethodDeclarationSyntax) {
       var signal = userControl ? "HandleDestroyed" : "FormClosed";

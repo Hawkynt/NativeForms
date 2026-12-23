@@ -2123,7 +2123,7 @@ available, the report flags the reduced accuracy of name-based mapping.
 The converter registers all three backends, translates designer fields, events, component cleanup,
 fonts, enums, invocations and calls to `DataBindings.Add` on known observable sources. It converts
 table coordinates, grid columns, unbound rows and data tables. Check custom column selectors,
-virtual grids, GDI+ painting and third-party themes in the report. The initial compiler check
+virtual grids and third-party themes in the report. The initial compiler check
 can flag references supplied by sibling projects, restored packages or source generators. Build
 the converted solution to verify those references. Unsupported WinForms-only operations and
 extension classes stay under `#if WINFORMS_ORIGINAL` with their location in the report.
@@ -2176,6 +2176,15 @@ with every overload including default button and options, `Invoke`/`BeginInvoke`
 and `KeyValue` are rewritten into `KeyData` and `KeyCode`. `tests/import-corpus/runtime` holds a sample
 that uses all of them, and `WinFormsRuntimeApi.baseline` counts, by symbol, what its conversion still
 guards or breaks; the count may only fall.
+GDI+ painting in code-behind is converted onto the `Hawkynt.NativeForms.WinForms` package. Paint,
+`DrawItem` and other handlers keep their `Graphics`, `Pen`, `Brush`, `StringFormat`, `GraphicsPath`,
+`Matrix`, `TextRenderer` and `ControlPaint` calls. Each `e.Graphics` becomes one wrapper around the toolkit's
+`IGraphics` for the whole handler, so transforms and clips behave as in WinForms. `SystemColors`,
+`SystemBrushes` and `SystemPens` follow the NativeForms theme in that code. A method that uses something
+without a counterpart, such as a `HatchBrush` or `Graphics.FromHdc`, stays under `#if WINFORMS_ORIGINAL`.
+The report entry names what it uses. A converted method that fails on a toolkit member it calls is kept
+whole the same way. The converted project references the package only when converted drawing is compiled.
+[`winforms-import.md`](winforms-import.md#gdi-drawing) lists every GDI+ type and member by area.
 
 The importer wires clickable labels to the painted widget for the pinned package versions.
 It also lists platform compatibility warnings (CA1416) even after a successful build. Review

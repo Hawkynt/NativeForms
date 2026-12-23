@@ -179,7 +179,67 @@ internal static partial class WinFormsCoverage {
       text.Append($"| `{e.Source}` | `{e.Target}` | {Join(renamed)} | {Join(lost)} |\n");
     }
 
+    AppendDrawing(text, GdiPlusMapping.Default);
     return text.ToString();
+  }
+
+  private static readonly string[] _DrawingAreas = ["shapes", "text", "images", "transforms", "clipping", "paths", "gradients", "hatches", "compositing", "pens and brushes", "state"];
+
+  /// <summary>The GDI+ table (#470): what painting code becomes, by area, then type by type.</summary>
+  private static void AppendDrawing(StringBuilder text, GdiPlusMapping drawing) {
+    text.Append($"""
+
+      ## GDI+ drawing
+
+      Painting code in code-behind (#470): a method, constructor, property or field that names a GDI+ type
+      (`System.Drawing`, `System.Drawing.Drawing2D`, `System.Drawing.Text`, `TextRenderer`, `ControlPaint`) or
+      reads a `System.Drawing.Graphics` has every such name written as the shim type in
+      `{GdiPlusMapping.ShimNamespace}` (package `{WinFormsMapping.CompatPackage}`), which draws through the
+      toolkit's `IGraphics`. A handler's `e.Graphics` becomes one `Graphics` around the toolkit's surface for the
+      whole call (`using var __graphics = new Graphics(e.Graphics);`), so transforms, clips and saved states last
+      as long as they do in WinForms; an expression-bodied member wraps the surface where it reads it.
+      `Color`, `Point`, `Size`, `Rectangle` and their `F` variants stay `System.Drawing`'s; `SystemColors`,
+      `SystemBrushes` and `SystemPens` read the NativeForms theme in drawing code, while designer files keep
+      `System.Drawing.SystemColors`.
+
+      Pens, brushes, string formats, paths, matrices and regions hold no native resource: `using` blocks and
+      `Dispose` calls stay as they are and cost nothing, and a pen or brush that is never disposed leaks nothing.
+      The shared ones (`Pens.Red`, `SystemBrushes.Control`) cannot be changed, as in GDI+.
+
+      A member that uses a type or member listed as unsupported below, or one the table does not list, is kept
+      under `#if WINFORMS_ORIGINAL` and reported with its file and line, naming what it uses. A converted method
+      whose drawing then fails on a toolkit member (a `DataGridView` method NativeForms lacks) is kept whole the
+      same way, and the project references the package only when converted drawing is compiled.
+
+      | Area | Types | Mapped members | Unsupported members | Unsupported types |
+      | --- | ---: | ---: | ---: | --- |
+
+      """);
+    foreach (var area in _DrawingAreas) {
+      var types = drawing.Types.Where(t => t.Area == area).ToList();
+      var members = drawing.Types.SelectMany(t => t.Members.Where(m => m.Area == area)).ToList();
+      text.Append($"| {area} | {types.Count(t => t.IsSupported)} | {members.Count(m => m.IsMapped)} | {members.Count(m => !m.IsMapped)} | {Join(types.Where(t => !t.IsSupported).Select(t => $"`{t.Name}`"))} |\n");
+    }
+
+    foreach (var area in _DrawingAreas) {
+      text.Append($"\n### {char.ToUpperInvariant(area[0])}{area[1..]}\n");
+      foreach (var type in drawing.Types.Where(t => t.Area == area)) {
+        text.Append($"\n- `{type.Source}` → {(type.Target is null ? "unsupported" : $"`{type.Target}`")}{(type.Note is null ? "" : ": " + type.Note)}\n");
+        if (!type.IsSupported)
+          continue;
+        var unsupported = type.Members.Where(m => !m.IsMapped).ToList();
+        if (type.AllMembers)
+          text.Append(unsupported.Count == 0 ? "  - mapped: every member\n" : "  - mapped: every member but those below\n");
+        else
+          foreach (var group in type.Members.Where(m => m.IsMapped).GroupBy(m => m.Area))
+            AppendGroup(text, group.Key == type.Area ? "mapped" : $"mapped ({group.Key})", group.Select(m => $"`{m.Source}`"));
+        foreach (var group in unsupported.GroupBy(m => m.Area)) {
+          text.Append(group.Key == type.Area ? "  - unsupported:\n" : $"  - unsupported ({group.Key}):\n");
+          foreach (var m in group)
+            text.Append($"    - `{m.Source}`{(m.Note is null ? "" : ": " + m.Note)}\n");
+        }
+      }
+    }
   }
 
   private static void AppendType(StringBuilder text, TypeCoverage c) {

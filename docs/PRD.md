@@ -3335,6 +3335,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       hotkey prefix) and `ControlPaint` (WinForms' HLS shades, borders, 3-D borders, focus rectangle, button,
       check box and radio button faces through the platform's theme parts). A warm repaint allocates nothing
       (`WinFormsDrawingCompatTests`).
+- [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
+      (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
+      that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),
+      `SystemColors`/`SystemBrushes`/`SystemPens` from the theme in drawing code; a member using an unsupported or
+      unlisted type or member stays under `#if WINFORMS_ORIGINAL` with a report entry naming it, by file and line;
+      a converted method failing on a toolkit member is kept whole; the package is referenced only when converted
+      drawing compiles. A converted form builds, opens in the designer, and its handler draws the original's fill,
+      2-pixel pen, text alignment and outlines on a recording surface (`WinFormsDrawingConversionTests`);
+      `winforms-import.md` lists the table by area.
 - [x] Translate and compat tiers in the mapping (#512): `WinFormsMemberMap.Tier` (native, translate, compat, drop,
       unsupported); `WinFormsTranslation` rules for assignments, reads, event subscriptions through an adapter
       lambda and calls, applied in `InitializeComponent` and code-behind (`NotifyIcon.MouseClick`/`MouseDoubleClick`

@@ -11,13 +11,20 @@ namespace Hawkynt.NativeForms.Design;
 /// </summary>
 internal static class ImportDiagnostics {
   internal static readonly MetadataReference Toolkit = MetadataReference.CreateFromFile(typeof(Control).Assembly.Location);
+  private const string Package = "Hawkynt.NativeForms";
+  private const string CompatPackage = WinFormsMapping.CompatPackage;
   internal static readonly MetadataReference Compat = MetadataReference.CreateFromFile(typeof(WinForms.ControlCompat).Assembly.Location);
   private static readonly MetadataReference ChartingReference = MetadataReference.CreateFromFile(typeof(Charting.Chart).Assembly.Location);
 
+  /// <summary>
+  /// Compiles the files and keeps each statement that fails on a toolkit or package member under
+  /// <c>#if WINFORMS_ORIGINAL</c>. A method in <paramref name="drawing"/> (by file, the methods whose GDI+ drawing
+  /// was converted) is kept whole instead, as its drawing makes sense only together.
+  /// </summary>
   /// <param name="unparsedBefore">The files whose original text already had syntax errors; for any other file, a syntax error is the converter's fault.</param>
   /// <param name="referenced">The converted sources of the projects this one references.</param>
   internal static void Check(Dictionary<string, string> files, MetadataReference[] platform, MigrationReport report, CancellationToken token,
-      IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null) {
+      IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null, IReadOnlyDictionary<string, List<string>>? drawing = null) {
     MetadataReference[] references = [.. platform, Toolkit, Compat, ChartingReference];
     // The converted projects this one references, so their types are not taken for missing ones.
     if (referenced is { Count: > 0 })
@@ -38,8 +45,16 @@ internal static class ImportDiagnostics {
         var model = compilation.GetSemanticModel(tree);
         var text = tree.GetText(token);
         var guards = new Dictionary<StatementSyntax, Diagnostic>();
+        var methods = new Dictionary<MethodDeclarationSyntax, Diagnostic>();
+        var drawn = drawing?.GetValueOrDefault(tree.FilePath);
         foreach (var error in group) {
           var node = root.FindNode(error.Location.SourceSpan, getInnermostNodeForTie: true);
+          if (drawn is not null && node.AncestorsAndSelf().OfType<MethodDeclarationSyntax>().FirstOrDefault() is { } method
+              && drawn.Contains(method.Identifier.ValueText)) {
+            if (NativeMemberFailure(model, node, error.Id))
+              methods.TryAdd(method, error);
+            continue;
+          }
           if (node.AncestorsAndSelf().OfType<StatementSyntax>()
               .FirstOrDefault(s => s.Parent is BlockSyntax && s is ExpressionStatementSyntax or IfStatementSyntax) is not { } statement)
             continue;
@@ -49,10 +64,20 @@ internal static class ImportDiagnostics {
           guards.TryAdd(statement, error);
         }
 
-        if (guards.Count == 0)
+        if (guards.Count == 0 && methods.Count == 0)
           continue;
         var changes = new List<TextChange>();
         var newLine = files[tree.FilePath].Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        foreach (var (method, error) in methods.OrderBy(m => m.Key.SpanStart)) {
+          var original = method.ToString();
+          changes.Add(new(method.Span, $"{newLine}#if {WinFormsFallbacks.OriginalSymbol}{newLine}{original}{newLine}#endif{newLine}"));
+          report.Add(new(tree.FilePath, method.GetLocation().GetLineSpan().StartLinePosition.Line + 1,
+            method.Identifier.ValueText, MigrationOutcome.NeedsAttention,
+            $"Its GDI+ drawing was converted, but {error.GetMessage(System.Globalization.CultureInfo.InvariantCulture)} Converted declaration kept under #if {WinFormsFallbacks.OriginalSymbol}.") {
+              Original = original,
+            });
+          drawn!.Remove(method.Identifier.ValueText);
+        }
         foreach (var (statement, error) in guards.OrderBy(g => g.Key.SpanStart)) {
           if (statement.Ancestors().OfType<StatementSyntax>().Any(guards.ContainsKey))
             continue;
@@ -93,14 +118,14 @@ internal static class ImportDiagnostics {
 
   private static bool NativeMemberFailure(SemanticModel model, SyntaxNode node, string id) {
     if (id == "CS0103" && node.Parent is AssignmentExpressionSyntax add && add.IsKind(SyntaxKind.AddAssignmentExpression)
-        && model.GetSymbolInfo(add.Left).Symbol is IEventSymbol { ContainingAssembly.Name: "Hawkynt.NativeForms" or "Hawkynt.NativeForms.Charting" })
+        && model.GetSymbolInfo(add.Left).Symbol is IEventSymbol { ContainingAssembly.Name: Package or CompatPackage or "Hawkynt.NativeForms.Charting" })
       return true;
     if (id is not ("CS1061" or "CS0117" or "CS0200" or "CS0122" or "CS1501" or "CS1503" or "CS0029" or "CS0123" or "CS0079" or "CS1656" or "CS0021"))
       return false;
     foreach (var access in node.AncestorsAndSelf().OfType<MemberAccessExpressionSyntax>()) {
       var type = model.GetTypeInfo(access.Expression).Type as INamedTypeSymbol;
       for (; type is not null; type = type.BaseType)
-        if (type.ContainingAssembly?.Name is "Hawkynt.NativeForms" or "Hawkynt.NativeForms.Charting")
+        if (type.ContainingAssembly?.Name is Package or CompatPackage or "Hawkynt.NativeForms.Charting")
           return true;
     }
     return false;

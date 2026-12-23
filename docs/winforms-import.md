@@ -1559,3 +1559,384 @@ A column style of the table style that applies becomes a typed DataGridView colu
 | `System.Windows.Forms.ToolTipIcon` | `Hawkynt.NativeForms.ToolTipIcon` | – | – |
 | `System.Windows.Forms.TreeViewDrawMode` | `Hawkynt.NativeForms.TreeViewDrawMode` | – | – |
 | `System.Windows.Forms.View` | `Hawkynt.NativeForms.ListViewView` | – | – |
+
+## GDI+ drawing
+
+Painting code in code-behind (#470): a method, constructor, property or field that names a GDI+ type
+(`System.Drawing`, `System.Drawing.Drawing2D`, `System.Drawing.Text`, `TextRenderer`, `ControlPaint`) or
+reads a `System.Drawing.Graphics` has every such name written as the shim type in
+`Hawkynt.NativeForms.WinForms.Drawing` (package `Hawkynt.NativeForms.WinForms`), which draws through the
+toolkit's `IGraphics`. A handler's `e.Graphics` becomes one `Graphics` around the toolkit's surface for the
+whole call (`using var __graphics = new Graphics(e.Graphics);`), so transforms, clips and saved states last
+as long as they do in WinForms; an expression-bodied member wraps the surface where it reads it.
+`Color`, `Point`, `Size`, `Rectangle` and their `F` variants stay `System.Drawing`'s; `SystemColors`,
+`SystemBrushes` and `SystemPens` read the NativeForms theme in drawing code, while designer files keep
+`System.Drawing.SystemColors`.
+
+Pens, brushes, string formats, paths, matrices and regions hold no native resource: `using` blocks and
+`Dispose` calls stay as they are and cost nothing, and a pen or brush that is never disposed leaks nothing.
+The shared ones (`Pens.Red`, `SystemBrushes.Control`) cannot be changed, as in GDI+.
+
+A member that uses a type or member listed as unsupported below, or one the table does not list, is kept
+under `#if WINFORMS_ORIGINAL` and reported with its file and line, naming what it uses. A converted method
+whose drawing then fails on a toolkit member (a `DataGridView` method NativeForms lacks) is kept whole the
+same way, and the project references the package only when converted drawing is compiled.
+
+| Area | Types | Mapped members | Unsupported members | Unsupported types |
+| --- | ---: | ---: | ---: | --- |
+| shapes | 13 | 34 | 19 | – |
+| text | 10 | 13 | 7 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection`, `CharacterRange` |
+| images | 3 | 5 | 3 | `ImageAttributes`, `ColorMatrix` |
+| transforms | 3 | 24 | 17 | `CoordinateSpace` |
+| clipping | 2 | 21 | 10 | – |
+| paths | 2 | 30 | 11 | – |
+| gradients | 2 | 4 | 5 | `PathGradientBrush`, `Blend`, `ColorBlend`, `WrapMode` |
+| hatches | 0 | 0 | 0 | `HatchBrush`, `HatchStyle`, `TextureBrush` |
+| compositing | 6 | 7 | 1 | – |
+| pens and brushes | 12 | 14 | 11 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
+| state | 2 | 9 | 10 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager` |
+
+### Shapes
+
+- `System.Drawing.Graphics` → `Hawkynt.NativeForms.WinForms.Drawing.Graphics`: Wraps the handler's IGraphics once per call (`using var g = new Graphics(e.Graphics)`). Coordinates are rounded to device pixels; an outline covers Width + 1 by Height + 1 pixels as in GDI+.
+  - mapped: `Clear`, `DrawArc`, `DrawBezier`, `DrawBeziers`, `DrawClosedCurve`, `DrawCurve`, `DrawEllipse`, `DrawLine`, `DrawLines`, `DrawPie`, `DrawPolygon`, `DrawRectangle`, `DrawRectangles`, `DrawRoundedRectangle`, `FillClosedCurve`, `FillEllipse`, `FillPie`, `FillPolygon`, `FillRectangle`, `FillRectangles`, `FillRoundedRectangle`, `FillRegion`
+  - mapped (text): `DrawString`, `MeasureString`
+  - mapped (images): `DrawIcon`, `DrawIconUnstretched`, `DrawImage`, `DrawImageUnscaled`, `DrawImageUnscaledAndClipped`
+  - mapped (paths): `DrawPath`, `FillPath`
+  - mapped (transforms): `Transform`, `TranslateTransform`, `ScaleTransform`, `RotateTransform`, `MultiplyTransform`, `ResetTransform`, `PageUnit`
+  - mapped (clipping): `Clip`, `ClipBounds`, `VisibleClipBounds`, `IsClipEmpty`, `IsVisibleClipEmpty`, `SetClip`, `ResetClip`, `IntersectClip`, `TranslateClip`, `IsVisible`
+  - mapped (compositing): `SmoothingMode`, `TextRenderingHint`, `InterpolationMode`, `CompositingQuality`, `CompositingMode`, `PixelOffsetMode`, `TextContrast`
+  - mapped (state): `Save`, `Restore`, `BeginContainer`, `EndContainer`, `Flush`, `Dispose`, `DpiX`, `DpiY`, `GetNearestColor`
+  - unsupported (text):
+    - `MeasureCharacterRanges`: Character ranges need per-glyph layout the toolkit does not expose.
+  - unsupported (images):
+    - `DrawImageAbort`: No callback stops an image while it is drawn.
+    - `EnumerateMetafileProc`: No metafiles.
+    - `DrawCachedBitmap`: No cached device bitmaps.
+  - unsupported (transforms):
+    - `PageScale`: Drawing is in pixels; a page scale has no counterpart.
+    - `TransformElements`: Use Transform.
+    - `TransformPoints`: Coordinate spaces have no counterpart.
+  - unsupported (clipping):
+    - `ExcludeClip`: The clip is a rectangle; a hole in it has no counterpart.
+  - unsupported (compositing):
+    - `RenderingOrigin`: Only hatch brushes use it, and they have no counterpart.
+  - unsupported (state):
+    - `FromHdc`: A device context has no counterpart; paint in a Paint handler.
+    - `FromHwnd`: A window handle has no counterpart; paint in a Paint handler.
+    - `FromImage`: A bitmap is drawn through IPlatformBackend.CreateBitmapSurface; port it by hand.
+    - `GetHdc`: No device context.
+    - `ReleaseHdc`: No device context.
+    - `GetHalftonePalette`: No palettes.
+    - `CopyFromScreen`: No screen capture.
+    - `EnumerateMetafile`: No metafiles.
+    - `AddMetafileComment`: No metafiles.
+    - `GetContextInfo`: No device context.
+
+- `System.Drawing.Color` → `System.Drawing.Color`: The same System.Drawing.Primitives type.
+  - mapped: every member
+
+- `System.Drawing.Point` → `System.Drawing.Point`: The same System.Drawing.Primitives type.
+  - mapped: every member
+
+- `System.Drawing.PointF` → `System.Drawing.PointF`: The same System.Drawing.Primitives type.
+  - mapped: every member
+
+- `System.Drawing.Size` → `System.Drawing.Size`: The same System.Drawing.Primitives type.
+  - mapped: every member
+
+- `System.Drawing.SizeF` → `System.Drawing.SizeF`: The same System.Drawing.Primitives type.
+  - mapped: every member
+
+- `System.Drawing.Rectangle` → `System.Drawing.Rectangle`: The same System.Drawing.Primitives type.
+  - mapped: every member
+
+- `System.Drawing.RectangleF` → `System.Drawing.RectangleF`: The same System.Drawing.Primitives type.
+  - mapped: every member
+
+- `System.Drawing.KnownColor` → `System.Drawing.KnownColor`: The same System.Drawing.Primitives type.
+  - mapped: every member
+
+- `System.Drawing.ColorTranslator` → `System.Drawing.ColorTranslator`: The same System.Drawing.Primitives type.
+  - mapped: every member
+
+- `System.Windows.Forms.ControlPaint` → `Hawkynt.NativeForms.WinForms.Drawing.ControlPaint`: Shades follow WinForms' HLS rules; button, check box and radio button faces come from the platform's theme parts where the surface has them.
+  - mapped: `Light`, `LightLight`, `Dark`, `DarkDark`, `DrawBorder`, `DrawBorder3D`, `DrawButton`, `DrawCheckBox`, `DrawRadioButton`, `DrawFocusRectangle`, `DrawStringDisabled`, `DrawSizeGrip`
+  - unsupported:
+    - `ContrastControlDark`: No high-contrast special case.
+    - `CreateHBitmap16Bit`: No native bitmaps.
+    - `CreateHBitmapColorMask`: No native bitmaps.
+    - `CreateHBitmapTransparencyMask`: No native bitmaps.
+    - `DrawCaptionButton`: Caption buttons belong to the window frame.
+    - `DrawComboButton`: Not drawn yet.
+    - `DrawContainerGrabHandle`: Designer adornments have no counterpart.
+    - `DrawGrabHandle`: Designer adornments have no counterpart.
+    - `DrawGrid`: Designer adornments have no counterpart.
+    - `DrawImageDisabled`: Images have no disabled rendering here yet.
+    - `DrawLockedFrame`: Designer adornments have no counterpart.
+    - `DrawMenuGlyph`: Not drawn yet.
+    - `DrawMixedCheckBox`: Not drawn yet.
+    - `DrawReversibleFrame`: No drawing on the screen.
+    - `DrawReversibleLine`: No drawing on the screen.
+    - `DrawScrollButton`: Not drawn yet.
+    - `DrawSelectionFrame`: Designer adornments have no counterpart.
+    - `DrawVisualStyleBorder`: Not drawn yet.
+    - `FillReversibleRectangle`: No drawing on the screen.
+
+- `System.Windows.Forms.ButtonState` → `Hawkynt.NativeForms.WinForms.Drawing.ButtonState`
+  - mapped: every member
+
+- `System.Windows.Forms.ButtonBorderStyle` → `Hawkynt.NativeForms.WinForms.Drawing.ButtonBorderStyle`
+  - mapped: every member
+
+### Text
+
+- `System.Drawing.StringFormat` → `Hawkynt.NativeForms.WinForms.Drawing.StringFormat`: Alignment and LineAlignment become the toolkit's ContentAlignment; text wraps between words unless NoWrap is set; the ellipsis trimmings become TextTrimming.Ellipsis.
+  - mapped: `Alignment`, `LineAlignment`, `FormatFlags`, `Trimming`, `HotkeyPrefix`, `GenericDefault`, `GenericTypographic`, `Clone`, `Dispose`
+  - unsupported:
+    - `SetTabStops`: Tabs are drawn as the platform draws them.
+    - `GetTabStops`: Tabs are drawn as the platform draws them.
+    - `SetMeasurableCharacterRanges`: No character ranges.
+    - `DigitSubstitutionLanguage`: Digits are drawn as the platform draws them.
+    - `DigitSubstitutionMethod`: Digits are drawn as the platform draws them.
+    - `SetDigitSubstitution`: Digits are drawn as the platform draws them.
+
+- `System.Drawing.StringAlignment` → `Hawkynt.NativeForms.WinForms.Drawing.StringAlignment`
+  - mapped: every member
+
+- `System.Drawing.StringTrimming` → `Hawkynt.NativeForms.WinForms.Drawing.StringTrimming`
+  - mapped: every member
+
+- `System.Drawing.StringFormatFlags` → `Hawkynt.NativeForms.WinForms.Drawing.StringFormatFlags`
+  - mapped: every member
+
+- `System.Drawing.Text.HotkeyPrefix` → `Hawkynt.NativeForms.WinForms.Drawing.HotkeyPrefix`: Show and Hide both leave the ampersand out; no underline is drawn.
+  - mapped: every member
+
+- `System.Drawing.FontFamily` → unsupported: Fonts are a family name, a size and a style; use the family's name.
+
+- `System.Drawing.Text.PrivateFontCollection` → unsupported: Fonts come from the platform.
+
+- `System.Drawing.Text.InstalledFontCollection` → unsupported: Fonts come from the platform.
+
+- `System.Drawing.CharacterRange` → unsupported: No character ranges.
+
+- `System.Drawing.Font` → `Hawkynt.NativeForms.Drawing.Font`: The toolkit's font through the WinForms mapping's font conversion.
+  - mapped: every member
+
+- `System.Drawing.FontStyle` → `Hawkynt.NativeForms.Drawing.FontStyle`
+  - mapped: every member
+
+- `System.Drawing.ContentAlignment` → `Hawkynt.NativeForms.Drawing.ContentAlignment`
+  - mapped: every member
+
+- `System.Windows.Forms.TextRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.TextRenderer`: TextFormatFlags become the toolkit's alignment, word break and ellipsis; a rectangle without flags centres the text, as in WinForms; hotkey ampersands are not drawn.
+  - mapped: `DrawText`, `MeasureText`
+
+- `System.Windows.Forms.TextFormatFlags` → `Hawkynt.NativeForms.WinForms.Drawing.TextFormatFlags`: Alignment, WordBreak, SingleLine, the ellipses and the prefix flags are honoured; the others are kept.
+  - mapped: every member
+
+### Images
+
+- `System.Drawing.Imaging.ImageAttributes` → unsupported: Colour matrices and remapping have no counterpart.
+
+- `System.Drawing.Imaging.ColorMatrix` → unsupported: Colour matrices have no counterpart.
+
+- `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
+  - mapped: every member
+
+- `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
+  - mapped: every member
+
+- `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
+  - mapped: every member
+
+### Transforms
+
+- `System.Drawing.GraphicsUnit` → `Hawkynt.NativeForms.WinForms.Drawing.GraphicsUnit`
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.Matrix` → `Hawkynt.NativeForms.WinForms.Drawing.Matrix`: Row-vector convention and MatrixOrder as in GDI+.
+  - mapped: `Elements`, `OffsetX`, `OffsetY`, `IsIdentity`, `IsInvertible`, `Reset`, `Translate`, `Scale`, `Rotate`, `RotateAt`, `Shear`, `Multiply`, `Invert`, `TransformPoints`, `TransformVectors`, `Clone`, `Dispose`
+  - unsupported:
+    - `MatrixElements`: Use Elements.
+    - `VectorTransformPoints`: Use TransformVectors.
+
+- `System.Drawing.Drawing2D.MatrixOrder` → `Hawkynt.NativeForms.WinForms.Drawing.MatrixOrder`
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.CoordinateSpace` → unsupported: Coordinate spaces have no counterpart.
+
+### Clipping
+
+- `System.Drawing.Drawing2D.CombineMode` → `Hawkynt.NativeForms.WinForms.Drawing.CombineMode`: Union and Xor clip to the box around both; Exclude keeps the current clip.
+  - mapped: every member
+
+- `System.Drawing.Region` → `Hawkynt.NativeForms.WinForms.Drawing.Region`: Kept as a rectangle: a region from a path, or the union of two that do not make a rectangle, is the box around it.
+  - mapped: `Intersect`, `Union`, `Translate`, `MakeEmpty`, `MakeInfinite`, `GetBounds`, `IsEmpty`, `IsInfinite`, `IsVisible`, `Clone`, `Dispose`
+  - unsupported:
+    - `Complement`: The region is a rectangle.
+    - `Exclude`: The region is a rectangle.
+    - `Xor`: The region is a rectangle.
+    - `Transform`: Use Translate.
+    - `FromHrgn`: No native regions.
+    - `GetHrgn`: No native regions.
+    - `ReleaseHrgn`: No native regions.
+    - `GetRegionData`: No native regions.
+    - `GetRegionScans`: No native regions.
+
+### Paths
+
+- `System.Drawing.Drawing2D.FillMode` → `Hawkynt.NativeForms.Drawing.FillMode`: The toolkit's own fill rules (IGraphics.FillPath).
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.GraphicsPath` → `Hawkynt.NativeForms.WinForms.Drawing.GraphicsPath`: Curves are flattened into points as they are added; a fill covers every figure as one shape by FillMode, so an inner figure is a hole by default.
+  - mapped: `AddArc`, `AddBezier`, `AddBeziers`, `AddClosedCurve`, `AddCurve`, `AddEllipse`, `AddLine`, `AddLines`, `AddPath`, `AddPie`, `AddPolygon`, `AddRectangle`, `AddRectangles`, `AddRoundedRectangle`, `CloseAllFigures`, `CloseFigure`, `StartFigure`, `Reset`, `FillMode`, `Flatten`, `GetBounds`, `GetLastPoint`, `IsVisible`, `PathPoints`, `PointCount`, `Transform`, `Clone`, `Dispose`
+  - unsupported:
+    - `AddString`: Text outlines have no counterpart.
+    - `ClearMarkers`: No markers.
+    - `SetMarkers`: No markers.
+    - `GetPathPoints`: Use PathPoints.
+    - `GetPathTypes`: Points carry no types once flattened.
+    - `PathTypes`: Points carry no types once flattened.
+    - `PathData`: Points carry no types once flattened.
+    - `IsOutlineVisible`: No hit test against a widened outline.
+    - `Reverse`: No reversal.
+    - `Warp`: No warping.
+    - `Widen`: No widening.
+
+### Gradients
+
+- `System.Drawing.Drawing2D.LinearGradientBrush` → `Hawkynt.NativeForms.WinForms.Drawing.LinearGradientBrush`: A rectangle is filled with IGraphics.FillGradient along the axis nearer the brush's angle; other shapes in the middle colour.
+  - mapped: `LinearColors`, `Rectangle`, `GammaCorrection`, `Clone`
+  - unsupported:
+    - `Blend`: Only two-colour linear blends.
+    - `InterpolationColors`: Only two colours.
+    - `SetBlendTriangularShape`: Only linear blends.
+    - `SetSigmaBellShape`: Only linear blends.
+    - `WrapMode`: The gradient is clamped at the brush's rectangle.
+  - unsupported (transforms):
+    - `Transform`: No brush transforms.
+    - `MultiplyTransform`: No brush transforms.
+    - `ResetTransform`: No brush transforms.
+    - `RotateTransform`: No brush transforms.
+    - `ScaleTransform`: No brush transforms.
+    - `TranslateTransform`: No brush transforms.
+
+- `System.Drawing.Drawing2D.LinearGradientMode` → `Hawkynt.NativeForms.WinForms.Drawing.LinearGradientMode`: The diagonal modes are drawn along the nearer axis.
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.PathGradientBrush` → unsupported: Radial gradients have no IGraphics counterpart yet.
+
+- `System.Drawing.Drawing2D.Blend` → unsupported: Only two-colour linear blends.
+
+- `System.Drawing.Drawing2D.ColorBlend` → unsupported: Only two-colour linear blends.
+
+- `System.Drawing.Drawing2D.WrapMode` → unsupported: Gradients are clamped.
+
+### Hatches
+
+- `System.Drawing.Drawing2D.HatchBrush` → unsupported: Hatch patterns have no IGraphics counterpart yet.
+
+- `System.Drawing.Drawing2D.HatchStyle` → unsupported: Hatch patterns have no IGraphics counterpart yet.
+
+- `System.Drawing.TextureBrush` → unsupported: Tiled image fills have no IGraphics counterpart yet.
+
+### Compositing
+
+- `System.Drawing.Text.TextRenderingHint` → `Hawkynt.NativeForms.WinForms.Drawing.TextRenderingHint`: Kept; every platform has one text renderer.
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.SmoothingMode` → `Hawkynt.NativeForms.WinForms.Drawing.SmoothingMode`: Kept; it changes nothing.
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.InterpolationMode` → `Hawkynt.NativeForms.WinForms.Drawing.InterpolationMode`: NearestNeighbor draws images crisp; every other value is kept and changes nothing.
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.CompositingQuality` → `Hawkynt.NativeForms.WinForms.Drawing.CompositingQuality`: Kept; it changes nothing.
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.CompositingMode` → `Hawkynt.NativeForms.WinForms.Drawing.CompositingMode`: Kept; it changes nothing.
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.PixelOffsetMode` → `Hawkynt.NativeForms.WinForms.Drawing.PixelOffsetMode`: Kept; it changes nothing.
+  - mapped: every member
+
+### Pens and brushes
+
+- `System.Drawing.Pen` → `Hawkynt.NativeForms.WinForms.Drawing.Pen`: Holds no native resource; `using` blocks and Dispose stay and do nothing.
+  - mapped: `Color`, `Width`, `Brush`, `DashStyle`, `StartCap`, `EndCap`, `LineJoin`, `SetLineCap`, `Clone`, `Dispose`
+  - unsupported:
+    - `Alignment`: Strokes are centred.
+    - `CompoundArray`: No compound lines.
+    - `CustomEndCap`: No custom caps.
+    - `CustomStartCap`: No custom caps.
+    - `DashCap`: Dashes end as the backend ends them.
+    - `DashOffset`: Dash patterns start at the line's start.
+    - `DashPattern`: Only the five dash styles.
+    - `MiterLimit`: Corners join as the backend joins them.
+    - `PenType`: Every pen is a solid colour.
+  - unsupported (transforms):
+    - `Transform`: No pen transforms.
+    - `MultiplyTransform`: No pen transforms.
+    - `ResetTransform`: No pen transforms.
+    - `RotateTransform`: No pen transforms.
+    - `ScaleTransform`: No pen transforms.
+    - `TranslateTransform`: No pen transforms.
+
+- `System.Drawing.Brush` → `Hawkynt.NativeForms.WinForms.Drawing.Brush`: Holds no native resource.
+  - mapped: `Clone`, `Dispose`
+
+- `System.Drawing.SolidBrush` → `Hawkynt.NativeForms.WinForms.Drawing.SolidBrush`
+  - mapped: `Color`, `Clone`
+
+- `System.Drawing.Brushes` → `Hawkynt.NativeForms.WinForms.Drawing.Brushes`: One shared, unchangeable instance per named colour.
+  - mapped: every member
+
+- `System.Drawing.Pens` → `Hawkynt.NativeForms.WinForms.Drawing.Pens`: One shared, unchangeable instance per named colour.
+  - mapped: every member
+
+- `System.Drawing.SystemBrushes` → `Hawkynt.NativeForms.WinForms.Drawing.SystemBrushes`: In the colour the NativeForms theme gives the system colour now.
+  - mapped: every member
+
+- `System.Drawing.SystemPens` → `Hawkynt.NativeForms.WinForms.Drawing.SystemPens`: In the colour the NativeForms theme gives the system colour now.
+  - mapped: every member
+
+- `System.Drawing.SystemColors` → `Hawkynt.NativeForms.WinForms.Drawing.SystemColors`: In code-behind, read from the NativeForms theme (application theme, else the desktop's); colours the theme has no role for keep System.Drawing's value. Designer files keep System.Drawing.SystemColors.
+  - mapped: every member but those below
+  - unsupported:
+    - `UseAlternativeColorSet`: Dark mode follows the NativeForms theme.
+
+- `System.Drawing.Drawing2D.LineCap` → `Hawkynt.NativeForms.WinForms.Drawing.LineCap`: Kept on the pen; lines end and join as the backend draws them.
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.LineJoin` → `Hawkynt.NativeForms.WinForms.Drawing.LineJoin`: Kept on the pen; lines end and join as the backend draws them.
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.DashStyle` → `Hawkynt.NativeForms.Drawing.DashStyle`: The toolkit's own dash styles.
+  - mapped: every member but those below
+  - unsupported:
+    - `Custom`: Only the five dash styles.
+
+- `System.Drawing.Drawing2D.CustomLineCap` → unsupported: No custom caps.
+
+- `System.Drawing.Drawing2D.AdjustableArrowCap` → unsupported: No custom caps.
+
+- `System.Drawing.Drawing2D.PenAlignment` → unsupported: Strokes are centred.
+
+- `System.Drawing.Drawing2D.DashCap` → `Hawkynt.NativeForms.WinForms.Drawing.DashCap`: Kept for Pen.SetLineCap; dashes end as the backend ends them.
+  - mapped: every member
+
+### State
+
+- `System.Drawing.Drawing2D.GraphicsState` → `Hawkynt.NativeForms.WinForms.Drawing.GraphicsState`
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.GraphicsContainer` → `Hawkynt.NativeForms.WinForms.Drawing.GraphicsContainer`
+  - mapped: every member
+
+- `System.Drawing.BufferedGraphics` → unsupported: Every NativeForms surface is double-buffered already.
+
+- `System.Drawing.BufferedGraphicsContext` → unsupported: Every NativeForms surface is double-buffered already.
+
+- `System.Drawing.BufferedGraphicsManager` → unsupported: Every NativeForms surface is double-buffered already.
