@@ -493,8 +493,14 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// <summary>AppKit's paint callback, dispatched to the canvas that owns the view.</summary>
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void DrawRect(nint self, nint selector, CocoaRuntime.CGRect dirty) {
-    if (!_canvases.TryGetValue(self, out var canvas))
+    if (!_canvases.TryGetValue(self, out var canvas)) {
+      // A window's content view is of this class too, with no canvas behind it: it paints the
+      // window's background image, if the window has one.
+      if (CocoaNative.CurrentContext() is var windowContext and not 0)
+        CocoaWindowPeer.DrawBackground(self, windowContext);
+
       return;
+    }
 
     var context = CocoaNative.CurrentContext();
     if (context == 0)
