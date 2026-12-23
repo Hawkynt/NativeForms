@@ -276,7 +276,7 @@ internal static class WinFormsMappingValidator {
     }
   }
 
-  private static ITypeSymbol Plain(ITypeSymbol type)
+  internal static ITypeSymbol Plain(ITypeSymbol type)
     => type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n ? n.TypeArguments[0] : type.WithNullableAnnotation(NullableAnnotation.NotAnnotated);
 
   private static void ValidateEnum(WinFormsEnumMap map, WinFormsReference reference, List<string> problems) {

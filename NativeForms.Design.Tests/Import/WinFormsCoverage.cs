@@ -1,4 +1,5 @@
 using System.Text;
+using Hawkynt.NativeForms.ComponentModel;
 using Microsoft.CodeAnalysis;
 
 namespace Hawkynt.NativeForms.Design.Tests;
@@ -36,6 +37,46 @@ internal static class WinFormsCoverage {
       : props.Concat(evs).All(m => m.IsHandled) ? Status.Mapped
       : Status.Partial;
     return new(type, status, props, evs, type.Methods);
+  }
+
+  /// <summary>
+  /// The members still <em>not mapped yet</em> although the toolkit type has one of the same name and kind
+  /// that the table could map as it is (#467): a property of the same type (an enum through its enum map,
+  /// a font, image or cursor through their conversions) that the designer offers, or an event whose
+  /// handler takes the same arguments. Each is <c>Type.Member</c>.
+  /// </summary>
+  public static IReadOnlyList<string> UnmappedCounterparts(WinFormsMapping mapping, DesignerCatalog catalog, WinFormsReference reference) {
+    var found = new List<string>();
+    foreach (var type in mapping.Types.Where(t => t.IsSupported && !WinFormsMappingValidator.IsOutsideReferencePack(t))) {
+      if (reference.Source(type.Source) is not { } source || reference.Target(type.Target!) is not { } target)
+        continue;
+
+      var info = type.IsBase ? null : catalog.Types.FirstOrDefault(t => t.FullName == target.ToDisplayString());
+      var coverage = Of(type, reference);
+      foreach (var member in coverage.Properties.Where(m => m.Map is null))
+        if (WinFormsReference.Property(source, member.Name) is { } from && WinFormsReference.Property(target, member.Name) is { } to
+            && (to.SetMethod is { DeclaredAccessibility: Accessibility.Public } || from.SetMethod is null)
+            && (info is null || info.FindProperty(member.Name) is not null) && SameValue(mapping, from.Type, to.Type))
+          found.Add($"{type.Name}.{member.Name}");
+
+      foreach (var member in coverage.Events.Where(m => m.Map is null))
+        if (WinFormsReference.Event(source, member.Name) is { } from && WinFormsReference.Event(target, member.Name) is { } to
+            && (info is null || info.FindEvent(member.Name) is not null) && WinFormsReference.ArgsOf(from) == WinFormsReference.ArgsOf(to))
+          found.Add($"{type.Name}.{member.Name}");
+    }
+
+    return found;
+  }
+
+  private static bool SameValue(WinFormsMapping mapping, ITypeSymbol from, ITypeSymbol to) {
+    var (source, target) = (WinFormsMappingValidator.Plain(from), WinFormsMappingValidator.Plain(to));
+    if (source.TypeKind == TypeKind.Enum)
+      return mapping.FindEnum(source.ToDisplayString())?.Target == target.ToDisplayString();
+
+    return (source.Name, target.Name) switch {
+      ("Image" or "Bitmap", "IImage") or ("Font", "Font") or ("Cursor", "Cursor") => true,
+      var (a, b) => a == b && target.TypeKind != TypeKind.Enum,
+    };
   }
 
   public static string Render(WinFormsMapping mapping, WinFormsReference reference) {

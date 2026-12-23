@@ -225,6 +225,53 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_MembersTheToolkitAlreadyHad_When_AFormUsesThem_Then_TheyCarryOverInsteadOfMovingOut() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Entry.Designer.cs"] = """
+        namespace Store;
+        partial class Entry {
+          private void InitializeComponent() {
+            this.phone = new System.Windows.Forms.MaskedTextBox();
+            this.grid = new System.Windows.Forms.DataGridView();
+            this.SuspendLayout();
+            this.phone.Mask = "(999) 000-0000";
+            this.phone.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            this.phone.HelpRequested += new System.Windows.Forms.HelpEventHandler(this.PhoneHelp);
+            this.grid.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.DisplayedCells;
+            this.Controls.Add(this.phone);
+            this.Controls.Add(this.grid);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.MaskedTextBox phone;
+          private System.Windows.Forms.DataGridView grid;
+        }
+        """,
+      ["Entry.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Entry : Form {
+          public Entry() { InitializeComponent(); }
+          private void PhoneHelp(object sender, HelpEventArgs e) { e.Handled = true; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Entry.Designer.cs"];
+    Compile(result.Files);
+    var doc = DesignDocument.Parse(converted);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(result.Files["Entry.cs"], Does.Not.Contain(WinFormsFallbacks.UnsupportedMethod));
+      Assert.That(converted, Does.Contain("ContentAlignment.MiddleRight;"));
+      Assert.That(converted, Does.Contain("DataGridViewAutoSizeRowsMode.AllCells;"));
+      Assert.That(converted, Does.Contain("this.phone.HelpRequested += this.PhoneHelp;"));
+      Assert.That(doc.Diagnostics, Is.Empty, converted);
+      Assert.That(result.Report.Items.Where(i => i.File.StartsWith("Entry", StringComparison.Ordinal)).Select(i => i.Outcome),
+        Has.None.EqualTo(MigrationOutcome.NeedsAttention).And.None.EqualTo(MigrationOutcome.Fallback));
+    });
+  }
+
+  [Test]
   public void Code_behind_uses_symbols_preserves_unrelated_names_and_keeps_unavailable_calls() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Home.cs"] = """

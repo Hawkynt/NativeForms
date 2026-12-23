@@ -35,7 +35,7 @@ public sealed partial class WinFormsMapping {
         Unsupported("DataBindings", WinFormsFallback.ConditionalCode, "WinForms bindings name members by string and convert by reflection; rebind with Bind (docs/designer.md, Data bindings)."),
       ],
       Events = [
-        ..Same("Click", "DoubleClick", "DragDrop", "DragEnter", "DragLeave", "DragOver", "Enter", "KeyDown", "KeyPress", "KeyUp", "Leave", "LocationChanged", "MouseDoubleClick", "MouseDown", "MouseEnter", "MouseLeave", "MouseMove", "MouseUp", "Move", "PreviewKeyDown", "Resize", "SizeChanged", "TextChanged"),
+        ..Same("Click", "DoubleClick", "DragDrop", "DragEnter", "DragLeave", "DragOver", "Enter", "HelpRequested", "KeyDown", "KeyPress", "KeyUp", "Leave", "LocationChanged", "MouseDoubleClick", "MouseDown", "MouseEnter", "MouseLeave", "MouseMove", "MouseUp", "Move", "PreviewKeyDown", "Resize", "SizeChanged", "TextChanged"),
       ],
       Methods = [
         ..Same("SuspendLayout", "ResumeLayout", "PerformLayout", "Controls.Add", "Controls.AddRange"),
@@ -112,7 +112,12 @@ public sealed partial class WinFormsMapping {
         ..Same("DropDownItems.Add", "DropDownItems.AddRange"),
       ],
     },
-    Map("ToolStripControlHost", "ToolStripItem", "ToolStripControlHost") with { IsBase = true },
+    Map("ToolStripControlHost", "ToolStripItem", "ToolStripControlHost") with {
+      IsBase = true,
+      Events = [
+        ..HostedControlEvents(),
+      ],
+    },
     Map("ToolStripDropDown", "ToolStrip", null) with {
       IsBase = true,
       Note = "A drop-down is a window of its own in WinForms; NativeForms' ContextMenuStrip is a component.",
@@ -267,7 +272,8 @@ public sealed partial class WinFormsMapping {
     },
     Map("MaskedTextBox", "TextBoxBase", "MaskedTextBox") with {
       Properties = [
-        ..Same("Mask", "PasswordChar", "PromptChar", "UseSystemPasswordChar"),
+        ..Same("Mask", "PasswordChar", "PromptChar", "SelectedText", "UseSystemPasswordChar"),
+        Enum("TextAlign"),
       ],
       Events = [
         ..Same("MaskInputRejected"),
@@ -422,6 +428,7 @@ public sealed partial class WinFormsMapping {
     Map("DataGridView", "Control", "DataGridView") with {
       Properties = [
         ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "MultiSelect", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
+        Enum("AutoSizeRowsMode"),
         Enum("EditMode"),
       ],
       Events = [
@@ -509,7 +516,6 @@ public sealed partial class WinFormsMapping {
       ],
       Events = [
         ..Same("DropDown", "DropDownClosed", "SelectedIndexChanged", "TextChanged"),
-        ..HostedControlEvents(),
       ],
       Methods = [
         ..Same("Items.Add", "Items.AddRange"),
@@ -524,12 +530,14 @@ public sealed partial class WinFormsMapping {
       ],
       Events = [
         ..Same("TextChanged"),
-        ..HostedControlEvents(),
       ],
     },
     Map("ToolStripProgressBar", "ToolStripControlHost", "ToolStripProgressBarItem") with {
       Properties = [
         ..Same("Maximum", "Minimum", "Value"),
+      ],
+      Events = [
+        ..HostedControlEvents().Select(static e => Drop(e.Source, "A progress bar takes no focus or keys; WinForms hides the event too.")),
       ],
     },
 
@@ -660,6 +668,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("CheckState", "CheckState", "Unchecked", "Checked", "Indeterminate"),
     EnumMap("ComboBoxStyle", "ComboBoxStyle", "Simple", "DropDown", "DropDownList"),
     EnumMap("System.Drawing.ContentAlignment", "Drawing.ContentAlignment", "TopLeft", "TopCenter", "TopRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "BottomLeft", "BottomCenter", "BottomRight"),
+    EnumMap("DataGridViewAutoSizeRowsMode", "DataGridViewAutoSizeRowsMode", "None", "AllHeaders=", "AllCellsExceptHeaders=AllCells", "AllCells", "DisplayedHeaders=", "DisplayedCellsExceptHeaders=AllCells", "DisplayedCells=AllCells"),
     EnumMap("DataGridViewEditMode", "DataGridViewEditMode", "EditOnEnter", "EditOnKeystroke=EditOnKeystrokeOrF2", "EditOnKeystrokeOrF2", "EditOnF2=EditOnKeystrokeOrF2", "EditProgrammatically"),
     EnumMap("DateTimePickerFormat", "DateTimePickerFormat", "Long", "Short", "Time", "Custom"),
     EnumMap("Day", "System.DayOfWeek", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Default="),
@@ -697,8 +706,8 @@ public sealed partial class WinFormsMapping {
     Unsupported("TextImageRelation", WinFormsFallback.ConditionalCode, $"A NativeForms {control} has no TextImageRelation."),
   ];
 
-  /// <summary>The control events WinForms' ToolStripControlHost declares, which the toolkit's combo and
-  /// text box items forward from their hosted control (the progress bar item hosts none).</summary>
+  /// <summary>The control events WinForms' ToolStripControlHost declares, which the toolkit's host forwards
+  /// from its hosted control (the progress bar item hosts none).</summary>
   private static IEnumerable<WinFormsMemberMap> HostedControlEvents() => Same("Enter", "KeyDown", "KeyPress", "KeyUp", "Leave");
 
   private static string Full(string name) => name.Contains('.', StringComparison.Ordinal) ? name : Forms + name;

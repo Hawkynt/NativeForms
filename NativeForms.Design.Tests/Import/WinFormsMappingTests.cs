@@ -142,6 +142,26 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_TheTable_Then_NoMemberWithAToolkitCounterpartIsLeftUnmapped() {
+    var unmapped = WinFormsCoverage.UnmappedCounterparts(Mapping, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.That(unmapped, Is.Empty, "The toolkit has these members; map them in WinFormsMapping.Data.cs:" + Environment.NewLine + string.Join(Environment.NewLine, unmapped));
+  }
+
+  [Test]
+  public void Given_AMemberTheToolkitHasButTheTableDoesNotList_Then_TheCheckNamesIt() {
+    var control = Mapping.FindType("Control")!;
+    var bogus = new WinFormsMapping(1, [
+      .. Mapping.Types.Where(t => t != control),
+      control with { Properties = [.. control.Properties.Where(p => p.Source != "Visible")], Events = [.. control.Events.Where(e => e.Source != "Click")] },
+    ], Mapping.Enums);
+
+    var unmapped = WinFormsCoverage.UnmappedCounterparts(bogus, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.That(unmapped, Is.SupersetOf(new[] { "Control.Visible", "Control.Click" }));
+  }
+
+  [Test]
   public void Given_ATypeListedTwice_Then_TheTableIsRejected()
     => Assert.That(() => new WinFormsMapping(1, [Mapping.Types[0], Mapping.Types[0]], []), Throws.ArgumentException);
 

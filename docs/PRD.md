@@ -2807,6 +2807,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] `docs/winforms-import.md` generated from the table (mapped, partial, unsupported per type, with
       properties and events, and the missing types); a test fails when it is stale.
 - [x] Follow-up issues for the NativeForms controls the table lists as missing (#347 to #354).
+- [x] Members the toolkit already has are mapped (`Control.HelpRequested`, the `ToolStripControlHost` focus and
+      key events, `DataGridView.AutoSizeRowsMode`, `MaskedTextBox.SelectedText`/`TextAlign`), and a test names
+      every *not mapped yet* member whose toolkit counterpart exists with the same name and type (#467).
 - [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
       `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle` and `Icon` carried over, `ContainerControl`
       and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind
