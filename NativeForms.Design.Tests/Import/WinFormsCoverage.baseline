@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 22
-members mapped: 657
-members not mapped: 695
-members unsupported: 18
-types mapped: 30
-types partial: 31
+members mapped: 677
+members not mapped: 676
+members unsupported: 12
+types mapped: 32
+types partial: 29
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -37,26 +37,8 @@ member BindingSource.ListChanged: not mapped
 member BindingSource.PositionChanged: not mapped
 member BindingSource.Sort: not mapped
 member Button.AutoSizeMode: not mapped
-member ButtonBase.AutoEllipsis: not mapped
 member ButtonBase.AutoSize: not mapped
 member ButtonBase.AutoSizeChanged: not mapped
-member ButtonBase.CommandCanExecuteChanged: not mapped
-member ButtonBase.CommandChanged: not mapped
-member ButtonBase.CommandParameter: not mapped
-member ButtonBase.CommandParameterChanged: not mapped
-member ButtonBase.FlatAppearance: not mapped
-member ButtonBase.ImageIndex: not mapped
-member ButtonBase.ImageKey: not mapped
-member ButtonBase.ImageList: not mapped
-member ButtonBase.TextAlign: not mapped
-member ButtonBase.UseMnemonic: not mapped
-member CheckBox.Appearance: not mapped
-member CheckBox.AppearanceChanged: not mapped
-member CheckBox.AutoCheck: not mapped
-member CheckBox.CheckAlign: not mapped
-member CheckBox.FlatStyle: unsupported
-member CheckBox.ImageAlign: unsupported
-member CheckBox.TextImageRelation: unsupported
 member ContextMenu.Collapse: not mapped
 member ContextMenu.Popup: not mapped
 member ContextMenu.RightToLeft: not mapped
@@ -508,13 +490,6 @@ member PropertyGrid.UseCompatibleTextRendering: not mapped
 member PropertyGrid.ViewBackColor: not mapped
 member PropertyGrid.ViewBorderColor: not mapped
 member PropertyGrid.ViewForeColor: not mapped
-member RadioButton.Appearance: not mapped
-member RadioButton.AppearanceChanged: not mapped
-member RadioButton.AutoCheck: not mapped
-member RadioButton.CheckAlign: not mapped
-member RadioButton.FlatStyle: unsupported
-member RadioButton.ImageAlign: unsupported
-member RadioButton.TextImageRelation: unsupported
 member ScrollBar.ScaleScrollBarForDpiChange: not mapped
 member ScrollableControl.AutoScroll: not mapped
 member ScrollableControl.AutoScrollMargin: not mapped
@@ -726,7 +701,6 @@ type BindingNavigator: unsupported
 type BindingSource: unsupported
 type Button: partial
 type Chart: unsupported
-type CheckBox: partial
 type ContextMenu: unsupported
 type DataGrid: unsupported
 type DataGridBoolColumn: unsupported
@@ -759,7 +733,6 @@ type PrintPreviewControl: unsupported
 type PrintPreviewDialog: unsupported
 type ProgressBar: partial
 type PropertyGrid: partial
-type RadioButton: partial
 type SplitContainer: partial
 type Splitter: unsupported
 type StatusBar: unsupported
