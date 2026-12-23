@@ -213,6 +213,50 @@ internal sealed class ResourceImportTests : ImportFixture {
     this.Compile(result);
   }
 
+  [Test]
+  public async Task Given_background_images_and_their_layouts_Then_the_import_maps_them_onto_the_toolkit() {
+    this.WriteForm("""
+        private System.Windows.Forms.Panel header;
+        private System.Windows.Forms.ListView files;
+        private System.Windows.Forms.ToolStrip tools;
+        private System.Windows.Forms.ToolStripButton save;
+        """, """
+        this.header = new System.Windows.Forms.Panel();
+        this.files = new System.Windows.Forms.ListView();
+        this.tools = new System.Windows.Forms.ToolStrip();
+        this.save = new System.Windows.Forms.ToolStripButton();
+        this.header.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("header.BackgroundImage")));
+        this.header.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+        this.files.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("header.BackgroundImage")));
+        this.files.BackgroundImageTiled = true;
+        this.save.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("header.BackgroundImage")));
+        this.save.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
+        this.tools.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.save });
+        this.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("$this.BackgroundImage")));
+        this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+        this.Controls.Add(this.header);
+        this.Controls.Add(this.files);
+        this.Controls.Add(this.tools);
+        """);
+    var png = PngWriter.EncodeRgba(2, 1, [0x55000011, 0x7f55aabb]);
+    this.Write("Home.resx", $"""
+      <root>
+        <data name="header.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64"><value>{Convert.ToBase64String(png)}</value></data>
+        <data name="$this.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64"><value>{Convert.ToBase64String(png)}</value></data>
+      </root>
+      """);
+    var result = await this.Import();
+    var designer = this.Read("Home.Designer.cs");
+
+    Assert.Multiple(() => {
+      Assert.That(designer, Does.Not.Contain("WINFORMS_ORIGINAL").And.Not.Contain("resources.GetObject"), designer);
+      Assert.That(designer, Does.Contain("this.header.BackgroundImage =").And.Contain("this.BackgroundImage =").And.Contain("this.save.BackgroundImage ="), designer);
+      Assert.That(designer, Does.Contain("ImageLayout.Zoom").And.Contain("ImageLayout.Stretch").And.Contain("ImageLayout.Center"), designer);
+      Assert.That(designer, Does.Contain("this.files.BackgroundImage =").And.Contain("this.files.BackgroundImageTiled = true;"), designer);
+    });
+    this.Compile(result);
+  }
+
   private void Compile(ProjectImportResult result) {
     var project = XDocument.Load(result.EntryPoint);
     var removed = project.Descendants("Compile").Select(c => (string?)c.Attribute("Remove")).Where(f => f != null).ToHashSet();
