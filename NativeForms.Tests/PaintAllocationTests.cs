@@ -485,6 +485,16 @@ internal sealed class PaintAllocationTests {
   // ---- Item lists ----
 
   [Test]
+  public void TokenBox_with_five_tokens_repaints_allocation_free() {
+    // #514: the chip rectangles are walked from value types, not collected into a list per paint.
+    var tokens = new TokenBox { Bounds = new(0, 0, 320, 80) };
+    foreach (var token in (string[])["alpha", "beta", "gamma", "delta", "epsilon"])
+      tokens.AddToken(token);
+
+    Assert.That(MeasureSteadyStatePaint(tokens), Is.Zero);
+  }
+
+  [Test]
   public void ListBox_steady_state_repaint_allocates_nothing() {
     var list = new ListBox { Bounds = new(0, 0, 160, 110) };
     list.Items.AddRange(["One", "Two", "Three", "Four", "Five"]);
