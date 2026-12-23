@@ -133,7 +133,7 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 
 ### Appearance (ambient)
 
-`Font`, `ForeColor`, `BackColor` and `Cursor` are **ambient**, exactly like WinForms: an unset control inherits the nearest ancestor's explicit value and finally the theme (cursor: `Cursors.Arrow`). `ResetFont()`/`ResetForeColor()`/`ResetBackColor()`/`ResetCursor()` return an explicitly set control to the ambient value. `Cursor.Position` reads the pointer's screen position outside a mouse event; `PointToClient(Cursor.Position)` gives it in a control's client space. The rarely-set slots live in one lazily allocated object, so all-default controls pay a single null reference.
+`Font`, `ForeColor`, `BackColor` and `Cursor` are **ambient**, exactly like WinForms: an unset control inherits the nearest ancestor's explicit value and finally the theme (cursor: `Cursors.Arrow`). `ResetFont()`/`ResetForeColor()`/`ResetBackColor()`/`ResetCursor()` return an explicitly set control to the ambient value. `Cursor.Position` reads the pointer's screen position outside a mouse event; `PointToClient(Cursor.Position)` gives it in a control's client space. `Cursor.Current` sets a cursor on every open form at once, the WinForms busy-cursor idiom (`Cursor.Current = Cursors.WaitCursor; … Cursor.Current = Cursors.Default;`); `Default` or `null` gives each control its own cursor back. The rarely-set slots live in one lazily allocated object, so all-default controls pay a single null reference.
 
 ### Background image
 
@@ -187,7 +187,9 @@ mirrors the coordinate system and lives on the controls WinForms offers it on �
 
 | Member | Description |
 |---|---|
-| `BeginInvoke(Action)` | Queues the action onto the UI thread and returns immediately; throws `InvalidOperationException` when no loop is running and the control is unrealized |
+| `BeginInvoke(Action)` | Queues the action onto the UI thread and returns an `IAsyncResult` immediately; throws `InvalidOperationException` when no loop is running and the control is unrealized |
+| `EndInvoke(IAsyncResult)` | Waits for a `BeginInvoke` to finish and rethrows what it threw. On the UI thread it handles events until the action ran |
+| `Invoke<T>(Func<T>)` | `Invoke` that returns the function's result |
 | `Invoke(Action)` | Runs the action on the UI thread and blocks; inline when already there (or no loop). Exceptions propagate to the caller |
 | `InvokeRequired` | `true` only while a message loop runs on another thread; `false` outside `Application.Run`, matching the WinForms convention for a handle-less control |
 
@@ -206,6 +208,12 @@ mirrors the coordinate system and lives on the controls WinForms offers it on �
 | `PointToScreen(Point)` | Maps a client-space point to screen coordinates; throws `InvalidOperationException` before realization |
 | `PointToClient(Point)` | Maps a screen point (e.g. `DragEventArgs.X/Y`) into client space; the inverse of `PointToScreen` |
 | `RectangleToScreen(Rectangle)` / `RectangleToClient(Rectangle)` | Translate a rectangle's location between client and screen space; the size is kept |
+| `GetChildAtPoint(Point[, GetChildAtPointSkip])` | The topmost direct child whose bounds hold the client point, optionally skipping invisible, disabled or transparent ones, or `null` |
+| `BringToFront()` / `SendToBack()` | Moves the control to the top or the bottom of its parent's z-order (the end or the start of `Controls`) and lays the parent out again |
+| `Show()` / `Hide()` / `Select()` | `Visible = true`, `Visible = false`, and `Focus()` |
+| `Update()` | Paints pending invalidations now by handling waiting events |
+| `Controls.Find(key, searchAllChildren)` | The controls named `key`, ignoring case, depth first |
+| `static ModifierKeys` / `MouseButtons` / `MousePosition` | The modifier keys and mouse buttons held now, and the pointer's screen position, asked of the platform (`GetKeyState`, GDK's keymap and pointer, `NSEvent`) |
 
 ### Events
 
@@ -340,6 +348,7 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 - **No `MouseDoubleClick` and no click counts** — `MouseEventArgs` carries no `Clicks`; controls that need a double-click gesture (e.g. the grid) detect it themselves.
 - **Validation is run by the form.** WinForms has every `ContainerControl` track its own active and unvalidated control; here the `Form` tracks the focus for its whole tree and a `UserControl` contributes its `AutoValidate`, which gives the same results. `ValidateChildren` walks the tab order, not the `Controls` collection order, and recurses into every control that has children.
 - **`Handle` does not create the handle, and there is no `CreateControl()`.** WinForms creates the window on first `Handle` access; here realization stays owned by the form, so `Handle` is `0` until the form is shown — subscribe to `HandleCreated` instead. Lightweight owner-drawn children answer with their canvas, not a separate window per WinForms control.
+- **`BringToFront`/`SendToBack` re-create the moved control's native widget** to restack it, and the toolkit's top is the *end* of `Controls`.
 - **`Refresh()` is not synchronous** and `Invalidate` is a no-op on native-widget controls (see painting, above).
 - **`DoDragDrop` is `void` and non-blocking** — no nested loop, no returned effect (see drag and drop, above).
 - **Drag feedback where the platform asks for it.** `QueryContinueDrag` and `GiveFeedback` follow the in-process drag on every backend, and OLE's `IDropSource` once a file drag is handed to Windows (the toolkit installs its own drop source only for a source that listens to either event, so other drags keep the shell's default and its drag-image cursors). The in-process drag shows no drag cursors of its own, so `UseDefaultCursors` changes nothing there. A drag handed to GTK reports `GiveFeedback` only (GDK asks a source nothing else), and one handed to macOS neither — AppKit gives a dragging source no veto and no per-move effect.

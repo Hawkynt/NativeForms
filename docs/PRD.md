@@ -3291,6 +3291,22 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       handlers and one without, a receiver, value or argument used twice evaluated once into a local; an
       unsubscribe, a compound assignment, a read without a get rule and a value that is no constructor call are
       reported. Each converted form compiles and runs.
+- [x] Code-behind runtime API converts unguarded (#471): `Application` (`DoEvents`, `StartupPath`,
+      `ExecutablePath`, `ProductName`, `ProductVersion`, `OpenForms`, `ThreadException`, `ApplicationExit`, `Idle`,
+      `UseWaitCursor` as compat), `MessageBox.Show` with `MessageBoxDefaultButton` and `MessageBoxOptions`,
+      `Invoke`/`BeginInvoke` (returning `IAsyncResult`)/`EndInvoke`, `GetChildAtPoint`, `BringToFront`,
+      `SendToBack`, `Update`, `Select`, `Controls.Find`, `Form.Activate`/`Hide`/`Dispose`,
+      `FormClosedEventArgs.CloseReason`, `Clipboard` images and `SetDataObject`/`GetDataObject`, `Cursor.Current`,
+      `Screen`, `SystemInformation` metrics, `SendKeys`, every WinForms `Keys` member, `ModifierKeys`, `MouseButtons`,
+      `MousePosition`; native on Win32 and GTK, written for Cocoa. A Roslyn walker (`GuardedCode`) names each
+      symbol the conversion of `tests/import-corpus/runtime` guards or breaks, ratcheted in
+      `WinFormsRuntimeApi.baseline` (now 0/0); per-group conversions assert no `#if WINFORMS_ORIGINAL` remains
+      (`WinFormsRuntimeApiTests`); behaviour headless (`RuntimeApiTests`) and on real GTK (`GtkRuntimeApiTests`).
+- [ ] Runtime API left for later (#471): `InputLanguage` and `Form.Deactivate` (#530), `CreateGraphics` (#470),
+      the `LinkLabelLinkClickedEventArgs.Link`, `WebBrowserNavigatedEventArgs.Url`, `SplitterEventArgs`,
+      `ToolStripDropDownClosedEventArgs.CloseReason` and `ItemDragEventArgs.Button` adapters, `WndProc`,
+      `SetStyle`, `ISupportInitialize` in code-behind, `ClientRectangle`; `ThreadException` from GTK and Cocoa native
+      signal callbacks; synthesized `SendKeys` on GTK and Cocoa.
 - [x] Date controls map completely (#457): every `DateTimePicker` and `MonthCalendar` member and event of the
       issue is native (`CalendarFont` through the font conversion, `DropDownAlign` through the new
       `LeftRightAlignment` enum, the bolded-date methods by name); `MonthCalendar.SelectionRange` moved from a

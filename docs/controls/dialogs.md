@@ -101,7 +101,7 @@ Any [`Form`](form.md) runs modally via `ShowDialog(Form? owner = null)`: the for
 
 ## Differences from System.Windows.Forms
 
-- **No `MessageBoxDefaultButton`** — the platform's own default-button convention applies (typically the first/affirmative button); there are no `MessageBoxOptions` either.
+- **`MessageBoxDefaultButton` and `MessageBoxOptions`** (the overloads that take them, with or without an owner) are honoured fully on Win32 (`MB_DEFBUTTON*`, `MB_RIGHT`, `MB_RTLREADING`, the desktop flags). GTK focuses the default button and lays a `RtlReading` box out right to left; macOS keeps its own default button. The themed box focuses the default button.
 - **Every option exists; not every platform has every one.** The presentation hints that are Windows shell features (pinned places, the interaction requirement, the legacy dialog, the compact save dialog) work on Win32 and change nothing elsewhere; [docs/backends.md](../backends.md#common-dialog-options) lists each option per backend. A refused `FileOk` keeps the dialog open on all three platforms.
 - No `CustomColors`, `ClientGuid`, `CustomPlaces`, `Reset()` or `OpenFile()` (not part of the designer's option set).
 - On GTK, closing a message box via the window manager maps to the mildest verdict of its button set (see above) — Win32 disables the close box in the same situations instead.

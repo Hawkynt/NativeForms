@@ -159,6 +159,17 @@ A change repaints every owner-drawn control at once. Remote sessions are detecte
 `IPlatformBackend.IsRemoteSession`: `GetSystemMetrics(SM_REMOTESESSION)` on Win32; on GTK an SSH session
 (`SSH_CONNECTION`/`SSH_CLIENT`) or a network `DISPLAY` (`host:0`) on X11; not on macOS.
 
+## The desktop: screens, clipboard and keys
+
+The static services WinForms code-behind reaches for, served by the running backend:
+
+| Type | Members | Platforms |
+|---|---|---|
+| `Screen` | `AllScreens` (primary first), `PrimaryScreen`, `FromControl`, `FromHandle`, `FromPoint`, `FromRectangle`, `GetBounds`, `GetWorkingArea`; each with `Bounds`, `WorkingArea`, `Primary`, `DeviceName`, `BitsPerPixel` | `EnumDisplayMonitors`, GDK monitors and their work areas, `NSScreen` frames flipped to a top-left origin. A backend without monitors answers one screen of its screen size |
+| `SystemInformation` | The WinForms metrics: `DoubleClickTime`, `DoubleClickSize`, `DragSize`, `CaptionHeight`, scroll-bar and border sizes, `MonitorCount`, `PrimaryMonitorSize`, `WorkingArea`, `VirtualScreen`, `MouseButtons`, `ComputerName`, `UserName`, `UserDomainName` and more | Win32 asks `GetSystemMetrics` and `SystemParametersInfoW`; GTK its double-click, drag and blink settings; macOS the double-click interval. The rest are the Windows values at 96 DPI |
+| `Clipboard` | `SetText`, `GetText`, `ContainsText`, `SetImage`, `GetImage`, `ContainsImage`, `SetDataObject`, `GetDataObject` (a `DataObject` with `DataFormats.Text` and `Bitmap`), `Clear` | Images: `CF_DIB` on Win32, a `GdkPixbuf` on GTK, TIFF (read: TIFF or PNG) on macOS, not yet run on a Mac. A backend that cannot carry an image makes `SetImage` throw `NotSupportedException` |
+| `SendKeys` | `Send`, `SendWait`, `Flush`, with the WinForms syntax (`+` `^` `%`, groups, `{ENTER}`, `{F5 3}`, `~`) | Win32 synthesizes the keys with `SendInput`. Elsewhere they go to the focused control: the dialog-key chain, the control's key handling, and characters into a text box |
+
 ## API
 
 `Application`:
@@ -168,6 +179,17 @@ A change repaints every owner-drawn control at once. Remote sessions are detecte
 | `Exit()` | Requests the running message loop to exit (forwards to the backend's `Quit`) |
 | `Run(Form mainForm)` | Resolves a backend via `BackendRegistry.Resolve()`, realizes and shows `mainForm` (applying its `StartPosition` against the backend's screen size), and blocks in the message loop until it closes |
 | `Run(Form mainForm, IPlatformBackend backend)` | Same, on an explicit backend — the seam tests use for the headless backend |
+| `DoEvents()` | Handles the events waiting in the native queue and the work posted from other threads, then returns. A no-op outside `Run` |
+
+| Member | Description |
+|---|---|
+| `StartupPath` / `ExecutablePath` | The application's folder (no trailing separator) and the path of the process's executable |
+| `ProductName` / `ProductVersion` / `CompanyName` | Read from the executable's version resource, else from the entry assembly beside it; `ProductName` falls back to the executable's name, `ProductVersion` to `1.0.0.0`. Settable |
+| `OpenForms` | The forms currently shown, in the order they opened; indexable by `Name` |
+| `ThreadException` | `System.Threading.ThreadExceptionEventHandler`. While it has a handler, an exception thrown by an event handler, a `Timer` tick, a `BeginInvoke` callback or a posted continuation goes to it instead of ending the loop. Win32 routes every window message through it; on GTK and macOS the native signal callbacks do not yet |
+| `ApplicationExit` | Raised once when `Run` returns |
+| `Idle` | Raised when the loop has run out of work. Win32 raises it each time the queue empties; GTK from an idle-priority source re-armed at most ten times a second; macOS once each time the loop finds nothing waiting. A backend without an idle hook gets a 100 ms `Timer` instead |
+| `UseWaitCursor` | In the `Hawkynt.NativeForms.WinForms` package: sets `UseWaitCursor` on every open form |
 
 `BackendRegistry` (`Hawkynt.NativeForms.Backends`):
 
@@ -195,6 +217,7 @@ A change repaints every owner-drawn control at once. Remote sessions are detecte
 ## Differences from System.Windows.Forms.Application
 
 - `Run` always takes a `Form` — there is no form-less `Application.Run()` overload and no `ApplicationContext`.
-- No `DoEvents()` (the loop is never pumped manually), no `Idle` event, no `OpenForms` collection, no `ApplicationExit`/`ThreadExit` events, no `EnableVisualStyles`/`SetHighDpiMode` bootstrap calls.
-- `Exit()` only requests the loop to quit; it raises no events and does not close forms individually.
+- No `ThreadExit` event and no `ApplicationContext`. There is no `EnableVisualStyles`, `SetCompatibleTextRenderingDefault` or `SetHighDpiMode`: the platform's styles and DPI handling always apply, and the importer drops those calls from `Program.cs`.
+- `Exit()` only requests the loop to quit; it does not close forms individually or raise `FormClosing`. `ApplicationExit` follows when `Run` returns.
+- `ThreadException` is not raised for exceptions from GTK or Cocoa native signal callbacks yet.
 - Cocoa-specific differences and remaining gaps are listed in [Backends compared](../backends.md) and tracked in [../PRD.md](../PRD.md) §10 (M9).
