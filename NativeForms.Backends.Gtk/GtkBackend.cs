@@ -20,9 +20,16 @@ public sealed partial class GtkBackend : IPlatformBackend {
   private static GtkBackend? _current;
 
   private GtkTheme? _theme;
+  private GtkPrintSystem? _printing;
 
   /// <summary>Registers this instance as the receiver of desktop theme-change notifications.</summary>
   public GtkBackend() => _current = this;
+
+  /// <summary>Initializes GTK for the parts that run outside a window (printing).</summary>
+  internal static void EnsureReady() => EnsureInitialized();
+
+  /// <inheritdoc/>
+  public IPrintSystem? Printing => _printing ??= new GtkPrintSystem();
 
   /// <summary>Calls <c>gtk_init</c> exactly once, before any widget is created or the loop runs,
   /// and hooks the <c>GtkSettings</c> notifications that announce a desktop theme change.</summary>
