@@ -100,7 +100,8 @@ internal sealed partial class MainForm {
         });
 
     // A docked panel, the Splitter beside it and a fill, added in the designer's order (the last docks first).
-    var dockHost = new Panel { Bounds = new(500, 438, 300, 80), BorderStyle = BorderStyle.FixedSingle };
+    // The padding keeps the docked children inside the host's frame line.
+    var dockHost = new Panel { Bounds = new(500, 438, 300, 80), BorderStyle = BorderStyle.FixedSingle, Padding = new(1) };
     var docked = new Panel { Dock = DockStyle.Left, Width = 110, BorderStyle = BorderStyle.FixedSingle };
     docked.Controls.Add(new Label { Bounds = new(6, 6, 96, 20), Text = "Docked left" });
     var fillPanel = new Panel { Dock = DockStyle.Fill };
