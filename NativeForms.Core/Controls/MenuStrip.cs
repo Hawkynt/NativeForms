@@ -235,7 +235,9 @@ public class MenuStrip : OwnerDrawnControl {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
-    g.FillRectangle(theme.ControlBackground, new(0, 0, this.Width, this.Height));
+    var full = new Rectangle(0, 0, this.Width, this.Height);
+    g.FillRectangle(theme.ControlBackground, full);
+    this.PaintBackgroundImage(g, full, e.ClipRectangle);
 
     var x = 0;
     for (var i = 0; i < this.Items.Count; ++i) {
@@ -246,6 +248,7 @@ public class MenuStrip : OwnerDrawnControl {
       var width = this.ItemWidth(i, item);
       var rect = new Rectangle(x, 0, width, this.Height);
       var active = i == _openIndex || (i == _hoverIndex && item.Enabled);
+      item.PaintBackgroundImage(g, rect, this.Backend);
       if (active)
         GlyphRenderer.FillSelection(g, theme, rect);
 

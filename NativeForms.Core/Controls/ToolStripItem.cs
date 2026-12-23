@@ -79,6 +79,66 @@ public abstract class ToolStripItem {
     }
   }
 
+  /// <summary>
+  /// The image painted behind the item's icon and caption, laid out over its slot by
+  /// <see cref="BackgroundImageLayout"/>; <see langword="null"/> (the default) for none. A hover or press
+  /// highlight paints over it, as in Windows Forms. Kept in a part allocated on the first set, so an
+  /// item without one pays a single null reference.
+  /// </summary>
+  public IImage? BackgroundImage {
+    get => _background?.Image;
+    set {
+      if (ReferenceEquals(_background?.Image, value))
+        return;
+
+      (_background ??= new()).Image = value;
+      this.NotifyOwner();
+    }
+  }
+
+  /// <summary>How <see cref="BackgroundImage"/> is laid out over the item: <see cref="ImageLayout.Tile"/> by default.</summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not an <see cref="ImageLayout"/> member.</exception>
+  public ImageLayout BackgroundImageLayout {
+    get => _background?.Layout ?? ImageLayout.Tile;
+    set {
+      if (value is < ImageLayout.None or > ImageLayout.Zoom)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not an ImageLayout value.");
+
+      if (this.BackgroundImageLayout == value)
+        return;
+
+      (_background ??= new()).Layout = value;
+      this.NotifyOwner();
+    }
+  }
+
+  /// <summary>The rarely set background settings, made on the first set.</summary>
+  private sealed class ItemBackground {
+    public IImage? Image;
+    public ImageLayout Layout = ImageLayout.Tile;
+  }
+
+  private ItemBackground? _background;
+
+  /// <summary>
+  /// Paints <see cref="BackgroundImage"/> over <paramref name="bounds"/>, the item's slot; nothing when it
+  /// has none. An <see cref="AnimatedImage"/> (what the decoders and the importer hand back) shows its
+  /// current frame, which needs the hosting strip's backend.
+  /// </summary>
+  internal void PaintBackgroundImage(IGraphics graphics, Rectangle bounds, IPlatformBackend? backend) {
+    if (_background?.Image is not { } image)
+      return;
+
+    if (image is AnimatedImage animated) {
+      if (backend is null)
+        return;
+
+      image = animated.FrameImage(backend, animated.CurrentFrameIndex(Environment.TickCount64));
+    }
+
+    BackgroundImageRenderer.Paint(graphics, image, _background.Layout, bounds, bounds);
+  }
+
   /// <summary>The icon store <see cref="ImageIndex"/> indexes into, or <see langword="null"/> for none.</summary>
   public ImageList? ImageList {
     get => field;

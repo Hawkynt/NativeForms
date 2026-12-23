@@ -45,6 +45,11 @@ public partial class ListView : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.List;
 
+  /// <inheritdoc/>
+  /// <remarks>A list view's background picture sits untiled in the top-left corner unless asked to tile,
+  /// as WinForms' <c>ListView</c> does with <c>BackgroundImageTiled</c> off.</remarks>
+  private protected override ImageLayout DefaultBackgroundImageLayout => ImageLayout.None;
+
   private const int _IconGap = 4;
   private const int _CellPad = 2;
   private const int _CheckGap = 4;

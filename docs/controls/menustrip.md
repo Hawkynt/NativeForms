@@ -55,6 +55,8 @@ the owning collection into a repaint.
 
 | Member | Type | Default | Description |
 |---|---|---|---|
+| `BackgroundImage` | `IImage?` | `null` | Painted behind the item's icon and caption over its slot (a toolbar button, a menu bar entry, a drop-down row, a status panel); the hover and press highlight paints over it, as in WinForms. |
+| `BackgroundImageLayout` | `ImageLayout` | `Tile` | How `BackgroundImage` is laid out over the slot (see [`Control`](control.md#background-image)). |
 | `Click` | event | | Raised when the item is activated (click, Enter, shortcut). |
 | `Command` | `ICommand?` | `null` | MVVM command: `PerformClick` executes it, `CanExecuteChanged` re-evaluates `Enabled` and repaints the hosting strip. |
 | `Enabled` | `bool` | `true` | Whether the item reacts to the user. With a `Command` attached, its `CanExecute` gates the effective value on top of the assigned one. |

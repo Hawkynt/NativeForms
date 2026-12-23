@@ -79,6 +79,7 @@ Inherits the common members of [`Control`](control.md), plus the owner-drawn sur
 - The loading state (location, placeholders, running load) lives on one lazily created part and the events on the control's sparse event list, so a box that only shows an `Image` pays one reference for all of it.
 - The image always draws inside a pushed clip of the client rectangle, so oversized `Normal`/`CenterImage` content cannot bleed over neighbors; the clip is popped before the border paints.
 - The background fills with the theme's `ControlBackground`; an image whose `Width` or `Height` is 0 is treated as absent.
+- A `BackgroundImage` (from [`Control`](control.md#background-image)) paints over that fill and under the image, as in WinForms.
 - Purely visual — it takes no focus and handles no input.
 - `PictureBoxLoadingTests` cover files, `file:` URIs, relative paths and a loopback HTTP server (progress, cancellation), the unreachable-URL and undecodable cases, `WaitOnLoad`, the placeholders and `AutoSize`.
 - `PictureBoxTests` pin each geometry with exact destination rectangles (e.g. a 40×30 image in a 100×80 box centers at 30,25; a 50×25 image zooms to 0,15,100,50), the clip bracket around the draw, the `FixedSingle` frame and one invalidation per property change.

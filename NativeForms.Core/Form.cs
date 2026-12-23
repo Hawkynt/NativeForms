@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.ComponentModel;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
 
@@ -755,6 +756,21 @@ public partial class Form : Control {
     this.OnResizeEnd(EventArgs.Empty);
   }
 
+  /// <inheritdoc/>
+  private protected override void OnBackgroundImageSettingsChanged() => this.PushBackgroundImage();
+
+  /// <summary>Hands the background image to the window, an animated one as its current frame.</summary>
+  private void PushBackgroundImage() {
+    if (_window is not { } window)
+      return;
+
+    var image = this.BackgroundImage;
+    if (image is AnimatedImage animated)
+      image = this.Backend is { } backend ? animated.FrameImage(backend, animated.CurrentFrameIndex(Environment.TickCount64)) : null;
+
+    window.SetBackgroundImage(image, this.BackgroundImageLayout);
+  }
+
   /// <summary>Wires the window peer and flushes the buffered window-management state into it.</summary>
   private protected override void OnRealized(IControlPeer peer) {
     if (peer is not IWindowPeer window)
@@ -789,6 +805,8 @@ public partial class Form : Control {
 
     window.SetOpacity(this.Opacity);
     this.FlushWindowSettings(window);
+    if (this.BackgroundImage is not null)
+      this.PushBackgroundImage();
 
     // The DPI scale is known from here on, and with it the logical width the breakpoints compare.
     this.UpdateBreakpoint();

@@ -123,6 +123,12 @@ public abstract partial class Control {
 
     /// <summary>The <see cref="AttachedProperty{T}"/> values set on the control, or <see langword="null"/> for none.</summary>
     public AttachedValue[]? Attached;
+
+    /// <summary>The image painted behind the content, or <see langword="null"/> for none.</summary>
+    public IImage? BackgroundImage;
+
+    /// <summary>The explicitly set <see cref="Control.BackgroundImageLayout"/>, or <see langword="null"/> for the control's default.</summary>
+    public ImageLayout? BackgroundImageLayout;
   }
 
   /// <summary>One <see cref="AttachedProperty{T}"/> value: the property is the key.</summary>
@@ -708,6 +714,60 @@ public abstract partial class Control {
     if (this.BackColor != was)
       this.RaiseBackColorChanged();
   }
+
+  /// <summary>
+  /// The image painted over <see cref="BackColor"/> behind the control's content and children, laid out
+  /// by <see cref="BackgroundImageLayout"/>; <see langword="null"/> (the default) for none. Not ambient:
+  /// a child does not inherit it, and paints its own background over it unless it has none of its own.
+  /// </summary>
+  /// <remarks>
+  /// Owner-drawn surfaces paint it in the shared paint path (panels, group boxes, tab pages, user
+  /// controls, labels, buttons, check boxes, radio buttons, picture boxes, tool strips, list views);
+  /// a control that would otherwise be a platform widget is drawn by the toolkit while it has one, as
+  /// with an image beside a caption. A <see cref="Form"/> hands it to its window, which paints it behind
+  /// every child on each backend. Kept in the rarely-set slots, so a control without one pays nothing.
+  /// </remarks>
+  public IImage? BackgroundImage {
+    get => _appearance?.BackgroundImage;
+    set {
+      if (ReferenceEquals(_appearance?.BackgroundImage, value))
+        return;
+
+      (_appearance ??= new()).BackgroundImage = value;
+      this.OnBackgroundImageSettingsChanged();
+      this.OnBackgroundImageChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>
+  /// How <see cref="BackgroundImage"/> is laid out over the client area: <see cref="ImageLayout.Tile"/>
+  /// by default, as in Windows Forms (a <see cref="ListView"/> defaults to <see cref="ImageLayout.None"/>,
+  /// its untiled WinForms picture).
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not an <see cref="ImageLayout"/> member.</exception>
+  public ImageLayout BackgroundImageLayout {
+    get => _appearance?.BackgroundImageLayout ?? this.DefaultBackgroundImageLayout;
+    set {
+      if (value is < ImageLayout.None or > ImageLayout.Zoom)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not an ImageLayout value.");
+
+      if (this.BackgroundImageLayout == value)
+        return;
+
+      (_appearance ??= new()).BackgroundImageLayout = value;
+      this.OnBackgroundImageSettingsChanged();
+      this.OnBackgroundImageLayoutChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>The <see cref="BackgroundImageLayout"/> of a control nobody set it on.</summary>
+  private protected virtual ImageLayout DefaultBackgroundImageLayout => ImageLayout.Tile;
+
+  /// <summary>
+  /// Hook for the controls that show <see cref="BackgroundImage"/>: it or its layout changed. Owner-drawn
+  /// controls repaint, promotable ones reconsider their platform widget, a form re-pushes its window.
+  /// </summary>
+  private protected virtual void OnBackgroundImageSettingsChanged() { }
 
   /// <summary>
   /// The interior spacing between the control's edges and its content, in pixels per side. Not

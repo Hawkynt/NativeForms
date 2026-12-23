@@ -134,6 +134,9 @@ public partial class PictureBox : OwnerDrawnControl {
       start(this);
     }
 
+    // Under the picture, as in Windows Forms: a background image shows wherever the image does not.
+    this.PaintBackgroundImage(g, client, e.ClipRectangle);
+
     // CurrentFrameOf resolves an animated image to its current frame (frozen and greyed while
     // disabled) and returns a still image unchanged, so one path serves both. Without an image the
     // initial (while loading) or error image shows, centered at its own size like Windows Forms.

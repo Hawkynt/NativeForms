@@ -73,11 +73,21 @@ public class GroupBox : OwnerDrawnControl {
   /// caption is text, so an <see cref="Image"/> beside it keeps the painter, and a flat look is the
   /// painter's by definition.
   /// </summary>
-  private bool IsNativeEligible => this.Image is null && this.FlatStyle is FlatStyle.Standard or FlatStyle.System;
+  private bool IsNativeEligible => this.Image is null && this.BackgroundImage is null && this.FlatStyle is FlatStyle.Standard or FlatStyle.System;
 
   /// <summary>What <see cref="IsNativeWidget"/> would be if the peer were built right now.</summary>
   private bool WouldBeNative
       => (this.UseNativeWidget ?? Application.PreferNativeWidgets) && this.IsNativeEligible && (_nativeOffered ?? true);
+
+  /// <inheritdoc/>
+  /// <remarks>A platform frame cannot paint a background image, so gaining or losing one moves the
+  /// control between the widget and the canvas.</remarks>
+  private protected override void OnBackgroundImageSettingsChanged() {
+    if (this.IsRealized && this.IsNativeWidget != this.WouldBeNative)
+      this.RerealizePeer();
+
+    base.OnBackgroundImageSettingsChanged();
+  }
 
   /// <inheritdoc/>
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) {
@@ -146,7 +156,8 @@ public class GroupBox : OwnerDrawnControl {
     var theme = this.Theme;
     var font = this.Font;
     var backColor = this.BackColor;
-    g.FillRectangle(backColor, new Rectangle(0, 0, this.Width, this.Height));
+    var full = new Rectangle(0, 0, this.Width, this.Height);
+    this.PaintBackground(e, full);
 
     // A promoted frame's border and caption are the stock widget's own — painting them here as well
     // would show a second copy wherever this surface gets printed behind a child or into a capture.
@@ -170,6 +181,12 @@ public class GroupBox : OwnerDrawnControl {
     // Punch a gap in the top border for icon + caption, then paint them over it.
     var gap = new Rectangle(_CaptionInset, 0, contentWidth + 2 * _CaptionPadding, contentHeight);
     g.FillRectangle(backColor, gap);
+    if (this.BackgroundImage is not null) {
+      // The gap shows the background again, image included, rather than a plain patch of colour.
+      g.PushClip(gap);
+      this.PaintBackgroundImage(g, full, gap);
+      g.PopClip();
+    }
 
     ContentLayout.Arrange(
         new Rectangle(_CaptionInset + _CaptionPadding, 0, contentWidth, contentHeight),

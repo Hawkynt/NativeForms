@@ -211,7 +211,9 @@ public class ToolStrip : OwnerDrawnControl {
     var g = e.Graphics;
     var theme = this.Theme;
     var height = this.Height;
-    g.FillRectangle(theme.ControlBackground, new(0, 0, this.Width, height));
+    var full = new Rectangle(0, 0, this.Width, height);
+    g.FillRectangle(theme.ControlBackground, full);
+    this.PaintBackgroundImage(g, full, e.ClipRectangle);
 
     // Hosted controls paint themselves through their own peers, in the slots the layout pass gave
     // them. Painting never moves one: on Win32 moving a child window invalidates this one, so a host
@@ -430,6 +432,7 @@ public class ToolStrip : OwnerDrawnControl {
     var isChecked = item is ToolStripButton { Checked: true };
     var pressed = index == _pressedIndex;
     var hovered = index == _hoverIndex && item.Enabled;
+    item.PaintBackgroundImage(g, bounds, this.Backend);
     if (item is ToolStripLabel label) {
       this.PaintLabel(g, label, bounds, hovered, pressed);
       return;

@@ -326,7 +326,7 @@ public class Panel : OwnerDrawnControl {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var full = new Rectangle(0, 0, this.Width, this.Height);
-    g.FillRectangle(this.BackColor, full);
+    this.PaintBackground(e, full);
 
     switch (this.BorderStyle) {
       case BorderStyle.FixedSingle:

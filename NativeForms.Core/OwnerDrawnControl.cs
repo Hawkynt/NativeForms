@@ -348,6 +348,42 @@ public abstract class OwnerDrawnControl : Control {
     }
   }
 
+  /// <inheritdoc/>
+  private protected override void OnBackgroundImageSettingsChanged() => this.Invalidate();
+
+  /// <summary>
+  /// Paints the control's background into <paramref name="bounds"/>: <see cref="Control.BackColor"/>,
+  /// then <see cref="Control.BackgroundImage"/> laid out by <see cref="Control.BackgroundImageLayout"/>
+  /// and clipped to the bounds — what Windows Forms' <c>OnPaintBackground</c> paints. An
+  /// <see cref="OnPaint"/> override calls it first, in place of filling the background colour itself.
+  /// Allocation-free, a tiled image included.
+  /// </summary>
+  /// <param name="e">The paint in progress.</param>
+  /// <param name="bounds">The area to fill, normally the client rectangle.</param>
+  protected void PaintBackground(PaintEventArgs e, Rectangle bounds) {
+    ArgumentNullException.ThrowIfNull(e);
+    e.Graphics.FillRectangle(this.BackColor, bounds);
+    this.PaintBackgroundImage(e.Graphics, bounds, e.ClipRectangle);
+  }
+
+  /// <summary>
+  /// Paints only <see cref="Control.BackgroundImage"/> over <paramref name="bounds"/>, for a control whose
+  /// background is not a plain <see cref="Control.BackColor"/> fill; nothing when it has none.
+  /// </summary>
+  private protected void PaintBackgroundImage(IGraphics graphics, Rectangle bounds, Rectangle clip) {
+    var image = this.BackgroundImage;
+    if (image is AnimatedImage animated) {
+      // A background shows the frame that is current when it paints; it does not run the clock.
+      if (this.Backend is not { } backend)
+        return;
+
+      image = animated.FrameImage(backend, animated.CurrentFrameIndex(Environment.TickCount64));
+    }
+
+    if (image is not null)
+      BackgroundImageRenderer.Paint(graphics, image, this.BackgroundImageLayout, bounds, clip, this.IsRightToLeft);
+  }
+
   /// <summary>Paints the control. Override to draw through <see cref="PaintEventArgs.Graphics"/>;
   /// <see cref="Control.Paint"/> handlers draw on top once it returns, whether or not an override calls the base.</summary>
   protected virtual void OnPaint(PaintEventArgs e) { }

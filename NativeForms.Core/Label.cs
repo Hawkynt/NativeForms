@@ -280,7 +280,7 @@ public class Label : OwnerDrawnControl {
   /// <summary>
   /// Whether the static widget can express the current content and input behavior.
   /// </summary>
-  private bool IsNativeEligible => this.Image is null && this.Padding == default && !this.HandlesClick;
+  private bool IsNativeEligible => this.Image is null && this.BackgroundImage is null && this.Padding == default && !this.HandlesClick;
 
   // Static widgets do not offer a portable press/release pair. Keep the painter only
   // for the lifetime of the subscription, including one made via a Control reference.
@@ -316,6 +316,16 @@ public class Label : OwnerDrawnControl {
 
   /// <summary>What <see cref="IsNativeWidget"/> would be if the peer were built right now.</summary>
   private bool WouldBeNative => (this.UseNativeWidget ?? Application.PreferNativeWidgets) && this.IsNativeEligible;
+
+  /// <inheritdoc/>
+  /// <remarks>A platform label cannot paint a background image, so gaining or losing one moves the
+  /// control between the widget and the canvas.</remarks>
+  private protected override void OnBackgroundImageSettingsChanged() {
+    if (this.IsRealized && this.IsNativeWidget != this.WouldBeNative)
+      this.RerealizePeer();
+
+    base.OnBackgroundImageSettingsChanged();
+  }
 
   /// <summary>
   /// The label's uppercased mnemonic character — the one after a single <c>&amp;</c> in
@@ -387,7 +397,7 @@ public class Label : OwnerDrawnControl {
     var theme = this.Theme;
     var font = this.Font;
     var client = this.DisplayRectangle;
-    g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
+    this.PaintBackground(e, new Rectangle(0, 0, this.Width, this.Height));
 
     if (this.BorderStyle == BorderStyle.FixedSingle)
       g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
