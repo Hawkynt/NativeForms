@@ -46,21 +46,29 @@ public sealed class ListChangedEventArgs : EventArgs {
   public int OldIndex { get; }
 }
 
-/// <summary>A read-only view of an <see cref="ObservableList{T}"/> that still reports its changes —
-/// handed to consumers that should observe but not mutate the list.</summary>
-/// <typeparam name="T">The element type.</typeparam>
-public interface IReadOnlyObservableList<out T> : IReadOnlyList<T> {
+/// <summary>
+/// A list that reports its changes item by item, whatever its element type — what a list control or a
+/// <see cref="BindingSource"/> subscribes to when handed an <see cref="ObservableList{T}"/> (or a binding
+/// source) as an untyped data source.
+/// </summary>
+public interface INotifyListChanged {
   /// <summary>Raised after every structural change.</summary>
   event EventHandler<ListChangedEventArgs>? ListChanged;
 }
 
+/// <summary>A read-only view of an <see cref="ObservableList{T}"/> that still reports its changes —
+/// handed to consumers that should observe but not mutate the list.</summary>
+/// <typeparam name="T">The element type.</typeparam>
+public interface IReadOnlyObservableList<out T> : IReadOnlyList<T>, INotifyListChanged;
+
 /// <summary>
 /// A lightweight observable list — the reflection-free replacement for <c>BindingList&lt;T&gt;</c> that
 /// list controls bind to. Raises granular <see cref="ListChanged"/> notifications so a bound control
-/// repaints only what changed instead of rebuilding.
+/// repaints only what changed instead of rebuilding. The non-generic <see cref="IList"/> view is what an
+/// untyped consumer (a list control's <c>DataSource</c>, a <see cref="BindingSource"/>) reads and adds through.
 /// </summary>
 /// <typeparam name="T">The element type.</typeparam>
-public sealed class ObservableList<T> : IList<T>, IReadOnlyList<T>, IReadOnlyObservableList<T> {
+public sealed class ObservableList<T> : IList<T>, IReadOnlyList<T>, IReadOnlyObservableList<T>, IList {
   private readonly List<T> _items;
 
   /// <summary>Creates an empty list.</summary>
@@ -125,6 +133,19 @@ public sealed class ObservableList<T> : IList<T>, IReadOnlyList<T>, IReadOnlyObs
   /// <inheritdoc/>
   public void Clear() {
     _items.Clear();
+    this.OnListChanged(ListChangeType.Reset, -1);
+  }
+
+  /// <summary>
+  /// Replaces every item with those of a sequence, raising a single <see cref="ListChangeType.Reset"/>
+  /// notification — what a bound control does when its whole data source changes, so it is rebuilt once
+  /// rather than once per item.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="items"/> is <see langword="null"/>.</exception>
+  public void ReplaceAll(IEnumerable<T> items) {
+    ArgumentNullException.ThrowIfNull(items);
+    _items.Clear();
+    _items.AddRange(items);
     this.OnListChanged(ListChangeType.Reset, -1);
   }
 
@@ -195,6 +216,40 @@ public sealed class ObservableList<T> : IList<T>, IReadOnlyList<T>, IReadOnlyObs
   public IEnumerator<T> GetEnumerator() => _items.GetEnumerator();
 
   IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
+
+  bool IList.IsFixedSize => false;
+
+  bool ICollection.IsSynchronized => false;
+
+  object ICollection.SyncRoot => this;
+
+  object? IList.this[int index] {
+    get => _items[index];
+    set => this[index] = (T)value!;
+  }
+
+  int IList.Add(object? value) {
+    this.Add((T)value!);
+    return _items.Count - 1;
+  }
+
+  bool IList.Contains(object? value) => ((IList)this).IndexOf(value) >= 0;
+
+  int IList.IndexOf(object? value) => value switch {
+    T item => this.IndexOf(item),
+    null when default(T) is null => this.IndexOf(default!),
+    _ => -1,
+  };
+
+  void IList.Insert(int index, object? value) => this.Insert(index, (T)value!);
+
+  void IList.Remove(object? value) {
+    var index = ((IList)this).IndexOf(value);
+    if (index >= 0)
+      this.RemoveAt(index);
+  }
+
+  void ICollection.CopyTo(Array array, int index) => ((ICollection)_items).CopyTo(array, index);
 
   private void OnListChanged(ListChangeType changeType, int index)
       => this.ListChanged?.Invoke(this, new ListChangedEventArgs(changeType, index));
