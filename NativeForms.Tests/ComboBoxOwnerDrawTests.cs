@@ -203,6 +203,28 @@ internal sealed class ComboBoxOwnerDrawTests {
   }
 
   [Test]
+  public void GetItemHeight_reads_the_measured_row_and_measures_on_demand() {
+    var fixedCombo = ComboOf("a", "b");
+    fixedCombo.ItemHeight = 17;
+    var combo = ComboOf("a", "b", "c");
+    combo.DrawMode = DrawMode.OwnerDrawVariable;
+    var measured = new List<int>();
+    combo.MeasureItem += (_, e) => {
+      measured.Add(e.Index);
+      e.ItemHeight = 10 * (e.Index + 1);
+    };
+    Realize(combo, out _);
+
+    Assert.Multiple(() => {
+      Assert.That(fixedCombo.GetItemHeight(5), Is.EqualTo(17), "a fixed-height combo has one height for every row");
+      Assert.That(combo.GetItemHeight(2), Is.EqualTo(30), "asked before the drop-down ever opened");
+      Assert.That(combo.GetItemHeight(0), Is.EqualTo(10));
+      Assert.That(measured, Is.EqualTo(new[] { 0, 1, 2 }), "each item is asked once");
+      Assert.That(() => combo.GetItemHeight(3), Throws.TypeOf<ArgumentOutOfRangeException>());
+    });
+  }
+
+  [Test]
   public void An_owner_drawn_combo_is_not_promoted() {
     var combo = ComboOf("a");
     combo.DrawMode = DrawMode.OwnerDrawFixed;

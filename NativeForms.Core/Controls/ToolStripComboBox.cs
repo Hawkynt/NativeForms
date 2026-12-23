@@ -77,6 +77,110 @@ public class ToolStripComboBox : ToolStripControlHost {
     set => this.ComboBox.DroppedDown = value;
   }
 
+  /// <summary>Where the editable style's completion finds its suggestions; see
+  /// <see cref="ComboBox.AutoCompleteSource"/>.</summary>
+  public AutoCompleteSource AutoCompleteSource {
+    get => this.ComboBox.AutoCompleteSource;
+    set => this.ComboBox.AutoCompleteSource = value;
+  }
+
+  /// <summary>The suggestions of <see cref="AutoCompleteSource.CustomSource"/>.</summary>
+  public AutoCompleteStringCollection AutoCompleteCustomSource => this.ComboBox.AutoCompleteCustomSource;
+
+  /// <summary>The open list's height in pixels; see <see cref="ComboBox.DropDownHeight"/>.</summary>
+  public int DropDownHeight {
+    get => this.ComboBox.DropDownHeight;
+    set => this.ComboBox.DropDownHeight = value;
+  }
+
+  /// <summary>The open list's width in pixels; never narrower than the field.</summary>
+  public int DropDownWidth {
+    get => this.ComboBox.DropDownWidth;
+    set => this.ComboBox.DropDownWidth = value;
+  }
+
+  /// <summary>Whether the open list shows only whole rows.</summary>
+  public bool IntegralHeight {
+    get => this.ComboBox.IntegralHeight;
+    set => this.ComboBox.IntegralHeight = value;
+  }
+
+  /// <summary>How the field is drawn; see <see cref="ComboBox.FlatStyle"/>.</summary>
+  public FlatStyle FlatStyle {
+    get => this.ComboBox.FlatStyle;
+    set => this.ComboBox.FlatStyle = value;
+  }
+
+  /// <summary>The most characters the editable style accepts; 0 means unlimited.</summary>
+  public int MaxLength {
+    get => this.ComboBox.MaxLength;
+    set => this.ComboBox.MaxLength = value;
+  }
+
+  /// <summary>Whether the items are kept in alphabetical order.</summary>
+  public bool Sorted {
+    get => this.ComboBox.Sorted;
+    set => this.ComboBox.Sorted = value;
+  }
+
+  /// <summary>The first selected character of the editable field; 0 in the closed style.</summary>
+  public int SelectionStart {
+    get => this.ComboBox.SelectionStart;
+    set => this.ComboBox.SelectionStart = value;
+  }
+
+  /// <summary>The number of selected characters of the editable field; 0 in the closed style.</summary>
+  public int SelectionLength {
+    get => this.ComboBox.SelectionLength;
+    set => this.ComboBox.SelectionLength = value;
+  }
+
+  /// <summary>The selected text of the editable field; assigning replaces the selection.</summary>
+  public string SelectedText {
+    get => this.ComboBox.SelectedText;
+    set => this.ComboBox.SelectedText = value;
+  }
+
+  /// <summary>Selects <paramref name="length"/> characters of the editable field from <paramref name="start"/>.</summary>
+  public void Select(int start, int length) => this.ComboBox.Select(start, length);
+
+  /// <summary>Selects the whole text of the editable field.</summary>
+  public void SelectAll() => this.ComboBox.SelectAll();
+
+  /// <summary>The index of the first item whose text starts with <paramref name="s"/>, ignoring case; -1 for none.</summary>
+  public int FindString(string? s) => this.ComboBox.FindString(s);
+
+  /// <summary>As <see cref="FindString(string?)"/>, starting after <paramref name="startIndex"/> and wrapping.</summary>
+  public int FindString(string? s, int startIndex) => this.ComboBox.FindString(s, startIndex);
+
+  /// <summary>The index of the first item whose text is <paramref name="s"/>, ignoring case; -1 for none.</summary>
+  public int FindStringExact(string? s) => this.ComboBox.FindStringExact(s);
+
+  /// <summary>As <see cref="FindStringExact(string?)"/>, starting after <paramref name="startIndex"/> and wrapping.</summary>
+  public int FindStringExact(string? s, int startIndex) => this.ComboBox.FindStringExact(s, startIndex);
+
+  /// <summary>The height of item <paramref name="index"/>'s row in the open list.</summary>
+  public int GetItemHeight(int index) => this.ComboBox.GetItemHeight(index);
+
+  /// <summary>Opens a batch of item changes; see <see cref="ComboBox.BeginUpdate"/>.</summary>
+  public void BeginUpdate() => this.ComboBox.BeginUpdate();
+
+  /// <summary>Closes a batch opened by <see cref="BeginUpdate"/>.</summary>
+  public void EndUpdate() => this.ComboBox.EndUpdate();
+
+  /// <summary>Raised when <see cref="DropDownStyle"/> changed.</summary>
+  public event EventHandler? DropDownStyleChanged {
+    add => this.ComboBox.DropDownStyleChanged += value;
+    remove => this.ComboBox.DropDownStyleChanged -= value;
+  }
+
+  /// <summary>Raised when the user edits the field's text, before <see cref="ToolStripControlHost.TextChanged"/>;
+  /// never for text set in code.</summary>
+  public event EventHandler? TextUpdate {
+    add => this.ComboBox.TextUpdate += value;
+    remove => this.ComboBox.TextUpdate -= value;
+  }
+
   /// <summary>Raised when the selection changes.</summary>
   public event EventHandler? SelectedIndexChanged {
     add => this.ComboBox.SelectedIndexChanged += value;

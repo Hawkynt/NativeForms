@@ -56,6 +56,7 @@ Plain values work without any selector: the default `DisplaySelector` calls `ToS
 | `PlaceholderText` | `string` | `""` | Greyed hint shown while nothing is selected (closed style) or the hosted editor is empty. |
 | `SelectedIndex` | `int` | `-1` | Selected item index, `-1` for none. Out-of-range values coerce to `-1`. |
 | `SelectedItem` | `object?` | `null` | The selected item; setting selects by `IndexOf`. |
+| `SelectionStart`, `SelectionLength`, `SelectedText` | `int`, `int`, `string` | `0`, `0`, `""` | The selection in the editable style's field; assigning `SelectedText` replaces it. Always empty in the `DropDownList` style, which has no field to select in. |
 | `SelectedValue` | `object?` | `null` | `ValueSelector` applied to `SelectedItem` (or the item itself). Assigning selects the first item whose value `Equals` the given one; no match clears the selection. |
 | `ValueSelector` | `Func<object?, object?>?` | `null` | Maps an item to its binding value — the reflection-free stand-in for `ValueMember`; `null` makes the item its own value. |
 
@@ -78,8 +79,13 @@ The inherited `Text` property is overridden: in the editable style it mirrors th
 
 | Method | Description |
 |---|---|
+| `BeginUpdate()`, `EndUpdate()` | Bracket a batch of `Items` changes. The combo repaints once per frame however many items change, so they hold nothing back. |
 | `CloseDropDown()` | Closes the popup without changing the selection. |
+| `FindString(s[, startIndex])` | The first item after `startIndex` (`-1`, the default, starts at the top; the search wraps) whose display text starts with `s`, ignoring case; `-1` for none or a `null` `s`. A `startIndex` outside `-1 … Count - 1` throws. |
+| `FindStringExact(s[, startIndex])` | As `FindString`, for the whole display text. |
+| `GetItemHeight(index)` | A row's height: what `MeasureItem` reported in an `OwnerDrawVariable` combo (asked first if it has not been), `ItemHeight` otherwise. |
 | `OpenDropDown()` | Opens the popup below the field: field width, one row per item up to `MaxDropDownItems`, hover starting on the selected item. A no-op while open or before realization. |
+| `Select(start, length)`, `SelectAll()` | Select in the editable style's field; nothing in the `DropDownList` style. Negative values throw. |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
 

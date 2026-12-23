@@ -741,6 +741,94 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_tool_strip_combo_and_text_boxes_using_the_hosted_members_Then_the_import_maps_them_and_the_designer_reopens_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Finder.Designer.cs"] = """
+        namespace Store;
+        partial class Finder {
+          private void InitializeComponent() {
+            this.bar = new System.Windows.Forms.ToolStrip();
+            this.stage = new System.Windows.Forms.ToolStripComboBox();
+            this.query = new System.Windows.Forms.ToolStripTextBox();
+            this.SuspendLayout();
+            this.bar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.stage, this.query });
+            this.stage.AutoCompleteCustomSource.AddRange(new string[] { "Archive" });
+            this.stage.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.stage.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.CustomSource;
+            this.stage.DropDownHeight = 150;
+            this.stage.DropDownWidth = 200;
+            this.stage.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.stage.IntegralHeight = false;
+            this.stage.Items.AddRange(new object[] { "Review", "Draft" });
+            this.stage.MaxLength = 12;
+            this.stage.Sorted = true;
+            this.stage.DropDownStyleChanged += new System.EventHandler(this.Changed);
+            this.stage.TextUpdate += new System.EventHandler(this.Changed);
+            this.query.AcceptsReturn = true;
+            this.query.AcceptsTab = true;
+            this.query.AutoCompleteCustomSource.AddRange(new string[] { "needle", "haystack" });
+            this.query.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
+            this.query.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.CustomSource;
+            this.query.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.query.CharacterCasing = System.Windows.Forms.CharacterCasing.Lower;
+            this.query.HideSelection = false;
+            this.query.Multiline = true;
+            this.query.ShortcutsEnabled = false;
+            this.query.AcceptsTabChanged += new System.EventHandler(this.Changed);
+            this.query.BorderStyleChanged += new System.EventHandler(this.Changed);
+            this.query.HideSelectionChanged += new System.EventHandler(this.Changed);
+            this.query.ModifiedChanged += new System.EventHandler(this.Changed);
+            this.query.ReadOnlyChanged += new System.EventHandler(this.Changed);
+            this.query.TextBoxTextAlignChanged += new System.EventHandler(this.Changed);
+            this.ClientSize = new System.Drawing.Size(400, 200);
+            this.Controls.Add(this.bar);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.ToolStrip bar;
+          private System.Windows.Forms.ToolStripComboBox stage;
+          private System.Windows.Forms.ToolStripTextBox query;
+        }
+        """,
+      ["Finder.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Finder : Form {
+          public int Changes;
+          public Finder() { InitializeComponent(); }
+          private void Changed(object sender, EventArgs e) => ++Changes;
+          public int Find(string text) => stage.FindStringExact(text);
+          public bool Edited() => query.Modified;
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Finder.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted.Split('\n').Select(l => l.TrimStart()), Has.None.StartsWith("#if"), converted);
+      Assert.That(result.Files["Finder.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Finder.cs"]);
+      Assert.That(converted, Does.Contain("this.stage.TextUpdate += this.Changed;").And.Contain("this.query.TextBoxTextAlignChanged += this.Changed;"), converted);
+    });
+
+    var scene = DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog);
+    var items = ((ToolStrip)scene.Find("bar")!).Items;
+    var stage = (ToolStripComboBox)items[0];
+    var query = (ToolStripTextBox)items[1];
+    Assert.Multiple(() => {
+      Assert.That(stage.Items, Is.EqualTo(new[] { "Draft", "Review" }), "sorted");
+      Assert.That(stage.AutoCompleteCustomSource, Is.EquivalentTo(new[] { "Archive" }));
+      Assert.That((stage.AutoCompleteMode, stage.AutoCompleteSource), Is.EqualTo((AutoCompleteMode.SuggestAppend, AutoCompleteSource.CustomSource)));
+      Assert.That((stage.DropDownHeight, stage.DropDownWidth, stage.IntegralHeight, stage.MaxLength), Is.EqualTo((150, 200, false, 12)));
+      Assert.That(stage.FlatStyle, Is.EqualTo(FlatStyle.Flat));
+      Assert.That(query.AutoCompleteCustomSource, Is.EquivalentTo(new[] { "needle", "haystack" }));
+      Assert.That((query.AutoCompleteMode, query.AutoCompleteSource), Is.EqualTo((AutoCompleteMode.Suggest, AutoCompleteSource.CustomSource)));
+      Assert.That((query.AcceptsReturn, query.AcceptsTab, query.Multiline, query.HideSelection, query.ShortcutsEnabled), Is.EqualTo((true, true, true, false, false)));
+      Assert.That((query.BorderStyle, query.CharacterCasing), Is.EqualTo((BorderStyle.FixedSingle, CharacterCasing.Lower)));
+    });
+  }
+
+  [Test]
   public void Given_a_tree_view_using_the_WinForms_options_Then_the_import_carries_them_over_and_the_designer_reopens_them() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Explorer.Designer.cs"] = """

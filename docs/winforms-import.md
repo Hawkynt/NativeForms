@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 34 |
-| partial | 27 |
+| mapped | 36 |
+| partial | 25 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 715 |
+| native | 737 |
 | translate | 5 |
 | compat | 2 |
 | drop | 21 |
 | unsupported | 12 |
-| not mapped yet | 637 |
+| not mapped yet | 616 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -123,7 +123,7 @@ only where its behaviour is clear.
 | `ToolBarButton` | – | unsupported | 0/11 | – |
 | `ToolStrip` | `ToolStrip` | partial | 1/15 | 0/10 |
 | `ToolStripButton` | `ToolStripButton` | mapped | 3/3 | 2/2 |
-| `ToolStripComboBox` | `ToolStripComboBox` | partial | 4/12 | 4/6 |
+| `ToolStripComboBox` | `ToolStripComboBox` | mapped | 12/12 | 6/6 |
 | `ToolStripContainer` | – | unsupported | 0/9 | – |
 | `ToolStripContentPanel` | – | unsupported | 0/1 | 0/2 |
 | `ToolStripDropDownButton` | `ToolStripDropDownButton` | mapped | 1/1 | – |
@@ -137,7 +137,7 @@ only where its behaviour is clear.
 | `ToolStripSeparator` | `ToolStripSeparator` | mapped | – | – |
 | `ToolStripSplitButton` | `ToolStripSplitButton` | mapped | 1/1 | 3/3 |
 | `ToolStripStatusLabel` | `ToolStripStatusLabel` | partial | 3/4 | – |
-| `ToolStripTextBox` | `ToolStripTextBox` | partial | 9/14 | 1/7 |
+| `ToolStripTextBox` | `ToolStripTextBox` | mapped | 14/14 | 8/8 |
 | `ToolTip` | `ToolTip` | mapped | 16/16 | 2/2 |
 | `TrackBar` | `TrackBar` | partial | 8/10 | 2/4 |
 | `TreeView` | `TreeView` | partial | 23/24 | 15/16 |
@@ -718,20 +718,18 @@ Derives from `ToolStripItem`.
 - Events:
   - mapped: `CheckStateChanged`, `CheckedChanged`
 
-### `ToolStripComboBox` → `ToolStripComboBox` (partial)
+### `ToolStripComboBox` → `ToolStripComboBox` (mapped)
 
 Derives from `ToolStripControlHost`.
 
 - Properties:
-  - mapped: `AutoCompleteMode` (enum), `DropDownStyle` (enum), `Items` (through `Items.Add`), `MaxDropDownItems`
-  - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteSource`, `DropDownHeight`, `DropDownWidth`, `FlatStyle`, `IntegralHeight`, `MaxLength`, `Sorted`
+  - mapped: `AutoCompleteCustomSource` (through `AutoCompleteCustomSource.Add`), `AutoCompleteMode` (enum), `AutoCompleteSource` (enum), `DropDownHeight`, `DropDownStyle` (enum), `DropDownWidth`, `FlatStyle` (enum), `IntegralHeight`, `Items` (through `Items.Add`), `MaxDropDownItems`, `MaxLength`, `Sorted`
 
 - Events:
-  - mapped: `DropDown`, `DropDownClosed`, `SelectedIndexChanged`, `TextChanged`
-  - not mapped yet: `DropDownStyleChanged`, `TextUpdate`
+  - mapped: `DropDown`, `DropDownClosed`, `DropDownStyleChanged`, `SelectedIndexChanged`, `TextChanged`, `TextUpdate`
 
 - Methods:
-  - mapped: `Items.Add`, `Items.AddRange`
+  - mapped: `AutoCompleteCustomSource.Add`, `AutoCompleteCustomSource.AddRange`, `Items.Add`, `Items.AddRange`
 
 ### `ToolStripDropDownButton` → `ToolStripDropDownButton` (mapped)
 
@@ -796,19 +794,20 @@ Derives from `ToolStripLabel`.
   - mapped: `BorderSides` (enum), `BorderStyle` (enum), `Spring`
   - not mapped yet: `LiveSetting`
 
-### `ToolStripTextBox` → `ToolStripTextBox` (partial)
+### `ToolStripTextBox` → `ToolStripTextBox` (mapped)
 
 Derives from `ToolStripControlHost`.
 
 - Properties:
-  - mapped: `AcceptsReturn`, `AcceptsTab`, `BorderStyle` (enum), `CharacterCasing` (enum), `MaxLength`, `Multiline`, `ReadOnly`, `TextBoxTextAlign` (enum)
+  - mapped: `AcceptsReturn`, `AcceptsTab`, `AutoCompleteCustomSource` (through `AutoCompleteCustomSource.Add`), `AutoCompleteMode` (enum), `AutoCompleteSource` (enum), `BorderStyle` (enum), `CharacterCasing` (enum), `HideSelection`, `MaxLength`, `Multiline`, `ReadOnly`, `ShortcutsEnabled`, `TextBoxTextAlign` (enum)
   - translated:
     - `Lines` (set: `{target}.Text = string.Join(global::System.Environment.NewLine, {value});`; read: `({target}.Text.Length == 0 ? global::System.Array.Empty<string>() : {target}.Text.ReplaceLineEndings("\n").Split('\n'))`): The lines are the text split at its line breaks, and joined with Environment.NewLine, as in WinForms.
-  - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `HideSelection`, `ShortcutsEnabled`
 
 - Events:
-  - mapped: `TextChanged`
-  - not mapped yet: `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `ModifiedChanged`, `ReadOnlyChanged`, `TextBoxTextAlignChanged`
+  - mapped: `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `ModifiedChanged`, `MultilineChanged`, `ReadOnlyChanged`, `TextBoxTextAlignChanged`, `TextChanged`
+
+- Methods:
+  - mapped: `AutoCompleteCustomSource.Add`, `AutoCompleteCustomSource.AddRange`
 
 ### `ToolTip` → `ToolTip` (mapped)
 

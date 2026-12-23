@@ -103,6 +103,97 @@ public class ToolStripTextBox : ToolStripControlHost {
     set => this.TextBox.SelectedText = value;
   }
 
+  /// <summary>The text split at its line breaks; assigning joins the lines with <c>\n</c>.</summary>
+  public string[] Lines {
+    get => this.TextBox.Lines;
+    set => this.TextBox.Lines = value;
+  }
+
+  /// <summary>The number of characters in the box.</summary>
+  public int TextLength => this.TextBox.Text.Length;
+
+  /// <summary>Whether the user changed the text since it was last assigned; see <see cref="TextBox.Modified"/>.</summary>
+  public bool Modified {
+    get => this.TextBox.Modified;
+    set => this.TextBox.Modified = value;
+  }
+
+  /// <summary>Whether a multiline box wraps long lines at its right edge.</summary>
+  public bool WordWrap {
+    get => this.TextBox.WordWrap;
+    set => this.TextBox.WordWrap = value;
+  }
+
+  /// <summary>Whether an unfocused box hides its selection; see <see cref="TextBox.HideSelection"/>.</summary>
+  public bool HideSelection {
+    get => this.TextBox.HideSelection;
+    set => this.TextBox.HideSelection = value;
+  }
+
+  /// <summary>Whether the editing shortcuts and the editor's own context menu work; see
+  /// <see cref="TextBox.ShortcutsEnabled"/>.</summary>
+  public bool ShortcutsEnabled {
+    get => this.TextBox.ShortcutsEnabled;
+    set => this.TextBox.ShortcutsEnabled = value;
+  }
+
+  /// <summary>How typing completes against <see cref="AutoCompleteSource"/>.</summary>
+  public AutoCompleteMode AutoCompleteMode {
+    get => this.TextBox.AutoCompleteMode;
+    set => this.TextBox.AutoCompleteMode = value;
+  }
+
+  /// <summary>Where completion finds its suggestions; see <see cref="TextBox.AutoCompleteSource"/>.</summary>
+  public AutoCompleteSource AutoCompleteSource {
+    get => this.TextBox.AutoCompleteSource;
+    set => this.TextBox.AutoCompleteSource = value;
+  }
+
+  /// <summary>The suggestions of <see cref="AutoCompleteSource.CustomSource"/>.</summary>
+  public AutoCompleteStringCollection AutoCompleteCustomSource => this.TextBox.AutoCompleteCustomSource;
+
+  /// <summary>Raised after <see cref="AcceptsTab"/> changed.</summary>
+  public event EventHandler? AcceptsTabChanged {
+    add => this.TextBox.AcceptsTabChanged += value;
+    remove => this.TextBox.AcceptsTabChanged -= value;
+  }
+
+  /// <summary>Raised after <see cref="BorderStyle"/> changed.</summary>
+  public event EventHandler? BorderStyleChanged {
+    add => this.TextBox.BorderStyleChanged += value;
+    remove => this.TextBox.BorderStyleChanged -= value;
+  }
+
+  /// <summary>Raised after <see cref="HideSelection"/> changed.</summary>
+  public event EventHandler? HideSelectionChanged {
+    add => this.TextBox.HideSelectionChanged += value;
+    remove => this.TextBox.HideSelectionChanged -= value;
+  }
+
+  /// <summary>Raised after <see cref="Modified"/> changed.</summary>
+  public event EventHandler? ModifiedChanged {
+    add => this.TextBox.ModifiedChanged += value;
+    remove => this.TextBox.ModifiedChanged -= value;
+  }
+
+  /// <summary>Raised after <see cref="Multiline"/> changed.</summary>
+  public event EventHandler? MultilineChanged {
+    add => this.TextBox.MultilineChanged += value;
+    remove => this.TextBox.MultilineChanged -= value;
+  }
+
+  /// <summary>Raised after <see cref="ReadOnly"/> changed.</summary>
+  public event EventHandler? ReadOnlyChanged {
+    add => this.TextBox.ReadOnlyChanged += value;
+    remove => this.TextBox.ReadOnlyChanged -= value;
+  }
+
+  /// <summary>Raised after <see cref="TextBoxTextAlign"/> changed.</summary>
+  public event EventHandler? TextBoxTextAlignChanged {
+    add => this.TextBox.TextAlignChanged += value;
+    remove => this.TextBox.TextAlignChanged -= value;
+  }
+
   /// <summary>Selects <paramref name="length"/> characters from <paramref name="start"/>.</summary>
   public void Select(int start, int length) => this.TextBox.Select(start, length);
 
