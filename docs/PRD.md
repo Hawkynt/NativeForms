@@ -532,7 +532,11 @@ strategy (may differ per platform; note exceptions inline).
       `UserControl`; `FlowLayoutPanel` by its flow, one line when given no width; `TableLayoutPanel` by
       its tracks); an auto-sized container's own pass asks its container for the refit, so a child
       moving right by 50 widens a `GrowAndShrink` panel by 50 in the same call and the passes stay
-      bounded. Two flag bits in the existing state word, no new `Control` field (`AllocationBudgetTests`)
+      bounded. Two flag bits in the existing state word, no new `Control` field (`AllocationBudgetTests`).
+      The WinForms importer maps `AutoSize`/`AutoSizeChanged`/`AutoSizeMode`, `MinimumSize` and the
+      form's `MinimumSizeChanged`/`MaximumSizeChanged` natively on every type #438 lists (the
+      unsupported `LinkLabel.AutoSize` included); the designer catalog offers them where Windows Forms
+      does and keeps `AutoSize` hidden elsewhere, and a `.Designer.cs` that sets them round-trips
 - [~] Layout engine: anchoring (per-edge deltas against the container's display rectangle),
       docking (Controls-order edge claiming + Fill remainder, hidden docks release their space
       until shown again, #356), `Suspend`/`ResumeLayout`,
