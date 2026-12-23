@@ -5260,7 +5260,7 @@ Inherits `OwnerDrawnControl`.
 
 #### `PictureBox`
 
-An owner-drawn image surface. Shows one `IImage` — or an `AnimatedImage`, whose current frame is picked from elapsed time and repainted by the shared animation clock — under a `SizeMode` policy (top-left at native size, stretched, centered, aspect-fit zoomed, or fit-to-width / fit-to-height), clipped to the client area, with an optional themed single-line border.
+An owner-drawn image surface. Shows one `IImage` — or an `AnimatedImage`, whose current frame is picked from elapsed time and repainted by the shared animation clock — under a `SizeMode` policy (top-left at native size, stretched, centered, aspect-fit zoomed, fit-to-width / fit-to-height, or the box sized to the image), clipped to the client area, with an optional themed single-line border. The image can also be loaded from a path or URL (`ImageLocation`), with an initial image while it loads and an error image on failure.
 
 Inherits `OwnerDrawnControl`.
 
@@ -5268,12 +5268,27 @@ Inherits `OwnerDrawnControl`.
 | --- | --- | --- |
 | `PictureBox` | `PictureBox()` |  |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border drawn around the box — `None` or `FixedSingle` in the theme's border color. |
+| `ErrorImage` | `IImage ErrorImage { get; set; }` | Shown, centered at its own size, after loading `ImageLocation` failed. `null` (the default) shows nothing. |
+| `ImageLocation` | `string ImageLocation { get; set; }` | The path or URL of the image to show: a file path (relative paths resolve against the working directory), a `file:` URI, or an `http:`/`https:` URL. Decoded by `ImageDecoder`, so every format it reads (PNG, JPEG, BMP, GIF, ICO, …) loads. |
 | `Image` | `IImage Image { get; set; }` | The image to display, or `null`. It may be an `AnimatedImage` (which is an `IImage`): when animated the box subscribes to the shared animation clock and repaints as the frame advances, and a disabled box freezes on and greys the current frame. |
-| `SizeMode` | `PictureBoxSizeMode SizeMode { get; set; }` | How the image is fitted into the client area. |
+| `InitialImage` | `IImage InitialImage { get; set; }` | Shown, centered at its own size, while `ImageLocation` loads in the background. `null` (the default) shows nothing. |
+| `SizeMode` | `PictureBoxSizeMode SizeMode { get; set; }` | How the image is fitted into the client area; `AutoSize` instead sizes the box to the image (plus the border). A change raises `SizeModeChanged`. |
 | `TransparencyGridColor1` | `Color TransparencyGridColor1 { get; set; }` | The two colours of the transparency backdrop checkerboard (see `TransparencyGridSize`). |
 | `TransparencyGridColor2` | `Color TransparencyGridColor2 { get; set; }` | The two colours of the transparency backdrop checkerboard (see `TransparencyGridSize`). |
 | `TransparencyGridSize` | `int TransparencyGridSize { get; set; }` | The checker tile size, in pixels, of a transparency backdrop drawn behind the image so translucent regions read against a grid instead of a flat fill. `0` (the default) keeps the plain `ControlBackground` fill; any positive value turns the checkerboard on. |
+| `WaitOnLoad` | `bool WaitOnLoad { get; set; }` | Whether a load of `ImageLocation` blocks until the image is there instead of running in the background. `false` by default. |
+| `CancelAsync` | `void CancelAsync()` | Cancels a running background load: `LoadCompleted` then reports it as cancelled and the box keeps showing what it showed. Does nothing when no load runs. |
+| `LoadAsync` | `void LoadAsync()` | Loads `ImageLocation` in the background: `InitialImage` shows meanwhile, `LoadProgressChanged` reports progress and `LoadCompleted` the outcome, both on the UI thread; a failure shows `ErrorImage`. A call while a load runs does nothing. |
+| `LoadAsync` | `void LoadAsync(string url)` | Sets `ImageLocation` to `url` and loads it in the background. |
+| `Load` | `void Load()` | Loads `ImageLocation` synchronously and shows it. |
+| `Load` | `void Load(string url)` | Sets `ImageLocation` to `url` and loads it synchronously. |
+| `OnLoadCompleted` | `protected virtual void OnLoadCompleted(AsyncCompletedEventArgs e)` | Raises `LoadCompleted`. |
+| `OnLoadProgressChanged` | `protected virtual void OnLoadProgressChanged(ProgressChangedEventArgs e)` | Raises `LoadProgressChanged`. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `OnSizeModeChanged` | `protected virtual void OnSizeModeChanged(EventArgs e)` | Raises `SizeModeChanged`. |
+| `LoadCompleted` | `event AsyncCompletedEventHandler LoadCompleted` | Raised on the UI thread when a background load (`LoadAsync`) finished: `Error` carries the failure, `Cancelled` a `CancelAsync`. A synchronous `Load` raises nothing, as in Windows Forms. |
+| `LoadProgressChanged` | `event ProgressChangedEventHandler LoadProgressChanged` | Raised on the UI thread as a background load progresses, with the percentage read — only when the size is known up front (a file, or a download that declares its length). |
+| `SizeModeChanged` | `event EventHandler SizeModeChanged` | Raised after `SizeMode` changed. |
 
 #### `PictureBoxSizeMode`
 
@@ -5287,6 +5302,7 @@ How a `PictureBox` fits its image into the client area, matching the semantics o
 | `Zoom` | `3` | The image is scaled to the largest size that fits, keeping its aspect ratio. |
 | `FitToWidth` | `4` | The image is scaled so its width fills the client area, keeping its aspect ratio, and is centered vertically — the height then over- or under-fills and is clipped to the client area. |
 | `FitToHeight` | `5` | The image is scaled so its height fills the client area, keeping its aspect ratio, and is centered horizontally — the width then over- or under-fills and is clipped to the client area. |
+| `AutoSize` | `6` | The box sizes itself to the image — plus the border, when there is one — and shows it at native size, the way `System.Windows.Forms.PictureBoxSizeMode.AutoSize` does. The size follows every new image and every border change. |
 
 #### `PopupEventArgs`
 
