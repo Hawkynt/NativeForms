@@ -22,7 +22,8 @@ public enum DesignValueKind {
   /// <summary><c>Color.Name</c>, <c>SystemColors.Name</c> or <c>Color.FromArgb(...)</c> with constant arguments.</summary>
   Color,
 
-  /// <summary><c>new Point/PointF/Size/SizeF/Rectangle/Padding/Font(...)</c> with constant arguments.</summary>
+  /// <summary><c>new Point/PointF/Size/SizeF/Rectangle/Padding/Font(...)</c> with constant arguments, or a
+  /// <c>new string[] { ... }</c> of string literals (a text box's <c>Lines</c>).</summary>
   Constructed,
 
   /// <summary>Another component of the same form, such as <c>this.button1</c>.</summary>
@@ -139,6 +140,10 @@ public sealed record DesignValue(DesignValueKind Kind, string Code) {
 
       case ObjectCreationExpressionSyntax { Initializer: null, ArgumentList: { } arguments } creation
         when _ConstructedTypes.Contains(LastIdentifier(creation.Type)) && AllConstant(arguments.Arguments, scope):
+        return DesignValueKind.Constructed;
+
+      case ArrayCreationExpressionSyntax { Type.ElementType: PredefinedTypeSyntax { Keyword.ValueText: "string" }, Initializer: { } strings }
+        when strings.Expressions.All(static e => e.IsKind(SyntaxKind.StringLiteralExpression)):
         return DesignValueKind.Constructed;
 
       default:
