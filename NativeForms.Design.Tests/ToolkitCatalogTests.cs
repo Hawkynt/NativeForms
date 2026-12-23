@@ -297,6 +297,109 @@ internal sealed class ToolkitCatalogTests {
     });
   }
 
+  [TestCase("ListBox")]
+  [TestCase("ComboBox")]
+  [TestCase("CheckedListBox")]
+  public void Given_AListControl_When_Listed_Then_ItsDataMembersAreSettings(string type) {
+    var list = Catalog.Find(type) ?? throw new AssertionException(type + " is not catalogued");
+    Assert.Multiple(() => {
+      foreach (var name in new[] { "DisplayMember", "ValueMember", "FormatString" })
+        Assert.That(Property(list, name).PropertyType, Is.EqualTo(typeof(string)), name);
+      Assert.That(Property(list, "FormattingEnabled").PropertyType, Is.EqualTo(typeof(bool)));
+      Assert.That(list.FindProperty("DataSource"), Is.Not.Null);
+      foreach (var name in new[] { "DataSourceChanged", "DisplayMemberChanged", "ValueMemberChanged", "SelectedValueChanged", "Format" })
+        Assert.That(list.FindEvent(name), Is.Not.Null, name);
+    });
+  }
+
+  [Test]
+  public void Given_BindingSource_When_Listed_Then_TheTrayOffersItWithItsSettings() {
+    var source = Catalog.Find("BindingSource");
+    Assert.That(source, Is.Not.Null);
+    Assert.Multiple(() => {
+      Assert.That(source!.Category, Is.EqualTo("Components"));
+      Assert.That(Catalog.Toolbox, Does.Contain(source));
+      foreach (var name in new[] { "DataMember", "Filter", "Sort" })
+        Assert.That(Property(source, name).PropertyType, Is.EqualTo(typeof(string)), name);
+      Assert.That(Property(source, "AllowNew").PropertyType, Is.EqualTo(typeof(bool)));
+      foreach (var name in new[] { "CurrentChanged", "PositionChanged", "ListChanged", "AddingNew", "DataError" })
+        Assert.That(source.FindEvent(name), Is.Not.Null, name);
+    });
+  }
+
+  [Test]
+  public void Given_BindingNavigator_When_Listed_Then_ItIsAToolStripWithItsItems() {
+    var navigator = Catalog.Find("BindingNavigator");
+    Assert.That(navigator, Is.Not.Null);
+    Assert.Multiple(() => {
+      Assert.That(navigator!.Category, Is.EqualTo("Menus and navigation"));
+      Assert.That(Catalog.Toolbox, Does.Contain(navigator));
+      Assert.That(Property(navigator, "CountItemFormat").PropertyType, Is.EqualTo(typeof(string)));
+      foreach (var name in new[] { "BindingSource", "MoveFirstItem", "MoveNextItem", "PositionItem", "CountItem", "AddNewItem", "DeleteItem" })
+        Assert.That(navigator.FindProperty(name), Is.Not.Null, name);
+      Assert.That(navigator.FindEvent("RefreshItems"), Is.Not.Null);
+    });
+  }
+
+  [Test]
+  public void Given_AListBoundThroughABindingSource_When_ParsedAndWritten_Then_ItRoundTrips() {
+    const string designer = """
+      namespace Sample;
+
+      partial class Shop
+      {
+          private void InitializeComponent()
+          {
+              this.components = new Hawkynt.NativeForms.ComponentModel.Container();
+              this.customers = new BindingSource(this.components);
+              this.picker = new ComboBox();
+              this.navigator = new BindingNavigator(this.components);
+              this.SuspendLayout();
+              //
+              // customers
+              //
+              this.customers.Sort = "Name";
+              //
+              // picker
+              //
+              this.picker.DataSource = this.customers;
+              this.picker.DisplayMember = "Name";
+              this.picker.ValueMember = "Id";
+              this.picker.FormatString = "C2";
+              this.picker.FormattingEnabled = true;
+              this.picker.SelectedValueChanged += this.picker_SelectedValueChanged;
+              //
+              // navigator
+              //
+              this.navigator.BindingSource = this.customers;
+              this.navigator.CountItemFormat = "of {0}";
+              //
+              // Shop
+              //
+              this.Controls.Add(this.navigator);
+              this.Controls.Add(this.picker);
+              this.ResumeLayout(false);
+          }
+
+          private Hawkynt.NativeForms.ComponentModel.IContainer components;
+          private BindingSource customers;
+          private ComboBox picker;
+          private BindingNavigator navigator;
+      }
+      """;
+
+    var doc = DesignDocument.Parse(designer);
+    var picker = doc.FindComponent("picker")!;
+
+    Assert.Multiple(() => {
+      Assert.That(doc.Diagnostics, Is.Empty);
+      Assert.That(picker.Properties.Select(p => p.Name), Is.EqualTo(new[] { "DataSource", "DisplayMember", "ValueMember", "FormatString", "FormattingEnabled" }));
+      Assert.That(doc.FindComponent("customers")!.CreationArguments, Is.EqualTo("this.components"));
+      Assert.That(doc.FindComponent("navigator")!.Properties.Select(p => p.Name), Is.EqualTo(new[] { "BindingSource", "CountItemFormat" }));
+      Assert.That(doc.Write(), Is.EqualTo(designer));
+    });
+  }
+
   [TestCase("OpenFileDialog", "ShowReadOnly", "FileOk")]
   [TestCase("SaveFileDialog", "OverwritePrompt", "HelpRequest")]
   [TestCase("FolderBrowserDialog", "RootFolder", "HelpRequest")]
