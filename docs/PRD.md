@@ -855,8 +855,13 @@ strategy (may differ per platform; note exceptions inline).
       `DayTooltipProvider` (per-day hover tooltip, shown by `MonthCalendar`)
 - [~] `DateTimePicker` (owner field + popup calendar sharing `CalendarCore`) — Long/Short/Time/
       Custom invariant formats, `ShowCheckBox`/`Checked` greying, closed Up/Down day stepping,
-      Alt+Down/F4, commit/cancel semantics, drop-down title drill-down done; `BoldedDates` and
-      per-part focus on the closed field pending
+      Alt+Down/F4, commit/cancel semantics, drop-down title drill-down done; per-part focus on the
+      closed field pending
+  - [x] Windows Forms picker members (#457): `ShowUpDown` (shared `SpinnerRenderer` column stepping the day,
+        no calendar), `DropDownAlign` (`LeftRightAlignment`), `CalendarFont`, `CalendarForeColor`,
+        `CalendarMonthBackground`, `CalendarTitleBackColor`, `CalendarTitleForeColor`,
+        `CalendarTrailingForeColor` (lazily created appearance shared with the drop-down's `CalendarCore`),
+        `FormatChanged` (`DateTimePickerWinFormsMembersTests`)
 - [x] `TimePicker` (owner field + shared `Drawing.SpinnerRenderer` column) — `TimeSpan` `Value`,
       `Min`/`MaxTime` window, `ShowMinutes` (hours-only)/`ShowSeconds`/`Use24HourClock` layouts,
       per-part caret (click, Left/Right) with the spinner buttons, Up/Down and the wheel stepping the
