@@ -39,7 +39,7 @@ internal sealed class WinFormsFallbacksTests {
         this.Controls.Add(this.chart1);
         this.images1.Tag = "icons";
         this.chart1.Tag = this.errorDialog1;
-        this.IsMdiContainer = true;
+        this.images1.ImageStream = null;
         this.Text = "Main";
         ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();
         this.ResumeLayout(false);
@@ -68,13 +68,13 @@ internal sealed class WinFormsFallbacksTests {
 
   [Test]
   public void Inline_statements_do_not_swallow_siblings_or_move_hooks_outside_the_class() {
-    const string designer = "partial class Home { private void InitializeComponent() { Text = \"A\"; this.IsMdiContainer = true; this.TopMost = true; } }";
+    const string designer = "partial class Home { private System.Windows.Forms.ImageList images1; private void InitializeComponent() { Text = \"A\"; this.images1.ImageStream = null; this.TopMost = true; } }";
     const string code = "partial class Home : Form { public Home() { InitializeComponent(); } }";
     var result = WinFormsFallbacks.Apply("Home.Designer.cs", designer, "Home.cs", code);
     Assert.Multiple(() => {
       Assert.That(result.Designer, Does.Contain("Text = \"A\";").And.Contain("this.TopMost = true;"));
-      Assert.That(result.Designer, Does.Not.Contain("this.IsMdiContainer = true;"));
-      Assert.That(result.CodeBehind, Does.Contain("this.IsMdiContainer = true;"));
+      Assert.That(result.Designer, Does.Not.Contain("this.images1.ImageStream = null;"));
+      Assert.That(result.CodeBehind, Does.Contain("this.images1.ImageStream = null;"));
       Assert.That(DesignDocument.Parse(result.Designer).HasInitializeComponent, Is.True);
       Assert.That(CSharpSyntaxTree.ParseText(result.Designer).GetDiagnostics(), Is.Empty);
       Assert.That(CSharpSyntaxTree.ParseText(result.CodeBehind).GetDiagnostics(), Is.Empty);
@@ -101,20 +101,20 @@ internal sealed class WinFormsFallbacksTests {
   [Test]
   public void Given_UnsupportedSettings_Then_TheyMoveToOnUnsupportedWinFormsMembers_UnderTheOriginalSymbol_WithFileAndLine() {
     var result = Run();
-    var mdi = result.Report.Items.Single(i => i.Item == "this.IsMdiContainer");
+    var mdi = result.Report.Items.Single(i => i.Item == "images1.ImageStream");
     var keyName = result.Report.Items.Single(i => i.Item == "images1.Images.SetKeyName");
     var palette = result.Report.Items.Single(i => i.Item == "chart1.Palette");
 
     Assert.Multiple(() => {
-      Assert.That(result.Designer, Does.Not.Contain("IsMdiContainer").And.Not.Contain("SetKeyName").And.Not.Contain("Palette").And.Not.Contain("BeginInit"));
+      Assert.That(result.Designer, Does.Not.Contain("ImageStream").And.Not.Contain("SetKeyName").And.Not.Contain("Palette").And.Not.Contain("BeginInit"));
       Assert.That(result.Designer, Does.Contain("this.OnUnsupportedWinFormsMembers();\n  }"));
       Assert.That(result.Designer, Does.Contain("partial void OnUnsupportedWinFormsMembers();"));
       Assert.That(result.CodeBehind, Does.Contain("partial void OnUnsupportedWinFormsMembers() {\n#if WINFORMS_ORIGINAL\n    ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();"));
-      Assert.That(result.CodeBehind, Does.Contain("    this.images1.Images.SetKeyName(0, \"open\");\n    this.IsMdiContainer = true;\n    ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();\n#endif\n  }"));
+      Assert.That(result.CodeBehind, Does.Contain("    this.images1.Images.SetKeyName(0, \"open\");\n    this.images1.ImageStream = null;\n    ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();\n#endif\n  }"));
       Assert.That((mdi.File, mdi.Line, mdi.Outcome), Is.EqualTo(("MainForm.Designer.cs", 31, MigrationOutcome.Fallback)));
-      Assert.That(mdi.Original, Is.EqualTo("this.IsMdiContainer = true;"));
+      Assert.That(mdi.Original, Is.EqualTo("this.images1.ImageStream = null;"));
       Assert.That(mdi.MovedTo, Does.StartWith("MainForm.cs:"));
-      Assert.That(result.CodeBehind.Split('\n')[int.Parse(mdi.MovedTo!.Split(':')[1]) - 1].Trim(), Is.EqualTo("this.IsMdiContainer = true;"));
+      Assert.That(result.CodeBehind.Split('\n')[int.Parse(mdi.MovedTo!.Split(':')[1]) - 1].Trim(), Is.EqualTo("this.images1.ImageStream = null;"));
       Assert.That(keyName.Outcome, Is.EqualTo(MigrationOutcome.Fallback));
       Assert.That(palette.Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
       Assert.That(result.Report.Items.Where(i => i.Item.EndsWith("(as ISupportInitialize)", StringComparison.Ordinal)).Select(i => i.Item), Is.EqualTo(new[] { "chart1.BeginInit (as ISupportInitialize)", "chart1.EndInit (as ISupportInitialize)" }));

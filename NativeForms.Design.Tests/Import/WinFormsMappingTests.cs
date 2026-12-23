@@ -71,14 +71,13 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
-  public void Given_FormIsMdiContainer_Then_ItIsUnsupportedWithItsFallbackNamed() {
-    var mdi = Mapping.FindProperty("System.Windows.Forms.Form", "IsMdiContainer")!;
-
+  public void Given_AnMdiForm_Then_ItsMdiMembersMapOntoTheToolkits() {
     Assert.Multiple(() => {
-      Assert.That(mdi.Kind, Is.EqualTo(WinFormsMemberKind.Unsupported));
-      Assert.That(mdi.Fallback, Is.EqualTo(WinFormsFallback.ConditionalCode));
-      Assert.That(mdi.Target, Is.Null);
-      Assert.That(mdi.Note, Does.Contain("MDI"));
+      Assert.That(Mapping.FindProperty("System.Windows.Forms.Form", "IsMdiContainer")!.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(Mapping.FindProperty("System.Windows.Forms.Form", "MdiChildrenMinimizedAnchorBottom")!.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(Mapping.FindEvent("System.Windows.Forms.Form", "MdiChildActivate")!.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(Mapping.FindProperty("System.Windows.Forms.MenuStrip", "MdiWindowListItem")!.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(Mapping.FindType("System.Windows.Forms.MdiClient")!.Target, Is.EqualTo("MdiClient"));
     });
   }
 
