@@ -103,6 +103,21 @@ public sealed partial class DesignScene {
       _items.Add(component);
       return;
     }
+    if (control is ListView list && path == "Columns") {
+      var header = new ColumnHeader();
+      foreach (var p in component.Properties)
+        switch (p.Name) {
+          case "Text" when TryConvert<string>(p.Value, out var text): header.Text = text; break;
+          case "Width" when TryConvert<int>(p.Value, out var width) && width >= 0: header.Width = width; break;
+          case "TextAlign" when TryConvert<Drawing.ContentAlignment>(p.Value, out var align): header.TextAlign = align; break;
+          case "ImageIndex" when TryConvert<int>(p.Value, out var image): header.ImageIndex = image; break;
+          case "ImageKey" when TryConvert<string>(p.Value, out var key): header.ImageKey = key; break;
+          case "DisplayIndex" when TryConvert<int>(p.Value, out var order) && order >= 0: header.DisplayIndex = order; break;
+        }
+      list.Columns.Add(header);
+      _items.Add(component);
+      return;
+    }
 
     var collection = control switch {
       MenuStrip menu => menu.Items,
