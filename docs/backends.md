@@ -1213,6 +1213,59 @@ GTK does, and is sound there because the toolkit owns that surface's exposure; h
 selection and the scroll position all belong to AppKit's layout manager, so the toolkit would be
 putting text where the editor is about to put a caret and neither would know about the other.
 
+## Common dialog options
+
+Every option of the Windows Forms common dialogs exists on every backend (#462). Where a platform's
+dialog has the option, it is that dialog's own; where it has not, the toolkit does the work after the
+dialog answers, and where the option is a Windows shell feature with nothing to stand for elsewhere it
+is kept on Win32 and changes nothing on the other two. **core** below means the check runs in
+`FileDialog` itself (a `MessageBox` prompt or warning); all three backends run it inside their dialog
+through `FileDialogOptions.Validate`, so a refusal — or a `FileOk` handler's `Cancel` — keeps the
+dialog open rather than reopening it.
+
+Win32 shows the shell's `IFileDialog` while `AutoUpgradeEnabled` is set, and the classic
+`GetOpenFileNameW` family when it is off, when `ShowHelp` or `ShowReadOnly` asks for what only the
+classic dialog has (as Windows Forms decides), or on a thread without an apartment (no
+`[STAThread]`). The folder browser is `IFileOpenDialog` with `FOS_PICKFOLDERS`, and
+`SHBrowseForFolderW` with `AutoUpgradeEnabled` off.
+
+| File and folder dialogs | Win32 | GTK 3 | Cocoa |
+| --- | --- | --- | --- |
+| `CheckFileExists`, `CheckPathExists` | `FOS_`/`OFN_FILEMUSTEXIST`, `PATHMUSTEXIST` | core | open panel answers existing items only; core for save |
+| `OverwritePrompt` | `FOS_`/`OFN_OVERWRITEPROMPT` | core | `NSSavePanel` always asks; off cannot silence it |
+| `CreatePrompt`, `CheckWriteAccess` | `FOS_`/`OFN_CREATEPROMPT`, `NOTESTFILECREATE` | core | core |
+| `AddExtension`, `DefaultExt`, `SupportMultiDottedExtensions` | `SetDefaultExtension`/`lpstrDefExt` follow the chosen type; core without a `DefaultExt` | core | core |
+| `ValidateNames` | `FOS_`/`OFN_NOVALIDATE` when off | core | core |
+| `DereferenceLinks` | `FOS_`/`OFN_NODEREFERENCELINKS` when off | core (symbolic links) | `setResolvesAliases:`; core for save |
+| `RestoreDirectory` | core | core | core |
+| `SelectReadOnly` | `FOS_`/`OFN_NOREADONLYRETURN` when off | core | core |
+| `ShowReadOnly`, `ReadOnlyChecked` | classic dialog's read-only box | extra widget check box | accessory view check box |
+| `ShowPreview` | `FOS_FORCEPREVIEWPANEON` | preview pane for images (GdkPixbuf) | Quick Look column preview, always on |
+| `ShowHiddenFiles` | `FOS_`/`OFN_FORCESHOWHIDDEN` | `set_show_hidden` | `setShowsHiddenFiles:` |
+| `ShowHelp`, `HelpRequest` | classic dialog's Help button (`CDN_HELP`) | Help response button | no Help button: no-op |
+| `FileOk` | `IFileDialogEvents::OnFileOk` / `CDN_FILEOK` keep it open | `gtk_dialog_run` again | `runModal` again |
+| `AddToRecent` | `FOS_`/`OFN_DONTADDTORECENT` when off | `GtkRecentManager` | `noteNewRecentDocumentURL:` |
+| `ShowPinnedPlaces` | `FOS_HIDEPINNEDPLACES` / `OFN_EX_NOPLACESBAR` when off | no-op | no-op |
+| `OkRequiresInteraction` | `FOS_OKBUTTONNEEDSINTERACTION` | no-op | no-op |
+| `AutoUpgradeEnabled` | shell vs. classic dialog | no-op | no-op |
+| `ExpandedMode` | `FOS_DEFAULTNOMINIMODE` | no-op (always expanded) | no-op |
+| Folder `Multiselect` → `SelectedPaths` | `FOS_ALLOWMULTISELECT` (classic browser picks one) | `set_select_multiple` | `setAllowsMultipleSelection:` |
+| Folder `InitialDirectory`, `RootFolder` | `SetFolder`; classic: `BFFM_SETSELECTIONW`, `pidlRoot` | start folder; root added to the sidebar | `setDirectoryURL:` |
+| Folder `ShowNewFolderButton` | classic: `BIF_NONEWFOLDERBUTTON`; the shell dialog always offers it | `set_create_folders` | `setCanCreateDirectories:` |
+| Folder `UseDescriptionForTitle` | title | title | panel message |
+
+| Colour and font dialogs | Win32 | GTK 3 | Cocoa |
+| --- | --- | --- | --- |
+| `ColorDialog.FullOpen`, `AllowFullOpen` | `CC_FULLOPEN`, `CC_PREVENTFULLOPEN` | `show-editor`; not allowed, the editor is closed again whenever it opens | `FullOpen` opens the RGB sliders; `AllowFullOpen` off: no-op |
+| `ColorDialog.AnyColor`, `SolidColorOnly` | `CC_ANYCOLOR`, `CC_SOLIDCOLOR` | no-op (true colour) | no-op (true colour) |
+| `ShowHelp`, `HelpRequest` | `CC_`/`CF_SHOWHELP` and the hook | Help response button | no Help button: no-op |
+| `FontDialog.ShowEffects`, `ShowColor`, `Color` | `CF_EFFECTS`, `rgbColors` | Underline/Strikeout check boxes and a colour button below the chooser | the panel's effects, read through `convertAttributes:` |
+| `FontDialog.ShowApply`, `Apply` | `CF_APPLY` and the hook (`WM_CHOOSEFONT_GETLOGFONT`) | Apply response button | the panel applies live: `Apply` fires on every change |
+| `FontDialog.MinSize`, `MaxSize` | `CF_LIMITSIZE` | core clamps the answer | core clamps the answer |
+| `FontDialog.FixedPitchOnly` | `CF_FIXEDPITCHONLY` | chooser filter: monospaced families | a proportional choice is refused and the panel reopens |
+| `FontDialog.FontMustExist` | `CF_FORCEFONTEXIST` | inherent (installed fonts only) | inherent |
+| `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `ScriptsOnly` | `CF_NOSCRIPTSEL`, `CF_NOSIMULATIONS`, `CF_NOVECTORFONTS`, `CF_NOVERTFONTS`, `CF_SCRIPTSONLY` | no-op (GDI font-list concepts) | no-op |
+
 ## Dragging files out to the operating system
 
 `DoDragDrop` with a `string[]` of existing, fully qualified paths is a file list. It is dragged in
