@@ -46,13 +46,17 @@ public sealed partial class DesignDocument {
   /// <param name="rootType">The toolkit base to use when the class has no base list here, because it lives in the
   /// code-behind (<see cref="CodeBehind.RootType"/>): <c>UserControl</c> or <c>Form</c>. <see langword="null"/> means
   /// <c>Form</c>. A base list in the file always wins.</param>
+  /// <param name="baseDesign">For a form or user control that derives from another designed one of its project
+  /// (<c>EditForm : BaseForm</c>): the base's document. Its controls are then <see cref="InheritedComponents"/>,
+  /// which this file only changes, and its root type wins over <paramref name="rootType"/>. <see langword="null"/> for none.</param>
   /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-  public static DesignDocument Parse(string text, Func<string, bool>? isEnumType = null, string? rootType = null) {
+  public static DesignDocument Parse(string text, Func<string, bool>? isEnumType = null, string? rootType = null, DesignDocument? baseDesign = null) {
     ArgumentNullException.ThrowIfNull(text);
     var newLine = text.IndexOf('\n') is var lf and > 0 && text[lf - 1] == '\r' ? "\r\n" : "\n";
     var doc = new DesignDocument(text, newLine, isNew: false) {
       _isEnumType = isEnumType ?? ToolkitCatalog.IsEnumType,
-      RootType = rootType == "UserControl" ? "UserControl" : "Form",
+      RootType = (baseDesign?.RootType ?? rootType) == "UserControl" ? "UserControl" : "Form",
+      BaseDesign = baseDesign,
     };
     doc.Read();
     return doc;
@@ -127,6 +131,14 @@ public sealed partial class DesignDocument {
     _qualify = unqualified == 0 || qualified >= unqualified;
     foreach (var field in _fields)
       field.IsComponent = componentNames.Contains(field.Name);
+
+    // The base's controls are this file's to change, not to create; a field of its own of the same name hides one.
+    if (this.BaseDesign is { } design)
+      foreach (var (name, typeName, locked) in Inheritable(design))
+        if (!_fields.Exists(f => f.Name == name) && !componentNames.Contains(name) && !_inherited.ContainsKey(name)) {
+          _inherited[name] = new(this, name, typeName) { IsInherited = true, IsLocked = locked };
+          componentNames.Add(name);
+        }
 
     foreach (var statement in body.Statements) {
       var classified = this.Classify(statement, componentNames);

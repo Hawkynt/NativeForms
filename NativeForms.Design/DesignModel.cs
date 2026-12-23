@@ -232,6 +232,12 @@ public sealed class DesignComponent {
   /// <summary>The field name, unescaped; <see cref="DesignDocument.RootName"/> for the form.</summary>
   public string Name { get; }
 
+  /// <summary>Whether the component comes from the base form (<see cref="DesignDocument.InheritedComponents"/>): this file changes it but does not create it.</summary>
+  public bool IsInherited { get; init; }
+
+  /// <summary>Whether the component is inherited from a private field of the base: shown, but nothing of it can change here.</summary>
+  public bool IsLocked { get; init; }
+
   /// <summary>The created type as written (<c>System.Windows.Forms.Button</c>), or the toolkit root type.</summary>
   public string TypeName { get; }
 

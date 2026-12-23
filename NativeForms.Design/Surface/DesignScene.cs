@@ -30,6 +30,7 @@ public sealed partial class DesignScene {
   private readonly List<DesignComponent> _tray = [];
   private readonly HashSet<string> _userControls = new(StringComparer.Ordinal);
   private readonly List<string> _nesting = [];
+  private readonly HashSet<string> _locked = new(StringComparer.Ordinal);
   private DesignUserControls? _designs;
 
   /// <summary>How deep user controls are replayed inside each other before the next one shows as a placeholder.</summary>
@@ -59,9 +60,7 @@ public sealed partial class DesignScene {
     scene._nesting.Add(DesignUserControls.FullName(document));
     scene._controls[DesignDocument.RootName] = scene.Root;
     scene._names[scene.Root] = DesignDocument.RootName;
-    scene.ApplyRoot(document.RootComponent, catalog);
-
-    scene.Populate(scene.Root, document.RootComponent, catalog, own: true);
+    scene.Layer(document, catalog);
 
     foreach (var component in document.Components)
       if (component.Parent is null && !scene._items.Contains(component))
@@ -69,6 +68,33 @@ public sealed partial class DesignScene {
 
     return scene;
   }
+
+  /// <summary>
+  /// Builds one level of the form: first the base form's design (visual inheritance), then this document's
+  /// settings on the controls it inherits, then its own controls, as the constructors run.
+  /// </summary>
+  private void Layer(DesignDocument document, DesignerCatalog catalog) {
+    if (document.BaseDesign is { } design && _nesting.Count <= MaxNesting && !_nesting.Contains(DesignUserControls.FullName(design), StringComparer.Ordinal)) {
+      _nesting.Add(DesignUserControls.FullName(design));
+      this.Layer(design, catalog);
+    }
+
+    this.ApplyRoot(document.RootComponent, catalog);
+    foreach (var inherited in document.InheritedComponents) {
+      if (inherited.IsLocked)
+        _locked.Add(inherited.Name);
+      if (_controls.GetValueOrDefault(inherited.Name) is not { } control || control is DesignPlaceholder || Resolve(catalog, inherited.TypeName) is not { } type)
+        continue;
+      foreach (var property in inherited.Properties)
+        this.Apply(control, type, property);
+      this.Populate(control, inherited, catalog, own: true);
+    }
+
+    this.Populate(this.Root, document.RootComponent, catalog, own: true);
+  }
+
+  /// <summary>Whether a component is inherited from a private field of the base form: shown, but nothing of it can change.</summary>
+  public bool IsLocked(string name) => _locked.Contains(name);
 
   /// <summary>The live control of a component (<see cref="DesignDocument.RootName"/> for the root), or <see langword="null"/>.</summary>
   public Control? Find(string name) => _controls.GetValueOrDefault(name);
@@ -81,7 +107,7 @@ public sealed partial class DesignScene {
 
   /// <summary>Whether a component accepts dropped controls: the form, panels (tab pages, flow and table panels) and group boxes; not a user control showing its own design.</summary>
   public bool IsContainer(string name)
-    => name == DesignDocument.RootName || (!_userControls.Contains(name) && _controls.GetValueOrDefault(name) is Panel or GroupBox);
+    => name == DesignDocument.RootName || (!_userControls.Contains(name) && !_locked.Contains(name) && _controls.GetValueOrDefault(name) is Panel or GroupBox);
 
   /// <summary>Whether a component is a user control shown with its own design inside.</summary>
   public bool IsUserControl(string name) => _userControls.Contains(name);

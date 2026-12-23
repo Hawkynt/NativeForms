@@ -97,6 +97,18 @@ public static class CodeBehind {
     return null;
   }
 
+  /// <summary>The first entry of the designed type's base list in a file, as written; <see langword="null"/> when no part of it in the file has one.</summary>
+  internal static string? BaseTypeText(string? text, DesignTypeHeader header) {
+    if (string.IsNullOrEmpty(text))
+      return null;
+
+    foreach (var part in Parts(Parse(text), header))
+      if (part.BaseList?.Types.FirstOrDefault()?.Type is { } type)
+        return type.ToString();
+
+    return null;
+  }
+
   /// <summary>Every member name the designed type declares in a file (fields, properties, methods, events, nested types).</summary>
   /// <param name="text">The file's text, or <see langword="null"/> when it does not exist.</param>
   /// <param name="header">The designed type.</param>

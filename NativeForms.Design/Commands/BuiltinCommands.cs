@@ -192,6 +192,8 @@ internal static partial class BuiltinCommands {
       var old = Component(c, a, "component", allowRoot: false);
       var newName = a.String("name");
       var history = c.History;
+      if (history.Document.FindComponent(old) is { IsInherited: true })
+        throw a.Error("component", $"'{old}' is inherited from {history.Document.BaseDesign?.Header.Name}; rename it there.");
       if (newName == old)
         return DesignerCommandPlan.Replace(history, "Rename " + old, history.Text, history.CodeBehind);
       if (!CodeNames.IsValid(newName))
