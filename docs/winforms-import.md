@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 25 |
-| partial | 36 |
+| mapped | 29 |
+| partial | 32 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 586 |
+| native | 617 |
 | translate | 4 |
 | compat | 1 |
-| drop | 20 |
-| unsupported | 19 |
-| not mapped yet | 762 |
+| drop | 22 |
+| unsupported | 18 |
+| not mapped yet | 730 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -73,15 +73,15 @@ only where its behaviour is clear.
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DateTimePicker` | `DateTimePicker` | partial | 15/16 | 4/5 |
 | `DomainUpDown` | `DomainUpDown` | mapped | 3/3 | 1/1 |
-| `ErrorProvider` | `ErrorProvider` | partial | 4/9 | 0/1 |
+| `ErrorProvider` | `ErrorProvider` | partial | 7/9 | 1/1 |
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
 | `Form` | `Form` | partial | 16/30 | 5/23 |
 | `GroupBox` | `GroupBox` | partial | 1/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
-| `HelpProvider` | `HelpProvider` | partial | 1/2 | – |
-| `ImageList` | `ImageList` | partial | 1/5 | – |
+| `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
+| `ImageList` | `ImageList` | partial | 4/5 | – |
 | `Label` | `Label` | partial | 7/13 | 0/2 |
 | `LinkLabel` | `LinkLabel` | partial | 1/13 | 1/1 |
 | `ListBox` | `ListBox` | mapped | 13/13 | 3/3 |
@@ -92,7 +92,7 @@ only where its behaviour is clear.
 | `MenuItem` | – | unsupported | 0/12 | 0/5 |
 | `MenuStrip` | `MenuStrip` | partial | 0/1 | 2/2 |
 | `MonthCalendar` | `MonthCalendar` | partial | 17/18 | 2/3 |
-| `NotifyIcon` | `NotifyIcon` | partial | 2/8 | 4/10 |
+| `NotifyIcon` | `NotifyIcon` | mapped | 8/8 | 10/10 |
 | `NumericUpDown` | `NumericUpDown` | partial | 6/7 | 1/1 |
 | `OpenFileDialog` | `OpenFileDialog` | mapped | 5/5 | – |
 | `PageSetupDialog` | – | unsupported | 0/9 | – |
@@ -118,7 +118,7 @@ only where its behaviour is clear.
 | `TableLayoutPanel` | `TableLayoutPanel` | partial | 3/4 | 0/1 |
 | `TextBox` | `TextBox` | mapped | 10/10 | 1/1 |
 | `ThreadExceptionDialog` | – | unsupported | – | – |
-| `Timer` | `Timer` | partial | 2/3 | 1/1 |
+| `Timer` | `Timer` | mapped | 3/3 | 1/1 |
 | `ToolBar` | – | unsupported | 0/11 | 0/3 |
 | `ToolBarButton` | – | unsupported | 0/11 | – |
 | `ToolStrip` | `ToolStrip` | partial | 1/15 | 0/10 |
@@ -138,7 +138,7 @@ only where its behaviour is clear.
 | `ToolStripSplitButton` | `ToolStripSplitButton` | mapped | 1/1 | 3/3 |
 | `ToolStripStatusLabel` | `ToolStripStatusLabel` | partial | 3/4 | – |
 | `ToolStripTextBox` | `ToolStripTextBox` | partial | 9/14 | 1/7 |
-| `ToolTip` | `ToolTip` | partial | 4/16 | 2/2 |
+| `ToolTip` | `ToolTip` | mapped | 16/16 | 2/2 |
 | `TrackBar` | `TrackBar` | partial | 8/10 | 2/4 |
 | `TreeView` | `TreeView` | partial | 23/24 | 15/16 |
 | `UserControl` | `Panel` | partial | 1/4 | 0/3 |
@@ -299,16 +299,16 @@ Derives from `UpDownBase`.
 ### `ErrorProvider` → `ErrorProvider` (partial)
 
 - Properties:
-  - mapped: `BlinkRate`, `BlinkStyle` (enum), `Icon` (image)
+  - mapped: `BlinkRate`, `BlinkStyle` (enum), `Icon` (image), `RightToLeft`, `Tag`
   - dropped:
     - `ContainerControl`: Each icon goes into the parent of the control it marks; there is no container to name.
+    - `Site`: The design-time site the WinForms designer hosts the component in; NativeForms components are not sited, and InitializeComponent never sets it.
   - unsupported:
     - `DataMember` (`#if WINFORMS_ORIGINAL`): No currency manager; set the messages from the view model's validation with SetError.
     - `DataSource` (`#if WINFORMS_ORIGINAL`): No currency manager; set the messages from the view model's validation with SetError.
-  - not mapped yet: `RightToLeft`, `Site`, `Tag`
 
 - Events:
-  - not mapped yet: `RightToLeftChanged`
+  - mapped: `RightToLeftChanged`
 
 - Methods:
   - mapped: `SetError`, `SetIconAlignment`, `SetIconPadding`
@@ -376,11 +376,10 @@ Derives from `Control`.
 
 Derives from `ScrollBar`.
 
-### `HelpProvider` → `HelpProvider` (partial)
+### `HelpProvider` → `HelpProvider` (mapped)
 
 - Properties:
-  - mapped: `HelpNamespace`
-  - not mapped yet: `Tag`
+  - mapped: `HelpNamespace`, `Tag`
 
 - Methods:
   - mapped: `SetHelpKeyword`, `SetHelpNavigator`, `SetHelpString`, `SetShowHelp`
@@ -388,10 +387,9 @@ Derives from `ScrollBar`.
 ### `ImageList` → `ImageList` (partial)
 
 - Properties:
-  - mapped: `ImageSize`
+  - mapped: `ColorDepth` (enum), `ImageSize`, `Tag`, `TransparentColor`
   - unsupported:
     - `ImageStream` (`#if WINFORMS_ORIGINAL`): The images are a binary-serialized stream in the .resx; add them to Images instead.
-  - not mapped yet: `ColorDepth`, `Tag`, `TransparentColor`
 
 - Methods:
   - unsupported:
@@ -494,18 +492,20 @@ Derives from `Control`.
   - translated:
     - `SetDate` (call: `{target}.SetSelectionRange({0}, {0});`)
 
-### `NotifyIcon` → `NotifyIcon` (partial)
+### `NotifyIcon` → `NotifyIcon` (mapped)
 
 - Properties:
-  - mapped: `Text`, `Visible`
-  - not mapped yet: `BalloonTipIcon`, `BalloonTipText`, `BalloonTipTitle`, `ContextMenuStrip`, `Icon`, `Tag`
+  - mapped: `BalloonTipIcon` (enum), `BalloonTipText`, `BalloonTipTitle`, `ContextMenuStrip`, `Icon` (image), `Tag`, `Text`, `Visible`
 
 - Events:
-  - mapped: `Click`, `DoubleClick`
+  - mapped: `BalloonTipClicked`, `BalloonTipClosed`, `BalloonTipShown`, `Click`, `DoubleClick`
+  - mapped with a difference:
+    - `MouseDown`: The position is the pointer's on the screen; WinForms passes 0, 0.
+    - `MouseMove`: The position is the pointer's on the screen; WinForms passes 0, 0. The macOS menu bar reports no movement.
+    - `MouseUp`: The position is the pointer's on the screen; WinForms passes 0, 0.
   - translated:
     - `MouseClick` (on `Click`, handler gets `new MouseEventArgs(MouseButtons.Left, 0, 0, 0, KeyModifiers.None, 1)`): Raised for the primary button only; the position is 0, 0, as in WinForms.
     - `MouseDoubleClick` (on `DoubleClick`, handler gets `new MouseEventArgs(MouseButtons.Left, 0, 0, 0, KeyModifiers.None, 2)`): Raised for the primary button only; the position is 0, 0, as in WinForms.
-  - not mapped yet: `BalloonTipClicked`, `BalloonTipClosed`, `BalloonTipShown`, `MouseDown`, `MouseMove`, `MouseUp`
 
 ### `NumericUpDown` → `NumericUpDown` (partial)
 
@@ -698,11 +698,10 @@ Derives from `TextBoxBase`.
 - Methods:
   - mapped: `AutoCompleteCustomSource.Add`, `AutoCompleteCustomSource.AddRange`
 
-### `Timer` → `Timer` (partial)
+### `Timer` → `Timer` (mapped)
 
 - Properties:
-  - mapped: `Enabled`, `Interval`
-  - not mapped yet: `Tag`
+  - mapped: `Enabled`, `Interval`, `Tag`
 
 - Events:
   - mapped: `Tick`
@@ -823,13 +822,14 @@ Derives from `ToolStripControlHost`.
   - mapped: `TextChanged`
   - not mapped yet: `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `ModifiedChanged`, `ReadOnlyChanged`, `TextBoxTextAlignChanged`
 
-### `ToolTip` → `ToolTip` (partial)
+### `ToolTip` → `ToolTip` (mapped)
 
 - Properties:
-  - mapped: `AutoPopDelay`, `InitialDelay`, `OwnerDraw`, `UseFading`
-  - unsupported:
-    - `Active` (`#if WINFORMS_ORIGINAL`): The designer does not offer Active; set it in code.
-  - not mapped yet: `AutomaticDelay`, `BackColor`, `ForeColor`, `IsBalloon`, `ReshowDelay`, `ShowAlways`, `StripAmpersands`, `Tag`, `ToolTipIcon`, `ToolTipTitle`, `UseAnimation`
+  - mapped: `AutoPopDelay`, `AutomaticDelay`, `BackColor`, `ForeColor`, `InitialDelay`, `IsBalloon`, `OwnerDraw`, `ReshowDelay`, `StripAmpersands`, `Tag`, `ToolTipIcon` (enum), `ToolTipTitle`, `UseAnimation`, `UseFading`
+  - mapped with a difference:
+    - `Active` (→ `Enabled`): The toolkit's own Active reads whether a tip is up.
+  - dropped:
+    - `ShowAlways`: Tips always show, over an inactive form too, which is what ShowAlways = true asks for; the designer writes nothing for the default.
 
 - Events:
   - mapped: `Draw`, `Popup`
@@ -1120,6 +1120,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.BorderStyle` | `Hawkynt.NativeForms.BorderStyle` | – | – |
 | `System.Windows.Forms.CharacterCasing` | `Hawkynt.NativeForms.CharacterCasing` | – | – |
 | `System.Windows.Forms.CheckState` | `Hawkynt.NativeForms.CheckState` | – | – |
+| `System.Windows.Forms.ColorDepth` | `Hawkynt.NativeForms.ColorDepth` | – | – |
 | `System.Windows.Forms.ComboBoxStyle` | `Hawkynt.NativeForms.ComboBoxStyle` | – | – |
 | `System.Windows.Forms.DataGridViewAutoSizeRowsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeRowsMode` | `AllCellsExceptHeaders` → `AllCells`, `DisplayedCellsExceptHeaders` → `AllCells`, `DisplayedCells` → `AllCells` | `AllHeaders`, `DisplayedHeaders` |
 | `System.Windows.Forms.DataGridViewEditMode` | `Hawkynt.NativeForms.DataGridViewEditMode` | `EditOnKeystroke` → `EditOnKeystrokeOrF2`, `EditOnF2` → `EditOnKeystrokeOrF2` | – |
@@ -1162,5 +1163,6 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.TickStyle` | `Hawkynt.NativeForms.TickStyle` | – | – |
 | `System.Windows.Forms.ToolStripDropDownDirection` | `Hawkynt.NativeForms.ToolStripDropDownDirection` | – | – |
 | `System.Windows.Forms.ToolStripStatusLabelBorderSides` | `Hawkynt.NativeForms.ToolStripStatusLabelBorderSides` | – | – |
+| `System.Windows.Forms.ToolTipIcon` | `Hawkynt.NativeForms.ToolTipIcon` | – | – |
 | `System.Windows.Forms.TreeViewDrawMode` | `Hawkynt.NativeForms.TreeViewDrawMode` | – | – |
 | `System.Windows.Forms.View` | `Hawkynt.NativeForms.ListViewView` | – | – |
