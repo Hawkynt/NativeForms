@@ -2,8 +2,8 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 17
-members mapped: 350
-members not mapped: 1008
+members mapped: 351
+members not mapped: 1007
 members unsupported: 19
 types mapped: 8
 types partial: 53
@@ -114,7 +114,6 @@ member Control.GiveFeedback: not mapped
 member Control.ImeModeChanged: not mapped
 member Control.Layout: not mapped
 member Control.MarginChanged: not mapped
-member Control.MaximumSize: not mapped
 member Control.MinimumSize: not mapped
 member Control.MouseCaptureChanged: not mapped
 member Control.MouseClick: not mapped
