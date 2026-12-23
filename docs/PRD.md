@@ -3213,6 +3213,18 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       validation stays live (`WinFormsConversionTests`); a resource icon is assigned to `ErrorProvider.Icon` and
       `NotifyIcon.Icon` as an image, only a `Form` (or a class derived from one) gets `SetIcon` (#533,
       `ResourceImportTests`)
+- [x] Controls .NET removed convert onto their successors (#468, `WinFormsLegacy`), recognised by name and
+      namespace in designer and code-behind: `MainMenu`/`ContextMenu`/`MenuItem` to `MenuStrip`/
+      `ContextMenuStrip`/`ToolStripMenuItem` (`Form.Menu` docked with the layout moved down, `Shortcut` to
+      `Keys`, separators, `RadioCheck` groups, `Popup`, the constructors); `ToolBar`/`ToolBarButton` to a
+      `ToolStrip` with an item per style, `Pushed`/`PartialPush`, the image list, tool tips, and `ButtonClick`
+      split into a `Click` handler per button or adapted; `StatusBar`/`StatusBarPanel` to a `StatusStrip` with
+      labels (spring, borders, `Text` without panels, `PanelClick`); `DataGrid` with its table and column
+      styles to a `DataGridView` with columns bound by `MappingName`, the data member's table, sorting,
+      `CurrentCell` and a caption label. Every other member is unsupported or dropped with a reason in the
+      table. `MdiList` waits on #550, `MergeType`/`MergeOrder` and `DefaultItem` on #552, and grid colours on
+      #448. The converted forms compile with nothing under `#if WINFORMS_ORIGINAL` in the designer, reopen and
+      behave (`WinFormsLegacyTests`).
 - [x] Fallback policy (#236, `WinFormsFallbacks`): placeholder `Panel` with name, bounds, docking and children
       and `[MigratedFrom]` for a control without a counterpart; components without one kept under
       `#if WINFORMS_ORIGINAL`; unsupported and dropped `InitializeComponent` statements moved to

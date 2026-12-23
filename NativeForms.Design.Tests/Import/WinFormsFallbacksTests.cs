@@ -18,13 +18,13 @@ internal sealed class WinFormsFallbacksTests {
       private System.Windows.Forms.DataVisualization.Charting.Chart chart1;
       private Button button1;
       private LinkLabel link1;
-      private System.Windows.Forms.StatusBarPanel statusPanel1;
+      private System.Windows.Forms.ThreadExceptionDialog errorDialog1;
 
       private void InitializeComponent() {
         this.chart1 = new System.Windows.Forms.DataVisualization.Charting.Chart();
         this.button1 = new Button();
         this.link1 = new LinkLabel();
-        this.statusPanel1 = new System.Windows.Forms.StatusBarPanel();
+        this.errorDialog1 = new System.Windows.Forms.ThreadExceptionDialog();
         ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();
         this.SuspendLayout();
         this.chart1.Location = new Point(12, 40);
@@ -35,10 +35,10 @@ internal sealed class WinFormsFallbacksTests {
         this.chart1.Controls.Add(this.button1);
         this.button1.Text = "OK";
         this.link1.UseMnemonic = false;
-        this.statusPanel1.Text = "Ready";
+        this.errorDialog1.Text = "Ready";
         this.Controls.Add(this.chart1);
         this.Controls.Add(this.link1);
-        this.chart1.Tag = this.statusPanel1;
+        this.chart1.Tag = this.errorDialog1;
         this.IsMdiContainer = true;
         this.Text = "Main";
         ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();
@@ -57,7 +57,7 @@ internal sealed class WinFormsFallbacksTests {
         this.InitializeComponent();
         this.chart1.Series.Clear();
         this.chart1.Visible = true;
-        this.statusPanel1.Width = 5;
+        this.errorDialog1.Width = 5;
       }
     }
     """;
@@ -126,10 +126,10 @@ internal sealed class WinFormsFallbacksTests {
     var result = Run();
 
     Assert.Multiple(() => {
-      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n  private System.Windows.Forms.StatusBarPanel statusPanel1;\n#endif"));
-      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.chart1.Tag = this.statusPanel1;\n#endif"), "a placeholder statement that uses the component too");
-      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.statusPanel1.Text = \"Ready\";\n#endif"));
-      Assert.That(result.Report.Items.Single(i => i.Item == "statusPanel1 (StatusBarPanel)").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n  private System.Windows.Forms.ThreadExceptionDialog errorDialog1;\n#endif"));
+      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.chart1.Tag = this.errorDialog1;\n#endif"), "a placeholder statement that uses the component too");
+      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.errorDialog1.Text = \"Ready\";\n#endif"));
+      Assert.That(result.Report.Items.Single(i => i.Item == "errorDialog1 (ThreadExceptionDialog)").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
     });
   }
 
@@ -140,7 +140,7 @@ internal sealed class WinFormsFallbacksTests {
 
     Assert.Multiple(() => {
       Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    this.chart1.Series.Clear();\n#endif"));
-      Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    this.statusPanel1.Width = 5;\n#endif"));
+      Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    this.errorDialog1.Width = 5;\n#endif"));
       Assert.That(result.CodeBehind, Does.Contain("\n    this.chart1.Visible = true;"));
       Assert.That(result.CodeBehind, Does.Not.Contain("#if WINFORMS_ORIGINAL\n    this.chart1.Visible"));
       Assert.That((series.File, series.Line, series.Outcome), Is.EqualTo(("MainForm.cs", 8, MigrationOutcome.NeedsAttention)));

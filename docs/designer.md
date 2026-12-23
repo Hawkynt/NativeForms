@@ -2012,6 +2012,45 @@ can flag references supplied by sibling projects, restored packages or source ge
 the converted solution to verify those references. Unsupported WinForms-only operations and
 extension classes stay under `#if WINFORMS_ORIGINAL` with their location in the report.
 
+#### Controls .NET removed
+
+.NET Framework 1.x forms often use controls that .NET Core 3.1 removed. The importer converts them before
+the mapping (`WinFormsLegacy`, #468). It recognises them by name and namespace in the designer file and the
+code-behind, so the reference pack is not needed. Each change is in the report with file and line.
+
+- **`MainMenu`, `ContextMenu`, `MenuItem`** become `MenuStrip`, `ContextMenuStrip` and `ToolStripMenuItem`.
+  `Form.Menu` docks the strip at the top. In `InitializeComponent` the form grows by its height (24 pixels) and
+  the form's other controls move down. `Shortcut` values become `Keys` chords (`CtrlO` becomes
+  `Control | O`). An item with the text `-` becomes a `ToolStripSeparator`. `RadioCheck` items between the same
+  separators share a `CheckedGroup`, so checking one unchecks the others. `Popup` becomes `DropDownOpening` or
+  `Opening`, and `Control.ContextMenu` becomes `ContextMenuStrip`. The constructors (`new MenuItem(text, onClick,
+  shortcut)`, `new MenuItem(text, items)`, `new ContextMenu(items)`) and `MenuItems.Add(text)` convert too.
+  The following stay under `#if WINFORMS_ORIGINAL` with a report entry: `DefaultItem` in bold (waits on
+  `ToolStripItem.Font`, #552), `MdiList` (waits on MDI, #550), `MergeType`/`MergeOrder` (wait on the merge
+  engine, #552), owner draw, and `Select`.
+- **`ToolBar` and `ToolBarButton`** become a `ToolStrip` docked at the top. Each button style gets its own
+  item: `PushButton` a `ToolStripButton`, `ToggleButton` one with `CheckOnClick`, and `Separator` a
+  `ToolStripSeparator`. `DropDownButton` becomes a `ToolStripSplitButton` with `DropDownArrows`, or a
+  `ToolStripDropDownButton` without. `Pushed` becomes `Checked` and `PartialPush` the mixed check state. The
+  bar's `ImageList` goes to each button. Without `ShowToolTips` the tool tips are left out, as WinForms showed
+  none. `ButtonClick` is split when the handler only tells the buttons apart, as an `if (e.Button == b)` chain
+  or a `switch` on `Buttons.IndexOf(e.Button)` or on the button's `Text` or `Tag`. Each branch then becomes the
+  `Click` handler of its button. Otherwise each button gets an adapter, which calls the original handler
+  with the button as `e.ClickedItem`.
+- **`StatusBar` and `StatusBarPanel`** become a `StatusStrip` docked at the bottom with
+  `ToolStripStatusLabel`s. `AutoSize = Spring` sets `Spring`. The default sunken border and `Raised` become a
+  border on all sides. With `ShowPanels = false` (the default) the bar's `Text`, in the designer and in code,
+  goes to a spring label of its own (`statusBar1Text`). `PanelClick` reaches the handler with the panel as
+  `e.ClickedItem`.
+- **`DataGrid`** becomes a `DataGridView`. The table style named by `DataMember` (or the first one) is
+  folded into the grid, and its column styles become text and check columns. Each column reads its
+  `MappingName` from each `DataRow` or `DataRowView`, with `NullText`, `Format` and `TrueValue`/`FalseValue`.
+  `AllowSorting` sets the columns' `SortMode`. Without its own `Width`, a column gets the 75-pixel
+  `PreferredColumnWidth`. `DataSource` with `DataMember` binds the table of that name, and so does
+  `SetDataBinding`. `CurrentCell` becomes the selected row and the current column. The caption is a `Label`
+  above the grid (`dataGrid1Caption`), and `CaptionText` reaches it from code too. Navigation to related
+  rows, parent rows and grid colours (#448) are reported.
+
 The importer wires clickable labels to the painted widget for the pinned package versions.
 It also lists platform compatibility warnings (CA1416) even after a successful build. Review
 uses of Windows APIs such as registry-backed settings before running the app elsewhere.
@@ -2141,11 +2180,11 @@ A migration never drops anything silently (#236). `WinFormsFallbacks.Apply` appl
 form, its `.Designer.cs` and its code-behind, and adds an entry with file and line to a `MigrationReport` for
 every change:
 
-- **Controls without a counterpart** (`Chart`, `StatusBar`, `ToolBar`, `DataGrid`) become a `Panel` with the
+- **Controls without a counterpart** (`Chart`, `Splitter`, `ToolStripContainer`) become a `Panel` with the
   same name. The statements a panel takes stay: bounds, docking, anchoring, children, colours, events. The field
   keeps the original type in `[MigratedFrom("System.Windows.Forms.DataVisualization.Charting.Chart")]`
   (`Hawkynt.NativeForms.ComponentModel`).
-- **Components without a counterpart** (`MainMenu`, `StatusBarPanel`), the field and every statement that
+- **Components without a counterpart** (`PrintDocument`, `PageSetupDialog`), the field and every statement that
   uses it, are kept under `#if WINFORMS_ORIGINAL`.
 - **Unsupported and dropped settings.** Some `InitializeComponent` statements cannot stay: an assignment,
   event hook-up or call that the table marks unsupported or dropped (`IsMdiContainer`,

@@ -1,0 +1,190 @@
+using System.Globalization;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
+
+namespace Hawkynt.NativeForms.Design;
+
+internal static partial class WinFormsLegacy {
+  /// <summary>The height of a MenuStrip, by which a form with a MainMenu grows when its menu moves into the client area.</summary>
+  internal const int MenuHeight = 24;
+
+  private sealed partial class ClassModel {
+    /// <summary>Fields the conversion removes, with every statement that uses them.</summary>
+    public readonly HashSet<string> Removed = new(StringComparer.Ordinal);
+
+    /// <summary>Members that go to another field: (field, member) → (field, member).</summary>
+    public readonly Dictionary<(string Field, string Member), (string Field, string Member)> Redirects = [];
+
+    /// <summary>The CheckedGroup of each radio menu item.</summary>
+    public readonly Dictionary<string, string> Groups = new(StringComparer.Ordinal);
+
+    /// <summary>The form's MainMenu, when it has one.</summary>
+    public string? MenuField;
+
+    private void AnalyzeMenus() {
+      foreach (var (field, kind) in this.Fields)
+        if (kind == Kind.MenuItem && Text(this.Value(field, "Text")) == "-")
+          this.FieldTypes[field] = "ToolStripSeparator";
+
+      foreach (var (owner, items) in this.Children) {
+        if (this.KindOfField(owner) is not (Kind.MainMenu or Kind.ContextMenu or Kind.MenuItem))
+          continue;
+        var run = 0;
+        foreach (var item in items) {
+          if (this.FieldTypes.GetValueOrDefault(item) == "ToolStripSeparator")
+            ++run;
+          else if (Flag(this.Value(item, "RadioCheck")) == true)
+            this.Groups[item] = owner + "." + run.ToString(CultureInfo.InvariantCulture);
+        }
+      }
+
+      if (this.FieldOf(this.Value("", "Menu") ?? IdentifierName("_")) is { } menu && this.KindOfField(menu) == Kind.MainMenu)
+        this.MenuField = menu;
+    }
+  }
+
+  private sealed partial class Rewriter {
+    /// <summary>
+    /// What a statement of <c>InitializeComponent</c> becomes, as C# statements; <see langword="null"/> keeps it for
+    /// the member-by-member rewrite.
+    /// </summary>
+    private IEnumerable<string>? Designer(StatementSyntax statement) {
+      var model = _class!;
+      var expression = (statement as ExpressionStatementSyntax)?.Expression;
+      var (field, member) = expression switch {
+        AssignmentExpressionSyntax { Left: var left } => model.Chain(left) ?? ("", "?"),
+        InvocationExpressionSyntax { Expression: var callee } => model.Chain(callee) ?? ("", "?"),
+        _ => ("", "?"),
+      };
+      if (model.Folded.TryGetValue(field, out var grid))
+        return this.StyleStatement(statement, model, field, grid, member);
+      if (statement.DescendantNodes().OfType<IdentifierNameSyntax>().Any(i => model.Removed.Contains(i.Identifier.ValueText) && model.AllFields.Contains(i.Identifier.ValueText)))
+        return [];
+      if (expression is null)
+        return null;
+
+      var assignment = expression as AssignmentExpressionSyntax;
+      var value = assignment is { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } ? assignment.Right : null;
+      return this.DesignerMenus(statement, model, field, member, value)
+        ?? this.DesignerToolBar(statement, model, field, member, assignment)
+        ?? this.DesignerStatusBar(statement, model, field, member, assignment)
+        ?? this.DesignerGrid(statement, model, field, member, assignment);
+    }
+
+    private IEnumerable<string>? DesignerMenus(StatementSyntax statement, ClassModel model, string field, string member, ExpressionSyntax? value) {
+      if (field.Length == 0) {
+        if (model.MenuField is not { } menu)
+          return null;
+        if (member == "Menu" && value is not null) {
+          this.Record(statement, "Form.Menu", $"The MainMenu is a MenuStrip docked at the top; the form grows by {MenuHeight} pixels and its controls move down.");
+          return [$"this.{menu}.Dock = {Forms}DockStyle.Top;", $"this.Controls.Add(this.{menu});"];
+        }
+        if (member == "ClientSize" && value is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var width, var height] } && Number(height.Expression) is { } h)
+          return [$"this.ClientSize = new System.Drawing.Size({width}, {(h + MenuHeight).ToString(CultureInfo.InvariantCulture)});"];
+        return null;
+      }
+
+      if (model.MenuField is not null && member == "Location" && value is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var x, var y] }
+          && Number(y.Expression) is { } top && model.Parents.GetValueOrDefault(field) == "" && model.Value(field, "Dock") is null
+          && model.KindOfField(field) is not (Kind.ToolBar or Kind.StatusBar))
+        return [$"this.{field}.Location = new System.Drawing.Point({x}, {(top + MenuHeight).ToString(CultureInfo.InvariantCulture)});"];
+
+      if (model.KindOfField(field) != Kind.MenuItem)
+        return null;
+      if (member == "Index") {
+        this.Record(statement, $"{field}.Index", "Left out: the order of the items gives the position.");
+        return [];
+      }
+      if (model.FieldTypes.GetValueOrDefault(field) == "ToolStripSeparator" && member is not ("" or "Visible" or "Enabled" or "Tag")) {
+        if (member == "Text")
+          this.Record(statement, field, "A MenuItem with the Text \"-\" is a ToolStripSeparator.");
+        return [];
+      }
+      if (member == "RadioCheck") {
+        if (Flag(value) == true && model.Groups.TryGetValue(field, out var group)) {
+          this.Record(statement, $"{field}.RadioCheck", $"Shown with a bullet in the CheckedGroup \"{group}\" of the items between the same separators; checking one unchecks the others.");
+          return [$"this.{field}.CheckedGroup = \"{group}\";"];
+        }
+        return Flag(value) == false ? [] : null;
+      }
+      return null;
+    }
+
+    private static int? Number(ExpressionSyntax expression)
+      => expression is LiteralExpressionSyntax { Token.Value: int number } ? number
+        : expression is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.UnaryMinusExpression, Operand: LiteralExpressionSyntax { Token.Value: int negative } } ? -negative
+        : null;
+
+    public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {
+      var legacy = project.LegacyName(node.Type, _usesForms);
+      if (legacy is null || !Successors.ContainsKey(legacy) && !(node.Parent is AssignmentExpressionSyntax { Left: var target } && _class?.FieldOf(target) is { } own && _class.FieldTypes.ContainsKey(own)))
+        return base.VisitObjectCreationExpression(node);
+
+      // this.menuItem3 = new MenuItem() for a separator, a drop-down button.
+      if (node.Parent is AssignmentExpressionSyntax { Left: var left } && _class?.FieldOf(left) is { } field && _class.FieldTypes.TryGetValue(field, out var type))
+        return node.WithType(this.Modern(node.Type, type)).WithArgumentList(node.ArgumentList is null ? null : ArgumentList());
+
+      var arguments = node.ArgumentList?.Arguments ?? default;
+      var visited = (ObjectCreationExpressionSyntax)base.VisitObjectCreationExpression(node)!;
+      var args = visited.ArgumentList?.Arguments ?? default;
+      switch (legacy) {
+        case "MainMenu" or "ContextMenu" when arguments is [var only] && Elements(only.Expression) is { } items:
+          this.Record(node, legacy, $"The items go to the {Successors[legacy]}'s Items.");
+          return ParseExpression($"new {visited.Type} {{ Items = {{ {string.Join(", ", Elements(((ArgumentSyntax)args[0]).Expression)!)} }} }}").WithTriviaFrom(node);
+        case "MainMenu" or "ContextMenu" when arguments is [var container] && DesignValueName(container.Expression) == "components":
+          return visited.WithArgumentList(ArgumentList());
+        case "MenuItem" when arguments is [var text] && Text(text.Expression) == "-":
+          return ParseExpression($"new {this.Modern(node.Type, "ToolStripSeparator")}()").WithTriviaFrom(node);
+        case "MenuItem" when args is [var text, var second] && this.IsItems(arguments[1].Expression):
+          this.Record(node, "MenuItem(text, items)", "Became the ToolStripMenuItem constructor with drop-down items.");
+          return visited.WithArgumentList(ArgumentList(SeparatedList([text, Argument(ParseExpression("null")), second])));
+        case "MenuItem" when args is [var text, var handler]:
+          return visited.WithArgumentList(ArgumentList(SeparatedList([text, Argument(ParseExpression("null")), handler])));
+        case "MenuItem" when args is [var text, var handler, var shortcut]:
+          return visited.WithArgumentList(ArgumentList(SeparatedList([text, Argument(ParseExpression("null")), handler, shortcut])));
+        case "MenuItem" when args.Count > 3:
+          this.Record(node, "MenuItem", "The constructor with merge settings and Popup and Select handlers has no counterpart; create the item and set its members.", MigrationOutcome.NeedsAttention);
+          return visited;
+        default:
+          return visited;
+      }
+    }
+
+    private static string DesignValueName(ExpressionSyntax expression) => expression switch {
+      MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText,
+      IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
+      _ => "",
+    };
+
+    /// <summary>Whether a MenuItem constructor argument is the item array rather than the click handler.</summary>
+    private bool IsItems(ExpressionSyntax argument) => Elements(argument) is not null
+      || argument is IdentifierNameSyntax identifier && _class?.Methods.Any(m => m.Method.Identifier.ValueText == identifier.Identifier.ValueText) != true
+        && !identifier.Identifier.ValueText.EndsWith("Handler", StringComparison.Ordinal);
+
+    public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) {
+      // menu.MenuItems.Add("text"[, handler]) and Add(index, item).
+      if (node.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Add" or "AddRange" } add
+          && add.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "MenuItems" } collection
+          && this.KindOf(collection.Expression) is Kind.MainMenu or Kind.ContextMenu or Kind.MenuItem) {
+        var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
+        var arguments = visited.ArgumentList.Arguments;
+        var item = this.Modern(ParseTypeName("MenuItem"), "ToolStripMenuItem");
+        if (add.Name.Identifier.ValueText == "Add" && node.ArgumentList.Arguments is [{ } first, ..] && Text(first.Expression) is not null || node.ArgumentList.Arguments is [{ Expression: InterpolatedStringExpressionSyntax }, ..]) {
+          this.Record(node, "MenuItems.Add(text)", "Adds a ToolStripMenuItem.");
+          var created = arguments.Count == 1 && Text(node.ArgumentList.Arguments[0].Expression) == "-"
+            ? $"new {this.Modern(ParseTypeName("MenuItem"), "ToolStripSeparator")}()"
+            : arguments.Count == 1 ? $"new {item}({arguments[0]})" : $"new {item}({arguments[0]}, null, {arguments[1]})";
+          return visited.WithArgumentList(ParseArgumentList($"({created})")).WithTriviaFrom(node);
+        }
+        if (add.Name.Identifier.ValueText == "Add" && node.ArgumentList.Arguments is [_, { Expression: var second }] && (second is ObjectCreationExpressionSyntax || this.KindOf(second) == Kind.MenuItem) && visited.Expression is MemberAccessExpressionSyntax renamed) {
+          this.Record(node, "MenuItems.Add(index, item)", "Inserts the item.");
+          return visited.WithExpression(renamed.WithName(IdentifierName("Insert")));
+        }
+        return visited;
+      }
+      return base.VisitInvocationExpression(node);
+    }
+  }
+}

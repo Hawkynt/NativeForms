@@ -75,6 +75,13 @@ public sealed record WinFormsTranslation {
 
   /// <summary>A method call: one or more statements, each ending in <c>;</c>. <c>{0}</c>, <c>{1}</c> … are the arguments.</summary>
   public string? Call { get; init; }
+
+  /// <summary>
+  /// What the conversion of a control .NET removed (<see cref="WinFormsLegacy"/>, #468) does with the member
+  /// when no single template can: it reads the whole <c>InitializeComponent</c> (one handler per tool bar
+  /// button, a caption label above a grid, the panels a status bar shows). Code it cannot place is reported.
+  /// </summary>
+  public string? Structure { get; init; }
 }
 
 /// <summary>What the importer does with what has no NativeForms equivalent (owner decision on #177).</summary>
@@ -114,6 +121,9 @@ public enum WinFormsConversion {
 
   /// <summary>An event whose handler takes other arguments (<see cref="WinFormsMemberMap.Args"/>).</summary>
   EventArgs,
+
+  /// <summary>A .NET Framework <c>Shortcut</c> to the <c>Keys</c> chord it names (<c>CtrlShiftF1</c> to <c>Control | Shift | F1</c>).</summary>
+  Shortcut,
 }
 
 /// <summary>One WinForms property, event or method and where it goes.</summary>
