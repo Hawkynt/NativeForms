@@ -16,6 +16,11 @@ from urllib.request import urlopen
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+# The converted samples build against the toolkit of this tree, so a member mapped here compiles before
+# its package is released. A prerelease version below every release never matches a published package.
+VERSION = "0.0.0-corpus"
+PACKAGES = ["NativeForms.Core", "NativeForms.Backends.Windows", "NativeForms.Backends.Gtk",
+            "NativeForms.Backends.MacOS", "NativeForms.WinForms", "NativeForms.Charting"]
 
 
 def fetch(job):
@@ -53,19 +58,40 @@ def prepare(cache, folder):
     shutil.copytree(HERE / "baselines", folder / "baselines")
 
 
+def pack(folder):
+    """Pack every NativeForms package of this tree once per run into a fresh local feed."""
+    feed = folder / "feed"
+    if feed.exists():
+        shutil.rmtree(feed)
+    # The restore cache keeps other packages between runs. Drop the previous run's toolkit packages:
+    # NuGet never re-extracts a version it already holds, so they would shadow the new ones.
+    for cached in (folder / "cache").glob("hawkynt.nativeforms*"):
+        shutil.rmtree(cached)
+    for name in PACKAGES:
+        project = ROOT / name / f"{name}.csproj"
+        if project.is_file():
+            subprocess.run(["dotnet", "pack", str(project), "-c", "Release", "--nologo", "-o", str(feed),
+                            f"-p:PackageVersion={VERSION}"], cwd=ROOT, check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "nf-import-cache")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts" / "import-corpus")
+    parser.add_argument("--packages", type=Path, default=ROOT / "artifacts" / "import-corpus-packages",
+                        help="Folder for the packed feed and the restore cache of the converted projects")
     parser.add_argument("--headless", action="store_true", help="Render with the managed bitmap only")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nf-") as work:
         folder = Path(work)
         prepare(args.cache, folder)
         native = not args.headless and sys.platform != "darwin"
-        env = dict(os.environ, NATIVEFORMS_CORPUS=work, NATIVEFORMS_NATIVE_SMOKE="1" if native else "0")
+        packages = args.packages.resolve()
+        env = dict(os.environ, NATIVEFORMS_CORPUS=work, NATIVEFORMS_NATIVE_SMOKE="1" if native else "0",
+                   NATIVEFORMS_CORPUS_PACKAGES=str(packages), NATIVEFORMS_CORPUS_VERSION=VERSION)
         # Restore the WinForms reference pack used by NativeForms.Design.Tests on non-Windows runners.
         subprocess.run(["dotnet", "restore", "NativeForms.sln"], cwd=ROOT, check=True)
+        pack(packages)
         cmd = ["dotnet", "test", "NativeForms.Designer.Tests", "-c", "Release", "--no-restore",
                "--filter", "FullyQualifiedName~ImportCorpusTests"]
         if native and sys.platform == "linux":

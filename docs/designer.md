@@ -1897,6 +1897,15 @@ machine. The script downloads the selected source and licence files, verifies ea
 directory. It builds the converted projects, so review new inputs and build targets before changing
 the pins. The cache holds input bytes indexed by digest.
 
+The converted projects build against this tree, not the released packages. The script first packs
+Core, the backends, `Hawkynt.NativeForms.WinForms` and, once it exists, `Hawkynt.NativeForms.Charting`
+as `0.0.0-corpus` into `artifacts/import-corpus-packages` (`--packages` picks another folder), once per
+run. The converter writes that version through `ProjectImportOptions.PackageVersion`, and a generated
+`NuGet.config` restores every `Hawkynt.NativeForms` package from the local feed into a restore cache
+in the same folder. Each run replaces the toolkit packages in that cache and keeps the others.
+A member mapped in the same change therefore compiles before its package is released. Without
+`PackageVersion` the converter references the released packages.
+
 The eight inputs are the five markup examples above plus the following MIT-licensed WinForms examples.
 
 | Source | Coverage |
