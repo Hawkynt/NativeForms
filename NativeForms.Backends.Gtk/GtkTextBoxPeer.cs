@@ -371,6 +371,13 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   }
 
   /// <inheritdoc />
+  /// <remarks>A <c>GtkEntry</c> keeps its caret in view by itself; the multiline text view scrolls to its insertion mark.</remarks>
+  public void ScrollToCaret() {
+    if (_widget != 0 && _multiline)
+      NativeMethods.gtk_text_view_scroll_mark_onscreen(_textView, NativeMethods.gtk_text_buffer_get_insert(this.Buffer));
+  }
+
+  /// <inheritdoc />
   public (int Start, int Length) GetSelection() {
     if (_widget == 0 || _selectionParked)
       return (_selectionStart, _selectionLength);
