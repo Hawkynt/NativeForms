@@ -27,6 +27,8 @@ public partial class ListView {
     public bool LabelWrap = true;
     public ListViewAlignment Alignment = ListViewAlignment.Top;
     public bool AutoArrange = true;
+    public ImageList? StateImageList;
+    public ImageList? GroupImageList;
 
     /// <summary>The cells per row <see cref="ListView.AutoArrange"/> off fixed, or 0 while none is fixed.</summary>
     public int FrozenPerRow;

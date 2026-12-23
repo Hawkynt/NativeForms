@@ -18,6 +18,14 @@ public sealed class ListViewGroup {
   /// <summary>The caption shown in the group's header row.</summary>
   public string Header { get; set; } = string.Empty;
 
+  /// <summary>The index of the image the header shows before its caption, in the owner's
+  /// <see cref="ListView.GroupImageList"/>, or -1 for none (the default). It wins over <see cref="TitleImageKey"/>.</summary>
+  public int TitleImageIndex { get; set; } = -1;
+
+  /// <summary>The key of the header image in the owner's <see cref="ListView.GroupImageList"/>, used while
+  /// <see cref="TitleImageIndex"/> is -1.</summary>
+  public string? TitleImageKey { get; set; }
+
   /// <summary>Arbitrary caller data associated with the group.</summary>
   public object? Tag { get; set; }
 }

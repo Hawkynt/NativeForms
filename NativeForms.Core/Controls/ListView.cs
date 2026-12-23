@@ -576,7 +576,7 @@ public partial class ListView : OwnerDrawnControl {
   private int ItemsPerRow => this.IsGridView ? this.ArrangedPerRow(Math.Max(1, this.Width / this.CellSize.Width)) : 1;
 
   /// <summary>The check-glyph indent of the inline (non-overlay) views, 0 while checks are off.</summary>
-  private int CheckIndent => this.CheckBoxes ? this.Theme.CheckBoxSize + _CheckGap : 0;
+  private int CheckIndent => this.HasStateSlot ? this.StateSlotSize.Width + _CheckGap : 0;
 
   /// <summary>Raises <see cref="SelectedIndexChanged"/>.</summary>
   protected virtual void OnSelectedIndexChanged(EventArgs e) {
@@ -1343,11 +1343,11 @@ public partial class ListView : OwnerDrawnControl {
   /// LargeIcon/Tile views, inline leading glyph elsewhere).</summary>
   private bool IsInCheckGlyph(int x, int y, Rectangle cellBounds) {
     if (this.View is ListViewView.LargeIcon or ListViewView.Tile)
-      return x >= cellBounds.X + _CellPad && x < cellBounds.X + _CellPad + this.Theme.CheckBoxSize
-          && y >= cellBounds.Y + _CellPad && y < cellBounds.Y + _CellPad + this.Theme.CheckBoxSize;
+      return x >= cellBounds.X + _CellPad && x < cellBounds.X + _CellPad + this.StateSlotSize.Width
+          && y >= cellBounds.Y + _CellPad && y < cellBounds.Y + _CellPad + this.StateSlotSize.Height;
 
     var left = cellBounds.X + _CellPad + (this.View == ListViewView.Details && this.Columns.Count > 0 ? this.ColumnLeft(0) : 0);
-    return x >= left && x < left + this.Theme.CheckBoxSize;
+    return x >= left && x < left + this.StateSlotSize.Width;
   }
 
   /// <inheritdoc/>
@@ -1813,7 +1813,8 @@ public partial class ListView : OwnerDrawnControl {
   /// <summary>Draws a group's header row: accent caption plus the accent separator rule.</summary>
   private void PaintGroupHeader(IGraphics g, ITheme theme, int groupIndex, int y, int rowHeight) {
     var text = groupIndex >= 0 ? this.Groups[groupIndex].Header : Strings.DefaultListViewGroupHeader;
-    g.DrawText(text, this.Font, theme.Accent, new Rectangle(_CellPad + 2, y, this.Width - 8, rowHeight), ContentAlignment.MiddleLeft);
+    var left = groupIndex >= 0 ? this.PaintGroupTitleImage(g, theme, this.Groups[groupIndex], _CellPad + 2, y, rowHeight) : _CellPad + 2;
+    g.DrawText(text, this.Font, theme.Accent, new Rectangle(left, y, Math.Max(0, this.Width - 6 - left), rowHeight), ContentAlignment.MiddleLeft);
     g.DrawLine(theme.Accent, _CellPad, y + rowHeight - 2, this.Width - _CellPad, y + rowHeight - 2);
   }
 
@@ -1887,10 +1888,10 @@ public partial class ListView : OwnerDrawnControl {
       int rowHeight,
       ContentAlignment alignment) {
     var left = x + _CellPad;
-    if (this.CheckBoxes) {
-      var boxTop = y + Math.Max(0, (rowHeight - this.Theme.CheckBoxSize) / 2);
-      GlyphRenderer.DrawCheckBox(g, theme, new(left, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
-      left += this.Theme.CheckBoxSize + _CheckGap;
+    if (this.HasStateSlot) {
+      var slot = this.StateSlotSize;
+      this.PaintStateGlyph(g, theme, item, new(left, y + Math.Max(0, (rowHeight - slot.Height) / 2), slot.Width, slot.Height));
+      left += slot.Width + _CheckGap;
     }
 
     var primaryIcon = rowHeight - 4;
@@ -1910,10 +1911,10 @@ public partial class ListView : OwnerDrawnControl {
     if (smallIcon) {
       g.PushClip(new Rectangle(cellX, y, cellWidth, rowHeight));
       var left = cellX + _CellPad;
-      if (this.CheckBoxes) {
-        var boxTop = y + Math.Max(0, (rowHeight - this.Theme.CheckBoxSize) / 2);
-        GlyphRenderer.DrawCheckBox(g, theme, new(left, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
-        left += this.Theme.CheckBoxSize + _CheckGap;
+      if (this.HasStateSlot) {
+        var slot = this.StateSlotSize;
+        this.PaintStateGlyph(g, theme, item, new(left, y + Math.Max(0, (rowHeight - slot.Height) / 2), slot.Width, slot.Height));
+        left += slot.Width + _CheckGap;
       }
 
       var iconSize = this.SmallIconSize;
@@ -1953,8 +1954,10 @@ public partial class ListView : OwnerDrawnControl {
 
     g.PopClip();
 
-    if (this.CheckBoxes)
-      GlyphRenderer.DrawCheckBox(g, theme, new(cellX + _CellPad, y + _CellPad, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
+    if (this.HasStateSlot) {
+      var slot = this.StateSlotSize;
+      this.PaintStateGlyph(g, theme, item, new(cellX + _CellPad, y + _CellPad, slot.Width, slot.Height));
+    }
   }
 
   /// <summary>Paints a Tile cell: icon at the left, the label above the greyed first sub-item, check overlay top-left.</summary>
@@ -1976,8 +1979,10 @@ public partial class ListView : OwnerDrawnControl {
 
     g.PopClip();
 
-    if (this.CheckBoxes)
-      GlyphRenderer.DrawCheckBox(g, theme, new(cellX + _CellPad, y + _CellPad, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
+    if (this.HasStateSlot) {
+      var slot = this.StateSlotSize;
+      this.PaintStateGlyph(g, theme, item, new(cellX + _CellPad, y + _CellPad, slot.Width, slot.Height));
+    }
   }
 
   /// <summary>A live, sorted view of the indices whose item is checked.</summary>
