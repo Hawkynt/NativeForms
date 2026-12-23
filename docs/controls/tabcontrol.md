@@ -36,23 +36,38 @@ tabs.ImageList = icons;
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `Alignment` | `TabAlignment` | `Top` | Which edge the header strip runs along — `Top`, `Bottom`, `Left` or `Right`. |
-| `HeaderHeight` | `int` (get) | theme row height + 6 | Pixel height of a horizontal header strip (and the height of each stacked side tab). |
+| `Appearance` | `TabAppearance` | `Normal` | `Normal` tabs over a framed page, `Buttons` (raised push buttons, the selected one pressed) or `FlatButtons` (frameless buttons with dividers; pressed when selected, framed when hovered), in the theme's button style. |
+| `DrawMode` | `TabDrawMode` | `Normal` | `OwnerDrawFixed` paints each tab's background and frame, then raises `DrawItem` for its content. |
+| `HeaderHeight` | `int` (get) | theme row height + 2 × `ItemPadding.Y` | Pixel height of one row of horizontal tabs (`ItemSize.Height` when set), and the height of each stacked side tab. |
+| `HotTrack` | `bool` | `false` | Paints the hovered caption in the theme's accent colour (hover feedback itself is always on). |
 | `ImageList` | `ImageList?` | `null` | The icons referenced by each page's `ImageIndex` (or its `ImageKey` string; index wins). |
+| `ItemPadding` | `Point` | `(10, 3)` | Space around each caption: `X` before and after, `Y` above and below — WinForms' `TabControl.Padding`. |
+| `ItemSize` | `Size` | `Empty` | Logical (96-DPI) tab size, DPI-scaled. A height sets the row height (a side strip's width); a width sets every tab's length while `SizeMode` is `Fixed`. |
+| `Multiline` | `bool` | `false` | Wraps tabs that do not fit into further rows (columns on a side strip) instead of scrolling; the selected row moves next to the page. |
+| `RowCount` | `int` (get) | `1` | The rows of tabs the strip shows. |
 | `SelectedIndex` | `int` | `-1` | Index of the visible page, `-1` while there are no pages. Out-of-range values coerce to `-1`. |
 | `SelectedTab` | `TabPage?` | `null` | The visible page; setting selects by `IndexOf`. |
 | `ShowCloseButtons` | `bool` | `false` | Whether each tab paints an × close button that the caption makes room for. |
+| `ShowToolTips` | `bool` | `false` | Pops up the hovered page's `ToolTipText` with the `ToolTip` component's delays. |
+| `SizeMode` | `TabSizeMode` | `Normal` | `Normal` (caption-sized), `Fixed` (all tabs `ItemSize.Width`, or the widest caption while that is 0) or `FillToRight` (every row of a multiline strip stretched to the full length). |
 | `TabPages` | `TabPageCollection` | empty | The pages, in tab order. Adding parents the page into `Controls`; the first page added becomes the selected one. |
 
 ### Events
 
 | Event | Description |
 |---|---|
+| `Deselecting` | Raised first when the selection is about to change, for the page being left (`TabControlCancelEventArgs`: `TabPage`, `TabPageIndex`, `Action`); `Cancel` keeps it selected and stops every later event. |
+| `Selecting` | Raised next for the page about to be selected; `Cancel` stops the switch. |
+| `Deselected` | Raised after the switch for the page that was left (`TabControlEventArgs`). |
+| `Selected` | Raised after `Deselected` for the page now selected, before `SelectedIndexChanged`. |
+| `DrawItem` | Raised per tab while `DrawMode` is `OwnerDrawFixed` (`DrawItemEventArgs`: `IGraphics Graphics`, `Index`, `Bounds`, `State`, `Font`, `ForeColor`, `BackColor`, `DrawBackground()`, `DrawFocusRectangle()`); the surface is clipped to the tab and the one argument instance is reused, so owner drawing allocates nothing. |
 | `SelectedIndexChanged` | Raised when `SelectedIndex` changes — including when removing the selected page hands the selection to a neighbor. Not raised when re-assigning the current index. |
 | `TabClosed` | Raised after a close button removed its page. |
 | `TabClosing` | Raised when a tab's close button is pressed, before the page is removed; a handler can veto by setting `Cancel`. |
 
-`TabPageCollection` is an `IReadOnlyList<TabPage>` with `Add`, `AddRange`, `Remove`, `Clear` and
-`IndexOf`. Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
+`GetTabRect(int index)` returns a tab's header rectangle from the latest arrangement (empty while it
+is scrolled away). `TabPageCollection` is an `IReadOnlyList<TabPage>` with `Add`, `AddRange`, `Remove`,
+`Clear` and `IndexOf`. Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
 `OwnerDrawnControl` (`Invalidate`, `Focus`).
 
 ### TabPage
@@ -63,6 +78,8 @@ the tab control's content area. Constructors: `TabPage()` and `TabPage(string te
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `ImageIndex` | `int` | `-1` | Index of this page's icon in the owning `TabControl.ImageList`, `-1` for none. Painted before the caption in the header. |
+| `ImageKey` | `string?` | `null` | Key of the icon in the owning `ImageList`, used while `ImageIndex` is unset. |
+| `ToolTipText` | `string` | `""` | Shown over the tab while the owning `TabControl.ShowToolTips` is on. |
 
 ## Notes
 
@@ -83,7 +100,14 @@ the tab control's content area. Constructors: `TabPage()` and `TabPage(string te
 - Keyboard (the control is focusable): Ctrl+Tab / Ctrl+Shift+Tab cycle with wraparound, Left/Right
   move the selection without wrapping. A left-click on a header selects its tab; clicks below the
   header go to the page.
-- Header hit zones come from the most recent paint, which is when tab captions are measured.
+- Header hit zones come from the most recent arrangement — every paint and layout pass, and every
+  selection change, re-measures the captions.
+- The selection events fire once the control is shown, in the Windows Forms order: `Deselecting` →
+  `Selecting` → `Deselected` → `Selected` → `SelectedIndexChanged`. Before that (setting
+  `SelectedIndex` while building the form) only `SelectedIndexChanged` fires, as in WinForms. Removing
+  the selected page hands the selection on with `SelectedIndexChanged` alone.
+- `Multiline` keeps Windows' row order: the row holding the selected tab always sits next to the page,
+  and the other rows rotate behind it.
 - Painted with the platform `ITheme` (`HeaderBackground`, `ControlBackground`, `Accent`, `Border`,
   `HeaderText`, `ControlText`, `DefaultFont`); testable headlessly through the test backend's
   recording canvas.
@@ -93,11 +117,16 @@ the tab control's content area. Constructors: `TabPage()` and `TabPage(string te
 
 ## Differences from System.Windows.Forms.TabControl
 
-- **No `Selecting`/`Deselecting`** — page switches cannot be vetoed; `SelectedIndexChanged` is the
-  only selection event.
 - **`Alignment` covers all four edges but `Left`/`Right` draw captions horizontally** rather than
-  rotating them (no rotated-text primitive); **no `Multiline`** (a single strip that scrolls on
-  overflow) and **no `GetTabRect`** — header hit zones are internal.
+  rotating them (no rotated-text primitive). `ItemSize` keeps the WinForms geometry on a side strip
+  (its height is the strip's width, its width each tab's height in `Fixed` mode), so imported layouts
+  keep their page bounds; long captions clip rather than rotate.
+- **`Padding` is `ItemPadding`**: WinForms hides `Control.Padding` behind a `Point` on `TabControl`;
+  the toolkit keeps `Padding` as the control's padding and names the caption spacing `ItemPadding`
+  (the importer renames it). Its default is (10, 3) rather than WinForms' (6, 3).
+- **`DrawItemEventArgs.Graphics` is the toolkit's `IGraphics`**, not GDI+.
+- **`RightToLeftLayout`** is not there yet; it arrives with the mirrored layout of #456.
+- Single-line strips that overflow scroll behind arrow buttons, as before.
 - **`Controls.Add` routes into `TabPages`**: adding a `TabPage` through either collection keeps both
   in sync, and adding a non-`TabPage` child throws `InvalidOperationException` — put content on a
   page, exactly like WinForms' designer enforces.

@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 20
-members mapped: 430
-members not mapped: 925
+members dropped: 19
+members mapped: 444
+members not mapped: 912
 members unsupported: 19
-types mapped: 12
-types partial: 49
+types mapped: 13
+types partial: 48
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -705,21 +705,8 @@ member StatusBarPanel.Tag: not mapped
 member StatusBarPanel.Text: not mapped
 member StatusBarPanel.ToolTipText: not mapped
 member StatusBarPanel.Width: not mapped
-member TabControl.Appearance: not mapped
-member TabControl.Deselected: not mapped
-member TabControl.Deselecting: not mapped
-member TabControl.DrawItem: not mapped
-member TabControl.DrawMode: not mapped
-member TabControl.HotTrack: not mapped
-member TabControl.ItemSize: not mapped
-member TabControl.Multiline: not mapped
 member TabControl.RightToLeftLayout: not mapped
 member TabControl.RightToLeftLayoutChanged: not mapped
-member TabControl.Selected: not mapped
-member TabControl.Selecting: not mapped
-member TabControl.ShowToolTips: not mapped
-member TabControl.SizeMode: not mapped
-member TabPage.ToolTipText: not mapped
 member TableLayoutPanel.CellPaint: not mapped
 member TableLayoutPanel.GrowStyle: not mapped
 member TextBox.AutoCompleteCustomSource: not mapped
@@ -1006,7 +993,6 @@ type Splitter: unsupported
 type StatusBar: unsupported
 type StatusBarPanel: unsupported
 type TabControl: partial
-type TabPage: partial
 type TableLayoutPanel: partial
 type TextBox: partial
 type ThreadExceptionDialog: unsupported

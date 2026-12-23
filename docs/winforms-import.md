@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 12 |
-| partial | 49 |
+| mapped | 13 |
+| partial | 48 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 424 |
+| native | 438 |
 | translate | 5 |
 | compat | 1 |
-| drop | 20 |
+| drop | 19 |
 | unsupported | 19 |
-| not mapped yet | 925 |
+| not mapped yet | 912 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -113,8 +113,8 @@ only where its behaviour is clear.
 | `StatusBar` | – | unsupported | 0/3 | 0/2 |
 | `StatusBarPanel` | – | unsupported | 0/11 | – |
 | `StatusStrip` | `StatusStrip` | mapped | 1/1 | – |
-| `TabControl` | `TabControl` | partial | 3/11 | 1/7 |
-| `TabPage` | `TabPage` | partial | 3/4 | – |
+| `TabControl` | `TabControl` | partial | 10/11 | 6/7 |
+| `TabPage` | `TabPage` | mapped | 4/4 | – |
 | `TableLayoutPanel` | `TableLayoutPanel` | partial | 3/4 | 0/1 |
 | `TextBox` | `TextBox` | partial | 6/10 | 0/1 |
 | `ThreadExceptionDialog` | – | unsupported | – | – |
@@ -664,28 +664,27 @@ Derives from `ToolStrip`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `Alignment` (enum), `ImageList`
-  - dropped:
-    - `Padding`: WinForms' TabControl.Padding is the space around each tab's caption (a Point); NativeForms sizes the captions itself.
-  - not mapped yet: `Appearance`, `DrawMode`, `HotTrack`, `ItemSize`, `Multiline`, `RightToLeftLayout`, `ShowToolTips`, `SizeMode`
+  - mapped: `Alignment` (enum), `Appearance` (enum), `DrawMode` (enum), `HotTrack`, `ImageList`, `ItemSize`, `Multiline`, `ShowToolTips`, `SizeMode` (enum)
+  - mapped with a difference:
+    - `Padding` (→ `ItemPadding`): WinForms' TabControl.Padding is the space around each tab's caption (a Point), not the control's padding.
+  - not mapped yet: `RightToLeftLayout`
 
 - Events:
-  - mapped: `SelectedIndexChanged`
-  - not mapped yet: `Deselected`, `Deselecting`, `DrawItem`, `RightToLeftLayoutChanged`, `Selected`, `Selecting`
+  - mapped: `Deselected`, `Deselecting`, `DrawItem`, `Selected`, `SelectedIndexChanged`, `Selecting`
+  - not mapped yet: `RightToLeftLayoutChanged`
 
 - Methods:
   - mapped with a difference:
     - `Controls.Add` (→ `TabPages.Add`): A tab page is added as a page of the TabControl.
 
-### `TabPage` → `TabPage` (partial)
+### `TabPage` → `TabPage` (mapped)
 
 Derives from `Panel`.
 
 - Properties:
-  - mapped: `ImageIndex`, `ImageKey`
+  - mapped: `ImageIndex`, `ImageKey`, `ToolTipText`
   - dropped:
     - `UseVisualStyleBackColor`: NativeForms always draws in the current theme; there is no classic look to opt out of.
-  - not mapped yet: `ToolTipText`
 
 ### `TableLayoutPanel` → `TableLayoutPanel` (partial)
 
@@ -1166,6 +1165,9 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.SizeType` | `Hawkynt.NativeForms.SizeType` | – | – |
 | `System.Windows.Forms.SortOrder` | `Hawkynt.NativeForms.SortOrder` | – | – |
 | `System.Windows.Forms.TabAlignment` | `Hawkynt.NativeForms.TabAlignment` | – | – |
+| `System.Windows.Forms.TabAppearance` | `Hawkynt.NativeForms.TabAppearance` | – | – |
+| `System.Windows.Forms.TabDrawMode` | `Hawkynt.NativeForms.TabDrawMode` | – | – |
+| `System.Windows.Forms.TabSizeMode` | `Hawkynt.NativeForms.TabSizeMode` | – | – |
 | `System.Windows.Forms.TableLayoutPanelCellBorderStyle` | `Hawkynt.NativeForms.TableLayoutPanelCellBorderStyle` | `Inset` → `Single`, `InsetDouble` → `Single`, `Outset` → `Single`, `OutsetDouble` → `Single`, `OutsetPartial` → `Single` | – |
 | `System.Windows.Forms.TextImageRelation` | `Hawkynt.NativeForms.Drawing.TextImageRelation` | – | – |
 | `System.Windows.Forms.TickStyle` | `Hawkynt.NativeForms.TickStyle` | – | – |

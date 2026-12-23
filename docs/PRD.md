@@ -518,6 +518,15 @@ strategy (may differ per platform; note exceptions inline).
         arrows), content area auto-applied to pages on resize/switch
   - [x] Optional per-tab close button (`ShowCloseButtons`): each tab paints an × the caption makes
         room for; a click raises cancelable `TabClosing` then removes the page and raises `TabClosed`
+  - [x] Windows Forms parity (#453): cancelable `Deselecting` → `Selecting`, then `Deselected` →
+        `Selected` → `SelectedIndexChanged` (WinForms order, once shown; a cancel stops every later
+        event); `Multiline` wraps the tabs into rows (columns on a side strip) with the selected row next
+        to the page; `SizeMode` Normal/Fixed/FillToRight with DPI-scaled `ItemSize`; `ItemPadding`
+        (WinForms' `TabControl.Padding`, caption spacing); `Appearance` Normal/Buttons/FlatButtons in the
+        theme's button style; `DrawMode.OwnerDrawFixed` + `DrawItem` (reused `IGraphics`-based
+        `DrawItemEventArgs`, allocation-free); `HotTrack`; `ShowToolTips` + `TabPage.ToolTipText`;
+        public `GetTabRect`. Owner-drawn on every backend, as the strip always was.
+        `RightToLeftLayout` goes with the mirrored layout of #456
 - [x] `SplitContainer` (owner) — horizontal/vertical orientation, live splitter drag +
       `SplitterMoved`, min-size clamps (deferred until the container has a size, so a distance set
       before the form is shown survives), keyboard splitter movement

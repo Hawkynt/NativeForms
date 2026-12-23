@@ -29,7 +29,7 @@ public class TabPage : Panel {
         return;
 
       field = value;
-      (this.Parent as TabControl)?.Invalidate();
+      (this.Parent as TabControl)?.OnPageCaptionChanged();
     }
   } = -1;
 
@@ -42,9 +42,16 @@ public class TabPage : Panel {
         return;
 
       field = value;
-      (this.Parent as TabControl)?.Invalidate();
+      (this.Parent as TabControl)?.OnPageCaptionChanged();
     }
   }
+
+  /// <summary>The text that pops up while the pointer rests on this page's tab, when the owning
+  /// <see cref="TabControl.ShowToolTips"/> is on; empty by default.</summary>
+  public string ToolTipText {
+    get => field;
+    set => field = value ?? string.Empty;
+  } = string.Empty;
 
   /// <summary>The concrete icon index, resolving <see cref="ImageKey"/> against <paramref name="images"/>.</summary>
   internal int ResolveImageIndex(ImageList? images) => ImageList.ResolveIndex(images, this.ImageIndex, this.ImageKey);
@@ -52,6 +59,6 @@ public class TabPage : Panel {
   /// <inheritdoc/>
   protected override void OnTextChanged(EventArgs e) {
     base.OnTextChanged(e);
-    (this.Parent as TabControl)?.Invalidate();
+    (this.Parent as TabControl)?.OnPageCaptionChanged();
   }
 }

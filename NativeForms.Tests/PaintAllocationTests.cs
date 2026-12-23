@@ -792,6 +792,27 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void Multiline_button_TabControl_steady_state_repaint_allocates_nothing() {
+    // Two rows of flat buttons stretched to the width, with a hot-tracked strip and tooltips on.
+    var tabs = new TabControl {
+      Bounds = new(0, 0, 120, 200), Multiline = true, SizeMode = TabSizeMode.FillToRight,
+      Appearance = TabAppearance.FlatButtons, HotTrack = true, ShowToolTips = true,
+    };
+    tabs.TabPages.AddRange(new TabPage("Alpha"), new TabPage("Beta"), new TabPage("Gamma"), new TabPage("Delta"));
+
+    Assert.That(MeasureSteadyStatePaint(tabs), Is.Zero);
+  }
+
+  [Test]
+  public void Owner_drawn_TabControl_steady_state_repaint_allocates_nothing() {
+    var tabs = new TabControl { Bounds = new(0, 0, 320, 200), DrawMode = TabDrawMode.OwnerDrawFixed };
+    tabs.TabPages.AddRange(new TabPage("One"), new TabPage("Two"));
+    tabs.DrawItem += static (_, e) => e.Graphics.FillRectangle(e.BackColor, e.Bounds);
+
+    Assert.That(MeasureSteadyStatePaint(tabs), Is.Zero);
+  }
+
+  [Test]
   public void Accordion_steady_state_repaint_allocates_nothing() {
     // A populated stack, not an empty one: three headers with captions and icons, a body with
     // real children, and one pane open — every branch the header walk can take.
