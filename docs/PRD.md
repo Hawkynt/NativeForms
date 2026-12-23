@@ -2810,6 +2810,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Members the toolkit already has are mapped (`Control.HelpRequested`, the `ToolStripControlHost` focus and
       key events, `DataGridView.AutoSizeRowsMode`, `MaskedTextBox.SelectedText`/`TextAlign`), and a test names
       every *not mapped yet* member whose toolkit counterpart exists with the same name and type (#467).
+- [x] Coverage ratchet (#467): `WinFormsCoverage.baseline` holds the summary counts and every type and member
+      that is not fully mapped; a test fails on a regressed row and names it, and asks for the baseline to be
+      rewritten (`NATIVEFORMS_REGENERATE_DOCS=1`, which never writes a regression) when coverage improves.
 - [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
       `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle` and `Icon` carried over, `ContainerControl`
       and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind

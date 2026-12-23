@@ -1997,6 +1997,14 @@ no entry. [winforms-import.md](winforms-import.md) is generated from the table: 
 unsupported, with its properties and events, and the types NativeForms lacks. A test fails when it is stale;
 `NATIVEFORMS_REGENERATE_DOCS=1` rewrites it.
 
+Coverage only goes up (#467). `NativeForms.Design.Tests/Import/WinFormsCoverage.baseline` holds the summary
+counts and, by name, every type that is not fully mapped and every member that is unsupported or not mapped
+yet. A row that gets worse (a mapped member that is no longer listed, a mapped type that becomes partial)
+fails the test and names it; a row that gets better asks for the baseline to be rewritten with
+`NATIVEFORMS_REGENERATE_DOCS=1`, which never writes a regression (a deliberate one is an edit by hand, and
+shows in review). A third test names every *not mapped yet* member whose toolkit type already has one of the
+same name and type, so a member added to the toolkit cannot be forgotten in the table.
+
 ### Fallbacks and the migration report
 
 A migration never drops anything silently (#236). `WinFormsFallbacks.Apply` applies the fallback policy to one

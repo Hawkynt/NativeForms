@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 namespace Hawkynt.NativeForms.Design.Tests;
 
 /// <summary>Renders <c>docs/winforms-import.md</c> from the mapping and the WinForms reference assemblies.</summary>
-internal static class WinFormsCoverage {
+internal static partial class WinFormsCoverage {
   /// <summary>How completely one type carries over.</summary>
   internal enum Status { Mapped, Partial, Unsupported }
 
