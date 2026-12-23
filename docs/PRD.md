@@ -472,6 +472,24 @@ strategy (may differ per platform; note exceptions inline).
       lazy `AppearanceState` (an item's in a part of its own), so the §4 budgets are unchanged
       (`BackgroundImageTests`, `DesignBackgroundImageMembersTests`). `UseWaitCursor` is the compat member
       of `Hawkynt.NativeForms.WinForms` (set on the control and every child, as WinForms does).
+- [x] Help, accessibility and drag-feedback members of WinForms' `Control` (#441): `QueryAccessibilityHelp`
+      (`QueryAccessibilityHelpEventArgs`) behind `AccessibleObject.Help`/`GetHelpTopic`, answered by
+      `HelpProvider` and read by UI Automation's help text (Win32), the ATK description (GTK) and
+      `accessibilityHelp` (macOS) of owner-drawn controls; F1 bubbling to the form as WinForms raises it;
+      `GiveFeedback`/`QueryContinueDrag` (`GiveFeedbackEventArgs`, `QueryContinueDragEventArgs`, `DragAction`)
+      on the source of every in-process drag (moves, keys — Escape cancels — and the release; the answer
+      cancels, drops or keeps dragging) and of a drag handed to OLE (`Win32DropSource`, an `IDropSource`
+      installed for a listening source) or GDK (`action-changed` → `GiveFeedback`); `MouseCaptureChanged`
+      when a press's capture ends (release, handover, `WM_CAPTURECHANGED`/`grab-broken-event` →
+      `ICanvasPeer.CaptureLost`); `ChangeUICues` (`UICues`, `UICuesEventArgs`) broadcast over the form when
+      its window's cues change (`WM_UPDATEUISTATE`, GtkWindow `focus-visible`/`mnemonics-visible`) with
+      `ShowFocusCues`/`ShowKeyboardCues`; `LiveSetting` (`AutomationLiveSetting`) on `Label`, `LinkLabel`
+      and `ToolStripStatusLabel` announcing text changes (`IControlPeer.NotifyLiveRegion`: UIA live region
+      via `IAccPropServices` + `EVENT_OBJECT_LIVEREGIONCHANGED` on native Win32 controls, a UIA notification
+      from a canvas, ATK `notification`/`announcement`, `NSAccessibilityAnnouncementRequestedNotification`).
+      All mapped by the importer; handlers in the sparse event list, the live setting an attached value
+      (`QueryAccessibilityHelpTests`, `DragFeedbackTests`, `Win32DropSourceTests`, `MouseCaptureChangedTests`,
+      `ChangeUICuesTests`, `LiveSettingTests`, `DesignAssistanceMembersTests`, `AllocationBudgetTests`).
 - [x] `Font`/`ForeColor`/`BackColor` (ambient chain, one lazy `AppearanceState`, peer forwarding
       + owner-drawn adoption), `Padding` (+`DisplayRectangle`), `Margin`, `Anchor`, `Dock`
       (flag-packed, zero-cost defaults)
