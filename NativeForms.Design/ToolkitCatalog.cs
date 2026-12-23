@@ -4,10 +4,10 @@ namespace Hawkynt.NativeForms.Design;
 
 /// <summary>
 /// The design-time catalog of the toolkit's own controls and components, generated from the toolkit
-/// assembly at compile time (<see cref="Catalog"/>). Third-party catalogs merge in with
-/// <see cref="DesignerCatalog.Combine"/>.
+/// assembly and the chart package at compile time (<see cref="Catalog"/>). Third-party catalogs merge
+/// in with <see cref="DesignerCatalog.Combine"/>.
 /// </summary>
-[GenerateDesignerCatalog(typeof(Control))]
+[GenerateDesignerCatalog(typeof(Control), typeof(Charting.Chart))]
 public static partial class ToolkitCatalog {
   /// <summary>
   /// Whether a simple or full type name is one of the toolkit's enums: the default answer the code model

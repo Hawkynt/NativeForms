@@ -215,6 +215,19 @@ public sealed class DesignerCommandsTests {
     });
   }
 
+  [Test]
+  public void Given_ComponentAddOfAChart_Then_ItIsWrittenWithTheChartNamespace() {
+    var session = Session();
+    var name = session.Commands.Execute("component.add", """{ "type": "Chart", "parent": "panel1" }""").Result["name"]!.GetValue<string>();
+
+    Assert.Multiple(() => {
+      Assert.That(name, Is.EqualTo("chart1"));
+      Assert.That(session.History.Text, Does.Contain("this.chart1 = new Hawkynt.NativeForms.Charting.Chart();"));
+      Assert.That(session.History.Text, Does.Contain("private Hawkynt.NativeForms.Charting.Chart chart1;"));
+      Assert.That(session.History.Text, Does.Contain("this.chart1.Size = new Size(320, 240);"), "the chart's own size");
+    });
+  }
+
   [TestCase("""{ "type": "Nope" }""", "type")]
   [TestCase("""{ "type": "Button", "name": "label1" }""", "name")]
   [TestCase("""{ "type": "Button", "name": "1x" }""", "name")]
