@@ -306,6 +306,18 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void A_MonthCalendar_with_its_own_ForeColor_and_BackColor_repaints_allocation_free() {
+    var calendar = new MonthCalendar {
+      Bounds = new(0, 0, 210, 180),
+      TodayDate = new(2026, 7, 19),
+      ForeColor = System.Drawing.Color.Blue,
+      BackColor = System.Drawing.Color.LightYellow,
+    };
+
+    Assert.That(MeasureSteadyStatePaint(calendar), Is.Zero);
+  }
+
+  [Test]
   public void TimePicker_steady_state_repaint_allocates_nothing() {
     var picker = new TimePicker { Bounds = new(0, 0, 160, 24), Value = new(14, 30, 5), Use24HourClock = false };
 

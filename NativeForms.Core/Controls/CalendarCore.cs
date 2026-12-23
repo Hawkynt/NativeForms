@@ -493,29 +493,32 @@ internal sealed class CalendarCore {
   /// column, the 6×7 day grid with leading days on the first page and trailing days on the last,
   /// selection highlighted, bolded dates bold, today circled, the focus day outlined while
   /// <paramref name="showFocus"/>), on a drilled-out level one period page over all of them; then the
-  /// optional today row and the border.
+  /// optional today row and the border. <paramref name="foreColor"/> and <paramref name="backColor"/>
+  /// are the host control's own colours, used for the day numbers and the body where
+  /// <see cref="Appearance"/> sets none; left empty, the theme's apply.
   /// </summary>
-  public void Paint(IGraphics g, ITheme theme, Size size, bool showFocus) {
+  public void Paint(IGraphics g, ITheme theme, Size size, bool showFocus, Color foreColor = default, Color backColor = default) {
     var look = this.Appearance;
     var font = look?.Font ?? theme.DefaultFont;
-    g.FillRectangle(Or(look?.MonthBackground, theme.FieldBackground), new(0, 0, size.Width, size.Height));
+    g.FillRectangle(Or(look?.MonthBackground, Or(backColor, theme.FieldBackground)), new(0, 0, size.Width, size.Height));
+    foreColor = Or(look?.ForeColor, Or(foreColor, theme.ControlText));
 
     var rowHeight = theme.RowHeight;
     var footer = this.ShowToday ? rowHeight : 0;
     var pages = new Size(size.Width, Math.Max(0, size.Height - footer));
     if (_level != CalendarLevel.Month) {
       this.PaintTitle(g, theme, font, new(0, 0, pages.Width, rowHeight), _title ??= this.PeriodTitle(), true, true);
-      this.PaintPeriods(g, theme, font, pages, showFocus);
+      this.PaintPeriods(g, theme, font, foreColor, pages, showFocus);
     } else {
       var columns = this.Columns;
       var pageWidth = pages.Width / columns;
       var pageHeight = pages.Height / this.Rows;
       for (var page = 0; page < this.MonthCount; ++page)
-        this.PaintMonth(g, theme, font, page, new((page % columns) * pageWidth, (page / columns) * pageHeight, pageWidth, pageHeight), showFocus);
+        this.PaintMonth(g, theme, font, foreColor, page, new((page % columns) * pageWidth, (page / columns) * pageHeight, pageWidth, pageHeight), showFocus);
     }
 
     if (footer > 0)
-      this.PaintToday(g, theme, font, new(0, size.Height - footer, size.Width, footer));
+      this.PaintToday(g, theme, font, foreColor, new(0, size.Height - footer, size.Width, footer));
 
     g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
   }
@@ -558,7 +561,7 @@ internal sealed class CalendarCore {
   /// <summary>Paints one month page into <paramref name="area"/>; <paramref name="page"/> 0 carries the
   /// previous arrow and the leading days, the last page of the top row the next arrow, the last page the
   /// trailing days.</summary>
-  private void PaintMonth(IGraphics g, ITheme theme, Font font, int page, Rectangle area, bool showFocus) {
+  private void PaintMonth(IGraphics g, ITheme theme, Font font, Color foreColor, int page, Rectangle area, bool showFocus) {
     var month = _displayMonth.AddMonths(page);
     var rowHeight = theme.RowHeight;
     this.PaintTitle(g, theme, font, new(area.X, area.Y, area.Width, rowHeight), this.PageTitle(page, month), page == 0, page == this.Columns - 1);
@@ -570,9 +573,7 @@ internal sealed class CalendarCore {
     for (var i = 0; i < 7; ++i)
       g.DrawText(dayNames[((int)this.FirstDayOfWeek + i) % 7], font, theme.HeaderText, new(gridLeft + (i * cellWidth), area.Y + rowHeight, cellWidth, rowHeight), ContentAlignment.MiddleCenter);
 
-    var look = this.Appearance;
-    var foreColor = Or(look?.ForeColor, theme.ControlText);
-    var trailingColor = Or(look?.TrailingForeColor, theme.DisabledText);
+    var trailingColor = Or(this.Appearance?.TrailingForeColor, theme.DisabledText);
     var bold = font.WithStyle(font.Style | FontStyle.Bold);
     var top = area.Y + (2 * rowHeight);
     var cellHeight = (area.Height - (2 * rowHeight)) / 6;
@@ -647,15 +648,14 @@ internal sealed class CalendarCore {
 
   /// <summary>Paints the today row: the today marker while <see cref="ShowTodayCircle"/>, then
   /// "Today: 12/23/2026" in bold.</summary>
-  private void PaintToday(IGraphics g, ITheme theme, Font font, Rectangle row) {
+  private void PaintToday(IGraphics g, ITheme theme, Font font, Color foreColor, Rectangle row) {
     var x = row.X + 4;
     if (this.ShowTodayCircle && row.Height > 8) {
       g.DrawRectangle(theme.Accent, new(x, row.Y + 4, row.Height, row.Height - 8));
       x += row.Height + 4;
     }
 
-    var color = Or(this.Appearance?.ForeColor, theme.ControlText);
-    g.DrawText(this.TodayText(), font.WithStyle(font.Style | FontStyle.Bold), color, new(x, row.Y, Math.Max(0, row.Right - x), row.Height), ContentAlignment.MiddleLeft);
+    g.DrawText(this.TodayText(), font.WithStyle(font.Style | FontStyle.Bold), foreColor, new(x, row.Y, Math.Max(0, row.Right - x), row.Height), ContentAlignment.MiddleLeft);
   }
 
   /// <summary>The today row's caption through <see cref="Strings.CalendarToday"/>, rebuilt only when
@@ -667,7 +667,7 @@ internal sealed class CalendarCore {
   /// cells outside the shown period or outside the selectable window greyed, the period holding
   /// the selection highlighted, the one holding today circled in the accent color, and the focused
   /// cell outlined while <paramref name="showFocus"/>.</summary>
-  private void PaintPeriods(IGraphics g, ITheme theme, Font font, Size size, bool showFocus) {
+  private void PaintPeriods(IGraphics g, ITheme theme, Font font, Color foreColor, Size size, bool showFocus) {
     var top = theme.RowHeight;
     var cellWidth = size.Width / _PeriodColumns;
     var cellHeight = (size.Height - top) / _PeriodRows;
@@ -678,7 +678,6 @@ internal sealed class CalendarCore {
     var selected = this.PeriodIndexOf(this.SelectionStart.Date);
     var today = this.PeriodIndexOf(this.TodayDate.Date);
     var focus = this.PeriodIndexOf(this.FocusDate.Date);
-    var foreColor = Or(this.Appearance?.ForeColor, theme.ControlText);
     var insidePage = _level == CalendarLevel.Year ? _PeriodCells : 10; // decades/centuries pad by one cell either side
     for (var index = 0; index < _PeriodCells; ++index) {
       var cell = new Rectangle((index % _PeriodColumns) * cellWidth, top + ((index / _PeriodColumns) * cellHeight), cellWidth, cellHeight);

@@ -409,8 +409,15 @@ public class MonthCalendar : OwnerDrawnControl {
   /// <summary>The tooltip text for the day currently under the pointer, for tests.</summary>
   internal string? HoveredDayTooltipText { get; private set; }
 
+  /// <summary>An unset <see cref="Control.BackColor"/> resolves to the theme's field background, the
+  /// calendar body's default.</summary>
+  private protected override Color FallbackBackColor => this.Theme.FieldBackground;
+
   /// <inheritdoc/>
-  protected override void OnPaint(PaintEventArgs e) => _core.Paint(e.Graphics, this.Theme, this.Size, _focused);
+  /// <remarks><see cref="Control.BackColor"/> fills the body and <see cref="Control.ForeColor"/> draws the
+  /// days; <see cref="TitleBackColor"/>, <see cref="TitleForeColor"/> and <see cref="TrailingForeColor"/>
+  /// take precedence where set.</remarks>
+  protected override void OnPaint(PaintEventArgs e) => _core.Paint(e.Graphics, this.Theme, this.Size, _focused, this.ForeColor, this.BackColor);
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {

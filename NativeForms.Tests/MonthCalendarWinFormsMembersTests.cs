@@ -295,6 +295,52 @@ internal sealed class MonthCalendarWinFormsMembersTests {
   }
 
   [Test]
+  public void A_set_BackColor_fills_the_calendar_body() {
+    var calendar = CreateCalendar(out var canvas);
+    calendar.BackColor = Color.LightYellow;
+
+    var g = canvas.RaisePaint();
+
+    Assert.That(g.Operations, Does.Contain("fill #FFFFFFE0 0,0,140,176"));
+  }
+
+  [Test]
+  public void A_set_ForeColor_draws_the_current_month_days_and_leaves_the_trailing_days_alone() {
+    var calendar = CreateCalendar(out var canvas, today: true);
+    calendar.ForeColor = Color.Blue;
+
+    var g = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(g.Operations, Does.Contain("text \"1\" #FF0000FF MiddleCenter @40,44"), "July 1");
+      Assert.That(g.Operations, Has.Some.StartsWith("text \"29\"").And.EndsWith("@0,44").And.None.EqualTo("text \"29\" #FF0000FF MiddleCenter @0,44"), "leading June 29 keeps the trailing colour");
+      Assert.That(g.Operations, Has.Some.StartsWith("text \"Today: 07/19/2026\" #FF0000FF"));
+    });
+  }
+
+  [Test]
+  public void The_specific_calendar_colours_win_over_ForeColor() {
+    var calendar = CreateCalendar(out var canvas);
+    calendar.ForeColor = Color.Blue;
+    calendar.TrailingForeColor = Color.Gray;
+    calendar.TitleForeColor = Color.White;
+
+    var g = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(g.Operations, Does.Contain("text \"29\" #FF808080 MiddleCenter @0,44"));
+      Assert.That(g.Operations, Has.Some.StartsWith("text \"July 2026\" #FFFFFFFF"));
+    });
+  }
+
+  [Test]
+  public void An_unset_BackColor_keeps_the_theme_field_background() {
+    var calendar = new MonthCalendar();
+
+    Assert.That(calendar.BackColor, Is.EqualTo(calendar.Theme.FieldBackground));
+  }
+
+  [Test]
   public void SelectionRange_reads_a_snapshot_and_selects_on_assignment() {
     var calendar = new MonthCalendar { MaxSelectionCount = 10 };
     var changes = 0;
