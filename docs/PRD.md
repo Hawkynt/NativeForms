@@ -683,7 +683,7 @@ strategy (may differ per platform; note exceptions inline).
   - [~] `ITextBoxPeer.KeyDown` seam exists (Win32 EDIT subclass, GTK pre-connected
         `key-press-event`, headless fake) — wired for `SearchBox` and now for
         `NumericUpDown`/`DomainUpDown` (Enter commits the pending edit, Up/Down step from inside the
-        editor). Grid-editor Enter/Escape and the undo API are still pending
+        editor). Grid-editor Enter/Escape is still pending (the undo API is done, see below)
         (`AcceptsReturn`/`AcceptsTab` are done — see §7.1).
   - [x] WinForms `TextBoxBase`/`TextBox` gaps (#444): `Lines` (WinForms splitting: `""` is no lines,
         a trailing break a trailing empty line), `Modified` (user edits set it, a programmatic `Text`
@@ -698,6 +698,20 @@ strategy (may differ per platform; note exceptions inline).
         `MultilineChanged`, `ReadOnlyChanged`, `TextAlignChanged`. The rare state lives in the
         control's attached-value slot and two freed bools moved into the flags word, so the
         allocation budgets hold
+  - [x] WinForms `TextBoxBase` clipboard and undo methods (#562): `Copy`, `Cut`, `Paste`,
+        `Paste(string)`, `Undo`, `CanUndo`, `ClearUndo`, `ScrollToCaret`, `DeselectAll` on `TextBox`,
+        `MaskedTextBox` and `RichTextBox`. The core reads and writes the backend clipboard and shapes a
+        paste as a user edit (`CharacterCasing`, the room `MaxLength` leaves, the first line in a
+        single-line box, the mask); a password box copies nothing, a `ReadOnly` one neither cuts nor
+        pastes, while `Paste(string)` is the program's own write and works there too. The widget makes
+        the edit itself where it can (`ITextBoxPeer.ReplaceSelection`: Win32 `EM_REPLACESEL` with undo,
+        GTK rich buffer delete + insert, so formatting stays) and undoes through its own buffer on Win32
+        (`EM_UNDO`/`EM_CANUNDO`/`EM_EMPTYUNDOBUFFER`); GTK 3 and Cocoa get the core's single-level buffer
+        in the lazy extras slot (a typed run is one step, a second `Undo` redoes, assigning `Text`
+        forgets it) and Ctrl+Z reaches it. `ScrollToCaret` is `EM_SCROLLCARET`,
+        `gtk_text_view_scroll_mark_onscreen`, `scrollRangeToVisible:`. `MaskedTextBox` copies in
+        `CutCopyMaskFormat` and keeps no undo, as in WinForms. `CodeTextBox` gained `Paste(string)` and
+        `DeselectAll`. `ToolStripTextBox` forwards follow with #561
   - [x] Auto-complete (#444): `AutoCompleteMode` (`Suggest`/`Append`/`SuggestAppend`),
         `AutoCompleteSource` (`CustomSource`, `FileSystem`, `FileSystemDirectories`) and
         `AutoCompleteCustomSource`. One core engine (`AutoCompletion`, shared-ready for

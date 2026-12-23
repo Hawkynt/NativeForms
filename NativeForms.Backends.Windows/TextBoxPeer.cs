@@ -422,6 +422,41 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
     return (from, CoreIndexOf(text, end) - from);
   }
 
+  /// <inheritdoc/>
+  /// <remarks><c>EM_REPLACESEL</c> with undo: the edit lands in the control's own undo buffer, and a rich edit keeps
+  /// the formatting around it. The control reports it through <c>EN_CHANGE</c> like a typed one.</remarks>
+  public bool ReplaceSelection(string text) {
+    if (Handle == 0)
+      return false;
+
+    NativeMethods.SendMessageStringW(Handle, NativeMethods.EM_REPLACESEL, 1, ToNativeLineEndings(text));
+    return true;
+  }
+
+  /// <inheritdoc/>
+  public bool HasUndo => Handle != 0;
+
+  /// <inheritdoc/>
+  public bool CanUndo => Handle != 0 && NativeMethods.SendMessageW(Handle, NativeMethods.EM_CANUNDO, 0, 0) != 0;
+
+  /// <inheritdoc/>
+  public void Undo() {
+    if (Handle != 0)
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_UNDO, 0, 0);
+  }
+
+  /// <inheritdoc/>
+  public void ClearUndo() {
+    if (Handle != 0)
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_EMPTYUNDOBUFFER, 0, 0);
+  }
+
+  /// <inheritdoc/>
+  public void ScrollToCaret() {
+    if (Handle != 0)
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_SCROLLCARET, 0, 0);
+  }
+
   /// <summary>The character count the EDIT currently holds, in the widget's own numbering.</summary>
   private int GetTextLength() => Handle == 0 ? NativeLengthOf(_text) : NativeMethods.GetWindowTextLengthW(Handle);
 

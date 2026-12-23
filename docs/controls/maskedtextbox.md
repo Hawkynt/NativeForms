@@ -55,7 +55,7 @@ Unfilled slots render as `PromptChar`.
 | `AsciiOnly` | `bool` | `false` | Whether only ASCII letters and digits fill the letter and alphanumeric slots. |
 | `BeepOnError` | `bool` | `false` | Whether a rejected character rings the platform's error sound. |
 | `Culture` | `CultureInfo` | current culture | Supplies the separators and currency symbol of the placeholders; changing it lays the content out again. |
-| `CutCopyMaskFormat` | `MaskFormat` | `IncludeLiterals` | What Ctrl+C / Ctrl+X put on the clipboard. |
+| `CutCopyMaskFormat` | `MaskFormat` | `IncludeLiterals` | What Ctrl+C / Ctrl+X and `Copy()` / `Cut()` put on the clipboard. |
 | `HidePromptOnLeave` | `bool` | `false` | Whether the prompts disappear while the box does not have focus. |
 | `InsertKeyMode` | `InsertKeyMode` | `Default` | `Insert`, `Overwrite`, or `Default`: insert, with the Insert key toggling overwrite. |
 | `IsOverwriteMode` | `bool` (get) | `false` | Whether typing replaces characters rather than shifting them right. |
@@ -96,6 +96,7 @@ Inherits the members of [`TextBox`](textbox.md) (selection API, `ReadOnly`, `Cha
 - **A user edit is replayed slot by slot.** The peer reports the text after the edit; the engine works out which characters were removed and which typed (from the caret before the edit) and applies them as WinForms does: in insert mode a typed character shifts the later ones right and a delete shifts them left; in overwrite mode it replaces the slot. An edit that does not fit is reverted to the last valid rendering, the same corrective push `TextBox.CharacterCasing` uses, and raises no `TextChanged`.
 - **A programmatic `Text` is mapped as a whole**: literal positions consume a matching character when one is next (so `"(123) 456-7890"` and `"1234567890"` both fill the phone mask), and a value that does not fit is rejected whatever `RejectInputOnFirstFailure` says.
 - A prompt character stored in a slot reads back as an empty slot.
+- **Clipboard and undo.** `Copy()`/`Cut()` use `CutCopyMaskFormat` like the keys, and `Paste()`/`Paste(string)` replay the text through the mask as a typed run would (a lenient paste keeps what fits unless `RejectInputOnFirstFailure`). As in WinForms the box keeps no undo: `CanUndo` is always `false` and `Undo()`/`ClearUndo()` do nothing.
 - `TypeValidationCompleted` runs when the box loses focus; the toolkit has no `Validating` event yet, so `Cancel` puts the focus back instead of keeping it.
 - `MaskedTextBoxTests` and `MaskedTextBoxOptionsTests` pin the behavior headlessly.
 

@@ -1014,6 +1014,48 @@ internal class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
 
   public string GetText() => this.Text;
 
+  /// <summary>
+  /// Whether the peer edits like a Win32 <c>EDIT</c>: it replaces the selection itself and keeps a one-level undo
+  /// buffer of those edits. Off, it is a widget without either (GTK 3), and the core does both.
+  /// </summary>
+  public bool NativeEditing { get; set; }
+
+  /// <summary>The text the native undo buffer goes back to, while <see cref="NativeEditing"/>.</summary>
+  private string? _nativeUndo;
+
+  public bool ReplaceSelection(string text) {
+    if (!this.NativeEditing)
+      return false;
+
+    this.Calls.Add($"replaceSelection={text}");
+    var start = Math.Clamp(this.SelectionStart, 0, this.Text.Length);
+    var length = Math.Clamp(this.SelectionLength, 0, this.Text.Length - start);
+    _nativeUndo = this.Text;
+    this.SimulateUserInput(string.Concat(this.Text.AsSpan(0, start), text, this.Text.AsSpan(start + length)), start);
+    this.SelectionStart = start + text.Length;
+    return true;
+  }
+
+  public bool HasUndo => this.NativeEditing;
+
+  public bool CanUndo => _nativeUndo is not null;
+
+  public void Undo() {
+    this.Calls.Add("undo");
+    if (_nativeUndo is not { } restored)
+      return;
+
+    _nativeUndo = this.Text;
+    this.SimulateUserInput(restored, 0);
+  }
+
+  public void ClearUndo() {
+    this.Calls.Add("clearUndo");
+    _nativeUndo = null;
+  }
+
+  public void ScrollToCaret() => this.Calls.Add("scrollToCaret");
+
   /// <summary>Simulates the user replacing the widget's content, leaving the caret at the end.</summary>
   public void SimulateUserInput(string text)
       => this.SimulateUserInput(text, text.Length);

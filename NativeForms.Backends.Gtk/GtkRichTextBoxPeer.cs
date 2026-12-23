@@ -54,6 +54,10 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   /// <summary>The <c>GtkTextView</c> inside the scrolled window.</summary>
   private nint _textView;
 
+  /// <summary>Whether <see cref="ReplaceSelection"/> is editing, so the buffer's two "changed" emissions — the
+  /// deletion and the insertion — are reported as the one edit they are.</summary>
+  private bool _replacing;
+
   /// <inheritdoc />
   public event EventHandler? TextChangedByUser;
 
@@ -352,6 +356,33 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
     NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var bound, start);
     NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var ins, start + length);
     NativeMethods.gtk_text_buffer_select_range(buffer, in ins, in bound);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>Deletes the selection and inserts at the cursor, interactively, so the tags around the edit stay and
+  /// protected text is not touched; GTK 3 keeps no undo buffer, so the core keeps the snapshot.</remarks>
+  public bool ReplaceSelection(string text) {
+    if (_widget == 0)
+      return false;
+
+    var buffer = this.Buffer;
+    _replacing = true;
+    try {
+      NativeMethods.gtk_text_buffer_delete_selection(buffer, 1, 1);
+      if (text.Length != 0)
+        NativeMethods.gtk_text_buffer_insert_interactive_at_cursor(buffer, text, -1, 1);
+    } finally {
+      _replacing = false;
+    }
+
+    this.HandleChanged();
+    return true;
+  }
+
+  /// <inheritdoc />
+  public void ScrollToCaret() {
+    if (_widget != 0)
+      NativeMethods.gtk_text_view_scroll_mark_onscreen(_textView, NativeMethods.gtk_text_buffer_get_insert(this.Buffer));
   }
 
   /// <inheritdoc />
@@ -881,6 +912,9 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
 
   /// <summary>Reports the change and re-derives the derived tagging (links, zoom coverage).</summary>
   private void HandleChanged() {
+    if (_replacing)
+      return;
+
     TextChangedByUser?.Invoke(this, EventArgs.Empty);
 
     // Fresh characters carry neither the zoom scale nor link detection yet; re-derive both.

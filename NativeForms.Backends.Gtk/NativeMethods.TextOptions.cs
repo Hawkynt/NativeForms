@@ -70,6 +70,20 @@ internal static partial class NativeMethods {
   [LibraryImport(Gdk)]
   internal static partial void gdk_drag_status(nint context, int action, uint time);
 
+  /// <summary>Scrolls the view the least distance that brings <paramref name="mark"/> on screen.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_text_view_scroll_mark_onscreen(nint textView, nint mark);
+
+  /// <summary>Deletes the selection; interactively, text in a non-editable range stays. Returns whether anything
+  /// was selected.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_text_buffer_delete_selection(nint buffer, int interactive, int defaultEditable);
+
+  /// <summary>Inserts text at the insertion mark unless that position is not editable; -1 length means
+  /// NUL-terminated. Returns whether it was inserted.</summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial int gtk_text_buffer_insert_interactive_at_cursor(nint buffer, string text, int len, int defaultEditable);
+
   /// <summary>Rings the display's bell.</summary>
   [LibraryImport(Gdk)]
   internal static partial void gdk_display_beep(nint display);

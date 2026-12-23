@@ -93,6 +93,7 @@ public partial class TextBox : Control {
 
       _text = value;
       this.PushText(value);
+      this.ForgetUndo();
       this.Modified = false;
       this.OnTextChanged(EventArgs.Empty);
     }
@@ -559,6 +560,8 @@ public partial class TextBox : Control {
     if (!this.ShortcutsEnabled)
       textBox.SetShortcutsEnabled(false);
     textBox.SetSelection(_selectionStart, _selectionLength);
+    if (textBox.HasUndo)
+      this.ForgetUndo();
   }
 
   private protected override void OnUnrealized() {
@@ -598,6 +601,11 @@ public partial class TextBox : Control {
     }
 
     this.DispatchKeyDown(e);
+    if (!e.Handled && this.IsCoreUndoKey(e.KeyData)) {
+      this.Undo();
+      e.Handled = true;
+    }
+
     if (!e.Handled)
       this.HostKeyDown?.Invoke(this, e);
   }
@@ -658,9 +666,10 @@ public partial class TextBox : Control {
     if (!changed)
       return;
 
+    this.NoteUserEdit(previous, editStart, value);
     this.Modified = true;
     this.OnTextChanged(EventArgs.Empty);
-    if (this.ExtrasOrNull?.Completion is { } completion && !this.Multiline)
+    if (this.ExtrasOrNull is { Completion: { } completion, Replacing: false } && !this.Multiline)
       completion.OnUserEdit(previous, _text, editStart);
   }
 
