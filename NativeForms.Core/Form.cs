@@ -32,10 +32,10 @@ public partial class Form : Control {
   private Control? _activeControl;
   private bool _modal;
   private FormWindowState _windowState;
-  private int[]? _iconPixels;
-  private int _iconWidth;
-  private int _iconHeight;
   private CloseReason _closeReason;
+
+  /// <summary>The reason the close in progress was asked for, kept from <see cref="FormClosing"/> for <see cref="FormClosed"/>.</summary>
+  private CloseReason _closingReason;
 
   /// <summary>The forms whose native window is open, so a peer can be mapped back to its form; null until the first one.</summary>
   private static List<Form>? _openWindows;
@@ -116,8 +116,8 @@ public partial class Form : Control {
   /// </summary>
   public event EventHandler<FormClosingEventArgs>? FormClosing;
 
-  /// <summary>Raised after the user closes the window.</summary>
-  public event EventHandler? FormClosed;
+  /// <summary>Raised after the form closed, carrying the <see cref="CloseReason"/> its <see cref="FormClosing"/> had.</summary>
+  public event EventHandler<FormClosedEventArgs>? FormClosed;
 
   /// <summary>
   /// Raised when the user starts moving or resizing the window by its frame. <see cref="Control.LocationChanged"/>
@@ -198,6 +198,7 @@ public partial class Form : Control {
 
       field = value;
       _window?.SetBorderStyle(value);
+      this.UpdateSizeGrip();
     }
   } = FormBorderStyle.Sizable;
 
@@ -229,6 +230,8 @@ public partial class Form : Control {
 
       field = value;
       _window?.SetMinimizeBox(value);
+      if (this.HelpButton)
+        _window?.SetHelpButton(this.ShowsHelpButton);
     }
   } = true;
 
@@ -244,6 +247,8 @@ public partial class Form : Control {
 
       field = value;
       _window?.SetMaximizeBox(value);
+      if (this.HelpButton)
+        _window?.SetHelpButton(this.ShowsHelpButton);
     }
   } = true;
 
@@ -259,13 +264,17 @@ public partial class Form : Control {
 
       field = value;
       this.ApplySizeLimits();
+      this.OnMinimumSizeChanged(EventArgs.Empty);
     }
   }
 
   /// <inheritdoc/>
   /// <remarks><see cref="Control.MaximumSize"/> is also the largest size the user can resize the
-  /// form to; assigning it clamps the current size immediately.</remarks>
-  private protected override void OnMaximumSizeChanged() => this.ApplySizeLimits();
+  /// form to; assigning it clamps the current size immediately and raises <see cref="MaximumSizeChanged"/>.</remarks>
+  private protected override void OnMaximumSizeChanged() {
+    this.ApplySizeLimits();
+    this.OnMaximumSizeChanged(EventArgs.Empty);
+  }
 
   /// <summary>
   /// The form that owns this one, or <see langword="null"/>. An owned form stays above its owner and is
@@ -320,7 +329,7 @@ public partial class Form : Control {
   /// <summary>
   /// Replaces the caption/taskbar icon from 32-bit ARGB pixels (row-major, length =
   /// width * height) — the same decoder-free pipeline as <see cref="ImageList"/> and
-  /// <see cref="NotifyIcon.SetIcon"/>.
+  /// <see cref="NotifyIcon.SetIcon"/>. <see cref="Icon"/> then holds the pixels as a decoded image.
   /// </summary>
   /// <exception cref="ArgumentException">The pixel count does not match the dimensions.</exception>
   public void SetIcon(int width, int height, ReadOnlySpan<int> argb) {
@@ -329,10 +338,7 @@ public partial class Form : Control {
     if (argb.Length != width * height)
       throw new ArgumentException($"Expected {width * height} pixels ({width}×{height}), got {argb.Length}.", nameof(argb));
 
-    _iconWidth = width;
-    _iconHeight = height;
-    _iconPixels = argb.ToArray();
-    _window?.SetIcon(width, height, _iconPixels);
+    this.Icon = new Drawing.AnimatedImage(new Drawing.DecodedImage(width, height, [new Drawing.ImageFrame(argb.ToArray(), 0)]));
   }
 
   /// <summary>
@@ -418,7 +424,7 @@ public partial class Form : Control {
     if (source.WantsInputKey(keyData))
       return false;
 
-    if (DispatchMenuShortcut(this, keyData))
+    if (this.DispatchMenuShortcut(keyData))
       return true;
 
     if ((keyData & Keys.Modifiers) == Keys.Alt && this.ProcessMnemonic(keyData & Keys.KeyCode))
@@ -444,6 +450,9 @@ public partial class Form : Control {
 
       case Keys.F1:
         return RequestHelp(source);
+
+      case Keys.F10:
+        return this.OpenMainMenu();
 
       default:
         return false;
@@ -516,6 +525,10 @@ public partial class Form : Control {
     return true;
   }
 
+  /// <summary>A shortcut chord goes to the <see cref="MainMenuStrip"/> first, then to every strip on the form.</summary>
+  private bool DispatchMenuShortcut(Keys keyData)
+      => this.MainMenuStrip is { Enabled: true } main && main.ProcessShortcut(keyData) || DispatchMenuShortcut(this, keyData);
+
   /// <summary>Depth-first dispatch of a shortcut chord to every <see cref="MenuStrip"/>, <see cref="Ribbon"/> and
   /// <see cref="MenuButton"/> hosted on the form.</summary>
   private static bool DispatchMenuShortcut(Control parent, Keys keyData) {
@@ -550,7 +563,8 @@ public partial class Form : Control {
       return false;
 
     var mnemonic = (char)keyCode;
-    return OpenMenuMnemonic(this, mnemonic) || this.ActivateMnemonic(mnemonic);
+    return this.MainMenuStrip is { Visible: true, Enabled: true } main && main.OpenMnemonic(mnemonic)
+        || OpenMenuMnemonic(this, mnemonic) || this.ActivateMnemonic(mnemonic);
   }
 
   /// <summary>Finds the first <see cref="MenuStrip"/> whose top-level mnemonic matches and opens that menu.</summary>
@@ -699,7 +713,7 @@ public partial class Form : Control {
   protected virtual void OnFormClosing(FormClosingEventArgs e) => this.FormClosing?.Invoke(this, e);
 
   /// <summary>Raises <see cref="FormClosed"/>.</summary>
-  protected virtual void OnFormClosed(EventArgs e) => this.FormClosed?.Invoke(this, e);
+  protected virtual void OnFormClosed(FormClosedEventArgs e) => this.FormClosed?.Invoke(this, e);
 
   /// <summary>Raises <see cref="ResizeBegin"/>.</summary>
   protected virtual void OnResizeBegin(EventArgs e) => this.ResizeBegin?.Invoke(this, e);
@@ -742,6 +756,7 @@ public partial class Form : Control {
     window.WindowStateChanged += this.OnPeerWindowStateChanged;
     window.MoveSizeStarted += this.OnPeerMoveSizeStarted;
     window.MoveSizeEnded += this.OnPeerMoveSizeEnded;
+    this.HookWindowNotices(window, attach: true);
     window.SetBorderStyle(this.FormBorderStyle);
     window.SetMinimizeBox(this.MinimizeBox);
     window.SetMaximizeBox(this.MaximizeBox);
@@ -752,8 +767,7 @@ public partial class Form : Control {
       window.SetOwner(ownerWindow);
 
     window.SetOpacity(this.Opacity);
-    if (_iconPixels is { } pixels)
-      window.SetIcon(_iconWidth, _iconHeight, pixels);
+    this.FlushWindowSettings(window);
 
     // The DPI scale is known from here on, and with it the logical width the breakpoints compare.
     this.UpdateBreakpoint();
@@ -771,6 +785,7 @@ public partial class Form : Control {
     window.WindowStateChanged -= this.OnPeerWindowStateChanged;
     window.MoveSizeStarted -= this.OnPeerMoveSizeStarted;
     window.MoveSizeEnded -= this.OnPeerMoveSizeEnded;
+    this.HookWindowNotices(window, attach: false);
     this.IsInMoveSizeLoop = false;
     this.TrackOpenWindow(false);
     Application.ThemeChanged -= this.OnApplicationThemeChanged;
@@ -984,6 +999,8 @@ public partial class Form : Control {
     this.OnLoad(EventArgs.Empty);
     this.ApplyInitialFocus();
     _modal = true;
+    this.UpdateSizeGrip();
+    this.ScheduleShown(window, backend);
     try {
       window.RunModal(owner?.WindowPeer);
     } finally {
@@ -1010,6 +1027,7 @@ public partial class Form : Control {
     this.OnLoad(EventArgs.Empty);
     window.Show();
     this.ApplyInitialFocus();
+    this.ScheduleShown(window, backend);
     return window;
   }
 
@@ -1048,12 +1066,15 @@ public partial class Form : Control {
     var args = new FormClosingEventArgs(_closeReason == CloseReason.None ? CloseReason.UserClosing : _closeReason);
     this.OnFormClosing(args);
     e.Cancel = args.Cancel;
+    _closingReason = args.Cancel ? CloseReason.None : args.CloseReason;
   }
 
-  /// <summary>Forwards the peer's close notification to <see cref="OnFormClosed"/>.</summary>
+  /// <summary>Forwards the peer's close notification to <see cref="OnFormClosed"/> with the reason its closing had.</summary>
   private void OnPeerClosed(object? sender, EventArgs e) {
     this.TrackOpenWindow(false);
-    this.OnFormClosed(EventArgs.Empty);
+    var reason = _closingReason == CloseReason.None ? CloseReason.UserClosing : _closingReason;
+    _closingReason = CloseReason.None;
+    this.OnFormClosed(new FormClosedEventArgs(reason));
   }
 
   /// <summary>

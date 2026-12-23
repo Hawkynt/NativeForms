@@ -505,6 +505,19 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Icon (raw-ARGB `SetIcon`, decoder-free), `TopMost`, `Opacity` (compositor-dependent on Linux)
   - [x] `Owner` — an owned window stays above its owner (Win32 `GWLP_HWNDPARENT`, GTK transient-for);
         self-ownership and cycles throw (#138)
+  - [x] WinForms window members (#455): `ControlBox`, `HelpButton` + `HelpButtonClicked` (context help
+        through `HelpRequested`), `Icon` (`IImage`), `ShowIcon`, `ShowInTaskbar` (hidden owner on Win32,
+        skip-taskbar hint on GTK), `SizeGripStyle`, `TransparencyKey` (`LWA_COLORKEY`),
+        `FormScreenCaptureMode` (`WDA_*`), `MaximizedBounds`, the DWM chrome members
+        `FormBorderColor`/`FormCaptionBackColor`/`FormCaptionTextColor`/`FormCornerPreference` with their
+        `…Changed` events, `KeyPreview` (the form sees every key first, native text boxes included),
+        `MainMenuStrip` (its shortcuts and mnemonics first, F10), `ActiveForm`, `Activated`/`Deactivate`,
+        `Shown` (once, after `Load` and the first paint), `DpiChanged`, `InputLanguageChanging`/`Changed`,
+        `MinimumSizeChanged`/`MaximumSizeChanged`/`MaximizedBoundsChanged` and `FormClosed` with
+        `FormClosedEventArgs.CloseReason`. Optional `IWindowPeer` members, so a backend without the
+        capability keeps the value and ignores it (`docs/backends.md`). Headless tests
+        (`FormWindowSettingsTests`), live window tests (`NativeFormChromeTests`), designer catalog and
+        round trip (`FormWindowMembersDesignTests`); the WinForms mapping lists them all as native
 - [x] `Panel` (owner) — background, `BorderStyle` (None/FixedSingle/Fixed3D), real nested
       children, `AutoScroll` (see the dedicated box below)
 - [~] `GroupBox` (native frame, or owner-drawn — §12) — themed frame + caption, caption image (icon before the text in the

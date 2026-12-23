@@ -286,6 +286,86 @@ public interface IWindowPeer : IContainerPeer {
   /// macOS. The seam behind <see cref="Form.ResizeEnd"/>.
   /// </summary>
   event EventHandler? MoveSizeEnded { add { } remove { } }
+
+  /// <summary>
+  /// Whether the caption carries the window menu and its buttons (<see cref="Form.ControlBox"/>). Win32 toggles
+  /// <c>WS_SYSMENU</c>, which takes the close, minimize, maximize and help buttons with it; GTK sets
+  /// <c>gtk_window_set_deletable</c>, and macOS drops the closable, miniaturizable and resizable caption buttons.
+  /// </summary>
+  void SetControlBox(bool visible) { }
+
+  /// <summary>
+  /// Whether the caption shows a help button (<see cref="Form.HelpButton"/>); the core only asks for it when the
+  /// minimize and maximize boxes are both off, as Windows shows it only then. Win32 sets <c>WS_EX_CONTEXTHELP</c>
+  /// and reports a click through <see cref="HelpButtonClicked"/>; a backend without the button keeps the default.
+  /// </summary>
+  void SetHelpButton(bool visible) { }
+
+  /// <summary>
+  /// Raised when the user clicks the caption's help button. Setting
+  /// <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> keeps the platform from entering its
+  /// context-help mode. The seam behind <see cref="Form.HelpButtonClicked"/>.
+  /// </summary>
+  event EventHandler<System.ComponentModel.CancelEventArgs>? HelpButtonClicked { add { } remove { } }
+
+  /// <summary>Whether the caption shows the window's icon (<see cref="Form.ShowIcon"/>). The taskbar keeps it.</summary>
+  void SetShowIcon(bool visible) { }
+
+  /// <summary>
+  /// Whether the window has an entry of its own in the taskbar (<see cref="Form.ShowInTaskbar"/>): Win32 takes an
+  /// unowned window's away through a hidden owner, GTK sets the skip-taskbar hint.
+  /// </summary>
+  void SetShowInTaskbar(bool visible) { }
+
+  /// <summary>Whether a size grip sits in the client area's lower-right corner (<see cref="Form.SizeGripStyle"/>, resolved by the core).</summary>
+  void SetSizeGrip(bool visible) { }
+
+  /// <summary>
+  /// The colour that is drawn transparent, click-through included (<see cref="Form.TransparencyKey"/>), or
+  /// <see cref="Color.Empty"/> for none. Win32 uses a layered window's colour key.
+  /// </summary>
+  void SetTransparencyKey(Color key) { }
+
+  /// <summary>What screen captures see of the window (<see cref="Form.FormScreenCaptureMode"/>).</summary>
+  void SetScreenCaptureMode(ScreenCaptureMode mode) { }
+
+  /// <summary>The bounds a maximized window takes, in screen coordinates; empty for the working area (<see cref="Form.MaximizedBounds"/>).</summary>
+  void SetMaximizedBounds(Rectangle bounds) { }
+
+  /// <summary>
+  /// The colours of the window frame and caption (<see cref="Form.FormBorderColor"/>,
+  /// <see cref="Form.FormCaptionBackColor"/>, <see cref="Form.FormCaptionTextColor"/>);
+  /// <see cref="Color.Empty"/> leaves a part to the platform. Win32 sets the DWM border, caption and text colour attributes.
+  /// </summary>
+  void SetChromeColors(Color border, Color captionBack, Color captionText) { }
+
+  /// <summary>How the frame's corners are drawn (<see cref="Form.FormCornerPreference"/>). Win32 sets <c>DWMWA_WINDOW_CORNER_PREFERENCE</c>.</summary>
+  void SetCornerPreference(FormCornerPreference preference) { }
+
+  /// <summary>Raised when the window becomes the active (foreground, key) window. The seam behind <see cref="Form.Activated"/>.</summary>
+  event EventHandler? Activated { add { } remove { } }
+
+  /// <summary>Raised when the window stops being the active window. The seam behind <see cref="Form.Deactivate"/>.</summary>
+  event EventHandler? Deactivated { add { } remove { } }
+
+  /// <summary>
+  /// Raised when the window moves to a display of another DPI, before the backend moves it to the suggested
+  /// rectangle; cancelling keeps the window where it is. The seam behind <see cref="Form.DpiChanged"/>.
+  /// </summary>
+  event EventHandler<DpiChangedEventArgs>? DpiChanged { add { } remove { } }
+
+  /// <summary>Raised when the user asks to switch the keyboard language while the window is active; cancelling refuses it.</summary>
+  event EventHandler<InputLanguageChangingEventArgs>? InputLanguageChanging { add { } remove { } }
+
+  /// <summary>Raised after the window's keyboard language changed.</summary>
+  event EventHandler<InputLanguageChangedEventArgs>? InputLanguageChanged { add { } remove { } }
+
+  /// <summary>
+  /// Runs <paramref name="action"/> once, when the window has painted for the first time after <see cref="Show"/>
+  /// (at once when it already has): Win32 paints synchronously as it shows, GTK after its first <c>draw</c>. The
+  /// default runs it at once, for a backend that cannot tell. The seam behind <see cref="Form.Shown"/>.
+  /// </summary>
+  void InvokeWhenPainted(Action action) => action();
 }
 
 /// <summary>A push-button peer — the native side of a <see cref="Button"/>.</summary>

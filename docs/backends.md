@@ -1266,6 +1266,38 @@ classic dialog has (as Windows Forms decides), or on a thread without an apartme
 | `FontDialog.FontMustExist` | `CF_FORCEFONTEXIST` | inherent (installed fonts only) | inherent |
 | `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `ScriptsOnly` | `CF_NOSCRIPTSEL`, `CF_NOSIMULATIONS`, `CF_NOVECTORFONTS`, `CF_NOVERTFONTS`, `CF_SCRIPTSONLY` | no-op (GDI font-list concepts) | no-op |
 
+## Window chrome and window notices
+
+A `Form` asks for more of its window than a size and a title. Which of these each platform can give is
+the table below. "No-op" means the property keeps its value and the window ignores it, because the
+platform has nothing to set.
+
+| Member                                 | **Win32**                                                     | **GTK 3**                                               | **Cocoa**                                              |
+| -------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------ |
+| `ControlBox`                           | drops `WS_SYSMENU` and the caption buttons                    | `gtk_window_set_deletable`; the WM keeps min/max        | removes the closable and miniaturizable style bits     |
+| `HelpButton`, `HelpButtonClicked`      | `WS_EX_CONTEXTHELP`, `SC_CONTEXTHELP`, `WM_HELP`              | no-op: no caption help button                           | no-op                                                  |
+| `Icon`, `ShowIcon`                     | `WM_SETICON`; `ShowIcon` off hides the caption icon           | window icon; `ShowIcon` no-op (no caption icon)         | no-op: an `NSWindow` has no icon                       |
+| `ShowInTaskbar`                        | hidden owner window takes the button away                     | skip-taskbar hint                                       | excluded from the Window menu                          |
+| `SizeGripStyle`                        | `SBS_SIZEGRIP` scroll bar in the corner                       | no-op: GTK 3 removed resize grips                       | no-op                                                  |
+| `TransparencyKey`                      | layered window with `LWA_COLORKEY`                            | no-op: no colour key; input shapes need a mask          | no-op                                                  |
+| `FormScreenCaptureMode`                | `HideContent`: `WDA_MONITOR`; `HideWindow`: `WDA_EXCLUDEFROMCAPTURE`, `WDA_MONITOR` before Windows 10 2004 | no-op | `sharingType`; `HideContent` hides the whole window |
+| `MaximizedBounds`                      | `WM_GETMINMAXINFO`                                            | no-op: the WM places a maximized window                 | no-op                                                  |
+| `FormBorderColor`, `FormCaption*Color` | `DWMWA_BORDER_COLOR`, `_CAPTION_COLOR`, `_TEXT_COLOR`          | no-op: the WM draws the frame                           | no-op                                                  |
+| `FormCornerPreference`                 | `DWMWA_WINDOW_CORNER_PREFERENCE` (Windows 11)                 | no-op                                                   | no-op                                                  |
+| `Activated`, `Deactivate`              | `WM_ACTIVATE`                                                 | `notify::is-active`                                     | `windowDidBecomeKey:` / `windowDidResignKey:`          |
+| `Shown`                                | after the synchronous first paint                             | after the first `draw`                                  | right after the window is ordered front                |
+| `DpiChanged`                           | `WM_DPICHANGED`, cancellable, with the suggested rectangle    | `notify::scale-factor`, whole multiples of 96, no rectangle | `windowDidChangeBackingProperties:`, no rectangle    |
+| `InputLanguageChanging` / `Changed`    | `WM_INPUTLANGCHANGEREQUEST` (cancellable) / `WM_INPUTLANGCHANGE` | not raised: GTK reports no layout switch to a window | not raised                                             |
+
+Three of these depend on a platform version or a session type. The DWM colour and corner attributes
+need Windows 11. Earlier versions refuse the call, and the window keeps its theme. `ShowInTaskbar` on
+GTK is a hint: an X11 window manager honours it, but a Wayland compositor decides for itself and most
+ignore it. On Wayland the toolkit also cannot read a window's position, so nothing on this list can
+place a window either. An owned form never gets its own taskbar button on any platform. WinForms gives
+an owned form one when `ShowInTaskbar` is true, but forcing one on here would also give floating panes
+and dialogs buttons. The Cocoa column compiles and is tested headlessly; it has not been run on a Mac
+yet (#162).
+
 ## Dragging files out to the operating system
 
 `DoDragDrop` with a `string[]` of existing, fully qualified paths is a file list. It is dragged in

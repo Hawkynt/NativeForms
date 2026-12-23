@@ -95,6 +95,26 @@ public class MenuStrip : OwnerDrawnControl {
     return true;
   }
 
+  /// <summary>
+  /// F10 on the form whose main menu this is: focuses the bar and opens the first visible, enabled menu.
+  /// Returns whether there was one.
+  /// </summary>
+  internal bool OpenFirstMenu() {
+    if (!this.Visible || !this.Enabled)
+      return false;
+
+    for (var i = 0; i < this.Items.Count; ++i) {
+      if (this.Items[i] is not ToolStripDropDownItem { Visible: true, Enabled: true, HasDropDownItems: true })
+        continue;
+
+      this.Focus();
+      this.OpenDropDown(i);
+      return true;
+    }
+
+    return false;
+  }
+
   /// <summary>The visible, enabled top-level item whose mnemonic is <paramref name="upper"/>, or -1.</summary>
   private int MnemonicItem(char upper) {
     for (var i = 0; i < this.Items.Count; ++i) {

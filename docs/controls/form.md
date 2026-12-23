@@ -94,7 +94,17 @@ All window-management state is buffered in managed fields until the form is real
 - **TopMost** — keeps the window above all normal windows.
 - **Owner** — an owned form stays above its owner and minimizes with it, like a tool window; it is not clipped to the owner. Win32 sets the owner window (`GWLP_HWNDPARENT`), GTK makes it transient for the owner. A form cannot own itself, and ownership cannot form a cycle (`ArgumentException`).
 - **Opacity** — clamped to 0…1. Win32 uses a layered window; GTK uses `gtk_widget_set_opacity`, which **needs a compositing window manager** to show through on Linux.
-- **SetIcon(width, height, argb)** — replaces the caption/taskbar icon from raw 32-bit ARGB pixels (row-major, length = width × height), the same decoder-free pipeline as `ImageList` and `NotifyIcon`. Throws when the pixel count does not match.
+- **Icon / SetIcon(width, height, argb)** — the caption/taskbar icon. `Icon` takes any `IImage` (an animated one shows its first frame); `SetIcon` builds one from raw 32-bit ARGB pixels (row-major, length = width × height), the same decoder-free pipeline as `ImageList` and `NotifyIcon`, and throws when the pixel count does not match. `ShowIcon = false` hides the caption icon on Win32 and keeps the taskbar one; other platforms draw no caption icon.
+- **ControlBox** — `false` leaves no system menu and no close, minimize or maximize button (Win32 drops `WS_SYSMENU`, GTK makes the window non-deletable, Cocoa removes the closable style).
+- **HelpButton** — a `?` caption button, shown only when `MinimizeBox` and `MaximizeBox` are both off, as in WinForms (Win32 only). Clicking it raises `HelpButtonClicked`; leaving `Cancel` false enters context-help mode, and the next click on a control raises that control's `HelpRequested`.
+- **ShowInTaskbar** — `false` keeps the window off the taskbar (Win32 through a hidden owner, GTK through the skip-taskbar hint). An owned form has no taskbar button of its own either way.
+- **SizeGripStyle** — `Show` puts a size grip in the bottom-right corner of a sizable form, `Auto` (the default) only while it is shown modally (Win32 only; GTK 3 has no grips).
+- **TransparencyKey** — pixels of exactly this colour become transparent and click-through (Win32 layered window). `Color.Empty` turns it off.
+- **FormScreenCaptureMode** — `HideContent` blacks the window out of screenshots and recordings, `HideWindow` leaves it out entirely (Win32; Cocoa hides it for both).
+- **MaximizedBounds** — where and how large the window becomes when maximized (Win32). Not shown in the designer, as in WinForms.
+- **FormBorderColor / FormCaptionBackColor / FormCaptionTextColor / FormCornerPreference** — the Windows 11 frame colours and corner rounding through the DWM. `Color.Empty` and `Default` leave the system's choice. Each raises its `…Changed` event.
+- **KeyPreview** — the form sees every key first. A focused control's `KeyDown`, `KeyPress` and `KeyUp` reach the form's events before the control's own, and a form handler that sets `Handled` keeps the key from the control, native text boxes included.
+- **MainMenuStrip** — the form's menu bar. Its shortcuts and Alt mnemonics are tried before those of any other strip on the form, and F10 opens its first menu. Without one, F10 opens the first `MenuStrip` found on the form.
 
 User moves and resizes flow back from the peer into `Bounds` without echoing a `SetBounds` at the window; a size change (programmatic or native) raises `Resize` then `SizeChanged`, and a move raises `Move` then `LocationChanged`. When the user grabs the frame, `ResizeBegin` is raised; `ResizeEnd` follows when the window is released. Programmatic moves raise neither of these two. That is how an application follows a window being dragged. Win32 reports the gesture (`WM_ENTERSIZEMOVE`/`WM_EXITSIZEMOVE`). GTK's window manager does not announce it, so the GTK backend infers it: the gesture begins with the first move or resize reported while the primary pointer button is held, and ends when a poll finds the button released. A change the application requested itself (`Location`, `Bounds`) within the 250 ms before it is reported does not count as the user's. This works on X11. A Wayland compositor reports no window position, so a move there raises neither event, and `Move`/`LocationChanged` are not raised for it either. On macOS the window delegate's `windowWillMove:` starts a move and `windowWillStartLiveResize:` a resize, each only with the primary button held (a programmatic `zoom:` also runs a live resize). A resize ends at `windowDidEndLiveResize:`. A move ends at the next left mouse-up, or when the event loop finds the button released, because the window server runs the caption drag and the release may never arrive as an event. `windowDidMove:`/`windowDidResize:` raise `Move`/`LocationChanged` and `Resize`/`SizeChanged` for the user's changes, and the frame is read back before `ResizeEnd`. The decision logic is tested headlessly. The AppKit wiring compiles but has not been run on a Mac (#162).
 
@@ -102,7 +112,9 @@ User moves and resizes flow back from the peer into `Bounds` without echoing a `
 
 **`Load`** is raised after the form is realized and before it is first shown — the traditional home for initialization that needs live peers (measuring, focusing). Because the form unrealizes between shows, `Load` fires on *every* show: once per `Application.Run`, `Show()` or `ShowDialog()`.
 
-**`FormClosing`** runs before the form closes — by the native close button, `Close()`, or a modal verdict — carrying a `FormClosingEventArgs` with the `CloseReason` (`UserClosing` for a platform-initiated close such as the close box or Alt+F4, `ProgrammaticClosing` while a `Close()` call — including the modal teardown a `DialogResult` verdict triggers — is on the stack). Set `e.Cancel = true` to veto and keep the window open. **`FormClosed`** follows a committed close.
+**`FormClosing`** runs before the form closes — by the native close button, `Close()`, or a modal verdict — carrying a `FormClosingEventArgs` with the `CloseReason` (`UserClosing` for a platform-initiated close such as the close box or Alt+F4, `ProgrammaticClosing` while a `Close()` call — including the modal teardown a `DialogResult` verdict triggers — is on the stack). Set `e.Cancel = true` to veto and keep the window open. **`FormClosed`** follows a committed close, with a `FormClosedEventArgs` carrying the same `CloseReason` the committed `FormClosing` saw.
+
+**`Shown`** is raised once in the form's lifetime, after `Load` and after the window has painted for the first time, so a handler that starts work sees the form on screen. A form closed before its first paint never raises it. **`Activated`** and **`Deactivate`** follow the window becoming and ceasing to be the active one; `Form.ActiveForm` is the active form of this application, or `null`.
 
 `Close()` closes the form as the native close button would, running the `FormClosing` veto with `CloseReason.ProgrammaticClosing` first — it ends a modal loop, and ends `Application.Run` when it is the main window. A no-op before realization.
 
@@ -128,7 +140,7 @@ if (dialog.ShowDialog(owner) == DialogResult.OK)
 
 The verdict chain is the WinForms one: a clicked `Button` whose `DialogResult` is not `None` walks to its owning form, sets `Form.DialogResult`, and that setter closes a modally shown form. A form closed without a verdict (close box, Alt+F4) reports `DialogResult.Cancel`.
 
-**Enter/Escape.** The form runs a dialog-key chain — menu shortcuts, Alt+mnemonics, Tab/Shift+Tab, Enter → `AcceptButton`, Escape → `CancelButton` — fed by focused owner-drawn controls; a control that consumes those keys itself (an open drop-down, a grid edit) claims them via `IsInputKey` first. Focused *native* text widgets consume their keys inside the widget, where no key preview exists yet — a documented platform limit.
+**Enter/Escape.** The form runs a dialog-key chain — menu shortcuts, Alt+mnemonics, Tab/Shift+Tab, Enter → `AcceptButton`, Escape → `CancelButton` — fed by focused owner-drawn controls; a control that consumes those keys itself (an open drop-down, a grid edit) claims them via `IsInputKey` first. Focused *native* text widgets consume their keys inside the widget; set `KeyPreview` to see them on the form first.
 
 ## API
 
@@ -148,6 +160,20 @@ Properties:
 | `ClientSize` | `Size` | — | The client area, which is also what `Size` means here: on every platform the form's size is the area its children are laid out into. Win32 grows the native window by the caption and borders measured at the window's own DPI; GTK sizes the content and leaves the frame to the window manager. `Location` is the outer top-left |
 | `DialogResult` | `DialogResult` | `None` | The verdict `ShowDialog` reports; setting a non-`None` value on a modally shown form closes it |
 | `FormBorderStyle` | `FormBorderStyle` | `Sizable` | The frame the native window wears; live-toggled after realization |
+| `ControlBox` | `bool` | `true` | System menu and caption buttons |
+| `HelpButton` | `bool` | `false` | `?` caption button, shown when both `MinimizeBox` and `MaximizeBox` are off (Win32) |
+| `Icon` | `IImage?` | `null` | Caption and taskbar icon |
+| `ShowIcon` | `bool` | `true` | Shows the caption icon (Win32) |
+| `ShowInTaskbar` | `bool` | `true` | Gives an unowned form a taskbar button |
+| `SizeGripStyle` | `SizeGripStyle` | `Auto` | Size grip in the corner: `Auto` while modal, `Show`, `Hide` (Win32) |
+| `TransparencyKey` | `Color` | `Empty` | Colour that becomes transparent (Win32) |
+| `FormScreenCaptureMode` | `ScreenCaptureMode` | `Allow` | Keeps the window out of screen captures |
+| `MaximizedBounds` | `Rectangle` | `Empty` | Bounds of the maximized window (Win32) |
+| `FormBorderColor` / `FormCaptionBackColor` / `FormCaptionTextColor` | `Color` | `Empty` | Windows 11 frame colours; `Empty` keeps the system's |
+| `FormCornerPreference` | `FormCornerPreference` | `Default` | Windows 11 corner rounding |
+| `KeyPreview` | `bool` | `false` | The form gets every key before the focused control |
+| `MainMenuStrip` | `MenuStrip?` | `null` | The menu bar whose shortcuts win and which F10 opens |
+| `static ActiveForm` | `Form?` | `null` | The active form of the application (read-only) |
 | `MinimizeBox` / `MaximizeBox` | `bool` | `true` | Caption buttons; advisory on GTK (the window manager owns the caption) |
 | `MinimumSize` / `MaximumSize` | `Size` | `Size.Empty` | Resize limits; a zero component leaves that axis unconstrained; assigning clamps the current size |
 | `Owner` | `Form?` | `null` | The form this one stays above; can change while shown. Throws `ArgumentException` on self-ownership or a cycle |
@@ -161,7 +187,14 @@ Events:
 
 | Event | Description |
 |---|---|
-| `FormClosed` | Raised after the window closed |
+| `FormClosed` | Raised after the window closed, with the `CloseReason` |
+| `Shown` | Raised once, after `Load` and the first paint |
+| `Activated` / `Deactivate` | Raised when the window becomes or stops being the active window |
+| `HelpButtonClicked` | Raised by the `?` caption button; `Cancel` skips context-help mode |
+| `DpiChanged` | Raised when the window moves to a display of another scale; on Win32 `Cancel` keeps the window where it is instead of taking the suggested rectangle |
+| `InputLanguageChanging` / `InputLanguageChanged` | Raised around a keyboard layout switch; cancelling refuses it (Win32) |
+| `MinimumSizeChanged` / `MaximumSizeChanged` / `MaximizedBoundsChanged` | Raised when that property changes |
+| `FormBorderColorChanged` / `FormCaptionBackColorChanged` / `FormCaptionTextColorChanged` / `FormCornerPreferenceChanged` | Raised when that property changes |
 | `FormClosing` | Raised before the form closes, with `CloseReason`; settable `Cancel` vetoes |
 | `Load` | Raised after realization, before first show — on *every* show, since the form unrealizes between them |
 | `Resize` / `SizeChanged` | Inherited from `Control`; on a form also raised on minimize/maximize/restore |
@@ -174,7 +207,7 @@ Methods:
 |---|---|
 | `Close()` | Closes the form as the native close button would, running the `FormClosing` veto first; no-op before realization |
 | `PerformAutoScale()` | Scales the form and its controls by `AutoScaleFactor` now and adopts the current dimensions. Runs by itself before the form is first realized; call it after adding a designed control tree at run time |
-| `OnLoad` / `OnFormClosing` / `OnFormClosed` / `OnResize` / `OnSizeChanged` | `protected virtual` raisers for subclasses |
+| `OnLoad` / `OnShown` / `OnActivated` / `OnDeactivate` / `OnFormClosing` / `OnFormClosed` / `OnResize` / `OnSizeChanged` | `protected virtual` raisers for subclasses, one per event above |
 | `SetIcon(int, int, ReadOnlySpan<int>)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels |
 | `Show()` | Shows the form modelessly and returns immediately. Throws without a running message loop |
 | `static FromWindowPeer(IWindowPeer?)` | The open form whose window is the given peer, or `null`. For a backend that receives an owner peer (a message box) and needs the form, without reflection |
@@ -184,7 +217,8 @@ Methods:
 
 - **`StartPosition` defaults to `Manual`**, not `WindowsDefaultLocation` (see window management above).
 - **`Size` is the client size, and equals `ClientSize`.** WinForms counts the frame in `Size`; here the frame is the platform's (a GTK window manager's decorations are not measurable before the window maps), so the form is sized by what it holds. A port that set `Size` to fit its content gets that content back unclipped; one that compensated for the frame by hand gets a window a frame larger.
-- **No `KeyPreview`.** The form-level dialog-key chain covers shortcuts, mnemonics, Tab, Enter and Escape from owner-drawn surfaces, but there is no general first-look at every keystroke; native widgets consume their keys internally.
+- **An owned form never has a taskbar button**, whatever `ShowInTaskbar` says. WinForms gives it one; here that would also give every floating pane and dialog a button.
+- **Chrome members a platform lacks are kept and ignored.** `HelpButton`, `SizeGripStyle`, `TransparencyKey`, `MaximizedBounds` and the frame colours act on Win32 only; [backends.md](../backends.md#window-chrome-and-window-notices) lists each platform's support.
 - **`Load` fires on every show**, because the form unrealizes between shows (WinForms fires it once per handle creation — effectively the same rule, but handles die more often here).
 - **`AutoScaleMode` defaults to `None`**, as on a WinForms form created in code. A WinForms designer
   writes `Font` with its own `AutoScaleDimensions`, and that works the same here. There is no
