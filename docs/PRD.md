@@ -884,6 +884,9 @@ strategy (may differ per platform; note exceptions inline).
         `ScrollChange`, `ShowToday` (clickable today row, on by default), `ShowTodayCircle`, `ShowWeekNumbers`
         (ISO for Monday-first weeks), `TitleBackColor`/`TitleForeColor`/`TrailingForeColor` in a lazily created
         appearance object; allocation-free repaint with all of them on (`MonthCalendarWinFormsMembersTests`)
+  - [x] Own `BackColor`/`ForeColor` (#529): `BackColor` fills the body (unset: the theme's field background),
+        `ForeColor` draws the days and the today row; the title and trailing colours win where set;
+        allocation-free repaint (`MonthCalendarWinFormsMembersTests`, `PaintAllocationTests`)
 - [x] `CalendarView` (owner) — Outlook-style appointment scheduler, distinct from the `MonthCalendar`
       picker: `Day`/`WorkWeek`/`Week`/`Month` (`CalendarViewMode`) with a time grid (configurable
       `TimeScale`, shaded `WorkDayStart`/`WorkDayEnd`, "now" line) or a month day grid with chips +
