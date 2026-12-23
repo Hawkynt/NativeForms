@@ -5,7 +5,7 @@ using Hawkynt.NativeForms.Design;
 
 namespace Hawkynt.NativeForms.Designer;
 
-internal sealed record ImportRequest(string Input, string? OutputDirectory = null, bool InPlace = false, string? ReportPath = null, bool Build = true);
+internal sealed record ImportRequest(string Input, string? OutputDirectory = null, bool InPlace = false, string? ReportPath = null, bool Build = true, string? PackageVersion = null);
 
 internal sealed record MigrationResult(ProjectImportResult Project, string ReportPath, bool? Built);
 
@@ -52,6 +52,7 @@ internal static partial class ProjectMigration {
     progress?.Report("Converting " + Path.GetFileName(input));
     var project = await ProjectImporter.ImportAsync(input, new() {
       OutputDirectory = request.OutputDirectory, InPlace = request.InPlace, Progress = progress, ReservedReportPath = requested,
+      PackageVersion = request.PackageVersion,
     }, token).ConfigureAwait(false);
     var folder = Path.GetDirectoryName(project.EntryPoint)!;
     if (project.AlreadyImported)

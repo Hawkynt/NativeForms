@@ -16,6 +16,10 @@ public sealed record ProjectImportOptions {
 
   /// <summary>Receives the names of the files being processed.</summary>
   public IProgress<string>? Progress { get; init; }
+
+  /// <summary>One version for every <c>Hawkynt.NativeForms</c> package the converted projects reference, such as
+  /// <c>0.0.0-local</c> for packages packed from a NativeForms checkout. Defaults to the latest released set.</summary>
+  public string? PackageVersion { get; init; }
 }
 
 /// <summary>The project or solution to build, its projects and forms, and the changes made.</summary>
@@ -91,7 +95,7 @@ public static class ProjectImporter {
       foreach (var project in projects) {
         cancellationToken.ThrowIfCancellationRequested();
         options.Progress?.Report(project);
-        var conversion = new ProjectConversion(stage, project, report);
+        var conversion = new ProjectConversion(stage, project, report, options.PackageVersion);
         conversion.Convert(forms, cancellationToken);
       }
 

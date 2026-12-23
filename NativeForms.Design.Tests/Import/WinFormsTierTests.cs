@@ -197,6 +197,29 @@ internal sealed class WinFormsTierTests : ImportFixture {
     Assert.That(packages, Does.Contain("Hawkynt.NativeForms"));
   }
 
+  [TestCase(null)]
+  [TestCase("0.0.0-corpus")]
+  public async Task Given_APackageVersion_Then_EveryNativeFormsPackageUsesIt_AndOtherPackagesKeepTheirOwn(string? version) {
+    this.Write("Store.csproj", WinFormsProject.Replace("</PropertyGroup>", "<OutputType>WinExe</OutputType></PropertyGroup>", StringComparison.Ordinal));
+    this.Write("packages.config", """<packages><package id="Newtonsoft.Json" version="13.0.3" /></packages>""");
+    this.Write("Shop.Designer.cs", Designer);
+    this.Write("Shop.cs", Code);
+
+    await this.Import(packageVersion: version);
+    var packages = this.Packages();
+
+    Assert.That(packages.Keys, Is.EquivalentTo(new[] {
+      "Newtonsoft.Json", "Hawkynt.NativeForms", "Hawkynt.NativeForms.Backends.Windows", "Hawkynt.NativeForms.Backends.Gtk",
+      "Hawkynt.NativeForms.Backends.MacOS", WinFormsMapping.CompatPackage,
+    }));
+    Assert.That(packages["Newtonsoft.Json"], Is.EqualTo("13.0.3"));
+    foreach (var (name, actual) in packages.Where(p => p.Key.StartsWith("Hawkynt.NativeForms", StringComparison.Ordinal)))
+      if (version is null)
+        Assert.That(actual, Does.Match(@"^\d+\.\d+\.\d+(\.\d+)?$"), name);
+      else
+        Assert.That(actual, Is.EqualTo(version), name);
+  }
+
   [Test]
   public void Given_date_controls_with_their_Windows_Forms_members_Then_every_member_converts_and_runs() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {

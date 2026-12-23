@@ -14,9 +14,11 @@ internal sealed partial class ProjectConversion {
   private readonly XElement _xml;
   private readonly XElement _properties = new("PropertyGroup");
   private readonly XElement _items = new("ItemGroup");
+  private readonly string? _packageVersion;
   private bool _usesCompat;
 
-  internal ProjectConversion(string root, string project, MigrationReport report) {
+  internal ProjectConversion(string root, string project, MigrationReport report, string? packageVersion = null) {
+    _packageVersion = packageVersion;
     _root = root;
     _project = project;
     _report = report;
@@ -95,15 +97,15 @@ internal sealed partial class ProjectConversion {
     }
     if (usesToolkit) {
       // The four packages are released independently. Pin a matching, published set.
-      this.AddPackage("Hawkynt.NativeForms", "1.0.0.336");
+      this.AddPackage("Hawkynt.NativeForms", this.Toolkit("1.0.0.336"));
       if (executable) {
-        this.AddPackage("Hawkynt.NativeForms.Backends.Windows", "1.0.0.90");
-        this.AddPackage("Hawkynt.NativeForms.Backends.Gtk", "1.0.0.102");
-        this.AddPackage("Hawkynt.NativeForms.Backends.MacOS", "1.0.0.111");
+        this.AddPackage("Hawkynt.NativeForms.Backends.Windows", this.Toolkit("1.0.0.90"));
+        this.AddPackage("Hawkynt.NativeForms.Backends.Gtk", this.Toolkit("1.0.0.102"));
+        this.AddPackage("Hawkynt.NativeForms.Backends.MacOS", this.Toolkit("1.0.0.111"));
       }
       // Only a project whose converted code uses a compatibility member needs the package.
       if (_usesCompat)
-        this.AddPackage(WinFormsMapping.CompatPackage, "1.0.0");
+        this.AddPackage(WinFormsMapping.CompatPackage, this.Toolkit("1.0.0"));
     }
 
     _xml.Elements().Where(e => e.Name.LocalName is "PropertyGroup" or "ItemGroup" && !e.HasElements && !e.Nodes().Any()).Remove();
@@ -186,6 +188,9 @@ internal sealed partial class ProjectConversion {
     foreach (var reference in _xml.Descendants("ProjectReference"))
       this.Change(reference, Include(reference), "Project reference kept.", MigrationOutcome.Mapped);
   }
+
+  /// <summary>The requested version of a NativeForms package, else its released one.</summary>
+  private string Toolkit(string released) => _packageVersion ?? released;
 
   private void AddPackage(string name, string version, bool development = false) {
     if (_xml.Descendants("PackageReference").Concat(_items.Elements("PackageReference")).Any(e => Include(e).Equals(name, StringComparison.OrdinalIgnoreCase)))
