@@ -300,6 +300,60 @@ public static class Strings {
     }
   } = "{0}\nThis file is read-only.\nChoose another file.";
 
+  /// <summary>The text a <see cref="PrintPreviewControl"/> shows while its document has no pages or there is none.</summary>
+  public static string PrintPreviewEmpty {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Document does not contain any pages.";
+
+  /// <summary>The caption of a <see cref="PrintPreviewDialog"/>.</summary>
+  public static string PrintPreviewTitle {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Print preview";
+
+  /// <summary>The print button of a <see cref="PrintPreviewDialog"/>.</summary>
+  public static string PrintPreviewPrint {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Print";
+
+  /// <summary>The close button of a <see cref="PrintPreviewDialog"/>.</summary>
+  public static string PrintPreviewClose {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Close";
+
+  /// <summary>The label before the page number of a <see cref="PrintPreviewDialog"/>.</summary>
+  public static string PrintPreviewPage {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Page";
+
+  /// <summary>The zoom entry of a <see cref="PrintPreviewDialog"/> that fits the pages into the window.</summary>
+  public static string PrintPreviewZoomAuto {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Auto";
+
   /// <summary>Restores every provider to its built-in default.</summary>
   public static void Reset() {
     SearchPlaceholder = "Search";
@@ -331,5 +385,11 @@ public static class Strings {
     FileDialogCreatePrompt = "{0} does not exist.\nDo you want to create it?";
     FileDialogNoWriteAccess = "{0}\nYou do not have permission to write this file.";
     FileDialogReadOnly = "{0}\nThis file is read-only.\nChoose another file.";
+    PrintPreviewEmpty = "Document does not contain any pages.";
+    PrintPreviewTitle = "Print preview";
+    PrintPreviewPrint = "Print";
+    PrintPreviewClose = "Close";
+    PrintPreviewPage = "Page";
+    PrintPreviewZoomAuto = "Auto";
   }
 }
