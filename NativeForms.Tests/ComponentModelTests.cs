@@ -18,6 +18,7 @@ internal sealed class ComponentModelTests {
       Assert.That(new ToolTip(), Is.InstanceOf<Component>());
       Assert.That(new NotifyIcon(), Is.InstanceOf<Component>());
       Assert.That(new ContextMenuStrip(), Is.InstanceOf<Component>());
+      Assert.That(new ImageList(), Is.InstanceOf<Component>());
     });
   }
 

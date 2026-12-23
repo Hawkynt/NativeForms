@@ -1169,9 +1169,13 @@ strategy (may differ per platform; note exceptions inline).
         (`PictureBoxLoadingTests`, `PaintAllocationTests`, `DesignPictureBoxMembersTests`)
 - [x] `ImageList` (icon storage shared by list/tree/combo/tab/toolbar) — pre-realization ARGB
       storage, lazy per-backend materialization with per-index caching (`ImageList.GetImage`),
-      fixed `ImageSize`, dispose drops native bitmaps but keeps pixels, badge overlays
+      one `ImageSize` for all entries, dispose drops native bitmaps but keeps pixels, badge overlays
       (`AddBadged`, §7.9); wired into ListBox/ListView/TreeView/TreeListView/ComboBox/TabControl
       via `ImageIndex`-style members (`ImageKey` string lookup not offered — indices only)
+  - [x] Windows Forms construction (#567): `ImageList` is a `Component`; `ImageList()` makes the 16 × 16
+        default and `ImageList(IContainer)` hands the list to the container that disposes it (the
+        designer's `new ImageList(this.components)`); `ImageSize` is settable, sizing later images and
+        resampling stored ones when changed after (`ImageListTests`, `ComponentModelTests`)
   - [x] `TransparentColor` and `ColorDepth` (#463): an opaque pixel of the transparent colour realizes
         transparent, and depths below 32 bits reduce an entry when it is realized (alpha as a mask, 5 bits
         per channel, the six-level cube, the 16 standard colours); the stored pixels stay as added, so

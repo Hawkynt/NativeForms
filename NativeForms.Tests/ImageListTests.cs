@@ -32,6 +32,75 @@ internal sealed class ImageListTests {
   }
 
   [Test]
+  public void Parameterless_constructor_makes_the_Windows_Forms_default_of_16_by_16() {
+    using var list = new ImageList();
+    Assert.That((list.ImageSize, ImageList.DefaultImageSize), Is.EqualTo((new Size(16, 16), new Size(16, 16))));
+  }
+
+  [Test]
+  public void Container_constructor_makes_16_by_16_and_hands_the_list_to_the_container() {
+    var container = new ComponentModel.Container();
+    var list = new ImageList(container);
+    list.Add(Pixels(256));
+    var image = list.GetImage(0, new HeadlessBackend());
+    var disposed = 0;
+    list.Disposed += (_, _) => ++disposed;
+
+    Assert.Multiple(() => {
+      Assert.That(list.ImageSize, Is.EqualTo(new Size(16, 16)));
+      Assert.That(list.Container, Is.SameAs(container));
+      Assert.That(container.Components, Is.EqualTo(new ComponentModel.Component[] { list }));
+    });
+
+    container.Dispose();
+    Assert.Multiple(() => {
+      Assert.That(disposed, Is.EqualTo(1), "the form's components dispose the list with themselves");
+      Assert.That(((HeadlessImage)image).IsDisposed, Is.True, "and with it the realized bitmaps");
+      Assert.That(list.Count, Is.EqualTo(1), "the pixels stay");
+    });
+    Assert.Throws<ArgumentNullException>(() => _ = new ImageList((ComponentModel.IContainer)null!));
+  }
+
+  [Test]
+  public void ImageSize_set_before_adding_sizes_every_later_image() {
+    using var list = new ImageList { ImageSize = new Size(32, 24) };
+    Assert.That(list.Add(Pixels(32 * 24)), Is.Zero);
+    Assert.Throws<ArgumentException>(() => list.Add(Pixels(256)), "the old size no longer fits");
+  }
+
+  [Test]
+  public void ImageSize_changed_after_adding_resamples_the_entries_and_drops_what_was_realized() {
+    var backend = new HeadlessBackend();
+    using var list = new ImageList(new Size(2, 1));
+    list.Add("pair", [1, 2]);
+    var before = list.GetImage(0, backend);
+    var repaints = 0;
+    list.FrameChanged += (_, _) => ++repaints;
+
+    list.ImageSize = new Size(4, 2);
+    var after = list.GetImage(0, backend);
+
+    Assert.Multiple(() => {
+      Assert.That(list.GetPixels(0), Is.EqualTo(new[] { 1, 1, 2, 2, 1, 1, 2, 2 }), "nearest neighbour, like an added image of another size");
+      Assert.That(((HeadlessImage)before).IsDisposed, Is.True);
+      Assert.That((after.Width, after.Height), Is.EqualTo((4, 2)));
+      Assert.That(list.IndexOfKey("pair"), Is.Zero, "keys stay");
+      Assert.That(repaints, Is.EqualTo(1), "controls drawing from the list repaint");
+    });
+
+    list.ImageSize = new Size(4, 2);
+    Assert.That(repaints, Is.EqualTo(1), "the same size changes nothing");
+  }
+
+  [Test]
+  public void ImageSize_rejects_empty_sizes() {
+    using var list = new ImageList();
+    Assert.Throws<ArgumentOutOfRangeException>(() => list.ImageSize = new Size(0, 16));
+    Assert.Throws<ArgumentOutOfRangeException>(() => list.ImageSize = new Size(16, -1));
+    Assert.That(list.ImageSize, Is.EqualTo(new Size(16, 16)));
+  }
+
+  [Test]
   public void Constructor_rejects_empty_sizes() {
     Assert.Throws<ArgumentOutOfRangeException>(() => _ = new ImageList(0));
     Assert.Throws<ArgumentOutOfRangeException>(() => _ = new ImageList(new Size(16, -1)));
