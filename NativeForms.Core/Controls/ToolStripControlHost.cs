@@ -24,7 +24,8 @@ public class ToolStripControlHost : ToolStripItem {
   /// <summary>The hosted control.</summary>
   public Control Control { get; }
 
-  /// <summary>The pixel width the toolbar reserves for the item, its inner padding included.</summary>
+  /// <summary>The pixel width the toolbar reserves for the item, its inner padding included. On a
+  /// <see cref="StatusStrip"/>, 0 gives the item the hosted control's own width plus that padding.</summary>
   public int HostWidth {
     get => field;
     set {

@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms;
 /// embedded <see cref="ToolStripProgressBarItem"/> gauges, hosted controls
 /// (<see cref="ToolStripControlHost"/>, e.g. a zoom slider) and an optional size grip in the
 /// bottom-right corner. Fixed panels take their measured width (a hosted control its
-/// <see cref="ToolStripControlHost.HostWidth"/>); panels marked
+/// <see cref="ToolStripControlHost.HostWidth"/>, or its own width when that is 0); panels marked
 /// <see cref="ToolStripStatusLabel.Spring"/> share whatever width is left over.
 /// </summary>
 [DesignerCategory("Menus and navigation")]
@@ -32,6 +32,7 @@ public class StatusStrip : OwnerDrawnControl {
     this.Items = new();
     this.Items.Changed += (_, _) => {
       this.SyncHostedControls();
+      this.PerformLayout();
       this.Invalidate();
     };
   }
@@ -54,6 +55,7 @@ public class StatusStrip : OwnerDrawnControl {
         return;
 
       field = value;
+      this.PerformLayout(); // the grip's square is taken from the springs, so hosts behind one move
       this.Invalidate();
     }
   } = true;
@@ -86,6 +88,69 @@ public class StatusStrip : OwnerDrawnControl {
     var x = 0;
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
+      if (!item.Visible)
+        continue;
+
+      int width;
+      if (item is ToolStripStatusLabel { Spring: true }) {
+        width = springWidth + (springsSeen < springRemainder ? 1 : 0);
+        ++springsSeen;
+      } else
+        width = this.FixedWidth(item);
+
+      // A hosted control paints itself through its own peer, in the slot the layout pass gave it.
+      // Painting never moves it: a bounds write here would be a layout side effect of the paint, and
+      // on Win32 moving a child window invalidates this one — the next paint would move it again (#426).
+      if (item is not ToolStripControlHost)
+        this.PaintPanel(g, item, new(x, 0, width, height));
+
+      x += width;
+    }
+
+    if (this.SizingGrip)
+      PaintGrip(g, theme, this.Width, height);
+  }
+
+  private protected override void OnRealized(IControlPeer peer) {
+    base.OnRealized(peer);
+    this.SyncHostedControls();
+
+    // Panel widths are measured through the backend, which exists only now: the hosts move into
+    // their real slots before the form is shown rather than on its first paint.
+    this.PerformLayout();
+  }
+
+  /// <summary>A new font measures the panels anew, which moves the hosts behind them.</summary>
+  private protected override void OnAppearanceChanged() {
+    base.OnAppearanceChanged();
+    this.PerformLayout();
+  }
+
+  /// <summary>So does a new theme, whose default font the panels are measured in.</summary>
+  private protected override void OnThemeChanged() {
+    base.OnThemeChanged();
+    this.PerformLayout();
+  }
+
+  /// <summary>
+  /// Lays out any ordinary children (anchor and dock, as every container) and then puts each hosted
+  /// control into its item slot. This is the only place a hosted control is moved. The pass runs
+  /// under <see cref="Control.PerformLayout"/>'s re-entry guard, so a hosted control that answers its
+  /// new bounds by resizing itself — a composite keeping the height its text box wants — cannot start
+  /// another pass from inside this one: it keeps the size it chose, and the strip does not fight it
+  /// on every paint (#426).
+  /// </summary>
+  private protected override void OnLayout() {
+    base.OnLayout();
+    if (this.Items.Count == 0)
+      return;
+
+    this.MeasureSprings(out var springWidth, out var springRemainder, out _);
+    var springsSeen = 0;
+    var x = 0;
+    var height = this.Height;
+    for (var i = 0; i < this.Items.Count; ++i) {
+      var item = this.Items[i];
       if (!item.Visible) {
         if (item is ToolStripControlHost hidden)
           SetPlaced(hidden, false);
@@ -101,20 +166,10 @@ public class StatusStrip : OwnerDrawnControl {
         width = this.FixedWidth(item);
 
       if (item is ToolStripControlHost host)
-        PlaceHost(host, new(x, 0, width, height)); // the control paints itself through its own peer
-      else
-        this.PaintPanel(g, item, new(x, 0, width, height));
+        PlaceHost(host, new(x, 0, width, height));
 
       x += width;
     }
-
-    if (this.SizingGrip)
-      PaintGrip(g, theme, this.Width, height);
-  }
-
-  private protected override void OnRealized(IControlPeer peer) {
-    base.OnRealized(peer);
-    this.SyncHostedControls();
   }
 
   /// <summary>Parents any hosted control that is not yet a child of this bar into it.</summary>
@@ -196,7 +251,7 @@ public class StatusStrip : OwnerDrawnControl {
       return progress.Width;
 
     if (item is ToolStripControlHost host)
-      return host.HostWidth;
+      return host.HostWidth > 0 ? host.HostWidth : host.Control.Width + (2 * HostInset);
 
     var width = 2 * PanelPadding;
     if (item.HasIcon)

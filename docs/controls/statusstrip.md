@@ -63,7 +63,12 @@ A `ToolStripControlHost` puts a real control — a zoom `TrackBar`, a small `Tex
 panels, exactly as on a [`ToolStrip`](toolstrip.md). The strip adopts the control as its child,
 gives it a fixed slot of `HostWidth` pixels (inset 2 px on every side, so it spans the strip's
 height minus 4) and lays it out in item order; a `Spring` label before it pushes it to the right
-edge, just before the size grip. Hiding the item hides the control.
+edge, just before the size grip. With `HostWidth = 0` the slot is the control's own width plus the
+inset. Hiding the item hides the control.
+
+The hosts are placed by the strip's layout pass — when it is realized, resized, or an item changes —
+so they are in their slots before `Form.Load`, and painting never moves them. A composite control that
+answers its slot by resizing itself (keeping the height its text box wants) keeps the size it chose.
 
 ```csharp
 var zoom = new TrackBar { Minimum = 10, Maximum = 400, Value = 100 };

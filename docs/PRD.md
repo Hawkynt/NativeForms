@@ -844,7 +844,10 @@ strategy (may differ per platform; note exceptions inline).
           literal entries, `Text`, `HostWidth` and settings (#350)
 - [x] `StatusStrip` — `ToolStripStatusLabel` (incl. `Spring`; `&` shown as typed, `ToolStripItem.UseMnemonic`), embedded progress item (shared
       renderer), size grip, hosted controls via `ToolStripControlHost` (`HostWidth` slot, inset 2 px,
-      pushed right by springs, hidden with their item) (#105)
+      pushed right by springs, hidden with their item) (#105); hosts are placed by the layout pass, before
+      the form loads and never while painting, so a composite host that keeps its own size (a zoom
+      control with a text box) settles in one pass instead of repainting forever on Win32; `HostWidth = 0`
+      takes the control's own width (#426)
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on
