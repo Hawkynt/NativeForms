@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms;
 /// reflection-free selector delegates, so binding stays trim/AOT-safe.
 /// </summary>
 [DesignerCategory("Common controls")]
-public partial class ComboBox : OwnerDrawnControl {
+public partial class ComboBox : ListControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ComboBox;
 
@@ -54,10 +54,7 @@ public partial class ComboBox : OwnerDrawnControl {
   private string _typedText = string.Empty;
 
   /// <summary>Creates a combo box in the closed, non-editable <see cref="ComboBoxStyle.DropDownList"/> style.</summary>
-  public ComboBox() {
-    this.Items = new();
-    this.Items.ListChanged += this.OnItemsListChanged;
-  }
+  public ComboBox() => this.Items.ListChanged += this.OnItemsListChanged;
 
   /// <summary>An unset <see cref="Control.BackColor"/> resolves to the theme's field background.</summary>
   private protected override Color FallbackBackColor => this.Theme.FieldBackground;
@@ -65,17 +62,17 @@ public partial class ComboBox : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override bool UsesFieldColors => true;
 
-  /// <summary>The items offered by the drop-down. Mutating this collection repaints the control.</summary>
-  public ObservableList<object?> Items { get; }
-
   /// <summary>Produces the display text for an item. Defaults to <c>ToString()</c>.</summary>
-  public Func<object?, string> DisplaySelector {
+  public override Func<object?, string> DisplaySelector {
     get => field;
     set {
       field = value ?? (static item => item?.ToString() ?? string.Empty);
       if (_extras is { Sorted: true })
         this.SortItems(); // the order is by display text, so new text is a new order
+      else if (_native is { } peer)
+        this.PushNativeItems(peer); // the widget shows its own copy of the texts
 
+      this.PushSelectionIntoEditor();
       this.Invalidate();
     }
   } = static item => item?.ToString() ?? string.Empty;
@@ -120,10 +117,6 @@ public partial class ComboBox : OwnerDrawnControl {
       this.Invalidate();
     }
   }
-
-  /// <summary>Optional selector producing the binding value of an item, the reflection-free stand-in
-  /// for <c>ValueMember</c>; <see langword="null"/> makes the item its own value.</summary>
-  public Func<object?, object?>? ValueSelector { get; set; }
 
   /// <summary>
   /// How the field presents itself: closed and owner-painted (<see cref="ComboBoxStyle.DropDownList"/>,
@@ -201,7 +194,7 @@ public partial class ComboBox : OwnerDrawnControl {
 
   /// <summary>The selected item's index, or -1 for none. Setting it repaints and raises
   /// <see cref="SelectedIndexChanged"/> when the value actually changes.</summary>
-  public int SelectedIndex {
+  public override int SelectedIndex {
     get => _selectedIndex;
     set {
       var clamped = value < -1 || value >= this.Items.Count ? -1 : value;
@@ -223,32 +216,6 @@ public partial class ComboBox : OwnerDrawnControl {
   }
 
   /// <summary>
-  /// The selected item's binding value — <see cref="ValueSelector"/> applied to
-  /// <see cref="SelectedItem"/>, or the item itself without a selector. Assigning selects the first
-  /// item whose value <see cref="object.Equals(object?, object?)"/> the given one (none clears the
-  /// selection), closing the classic <c>ValueMember</c>/<c>SelectedValue</c> loop without reflection.
-  /// </summary>
-  public object? SelectedValue {
-    get {
-      var item = this.SelectedItem;
-      return _selectedIndex < 0 ? null : this.ValueSelector is { } selector ? selector(item) : item;
-    }
-    set {
-      var selector = this.ValueSelector;
-      for (var i = 0; i < this.Items.Count; ++i) {
-        var item = this.Items[i];
-        if (Equals(selector is null ? item : selector(item), value)) {
-          this.SelectedIndex = i;
-          return;
-        }
-      }
-
-      this.SelectedIndex = -1;
-    }
-  }
-
-
-  /// <summary>
   /// Replaces the items from a sequence and resolves <paramref name="displayMember"/> and
   /// <paramref name="valueMember"/> to accessors at compile time, so the Windows Forms shape —
   /// a data source plus member <em>names</em> — works without reflection.
@@ -258,13 +225,13 @@ public partial class ComboBox : OwnerDrawnControl {
   /// so they are ordinary property reads by the time anything runs and survive trimming and NativeAOT.
   /// A name the type does not have throws here, at the call, rather than yielding blank rows later.
   /// Passing <see langword="null"/> for a member leaves the corresponding selector alone, so this
-  /// composes with <see cref="DisplaySelector"/> and <see cref="ValueSelector"/> rather than replacing
+  /// composes with <see cref="DisplaySelector"/> and <see cref="ListControl.ValueSelector"/> rather than replacing
   /// them.
   /// </remarks>
   /// <typeparam name="T">The item type, which must carry <c>[Bindable]</c>.</typeparam>
   /// <param name="items">The items to show.</param>
   /// <param name="displayMember">The property whose value is displayed, or <see langword="null"/>.</param>
-  /// <param name="valueMember">The property behind <see cref="SelectedValue"/>, or <see langword="null"/>.</param>
+  /// <param name="valueMember">The property behind <see cref="ListControl.SelectedValue"/>, or <see langword="null"/>.</param>
   /// <exception cref="ArgumentException">A named member is not a public readable property of <typeparamref name="T"/>.</exception>
   public void SetDataSource<T>(IEnumerable<T> items, string? displayMember = null, string? valueMember = null)
       where T : IBindableMembers {
@@ -283,18 +250,6 @@ public partial class ComboBox : OwnerDrawnControl {
     this.Items.Clear();
     foreach (var item in items)
       this.Items.Add(item);
-  }
-
-  /// <summary>Replaces the items from a snapshot of any sequence (one-way binding convenience).</summary>
-  public IEnumerable? DataSource {
-    set {
-      this.Items.Clear();
-      if (value is null)
-        return;
-
-      foreach (var item in value)
-        this.Items.Add(item);
-    }
   }
 
   /// <summary>Whether the drop-down list is currently open. Settable, like its WinForms namesake.</summary>
@@ -443,7 +398,14 @@ public partial class ComboBox : OwnerDrawnControl {
   private int ButtonWidth => this.Theme.ScrollBarSize + 1;
 
   /// <summary>Raises <see cref="SelectedIndexChanged"/>.</summary>
-  protected virtual void OnSelectedIndexChanged(EventArgs e) => this.SelectedIndexChanged?.Invoke(this, e);
+  /// <remarks>Then <see cref="ListControl.SelectedValueChanged"/>, and a bound <see cref="BindingSource"/> moves along.</remarks>
+  protected virtual void OnSelectedIndexChanged(EventArgs e) {
+    this.SelectedIndexChanged?.Invoke(this, e);
+    this.OnListSelectionChanged();
+  }
+
+  /// <inheritdoc/>
+  internal override bool ItemsSorted => this.Sorted;
 
   /// <summary>Raises <see cref="DropDown"/>.</summary>
   protected virtual void OnDropDown(EventArgs e) => this.DropDown?.Invoke(this, e);
