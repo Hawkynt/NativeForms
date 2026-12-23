@@ -62,6 +62,9 @@ public sealed class AnimatedImage : IImage {
   /// <summary>The shortest per-frame delay — the finest cadence this animation needs.</summary>
   internal int ShortestDelayMilliseconds => _decoded.ShortestFrameDelayMilliseconds;
 
+  /// <summary>The raw ARGB pixels of frame <paramref name="index"/> — what a window icon is made from.</summary>
+  internal int[] FramePixels(int index) => _decoded.Frames[index].Argb;
+
   /// <summary>
   /// The frame index shown <paramref name="elapsedMilliseconds"/> after the start. Time is taken
   /// modulo one loop's duration, so the result is the same whether or not the image was on screen the

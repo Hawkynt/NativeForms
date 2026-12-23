@@ -145,6 +145,18 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_window_set_keep_above(nint window, int setting);
 
+  /// <summary>Asks the window manager to show (or hide) the window's close button.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_window_set_deletable(nint window, int setting);
+
+  /// <summary>Asks the window manager to leave the window out of the taskbar.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_window_set_skip_taskbar_hint(nint window, int setting);
+
+  /// <summary>Whether the window is the active toplevel (it has the keyboard focus of the seat).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_window_is_active(nint window);
+
   /// <summary>Sets the widget's overall opacity (0..1); on a top-level this needs a compositor.</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_widget_set_opacity(nint widget, double opacity);

@@ -209,3 +209,56 @@ public sealed class LayoutEventArgs(Control? affectedControl, string? affectedPr
   /// <summary>The name of the property that changed (<c>"Bounds"</c>, <c>"Dock"</c>, <c>"Parent"</c> …).</summary>
   public string? AffectedProperty { get; } = affectedProperty;
 }
+
+/// <summary>
+/// Describes a <see cref="Form"/> that closed, matching <c>System.Windows.Forms.FormClosedEventArgs</c>:
+/// the <see cref="CloseReason"/> is the one its <see cref="Form.FormClosing"/> was raised with.
+/// </summary>
+public sealed class FormClosedEventArgs(CloseReason closeReason) : EventArgs {
+  /// <summary>Why the form closed.</summary>
+  public CloseReason CloseReason { get; } = closeReason;
+}
+
+/// <summary>
+/// Describes a window that moved to a display of another DPI, matching
+/// <c>System.Windows.Forms.DpiChangedEventArgs</c>. Setting
+/// <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> keeps the window at its current bounds
+/// instead of moving it to <see cref="SuggestedRectangle"/>.
+/// </summary>
+public sealed class DpiChangedEventArgs(int deviceDpiOld, int deviceDpiNew, Rectangle suggestedRectangle) : System.ComponentModel.CancelEventArgs {
+  /// <summary>The DPI of the display the window was on.</summary>
+  public int DeviceDpiOld { get; } = deviceDpiOld;
+
+  /// <summary>The DPI of the display the window is on now.</summary>
+  public int DeviceDpiNew { get; } = deviceDpiNew;
+
+  /// <summary>Where the platform suggests the window goes so it keeps its physical size, in screen coordinates; empty where it suggests none.</summary>
+  public Rectangle SuggestedRectangle { get; } = suggestedRectangle;
+
+  /// <inheritdoc/>
+  public override string ToString() => $"was {this.DeviceDpiOld}, now {this.DeviceDpiNew}";
+}
+
+/// <summary>Describes a keyboard input language the user is switching to, matching <c>System.Windows.Forms.InputLanguageChangingEventArgs</c>; <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> refuses it.</summary>
+public sealed class InputLanguageChangingEventArgs(InputLanguage inputLanguage, bool sysCharSet) : System.ComponentModel.CancelEventArgs {
+  /// <summary>The language asked for.</summary>
+  public InputLanguage InputLanguage { get; } = inputLanguage ?? throw new ArgumentNullException(nameof(inputLanguage));
+
+  /// <summary>The culture of the language asked for.</summary>
+  public System.Globalization.CultureInfo Culture => this.InputLanguage.Culture;
+
+  /// <summary>Whether the language's character set is the system's.</summary>
+  public bool SysCharSet { get; } = sysCharSet;
+}
+
+/// <summary>Describes the keyboard input language the form switched to, matching <c>System.Windows.Forms.InputLanguageChangedEventArgs</c>.</summary>
+public sealed class InputLanguageChangedEventArgs(InputLanguage inputLanguage, byte charSet) : EventArgs {
+  /// <summary>The new language.</summary>
+  public InputLanguage InputLanguage { get; } = inputLanguage ?? throw new ArgumentNullException(nameof(inputLanguage));
+
+  /// <summary>The culture of the new language.</summary>
+  public System.Globalization.CultureInfo Culture => this.InputLanguage.Culture;
+
+  /// <summary>The character set of the new language (a Win32 <c>charset</c> value; 1, <c>DEFAULT_CHARSET</c>, where the platform reports none).</summary>
+  public byte CharSet { get; } = charSet;
+}

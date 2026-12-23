@@ -1771,9 +1771,16 @@ public abstract partial class Control {
   /// <summary>The control's own handling of a typed character, after an unhandled <see cref="KeyPress"/>.</summary>
   protected virtual void OnKeyPress(KeyPressEventArgs e) { }
 
-  /// <summary>Delivers a key that went down: <see cref="KeyDown"/> first, then — unless a handler
-  /// claimed it — <see cref="OnKeyDown"/>.</summary>
+  /// <summary>Delivers a key that went down: to the form first when it previews keys
+  /// (<see cref="Form.KeyPreview"/>), then <see cref="KeyDown"/>, then — unless a handler claimed it —
+  /// <see cref="OnKeyDown"/>.</summary>
   private protected void DispatchKeyDown(KeyEventArgs e) {
+    if (Form.PreviewFormOf(this) is { } form) {
+      form.DispatchKeyDown(e);
+      if (e.Handled)
+        return;
+    }
+
     _pointer?.KeyDown?.Invoke(this, e);
     if (!e.Handled)
       this.OnKeyDown(e);
@@ -1781,6 +1788,12 @@ public abstract partial class Control {
 
   /// <summary>Delivers a key release: <see cref="KeyUp"/>, then <see cref="OnKeyUp"/> if unhandled.</summary>
   private protected void DispatchKeyUp(KeyEventArgs e) {
+    if (Form.PreviewFormOf(this) is { } form) {
+      form.DispatchKeyUp(e);
+      if (e.Handled)
+        return;
+    }
+
     _pointer?.KeyUp?.Invoke(this, e);
     if (!e.Handled)
       this.OnKeyUp(e);
@@ -1788,6 +1801,12 @@ public abstract partial class Control {
 
   /// <summary>Delivers a typed character: <see cref="KeyPress"/>, then <see cref="OnKeyPress"/> if unhandled.</summary>
   private protected void DispatchKeyPress(KeyPressEventArgs e) {
+    if (Form.PreviewFormOf(this) is { } form) {
+      form.DispatchKeyPress(e);
+      if (e.Handled)
+        return;
+    }
+
     _pointer?.KeyPress?.Invoke(this, e);
     if (!e.Handled)
       this.OnKeyPress(e);

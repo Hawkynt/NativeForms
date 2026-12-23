@@ -875,6 +875,125 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
   }
 
   public void RaiseClosed() => this.Closed?.Invoke(this, EventArgs.Empty);
+
+  // The caption, taskbar and chrome settings (#455), recorded as the core pushes them.
+  public bool ControlBox { get; private set; } = true;
+  public bool HelpButton { get; private set; }
+  public bool ShowIcon { get; private set; } = true;
+  public bool ShowInTaskbar { get; private set; } = true;
+  public bool SizeGrip { get; private set; }
+  public Color TransparencyKey { get; private set; }
+  public ScreenCaptureMode ScreenCaptureMode { get; private set; }
+  public Rectangle MaximizedBounds { get; private set; }
+  public (Color Border, Color CaptionBack, Color CaptionText) ChromeColors { get; private set; }
+  public FormCornerPreference CornerPreference { get; private set; }
+
+  public void SetControlBox(bool visible) {
+    this.ControlBox = visible;
+    this.Calls.Add($"controlBox={visible}");
+  }
+
+  public void SetHelpButton(bool visible) {
+    this.HelpButton = visible;
+    this.Calls.Add($"helpButton={visible}");
+  }
+
+  public void SetShowIcon(bool visible) {
+    this.ShowIcon = visible;
+    this.Calls.Add($"showIcon={visible}");
+  }
+
+  public void SetShowInTaskbar(bool visible) {
+    this.ShowInTaskbar = visible;
+    this.Calls.Add($"showInTaskbar={visible}");
+  }
+
+  public void SetSizeGrip(bool visible) {
+    this.SizeGrip = visible;
+    this.Calls.Add($"sizeGrip={visible}");
+  }
+
+  public void SetTransparencyKey(Color key) {
+    this.TransparencyKey = key;
+    this.Calls.Add($"transparencyKey={key.Name}");
+  }
+
+  public void SetScreenCaptureMode(ScreenCaptureMode mode) {
+    this.ScreenCaptureMode = mode;
+    this.Calls.Add($"screenCapture={mode}");
+  }
+
+  public void SetMaximizedBounds(Rectangle bounds) {
+    this.MaximizedBounds = bounds;
+    this.Calls.Add($"maximizedBounds={bounds}");
+  }
+
+  public void SetChromeColors(Color border, Color captionBack, Color captionText) {
+    this.ChromeColors = (border, captionBack, captionText);
+    this.Calls.Add($"chrome={border.Name},{captionBack.Name},{captionText.Name}");
+  }
+
+  public void SetCornerPreference(FormCornerPreference preference) {
+    this.CornerPreference = preference;
+    this.Calls.Add($"corners={preference}");
+  }
+
+  public event EventHandler? Activated;
+  public event EventHandler? Deactivated;
+  public event EventHandler<System.ComponentModel.CancelEventArgs>? HelpButtonClicked;
+  public event EventHandler<DpiChangedEventArgs>? DpiChanged;
+  public event EventHandler<InputLanguageChangingEventArgs>? InputLanguageChanging;
+  public event EventHandler<InputLanguageChangedEventArgs>? InputLanguageChanged;
+
+  /// <summary>The window becomes the active window.</summary>
+  public void FireActivated() => this.Activated?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>The window stops being the active window.</summary>
+  public void FireDeactivated() => this.Deactivated?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>The user clicks the caption's help button; returns whether a handler cancelled the help mode.</summary>
+  public bool FireHelpButtonClicked() {
+    var e = new System.ComponentModel.CancelEventArgs();
+    this.HelpButtonClicked?.Invoke(this, e);
+    return e.Cancel;
+  }
+
+  /// <summary>The window moved to a display of another DPI; returns the arguments the handlers saw.</summary>
+  public DpiChangedEventArgs FireDpiChanged(int oldDpi, int newDpi, Rectangle suggested) {
+    var e = new DpiChangedEventArgs(oldDpi, newDpi, suggested);
+    this.DpiChanged?.Invoke(this, e);
+    return e;
+  }
+
+  /// <summary>The user asks for another keyboard language; returns whether a handler refused it.</summary>
+  public bool FireInputLanguageChanging(InputLanguage language) {
+    var e = new InputLanguageChangingEventArgs(language, true);
+    this.InputLanguageChanging?.Invoke(this, e);
+    return e.Cancel;
+  }
+
+  /// <summary>The keyboard language changed.</summary>
+  public void FireInputLanguageChanged(InputLanguage language) => this.InputLanguageChanged?.Invoke(this, new(language, 1));
+
+  /// <summary>When set, <see cref="InvokeWhenPainted"/> holds the action until <see cref="FirePainted"/>, as a real window does until its first frame.</summary>
+  public bool DefersPaint { get; set; }
+
+  private Action? _whenPainted;
+
+  public void InvokeWhenPainted(Action action) {
+    this.Calls.Add("whenPainted");
+    if (this.DefersPaint)
+      _whenPainted += action;
+    else
+      action();
+  }
+
+  /// <summary>The window paints its first frame.</summary>
+  public void FirePainted() {
+    var pending = _whenPainted;
+    _whenPainted = null;
+    pending?.Invoke();
+  }
 }
 
 internal sealed class HeadlessButtonPeer : HeadlessPeer, IButtonPeer {

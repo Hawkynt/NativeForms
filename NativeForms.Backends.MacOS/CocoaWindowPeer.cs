@@ -111,6 +111,8 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
     }
 
     _delegate = CocoaWindowDelegate.Attach(_window, this);
+    if (_window != 0)
+      _backingScale = CocoaRuntime.SendDouble(_window, CocoaRuntime.sel_registerName("backingScaleFactor"));
   }
 
   /// <summary>The window handle, for the parts of the backend that message it directly.</summary>
@@ -130,6 +132,21 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
   public event EventHandler<FormWindowState>? WindowStateChanged;
   public event EventHandler? MoveSizeStarted;
   public event EventHandler? MoveSizeEnded;
+  public event EventHandler? Activated;
+  public event EventHandler? Deactivated;
+  public event EventHandler<DpiChangedEventArgs>? DpiChanged;
+
+  /// <summary>Whether the caption keeps its buttons (<c>ControlBox</c>); off, the style mask loses them.</summary>
+  private bool _controlBox = true;
+
+  /// <summary>The style mask the border style asks for, before <see cref="_controlBox"/> takes the buttons away.</summary>
+  private nint _borderMask = _Titled | _Closable | _Miniaturizable | _Resizable;
+
+  /// <summary>The backing scale as last seen, so a change can report the old DPI.</summary>
+  private double _backingScale;
+
+  /// <summary>Waits for the window to be ordered front (<see cref="InvokeWhenPainted"/>).</summary>
+  private Action? _whenShown;
 
   /// <summary>The main screen's height, which is the axis every flip turns around.</summary>
   private static double ScreenHeight => CocoaNative.CGDisplayPixelsHigh(CocoaNative.CGMainDisplayID());
@@ -191,6 +208,15 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
       case CocoaWindowNotice.DidMove:
       case CocoaWindowNotice.DidResize:
         this.SyncFrame();
+        break;
+      case CocoaWindowNotice.DidBecomeKey:
+        Activated?.Invoke(this, EventArgs.Empty);
+        break;
+      case CocoaWindowNotice.DidResignKey:
+        Deactivated?.Invoke(this, EventArgs.Empty);
+        break;
+      case CocoaWindowNotice.DidChangeBackingProperties:
+        this.OnBackingScaleChanged();
         break;
     }
   }
@@ -298,10 +324,27 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
     if (_window == 0)
       return;
 
-    if (visible)
+    if (visible) {
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("makeKeyAndOrderFront:"), 0);
-    else
+      if (_whenShown is { } action) {
+        _whenShown = null;
+        action();
+      }
+    } else
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("orderOut:"), 0);
+  }
+
+  /// <summary>
+  /// AppKit draws an ordered-front window at the end of the run-loop pass, so "painted" is "ordered front": the
+  /// action runs now when the window is on screen, otherwise when it is next shown (a modal session shows it).
+  /// </summary>
+  public void InvokeWhenPainted(Action action) {
+    if (_window != 0 && !CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isVisible"))) {
+      _whenShown = action;
+      return;
+    }
+
+    action();
   }
 
   public void Show() => this.SetVisible(true);
@@ -333,18 +376,60 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
   }
 
   public void SetBorderStyle(FormBorderStyle borderStyle) {
-    _style = borderStyle switch {
+    _borderMask = borderStyle switch {
       FormBorderStyle.None => _Borderless,
       FormBorderStyle.FixedSingle or FormBorderStyle.FixedDialog or FormBorderStyle.FixedToolWindow
           => _Titled | _Closable,
       _ => _Titled | _Closable | _Miniaturizable | _Resizable,
     };
 
+    this.ApplyStyleMask();
+  }
+
+  /// <summary>Writes the style mask: the border style's, without the closable and miniaturizable buttons while the control box is off.</summary>
+  private void ApplyStyleMask() {
+    _style = _controlBox ? _borderMask : _borderMask & ~(_Closable | _Miniaturizable);
     if (_window == 0)
       return;
 
     CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setStyleMask:"), _style);
     this.ApplyCaptionButtons();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The traffic lights go with it: the close and minimize buttons leave the style mask, and the zoom button is greyed.</remarks>
+  public void SetControlBox(bool visible) {
+    _controlBox = visible;
+    this.ApplyStyleMask();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>A window has no Dock entry of its own, so the nearest list a window can leave is the Window menu.</remarks>
+  public void SetShowInTaskbar(bool visible) {
+    if (_window != 0)
+      CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setExcludedFromWindowsMenu:"), !visible);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>NSWindowSharingNone</c> keeps the window out of captures; AppKit cannot black out only the content,
+  /// so <see cref="ScreenCaptureMode.HideContent"/> hides it as well.</remarks>
+  public void SetScreenCaptureMode(ScreenCaptureMode mode) {
+    if (_window != 0)
+      CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setSharingType:"), mode == ScreenCaptureMode.Allow ? (nint)1 : 0);
+  }
+
+  /// <summary><c>windowDidChangeBackingProperties:</c>: reports the new scale as a DPI change. AppKit keeps the window's size in points itself.</summary>
+  private void OnBackingScaleChanged() {
+    if (_window == 0)
+      return;
+
+    var scale = CocoaRuntime.SendDouble(_window, CocoaRuntime.sel_registerName("backingScaleFactor"));
+    if (scale <= 0 || scale == _backingScale)
+      return;
+
+    var old = _backingScale > 0 ? _backingScale : 1d;
+    _backingScale = scale;
+    DpiChanged?.Invoke(this, new DpiChangedEventArgs((int)Math.Round(96 * old), (int)Math.Round(96 * scale), Rectangle.Empty));
   }
 
   public void SetWindowState(FormWindowState state) {
@@ -510,8 +595,8 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
 
   /// <summary>Pushes both caption flags onto the window's own buttons.</summary>
   private void ApplyCaptionButtons() {
-    SetButtonEnabled(_window, _MiniaturizeButton, _minimizeBox);
-    SetButtonEnabled(_window, _ZoomButton, _maximizeBox);
+    SetButtonEnabled(_window, _MiniaturizeButton, _minimizeBox && _controlBox);
+    SetButtonEnabled(_window, _ZoomButton, _maximizeBox && _controlBox);
   }
 
   /// <summary>

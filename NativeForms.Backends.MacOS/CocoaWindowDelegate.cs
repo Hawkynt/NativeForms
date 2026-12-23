@@ -19,6 +19,15 @@ internal enum CocoaWindowNotice : byte {
 
   /// <summary><c>windowDidEndLiveResize:</c> — that resize is over.</summary>
   DidEndLiveResize,
+
+  /// <summary><c>windowDidBecomeKey:</c> — the window takes the keyboard: it is the active window now.</summary>
+  DidBecomeKey,
+
+  /// <summary><c>windowDidResignKey:</c> — another window took the keyboard.</summary>
+  DidResignKey,
+
+  /// <summary><c>windowDidChangeBackingProperties:</c> — the window moved to a display of another scale.</summary>
+  DidChangeBackingProperties,
 }
 
 /// <summary>Something that wants to hear what AppKit tells a window's delegate.</summary>
@@ -97,6 +106,9 @@ internal static unsafe class CocoaWindowDelegate {
     Add(created, "windowDidResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidResize);
     Add(created, "windowWillStartLiveResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&WillStartLiveResize);
     Add(created, "windowDidEndLiveResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidEndLiveResize);
+    Add(created, "windowDidBecomeKey:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidBecomeKey);
+    Add(created, "windowDidResignKey:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidResignKey);
+    Add(created, "windowDidChangeBackingProperties:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidChangeBackingProperties);
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;
 
@@ -125,4 +137,14 @@ internal static unsafe class CocoaWindowDelegate {
   [UnmanagedCallersOnly]
   private static void DidEndLiveResize(nint self, nint selector, nint notification)
       => Notify(self, CocoaWindowNotice.DidEndLiveResize);
+
+  [UnmanagedCallersOnly]
+  private static void DidBecomeKey(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.DidBecomeKey);
+
+  [UnmanagedCallersOnly]
+  private static void DidResignKey(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.DidResignKey);
+
+  [UnmanagedCallersOnly]
+  private static void DidChangeBackingProperties(nint self, nint selector, nint notification)
+      => Notify(self, CocoaWindowNotice.DidChangeBackingProperties);
 }

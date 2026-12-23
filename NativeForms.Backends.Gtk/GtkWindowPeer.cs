@@ -57,6 +57,24 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   /// <inheritdoc />
   public event EventHandler? MoveSizeEnded;
 
+  /// <inheritdoc />
+  public event EventHandler? Activated;
+
+  /// <inheritdoc />
+  public event EventHandler? Deactivated;
+
+  /// <inheritdoc />
+  public event EventHandler<DpiChangedEventArgs>? DpiChanged;
+
+  /// <summary>The window's scale factor as last seen, so a change can report the old DPI.</summary>
+  private int _scale;
+
+  /// <summary>Whether the window drew its first frame; until then <see cref="InvokeWhenPainted"/> waits.</summary>
+  private bool _painted;
+
+  /// <summary>What waits for the first frame.</summary>
+  private Action? _whenPainted;
+
   /// <summary>Creates the window and its <c>GtkFixed</c> content area and wires the close signals.</summary>
   internal GtkWindowPeer() {
     _widget = NativeMethods.gtk_window_new(NativeMethods.GTK_WINDOW_TOPLEVEL);
@@ -99,7 +117,18 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
       var dataCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int, nint, uint, uint, nint, void>)&OnDragDataReceived;
       NativeMethods.g_signal_connect_data(_widget, "drag-data-received", dataCallback, userData, 0, 0);
+
+      var activeCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnIsActiveChanged;
+      NativeMethods.g_signal_connect_data(_widget, "notify::is-active", activeCallback, userData, 0, 0);
+
+      var scaleCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScaleFactorChanged;
+      NativeMethods.g_signal_connect_data(_widget, "notify::scale-factor", scaleCallback, userData, 0, 0);
+
+      var drawnCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnDrawn;
+      NativeMethods.g_signal_connect_data(_widget, "draw", drawnCallback, userData, 0, NativeMethods.G_CONNECT_AFTER);
     }
+
+    _scale = Math.Max(1, NativeMethods.gtk_widget_get_scale_factor(_widget));
 
     // GTK owns the motion/highlight defaults; final-drop data and completion stay explicit below
     // so gtk_drag_finish is issued exactly once by this peer.
@@ -244,6 +273,64 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
   /// <inheritdoc />
   public void SetOpacity(double opacity) => NativeMethods.gtk_widget_set_opacity(_widget, opacity);
+
+  /// <inheritdoc />
+  /// <remarks>The window manager draws the caption, so only the close button can be asked away
+  /// (<c>gtk_window_set_deletable</c>); the minimize and maximize buttons follow <see cref="SetMinimizeBox"/>.</remarks>
+  public void SetControlBox(bool visible) => NativeMethods.gtk_window_set_deletable(_widget, Bool(visible));
+
+  /// <inheritdoc />
+  public void SetShowInTaskbar(bool visible) => NativeMethods.gtk_window_set_skip_taskbar_hint(_widget, Bool(!visible));
+
+  /// <inheritdoc />
+  public void InvokeWhenPainted(Action action) {
+    if (_painted || _widget == 0) {
+      action();
+      return;
+    }
+
+    _whenPainted += action;
+  }
+
+  /// <summary>The window's <c>draw</c>, after its children drew: the first one releases what waits for it.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnDrawn(nint widget, nint cairo, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer || peer._painted)
+      return 0;
+
+    peer._painted = true;
+    var pending = peer._whenPainted;
+    peer._whenPainted = null;
+    pending?.Invoke();
+    return 0;
+  }
+
+  /// <summary><c>notify::is-active</c>: the window gained or lost the seat's keyboard focus.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static void OnIsActiveChanged(nint widget, nint paramSpec, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+      return;
+
+    if (NativeMethods.gtk_window_is_active(widget) != 0)
+      peer.Activated?.Invoke(peer, EventArgs.Empty);
+    else
+      peer.Deactivated?.Invoke(peer, EventArgs.Empty);
+  }
+
+  /// <summary><c>notify::scale-factor</c>: the window moved to a monitor of another scale. GTK keeps the logical size itself, so there is no rectangle to suggest.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static void OnScaleFactorChanged(nint widget, nint paramSpec, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+      return;
+
+    var scale = Math.Max(1, NativeMethods.gtk_widget_get_scale_factor(widget));
+    if (scale == peer._scale)
+      return;
+
+    var old = peer._scale;
+    peer._scale = scale;
+    peer.DpiChanged?.Invoke(peer, new DpiChangedEventArgs(96 * old, 96 * scale, Rectangle.Empty));
+  }
 
   private void ApplyTypeHint() {
     var hint = _borderStyle switch {

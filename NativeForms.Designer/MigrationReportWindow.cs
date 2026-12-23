@@ -154,7 +154,7 @@ internal sealed class MigrationReportWindow : Form {
   public string SummaryText => _summary.Text;
 
   /// <summary>The outcome shown, or <see langword="null"/> for everything.</summary>
-  public MigrationOutcome? Shown {
+  public MigrationOutcome? ShownOutcome {
     get => _show.SelectedIndex switch {
       1 => MigrationOutcome.NeedsAttention,
       2 => MigrationOutcome.Fallback,
@@ -197,7 +197,7 @@ internal sealed class MigrationReportWindow : Form {
   }
 
   private void Refill() {
-    var shown = this.Shown;
+    var shown = this.ShownOutcome;
     var items = this.Report.Items.Where(i => shown is null || i.Outcome == shown)
       .OrderByDescending(i => i.Outcome).ThenBy(i => i.File, StringComparer.Ordinal).ThenBy(i => i.Line).ToList();
     this.Grid.Items.Clear();

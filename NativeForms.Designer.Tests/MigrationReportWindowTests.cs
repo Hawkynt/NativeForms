@@ -58,7 +58,7 @@ internal sealed class MigrationReportWindowTests {
 
   [Test]
   public void Given_AFilter_Then_OnlyThatOutcomeShows() {
-    var window = new MigrationReportWindow(new ScriptedPrompts(), Sample(), _root) { Shown = MigrationOutcome.Fallback };
+    var window = new MigrationReportWindow(new ScriptedPrompts(), Sample(), _root) { ShownOutcome = MigrationOutcome.Fallback };
 
     Assert.That(window.VisibleItems.Select(i => i.Line), Is.EqualTo(new[] { 7, 20 }));
   }
@@ -66,11 +66,11 @@ internal sealed class MigrationReportWindowTests {
   [Test]
   public void Given_AnEntry_When_Opened_Then_ItsFileOpensAtItsLine_AndAMissingFileIsReported() {
     var prompts = new ScriptedPrompts();
-    var window = new MigrationReportWindow(prompts, Sample(), _root) { Shown = MigrationOutcome.Fallback };
+    var window = new MigrationReportWindow(prompts, Sample(), _root) { ShownOutcome = MigrationOutcome.Fallback };
 
     window.Grid.SelectedItem = window.VisibleItems[0];
     var opened = window.OpenSelected();
-    window.Shown = MigrationOutcome.NeedsAttention;
+    window.ShownOutcome = MigrationOutcome.NeedsAttention;
     window.Grid.SelectedItem = window.VisibleItems[0];
     var missing = window.OpenSelected();
 

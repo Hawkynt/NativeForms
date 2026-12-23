@@ -75,6 +75,36 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   private double _opacity = 1d;
   private nint _icon;
 
+  // The caption, taskbar and chrome settings (#455).
+  private bool _controlBox = true;
+  private bool _helpButton;
+  private bool _showIcon = true;
+  private bool _showInTaskbar = true;
+  private System.Drawing.Color _transparencyKey;
+  private Rectangle _maximizedBounds;
+
+  /// <summary>The owner the form asked for, as opposed to the hidden one that keeps an unowned window out of the taskbar.</summary>
+  private nint _owner;
+
+  /// <summary>The size-grip scroll bar, or 0.</summary>
+  private nint _sizeGrip;
+
+  /// <summary>The DPI the window was last on, for <see cref="DpiChanged"/>'s old value.</summary>
+  private uint _dpi;
+
+  /// <summary>Whether the window has painted since it was shown; what waits for that, until then.</summary>
+  private bool _painted;
+  private Action? _whenPainted;
+
+  /// <summary>Set while the caption's help button runs the system's context-help mode, so only its click becomes help.</summary>
+  private bool _inContextHelp;
+
+  /// <summary>
+  /// The hidden window an unowned form with <c>ShowInTaskbar</c> off is owned by: the taskbar lists unowned
+  /// windows only, and the hidden owner has no button of its own. Made once, on first use.
+  /// </summary>
+  private static nint _taskbarOwner;
+
   /// <inheritdoc/>
   public event EventHandler<System.ComponentModel.CancelEventArgs>? CloseRequested;
 
@@ -92,6 +122,24 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
 
   /// <inheritdoc/>
   public event EventHandler? MoveSizeEnded;
+
+  /// <inheritdoc/>
+  public event EventHandler? Activated;
+
+  /// <inheritdoc/>
+  public event EventHandler? Deactivated;
+
+  /// <inheritdoc/>
+  public event EventHandler<System.ComponentModel.CancelEventArgs>? HelpButtonClicked;
+
+  /// <inheritdoc/>
+  public event EventHandler<DpiChangedEventArgs>? DpiChanged;
+
+  /// <inheritdoc/>
+  public event EventHandler<InputLanguageChangingEventArgs>? InputLanguageChanging;
+
+  /// <inheritdoc/>
+  public event EventHandler<InputLanguageChangedEventArgs>? InputLanguageChanged;
 
   /// <summary>Creates the (hidden) native top-level window and registers it for message routing.</summary>
   public WindowPeer() {
@@ -114,6 +162,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
 
     if (Handle != 0) {
       _windows[Handle] = this;
+      _dpi = NativeMethods.GetDpiForWindow(Handle);
       _oleDropTarget = Win32DropTarget.Register(Handle, this);
       if (!_oleDropTarget)
         NativeMethods.DragAcceptFiles(Handle, true);
@@ -171,6 +220,30 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
       FormWindowState.Maximized => NativeMethods.SW_SHOWMAXIMIZED,
       _ => NativeMethods.SW_SHOW,
     });
+
+    if (_whenPainted is not null)
+      this.PaintNow();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The window and its children paint synchronously (<c>RedrawWindow</c> with <c>RDW_UPDATENOW</c>), so
+  /// the action runs after the first frame is on screen rather than after a <c>WM_PAINT</c> the queue holds back.</remarks>
+  public void InvokeWhenPainted(Action action) {
+    _whenPainted += action;
+    if (_shown)
+      this.PaintNow();
+  }
+
+  /// <summary>Paints the shown window and its children now, then runs what waited for it.</summary>
+  private void PaintNow() {
+    if (Handle != 0 && !_painted) {
+      NativeMethods.RedrawWindow(Handle, 0, 0, NativeMethods.RDW_UPDATENOW | NativeMethods.RDW_ALLCHILDREN);
+      _painted = true;
+    }
+
+    var pending = _whenPainted;
+    _whenPainted = null;
+    pending?.Invoke();
   }
 
   /// <inheritdoc/>
@@ -226,20 +299,172 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
 
     var previous = _icon;
     _icon = icon;
-    if (Handle != 0) {
-      NativeMethods.SendMessageW(Handle, NativeMethods.WM_SETICON, NativeMethods.ICON_SMALL, icon);
-      NativeMethods.SendMessageW(Handle, NativeMethods.WM_SETICON, NativeMethods.ICON_BIG, icon);
-    }
-
+    this.ApplyIcons();
     if (previous != 0)
       NativeMethods.DestroyIcon(previous);
   }
 
+  /// <summary>Hands the icon to the window: the big one always (taskbar, Alt+Tab), the caption's only while it shows the icon.</summary>
+  private void ApplyIcons() {
+    if (Handle == 0)
+      return;
+
+    if (_icon != 0)
+      NativeMethods.SendMessageW(Handle, NativeMethods.WM_SETICON, NativeMethods.ICON_BIG, _icon);
+    if (_icon != 0 || !_showIcon)
+      NativeMethods.SendMessageW(Handle, NativeMethods.WM_SETICON, NativeMethods.ICON_SMALL, _showIcon ? _icon : 0);
+  }
+
   /// <inheritdoc/>
-  public void SetOwner(IWindowPeer? owner)
-      // For a top-level window GWLP_HWNDPARENT is the owner, not a parent: it keeps this window above
-      // the owner and minimizes it along with it.
-      => NativeMethods.SetWindowLongPtrW(Handle, NativeMethods.GWLP_HWNDPARENT, (owner as WindowPeer)?.Handle ?? 0);
+  /// <remarks><c>WS_SYSMENU</c> carries the window menu and every caption button with it, as Windows Forms' <c>ControlBox</c> does.</remarks>
+  public void SetControlBox(bool visible) {
+    _controlBox = visible;
+    this.ApplyFrameStyle();
+  }
+
+  /// <inheritdoc/>
+  public void SetHelpButton(bool visible) {
+    _helpButton = visible;
+    this.ApplyFrameStyle();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>As Windows Forms does: the caption's small icon is cleared and the frame takes a dialog's edge
+  /// (<c>WS_EX_DLGMODALFRAME</c>), which is what keeps the system from drawing its default icon there.</remarks>
+  public void SetShowIcon(bool visible) {
+    _showIcon = visible;
+    this.ApplyFrameStyle();
+    this.ApplyIcons();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The taskbar lists unowned windows, so off, an unowned window is owned by a hidden window (as Windows Forms
+  /// does). An owned form stays out of the taskbar either way: Windows Forms would give it a button through
+  /// <c>WS_EX_APPWINDOW</c>, but here an owned form is a tool window or a floating pane that should not have one.
+  /// The taskbar reads the owner when a window is shown, so a visible window is hidden and shown again.
+  /// </remarks>
+  public void SetShowInTaskbar(bool visible) {
+    _showInTaskbar = visible;
+    if (Handle == 0)
+      return;
+
+    var shown = NativeMethods.IsWindowVisible(Handle);
+    if (shown)
+      NativeMethods.ShowWindow(Handle, NativeMethods.SW_HIDE);
+
+    this.ApplyOwner();
+    this.ApplyFrameStyle();
+    if (shown)
+      NativeMethods.ShowWindow(Handle, NativeMethods.SW_SHOWNA);
+  }
+
+  /// <summary>Sets the owner: the one asked for, else the hidden taskbar owner while the window stays out of the taskbar.</summary>
+  private void ApplyOwner() {
+    if (Handle == 0)
+      return;
+
+    var owner = _owner != 0 ? _owner : _showInTaskbar ? 0 : TaskbarOwner();
+    NativeMethods.SetWindowLongPtrW(Handle, NativeMethods.GWLP_HWNDPARENT, owner);
+  }
+
+  private static nint TaskbarOwner() {
+    if (_taskbarOwner == 0)
+      _taskbarOwner = NativeMethods.CreateWindowExW(0, "Static", null, NativeMethods.WS_POPUP, 0, 0, 0, 0, 0, 0, NativeMethods.GetModuleHandleW(null), 0);
+
+    return _taskbarOwner;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The native size grip: a <c>SBS_SIZEGRIP</c> scroll bar in the lower-right corner, which resizes its
+  /// parent when dragged. It moves with the client area and hides while the window is maximized.</remarks>
+  public void SetSizeGrip(bool visible) {
+    if (!visible) {
+      if (_sizeGrip != 0)
+        NativeMethods.DestroyWindow(_sizeGrip);
+      _sizeGrip = 0;
+      return;
+    }
+
+    if (_sizeGrip != 0 || Handle == 0)
+      return;
+
+    _sizeGrip = NativeMethods.CreateWindowExW(0, "SCROLLBAR", null, NativeMethods.WS_CHILD | NativeMethods.SBS_SIZEGRIP,
+        0, 0, 0, 0, Handle, 0, NativeMethods.GetModuleHandleW(null), 0);
+    this.PlaceSizeGrip();
+  }
+
+  /// <summary>Puts the grip in the client area's lower-right corner, above the other children.</summary>
+  private void PlaceSizeGrip() {
+    if (_sizeGrip == 0 || !NativeMethods.GetClientRect(Handle, out var client))
+      return;
+
+    var dpi = Math.Max(96u, NativeMethods.GetDpiForWindow(Handle));
+    var width = NativeMethods.GetSystemMetricsForDpi(NativeMethods.SM_CXVSCROLL, dpi);
+    var height = NativeMethods.GetSystemMetricsForDpi(NativeMethods.SM_CYHSCROLL, dpi);
+    var flags = NativeMethods.SWP_NOACTIVATE | (_windowState == FormWindowState.Maximized ? NativeMethods.SWP_HIDEWINDOW : NativeMethods.SWP_SHOWWINDOW);
+    NativeMethods.SetWindowPos(_sizeGrip, 0, client.right - width, client.bottom - height, width, height, flags);
+  }
+
+  /// <inheritdoc/>
+  public void SetTransparencyKey(System.Drawing.Color key) {
+    _transparencyKey = key;
+    Win32Opacity.Apply(Handle, _opacity, _transparencyKey);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>WDA_EXCLUDEFROMCAPTURE</c> needs Windows 10 2004; where it fails the window is blacked out instead (<c>WDA_MONITOR</c>).</remarks>
+  public void SetScreenCaptureMode(ScreenCaptureMode mode) {
+    if (Handle == 0)
+      return;
+
+    var affinity = mode switch {
+      ScreenCaptureMode.HideContent => NativeMethods.WDA_MONITOR,
+      ScreenCaptureMode.HideWindow => NativeMethods.WDA_EXCLUDEFROMCAPTURE,
+      _ => NativeMethods.WDA_NONE,
+    };
+
+    if (!NativeMethods.SetWindowDisplayAffinity(Handle, affinity) && affinity == NativeMethods.WDA_EXCLUDEFROMCAPTURE)
+      NativeMethods.SetWindowDisplayAffinity(Handle, NativeMethods.WDA_MONITOR);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>Served from <c>WM_GETMINMAXINFO</c>'s maximized position and size.</remarks>
+  public void SetMaximizedBounds(Rectangle bounds) => _maximizedBounds = bounds;
+
+  /// <inheritdoc/>
+  /// <remarks>Windows 11 DWM attributes; an earlier Windows ignores them.</remarks>
+  public void SetChromeColors(System.Drawing.Color border, System.Drawing.Color captionBack, System.Drawing.Color captionText) {
+    SetDwmColor(NativeMethods.DWMWA_BORDER_COLOR, border);
+    SetDwmColor(NativeMethods.DWMWA_CAPTION_COLOR, captionBack);
+    SetDwmColor(NativeMethods.DWMWA_TEXT_COLOR, captionText);
+
+    void SetDwmColor(uint attribute, System.Drawing.Color color) {
+      if (Handle == 0)
+        return;
+
+      var value = color.IsEmpty ? NativeMethods.DWMWA_COLOR_DEFAULT : (uint)(color.R | (color.G << 8) | (color.B << 16));
+      NativeMethods.DwmSetWindowAttribute(Handle, attribute, &value, sizeof(uint));
+    }
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The toolkit's values are the <c>DWM_WINDOW_CORNER_PREFERENCE</c> ones, in the same order.</remarks>
+  public void SetCornerPreference(FormCornerPreference preference) {
+    if (Handle == 0)
+      return;
+
+    var value = (int)preference;
+    NativeMethods.DwmSetWindowAttribute(Handle, NativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, &value, sizeof(int));
+  }
+
+  /// <inheritdoc/>
+  public void SetOwner(IWindowPeer? owner) {
+    // For a top-level window GWLP_HWNDPARENT is the owner, not a parent: it keeps this window above
+    // the owner and minimizes it along with it.
+    _owner = (owner as WindowPeer)?.Handle ?? 0;
+    this.ApplyOwner();
+  }
 
   /// <inheritdoc/>
   public void SetTopMost(bool topMost) {
@@ -262,7 +487,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   /// <inheritdoc/>
   public void SetOpacity(double opacity) {
     _opacity = Math.Clamp(opacity, 0d, 1d);
-    Win32Opacity.Apply(Handle, _opacity);
+    Win32Opacity.Apply(Handle, _opacity, _transparencyKey);
   }
 
   /// <summary>
@@ -283,8 +508,12 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
       _ => NativeMethods.WS_CAPTION | NativeMethods.WS_SYSMENU | NativeMethods.WS_THICKFRAME,
     };
 
-    // Caption buttons exist only on captioned, non-tool frames.
-    if (_borderStyle is not FormBorderStyle.None and not FormBorderStyle.FixedToolWindow) {
+    // Without the control box there is no window menu, and with it go all the caption buttons.
+    if (!_controlBox)
+      style &= ~NativeMethods.WS_SYSMENU;
+
+    // Caption buttons exist only on captioned, non-tool frames with a window menu.
+    if (_controlBox && _borderStyle is not FormBorderStyle.None and not FormBorderStyle.FixedToolWindow) {
       if (_minimizeBox)
         style |= NativeMethods.WS_MINIMIZEBOX;
       if (_maximizeBox)
@@ -298,6 +527,10 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
       FormBorderStyle.FixedToolWindow => NativeMethods.WS_EX_TOOLWINDOW,
       _ => 0,
     };
+    if (!_showIcon && _borderStyle is not FormBorderStyle.None)
+      exStyle |= NativeMethods.WS_EX_DLGMODALFRAME;
+    if (_helpButton && _controlBox)
+      exStyle |= NativeMethods.WS_EX_CONTEXTHELP;
 
     // The frame changes thickness with the style, so the outer size is re-derived from the client size
     // the window has now: changing the border keeps the client area, as it does in Windows Forms.
@@ -342,6 +575,37 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
 
     if (state != FormWindowState.Minimized)
       this.RaiseNativeBounds();
+
+    this.PlaceSizeGrip();
+  }
+
+  /// <summary>
+  /// <c>WM_DPICHANGED</c>: tells the form, then moves the window to the rectangle Windows suggests so it keeps its
+  /// physical size on the new display — unless a handler cancelled.
+  /// </summary>
+  private void OnDpiChanged(uint dpi, NativeMethods.RECT* suggested) {
+    var old = _dpi == 0 ? 96u : _dpi;
+    _dpi = dpi;
+    var rectangle = suggested == null
+        ? Rectangle.Empty
+        : Rectangle.FromLTRB(suggested->left, suggested->top, suggested->right, suggested->bottom);
+    var e = new DpiChangedEventArgs((int)old, (int)dpi, rectangle);
+    DpiChanged?.Invoke(this, e);
+    if (e.Cancel || suggested == null)
+      return;
+
+    NativeMethods.SetWindowPos(Handle, 0, rectangle.X, rectangle.Y, rectangle.Width, rectangle.Height,
+        NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+  }
+
+  /// <summary>The caption's help button: whether a handler cancelled the context-help mode.</summary>
+  private bool IsContextHelpCancelled() {
+    if (HelpButtonClicked is not { } handler)
+      return false;
+
+    var e = new System.ComponentModel.CancelEventArgs();
+    handler.Invoke(this, e);
+    return e.Cancel;
   }
 
   /// <summary>Reports the window's outer top-left and client size through <see cref="BoundsChangedByUser"/> —
@@ -542,21 +806,65 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
       case NativeMethods.WM_DPICHANGED:
         // lParam points at the rectangle Windows wants the window moved and resized to so it
         // keeps its physical size on the new display; honouring it is what per-monitor v2 asks of
-        // an application, and skipping it leaves the window the wrong size.
-        if (lParam != 0) {
-          var suggested = (NativeMethods.RECT*)lParam;
-          NativeMethods.SetWindowPos(
-              hwnd,
-              0,
-              suggested->left,
-              suggested->top,
-              suggested->right - suggested->left,
-              suggested->bottom - suggested->top,
-              NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
-        }
+        // an application, and skipping it leaves the window the wrong size (unless the form's
+        // DpiChanged handler cancels). The low word of wParam is the new DPI.
+        if (_windows.TryGetValue(hwnd, out var dpiWindow))
+          dpiWindow.OnDpiChanged((uint)(wParam & 0xFFFF), (NativeMethods.RECT*)lParam);
 
         Win32Backend.NotifyDpiChanged(hwnd);
         return 0;
+
+      case NativeMethods.WM_ACTIVATE:
+        if (_windows.TryGetValue(hwnd, out var activatedWindow)) {
+          if ((int)(wParam & 0xFFFF) == NativeMethods.WA_INACTIVE)
+            activatedWindow.Deactivated?.Invoke(activatedWindow, EventArgs.Empty);
+          else
+            activatedWindow.Activated?.Invoke(activatedWindow, EventArgs.Empty);
+        }
+
+        break;
+
+      case NativeMethods.WM_SYSCOMMAND:
+        // The caption's help button: the form may cancel; otherwise the system runs its context-help
+        // mode, and the click that ends it arrives as WM_HELP while the flag is up.
+        if (((int)wParam & 0xFFF0) == NativeMethods.SC_CONTEXTHELP && _windows.TryGetValue(hwnd, out var helpWindow)) {
+          if (helpWindow.IsContextHelpCancelled())
+            return 0;
+
+          helpWindow._inContextHelp = true;
+          try {
+            return NativeMethods.DefWindowProcW(hwnd, msg, wParam, lParam);
+          } finally {
+            helpWindow._inContextHelp = false;
+          }
+        }
+
+        break;
+
+      case NativeMethods.WM_HELP:
+        if (lParam != 0 && _windows.TryGetValue(hwnd, out var askedWindow) && askedWindow._inContextHelp) {
+          var help = (NativeMethods.HELPINFO*)lParam;
+          Form.FromWindowPeer(askedWindow)?.ProcessContextHelp(help->hItemHandle, new Point(help->MousePos.x, help->MousePos.y));
+          return 1;
+        }
+
+        break;
+
+      case NativeMethods.WM_INPUTLANGCHANGEREQUEST:
+        if (_windows.TryGetValue(hwnd, out var requestingWindow) && requestingWindow.InputLanguageChanging is { } changing) {
+          var request = new InputLanguageChangingEventArgs(Win32InputLanguage.FromHkl(lParam), ((int)wParam & NativeMethods.INPUTLANGCHANGE_SYSCHARSET) != 0);
+          changing.Invoke(requestingWindow, request);
+          if (request.Cancel)
+            return 0;
+        }
+
+        break;
+
+      case NativeMethods.WM_INPUTLANGCHANGE:
+        if (_windows.TryGetValue(hwnd, out var changedWindow) && changedWindow.InputLanguageChanged is { } changed)
+          changed.Invoke(changedWindow, new InputLanguageChangedEventArgs(Win32InputLanguage.FromHkl(lParam), (byte)wParam));
+
+        break;
 
       case NativeMethods.WM_HSCROLL:
       case NativeMethods.WM_VSCROLL:
@@ -645,6 +953,14 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
           var insets = Win32FrameInsets.Measure(hwnd);
           var min = insets.ToOuterLimit(limitedWindow._minSize);
           var max = insets.ToOuterLimit(limitedWindow._maxSize);
+          if (!limitedWindow._maximizedBounds.IsEmpty) {
+            // Where a maximized window goes, and how large it gets: the bounds are the outer frame, in screen coordinates.
+            info->ptMaxPosition.x = limitedWindow._maximizedBounds.X;
+            info->ptMaxPosition.y = limitedWindow._maximizedBounds.Y;
+            info->ptMaxSize.x = limitedWindow._maximizedBounds.Width;
+            info->ptMaxSize.y = limitedWindow._maximizedBounds.Height;
+          }
+
           if (min.Width > 0)
             info->ptMinTrackSize.x = min.Width;
           if (min.Height > 0)
@@ -718,6 +1034,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
       _windows.TryRemove(Handle, out _);
     }
 
+    _sizeGrip = 0; // a child window: destroyed with the window
     base.Dispose();
 
     if (_icon == 0)
