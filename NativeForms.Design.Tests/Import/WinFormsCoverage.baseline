@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 22
-members mapped: 622
-members not mapped: 730
+members mapped: 657
+members not mapped: 695
 members unsupported: 18
-types mapped: 29
-types partial: 32
+types mapped: 30
+types partial: 31
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -57,10 +57,6 @@ member CheckBox.CheckAlign: not mapped
 member CheckBox.FlatStyle: unsupported
 member CheckBox.ImageAlign: unsupported
 member CheckBox.TextImageRelation: unsupported
-member ColumnHeader.DisplayIndex: not mapped
-member ColumnHeader.ImageIndex: not mapped
-member ColumnHeader.ImageKey: not mapped
-member ColumnHeader.Tag: not mapped
 member ContextMenu.Collapse: not mapped
 member ContextMenu.Popup: not mapped
 member ContextMenu.RightToLeft: not mapped
@@ -410,39 +406,8 @@ member ListControl.FormattingEnabledChanged: not mapped
 member ListControl.SelectedValueChanged: not mapped
 member ListControl.ValueMember: not mapped
 member ListControl.ValueMemberChanged: not mapped
-member ListView.Activation: not mapped
-member ListView.Alignment: not mapped
-member ListView.AllowColumnReorder: not mapped
-member ListView.AutoArrange: not mapped
-member ListView.BackgroundImageTiled: not mapped
-member ListView.BorderStyle: not mapped
-member ListView.CacheVirtualItems: not mapped
-member ListView.ColumnReordered: not mapped
-member ListView.ColumnWidthChanged: not mapped
-member ListView.ColumnWidthChanging: not mapped
-member ListView.DrawColumnHeader: not mapped
-member ListView.DrawItem: not mapped
-member ListView.DrawSubItem: not mapped
-member ListView.GridLines: not mapped
-member ListView.GroupCollapsedStateChanged: not mapped
-member ListView.GroupImageList: not mapped
-member ListView.GroupTaskLinkClick: not mapped
-member ListView.HeaderStyle: not mapped
-member ListView.HideSelection: not mapped
-member ListView.HotTracking: not mapped
-member ListView.HoverSelection: not mapped
-member ListView.ItemMouseHover: not mapped
-member ListView.ItemSelectionChanged: not mapped
-member ListView.LabelWrap: not mapped
-member ListView.OwnerDraw: not mapped
 member ListView.RightToLeftLayout: not mapped
 member ListView.RightToLeftLayoutChanged: not mapped
-member ListView.Scrollable: not mapped
-member ListView.SearchForVirtualItem: not mapped
-member ListView.ShowItemToolTips: not mapped
-member ListView.StateImageList: not mapped
-member ListView.TileSize: not mapped
-member ListView.VirtualItemsSelectionRangeChanged: not mapped
 member MainMenu.Collapse: not mapped
 member MainMenu.RightToLeft: not mapped
 member Menu.Tag: not mapped
@@ -762,7 +727,6 @@ type BindingSource: unsupported
 type Button: partial
 type Chart: unsupported
 type CheckBox: partial
-type ColumnHeader: partial
 type ContextMenu: unsupported
 type DataGrid: unsupported
 type DataGridBoolColumn: unsupported
