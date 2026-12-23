@@ -62,7 +62,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | `Padding` | `Padding` | all zero | Interior spacing between the control's edges and its content; honored through `DisplayRectangle`. Not ambient — each control owns its padding |
 | `RightToLeft` | `RightToLeft` | `Inherit` | Text direction, resolved up the parent chain (default `No`). Owner-drawn controls mirror their glyph/text painting; containers do not mirror child layout yet ([../PRD.md](../PRD.md) §8) |
 
-`SuspendLayout()`/`ResumeLayout()`/`ResumeLayout(bool)` coalesce bulk changes into one pass (calls nest); `PerformLayout()` runs the container's layout pass immediately.
+`SuspendLayout()`/`ResumeLayout()`/`ResumeLayout(bool)` coalesce bulk changes into one pass (calls nest); `PerformLayout()` runs the container's layout pass immediately. `GetPreferredSize(Size proposed)` answers the size the control would like at a proposed size (a zero component proposes no limit); the base returns the current `Size`. A control whose height follows its width — an auto-sized, wrapping `Label` — is measured at the width a Top/Bottom dock or a Left+Right anchor gives it within the same layout pass, so the docked siblings below it start under its last line.
 
 ### Focus and keyboard
 

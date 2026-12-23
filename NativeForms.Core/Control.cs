@@ -2163,6 +2163,26 @@ public abstract class Control {
   }
 
   /// <summary>
+  /// The size the control would like to be when offered <paramref name="proposedSize"/>, as in
+  /// Windows Forms. A zero component proposes no limit on that axis. The base answers the current
+  /// <see cref="Size"/>; controls that size themselves (an auto-sized <see cref="Label"/>) measure
+  /// their content, capped by <see cref="MaximumSize"/>.
+  /// </summary>
+  public virtual Size GetPreferredSize(Size proposedSize) => this.Size;
+
+  /// <summary>
+  /// Whether the control's height follows the width it is given — an auto-sized label that word-wraps.
+  /// The layout engine then asks <see cref="GetPreferredSize"/> for the height at the width a Top or
+  /// Bottom dock, or a Left+Right anchor, gives it, in the same pass, so nothing re-enters the layout.
+  /// </summary>
+  internal virtual bool HeightFollowsWidth => false;
+
+  /// <summary>The height <paramref name="child"/> takes at <paramref name="width"/>: its preferred
+  /// height when it follows the width, else <paramref name="height"/>, the one it has.</summary>
+  private static int HeightAt(Control child, int width, int height)
+      => child.HeightFollowsWidth ? child.GetPreferredSize(new(Math.Max(1, width), 0)).Height : height;
+
+  /// <summary>
   /// The layout pass. The base is the Windows Forms default engine: docked children claim edges
   /// of the <see cref="DisplayRectangle"/> in <em>reverse</em> <see cref="Controls"/> order — the
   /// last-added child docks first, so designer-style <c>Add(fill); Add(toolbar); Add(menu)</c>
@@ -2196,11 +2216,13 @@ public abstract class Control {
       var size = child.Bounds.Size;
       switch (child.Dock) {
         case DockStyle.Top:
+          size.Height = HeightAt(child, remaining.Width, size.Height);
           child.Bounds = new(remaining.X, remaining.Y, remaining.Width, size.Height);
           remaining.Y += size.Height;
           remaining.Height = Math.Max(0, remaining.Height - size.Height);
           break;
         case DockStyle.Bottom:
+          size.Height = HeightAt(child, remaining.Width, size.Height);
           child.Bounds = new(remaining.X, remaining.Bottom - size.Height, remaining.Width, size.Height);
           remaining.Height = Math.Max(0, remaining.Height - size.Height);
           break;
@@ -2268,6 +2290,11 @@ public abstract class Control {
         y += deltaTop;
       else
         y += (deltaTop + deltaBottom) / 2;
+
+      // A wrapping auto-sized child stretched sideways takes the height its new width needs.
+      if (width != bounds.Width && (anchor & (AnchorStyles.Left | AnchorStyles.Right)) == (AnchorStyles.Left | AnchorStyles.Right)
+          && (anchor & (AnchorStyles.Top | AnchorStyles.Bottom)) != (AnchorStyles.Top | AnchorStyles.Bottom))
+        height = HeightAt(child, width, height);
 
       child.Bounds = new(x, y, width, height);
     }
