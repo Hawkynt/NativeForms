@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 22
-members mapped: 677
-members not mapped: 676
+members mapped: 684
+members not mapped: 669
 members unsupported: 12
-types mapped: 32
-types partial: 29
+types mapped: 33
+types partial: 28
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -426,13 +426,6 @@ member PageSetupDialog.ShowNetwork: not mapped
 member Panel.AutoSize: not mapped
 member Panel.AutoSizeChanged: not mapped
 member Panel.AutoSizeMode: not mapped
-member PictureBox.ErrorImage: not mapped
-member PictureBox.ImageLocation: not mapped
-member PictureBox.InitialImage: not mapped
-member PictureBox.LoadCompleted: not mapped
-member PictureBox.LoadProgressChanged: not mapped
-member PictureBox.SizeModeChanged: not mapped
-member PictureBox.WaitOnLoad: not mapped
 member PrintDialog.AllowCurrentPage: not mapped
 member PrintDialog.AllowPrintToFile: not mapped
 member PrintDialog.AllowSelection: not mapped
@@ -726,7 +719,6 @@ type MonthCalendar: partial
 type NumericUpDown: partial
 type PageSetupDialog: unsupported
 type Panel: partial
-type PictureBox: partial
 type PrintDialog: unsupported
 type PrintDocument: unsupported
 type PrintPreviewControl: unsupported

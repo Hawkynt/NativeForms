@@ -162,6 +162,14 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(picture), Is.Zero);
   }
 
+  [Test]
+  public void PictureBox_showing_its_error_image_repaints_without_allocating() {
+    var picture = new PictureBox { Bounds = new(0, 0, 100, 100), ErrorImage = new HeadlessImage(16, 16) };
+    Assert.Throws<FileNotFoundException>(() => picture.Load(Path.Combine(TestContext.CurrentContext.WorkDirectory, "no-such-picture.png")));
+
+    Assert.That(MeasureSteadyStatePaint(picture), Is.Zero);
+  }
+
   // ---- Buttons and drop-downs ----
 
   [Test]

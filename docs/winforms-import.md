@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 32 |
-| partial | 29 |
+| mapped | 33 |
+| partial | 28 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 671 |
+| native | 678 |
 | translate | 4 |
 | compat | 2 |
 | drop | 22 |
 | unsupported | 12 |
-| not mapped yet | 676 |
+| not mapped yet | 669 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -97,7 +97,7 @@ only where its behaviour is clear.
 | `OpenFileDialog` | `OpenFileDialog` | mapped | 5/5 | – |
 | `PageSetupDialog` | – | unsupported | 0/9 | – |
 | `Panel` | `Panel` | partial | 2/4 | 0/1 |
-| `PictureBox` | `PictureBox` | partial | 3/7 | 0/3 |
+| `PictureBox` | `PictureBox` | mapped | 7/7 | 3/3 |
 | `PrintDialog` | – | unsupported | 0/9 | – |
 | `PrintDocument` | – | unsupported | 0/2 | 0/4 |
 | `PrintPreviewControl` | – | unsupported | 0/7 | 0/1 |
@@ -538,16 +538,15 @@ Derives from `ScrollableControl`.
 - Events:
   - not mapped yet: `AutoSizeChanged`
 
-### `PictureBox` → `PictureBox` (partial)
+### `PictureBox` → `PictureBox` (mapped)
 
 Derives from `Control`.
 
 - Properties:
-  - mapped: `BorderStyle` (enum), `Image` (image), `SizeMode` (enum)
-  - not mapped yet: `ErrorImage`, `ImageLocation`, `InitialImage`, `WaitOnLoad`
+  - mapped: `BorderStyle` (enum), `ErrorImage` (image), `Image` (image), `ImageLocation`, `InitialImage` (image), `SizeMode` (enum), `WaitOnLoad`
 
 - Events:
-  - not mapped yet: `LoadCompleted`, `LoadProgressChanged`, `SizeModeChanged`
+  - mapped: `LoadCompleted`, `LoadProgressChanged`, `SizeModeChanged`
 
 - Methods:
   - dropped:
@@ -1144,7 +1143,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.ListViewAlignment` | `Hawkynt.NativeForms.ListViewAlignment` | – | – |
 | `System.Windows.Forms.MaskFormat` | `Hawkynt.NativeForms.MaskFormat` | – | – |
 | `System.Windows.Forms.Orientation` | `Hawkynt.NativeForms.Orientation` | – | – |
-| `System.Windows.Forms.PictureBoxSizeMode` | `Hawkynt.NativeForms.PictureBoxSizeMode` | – | `AutoSize` |
+| `System.Windows.Forms.PictureBoxSizeMode` | `Hawkynt.NativeForms.PictureBoxSizeMode` | – | – |
 | `System.Windows.Forms.ProgressBarStyle` | `Hawkynt.NativeForms.ProgressBarStyle` | `Continuous` → `Blocks` | – |
 | `System.Windows.Forms.RichTextBoxScrollBars` | `Hawkynt.NativeForms.RichTextBoxScrollBars` | – | – |
 | `System.Windows.Forms.RightToLeft` | `Hawkynt.NativeForms.RightToLeft` | – | – |
