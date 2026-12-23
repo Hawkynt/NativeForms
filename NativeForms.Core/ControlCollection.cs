@@ -79,6 +79,48 @@ public class ControlCollection : IReadOnlyList<Control> {
     return true;
   }
 
+  /// <summary>
+  /// The controls named <paramref name="key"/> (ignoring case) among the children, and with
+  /// <paramref name="searchAllChildren"/> among all descendants, depth first, as WinForms' <c>Controls.Find</c>.
+  /// </summary>
+  /// <exception cref="ArgumentException"><paramref name="key"/> is null or empty.</exception>
+  public Control[] Find(string key, bool searchAllChildren) {
+    ArgumentException.ThrowIfNullOrEmpty(key);
+    var found = new List<Control>();
+    Collect(this, key, searchAllChildren, found);
+    return [.. found];
+
+    static void Collect(ControlCollection controls, string key, bool deep, List<Control> found) {
+      foreach (var control in controls._items)
+        if (string.Equals(control.Name, key, StringComparison.OrdinalIgnoreCase))
+          found.Add(control);
+      if (deep)
+        foreach (var control in controls._items)
+          if (control.HasChildren)
+            Collect(control.Controls, key, deep, found);
+    }
+  }
+
+  /// <summary>Moves a child last, to the top of the z-order; whether it moved.</summary>
+  internal bool MoveToEnd(Control control) {
+    var index = _items.IndexOf(control);
+    if (index < 0 || index == _items.Count - 1)
+      return false;
+    _items.RemoveAt(index);
+    _items.Add(control);
+    return true;
+  }
+
+  /// <summary>Moves a child first, to the bottom of the z-order; whether it moved.</summary>
+  internal bool MoveToStart(Control control) {
+    var index = _items.IndexOf(control);
+    if (index <= 0)
+      return false;
+    _items.RemoveAt(index);
+    _items.Insert(0, control);
+    return true;
+  }
+
   /// <summary>Whether the control is a direct child.</summary>
   public bool Contains(Control control) => _items.Contains(control);
 

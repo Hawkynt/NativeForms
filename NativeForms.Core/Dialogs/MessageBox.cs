@@ -42,6 +42,40 @@ public enum MessageBoxIcon {
   Information = 0x40,
 }
 
+/// <summary>Which button of a message box starts with the focus, so Enter presses it. The numeric values match <c>System.Windows.Forms.MessageBoxDefaultButton</c> and the Win32 <c>MB_DEFBUTTON*</c> flags.</summary>
+public enum MessageBoxDefaultButton {
+  /// <summary>The first button.</summary>
+  Button1 = 0,
+
+  /// <summary>The second button.</summary>
+  Button2 = 0x100,
+
+  /// <summary>The third button.</summary>
+  Button3 = 0x200,
+
+  /// <summary>The fourth button (the Help button, where one is shown).</summary>
+  Button4 = 0x300,
+}
+
+/// <summary>How a message box is placed and laid out. The numeric values match <c>System.Windows.Forms.MessageBoxOptions</c> and the Win32 <c>MB_*</c> flags.</summary>
+[Flags]
+public enum MessageBoxOptions {
+  /// <summary>No option.</summary>
+  None = 0,
+
+  /// <summary>Shown on the default desktop, even when the application runs on another (Windows only).</summary>
+  DefaultDesktopOnly = 0x20000,
+
+  /// <summary>The text is right-aligned.</summary>
+  RightAlign = 0x80000,
+
+  /// <summary>Text and buttons read right to left.</summary>
+  RtlReading = 0x100000,
+
+  /// <summary>Shown on the active desktop, for a service (Windows only).</summary>
+  ServiceNotification = 0x200000,
+}
+
 /// <summary>
 /// Shows the platform's native message box — <c>MessageBoxW</c> on Windows, a <c>GtkMessageDialog</c>
 /// on Linux — and reports which button the user pressed. Runs application-modal on the calling
@@ -103,16 +137,43 @@ public static class MessageBox {
   public static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
       => Show(owner?.Backend ?? RequireBackend(), owner, text, caption, buttons, icon);
 
+  /// <summary>Shows <paramref name="text"/> with the given buttons and icon, <paramref name="defaultButton"/> focused.</summary>
+  /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
+  public static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
+      => Show(RequireBackend(), null, text, caption, buttons, icon, defaultButton, MessageBoxOptions.None);
+
+  /// <summary>Shows <paramref name="text"/> with the given buttons, icon, focused button and <paramref name="options"/>.</summary>
+  /// <remarks>Right-to-left reading and right alignment apply on every platform; the desktop options only on Windows.</remarks>
+  /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
+  public static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options)
+      => Show(RequireBackend(), null, text, caption, buttons, icon, defaultButton, options);
+
+  /// <summary>Shows <paramref name="text"/> owned by <paramref name="owner"/> with the given buttons and icon, <paramref name="defaultButton"/> focused.</summary>
+  /// <exception cref="InvalidOperationException">The owner is unrealized and no application message loop is running.</exception>
+  public static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
+      => Show(owner?.Backend ?? RequireBackend(), owner, text, caption, buttons, icon, defaultButton, MessageBoxOptions.None);
+
+  /// <summary>Shows <paramref name="text"/> owned by <paramref name="owner"/> with the given buttons, icon, focused button and <paramref name="options"/>.</summary>
+  /// <exception cref="InvalidOperationException">The owner is unrealized and no application message loop is running.</exception>
+  public static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options)
+      => Show(owner?.Backend ?? RequireBackend(), owner, text, caption, buttons, icon, defaultButton, options);
+
   /// <summary>Shows the message box on an explicit backend. Intended for tests.</summary>
   internal static DialogResult Show(IPlatformBackend backend, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
       => Show(backend, null, text, caption, buttons, icon);
 
+  internal static DialogResult Show(IPlatformBackend backend, Form? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
+      => Show(backend, owner, text, caption, buttons, icon, MessageBoxDefaultButton.Button1, MessageBoxOptions.None);
+
   /// <summary>The single funnel every standard overload ends in: the themed box when it is chosen
   /// (<see cref="UseOwnerDrawn"/>), otherwise the platform's, owned by the owner's window peer.</summary>
-  internal static DialogResult Show(IPlatformBackend backend, Form? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
+  internal static DialogResult Show(IPlatformBackend backend, Form? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon,
+      MessageBoxDefaultButton defaultButton, MessageBoxOptions options)
       => DrawsItself(backend.Theme)
-          ? ShowOwnerDrawn(backend, owner, text, caption, buttons, icon, null)
-          : backend.ShowMessageBox(text ?? string.Empty, caption ?? string.Empty, buttons, icon, owner?.WindowPeer);
+          ? ShowOwnerDrawn(backend, owner, text, caption, buttons, icon, null, defaultButton)
+          : defaultButton == MessageBoxDefaultButton.Button1 && options == MessageBoxOptions.None
+            ? backend.ShowMessageBox(text ?? string.Empty, caption ?? string.Empty, buttons, icon, owner?.WindowPeer)
+            : backend.ShowMessageBox(text ?? string.Empty, caption ?? string.Empty, buttons, icon, defaultButton, options, owner?.WindowPeer);
 
   /// <summary>Whether the standard overloads draw the box themselves under <paramref name="theme"/>.</summary>
   private static bool DrawsItself(ITheme theme)
@@ -159,9 +220,11 @@ public static class MessageBox {
 
   /// <summary>Runs the owner-drawn dialog for a standard button set with a custom icon and maps the
   /// clicked index back to a <see cref="DialogResult"/>.</summary>
-  private static DialogResult ShowOwnerDrawn(IPlatformBackend backend, Form? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon standardIcon, IImage? icon) {
+  private static DialogResult ShowOwnerDrawn(IPlatformBackend backend, Form? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon standardIcon, IImage? icon,
+      MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1) {
     var set = StandardButtons(buttons);
-    var form = new MessageBoxForm(backend, text ?? string.Empty, caption ?? string.Empty, icon, standardIcon, set.Labels, set.Default, set.Cancel);
+    var focused = defaultButton == MessageBoxDefaultButton.Button1 ? set.Default : Math.Min((int)defaultButton >> 8, set.Labels.Length - 1);
+    var form = new MessageBoxForm(backend, text ?? string.Empty, caption ?? string.Empty, icon, standardIcon, set.Labels, focused, set.Cancel);
     ConfiguredForTest?.Invoke(form);
     form.ShowDialog(owner, backend);
     return form.ClickedIndex >= 0 ? set.Results[form.ClickedIndex] : DialogResult.Cancel;

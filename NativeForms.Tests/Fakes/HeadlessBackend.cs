@@ -25,11 +25,11 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// for the nested modal loop — tests use it to click buttons or close the dialog.</summary>
   public Action<HeadlessWindowPeer>? ModalAction { get; set; }
 
-  /// <summary>Every <see cref="ShowMessageBox"/> call, in the order it arrived — including the
+  /// <summary>Every <see cref="ShowMessageBox(string, string, MessageBoxButtons, MessageBoxIcon, IWindowPeer?)"/> call, in the order it arrived — including the
   /// owner window peer (or <see langword="null"/> for the ownerless overloads).</summary>
   public List<(string Text, string Caption, MessageBoxButtons Buttons, MessageBoxIcon Icon, IWindowPeer? Owner)> MessageBoxes { get; } = [];
 
-  /// <summary>The scripted verdict <see cref="ShowMessageBox"/> returns.</summary>
+  /// <summary>The scripted verdict <see cref="ShowMessageBox(string, string, MessageBoxButtons, MessageBoxIcon, IWindowPeer?)"/> returns.</summary>
   public DialogResult MessageBoxResult { get; set; } = DialogResult.OK;
 
   /// <summary>The options of the most recent <see cref="ShowFileDialog"/> call.</summary>
@@ -50,7 +50,7 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// <summary>The scripted font <see cref="ShowFontDialog(Font)"/> returns (null = user cancelled).</summary>
   public Font? FontDialogResult { get; set; }
 
-  /// <summary>Verdicts <see cref="ShowMessageBox"/> answers in turn before falling back to <see cref="MessageBoxResult"/>.</summary>
+  /// <summary>Verdicts <see cref="ShowMessageBox(string, string, MessageBoxButtons, MessageBoxIcon, IWindowPeer?)"/> answers in turn before falling back to <see cref="MessageBoxResult"/>.</summary>
   public Queue<DialogResult> MessageBoxResults { get; } = new();
 
   /// <summary>
@@ -447,6 +447,94 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public void Quit() => this.DidQuit = true;
 
+  // --- The runtime API seams (#471) --------------------------------------------------------------
+
+  /// <summary>How many times <see cref="DoEvents"/> pumped.</summary>
+  public int DoEventsCount { get; private set; }
+
+  /// <summary>Runs while <see cref="DoEvents"/> pumps, as waiting messages would.</summary>
+  public Action? DoEventsAction { get; set; }
+
+  public void DoEvents() {
+    ++this.DoEventsCount;
+    this.DoEventsAction?.Invoke();
+  }
+
+  /// <summary>Whether the fake raises <see cref="Application.Idle"/> itself; off plays a backend that leaves it to the core's timer.</summary>
+  public bool RaisesIdle { get; set; } = true;
+
+  /// <summary>The idle handler the core handed over, if any; a test calls it as the loop would.</summary>
+  public Action? IdleHandler { get; private set; }
+
+  public bool SetIdleHandler(Action? handler) {
+    if (!this.RaisesIdle)
+      return false;
+    this.IdleHandler = handler;
+    return true;
+  }
+
+  /// <summary>Every message box with a default button or options, in order.</summary>
+  public List<(string Text, MessageBoxButtons Buttons, MessageBoxDefaultButton DefaultButton, MessageBoxOptions Options)> ExtendedMessageBoxes { get; } = [];
+
+  public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon,
+      MessageBoxDefaultButton defaultButton, MessageBoxOptions options, IWindowPeer? owner) {
+    this.ExtendedMessageBoxes.Add((text, buttons, defaultButton, options));
+    return this.ShowMessageBox(text, caption, buttons, icon, owner);
+  }
+
+  /// <summary>The monitors <see cref="GetScreens"/> reports; <see langword="null"/> plays a backend that cannot enumerate them.</summary>
+  public IReadOnlyList<ScreenInfo>? Screens { get; set; }
+
+  public IReadOnlyList<ScreenInfo>? GetScreens() => this.Screens;
+
+  /// <summary>The metrics <see cref="GetSystemMetric"/> reports; a missing one plays a platform without it.</summary>
+  public Dictionary<SystemMetric, int> Metrics { get; } = [];
+
+  public int? GetSystemMetric(SystemMetric metric) => this.Metrics.TryGetValue(metric, out var value) ? value : null;
+
+  /// <summary>What <see cref="GetModifierKeys"/> reports.</summary>
+  public Keys ModifierKeys { get; set; }
+
+  public Keys GetModifierKeys() => this.ModifierKeys;
+
+  /// <summary>What <see cref="GetMouseButtons"/> reports.</summary>
+  public MouseButtons MouseButtons { get; set; }
+
+  public MouseButtons GetMouseButtons() => this.MouseButtons;
+
+  /// <summary>How many times the clipboard was cleared.</summary>
+  public int ClipboardClears { get; private set; }
+
+  public void ClearClipboard() {
+    ++this.ClipboardClears;
+    this.ClipboardText = null;
+    this.ClipboardImage = null;
+  }
+
+  /// <summary>The image on the fake clipboard.</summary>
+  public IImage? ClipboardImage { get; set; }
+
+  public bool SetClipboardImage(IImage image) {
+    this.ClipboardImage = image;
+    return true;
+  }
+
+  public IImage? GetClipboardImage() => this.ClipboardImage;
+
+  /// <summary>Whether the fake synthesizes keys itself; off (the default) leaves them to the core.</summary>
+  public bool SynthesizesKeys { get; set; }
+
+  /// <summary>Every key stroke the fake synthesized.</summary>
+  public List<KeyStroke> SentKeys { get; } = [];
+
+  public bool SendKeys(ReadOnlySpan<KeyStroke> strokes) {
+    if (!this.SynthesizesKeys)
+      return false;
+    foreach (var stroke in strokes)
+      this.SentKeys.Add(stroke);
+    return true;
+  }
+
   private T Track<T>(T peer) where T : HeadlessPeer {
     peer.Owner = this;
     this.Created.Add(peer);
@@ -779,6 +867,11 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
   public void RemoveChild(IControlPeer child) => this.Children.Remove(child);
 
   public void Show() => this.Shown = true;
+
+  /// <summary>How many times the core asked the window to come to the front.</summary>
+  public int ActivateCount { get; private set; }
+
+  public void Activate() => ++this.ActivateCount;
 
   public void SetBorderStyle(FormBorderStyle borderStyle) {
     this.BorderStyle = borderStyle;

@@ -205,8 +205,10 @@ public static partial class Application {
         backend.SetApplicationAppearance(IsDark(theme.WindowBackground));
       var window = mainForm.RealizeWindow(backend);
       Timer.ArmPendingTimers();
+      AttachRuntime(backend);
       backend.Run(window);
     } finally {
+      DetachRuntime(backend);
       DetachRenderingMode(backend);
       SynchronizationContext.SetSynchronizationContext(previousContext);
       _loopThreadId = -1;

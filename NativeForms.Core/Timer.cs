@@ -140,6 +140,12 @@ public sealed class Timer : Component {
     }
   }
 
-  /// <summary>Forwards a native tick to <see cref="Tick"/> subscribers; allocation-free.</summary>
-  private void OnPeerTick(object? sender, EventArgs e) => Tick?.Invoke(this, EventArgs.Empty);
+  /// <summary>Forwards a native tick to <see cref="Tick"/> subscribers; allocation-free. An exception goes to <see cref="Application.ThreadException"/> when somebody handles it there.</summary>
+  private void OnPeerTick(object? sender, EventArgs e) {
+    try {
+      Tick?.Invoke(this, EventArgs.Empty);
+    } catch (Exception exception) when (Application.HasThreadExceptionHandler) {
+      Application.OnThreadException(exception);
+    }
+  }
 }

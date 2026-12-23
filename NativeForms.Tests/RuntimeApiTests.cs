@@ -1,0 +1,546 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.Tests.Fakes;
+
+namespace Hawkynt.NativeForms.Tests;
+
+/// <summary>
+/// The runtime members WinForms code-behind calls (#471), on the headless backend: Application, MessageBox's
+/// default button and options, the Control and Form members, the clipboard's images and data objects,
+/// <see cref="Cursor.Current"/>, <see cref="Screen"/>, <see cref="SystemInformation"/> and <see cref="SendKeys"/>.
+/// </summary>
+[TestFixture]
+[NonParallelizable]
+internal sealed class RuntimeApiTests {
+  [SetUp]
+  [TearDown]
+  public void Reset() {
+    BackendRegistry.Clear();
+    MessageBox.ConfiguredForTest = null;
+    MessageBox.UseOwnerDrawn = null;
+    Application.ProductName = null!;
+    Application.ProductVersion = null!;
+  }
+
+  // --- Application ---------------------------------------------------------------------------------
+
+  [Test]
+  public void StartupPath_is_the_application_folder_without_a_trailing_separator() {
+    Assert.That(Application.StartupPath, Is.EqualTo(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory)));
+    Assert.That(Application.StartupPath, Does.Not.EndWith(Path.DirectorySeparatorChar.ToString()));
+  }
+
+  [Test]
+  public void ExecutablePath_is_the_process_executable() => Assert.That(Application.ExecutablePath, Is.EqualTo(Environment.ProcessPath));
+
+  [Test]
+  public void ProductName_and_version_can_be_set_and_fall_back_to_the_executable() {
+    Assert.That(Application.ProductName, Is.Not.Empty);
+    Assert.That(Application.ProductVersion, Is.Not.Empty);
+
+    Application.ProductName = "Ledger";
+    Application.ProductVersion = "2.1";
+
+    Assert.That((Application.ProductName, Application.ProductVersion), Is.EqualTo(("Ledger", "2.1")));
+  }
+
+  [Test]
+  public void OpenForms_follows_forms_opening_and_closing() {
+    var backend = new HeadlessBackend();
+    var main = new Form { Name = "main" };
+    var tool = new Form { Name = "tool" };
+    int before = -1, during = -1, afterClose = -1;
+    Form? byName = null;
+    backend.RunAction = () => {
+      before = Application.OpenForms.Count;
+      tool.Show();
+      during = Application.OpenForms.Count;
+      byName = Application.OpenForms["TOOL"];
+      tool.Close();
+      afterClose = Application.OpenForms.Count;
+    };
+
+    Application.Run(main, backend);
+
+    Assert.Multiple(() => {
+      Assert.That(Application.OpenForms, Does.Not.Contain(tool));
+      Assert.That(during, Is.EqualTo(before + 1));
+      Assert.That(byName, Is.SameAs(tool));
+      Assert.That(afterClose, Is.EqualTo(before));
+    });
+  }
+
+  [Test]
+  public void DoEvents_pumps_the_running_loop_and_is_a_no_op_without_one() {
+    var backend = new HeadlessBackend();
+    Application.DoEvents();
+    backend.RunAction = Application.DoEvents;
+
+    Application.Run(new Form(), backend);
+
+    Assert.That(backend.DoEventsCount, Is.EqualTo(1));
+  }
+
+  [Test]
+  public void Idle_is_raised_by_the_backend_loop_while_subscribed() {
+    var backend = new HeadlessBackend();
+    var raised = 0;
+    void OnIdle(object? sender, EventArgs e) => ++raised;
+    backend.RunAction = () => {
+      backend.IdleHandler!();
+      Application.Idle -= OnIdle;
+    };
+    Application.Idle += OnIdle;
+    try {
+      Application.Run(new Form(), backend);
+    } finally {
+      Application.Idle -= OnIdle;
+    }
+
+    Assert.That(raised, Is.EqualTo(1));
+    Assert.That(backend.IdleHandler, Is.Null, "unsubscribing stops the loop's notification");
+  }
+
+  [Test]
+  public void Idle_falls_back_to_a_timer_on_a_backend_without_a_loop_hook() {
+    var backend = new HeadlessBackend { RaisesIdle = false };
+    var raised = 0;
+    void OnIdle(object? sender, EventArgs e) => ++raised;
+    backend.RunAction = () => backend.Timers.Single(t => t.IsRunning).FireTick();
+    Application.Idle += OnIdle;
+    try {
+      Application.Run(new Form(), backend);
+    } finally {
+      Application.Idle -= OnIdle;
+    }
+
+    Assert.That(raised, Is.EqualTo(1));
+  }
+
+  [Test]
+  public void ThreadException_receives_what_a_timer_tick_or_posted_work_throws() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    var timer = new Timer { Interval = 10 };
+    timer.Tick += (_, _) => throw new InvalidOperationException("tick");
+    var caught = new List<string>();
+    void OnThreadException(object sender, System.Threading.ThreadExceptionEventArgs e) => caught.Add(e.Exception.Message);
+    backend.RunAction = () => {
+      timer.Start();
+      backend.Timers.Single(t => t.IsRunning).FireTick();
+      form.BeginInvoke(() => throw new InvalidOperationException("posted"));
+      timer.Stop();
+    };
+    Application.ThreadException += OnThreadException;
+    try {
+      Application.Run(form, backend);
+    } finally {
+      Application.ThreadException -= OnThreadException;
+      timer.Dispose();
+    }
+
+    Assert.That(caught, Is.EqualTo(new[] { "tick", "posted" }));
+  }
+
+  [Test]
+  public void Without_a_ThreadException_handler_a_tick_still_throws() {
+    var backend = new HeadlessBackend();
+    var timer = new Timer { Interval = 10 };
+    timer.Tick += (_, _) => throw new InvalidOperationException("tick");
+    backend.RunAction = () => {
+      timer.Start();
+      backend.Timers.Single(t => t.IsRunning).FireTick();
+    };
+
+    try {
+      Assert.Throws<InvalidOperationException>(() => Application.Run(new Form(), backend));
+    } finally {
+      timer.Dispose();
+    }
+  }
+
+  [Test]
+  public void ApplicationExit_is_raised_when_the_loop_ends() {
+    var backend = new HeadlessBackend();
+    var sequence = new List<string>();
+    void OnExit(object? sender, EventArgs e) => sequence.Add("exit");
+    backend.RunAction = () => sequence.Add("loop");
+    Application.ApplicationExit += OnExit;
+    try {
+      Application.Run(new Form(), backend);
+    } finally {
+      Application.ApplicationExit -= OnExit;
+    }
+
+    Assert.That(sequence, Is.EqualTo(new[] { "loop", "exit" }));
+  }
+
+  // --- MessageBox ----------------------------------------------------------------------------------
+
+  [Test]
+  public void The_default_button_and_options_reach_the_platform_box() {
+    var backend = new HeadlessBackend { MessageBoxResult = DialogResult.No };
+    MessageBox.UseOwnerDrawn = false;
+
+    var result = MessageBox.Show(backend, null, "Save?", "App", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+      MessageBoxDefaultButton.Button2, MessageBoxOptions.RtlReading);
+
+    Assert.That(result, Is.EqualTo(DialogResult.No));
+    Assert.That(backend.ExtendedMessageBoxes.Single(), Is.EqualTo(("Save?", MessageBoxButtons.YesNo, MessageBoxDefaultButton.Button2, MessageBoxOptions.RtlReading)));
+  }
+
+  [Test]
+  public void Without_a_default_button_or_options_the_plain_platform_box_is_asked() {
+    var backend = new HeadlessBackend();
+    MessageBox.UseOwnerDrawn = false;
+
+    MessageBox.Show(backend, null, "Hi", "App", MessageBoxButtons.OK, MessageBoxIcon.None, MessageBoxDefaultButton.Button1, MessageBoxOptions.None);
+
+    Assert.That(backend.ExtendedMessageBoxes, Is.Empty);
+    Assert.That(backend.MessageBoxes, Has.Count.EqualTo(1));
+  }
+
+  [Test]
+  public void The_owner_drawn_box_focuses_the_default_button() {
+    var backend = new HeadlessBackend();
+    MessageBox.UseOwnerDrawn = true;
+    MessageBoxForm? shown = null;
+    MessageBox.ConfiguredForTest = form => {
+      shown = form;
+      backend.ModalAction = _ => form.AcceptButton!.PerformClick();
+    };
+
+    var result = MessageBox.Show(backend, null, "Discard?", "App", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning,
+      MessageBoxDefaultButton.Button3, MessageBoxOptions.None);
+
+    Assert.That(result, Is.EqualTo(DialogResult.Cancel));
+    Assert.That(shown!.AcceptButton, Is.SameAs(shown.Buttons[2]));
+  }
+
+  // --- Control and Form ----------------------------------------------------------------------------
+
+  [Test]
+  public void ModifierKeys_MouseButtons_and_MousePosition_read_the_backend() {
+    BackendRegistry.Register(new HeadlessBackend { ModifierKeys = Keys.Shift | Keys.Control, MouseButtons = MouseButtons.Right, CursorPosition = new Point(5, 7) });
+
+    Assert.Multiple(() => {
+      Assert.That(Control.ModifierKeys, Is.EqualTo(Keys.Shift | Keys.Control));
+      Assert.That(Control.MouseButtons, Is.EqualTo(MouseButtons.Right));
+      Assert.That(Control.MousePosition, Is.EqualTo(new Point(5, 7)));
+    });
+  }
+
+  [Test]
+  public void GetChildAtPoint_returns_the_topmost_child_and_skips_on_request() {
+    var panel = new Panel { Bounds = new(0, 0, 200, 100) };
+    var below = new Button { Bounds = new(0, 0, 100, 50) };
+    var above = new Button { Bounds = new(50, 0, 100, 50), Visible = false };
+    panel.Controls.Add(below);
+    panel.Controls.Add(above);
+
+    Assert.Multiple(() => {
+      Assert.That(panel.GetChildAtPoint(new Point(60, 10)), Is.SameAs(above));
+      Assert.That(panel.GetChildAtPoint(new Point(60, 10), GetChildAtPointSkip.Invisible), Is.SameAs(below));
+      Assert.That(panel.GetChildAtPoint(new Point(190, 90)), Is.Null);
+    });
+  }
+
+  [Test]
+  public void BringToFront_and_SendToBack_restack_the_siblings_and_their_peers() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    Button a = new() { Name = "a" }, b = new() { Name = "b" }, c = new() { Name = "c" };
+    form.Controls.AddRange(a, b, c);
+    form.RealizeWindow(backend);
+    var window = (HeadlessWindowPeer)form.WindowPeer!;
+
+    a.BringToFront();
+    var front = form.Controls.Select(x => x.Name).ToArray();
+    var peersFront = window.Children.Select(p => ((HeadlessPeer)p).Text).ToArray();
+    a.SendToBack();
+
+    Assert.Multiple(() => {
+      Assert.That(front, Is.EqualTo(new[] { "b", "c", "a" }));
+      Assert.That(peersFront[^1], Is.EqualTo(a.Text), "the native child sits on top");
+      Assert.That(form.Controls.Select(x => x.Name), Is.EqualTo(new[] { "a", "b", "c" }));
+      Assert.That(window.Children, Has.Count.EqualTo(3));
+      Assert.That(a.IsHandleCreated && b.IsHandleCreated && c.IsHandleCreated, Is.True);
+    });
+  }
+
+  [Test]
+  public void Controls_Find_searches_by_name_ignoring_case_and_optionally_deep() {
+    var form = new Form();
+    var panel = new Panel { Name = "panel" };
+    var inner = new Label { Name = "status" };
+    var top = new Label { Name = "Status" };
+    panel.Controls.Add(inner);
+    form.Controls.Add(panel);
+    form.Controls.Add(top);
+
+    Assert.Multiple(() => {
+      Assert.That(form.Controls.Find("status", false), Is.EqualTo(new Control[] { top }));
+      Assert.That(form.Controls.Find("STATUS", true), Is.EqualTo(new Control[] { top, inner }));
+      Assert.Throws<ArgumentException>(() => form.Controls.Find("", true));
+    });
+  }
+
+  [Test]
+  public void BeginInvoke_returns_a_result_EndInvoke_waits_for() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    IAsyncResult? result = null;
+    var ran = false;
+    backend.RunAction = () => result = form.BeginInvoke(() => ran = true);
+
+    Application.Run(form, backend);
+
+    Assert.That(result!.IsCompleted, Is.True);
+    Assert.That(form.EndInvoke(result), Is.Null);
+    Assert.That(ran, Is.True);
+  }
+
+  [Test]
+  public void EndInvoke_rethrows_what_the_work_threw_when_ThreadException_handled_it_too() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    IAsyncResult? result = null;
+    void Ignore(object sender, System.Threading.ThreadExceptionEventArgs e) { }
+    backend.RunAction = () => result = form.BeginInvoke(() => throw new FormatException("bad"));
+    Application.ThreadException += Ignore;
+    try {
+      Application.Run(form, backend);
+    } finally {
+      Application.ThreadException -= Ignore;
+    }
+
+    Assert.Throws<FormatException>(() => form.EndInvoke(result!));
+  }
+
+  [Test]
+  public void Invoke_of_a_function_returns_its_result() => Assert.That(new Button().Invoke(() => 42), Is.EqualTo(42));
+
+  [Test]
+  public void Show_Hide_and_Select_drive_visibility_and_focus() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    var box = new TextBox();
+    form.Controls.Add(box);
+    form.RealizeWindow(backend);
+
+    box.Hide();
+    var hidden = box.Visible;
+    box.Show();
+    box.Select();
+
+    Assert.That(hidden, Is.False);
+    Assert.That(box.Visible, Is.True);
+    Assert.That(((HeadlessPeer)box.Peer!).FocusRequested, Is.True);
+  }
+
+  [Test]
+  public void Activate_brings_the_window_forward_and_Dispose_releases_it() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    form.Activate();
+    form.RealizeWindow(backend);
+    var window = (HeadlessWindowPeer)form.WindowPeer!;
+
+    form.Activate();
+    using (form) { }
+
+    Assert.That(window.ActivateCount, Is.EqualTo(1));
+    Assert.That(form.IsHandleCreated, Is.False);
+  }
+
+  [TestCase(true, CloseReason.ProgrammaticClosing)]
+  [TestCase(false, CloseReason.UserClosing)]
+  public void FormClosed_carries_the_close_reason(bool byCode, CloseReason expected) {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    CloseReason? reason = null;
+    form.FormClosed += (_, e) => reason = e.CloseReason;
+    form.RealizeWindow(backend);
+    var window = (HeadlessWindowPeer)form.WindowPeer!;
+
+    if (byCode)
+      form.Close();
+    else
+      window.Close();
+
+    Assert.That(reason, Is.EqualTo(expected));
+  }
+
+  // --- Clipboard -----------------------------------------------------------------------------------
+
+  [Test]
+  public void The_clipboard_clears_and_carries_images() {
+    var backend = new HeadlessBackend { ClipboardText = "x" };
+    var image = new HeadlessImage(3, 2);
+    bool? before = null, after = null;
+    IImage? read = null;
+    backend.RunAction = () => {
+      before = Clipboard.ContainsImage();
+      Clipboard.SetImage(image);
+      after = Clipboard.ContainsImage();
+      read = Clipboard.GetImage();
+      Clipboard.Clear();
+    };
+
+    Application.Run(new Form(), backend);
+
+    Assert.Multiple(() => {
+      Assert.That((before, after), Is.EqualTo(((bool?)false, (bool?)true)));
+      Assert.That(read, Is.SameAs(image));
+      Assert.That(backend.ClipboardClears, Is.EqualTo(1));
+      Assert.That(backend.ClipboardText, Is.Null);
+    });
+  }
+
+  [Test]
+  public void SetDataObject_and_GetDataObject_speak_text_and_images() {
+    var backend = new HeadlessBackend();
+    IDataObject? read = null;
+    backend.RunAction = () => {
+      Clipboard.SetDataObject("hello", true);
+      backend.ClipboardText = backend.ClipboardTexts[^1];
+      read = Clipboard.GetDataObject();
+      var data = new DataObject();
+      data.SetText("again");
+      Clipboard.SetDataObject(data);
+    };
+
+    Application.Run(new Form(), backend);
+
+    Assert.Multiple(() => {
+      Assert.That(read!.GetDataPresent(DataFormats.Text), Is.True);
+      Assert.That(read.GetData(DataFormats.Text), Is.EqualTo("hello"));
+      Assert.That(read.GetDataPresent(DataFormats.Bitmap), Is.False);
+      Assert.That(backend.ClipboardTexts, Is.EqualTo(new[] { "hello", "again" }));
+    });
+  }
+
+  // --- Cursor.Current ------------------------------------------------------------------------------
+
+  [Test]
+  public void Cursor_Current_shows_everywhere_and_Default_gives_each_control_its_own_back() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    var link = new Button { Cursor = Cursors.Hand };
+    form.Controls.Add(link);
+    form.RealizeWindow(backend);
+    var peer = (HeadlessPeer)link.Peer!;
+
+    Cursor.Current = Cursors.WaitCursor;
+    var during = (Cursor.Current, peer.Cursor, ((HeadlessPeer)form.Peer!).Cursor);
+    Cursor.Current = Cursors.Default;
+    form.Close();
+
+    Assert.That(during, Is.EqualTo((Cursors.Wait, Cursors.Wait, Cursors.Wait)));
+    Assert.That(peer.Cursor, Is.SameAs(Cursors.Hand));
+    Assert.That(Cursor.Current, Is.SameAs(Cursors.Default));
+  }
+
+  // --- Screen and SystemInformation -----------------------------------------------------------------
+
+  [Test]
+  public void Screen_lists_the_backends_monitors_primary_first_and_finds_by_point_and_control() {
+    var left = new ScreenInfo(new(-1280, 0, 1280, 1024), new(-1280, 0, 1280, 984), false, "LEFT");
+    var main = new ScreenInfo(new(0, 0, 1920, 1080), new(0, 0, 1920, 1040), true, "MAIN");
+    BackendRegistry.Register(new HeadlessBackend { Screens = [left, main] });
+    var form = new Form { Bounds = new(-900, 100, 400, 300) };
+
+    Assert.Multiple(() => {
+      Assert.That(Screen.AllScreens.Select(s => s.DeviceName), Is.EqualTo(new[] { "MAIN", "LEFT" }));
+      Assert.That(Screen.PrimaryScreen.WorkingArea, Is.EqualTo(new Rectangle(0, 0, 1920, 1040)));
+      Assert.That(Screen.FromPoint(new Point(-5, 5)).DeviceName, Is.EqualTo("LEFT"));
+      Assert.That(Screen.FromPoint(new Point(5000, 5)).DeviceName, Is.EqualTo("MAIN"), "a point off every screen takes the nearest");
+      Assert.That(Screen.FromControl(form).DeviceName, Is.EqualTo("LEFT"));
+      Assert.That(SystemInformation.MonitorCount, Is.EqualTo(2));
+      Assert.That(SystemInformation.VirtualScreen, Is.EqualTo(new Rectangle(-1280, 0, 3200, 1080)));
+      Assert.That(SystemInformation.WorkingArea, Is.EqualTo(new Rectangle(0, 0, 1920, 1040)));
+    });
+  }
+
+  [Test]
+  public void Without_monitor_enumeration_there_is_one_screen_of_the_backends_size() {
+    BackendRegistry.Register(new HeadlessBackend { ScreenSize = new(1024, 768) });
+
+    var screen = Screen.PrimaryScreen;
+
+    Assert.That((screen.Bounds, screen.WorkingArea, screen.Primary, Screen.AllScreens.Length),
+      Is.EqualTo((new Rectangle(0, 0, 1024, 768), new Rectangle(0, 0, 1024, 768), true, 1)));
+  }
+
+  [Test]
+  public void SystemInformation_asks_the_backend_and_falls_back_to_the_Windows_defaults() {
+    var backend = new HeadlessBackend();
+    backend.Metrics[SystemMetric.DoubleClickTime] = 400;
+    backend.Metrics[SystemMetric.MouseButtonsSwapped] = 1;
+    backend.Metrics[SystemMetric.DragWidth] = 8;
+    BackendRegistry.Register(backend);
+
+    Assert.Multiple(() => {
+      Assert.That(SystemInformation.DoubleClickTime, Is.EqualTo(400));
+      Assert.That(SystemInformation.MouseButtonsSwapped, Is.True);
+      Assert.That(SystemInformation.DragSize, Is.EqualTo(new Size(8, 4)));
+      Assert.That(SystemInformation.VerticalScrollBarWidth, Is.EqualTo(17));
+      Assert.That(SystemInformation.CaptionHeight, Is.EqualTo(23));
+      Assert.That(SystemInformation.BorderSize, Is.EqualTo(new Size(1, 1)));
+      Assert.That(SystemInformation.ComputerName, Is.EqualTo(Environment.MachineName));
+      Assert.That(SystemInformation.UserName, Is.EqualTo(Environment.UserName));
+    });
+  }
+
+  // --- SendKeys -------------------------------------------------------------------------------------
+
+  [TestCase("ab", "a↓ a↑ b↓ b↑")]
+  [TestCase("{TAB}", "Tab↓ Tab↑")]
+  [TestCase("+{TAB}", "ShiftKey↓ Tab↓ Tab↑ ShiftKey↑")]
+  [TestCase("^c", "ControlKey↓ C↓ C↑ ControlKey↑")]
+  [TestCase("+(ab)c", "ShiftKey↓ A↓ A↑ B↓ B↑ ShiftKey↑ c↓ c↑")]
+  [TestCase("{LEFT 2}~", "Left↓ Left↑ Left↓ Left↑ Return↓ Return↑")]
+  [TestCase("{+}{{}{}}", "+↓ +↑ {↓ {↑ }↓ }↑")]
+  [TestCase("%{F4}", "Menu↓ F4↓ F4↑ Menu↑")]
+  public void SendKeys_syntax_becomes_presses_and_releases(string keys, string expected) {
+    var strokes = SendKeys.Parse(keys).Select(s => (s.Key == Keys.None ? s.Character.ToString() : s.Key.ToString()) + (s.Down ? "↓" : "↑"));
+
+    Assert.That(string.Join(' ', strokes), Is.EqualTo(expected));
+  }
+
+  [TestCase("{")]
+  [TestCase("(a")]
+  [TestCase("a)")]
+  [TestCase("{NOSUCHKEY}")]
+  public void Invalid_SendKeys_syntax_is_refused(string keys) => Assert.Throws<ArgumentException>(() => SendKeys.Parse(keys));
+
+  [Test]
+  public void SendKeys_types_into_the_focused_text_box_and_tabs_on() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    var first = new TextBox { TabIndex = 0 };
+    var second = new TextBox { TabIndex = 1 };
+    form.Controls.AddRange(first, second);
+    backend.RunAction = () => {
+      first.Focus();
+      SendKeys.Send("hi{TAB}");
+    };
+
+    Application.Run(form, backend);
+
+    Assert.That(first.Text, Is.EqualTo("hi"));
+    Assert.That(form.ActiveControl, Is.SameAs(second));
+  }
+
+  [Test]
+  public void A_backend_that_synthesizes_keys_gets_them_all() {
+    var backend = new HeadlessBackend { SynthesizesKeys = true };
+    backend.RunAction = () => SendKeys.SendWait("^a");
+
+    Application.Run(new Form(), backend);
+
+    Assert.That(backend.SentKeys, Has.Count.EqualTo(4));
+    Assert.That(backend.DoEventsCount, Is.EqualTo(1), "SendWait processes what was sent");
+  }
+}

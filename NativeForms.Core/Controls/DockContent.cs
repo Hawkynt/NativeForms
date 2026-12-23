@@ -148,7 +148,7 @@ public class DockContent : Panel {
   /// window was closed comes back to the place it floated from; a pane that was never placed opens in
   /// the document well. A pane already on screen is activated. Without an owner this is a no-op.
   /// </summary>
-  public void Show() {
+  public new void Show() {
     if (this.DockPanel is null)
       return;
 

@@ -318,4 +318,69 @@ public interface IPlatformBackend {
 
   /// <summary>Requests that the running message loop exit.</summary>
   void Quit();
+
+  /// <summary>
+  /// Processes the messages waiting in the loop's queue and returns without waiting for more: the seam behind
+  /// <see cref="Application.DoEvents"/>. The default does nothing.
+  /// </summary>
+  void DoEvents() { }
+
+  /// <summary>
+  /// Asks the loop to call <paramref name="handler"/> each time it has processed what was waiting and is about
+  /// to wait, or stops that for <see langword="null"/>: the seam behind <see cref="Application.Idle"/>. Returns
+  /// whether the backend does it; the default declines, and the core raises the event from a timer instead.
+  /// </summary>
+  bool SetIdleHandler(Action? handler) => false;
+
+  /// <summary>
+  /// Shows the native message box like <see cref="ShowMessageBox(string, string, MessageBoxButtons, MessageBoxIcon, IWindowPeer)"/>,
+  /// with the button that starts focused and the <see cref="MessageBoxOptions"/> the platform knows. The default
+  /// forwards without them.
+  /// </summary>
+  DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon,
+      MessageBoxDefaultButton defaultButton, MessageBoxOptions options, IWindowPeer? owner)
+      => this.ShowMessageBox(text, caption, buttons, icon, owner);
+
+  /// <summary>
+  /// The monitors of the desktop — the seam behind <see cref="Screen"/> — or <see langword="null"/> when the
+  /// platform cannot enumerate them (the default): the core then reports one screen of <see cref="GetScreenSize"/>.
+  /// </summary>
+  IReadOnlyList<ScreenInfo>? GetScreens() => null;
+
+  /// <summary>
+  /// One desktop metric or setting — the seam behind <see cref="SystemInformation"/> — or <see langword="null"/>
+  /// when the platform has none (the default): the core then answers with the Windows default at 96 DPI.
+  /// </summary>
+  int? GetSystemMetric(SystemMetric metric) => null;
+
+  /// <summary>
+  /// The modifier keys held down right now, outside any key event — the seam behind <see cref="Control.ModifierKeys"/>.
+  /// The default reports none.
+  /// </summary>
+  Keys GetModifierKeys() => Keys.None;
+
+  /// <summary>
+  /// The mouse buttons held down right now, outside any mouse event — the seam behind <see cref="Control.MouseButtons"/>.
+  /// The default reports none.
+  /// </summary>
+  MouseButtons GetMouseButtons() => MouseButtons.None;
+
+  /// <summary>Empties the system clipboard. The default replaces its content with nothing it can (no-op).</summary>
+  void ClearClipboard() { }
+
+  /// <summary>
+  /// Places an image this backend created on the clipboard, replacing its content. Returns whether it did; the
+  /// default declines.
+  /// </summary>
+  bool SetClipboardImage(IImage image) => false;
+
+  /// <summary>The image on the clipboard, as an image of this backend, or <see langword="null"/> (the default).</summary>
+  IImage? GetClipboardImage() => null;
+
+  /// <summary>
+  /// Synthesizes key strokes as if the user typed them, into whichever window has the keyboard focus — the seam
+  /// behind <see cref="SendKeys"/>. Returns whether the platform did; the default declines, and the core delivers
+  /// the keys to the focused control of the active form itself.
+  /// </summary>
+  bool SendKeys(ReadOnlySpan<KeyStroke> strokes) => false;
 }
