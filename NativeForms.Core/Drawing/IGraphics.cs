@@ -185,6 +185,21 @@ public interface IGraphics {
   void FillPolygon(Color color, ReadOnlySpan<Point> points) => Strokes.FillPolygon(this, color, points);
 
   /// <summary>
+  /// Fills a path of several closed figures as one shape: <paramref name="points"/> holds the figures'
+  /// vertices one after the other, <paramref name="figureLengths"/> how many belong to each, and
+  /// <paramref name="fillMode"/> decides what is inside where figures overlap — by the default
+  /// <see cref="FillMode.Alternate"/> rule a figure inside another is a hole, as in a GDI+
+  /// <c>GraphicsPath</c>. Vertices are pixel corners, as for <see cref="FillPolygon"/>; a figure of
+  /// fewer than three points adds nothing, and lengths beyond the points given are cut short.
+  /// </summary>
+  /// <remarks>
+  /// The default fills it with one rectangle per run of pixels whose centres are inside; the shipped
+  /// backends fill it as one native, anti-aliased path.
+  /// </remarks>
+  void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => Strokes.FillPath(this, color, points, figureLengths, fillMode);
+
+  /// <summary>
   /// Strokes the cubic Bezier curve from <paramref name="start"/> to <paramref name="end"/> pulled
   /// towards <paramref name="control1"/> and <paramref name="control2"/>.
   /// </summary>

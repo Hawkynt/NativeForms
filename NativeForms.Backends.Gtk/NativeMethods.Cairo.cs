@@ -159,6 +159,10 @@ internal static partial class NativeMethods {
   [LibraryImport(Cairo)]
   internal static partial void cairo_new_sub_path(nint cr);
 
+  /// <summary>Sets the rule a fill decides what is inside by: 0 nonzero winding, 1 even-odd.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_set_fill_rule(nint cr, int fillRule);
+
   /// <summary>Closes the current sub-path with a straight line back to its starting point.</summary>
   [LibraryImport(Cairo)]
   internal static partial void cairo_close_path(nint cr);

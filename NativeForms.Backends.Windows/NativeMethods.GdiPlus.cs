@@ -25,6 +25,9 @@ internal static unsafe partial class NativeMethods {
   /// <summary><c>FillModeWinding</c>: the nonzero winding rule.</summary>
   internal const int FillModeWinding = 1;
 
+  /// <summary><c>FillModeAlternate</c>: the even-odd rule.</summary>
+  internal const int FillModeAlternate = 0;
+
   /// <summary><c>MatrixOrderPrepend</c>.</summary>
   internal const int MatrixOrderPrepend = 0;
 
@@ -124,6 +127,10 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Appends an elliptical arc to the current figure.</summary>
   [LibraryImport(_GdiPlus)]
   internal static partial int GdipAddPathArc(nint path, float x, float y, float width, float height, float startAngle, float sweepAngle);
+
+  /// <summary>Appends a closed polygon through integer points to the path as a figure of its own.</summary>
+  [LibraryImport(_GdiPlus)]
+  internal static partial int GdipAddPathPolygonI(nint path, Point* points, int count);
 
   /// <summary>Closes the current figure.</summary>
   [LibraryImport(_GdiPlus)]

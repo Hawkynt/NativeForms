@@ -181,6 +181,34 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
     CocoaNative.CGContextFillPath(_context);
   }
 
+  /// <summary>Fills the closed figures as one path, by the even-odd or the nonzero winding rule.</summary>
+  public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3 || color.A == 0)
+      return;
+
+    this.SetColor(color, fill: true);
+    CocoaNative.CGContextBeginPath(_context);
+    var offset = 0;
+    foreach (var length in figureLengths) {
+      var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+      if (count >= 3) {
+        CocoaNative.CGContextMoveToPoint(_context, points[offset].X, points[offset].Y);
+        for (var i = 1; i < count; ++i)
+          CocoaNative.CGContextAddLineToPoint(_context, points[offset + i].X, points[offset + i].Y);
+        CocoaNative.CGContextClosePath(_context);
+      }
+
+      offset += count;
+      if (offset >= points.Length)
+        break;
+    }
+
+    if (fillMode == FillMode.Alternate)
+      CocoaNative.CGContextEOFillPath(_context);
+    else
+      CocoaNative.CGContextFillPath(_context);
+  }
+
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
     if (thickness <= 0)
       return;

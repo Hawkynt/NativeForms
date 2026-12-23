@@ -76,6 +76,21 @@ public sealed partial class GtkPathPrimitiveTests {
   }
 
   [Test]
+  public void A_path_with_a_hole_is_filled_by_its_rule_and_the_context_keeps_nonzero() {
+    ReadOnlySpan<Point> squares = [new(10, 10), new(60, 10), new(60, 60), new(10, 60), new(25, 25), new(45, 25), new(45, 45), new(25, 45)];
+    _graphics.FillPath(Color.Black, squares, [4, 4]);
+    var hole = this.Red(35, 35);
+    var ring = this.Red(15, 15);
+    _graphics.FillPolygon(Color.Black, [new(50, 0), new(79, 90), new(2, 35), new(98, 35), new(21, 90)]);
+
+    Assert.Multiple(() => {
+      Assert.That(ring, Is.Zero);
+      Assert.That(hole, Is.EqualTo(255), "alternate: the inner square is a hole");
+      Assert.That(this.Red(50, 50), Is.Zero, "a later polygon fills by the nonzero rule again");
+    });
+  }
+
+  [Test]
   public void An_outlined_polygon_is_closed_and_a_polyline_is_not() {
     _graphics.DrawPolygon(Color.Black, [new(10, 10), new(40, 10), new(40, 40), new(10, 40)]);
     _graphics.DrawPolyline(Color.Black, [new(50, 10), new(90, 10), new(90, 40), new(50, 40)]);

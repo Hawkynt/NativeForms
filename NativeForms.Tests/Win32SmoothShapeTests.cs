@@ -209,6 +209,16 @@ public sealed class Win32SmoothShapeTests {
   }
 
   [Test]
+  public void A_path_with_a_hole_is_filled_by_the_alternate_rule() {
+    _graphics.FillPath(Color.Black, [new(10, 10), new(60, 10), new(60, 60), new(10, 60), new(25, 25), new(45, 25), new(45, 45), new(25, 45)], [4, 4]);
+
+    Assert.Multiple(() => {
+      Assert.That(this.Red(15, 15), Is.Zero, "the ring");
+      Assert.That(this.Red(35, 35), Is.EqualTo(255), "the hole");
+    });
+  }
+
+  [Test]
   public void An_outlined_polygon_is_closed() {
     _graphics.DrawPolygon(Color.Black, [new(10, 10), new(50, 10), new(50, 50), new(10, 50)]);
 

@@ -208,6 +208,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `DrawLine(…, int thickness, DashStyle)` | Straight line in a dash pattern (`Solid`, `Dash`, `Dot`, `DashDot`, `DashDotDot`; lengths in multiples of the thickness) |
 | `DrawPolyline(Color, ReadOnlySpan<Point>, int = 1, DashStyle = Solid)` | Open path through the points; a dash pattern runs on around the corners |
 | `DrawPolygon(Color, ReadOnlySpan<Point>, int = 1, DashStyle = Solid)` / `FillPolygon(Color, ReadOnlySpan<Point>)` | Closed outline / fill (nonzero winding; vertices are pixel corners, as for `FillRectangle`) |
+| `FillPath(Color, ReadOnlySpan<Point>, ReadOnlySpan<int> figureLengths, FillMode = Alternate)` | Fills several closed figures as one shape; `Alternate` (even-odd) makes an inner figure a hole, `Winding` fills it (nonzero) |
 | `DrawBezier(Color, Point, Point, Point, Point, int = 1, DashStyle = Solid)` | Cubic Bezier curve from start to end through two control points |
 | `DrawText(string, Font, Color, Rectangle, ContentAlignment)` | Aligned text in the native font, clipped to the rectangle on every backend |
 | `DrawText(…, ContentAlignment, TextTrimming)` | As above; `TextTrimming.Ellipsis` shortens overflowing text to the longest prefix + "…" |

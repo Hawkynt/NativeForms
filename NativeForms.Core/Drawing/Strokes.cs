@@ -91,6 +91,17 @@ internal static class Strokes {
   /// fewer than three points, or no area, paints nothing.
   /// </summary>
   internal static void FillPolygon(IGraphics g, Color color, ReadOnlySpan<Point> points) {
+    ReadOnlySpan<int> figure = [points.Length];
+    FillPath(g, color, points, figure, FillMode.Winding);
+  }
+
+  /// <summary>
+  /// Fills the closed figures of a path — <paramref name="lengths"/> consecutive runs of
+  /// <paramref name="points"/> — by <paramref name="mode"/>'s rule, as one rectangle per run of pixels
+  /// whose centres lie inside; rows with the same single run are merged into one rectangle. Figures of
+  /// fewer than three points add nothing; lengths beyond the points are cut short.
+  /// </summary>
+  internal static void FillPath(IGraphics g, Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> lengths, FillMode mode) {
     if (points.Length < 3 || color.A == 0)
       return;
 
@@ -107,20 +118,31 @@ internal static class Strokes {
     try {
       var pending = Rectangle.Empty;
       for (var y = top; y < bottom; ++y) {
-        var count = RowCrossings(points, y + 0.5, crossings);
+        var count = 0;
+        var offset = 0;
+        foreach (var length in lengths) {
+          var figure = Math.Min(Math.Max(length, 0), points.Length - offset);
+          if (figure >= 3)
+            count = RowCrossings(points.Slice(offset, figure), y + 0.5, crossings, count);
+          offset += figure;
+          if (offset >= points.Length)
+            break;
+        }
+
         var winding = 0;
         var start = 0.0;
         var runs = 0;
         var single = Rectangle.Empty;
         for (var k = 0; k < count; ++k) {
-          var before = winding;
-          winding += crossings[k].Direction;
-          if (before == 0 && winding != 0) {
+          var before = Inside(winding, mode);
+          winding += mode == FillMode.Winding ? crossings[k].Direction : 1;
+          var after = Inside(winding, mode);
+          if (!before && after) {
             start = crossings[k].X;
             continue;
           }
 
-          if (before == 0 || winding != 0)
+          if (!before || after)
             continue;
 
           var left = (int)Math.Ceiling(start - 0.5);
@@ -155,6 +177,8 @@ internal static class Strokes {
         ArrayPool<Crossing>.Shared.Return(rented);
     }
 
+    static bool Inside(int winding, FillMode mode) => mode == FillMode.Winding ? winding != 0 : (winding & 1) != 0;
+
     static void Flush(IGraphics g, Color color, ref Rectangle pending, Rectangle extra) {
       if (pending.Height > 0)
         g.FillRectangle(color, pending);
@@ -166,12 +190,12 @@ internal static class Strokes {
   }
 
   /// <summary>
-  /// Where the edges cross the horizontal line at <paramref name="y"/>, sorted left to right, each
-  /// with +1 for a downward edge and -1 for an upward one. An edge counts at its top end and not at
-  /// its bottom end, so a vertex shared by two edges is never counted twice.
+  /// Adds where the edges of one closed figure cross the horizontal line at <paramref name="y"/> to the
+  /// <paramref name="count"/> crossings already found, keeping them sorted left to right, each with +1
+  /// for a downward edge and -1 for an upward one; returns the new count. An edge counts at its top end
+  /// and not at its bottom end, so a vertex shared by two edges is never counted twice.
   /// </summary>
-  private static int RowCrossings(ReadOnlySpan<Point> points, double y, Span<Crossing> crossings) {
-    var count = 0;
+  private static int RowCrossings(ReadOnlySpan<Point> points, double y, Span<Crossing> crossings, int count) {
     for (var i = 0; i < points.Length; ++i) {
       var a = points[i];
       var b = points[(i + 1) % points.Length];

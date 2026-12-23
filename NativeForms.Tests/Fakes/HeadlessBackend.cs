@@ -1945,6 +1945,33 @@ internal sealed class RecordingGraphics : IGraphics {
   public void FillPolygon(Color color, ReadOnlySpan<Point> points)
       => this.RecordPath("fillpolygon", color, points, 0, DashStyle.Solid);
 
+  /// <summary>Records a path as <c>fillpath #color x,y … | x,y … {mode}</c>, one group of points per figure.</summary>
+  public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.IsEmpty)
+      return;
+
+    var text = new System.Text.StringBuilder($"fillpath {Hex(color)}");
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    int index = 0, figure = 0, inFigure = 0;
+    foreach (var p in points) {
+      if (inFigure == 0 && index > 0)
+        text.Append(" |");
+      text.Append($" {p.X},{p.Y}");
+      left = Math.Min(left, p.X);
+      top = Math.Min(top, p.Y);
+      right = Math.Max(right, p.X);
+      bottom = Math.Max(bottom, p.Y);
+      ++index;
+      if (++inFigure >= (figure < figureLengths.Length ? figureLengths[figure] : int.MaxValue)) {
+        inFigure = 0;
+        ++figure;
+      }
+    }
+
+    text.Append($" {fillMode}");
+    this.Record(text.ToString(), Rectangle.FromLTRB(left, top, right + 1, bottom + 1));
+  }
+
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
     ReadOnlySpan<Point> points = [start, control1, control2, end];
     this.RecordPath("bezier", color, points, thickness, dashStyle);

@@ -156,6 +156,33 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
   }
 
   /// <inheritdoc />
+  public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3 || color.A == 0)
+      return;
+
+    // One path of closed sub-paths, filled once under the requested rule; the context keeps nonzero.
+    SetSource(color);
+    var offset = 0;
+    foreach (var length in figureLengths) {
+      var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+      if (count >= 3) {
+        NativeMethods.cairo_move_to(_cr, points[offset].X, points[offset].Y);
+        for (var i = 1; i < count; ++i)
+          NativeMethods.cairo_line_to(_cr, points[offset + i].X, points[offset + i].Y);
+        NativeMethods.cairo_close_path(_cr);
+      }
+
+      offset += count;
+      if (offset >= points.Length)
+        break;
+    }
+
+    NativeMethods.cairo_set_fill_rule(_cr, fillMode == FillMode.Alternate ? 1 : 0);
+    NativeMethods.cairo_fill(_cr);
+    NativeMethods.cairo_set_fill_rule(_cr, 0);
+  }
+
+  /// <inheritdoc />
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
     if (thickness <= 0)
       return;

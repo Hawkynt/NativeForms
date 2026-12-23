@@ -285,6 +285,13 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       Default interface members compose them allocation-free from lines and rectangles; GDI+, Cairo and
       Core Graphics draw them as native anti-aliased paths. Pinned headlessly by `PathPrimitiveTests`
       and on real surfaces by `Win32SmoothShapeTests` and `GtkPathPrimitiveTests`.
+- [x] Paths of several figures (#470): `IGraphics.FillPath(Color, ReadOnlySpan<Point>,
+      ReadOnlySpan<int> figureLengths, FillMode = Alternate)` fills closed figures as one shape by the
+      even-odd (`Alternate`, a figure inside another is a hole, as in a GDI+ `GraphicsPath`) or nonzero
+      (`Winding`) rule. The default member composes it allocation-free from rectangles; GDI+
+      (`GdipFillPath`), Cairo (`cairo_set_fill_rule`) and Core Graphics (`CGContextEOFillPath`) fill it
+      natively, and the headless recorder logs it as one `fillpath` operation. Pinned by
+      `PathPrimitiveTests`, `GtkPathPrimitiveTests` and `Win32SmoothShapeTests`.
 - [x] Off-screen bitmap surface (#66): `IPlatformBackend.CreateBitmapSurface(width, height,
       background)` returns an `IBitmapSurface` — an `IImage` with an `IGraphics` over a backend bitmap,
       drawn through the ordinary `DrawImage` path and read back with `CopyPixels(Span<int>)` as ARGB
