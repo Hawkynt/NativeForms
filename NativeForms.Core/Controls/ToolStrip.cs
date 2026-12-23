@@ -60,6 +60,7 @@ public class ToolStrip : OwnerDrawnControl {
     this.Items.Changed += (_, _) => {
       _itemWidths = null;
       this.SyncHostedControls();
+      this.UpdateMarquee();
       this.PerformLayout();
       this.Invalidate();
     };
@@ -87,6 +88,7 @@ public class ToolStrip : OwnerDrawnControl {
     base.OnRealized(peer);
     _itemWidths = null; // measurements now come from the live backend
     this.SyncHostedControls();
+    this.UpdateMarquee();
 
     // Item widths are measured through the backend, which exists only now: the hosts move into their
     // real slots before the form is shown rather than on its first paint.
@@ -175,6 +177,23 @@ public class ToolStrip : OwnerDrawnControl {
     _itemWidths = null;
     _tip?.Dispose();
     _tip = null;
+    _marquee?.Dispose();
+    _marquee = null;
+  }
+
+  /// <summary>The clock of the marquee gauges, created only once one sweeps on a realized bar.</summary>
+  private StripMarquee? _marquee;
+
+  /// <summary>Starts, retunes or stops the marquee clock to match the items.</summary>
+  private void UpdateMarquee() {
+    if (_marquee is null) {
+      if (this.Backend is null || !StripMarquee.Needed(this.Items))
+        return;
+
+      _marquee = new(this, this.Items);
+    }
+
+    _marquee.Update();
   }
 
   /// <summary>The lazily created drop-down engine shared by drop-down buttons and the chevron, with
@@ -397,6 +416,11 @@ public class ToolStrip : OwnerDrawnControl {
     if (item is ToolStripControlHost)
       return; // the hosted control paints itself through its own peer
 
+    if (item is ToolStripProgressBarItem gauge) {
+      gauge.Paint(g, theme, new(bounds.X + 2, bounds.Y + 4, Math.Max(0, bounds.Width - 4), Math.Max(0, bounds.Height - 8)));
+      return;
+    }
+
     if (item is ToolStripSeparator) {
       var mid = bounds.X + (bounds.Width / 2);
       g.DrawLine(theme.Border, mid, 3, mid, bounds.Height - 4);
@@ -579,6 +603,9 @@ public class ToolStrip : OwnerDrawnControl {
   private int MeasureItemWidth(ToolStripItem item) {
     if (item is ToolStripControlHost host)
       return host.HostWidth;
+
+    if (item is ToolStripProgressBarItem gauge)
+      return gauge.Width;
 
     if (item is ToolStripSeparator)
       return SeparatorWidth;

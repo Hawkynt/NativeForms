@@ -33,6 +33,7 @@ public class StatusStrip : OwnerDrawnControl {
     this.Items.Changed += (_, _) => {
       this.SyncHostedControls();
       this.PerformLayout();
+      this.UpdateMarquee();
       this.Invalidate();
     };
   }
@@ -114,6 +115,7 @@ public class StatusStrip : OwnerDrawnControl {
   private protected override void OnRealized(IControlPeer peer) {
     base.OnRealized(peer);
     this.SyncHostedControls();
+    this.UpdateMarquee();
 
     // Panel widths are measured through the backend, which exists only now: the hosts move into
     // their real slots before the form is shown rather than on its first paint.
@@ -170,6 +172,27 @@ public class StatusStrip : OwnerDrawnControl {
 
       x += width;
     }
+  }
+
+  private protected override void OnUnrealized() {
+    base.OnUnrealized();
+    _marquee?.Dispose();
+    _marquee = null;
+  }
+
+  /// <summary>The clock of the marquee gauges, created only once one sweeps on a realized bar.</summary>
+  private StripMarquee? _marquee;
+
+  /// <summary>Starts, retunes or stops the marquee clock to match the items.</summary>
+  private void UpdateMarquee() {
+    if (_marquee is null) {
+      if (this.Backend is null || !StripMarquee.Needed(this.Items))
+        return;
+
+      _marquee = new(this, this.Items);
+    }
+
+    _marquee.Update();
   }
 
   /// <summary>Parents any hosted control that is not yet a child of this bar into it.</summary>

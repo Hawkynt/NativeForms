@@ -109,6 +109,33 @@ internal static class GlyphRenderer {
     g.DrawRectangle(theme.Border, new(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
   }
 
+  /// <summary>
+  /// Draws a themed marquee progress bar: the track of <see cref="DrawProgressBar(IGraphics, ITheme, Rectangle, int, int, int)"/>
+  /// with an accent segment <paramref name="length"/> pixels long starting <paramref name="offset"/>
+  /// pixels into the inner track, clipped to it — the sweep of an operation of unknown length.
+  /// </summary>
+  public static void DrawMarqueeProgressBar(IGraphics g, ITheme theme, Rectangle bounds, int offset, int length) {
+    var track = bounds.Width - 2;
+    var start = Math.Max(0, offset);
+    var end = Math.Min(track, offset + length);
+    var segment = end > start && bounds.Height > 2
+        ? new Rectangle(bounds.X + 1 + start, bounds.Y + 1, end - start, bounds.Height - 2)
+        : Rectangle.Empty;
+
+    if (g.DrawThemePart(ThemePart.ProgressTrack, ThemePartState.Normal, bounds)) {
+      if (!segment.IsEmpty)
+        g.DrawThemePart(ThemePart.ProgressFill, ThemePartState.Normal, segment);
+
+      return;
+    }
+
+    g.FillRectangle(theme.FieldBackground, bounds);
+    if (!segment.IsEmpty)
+      g.FillRectangle(theme.Accent, segment);
+
+    g.DrawRectangle(theme.Border, new(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+  }
+
   /// <summary>Draws a themed push-button face (control-colored fill, themed border, centered text;
   /// greyed text when disabled) into <paramref name="bounds"/>.</summary>
   public static void DrawButtonFace(IGraphics g, ITheme theme, Rectangle bounds, string text, bool enabled) {

@@ -924,6 +924,9 @@ strategy (may differ per platform; note exceptions inline).
       the form loads and never while painting, so a composite host that keeps its own size (a zoom
       control with a text box) settles in one pass instead of repainting forever on Win32; `HostWidth = 0`
       takes the control's own width (#426)
+  - [x] `ToolStripProgressBarItem` `Style` (`Marquee` sweeps on one clock per strip, at the shortest
+        `MarqueeAnimationSpeed`, only while one sweeps on a realized strip), `Step`/`PerformStep`/`Increment`;
+        hosted by `ToolStrip` too (#461)
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on

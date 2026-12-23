@@ -594,7 +594,8 @@ public sealed partial class WinFormsMapping {
     },
     Map("ToolStripProgressBar", "ToolStripControlHost", "ToolStripProgressBarItem") with {
       Properties = [
-        ..Same("Maximum", "Minimum", "Value"),
+        ..Same("MarqueeAnimationSpeed", "Maximum", "Minimum", "Step", "Value"),
+        Enum("Style"),
       ],
       Events = [
         ..HostedControlEvents().Select(static e => Drop(e.Source, "A progress bar takes no focus or keys; WinForms hides the event too.")),
