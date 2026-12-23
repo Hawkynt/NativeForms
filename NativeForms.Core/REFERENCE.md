@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms`
 
-[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoScaleMode`](#autoscalemode) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnStyle`](#columnstyle) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlCollection`](#controlcollection) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableMembers`](#ibindablemembers) · [`IGraphLayout`](#igraphlayout) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListView`](#listview) · [`ListViewGroup`](#listviewgroup) · [`ListViewItem`](#listviewitem) · [`ListViewView`](#listviewview) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxIcon`](#messageboxicon) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`ScrollBar`](#scrollbar) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`SearchBox`](#searchbox) · [`SegmentedControl`](#segmentedcontrol) · [`SelectionMode`](#selectionmode) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`TabAlignment`](#tabalignment) · [`TabControl`](#tabcontrol) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolTip`](#tooltip) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
+[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoScaleMode`](#autoscalemode) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnStyle`](#columnstyle) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlCollection`](#controlcollection) · [`ControlEventArgs`](#controleventargs) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableMembers`](#ibindablemembers) · [`IGraphLayout`](#igraphlayout) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LayoutEventArgs`](#layouteventargs) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListView`](#listview) · [`ListViewGroup`](#listviewgroup) · [`ListViewItem`](#listviewitem) · [`ListViewView`](#listviewview) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxIcon`](#messageboxicon) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`ScrollBar`](#scrollbar) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`SearchBox`](#searchbox) · [`SegmentedControl`](#segmentedcontrol) · [`SelectionMode`](#selectionmode) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`TabAlignment`](#tabalignment) · [`TabControl`](#tabcontrol) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolTip`](#tooltip) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
 
 #### `AccessibleEvent`
 
@@ -129,7 +129,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnPaneCollapsed` | `protected virtual void OnPaneCollapsed(AccordionPaneEventArgs e)` | Raises `PaneCollapsed`. |
 | `OnPaneExpanded` | `protected virtual void OnPaneExpanded(AccordionPaneEventArgs e)` | Raises `PaneExpanded`. |
 | `OnPaneExpanding` | `protected virtual void OnPaneExpanding(AccordionPaneCancelEventArgs e)` | Raises `PaneExpanding`. |
@@ -366,7 +366,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnPageSelected` | `protected virtual void OnPageSelected(BackstagePageEventArgs e)` | Raises `PageSelected`. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `Open` | `void Open(Form form)` | Opens the backstage over the whole client area of `form`, on top of every other control, and shows the selected page — the first page on the first open. |
 | `SelectPage` | `void SelectPage(BackstagePage page)` | Selects `page` and shows its content, realizing the content on its first show. |
 | `Closed` | `event EventHandler Closed` | Raised after the backstage closed. |
@@ -478,7 +478,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnPathEntered` | `protected virtual void OnPathEntered(BreadcrumbPathEventArgs e)` | Raises `PathEntered`. |
 | `OnSubItemSelected` | `protected virtual void OnSubItemSelected(BreadcrumbItemEventArgs e)` | Raises `SubItemSelected`. |
 | `ItemClicked` | `event EventHandler<BreadcrumbItemEventArgs> ItemClicked` | Raised when a segment is clicked (after any `TrimOnClick` trim). |
@@ -615,7 +615,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 
 #### `CalendarView`
@@ -649,7 +649,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `Previous` | `void Previous()` | Steps the view back one of its own units. |
 | `SetAppointments` | `void SetAppointments(IEnumerable<Appointment> appointments)` | Replaces the bound appointments from a ready sequence of `Appointment`s. |
 | `SetAppointments` | `void SetAppointments<T>(IEnumerable<T> items, Func<T, Appointment> selector)` | Replaces the bound appointments by projecting each source item through `selector` — the reflection-free binding the grid uses. Takes a start-sorted snapshot; mutating the source afterwards has no effect until the next call. |
@@ -721,7 +721,7 @@ Inherits `OwnerDrawnControl`.
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Advances `CheckState`, then raises `Click` — the Windows Forms order (`CheckedChanged` first), shared by mouse, Space and `PerformClick`. |
 | `OnKeyUp` | `protected override void OnKeyUp(KeyEventArgs e)` | Space toggles on the key release, like the Windows Forms button base — a held key must not auto-repeat the toggle. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `Toggle` | `protected void Toggle()` | Toggles the checked state and raises `Click`. |
 | `CheckStateChanged` | `event EventHandler CheckStateChanged` | Raised when `CheckState` changes, including the moves between checked and indeterminate that leave `Checked` alone. |
 | `CheckedChanged` | `event EventHandler CheckedChanged` | Raised when `Checked` changes. |
@@ -798,7 +798,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnStageChanged` | `protected virtual void OnStageChanged(EventArgs e)` | Raises `StageChanged`. |
 | `OnValueChanged` | `protected virtual void OnValueChanged(EventArgs e)` | Raises `ValueChanged`. |
 | `Paint` | `void Paint(IGraphics g, ITheme theme, Size size)` | Paints the whole dial into `size` with `theme`: the header readout and AM/PM toggle, the number ring(s), the hand and hub, and the OK affordance. |
@@ -1135,7 +1135,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `Paste` | `void Paste()` | Replaces the selection with the clipboard text (line breaks normalized to '\n'); does nothing when the clipboard holds no text. With several carets, a text of as many lines as there are carets gives each caret its own line; any other text is pasted at every caret. |
 | `Redo` | `void Redo()` | Re-applies the last undone edit, leaving the caret after it. No-op when there is nothing to redo. |
 | `RemoveGutterMarker` | `bool RemoveGutterMarker(GutterMarker marker)` | Removes a gutter marker; `true` when it was this editor's. |
@@ -1223,7 +1223,7 @@ Inherits `OwnerDrawnControl`.
 | `CloseDropDown` | `void CloseDropDown()` | Closes the mixer drop-down. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | Space/Enter opens the drop-down, so the field is keyboard-reachable. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnSelectedColorChanged` | `protected virtual void OnSelectedColorChanged(EventArgs e)` | Raises `SelectedColorChanged`. |
 | `OpenDropDown` | `void OpenDropDown()` | Opens the mixer drop-down below the swatch. |
 | `SelectedColorChanged` | `event EventHandler SelectedColorChanged` | Raised when `SelectedColor` changes. |
@@ -1302,7 +1302,7 @@ Inherits `OwnerDrawnControl`.
 | `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
 | `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
 | `OpenDropDown` | `void OpenDropDown()` | Opens the drop-down below the field: field width, one row per item up to `MaxDropDownItems`, hover starting on the selected item. A no-op while already open or before the control is realized (only a live widget knows its screen position). |
 | `SetDataSource` | `void SetDataSource<T>(IEnumerable<T> items, string displayMember = null, string valueMember = null)` | Replaces the items from a sequence and resolves `displayMember` and `valueMember` to accessors at compile time, so the Windows Forms shape — a data source plus member names — works without reflection. |
@@ -1400,6 +1400,7 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `ContextMenuStrip` | `ContextMenuStrip ContextMenuStrip { get; set; }` | The context menu a right-click on this control opens at the cursor, or `null` for none. Owner-drawn controls open it from their mouse pipeline; native-widget controls open it from their peer's `ContextMenuRequested`. |
 | `Controls` | `ControlCollection Controls { get; }` | The child controls hosted by this control. Created on first access, so the many leaf controls that never host children pay no collection allocation — internal traversals go through `ChildrenOrNull` and skip the empty case. |
 | `Cursor` | `Cursor Cursor { get; set; }` | The pointer shape shown over the control — ambient like `Font`: unset controls inherit from the parent chain, then `Arrow`. `ResetCursor` returns to the ambient value. |
+| `DataContext` | `object DataContext { get; set; }` | The object this control and its descendants bind against, as in Windows Forms (.NET 7+): ambient, so a control without one of its own returns its parent's, and `null` clears the own value so it inherits again. `BindDataContext` binds against it and follows every change. |
 | `DefaultSize` | `protected virtual Size DefaultSize { get; }` | The size a control has before anything sets one, as in Windows Forms (a `Label` is 100×23); `Empty` here. Read once, from the constructor, so an override must return a constant and not touch the derived control's own fields. |
 | `DisplayRectangle` | `virtual Rectangle DisplayRectangle { get; }` | The client rectangle available to content: the full client area deflated by `Padding`. Containers with chrome of their own (a `GroupBox` frame) deflate further. |
 | `Dock` | `DockStyle Dock { get; set; }` | The parent edge this control glues itself to, `None` by default. Docked siblings claim their edges of the parent's `DisplayRectangle` in reverse `Controls` order — the last-added sibling docks first — each shrinking the rectangle left for the next; `Fill` takes whatever remains. Assigning a dock resets `Anchor` to its default — the property assigned last wins, exactly like Windows Forms. |
@@ -1447,12 +1448,25 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `IsInputKey` | `protected virtual bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
 | `LogicalToDevice` | `Size LogicalToDevice(Size size)` | Scales a logical size to device pixels, component-wise. |
 | `LogicalToDevice` | `int LogicalToDevice(int value)` | Scales a logical (96-DPI) pixel length to device pixels using the backend's current DPI scale, rounding to the nearest pixel. Identity before realization — an unrealized control has no monitor to scale for. |
+| `OnBackColorChanged` | `protected virtual void OnBackColorChanged(EventArgs e)` | Raises `BackColorChanged`; owner-drawn controls have repainted by then. |
 | `OnClick` | `protected virtual void OnClick(EventArgs e)` | Raises `Click`. |
+| `OnClientSizeChanged` | `protected virtual void OnClientSizeChanged(EventArgs e)` | Raises `ClientSizeChanged`. |
+| `OnContextMenuStripChanged` | `protected virtual void OnContextMenuStripChanged(EventArgs e)` | Raises `ContextMenuStripChanged`. |
+| `OnControlAdded` | `protected virtual void OnControlAdded(ControlEventArgs e)` | Raises `ControlAdded`. |
+| `OnControlRemoved` | `protected virtual void OnControlRemoved(ControlEventArgs e)` | Raises `ControlRemoved`. |
+| `OnCursorChanged` | `protected virtual void OnCursorChanged(EventArgs e)` | Raises `CursorChanged`. |
+| `OnDataContextChanged` | `protected virtual void OnDataContextChanged(EventArgs e)` | Raises `DataContextChanged`. |
+| `OnDockChanged` | `protected virtual void OnDockChanged(EventArgs e)` | Raises `DockChanged`. |
+| `OnDpiChangedAfterParent` | `protected virtual void OnDpiChangedAfterParent(EventArgs e)` | Raises `DpiChangedAfterParent`. |
+| `OnDpiChangedBeforeParent` | `protected virtual void OnDpiChangedBeforeParent(EventArgs e)` | Raises `DpiChangedBeforeParent`. |
 | `OnDragDrop` | `protected virtual void OnDragDrop(DragEventArgs e)` | Raises `DragDrop`. |
 | `OnDragEnter` | `protected virtual void OnDragEnter(DragEventArgs e)` | Raises `DragEnter`. |
 | `OnDragLeave` | `protected virtual void OnDragLeave(EventArgs e)` | Raises `DragLeave`. |
 | `OnDragOver` | `protected virtual void OnDragOver(DragEventArgs e)` | Raises `DragOver`. |
+| `OnEnabledChanged` | `protected virtual void OnEnabledChanged(EventArgs e)` | Raises `EnabledChanged`. |
 | `OnEnter` | `protected virtual void OnEnter(EventArgs e)` | Raises `Enter`. |
+| `OnFontChanged` | `protected virtual void OnFontChanged(EventArgs e)` | Raises `FontChanged`. |
+| `OnForeColorChanged` | `protected virtual void OnForeColorChanged(EventArgs e)` | Raises `ForeColorChanged`. |
 | `OnGotFocus` | `protected virtual void OnGotFocus(EventArgs e)` | Raises `GotFocus`. |
 | `OnHandleCreated` | `protected virtual void OnHandleCreated(EventArgs e)` | Raises `HandleCreated`. |
 | `OnHandleDestroyed` | `protected virtual void OnHandleDestroyed(EventArgs e)` | Raises `HandleDestroyed`. |
@@ -1463,13 +1477,23 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `OnLeave` | `protected virtual void OnLeave(EventArgs e)` | Raises `Leave`. |
 | `OnLocationChanged` | `protected virtual void OnLocationChanged(EventArgs e)` | Raises `Move` (through `OnMove`), then `LocationChanged`. |
 | `OnLostFocus` | `protected virtual void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
+| `OnMarginChanged` | `protected virtual void OnMarginChanged(EventArgs e)` | Raises `MarginChanged`. |
+| `OnMouseClick` | `protected virtual void OnMouseClick(MouseEventArgs e)` | Raises `MouseClick`. |
+| `OnMouseHover` | `protected virtual void OnMouseHover(EventArgs e)` | Raises `MouseHover`. |
 | `OnMove` | `protected virtual void OnMove(EventArgs e)` | Raises `Move`. |
+| `OnPaddingChanged` | `protected virtual void OnPaddingChanged(EventArgs e)` | Raises `PaddingChanged`. |
+| `OnParentChanged` | `protected virtual void OnParentChanged(EventArgs e)` | Raises `ParentChanged`. |
 | `OnResize` | `protected virtual void OnResize(EventArgs e)` | Raises `Resize`. Override to re-measure content (scroll ranges, wrapped text) when the control is resized; the new size and the child layout are already applied. |
-| `OnRightToLeftChanged` | `protected virtual void OnRightToLeftChanged(EventArgs e)` | Hook for subclasses when `RightToLeft` changes; owner-drawn controls repaint. |
+| `OnRightToLeftChanged` | `protected virtual void OnRightToLeftChanged(EventArgs e)` | Raises `RightToLeftChanged`; owner-drawn controls also repaint here. |
 | `OnSizeChanged` | `protected virtual void OnSizeChanged(EventArgs e)` | Raises `SizeChanged`. |
+| `OnSystemColorsChanged` | `protected virtual void OnSystemColorsChanged(EventArgs e)` | Raises `SystemColorsChanged`. |
+| `OnTabIndexChanged` | `protected virtual void OnTabIndexChanged(EventArgs e)` | Raises `TabIndexChanged`. |
+| `OnTabStopChanged` | `protected virtual void OnTabStopChanged(EventArgs e)` | Raises `TabStopChanged`. |
 | `OnTextChanged` | `protected virtual void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
+| `OnVisibleChanged` | `protected virtual void OnVisibleChanged(EventArgs e)` | Raises `VisibleChanged`. |
 | `PerformClick` | `void PerformClick()` | Programmatically triggers the `Click` event — a no-op while the control is not effectively `Enabled` and `Visible`, the Windows Forms contract a disabled dialog button relies on. |
 | `PerformLayout` | `void PerformLayout()` | Runs this container's layout pass — the Anchor/Dock engine, or the specialized layout of a flow, table, tab or splitter container. Deferred while suspended, swallowed while a pass is already running (the bounds writes of a pass re-enter here through the child hooks). |
+| `PerformLayout` | `void PerformLayout(Control affectedControl, string affectedProperty)` | Runs the layout pass as `PerformLayout` does, naming its cause: the control that changed and the property that changed, handed to `Layout` handlers in the `LayoutEventArgs`. The cause of a pass deferred by `SuspendLayout` is not kept; the resumed pass reports none. |
 | `PointToClient` | `Point PointToClient(Point screenPoint)` | Maps a point from screen coordinates — such as `X`/`Y` — into this control's client space; the inverse of `PointToScreen`. |
 | `PointToScreen` | `Point PointToScreen(Point clientPoint)` | Maps a point from this control's client space to screen coordinates. Only the native widget knows where it sits on screen, so the control must be realized first. |
 | `RectangleToClient` | `Rectangle RectangleToClient(Rectangle screenRectangle)` | Maps a screen rectangle into client coordinates; the size is kept. |
@@ -1484,13 +1508,26 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `ScaleControl` | `protected virtual void ScaleControl(SizeF factor)` | Scales this control's own pixel state — by default its `Bounds`, `Margin` and `Padding`. Override to scale pixel state of your own as well (call the base), or to keep a size the control computes itself (an auto-sized label keeps its measured size). Children are scaled separately, after this returns. |
 | `Scale` | `void Scale(SizeF factor)` | Scales this control and every descendant by `factor`: locations, sizes, margins and paddings, each through `ScaleControl`. Layout is suspended meanwhile and the anchor engine's reference rectangle scales along, so anchored and docked children end up where the scaled design puts them rather than being moved a second time. |
 | `SuspendLayout` | `void SuspendLayout()` | Suspends the layout engine on this container until a matching `ResumeLayout`, so bulk changes (adding many children, resizing several of them) coalesce into one pass. Calls nest; each needs its own resume. |
+| `BackColorChanged` | `event EventHandler BackColorChanged` | Raised after the effective `BackColor` changed: set or reset here, or inherited from an ancestor whose colour changed or that the control was added to. Not raised when the value stays. |
 | `Click` | `event EventHandler Click` | Raised when the control is activated by the user. |
+| `ClientSizeChanged` | `event EventHandler ClientSizeChanged` | Raised after the client area changed size, following `SizeChanged`. The client area is the whole control on every backend — a `Form`'s frame belongs to its window — so it fires whenever the size does. |
+| `ContextMenuStripChanged` | `event EventHandler ContextMenuStripChanged` | Raised after `ContextMenuStrip` was assigned another menu (or none). |
+| `ControlAdded` | `event EventHandler<ControlEventArgs> ControlAdded` | Raised on the container after a child joined `Controls` — once the child is parented, realized when the container is, laid out, and has heard its own `ParentChanged` and ambient-property changes. |
+| `ControlRemoved` | `event EventHandler<ControlEventArgs> ControlRemoved` | Raised on the container after a child left `Controls`, once its peer is gone and its parent cleared. |
+| `CursorChanged` | `event EventHandler CursorChanged` | Raised after the effective `Cursor` changed — set or reset here, or inherited from an ancestor. |
+| `DataContextChanged` | `event EventHandler DataContextChanged` | Raised after the effective `DataContext` changed: set or cleared here, inherited from an ancestor whose context changed, or inherited from the container the control was added to. |
+| `DockChanged` | `event EventHandler DockChanged` | Raised after `Dock` changed, once the parent has laid out the new placement. |
 | `DoubleClick` | `event EventHandler DoubleClick` | Raised on a double-click over this control (owner-drawn controls). |
+| `DpiChangedAfterParent` | `event EventHandler DpiChangedAfterParent` | Raised on every control of a shown form after `DpiChangedBeforeParent`, once the theme serves the new scale's metrics. |
+| `DpiChangedBeforeParent` | `event EventHandler DpiChangedBeforeParent` | Raised on every control of a shown form (not the form itself) when the window's display scale changed — Win32 per-monitor `WM_DPICHANGED`, a GTK scale-factor or text-scale change — before `DpiChangedAfterParent` is raised on any of them. Cocoa scales in points and never changes the scale, so it does not raise it. |
 | `DragDrop` | `event EventHandler<DragEventArgs> DragDrop` | Raised when an in-process drag is dropped on this control with an accepted effect. |
 | `DragEnter` | `event EventHandler<DragEventArgs> DragEnter` | Raised when an in-process drag first moves over this control (see `AllowDrop`). |
 | `DragLeave` | `event EventHandler DragLeave` | Raised when an in-process drag moves off this control or ends refused. |
 | `DragOver` | `event EventHandler<DragEventArgs> DragOver` | Raised while an in-process drag keeps moving over this control. |
+| `EnabledChanged` | `event EventHandler EnabledChanged` | Raised after the effective `Enabled` changed: on the control itself, and on every descendant that is enabled on its own when an ancestor is enabled or disabled. Setting the value it already has, or flipping the own flag under a disabled ancestor, raises nothing. |
 | `Enter` | `event EventHandler Enter` | Raised when focus enters the control — and, on the containers along the way, when focus enters their subtree from outside. On the focused control itself it precedes `GotFocus`, the Windows Forms order. |
+| `FontChanged` | `event EventHandler FontChanged` | Raised after the effective `Font` changed, as `BackColorChanged`. |
+| `ForeColorChanged` | `event EventHandler ForeColorChanged` | Raised after the effective `ForeColor` changed, as `BackColorChanged`. |
 | `GotFocus` | `event EventHandler GotFocus` | Raised after the control gains keyboard focus, following `Enter`. |
 | `HandleCreated` | `event EventHandler HandleCreated` | Raised once the control's native peer exists and its state is flushed into it — after its children's, so a handler sees the child handles too. Raised again after a peer re-creation. |
 | `HandleDestroyed` | `event EventHandler HandleDestroyed` | Raised just before the control's native peer is disposed, while `Handle` is still valid — after its children's. Undo any native registration made against the handle here. |
@@ -1498,21 +1535,33 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `KeyDown` | `event EventHandler<KeyEventArgs> KeyDown` | Raised when a key goes down while this control has the keyboard focus, after the form's dialog-key chain (Tab, Enter → `AcceptButton`, Escape → `CancelButton`, shortcuts, mnemonics) passed on it. As on a native control the event fires before the control acts on the key; a handler that sets `Handled` keeps the key from the control. Owner-drawn controls and the composites hosting an editor raise it for every key; a native `TextBox` raises it through its key seam. |
 | `KeyPress` | `event EventHandler<KeyPressEventArgs> KeyPress` | Raised for a typed character while this control has the keyboard focus; a handler that sets `Handled` keeps the character from the control (type-ahead, text entry). Owner-drawn controls raise it; native widgets keep their characters. |
 | `KeyUp` | `event EventHandler<KeyEventArgs> KeyUp` | Raised when a key is released while this control has the keyboard focus; a handler that sets `Handled` keeps the release from the control. Owner-drawn controls raise it; native widgets keep their releases. |
+| `Layout` | `event EventHandler<LayoutEventArgs> Layout` | Raised when the control lays out its children, ahead of the layout engine (so a handler may still move children the pass then arranges), with the control and property that asked for the pass. Raised for every pass `PerformLayout` runs, unrealized or not; a pass deferred by `SuspendLayout` raises it once, on the resume. |
 | `Leave` | `event EventHandler Leave` | Raised when focus leaves the control — and, on containers, when focus leaves their subtree entirely. On the control itself it follows `LostFocus`. |
 | `LocationChanged` | `event EventHandler LocationChanged` | Raised after `Move` whenever `Location` changes. A change of both location and size raises the location events first, then `Resize`/`SizeChanged`. |
 | `LostFocus` | `event EventHandler LostFocus` | Raised when the control loses keyboard focus, before `Leave`. |
+| `MarginChanged` | `event EventHandler MarginChanged` | Raised after `Margin` changed. |
+| `MouseClick` | `event EventHandler<MouseEventArgs> MouseClick` | Raised when a mouse button pressed on this control is released over it, with the pointer location and the button — any button, unlike `Click`. The Windows Forms order: `Click`, then `MouseClick`, then `MouseUp`; the release that completes a double-click raises neither. Owner-drawn controls raise it; native widgets consume their presses, so it does not surface for them on any backend (see `MouseDown`). |
 | `MouseDoubleClick` | `event EventHandler<MouseEventArgs> MouseDoubleClick` | Raised on a double-click over this control, carrying the pointer location (owner-drawn controls). |
 | `MouseDown` | `event EventHandler<MouseEventArgs> MouseDown` | Raised when a mouse button goes down over this control. Delivered for owner-drawn controls (buttons, lists, custom surfaces); native widgets consume their own presses, so the button press does not surface for them — the same platform limit documented for native key preview. |
 | `MouseEnter` | `event EventHandler MouseEnter` | Raised when the pointer enters this control's bounds (the first move after a leave). |
+| `MouseHover` | `event EventHandler MouseHover` | Raised once the pointer has rested over the control for the hover time (400 ms), at most once between entering and leaving. Rides the pointer channel `MouseMove` uses, so native widgets and owner-drawn surfaces raise it alike. |
 | `MouseLeave` | `event EventHandler MouseLeave` | Raised when the pointer leaves this control — the counterpart of `MouseEnter`. |
 | `MouseMove` | `event EventHandler<MouseEventArgs> MouseMove` | Raised while the pointer moves over this control — native widgets and owner-drawn surfaces alike. |
 | `MouseUp` | `event EventHandler<MouseEventArgs> MouseUp` | Raised when a mouse button is released over this control (owner-drawn controls). |
 | `MouseWheel` | `event EventHandler<MouseEventArgs> MouseWheel` | Raised when the mouse wheel turns over this control (owner-drawn controls). |
 | `Move` | `event EventHandler Move` | Raised whenever the control's location changes — programmatically, by the layout, or for a `Form` when the user drags the window — just before `LocationChanged`. |
+| `PaddingChanged` | `event EventHandler PaddingChanged` | Raised after `Padding` changed, once the children are laid out in the new display rectangle. |
+| `Paint` | `event EventHandler<PaintEventArgs> Paint` | Raised after an owner-drawn control painted itself (`OwnerDrawnControl`'s `OnPaint`), on the same graphics and clip, so a handler draws on top — and by `DrawTo`. A control rendered by a native widget is painted by the platform, which offers no seam to draw over it: Win32, GTK 3 and Cocoa raise no `Paint` for `Button`, `Label`, `TextBox` or `Form` (draw on an owner-drawn child, such as a `Panel`, instead). |
+| `ParentChanged` | `event EventHandler ParentChanged` | Raised after this control joined or left a `ControlCollection`, once the collection is consistent again and before the ambient properties it now inherits report their changes — the Windows Forms order. The new `Parent` is set by then (`null` after a removal). |
 | `PreviewKeyDown` | `event EventHandler<PreviewKeyDownEventArgs> PreviewKeyDown` | Raised for a key going down while this control has the keyboard focus, before the form's dialog-key chain (Tab, Enter → `AcceptButton`, Escape → `CancelButton`, shortcuts, mnemonics) sees it. A handler that sets `IsInputKey` claims the key, so it reaches `KeyDown` instead — how a popup the app shows beside an editor takes Up/Down/Enter/Tab/Escape while the editor keeps focus. Owner-drawn controls and a `TextBox` raise it while they sit on a form. |
 | `Resize` | `event EventHandler Resize` | Raised whenever the control's size changes — programmatically, by the Anchor/Dock layout, or by a native resize — after the control's own layout pass has run. |
+| `RightToLeftChanged` | `event EventHandler RightToLeftChanged` | Raised after the effective text direction changed: `RightToLeft` set here, or inherited from an ancestor. Changing `RightToLeft` without changing the resolved direction (from `Inherit` to the value inherited anyway) raises nothing. |
 | `SizeChanged` | `event EventHandler SizeChanged` | Raised after `Resize` whenever the control's size changes. |
+| `SystemColorsChanged` | `event EventHandler SystemColorsChanged` | Raised on every control of a shown form after the desktop's colours or theme changed (light/dark, accent, high contrast), or the application theme was replaced — by then the theme serves the new values. A change of display scale raises `DpiChangedBeforeParent` and `DpiChangedAfterParent` instead. |
+| `TabIndexChanged` | `event EventHandler TabIndexChanged` | Raised after `TabIndex` changed. |
+| `TabStopChanged` | `event EventHandler TabStopChanged` | Raised after the effective `TabStop` changed; assigning the per-kind default explicitly raises nothing. |
 | `TextChanged` | `event EventHandler TextChanged` | Raised after `Text` changes. |
+| `VisibleChanged` | `event EventHandler VisibleChanged` | Raised after the effective `Visible` changed. As in Windows Forms, showing a container raises it on the descendants that come into view with it, while hiding one raises it on the container only. A container hiding its content wholesale (a collapsed `Expander`) raises nothing on the children it hides. |
 
 #### `ControlAccessibleObject`
 
@@ -1547,6 +1596,17 @@ Implements `IEnumerable`, `IEnumerable<Control>`, `IReadOnlyCollection<Control>`
 | `Contains` | `bool Contains(Control control)` | Whether the control is a direct child. |
 | `GetEnumerator` | `IEnumerator<Control> GetEnumerator()` |  |
 | `Remove` | `bool Remove(Control control)` | Removes a control, clears its parent and disposes its peer tree, returning the control to its unrealized (but re-realizable) shape. Returns whether it was present. |
+
+#### `ControlEventArgs`
+
+Names the child a `ControlAdded` or `ControlRemoved` event is about, matching `System.Windows.Forms.ControlEventArgs`. Like `PaintEventArgs`, the instance the toolkit raises is valid only while the handler runs: it is reused for the next child, so adding a control costs no allocation. Keep `Control`, not the arguments.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ControlEventArgs` | `ControlEventArgs(Control control)` | Names the child a `ControlAdded` or `ControlRemoved` event is about, matching `System.Windows.Forms.ControlEventArgs`. Like `PaintEventArgs`, the instance the toolkit raises is valid only while the handler runs: it is reused for the next child, so adding a control costs no allocation. Keep `Control`, not the arguments. |
+| `Control` | `Control Control { get; }` | The child that joined or left the container. |
 
 #### `CultureEntry`
 
@@ -1596,7 +1656,7 @@ Inherits `OwnerDrawnControl`.
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnSelectedCultureChanged` | `protected virtual void OnSelectedCultureChanged(EventArgs e)` | Raises `SelectedCultureChanged`. |
 | `SelectCulture` | `bool SelectCulture(string name)` | Selects the culture with the given code from the offered list; returns whether it was found. |
 | `SetChecked` | `void SetChecked(CultureEntry culture, bool isChecked)` | Checks or unchecks a culture. |
@@ -1744,7 +1804,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnPasteCompleted` | `protected virtual void OnPasteCompleted(EventArgs e)` | Raises `PasteCompleted`. |
 | `OnRowValidated` | `protected virtual void OnRowValidated(DataGridViewCellEventArgs e)` | Raises `RowValidated`. |
 | `OnRowValidating` | `protected virtual void OnRowValidating(DataGridViewCellCancelEventArgs e)` | Raises `RowValidating`. |
@@ -2031,7 +2091,7 @@ Inherits `OwnerDrawnControl`.
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnValueChanged` | `protected virtual void OnValueChanged(EventArgs e)` | Raises `ValueChanged`. |
 | `OpenDropDown` | `void OpenDropDown()` | Opens the calendar popup below the field, its page centered on `Value`. A no-op while already open or before the control is realized (only a live widget knows its screen position). |
 | `CloseUp` | `event EventHandler CloseUp` | Raised when the calendar popup closes — by pick, cancel or light dismissal alike. |
@@ -2172,7 +2232,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `SaveLayout` | `string SaveLayout()` | Serialises the whole arrangement — the split tree, every pane's state, edge, active flag and floating-window bounds — to a compact, reflection-free string. |
 | `TabAt` | `DockContent TabAt(Point point)` | The pane whose document tab is at `point` (client coordinates), or `null` where there is no tab. |
 | `TabBounds` | `Rectangle? TabBounds(DockContent content)` | The client rectangle of `content`'s tab, or `null` when it has none on screen — a lone pane in its group shows no tab strip, and an auto-hidden, floating or closed pane none in this panel. |
@@ -2313,7 +2373,7 @@ Inherits `OwnerDrawnControl`.
 | `IsDropDownOpen` | `bool IsDropDownOpen { get; }` | Whether the drop-down cascade is currently open. |
 | `CloseDropDown` | `void CloseDropDown()` | Closes the drop-down cascade, if open. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `ShowDropDown` | `void ShowDropDown()` | Opens the drop-down below the control, left-aligned with it. A no-op before realization or while `DropDownItems` is empty. |
 
 #### `ErrorBlinkStyle`
@@ -2380,7 +2440,7 @@ Inherits `OwnerDrawnControl`.
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `CheckedChanged` | `event EventHandler CheckedChanged` | Raised after `Checked` (i.e. `Expanded`) changes — the binding hook for the check-box state. |
 | `ExpandedChanged` | `event EventHandler ExpandedChanged` | Raised after `Expanded` changes. |
 
@@ -3031,7 +3091,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `SelectAll` | `void SelectAll()` | Selects every visible node. |
 | `ZoomAt` | `void ZoomAt(double zoom, Point anchor)` | Zooms to `zoom` keeping the graph point under `anchor` (client pixels) fixed. |
 | `EdgeActivated` | `event EventHandler<GraphEdgeEventArgs> EdgeActivated` | Raised when an edge is double-clicked. |
@@ -3218,7 +3278,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnRangeSelected` | `protected virtual void OnRangeSelected(GridRangeEventArgs e)` | Raises `RangeSelected`. |
 | `SetSelection` | `void SetSelection(int rows, int columns)` | Sets the hovered block programmatically, clamped into the grid. |
 | `Canceled` | `event EventHandler Canceled` | Raised when the pick is cancelled with Escape. |
@@ -3294,7 +3354,7 @@ Inherits `OwnerDrawnControl`.
 | `Image` | `IImage Image { get; set; }` | An optional icon rendered with the caption in the frame gap through the shared content layout; `TextImageRelation` places it before or after the text. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Whether this frame is currently rendered by a real platform widget. |
 | `TextImageRelation` | `TextImageRelation TextImageRelation { get; set; }` | Where the `Image` sits relative to the caption. Defaults to `ImageBeforeText`; set `TextBeforeImage` to put the icon after the text. The header is a single horizontal strip, so the before/after values are the meaningful ones. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 
 #### `GutterMarker`
 
@@ -3452,7 +3512,7 @@ Inherits `OwnerDrawnControl`.
 | `TextImageRelation` | `TextImageRelation TextImageRelation { get; set; }` | How the image sits relative to the text. Defaults to `ImageBeforeText` — the icon leads, the caption follows. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Raises `Click` for a press and release inside the label. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 | `ScaleControl` | `protected override void ScaleControl(SizeF factor)` | Scales this control's own pixel state — by default its `Bounds`, `Margin` and `Padding`. Override to scale pixel state of your own as well (call the base), or to keep a size the control computes itself (an auto-sized label keeps its measured size). Children are scaled separately, after this returns. |
 
@@ -3529,7 +3589,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `ActionClicked` | `event EventHandler ActionClicked` | Raised when the `ActionText` link is clicked or activated from the keyboard. |
 | `Closed` | `event EventHandler Closed` | Raised when the close button is clicked; the bar hides itself first. |
 
@@ -3793,7 +3853,7 @@ Inherits `OwnerDrawnControl`.
 | `GetPreferredSize` | `override Size GetPreferredSize(Size proposedSize)` | The size the control would like to be when offered `proposedSize`, as in Windows Forms. A zero component proposes no limit on that axis. The base answers the current `Size`; controls that size themselves (an auto-sized `Label`) measure their content, capped by `MaximumSize`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnSizeChanged` | `protected override void OnSizeChanged(EventArgs e)` | Raises `SizeChanged`. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 | `ScaleControl` | `protected override void ScaleControl(SizeF factor)` | Scales this control's own pixel state — by default its `Bounds`, `Margin` and `Padding`. Override to scale pixel state of your own as well (call the base), or to keep a size the control computes itself (an auto-sized label keeps its measured size). Children are scaled separately, after this returns. |
@@ -3852,6 +3912,18 @@ Implements `IGraphLayout`.
 | `Arrange` | `void Arrange(GraphLayoutGraph graph)` | Lays out `graph`: writes every node's position, every edge's route and every group's frame. |
 | `Reset` | `void Reset()` | Forgets the layers and orders an `Incremental` layout remembered. |
 
+#### `LayoutEventArgs`
+
+Describes a `Layout` pass, matching `System.Windows.Forms.LayoutEventArgs`: the control whose change asked for it and the property that changed, either of which may be `null` when the pass has no single cause (a resumed layout, an explicit `PerformLayout`).
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `LayoutEventArgs` | `LayoutEventArgs(Control affectedControl, string affectedProperty)` | Describes a `Layout` pass, matching `System.Windows.Forms.LayoutEventArgs`: the control whose change asked for it and the property that changed, either of which may be `null` when the pass has no single cause (a resumed layout, an explicit `PerformLayout`). |
+| `AffectedControl` | `Control AffectedControl { get; }` | The control the change happened on: the container itself, or one of its children. |
+| `AffectedProperty` | `string AffectedProperty { get; }` | The name of the property that changed (`"Bounds"`, `"Dock"`, `"Parent"` …). |
+
 #### `LinkClickedEventArgs`
 
 Carries the text of an activated inline link — an auto-detected URL in a `RichTextBox`.
@@ -3884,7 +3956,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `LinkClicked` | `event EventHandler LinkClicked` | Raised when the link is activated (click inside the text, or Space/Enter while focused). |
 
 #### `LinkedEditChangedEventArgs`
@@ -3961,7 +4033,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
 | `SetDataSource` | `void SetDataSource<T>(IEnumerable<T> items, string displayMember = null)` | Replaces the items from a sequence and resolves `displayMember` to an accessor at compile time, so the Windows Forms shape — a data source plus a member name — works without reflection. |
 | `SetSelected` | `void SetSelected(int index, bool value)` | Selects or deselects the row at the given index without touching the rest of the selection — the programmatic sibling of the multi-selection gestures, raising `SelectedIndexChanged` at most once per call. In `One` selecting a row replaces the previous selection. |
@@ -4025,7 +4097,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
 | `SetDataSource` | `void SetDataSource<T>(IEnumerable<T> items, Func<T, ListViewItem> itemFactory)` | Replaces the rows from a model sequence (one-way binding convenience, the `DataSource` parity for this control). Because a row here is a structured `ListViewItem` rather than a single display string, the mapping is a reflection-free item factory instead of a display selector. Each produced item whose `Tag` the factory left `null` gets its source model stored there, so the selection maps back to the model. A `null` sequence just clears. |
 | `Sort` | `void Sort()` | Sorts `Items` in place — stably — by `ItemSorter` when set, else by the active column's text in the `Sorting` direction; a no-op while neither is active. Selected items stay selected and the caret follows its item. See the class remarks for why this mutates the collection where `DataGridView` sorts by indirection. |
@@ -4153,7 +4225,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `ShowMenu` | `void ShowMenu()` | Opens the menu. A no-op before realization, without a menu, or while it is open. |
 | `MenuOpening` | `event EventHandler MenuOpening` | Raised just before the menu opens. |
 
@@ -4187,7 +4259,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OpenDropDown` | `void OpenDropDown(int index)` | Opens the drop-down of the item at `index` below the bar. |
 
 #### `MessageBox`
@@ -4267,7 +4339,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `SetSelectionRange` | `void SetSelectionRange(DateTime start, DateTime end)` | Selects the given range in one call, swapping reversed ends and capping the span at `MaxSelectionCount` days. |
 | `DateChanged` | `event EventHandler<DateRangeEventArgs> DateChanged` | Raised whenever the selected range changes, by gesture or assignment. |
 | `DateSelected` | `event EventHandler<DateRangeEventArgs> DateSelected` | Raised when the user commits a selection: the click gesture ends or Enter/Space lands. |
@@ -4340,7 +4412,7 @@ Inherits `OwnerDrawnControl`.
 | `OnCollapsedChanged` | `protected virtual void OnCollapsedChanged(EventArgs e)` | Raises `CollapsedChanged`. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnPaneClosed` | `protected virtual void OnPaneClosed(EventArgs e)` | Raises `PaneClosed`. |
 | `OnPaneDisplayModeChanged` | `protected virtual void OnPaneDisplayModeChanged(EventArgs e)` | Raises `PaneDisplayModeChanged`. |
 | `OnPaneOpened` | `protected virtual void OnPaneOpened(EventArgs e)` | Raises `PaneOpened`. |
@@ -4453,8 +4525,8 @@ Inherits `Control`.
 | `OnMouseMove` | `protected virtual void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected virtual void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected virtual void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected virtual void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
-| `OnRightToLeftChanged` | `protected override void OnRightToLeftChanged(EventArgs e)` | Hook for subclasses when `RightToLeft` changes; owner-drawn controls repaint. |
+| `OnPaint` | `protected virtual void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `OnRightToLeftChanged` | `protected override void OnRightToLeftChanged(EventArgs e)` | Raises `RightToLeftChanged`; owner-drawn controls also repaint here. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 
 #### `Padding`
@@ -4504,7 +4576,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnResize` | `protected override void OnResize(EventArgs e)` | The viewport changed size: the child peers were trimmed to the old one (a panel realized while still 0×0 trims them to nothing), so they are placed again, and the scroll offset is kept within the content. |
 
 #### `PathPickerBase`
@@ -4524,7 +4596,7 @@ Inherits `OwnerDrawnControl`.
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Enter commits the typed path, so it stays out of the form's AcceptButton routing. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnPathChanged` | `protected virtual void OnPathChanged(EventArgs e)` | Raises `PathChanged`. |
 | `PerformBrowse` | `void PerformBrowse()` | Opens the browse dialog exactly as a click on the button would, and commits an OK. |
 | `PathChanged` | `event EventHandler PathChanged` | Raised after `SelectedPath` changed, however it was committed. |
@@ -4544,7 +4616,7 @@ Inherits `OwnerDrawnControl`.
 | `TransparencyGridColor1` | `Color TransparencyGridColor1 { get; set; }` | The two colours of the transparency backdrop checkerboard (see `TransparencyGridSize`). |
 | `TransparencyGridColor2` | `Color TransparencyGridColor2 { get; set; }` | The two colours of the transparency backdrop checkerboard (see `TransparencyGridSize`). |
 | `TransparencyGridSize` | `int TransparencyGridSize { get; set; }` | The checker tile size, in pixels, of a transparency backdrop drawn behind the image so translucent regions read against a grid instead of a flat fill. `0` (the default) keeps the plain `ControlBackground` fill; any positive value turns the checkerboard on. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 
 #### `PictureBoxSizeMode`
 
@@ -4605,7 +4677,7 @@ Inherits `OwnerDrawnControl`.
 | `Step` | `int Step { get; set; }` | The amount `PerformStep` advances `Value` by. |
 | `Style` | `ProgressBarStyle Style { get; set; }` | How the bar presents progress. Switching to `Marquee` starts the animation timer; switching away stops it. |
 | `Value` | `int Value { get; set; }` | The current progress, clamped to [`Minimum`, `Maximum`]. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnValueChanged` | `protected virtual void OnValueChanged(EventArgs e)` | Raises `ValueChanged`. |
 | `PerformStep` | `void PerformStep()` | Advances `Value` by `Step`, clamped at `Maximum`. |
 | `ValueChanged` | `event EventHandler ValueChanged` | Raised when `Value` changes. |
@@ -4643,7 +4715,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnValueChanged` | `protected virtual void OnValueChanged(EventArgs e)` | Raises `ValueChanged`. |
 | `ValueChanged` | `event EventHandler ValueChanged` | Raised when `Value` changes. |
 
@@ -4675,7 +4747,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnPropertyValueChanged` | `protected virtual void OnPropertyValueChanged(PropertyValueChangedEventArgs e)` | Raises `PropertyValueChanged`. |
 | `OnSelectedRowChanged` | `protected virtual void OnSelectedRowChanged(EventArgs e)` | Raises `SelectedRowChanged`. |
 | `PropertyValueChanged` | `event EventHandler<PropertyValueChangedEventArgs> PropertyValueChanged` | Raised after an editor commits a new value to a row. |
@@ -4802,7 +4874,7 @@ Inherits `OwnerDrawnControl`.
 | `OnGotFocus` | `protected override void OnGotFocus(EventArgs e)` | Focus arriving while no mouse press is in flight checks the button, like tabbing onto a Windows Forms radio selects it. The pipeline records the press before click-to-focus runs, so `IsMousePressInFlight` is the honest keyboard gate — a click defers selection to the click path and selects exactly once. |
 | `OnKeyUp` | `protected override void OnKeyUp(KeyEventArgs e)` | Space selects on the key release, like the Windows Forms button base — a held key must not auto-repeat the click. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `Select` | `protected void Select()` | Selects this button (checking it) and raises `Click`. |
 | `CheckedChanged` | `event EventHandler CheckedChanged` | Raised when `Checked` changes. |
 
@@ -4825,7 +4897,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnRangeChanged` | `protected virtual void OnRangeChanged(EventArgs e)` | Raises `RangeChanged`. |
 | `RangeChanged` | `event EventHandler RangeChanged` | Raised when either `LowerValue` or `UpperValue` changes. |
 
@@ -4941,7 +5013,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
 | `MinimizedChanged` | `event EventHandler MinimizedChanged` | Raised after `Minimized` changes. |
 | `PreferredHeightChanged` | `event EventHandler PreferredHeightChanged` | Raised after `PreferredHeight` changes because the ribbon was minimized or restored, or after `NaturalHeight` changes because the font could first be measured or a theme or DPI change altered it, so a host can resize the ribbon and re-flow the content sitting below it. |
@@ -5265,7 +5337,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `RulerToSurface` | `double RulerToSurface(double client)` | Maps a client position along the ruler's axis back to a surface coordinate. |
 | `SurfaceToRuler` | `double SurfaceToRuler(double surface)` | Maps a surface coordinate to the ruler's client position along its axis (device pixels from the left or top edge; from the right edge of a mirrored horizontal ruler). |
 | `GuideDragStarted` | `event EventHandler<RulerGuideEventArgs> GuideDragStarted` | Raised when a drag starts on the ruler: a new guide (`MarkerIndex` −1) or an existing marker. |
@@ -5340,7 +5412,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnScroll` | `protected virtual void OnScroll(ScrollEventArgs e)` | Raises `Scroll`. |
 | `OnValueChanged` | `protected virtual void OnValueChanged(EventArgs e)` | Raises `ValueChanged`. |
 | `Scroll` | `event EventHandler<ScrollEventArgs> Scroll` | Raised for every user scroll gesture, carrying the gesture type. |
@@ -5389,7 +5461,7 @@ Inherits `OwnerDrawnControl`.
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Enter commits the search, so it stays out of the form's AcceptButton routing. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnSearchCleared` | `protected virtual void OnSearchCleared(EventArgs e)` | Raises `SearchCleared`. |
 | `OnSearchCommitted` | `protected virtual void OnSearchCommitted(EventArgs e)` | Raises `SearchCommitted`. |
 | `SearchCleared` | `event EventHandler SearchCleared` | Raised after the clear (×) zone emptied the box. |
@@ -5410,7 +5482,7 @@ Inherits `OwnerDrawnControl`.
 | `SelectedSegment` | `string SelectedSegment { get; }` | The caption of the selected segment, or `null`. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
 | `SetSegments` | `void SetSegments(params string[] labels)` | Replaces the segment captions, left to right; the selection lands on the first segment. |
 | `SelectedIndexChanged` | `event EventHandler SelectedIndexChanged` | Raised when `SelectedIndex` changes. |
@@ -5531,7 +5603,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnSplitterMoved` | `protected virtual void OnSplitterMoved(EventArgs e)` | Raises `SplitterMoved`. |
 | `SplitterMoved` | `event EventHandler SplitterMoved` | Raised when a splitter move is committed (mouse release or keyboard nudge). |
 
@@ -5548,7 +5620,7 @@ Inherits `OwnerDrawnControl`.
 | `Items` | `ToolStripItemCollection Items { get; }` | The panels. Mutating the collection (or any item in it) repaints the bar. |
 | `SizingGrip` | `bool SizingGrip { get; set; }` | Whether the resize grip is painted in the bottom-right corner. |
 | `GetItemWidth` | `int GetItemWidth(int index)` | The pixel width panel `index` currently occupies — fixed panels their measured width, springs their equal share of the leftover. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 
 #### `Strings`
 
@@ -5619,7 +5691,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
 | `OnTabClosed` | `protected virtual void OnTabClosed(TabPageEventArgs e)` | Raises `TabClosed`. |
 | `OnTabClosing` | `protected virtual void OnTabClosing(TabPageCancelEventArgs e)` | Raises `TabClosing`. |
@@ -5717,7 +5789,7 @@ Inherits `Panel`.
 | `GetCellPosition` | `TableLayoutPanelCellPosition GetCellPosition(Control control)` | The cell a control was pinned to, or (-1, -1) while it auto-places. |
 | `GetColumnSpan` | `int GetColumnSpan(Control control)` | The number of columns the control spans; 1 by default. |
 | `GetRowSpan` | `int GetRowSpan(Control control)` | The number of rows the control spans; 1 by default. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `SetCellPosition` | `void SetCellPosition(Control control, int column, int row)` | Pins a control to the given cell; auto-placement flows the other children around it. |
 | `SetColumnSpan` | `void SetColumnSpan(Control control, int value)` | Stretches a control across the given number of columns. |
 | `SetRowSpan` | `void SetRowSpan(Control control, int value)` | Stretches a control across the given number of rows. |
@@ -5793,8 +5865,16 @@ Inherits `Control`.
 | `AppendText` | `void AppendText(string text)` | Appends `text` to the content and parks the caret at the end — the classic log-window helper. |
 | `Clear` | `void Clear()` | Empties the box, raising `TextChanged` when it held text. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
+| `OnAcceptsTabChanged` | `protected virtual void OnAcceptsTabChanged(EventArgs e)` | Raises `AcceptsTabChanged`. |
+| `OnBorderStyleChanged` | `protected virtual void OnBorderStyleChanged(EventArgs e)` | Raises `BorderStyleChanged`. |
+| `OnMultilineChanged` | `protected virtual void OnMultilineChanged(EventArgs e)` | Raises `MultilineChanged`. |
+| `OnReadOnlyChanged` | `protected virtual void OnReadOnlyChanged(EventArgs e)` | Raises `ReadOnlyChanged`. |
 | `SelectAll` | `void SelectAll()` | Selects the whole content. |
 | `Select` | `void Select(int start, int length)` | Selects the given run of text (the caret moves to its start); negative values clamp to zero. Buffered until realization and forwarded to the live widget like the `SelectionStart`/`SelectionLength` setters. |
+| `AcceptsTabChanged` | `event EventHandler AcceptsTabChanged` | Raised after `AcceptsTab` changed. |
+| `BorderStyleChanged` | `event EventHandler BorderStyleChanged` | Raised after `BorderStyle` changed. |
+| `MultilineChanged` | `event EventHandler MultilineChanged` | Raised after `Multiline` changed. |
+| `ReadOnlyChanged` | `event EventHandler ReadOnlyChanged` | Raised after `ReadOnly` changed. |
 
 #### `TextEdit`
 
@@ -5886,7 +5966,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnValueChanged` | `protected virtual void OnValueChanged(EventArgs e)` | Raises `ValueChanged`. |
 | `OpenClock` | `void OpenClock()` | Opens the analog clock face below the field, its hand on `Value` and its first stage the hour. A no-op while already open or before the control is realized (only a live widget knows its screen position). Committing keeps the picked value; Escape or an outside click reverts to the value the field held when it opened. |
 | `SelectNextField` | `void SelectNextField()` | Moves the caret to the next visible part, stopping at the last one. |
@@ -5944,7 +6024,7 @@ Inherits `OwnerDrawnControl`.
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Toggles `Checked`, then raises `Click` — the Windows Forms order (`CheckedChanged` first), shared by mouse, Space and `PerformClick`. |
 | `OnKeyUp` | `protected override void OnKeyUp(KeyEventArgs e)` | Space toggles on the key release, like the Windows Forms button base — a held key must not auto-repeat the toggle. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `Toggle` | `protected void Toggle()` | Toggles the switch and raises `Click`. |
 | `CheckedChanged` | `event EventHandler CheckedChanged` | Raised when `Checked` changes. |
 
@@ -5967,7 +6047,7 @@ Inherits `OwnerDrawnControl`.
 | `ClearTokens` | `void ClearTokens()` | Clears every chip. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Enter and comma commit a chip, so they stay out of the form's AcceptButton routing. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnTokensChanged` | `protected virtual void OnTokensChanged(EventArgs e)` | Raises `TokensChanged`. |
 | `RemoveToken` | `void RemoveToken(int index)` | Removes the chip at `index`; a no-op if out of range. |
 | `TokensChanged` | `event EventHandler TokensChanged` | Raised whenever the chip set changes (add or remove). |
@@ -6000,7 +6080,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `ItemOrderChanged` | `event EventHandler<int> ItemOrderChanged` | Raised after a drag moved an item, with the index it landed on. |
 
 #### `ToolStripButton`
@@ -6104,8 +6184,14 @@ Base class for everything hosted by a strip — menu items, toolbar buttons, sep
 | `UseMnemonic` | `bool UseMnemonic { get; set; }` | Whether `&` in `Text` marks the next character as the mnemonic (`&&` escapes it). When off, the caption is shown exactly as typed — right for data such as a file path. Defaults to `true`; a `ToolStripStatusLabel` defaults to `false`. |
 | `Visible` | `bool Visible { get; set; }` | Whether the item occupies space and paints. |
 | `OnClick` | `protected virtual void OnClick(EventArgs e)` | Raises `Click`. Subclasses toggle their check state before delegating here. |
+| `OnEnabledChanged` | `protected virtual void OnEnabledChanged(EventArgs e)` | Raises `EnabledChanged`. |
+| `OnTextChanged` | `protected virtual void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
+| `OnVisibleChanged` | `protected virtual void OnVisibleChanged(EventArgs e)` | Raises `VisibleChanged`. |
 | `PerformClick` | `void PerformClick()` | Activates the item as a user click would: raises `Click` and executes `Command`. A no-op while the item is not `Enabled`. |
 | `Click` | `event EventHandler Click` | Raised when the item is activated (click, Enter, shortcut). |
+| `EnabledChanged` | `event EventHandler EnabledChanged` | Raised after the assigned `Enabled` flag changed the effective value; a `Command` guard re-evaluating does not raise it. |
+| `TextChanged` | `event EventHandler TextChanged` | Raised after `Text` changed. |
+| `VisibleChanged` | `event EventHandler VisibleChanged` | Raised after `Visible` changed. |
 
 #### `ToolStripItemCollection`
 
@@ -6265,7 +6351,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnScroll` | `protected virtual void OnScroll(EventArgs e)` | Raises `Scroll`. |
 | `OnValueChanged` | `protected virtual void OnValueChanged(EventArgs e)` | Raises `ValueChanged`. |
 | `Scroll` | `event EventHandler Scroll` | Raised for every user gesture that moves the value — thumb drag, arrow and page keys, Home/End and track clicks — but never for programmatic `Value` writes, mirroring the `Scroll`/`ValueChanged` split. |
@@ -6319,7 +6405,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `RowAt` | `int RowAt(Point point)` | Which row is under a point in the control's own coordinates, or -1 for none. |
 | `RowOf` | `int RowOf(TreeNode node)` | The row a node occupies in the flattened tree, or -1 when it is not visible. |
 | `SetDataSource` | `void SetDataSource<T>(IEnumerable<T> roots, Func<T, string> text, Func<T, IEnumerable<T>> children, int maxDepth = 32)` | Replaces the tree from a data source: one node per item, labeled via `text`, nested via `children` and carrying the item in `Tag`. The hierarchy is built eagerly, cut off after `maxDepth` levels so cyclic object graphs terminate. |
@@ -6553,7 +6639,7 @@ Inherits `OwnerDrawnControl`.
 | `OnNodeMouseClick` | `protected virtual void OnNodeMouseClick(TreeNodeMouseClickEventArgs e)` | Raises `NodeMouseClick`. |
 | `OnNodeMouseDoubleClick` | `protected virtual void OnNodeMouseDoubleClick(TreeNodeMouseClickEventArgs e)` | Raises `NodeMouseDoubleClick`. |
 | `OnNodeMouseHover` | `protected virtual void OnNodeMouseHover(TreeNodeMouseHoverEventArgs e)` | Raises `NodeMouseHover`. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `AfterCheck` | `event EventHandler<TreeViewEventArgs> AfterCheck` | Raised after a node's `Checked` state changed. |
 | `AfterCollapse` | `event EventHandler<TreeViewEventArgs> AfterCollapse` | Raised after a node collapsed. |
 | `AfterExpand` | `event EventHandler<TreeViewEventArgs> AfterExpand` | Raised after a node expanded. |
@@ -6633,7 +6719,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `SetEditorText` | `protected void SetEditorText(string text)` | Writes programmatic text into the editor without flagging a user edit. |
 | `UpButton` | `abstract void UpButton()` | Steps the value one increment up. |
 | `UpdateEditText` | `protected abstract void UpdateEditText()` | Rewrites the editor from the current value, clearing any pending edit. |
@@ -6714,7 +6800,7 @@ Inherits `OwnerDrawnControl`. Implements `IDisposable`.
 | `OnNavigated` | `protected virtual void OnNavigated(WebViewNavigatedEventArgs e)` | Raises `Navigated`. |
 | `OnNavigating` | `protected virtual void OnNavigating(WebViewNavigatingEventArgs e)` | Raises `Navigating`. |
 | `OnNavigationFailed` | `protected virtual void OnNavigationFailed(WebViewNavigationFailedEventArgs e)` | Raises `NavigationFailed`. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `Print` | `void Print()` | Opens the engine's own print UI for the current document. Before a document has loaded — and before the control is realized — the request waits and the UI opens once the next document has loaded. A no-op on the placeholder. |
 | `Reload` | `void Reload()` | Reloads the current document; a no-op without an engine. |
 | `ScaleControl` | `protected override void ScaleControl(SizeF factor)` | Scales this control's own pixel state — by default its `Bounds`, `Margin` and `Padding`. Override to scale pixel state of your own as well (call the base), or to keep a size the control computes itself (an auto-sized label keeps its measured size). Children are scaled separately, after this returns. |
@@ -6819,7 +6905,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnZoomChanged` | `protected virtual void OnZoomChanged(EventArgs e)` | Raises `ZoomChanged`. |
 | `ZoomTo` | `void ZoomTo(double zoom, int anchorX, int anchorY)` | Zooms to `zoom` keeping the content point under the given viewport-local pixel fixed under it. |
 | `PaintContent` | `event EventHandler<ZoomPanelPaintEventArgs> PaintContent` | Raised while painting so a host can draw scaled/panned content over the panel. |
@@ -7337,6 +7423,8 @@ The lambda binding sugar over `PropertyBinding`: fluent, control-first overloads
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `BindDataContext` | `static IDisposable BindDataContext<TControl, TSource, TValue>(this TControl target, string sourcePropertyName, Func<TSource, TValue> get, Action<TControl, TValue> set, BindingMode mode = 0)` | Binds a property of this control's `DataContext` to the control through `set`, following the context as `BindDataContext` does. |
+| `BindDataContext` | `static IDisposable BindDataContext<TControl, TSource>(this TControl target, Func<TControl, TSource, IDisposable> bind)` | Binds against this control's `DataContext` — its own or the one it inherits — and follows it: whenever the context changes (set here or on an ancestor, or the control moves under another parent) the binding `bind` made is disposed and made again against the new context. While the context is not a `TSource` no binding is made. |
 | `Bind` | `static PropertyBinding<TValue> Bind<TControl, TSource, TValue>(this TControl target, TSource source, string sourcePropertyName, Func<TSource, TValue> get, Action<TControl, TValue> set, BindingMode mode = 0, BindingFallback<TValue> defaultValue = null, BindingFallback<TValue> nullReplacement = null, Action<string> onError = null)` | Binds a source property to this control, handing the control itself to the setter — the canonical shape: `label.Bind(vm, nameof(vm.Count), v => v.Display, (c, text) => c.Text = text)`. |
 | `Bind` | `static PropertyBinding<TValue> Bind<TControl, TSource, TValue>(this TControl target, TSource source, string sourcePropertyName, Func<TSource, TValue> getSource, Action<TControl, TValue> setTarget, Action<TSource, TValue> setSource, Func<TControl, TValue> getTarget, Action<TControl, EventHandler> subscribeTargetChanged, Action<TControl, EventHandler> unsubscribeTargetChanged, BindingMode mode = 1, BindingFallback<TValue> defaultValue = null, BindingFallback<TValue> nullReplacement = null, Action<string> onError = null)` | Binds a source property to this control with write-back: target edits, reported through the subscribed change event, flow into `setSource`. |
 | `Bind` | `static PropertyBinding<TValue> Bind<TSource, TValue>(this Control target, TSource source, string sourcePropertyName, Func<TSource, TValue> get, Action<TValue> set, BindingMode mode = 0, BindingFallback<TValue> defaultValue = null, BindingFallback<TValue> nullReplacement = null, Action<string> onError = null)` | Binds a source property to this control through a plain value setter (which typically closes over the control). Supports `OneWay` and `OneTime`; the write-back modes need the full two-way overload. |
