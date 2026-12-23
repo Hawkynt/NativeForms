@@ -70,4 +70,23 @@ internal sealed class DesignRoundTripTests {
     Assert.That(again.FindComponent("check1")!.Parent!.Name, Is.EqualTo("panel1"));
     Assert.That(again.FindComponent("check1")!.Properties.Single().Value.Code, Is.EqualTo("\"Remember\""));
   }
+
+  [Test]
+  public void Given_ACommonDialogInTheTray_When_ItsOptionsAreEdited_Then_TheFileKeepsThem() {
+    const string text = "partial class F {\n  private void InitializeComponent() {\n    this.save = new SaveFileDialog();\n    this.save.DefaultExt = \"txt\";\n  }\n  private SaveFileDialog save;\n}\n";
+    var doc = DesignDocument.Parse(text);
+    Assert.That(doc.Write(), Is.EqualTo(text));
+
+    doc.SetProperty("save", "OverwritePrompt", DesignValue.Parse("false"));
+    doc.SetProperty("save", "Tag", DesignValue.String("export"));
+    var again = DesignDocument.Parse(doc.Write());
+
+    Assert.Multiple(() => {
+      Assert.That(again.Diagnostics, Is.Empty);
+      var properties = again.FindComponent("save")!.Properties.ToDictionary(p => p.Name, p => p.Value.Code);
+      Assert.That(properties["DefaultExt"], Is.EqualTo("\"txt\""));
+      Assert.That(properties["OverwritePrompt"], Is.EqualTo("false"));
+      Assert.That(properties["Tag"], Is.EqualTo("\"export\""));
+    });
+  }
 }
