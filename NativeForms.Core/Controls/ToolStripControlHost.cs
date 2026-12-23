@@ -90,6 +90,27 @@ public class ToolStripControlHost : ToolStripItem {
   }
 
   /// <summary>
+  /// Whether moving the focus to the hosted control validates the control the focus leaves, and whether
+  /// the hosted control validates; the hosted control's own <see cref="Control.CausesValidation"/>.
+  /// </summary>
+  public bool CausesValidation {
+    get => this.Control.CausesValidation;
+    set => this.Control.CausesValidation = value;
+  }
+
+  /// <summary>Raised when the hosted control is validated; see <see cref="Control.Validating"/>.</summary>
+  public event EventHandler<System.ComponentModel.CancelEventArgs>? Validating {
+    add => this.Control.Validating += value;
+    remove => this.Control.Validating -= value;
+  }
+
+  /// <summary>Raised after the hosted control validated; see <see cref="Control.Validated"/>.</summary>
+  public event EventHandler? Validated {
+    add => this.Control.Validated += value;
+    remove => this.Control.Validated -= value;
+  }
+
+  /// <summary>
   /// Whether the last layout pass placed the control on screen. The toolbar's child-peer veto reads
   /// it, so a hosted control pushed into the overflow keeps its own <see cref="Control.Visible"/>
   /// flag while its peer stays hidden.

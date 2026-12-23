@@ -33,6 +33,10 @@ Everything of [`Panel`](panel.md), and:
 | Name | Type | Description |
 |---|---|---|
 | `ClientSize` | `Size` | The size of the area its controls are laid out in, which a `.Designer.cs` sets as for a form. The same as `Size`, as for a `Form`. |
+| `AutoValidate` | `AutoValidate` | Whether focus changes between its own controls validate them, as [`Form.AutoValidate`](form.md); `Inherit`, the initial value, reads back as the enclosing form's or user control's. See [control.md](control.md#validation). |
+| `AutoValidateChanged` | event | Raised after `AutoValidate` was assigned a different value. |
+| `ValidateChildren()` / `ValidateChildren(ValidationConstraints)` | method | Validates its controls in tab order, as [`Form.ValidateChildren`](form.md). |
+| `Validate()` / `Validate(bool)` | method | Validates the focused control inside it and its containers up to this one, as [`Form.Validate`](form.md); `true` when the focus is elsewhere. |
 
 `UserControl` itself is not in the designer's toolbox (`[DesignerBrowsable(false)]`); the types derived
 from it are.

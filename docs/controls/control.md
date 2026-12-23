@@ -69,6 +69,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `CanFocus` | `bool` | — | Whether `Focus()` would succeed now: focusable kind, visible, enabled, realized |
+| `CausesValidation` | `bool` | `true` | Whether moving the focus here validates the control the focus left, and whether this control validates at all (see Validation below). A Cancel or Help button sets it to `false` |
 | `Focus()` | method | — | Moves keyboard focus via the peer; a no-op while `CanFocus` is `false` |
 | `Focused` | `bool` | `false` | Whether the peer currently holds keyboard focus |
 | `TabIndex` | `int` | `0` | Position in the container's tab order: siblings ascend by `TabIndex` (ties keep insertion order), depth-first through nested containers — the WinForms traversal |
@@ -163,7 +164,7 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 | `LogicalToDevice(int)` / `LogicalToDevice(Size)` | Scales logical (96-DPI) pixels by the backend's DPI scale; identity before realization |
 | `Scale(SizeF factor)` | Scales this control and its descendants (bounds, margins, paddings) under one layout suspension; anchored children are not moved twice. Throws for a non-positive or non-finite factor. `Form.AutoScaleMode` calls it for you |
 | `ScaleControl(SizeF factor)` | `protected virtual`: scales the control's own pixel state. Override to scale state of your own (call the base), or to keep a computed size |
-| `PerformClick()` | Raises `Click` programmatically — a **no-op while the control is not effectively `Enabled` and `Visible`**, the WinForms contract a disabled dialog button relies on |
+| `PerformClick()` | Raises `Click` programmatically — a **no-op while the control is not effectively `Enabled` and `Visible`**, the WinForms contract a disabled dialog button relies on. On a `Button` or `RadioButton` whose `CausesValidation` is set it validates the form's active control first and does not click when that fails (unless its container is `EnableAllowFocusChange`) — so Enter on an invalid field does not press the `AcceptButton` |
 | `PointToScreen(Point)` | Maps a client-space point to screen coordinates; throws `InvalidOperationException` before realization |
 | `PointToClient(Point)` | Maps a screen point (e.g. `DragEventArgs.X/Y`) into client space; the inverse of `PointToScreen` |
 | `RectangleToScreen(Rectangle)` / `RectangleToClient(Rectangle)` | Translate a rectangle's location between client and screen space; the size is kept |
@@ -200,8 +201,45 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 | `SystemColorsChanged` | Raised on every control of a shown form after the desktop theme or colours changed, or `Application.Theme` was replaced |
 | `DpiChangedBeforeParent` / `DpiChangedAfterParent` | Raised on every control of a shown form (not the form) when the window's display scale changes: all *Before* events first, then all *After* events |
 | `DataContextChanged` | Raised after the effective `DataContext` changed (see below) |
+| `CausesValidationChanged` | Raised after `CausesValidation` changed |
+| `Validating` / `Validated` | Raised when the control is validated (see below); `Validating` carries a `CancelEventArgs` whose `Cancel` rejects the value, and `Validated` follows only when nobody cancelled |
 
 `OnClick`/`OnTextChanged`/`OnGotFocus`/`OnLostFocus`/`OnEnter`/`OnLeave`/`OnDrag…`/`OnResize`/`OnSizeChanged`/`OnMove`/`OnLocationChanged`, and `On…Changed`/`OnControlAdded`/`OnControlRemoved`/`OnMouseClick`/`OnMouseHover`/`OnSystemColorsChanged`/`OnDpiChanged…Parent`/`OnParentChanged` for the events above, are the `protected virtual` raisers for subclasses; the fan-out to inheriting descendants does not depend on an override calling the base — a custom control overrides `OnResize` to re-measure when it is docked or anchored. `OnHandleCreated`/`OnHandleDestroyed` raise the handle events. `OnKeyDown`/`OnKeyUp`/`OnKeyPress` are the control's **own** key handling instead: the public event has already fired by the time they run, and they run only when no handler set `Handled`.
+
+### Validation
+
+The Windows Forms model. When the focus moves to a control whose `CausesValidation` is set, the control
+the focus left raises `Validating` and, unless a handler sets `e.Cancel`, `Validated` — after its own
+`LostFocus`/`Leave` and before the new control's `Enter`/`GotFocus`. Its containers are validated too, up
+to the one it shares with the new control: moving within a `GroupBox` validates the field, leaving the
+box validates the field and then the box. A field left for a control that does not cause validation (a
+Cancel button) is not validated then; it waits, and the next move to a control that does validates it.
+
+What a cancel does is the `AutoValidate` of the field's nearest `Form` or `UserControl`:
+
+| `AutoValidate` | On a focus change | `ValidateChildren` / `Validate` |
+|---|---|---|
+| `EnablePreventFocusChange` (a form's default) | validates; a cancel puts the focus back, and the target raises none of its focus events | validates |
+| `EnableAllowFocusChange` | validates; the focus moves on anyway | validates |
+| `Disable` | never validates | validates |
+| `Inherit` (a user control's default) | as the enclosing form or user control | — |
+
+```csharp
+amount.Validating += (_, e) => {
+  e.Cancel = !decimal.TryParse(amount.Text, out _);
+  errors.SetError(amount, e.Cancel ? "Enter an amount." : "");
+};
+cancel.CausesValidation = false;               // the user may leave an invalid form
+ok.Click += (_, _) => { if (this.ValidateChildren()) this.Close(); };
+```
+
+A click on a button whose press validation refused the focus is dropped, as in Windows Forms, and a click
+on a button that takes no focus (a macOS push button) validates first, like `PerformClick`. A modeless
+form validates before it closes: `FormClosing` arrives with `Cancel` already set when the field is not
+valid, and a handler may clear it to close anyway. The form runs all of this from the focus
+notifications every backend's peers send, so it behaves the same on Win32, GTK and Cocoa. Like the
+other events, the three cost a control nothing until they are subscribed; `CausesValidation = false` is
+one attached entry.
 
 ### DataContext
 
@@ -256,7 +294,7 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 - **Mouse events, partly.** `Control` exposes `MouseMove`/`MouseEnter`/`MouseLeave`/`MouseHover` for every control, and `MouseDown`/`MouseUp`/`MouseWheel`/`MouseClick`/`MouseDoubleClick`/`DoubleClick` for owner-drawn controls; native widgets consume their own button/wheel input, so those do not surface for them (the same limit as native key preview). Keyboard events follow the same split: native widgets other than `TextBox` keep their keys, and a native `TextBox` raises `KeyDown` only (its peer seam carries no releases or characters).
 - **Key events fire before `OnKey…`, not from inside it.** WinForms raises `KeyDown` from `OnKeyDown`, so an override that skips `base` silences the event. Here the event is raised first and the `OnKey…` override is the control's own handling, so every built-in control raises its key events whether or not its override calls `base`; a handler's `Handled` skips the override, the way it suppresses a native control's default handling in WinForms.
 - **No `MouseDoubleClick` and no click counts** — `MouseEventArgs` carries no `Clicks`; controls that need a double-click gesture (e.g. the grid) detect it themselves.
-- **No validation pipeline**: `Validating`/`Validated`/`CausesValidation` do not exist. Controls with a commit step (grid editing, spin boxes) offer their own `…Validating` events instead.
+- **Validation is run by the form.** WinForms has every `ContainerControl` track its own active and unvalidated control; here the `Form` tracks the focus for its whole tree and a `UserControl` contributes its `AutoValidate`, which gives the same results. `ValidateChildren` walks the tab order, not the `Controls` collection order, and recurses into every control that has children.
 - **`Handle` does not create the handle, and there is no `CreateControl()`.** WinForms creates the window on first `Handle` access; here realization stays owned by the form, so `Handle` is `0` until the form is shown — subscribe to `HandleCreated` instead. Lightweight owner-drawn children answer with their canvas, not a separate window per WinForms control.
 - **`Refresh()` is not synchronous** and `Invalidate` is a no-op on native-widget controls (see painting, above).
 - **`DoDragDrop` is `void` and non-blocking** — no nested loop, no returned effect (see drag and drop, above).

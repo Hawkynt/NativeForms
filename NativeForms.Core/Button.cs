@@ -59,7 +59,7 @@ public class Button : ButtonBase {
 
     if (peer is IButtonPeer button) {
       _buttonPeer = button;
-      button.Clicked += (_, _) => this.OnClick(EventArgs.Empty);
+      button.Clicked += (_, _) => this.OnUserClick();
       this.PushImage();
       if (_isDefault)
         button.SetDefault(true);
@@ -116,6 +116,19 @@ public class Button : ButtonBase {
           new(2, 2, Math.Max(0, this.Width - 5), Math.Max(0, this.Height - 5)),
           Math.Max(0, theme.ButtonCornerRadius - 2)); // inset by the same amount as the ring
   }
+
+  /// <summary>
+  /// A click the user made on the platform widget: dropped when validation refused this button the focus
+  /// the press tried to give it, as Windows Forms does — pressing OK on an invalid field keeps the
+  /// field focused and does not press OK.
+  /// </summary>
+  private void OnUserClick() {
+    if (!this.SuppressesUserClick())
+      this.OnClick(EventArgs.Empty);
+  }
+
+  /// <inheritdoc/>
+  private protected override bool ValidatesBeforeClick => true;
 
   /// <summary>Space and Enter activate on the key <em>release</em>, like the Windows Forms button
   /// base — a held key must not auto-repeat the click.</summary>

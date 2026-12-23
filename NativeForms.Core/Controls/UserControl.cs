@@ -28,4 +28,57 @@ public class UserControl : Panel {
     get => this.Size;
     set => this.Size = value;
   }
+
+  private static readonly object _autoValidateChangedEvent = new();
+
+  /// <summary>
+  /// Whether moving the focus between this user control's own controls validates them, and whether a
+  /// cancelled <see cref="Control.Validating"/> keeps the focus — as <see cref="Form.AutoValidate"/>, for
+  /// the controls inside this one. <see cref="NativeForms.AutoValidate.Inherit"/>, the initial setting,
+  /// reads back as the setting of the form or user control around it.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not an <see cref="NativeForms.AutoValidate"/>.</exception>
+  public AutoValidate AutoValidate {
+    get => field != AutoValidate.Inherit ? field : AutoValidateFor(this);
+    set {
+      if (value is < AutoValidate.Inherit or > AutoValidate.EnableAllowFocusChange)
+        throw new ArgumentOutOfRangeException(nameof(value), value, null);
+
+      if (field == value)
+        return;
+
+      field = value;
+      this.OnAutoValidateChanged(EventArgs.Empty);
+    }
+  } = AutoValidate.Inherit;
+
+  /// <summary>Raised after <see cref="AutoValidate"/> was assigned a different value.</summary>
+  public event EventHandler? AutoValidateChanged {
+    add => this.AddHandler(_autoValidateChangedEvent, value);
+    remove => this.RemoveHandler(_autoValidateChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="AutoValidateChanged"/>.</summary>
+  protected virtual void OnAutoValidateChanged(EventArgs e) => this.RaiseEvent(_autoValidateChangedEvent, e);
+
+  /// <summary>Validates this user control's controls that can take the focus, in tab order; see <see cref="Form.ValidateChildren()"/>.</summary>
+  public bool ValidateChildren() => this.ValidateChildren(ValidationConstraints.Selectable);
+
+  /// <summary>Validates this user control's controls in tab order; see <see cref="Form.ValidateChildren(ValidationConstraints)"/>.</summary>
+  /// <exception cref="ArgumentOutOfRangeException">The flags are not <see cref="ValidationConstraints"/>.</exception>
+  public bool ValidateChildren(ValidationConstraints validationConstraints) {
+    if ((int)validationConstraints is < 0 or > 0x1F)
+      throw new ArgumentOutOfRangeException(nameof(validationConstraints), validationConstraints, null);
+
+    return !this.PerformContainerValidation(validationConstraints);
+  }
+
+  /// <summary>
+  /// Validates the focused control inside this user control and its containers up to this one; see
+  /// <see cref="Form.Validate()"/>. <see langword="true"/> when the focus is elsewhere.
+  /// </summary>
+  public bool Validate() => this.Validate(checkAutoValidate: false);
+
+  /// <summary>As <see cref="Validate()"/>; see <see cref="Form.Validate(bool)"/>.</summary>
+  public bool Validate(bool checkAutoValidate) => this.FindForm() is not { } form || form.ValidateWithin(this, checkAutoValidate, out _);
 }

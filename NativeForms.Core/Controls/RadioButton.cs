@@ -13,6 +13,9 @@ namespace Hawkynt.NativeForms;
 [DesignerCategory("Common controls")]
 public class RadioButton : ButtonBase {
   /// <inheritdoc/>
+  private protected override bool ValidatesBeforeClick => true;
+
+  /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.RadioButton;
 
   internal override AccessibleStates AccessibleStateFlags => this.Checked ? AccessibleStates.Checked : AccessibleStates.None;

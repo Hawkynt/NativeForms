@@ -1118,15 +1118,19 @@ public abstract partial class Control {
 
   /// <summary>
   /// Adopts a focus gain the peer reports: marks the control focused, lets the owning form update
-  /// <see cref="Form.ActiveControl"/> and walk Enter/Leave across the container chain, then raises
-  /// <see cref="Enter"/> followed by <see cref="GotFocus"/>.
+  /// <see cref="Form.ActiveControl"/>, validate the control the focus left and walk Enter/Leave across
+  /// the container chain, then raises <see cref="Enter"/> followed by <see cref="GotFocus"/>. When the
+  /// validation cancels and keeps the focus where it was, the form has already moved it back, and the
+  /// arrival is not announced at all.
   /// </summary>
   private void OnPeerGotFocus(object? sender, EventArgs e) {
     if ((_state & State.Focused) != 0)
       return;
 
     _state |= State.Focused;
-    this.FindForm()?.NotifyFocusGained(this);
+    if (this.FindForm() is { } form && !form.NotifyFocusGained(this))
+      return; // validation kept the focus on the control it was leaving
+
     this.OnEnter(EventArgs.Empty);
     this.OnGotFocus(EventArgs.Empty);
   }
@@ -1148,6 +1152,9 @@ public abstract partial class Control {
       return;
 
     _state &= ~State.Focused;
+    if (this.FindForm() is { } form && form.TakeVetoedFocus(this))
+      return; // the arrival was refused by validation and never announced, so neither is the loss
+
     this.OnLostFocus(EventArgs.Empty);
     this.OnLeave(EventArgs.Empty);
   }
@@ -1313,10 +1320,18 @@ public abstract partial class Control {
 
   /// <summary>Programmatically triggers the <see cref="Click"/> event — a no-op while the control
   /// is not effectively <see cref="Enabled"/> and <see cref="Visible"/>, the Windows Forms
-  /// contract a disabled dialog button relies on.</summary>
+  /// contract a disabled dialog button relies on. A <see cref="Button"/> or <see cref="RadioButton"/>
+  /// whose <see cref="CausesValidation"/> is set first validates the form's active control, as in
+  /// Windows Forms: Enter on a form whose field is not valid does not press the accept button, unless
+  /// the field's container lets the focus go (<see cref="AutoValidate.EnableAllowFocusChange"/>).</summary>
   public void PerformClick() {
-    if (this.Enabled && this.Visible)
-      this.OnClick(EventArgs.Empty);
+    if (!this.Enabled || !this.Visible)
+      return;
+
+    if (this.ValidatesBeforeClick && this.CausesValidation && this.FindForm() is { } form && !form.ValidateActiveControlFor(this))
+      return;
+
+    this.OnClick(EventArgs.Empty);
   }
 
   /// <summary>
