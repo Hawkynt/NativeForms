@@ -579,6 +579,46 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void ListView_owner_drawn_repaint_allocates_nothing() {
+    // The owner-draw arguments are reused per kind, so a list whose handlers draw part of each row and
+    // hand the rest back with DrawDefault stays as cheap as a plain one.
+    var list = new ListView { Bounds = new(0, 0, 320, 160), OwnerDraw = true };
+    list.Columns.AddRange([new ColumnHeader("Name", 140), new ColumnHeader("Size", 80)]);
+    list.Items.AddRange([new ListViewItem("File1", "1 KB"), new ListViewItem("File2", "2 KB")]);
+    list.SelectedIndex = 0;
+    list.DrawColumnHeader += static (_, e) => e.DrawDefault = e.ColumnIndex == 1;
+    list.DrawItem += static (_, e) => e.DrawBackground();
+    list.DrawSubItem += static (_, e) => {
+      if (e.ColumnIndex == 0)
+        e.DrawText();
+      else
+        e.DrawDefault = true;
+    };
+
+    Assert.That(MeasureSteadyStatePaint(list), Is.Zero);
+  }
+
+  [Test]
+  public void ListView_with_the_WinForms_options_repaint_allocates_nothing() {
+    // Grid lines, a reordered and an iconed header, state images, collapsible groups with subtitles, task
+    // links and footers, with hot tracking on: every option's paint path runs on value types.
+    var list = new ListView { Bounds = new(0, 0, 320, 200), GridLines = true, HotTracking = true, HideSelection = false };
+    var images = new ImageList(16);
+    images.Add(new int[16 * 16]);
+    images.Add(new int[16 * 16]);
+    list.SmallImageList = images;
+    list.StateImageList = images;
+    list.GroupImageList = images;
+    list.Columns.AddRange([new ColumnHeader("Name", 140) { ImageIndex = 0 }, new ColumnHeader("Size", 80) { DisplayIndex = 0 }]);
+    var group = new ListViewGroup("Docs") { Subtitle = "2 files", TaskLink = "More", Footer = "End", TitleImageIndex = 1, CollapsedState = ListViewGroupCollapsedState.Expanded };
+    list.Groups.Add(group);
+    list.Items.AddRange([new ListViewItem("File1", "1 KB") { Group = group, StateImageIndex = 1 }, new ListViewItem("File2", "2 KB")]);
+    list.SelectedIndex = 0;
+
+    Assert.That(MeasureSteadyStatePaint(list), Is.Zero);
+  }
+
+  [Test]
   public void DataGridView_repaint_of_text_too_long_for_its_column_allocates_nothing() {
     var grid = new DataGridView { Bounds = new(0, 0, 200, 160) };
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name) { Width = 80 });

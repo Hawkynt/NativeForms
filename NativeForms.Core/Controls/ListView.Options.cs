@@ -33,6 +33,16 @@ public partial class ListView {
     public bool HoverSelection;
     public ItemActivation Activation;
     public bool ShowItemToolTips;
+    public bool OwnerDraw;
+
+    public EventHandler<DrawListViewItemEventArgs>? DrawItem;
+    public EventHandler<DrawListViewSubItemEventArgs>? DrawSubItem;
+    public EventHandler<DrawListViewColumnHeaderEventArgs>? DrawColumnHeader;
+
+    /// <summary>The owner-draw arguments, one reused instance per kind.</summary>
+    public DrawListViewItemEventArgs? DrawItemArgs;
+    public DrawListViewSubItemEventArgs? DrawSubItemArgs;
+    public DrawListViewColumnHeaderEventArgs? DrawColumnHeaderArgs;
 
     public EventHandler<ListViewItemMouseHoverEventArgs>? ItemMouseHover;
     public EventHandler<ListViewGroupEventArgs>? GroupCollapsedStateChanged;

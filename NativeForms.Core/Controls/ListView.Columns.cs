@@ -428,7 +428,8 @@ public partial class ListView {
       var c = this.ColumnAtDisplay(d);
       var column = this.Columns[c];
       var bounds = new Rectangle(x, 0, column.Width, headerHeight);
-      this.PaintHeaderCell(g, theme, c, column, bounds);
+      if (!this.OwnerDraw || !this.OwnerDrawHeader(g, theme, c, column, bounds))
+        this.PaintHeaderCell(g, theme, c, column, bounds);
       x += column.Width;
     }
 

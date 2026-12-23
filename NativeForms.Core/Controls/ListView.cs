@@ -1850,6 +1850,9 @@ public partial class ListView : OwnerDrawnControl {
 
     var selected = this.IsSelected(index) && this.SelectionShown;
     var hot = index == this.HotIndex && this.HotVisible;
+    if (this.OwnerDraw && this.OwnerDrawItem(g, theme, index, item, selected, hot, cellX, y, cellWidth, rowHeight))
+      return;
+
     if (hot && !selected)
       this.PaintHotBackground(g, theme, cellX, y, cellWidth, rowHeight);
 
@@ -1893,20 +1896,25 @@ public partial class ListView : OwnerDrawnControl {
     for (var d = 0; d < this.Columns.Count; ++d) {
       var c = this.ColumnAtDisplay(d);
       var col = this.Columns[c];
-      g.PushClip(new Rectangle(x, y, col.Width, rowHeight));
-      if (c == 0)
-        this.PaintPrimaryCell(g, theme, item, textColor, x, y, col.Width, rowHeight, col.TextAlign);
-      else {
-        var subIndex = c - 1;
-        var text = subIndex < item.SubItems.Count ? item.SubItems[subIndex] : string.Empty;
-        var textRect = new Rectangle(x + _CellPad, y, col.Width - (2 * _CellPad), rowHeight);
-        g.DrawText(TextTrim.ToWidth(g, text, this.Font, textRect.Width), this.Font, textColor, textRect, col.TextAlign);
-      }
-
-      g.PopClip();
+      this.PaintDetailsCell(g, theme, item, textColor, c, col, x, y, rowHeight);
       x += col.Width;
     }
   }
+
+  /// <summary>Paints one Details cell's content: the primary cell for column 0, the sub-item text otherwise.</summary>
+  private void PaintDetailsCell(IGraphics g, ITheme theme, ListViewItem item, Color textColor, int c, ColumnHeader col, int x, int y, int rowHeight) {
+    g.PushClip(new Rectangle(x, y, col.Width, rowHeight));
+    if (c == 0)
+      this.PaintPrimaryCell(g, theme, item, textColor, x, y, col.Width, rowHeight, col.TextAlign);
+    else {
+      var text = GetColumnText(item, c);
+      var textRect = new Rectangle(x + _CellPad, y, col.Width - (2 * _CellPad), rowHeight);
+      g.DrawText(TextTrim.ToWidth(g, text, this.Font, textRect.Width), this.Font, textColor, textRect, col.TextAlign);
+    }
+
+    g.PopClip();
+  }
+
 
   /// <summary>Paints the leading cell shared by Details and List: check glyph, icon, then the label.</summary>
   private void PaintPrimaryCell(
