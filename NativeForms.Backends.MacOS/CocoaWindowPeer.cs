@@ -349,6 +349,17 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
 
   public void Show() => this.SetVisible(true);
 
+  /// <inheritdoc/>
+  /// <remarks><c>activateIgnoringOtherApps:</c> on the application, then <c>makeKeyAndOrderFront:</c> on the window.</remarks>
+  public void Activate() {
+    if (_window == 0)
+      return;
+    var app = CocoaRuntime.SendToClass("NSApplication", "sharedApplication");
+    if (app != 0)
+      CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("activateIgnoringOtherApps:"), true);
+    CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("makeKeyAndOrderFront:"), 0);
+  }
+
   public void Close() {
     // Once. The core closes a form and then disposes its peer tree, and disposal closes too, so a
     // form shown modally would otherwise report itself closed twice and end a session that had
