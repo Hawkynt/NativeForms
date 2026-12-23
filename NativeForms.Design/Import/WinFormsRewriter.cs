@@ -88,6 +88,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return Toolkit + ".UserControl";
       if (name is "FormClosedEventArgs" or "LinkLabelLinkClickedEventArgs" or "SplitterEventArgs")
         return "System.EventArgs";
+      if (name is "WebBrowserNavigatedEventArgs" or "WebBrowserDocumentCompletedEventArgs")
+        return Toolkit + ".WebViewNavigatedEventArgs";
+      if (name is "WebBrowserNavigatingEventArgs" or "WebBrowserProgressChangedEventArgs")
+        return Toolkit + ".WebView" + name["WebBrowser".Length..];
       if (Mapping.FindEnum(type) is { } mappedEnum)
         return mappedEnum.Target;
       return Toolkit + "." + (Mapping.FindType(type)?.Target ?? name);
