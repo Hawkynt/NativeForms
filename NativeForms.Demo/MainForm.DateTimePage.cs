@@ -51,7 +51,7 @@ internal sealed partial class MainForm {
     clock.ValueChanged += (_, _) => this.SetStatus($"ClockFace: {clock.Value:hh\\:mm\\:ss}.");
 
     page.Controls.AddRange(
-        Caption("MonthCalendar (holidays bold · no weekends · weeks)", 16, 12, 320),
+        Caption("MonthCalendar (bold holidays · weeks)", 16, 12, 300),
         calendar,
         Caption("ClockFace (standalone analog hands)", 16, 234, 270),
         clock,
