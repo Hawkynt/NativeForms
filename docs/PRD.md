@@ -990,6 +990,13 @@ strategy (may differ per platform; note exceptions inline).
       clamping/`Increment`/`DecimalPlaces`, domain matching + `Wrap`, themed spin buttons with
       timer-driven autorepeat (shared `AutoRepeat` engine); commit points documented (no focus
       model yet)
+  - [x] Windows Forms spinner members (#447): `ReadOnly`, `TextAlign` and `BorderStyle` on the native editor
+        (the buttons and arrow keys still step a read-only spinner; `None` also drops the column outline),
+        `UpDownAlign` (shared `SpinnerRenderer` column at either edge), `InterceptArrowKeys`,
+        `NumericUpDown.Hexadecimal` (32-bit pattern parsing, `0x` prefix) and `Accelerations` (sorted table,
+        button and keyboard spins, ended at either end of the range), a read-only `DomainUpDown` selecting by
+        typed letter; packed into one flags byte, the table created on first use; allocation-free repaint
+        (`UpDownWinFormsMembersTests`, `PaintAllocationTests`)
 - [x] `HScrollBar`/`VScrollBar` (native, or owner-drawn — §12) — proportional thumb, channel paging, arrow autorepeat,
       Win32 `Maximum − LargeChange + 1` semantics, `Scroll` vs `ValueChanged` split, `DefaultSize`
       17×80 / 80×17; assigning an unchanged `SmallChange`/`LargeChange`/`Maximum`/`Value` pushes nothing to
