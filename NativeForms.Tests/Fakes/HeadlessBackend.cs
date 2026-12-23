@@ -1888,6 +1888,11 @@ internal sealed class RecordingGraphics : IGraphics {
   /// <summary>Whether every draw so far stayed inside the clip region.</summary>
   public bool StayedInBounds => this.OutOfBoundsOperations.Count == 0;
 
+  private RecordingGraphics RecordStroke(int thickness) {
+    this.StrokeWidths.Add(thickness);
+    return this;
+  }
+
   private void Record(string op, Rectangle bounds) {
     this.Operations.Add(op);
 
@@ -1907,13 +1912,13 @@ internal sealed class RecordingGraphics : IGraphics {
       => this.Record($"fill {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1)
-      => this.Record($"rect {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
+      => this.RecordStroke(thickness).Record($"rect {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void FillEllipse(Color color, Rectangle bounds)
       => this.Record($"fillellipse {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void DrawEllipse(Color color, Rectangle bounds, int thickness = 1)
-      => this.Record($"ellipse {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
+      => this.RecordStroke(thickness).Record($"ellipse {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void FillRoundedRectangle(Color color, Rectangle bounds, int radius)
       => this.Record($"fillround {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} r{radius}", bounds);
@@ -1921,8 +1926,11 @@ internal sealed class RecordingGraphics : IGraphics {
   public void DrawRoundedRectangle(Color color, Rectangle bounds, int radius, int thickness = 1)
       => this.Record($"round {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} r{radius}", bounds);
 
+  /// <summary>The thickness of every solid line, rectangle and ellipse outline, in order; the operation log leaves it out.</summary>
+  public List<int> StrokeWidths { get; } = [];
+
   public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1)
-      => this.Record(
+      => this.RecordStroke(thickness).Record(
           $"line {Hex(color)} {x1},{y1}-{x2},{y2}",
           Rectangle.FromLTRB(Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2) + 1, Math.Max(y1, y2) + 1));
 

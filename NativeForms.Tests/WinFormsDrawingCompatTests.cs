@@ -1,0 +1,307 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.Tests.Fakes;
+using G = Hawkynt.NativeForms.WinForms.Drawing;
+using Font = Hawkynt.NativeForms.Drawing.Font;
+
+namespace Hawkynt.NativeForms.Tests;
+
+/// <summary>#470: GDI+'s drawing model on top of <see cref="IGraphics"/>, as the importer's converted paint handlers use it.</summary>
+[TestFixture]
+internal sealed class WinFormsDrawingCompatTests {
+  private static readonly Font _Font = new("Sans", 9);
+
+  private static (RecordingGraphics Recorder, G.Graphics Graphics) Surface() {
+    var recorder = new RecordingGraphics();
+    return (recorder, new G.Graphics(recorder));
+  }
+
+  [Test]
+  public void Given_FillRectangleWithANamedBrush_Then_TheSurfaceFillsWithThatColour() {
+    var (recorder, g) = Surface();
+
+    g.FillRectangle(G.Brushes.Red, new Rectangle(1, 2, 30, 40));
+
+    Assert.That(recorder.Operations, Is.EqualTo(new[] { "fill #FFFF0000 1,2,30,40" }));
+  }
+
+  [Test]
+  public void Given_APenOfWidthTwo_When_DrawingALine_Then_ItIsATwoPixelLineInThePensColour() {
+    var (recorder, g) = Surface();
+    using var pen = new G.Pen(Color.Blue, 2);
+
+    g.DrawLine(pen, 0, 5, 20, 5);
+
+    Assert.Multiple(() => {
+      Assert.That(recorder.Operations, Is.EqualTo(new[] { "line #FF0000FF 0,5-20,5" }));
+      Assert.That(recorder.StrokeWidths, Is.EqualTo(new[] { 2 }));
+    });
+  }
+
+  [TestCase(G.TextFormatFlags.Default, ContentAlignment.TopLeft)]
+  [TestCase(G.TextFormatFlags.HorizontalCenter | G.TextFormatFlags.VerticalCenter, ContentAlignment.MiddleCenter)]
+  [TestCase(G.TextFormatFlags.Right | G.TextFormatFlags.Bottom, ContentAlignment.BottomRight)]
+  [TestCase(G.TextFormatFlags.Right | G.TextFormatFlags.VerticalCenter, ContentAlignment.MiddleRight)]
+  public void Given_TextRendererFlags_Then_TheTextIsAlignedAsTheyAsk(G.TextFormatFlags flags, ContentAlignment expected) {
+    var (recorder, g) = Surface();
+
+    G.TextRenderer.DrawText(g, "&Save", _Font, new Rectangle(0, 0, 200, 40), Color.Black, flags);
+
+    Assert.That(recorder.Operations, Is.EqualTo(new[] { $"text \"Save\" #FF000000 {expected} @0,0" }), "the hotkey ampersand is not drawn");
+  }
+
+  [Test]
+  public void Given_TextRendererWithoutFlags_Then_ARectangleCentresAndNoPrefixKeepsTheAmpersand() {
+    var (recorder, g) = Surface();
+
+    G.TextRenderer.DrawText(g, "A&B", _Font, new Rectangle(0, 0, 200, 40), Color.Black);
+    G.TextRenderer.DrawText(g, "A&B", _Font, new Rectangle(0, 0, 200, 40), Color.Black, G.TextFormatFlags.NoPrefix | G.TextFormatFlags.EndEllipsis);
+
+    Assert.That(recorder.Operations, Is.EqualTo(new[] { "text \"AB\" #FF000000 MiddleCenter @0,0", "text \"A&B\" #FF000000 TopLeft @0,0" }));
+  }
+
+  [Test]
+  public void Given_DrawStringWithACentredFormat_Then_TheTextIsCentredInTheLayoutRectangle() {
+    var (recorder, g) = Surface();
+    using var format = new G.StringFormat { Alignment = G.StringAlignment.Center, LineAlignment = G.StringAlignment.Center };
+    using var brush = new G.SolidBrush(Color.Green);
+
+    g.DrawString("January", _Font, brush, new RectangleF(10, 20, 100, 30), format);
+
+    Assert.Multiple(() => {
+      Assert.That(recorder.Operations, Is.EqualTo(new[] { "text \"January\" #FF008000 MiddleCenter @10,20" }));
+      Assert.That(recorder.TextRects.Single().Bounds, Is.EqualTo(new Rectangle(10, 20, 100, 30)));
+    });
+  }
+
+  [Test]
+  public void Given_DrawStringWiderThanItsRectangle_Then_ItWrapsBetweenWordsLineByLine() {
+    var (recorder, g) = Surface();
+
+    // The recorder measures 7 pixels a character and 16 a line: "one two" is 49 wide.
+    g.DrawString("one two three", _Font, G.Brushes.Black, new RectangleF(0, 0, 60, 100));
+
+    Assert.That(recorder.Operations, Is.EqualTo(new[] { "text \"one two\" #FF000000 TopLeft @0,0", "text \"three\" #FF000000 TopLeft @0,16" }));
+  }
+
+  [Test]
+  public void Given_DrawStringAtAPoint_Then_TheTextBoxIsItsMeasuredSize() {
+    var (recorder, g) = Surface();
+
+    g.DrawString("abc", _Font, G.Brushes.Black, 5, 6);
+    var size = g.MeasureString("abc", _Font);
+
+    Assert.Multiple(() => {
+      Assert.That(recorder.TextRects.Single().Bounds, Is.EqualTo(new Rectangle(5, 6, 21, 16)));
+      Assert.That(size, Is.EqualTo(new SizeF(21, 16)));
+    });
+  }
+
+  [Test]
+  public void Given_ARectangleOutline_Then_ItCoversOneMorePixelEachWayAsInGdiPlus() {
+    var (recorder, g) = Surface();
+
+    g.DrawRectangle(G.Pens.Black, 2, 3, 10, 5);
+
+    Assert.That(recorder.Operations, Is.EqualTo(new[] { "rect #FF000000 2,3,11,6" }));
+  }
+
+  [Test]
+  public void Given_ATranslateAndScaleTransform_Then_ShapesMoveAndGrowAndPensWiden() {
+    var (recorder, g) = Surface();
+    using var pen = new G.Pen(Color.Black, 1);
+
+    g.TranslateTransform(10, 5);
+    g.ScaleTransform(2, 2);
+    g.FillRectangle(G.Brushes.Red, 1, 1, 4, 3);
+    g.DrawLine(pen, 0, 0, 5, 0);
+
+    Assert.Multiple(() => {
+      Assert.That(recorder.Operations, Is.EqualTo(new[] { "fill #FFFF0000 12,7,8,6", "line #FF000000 10,5-20,5" }));
+      Assert.That(recorder.StrokeWidths, Is.EqualTo(new[] { 2 }), "the scale widens the pen");
+    });
+  }
+
+  [Test]
+  public void Given_ARotation_Then_ARectangleBecomesAPolygonThroughItsTurnedCorners() {
+    var (recorder, g) = Surface();
+
+    g.RotateTransform(90);
+    g.FillRectangle(G.Brushes.Red, 0, 0, 10, 5);
+
+    Assert.That(recorder.Operations, Is.EqualTo(new[] { "fillpolygon #FFFF0000 0,0 0,10 -5,10 -5,0" }));
+  }
+
+  [Test]
+  public void Given_TransformsWithAppendOrder_Then_TheyApplyAfterTheExistingOnes() {
+    var (recorder, g) = Surface();
+
+    g.ScaleTransform(2, 2);
+    g.TranslateTransform(10, 0, G.MatrixOrder.Append);
+    g.FillRectangle(G.Brushes.Red, 1, 0, 1, 1);
+
+    Assert.That(recorder.Operations, Is.EqualTo(new[] { "fill #FFFF0000 12,0,2,2" }));
+  }
+
+  [Test]
+  public void Given_SetClipResetClipAndDispose_Then_TheSurfaceClipStackIsBalanced() {
+    var (recorder, g) = Surface();
+
+    g.SetClip(new Rectangle(0, 0, 50, 20));
+    g.IntersectClip(new Rectangle(10, 0, 100, 100));
+    g.ResetClip();
+    g.SetClip(new Rectangle(1, 1, 2, 2));
+    g.Dispose();
+
+    Assert.That(recorder.Operations, Is.EqualTo(new[] { "clip 0,0,50,20", "unclip", "clip 10,0,40,20", "unclip", "clip 1,1,2,2", "unclip" }));
+  }
+
+  [Test]
+  public void Given_SaveAndRestore_Then_TheTransformAndClipComeBack() {
+    var (recorder, g) = Surface();
+    g.TranslateTransform(5, 5);
+    var state = g.Save();
+    g.TranslateTransform(100, 100);
+    g.SetClip(new Rectangle(0, 0, 10, 10));
+
+    g.Restore(state);
+    g.FillRectangle(G.Brushes.Red, 0, 0, 1, 1);
+
+    Assert.Multiple(() => {
+      Assert.That(recorder.Operations, Is.EqualTo(new[] { "clip 105,105,10,10", "unclip", "fill #FFFF0000 5,5,1,1" }));
+      Assert.That(g.Transform.OffsetX, Is.EqualTo(5));
+      Assert.That(g.ClipBounds.Width, Is.GreaterThan(1e6), "no clip after the restore");
+    });
+  }
+
+  [Test]
+  public void Given_APathOfTwoRectangles_Then_ItFillsAsOneShapeWithAHoleAndStrokesEachFigure() {
+    var (recorder, g) = Surface();
+    using var path = new G.GraphicsPath();
+    path.AddRectangle(new Rectangle(0, 0, 10, 10));
+    path.AddRectangle(new Rectangle(3, 3, 4, 4));
+
+    g.FillPath(G.Brushes.Black, path);
+    g.DrawPath(G.Pens.Black, path);
+
+    Assert.Multiple(() => {
+      Assert.That(recorder.Operations[0], Is.EqualTo("fillpath #FF000000 0,0 10,0 10,10 0,10 | 3,3 7,3 7,7 3,7 Alternate"));
+      Assert.That(recorder.Operations.Skip(1), Is.EqualTo(new[] { "polygon #FF000000 0,0 10,0 10,10 0,10 t1", "polygon #FF000000 3,3 7,3 7,7 3,7 t1" }));
+      Assert.That(path.IsVisible(1, 1), Is.True);
+      Assert.That(path.IsVisible(5, 5), Is.False, "the alternate rule makes the inner rectangle a hole");
+    });
+  }
+
+  [Test]
+  public void Given_ARoundedRectangleBuiltFromArcs_Then_ItIsOneClosedFigureInsideItsBox() {
+    using var path = new G.GraphicsPath();
+    path.AddArc(0, 0, 10, 10, 180, 90);
+    path.AddArc(30, 0, 10, 10, 270, 90);
+    path.AddArc(30, 20, 10, 10, 0, 90);
+    path.AddArc(0, 20, 10, 10, 90, 90);
+    path.CloseFigure();
+
+    var bounds = path.GetBounds();
+    var (recorder, g) = Surface();
+    g.FillPath(G.Brushes.Black, path);
+    Assert.Multiple(() => {
+      Assert.That(recorder.Operations.Single(), Does.Not.Contain("|"), "one figure");
+      Assert.That(bounds.Left, Is.EqualTo(0).Within(0.01));
+      Assert.That(bounds.Right, Is.EqualTo(40).Within(0.01));
+      Assert.That(bounds.Bottom, Is.EqualTo(30).Within(0.01));
+      Assert.That(path.IsVisible(20, 15), Is.True);
+      Assert.That(path.IsVisible(0.2f, 0.2f), Is.False, "the corner is rounded off");
+    });
+  }
+
+  [Test]
+  public void Given_AVerticalGradientBrush_Then_TheRectangleIsFilledFromTheFirstColourToTheSecond() {
+    var (recorder, g) = Surface();
+    using var brush = new G.LinearGradientBrush(new Rectangle(0, 0, 10, 4), Color.Black, Color.White, G.LinearGradientMode.Vertical);
+
+    g.FillRectangle(brush, new Rectangle(0, 0, 10, 4));
+
+    Assert.Multiple(() => {
+      Assert.That(recorder.Operations[0], Is.EqualTo("fill #FF000000 0,0,10,1"));
+      Assert.That(recorder.Operations[^1], Is.EqualTo("fill #FFFFFFFF 0,3,10,1"));
+    });
+  }
+
+  [Test]
+  public void Given_ControlPaintShades_Then_TheyFollowWinFormsLuminosityRules() {
+    Assert.Multiple(() => {
+      Assert.That(G.ControlPaint.LightLight(Color.Blue).ToArgb(), Is.EqualTo(Color.FromArgb(128, 128, 255).ToArgb()));
+      Assert.That(G.ControlPaint.DarkDark(Color.Blue).ToArgb(), Is.EqualTo(Color.Black.ToArgb()));
+      Assert.That(G.ControlPaint.Light(Color.Gray).GetBrightness(), Is.GreaterThan(Color.Gray.GetBrightness()));
+      Assert.That(G.ControlPaint.Dark(Color.Gray).GetBrightness(), Is.LessThan(Color.Gray.GetBrightness()));
+    });
+  }
+
+  [Test]
+  public void Given_SystemBrushesAndPens_Then_TheyCarryTheThemeColours() {
+    var theme = Application.Theme ?? Application.SystemTheme;
+
+    Assert.Multiple(() => {
+      Assert.That(((G.SolidBrush)G.SystemBrushes.Control).Color, Is.EqualTo(theme.ControlBackground));
+      Assert.That(G.SystemPens.Highlight.Color, Is.EqualTo(theme.SelectionBackground));
+      Assert.That(G.SystemColors.WindowText, Is.EqualTo(theme.ControlText));
+      Assert.That(() => ((G.SolidBrush)G.Brushes.Red).Color = Color.Blue, Throws.ArgumentException, "shared brushes cannot be changed");
+    });
+  }
+
+  [Test]
+  public void Given_ControlPaintBordersAndFocus_Then_TheyAreLinesInsideTheRectangle() {
+    var (recorder, g) = Surface();
+
+    G.ControlPaint.DrawBorder(g, new Rectangle(0, 0, 10, 5), Color.Red, G.ButtonBorderStyle.Solid);
+    G.ControlPaint.DrawFocusRectangle(g, new Rectangle(0, 0, 10, 5));
+
+    Assert.Multiple(() => {
+      Assert.That(recorder.Operations.Take(4), Is.EqualTo(new[] {
+        "line #FFFF0000 0,0-9,0", "line #FFFF0000 0,0-0,4", "line #FFFF0000 0,4-9,4", "line #FFFF0000 9,0-9,4",
+      }));
+      Assert.That(recorder.Operations.Skip(4), Has.All.EndsWith("Dot"));
+      Assert.That(recorder.StayedInBounds, Is.True);
+    });
+  }
+
+  [Test]
+  public void Given_DrawImageOfASourcePart_Then_TheWholeImageIsScaledToMatchAndClippedToTheDestination() {
+    var (recorder, g) = Surface();
+    var image = new TestImage(20, 10);
+
+    g.DrawImage(image, new Rectangle(100, 100, 20, 20), new Rectangle(10, 0, 10, 10), G.GraphicsUnit.Pixel);
+
+    Assert.That(recorder.Operations, Is.EqualTo(new[] { "clip 100,100,20,20", "image 20x10 @80,100,40,20", "unclip" }));
+  }
+
+  [Test]
+  public void The_converted_paint_calls_allocate_nothing_once_warm() {
+    var g = new G.Graphics(new NullGraphics());
+    using var pen = new G.Pen(Color.Blue, 2);
+    var points = new[] { new Point(0, 0), new Point(10, 0), new Point(5, 8) };
+    using var format = new G.StringFormat { Alignment = G.StringAlignment.Center };
+
+    void Paint() {
+      g.FillRectangle(G.Brushes.Red, new Rectangle(1, 2, 3, 4));
+      g.DrawLine(pen, 0, 0, 10, 10);
+      g.DrawRectangle(pen, 1, 1, 5, 5);
+      g.FillPolygon(G.Brushes.Red, points);
+      g.DrawEllipse(pen, 0, 0, 10, 10);
+      g.DrawString("x", _Font, G.Brushes.Black, new RectangleF(0, 0, 50, 20), format);
+      g.SetClip(new Rectangle(0, 0, 5, 5));
+      g.ResetClip();
+    }
+
+    Paint();
+    var before = GC.GetAllocatedBytesForCurrentThread();
+    Paint();
+    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+  }
+
+  private sealed class TestImage(int width, int height) : IImage {
+    public int Width => width;
+    public int Height => height;
+    public void Dispose() { }
+  }
+}

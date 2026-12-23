@@ -3324,6 +3324,17 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       its state in `AttachedProperty<T>`); packed with the other packages, `IsAotCompatible` with warnings as
       errors, and a NativeAOT publish of a probe using it is warning-free; behaviour checked headless
       (`WinFormsCompatTests`).
+- [x] GDI+ painting in the compatibility package (#470, `Hawkynt.NativeForms.WinForms.Drawing`): a `Graphics`
+      over `IGraphics` (shapes, lines, polygons, arcs, pies, Bezier and cardinal curves, paths, text with
+      `StringFormat` alignment, wrapping and ellipsis, images including a source part, `Clear`), GDI+'s world
+      transform (translate, scale, rotate, `Matrix`, both `MatrixOrder`s; rotated shapes become polygons),
+      a rectangular clip balanced on the surface's clip stack, `Save`/`Restore`, and the quality settings kept;
+      `Pen`, `SolidBrush`, `LinearGradientBrush` (through `FillGradient`), shared `Brushes`/`Pens`, theme-backed
+      `SystemColors`/`SystemBrushes`/`SystemPens`, `GraphicsPath` (figures with holes through
+      `IGraphics.FillPath`), `Region`, `TextRenderer` (`TextFormatFlags` to alignment, word break, ellipsis,
+      hotkey prefix) and `ControlPaint` (WinForms' HLS shades, borders, 3-D borders, focus rectangle, button,
+      check box and radio button faces through the platform's theme parts). A warm repaint allocates nothing
+      (`WinFormsDrawingCompatTests`).
 - [x] Translate and compat tiers in the mapping (#512): `WinFormsMemberMap.Tier` (native, translate, compat, drop,
       unsupported); `WinFormsTranslation` rules for assignments, reads, event subscriptions through an adapter
       lambda and calls, applied in `InitializeComponent` and code-behind (`NotifyIcon.MouseClick`/`MouseDoubleClick`

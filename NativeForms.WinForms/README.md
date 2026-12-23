@@ -20,6 +20,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - WinForms members keep their WinForms shape (`form.UseWaitCursor = true;`), so imported code compiles unchanged.
 - C# 14 extension members on the toolkit's own types, and small view types where WinForms groups members into an object (`FlatAppearance`); no subclasses of the controls.
 - State an extension property needs lives in the control's lazy appearance slot (`AttachedProperty<T>`): a control that never uses the member pays nothing.
+- GDI+ painting (`Hawkynt.NativeForms.WinForms.Drawing`): a `Graphics` over the toolkit's `IGraphics` with `Pen`, `Brush`/`SolidBrush`/`LinearGradientBrush`, `Brushes`, `Pens`, `SystemBrushes`, `SystemPens`, theme-backed `SystemColors`, `StringFormat`, `GraphicsPath`, `Matrix`, `Region`, `TextRenderer` and `ControlPaint`, so imported `Paint`, `DrawItem` and `OnPaint` code draws natively on every backend. World transforms, clipping, `Save`/`Restore` and paths with holes are honoured; a repaint with the same pens and brushes allocates nothing.
 - No reflection: trim- and NativeAOT-safe.
 
 ## 🚀 Quick start
@@ -27,12 +28,22 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 ```csharp
 using Hawkynt.NativeForms;
 using Hawkynt.NativeForms.WinForms;
+using Hawkynt.NativeForms.WinForms.Drawing;
 
 form.UseWaitCursor = true;   // the form and every child show the wait cursor
 form.UseWaitCursor = false;  // each gets its own cursor back
 
 go.FlatAppearance.BorderSize = 0;                       // WinForms' shape for go.FlatBorderSize
 go.FlatAppearance.MouseOverBackColor = Color.AliceBlue; // and for go.FlatMouseOverBackColor
+
+// A converted Paint handler: GDI+'s shape on the toolkit's IGraphics.
+panel.Paint += (sender, e) => {
+  using var g = new Graphics(e.Graphics);
+  using var pen = new Pen(Color.Blue, 2);
+  g.FillRectangle(Brushes.Red, new Rectangle(4, 4, 40, 20));
+  g.DrawLine(pen, 4, 30, 44, 30);
+  TextRenderer.DrawText(g, "&Save", font, new Rectangle(4, 34, 80, 20), Color.Black, TextFormatFlags.VerticalCenter);
+};
 ```
 
 ## 📚 API reference
@@ -49,6 +60,7 @@ Every public and protected member of all 3 types, generated from the built assem
 
 ## ⚠️ Limitations
 
+- GDI+ drawing is approximated where `IGraphics` has no counterpart: under a rotation or shear, text and images are drawn unrotated in the box around where they would be; a clip `Region` is its bounding rectangle; a `LinearGradientBrush` fills rectangles horizontally or vertically (whichever is nearer its angle) and other shapes in its middle colour; pen caps and joins, compositing and quality settings are kept but change nothing. Hatch, texture and path-gradient brushes, `Graphics.FromImage`/`FromHwnd` and `ExcludeClip` are not offered; the importer keeps code that uses them under `#if WINFORMS_ORIGINAL`.
 - Only members the WinForms importer maps to the compatibility tier are here; see [winforms-import.md](https://github.com/Hawkynt/NativeForms/blob/main/docs/winforms-import.md) for the tier of every member.
 
 ## ❤️ Support
