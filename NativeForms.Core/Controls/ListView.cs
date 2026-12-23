@@ -666,11 +666,7 @@ public partial class ListView : OwnerDrawnControl {
       if (bucket is null || bucket.Count == 0)
         continue;
 
-      rows.Add(new FlatRow(slot == groupCount ? -1 : slot, 0, -1));
-      var start = display.Count;
-      display.AddRange(bucket);
-      for (var offset = 0; offset < bucket.Count; offset += itemsPerRow)
-        rows.Add(new FlatRow(-1, start + offset, Math.Min(itemsPerRow, bucket.Count - offset)));
+      this.AddGroupRows(display, rows, slot == groupCount ? -1 : slot, bucket, itemsPerRow);
     }
 
     this.ClampScroll();
@@ -754,6 +750,9 @@ public partial class ListView : OwnerDrawnControl {
 
     var position = this.DisplayPosOf(index);
     var row = this.RowOfDisplayPos(position);
+    if (row < 0)
+      return Rectangle.Empty; // in a collapsed group
+
     var y = this.HeaderHeight;
     if (row >= _topIndex)
       for (var r = _topIndex; r < row; ++r)
@@ -930,6 +929,7 @@ public partial class ListView : OwnerDrawnControl {
   }
 
   private void OnGroupsChanged(object? sender, ListChangedEventArgs e) {
+    this.AttachGroups();
     _flatDirty = true;
     this.Invalidate();
   }
@@ -1385,6 +1385,8 @@ public partial class ListView : OwnerDrawnControl {
     var index = this.HitTest(e.X, e.Y, out var cellBounds);
     if (index < 0) {
       _lastClickIndex = -1;
+      if (this.HandleGroupHeaderPress(e.X, e.Y))
+        return;
 
       // Empty space is where a rubber band starts, exactly as it does in a file manager: a press
       // on an item means "drag the item", so only the gaps are free to sweep.
@@ -1701,6 +1703,7 @@ public partial class ListView : OwnerDrawnControl {
     }
 
     this.EnsureFlat(); // navigation maps through the display order
+    count = _displayItems?.Count ?? count; // a collapsed group's items are not on the way
     var grid = this.IsGridView;
     var columns = this.ItemsPerRow;
     var position = _focusedIndex >= 0 ? this.DisplayPosOf(_focusedIndex) : -1;
@@ -1781,7 +1784,9 @@ public partial class ListView : OwnerDrawnControl {
         continue;
       }
 
-      if (row.Count < 0)
+      if (row.Count == _FooterRow)
+        this.PaintGroupFooter(g, theme, row.GroupIndex, y, rowHeight);
+      else if (row.Count < 0)
         this.PaintGroupHeader(g, theme, row.GroupIndex, y, rowHeight);
       else {
         for (var k = 0; k < row.Count; ++k) {
@@ -1836,14 +1841,6 @@ public partial class ListView : OwnerDrawnControl {
     var left = this.ColumnLeft(_sortColumn);
     var ascending = this.ItemSorter is not null || this.Sorting == SortOrder.Ascending;
     GlyphRenderer.DrawSortArrow(g, theme.HeaderText, new Rectangle(left + this.Columns[_sortColumn].Width - 14, 0, _SortArrowWidth, headerHeight), ascending);
-  }
-
-  /// <summary>Draws a group's header row: accent caption plus the accent separator rule.</summary>
-  private void PaintGroupHeader(IGraphics g, ITheme theme, int groupIndex, int y, int rowHeight) {
-    var text = groupIndex >= 0 ? this.Groups[groupIndex].Header : Strings.DefaultListViewGroupHeader;
-    var left = groupIndex >= 0 ? this.PaintGroupTitleImage(g, theme, this.Groups[groupIndex], _CellPad + 2, y, rowHeight) : _CellPad + 2;
-    g.DrawText(text, this.Font, theme.Accent, new Rectangle(left, y, Math.Max(0, this.Width - 6 - left), rowHeight), ContentAlignment.MiddleLeft);
-    g.DrawLine(theme.Accent, _CellPad, y + rowHeight - 2, this.Width - _CellPad, y + rowHeight - 2);
   }
 
   /// <summary>Draws one item cell in the current view.</summary>

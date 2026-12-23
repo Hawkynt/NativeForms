@@ -35,6 +35,8 @@ public partial class ListView {
     public bool ShowItemToolTips;
 
     public EventHandler<ListViewItemMouseHoverEventArgs>? ItemMouseHover;
+    public EventHandler<ListViewGroupEventArgs>? GroupCollapsedStateChanged;
+    public EventHandler<ListViewGroupEventArgs>? GroupTaskLinkClick;
     public EventHandler<ListViewItemSelectionChangedEventArgs>? ItemSelectionChanged;
     public EventHandler<ListViewVirtualItemsSelectionRangeChangedEventArgs>? VirtualItemsSelectionRangeChanged;
 
