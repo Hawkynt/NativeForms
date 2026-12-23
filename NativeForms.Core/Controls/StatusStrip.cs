@@ -27,8 +27,30 @@ public class StatusStrip : OwnerDrawnControl {
   /// <summary>The gap kept around a hosted control inside its slot.</summary>
   private const int HostInset = 2;
 
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>On by default, as in Windows Forms: the bar grows to one row of panels; off, it keeps the height it is given.</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>The strip grows to its row of items itself, on realization and on theme and font
+  /// changes; the container's auto-size pass leaves it alone.</summary>
+  internal override bool SizesItself => true;
+
+  /// <inheritdoc/>
+  private protected override void OnAutoSizeSwitched() => this.GrowToContentHeight();
+
   /// <summary>Creates an empty status bar with the size grip shown.</summary>
   public StatusStrip() {
+    this.AutoSize = true;
     this.Items = new();
     this.Items.Changed += (_, _) => {
       this.SyncHostedControls();
@@ -44,7 +66,7 @@ public class StatusStrip : OwnerDrawnControl {
 
   /// <summary>A 16 px icon or a text line, whichever is taller, plus the padding above and below.</summary>
   private protected override int MinimumContentHeight
-      => Math.Max(IconSize, this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + 6;
+      => this.AutoSize ? Math.Max(IconSize, this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + 6 : 0;
 
   /// <summary>The panels. Mutating the collection (or any item in it) repaints the bar.</summary>
   public ToolStripItemCollection Items { get; }
@@ -395,6 +417,9 @@ public class StatusStrip : OwnerDrawnControl {
 
     if (item is ToolStripControlHost host)
       return host.HostWidth > 0 ? host.HostWidth : host.Control.Width + (2 * HostInset);
+
+    if (!item.AutoSize && item.Size.Width > 0)
+      return item.Size.Width;
 
     var width = 2 * PanelPadding;
     if (item.HasIcon)

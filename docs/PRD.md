@@ -1042,11 +1042,14 @@ strategy (may differ per platform; note exceptions inline).
 
 ### 7.5 Range & date
 - [x] `TrackBar` (native, or owner-drawn — §12) — Min/Max/Value, `TickFrequency` ticks, horizontal/vertical, themed
-      groove + accent fill + thumb, track paging + thumb scrub, Win32 key directions
+      groove + accent fill + thumb, track paging + thumb scrub, Win32 key directions; `AutoSize` (#438)
+      fixes the thickness at scroll-bar size × 8 / 3 (Windows Forms `PreferredDimension`) through the
+      bounds constraint and swaps width and height on a turn; off by default so a bar keeps its size
 - [x] `NumericUpDown` / `DomainUpDown` (owner spinner + hosted native TextBox editor) — decimal
       clamping/`Increment`/`DecimalPlaces`, domain matching + `Wrap`, themed spin buttons with
       timer-driven autorepeat (shared `AutoRepeat` engine); commit points documented (no focus
-      model yet)
+      model yet); `AutoSize` (#438): `PreferredHeight` (text line + field frame) + `Padding.Vertical`,
+      the editor follows the field on every layout pass
   - [x] Windows Forms spinner members (#447): `ReadOnly`, `TextAlign` and `BorderStyle` on the native editor
         (the buttons and arrow keys still step a read-only spinner; `None` also drops the column outline),
         `UpDownAlign` (shared `SpinnerRenderer` column at either edge), `InterceptArrowKeys`,
@@ -1160,7 +1163,9 @@ strategy (may differ per platform; note exceptions inline).
       `ToolStripDropDownButton`/`ToolStripSplitButton` (checkboxes + icons in their drop-downs via
       `ToolStripMenuItem`), `ToolStripControlHost` hosting a real `Control` (combo/date/time/colour
       pickers), overflow chevron popup, `ImageList`, `DefaultSize` 100×25 growing to its item row
-      when shorter (docked without a height); `MenuStrip` 200×24 and `StatusStrip` 200×22 alike
+      when shorter (docked without a height); `MenuStrip` 200×24 and `StatusStrip` 200×22 alike; that
+      growth is `AutoSize` (#438, on by default as in Windows Forms; off keeps the given height) on all
+      three, and `ToolStripItem.AutoSize`/`Size` lay an item out at its designed width when off
       — hosts are placed by the layout pass (realize, resize, item/font/theme change), before the form
       loads and never while painting, so a host that resizes itself when placed settles in one pass
       instead of repainting the bar forever on Win32 (#459)

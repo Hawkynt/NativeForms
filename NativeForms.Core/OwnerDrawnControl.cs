@@ -163,7 +163,7 @@ public abstract class OwnerDrawnControl : Control {
   /// zero height — grows to it, as Windows Forms' fixed-height and auto-sized controls do; a taller
   /// height is the caller's choice and stays. Runs on realization, theme and font changes.
   /// </summary>
-  private void GrowToContentHeight() {
+  private protected void GrowToContentHeight() {
     if (this.Backend is null)
       return;
 

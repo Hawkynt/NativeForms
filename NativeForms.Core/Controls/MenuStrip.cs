@@ -42,8 +42,30 @@ public partial class MenuStrip : OwnerDrawnControl {
   /// <summary>The theme font the cache was measured with; a different snapshot voids it.</summary>
   private Font _measuredFont;
 
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>On by default, as in Windows Forms: the bar grows to one line of items; off, it keeps the height it is given.</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>The strip grows to its row of items itself, on realization and on theme and font
+  /// changes; the container's auto-size pass leaves it alone.</summary>
+  internal override bool SizesItself => true;
+
+  /// <inheritdoc/>
+  private protected override void OnAutoSizeSwitched() => this.GrowToContentHeight();
+
   /// <summary>Creates an empty menu bar.</summary>
   public MenuStrip() {
+    this.AutoSize = true;
     this.Items = new();
     this.Items.Changed += (_, _) => {
       _itemWidths = null;
@@ -206,7 +228,7 @@ public partial class MenuStrip : OwnerDrawnControl {
 
   /// <summary>One text line plus the padding above and below it.</summary>
   private protected override int MinimumContentHeight
-      => (this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + 8;
+      => this.AutoSize ? (this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + 8 : 0;
 
   private protected override void OnRealized(IControlPeer peer) {
     base.OnRealized(peer);
@@ -468,6 +490,9 @@ public partial class MenuStrip : OwnerDrawnControl {
 
   /// <summary>Measures one top-level item: padded caption plus an optional icon.</summary>
   private int MeasureItemWidth(ToolStripItem item) {
+    if (!item.AutoSize && item.Size.Width > 0)
+      return item.Size.Width;
+
     var width = (2 * ItemPadding) + this.MeasureItemText(item);
     if (item.HasIcon)
       width += 20;

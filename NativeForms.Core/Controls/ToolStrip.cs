@@ -54,8 +54,9 @@ public class ToolStrip : OwnerDrawnControl {
   /// <see cref="ToolTip"/> component, sharing its delays and popup painting.</summary>
   private HoverTip? _tip;
 
-  /// <summary>Creates an empty toolbar.</summary>
+  /// <summary>Creates an empty toolbar, auto-sized as in Windows Forms.</summary>
   public ToolStrip() {
+    this.AutoSize = true;
     this.Items = new();
     this.Items.Changed += (_, _) => {
       _itemWidths = null;
@@ -88,10 +89,34 @@ public class ToolStrip : OwnerDrawnControl {
   /// <summary>The Windows Forms default of 100×25.</summary>
   protected override Size DefaultSize => new(100, 25);
 
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>On by default, as in Windows Forms: the bar grows to one row of items (the taller of an icon and a text line, plus the button padding); off, it keeps the height it is given.</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>The strip grows to its row of items itself, on realization and on theme and font
+  /// changes; the container's auto-size pass leaves it alone.</summary>
+  internal override bool SizesItself => true;
+
+  /// <inheritdoc/>
+  private protected override void OnAutoSizeSwitched() => this.GrowToContentHeight();
+
   /// <summary>One row of items: a 16 px icon or a text line, whichever is taller, plus the button
   /// padding above and below and the bottom border.</summary>
   private protected override int MinimumContentHeight {
     get {
+      if (!this.AutoSize)
+        return 0;
+
       var line = this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0;
       return Math.Max(IconSize, line) + (2 * ButtonPadding) + 1;
     }
@@ -625,6 +650,9 @@ public class ToolStrip : OwnerDrawnControl {
 
     if (item is ToolStripSeparator)
       return SeparatorWidth;
+
+    if (!item.AutoSize && item.Size.Width > 0)
+      return item.Size.Width;
 
     var width = 2 * ButtonPadding;
     var hasIcon = item.HasIcon;

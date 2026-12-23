@@ -28,6 +28,7 @@ form.Controls.Add(bar);
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `AutoSize` | `bool` | `false` | On, the thickness across the track (a horizontal bar's height, a vertical bar's width) is fixed at the platform slider thickness, the scroll-bar size × 8 / 3 (the Windows Forms rule, 45 px at 96 dpi on Windows), whatever size is assigned, and turning the bar swaps its width and height. The length stays free. Off by default here so a bar keeps its size; Windows Forms defaults to on, and its designer writes that thickness into the size anyway. `AutoSizeChanged` reports a change |
 | `LargeChange` | `int` | `5` | The step a track click or PageUp/PageDown changes the value by. Coerced to at least 1. |
 | `Maximum` | `int` | `10` | The value at the end of the track. Lowering it below `Minimum` pulls `Minimum` down; `Value` is re-clamped. |
 | `Minimum` | `int` | `0` | The value at the start of the track. Raising it above `Maximum` pulls `Maximum` up; `Value` is re-clamped. |
