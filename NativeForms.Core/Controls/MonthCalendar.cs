@@ -363,6 +363,16 @@ public class MonthCalendar : OwnerDrawnControl {
     this.ApplyRange(start, end, true);
   }
 
+  /// <summary>The selected range as one value. Reading returns a snapshot; setting selects it like
+  /// <see cref="SetSelectionRange"/>.</summary>
+  public SelectionRange SelectionRange {
+    get => new(_core.SelectionStart, _core.SelectionEnd);
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      this.SetSelectionRange(value.Start, value.End);
+    }
+  }
+
   /// <summary>Raises <see cref="DateChanged"/>.</summary>
   protected virtual void OnDateChanged(DateRangeEventArgs e) => this.DateChanged?.Invoke(this, e);
 

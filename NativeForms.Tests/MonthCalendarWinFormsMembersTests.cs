@@ -295,6 +295,25 @@ internal sealed class MonthCalendarWinFormsMembersTests {
   }
 
   [Test]
+  public void SelectionRange_reads_a_snapshot_and_selects_on_assignment() {
+    var calendar = new MonthCalendar { MaxSelectionCount = 10 };
+    var changes = 0;
+    calendar.DateChanged += (_, _) => ++changes;
+
+    calendar.SelectionRange = new(new DateTime(2026, 3, 9, 15, 0, 0), new DateTime(2026, 3, 2));
+    var range = calendar.SelectionRange;
+    range.End = new(2026, 3, 20);
+
+    Assert.Multiple(() => {
+      Assert.That((calendar.SelectionStart, calendar.SelectionEnd), Is.EqualTo((new DateTime(2026, 3, 2), new DateTime(2026, 3, 9))), "the ends are ordered and the time dropped");
+      Assert.That(calendar.SelectionRange, Is.EqualTo(new SelectionRange(new(2026, 3, 2), new(2026, 3, 9))), "the snapshot changed, not the calendar");
+      Assert.That(changes, Is.EqualTo(1));
+      Assert.That(new SelectionRange(range), Is.EqualTo(range));
+    });
+    Assert.Throws<ArgumentNullException>(() => calendar.SelectionRange = null!);
+  }
+
+  [Test]
   public void Paging_never_leaves_the_supported_range() {
     var calendar = CreateCalendar(out var canvas, columns: 3);
     calendar.ScrollChange = 20000;

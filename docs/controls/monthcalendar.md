@@ -35,6 +35,7 @@ calendar.SetSelectionRange(new(2026, 7, 10), new(2026, 7, 12));
 | `MonthlyBoldedDates` | `DateTime[]` | empty | Days painted bold every month (the day counts). |
 | `ScrollChange` | `int` | `0` | Months the arrows and the wheel page by; 0 pages by the months shown. 0–20000. |
 | `SelectionEnd` | `DateTime` | today | The last selected day. Setting it keeps the start when still valid, collapsing or capping the range onto the new end otherwise. |
+| `SelectionRange` | `SelectionRange` | today–today | The selected range as one value: reading returns a snapshot, setting selects it like `SetSelectionRange`. |
 | `SelectionStart` | `DateTime` | today | The first selected day. Setting it keeps the end when still valid, collapsing or capping the range onto the new start otherwise; the displayed month follows. |
 | `ShowToday` | `bool` | `true` | Whether the "Today: 07/19/2026" row shows under the pages (`Strings.CalendarToday`); clicking it selects today. |
 | `ShowTodayCircle` | `bool` | `true` | Whether today wears the accent circle in the grid and the marker in the today row. |
@@ -82,6 +83,6 @@ Inherits the common members of [`Control`](control.md), plus the owner-drawn sur
 ## Differences from System.Windows.Forms.MonthCalendar
 
 - **Invariant culture, Monday first** — WinForms localizes month/day names and takes the first day of week from the user's locale; here the title and day names render invariantly and `FirstDayOfWeek` defaults to `Monday` (settable per control).
-- **No `SelectionRange` type**: the range is the `SelectionStart`/`SelectionEnd` pair plus `SetSelectionRange(start, end)` — same semantics, no wrapper object. The importer translates `SelectionRange` assignments and `SetDate` calls into `SetSelectionRange`. Multi-day ranges, `MaxSelectionCount` and `TodayDate` behave as in WinForms. The title drill-down matches the classic control's month/year/decade zoom.
+- **Selection**: the range is the `SelectionStart`/`SelectionEnd` pair plus `SetSelectionRange(start, end)`; `SelectionRange` reads it as a `SelectionRange` snapshot (`Start`, `End`, equal by value) and assigns it like `SetSelectionRange`. There is no `SetDate`: the importer translates it into `SetSelectionRange(date, date)`. Multi-day ranges, `MaxSelectionCount` and `TodayDate` behave as in WinForms. The title drill-down matches the classic control's month/year/decade zoom.
 - **Colours default to the theme**: `TitleBackColor`, `TitleForeColor` and `TrailingForeColor` read `Color.Empty` until set, where WinForms reports the system colours it paints with.
 - **Today row**: "Today: MM/dd/yyyy" in the invariant culture, like the rest of the calendar.
