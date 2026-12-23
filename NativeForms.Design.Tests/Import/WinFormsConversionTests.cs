@@ -1145,6 +1145,95 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_a_list_view_using_the_WinForms_options_Then_the_import_carries_them_over_and_the_designer_reopens_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Browser.Designer.cs"] = """
+        namespace Store;
+        partial class Browser {
+          private void InitializeComponent() {
+            this.list = new System.Windows.Forms.ListView();
+            this.name = new System.Windows.Forms.ColumnHeader();
+            this.size = new System.Windows.Forms.ColumnHeader();
+            this.SuspendLayout();
+            this.list.Activation = System.Windows.Forms.ItemActivation.TwoClick;
+            this.list.Alignment = System.Windows.Forms.ListViewAlignment.Left;
+            this.list.AllowColumnReorder = true;
+            this.list.AutoArrange = false;
+            this.list.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.list.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { this.name, this.size });
+            this.list.GridLines = true;
+            this.list.HeaderStyle = System.Windows.Forms.ColumnHeaderStyle.Nonclickable;
+            this.list.HideSelection = false;
+            this.list.HoverSelection = true;
+            this.list.LabelWrap = false;
+            this.list.OwnerDraw = true;
+            this.list.Scrollable = false;
+            this.list.ShowItemToolTips = true;
+            this.list.TileSize = new System.Drawing.Size(200, 40);
+            this.list.View = System.Windows.Forms.View.Details;
+            this.list.ColumnReordered += new System.Windows.Forms.ColumnReorderedEventHandler(this.Reordered);
+            this.list.ColumnWidthChanging += new System.Windows.Forms.ColumnWidthChangingEventHandler(this.Resizing);
+            this.list.DrawSubItem += new System.Windows.Forms.DrawListViewSubItemEventHandler(this.DrawCell);
+            this.list.ItemSelectionChanged += new System.Windows.Forms.ListViewItemSelectionChangedEventHandler(this.Picked);
+            this.name.DisplayIndex = 1;
+            this.name.ImageIndex = 2;
+            this.name.Text = "Name";
+            this.size.DisplayIndex = 0;
+            this.size.Text = "Size";
+            this.Controls.Add(this.list);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.ListView list;
+          private System.Windows.Forms.ColumnHeader name;
+          private System.Windows.Forms.ColumnHeader size;
+        }
+        """,
+      ["Browser.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Browser : Form {
+          public Browser() { InitializeComponent(); }
+          private void Reordered(object sender, ColumnReorderedEventArgs e) { e.Cancel = e.NewDisplayIndex == 0; }
+          private void Resizing(object sender, ColumnWidthChangingEventArgs e) { e.NewWidth = System.Math.Max(e.NewWidth, 40); }
+          private void DrawCell(object sender, DrawListViewSubItemEventArgs e) { e.DrawDefault = true; }
+          private void Picked(object sender, ListViewItemSelectionChangedEventArgs e) { }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Browser.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("WINFORMS_ORIGINAL"), converted);
+      Assert.That(converted.Split('\n').Select(l => l.TrimStart()), Has.None.StartsWith("#if"), converted);
+      Assert.That(converted, Does.Contain("list.ColumnReordered +=").And.Contain("list.DrawSubItem +=").And.Contain("list.ItemSelectionChanged +="));
+    });
+
+    var scene = DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog);
+    var list = (ListView)scene.Find("list")!;
+    Assert.Multiple(() => {
+      Assert.That(list.Activation, Is.EqualTo(ItemActivation.TwoClick));
+      Assert.That(list.Alignment, Is.EqualTo(ListViewAlignment.Left));
+      Assert.That(list.AllowColumnReorder, Is.True);
+      Assert.That(list.AutoArrange, Is.False);
+      Assert.That(list.BorderStyle, Is.EqualTo(BorderStyle.FixedSingle));
+      Assert.That(list.GridLines, Is.True);
+      Assert.That(list.HeaderStyle, Is.EqualTo(ColumnHeaderStyle.Nonclickable));
+      Assert.That(list.HideSelection, Is.False);
+      Assert.That(list.HoverSelection, Is.True);
+      Assert.That(list.LabelWrap, Is.False);
+      Assert.That(list.OwnerDraw, Is.True);
+      Assert.That(list.Scrollable, Is.False);
+      Assert.That(list.ShowItemToolTips, Is.True);
+      Assert.That(list.TileSize, Is.EqualTo(new Size(200, 40)));
+      Assert.That(list.Columns.Select(c => c.Text), Is.EqualTo(new[] { "Name", "Size" }));
+      Assert.That(list.Columns[0].DisplayIndex, Is.EqualTo(1));
+      Assert.That(list.Columns[1].DisplayIndex, Is.EqualTo(0));
+      Assert.That(list.Columns[0].ImageIndex, Is.EqualTo(2));
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

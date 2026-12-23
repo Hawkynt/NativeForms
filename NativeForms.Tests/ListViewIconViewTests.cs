@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// <summary>
 /// The icon layouts of <see cref="ListView"/>: LargeIcon/SmallIcon/Tile cell geometry, 2D keyboard
 /// navigation across the cell grid, and per-view paint virtualization. Default metrics: theme row
-/// height 22, large icon 32×32 (cell 64×58), small icon 16×16 (cell 124×22), tile cell 160×44.
+/// height 22, large icon 32×32 (cell 64×68: two wrapped 16 px label lines), small icon 16×16 (cell 124×22), tile cell 160×44.
 /// </summary>
 [TestFixture]
 internal sealed class ListViewIconViewTests {
@@ -32,9 +32,9 @@ internal sealed class ListViewIconViewTests {
     var list = MakeIconList(ListViewView.LargeIcon); // 300 / 64 = 4 cells per row
 
     Assert.Multiple(() => {
-      Assert.That(list.GetItemBounds(0), Is.EqualTo(new Rectangle(0, 0, 64, 58)));
-      Assert.That(list.GetItemBounds(1), Is.EqualTo(new Rectangle(64, 0, 64, 58)));
-      Assert.That(list.GetItemBounds(4), Is.EqualTo(new Rectangle(0, 58, 64, 58)));
+      Assert.That(list.GetItemBounds(0), Is.EqualTo(new Rectangle(0, 0, 64, 68)));
+      Assert.That(list.GetItemBounds(1), Is.EqualTo(new Rectangle(64, 0, 64, 68)));
+      Assert.That(list.GetItemBounds(4), Is.EqualTo(new Rectangle(0, 68, 64, 68)));
     });
   }
 
@@ -44,7 +44,7 @@ internal sealed class ListViewIconViewTests {
     using var images = new ImageList(48);
     list.LargeImageList = images;
 
-    Assert.That(list.GetItemBounds(1), Is.EqualTo(new Rectangle(80, 0, 80, 74)), "cell = icon + padding, icon + label height");
+    Assert.That(list.GetItemBounds(1), Is.EqualTo(new Rectangle(80, 0, 80, 84)), "cell = icon + padding, icon + two label lines");
   }
 
   [Test]
@@ -121,7 +121,7 @@ internal sealed class ListViewIconViewTests {
     var list = MakeIconList(ListViewView.LargeIcon);
     var canvas = Realize(list);
 
-    canvas.RaiseMouseDown(70, 60); // column 1, row 1 -> item 5
+    canvas.RaiseMouseDown(70, 70); // column 1, row 1 -> item 5
 
     Assert.That(list.SelectedIndex, Is.EqualTo(5));
   }

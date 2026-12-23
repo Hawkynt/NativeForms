@@ -14,6 +14,7 @@ public sealed partial class WinFormsMapping {
   private const string AutoScaleOnForms = "NativeForms scales at the form: only Form has AutoScaleMode and AutoScaleDimensions.";
   private const string TextRendering = "NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.";
   private const string Toolkit = "global::Hawkynt.NativeForms.";
+  private const string OwnerDrawGraphics = "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.";
 
   /// <summary>The mapping NativeForms ships.</summary>
   public static WinFormsMapping Default { get; } = new(CurrentVersion, CreateTypes(), CreateEnums());
@@ -468,12 +469,19 @@ public sealed partial class WinFormsMapping {
     },
     Map("ListView", "Control", "ListView") with {
       Properties = [
-        ..Same("CheckBoxes", "FullRowSelect", "LabelEdit", "LargeImageList", "MultiSelect", "ShowGroups", "SmallImageList", "VirtualListSize", "VirtualMode"),
+        ..Same("AllowColumnReorder", "AutoArrange", "BackgroundImageTiled", "CheckBoxes", "FullRowSelect", "GridLines", "GroupImageList", "HideSelection", "HotTracking", "HoverSelection", "LabelEdit", "LabelWrap", "LargeImageList", "MultiSelect", "OwnerDraw", "Scrollable", "ShowGroups", "ShowItemToolTips", "SmallImageList", "StateImageList", "TileSize", "VirtualListSize", "VirtualMode"),
+        Enum("Activation"),
+        Enum("Alignment"),
+        Enum("BorderStyle"),
+        Enum("HeaderStyle"),
         Enum("Sorting"),
         Enum("View"),
       ],
       Events = [
-        ..Same("AfterLabelEdit", "BeforeLabelEdit", "ColumnClick", "ItemActivate", "ItemCheck", "ItemChecked", "ItemDrag", "RetrieveVirtualItem", "SelectedIndexChanged"),
+        ..Same("AfterLabelEdit", "BeforeLabelEdit", "CacheVirtualItems", "ColumnClick", "ColumnReordered", "ColumnWidthChanged", "ColumnWidthChanging", "GroupCollapsedStateChanged", "GroupTaskLinkClick", "ItemActivate", "ItemCheck", "ItemChecked", "ItemDrag", "ItemMouseHover", "ItemSelectionChanged", "RetrieveVirtualItem", "SearchForVirtualItem", "SelectedIndexChanged", "VirtualItemsSelectionRangeChanged"),
+        SameWith("DrawColumnHeader", OwnerDrawGraphics),
+        SameWith("DrawItem", OwnerDrawGraphics),
+        SameWith("DrawSubItem", OwnerDrawGraphics + " The cell's text is e.Text (WinForms: e.SubItem.Text)."),
       ],
       Methods = [
         ..Same("Columns.Add", "Columns.AddRange", "Groups.Add", "Groups.AddRange", "Items.Add", "Items.AddRange"),
@@ -481,7 +489,7 @@ public sealed partial class WinFormsMapping {
     },
     Map("ColumnHeader", Component, "ColumnHeader") with {
       Properties = [
-        ..Same("Text", "Width"),
+        ..Same("DisplayIndex", "ImageIndex", "ImageKey", "Tag", "Text", "Width"),
         Enum("TextAlign"),
       ],
     },
@@ -784,6 +792,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("Border3DStyle", "Border3DStyle", "Adjust", "Bump", "Etched", "Flat", "Raised", "RaisedInner", "RaisedOuter", "Sunken", "SunkenInner", "SunkenOuter"),
     EnumMap("BorderStyle", "BorderStyle", "None", "FixedSingle", "Fixed3D"),
     EnumMap("CharacterCasing", "CharacterCasing", "Normal", "Upper", "Lower"),
+    EnumMap("ColumnHeaderStyle", "ColumnHeaderStyle", "None", "Nonclickable", "Clickable"),
     EnumMap("CheckState", "CheckState", "Unchecked", "Checked", "Indeterminate"),
     EnumMap("ColorDepth", "ColorDepth", "Depth4Bit", "Depth8Bit", "Depth16Bit", "Depth24Bit", "Depth32Bit"),
     EnumMap("ComboBoxStyle", "ComboBoxStyle", "Simple", "DropDown", "DropDownList"),
@@ -805,6 +814,8 @@ public sealed partial class WinFormsMapping {
     EnumMap("FormStartPosition", "FormStartPosition", "Manual", "CenterScreen", "WindowsDefaultLocation=", "WindowsDefaultBounds=", "CenterParent"),
     EnumMap("FormWindowState", "FormWindowState", "Normal", "Minimized", "Maximized"),
     EnumMap("HelpNavigator", "HelpNavigator", "Topic", "TableOfContents", "Index", "Find", "AssociateIndex", "KeywordIndex", "TopicId"),
+    EnumMap("ItemActivation", "ItemActivation", "Standard", "OneClick", "TwoClick"),
+    EnumMap("ListViewAlignment", "ListViewAlignment", "Default", "Left", "Top", "SnapToGrid"),
     EnumMap("HorizontalAlignment", "Drawing.ContentAlignment", "Left=MiddleLeft", "Right=MiddleRight", "Center=MiddleCenter"),
     EnumMap("InsertKeyMode", "InsertKeyMode", "Default", "Insert", "Overwrite"),
     EnumMap("LeftRightAlignment", "LeftRightAlignment", "Left", "Right"),

@@ -54,6 +54,20 @@ public sealed class ListViewItem {
   /// used when <see cref="ImageIndex"/> is unset (&lt; 0). The index takes precedence when both are set.</summary>
   public string? ImageKey { get; set; }
 
+  /// <summary>The index of the item's state image in the owner's <see cref="ListView.StateImageList"/>, or -1
+  /// for none (the default). With <see cref="ListView.CheckBoxes"/> the check state picks the image instead.</summary>
+  public int StateImageIndex {
+    get => field;
+    set {
+      value = Math.Max(-1, value);
+      if (field == value)
+        return;
+
+      field = value;
+      this.Owner?.Invalidate();
+    }
+  } = -1;
+
   /// <summary>The group this item is rendered under, or <see langword="null"/> for the default section.</summary>
   public ListViewGroup? Group {
     get => field;
@@ -65,6 +79,10 @@ public sealed class ListViewItem {
       this.Owner?.OnItemGroupChanged();
     }
   }
+
+  /// <summary>The text that pops up while the pointer rests on the item and the owner's
+  /// <see cref="ListView.ShowItemToolTips"/> is on; empty (the default) shows none.</summary>
+  public string ToolTipText { get; set => field = value ?? string.Empty; } = string.Empty;
 
   /// <summary>Arbitrary caller data associated with the item.</summary>
   public object? Tag { get; set; }

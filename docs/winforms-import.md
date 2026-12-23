@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 29 |
-| partial | 32 |
+| mapped | 30 |
+| partial | 31 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 617 |
+| native | 652 |
 | translate | 4 |
 | compat | 1 |
 | drop | 22 |
 | unsupported | 18 |
-| not mapped yet | 730 |
+| not mapped yet | 695 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -59,7 +59,7 @@ only where its behaviour is clear.
 | `CheckBox` | `CheckBox` | partial | 3/9 | 2/3 |
 | `CheckedListBox` | `CheckedListBox` | mapped | 3/3 | 1/1 |
 | `ColorDialog` | `ColorDialog` | mapped | 6/6 | – |
-| `ColumnHeader` | `ColumnHeader` | partial | 3/7 | – |
+| `ColumnHeader` | `ColumnHeader` | mapped | 7/7 | – |
 | `ComboBox` | `ComboBox` | mapped | 14/14 | 8/8 |
 | `ContextMenu` | – | unsupported | 0/1 | 0/2 |
 | `ContextMenuStrip` | `ContextMenuStrip` | mapped | – | – |
@@ -85,7 +85,7 @@ only where its behaviour is clear.
 | `Label` | `Label` | partial | 7/13 | 0/2 |
 | `LinkLabel` | `LinkLabel` | partial | 1/13 | 1/1 |
 | `ListBox` | `ListBox` | mapped | 13/13 | 3/3 |
-| `ListView` | `ListView` | partial | 14/33 | 9/23 |
+| `ListView` | `ListView` | partial | 32/33 | 22/23 |
 | `MainMenu` | – | unsupported | 0/1 | 0/1 |
 | `MaskedTextBox` | `MaskedTextBox` | mapped | 18/18 | 5/5 |
 | `MdiClient` | – | unsupported | – | – |
@@ -226,11 +226,10 @@ Derives from `CommonDialog`.
 - Properties:
   - mapped: `AllowFullOpen`, `AnyColor`, `Color`, `FullOpen`, `ShowHelp`, `SolidColorOnly`
 
-### `ColumnHeader` → `ColumnHeader` (partial)
+### `ColumnHeader` → `ColumnHeader` (mapped)
 
 - Properties:
-  - mapped: `Text`, `TextAlign` (enum), `Width`
-  - not mapped yet: `DisplayIndex`, `ImageIndex`, `ImageKey`, `Tag`
+  - mapped: `DisplayIndex`, `ImageIndex`, `ImageKey`, `Tag`, `Text`, `TextAlign` (enum), `Width`
 
 ### `ComboBox` → `ComboBox` (mapped)
 
@@ -445,12 +444,16 @@ Derives from `ListControl`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `CheckBoxes`, `Columns` (through `Columns.Add`), `FullRowSelect`, `Groups` (through `Groups.Add`), `Items` (through `Items.Add`), `LabelEdit`, `LargeImageList`, `MultiSelect`, `ShowGroups`, `SmallImageList`, `Sorting` (enum), `View` (enum), `VirtualListSize`, `VirtualMode`
-  - not mapped yet: `Activation`, `Alignment`, `AllowColumnReorder`, `AutoArrange`, `BackgroundImageTiled`, `BorderStyle`, `GridLines`, `GroupImageList`, `HeaderStyle`, `HideSelection`, `HotTracking`, `HoverSelection`, `LabelWrap`, `OwnerDraw`, `RightToLeftLayout`, `Scrollable`, `ShowItemToolTips`, `StateImageList`, `TileSize`
+  - mapped: `Activation` (enum), `Alignment` (enum), `AllowColumnReorder`, `AutoArrange`, `BackgroundImageTiled`, `BorderStyle` (enum), `CheckBoxes`, `Columns` (through `Columns.Add`), `FullRowSelect`, `GridLines`, `GroupImageList`, `Groups` (through `Groups.Add`), `HeaderStyle` (enum), `HideSelection`, `HotTracking`, `HoverSelection`, `Items` (through `Items.Add`), `LabelEdit`, `LabelWrap`, `LargeImageList`, `MultiSelect`, `OwnerDraw`, `Scrollable`, `ShowGroups`, `ShowItemToolTips`, `SmallImageList`, `Sorting` (enum), `StateImageList`, `TileSize`, `View` (enum), `VirtualListSize`, `VirtualMode`
+  - not mapped yet: `RightToLeftLayout`
 
 - Events:
-  - mapped: `AfterLabelEdit`, `BeforeLabelEdit`, `ColumnClick`, `ItemActivate`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `RetrieveVirtualItem`, `SelectedIndexChanged`
-  - not mapped yet: `CacheVirtualItems`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `GroupCollapsedStateChanged`, `GroupTaskLinkClick`, `ItemMouseHover`, `ItemSelectionChanged`, `RightToLeftLayoutChanged`, `SearchForVirtualItem`, `VirtualItemsSelectionRangeChanged`
+  - mapped: `AfterLabelEdit`, `BeforeLabelEdit`, `CacheVirtualItems`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `GroupCollapsedStateChanged`, `GroupTaskLinkClick`, `ItemActivate`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `RetrieveVirtualItem`, `SearchForVirtualItem`, `SelectedIndexChanged`, `VirtualItemsSelectionRangeChanged`
+  - mapped with a difference:
+    - `DrawColumnHeader`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.
+    - `DrawItem`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.
+    - `DrawSubItem`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over. The cell's text is e.Text (WinForms: e.SubItem.Text).
+  - not mapped yet: `RightToLeftLayoutChanged`
 
 - Methods:
   - mapped: `Columns.Add`, `Columns.AddRange`, `Groups.Add`, `Groups.AddRange`, `Items.Add`, `Items.AddRange`
@@ -1121,6 +1124,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.CharacterCasing` | `Hawkynt.NativeForms.CharacterCasing` | – | – |
 | `System.Windows.Forms.CheckState` | `Hawkynt.NativeForms.CheckState` | – | – |
 | `System.Windows.Forms.ColorDepth` | `Hawkynt.NativeForms.ColorDepth` | – | – |
+| `System.Windows.Forms.ColumnHeaderStyle` | `Hawkynt.NativeForms.ColumnHeaderStyle` | – | – |
 | `System.Windows.Forms.ComboBoxStyle` | `Hawkynt.NativeForms.ComboBoxStyle` | – | – |
 | `System.Windows.Forms.DataGridViewAutoSizeRowsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeRowsMode` | `AllCellsExceptHeaders` → `AllCells`, `DisplayedCellsExceptHeaders` → `AllCells`, `DisplayedCells` → `AllCells` | `AllHeaders`, `DisplayedHeaders` |
 | `System.Windows.Forms.DataGridViewEditMode` | `Hawkynt.NativeForms.DataGridViewEditMode` | `EditOnKeystroke` → `EditOnKeystrokeOrF2`, `EditOnF2` → `EditOnKeystrokeOrF2` | – |
@@ -1141,9 +1145,11 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.HelpNavigator` | `Hawkynt.NativeForms.HelpNavigator` | – | – |
 | `System.Windows.Forms.HorizontalAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | `Left` → `MiddleLeft`, `Right` → `MiddleRight`, `Center` → `MiddleCenter` | – |
 | `System.Windows.Forms.InsertKeyMode` | `Hawkynt.NativeForms.InsertKeyMode` | – | – |
+| `System.Windows.Forms.ItemActivation` | `Hawkynt.NativeForms.ItemActivation` | – | – |
 | `System.Windows.Forms.Keys` | `Hawkynt.NativeForms.Keys` | `Prior` → `PageUp`, `Next` → `PageDown`, `LShiftKey` → `ShiftKey`, `RShiftKey` → `ShiftKey`, `LControlKey` → `ControlKey`, `RControlKey` → `ControlKey`, `LMenu` → `Menu`, `RMenu` → `Menu` | `LButton`, `RButton`, `Cancel`, `MButton`, `XButton1`, `XButton2`, `LineFeed`, `Clear`, `Pause`, `Capital`, `CapsLock`, `KanaMode`, `HanguelMode`, `HangulMode`, `JunjaMode`, `FinalMode`, `HanjaMode`, `KanjiMode`, `IMEConvert`, `IMENonconvert`, `IMEAccept`, `IMEAceept`, `IMEModeChange`, `Select`, `Print`, `Execute`, `Snapshot`, `PrintScreen`, `Help`, `LWin`, `RWin`, `Sleep`, `Separator`, `F13`, `F14`, `F15`, `F16`, `F17`, `F18`, `F19`, `F20`, `F21`, `F22`, `F23`, `F24`, `NumLock`, `Scroll`, `BrowserBack`, `BrowserForward`, `BrowserRefresh`, `BrowserStop`, `BrowserSearch`, `BrowserFavorites`, `BrowserHome`, `VolumeMute`, `VolumeDown`, `VolumeUp`, `MediaNextTrack`, `MediaPreviousTrack`, `MediaStop`, `MediaPlayPause`, `LaunchMail`, `SelectMedia`, `LaunchApplication1`, `LaunchApplication2`, `ProcessKey`, `Packet`, `Attn`, `Crsel`, `Exsel`, `EraseEof`, `Play`, `Zoom`, `NoName`, `Pa1`, `OemClear` |
 | `System.Windows.Forms.LeftRightAlignment` | `Hawkynt.NativeForms.LeftRightAlignment` | – | – |
 | `System.Windows.Forms.LinkBehavior` | `Hawkynt.NativeForms.LinkBehavior` | – | – |
+| `System.Windows.Forms.ListViewAlignment` | `Hawkynt.NativeForms.ListViewAlignment` | – | – |
 | `System.Windows.Forms.MaskFormat` | `Hawkynt.NativeForms.MaskFormat` | – | – |
 | `System.Windows.Forms.Orientation` | `Hawkynt.NativeForms.Orientation` | – | – |
 | `System.Windows.Forms.PictureBoxSizeMode` | `Hawkynt.NativeForms.PictureBoxSizeMode` | – | `AutoSize` |

@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms`
 
-[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoCompleteSource`](#autocompletesource) · [`AutoCompleteStringCollection`](#autocompletestringcollection) · [`AutoScaleMode`](#autoscalemode) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`Border3DStyle`](#border3dstyle) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDepth`](#colordepth) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnStyle`](#columnstyle) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContentsResizedEventArgs`](#contentsresizedeventargs) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlCollection`](#controlcollection) · [`ControlEventArgs`](#controleventargs) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawItemEventArgs`](#drawitemeventargs) · [`DrawItemState`](#drawitemstate) · [`DrawMode`](#drawmode) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableMembers`](#ibindablemembers) · [`IGraphLayout`](#igraphlayout) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`InsertKeyMode`](#insertkeymode) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LayoutEventArgs`](#layouteventargs) · [`LeftRightAlignment`](#leftrightalignment) · [`LinkBehavior`](#linkbehavior) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListView`](#listview) · [`ListViewGroup`](#listviewgroup) · [`ListViewItem`](#listviewitem) · [`ListViewView`](#listviewview) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskFormat`](#maskformat) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MeasureItemEventArgs`](#measureitemeventargs) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxIcon`](#messageboxicon) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RichTextBoxScrollBars`](#richtextboxscrollbars) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`ScrollBar`](#scrollbar) · [`ScrollBars`](#scrollbars) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`SearchBox`](#searchbox) · [`SegmentedControl`](#segmentedcontrol) · [`SelectionMode`](#selectionmode) · [`SelectionRange`](#selectionrange) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`TabAlignment`](#tabalignment) · [`TabAppearance`](#tabappearance) · [`TabControl`](#tabcontrol) · [`TabControlAction`](#tabcontrolaction) · [`TabControlCancelEventArgs`](#tabcontrolcanceleventargs) · [`TabControlEventArgs`](#tabcontroleventargs) · [`TabDrawMode`](#tabdrawmode) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TabSizeMode`](#tabsizemode) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDown`](#toolstripdropdown) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownCloseReason`](#toolstripdropdownclosereason) · [`ToolStripDropDownClosedEventArgs`](#toolstripdropdownclosedeventargs) · [`ToolStripDropDownClosingEventArgs`](#toolstripdropdownclosingeventargs) · [`ToolStripDropDownDirection`](#toolstripdropdowndirection) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripDropDownMenu`](#toolstripdropdownmenu) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemClickedEventArgs`](#toolstripitemclickedeventargs) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripLabel`](#toolstriplabel) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripStatusLabelBorderSides`](#toolstripstatuslabelbordersides) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolTip`](#tooltip) · [`ToolTipIcon`](#tooltipicon) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`TypeValidationEventArgs`](#typevalidationeventargs) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
+[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoCompleteSource`](#autocompletesource) · [`AutoCompleteStringCollection`](#autocompletestringcollection) · [`AutoScaleMode`](#autoscalemode) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`Border3DStyle`](#border3dstyle) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`CacheVirtualItemsEventArgs`](#cachevirtualitemseventargs) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDepth`](#colordepth) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnHeaderStyle`](#columnheaderstyle) · [`ColumnReorderedEventArgs`](#columnreorderedeventargs) · [`ColumnStyle`](#columnstyle) · [`ColumnWidthChangedEventArgs`](#columnwidthchangedeventargs) · [`ColumnWidthChangingEventArgs`](#columnwidthchangingeventargs) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContentsResizedEventArgs`](#contentsresizedeventargs) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlCollection`](#controlcollection) · [`ControlEventArgs`](#controleventargs) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawItemEventArgs`](#drawitemeventargs) · [`DrawItemState`](#drawitemstate) · [`DrawListViewColumnHeaderEventArgs`](#drawlistviewcolumnheadereventargs) · [`DrawListViewItemEventArgs`](#drawlistviewitemeventargs) · [`DrawListViewSubItemEventArgs`](#drawlistviewsubitemeventargs) · [`DrawMode`](#drawmode) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableMembers`](#ibindablemembers) · [`IGraphLayout`](#igraphlayout) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`InsertKeyMode`](#insertkeymode) · [`ItemActivation`](#itemactivation) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LayoutEventArgs`](#layouteventargs) · [`LeftRightAlignment`](#leftrightalignment) · [`LinkBehavior`](#linkbehavior) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListView`](#listview) · [`ListViewAlignment`](#listviewalignment) · [`ListViewGroup`](#listviewgroup) · [`ListViewGroupCollapsedState`](#listviewgroupcollapsedstate) · [`ListViewGroupEventArgs`](#listviewgroupeventargs) · [`ListViewItem`](#listviewitem) · [`ListViewItemMouseHoverEventArgs`](#listviewitemmousehovereventargs) · [`ListViewItemSelectionChangedEventArgs`](#listviewitemselectionchangedeventargs) · [`ListViewItemStates`](#listviewitemstates) · [`ListViewView`](#listviewview) · [`ListViewVirtualItemsSelectionRangeChangedEventArgs`](#listviewvirtualitemsselectionrangechangedeventargs) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskFormat`](#maskformat) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MeasureItemEventArgs`](#measureitemeventargs) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxIcon`](#messageboxicon) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RichTextBoxScrollBars`](#richtextboxscrollbars) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`ScrollBar`](#scrollbar) · [`ScrollBars`](#scrollbars) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`SearchBox`](#searchbox) · [`SearchDirectionHint`](#searchdirectionhint) · [`SearchForVirtualItemEventArgs`](#searchforvirtualitemeventargs) · [`SegmentedControl`](#segmentedcontrol) · [`SelectionMode`](#selectionmode) · [`SelectionRange`](#selectionrange) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`TabAlignment`](#tabalignment) · [`TabAppearance`](#tabappearance) · [`TabControl`](#tabcontrol) · [`TabControlAction`](#tabcontrolaction) · [`TabControlCancelEventArgs`](#tabcontrolcanceleventargs) · [`TabControlEventArgs`](#tabcontroleventargs) · [`TabDrawMode`](#tabdrawmode) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TabSizeMode`](#tabsizemode) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDown`](#toolstripdropdown) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownCloseReason`](#toolstripdropdownclosereason) · [`ToolStripDropDownClosedEventArgs`](#toolstripdropdownclosedeventargs) · [`ToolStripDropDownClosingEventArgs`](#toolstripdropdownclosingeventargs) · [`ToolStripDropDownDirection`](#toolstripdropdowndirection) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripDropDownMenu`](#toolstripdropdownmenu) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemClickedEventArgs`](#toolstripitemclickedeventargs) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripLabel`](#toolstriplabel) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripStatusLabelBorderSides`](#toolstripstatuslabelbordersides) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolTip`](#tooltip) · [`ToolTipIcon`](#tooltipicon) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`TypeValidationEventArgs`](#typevalidationeventargs) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
 
 #### `AccessibleEvent`
 
@@ -658,6 +658,18 @@ Inherits `OwnerDrawnControl`.
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 
+#### `CacheVirtualItemsEventArgs`
+
+Names the rows a `ListView` in `VirtualMode` is about to show, so the handler can fetch them in one go; see `CacheVirtualItems`.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CacheVirtualItemsEventArgs` | `CacheVirtualItemsEventArgs(int startIndex, int endIndex)` | Names the rows a `ListView` in `VirtualMode` is about to show, so the handler can fetch them in one go; see `CacheVirtualItems`. |
+| `EndIndex` | `int EndIndex { get; }` | The last row that will be asked for (inclusive). |
+| `StartIndex` | `int StartIndex { get; }` | The first row that will be asked for. |
+
 #### `CalendarView`
 
 An owner-drawn, virtualized Outlook-style scheduling surface painted in the native theme — the scheduling counterpart of `MonthCalendar`, which is a date picker. It shows bound `Appointment`s in a `Day`, `WorkWeek`, `Week` or `Month` view: the first three paint a vertical time grid (hour rows on a configurable `TimeScale`, the `WorkDayStart`–`WorkDayEnd` band shaded, a "now" line, and overlapping appointments laid side by side the way Outlook packs a column); the month view paints a six-week day grid with a chip per appointment and a "+n more" overflow marker.
@@ -1300,16 +1312,43 @@ Inherits `EventArgs`.
 
 #### `ColumnHeader`
 
-A single column in a `ListView`'s `Columns` collection (Details view). Carries the header caption, the pixel width of the column and how its cell text is aligned.
+A single column in a `ListView`'s `Columns` collection (Details view). Carries the header caption, the pixel width of the column, how its cell text is aligned, an optional header icon from the owner's `SmallImageList` and where the column is shown (`DisplayIndex`).
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ColumnHeader` | `ColumnHeader()` | Creates an empty column of default width. |
 | `ColumnHeader` | `ColumnHeader(string text)` | Creates a column with the given caption. |
 | `ColumnHeader` | `ColumnHeader(string text, int width)` | Creates a column with the given caption and width. |
+| `DisplayIndex` | `int DisplayIndex { get; set; }` | Where the column is shown, counted from the left, while `Columns` keeps the order the sub-items follow. Setting it on an attached column moves it there and shifts the columns in between, as dragging its header does (`AllowColumnReorder`); a column not yet attached keeps the value until it is added. Reads the column's position in `Columns` until anything reorders it. |
+| `ImageIndex` | `int ImageIndex { get; set; }` | The index of the header icon in the owning `SmallImageList`, or -1 for none (the default). It wins over `ImageKey`. |
+| `ImageKey` | `string ImageKey { get; set; }` | The key of the header icon in the owning `SmallImageList`, used while `ImageIndex` is -1. |
+| `Tag` | `object Tag { get; set; }` | Arbitrary caller data associated with the column. |
 | `TextAlign` | `ContentAlignment TextAlign { get; set; }` | How the header and cell text are aligned. Defaults to `MiddleLeft`. |
 | `Text` | `string Text { get; set; }` | The header caption. |
 | `Width` | `int Width { get; set; }` | The column width in pixels. Defaults to 120. |
+
+#### `ColumnHeaderStyle`
+
+How a `ListView` shows its Details column headers; see `HeaderStyle`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | No header row. |
+| `Nonclickable` | `1` | A header row that does not react to clicks: no `ColumnClick`, no sorting. |
+| `Clickable` | `2` | A header row whose clicks raise `ColumnClick` and sort (the default). |
+
+#### `ColumnReorderedEventArgs`
+
+A column header dropped at a new display position; setting `Cancel` keeps the old order. See `ColumnReordered`.
+
+Inherits `CancelEventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ColumnReorderedEventArgs` | `ColumnReorderedEventArgs(int oldDisplayIndex, int newDisplayIndex, ColumnHeader header)` | A column header dropped at a new display position; setting `Cancel` keeps the old order. See `ColumnReordered`. |
+| `Header` | `ColumnHeader Header { get; }` | The dragged column. |
+| `NewDisplayIndex` | `int NewDisplayIndex { get; }` | Where the column would be shown after it. |
+| `OldDisplayIndex` | `int OldDisplayIndex { get; }` | Where the column was shown before the drag. |
 
 #### `ColumnStyle`
 
@@ -1323,6 +1362,29 @@ Inherits `TableLayoutStyle`.
 | `ColumnStyle` | `ColumnStyle(SizeType sizeType)` | Creates a column style of the given kind with a zero size. |
 | `ColumnStyle` | `ColumnStyle(SizeType sizeType, float width)` | Creates a column style of the given kind and size. |
 | `Width` | `float Width { get; set; }` | The column's pixel width or percent weight, per `SizeType`. |
+
+#### `ColumnWidthChangedEventArgs`
+
+A column's width changed; see `ColumnWidthChanged`.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ColumnWidthChangedEventArgs` | `ColumnWidthChangedEventArgs(int columnIndex)` | A column's width changed; see `ColumnWidthChanged`. |
+| `ColumnIndex` | `int ColumnIndex { get; }` | The index of the column in `Columns`. |
+
+#### `ColumnWidthChangingEventArgs`
+
+A column is being resized by its header divider: `NewWidth` can be changed, and `Cancel` keeps the old width. See `ColumnWidthChanging`.
+
+Inherits `CancelEventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ColumnWidthChangingEventArgs` | `ColumnWidthChangingEventArgs(int columnIndex, int newWidth)` | A column is being resized by its header divider: `NewWidth` can be changed, and `Cancel` keeps the old width. See `ColumnWidthChanging`. |
+| `ColumnIndex` | `int ColumnIndex { get; }` | The index of the column in `Columns`. |
+| `NewWidth` | `int NewWidth { get; set; }` | The width the drag asks for; a handler may replace it. |
 
 #### `ComboBox`
 
@@ -2447,6 +2509,68 @@ The state of a row handed to a `DrawItem` handler (`State`), matching `System.Wi
 | `NoAccelerator` | `256` | The row is drawn without keyboard accelerators. |
 | `NoFocusRect` | `512` | The row is drawn without a focus rectangle. |
 | `ComboBoxEdit` | `4096` | The row being drawn is the closed field of a combo box, not a row of its drop-down. |
+
+#### `DrawListViewColumnHeaderEventArgs`
+
+Asks an `OwnerDraw` handler to paint one Details column header; see `DrawColumnHeader`. Setting `DrawDefault` leaves it to the list. The list reuses one instance, so keep no reference to it.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DrawListViewColumnHeaderEventArgs` | `DrawListViewColumnHeaderEventArgs(IGraphics graphics, Rectangle bounds, int columnIndex, ColumnHeader header, ListViewItemStates state, Color foreColor, Color backColor, Font font)` | Creates arguments for painting one header. |
+| `BackColor` | `Color BackColor { get; }` | The theme's header background. |
+| `Bounds` | `Rectangle Bounds { get; }` | The header cell. |
+| `ColumnIndex` | `int ColumnIndex { get; }` | The column's index in `Columns`. |
+| `DrawDefault` | `bool DrawDefault { get; set; }` | Set by the handler to have the list paint the header as it would without owner draw. |
+| `Font` | `Font Font { get; }` | The theme's header font. |
+| `ForeColor` | `Color ForeColor { get; }` | The theme's header text colour. |
+| `Graphics` | `IGraphics Graphics { get; }` | The surface to paint on. |
+| `Header` | `ColumnHeader Header { get; }` | The column. |
+| `State` | `ListViewItemStates State { get; }` | Whether the header is pressed (`Selected`) or at rest. |
+| `DrawBackground` | `void DrawBackground()` | Fills `Bounds` with `BackColor`. |
+| `DrawText` | `void DrawText()` | Draws the caption in `Bounds`, shortened to fit, aligned as the column. |
+
+#### `DrawListViewItemEventArgs`
+
+Asks an `OwnerDraw` handler to paint one item (in Details view: the row, before its cells); see `DrawItem`. Setting `DrawDefault` leaves it to the list. The list reuses one instance for every item of a paint, so keep no reference to it.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DrawListViewItemEventArgs` | `DrawListViewItemEventArgs(IGraphics graphics, ListViewItem item, Rectangle bounds, int itemIndex, ListViewItemStates state)` | Creates arguments for painting `item` into `bounds`. |
+| `Bounds` | `Rectangle Bounds { get; }` | The item's cell: the full row in Details and List view. |
+| `DrawDefault` | `bool DrawDefault { get; set; }` | Set by the handler to have the list paint the item as it would without owner draw. |
+| `Graphics` | `IGraphics Graphics { get; }` | The surface to paint on. |
+| `ItemIndex` | `int ItemIndex { get; }` | The item's index. |
+| `Item` | `ListViewItem Item { get; }` | The item to paint. |
+| `State` | `ListViewItemStates State { get; }` | Whether the item is selected, focused, hot, checked or the list is disabled. |
+| `DrawBackground` | `void DrawBackground()` | Fills `Bounds` with the selection colour when the item is selected, else with the list's background. |
+| `DrawFocusRectangle` | `void DrawFocusRectangle()` | Draws the keyboard focus ring around `Bounds` when the item has the focus. |
+| `DrawText` | `void DrawText()` | Draws the item's label in `Bounds`, shortened to fit, in the list's font and the state's colour. |
+
+#### `DrawListViewSubItemEventArgs`
+
+Asks an `OwnerDraw` handler to paint one Details cell; see `DrawSubItem`. Raised for every column of a row whose `DrawItem` left `DrawDefault` off. Setting `DrawDefault` leaves the cell to the list. The list reuses one instance, so keep no reference to it.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DrawListViewSubItemEventArgs` | `DrawListViewSubItemEventArgs(IGraphics graphics, Rectangle bounds, ListViewItem item, string text, int itemIndex, int columnIndex, ColumnHeader header, ListViewItemStates itemState)` | Creates arguments for painting one cell. |
+| `Bounds` | `Rectangle Bounds { get; }` | The cell. |
+| `ColumnIndex` | `int ColumnIndex { get; }` | The column's index in `Columns`. |
+| `DrawDefault` | `bool DrawDefault { get; set; }` | Set by the handler to have the list paint the cell as it would without owner draw. |
+| `Graphics` | `IGraphics Graphics { get; }` | The surface to paint on. |
+| `Header` | `ColumnHeader Header { get; }` | The column. |
+| `ItemIndex` | `int ItemIndex { get; }` | The row's index. |
+| `ItemState` | `ListViewItemStates ItemState { get; }` | The row's state. |
+| `Item` | `ListViewItem Item { get; }` | The row's item. |
+| `Text` | `string Text { get; }` | The cell's text: the item's label in column 0, its sub-item for the others (WinForms' `SubItem.Text`). |
+| `DrawBackground` | `void DrawBackground()` | Fills `Bounds` with the selection colour when the row is selected, else with the list's background. |
+| `DrawFocusRectangle` | `void DrawFocusRectangle(Rectangle bounds)` | Draws the focus ring around `bounds` when the row has the focus. |
+| `DrawText` | `void DrawText()` | Draws `Text` in `Bounds`, shortened to fit, aligned as the column. |
 
 #### `DrawMode`
 
@@ -3842,6 +3966,16 @@ Whether typing into a `MaskedTextBox` inserts characters or overwrites them.
 | `Insert` | `1` | Always inserts: the characters after the caret move right. |
 | `Overwrite` | `2` | Always overwrites the character at the caret. |
 
+#### `ItemActivation`
+
+Which gesture activates a `ListView` item; see `Activation`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Standard` | `0` | A double-click or Enter (the default). |
+| `OneClick` | `1` | A single click; the item under the pointer is underlined. |
+| `TwoClick` | `2` | A click on an item that is already selected, or a double-click; the item under the pointer is underlined. |
+
 #### `ItemCheckEventArgs`
 
 Describes a pending check-state flip in a `CheckedListBox`. Raised before the state changes; a handler vetoes the flip by resetting `NewValue` to `CurrentValue`.
@@ -4291,6 +4425,13 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ListView` | `ListView()` | Creates a list view. |
+| `Activation` | `ItemActivation Activation { get; set; }` | Which gesture raises `ItemActivate`: `Standard` (the default) a double-click or Enter, `OneClick` a single click, `TwoClick` a click on the item that is already selected. The last two underline the item under the pointer and show the hand cursor over items; Enter activates in all three. |
+| `Alignment` | `ListViewAlignment Alignment { get; set; }` | How the icon views (`LargeIcon`, `SmallIcon`, `Tile`) flow their cells: `Left` fills each column top to bottom before the next, as many rows tall as the list shows (more when the items need them, so the list still scrolls vertically); every other value fills rows left to right. Grouped and virtual lists always fill rows. Defaults to `Top`. |
+| `AllowColumnReorder` | `bool AllowColumnReorder { get; set; }` | Whether dragging a Details header moves its column, as WinForms' `AllowColumnReorder`: a press that travels a few pixels becomes a drag, an accent marker shows where the column would land, and the release raises `ColumnReordered` (cancellable) before `DisplayIndex` changes. `Columns` and the sub-items keep their order. While it is on, a header click raises `ColumnClick` on release, so a drag is never a click. Defaults to `false`. |
+| `AutoArrange` | `bool AutoArrange { get; set; }` | Whether the icon views re-flow their cells when the list is resized, as WinForms' `AutoArrange`. With `false` the number of cells per row is fixed the first time the realized list lays out (cells past the right edge are clipped) until `ArrangeIcons`, a view change or turning it on again. Defaults to `true`. |
+| `BackgroundImageTiled` | `bool BackgroundImageTiled { get; set; }` | Whether `BackgroundImage` is repeated over the whole client area instead of drawn once at the top-left corner. Defaults to `false`. |
+| `BackgroundImage` | `IImage BackgroundImage { get; set; }` | A picture painted behind the items, at its own size from the top-left corner, or repeated over the whole client area while `BackgroundImageTiled` is on. An animated image plays. |
+| `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The frame around the list: `Fixed3D` (the default) and `FixedSingle` draw the theme's field border, as visual styles draw both; `None` draws none. |
 | `CheckBoxes` | `bool CheckBoxes { get; set; }` | Whether every item shows a themed check box; see `Checked`. |
 | `CheckedIndices` | `IReadOnlyList<int> CheckedIndices { get; }` | The checked item indices, sorted ascending. A live view over the items' check states. |
 | `CheckedItems` | `IReadOnlyList<ListViewItem> CheckedItems { get; }` | The checked items, in index order. A live view over the items' check states. |
@@ -4298,72 +4439,154 @@ Inherits `OwnerDrawnControl`.
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `FocusedIndex` | `int FocusedIndex { get; }` | The caret item keyboard navigation operates on, or -1 before any interaction. |
 | `FullRowSelect` | `bool FullRowSelect { get; set; }` | Whether clicking anywhere on a Details row selects it. Defaults to `true`. |
+| `GridLines` | `bool GridLines { get; set; }` | Whether Details view draws lines between the rows and the columns, as WinForms' `GridLines`: across the whole client area, also below the last item, in the theme's grid-line colour. Defaults to `false`. |
+| `GroupImageList` | `ImageList GroupImageList { get; set; }` | The images group headers show before their caption, by `TitleImageIndex` or `TitleImageKey`. |
 | `Groups` | `ObservableList<ListViewGroup> Groups { get; }` | The groups items can join via `Group`, rendered in this order. |
 | `HeaderHeight` | `protected int HeaderHeight { get; }` | The pixel height reserved for the header row (0 unless Details with headers shown). |
+| `HeaderStyle` | `ColumnHeaderStyle HeaderStyle { get; set; }` | How the Details header row is shown: `Clickable` (the default) raises `ColumnClick` and sorts on clicks, `Nonclickable` shows the row but ignores clicks (resizing and reordering still work), `None` hides it, the same as turning `ShowColumnHeaders` off. |
+| `HideSelection` | `bool HideSelection { get; set; }` | Whether the selection is hidden while the list does not have focus, as WinForms' `HideSelection`: the items stay selected, they are only drawn as if they were not. Defaults to `true`; set it to `false` to keep the highlight when focus moves on. |
+| `HotTracking` | `bool HotTracking { get; set; }` | Whether the item under the pointer is highlighted, as WinForms' `HotTracking`. Turning it on also turns on `HoverSelection` and sets `Activation` to `OneClick`, as WinForms does. Defaults to `false`. |
+| `HoverSelection` | `bool HoverSelection { get; set; }` | Whether resting the pointer on an item selects it (alone), as WinForms' `HoverSelection`. Defaults to `false`. |
 | `IsEditing` | `bool IsEditing { get; }` | Whether a label edit is currently in progress. |
 | `ItemHeight` | `int ItemHeight { get; set; }` | The pixel height of a row (and of the header). Defaults to the theme row height. |
 | `ItemSorter` | `Comparison<ListViewItem> ItemSorter { get; set; }` | An optional custom item ordering — the delegate-shaped stand-in for the classic `ListViewItemSorter`. When set it wins over `Sorting`; assigning a non-`null` comparison sorts immediately. |
 | `Items` | `ObservableList<ListViewItem> Items { get; }` | The rows shown. Mutating this collection repaints the control. |
 | `LabelEdit` | `bool LabelEdit { get; set; }` | Whether the user can edit item labels; see `BeginEdit`. |
+| `LabelWrap` | `bool LabelWrap { get; set; }` | Whether a `LargeIcon` label wraps onto a second line, as WinForms' `LabelWrap`: the cells are two text lines tall, the label breaks at a space (or, for one long word, anywhere) and a second line that still does not fit ends in "…". With `false` a label is one shortened line. Defaults to `true`. |
 | `LargeImageList` | `ImageList LargeImageList { get; set; }` | The icon store for `LargeIcon` and `Tile` (via `ImageIndex`); its image size drives those views' cell size. |
 | `MultiSelect` | `bool MultiSelect { get; set; }` | Whether the user can select more than one item (Ctrl/Shift click and keyboard, like a `MultiExtended` list box). Defaults to `true`, like the classic control; turning it off collapses the selection to its first item. |
+| `OwnerDraw` | `bool OwnerDraw { get; set; }` | Whether the app paints the items and headers itself, as WinForms' `OwnerDraw`: every item raises `DrawItem`; in Details view a row whose handler leaves `DrawDefault` off then raises `DrawSubItem` for each of its cells, and each header raises `DrawColumnHeader`. A part whose handler sets `DrawDefault`, or that nobody handles, is painted as without owner draw. Defaults to `false`. |
+| `Scrollable` | `bool Scrollable { get; set; }` | Whether the list scrolls when its items do not fit: with `false` there is no scroll bar, the wheel does nothing and the first rows stay in view, as WinForms' `Scrollable`. Defaults to `true`. |
 | `SelectedIndex` | `int SelectedIndex { get; set; }` | The first selected index, or -1 for none. Setting it replaces the whole selection. |
 | `SelectedIndices` | `IReadOnlyList<int> SelectedIndices { get; }` | The selected row indices, sorted ascending. Empty for none. |
 | `SelectedItem` | `ListViewItem SelectedItem { get; set; }` | The first selected item, or `null`. |
 | `SelectedItems` | `IReadOnlyList<ListViewItem> SelectedItems { get; }` | The selected items, in index order. A live view over `SelectedIndices`. |
-| `ShowColumnHeaders` | `bool ShowColumnHeaders { get; set; }` | Whether the column header row is shown (Details view only). Defaults to `true`. |
+| `ShowColumnHeaders` | `bool ShowColumnHeaders { get; set; }` | Whether the column header row is shown (Details view only): `HeaderStyle` is not `None`. Turning it on again restores a clickable header. Defaults to `true`. |
 | `ShowGroups` | `bool ShowGroups { get; set; }` | Whether items render under their group's header section (in every view except `List`, like the classic control). Defaults to `true`; without any `Groups` it has no effect. |
+| `ShowItemToolTips` | `bool ShowItemToolTips { get; set; }` | Whether an item's `ToolTipText` pops up while the pointer rests on it, with the `ToolTip` component's delays. Defaults to `false`. |
 | `SmallImageList` | `ImageList SmallImageList { get; set; }` | The icon store for the remaining views (via `ImageIndex`); its image size drives the `SmallIcon` cell size. |
 | `Sorting` | `SortOrder Sorting { get; set; }` | The automatic sort direction over the item text (or the last clicked column's text). Assigning `Ascending`/`Descending` sorts immediately; `None` stops sorting without restoring the old order. |
+| `StateImageList` | `ImageList StateImageList { get; set; }` | The state images, as WinForms' `StateImageList`. With `CheckBoxes` entry 0 stands for unchecked and entry 1 for checked, replacing the themed check box; without, each item shows the entry its `StateImageIndex` names in a slot before its icon, which every item keeps free while a list is set. The slot takes the list's image size. |
+| `TileSize` | `Size TileSize { get; set; }` | The cell size of `Tile`, or `Empty` (the default) for one derived from the icon and two lines of text. |
 | `TopIndex` | `int TopIndex { get; }` | The index of the first visible flattened row (scroll position). Group header rows count as rows; in the icon views a row spans a whole rank of cells. |
 | `View` | `ListViewView View { get; set; }` | How items are arranged. Defaults to `Details`. Changing the view commits a pending label edit. |
 | `VirtualListSize` | `int VirtualListSize { get; set; }` | The row count exposed while `VirtualMode` is on, or `-1` for an unknown size: the list then probes a window past what it has confirmed, growing as you scroll until `RetrieveVirtualItem` reports the end, at which point the scroll extent is fixed. Setting it repaints. |
 | `VirtualMode` | `bool VirtualMode { get; set; }` | Whether rows are served on demand by `RetrieveVirtualItem` over a `VirtualListSize` instead of from `Items`, so a huge folder or search result never materialises every row. Selection and keyboard navigation stay index-based; grouping, sorting, check boxes and label editing are inert while virtual. Defaults to `false`. |
 | `VisibleRowCount` | `protected int VisibleRowCount { get; }` | The number of fully visible rows (of cells, in the icon views) in the item area. |
+| `ArrangeIcons` | `void ArrangeIcons()` | Lays the icon views out again for the current width; with `AutoArrange` off this is what makes a resize count. |
 | `BeginEdit` | `void BeginEdit(int index)` | Starts editing the given item's label: a hosted native text box appears over the label, pre-filled and fully selected. `BeforeLabelEdit` runs first and may veto the edit. See the class remarks for the commit points. |
 | `CreateAccessibilityInstance` | `protected override AccessibleObject CreateAccessibilityInstance()` | Creates `AccessibilityObject`; a control with parts a screen reader should reach (rows, nodes, items) returns its own `ControlAccessibleObject` subclass with children. |
 | `EndEdit` | `void EndEdit(bool cancel)` | Ends a pending label edit, committing the editor's text (or discarding it when `cancel` is set), and raises `AfterLabelEdit` — whose handler may still veto the commit. A no-op while no edit is in progress. |
 | `EnsureVisible` | `void EnsureVisible(int index)` | Scrolls so the given item index is visible. |
+| `FindItemWithText` | `ListViewItem FindItemWithText(string text)` | The first item whose label starts with `text` (ignoring case), or `null`. |
+| `FindItemWithText` | `ListViewItem FindItemWithText(string text, bool includeSubItemsInSearch, int startIndex)` | The first item from `startIndex` on whose label (or, with `includeSubItemsInSearch`, a sub-item) starts with `text`, ignoring case. |
+| `FindItemWithText` | `ListViewItem FindItemWithText(string text, bool includeSubItemsInSearch, int startIndex, bool isPrefixSearch)` | The first item from `startIndex` on whose label (or, with `includeSubItemsInSearch`, a sub-item) starts with — or, without `isPrefixSearch`, equals — `text`, ignoring case; `null` for none. In `VirtualMode` the list asks `SearchForVirtualItem` and returns the row the handler names. |
 | `GetItemAt` | `ListViewItem GetItemAt(int x, int y)` | The item at the given client coordinates, or `null` over the header, a group header, the scroll bar or empty space. The whole cell counts — in Details the full row width, in the icon views the full grid cell, not just the icon and label. In `VirtualMode` the item is fetched through `RetrieveVirtualItem`, as Windows Forms does. |
 | `GetItemBounds` | `Rectangle GetItemBounds(int index)` | The cell rectangle of the item at the given index, in client coordinates for the current scroll position (possibly outside the visible area). Details and List cells span the full control width. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | A running label edit claims Enter (commit) and Escape (cancel) ahead of the form; outside an edit, Enter is claimed for item activation while an item holds the caret. |
 | `OnAfterLabelEdit` | `protected virtual void OnAfterLabelEdit(LabelEditEventArgs e)` | Raises `AfterLabelEdit`. |
 | `OnBeforeLabelEdit` | `protected virtual void OnBeforeLabelEdit(LabelEditEventArgs e)` | Raises `BeforeLabelEdit`. |
+| `OnCacheVirtualItems` | `protected virtual void OnCacheVirtualItems(CacheVirtualItemsEventArgs e)` | Raises `CacheVirtualItems`. |
 | `OnColumnClick` | `protected virtual void OnColumnClick(ColumnClickEventArgs e)` | Raises `ColumnClick`. |
+| `OnColumnReordered` | `protected virtual void OnColumnReordered(ColumnReorderedEventArgs e)` | Raises `ColumnReordered`. |
+| `OnColumnWidthChanged` | `protected virtual void OnColumnWidthChanged(ColumnWidthChangedEventArgs e)` | Raises `ColumnWidthChanged`. |
+| `OnColumnWidthChanging` | `protected virtual void OnColumnWidthChanging(ColumnWidthChangingEventArgs e)` | Raises `ColumnWidthChanging`. |
+| `OnDrawColumnHeader` | `protected virtual void OnDrawColumnHeader(DrawListViewColumnHeaderEventArgs e)` | Raises `DrawColumnHeader`; without a handler the header is left to the list. |
+| `OnDrawItem` | `protected virtual void OnDrawItem(DrawListViewItemEventArgs e)` | Raises `DrawItem`; without a handler the item is left to the list. |
+| `OnDrawSubItem` | `protected virtual void OnDrawSubItem(DrawListViewSubItemEventArgs e)` | Raises `DrawSubItem`; without a handler the cell is left to the list. |
+| `OnGotFocus` | `protected override void OnGotFocus(EventArgs e)` | Raises `GotFocus`. |
+| `OnGroupCollapsedStateChanged` | `protected virtual void OnGroupCollapsedStateChanged(ListViewGroupEventArgs e)` | Raises `GroupCollapsedStateChanged`. |
+| `OnGroupTaskLinkClick` | `protected virtual void OnGroupTaskLinkClick(ListViewGroupEventArgs e)` | Raises `GroupTaskLinkClick`. |
 | `OnItemActivate` | `protected virtual void OnItemActivate(EventArgs e)` | Raises `ItemActivate`. |
 | `OnItemCheck` | `protected virtual void OnItemCheck(ItemCheckEventArgs e)` | Raises `ItemCheck`. |
 | `OnItemChecked` | `protected virtual void OnItemChecked(ItemCheckedEventArgs e)` | Raises `ItemChecked`. |
 | `OnItemDrag` | `protected virtual void OnItemDrag(ItemDragEventArgs e)` | Raises `ItemDrag`. |
+| `OnItemMouseHover` | `protected virtual void OnItemMouseHover(ListViewItemMouseHoverEventArgs e)` | Raises `ItemMouseHover`. |
+| `OnItemSelectionChanged` | `protected virtual void OnItemSelectionChanged(ListViewItemSelectionChangedEventArgs e)` | Raises `ItemSelectionChanged`. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
+| `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `OnSearchForVirtualItem` | `protected virtual void OnSearchForVirtualItem(SearchForVirtualItemEventArgs e)` | Raises `SearchForVirtualItem`. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
+| `OnVirtualItemsSelectionRangeChanged` | `protected virtual void OnVirtualItemsSelectionRangeChanged(ListViewVirtualItemsSelectionRangeChangedEventArgs e)` | Raises `VirtualItemsSelectionRangeChanged`. |
 | `SetDataSource` | `void SetDataSource<T>(IEnumerable<T> items, Func<T, ListViewItem> itemFactory)` | Replaces the rows from a model sequence (one-way binding convenience, the `DataSource` parity for this control). Because a row here is a structured `ListViewItem` rather than a single display string, the mapping is a reflection-free item factory instead of a display selector. Each produced item whose `Tag` the factory left `null` gets its source model stored there, so the selection maps back to the model. A `null` sequence just clears. |
 | `Sort` | `void Sort()` | Sorts `Items` in place — stably — by `ItemSorter` when set, else by the active column's text in the `Sorting` direction; a no-op while neither is active. Selected items stay selected and the caret follows its item. See the class remarks for why this mutates the collection where `DataGridView` sorts by indirection. |
 | `AfterLabelEdit` | `event EventHandler<LabelEditEventArgs> AfterLabelEdit` | Raised after a label edit finished; see `LabelEditEventArgs`. |
 | `BeforeLabelEdit` | `event EventHandler<LabelEditEventArgs> BeforeLabelEdit` | Raised before a label edit starts; setting `CancelEdit` keeps the label read-only for this attempt. |
+| `CacheVirtualItems` | `event EventHandler<CacheVirtualItemsEventArgs> CacheVirtualItems` | Raised in `VirtualMode` before a paint asks `RetrieveVirtualItem` for rows the previous paint did not show, naming the whole visible range so the handler can load it in one go. A repaint of the same rows raises nothing. |
 | `ColumnClick` | `event EventHandler<ColumnClickEventArgs> ColumnClick` | Raised when a Details column header is clicked. |
+| `ColumnReordered` | `event EventHandler<ColumnReorderedEventArgs> ColumnReordered` | Raised when a header drag drops a column at another display position, before it moves; `Cancel` keeps the old order. See `AllowColumnReorder`. |
+| `ColumnWidthChanged` | `event EventHandler<ColumnWidthChangedEventArgs> ColumnWidthChanged` | Raised after a column's `Width` changed, by a divider drag or in code. |
+| `ColumnWidthChanging` | `event EventHandler<ColumnWidthChangingEventArgs> ColumnWidthChanging` | Raised while a header divider is dragged, before the column takes the new width; the handler can change `NewWidth` or cancel. |
+| `DrawColumnHeader` | `event EventHandler<DrawListViewColumnHeaderEventArgs> DrawColumnHeader` | Raised to paint a Details column header while `OwnerDraw` is on. |
+| `DrawItem` | `event EventHandler<DrawListViewItemEventArgs> DrawItem` | Raised to paint an item while `OwnerDraw` is on. |
+| `DrawSubItem` | `event EventHandler<DrawListViewSubItemEventArgs> DrawSubItem` | Raised to paint a Details cell while `OwnerDraw` is on and the row's `DrawItem` did not leave it to the list. |
+| `GroupCollapsedStateChanged` | `event EventHandler<ListViewGroupEventArgs> GroupCollapsedStateChanged` | Raised when a group's `CollapsedState` changed between expanded and collapsed, by a click on its header or in code. |
+| `GroupTaskLinkClick` | `event EventHandler<ListViewGroupEventArgs> GroupTaskLinkClick` | Raised when a group's `TaskLink` is clicked. |
 | `ItemActivate` | `event EventHandler ItemActivate` | Raised when an item is activated: double-clicked, or Enter while it holds the caret. |
 | `ItemCheck` | `event EventHandler<ItemCheckEventArgs> ItemCheck` | Raised before an item's check state flips; see `ItemCheckEventArgs`. |
 | `ItemChecked` | `event EventHandler<ItemCheckedEventArgs> ItemChecked` | Raised after an item's check state flipped. |
 | `ItemDrag` | `event EventHandler<ItemDragEventArgs> ItemDrag` | Raised when the user starts dragging an item: the left button was pressed on an item (not on empty space, which starts a rubber band, nor on a check glyph, the header or the scroll bar) and the pointer travelled a few pixels. `Item` is the pressed `ListViewItem` — in `VirtualMode`, the one `RetrieveVirtualItem` served for that row. The rest of the press is the drag's: it neither changes the selection nor counts toward a double-click, and a handler that calls `DoDragDrop` hands the remaining pointer stream to the drag session. |
+| `ItemMouseHover` | `event EventHandler<ListViewItemMouseHoverEventArgs> ItemMouseHover` | Raised when the pointer has rested on an item for a moment; once per item it enters. |
+| `ItemSelectionChanged` | `event EventHandler<ListViewItemSelectionChangedEventArgs> ItemSelectionChanged` | Raised for every item whose selection changes, after the selection holds the change and before the gesture's `SelectedIndexChanged`. In `VirtualMode` a run selected or deselected at once (Shift ranges, clearing several rows) raises `VirtualItemsSelectionRangeChanged` instead, as in WinForms. |
 | `RetrieveVirtualItem` | `event EventHandler<RetrieveVirtualItemEventArgs> RetrieveVirtualItem` | Raised while `VirtualMode` is on to fetch the row at `ItemIndex`; the handler sets `Item`. Called once per visible row per paint — keep it cheap. |
+| `SearchForVirtualItem` | `event EventHandler<SearchForVirtualItemEventArgs> SearchForVirtualItem` | Raised in `VirtualMode` by `FindItemWithText`: the handler looks the text up in its own rows and sets `Index`. |
 | `SelectedIndexChanged` | `event EventHandler SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes. |
+| `VirtualItemsSelectionRangeChanged` | `event EventHandler<ListViewVirtualItemsSelectionRangeChangedEventArgs> VirtualItemsSelectionRangeChanged` | Raised in `VirtualMode` when a run of rows is selected or deselected at once; see `ItemSelectionChanged`. |
+
+#### `ListViewAlignment`
+
+How the icon views of a `ListView` flow their cells; see `Alignment`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Default` | `0` | The platform's default: the same as `Top`. |
+| `Left` | `1` | Cells fill each column top to bottom before starting the next one. |
+| `Top` | `2` | Cells fill each row left to right before starting the next one (the default). |
+| `SnapToGrid` | `5` | Cells snap to the grid; the grid views always do, so this flows like `Top`. |
 
 #### `ListViewGroup`
 
-A titled section of `ListView` items. Items join a group through `Group`; the control renders every group of its `Groups` collection (in collection order) as an accent-colored header row followed by the member items, with items belonging to no listed group gathered under a trailing default section — matching `System.Windows.Forms.ListViewGroup`.
+A titled section of `ListView` items. Items join a group through `Group`; the control renders every group of its `Groups` collection (in collection order) as an accent-colored header row followed by the member items, with items belonging to no listed group gathered under a trailing default section — matching `System.Windows.Forms.ListViewGroup`. A group can also collapse (`CollapsedState`), carry a `Subtitle` and a `TaskLink` in its header, a `Footer` row under its items and a title image from `GroupImageList` — the Vista-era group features, owner-drawn in the theme on every platform.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ListViewGroup` | `ListViewGroup()` | Creates a group with an empty header. |
 | `ListViewGroup` | `ListViewGroup(string header)` | Creates a group with the given header caption. |
+| `CollapsedState` | `ListViewGroupCollapsedState CollapsedState { get; set; }` | Whether the group can collapse, and whether it is: `Default` (the default) cannot, `Expanded` shows its items under a header with a collapse glyph, `Collapsed` hides them. A click on a collapsible header toggles it; every change between the two raises `GroupCollapsedStateChanged`. |
+| `Footer` | `string Footer { get; set; }` | The text of a row under the group's items; empty (the default) for none. A collapsed group hides it. |
 | `Header` | `string Header { get; set; }` | The caption shown in the group's header row. |
+| `Subtitle` | `string Subtitle { get; set; }` | A second, quieter caption after `Header`; empty (the default) for none. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary caller data associated with the group. |
+| `TaskLink` | `string TaskLink { get; set; }` | A link at the trailing end of the header; clicking it raises `GroupTaskLinkClick`. Empty (the default) for none. |
+| `TitleImageIndex` | `int TitleImageIndex { get; set; }` | The index of the image the header shows before its caption, in the owner's `GroupImageList`, or -1 for none (the default). It wins over `TitleImageKey`. |
+| `TitleImageKey` | `string TitleImageKey { get; set; }` | The key of the header image in the owner's `GroupImageList`, used while `TitleImageIndex` is -1. |
+
+#### `ListViewGroupCollapsedState`
+
+Whether a `ListViewGroup` can collapse, and whether it is; see `CollapsedState`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Default` | `0` | The group cannot collapse (the default). |
+| `Expanded` | `1` | The group can collapse and shows its items. |
+| `Collapsed` | `2` | The group can collapse and hides its items. |
+
+#### `ListViewGroupEventArgs`
+
+Names a group of a `ListView`; see `GroupCollapsedStateChanged` and `GroupTaskLinkClick`.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ListViewGroupEventArgs` | `ListViewGroupEventArgs(int groupIndex)` | Names a group of a `ListView`; see `GroupCollapsedStateChanged` and `GroupTaskLinkClick`. |
+| `GroupIndex` | `int GroupIndex { get; }` | The index of the group in `Groups`. |
 
 #### `ListViewItem`
 
@@ -4380,10 +4603,52 @@ A single row in a `ListView`. `Text` is the primary (first-column) label; `SubIt
 | `ImageKey` | `string ImageKey { get; set; }` | The key of this item's icon in the owning `ListView.SmallImageList`/`LargeImageList`, used when `ImageIndex` is unset (< 0). The index takes precedence when both are set. |
 | `Image` | `IImage Image { get; set; }` | The item's explicit icon; `null` falls back to `ImageIndex`. |
 | `Selected` | `bool Selected { get; set; }` | Whether the item is currently selected. Writes on an attached item change the owner's selection (respecting `MultiSelect`) and raise its selection event. |
+| `StateImageIndex` | `int StateImageIndex { get; set; }` | The index of the item's state image in the owner's `StateImageList`, or -1 for none (the default). With `CheckBoxes` the check state picks the image instead. |
 | `SubItems` | `List<string> SubItems { get; }` | The texts for the additional Details-view columns, in column order. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary caller data associated with the item. |
 | `Text` | `string Text { get; set; }` | The primary label, shown in the first column and in every non-Details view. |
+| `ToolTipText` | `string ToolTipText { get; set; }` | The text that pops up while the pointer rests on the item and the owner's `ShowItemToolTips` is on; empty (the default) shows none. |
 | `BeginEdit` | `void BeginEdit()` | Starts editing this item's label on its owning control; see `BeginEdit`. |
+
+#### `ListViewItemMouseHoverEventArgs`
+
+The pointer rested on an item; see `ItemMouseHover`.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ListViewItemMouseHoverEventArgs` | `ListViewItemMouseHoverEventArgs(ListViewItem item)` | The pointer rested on an item; see `ItemMouseHover`. |
+| `Item` | `ListViewItem Item { get; }` | The item under the pointer. |
+
+#### `ListViewItemSelectionChangedEventArgs`
+
+One item was selected or deselected; see `ItemSelectionChanged`.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ListViewItemSelectionChangedEventArgs` | `ListViewItemSelectionChangedEventArgs(ListViewItem item, int itemIndex, bool isSelected)` | One item was selected or deselected; see `ItemSelectionChanged`. |
+| `IsSelected` | `bool IsSelected { get; }` | Whether it is selected now. |
+| `ItemIndex` | `int ItemIndex { get; }` | Its index. |
+| `Item` | `ListViewItem Item { get; }` | The item whose selection changed. |
+
+#### `ListViewItemStates`
+
+The state an owner-drawn `ListView` part is in; see `OwnerDraw`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Selected` | `1` | The item is selected (and its selection is shown). |
+| `Grayed` | `2` | The control is disabled. |
+| `Checked` | `8` | The item's check box is checked. |
+| `Focused` | `16` | The item holds the keyboard caret while the list has focus. |
+| `Default` | `32` | The item is in its default state. |
+| `Hot` | `64` | The pointer is over the item (or the header, for a column header). |
+| `Marked` | `128` | The item is marked. |
+| `Indeterminate` | `256` | The item's check box is indeterminate. |
+| `ShowKeyboardCues` | `512` | Keyboard cues should be shown. |
 
 #### `ListViewView`
 
@@ -4396,6 +4661,19 @@ How a `ListView` arranges its items, matching `System.Windows.Forms.View`.
 | `LargeIcon` | `2` | A grid of cells: the large icon centered above the label. |
 | `SmallIcon` | `3` | Small icon beside the label, cells flowing left-to-right in rows. |
 | `Tile` | `4` | Large icon at the left of a text block: the label above the first sub-item. |
+
+#### `ListViewVirtualItemsSelectionRangeChangedEventArgs`
+
+A run of rows of a `ListView` in `VirtualMode` was selected or deselected at once; see `VirtualItemsSelectionRangeChanged`.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ListViewVirtualItemsSelectionRangeChangedEventArgs` | `ListViewVirtualItemsSelectionRangeChangedEventArgs(int startIndex, int endIndex, bool isSelected)` | A run of rows of a `ListView` in `VirtualMode` was selected or deselected at once; see `VirtualItemsSelectionRangeChanged`. |
+| `EndIndex` | `int EndIndex { get; }` | The last row of the run (inclusive). |
+| `IsSelected` | `bool IsSelected { get; }` | Whether the run is selected now. |
+| `StartIndex` | `int StartIndex { get; }` | The first row of the run. |
 
 #### `LiteModeTriggers`
 
@@ -5853,6 +6131,35 @@ Inherits `OwnerDrawnControl`.
 | `OnSearchCommitted` | `protected virtual void OnSearchCommitted(EventArgs e)` | Raises `SearchCommitted`. |
 | `SearchCleared` | `event EventHandler SearchCleared` | Raised after the clear (×) zone emptied the box. |
 | `SearchCommitted` | `event EventHandler SearchCommitted` | Raised when Enter commits the search (see the class remarks for the reach). |
+
+#### `SearchDirectionHint`
+
+The direction a virtual-list search was asked to look in; see `Direction`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Left` | `37` | Toward the left. |
+| `Up` | `38` | Upward. |
+| `Right` | `39` | Toward the right. |
+| `Down` | `40` | Downward. |
+
+#### `SearchForVirtualItemEventArgs`
+
+Asks the handler of a `ListView` in `VirtualMode` to find a row, which the list cannot do over rows it does not hold; the handler sets `Index`. See `SearchForVirtualItem` and `FindItemWithText`.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SearchForVirtualItemEventArgs` | `SearchForVirtualItemEventArgs(bool isTextSearch, bool isPrefixSearch, bool includeSubItemsInSearch, string text, Point startingPoint, SearchDirectionHint direction, int startIndex)` | Asks the handler of a `ListView` in `VirtualMode` to find a row, which the list cannot do over rows it does not hold; the handler sets `Index`. See `SearchForVirtualItem` and `FindItemWithText`. |
+| `Direction` | `SearchDirectionHint Direction { get; }` | Which way a location search looks. |
+| `IncludeSubItemsInSearch` | `bool IncludeSubItemsInSearch { get; }` | Whether the sub-items count as well as the label. |
+| `Index` | `int Index { get; set; }` | Set by the handler to the row found; -1 (the default) for none. |
+| `IsPrefixSearch` | `bool IsPrefixSearch { get; }` | Whether a row matches when its text starts with `Text` rather than equals it. |
+| `IsTextSearch` | `bool IsTextSearch { get; }` | Whether the search is for text (`true`) or for a location. |
+| `StartIndex` | `int StartIndex { get; }` | The row the search starts at. |
+| `StartingPoint` | `Point StartingPoint { get; }` | Where a location search starts. |
+| `Text` | `string Text { get; }` | The text to find. |
 
 #### `SegmentedControl`
 
