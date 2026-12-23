@@ -224,6 +224,7 @@ internal sealed class ToolkitCatalogTests {
   [TestCase("Splitter", "MinSize")]
   [TestCase("Splitter", "MinExtra")]
   [TestCase("Splitter", "Dock")]
+  [TestCase("TableLayoutPanel", "GrowStyle")]
   public void Given_AContainer_When_Listed_Then_ThePropertyIsBrowsable(string type, string property)
     => Assert.That(Catalog.Find(type)?.FindProperty(property), Is.Not.Null);
 
@@ -231,6 +232,7 @@ internal sealed class ToolkitCatalogTests {
   [TestCase("SplitContainer", "SplitterMoved", "SplitterEventArgs")]
   [TestCase("Splitter", "SplitterMoving", "SplitterEventArgs")]
   [TestCase("Splitter", "SplitterMoved", "SplitterEventArgs")]
+  [TestCase("TableLayoutPanel", "CellPaint", "TableLayoutCellPaintEventArgs")]
   public void Given_AContainer_When_EventsAreListed_Then_TheEventCarriesItsArguments(string type, string name, string arguments)
     => Assert.That(Catalog.Find(type)?.FindEvent(name)?.ArgumentsTypeName, Does.EndWith("." + arguments));
 

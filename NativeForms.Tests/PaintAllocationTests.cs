@@ -696,6 +696,16 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void TableLayoutPanel_with_CellPaint_and_grown_rows_repaint_allocates_nothing() {
+    // One reused argument instance serves every cell, the grown row included.
+    var table = new TableLayoutPanel { Bounds = new(0, 0, 200, 100), ColumnCount = 2, RowCount = 1, CellBorderStyle = TableLayoutPanelCellBorderStyle.Single };
+    table.Controls.AddRange(new Label(), new Label(), new Label());
+    table.CellPaint += static (_, e) => e.Graphics.FillRectangle(System.Drawing.Color.Gold, e.CellBounds);
+
+    Assert.That(MeasureSteadyStatePaint(table), Is.Zero);
+  }
+
+  [Test]
   public void TreeView_owner_drawn_repaint_allocates_nothing() {
     // The owner-draw arguments are reused, so a tree whose handler draws some labels and hands the rest
     // back with DrawDefault stays as cheap as a plain one.

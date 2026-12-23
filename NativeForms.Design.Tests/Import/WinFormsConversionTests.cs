@@ -1607,6 +1607,47 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_a_table_with_a_grow_style_and_cell_painting_Then_the_import_carries_them_over_and_the_designer_reopens_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Sheet.Designer.cs"] = """
+        namespace Store;
+        partial class Sheet {
+          private void InitializeComponent() {
+            this.table = new System.Windows.Forms.TableLayoutPanel();
+            this.SuspendLayout();
+            this.table.ColumnCount = 2;
+            this.table.GrowStyle = System.Windows.Forms.TableLayoutPanelGrowStyle.AddColumns;
+            this.table.RowCount = 2;
+            this.table.CellPaint += new System.Windows.Forms.TableLayoutCellPaintEventHandler(this.PaintCell);
+            this.Controls.Add(this.table);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TableLayoutPanel table;
+        }
+        """,
+      ["Sheet.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Sheet : Form {
+          public Sheet() { InitializeComponent(); }
+          private void PaintCell(object sender, TableLayoutCellPaintEventArgs e) { Text = $"{e.Column},{e.Row} {e.CellBounds} {e.ClipRectangle}"; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Sheet.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("WINFORMS_ORIGINAL"), converted);
+      Assert.That(converted, Does.Contain("global::Hawkynt.NativeForms.TableLayoutPanelGrowStyle.AddColumns").And.Contain("table.CellPaint +="));
+      Assert.That(result.Files["Sheet.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Sheet.cs"]);
+    });
+
+    var table = (TableLayoutPanel)DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog).Find("table")!;
+    Assert.That(table.GrowStyle, Is.EqualTo(TableLayoutPanelGrowStyle.AddColumns));
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

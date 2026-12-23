@@ -236,6 +236,10 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("ColumnCount", "RowCount"),
         Enum("CellBorderStyle"),
+        Enum("GrowStyle"),
+      ],
+      Events = [
+        SameWith("CellPaint", "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.CellBounds, e.Column, e.Row and e.ClipRectangle carry over."),
       ],
       Methods = [
         ..Same("ColumnStyles.Add", "RowStyles.Add"),
@@ -947,6 +951,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("TabAppearance", "TabAppearance", "Normal", "Buttons", "FlatButtons"),
     EnumMap("TabDrawMode", "TabDrawMode", "Normal", "OwnerDrawFixed"),
     EnumMap("TabSizeMode", "TabSizeMode", "Normal", "FillToRight", "Fixed"),
+    EnumMap("TableLayoutPanelGrowStyle", "TableLayoutPanelGrowStyle", "FixedSize", "AddRows", "AddColumns"),
     EnumMap("TableLayoutPanelCellBorderStyle", "TableLayoutPanelCellBorderStyle", "None", "Single", "Inset=Single", "InsetDouble=Single", "Outset=Single", "OutsetDouble=Single", "OutsetPartial=Single"),
     EnumMap("TextImageRelation", "Drawing.TextImageRelation", "Overlay", "ImageAboveText", "TextAboveImage", "ImageBeforeText", "TextBeforeImage"),
     EnumMap("TickStyle", "TickStyle", "None", "TopLeft", "BottomRight", "Both"),

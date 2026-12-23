@@ -10,8 +10,10 @@ namespace Hawkynt.NativeForms;
 /// (absolute pixels, auto-sized to the largest child, or a percent share of what is left); unstyled
 /// tracks share the remaining space equally. Children without an explicit
 /// <see cref="SetCellPosition"/> auto-place row-major into free cells, spans stretch across
-/// neighboring tracks, and <see cref="CellBorderStyle"/> paints the themed grid. Layout runs in
-/// logical space, so <see cref="Panel.AutoScroll"/> scrolls an overflowing grid.
+/// neighboring tracks, and <see cref="CellBorderStyle"/> paints the themed grid. When more children
+/// come than the grid has cells, <see cref="GrowStyle"/> adds rows or columns, or refuses the child;
+/// <see cref="CellPaint"/> lets a caller paint each cell. Layout runs in logical space, so
+/// <see cref="Panel.AutoScroll"/> scrolls an overflowing grid.
 /// </summary>
 /// <remarks>
 /// Layout is a single deterministic pass over reused buffers: resolve placements, measure the
@@ -42,6 +44,15 @@ public class TableLayoutPanel : Panel {
   private float[] _rowWeights = [];
   private bool[] _occupied = [];
   private bool _layingOut;
+
+  /// <summary>The tracks the last layout used: <see cref="ColumnCount"/>/<see cref="RowCount"/> plus what
+  /// <see cref="GrowStyle"/> added.</summary>
+  private int _layoutColumns = 1;
+  private int _layoutRows = 1;
+
+  /// <summary>The one <see cref="CellPaint"/> argument instance, rebound per cell; created on the first paint
+  /// with a subscriber.</summary>
+  private TableLayoutCellPaintEventArgs? _cellPaintArgs;
 
   /// <summary>Creates a 1×1 grid.</summary>
   public TableLayoutPanel() {
@@ -94,6 +105,32 @@ public class TableLayoutPanel : Panel {
     }
   } = TableLayoutPanelCellBorderStyle.None;
 
+  /// <summary>
+  /// What the table does with a child that no free cell can hold: <see cref="TableLayoutPanelGrowStyle.AddRows"/>
+  /// (the default) and <see cref="TableLayoutPanelGrowStyle.AddColumns"/> lay out extra tracks, while
+  /// <see cref="ColumnCount"/>/<see cref="RowCount"/> keep the values set, as in WinForms;
+  /// <see cref="TableLayoutPanelGrowStyle.FixedSize"/> makes adding a control to a full table throw.
+  /// </summary>
+  public TableLayoutPanelGrowStyle GrowStyle {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.PerformLayout();
+    }
+  } = TableLayoutPanelGrowStyle.AddRows;
+
+  /// <summary>
+  /// Raised for every cell while the table paints, after its background and before the grid lines, with the
+  /// cell's bounds and coordinates and the paint's graphics. One argument instance is reused for every cell.
+  /// </summary>
+  public event EventHandler<TableLayoutCellPaintEventArgs>? CellPaint;
+
+  /// <summary>Raises <see cref="CellPaint"/>.</summary>
+  protected virtual void OnCellPaint(TableLayoutCellPaintEventArgs e) => this.CellPaint?.Invoke(this, e);
+
   /// <summary>The child controls, with the Windows Forms <c>Add(control, column, row)</c> overload.</summary>
   public new TableLayoutControlCollection Controls => (TableLayoutControlCollection)base.Controls;
 
@@ -139,6 +176,33 @@ public class TableLayoutPanel : Panel {
   public int GetRowSpan(Control control)
       => _slots.TryGetValue(control, out var slot) ? slot.RowSpan : 1;
 
+  /// <summary>
+  /// A <see cref="TableLayoutPanelGrowStyle.FixedSize"/> table refuses a child once the cells its children
+  /// take (spans included) would outnumber the grid's — the WinForms check, made before the child joins.
+  /// </summary>
+  /// <exception cref="ArgumentException">The table is full and may not grow.</exception>
+  private protected override void OnChildAdding(Control child) {
+    if (this.GrowStyle != TableLayoutPanelGrowStyle.FixedSize || child.IsLayoutExempt)
+      return;
+
+    var columns = this.ColumnCount;
+    var rows = this.RowCount;
+    var cells = this.CellsOf(this.GetSlot(child), columns, rows);
+    var children = this.Controls;
+    for (var i = 0; i < children.Count; ++i)
+      if (!children[i].IsLayoutExempt)
+        cells += this.CellsOf(this.GetSlot(children[i]), columns, rows);
+
+    if (cells <= columns * rows)
+      return;
+
+    _slots.Remove(child); // a cell or span assigned before the add belongs to nothing now
+    throw new ArgumentException($"The table has no room for another control: its GrowStyle is FixedSize and its {columns} × {rows} cells are taken.", nameof(child));
+  }
+
+  /// <summary>The number of cells a slot takes, its spans clamped to the grid.</summary>
+  private int CellsOf(Slot slot, int columns, int rows) => Math.Min(slot.ColumnSpan, columns) * Math.Min(slot.RowSpan, rows);
+
   /// <inheritdoc/>
   private protected override void OnChildAdded(Control child) {
     this.RecordPreferredSize(child);
@@ -183,11 +247,10 @@ public class TableLayoutPanel : Panel {
   /// assigned <see cref="Control.Dock"/>/<see cref="Control.Anchor"/> cell-relatively.
   /// </summary>
   private protected override void OnLayout() {
-    var columns = this.ColumnCount;
-    var rows = this.RowCount;
     var children = this.Controls.Count;
-    this.EnsureCapacity(columns, rows, children);
-    this.ResolvePlacements(columns, rows, children);
+    this.PlaceChildren(children, out var columns, out var rows);
+    _layoutColumns = columns;
+    _layoutRows = rows;
 
     var border = this.CellBorderStyle == TableLayoutPanelCellBorderStyle.Single ? 1 : 0;
     // DisplayRectangle, not Width/Height: it deflates Padding and — through Panel's override — the
@@ -221,6 +284,49 @@ public class TableLayoutPanel : Panel {
     this.Invalidate();
   }
 
+  /// <summary>
+  /// Assigns every child a cell and returns the grid that holds them, following <see cref="GrowStyle"/> the way
+  /// WinForms' table layout does: <see cref="TableLayoutPanelGrowStyle.AddRows"/> keeps the columns and adds
+  /// rows until every child fits; <see cref="TableLayoutPanelGrowStyle.AddColumns"/> keeps the rows, starts
+  /// from as many columns as the children's cells need (at least the widest span or pinned column) and adds
+  /// one until every child fits, then lays out at least <see cref="ColumnCount"/> columns;
+  /// <see cref="TableLayoutPanelGrowStyle.FixedSize"/> keeps the grid and leaves out what does not fit.
+  /// </summary>
+  private void PlaceChildren(int children, out int columns, out int rows) {
+    columns = this.ColumnCount;
+    rows = this.RowCount;
+    var growStyle = this.GrowStyle;
+    var placeColumns = columns;
+    if (growStyle == TableLayoutPanelGrowStyle.AddColumns && children > 0) {
+      var cells = 0;
+      var widest = 1;
+      for (var i = 0; i < children; ++i) {
+        if (this.Controls[i].IsLayoutExempt)
+          continue;
+
+        var slot = this.GetSlot(this.Controls[i]);
+        cells += slot.ColumnSpan * Math.Min(slot.RowSpan, rows);
+        widest = Math.Max(widest, slot.Column >= 0 && slot.Row >= 0 ? slot.Column + slot.ColumnSpan : slot.ColumnSpan);
+      }
+
+      placeColumns = Math.Max(widest, (cells + rows - 1) / rows);
+    }
+
+    this.EnsureCapacity(Math.Max(columns, placeColumns), rows, children);
+    var unplaced = this.ResolvePlacements(placeColumns, rows, children);
+    for (var guard = 0; unplaced > 0 && growStyle != TableLayoutPanelGrowStyle.FixedSize && guard < 4096; ++guard) {
+      if (growStyle == TableLayoutPanelGrowStyle.AddRows)
+        rows += Math.Max(1, (unplaced + placeColumns - 1) / placeColumns);
+      else
+        ++placeColumns;
+
+      this.EnsureCapacity(Math.Max(columns, placeColumns), rows, children);
+      unplaced = this.ResolvePlacements(placeColumns, rows, children);
+    }
+
+    columns = Math.Max(columns, placeColumns);
+  }
+
   /// <summary>Grows the reused layout buffers to the current grid and child counts.</summary>
   private void EnsureCapacity(int columns, int rows, int children) {
     if (_columnWidths.Length < columns) {
@@ -245,9 +351,10 @@ public class TableLayoutPanel : Panel {
   /// <summary>
   /// Turns each child's slot into a concrete cell: explicit assignments are clamped into the grid
   /// and marked first, then auto-placed children scan row-major for the next run of free cells
-  /// their spans fit into. A child nothing can hold keeps <c>Column == -1</c> and is skipped.
+  /// their spans fit into. A child nothing can hold keeps <c>Column == -1</c> and is skipped; the
+  /// return value is the number of cells those children would have taken.
   /// </summary>
-  private void ResolvePlacements(int columns, int rows, int children) {
+  private int ResolvePlacements(int columns, int rows, int children) {
     var cells = columns * rows;
     Array.Clear(_occupied, 0, cells);
 
@@ -274,10 +381,13 @@ public class TableLayoutPanel : Panel {
     }
 
     var cursor = 0;
+    var unplaced = 0;
     for (var i = 0; i < children; ++i) {
       var placement = _placements[i];
       if (placement.Column >= 0 || this.Controls[i].IsLayoutExempt)
         continue;
+
+      var placed = false;
 
       while (cursor < cells) {
         var column = cursor % columns;
@@ -289,12 +399,18 @@ public class TableLayoutPanel : Panel {
           placement.Row = row;
           this.Occupy(placement, columns);
           _placements[i] = placement;
+          placed = true;
           break;
         }
 
         ++cursor;
       }
+
+      if (!placed)
+        unplaced += placement.ColumnSpan * placement.RowSpan;
     }
+
+    return unplaced;
   }
 
   private void Occupy(in Slot placement, int columns) {
@@ -452,17 +568,41 @@ public class TableLayoutPanel : Panel {
     return total;
   }
 
+  /// <summary>
+  /// Offers every laid-out cell to <see cref="CellPaint"/>, row by row, clipped to the area the grid lies in so
+  /// a handler cannot paint over the panel's scrollbars. One argument instance serves every cell and frame.
+  /// </summary>
+  private void PaintCells(PaintEventArgs e, int columns, int rows, Point scroll) {
+    var g = e.Graphics;
+    var args = _cellPaintArgs ??= new();
+    var display = this.DisplayRectangle; // stops short of a visible scrollbar
+    g.PushClip(new Rectangle(0, 0, display.Right, display.Bottom));
+    try {
+      for (var row = 0; row < rows; ++row)
+        for (var column = 0; column < columns; ++column) {
+          var cell = new Rectangle(_columnOffsets[column] + scroll.X, _rowOffsets[row] + scroll.Y, _columnWidths[column], _rowHeights[row]);
+          args.Rebind(g, e.ClipRectangle, cell, column, row);
+          this.OnCellPaint(args);
+        }
+    } finally {
+      g.PopClip();
+    }
+  }
+
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
     base.OnPaint(e);
+    var g = e.Graphics;
+    var columns = _layoutColumns;
+    var rows = _layoutRows;
+    var scroll = this.AutoScrollPosition; // negative offsets shift the grid with the content
+    if (this.CellPaint is not null)
+      this.PaintCells(e, columns, rows, scroll);
+
     if (this.CellBorderStyle != TableLayoutPanelCellBorderStyle.Single)
       return;
 
-    var g = e.Graphics;
     var borderColor = this.Theme.Border;
-    var columns = this.ColumnCount;
-    var rows = this.RowCount;
-    var scroll = this.AutoScrollPosition; // negative offsets shift the grid with the content
     var origin = this.DisplayRectangle.Location; // Padding/scrollbar inset the grid, so start there
 
     var totalWidth = columns + 1;
@@ -489,6 +629,19 @@ public class TableLayoutPanel : Panel {
         y += _rowHeights[i] + 1;
     }
   }
+}
+
+/// <summary>What <see cref="TableLayoutPanel.GrowStyle"/> does with a child no free cell can hold, matching
+/// <c>System.Windows.Forms.TableLayoutPanelGrowStyle</c>.</summary>
+public enum TableLayoutPanelGrowStyle {
+  /// <summary>The grid keeps its size: adding a control to a full table throws <see cref="ArgumentException"/>.</summary>
+  FixedSize = 0,
+
+  /// <summary>Rows are added below the last one. The default.</summary>
+  AddRows = 1,
+
+  /// <summary>Columns are added right of the last one.</summary>
+  AddColumns = 2,
 }
 
 /// <summary>Grid coordinates inside a <see cref="TableLayoutPanel"/>; (-1, -1) marks auto-placement.</summary>

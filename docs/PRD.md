@@ -599,8 +599,10 @@ strategy (may differ per platform; note exceptions inline).
 - [~] `FlowLayoutPanel` (all four `FlowDirection`s, `WrapContents`, `Control.Margin`,
       AutoScroll interplay) and `TableLayoutPanel` (absolute/percent/auto-size styles, spans,
       auto-placement, cell borders, in-cell Dock/Anchor for explicitly assigned children,
-      `Controls.Add(control, column, row)` via `TableLayoutControlCollection`) done;
-      grid auto-grow and invisible-child skip pending
+      `Controls.Add(control, column, row)` via `TableLayoutControlCollection`, `GrowStyle` auto-grow
+      (`AddRows`/`AddColumns` with WinForms' placement, `FixedSize` refusing a control for a full table with
+      `ArgumentException`), `CellPaint` per cell with reused `IGraphics`-based args (#454)) done;
+      invisible-child skip pending
 - [x] `Panel.AutoScroll` — themed scrollbars (shared `ScrollBarRenderer`), wheel + thumb drag,
       children scrolled via the logical→peer bounds mapping seam (`AutoScrollPosition`). Hiding
       overflow releases the scrollbars and clamps the offset and child peer bounds (#356)
