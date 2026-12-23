@@ -20,7 +20,7 @@ namespace Hawkynt.NativeForms;
 public abstract partial class Control {
   /// <summary>Packed flag state, kept in one word so focus and layout cost no per-flag fields.</summary>
   [Flags]
-  private enum State : ushort {
+  private enum State : uint {
     /// <summary><see cref="TabStop"/> was assigned explicitly and overrides the per-kind default.</summary>
     TabStopAssigned = 1,
 
@@ -53,6 +53,13 @@ public abstract partial class Control {
 
     /// <summary>The explicitly assigned <see cref="UseNativeWidget"/> value.</summary>
     NativePreference = 1 << 15,
+
+    /// <summary><see cref="AutoSize"/> is on.</summary>
+    AutoSize = 1 << 16,
+
+    /// <summary>The <see cref="AutoSizeMode"/> is <see cref="AutoSizeMode.GrowAndShrink"/>; clear is
+    /// <see cref="AutoSizeMode.GrowOnly"/>, the Windows Forms default.</summary>
+    GrowAndShrink = 1 << 17,
   }
 
   /// <summary>The bit position of the packed <see cref="AnchorStyles"/> flags inside <see cref="_state"/>.</summary>
@@ -210,6 +217,7 @@ public abstract partial class Control {
         this.PushAccessibility();
 
       this.OnTextChanged(EventArgs.Empty);
+      this.RequestAutoSize(nameof(this.Text));
     }
   } = string.Empty;
 
@@ -2430,15 +2438,228 @@ public abstract partial class Control {
     } finally {
       _state &= ~State.LayoutInProgress;
     }
+
+    // An auto-sized container's preferred size follows its children, so a pass that did not start
+    // from its own bounds moving asks for the auto-size pass of its container (Windows Forms'
+    // DefaultLayout returns AutoSize for exactly this). A pass caused by its own bounds is the
+    // result of that pass, or already reported to the container by the bounds setter.
+    if ((_state & State.AutoSize) != 0 && !(ReferenceEquals(affectedControl, this) && affectedProperty == nameof(this.Bounds)))
+      this.RequestAutoSize(nameof(this.PreferredSize));
   }
 
   /// <summary>
   /// The size the control would like to be when offered <paramref name="proposedSize"/>, as in
-  /// Windows Forms. A zero component proposes no limit on that axis. The base answers the current
-  /// <see cref="Size"/>; controls that size themselves (an auto-sized <see cref="Label"/>) measure
-  /// their content, capped by <see cref="MaximumSize"/>.
+  /// Windows Forms. A zero component proposes no limit on that axis. The proposal is first fitted
+  /// into <see cref="MaximumSize"/>/<see cref="MinimumSize"/>, the answer of
+  /// <see cref="GetPreferredSizeCore"/> is fitted again, so the result always respects both limits.
+  /// The base answers the current <see cref="Size"/>; controls that size themselves measure their
+  /// content (an auto-sized <see cref="Label"/> or <see cref="Button"/> its caption, a
+  /// <see cref="Panel"/> its children plus its padding).
   /// </summary>
-  public virtual Size GetPreferredSize(Size proposedSize) => this.Size;
+  public virtual Size GetPreferredSize(Size proposedSize)
+      => this.ApplySizeConstraints(this.GetPreferredSizeCore(this.ConstrainProposedSize(proposedSize)));
+
+  /// <summary>
+  /// The preferred size before the limits are applied — the Windows Forms
+  /// <c>GetPreferredSizeCore</c>. <paramref name="proposedSize"/> is already fitted into the limits;
+  /// a zero component still means no limit. The base answers the current <see cref="Size"/>.
+  /// </summary>
+  private protected virtual Size GetPreferredSizeCore(Size proposedSize) => this.Size;
+
+  /// <summary><see cref="GetPreferredSize"/> with no limit proposed on either axis.</summary>
+  [DesignerBrowsable(false)]
+  public Size PreferredSize => this.GetPreferredSize(Size.Empty);
+
+  /// <summary>Fits a proposal into the limits: a bounded axis never proposes more than
+  /// <see cref="MaximumSize"/> (an unlimited one becomes it), a limited one never less than
+  /// <see cref="MinimumSize"/>.</summary>
+  private Size ConstrainProposedSize(Size proposed) {
+    if (_appearance is not { } state || (state.MaximumSize.IsEmpty && state.MinimumSize.IsEmpty))
+      return proposed;
+
+    return new(Constrain(proposed.Width, state.MinimumSize.Width, state.MaximumSize.Width),
+        Constrain(proposed.Height, state.MinimumSize.Height, state.MaximumSize.Height));
+
+    static int Constrain(int value, int minimum, int maximum) {
+      if (maximum > 0)
+        value = value <= 0 ? maximum : Math.Min(value, maximum);
+
+      return value > 0 ? Math.Max(value, minimum) : value;
+    }
+  }
+
+  /// <summary>
+  /// Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default.
+  /// The container the control sits in applies it in its layout pass — growing an anchored control
+  /// towards the edges it is not anchored to, or giving a docked one its preferred height or width —
+  /// and a <see cref="Form"/> does it for itself; an unparented control waits for its container. How far it follows its
+  /// content is <see cref="GetAutoSizeMode"/>: <see cref="AutoSizeMode.GrowOnly"/> (the default) never
+  /// shrinks, <see cref="AutoSizeMode.GrowAndShrink"/> fits exactly. <see cref="MinimumSize"/> and
+  /// <see cref="MaximumSize"/> bound the result. The base hides it from the designer, as Windows
+  /// Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no
+  /// field.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public virtual bool AutoSize {
+    get => (_state & State.AutoSize) != 0;
+    set {
+      if (this.AutoSize == value)
+        return;
+
+      _state = value ? _state | State.AutoSize : _state & ~State.AutoSize;
+      this.OnAutoSizeSwitched();
+      this.OnAutoSizeChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>Hook: <see cref="AutoSize"/> was just switched, before <see cref="AutoSizeChanged"/> is
+  /// raised. The base asks for the auto-size pass.</summary>
+  private protected virtual void OnAutoSizeSwitched() => this.RequestAutoSize(nameof(this.AutoSize));
+
+  /// <summary>Raised after <see cref="AutoSize"/> changed.</summary>
+  [DesignerBrowsable(false)]
+  public event EventHandler? AutoSizeChanged {
+    add => this.AddHandler(_autoSizeChangedEvent, value);
+    remove => this.RemoveHandler(_autoSizeChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="AutoSizeChanged"/>.</summary>
+  protected virtual void OnAutoSizeChanged(EventArgs e) => this.RaiseEvent(_autoSizeChangedEvent, e);
+
+  /// <summary>How an auto-sized control follows its content; <see cref="AutoSizeMode.GrowOnly"/>
+  /// unless <see cref="SetAutoSizeMode"/> chose otherwise — the Windows Forms protected pair the
+  /// public <c>AutoSizeMode</c> properties are built on.</summary>
+  protected AutoSizeMode GetAutoSizeMode() => (_state & State.GrowAndShrink) != 0 ? AutoSizeMode.GrowAndShrink : AutoSizeMode.GrowOnly;
+
+  /// <summary>Chooses how an auto-sized control follows its content. Stores the mode only; the
+  /// public <c>AutoSizeMode</c> properties also ask for a layout pass.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="mode"/> is not a defined value.</exception>
+  protected void SetAutoSizeMode(AutoSizeMode mode) {
+    if (mode is not (AutoSizeMode.GrowAndShrink or AutoSizeMode.GrowOnly))
+      throw new ArgumentOutOfRangeException(nameof(mode), mode, "Not an AutoSizeMode value.");
+
+    _state = mode == AutoSizeMode.GrowAndShrink ? _state | State.GrowAndShrink : _state & ~State.GrowAndShrink;
+  }
+
+  /// <summary>The shared setter of the public <c>AutoSizeMode</c> properties: stores the mode and,
+  /// when it changed, lets an auto-sized control re-fit.</summary>
+  private protected void SetAutoSizeModeAndRelayout(AutoSizeMode mode) {
+    if (this.GetAutoSizeMode() == mode)
+      return;
+
+    this.SetAutoSizeMode(mode);
+    this.RequestAutoSize(nameof(this.AutoSize));
+  }
+
+  /// <summary>
+  /// Whether the control applies <see cref="AutoSize"/> itself rather than through its container's
+  /// pass — a <see cref="Label"/>, which measures and resizes on every change of its own (the
+  /// Windows Forms "self auto-sizing" controls). The container's pass leaves such a child alone.
+  /// </summary>
+  internal virtual bool SizesItself => false;
+
+  /// <summary>
+  /// Asks for the auto-size pass after something the preferred size depends on changed (the text,
+  /// the font, the image, a child): the container runs its layout, which re-fits this control; an
+  /// unparented <see cref="Form"/> re-fits itself. A no-op unless <see cref="AutoSize"/> is on.
+  /// </summary>
+  private protected void RequestAutoSize(string property) {
+    if ((_state & State.AutoSize) == 0 || this.SizesItself)
+      return;
+
+    // An unparented control waits for the container that will size it, as in Windows Forms; only a
+    // top-level form sizes itself.
+    if (this.Parent is { } parent)
+      parent.PerformLayout(this, property);
+    else if (this is Form)
+      this.Size = this.AutoSizedSize(this.Size, Size.Empty);
+  }
+
+  /// <summary>The size auto-sizing gives a control that has <paramref name="current"/>, offered
+  /// <paramref name="proposed"/>: the preferred size exactly under
+  /// <see cref="AutoSizeMode.GrowAndShrink"/>; under <see cref="AutoSizeMode.GrowOnly"/> the larger of
+  /// the two on each axis, and the current size untouched when nothing has to grow.</summary>
+  private Size AutoSizedSize(Size current, Size proposed) {
+    var preferred = this.GetPreferredSize(proposed);
+    if (this.GetAutoSizeMode() == AutoSizeMode.GrowAndShrink)
+      return preferred;
+
+    return current.Width < preferred.Width || current.Height < preferred.Height
+        ? new(Math.Max(current.Width, preferred.Width), Math.Max(current.Height, preferred.Height))
+        : current;
+  }
+
+  /// <summary>The size a layout container that places <paramref name="child"/> itself (a flow or a
+  /// table) gives it when the child is auto-sized and has <paramref name="current"/>, offered no limit.</summary>
+  private protected static Size AutoSizedSizeOf(Control child, Size current) => child.AutoSizedSize(current, Size.Empty);
+
+  /// <summary>Whether the container's pass auto-sizes <paramref name="child"/>.</summary>
+  internal static bool IsAutoSizedByParent(Control child) => (child._state & State.AutoSize) != 0 && !child.SizesItself;
+
+  /// <summary>
+  /// How much larger the control is than its <see cref="DisplayRectangle"/> — the padding, plus any
+  /// frame or caption a container draws around its content — whatever the control's current size:
+  /// what a container's preferred size adds to its children's extent (the Windows Forms
+  /// <c>SizeFromClientSize(Size.Empty) + Padding.Size</c>).
+  /// </summary>
+  private protected virtual Size ChromeSize => new(this.Padding.Horizontal, this.Padding.Vertical);
+
+  /// <summary>
+  /// The preferred size of a container laid out by the anchor/dock engine — the Windows Forms
+  /// <c>DefaultLayout</c> measure: docked children add their height (Top, Bottom) or width (Left,
+  /// Right), an auto-sized Fill child its preferred size; an anchored child needs its far edge plus its
+  /// <see cref="Margin"/> on each axis it is not stretched along (a child anchored Right or Bottom keeps
+  /// its distance to that edge). Measured from the <see cref="DisplayRectangle"/>, then the chrome
+  /// around it — padding, border, caption — is added back.
+  /// </summary>
+  private protected Size MeasureChildren() {
+    var display = this.DisplayRectangle;
+    var chrome = this.ChromeSize;
+    if (_controls is not { Count: > 0 } children)
+      return chrome;
+
+    var docked = Size.Empty;
+    var anchored = Size.Empty;
+    for (var i = children.Count - 1; i >= 0; --i) {
+      var child = children[i];
+      if (!child.IsVisibleLocal || child.IsLayoutExempt)
+        continue;
+
+      var bounds = child.Bounds;
+      var autoSized = IsAutoSizedByParent(child);
+      switch (child.Dock) {
+        case DockStyle.Top:
+        case DockStyle.Bottom:
+          docked.Height += autoSized ? child.GetPreferredSize(Size.Empty).Height : bounds.Height;
+          continue;
+        case DockStyle.Left:
+        case DockStyle.Right:
+          docked.Width += autoSized ? child.GetPreferredSize(Size.Empty).Width : bounds.Width;
+          continue;
+        case DockStyle.Fill:
+          if (autoSized)
+            docked += child.GetPreferredSize(Size.Empty);
+          continue;
+        case DockStyle.None:
+        default:
+          break;
+      }
+
+      var anchor = child.Anchor;
+      var margin = child.Margin;
+      if ((anchor & AnchorStyles.Right) != 0)
+        anchored.Width = Math.Max(anchored.Width, display.Width);
+      else if ((anchor & AnchorStyles.Left) != 0)
+        anchored.Width = Math.Max(anchored.Width, bounds.Right + margin.Right - display.X);
+
+      if ((anchor & AnchorStyles.Bottom) != 0)
+        anchored.Height = Math.Max(anchored.Height, display.Height);
+      else
+        anchored.Height = Math.Max(anchored.Height, bounds.Bottom + margin.Bottom - display.Y);
+    }
+
+    return new(Math.Max(docked.Width, anchored.Width) + chrome.Width, Math.Max(docked.Height, anchored.Height) + chrome.Height);
+  }
 
   /// <summary>
   /// Whether the control's height follows the width it is given — an auto-sized label that word-wraps.
@@ -2448,9 +2669,15 @@ public abstract partial class Control {
   internal virtual bool HeightFollowsWidth => false;
 
   /// <summary>The height <paramref name="child"/> takes at <paramref name="width"/>: its preferred
-  /// height when it follows the width, else <paramref name="height"/>, the one it has.</summary>
+  /// height when it follows the width or is auto-sized by this pass, else <paramref name="height"/>,
+  /// the one it has.</summary>
   private static int HeightAt(Control child, int width, int height)
-      => child.HeightFollowsWidth ? child.GetPreferredSize(new(Math.Max(1, width), 0)).Height : height;
+      => child.HeightFollowsWidth || IsAutoSizedByParent(child) ? child.GetPreferredSize(new(Math.Max(1, width), 0)).Height : height;
+
+  /// <summary>The width a Left or Right docked <paramref name="child"/> takes: its preferred width at
+  /// <paramref name="height"/> when this pass auto-sizes it, else <paramref name="width"/>.</summary>
+  private static int WidthAt(Control child, int height, int width)
+      => IsAutoSizedByParent(child) ? child.GetPreferredSize(new(0, Math.Max(1, height))).Width : width;
 
   /// <summary>
   /// The layout pass. The base is the Windows Forms default engine: docked children claim edges
@@ -2502,11 +2729,13 @@ public abstract partial class Control {
           remaining.Height = Math.Max(0, remaining.Height - size.Height);
           break;
         case DockStyle.Left:
+          size.Width = WidthAt(child, remaining.Height, size.Width);
           child.Bounds = new(remaining.X, remaining.Y, size.Width, remaining.Height);
           remaining.X += size.Width;
           remaining.Width = Math.Max(0, remaining.Width - size.Width);
           break;
         case DockStyle.Right:
+          size.Width = WidthAt(child, remaining.Height, size.Width);
           child.Bounds = new(remaining.Right - size.Width, remaining.Y, size.Width, remaining.Height);
           remaining.Width = Math.Max(0, remaining.Width - size.Width);
           break;
@@ -2532,9 +2761,15 @@ public abstract partial class Control {
     var deltaRight = display.Right - previous.Right;
     var deltaTop = display.Y - previous.Y;
     var deltaBottom = display.Bottom - previous.Bottom;
-    if (previous == default || (deltaLeft == 0 && deltaRight == 0 && deltaTop == 0 && deltaBottom == 0))
-      return;
+    if (previous != default && (deltaLeft != 0 || deltaRight != 0 || deltaTop != 0 || deltaBottom != 0))
+      this.LayoutAnchoredChildren(children, deltaLeft, deltaTop, deltaRight, deltaBottom);
 
+    LayoutAutoSizedChildren(children);
+  }
+
+  /// <summary>Moves and stretches every undocked child by how each display-rectangle edge moved.</summary>
+  private void LayoutAnchoredChildren(ControlCollection children, int deltaLeft, int deltaTop, int deltaRight, int deltaBottom) {
+    var count = children.Count;
     for (var i = 0; i < count; ++i) {
       var child = children[i];
       if (child.Dock != DockStyle.None || child.IsLayoutExempt)
@@ -2596,6 +2831,34 @@ public abstract partial class Control {
 
   /// <summary>Routes <see cref="ControlCollection.Add"/> to the <see cref="OnChildAdding"/> hook.</summary>
   internal void NotifyChildAdding(Control child) => this.OnChildAdding(child);
+
+  /// <summary>
+  /// Gives every undocked auto-sized child its preferred size — the Windows Forms
+  /// <c>LayoutAutoSizedControls</c>. An axis the child is stretched along (anchored to both edges)
+  /// proposes its current extent, the other proposes no limit. The child grows towards the edges it
+  /// is not anchored to: one anchored Right but not Left grows leftwards, one anchored Bottom but not
+  /// Top upwards. Runs last, after docking and anchoring, so the size it sets is final for the pass.
+  /// </summary>
+  private static void LayoutAutoSizedChildren(ControlCollection children) {
+    for (var i = children.Count - 1; i >= 0; --i) {
+      var child = children[i];
+      if (child.Dock != DockStyle.None || !IsAutoSizedByParent(child) || child.IsLayoutExempt || !child.IsVisibleLocal)
+        continue;
+
+      var bounds = child.Bounds;
+      var anchor = child.Anchor;
+      var proposed = new Size(
+          (anchor & (AnchorStyles.Left | AnchorStyles.Right)) == (AnchorStyles.Left | AnchorStyles.Right) ? bounds.Width : 0,
+          (anchor & (AnchorStyles.Top | AnchorStyles.Bottom)) == (AnchorStyles.Top | AnchorStyles.Bottom) ? bounds.Height : 0);
+      var size = child.AutoSizedSize(bounds.Size, proposed);
+      if (size == bounds.Size)
+        continue;
+
+      var x = (anchor & (AnchorStyles.Left | AnchorStyles.Right)) == AnchorStyles.Right ? bounds.Right - size.Width : bounds.X;
+      var y = (anchor & (AnchorStyles.Top | AnchorStyles.Bottom)) == AnchorStyles.Bottom ? bounds.Bottom - size.Height : bounds.Y;
+      child.Bounds = new(x, y, size.Width, size.Height);
+    }
+  }
 
   /// <summary>Routes <see cref="ControlCollection.Add"/> to the <see cref="OnChildAdded"/> hook.</summary>
   internal void NotifyChildAdded(Control child) => this.OnChildAdded(child);
@@ -2781,6 +3044,9 @@ public abstract partial class Control {
     }
 
     this.OnHandleCreated(EventArgs.Empty);
+
+    // Only now can an auto-sized control measure its content: the backend that measures it exists.
+    this.RequestAutoSize(nameof(this.Peer));
     return peer;
   }
 

@@ -25,6 +25,7 @@ form.Controls.Add(panel);
 
 | Property | Type | Default | Description |
 |---|---|---|---|
+| `AutoSize` / `AutoSizeMode` | `bool` / `AutoSizeMode` | `false` / `GrowOnly` | As on [`Panel`](panel.md), measured by the flow: given no width (a free-standing panel) every child stays on one line, as in Windows Forms; docked Top/Bottom/Fill or anchored Left and Right, the flow wraps at the width it gets and the height follows. Auto-sized children flow at the size they fit their content to |
 | `FlowDirection` | `FlowDirection` | `LeftToRight` | The edge children flow from and the axis they advance along; changing it re-flows. |
 | `WrapContents` | `bool` | `true` | Whether the flow wraps at the client edge; off keeps a single row or column. |
 

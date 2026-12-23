@@ -274,6 +274,34 @@ public partial class Form : Control {
     this.OnMaximumSizeChanged(EventArgs.Empty);
   }
 
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>The form fits its children plus its padding; <see cref="Control.MinimumSize"/> and <see cref="Control.MaximumSize"/> still bound it.</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>
+  /// How the auto-sized form follows its content: <see cref="AutoSizeMode.GrowOnly"/> (the default,
+  /// as in Windows Forms) grows to fit and never shrinks, <see cref="AutoSizeMode.GrowAndShrink"/> fits
+  /// exactly. Has no effect while <see cref="AutoSize"/> is off.
+  /// </summary>
+  public AutoSizeMode AutoSizeMode {
+    get => this.GetAutoSizeMode();
+    set => this.SetAutoSizeModeAndRelayout(value);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The children's extent plus the padding, as the anchor/dock engine lays them out.</remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize) => this.MeasureChildren();
+
   /// <summary>
   /// The form that owns this one, or <see langword="null"/>. An owned form stays above its owner and is
   /// minimized with it — a floating tool window, a find dialog. Ownership may change while the form is

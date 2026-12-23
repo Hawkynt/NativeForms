@@ -49,20 +49,48 @@ public class FlowLayoutPanel : Panel {
   private protected override void OnChildAdded(Control child) => this.PerformLayout();
 
   private protected override void OnLayout() {
+    var display = this.DisplayRectangle;
+    var horizontal = this.FlowDirection is FlowDirection.LeftToRight or FlowDirection.RightToLeft;
+    this.Flow(display, horizontal ? display.Width : display.Height, arrange: true);
+    this.RefreshAutoScroll();
+    this.Invalidate();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The flowed extent plus the padding, the Windows Forms flow measure: while <see cref="WrapContents"/>
+  /// is on, the proposed width (height for a top-down or bottom-up flow) is where a line wraps, so an
+  /// auto-sized panel that is given no width keeps every child on one line, and one docked or anchored
+  /// to both sides wraps at the width it gets.
+  /// </remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize) {
+    var display = this.DisplayRectangle;
+    var chrome = this.ChromeSize;
+    var horizontal = this.FlowDirection is FlowDirection.LeftToRight or FlowDirection.RightToLeft;
+    var proposed = horizontal ? proposedSize.Width - chrome.Width : proposedSize.Height - chrome.Height;
+    var lineExtent = this.WrapContents && (horizontal ? proposedSize.Width : proposedSize.Height) > 0 ? Math.Max(1, proposed) : int.MaxValue;
+    return this.Flow(display, lineExtent, arrange: false) + chrome;
+  }
+
+  /// <summary>
+  /// Flows the children inside <paramref name="display"/>, wrapping at <paramref name="lineExtent"/>
+  /// along the flow, and answers the extent they cover (margins included). Arranging moves them; a
+  /// measure only adds up. An auto-sized child flows at the size it fits its content to.
+  /// </summary>
+  private Size Flow(Rectangle display, int lineExtent, bool arrange) {
     var direction = this.FlowDirection;
     var horizontal = direction is FlowDirection.LeftToRight or FlowDirection.RightToLeft;
-    var display = this.DisplayRectangle;
-    var lineExtent = horizontal ? display.Width : display.Height;
     var main = 0;
     var cross = 0;
     var lineSize = 0;
+    var mainExtent = 0;
     for (var i = 0; i < this.Controls.Count; ++i) {
       var child = this.Controls[i];
       if (child.IsLayoutExempt)
         continue;
 
       var margin = child.Margin;
-      var size = child.Size;
+      var size = IsAutoSizedByParent(child) ? AutoSizedSizeOf(child, child.Size) : child.Size;
       var mainConsumed = horizontal ? margin.Horizontal + size.Width : margin.Vertical + size.Height;
       var crossConsumed = horizontal ? margin.Vertical + size.Height : margin.Horizontal + size.Width;
       if (this.WrapContents && main > 0 && main + mainConsumed > lineExtent) {
@@ -71,19 +99,23 @@ public class FlowLayoutPanel : Panel {
         lineSize = 0;
       }
 
-      var location = direction switch {
-        FlowDirection.LeftToRight => new Point(display.X + main + margin.Left, display.Y + cross + margin.Top),
-        FlowDirection.RightToLeft => new Point(display.Right - main - margin.Right - size.Width, display.Y + cross + margin.Top),
-        FlowDirection.TopDown => new Point(display.X + cross + margin.Left, display.Y + main + margin.Top),
-        _ => new Point(display.X + cross + margin.Left, display.Bottom - main - margin.Bottom - size.Height),
-      };
-      child.Bounds = new(location, size);
+      if (arrange) {
+        var location = direction switch {
+          FlowDirection.LeftToRight => new Point(display.X + main + margin.Left, display.Y + cross + margin.Top),
+          FlowDirection.RightToLeft => new Point(display.Right - main - margin.Right - size.Width, display.Y + cross + margin.Top),
+          FlowDirection.TopDown => new Point(display.X + cross + margin.Left, display.Y + main + margin.Top),
+          _ => new Point(display.X + cross + margin.Left, display.Bottom - main - margin.Bottom - size.Height),
+        };
+        child.Bounds = new(location, size);
+      }
+
       main += mainConsumed;
+      mainExtent = Math.Max(mainExtent, main);
       lineSize = Math.Max(lineSize, crossConsumed);
     }
 
-    this.RefreshAutoScroll();
-    this.Invalidate();
+    var crossExtent = cross + lineSize;
+    return horizontal ? new(mainExtent, crossExtent) : new(crossExtent, mainExtent);
   }
 
   /// <summary>The flow places every child itself, so each one counts towards the scrolled extent with its margin.</summary>

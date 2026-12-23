@@ -96,16 +96,23 @@ public class IconLabel : OwnerDrawnControl {
   /// Measured through the backend on realization and on every content change; before realization
   /// the wish is simply buffered. Defaults to <see langword="false"/>, matching Windows Forms.
   /// </summary>
-  public bool AutoSize {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.ApplyAutoSize();
-    }
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
   }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>The label measures and resizes itself on every content change.</summary>
+  internal override bool SizesItself => true;
+
+  /// <inheritdoc/>
+  private protected override void OnAutoSizeSwitched() => this.ApplyAutoSize();
 
   /// <summary>Static text never takes keyboard focus (and so never joins the tab order).</summary>
   protected override bool Focusable => false;

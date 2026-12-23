@@ -523,6 +523,16 @@ strategy (may differ per platform; note exceptions inline).
       minimum wins), so a layout pass offering 50 × 20 to a control with a (100, 30) floor gives it
       100 × 30; assigning either limit re-clamps the current size; `Scale` scales both before the
       bounds; lazy `AppearanceState`, no `Control` bytes; `Form`'s resize limit moved onto it
+- [x] `Control.AutoSize`/`AutoSizeChanged`, `AutoSizeMode` (`GrowOnly`/`GrowAndShrink`, protected
+      `GetAutoSizeMode`/`SetAutoSizeMode`) and `PreferredSize` (#438), the Windows Forms `DefaultLayout`
+      rules: `GetPreferredSize` fits the proposal and the answer into `MinimumSize`/`MaximumSize`; the
+      container's pass gives an undocked auto-sized child its preferred size last (growing away from its
+      anchored edges), a Top/Bottom docked one its preferred height, a Left/Right one its width; a
+      container prefers its children's extent plus padding/frame/caption (`Panel`, `GroupBox`, `Form`,
+      `UserControl`; `FlowLayoutPanel` by its flow, one line when given no width; `TableLayoutPanel` by
+      its tracks); an auto-sized container's own pass asks its container for the refit, so a child
+      moving right by 50 widens a `GrowAndShrink` panel by 50 in the same call and the passes stay
+      bounded. Two flag bits in the existing state word, no new `Control` field (`AllocationBudgetTests`)
 - [~] Layout engine: anchoring (per-edge deltas against the container's display rectangle),
       docking (Controls-order edge claiming + Fill remainder, hidden docks release their space
       until shown again, #356), `Suspend`/`ResumeLayout`,

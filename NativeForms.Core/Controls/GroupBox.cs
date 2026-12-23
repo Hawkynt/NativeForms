@@ -19,6 +19,34 @@ public class GroupBox : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Grouping;
 
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>The group box fits its children plus its frame, caption and padding.</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>
+  /// How the auto-sized group box follows its content: <see cref="AutoSizeMode.GrowOnly"/> (the default,
+  /// as in Windows Forms) grows to fit and never shrinks, <see cref="AutoSizeMode.GrowAndShrink"/> fits
+  /// exactly. Has no effect while <see cref="AutoSize"/> is off.
+  /// </summary>
+  public AutoSizeMode AutoSizeMode {
+    get => this.GetAutoSizeMode();
+    set => this.SetAutoSizeModeAndRelayout(value);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The children's extent plus the frame, the caption strip and the padding.</remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize) => this.MeasureChildren();
+
   private const int _CaptionInset = 8;
   private const int _CaptionPadding = 4;
 
@@ -136,15 +164,8 @@ public class GroupBox : OwnerDrawnControl {
   /// </summary>
   public override Rectangle DisplayRectangle {
     get {
-      var captionHeight = 0;
-      if (this.Text.Length > 0 && this.Backend is { } backend)
-        captionHeight = backend.MeasureText(this.Text, this.Font).Height;
-
-      if (this.Image is { } image)
-        captionHeight = Math.Max(captionHeight, image.Height);
-
       var padding = this.Padding;
-      var top = Math.Max(1, captionHeight) + padding.Top;
+      var top = this.CaptionBandHeight + padding.Top;
       return new(
           1 + padding.Left,
           top,
@@ -152,6 +173,25 @@ public class GroupBox : OwnerDrawnControl {
           Math.Max(0, this.Height - top - 1 - padding.Bottom));
     }
   }
+
+  /// <summary>The height of the top frame band: the caption (text or image, whichever is taller), or
+  /// the one-pixel frame line without one.</summary>
+  private int CaptionBandHeight {
+    get {
+      var captionHeight = 0;
+      if (this.Text.Length > 0 && this.Backend is { } backend)
+        captionHeight = backend.MeasureText(this.Text, this.Font).Height;
+
+      if (this.Image is { } image)
+        captionHeight = Math.Max(captionHeight, image.Height);
+
+      return Math.Max(1, captionHeight);
+    }
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The frame lines on three sides and the caption band on top, plus the padding.</remarks>
+  private protected override Size ChromeSize => new(2 + this.Padding.Horizontal, this.CaptionBandHeight + 1 + this.Padding.Vertical);
 
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {

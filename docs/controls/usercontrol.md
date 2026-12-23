@@ -32,6 +32,7 @@ Everything of [`Panel`](panel.md) — including the scroll members (`AutoScroll`
 
 | Name | Type | Description |
 |---|---|---|
+| `AutoSize` / `AutoSizeMode` | `bool` / `AutoSizeMode` | Inherited from `Panel`: the user control fits its children plus its padding when it is placed on a form |
 | `ClientSize` | `Size` | The size of the area its controls are laid out in, which a `.Designer.cs` sets as for a form. The same as `Size`, as for a `Form`. |
 | `AutoValidate` | `AutoValidate` | Whether focus changes between its own controls validate them, as [`Form.AutoValidate`](form.md); `Inherit`, the initial value, reads back as the enclosing form's or user control's. See [control.md](control.md#validation). |
 | `AutoValidateChanged` | event | Raised after `AutoValidate` was assigned a different value. |

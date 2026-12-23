@@ -20,6 +20,8 @@ form.Controls.Add(group);
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `AutoSizeMode` | `AutoSizeMode` | `GrowOnly` | `GrowOnly` grows to fit and never shrinks; `GrowAndShrink` fits exactly |
+| `AutoSize` | `bool` | `false` | Fits the group box to its children plus its frame lines, its caption band and its `Padding`, the same rules as [`Panel.AutoSize`](panel.md). `AutoSizeChanged` reports a change |
 | `FlatStyle` | `FlatStyle` | `Standard` | `Standard` and `System` take the platform's frame where the backend offers one (see below); `Flat` and `Popup` always paint the toolkit's single-line frame in the theme's colours. Changing it on a live control swaps the peer, keeping the children. |
 | `Image` | `IImage?` | `null` | An optional icon rendered with the caption in the frame gap; `TextImageRelation` places it before or after the text. Changing it invalidates the control. |
 | `TextImageRelation` | `TextImageRelation` | `ImageBeforeText` | Where the `Image` sits relative to the caption; `TextBeforeImage` puts the icon after the text. The header is one horizontal strip, so the before/after values are the meaningful ones. |

@@ -196,7 +196,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>The natural popup size for a dial painted with the given theme: a square dial framed by
   /// a header (the readout and AM/PM toggle) and a footer (the OK affordance).</summary>
-  public static Size PreferredSize(ITheme theme) {
+  public static new Size PreferredSize(ITheme theme) {
     var band = theme.RowHeight + 8;
     var dial = 8 * theme.RowHeight;
     return new(dial + (2 * _Margin), band + dial + band);
