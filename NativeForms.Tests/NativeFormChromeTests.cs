@@ -77,8 +77,8 @@ public sealed partial class NativeFormChromeTests {
     window.SetShowInTaskbar(true);
 
     Assert.Multiple(() => {
-      Assert.That(hidden, Is.Not.Zero, "the taskbar lists unowned windows only");
-      Assert.That(GetWindowLongPtrW(window.Handle, GWLP_HWNDPARENT), Is.Zero);
+      Assert.That(hidden, Is.Not.EqualTo(nint.Zero), "the taskbar lists unowned windows only");
+      Assert.That(GetWindowLongPtrW(window.Handle, GWLP_HWNDPARENT), Is.EqualTo(nint.Zero));
     });
   }
 
