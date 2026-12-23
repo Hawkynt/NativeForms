@@ -167,6 +167,15 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void LinkLabel_with_several_links_a_mnemonic_and_an_ellipsis_repaints_without_allocating() {
+    var link = new LinkLabel { Text = "&Go home or away and somewhere else", Bounds = new(0, 0, 150, 20), AutoEllipsis = true, LinkBehavior = LinkBehavior.HoverUnderline };
+    link.Links.Add(4, 4);
+    link.Links.Add(12, 4).Visited = true;
+
+    Assert.That(MeasureSteadyStatePaint(link), Is.Zero);
+  }
+
+  [Test]
   public void IconLabel_steady_state_repaint_allocates_nothing() {
     var label = new IconLabel {
       Text = "Documents",

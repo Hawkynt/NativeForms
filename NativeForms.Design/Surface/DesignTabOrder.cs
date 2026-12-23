@@ -20,7 +20,7 @@ public static class DesignTabOrder {
     if (name == DesignDocument.RootName || scene.Find(name) is not { } control)
       return false;
 
-    return control is Label or LinkLabel || control.TabStop || scene.ChildrenOf(name).Any(c => TakesPart(scene, c));
+    return control is Label || control.TabStop || scene.ChildrenOf(name).Any(c => TakesPart(scene, c));
   }
 
   /// <summary>Whether a container lays its children out right to left: its own <c>RightToLeft</c>, inherited from its parents.</summary>

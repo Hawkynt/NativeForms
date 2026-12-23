@@ -113,6 +113,7 @@ public class Label : OwnerDrawnControl {
 
       field = value;
       _labelPeer?.SetAutoEllipsis(value);
+      this.UpdateNativeness();
       this.UpdateEllipsisTip();
       this.Invalidate();
     }
@@ -388,6 +389,7 @@ public class Label : OwnerDrawnControl {
 
       field = value;
       _labelPeer?.SetBorderStyle(value);
+      this.UpdateNativeness();
       this.Invalidate();
     }
   } = BorderStyle.None;
@@ -407,6 +409,7 @@ public class Label : OwnerDrawnControl {
 
       field = value;
       _labelPeer?.SetUseMnemonic(value);
+      this.UpdateNativeness();
       this.ApplyAutoSize();
       this.UpdateWrapping();
       this.UpdateEllipsisTip();
@@ -531,14 +534,15 @@ public class Label : OwnerDrawnControl {
   internal char Mnemonic => this.UseMnemonic ? Mnemonics.CharOf(this.Text) : '\0';
 
   /// <inheritdoc/>
-  private protected override IControlPeer CreatePeer(IPlatformBackend backend) {
-    if (this.WouldBeNative) {
-      var peer = backend.CreateLabel();
-      _labelPeer = peer;
-      return peer;
-    }
+  private protected override IControlPeer CreatePeer(IPlatformBackend backend)
+      => this.WouldBeNative && this.CreateNativePeer(backend) is { } peer ? peer : base.CreatePeer(backend);
 
-    return base.CreatePeer(backend);
+  /// <summary>Builds the platform widget <see cref="WouldBeNative"/> asked for, or returns
+  /// <see langword="null"/> when the backend offers none and the label is painted instead.</summary>
+  private protected virtual IControlPeer? CreateNativePeer(IPlatformBackend backend) {
+    var peer = backend.CreateLabel();
+    _labelPeer = peer;
+    return peer;
   }
 
   /// <inheritdoc/>

@@ -749,8 +749,15 @@ strategy (may differ per platform; note exceptions inline).
         `PANGO_ELLIPSIZE_END`, Cocoa tail truncation); the painted half cuts the last line that fits,
         memoized so a repaint allocates nothing. While the caption is cut a lazily created tip shows
         the whole text. A list image is painted like an own `Image`, which wins over the list
-- [~] `LinkLabel` (native `SysLink`/`GtkLinkButton`, or owner-drawn — §12) — whole-text link: accent color + underline, hover + `Visited` states,
-      click/Space → `LinkClicked`; per-character `LinkArea` ranges pending
+- [x] `LinkLabel` (native `SysLink`/`GtkLinkButton` for the plain single link, or owner-drawn — §12)
+  - [x] A `Label` with link ranges (#443): the `Links` collection (`LinkLabel.Link` with `LinkData`,
+        `Name`, `Enabled`, `Visited`; ordered, overlap rejected), `LinkArea`, `LinkBehavior`,
+        `LinkColor`/`ActiveLinkColor`/`VisitedLinkColor`/`DisabledLinkColor` (empty = theme),
+        `LinkVisited`, and `LinkClicked` with `LinkLabelLinkClickedEventArgs` (link + button)
+  - [x] Tab/Shift+Tab and the arrows move between links before leaving the label; Enter/Space activate
+  - [x] Every `Label` member: `TextAlign`, `AutoSize`, `AutoEllipsis`, `BorderStyle`, images, `UseMnemonic`
+        (ranges count the raw text, as in Windows Forms); the run layout is cached, so a repaint
+        allocates nothing
 - [~] `TextBox` (native: Win32 EDIT / GTK GtkEntry + GtkTextView-in-ScrolledWindow)
   - [x] Public `BorderStyle` (`None` = frameless editor for application composites, live via
         `SetHasFrame`; packed into an existing flags byte, so no footprint) — the internal
@@ -2284,7 +2291,7 @@ really stayed on the painter.
 | [x] `GroupBox`                  | `BUTTON` (`BS_GROUPBOX`), hosted     | `GtkFrame`        | no caption image                                              |
 | [x] `ComboBox`                  | `COMBOBOX` (`CBS_DROPDOWNLIST`)      | `GtkComboBoxText` | `DropDownList` style, no per-item image, no placeholder, `DrawMode` Normal, `FlatStyle` Standard/System, no `DropDownHeight`/`DropDownWidth` |
 | [x] `ListBox`                   | `LISTBOX`                            | `GtkTreeView`     | single selection, no per-item image, default `ItemHeight`, `DrawMode` Normal, single column, no `HorizontalScrollbar`, `IntegralHeight`, `UseTabStops`, no `ScrollAlwaysVisible`, a border |
-| [x] `LinkLabel`                 | `SysLink`                            | `GtkLinkButton`   | always (one link spanning the text is all this control models)|
+| [x] `LinkLabel`                 | `SysLink`                            | `GtkLinkButton`   | one enabled whole-text link, default colours and underline, no image, border, padding, ellipsis or mnemonic |
 | [ ] `NumericUpDown`             | `EDIT` + `msctls_updown32`           | `GtkSpinButton`   | no custom formatting delegate                                 |
 | [ ] `ToolTip`                   | `tooltips_class32`                   | `GtkTooltip`      | text-only tips                                                |
 
