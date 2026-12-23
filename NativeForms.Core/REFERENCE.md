@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms`
 
-[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoCompleteSource`](#autocompletesource) · [`AutoCompleteStringCollection`](#autocompletestringcollection) · [`AutoScaleMode`](#autoscalemode) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnStyle`](#columnstyle) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlCollection`](#controlcollection) · [`ControlEventArgs`](#controleventargs) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawItemEventArgs`](#drawitemeventargs) · [`DrawItemState`](#drawitemstate) · [`DrawMode`](#drawmode) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableMembers`](#ibindablemembers) · [`IGraphLayout`](#igraphlayout) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LayoutEventArgs`](#layouteventargs) · [`LeftRightAlignment`](#leftrightalignment) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListView`](#listview) · [`ListViewGroup`](#listviewgroup) · [`ListViewItem`](#listviewitem) · [`ListViewView`](#listviewview) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MeasureItemEventArgs`](#measureitemeventargs) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxIcon`](#messageboxicon) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`ScrollBar`](#scrollbar) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`SearchBox`](#searchbox) · [`SegmentedControl`](#segmentedcontrol) · [`SelectionMode`](#selectionmode) · [`SelectionRange`](#selectionrange) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`TabAlignment`](#tabalignment) · [`TabAppearance`](#tabappearance) · [`TabControl`](#tabcontrol) · [`TabControlAction`](#tabcontrolaction) · [`TabControlCancelEventArgs`](#tabcontrolcanceleventargs) · [`TabControlEventArgs`](#tabcontroleventargs) · [`TabDrawMode`](#tabdrawmode) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TabSizeMode`](#tabsizemode) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolTip`](#tooltip) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
+[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoCompleteSource`](#autocompletesource) · [`AutoCompleteStringCollection`](#autocompletestringcollection) · [`AutoScaleMode`](#autoscalemode) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`Border3DStyle`](#border3dstyle) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnStyle`](#columnstyle) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlCollection`](#controlcollection) · [`ControlEventArgs`](#controleventargs) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawItemEventArgs`](#drawitemeventargs) · [`DrawItemState`](#drawitemstate) · [`DrawMode`](#drawmode) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableMembers`](#ibindablemembers) · [`IGraphLayout`](#igraphlayout) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LayoutEventArgs`](#layouteventargs) · [`LeftRightAlignment`](#leftrightalignment) · [`LinkBehavior`](#linkbehavior) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListView`](#listview) · [`ListViewGroup`](#listviewgroup) · [`ListViewItem`](#listviewitem) · [`ListViewView`](#listviewview) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MeasureItemEventArgs`](#measureitemeventargs) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxIcon`](#messageboxicon) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`ScrollBar`](#scrollbar) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`SearchBox`](#searchbox) · [`SegmentedControl`](#segmentedcontrol) · [`SelectionMode`](#selectionmode) · [`SelectionRange`](#selectionrange) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`TabAlignment`](#tabalignment) · [`TabAppearance`](#tabappearance) · [`TabControl`](#tabcontrol) · [`TabControlAction`](#tabcontrolaction) · [`TabControlCancelEventArgs`](#tabcontrolcanceleventargs) · [`TabControlEventArgs`](#tabcontroleventargs) · [`TabDrawMode`](#tabdrawmode) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TabSizeMode`](#tabsizemode) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDown`](#toolstripdropdown) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownCloseReason`](#toolstripdropdownclosereason) · [`ToolStripDropDownClosedEventArgs`](#toolstripdropdownclosedeventargs) · [`ToolStripDropDownClosingEventArgs`](#toolstripdropdownclosingeventargs) · [`ToolStripDropDownDirection`](#toolstripdropdowndirection) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripDropDownMenu`](#toolstripdropdownmenu) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemClickedEventArgs`](#toolstripitemclickedeventargs) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripLabel`](#toolstriplabel) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripStatusLabelBorderSides`](#toolstripstatuslabelbordersides) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolTip`](#tooltip) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
 
 #### `AccessibleEvent`
 
@@ -463,6 +463,23 @@ Inherits `Attribute`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `BindableAttribute` | `BindableAttribute()` |  |
+
+#### `Border3DStyle`
+
+How an edge is drawn: flat, or as one of the classic raised, sunken, etched and bumped bevels, built from the theme's border colour and its field background as the lit side.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Adjust` | `0` | As `Flat`: the edge sits on the outside of the item rather than inside. |
+| `Bump` | `1` | A raised outer and a sunken inner edge. |
+| `Etched` | `2` | A sunken outer and a raised inner edge. |
+| `Flat` | `3` | One line in the border colour. |
+| `Raised` | `4` | Raised: lit top and left, shaded bottom and right. |
+| `RaisedInner` | `5` | As `Raised`, drawn one line wide. |
+| `RaisedOuter` | `6` | As `Raised`, drawn one line wide. |
+| `Sunken` | `7` | Sunken: shaded top and left, lit bottom and right. |
+| `SunkenInner` | `8` | As `Sunken`, drawn one line wide. |
+| `SunkenOuter` | `9` | As `Sunken`, drawn one line wide. |
 
 #### `BorderStyle`
 
@@ -1423,20 +1440,12 @@ Why a completion list was asked for.
 
 A context menu: the same item model and owner-drawn drop-down engine as a `MenuStrip` drop-down, opened at an arbitrary screen point instead of below a bar. Assign one to `ContextMenuStrip` and a right-click on an owner-drawn control opens it at the cursor; `Show` opens it programmatically. It is a component, not a control — it owns no peer until it opens and can serve any number of controls at once.
 
-Inherits `Component`. Implements `IDisposable`.
+Inherits `ToolStripDropDownMenu`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `ContextMenuStrip` | `ContextMenuStrip()` | Creates an empty context menu. |
-| `IsOpen` | `bool IsOpen { get; }` | Whether the menu is currently open. |
-| `Items` | `ToolStripItemCollection Items { get; }` | The menu items, sharing the `MenuStrip` item model. |
+| `ContextMenuStrip` | `ContextMenuStrip()` |  |
 | `ShowSearchBox` | `bool ShowSearchBox { get; set; }` | Whether the menu opens with a search field as its first row, narrowing the items below it as you type (PRD §14). Off by default, because it costs the menu its mnemonics: type-to-filter and mnemonic access are the same keystrokes, so one menu cannot offer both. |
-| `Close` | `void Close()` | Closes the menu, if open. |
-| `Dispose` | `protected override void Dispose(bool disposing)` | Closes the menu and drops the drop-down engine (and with it the native popups). |
-| `OnOpening` | `protected virtual void OnOpening(CancelEventArgs e)` | Raises `Opening`. |
-| `Show` | `void Show(Control control, Point clientLocation)` | Opens the menu at a position given in `control`'s client space. The control must be realized — only a live widget knows its screen position. |
-| `Closed` | `event EventHandler Closed` | Raised after the menu (and its whole cascade) has closed. |
-| `Opening` | `event EventHandler<CancelEventArgs> Opening` | Raised before the menu opens — on the right-click path through `ContextMenuStrip` and on explicit `Show` alike; set `Cancel` to keep it closed. |
 
 #### `Control`
 
@@ -4090,6 +4099,17 @@ Which edge one element lines up with another by, matching `System.Windows.Forms.
 | `Left` | `0` | The left edges line up. |
 | `Right` | `1` | The right edges line up. |
 
+#### `LinkBehavior`
+
+When a link caption is underlined.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `SystemDefault` | `0` | The platform's habit, which on every desktop is to underline links always. |
+| `AlwaysUnderline` | `1` | Always underlined. |
+| `HoverUnderline` | `2` | Underlined only while the pointer rests on it. |
+| `NeverUnderline` | `3` | Never underlined; the colour alone marks the link. |
+
 #### `LinkClickedEventArgs`
 
 Carries the text of an activated inline link — an auto-detected URL in a `RichTextBox`.
@@ -4448,16 +4468,20 @@ Inherits `OwnerDrawnControl`.
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `Items` | `ToolStripItemCollection Items { get; }` | The top-level items. Mutating the collection (or any item in it) repaints the bar. |
 | `OpenIndex` | `int OpenIndex { get; }` | The index of the top-level item whose drop-down is open, or -1. |
-| `CloseDropDown` | `void CloseDropDown()` | Closes the open drop-down cascade, if any. |
+| `CloseDropDown` | `void CloseDropDown()` | Closes the open drop-down cascade, if any, unless the drop-down keeps itself open. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Claims the keys an open menu (or a keyboard-hovered bar) consumes, keeping the form's dialog-key handling — Enter → AcceptButton, Escape → CancelButton, Tab navigation — out of a running menu interaction. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
+| `OnMenuActivate` | `protected virtual void OnMenuActivate(EventArgs e)` | Raises `MenuActivate`. |
+| `OnMenuDeactivate` | `protected virtual void OnMenuDeactivate(EventArgs e)` | Raises `MenuDeactivate`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OpenDropDown` | `void OpenDropDown(int index)` | Opens the drop-down of the item at `index` below the bar. |
+| `MenuActivate` | `event EventHandler MenuActivate` | Raised when the bar enters menu mode: the first of its drop-downs opens. |
+| `MenuDeactivate` | `event EventHandler MenuDeactivate` | Raised when the bar leaves menu mode: its open drop-down closed and none replaced it. |
 
 #### `MessageBox`
 
@@ -5868,6 +5892,10 @@ Inherits `OwnerDrawnControl`.
 | `Items` | `ToolStripItemCollection Items { get; }` | The panels. Mutating the collection (or any item in it) repaints the bar. |
 | `SizingGrip` | `bool SizingGrip { get; set; }` | Whether the resize grip is painted in the bottom-right corner. |
 | `GetItemWidth` | `int GetItemWidth(int index)` | The pixel width panel `index` currently occupies — fixed panels their measured width, springs their equal share of the leftover. |
+| `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
+| `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
+| `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
+| `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 
 #### `Strings`
@@ -6437,8 +6465,10 @@ Inherits `ToolStripItem`.
 | `ToolStripButton` | `ToolStripButton()` | Creates an empty toolbar button. |
 | `ToolStripButton` | `ToolStripButton(string text)` | Creates a toolbar button with the given caption. |
 | `CheckOnClick` | `bool CheckOnClick { get; set; }` | Whether clicking toggles `Checked` automatically. |
-| `Checked` | `bool Checked { get; set; }` | Whether the button is latched down (toggle state). |
+| `CheckState` | `CheckState CheckState { get; set; }` | The three-valued toggle state. A toolbar button has no mixed glyph of its own, so `Indeterminate` latches it down like `Checked`, as in Windows Forms; the value is kept so the application reads back what it set. |
+| `Checked` | `bool Checked { get; set; }` | Whether the button is latched down (toggle state): `CheckState` is anything but `Unchecked`. Setting it picks `Checked` or `Unchecked`. |
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Raises `Click`. Subclasses toggle their check state before delegating here. |
+| `CheckStateChanged` | `event EventHandler CheckStateChanged` | Raised after `CheckState` changes, including between the two latched states, which leave `Checked` alone. |
 | `CheckedChanged` | `event EventHandler CheckedChanged` | Raised after `Checked` changes. |
 
 #### `ToolStripComboBox`
@@ -6485,6 +6515,37 @@ Inherits `ToolStripItem`.
 | `LostFocus` | `event EventHandler LostFocus` | Raised when the hosted control loses the keyboard focus. |
 | `TextChanged` | `event EventHandler TextChanged` | Raised when the hosted control's text changes — every keystroke in a text box, every new selection or edit in a combo box. |
 
+#### `ToolStripDropDown`
+
+A floating list of strip items: the drop-down of a `ToolStripDropDownItem` (its `DropDown`) and the base of `ContextMenuStrip`. It is a component, not a control: it owns no peer until it opens, and every menu-shaped surface shows it through the shared owner-drawn menu engine, which raises `Opening`, `Opened`, `Closing`, `Closed` and `ItemClicked` on it.
+
+Inherits `Component`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ToolStripDropDown` | `ToolStripDropDown()` | Creates an empty drop-down. |
+| `AutoClose` | `bool AutoClose { get; set; }` | Whether the drop-down closes by itself: on a click outside it, on a click on one of its items, on Escape. Off, only `Close` (or the surface that opened it going away) closes it, and it takes no pointer grab, so the window underneath keeps working while it is up. Defaults to `true`. |
+| `DefaultDropDownDirection` | `ToolStripDropDownDirection DefaultDropDownDirection { get; set; }` | Where the drop-downs of this drop-down's items open: `Right` of their row by default, `Left` for the left side, and the `Above…` directions align a submenu's bottom with its row. |
+| `DropShadowEnabled` | `bool DropShadowEnabled { get; set; }` | Whether the platform draws a shadow under the drop-down, where it can (Win32, Cocoa); a GTK popup is drawn as the compositor and theme decide. Defaults to `true`. |
+| `IsOpen` | `bool IsOpen { get; }` | Whether the drop-down is open. |
+| `Items` | `ToolStripItemCollection Items { get; }` | The items the drop-down lists. |
+| `OwnerItem` | `ToolStripItem OwnerItem { get; }` | The item whose drop-down this is, or `null` for a free-standing one such as a context menu. |
+| `Close` | `void Close()` | Closes the drop-down, and any submenu open below it, unless a `Closing` handler keeps it open. |
+| `Close` | `void Close(ToolStripDropDownCloseReason reason)` | Closes the drop-down for `reason`, unless a `Closing` handler keeps it open. |
+| `Dispose` | `protected override void Dispose(bool disposing)` | Closes the drop-down and drops its own engine (and with it the native popups). |
+| `OnClosed` | `protected virtual void OnClosed(ToolStripDropDownClosedEventArgs e)` | Raises `Closed`. |
+| `OnClosing` | `protected virtual void OnClosing(ToolStripDropDownClosingEventArgs e)` | Raises `Closing`. |
+| `OnItemClicked` | `protected virtual void OnItemClicked(ToolStripItemClickedEventArgs e)` | Raises `ItemClicked`. |
+| `OnOpened` | `protected virtual void OnOpened(EventArgs e)` | Raises `Opened`. |
+| `OnOpening` | `protected virtual void OnOpening(CancelEventArgs e)` | Raises `Opening`. |
+| `Show` | `void Show(Control control, Point clientLocation)` | Opens the drop-down at a position given in `control`'s client space. The control must be realized — only a live widget knows its screen position. |
+| `Show` | `void Show(Control control, Point clientLocation, ToolStripDropDownDirection direction)` | Opens the drop-down at a point in `control`'s client space, extending in `direction` from it — `AboveLeft` puts its bottom-right corner on the point. |
+| `Closed` | `event EventHandler<ToolStripDropDownClosedEventArgs> Closed` | Raised after the drop-down closed, with the reason. |
+| `Closing` | `event EventHandler<ToolStripDropDownClosingEventArgs> Closing` | Raised before the drop-down closes, with the reason; set `Cancel` to keep it open. |
+| `ItemClicked` | `event EventHandler<ToolStripItemClickedEventArgs> ItemClicked` | Raised when one of the drop-down's items is clicked, before the item's own `Click` and before the drop-down closes. |
+| `Opened` | `event EventHandler Opened` | Raised after the drop-down is shown. |
+| `Opening` | `event EventHandler<CancelEventArgs> Opening` | Raised before the drop-down opens, and before it is measured: fill `Items` here to populate it lazily, or set `Cancel` to keep it closed. A drop-down that is still empty afterwards does not open. |
+
 #### `ToolStripDropDownButton`
 
 A toolbar button whose whole surface opens a drop-down of its `DropDownItems` through the shared menu engine; the trailing arrow zone just makes the affordance visible.
@@ -6495,6 +6556,55 @@ Inherits `ToolStripDropDownItem`.
 | --- | --- | --- |
 | `ToolStripDropDownButton` | `ToolStripDropDownButton()` | Creates an empty drop-down button. |
 | `ToolStripDropDownButton` | `ToolStripDropDownButton(string text)` | Creates a drop-down button with the given caption. |
+| `ShowDropDownArrow` | `bool ShowDropDownArrow { get; set; }` | Whether the trailing arrow is drawn. Off, the button is as wide as its icon and caption and looks like a plain button — the whole surface still opens the drop-down. Defaults to `true`. |
+
+#### `ToolStripDropDownCloseReason`
+
+Why a `ToolStripDropDown` closes, as its `Closing` and `Closed` events report it.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `AppFocusChange` | `0` | The application lost the focus, or the surface that opened the drop-down went away or opened another one. |
+| `AppClicked` | `1` | A click outside the drop-down. |
+| `ItemClicked` | `2` | An item in the drop-down was clicked. |
+| `Keyboard` | `3` | The keyboard: Escape, or Left out of a submenu. |
+| `CloseCalled` | `4` | `Close` was called. |
+
+#### `ToolStripDropDownClosedEventArgs`
+
+The arguments of `Closed`: why the drop-down closed.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ToolStripDropDownClosedEventArgs` | `ToolStripDropDownClosedEventArgs(ToolStripDropDownCloseReason reason)` | The arguments of `Closed`: why the drop-down closed. |
+| `CloseReason` | `ToolStripDropDownCloseReason CloseReason { get; }` | Why the drop-down closed. |
+
+#### `ToolStripDropDownClosingEventArgs`
+
+The arguments of `Closing`: why the drop-down is about to close, and a way to keep it open.
+
+Inherits `CancelEventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ToolStripDropDownClosingEventArgs` | `ToolStripDropDownClosingEventArgs(ToolStripDropDownCloseReason reason)` | The arguments of `Closing`: why the drop-down is about to close, and a way to keep it open. |
+| `CloseReason` | `ToolStripDropDownCloseReason CloseReason { get; }` | Why the drop-down is closing. |
+
+#### `ToolStripDropDownDirection`
+
+Where a drop-down opens relative to the point or the row it hangs from.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `AboveLeft` | `0` | Above, extending to the left. |
+| `AboveRight` | `1` | Above, extending to the right. |
+| `BelowLeft` | `2` | Below, extending to the left. |
+| `BelowRight` | `3` | Below, extending to the right. |
+| `Left` | `4` | To the left, top-aligned. |
+| `Right` | `5` | To the right, top-aligned. |
+| `Default` | `6` | Whatever the surface opens with by default: below and to the right for a menu at a point, to the right for a submenu. |
 
 #### `ToolStripDropDownItem`
 
@@ -6505,8 +6615,29 @@ Inherits `ToolStripItem`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ToolStripDropDownItem` | `protected ToolStripDropDownItem()` |  |
-| `DropDownItems` | `ToolStripItemCollection DropDownItems { get; }` | The child items shown when this item's drop-down opens. Lazily created, so leaf items never pay for an empty collection. |
+| `DropDownItems` | `ToolStripItemCollection DropDownItems { get; }` | The child items shown when this item's drop-down opens: the `DropDown`'s items. |
+| `DropDown` | `ToolStripDropDown DropDown { get; set; }` | The drop-down this item opens. Created on first use as a `ToolStripDropDownMenu`, so leaf items never pay for one; assign another drop-down — a `ContextMenuStrip` shared by several buttons — to open that instead. Assigning `null` goes back to a fresh default. |
 | `HasDropDownItems` | `bool HasDropDownItems { get; }` | Whether a drop-down would show anything — the seam the paint code uses to decide on the submenu arrow without materializing an empty collection. |
+| `OnDropDownClosed` | `protected virtual void OnDropDownClosed(EventArgs e)` | Raises `DropDownClosed`. |
+| `OnDropDownItemClicked` | `protected virtual void OnDropDownItemClicked(ToolStripItemClickedEventArgs e)` | Raises `DropDownItemClicked`. |
+| `OnDropDownOpened` | `protected virtual void OnDropDownOpened(EventArgs e)` | Raises `DropDownOpened`. |
+| `OnDropDownOpening` | `protected virtual void OnDropDownOpening(EventArgs e)` | Raises `DropDownOpening`. |
+| `DropDownClosed` | `event EventHandler DropDownClosed` | Raised after the drop-down closed. |
+| `DropDownItemClicked` | `event EventHandler<ToolStripItemClickedEventArgs> DropDownItemClicked` | Raised when an item in the drop-down is clicked, before that item's own `Click`. |
+| `DropDownOpened` | `event EventHandler DropDownOpened` | Raised after the drop-down opened. |
+| `DropDownOpening` | `event EventHandler DropDownOpening` | Raised before the drop-down opens, ahead of the drop-down's own `Opening`: add `DropDownItems` here and they show in the same opening. |
+
+#### `ToolStripDropDownMenu`
+
+A drop-down laid out as a menu, with a leading margin for item images and one for check marks — the drop-down every `ToolStripDropDownItem` gets by default, and the base of `ContextMenuStrip`.
+
+Inherits `ToolStripDropDown`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ToolStripDropDownMenu` | `ToolStripDropDownMenu()` |  |
+| `ShowCheckMargin` | `bool ShowCheckMargin { get; set; }` | Whether a separate column carries the check and radio marks. Defaults to `false`. |
+| `ShowImageMargin` | `bool ShowImageMargin { get; set; }` | Whether a column carries the item icons (and the marks, without a check margin). Defaults to `true`. |
 
 #### `ToolStripItem`
 
@@ -6536,6 +6667,17 @@ Base class for everything hosted by a strip — menu items, toolbar buttons, sep
 | `TextChanged` | `event EventHandler TextChanged` | Raised after `Text` changed. |
 | `VisibleChanged` | `event EventHandler VisibleChanged` | Raised after `Visible` changed. |
 
+#### `ToolStripItemClickedEventArgs`
+
+The arguments of `ItemClicked` and `DropDownItemClicked`: the item that was clicked.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ToolStripItemClickedEventArgs` | `ToolStripItemClickedEventArgs(ToolStripItem clickedItem)` | The arguments of `ItemClicked` and `DropDownItemClicked`: the item that was clicked. |
+| `ClickedItem` | `ToolStripItem ClickedItem { get; }` | The item that was clicked. |
+
 #### `ToolStripItemCollection`
 
 The ordered set of items a strip (or a drop-down) hosts. Mutations and item-state changes raise `Changed`, which the hosting strip turns into a repaint — the collection itself never touches a surface, so the same item tree serves menu bars, drop-downs, toolbars and status bars.
@@ -6556,6 +6698,23 @@ Implements `IEnumerable`, `IEnumerable<ToolStripItem>`, `IReadOnlyCollection<Too
 | `RemoveAt` | `void RemoveAt(int index)` | Removes the item at `index`. |
 | `Remove` | `void Remove(ToolStripItem item)` | Removes an item; a no-op when it is not present. |
 
+#### `ToolStripLabel`
+
+A caption on a strip: text and an optional icon that take no hover or pressed look, the toolbar's "Find:" in front of a search box. With `IsLink` it is a hyperlink instead — drawn in the link colours, underlined as `LinkBehavior` says, with the hand cursor over it — whose `Click` follows the link. `ToolStripStatusLabel` builds on it.
+
+Inherits `ToolStripItem`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ToolStripLabel` | `ToolStripLabel()` | Creates an empty label. |
+| `ToolStripLabel` | `ToolStripLabel(string text)` | Creates a label with the given caption. |
+| `ActiveLinkColor` | `Color ActiveLinkColor { get; set; }` | The colour of the link while it is pressed; `Empty` darkens the accent toward the text colour. |
+| `IsLink` | `bool IsLink { get; set; }` | Whether the label is a hyperlink: link colours, underline and the hand cursor. |
+| `LinkBehavior` | `LinkBehavior LinkBehavior { get; set; }` | When the link is underlined. `SystemDefault` underlines always, as every desktop does. |
+| `LinkColor` | `Color LinkColor { get; set; }` | The colour of a link not yet visited; `Empty` takes the theme's accent. |
+| `LinkVisited` | `bool LinkVisited { get; set; }` | Whether the link has been followed, which draws it in `VisitedLinkColor`. Set by the application, typically in the `Click` handler. |
+| `VisitedLinkColor` | `Color VisitedLinkColor { get; set; }` | The colour of a visited link; `Empty` greys the accent. |
+
 #### `ToolStripMenuItem`
 
 A menu entry: caption with mnemonic, optional icon, check or radio mark, keyboard shortcut and a nested drop-down of child items. Radio behavior comes from `CheckedGroup` — checking an item unchecks every sibling in the same group and both paint as radio bullets, sparing the manual sibling bookkeeping classic Windows Forms demands.
@@ -6567,26 +6726,34 @@ Inherits `ToolStripDropDownItem`.
 | `ToolStripMenuItem` | `ToolStripMenuItem()` | Creates an empty menu item. |
 | `ToolStripMenuItem` | `ToolStripMenuItem(string text)` | Creates a menu item with the given caption. |
 | `CheckOnClick` | `bool CheckOnClick { get; set; }` | Whether clicking the item toggles `Checked` automatically. |
+| `CheckState` | `CheckState CheckState { get; set; }` | The three-valued check state. `Indeterminate` paints the mixed mark (a bar) in the check column, the menu counterpart of a mixed check box — "some of the selection is bold". `Checked` reads `true` for it, as in Windows Forms. |
 | `CheckedGroup` | `string CheckedGroup { get; set; }` | The radio group this item belongs to, or `null` for an ordinary check item. Members of one group are mutually exclusive among their siblings and paint a bullet instead of a check mark. |
-| `Checked` | `bool Checked { get; set; }` | Whether the item shows its check (or radio) mark. Checking an item that belongs to a `CheckedGroup` unchecks its sibling group members. |
+| `Checked` | `bool Checked { get; set; }` | Whether the item shows its check (or radio) mark: `CheckState` is anything but `Unchecked`. Checking an item that belongs to a `CheckedGroup` unchecks its sibling group members. |
 | `ShortcutKeyDisplayString` | `string ShortcutKeyDisplayString { get; set; }` | Overrides the shortcut text shown right-aligned in the drop-down; `null` renders the formatted `ShortcutKeys`. |
 | `ShortcutKeys` | `Keys ShortcutKeys { get; set; }` | The shortcut chord that activates this item, for example `Keys.Control \| Keys.S`, or `None`. Dispatched by the owning `MenuStrip`. |
+| `ShowShortcutKeys` | `bool ShowShortcutKeys { get; set; }` | Whether the drop-down row shows the shortcut text right-aligned. Off hides the text only: the chord in `ShortcutKeys` still fires the item. Defaults to `true`. |
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Raises `Click`. Subclasses toggle their check state before delegating here. |
+| `CheckStateChanged` | `event EventHandler CheckStateChanged` | Raised after `CheckState` changes, including between the two marked states, which leave `Checked` alone. |
 | `CheckedChanged` | `event EventHandler CheckedChanged` | Raised after `Checked` changes. |
 
 #### `ToolStripProgressBarItem`
 
-A determinate progress gauge embedded in a `StatusStrip`. It paints through the same renderer as the standalone `ProgressBar` control, so the fill math and theming are identical — only the hosting differs.
+A progress gauge embedded in a `StatusStrip` or a `ToolStrip`. It paints through the same renderer as the standalone `ProgressBar` control, so the fill math and theming are identical — only the hosting differs. With `Style` set to `Marquee` it sweeps a segment along the track instead, driven by the hosting strip every `MarqueeAnimationSpeed` milliseconds.
 
 Inherits `ToolStripItem`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ToolStripProgressBarItem` | `ToolStripProgressBarItem()` |  |
+| `MarqueeAnimationSpeed` | `int MarqueeAnimationSpeed { get; set; }` | The milliseconds between two marquee steps; 0 or less holds the sweep still. Defaults to 100, as on `ProgressBar`. |
 | `Maximum` | `int Maximum { get; set; }` | The highest value the gauge can represent. |
 | `Minimum` | `int Minimum { get; set; }` | The lowest value the gauge can represent. |
+| `Step` | `int Step { get; set; }` | The amount `PerformStep` advances `Value` by. Defaults to 10. |
+| `Style` | `ProgressBarStyle Style { get; set; }` | How the gauge presents progress: a fill proportional to `Value` (`Blocks`) or a sweeping segment for work of unknown length (`Marquee`). |
 | `Value` | `int Value { get; set; }` | The current progress, clamped to [`Minimum`, `Maximum`]. |
 | `Width` | `int Width { get; set; }` | The fixed pixel width the gauge occupies in the strip. Defaults to 100. |
+| `Increment` | `void Increment(int value)` | Advances `Value` by `value`, clamped at the range. |
+| `PerformStep` | `void PerformStep()` | Advances `Value` by `Step`, clamped at the range. |
 
 #### `ToolStripSeparator`
 
@@ -6608,18 +6775,41 @@ Inherits `ToolStripDropDownItem`.
 | --- | --- | --- |
 | `ToolStripSplitButton` | `ToolStripSplitButton()` | Creates an empty split button. |
 | `ToolStripSplitButton` | `ToolStripSplitButton(string text)` | Creates a split button with the given caption. |
+| `DefaultItem` | `ToolStripItem DefaultItem { get; set; }` | The drop-down item the main zone runs, or `null` for none: a click on the main zone clicks it before `ButtonClick` is raised — the "repeat the last choice" button. |
+| `DropDownButtonWidth` | `int DropDownButtonWidth { get; set; }` | The pixel width of the arrow zone at the trailing edge; at least 0. Defaults to 12. |
+| `OnButtonClick` | `protected virtual void OnButtonClick(EventArgs e)` | Runs `DefaultItem` and raises `ButtonClick`. |
+| `OnButtonDoubleClick` | `protected virtual void OnButtonDoubleClick(EventArgs e)` | Raises `ButtonDoubleClick`. |
+| `PerformButtonClick` | `void PerformButtonClick()` | Clicks the main zone as the user would: runs `DefaultItem`, raises `ButtonClick`, then `Click` and the command. A no-op while the button is not `Enabled`. |
+| `ButtonClick` | `event EventHandler ButtonClick` | Raised when the main zone is clicked — not when the arrow zone opens the drop-down. |
+| `ButtonDoubleClick` | `event EventHandler ButtonDoubleClick` | Raised when the main zone is double-clicked. |
+| `DefaultItemChanged` | `event EventHandler DefaultItemChanged` | Raised after `DefaultItem` changes. |
 
 #### `ToolStripStatusLabel`
 
-A status-bar panel: caption plus optional icon. With `Spring` set the panel absorbs whatever width the fixed panels leave over — several springs share the leftover equally — which is how the classic "message area | details | clock" status-bar layout is built.
+A status-bar panel: caption plus optional icon. With `Spring` set the panel absorbs whatever width the fixed panels leave over — several springs share the leftover equally — which is how the classic "message area | details | clock" status-bar layout is built. A status label is a `ToolStripLabel`, so it can be a link as well, and `BorderSides` frames it in a `BorderStyle`.
 
-Inherits `ToolStripItem`.
+Inherits `ToolStripLabel`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ToolStripStatusLabel` | `ToolStripStatusLabel()` | Creates an empty status label. |
 | `ToolStripStatusLabel` | `ToolStripStatusLabel(string text)` | Creates a status label with the given caption. |
+| `BorderSides` | `ToolStripStatusLabelBorderSides BorderSides { get; set; }` | Which edges carry a border; `None` for none. |
+| `BorderStyle` | `Border3DStyle BorderStyle { get; set; }` | How the edges in `BorderSides` are drawn. Defaults to `Flat`. |
 | `Spring` | `bool Spring { get; set; }` | Whether this panel stretches to absorb the width the fixed panels leave unused. |
+
+#### `ToolStripStatusLabelBorderSides`
+
+Which edges of a `ToolStripStatusLabel` carry a border.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | No border. |
+| `Left` | `1` | The left edge. |
+| `Top` | `2` | The top edge. |
+| `Right` | `4` | The right edge. |
+| `Bottom` | `8` | The bottom edge. |
+| `All` | `15` | All four edges. |
 
 #### `ToolStripTextBox`
 
@@ -7684,6 +7874,7 @@ Implements `ICanvasPeer`, `IContainerPeer`, `IControlPeer`, `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `DropShadow` | `bool DropShadow { get; set; }` | Whether the platform draws a drop shadow under the surface, the way it does under its own menus. Set it before `ShowAt`. Off by default — a tooltip or a list wants none; the menu engine turns it on for menus whose `DropShadowEnabled` is set. A backend that cannot shadow a top-level surface ignores it, hence the no-op default. |
 | `LightDismiss` | `bool LightDismiss { get; set; }` | Whether showing the surface arms light dismiss — the pointer grab that routes the next click anywhere in the application to this surface so it can close itself. Defaults to `true`, which is what a menu, a drop-down list or a fly-out calendar wants: the click that closes them belongs to them. |
 | `OutsidePointerMove` | `Action<Point> OutsidePointerMove { get; set; }` | Offered pointer motion that landed outside this surface, in screen coordinates. The grab that keeps a menu's deepest level catching outside clicks also redirects motion over shallower levels to it, so without this hook moving back onto a parent menu would neither re-highlight its rows nor open a sibling submenu — the hover would freeze the moment a submenu opened. A backend delivers this only when its grab reports out-of-surface motion (GTK); one whose capture reports motion to the surface's own canvas instead (Win32) leaves it unused, and a passive surface never sets it. |
 | `OutsidePress` | `Func<Point, bool> OutsidePress { get; set; }` | Offered a press that landed outside this surface, in screen coordinates, before it light-dismisses. The owner returns `true` when it consumed the press — a menu whose deepest level holds the grab uses this to recognize a click on a shallower level of the same cascade and route it there rather than tearing the whole menu down. A false result, or no handler, dismisses as usual. Without it the grab that catches genuine outside clicks also swallows clicks on the parent menu. |
