@@ -826,6 +826,12 @@ strategy (may differ per platform; note exceptions inline).
         century and back), shared by the `DateTimePicker` drop-down: per-level paging arrows and
         wheel, `Min`/`MaxDate` greying/bouncing at every level, keyboard (Ctrl+Up/Ctrl+Down,
         arrows, Home/End, PageUp/PageDown, Enter), allocation-free drilled-out repaint
+  - [x] Windows Forms calendar members (#457): `BoldedDates`/`AnnuallyBoldedDates`/`MonthlyBoldedDates`
+        with `Add…`/`Remove…`/`RemoveAll…`/`UpdateBoldedDates`, `CalendarDimensions` (up to 12 month pages,
+        page-aware hit-testing, leading days on the first page and trailing days on the last, automatic size),
+        `ScrollChange`, `ShowToday` (clickable today row, on by default), `ShowTodayCircle`, `ShowWeekNumbers`
+        (ISO for Monday-first weeks), `TitleBackColor`/`TitleForeColor`/`TrailingForeColor` in a lazily created
+        appearance object; allocation-free repaint with all of them on (`MonthCalendarWinFormsMembersTests`)
 - [x] `CalendarView` (owner) — Outlook-style appointment scheduler, distinct from the `MonthCalendar`
       picker: `Day`/`WorkWeek`/`Week`/`Month` (`CalendarViewMode`) with a time grid (configurable
       `TimeScale`, shaded `WorkDayStart`/`WorkDayEnd`, "now" line) or a month day grid with chips +

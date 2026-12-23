@@ -23,6 +23,9 @@ internal enum CalendarHit {
 
   /// <summary>A period cell (month, year or decade) on a drilled-out page, which drills back in.</summary>
   Period,
+
+  /// <summary>The today row under the pages, which selects today.</summary>
+  Today,
 }
 
 /// <summary>
@@ -77,11 +80,25 @@ internal sealed class CalendarCore {
   internal static readonly DateTime MaximumDate = new(9998, 12, 31);
 
 
-  /// <summary>The day-number strings "1"–"31", materialized once so painting stays allocation-free.</summary>
-  private static string[]? _dayNumbers;
+  /// <summary>The most months a calendar shows at once, as in the classic control.</summary>
+  internal const int MaximumMonths = 12;
+
+  /// <summary>The number strings "1"–"54" (day numbers and week numbers), materialized once so
+  /// painting stays allocation-free.</summary>
+  private static string[]? _numbers;
 
   private DateTime _displayMonth;
   private string? _title;
+
+  /// <summary>The titles of the pages after the first, built on the first multi-month paint and
+  /// dropped whenever the shown months move; <see langword="null"/> for a one-month calendar.</summary>
+  private string?[]? _pageTitles;
+
+  /// <summary>The today row's caption, dropped whenever <see cref="TodayDate"/> moves.</summary>
+  private string? _todayText;
+  private DateTime _today;
+  private byte _columns = 1;
+  private byte _rows = 1;
   private bool _dragging;
   private CalendarLevel _level;
 
@@ -110,7 +127,7 @@ internal sealed class CalendarCore {
     get => _displayMonth;
     set {
       _displayMonth = value;
-      _title = null;
+      this.DropTitles();
       _periodLabelsDirty = true;
     }
   }
@@ -124,7 +141,7 @@ internal sealed class CalendarCore {
         return;
 
       _level = value;
-      _title = null;
+      this.DropTitles();
       _periodLabelsDirty = true;
     }
   }
@@ -175,8 +192,48 @@ internal sealed class CalendarCore {
   /// <summary>The largest number of days a selection gesture may span.</summary>
   public int MaxSelectionCount { get; set; } = 7;
 
-  /// <summary>The day painted with the accent circle.</summary>
-  public DateTime TodayDate { get; set; }
+  /// <summary>The day painted with the accent circle. Setting it drops the cached today caption.</summary>
+  public DateTime TodayDate {
+    get => _today;
+    set {
+      _today = value;
+      _todayText = null;
+    }
+  }
+
+  /// <summary>The number of month pages side by side; <see cref="Columns"/> × <see cref="Rows"/>
+  /// stays at most <see cref="MaximumMonths"/>.</summary>
+  public int Columns {
+    get => _columns;
+    set => _columns = (byte)Math.Clamp(value, 1, MaximumMonths);
+  }
+
+  /// <summary>The number of rows of month pages.</summary>
+  public int Rows {
+    get => _rows;
+    set => _rows = (byte)Math.Clamp(value, 1, MaximumMonths);
+  }
+
+  /// <summary>How many months the pages show at once.</summary>
+  public int MonthCount => this.Columns * this.Rows;
+
+  /// <summary>How many months the paging arrows and the wheel move; 0 moves by <see cref="MonthCount"/>.</summary>
+  public int ScrollChange { get; set; }
+
+  /// <summary>Whether a "Today:" row under the pages shows (and selects) <see cref="TodayDate"/>.</summary>
+  public bool ShowToday { get; set; }
+
+  /// <summary>Whether today wears the accent circle in the grid and the marker in the today row.</summary>
+  public bool ShowTodayCircle { get; set; } = true;
+
+  /// <summary>Whether a week-number column leads every page.</summary>
+  public bool ShowWeekNumbers { get; set; }
+
+  /// <summary>The explicitly set colours and font, or <see langword="null"/> while the theme's apply.</summary>
+  public CalendarAppearance? Appearance { get; set; }
+
+  /// <summary>The bolded-date lists, or <see langword="null"/> while no day is bold.</summary>
+  public CalendarBoldedDates? Bolded { get; set; }
 
   /// <summary>Invoked whenever the page needs repainting.</summary>
   public Action? Invalidated { get; set; }
@@ -214,21 +271,36 @@ internal sealed class CalendarCore {
     this.SelectionChanged?.Invoke();
   }
 
-  /// <summary>Makes the month containing <paramref name="date"/> the displayed page and repaints.</summary>
+  /// <summary>Scrolls the pages just far enough that the month containing <paramref name="date"/> is
+  /// on one of them, and repaints. With one page that month becomes the displayed page.</summary>
   public void ShowMonthOf(DateTime date) {
     var month = new DateTime(date.Year, date.Month, 1);
-    if (month != _displayMonth)
+    var count = this.MonthCount;
+    if (month < _displayMonth)
       this.DisplayMonth = month;
+    else if (MonthIndex(month) > MonthIndex(_displayMonth) + count - 1)
+      this.DisplayMonth = month.AddMonths(-(count - 1));
 
     this.Invalidated?.Invoke();
   }
 
-  /// <summary>Pages the display by whole months, dragging the focus day along; a page that would
-  /// leave the [<see cref="MinDate"/>, <see cref="MaxDate"/>] window entirely is refused.</summary>
+  /// <summary>The months the arrows and the wheel page by: <see cref="ScrollChange"/>, or every shown
+  /// month while it is 0.</summary>
+  private int ScrollStep => this.ScrollChange > 0 ? this.ScrollChange : this.MonthCount;
+
+  /// <summary>Months since year 0, for range checks that must not build an out-of-range date.</summary>
+  private static int MonthIndex(DateTime month) => (month.Year * 12) + month.Month - 1;
+
+  /// <summary>Pages the display by whole months, dragging the focus day along; pages that would
+  /// leave the [<see cref="MinDate"/>, <see cref="MaxDate"/>] window entirely are refused.</summary>
   public void NavigateMonths(int months) {
-    var target = _displayMonth.AddMonths(months);
+    var index = (long)MonthIndex(_displayMonth) + months;
+    if (index < MonthIndex(MinimumDate) || index > MonthIndex(MaximumDate) - (this.MonthCount - 1))
+      return; // the last page must stay inside the supported range too
+
+    var target = new DateTime((int)(index / 12), (int)(index % 12) + 1, 1);
     var lastDay = DateTime.DaysInMonth(target.Year, target.Month);
-    if (target > this.MaxDate.Date || target.AddDays(lastDay - 1) < this.MinDate.Date)
+    if (target > this.MaxDate.Date || target.AddMonths(this.MonthCount).AddDays(-1) < this.MinDate.Date)
       return;
 
     this.DisplayMonth = target;
@@ -284,7 +356,7 @@ internal sealed class CalendarCore {
   /// entirely is refused.</summary>
   public void NavigatePeriods(int steps) {
     if (_level == CalendarLevel.Month) {
-      this.NavigateMonths(steps);
+      this.NavigateMonths(steps * this.ScrollStep);
       return;
     }
 
@@ -415,67 +487,187 @@ internal sealed class CalendarCore {
 
   // --- Painting ----------------------------------------------------------------------------------
 
-  /// <summary>Paints the whole page: title row with paging arrows, day-of-week header, 6×7 day grid
-  /// (leading/trailing and out-of-range days greyed, selection highlighted, today circled in the
-  /// accent color, the focus day outlined while <paramref name="showFocus"/>), and the border.</summary>
+  /// <summary>
+  /// Paints the whole calendar: on the day level <see cref="MonthCount"/> month pages in
+  /// <see cref="Rows"/> × <see cref="Columns"/> (title, day-of-week header, an optional week-number
+  /// column, the 6×7 day grid with leading days on the first page and trailing days on the last,
+  /// selection highlighted, bolded dates bold, today circled, the focus day outlined while
+  /// <paramref name="showFocus"/>), on a drilled-out level one period page over all of them; then the
+  /// optional today row and the border.
+  /// </summary>
   public void Paint(IGraphics g, ITheme theme, Size size, bool showFocus) {
-    g.FillRectangle(theme.FieldBackground, new(0, 0, size.Width, size.Height));
+    var look = this.Appearance;
+    var font = look?.Font ?? theme.DefaultFont;
+    g.FillRectangle(Or(look?.MonthBackground, theme.FieldBackground), new(0, 0, size.Width, size.Height));
 
     var rowHeight = theme.RowHeight;
-    var title = _title ??= this.PeriodTitle();
-    g.DrawText(title, theme.DefaultFont, theme.ControlText, new(0, 0, size.Width, rowHeight), ContentAlignment.MiddleCenter);
-    DrawArrow(g, theme, new(0, 0, rowHeight, rowHeight), true);
-    DrawArrow(g, theme, new(size.Width - rowHeight, 0, rowHeight, rowHeight), false);
-
+    var footer = this.ShowToday ? rowHeight : 0;
+    var pages = new Size(size.Width, Math.Max(0, size.Height - footer));
     if (_level != CalendarLevel.Month) {
-      this.PaintPeriods(g, theme, size, showFocus);
-      g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
-      return;
+      this.PaintTitle(g, theme, font, new(0, 0, pages.Width, rowHeight), _title ??= this.PeriodTitle(), true, true);
+      this.PaintPeriods(g, theme, font, pages, showFocus);
+    } else {
+      var columns = this.Columns;
+      var pageWidth = pages.Width / columns;
+      var pageHeight = pages.Height / this.Rows;
+      for (var page = 0; page < this.MonthCount; ++page)
+        this.PaintMonth(g, theme, font, page, new((page % columns) * pageWidth, (page / columns) * pageHeight, pageWidth, pageHeight), showFocus);
     }
 
-    var cellWidth = size.Width / 7;
+    if (footer > 0)
+      this.PaintToday(g, theme, font, new(0, size.Height - footer, size.Width, footer));
+
+    g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+  }
+
+  /// <summary>A set colour, or the theme's when it is unset.</summary>
+  private static Color Or(Color? color, Color fallback) => color is { IsEmpty: false } set ? set : fallback;
+
+  /// <summary>Paints a title row: its background when one is set, the caption, and the paging arrows asked for.</summary>
+  private void PaintTitle(IGraphics g, ITheme theme, Font font, Rectangle row, string title, bool previous, bool next) {
+    var look = this.Appearance;
+    if (look is { TitleBackColor.IsEmpty: false })
+      g.FillRectangle(look.TitleBackColor, row);
+
+    var color = Or(look?.TitleForeColor, theme.ControlText);
+    g.DrawText(title, font, color, row, ContentAlignment.MiddleCenter);
+    if (previous)
+      DrawArrow(g, color, new(row.X, row.Y, row.Height, row.Height), true);
+
+    if (next)
+      DrawArrow(g, color, new(row.Right - row.Height, row.Y, row.Height, row.Height), false);
+  }
+
+  /// <summary>The caption of a month page: page 0 shares the drilled-out title cache, the others are
+  /// built on the first multi-month paint and kept until the shown months move.</summary>
+  private string PageTitle(int page, DateTime month) {
+    if (page == 0)
+      return _title ??= this.PeriodTitle();
+
+    var titles = _pageTitles ??= new string?[MaximumMonths];
+    return titles[page] ??= month.ToString("MMMM yyyy", Strings.DateTimeFormat);
+  }
+
+  /// <summary>Drops the cached captions after the shown period moved.</summary>
+  private void DropTitles() {
+    _title = null;
+    if (_pageTitles is { } titles)
+      Array.Clear(titles);
+  }
+
+  /// <summary>Paints one month page into <paramref name="area"/>; <paramref name="page"/> 0 carries the
+  /// previous arrow and the leading days, the last page of the top row the next arrow, the last page the
+  /// trailing days.</summary>
+  private void PaintMonth(IGraphics g, ITheme theme, Font font, int page, Rectangle area, bool showFocus) {
+    var month = _displayMonth.AddMonths(page);
+    var rowHeight = theme.RowHeight;
+    this.PaintTitle(g, theme, font, new(area.X, area.Y, area.Width, rowHeight), this.PageTitle(page, month), page == 0, page == this.Columns - 1);
+
+    var weekColumn = this.ShowWeekNumbers ? 1 : 0;
+    var cellWidth = area.Width / (7 + weekColumn);
+    var gridLeft = area.X + (weekColumn * cellWidth);
     var dayNames = Strings.AbbreviatedDayNames;
     for (var i = 0; i < 7; ++i)
-      g.DrawText(dayNames[((int)this.FirstDayOfWeek + i) % 7], theme.DefaultFont, theme.HeaderText, new(i * cellWidth, rowHeight, cellWidth, rowHeight), ContentAlignment.MiddleCenter);
+      g.DrawText(dayNames[((int)this.FirstDayOfWeek + i) % 7], font, theme.HeaderText, new(gridLeft + (i * cellWidth), area.Y + rowHeight, cellWidth, rowHeight), ContentAlignment.MiddleCenter);
 
-    var top = 2 * rowHeight;
-    var cellHeight = (size.Height - top) / 6;
-    var numbers = _dayNumbers ??= CreateDayNumbers();
-    var date = FirstGridDate(_displayMonth, this.FirstDayOfWeek);
+    var look = this.Appearance;
+    var foreColor = Or(look?.ForeColor, theme.ControlText);
+    var trailingColor = Or(look?.TrailingForeColor, theme.DisabledText);
+    var bold = font.WithStyle(font.Style | FontStyle.Bold);
+    var top = area.Y + (2 * rowHeight);
+    var cellHeight = (area.Height - (2 * rowHeight)) / 6;
+    var numbers = _numbers ??= CreateNumbers();
+    var date = FirstGridDate(month, this.FirstDayOfWeek);
     var selectionStart = this.SelectionStart.Date;
     var selectionEnd = this.SelectionEnd.Date;
     var today = this.TodayDate.Date;
     var focus = this.FocusDate.Date;
-    for (var row = 0; row < 6; ++row)
+    var lastPage = this.MonthCount - 1;
+    for (var row = 0; row < 6; ++row) {
+      var rowShown = false;
       for (var col = 0; col < 7; ++col, date = date.AddDays(1)) {
-        var cell = new Rectangle(col * cellWidth, top + row * cellHeight, cellWidth, cellHeight);
-        var inMonth = date.Month == _displayMonth.Month && date.Year == _displayMonth.Year;
+        var inMonth = date.Month == month.Month && date.Year == month.Year;
+        if (!inMonth && (date < month ? page != 0 : page != lastPage))
+          continue; // only the outer pages show the neighbouring months' days
+
+        rowShown = true;
+        var cell = new Rectangle(gridLeft + (col * cellWidth), top + (row * cellHeight), cellWidth, cellHeight);
         var selected = date >= selectionStart && date <= selectionEnd;
         if (selected)
           GlyphRenderer.FillSelection(g, theme, cell);
         else if (inMonth && this.DayBackgroundProvider is { } background && background(date) is { } fill)
           g.FillRectangle(fill, cell);
 
-        if (date == today)
+        if (this.ShowTodayCircle && date == today)
           DrawTodayMarker(g, theme, cell);
 
         var color = selected ? theme.SelectionText
-            : !inMonth || !this.IsDaySelectable(date) ? theme.DisabledText
-            : theme.ControlText;
-        g.DrawText(numbers[date.Day - 1], theme.DefaultFont, color, cell, ContentAlignment.MiddleCenter);
+            : !inMonth ? trailingColor
+            : !this.IsDaySelectable(date) ? theme.DisabledText
+            : foreColor;
+        g.DrawText(numbers[date.Day - 1], this.IsBolded(date) ? bold : font, color, cell, ContentAlignment.MiddleCenter);
 
         if (showFocus && date == focus)
           g.DrawRectangle(theme.Accent, new(cell.X, cell.Y, cell.Width - 1, cell.Height - 1));
       }
 
-    g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+      if (weekColumn > 0 && rowShown)
+        g.DrawText(numbers[this.WeekOfYear(date.AddDays(-1)) - 1], font, theme.HeaderText, new(area.X, top + (row * cellHeight), cellWidth, cellHeight), ContentAlignment.MiddleCenter);
+    }
   }
+
+  /// <summary>The week number of the row ending on <paramref name="lastDayOfRow"/>: ISO 8601 for
+  /// Monday-first weeks, otherwise the week holding January 1 is week 1.</summary>
+  private int WeekOfYear(DateTime lastDayOfRow) => this.FirstDayOfWeek == DayOfWeek.Monday
+      ? ISOWeek.GetWeekOfYear(lastDayOfRow)
+      : CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(lastDayOfRow, CalendarWeekRule.FirstDay, this.FirstDayOfWeek);
+
+  /// <summary>Whether <paramref name="date"/> is one of the bolded dates, yearly or monthly ones included.</summary>
+  public bool IsBolded(DateTime date) {
+    if (this.Bolded is not { } lists)
+      return false;
+
+    if (lists.Dates is { } dates)
+      foreach (var bolded in dates)
+        if (bolded.Date == date)
+          return true;
+
+    if (lists.Annually is { } annually)
+      foreach (var bolded in annually)
+        if (bolded.Month == date.Month && bolded.Day == date.Day)
+          return true;
+
+    if (lists.Monthly is { } monthly)
+      foreach (var bolded in monthly)
+        if (bolded.Day == date.Day)
+          return true;
+
+    return false;
+  }
+
+  /// <summary>Paints the today row: the today marker while <see cref="ShowTodayCircle"/>, then
+  /// "Today: 12/23/2026" in bold.</summary>
+  private void PaintToday(IGraphics g, ITheme theme, Font font, Rectangle row) {
+    var x = row.X + 4;
+    if (this.ShowTodayCircle && row.Height > 8) {
+      g.DrawRectangle(theme.Accent, new(x, row.Y + 4, row.Height, row.Height - 8));
+      x += row.Height + 4;
+    }
+
+    var color = Or(this.Appearance?.ForeColor, theme.ControlText);
+    g.DrawText(this.TodayText(), font.WithStyle(font.Style | FontStyle.Bold), color, new(x, row.Y, Math.Max(0, row.Right - x), row.Height), ContentAlignment.MiddleLeft);
+  }
+
+  /// <summary>The today row's caption through <see cref="Strings.CalendarToday"/>, rebuilt only when
+  /// <see cref="TodayDate"/> moves.</summary>
+  private string TodayText()
+      => _todayText ??= string.Format(CultureInfo.InvariantCulture, Strings.CalendarToday, _today.ToString("MM/dd/yyyy", Strings.DateTimeFormat));
 
   /// <summary>Paints a drilled-out page: a 4×3 grid of period cells under the title row, with the
   /// cells outside the shown period or outside the selectable window greyed, the period holding
   /// the selection highlighted, the one holding today circled in the accent color, and the focused
   /// cell outlined while <paramref name="showFocus"/>.</summary>
-  private void PaintPeriods(IGraphics g, ITheme theme, Size size, bool showFocus) {
+  private void PaintPeriods(IGraphics g, ITheme theme, Font font, Size size, bool showFocus) {
     var top = theme.RowHeight;
     var cellWidth = size.Width / _PeriodColumns;
     var cellHeight = (size.Height - top) / _PeriodRows;
@@ -486,6 +678,7 @@ internal sealed class CalendarCore {
     var selected = this.PeriodIndexOf(this.SelectionStart.Date);
     var today = this.PeriodIndexOf(this.TodayDate.Date);
     var focus = this.PeriodIndexOf(this.FocusDate.Date);
+    var foreColor = Or(this.Appearance?.ForeColor, theme.ControlText);
     var insidePage = _level == CalendarLevel.Year ? _PeriodCells : 10; // decades/centuries pad by one cell either side
     for (var index = 0; index < _PeriodCells; ++index) {
       var cell = new Rectangle((index % _PeriodColumns) * cellWidth, top + ((index / _PeriodColumns) * cellHeight), cellWidth, cellHeight);
@@ -493,14 +686,14 @@ internal sealed class CalendarCore {
       if (isSelected)
         GlyphRenderer.FillSelection(g, theme, cell);
 
-      if (index == today)
+      if (this.ShowTodayCircle && index == today)
         DrawTodayMarker(g, theme, cell);
 
       var outside = insidePage == 10 && (index == 0 || index == _PeriodCells - 1);
       var color = isSelected ? theme.SelectionText
           : outside || !this.IsPeriodSelectable(index) ? theme.DisabledText
-          : theme.ControlText;
-      g.DrawText(labels[index], theme.DefaultFont, color, cell, ContentAlignment.MiddleCenter);
+          : foreColor;
+      g.DrawText(labels[index], font, color, cell, ContentAlignment.MiddleCenter);
 
       if (showFocus && index == focus)
         g.DrawRectangle(theme.Accent, new(cell.X, cell.Y, cell.Width - 1, cell.Height - 1));
@@ -508,12 +701,12 @@ internal sealed class CalendarCore {
   }
 
   /// <summary>Draws a paging chevron centered in its title-row zone.</summary>
-  private static void DrawArrow(IGraphics g, ITheme theme, Rectangle zone, bool pointsLeft) {
+  private static void DrawArrow(IGraphics g, Color color, Rectangle zone, bool pointsLeft) {
     var centerX = zone.X + (zone.Width / 2);
     var centerY = zone.Y + (zone.Height / 2);
     var dx = pointsLeft ? 3 : -3;
-    g.DrawLine(theme.ControlText, centerX + dx, centerY - 4, centerX - dx, centerY);
-    g.DrawLine(theme.ControlText, centerX - dx, centerY, centerX + dx, centerY + 4);
+    g.DrawLine(color, centerX + dx, centerY - 4, centerX - dx, centerY);
+    g.DrawLine(color, centerX - dx, centerY, centerX + dx, centerY + 4);
   }
 
   /// <summary>Rings today's cell with a centred accent circle sized to the cell's shorter side, so it
@@ -531,8 +724,8 @@ internal sealed class CalendarCore {
         diameter));
   }
 
-  private static string[] CreateDayNumbers() {
-    var numbers = new string[31];
+  private static string[] CreateNumbers() {
+    var numbers = new string[54];
     for (var i = 0; i < numbers.Length; ++i)
       numbers[i] = (i + 1).ToString(CultureInfo.InvariantCulture);
 
@@ -541,9 +734,9 @@ internal sealed class CalendarCore {
 
   // --- Hit-testing & input -----------------------------------------------------------------------
 
-  /// <summary>Classifies a point on a page of the given size. On the day page the day it falls on
-  /// comes back through <paramref name="day"/>; on a drilled-out page the hit cell's index comes
-  /// back through <paramref name="periodIndex"/>.</summary>
+  /// <summary>Classifies a point on a calendar of the given size. On a month page the day it falls on
+  /// comes back through <paramref name="day"/> (days a page does not show hit nothing); on a
+  /// drilled-out page the hit cell's index comes back through <paramref name="periodIndex"/>.</summary>
   public CalendarHit HitTest(ITheme theme, Size size, int x, int y, out DateTime day, out int periodIndex) {
     day = default;
     periodIndex = -1;
@@ -551,14 +744,19 @@ internal sealed class CalendarCore {
       return CalendarHit.None;
 
     var rowHeight = theme.RowHeight;
-    if (y < rowHeight)
-      return x < rowHeight ? CalendarHit.PreviousMonth
-          : x >= size.Width - rowHeight ? CalendarHit.NextMonth
-          : CalendarHit.Title;
+    var footer = this.ShowToday ? rowHeight : 0;
+    if (footer > 0 && y >= size.Height - footer)
+      return CalendarHit.Today;
 
+    var pagesHeight = size.Height - footer;
     if (_level != CalendarLevel.Month) {
+      if (y < rowHeight)
+        return x < rowHeight ? CalendarHit.PreviousMonth
+            : x >= size.Width - rowHeight ? CalendarHit.NextMonth
+            : CalendarHit.Title;
+
       var periodWidth = size.Width / _PeriodColumns;
-      var periodHeight = (size.Height - rowHeight) / _PeriodRows;
+      var periodHeight = (pagesHeight - rowHeight) / _PeriodRows;
       if (periodWidth < 1 || periodHeight < 1)
         return CalendarHit.None;
 
@@ -571,21 +769,51 @@ internal sealed class CalendarCore {
       return CalendarHit.Period;
     }
 
-    var top = 2 * rowHeight;
-    if (y < top)
+    var columns = this.Columns;
+    var pageWidth = size.Width / columns;
+    var pageHeight = pagesHeight / this.Rows;
+    if (pageWidth < 1 || pageHeight < 1)
       return CalendarHit.None;
 
-    var cellWidth = size.Width / 7;
-    var cellHeight = (size.Height - top) / 6;
+    var pageColumn = x / pageWidth;
+    var pageRow = y / pageHeight;
+    if (pageColumn >= columns || pageRow >= this.Rows)
+      return CalendarHit.None;
+
+    var page = (pageRow * columns) + pageColumn;
+    var localX = x - (pageColumn * pageWidth);
+    var localY = y - (pageRow * pageHeight);
+    if (localY < rowHeight)
+      return page == 0 && localX < rowHeight ? CalendarHit.PreviousMonth
+          : page == columns - 1 && localX >= pageWidth - rowHeight ? CalendarHit.NextMonth
+          : CalendarHit.Title;
+
+    var top = 2 * rowHeight;
+    if (localY < top)
+      return CalendarHit.None;
+
+    var weekColumn = this.ShowWeekNumbers ? 1 : 0;
+    var cellWidth = pageWidth / (7 + weekColumn);
+    var cellHeight = (pageHeight - top) / 6;
     if (cellWidth < 1 || cellHeight < 1)
       return CalendarHit.None;
 
-    var col = x / cellWidth;
-    var row = (y - top) / cellHeight;
+    var gridX = localX - (weekColumn * cellWidth);
+    if (gridX < 0)
+      return CalendarHit.None;
+
+    var col = gridX / cellWidth;
+    var row = (localY - top) / cellHeight;
     if (col >= 7 || row >= 6)
       return CalendarHit.None;
 
-    day = FirstGridDate(_displayMonth, this.FirstDayOfWeek).AddDays((row * 7) + col);
+    var month = _displayMonth.AddMonths(page);
+    var hit = FirstGridDate(month, this.FirstDayOfWeek).AddDays((row * 7) + col);
+    var inMonth = hit.Month == month.Month && hit.Year == month.Year;
+    if (!inMonth && (hit < month ? page != 0 : page != this.MonthCount - 1))
+      return CalendarHit.None;
+
+    day = hit;
     return CalendarHit.Day;
   }
 
@@ -613,6 +841,10 @@ internal sealed class CalendarCore {
         this.ZoomInto(periodIndex);
         break;
 
+      case CalendarHit.Today when this.IsDaySelectable(this.TodayDate.Date):
+        this.SelectToday();
+        break;
+
       case CalendarHit.Day when this.IsDaySelectable(day):
         this.FocusDate = day;
         _dragging = true;
@@ -626,6 +858,18 @@ internal sealed class CalendarCore {
         this.ShowMonthOf(day);
         break;
     }
+  }
+
+  /// <summary>Selects <see cref="TodayDate"/>, back on the day level and scrolled into view, and
+  /// commits it through <see cref="DateSelected"/>, as a click on the today row does.</summary>
+  private void SelectToday() {
+    var today = this.TodayDate.Date;
+    this.Level = CalendarLevel.Month;
+    this.FocusDate = today;
+    this.AnchorDate = today;
+    this.SetSelection(today, today);
+    this.ShowMonthOf(today);
+    this.DateSelected?.Invoke();
   }
 
   /// <summary>Extends the in-flight drag gesture over the day under the pointer.</summary>
