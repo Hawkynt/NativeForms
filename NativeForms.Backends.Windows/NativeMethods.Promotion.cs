@@ -179,6 +179,12 @@ internal static partial class NativeMethods {
   /// <summary>Combo box: the selection changed.</summary>
   internal const int CBN_SELCHANGE = 1;
 
+  /// <summary>Combo box: it received the keyboard focus.</summary>
+  internal const int CBN_SETFOCUS = 3;
+
+  /// <summary>Combo box: it lost the keyboard focus.</summary>
+  internal const int CBN_KILLFOCUS = 4;
+
   /// <summary>Combo box: the list is about to be shown.</summary>
   internal const int CBN_DROPDOWN = 7;
 
@@ -218,6 +224,12 @@ internal static partial class NativeMethods {
 
   /// <summary>List box: an item was double-clicked.</summary>
   internal const int LBN_DBLCLK = 2;
+
+  /// <summary>List box: it received the keyboard focus (needs <c>LBS_NOTIFY</c>).</summary>
+  internal const int LBN_SETFOCUS = 4;
+
+  /// <summary>List box: it lost the keyboard focus (needs <c>LBS_NOTIFY</c>).</summary>
+  internal const int LBN_KILLFOCUS = 5;
 
   // --- Stand-alone scroll bars -------------------------------------------------------------------
 
