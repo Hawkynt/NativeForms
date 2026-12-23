@@ -7,7 +7,8 @@ internal sealed partial class MainForm {
   /// <summary>
   /// The Layout page: a flow layout panel wrapping a dozen buttons, a 3×3 table layout panel with
   /// mixed column/row styles, spans and visible cell borders, a splitter with two labelled panels,
-  /// a collapsible expander, and an auto-scrolling panel whose content is larger than its frame.
+  /// a collapsible expander, an auto-scrolling panel whose content is larger than its frame, and a classic
+  /// splitter resizing the panel docked beside it.
   /// </summary>
   private TabPage BuildLayoutPage() {
     var page = new TabPage("Layout") { ImageIndex = _IconPurple };
@@ -98,11 +99,23 @@ internal sealed partial class MainForm {
           Text = $"Cell {row},{column}",
         });
 
+    // A docked panel, the Splitter beside it and a fill, added in the designer's order (the last docks first).
+    var dockHost = new Panel { Bounds = new(500, 438, 300, 80), BorderStyle = BorderStyle.FixedSingle };
+    var docked = new Panel { Dock = DockStyle.Left, Width = 110, BorderStyle = BorderStyle.FixedSingle };
+    docked.Controls.Add(new Label { Bounds = new(6, 6, 96, 20), Text = "Docked left" });
+    var fillPanel = new Panel { Dock = DockStyle.Fill };
+    fillPanel.Controls.Add(new Label { Bounds = new(8, 6, 170, 20), Text = "Fill (drag the bar)" });
+    var splitter = new Splitter { Width = 5, MinSize = 60, MinExtra = 80 };
+    splitter.SplitterMoved += (_, _) => this.SetStatus($"Splitter: the docked panel is {splitter.SplitPosition} px wide.");
+    dockHost.Controls.AddRange(fillPanel, splitter, docked);
+
     page.Controls.AddRange(
         Caption("Expander (click the header)", 500, 12),
         expander,
         Caption("Panel (AutoScroll, 464×200 content)", 500, 198),
-        scrollPanel);
+        scrollPanel,
+        Caption("Splitter (beside a panel docked left)", 500, 414),
+        dockHost);
 
     // --- Column 3: tab-strip alignment ------------------------------------------------------
 
@@ -126,8 +139,10 @@ internal sealed partial class MainForm {
     // Snapshotted the instant each value was authored, so the restore cannot drift away from it.
     var splitterDistance = split.SplitterDistance;
     var expanderOpen = expander.Expanded;
+    var dockedWidth = docked.Width;
     this.OnReset(() => {
       split.SplitterDistance = splitterDistance;
+      docked.Width = dockedWidth;
       expander.Expanded = expanderOpen;
       scrollPanel.AutoScrollPosition = Point.Empty;
     });
@@ -136,6 +151,7 @@ internal sealed partial class MainForm {
     this.Publish("layout.flow", flow);
     this.Publish("layout.table", table);
     this.Publish("layout.split", split);
+    this.Publish("layout.splitter", splitter);
     this.Publish("layout.expander", expander);
     this.Publish("layout.scrollPanel", scrollPanel);
 

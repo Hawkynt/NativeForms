@@ -41,7 +41,7 @@ internal static class DesignerIcons {
     ["TreeView"] = "TreeView", ["TreeListView"] = "TreeView", ["Breadcrumb"] = "Folder",
     ["DataGridView"] = "Table", ["PropertyGrid"] = "Properties", ["GridPicker"] = "Grid",
     ["Panel"] = "Panel", ["FlowLayoutPanel"] = "Layout", ["TableLayoutPanel"] = "Layout", ["ZoomPanel"] = "ZoomIn", ["DockPanel"] = "Panes",
-    ["GroupBox"] = "GroupBox", ["TabControl"] = "Tabs", ["TabPage"] = "Tabs", ["SplitContainer"] = "Split",
+    ["GroupBox"] = "GroupBox", ["TabControl"] = "Tabs", ["TabPage"] = "Tabs", ["SplitContainer"] = "Split", ["Splitter"] = "Split",
     ["Expander"] = "Expander", ["Accordion"] = "Expander", ["NavigationView"] = "Menu",
     ["PictureBox"] = "Image", ["Timer"] = "Timer",
     ["MonthCalendar"] = "Calendar", ["CalendarView"] = "Calendar", ["DateTimePicker"] = "Date", ["TimePicker"] = "Time", ["ClockFace"] = "Time",

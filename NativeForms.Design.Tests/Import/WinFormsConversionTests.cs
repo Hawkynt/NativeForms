@@ -1547,6 +1547,66 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_a_classic_splitter_Then_it_converts_to_the_toolkit_splitter_and_the_designer_reopens_it() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Viewer.Designer.cs"] = """
+        namespace Store;
+        partial class Viewer {
+          private void InitializeComponent() {
+            this.list = new System.Windows.Forms.Panel();
+            this.splitter = new System.Windows.Forms.Splitter();
+            this.SuspendLayout();
+            this.list.Dock = System.Windows.Forms.DockStyle.Right;
+            this.list.Size = new System.Drawing.Size(160, 450);
+            this.splitter.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.splitter.Dock = System.Windows.Forms.DockStyle.Right;
+            this.splitter.Location = new System.Drawing.Point(637, 0);
+            this.splitter.MinExtra = 50;
+            this.splitter.MinSize = 40;
+            this.splitter.Name = "splitter";
+            this.splitter.Size = new System.Drawing.Size(3, 450);
+            this.splitter.TabIndex = 1;
+            this.splitter.TabStop = false;
+            this.splitter.SplitterMoving += new System.Windows.Forms.SplitterEventHandler(this.Moving);
+            this.splitter.SplitterMoved += new System.Windows.Forms.SplitterEventHandler(this.Moved);
+            this.Controls.Add(this.splitter);
+            this.Controls.Add(this.list);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.Panel list;
+          private System.Windows.Forms.Splitter splitter;
+        }
+        """,
+      ["Viewer.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Viewer : Form {
+          public Viewer() { InitializeComponent(); }
+          private void Moving(object sender, SplitterEventArgs e) { e.SplitX = System.Math.Max(e.SplitX, 200); }
+          private void Moved(object sender, SplitterEventArgs e) { Text = $"{e.X},{e.Y} {e.SplitX},{e.SplitY} {splitter.SplitPosition}"; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Viewer.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("WINFORMS_ORIGINAL"), converted);
+      Assert.That(converted, Does.Contain("new global::Hawkynt.NativeForms.Splitter()").And.Not.Contain("MigratedFrom"), converted);
+      Assert.That(converted, Does.Contain("splitter.SplitterMoving +=").And.Contain("splitter.SplitterMoved +="));
+      Assert.That(result.Files["Viewer.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Viewer.cs"]);
+    });
+
+    var splitter = (Splitter)DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog).Find("splitter")!;
+    Assert.Multiple(() => {
+      Assert.That(splitter.BorderStyle, Is.EqualTo(BorderStyle.FixedSingle));
+      Assert.That(splitter.Dock, Is.EqualTo(DockStyle.Right));
+      Assert.That(splitter.MinExtra, Is.EqualTo(50));
+      Assert.That(splitter.MinSize, Is.EqualTo(40));
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

@@ -262,6 +262,15 @@ public sealed partial class WinFormsMapping {
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
       ],
     },
+    Map("Splitter", "Control", "Splitter") with {
+      Properties = [
+        ..Same("MinExtra", "MinSize"),
+        Enum("BorderStyle"),
+      ],
+      Events = [
+        ..Same("SplitterMoved", "SplitterMoving"),
+      ],
+    },
     Map("SplitterPanel", "Panel", "Panel") with {
       Note = "SplitContainer.Panel1 and Panel2 are plain panels in NativeForms.",
     },
@@ -844,7 +853,6 @@ public sealed partial class WinFormsMapping {
     Missing("BindingNavigator", "ToolStrip", WinFormsFallback.Placeholder, "No record navigator; NativeForms binds to view models (Bind) instead of currency managers."),
     Missing("BindingSource", Component, WinFormsFallback.ConditionalCode, "No currency manager; bind to a view model member with Bind."),
     Missing("MdiClient", "Control", WinFormsFallback.Placeholder, "NativeForms has no MDI."),
-    Missing("Splitter", "Control", WinFormsFallback.Placeholder, "Use SplitContainer."),
     Missing("PrintPreviewControl", "Control", WinFormsFallback.Placeholder, "No printing support."),
     Missing("PrintPreviewDialog", "Form", WinFormsFallback.ConditionalCode, "No printing support."),
     Missing("PrintDialog", "CommonDialog", WinFormsFallback.ConditionalCode, "No printing support."),

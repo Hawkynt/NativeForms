@@ -118,6 +118,7 @@ the committed file.
 | `SegmentedControl` | owner-drawn | [segmentedcontrol.md](controls/segmentedcontrol.md) |
 | `SplitButton` / `DropDownButton` | owner-drawn | [splitbutton.md](controls/splitbutton.md) |
 | `SplitContainer` | owner-drawn | [splitcontainer.md](controls/splitcontainer.md) |
+| `Splitter` | owner-drawn | [splitter.md](controls/splitter.md) |
 | `StatusStrip` | owner-drawn | [statusstrip.md](controls/statusstrip.md) |
 | `TabControl` / `TabPage` | owner-drawn | [tabcontrol.md](controls/tabcontrol.md) |
 | `TableLayoutPanel` | owner-drawn layout | [tablelayoutpanel.md](controls/tablelayoutpanel.md) |

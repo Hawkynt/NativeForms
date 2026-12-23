@@ -565,6 +565,10 @@ strategy (may differ per platform; note exceptions inline).
       before the form is shown survives), keyboard splitter movement; `BorderStyle`, `IsSplitterFixed`,
       `SplitterIncrement`, cancelable `SplitterMoving` (`SplitterCancelEventArgs`) and `SplitterMoved` with the
       position (`SplitterEventArgs`), all mapped from WinForms (#454)
+- [x] `Splitter` (owner) — the classic bar docked beside a sibling docked to the same edge: a live drag
+      resizes that sibling within `MinSize`/`MinExtra`, `SplitPosition`, `SplitterMoving`/`SplitterMoved`
+      (`SplitterEventArgs`, `SplitX`/`SplitY` changeable while moving), Escape cancels a drag, arrow keys after
+      a click, the thickness kept across a dock change; WinForms' `Splitter` imports as it is (#454)
 - [x] `DockPanel` / `DockContent` (owner) — Visual-Studio-style docking manager: a lazy layout tree of
       splitter regions whose leaves are tab groups, a central document well, panes docked to any edge
       (tabbed + splittered), `Floating` panes in real top-level windows (secondary windows no longer
@@ -2052,6 +2056,7 @@ same commit. `—` = not applicable.
 | `GroupBox` (caption image, nesting)                                              | ✔     | ✔    | [controls/groupbox.md](controls/groupbox.md)                                                         |
 | `TabControl` / `TabPage`                                                         | ✔     | ✔    | [controls/tabcontrol.md](controls/tabcontrol.md)                                                     |
 | `SplitContainer`                                                                 | ✔     | ✔    | [controls/splitcontainer.md](controls/splitcontainer.md)                                             |
+| `Splitter` (docked bar resizing its docked neighbour)                            | ✔     | ✔    | [controls/splitter.md](controls/splitter.md)                                                         |
 | `Expander`                                                                       | ✔     | ✔    | [controls/expander.md](controls/expander.md)                                                         |
 | `Accordion` / `AccordionPane`                                                    | ✔     | ✔    | [controls/accordion.md](controls/accordion.md)                                                       |
 | `Ribbon` (tabs, groups, items + fields, group/tab flyouts, minimize-to-strip)    | ✔     | ✔    | [controls/ribbon.md](controls/ribbon.md)                                                             |

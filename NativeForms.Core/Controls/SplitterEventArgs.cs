@@ -3,8 +3,8 @@ using System.ComponentModel;
 namespace Hawkynt.NativeForms;
 
 /// <summary>
-/// Data for a splitter move (<see cref="SplitContainer.SplitterMoved"/>): where the pointer is, and where the
-/// bar's upper-left corner goes.
+/// Data for a splitter move (<see cref="SplitContainer.SplitterMoved"/>, <see cref="Splitter.SplitterMoving"/>,
+/// <see cref="Splitter.SplitterMoved"/>): where the pointer is, and where the bar's upper-left corner goes.
 /// </summary>
 /// <param name="x">The pointer's x-coordinate, in the raising control's client coordinates.</param>
 /// <param name="y">The pointer's y-coordinate, in the raising control's client coordinates.</param>
@@ -18,7 +18,9 @@ public class SplitterEventArgs(int x, int y, int splitX, int splitY) : EventArgs
   public int Y { get; } = y;
 
   /// <summary>
-  /// The x-coordinate of the bar's upper-left corner, in the <see cref="SplitContainer"/>'s client area.
+  /// The x-coordinate of the bar's upper-left corner: in the <see cref="SplitContainer"/>'s client area for a
+  /// split container, in the parent's client area for a <see cref="Splitter"/>. A
+  /// <see cref="Splitter.SplitterMoving"/> handler may change it to move the bar elsewhere.
   /// </summary>
   public int SplitX { get; set; } = splitX;
 

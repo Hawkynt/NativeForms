@@ -19,6 +19,7 @@ internal sealed class ToolboxViewTests {
       Assert.That(groups.Single(g => g.Category == "Common controls").Types.Select(t => t.Name), Does.Contain("Button").And.Contain("TextBox").And.Contain("Label"));
       Assert.That(groups.Single(g => g.Category == "Menus and navigation").Types.Select(t => t.Name), Does.Contain("ContextMenuStrip"), "a menu component sits with the menus");
       Assert.That(groups.Single(g => g.Category == "Selectors").Types.Select(t => t.Name), Does.Contain("HScrollBar").And.Contain("VScrollBar").And.Contain("TrackBar"), "a scroll bar picks a value, like a track bar");
+      Assert.That(groups.Single(g => g.Category == "Containers and layout").Types.Select(t => t.Name), Does.Contain("Splitter").And.Contain("SplitContainer"));
       foreach (var group in groups)
         Assert.That(group.Types.Select(t => t.Name), Is.Ordered.Using((IComparer<string>)StringComparer.OrdinalIgnoreCase), group.Category);
     });
