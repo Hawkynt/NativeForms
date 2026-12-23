@@ -27,7 +27,7 @@ public sealed partial class WinFormsMapping {
     Map("Control", Component, "Control") with {
       IsBase = true,
       Properties = [
-        ..Same("AccessibleDescription", "AccessibleName", "AllowDrop", "BackColor", "ContextMenuStrip", "Enabled", "ForeColor", "Location", "Margin", "MaximumSize", "Name", "Padding", "Size", "TabIndex", "TabStop", "Tag", "Text", "Visible"),
+        ..Same("AccessibleDescription", "AccessibleName", "AllowDrop", "BackColor", "CausesValidation", "ContextMenuStrip", "Enabled", "ForeColor", "Location", "Margin", "MaximumSize", "Name", "Padding", "Size", "TabIndex", "TabStop", "Tag", "Text", "Visible"),
         Enum("AccessibleRole"),
         Enum("Anchor"),
         Convert("Cursor", WinFormsConversion.Cursor),
@@ -40,7 +40,8 @@ public sealed partial class WinFormsMapping {
       ],
       Events = [
         ..Same("Click", "DoubleClick", "DragDrop", "DragEnter", "DragLeave", "DragOver", "Enter", "HelpRequested", "KeyDown", "KeyPress", "KeyUp", "Leave", "LocationChanged", "MouseDoubleClick", "MouseDown", "MouseEnter", "MouseLeave", "MouseMove", "MouseUp", "Move", "PreviewKeyDown", "Resize", "SizeChanged", "TextChanged"),
-        ..Same("BackColorChanged", "ClientSizeChanged", "ContextMenuStripChanged", "ControlAdded", "ControlRemoved", "CursorChanged", "DataContextChanged", "DockChanged", "DpiChangedAfterParent", "DpiChangedBeforeParent", "EnabledChanged", "FontChanged", "ForeColorChanged", "Layout", "MarginChanged", "MouseClick", "MouseHover", "PaddingChanged", "Paint", "ParentChanged", "RightToLeftChanged", "SystemColorsChanged", "TabIndexChanged", "TabStopChanged", "VisibleChanged"),
+        ..Same("BackColorChanged", "CausesValidationChanged", "ClientSizeChanged", "ContextMenuStripChanged", "ControlAdded", "ControlRemoved", "CursorChanged", "DataContextChanged", "DockChanged", "DpiChangedAfterParent", "DpiChangedBeforeParent", "EnabledChanged", "FontChanged", "ForeColorChanged", "Layout", "MarginChanged", "MouseClick", "MouseHover", "PaddingChanged", "Paint", "ParentChanged", "RightToLeftChanged", "SystemColorsChanged", "TabIndexChanged", "TabStopChanged", "VisibleChanged"),
+        ..Same("Validated", "Validating"),
         Drop("RegionChanged", "NativeForms controls have no Region, so nothing can change it and the event never fires."),
         Drop("StyleChanged", "NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event."),
       ],
@@ -147,6 +148,9 @@ public sealed partial class WinFormsMapping {
     },
     Map("ToolStripControlHost", "ToolStripItem", "ToolStripControlHost") with {
       IsBase = true,
+      Properties = [
+        ..Same("CausesValidation"),
+      ],
       Events = [
         ..HostedControlEvents(),
       ],
@@ -192,17 +196,28 @@ public sealed partial class WinFormsMapping {
         Enum("WindowState"),
         Convert("Icon", WinFormsConversion.Image, "A resource icon becomes SetIcon with its decoded pixels."),
         Unsupported("IsMdiContainer", WinFormsFallback.ConditionalCode, "NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL."),
+        Enum("AutoValidate"),
       ],
       Events = [
-        ..Same("Activated", "Deactivate", "DpiChanged", "FormClosed", "FormClosing", "HelpButtonClicked", "InputLanguageChanged", "InputLanguageChanging", "Load"),
+        ..Same("Activated", "AutoValidateChanged", "Deactivate", "DpiChanged", "FormClosed", "FormClosing", "HelpButtonClicked", "InputLanguageChanged", "InputLanguageChanging", "Load"),
         ..Same("FormBorderColorChanged", "FormCaptionBackColorChanged", "FormCaptionTextColorChanged", "FormCornerPreferenceChanged"),
         ..Same("MaximizedBoundsChanged", "MaximumSizeChanged", "MinimumSizeChanged", "ResizeBegin", "ResizeEnd", "Shown"),
       ],
+      Methods = [
+        ..Same("Validate", "ValidateChildren"),
+      ],
     },
-    Map("UserControl", "ContainerControl", "Panel") with {
-      Note = "The designer designs a user control's root as UserControl; the toolkit builds it on Panel, so its members map onto Panel's.",
+    Map("UserControl", "ContainerControl", "UserControl") with {
+      Note = "NativeForms' UserControl is a Panel, so the panel's members carry over.",
       Properties = [
+        Enum("AutoValidate"),
         Enum("BorderStyle"),
+      ],
+      Events = [
+        ..Same("AutoValidateChanged"),
+      ],
+      Methods = [
+        ..Same("Validate", "ValidateChildren"),
       ],
     },
     Map("Panel", "ScrollableControl", "Panel") with {
@@ -712,6 +727,7 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("MarqueeAnimationSpeed", "Maximum", "Minimum", "Step", "Value"),
         Enum("Style"),
+        Drop("CausesValidation", "A progress bar takes no focus and holds no input, so there is nothing to validate."),
       ],
       Events = [
         ..HostedControlEvents().Select(static e => Drop(e.Source, "A progress bar takes no focus or keys; WinForms hides the event too.")),
@@ -866,6 +882,7 @@ public sealed partial class WinFormsMapping {
     // cross-platform counterpart; all system sources keep their file-system part.
     EnumMap("AutoCompleteSource", "AutoCompleteSource", "FileSystem", "HistoryList=None", "RecentlyUsedList=None", "AllUrl=None", "AllSystemSources=FileSystem", "FileSystemDirectories", "CustomSource", "None", "ListItems"),
     EnumMap("AutoScaleMode", "AutoScaleMode", "None", "Font", "Dpi", "Inherit"),
+    EnumMap("AutoValidate", "AutoValidate", "Disable", "EnablePreventFocusChange", "EnableAllowFocusChange", "Inherit"),
     EnumMap("Border3DStyle", "Border3DStyle", "Adjust", "Bump", "Etched", "Flat", "Raised", "RaisedInner", "RaisedOuter", "Sunken", "SunkenInner", "SunkenOuter"),
     EnumMap("BorderStyle", "BorderStyle", "None", "FixedSingle", "Fixed3D"),
     EnumMap("CharacterCasing", "CharacterCasing", "Normal", "Upper", "Lower"),
@@ -937,7 +954,7 @@ public sealed partial class WinFormsMapping {
 
   /// <summary>The control events WinForms' ToolStripControlHost declares, which the toolkit's host forwards
   /// from its hosted control (the progress bar item hosts none).</summary>
-  private static IEnumerable<WinFormsMemberMap> HostedControlEvents() => Same("Enter", "KeyDown", "KeyPress", "KeyUp", "Leave");
+  private static IEnumerable<WinFormsMemberMap> HostedControlEvents() => Same("Enter", "KeyDown", "KeyPress", "KeyUp", "Leave", "Validated", "Validating");
 
   private static string Full(string name) => name.Contains('.', StringComparison.Ordinal) ? name : Forms + name;
 

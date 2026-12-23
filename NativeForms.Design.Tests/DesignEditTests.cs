@@ -215,6 +215,25 @@ internal sealed class DesignEditTests {
   }
 
   [Test]
+  public void Given_ValidationMembers_When_Written_Then_TheyRoundTrip() {
+    var doc = WinForms();
+    doc.SetProperty("button1", "CausesValidation", DesignValue.Bool(false));
+    doc.SetProperty(DesignDocument.RootName, "AutoValidate", DesignValue.Enum("AutoValidate", "EnableAllowFocusChange"));
+    doc.AddEventHandler("label1", "Validating", "label1_Validating");
+    doc.AddEventHandler("label1", "Validated", "label1_Validated");
+
+    var reread = DesignDocument.Parse(doc.Write());
+
+    Assert.Multiple(() => {
+      Assert.That(reread.Diagnostics, Is.Empty);
+      Assert.That(reread.FindComponent("button1")!.Properties.Single(p => p.Name == "CausesValidation").Value.Code, Is.EqualTo("false"));
+      Assert.That(reread.RootComponent.Properties.Single(p => p.Name == "AutoValidate").Value.Code, Does.EndWith("AutoValidate.EnableAllowFocusChange"));
+      Assert.That(reread.FindComponent("label1")!.Events, Does.Contain(new DesignEvent("Validating", "label1_Validating")));
+      Assert.That(reread.FindComponent("label1")!.Events, Does.Contain(new DesignEvent("Validated", "label1_Validated")));
+    });
+  }
+
+  [Test]
   public void Given_RemovedEventHandler_When_Written_Then_OnlyTheWiringLineIsGone() {
     var doc = WinForms();
 
