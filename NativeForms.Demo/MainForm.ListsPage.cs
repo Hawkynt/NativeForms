@@ -158,6 +158,8 @@ internal sealed partial class MainForm {
       ItemHeight = 22,
       AllowReorder = true,
       LabelEdit = true,
+      HideSelection = false,
+      HotTracking = true,
     };
     var solution = new TreeNode("Solution 🗂️") { ImageIndex = _IconFolder };
     var core = new TreeNode("Core") { ImageIndex = _IconFolder };
@@ -195,6 +197,10 @@ internal sealed partial class MainForm {
     tree.AfterSelect += (_, e) => this.SetStatus($"TreeView: \"{e.Node?.Text}\" selected.");
     tree.NodeDrop += (_, e) => this.SetStatus($"TreeView: dropped \"{e.DraggedNode.Text}\" {e.Location} \"{e.TargetNode?.Text}\".");
     tree.AfterLabelEdit += (_, e) => this.SetStatus($"TreeView: renamed to \"{e.Label}\".");
+    tree.NodeMouseClick += (_, e) => {
+      if (e.Button == MouseButtons.Right)
+        this.SetStatus($"TreeView: right-clicked \"{e.Node.FullPath}\".");
+    };
 
     var treeList = new TreeListView {
       Bounds = new(664, 292, 300, 220),

@@ -34,8 +34,10 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   private TreeNode? _editNode;
 
   // Drag-and-drop state. All null/zero until a press on a node with AllowDrop on.
-  private TreeNode? _pressedNode;   // node under the last left mouse-down — a drag candidate
+  private TreeNode? _pressedNode;   // node under the last left or right press — a drag candidate
+  private MouseButtons _pressButton; // the button of that press, for ItemDrag
   private int _pressX, _pressY;
+  private TreeNode? _clickNode;     // node under the last press, until its release raises NodeMouseClick
   private TreeNode? _dragNode;      // the node being dragged (non-null iff a drag is in flight)
   private TreeNode? _tipNode;       // the node whose tip is armed or showing
   private HoverTip? _tip;
@@ -116,7 +118,8 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     }
   }
 
-  /// <summary>The pixel height of a row (also the indent per level). Defaults to the theme row height.</summary>
+  /// <summary>The pixel height of a row (also the indent per level while <see cref="Indent"/> is unset).
+  /// Defaults to the theme row height.</summary>
   public int ItemHeight {
     get => _itemHeight ?? this.Theme.RowHeight;
     set {
@@ -210,8 +213,13 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     }
   }
 
-  /// <summary>Raised when a node starts being dragged (the pointer crossed the drag threshold).</summary>
-  public event EventHandler<TreeViewEventArgs>? ItemDrag;
+  /// <summary>
+  /// Raised when a node starts being dragged: a left or right press on it travelled past the drag threshold.
+  /// <see cref="ItemDragEventArgs.Item"/> is the <see cref="TreeNode"/>, <see cref="ItemDragEventArgs.Button"/>
+  /// the button held. The usual handler calls <see cref="Control.DoDragDrop(object, DragDropEffects)"/>; with
+  /// <see cref="AllowReorder"/> on, a left drag then moves the node within the tree.
+  /// </summary>
+  public event EventHandler<ItemDragEventArgs>? ItemDrag;
 
   /// <summary>Raised continuously as the drop target changes during a drag; set
   /// <see cref="TreeNodeDragEventArgs.Cancel"/> to reject the current target (no marker, no drop).</summary>
@@ -318,7 +326,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   protected virtual void OnAfterCheck(TreeViewEventArgs e) => this.AfterCheck?.Invoke(this, e);
 
   /// <summary>Raises <see cref="ItemDrag"/>.</summary>
-  protected virtual void OnItemDrag(TreeViewEventArgs e) => this.ItemDrag?.Invoke(this, e);
+  protected virtual void OnItemDrag(ItemDragEventArgs e) => this.ItemDrag?.Invoke(this, e);
 
   /// <summary>Raises <see cref="NodeDragOver"/>.</summary>
   protected virtual void OnNodeDragOver(TreeNodeDragEventArgs e) => this.NodeDragOver?.Invoke(this, e);
@@ -362,57 +370,107 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
   /// <summary>Scrolls so the given (visible) node's row is inside the client area.</summary>
   internal void ScrollNodeIntoView(TreeNode node) {
-    if (_rows.ScrollIntoView(node))
+    if (this.Scrollable && _rows.ScrollIntoView(node))
       this.Invalidate();
   }
 
   /// <summary>The left edge of a node's glyph/line cell; negative when that cell is suppressed.</summary>
   private int GlyphCellLeft(TreeNode node)
-      => (this.ShowRootLines ? node.Level : node.Level - 1) * this.ItemHeight;
+      => (this.ShowRootLines ? node.Level : node.Level - 1) * this.Indent;
+
+  /// <summary>Where the parts of a node's row start, left to right: the glyph cell, the check box or state image,
+  /// the icon and the label. A part the node does not show has a left of -1.</summary>
+  private readonly record struct RowLayout(int GlyphLeft, int ContentLeft, int CheckLeft, int StateLeft, int StateIndex, int IconLeft, int IconIndex, int TextLeft) {
+    /// <summary>The right edge of the check cell (a check box or the state image standing in for it).</summary>
+    public int CheckRight => this.IconLeft >= 0 ? this.IconLeft : this.TextLeft;
+  }
+
+  /// <summary>Lays out a node's row the way <see cref="PaintRow"/> draws it and the mouse hit-tests it.</summary>
+  private RowLayout LayoutRow(TreeNode node, bool selected, int rowHeight) {
+    var glyphLeft = this.GlyphCellLeft(node);
+    var x = glyphLeft + this.Indent;
+    var contentLeft = x;
+    var iconCell = (rowHeight - 4) + _IconGap;
+    var backend = this.Backend;
+
+    int checkLeft = -1, stateLeft = -1, stateIndex = -1;
+    var states = this.StateImageList;
+    if (this.CheckBoxes) {
+      if (states is not null && backend is not null && states.Count > 0) {
+        stateLeft = x;
+        stateIndex = node.Checked && states.Count > 1 ? 1 : 0;
+        x += iconCell;
+      } else {
+        checkLeft = x;
+        x += CheckCellWidth;
+      }
+    } else if (states is not null && backend is not null) {
+      var index = ImageList.ResolveIndex(states, node.StateImageIndex, node.StateImageKey);
+      if (index >= 0 && index < states.Count) {
+        stateLeft = x;
+        stateIndex = index;
+        x += iconCell;
+      }
+    }
+
+    int iconLeft = -1, iconIndex = -1;
+    var images = this.ImageList;
+    if (images is not null && backend is not null) {
+      var index = node.ResolveIconIndex(images, selected, this.ImageDefaults);
+      if (index >= 0 && index < images.Count) {
+        iconLeft = x;
+        iconIndex = index;
+        x += iconCell;
+      }
+    }
+
+    return new(glyphLeft, contentLeft, checkLeft, stateLeft, stateIndex, iconLeft, iconIndex, x);
+  }
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
     _tip?.Hide();
     this.EndEdit(cancel: false); // a click elsewhere commits a pending rename
     this.Focus();
-    if (e.Button != MouseButtons.Left)
-      return;
-
     var count = _rows.Count;
     var row = _rows.TopIndex + (e.Y / this.ItemHeight);
-    if (row < 0 || row >= count) {
+    if (e.Y < 0 || row >= count) {
       _lastClickNode = null;
+      _clickNode = null;
       return;
     }
 
     var node = _rows[row];
-    var indent = this.ItemHeight;
-    var glyphCellLeft = this.GlyphCellLeft(node);
-    var contentLeft = glyphCellLeft + indent;
+    _clickNode = node;
+    if (e.Button != MouseButtons.Left) {
+      // A right press neither selects nor toggles, as in WinForms; it may still start a drag.
+      if (e.Button == MouseButtons.Right)
+        this.ArmPress(node, e);
 
-    if (this.ShowPlusMinus && node.HasChildren && glyphCellLeft >= 0 && e.X >= glyphCellLeft && e.X < contentLeft) {
+      return;
+    }
+
+    var layout = this.LayoutRow(node, ReferenceEquals(node, _selectedNode), this.ItemHeight);
+    if (this.ShowPlusMinus && node.HasChildren && layout.GlyphLeft >= 0 && e.X >= layout.GlyphLeft && e.X < layout.ContentLeft) {
       _lastClickNode = null;
       node.Toggle();
       return;
     }
 
-    if (this.CheckBoxes && e.X >= contentLeft && e.X < contentLeft + CheckCellWidth) {
+    if (this.CheckBoxes && e.X >= layout.ContentLeft && e.X < layout.CheckRight) {
       _lastClickNode = null;
       node.Checked = !node.Checked;
       return;
     }
 
     this.SelectedNode = node;
-
-    if (this.AllowReorder) {
-      _pressedNode = node;
-      _pressX = e.X;
-      _pressY = e.Y;
-    }
+    this.ArmPress(node, e);
 
     var now = Environment.TickCount64;
     if (ReferenceEquals(node, _lastClickNode) && now - _lastClickTicks <= this.Theme.DoubleClickTime) {
       _lastClickNode = null;
+      _clickNode = null; // the second press of a double click raises no NodeMouseClick of its own
+      this.OnNodeMouseDoubleClick(new TreeNodeMouseClickEventArgs(node, MouseButtons.Left, 2, e.X, e.Y));
       node.Toggle();
       return;
     }
@@ -421,9 +479,18 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     _lastClickTicks = now;
   }
 
+  /// <summary>Remembers a press on a node as a drag candidate: it becomes <see cref="ItemDrag"/> once it travels.</summary>
+  private void ArmPress(TreeNode node, MouseEventArgs e) {
+    _pressedNode = node;
+    _pressButton = e.Button;
+    _pressX = e.X;
+    _pressY = e.Y;
+  }
+
   /// <inheritdoc/>
   protected override void OnMouseMove(MouseEventArgs e) {
     this.TrackTipNode(e);
+    this.TrackHotNode(e);
     if (_dragNode is not null) {
       _dragPoint = new Point(e.X, e.Y);
       this.UpdateDropTarget(e.Y);
@@ -438,18 +505,33 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     if (Math.Abs(e.X - _pressX) < _DragThreshold && Math.Abs(e.Y - _pressY) < _DragThreshold)
       return;
 
-    _dragNode = _pressedNode;
+    var node = _pressedNode;
+    var button = _pressButton;
+    _pressedNode = null; // one ItemDrag per press
+    _clickNode = null;   // and no click on its release
+    this.HideNodeTip();
+    this.EndHover();
+    this.OnItemDrag(new ItemDragEventArgs(button, node));
+    if (!this.AllowReorder || button != MouseButtons.Left || !ReferenceEquals(node.Host, this))
+      return;
+
+    _dragNode = node;
     _dragPoint = new Point(e.X, e.Y);
-    this.OnItemDrag(new TreeViewEventArgs(_dragNode));
     this.UpdateDropTarget(e.Y);
   }
 
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
     _pressedNode = null;
+    var clicked = _clickNode;
+    _clickNode = null;
     var dragged = _dragNode;
-    if (dragged is null)
+    if (dragged is null) {
+      if (clicked is not null && ReferenceEquals(this.GetNodeAt(e.X, e.Y), clicked))
+        this.OnNodeMouseClick(new TreeNodeMouseClickEventArgs(clicked, e.Button, 1, e.X, e.Y));
+
       return;
+    }
 
     var target = _dropTarget;
     var location = _dropLocation;
@@ -470,8 +552,11 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   /// <inheritdoc/>
   protected override void OnMouseLeave(EventArgs e) {
     this.HideNodeTip();
-    if (_dragNode is null)
+    this.EndHover();
+    if (_dragNode is null) {
       _pressedNode = null;
+      _clickNode = null;
+    }
   }
 
   // --- Node tooltips -----------------------------------------------------------------------------
@@ -646,7 +731,11 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
+    if (!this.Scrollable)
+      return;
+
     this.HideNodeTip(); // the rows move out from under the pointer
+    this.EndHover();
     _rows.ScrollBy(-Math.Sign(e.Delta) * 3);
     this.Invalidate();
   }
@@ -656,6 +745,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     _tipNode = null;
     _tip?.Dispose(); // its timer and popup belong to the backend that just went away
     _tip = null;
+    this.DisposeHover();
   }
 
   /// <inheritdoc/>
@@ -772,17 +862,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
     var rowHeight = this.ItemHeight;
     var y = (row - top) * rowHeight;
-    var x = this.GlyphCellLeft(node) + rowHeight; // content left (glyph cell + indent)
-    if (this.CheckBoxes)
-      x += CheckCellWidth;
-
-    var images = this.ImageList;
-    if (images is not null && this.Backend is not null) {
-      var index = node.ResolveIconIndex(images, ReferenceEquals(node, _selectedNode));
-      if (index >= 0 && index < images.Count)
-        x += (rowHeight - 4) + _IconGap;
-    }
-
+    var x = this.LayoutRow(node, ReferenceEquals(node, _selectedNode), rowHeight).TextLeft;
     return new Rectangle(x + _TextPad, y, Math.Max(24, this.Width - x - (2 * _TextPad)), rowHeight);
   }
 
@@ -795,8 +875,9 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     var rowHeight = this.ItemHeight;
     var top = _rows.TopIndex;
     var last = Math.Min(_rows.Count, top + this.VisibleRowCount + 1);
+    var drawMode = this.EffectiveDrawMode;
     for (var i = top; i < last; ++i)
-      this.PaintRow(g, theme, _rows[i], (i - top) * rowHeight, rowHeight);
+      this.PaintRow(g, theme, _rows[i], (i - top) * rowHeight, rowHeight, drawMode);
 
     if (_dragNode is not null && _dropValid)
       this.PaintDropMarker(g, theme, rowHeight);
@@ -804,7 +885,8 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     if (_dragNode is not null && this.ShowDragImage)
       this.PaintDragImage(g, theme, rowHeight);
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    if (this.BorderStyle != BorderStyle.None)
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
   }
 
   /// <summary>Paints a translucent image of the dragged node — its icon and label — under the
@@ -815,7 +897,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     var iconSize = rowHeight - 4;
 
     var images = this.ImageList;
-    var iconIndex = images is not null ? node.ResolveIconIndex(images, selected: false) : -1;
+    var iconIndex = images is not null ? node.ResolveIconIndex(images, selected: false, this.ImageDefaults) : -1;
     var hasIcon = images is not null && this.Backend is not null && iconIndex >= 0 && iconIndex < images.Count;
     var iconWidth = hasIcon ? iconSize + _IconGap : 0;
 
@@ -848,7 +930,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
       return;
     }
 
-    var left = Math.Max(0, this.GlyphCellLeft(_dropTarget!) + rowHeight);
+    var left = Math.Max(0, this.GlyphCellLeft(_dropTarget!) + this.Indent);
     var markerY = _dropLocation == TreeViewDropLocation.Above ? y : y + rowHeight;
     markerY = Math.Clamp(markerY, 1, this.Height - 2);
     var right = this.Width - 2;
@@ -857,50 +939,77 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     g.DrawLine(color, right, markerY - 2, right, markerY + 2);
   }
 
-  private void PaintRow(IGraphics g, ITheme theme, TreeNode node, int y, int rowHeight) {
-    var selected = ReferenceEquals(node, _selectedNode);
-    if (selected)
+  private void PaintRow(IGraphics g, ITheme theme, TreeNode node, int y, int rowHeight, TreeViewDrawMode drawMode) {
+    var isSelected = ReferenceEquals(node, _selectedNode);
+    if (drawMode == TreeViewDrawMode.OwnerDrawAll && this.OwnerDrawNode(g, node, new Rectangle(0, y, this.Width, rowHeight), isSelected))
+      return;
+
+    var selected = isSelected && this.SelectionShown;
+    var fullRow = this.FullRowSelect;
+    if (selected && fullRow)
       GlyphRenderer.FillSelection(g, theme, new Rectangle(0, y, this.Width, rowHeight));
 
-    var indent = rowHeight;
-    var glyphCellLeft = this.GlyphCellLeft(node);
-    var contentLeft = glyphCellLeft + indent;
+    var indent = this.Indent;
+    var layout = this.LayoutRow(node, isSelected, rowHeight);
 
     if (this.ShowLines)
-      this.PaintLines(g, theme, node, y, rowHeight, glyphCellLeft, contentLeft);
+      this.PaintLines(g, theme, node, y, rowHeight, indent, layout.GlyphLeft, layout.ContentLeft);
 
-    if (this.ShowPlusMinus && node.HasChildren && glyphCellLeft >= 0)
-      ExpandGlyph.Draw(g, theme, glyphCellLeft, y, indent, rowHeight, node.IsExpanded);
+    if (this.ShowPlusMinus && node.HasChildren && layout.GlyphLeft >= 0)
+      ExpandGlyph.Draw(g, theme, layout.GlyphLeft, y, indent, rowHeight, node.IsExpanded);
 
-    var x = contentLeft;
-    if (this.CheckBoxes) {
+    if (layout.CheckLeft >= 0) {
       var boxTop = y + ((rowHeight - this.Theme.CheckBoxSize) / 2);
-      GlyphRenderer.DrawCheckBox(g, theme, new(x + 2, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), node.Checked);
-      x += CheckCellWidth;
+      GlyphRenderer.DrawCheckBox(g, theme, new(layout.CheckLeft + 2, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), node.Checked);
     }
 
-    x = this.PaintImage(g, node, selected, x, y, rowHeight);
+    var backend = this.Backend;
+    var iconSize = rowHeight - 4;
+    var imageState = !this.Enabled ? ImageDrawState.Disabled : selected ? ImageDrawState.Selected : ImageDrawState.Normal;
+    if (layout.StateLeft >= 0)
+      this.StateImageList!.Draw(g, backend!, theme, layout.StateIndex, new Rectangle(layout.StateLeft + _TextPad, y + 2, iconSize, iconSize), imageState);
+
+    if (layout.IconLeft >= 0)
+      this.ImageList!.Draw(g, backend!, theme, layout.IconIndex, new Rectangle(layout.IconLeft + _TextPad, y + 2, iconSize, iconSize), imageState);
 
     if (ReferenceEquals(node, _editNode))
       return; // the hosted editor covers the label while renaming
 
-    var textRect = new Rectangle(x + _TextPad, y, this.Width - x - (2 * _TextPad), rowHeight);
-    if (!selected && node.BackColor is { IsEmpty: false } back) {
-      // Like the classic tree, the fill covers the label rather than the whole row.
-      var labelWidth = g.MeasureText(node.Text, this.Font).Width + (2 * _TextPad);
-      g.FillRectangle(back, new Rectangle(x, y, Math.Min(labelWidth, Math.Max(0, this.Width - x)), rowHeight));
-    }
+    var x = layout.TextLeft;
+    var labelWidth = !fullRow || drawMode == TreeViewDrawMode.OwnerDrawText || (!selected && !node.BackColor.IsEmpty) || this.IsHot(node)
+        ? g.MeasureText(node.Text, this.Font).Width + (2 * _TextPad)
+        : 0;
+    var labelRect = new Rectangle(x, y, Math.Min(labelWidth, Math.Max(0, this.Width - x)), rowHeight);
+    if (drawMode == TreeViewDrawMode.OwnerDrawText && this.OwnerDrawNode(g, node, labelRect, isSelected))
+      return;
 
-    var textColor = selected ? theme.SelectionText : node.ForeColor is { IsEmpty: false } fore ? fore : this.ForeColor;
+    if (selected && !fullRow)
+      GlyphRenderer.FillSelection(g, theme, labelRect);
+    else if (!selected && node.BackColor is { IsEmpty: false } back)
+      g.FillRectangle(back, labelRect); // like the classic tree, the fill covers the label rather than the whole row
+
+    var hot = this.IsHot(node);
+    var textColor = selected ? theme.SelectionText
+        : hot ? theme.Accent
+        : node.ForeColor is { IsEmpty: false } fore ? fore : this.ForeColor;
+    var textRect = new Rectangle(x + _TextPad, y, this.Width - x - (2 * _TextPad), rowHeight);
     g.DrawText(node.Text, this.Font, textColor, textRect, ContentAlignment.MiddleLeft);
+    if (hot && node.Text.Length > 0) {
+      var size = g.MeasureText(node.Text, this.Font);
+      var underline = y + Math.Min(rowHeight - 1, (rowHeight + size.Height) / 2);
+      g.DrawLine(textColor, textRect.X, underline, textRect.X + Math.Min(size.Width, textRect.Width), underline);
+    }
   }
 
-  private void PaintLines(IGraphics g, ITheme theme, TreeNode node, int y, int rowHeight, int glyphCellLeft, int contentLeft) {
-    // Dotted faint connectors, the platform tree's look, in the disabled-text color.
-    var color = theme.DisabledText;
+  /// <summary>Whether <paramref name="node"/> is drawn hot: under the pointer while <see cref="HotTracking"/> is on.</summary>
+  private bool IsHot(TreeNode node) => _options is { HotTracking: true } options && ReferenceEquals(node, options.HotNode);
+
+  private void PaintLines(IGraphics g, ITheme theme, TreeNode node, int y, int rowHeight, int indent, int glyphCellLeft, int contentLeft) {
+    // Dotted faint connectors, the platform tree's look, in the disabled-text color unless LineColor says otherwise.
+    var color = this.LineColor is { IsEmpty: false } line ? line : theme.DisabledText;
     var midY = y + (rowHeight / 2);
     if (glyphCellLeft >= 0) {
-      var midX = glyphCellLeft + (rowHeight / 2);
+      var midX = glyphCellLeft + (indent / 2);
       DrawConnector(g, color, midX, midY, contentLeft, midY);
       if (node.HasPreviousSibling || node.Parent is not null)
         DrawConnector(g, color, midX, y, midX, midY);
@@ -912,7 +1021,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     for (var ancestor = node.Parent; ancestor is not null; ancestor = ancestor.Parent) {
       var cellLeft = this.GlyphCellLeft(ancestor);
       if (cellLeft >= 0 && ancestor.HasNextSibling) {
-        var midX = cellLeft + (rowHeight / 2);
+        var midX = cellLeft + (indent / 2);
         DrawConnector(g, color, midX, y, midX, y + rowHeight);
       }
     }
@@ -933,21 +1042,5 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     }
 
     g.DrawLine(color, x1, y1, x2, y2, 1, DashStyle.Dot);
-  }
-
-  private int PaintImage(IGraphics g, TreeNode node, bool selected, int x, int y, int rowHeight) {
-    var images = this.ImageList;
-    var backend = this.Backend;
-    if (images is null || backend is null)
-      return x;
-
-    var index = node.ResolveIconIndex(images, selected);
-    if (index < 0 || index >= images.Count)
-      return x;
-
-    var iconSize = rowHeight - 4;
-    var state = !this.Enabled ? ImageDrawState.Disabled : selected ? ImageDrawState.Selected : ImageDrawState.Normal;
-    images.Draw(g, backend, this.Theme, index, new Rectangle(x + _TextPad, y + 2, iconSize, iconSize), state);
-    return x + iconSize + _IconGap;
   }
 }

@@ -527,6 +527,44 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void TreeView_with_the_WinForms_options_repaint_allocates_nothing() {
+    // Tree-wide and state images, a label-only highlight, hot tracking, a custom indent and line colour:
+    // every option's paint path runs on value types.
+    var images = new ImageList(16);
+    images.Add(new int[16 * 16]);
+    images.Add(new int[16 * 16]);
+    var tree = new TreeView {
+      Bounds = new(0, 0, 240, 200), ImageList = images, ImageIndex = 0, SelectedImageIndex = 1, StateImageList = images,
+      FullRowSelect = false, HideSelection = false, HotTracking = true, Indent = 30, LineColor = System.Drawing.Color.Red,
+      BorderStyle = BorderStyle.FixedSingle,
+    };
+    var root = tree.Nodes.Add("root");
+    root.Nodes.Add("child").StateImageIndex = 1;
+    root.ExpandAll();
+    tree.SelectedNode = root;
+
+    Assert.That(MeasureSteadyStatePaint(tree), Is.Zero);
+  }
+
+  [Test]
+  public void TreeView_owner_drawn_repaint_allocates_nothing() {
+    // The owner-draw arguments are reused, so a tree whose handler draws some labels and hands the rest
+    // back with DrawDefault stays as cheap as a plain one.
+    var tree = new TreeView { Bounds = new(0, 0, 240, 200), DrawMode = TreeViewDrawMode.OwnerDrawText };
+    var root = tree.Nodes.Add("root");
+    root.Nodes.Add("child");
+    root.ExpandAll();
+    tree.DrawNode += static (_, e) => {
+      if (e.Node.Level == 0)
+        e.Graphics.FillRectangle(System.Drawing.Color.Gold, e.Bounds);
+      else
+        e.DrawDefault = true;
+    };
+
+    Assert.That(MeasureSteadyStatePaint(tree), Is.Zero);
+  }
+
+  [Test]
   public void TreeListView_steady_state_repaint_allocates_nothing() {
     var tree = new TreeListView { Bounds = new(0, 0, 320, 200) };
     tree.Columns.AddRange(

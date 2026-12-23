@@ -14,6 +14,7 @@ public sealed class DesignOutlineView : TreeView {
     ArgumentNullException.ThrowIfNull(outline);
     this.Outline = outline;
     this.AllowReorder = true;
+    this.HideSelection = false; // the selection mirrors the surface's, which usually has the focus
 
     this.AfterSelect += (_, e) => {
       if (!_syncing && e.Node?.Tag is string name)

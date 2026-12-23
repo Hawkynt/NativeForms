@@ -661,7 +661,7 @@ internal sealed class TreeViewTests {
     var tree = MakeTree();
     tree.AllowReorder = true;
     TreeNode? dragged = null;
-    tree.ItemDrag += (_, e) => dragged = e.Node;
+    tree.ItemDrag += (_, e) => dragged = (TreeNode?)e.Item;
     BeginDrag(tree, fromRow: 1, toRow: 0, TreeViewDropLocation.Above, out _);
 
     Assert.That(dragged, Is.SameAs(tree.Nodes[1]).Or.SameAs(tree.Nodes[0]));

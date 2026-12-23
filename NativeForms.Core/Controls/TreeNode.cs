@@ -22,6 +22,8 @@ public sealed class TreeNode {
     public Color ForeColor;
     public Color BackColor;
     public string ToolTipText = string.Empty;
+    public int StateImageIndex = -1;
+    public string? StateImageKey;
   }
 
   private Style? _style;
@@ -148,6 +150,76 @@ public sealed class TreeNode {
     }
 
     return ImageList.ResolveIndex(images, this.ImageIndex, this.ImageKey);
+  }
+
+  /// <summary>
+  /// The concrete icon index for this node with the tree's defaults behind its own images: while
+  /// <paramref name="selected"/> the node's selected image, then the tree's; otherwise (or when neither is
+  /// set) the node's image, then the tree's. Each pair prefers its index over its key.
+  /// </summary>
+  internal int ResolveIconIndex(ImageList? images, bool selected, in TreeImageDefaults defaults) {
+    if (selected) {
+      var chosen = ImageList.ResolveIndex(images, this.SelectedImageIndex, this.SelectedImageKey);
+      if (chosen < 0)
+        chosen = ImageList.ResolveIndex(images, defaults.SelectedImageIndex, defaults.SelectedImageKey);
+
+      if (chosen >= 0)
+        return chosen;
+    }
+
+    var index = ImageList.ResolveIndex(images, this.ImageIndex, this.ImageKey);
+    return index >= 0 ? index : ImageList.ResolveIndex(images, defaults.ImageIndex, defaults.ImageKey);
+  }
+
+  /// <summary>The index of the node's state image in the tree's <see cref="TreeView.StateImageList"/>, or -1
+  /// (the default) for none. With <see cref="TreeView.CheckBoxes"/> on, the state list's first two images show
+  /// the check state instead.</summary>
+  public int StateImageIndex {
+    get => _style?.StateImageIndex ?? -1;
+    set {
+      if (this.StateImageIndex == value)
+        return;
+
+      (_style ??= new()).StateImageIndex = value;
+      _host?.Invalidate();
+    }
+  }
+
+  /// <summary>The key of the node's state image, used when <see cref="StateImageIndex"/> is unset (&lt; 0).</summary>
+  public string? StateImageKey {
+    get => _style?.StateImageKey;
+    set {
+      if (this.StateImageKey == value)
+        return;
+
+      (_style ??= new()).StateImageKey = value;
+      _host?.Invalidate();
+    }
+  }
+
+  /// <summary>
+  /// The labels from the root down to this node, joined by the tree's <see cref="TreeView.PathSeparator"/>
+  /// (a backslash for a node of another control or one that is not attached), as WinForms' <c>FullPath</c>.
+  /// </summary>
+  public string FullPath {
+    get {
+      if (this.Parent is null)
+        return this.Text;
+
+      var separator = (_host as TreeView)?.PathSeparator ?? TreeView.DefaultPathSeparator;
+      var builder = new System.Text.StringBuilder();
+      this.AppendPath(builder, separator);
+      return builder.ToString();
+    }
+  }
+
+  private void AppendPath(System.Text.StringBuilder builder, string separator) {
+    if (this.Parent is { } parent) {
+      parent.AppendPath(builder, separator);
+      builder.Append(separator);
+    }
+
+    builder.Append(this.Text);
   }
 
   /// <summary>

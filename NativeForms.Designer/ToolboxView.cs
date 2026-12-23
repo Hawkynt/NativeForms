@@ -15,6 +15,7 @@ internal sealed class ToolboxView : TreeView {
   /// <summary>Lists a catalog's toolbox, each type with its icon (<see cref="DesignerIcons.ToolboxKey"/>).</summary>
   public ToolboxView(DesignerCatalog catalog) {
     ArgumentNullException.ThrowIfNull(catalog);
+    this.HideSelection = false;
     var groups = Groups(catalog);
     this.ImageList = DesignerIcons.CreateImageList(16, [.. groups.SelectMany(g => g.Types).Select(DesignerIcons.ToolboxKey)]);
     foreach (var group in groups) {
