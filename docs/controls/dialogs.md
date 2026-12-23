@@ -4,7 +4,7 @@
 
 ![Dialogs in the NativeForms demo](../screenshots/12-messagebox.png)
 
-`Hawkynt.NativeForms.MessageBox` (static) · `CommonDialog` subclasses · strategy: **native** (`MessageBoxW`/`GetOpenFileNameW` family/`SHBrowseForFolderW`/`ChooseColorW`/`ChooseFontW` on Win32; `GtkMessageDialog`/`GtkFileChooserDialog`/GTK choosers on Linux)
+`Hawkynt.NativeForms.MessageBox` (static) · `CommonDialog` subclasses · strategy: **native** (`MessageBoxW`/`IFileDialog` with the `GetOpenFileNameW` family and `SHBrowseForFolderW` as the classic fallback/`ChooseColorW`/`ChooseFontW` on Win32; `GtkMessageDialog`/`GtkFileChooserDialog`/GTK choosers on Linux; `NSAlert`/`NSOpenPanel`/`NSSavePanel`/`NSColorPanel`/`NSFontPanel` on macOS)
 
 ## Usage
 
@@ -31,9 +31,13 @@ The owner-drawn box (custom button labels or a custom icon image) lays out at th
 
 The standard overloads can show the toolkit's themed, owner-drawn box instead: `MessageBox.UseOwnerDrawn` (`bool?`) forces it on or off. Left `null`, the default, it is used under a dark theme (the platform box would show light) and not in high contrast. `MessageBox.ButtonCaptions` (`Func<DialogResult, string>?`) localises the owner-drawn box's standard buttons; `&` marks a mnemonic, and a null or empty answer keeps the English caption. The default and cancel buttons and the returned `DialogResult` match the platform box (`MessageBoxThemedTests`).
 
+## CommonDialog
+
+Every dialog is a `Component` (so a designer file creates it in the component tray and a container disposes it) and carries `Tag` (`object?`, never read by the toolkit) and the `HelpRequest` event, raised when the user presses the Help button a dialog's `ShowHelp` asks for. Which platform can show that button is listed in [docs/backends.md](../backends.md#common-dialog-options).
+
 ## File dialogs
 
-`OpenFileDialog` and `SaveFileDialog` share the `FileDialog` base:
+`OpenFileDialog` and `SaveFileDialog` share the `FileDialog` base. Names and defaults are those of Windows Forms:
 
 | Name | Type | Default | Description |
 |---|---|---|---|
@@ -42,18 +46,40 @@ The standard overloads can show the toolkit's themed, owner-drawn box instead: `
 | `FilterIndex` | `int` | `1` | The 1-based index of the initially selected filter entry, as in WinForms. |
 | `InitialDirectory` | `string` | `""` | The directory the dialog starts in; empty picks the platform default. |
 | `Title` | `string` | `""` | The title-bar caption; empty picks the platform default. |
+| `DefaultExt` | `string` | `""` | The extension (a leading dot is dropped) a name typed without one gets. |
+| `AddExtension` | `bool` | `true` | Add `DefaultExt`, else the current filter entry's first real extension, to a name without one. |
+| `SupportMultiDottedExtensions` | `bool` | `false` | A pattern's extension is everything after its first dot (`*.tar.gz` adds `tar.gz`). |
+| `CheckFileExists` | `bool` | `false` (`true` on `OpenFileDialog`) | Refuse a name that does not exist, with a warning. |
+| `CheckPathExists` | `bool` | `true` | Refuse a name whose folder does not exist. |
+| `ValidateNames` | `bool` | `true` | Refuse names with characters a path cannot hold; off skips every check but `FileOk`, as in Windows Forms. |
+| `DereferenceLinks` | `bool` | `true` | A chosen shortcut or symbolic link answers with its target. |
+| `RestoreDirectory` | `bool` | `false` | Put the process's current directory back after the dialog closes. |
+| `ShowHiddenFiles` | `bool` | `false` | List hidden and system files. |
+| `ShowHelp` | `bool` | `false` | Show a Help button that raises `HelpRequest`. |
+| `AddToRecent` | `bool` | `true` | Add the chosen file to the platform's recent documents. |
+| `ShowPinnedPlaces` | `bool` | `true` | Show the pinned places of the navigation pane. |
+| `OkRequiresInteraction` | `bool` | `false` | OK stays disabled until the user has interacted with the view. |
+| `AutoUpgradeEnabled` | `bool` | `true` | Use the platform's current dialog rather than its legacy one. |
 
-`OpenFileDialog` adds `Multiselect` (`bool`, default `false`) and read-only `FileNames` (`string[]`, all selected paths after OK — one element unless `Multiselect`; `FileName` is always the first). `SaveFileDialog` prompts before overwriting an existing file.
+`FileOk` (`CancelEventHandler`) is raised once every check passed, before the dialog returns, with `FileName` (and `FileNames`) already carrying the choice; `Cancel = true` refuses it and the dialog stays open — or opens again where the user was, on a platform that cannot keep it open.
+
+`OpenFileDialog` adds `Multiselect` (`bool`, default `false`) and read-only `FileNames` (`string[]`, all selected paths after OK — one element unless `Multiselect`; `FileName` is always the first), `ShowReadOnly` (an "open as read-only" box, default `false`), `ReadOnlyChecked` (its start state and, after OK, the user's answer), `SelectReadOnly` (`true`; off refuses read-only files) and `ShowPreview` (`false`). `SaveFileDialog` adds `OverwritePrompt` (`true`), `CreatePrompt` (`false`), `CheckWriteAccess` (`true`; a new file is probed and not left behind) and `ExpandedMode` (`true`).
+
+**Where the checks run.** The backend reports which checks its dialog performs itself (`IPlatformBackend.HandledFileDialogFlags`); the core runs the rest on what the dialog answered, in Windows Forms' order — name validity, links, extension, folder, existence, then the save dialog's prompts and write probe, then `FileOk`. The prompts and warnings are `MessageBox`es whose texts are `Strings.FileDialog…`. A backend that can refuse a confirmed choice without closing (all three do) runs that check through `FileDialogOptions.Validate` inside its dialog; anywhere else a refusal reopens the dialog on the same name and folder. A prompt the platform asked about a name the core then extended is asked again for the extended name.
 
 **Filter syntax**: display texts and glob patterns alternate around `'|'` — `"Text files|*.txt|All files|*.*"`; several patterns per entry separate with `';'` (`"*.txt;*.log"`). The setter validates eagerly: an odd number of segments throws `ArgumentException` at assignment, not at show time.
 
 ## FolderBrowserDialog
 
-`SelectedPath` (default `""`) seeds the initial location and carries the chosen directory after `DialogResult.OK`; `Title` as above. `Description` (default `""`) says what to pick; the platform folder pickers have no separate description line, so it becomes the title while `Title` is empty. Cancel keeps the previous path.
+`SelectedPath` (default `""`) seeds the initial location and carries the chosen directory after `DialogResult.OK`; with `Multiselect` (`false`), `SelectedPaths` holds every chosen directory (`SelectedPath` is the first). `Title` as above. `Description` (default `""`) says what to pick; the platform folder pickers have no separate description line, so it becomes the title while `Title` is empty, or always with `UseDescriptionForTitle` (`false`). `InitialDirectory` (`""`) is the start while `SelectedPath` is empty, then `RootFolder` (`Environment.SpecialFolder`, `Desktop` — which leaves the start to the platform); on the classic Win32 browser `RootFolder` roots the tree. `ShowNewFolderButton` (`true`), `ShowHiddenFiles` (`false`), `AddToRecent` (`true`), `ShowPinnedPlaces` (`true`), `OkRequiresInteraction` (`false`) and `AutoUpgradeEnabled` (`true`) work as on the file dialogs. Cancel keeps the previous path.
 
 ## ColorDialog / FontDialog
 
-`ColorDialog.Color` (default `Color.Black`) and `FontDialog.Font` (default the theme's `DefaultFont`) seed the initial selection and carry the choice after `DialogResult.OK`; Cancel keeps the previous value. The GTK font chooser round-trips through Pango.
+`ColorDialog.Color` (default `Color.Black`) and `FontDialog.Font` (default the theme's `DefaultFont`) seed the initial selection and carry the choice after `DialogResult.OK`; Cancel keeps the previous value.
+
+`ColorDialog` options: `AllowFullOpen` (`true`), `FullOpen` (`false`), `AnyColor` (`false`), `SolidColorOnly` (`false`), `ShowHelp` (`false`).
+
+`FontDialog` options: `ShowEffects` (`true`; underline and strikeout, carried in the font's style), `ShowColor` (`false`; the text colour in `FontDialog.Color`, default black, needs `ShowEffects`), `ShowApply` (`false`; an Apply button raising `Apply` with `Font` and `Color` already updated), `ShowHelp` (`false`), `MinSize`/`MaxSize` (`0` = no limit; the answer is clamped to them on every platform, and raising one past the other moves the other along), `FixedPitchOnly`, `FontMustExist`, `ScriptsOnly` (all `false`), `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts` (all `true`). Without `ShowEffects` the font keeps the underline and strikeout it had. The GTK font chooser round-trips through Pango.
 
 ## Modal forms: Form.ShowDialog
 
@@ -64,16 +90,16 @@ Any [`Form`](form.md) runs modally via `ShowDialog(Form? owner = null)`: the for
 - Assigning `Form.CancelButton` defaults that button's `DialogResult` to `Cancel` when it still has none; Enter/Escape click `AcceptButton`/`CancelButton` through the form's dialog-key chain, fed by focused owner-drawn controls (see [form.md](form.md)).
 - The form unrealizes on close (`FormClosed` fires, the peer is disposed) and can be shown again; calling `ShowDialog` while already modal throws `InvalidOperationException`.
 
-`ModalTests` pin all of the above; `DialogTests` pin the option forwarding, filter parsing/validation, OK/Cancel round-trips of every common dialog and the no-backend exception.
+`ModalTests` pin all of the above; `DialogTests` pin the option forwarding, filter parsing/validation, OK/Cancel round-trips of every common dialog and the no-backend exception; `DialogOptionsTests` pin every option's defaults and forwarding and the core's checks — prompts, warnings, extension rules, `FileOk`, the stay-open and reopen paths — through the headless dialog fakes.
 
 ## Notes
 
 - Common dialogs are not controls: nothing realizes, there is no peer to keep — construct, set options, `ShowDialog()`, read the properties back after `OK`.
-- Per [docs/PRD.md](../PRD.md) §7.8: `MessageBox`, `ColorDialog` and `FontDialog` are done; the file dialogs pend `FilterIndex` write-back, the folder browser pends the Win32 initial-directory hook.
+- Per [docs/PRD.md](../PRD.md) §7.8: `MessageBox`, `ColorDialog`, `FontDialog`, the folder browser and the option sets are done; the file dialogs pend `FilterIndex` write-back (the extension rule therefore follows the entry the dialog opened on).
 
 ## Differences from System.Windows.Forms
 
 - **No `MessageBoxDefaultButton`** — the platform's own default-button convention applies (typically the first/affirmative button); there are no `MessageBoxOptions` either.
-- **File dialogs carry the core option set only**: no `DefaultExt`, `AddExtension`, `CheckFileExists`/`CheckPathExists`, `RestoreDirectory`, `ValidateNames` or `OverwritePrompt` toggle (`SaveFileDialog` always prompts before overwriting) — the platform dialog's own behavior stands in for the missing knobs.
-- `ColorDialog`/`FontDialog` are seed-and-read only: no `AllowFullOpen`/`CustomColors`, no `ShowEffects`/`MinSize`/`MaxSize`.
+- **Every option exists; not every platform has every one.** The presentation hints that are Windows shell features (pinned places, the interaction requirement, the legacy dialog, the compact save dialog) work on Win32 and change nothing elsewhere; [docs/backends.md](../backends.md#common-dialog-options) lists each option per backend. A refused `FileOk` keeps the dialog open on all three platforms.
+- No `CustomColors`, `ClientGuid`, `CustomPlaces`, `Reset()` or `OpenFile()` (not part of the designer's option set).
 - On GTK, closing a message box via the window manager maps to the mildest verdict of its button set (see above) — Win32 disables the close box in the same situations instead.

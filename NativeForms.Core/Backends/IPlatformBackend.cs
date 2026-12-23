@@ -241,6 +241,28 @@ public interface IPlatformBackend {
   Font? ShowFontDialog(Font font);
 
   /// <summary>
+  /// Which of the checks in <paramref name="options"/> the dialog this backend would show for them
+  /// performs itself (overwrite and create prompts, existence checks, extension adding …); the core
+  /// runs the rest after the dialog answers. The default claims none.
+  /// </summary>
+  FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options) => FileDialogFlags.None;
+
+  /// <summary>
+  /// Shows the platform's native color picker with the full option set of
+  /// <see cref="ColorDialog"/>. Returns the chosen color, or <see langword="null"/> when cancelled.
+  /// The default ignores every option but the color.
+  /// </summary>
+  Color? ShowColorDialog(in ColorDialogOptions options) => this.ShowColorDialog(options.Color);
+
+  /// <summary>
+  /// Shows the platform's native font picker with the full option set of <see cref="FontDialog"/>.
+  /// Returns the chosen font and text colour, or <see langword="null"/> when cancelled. The default
+  /// ignores every option but the font and hands the colour back unchanged.
+  /// </summary>
+  FontDialogResult? ShowFontDialog(in FontDialogOptions options)
+      => this.ShowFontDialog(options.Font) is { } font ? new FontDialogResult(font, options.Color) : null;
+
+  /// <summary>
   /// Places plain text on the system clipboard, replacing its current content. The seam behind copy
   /// gestures (a grid's Ctrl+C); non-text formats are not part of the contract.
   /// </summary>

@@ -1023,11 +1023,18 @@ strategy (may differ per platform; note exceptions inline).
 ### 7.8 Dialogs (native common dialogs)
 - [x] `MessageBox.Show` (buttons/icons mapped; `MessageBoxW` / `GtkMessageDialog`)
 - [~] `OpenFileDialog` / `SaveFileDialog` — WinForms filter syntax, `FilterIndex`, `Multiselect`
-      (`GetOpenFileNameW` family / `GtkFileChooserDialog`); `FilterIndex` write-back pending
-- [~] `FolderBrowserDialog` (`SHBrowseForFolderW` / GTK select-folder), `Description` shown as the
-      title while `Title` is empty; Win32 initial-directory hook pending
+      (`IFileDialog` with the `GetOpenFileNameW` family as the classic fallback / `GtkFileChooserDialog`);
+      `FilterIndex` write-back pending
+- [x] `FolderBrowserDialog` (`IFileOpenDialog` folder picker, `SHBrowseForFolderW` seeded through its
+      callback / GTK select-folder), `Description` shown as the title while `Title` is empty
 - [x] `ColorDialog`, `FontDialog` (`ChooseColorW`/`ChooseFontW` / GTK choosers with Pango
       round-trip)
+- [x] The full option sets of the common dialogs (#462): every `CommonDialog`, `FileDialog`,
+      `OpenFileDialog`, `SaveFileDialog`, `FolderBrowserDialog`, `ColorDialog` and `FontDialog` member the
+      WinForms designer offers (`Tag`, `HelpRequest`, `FileOk`, `Apply`, the checks, prompts and
+      presentation options), native per backend where the platform has the option and run by the core
+      inside the dialog where it has not; dialogs are components in the designer's tray. Per-backend
+      matrix in [backends.md](backends.md#common-dialog-options); `DialogOptionsTests`
 - [ ] `PrintDialog`/printing (later / optional)
 
 ### 7.9 Modern extras (controls users expect today; owner-drawn, native-themed)
