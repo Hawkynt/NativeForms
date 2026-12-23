@@ -34,6 +34,7 @@ errors.Clear();                     // every error and per-control setting gone
 | `GetError(Control control)` | method | | The control's message, or an empty string. |
 | `SetIconAlignment(Control control, ErrorIconAlignment value)` / `GetIconAlignment` | method | `MiddleRight` | Where the icon sits: left or right of the control, level with its top, middle or bottom. A shown icon moves at once. |
 | `SetIconPadding(Control control, int padding)` / `GetIconPadding` | method | `0` | The gap in pixels between the control and its icon. A shown icon moves at once. |
+| `RightToLeft` | `bool` | `false` | Mirrors every icon alignment (`MiddleRight` sits left of the control, a left one right of it); shown icons move at once. `GetIconAlignment` still returns what was set. Raises `RightToLeftChanged`. |
 | `Tag` | `object?` | `null` | Arbitrary caller data; the toolkit never reads it (every `Component` has it). |
 | `Clear()` | method | | Removes every error, icon and per-control setting, and stops following the controls. |
 | `Dispose()` | method | | `Clear()`, then releases the tip and the blink timer. |
@@ -71,7 +72,7 @@ errors.Clear();                     // every error and per-control setting gone
   `UpdateBinding`; NativeForms binds to view models with `Bind`, so set the message from the view
   model's validation instead.
 - **No `ContainerControl`**: the icon always goes into the marked control's own parent.
-- **No `RightToLeft`** mirroring of the alignment, and no `CanExtend`.
+- **No `CanExtend`**, and `RightToLeft` mirrors only the icon placement, not the tip's reading order.
 - **`Icon` is an `IImage`**, not a `System.Drawing.Icon`.
 - **The provider holds a strong reference to every control it has an error or a setting for** until
   `Clear()` runs or the provider is disposed — dispose it with the form it serves.

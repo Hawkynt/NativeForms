@@ -435,6 +435,7 @@ internal sealed class WinFormsConversionTests {
             this.errors.SetError(this.name, "Required");
             this.errors.BlinkStyle = System.Windows.Forms.ErrorBlinkStyle.NeverBlink;
             this.errors.BlinkRate = 500;
+            this.errors.RightToLeft = true;
             this.errors.ContainerControl = this;
             this.ClientSize = new System.Drawing.Size(300, 100);
             this.Controls.Add(this.name);
@@ -483,7 +484,7 @@ internal sealed class WinFormsConversionTests {
       Assert.That(doc.HasErrors, Is.False, designer);
       Assert.That(scene.Tray.Select(c => c.Name), Does.Contain("errors"), "the designer tray shows it");
       Assert.That(ToolkitCatalog.Catalog.Find(doc.FindComponent("errors")!.TypeName), Is.Not.Null);
-      Assert.That(doc.FindComponent("errors")!.Properties.Select(p => p.Name), Does.Contain("BlinkRate").And.Contain("BlinkStyle"));
+      Assert.That(doc.FindComponent("errors")!.Properties.Select(p => p.Name), Does.Contain("BlinkRate").And.Contain("BlinkStyle").And.Contain("RightToLeft"));
     });
   }
 

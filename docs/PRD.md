@@ -1002,7 +1002,8 @@ strategy (may differ per platform; note exceptions inline).
       `BlinkStyle`/`BlinkRate` (five blinks ending lit, WinForms phases), `SetIconAlignment`/`SetIconPadding`;
       an owner-drawn icon beside the control in its parent, outside its bounds, that follows it on move,
       resize, hide and reparent, is skipped by flow/table/anchor layout and Tab, shows the message as a
-      tip, and publishes it with the control's accessible description (`ErrorProviderTests`)
+      tip, and publishes it with the control's accessible description; `RightToLeft` mirrors the alignment
+      (#463) (`ErrorProviderTests`)
 
 ### 7.7 Media & misc
 - [x] `PictureBox` (owner) — `Image`, `SizeMode` (Normal/Stretch/Center/Zoom letterbox), `BorderStyle`
@@ -2985,8 +2986,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       (`WinFormsTierTests`), and the designer lists, edits and round-trips the members
       (`DesignDateControlMembersTests`).
 - [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
-      `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle` and `Icon` carried over, `ContainerControl`
-      and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind
+      `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle`, `Icon`, `RightToLeft` and `Tag` carried over
+      (#463), `ContainerControl`, `Site` and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind
       validation stays live (`WinFormsConversionTests`)
 - [x] Fallback policy (#236, `WinFormsFallbacks`): placeholder `Panel` with name, bounds, docking and children
       and `[MigratedFrom]` for a control without a counterpart; components without one kept under

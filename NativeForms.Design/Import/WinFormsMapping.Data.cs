@@ -675,12 +675,16 @@ public sealed partial class WinFormsMapping {
     },
     Map("ErrorProvider", Component, "ErrorProvider") with {
       Properties = [
-        ..Same("BlinkRate", "Tag"),
+        ..Same("BlinkRate", "RightToLeft", "Tag"),
         Enum("BlinkStyle"),
         Convert("Icon", WinFormsConversion.Image),
         Drop("ContainerControl", "Each icon goes into the parent of the control it marks; there is no container to name."),
+        Drop("Site", "The design-time site the WinForms designer hosts the component in; NativeForms components are not sited, and InitializeComponent never sets it."),
         Unsupported("DataSource", WinFormsFallback.ConditionalCode, "No currency manager; set the messages from the view model's validation with SetError."),
         Unsupported("DataMember", WinFormsFallback.ConditionalCode, "No currency manager; set the messages from the view model's validation with SetError."),
+      ],
+      Events = [
+        ..Same("RightToLeftChanged"),
       ],
       Methods = [
         ..Same("SetError", "SetIconAlignment", "SetIconPadding"),
