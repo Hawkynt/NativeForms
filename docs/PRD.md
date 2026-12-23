@@ -2910,7 +2910,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       unsupported); `WinFormsTranslation` rules for assignments, reads, event subscriptions through an adapter
       lambda and calls, applied in `InitializeComponent` and code-behind (`NotifyIcon.MouseClick`/`MouseDoubleClick`
       through `Click`/`DoubleClick`, `MonthCalendar.SetDate` as `SetSelectionRange` (`SelectionRange` itself is native since #457),
-      `Form.ControlBox` as two assignments, `ToolStripButton.CheckState` both ways); compat members keep their
+      `Form.ControlBox` as two assignments, `ToolStripButton.CheckState` both ways, later `ToolStripTextBox.Lines`
+      through `Text` both ways, #461); compat members keep their
       shape, and the converted project references `Hawkynt.NativeForms.WinForms` only when a file uses one
       (`Control.UseWaitCursor`). Every rule and compat member is compiled by the mapping test; the converted form
       reopens, and the original handler runs with WinForms' arguments (`WinFormsTierTests`); `winforms-import.md`

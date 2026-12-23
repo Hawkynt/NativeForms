@@ -61,6 +61,8 @@ events, plus the item model (`Enabled`, `Visible`, `ToolTipText`, `Tag`).
   `Left`/`Center`/`Right` to `MiddleLeft`/`MiddleCenter`/`MiddleRight`.
 - The overflow menu lists the item as a row with its text rather than hosting the box in the
   drop-down; picking the row raises the item's `Click`.
+- **No `Lines`.** The importer translates WinForms' `Lines` into `Text`: an assignment joins the lines
+  with `Environment.NewLine`, a read splits `Text` at its line breaks.
 - No `Modified`, `HideSelection`, `ShortcutsEnabled`, `WordWrap`, auto-completion or the
   `…Changed` notifications for the individual settings (`ReadOnlyChanged`,
   `TextBoxTextAlignChanged`, …).

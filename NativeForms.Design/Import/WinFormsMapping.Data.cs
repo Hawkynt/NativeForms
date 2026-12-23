@@ -570,6 +570,10 @@ public sealed partial class WinFormsMapping {
         Enum("BorderStyle"),
         Enum("CharacterCasing"),
         Enum("TextBoxTextAlign"),
+        Translate("Lines", new() {
+          Set = "{target}.Text = string.Join(global::System.Environment.NewLine, {value});",
+          Get = "({target}.Text.Length == 0 ? global::System.Array.Empty<string>() : {target}.Text.ReplaceLineEndings(\"\\n\").Split('\\n'))",
+        }, "The lines are the text split at its line breaks, and joined with Environment.NewLine, as in WinForms."),
       ],
       Events = [
         ..Same("TextChanged"),

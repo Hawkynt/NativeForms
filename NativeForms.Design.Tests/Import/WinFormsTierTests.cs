@@ -19,11 +19,13 @@ internal sealed class WinFormsTierTests : ImportFixture {
         this.calendar = new System.Windows.Forms.MonthCalendar();
         this.bar = new System.Windows.Forms.ToolStrip();
         this.pin = new System.Windows.Forms.ToolStripButton();
+        this.query = new System.Windows.Forms.ToolStripTextBox();
         this.SuspendLayout();
         this.tray.Text = "Shop";
         this.tray.MouseClick += new System.Windows.Forms.MouseEventHandler(this.TrayClicked);
         this.calendar.SelectionRange = new System.Windows.Forms.SelectionRange(new System.DateTime(2026, 3, 2, 0, 0, 0, 0), new System.DateTime(2026, 3, 4, 0, 0, 0, 0));
-        this.bar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.pin });
+        this.bar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.pin, this.query });
+        this.query.Lines = new string[] { "first", "second" };
         this.pin.CheckState = System.Windows.Forms.CheckState.Indeterminate;
         this.pin.CheckStateChanged += new System.EventHandler(this.PinChanged);
         this.ClientSize = new System.Drawing.Size(400, 300);
@@ -36,6 +38,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       private System.Windows.Forms.MonthCalendar calendar;
       private System.Windows.Forms.ToolStrip bar;
       private System.Windows.Forms.ToolStripButton pin;
+      private System.Windows.Forms.ToolStripTextBox query;
     }
     """;
 
@@ -53,6 +56,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       private void TrayClicked(object sender, MouseEventArgs e) => Clicked = $"{e.Button} {e.Clicks} {e.X},{e.Y} {sender == tray}";
       private void PinChanged(object sender, EventArgs e) {}
       public CheckState PinState() => pin.CheckState;
+      public string[] QueryLines() => query.Lines;
       public void Pick(DateTime day) => calendar.SetDate(day);
       public void Busy(bool on) { UseWaitCursor = on; }
       public void Plain(Form other) {
@@ -110,6 +114,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(designer, Does.Contain("this.calendar.SelectionRange = new global::Hawkynt.NativeForms.SelectionRange(new System.DateTime(2026, 3, 2, 0, 0, 0, 0), new System.DateTime(2026, 3, 4, 0, 0, 0, 0));").Or.Contain("this.calendar.SelectionRange = new SelectionRange(new System.DateTime(2026, 3, 2, 0, 0, 0, 0), new System.DateTime(2026, 3, 4, 0, 0, 0, 0));"), designer);
       Assert.That(designer, Does.Contain("this.pin.Checked = global::Hawkynt.NativeForms.CheckState.Indeterminate != global::Hawkynt.NativeForms.CheckState.Unchecked;"));
       Assert.That(designer, Does.Contain("this.pin.CheckedChanged += this.PinChanged;"));
+      Assert.That(designer, Does.Contain("this.query.Text = string.Join(global::System.Environment.NewLine, new string[] { \"first\", \"second\" });"));
       Assert.That(designer, Does.Contain("this.MinimizeBox &= false;").And.Contain("this.MaximizeBox &= false;"));
       Assert.That(DesignDocument.Parse(designer).Diagnostics, Is.Empty, designer);
     });
@@ -127,6 +132,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(Field<MonthCalendar>(shop, "calendar").SelectionStart, Is.EqualTo(new DateTime(2026, 3, 2)));
       Assert.That(Field<MonthCalendar>(shop, "calendar").SelectionEnd, Is.EqualTo(new DateTime(2026, 3, 4)));
       Assert.That(Field<ToolStripButton>(shop, "pin").Checked, Is.True, "Indeterminate shows as checked");
+      Assert.That(Field<ToolStripTextBox>(shop, "query").Text, Is.EqualTo("first" + Environment.NewLine + "second"));
       Assert.That(shop.MinimizeBox || shop.MaximizeBox, Is.False);
     });
   }
@@ -143,6 +149,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(code, Does.Contain("this.UseWaitCursor = on;"));
       Assert.That(code, Does.Contain("tray.DoubleClick += (__sender, __e) => ((global::System.EventHandler<global::Hawkynt.NativeForms.MouseEventArgs>)((sender, e) => DoubleClicks += e.Clicks))(__sender, "));
       Assert.That(code, Does.Contain("(pin.Checked ? global::Hawkynt.NativeForms.CheckState.Checked : global::Hawkynt.NativeForms.CheckState.Unchecked)"));
+      Assert.That(code, Does.Contain("(query.Text.Length == 0 ? global::System.Array.Empty<string>() : query.Text.ReplaceLineEndings(\"\\n\").Split('\\n'))"));
       Assert.That(code, Does.Contain("calendar.SetSelectionRange(day, day);"));
       Assert.That(code, Does.Contain("other.MinimizeBox &= false;").And.Contain("other.MaximizeBox &= false;"));
       Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => (i.File, i.Item)),
@@ -159,6 +166,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(shop.UseWaitCursor, Is.True);
       Assert.That(Field<MonthCalendar>(shop, "calendar").Cursor, Is.SameAs(Cursors.Wait), "the compat member, as in WinForms");
       Assert.That(shop.GetType().GetMethod("PinState")!.Invoke(shop, []), Is.EqualTo(CheckState.Checked));
+      Assert.That(shop.GetType().GetMethod("QueryLines")!.Invoke(shop, []), Is.EqualTo(new[] { "first", "second" }));
     });
   }
 
