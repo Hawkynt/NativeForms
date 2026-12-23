@@ -106,6 +106,20 @@ internal sealed class ControlMinimumSizeTests {
   }
 
   [Test]
+  public void A_form_raises_MinimumSizeChanged_and_MaximumSizeChanged_after_clamping() {
+    var form = new Form { Size = new(100, 100) };
+    var seen = new List<string>();
+    form.MinimumSizeChanged += (_, _) => seen.Add($"min {form.Size.Width}x{form.Size.Height}");
+    form.MaximumSizeChanged += (_, _) => seen.Add($"max {form.Size.Width}x{form.Size.Height}");
+
+    form.MinimumSize = new(200, 150);
+    form.MinimumSize = new(200, 150);
+    form.MaximumSize = new(300, 160);
+
+    Assert.That(seen, Is.EqualTo(new[] { "min 200x150", "max 200x150" }));
+  }
+
+  [Test]
   public void Scaling_scales_the_floor_and_keeps_the_scaled_size() {
     var panel = new Panel { Size = new(100, 40), MinimumSize = new(100, 40) };
     panel.Scale(new SizeF(0.5f, 0.5f));
