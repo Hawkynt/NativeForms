@@ -25,6 +25,7 @@ internal sealed partial class Autopilot {
     "30-native", "31-web", "32-diagram",
     "33-mdi",
     "34-print",
+    "35-charts",
   ];
 
   /// <summary>Poses and photographs every page and every state worth a picture.</summary>

@@ -1,0 +1,104 @@
+# Chart
+
+> An owner-drawn chart in its own package: series of points drawn as lines, splines, steps, areas, stacked areas, columns, bars, stacked and 100 % stacked columns and bars, pies, donuts, scatters, bubbles, candlesticks and OHLC bars, in one or more chart areas with their axes, keyed by legends and headed by titles. The model follows the WinForms DataVisualization chart, so imported charts keep working. For dashboards, reports and any data that reads better as a picture.
+
+`Hawkynt.NativeForms.Charting.Chart` · package: `Hawkynt.NativeForms.Charting` · strategy: **owner-drawn** · peer: `ICanvasPeer`
+
+## Usage
+
+```csharp
+using Hawkynt.NativeForms.Charting;
+
+var chart = new Chart { Dock = DockStyle.Fill, ChartType = ChartType.Column, Title = "Revenue" };
+var north = chart.Series.Add("North");
+north.Points.AddXY("Q1", 12);
+north.Points.AddXY("Q2", 17);
+north.Points.AddXY("Q3", 9);
+chart.Series.Add("South").Points.DataBindY(new[] { 8d, 11d, 15d });
+chart.YAxis.Title = "kEUR";
+
+var trend = chart.Series.Add("Trend");
+trend.ChartType = ChartType.Spline;            // series of different types share an area
+trend.Points.DataBind(orders, o => o.Quarter, o => o.Average);
+
+chart.DataPointClicked += (_, e) => Console.WriteLine($"{e.Series.Name}: {e.DataPoint.YValues[0]}");
+```
+
+`Chart` lives in a package of its own so the core stays small: `dotnet add package Hawkynt.NativeForms.Charting`.
+The designer lists it in the toolbox under *Data & visualization*.
+
+## Model
+
+| Type | What it is |
+|---|---|
+| `ChartSeries` | `Name`, `Points`, `ChartType` (`null` takes the chart's), `Color`, `BorderColor`, `LineWidth`, `LineStyle`, `ShowMarkers`, `MarkerStyle`, `MarkerSize`, `MarkerColor`, `ChartArea`, `Legend`, `LegendText`, `IsVisibleInLegend`, `IsValueShownAsLabel`, `LabelFormat`, `YAxisType` (primary or secondary value axis), `IsXValueIndexed`, `ToolTip`, `Visible`. |
+| `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`. |
+| `ChartPointCollection` | `AddXY(x, y…)` (a string or date X becomes a category or date), `AddY(y…)`, `DataBindXY(xs, ys…)`, `DataBindY(ys…)`, typed `DataBind(items, x, y)` / `DataBindY(items, y)`. |
+| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `BackColor`, `BorderColor`, `BorderWidth`, `Visible`. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
+| `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval`, `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`), `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `Categories`, `Visible`. |
+| `ChartLegend` | `Name`, `Position` (`ChartDocking`), `TextColor`, `BackgroundColor`, `BorderColor`, `BorderWidth`, `Font`, `Visible`. Empty `Legends` shows one implicit legend on the right while `ShowLegend` is on. |
+| `ChartTitle` | `Text`, `Font`, `ForeColor`, `BackColor`, `Docking`, `Alignment`, `Visible`; `chart.Title` and `chart.Subtitle` are the quick way to one heading. |
+
+Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.ChartArea = "Prices"`).
+
+## API
+
+### Properties
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ChartType` | `ChartType` | `Line` | The type of every series that does not set its own. |
+| `ColorPalette` | `ChartColorPalette` | `Theme` | The colours series take in turn: `Theme` derives them from the accent (pure colours in high contrast); the WinForms palettes (`BrightPastel`, `Bright`, `Pastel`, `Excel`, `Berry`, …) and `Custom` with `CustomColors`. |
+| `ShowLegend` | `bool` | `true` | Whether the implicit legend shows while `Legends` is empty. |
+| `ShowDataLabels` / `DataLabelPosition` | `bool` / `ChartDataLabelPosition` | `false` / `Top` | Value labels on every point (a series' `IsValueShownAsLabel` does it for one). |
+| `EnableTooltips` | `bool` | `true` | Hover tips: the point's `ToolTip`, or series, X and value. |
+| `SelectionMode` | `ChartSelectionMode` | `None` | `Single`, `Multiple` or `Series`: clicking selects points. |
+| `EnableCrosshair` | `bool` | `false` | A crosshair follows the pointer over the plot. |
+| `BorderlineColor` / `BorderlineWidth` / `BorderlineDashStyle` | | `Empty` / `0` / `Solid` | A frame around the whole chart. |
+| `ChartPadding` | `int` | `8` | The room around the content. |
+
+### Methods and events
+
+| Name | Description |
+|---|---|
+| `HitTest(x, y)` | What is under a point: `ChartHitTestResult` with `ElementType` (`DataPoint`, `DataPointLabel`, `Legend`, `LegendItem`, `Axis`, `AxisTitle`, `Title`, `PlotArea`, `None`), the series and point index. |
+| `DataPointClicked` / `DataPointHovered` | A point was clicked or came under the pointer. |
+| `LegendItemClicked` | A legend item was clicked; unless handled, it hides or shows its series (or its slice). |
+| `SelectionChanged` | The selected points changed. |
+| `Customize` | Before each layout pass: adjust series, axes or labels from the data. |
+| `PrePaint` / `PostPaint` | Draw under or over the chart through `ChartPaintEventArgs.Graphics`. |
+
+### Chart types
+
+Each type is drawn by a `ChartRenderer`; `ChartRenderers.Register` replaces one or adds your own for a
+type, statically and without reflection. This release ports `Line`, `Spline`, `Step`, `Area`, `StepArea`,
+`StackedArea`, `StackedArea100`, `Column`, `Bar`, `StackedColumn`, `StackedBar`, `StackedColumn100`,
+`StackedBar100`, `Pie`, `Donut`, `Scatter`, `Bubble`, `Candlestick` and `OHLC`. A renderer computes its
+geometry in `Layout` (once per change of data, size or theme) into reusable buffers, and `Render` only
+draws it, so a repaint allocates nothing.
+
+## Notes
+
+- Axes pick round ranges and intervals (1, 2 or 5 × 10ⁿ); labels that would overlap are thinned out,
+  and the secondary value axis appears once a series uses it.
+- Labels and markers stay inside the chart; the plot clips lines to a margin around it.
+- Text, grid and axis colours come from the theme; series colours from the palette unless set.
+- Binding by member name (`DataSource`, `XValueMember`, `YValueMembers`) is not supported: it needs
+  reflection. Use the typed `DataBind` overloads.
+
+## Differences from WinForms
+
+| WinForms (`System.Windows.Forms.DataVisualization.Charting`) | NativeForms |
+|---|---|
+| `Series`, `DataPoint`, `Legend`, `Title`, `Axis`, `Grid`, `LabelStyle`, `HitTestResult` | `ChartSeries`, `ChartPoint`, `ChartLegend`, `ChartTitle`, `ChartAxis`, `ChartGrid`, `ChartLabelStyle`, `ChartHitTestResult` |
+| `ChartArea.AxisX` / `AxisY` / `AxisY2` | `XAxis` / `YAxis` / `Y2Axis` |
+| `Chart.Palette`, `PaletteCustomColors` | `ColorPalette`, `CustomColors` |
+| `Series.BorderWidth`, `BorderDashStyle`, `Enabled` | `LineWidth`, `LineStyle`, `Visible` |
+| `Axis.IsLogarithmic`, `IsReversed`, `TitleForeColor` | `ScaleType = Logarithmic`, `Inverted`, `TitleColor` |
+| `Legend.Docking`, `ForeColor`, `BackColor`, `Enabled` | `Position`, `TextColor`, `BackgroundColor`, `Visible` |
+| `SeriesChartType.Point`, `StepLine`, `Doughnut`, `Stock` | `Scatter`, `Step`, `Donut`, `OHLC` |
+| Defaults: column series, `BrightPastel`, no legend unless added, thin lines without markers | `Line`, `Theme`, an implicit legend, 2 px lines with markers (the importer restores the WinForms defaults) |
+| 3-D, annotations, strip lines, zoom and scroll bars, data manipulator, range, radar, polar, funnel and pyramid types | Not available yet |
+
+The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
+code and swaps the DataVisualization package for `Hawkynt.NativeForms.Charting`.

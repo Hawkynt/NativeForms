@@ -1632,7 +1632,9 @@ strategy (may differ per platform; note exceptions inline).
       slice; `Customize`/`PrePaint`/`PostPaint`, `DataPointClicked`/`DataPointHovered`. Laid out once per
       change of data, size or theme; a repaint of every type allocates nothing (`ChartTests`,
       `PaintAllocationTests`, autopilot "Charts"). The remaining FrameworkExtensions chart families are
-      #555, the diagram control #556
+      #555, the diagram control #556, the import of the FrameworkExtensions charts #557. The WinForms
+      importer converts DataVisualization charts, restoring their defaults, and swaps the package
+      (`WinFormsConversionTests`, `WinFormsTierTests`); the designer lists and round-trips `Chart`
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object
@@ -2266,6 +2268,7 @@ same commit. `—` = not applicable.
 | `ZoomPanel` (wheel-zoom, pan, rulers, grid, zoom slider)                         | ✔     | ✔    | [controls/zoompanel.md](controls/zoompanel.md)                                                       |
 | `Ruler` (units, zoom, origin, highlight, guides)                                 | ✔     | ✔    | [controls/ruler.md](controls/ruler.md)                                                               |
 | `GraphView` (nodes, ports, edges, groups, minimap, highlighting, layout hook)     | ✔     | ✔    | [controls/graphview.md](controls/graphview.md)                                                       |
+| `Chart` (line, area, bar, pie, scatter, bubble, financial; axes, legends, titles) | ✔     | ✔    | [controls/chart.md](controls/chart.md)                                                               |
 | `PropertyGrid` (typed rows, pickers, attribute generator)                        | ✔     | ✔    | [controls/propertygrid.md](controls/propertygrid.md)                                                 |
 | `CodeTextBox` (gutter, tokenizer, completion)                                    | ✔     | ✔    | [controls/codetextbox.md](controls/codetextbox.md)                                                   |
 | `WebView` (WebView2 / WebKitGTK, placeholder)                                    | ✔     | ✔    | [controls/webview.md](controls/webview.md)                                                           |

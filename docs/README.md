@@ -69,6 +69,7 @@ clock faces) keeps the committed file.
 | `Breadcrumb` | owner-drawn | [breadcrumb.md](controls/breadcrumb.md) |
 | `Button` | native | [button.md](controls/button.md) |
 | `CalendarView` | owner-drawn | [calendarview.md](controls/calendarview.md) |
+| `Chart` (line, area, bar, pie, scatter, bubble, financial; package `Hawkynt.NativeForms.Charting`) | owner-drawn | [chart.md](controls/chart.md) |
 | `CheckBox` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [checkbox.md](controls/checkbox.md) |
 | `CheckedListBox` | owner-drawn (never promoted — its row check boxes are its own painting) | [checkedlistbox.md](controls/checkedlistbox.md) |
 | `ClockFace` | owner-drawn + popup dial | [clockface.md](controls/clockface.md) |
