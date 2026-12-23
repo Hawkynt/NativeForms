@@ -555,9 +555,33 @@ public class MaskedTextBox : TextBox {
     }
   }
 
+  /// <inheritdoc/>
+  /// <remarks>Copies the selection in <see cref="CutCopyMaskFormat"/> while a mask is set.</remarks>
+  public override void Copy() {
+    if (_slots.Length == 0)
+      base.Copy();
+    else
+      this.CopySelection(cut: false);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>Copies the selection in <see cref="CutCopyMaskFormat"/> while a mask is set, and pulls the text after
+  /// it back, the literals staying where they are.</remarks>
+  public override void Cut() {
+    if (_slots.Length == 0)
+      base.Cut();
+    else
+      this.CopySelection(cut: !this.ReadOnly);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>A masked box keeps no undo buffer, as in WinForms: <see cref="TextBox.CanUndo"/> stays
+  /// <see langword="false"/> and <see cref="TextBox.Undo"/> does nothing.</remarks>
+  private protected override bool SupportsUndo => false;
+
   /// <summary>Puts the selection on the clipboard in <see cref="CutCopyMaskFormat"/>, and removes it for a cut.</summary>
   private void CopySelection(bool cut) {
-    if (this.UseSystemPasswordChar || this.PasswordChar != '\0')
+    if (this.IsPasswordMasked)
       return; // a masked password is not the user's to copy out
 
     var display = base.Text;
@@ -568,7 +592,7 @@ public class MaskedTextBox : TextBox {
 
     var copied = this.Format(display, this.CutCopyMaskFormat, start, start + length);
     if (copied.Length != 0)
-      this.Backend?.SetClipboardText(copied);
+      this.ClipboardBackend?.SetClipboardText(copied);
 
     if (!cut)
       return;

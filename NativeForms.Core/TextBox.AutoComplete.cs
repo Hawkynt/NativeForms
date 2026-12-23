@@ -82,6 +82,20 @@ public partial class TextBox {
     public EventHandler? HideSelectionChanged;
     public EventHandler? ModifiedChanged;
     public EventHandler? TextAlignChanged;
+
+    /// <summary>The text <see cref="Undo"/> goes back to while the widget keeps no undo buffer, or
+    /// <see langword="null"/>; with the selection it had.</summary>
+    public string? UndoText;
+    public int UndoStart;
+    public int UndoLength;
+
+    /// <summary>Where the run of typing the snapshot stands for left the caret, or -1 when the last edit was no
+    /// typing (a paste, a cut, an undo), so the next one starts a snapshot of its own.</summary>
+    public int UndoTypingEnd = -1;
+
+    /// <summary>Whether the core is replacing the selection through the widget, whose change report is then no
+    /// typing: it starts no run of the undo buffer and no completion.</summary>
+    public bool Replacing;
   }
 
   /// <summary>

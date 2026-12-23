@@ -404,6 +404,34 @@ public interface ITextBoxPeer : IControlPeer {
   void SetSelection(int start, int length);
 
   /// <summary>
+  /// Replaces the selection with <paramref name="text"/> (an empty string deletes it) through the widget's own
+  /// editing, so its undo buffer records the change and a rich editor keeps the formatting around it — the Win32
+  /// <c>EM_REPLACESEL</c>. The widget reports the result through <see cref="TextChangedByUser"/> once. The core has
+  /// already applied casing, length limit and line breaks to <paramref name="text"/>. Returns <see langword="false"/>
+  /// when the widget has no such edit; the core then replaces the whole text itself.
+  /// </summary>
+  bool ReplaceSelection(string text) => false;
+
+  /// <summary>Whether the widget keeps an undo buffer of its own (a Win32 <c>EDIT</c> or rich edit). Without one
+  /// the core keeps a single-level buffer, and <see cref="CanUndo"/>, <see cref="Undo"/> and
+  /// <see cref="ClearUndo"/> are never called.</summary>
+  bool HasUndo => false;
+
+  /// <summary>Whether the widget's undo buffer holds an edit to take back — <c>EM_CANUNDO</c>.</summary>
+  bool CanUndo => false;
+
+  /// <summary>Takes back the last edit in the widget's undo buffer — <c>EM_UNDO</c>; the widget reports the
+  /// restored text through <see cref="TextChangedByUser"/>.</summary>
+  void Undo() { }
+
+  /// <summary>Empties the widget's undo buffer — <c>EM_EMPTYUNDOBUFFER</c>.</summary>
+  void ClearUndo() { }
+
+  /// <summary>Scrolls the caret into view — <c>EM_SCROLLCARET</c>. A single-line widget that always keeps the
+  /// caret visible needs no implementation.</summary>
+  void ScrollToCaret() { }
+
+  /// <summary>
   /// Returns the current selection as a start/length pair (length 0 = a bare caret).
   /// </summary>
   /// <remarks>

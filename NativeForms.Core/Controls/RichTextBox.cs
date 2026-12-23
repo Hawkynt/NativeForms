@@ -271,8 +271,10 @@ public class RichTextBox : TextBox {
     set {
       value ??= string.Empty;
       if (_peer is not null) {
-        // The widget parses it and reports the resulting plain text back like a user edit.
+        // The widget parses it and reports the resulting plain text back like a user edit; a new document is
+        // nothing to undo, as an assigned Text is not.
         _peer.SetRtf(value);
+        this.ForgetUndo();
         return;
       }
 

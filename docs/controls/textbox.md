@@ -65,9 +65,18 @@ box.SelectedText = "Jane";    // replace them, caret lands after the insertion
 | Name | Description |
 |---|---|
 | `AppendText(string text)` | Appends to the content and parks the caret at the end — the classic log-window helper. |
+| `CanUndo` (property) | Whether `Undo` has an edit to take back. |
 | `Clear()` | Empties the box, raising `TextChanged` when it held text. |
+| `ClearUndo()` | Forgets the edit `Undo` would take back; assigning `Text` does the same. |
+| `Copy()` | Puts the selection on the clipboard; nothing in a password box or without a selection. |
+| `Cut()` | Copies the selection and removes it as an undoable edit; a `ReadOnly` box only copies. |
+| `DeselectAll()` | Collapses the selection to a caret at its start. |
+| `Paste()` | Replaces the selection with the clipboard text, cased by `CharacterCasing`, cut to the room `MaxLength` leaves and, single-line, to the first line. Nothing in a `ReadOnly` box. |
+| `Paste(string text)` | The same edit with the given text; the program's own write, so it works in a `ReadOnly` box too. |
+| `ScrollToCaret()` | Scrolls a multiline box so the caret is in view. |
 | `Select(int start, int length)` | Selects the given run (negative values clamp to zero); buffered until realization like the `Selection*` setters. |
 | `SelectAll()` | Selects the whole content. |
+| `Undo()` | Takes back the last edit — a typed run, a paste, a cut; a second call redoes it. One level, like the Win32 edit control. |
 
 ### Events
 
@@ -89,14 +98,14 @@ Inherits the common members of [`Control`](control.md).
 - **Key preview.** A native text box previews its keys through the form's dialog-key chain over the `ITextBoxPeer.KeyDown` seam: Enter reaches the `AcceptButton`, Escape the `CancelButton`, Tab/Shift+Tab navigate, and menu shortcuts fire — unless `AcceptsReturn`/`AcceptsTab` keep the key for a multiline editor.
 - **Auto-complete is the toolkit's own**, the same on every backend: an owner-drawn list in a popup under the box, painted in the platform's theme. Down/Up move through it and put the suggestion into the box, Enter takes it, Escape closes it and restores what was typed, a click commits. Append never completes after a deletion, so Backspace can always take a character away.
 - **Per-backend notes.** `WordWrap` and `ScrollBars` are creation styles on Win32 (`ES_AUTOHSCROLL`, `WS_HSCROLL`/`WS_VSCROLL`) and rebuild the `EDIT`; GTK sets the text view's wrap mode and the scrolled window's policy (a hidden bar is `GTK_POLICY_EXTERNAL`, so the caret still scrolls into view); Cocoa switches the text container between tracking the view's width and growing sideways. `HideSelection` is `ES_NOHIDESEL` on Win32; GTK parks the selection while unfocused and puts it back on focus-in; Cocoa keeps drawing an unfocused selection in its inactive colour and has no switch to hide it. `ShortcutsEnabled` is enforced by the core on every backend, and Win32 and GTK also keep the native context menu shut.
-- Not yet implemented (see [docs/PRD.md](../PRD.md) §7.3): an undo API.
+- **Clipboard and undo.** `Copy`/`Cut`/`Paste` go through the backend clipboard, and a paste or cut is a user edit: it sets `Modified` and raises `TextChanged` once. The widget makes the edit itself where it can — Win32 `EM_REPLACESEL`, so the `EDIT`'s own undo buffer (`EM_UNDO`, `EM_CANUNDO`, `EM_EMPTYUNDOBUFFER`) records it and answers `Undo`/`CanUndo`/`ClearUndo` and Ctrl+Z. GTK 3 and Cocoa keep no usable undo buffer, so the core keeps one level itself, in the box's lazy extras: a run of typing is one step, a second `Undo` redoes, assigning `Text` forgets it, and Ctrl+Z reaches it. `ScrollToCaret` is `EM_SCROLLCARET`, `gtk_text_view_scroll_mark_onscreen` and `scrollRangeToVisible:`.
 
 ## Differences from System.Windows.Forms.TextBox
 
 - **`BorderStyle.FixedSingle` looks like `Fixed3D`** — the native editor has one frame style per platform, so only `None` vs. framed is distinguished.
 - **`TextAlign` is a `ContentAlignment`**, not a `HorizontalAlignment` — the toolkit has one alignment enum; `HorizontalAlignment.Left`/`Center`/`Right` are `MiddleLeft`/`MiddleCenter`/`MiddleRight`, which is how the WinForms importer maps them.
 - **`MaxLength` defaults to `0` = unlimited** — WinForms defaults to 32767. Same property name, different default and sentinel.
-- **No undo** (`Undo`/`CanUndo`/`ClearUndo`).
+- **Undo is one level on every backend**, as the Win32 `EDIT` keeps it; on GTK 3 and Cocoa the core's buffer stands in for the missing native one.
 - **`AutoCompleteSource` has no shell sources**: `HistoryList`, `RecentlyUsedList` and `AllUrl` are Windows shell lists with no cross-platform counterpart; the importer maps them to `None`, and `AllSystemSources` to `FileSystem`.
 - **A multiline box shows no scroll bar by default**, as in WinForms; set `ScrollBars` for one.
 - `Select`/`SelectAll`/`Clear`/`AppendText` and the `Selection*` trio match WinForms; `AcceptsReturn`/`AcceptsTab` steer Enter/Tab through the peer key seam (see above).
