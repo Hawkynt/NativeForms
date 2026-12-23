@@ -11,16 +11,21 @@ namespace Hawkynt.NativeForms.Design;
 internal sealed partial class WinFormsRewriter {
   private const string ChartingSource = Forms + ".DataVisualization.Charting";
   private const string ChartingTarget = Toolkit + ".Charting";
-  private bool _charting;
 
-  /// <summary>Whether the file uses a DataVisualization chart, so the project needs the charting package.</summary>
-  internal bool UsesCharting => _charting;
+  /// <summary>Text whose presence in any converted file turns the chart rewrites on.</summary>
+  internal const string ChartingMarker = "DataVisualization.Charting";
+
+  /// <summary>
+  /// Whether a file of the project names the DataVisualization namespace. Only then do simple names such as
+  /// <c>Series</c> or <c>Title</c> mean chart types, and the project needs the charting package.
+  /// </summary>
+  internal bool Charting { get; init; }
 
   private static bool IsChartingSource(string? type) => type?.StartsWith(ChartingSource + ".", StringComparison.Ordinal) == true;
 
   /// <summary>The simple DataVisualization type name a type written in the source names, or <see langword="null"/>.</summary>
   private string? ChartingName(TypeSyntax? syntax) {
-    if (!_charting || syntax is null)
+    if (!this.Charting || syntax is null)
       return null;
 
     var written = syntax.ToString().Replace("global::", "", StringComparison.Ordinal);
@@ -86,7 +91,7 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>A renamed member of a chart element, or <see langword="null"/>.</summary>
   private SyntaxNode? ChartingRename(MemberAccessExpressionSyntax node) {
-    if (!_charting || this.ChartingOwner(node.Expression) is not { } owner)
+    if (!this.Charting || this.ChartingOwner(node.Expression) is not { } owner)
       return null;
 
     var name = node.Name.Identifier.ValueText;
@@ -123,7 +128,7 @@ internal sealed partial class WinFormsRewriter {
   /// element, but for the members a later statement of the block sets anyway.
   /// </summary>
   private IEnumerable<StatementSyntax> ChartingDefaults(StatementSyntax statement) {
-    if (!_charting)
+    if (!this.Charting)
       return [];
 
     var (target, creation) = statement switch {
@@ -149,7 +154,7 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>The object initializer members that restore the DataVisualization defaults for a chart element created in code.</summary>
   private ObjectCreationExpressionSyntax ChartingDefaults(ObjectCreationExpressionSyntax original, ObjectCreationExpressionSyntax result) {
-    if (!_charting || _initializing || this.ChartingName(original.Type) is not { } type || ChartingDefaults(type) is not { } defaults)
+    if (!this.Charting || _initializing || this.ChartingName(original.Type) is not { } type || ChartingDefaults(type) is not { } defaults)
       return result;
 
     var init = result.Initializer;

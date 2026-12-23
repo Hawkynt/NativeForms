@@ -95,20 +95,20 @@ public static class WinFormsConverter {
     var described = WinFormsRewriter.DescribedTypes(original, trees, report);
     var lists = WinFormsRewriter.ListBindings(original, trees, report);
     var suites = new List<WinFormsSuite>();
-    var usesCharting = false;
+    var charting = trees.Any(t => t.GetText(cancellationToken).ToString().Contains(WinFormsRewriter.ChartingMarker, StringComparison.Ordinal));
     foreach (var tree in trees) {
       cancellationToken.ThrowIfCancellationRequested();
       var rewriter = new WinFormsRewriter(original.GetSemanticModel(tree), report, formSet.Contains(tree.FilePath), controls.Contains(tree.FilePath), mapping) {
         Described = described,
         Clashes = clashes,
         Lists = lists,
+        Charting = charting,
       };
       var rewritten = rewriter.Rewrite(tree.GetCompilationUnitRoot(cancellationToken));
       usesCompat |= rewriter.UsesCompat;
       foreach (var suite in rewriter.UsedSuites)
         if (!suites.Contains(suite))
           suites.Add(suite);
-      usesCharting |= rewriter.UsesCharting;
       var before = files[tree.FilePath];
       if (rewritten != before)
         files[tree.FilePath] = rewritten.ReplaceLineEndings(before.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
@@ -117,7 +117,7 @@ public static class WinFormsConverter {
     var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
       .Select(s => s.Key).ToHashSet(ProjectImporter.Paths);
     ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted);
-    return new(files, forms, report) { UsesCompat = usesCompat, UsesSuites = suites, UsesCharting = usesCharting };
+    return new(files, forms, report) { UsesCompat = usesCompat, UsesSuites = suites, UsesCharting = charting };
   }
 
   private static IEnumerable<MetadataReference> SourceReferences(string? directory, MigrationReport report) {

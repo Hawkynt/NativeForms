@@ -22,7 +22,6 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
 
   internal string Rewrite(CompilationUnitSyntax root) {
     _namespaces = Namespaces(root);
-    _charting = model.Compilation.SyntaxTrees.Any(t => t.GetText().ToString().Contains("DataVisualization.Charting", StringComparison.Ordinal));
     _metroForm = root.DescendantNodes().OfType<BaseTypeSyntax>().Any(b => b.Type.ToString() is "MetroForm" or "MetroFramework.Forms.MetroForm"
       && (b.Type is QualifiedNameSyntax || root.Usings.Any(u => u.Name?.ToString() == "MetroFramework.Forms"))
       && model.GetTypeInfo(b.Type).Type?.Locations.Any(l => l.IsInSource) != true);
@@ -73,7 +72,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     if (syntax.Parent is MemberAccessExpressionSyntax access && access.Name == syntax || syntax.Parent is QualifiedNameSyntax or NameEqualsSyntax)
       return null;
     var mapped = Mapping.FindType(written)?.Source ?? Mapping.FindEnum(written)?.Source;
-    if (IsChartingSource(mapped) && !_charting)
+    if (IsChartingSource(mapped) && !this.Charting)
       return null;
     return mapped ?? this.ThirdPartyName(written) ?? (written switch {
       "Bitmap" or "Image" or "Font" or "FontStyle" => "System.Drawing." + written,
@@ -280,7 +279,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   private string? Owner(ExpressionSyntax expression) {
     if (model.GetTypeInfo(expression).Type is INamedTypeSymbol { TypeKind: not TypeKind.Error } type)
       return type.ContainingNamespace.ToDisplayString() == Forms ? type.Name : null;
-    if (_charting && this.ChartingOwner(expression) is { } chart)
+    if (this.Charting && this.ChartingOwner(expression) is { } chart)
       return chart;
     return _fields.TryGetValue(DesignValue.LastIdentifier(expression), out var field) ? Simple(field) : null;
   }
