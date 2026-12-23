@@ -276,7 +276,7 @@ internal sealed class ResourceEditorWindow : Form {
   /// <summary>The background a cell paints with (empty culture: the neutral column): severity first (missing value or linked file, untranslated), then changed since save.</summary>
   public Color? CellBackColor(string key, string culture) {
     var style = culture.Length == 0 ? this.NeutralCellStyle(key) : this.CultureCellStyle(key, culture);
-    return style.BackColor;
+    return style.BackColor.IsEmpty ? null : style.BackColor;
   }
 
   /// <summary>
