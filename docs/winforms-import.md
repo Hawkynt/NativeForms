@@ -43,12 +43,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 363 |
+| native | 395 |
 | translate | 5 |
 | compat | 1 |
-| drop | 17 |
+| drop | 19 |
 | unsupported | 19 |
-| not mapped yet | 989 |
+| not mapped yet | 955 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -949,8 +949,11 @@ Members declared here apply to every type that derives from them.
   - not mapped yet: `BackgroundImage`, `BackgroundImageLayout`, `CausesValidation`, `MinimumSize`, `Site`
 
 - Events:
-  - mapped: `Click`, `DoubleClick`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `Enter`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `LocationChanged`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PreviewKeyDown`, `Resize`, `SizeChanged`, `TextChanged`
-  - not mapped yet: `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidationChanged`, `ChangeUICues`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `EnabledChanged`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `ImeModeChanged`, `Layout`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseHover`, `PaddingChanged`, `Paint`, `ParentChanged`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `RegionChanged`, `RightToLeftChanged`, `StyleChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `Validated`, `Validating`, `VisibleChanged`
+  - mapped: `BackColorChanged`, `Click`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DoubleClick`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `Paint`, `ParentChanged`, `PreviewKeyDown`, `Resize`, `RightToLeftChanged`, `SizeChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `VisibleChanged`
+  - dropped:
+    - `RegionChanged`: NativeForms controls have no Region, so nothing can change it and the event never fires.
+    - `StyleChanged`: NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event.
+  - not mapped yet: `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidationChanged`, `ChangeUICues`, `GiveFeedback`, `ImeModeChanged`, `MouseCaptureChanged`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Validated`, `Validating`
 
 - Methods:
   - mapped: `SuspendLayout`, `ResumeLayout`, `PerformLayout`, `Controls.Add`, `Controls.AddRange`
@@ -997,7 +1000,8 @@ Derives from `Control`.
   - not mapped yet: `HideSelection`, `Lines`, `ShortcutsEnabled`, `WordWrap`
 
 - Events:
-  - not mapped yet: `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `ModifiedChanged`, `MultilineChanged`, `ReadOnlyChanged`
+  - mapped: `AcceptsTabChanged`, `BorderStyleChanged`, `MultilineChanged`, `ReadOnlyChanged`
+  - not mapped yet: `HideSelectionChanged`, `ModifiedChanged`
 
 ### `ListControl`
 
@@ -1067,8 +1071,8 @@ Derives from `BindableComponent`.
   - not mapped yet: `AccessibleDescription`, `AccessibleName`, `AccessibleRole`, `Alignment`, `AutoSize`, `AutoToolTip`, `BackColor`, `BackgroundImage`, `BackgroundImageLayout`, `CommandParameter`, `DisplayStyle`, `DoubleClickEnabled`, `Font`, `ForeColor`, `ImageAlign`, `ImageScaling`, `ImageTransparentColor`, `Margin`, `MergeAction`, `MergeIndex`, `Overflow`, `Padding`, `RightToLeft`, `RightToLeftAutoMirrorImage`, `Size`, `TextAlign`, `TextDirection`, `TextImageRelation`
 
 - Events:
-  - mapped: `Click`
-  - not mapped yet: `BackColorChanged`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameterChanged`, `DisplayStyleChanged`, `DoubleClick`, `EnabledChanged`, `ForeColorChanged`, `LocationChanged`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `OwnerChanged`, `Paint`, `QueryAccessibilityHelp`, `RightToLeftChanged`, `SelectedChanged`, `TextChanged`, `VisibleChanged`
+  - mapped: `Click`, `EnabledChanged`, `TextChanged`, `VisibleChanged`
+  - not mapped yet: `BackColorChanged`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameterChanged`, `DisplayStyleChanged`, `DoubleClick`, `ForeColorChanged`, `LocationChanged`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `OwnerChanged`, `Paint`, `QueryAccessibilityHelp`, `RightToLeftChanged`, `SelectedChanged`
 
 ### `ToolStripDropDownItem` → `ToolStripDropDownItem`
 

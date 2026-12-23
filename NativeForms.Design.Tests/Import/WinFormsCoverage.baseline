@@ -1,9 +1,9 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 17
-members mapped: 369
-members not mapped: 989
+members dropped: 19
+members mapped: 401
+members not mapped: 955
 members unsupported: 19
 types mapped: 8
 types partial: 53
@@ -88,7 +88,6 @@ member CommonDialog.Tag: not mapped
 member ContextMenu.Collapse: not mapped
 member ContextMenu.Popup: not mapped
 member ContextMenu.RightToLeft: not mapped
-member Control.BackColorChanged: not mapped
 member Control.BackgroundImage: not mapped
 member Control.BackgroundImageChanged: not mapped
 member Control.BackgroundImageLayout: not mapped
@@ -97,42 +96,16 @@ member Control.BindingContextChanged: not mapped
 member Control.CausesValidation: not mapped
 member Control.CausesValidationChanged: not mapped
 member Control.ChangeUICues: not mapped
-member Control.ClientSizeChanged: not mapped
-member Control.ContextMenuStripChanged: not mapped
-member Control.ControlAdded: not mapped
-member Control.ControlRemoved: not mapped
-member Control.CursorChanged: not mapped
 member Control.DataBindings: unsupported
-member Control.DataContextChanged: not mapped
-member Control.DockChanged: not mapped
-member Control.DpiChangedAfterParent: not mapped
-member Control.DpiChangedBeforeParent: not mapped
-member Control.EnabledChanged: not mapped
-member Control.FontChanged: not mapped
-member Control.ForeColorChanged: not mapped
 member Control.GiveFeedback: not mapped
 member Control.ImeModeChanged: not mapped
-member Control.Layout: not mapped
-member Control.MarginChanged: not mapped
 member Control.MinimumSize: not mapped
 member Control.MouseCaptureChanged: not mapped
-member Control.MouseClick: not mapped
-member Control.MouseHover: not mapped
-member Control.PaddingChanged: not mapped
-member Control.Paint: not mapped
-member Control.ParentChanged: not mapped
 member Control.QueryAccessibilityHelp: not mapped
 member Control.QueryContinueDrag: not mapped
-member Control.RegionChanged: not mapped
-member Control.RightToLeftChanged: not mapped
 member Control.Site: not mapped
-member Control.StyleChanged: not mapped
-member Control.SystemColorsChanged: not mapped
-member Control.TabIndexChanged: not mapped
-member Control.TabStopChanged: not mapped
 member Control.Validated: not mapped
 member Control.Validating: not mapped
-member Control.VisibleChanged: not mapped
 member DataGrid.AllowNavigation: not mapped
 member DataGrid.AllowNavigationChanged: not mapped
 member DataGrid.AllowSorting: not mapped
@@ -784,14 +757,10 @@ member TextBox.AutoCompleteMode: not mapped
 member TextBox.AutoCompleteSource: not mapped
 member TextBox.ScrollBars: not mapped
 member TextBox.TextAlignChanged: not mapped
-member TextBoxBase.AcceptsTabChanged: not mapped
-member TextBoxBase.BorderStyleChanged: not mapped
 member TextBoxBase.HideSelection: not mapped
 member TextBoxBase.HideSelectionChanged: not mapped
 member TextBoxBase.Lines: not mapped
 member TextBoxBase.ModifiedChanged: not mapped
-member TextBoxBase.MultilineChanged: not mapped
-member TextBoxBase.ReadOnlyChanged: not mapped
 member TextBoxBase.ShortcutsEnabled: not mapped
 member TextBoxBase.WordWrap: not mapped
 member Timer.Tag: not mapped
@@ -903,7 +872,6 @@ member ToolStripItem.DisplayStyle: not mapped
 member ToolStripItem.DisplayStyleChanged: not mapped
 member ToolStripItem.DoubleClick: not mapped
 member ToolStripItem.DoubleClickEnabled: not mapped
-member ToolStripItem.EnabledChanged: not mapped
 member ToolStripItem.Font: not mapped
 member ToolStripItem.ForeColor: not mapped
 member ToolStripItem.ForeColorChanged: not mapped
@@ -931,10 +899,8 @@ member ToolStripItem.RightToLeftChanged: not mapped
 member ToolStripItem.SelectedChanged: not mapped
 member ToolStripItem.Size: not mapped
 member ToolStripItem.TextAlign: not mapped
-member ToolStripItem.TextChanged: not mapped
 member ToolStripItem.TextDirection: not mapped
 member ToolStripItem.TextImageRelation: not mapped
-member ToolStripItem.VisibleChanged: not mapped
 member ToolStripLabel.ActiveLinkColor: not mapped
 member ToolStripLabel.IsLink: not mapped
 member ToolStripLabel.LinkBehavior: not mapped
