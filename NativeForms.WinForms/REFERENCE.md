@@ -9,7 +9,16 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`FlatButtonAppearance`](#flatbuttonappearance)
+[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`FlatButtonAppearance`](#flatbuttonappearance)
+
+#### `ApplicationCompat`
+
+WinForms members of `System.Windows.Forms.Application` that the toolkit's `Application` does not carry itself.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `get_UseWaitCursor` | `static bool get_UseWaitCursor()` | Whether every open form shows the wait cursor, as WinForms' `Application.UseWaitCursor`: setting it sets `UseWaitCursor` on each form in `OpenForms`, and so on all their controls. A form opened while it is on does not pick it up. |
+| `set_UseWaitCursor` | `static void set_UseWaitCursor(bool value)` | Whether every open form shows the wait cursor, as WinForms' `Application.UseWaitCursor`: setting it sets `UseWaitCursor` on each form in `OpenForms`, and so on all their controls. A form opened while it is on does not pick it up. |
 
 #### `ButtonBaseCompat`
 
