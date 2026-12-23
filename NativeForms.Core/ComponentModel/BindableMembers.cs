@@ -24,4 +24,11 @@ internal static class BindableMembers {
          ?? throw new ArgumentException(
              $"'{memberName}' is not a public readable property of {typeof(T).Name}.",
              parameterName);
+
+  /// <summary>
+  /// The accessor for a named member of <paramref name="item"/>'s type, through its
+  /// <see cref="IBindableItem"/> lookup, or <see langword="null"/> when it has none (or is not bindable).
+  /// </summary>
+  public static Func<object?, object?>? Find(object? item, string memberName)
+      => item is IBindableItem bindable ? bindable.FindMember(memberName) : null;
 }

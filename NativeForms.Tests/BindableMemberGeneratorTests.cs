@@ -67,6 +67,16 @@ internal sealed class BindableMemberGeneratorTests {
   }
 
   [Test]
+  public void The_lookup_is_reachable_from_an_instance() {
+    IBindableItem item = _People[0];
+
+    Assert.Multiple(() => {
+      Assert.That(item.FindMember(nameof(BindablePerson.Name))!(item), Is.EqualTo("Ada"));
+      Assert.That(item.FindMember("Missing"), Is.Null);
+    });
+  }
+
+  [Test]
   public void An_accessor_reads_a_computed_property_too()
       => Assert.That(BindablePerson.GetMemberAccessor("Initial")!(_People[1]), Is.EqualTo("G"));
 

@@ -38,3 +38,18 @@ public interface IBindableMembers {
   /// <param name="memberName">The property name, matched exactly and case-sensitively.</param>
   static abstract Func<object?, object?>? GetMemberAccessor(string memberName);
 }
+
+/// <summary>
+/// The same lookup as <see cref="IBindableMembers"/>, reachable from an instance: what an untyped consumer
+/// uses — a list control resolving its <c>DisplayMember</c> against whatever items it was handed, a
+/// <see cref="BindingSource"/> resolving <c>DataMember</c> or <c>Sort</c>. The generator implements it
+/// for every <see cref="BindableAttribute"/> class; implement it by hand for anything else.
+/// </summary>
+public interface IBindableItem {
+  /// <summary>
+  /// The accessor for the named public readable property of this object's type, or
+  /// <see langword="null"/> when it has no such member.
+  /// </summary>
+  /// <param name="memberName">The property name, matched exactly and case-sensitively.</param>
+  Func<object?, object?>? FindMember(string memberName);
+}
