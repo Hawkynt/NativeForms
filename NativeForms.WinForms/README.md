@@ -18,7 +18,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 ## ✨ Features
 
 - WinForms members keep their WinForms shape (`form.UseWaitCursor = true;`), so imported code compiles unchanged.
-- C# 14 extension members on the toolkit's own types; no subclasses, no wrappers.
+- C# 14 extension members on the toolkit's own types, and small view types where WinForms groups members into an object (`FlatAppearance`); no subclasses of the controls.
 - State an extension property needs lives in the control's lazy appearance slot (`AttachedProperty<T>`): a control that never uses the member pays nothing.
 - No reflection: trim- and NativeAOT-safe.
 
@@ -30,6 +30,9 @@ using Hawkynt.NativeForms.WinForms;
 
 form.UseWaitCursor = true;   // the form and every child show the wait cursor
 form.UseWaitCursor = false;  // each gets its own cursor back
+
+go.FlatAppearance.BorderSize = 0;                       // WinForms' shape for go.FlatBorderSize
+go.FlatAppearance.MouseOverBackColor = Color.AliceBlue; // and for go.FlatMouseOverBackColor
 ```
 
 ## 📚 API reference
