@@ -19,6 +19,8 @@ public sealed partial class WinFormsMapping {
   private const string NoNavigation = "DataGridView shows one table and never navigates to related rows.";
   private const string GridColours = "Grid colours and fonts follow the theme (DataGridView cell styles, #448).";
   private const string OwnerDrawGraphics = "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.";
+  private const string MemberByName = "Where the importer knows the item type it writes the typed SetDisplayMember/SetValueMember instead; otherwise the name resolves through the item's [Bindable] lookup, and an item without one is its own text or value.";
+  private const string BindingListChange = "{e}.ChangeType switch { global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Added => global::System.ComponentModel.ListChangedType.ItemAdded, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Removed => global::System.ComponentModel.ListChangedType.ItemDeleted, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Replaced => global::System.ComponentModel.ListChangedType.ItemChanged, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Moved => global::System.ComponentModel.ListChangedType.ItemMoved, _ => global::System.ComponentModel.ListChangedType.Reset }";
 
   /// <summary>The mapping NativeForms ships.</summary>
   public static WinFormsMapping Default { get; } = new(CurrentVersion, CreateTypes(), CreateEnums());
@@ -101,11 +103,15 @@ public sealed partial class WinFormsMapping {
         ..Same("AcceptsTabChanged", "BorderStyleChanged", "HideSelectionChanged", "ModifiedChanged", "MultilineChanged", "ReadOnlyChanged"),
       ],
     },
-    Map("ListControl", "Control", null) with {
+    Map("ListControl", "Control", "ListControl") with {
       IsBase = true,
       Properties = [
-        ..Same("SelectedIndex"),
-        Unsupported("DataSource", WinFormsFallback.ConditionalCode, "The designer does not offer DataSource on list controls; bind the items to a view model with Bind, or set DataSource in code."),
+        ..Same("DataSource", "FormatInfo", "FormatString", "FormattingEnabled", "SelectedIndex", "SelectedValue"),
+        SameWith("DisplayMember", MemberByName),
+        SameWith("ValueMember", MemberByName),
+      ],
+      Events = [
+        ..Same("DataSourceChanged", "DisplayMemberChanged", "Format", "FormatInfoChanged", "FormatStringChanged", "FormattingEnabledChanged", "SelectedValueChanged", "ValueMemberChanged"),
       ],
     },
     Map("UpDownBase", "ContainerControl", "UpDownBase") with {
@@ -1170,10 +1176,41 @@ public sealed partial class WinFormsMapping {
         ..NoChangeEvents("Grid columns raise no change events.", "AllowNullChanged", "FalseValueChanged", "TrueValueChanged"),
       ],
     },
+    Map("BindingSource", Component, "BindingSource") with {
+      Properties = [
+        ..Same("AllowNew"),
+        SameWith("DataMember", "Resolved through the data source's [Bindable] lookup; the importer marks the project's classes it binds through a member [Bindable] (and partial)."),
+        SameWith("DataSource", "A type (the designer's typeof) is an empty list of that type; the importer adds a NewItemFactory for a type with a parameterless constructor, as NativeForms does not create items by reflection."),
+        SameWith("Filter", "The DataView row-filter language, evaluated by the source over the items' [Bindable] members; Windows Forms hands it to a self-filtering list such as a DataView, and ignores it for any other list."),
+        SameWith("Sort", "Members resolve through the items' [Bindable] lookup; the importer marks the project's item classes [Bindable] (and partial)."),
+      ],
+      Events = [
+        ..Same("AddingNew", "CurrentChanged", "CurrentItemChanged", "DataError", "DataMemberChanged", "DataSourceChanged", "PositionChanged"),
+        Translate("ListChanged", new() {
+          Event = "ListChanged",
+          Args = $"new global::System.ComponentModel.ListChangedEventArgs({BindingListChange}, {{e}}.Index, {{e}}.OldIndex)",
+        }, "The source reports NativeForms' ListChangedEventArgs; the handler receives the System.ComponentModel arguments made from them (schema changes are never reported)."),
+        Drop("BindingComplete", "Raised by Windows Forms Binding objects as they push a value; the importer turns DataBindings into typed Bind bindings, which report a failed read through their onError callback instead."),
+      ],
+      Methods = [
+        Drop("ISupportInitialize.BeginInit", "A NativeForms binding source binds as each property is set, so there is nothing to defer."),
+        Drop("ISupportInitialize.EndInit", "A NativeForms binding source binds as each property is set, so there is nothing to defer."),
+      ],
+    },
+    Map("BindingNavigator", "ToolStrip", "BindingNavigator") with {
+      Properties = [
+        ..Same("AddNewItem", "BindingSource", "CountItem", "CountItemFormat", "DeleteItem", "MoveFirstItem", "MoveLastItem", "MoveNextItem", "MovePreviousItem", "PositionItem"),
+      ],
+      Events = [
+        ..Same("RefreshItems"),
+      ],
+      Methods = [
+        Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
+        Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
 
     // No NativeForms counterpart (yet).
-    Missing("BindingNavigator", "ToolStrip", WinFormsFallback.Placeholder, "No record navigator; NativeForms binds to view models (Bind) instead of currency managers."),
-    Missing("BindingSource", Component, WinFormsFallback.ConditionalCode, "No currency manager; bind to a view model member with Bind."),
     Missing("MdiClient", "Control", WinFormsFallback.Placeholder, "NativeForms has no MDI."),
     Missing("PrintPreviewControl", "Control", WinFormsFallback.Placeholder, "No printing support."),
     Missing("PrintPreviewDialog", "Form", WinFormsFallback.ConditionalCode, "No printing support."),

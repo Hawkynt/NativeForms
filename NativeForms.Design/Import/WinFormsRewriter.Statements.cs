@@ -116,6 +116,12 @@ internal sealed partial class WinFormsRewriter {
       yield break;
     }
 
+    if (this.ListBindingStatement(expression.Expression) is { } list) {
+      foreach (var line in Expand(statement, list))
+        yield return line;
+      yield break;
+    }
+
     if (expression.Expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax call } invocation) {
       var method = call.Name.Identifier.ValueText;
       var owner = this.SourceType(call.Expression);
