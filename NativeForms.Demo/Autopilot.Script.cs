@@ -489,7 +489,7 @@ internal sealed partial class Autopilot {
     var calendar = _form.Part<MonthCalendar>("input.calendar");
 
     this.Check("MonthCalendar: clicking a day selects it and pages back a month", () => {
-      var size = this.Read(() => calendar.Size);
+      var size = this.Read(() => PagesOf(calendar));
       var rowHeight = this.Read(() => Theme.RowHeight);
       var cell = DayCell(size, rowHeight, row: 2, column: 3);
       this.Click(calendar, cell.X, cell.Y);
@@ -515,7 +515,7 @@ internal sealed partial class Autopilot {
     });
 
     this.Check("MonthCalendar: the title drills out to years and a cell drills back in", () => {
-      var size = this.Read(() => calendar.Size);
+      var size = this.Read(() => PagesOf(calendar));
       var rowHeight = this.Read(() => Theme.RowHeight);
       var startYear = this.Read(() => calendar.SelectionStart).Year;
       var decadeStart = startYear - (startYear % 10);
@@ -541,7 +541,7 @@ internal sealed partial class Autopilot {
     });
 
     this.Check("MonthCalendar: the drilled-out page comes back to the day grid", () => {
-      var size = this.Read(() => calendar.Size);
+      var size = this.Read(() => PagesOf(calendar));
       var rowHeight = this.Read(() => Theme.RowHeight);
       this.Do(() => calendar.SetSelectionRange(new(2026, 7, 15), new(2026, 7, 15)));
       var dayCell = DayCell(size, rowHeight, row: 2, column: 3);
@@ -1597,6 +1597,10 @@ internal sealed partial class Autopilot {
     var cellHeight = (size.Height - rowHeight) / 3;
     return new(((index % 4) * cellWidth) + (cellWidth / 2), rowHeight + ((index / 4) * cellHeight) + (cellHeight / 2));
   }
+
+  /// <summary>The area of a calendar's pages: its size without the today row.</summary>
+  private static Size PagesOf(MonthCalendar calendar)
+      => calendar.ShowToday ? new(calendar.Width, calendar.Height - Theme.RowHeight) : calendar.Size;
 
   private static Point DayCell(Size size, int rowHeight, int row, int column) {
     var top = 2 * rowHeight;

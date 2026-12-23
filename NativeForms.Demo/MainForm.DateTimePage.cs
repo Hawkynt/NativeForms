@@ -5,8 +5,9 @@ namespace Hawkynt.NativeForms.Demo;
 internal sealed partial class MainForm {
   /// <summary>
   /// The Date &amp; Time page: a <see cref="MonthCalendar"/> driving all three per-day delegates
-  /// (holiday shading, blocked weekends, hover tooltips), the <see cref="DateTimePicker"/> formats
-  /// including one whose drop-down shades holidays, and the <see cref="TimePicker"/> precisions.
+  /// (holiday shading, blocked weekends, hover tooltips) with bolded holidays and week numbers, the
+  /// <see cref="DateTimePicker"/> formats including one whose drop-down shades holidays and a spinner
+  /// one, and the <see cref="TimePicker"/> precisions.
   /// </summary>
   private TabPage BuildDateTimePage() {
     var page = new TabPage("Date/Time") { ImageIndex = _IconPurple };
@@ -16,7 +17,11 @@ internal sealed partial class MainForm {
     static bool IsWeekend(DateTime d) => d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
 
     // --- Column 1: MonthCalendar with all three delegates ------------------------------------
-    var calendar = new MonthCalendar { Bounds = new(16, 36, 232, 190) };
+    var calendar = new MonthCalendar {
+      Bounds = new(16, 36, 232, 190),
+      ShowWeekNumbers = true,
+      AnnuallyBoldedDates = [.. holidays.Select(h => new DateTime(2000, h.Month, h.Day))],
+    };
     calendar.DayBackgroundProvider = d => holidays.Contains((d.Month, d.Day)) ? Color.FromArgb(255, 255, 220, 220) : null;
     calendar.DateSelectable = d => !IsWeekend(d);
     calendar.DayTooltipProvider = d => holidays.Contains((d.Month, d.Day)) ? "Public holiday" : IsWeekend(d) ? "Weekend — not selectable" : null;
@@ -33,6 +38,8 @@ internal sealed partial class MainForm {
     dtHoliday.DateSelectable = d => !IsWeekend(d);
     dtHoliday.DayTooltipProvider = d => holidays.Contains((d.Month, d.Day)) ? "Public holiday" : null;
 
+    var dtSpin = new DateTimePicker { Bounds = new(340, 312, 200, 26), Format = DateTimePickerFormat.Short, ShowUpDown = true };
+
     // --- Column 3: TimePicker precisions -----------------------------------------------------
     var tFull = new TimePicker { Bounds = new(664, 36, 160, 26), Value = new(9, 30, 15) };
     var tNoSec = new TimePicker { Bounds = new(664, 92, 160, 26), Value = new(9, 30, 0), ShowSeconds = false };
@@ -44,7 +51,7 @@ internal sealed partial class MainForm {
     clock.ValueChanged += (_, _) => this.SetStatus($"ClockFace: {clock.Value:hh\\:mm\\:ss}.");
 
     page.Controls.AddRange(
-        Caption("MonthCalendar (holidays · no weekends)", 16, 12, 300),
+        Caption("MonthCalendar (holidays bold · no weekends · weeks)", 16, 12, 320),
         calendar,
         Caption("ClockFace (standalone analog hands)", 16, 234, 270),
         clock,
@@ -52,6 +59,8 @@ internal sealed partial class MainForm {
         dtShort, dtLong, dtTime,
         Caption("DateTimePicker (holiday-shaded)", 340, 208, 300),
         dtHoliday,
+        Caption("DateTimePicker (ShowUpDown)", 340, 288, 300),
+        dtSpin,
         Caption("TimePicker (full / no-sec / hours / 12h)", 664, 12, 300),
         tFull, tNoSec, tHours, t12);
 
