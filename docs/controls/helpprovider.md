@@ -40,6 +40,7 @@ Help.ShowHelp(this, "https://example.org/manual/", "names.html");
 | `Tag` | `object?` | `null` | Arbitrary caller data; the toolkit never reads it (every `Component` has it). |
 | `CanExtend(object?)` | method | | `true` for any `Control`. |
 | `Control.HelpRequested` | event | | Raised by F1 on the focused control; moves up the parent chain until a handler takes it. |
+| `Control.QueryAccessibilityHelp` | event | | Raised when a screen reader asks a control for help; the provider answers with the help string, the keyword as the topic and its `HelpNamespace` for every control it shows help for. |
 | `Help.ShowPopup(Control, string, Point)` | method | | Shows a help string at a screen point, wrapped at 320 px and painted in the theme; returns whether it showed. |
 | `Help.ShowHelp(Control?, string, …)` / `ShowHelpIndex` | method | | Opens a help target, optionally at a navigator and topic; returns whether the platform accepted it. |
 
@@ -54,6 +55,10 @@ Help.ShowHelp(this, "https://example.org/manual/", "names.html");
   focus) and moves to the parent until a handler runs. A handler takes the request, as in Windows Forms.
   The provider only observes controls whose `ShowHelp` is on, so a help string on a panel covers every
   field inside it that has none of its own.
+- **Screen readers hear it too.** A control the provider shows help for answers
+  `QueryAccessibilityHelp` with its help string (`AccessibilityObject.Help`), so the help a sighted user
+  gets from F1 is what UI Automation, ATK and VoiceOver read as the control's help; the keyword is the
+  topic in `HelpNamespace` (`GetHelpTopic`).
 - **Order of answers**, as in Windows Forms: with a `HelpNamespace`, F1 opens it (at the keyword when
   there is one); without one, the help string shows in the popup.
 - **The popup** sits just below the control's left edge, wraps at 320 logical pixels, and closes on a

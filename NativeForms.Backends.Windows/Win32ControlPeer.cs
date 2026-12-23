@@ -138,6 +138,10 @@ internal abstract class Win32ControlPeer : IControlPeer {
   }
 
   /// <inheritdoc/>
+  /// <remarks>The stock control's own accessible object becomes the live region (<see cref="Win32LiveRegion"/>); its name is the text.</remarks>
+  public virtual void NotifyLiveRegion(string text, AutomationLiveSetting setting) => Win32LiveRegion.Raise(this.Handle, setting);
+
+  /// <inheritdoc/>
   public unsafe void ShowToolTip(string? text) {
     if (Handle == 0)
       return;

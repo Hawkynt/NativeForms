@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Hawkynt.NativeForms.Backends.MacOS;
 
 /// <summary>
@@ -23,7 +25,44 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// the process.
 /// </para>
 /// </remarks>
-internal static class CocoaAccessibility {
+internal static partial class CocoaAccessibility {
+  /// <summary>
+  /// Announces <paramref name="text"/> as the new content of a live region on <paramref name="view"/>: an
+  /// <c>NSAccessibilityAnnouncementRequestedNotification</c>, medium priority for polite and high for
+  /// assertive, which VoiceOver speaks.
+  /// </summary>
+  internal static void Announce(nint view, string text, AutomationLiveSetting setting) {
+    if (view == 0 || setting == AutomationLiveSetting.Off)
+      return;
+
+    var notification = Constant("NSAccessibilityAnnouncementRequestedNotification");
+    var announcementKey = Constant("NSAccessibilityAnnouncementKey");
+    var priorityKey = Constant("NSAccessibilityPriorityKey");
+    if (notification == 0 || announcementKey == 0 || priorityKey == 0)
+      return;
+
+    var message = CocoaRuntime.NSString(text);
+    if (message == 0)
+      return;
+
+    var priority = CocoaNative.CreateNumber(setting == AutomationLiveSetting.Assertive ? 90 : 50); // NSAccessibilityPriorityHigh, Medium
+    var info = priority == 0 ? 0 : CocoaNative.CreateRetainingDictionary([announcementKey, priorityKey], [message, priority]);
+    try {
+      if (info != 0)
+        NSAccessibilityPostNotificationWithUserInfo(view, notification, info);
+    } finally {
+      if (info != 0)
+        CocoaNative.CFRelease(info);
+      if (priority != 0)
+        CocoaNative.CFRelease(priority);
+
+      CocoaNative.CFRelease(message);
+    }
+  }
+
+  [LibraryImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
+  private static partial void NSAccessibilityPostNotificationWithUserInfo(nint element, nint notification, nint userInfo);
+
   /// <summary>Describes a view, ignoring the parts the caller left unset.</summary>
   internal static void Describe(nint view, string? name, string? description, AccessibleRole role) {
     if (view == 0)

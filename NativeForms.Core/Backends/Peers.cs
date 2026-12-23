@@ -143,6 +143,15 @@ public interface IControlPeer : IDisposable {
   /// <param name="kind">What changed.</param>
   /// <param name="element">The element that changed: the control's own, or one of its children.</param>
   void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) { }
+
+  /// <summary>
+  /// Announces that the text of a live region on this peer changed to <paramref name="text"/>: a UI
+  /// Automation live region on Windows, an ATK notification on GTK, an <c>NSAccessibility</c>
+  /// announcement on macOS. Backends that cannot express it ignore it.
+  /// </summary>
+  /// <param name="text">What the region says now.</param>
+  /// <param name="setting">How urgently; never <see cref="AutomationLiveSetting.Off"/>.</param>
+  void NotifyLiveRegion(string text, AutomationLiveSetting setting) { }
 }
 
 /// <summary>

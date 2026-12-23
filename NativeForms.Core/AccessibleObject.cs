@@ -28,6 +28,21 @@ public class AccessibleObject {
   /// <summary>A longer description, announced after the name.</summary>
   public virtual string? Description => null;
 
+  /// <summary>
+  /// What the element is for, read when the user asks a screen reader for help on it (UI Automation's
+  /// help text, <c>accessibilityHelp</c> on macOS); <see langword="null"/> for none.
+  /// </summary>
+  public virtual string? Help => null;
+
+  /// <summary>
+  /// The help topic about the element: its id within the help file <paramref name="fileName"/> names, or
+  /// -1 (and a <see langword="null"/> file) when there is none.
+  /// </summary>
+  public virtual int GetHelpTopic(out string? fileName) {
+    fileName = null;
+    return -1;
+  }
+
   /// <summary>The element's value as text: a cell's content, a slider's position.</summary>
   public virtual string? Value => null;
 
@@ -107,6 +122,28 @@ public class ControlAccessibleObject : AccessibleObject {
 
   /// <inheritdoc/>
   public override AccessibleRole Role => this.Owner.EffectiveAccessibleRole;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Asks the owner's <see cref="Control.QueryAccessibilityHelp"/> on every request, as Windows Forms
+  /// does, so a <see cref="HelpProvider"/> or a handler answers with what is current; without a handler
+  /// there is no help.
+  /// </remarks>
+  public override string? Help
+      => this.Owner.QueryAccessibilityHelpArgs() is { } e ? e.HelpString : base.Help;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Asks <see cref="Control.QueryAccessibilityHelp"/>: the file is its <see cref="QueryAccessibilityHelpEventArgs.HelpNamespace"/>,
+  /// the topic its <see cref="QueryAccessibilityHelpEventArgs.HelpKeyword"/> read as a number (0 when it is none).
+  /// </remarks>
+  public override int GetHelpTopic(out string? fileName) {
+    if (this.Owner.QueryAccessibilityHelpArgs() is not { } e)
+      return base.GetHelpTopic(out fileName);
+
+    fileName = e.HelpNamespace;
+    return int.TryParse(e.HelpKeyword, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var topic) ? topic : 0;
+  }
 
   /// <inheritdoc/>
   public override AccessibleStates State {

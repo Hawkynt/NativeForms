@@ -55,6 +55,24 @@ internal static partial class CocoaNative {
   internal static nint CreateDictionary(nint[] keys, nint[] values)
       => CFDictionaryCreate(0, keys, values, keys.Length, 0, 0);
 
+  /// <summary>
+  /// A dictionary that retains its keys and values (<c>kCFTypeDictionaryKeyCallBacks</c>,
+  /// <c>kCFTypeDictionaryValueCallBacks</c>), for one handed to a framework that may keep it past the call;
+  /// zero when CoreFoundation's callbacks cannot be found.
+  /// </summary>
+  internal static nint CreateRetainingDictionary(nint[] keys, nint[] values)
+      => NativeLibrary.TryLoad(_CoreFoundation, out var library)
+          && NativeLibrary.TryGetExport(library, "kCFTypeDictionaryKeyCallBacks", out var keyCallbacks)
+          && NativeLibrary.TryGetExport(library, "kCFTypeDictionaryValueCallBacks", out var valueCallbacks)
+          ? CFDictionaryCreate(0, keys, values, keys.Length, keyCallbacks, valueCallbacks)
+          : 0;
+
+  /// <summary>A <c>CFNumber</c> (toll-free an <c>NSNumber</c>) holding <paramref name="value"/>; release it with <see cref="CFRelease"/>.</summary>
+  internal static nint CreateNumber(long value) => CFNumberCreate(0, 4 /* kCFNumberSInt64Type */, value);
+
+  [LibraryImport(_CoreFoundation)]
+  private static partial nint CFNumberCreate(nint allocator, nint type, in long value);
+
   [LibraryImport(_CoreFoundation)]
   private static partial nint CFAttributedStringCreate(nint allocator, nint text, nint attributes);
 

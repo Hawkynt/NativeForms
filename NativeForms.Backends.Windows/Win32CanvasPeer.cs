@@ -167,6 +167,13 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   /// <inheritdoc/>
   public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) => _uia?.Notify(kind, element);
 
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The canvas answers UI Automation itself, so the announcement is a UIA notification from its provider —
+  /// which exists once a client asked for it; without one nobody would hear it.
+  /// </remarks>
+  public override void NotifyLiveRegion(string text, AutomationLiveSetting setting) => _uia?.Announce(text, setting);
+
   /// <summary>
   /// The stock control whose accessible identity this canvas borrows, created on the first request.
   /// </summary>

@@ -14,6 +14,10 @@ namespace Hawkynt.NativeForms;
 /// control and which moves up the parent chain until someone takes it — so a help string on a panel
 /// also covers the fields inside it that have none. A control the provider shows no help for
 /// (<see cref="SetShowHelp"/> off) is not observed, so its request goes on to its parent.
+/// <para>
+/// It answers the control's <see cref="Control.QueryAccessibilityHelp"/> too, so a screen reader asked for
+/// help on the control reads the same help string (and the keyword as the topic in the help target).
+/// </para>
 /// </remarks>
 public sealed class HelpProvider : Component {
   private readonly Dictionary<Control, Settings> _settings = [];
@@ -97,8 +101,10 @@ public sealed class HelpProvider : Component {
   /// <summary>Stops observing every control and forgets their help settings.</summary>
   protected override void Dispose(bool disposing) {
     foreach (var (control, settings) in _settings)
-      if (settings.Hooked)
+      if (settings.Hooked) {
         control.HelpRequested -= this.OnHelpRequested;
+        control.QueryAccessibilityHelp -= this.OnQueryAccessibilityHelp;
+      }
 
     _settings.Clear();
   }
@@ -123,6 +129,19 @@ public sealed class HelpProvider : Component {
     e.Handled = true;
   }
 
+  /// <summary>
+  /// A screen reader asks an observed control for help: it hears the help string, and the keyword is the
+  /// topic in <see cref="HelpNamespace"/> — what F1 would show, as Windows Forms answers it.
+  /// </summary>
+  private void OnQueryAccessibilityHelp(object? sender, QueryAccessibilityHelpEventArgs e) {
+    if (sender is not Control control || this.Find(control) is not { } settings)
+      return;
+
+    e.HelpString = settings.HelpString;
+    e.HelpKeyword = settings.Keyword;
+    e.HelpNamespace = this.HelpNamespace;
+  }
+
   private Settings? Find(Control control) {
     ArgumentNullException.ThrowIfNull(control);
     return _settings.GetValueOrDefault(control);
@@ -140,10 +159,13 @@ public sealed class HelpProvider : Component {
   private void Update(Control control, Settings settings) {
     var show = settings.ShowHelp == true;
     if (show != settings.Hooked) {
-      if (show)
+      if (show) {
         control.HelpRequested += this.OnHelpRequested;
-      else
+        control.QueryAccessibilityHelp += this.OnQueryAccessibilityHelp;
+      } else {
         control.HelpRequested -= this.OnHelpRequested;
+        control.QueryAccessibilityHelp -= this.OnQueryAccessibilityHelp;
+      }
 
       settings.Hooked = show;
     }

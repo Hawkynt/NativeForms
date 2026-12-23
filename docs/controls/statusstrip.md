@@ -40,6 +40,7 @@ the [`MenuStrip`](menustrip.md) page.
 |---|---|---|---|
 | `BorderSides` | `ToolStripStatusLabelBorderSides` | `None` | Which edges of the panel carry a border (`Left`, `Top`, `Right`, `Bottom`, `All`, combinable). |
 | `BorderStyle` | `Border3DStyle` | `Flat` | How those edges are drawn: `Flat` (and `Adjust`) one line in the theme border colour; the bevels use the border colour as shade and the field background as light, one line for `RaisedInner`/`RaisedOuter`/`SunkenInner`/`SunkenOuter`, two for `Raised`, `Sunken`, `Etched` and `Bump`. |
+| `LiveSetting` | `AutomationLiveSetting` | `Off` | Whether a screen reader announces the panel's new text when it changes — the status line as a live region. The strip announces it through its canvas, as [`Label.LiveSetting`](label.md) describes. |
 | `Spring` | `bool` | `false` | Whether the panel stretches to absorb the width the fixed panels leave unused. Several springs share the leftover equally, the first springs taking any odd pixels, so the panels always tile the full width exactly. |
 
 Constructors: `ToolStripStatusLabel()`, `ToolStripStatusLabel(string text)`. A panel paints its

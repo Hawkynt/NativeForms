@@ -64,6 +64,7 @@ internal static unsafe class GtkAccessibility {
   private static delegate* unmanaged[Cdecl]<nint, int> _parentNChildren;
   private static delegate* unmanaged[Cdecl]<nint, int, nint> _parentRefChild;
   private static delegate* unmanaged[Cdecl]<nint, nint> _parentRefStateSet;
+  private static delegate* unmanaged[Cdecl]<nint, nint> _parentGetDescription;
 
   /// <summary>Canvas widget → the control it realizes.</summary>
   private static readonly Dictionary<nint, Control> _owners = [];
@@ -73,6 +74,9 @@ internal static unsafe class GtkAccessibility {
 
   /// <summary>Strings handed to ATK as <c>const gchar*</c>, kept until the next answer replaces them.</summary>
   private static readonly Dictionary<(nint, int), nint> _strings = [];
+
+  /// <summary>The <see cref="_strings"/> slot of a canvas's help, keyed by its widget.</summary>
+  private const int HelpSlot = 3;
 
   /// <summary>The ATK object of an element, as <see cref="AccessibleObject.PlatformData"/> holds it.</summary>
   private sealed class Element(nint handle) {
@@ -94,6 +98,7 @@ internal static unsafe class GtkAccessibility {
   /// <summary>Forgets a canvas widget and releases its control's element objects.</summary>
   public static void Detach(nint widget, Control? owner) {
     _owners.Remove(widget);
+    FreeStrings(widget);
     if (owner is not null)
       ReleaseElements(owner);
   }
@@ -233,9 +238,11 @@ internal static unsafe class GtkAccessibility {
     _parentNChildren = (delegate* unmanaged[Cdecl]<nint, int>)Read(klass, GetNChildrenSlot);
     _parentRefChild = (delegate* unmanaged[Cdecl]<nint, int, nint>)Read(klass, RefChildSlot);
     _parentRefStateSet = (delegate* unmanaged[Cdecl]<nint, nint>)Read(klass, RefStateSetSlot);
+    _parentGetDescription = (delegate* unmanaged[Cdecl]<nint, nint>)Read(klass, GetDescriptionSlot);
     Write(klass, GetNChildrenSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&CanvasNChildren);
     Write(klass, RefChildSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&CanvasRefChild);
     Write(klass, RefStateSetSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&CanvasRefStateSet);
+    Write(klass, GetDescriptionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&CanvasDescription);
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -307,6 +314,31 @@ internal static unsafe class GtkAccessibility {
     return set;
   }
 
+  /// <summary>
+  /// The canvas's description: the one the control set (<see cref="Control.AccessibleDescription"/>), else
+  /// its help (<see cref="Control.QueryAccessibilityHelp"/>) — ATK has no help text of its own, and Orca
+  /// reads the description where UI Automation reads the help.
+  /// </summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+  private static nint CanvasDescription(nint accessible) {
+    var own = _parentGetDescription is null ? 0 : _parentGetDescription(accessible);
+    if (own != 0 && Marshal.ReadByte(own) != 0)
+      return own;
+
+    var widget = NativeMethods.gtk_accessible_get_widget(accessible);
+    if (widget == 0)
+      return own;
+
+    string? help;
+    try {
+      help = RootOf(accessible)?.Help;
+    } catch {
+      help = null;
+    }
+
+    return string.IsNullOrEmpty(help) ? own : KeepString(widget, HelpSlot, help);
+  }
+
   // --- The elements ---------------------------------------------------------------------------
 
   private static AccessibleObject? ElementFor(nint handle) => _elements.GetValueOrDefault(handle);
@@ -315,7 +347,8 @@ internal static unsafe class GtkAccessibility {
   private static nint ElementName(nint handle) => KeepString(handle, 0, Guard(handle, static e => e.Name));
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-  private static nint ElementDescription(nint handle) => KeepString(handle, 1, Guard(handle, static e => e.Description));
+  private static nint ElementDescription(nint handle)
+      => KeepString(handle, 1, Guard(handle, static e => string.IsNullOrEmpty(e.Description) ? e.Help : e.Description));
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static int ElementNChildren(nint handle) => Guard(handle, static e => e.GetChildCount());
@@ -456,7 +489,7 @@ internal static unsafe class GtkAccessibility {
   }
 
   private static void FreeStrings(nint handle) {
-    for (var slot = 0; slot < 3; ++slot)
+    for (var slot = 0; slot <= HelpSlot; ++slot)
       if (_strings.Remove((handle, slot), out var text))
         Marshal.FreeCoTaskMem(text);
   }
@@ -507,6 +540,48 @@ internal static unsafe class GtkAccessibility {
       NativeMethods.atk_state_set_add_state(set, StateExpandable);
       NativeMethods.atk_state_set_add_state(set, StateCollapsed);
     }
+  }
+
+  /// <summary>
+  /// Announces <paramref name="text"/> as the new content of a live region on <paramref name="widget"/>:
+  /// ATK's <c>notification</c> signal with its politeness (ATK 2.50), else <c>announcement</c> (ATK 2.46),
+  /// which AT-SPI carries to Orca. An older ATK has neither, and nothing is said.
+  /// </summary>
+  public static void Announce(nint widget, string text, AutomationLiveSetting setting) {
+    if (widget == 0 || setting == AutomationLiveSetting.Off)
+      return;
+
+    var accessible = NativeMethods.gtk_widget_get_accessible(widget);
+    if (accessible == 0)
+      return;
+
+    var type = **(nuint**)accessible; // G_OBJECT_TYPE
+    var politeness = setting == AutomationLiveSetting.Assertive ? 2 : 1; // ATK_LIVE_ASSERTIVE, ATK_LIVE_POLITE
+    var id = NativeMethods.g_signal_lookup("notification", type);
+    var withPoliteness = id != 0;
+    if (!withPoliteness)
+      id = NativeMethods.g_signal_lookup("announcement", type);
+    if (id == 0)
+      return;
+
+    var values = stackalloc NativeMethods.GValue[3];
+    values[0] = default;
+    values[1] = default;
+    values[2] = default;
+    NativeMethods.g_value_init(ref values[0], 20 << 2); // G_TYPE_OBJECT
+    NativeMethods.g_value_set_object(ref values[0], accessible);
+    NativeMethods.g_value_init(ref values[1], 16 << 2); // G_TYPE_STRING
+    NativeMethods.g_value_set_string(ref values[1], text);
+    if (withPoliteness) {
+      NativeMethods.g_value_init(ref values[2], 6 << 2); // G_TYPE_INT
+      NativeMethods.g_value_set_int(ref values[2], politeness);
+    }
+
+    NativeMethods.g_signal_emitv(values, id, 0, null);
+    NativeMethods.g_value_unset(ref values[0]);
+    NativeMethods.g_value_unset(ref values[1]);
+    if (withPoliteness)
+      NativeMethods.g_value_unset(ref values[2]);
   }
 
   /// <summary>Emits an ATK signal taking one pointer, through <c>g_signal_emitv</c> (no C varargs).</summary>

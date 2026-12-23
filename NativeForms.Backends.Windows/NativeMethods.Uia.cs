@@ -81,6 +81,13 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("uiautomationcore.dll")]
   internal static partial int UiaRaiseAutomationEvent(nint provider, int eventId);
 
+  /// <summary><c>NotificationKind_Other</c> and the <c>NotificationProcessing</c> values a live region uses.</summary>
+  internal const int NotificationKind_Other = 4, NotificationProcessing_ImportantMostRecent = 1, NotificationProcessing_MostRecent = 3;
+
+  /// <summary>Raises a notification a screen reader speaks (Windows 10 1709 and later).</summary>
+  [LibraryImport("uiautomationcore.dll")]
+  internal static partial int UiaRaiseNotificationEvent(nint provider, int notificationKind, int notificationProcessing, nint displayString, nint activityId);
+
   /// <summary>The two <c>VARIANT</c>s are passed by value, which on x64 means by reference to a copy.</summary>
   [LibraryImport("uiautomationcore.dll")]
   internal static partial int UiaRaiseAutomationPropertyChangedEvent(nint provider, int propertyId, VARIANT* oldValue, VARIANT* newValue);

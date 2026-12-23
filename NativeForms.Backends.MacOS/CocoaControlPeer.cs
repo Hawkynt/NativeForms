@@ -165,6 +165,9 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget {
       => CocoaAccessibility.Describe(this.Handle, name, description, role);
 
   /// <inheritdoc/>
+  public void NotifyLiveRegion(string text, AutomationLiveSetting setting) => CocoaAccessibility.Announce(this.Handle, text, setting);
+
+  /// <inheritdoc/>
   /// <remarks>
   /// Offered rather than sent: <c>setFont:</c> is <c>NSControl</c>'s, and a peer whose handle is a
   /// plain <c>NSView</c> would abort the process on an unrecognized selector instead of ignoring it.

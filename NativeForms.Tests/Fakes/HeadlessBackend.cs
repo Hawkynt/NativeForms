@@ -484,6 +484,12 @@ internal abstract class HeadlessPeer : IControlPeer {
 
   public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element)
       => (this.AccessibleEvents ??= []).Add((kind, element));
+
+  /// <summary>Every live-region announcement the core made, in order.</summary>
+  public List<(string Text, AutomationLiveSetting Setting)> LiveRegions { get; } = [];
+
+  public void NotifyLiveRegion(string text, AutomationLiveSetting setting) => this.LiveRegions.Add((text, setting));
+
   public bool Visible { get; private set; }
   public bool Enabled { get; private set; }
   public bool Disposed { get; private set; }

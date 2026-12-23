@@ -389,6 +389,29 @@ public class Label : OwnerDrawnControl {
     base.OnTextChanged(e);
     this.ApplyAutoSize();
     this.UpdateWrapping();
+    this.NotifyLiveRegion(this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text, this.LiveSetting);
+  }
+
+  /// <summary>Where a label (and a <see cref="LinkLabel"/>) keeps its <see cref="LiveSetting"/>.</summary>
+  internal static readonly AttachedProperty<AutomationLiveSetting> LiveSettingProperty = new(AutomationLiveSetting.Off);
+
+  /// <summary>
+  /// Whether a screen reader announces the label's new text when it changes, and how urgently — a live
+  /// region, for a status line or a validation message the user should hear without moving to it.
+  /// <see cref="AutomationLiveSetting.Off"/> by default. Kept off the label's own fields: a label that
+  /// never sets it pays nothing.
+  /// </summary>
+  public AutomationLiveSetting LiveSetting {
+    get => LiveSettingProperty.Get(this);
+    set => SetLiveSetting(this, value);
+  }
+
+  /// <summary>Stores a live setting, keeping none for <see cref="AutomationLiveSetting.Off"/>.</summary>
+  internal static void SetLiveSetting(Control control, AutomationLiveSetting value) {
+    if (value == AutomationLiveSetting.Off)
+      LiveSettingProperty.Clear(control);
+    else
+      LiveSettingProperty.Set(control, value);
   }
 
   /// <inheritdoc/>

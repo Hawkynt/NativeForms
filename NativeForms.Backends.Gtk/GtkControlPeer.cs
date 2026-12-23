@@ -759,6 +759,9 @@ internal abstract class GtkControlPeer : IControlPeer {
       this.PushAccessible();
   }
 
+  /// <inheritdoc/>
+  public void NotifyLiveRegion(string text, AutomationLiveSetting setting) => GtkAccessibility.Announce(_widget, text, setting);
+
   /// <summary>Writes the buffered accessibility state onto the widget's ATK object.</summary>
   private protected void PushAccessible() {
     var accessible = NativeMethods.gtk_widget_get_accessible(_widget);
