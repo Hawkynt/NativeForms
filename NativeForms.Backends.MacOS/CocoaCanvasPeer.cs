@@ -553,6 +553,19 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   }
 
   /// <inheritdoc/>
+  /// <remarks>Adding a subview that is already one moves it to the top of its siblings.</remarks>
+  public void BringChildToFront(IControlPeer child) {
+    var view = child switch {
+      CocoaCanvasPeer canvas => canvas.Handle,
+      CocoaControlPeer control => control.Handle,
+      _ => 0,
+    };
+
+    if (_view != 0 && view != 0)
+      CocoaRuntime.SendVoid(_view, CocoaRuntime.sel_registerName("addSubview:"), view);
+  }
+
+  /// <inheritdoc/>
   public void RemoveChild(IControlPeer child) {
     var view = child switch {
       CocoaCanvasPeer canvas => canvas.Handle,

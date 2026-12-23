@@ -132,6 +132,25 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   }
 
   /// <inheritdoc />
+  /// <remarks>
+  /// A GtkFixed paints and hit-tests its children in list order, so the child moves to the end of that list
+  /// (held by a reference while it is out) and its own GDK window goes on top of its siblings'.
+  /// </remarks>
+  public void BringChildToFront(IControlPeer child) {
+    if (child is not GtkControlPeer peer || _children is null || !_children.Remove(peer))
+      return;
+
+    _children.Add(peer);
+    var widget = peer.WidgetHandle;
+    if (_widget == 0 || widget == 0)
+      return;
+
+    var window = NativeMethods.gtk_widget_get_window(widget);
+    if (window != 0 && NativeMethods.gtk_widget_get_has_window(widget) != 0)
+      NativeMethods.gdk_window_raise(window);
+  }
+
+  /// <inheritdoc />
   public void RemoveChild(IControlPeer child) {
     // Drop the managed entry only; the child peer's own Dispose destroys the widget (which also
     // removes it from this GtkFixed). Leaving the entry would have a canvas re-realization re-add
