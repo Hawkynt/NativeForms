@@ -51,6 +51,7 @@ Implements `IPlatformBackend`.
 | `GetCursorPosition` | `Point? GetCursorPosition()` |  |
 | `GetDpiScale` | `double GetDpiScale()` |  |
 | `GetScreenSize` | `Size GetScreenSize()` |  |
+| `HandledFileDialogFlags` | `FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options)` |  |
 | `MeasureText` | `Size MeasureText(string text, Font font)` |  |
 | `OpenUri` | `bool OpenUri(string uri)` |  |
 | `Post` | `void Post(Action action)` |  |
@@ -61,7 +62,9 @@ Implements `IPlatformBackend`.
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |
 | `SetLiteRendering` | `void SetLiteRendering(bool lite)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` |  |
+| `ShowColorDialog` | `Color? ShowColorDialog(in ColorDialogOptions options)` |  |
 | `ShowFileDialog` | `string[] ShowFileDialog(in FileDialogOptions options)` |  |
 | `ShowFontDialog` | `Font? ShowFontDialog(Font font)` |  |
+| `ShowFontDialog` | `FontDialogResult? ShowFontDialog(in FontDialogOptions options)` |  |
 | `ShowMessageBox` | `DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer owner = null)` |  |
 | `ThemeChanged` | `event EventHandler ThemeChanged` |  |
