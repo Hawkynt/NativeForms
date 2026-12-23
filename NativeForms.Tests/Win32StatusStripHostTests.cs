@@ -45,6 +45,7 @@ public sealed class Win32StatusStripHostTests {
 
   private static IEnumerable<TestCaseData> Hosts() {
     yield return new TestCaseData(new Func<Control>(() => new ZoomBox()), 150, false).SetName("an owner-drawn control with a text box child");
+    yield return new TestCaseData(new Func<Control>(() => new ZoomBox()), 0, false).SetName("the same at its preferred width");
     yield return new TestCaseData(new Func<Control>(() => new ZoomBox()), 120, true).SetName("the same added after the form is shown");
     yield return new TestCaseData(new Func<Control>(() => new ZoomBox(keptHeight: 30)), 150, false).SetName("a composite that keeps its own height");
     yield return new TestCaseData(new Func<Control>(DockedZoom), 150, false).SetName("a user control with docked children");

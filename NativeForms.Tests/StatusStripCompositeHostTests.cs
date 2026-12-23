@@ -90,6 +90,23 @@ internal sealed class StatusStripCompositeHostTests {
   }
 
   [Test]
+  public void A_zero_host_width_takes_the_width_of_the_control() {
+    WithinTimeout(() => {
+      var zoom = new ZoomBox();
+      var (form, strip, backend) = Build(new ToolStripControlHost(zoom) { HostWidth = 0 });
+
+      Application.Run(form, backend);
+      CanvasOf(strip).RaisePaint();
+
+      Assert.Multiple(() => {
+        Assert.That(zoom.Width, Is.EqualTo(150), "the control's own width");
+        Assert.That(strip.GetItemWidth(1), Is.EqualTo(150 + 4), "plus the inset on both sides");
+        Assert.That(zoom.Bounds.Right, Is.EqualTo(strip.Width - StatusStrip.GripSize - 2));
+      });
+    });
+  }
+
+  [Test]
   public void A_composite_host_added_after_show_is_realized_and_placed() {
     WithinTimeout(() => {
       var (form, strip, backend) = Build(null);

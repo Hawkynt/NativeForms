@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms;
 /// embedded <see cref="ToolStripProgressBarItem"/> gauges, hosted controls
 /// (<see cref="ToolStripControlHost"/>, e.g. a zoom slider) and an optional size grip in the
 /// bottom-right corner. Fixed panels take their measured width (a hosted control its
-/// <see cref="ToolStripControlHost.HostWidth"/>); panels marked
+/// <see cref="ToolStripControlHost.HostWidth"/>, or its own width when that is 0); panels marked
 /// <see cref="ToolStripStatusLabel.Spring"/> share whatever width is left over.
 /// </summary>
 [DesignerCategory("Menus and navigation")]
@@ -251,7 +251,7 @@ public class StatusStrip : OwnerDrawnControl {
       return progress.Width;
 
     if (item is ToolStripControlHost host)
-      return host.HostWidth;
+      return host.HostWidth > 0 ? host.HostWidth : host.Control.Width + (2 * HostInset);
 
     var width = 2 * PanelPadding;
     if (item.HasIcon)
