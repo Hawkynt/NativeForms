@@ -38,6 +38,9 @@ public sealed partial class WinFormsMapping {
       ],
       Events = [
         ..Same("Click", "DoubleClick", "DragDrop", "DragEnter", "DragLeave", "DragOver", "Enter", "HelpRequested", "KeyDown", "KeyPress", "KeyUp", "Leave", "LocationChanged", "MouseDoubleClick", "MouseDown", "MouseEnter", "MouseLeave", "MouseMove", "MouseUp", "Move", "PreviewKeyDown", "Resize", "SizeChanged", "TextChanged"),
+        ..Same("BackColorChanged", "ClientSizeChanged", "ContextMenuStripChanged", "ControlAdded", "ControlRemoved", "CursorChanged", "DataContextChanged", "DockChanged", "DpiChangedAfterParent", "DpiChangedBeforeParent", "EnabledChanged", "FontChanged", "ForeColorChanged", "Layout", "MarginChanged", "MouseClick", "MouseHover", "PaddingChanged", "Paint", "ParentChanged", "RightToLeftChanged", "SystemColorsChanged", "TabIndexChanged", "TabStopChanged", "VisibleChanged"),
+        Drop("RegionChanged", "NativeForms controls have no Region, so nothing can change it and the event never fires."),
+        Drop("StyleChanged", "NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event."),
       ],
       Methods = [
         ..Same("SuspendLayout", "ResumeLayout", "PerformLayout", "Controls.Add", "Controls.AddRange"),
@@ -70,6 +73,9 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("AcceptsTab", "MaxLength", "Multiline", "ReadOnly"),
         Enum("BorderStyle"),
+      ],
+      Events = [
+        ..Same("AcceptsTabChanged", "BorderStyleChanged", "MultilineChanged", "ReadOnlyChanged"),
       ],
     },
     Map("ListControl", "Control", null) with {
@@ -105,7 +111,7 @@ public sealed partial class WinFormsMapping {
         Drop("Name", "NativeForms tool strip items have no Name; the field identifies the item."),
       ],
       Events = [
-        ..Same("Click"),
+        ..Same("Click", "EnabledChanged", "TextChanged", "VisibleChanged"),
       ],
     },
     Map("ToolStripDropDownItem", "ToolStripItem", "ToolStripDropDownItem") with {
