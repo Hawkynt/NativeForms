@@ -509,7 +509,7 @@ public partial class ListView : OwnerDrawnControl {
   private MarqueeDrag? _marquee;
 
   /// <summary>Whether the content is taller than the item area, so the scroll bar is drawn.</summary>
-  private bool ScrollBarVisible => this.FlatRowCount > this.VisibleRowCount;
+  private bool ScrollBarVisible => this.Scrollable && this.FlatRowCount > this.VisibleRowCount;
 
   private Rectangle ScrollTrack => new(this.Width - _ScrollBarWidth, this.HeaderHeight, _ScrollBarWidth, Math.Max(0, this.Height - this.HeaderHeight));
 
@@ -779,7 +779,7 @@ public partial class ListView : OwnerDrawnControl {
   }
 
   private void ClampScroll() {
-    var maxTop = Math.Max(0, this.FlatRowCount - this.VisibleRowCount);
+    var maxTop = this.Scrollable ? Math.Max(0, this.FlatRowCount - this.VisibleRowCount) : 0;
     _topIndex = Math.Clamp(_topIndex, 0, maxTop);
   }
 
@@ -1711,6 +1711,8 @@ public partial class ListView : OwnerDrawnControl {
     var width = this.Width;
     var height = this.Height;
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, width, height));
+    if (_options?.BackgroundImage is not null)
+      this.PaintBackgroundImage(g, width, height);
 
     var headerHeight = this.HeaderHeight;
     if (headerHeight > 0)
@@ -1771,7 +1773,7 @@ public partial class ListView : OwnerDrawnControl {
       g.PopClip();
 
     this.PaintScrollBar(g, theme);
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+    this.PaintBorder(g, theme, width, height);
   }
 
   private void PaintScrollBar(IGraphics g, ITheme theme) {
@@ -1812,7 +1814,7 @@ public partial class ListView : OwnerDrawnControl {
     if (!this.TryGetRowItem(index, out var item))
       return; // the row does not exist after all — draw nothing rather than a blank placeholder
 
-    var selected = this.IsSelected(index);
+    var selected = this.IsSelected(index) && this.SelectionShown;
     switch (this.View) {
       case ListViewView.Details:
         this.PaintDetailsRow(g, theme, item, selected, y, rowHeight);

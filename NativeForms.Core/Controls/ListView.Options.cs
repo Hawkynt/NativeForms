@@ -1,3 +1,5 @@
+using Hawkynt.NativeForms.Drawing;
+
 namespace Hawkynt.NativeForms;
 
 public partial class ListView {
@@ -16,6 +18,11 @@ public partial class ListView {
     public bool GridLines;
     public bool AllowColumnReorder;
     public ColumnHeaderStyle HeaderStyle = ColumnHeaderStyle.Clickable;
+    public BorderStyle BorderStyle = BorderStyle.Fixed3D;
+    public bool Scrollable = true;
+    public bool HideSelection = true;
+    public IImage? BackgroundImage;
+    public bool BackgroundImageTiled;
 
     public EventHandler<ColumnReorderedEventArgs>? ColumnReordered;
     public EventHandler<ColumnWidthChangingEventArgs>? ColumnWidthChanging;
