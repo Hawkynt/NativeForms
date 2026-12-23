@@ -35,7 +35,20 @@ public abstract class OwnerDrawnControl : Control {
 
   /// <summary>Ends the press an operating-system drag took over: the platform consumed its button
   /// release, so the canvas never reports one.</summary>
-  internal void ForgetMousePress() => this.IsMousePressInFlight = false;
+  internal void ForgetMousePress() => this.EndMousePress();
+
+  /// <summary>
+  /// Ends the press in flight, if any, and raises <see cref="Control.MouseCaptureChanged"/>: the mouse the
+  /// press captured is the control's no longer — released, taken by an operating-system drag, or taken
+  /// away by the platform.
+  /// </summary>
+  private void EndMousePress() {
+    if (!this.IsMousePressInFlight)
+      return;
+
+    this.IsMousePressInFlight = false;
+    this.OnMouseCaptureChanged(EventArgs.Empty);
+  }
 
   /// <summary>Requests a full repaint of the canvas surface.</summary>
   public override void Invalidate() => _canvas?.InvalidateAll();
@@ -229,23 +242,29 @@ public abstract class OwnerDrawnControl : Control {
       // The physical press ended no matter how the event routes below.
       var pressed = this.IsMousePressInFlight;
       this.IsMousePressInFlight = false;
+      try {
+        // A drag in flight consumes the source's mouse stream — matching how an OS drag steals
+        // the pointer from the source window.
+        if (DragDropSession.RouteMouseUp(this, e))
+          return;
 
-      // A drag in flight consumes the source's mouse stream — matching how an OS drag steals
-      // the pointer from the source window.
-      if (DragDropSession.RouteMouseUp(this, e))
-        return;
+        if (!this.Enabled)
+          return;
 
-      if (!this.Enabled)
-        return;
+        // The Windows Forms order: the control's own release handling (which raises Click), then
+        // MouseClick for a press that began here, then MouseUp.
+        this.OnMouseUp(e);
+        if (pressed)
+          this.RaiseMouseClick(e);
 
-      // The Windows Forms order: the control's own release handling (which raises Click), then
-      // MouseClick for a press that began here, then MouseUp.
-      this.OnMouseUp(e);
-      if (pressed)
-        this.RaiseMouseClick(e);
-
-      this.RaiseMouseUp(e);
+        this.RaiseMouseUp(e);
+      } finally {
+        // The release gave the captured mouse back: last, as the platform's capture change follows the release.
+        if (pressed)
+          this.OnMouseCaptureChanged(EventArgs.Empty);
+      }
     };
+    canvas.CaptureLost += (_, _) => this.EndMousePress();
     canvas.MouseMove += (_, e) => {
       if (DragDropSession.RouteMouseMove(this, e))
         return;

@@ -106,6 +106,7 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
       Connect("motion-notify-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnMotion, data);
       Connect("scroll-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnScroll, data);
       Connect("leave-notify-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnLeave, data);
+      Connect("grab-broken-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnGrabBroken, data);
       Connect("key-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress, data);
       Connect("key-release-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyRelease, data);
     }
@@ -586,6 +587,26 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
 
     peer.RaiseMouseLeave();
     return 1;
+  }
+
+  /// <inheritdoc/>
+  public event EventHandler? CaptureLost;
+
+  /// <summary>
+  /// Native "grab-broken-event": the implicit grab of a press (or a grab of ours) was taken by another
+  /// window or broken by the window system, so the press sees no release. Answers FALSE so GTK's own
+  /// handling still runs.
+  /// </summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnGrabBroken(nint widget, nint eventPtr, nint userData) {
+    try {
+      if (FromData(userData) is { } peer)
+        peer.CaptureLost?.Invoke(peer, EventArgs.Empty);
+    } catch {
+      // An exception must not unwind into GTK's C frames.
+    }
+
+    return 0;
   }
 
   /// <summary>Native "key-press-event" handler: raises KeyDown and, for printable keys, KeyPress.</summary>

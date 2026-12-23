@@ -7,6 +7,21 @@ public abstract partial class Control {
   private static readonly object _queryAccessibilityHelpEvent = new();
   private static readonly object _giveFeedbackEvent = new();
   private static readonly object _queryContinueDragEvent = new();
+  private static readonly object _mouseCaptureChangedEvent = new();
+
+  /// <summary>
+  /// Raised when the control loses the mouse it captured: a press on it captures the mouse until the
+  /// button is released, so this follows the release (after <see cref="MouseUp"/>), a drag handed to the
+  /// operating system, and the platform taking the mouse away mid-press (another window capturing it, a
+  /// broken grab) — after which the press sees no release and no <see cref="MouseClick"/>.
+  /// </summary>
+  public event EventHandler? MouseCaptureChanged {
+    add => this.AddHandler(_mouseCaptureChangedEvent, value);
+    remove => this.RemoveHandler(_mouseCaptureChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="MouseCaptureChanged"/>.</summary>
+  protected virtual void OnMouseCaptureChanged(EventArgs e) => this.RaiseEvent(_mouseCaptureChangedEvent, e);
 
   /// <summary>
   /// Raised when an accessibility client asks for help on the control: its

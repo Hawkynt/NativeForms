@@ -1521,6 +1521,10 @@ internal class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDragSourcePe
   public event EventHandler<KeyEventArgs>? KeyDown;
   public event EventHandler<KeyEventArgs>? KeyUp;
   public event EventHandler<KeyPressEventArgs>? KeyPress;
+  public event EventHandler? CaptureLost;
+
+  /// <summary>The platform takes the mouse away mid-press, as another window capturing it would.</summary>
+  public void RaiseCaptureLost() => this.CaptureLost?.Invoke(this, EventArgs.Empty);
 
   public void Invalidate(Rectangle bounds) => ++this.InvalidateCount;
   public void InvalidateAll() => ++this.InvalidateCount;
