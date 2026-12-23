@@ -23,6 +23,16 @@ public partial class ListView {
     public bool HideSelection = true;
     public IImage? BackgroundImage;
     public bool BackgroundImageTiled;
+    public System.Drawing.Size TileSize;
+    public bool LabelWrap = true;
+    public ListViewAlignment Alignment = ListViewAlignment.Top;
+    public bool AutoArrange = true;
+
+    /// <summary>The cells per row <see cref="ListView.AutoArrange"/> off fixed, or 0 while none is fixed.</summary>
+    public int FrozenPerRow;
+
+    /// <summary>The wrapped LargeIcon labels, by text; made on the first wrap.</summary>
+    public Dictionary<string, WrappedLabel>? WrappedLabels;
 
     public EventHandler<ColumnReorderedEventArgs>? ColumnReordered;
     public EventHandler<ColumnWidthChangingEventArgs>? ColumnWidthChanging;

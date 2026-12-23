@@ -241,8 +241,7 @@ public partial class ListView : OwnerDrawnControl {
 
       this.EndEdit(cancel: false);
       field = value;
-      _flatDirty = true;
-      this.Invalidate();
+      this.ResetArrangement();
     }
   } = ListViewView.Details;
 
@@ -313,8 +312,7 @@ public partial class ListView : OwnerDrawnControl {
 
       this.BindImageListAnimation(field, value);
       field = value;
-      _flatDirty = true;
-      this.Invalidate();
+      this.ResetArrangement();
     }
   }
 
@@ -328,8 +326,7 @@ public partial class ListView : OwnerDrawnControl {
 
       this.BindImageListAnimation(field, value);
       field = value;
-      _flatDirty = true;
-      this.Invalidate();
+      this.ResetArrangement();
     }
   }
 
@@ -553,13 +550,16 @@ public partial class ListView : OwnerDrawnControl {
       switch (this.View) {
         case ListViewView.LargeIcon: {
             var icon = this.LargeIconSize;
-            return new(Math.Max(icon.Width + (2 * _LargeIconCellPad), _MinLargeIconCellWidth), icon.Height + _LargeIconLabelGap + this.ItemHeight);
+            return new(Math.Max(icon.Width + (2 * _LargeIconCellPad), _MinLargeIconCellWidth), icon.Height + _LargeIconLabelGap + this.LargeIconLabelHeight);
           }
 
         case ListViewView.SmallIcon: {
             var icon = this.SmallIconSize;
             return new(icon.Width + _IconGap + _SmallIconLabelWidth + (2 * _CellPad), this.ItemHeight);
           }
+
+        case ListViewView.Tile when _options?.TileSize is { IsEmpty: false } tile:
+          return new(Math.Max(1, tile.Width), Math.Max(1, tile.Height));
 
         case ListViewView.Tile: {
             var icon = this.LargeIconSize;
@@ -573,7 +573,7 @@ public partial class ListView : OwnerDrawnControl {
   }
 
   /// <summary>The number of cells per row: 1 outside the grid views.</summary>
-  private int ItemsPerRow => this.IsGridView ? Math.Max(1, this.Width / this.CellSize.Width) : 1;
+  private int ItemsPerRow => this.IsGridView ? this.ArrangedPerRow(Math.Max(1, this.Width / this.CellSize.Width)) : 1;
 
   /// <summary>The check-glyph indent of the inline (non-overlay) views, 0 while checks are off.</summary>
   private int CheckIndent => this.CheckBoxes ? this.Theme.CheckBoxSize + _CheckGap : 0;
@@ -632,7 +632,8 @@ public partial class ListView : OwnerDrawnControl {
       return;
 
     _flatDirty = false;
-    if (!this.GroupingActive) {
+    var columnMajor = this.ColumnMajor;
+    if (!this.GroupingActive && !columnMajor) {
       _displayItems = null;
       _flatRows = null;
       this.ClampScroll();
@@ -643,6 +644,11 @@ public partial class ListView : OwnerDrawnControl {
     var rows = _flatRows ??= [];
     display.Clear();
     rows.Clear();
+    if (columnMajor) {
+      this.BuildColumnMajor(display, rows);
+      this.ClampScroll();
+      return;
+    }
 
     var groupCount = this.Groups.Count;
     var buckets = new List<int>?[groupCount + 1];
@@ -1672,6 +1678,8 @@ public partial class ListView : OwnerDrawnControl {
     var position = _focusedIndex >= 0 ? this.DisplayPosOf(_focusedIndex) : -1;
     int target;
     switch (e.KeyCode) {
+      case Keys.Down when position >= 0 && this.ColumnMajor: target = this.StepRows(position, 1); break;
+      case Keys.Up when position >= 0 && this.ColumnMajor: target = this.StepRows(position, -1); break;
       case Keys.Down: target = position < 0 ? 0 : Math.Min(count - 1, position + columns); break;
       case Keys.Up: target = position < 0 ? 0 : Math.Max(0, position - columns); break;
       case Keys.Right when grid: target = position < 0 ? 0 : Math.Min(count - 1, position + 1); break;
@@ -1931,10 +1939,18 @@ public partial class ListView : OwnerDrawnControl {
 
     // Centred, so clipping alone would eat the start of the name as well as the end and say
     // nothing about either. Shortened to fit, the name keeps the part that identifies it.
-    var labelRect = new Rectangle(cellX + _CellPad, y + iconSize.Height + _LargeIconLabelGap, cellWidth - (2 * _CellPad), this.ItemHeight);
-    var label = TextTrim.ToWidth(g, item.Text, this.Font, labelRect.Width);
+    var labelRect = new Rectangle(cellX + _CellPad, y + iconSize.Height + _LargeIconLabelGap, cellWidth - (2 * _CellPad), this.LargeIconLabelHeight);
+    var color = selected ? theme.SelectionText : this.ForeColor;
     g.PushClip(labelRect);
-    g.DrawText(label, this.Font, selected ? theme.SelectionText : this.ForeColor, labelRect, ContentAlignment.MiddleCenter);
+    if (this.LabelWrap) {
+      var (first, second) = this.WrapLabel(g, item.Text, this.Font, labelRect.Width);
+      var line = this.WrappedLineHeight;
+      g.DrawText(first, this.Font, color, labelRect with { Height = line }, ContentAlignment.MiddleCenter);
+      if (second.Length > 0)
+        g.DrawText(second, this.Font, color, new Rectangle(labelRect.X, labelRect.Y + line, labelRect.Width, line), ContentAlignment.MiddleCenter);
+    } else
+      g.DrawText(TextTrim.ToWidth(g, item.Text, this.Font, labelRect.Width), this.Font, color, labelRect, ContentAlignment.MiddleCenter);
+
     g.PopClip();
 
     if (this.CheckBoxes)
