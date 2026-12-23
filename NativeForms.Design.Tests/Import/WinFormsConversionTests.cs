@@ -813,6 +813,71 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  /// <summary>The trimmed lines a conversion kept under <c>#if WINFORMS_ORIGINAL</c>.</summary>
+  private static IEnumerable<string> GuardedLines(string code)
+      => code.Split('\n').SkipWhile(l => !l.Contains("#if WINFORMS_ORIGINAL", StringComparison.Ordinal)).Skip(1)
+          .TakeWhile(l => !l.Contains("#endif", StringComparison.Ordinal)).Select(l => l.Trim()).Where(l => l.Length > 0);
+
+  [Test]
+  public void Given_a_picture_box_loading_from_a_location_Then_every_member_and_handler_converts_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Viewer.Designer.cs"] = """
+        namespace Gallery;
+        partial class Viewer {
+          private void InitializeComponent() {
+            this.photo = new System.Windows.Forms.PictureBox();
+            ((System.ComponentModel.ISupportInitialize)(this.photo)).BeginInit();
+            this.SuspendLayout();
+            this.photo.ImageLocation = "https://example.invalid/photo.jpg";
+            this.photo.Name = "photo";
+            this.photo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.photo.WaitOnLoad = true;
+            this.photo.LoadCompleted += new System.ComponentModel.AsyncCompletedEventHandler(this.photo_LoadCompleted);
+            this.photo.LoadProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.photo_LoadProgressChanged);
+            this.photo.SizeModeChanged += new System.EventHandler(this.photo_SizeModeChanged);
+            this.Controls.Add(this.photo);
+            ((System.ComponentModel.ISupportInitialize)(this.photo)).EndInit();
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.PictureBox photo;
+        }
+        """,
+      ["Viewer.cs"] = """
+        using System;
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        namespace Gallery;
+        public partial class Viewer : Form {
+          public Viewer() { InitializeComponent(); }
+          private void photo_LoadCompleted(object sender, AsyncCompletedEventArgs e) {
+            if (e.Error != null)
+              this.Text = e.Error.Message;
+          }
+          private void photo_LoadProgressChanged(object sender, ProgressChangedEventArgs e) => this.Text = e.ProgressPercentage + "%";
+          private void photo_SizeModeChanged(object sender, EventArgs e) {}
+          private void Reload() {
+            this.photo.CancelAsync();
+            this.photo.LoadAsync("photo.png");
+            this.photo.Load();
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Viewer.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Contain("this.photo.ImageLocation = \"https://example.invalid/photo.jpg\";"));
+      Assert.That(converted, Does.Contain("PictureBoxSizeMode.AutoSize").And.Contain("this.photo.WaitOnLoad = true;"));
+      Assert.That(converted, Does.Contain("this.photo.LoadCompleted += ").And.Contain("this.photo.LoadProgressChanged += ").And.Contain("this.photo.SizeModeChanged += "));
+      // Only the dropped ISupportInitialize brackets are kept for reference; nothing else is guarded.
+      Assert.That(GuardedLines(result.Files["Viewer.cs"]).Where(l => !l.Contains("ISupportInitialize", StringComparison.Ordinal)), Is.Empty, result.Files["Viewer.cs"]);
+    });
+
+    var photo = (PictureBox)DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog).Find("photo")!;
+    Assert.That((photo.ImageLocation, photo.WaitOnLoad, photo.SizeMode), Is.EqualTo(("https://example.invalid/photo.jpg", true, PictureBoxSizeMode.AutoSize)));
+  }
+
   [Test]
   public void Given_owner_drawn_lists_and_their_settings_Then_the_import_maps_every_member_and_the_handler_signatures() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {

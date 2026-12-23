@@ -421,8 +421,14 @@ public sealed partial class WinFormsMapping {
     Map("PictureBox", "Control", "PictureBox") with {
       Properties = [
         Enum("BorderStyle"),
+        Convert("ErrorImage", WinFormsConversion.Image),
         Convert("Image", WinFormsConversion.Image),
+        ..Same("ImageLocation", "WaitOnLoad"),
+        Convert("InitialImage", WinFormsConversion.Image),
         Enum("SizeMode"),
+      ],
+      Events = [
+        ..Same("LoadCompleted", "LoadProgressChanged", "SizeModeChanged"),
       ],
       Methods = [
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
@@ -832,7 +838,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("LinkBehavior", "LinkBehavior", "SystemDefault", "AlwaysUnderline", "HoverUnderline", "NeverUnderline"),
     EnumMap("MaskFormat", "MaskFormat", "ExcludePromptAndLiterals", "IncludePrompt", "IncludeLiterals", "IncludePromptAndLiterals"),
     EnumMap("Orientation", "Orientation", "Horizontal", "Vertical"),
-    EnumMap("PictureBoxSizeMode", "PictureBoxSizeMode", "Normal", "StretchImage", "AutoSize=", "CenterImage", "Zoom"),
+    EnumMap("PictureBoxSizeMode", "PictureBoxSizeMode", "Normal", "StretchImage", "AutoSize", "CenterImage", "Zoom"),
     EnumMap("ProgressBarStyle", "ProgressBarStyle", "Blocks", "Continuous=Blocks", "Marquee"),
     EnumMap("RichTextBoxScrollBars", "RichTextBoxScrollBars", "None", "Horizontal", "Vertical", "Both", "ForcedHorizontal", "ForcedVertical", "ForcedBoth"),
     EnumMap("RightToLeft", "RightToLeft", "No", "Yes", "Inherit"),
