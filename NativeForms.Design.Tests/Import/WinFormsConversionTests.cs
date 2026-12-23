@@ -878,6 +878,144 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_a_form_with_the_tool_strip_item_kinds_Then_every_member_maps_and_the_designer_replays_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Editor.Designer.cs"] = """
+        namespace Store;
+        partial class Editor {
+          private System.ComponentModel.IContainer components;
+          private void InitializeComponent() {
+            this.components = new System.ComponentModel.Container();
+            this.menu = new System.Windows.Forms.MenuStrip();
+            this.format = new System.Windows.Forms.ToolStripMenuItem();
+            this.bold = new System.Windows.Forms.ToolStripMenuItem();
+            this.bar = new System.Windows.Forms.ToolStrip();
+            this.paste = new System.Windows.Forms.ToolStripSplitButton();
+            this.views = new System.Windows.Forms.ToolStripDropDownButton();
+            this.help = new System.Windows.Forms.ToolStripLabel();
+            this.status = new System.Windows.Forms.StatusStrip();
+            this.ready = new System.Windows.Forms.ToolStripStatusLabel();
+            this.busy = new System.Windows.Forms.ToolStripProgressBar();
+            this.context = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.SuspendLayout();
+            this.menu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.format });
+            this.menu.MenuActivate += new System.EventHandler(this.MenuOn);
+            this.menu.MenuDeactivate += new System.EventHandler(this.MenuOff);
+            this.format.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { this.bold });
+            this.format.Text = "F&ormat";
+            this.format.DropDownOpening += new System.EventHandler(this.FormatOpening);
+            this.format.DropDownItemClicked += new System.Windows.Forms.ToolStripItemClickedEventHandler(this.FormatClicked);
+            this.format.DropDownClosed += new System.EventHandler(this.FormatClosed);
+            this.bold.CheckState = System.Windows.Forms.CheckState.Indeterminate;
+            this.bold.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.B)));
+            this.bold.ShowShortcutKeys = false;
+            this.bold.Text = "&Bold";
+            this.bold.CheckStateChanged += new System.EventHandler(this.BoldChanged);
+            this.bar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.paste, this.views, this.help });
+            this.paste.DropDownButtonWidth = 14;
+            this.paste.Text = "Paste";
+            this.paste.ButtonClick += new System.EventHandler(this.PasteClicked);
+            this.paste.ButtonDoubleClick += new System.EventHandler(this.PasteClicked);
+            this.paste.DefaultItemChanged += new System.EventHandler(this.PasteClicked);
+            this.views.DropDown = this.context;
+            this.views.ShowDropDownArrow = false;
+            this.views.Text = "Views";
+            this.help.IsLink = true;
+            this.help.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.help.LinkColor = System.Drawing.Color.Blue;
+            this.help.ActiveLinkColor = System.Drawing.Color.Red;
+            this.help.VisitedLinkColor = System.Drawing.Color.Purple;
+            this.help.LinkVisited = true;
+            this.help.Text = "Help";
+            this.status.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.ready, this.busy });
+            this.ready.BorderSides = ((System.Windows.Forms.ToolStripStatusLabelBorderSides)((System.Windows.Forms.ToolStripStatusLabelBorderSides.Left | System.Windows.Forms.ToolStripStatusLabelBorderSides.Right)));
+            this.ready.BorderStyle = System.Windows.Forms.Border3DStyle.SunkenOuter;
+            this.ready.Text = "Ready";
+            this.busy.MarqueeAnimationSpeed = 40;
+            this.busy.Step = 5;
+            this.busy.Style = System.Windows.Forms.ProgressBarStyle.Marquee;
+            this.context.AutoClose = false;
+            this.context.DefaultDropDownDirection = System.Windows.Forms.ToolStripDropDownDirection.Left;
+            this.context.DropShadowEnabled = false;
+            this.context.ShowCheckMargin = true;
+            this.context.ShowImageMargin = false;
+            this.context.Opening += new System.ComponentModel.CancelEventHandler(this.ContextOpening);
+            this.context.Opened += new System.EventHandler(this.MenuOn);
+            this.context.Closing += new System.Windows.Forms.ToolStripDropDownClosingEventHandler(this.ContextClosing);
+            this.context.Closed += new System.Windows.Forms.ToolStripDropDownClosedEventHandler(this.ContextClosed);
+            this.ClientSize = new System.Drawing.Size(400, 200);
+            this.Controls.Add(this.status);
+            this.Controls.Add(this.bar);
+            this.Controls.Add(this.menu);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.MenuStrip menu;
+          private System.Windows.Forms.ToolStripMenuItem format;
+          private System.Windows.Forms.ToolStripMenuItem bold;
+          private System.Windows.Forms.ToolStrip bar;
+          private System.Windows.Forms.ToolStripSplitButton paste;
+          private System.Windows.Forms.ToolStripDropDownButton views;
+          private System.Windows.Forms.ToolStripLabel help;
+          private System.Windows.Forms.StatusStrip status;
+          private System.Windows.Forms.ToolStripStatusLabel ready;
+          private System.Windows.Forms.ToolStripProgressBar busy;
+          private System.Windows.Forms.ContextMenuStrip context;
+        }
+        """,
+      ["Editor.cs"] = """
+        using System;
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Editor : Form {
+          public ToolStripDropDownCloseReason LastReason;
+          public Editor() { InitializeComponent(); }
+          private void MenuOn(object sender, EventArgs e) {}
+          private void MenuOff(object sender, EventArgs e) {}
+          private void FormatOpening(object sender, EventArgs e) {}
+          private void FormatClicked(object sender, ToolStripItemClickedEventArgs e) { _ = e.ClickedItem.Text; }
+          private void FormatClosed(object sender, EventArgs e) {}
+          private void BoldChanged(object sender, EventArgs e) {}
+          private void PasteClicked(object sender, EventArgs e) {}
+          private void ContextOpening(object sender, CancelEventArgs e) { e.Cancel = false; }
+          private void ContextClosing(object sender, ToolStripDropDownClosingEventArgs e) { e.Cancel = e.CloseReason == ToolStripDropDownCloseReason.ItemClicked; }
+          private void ContextClosed(object sender, ToolStripDropDownClosedEventArgs e) { LastReason = e.CloseReason; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Editor.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted.Split('\n').Select(l => l.TrimStart()), Has.None.StartsWith("#if"), converted);
+      Assert.That(result.Files["Editor.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Editor.cs"]);
+      Assert.That(converted, Does.Contain("new global::Hawkynt.NativeForms.ToolStripLabel()"), "a label of its own, no longer a status label");
+      Assert.That(converted, Does.Contain("this.context.Closed += this.ContextClosed;"), "the close reason is passed through");
+    });
+
+    var scene = DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog);
+    var bold = (ToolStripMenuItem)((ToolStripMenuItem)((MenuStrip)scene.Find("menu")!).Items.Single()).DropDownItems.Single();
+    var bar = ((ToolStrip)scene.Find("bar")!).Items;
+    var status = ((StatusStrip)scene.Find("status")!).Items;
+    var paste = (ToolStripSplitButton)bar[0];
+    var views = (ToolStripDropDownButton)bar[1];
+    var help = (ToolStripLabel)bar[2];
+    var ready = (ToolStripStatusLabel)status[0];
+    var busy = (ToolStripProgressBarItem)status[1];
+    Assert.Multiple(() => {
+      Assert.That(bold.CheckState, Is.EqualTo(CheckState.Indeterminate));
+      Assert.That(bold.ShowShortcutKeys, Is.False);
+      Assert.That(paste.DropDownButtonWidth, Is.EqualTo(14));
+      Assert.That(views.ShowDropDownArrow, Is.False);
+      Assert.That((help.IsLink, help.LinkBehavior, help.LinkVisited), Is.EqualTo((true, LinkBehavior.HoverUnderline, true)));
+      Assert.That((help.LinkColor, help.ActiveLinkColor, help.VisitedLinkColor), Is.EqualTo((Color.Blue, Color.Red, Color.Purple)));
+      Assert.That(ready.BorderSides, Is.EqualTo(ToolStripStatusLabelBorderSides.Left | ToolStripStatusLabelBorderSides.Right));
+      Assert.That(ready.BorderStyle, Is.EqualTo(Border3DStyle.SunkenOuter));
+      Assert.That((busy.Style, busy.Step, busy.MarqueeAnimationSpeed), Is.EqualTo((ProgressBarStyle.Marquee, 5, 40)));
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

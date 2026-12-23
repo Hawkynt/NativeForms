@@ -124,6 +124,7 @@ public sealed partial class DesignScene {
       nameof(ToolStripSplitButton) => new ToolStripSplitButton(),
       nameof(ToolStripSeparator) => new ToolStripSeparator(),
       nameof(ToolStripStatusLabel) => new ToolStripStatusLabel(),
+      nameof(ToolStripLabel) => new ToolStripLabel(),
       nameof(ToolStripProgressBarItem) => new ToolStripProgressBarItem(),
       nameof(ToolStripComboBox) => new ToolStripComboBox(),
       nameof(ToolStripTextBox) => new ToolStripTextBox(),
@@ -151,6 +152,24 @@ public sealed partial class DesignScene {
         case "ToolTipText" when TryConvert<string>(p.Value, out var tip): item.ToolTipText = tip; break;
         case "Checked" when item is ToolStripMenuItem menu && TryConvert<bool>(p.Value, out var check): menu.Checked = check; break;
         case "Checked" when item is ToolStripButton button && TryConvert<bool>(p.Value, out var check): button.Checked = check; break;
+        case "CheckState" when item is ToolStripMenuItem menu && TryConvert<CheckState>(p.Value, out var state): menu.CheckState = state; break;
+        case "CheckState" when item is ToolStripButton button && TryConvert<CheckState>(p.Value, out var state): button.CheckState = state; break;
+        case "ShortcutKeys" when item is ToolStripMenuItem menu && TryConvert<Keys>(p.Value, out var keys): menu.ShortcutKeys = keys; break;
+        case "ShowShortcutKeys" when item is ToolStripMenuItem menu && TryConvert<bool>(p.Value, out var show): menu.ShowShortcutKeys = show; break;
+        case "ShowDropDownArrow" when item is ToolStripDropDownButton button && TryConvert<bool>(p.Value, out var show): button.ShowDropDownArrow = show; break;
+        case "DropDownButtonWidth" when item is ToolStripSplitButton split && TryConvert<int>(p.Value, out var width): split.DropDownButtonWidth = width; break;
+        case "IsLink" when item is ToolStripLabel label && TryConvert<bool>(p.Value, out var link): label.IsLink = link; break;
+        case "LinkBehavior" when item is ToolStripLabel label && TryConvert<LinkBehavior>(p.Value, out var behavior): label.LinkBehavior = behavior; break;
+        case "LinkVisited" when item is ToolStripLabel label && TryConvert<bool>(p.Value, out var visited): label.LinkVisited = visited; break;
+        case "LinkColor" when item is ToolStripLabel label && TryConvert<System.Drawing.Color>(p.Value, out var color): label.LinkColor = color; break;
+        case "ActiveLinkColor" when item is ToolStripLabel label && TryConvert<System.Drawing.Color>(p.Value, out var color): label.ActiveLinkColor = color; break;
+        case "VisitedLinkColor" when item is ToolStripLabel label && TryConvert<System.Drawing.Color>(p.Value, out var color): label.VisitedLinkColor = color; break;
+        case "BorderSides" when item is ToolStripStatusLabel label && TryConvert<ToolStripStatusLabelBorderSides>(p.Value, out var sides): label.BorderSides = sides; break;
+        case "BorderStyle" when item is ToolStripStatusLabel label && TryConvert<Border3DStyle>(p.Value, out var border): label.BorderStyle = border; break;
+        case "Style" when item is ToolStripProgressBarItem gauge && TryConvert<ProgressBarStyle>(p.Value, out var style): gauge.Style = style; break;
+        case "Value" when item is ToolStripProgressBarItem gauge && TryConvert<int>(p.Value, out var value): gauge.Value = value; break;
+        case "Step" when item is ToolStripProgressBarItem gauge && TryConvert<int>(p.Value, out var step): gauge.Step = step; break;
+        case "MarqueeAnimationSpeed" when item is ToolStripProgressBarItem gauge && TryConvert<int>(p.Value, out var speed): gauge.MarqueeAnimationSpeed = speed; break;
         case "Spring" when item is ToolStripStatusLabel label && TryConvert<bool>(p.Value, out var spring): label.Spring = spring; break;
         case "HostWidth" when item is ToolStripControlHost host && TryConvert<int>(p.Value, out var width) && width > 0: host.HostWidth = width; break;
         case "DropDownStyle" when item is ToolStripComboBox combo && TryConvert<ComboBoxStyle>(p.Value, out var style) && style != ComboBoxStyle.Simple: combo.DropDownStyle = style; break;
