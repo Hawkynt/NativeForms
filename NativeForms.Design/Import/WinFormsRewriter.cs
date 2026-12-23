@@ -86,12 +86,14 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return "System.Action";
       if (name == "UserControl")
         return Toolkit + ".UserControl";
-      if (name is "LinkLabelLinkClickedEventArgs" or "DataGridViewAutoSizeModeEventArgs")
+      if (name is "LinkLabelLinkClickedEventArgs" or "DataGridViewAutoSizeModeEventArgs" or "PropertyTabChangedEventArgs")
         return "System.EventArgs";
       if (name is "WebBrowserNavigatedEventArgs" or "WebBrowserDocumentCompletedEventArgs")
         return Toolkit + ".WebViewNavigatedEventArgs";
       if (name is "WebBrowserNavigatingEventArgs" or "WebBrowserProgressChangedEventArgs")
         return Toolkit + ".WebView" + name["WebBrowser".Length..];
+      if (name == "SelectedGridItemChangedEventArgs")
+        return Toolkit + ".SelectedRowChangedEventArgs";
       if (Mapping.FindEnum(type) is { } mappedEnum)
         return mappedEnum.Target;
       return Toolkit + "." + (Mapping.FindType(type)?.Target ?? name);

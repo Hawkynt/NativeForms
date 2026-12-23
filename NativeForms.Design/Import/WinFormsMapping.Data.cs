@@ -607,8 +607,18 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map("PropertyGrid", "ContainerControl", "PropertyGrid") with {
+      Properties = [
+        ..Same("CanShowVisualStyleGlyphs", "CategoryForeColor", "CategorySplitterColor", "CommandsActiveLinkColor", "CommandsBackColor", "CommandsBorderColor", "CommandsDisabledLinkColor", "CommandsForeColor", "CommandsLinkColor", "CommandsVisibleIfAvailable", "DisabledItemForeColor", "HelpBackColor", "HelpBorderColor", "HelpForeColor", "HelpVisible", "LargeButtons", "LineColor", "SelectedItemWithFocusBackColor", "SelectedItemWithFocusForeColor", "ViewBackColor", "ViewBorderColor", "ViewForeColor"),
+        Convert("PropertySort", WinFormsConversion.Enum, "NativeForms groups by category in the order the rows are added unless sorted; WinForms' default sorts by category and name, and its designer writes nothing for it."),
+        SameWith("SelectedObject", "The object describes itself through IGridEditable instead of reflection: the importer marks each class of the project assigned to it [GridEditable] (and partial), so the source generator writes its rows, and reports any other object."),
+        SameWith("ToolbarVisible", "NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it."),
+        Drop("UseCompatibleTextRendering", TextRendering),
+      ],
       Events = [
-        ..Same("PropertyValueChanged"),
+        ..Same("PropertySortChanged", "PropertyValueChanged", "SelectedObjectsChanged"),
+        new("SelectedGridItemChanged", WinFormsMemberKind.Rename, "SelectedRowChanged", WinFormsConversion.EventArgs,
+          "The handler takes SelectedRowChangedEventArgs: OldSelection and NewSelection are rows, whose Label is Name and whose value is Get().", Args: "SelectedRowChangedEventArgs"),
+        Drop("PropertyTabChanged", "A NativeForms grid has the one Properties tab, so no tab change can happen; WinForms adds other tabs only through PropertyTabs, which does not carry over."),
       ],
     },
     Map("WebBrowser", "WebBrowserBase", "WebView") with {
@@ -940,6 +950,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("Orientation", "Orientation", "Horizontal", "Vertical"),
     EnumMap("PictureBoxSizeMode", "PictureBoxSizeMode", "Normal", "StretchImage", "AutoSize", "CenterImage", "Zoom"),
     EnumMap("ProgressBarStyle", "ProgressBarStyle", "Blocks", "Continuous=Blocks", "Marquee"),
+    EnumMap("PropertySort", "PropertySort", "NoSort", "Alphabetical", "Categorized", "CategorizedAlphabetical"),
     EnumMap("RichTextBoxScrollBars", "RichTextBoxScrollBars", "None", "Horizontal", "Vertical", "Both", "ForcedHorizontal", "ForcedVertical", "ForcedBoth"),
     EnumMap("RightToLeft", "RightToLeft", "No", "Yes", "Inherit"),
     EnumMap("ScrollBars", "ScrollBars", "None", "Horizontal", "Vertical", "Both"),
