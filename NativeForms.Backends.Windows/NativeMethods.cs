@@ -130,8 +130,23 @@ internal static partial class NativeMethods {
   /// <see cref="RECT"/> lParam points at.</summary>
   internal const uint EM_GETRECT = 0x00B2;
 
+  /// <summary>Scrolls the caret into view.</summary>
+  internal const uint EM_SCROLLCARET = 0x00B7;
+
+  /// <summary>Replaces the selection with the string lParam points at; wParam TRUE records the change for undo.</summary>
+  internal const uint EM_REPLACESEL = 0x00C2;
+
   /// <summary>Caps the amount of text the user can type; wParam 0 raises the limit to the class maximum.</summary>
   internal const uint EM_SETLIMITTEXT = 0x00C5;
+
+  /// <summary>Whether the control's undo buffer holds an edit to take back.</summary>
+  internal const uint EM_CANUNDO = 0x00C6;
+
+  /// <summary>Takes back the last edit (a second one redoes it).</summary>
+  internal const uint EM_UNDO = 0x00C7;
+
+  /// <summary>Empties the undo buffer.</summary>
+  internal const uint EM_EMPTYUNDOBUFFER = 0x00CD;
 
   /// <summary>Sets the character shown instead of typed text; wParam 0 turns masking off.</summary>
   internal const uint EM_SETPASSWORDCHAR = 0x00CC;
