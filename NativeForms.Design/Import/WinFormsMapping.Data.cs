@@ -248,12 +248,13 @@ public sealed partial class WinFormsMapping {
     },
     Map("SplitContainer", "ContainerControl", "SplitContainer") with {
       Properties = [
-        ..Same("Panel1Collapsed", "Panel1MinSize", "Panel2Collapsed", "Panel2MinSize", "SplitterDistance", "SplitterWidth"),
+        ..Same("IsSplitterFixed", "Panel1Collapsed", "Panel1MinSize", "Panel2Collapsed", "Panel2MinSize", "SplitterDistance", "SplitterIncrement", "SplitterWidth"),
+        Enum("BorderStyle"),
         Enum("FixedPanel"),
         Enum("Orientation"),
       ],
       Events = [
-        Handler("SplitterMoved", "EventArgs", "The new position is read from SplitterDistance."),
+        ..Same("SplitterMoved", "SplitterMoving"),
       ],
       Methods = [
         ..Same("Panel1.Controls.Add", "Panel2.Controls.Add"),

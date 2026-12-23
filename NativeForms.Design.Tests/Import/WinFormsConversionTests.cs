@@ -1500,6 +1500,53 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_a_split_container_using_the_WinForms_splitter_members_Then_the_import_carries_them_over_and_the_designer_reopens_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Browser.Designer.cs"] = """
+        namespace Store;
+        partial class Browser {
+          private void InitializeComponent() {
+            this.split = new System.Windows.Forms.SplitContainer();
+            this.SuspendLayout();
+            this.split.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
+            this.split.IsSplitterFixed = true;
+            this.split.SplitterIncrement = 10;
+            this.split.SplitterMoving += new System.Windows.Forms.SplitterCancelEventHandler(this.Moving);
+            this.split.SplitterMoved += new System.Windows.Forms.SplitterEventHandler(this.Moved);
+            this.Controls.Add(this.split);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.SplitContainer split;
+        }
+        """,
+      ["Browser.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Browser : Form {
+          public Browser() { InitializeComponent(); }
+          private void Moving(object sender, SplitterCancelEventArgs e) { e.Cancel = e.SplitX < e.MouseCursorX - 100; e.SplitY = e.MouseCursorY; }
+          private void Moved(object sender, SplitterEventArgs e) { Text = $"{e.X},{e.Y} {e.SplitX},{e.SplitY}"; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Browser.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("WINFORMS_ORIGINAL"), converted);
+      Assert.That(converted, Does.Contain("split.SplitterMoving +=").And.Contain("split.SplitterMoved +="));
+      Assert.That(result.Files["Browser.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Browser.cs"]);
+    });
+
+    var split = (SplitContainer)DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog).Find("split")!;
+    Assert.Multiple(() => {
+      Assert.That(split.BorderStyle, Is.EqualTo(BorderStyle.Fixed3D));
+      Assert.That(split.IsSplitterFixed, Is.True);
+      Assert.That(split.SplitterIncrement, Is.EqualTo(10));
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

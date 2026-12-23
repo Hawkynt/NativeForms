@@ -562,7 +562,9 @@ strategy (may differ per platform; note exceptions inline).
         `RightToLeftLayout` goes with the mirrored layout of #456
 - [x] `SplitContainer` (owner) — horizontal/vertical orientation, live splitter drag +
       `SplitterMoved`, min-size clamps (deferred until the container has a size, so a distance set
-      before the form is shown survives), keyboard splitter movement
+      before the form is shown survives), keyboard splitter movement; `BorderStyle`, `IsSplitterFixed`,
+      `SplitterIncrement`, cancelable `SplitterMoving` (`SplitterCancelEventArgs`) and `SplitterMoved` with the
+      position (`SplitterEventArgs`), all mapped from WinForms (#454)
 - [x] `DockPanel` / `DockContent` (owner) — Visual-Studio-style docking manager: a lazy layout tree of
       splitter regions whose leaves are tab groups, a central document well, panes docked to any edge
       (tabbed + splittered), `Floating` panes in real top-level windows (secondary windows no longer
