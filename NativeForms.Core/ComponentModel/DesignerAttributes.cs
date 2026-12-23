@@ -84,6 +84,25 @@ public sealed class DesignerProvidePropertyAttribute(string propertyName, Type e
 }
 
 /// <summary>
+/// The event a double-click on the control opens in the designer, as WinForms' <c>[DefaultEvent]</c>:
+/// the designer wires a handler for it and jumps to the code. Without it the designer picks a common
+/// event the type has (<c>Click</c>, <c>TextChanged</c>, <c>ValueChanged</c>, ...). A derived type inherits it.
+/// </summary>
+/// <example>
+/// <code>
+/// [DesignerDefaultEvent(nameof(ValueChanged))]
+/// public class Gauge : OwnerDrawnControl {
+///   public event EventHandler? ValueChanged;
+/// }
+/// </code>
+/// </example>
+[AttributeUsage(AttributeTargets.Class)]
+public sealed class DesignerDefaultEventAttribute(string name) : Attribute {
+  /// <summary>The event name.</summary>
+  public string Name { get; } = name;
+}
+
+/// <summary>
 /// Opts a <see langword="static partial"/> class into the generated design-time catalog: the
 /// <c>NativeForms.Generators</c> source generator gives it a <c>Catalog</c> property listing every
 /// public, non-abstract, non-generic <see cref="Control"/> and <see cref="Component"/> with a public

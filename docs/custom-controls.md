@@ -270,7 +270,7 @@ Decisions, the same on every backend:
 
 **Realization.** Like every control, state set before `Application.Run` is buffered and flushed at realization; `Invalidate()`/`Focus()` before realization are safe no-ops. Owner-drawn containers realize their children too — see [controls/control.md](controls/control.md).
 
-**Designer.** A public control with a public parameterless constructor can appear in the visual designer's toolbox: opt the library in with `[GenerateDesignerCatalog]` and shape its members with `[DesignerCategory]`, `[DesignerDefault]` and `[DesignerBrowsable]` — see [designer.md](designer.md#custom-controls-in-the-designer).
+**Designer.** A public control with a public parameterless constructor can appear in the visual designer's toolbox: opt the library in with `[GenerateDesignerCatalog]` and shape its members with `[DesignerCategory]`, `[DesignerDefault]`, `[DesignerDefaultEvent]` and `[DesignerBrowsable]` — see [designer.md](designer.md#custom-controls-in-the-designer).
 
 **Theming.** A control that only touches `Theme` members inherits native looks — and will inherit dark mode when theme-change notifications land.
 
