@@ -23,8 +23,13 @@ internal abstract class ImportFixture {
 
   protected string Read(string path) => File.ReadAllText(Path.Combine(this.Output, path));
 
-  protected Task<ProjectImportResult> Import(string entry = "Store.csproj")
-    => ProjectImporter.ImportAsync(Path.Combine(this.Input, entry), new() { OutputDirectory = this.Output });
+  protected Task<ProjectImportResult> Import(string entry = "Store.csproj", string? packageVersion = null)
+    => ProjectImporter.ImportAsync(Path.Combine(this.Input, entry), new() { OutputDirectory = this.Output, PackageVersion = packageVersion });
+
+  /// <summary>Package name and version of every reference in a converted project.</summary>
+  protected Dictionary<string, string?> Packages(string project = "Store.csproj")
+    => System.Xml.Linq.XElement.Parse(this.Read(project)).Descendants("PackageReference")
+      .ToDictionary(p => (string)p.Attribute("Include")!, p => (string?)p.Attribute("Version"));
 
   protected const string WinFormsProject = """
     <Project Sdk="Microsoft.NET.Sdk">

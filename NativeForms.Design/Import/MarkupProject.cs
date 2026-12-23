@@ -56,14 +56,14 @@ internal sealed partial class ProjectConversion {
     foreach (var file in code.Helpers.Keys)
       _items.Add(new XElement("Compile", new XAttribute("Include", Path.GetRelativePath(_folder, Path.Combine(_root, file)))));
 
-    this.AddPackageForView("Hawkynt.NativeForms", "1.0.0.336");
+    this.AddPackageForView("Hawkynt.NativeForms", this.Toolkit("1.0.0.336"));
     _properties.Add(new XElement("TargetFramework", "net10.0"), new XElement(Marker, true),
       new XElement("EnableDefaultItems", false), new XElement("ImplicitUsings", "enable"));
     if (!main.UserControl) {
       _properties.Add(new XElement("OutputType", "WinExe"), new XElement("StartupObject", "NativeFormsStartup"));
-      this.AddPackageForView("Hawkynt.NativeForms.Backends.Windows", "1.0.0.90");
-      this.AddPackageForView("Hawkynt.NativeForms.Backends.Gtk", "1.0.0.102");
-      this.AddPackageForView("Hawkynt.NativeForms.Backends.MacOS", "1.0.0.111");
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.Windows", this.Toolkit("1.0.0.90"));
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.Gtk", this.Toolkit("1.0.0.102"));
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.MacOS", this.Toolkit("1.0.0.111"));
       Write("NativeFormsStartup.g.cs", $$"""
         using Hawkynt.NativeForms;
         using Hawkynt.NativeForms.Backends;

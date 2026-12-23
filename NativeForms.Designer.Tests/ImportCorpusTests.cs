@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Xml.Linq;
 using Hawkynt.NativeForms.Design;
 using Hawkynt.NativeForms.Drawing;
 
@@ -40,10 +41,16 @@ internal sealed class ImportCorpusTests {
     if (string.IsNullOrEmpty(corpus))
       Assert.Ignore("Run tests/import-corpus/run.py to fetch the pinned sources and run the corpus.");
 
+    var packages = Environment.GetEnvironmentVariable("NATIVEFORMS_CORPUS_PACKAGES");
+    var version = Environment.GetEnvironmentVariable("NATIVEFORMS_CORPUS_VERSION");
+    if (string.IsNullOrEmpty(packages) || string.IsNullOrEmpty(version))
+      Assert.Fail("Run tests/import-corpus/run.py: it packs the toolkit from this tree for the converted projects.");
+
     var output = Directory.CreateDirectory(Path.Combine(corpus, "artifacts", sample)).FullName;
     using var scratch = new ScratchFolder();
+    TreePackages(scratch.Path, packages!);
     var converted = scratch.File("converted");
-    var result = await ProjectMigration.RunAsync(new(Path.Combine(corpus, "sources", source), converted));
+    var result = await ProjectMigration.RunAsync(new(Path.Combine(corpus, "sources", source), converted, PackageVersion: version));
     var project = result.Project;
     File.Copy(result.ReportPath, Path.Combine(output, "report.json"), overwrite: true);
     Assert.That(result.Built, Is.True, project.Report.ToMarkdown());
@@ -88,6 +95,27 @@ internal sealed class ImportCorpusTests {
     var baseline = Path.Combine(corpus, "baselines", sample + ".txt");
     var changes = Differences(File.Exists(baseline) ? File.ReadAllLines(baseline) : [], actual);
     Assert.That(changes, Is.Empty, $"{sample} migration changed. Review artifacts/{sample}/actual.txt.\n" + string.Join('\n', changes.Take(12)));
+  }
+
+  /// <summary>
+  /// Restores the converted projects above <paramref name="folder"/> with the NativeForms packages packed from this
+  /// tree, never the published ones: a member mapped in this tree compiles before it is released.
+  /// Other packages still come from nuget.org.
+  /// </summary>
+  private static void TreePackages(string folder, string packages) {
+    var config = new XElement("configuration",
+      new XElement("config", Add("globalPackagesFolder", Path.Combine(packages, "cache"))),
+      new XElement("packageSources", new XElement("clear"),
+        Add("tree", Path.Combine(packages, "feed")), Add("nuget.org", "https://api.nuget.org/v3/index.json")),
+      new XElement("packageSourceMapping",
+        Source("tree", "Hawkynt.NativeForms*"), Source("nuget.org", "*")));
+    config.Save(Path.Combine(folder, "NuGet.config"));
+
+    static XElement Add(string key, string value)
+      => new("add", new XAttribute("key", key), new XAttribute("value", value));
+    static XElement Source(string key, string pattern)
+      => new("packageSource", new XAttribute("key", key),
+        new XElement("package", new XAttribute("pattern", pattern)));
   }
 
   // Compare source operations. A mapped statement can have an extra shim note at the same

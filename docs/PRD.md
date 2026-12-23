@@ -3111,6 +3111,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       converted view without parse diagnostics or scene placeholders (#238, #242). Exercise 17 views
       across eight inputs on Linux and capture each GTK rendering before editing the form.
 - [ ] Confirm the Windows native captures and macOS build and open checks in CI (#242).
+- [x] Build the converted corpus against the tree's own packages, never the published pin (#573):
+      `run.py` packs Core, the backends, the compat and charting packages once per run as
+      `0.0.0-corpus` into a local feed under `artifacts/`; the converter writes that version through
+      `ProjectImportOptions.PackageVersion` (default: the released set), and a generated `NuGet.config`
+      maps `Hawkynt.NativeForms*` to that feed with a restore cache of its own (`ImportCorpusTests`,
+      `WinFormsTierTests`, `MarkupImportTests`).
 
 ### 17.14 XAML and WebForms import
 

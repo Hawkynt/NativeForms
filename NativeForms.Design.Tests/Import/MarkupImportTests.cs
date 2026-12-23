@@ -38,6 +38,19 @@ internal sealed class MarkupImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task A_package_version_reaches_every_NativeForms_package_of_a_converted_view_project() {
+    this.Write("Store.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
+    this.Write("MainWindow.xaml", """<Window xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Store.MainWindow"><Grid /></Window>""");
+
+    await this.Import(packageVersion: "0.0.0-corpus");
+
+    Assert.That(this.Packages(), Is.EquivalentTo(new Dictionary<string, string?> {
+      ["Hawkynt.NativeForms"] = "0.0.0-corpus", ["Hawkynt.NativeForms.Backends.Windows"] = "0.0.0-corpus",
+      ["Hawkynt.NativeForms.Backends.Gtk"] = "0.0.0-corpus", ["Hawkynt.NativeForms.Backends.MacOS"] = "0.0.0-corpus",
+    }));
+  }
+
+  [Test]
   public async Task WebForms_preserves_originals_handles_unclosed_html_and_reports_server_code() {
     this.Write("Store.csproj", "<Project><Import Project=\"Microsoft.WebApplication.targets\"/></Project>");
     this.Write("Home.aspx", """
