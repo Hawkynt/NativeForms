@@ -751,13 +751,15 @@ internal sealed class DialogOptionsTests {
       restoring.ShowDialog();
       var afterRestoring = Environment.CurrentDirectory;
 
+      // Read the moved-to folder back: macOS reports the temporary folder through its /private/var link target.
+      var moved = _folder;
       var plain = new OpenFileDialog(backend) { ShowHelp = true };
-      plain.HelpRequest += (_, _) => Environment.CurrentDirectory = _folder;
+      plain.HelpRequest += (_, _) => { Environment.CurrentDirectory = _folder; moved = Environment.CurrentDirectory; };
       plain.ShowDialog();
 
       Assert.Multiple(() => {
         Assert.That(afterRestoring, Is.EqualTo(before));
-        Assert.That(Environment.CurrentDirectory, Is.EqualTo(_folder));
+        Assert.That(Environment.CurrentDirectory, Is.EqualTo(moved));
       });
     } finally {
       Environment.CurrentDirectory = before;
