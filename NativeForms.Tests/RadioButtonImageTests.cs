@@ -5,7 +5,7 @@ using Hawkynt.NativeForms.Tests.Fakes;
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
-/// A <see cref="RadioButton"/> with an <see cref="RadioButton.Image"/> paints the icon between the
+/// A <see cref="RadioButton"/> with an <see cref="ButtonBase.Image"/> paints the icon between the
 /// ring and the caption through the shared content layout, shifting the text right; without one the
 /// classic text placement stays untouched.
 /// </summary>

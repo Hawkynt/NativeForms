@@ -4,7 +4,7 @@ using Hawkynt.NativeForms.Tests.Fakes;
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
-/// <see cref="Button.FlatStyle"/> (PRD §7.3): the two styles a platform button can express keep the
+/// <see cref="ButtonBase.FlatStyle"/> (PRD §7.3): the two styles a platform button can express keep the
 /// widget, the two it cannot are painted (PRD §12), and the painted pair differ where their names say
 /// they do — a flat face carries no frame, a popup face grows one under the pointer.
 /// </summary>

@@ -6,8 +6,8 @@ using Hawkynt.NativeForms.Tests.Fakes;
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
-/// <see cref="Button.Image"/> (with <see cref="Button.ImageAlign"/> and
-/// <see cref="Button.TextImageRelation"/>) on both halves of the button: forwarded to the peer as one
+/// <see cref="ButtonBase.Image"/> (with <see cref="ButtonBase.ImageAlign"/> and
+/// <see cref="ButtonBase.TextImageRelation"/>) on both halves of the button: forwarded to the peer as one
 /// <c>SetImage</c> triple wherever the widget can express the face, and painted through the shared
 /// <see cref="ContentLayout"/> only where it cannot (PRD §12).
 /// </summary>

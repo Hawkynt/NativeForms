@@ -100,8 +100,10 @@ Hawkynt.NativeForms.Designer           (the designer app, dotnet tool nativeform
       discard-safe lifetime rooted in the source's `PropertyChanged` list). The WinForms string
       API (`DataBindings.Add("Text", vm, "Name")`) stays a **non-goal** (reflection); plain
       delegates only, no `Expression<>` trees
-- [x] `ICommand` wiring: `ToolStripItem.Command`, `SplitButton.Command` and `Button.Command`
-      (+ `CommandParameter`) — `Enabled` follows `CanExecute`/`CanExecuteChanged`
+- [x] `ICommand` wiring: `ToolStripItem.Command`, `SplitButton.Command` and `ButtonBase.Command`
+      (`Button`, `CheckBox`, `RadioButton`; + `CommandParameter` and the `CommandChanged`,
+      `CommandParameterChanged`, `CommandCanExecuteChanged` events, #442) — `Enabled` follows
+      `CanExecute`/`CanExecuteChanged`
 - [~] List/selection binding: `ListBox.DataSource` + reflection-free `DisplaySelector`/`ImageSelector`
       done; `DataGridView.DataSource`/`Columns` + reflection-free `ValueSelector`/`ImageSelector`
       (cell-level, now with setter-based editing) done; `ComboBox.ValueSelector`/`SelectedValue`
@@ -605,6 +607,22 @@ strategy (may differ per platform; note exceptions inline).
       from checked straight back to unchecked
 - [~] `RadioButton` (native, or owner-drawn — §12) — themed ring + accent dot, grouping by container, click/Space,
       `CheckedChanged`, image + text via `ContentLayout` done
+- [x] `ButtonBase` (#442), shared by `Button`, `CheckBox` and `RadioButton`: `TextAlign`, `AutoEllipsis`,
+      `UseMnemonic`, `Image` or `ImageList` + `ImageIndex`/`ImageKey` (setting one clears the other, as in
+      WinForms), `ImageAlign`/`TextImageRelation` (`Overlay` places image and caption by their own
+      alignments; the other four stack them into a block anchored by `TextAlign`), `FlatStyle` and the flat
+      colours `FlatBorderColor`/`FlatBorderSize`/`FlatMouseOverBackColor`/`FlatMouseDownBackColor`/
+      `FlatCheckedBackColor` (WinForms' `FlatAppearance`, kept by the compatibility package as a view onto
+      them), and `Command`. The rarely set members live in one lazily created part, so a default button
+      allocates nothing more. The widget stays wherever it can draw the face; a flat or popup style, a
+      caption aligned away from the widget's place and an ellipsised caption are painted (§12)
+  - [x] `CheckBox`/`RadioButton`: `Appearance.Button` (a toggle button in the platform's button style,
+        pressed while checked, painted) + `AppearanceChanged`; `AutoCheck` (off: the click raises `Click`
+        and runs the command only; a manual radio is left out of the group's automatic unchecking);
+        `CheckAlign` (the glyph at any of nine places, the caption in the rest); `FlatStyle.Flat`/`Popup`
+        draw a flat glyph in the flat colours. A native check box stays only while all of these are at
+        their defaults (both widgets check themselves, so `AutoCheck = false` paints it too); the swap runs
+        both ways
 - [x] `Label` (native, with an owner-drawn half for the case no platform static can express)
   - [x] Text
   - [x] `AutoSize` (canvas-free `IPlatformBackend.MeasureText`), `TextAlign`, `BorderStyle`

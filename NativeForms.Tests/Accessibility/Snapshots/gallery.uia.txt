@@ -12,6 +12,9 @@ TabItem "Basics"
   Text "Button: FlatStyle (painted)"
   Button "Flat" [focusable]
   Button "Popup" [focusable]
+  Text "CheckBox: Appearance = Button (painted)"
+  CheckBox "Toggle" [checked, focusable]
+  CheckBox "Flat toggle" [focusable]
   Text "Label"
   Text "AutoSize measures this label."
   Text "TextAlign = MiddleCenter"

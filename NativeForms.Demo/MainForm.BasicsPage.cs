@@ -70,13 +70,26 @@ internal sealed partial class MainForm {
     flatButton.Click += (_, _) => this.SetStatus("The flat button was clicked.");
     popupButton.Click += (_, _) => this.SetStatus("The popup button was clicked.");
 
+    // A check box drawn as a toggle button is a face no platform check box offers either, so it is
+    // painted too: pressed while checked, and flat with its own border colour beside it.
+    var toggleOn = new CheckBox {
+      Bounds = new(16, 356, 145, 30), Text = "Toggle", Appearance = Appearance.Button,
+      TextAlign = ContentAlignment.MiddleCenter, Checked = true,
+    };
+    var flatToggle = new CheckBox {
+      Bounds = new(171, 356, 145, 30), Text = "Flat toggle", Appearance = Appearance.Button, TextAlign = ContentAlignment.MiddleCenter,
+      FlatStyle = FlatStyle.Flat, FlatBorderColor = Color.SteelBlue, FlatCheckedBackColor = Color.LightSteelBlue,
+    };
+
     page.Controls.AddRange(
         Caption("Button + MVVM counter", 16, 12),
         counterLabel, counterBar, clickButton, disabledButton,
         Caption("Button → modal dialog", 16, 134),
         dialogButton, dialogResultLabel, customDialogButton,
         Caption("Button: FlatStyle (painted)", 16, 266),
-        flatButton, popupButton);
+        flatButton, popupButton,
+        Caption("CheckBox: Appearance = Button (painted)", 16, 332),
+        toggleOn, flatToggle);
 
     this.Publish("basics.customDialog", customDialogButton);
     this.Publish("basics.flat", flatButton);
