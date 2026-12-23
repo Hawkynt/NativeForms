@@ -1,9 +1,9 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 22
-members mapped: 695
-members not mapped: 659
+members dropped: 21
+members mapped: 722
+members not mapped: 637
 members unsupported: 12
 types mapped: 34
 types partial: 27
@@ -319,38 +319,16 @@ member DateTimePicker.RightToLeftLayout: not mapped
 member DateTimePicker.RightToLeftLayoutChanged: not mapped
 member ErrorProvider.DataMember: unsupported
 member ErrorProvider.DataSource: unsupported
-member Form.Activated: not mapped
 member Form.AutoSize: not mapped
 member Form.AutoSizeChanged: not mapped
 member Form.AutoSizeMode: not mapped
 member Form.AutoValidate: not mapped
 member Form.AutoValidateChanged: not mapped
-member Form.Deactivate: not mapped
-member Form.DpiChanged: not mapped
-member Form.FormBorderColorChanged: not mapped
-member Form.FormCaptionBackColorChanged: not mapped
-member Form.FormCaptionTextColorChanged: not mapped
-member Form.FormCornerPreferenceChanged: not mapped
-member Form.FormScreenCaptureMode: not mapped
-member Form.HelpButton: not mapped
-member Form.HelpButtonClicked: not mapped
-member Form.Icon: not mapped
-member Form.InputLanguageChanged: not mapped
-member Form.InputLanguageChanging: not mapped
 member Form.IsMdiContainer: unsupported
-member Form.KeyPreview: not mapped
-member Form.MaximizedBoundsChanged: not mapped
-member Form.MaximumSizeChanged: not mapped
 member Form.MdiChildActivate: not mapped
 member Form.MdiChildrenMinimizedAnchorBottom: not mapped
-member Form.MinimumSizeChanged: not mapped
 member Form.RightToLeftLayout: not mapped
 member Form.RightToLeftLayoutChanged: not mapped
-member Form.ShowIcon: not mapped
-member Form.ShowInTaskbar: not mapped
-member Form.Shown: not mapped
-member Form.SizeGripStyle: not mapped
-member Form.TransparencyKey: not mapped
 member GroupBox.AutoSize: not mapped
 member GroupBox.AutoSizeChanged: not mapped
 member GroupBox.AutoSizeMode: not mapped

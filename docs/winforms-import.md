@@ -43,12 +43,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 687 |
-| translate | 6 |
+| native | 715 |
+| translate | 5 |
 | compat | 2 |
-| drop | 22 |
+| drop | 21 |
 | unsupported | 12 |
-| not mapped yet | 659 |
+| not mapped yet | 637 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -77,7 +77,7 @@ only where its behaviour is clear.
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
-| `Form` | `Form` | partial | 16/30 | 5/23 |
+| `Form` | `Form` | partial | 28/34 | 19/23 |
 | `GroupBox` | `GroupBox` | partial | 1/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
@@ -338,20 +338,18 @@ Derives from `CommonDialog`.
 Derives from `ContainerControl`.
 
 - Properties:
-  - mapped: `AcceptButton`, `AutoScaleDimensions`, `AutoScaleMode` (enum), `CancelButton`, `ClientSize`, `FormBorderStyle` (enum), `MaximizeBox`, `MaximumSize`, `MinimizeBox`, `MinimumSize`, `Opacity`, `StartPosition` (enum), `TopMost`, `WindowState` (enum)
-  - translated:
-    - `ControlBox` (set: `{target}.MinimizeBox &= {value}; {target}.MaximizeBox &= {value};`): Off hides the minimize and maximize boxes; the close button stays, as every NativeForms window has one.
-  - dropped:
-    - `MainMenuStrip`: NativeForms has no main-menu designation; the MenuStrip stays an ordinary child control.
+  - mapped: `AcceptButton`, `AutoScaleDimensions`, `AutoScaleMode` (enum), `CancelButton`, `ClientSize`, `ControlBox`, `FormBorderColor`, `FormBorderStyle` (enum), `FormCaptionBackColor`, `FormCaptionTextColor`, `FormCornerPreference` (enum), `FormScreenCaptureMode` (enum), `HelpButton`, `KeyPreview`, `MainMenuStrip`, `MaximizeBox`, `MaximumSize`, `MinimizeBox`, `MinimumSize`, `Opacity`, `SizeGripStyle` (enum), `StartPosition` (enum), `TopMost`, `TransparencyKey`, `WindowState` (enum)
+  - mapped with a difference:
+    - `Icon` (image): A resource icon becomes SetIcon with its decoded pixels.
+    - `ShowIcon`: Off, only Win32 has a caption icon to hide; other window managers draw none.
+    - `ShowInTaskbar`: An owned form has no taskbar button of its own either way (WinForms gives it one).
   - unsupported:
     - `IsMdiContainer` (`#if WINFORMS_ORIGINAL`): NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL.
-  - not mapped yet: `AutoSize`, `AutoSizeMode`, `AutoValidate`, `FormScreenCaptureMode`, `HelpButton`, `Icon`, `KeyPreview`, `MdiChildrenMinimizedAnchorBottom`, `RightToLeftLayout`, `ShowIcon`, `ShowInTaskbar`, `SizeGripStyle`, `TransparencyKey`
+  - not mapped yet: `AutoSize`, `AutoSizeMode`, `AutoValidate`, `MdiChildrenMinimizedAnchorBottom`, `RightToLeftLayout`
 
 - Events:
-  - mapped: `FormClosing`, `Load`, `ResizeBegin`, `ResizeEnd`
-  - mapped with a difference:
-    - `FormClosed` (handler takes `EventArgs`): The close reason is not passed (FormClosing has it).
-  - not mapped yet: `Activated`, `AutoSizeChanged`, `AutoValidateChanged`, `Deactivate`, `DpiChanged`, `FormBorderColorChanged`, `FormCaptionBackColorChanged`, `FormCaptionTextColorChanged`, `FormCornerPreferenceChanged`, `HelpButtonClicked`, `InputLanguageChanged`, `InputLanguageChanging`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate`, `MinimumSizeChanged`, `RightToLeftLayoutChanged`, `Shown`
+  - mapped: `Activated`, `Deactivate`, `DpiChanged`, `FormBorderColorChanged`, `FormCaptionBackColorChanged`, `FormCaptionTextColorChanged`, `FormClosed`, `FormClosing`, `FormCornerPreferenceChanged`, `HelpButtonClicked`, `InputLanguageChanged`, `InputLanguageChanging`, `Load`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `Shown`
+  - not mapped yet: `AutoSizeChanged`, `AutoValidateChanged`, `MdiChildActivate`, `RightToLeftLayoutChanged`
 
 ### `GroupBox` → `GroupBox` (partial)
 
@@ -1140,6 +1138,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.FlatStyle` | `Hawkynt.NativeForms.FlatStyle` | – | – |
 | `System.Windows.Forms.FlowDirection` | `Hawkynt.NativeForms.FlowDirection` | – | – |
 | `System.Windows.Forms.FormBorderStyle` | `Hawkynt.NativeForms.FormBorderStyle` | `Fixed3D` → `FixedSingle`, `SizableToolWindow` → `Sizable` | – |
+| `System.Windows.Forms.FormCornerPreference` | `Hawkynt.NativeForms.FormCornerPreference` | – | – |
 | `System.Windows.Forms.FormStartPosition` | `Hawkynt.NativeForms.FormStartPosition` | – | `WindowsDefaultLocation`, `WindowsDefaultBounds` |
 | `System.Windows.Forms.FormWindowState` | `Hawkynt.NativeForms.FormWindowState` | – | – |
 | `System.Windows.Forms.HelpNavigator` | `Hawkynt.NativeForms.HelpNavigator` | – | – |
@@ -1156,8 +1155,10 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.ProgressBarStyle` | `Hawkynt.NativeForms.ProgressBarStyle` | `Continuous` → `Blocks` | – |
 | `System.Windows.Forms.RichTextBoxScrollBars` | `Hawkynt.NativeForms.RichTextBoxScrollBars` | – | – |
 | `System.Windows.Forms.RightToLeft` | `Hawkynt.NativeForms.RightToLeft` | – | – |
+| `System.Windows.Forms.ScreenCaptureMode` | `Hawkynt.NativeForms.ScreenCaptureMode` | – | – |
 | `System.Windows.Forms.ScrollBars` | `Hawkynt.NativeForms.ScrollBars` | – | – |
 | `System.Windows.Forms.SelectionMode` | `Hawkynt.NativeForms.SelectionMode` | – | – |
+| `System.Windows.Forms.SizeGripStyle` | `Hawkynt.NativeForms.SizeGripStyle` | – | – |
 | `System.Windows.Forms.SizeType` | `Hawkynt.NativeForms.SizeType` | – | – |
 | `System.Windows.Forms.SortOrder` | `Hawkynt.NativeForms.SortOrder` | – | – |
 | `System.Windows.Forms.TabAlignment` | `Hawkynt.NativeForms.TabAlignment` | – | – |
