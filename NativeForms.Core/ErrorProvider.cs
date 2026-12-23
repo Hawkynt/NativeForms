@@ -288,8 +288,9 @@ public sealed class ErrorProvider : Component {
     icon.Visible = control.IsVisibleLocal;
   }
 
-  /// <summary>Puts the icon where <see cref="Entry.Alignment"/> and <see cref="Entry.Padding"/> say,
-  /// in the parent's coordinates; a left-hand icon never leaves the parent's left edge.</summary>
+  /// <summary>Puts the icon where <see cref="Entry.Alignment"/> and <see cref="Entry.Padding"/> say —
+  /// on the other side under <see cref="RightToLeft"/> — in the parent's coordinates; a left-hand icon
+  /// never leaves the parent's left edge.</summary>
   private void Place(Control control, Entry entry) {
     if (entry.Icon is not { } icon)
       return;

@@ -139,6 +139,25 @@ public abstract class ToolStripItem {
     BackgroundImageRenderer.Paint(graphics, image, _background.Layout, bounds, bounds);
   }
 
+  /// <summary>
+  /// Whether the icon is drawn flipped left to right when the hosting strip is right to left — for
+  /// images that point somewhere (back, forward, indent). Off by default, as in Windows Forms.
+  /// </summary>
+  public bool RightToLeftAutoMirrorImage {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.NotifyOwner();
+    }
+  }
+
+  /// <summary>Draws the item's resolved icon into a strip's box, flipped where <see cref="RightToLeftAutoMirrorImage"/> asks for it.</summary>
+  internal void DrawIcon(IGraphics g, IImage icon, Rectangle box, bool rightToLeft)
+      => IconPlacement.Draw(g, icon, box, this.IconScaling, rightToLeft && this.RightToLeftAutoMirrorImage);
+
   /// <summary>The icon store <see cref="ImageIndex"/> indexes into, or <see langword="null"/> for none.</summary>
   public ImageList? ImageList {
     get => field;

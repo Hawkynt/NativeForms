@@ -264,7 +264,13 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
   /// 2× window is drawn into half as many units and must come out pixel for pixel rather than through
   /// Cairo's default filter, which interpolates as soon as the mapping is anything but the identity.
   /// </remarks>
-  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) {
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) => this.DrawImage(image, bounds, scaling, mirrored: false);
+
+  /// <inheritdoc />
+  /// <remarks>The same paint with the x axis reversed: Cairo flips the source pattern, so nothing is copied.</remarks>
+  public void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling) => this.DrawImage(image, bounds, scaling, mirrored: true);
+
+  private void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, bool mirrored) {
     // A bitmap surface is a Cairo image surface like any icon, so both paint the same way. A large
     // image drawn small paints from a halved copy near the drawn size (GtkImage.SurfaceFor).
     var (width, height) = (image.Width, image.Height);
@@ -277,7 +283,10 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
       return;
 
     NativeMethods.cairo_save(_cr);
-    NativeMethods.cairo_translate(_cr, bounds.X, bounds.Y);
+    NativeMethods.cairo_translate(_cr, mirrored ? bounds.Right : bounds.X, bounds.Y);
+    if (mirrored)
+      NativeMethods.cairo_scale(_cr, -1, 1);
+
     if (width > 0 && height > 0)
       NativeMethods.cairo_scale(_cr, (double)bounds.Width / width, (double)bounds.Height / height);
 

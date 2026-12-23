@@ -93,6 +93,8 @@ internal sealed class MirroredGraphics : IGraphics {
 
   public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) => _inner.DrawImage(image, this.M(bounds), scaling);
 
+  public void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling) => _inner.DrawImageMirrored(image, this.M(bounds), scaling);
+
   public double DeviceScale => _inner.DeviceScale;
 
   public void PushClip(Rectangle bounds) => _inner.PushClip(this.M(bounds));

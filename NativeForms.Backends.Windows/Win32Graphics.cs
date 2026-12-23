@@ -550,6 +550,11 @@ internal sealed class Win32Graphics : IGraphics {
   }
 
   /// <inheritdoc/>
+  /// <inheritdoc/>
+  /// <remarks><c>AlphaBlend</c> takes no negative extent, so the image's flipped twin (made once and kept with it) is drawn instead.</remarks>
+  public void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling)
+      => this.DrawImage(image is Win32Image native ? native.Mirrored : image, bounds);
+
   public void DrawImage(IImage image, Rectangle bounds) {
     ArgumentNullException.ThrowIfNull(image);
     if (bounds.Width <= 0 || bounds.Height <= 0)

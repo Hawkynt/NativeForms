@@ -594,7 +594,7 @@ strategy (may differ per platform; note exceptions inline).
         theme's button style; `DrawMode.OwnerDrawFixed` + `DrawItem` (reused `IGraphics`-based
         `DrawItemEventArgs`, allocation-free); `HotTrack`; `ShowToolTips` + `TabPage.ToolTipText`;
         public `GetTabRect`. Owner-drawn on every backend, as the strip always was.
-        `RightToLeftLayout` goes with the mirrored layout of #456
+        `RightToLeftLayout` mirrors the strip and the pages (#456)
 - [x] `SplitContainer` (owner) — horizontal/vertical orientation, live splitter drag +
       `SplitterMoved`, min-size clamps (deferred until the container has a size, so a distance set
       before the form is shown survives), keyboard splitter movement; `BorderStyle`, `IsSplitterFixed`,
@@ -894,7 +894,7 @@ strategy (may differ per platform; note exceptions inline).
       (`OwnerDrawText`/`OwnerDrawAll`) with `DrawNode` (one reused `IGraphics` args object, `DrawDefault`),
       `NodeMouseClick`/`NodeMouseDoubleClick` (any button, right clicks do not select), `NodeMouseHover`
       and `ItemDrag` with the mouse button (`ItemDragEventArgs`, left and right drags) done, all mapped by
-      the import; `RightToLeftLayout` pending (#456)
+      the import; `RightToLeftLayout` mirrors the tree (#456)
 - [~] `TreeListView` (owner) — TreeView × ListView-Details hybrid done: hierarchy in the first
       column + selector-driven sub-item columns (`TreeListViewColumn`), shared engine pieces
       factored (`ITreeNodeHost`, `TreeRowList`, `TreeNavigation`, `HeaderRowPainter`,
@@ -1695,9 +1695,29 @@ strategy (may differ per platform; note exceptions inline).
         hand, once, since no automation substitutes for hearing it. Note that wine cannot stand in for the
         Windows half: its `oleacc` reports every window as a generic client, so only the plumbing is
         observable there.
-- [x] Right-to-left: ambient `Control.RightToLeft`, mirrored owner-drawn painting, and container
-      layout mirroring — a right-to-left container flips where its children's peers sit across the
-      client width while their logical `Bounds` stay left-to-right (verified in pixels)
+- [x] Right-to-left: ambient `Control.RightToLeft` (text direction: reading order, alignment, which
+      side an owner-drawn glyph sits on) and container layout mirroring — a mirrored container flips
+      where its children's peers sit across the client width while their logical `Bounds` stay
+      left-to-right (verified in pixels)
+  - [x] `RightToLeftLayout` + `RightToLeftLayoutChanged` (#456) on `Form`, `TabControl`, `TreeView`,
+        `ListView`, `ProgressBar`, `TrackBar`, `DateTimePicker`, `MonthCalendar` and
+        `ToolStripProgressBarItem`, with Windows Forms' split: layout mirrors only where `RightToLeft`
+        resolves to `Yes` and the nearest control with the setting has it on (plain containers inherit
+        it; `RightToLeft` alone no longer mirrors child placement). A mirrored form places children,
+        docking and anchoring from the right; a supporting owner-drawn control paints through one
+        shared mirroring `IGraphics` (no per-frame allocation; text readable, alignment swapped,
+        sideways theme parts swapped), takes mouse input and invalidations in mirrored coordinates and
+        places its hosted children (tab pages, label editor, the date picker's drop-down) mirrored; a
+        promoted `ProgressBar`/`TrackBar` is mirrored natively (`WS_EX_LAYOUTRTL`,
+        `gtk_widget_set_direction`, `userInterfaceLayoutDirection` via `IRightToLeftLayoutPeer`).
+        `ToolStripItem.RightToLeftAutoMirrorImage` flips item icons in a right-to-left `ToolStrip`/
+        `StatusStrip` (`IGraphics.DrawImageMirrored`: Cairo and Core Graphics flip the source, Win32
+        draws a cached flipped DIB); `ErrorProvider.RightToLeft` (+Changed) swaps the icon side. The
+        designer previews a right-to-left form mirrored only under `RightToLeftLayout` and switches it
+        on with an Arabic or Hebrew preview. Headless-tested (`RightToLeftLayoutTests`,
+        `DesignRightToLeftLayoutTests`); the native page of the demo shows both renderings mirrored
+        (GTK verified in pixels). The window caption is not mirrored (the toolkit mirrors the client
+        area itself)
 - [x] Localization: `NativeForms.Strings` providers cover every built-in string (OS dialogs localize themselves)
 - [~] Drag & drop: in-process `DoDragDrop`/`AllowDrop`/`Drag*` events (mouse-capture session,
       all backends incl. headless) done; OS file drops into a window arrive through

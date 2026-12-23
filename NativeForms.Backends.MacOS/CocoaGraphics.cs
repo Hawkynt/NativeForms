@@ -349,6 +349,19 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
   }
 
   /// <summary>Draws a <c>CGImage</c> upright into <paramref name="bounds"/> of this flipped context.</summary>
+  /// <inheritdoc/>
+  /// <remarks>The context's x axis is reversed around the box, so the image is flipped without a copy.</remarks>
+  public void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling) {
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    CocoaNative.CGContextSaveGState(_context);
+    CocoaNative.CGContextTranslateCTM(_context, bounds.X + bounds.Right, 0);
+    CocoaNative.CGContextScaleCTM(_context, -1, 1);
+    this.DrawImage(image, bounds, scaling);
+    CocoaNative.CGContextRestoreGState(_context);
+  }
+
   private void DrawCGImage(nint handle, Rectangle bounds) {
     CocoaNative.CGContextSaveGState(_context);
     CocoaNative.CGContextTranslateCTM(_context, bounds.X, bounds.Y + bounds.Height);

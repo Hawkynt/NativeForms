@@ -37,9 +37,13 @@ internal static class IconPlacement {
   }
 
   /// <summary>Draws <paramref name="image"/> into <paramref name="box"/> as <paramref name="scaling"/> places it, and returns where it landed.</summary>
-  internal static Rectangle Draw(IGraphics g, IImage image, Rectangle box, ImageScaling scaling = ImageScaling.Crisp) {
+  internal static Rectangle Draw(IGraphics g, IImage image, Rectangle box, ImageScaling scaling = ImageScaling.Crisp, bool mirrored = false) {
     var placed = Place(image.Width, image.Height, box, Scale(g), scaling);
-    g.DrawImage(image, placed, scaling);
+    if (mirrored)
+      g.DrawImageMirrored(image, placed, scaling);
+    else
+      g.DrawImage(image, placed, scaling);
+
     return placed;
   }
 

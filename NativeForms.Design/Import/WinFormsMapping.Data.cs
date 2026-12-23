@@ -134,6 +134,7 @@ public sealed partial class WinFormsMapping {
         Enum("BackgroundImageLayout"),
         Convert("Image", WinFormsConversion.Image),
         Drop("Name", "NativeForms tool strip items have no Name; the field identifies the item."),
+        ..Same("RightToLeftAutoMirrorImage"),
       ],
       Events = [
         ..Same("Click", "EnabledChanged", "TextChanged", "VisibleChanged"),
@@ -778,9 +779,11 @@ public sealed partial class WinFormsMapping {
         ..Same("MarqueeAnimationSpeed", "Maximum", "Minimum", "Step", "Value"),
         Enum("Style"),
         Drop("CausesValidation", "A progress bar takes no focus and holds no input, so there is nothing to validate."),
+        ..Same("RightToLeftLayout"),
       ],
       Events = [
         ..HostedControlEvents().Select(static e => Drop(e.Source, "A progress bar takes no focus or keys; WinForms hides the event too.")),
+        ..Same("RightToLeftLayoutChanged"),
       ],
     },
 

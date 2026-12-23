@@ -65,6 +65,7 @@ the owning collection into a repaint.
 | `ImageIndex` | `int` | `-1` | Index of the icon within `ImageList`; negative for none. |
 | `ImageList` | `ImageList?` | `null` | Icon store that `ImageIndex` indexes into. |
 | `PerformClick()` | method | | Activates as a user click would: raises `Click`, then executes `Command` when it can. A no-op while not `Enabled`. |
+| `RightToLeftAutoMirrorImage` | `bool` | `false` | Whether the icon is drawn flipped left to right while the hosting `ToolStrip` or `StatusStrip` is right to left — for icons that point somewhere (back, forward, indent). |
 | `Tag` | `object?` | `null` | Arbitrary caller data. |
 | `Text` | `string` | `""` | The caption. `&` marks the following character as the mnemonic; `&&` escapes a literal ampersand. |
 | `UseMnemonic` | `bool` | `true` (`false` on `ToolStripStatusLabel`) | Whether `&` in `Text` marks a mnemonic. Off, the caption is shown exactly as typed — for data such as a path `F:\F&T`. |

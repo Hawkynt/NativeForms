@@ -1894,6 +1894,12 @@ internal sealed class RecordingGraphics : IGraphics {
     this.DrawImage(image, bounds);
   }
 
+  public void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling) {
+    this.DrawnScalings.Add(scaling);
+    this.DrawnImages.Add(image);
+    this.Record($"imagemirror {image.Width}x{image.Height} @{bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
+  }
+
   /// <summary>The device scale this fake surface reports; 1 unless a test models a HiDPI surface.</summary>
   public double DeviceScale { get; set; } = 1;
 

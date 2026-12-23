@@ -162,6 +162,9 @@ mirrors the coordinate system and lives on the controls WinForms offers it on â€
   follow. A promoted native widget is mirrored by the platform: `WS_EX_LAYOUTRTL` on Win32,
   `gtk_widget_set_direction` on GTK, `userInterfaceLayoutDirection` on Cocoa.
 
+`ToolStripItem.RightToLeftAutoMirrorImage` flips an item's icon in a right-to-left strip, and
+`ErrorProvider.RightToLeft` puts its icons on the other side of their controls.
+
 ### Painting
 
 | Method | Description |

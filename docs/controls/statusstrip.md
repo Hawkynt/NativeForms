@@ -57,6 +57,8 @@ the hand cursor.
 | `Minimum` | `int` | `0` | The lowest value the gauge can represent. Raising it above `Maximum` pulls `Maximum` up; `Value` is re-clamped. |
 | `MarqueeAnimationSpeed` | `int` | `100` | Milliseconds between two marquee steps; 0 or less holds the sweep still. |
 | `PerformStep()`, `Increment(int)` | methods | | Advance `Value` by `Step` or by the given amount, clamped to the range. |
+| `RightToLeftLayoutChanged` | event | | Raised after `RightToLeftLayout` changed. |
+| `RightToLeftLayout` | `bool` | `false` | Whether the gauge fills from the right while the strip is right to left. |
 | `Step` | `int` | `10` | The amount `PerformStep` advances `Value` by. |
 | `Style` | `ProgressBarStyle` | `Blocks` | `Blocks` fills in proportion to `Value`; `Marquee` sweeps a quarter-track segment along the track for work of unknown length. |
 | `Value` | `int` | `0` | The current progress, clamped to [`Minimum`, `Maximum`] on assignment. |
