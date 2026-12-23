@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 22 |
-| partial | 39 |
+| mapped | 25 |
+| partial | 36 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 548 |
+| native | 586 |
 | translate | 4 |
 | compat | 1 |
-| drop | 19 |
+| drop | 20 |
 | unsupported | 19 |
-| not mapped yet | 801 |
+| not mapped yet | 762 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -87,7 +87,7 @@ only where its behaviour is clear.
 | `ListBox` | `ListBox` | mapped | 13/13 | 3/3 |
 | `ListView` | `ListView` | partial | 14/33 | 9/23 |
 | `MainMenu` | – | unsupported | 0/1 | 0/1 |
-| `MaskedTextBox` | `MaskedTextBox` | partial | 6/18 | 1/5 |
+| `MaskedTextBox` | `MaskedTextBox` | mapped | 18/18 | 5/5 |
 | `MdiClient` | – | unsupported | – | – |
 | `MenuItem` | – | unsupported | 0/12 | 0/5 |
 | `MenuStrip` | `MenuStrip` | partial | 0/1 | 2/2 |
@@ -105,7 +105,7 @@ only where its behaviour is clear.
 | `ProgressBar` | `ProgressBar` | partial | 6/7 | 0/1 |
 | `PropertyGrid` | `PropertyGrid` | partial | 0/26 | 1/5 |
 | `RadioButton` | `RadioButton` | partial | 1/7 | 1/2 |
-| `RichTextBox` | `RichTextBox` | partial | 2/8 | 1/7 |
+| `RichTextBox` | `RichTextBox` | mapped | 8/8 | 7/7 |
 | `SaveFileDialog` | `SaveFileDialog` | mapped | 4/4 | – |
 | `SplitContainer` | `SplitContainer` | partial | 10/13 | 1/2 |
 | `Splitter` | – | unsupported | 0/3 | 0/2 |
@@ -116,7 +116,7 @@ only where its behaviour is clear.
 | `TabControl` | `TabControl` | partial | 10/11 | 6/7 |
 | `TabPage` | `TabPage` | mapped | 4/4 | – |
 | `TableLayoutPanel` | `TableLayoutPanel` | partial | 3/4 | 0/1 |
-| `TextBox` | `TextBox` | partial | 6/10 | 0/1 |
+| `TextBox` | `TextBox` | mapped | 10/10 | 1/1 |
 | `ThreadExceptionDialog` | – | unsupported | – | – |
 | `Timer` | `Timer` | partial | 2/3 | 1/1 |
 | `ToolBar` | – | unsupported | 0/11 | 0/3 |
@@ -457,17 +457,15 @@ Derives from `Control`.
 - Methods:
   - mapped: `Columns.Add`, `Columns.AddRange`, `Groups.Add`, `Groups.AddRange`, `Items.Add`, `Items.AddRange`
 
-### `MaskedTextBox` → `MaskedTextBox` (partial)
+### `MaskedTextBox` → `MaskedTextBox` (mapped)
 
 Derives from `TextBoxBase`.
 
 - Properties:
-  - mapped: `Mask`, `PasswordChar`, `PromptChar`, `SelectedText`, `TextAlign` (enum), `UseSystemPasswordChar`
-  - not mapped yet: `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `Culture`, `CutCopyMaskFormat`, `HidePromptOnLeave`, `InsertKeyMode`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `SkipLiterals`, `TextMaskFormat`
+  - mapped: `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `Culture`, `CutCopyMaskFormat` (enum), `HidePromptOnLeave`, `InsertKeyMode` (enum), `Mask`, `PasswordChar`, `PromptChar`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `SelectedText`, `SkipLiterals`, `TextAlign` (enum), `TextMaskFormat` (enum), `UseSystemPasswordChar`
 
 - Events:
-  - mapped: `MaskInputRejected`
-  - not mapped yet: `IsOverwriteModeChanged`, `MaskChanged`, `TextAlignChanged`, `TypeValidationCompleted`
+  - mapped: `IsOverwriteModeChanged`, `MaskChanged`, `MaskInputRejected`, `TextAlignChanged`, `TypeValidationCompleted`
 
 ### `MenuStrip` → `MenuStrip` (partial)
 
@@ -597,17 +595,17 @@ Derives from `ButtonBase`.
   - mapped: `CheckedChanged`
   - not mapped yet: `AppearanceChanged`
 
-### `RichTextBox` → `RichTextBox` (partial)
+### `RichTextBox` → `RichTextBox` (mapped)
 
 Derives from `TextBoxBase`.
 
 - Properties:
-  - mapped: `DetectUrls`, `ZoomFactor`
-  - not mapped yet: `AutoWordSelection`, `BulletIndent`, `EnableAutoDragDrop`, `RightMargin`, `ScrollBars`, `ShowSelectionMargin`
+  - mapped: `AutoWordSelection`, `BulletIndent`, `DetectUrls`, `EnableAutoDragDrop`, `RightMargin`, `ScrollBars` (enum), `ShowSelectionMargin`, `ZoomFactor`
 
 - Events:
-  - mapped: `LinkClicked`
-  - not mapped yet: `ContentsResized`, `HScroll`, `ImeChange`, `Protected`, `SelectionChanged`, `VScroll`
+  - mapped: `ContentsResized`, `HScroll`, `LinkClicked`, `Protected`, `SelectionChanged`, `VScroll`
+  - dropped:
+    - `ImeChange`: Raised only by Rich Edit 1.0 for an IME change; the Rich Edit control NativeForms hosts never sends it, so a handler would never run.
 
 ### `SaveFileDialog` → `SaveFileDialog` (mapped)
 
@@ -687,16 +685,18 @@ Derives from `Panel`.
 - Methods:
   - mapped: `ColumnStyles.Add`, `RowStyles.Add`
 
-### `TextBox` → `TextBox` (partial)
+### `TextBox` → `TextBox` (mapped)
 
 Derives from `TextBoxBase`.
 
 - Properties:
-  - mapped: `AcceptsReturn`, `CharacterCasing` (enum), `PasswordChar`, `PlaceholderText`, `TextAlign` (enum), `UseSystemPasswordChar`
-  - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `ScrollBars`
+  - mapped: `AcceptsReturn`, `AutoCompleteCustomSource` (through `AutoCompleteCustomSource.Add`), `AutoCompleteMode` (enum), `AutoCompleteSource` (enum), `CharacterCasing` (enum), `PasswordChar`, `PlaceholderText`, `ScrollBars` (enum), `TextAlign` (enum), `UseSystemPasswordChar`
 
 - Events:
-  - not mapped yet: `TextAlignChanged`
+  - mapped: `TextAlignChanged`
+
+- Methods:
+  - mapped: `AutoCompleteCustomSource.Add`, `AutoCompleteCustomSource.AddRange`
 
 ### `Timer` → `Timer` (partial)
 
@@ -974,12 +974,10 @@ Derives from `Control`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AcceptsTab`, `BorderStyle` (enum), `MaxLength`, `Multiline`, `ReadOnly`
-  - not mapped yet: `HideSelection`, `Lines`, `ShortcutsEnabled`, `WordWrap`
+  - mapped: `AcceptsTab`, `BorderStyle` (enum), `HideSelection`, `Lines`, `MaxLength`, `Multiline`, `ReadOnly`, `ShortcutsEnabled`, `WordWrap`
 
 - Events:
-  - mapped: `AcceptsTabChanged`, `BorderStyleChanged`, `MultilineChanged`, `ReadOnlyChanged`
-  - not mapped yet: `HideSelectionChanged`, `ModifiedChanged`
+  - mapped: `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `ModifiedChanged`, `MultilineChanged`, `ReadOnlyChanged`
 
 ### `ListControl`
 
@@ -1141,13 +1139,17 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.FormWindowState` | `Hawkynt.NativeForms.FormWindowState` | – | – |
 | `System.Windows.Forms.HelpNavigator` | `Hawkynt.NativeForms.HelpNavigator` | – | – |
 | `System.Windows.Forms.HorizontalAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | `Left` → `MiddleLeft`, `Right` → `MiddleRight`, `Center` → `MiddleCenter` | – |
+| `System.Windows.Forms.InsertKeyMode` | `Hawkynt.NativeForms.InsertKeyMode` | – | – |
 | `System.Windows.Forms.Keys` | `Hawkynt.NativeForms.Keys` | `Prior` → `PageUp`, `Next` → `PageDown`, `LShiftKey` → `ShiftKey`, `RShiftKey` → `ShiftKey`, `LControlKey` → `ControlKey`, `RControlKey` → `ControlKey`, `LMenu` → `Menu`, `RMenu` → `Menu` | `LButton`, `RButton`, `Cancel`, `MButton`, `XButton1`, `XButton2`, `LineFeed`, `Clear`, `Pause`, `Capital`, `CapsLock`, `KanaMode`, `HanguelMode`, `HangulMode`, `JunjaMode`, `FinalMode`, `HanjaMode`, `KanjiMode`, `IMEConvert`, `IMENonconvert`, `IMEAccept`, `IMEAceept`, `IMEModeChange`, `Select`, `Print`, `Execute`, `Snapshot`, `PrintScreen`, `Help`, `LWin`, `RWin`, `Sleep`, `Separator`, `F13`, `F14`, `F15`, `F16`, `F17`, `F18`, `F19`, `F20`, `F21`, `F22`, `F23`, `F24`, `NumLock`, `Scroll`, `BrowserBack`, `BrowserForward`, `BrowserRefresh`, `BrowserStop`, `BrowserSearch`, `BrowserFavorites`, `BrowserHome`, `VolumeMute`, `VolumeDown`, `VolumeUp`, `MediaNextTrack`, `MediaPreviousTrack`, `MediaStop`, `MediaPlayPause`, `LaunchMail`, `SelectMedia`, `LaunchApplication1`, `LaunchApplication2`, `ProcessKey`, `Packet`, `Attn`, `Crsel`, `Exsel`, `EraseEof`, `Play`, `Zoom`, `NoName`, `Pa1`, `OemClear` |
 | `System.Windows.Forms.LeftRightAlignment` | `Hawkynt.NativeForms.LeftRightAlignment` | – | – |
 | `System.Windows.Forms.LinkBehavior` | `Hawkynt.NativeForms.LinkBehavior` | – | – |
+| `System.Windows.Forms.MaskFormat` | `Hawkynt.NativeForms.MaskFormat` | – | – |
 | `System.Windows.Forms.Orientation` | `Hawkynt.NativeForms.Orientation` | – | – |
 | `System.Windows.Forms.PictureBoxSizeMode` | `Hawkynt.NativeForms.PictureBoxSizeMode` | – | `AutoSize` |
 | `System.Windows.Forms.ProgressBarStyle` | `Hawkynt.NativeForms.ProgressBarStyle` | `Continuous` → `Blocks` | – |
+| `System.Windows.Forms.RichTextBoxScrollBars` | `Hawkynt.NativeForms.RichTextBoxScrollBars` | – | – |
 | `System.Windows.Forms.RightToLeft` | `Hawkynt.NativeForms.RightToLeft` | – | – |
+| `System.Windows.Forms.ScrollBars` | `Hawkynt.NativeForms.ScrollBars` | – | – |
 | `System.Windows.Forms.SelectionMode` | `Hawkynt.NativeForms.SelectionMode` | – | – |
 | `System.Windows.Forms.SizeType` | `Hawkynt.NativeForms.SizeType` | – | – |
 | `System.Windows.Forms.SortOrder` | `Hawkynt.NativeForms.SortOrder` | – | – |

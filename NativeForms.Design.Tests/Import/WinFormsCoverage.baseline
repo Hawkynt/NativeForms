@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 19
-members mapped: 553
-members not mapped: 801
+members dropped: 20
+members mapped: 591
+members not mapped: 762
 members unsupported: 19
-types mapped: 22
-types partial: 39
+types mapped: 25
+types partial: 36
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -453,22 +453,6 @@ member ListView.TileSize: not mapped
 member ListView.VirtualItemsSelectionRangeChanged: not mapped
 member MainMenu.Collapse: not mapped
 member MainMenu.RightToLeft: not mapped
-member MaskedTextBox.AllowPromptAsInput: not mapped
-member MaskedTextBox.AsciiOnly: not mapped
-member MaskedTextBox.BeepOnError: not mapped
-member MaskedTextBox.Culture: not mapped
-member MaskedTextBox.CutCopyMaskFormat: not mapped
-member MaskedTextBox.HidePromptOnLeave: not mapped
-member MaskedTextBox.InsertKeyMode: not mapped
-member MaskedTextBox.IsOverwriteModeChanged: not mapped
-member MaskedTextBox.MaskChanged: not mapped
-member MaskedTextBox.RejectInputOnFirstFailure: not mapped
-member MaskedTextBox.ResetOnPrompt: not mapped
-member MaskedTextBox.ResetOnSpace: not mapped
-member MaskedTextBox.SkipLiterals: not mapped
-member MaskedTextBox.TextAlignChanged: not mapped
-member MaskedTextBox.TextMaskFormat: not mapped
-member MaskedTextBox.TypeValidationCompleted: not mapped
 member Menu.Tag: not mapped
 member MenuItem.Checked: not mapped
 member MenuItem.Click: not mapped
@@ -586,18 +570,6 @@ member RadioButton.CheckAlign: not mapped
 member RadioButton.FlatStyle: unsupported
 member RadioButton.ImageAlign: unsupported
 member RadioButton.TextImageRelation: unsupported
-member RichTextBox.AutoWordSelection: not mapped
-member RichTextBox.BulletIndent: not mapped
-member RichTextBox.ContentsResized: not mapped
-member RichTextBox.EnableAutoDragDrop: not mapped
-member RichTextBox.HScroll: not mapped
-member RichTextBox.ImeChange: not mapped
-member RichTextBox.Protected: not mapped
-member RichTextBox.RightMargin: not mapped
-member RichTextBox.ScrollBars: not mapped
-member RichTextBox.SelectionChanged: not mapped
-member RichTextBox.ShowSelectionMargin: not mapped
-member RichTextBox.VScroll: not mapped
 member ScrollBar.ScaleScrollBarForDpiChange: not mapped
 member ScrollableControl.AutoScroll: not mapped
 member ScrollableControl.AutoScrollMargin: not mapped
@@ -632,17 +604,6 @@ member TabControl.RightToLeftLayout: not mapped
 member TabControl.RightToLeftLayoutChanged: not mapped
 member TableLayoutPanel.CellPaint: not mapped
 member TableLayoutPanel.GrowStyle: not mapped
-member TextBox.AutoCompleteCustomSource: not mapped
-member TextBox.AutoCompleteMode: not mapped
-member TextBox.AutoCompleteSource: not mapped
-member TextBox.ScrollBars: not mapped
-member TextBox.TextAlignChanged: not mapped
-member TextBoxBase.HideSelection: not mapped
-member TextBoxBase.HideSelectionChanged: not mapped
-member TextBoxBase.Lines: not mapped
-member TextBoxBase.ModifiedChanged: not mapped
-member TextBoxBase.ShortcutsEnabled: not mapped
-member TextBoxBase.WordWrap: not mapped
 member Timer.Tag: not mapped
 member ToolBar.Appearance: not mapped
 member ToolBar.AutoSize: not mapped
@@ -854,7 +815,6 @@ type Label: partial
 type LinkLabel: partial
 type ListView: partial
 type MainMenu: unsupported
-type MaskedTextBox: partial
 type MdiClient: unsupported
 type MenuItem: unsupported
 type MenuStrip: partial
@@ -871,14 +831,12 @@ type PrintPreviewDialog: unsupported
 type ProgressBar: partial
 type PropertyGrid: partial
 type RadioButton: partial
-type RichTextBox: partial
 type SplitContainer: partial
 type Splitter: unsupported
 type StatusBar: unsupported
 type StatusBarPanel: unsupported
 type TabControl: partial
 type TableLayoutPanel: partial
-type TextBox: partial
 type ThreadExceptionDialog: unsupported
 type Timer: partial
 type ToolBar: unsupported
