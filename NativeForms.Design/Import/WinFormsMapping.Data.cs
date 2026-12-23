@@ -714,7 +714,10 @@ public sealed partial class WinFormsMapping {
 
     // Menus and tool strips.
     Map("ToolStrip", "ScrollableControl", "ToolStrip") with {
-      Properties = [..NoScrolling("a tool strip").Where(static m => m.Source != "Scroll")],
+      Properties = [
+        ..NoScrolling("a tool strip").Where(static m => m.Source != "Scroll"),
+        ..Same("ImageList"),
+      ],
       Events = [..NoScrolling("a tool strip").Where(static m => m.Source == "Scroll")],
       Methods = [
         ..Same("Items.Add", "Items.AddRange"),

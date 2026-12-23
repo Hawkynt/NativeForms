@@ -1175,7 +1175,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Windows Forms construction (#567): `ImageList` is a `Component`; `ImageList()` makes the 16 × 16
         default and `ImageList(IContainer)` hands the list to the container that disposes it (the
         designer's `new ImageList(this.components)`); `ImageSize` is settable, sizing later images and
-        resampling stored ones when changed after (`ImageListTests`, `ComponentModelTests`)
+        resampling stored ones when changed after; `ToolStrip`/`MenuStrip`/`StatusStrip.ImageList` serve
+        items without a list of their own (`ImageListTests`, `ImageListVariantTests`, `ComponentModelTests`)
   - [x] `TransparentColor` and `ColorDepth` (#463): an opaque pixel of the transparent colour realizes
         transparent, and depths below 32 bits reduce an entry when it is realized (alpha as a mask, 5 bits
         per channel, the six-level cube, the 16 standard colours); the stored pixels stay as added, so

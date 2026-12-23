@@ -37,6 +37,7 @@ form.Controls.Add(strip);
 | Member | Type | Description |
 |---|---|---|
 | `CloseDropDown()` | method | Closes the open drop-down cascade, if any. |
+| `ImageList` | `ImageList?` | The icons top-level items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms. |
 | `Items` | `ToolStripItemCollection` | The top-level items. Mutating the collection (or any item in it) repaints the bar. |
 | `OpenDropDown(int index)` | method | Opens the drop-down of the item at `index` below the bar. A no-op for out-of-range indexes, disabled items, items without children, or before realization. |
 | `MenuActivate` | event | Raised when the bar enters menu mode: the first of its drop-downs opens. |
@@ -63,7 +64,7 @@ the owning collection into a repaint.
 | `EnabledChanged` / `TextChanged` / `VisibleChanged` | event | | Raised after the property changed to a different value. `EnabledChanged` follows the assigned flag; a `Command` guard re-evaluating does not raise it. Their handlers live in one list allocated on the first subscription. |
 | `Image` | `IImage?` | `null` | Direct icon; wins over `ImageList` + `ImageIndex`. |
 | `ImageIndex` | `int` | `-1` | Index of the icon within `ImageList`; negative for none. |
-| `ImageList` | `ImageList?` | `null` | Icon store that `ImageIndex` indexes into. |
+| `ImageList` | `ImageList?` | `null` | Icon store that `ImageIndex` indexes into: the item's own, else its strip's (`ToolStrip`, `MenuStrip`, `StatusStrip`). |
 | `PerformClick()` | method | | Activates as a user click would: raises `Click`, then executes `Command` when it can. A no-op while not `Enabled`. |
 | `RightToLeftAutoMirrorImage` | `bool` | `false` | Whether the icon is drawn flipped left to right while the hosting `ToolStrip` or `StatusStrip` is right to left — for icons that point somewhere (back, forward, indent). |
 | `Tag` | `object?` | `null` | Arbitrary caller data. |

@@ -54,6 +54,19 @@ public class MenuStrip : OwnerDrawnControl {
   /// <summary>The top-level items. Mutating the collection (or any item in it) repaints the bar.</summary>
   public ToolStripItemCollection Items { get; }
 
+  /// <summary>
+  /// The icons items without their own <see cref="ToolStripItem.ImageList"/> take their
+  /// <see cref="ToolStripItem.ImageIndex"/>/<see cref="ToolStripItem.ImageKey"/> from, as in Windows Forms,
+  /// or <see langword="null"/>. Kept on <see cref="Items"/>, so the strip carries no extra field.
+  /// </summary>
+  public ImageList? ImageList {
+    get => this.Items.ImageList;
+    set {
+      this.BindImageListAnimation(this.Items.ImageList, value);
+      this.Items.ImageList = value;
+    }
+  }
+
   /// <summary>The index of the top-level item whose drop-down is open, or -1.</summary>
   public int OpenIndex => _openIndex;
 
