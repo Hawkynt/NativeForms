@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Hawkynt.NativeForms.WinForms</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.WinForms</RootNamespace>
+    <PackageId>Hawkynt.NativeForms.WinForms</PackageId>
+    <Version>1.0.0</Version>
+    <Description>WinForms compatibility members for NativeForms: the WinForms properties, events and types that imported projects still use and that the toolkit itself does not carry, as C# extension members and small shim types on top of NativeForms. Referenced by projects the NativeForms designer imports from WinForms, only when they use one.</Description>
+    <PackageTags>ui;winforms;gui;cross-platform;native;migration;compatibility;aot;trimming</PackageTags>
+
+    <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this
+         overrides the repo-wide Release DebugType=none (see Directory.Build.props). -->
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+
+    <!-- Imported apps publish with NativeAOT like any other NativeForms app: no reflection here, and
+         a trim or AOT warning fails the build instead of reaching an app. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The repository README packed by Directory.Build.targets yields to this package's own, as in every package. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU5118</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

@@ -915,6 +915,9 @@ public abstract class Control {
   /// through <see cref="ChildrenOrNull"/> and skip the empty case.</summary>
   public ControlCollection Controls => _controls ??= this.CreateControlsInstance();
 
+  /// <summary>Whether the control hosts any child; unlike <see cref="Controls"/>, asking creates no collection.</summary>
+  public bool HasChildren => _controls is { Count: > 0 };
+
   /// <summary>Creates the child collection on first access; a layout panel hands out a derived one
   /// with its own <c>Add</c> overloads (Windows Forms' <c>CreateControlsInstance</c>).</summary>
   private protected virtual ControlCollection CreateControlsInstance() => new(this);

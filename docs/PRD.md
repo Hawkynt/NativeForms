@@ -2816,6 +2816,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Coverage ratchet (#467): `WinFormsCoverage.baseline` holds the summary counts and every type and member
       that is not fully mapped; a test fails on a regressed row and names it, and asks for the baseline to be
       rewritten (`NATIVEFORMS_REGENERATE_DOCS=1`, which never writes a regression) when coverage improves.
+- [x] Compatibility package `Hawkynt.NativeForms.WinForms` (`NativeForms.WinForms`, #512): WinForms members the
+      toolkit does not carry, as C# 14 extension members on toolkit types (first: `Control.UseWaitCursor`, with
+      its state in `AttachedProperty<T>`); packed with the other packages, `IsAotCompatible` with warnings as
+      errors, and a NativeAOT publish of a probe using it is warning-free; behaviour checked headless
+      (`WinFormsCompatTests`).
 - [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
       `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle` and `Icon` carried over, `ContainerControl`
       and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind
