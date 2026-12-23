@@ -47,6 +47,31 @@ public class CheckedListBox : ListBox {
   /// only a click on the already-selected row toggles.</summary>
   public bool CheckOnClick { get; set; }
 
+  /// <summary>
+  /// Whether the check boxes carry a sunken three-dimensional edge, the classic look, on top of the
+  /// theme's box. Off by default: the theme's own flat box.
+  /// </summary>
+  public bool ThreeDCheckBoxes {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>Always <see cref="DrawMode.Normal"/>: the rows carry this control's check boxes, so it
+  /// paints them itself, and assigning another mode is ignored, as in Windows Forms.</summary>
+  public override DrawMode DrawMode {
+    get => DrawMode.Normal;
+    set { }
+  }
+
+  /// <inheritdoc/>
+  private protected override bool SupportsOwnerDraw => false;
+
   /// <summary>The checked row indices, sorted ascending. A live view over the check states.</summary>
   public IReadOnlyList<int> CheckedIndices => field ??= new CheckedIndexList(this);
 
@@ -95,6 +120,13 @@ public class CheckedListBox : ListBox {
         _checkStates[e.Index] = false;
         break;
 
+      case ListChangeType.Moved: {
+          var state = _checkStates[e.OldIndex];
+          _checkStates.RemoveAt(e.OldIndex);
+          _checkStates.Insert(e.Index, state);
+          break;
+        }
+
       case ListChangeType.Reset:
         _checkStates.Clear();
         for (var i = this.Items.Count; i > 0; --i)
@@ -136,11 +168,38 @@ public class CheckedListBox : ListBox {
   /// <inheritdoc/>
   protected override void OnDrawRow(IGraphics g, int index, Rectangle bounds, bool selected) {
     var boxTop = bounds.Y + Math.Max(0, (bounds.Height - this.Theme.CheckBoxSize) / 2);
-    GlyphRenderer.DrawCheckBox(g, this.Theme, new(bounds.X + 2, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), _checkStates[index]);
+    var box = new Rectangle(bounds.X + 2, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize);
+    GlyphRenderer.DrawCheckBox(g, this.Theme, box, _checkStates[index]);
+    if (this.ThreeDCheckBoxes)
+      DrawSunkenEdge(g, this.Theme, box);
 
     var indent = this.Theme.CheckBoxSize + _GlyphGap + 2;
     base.OnDrawRow(g, index, new Rectangle(bounds.X + indent, bounds.Y, bounds.Width - indent, bounds.Height), selected);
   }
+
+  /// <summary>
+  /// The classic sunken edge around a check box: shadow along the top and left, light along the bottom
+  /// and right, two lines deep, in shades of the theme's border so it reads in a dark theme too.
+  /// </summary>
+  private static void DrawSunkenEdge(IGraphics g, ITheme theme, Rectangle box) {
+    var border = theme.Border;
+    var shadow = Shade(border, 0.55);
+    var darkShadow = Shade(border, 0.3);
+    var light = theme.FieldBackground;
+    var (left, top, right, bottom) = (box.Left, box.Top, box.Right - 1, box.Bottom - 1);
+    g.DrawLine(shadow, left, top, right, top);
+    g.DrawLine(shadow, left, top, left, bottom);
+    g.DrawLine(light, left, bottom, right, bottom);
+    g.DrawLine(light, right, top, right, bottom);
+    g.DrawLine(darkShadow, left + 1, top + 1, right - 1, top + 1);
+    g.DrawLine(darkShadow, left + 1, top + 1, left + 1, bottom - 1);
+    g.DrawLine(border, left + 1, bottom - 1, right - 1, bottom - 1);
+    g.DrawLine(border, right - 1, top + 1, right - 1, bottom - 1);
+  }
+
+  /// <summary>Darkens a colour towards black by <paramref name="factor"/> (1 keeps it).</summary>
+  private static Color Shade(Color color, double factor)
+      => Color.FromArgb(color.A, (int)(color.R * factor), (int)(color.G * factor), (int)(color.B * factor));
 
   /// <summary>A live, sorted view of the indices whose check state is on.</summary>
   private sealed class CheckedIndexList(CheckedListBox owner) : IReadOnlyList<int> {

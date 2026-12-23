@@ -187,6 +187,7 @@ internal static partial class NativeMethods {
 
   /// <summary>List box: notify the owner of selections.</summary>
   internal const uint LBS_NOTIFY = 0x0001;
+  internal const uint LBS_USETABSTOPS = 0x0080;
 
   /// <summary>List box: always show the vertical scroll bar's space.</summary>
   internal const uint LBS_DISABLENOSCROLL = 0x1000;

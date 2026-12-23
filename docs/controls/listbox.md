@@ -32,6 +32,24 @@ sealed record Device(string Name, IImage? Icon);
 Plain values work without any selector: the default `DisplaySelector` calls `ToString()`, so
 `list.Items.AddRange(["a", "b", "c"])` renders as-is.
 
+### Owner drawing
+
+```csharp
+var swatches = new ListBox { DrawMode = DrawMode.OwnerDrawVariable };
+swatches.Items.AddRange(["Red", "Green", "Blue"]);
+swatches.MeasureItem += (_, e) => e.ItemHeight = 18 + (e.Index * 4); // asked once per item
+swatches.DrawItem += (_, e) => {
+  e.DrawBackground();                                     // selection highlight or the list's colour
+  e.Graphics.DrawText((string)swatches.Items[e.Index]!, e.Font, e.ForeColor, e.Bounds, ContentAlignment.MiddleLeft);
+  e.DrawFocusRectangle();                                 // the theme's focus ring on the focused row
+};
+```
+
+`DrawItem` hands an `IGraphics`-based `DrawItemEventArgs` — `Graphics`, `Index`, `Bounds`, `State`
+(`DrawItemState` flags), `Font`, `ForeColor`, `BackColor`, `DrawBackground()`, `DrawFocusRectangle()` —
+clipped to the row. One instance is rewritten for every row, so owner drawing allocates nothing per
+frame; do not keep it past the call.
+
 ## API
 
 Inherits the common members of [`Control`](control.md).
@@ -45,19 +63,31 @@ Inherits the common members of [`Control`](control.md).
 | `DisplaySelector` | `Func<object?, string>` | `ToString()` | Produces the display text for an item. Setting `null` restores the default. |
 | `FocusedIndex` | `int` (get) | `-1` | The caret row keyboard navigation operates on — independent of the selection in the multi modes. |
 | `ImageSelector` | `Func<object?, IImage?>?` | `null` | Optional selector producing a leading icon per item; `null` result means none. The icon's box is the row height minus 4; an icon is drawn pixel for pixel when it matches the box's device size, enlarged by whole factors (nearest-neighbour, centred) when smaller, reduced smoothly when larger. |
-| `ItemHeight` | `int` | theme row height | Pixel height of a row. |
+| `BorderStyle` | `BorderStyle` | `Fixed3D` | `None` draws no frame; `FixedSingle` and `Fixed3D` both draw the theme's field frame. |
+| `ColumnWidth` | `int` | `0` | The width of each column of a `MultiColumn` list; `0` uses 120 pixels. Negative values throw. |
+| `DrawMode` | `DrawMode` | `Normal` | `OwnerDrawFixed` paints every row through `DrawItem` at `ItemHeight`; `OwnerDrawVariable` asks `MeasureItem` for each item's height once and keeps it. Not combinable with `MultiColumn`. |
+| `HorizontalExtent` | `int` | `0` | How wide the rows scroll sideways while `HorizontalScrollbar` is on; `0` measures the widest row (a normal list only — an owner-drawn one must set it). |
+| `HorizontalScrollbar` | `bool` | `false` | Shows a bar along the bottom while the rows are wider than the list (single column). |
+| `IntegralHeight` | `bool` | `true` | Only whole rows show; `false` also paints the part of the next row that fits. |
+| `ItemHeight` | `int` | theme row height | Pixel height of a row; for `OwnerDrawVariable` the height `MeasureItem` starts from. |
+| `MultiColumn` | `bool` | `false` | Items flow top to bottom into columns of `ColumnWidth`, scrolled sideways by a bar, the wheel and Left/Right. |
+| `ScrollAlwaysVisible` | `bool` | `false` | The vertical bar (for `MultiColumn` the horizontal one) shows even while everything fits. |
+| `Sorted` | `bool` | `false` | Keeps the items in culture order by display text: turning it on sorts them, and every added or replaced item moves to its place; selection follows the items. |
+| `UseTabStops` | `bool` | `true` | A tab in an item's text advances to the next stop, every eight average characters. |
 | `Items` | `ObservableList<object?>` | empty | The items shown. Mutating the collection repaints the control. |
 | `SelectedIndex` | `int` | `-1` | The first selected index, `-1` for none. Setting replaces the whole selection with the one item (in `None` mode it only moves the caret); out-of-range values coerce to `-1`. |
 | `SelectedIndices` | `IReadOnlyList<int>` (get) | empty | The selected indices, always sorted ascending regardless of click order. |
 | `SelectedItem` | `object?` | `null` | The first selected item; setting selects by `IndexOf`. |
 | `SelectedItems` | `IReadOnlyList<object?>` (get) | empty | The selected items in index order — a live view over `SelectedIndices`. |
 | `SelectionMode` | `SelectionMode` | `One` | How the user selects: `None`, `One`, `MultiSimple` or `MultiExtended`. Changing the mode clears the selection. |
-| `TopIndex` | `int` (get) | `0` | Index of the first visible row (scroll position). |
+| `TopIndex` | `int` (get) | `0` | Index of the first visible row (scroll position); for `MultiColumn`, the first item of the first visible column. |
 
 ### Events
 
 | Event | Description |
 |---|---|
+| `DrawItem` | `EventHandler<DrawItemEventArgs>`: paints one visible row of an owner-drawn list, background included. |
+| `MeasureItem` | `EventHandler<MeasureItemEventArgs>`: answers one item's `ItemHeight` (and `ItemWidth`) in an `OwnerDrawVariable` list; asked once per item, while the list paints (or on a one-pixel off-screen surface when layout needs it first). Subscribing asks again for every item. |
 | `SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes — a Shift+click range is one event, not one per row. |
 
 ### Methods
@@ -66,6 +96,8 @@ Inherits the common members of [`Control`](control.md).
 |---|---|
 | `ClearSelected()` | Deselects every row. |
 | `EnsureVisible(int index)` | Scrolls so the given index is inside the visible row range. |
+| `GetItemHeight(int index)` | The row's height: measured for `OwnerDrawVariable`, otherwise `ItemHeight`. |
+| `GetItemRectangle(int index)` | The row's rectangle at the current scroll position, in client coordinates. |
 | `GetSelected(int index)` | Whether the row at the given index is selected. |
 | `IndexFromPoint(int x, int y)` | The row index at the given client coordinates, or `-1` for none. |
 | `SetSelected(int index, bool value)` | Adds the row to or removes it from the selection; throws `ArgumentException` while `SelectionMode` is `None`. |
@@ -79,7 +111,10 @@ Inherits the common members of [`Control`](control.md).
 
 A stock list shows rows of plain text at its own row height and carries one selection, so the control stays
 owner-drawn when `SelectionMode` is anything but `One`, when `ImageSelector` would put an icon beside a
-row, or when `ItemHeight` has been set. [`CheckedListBox`](checkedlistbox.md) is **never** promoted: the
+row, when `ItemHeight` has been set, while `DrawMode` is not `Normal`, and while `MultiColumn`,
+`HorizontalScrollbar` or `ScrollAlwaysVisible` is on, `IntegralHeight` or `UseTabStops` is off, or
+`BorderStyle` is `None`. `Sorted` keeps the widget: the core orders the items and hands it the sorted
+list (Win32 creates the `LISTBOX` with `LBS_USETABSTOPS`, GTK's tree view expands tabs itself). [`CheckedListBox`](checkedlistbox.md) is **never** promoted: the
 check box in each row is its own painting, and a platform list would drop it without a trace.
 
 **The widget owns the scrolling.** `TopIndex`, `IndexFromPoint` and `EnsureVisible` go through it rather
@@ -94,7 +129,10 @@ showing should not change its rendering out from under the user. See [PRD §12](
 ## Notes
 
 **Virtualization.** `OnPaint` walks only the visible row window (`TopIndex` through
-`TopIndex + VisibleRowCount`, plus one partial row); item count does not affect paint cost. The
+`TopIndex + VisibleRowCount`, plus one partial row while `IntegralHeight` is off); item count does not
+affect paint cost. The rarely changed settings (owner drawing, columns, extents, sorting, border) live in
+one part created on first use, so a plain list carries a single null reference for all of them; measured
+heights, the widest row and split tabbed texts are cached there and never rebuilt per frame. The
 control keeps no per-item UI state — a scroll index, the caret/anchor and the sorted selection list
 besides the item list itself.
 
@@ -125,6 +163,8 @@ changing the selection. Keyboard moves call `EnsureVisible`.
 ## Differences from System.Windows.Forms.ListBox
 
 - **Binding is selector-based**: `DisplaySelector`/`ImageSelector` replace `DisplayMember` (no reflection); `DataSource` is a set-only snapshot, not a live currency-managed binding.
-- **No `Sorted`** — order the items yourself before adding — and **no `BeginUpdate`/`EndUpdate`**: painting is virtualized and mutations coalesce into one repaint, so the batching seam is unnecessary.
+- **`Sorted` moves items** within `Items` (one `Moved` notification each), so a bound `ObservableList` sees the order too. **No `BeginUpdate`/`EndUpdate`**: painting is virtualized and mutations coalesce into one repaint, so the batching seam is unnecessary.
+- **`IntegralHeight` keeps the bounds**: the strip too short for a row stays empty instead of the control shrinking to whole rows.
+- **`MeasureItem` runs lazily** — on the first paint or layout query after an item arrives — rather than inside `Items.Add`, and `DrawItemEventArgs.Graphics` is the toolkit's `IGraphics`, not `System.Drawing.Graphics`.
 - **`TopIndex` is read-only** (WinForms lets you assign it); scroll programmatically via `EnsureVisible`.
 - `SetSelected`/`ClearSelected`/`GetSelected` exist as in WinForms; `SelectedIndexChanged` fires once per gesture, not once per changed row.

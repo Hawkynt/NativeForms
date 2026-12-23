@@ -38,6 +38,8 @@ Inherits everything from [`ListBox`](listbox.md) — items, selectors, selection
 | `CheckedIndices` | `IReadOnlyList<int>` (get) | empty | The checked indices, sorted ascending — a live view over the check states. |
 | `CheckedItems` | `IReadOnlyList<object?>` (get) | empty | The checked items in index order — a live view over the check states. |
 | `CheckOnClick` | `bool` | `false` | Whether a single click toggles the check. Otherwise the first click on a row only selects it and a further click toggles. |
+| `DrawMode` | `DrawMode` | `Normal` | Always `Normal`: the rows carry the check boxes, so the control paints them itself; assignments are ignored and `DrawItem`/`MeasureItem` never fire, as in WinForms. |
+| `ThreeDCheckBoxes` | `bool` | `false` | Adds the classic sunken edge (two lines of shadow and light, shaded from the theme's border) around each check box; off is the theme's flat box. |
 
 ### Events
 
@@ -63,7 +65,8 @@ code alike, and the state is still unflipped while the event runs.
 
 **Item mutation.** The check states are a parallel list kept aligned by the `Items` change pipeline:
 inserts start unchecked, removals drop the state so surviving items keep theirs at their new index,
-replacing an item resets its state, and a reset clears everything.
+a move (which is how `Sorted` reorders) carries the state along, replacing an item resets its state,
+and a reset clears everything.
 
 **Painting.** Each row draws the shared themed check glyph (`GlyphRenderer`, the same 14 px square
 and checkmark strokes `CheckBox` uses), vertically centered, then delegates the rest of the row —
@@ -74,4 +77,5 @@ inherited: only the visible row window is painted, whatever the item count.
 
 - **`ItemCheckEventArgs` is `bool`-based**, not `CheckState`-based — there is no indeterminate state — and its constructor order is `(index, currentValue, newValue)`, the reverse of WinForms' `(index, newCheckValue, currentCheckValue)`. Port handlers by property name (`CurrentValue`/`NewValue`), not argument position.
 - **Multi-selection is allowed**: the control inherits every `SelectionMode` (WinForms forces `One`), and **Space toggles the check of *all* selected rows**, not just the caret item.
+- **`ThreeDCheckBoxes` always shows**: WinForms ignores it under visual styles; here it adds the sunken edge in every theme. `UseCompatibleTextRendering` has no counterpart (one text renderer) and the importer drops it.
 - `CheckOnClick`, `GetItemChecked`/`SetItemChecked` and `CheckedItems`/`CheckedIndices` match WinForms; there is no `CheckedItemCollection` class — the live views are plain `IReadOnlyList`s.

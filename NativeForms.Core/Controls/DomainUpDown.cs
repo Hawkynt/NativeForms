@@ -28,6 +28,22 @@ public class DomainUpDown : UpDownBase {
   /// <summary>Whether stepping past either end wraps around to the other.</summary>
   public bool Wrap { get; set; }
 
+  /// <summary>
+  /// Whether the items are kept in culture order: turning it on sorts them, and while it is on every
+  /// added or replaced item moves to its place. The selection stays on the same item.
+  /// </summary>
+  public bool Sorted {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      if (value)
+        ItemSorting.SortAll(this.Items, static item => item);
+    }
+  }
+
   /// <summary>The selected item's index, or -1 for none. Setting it mirrors the item into the
   /// editor and raises <see cref="SelectedItemChanged"/> when the value actually changes.</summary>
   public int SelectedIndex {
@@ -105,6 +121,10 @@ public class DomainUpDown : UpDownBase {
   private void OnItemsListChanged(object? sender, ListChangedEventArgs e) {
     var changed = false;
     switch (e.ChangeType) {
+      case ListChangeType.Moved:
+        _selectedIndex = ListBox.MovedIndex(_selectedIndex, e.OldIndex, e.Index);
+        break;
+
       case ListChangeType.Added:
         if (_selectedIndex >= e.Index)
           ++_selectedIndex;
@@ -128,10 +148,12 @@ public class DomainUpDown : UpDownBase {
         break;
     }
 
-    if (!changed)
-      return;
+    if (changed) {
+      this.UpdateEditText();
+      this.OnSelectedItemChanged(EventArgs.Empty);
+    }
 
-    this.UpdateEditText();
-    this.OnSelectedItemChanged(EventArgs.Empty);
+    if (this.Sorted && e.ChangeType is ListChangeType.Added or ListChangeType.Replaced)
+      ItemSorting.Place(this.Items, e.Index, static item => item);
   }
 }
