@@ -891,6 +891,15 @@ strategy (may differ per platform; note exceptions inline).
         (`Keys` chords) displayed and dispatched via `ProcessShortcut`; form-wide routing and
         Alt bar activation blocked on the §7.1 focus model
   - [x] `ICommand` wiring (auto enable/disable via `CanExecute`)
+  - [x] `ToolStripDropDown`/`ToolStripDropDownMenu` (#461): every drop-down item's `DropDown` (assignable, a
+        shared `ContextMenuStrip` too) and `ContextMenuStrip`'s base; `DropDownOpening` and the cancelable
+        `Opening` run before the drop-down is measured, so items added there show in the same opening (an item
+        with a handler offers its drop-down before it has children); `Opened`, cancelable `Closing` and
+        `Closed` with `ToolStripDropDownCloseReason` (a cancelled light dismissal shows the level again),
+        `ItemClicked`/`DropDownItemClicked` before the click, `DropDownOpened`/`DropDownClosed`; `AutoClose`
+        (off: no grab, only `Close()` closes), `DefaultDropDownDirection` (submenu side), `Show` with a
+        direction, `DropShadowEnabled` (Win32 `CS_DROPSHADOW` class, Cocoa `hasShadow`; GTK as the compositor
+        draws it), `ShowCheckMargin`/`ShowImageMargin`; `MenuStrip.MenuActivate`/`MenuDeactivate`
 - [x] `ContextMenuStrip` — `Control.ContextMenuStrip` + right-click at the cursor on both
       owner-drawn and native-widget controls (peer `ContextMenuRequested` from WM_CONTEXTMENU /
       a GTK button-3 press, plus the Menu / Shift+F10 keyboard request)

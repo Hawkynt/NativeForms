@@ -127,6 +127,12 @@ public sealed partial class WinFormsMapping {
     },
     Map("ToolStripDropDownItem", "ToolStripItem", "ToolStripDropDownItem") with {
       IsBase = true,
+      Properties = [
+        ..Same("DropDown"),
+      ],
+      Events = [
+        ..Same("DropDownClosed", "DropDownItemClicked", "DropDownOpened", "DropDownOpening"),
+      ],
       Methods = [
         ..Same("DropDownItems.Add", "DropDownItems.AddRange"),
       ],
@@ -137,11 +143,27 @@ public sealed partial class WinFormsMapping {
         ..HostedControlEvents(),
       ],
     },
-    Map("ToolStripDropDown", "ToolStrip", null) with {
+    Map("ToolStripDropDown", "ToolStrip", "ToolStripDropDown") with {
       IsBase = true,
-      Note = "A drop-down is a window of its own in WinForms; NativeForms' ContextMenuStrip is a component.",
+      InheritsMembers = false,
+      Note = "A drop-down is a window of its own in WinForms; NativeForms' ToolStripDropDown is a component, so only the members listed here carry over.",
+      Properties = [
+        ..Same("AutoClose", "DropShadowEnabled"),
+        Enum("DefaultDropDownDirection"),
+      ],
+      Events = [
+        ..Same("Closed", "Closing", "Opened", "Opening"),
+      ],
+      Methods = [
+        ..Same("Items.Add", "Items.AddRange"),
+      ],
     },
-    Map("ToolStripDropDownMenu", "ToolStripDropDown", null) with { IsBase = true },
+    Map("ToolStripDropDownMenu", "ToolStripDropDown", "ToolStripDropDownMenu") with {
+      IsBase = true,
+      Properties = [
+        ..Same("ShowCheckMargin", "ShowImageMargin"),
+      ],
+    },
     Base("Menu", Component, null),
     Base("DataGridColumnStyle", Component, null),
 
@@ -501,22 +523,18 @@ public sealed partial class WinFormsMapping {
         ..Same("Items.Add", "Items.AddRange"),
       ],
     },
-    Map("MenuStrip", "ToolStrip", "MenuStrip"),
+    Map("MenuStrip", "ToolStrip", "MenuStrip") with {
+      Events = [
+        ..Same("MenuActivate", "MenuDeactivate"),
+      ],
+    },
     Map("StatusStrip", "ToolStrip", "StatusStrip") with {
       Properties = [
         ..Same("SizingGrip"),
       ],
     },
     Map("ContextMenuStrip", "ToolStripDropDownMenu", "ContextMenuStrip") with {
-      InheritsMembers = false,
-      Note = "NativeForms' ContextMenuStrip is a component, not a control: only the members listed here carry over.",
-      Events = [
-        ..Same("Opening"),
-        Handler("Closed", "EventArgs", "The close reason is not passed."),
-      ],
-      Methods = [
-        ..Same("Items.Add", "Items.AddRange"),
-      ],
+      Note = "NativeForms' ContextMenuStrip is a component, not a control: the ToolStripDropDown members carry over, the control ones do not.",
     },
     Map("ToolStripButton", "ToolStripItem", "ToolStripButton") with {
       Properties = [
@@ -778,6 +796,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("TableLayoutPanelCellBorderStyle", "TableLayoutPanelCellBorderStyle", "None", "Single", "Inset=Single", "InsetDouble=Single", "Outset=Single", "OutsetDouble=Single", "OutsetPartial=Single"),
     EnumMap("TextImageRelation", "Drawing.TextImageRelation", "Overlay", "ImageAboveText", "TextAboveImage", "ImageBeforeText", "TextBeforeImage"),
     EnumMap("TickStyle", "TickStyle", "None", "TopLeft", "BottomRight", "Both"),
+    EnumMap("ToolStripDropDownDirection", "ToolStripDropDownDirection", "AboveLeft", "AboveRight", "BelowLeft", "BelowRight", "Left", "Right", "Default"),
     EnumMap("ToolStripStatusLabelBorderSides", "ToolStripStatusLabelBorderSides", "None", "Left", "Top", "Right", "Bottom", "All"),
     EnumMap("TreeViewDrawMode", "TreeViewDrawMode", "Normal", "OwnerDrawText", "OwnerDrawAll"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),

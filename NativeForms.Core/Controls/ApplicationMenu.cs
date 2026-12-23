@@ -11,7 +11,7 @@ public sealed class RecentItemEventArgs(RecentItem item) : EventArgs {
 
 /// <summary>
 /// The light alternative to a <see cref="Backstage"/> behind <see cref="Ribbon.ApplicationButton"/>:
-/// a <see cref="ContextMenuStrip"/> with the application's commands in <see cref="ContextMenuStrip.Items"/>
+/// a <see cref="ContextMenuStrip"/> with the application's commands in <see cref="ToolStripDropDown.Items"/>
 /// and, below them, a recent-items section filled from <see cref="RecentItems"/> each time it opens —
 /// pinned entries first, each showing the file name with the full path as its tooltip.
 /// </summary>

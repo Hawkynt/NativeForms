@@ -28,6 +28,13 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   private static int _classRegistered;
   private static nint _classNamePtr;
 
+  /// <summary>The class of the popups that want a drop shadow: the canvas class plus
+  /// <c>CS_DROPSHADOW</c>, which Windows only offers per class, never per window.</summary>
+  private protected const string ShadowClassName = "HawkyntNativeFormsShadowCanvas";
+
+  private static int _shadowClassRegistered;
+  private static nint _shadowClassNamePtr;
+
   /// <summary>Child controls hosted by this surface, keyed by their HMENU control identifier. Created
   /// on first use so leaf canvases (the overwhelming majority) pay nothing for the container role.</summary>
   private Dictionary<int, Win32ChildPeer>? _children;
@@ -578,6 +585,26 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
       // No background brush: the control owns every pixel and we swallow WM_ERASEBKGND.
       hbrBackground = 0,
       lpszClassName = _classNamePtr,
+    };
+
+    NativeMethods.RegisterClassExW(in wc);
+  }
+
+  /// <summary>Registers the shadowed sibling of the canvas class, with the same window procedure, once
+  /// per process.</summary>
+  private protected static void EnsureShadowClassRegistered() {
+    if (Interlocked.CompareExchange(ref _shadowClassRegistered, 1, 0) != 0)
+      return;
+
+    _shadowClassNamePtr = Marshal.StringToHGlobalUni(ShadowClassName);
+    var wc = new NativeMethods.WNDCLASSEXW {
+      cbSize = (uint)sizeof(NativeMethods.WNDCLASSEXW),
+      style = NativeMethods.CS_HREDRAW | NativeMethods.CS_VREDRAW | NativeMethods.CS_DROPSHADOW,
+      lpfnWndProc = (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&WndProc,
+      hInstance = NativeMethods.GetModuleHandleW(null),
+      hCursor = NativeMethods.LoadCursorW(0, NativeMethods.IDC_ARROW),
+      hbrBackground = 0,
+      lpszClassName = _shadowClassNamePtr,
     };
 
     NativeMethods.RegisterClassExW(in wc);

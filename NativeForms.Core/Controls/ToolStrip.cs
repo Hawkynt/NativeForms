@@ -500,10 +500,10 @@ public class ToolStrip : OwnerDrawnControl {
 
   /// <summary>Opens a drop-down/split button's menu below the bar, left-aligned with the item.</summary>
   private void OpenItemDropDown(ToolStripDropDownItem item, int left) {
-    if (this.Backend is null || !item.HasDropDownItems)
+    if (this.Backend is null || !item.CanOpenDropDown)
       return;
 
-    this.Engine.Open(item.DropDownItems, this.PointToScreen(new(left, this.Height)));
+    this.Engine.Open(item.DropDown, this.PointToScreen(new(left, this.Height)));
   }
 
   /// <summary>Opens the overflow popup: every item that did not fit, right-aligned under the chevron.</summary>

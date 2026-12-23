@@ -39,6 +39,8 @@ form.Controls.Add(strip);
 | `CloseDropDown()` | method | Closes the open drop-down cascade, if any. |
 | `Items` | `ToolStripItemCollection` | The top-level items. Mutating the collection (or any item in it) repaints the bar. |
 | `OpenDropDown(int index)` | method | Opens the drop-down of the item at `index` below the bar. A no-op for out-of-range indexes, disabled items, items without children, or before realization. |
+| `MenuActivate` | event | Raised when the bar enters menu mode: the first of its drop-downs opens. |
+| `MenuDeactivate` | event | Raised when it leaves menu mode: the open drop-down closed and none replaced it. Sliding from one menu to the next raises neither. |
 | `OpenIndex` | `int` (get) | Index of the top-level item whose drop-down is open, `-1` for none. |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
@@ -91,8 +93,13 @@ mirroring the Windows Forms hierarchy:
 
 | Member | Type | Description |
 |---|---|---|
-| `DropDownItems` | `ToolStripItemCollection` | Child items shown when the drop-down opens. Lazily created; changes bubble through the item so the strip repaints however deep they happen. |
-| `HasDropDownItems` | `bool` (get) | Whether a drop-down would show anything, without materializing an empty collection. |
+| `DropDown` | `ToolStripDropDown` | The drop-down the item opens — a `ToolStripDropDownMenu` created on first use, or any drop-down assigned, such as a shared `ContextMenuStrip`. Its events, margins and `AutoClose` are documented on [contextmenustrip.md](contextmenustrip.md). |
+| `DropDownClosed` | event | Raised after the drop-down closed. |
+| `DropDownItemClicked` | event (`ToolStripItemClickedEventArgs`) | Raised when one of its items is clicked, before that item's `Click`. |
+| `DropDownItems` | `ToolStripItemCollection` | Child items shown when the drop-down opens: `DropDown.Items`. Changes bubble through the item so the strip repaints however deep they happen. |
+| `DropDownOpened` | event | Raised after the drop-down opened. |
+| `DropDownOpening` | event | Raised before the drop-down's own `Opening`, before it is measured: items added here show in the same opening. An item with a handler offers its drop-down (submenu arrow, no command on the bar) even before it has children. |
+| `HasDropDownItems` | `bool` (get) | Whether a drop-down would show anything, without materializing an empty one. |
 
 ### ToolStripItemCollection
 
@@ -151,12 +158,10 @@ model — tracked in [docs/PRD.md](../PRD.md) §7.1/§7.6.
 ## Differences from System.Windows.Forms.MenuStrip
 
 - **Items are not controls**: `ToolStripItem` owns no peer, no bounds and no per-item events beyond
-  the surface above — the hosting strip lays out and paints. There is **no `ItemClicked`** on any
-  strip; subscribe the item's `Click` or attach an `ICommand`.
+  the surface above — the hosting strip lays out and paints. There is **no `ItemClicked`** on the
+  bar itself; a drop-down raises `ItemClicked`, its item `DropDownItemClicked`.
 - `CheckOnClick` toggles `Checked`, so a mixed item turns off on a click, as in WinForms.
-- **No `DropDownOpening`/`DropDownOpened`** on drop-down items — populate `DropDownItems` up front
-  (a context menu's `Opening` covers the lazy case; see
-  [contextmenustrip.md](contextmenustrip.md)).
+- `MenuActivate`/`MenuDeactivate` follow the drop-downs; Alt alone does not put the bar in menu mode.
 - **`CheckedGroup` is a NativeForms extension**: sibling items sharing a group string are mutually
   exclusive and paint radio bullets — WinForms has no built-in radio grouping for menu items.
 - Alt bar activation and form-wide shortcut dispatch run through the form's dialog-key chain, which

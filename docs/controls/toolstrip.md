@@ -151,9 +151,9 @@ control's text.
 
 ## Differences from System.Windows.Forms.ToolStrip
 
-- **No `ItemClicked`** — per-item `Click`/`Command` only — and **no `DropDownOpening`** on the
-  drop-down items (see [menustrip.md](menustrip.md) for the shared item-model differences,
-  including the `CheckedGroup` extension).
+- **No `ItemClicked`** on the bar — per-item `Click`/`Command`; the drop-downs raise theirs (see
+  [menustrip.md](menustrip.md) for the shared item-model differences, including the `CheckedGroup`
+  extension).
 - **Hosted controls are not hosted in the overflow drop-down**: an overflowed `ToolStripControlHost`
   is listed as a menu row (its caption; a combo or text box item shows the control's text), and its
   control is hidden until the bar has room again.
