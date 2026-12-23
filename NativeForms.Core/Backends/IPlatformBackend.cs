@@ -267,6 +267,21 @@ public interface IPlatformBackend {
       => this.ShowFontDialog(options.Font) is { } font ? new FontDialogResult(font, options.Color) : null;
 
   /// <summary>
+  /// How many of the units <see cref="MeasureText"/> answers in one typographic point of a font
+  /// covers: 96/72 times <see cref="GetDpiScale"/> where a unit is a 96-DPI pixel (Win32, GTK), 1 where
+  /// it is the point itself (Cocoa). Printing turns measured text into paper lengths with it, so text
+  /// measured on screen fits the page it is printed on.
+  /// </summary>
+  double TextUnitsPerPoint => this.GetDpiScale() * 96 / 72;
+
+  /// <summary>
+  /// The platform's printing — printers, the print and page setup dialogs, print jobs — or
+  /// <see langword="null"/> where it has none, which is the default, so a backend opts in by overriding.
+  /// Created on first use; nothing about printing is loaded before.
+  /// </summary>
+  IPrintSystem? Printing => null;
+
+  /// <summary>
   /// Places plain text on the system clipboard, replacing its current content. The seam behind copy
   /// gestures (a grid's Ctrl+C); non-text formats are not part of the contract.
   /// </summary>
