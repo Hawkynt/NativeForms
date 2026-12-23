@@ -166,15 +166,27 @@ public sealed partial class WinFormsMapping {
     Map("ToolStripItem", "BindableComponent", "ToolStripItem") with {
       IsBase = true,
       Properties = [
-        ..Same("AutoSize", "Enabled", "Size", "Tag", "Text", "ToolTipText", "Visible"),
-        Convert("BackgroundImage", WinFormsConversion.Image),
+        ..Same("AccessibleDescription", "AccessibleName", "AutoSize", "AutoToolTip", "BackColor", "Command", "CommandParameter", "DoubleClickEnabled", "Enabled", "ForeColor", "ImageTransparentColor", "Margin", "MergeIndex", "Name", "Padding", "RightToLeftAutoMirrorImage", "Size", "Tag", "Text", "ToolTipText", "Visible"),
+        Enum("AccessibleRole"),
+        Enum("Alignment"),
         Enum("BackgroundImageLayout"),
+        Enum("DisplayStyle"),
+        Enum("ImageAlign"),
+        Enum("ImageScaling"),
+        Enum("MergeAction"),
+        Enum("Overflow"),
+        Enum("RightToLeft"),
+        Enum("TextAlign"),
+        Enum("TextDirection"),
+        Enum("TextImageRelation"),
+        Convert("BackgroundImage", WinFormsConversion.Image),
+        Convert("Font", WinFormsConversion.Font),
         Convert("Image", WinFormsConversion.Image),
-        Drop("Name", "NativeForms tool strip items have no Name; the field identifies the item."),
-        ..Same("RightToLeftAutoMirrorImage"),
       ],
       Events = [
         ..Same("Click", "EnabledChanged", "TextChanged", "VisibleChanged"),
+        ..Same("BackColorChanged", "CommandCanExecuteChanged", "CommandChanged", "CommandParameterChanged", "DisplayStyleChanged", "DoubleClick", "ForeColorChanged", "LocationChanged", "OwnerChanged", "Paint", "QueryAccessibilityHelp", "RightToLeftChanged", "SelectedChanged"),
+        ..Same("MouseDown", "MouseEnter", "MouseHover", "MouseLeave", "MouseMove", "MouseUp"),
       ],
     },
     Map("ToolStripDropDownItem", "ToolStripItem", "ToolStripDropDownItem") with {
@@ -203,7 +215,7 @@ public sealed partial class WinFormsMapping {
       InheritsMembers = false,
       Note = "A drop-down is a window of its own in WinForms; NativeForms' ToolStripDropDown is a component, so only the members listed here carry over.",
       Properties = [
-        ..Same("AutoClose", "DropShadowEnabled"),
+        ..Same("AllowMerge", "AutoClose", "DropShadowEnabled"),
         Enum("DefaultDropDownDirection"),
       ],
       Events = [
@@ -759,14 +771,20 @@ public sealed partial class WinFormsMapping {
 
     // Menus and tool strips.
     Map("ToolStrip", "ScrollableControl", "ToolStrip") with {
+      Note = "MenuStrip and StatusStrip derive from ToolStripBase, as ToolStrip does, rather than from ToolStrip; the strip members below carry over to all three.",
       Properties = [
         ..NoScrolling("a tool strip").Where(static m => m.Source != "Scroll"),
+        ..Same("AllowItemReorder", "AllowMerge", "AutoSize", "CanOverflow", "GripMargin", "ImageScalingSize", "ShowItemToolTips", "Stretch"),
         ..Same("ImageList"),
-        ..Same("AutoSize"),
+        Enum("GripStyle"),
+        Enum("LayoutStyle"),
+        Enum("RenderMode"),
+        Enum("TextDirection"),
+        Drop("AllowClickThrough", "NativeForms strips always act on the click that activates their window, which is what AllowClickThrough = true asks for; the designer writes it only then."),
       ],
       Events = [
         ..NoScrolling("a tool strip").Where(static m => m.Source == "Scroll"),
-        ..Same("AutoSizeChanged"),
+        ..Same("AutoSizeChanged", "BeginDrag", "EndDrag", "ItemAdded", "ItemClicked", "ItemRemoved", "LayoutCompleted", "LayoutStyleChanged", "PaintGrip", "RendererChanged"),
       ],
       Methods = [
         ..Same("Items.Add", "Items.AddRange"),
@@ -1476,6 +1494,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("Keys", "Keys", "KeyCode", "Modifiers", "None", "LButton", "RButton", "Cancel", "MButton", "XButton1", "XButton2", "Back", "Tab", "LineFeed", "Clear", "Return", "Enter", "ShiftKey", "ControlKey", "Menu", "Pause", "Capital", "CapsLock", "KanaMode", "HanguelMode", "HangulMode", "JunjaMode", "FinalMode", "HanjaMode", "KanjiMode", "Escape", "IMEConvert", "IMENonconvert", "IMEAccept", "IMEAceept", "IMEModeChange", "Space", "Prior=PageUp", "PageUp", "Next=PageDown", "PageDown", "End", "Home", "Left", "Up", "Right", "Down", "Select", "Print", "Execute", "Snapshot", "PrintScreen", "Insert", "Delete", "Help", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "LWin", "RWin", "Apps", "Sleep", "NumPad0", "NumPad1", "NumPad2", "NumPad3", "NumPad4", "NumPad5", "NumPad6", "NumPad7", "NumPad8", "NumPad9", "Multiply", "Add", "Separator", "Subtract", "Decimal", "Divide", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13", "F14", "F15", "F16", "F17", "F18", "F19", "F20", "F21", "F22", "F23", "F24", "NumLock", "Scroll", "LShiftKey=ShiftKey", "RShiftKey=ShiftKey", "LControlKey=ControlKey", "RControlKey=ControlKey", "LMenu=Menu", "RMenu=Menu", "BrowserBack", "BrowserForward", "BrowserRefresh", "BrowserStop", "BrowserSearch", "BrowserFavorites", "BrowserHome", "VolumeMute", "VolumeDown", "VolumeUp", "MediaNextTrack", "MediaPreviousTrack", "MediaStop", "MediaPlayPause", "LaunchMail", "SelectMedia", "LaunchApplication1", "LaunchApplication2", "OemSemicolon", "Oem1", "Oemplus", "Oemcomma", "OemMinus", "OemPeriod", "OemQuestion", "Oem2", "Oem3", "Oemtilde", "OemOpenBrackets", "Oem4", "OemPipe", "Oem5", "OemCloseBrackets", "Oem6", "Oem7", "OemQuotes", "Oem8", "Oem102", "OemBackslash", "ProcessKey", "Packet", "Attn", "Crsel", "Exsel", "EraseEof", "Play", "Zoom", "NoName", "Pa1", "OemClear", "Shift", "Control", "Alt"),
     EnumMap("LinkBehavior", "LinkBehavior", "SystemDefault", "AlwaysUnderline", "HoverUnderline", "NeverUnderline"),
     EnumMap("MaskFormat", "MaskFormat", "ExcludePromptAndLiterals", "IncludePrompt", "IncludeLiterals", "IncludePromptAndLiterals"),
+    EnumMap("MergeAction", "MergeAction", "Append", "Insert", "Replace", "Remove", "MatchOnly"),
     EnumMap("Orientation", "Orientation", "Horizontal", "Vertical"),
     EnumMap("PictureBoxSizeMode", "PictureBoxSizeMode", "Normal", "StretchImage", "AutoSize", "CenterImage", "Zoom"),
     EnumMap("ProgressBarStyle", "ProgressBarStyle", "Blocks", "Continuous=Blocks", "Marquee"),
@@ -1496,6 +1515,14 @@ public sealed partial class WinFormsMapping {
     EnumMap("TableLayoutPanelCellBorderStyle", "TableLayoutPanelCellBorderStyle", "None", "Single", "Inset=Single", "InsetDouble=Single", "Outset=Single", "OutsetDouble=Single", "OutsetPartial=Single"),
     EnumMap("TextImageRelation", "Drawing.TextImageRelation", "Overlay", "ImageAboveText", "TextAboveImage", "ImageBeforeText", "TextBeforeImage"),
     EnumMap("TickStyle", "TickStyle", "None", "TopLeft", "BottomRight", "Both"),
+    EnumMap("ToolStripGripStyle", "ToolStripGripStyle", "Hidden", "Visible"),
+    EnumMap("ToolStripItemAlignment", "ToolStripItemAlignment", "Left", "Right"),
+    EnumMap("ToolStripItemDisplayStyle", "ToolStripItemDisplayStyle", "None", "Text", "Image", "ImageAndText"),
+    EnumMap("ToolStripItemImageScaling", "ToolStripItemImageScaling", "None", "SizeToFit"),
+    EnumMap("ToolStripItemOverflow", "ToolStripItemOverflow", "Never", "Always", "AsNeeded"),
+    EnumMap("ToolStripLayoutStyle", "ToolStripLayoutStyle", "StackWithOverflow", "HorizontalStackWithOverflow", "VerticalStackWithOverflow", "Flow", "Table"),
+    EnumMap("ToolStripRenderMode", "ToolStripRenderMode", "Custom=ManagerRenderMode", "System", "Professional", "ManagerRenderMode"),
+    EnumMap("ToolStripTextDirection", "ToolStripTextDirection", "Inherit", "Horizontal", "Vertical90", "Vertical270"),
     EnumMap("ToolStripDropDownDirection", "ToolStripDropDownDirection", "AboveLeft", "AboveRight", "BelowLeft", "BelowRight", "Left", "Right", "Default"),
     EnumMap("ToolStripStatusLabelBorderSides", "ToolStripStatusLabelBorderSides", "None", "Left", "Top", "Right", "Bottom", "All"),
     EnumMap("ToolTipIcon", "ToolTipIcon", "None", "Info", "Warning", "Error"),

@@ -897,9 +897,9 @@ internal sealed class WinFormsConversionTests {
 
     Assert.Multiple(() => {
       Assert.That(converted.Split('\n').Select(l => l.TrimStart()), Has.None.StartsWith("#if"), converted);
-      // Only the item names stay behind, as for every tool strip item: the toolkit's items have none.
-      Assert.That(result.Files["Finder.cs"].Split('\n').Where(l => l.Contains("this.stage") || l.Contains("this.query")).Select(l => l.Trim()),
-        Is.EqualTo(new[] { "this.stage.Name = \"stage\";", "this.query.Name = \"query\";" }), result.Files["Finder.cs"]);
+      // Nothing stays behind: the toolkit's items carry a Name too (#460).
+      Assert.That(result.Files["Finder.cs"].Split('\n').Where(l => l.Contains("this.stage") || l.Contains("this.query")), Is.Empty, result.Files["Finder.cs"]);
+      Assert.That(converted, Does.Contain("this.stage.Name = \"stage\";").And.Contain("this.query.Name = \"query\";"));
       Assert.That(converted, Does.Contain("new global::Hawkynt.NativeForms.ToolStripComboBox()").And.Contain("new global::Hawkynt.NativeForms.ToolStripTextBox()"));
       Assert.That(converted, Does.Contain("ContentAlignment.MiddleRight"));
       Assert.That(converted, Does.Contain("stage.SelectedIndexChanged +=").And.Contain("query.TextChanged +=").And.Contain("query.KeyDown +="));
