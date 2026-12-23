@@ -518,6 +518,11 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `Control.MaximumSize` (#428): 0 = unbounded per axis, negative throws, caps auto-size results;
       stored in the lazy `AppearanceState` so it adds no per-instance bytes; on a `Form` it is the
       resize limit. `Control.GetPreferredSize(Size)` (base: current size)
+- [x] `Control.MinimumSize` (#438): 0 = no floor per axis, negative throws; every bounds write is capped
+      by `MaximumSize` and then raised to `MinimumSize` (Windows Forms `ApplyBoundsConstraints` order, the
+      minimum wins), so a layout pass offering 50 × 20 to a control with a (100, 30) floor gives it
+      100 × 30; assigning either limit re-clamps the current size; `Scale` scales both before the
+      bounds; lazy `AppearanceState`, no `Control` bytes; `Form`'s resize limit moved onto it
 - [~] Layout engine: anchoring (per-edge deltas against the container's display rectangle),
       docking (Controls-order edge claiming + Fill remainder, hidden docks release their space
       until shown again, #356), `Suspend`/`ResumeLayout`,

@@ -33,7 +33,7 @@ public sealed partial class WinFormsMapping {
     Map("Control", Component, "Control") with {
       IsBase = true,
       Properties = [
-        ..Same("AccessibleDescription", "AccessibleName", "AllowDrop", "BackColor", "CausesValidation", "ContextMenuStrip", "Enabled", "ForeColor", "Location", "Margin", "MaximumSize", "Name", "Padding", "Size", "TabIndex", "TabStop", "Tag", "Text", "Visible"),
+        ..Same("AccessibleDescription", "AccessibleName", "AllowDrop", "BackColor", "CausesValidation", "ContextMenuStrip", "Enabled", "ForeColor", "Location", "Margin", "MaximumSize", "MinimumSize", "Name", "Padding", "Size", "TabIndex", "TabStop", "Tag", "Text", "Visible"),
         Enum("AccessibleRole"),
         Enum("Anchor"),
         Convert("BackgroundImage", WinFormsConversion.Image),

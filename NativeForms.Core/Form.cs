@@ -258,20 +258,12 @@ public partial class Form : Control {
     }
   } = true;
 
-  /// <summary>
-  /// The smallest size the user can resize the form to; <see cref="Size.Empty"/> (or a zero
-  /// component) leaves that axis unconstrained. Assigning clamps the current size immediately.
-  /// </summary>
-  public Size MinimumSize {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.ApplySizeLimits();
-      this.OnMinimumSizeChanged(EventArgs.Empty);
-    }
+  /// <inheritdoc/>
+  /// <remarks><see cref="Control.MinimumSize"/> is also the smallest size the user can resize the
+  /// form to; assigning it grows the current size immediately and raises <see cref="MinimumSizeChanged"/>.</remarks>
+  private protected override void OnMinimumSizeChanged() {
+    this.ApplySizeLimits();
+    this.OnMinimumSizeChanged(EventArgs.Empty);
   }
 
   /// <inheritdoc/>

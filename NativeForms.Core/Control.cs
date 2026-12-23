@@ -115,8 +115,11 @@ public abstract partial class Control {
     /// <summary>The control's accessible element, made on the first request.</summary>
     public AccessibleObject? Accessibility;
 
-    /// <summary>The cap on auto-size results; a zero component leaves that axis unbounded.</summary>
+    /// <summary>The cap on the control's size; a zero component leaves that axis unbounded.</summary>
     public Size MaximumSize;
+
+    /// <summary>The floor under the control's size; it wins over <see cref="MaximumSize"/>.</summary>
+    public Size MinimumSize;
 
     /// <summary>The explicitly set data context, or <see langword="null"/> to inherit the parent's.</summary>
     public object? DataContext;
@@ -233,6 +236,7 @@ public abstract partial class Control {
   /// same, so the anchor engine takes its baseline from it there and then.
   /// </summary>
   private void SetBounds(Rectangle value, bool sizeGiven) {
+    value.Size = this.ConstrainSize(value.Size);
     if (sizeGiven && _layoutBounds == default && value.Size == _bounds.Size && value.Size == this.DefaultSize
         && (this.Parent?.HasLayoutSize ?? true) && this.DisplayRectangle is { Width: > 0, Height: > 0 } given)
       _layoutBounds = given;
@@ -802,12 +806,12 @@ public abstract partial class Control {
   }
 
   /// <summary>
-  /// The largest size the control sizes itself to, as in Windows Forms; <see cref="Size.Empty"/> (or a
-  /// zero component) leaves that axis unbounded. It caps auto-size results: an auto-sized
-  /// <see cref="Label"/> word-wraps at <c>MaximumSize.Width</c> and stops growing at
-  /// <c>MaximumSize.Height</c>. On a <see cref="Form"/> it is also the largest size the user can
-  /// resize the window to, and assigning it clamps the current size. Kept in the rarely-set slots,
-  /// so a control that never sets it pays nothing for it.
+  /// The largest size the control takes, as in Windows Forms; <see cref="Size.Empty"/> (or a zero
+  /// component) leaves that axis unbounded. Every bounds write is capped by it — a layout pass, an
+  /// auto-size result, an assignment — and assigning it shrinks a larger control on the spot. An
+  /// auto-sized <see cref="Label"/> word-wraps at <c>MaximumSize.Width</c>. On a <see cref="Form"/> it
+  /// is also the largest size the user can resize the window to. Kept in the rarely-set slots, so a
+  /// control that never sets it pays nothing for it.
   /// </summary>
   /// <exception cref="ArgumentOutOfRangeException">A component is negative.</exception>
   public Size MaximumSize {
@@ -820,21 +824,63 @@ public abstract partial class Control {
         return;
 
       (_appearance ??= new()).MaximumSize = value;
+      this.Size = this.Size; // the bounds setter applies the new limit
       this.OnMaximumSizeChanged();
+    }
+  }
+
+  /// <summary>
+  /// The smallest size the control takes, as in Windows Forms; <see cref="Size.Empty"/> (or a zero
+  /// component) sets no floor on that axis. Every bounds write is raised to it — a layout pass that
+  /// offers less, an auto-size result, an assignment — and it wins over <see cref="MaximumSize"/>
+  /// where the two cross. Assigning it grows a smaller control on the spot. On a <see cref="Form"/> it
+  /// is also the smallest size the user can resize the window to. Kept in the rarely-set slots, so a
+  /// control that never sets it pays nothing for it.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">A component is negative.</exception>
+  public Size MinimumSize {
+    get => _appearance?.MinimumSize ?? Size.Empty;
+    set {
+      if (value.Width < 0 || value.Height < 0)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "MinimumSize cannot be negative.");
+
+      if ((_appearance?.MinimumSize ?? Size.Empty) == value)
+        return;
+
+      (_appearance ??= new()).MinimumSize = value;
+      this.Size = this.Size; // the bounds setter applies the new limit
+      this.OnMinimumSizeChanged();
     }
   }
 
   /// <summary>Hook for controls that size themselves: <see cref="MaximumSize"/> changed.</summary>
   private protected virtual void OnMaximumSizeChanged() { }
 
-  /// <summary>Caps <paramref name="size"/> to <see cref="MaximumSize"/> on each bounded axis.</summary>
-  private protected Size ClampToMaximumSize(Size size) {
-    if (_appearance is not { MaximumSize: var maximum } || maximum.IsEmpty)
+  /// <summary>Hook for controls that size themselves: <see cref="MinimumSize"/> changed.</summary>
+  private protected virtual void OnMinimumSizeChanged() { }
+
+  /// <summary>
+  /// Fits <paramref name="size"/> into <see cref="MaximumSize"/> and <see cref="MinimumSize"/>, the
+  /// Windows Forms order: capped on each bounded axis first, then raised to the floor, so the minimum
+  /// wins where the two cross.
+  /// </summary>
+  private protected Size ApplySizeConstraints(Size size) {
+    if (_appearance is not { } state || (state.MaximumSize.IsEmpty && state.MinimumSize.IsEmpty))
       return size;
 
-    return new(maximum.Width > 0 ? Math.Min(size.Width, maximum.Width) : size.Width,
-        maximum.Height > 0 ? Math.Min(size.Height, maximum.Height) : size.Height);
+    var maximum = state.MaximumSize;
+    var minimum = state.MinimumSize;
+    var width = maximum.Width > 0 ? Math.Min(size.Width, maximum.Width) : size.Width;
+    var height = maximum.Height > 0 ? Math.Min(size.Height, maximum.Height) : size.Height;
+    return new(Math.Max(width, minimum.Width), Math.Max(height, minimum.Height));
   }
+
+  /// <summary>
+  /// The size a bounds write actually gives the control: <see cref="ApplySizeConstraints"/> here.
+  /// A control whose size is partly its own (a track bar's auto-sized thickness) overrides it, the
+  /// counterpart of Windows Forms' <c>ApplyBoundsConstraints</c>.
+  /// </summary>
+  private protected virtual Size ConstrainSize(Size size) => this.ApplySizeConstraints(size);
 
   /// <summary>
   /// The pointer shape shown over the control — ambient like <see cref="Font"/>: unset controls
@@ -1537,11 +1583,17 @@ public abstract partial class Control {
   /// </summary>
   /// <param name="factor">The horizontal and vertical scale factors.</param>
   protected virtual void ScaleControl(SizeF factor) {
-    this.Bounds = ScaleRectangle(this.Bounds, factor);
-    this.Margin = ScalePadding(this.Margin, factor);
-    this.Padding = ScalePadding(this.Padding, factor);
+    // The bounds are scaled from their old value but written after the limits, so neither the old
+    // floor nor the old cap clips the scaled size.
+    var bounds = ScaleRectangle(this.Bounds, factor);
+    if (this.MinimumSize is { IsEmpty: false } minimum)
+      this.MinimumSize = new(ScaleLength(minimum.Width, factor.Width), ScaleLength(minimum.Height, factor.Height));
     if (this.MaximumSize is { IsEmpty: false } maximum)
       this.MaximumSize = new(ScaleLength(maximum.Width, factor.Width), ScaleLength(maximum.Height, factor.Height));
+
+    this.Bounds = bounds;
+    this.Margin = ScalePadding(this.Margin, factor);
+    this.Padding = ScalePadding(this.Padding, factor);
   }
 
   /// <summary>Scales a length, rounding half away from zero.</summary>

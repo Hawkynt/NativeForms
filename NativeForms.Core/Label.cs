@@ -313,7 +313,7 @@ public class Label : OwnerDrawnControl {
   /// </remarks>
   public override Size GetPreferredSize(Size proposedSize)
       => this.Backend is { } backend
-          ? this.ClampToMaximumSize(this.Measure(backend, this.IsWidthBound ? proposedSize.Width : 0))
+          ? this.ApplySizeConstraints(this.Measure(backend, this.IsWidthBound ? proposedSize.Width : 0))
           : this.Size;
 
   /// <summary>
@@ -798,7 +798,7 @@ public class Label : OwnerDrawnControl {
     if (!this.AutoSize || this.Backend is not { } backend)
       return;
 
-    this.Size = this.ClampToMaximumSize(this.Measure(backend, this.IsWidthBound ? this.Width : 0));
+    this.Size = this.ApplySizeConstraints(this.Measure(backend, this.IsWidthBound ? this.Width : 0));
   }
 
   /// <inheritdoc/>
