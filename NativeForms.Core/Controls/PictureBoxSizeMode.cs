@@ -24,4 +24,9 @@ public enum PictureBoxSizeMode {
   /// <summary>The image is scaled so its height fills the client area, keeping its aspect ratio, and is
   /// centered horizontally — the width then over- or under-fills and is clipped to the client area.</summary>
   FitToHeight,
+
+  /// <summary>The box sizes itself to the image — plus the border, when there is one — and shows it at
+  /// native size, the way <c>System.Windows.Forms.PictureBoxSizeMode.AutoSize</c> does. The size follows
+  /// every new image and every border change.</summary>
+  AutoSize,
 }

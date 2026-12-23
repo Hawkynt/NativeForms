@@ -1042,6 +1042,13 @@ strategy (may differ per platform; note exceptions inline).
 
 ### 7.7 Media & misc
 - [x] `PictureBox` (owner) — `Image`, `SizeMode` (Normal/Stretch/Center/Zoom letterbox), `BorderStyle`
+  - [x] Loading and placeholders (#464) — `ImageLocation` (path, `file:` URI or http(s) URL, decoded by
+        `ImageDecoder`), loaded on the first paint or by `Load()`/`Load(url)` (synchronous, throws) and
+        `LoadAsync()`/`LoadAsync(url)`/`CancelAsync()` (background, `LoadProgressChanged` and
+        `LoadCompleted` on the UI thread); `WaitOnLoad`; `InitialImage` while loading and `ErrorImage`
+        after a failure, centered at their own size; `PictureBoxSizeMode.AutoSize` sizes the box to the
+        image plus its border; `SizeModeChanged`. State on one lazy part, events on the sparse list
+        (`PictureBoxLoadingTests`, `PaintAllocationTests`, `DesignPictureBoxMembersTests`)
 - [x] `ImageList` (icon storage shared by list/tree/combo/tab/toolbar) — pre-realization ARGB
       storage, lazy per-backend materialization with per-index caching (`ImageList.GetImage`),
       fixed `ImageSize`, dispose drops native bitmaps but keeps pixels, badge overlays

@@ -8,35 +8,51 @@ namespace Hawkynt.NativeForms;
 /// <summary>
 /// An owner-drawn image surface. Shows one <see cref="IImage"/> — or an <see cref="AnimatedImage"/>,
 /// whose current frame is picked from elapsed time and repainted by the shared animation clock — under
-/// a <see cref="SizeMode"/> policy (top-left at native size, stretched, centered, aspect-fit zoomed, or
-/// fit-to-width / fit-to-height), clipped to the client area, with an optional themed single-line border.
+/// a <see cref="SizeMode"/> policy (top-left at native size, stretched, centered, aspect-fit zoomed,
+/// fit-to-width / fit-to-height, or the box sized to the image), clipped to the client area, with an
+/// optional themed single-line border. The image can also be loaded from a path or URL
+/// (<see cref="ImageLocation"/>), with an initial image while it loads and an error image on failure.
 /// </summary>
 [DesignerCategory("Common controls")]
-public class PictureBox : OwnerDrawnControl {
+public partial class PictureBox : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Graphic;
+
+  private IImage? _image;
 
   /// <summary>
   /// The image to display, or <see langword="null"/>. It may be an <see cref="AnimatedImage"/> (which
   /// is an <see cref="IImage"/>): when animated the box subscribes to the shared animation clock and
   /// repaints as the frame advances, and a disabled box freezes on and greys the current frame.
   /// </summary>
+  /// <remarks>Setting it directly abandons a load from <see cref="ImageLocation"/> still in flight
+  /// (without raising <see cref="LoadCompleted"/>) and replaces any initial or error image.</remarks>
   public IImage? Image {
-    get => field;
+    get => _image;
     set {
-      if (field == value)
-        return;
+      this.AbandonLoad();
+      if (_load is { } load) {
+        load.FromLocation = false;
+        load.Placeholder = null;
+      }
 
-      field = value;
-      this.UpdateImageAnimation();
-      this.Invalidate();
+      this.InstallImage(value);
     }
   }
 
-  /// <inheritdoc/>
-  private protected override IImage? AnimatedImageSlot => this.Image;
+  /// <summary>Shows <paramref name="image"/>, sizing the box to it under <see cref="PictureBoxSizeMode.AutoSize"/>.</summary>
+  private void InstallImage(IImage? image) {
+    _image = image;
+    this.ApplyAutoSize();
+    this.UpdateImageAnimation();
+    this.Invalidate();
+  }
 
-  /// <summary>How the image is fitted into the client area.</summary>
+  /// <inheritdoc/>
+  private protected override IImage? AnimatedImageSlot => this.Image ?? _load?.Placeholder;
+
+  /// <summary>How the image is fitted into the client area; <see cref="PictureBoxSizeMode.AutoSize"/>
+  /// instead sizes the box to the image (plus the border). A change raises <see cref="SizeModeChanged"/>.</summary>
   public PictureBoxSizeMode SizeMode {
     get => field;
     set {
@@ -44,7 +60,9 @@ public class PictureBox : OwnerDrawnControl {
         return;
 
       field = value;
+      this.ApplyAutoSize();
       this.Invalidate();
+      this.OnSizeModeChanged(EventArgs.Empty);
     }
   } = PictureBoxSizeMode.Normal;
 
@@ -66,6 +84,7 @@ public class PictureBox : OwnerDrawnControl {
         return;
 
       field = value;
+      this.ApplyAutoSize();
       this.Invalidate();
     }
   } = BorderStyle.None;
@@ -107,11 +126,29 @@ public class PictureBox : OwnerDrawnControl {
     else
       g.FillRectangle(theme.ControlBackground, client);
 
+    // A location set but not loaded yet starts loading on the first paint, as in Windows Forms; the
+    // start is a delegate the ImageLocation setter stored, so the paint path holds no static
+    // reference to the loader and its HTTP stack, and trimming can drop both when nothing names a location.
+    if (_load?.PendingStart is { } start) {
+      _load.PendingStart = null;
+      start(this);
+    }
+
     // CurrentFrameOf resolves an animated image to its current frame (frozen and greyed while
-    // disabled) and returns a still image unchanged, so one path serves both.
-    if (this.Image is { Width: > 0, Height: > 0 } image && this.CurrentFrameOf(image) is { } frame) {
+    // disabled) and returns a still image unchanged, so one path serves both. Without an image the
+    // initial (while loading) or error image shows, centered at its own size like Windows Forms.
+    var mode = this.SizeMode;
+    var shown = _image;
+    if (shown is null && _load?.Placeholder is { } placeholder) {
+      shown = placeholder;
+      mode = PictureBoxSizeMode.CenterImage;
+    }
+
+    if (shown is { Width: > 0, Height: > 0 } image && this.CurrentFrameOf(image) is { } frame) {
       g.PushClip(client);
-      var placed = GetImageRectangle(client.Size, new Size(image.Width, image.Height), this.SizeMode);
+      var placed = mode == PictureBoxSizeMode.AutoSize
+          ? new Rectangle(this.BorderWidth, this.BorderWidth, image.Width, image.Height)
+          : GetImageRectangle(client.Size, new Size(image.Width, image.Height), mode);
       if (this.ShowsIcon)
         IconPlacement.Draw(g, frame, placed);
       else
