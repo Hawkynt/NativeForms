@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// owning <see cref="WindowPeer"/> parents the peer through <see cref="CreateChildHandle"/>, at which
 /// point the buffered state captured by <see cref="Win32ControlPeer"/> is flushed onto it.
 /// </summary>
-internal abstract class Win32ChildPeer : Win32ControlPeer {
+internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPeer {
   /// <summary>The subclass identity — one per peer class is enough, the HWND disambiguates.</summary>
   private const nuint _PointerSubclassId = 1;
 
@@ -19,6 +19,9 @@ internal abstract class Win32ChildPeer : Win32ControlPeer {
 
   /// <summary>The HMENU control id this peer was created with, for <see cref="RecreateHandle"/>.</summary>
   private int _controlId;
+
+  /// <summary>Whether the window is created with <c>WS_EX_LAYOUTRTL</c>; see <see cref="SetRightToLeftLayout"/>.</summary>
+  private bool _layoutRtl;
 
   /// <summary>
   /// The subclassed windows and the peers behind them, keyed by HWND.
@@ -56,7 +59,7 @@ internal abstract class Win32ChildPeer : Win32ControlPeer {
     // painted over, so what is seen on top is what the clicks reach (#138).
     var style = NativeMethods.WS_CHILD | NativeMethods.WS_VISIBLE | NativeMethods.WS_CLIPSIBLINGS | ExtraStyle;
     Handle = NativeMethods.CreateWindowExW(
-        0,
+        _layoutRtl ? NativeMethods.WS_EX_LAYOUTRTL : 0,
         WindowClass,
         string.Empty,
         style,
@@ -71,6 +74,28 @@ internal abstract class Win32ChildPeer : Win32ControlPeer {
 
     this.InstallPointerSubclass();
     FlushState();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <c>WS_EX_LAYOUTRTL</c> mirrors the common control itself — a progress bar fills from the right, a
+  /// trackbar's minimum moves to the right end — and is applied to a live window by rewriting its
+  /// extended style and repainting it; a window created later (or rebuilt) gets it at creation.
+  /// </remarks>
+  public void SetRightToLeftLayout(bool mirrored) {
+    if (_layoutRtl == mirrored)
+      return;
+
+    _layoutRtl = mirrored;
+    if (Handle == 0)
+      return;
+
+    var exStyle = (uint)NativeMethods.GetWindowLongPtrW(Handle, NativeMethods.GWL_EXSTYLE);
+    exStyle = mirrored ? exStyle | NativeMethods.WS_EX_LAYOUTRTL : exStyle & ~NativeMethods.WS_EX_LAYOUTRTL;
+    NativeMethods.SetWindowLongPtrW(Handle, NativeMethods.GWL_EXSTYLE, (nint)exStyle);
+    unsafe {
+      NativeMethods.InvalidateRect(Handle, null, true);
+    }
   }
 
   /// <summary>

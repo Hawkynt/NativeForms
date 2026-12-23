@@ -250,6 +250,16 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_widget_set_sensitive(nint widget, int sensitive);
 
+  /// <summary><c>GTK_TEXT_DIR_NONE</c>: the widget follows the default direction.</summary>
+  internal const int GTK_TEXT_DIR_NONE = 0;
+
+  /// <summary><c>GTK_TEXT_DIR_RTL</c>: the widget lays itself out right to left.</summary>
+  internal const int GTK_TEXT_DIR_RTL = 2;
+
+  /// <summary>Sets the reading direction a widget lays itself out in (<c>GtkTextDirection</c>).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_widget_set_direction(nint widget, int direction);
+
   /// <summary>Requests a minimum/fixed size for a widget; -1 means "natural size".</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_widget_set_size_request(nint widget, int width, int height);

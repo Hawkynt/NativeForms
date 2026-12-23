@@ -183,6 +183,7 @@ Properties:
 | `Owner` | `Form?` | `null` | The form this one stays above; can change while shown. Throws `ArgumentException` on self-ownership or a cycle |
 | `WindowPeer` | `IWindowPeer?` | `null` | The native window peer once the form is shown (read-only) |
 | `Opacity` | `double` | `1.0` | Overall opacity, clamped to 0…1; compositor-dependent on Linux |
+| `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the client area runs from the right: children (and the containers inside, which follow) are placed mirrored, so a control docked or anchored left sits at the right; logical `Bounds` stay as set. Without it only the text direction changes. See [right-to-left layout](control.md#right-to-left) |
 | `StartPosition` | `FormStartPosition` | `Manual` | Placement policy applied once, at show time, by rewriting `Bounds` in the core |
 | `TopMost` | `bool` | `false` | Keeps the window above all normal windows |
 | `WindowState` | `FormWindowState` | `Normal` | Normal/minimized/maximized, synced two-way with the native window |
@@ -202,6 +203,7 @@ Events:
 | `MinimumSizeChanged` / `MaximumSizeChanged` / `MaximizedBoundsChanged` | Raised when that property changes |
 | `Shown` | Raised once, after `Load` and the first paint |
 | `FormClosing` | Raised before the form closes, with `CloseReason`; settable `Cancel` vetoes |
+| `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed |
 | `Load` | Raised after realization, before first show — on *every* show, since the form unrealizes between them |
 | `Resize` / `SizeChanged` | Inherited from `Control`; on a form also raised on minimize/maximize/restore |
 | `Move` / `LocationChanged` | Inherited from `Control`; on a form also raised while the user drags the window |
@@ -231,6 +233,9 @@ Methods:
 - **`AutoScaleMode` defaults to `None`**, as on a WinForms form created in code. A WinForms designer
   writes `Font` with its own `AutoScaleDimensions`, and that works the same here. There is no
   rescale on a move to a monitor of another DPI yet.
+- **`RightToLeftLayout` mirrors the client area, not the title bar.** The toolkit places the children
+  mirrored itself on every backend; the caption keeps the arrangement the window manager gives it
+  (WinForms' `WS_EX_LAYOUTRTL` mirrors both on Windows).
 - **MDI is a non-goal** (see Notes).
 
 ## Notes

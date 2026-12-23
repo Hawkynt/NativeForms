@@ -17,9 +17,27 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// the buffer and drop it into that container's <c>GtkFixed</c>. The window peer creates its own
 /// widget eagerly and overrides the pieces that differ (title, sizing).
 /// </remarks>
-internal abstract class GtkControlPeer : IControlPeer {
+internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   /// <summary>The native widget handle, or 0 before the widget is created.</summary>
   protected nint _widget;
+
+  /// <summary>Whether the widget lays itself out right to left; see <see cref="SetRightToLeftLayout"/>.</summary>
+  private bool _layoutRtl;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <c>gtk_widget_set_direction</c> mirrors the widget itself — a progress bar fills from the right, a
+  /// scale's minimum moves to the right end. Switching it off returns the widget to the default
+  /// direction. Buffered until the widget exists.
+  /// </remarks>
+  public void SetRightToLeftLayout(bool mirrored) {
+    _layoutRtl = mirrored;
+    if (_widget != 0)
+      this.ApplyDirection();
+  }
+
+  private void ApplyDirection()
+      => NativeMethods.gtk_widget_set_direction(_widget, _layoutRtl ? NativeMethods.GTK_TEXT_DIR_RTL : NativeMethods.GTK_TEXT_DIR_NONE);
 
   /// <summary>The native widget handle for backend-side consumers (dialog transient parents).</summary>
   internal nint WidgetHandle => _widget;
@@ -594,6 +612,9 @@ internal abstract class GtkControlPeer : IControlPeer {
     NativeMethods.gtk_fixed_put(parentFixed, _widget, _bounds.X, _bounds.Y);
     NativeMethods.gtk_widget_set_size_request(_widget, _bounds.Width, _bounds.Height);
     NativeMethods.gtk_widget_set_sensitive(_widget, Bool(_enabled));
+    if (_layoutRtl)
+      this.ApplyDirection();
+
     this.ApplyFont();
     if (!_foreColor.IsEmpty || !_backColor.IsEmpty)
       this.ApplyColors();

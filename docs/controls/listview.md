@@ -76,6 +76,7 @@ Inherits the common members of [`Control`](control.md).
 | `LargeImageList` | `ImageList?` | `null` | The icon store for `LargeIcon` and `Tile` (via `ListViewItem.ImageIndex`); its image size drives those views' cell size. |
 | `MultiSelect` | `bool` | `true` | Whether Ctrl/Shift gestures can select more than one item. Turning it off collapses the selection to its first index. |
 | `OwnerDraw` | `bool` | `false` | Whether `DrawItem`, `DrawSubItem` and `DrawColumnHeader` paint the items and headers; see Notes. |
+| `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, columns, icons, the label editor and the scroll bar run from the right. See [right-to-left layout](control.md#right-to-left). |
 | `Scrollable` | `bool` | `true` | Whether the list scrolls; off, no scroll bar shows and the wheel does nothing. |
 | `SelectedIndex` | `int` | `-1` | The first selected index, `-1` for none. Setting it replaces the whole selection and scrolls the item into view; out-of-range values coerce to `-1`. |
 | `SelectedIndices` | `IReadOnlyList<int>` (get) | empty | The selected indices, always sorted ascending. |
@@ -116,6 +117,7 @@ Inherits the common members of [`Control`](control.md).
 | `ItemMouseHover` | Raised once when the pointer rests on an item. |
 | `ItemSelectionChanged` | Raised for every item whose selection changed, with `Item`, `ItemIndex` and `IsSelected`. |
 | `RetrieveVirtualItem` | Raised in `VirtualMode` for each row painted or queried; the handler sets `Item`. |
+| `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `SearchForVirtualItem` | Raised in `VirtualMode` by `FindItemWithText`; the handler sets `Index` to the match. |
 | `SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes — a Shift range over ten rows is one event. |
 | `VirtualItemsSelectionRangeChanged` | Raised in `VirtualMode` when a range of rows was selected or cleared at once (Shift range, Ctrl+A, clearing). |

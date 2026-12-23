@@ -165,6 +165,9 @@ internal static partial class NativeMethods {
   /// <summary>The window sits above all non-topmost windows (managed via <c>SetWindowPos</c>).</summary>
   internal const uint WS_EX_TOPMOST = 0x00000008;
 
+  /// <summary>Mirrors the window's layout: its client coordinates run from the right (right-to-left layout).</summary>
+  internal const uint WS_EX_LAYOUTRTL = 0x00400000;
+
   /// <summary>A layered window whose opacity <see cref="SetLayeredWindowAttributes"/> controls.</summary>
   internal const uint WS_EX_LAYERED = 0x00080000;
 

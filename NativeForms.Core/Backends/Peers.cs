@@ -907,6 +907,18 @@ public interface ILinkLabelPeer : IControlPeer {
 
 
 /// <summary>
+/// The optional capability of a native widget to mirror its own layout — the platform's right-to-left
+/// layout (<c>WS_EX_LAYOUTRTL</c> on Win32, <c>gtk_widget_set_direction</c> on GTK,
+/// <c>userInterfaceLayoutDirection</c> on Cocoa). A promoted control with <c>RightToLeftLayout</c>
+/// (a progress bar filling from the right, a slider whose minimum is on the right) sets it; drawn
+/// controls mirror through their paint surface instead and never ask a canvas for it.
+/// </summary>
+public interface IRightToLeftLayoutPeer {
+  /// <summary>Mirrors the widget's layout (<see langword="true"/>) or restores left to right.</summary>
+  void SetRightToLeftLayout(bool mirrored);
+}
+
+/// <summary>
 /// A native progress indicator (Win32 <c>msctls_progress32</c>, GTK <c>GtkProgressBar</c>). Created only
 /// when a <see cref="ProgressBar"/> is promoted to a real widget — see PRD §12.
 /// </summary>

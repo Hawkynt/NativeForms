@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// frame, hidden state and enablement, so those live here once rather than in each peer. What differs
 /// — a label's alignment, a button's action — belongs to the subclass.
 /// </remarks>
-internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget {
+internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRightToLeftLayoutPeer {
   private Rectangle _bounds;
 
   private protected CocoaControlPeer(nint handle) => this.Handle = handle;
@@ -119,6 +119,16 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget {
   public void SetVisible(bool visible) {
     if (this.Handle != 0)
       CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setHidden:"), !visible);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <c>userInterfaceLayoutDirection</c> (<c>NSUserInterfaceLayoutDirectionRightToLeft</c> = 1) mirrors
+  /// the AppKit control itself where it supports that, as a slider does.
+  /// </remarks>
+  public void SetRightToLeftLayout(bool mirrored) {
+    if (this.Handle != 0)
+      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setUserInterfaceLayoutDirection:"), (nint)(mirrored ? 1 : 0));
   }
 
   public virtual void SetEnabled(bool enabled) {

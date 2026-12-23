@@ -1538,7 +1538,14 @@ internal class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDragSourcePe
   /// <summary>The platform takes the mouse away mid-press, as another window capturing it would.</summary>
   public void RaiseCaptureLost() => this.CaptureLost?.Invoke(this, EventArgs.Empty);
 
-  public void Invalidate(Rectangle bounds) => ++this.InvalidateCount;
+  /// <summary>Every region passed to <see cref="Invalidate(Rectangle)"/>, in order.</summary>
+  public List<Rectangle> InvalidatedRegions { get; } = [];
+
+  public void Invalidate(Rectangle bounds) {
+    ++this.InvalidateCount;
+    this.InvalidatedRegions.Add(bounds);
+  }
+
   public void InvalidateAll() => ++this.InvalidateCount;
   public void SetFocusable(bool focusable) => this.Focusable = focusable;
 
@@ -2143,8 +2150,13 @@ internal sealed class HeadlessLinkLabelPeer : HeadlessPeer, ILinkLabelPeer {
 
 
 /// <summary>A stand-in for a real platform progress indicator, so the promoted path is testable.</summary>
-internal sealed class HeadlessProgressBarPeer : HeadlessPeer, IProgressBarPeer {
+internal sealed class HeadlessProgressBarPeer : HeadlessPeer, IProgressBarPeer, IRightToLeftLayoutPeer {
   public double Fraction { get; private set; }
+
+  /// <summary>Whether the control asked the widget to mirror its layout.</summary>
+  public bool RightToLeftLayout { get; private set; }
+
+  public void SetRightToLeftLayout(bool mirrored) => this.RightToLeftLayout = mirrored;
 
   public bool Marquee { get; private set; }
 
@@ -2159,8 +2171,13 @@ internal sealed class HeadlessProgressBarPeer : HeadlessPeer, IProgressBarPeer {
 
 
 /// <summary>A stand-in for a real platform slider, so the promoted path is testable headlessly.</summary>
-internal sealed class HeadlessTrackBarPeer : HeadlessPeer, ITrackBarPeer {
+internal sealed class HeadlessTrackBarPeer : HeadlessPeer, ITrackBarPeer, IRightToLeftLayoutPeer {
   private int _value;
+
+  /// <summary>Whether the control asked the widget to mirror its layout.</summary>
+  public bool RightToLeftLayout { get; private set; }
+
+  public void SetRightToLeftLayout(bool mirrored) => this.RightToLeftLayout = mirrored;
 
   public event EventHandler? ValueChanged;
 

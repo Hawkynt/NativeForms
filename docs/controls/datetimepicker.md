@@ -36,6 +36,7 @@ form.Controls.Add(picker);
 | `Format` | `DateTimePickerFormat` | `Long` | How the closed field renders `Value` — always in the invariant culture: `Long` = `dddd, dd MMMM yyyy`, `Short` = `MM/dd/yyyy`, `Time` = `HH:mm:ss`, `Custom` = `CustomFormat`. |
 | `MaxDate` | `DateTime` | `9998-12-31` | The latest pickable date; assignments and steps clamp to it. Throws `ArgumentOutOfRangeException` when set earlier than `MinDate`. |
 | `MinDate` | `DateTime` | `1753-01-01` | The earliest pickable date; assignments and steps clamp to it. Throws `ArgumentOutOfRangeException` when set later than `MaxDate`. |
+| `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the field, its drop-down button and the drop-down calendar are mirrored, and `DropDownAlign` names the side as seen from the right. See [right-to-left layout](control.md#right-to-left). |
 | `ShowCheckBox` | `bool` | `false` | Whether the field carries a check box in front of the text. |
 | `ShowUpDown` | `bool` | `false` | Whether a spinner replaces the drop arrow: its buttons and Up/Down step the day, and the calendar never opens. Turning it on closes an open calendar. |
 | `Value` | `DateTime` | `DateTime.Now` | The picked date and time, clamped into [`MinDate`, `MaxDate`] on assignment. |
@@ -54,6 +55,7 @@ form.Controls.Add(picker);
 | `CloseUp` | Raised when the calendar popup closes — commit, cancel and light-dismiss alike. |
 | `DropDown` | Raised when the calendar popup opens. |
 | `FormatChanged` | Raised when `Format` changes. |
+| `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `ValueChanged` | Raised when `Value` changes, by user gesture or assignment (after clamping). |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).

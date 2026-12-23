@@ -60,7 +60,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | `MaximumSize` | `Size` | `Empty` | The largest size the control sizes itself to; a zero component leaves that axis unbounded, a negative one throws `ArgumentOutOfRangeException`. Caps auto-size results — an auto-sized `Label` word-wraps at its width. On a `Form` it is also the user's resize limit. Kept in the lazily allocated appearance slots, so it costs an unset control nothing |
 | `Margin` | `Padding` | all zero | Spacing layout containers (`FlowLayoutPanel`, `TableLayoutPanel`) keep around this control; plain containers position by `Bounds` alone and ignore it |
 | `Padding` | `Padding` | all zero | Interior spacing between the control's edges and its content; honored through `DisplayRectangle`. Not ambient — each control owns its padding |
-| `RightToLeft` | `RightToLeft` | `Inherit` | Text direction, resolved up the parent chain (default `No`). Owner-drawn controls mirror their glyph/text painting; containers do not mirror child layout yet ([../PRD.md](../PRD.md) §8) |
+| `RightToLeft` | `RightToLeft` | `Inherit` | Text direction, resolved up the parent chain (default `No`). Text reads right to left and owner-drawn controls put their glyphs on the right; the layout itself mirrors only under `RightToLeftLayout` (see [Right to left](#right-to-left)) |
 
 `SuspendLayout()`/`ResumeLayout()`/`ResumeLayout(bool)` coalesce bulk changes into one pass (calls nest); `PerformLayout()` runs the container's layout pass immediately. `GetPreferredSize(Size proposed)` answers the size the control would like at a proposed size (a zero component proposes no limit); the base returns the current `Size`. A control whose height follows its width — an auto-sized, wrapping `Label` — is measured at the width a Top/Bottom dock or a Left+Right anchor gives it within the same layout pass, so the docked siblings below it start under its last line.
 
@@ -141,6 +141,26 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 | `BackgroundImage` | An `IImage` painted over `BackColor` behind the content and children; `null` (default) for none. Not ambient. Owner-drawn surfaces paint it (panels, group boxes, tab pages, user controls, labels, buttons on their face, check boxes, radio buttons, picture boxes under the image, split containers, list views, tool/menu/status strips); a control that would otherwise be a platform widget is drawn by the toolkit while it has one. A `Form` hands it to its window, which paints it behind every child on Win32, GTK and Cocoa. An `AnimatedImage` shows the frame current when it paints |
 | `BackgroundImageLayout` | `ImageLayout.None` (top-left at its own size, top-right right to left), `Tile` (default; repeats from the top-left corner), `Center` (centred; a larger image starts at the corner), `Stretch` (fills the client area), `Zoom` (largest aspect-preserving fit, centred). A `ListView` defaults to `None`, its WinForms untiled picture |
 | `OwnerDrawnControl.PaintBackground(PaintEventArgs, Rectangle)` | What an owner-drawn `OnPaint` calls first: fills `BackColor` and paints the background image, clipped, without allocating (a tiled image is one draw per visible tile) |
+
+### Right to left
+
+Two switches, as in Windows Forms. `RightToLeft` (ambient, `Inherit` by default) turns the text
+around: reading order, alignment, which side a check box or radio glyph sits on. `RightToLeftLayout`
+mirrors the coordinate system and lives on the controls WinForms offers it on — `Form`, `TabControl`,
+`TreeView`, `ListView`, `ProgressBar`, `TrackBar`, `DateTimePicker`, `MonthCalendar` (and
+`ToolStripProgressBarItem` in a strip). It takes effect only where `RightToLeft` resolves to `Yes`:
+
+- **A form** places its children mirrored across its client width: a control at `Left = 10` sits
+  10 px from the right edge, `Dock = Left` fills the right edge, a left anchor holds the right edge.
+  Containers inside inherit the layout and mirror their own children while they are right to left;
+  one set to `RightToLeft.No` is placed mirrored but keeps its children left to right. The logical
+  `Bounds` never change, so code reads the same coordinates either way.
+- **A tree, list, tab strip, gauge or date control** mirrors its own surface: it paints through a
+  mirroring `IGraphics` (text stays readable — its box is reflected and its alignment swaps, images
+  keep their orientation, one shared wrapper so a repaint allocates nothing), its mouse coordinates
+  and invalidated regions run from the right, and its hosted children (tab pages, the label editor)
+  follow. A promoted native widget is mirrored by the platform: `WS_EX_LAYOUTRTL` on Win32,
+  `gtk_widget_set_direction` on GTK, `userInterfaceLayoutDirection` on Cocoa.
 
 ### Painting
 

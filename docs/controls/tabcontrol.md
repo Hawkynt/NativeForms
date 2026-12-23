@@ -44,6 +44,7 @@ tabs.ImageList = icons;
 | `ItemPadding` | `Point` | `(10, 3)` | Space around each caption: `X` before and after, `Y` above and below — WinForms' `TabControl.Padding`. |
 | `ItemSize` | `Size` | `Empty` | Logical (96-DPI) tab size, DPI-scaled. A height sets the row height (a side strip's width); a width sets every tab's length while `SizeMode` is `Fixed`. |
 | `Multiline` | `bool` | `false` | Wraps tabs that do not fit into further rows (columns on a side strip) instead of scrolling; the selected row moves next to the page. |
+| `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the tabs run from the right and a `Left`/`Right` strip moves to the other side, the pages with it. See [right-to-left layout](control.md#right-to-left). |
 | `RowCount` | `int` (get) | `1` | The rows of tabs the strip shows. |
 | `SelectedIndex` | `int` | `-1` | Index of the visible page, `-1` while there are no pages. Out-of-range values coerce to `-1`. |
 | `SelectedTab` | `TabPage?` | `null` | The visible page; setting selects by `IndexOf`. |
@@ -57,6 +58,7 @@ tabs.ImageList = icons;
 | Event | Description |
 |---|---|
 | `Deselecting` | Raised first when the selection is about to change, for the page being left (`TabControlCancelEventArgs`: `TabPage`, `TabPageIndex`, `Action`); `Cancel` keeps it selected and stops every later event. |
+| `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `Selecting` | Raised next for the page about to be selected; `Cancel` stops the switch. |
 | `Deselected` | Raised after the switch for the page that was left (`TabControlEventArgs`). |
 | `Selected` | Raised after `Deselected` for the page now selected, before `SelectedIndexChanged`. |
@@ -125,7 +127,8 @@ the tab control's content area. Constructors: `TabPage()` and `TabPage(string te
   the toolkit keeps `Padding` as the control's padding and names the caption spacing `ItemPadding`
   (the importer renames it). Its default is (10, 3) rather than WinForms' (6, 3).
 - **`DrawItemEventArgs.Graphics` is the toolkit's `IGraphics`**, not GDI+.
-- **`RightToLeftLayout`** is not there yet; it arrives with the mirrored layout of #456.
+- **`RightToLeftLayout` mirrors the drawn strip and the pages together**; `GetTabRect` answers in
+  the control's own (mirrored) coordinates, as WinForms does on a mirrored window.
 - Single-line strips that overflow scroll behind arrow buttons, as before.
 - **`Controls.Add` routes into `TabPages`**: adding a `TabPage` through either collection keeps both
   in sync, and adding a non-`TabPage` child throws `InvalidOperationException` — put content on a
