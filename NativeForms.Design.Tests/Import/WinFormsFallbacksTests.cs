@@ -17,13 +17,13 @@ internal sealed class WinFormsFallbacksTests {
     partial class MainForm {
       private System.Windows.Forms.DataVisualization.Charting.Chart chart1;
       private Button button1;
-      private LinkLabel link1;
+      private ImageList images1;
       private System.Windows.Forms.ThreadExceptionDialog errorDialog1;
 
       private void InitializeComponent() {
         this.chart1 = new System.Windows.Forms.DataVisualization.Charting.Chart();
         this.button1 = new Button();
-        this.link1 = new LinkLabel();
+        this.images1 = new ImageList(16);
         this.errorDialog1 = new System.Windows.Forms.ThreadExceptionDialog();
         ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();
         this.SuspendLayout();
@@ -34,10 +34,10 @@ internal sealed class WinFormsFallbacksTests {
         this.chart1.Palette = System.Windows.Forms.DataVisualization.Charting.ChartColorPalette.Pastel;
         this.chart1.Controls.Add(this.button1);
         this.button1.Text = "OK";
-        this.link1.UseMnemonic = false;
+        this.images1.Images.SetKeyName(0, "open");
         this.errorDialog1.Text = "Ready";
         this.Controls.Add(this.chart1);
-        this.Controls.Add(this.link1);
+        this.images1.Tag = "icons";
         this.chart1.Tag = this.errorDialog1;
         this.IsMdiContainer = true;
         this.Text = "Main";
@@ -102,20 +102,20 @@ internal sealed class WinFormsFallbacksTests {
   public void Given_UnsupportedSettings_Then_TheyMoveToOnUnsupportedWinFormsMembers_UnderTheOriginalSymbol_WithFileAndLine() {
     var result = Run();
     var mdi = result.Report.Items.Single(i => i.Item == "this.IsMdiContainer");
-    var mnemonic = result.Report.Items.Single(i => i.Item == "link1.UseMnemonic");
+    var keyName = result.Report.Items.Single(i => i.Item == "images1.Images.SetKeyName");
     var palette = result.Report.Items.Single(i => i.Item == "chart1.Palette");
 
     Assert.Multiple(() => {
-      Assert.That(result.Designer, Does.Not.Contain("IsMdiContainer").And.Not.Contain("UseMnemonic").And.Not.Contain("Palette").And.Not.Contain("BeginInit"));
+      Assert.That(result.Designer, Does.Not.Contain("IsMdiContainer").And.Not.Contain("SetKeyName").And.Not.Contain("Palette").And.Not.Contain("BeginInit"));
       Assert.That(result.Designer, Does.Contain("this.OnUnsupportedWinFormsMembers();\n  }"));
       Assert.That(result.Designer, Does.Contain("partial void OnUnsupportedWinFormsMembers();"));
       Assert.That(result.CodeBehind, Does.Contain("partial void OnUnsupportedWinFormsMembers() {\n#if WINFORMS_ORIGINAL\n    ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();"));
-      Assert.That(result.CodeBehind, Does.Contain("    this.link1.UseMnemonic = false;\n    this.IsMdiContainer = true;\n    ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();\n#endif\n  }"));
+      Assert.That(result.CodeBehind, Does.Contain("    this.images1.Images.SetKeyName(0, \"open\");\n    this.IsMdiContainer = true;\n    ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();\n#endif\n  }"));
       Assert.That((mdi.File, mdi.Line, mdi.Outcome), Is.EqualTo(("MainForm.Designer.cs", 31, MigrationOutcome.Fallback)));
       Assert.That(mdi.Original, Is.EqualTo("this.IsMdiContainer = true;"));
       Assert.That(mdi.MovedTo, Does.StartWith("MainForm.cs:"));
       Assert.That(result.CodeBehind.Split('\n')[int.Parse(mdi.MovedTo!.Split(':')[1]) - 1].Trim(), Is.EqualTo("this.IsMdiContainer = true;"));
-      Assert.That(mnemonic.Outcome, Is.EqualTo(MigrationOutcome.Fallback));
+      Assert.That(keyName.Outcome, Is.EqualTo(MigrationOutcome.Fallback));
       Assert.That(palette.Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
       Assert.That(result.Report.Items.Where(i => i.Item.EndsWith("(as ISupportInitialize)", StringComparison.Ordinal)).Select(i => i.Item), Is.EqualTo(new[] { "chart1.BeginInit (as ISupportInitialize)", "chart1.EndInit (as ISupportInitialize)" }));
     });

@@ -79,6 +79,11 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return null;
 
     if (type.StartsWith(Forms + ".", StringComparison.Ordinal)) {
+      // A nested type (LinkLabel.Link) keeps its path under the mapped outer type.
+      var relative = type[(Forms.Length + 1)..];
+      if (relative.IndexOf('.') is var dot and > 0 && Mapping.FindType(Forms + "." + relative[..dot]) is { Target: [var first, ..] } outer && char.IsLetter(first))
+        return Toolkit + "." + outer.Target + relative[dot..];
+
       var name = Simple(type);
       if (ColumnKind(name) is not null)
         return Toolkit + ".DataGridViewColumn";
@@ -86,7 +91,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return "System.Action";
       if (name == "UserControl")
         return Toolkit + ".UserControl";
-      if (name is "LinkLabelLinkClickedEventArgs" or "DataGridViewAutoSizeModeEventArgs" or "PropertyTabChangedEventArgs")
+      if (name is "DataGridViewAutoSizeModeEventArgs" or "PropertyTabChangedEventArgs")
         return "System.EventArgs";
       if (name is "WebBrowserNavigatedEventArgs" or "WebBrowserDocumentCompletedEventArgs")
         return Toolkit + ".WebViewNavigatedEventArgs";
