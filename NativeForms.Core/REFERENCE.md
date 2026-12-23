@@ -1460,11 +1460,21 @@ Inherits `OwnerDrawnControl`.
 | `PlaceholderText` | `string PlaceholderText { get; set; }` | The greyed hint shown while nothing is selected (closed style) or the editor is empty. |
 | `SelectedIndex` | `int SelectedIndex { get; set; }` | The selected item's index, or -1 for none. Setting it repaints and raises `SelectedIndexChanged` when the value actually changes. |
 | `SelectedItem` | `object SelectedItem { get; set; }` | The selected item, or `null` for none. |
+| `SelectedText` | `string SelectedText { get; set; }` | The selected run of the editable field's text, empty in the `DropDownList` style; assigning replaces the selection. |
 | `SelectedValue` | `object SelectedValue { get; set; }` | The selected item's binding value — `ValueSelector` applied to `SelectedItem`, or the item itself without a selector. Assigning selects the first item whose value `Equals` the given one (none clears the selection), closing the classic `ValueMember`/`SelectedValue` loop without reflection. |
+| `SelectionLength` | `int SelectionLength { get; set; }` | The number of selected characters of the editable field; 0 in the `DropDownList` style. |
+| `SelectionStart` | `int SelectionStart { get; set; }` | The index of the first selected character of the editable field; 0 in the `DropDownList` style, which has no field to select in. |
 | `Sorted` | `bool Sorted { get; set; }` | Whether the items are kept in culture order by their display text: turning it on sorts them, and while it is on every added or replaced item moves to its place. The selection follows its item. |
 | `Text` | `override string Text { get; set; }` | The visible text. In the editable style this mirrors the hosted editor; in the closed style it is the selected item's display text, and assigning selects the item with that text. |
 | `ValueSelector` | `Func<object, object> ValueSelector { get; set; }` | Optional selector producing the binding value of an item, the reflection-free stand-in for `ValueMember`; `null` makes the item its own value. |
+| `BeginUpdate` | `void BeginUpdate()` | Opens a batch of `Items` changes. The combo repaints at the next frame however many items changed in between, so there is nothing to hold back; the pair is there so a batch reads the same as in WinForms. |
 | `CloseDropDown` | `void CloseDropDown()` | Closes the drop-down without changing the selection. A no-op while closed. |
+| `EndUpdate` | `void EndUpdate()` | Closes a batch opened by `BeginUpdate`. |
+| `FindStringExact` | `int FindStringExact(string s)` | The index of the first item whose display text is `s`, compared without regard to case; -1 when none is or `s` is `null`. |
+| `FindStringExact` | `int FindStringExact(string s, int startIndex)` | The index of the first item after `startIndex` whose display text is `s`, compared without regard to case, wrapping like `FindString`. |
+| `FindString` | `int FindString(string s)` | The index of the first item whose display text starts with `s`, compared without regard to case; -1 when none does or `s` is `null`. |
+| `FindString` | `int FindString(string s, int startIndex)` | The index of the first item after `startIndex` whose display text starts with `s`, compared without regard to case. The search wraps past the last item to the first and ends at `startIndex`; -1 starts at the top. |
+| `GetItemHeight` | `int GetItemHeight(int index)` | The height of the drop-down row of item `index`: what `MeasureItem` reported for it in a `OwnerDrawVariable` combo (asked first when it has not been yet), `ItemHeight` otherwise. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | An open list claims Enter (commit) and Escape (close) ahead of the form's dialog keys. |
 | `OnDrawItem` | `protected virtual void OnDrawItem(DrawItemEventArgs e)` | Raises `DrawItem`. |
 | `OnDropDownClosed` | `protected virtual void OnDropDownClosed(EventArgs e)` | Raises `DropDownClosed`. |
@@ -1483,6 +1493,8 @@ Inherits `OwnerDrawnControl`.
 | `OnSelectionChangeCommitted` | `protected virtual void OnSelectionChangeCommitted(EventArgs e)` | Raises `SelectionChangeCommitted`. |
 | `OnTextUpdate` | `protected virtual void OnTextUpdate(EventArgs e)` | Raises `TextUpdate`. |
 | `OpenDropDown` | `void OpenDropDown()` | Opens the drop-down below the field: field width, one row per item up to `MaxDropDownItems`, hover starting on the selected item. A no-op while already open or before the control is realized (only a live widget knows its screen position). |
+| `SelectAll` | `void SelectAll()` | Selects the whole text of the editable field. |
+| `Select` | `void Select(int start, int length)` | Selects `length` characters of the editable field from `start`; nothing in the `DropDownList` style. |
 | `SetDataSource` | `void SetDataSource<T>(IEnumerable<T> items, string displayMember = null, string valueMember = null)` | Replaces the items from a sequence and resolves `displayMember` and `valueMember` to accessors at compile time, so the Windows Forms shape — a data source plus member names — works without reflection. |
 | `DrawItem` | `event EventHandler<DrawItemEventArgs> DrawItem` | Raised for each drop-down row and for the closed field while the combo is owner-drawn. |
 | `DropDownClosed` | `event EventHandler DropDownClosed` | Raised when the drop-down list closes — by commit, cancel or light dismissal alike. |
@@ -7140,19 +7152,41 @@ Inherits `ToolStripControlHost`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ToolStripComboBox` | `ToolStripComboBox()` | Creates an item hosting a new, empty combo box, 121 pixels wide like its WinForms namesake. |
+| `AutoCompleteCustomSource` | `AutoCompleteStringCollection AutoCompleteCustomSource { get; }` | The suggestions of `CustomSource`. |
 | `AutoCompleteMode` | `AutoCompleteMode AutoCompleteMode { get; set; }` | How typing in the editable style completes against the items. |
+| `AutoCompleteSource` | `AutoCompleteSource AutoCompleteSource { get; set; }` | Where the editable style's completion finds its suggestions; see `AutoCompleteSource`. |
 | `ComboBox` | `ComboBox ComboBox { get; }` | The hosted combo box. |
+| `DropDownHeight` | `int DropDownHeight { get; set; }` | The open list's height in pixels; see `DropDownHeight`. |
 | `DropDownStyle` | `ComboBoxStyle DropDownStyle { get; set; }` | Whether the field is editable (`DropDown`) or closed (`DropDownList`). |
+| `DropDownWidth` | `int DropDownWidth { get; set; }` | The open list's width in pixels; never narrower than the field. |
 | `DroppedDown` | `bool DroppedDown { get; set; }` | Whether the list is open; settable. |
+| `FlatStyle` | `FlatStyle FlatStyle { get; set; }` | How the field is drawn; see `FlatStyle`. |
+| `IntegralHeight` | `bool IntegralHeight { get; set; }` | Whether the open list shows only whole rows. |
 | `Items` | `ObservableList<object> Items { get; }` | The items in the list. |
 | `MaxDropDownItems` | `int MaxDropDownItems { get; set; }` | How many rows the open list shows before it scrolls. |
+| `MaxLength` | `int MaxLength { get; set; }` | The most characters the editable style accepts; 0 means unlimited. |
 | `PlaceholderText` | `string PlaceholderText { get; set; }` | The greyed hint shown while nothing is selected or typed. |
 | `SelectedIndex` | `int SelectedIndex { get; set; }` | The selected item's index, or -1 for none. |
 | `SelectedItem` | `object SelectedItem { get; set; }` | The selected item, or `null` for none. |
+| `SelectedText` | `string SelectedText { get; set; }` | The selected text of the editable field; assigning replaces the selection. |
+| `SelectionLength` | `int SelectionLength { get; set; }` | The number of selected characters of the editable field; 0 in the closed style. |
+| `SelectionStart` | `int SelectionStart { get; set; }` | The first selected character of the editable field; 0 in the closed style. |
+| `Sorted` | `bool Sorted { get; set; }` | Whether the items are kept in alphabetical order. |
 | `Text` | `string Text { get; set; }` | The combo's visible text: what is typed in the editable style, the selected item's text in the closed one (assigning selects the item with that text). Hides the item caption on purpose, as in WinForms; the caption mirrors it, which is what the overflow menu lists. |
+| `BeginUpdate` | `void BeginUpdate()` | Opens a batch of item changes; see `BeginUpdate`. |
+| `EndUpdate` | `void EndUpdate()` | Closes a batch opened by `BeginUpdate`. |
+| `FindStringExact` | `int FindStringExact(string s)` | The index of the first item whose text is `s`, ignoring case; -1 for none. |
+| `FindStringExact` | `int FindStringExact(string s, int startIndex)` | As `FindStringExact`, starting after `startIndex` and wrapping. |
+| `FindString` | `int FindString(string s)` | The index of the first item whose text starts with `s`, ignoring case; -1 for none. |
+| `FindString` | `int FindString(string s, int startIndex)` | As `FindString`, starting after `startIndex` and wrapping. |
+| `GetItemHeight` | `int GetItemHeight(int index)` | The height of item `index`'s row in the open list. |
+| `SelectAll` | `void SelectAll()` | Selects the whole text of the editable field. |
+| `Select` | `void Select(int start, int length)` | Selects `length` characters of the editable field from `start`. |
 | `DropDownClosed` | `event EventHandler DropDownClosed` | Raised when the list closes. |
+| `DropDownStyleChanged` | `event EventHandler DropDownStyleChanged` | Raised when `DropDownStyle` changed. |
 | `DropDown` | `event EventHandler DropDown` | Raised when the list opens. |
 | `SelectedIndexChanged` | `event EventHandler SelectedIndexChanged` | Raised when the selection changes. |
+| `TextUpdate` | `event EventHandler TextUpdate` | Raised when the user edits the field's text, before `TextChanged`; never for text set in code. |
 
 #### `ToolStripControlHost`
 
@@ -7482,22 +7516,38 @@ Inherits `ToolStripControlHost`.
 | `ToolStripTextBox` | `ToolStripTextBox()` | Creates an item hosting a new, empty text box, 100 pixels wide like its WinForms namesake. |
 | `AcceptsReturn` | `bool AcceptsReturn { get; set; }` | Whether a multiline box keeps Enter as a newline. |
 | `AcceptsTab` | `bool AcceptsTab { get; set; }` | Whether the box keeps Tab as a character instead of moving the focus on. |
+| `AutoCompleteCustomSource` | `AutoCompleteStringCollection AutoCompleteCustomSource { get; }` | The suggestions of `CustomSource`. |
+| `AutoCompleteMode` | `AutoCompleteMode AutoCompleteMode { get; set; }` | How typing completes against `AutoCompleteSource`. |
+| `AutoCompleteSource` | `AutoCompleteSource AutoCompleteSource { get; set; }` | Where completion finds its suggestions; see `AutoCompleteSource`. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The frame the native editor draws; `None` for none. |
 | `CharacterCasing` | `CharacterCasing CharacterCasing { get; set; }` | Forces the typed text to upper or lower case. |
+| `HideSelection` | `bool HideSelection { get; set; }` | Whether an unfocused box hides its selection; see `HideSelection`. |
+| `Lines` | `string[] Lines { get; set; }` | The text split at its line breaks; assigning joins the lines with `\n`. |
 | `MaxLength` | `int MaxLength { get; set; }` | The maximum number of characters the user can type; 0 means unlimited. |
+| `Modified` | `bool Modified { get; set; }` | Whether the user changed the text since it was last assigned; see `Modified`. |
 | `Multiline` | `bool Multiline { get; set; }` | Whether the box is a multiline editor. |
 | `PlaceholderText` | `string PlaceholderText { get; set; }` | The greyed hint shown while the box is empty. |
 | `ReadOnly` | `bool ReadOnly { get; set; }` | Whether the text can be selected and copied but not edited. |
 | `SelectedText` | `string SelectedText { get; set; }` | The selected text; assigning replaces the selection. |
 | `SelectionLength` | `int SelectionLength { get; set; }` | The number of selected characters. |
 | `SelectionStart` | `int SelectionStart { get; set; }` | The index of the first selected character. |
+| `ShortcutsEnabled` | `bool ShortcutsEnabled { get; set; }` | Whether the editing shortcuts and the editor's own context menu work; see `ShortcutsEnabled`. |
 | `TextBoxTextAlign` | `ContentAlignment TextBoxTextAlign { get; set; }` | How the text sits in the box; see `TextAlign`. |
 | `TextBox` | `TextBox TextBox { get; }` | The hosted text box. |
+| `TextLength` | `int TextLength { get; }` | The number of characters in the box. |
 | `Text` | `string Text { get; set; }` | The content of the box. Hides the item caption on purpose: on a text box item the text is the box's content, as in WinForms. The caption mirrors it, which is what the overflow menu lists. |
+| `WordWrap` | `bool WordWrap { get; set; }` | Whether a multiline box wraps long lines at its right edge. |
 | `AppendText` | `void AppendText(string text)` | Appends `text` and parks the caret at the end. |
 | `Clear` | `void Clear()` | Empties the box. |
 | `SelectAll` | `void SelectAll()` | Selects the whole text. |
 | `Select` | `void Select(int start, int length)` | Selects `length` characters from `start`. |
+| `AcceptsTabChanged` | `event EventHandler AcceptsTabChanged` | Raised after `AcceptsTab` changed. |
+| `BorderStyleChanged` | `event EventHandler BorderStyleChanged` | Raised after `BorderStyle` changed. |
+| `HideSelectionChanged` | `event EventHandler HideSelectionChanged` | Raised after `HideSelection` changed. |
+| `ModifiedChanged` | `event EventHandler ModifiedChanged` | Raised after `Modified` changed. |
+| `MultilineChanged` | `event EventHandler MultilineChanged` | Raised after `Multiline` changed. |
+| `ReadOnlyChanged` | `event EventHandler ReadOnlyChanged` | Raised after `ReadOnly` changed. |
+| `TextBoxTextAlignChanged` | `event EventHandler TextBoxTextAlignChanged` | Raised after `TextBoxTextAlign` changed. |
 
 #### `ToolTip`
 
