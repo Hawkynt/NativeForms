@@ -163,6 +163,11 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public Size GetScreenSize() => this.ScreenSize;
 
+  /// <summary>How many times the core asked for the alert sound.</summary>
+  public int BeepCount { get; private set; }
+
+  public void Beep() => ++this.BeepCount;
+
   public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer? owner = null) {
     this.MessageBoxes.Add((text, caption, buttons, icon, owner));
     return this.MessageBoxResults.Count > 0 ? this.MessageBoxResults.Dequeue() : this.MessageBoxResult;

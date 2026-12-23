@@ -303,6 +303,13 @@ public sealed partial class GtkBackend : IPlatformBackend {
   /// there is no extra buffer of the toolkit's own to drop.</remarks>
   public void SetLiteRendering(bool lite) => GtkGraphics.Lite = lite;
 
+  /// <inheritdoc/>
+  public void Beep() {
+    var display = NativeMethods.gdk_display_get_default();
+    if (display != 0)
+      NativeMethods.gdk_display_beep(display);
+  }
+
   public bool? ClientAreaAnimation {
     get {
       EnsureInitialized();

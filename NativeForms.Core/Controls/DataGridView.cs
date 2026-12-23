@@ -2847,7 +2847,7 @@ public partial class DataGridView : OwnerDrawnControl {
         }
 
       case DataGridViewColumnKind.MaskedText: {
-          var editor = new MaskedTextBox { Mask = column.Mask, Bounds = cellBounds, TabStop = false };
+          var editor = new MaskedTextBox { Mask = column.Mask, TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Bounds = cellBounds, TabStop = false };
           editor.Text = GetEditText(column, item); // after the mask, so the seed maps into it
           _textEditor = editor;
           this.Controls.Add(editor);
