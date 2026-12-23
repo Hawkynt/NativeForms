@@ -23,6 +23,8 @@ var ok = new Button { Text = "OK", DialogResult = DialogResult.OK };
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `AutoSize` | `bool` | `false` | Fits the button to its caption (beside, above or over the `Image` per `TextImageRelation`) plus its `Padding` and the face margins, 14 × 9 logical pixels scaled for the DPI. The container applies it in its layout pass; a text, font, image or mnemonic change refits it, and a button anchored only Right grows leftwards. `AutoSizeChanged` reports a change. `PreferredSize` answers the fitted size whether or not it is on |
+| `AutoSizeMode` | `AutoSizeMode` | `GrowOnly` | `GrowOnly` grows to fit and never shrinks below the current size; `GrowAndShrink` fits exactly |
 | `UseMnemonic` | `bool` | `true` | A single `&` marks an access key and `&&` displays one ampersand. Alt plus the marked letter activates the control. Set this property to false for literal text. |
 | `DialogResult` | `DialogResult` | `None` | The verdict a click reports to the owning [`Form`](form.md). Anything other than `None` makes a click set `Form.DialogResult`, which closes the form when it is shown modally — the WinForms dialog contract. |
 | `FlatStyle` | `FlatStyle` | `Standard` | How the face is drawn. `Standard` and `System` are the platform's own button and keep the widget — the same thing here, since this toolkit never draws over a native one. `Flat` and `Popup` are faces no platform button offers, so they are painted: flat carries no frame, popup grows one under the pointer, and a press frames either. |

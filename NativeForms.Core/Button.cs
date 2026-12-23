@@ -12,6 +12,58 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Common controls")]
 public class Button : ButtonBase {
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>The button fits its caption (and image) plus its padding and the face's own margins, scaled for the DPI; the container applies it in its layout pass.</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>
+  /// How the auto-sized button follows its content: <see cref="AutoSizeMode.GrowOnly"/> (the default,
+  /// as in Windows Forms) grows to fit and never shrinks, <see cref="AutoSizeMode.GrowAndShrink"/> fits
+  /// exactly. Has no effect while <see cref="AutoSize"/> is off.
+  /// </summary>
+  public AutoSizeMode AutoSizeMode {
+    get => this.GetAutoSizeMode();
+    set => this.SetAutoSizeModeAndRelayout(value);
+  }
+
+  /// <summary>The margins the face keeps around its content, in logical pixels — the Windows Forms
+  /// system-button allowance (<c>Button.GetPreferredSizeCore</c>), scaled for the DPI.</summary>
+  private static readonly Size _FaceMargins = new(14, 9);
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The caption measured in the button's font, beside, above or over the image per
+  /// <see cref="TextImageRelation"/>, plus <see cref="Control.Padding"/> and the face margins scaled
+  /// for the DPI. Under <see cref="AutoSizeMode.GrowOnly"/> never less than the current size, as in
+  /// Windows Forms. Before realization there is nothing to measure with: the current size.
+  /// </remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize) {
+    if (this.Backend is not { } backend)
+      return this.Size;
+
+    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
+    var content = ContentLayout.Measure(
+        this.ContentImageSize,
+        caption.Length == 0 ? Size.Empty : backend.MeasureText(caption, this.Font),
+        this.TextImageRelation);
+    var margins = this.LogicalToDevice(_FaceMargins);
+    var padding = this.Padding;
+    var preferred = new Size(content.Width + margins.Width + padding.Horizontal, content.Height + margins.Height + padding.Vertical);
+    return this.GetAutoSizeMode() == AutoSizeMode.GrowAndShrink
+        ? preferred
+        : new(Math.Max(preferred.Width, this.Width), Math.Max(preferred.Height, this.Height));
+  }
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.PushButton;
 
