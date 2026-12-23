@@ -329,7 +329,7 @@ public sealed partial class DesignDocument {
       return new(DesignStatementKind.Layout, target, method) { Original = statement, Arguments = [spanned, count.Expression.ToString()] };
 
     var isControls = path is "Controls" or "TabPages" or "Panel1.Controls" or "Panel2.Controls";
-    if (owner is Owner.Component or Owner.Root && (isControls || path is "Items" or "Columns" or "DropDownItems" or "ColumnStyles" or "RowStyles")
+    if (owner is Owner.Component or Owner.Root && (isControls || path is "Items" or "AutoCompleteCustomSource" or "Columns" or "DropDownItems" or "ColumnStyles" or "RowStyles")
         && arguments is [var single]) {
       if (method == "Add") {
         if (path is "Columns" or "DropDownItems" && ComponentName(single.Expression, components) is null)

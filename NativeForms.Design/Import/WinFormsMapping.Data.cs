@@ -299,11 +299,13 @@ public sealed partial class WinFormsMapping {
     },
     Map("ListBox", "ListControl", "ListBox") with {
       Properties = [
-        ..Same("ItemHeight"),
+        ..Same("ColumnWidth", "HorizontalExtent", "HorizontalScrollbar", "IntegralHeight", "ItemHeight", "MultiColumn", "ScrollAlwaysVisible", "Sorted", "UseTabStops"),
+        Enum("BorderStyle"),
+        Enum("DrawMode"),
         Enum("SelectionMode"),
       ],
       Events = [
-        ..Same("SelectedIndexChanged"),
+        ..Same("DrawItem", "MeasureItem", "SelectedIndexChanged"),
       ],
       Methods = [
         ..Same("Items.Add", "Items.AddRange"),
@@ -311,7 +313,8 @@ public sealed partial class WinFormsMapping {
     },
     Map("CheckedListBox", "ListBox", "CheckedListBox") with {
       Properties = [
-        ..Same("CheckOnClick"),
+        ..Same("CheckOnClick", "ThreeDCheckBoxes"),
+        Drop("UseCompatibleTextRendering", TextRendering),
       ],
       Events = [
         ..Same("ItemCheck"),
@@ -319,15 +322,18 @@ public sealed partial class WinFormsMapping {
     },
     Map("ComboBox", "ListControl", "ComboBox") with {
       Properties = [
-        ..Same("MaxDropDownItems"),
+        ..Same("DropDownHeight", "DropDownWidth", "IntegralHeight", "ItemHeight", "MaxDropDownItems", "MaxLength", "Sorted"),
         Enum("AutoCompleteMode"),
+        Enum("AutoCompleteSource"),
+        Enum("DrawMode"),
         Enum("DropDownStyle"),
+        Enum("FlatStyle"),
       ],
       Events = [
-        ..Same("DropDown", "DropDownClosed", "SelectedIndexChanged"),
+        ..Same("DrawItem", "DropDown", "DropDownClosed", "DropDownStyleChanged", "MeasureItem", "SelectedIndexChanged", "SelectionChangeCommitted", "TextUpdate"),
       ],
       Methods = [
-        ..Same("Items.Add", "Items.AddRange"),
+        ..Same("AutoCompleteCustomSource.Add", "AutoCompleteCustomSource.AddRange", "Items.Add", "Items.AddRange"),
       ],
     },
     Map("NumericUpDown", "UpDownBase", "NumericUpDown") with {
@@ -344,7 +350,7 @@ public sealed partial class WinFormsMapping {
     },
     Map("DomainUpDown", "UpDownBase", "DomainUpDown") with {
       Properties = [
-        ..Same("Wrap"),
+        ..Same("Sorted", "Wrap"),
       ],
       Events = [
         ..Same("SelectedItemChanged"),
@@ -686,6 +692,9 @@ public sealed partial class WinFormsMapping {
     EnumMap("AccessibleRole", "AccessibleRole", "Default", "None=", "TitleBar=", "MenuBar", "ScrollBar", "Grip=", "Sound=", "Cursor=", "Caret=", "Alert=", "Window", "Client=", "MenuPopup=", "MenuItem", "ToolTip=", "Application=", "Document=", "Pane", "Chart=", "Dialog=", "Border=", "Grouping", "Separator=", "ToolBar", "StatusBar=", "Table", "ColumnHeader=", "RowHeader=", "Column=", "Row=", "Cell=", "Link", "HelpBalloon=", "Character=", "List", "ListItem", "Outline=Tree", "OutlineItem=", "PageTab", "PropertyPage=", "Indicator=", "Graphic", "StaticText", "Text", "PushButton", "CheckButton", "RadioButton", "ComboBox", "DropList=ComboBox", "ProgressBar", "Dial=", "HotkeyField=", "Slider", "SpinButton=", "Diagram=", "Animation=", "Equation=", "ButtonDropDown=PushButton", "ButtonMenu=PushButton", "ButtonDropDownGrid=PushButton", "WhiteSpace=", "PageTabList", "Clock=", "SplitButton=PushButton", "IpAddress=", "OutlineButton="),
     EnumMap("AnchorStyles", "AnchorStyles", "None", "Top", "Bottom", "Left", "Right"),
     EnumMap("AutoCompleteMode", "AutoCompleteMode", "None", "Suggest", "Append", "SuggestAppend"),
+    // Browser history, the shell's recently-used list and URLs are Windows shell sources with no
+    // cross-platform counterpart; all system sources keep their file-system part.
+    EnumMap("AutoCompleteSource", "AutoCompleteSource", "FileSystem", "HistoryList=None", "RecentlyUsedList=None", "AllUrl=None", "AllSystemSources=FileSystem", "FileSystemDirectories", "CustomSource", "None", "ListItems"),
     EnumMap("AutoScaleMode", "AutoScaleMode", "None", "Font", "Dpi", "Inherit"),
     EnumMap("BorderStyle", "BorderStyle", "None", "FixedSingle", "Fixed3D"),
     EnumMap("CharacterCasing", "CharacterCasing", "Normal", "Upper", "Lower"),
@@ -698,6 +707,8 @@ public sealed partial class WinFormsMapping {
     EnumMap("Day", "System.DayOfWeek", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Default="),
     EnumMap("DialogResult", "DialogResult", "None", "OK", "Cancel", "Abort", "Retry", "Ignore", "Yes", "No", "TryAgain=Retry", "Continue="),
     EnumMap("DockStyle", "DockStyle", "None", "Top", "Bottom", "Left", "Right", "Fill"),
+    EnumMap("DrawItemState", "DrawItemState", "None", "Selected", "Grayed", "Disabled", "Checked", "Focus", "Default", "HotLight", "Inactive", "NoAccelerator", "NoFocusRect", "ComboBoxEdit"),
+    EnumMap("DrawMode", "DrawMode", "Normal", "OwnerDrawFixed", "OwnerDrawVariable"),
     EnumMap("ErrorBlinkStyle", "ErrorBlinkStyle", "BlinkIfDifferentError", "AlwaysBlink", "NeverBlink"),
     EnumMap("ErrorIconAlignment", "ErrorIconAlignment", "TopLeft", "TopRight", "MiddleLeft", "MiddleRight", "BottomLeft", "BottomRight"),
     EnumMap("FixedPanel", "FixedPanel", "None", "Panel1", "Panel2"),
