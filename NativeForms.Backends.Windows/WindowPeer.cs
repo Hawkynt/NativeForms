@@ -241,6 +241,13 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   }
 
   /// <inheritdoc/>
+  /// <inheritdoc/>
+  /// <remarks><c>SetForegroundWindow</c>; Windows only lets the foreground application take the focus, and flashes the task-bar button otherwise.</remarks>
+  public void Activate() {
+    if (this.Handle != 0)
+      NativeMethods.SetForegroundWindow(this.Handle);
+  }
+
   public void Show() {
     _shown = true;
     NativeMethods.ShowWindow(Handle, _windowState switch {
@@ -846,6 +853,17 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   /// </summary>
   [UnmanagedCallersOnly]
   private static nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam) {
+    // An exception a handler did not catch goes to Application.ThreadException when somebody handles it there,
+    // and the message to the default procedure; without a handler it ends the process, as it always did.
+    try {
+      return WndProcCore(hwnd, msg, wParam, lParam);
+    } catch (Exception exception) when (Application.HasThreadExceptionHandler) {
+      Application.OnThreadException(exception);
+      return NativeMethods.DefWindowProcW(hwnd, msg, wParam, lParam);
+    }
+  }
+
+  private static nint WndProcCore(nint hwnd, uint msg, nint wParam, nint lParam) {
     switch (msg) {
       case NativeMethods.WM_COMMAND:
         // A non-zero lParam means the message came from a control (its HWND); wParam packs the

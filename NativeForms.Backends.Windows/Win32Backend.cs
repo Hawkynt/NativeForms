@@ -430,6 +430,7 @@ public sealed partial class Win32Backend : IPlatformBackend {
     Win32Dispatcher.EnsureCreated();
 
     while (true) {
+      RaiseIdleIfEmpty();
       var result = NativeMethods.GetMessageW(out var msg, 0, 0, 0);
 
       // 0 => WM_QUIT (normal exit); -1 => error. Either way, stop pumping.
