@@ -9,8 +9,8 @@ namespace Hawkynt.NativeForms.Tests;
 /// </summary>
 [TestFixture]
 internal sealed class ToolStripHostedItemTests {
-  /// <summary>Realizes a toolbar holding <paramref name="items"/> on a fresh form and paints it once,
-  /// which is when the bar places its hosted controls.</summary>
+  /// <summary>Realizes a toolbar holding <paramref name="items"/> on a fresh form and paints it once;
+  /// the bar has placed its hosted controls by then, in its layout pass.</summary>
   private static ToolStrip CreateStrip(out HeadlessCanvasPeer canvas, out HeadlessBackend backend, int width, params ToolStripItem[] items) {
     var strip = new ToolStrip { Bounds = new(0, 0, width, 28) };
     backend = new HeadlessBackend();

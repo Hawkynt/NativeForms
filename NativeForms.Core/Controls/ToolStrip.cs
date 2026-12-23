@@ -60,6 +60,7 @@ public class ToolStrip : OwnerDrawnControl {
     this.Items.Changed += (_, _) => {
       _itemWidths = null;
       this.SyncHostedControls();
+      this.PerformLayout();
       this.Invalidate();
     };
   }
@@ -86,6 +87,35 @@ public class ToolStrip : OwnerDrawnControl {
     base.OnRealized(peer);
     _itemWidths = null; // measurements now come from the live backend
     this.SyncHostedControls();
+
+    // Item widths are measured through the backend, which exists only now: the hosts move into their
+    // real slots before the form is shown rather than on its first paint.
+    this.PerformLayout();
+  }
+
+  /// <summary>A new font measures the items anew, which moves the hosts behind them.</summary>
+  private protected override void OnAppearanceChanged() {
+    base.OnAppearanceChanged();
+    this.PerformLayout();
+  }
+
+  /// <summary>So does a new theme, whose default font the items are measured in.</summary>
+  private protected override void OnThemeChanged() {
+    base.OnThemeChanged();
+    this.PerformLayout();
+  }
+
+  /// <summary>
+  /// Lays out any ordinary children (anchor and dock, as every container) and then puts each hosted
+  /// control into its item slot. This is the only place a hosted control is moved. The pass runs
+  /// under <see cref="Control.PerformLayout"/>'s re-entry guard, so a hosted control that answers its
+  /// new bounds by resizing itself cannot start another pass from inside this one: it keeps the size
+  /// it chose, and the bar does not fight it on every paint (#459).
+  /// </summary>
+  private protected override void OnLayout() {
+    base.OnLayout();
+    if (this.Items.Count > 0)
+      this.PlaceHostedControls();
   }
 
   /// <summary>Parents any hosted control that is not yet a child of this bar into it.</summary>
@@ -163,7 +193,10 @@ public class ToolStrip : OwnerDrawnControl {
     var theme = this.Theme;
     var height = this.Height;
     g.FillRectangle(theme.ControlBackground, new(0, 0, this.Width, height));
-    this.PlaceHostedControls();
+
+    // Hosted controls paint themselves through their own peers, in the slots the layout pass gave
+    // them. Painting never moves one: on Win32 moving a child window invalidates this one, so a host
+    // that resizes itself when placed would queue the next paint, which would place it again (#459).
 
     var firstOverflow = this.FirstOverflowIndex();
     var x = 0;
