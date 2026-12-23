@@ -14,7 +14,32 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// </summary>
 public sealed partial class GtkBackend {
   /// <inheritdoc/>
-  public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer? owner = null) {
+  public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer? owner = null)
+      => ShowMessageBox(text, caption, buttons, icon, owner, null, rightToLeft: false);
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The default button becomes the dialog's default response, which Enter activates; right-to-left reading mirrors
+  /// the dialog. Right alignment and the desktop options have no GTK counterpart.
+  /// </remarks>
+  public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon,
+      MessageBoxDefaultButton defaultButton, MessageBoxOptions options, IWindowPeer? owner) {
+    // WinForms counts the buttons in its own order, whatever order the platform shows them in.
+    DialogResult[] order = buttons switch {
+      MessageBoxButtons.OKCancel => [DialogResult.OK, DialogResult.Cancel],
+      MessageBoxButtons.AbortRetryIgnore => [DialogResult.Abort, DialogResult.Retry, DialogResult.Ignore],
+      MessageBoxButtons.YesNoCancel => [DialogResult.Yes, DialogResult.No, DialogResult.Cancel],
+      MessageBoxButtons.YesNo => [DialogResult.Yes, DialogResult.No],
+      MessageBoxButtons.RetryCancel => [DialogResult.Retry, DialogResult.Cancel],
+      _ => [DialogResult.OK],
+    };
+    var index = (int)defaultButton >> 8;
+    return ShowMessageBox(text, caption, buttons, icon, owner, index < order.Length ? order[index] : null,
+      rightToLeft: (options & MessageBoxOptions.RtlReading) != 0);
+  }
+
+  private static DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer? owner,
+      DialogResult? focus, bool rightToLeft) {
     EnsureInitialized();
 
     var type = icon switch {
@@ -67,6 +92,11 @@ public sealed partial class GtkBackend {
           AddButton(dialog, "_OK", DialogResult.OK);
           break;
       }
+
+      if (focus is { } response0)
+        NativeMethods.gtk_dialog_set_default_response(dialog, (int)response0);
+      if (rightToLeft)
+        GtkRuntimeNative.gtk_widget_set_direction(dialog, 2);
 
       var response = NativeMethods.gtk_dialog_run(dialog);
       if (response > 0)

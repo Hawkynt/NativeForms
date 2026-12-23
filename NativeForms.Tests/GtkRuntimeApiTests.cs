@@ -1,0 +1,142 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Backends.Gtk;
+
+namespace Hawkynt.NativeForms.Tests;
+
+/// <summary>
+/// The runtime API seams (#471) on real GTK: monitors, metrics, the keyboard and pointer state, DoEvents, Idle,
+/// clipboard images, Activate and SendKeys into a native entry, observed from inside a running loop.
+/// </summary>
+[TestFixture]
+[NonParallelizable]
+public sealed class GtkRuntimeApiTests {
+  private static string? _skipReason;
+  private static Observations? _observed;
+
+  private sealed class Observations {
+    public int Screens;
+    public bool PrimaryFirst;
+    public Rectangle PrimaryWorkingArea;
+    public Size PrimaryBounds;
+    public int DoubleClickTime;
+    public Keys Modifiers;
+    public MouseButtons Buttons;
+    public int IdleCount;
+    public Size? ClipboardImage;
+    public bool HadImageAfterClear;
+    public string? Typed;
+    public bool DoEventsRan;
+    public string? Failure;
+  }
+
+  [OneTimeSetUp]
+  public void RunTheFormOnce() {
+    if (!OperatingSystem.IsLinux()) {
+      _skipReason = "GTK is only exercised on Linux.";
+      return;
+    }
+
+    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY"))) {
+      _skipReason = "No DISPLAY: these assertions need a real GTK loop.";
+      return;
+    }
+
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new GtkBackend());
+    var observed = new Observations();
+    var form = new Form { Text = "runtime", Width = 300, Height = 200 };
+    var box = new TextBox { Bounds = new(10, 10, 200, 24) };
+    form.Controls.Add(box);
+    void OnIdle(object? sender, EventArgs e) => ++observed.IdleCount;
+
+    var timer = new Timer { Interval = 400 };
+    timer.Tick += (_, _) => {
+      timer.Stop();
+      try {
+        var screens = Screen.AllScreens;
+        observed.Screens = screens.Length;
+        observed.PrimaryFirst = screens[0].Primary;
+        observed.PrimaryWorkingArea = Screen.PrimaryScreen.WorkingArea;
+        observed.PrimaryBounds = Screen.PrimaryScreen.Bounds.Size;
+        observed.DoubleClickTime = SystemInformation.DoubleClickTime;
+        observed.Modifiers = Control.ModifierKeys;
+        observed.Buttons = Control.MouseButtons;
+
+        var pixels = new int[4 * 3];
+        Array.Fill(pixels, unchecked((int)0xFF3366CC));
+        using var image = Application.Current!.CreateImage(4, 3, pixels);
+        Clipboard.SetImage(image);
+        using (var read = Clipboard.GetImage())
+          observed.ClipboardImage = read is null ? null : new Size(read.Width, read.Height);
+        Clipboard.Clear();
+        observed.HadImageAfterClear = Clipboard.ContainsImage();
+
+        form.Activate();
+        box.Focus();
+        Application.DoEvents();
+        SendKeys.SendWait("ok");
+        observed.Typed = box.Text;
+        observed.DoEventsRan = true;
+      } catch (Exception exception) {
+        observed.Failure = exception.ToString();
+      } finally {
+        Application.Idle -= OnIdle;
+        form.Close();
+      }
+    };
+
+    form.Load += (_, _) => {
+      Application.Idle += OnIdle;
+      timer.Start();
+    };
+    Application.Run(form);
+    _observed = observed;
+  }
+
+  [OneTimeTearDown]
+  public void Unregister() => BackendRegistry.Clear();
+
+  private static Observations Result() {
+    if (_skipReason is { } reason)
+      Assert.Ignore(reason);
+
+    Assert.That(_observed, Is.Not.Null, "the GTK loop never reached the observation tick.");
+    Assert.That(_observed!.Failure, Is.Null, _observed.Failure);
+    return _observed;
+  }
+
+  [Test]
+  public void The_monitors_come_from_GDK_primary_first() {
+    var observed = Result();
+
+    Assert.That(observed.Screens, Is.GreaterThanOrEqualTo(1));
+    Assert.That(observed.PrimaryFirst, Is.True);
+    Assert.That(observed.PrimaryBounds.Width, Is.GreaterThan(0));
+    Assert.That(observed.PrimaryWorkingArea.Width, Is.InRange(1, observed.PrimaryBounds.Width));
+  }
+
+  [Test]
+  public void The_double_click_time_is_the_GTK_setting() => Assert.That(Result().DoubleClickTime, Is.GreaterThan(0));
+
+  [Test]
+  public void Nothing_is_held_down_in_an_untouched_session() {
+    var observed = Result();
+
+    Assert.That((observed.Modifiers, observed.Buttons), Is.EqualTo((Keys.None, MouseButtons.None)));
+  }
+
+  [Test]
+  public void Idle_is_raised_by_the_GLib_loop() => Assert.That(Result().IdleCount, Is.GreaterThan(0));
+
+  [Test]
+  public void An_image_round_trips_through_the_clipboard_and_Clear_empties_it() {
+    var observed = Result();
+
+    Assert.That(observed.ClipboardImage, Is.EqualTo(new Size(4, 3)));
+    Assert.That(observed.HadImageAfterClear, Is.False);
+  }
+
+  [Test]
+  public void SendKeys_types_into_the_focused_native_entry() => Assert.That(Result().Typed, Is.EqualTo("ok"));
+}

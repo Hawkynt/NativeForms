@@ -226,6 +226,13 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   public void RemoveChild(IControlPeer child) { }
 
   /// <inheritdoc />
+  /// <inheritdoc/>
+  /// <remarks><c>gtk_window_present</c>; a window manager that refuses focus stealing marks the window urgent instead.</remarks>
+  public void Activate() {
+    if (this.WidgetHandle != 0)
+      GtkRuntimeNative.gtk_window_present(this.WidgetHandle);
+  }
+
   public void Show() {
     NativeMethods.gtk_widget_show(_fixed);
     NativeMethods.gtk_widget_show(_layout);
