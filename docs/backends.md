@@ -296,6 +296,8 @@ them behind it.
 
 **Text is measured at the scale it is painted at.** `MeasureText` used the screen DC's `LOGPIXELSY`, which is the system DPI. A per-monitor-aware window paints at its own monitor's DPI, so measurements and painting could disagree, and callers rescaled by hand. It now measures at the DPI `GetDpiScale()` reports, which is the `IPlatformBackend` contract.
 
+**A measured width covers the ink.** `GetTextExtentPoint32` answers where the next character would start, and a last glyph whose ink reaches its advance or past it (`v`, `r`, any italic) painted a column further, ClearType's fringe included, so a box sized from the measurement cut it. `MeasureText` adds that overhang, read once per font and character by painting the glyph alone (ABC widths describe the outline, not what ClearType paints), so the width is at least the ink and at most a pixel past it or the advance (#427). GTK does the same from Pango's ink rectangle.
+
 ## The macOS backend, specifically
 
 It is genuinely incomplete, and the table above says so rather than leaving you to discover it.

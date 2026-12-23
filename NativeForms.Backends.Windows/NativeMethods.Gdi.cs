@@ -280,7 +280,7 @@ internal static unsafe partial class NativeMethods {
     public uint dwHoverTime;
   }
 
-  /// <summary>A width/height pair, as filled in by <see cref="GetTextExtentPoint32W"/>.</summary>
+  /// <summary>A width/height pair, as filled in by <c>GetTextExtentPoint32W</c>.</summary>
   [StructLayout(LayoutKind.Sequential)]
   internal struct SIZE {
     /// <summary>The horizontal extent.</summary>
@@ -699,6 +699,16 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("gdi32.dll", StringMarshalling = StringMarshalling.Utf16)]
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool GetTextExtentPoint32W(nint hdc, string lpString, int c, out SIZE lpSize);
+
+  /// <summary>Measures the extent of <paramref name="c"/> UTF-16 units at <paramref name="lpString"/>, without a string.</summary>
+  [LibraryImport("gdi32.dll", EntryPoint = "GetTextExtentPoint32W")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static unsafe partial bool GetTextExtentPoint32W(nint hdc, char* lpString, int c, out SIZE lpSize);
+
+  /// <summary>Draws <paramref name="c"/> UTF-16 units at a pen position, with no rectangle, options or spacing array.</summary>
+  [LibraryImport("gdi32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static unsafe partial bool ExtTextOutW(nint hdc, int x, int y, uint options, nint lprect, char* lpString, uint c, nint lpDx);
 
   /// <summary>Creates a memory device context compatible with the given DC.</summary>
   [LibraryImport("gdi32.dll")]

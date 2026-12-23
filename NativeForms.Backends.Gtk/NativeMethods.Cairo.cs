@@ -237,6 +237,28 @@ internal static partial class NativeMethods {
   [LibraryImport(Pango)]
   internal static partial void pango_layout_get_pixel_size(nint layout, out int width, out int height);
 
+  /// <summary>A rectangle in Pango units (1/<see cref="PANGO_SCALE"/> of a pixel), as
+  /// <see cref="pango_layout_get_extents"/> fills it in.</summary>
+  [StructLayout(LayoutKind.Sequential)]
+  internal struct PangoRectangle {
+    /// <summary>The left edge.</summary>
+    public int x;
+
+    /// <summary>The top edge.</summary>
+    public int y;
+
+    /// <summary>The width.</summary>
+    public int width;
+
+    /// <summary>The height.</summary>
+    public int height;
+  }
+
+  /// <summary>Reads the layout's ink rectangle (what is painted) and logical rectangle (the advances
+  /// and line height), in Pango units relative to the layout's origin.</summary>
+  [LibraryImport(Pango)]
+  internal static partial void pango_layout_get_extents(nint layout, out PangoRectangle ink, out PangoRectangle logical);
+
   /// <summary>Allocates an empty, mutable <c>PangoFontDescription</c>.</summary>
   [LibraryImport(Pango)]
   internal static partial nint pango_font_description_new();

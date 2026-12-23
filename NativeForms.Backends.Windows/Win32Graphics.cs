@@ -35,6 +35,12 @@ internal sealed class Win32Graphics : IGraphics {
   /// <summary>Wraps a paint device context, caching its vertical DPI for font sizing.</summary>
   public Win32Graphics(nint hdc) => this.Bind(hdc);
 
+  /// <summary>Wraps a device context that paints at <paramref name="dpi"/> rather than at its own <c>LOGPIXELSY</c>.</summary>
+  internal Win32Graphics(nint hdc, int dpi) {
+    this.Bind(hdc);
+    this._dpi = dpi > 0 ? dpi : this._dpi;
+  }
+
   /// <summary>The device context painted into.</summary>
   internal nint Hdc => this._hdc;
 
@@ -505,7 +511,7 @@ internal sealed class Win32Graphics : IGraphics {
 
     if (text.IndexOf('\n') < 0) {
       NativeMethods.GetTextExtentPoint32W(hdc, text, text.Length, out var size);
-      result = new Size(size.cx, size.cy);
+      result = new Size(size.cx + Win32InkOverhang.Of(hFont, text, text.Length), size.cy);
     } else {
       var rect = new NativeMethods.RECT();
       NativeMethods.DrawTextW(
@@ -514,11 +520,33 @@ internal sealed class Win32Graphics : IGraphics {
           text.Length,
           ref rect,
           NativeMethods.DT_CALCRECT | NativeMethods.DT_LEFT | NativeMethods.DT_WORDBREAK | NativeMethods.DT_NOPREFIX);
-      result = new Size(rect.right - rect.left, rect.bottom - rect.top);
+      result = new Size(rect.right - rect.left + LinesOverhang(hFont, text), rect.bottom - rect.top);
     }
 
     NativeMethods.SelectObject(hdc, oldFont);
     return result;
+  }
+
+  /// <summary>
+  /// The widest <see cref="Win32InkOverhang"/> of the characters that end the lines of
+  /// <paramref name="text"/>, so a multi-line measure covers its overhanging line ends too.
+  /// </summary>
+  private static int LinesOverhang(nint hFont, string text) {
+    var widest = 0;
+    var end = text.Length;
+    while (end > 0) {
+      var start = text.LastIndexOf('\n', end - 1);
+      var last = end;
+      while (last > start + 1 && text[last - 1] is '\r' or '\n')
+        --last;
+
+      if (last > start + 1)
+        widest = Math.Max(widest, Win32InkOverhang.Of(hFont, text, last));
+
+      end = start < 0 ? 0 : start;
+    }
+
+    return widest;
   }
 
   /// <inheritdoc/>

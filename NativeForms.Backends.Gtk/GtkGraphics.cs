@@ -209,7 +209,7 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
       return;
 
     var layout = PrepareLayout(text, font);
-    NativeMethods.pango_layout_get_pixel_size(layout, out var textWidth, out var textHeight);
+    var (textWidth, textHeight) = LayoutSize(layout);
     var x = HorizontalOrigin(alignment, bounds, textWidth);
     var y = VerticalOrigin(alignment, bounds, textHeight);
 
@@ -231,9 +231,27 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
     if (string.IsNullOrEmpty(text))
       return Size.Empty;
 
-    var layout = PrepareLayout(text, font);
-    NativeMethods.pango_layout_get_pixel_size(layout, out var width, out var height);
+    var (width, height) = LayoutSize(PrepareLayout(text, font));
     return new Size(width, height);
+  }
+
+  /// <summary>
+  /// The pixel size of a laid-out text: wide enough for its advances and for its ink, as tall as its
+  /// lines. Shared with <see cref="GtkBackend.MeasureText"/>, so both measure the same way.
+  /// </summary>
+  /// <remarks>
+  /// Pango's logical rectangle, which <c>pango_layout_get_pixel_size</c> answers, ends at the last
+  /// advance; the ink of a slanted or overhanging last glyph (an italic, a <c>/</c>, an <c>r</c>)
+  /// reaches past it, so a box sized from the logical width cut a column of ink (#427). Both edges
+  /// are read in Pango units and the further one rounded up to whole pixels.
+  /// </remarks>
+  internal static (int Width, int Height) LayoutSize(nint layout) {
+    NativeMethods.pango_layout_get_extents(layout, out var ink, out var logical);
+    var right = Math.Max(logical.x + logical.width, ink.width > 0 ? ink.x + ink.width : 0);
+    var top = (int)Math.Floor(logical.y / (double)NativeMethods.PANGO_SCALE);
+    return (
+        TextExtents.CeilingToPixels(right / (double)NativeMethods.PANGO_SCALE),
+        TextExtents.CeilingToPixels((logical.y + logical.height) / (double)NativeMethods.PANGO_SCALE) - top);
   }
 
   /// <inheritdoc />

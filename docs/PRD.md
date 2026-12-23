@@ -2086,6 +2086,22 @@ evidence rather than intent: each line is something a real program wanted and di
       caller: a funnel in each header opens that column's distinct values as one of these menus, which is
       why the search box belongs to the menu engine rather than to the grid — a column of four values
       needs none and a column of four hundred is unusable without one, and the same menu serves both.
+- [x] **A measured width covers the drawn ink (#427).** Apps padded every text-sized window and
+      column because `MeasureText` came out a pixel short of what `DrawText` painted (139 measured,
+      140 drawn at 150 % on Win32). Not a rounding loss: GDI answers whole pixels, and the extent
+      (`GetTextExtentPoint32`, `DT_CALCRECT`) is the sum of the advances, and the ink of a last glyph
+      such as `v`, `r` or any italic reaches past it, ClearType's fringe included. ABC widths cannot
+      close the gap: ClearType paints a column past the black box of a `v` and leaves the last column
+      of a `/` empty, so any formula over `C` is a pixel short or two too wide somewhere. Win32 now
+      adds the columns each line's last glyph really paints past its advance, read once per (font,
+      character) by painting the glyph alone into a DIB (`Win32InkOverhang`, exact because GDI places
+      glyphs on whole pixels and does not kern; a bounded cache). GTK took Pango's logical rectangle,
+      which the ink overhangs the same way, and now takes the further of the ink and logical right
+      edges. The width is at least the ink and at most a pixel past the ink or the advance, whichever
+      is wider. Fractional extents (DirectWrite, Pango units) round up through
+      `TextExtents.CeilingToPixels`: 139.4 → 140, 140.0 → 140. Pinned by `MeasureTextInkTests`: GDI
+      into a DIB at 100/125/150/175/200 % for five strings and italic, Cairo for regular, italic and
+      bold italic, an empty string 0 wide and a space wider.
 Deliberately **not** doing: an application-level accent/theme override. Colours come from the desktop, and
 an app's own theme-variant, accent and skin settings stop meaning anything here. That is the point of the
 toolkit, not a gap in it, and the port losing those knobs is the correct outcome.

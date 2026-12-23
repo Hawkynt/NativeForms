@@ -404,7 +404,7 @@ public sealed partial class GtkBackend : IPlatformBackend {
     var layout = NativeMethods.pango_layout_new(MeasureContext());
     try {
       GtkGraphics.ConfigureLayout(layout, text, font);
-      NativeMethods.pango_layout_get_pixel_size(layout, out var width, out var height);
+      var (width, height) = GtkGraphics.LayoutSize(layout);
       return new Size(width, height);
     } finally {
       NativeMethods.g_object_unref(layout);
