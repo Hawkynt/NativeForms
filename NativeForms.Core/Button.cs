@@ -117,16 +117,6 @@ public class Button : ButtonBase {
           Math.Max(0, theme.ButtonCornerRadius - 2)); // inset by the same amount as the ring
   }
 
-  /// <summary>
-  /// A click the user made on the platform widget: dropped when validation refused this button the focus
-  /// the press tried to give it, as Windows Forms does — pressing OK on an invalid field keeps the
-  /// field focused and does not press OK.
-  /// </summary>
-  private void OnUserClick() {
-    if (!this.SuppressesUserClick())
-      this.OnClick(EventArgs.Empty);
-  }
-
   /// <inheritdoc/>
   private protected override bool ValidatesBeforeClick => true;
 

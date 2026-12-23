@@ -544,6 +544,51 @@ internal sealed class ControlValidationTests {
     });
   }
 
+  [TestCase("Button")]
+  [TestCase("CheckBox")]
+  [TestCase("RadioButton")]
+  public void A_painted_press_validation_refused_the_focus_clicks_nothing(string kind) {
+    var form = new Form();
+    var field = new CheckBox { TabIndex = 0 };
+    ButtonBase target = kind switch {
+      "Button" => new Button(),
+      "CheckBox" => new CheckBox(),
+      _ => new RadioButton(),
+    };
+    target.TabIndex = 1;
+    target.UseNativeWidget = false;
+    target.Bounds = new(0, 40, 80, 24);
+    form.Controls.AddRange(field, target);
+    Realize(form);
+    var canvas = CanvasOf(target);
+    var valid = false;
+    field.Validating += (_, e) => e.Cancel = !valid;
+    var clicked = 0;
+    target.Click += (_, _) => ++clicked;
+    field.Focus();
+
+    canvas.RaiseMouseDown(10, 10);
+    canvas.RaiseMouseUp(10, 10);
+    var refused = (clicked, field.Focused, Checked(target));
+
+    valid = true;
+    canvas.RaiseMouseDown(10, 10);
+    canvas.RaiseMouseUp(10, 10);
+
+    Assert.Multiple(() => {
+      Assert.That(refused, Is.EqualTo((0, true, false)), "the field keeps the focus and the press changes nothing");
+      Assert.That(clicked, Is.EqualTo(1));
+      Assert.That(target.Focused, Is.True);
+      Assert.That(Checked(target), Is.EqualTo(kind != "Button"));
+    });
+
+    static bool Checked(ButtonBase control) => control switch {
+      CheckBox check => check.Checked,
+      RadioButton radio => radio.Checked,
+      _ => false,
+    };
+  }
+
   [Test]
   public void A_click_that_leaves_the_focus_where_it_was_validates_like_PerformClick() {
     // A macOS push button takes no focus on a click, so the click itself has to validate.

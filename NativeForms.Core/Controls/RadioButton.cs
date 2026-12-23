@@ -134,7 +134,7 @@ public class RadioButton : ButtonBase {
   /// its own state yet and this runs the same <see cref="OnClick"/> path as the owner-drawn button —
   /// which checks it, unchecks the siblings and raises <see cref="Control.Click"/>.
   /// </summary>
-  private void OnNativeCheckedChanged(object? sender, EventArgs e) => this.OnClick(EventArgs.Empty);
+  private void OnNativeCheckedChanged(object? sender, EventArgs e) => this.OnUserClick();
 
   /// <inheritdoc/>
   private protected override void OnUnrealized() {

@@ -233,8 +233,10 @@ cancel.CausesValidation = false;               // the user may leave an invalid 
 ok.Click += (_, _) => { if (this.ValidateChildren()) this.Close(); };
 ```
 
-A click on a button whose press validation refused the focus is dropped, as in Windows Forms, and a click
-on a button that takes no focus (a macOS push button) validates first, like `PerformClick`. A modeless
+A click on a button, check box or radio button whose press validation refused the focus is dropped, as
+in Windows Forms' button base: the field keeps the focus and the click checks nothing. A platform check box
+toggles itself before it reports, so on one the click still changes the state. A click on a button that takes no focus
+(a macOS push button) validates first, like `PerformClick`. A modeless
 form validates before it closes: `FormClosing` arrives with `Cancel` already set when the field is not
 valid, and a handler may clear it to close anyway. The form runs all of this from the focus
 notifications every backend's peers send, so it behaves the same on Win32, GTK and Cocoa. Like the
