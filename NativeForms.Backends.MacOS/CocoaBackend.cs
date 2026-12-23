@@ -320,35 +320,88 @@ public sealed class CocoaBackend : IPlatformBackend {
 
   /// <inheritdoc/>
   /// <remarks>
+  /// <para>
   /// <c>NSOpenPanel</c> for opening and choosing a folder, <c>NSSavePanel</c> for saving — the same
   /// object family the rest of the platform uses, so the sidebar, tags, recents and every keyboard
   /// habit come for free rather than being reimplemented badly.
+  /// </para>
+  /// <para>
+  /// A panel can be run again after it answered, keeping its folder and selection, so a confirmed
+  /// choice <see cref="FileDialogOptions.Validate"/> refuses runs it once more and the user carries on
+  /// where they were. The read-only box is the panel's accessory view. A save panel always asks
+  /// before replacing a file and an open panel answers existing items only, which is what
+  /// <see cref="HandledFileDialogFlags"/> reports. Help, pinned places, the interaction requirement,
+  /// the legacy dialog and the compact save panel have no AppKit counterpart (docs/backends.md).
+  /// </para>
   /// </remarks>
   public string[]? ShowFileDialog(in FileDialogOptions options) {
     var saving = options.Kind == FileDialogKind.Save;
+    var folders = options.Kind == FileDialogKind.SelectFolder;
     var panel = CocoaRuntime.SendToClass(saving ? "NSSavePanel" : "NSOpenPanel", saving ? "savePanel" : "openPanel");
     if (panel == 0)
       return null;
 
-    if (options.Title.Length > 0)
+    if (!string.IsNullOrEmpty(options.Title))
       SetString(panel, "setMessage:", options.Title);
 
-    if (options.FileName.Length > 0)
-      SetString(panel, "setNameFieldStringValue:", options.FileName);
+    if (!string.IsNullOrEmpty(options.FileName))
+      SetString(panel, "setNameFieldStringValue:", Path.GetFileName(options.FileName));
 
+    if (!string.IsNullOrEmpty(options.InitialDirectory) && FileUrl(options.InitialDirectory) is var directory and not 0)
+      CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setDirectoryURL:"), directory);
+
+    CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setShowsHiddenFiles:"), options.Has(FileDialogFlags.ShowHiddenFiles));
+    CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setCanCreateDirectories:"), !folders || options.Has(FileDialogFlags.ShowNewFolderButton));
+
+    nint readOnly = 0;
     if (!saving) {
-      var folders = options.Kind == FileDialogKind.SelectFolder;
       CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setCanChooseFiles:"), !folders);
       CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setCanChooseDirectories:"), folders);
       CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setAllowsMultipleSelection:"), options.Multiselect);
+      CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setResolvesAliases:"), folders || options.Has(FileDialogFlags.DereferenceLinks));
+
+      if (!folders && options.Has(FileDialogFlags.ShowReadOnly) && ReadOnlyBox(options.Has(FileDialogFlags.ReadOnlyChecked)) is var box and not 0) {
+        readOnly = box;
+        CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setAccessoryView:"), box);
+        CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setAccessoryViewDisclosed:"), true);
+      }
     }
 
-    // NSModalResponseOK
-    if (CocoaRuntime.SendInteger(panel, CocoaRuntime.sel_registerName("runModal")) != 1)
-      return null;
+    while (true) {
+      // NSModalResponseOK
+      if (CocoaRuntime.SendInteger(panel, CocoaRuntime.sel_registerName("runModal")) != 1)
+        return null;
 
-    // An open panel answers with every URL chosen; a save panel has exactly one.
-    if (saving || !options.Multiselect)
+      if (ReadPanel(panel, !saving && options.Multiselect) is not { } paths)
+        continue;
+
+      if (options.Validate is { } validate) {
+        if (validate(paths) is not { } accepted)
+          continue;
+
+        paths = accepted;
+      }
+
+      if (readOnly != 0)
+        options.ReadOnlyCheckedChanged?.Invoke(CocoaRuntime.SendInteger(readOnly, CocoaRuntime.sel_registerName("state")) != 0);
+
+      if (options.Has(FileDialogFlags.AddToRecent))
+        NoteRecent(paths);
+
+      return paths;
+    }
+  }
+
+  /// <inheritdoc/>
+  public FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options) => options.Kind switch {
+    FileDialogKind.Save => FileDialogFlags.OverwritePrompt,
+    FileDialogKind.Open => FileDialogFlags.CheckFileExists | FileDialogFlags.CheckPathExists | FileDialogFlags.DereferenceLinks,
+    _ => FileDialogFlags.None,
+  };
+
+  /// <summary>What a panel answered: every URL of an open panel with multiple selection, the one URL otherwise.</summary>
+  private static string[]? ReadPanel(nint panel, bool multiple) {
+    if (!multiple)
       return PathOf(CocoaRuntime.SendPointer(panel, CocoaRuntime.sel_registerName("URL"))) is { } single
           ? [single]
           : null;
@@ -364,6 +417,50 @@ public sealed class CocoaBackend : IPlatformBackend {
         chosen.Add(path);
 
     return chosen.Count > 0 ? [.. chosen] : null;
+  }
+
+  /// <summary>An autoreleased <c>NSURL</c> for a file-system path, or 0.</summary>
+  private static nint FileUrl(string path) {
+    var urls = CocoaRuntime.objc_getClass("NSURL");
+    var text = CocoaRuntime.NSString(path);
+    if (urls == 0 || text == 0)
+      return 0;
+
+    try {
+      return CocoaRuntime.SendPointer(urls, CocoaRuntime.sel_registerName("fileURLWithPath:"), text);
+    } finally {
+      CocoaNative.CFRelease(text);
+    }
+  }
+
+  /// <summary>The open panel's "Open as read-only" check box (<c>+[NSButton checkboxWithTitle:target:action:]</c>), or 0.</summary>
+  private static nint ReadOnlyBox(bool isChecked) {
+    var buttons = CocoaRuntime.objc_getClass("NSButton");
+    var title = CocoaRuntime.NSString("Open as read-only");
+    if (buttons == 0 || title == 0)
+      return 0;
+
+    try {
+      var box = CocoaRuntime.SendPointer(buttons, CocoaRuntime.sel_registerName("checkboxWithTitle:target:action:"), title, 0, 0);
+      if (box != 0)
+        CocoaRuntime.SendVoid(box, CocoaRuntime.sel_registerName("setState:"), isChecked ? (nint)1 : 0);
+
+      return box;
+    } finally {
+      CocoaNative.CFRelease(title);
+    }
+  }
+
+  /// <summary>Adds confirmed paths to the application's recent documents (<c>NSDocumentController</c>).</summary>
+  private static void NoteRecent(string[] paths) {
+    var controller = CocoaRuntime.SendToClass("NSDocumentController", "sharedDocumentController");
+    if (controller == 0)
+      return;
+
+    var note = CocoaRuntime.sel_registerName("noteNewRecentDocumentURL:");
+    foreach (var path in paths)
+      if (FileUrl(path) is var url and not 0)
+        CocoaRuntime.SendVoid(controller, note, url);
   }
 
   /// <inheritdoc/>
@@ -383,7 +480,19 @@ public sealed class CocoaBackend : IPlatformBackend {
   /// that hands back exactly what it was given has not changed anything.
   /// </para>
   /// </remarks>
-  public Color? ShowColorDialog(Color color) {
+  public Color? ShowColorDialog(Color color)
+      => this.ShowColorDialog(new ColorDialogOptions { Color = color, Flags = ColorDialogFlags.AllowFullOpen });
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <see cref="ColorDialogFlags.FullOpen"/> opens the panel on its RGB sliders, the counterpart of
+  /// the custom-colour editor. The panel's pickers are chosen per application before it first
+  /// appears, so <see cref="ColorDialogFlags.AllowFullOpen"/> off cannot take them away here, and it
+  /// has no Help button; every colour is solid and offered, so <see cref="ColorDialogFlags.AnyColor"/>
+  /// and <see cref="ColorDialogFlags.SolidColorOnly"/> change nothing.
+  /// </remarks>
+  public Color? ShowColorDialog(in ColorDialogOptions options) {
+    var color = options.Color;
     var panel = CocoaRuntime.SendToClass("NSColorPanel", "sharedColorPanel");
     if (panel == 0)
       return null;
@@ -404,6 +513,10 @@ public sealed class CocoaBackend : IPlatformBackend {
     CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setShowsAlpha:"), false);
     if (initial != 0)
       CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setColor:"), initial);
+
+    // NSColorPanelModeRGB
+    if (options.Has(ColorDialogFlags.FullOpen))
+      CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setMode:"), (nint)1);
 
     if (!RunPanel(panel))
       return null;
@@ -441,7 +554,7 @@ public sealed class CocoaBackend : IPlatformBackend {
 
   /// <summary>
   /// Shows a shared panel and pumps events until the user closes it, answering whether it ever
-  /// appeared.
+  /// appeared; <paramref name="tick"/>, when given, runs every tenth of a second meanwhile.
   /// </summary>
   /// <remarks>
   /// The loop's exit condition is the panel's own visibility rather than the session's return value
@@ -449,7 +562,7 @@ public sealed class CocoaBackend : IPlatformBackend {
   /// appear ends the wait at once — a call that blocked forever on a window nobody can see is the one
   /// failure worse than answering as if cancelled, which is what this seam did before.
   /// </remarks>
-  private static bool RunPanel(nint panel) {
+  private static bool RunPanel(nint panel, Action? tick = null) {
     var app = CocoaRuntime.SendToClass("NSApplication", "sharedApplication");
     if (app == 0)
       return false;
@@ -468,9 +581,15 @@ public sealed class CocoaBackend : IPlatformBackend {
       var run = CocoaRuntime.sel_registerName("runModalSession:");
       var visible = CocoaRuntime.sel_registerName("isVisible");
 
+      var clock = System.Diagnostics.Stopwatch.StartNew();
       while (CocoaRuntime.SendInteger(app, run, session) == running
-          && CocoaRuntime.SendBool(panel, visible))
+          && CocoaRuntime.SendBool(panel, visible)) {
         System.Threading.Thread.Sleep(5); // the session returns at once when the queue is empty
+        if (tick is not null && clock.ElapsedMilliseconds >= 100) {
+          tick();
+          clock.Restart();
+        }
+      }
     } finally {
       CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("endModalSession:"), session);
     }
@@ -486,21 +605,81 @@ public sealed class CocoaBackend : IPlatformBackend {
   /// question once, at the end — <c>convertFont:</c> applies whatever the user did to the font that
   /// was handed in, which needs no target object and no responder of our own.
   /// </remarks>
-  public Font? ShowFontDialog(Font font) {
+  public Font? ShowFontDialog(Font font)
+      => this.ShowFontDialog(new FontDialogOptions { Font = font, Color = Color.Black }) is { } chosen ? chosen.Font : null;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <para>
+  /// The panel's effects — underline, strikethrough, text colour — reach an application as
+  /// <c>changeAttributes:</c>, answered by asking <c>NSFontManager</c> to <c>convertAttributes:</c>;
+  /// this asks the same question every tenth of a second while the panel is up, so each change is
+  /// folded in before the next one replaces it. Underline and strikeout are read with
+  /// <see cref="FontDialogFlags.ShowEffects"/>, the colour with <see cref="FontDialogFlags.ShowColor"/>.
+  /// </para>
+  /// <para>
+  /// The panel applies as the user goes and has no Apply button, so with
+  /// <see cref="FontDialogFlags.ShowApply"/> every change raises <see cref="FontDialogOptions.Apply"/>
+  /// as it happens. <see cref="FontDialogFlags.FixedPitchOnly"/> cannot filter the panel's list; a
+  /// proportional choice is refused with an alert and the panel opens again. The panel lists
+  /// installed fonts only and has no Help button; the Windows font-list switches change nothing.
+  /// </para>
+  /// </remarks>
+  public FontDialogResult? ShowFontDialog(in FontDialogOptions options) {
+    var font = options.Font;
     var manager = CocoaRuntime.SendToClass("NSFontManager", "sharedFontManager");
     var initial = CocoaRuntime.NSFontOf(font);
     if (manager == 0 || initial == 0)
       return null;
 
-    CocoaRuntime.SendVoid(manager, CocoaRuntime.sel_registerName("setSelectedFont:isMultiple:"), initial, false);
+    var apply = options.Has(FontDialogFlags.ShowApply) ? options.Apply : null;
+    var effects = options.Has(FontDialogFlags.ShowEffects);
+    var colour = options.Color;
+    while (true) {
+      CocoaRuntime.SendVoid(manager, CocoaRuntime.sel_registerName("setSelectedFont:isMultiple:"), initial, false);
 
-    // fontPanel:YES creates the panel if there is not one yet.
-    var panel = CocoaRuntime.SendBoolArgument(manager, CocoaRuntime.sel_registerName("fontPanel:"), true);
-    if (panel == 0 || !RunPanel(panel))
-      return null;
+      // fontPanel:YES creates the panel if there is not one yet.
+      var panel = CocoaRuntime.SendBoolArgument(manager, CocoaRuntime.sel_registerName("fontPanel:"), true);
+      if (panel == 0)
+        return null;
 
+      var attributes = CocoaRuntime.SendToClass("NSDictionary", "dictionary");
+      var last = default(FontDialogResult?);
+      void Poll() {
+        if (attributes != 0)
+          attributes = CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertAttributes:"), attributes);
+
+        if (apply is null || ReadFontPanel(manager, initial, font, attributes, effects, colour) is not { } current || current == last)
+          return;
+
+        last = current;
+        apply(current);
+      }
+
+      if (!RunPanel(panel, Poll))
+        return null;
+
+      Poll();
+      if (ReadFontPanel(manager, initial, font, attributes, effects, colour) is not { } chosen
+          || (chosen.Font == font && chosen.Color == colour))
+        return null;
+
+      if (options.Has(FontDialogFlags.FixedPitchOnly) && !IsFixedPitch(manager, initial)) {
+        this.ShowMessageBox("Choose a fixed-pitch font.", "Font", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        continue;
+      }
+
+      return chosen;
+    }
+  }
+
+  /// <summary>
+  /// What the font panel holds now: <c>convertFont:</c> of the font handed in, with the underline,
+  /// strikethrough and colour the folded attribute changes carry.
+  /// </summary>
+  private static FontDialogResult? ReadFontPanel(nint manager, nint initial, Font font, nint attributes, bool effects, Color colour) {
     var chosen = CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertFont:"), initial);
-    if (chosen == 0 || CocoaRuntime.SendBool(chosen, CocoaRuntime.sel_registerName("isEqual:"), initial))
+    if (chosen == 0)
       return null;
 
     var family = CocoaRuntime.SendPointer(chosen, CocoaRuntime.sel_registerName("familyName"));
@@ -509,16 +688,43 @@ public sealed class CocoaBackend : IPlatformBackend {
 
     // NSFontTraitMask: italic is bit 0, bold bit 1 — the same pair the rich text box converts with.
     var traits = CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("traitsOfFont:"), chosen);
-    var style = FontStyle.Regular;
+    var style = font.Style & (FontStyle.Underline | FontStyle.Strikeout);
     if ((traits & 2) != 0)
       style |= FontStyle.Bold;
     if ((traits & 1) != 0)
       style |= FontStyle.Italic;
 
-    return new(
-        name.Length > 0 ? name : font.Family,
-        size > 0 ? (float)size : font.SizeInPoints,
-        style);
+    if (effects && attributes != 0) {
+      if (Attribute(attributes, "NSUnderline") is var underline and not 0)
+        style = CocoaRuntime.SendInteger(underline, CocoaRuntime.sel_registerName("integerValue")) != 0 ? style | FontStyle.Underline : style & ~FontStyle.Underline;
+      if (Attribute(attributes, "NSStrikethrough") is var strike and not 0)
+        style = CocoaRuntime.SendInteger(strike, CocoaRuntime.sel_registerName("integerValue")) != 0 ? style | FontStyle.Strikeout : style & ~FontStyle.Strikeout;
+      if (ReadColor(Attribute(attributes, "NSColor")) is { } picked)
+        colour = picked;
+    }
+
+    return new FontDialogResult(
+        new Font(name.Length > 0 ? name : font.Family, size > 0 ? (float)size : font.SizeInPoints, style),
+        colour);
+  }
+
+  /// <summary>One entry of an attribute dictionary by its key's string value, or 0.</summary>
+  private static nint Attribute(nint attributes, string key) {
+    var text = CocoaRuntime.NSString(key);
+    if (text == 0)
+      return 0;
+
+    try {
+      return CocoaRuntime.SendPointer(attributes, CocoaRuntime.sel_registerName("objectForKey:"), text);
+    } finally {
+      CocoaNative.CFRelease(text);
+    }
+  }
+
+  /// <summary>Whether the panel's current choice is a fixed-pitch font.</summary>
+  private static bool IsFixedPitch(nint manager, nint initial) {
+    var chosen = CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertFont:"), initial);
+    return chosen != 0 && CocoaRuntime.SendBool(chosen, CocoaRuntime.sel_registerName("isFixedPitch"));
   }
 
   /// <inheritdoc/>

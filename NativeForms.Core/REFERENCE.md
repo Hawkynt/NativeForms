@@ -1222,12 +1222,17 @@ The syntactic class of a `CodeToken`, mapped to a colour by `CodeTextBox`.
 
 The platform's native color picker. `Color` seeds the initial selection and carries the chosen color after `OK`.
 
-Inherits `CommonDialog`.
+Inherits `CommonDialog`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ColorDialog` | `ColorDialog()` | Creates a dialog bound to whatever backend the application runs on. |
+| `AllowFullOpen` | `bool AllowFullOpen { get; set; }` | Whether the user may open the custom-colour editor. Default `true`. |
+| `AnyColor` | `bool AnyColor { get; set; }` | Whether every available colour is offered among the basic ones. Default `false`. |
 | `Color` | `Color Color { get; set; }` | The chosen color after OK; pre-selects the picker before. |
+| `FullOpen` | `bool FullOpen { get; set; }` | Whether the custom-colour editor is open when the dialog appears. Default `false`. |
+| `ShowHelp` | `bool ShowHelp { get; set; }` | Whether the dialog shows a Help button, which raises `HelpRequest`. Default `false`. |
+| `SolidColorOnly` | `bool SolidColorOnly { get; set; }` | Whether only solid (undithered) colours may be picked. Default `false`. |
 
 #### `ColorPicker`
 
@@ -1371,10 +1376,15 @@ How a `ComboBox` presents its field, matching `System.Windows.Forms.ComboBoxStyl
 
 Base class for the native common dialogs (`OpenFileDialog`, `ColorDialog` …). A dialog object is a thin option holder: `ShowDialog` hands the options to the running backend, which presents the platform's own dialog application-modal and blocks until it closes.
 
+Inherits `Component`. Implements `IDisposable`.
+
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `CommonDialog` | `protected CommonDialog()` | Creates a dialog bound to whatever backend the application runs on. |
+| `Tag` | `object Tag { get; set; }` | Any object the application wants to keep with the dialog; the toolkit never reads it. |
+| `OnHelpRequest` | `protected virtual void OnHelpRequest(EventArgs e)` | Raises `HelpRequest`. |
 | `ShowDialog` | `DialogResult ShowDialog()` | Shows the native dialog and blocks until it closes. Returns `OK` when the user confirmed (the dialog's properties then carry the choice) or `Cancel` when they backed out. |
+| `HelpRequest` | `event EventHandler HelpRequest` | Raised when the user presses the dialog's Help button — shown when the dialog's `ShowHelp` is set and the platform's dialog can carry one (see `docs/backends.md`). |
 
 #### `CompletionRequest`
 
@@ -2551,17 +2561,33 @@ Inherits `OwnerDrawnControl`.
 
 #### `FileDialog`
 
-Shared options of the native open/save dialogs: the file name, the type filter in WinForms syntax, the start directory and the caption.
+Shared options of the native open/save dialogs: the file name, the type filter in WinForms syntax, the start directory, the caption, and the checks run on what the user confirms.
 
-Inherits `CommonDialog`.
+Inherits `CommonDialog`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `AddExtension` | `bool AddExtension { get; set; }` | Whether a name typed without an extension gets the current filter's (or `DefaultExt`). Default `true`. |
+| `AddToRecent` | `bool AddToRecent { get; set; }` | Whether the chosen file is added to the platform's recent documents. Default `true`. |
+| `AutoUpgradeEnabled` | `bool AutoUpgradeEnabled { get; set; }` | Whether the platform's current file dialog is used rather than its legacy one. Default `true`. |
+| `CheckFileExists` | `virtual bool CheckFileExists { get; set; }` | Whether a name that does not exist is refused with a warning. Default `false` (`true` for `OpenFileDialog`). |
+| `CheckPathExists` | `bool CheckPathExists { get; set; }` | Whether a name whose folder does not exist is refused with a warning. Default `true`. |
+| `DefaultExt` | `string DefaultExt { get; set; }` | The extension, without its dot, given to a name typed without one when the current filter entry offers none (a leading dot is dropped). Empty adds none. |
+| `DereferenceLinks` | `bool DereferenceLinks { get; set; }` | Whether a chosen shortcut or symbolic link answers with its target. Default `true`. |
 | `FileName` | `string FileName { get; set; }` | The selected file's absolute path after OK; pre-fills the dialog's name box before. |
 | `FilterIndex` | `int FilterIndex { get; set; }` | The 1-based index of the initially selected `Filter` entry, as in WinForms. |
 | `Filter` | `string Filter { get; set; }` | The type filter in WinForms syntax — display texts and glob patterns alternating around `'\|'`, for example `"Text files\|*.txt\|All files\|*.*"`. Empty shows every file. |
 | `InitialDirectory` | `string InitialDirectory { get; set; }` | The directory the dialog starts in; empty picks the platform default. |
+| `OkRequiresInteraction` | `bool OkRequiresInteraction { get; set; }` | Whether OK stays disabled until the user has interacted with the view. Default `false`. |
+| `RestoreDirectory` | `bool RestoreDirectory { get; set; }` | Whether the process's current directory is put back after the dialog closes. Default `false`. |
+| `ShowHelp` | `bool ShowHelp { get; set; }` | Whether the dialog shows a Help button, which raises `HelpRequest`. Default `false`. |
+| `ShowHiddenFiles` | `bool ShowHiddenFiles { get; set; }` | Whether hidden and system files are listed. Default `false`. |
+| `ShowPinnedPlaces` | `bool ShowPinnedPlaces { get; set; }` | Whether the navigation pane shows the pinned places. Default `true`. |
+| `SupportMultiDottedExtensions` | `bool SupportMultiDottedExtensions { get; set; }` | Whether a filter pattern's extension is everything after its first dot (`*.tar.gz` adds `tar.gz`) rather than its last. Default `false`. |
 | `Title` | `string Title { get; set; }` | The title-bar caption; empty picks the platform default. |
+| `ValidateNames` | `bool ValidateNames { get; set; }` | Whether names are checked for characters a path cannot hold; off skips every check but `FileOk`. Default `true`. |
+| `OnFileOk` | `protected virtual void OnFileOk(CancelEventArgs e)` | Raises `FileOk`. |
+| `FileOk` | `event CancelEventHandler FileOk` | Raised once the user confirmed a choice and every check passed, before the dialog returns; setting `Cancel` refuses it and the dialog stays open (or reopens). `FileName` already carries the choice while the handler runs. |
 
 #### `FilePicker`
 
@@ -2636,16 +2662,27 @@ Inherits `Panel`.
 
 #### `FolderBrowserDialog`
 
-The platform's native "Select folder" dialog. `SelectedPath` seeds the initial location and carries the chosen directory after `OK`.
+The platform's native "Select folder" dialog. `SelectedPath` seeds the initial location and carries the chosen directory after `OK`; with `Multiselect`, `SelectedPaths` carries every chosen directory.
 
-Inherits `CommonDialog`.
+Inherits `CommonDialog`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `FolderBrowserDialog` | `FolderBrowserDialog()` | Creates a dialog bound to whatever backend the application runs on. |
-| `Description` | `string Description { get; set; }` | What the user is asked to pick. The platform folder pickers have no separate description line, so it is shown as the title whenever `Title` is empty. |
-| `SelectedPath` | `string SelectedPath { get; set; }` | The chosen directory after OK; pre-selects the dialog's start location before. |
+| `AddToRecent` | `bool AddToRecent { get; set; }` | Whether the chosen folder is added to the platform's recent items. Default `true`. |
+| `AutoUpgradeEnabled` | `bool AutoUpgradeEnabled { get; set; }` | Whether the platform's current folder picker is used rather than its legacy one. Default `true`. |
+| `Description` | `string Description { get; set; }` | What the user is asked to pick. The platform folder pickers have no separate description line, so it is shown as the title whenever `Title` is empty or `UseDescriptionForTitle` is set. |
+| `InitialDirectory` | `string InitialDirectory { get; set; }` | The directory the dialog starts in when `SelectedPath` is empty; empty picks `RootFolder`. |
+| `Multiselect` | `bool Multiselect { get; set; }` | Whether the user may pick several folders; they arrive in `SelectedPaths`. Default `false`. |
+| `OkRequiresInteraction` | `bool OkRequiresInteraction { get; set; }` | Whether OK stays disabled until the user has interacted with the view. Default `false`. |
+| `RootFolder` | `SpecialFolder RootFolder { get; set; }` | The special folder the browse starts from: the root of the legacy Win32 tree, and everywhere the start location while neither `SelectedPath` nor `InitialDirectory` is set. Default `Desktop`, which leaves the start to the platform. |
+| `SelectedPath` | `string SelectedPath { get; set; }` | The chosen directory after OK (the first, with `Multiselect`); pre-selects the dialog's start location before. |
+| `SelectedPaths` | `string[] SelectedPaths { get; }` | Every chosen directory after OK — one element unless `Multiselect`. |
+| `ShowHiddenFiles` | `bool ShowHiddenFiles { get; set; }` | Whether hidden and system folders are listed. Default `false`. |
+| `ShowNewFolderButton` | `bool ShowNewFolderButton { get; set; }` | Whether the user may create a folder from the dialog. Default `true`. |
+| `ShowPinnedPlaces` | `bool ShowPinnedPlaces { get; set; }` | Whether the navigation pane shows the pinned places. Default `true`. |
 | `Title` | `string Title { get; set; }` | The title-bar caption; empty falls back to `Description`, then the platform default. |
+| `UseDescriptionForTitle` | `bool UseDescriptionForTitle { get; set; }` | Whether `Description` is the title even when `Title` is set. Default `false`. |
 
 #### `FolderPicker`
 
@@ -2697,14 +2734,29 @@ Inherits `TextSegment`.
 
 #### `FontDialog`
 
-The platform's native font picker. `Font` seeds the initial selection and carries the chosen font after `OK`.
+The platform's native font picker. `Font` (and `Color`) seed the initial selection and carry the choice after `OK`.
 
-Inherits `CommonDialog`.
+Inherits `CommonDialog`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `FontDialog` | `FontDialog()` | Creates a dialog bound to whatever backend the application runs on. |
-| `Font` | `Font Font { get; set; }` | The chosen font after OK; pre-selects the picker before. |
+| `AllowScriptChange` | `bool AllowScriptChange { get; set; }` | Whether the user may change the font's character set. Default `true`. |
+| `AllowSimulations` | `bool AllowSimulations { get; set; }` | Whether synthesised bold and italic styles are offered. Default `true`. |
+| `AllowVectorFonts` | `bool AllowVectorFonts { get; set; }` | Whether vector fonts are offered. Default `true`. |
+| `AllowVerticalFonts` | `bool AllowVerticalFonts { get; set; }` | Whether vertical fonts are offered. Default `true`. |
+| `Color` | `Color Color { get; set; }` | The chosen text colour after OK, offered while `ShowColor` is set. Default black. |
+| `FixedPitchOnly` | `bool FixedPitchOnly { get; set; }` | Whether only fixed-pitch fonts are offered. Default `false`. |
+| `FontMustExist` | `bool FontMustExist { get; set; }` | Whether a typed font or style that does not exist is refused. Default `false`. |
+| `Font` | `Font Font { get; set; }` | The chosen font after OK (underline and strikeout in its style); pre-selects the picker before. |
+| `MaxSize` | `int MaxSize { get; set; }` | The largest point size the user may pick, or 0 for no limit. |
+| `MinSize` | `int MinSize { get; set; }` | The smallest point size the user may pick, or 0 for no limit. |
+| `ScriptsOnly` | `bool ScriptsOnly { get; set; }` | Whether only fonts for non-symbol character sets are offered. Default `false`. |
+| `ShowApply` | `bool ShowApply { get; set; }` | Whether the dialog shows an Apply button, which raises `Apply`. Default `false`. |
+| `ShowColor` | `bool ShowColor { get; set; }` | Whether the dialog offers a text colour (`Color`); needs `ShowEffects`. Default `false`. |
+| `ShowEffects` | `bool ShowEffects { get; set; }` | Whether the dialog offers underline and strikeout. Default `true`. |
+| `ShowHelp` | `bool ShowHelp { get; set; }` | Whether the dialog shows a Help button, which raises `HelpRequest`. Default `false`. |
+| `Apply` | `event EventHandler Apply` | Raised when the user presses the Apply button `ShowApply` shows; `Font` and `Color` already carry the dialog's current choice. |
 
 #### `Form`
 
@@ -4657,13 +4709,18 @@ Inherits `UpDownBase`.
 
 The platform's native "Open file" dialog. Set the options, call `ShowDialog`, and read `FileName` (or `FileNames` with `Multiselect`) after `OK`.
 
-Inherits `FileDialog`.
+Inherits `FileDialog`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `OpenFileDialog` | `OpenFileDialog()` | Creates a dialog bound to whatever backend the application runs on. |
+| `CheckFileExists` | `override bool CheckFileExists { get; set; }` | Whether a name that does not exist is refused with a warning. Default `true`. |
 | `FileNames` | `string[] FileNames { get; }` | All selected absolute paths after OK — one element unless `Multiselect`. |
 | `Multiselect` | `bool Multiselect { get; set; }` | Whether the user may pick several files at once; they arrive in `FileNames`. |
+| `ReadOnlyChecked` | `bool ReadOnlyChecked { get; set; }` | Whether the "open as read-only" box is ticked: its start state, and after OK the user's answer. Default `false`. |
+| `SelectReadOnly` | `bool SelectReadOnly { get; set; }` | Whether read-only files may be chosen; off refuses them with a warning. Default `true`. |
+| `ShowPreview` | `bool ShowPreview { get; set; }` | Whether the dialog shows a preview of the selected file. Default `false`. |
+| `ShowReadOnly` | `bool ShowReadOnly { get; set; }` | Whether the dialog shows an "open as read-only" check box (`ReadOnlyChecked`). Default `false`. |
 
 #### `Orientation`
 
@@ -5554,13 +5611,17 @@ The unit a `Ruler` labels its scale in.
 
 #### `SaveFileDialog`
 
-The platform's native "Save file" dialog (prompting before overwriting an existing file). Set the options, call `ShowDialog`, and read `FileName` after `OK`.
+The platform's native "Save file" dialog. Set the options, call `ShowDialog`, and read `FileName` after `OK`. It asks before overwriting an existing file unless `OverwritePrompt` is switched off.
 
-Inherits `FileDialog`.
+Inherits `FileDialog`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `SaveFileDialog` | `SaveFileDialog()` | Creates a dialog bound to whatever backend the application runs on. |
+| `CheckWriteAccess` | `bool CheckWriteAccess { get; set; }` | Whether the chosen file is checked to be writable before the dialog returns. Default `true`. |
+| `CreatePrompt` | `bool CreatePrompt { get; set; }` | Whether the user is asked before a file that does not exist yet is created. Default `false`. |
+| `ExpandedMode` | `bool ExpandedMode { get; set; }` | Whether the dialog opens with its folder browser expanded. Default `true`. |
+| `OverwritePrompt` | `bool OverwritePrompt { get; set; }` | Whether the user is asked before an existing file is overwritten. Default `true`. |
 
 #### `ScrollBar`
 
@@ -5820,6 +5881,13 @@ The built-in user-facing strings the toolkit itself renders, gathered behind set
 | `CalendarToday` | `static string CalendarToday { get; set; }` | The caption of a `MonthCalendar`'s today row; `{0}` is today's date in `DateTimeFormat`'s `MM/dd/yyyy`. |
 | `DateTimeFormat` | `static IFormatProvider DateTimeFormat { get; set; }` | The format provider behind every date/time string the toolkit renders (the calendar's month title, `DateTimePicker` text). Typically a hand-built `DateTimeFormatInfo` carrying localized month/day names. |
 | `DefaultListViewGroupHeader` | `static string DefaultListViewGroupHeader { get; set; }` | The header of the implicit `ListView` group holding ungrouped items. |
+| `FileDialogCreatePrompt` | `static string FileDialogCreatePrompt { get; set; }` | A save dialog's question before creating (`CreatePrompt`): `{0}` the path. |
+| `FileDialogFileNotFound` | `static string FileDialogFileNotFound { get; set; }` | A file dialog's warning when `CheckFileExists` refuses a name: `{0}` the path. |
+| `FileDialogInvalidName` | `static string FileDialogInvalidName { get; set; }` | A file dialog's warning when `ValidateNames` refuses a name: `{0}` the path. |
+| `FileDialogNoWriteAccess` | `static string FileDialogNoWriteAccess { get; set; }` | A save dialog's warning when `CheckWriteAccess` refuses a name: `{0}` the path. |
+| `FileDialogOverwritePrompt` | `static string FileDialogOverwritePrompt { get; set; }` | A save dialog's question before overwriting (`OverwritePrompt`): `{0}` the path. |
+| `FileDialogPathNotFound` | `static string FileDialogPathNotFound { get; set; }` | A file dialog's warning when `CheckPathExists` refuses a name: `{0}` the path. |
+| `FileDialogReadOnly` | `static string FileDialogReadOnly { get; set; }` | An open dialog's warning when `SelectReadOnly` is off and a read-only file was chosen: `{0}` the path. |
 | `FilterAll` | `static string FilterAll { get; set; }` | The all-or-nothing entry heading a column's filter menu. |
 | `FilterBlank` | `static string FilterBlank { get; set; }` | What a column's filter menu calls the empty value, which would otherwise be a blank row. |
 | `FindMatchCount` | `static string FindMatchCount { get; set; }` | A `CodeTextBox` find bar's position among the matches: `{0}` the current one, `{1}` the count. |
@@ -7203,7 +7271,7 @@ Inherits `EventArgs`.
 
 ### Namespace `Hawkynt.NativeForms.Backends`
 
-[`BackendRegistry`](#backendregistry) · [`ContextMenuRequestedEventArgs`](#contextmenurequestedeventargs) · [`ExternalDropBridge`](#externaldropbridge) · [`FileDialogFilter`](#filedialogfilter) · [`FileDialogKind`](#filedialogkind) · [`FileDialogOptions`](#filedialogoptions) · [`IButtonPeer`](#ibuttonpeer) · [`ICanvasPeer`](#icanvaspeer) · [`ICheckBoxPeer`](#icheckboxpeer) · [`IComboBoxPeer`](#icomboboxpeer) · [`IContainerPeer`](#icontainerpeer) · [`IControlPeer`](#icontrolpeer) · [`IFileDragSourcePeer`](#ifiledragsourcepeer) · [`IGroupBoxPeer`](#igroupboxpeer) · [`ILabelPeer`](#ilabelpeer) · [`ILinkLabelPeer`](#ilinklabelpeer) · [`IListBoxPeer`](#ilistboxpeer) · [`INotifyIconPeer`](#inotifyiconpeer) · [`IPlatformBackend`](#iplatformbackend) · [`IPopupPeer`](#ipopuppeer) · [`IProgressBarPeer`](#iprogressbarpeer) · [`IRadioButtonPeer`](#iradiobuttonpeer) · [`IRichTextBoxPeer`](#irichtextboxpeer) · [`IScrollBarPeer`](#iscrollbarpeer) · [`ITextBoxPeer`](#itextboxpeer) · [`ITimerPeer`](#itimerpeer) · [`ITrackBarPeer`](#itrackbarpeer) · [`ITrackBarTickPeer`](#itrackbartickpeer) · [`IVirtualFileDragSourcePeer`](#ivirtualfiledragsourcepeer) · [`IWebViewPeer`](#iwebviewpeer) · [`IWindowPeer`](#iwindowpeer)
+[`BackendRegistry`](#backendregistry) · [`ColorDialogFlags`](#colordialogflags) · [`ColorDialogOptions`](#colordialogoptions) · [`ContextMenuRequestedEventArgs`](#contextmenurequestedeventargs) · [`ExternalDropBridge`](#externaldropbridge) · [`FileDialogFilter`](#filedialogfilter) · [`FileDialogFlags`](#filedialogflags) · [`FileDialogKind`](#filedialogkind) · [`FileDialogOptions`](#filedialogoptions) · [`FontDialogFlags`](#fontdialogflags) · [`FontDialogOptions`](#fontdialogoptions) · [`FontDialogResult`](#fontdialogresult) · [`IButtonPeer`](#ibuttonpeer) · [`ICanvasPeer`](#icanvaspeer) · [`ICheckBoxPeer`](#icheckboxpeer) · [`IComboBoxPeer`](#icomboboxpeer) · [`IContainerPeer`](#icontainerpeer) · [`IControlPeer`](#icontrolpeer) · [`IFileDragSourcePeer`](#ifiledragsourcepeer) · [`IGroupBoxPeer`](#igroupboxpeer) · [`ILabelPeer`](#ilabelpeer) · [`ILinkLabelPeer`](#ilinklabelpeer) · [`IListBoxPeer`](#ilistboxpeer) · [`INotifyIconPeer`](#inotifyiconpeer) · [`IPlatformBackend`](#iplatformbackend) · [`IPopupPeer`](#ipopuppeer) · [`IProgressBarPeer`](#iprogressbarpeer) · [`IRadioButtonPeer`](#iradiobuttonpeer) · [`IRichTextBoxPeer`](#irichtextboxpeer) · [`IScrollBarPeer`](#iscrollbarpeer) · [`ITextBoxPeer`](#itextboxpeer) · [`ITimerPeer`](#itimerpeer) · [`ITrackBarPeer`](#itrackbarpeer) · [`ITrackBarTickPeer`](#itrackbartickpeer) · [`IVirtualFileDragSourcePeer`](#ivirtualfiledragsourcepeer) · [`IWebViewPeer`](#iwebviewpeer) · [`IWindowPeer`](#iwindowpeer)
 
 #### `BackendRegistry`
 
@@ -7215,6 +7283,30 @@ The set of platform backends available to this process and the logic that select
 | `Clear` | `static void Clear()` | Removes every registered backend. Intended for tests. |
 | `Register` | `static void Register(IPlatformBackend backend)` | Adds a backend. Idempotent per concrete type: registering the same backend type twice keeps only the first. |
 | `Resolve` | `static IPlatformBackend Resolve()` | Returns the first registered backend that supports the current OS. |
+
+#### `ColorDialogFlags`
+
+The behaviour switches of a colour dialog (`Flags`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | Nothing set. |
+| `AllowFullOpen` | `1` | The user may open the custom-colour editor. |
+| `FullOpen` | `2` | The custom-colour editor is open from the start. |
+| `AnyColor` | `4` | Every available colour is offered, not only the basic set. |
+| `SolidColorOnly` | `8` | Only solid (undithered) colours may be picked. |
+| `ShowHelp` | `16` | The dialog shows a Help button (`HelpRequested`). |
+
+#### `ColorDialogOptions`
+
+Everything a backend needs to show the native colour picker — the marshalled form of `ColorDialog`, passed by `in` reference through `ShowColorDialog`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Color` | `Color Color { get; init; }` | The colour preselected. |
+| `Flags` | `ColorDialogFlags Flags { get; init; }` | The behaviour switches; see `ColorDialogFlags`. |
+| `HelpRequested` | `Action HelpRequested { get; init; }` | Called when the user presses the Help button `ShowHelp` asked for. |
+| `Has` | `bool Has(ColorDialogFlags flag)` | Whether `flag` is set in `Flags`. |
 
 #### `ContextMenuRequestedEventArgs`
 
@@ -7250,6 +7342,34 @@ One entry of a file dialog's type drop-down: a display name plus its glob patter
 | `Name` | `string Name { get; }` | The human-readable entry name (for example `"Text files"`). |
 | `Patterns` | `string Patterns { get; }` | The glob patterns, `';'`-separated (for example `"*.txt;*.log"`). |
 
+#### `FileDialogFlags`
+
+The behaviour switches of a file, save or folder dialog (`Flags`), and the checks a backend performs itself (`HandledFileDialogFlags`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | Nothing set. |
+| `CheckFileExists` | `1` | The chosen file must exist. |
+| `CheckPathExists` | `2` | The chosen file's directory must exist. |
+| `OverwritePrompt` | `4` | A save dialog asks before overwriting an existing file. |
+| `CreatePrompt` | `8` | A save dialog asks before creating a file that does not exist yet. |
+| `AddExtension` | `16` | A name typed without an extension gets the filter's or the default extension. |
+| `ValidateNames` | `32` | Names are checked for characters a path cannot hold. |
+| `DereferenceLinks` | `64` | A chosen shortcut or symbolic link answers with its target. |
+| `CheckWriteAccess` | `128` | A save dialog checks that the chosen file can be written. |
+| `SelectReadOnly` | `256` | Read-only files may be chosen; without it they are refused. |
+| `ShowReadOnly` | `512` | An open dialog shows the "open as read-only" check box. |
+| `ReadOnlyChecked` | `1024` | The "open as read-only" check box starts ticked. |
+| `ShowPreview` | `2048` | An open dialog shows a preview of the selected file. |
+| `ShowHelp` | `4096` | The dialog shows a Help button (`HelpRequested`). |
+| `ShowHiddenFiles` | `8192` | Hidden and system files are listed. |
+| `AddToRecent` | `16384` | The chosen item is added to the platform's recent documents. |
+| `ShowPinnedPlaces` | `32768` | The navigation pane shows the pinned places. |
+| `OkRequiresInteraction` | `65536` | OK stays disabled until the user has interacted with the view. |
+| `AutoUpgrade` | `131072` | The platform's current dialog generation is used rather than its legacy one. |
+| `ExpandedMode` | `262144` | A save dialog opens with its browser expanded. |
+| `ShowNewFolderButton` | `524288` | A folder dialog lets the user create a folder. |
+
 #### `FileDialogKind`
 
 Which native file dialog `ShowFileDialog` presents.
@@ -7257,8 +7377,8 @@ Which native file dialog `ShowFileDialog` presents.
 | Value | Numeric | Summary |
 | --- | --- | --- |
 | `Open` | `0` | Pick one or more existing files to open. |
-| `Save` | `1` | Pick a target path to save to (prompting before overwriting). |
-| `SelectFolder` | `2` | Pick a directory. |
+| `Save` | `1` | Pick a target path to save to. |
+| `SelectFolder` | `2` | Pick one or more directories. |
 
 #### `FileDialogOptions`
 
@@ -7266,13 +7386,66 @@ Everything a backend needs to show a native file, save or folder dialog — the 
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `DefaultExtension` | `string DefaultExtension { get; init; }` | The extension, without a dot, a backend that adds extensions itself appends; may be null or empty. |
 | `FileName` | `string FileName { get; init; }` | The pre-filled file name (save) or initial selection (open); may be empty. |
 | `FilterIndex` | `int FilterIndex { get; init; }` | The 1-based index of the initially selected filter entry, as in WinForms. |
 | `Filters` | `FileDialogFilter[] Filters { get; init; }` | The parsed filter entries; empty shows every file. |
+| `Flags` | `FileDialogFlags Flags { get; init; }` | The behaviour switches; see `FileDialogFlags`. |
+| `HelpRequested` | `Action HelpRequested { get; init; }` | Called when the user presses the Help button `ShowHelp` asked for. |
 | `InitialDirectory` | `string InitialDirectory { get; init; }` | The directory the dialog starts in; empty picks the platform default. |
 | `Kind` | `FileDialogKind Kind { get; init; }` | Which dialog to present. |
-| `Multiselect` | `bool Multiselect { get; init; }` | Whether an open dialog lets the user pick several files at once. |
+| `Multiselect` | `bool Multiselect { get; init; }` | Whether the user may pick several files (or, for a folder dialog, folders) at once. |
+| `ReadOnlyCheckedChanged` | `Action<bool> ReadOnlyCheckedChanged { get; init; }` | Called before a confirmed dialog returns with whether its "open as read-only" box was ticked. |
+| `RootFolder` | `string RootFolder { get; init; }` | The folder a folder dialog's tree is rooted at (the legacy Win32 browser), or null for the desktop. |
 | `Title` | `string Title { get; init; }` | The title-bar caption; empty picks the platform default. |
+| `Validate` | `Func<string[], string[]> Validate { get; init; }` | The check the dialog's owner runs on the paths the user confirmed, for backends that can keep the dialog open: it answers the paths to return (extensions added, links resolved), or `null` when the dialog must stay open. A backend that calls it returns the very array it answered, so the owner knows not to check again. Null when nothing needs checking. |
+| `Has` | `bool Has(FileDialogFlags flag)` | Whether `flag` is set in `Flags`. |
+
+#### `FontDialogFlags`
+
+The behaviour switches of a font dialog (`Flags`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | Nothing set. |
+| `AllowScriptChange` | `1` | The user may change the character set (script) of the font. |
+| `AllowSimulations` | `2` | Simulated (synthesised bold or italic) styles are offered. |
+| `AllowVectorFonts` | `4` | Vector fonts are offered. |
+| `AllowVerticalFonts` | `8` | Vertical (`@`-prefixed) fonts are offered. |
+| `FixedPitchOnly` | `16` | Only fixed-pitch fonts are offered. |
+| `FontMustExist` | `32` | A typed font or style that does not exist is refused. |
+| `ScriptsOnly` | `64` | Only fonts for non-symbol character sets are offered. |
+| `ShowApply` | `128` | The dialog shows an Apply button (`Apply`). |
+| `ShowColor` | `256` | The dialog offers a text colour (needs `ShowEffects`). |
+| `ShowEffects` | `512` | The dialog offers underline and strikeout. |
+| `ShowHelp` | `1024` | The dialog shows a Help button (`HelpRequested`). |
+
+#### `FontDialogOptions`
+
+Everything a backend needs to show the native font picker — the marshalled form of `FontDialog`, passed by `in` reference through `ShowFontDialog`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Apply` | `Action<FontDialogResult> Apply { get; init; }` | Called with the current choice when the user presses Apply (`ShowApply`). |
+| `Color` | `Color Color { get; init; }` | The text colour preselected (shown with `ShowColor`). |
+| `Flags` | `FontDialogFlags Flags { get; init; }` | The behaviour switches; see `FontDialogFlags`. |
+| `Font` | `Font Font { get; init; }` | The font preselected. |
+| `HelpRequested` | `Action HelpRequested { get; init; }` | Called when the user presses the Help button `ShowHelp` asked for. |
+| `MaxSize` | `int MaxSize { get; init; }` | The largest point size offered, or 0 for no limit. |
+| `MinSize` | `int MinSize { get; init; }` | The smallest point size offered, or 0 for no limit. |
+| `Has` | `bool Has(FontDialogFlags flag)` | Whether `flag` is set in `Flags`. |
+
+#### `FontDialogResult`
+
+What a font dialog answered: the font, with underline and strikeout in its style, and the text colour.
+
+Implements `IEquatable<FontDialogResult>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `FontDialogResult` | `FontDialogResult(Font Font, Color Color)` | What a font dialog answered: the font, with underline and strikeout in its style, and the text colour. |
+| `Color` | `Color Color { get; init; }` |  |
+| `Font` | `Font Font { get; init; }` |  |
 
 #### `IButtonPeer`
 
@@ -7485,6 +7658,7 @@ A platform toolkit binding. One implementation exists per windowing system (Win3
 | `GetCursorPosition` | `Point? GetCursorPosition()` | The pointer's current position in screen coordinates (top-left origin, the space `PointToScreen` maps into), or `null` when the platform cannot report it — the default, so a backend that predates the member keeps compiling. |
 | `GetDpiScale` | `double GetDpiScale()` | The ratio of device pixels to logical (96-DPI) pixels on the primary monitor — 1.0 at 100%, 1.5 at 150%, and so on. The groundwork for per-monitor DPI awareness: callers map logical lengths through it (see `LogicalToDevice`); per-monitor rescale on window move is tracked separately in `docs/PRD.md` §8. |
 | `GetScreenSize` | `Size GetScreenSize()` | The pixel size of the primary screen. The core uses it to place forms whose `StartPosition` asks for centering — the policy stays platform-agnostic and the peers only ever see the resulting bounds. |
+| `HandledFileDialogFlags` | `FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options)` | Which of the checks in `options` the dialog this backend would show for them performs itself (overwrite and create prompts, existence checks, extension adding …); the core runs the rest after the dialog answers. The default claims none. |
 | `MeasureText` | `Size MeasureText(string text, Font font)` | Measures the pixel size `text` would occupy in `font`, without needing a paint surface — the seam auto-sizing controls use before and between paints. Uses the same native text engine as `MeasureText`, so both agree. |
 | `OpenUri` | `bool OpenUri(string uri)` | Hands an absolute URI — a web address, a `file:` URI of a document, a `mailto:` link — to whatever the desktop opens it with (the browser, the help viewer, the mail client) and returns whether the platform accepted it. The seam behind `ShowHelp`. The default declines, so a backend opts in by overriding rather than being broken by a new member. |
 | `Post` | `void Post(Action action)` | Queues `action` for execution on the UI thread the message loop runs on and returns immediately. Safe to call from any thread; the loop executes queued work in posting order. The seam behind `BeginInvoke` and the toolkit's `SynchronizationContext`. |
@@ -7495,8 +7669,10 @@ A platform toolkit binding. One implementation exists per windowing system (Win3
 | `SetClipboardText` | `void SetClipboardText(string text)` | Places plain text on the system clipboard, replacing its current content. The seam behind copy gestures (a grid's Ctrl+C); non-text formats are not part of the contract. |
 | `SetLiteRendering` | `void SetLiteRendering(bool lite)` | Tells the backend that `RenderingMode` switched to or from `Lite`: turn decorative anti-aliasing off and skip an off-screen buffer of its own where the platform already buffers. The default does nothing. |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` | Shows the platform's native color picker preselecting `color`, application-modal. Returns the chosen color, or `null` when cancelled. |
+| `ShowColorDialog` | `Color? ShowColorDialog(in ColorDialogOptions options)` | Shows the platform's native color picker with the full option set of `ColorDialog`. Returns the chosen color, or `null` when cancelled. The default ignores every option but the color. |
 | `ShowFileDialog` | `string[] ShowFileDialog(in FileDialogOptions options)` | Shows the platform's native file, save or folder dialog, application-modal. Returns the chosen absolute path(s) — one element unless `Multiselect` — or `null` when the user cancelled. |
 | `ShowFontDialog` | `Font? ShowFontDialog(Font font)` | Shows the platform's native font picker preselecting `font`, application-modal. Returns the chosen font, or `null` when cancelled. |
+| `ShowFontDialog` | `FontDialogResult? ShowFontDialog(in FontDialogOptions options)` | Shows the platform's native font picker with the full option set of `FontDialog`. Returns the chosen font and text colour, or `null` when cancelled. The default ignores every option but the font and hands the colour back unchanged. |
 | `ShowMessageBox` | `DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer owner = null)` | Shows the platform's native message box, application-modal, and blocks until the user picks a button. With an `owner` the box is owned by (transient to) that window. Returns which button was pressed. |
 | `ThemeChanged` | `event EventHandler ThemeChanged` | Raised after the desktop theme changes (light/dark switch, accent or system-color change, high-contrast toggle). By the time it fires, `Theme` already serves the fresh values; realized owner-drawn controls re-read it and repaint. |
 

@@ -268,7 +268,8 @@ internal static partial class WinFormsMappingValidator {
           problems.Add($"{where}: the enum map goes to {map.Target}, the property is {Plain(to).ToDisplayString()}.");
         break;
       case WinFormsConversion.None:
-        if (from.TypeKind == TypeKind.Enum)
+        // A framework enum both sides use (Environment.SpecialFolder) carries its values over as they are.
+        if (from.TypeKind == TypeKind.Enum && !IsSharedFrameworkType(from, to))
           problems.Add($"{where}: {fromName} is an enum and needs the Enum conversion.");
         else if (fromName != toName && !_compatible.Contains((fromName, toName)))
           problems.Add($"{where}: {fromName} and {toName} differ and need a conversion.");
@@ -280,6 +281,14 @@ internal static partial class WinFormsMappingValidator {
         problems.Add($"{where}: a {p.Conversion} conversion cannot produce {toName}.");
         break;
     }
+  }
+
+  /// <summary>Whether both sides name the same type from outside Windows Forms and the toolkit.</summary>
+  private static bool IsSharedFrameworkType(ITypeSymbol from, ITypeSymbol to) {
+    var name = Plain(from).ToDisplayString();
+    return name == Plain(to).ToDisplayString()
+        && name.StartsWith("System.", StringComparison.Ordinal)
+        && !name.StartsWith("System.Windows.Forms.", StringComparison.Ordinal);
   }
 
   internal static ITypeSymbol Plain(ITypeSymbol type)

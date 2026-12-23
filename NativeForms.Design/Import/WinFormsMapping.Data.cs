@@ -96,11 +96,22 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map("WebBrowserBase", "Control", null) with { IsBase = true },
-    Map("CommonDialog", Component, "CommonDialog") with { IsBase = true },
+    Map("CommonDialog", Component, "CommonDialog") with {
+      IsBase = true,
+      Properties = [
+        ..Same("Tag"),
+      ],
+      Events = [
+        ..Same("HelpRequest"),
+      ],
+    },
     Map("FileDialog", "CommonDialog", "FileDialog") with {
       IsBase = true,
       Properties = [
-        ..Same("FileName", "Filter", "FilterIndex", "InitialDirectory", "Title"),
+        ..Same("AddExtension", "AddToRecent", "AutoUpgradeEnabled", "CheckFileExists", "CheckPathExists", "DefaultExt", "DereferenceLinks", "FileName", "Filter", "FilterIndex", "InitialDirectory", "OkRequiresInteraction", "RestoreDirectory", "ShowHelp", "ShowHiddenFiles", "ShowPinnedPlaces", "SupportMultiDottedExtensions", "Title", "ValidateNames"),
+      ],
+      Events = [
+        ..Same("FileOk"),
       ],
     },
     Map("ToolStripItem", "BindableComponent", "ToolStripItem") with {
@@ -638,23 +649,31 @@ public sealed partial class WinFormsMapping {
     },
     Map("OpenFileDialog", "FileDialog", "OpenFileDialog") with {
       Properties = [
-        ..Same("Multiselect"),
+        ..Same("Multiselect", "ReadOnlyChecked", "SelectReadOnly", "ShowPreview", "ShowReadOnly"),
       ],
     },
-    Map("SaveFileDialog", "FileDialog", "SaveFileDialog"),
+    Map("SaveFileDialog", "FileDialog", "SaveFileDialog") with {
+      Properties = [
+        ..Same("CheckWriteAccess", "CreatePrompt", "ExpandedMode", "OverwritePrompt"),
+      ],
+    },
     Map("FolderBrowserDialog", "CommonDialog", "FolderBrowserDialog") with {
       Properties = [
-        ..Same("Description", "SelectedPath"),
+        ..Same("AddToRecent", "AutoUpgradeEnabled", "Description", "InitialDirectory", "Multiselect", "OkRequiresInteraction", "RootFolder", "SelectedPath", "ShowHiddenFiles", "ShowNewFolderButton", "ShowPinnedPlaces", "UseDescriptionForTitle"),
       ],
     },
     Map("ColorDialog", "CommonDialog", "ColorDialog") with {
       Properties = [
-        ..Same("Color"),
+        ..Same("AllowFullOpen", "AnyColor", "Color", "FullOpen", "ShowHelp", "SolidColorOnly"),
       ],
     },
     Map("FontDialog", "CommonDialog", "FontDialog") with {
       Properties = [
+        ..Same("AllowScriptChange", "AllowSimulations", "AllowVectorFonts", "AllowVerticalFonts", "Color", "FixedPitchOnly", "FontMustExist", "MaxSize", "MinSize", "ScriptsOnly", "ShowApply", "ShowColor", "ShowEffects", "ShowHelp"),
         Convert("Font", WinFormsConversion.Font),
+      ],
+      Events = [
+        ..Same("Apply"),
       ],
     },
 

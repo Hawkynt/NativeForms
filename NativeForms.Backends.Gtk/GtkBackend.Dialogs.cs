@@ -87,7 +87,22 @@ public sealed partial class GtkBackend {
   }
 
   /// <inheritdoc/>
-  public string[]? ShowFileDialog(in FileDialogOptions options) {
+  /// <remarks>
+  /// <para>
+  /// <c>gtk_dialog_run</c> returns without destroying the chooser, so a response that must not close it
+  /// — Help, or a confirmed choice <see cref="FileDialogOptions.Validate"/> refuses — simply runs it
+  /// again, and the user finds the dialog exactly as they left it. GTK's own overwrite confirmation
+  /// is off: the core asks instead, after adding the extension, so the question is about the file
+  /// that will actually be written.
+  /// </para>
+  /// <para>
+  /// The read-only box is the chooser's extra widget, the preview an image the chooser's
+  /// <c>update-preview</c> signal fills, and a confirmed choice goes into GTK's recent files when
+  /// <see cref="FileDialogFlags.AddToRecent"/> asks. Pinned places, the interaction requirement, the
+  /// legacy dialog and the save dialog's compact mode have no GTK counterpart (docs/backends.md).
+  /// </para>
+  /// </remarks>
+  public unsafe string[]? ShowFileDialog(in FileDialogOptions options) {
     EnsureInitialized();
 
     var (action, acceptLabel) = options.Kind switch {
@@ -96,8 +111,12 @@ public sealed partial class GtkBackend {
       _ => (NativeMethods.GTK_FILE_CHOOSER_ACTION_OPEN, "_Open"),
     };
 
-    var dialog = NativeMethods.gtk_file_chooser_dialog_new(options.Title, 0, action, 0);
+    var dialog = NativeMethods.gtk_file_chooser_dialog_new(options.Title ?? string.Empty, 0, action, 0);
+    var preview = default(GCHandle);
     try {
+      if (options.Has(FileDialogFlags.ShowHelp) && options.HelpRequested is not null)
+        NativeMethods.gtk_dialog_add_button(dialog, "_Help", NativeMethods.GTK_RESPONSE_HELP);
+
       NativeMethods.gtk_dialog_add_button(dialog, "_Cancel", NativeMethods.GTK_RESPONSE_CANCEL);
       NativeMethods.gtk_dialog_add_button(dialog, acceptLabel, NativeMethods.GTK_RESPONSE_ACCEPT);
       NativeMethods.gtk_dialog_set_default_response(dialog, NativeMethods.GTK_RESPONSE_ACCEPT);
@@ -105,32 +124,153 @@ public sealed partial class GtkBackend {
       if (!string.IsNullOrEmpty(options.InitialDirectory))
         NativeMethods.gtk_file_chooser_set_current_folder(dialog, options.InitialDirectory);
 
+      if (!string.IsNullOrEmpty(options.RootFolder))
+        NativeMethods.gtk_file_chooser_add_shortcut_folder(dialog, options.RootFolder, 0);
+
+      NativeMethods.gtk_file_chooser_set_show_hidden(dialog, options.Has(FileDialogFlags.ShowHiddenFiles) ? 1 : 0);
+
+      nint readOnly = 0;
       switch (options.Kind) {
         case FileDialogKind.Save:
-          NativeMethods.gtk_file_chooser_set_do_overwrite_confirmation(dialog, 1);
+          NativeMethods.gtk_file_chooser_set_do_overwrite_confirmation(dialog, 0);
           if (!string.IsNullOrEmpty(options.FileName))
             NativeMethods.gtk_file_chooser_set_current_name(dialog, Path.GetFileName(options.FileName));
           break;
-        case FileDialogKind.Open when options.Multiselect:
-          NativeMethods.gtk_file_chooser_set_select_multiple(dialog, 1);
+        case FileDialogKind.SelectFolder:
+          NativeMethods.gtk_file_chooser_set_create_folders(dialog, options.Has(FileDialogFlags.ShowNewFolderButton) ? 1 : 0);
+          break;
+        case FileDialogKind.Open:
+          if (options.Has(FileDialogFlags.ShowReadOnly)) {
+            readOnly = NativeMethods.gtk_check_button_new_with_label("Open as read-only");
+            NativeMethods.gtk_toggle_button_set_active(readOnly, options.Has(FileDialogFlags.ReadOnlyChecked) ? 1 : 0);
+            NativeMethods.gtk_widget_show(readOnly);
+            NativeMethods.gtk_file_chooser_set_extra_widget(dialog, readOnly);
+          }
+
+          if (options.Has(FileDialogFlags.ShowPreview)) {
+            var image = NativeMethods.gtk_image_new();
+            NativeMethods.gtk_file_chooser_set_preview_widget(dialog, image);
+            preview = GCHandle.Alloc(new PreviewTarget(image));
+            NativeMethods.g_signal_connect_data(dialog, "update-preview",
+                (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnUpdatePreview, GCHandle.ToIntPtr(preview), 0, 0);
+          }
+
           break;
       }
 
-      AddFilters(dialog, options.Filters, options.FilterIndex);
+      if (options.Multiselect && options.Kind != FileDialogKind.Save)
+        NativeMethods.gtk_file_chooser_set_select_multiple(dialog, 1);
 
-      if (NativeMethods.gtk_dialog_run(dialog) != NativeMethods.GTK_RESPONSE_ACCEPT)
-        return null;
+      AddFilters(dialog, options.Filters ?? [], options.FilterIndex);
 
-      return options.Multiselect ? ReadFilenameList(dialog) : ReadSingleFilename(dialog);
+      while (true) {
+        var response = NativeMethods.gtk_dialog_run(dialog);
+        if (response == NativeMethods.GTK_RESPONSE_HELP) {
+          options.HelpRequested?.Invoke();
+          continue;
+        }
+
+        if (response != NativeMethods.GTK_RESPONSE_ACCEPT)
+          return null;
+
+        var paths = options.Multiselect && options.Kind != FileDialogKind.Save ? ReadFilenameList(dialog) : ReadSingleFilename(dialog);
+        if (paths is null)
+          continue;
+
+        if (options.Validate is { } validate) {
+          if (validate(paths) is not { } accepted)
+            continue;
+
+          paths = accepted;
+        }
+
+        if (readOnly != 0)
+          options.ReadOnlyCheckedChanged?.Invoke(NativeMethods.gtk_toggle_button_get_active(readOnly) != 0);
+
+        if (options.Has(FileDialogFlags.AddToRecent))
+          AddToRecent(paths);
+
+        return paths;
+      }
     } finally {
       NativeMethods.gtk_widget_destroy(dialog);
+      if (preview.IsAllocated)
+        preview.Free();
     }
   }
 
   /// <inheritdoc/>
-  public Color? ShowColorDialog(Color color) {
+  public FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options) => FileDialogFlags.None;
+
+  /// <summary>The preview pane a chooser's <c>update-preview</c> handler fills.</summary>
+  private sealed class PreviewTarget(nint image) {
+    public nint Image { get; } = image;
+  }
+
+  /// <summary>
+  /// The chooser's <c>update-preview</c> signal, <c>void (GtkFileChooser*, gpointer)</c>: loads the
+  /// selected file into the preview image when it is one GdkPixbuf can read, and hides the pane
+  /// otherwise.
+  /// </summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
+  private static void OnUpdatePreview(nint chooser, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not PreviewTarget target)
+      return;
+
+    var shown = false;
+    var raw = NativeMethods.gtk_file_chooser_get_preview_filename(chooser);
+    if (raw != 0) {
+      try {
+        var path = Marshal.PtrToStringUTF8(raw);
+        var pixbuf = string.IsNullOrEmpty(path) || Directory.Exists(path) ? 0 : NativeMethods.gdk_pixbuf_new_from_file_at_size(path, 160, 160, 0);
+        if (pixbuf != 0) {
+          NativeMethods.gtk_image_set_from_pixbuf(target.Image, pixbuf);
+          NativeMethods.g_object_unref(pixbuf);
+          shown = true;
+        }
+      } finally {
+        NativeMethods.g_free(raw);
+      }
+    }
+
+    NativeMethods.gtk_file_chooser_set_preview_widget_active(chooser, shown ? 1 : 0);
+  }
+
+  /// <summary>Records confirmed paths in GTK's recent files.</summary>
+  private static void AddToRecent(string[] paths) {
+    var manager = NativeMethods.gtk_recent_manager_get_default();
+    if (manager == 0)
+      return;
+
+    foreach (var path in paths) {
+      var uri = NativeMethods.g_filename_to_uri(path, 0, 0);
+      if (uri == 0)
+        continue;
+
+      try {
+        if (Marshal.PtrToStringUTF8(uri) is { Length: > 0 } text)
+          NativeMethods.gtk_recent_manager_add_item(manager, text);
+      } finally {
+        NativeMethods.g_free(uri);
+      }
+    }
+  }
+
+  /// <inheritdoc/>
+  public Color? ShowColorDialog(Color color) => this.ShowColorDialog(new ColorDialogOptions { Color = color, Flags = ColorDialogFlags.AllowFullOpen });
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <see cref="ColorDialogFlags.FullOpen"/> opens the chooser on its custom-colour editor; without
+  /// <see cref="ColorDialogFlags.AllowFullOpen"/> the editor is closed again whenever it opens, which
+  /// is as close as GTK's chooser gets to hiding its "+" button. Every colour is solid and offered on
+  /// a true-colour display, so <see cref="ColorDialogFlags.AnyColor"/> and
+  /// <see cref="ColorDialogFlags.SolidColorOnly"/> change nothing here.
+  /// </remarks>
+  public unsafe Color? ShowColorDialog(in ColorDialogOptions options) {
     EnsureInitialized();
 
+    var color = options.Color;
     var dialog = NativeMethods.gtk_color_chooser_dialog_new("Select color", 0);
     try {
       var initial = new GdkRGBA {
@@ -141,48 +281,164 @@ public sealed partial class GtkBackend {
       };
       NativeMethods.gtk_color_chooser_set_rgba(dialog, in initial);
 
-      if (NativeMethods.gtk_dialog_run(dialog) != NativeMethods.GTK_RESPONSE_OK)
+      if (options.Has(ColorDialogFlags.ShowHelp) && options.HelpRequested is not null)
+        NativeMethods.gtk_dialog_add_button(dialog, "_Help", NativeMethods.GTK_RESPONSE_HELP);
+
+      if (options.Has(ColorDialogFlags.AllowFullOpen)) {
+        if (options.Has(ColorDialogFlags.FullOpen))
+          NativeMethods.g_object_set_int(dialog, "show-editor", 1, 0);
+      } else
+        NativeMethods.g_signal_connect_data(dialog, "notify::show-editor",
+            (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnShowEditor, 0, 0, 0);
+
+      var response = NativeMethods.gtk_dialog_run(dialog);
+      while (response == NativeMethods.GTK_RESPONSE_HELP) {
+        options.HelpRequested?.Invoke();
+        response = NativeMethods.gtk_dialog_run(dialog);
+      }
+
+      if (response != NativeMethods.GTK_RESPONSE_OK)
         return null;
 
       NativeMethods.gtk_color_chooser_get_rgba(dialog, out var chosen);
-      return Color.FromArgb(
-          (int)Math.Round(chosen.Red * 255.0),
-          (int)Math.Round(chosen.Green * 255.0),
-          (int)Math.Round(chosen.Blue * 255.0));
+      return ToColor(chosen);
     } finally {
       NativeMethods.gtk_widget_destroy(dialog);
     }
   }
 
+  /// <summary>
+  /// The colour chooser's <c>notify::show-editor</c>, <c>void (GObject*, GParamSpec*, gpointer)</c>,
+  /// connected while the custom-colour editor is not allowed: it closes the editor again.
+  /// </summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
+  private static void OnShowEditor(nint dialog, nint spec, nint userData) {
+    if (NativeMethods.g_object_get_bool(dialog, "show-editor"))
+      NativeMethods.g_object_set_int(dialog, "show-editor", 0, 0);
+  }
+
+  private static Color ToColor(GdkRGBA rgba) => Color.FromArgb(
+      (int)Math.Round(rgba.Red * 255.0),
+      (int)Math.Round(rgba.Green * 255.0),
+      (int)Math.Round(rgba.Blue * 255.0));
+
+  /// <inheritdoc/>
+  public Font? ShowFontDialog(Font font)
+      => this.ShowFontDialog(new FontDialogOptions { Font = font, Color = Color.Black }) is { } chosen ? chosen.Font : null;
+
   /// <inheritdoc/>
   /// <remarks>
-  /// Pango font descriptions carry no underline attribute, so the underline flag cannot round-trip
-  /// through the GTK chooser and is dropped from the result.
+  /// <para>
+  /// Pango font descriptions carry no underline or strikeout, and the chooser has no colour, so
+  /// <see cref="FontDialogFlags.ShowEffects"/> adds Underline and Strikeout check boxes — and
+  /// <see cref="FontDialogFlags.ShowColor"/> a colour button — below the chooser, which is where the
+  /// effects are read from. Apply and Help are response buttons that run the chooser again rather
+  /// than closing it. <see cref="FontDialogFlags.FixedPitchOnly"/> is the chooser's filter function
+  /// keeping monospaced families only.
+  /// </para>
+  /// <para>
+  /// The chooser lists only installed outline fonts, so a font always exists and vector, vertical,
+  /// simulated and script choices are not things it offers; those switches change nothing here. The
+  /// size limits are enforced by the core when the dialog answers.
+  /// </para>
   /// </remarks>
-  public Font? ShowFontDialog(Font font) {
+  public unsafe FontDialogResult? ShowFontDialog(in FontDialogOptions options) {
     EnsureInitialized();
 
+    var font = options.Font;
     var dialog = NativeMethods.gtk_font_chooser_dialog_new("Select font", 0);
     try {
       NativeMethods.gtk_font_chooser_set_font(dialog, BuildPangoDescription(font));
+      if (options.Has(FontDialogFlags.FixedPitchOnly))
+        NativeMethods.gtk_font_chooser_set_filter_func(dialog, &OnlyMonospace, 0, 0);
 
-      if (NativeMethods.gtk_dialog_run(dialog) != NativeMethods.GTK_RESPONSE_OK)
-        return null;
+      if (options.Has(FontDialogFlags.ShowHelp) && options.HelpRequested is not null)
+        NativeMethods.gtk_dialog_add_button(dialog, "_Help", NativeMethods.GTK_RESPONSE_HELP);
 
-      var raw = NativeMethods.gtk_font_chooser_get_font(dialog);
-      if (raw == 0)
-        return null;
+      if (options.Has(FontDialogFlags.ShowApply) && options.Apply is not null)
+        NativeMethods.gtk_dialog_add_button(dialog, "_Apply", NativeMethods.ResponseApply);
 
-      try {
-        var description = Marshal.PtrToStringUTF8(raw);
-        return string.IsNullOrEmpty(description) ? null : ParsePangoDescription(description, font);
-      } finally {
-        NativeMethods.g_free(raw);
+      nint underline = 0, strikeout = 0, color = 0;
+      if (options.Has(FontDialogFlags.ShowEffects)) {
+        var row = NativeMethods.gtk_box_new(NativeMethods.GTK_ORIENTATION_HORIZONTAL, 12);
+        underline = NativeMethods.gtk_check_button_new_with_label("Underline");
+        NativeMethods.gtk_toggle_button_set_active(underline, (font.Style & FontStyle.Underline) != 0 ? 1 : 0);
+        NativeMethods.gtk_box_pack_start(row, underline, 0, 0, 0);
+        strikeout = NativeMethods.gtk_check_button_new_with_label("Strikeout");
+        NativeMethods.gtk_toggle_button_set_active(strikeout, (font.Style & FontStyle.Strikeout) != 0 ? 1 : 0);
+        NativeMethods.gtk_box_pack_start(row, strikeout, 0, 0, 0);
+        if (options.Has(FontDialogFlags.ShowColor)) {
+          var rgba = new GdkRGBA { Red = options.Color.R / 255.0, Green = options.Color.G / 255.0, Blue = options.Color.B / 255.0, Alpha = 1.0 };
+          color = NativeMethods.gtk_color_button_new_with_rgba(in rgba);
+          NativeMethods.gtk_box_pack_start(row, color, 0, 0, 0);
+        }
+
+        NativeMethods.gtk_box_pack_start(NativeMethods.gtk_dialog_get_content_area(dialog), row, 0, 0, 6);
+        NativeMethods.gtk_widget_show_all(row);
+      }
+
+      while (true) {
+        var response = NativeMethods.gtk_dialog_run(dialog);
+        if (response == NativeMethods.GTK_RESPONSE_HELP) {
+          options.HelpRequested?.Invoke();
+          continue;
+        }
+
+        if (response != NativeMethods.GTK_RESPONSE_OK && response != NativeMethods.ResponseApply)
+          return null;
+
+        if (ReadFontChoice(dialog, font, underline, strikeout, color, options.Color) is not { } chosen)
+          return null;
+
+        if (response == NativeMethods.GTK_RESPONSE_OK)
+          return chosen;
+
+        options.Apply?.Invoke(chosen);
       }
     } finally {
       NativeMethods.gtk_widget_destroy(dialog);
     }
   }
+
+  /// <summary>The font chooser's current font, with the effect boxes' underline and strikeout, and the colour button's colour.</summary>
+  private static FontDialogResult? ReadFontChoice(nint dialog, Font fallback, nint underline, nint strikeout, nint colorButton, Color color) {
+    var raw = NativeMethods.gtk_font_chooser_get_font(dialog);
+    if (raw == 0)
+      return null;
+
+    Font font;
+    try {
+      var description = Marshal.PtrToStringUTF8(raw);
+      if (string.IsNullOrEmpty(description))
+        return null;
+
+      font = ParsePangoDescription(description, fallback);
+    } finally {
+      NativeMethods.g_free(raw);
+    }
+
+    if (underline != 0) {
+      var style = font.Style & ~(FontStyle.Underline | FontStyle.Strikeout);
+      if (NativeMethods.gtk_toggle_button_get_active(underline) != 0)
+        style |= FontStyle.Underline;
+      if (NativeMethods.gtk_toggle_button_get_active(strikeout) != 0)
+        style |= FontStyle.Strikeout;
+
+      font = font.WithStyle(style);
+    }
+
+    if (colorButton != 0) {
+      NativeMethods.gtk_color_chooser_get_rgba(colorButton, out var rgba);
+      color = ToColor(rgba);
+    }
+
+    return new FontDialogResult(font, color);
+  }
+
+  /// <summary>The font chooser's filter, <c>gboolean (const PangoFontFamily*, const PangoFontFace*, gpointer)</c>: monospaced families only.</summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
+  private static int OnlyMonospace(nint family, nint face, nint userData)
+      => family != 0 && NativeMethods.pango_font_family_is_monospace(family) != 0 ? 1 : 0;
 
   /// <summary>Adds a dialog button whose response id is the <see cref="DialogResult"/> it stands for.</summary>
   private static void AddButton(nint dialog, string label, DialogResult result)

@@ -1,0 +1,32 @@
+Dialogs/FileDialog.cs converts the checks Windows Forms runs on a confirmed file dialog — the
+extension rule (FileDialog.FilterExtensions and ProcessFileNames), the order of the existence checks
+and prompts (FileDialog.PromptUserIfAppropriate, SaveFileDialog.PromptUserIfAppropriate) and the
+option defaults — from System.Windows.Forms, https://github.com/dotnet/winforms
+(src/System.Windows.Forms/System/Windows/Forms/Dialogs/CommonDialogs), under the following licence.
+The Win32 backend's choice between the shell and the classic dialog and its FOS_* mapping follow
+FileDialog.Vista.cs of the same source. Running the checks inside GTK and Cocoa dialogs, the reopen
+fallback, the write probe and the symbolic-link resolution are additions of this repository.
+
+### The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

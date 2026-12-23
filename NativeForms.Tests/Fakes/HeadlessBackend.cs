@@ -38,17 +38,66 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// <summary>The scripted paths <see cref="ShowFileDialog"/> returns (null = user cancelled).</summary>
   public string[]? FileDialogResult { get; set; }
 
-  /// <summary>The initial color of the most recent <see cref="ShowColorDialog"/> call.</summary>
+  /// <summary>The initial color of the most recent <see cref="ShowColorDialog(Color)"/> call.</summary>
   public Color? LastColorDialogColor { get; private set; }
 
-  /// <summary>The scripted color <see cref="ShowColorDialog"/> returns (null = user cancelled).</summary>
+  /// <summary>The scripted color <see cref="ShowColorDialog(Color)"/> returns (null = user cancelled).</summary>
   public Color? ColorDialogResult { get; set; }
 
-  /// <summary>The initial font of the most recent <see cref="ShowFontDialog"/> call.</summary>
+  /// <summary>The initial font of the most recent <see cref="ShowFontDialog(Font)"/> call.</summary>
   public Font? LastFontDialogFont { get; private set; }
 
-  /// <summary>The scripted font <see cref="ShowFontDialog"/> returns (null = user cancelled).</summary>
+  /// <summary>The scripted font <see cref="ShowFontDialog(Font)"/> returns (null = user cancelled).</summary>
   public Font? FontDialogResult { get; set; }
+
+  /// <summary>Verdicts <see cref="ShowMessageBox"/> answers in turn before falling back to <see cref="MessageBoxResult"/>.</summary>
+  public Queue<DialogResult> MessageBoxResults { get; } = new();
+
+  /// <summary>
+  /// What the user confirms in turn, one entry per OK press, taking over from
+  /// <see cref="FileDialogResult"/> while it holds anything; a null entry is a cancel.
+  /// </summary>
+  public Queue<string[]?> FileDialogScript { get; } = new();
+
+  /// <summary>Every <see cref="ShowFileDialog"/> call's options, in order — one per time the dialog opened.</summary>
+  public List<FileDialogOptions> FileDialogs { get; } = [];
+
+  /// <summary>
+  /// Whether the fake keeps its dialog open the way GTK, Cocoa and the Win32 file dialogs do: each
+  /// confirmed entry goes through <see cref="FileDialogOptions.Validate"/>, and a refused one moves on to
+  /// the next entry of <see cref="FileDialogScript"/> without the dialog closing.
+  /// </summary>
+  public bool ValidatesFileDialog { get; set; }
+
+  /// <summary>
+  /// The checks the fake claims to perform itself (<see cref="HandledFileDialogFlags"/>): all of them
+  /// by default, so a scripted path is taken as it is; tests of the core's own checks clear it.
+  /// </summary>
+  public FileDialogFlags HandledFlags { get; set; } = AllChecks;
+
+  /// <summary>Every check a backend can claim.</summary>
+  public const FileDialogFlags AllChecks = FileDialogFlags.CheckFileExists | FileDialogFlags.CheckPathExists
+      | FileDialogFlags.OverwritePrompt | FileDialogFlags.CreatePrompt | FileDialogFlags.AddExtension
+      | FileDialogFlags.ValidateNames | FileDialogFlags.DereferenceLinks | FileDialogFlags.CheckWriteAccess
+      | FileDialogFlags.SelectReadOnly;
+
+  /// <summary>The state the fake's "open as read-only" box is in when the user confirms.</summary>
+  public bool FileDialogReadOnlyChecked { get; set; }
+
+  /// <summary>Whether the user presses the Help button (when there is one) each time a dialog opens.</summary>
+  public bool PressesHelp { get; set; }
+
+  /// <summary>The options of the most recent <see cref="ShowColorDialog(in ColorDialogOptions)"/> call.</summary>
+  public ColorDialogOptions? LastColorDialog { get; private set; }
+
+  /// <summary>The options of the most recent <see cref="ShowFontDialog(in FontDialogOptions)"/> call.</summary>
+  public FontDialogOptions? LastFontDialog { get; private set; }
+
+  /// <summary>The colour the scripted font dialog answers with.</summary>
+  public Color FontDialogColor { get; set; } = Color.Black;
+
+  /// <summary>Choices the user applies, in order, before confirming the font dialog.</summary>
+  public List<FontDialogResult> FontDialogApplies { get; } = [];
 
   /// <summary>Every <see cref="SetClipboardText"/> call, in the order it arrived.</summary>
   public List<string> ClipboardTexts { get; } = [];
@@ -116,22 +165,69 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer? owner = null) {
     this.MessageBoxes.Add((text, caption, buttons, icon, owner));
-    return this.MessageBoxResult;
+    return this.MessageBoxResults.Count > 0 ? this.MessageBoxResults.Dequeue() : this.MessageBoxResult;
   }
 
   public string[]? ShowFileDialog(in FileDialogOptions options) {
     this.LastFileDialog = options;
-    return this.FileDialogResult;
+    this.FileDialogs.Add(options);
+    if (this.PressesHelp)
+      options.HelpRequested?.Invoke();
+
+    if (this.FileDialogs.Count > 100)
+      throw new InvalidOperationException("The file dialog keeps reopening: a check refuses every scripted answer.");
+
+    if (this.FileDialogScript.Count == 0)
+      return this.FileDialogResult is { } single ? this.Confirm(options, single) : null;
+
+    while (this.FileDialogScript.Count > 0) {
+      if (this.FileDialogScript.Dequeue() is not { } chosen)
+        return null;
+
+      if (!this.ValidatesFileDialog || options.Validate is null)
+        return this.Confirm(options, chosen);
+
+      if (options.Validate(chosen) is { } accepted)
+        return this.Confirm(options, accepted);
+    }
+
+    return null;
   }
+
+  private string[] Confirm(in FileDialogOptions options, string[] paths) {
+    options.ReadOnlyCheckedChanged?.Invoke(this.FileDialogReadOnlyChecked);
+    return paths;
+  }
+
+  public FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options) => this.HandledFlags;
 
   public Color? ShowColorDialog(Color color) {
     this.LastColorDialogColor = color;
     return this.ColorDialogResult;
   }
 
+  public Color? ShowColorDialog(in ColorDialogOptions options) {
+    this.LastColorDialog = options;
+    if (this.PressesHelp)
+      options.HelpRequested?.Invoke();
+
+    return this.ShowColorDialog(options.Color);
+  }
+
   public Font? ShowFontDialog(Font font) {
     this.LastFontDialogFont = font;
     return this.FontDialogResult;
+  }
+
+  public FontDialogResult? ShowFontDialog(in FontDialogOptions options) {
+    this.LastFontDialog = options;
+    if (this.PressesHelp)
+      options.HelpRequested?.Invoke();
+
+    foreach (var applied in this.FontDialogApplies)
+      options.Apply?.Invoke(applied);
+
+    return this.ShowFontDialog(options.Font) is { } font ? new FontDialogResult(font, this.FontDialogColor) : null;
   }
 
   /// <summary>

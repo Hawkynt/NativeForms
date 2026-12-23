@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 19
-members mapped: 464
-members not mapped: 892
+members mapped: 519
+members not mapped: 837
 members unsupported: 19
-types mapped: 13
-types partial: 48
+types mapped: 18
+types partial: 43
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -57,17 +57,10 @@ member CheckBox.CheckAlign: not mapped
 member CheckBox.FlatStyle: unsupported
 member CheckBox.ImageAlign: unsupported
 member CheckBox.TextImageRelation: unsupported
-member ColorDialog.AllowFullOpen: not mapped
-member ColorDialog.AnyColor: not mapped
-member ColorDialog.FullOpen: not mapped
-member ColorDialog.ShowHelp: not mapped
-member ColorDialog.SolidColorOnly: not mapped
 member ColumnHeader.DisplayIndex: not mapped
 member ColumnHeader.ImageIndex: not mapped
 member ColumnHeader.ImageKey: not mapped
 member ColumnHeader.Tag: not mapped
-member CommonDialog.HelpRequest: not mapped
-member CommonDialog.Tag: not mapped
 member ContextMenu.Collapse: not mapped
 member ContextMenu.Popup: not mapped
 member ContextMenu.RightToLeft: not mapped
@@ -352,46 +345,6 @@ member ErrorProvider.RightToLeft: not mapped
 member ErrorProvider.RightToLeftChanged: not mapped
 member ErrorProvider.Site: not mapped
 member ErrorProvider.Tag: not mapped
-member FileDialog.AddExtension: not mapped
-member FileDialog.AddToRecent: not mapped
-member FileDialog.AutoUpgradeEnabled: not mapped
-member FileDialog.CheckFileExists: not mapped
-member FileDialog.CheckPathExists: not mapped
-member FileDialog.DefaultExt: not mapped
-member FileDialog.DereferenceLinks: not mapped
-member FileDialog.FileOk: not mapped
-member FileDialog.OkRequiresInteraction: not mapped
-member FileDialog.RestoreDirectory: not mapped
-member FileDialog.ShowHelp: not mapped
-member FileDialog.ShowHiddenFiles: not mapped
-member FileDialog.ShowPinnedPlaces: not mapped
-member FileDialog.SupportMultiDottedExtensions: not mapped
-member FileDialog.ValidateNames: not mapped
-member FolderBrowserDialog.AddToRecent: not mapped
-member FolderBrowserDialog.AutoUpgradeEnabled: not mapped
-member FolderBrowserDialog.InitialDirectory: not mapped
-member FolderBrowserDialog.Multiselect: not mapped
-member FolderBrowserDialog.OkRequiresInteraction: not mapped
-member FolderBrowserDialog.RootFolder: not mapped
-member FolderBrowserDialog.ShowHiddenFiles: not mapped
-member FolderBrowserDialog.ShowNewFolderButton: not mapped
-member FolderBrowserDialog.ShowPinnedPlaces: not mapped
-member FolderBrowserDialog.UseDescriptionForTitle: not mapped
-member FontDialog.AllowScriptChange: not mapped
-member FontDialog.AllowSimulations: not mapped
-member FontDialog.AllowVectorFonts: not mapped
-member FontDialog.AllowVerticalFonts: not mapped
-member FontDialog.Apply: not mapped
-member FontDialog.Color: not mapped
-member FontDialog.FixedPitchOnly: not mapped
-member FontDialog.FontMustExist: not mapped
-member FontDialog.MaxSize: not mapped
-member FontDialog.MinSize: not mapped
-member FontDialog.ScriptsOnly: not mapped
-member FontDialog.ShowApply: not mapped
-member FontDialog.ShowColor: not mapped
-member FontDialog.ShowEffects: not mapped
-member FontDialog.ShowHelp: not mapped
 member Form.Activated: not mapped
 member Form.AutoSize: not mapped
 member Form.AutoSizeChanged: not mapped
@@ -552,10 +505,6 @@ member NotifyIcon.MouseMove: not mapped
 member NotifyIcon.MouseUp: not mapped
 member NotifyIcon.Tag: not mapped
 member NumericUpDown.Hexadecimal: not mapped
-member OpenFileDialog.ReadOnlyChecked: not mapped
-member OpenFileDialog.SelectReadOnly: not mapped
-member OpenFileDialog.ShowPreview: not mapped
-member OpenFileDialog.ShowReadOnly: not mapped
 member PageSetupDialog.AllowMargins: not mapped
 member PageSetupDialog.AllowOrientation: not mapped
 member PageSetupDialog.AllowPaper: not mapped
@@ -651,10 +600,6 @@ member RichTextBox.ScrollBars: not mapped
 member RichTextBox.SelectionChanged: not mapped
 member RichTextBox.ShowSelectionMargin: not mapped
 member RichTextBox.VScroll: not mapped
-member SaveFileDialog.CheckWriteAccess: not mapped
-member SaveFileDialog.CreatePrompt: not mapped
-member SaveFileDialog.ExpandedMode: not mapped
-member SaveFileDialog.OverwritePrompt: not mapped
 member ScrollBar.ScaleScrollBarForDpiChange: not mapped
 member ScrollableControl.AutoScroll: not mapped
 member ScrollableControl.AutoScrollMargin: not mapped
@@ -925,7 +870,6 @@ type BindingSource: unsupported
 type Button: partial
 type Chart: unsupported
 type CheckBox: partial
-type ColorDialog: partial
 type ColumnHeader: partial
 type ContextMenu: unsupported
 type DataGrid: unsupported
@@ -938,8 +882,6 @@ type DataGridViewComboBoxEditingControl: unsupported
 type DataGridViewTextBoxEditingControl: unsupported
 type DateTimePicker: partial
 type ErrorProvider: partial
-type FolderBrowserDialog: partial
-type FontDialog: partial
 type Form: partial
 type GroupBox: partial
 type HelpProvider: partial
@@ -955,7 +897,6 @@ type MenuStrip: partial
 type MonthCalendar: partial
 type NotifyIcon: partial
 type NumericUpDown: partial
-type OpenFileDialog: partial
 type PageSetupDialog: unsupported
 type Panel: partial
 type PictureBox: partial
@@ -967,7 +908,6 @@ type ProgressBar: partial
 type PropertyGrid: partial
 type RadioButton: partial
 type RichTextBox: partial
-type SaveFileDialog: partial
 type SplitContainer: partial
 type Splitter: unsupported
 type StatusBar: unsupported

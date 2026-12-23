@@ -324,6 +324,96 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Common_dialog_options_and_events_import_as_the_toolkit_dialogs_own() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Editor.Designer.cs"] = """
+        namespace Notes;
+        partial class Editor {
+          private System.ComponentModel.IContainer components;
+          private void InitializeComponent() {
+            this.save = new System.Windows.Forms.SaveFileDialog();
+            this.open = new System.Windows.Forms.OpenFileDialog();
+            this.folder = new System.Windows.Forms.FolderBrowserDialog();
+            this.colors = new System.Windows.Forms.ColorDialog();
+            this.fonts = new System.Windows.Forms.FontDialog();
+            this.SuspendLayout();
+            this.save.DefaultExt = "txt";
+            this.save.AddExtension = false;
+            this.save.OverwritePrompt = false;
+            this.save.CreatePrompt = true;
+            this.save.CheckWriteAccess = false;
+            this.save.ExpandedMode = false;
+            this.save.RestoreDirectory = true;
+            this.save.SupportMultiDottedExtensions = true;
+            this.save.FileOk += new System.ComponentModel.CancelEventHandler(this.OnSaveOk);
+            this.save.HelpRequest += new System.EventHandler(this.OnHelp);
+            this.open.ShowReadOnly = true;
+            this.open.ReadOnlyChecked = true;
+            this.open.SelectReadOnly = false;
+            this.open.ShowPreview = true;
+            this.open.ShowHiddenFiles = true;
+            this.open.DereferenceLinks = false;
+            this.open.ValidateNames = false;
+            this.open.ShowHelp = true;
+            this.open.Tag = "open";
+            this.folder.Multiselect = true;
+            this.folder.RootFolder = System.Environment.SpecialFolder.MyDocuments;
+            this.folder.InitialDirectory = "C:\\Data";
+            this.folder.ShowNewFolderButton = false;
+            this.folder.UseDescriptionForTitle = true;
+            this.folder.ShowPinnedPlaces = false;
+            this.folder.OkRequiresInteraction = true;
+            this.colors.AllowFullOpen = false;
+            this.colors.FullOpen = true;
+            this.colors.AnyColor = true;
+            this.colors.SolidColorOnly = true;
+            this.fonts.ShowColor = true;
+            this.fonts.Color = System.Drawing.Color.Red;
+            this.fonts.ShowApply = true;
+            this.fonts.FixedPitchOnly = true;
+            this.fonts.MinSize = 8;
+            this.fonts.MaxSize = 24;
+            this.fonts.AllowVerticalFonts = false;
+            this.fonts.Apply += new System.EventHandler(this.OnApply);
+            this.ClientSize = new System.Drawing.Size(300, 100);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.SaveFileDialog save;
+          private System.Windows.Forms.OpenFileDialog open;
+          private System.Windows.Forms.FolderBrowserDialog folder;
+          private System.Windows.Forms.ColorDialog colors;
+          private System.Windows.Forms.FontDialog fonts;
+        }
+        """,
+      ["Editor.cs"] = """
+        using System;
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        namespace Notes;
+        public partial class Editor : Form {
+          public Editor() { InitializeComponent(); }
+          private void OnSaveOk(object sender, CancelEventArgs e) { e.Cancel = save.FileName.Length == 0; }
+          private void OnHelp(object sender, EventArgs e) { }
+          private void OnApply(object sender, EventArgs e) { Text = fonts.Font.Name; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var designer = result.Files["Editor.Designer.cs"];
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(designer, Does.Contain("new global::Hawkynt.NativeForms.SaveFileDialog()"));
+      foreach (var line in new[] {
+          "this.save.OverwritePrompt = false;", "this.save.CreatePrompt = true;", "this.save.ExpandedMode = false;",
+          "this.open.SelectReadOnly = false;", "this.open.ShowPreview = true;", "this.open.Tag = \"open\";",
+          "this.folder.Multiselect = true;", "System.Environment.SpecialFolder.MyDocuments", "this.colors.FullOpen = true;",
+          "this.fonts.FixedPitchOnly = true;", "this.fonts.MaxSize = 24;", "this.fonts.Apply +=", "this.save.FileOk +=", "this.save.HelpRequest +="})
+        Assert.That(designer, Does.Contain(line));
+      Assert.That(designer, Does.Not.Contain("System.Windows.Forms."));
+      Assert.That(designer, Does.Not.Contain("#if WINFORMS_ORIGINAL"));
+    });
+  }
+
+  [Test]
   public void ErrorProvider_imports_as_the_toolkit_component_instead_of_being_guarded() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Entry.Designer.cs"] = """

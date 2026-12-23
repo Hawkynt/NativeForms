@@ -220,6 +220,36 @@ internal sealed class ToolkitCatalogTests {
     });
   }
 
+  [TestCase("OpenFileDialog", "ShowReadOnly", "FileOk")]
+  [TestCase("SaveFileDialog", "OverwritePrompt", "HelpRequest")]
+  [TestCase("FolderBrowserDialog", "RootFolder", "HelpRequest")]
+  [TestCase("ColorDialog", "AllowFullOpen", "HelpRequest")]
+  [TestCase("FontDialog", "ShowEffects", "Apply")]
+  public void Given_ACommonDialog_When_Listed_Then_TheTrayOffersItWithItsOptions(string type, string property, string @event) {
+    var dialog = Catalog.Find(type);
+    Assert.That(dialog, Is.Not.Null);
+    Assert.Multiple(() => {
+      Assert.That(dialog!.Category, Is.EqualTo("Components"));
+      Assert.That(Catalog.Toolbox, Does.Contain(dialog));
+      Assert.That(dialog.FindProperty(property), Is.Not.Null);
+      Assert.That(dialog.FindProperty("Tag"), Is.Not.Null);
+      Assert.That(dialog.FindEvent(@event), Is.Not.Null);
+    });
+  }
+
+  [Test]
+  public void Given_ADialogsDefaults_When_Read_Then_TheyAreAFreshDialogs() {
+    var save = Catalog.Find("SaveFileDialog")!;
+    var font = Catalog.Find("FontDialog")!;
+    var folder = Catalog.Find("FolderBrowserDialog")!;
+    Assert.Multiple(() => {
+      Assert.That(save.GetDefaultValue(Property(save, "OverwritePrompt")), Is.EqualTo(true));
+      Assert.That(save.GetDefaultValue(Property(save, "CheckFileExists")), Is.EqualTo(false));
+      Assert.That(font.GetDefaultValue(Property(font, "ShowEffects")), Is.EqualTo(true));
+      Assert.That(folder.GetDefaultValue(Property(folder, "RootFolder")), Is.EqualTo(Environment.SpecialFolder.Desktop));
+    });
+  }
+
   [TestCase("Button", "Bounds", TestName = "a geometry alias hidden by [DesignerBrowsable(false)]")]
   [TestCase("Button", "Width", TestName = "Width is hidden in favour of Size")]
   [TestCase("Form", "Owner", TestName = "a run-time relation hidden by [DesignerBrowsable(false)]")]

@@ -197,4 +197,86 @@ internal static partial class NativeMethods {
   /// <summary>Returns the selected font as a Pango description — a heap UTF-8 string to free with <see cref="g_free"/>, or 0.</summary>
   [LibraryImport(Gtk)]
   internal static partial nint gtk_font_chooser_get_font(nint fontchooser);
+  // --- The full option sets (#462) ------------------------------------------------------------------
+
+  /// <summary>Value of <c>GTK_RESPONSE_HELP</c>.</summary>
+  internal const int GTK_RESPONSE_HELP = -11;
+
+  /// <summary>The response id of the font chooser's Apply button: any positive id is the application's own.</summary>
+  internal const int ResponseApply = 1;
+
+  /// <summary>Value of <c>GTK_ORIENTATION_HORIZONTAL</c>.</summary>
+  internal const int GTK_ORIENTATION_HORIZONTAL = 0;
+
+  /// <summary>Lists hidden files (dot files) in a chooser.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_file_chooser_set_show_hidden(nint chooser, int showHidden);
+
+  /// <summary>Whether a save or select-folder chooser offers creating a folder.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_file_chooser_set_create_folders(nint chooser, int createFolders);
+
+  /// <summary>Places an application widget (here the read-only check box) below the chooser's file list.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_file_chooser_set_extra_widget(nint chooser, nint extraWidget);
+
+  /// <summary>Gives the chooser a preview pane; the application fills it on <c>update-preview</c>.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_file_chooser_set_preview_widget(nint chooser, nint previewWidget);
+
+  /// <summary>Shows or hides the preview pane for the current selection.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_file_chooser_set_preview_widget_active(nint chooser, int active);
+
+  /// <summary>The file the preview pane should show — a heap string to free with <see cref="g_free"/>, or 0.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_file_chooser_get_preview_filename(nint chooser);
+
+  /// <summary>Adds a folder to the chooser's sidebar of places.</summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial int gtk_file_chooser_add_shortcut_folder(nint chooser, string folder, nint error);
+
+  /// <summary>An empty <c>GtkImage</c>.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_image_new();
+
+  /// <summary>Shows a pixbuf in an image (the image takes its own reference); 0 clears it.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_image_set_from_pixbuf(nint image, nint pixbuf);
+
+  /// <summary>Loads an image file scaled into the box, keeping its aspect; 0 when it is no image.</summary>
+  [LibraryImport("libgdk_pixbuf-2.0.so.0", StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial nint gdk_pixbuf_new_from_file_at_size(string filename, int width, int height, nint error);
+
+  /// <summary>The dialog's content area, above its button row.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_dialog_get_content_area(nint dialog);
+
+  /// <summary>A box laying its children out in a row or a column.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_box_new(int orientation, int spacing);
+
+  /// <summary>Appends a child to a box.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_box_pack_start(nint box, nint child, int expand, int fill, uint padding);
+
+  /// <summary>A colour button showing <paramref name="rgba"/>; it is a <c>GtkColorChooser</c> too.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_color_button_new_with_rgba(in GdkRGBA rgba);
+
+  /// <summary>Limits the families and faces a font chooser lists to those the filter accepts.</summary>
+  [LibraryImport(Gtk)]
+  internal static unsafe partial void gtk_font_chooser_set_filter_func(nint fontchooser, delegate* unmanaged[Cdecl]<nint, nint, nint, int> filter, nint userData, nint destroy);
+
+  /// <summary>Whether a Pango font family is monospaced.</summary>
+  [LibraryImport("libpango-1.0.so.0")]
+  internal static partial int pango_font_family_is_monospace(nint family);
+
+  /// <summary>The default recent-files manager (owned by GTK).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_recent_manager_get_default();
+
+  /// <summary>Records a URI among the recently used files.</summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial int gtk_recent_manager_add_item(nint manager, string uri);
 }

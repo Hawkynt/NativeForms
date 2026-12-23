@@ -237,6 +237,69 @@ public static class Strings {
     }
   } = "Enter to apply, Esc to cancel";
 
+  /// <summary>A file dialog's warning when <see cref="FileDialog.CheckFileExists"/> refuses a name: <c>{0}</c> the path.</summary>
+  public static string FileDialogFileNotFound {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0}\nFile not found.\nCheck the file name and try again.";
+
+  /// <summary>A file dialog's warning when <see cref="FileDialog.CheckPathExists"/> refuses a name: <c>{0}</c> the path.</summary>
+  public static string FileDialogPathNotFound {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0}\nPath does not exist.\nCheck the path and try again.";
+
+  /// <summary>A file dialog's warning when <see cref="FileDialog.ValidateNames"/> refuses a name: <c>{0}</c> the path.</summary>
+  public static string FileDialogInvalidName {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0}\nThe file name is not valid.";
+
+  /// <summary>A save dialog's question before overwriting (<see cref="SaveFileDialog.OverwritePrompt"/>): <c>{0}</c> the path.</summary>
+  public static string FileDialogOverwritePrompt {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0} already exists.\nDo you want to replace it?";
+
+  /// <summary>A save dialog's question before creating (<see cref="SaveFileDialog.CreatePrompt"/>): <c>{0}</c> the path.</summary>
+  public static string FileDialogCreatePrompt {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0} does not exist.\nDo you want to create it?";
+
+  /// <summary>A save dialog's warning when <see cref="SaveFileDialog.CheckWriteAccess"/> refuses a name: <c>{0}</c> the path.</summary>
+  public static string FileDialogNoWriteAccess {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0}\nYou do not have permission to write this file.";
+
+  /// <summary>An open dialog's warning when <see cref="OpenFileDialog.SelectReadOnly"/> is off and a read-only file was chosen: <c>{0}</c> the path.</summary>
+  public static string FileDialogReadOnly {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0}\nThis file is read-only.\nChoose another file.";
+
   /// <summary>Restores every provider to its built-in default.</summary>
   public static void Reset() {
     SearchPlaceholder = "Search";
@@ -261,5 +324,12 @@ public static class Strings {
     AbbreviatedDayNames = _DefaultDayNames;
     AbbreviatedMonthNames = _DefaultMonthNames;
     DateTimeFormat = CultureInfo.InvariantCulture;
+    FileDialogFileNotFound = "{0}\nFile not found.\nCheck the file name and try again.";
+    FileDialogPathNotFound = "{0}\nPath does not exist.\nCheck the path and try again.";
+    FileDialogInvalidName = "{0}\nThe file name is not valid.";
+    FileDialogOverwritePrompt = "{0} already exists.\nDo you want to replace it?";
+    FileDialogCreatePrompt = "{0} does not exist.\nDo you want to create it?";
+    FileDialogNoWriteAccess = "{0}\nYou do not have permission to write this file.";
+    FileDialogReadOnly = "{0}\nThis file is read-only.\nChoose another file.";
   }
 }
