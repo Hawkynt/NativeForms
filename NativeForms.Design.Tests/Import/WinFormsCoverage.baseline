@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 22
-members mapped: 684
-members not mapped: 669
+members mapped: 695
+members not mapped: 659
 members unsupported: 12
-types mapped: 33
-types partial: 28
+types mapped: 34
+types partial: 27
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -680,16 +680,6 @@ member UserControl.AutoSizeMode: not mapped
 member UserControl.AutoValidate: not mapped
 member UserControl.AutoValidateChanged: not mapped
 member UserControl.Load: not mapped
-member WebBrowser.AllowNavigation: not mapped
-member WebBrowser.AllowWebBrowserDrop: not mapped
-member WebBrowser.DocumentCompleted: not mapped
-member WebBrowser.FileDownload: not mapped
-member WebBrowser.IsWebBrowserContextMenuEnabled: not mapped
-member WebBrowser.NewWindow: not mapped
-member WebBrowser.ProgressChanged: not mapped
-member WebBrowser.ScriptErrorsSuppressed: not mapped
-member WebBrowser.ScrollBarsEnabled: not mapped
-member WebBrowser.WebBrowserShortcutsEnabled: not mapped
 type BindingNavigator: unsupported
 type BindingSource: unsupported
 type Button: partial
@@ -748,4 +738,3 @@ type ToolStripTextBox: partial
 type TrackBar: partial
 type TreeView: partial
 type UserControl: partial
-type WebBrowser: partial
