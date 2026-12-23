@@ -478,6 +478,70 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_a_notify_icon_with_balloons_menu_and_mouse_events_Then_the_import_carries_them_over() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Tray.Designer.cs"] = """
+        namespace Store;
+        partial class Tray {
+          private System.ComponentModel.IContainer components;
+          private void InitializeComponent() {
+            this.components = new System.ComponentModel.Container();
+            this.menu = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.icon = new System.Windows.Forms.NotifyIcon(this.components);
+            this.SuspendLayout();
+            this.icon.BalloonTipIcon = System.Windows.Forms.ToolTipIcon.Warning;
+            this.icon.BalloonTipText = "Disk almost full";
+            this.icon.BalloonTipTitle = "Storage";
+            this.icon.ContextMenuStrip = this.menu;
+            this.icon.Tag = "tray";
+            this.icon.Text = "Store";
+            this.icon.Visible = true;
+            this.icon.BalloonTipClicked += new System.EventHandler(this.OpenStorage);
+            this.icon.BalloonTipClosed += new System.EventHandler(this.Forget);
+            this.icon.BalloonTipShown += new System.EventHandler(this.Forget);
+            this.icon.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Pressed);
+            this.icon.MouseMove += new System.Windows.Forms.MouseEventHandler(this.Pressed);
+            this.icon.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Pressed);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.ContextMenuStrip menu;
+          private System.Windows.Forms.NotifyIcon icon;
+        }
+        """,
+      ["Tray.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Tray : Form {
+          public Tray() { InitializeComponent(); }
+          private void OpenStorage(object sender, EventArgs e) { icon.ShowBalloonTip(1000, "Opened", "Storage settings", ToolTipIcon.Info); }
+          private void Forget(object sender, EventArgs e) { }
+          private void Pressed(object sender, MouseEventArgs e) { if (e.Button == MouseButtons.Left) icon.ShowBalloonTip(3000); }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var designer = result.Files["Tray.Designer.cs"];
+    var code = result.Files["Tray.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(designer + code, Does.Not.Contain("WINFORMS_ORIGINAL"), designer + code);
+      Assert.That(designer, Does.Contain("BalloonTipIcon = global::Hawkynt.NativeForms.ToolTipIcon.Warning"));
+      Assert.That(designer, Does.Contain("this.icon.ContextMenuStrip = this.menu;"));
+      Assert.That(designer, Does.Contain("this.icon.MouseUp += this.Pressed;").Or.Contain("this.icon.MouseUp += new"));
+      Assert.That(code, Does.Contain("icon.ShowBalloonTip(1000, \"Opened\", \"Storage settings\", global::Hawkynt.NativeForms.ToolTipIcon.Info)"));
+    });
+
+    var doc = DesignDocument.Parse(designer);
+    var tray = doc.FindComponent("icon")!;
+    Assert.Multiple(() => {
+      Assert.That(doc.HasErrors, Is.False, designer);
+      Assert.That(tray.Properties.Select(p => p.Name), Is.SupersetOf(new[] { "BalloonTipIcon", "BalloonTipText", "BalloonTipTitle", "ContextMenuStrip", "Text", "Visible" }));
+      Assert.That(tray.Events.Select(e => e.Name), Is.SupersetOf(new[] { "BalloonTipClicked", "BalloonTipClosed", "BalloonTipShown", "MouseDown", "MouseMove", "MouseUp" }));
+    });
+  }
+
+  [Test]
   public void ErrorProvider_imports_as_the_toolkit_component_instead_of_being_guarded() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Entry.Designer.cs"] = """

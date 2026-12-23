@@ -667,10 +667,15 @@ public sealed partial class WinFormsMapping {
     },
     Map("NotifyIcon", Component, "NotifyIcon") with {
       Properties = [
-        ..Same("Tag", "Text", "Visible"),
+        ..Same("BalloonTipText", "BalloonTipTitle", "ContextMenuStrip", "Tag", "Text", "Visible"),
+        Enum("BalloonTipIcon"),
+        Convert("Icon", WinFormsConversion.Image),
       ],
       Events = [
-        ..Same("Click", "DoubleClick"),
+        ..Same("BalloonTipClicked", "BalloonTipClosed", "BalloonTipShown", "Click", "DoubleClick"),
+        SameWith("MouseDown", "The position is the pointer's on the screen; WinForms passes 0, 0."),
+        SameWith("MouseMove", "The position is the pointer's on the screen; WinForms passes 0, 0. The macOS menu bar reports no movement."),
+        SameWith("MouseUp", "The position is the pointer's on the screen; WinForms passes 0, 0."),
         Translate("MouseClick", new() { Event = "Click", Args = TrayMouse(1) }, "Raised for the primary button only; the position is 0, 0, as in WinForms."),
         Translate("MouseDoubleClick", new() { Event = "DoubleClick", Args = TrayMouse(2) }, "Raised for the primary button only; the position is 0, 0, as in WinForms."),
       ],

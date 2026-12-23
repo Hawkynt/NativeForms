@@ -1075,6 +1075,12 @@ strategy (may differ per platform; note exceptions inline).
         NavigationView, Breadcrumb, DockPanel captions and auto-hide tabs (PropertyGrid draws no images)
 - [~] `NotifyIcon` (tray) — Win32 `Shell_NotifyIconW` with message-only callback window done;
       GTK throws (GtkStatusIcon deprecated; StatusNotifier/D-Bus is the tracked follow-up)
+  - [x] Notifications (#463): `ShowBalloonTip` (both overloads) with `BalloonTipText`/`Title`/`Icon` and
+        `BalloonTipShown`/`Clicked`/`Closed` — the shell balloon (`NIF_INFO`) on Win32, a desktop
+        notification over `org.freedesktop.Notifications` (GIO D-Bus) on GTK, `NSUserNotificationCenter`
+        on Cocoa; `MouseDown`/`MouseMove`/`MouseUp` with the screen position, `ContextMenuStrip` on a
+        right release, `Icon` as an `AnimatedImage`; all mapped by the import (`NotifyIconWinFormsTests`,
+        `GtkNotificationTests`, `Win32NotifyIconDataTests`)
 - [x] `WebView` (native host, #134) — WebView2 on Win32 (hand-written COM vtables, no SDK; shipped
       loader or installed Evergreen runtime), WebKitGTK 4.1/4.0 on GTK and WKWebView on macOS, all loaded lazily; `Url`,
       `Navigate`, `GoBack`/`GoForward`/`CanGoBack`/`CanGoForward`, `Reload`, `DocumentTitle`, `Navigated`,
@@ -1981,7 +1987,7 @@ same commit. `—` = not applicable.
 | MVVM primitives + binding + `ICommand` wiring                                    | ✔     | ✔    | [mvvm.md](mvvm.md)                                                                                   |
 | Owner-draw engine (`IGraphics`/`ITheme`/canvas/shared primitives)                | ✔     | ✔    | [custom-controls.md](custom-controls.md)                                                             |
 
-`NotifyIcon` has no gallery section (a tray icon in a demo is intrusive; Win32-only today).
+`NotifyIcon` has no gallery section (a tray icon in a demo is intrusive; no tray on GTK yet).
 Colour and font dialogs are demoed indirectly through the modal `MessageBox` round-trip. The file
 dialog is no longer indirect: the `FilePicker`'s browse button opens the platform's real chooser and
 the autopilot drives it — posting the click rather than awaiting it, then dismissing with Escape,

@@ -40,6 +40,24 @@ internal sealed unsafe class Win32NotifyIconPeer : INotifyIconPeer {
   /// <inheritdoc/>
   public event EventHandler? DoubleClick;
 
+  /// <inheritdoc/>
+  public event EventHandler<MouseEventArgs>? MouseDown;
+
+  /// <inheritdoc/>
+  public event EventHandler<MouseEventArgs>? MouseMove;
+
+  /// <inheritdoc/>
+  public event EventHandler<MouseEventArgs>? MouseUp;
+
+  /// <inheritdoc/>
+  public event EventHandler? BalloonTipShown;
+
+  /// <inheritdoc/>
+  public event EventHandler? BalloonTipClicked;
+
+  /// <inheritdoc/>
+  public event EventHandler? BalloonTipClosed;
+
   /// <summary>Creates the hidden message-only callback window and registers it for routing.</summary>
   public Win32NotifyIconPeer() {
     EnsureClassRegistered();
@@ -95,6 +113,36 @@ internal sealed unsafe class Win32NotifyIconPeer : INotifyIconPeer {
 
     this.Notify(NativeMethods.NIM_DELETE);
     _added = false;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// A balloon belongs to an icon in the tray, so nothing shows while the icon is hidden, as in WinForms.
+  /// Windows 10 and later show it as a toast.
+  /// </remarks>
+  public void ShowBalloonTip(string title, string text, ToolTipIcon icon, int timeout) {
+    if (!_added)
+      return;
+
+    var data = this.BuildData();
+    data.uFlags |= NativeMethods.NIF_INFO;
+    data.uTimeout = (uint)timeout;
+    data.dwInfoFlags = icon switch {
+      ToolTipIcon.Info => NativeMethods.NIIF_INFO,
+      ToolTipIcon.Warning => NativeMethods.NIIF_WARNING,
+      ToolTipIcon.Error => NativeMethods.NIIF_ERROR,
+      _ => NativeMethods.NIIF_NONE,
+    };
+
+    var length = Math.Min(text.Length, 255);
+    for (var i = 0; i < length; ++i)
+      data.szInfo[i] = text[i];
+
+    length = Math.Min(title.Length, 63);
+    for (var i = 0; i < length; ++i)
+      data.szInfoTitle[i] = title[i];
+
+    NativeMethods.Shell_NotifyIconW(NativeMethods.NIM_MODIFY, in data);
   }
 
   /// <inheritdoc/>
@@ -186,6 +234,11 @@ internal sealed unsafe class Win32NotifyIconPeer : INotifyIconPeer {
     }
   }
 
+  /// <summary>Mouse arguments at the pointer's screen position: the tray callback carries no coordinates
+  /// (in the legacy version this peer registers), so they are read from the cursor.</summary>
+  private static MouseEventArgs AtCursor(MouseButtons button)
+      => NativeMethods.GetCursorPos(out var point) ? new(button, point.x, point.y, 0) : new(button, 0, 0, 0);
+
   /// <summary>Registers the shared message-window class exactly once for the lifetime of the process.</summary>
   private static void EnsureClassRegistered() {
     if (Interlocked.CompareExchange(ref _classRegistered, 1, 0) != 0)
@@ -212,12 +265,53 @@ internal sealed unsafe class Win32NotifyIconPeer : INotifyIconPeer {
   private static nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam) {
     if (msg == TrayCallbackMessage && _peers.TryGetValue(hwnd, out var peer)) {
       switch ((uint)lParam) {
+        case NativeMethods.WM_LBUTTONDOWN:
+          peer.MouseDown?.Invoke(peer, AtCursor(MouseButtons.Left));
+          return 0;
+
+        case NativeMethods.WM_RBUTTONDOWN:
+          peer.MouseDown?.Invoke(peer, AtCursor(MouseButtons.Right));
+          return 0;
+
+        case NativeMethods.WM_MBUTTONDOWN:
+          peer.MouseDown?.Invoke(peer, AtCursor(MouseButtons.Middle));
+          return 0;
+
+        case NativeMethods.WM_MOUSEMOVE:
+          peer.MouseMove?.Invoke(peer, AtCursor(MouseButtons.None));
+          return 0;
+
         case NativeMethods.WM_LBUTTONUP:
           peer.Click?.Invoke(peer, EventArgs.Empty);
+          peer.MouseUp?.Invoke(peer, AtCursor(MouseButtons.Left));
+          return 0;
+
+        case NativeMethods.WM_RBUTTONUP:
+          // The shell's tray menus open on a right release; the core opens the ContextMenuStrip there,
+          // and the window must be in front for the menu to close when the user clicks elsewhere.
+          NativeMethods.SetForegroundWindow(hwnd);
+          peer.MouseUp?.Invoke(peer, AtCursor(MouseButtons.Right));
+          return 0;
+
+        case NativeMethods.WM_MBUTTONUP:
+          peer.MouseUp?.Invoke(peer, AtCursor(MouseButtons.Middle));
           return 0;
 
         case NativeMethods.WM_LBUTTONDBLCLK:
           peer.DoubleClick?.Invoke(peer, EventArgs.Empty);
+          return 0;
+
+        case NativeMethods.NIN_BALLOONSHOW:
+          peer.BalloonTipShown?.Invoke(peer, EventArgs.Empty);
+          return 0;
+
+        case NativeMethods.NIN_BALLOONUSERCLICK:
+          peer.BalloonTipClicked?.Invoke(peer, EventArgs.Empty);
+          return 0;
+
+        case NativeMethods.NIN_BALLOONHIDE:
+        case NativeMethods.NIN_BALLOONTIMEOUT:
+          peer.BalloonTipClosed?.Invoke(peer, EventArgs.Empty);
           return 0;
       }
 

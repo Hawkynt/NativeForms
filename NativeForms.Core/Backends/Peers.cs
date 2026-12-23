@@ -545,6 +545,33 @@ public interface INotifyIconPeer : IDisposable {
 
   /// <summary>Raised when the user double-clicks the icon with the primary button.</summary>
   event EventHandler? DoubleClick;
+
+  /// <summary>Raised when a mouse button goes down on the icon; the position is the pointer's, in screen
+  /// coordinates. A shell that does not report presses raises nothing.</summary>
+  event EventHandler<MouseEventArgs>? MouseDown { add { } remove { } }
+
+  /// <summary>Raised when the pointer moves over the icon; the position is in screen coordinates. A shell
+  /// that does not report movement raises nothing.</summary>
+  event EventHandler<MouseEventArgs>? MouseMove { add { } remove { } }
+
+  /// <summary>Raised when a mouse button is released over the icon; the position is in screen coordinates.</summary>
+  event EventHandler<MouseEventArgs>? MouseUp { add { } remove { } }
+
+  /// <summary>
+  /// Shows a notification for the icon: a tray balloon where the shell has them, a desktop notification
+  /// otherwise. <paramref name="timeout"/> is a hint in milliseconds that shells may ignore. A shell that
+  /// can show none ignores the call.
+  /// </summary>
+  void ShowBalloonTip(string title, string text, ToolTipIcon icon, int timeout) { }
+
+  /// <summary>Raised when the notification <see cref="ShowBalloonTip"/> asked for is on screen.</summary>
+  event EventHandler? BalloonTipShown { add { } remove { } }
+
+  /// <summary>Raised when the user clicks the notification.</summary>
+  event EventHandler? BalloonTipClicked { add { } remove { } }
+
+  /// <summary>Raised when the notification goes away without a click: timed out, closed or replaced.</summary>
+  event EventHandler? BalloonTipClosed { add { } remove { } }
 }
 
 /// <summary>
