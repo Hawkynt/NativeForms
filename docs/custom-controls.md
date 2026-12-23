@@ -214,7 +214,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `Ellipsize(string, Font, int)` | The string that `TextTrimming.Ellipsis` would draw in that width (same string if it fits; empty if not even "…" fits) |
 | `FillEllipse(Color, Rectangle)` / `DrawEllipse(Color, Rectangle, int)` | Ellipse inscribed in bounds |
 | `FillRectangle(Color, Rectangle)` / `DrawRectangle(Color, Rectangle, int)` | Solid fill / outline |
-| `MeasureText(string, Font)` | Pixel size of a string (also on `IPlatformBackend` for measuring between paints) |
+| `MeasureText(string, Font)` | Pixel size of a string, wide enough for its advances and its ink (also on `IPlatformBackend` for measuring between paints) |
 | `FillGradient(Color, Color, Rectangle, GradientDirection, int radius = 0)` | Linear gradient fill, vertical or horizontal, optionally rounded; first row/column is the start colour, last the end colour |
 | `DrawShadow(Rectangle, int radius, Point offset, int blur, Color)` | Soft drop shadow for a (rounded) shape, fading out over `blur` px; paint it before the shape |
 | `PushClip(Rectangle)` / `PopClip()` | Clip-region stack |

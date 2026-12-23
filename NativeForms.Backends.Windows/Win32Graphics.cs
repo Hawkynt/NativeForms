@@ -35,6 +35,12 @@ internal sealed class Win32Graphics : IGraphics {
   /// <summary>Wraps a paint device context, caching its vertical DPI for font sizing.</summary>
   public Win32Graphics(nint hdc) => this.Bind(hdc);
 
+  /// <summary>Wraps a device context that paints at <paramref name="dpi"/> rather than at its own <c>LOGPIXELSY</c>.</summary>
+  internal Win32Graphics(nint hdc, int dpi) {
+    this.Bind(hdc);
+    this._dpi = dpi > 0 ? dpi : this._dpi;
+  }
+
   /// <summary>The device context painted into.</summary>
   internal nint Hdc => this._hdc;
 
@@ -505,7 +511,7 @@ internal sealed class Win32Graphics : IGraphics {
 
     if (text.IndexOf('\n') < 0) {
       NativeMethods.GetTextExtentPoint32W(hdc, text, text.Length, out var size);
-      result = new Size(size.cx, size.cy);
+      result = new Size(size.cx + RightOverhang(hdc, text[^1]), size.cy);
     } else {
       var rect = new NativeMethods.RECT();
       NativeMethods.DrawTextW(
@@ -514,11 +520,52 @@ internal sealed class Win32Graphics : IGraphics {
           text.Length,
           ref rect,
           NativeMethods.DT_CALCRECT | NativeMethods.DT_LEFT | NativeMethods.DT_WORDBREAK | NativeMethods.DT_NOPREFIX);
-      result = new Size(rect.right - rect.left, rect.bottom - rect.top);
+      result = new Size(rect.right - rect.left + LinesOverhang(hdc, text), rect.bottom - rect.top);
     }
 
     NativeMethods.SelectObject(hdc, oldFont);
     return result;
+  }
+
+  /// <summary>
+  /// How far the ink of <paramref name="last"/>, the final character of a line, reaches past the
+  /// advance the text extent ends at, in the DC's current font.
+  /// </summary>
+  /// <remarks>
+  /// <c>GetTextExtentPoint32</c> and <c>DT_CALCRECT</c> answer the sum of the advances: where the
+  /// next character would start. A glyph whose ink ends at or past its advance — the diagonal of a
+  /// <c>v</c> or the arm of an <c>r</c> in Segoe UI, any italic — paints beyond that: its ABC
+  /// <c>C</c> width is zero or negative. Anti-aliasing (ClearType filters across sub-pixels) then
+  /// tints one more pixel past the ink's last column, which is how a 139 px measure drew 140 px at
+  /// 150 % (#427). So the line ends at the advance or one pixel past the ink, whichever is further:
+  /// never short of what is painted, and at most a pixel beyond it. A surrogate half or a raster font
+  /// has no ABC widths and adds nothing.
+  /// </remarks>
+  internal static int RightOverhang(nint hdc, char last)
+      => !char.IsSurrogate(last) && NativeMethods.GetCharABCWidthsW(hdc, last, last, out var abc)
+          ? Math.Max(0, 1 - abc.abcC)
+          : 0;
+
+  /// <summary>
+  /// The widest <see cref="RightOverhang"/> of the characters that end the lines of
+  /// <paramref name="text"/>, so a multi-line measure covers its overhanging line ends too.
+  /// </summary>
+  private static int LinesOverhang(nint hdc, string text) {
+    var widest = 0;
+    var end = text.Length;
+    while (end > 0) {
+      var start = text.LastIndexOf('\n', end - 1);
+      var last = end;
+      while (last > start + 1 && text[last - 1] is '\r' or '\n')
+        --last;
+
+      if (last > start + 1)
+        widest = Math.Max(widest, RightOverhang(hdc, text[last - 1]));
+
+      end = start < 0 ? 0 : start;
+    }
+
+    return widest;
   }
 
   /// <inheritdoc/>
