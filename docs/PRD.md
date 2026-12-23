@@ -879,8 +879,8 @@ strategy (may differ per platform; note exceptions inline).
         window); [x] frozen columns (leading pinned run over a clipped scrolled run)
   - [~] [x] `DataSource`/`ObservableList<object?>` one-way binding via reflection-free `ValueSelector`,
         [x] cell editing (hosted editors, F2/double-click/typing, commit/cancel semantics incl.
-        scroll-out commit), [x] validation (`CellValidating` veto) done; [ ] formatting beyond
-        selectors pending
+        scroll-out commit), [x] validation (`CellValidating` veto) done; [x] formatting beyond
+        selectors (`DataGridViewCellStyle.Format`/`FormatProvider`/`NullValue`, #448)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
@@ -889,6 +889,13 @@ strategy (may differ per platform; note exceptions inline).
         presentation box) done, [x] the alternating row colour derives from the theme while unset
         (field background toward the text, none in high contrast; #126,
         `DataGridViewAlternatingRowColorTests`); [ ] DPI + dark mode verification pending
+  - [x] Cell styles with WinForms inheritance (cell → row/`RowTemplate` → alternating → rows default →
+        column → grid → theme; colours, selection colours, font, alignment, wrap, padding, format,
+        null value) resolved without allocating on the paint path; header styles with
+        `EnableHeadersVisualStyles`, `BackgroundColor`, `GridColor`, `BorderStyle`, `CellBorderStyle`,
+        header border styles, header height/width size modes with edge drag, every `…Changed` event;
+        imported from WinForms incl. the designer's style locals (#448, `DataGridViewCellStyleTests`,
+        `WinFormsCellStyleImportTests`)
   - [~] [x] Row headers (`ShowRowHeaders`/`RowHeaderWidth`, current-row marker), [x] column
         auto-size modes, [x] column drag-reorder (`DisplayIndex` indirection, model `Columns`
         untouched)
