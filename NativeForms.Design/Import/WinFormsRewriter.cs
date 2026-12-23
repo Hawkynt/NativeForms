@@ -86,7 +86,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return "System.Action";
       if (name == "UserControl")
         return Toolkit + ".UserControl";
-      if (name is "FormClosedEventArgs" or "LinkLabelLinkClickedEventArgs" or "SplitterEventArgs")
+      if (name is "LinkLabelLinkClickedEventArgs" or "SplitterEventArgs")
         return "System.EventArgs";
       if (name is "WebBrowserNavigatedEventArgs" or "WebBrowserDocumentCompletedEventArgs")
         return Toolkit + ".WebViewNavigatedEventArgs";

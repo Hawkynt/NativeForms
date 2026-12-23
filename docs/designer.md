@@ -2014,7 +2014,7 @@ code-behind. `{target}` is the object the member belongs to, already rewritten:
 
 | Part | For | Placeholders | Example |
 | --- | --- | --- | --- |
-| `Set` | an assignment: statements | `{value}`; `{value.0}`, `{value.1}` … the arguments of `new T(a, b)` | `Form.ControlBox`: `{target}.MinimizeBox &= {value}; {target}.MaximizeBox &= {value};` |
+| `Set` | an assignment: statements | `{value}`; `{value.0}`, `{value.1}` … the arguments of `new T(a, b)` | `ToolStripTextBox.Lines`: `{target}.Text = string.Join(Environment.NewLine, {value});` |
 | `Get` | a read: one expression | | `ToolStripTextBox.Lines`: `({target}.Text.Length == 0 ? Array.Empty<string>() : {target}.Text.ReplaceLineEndings("\n").Split('\n'))` |
 | `Event`, `Args` | a subscription: the toolkit event, and the arguments the original handler gets | `{sender}`, `{e}` of the toolkit event | `NotifyIcon.MouseClick`: on `Click`, `new MouseEventArgs(MouseButtons.Left, 0, 0, 0, KeyModifiers.None, 1)` |
 | `Call` | a call: statements | `{0}`, `{1}` … the arguments | `MonthCalendar.SetDate`: `{target}.SetSelectionRange({0}, {0});` |
@@ -2022,7 +2022,7 @@ code-behind. `{target}` is the object the member belongs to, already rewritten:
 The handler keeps its WinForms signature; the importer subscribes it through an adapter lambda,
 `tray.Click += (__sender, __e) => this.TrayClicked(__sender, new MouseEventArgs(...))`, and a lambda handler is
 given its delegate type first. A receiver or value a rule writes twice is evaluated once, into a local, unless it
-is a plain name or constant. A use the rule has no part for (a read of `ControlBox`), a value in another shape
+is a plain name or constant. A use the rule has no part for (a read of `SelectionRange`), a value in another shape
 than the one `{value.0}` needs, and `-=` on an adapted event (the adapter cannot be removed again) are reported
 as needing attention, and the compiler check keeps the statement under `#if WINFORMS_ORIGINAL`.
 

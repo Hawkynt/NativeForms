@@ -76,7 +76,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(mapping.FindEvent("NotifyIcon", "MouseClick")!.Translation!.Event, Is.EqualTo("Click"));
       Assert.That(mapping.FindMethod("MonthCalendar", "SetDate")!.Translation!.Call, Does.Contain("SetSelectionRange"));
       Assert.That(mapping.FindProperty("MonthCalendar", "SelectionRange")!.Tier, Is.EqualTo(WinFormsTier.Native), "#457 gave the toolkit the SelectionRange shape");
-      Assert.That(mapping.FindProperty("Form", "ControlBox")!.Translation!.Set, Does.Contain("MinimizeBox").And.Contain("MaximizeBox"));
+      Assert.That(mapping.FindProperty("Form", "ControlBox")!.Tier, Is.EqualTo(WinFormsTier.Native), "the toolkit has it since #455");
       Assert.That(mapping.FindProperty("Button", "UseWaitCursor"), Has.Property(nameof(WinFormsMemberMap.Tier)).EqualTo(WinFormsTier.Compat), "inherited from Control");
       Assert.That(mapping.FindProperty("Button", "UseWaitCursor")!.IsMapped, Is.True);
       Assert.That(mapping.FindProperty("Button", "Text")!.Tier, Is.EqualTo(WinFormsTier.Native));
@@ -86,18 +86,18 @@ internal sealed class WinFormsTierTests : ImportFixture {
   [Test]
   public void Given_ARuleThatDoesNotCompile_Then_TheCheckNamesIt() {
     var mapping = WinFormsMapping.Default;
-    var form = mapping.FindType("Form")!;
+    var calendar = mapping.FindType("MonthCalendar")!;
     var control = mapping.FindType("Control")!;
     var bogus = new WinFormsMapping(1, [
-      .. mapping.Types.Where(t => t != form && t != control),
-      form with { Properties = [.. form.Properties.Select(p => p.Source == "ControlBox" ? p with { Translation = new() { Set = "{target}.SystemBox = {value};" } } : p)] },
+      .. mapping.Types.Where(t => t != calendar && t != control),
+      calendar with { Properties = [.. calendar.Properties.Select(p => p.Source == "SelectionRange" ? p with { Translation = new() { Set = "{target}.SelectDays({value.0}, {value.1});" } } : p)] },
       control with { Properties = [.. control.Properties.Select(p => p.Source == "UseWaitCursor" ? p with { Target = "UseBusyCursor" } : p)] },
     ], mapping.Enums);
 
     var problems = WinFormsMappingValidator.Validate(bogus, ToolkitCatalog.Catalog, WinFormsReference.Instance);
 
     Assert.Multiple(() => {
-      Assert.That(problems, Has.Some.StartsWith("Form.ControlBox (Set):").And.Contains("SystemBox"));
+      Assert.That(problems, Has.Some.StartsWith("MonthCalendar.SelectionRange (Set):").And.Contains("SelectDays"));
       Assert.That(problems, Has.Some.StartsWith("Control.UseWaitCursor (compat UseBusyCursor):"));
     });
   }
@@ -115,7 +115,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(designer, Does.Contain("this.pin.CheckState = global::Hawkynt.NativeForms.CheckState.Indeterminate;"), "native since #461");
       Assert.That(designer, Does.Contain("this.pin.CheckStateChanged += this.PinChanged;"));
       Assert.That(designer, Does.Contain("this.query.Text = string.Join(global::System.Environment.NewLine, new string[] { \"first\", \"second\" });"));
-      Assert.That(designer, Does.Contain("this.MinimizeBox &= false;").And.Contain("this.MaximizeBox &= false;"));
+      Assert.That(designer, Does.Contain("this.ControlBox = false;"), "a native member stays as it is");
       Assert.That(DesignDocument.Parse(designer).Diagnostics, Is.Empty, designer);
     });
     var scene = DesignScene.Build(DesignDocument.Parse(designer), ToolkitCatalog.Catalog);
@@ -134,7 +134,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(Field<ToolStripButton>(shop, "pin").Checked, Is.True, "Indeterminate shows as checked");
       Assert.That(Field<ToolStripButton>(shop, "pin").CheckState, Is.EqualTo(CheckState.Indeterminate));
       Assert.That(Field<ToolStripTextBox>(shop, "query").Text, Is.EqualTo("first" + Environment.NewLine + "second"));
-      Assert.That(shop.MinimizeBox || shop.MaximizeBox, Is.False);
+      Assert.That(shop.ControlBox, Is.False);
     });
   }
 
@@ -151,7 +151,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(code, Does.Contain("tray.DoubleClick += (__sender, __e) => ((global::System.EventHandler<global::Hawkynt.NativeForms.MouseEventArgs>)((sender, e) => DoubleClicks += e.Clicks))(__sender, "));
       Assert.That(code, Does.Contain("(query.Text.Length == 0 ? global::System.Array.Empty<string>() : query.Text.ReplaceLineEndings(\"\\n\").Split('\\n'))"));
       Assert.That(code, Does.Contain("calendar.SetSelectionRange(day, day);"));
-      Assert.That(code, Does.Contain("other.MinimizeBox &= false;").And.Contain("other.MaximizeBox &= false;"));
+      Assert.That(code, Does.Contain("other.ControlBox = false;"));
       Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => (i.File, i.Item)),
         Has.Some.EqualTo(("Shop.cs", "MouseClick")), result.Report.ToMarkdown());
     });
