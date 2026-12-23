@@ -130,6 +130,16 @@ public enum MatrixOrder {
   Append = 1,
 }
 
+/// <summary>GDI+'s <c>System.Drawing.Drawing2D.DashCap</c>. Accepted by <see cref="Pen.SetLineCap"/> for imported code; dashes end as the backend ends them.</summary>
+public enum DashCap {
+  /// <summary>Flat.</summary>
+  Flat = 0,
+  /// <summary>Round.</summary>
+  Round = 2,
+  /// <summary>Triangle.</summary>
+  Triangle = 3,
+}
+
 /// <summary>GDI+'s <c>System.Drawing.Drawing2D.LineCap</c>. Kept on a <see cref="Pen"/> for imported code; lines end as the backend ends them.</summary>
 public enum LineCap {
   /// <summary>Flat.</summary>

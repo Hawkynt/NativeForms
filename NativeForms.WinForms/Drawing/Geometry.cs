@@ -7,6 +7,24 @@ internal static class Geometry {
   /// <summary>The most chords one arc or curve segment is flattened into.</summary>
   private const int _MaxSegments = 128;
 
+  /// <summary>Appends the outline of a rectangle with rounded corners, clockwise from the top-left arc; a radius of zero gives the plain corners.</summary>
+  internal static void AppendRoundedRectangle(List<PointF> into, RectangleF rect, SizeF radius) {
+    var w = Math.Min(Math.Abs(radius.Width) * 2, rect.Width);
+    var h = Math.Min(Math.Abs(radius.Height) * 2, rect.Height);
+    if (w <= 0 || h <= 0) {
+      into.Add(new(rect.Left, rect.Top));
+      into.Add(new(rect.Right, rect.Top));
+      into.Add(new(rect.Right, rect.Bottom));
+      into.Add(new(rect.Left, rect.Bottom));
+      return;
+    }
+
+    AppendArc(into, new(rect.Left, rect.Top, w, h), 180, 90);
+    AppendArc(into, new(rect.Right - w, rect.Top, w, h), 270, 90);
+    AppendArc(into, new(rect.Right - w, rect.Bottom - h, w, h), 0, 90);
+    AppendArc(into, new(rect.Left, rect.Bottom - h, w, h), 90, 90);
+  }
+
   /// <summary>
   /// Appends the points of an elliptical arc of <paramref name="box"/>, from <paramref name="startAngle"/>
   /// through <paramref name="sweepAngle"/> degrees clockwise. Angles are those of the ray from the centre,

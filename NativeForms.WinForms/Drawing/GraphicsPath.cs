@@ -192,6 +192,20 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
   /// <summary>Adds the rectangle as a closed figure of its own.</summary>
   public void AddRectangle(Rectangle rect) => this.AddRectangle((RectangleF)rect);
 
+  /// <summary>Adds a rectangle with rounded corners as a closed figure of its own; <paramref name="radius"/> is each corner's ellipse radius.</summary>
+  public void AddRoundedRectangle(RectangleF rect, SizeF radius) {
+    this.NewFigure();
+    Geometry.AppendRoundedRectangle(_points, rect, radius);
+    this.CloseFigure();
+  }
+
+  /// <summary>Adds a rectangle with rounded corners as a closed figure of its own.</summary>
+  public void AddRoundedRectangle(Rectangle rect, Size radius) => this.AddRoundedRectangle((RectangleF)rect, (SizeF)radius);
+
+  /// <summary>The last point added.</summary>
+  /// <exception cref="ArgumentException">The path is empty.</exception>
+  public PointF GetLastPoint() => _points.Count > 0 ? _points[^1] : throw new ArgumentException("The path has no points.");
+
   /// <summary>Adds each rectangle as a closed figure of its own.</summary>
   public void AddRectangles(RectangleF[] rects) {
     ArgumentNullException.ThrowIfNull(rects);

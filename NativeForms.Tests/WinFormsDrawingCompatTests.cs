@@ -215,6 +215,27 @@ internal sealed class WinFormsDrawingCompatTests {
   }
 
   [Test]
+  public void Given_RoundedRectangleCalls_Then_TheyMatchTheShapeBuiltFromArcs() {
+    using var path = new G.GraphicsPath();
+    path.AddRoundedRectangle(new Rectangle(0, 0, 40, 30), new Size(5, 5));
+    var (recorder, g) = Surface();
+    using var pen = new G.Pen(Color.Blue);
+    pen.SetLineCap(G.LineCap.Round, G.LineCap.Square, G.DashCap.Flat);
+
+    g.FillRoundedRectangle(G.Brushes.Black, new Rectangle(0, 0, 40, 30), new Size(5, 5));
+    g.DrawRoundedRectangle(pen, new Rectangle(0, 0, 40, 30), new Size(5, 5));
+    Assert.Multiple(() => {
+      Assert.That(path.IsVisible(20, 15), Is.True);
+      Assert.That(path.IsVisible(0.2f, 0.2f), Is.False, "the corner is rounded off");
+      Assert.That(path.GetLastPoint().X, Is.EqualTo(0).Within(0.01), "the last arc ends on the left edge");
+      Assert.That(recorder.Operations, Has.Count.EqualTo(2));
+      Assert.That(recorder.Operations[0], Does.StartWith("fillpolygon "));
+      Assert.That(recorder.Operations[1], Does.StartWith("polygon "));
+      Assert.That((pen.StartCap, pen.EndCap), Is.EqualTo((G.LineCap.Round, G.LineCap.Square)));
+    });
+  }
+
+  [Test]
   public void Given_AVerticalGradientBrush_Then_TheRectangleIsFilledFromTheFirstColourToTheSecond() {
     var (recorder, g) = Surface();
     using var brush = new G.LinearGradientBrush(new Rectangle(0, 0, 10, 4), Color.Black, Color.White, G.LinearGradientMode.Vertical);

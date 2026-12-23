@@ -182,6 +182,9 @@ public sealed class Pen : IDisposable, ICloneable {
   /// <summary>Kept for imported code; lines end as the backend ends them.</summary>
   public LineCap EndCap { get; set; }
 
+  /// <summary>Sets both caps at once; the dash cap is not kept.</summary>
+  public void SetLineCap(LineCap startCap, LineCap endCap, DashCap dashCap) => (this.StartCap, this.EndCap) = (startCap, endCap);
+
   /// <summary>Kept for imported code; corners join as the backend joins them.</summary>
   public LineJoin LineJoin { get; set; }
 

@@ -252,6 +252,9 @@ public sealed class Graphics : IDisposable {
   /// <summary>Does nothing: every call draws at once.</summary>
   public void Flush() { }
 
+  /// <summary>The colour itself: every surface draws in true colour.</summary>
+  public Color GetNearestColor(Color color) => color;
+
   // ---- rectangles ---------------------------------------------------------------------------------
 
   /// <summary>Fills the clip — or, without one, the whole surface — with <paramref name="color"/>.</summary>
@@ -461,6 +464,28 @@ public sealed class Graphics : IDisposable {
 
   /// <summary>Strokes an arc.</summary>
   public void DrawArc(Pen pen, int x, int y, int width, int height, int startAngle, int sweepAngle) => this.DrawArc(pen, new RectangleF(x, y, width, height), startAngle, sweepAngle);
+
+  /// <summary>Strokes a rectangle with rounded corners; <paramref name="radius"/> is each corner's ellipse radius.</summary>
+  public void DrawRoundedRectangle(Pen pen, RectangleF rect, SizeF radius) {
+    ArgumentNullException.ThrowIfNull(pen);
+    var points = this.Scratch();
+    Geometry.AppendRoundedRectangle(points, new(rect.X, rect.Y, rect.Width + 1, rect.Height + 1), radius);
+    _surface.DrawPolygon(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Strokes a rectangle with rounded corners.</summary>
+  public void DrawRoundedRectangle(Pen pen, Rectangle rect, Size radius) => this.DrawRoundedRectangle(pen, (RectangleF)rect, (SizeF)radius);
+
+  /// <summary>Fills a rectangle with rounded corners.</summary>
+  public void FillRoundedRectangle(Brush brush, RectangleF rect, SizeF radius) {
+    ArgumentNullException.ThrowIfNull(brush);
+    var points = this.Scratch();
+    Geometry.AppendRoundedRectangle(points, rect, radius);
+    this.FillFigure(brush.Solid, this.DevicePoints(points), FillMode.Winding);
+  }
+
+  /// <summary>Fills a rectangle with rounded corners.</summary>
+  public void FillRoundedRectangle(Brush brush, Rectangle rect, Size radius) => this.FillRoundedRectangle(brush, (RectangleF)rect, (SizeF)radius);
 
   /// <summary>Strokes a pie slice: the arc and the two radii.</summary>
   public void DrawPie(Pen pen, RectangleF rect, float startAngle, float sweepAngle) {
