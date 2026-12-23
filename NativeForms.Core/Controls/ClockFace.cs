@@ -235,7 +235,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>The laid-out geometry of the dial for a theme and size — value type, so both painting
   /// and hit-testing share one definition without allocating.</summary>
-  private readonly struct Layout {
+  private readonly struct DialLayout {
     public readonly int CenterX;
     public readonly int CenterY;
     public readonly int OuterRadius;
@@ -247,7 +247,7 @@ public class ClockFace : OwnerDrawnControl {
     public readonly bool TwentyFourHour;
     public readonly bool ShowSeconds;
 
-    public Layout(ITheme theme, Size size, bool twentyFourHour, bool showSeconds) {
+    public DialLayout(ITheme theme, Size size, bool twentyFourHour, bool showSeconds) {
       this.Width = size.Width;
       this.Height = size.Height;
       this.TwentyFourHour = twentyFourHour;
@@ -314,7 +314,7 @@ public class ClockFace : OwnerDrawnControl {
   };
 
   /// <summary>Recomputes the cached hand endpoint when the value, stage or size moved.</summary>
-  private void EnsureGeometry(in Layout layout) {
+  private void EnsureGeometry(in DialLayout layout) {
     var size = new Size(layout.Width, layout.Height);
     if (_geometrySize == size && _geometryValue == _value && _geometryStage == _stage)
       return;
@@ -338,10 +338,10 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>Paints the whole dial into <paramref name="size"/> with <paramref name="theme"/>: the
   /// header readout and AM/PM toggle, the number ring(s), the hand and hub, and the OK affordance.</summary>
-  public void Paint(IGraphics g, ITheme theme, Size size) {
+  public new void Paint(IGraphics g, ITheme theme, Size size) {
     g.FillRectangle(theme.FieldBackground, new(0, 0, size.Width, size.Height));
 
-    var layout = new Layout(theme, size, this.Use24HourClock, this.ShowSeconds);
+    var layout = new DialLayout(theme, size, this.Use24HourClock, this.ShowSeconds);
     this.EnsureGeometry(layout);
     var font = theme.DefaultFont;
 
@@ -365,7 +365,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>Paints the header: the hh:mm(:ss) readout with the active part accented, and the AM/PM
   /// toggle on a 12-hour dial.</summary>
-  private void PaintHeader(IGraphics g, ITheme theme, in Layout layout, Font font) {
+  private void PaintHeader(IGraphics g, ITheme theme, in DialLayout layout, Font font) {
     var digits = _twoDigits ??= BuildTwoDigits();
     for (var i = 0; i < layout.SegmentCount; ++i) {
       var stage = (ClockFaceStage)i;
@@ -400,7 +400,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>Paints the twelve (or twenty-four) ring numbers, the selected one in the selection
   /// colour on top of the accent selector already drawn.</summary>
-  private void PaintRing(IGraphics g, ITheme theme, in Layout layout, Font font) {
+  private void PaintRing(IGraphics g, ITheme theme, in DialLayout layout, Font font) {
     var active = this.ActiveIndex();
     var numberWidth = g.MeasureText("00", font).Width;
 
@@ -453,7 +453,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>Paints one ring number centred at its position, in the selection colour when it is the
   /// hand's target on this ring.</summary>
-  private void PaintNumber(IGraphics g, ITheme theme, in Layout layout, Font font, string text, int index, int radius, int activeIndex) {
+  private void PaintNumber(IGraphics g, ITheme theme, in DialLayout layout, Font font, string text, int index, int radius, int activeIndex) {
     var (dx, dy) = Direction(index);
     var px = layout.CenterX + (int)Math.Round(dx * radius);
     var py = layout.CenterY + (int)Math.Round(dy * radius);
@@ -482,7 +482,7 @@ public class ClockFace : OwnerDrawnControl {
     if (e.Button != MouseButtons.Left)
       return;
 
-    var layout = new Layout(theme, size, this.Use24HourClock, this.ShowSeconds);
+    var layout = new DialLayout(theme, size, this.Use24HourClock, this.ShowSeconds);
     _pressedOnDial = false;
 
     if (layout.OkButton.Contains(e.Location)) {
@@ -515,7 +515,7 @@ public class ClockFace : OwnerDrawnControl {
     if (!_dragging)
       return;
 
-    var layout = new Layout(theme, size, this.Use24HourClock, this.ShowSeconds);
+    var layout = new DialLayout(theme, size, this.Use24HourClock, this.ShowSeconds);
     this.SetFromPoint(layout, e.X, e.Y);
   }
 
@@ -610,7 +610,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>Sets the active part from a dial point: the nearest number on the hour ring (choosing
   /// the inner/outer 24-hour ring by distance), or the nearest single unit on the minute/seconds ring.</summary>
-  private void SetFromPoint(in Layout layout, int x, int y) {
+  private void SetFromPoint(in DialLayout layout, int x, int y) {
     var dx = x - layout.CenterX;
     var dy = y - layout.CenterY;
 

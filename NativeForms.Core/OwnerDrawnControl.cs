@@ -196,6 +196,7 @@ public abstract class OwnerDrawnControl : Control {
 
       try {
         this.OnPaint(e);
+        this.RaisePaintEvent(e);
       } finally {
         if (lite is not null) {
           lite.Bind(outer!); // a paint nested in another control's paint hands the wrapper back
@@ -226,6 +227,7 @@ public abstract class OwnerDrawnControl : Control {
     };
     canvas.MouseUp += (_, e) => {
       // The physical press ended no matter how the event routes below.
+      var pressed = this.IsMousePressInFlight;
       this.IsMousePressInFlight = false;
 
       // A drag in flight consumes the source's mouse stream — matching how an OS drag steals
@@ -236,7 +238,12 @@ public abstract class OwnerDrawnControl : Control {
       if (!this.Enabled)
         return;
 
+      // The Windows Forms order: the control's own release handling (which raises Click), then
+      // MouseClick for a press that began here, then MouseUp.
       this.OnMouseUp(e);
+      if (pressed)
+        this.RaiseMouseClick(e);
+
       this.RaiseMouseUp(e);
     };
     canvas.MouseMove += (_, e) => {
@@ -333,13 +340,16 @@ public abstract class OwnerDrawnControl : Control {
     var bounds = new Rectangle(0, 0, this.Width, this.Height);
     graphics.PushClip(bounds);
     try {
-      this.OnPaint(new PaintEventArgs(graphics, bounds));
+      var e = new PaintEventArgs(graphics, bounds);
+      this.OnPaint(e);
+      this.RaisePaintEvent(e);
     } finally {
       graphics.PopClip();
     }
   }
 
-  /// <summary>Paints the control. Override to draw through <see cref="PaintEventArgs.Graphics"/>.</summary>
+  /// <summary>Paints the control. Override to draw through <see cref="PaintEventArgs.Graphics"/>;
+  /// <see cref="Control.Paint"/> handlers draw on top once it returns, whether or not an override calls the base.</summary>
   protected virtual void OnPaint(PaintEventArgs e) { }
 
   /// <summary>Handles a mouse-button press.</summary>

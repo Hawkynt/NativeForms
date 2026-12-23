@@ -26,12 +26,18 @@ public class ControlCollection : IReadOnlyList<Control> {
   /// </summary>
   public void Add(Control control) {
     ArgumentNullException.ThrowIfNull(control);
+    var before = control.CaptureAmbient();
     control.Parent = _owner;
     _items.Add(control);
+
+    // Read before realizing, so the control's own theme stays the same on both sides of the compare.
+    var after = control.CaptureAmbient();
     control.AdoptInheritedTheme();
     _owner.RealizeAddedChild(control);
     _owner.NotifyChildAdded(control);
     control.RaiseParentChanged();
+    control.RaiseAmbientChanges(before, after);
+    _owner.RaiseControlAdded(control);
   }
 
   /// <summary>Adds several controls in order. For absolutely-placed or anchored children this is
@@ -49,14 +55,19 @@ public class ControlCollection : IReadOnlyList<Control> {
   /// unrealized (but re-realizable) shape. Returns whether it was present.
   /// </summary>
   public bool Remove(Control control) {
-    if (!_items.Remove(control))
+    if (!_items.Contains(control))
       return false;
 
+    var before = control.CaptureAmbient();
+    _items.Remove(control);
     control.Parent = null;
+    var after = control.CaptureAmbient();
     _owner.UnrealizeChildPeer(control);
     control.DisposePeerTree();
     _owner.NotifyChildRemoved(control);
     control.RaiseParentChanged();
+    control.RaiseAmbientChanges(before, after);
+    _owner.RaiseControlRemoved(control);
     return true;
   }
 
@@ -68,8 +79,16 @@ public class ControlCollection : IReadOnlyList<Control> {
     if (_items.Count == 0)
       return;
 
-    foreach (var control in _items) {
+    var removed = _items.ToArray();
+    var before = new Control.AmbientState[removed.Length];
+    var after = new Control.AmbientState[removed.Length];
+    for (var i = 0; i < removed.Length; ++i)
+      before[i] = removed[i].CaptureAmbient();
+
+    for (var i = 0; i < removed.Length; ++i) {
+      var control = removed[i];
       control.Parent = null;
+      after[i] = control.CaptureAmbient();
       _owner.UnrealizeChildPeer(control);
       control.DisposePeerTree();
       _owner.NotifyChildRemoved(control);
@@ -77,10 +96,12 @@ public class ControlCollection : IReadOnlyList<Control> {
 
     // Told once the collection is empty: a listener may touch this collection again (an error
     // icon leaving with its control), which it could not while the loop above enumerates it.
-    var removed = _items.ToArray();
     _items.Clear();
-    foreach (var control in removed)
-      control.RaiseParentChanged();
+    for (var i = 0; i < removed.Length; ++i) {
+      removed[i].RaiseParentChanged();
+      removed[i].RaiseAmbientChanges(before[i], after[i]);
+      _owner.RaiseControlRemoved(removed[i]);
+    }
   }
 
   /// <inheritdoc/>

@@ -166,6 +166,22 @@ at a line height and started measuring one. The rule that follows is worth stati
 than relearning per control: a box for text is measured, never assumed, because no backend will tell
 you it did not fit.
 
+## Events the platform keeps
+
+A native widget handles its own input and draws itself, so a few `Control` events cannot surface for
+it. They are raised for every owner-drawn control on every backend; for a native widget (`Button`,
+`Label`, `TextBox`, `RichTextBox`, `Form`, and a control promoted per §12):
+
+| Event | GTK 3 | Win32 | Cocoa |
+| --- | --- | --- | --- |
+| `Paint` | not raised: the widget draws itself on `draw`, and there is no seam to draw over it | not raised: the control's `WM_PAINT` belongs to the common control | not raised: the view's `drawRect:` is AppKit's |
+| `MouseDown` / `MouseUp` / `MouseClick` / `MouseWheel` / `MouseDoubleClick` | not raised: the widget consumes its presses | not raised | not raised |
+| `MouseMove` / `MouseEnter` / `MouseLeave` / `MouseHover` | raised (pointer channel) | raised | raised |
+| `DpiChangedBeforeParent` / `DpiChangedAfterParent` | raised on a scale-factor or `gtk-xft-dpi` change | raised on `WM_DPICHANGED` | never: AppKit works in points and the scale stays 1 |
+| `SystemColorsChanged` | raised on a theme-name or dark-preference change | raised on `WM_THEMECHANGED`/`WM_SYSCOLORCHANGE`/`WM_SETTINGCHANGE` | raised on an appearance change |
+
+Draw on an owner-drawn control (a `Panel`, or your own `OwnerDrawnControl`) when you need `Paint`.
+
 ## The Win32 backend, specifically
 
 It is complete, and one thing about it has to be said out loud that the other two never need to say.

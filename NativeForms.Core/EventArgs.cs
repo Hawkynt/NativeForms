@@ -175,3 +175,31 @@ public sealed class HelpEventArgs(Point mousePos) : EventArgs {
   /// <summary>Whether a handler took the request; an untaken one moves on to the parent.</summary>
   public bool Handled { get; set; }
 }
+
+/// <summary>
+/// Names the child a <see cref="Control.ControlAdded"/> or <see cref="Control.ControlRemoved"/> event is
+/// about, matching <c>System.Windows.Forms.ControlEventArgs</c>. Like <see cref="PaintEventArgs"/>, the
+/// instance the toolkit raises is valid only while the handler runs: it is reused for the next child, so
+/// adding a control costs no allocation. Keep <see cref="Control"/>, not the arguments.
+/// </summary>
+public sealed class ControlEventArgs(Control? control) : EventArgs {
+  /// <summary>The child that joined or left the container.</summary>
+  public Control? Control { get; private set; } = control;
+
+  /// <summary>Rebinds the instance to the next child — the reuse hook.</summary>
+  internal void Reset(Control? control) => this.Control = control;
+}
+
+/// <summary>
+/// Describes a <see cref="Control.Layout"/> pass, matching <c>System.Windows.Forms.LayoutEventArgs</c>:
+/// the control whose change asked for it and the property that changed, either of which may be
+/// <see langword="null"/> when the pass has no single cause (a resumed layout, an explicit
+/// <see cref="Control.PerformLayout()"/>).
+/// </summary>
+public sealed class LayoutEventArgs(Control? affectedControl, string? affectedProperty) : EventArgs {
+  /// <summary>The control the change happened on: the container itself, or one of its children.</summary>
+  public Control? AffectedControl { get; } = affectedControl;
+
+  /// <summary>The name of the property that changed (<c>"Bounds"</c>, <c>"Dock"</c>, <c>"Parent"</c> …).</summary>
+  public string? AffectedProperty { get; } = affectedProperty;
+}

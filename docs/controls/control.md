@@ -185,8 +185,36 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 | `MouseDown` / `MouseUp` / `MouseWheel` | Raised on button presses, releases and wheel turns over an **owner-drawn** control; native widgets consume these themselves |
 | `MouseMove` / `MouseEnter` / `MouseLeave` | Raised as the pointer moves over, enters and leaves the control — for every control, native or owner-drawn |
 | `TextChanged` | Raised after `Text` changes to a different value (realized or not) |
+| `BackColorChanged` / `ForeColorChanged` / `FontChanged` / `CursorChanged` | Raised after the **effective** ambient value changed — set or reset here, inherited from an ancestor that changed, or picked up by being added to (or removed from) a container. A child with its own value hears nothing when its parent's changes. Realizing or unrealizing is never reported as a change |
+| `EnabledChanged` | Raised after the effective `Enabled` changed — on the control, and on every descendant enabled on its own when an ancestor flips. Flipping the own flag under a disabled ancestor raises nothing |
+| `VisibleChanged` | Raised after the effective `Visible` changed. Showing a container raises it on the descendants that come into view with it; hiding one raises it on the container only (the WinForms rule). A container that hides its content wholesale — a collapsed `Expander` or `SplitContainer` panel — raises nothing on the children it hides |
+| `RightToLeftChanged` | Raised after the resolved text direction changed (set here or inherited); `Inherit` → the value inherited anyway raises nothing |
+| `DockChanged` / `MarginChanged` / `PaddingChanged` / `TabIndexChanged` / `TabStopChanged` / `ContextMenuStripChanged` | Raised after the property changed to a different value; `Dock` and `Padding` after the layout they cause. Assigning `TabStop` its per-kind default raises nothing |
+| `ClientSizeChanged` | Raised after `SizeChanged` whenever the size changes — the client area is the whole control on every backend (a form's frame belongs to its window) |
+| `ParentChanged` | Raised after the control joined or left a `ControlCollection`, before the ambient changes the move causes |
+| `ControlAdded` / `ControlRemoved` | Raised on the container with a `ControlEventArgs`, after the child is parented (or cleared), realized or torn down, laid out and has heard its own `ParentChanged` and ambient changes. The arguments are reused for the next child: read `e.Control` inside the handler |
+| `Layout` | Raised for every layout pass, **before** the layout engine runs, with a `LayoutEventArgs` naming the control and property that asked (`"Bounds"`, `"Dock"`, `"Padding"`, `"Parent"`, `"Visible"` …); `PerformLayout(Control?, string?)` names a cause of your own. A suspended pass raises it once on `ResumeLayout`, without a cause |
+| `Paint` | Raised after an owner-drawn control's `OnPaint`, on the same `PaintEventArgs`, so a handler draws on top — also from `DrawTo`. **Not raised for native widgets** (`Button`, `Label`, `TextBox`, `RichTextBox`, `Form`, promoted controls) on any backend: see [../backends.md](../backends.md#events-the-platform-keeps) |
+| `MouseClick` | Raised for a button pressed and released over an owner-drawn control — any button — in the WinForms order `Click` → `MouseClick` → `MouseUp`; a release off the control or the one completing a double-click raises none |
+| `MouseHover` | Raised once per entry after the pointer rests for 400 ms; every control, over the same pointer channel as `MouseMove` |
+| `SystemColorsChanged` | Raised on every control of a shown form after the desktop theme or colours changed, or `Application.Theme` was replaced |
+| `DpiChangedBeforeParent` / `DpiChangedAfterParent` | Raised on every control of a shown form (not the form) when the window's display scale changes: all *Before* events first, then all *After* events |
+| `DataContextChanged` | Raised after the effective `DataContext` changed (see below) |
 
-`OnClick`/`OnTextChanged`/`OnGotFocus`/`OnLostFocus`/`OnEnter`/`OnLeave`/`OnDrag…`/`OnResize`/`OnSizeChanged`/`OnMove`/`OnLocationChanged` are the `protected virtual` raisers for subclasses — a custom control overrides `OnResize` to re-measure when it is docked or anchored. `OnHandleCreated`/`OnHandleDestroyed` raise the handle events. `OnKeyDown`/`OnKeyUp`/`OnKeyPress` are the control's **own** key handling instead: the public event has already fired by the time they run, and they run only when no handler set `Handled`.
+`OnClick`/`OnTextChanged`/`OnGotFocus`/`OnLostFocus`/`OnEnter`/`OnLeave`/`OnDrag…`/`OnResize`/`OnSizeChanged`/`OnMove`/`OnLocationChanged`, and `On…Changed`/`OnControlAdded`/`OnControlRemoved`/`OnMouseClick`/`OnMouseHover`/`OnSystemColorsChanged`/`OnDpiChanged…Parent`/`OnParentChanged` for the events above, are the `protected virtual` raisers for subclasses; the fan-out to inheriting descendants does not depend on an override calling the base — a custom control overrides `OnResize` to re-measure when it is docked or anchored. `OnHandleCreated`/`OnHandleDestroyed` raise the handle events. `OnKeyDown`/`OnKeyUp`/`OnKeyPress` are the control's **own** key handling instead: the public event has already fired by the time they run, and they run only when no handler set `Handled`.
+
+### DataContext
+
+`DataContext` (`object?`, default `null`) is the WinForms (.NET 7+) binding root: **ambient**, so a control without its own returns its parent's, and assigning `null` clears the own value so it inherits again. `BindDataContext` binds against it and follows every change — set here, on an ancestor, or by moving the control under another parent:
+
+```csharp
+panel.DataContext = person;
+nameLabel.BindDataContext<Label, Person, string>(nameof(Person.Name), p => p.Name, (l, text) => l.Text = text);
+// any binding shape, two-way included:
+nameBox.BindDataContext<TextBox, Person>((box, p) => box.Bind(p, nameof(p.Name), …));
+```
+
+While the context is not of the requested type no binding is made. It is not shown in the designer, as in WinForms.
 
 ### Support types
 
@@ -215,6 +243,8 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 | Type | Description |
 |---|---|
 | `PaintEventArgs` | `Graphics` (`IGraphics` surface) + `ClipRectangle` |
+| `ControlEventArgs` | `Control`: the child a `ControlAdded`/`ControlRemoved` is about |
+| `LayoutEventArgs` | `AffectedControl` + `AffectedProperty`: what asked for a `Layout` pass (either may be `null`) |
 | `MouseEventArgs` | `Button`, `X`/`Y`/`Location` (client space), wheel `Delta`, plus `Modifiers` with `Shift`/`Control`/`Alt` helpers for selection gestures |
 | `KeyEventArgs` | `KeyCode`, `Modifiers` (+ `Shift`/`Control`/`Alt` helpers), combined `KeyData`, settable `Handled` |
 | `KeyPressEventArgs` | Typed `KeyChar`, settable `Handled` |
@@ -223,18 +253,21 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 
 ## Differences from System.Windows.Forms.Control
 
-- **Mouse events, partly.** `Control` exposes `MouseMove`/`MouseEnter`/`MouseLeave` for every control, and `MouseDown`/`MouseUp`/`MouseWheel`/`MouseDoubleClick`/`DoubleClick` for owner-drawn controls; native widgets consume their own button/wheel input, so those do not surface for them (the same limit as native key preview). Keyboard events follow the same split: native widgets other than `TextBox` keep their keys, and a native `TextBox` raises `KeyDown` only (its peer seam carries no releases or characters).
+- **Mouse events, partly.** `Control` exposes `MouseMove`/`MouseEnter`/`MouseLeave`/`MouseHover` for every control, and `MouseDown`/`MouseUp`/`MouseWheel`/`MouseClick`/`MouseDoubleClick`/`DoubleClick` for owner-drawn controls; native widgets consume their own button/wheel input, so those do not surface for them (the same limit as native key preview). Keyboard events follow the same split: native widgets other than `TextBox` keep their keys, and a native `TextBox` raises `KeyDown` only (its peer seam carries no releases or characters).
 - **Key events fire before `OnKey…`, not from inside it.** WinForms raises `KeyDown` from `OnKeyDown`, so an override that skips `base` silences the event. Here the event is raised first and the `OnKey…` override is the control's own handling, so every built-in control raises its key events whether or not its override calls `base`; a handler's `Handled` skips the override, the way it suppresses a native control's default handling in WinForms.
 - **No `MouseDoubleClick` and no click counts** — `MouseEventArgs` carries no `Clicks`; controls that need a double-click gesture (e.g. the grid) detect it themselves.
 - **No validation pipeline**: `Validating`/`Validated`/`CausesValidation` do not exist. Controls with a commit step (grid editing, spin boxes) offer their own `…Validating` events instead.
 - **`Handle` does not create the handle, and there is no `CreateControl()`.** WinForms creates the window on first `Handle` access; here realization stays owned by the form, so `Handle` is `0` until the form is shown — subscribe to `HandleCreated` instead. Lightweight owner-drawn children answer with their canvas, not a separate window per WinForms control.
 - **`Refresh()` is not synchronous** and `Invalidate` is a no-op on native-widget controls (see painting, above).
 - **`DoDragDrop` is `void` and non-blocking** — no nested loop, no returned effect (see drag and drop, above).
+- **`Paint` is raised after `OnPaint`, not from it.** WinForms raises `Paint` from `Control.OnPaint`, so an override that skips `base` silences it; here the owner-drawn `OnPaint` is the control's drawing and the event follows it either way. Native widgets raise no `Paint` (see above). `OnLayout(LayoutEventArgs)` does not exist: the layout engine is the toolkit's own, and the `Layout` event is its hook.
+- **No `RegionChanged` or `StyleChanged`** — there is no `Region` and no `ControlStyles`, so nothing could raise them; the importer drops their handlers.
+- **`DpiChanged…Parent` follow the backend's notion of a scale change**: Win32 per-monitor `WM_DPICHANGED` and GTK's scale-factor or text-scale change raise them; Cocoa works in points and never does.
 
 ## Notes
 
 Geometry members are views over the single `Bounds` field — `Left = 10` rewrites `Bounds`, so one field and one `SetBounds` call cover all seven members. All geometry is value-typed (`Rectangle`/`Point`/`Size`); an unrealized control is budget-tested to stay under 512 bytes (`AllocationBudgetTests`) — which is why flags pack into one word and the appearance slots allocate lazily.
 
-Controls raise events only through null-checked handler slots, so an unsubscribed event costs nothing.
+Controls raise events only through null-checked handler slots, so an unsubscribed event costs nothing. The property-changed and lifecycle events keep their handlers in one `SparseEventList` per control — a key/handler pair per *subscribed* event, created on the first subscription and hung off the lazy pointer relay — never a field per event; `ControlChangedEventsTests` asserts that flipping their properties on 10 000 unsubscribed controls allocates nothing.
 
 Behavior is fully testable without a display: realize against the headless backend (`Application.Run(form, new HeadlessBackend())`) and assert against the recorded peers — see [../custom-controls.md](../custom-controls.md) and `NativeForms.Tests/RealizationTests.cs`.
