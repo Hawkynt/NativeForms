@@ -1070,6 +1070,8 @@ strategy (may differ per platform; note exceptions inline).
         (`Keys` chords) displayed and dispatched via `ProcessShortcut`; form-wide routing and
         Alt bar activation blocked on the §7.1 focus model
   - [x] `ICommand` wiring (auto enable/disable via `CanExecute`)
+  - [x] The Windows Forms constructors: caption, icon and `Click` handler, with a `ShortcutKeys` overload, and
+        caption, icon and drop-down items (#468, `MenuStripTests`)
   - [x] `ToolStripDropDown`/`ToolStripDropDownMenu` (#461): every drop-down item's `DropDown` (assignable, a
         shared `ContextMenuStrip` too) and `ContextMenuStrip`'s base; `DropDownOpening` and the cancelable
         `Opening` run before the drop-down is measured, so items added there show in the same opening (an item

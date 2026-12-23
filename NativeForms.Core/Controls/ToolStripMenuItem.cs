@@ -1,4 +1,5 @@
 using System.Text;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
 
@@ -16,6 +17,33 @@ public class ToolStripMenuItem : ToolStripDropDownItem {
 
   /// <summary>Creates a menu item with the given caption.</summary>
   public ToolStripMenuItem(string text) => this.Text = text;
+
+  /// <summary>Creates a menu item with a caption, an icon and a <see cref="ToolStripItem.Click"/> handler, as Windows Forms does.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  public ToolStripMenuItem(string? text, IImage? image, EventHandler? onClick) {
+    this.Text = text ?? "";
+    this.Image = image;
+    this.Click += onClick;
+  }
+
+  /// <summary>Creates a menu item with a caption, an icon, a <see cref="ToolStripItem.Click"/> handler and a <see cref="ShortcutKeys"/> chord.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  /// <param name="shortcutKeys">The shortcut chord, for example <c>Keys.Control | Keys.O</c>.</param>
+  public ToolStripMenuItem(string? text, IImage? image, EventHandler? onClick, Keys shortcutKeys) : this(text, image, onClick)
+    => this.ShortcutKeys = shortcutKeys;
+
+  /// <summary>Creates a menu item with a caption, an icon and the items of its drop-down.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="dropDownItems">The drop-down's items, in order.</param>
+  public ToolStripMenuItem(string? text, IImage? image, params ToolStripItem[]? dropDownItems) : this(text, image, (EventHandler?)null) {
+    if (dropDownItems is { Length: > 0 })
+      this.DropDownItems.AddRange(dropDownItems);
+  }
 
   /// <summary>
   /// Whether the item shows its check (or radio) mark: <see cref="CheckState"/> is anything but

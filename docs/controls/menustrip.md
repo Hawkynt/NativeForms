@@ -87,7 +87,9 @@ Adds the menu-specific surface on top of `ToolStripDropDownItem` (below):
 | `ShortcutKeys` | `Keys` | `None` | The chord that activates the item, e.g. `Keys.Control \| Keys.S`. Dispatched by the owning `MenuStrip`. |
 | `ShowShortcutKeys` | `bool` | `true` | Whether the row shows the shortcut text. Off hides the text only; the chord still fires. |
 
-Constructors: `ToolStripMenuItem()`, `ToolStripMenuItem(string text)`.
+Constructors: `ToolStripMenuItem()`, `ToolStripMenuItem(string text)`, and the Windows Forms ones
+`ToolStripMenuItem(string? text, IImage? image, EventHandler? onClick)` (with a `Keys shortcutKeys` overload)
+and `ToolStripMenuItem(string? text, IImage? image, params ToolStripItem[] dropDownItems)`.
 
 ### ToolStripDropDownItem
 
