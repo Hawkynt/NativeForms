@@ -76,6 +76,23 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   /// <summary>What waits for the first frame.</summary>
   private Action? _whenPainted;
 
+  /// <inheritdoc />
+  public event EventHandler<UICuesEventArgs>? UICuesChanged;
+
+  /// <inheritdoc />
+  /// <remarks>GtkWindow's <c>focus-visible</c> and <c>mnemonics-visible</c>.</remarks>
+  public UICues UICues {
+    get {
+      var cues = UICues.None;
+      if (NativeMethods.gtk_window_get_focus_visible(_widget) != 0)
+        cues |= UICues.ShowFocus;
+      if (NativeMethods.gtk_window_get_mnemonics_visible(_widget) != 0)
+        cues |= UICues.ShowKeyboard;
+
+      return cues;
+    }
+  }
+
   /// <summary>Creates the window and its <c>GtkFixed</c> content area and wires the close signals.</summary>
   internal GtkWindowPeer() {
     _widget = NativeMethods.gtk_window_new(NativeMethods.GTK_WINDOW_TOPLEVEL);
@@ -113,6 +130,11 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       var stateCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnWindowStateEvent;
       NativeMethods.g_signal_connect_data(_widget, "window-state-event", stateCallback, userData, 0, 0);
 
+      var focusCuesCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnFocusVisibleChanged;
+      NativeMethods.g_signal_connect_data(_widget, "notify::focus-visible", focusCuesCallback, userData, 0, 0);
+      var keyboardCuesCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnMnemonicsVisibleChanged;
+      NativeMethods.g_signal_connect_data(_widget, "notify::mnemonics-visible", keyboardCuesCallback, userData, 0, 0);
+
       var dropCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int, uint, nint, int>)&OnDragDrop;
       NativeMethods.g_signal_connect_data(_widget, "drag-drop", dropCallback, userData, 0, 0);
 
@@ -140,7 +162,37 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
         0,
         NativeMethods.GDK_ACTION_COPY);
     NativeMethods.gtk_drag_dest_add_uri_targets(_widget);
+    _uiCues = this.UICues;
   }
+
+  /// <summary>Native "notify::focus-visible": <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+  private static void OnFocusVisibleChanged(nint window, nint spec, nint userData) => RaiseUICues(userData, UICues.ChangeFocus);
+
+  /// <summary>Native "notify::mnemonics-visible": <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+  private static void OnMnemonicsVisibleChanged(nint window, nint spec, nint userData) => RaiseUICues(userData, UICues.ChangeKeyboard);
+
+  /// <summary>Tells the form a cue changed. GObject notifies on every set, so a set that kept the value tells nothing.</summary>
+  private static void RaiseUICues(nint userData, UICues changed) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+      return;
+
+    var shown = peer.UICues;
+    var bit = changed == UICues.ChangeFocus ? UICues.ShowFocus : UICues.ShowKeyboard;
+    if ((peer._uiCues & bit) == (shown & bit))
+      return;
+
+    peer._uiCues = shown;
+    try {
+      peer.UICuesChanged?.Invoke(peer, new UICuesEventArgs(shown | changed));
+    } catch {
+      // An exception must not unwind into GTK's C frames.
+    }
+  }
+
+  /// <summary>The cues last reported, to tell a real change from a repeated set.</summary>
+  private UICues _uiCues;
 
   /// <summary>The window's widget is created eagerly in the constructor; never lazily created.</summary>
   protected override nint CreateWidget() => _widget;

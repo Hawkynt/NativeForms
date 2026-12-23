@@ -748,6 +748,12 @@ public partial class Form : Control {
     this.OnResizeBegin(EventArgs.Empty);
   }
 
+  /// <summary>The window started or stopped showing a cue: every control on it hears it, the form first.</summary>
+  private void OnPeerUICuesChanged(object? sender, UICuesEventArgs e) {
+    if ((e.Cues & UICues.Changed) != 0)
+      this.BroadcastChangeUICues(e);
+  }
+
   private void OnPeerMoveSizeEnded(object? sender, EventArgs e) {
     if (!this.IsInMoveSizeLoop)
       return;
@@ -794,6 +800,7 @@ public partial class Form : Control {
     window.MoveSizeStarted += this.OnPeerMoveSizeStarted;
     window.MoveSizeEnded += this.OnPeerMoveSizeEnded;
     this.HookWindowNotices(window, attach: true);
+    window.UICuesChanged += this.OnPeerUICuesChanged;
     window.SetBorderStyle(this.FormBorderStyle);
     window.SetMinimizeBox(this.MinimizeBox);
     window.SetMaximizeBox(this.MaximizeBox);

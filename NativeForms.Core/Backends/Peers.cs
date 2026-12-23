@@ -384,6 +384,20 @@ public interface IWindowPeer : IContainerPeer {
   /// default runs it at once, for a backend that cannot tell. The seam behind <see cref="Form.Shown"/>.
   /// </summary>
   void InvokeWhenPainted(Action action) => action();
+
+  /// <summary>
+  /// The cues the window shows now: <see cref="UICues.ShowFocus"/> and <see cref="UICues.ShowKeyboard"/> —
+  /// <c>WM_QUERYUISTATE</c> on Win32, <c>focus-visible</c> and <c>mnemonics-visible</c> on GTK. A platform
+  /// that always shows both (macOS) keeps the default.
+  /// </summary>
+  UICues UICues => UICues.Shown;
+
+  /// <summary>
+  /// Raised when the window starts or stops showing a cue (the first Alt or Tab shows them on Windows and
+  /// GTK), with the cues shown now and the ones that changed — <c>WM_UPDATEUISTATE</c> on Win32, the
+  /// property notifications on GTK. The seam behind <see cref="Control.ChangeUICues"/>.
+  /// </summary>
+  event EventHandler<UICuesEventArgs>? UICuesChanged { add { } remove { } }
 }
 
 /// <summary>A push-button peer — the native side of a <see cref="Button"/>.</summary>

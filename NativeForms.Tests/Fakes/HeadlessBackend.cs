@@ -857,6 +857,18 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
   /// <summary>The user releases the window.</summary>
   public void FireMoveSizeEnded() => this.MoveSizeEnded?.Invoke(this, EventArgs.Empty);
 
+  /// <inheritdoc/>
+  public UICues UICues { get; set; } = UICues.Shown;
+
+  public event EventHandler<UICuesEventArgs>? UICuesChanged;
+
+  /// <summary>The window shows <paramref name="shown"/> now, as the platform reports a cue change.</summary>
+  public void FireUICuesChanged(UICues shown) {
+    var changed = (this.UICues ^ shown) & UICues.Shown;
+    this.UICues = shown;
+    this.UICuesChanged?.Invoke(this, new UICuesEventArgs(shown | (UICues)((int)changed << 2)));
+  }
+
   /// <summary>Reports a native minimize/maximize/restore as the platform would.</summary>
   public void FireWindowStateChanged(FormWindowState state) {
     this.WindowState = state;

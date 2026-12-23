@@ -8,6 +8,42 @@ public abstract partial class Control {
   private static readonly object _giveFeedbackEvent = new();
   private static readonly object _queryContinueDragEvent = new();
   private static readonly object _mouseCaptureChangedEvent = new();
+  private static readonly object _changeUICuesEvent = new();
+
+  /// <summary>
+  /// Raised when the window the control is on starts or stops showing focus rectangles or keyboard cues —
+  /// Windows and GTK hide them until the keyboard is used, and show them at the first Tab or Alt. Every
+  /// control of the form hears it, the form first, its children in order.
+  /// </summary>
+  public event EventHandler<UICuesEventArgs>? ChangeUICues {
+    add => this.AddHandler(_changeUICuesEvent, value);
+    remove => this.RemoveHandler(_changeUICuesEvent, value);
+  }
+
+  /// <summary>Raises <see cref="ChangeUICues"/>.</summary>
+  protected virtual void OnChangeUICues(UICuesEventArgs e)
+      => (this.GetHandler(_changeUICuesEvent) as EventHandler<UICuesEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="ChangeUICues"/> on this control and every descendant.</summary>
+  internal void BroadcastChangeUICues(UICuesEventArgs e) {
+    this.OnChangeUICues(e);
+    if (_controls is not { } children)
+      return;
+
+    for (var i = 0; i < children.Count; ++i)
+      children[i].BroadcastChangeUICues(e);
+  }
+
+  /// <summary>
+  /// Whether the control should draw its focus rectangle: what its window shows now. Before the control
+  /// is on a shown window, and on a platform that always shows it, <see langword="true"/>.
+  /// </summary>
+  protected internal virtual bool ShowFocusCues => (this.WindowCues & UICues.ShowFocus) != 0;
+
+  /// <summary>Whether the control should underline its mnemonics: what its window shows now, as <see cref="ShowFocusCues"/>.</summary>
+  protected internal virtual bool ShowKeyboardCues => (this.WindowCues & UICues.ShowKeyboard) != 0;
+
+  private UICues WindowCues => this.FindForm()?.WindowPeer is { } window ? window.UICues : UICues.Shown;
 
   /// <summary>
   /// Raised when the control loses the mouse it captured: a press on it captures the mouse until the
