@@ -55,6 +55,20 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(dock), Is.Zero);
   }
 
+  // ---- Property grid ----
+
+  [Test]
+  public void PropertyGrid_with_a_described_selection_steady_state_repaint_allocates_nothing() {
+    // The selected row's description is wrapped once and cached; the rows return constant text.
+    var grid = new PropertyGrid { Bounds = new(0, 0, 320, 400) };
+    grid.AddRow(new PropertyGridRow("Name", () => "Widget", _ => { }) { Category = "General", Description = "The display name of the widget." });
+    grid.AddRow(new PropertyGridRow("Width", () => "120", _ => { }) { Category = "Layout", Editor = PropertyGridEditor.Number });
+    grid.AddRow(new PropertyGridRow("Id", () => "7") { Category = "Layout" });
+    grid.SelectedRow = grid.Rows[0];
+
+    Assert.That(MeasureSteadyStatePaint(grid), Is.Zero);
+  }
+
   // ---- Rulers ----
 
   [Test]

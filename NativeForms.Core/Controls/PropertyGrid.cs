@@ -790,11 +790,14 @@ public class PropertyGrid : OwnerDrawnControl {
     if (_descriptionLines is { } lines && _wrappedWidth == width && ReferenceEquals(_wrappedDescription, description))
       return lines;
 
-    var font = this.Font;
     _wrappedDescription = description;
     _wrappedWidth = width;
-    return _descriptionLines = TextWrapper.Wrap(description, width, text => g.MeasureText(text, font).Width);
+    return _descriptionLines = Wrap(g, description, width, this.Font);
   }
+
+  // Apart from the cache check, so the measuring closure is only allocated when the text is re-wrapped.
+  private static List<string> Wrap(IGraphics g, string description, int width, Font font)
+      => TextWrapper.Wrap(description, width, text => g.MeasureText(text, font).Width);
 
   // --- Input -----------------------------------------------------------------------------------
 
