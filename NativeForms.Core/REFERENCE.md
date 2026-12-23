@@ -5457,7 +5457,7 @@ Inherits `OwnerDrawnControl`.
 
 #### `StatusStrip`
 
-An owner-drawn status bar: a row of `ToolStripStatusLabel` panels (text + icon), embedded `ToolStripProgressBarItem` gauges, hosted controls (`ToolStripControlHost`, e.g. a zoom slider) and an optional size grip in the bottom-right corner. Fixed panels take their measured width (a hosted control its `HostWidth`); panels marked `Spring` share whatever width is left over.
+An owner-drawn status bar: a row of `ToolStripStatusLabel` panels (text + icon), embedded `ToolStripProgressBarItem` gauges, hosted controls (`ToolStripControlHost`, e.g. a zoom slider) and an optional size grip in the bottom-right corner. Fixed panels take their measured width (a hosted control its `HostWidth`, or its own width when that is 0); panels marked `Spring` share whatever width is left over.
 
 Inherits `OwnerDrawnControl`.
 
@@ -5971,7 +5971,7 @@ Inherits `ToolStripItem`.
 | --- | --- | --- |
 | `ToolStripControlHost` | `ToolStripControlHost(Control control)` | Creates a host item for the given control. |
 | `Control` | `Control Control { get; }` | The hosted control. |
-| `HostWidth` | `int HostWidth { get; set; }` | The pixel width the toolbar reserves for the item, its inner padding included. |
+| `HostWidth` | `int HostWidth { get; set; }` | The pixel width the toolbar reserves for the item, its inner padding included. On a `StatusStrip`, 0 gives the item the hosted control's own width plus that padding. |
 | `Focus` | `void Focus()` | Gives the hosted control the keyboard focus. |
 | `Enter` | `event EventHandler Enter` | Raised when the hosted control becomes the active control. |
 | `GotFocus` | `event EventHandler GotFocus` | Raised when the hosted control receives the keyboard focus. |
