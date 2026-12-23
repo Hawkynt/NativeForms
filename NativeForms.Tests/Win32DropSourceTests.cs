@@ -74,9 +74,10 @@ internal sealed unsafe class Win32DropSourceTests {
     var control = new Surface();
     var queries = new List<(int KeyState, bool Escape, DragAction Proposed)>();
     var effects = new List<DragDropEffects>();
+    var handedOver = false;
     control.QueryContinueDrag += (_, e) => {
       queries.Add((e.KeyState, e.EscapePressed, e.Action));
-      if (DragDropSession.NativeSource is not null)
+      if (handedOver)
         e.Action = DragAction.Cancel;
     };
     control.GiveFeedback += (_, e) => {
@@ -85,6 +86,9 @@ internal sealed unsafe class Win32DropSourceTests {
     };
     var results = new List<int>();
     DuringHandover(control, source => {
+      // Only OLE's question is cancelled; the session's static native source may still name a control of
+      // another fixture whose scripted platform drag never reported back.
+      handedOver = true;
       results.Add(QueryContinueDrag(source, false, 0x0001 | 0x0008));
       results.Add(GiveFeedback(source, 2 | 0x80000000)); // Move, plus DROPEFFECT_SCROLL
     });
