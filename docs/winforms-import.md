@@ -43,12 +43,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 345 |
+| native | 363 |
 | translate | 5 |
 | compat | 1 |
 | drop | 17 |
 | unsupported | 19 |
-| not mapped yet | 1007 |
+| not mapped yet | 989 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -140,7 +140,7 @@ only where its behaviour is clear.
 | `ToolStripTextBox` | `ToolStripTextBox` | partial | 8/14 | 1/7 |
 | `ToolTip` | `ToolTip` | partial | 4/16 | 2/2 |
 | `TrackBar` | `TrackBar` | partial | 8/10 | 2/4 |
-| `TreeView` | `TreeView` | partial | 9/24 | 11/16 |
+| `TreeView` | `TreeView` | partial | 23/24 | 15/16 |
 | `UserControl` | `Panel` | partial | 1/4 | 0/3 |
 | `VScrollBar` | `VScrollBar` | mapped | – | – |
 | `WebBrowser` | `WebView` | partial | 1/7 | 2/6 |
@@ -881,14 +881,14 @@ Derives from `Control`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `CheckBoxes`, `ImageList`, `ItemHeight`, `LabelEdit`, `Nodes` (through `Nodes.Add`), `ShowLines`, `ShowNodeToolTips`, `ShowPlusMinus`, `ShowRootLines`
-  - not mapped yet: `BorderStyle`, `DrawMode`, `FullRowSelect`, `HideSelection`, `HotTracking`, `ImageIndex`, `ImageKey`, `Indent`, `LineColor`, `PathSeparator`, `RightToLeftLayout`, `Scrollable`, `SelectedImageIndex`, `SelectedImageKey`, `StateImageList`
+  - mapped: `BorderStyle` (enum), `CheckBoxes`, `DrawMode` (enum), `FullRowSelect`, `HideSelection`, `HotTracking`, `ImageIndex`, `ImageKey`, `ImageList`, `Indent`, `ItemHeight`, `LabelEdit`, `LineColor`, `Nodes` (through `Nodes.Add`), `PathSeparator`, `Scrollable`, `SelectedImageIndex`, `SelectedImageKey`, `ShowLines`, `ShowNodeToolTips`, `ShowPlusMinus`, `ShowRootLines`, `StateImageList`
+  - not mapped yet: `RightToLeftLayout`
 
 - Events:
-  - mapped: `AfterCheck`, `AfterCollapse`, `AfterExpand`, `AfterLabelEdit`, `AfterSelect`, `BeforeCheck`, `BeforeCollapse`, `BeforeExpand`, `BeforeLabelEdit`, `BeforeSelect`
+  - mapped: `AfterCheck`, `AfterCollapse`, `AfterExpand`, `AfterLabelEdit`, `AfterSelect`, `BeforeCheck`, `BeforeCollapse`, `BeforeExpand`, `BeforeLabelEdit`, `BeforeSelect`, `ItemDrag`, `NodeMouseClick`, `NodeMouseDoubleClick`, `NodeMouseHover`
   - mapped with a difference:
-    - `ItemDrag` (handler takes `TreeViewEventArgs`): The dragged node is passed as Node; the mouse button is not.
-  - not mapped yet: `DrawNode`, `NodeMouseClick`, `NodeMouseDoubleClick`, `NodeMouseHover`, `RightToLeftLayoutChanged`
+    - `DrawNode`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.Node, e.Bounds, e.State and e.DrawDefault carry over.
+  - not mapped yet: `RightToLeftLayoutChanged`
 
 - Methods:
   - mapped: `Nodes.Add`, `Nodes.AddRange`
@@ -1166,4 +1166,5 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.TableLayoutPanelCellBorderStyle` | `Hawkynt.NativeForms.TableLayoutPanelCellBorderStyle` | `Inset` → `Single`, `InsetDouble` → `Single`, `Outset` → `Single`, `OutsetDouble` → `Single`, `OutsetPartial` → `Single` | – |
 | `System.Windows.Forms.TextImageRelation` | `Hawkynt.NativeForms.Drawing.TextImageRelation` | – | – |
 | `System.Windows.Forms.TickStyle` | `Hawkynt.NativeForms.TickStyle` | – | – |
+| `System.Windows.Forms.TreeViewDrawMode` | `Hawkynt.NativeForms.TreeViewDrawMode` | – | – |
 | `System.Windows.Forms.View` | `Hawkynt.NativeForms.ListViewView` | – | – |

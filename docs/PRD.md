@@ -685,8 +685,15 @@ strategy (may differ per platform; note exceptions inline).
       insertion marker, translucent drag image `ShowDragImage`, own-subtree guard, hover auto-expand),
       lazy child population on first expand via a per-node delegate (`SetChildLoader`, virtual trees),
       `GetNodeAt` client hit-testing (so a drop target resolves the node under the pointer), per-node
-      `ForeColor`/`BackColor` and `ToolTipText` with `ShowNodeToolTips` (#67) done;
-      label editing (TextBox overlay) and state images pending
+      `ForeColor`/`BackColor` and `ToolTipText` with `ShowNodeToolTips` (#67) done; the Windows Forms
+      options (#452): tree-wide `ImageIndex`/`ImageKey`/`SelectedImageIndex`/`SelectedImageKey` behind
+      the per-node ones, `StateImageList` with `TreeNode.StateImageIndex`/`StateImageKey` (the first two
+      images standing in for the check box), `FullRowSelect`, `HideSelection`, `HotTracking`, `Indent`,
+      `LineColor`, `PathSeparator` with `TreeNode.FullPath`, `Scrollable`, `BorderStyle`, `DrawMode`
+      (`OwnerDrawText`/`OwnerDrawAll`) with `DrawNode` (one reused `IGraphics` args object, `DrawDefault`),
+      `NodeMouseClick`/`NodeMouseDoubleClick` (any button, right clicks do not select), `NodeMouseHover`
+      and `ItemDrag` with the mouse button (`ItemDragEventArgs`, left and right drags) done, all mapped by
+      the import; `RightToLeftLayout` pending (#456)
 - [~] `TreeListView` (owner) — TreeView × ListView-Details hybrid done: hierarchy in the first
       column + selector-driven sub-item columns (`TreeListViewColumn`), shared engine pieces
       factored (`ITreeNodeHost`, `TreeRowList`, `TreeNavigation`, `HeaderRowPainter`,

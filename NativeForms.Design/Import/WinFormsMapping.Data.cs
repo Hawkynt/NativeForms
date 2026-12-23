@@ -424,11 +424,13 @@ public sealed partial class WinFormsMapping {
     },
     Map("TreeView", "Control", "TreeView") with {
       Properties = [
-        ..Same("CheckBoxes", "ImageList", "ItemHeight", "LabelEdit", "ShowLines", "ShowNodeToolTips", "ShowPlusMinus", "ShowRootLines"),
+        ..Same("CheckBoxes", "FullRowSelect", "HideSelection", "HotTracking", "ImageIndex", "ImageKey", "ImageList", "Indent", "ItemHeight", "LabelEdit", "LineColor", "PathSeparator", "Scrollable", "SelectedImageIndex", "SelectedImageKey", "ShowLines", "ShowNodeToolTips", "ShowPlusMinus", "ShowRootLines", "StateImageList"),
+        Enum("BorderStyle"),
+        Enum("DrawMode"),
       ],
       Events = [
-        ..Same("AfterCheck", "AfterCollapse", "AfterExpand", "AfterLabelEdit", "AfterSelect", "BeforeCheck", "BeforeCollapse", "BeforeExpand", "BeforeLabelEdit", "BeforeSelect"),
-        Handler("ItemDrag", "TreeViewEventArgs", "The dragged node is passed as Node; the mouse button is not."),
+        ..Same("AfterCheck", "AfterCollapse", "AfterExpand", "AfterLabelEdit", "AfterSelect", "BeforeCheck", "BeforeCollapse", "BeforeExpand", "BeforeLabelEdit", "BeforeSelect", "ItemDrag", "NodeMouseClick", "NodeMouseDoubleClick", "NodeMouseHover"),
+        SameWith("DrawNode", "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.Node, e.Bounds, e.State and e.DrawDefault carry over."),
       ],
       Methods = [
         ..Same("Nodes.Add", "Nodes.AddRange"),
@@ -712,6 +714,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("TableLayoutPanelCellBorderStyle", "TableLayoutPanelCellBorderStyle", "None", "Single", "Inset=Single", "InsetDouble=Single", "Outset=Single", "OutsetDouble=Single", "OutsetPartial=Single"),
     EnumMap("TextImageRelation", "Drawing.TextImageRelation", "Overlay", "ImageAboveText", "TextAboveImage", "ImageBeforeText", "TextBeforeImage"),
     EnumMap("TickStyle", "TickStyle", "None", "TopLeft", "BottomRight", "Both"),
+    EnumMap("TreeViewDrawMode", "TreeViewDrawMode", "Normal", "OwnerDrawText", "OwnerDrawAll"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
   ];
 
@@ -743,6 +746,9 @@ public sealed partial class WinFormsMapping {
 
   private static IEnumerable<WinFormsMemberMap> Same(params string[] names)
     => names.Select(static n => new WinFormsMemberMap(n, WinFormsMemberKind.Same, n));
+
+  /// <summary>A member under the same name whose use differs a little; the note says how.</summary>
+  private static WinFormsMemberMap SameWith(string name, string note) => new(name, WinFormsMemberKind.Same, name, Note: note);
 
   private static WinFormsMemberMap Rename(string source, string target, string? note = null) => new(source, WinFormsMemberKind.Rename, target, Note: note);
 

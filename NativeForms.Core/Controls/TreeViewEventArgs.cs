@@ -31,3 +31,36 @@ public sealed class NodeLabelEditEventArgs(TreeNode node, string? label) : Event
   /// <summary>Set by a handler to veto the edit (before) or discard the entered text (after).</summary>
   public bool CancelEdit { get; set; }
 }
+
+/// <summary>
+/// A click on a node's row, with the button and where; see <see cref="TreeView.NodeMouseClick"/> and
+/// <see cref="TreeView.NodeMouseDoubleClick"/>. Right and middle clicks are reported as well.
+/// </summary>
+public sealed class TreeNodeMouseClickEventArgs(TreeNode node, MouseButtons button, int clicks, int x, int y) : EventArgs {
+  /// <summary>The node that was clicked.</summary>
+  public TreeNode Node { get; } = node;
+
+  /// <summary>The button that was clicked.</summary>
+  public MouseButtons Button { get; } = button;
+
+  /// <summary>1 for a click, 2 for a double click.</summary>
+  public int Clicks { get; } = clicks;
+
+  /// <summary>The x-coordinate in the tree's client space.</summary>
+  public int X { get; } = x;
+
+  /// <summary>The y-coordinate in the tree's client space.</summary>
+  public int Y { get; } = y;
+
+  /// <summary>Always 0: a click carries no wheel turn (kept for the shape of WinForms' mouse arguments).</summary>
+  public int Delta => 0;
+
+  /// <summary>The point in the tree's client space.</summary>
+  public System.Drawing.Point Location => new(this.X, this.Y);
+}
+
+/// <summary>The pointer rested on a node; see <see cref="TreeView.NodeMouseHover"/>.</summary>
+public sealed class TreeNodeMouseHoverEventArgs(TreeNode node) : EventArgs {
+  /// <summary>The node under the pointer.</summary>
+  public TreeNode Node { get; } = node;
+}
