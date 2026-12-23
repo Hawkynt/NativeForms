@@ -589,7 +589,7 @@ data model is deliberately different, in service of trim-safety and constant mem
   selectors and the `…ErrorTextNeeded` events, which fire in every mode, not only virtual or bound.
 - **Selection is full-row only.** The grid has no `SelectionMode` and no cell/column selection —
   `DataGridViewColumn.SelectionMode` is unrelated: it governs how a `ListBox` cell's *popup* picks.
-  `MultiSelect` defaults to `false` (WinForms: `true`), and the selection readout is
+  `MultiSelect` defaults to `false` (WinForms: `true`; the importer writes `true` out where a form leaves it unset, #546), and the selection readout is
   `SelectedItem`/`SelectedItems` — no `SelectedRows`/`SelectedCells` collections.
 - **No new-row placeholder.** `AllowUserToAddRows`/`AllowUserToDeleteRows` and the `*` row do not
   exist — mutate `Items` instead.

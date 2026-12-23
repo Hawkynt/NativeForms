@@ -3499,6 +3499,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `ToolStripDropDownClosedEventArgs.CloseReason` and `ItemDragEventArgs.Button` adapters, `WndProc`,
       `SetStyle`, `ISupportInitialize` in code-behind, `ClientRectangle`; `ThreadException` from GTK and Cocoa native
       signal callbacks; synthesized `SendKeys` on GTK and Cocoa.
+- [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
+      when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
+      of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry
+      (`ToolStrip`/`MenuStrip`/`StatusStrip.Dock`, `ListView.View`/`FullRowSelect`/`HideSelection`, `TreeView.FullRowSelect`,
+      `DataGridView.MultiSelect`, `ComboBox.DropDownStyle`, `ComboBox.AutoCompleteSource` with a mode,
+      `TextBox.MaxLength`, `TabControl.Padding`, `ButtonBase.TextImageRelation` with an image). The mapping test
+      checks each row is mapped, compiles as WinForms code and matches `[DefaultValue]`; the converted form
+      compiles, runs with WinForms' values and reopens in the designer with them set (`WinFormsDefaultsTests`);
+      `winforms-import.md` lists the rows.
 - [x] Date controls map completely (#457): every `DateTimePicker` and `MonthCalendar` member and event of the
       issue is native (`CalendarFont` through the font conversion, `DropDownAlign` through the new
       `LeftRightAlignment` enum, the bolded-date methods by name); `MonthCalendar.SelectionRange` moved from a

@@ -253,6 +253,8 @@ control's text.
 
 ## Differences from System.Windows.Forms.ToolStrip
 
+- **`Dock` defaults to `None`**, where WinForms docks the strip at the top. The WinForms importer writes
+  WinForms' `Dock` out for a strip whose form does not set it (#546).
 - **`GripStyle` defaults to `Hidden`** (WinForms: `Visible`): a toolkit strip is a plain docked control
   without rafting or `ToolStripContainer`, so a grip would promise a drag that does nothing.
 - **An item's `Paint` handler draws in strip coordinates**, with the item's `Bounds` as

@@ -282,8 +282,9 @@ pointer rests on an item and stops when it leaves; nothing runs while none of th
 
 ## Differences from System.Windows.Forms.ListView
 
-- **`View` defaults to `Details`**, not WinForms' `LargeIcon` — the multi-column grid is the common case here.
-- **`FullRowSelect` defaults to `true`** (WinForms: `false`).
+- **`View` defaults to `Details`**, not WinForms' `LargeIcon` — the multi-column grid is the common case here. The WinForms importer writes WinForms' default out where a form leaves it unset (#546).
+- **`HideSelection` defaults to `true`** (WinForms since .NET 7: `false`). The WinForms importer writes WinForms' default out where a form leaves it unset (#546).
+- **`FullRowSelect` defaults to `true`** (WinForms: `false`). The WinForms importer writes WinForms' default out where a form leaves it unset (#546).
 - **Sorting is richer than the classic label-only model**: `Sorting` in WinForms compares item labels regardless of column; here a Details header click sorts by the *clicked* column, repeat clicks flip the direction, and the active column carries a themed sort glyph. `ItemSorter` is a `Comparison<ListViewItem>` delegate instead of an `IComparer` (`ListViewItemSorter`).
 - **`ShowColumnHeaders`** is a `bool` shortcut next to `HeaderStyle`.
 - **`DrawListViewSubItemEventArgs.Text`** carries the cell text, since sub-items are strings (WinForms: `e.SubItem.Text`); the draw arguments' `Graphics` is the toolkit's `IGraphics`.

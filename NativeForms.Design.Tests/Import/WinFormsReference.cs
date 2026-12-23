@@ -153,6 +153,9 @@ internal static partial class WinFormsMappingValidator {
     foreach (var e in mapping.Enums)
       ValidateEnum(e, reference, problems);
 
+    foreach (var type in mapping.Types.Where(t => !IsOutsideReferencePack(t)))
+      ValidateDefaults(type, reference, problems);
+
     return problems;
   }
 

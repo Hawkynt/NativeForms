@@ -128,9 +128,9 @@ showing should not change its rendering out from under the user. See [PRD §12](
 
 ## Differences from System.Windows.Forms.ComboBox
 
-- **`DropDownStyle` defaults to `DropDownList`** (closed, owner-painted), not WinForms' editable `DropDown`; `Simple` throws `NotSupportedException`.
+- **`DropDownStyle` defaults to `DropDownList`** (closed, owner-painted), not WinForms' editable `DropDown`; `Simple` throws `NotSupportedException`. The WinForms importer writes WinForms' default out where a form leaves it unset (#546).
 - **`SelectedIndexChanged` fires on commit only** — a click or Enter in the popup commits, mere hover never does; `SelectionChangeCommitted` follows it for the user's picks alone.
 - **Binding is selector-based**: `DisplaySelector`/`ValueSelector` replace `DisplayMember`/`ValueMember` (no reflection), and `DataSource` is a set-only snapshot, not a live currency-managed binding.
-- **`AutoCompleteSource` defaults to `ListItems`**, not `None`: a mode alone completes against the items. The Windows shell sources have no cross-platform counterpart; the importer maps `HistoryList`, `RecentlyUsedList` and `AllUrl` to `None` and `AllSystemSources` to `FileSystem`. Suggestions narrow the combo's own drop-down instead of opening a second list.
+- **`AutoCompleteSource` defaults to `ListItems`**, not `None`: a mode alone completes against the items. The importer writes `None` out for a combo that sets a mode but no source, as WinForms then completes nothing (#546). The Windows shell sources have no cross-platform counterpart; the importer maps `HistoryList`, `RecentlyUsedList` and `AllUrl` to `None` and `AllSystemSources` to `FileSystem`. Suggestions narrow the combo's own drop-down instead of opening a second list.
 - **`DropDownWidth` and `DropDownHeight` read `0` until set** (WinForms reports the field width and 106); `0` means "as wide as the field" and "`MaxDropDownItems` rows".
 - **`ItemHeight` applies to owner-drawn rows only**, as in WinForms, where a normal combo's rows follow its font.

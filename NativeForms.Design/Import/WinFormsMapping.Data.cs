@@ -90,7 +90,7 @@ public sealed partial class WinFormsMapping {
         Convert("Image", WinFormsConversion.Image),
         Enum("ImageAlign"),
         Enum("TextAlign"),
-        Enum("TextImageRelation"),
+        Enum("TextImageRelation").DefaultDiffers(Forms + "TextImageRelation.Overlay", "Image", "ImageIndex", "ImageKey"),
         Compat("FlatAppearance", "The toolkit keeps the colours as FlatBorderColor, FlatBorderSize, FlatMouseDownBackColor, FlatMouseOverBackColor and FlatCheckedBackColor; the package's FlatAppearance writes through to them."),
         Drop("UseVisualStyleBackColor", VisualStyles),
         Drop("UseCompatibleTextRendering", TextRendering),
@@ -378,7 +378,8 @@ public sealed partial class WinFormsMapping {
         Enum("Appearance"),
         Enum("DrawMode"),
         Enum("SizeMode"),
-        Rename("Padding", "ItemPadding", "WinForms' TabControl.Padding is the space around each tab's caption (a Point), not the control's padding."),
+        Rename("Padding", "ItemPadding", "WinForms' TabControl.Padding is the space around each tab's caption (a Point), not the control's padding.")
+          .DefaultDiffers("new System.Drawing.Point(6, 3)"),
         ..Same("RightToLeftLayout"),
       ],
       Events = [
@@ -454,6 +455,7 @@ public sealed partial class WinFormsMapping {
     Map("TextBox", "TextBoxBase", "TextBox") with {
       Properties = [
         ..Same("AcceptsReturn", "PasswordChar", "PlaceholderText", "UseSystemPasswordChar"),
+        Plain("MaxLength").DefaultDiffers("32767"),
         Enum("AutoCompleteMode"),
         Enum("AutoCompleteSource"),
         Enum("CharacterCasing"),
@@ -516,9 +518,9 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("DropDownHeight", "DropDownWidth", "IntegralHeight", "ItemHeight", "MaxDropDownItems", "MaxLength", "Sorted"),
         Enum("AutoCompleteMode"),
-        Enum("AutoCompleteSource"),
+        Enum("AutoCompleteSource").DefaultDiffers(Forms + "AutoCompleteSource.None", "AutoCompleteMode"),
         Enum("DrawMode"),
-        Enum("DropDownStyle"),
+        Enum("DropDownStyle").DefaultDiffers(Forms + "ComboBoxStyle.DropDown"),
         Enum("FlatStyle"),
       ],
       Events = [
@@ -627,13 +629,15 @@ public sealed partial class WinFormsMapping {
     },
     Map("ListView", "Control", "ListView") with {
       Properties = [
-        ..Same("AllowColumnReorder", "AutoArrange", "BackgroundImageTiled", "CheckBoxes", "FullRowSelect", "GridLines", "GroupImageList", "HideSelection", "HotTracking", "HoverSelection", "LabelEdit", "LabelWrap", "LargeImageList", "MultiSelect", "OwnerDraw", "Scrollable", "ShowGroups", "ShowItemToolTips", "SmallImageList", "StateImageList", "TileSize", "VirtualListSize", "VirtualMode"),
+        ..Same("AllowColumnReorder", "AutoArrange", "BackgroundImageTiled", "CheckBoxes", "GridLines", "GroupImageList", "HotTracking", "HoverSelection", "LabelEdit", "LabelWrap", "LargeImageList", "MultiSelect", "OwnerDraw", "Scrollable", "ShowGroups", "ShowItemToolTips", "SmallImageList", "StateImageList", "TileSize", "VirtualListSize", "VirtualMode"),
+        Plain("FullRowSelect").DefaultDiffers("false"),
+        Plain("HideSelection").DefaultDiffers("false"),
         Enum("Activation"),
         Enum("Alignment"),
         Enum("BorderStyle"),
         Enum("HeaderStyle"),
         Enum("Sorting"),
-        Enum("View"),
+        Enum("View").DefaultDiffers(Forms + "View.LargeIcon"),
         ..Same("RightToLeftLayout"),
       ],
       Events = [
@@ -655,7 +659,8 @@ public sealed partial class WinFormsMapping {
     },
     Map("TreeView", "Control", "TreeView") with {
       Properties = [
-        ..Same("CheckBoxes", "FullRowSelect", "HideSelection", "HotTracking", "ImageIndex", "ImageKey", "ImageList", "Indent", "ItemHeight", "LabelEdit", "LineColor", "PathSeparator", "Scrollable", "SelectedImageIndex", "SelectedImageKey", "ShowLines", "ShowNodeToolTips", "ShowPlusMinus", "ShowRootLines", "StateImageList"),
+        ..Same("CheckBoxes", "HideSelection", "HotTracking", "ImageIndex", "ImageKey", "ImageList", "Indent", "ItemHeight", "LabelEdit", "LineColor", "PathSeparator", "Scrollable", "SelectedImageIndex", "SelectedImageKey", "ShowLines", "ShowNodeToolTips", "ShowPlusMinus", "ShowRootLines", "StateImageList"),
+        Plain("FullRowSelect").DefaultDiffers("false"),
         Enum("BorderStyle"),
         Enum("DrawMode"),
         ..Same("RightToLeftLayout"),
@@ -671,9 +676,10 @@ public sealed partial class WinFormsMapping {
     },
     Map("DataGridView", "Control", "DataGridView") with {
       Properties = [
-        ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "MultiSelect", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
+        ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
         ..Same("ShowCellErrors", "ShowEditingIcon", "ShowRowErrors", "StandardTab"),
         SameWith("DataMember", "Resolved as BindingSource.DataMember resolves it, through the data source's [Bindable] lookup; the rows are read when DataSource or DataMember is set."),
+        Plain("MultiSelect").DefaultDiffers("true"),
         Enum("AutoSizeRowsMode"),
         Enum("EditMode"),
         ..Same("AlternatingRowsDefaultCellStyle", "BackgroundColor", "DefaultCellStyle", "EnableHeadersVisualStyles", "GridColor", "RowTemplate", "RowsDefaultCellStyle"),
@@ -781,6 +787,7 @@ public sealed partial class WinFormsMapping {
         Enum("RenderMode"),
         Enum("TextDirection"),
         Drop("AllowClickThrough", "NativeForms strips always act on the click that activates their window, which is what AllowClickThrough = true asks for; the designer writes it only then."),
+        Enum("Dock").DefaultDiffers(Forms + "DockStyle.Top"),
       ],
       Events = [
         ..NoScrolling("a tool strip").Where(static m => m.Source == "Scroll"),
@@ -801,6 +808,7 @@ public sealed partial class WinFormsMapping {
     Map("StatusStrip", "ToolStrip", "StatusStrip") with {
       Properties = [
         ..Same("SizingGrip"),
+        Enum("Dock").DefaultDiffers(Forms + "DockStyle.Bottom"),
       ],
     },
     Map("ContextMenuStrip", "ToolStripDropDownMenu", "ContextMenuStrip") with {
@@ -1573,6 +1581,9 @@ public sealed partial class WinFormsMapping {
 
   /// <summary>A member under the same name whose use differs a little; the note says how.</summary>
   private static WinFormsMemberMap SameWith(string name, string note) => new(name, WinFormsMemberKind.Same, name, Note: note);
+
+  /// <summary>One member under the same name, for a mapping that needs more (<see cref="WinFormsMemberMap.DefaultDiffers"/>).</summary>
+  private static WinFormsMemberMap Plain(string name) => new(name, WinFormsMemberKind.Same, name);
 
   private static WinFormsMemberMap Rename(string source, string target, string? note = null) => new(source, WinFormsMemberKind.Rename, target, Note: note);
 

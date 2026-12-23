@@ -2361,6 +2361,28 @@ committing it; a deliberate regression is an edit by hand, the one change a pull
 generated file, and shows in review. A third test names every *not mapped yet* member whose toolkit type already has one of the
 same name and type, so a member added to the toolkit cannot be forgotten in the table.
 
+#### Defaults that differ
+
+The WinForms designer never writes a value that equals WinForms' default, so a `MenuStrip` docked at the top
+has no `Dock` line. Where NativeForms deliberately starts with another value (strips undocked, `ListView` in
+`Details`, an unlimited `TextBox.MaxLength`), the row carries WinForms' default as a WinForms expression:
+`Enum("Dock").DefaultDiffers(Forms + "DockStyle.Top")` (#546). `WinFormsDefaults` then adds
+`this.menu.Dock = System.Windows.Forms.DockStyle.Top;` to `InitializeComponent`, at the top of the control's
+block, for every control of the type (derived ones included) that the method does not assign it. It runs before
+the fallbacks and the rewrite, so the statement converts like one the designer wrote, and the designer shows it
+as a set value. A condition limits a row to controls that set one of the named members
+(a button's or check box's `TextImageRelation` only with an image). Each written-out default is a report entry.
+`WinFormsMappingTests` checks that every such row is mapped, compiles as WinForms code and agrees with the
+member's `[DefaultValue]`; [winforms-import.md](winforms-import.md#defaults-written-out) lists the rows.
+
+Left as documented differences, not written out: `Form.StartPosition` (`WindowsDefaultLocation` has no
+cross-platform meaning), `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
+and `InitialImage` (WinForms' built-in bitmaps have no toolkit counterpart), theme colours where WinForms reports
+system colours (`TreeView.LineColor`, the calendar and tool tip colours), `RichTextBox.MaxLength` (both
+effectively unlimited), `MaskedTextBox.MaxLength` (the mask sets the length), `RadioButton.TabStop` (WinForms reaches a group through arrow keys, which the toolkit's group does
+not have yet, so every radio button stays a stop), `TableLayoutPanel.ColumnCount`/`RowCount` (the toolkit
+keeps at least one) and `ComboBox.DropDownHeight` (the toolkit sizes the list by `MaxDropDownItems`).
+
 ### Fallbacks and the migration report
 
 A migration never drops anything silently (#236). `WinFormsFallbacks.Apply` applies the fallback policy to one

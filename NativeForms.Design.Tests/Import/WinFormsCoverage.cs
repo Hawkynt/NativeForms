@@ -157,6 +157,8 @@ internal static partial class WinFormsCoverage {
     foreach (var c in placed.Where(c => c.Status == Status.Unsupported))
       text.Append($"| `{c.Type.Name}` | {Name(c.Type.Fallback)} | {c.Type.Note} |\n");
 
+    AppendDefaults(text, mapping);
+
     text.Append("\n## Controls and components\n");
     foreach (var c in placed.Where(c => c.Type.IsSupported))
       AppendType(text, c);
@@ -242,6 +244,40 @@ internal static partial class WinFormsCoverage {
     }
   }
 
+  /// <summary>The defaults the importer writes out because the toolkit starts with another value (#546).</summary>
+  private static void AppendDefaults(StringBuilder text, WinFormsMapping mapping) {
+    text.Append("""
+
+      ## Defaults written out
+
+      The WinForms designer leaves out every value that equals WinForms' default. Where NativeForms starts
+      with another value, the importer writes WinForms' default into `InitializeComponent` for each control
+      that does not set the member, so the form keeps its behaviour and the designer shows the value as set.
+      A row with a condition applies only to a control that sets one of those members.
+
+      | WinForms | Member | WinForms default, written out | NativeForms default | Only when set |
+      | --- | --- | --- | --- | --- |
+
+      """);
+    foreach (var type in mapping.Types)
+      foreach (var p in type.Properties.Where(p => p.WinFormsDefault is not null))
+        text.Append($"| `{type.Name}` | `{p.Source}`{(p.Target is { } target && target != p.Source ? $" → `{target}`" : "")} | `{p.WinFormsDefault!.Replace("System.Windows.Forms.", "", StringComparison.Ordinal)}` | {ToolkitDefault(type, p)} | {Join(p.WinFormsDefaultWhen.Select(w => $"`{w}`"))} |\n");
+  }
+
+  /// <summary>What a fresh toolkit control reports for the member, as the toolkit catalog has it.</summary>
+  private static string ToolkitDefault(WinFormsTypeMap type, WinFormsMemberMap member) {
+    if (type.Target is not { } target || ToolkitCatalog.Catalog.Find(target) is not { } info || info.FindProperty(member.Target ?? member.Source) is not { } property)
+      return "–";
+
+    return info.GetDefaultValue(property) switch {
+      null => "`null`",
+      bool b => b ? "`true`" : "`false`",
+      Enum e => $"`{e.GetType().Name}.{e}`",
+      System.Drawing.Point p => $"`({p.X}, {p.Y})`",
+      var v => $"`{string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}", v)}`",
+    };
+  }
+
   private static void AppendType(StringBuilder text, TypeCoverage c) {
     var type = c.Type;
     text.Append($"\n### `{type.Name}`{(type.Target is null ? "" : $" → `{type.Target}`")}{(type.IsBase ? "" : $" ({Name(c.Status)})")}\n");
@@ -319,6 +355,8 @@ internal static partial class WinFormsCoverage {
     }
     if (m.Kind == WinFormsMemberKind.Compat)
       details.Add($"from `{WinFormsMapping.CompatPackage}`" + (m.Target == m.Source ? "" : $" as `{m.Target}`"));
+    if (m.WinFormsDefault is { } winFormsDefault)
+      details.Add($"WinForms default `{winFormsDefault}` written out");
 
     // Rules name toolkit types in full, so converted code cannot pick up a user's own type; the page does not.
     return details.Count == 0 ? $"`{name}`" : $"`{name}` ({string.Join("; ", details).Replace("global::Hawkynt.NativeForms.", "", StringComparison.Ordinal)})";

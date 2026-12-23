@@ -127,7 +127,7 @@ inherited `AutoScroll` (and `AutoScrollMargin`, `AutoScrollMinSize`, `Scroll`, â
   keep their page bounds; long captions clip rather than rotate.
 - **`Padding` is `ItemPadding`**: WinForms hides `Control.Padding` behind a `Point` on `TabControl`;
   the toolkit keeps `Padding` as the control's padding and names the caption spacing `ItemPadding`
-  (the importer renames it). Its default is (10, 3) rather than WinForms' (6, 3).
+  (the importer renames it). Its default is (10, 3) rather than WinForms' (6, 3). The WinForms importer writes WinForms' default out where a form leaves it unset (#546).
 - **`DrawItemEventArgs.Graphics` is the toolkit's `IGraphics`**, not GDI+.
 - **`RightToLeftLayout` mirrors the drawn strip and the pages together**; `GetTabRect` answers in
   the control's own (mirrored) coordinates, as WinForms does on a mirrored window.
