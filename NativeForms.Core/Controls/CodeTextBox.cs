@@ -310,6 +310,22 @@ public partial class CodeTextBox : OwnerDrawnControl {
       this.ReplaceSelection(Normalize(text));
   }
 
+  /// <summary>Replaces the selection with <paramref name="text"/> (line breaks normalized to '\n') as one undoable
+  /// edit — <see cref="Paste()"/> without the clipboard. It is the program's own write, so it works in a
+  /// <see cref="ReadOnly"/> editor too, as WinForms' <c>Paste(string)</c> does; null or empty deletes the
+  /// selection. With several carets, the text goes in at each of them.</summary>
+  public void Paste(string? text) {
+    text = Normalize(text ?? string.Empty);
+    if (this.MultiCaret)
+      this.PasteAtCarets(text);
+    else
+      this.ReplaceSelection(text);
+  }
+
+  /// <summary>Collapses the selection to a caret at its start, leaving the text alone — what
+  /// <c>SelectionLength = 0</c> does.</summary>
+  public void DeselectAll() => this.SelectionLength = 0;
+
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
