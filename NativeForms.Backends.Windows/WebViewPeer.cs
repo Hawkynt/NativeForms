@@ -20,6 +20,12 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <see cref="WebViewError.EngineUnavailable"/> and stays inert; the control swaps in its placeholder.
 /// </para>
 /// <para>
+/// A new-window request is always marked handled, so WebView2 never opens its own popup; downloads come from
+/// <c>ICoreWebView2_4::DownloadStarting</c> where the runtime has it; the document script is
+/// <c>AddScriptToExecuteOnDocumentCreated</c>. WebView2 has no load progress, so progress is reported at a
+/// navigation's start (0) and end (100).
+/// </para>
+/// <para>
 /// Every handler WebView2 calls is a <see cref="Win32ComObject"/> over a small sink that points back here; the
 /// sinks are cut loose on <see cref="Dispose"/>, so a late callback finds no peer and does nothing.
 /// </para>
@@ -34,15 +40,19 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   private const int _Starting = 0;
   private const int _Completed = 1;
   private const int _Title = 2;
+  private const int _NewWindow = 3;
+  private const int _Download = 4;
 
   private static void** _eventVtable;
   private static void** _controllerVtable;
   private static void** _scriptVtable;
   private static void** _scriptWithResultVtable;
+  private static void** _documentScriptVtable;
 
   private nint _controller;
   private nint _core;
-  private readonly long[] _tokens = new long[3];
+  private nint _core4;
+  private readonly long[] _tokens = new long[5];
   private Sink? _sink;
   private bool _requested;
   private bool _dead;
@@ -54,6 +64,9 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   private string _title = string.Empty;
   private string _startingUrl = string.Empty;
   private ulong _cancelledNavigation = ulong.MaxValue;
+  private string? _documentScript;
+  private string? _documentScriptId;
+  private int _documentScriptGeneration;
 
   /// <inheritdoc/>
   protected override string WindowClass => "STATIC";
@@ -65,6 +78,9 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   public event EventHandler<WebViewNavigatedEventArgs>? Navigated;
   public event EventHandler<WebViewNavigationFailedEventArgs>? NavigationFailed;
   public event EventHandler? DocumentTitleChanged;
+  public event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
+  public event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
+  public event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
 
   /// <summary>Whether the controller is attached — for tests that wait for the engine.</summary>
   internal bool IsEngineReady => _core != 0;
@@ -145,6 +161,56 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   public void Reload() {
     if (_core != 0)
       NativeMethods.ComCall(_core, NativeMethods.WV2_Reload);
+  }
+
+  /// <inheritdoc/>
+  public void Stop() {
+    if (_core != 0)
+      NativeMethods.ComCall(_core, NativeMethods.WV2_Stop);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>AddScriptToExecuteOnDocumentCreated</c>; the one added before is removed by the id its completion reported.</remarks>
+  public void SetDocumentScript(string? script) {
+    _documentScript = script;
+    if (_core != 0)
+      this.InstallDocumentScript();
+  }
+
+  private void InstallDocumentScript() {
+    ++_documentScriptGeneration;
+    if (_documentScriptId is { } id) {
+      NativeMethods.ComCallString(_core, NativeMethods.WV2_RemoveScriptToExecuteOnDocumentCreated, id);
+      _documentScriptId = null;
+    }
+
+    if (_documentScript is not { } script)
+      return;
+
+    if (_documentScriptVtable == null) {
+      var vtable = Win32ComObject.CreateVtable(4);
+      vtable[3] = (delegate* unmanaged<nint, int, char*, int>)&DocumentScriptAdded;
+      _documentScriptVtable = vtable;
+    }
+
+    var handler = Win32ComObject.Create(_documentScriptVtable, new DocumentScriptSink(this, _documentScriptGeneration));
+    NativeMethods.ComCallString(_core, NativeMethods.WV2_AddScriptToExecuteOnDocumentCreated, script, handler);
+    NativeMethods.Release(handler);
+  }
+
+  /// <summary><c>ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler::Invoke(HRESULT, LPCWSTR id)</c>.</summary>
+  [UnmanagedCallersOnly]
+  private static int DocumentScriptAdded(nint self, int hr, char* id) {
+    if (hr < 0 || id == null || Win32ComObject.Target<DocumentScriptSink>(self) is not { Peer: { _disposed: false, _core: not 0 } peer } sink)
+      return NativeMethods.S_OK;
+
+    // Replaced again before WebView2 answered: this one is no longer wanted.
+    if (sink.Generation != peer._documentScriptGeneration)
+      NativeMethods.ComCall(peer._core, NativeMethods.WV2_RemoveScriptToExecuteOnDocumentCreated, (nint)id);
+    else
+      peer._documentScriptId = new string(id);
+
+    return NativeMethods.S_OK;
   }
 
   /// <inheritdoc/>
@@ -321,6 +387,16 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
     _tokens[_Starting] = this.AddHandler(NativeMethods.WV2_add_NavigationStarting, _Starting, NativeMethods.IID_ICoreWebView2NavigationStartingEventHandler);
     _tokens[_Completed] = this.AddHandler(NativeMethods.WV2_add_NavigationCompleted, _Completed, NativeMethods.IID_ICoreWebView2NavigationCompletedEventHandler);
     _tokens[_Title] = this.AddHandler(NativeMethods.WV2_add_DocumentTitleChanged, _Title, NativeMethods.IID_ICoreWebView2DocumentTitleChangedEventHandler);
+    _tokens[_NewWindow] = this.AddHandler(NativeMethods.WV2_add_NewWindowRequested, _NewWindow, NativeMethods.IID_ICoreWebView2NewWindowRequestedEventHandler);
+    if (NativeMethods.QueryInterface(core, NativeMethods.IID_ICoreWebView2_4, out var core4) >= 0 && core4 != 0) {
+      _core4 = core4;
+      var handler = Win32ComObject.Create(_eventVtable, new EventSink(this, _Download, NativeMethods.IID_ICoreWebView2DownloadStartingEventHandler));
+      _tokens[_Download] = NativeMethods.ComAddHandler(core4, NativeMethods.WV2_4_add_DownloadStarting, handler);
+      NativeMethods.Release(handler);
+    }
+
+    if (_documentScript is not null)
+      this.InstallDocumentScript();
 
     this.FitController();
     NativeMethods.ComCallInt(controller, NativeMethods.WV2_Controller_put_IsVisible, NativeMethods.IsWindowVisible(this.Handle) ? 1 : 0);
@@ -372,6 +448,12 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
       case _Title:
         peer.OnTitleChanged();
         break;
+      case _NewWindow:
+        peer.OnNewWindowRequested(args);
+        break;
+      case _Download:
+        peer.OnDownloadStarting(args);
+        break;
     }
 
     return NativeMethods.S_OK;
@@ -383,8 +465,10 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
     _startingUrl = url;
     var e = new WebViewNavigatingEventArgs(url);
     Navigating?.Invoke(this, e);
-    if (!e.Cancel)
+    if (!e.Cancel) {
+      ProgressChanged?.Invoke(this, new(0, 100));
       return;
+    }
 
     _cancelledNavigation = id;
     NativeMethods.ComCallInt(args, NativeMethods.WV2_Starting_put_Cancel, 1);
@@ -395,6 +479,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
     if (id == _cancelledNavigation)
       return; // the core cancelled it; the contract is silence
 
+    ProgressChanged?.Invoke(this, new(100, 100));
     NativeMethods.ComGetInt(args, NativeMethods.WV2_Completed_get_IsSuccess, out var success);
     if (success != 0) {
       Navigated?.Invoke(this, new(NativeMethods.ComGetString(_core, NativeMethods.WV2_get_Source)));
@@ -403,6 +488,25 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
     NativeMethods.ComGetInt(args, NativeMethods.WV2_Completed_get_WebErrorStatus, out var status);
     NavigationFailed?.Invoke(this, new(_startingUrl, MapStatus(status), status));
+  }
+
+  /// <summary>The page wants a window: never WebView2's own popup (Handled), the core decides about the address.</summary>
+  private void OnNewWindowRequested(nint args) {
+    NativeMethods.ComCallInt(args, NativeMethods.WV2_NewWindow_put_Handled, 1);
+    NewWindowRequested?.Invoke(this, new(NativeMethods.ComGetString(args, NativeMethods.WV2_NewWindow_get_Uri)));
+  }
+
+  private void OnDownloadStarting(nint args) {
+    if (DownloadStarting is not { } handler)
+      return;
+
+    var operation = NativeMethods.ComGetPointer(args, NativeMethods.WV2_Download_get_DownloadOperation);
+    var url = operation == 0 ? string.Empty : NativeMethods.ComGetString(operation, NativeMethods.WV2_DownloadOperation_get_Uri);
+    NativeMethods.Release(operation);
+    var e = new WebViewDownloadStartingEventArgs(url, Path.GetFileName(NativeMethods.ComGetString(args, NativeMethods.WV2_Download_get_ResultFilePath)));
+    handler(this, e);
+    if (e.Cancel)
+      NativeMethods.ComCallInt(args, NativeMethods.WV2_Download_put_Cancel, 1);
   }
 
   private void OnTitleChanged() {
@@ -434,6 +538,13 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
         NativeMethods.ComRemoveHandler(_core, NativeMethods.WV2_remove_NavigationStarting, _tokens[_Starting]);
         NativeMethods.ComRemoveHandler(_core, NativeMethods.WV2_remove_NavigationCompleted, _tokens[_Completed]);
         NativeMethods.ComRemoveHandler(_core, NativeMethods.WV2_remove_DocumentTitleChanged, _tokens[_Title]);
+        NativeMethods.ComRemoveHandler(_core, NativeMethods.WV2_remove_NewWindowRequested, _tokens[_NewWindow]);
+        if (_core4 != 0) {
+          NativeMethods.ComRemoveHandler(_core4, NativeMethods.WV2_4_remove_DownloadStarting, _tokens[_Download]);
+          NativeMethods.Release(_core4);
+          _core4 = 0;
+        }
+
         NativeMethods.Release(_core);
         _core = 0;
       }
@@ -461,6 +572,14 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
     public readonly Action<string?, Exception?> Completed = completed;
 
     public bool Supports(in Guid id) => id == iid;
+  }
+
+  /// <summary>The managed side of one document script's completion handler: which replacement it belongs to.</summary>
+  private sealed class DocumentScriptSink(WebViewPeer peer, int generation) : IWin32ComCallable {
+    public readonly WebViewPeer Peer = peer;
+    public readonly int Generation = generation;
+
+    public bool Supports(in Guid id) => id == NativeMethods.IID_ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler;
   }
 
   /// <summary>The managed side of one event handler: which event, and the peer it reports to.</summary>

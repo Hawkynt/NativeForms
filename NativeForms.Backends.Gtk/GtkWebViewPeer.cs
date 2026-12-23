@@ -14,7 +14,10 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// before the widget exists is buffered and issued as the widget is created. The signals map one to one:
 /// <c>decide-policy</c> (a navigation action) → Navigating, cancelled through
 /// <c>webkit_policy_decision_ignore</c>; <c>load-changed</c> reaching <c>WEBKIT_LOAD_FINISHED</c> → Navigated
-/// unless <c>load-failed</c> came first → NavigationFailed; <c>notify::title</c> → DocumentTitleChanged.
+/// unless <c>load-failed</c> came first → NavigationFailed; <c>notify::title</c> → DocumentTitleChanged;
+/// <c>create</c> → NewWindowRequested (answered with no view); <c>notify::estimated-load-progress</c>, between the
+/// load's start and finish → ProgressChanged; a response decision for a type WebKit cannot show → DownloadStarting.
+/// The document script is a top-frame user script injected at document start.
 /// </para>
 /// <para>
 /// WebKit asks <c>decide-policy</c> for sub-frame navigations too and offers no main-frame test on the decision,
@@ -35,6 +38,8 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   private List<(string Script, Action<string?, Exception?> Completed)>? _pendingScripts;
   private string _title = string.Empty;
   private string _loadingUrl = string.Empty;
+  private string? _documentScript;
+  private long _progress = -1;
   private bool _loadFailed;
   private bool _disposed;
 
@@ -42,6 +47,9 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   public event EventHandler<WebViewNavigatedEventArgs>? Navigated;
   public event EventHandler<WebViewNavigationFailedEventArgs>? NavigationFailed;
   public event EventHandler? DocumentTitleChanged;
+  public event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
+  public event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
+  public event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
 
   /// <inheritdoc/>
   public string DocumentTitle => _title;
@@ -62,6 +70,12 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
     NativeMethods.g_signal_connect_data(_widget, "load-changed", (nint)(delegate* unmanaged[Cdecl]<nint, int, nint, void>)&OnLoadChanged, self, 0, 0);
     NativeMethods.g_signal_connect_data(_widget, "load-failed", (nint)(delegate* unmanaged[Cdecl]<nint, int, nint, nint, nint, int>)&OnLoadFailed, self, 0, 0);
     NativeMethods.g_signal_connect_data(_widget, "notify::title", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnTitle, self, 0, 0);
+    NativeMethods.g_signal_connect_data(_widget, "create", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, nint>)&OnCreate, self, 0, 0);
+    if (GtkWebKit.get_estimated_load_progress != null)
+      NativeMethods.g_signal_connect_data(_widget, "notify::estimated-load-progress", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnProgress, self, 0, 0);
+
+    if (_documentScript is { } documentScript)
+      this.InstallDocumentScript(documentScript);
 
     if (_zoom != 1.0 && GtkWebKit.set_zoom_level != null)
       GtkWebKit.set_zoom_level(_widget, _zoom);
@@ -78,6 +92,52 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
     if (scripts is not null)
       foreach (var (script, completed) in scripts)
         this.ExecuteScript(script, completed);
+  }
+
+  /// <inheritdoc/>
+  public void Stop() {
+    if (_widget != 0 && GtkWebKit.stop_loading != null)
+      GtkWebKit.stop_loading(_widget);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>A top-frame user script injected at document start, in the view's own user content manager.</remarks>
+  public void SetDocumentScript(string? script) {
+    _documentScript = script;
+    if (_widget != 0)
+      this.InstallDocumentScript(script);
+  }
+
+  private void InstallDocumentScript(string? script) {
+    if (!GtkWebKit.CanSetDocumentScripts)
+      return;
+
+    var manager = GtkWebKit.get_user_content_manager(_widget);
+    if (manager == 0)
+      return;
+
+    GtkWebKit.user_content_manager_remove_all_scripts(manager);
+    if (script is null)
+      return;
+
+    nint userScript;
+    fixed (byte* text = GtkWebKit.Utf8(script))
+      userScript = GtkWebKit.user_script_new(text, GtkWebKit.InjectTopFrame, GtkWebKit.InjectAtDocumentStart, 0, 0);
+
+    if (userScript == 0)
+      return;
+
+    GtkWebKit.user_content_manager_add_script(manager, userScript);
+    GtkWebKit.user_script_unref(userScript);
+  }
+
+  /// <summary>Reports the load's progress out of 100, once per step.</summary>
+  private void ReportProgress(long progress) {
+    if (progress == _progress)
+      return;
+
+    _progress = progress;
+    ProgressChanged?.Invoke(this, new(progress, 100));
   }
 
   /// <inheritdoc/>
@@ -216,22 +276,68 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   private static GtkWebViewPeer? From(nint userData)
       => userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkWebViewPeer { _disposed: false } peer ? peer : null;
 
-  /// <summary><c>gboolean decide-policy(WebKitWebView*, WebKitPolicyDecision*, WebKitPolicyDecisionType, gpointer)</c>.</summary>
+  /// <summary>
+  /// <c>gboolean decide-policy(WebKitWebView*, WebKitPolicyDecision*, WebKitPolicyDecisionType, gpointer)</c>: a
+  /// navigation action → Navigating; a response WebKit cannot show, which it would download → DownloadStarting.
+  /// </summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static int OnDecidePolicy(nint view, nint decision, int type, nint userData) {
-    if (type != GtkWebKit.PolicyNavigationAction || From(userData) is not { } peer || peer.Navigating is not { } handler)
+    if (From(userData) is not { } peer)
+      return 0;
+
+    if (type == GtkWebKit.PolicyResponse)
+      return peer.DecideResponse(decision);
+
+    if (type != GtkWebKit.PolicyNavigationAction || peer.Navigating is not { } handler)
       return 0;
 
     var action = GtkWebKit.navigation_policy_decision_get_navigation_action(decision);
     var request = action == 0 ? 0 : GtkWebKit.navigation_action_get_request(action);
     var url = request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request));
-    var e = new WebViewNavigatingEventArgs(url);
+    var frame = GtkWebKit.navigation_policy_decision_get_frame_name == null ? string.Empty : GtkWebKit.Text(GtkWebKit.navigation_policy_decision_get_frame_name(decision));
+    var e = new WebViewNavigatingEventArgs(url, frame);
     handler(peer, e);
     if (!e.Cancel)
       return 0; // WebKit's default: go ahead
 
     GtkWebKit.policy_decision_ignore(decision);
     return 1;
+  }
+
+  /// <summary>A response decision: WebKit downloads what it cannot show, so that is announced first, and refused when cancelled.</summary>
+  private int DecideResponse(nint decision) {
+    if (DownloadStarting is not { } handler || !GtkWebKit.CanSeeDownloads || GtkWebKit.response_policy_decision_is_mime_type_supported(decision) != 0)
+      return 0;
+
+    var request = GtkWebKit.response_policy_decision_get_request(decision);
+    var url = request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request));
+    var response = GtkWebKit.response_policy_decision_get_response == null ? 0 : GtkWebKit.response_policy_decision_get_response(decision);
+    var name = response == 0 || GtkWebKit.uri_response_get_suggested_filename == null ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_response_get_suggested_filename(response));
+    var e = new WebViewDownloadStartingEventArgs(url, name);
+    handler(this, e);
+    if (!e.Cancel)
+      return 0; // WebKit's default: download it
+
+    GtkWebKit.policy_decision_ignore(decision);
+    return 1;
+  }
+
+  /// <summary><c>GtkWidget* create(WebKitWebView*, WebKitNavigationAction*, gpointer)</c>: no new view, ever — the core decides.</summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+  private static nint OnCreate(nint view, nint action, nint userData) {
+    if (From(userData) is not { } peer || peer.NewWindowRequested is not { } handler)
+      return 0;
+
+    var request = action == 0 ? 0 : GtkWebKit.navigation_action_get_request(action);
+    handler(peer, new(request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request))));
+    return 0;
+  }
+
+  /// <summary><c>void notify::estimated-load-progress(GObject*, GParamSpec*, gpointer)</c>, between a load's start and finish.</summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+  private static void OnProgress(nint view, nint spec, nint userData) {
+    if (From(userData) is { _progress: >= 0 } peer)
+      peer.ReportProgress((long)Math.Round(Math.Clamp(GtkWebKit.get_estimated_load_progress(view), 0, 1) * 100));
   }
 
   /// <summary><c>void load-changed(WebKitWebView*, WebKitLoadEvent, gpointer)</c>.</summary>
@@ -243,10 +349,19 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
     if (loadEvent == GtkWebKit.LoadStarted) {
       peer._loadFailed = false;
       peer._loadingUrl = GtkWebKit.Text(GtkWebKit.get_uri(view));
+      peer._progress = -1;
+      peer.ReportProgress(0);
       return;
     }
 
-    if (loadEvent == GtkWebKit.LoadFinished && !peer._loadFailed)
+    if (loadEvent != GtkWebKit.LoadFinished)
+      return;
+
+    if (peer._progress >= 0)
+      peer.ReportProgress(100);
+
+    peer._progress = -1;
+    if (!peer._loadFailed)
       peer.Navigated?.Invoke(peer, new(GtkWebKit.Text(GtkWebKit.get_uri(view))));
   }
 

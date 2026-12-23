@@ -2007,6 +2007,31 @@ internal sealed class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
   public event EventHandler<WebViewNavigatedEventArgs>? Navigated;
   public event EventHandler<WebViewNavigationFailedEventArgs>? NavigationFailed;
   public event EventHandler? DocumentTitleChanged;
+  public event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
+  public event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
+  public event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
+
+  /// <summary>Every document script the core set, in order; <see langword="null"/> where it removed it.</summary>
+  public List<string?> DocumentScripts { get; } = [];
+
+  public int StopCalls { get; private set; }
+
+  public void Stop() => ++this.StopCalls;
+
+  public void SetDocumentScript(string? script) => this.DocumentScripts.Add(script);
+
+  /// <summary>Plays the page asking for a new window.</summary>
+  public void SimulateNewWindow(string url) => this.NewWindowRequested?.Invoke(this, new(url));
+
+  /// <summary>Plays a load's progress.</summary>
+  public void SimulateProgress(long current, long maximum = 100) => this.ProgressChanged?.Invoke(this, new(current, maximum));
+
+  /// <summary>Plays a download about to start; returns whether it goes ahead.</summary>
+  public bool SimulateDownload(string url, string fileName = "") {
+    var args = new WebViewDownloadStartingEventArgs(url, fileName);
+    this.DownloadStarting?.Invoke(this, args);
+    return !args.Cancel;
+  }
 
   /// <summary>Every address the core asked the engine to load, in order.</summary>
   public List<string> Requested { get; } = [];
@@ -2081,8 +2106,8 @@ internal sealed class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
 
   /// <summary>Plays one top-level navigation: Navigating first, then — unless the core cancelled it — the
   /// history entry and Navigated. Returns whether it went ahead.</summary>
-  public bool SimulateNavigation(string url) {
-    var args = new WebViewNavigatingEventArgs(url);
+  public bool SimulateNavigation(string url, string targetFrameName = "") {
+    var args = new WebViewNavigatingEventArgs(url, targetFrameName);
     this.Navigating?.Invoke(this, args);
     if (args.Cancel) {
       this.Cancelled.Add(url);
@@ -2094,6 +2119,16 @@ internal sealed class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
     _current = _history.Count - 1;
     this.Navigated?.Invoke(this, new(url));
     return true;
+  }
+
+  /// <summary>Plays only the start of a navigation — the main frame's, a redirect's or a sub-frame's — and returns whether the core let it go ahead.</summary>
+  public bool SimulateNavigating(string url, string targetFrameName = "") {
+    var args = new WebViewNavigatingEventArgs(url, targetFrameName);
+    this.Navigating?.Invoke(this, args);
+    if (args.Cancel)
+      this.Cancelled.Add(url);
+
+    return !args.Cancel;
   }
 
   /// <summary>Plays a failed navigation.</summary>

@@ -1132,6 +1132,13 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `WebView.ExecuteScriptAsync` returning JSON — completes on the UI thread, faults with
       `WebViewScriptException`, cancelled by its token, `Dispose` or a lost engine (#134)
 - [x] `WebView.ZoomFactor` following `AutoScaleMode` (DPI is left to the engine, which already follows it) (#134)
+- [x] `WebView` Windows Forms `WebBrowser` options and events (#465) — `AllowNavigation` (the page's own
+      navigations and new windows refused, the control's go ahead), `AllowExternalDrop`, `ContextMenuEnabled`,
+      `ScriptDialogsEnabled`, `ScrollBarsEnabled`, `ShortcutsEnabled` (one document script per engine:
+      WebView2 `AddScriptToExecuteOnDocumentCreated`, WebKitGTK user script, `WKUserScript`), `DocumentCompleted`,
+      `NewWindow` (no window ever opens; uncancelled loads here), `ProgressChanged`, `DownloadStarting`,
+      `Navigating.TargetFrameName`, `Stop`; the WinForms importer maps every `WebBrowser` member (`ScriptErrorsSuppressed`,
+      `DocumentText` and `Refresh` through translate rules)
 - [x] `PropertyGrid` (owner) — category grouping, per-type editors reusing the real pickers, and the
       source-generated `PopulateGrid` of §16; see [controls/propertygrid.md](controls/propertygrid.md)
 

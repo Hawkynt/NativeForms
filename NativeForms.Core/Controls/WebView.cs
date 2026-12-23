@@ -36,6 +36,26 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 [DesignerCategory("Data and visualization")]
 public class WebView : OwnerDrawnControl, IDisposable {
+  private static readonly object _documentCompletedEvent = new();
+  private static readonly object _newWindowEvent = new();
+  private static readonly object _progressChangedEvent = new();
+  private static readonly object _downloadStartingEvent = new();
+
+  /// <summary>What the page may not do; none by default, as in the Windows Forms <c>WebBrowser</c>.</summary>
+  [Flags]
+  private enum Restrictions : byte {
+    None = 0,
+    Navigation = 1,
+    ExternalDrop = 2,
+    ContextMenu = 4,
+    ScriptDialogs = 8,
+    ScrollBars = 16,
+    Shortcuts = 32,
+
+    /// <summary>The ones the document script enforces; navigation is the core's own.</summary>
+    Document = ExternalDrop | ContextMenu | ScriptDialogs | ScrollBars | Shortcuts,
+  }
+
   private IWebViewPeer? _web;
   private string? _url;
   private string? _html;
@@ -44,6 +64,8 @@ public class WebView : OwnerDrawnControl, IDisposable {
   private bool _reportedUnavailable;
   private bool _documentLoaded;
   private bool _printPending;
+  private bool _hostNavigation;
+  private Restrictions _restrictions;
   private double _zoom = 1.0;
   private List<ScriptRequest>? _scripts;
 
@@ -102,6 +124,57 @@ public class WebView : OwnerDrawnControl, IDisposable {
     }
   }
 
+  /// <summary>
+  /// Whether the page may navigate on its own — a clicked link, a form, a script, a redirect it starts later —
+  /// and open new windows. When <see langword="false"/>, only the navigations this control starts
+  /// (<see cref="Navigate"/>, <see cref="NavigateToString"/>, the history and <see cref="Reload"/>) go ahead;
+  /// the page's own are cancelled without raising <see cref="Navigating"/>, and <see cref="NewWindow"/> is not raised.
+  /// </summary>
+  public bool AllowNavigation {
+    get => (_restrictions & Restrictions.Navigation) == 0;
+    set => this.Restrict(Restrictions.Navigation, !value);
+  }
+
+  /// <summary>
+  /// Whether a file dragged onto the view from outside may be dropped: when <see langword="false"/>, dropping a
+  /// file neither opens it nor reaches the page. Drags inside the page are not affected.
+  /// </summary>
+  public bool AllowExternalDrop {
+    get => (_restrictions & Restrictions.ExternalDrop) == 0;
+    set => this.Restrict(Restrictions.ExternalDrop, !value);
+  }
+
+  /// <summary>Whether a right-click (or the menu key) opens the engine's own context menu.</summary>
+  public bool ContextMenuEnabled {
+    get => (_restrictions & Restrictions.ContextMenu) == 0;
+    set => this.Restrict(Restrictions.ContextMenu, !value);
+  }
+
+  /// <summary>
+  /// Whether the page's <c>alert</c>, <c>confirm</c> and <c>prompt</c> show dialogs. When <see langword="false"/>
+  /// they return at once — <c>confirm</c> with <see langword="false"/>, <c>prompt</c> with <see langword="null"/>.
+  /// </summary>
+  public bool ScriptDialogsEnabled {
+    get => (_restrictions & Restrictions.ScriptDialogs) == 0;
+    set => this.Restrict(Restrictions.ScriptDialogs, !value);
+  }
+
+  /// <summary>Whether the page shows scroll bars and can be scrolled when it is larger than the view.</summary>
+  public bool ScrollBarsEnabled {
+    get => (_restrictions & Restrictions.ScrollBars) == 0;
+    set => this.Restrict(Restrictions.ScrollBars, !value);
+  }
+
+  /// <summary>
+  /// Whether the engine's browser shortcuts work — reload (F5, Ctrl+R), print (Ctrl+P), find (Ctrl+F, F3), zoom
+  /// (Ctrl+plus, Ctrl+minus, Ctrl+0), history (Alt+Left, Alt+Right) and the developer tools. Editing keys such as
+  /// Ctrl+C and Ctrl+V always work, and the page still sees every key.
+  /// </summary>
+  public bool ShortcutsEnabled {
+    get => (_restrictions & Restrictions.Shortcuts) == 0;
+    set => this.Restrict(Restrictions.Shortcuts, !value);
+  }
+
   /// <summary>Whether there is a history entry behind the current one; <see langword="false"/> without an engine.</summary>
   public bool CanGoBack => _web?.CanGoBack == true;
 
@@ -127,6 +200,45 @@ public class WebView : OwnerDrawnControl, IDisposable {
   /// <summary>Raised when <see cref="DocumentTitle"/> changed.</summary>
   public event EventHandler? DocumentTitleChanged;
 
+  /// <summary>
+  /// Raised once per top-level document that finished loading, with its address, right after
+  /// <see cref="Navigated"/>: <see cref="Url"/> holds the address, and scripts and <see cref="Print"/> see the document.
+  /// </summary>
+  public event EventHandler<WebViewNavigatedEventArgs>? DocumentCompleted {
+    add => this.AddHandler(_documentCompletedEvent, value);
+    remove => this.RemoveHandler(_documentCompletedEvent, value);
+  }
+
+  /// <summary>
+  /// Raised when the page asks for a new window (<c>target="_blank"</c>, <c>window.open</c>). No window opens:
+  /// unless a handler sets <see cref="System.ComponentModel.CancelEventArgs.Cancel"/>, the address loads in this
+  /// view. Not raised while <see cref="AllowNavigation"/> is <see langword="false"/>, which drops the request.
+  /// </summary>
+  public event EventHandler<WebViewNewWindowEventArgs>? NewWindow {
+    add => this.AddHandler(_newWindowEvent, value);
+    remove => this.RemoveHandler(_newWindowEvent, value);
+  }
+
+  /// <summary>
+  /// Raised as a top-level load progresses, out of a maximum of 100: 0 as it starts and 100 as it ends. WebKitGTK
+  /// and WKWebView report the steps in between as well; WebView2 reports only the two ends.
+  /// </summary>
+  public event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged {
+    add => this.AddHandler(_progressChangedEvent, value);
+    remove => this.RemoveHandler(_progressChangedEvent, value);
+  }
+
+  /// <summary>
+  /// Raised before the engine downloads a file instead of showing it: a response of a type it cannot show (and on
+  /// WebView2 also one the server marked as an attachment). Set <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> to refuse it; otherwise the engine
+  /// downloads it as it does by itself (WebView2 and WebKitGTK into the user's download folder; WKWebView stops at
+  /// the response, as it does without a download delegate).
+  /// </summary>
+  public event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting {
+    add => this.AddHandler(_downloadStartingEvent, value);
+    remove => this.RemoveHandler(_downloadStartingEvent, value);
+  }
+
   /// <summary>Loads <paramref name="url"/>, an absolute http, https or file address.</summary>
   /// <exception cref="ArgumentException">The address is empty, relative, or of another scheme.</exception>
   /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
@@ -135,6 +247,7 @@ public class WebView : OwnerDrawnControl, IDisposable {
     Validate(url);
     _html = null;
     if (_web is { } web) {
+      _hostNavigation = true;
       web.Navigate(url);
       return;
     }
@@ -155,9 +268,10 @@ public class WebView : OwnerDrawnControl, IDisposable {
     this.ThrowIfDisposed();
     ArgumentNullException.ThrowIfNull(html);
     _html = html;
-    if (_web is { } web)
+    if (_web is { } web) {
+      _hostNavigation = true;
       web.NavigateToString(html);
-    else if (this.IsRealized)
+    } else if (this.IsRealized)
       this.OnNavigationFailed(new(string.Empty, WebViewError.EngineUnavailable));
   }
 
@@ -165,23 +279,38 @@ public class WebView : OwnerDrawnControl, IDisposable {
   /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
   public void GoBack() {
     this.ThrowIfDisposed();
-    if (_web is { CanGoBack: true } web)
+    if (_web is { CanGoBack: true } web) {
+      _hostNavigation = true;
       web.GoBack();
+    }
   }
 
   /// <summary>Moves one entry forward in the history; a no-op when <see cref="CanGoForward"/> is <see langword="false"/>.</summary>
   /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
   public void GoForward() {
     this.ThrowIfDisposed();
-    if (_web is { CanGoForward: true } web)
+    if (_web is { CanGoForward: true } web) {
+      _hostNavigation = true;
       web.GoForward();
+    }
   }
 
   /// <summary>Reloads the current document; a no-op without an engine.</summary>
   /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
   public void Reload() {
     this.ThrowIfDisposed();
-    _web?.Reload();
+    if (_web is not { } web)
+      return;
+
+    _hostNavigation = true;
+    web.Reload();
+  }
+
+  /// <summary>Stops the load in progress; a no-op without an engine or when nothing is loading.</summary>
+  /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
+  public void Stop() {
+    this.ThrowIfDisposed();
+    _web?.Stop();
   }
 
   /// <summary>
@@ -316,6 +445,82 @@ public class WebView : OwnerDrawnControl, IDisposable {
   /// <summary>Raises <see cref="DocumentTitleChanged"/>.</summary>
   protected virtual void OnDocumentTitleChanged(EventArgs e) => this.DocumentTitleChanged?.Invoke(this, e);
 
+  /// <summary>Raises <see cref="DocumentCompleted"/>.</summary>
+  protected virtual void OnDocumentCompleted(WebViewNavigatedEventArgs e)
+      => (this.GetHandler(_documentCompletedEvent) as EventHandler<WebViewNavigatedEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="NewWindow"/>.</summary>
+  protected virtual void OnNewWindow(WebViewNewWindowEventArgs e)
+      => (this.GetHandler(_newWindowEvent) as EventHandler<WebViewNewWindowEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="ProgressChanged"/>.</summary>
+  protected virtual void OnProgressChanged(WebViewProgressChangedEventArgs e)
+      => (this.GetHandler(_progressChangedEvent) as EventHandler<WebViewProgressChangedEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="DownloadStarting"/>.</summary>
+  protected virtual void OnDownloadStarting(WebViewDownloadStartingEventArgs e)
+      => (this.GetHandler(_downloadStartingEvent) as EventHandler<WebViewDownloadStartingEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Turns one restriction on or off, and brings an attached engine's documents in line.</summary>
+  private void Restrict(Restrictions restriction, bool on) {
+    var restrictions = on ? _restrictions | restriction : _restrictions & ~restriction;
+    if (restrictions == _restrictions)
+      return;
+
+    _restrictions = restrictions;
+    if ((restriction & Restrictions.Document) != 0 && _web is { } web)
+      this.ApplyDocumentScript(web, _documentLoaded);
+  }
+
+  /// <summary>Hands the engine the script that enforces the document restrictions, and runs it in the current document.</summary>
+  private void ApplyDocumentScript(IWebViewPeer web, bool inCurrentDocument) {
+    var restrictions = _restrictions & Restrictions.Document;
+    var script = DocumentScript(restrictions);
+    web.SetDocumentScript(restrictions == Restrictions.None ? null : script);
+    if (inCurrentDocument)
+      web.ExecuteScript(script, static (_, _) => { });
+  }
+
+  /// <summary>
+  /// The script behind the document restrictions. Run once, it installs listeners that read the current set from
+  /// <c>window.__nativeForms</c>; run again, it only swaps the set, so it is safe at document start and on change.
+  /// </summary>
+  private static string DocumentScript(Restrictions restrictions) {
+    static string Flag(Restrictions all, Restrictions one) => (all & one) != 0 ? "true" : "false";
+    return "(function(o){var w=window,d=document,s=w.__nativeForms;"
+      + "function files(e){var t=e.dataTransfer&&e.dataTransfer.types;return !!t&&Array.prototype.indexOf.call(t,'Files')>=0;}"
+      + "function scroll(){var e=d.getElementById('__nativeFormsNoScroll');"
+      + "if(s.o.s){if(!e&&d.documentElement){e=d.createElement('style');e.id='__nativeFormsNoScroll';e.textContent='html,body{overflow:hidden!important}';d.documentElement.appendChild(e);}}"
+      + "else if(e)e.parentNode.removeChild(e);}"
+      + "if(!s){s=w.__nativeForms={a:w.alert,c:w.confirm,p:w.prompt,o:o};"
+      + "w.addEventListener('contextmenu',function(e){if(s.o.m)e.preventDefault();},true);"
+      + "w.addEventListener('dragover',function(e){if(s.o.d&&files(e))e.preventDefault();});"
+      + "w.addEventListener('drop',function(e){if(s.o.d&&files(e))e.preventDefault();});"
+      + "w.addEventListener('keydown',function(e){if(!s.o.k)return;var k=e.key||'',c=e.ctrlKey||e.metaKey;"
+      + "if(/^(F3|F5|F12|BrowserBack|BrowserForward|BrowserRefresh|BrowserHome|BrowserSearch)$/.test(k)||c&&/^[rpfgu=+0-]$/i.test(k)"
+      + "||c&&e.shiftKey&&/^[ijr]$/i.test(k)||e.altKey&&/^(ArrowLeft|ArrowRight|Home)$/.test(k))e.preventDefault();},true);"
+      + "d.addEventListener('DOMContentLoaded',scroll);}"
+      + "s.o=o;"
+      + "w.alert=o.j?function(){}:s.a;w.confirm=o.j?function(){return false;}:s.c;w.prompt=o.j?function(){return null;}:s.p;"
+      + "scroll();})({"
+      + "m:" + Flag(restrictions, Restrictions.ContextMenu)
+      + ",d:" + Flag(restrictions, Restrictions.ExternalDrop)
+      + ",j:" + Flag(restrictions, Restrictions.ScriptDialogs)
+      + ",s:" + Flag(restrictions, Restrictions.ScrollBars)
+      + ",k:" + Flag(restrictions, Restrictions.Shortcuts)
+      + "});";
+  }
+
+  /// <summary>Whether <paramref name="url"/> is an address <see cref="Navigate"/> accepts.</summary>
+  private static bool IsNavigable(string url) {
+    try {
+      Validate(url);
+      return true;
+    } catch (ArgumentException) {
+      return false;
+    }
+  }
+
   /// <summary>Tears the engine down and removes the control from its parent. Every later command throws
   /// <see cref="ObjectDisposedException"/>; calling this again does nothing.</summary>
   public void Dispose() {
@@ -366,6 +571,9 @@ public class WebView : OwnerDrawnControl, IDisposable {
       web.Navigated += this.OnPeerNavigated;
       web.NavigationFailed += this.OnPeerNavigationFailed;
       web.DocumentTitleChanged += this.OnPeerDocumentTitleChanged;
+      web.NewWindowRequested += this.OnPeerNewWindowRequested;
+      web.ProgressChanged += this.OnPeerProgressChanged;
+      web.DownloadStarting += this.OnPeerDownloadStarting;
       return web;
     }
 
@@ -379,7 +587,11 @@ public class WebView : OwnerDrawnControl, IDisposable {
       if (_zoom != 1.0)
         web.SetZoomFactor(_zoom);
 
+      if ((_restrictions & Restrictions.Document) != 0)
+        this.ApplyDocumentScript(web, inCurrentDocument: false);
+
       // The buffered request, html first because it is always the later of the two (Navigate clears it).
+      _hostNavigation = _html is not null || _url is not null;
       if (_html is { } html)
         web.NavigateToString(html);
       else if (_url is { } url)
@@ -411,23 +623,42 @@ public class WebView : OwnerDrawnControl, IDisposable {
       web.Navigated -= this.OnPeerNavigated;
       web.NavigationFailed -= this.OnPeerNavigationFailed;
       web.DocumentTitleChanged -= this.OnPeerDocumentTitleChanged;
+      web.NewWindowRequested -= this.OnPeerNewWindowRequested;
+      web.ProgressChanged -= this.OnPeerProgressChanged;
+      web.DownloadStarting -= this.OnPeerDownloadStarting;
       _web = null;
     }
 
     // The engine's answers die with it; a script still queued runs on the next engine.
     _documentLoaded = false;
+    _hostNavigation = false;
     this.CancelScripts(sentOnly: true);
 
     base.OnUnrealized();
   }
 
-  private void OnPeerNavigating(object? sender, WebViewNavigatingEventArgs e) => this.OnNavigating(e);
+  private void OnPeerNavigating(object? sender, WebViewNavigatingEventArgs e) {
+    // The page's own navigation while it may not navigate: refused before anyone hears of it.
+    if (!_hostNavigation && (_restrictions & Restrictions.Navigation) != 0) {
+      e.Cancel = true;
+      return;
+    }
+
+    this.OnNavigating(e);
+    if (e.Cancel)
+      _hostNavigation = false;
+  }
 
   private void OnPeerNavigated(object? sender, WebViewNavigatedEventArgs e) {
     _url = e.Url;
     _html = null;
     _documentLoaded = true;
+    _hostNavigation = false;
     this.OnNavigated(e);
+    if (this.IsDisposed)
+      return;
+
+    this.OnDocumentCompleted(e);
     if (!_printPending || this.Backend is not { } backend)
       return;
 
@@ -441,7 +672,28 @@ public class WebView : OwnerDrawnControl, IDisposable {
       _web?.Print();
   }
 
+  private void OnPeerNewWindowRequested(object? sender, WebViewNewWindowEventArgs e) {
+    if ((_restrictions & Restrictions.Navigation) != 0)
+      return;
+
+    this.OnNewWindow(e);
+    var url = e.Url;
+    if (e.Cancel || !IsNavigable(url) || this.Backend is not { } backend)
+      return;
+
+    // Not from inside the engine's own callback, which is still deciding about the window.
+    backend.Post(() => {
+      if (!this.IsDisposed && _web is not null)
+        this.Navigate(url);
+    });
+  }
+
+  private void OnPeerProgressChanged(object? sender, WebViewProgressChangedEventArgs e) => this.OnProgressChanged(e);
+
+  private void OnPeerDownloadStarting(object? sender, WebViewDownloadStartingEventArgs e) => this.OnDownloadStarting(e);
+
   private void OnPeerNavigationFailed(object? sender, WebViewNavigationFailedEventArgs e) {
+    _hostNavigation = false;
     if (e.Error != WebViewError.EngineUnavailable) {
       this.OnNavigationFailed(e);
       return;

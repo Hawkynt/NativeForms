@@ -191,6 +191,10 @@ public sealed partial class Win32WebViewTests {
   public void Given_a_loaded_page_then_scripts_answer_JSON_a_throw_faults_and_the_zoom_reaches_the_layout()
       => WebViewEngineScenario.Verify(WebViewEngineScenario.Run(new Win32Backend()));
 
+  [Test]
+  public void Given_the_Windows_Forms_options_then_the_document_script_navigation_control_and_load_events_work_on_the_engine()
+      => WebViewOptionsScenario.Verify(WebViewOptionsScenario.Run(new Win32Backend()));
+
   [TestCase(13, WebViewError.HostNotFound)]
   [TestCase(7, WebViewError.Timeout)]
   [TestCase(1, WebViewError.Certificate)]
