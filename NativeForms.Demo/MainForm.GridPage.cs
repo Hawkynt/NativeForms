@@ -84,6 +84,7 @@ internal sealed partial class MainForm {
       Width = 70,
       Alignment = ContentAlignment.MiddleRight,
       DecimalPlaces = 1,
+      DefaultCellStyle = new() { Format = "N1" },
       Maximum = 999m,
       NumberSelector = static o => ((WorkItem)o!).Hours,
       NumberSetter = static (o, value) => ((WorkItem)o!).Hours = value,
