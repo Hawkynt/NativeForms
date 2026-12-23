@@ -71,11 +71,11 @@ public sealed partial class WinFormsMapping {
     Map("TextBoxBase", "Control", null) with {
       IsBase = true,
       Properties = [
-        ..Same("AcceptsTab", "MaxLength", "Multiline", "ReadOnly"),
+        ..Same("AcceptsTab", "HideSelection", "Lines", "MaxLength", "Multiline", "ReadOnly", "ShortcutsEnabled", "WordWrap"),
         Enum("BorderStyle"),
       ],
       Events = [
-        ..Same("AcceptsTabChanged", "BorderStyleChanged", "MultilineChanged", "ReadOnlyChanged"),
+        ..Same("AcceptsTabChanged", "BorderStyleChanged", "HideSelectionChanged", "ModifiedChanged", "MultilineChanged", "ReadOnlyChanged"),
       ],
     },
     Map("ListControl", "Control", null) with {
@@ -312,25 +312,39 @@ public sealed partial class WinFormsMapping {
     Map("TextBox", "TextBoxBase", "TextBox") with {
       Properties = [
         ..Same("AcceptsReturn", "PasswordChar", "PlaceholderText", "UseSystemPasswordChar"),
+        Enum("AutoCompleteMode"),
+        Enum("AutoCompleteSource"),
         Enum("CharacterCasing"),
+        Enum("ScrollBars"),
         Enum("TextAlign"),
+      ],
+      Events = [
+        ..Same("TextAlignChanged"),
+      ],
+      Methods = [
+        ..Same("AutoCompleteCustomSource.Add", "AutoCompleteCustomSource.AddRange"),
       ],
     },
     Map("MaskedTextBox", "TextBoxBase", "MaskedTextBox") with {
       Properties = [
-        ..Same("Mask", "PasswordChar", "PromptChar", "SelectedText", "UseSystemPasswordChar"),
+        ..Same("AllowPromptAsInput", "AsciiOnly", "BeepOnError", "Culture", "HidePromptOnLeave", "Mask", "PasswordChar", "PromptChar", "RejectInputOnFirstFailure", "ResetOnPrompt", "ResetOnSpace", "SelectedText", "SkipLiterals", "UseSystemPasswordChar"),
+        Enum("CutCopyMaskFormat"),
+        Enum("InsertKeyMode"),
         Enum("TextAlign"),
+        Enum("TextMaskFormat"),
       ],
       Events = [
-        ..Same("MaskInputRejected"),
+        ..Same("IsOverwriteModeChanged", "MaskChanged", "MaskInputRejected", "TextAlignChanged", "TypeValidationCompleted"),
       ],
     },
     Map("RichTextBox", "TextBoxBase", "RichTextBox") with {
       Properties = [
-        ..Same("DetectUrls", "ZoomFactor"),
+        ..Same("AutoWordSelection", "BulletIndent", "DetectUrls", "EnableAutoDragDrop", "RightMargin", "ShowSelectionMargin", "ZoomFactor"),
+        Enum("ScrollBars"),
       ],
       Events = [
-        ..Same("LinkClicked"),
+        ..Same("ContentsResized", "HScroll", "LinkClicked", "Protected", "SelectionChanged", "VScroll"),
+        Drop("ImeChange", "Raised only by Rich Edit 1.0 for an IME change; the Rich Edit control NativeForms hosts never sends it, so a handler would never run."),
       ],
     },
     Map("ListBox", "ListControl", "ListBox") with {
@@ -779,13 +793,17 @@ public sealed partial class WinFormsMapping {
     EnumMap("FormWindowState", "FormWindowState", "Normal", "Minimized", "Maximized"),
     EnumMap("HelpNavigator", "HelpNavigator", "Topic", "TableOfContents", "Index", "Find", "AssociateIndex", "KeywordIndex", "TopicId"),
     EnumMap("HorizontalAlignment", "Drawing.ContentAlignment", "Left=MiddleLeft", "Right=MiddleRight", "Center=MiddleCenter"),
+    EnumMap("InsertKeyMode", "InsertKeyMode", "Default", "Insert", "Overwrite"),
     EnumMap("LeftRightAlignment", "LeftRightAlignment", "Left", "Right"),
     EnumMap("Keys", "Keys", "KeyCode", "Modifiers", "None", "LButton=", "RButton=", "Cancel=", "MButton=", "XButton1=", "XButton2=", "Back", "Tab", "LineFeed=", "Clear=", "Return", "Enter", "ShiftKey", "ControlKey", "Menu", "Pause=", "Capital=", "CapsLock=", "KanaMode=", "HanguelMode=", "HangulMode=", "JunjaMode=", "FinalMode=", "HanjaMode=", "KanjiMode=", "Escape", "IMEConvert=", "IMENonconvert=", "IMEAccept=", "IMEAceept=", "IMEModeChange=", "Space", "Prior=PageUp", "PageUp", "Next=PageDown", "PageDown", "End", "Home", "Left", "Up", "Right", "Down", "Select=", "Print=", "Execute=", "Snapshot=", "PrintScreen=", "Insert", "Delete", "Help=", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "LWin=", "RWin=", "Apps", "Sleep=", "NumPad0", "NumPad1", "NumPad2", "NumPad3", "NumPad4", "NumPad5", "NumPad6", "NumPad7", "NumPad8", "NumPad9", "Multiply", "Add", "Separator=", "Subtract", "Decimal", "Divide", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13=", "F14=", "F15=", "F16=", "F17=", "F18=", "F19=", "F20=", "F21=", "F22=", "F23=", "F24=", "NumLock=", "Scroll=", "LShiftKey=ShiftKey", "RShiftKey=ShiftKey", "LControlKey=ControlKey", "RControlKey=ControlKey", "LMenu=Menu", "RMenu=Menu", "BrowserBack=", "BrowserForward=", "BrowserRefresh=", "BrowserStop=", "BrowserSearch=", "BrowserFavorites=", "BrowserHome=", "VolumeMute=", "VolumeDown=", "VolumeUp=", "MediaNextTrack=", "MediaPreviousTrack=", "MediaStop=", "MediaPlayPause=", "LaunchMail=", "SelectMedia=", "LaunchApplication1=", "LaunchApplication2=", "OemSemicolon", "Oem1", "Oemplus", "Oemcomma", "OemMinus", "OemPeriod", "OemQuestion", "Oem2", "Oem3", "Oemtilde", "OemOpenBrackets", "Oem4", "OemPipe", "Oem5", "OemCloseBrackets", "Oem6", "Oem7", "OemQuotes", "Oem8", "Oem102", "OemBackslash", "ProcessKey=", "Packet=", "Attn=", "Crsel=", "Exsel=", "EraseEof=", "Play=", "Zoom=", "NoName=", "Pa1=", "OemClear=", "Shift", "Control", "Alt"),
     EnumMap("LinkBehavior", "LinkBehavior", "SystemDefault", "AlwaysUnderline", "HoverUnderline", "NeverUnderline"),
+    EnumMap("MaskFormat", "MaskFormat", "ExcludePromptAndLiterals", "IncludePrompt", "IncludeLiterals", "IncludePromptAndLiterals"),
     EnumMap("Orientation", "Orientation", "Horizontal", "Vertical"),
     EnumMap("PictureBoxSizeMode", "PictureBoxSizeMode", "Normal", "StretchImage", "AutoSize=", "CenterImage", "Zoom"),
     EnumMap("ProgressBarStyle", "ProgressBarStyle", "Blocks", "Continuous=Blocks", "Marquee"),
+    EnumMap("RichTextBoxScrollBars", "RichTextBoxScrollBars", "None", "Horizontal", "Vertical", "Both", "ForcedHorizontal", "ForcedVertical", "ForcedBoth"),
     EnumMap("RightToLeft", "RightToLeft", "No", "Yes", "Inherit"),
+    EnumMap("ScrollBars", "ScrollBars", "None", "Horizontal", "Vertical", "Both"),
     EnumMap("SelectionMode", "SelectionMode", "None", "One", "MultiSimple", "MultiExtended"),
     EnumMap("SizeType", "SizeType", "AutoSize", "Absolute", "Percent"),
     EnumMap("SortOrder", "SortOrder", "None", "Ascending", "Descending"),

@@ -163,6 +163,11 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public Size GetScreenSize() => this.ScreenSize;
 
+  /// <summary>How many times the core asked for the alert sound.</summary>
+  public int BeepCount { get; private set; }
+
+  public void Beep() => ++this.BeepCount;
+
   public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer? owner = null) {
     this.MessageBoxes.Add((text, caption, buttons, icon, owner));
     return this.MessageBoxResults.Count > 0 ? this.MessageBoxResults.Dequeue() : this.MessageBoxResult;
@@ -974,6 +979,37 @@ internal class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
     this.Calls.Add($"selection={start},{length}");
   }
 
+  public bool WordWrap { get; private set; } = true;
+
+  public void SetWordWrap(bool wordWrap) {
+    this.WordWrap = wordWrap;
+    this.Calls.Add($"wordWrap={wordWrap}");
+  }
+
+  public ScrollBars ScrollBars { get; private set; }
+
+  public bool ScrollBarsForced { get; private set; }
+
+  public void SetScrollBars(ScrollBars scrollBars, bool forced) {
+    this.ScrollBars = scrollBars;
+    this.ScrollBarsForced = forced;
+    this.Calls.Add($"scrollBars={scrollBars},{forced}");
+  }
+
+  public bool HideSelection { get; private set; } = true;
+
+  public void SetHideSelection(bool hideSelection) {
+    this.HideSelection = hideSelection;
+    this.Calls.Add($"hideSelection={hideSelection}");
+  }
+
+  public bool ShortcutsEnabled { get; private set; } = true;
+
+  public void SetShortcutsEnabled(bool enabled) {
+    this.ShortcutsEnabled = enabled;
+    this.Calls.Add($"shortcutsEnabled={enabled}");
+  }
+
   public (int Start, int Length) GetSelection() => (this.SelectionStart, this.SelectionLength);
 
   public string GetText() => this.Text;
@@ -995,11 +1031,18 @@ internal class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
     this.TextChangedByUser?.Invoke(this, EventArgs.Empty);
   }
 
-  /// <summary>Simulates keystrokes typed at the caret, as the native editor would apply them.</summary>
+  /// <summary>
+  /// Simulates keystrokes typed at the caret, as the native editor would apply them: each one replaces the
+  /// selection, and the caret moves past it unless the core placed it itself while handling the change.
+  /// </summary>
   public void SimulateTyping(string characters) {
     foreach (var c in characters) {
       var caret = Math.Clamp(this.SelectionStart, 0, this.Text.Length);
-      this.SimulateUserInput(string.Concat(this.Text.AsSpan(0, caret), c.ToString(), this.Text.AsSpan(caret)), caret);
+      var length = Math.Clamp(this.SelectionLength, 0, this.Text.Length - caret);
+      var placed = this.Calls.Count;
+      this.SimulateUserInput(string.Concat(this.Text.AsSpan(0, caret), c.ToString(), this.Text.AsSpan(caret + length)), caret);
+      if (!this.Calls.Skip(placed).Any(call => call.StartsWith("selection=", StringComparison.Ordinal)))
+        this.SelectionStart = caret + 1;
     }
   }
 
@@ -1061,6 +1104,61 @@ internal sealed class HeadlessRichTextBoxPeer : HeadlessTextBoxPeer, IRichTextBo
 
   /// <summary>Raises <see cref="LinkClicked"/> as the platform would when the user activates a link.</summary>
   public void FireLinkClicked(string linkText) => this.LinkClicked?.Invoke(this, linkText);
+
+  public bool AutoWordSelection { get; private set; }
+  public int BulletIndent { get; private set; }
+  public bool? EnableAutoDragDrop { get; private set; }
+  public int RightMargin { get; private set; }
+  public bool ShowSelectionMargin { get; private set; }
+
+  public void SetAutoWordSelection(bool enabled) {
+    this.AutoWordSelection = enabled;
+    this.RichCalls.Add($"autoWordSelection={enabled}");
+  }
+
+  public void SetBulletIndent(int pixels) {
+    this.BulletIndent = pixels;
+    this.RichCalls.Add($"bulletIndent={pixels}");
+  }
+
+  public void SetEnableAutoDragDrop(bool enabled) {
+    this.EnableAutoDragDrop = enabled;
+    this.RichCalls.Add($"enableAutoDragDrop={enabled}");
+  }
+
+  public void SetRightMargin(int pixels) {
+    this.RightMargin = pixels;
+    this.RichCalls.Add($"rightMargin={pixels}");
+  }
+
+  public void SetShowSelectionMargin(bool show) {
+    this.ShowSelectionMargin = show;
+    this.RichCalls.Add($"showSelectionMargin={show}");
+  }
+
+  public void SetSelectionProtected(bool protect)
+      => this.RichCalls.Add($"protected={protect}@{this.SelectionStart},{this.SelectionLength}");
+
+  public event EventHandler? Protected;
+  public event EventHandler? SelectionChanged;
+  public event EventHandler? HScroll;
+  public event EventHandler? VScroll;
+  public event EventHandler<Rectangle>? ContentsResized;
+
+  /// <summary>Raises <see cref="Protected"/> as the widget would after refusing an edit of protected text.</summary>
+  public void FireProtected() => this.Protected?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>Raises <see cref="SelectionChanged"/> as the widget would after the caret moved.</summary>
+  public void FireSelectionChanged() => this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>Raises <see cref="HScroll"/> as the widget would after the user scrolled sideways.</summary>
+  public void FireHScroll() => this.HScroll?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>Raises <see cref="VScroll"/> as the widget would after the user scrolled up or down.</summary>
+  public void FireVScroll() => this.VScroll?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>Raises <see cref="ContentsResized"/> as the widget would after the document's extent changed.</summary>
+  public void FireContentsResized(Rectangle bounds) => this.ContentsResized?.Invoke(this, bounds);
 }
 
 /// <summary>A timer peer that records every Start/Stop and lets tests raise ticks by hand.</summary>

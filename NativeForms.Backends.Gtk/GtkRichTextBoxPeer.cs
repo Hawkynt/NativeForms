@@ -36,6 +36,20 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   private bool _detectUrls;
   private float _zoom = 1f;
   private string? _rtf;
+  private bool _wordWrap = true;
+  private ScrollBars _scrollBars = ScrollBars.Both;
+  private bool _scrollBarsForced;
+  private bool _shortcutsEnabled = true;
+  private bool _enableAutoDragDrop = true;
+  private int _rightMargin;
+  private bool _showSelectionMargin;
+
+  /// <summary>The selection last reported through <see cref="SelectionChanged"/>, so the many
+  /// "mark-set" emissions of one gesture surface as one event.</summary>
+  private (int Start, int Length) _reportedSelection;
+
+  /// <summary>Width of the gutter <see cref="SetShowSelectionMargin"/> opens on the left, in pixels.</summary>
+  private const int _SelectionMarginWidth = 8;
 
   /// <summary>The <c>GtkTextView</c> inside the scrolled window.</summary>
   private nint _textView;
@@ -48,6 +62,24 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
 
   /// <inheritdoc />
   public event EventHandler<string>? LinkClicked;
+
+  /// <inheritdoc />
+  public event EventHandler? Protected;
+
+  /// <inheritdoc />
+  public event EventHandler? SelectionChanged;
+
+  /// <inheritdoc />
+  public event EventHandler? HScroll;
+
+  /// <inheritdoc />
+  public event EventHandler? VScroll;
+
+  /// <inheritdoc />
+  public event EventHandler<Rectangle>? ContentsResized;
+
+  /// <inheritdoc />
+  private protected override bool SuppressesDefaultContextMenu => !_shortcutsEnabled;
 
   /// <summary>The view's <c>GtkTextBuffer</c> (owned by the view).</summary>
   private nint Buffer => NativeMethods.gtk_text_view_get_buffer(_textView);
@@ -83,6 +115,9 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
 
     this.ApplyZoom();
     this.RefreshLinks();
+    this.ApplyWrapAndScrollBars();
+    this.ApplyMargins();
+    _reportedSelection = this.GetSelection();
 
     if (!_selfHandle.IsAllocated)
       _selfHandle = GCHandle.Alloc(this);
@@ -96,7 +131,178 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
 
       var keyPressed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress;
       NativeMethods.g_signal_connect_data(_textView, "key-press-event", keyPressed, GCHandle.ToIntPtr(_selfHandle), 0, 0);
+
+      var data = GCHandle.ToIntPtr(_selfHandle);
+      var markSet = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, nint, void>)&OnMarkSet;
+      NativeMethods.g_signal_connect_data(this.Buffer, "mark-set", markSet, data, 0, NativeMethods.G_CONNECT_AFTER);
+
+      var horizontal = NativeMethods.gtk_scrolled_window_get_hadjustment(_widget);
+      var vertical = NativeMethods.gtk_scrolled_window_get_vadjustment(_widget);
+      var hScrolled = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnHorizontalScrolled;
+      var vScrolled = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnVerticalScrolled;
+      var resized = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnExtentChanged;
+      NativeMethods.g_signal_connect_data(horizontal, "value-changed", hScrolled, data, 0, 0);
+      NativeMethods.g_signal_connect_data(vertical, "value-changed", vScrolled, data, 0, 0);
+      NativeMethods.g_signal_connect_data(vertical, "changed", resized, data, 0, 0);
+
+      // The right-click and Menu key reach the view, which answers with its own menu; the core,
+      // and a box whose shortcuts are off, get first say.
+      var press = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnViewButtonPress;
+      NativeMethods.g_signal_connect_data(_textView, "button-press-event", press, data, 0, 0);
+      var menu = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int>)&OnViewPopupMenu;
+      NativeMethods.g_signal_connect_data(_textView, "popup-menu", menu, data, 0, 0);
+
+      // A drop is refused from the user handlers, which run ahead of the view's own: the view keeps
+      // its drag target, so switching the option back on needs nothing restored.
+      var dragMotion = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int, uint, nint, int>)&OnDragMotion;
+      var dragDrop = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int, uint, nint, int>)&OnDragDrop;
+      NativeMethods.g_signal_connect_data(_textView, "drag-motion", dragMotion, data, 0, 0);
+      NativeMethods.g_signal_connect_data(_textView, "drag-drop", dragDrop, data, 0, 0);
     }
+  }
+
+  /// <inheritdoc />
+  public void SetWordWrap(bool wordWrap) {
+    _wordWrap = wordWrap;
+    if (_widget != 0)
+      this.ApplyWrapAndScrollBars();
+  }
+
+  /// <inheritdoc />
+  public void SetScrollBars(ScrollBars scrollBars, bool forced) {
+    _scrollBars = scrollBars;
+    _scrollBarsForced = forced;
+    if (_widget != 0)
+      this.ApplyWrapAndScrollBars();
+  }
+
+  /// <inheritdoc />
+  public void SetShortcutsEnabled(bool enabled) => _shortcutsEnabled = enabled;
+
+  /// <inheritdoc />
+  /// <remarks>GTK selects whole words on a double-click and has no option to extend a drag selection
+  /// word by word, so the setting is kept but changes nothing here.</remarks>
+  public void SetAutoWordSelection(bool enabled) { }
+
+  /// <inheritdoc />
+  /// <remarks>Bullets are a literal paragraph prefix here, which carries no indent of its own, so the
+  /// setting is kept but changes nothing.</remarks>
+  public void SetBulletIndent(int indent) { }
+
+  /// <inheritdoc />
+  public void SetEnableAutoDragDrop(bool enabled) => _enableAutoDragDrop = enabled;
+
+  /// <inheritdoc />
+  public void SetRightMargin(int margin) {
+    _rightMargin = margin;
+    if (_widget != 0)
+      this.ApplyMargins();
+  }
+
+  /// <inheritdoc />
+  public void SetShowSelectionMargin(bool show) {
+    _showSelectionMargin = show;
+    if (_widget != 0)
+      this.ApplyMargins();
+  }
+
+  /// <inheritdoc />
+  public void SetSelectionProtected(bool @protected) {
+    if (_widget == 0)
+      return;
+
+    var (start, length) = this.GetSelection();
+    var tag = this.EnsureTag("protected");
+    var buffer = this.Buffer;
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var from, start);
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var to, start + length);
+    if (@protected)
+      NativeMethods.gtk_text_buffer_apply_tag(buffer, tag, in from, in to);
+    else
+      NativeMethods.gtk_text_buffer_remove_tag(buffer, tag, in from, in to);
+  }
+
+  /// <inheritdoc />
+  public override void SetBounds(Rectangle bounds) {
+    base.SetBounds(bounds);
+    if (_widget != 0 && _rightMargin > 0)
+      this.ApplyMargins(); // the wrap column is measured from the left edge, so it moves with the width
+  }
+
+  /// <summary>Pushes the wrap mode and the bar policy together; see the plain text peer.</summary>
+  private void ApplyWrapAndScrollBars() {
+    NativeMethods.gtk_text_view_set_wrap_mode(_textView, _wordWrap ? NativeMethods.GTK_WRAP_WORD_CHAR : NativeMethods.GTK_WRAP_NONE);
+    var shown = _scrollBarsForced ? NativeMethods.GTK_POLICY_ALWAYS : NativeMethods.GTK_POLICY_AUTOMATIC;
+    var horizontal = _wordWrap
+        ? NativeMethods.GTK_POLICY_NEVER
+        : (_scrollBars & ScrollBars.Horizontal) != 0 ? shown : NativeMethods.GTK_POLICY_EXTERNAL;
+    var vertical = (_scrollBars & ScrollBars.Vertical) != 0 ? shown : NativeMethods.GTK_POLICY_EXTERNAL;
+    NativeMethods.gtk_scrolled_window_set_policy(_widget, horizontal, vertical);
+  }
+
+  /// <summary>
+  /// Applies the selection gutter as left padding and the right margin as right padding. WinForms
+  /// measures <c>RightMargin</c> from the left edge — the width the lines wrap at — while GTK pads
+  /// from the right, so the padding is whatever the box is wider than the margin.
+  /// </summary>
+  private void ApplyMargins() {
+    NativeMethods.gtk_text_view_set_left_margin(_textView, _showSelectionMargin ? _SelectionMarginWidth : 0);
+    NativeMethods.gtk_text_view_set_right_margin(_textView, _rightMargin > 0 ? Math.Max(0, _bounds.Width - _rightMargin) : 0);
+  }
+
+  /// <summary>
+  /// Raises <see cref="Protected"/> when a key would edit protected text. The view refuses such an
+  /// edit on its own (the tag is not editable); this only tells the core it happened.
+  /// </summary>
+  private void CheckProtectedEdit(in GdkEventKey e) {
+    if (Protected is not { } handler)
+      return;
+
+    var key = GtkCanvasPeer.ToKey(in e);
+    var modifiers = GtkCanvasPeer.ToModifiers(e.State);
+    var edits = key is Keys.Back or Keys.Delete or Keys.Enter or Keys.Tab
+        || ((modifiers & ~KeyModifiers.Shift) == 0 && NativeMethods.gdk_keyval_to_unicode(e.KeyVal) is var c && c >= 0x20 && c != 0x7F);
+    if (!edits)
+      return;
+
+    var (start, length) = this.GetSelection();
+    if (length == 0) {
+      if (key == Keys.Back) {
+        if (start == 0)
+          return;
+
+        --start;
+      } else if (key == Keys.Delete && start >= NativeMethods.gtk_text_buffer_get_char_count(this.Buffer))
+        return;
+    }
+
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(this.Buffer, out var iter, start);
+    if (NativeMethods.gtk_text_iter_editable(in iter, Bool(!_readOnly)) == 0 && !_readOnly)
+      handler(this, EventArgs.Empty);
+  }
+
+  /// <summary>Raises <see cref="SelectionChanged"/> when the reported selection actually moved.</summary>
+  private void HandleMarkSet(nint mark) {
+    var buffer = this.Buffer;
+    if (mark != NativeMethods.gtk_text_buffer_get_insert(buffer) && mark != NativeMethods.gtk_text_buffer_get_selection_bound(buffer))
+      return;
+
+    var selection = this.GetSelection();
+    if (selection == _reportedSelection)
+      return;
+
+    _reportedSelection = selection;
+    SelectionChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>Reports the content's new extent once the view re-measured it.</summary>
+  private void HandleExtentChanged() {
+    if (ContentsResized is not { } handler)
+      return;
+
+    var width = NativeMethods.gtk_adjustment_get_upper(NativeMethods.gtk_scrolled_window_get_hadjustment(_widget));
+    var height = NativeMethods.gtk_adjustment_get_upper(NativeMethods.gtk_scrolled_window_get_vadjustment(_widget));
+    handler(this, new Rectangle(0, 0, (int)width, (int)height));
   }
 
   // --- ITextBoxPeer ----------------------------------------------------------------------------
@@ -371,6 +577,10 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
 
       case "zoom":
         SetDoubleProperty(tag, "scale", _zoom);
+        break;
+
+      case "protected":
+        SetBoolProperty(tag, "editable", false);
         break;
 
       default:
@@ -750,14 +960,90 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
     if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
       return 0;
 
-    if (peer.KeyDown is not { } handler)
+    unsafe {
+      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+      if (peer.KeyDown is { } handler) {
+        var args = new KeyEventArgs(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State));
+        handler(peer, args);
+        if (args.Handled)
+          return 1;
+      }
+
+      peer.CheckProtectedEdit(in e);
+      return 0;
+    }
+  }
+
+  /// <summary>Native "mark-set" handler: <c>void (GtkTextBuffer*, GtkTextIter*, GtkTextMark*, gpointer)</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static void OnMarkSet(nint buffer, nint iter, nint mark, nint userData) {
+    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer && peer._widget != 0)
+      peer.HandleMarkSet(mark);
+  }
+
+  /// <summary>Native "value-changed" handler of the horizontal adjustment.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static void OnHorizontalScrolled(nint adjustment, nint userData) {
+    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
+      peer.HScroll?.Invoke(peer, EventArgs.Empty);
+  }
+
+  /// <summary>Native "value-changed" handler of the vertical adjustment.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static void OnVerticalScrolled(nint adjustment, nint userData) {
+    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
+      peer.VScroll?.Invoke(peer, EventArgs.Empty);
+  }
+
+  /// <summary>Native "changed" handler of the vertical adjustment: its bounds follow the content's height.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static void OnExtentChanged(nint adjustment, nint userData) {
+    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer && peer._widget != 0)
+      peer.HandleExtentChanged();
+  }
+
+  /// <summary>Native "button-press-event" handler on the view; see <see cref="GtkTextBoxPeer"/>.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnViewButtonPress(nint widget, nint eventPtr, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
       return 0;
 
     unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-      var args = new KeyEventArgs(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State));
-      handler(peer, args);
-      return args.Handled ? 1 : 0;
+      ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+      if (e.Type != NativeMethods.GDK_BUTTON_PRESS || e.Button != 3)
+        return 0;
+
+      return peer.RaiseContextMenu((int)e.X, (int)e.Y) ? 1 : 0;
     }
+  }
+
+  /// <summary>Native "popup-menu" handler on the view (Shift+F10 / Menu key).</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnViewPopupMenu(nint widget, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
+      return 0;
+
+    NativeMethods.gtk_widget_get_allocation(widget, out var allocation);
+    return peer.RaiseContextMenu(allocation.Width / 2, allocation.Height / 2) ? 1 : 0;
+  }
+
+  /// <summary>Native "drag-motion" handler: refuses every drop while auto drag-and-drop is off.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnDragMotion(nint widget, nint context, int x, int y, uint time, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer { _enableAutoDragDrop: false })
+      return 0;
+
+    NativeMethods.gdk_drag_status(context, 0, time);
+    return 1;
+  }
+
+  /// <summary>Native "drag-drop" handler: ends a refused drop as failed while auto drag-and-drop is off.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnDragDrop(nint widget, nint context, int x, int y, uint time, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer { _enableAutoDragDrop: false })
+      return 0;
+
+    NativeMethods.gtk_drag_finish(context, 0, 0, time);
+    return 1;
   }
 }

@@ -305,7 +305,7 @@ internal sealed class WinFormsConversionTests {
           private void InitializeComponent() {
             edit = new System.Windows.Forms.TextBox();
             edit.Left = 10;
-            edit.ShortcutsEnabled = false;
+            edit.CausesValidation = false;
             Controls.Add(edit);
           }
         }
@@ -317,8 +317,8 @@ internal sealed class WinFormsConversionTests {
       Assert.That(code, Does.Contain("new Button()").And.Contain("myButton.Caption"));
       Assert.That(code, Does.Contain("MessageBox.Show(edit.Text, \"Name\", MessageBoxButtons.YesNo);"));
       Assert.That(code, Does.Contain("BeginInvoke(").And.Not.Contain("new MethodInvoker("));
-      Assert.That(result.Files.Values.Any(t => t.Contains("ShortcutsEnabled", StringComparison.Ordinal)), Is.True);
-      Assert.That(result.Report.Items.Any(i => i.Outcome == MigrationOutcome.NeedsAttention && i.Original?.Contains("ShortcutsEnabled") == true), Is.True);
+      Assert.That(result.Files.Values.Any(t => t.Contains("CausesValidation", StringComparison.Ordinal)), Is.True);
+      Assert.That(result.Report.Items.Any(i => i.Outcome == MigrationOutcome.NeedsAttention && i.Original?.Contains("CausesValidation") == true), Is.True);
     });
     Compile(result.Files);
   }

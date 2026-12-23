@@ -155,6 +155,12 @@ public sealed class CocoaBackend : IPlatformBackend {
   public void SetLiteRendering(bool lite) => CocoaGraphics.Lite = lite;
 
   /// <inheritdoc/>
+  public void Beep() {
+    if (CocoaRuntime.Available)
+      CocoaNative.NSBeep();
+  }
+
+  /// <inheritdoc/>
   public bool? ClientAreaAnimation {
     get {
       var workspace = CocoaRuntime.SendToClass("NSWorkspace", "sharedWorkspace");

@@ -304,6 +304,9 @@ public sealed partial class Win32Backend : IPlatformBackend {
   public void SetLiteRendering(bool lite) => Win32Smooth.Lite = lite;
 
   /// <inheritdoc/>
+  public void Beep() => NativeMethods.MessageBeep(NativeMethods.MB_OK);
+
+  /// <inheritdoc/>
   public ITimerPeer CreateTimer() => new Win32TimerPeer();
 
   /// <inheritdoc/>

@@ -31,18 +31,34 @@ box.SelectedText = "Jane";    // replace them, caret lands after the insertion
 |---|---|---|---|
 | `AcceptsReturn` | `bool` | `false` | Whether a multiline box keeps Enter (a newline) instead of activating the form's `AcceptButton`. Wired through the peer key seam. |
 | `AcceptsTab` | `bool` | `false` | Whether the box keeps an unmodified Tab (a tab character) instead of moving focus. Wired through the peer key seam. |
+| `AutoCompleteCustomSource` | `AutoCompleteStringCollection` | empty | The strings `AutoCompleteSource.CustomSource` completes from. Created on first use. |
+| `AutoCompleteMode` | `AutoCompleteMode` | `None` | `Suggest` opens a list of matches under the box, `Append` fills in the rest of the first match (selected, so typing on replaces it), `SuggestAppend` does both. Single-line boxes only. |
+| `AutoCompleteSource` | `AutoCompleteSource` | `None` | Where matches come from: `CustomSource`, `FileSystem` (files and folders of a typed rooted path) or `FileSystemDirectories`. `ListItems` belongs to the combo box and completes nothing here. |
 | `BorderStyle` | `BorderStyle` | `Fixed3D` | `None` drops the native editor's own frame — for a composite that draws its own field shell (the toolkit's `SearchBox`, `TokenBox`, up-downs and `PropertyGrid` do); `FixedSingle` and `Fixed3D` both show the platform's field frame. Live after realization. |
 | `CharacterCasing` | `CharacterCasing` | `Normal` | Forces `Upper`/`Lower` casing. Changing it re-cases the current `Text`; while active, programmatic writes and user input are normalized alike. |
+| `HideSelection` | `bool` | `true` | Whether the selection disappears while the box does not have focus. |
+| `Lines` | `string[]` | `[]` | The text split at line breaks, WinForms-style: an empty box has no lines and a trailing break gives a trailing empty line. Assigning joins the lines with `\n`. |
 | `MaxLength` | `int` | `0` | Maximum characters the user can type; 0 means unlimited. Negative values coerce to 0. |
-| `Multiline` | `bool` | `false` | Multiline editor with vertical scrolling instead of a single-line entry. May recreate the native widget (see Notes). |
+| `Modified` | `bool` | `false` | Whether the user changed the text since it was last assigned. User edits set it, a programmatic `Text` clears it, `SelectedText`/`AppendText` leave it alone. |
+| `Multiline` | `bool` | `false` | Multiline editor instead of a single-line entry. May recreate the native widget (see Notes). |
 | `PasswordChar` | `char` | `'\0'` | Masks the displayed text with this character; `'\0'` turns masking off. |
 | `PlaceholderText` | `string` | `""` | Greyed hint shown while the box is empty. Single-line only on most platforms. |
 | `ReadOnly` | `bool` | `false` | Text can be selected and copied but not edited. |
+| `ScrollBars` | `ScrollBars` | `None` | The bars a multiline box shows: `None`, `Horizontal`, `Vertical` or `Both`. A horizontal bar only shows while `WordWrap` is off. |
 | `SelectedText` | `string` | `""` | The selected run of `Text`; assigning replaces the selection and places the caret after the inserted text. |
 | `SelectionLength` | `int` | `0` | Number of selected characters. Buffered/live like `SelectionStart`. |
 | `SelectionStart` | `int` | `0` | Index of the first selected character (the caret position when nothing is selected). Buffered before realization, read live from the widget afterwards. |
+| `ShortcutsEnabled` | `bool` | `true` | Whether the editing shortcuts (Ctrl+Z/Y/C/X/V/A, Ctrl+Back/Delete, Shift+Delete/Insert, Ctrl+Insert) and the native context menu work. |
 | `TextAlign` | `ContentAlignment` | `MiddleLeft` | Left, centred or right text. Only the column counts: any `Top…`/`Bottom…` value reads back as its `Middle…` sibling. Win32 rebuilds the `EDIT` with `ES_CENTER`/`ES_RIGHT` (creation-time styles); GTK uses `gtk_entry_set_alignment` or the text view's justification; Cocoa sends `setAlignment:` to the field or text view. |
 | `UseSystemPasswordChar` | `bool` | `false` | Masks with the platform's standard glyph (`●`), overriding `PasswordChar`. |
+| `WordWrap` | `bool` | `true` | Whether a multiline box wraps long lines at the box's width. |
+
+### Events
+
+| Name | Raised when |
+|---|---|
+| `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `MultilineChanged`, `ReadOnlyChanged`, `TextAlignChanged` | The property of that name changed. |
+| `ModifiedChanged` | `Modified` flipped. |
 
 ### Methods
 
@@ -71,12 +87,16 @@ Inherits the common members of [`Control`](control.md).
 - `CharacterCasing` is normalized in the core — on assignment and on user input alike (a corrective push rewrites the widget when it disagrees) — so it behaves identically on every backend; no `ES_UPPERCASE`/`ES_LOWERCASE` style bits.
 - [`MaskedTextBox`](maskedtextbox.md) and [`RichTextBox`](richtextbox.md) build on this control; [`SearchBox`](searchbox.md), [`ComboBox`](combobox.md) (editable style) and the spinners host one as their editor.
 - **Key preview.** A native text box previews its keys through the form's dialog-key chain over the `ITextBoxPeer.KeyDown` seam: Enter reaches the `AcceptButton`, Escape the `CancelButton`, Tab/Shift+Tab navigate, and menu shortcuts fire — unless `AcceptsReturn`/`AcceptsTab` keep the key for a multiline editor.
-- Not yet implemented (see [docs/PRD.md](../PRD.md) §7.3): word-wrap control and an undo API.
+- **Auto-complete is the toolkit's own**, the same on every backend: an owner-drawn list in a popup under the box, painted in the platform's theme. Down/Up move through it and put the suggestion into the box, Enter takes it, Escape closes it and restores what was typed, a click commits. Append never completes after a deletion, so Backspace can always take a character away.
+- **Per-backend notes.** `WordWrap` and `ScrollBars` are creation styles on Win32 (`ES_AUTOHSCROLL`, `WS_HSCROLL`/`WS_VSCROLL`) and rebuild the `EDIT`; GTK sets the text view's wrap mode and the scrolled window's policy (a hidden bar is `GTK_POLICY_EXTERNAL`, so the caret still scrolls into view); Cocoa switches the text container between tracking the view's width and growing sideways. `HideSelection` is `ES_NOHIDESEL` on Win32; GTK parks the selection while unfocused and puts it back on focus-in; Cocoa keeps drawing an unfocused selection in its inactive colour and has no switch to hide it. `ShortcutsEnabled` is enforced by the core on every backend, and Win32 and GTK also keep the native context menu shut.
+- Not yet implemented (see [docs/PRD.md](../PRD.md) §7.3): an undo API.
 
 ## Differences from System.Windows.Forms.TextBox
 
 - **`BorderStyle.FixedSingle` looks like `Fixed3D`** — the native editor has one frame style per platform, so only `None` vs. framed is distinguished.
 - **`TextAlign` is a `ContentAlignment`**, not a `HorizontalAlignment` — the toolkit has one alignment enum; `HorizontalAlignment.Left`/`Center`/`Right` are `MiddleLeft`/`MiddleCenter`/`MiddleRight`, which is how the WinForms importer maps them.
 - **`MaxLength` defaults to `0` = unlimited** — WinForms defaults to 32767. Same property name, different default and sentinel.
-- **No `Modified` flag, no undo** (`Undo`/`CanUndo`/`ClearUndo`), **no `ScrollBars`** (a multiline box always scrolls vertically), **no `Lines` array** and no `WordWrap` toggle.
+- **No undo** (`Undo`/`CanUndo`/`ClearUndo`).
+- **`AutoCompleteSource` has no shell sources**: `HistoryList`, `RecentlyUsedList` and `AllUrl` are Windows shell lists with no cross-platform counterpart; the importer maps them to `None`, and `AllSystemSources` to `FileSystem`.
+- **A multiline box shows no scroll bar by default**, as in WinForms; set `ScrollBars` for one.
 - `Select`/`SelectAll`/`Clear`/`AppendText` and the `Selection*` trio match WinForms; `AcceptsReturn`/`AcceptsTab` steer Enter/Tab through the peer key seam (see above).

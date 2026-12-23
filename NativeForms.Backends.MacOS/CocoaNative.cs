@@ -23,6 +23,11 @@ internal static partial class CocoaNative {
   private const string _CoreFoundation = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
   private const string _CoreGraphics = "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics";
   private const string _CoreText = "/System/Library/Frameworks/CoreText.framework/CoreText";
+  private const string _AppKit = "/System/Library/Frameworks/AppKit.framework/AppKit";
+
+  /// <summary>Plays the system alert sound.</summary>
+  [LibraryImport(_AppKit)]
+  internal static partial void NSBeep();
 
   /// <summary>Value of <c>kCFStringEncodingUTF16</c> in the host's byte order.</summary>
   private const uint _Utf16 = 0x0100;

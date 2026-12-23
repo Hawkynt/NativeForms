@@ -28,9 +28,137 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
   private bool _detectUrls;
   private float _zoom = 1f;
   private string? _rtf;
+  private bool _autoWordSelection;
+  private bool _showSelectionMargin;
+  private bool _enableAutoDragDrop = true;
+  private int _bulletIndent;
+  private int _rightMargin;
+
+  /// <summary>Whether the core is writing the content, which protected text does not refuse.</summary>
+  private bool _writing;
 
   /// <inheritdoc/>
   public event EventHandler<string>? LinkClicked;
+
+  /// <inheritdoc/>
+  public event EventHandler? Protected;
+
+  /// <inheritdoc/>
+  public event EventHandler? SelectionChanged;
+
+  /// <inheritdoc/>
+  public event EventHandler? HScroll;
+
+  /// <inheritdoc/>
+  public event EventHandler? VScroll;
+
+  /// <inheritdoc/>
+  public event EventHandler<Rectangle>? ContentsResized;
+
+  /// <inheritdoc/>
+  /// <remarks>Forced bars stay on screen disabled (<c>ES_DISABLENOSCROLL</c>); the selection bar and OLE drag
+  /// and drop are creation styles as well.</remarks>
+  private protected override uint ExtraEditStyle
+      => (this.ScrollBarsForced ? NativeMethods.ES_DISABLENOSCROLL : 0)
+         | (_showSelectionMargin ? NativeMethods.ES_SELECTIONBAR : 0)
+         | (_enableAutoDragDrop ? 0 : NativeMethods.ES_NOOLEDRAGDROP);
+
+  /// <inheritdoc/>
+  public void SetAutoWordSelection(bool enabled) {
+    _autoWordSelection = enabled;
+    this.SetOption(NativeMethods.ECO_AUTOWORDSELECTION, enabled);
+  }
+
+  /// <inheritdoc/>
+  public void SetShowSelectionMargin(bool show) {
+    _showSelectionMargin = show;
+    this.SetOption(NativeMethods.ECO_SELECTIONBAR, show);
+  }
+
+  /// <inheritdoc/>
+  public void SetEnableAutoDragDrop(bool enabled) {
+    if (_enableAutoDragDrop == enabled)
+      return;
+
+    _enableAutoDragDrop = enabled;
+    this.Rebuild();
+  }
+
+  /// <inheritdoc/>
+  public void SetBulletIndent(int pixels) => _bulletIndent = pixels;
+
+  /// <inheritdoc/>
+  public void SetRightMargin(int pixels) {
+    _rightMargin = pixels;
+    this.ApplyTargetDevice();
+  }
+
+  /// <inheritdoc/>
+  public void SetSelectionProtected(bool protect) {
+    if (Handle == 0)
+      return;
+
+    var format = new NativeMethods.CHARFORMAT2W {
+      cbSize = (uint)sizeof(NativeMethods.CHARFORMAT2W),
+      dwMask = NativeMethods.CFM_PROTECTED,
+      dwEffects = protect ? NativeMethods.CFE_PROTECTED : 0,
+    };
+    NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETCHARFORMAT, NativeMethods.SCF_SELECTION, (nint)(&format));
+  }
+
+  /// <inheritdoc/>
+  public override void SetText(string text) {
+    _writing = true;
+    try {
+      base.SetText(text);
+    } finally {
+      _writing = false;
+    }
+  }
+
+  /// <summary>Turns one <c>ECO_*</c> option on or off on the live window.</summary>
+  private void SetOption(uint option, bool on) {
+    if (Handle != 0)
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETOPTIONS, on ? NativeMethods.ECOOP_OR : NativeMethods.ECOOP_AND, on ? (nint)option : (nint)~option);
+  }
+
+  /// <summary>
+  /// Where the lines wrap: nowhere without word wrap, at the right margin when one is set (in twips of the
+  /// window's own resolution, as <c>EM_SETTARGETDEVICE</c> measures it), otherwise at the window's edge.
+  /// </summary>
+  private void ApplyTargetDevice() {
+    if (Handle == 0)
+      return;
+
+    if (!this.WordWrap) {
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETTARGETDEVICE, 0, 1);
+      return;
+    }
+
+    if (_rightMargin <= 0) {
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETTARGETDEVICE, 0, 0);
+      return;
+    }
+
+    var dc = NativeMethods.GetDC(Handle);
+    try {
+      var dpi = dc == 0 ? 96 : Math.Max(1, NativeMethods.GetDeviceCaps(dc, NativeMethods.LOGPIXELSX));
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETTARGETDEVICE, dc, _rightMargin * 1440 / dpi);
+    } finally {
+      if (dc != 0)
+        NativeMethods.ReleaseDC(Handle, dc);
+    }
+  }
+
+  /// <summary>Pixels as twips of the window's resolution.</summary>
+  private int Twips(int pixels) {
+    var dc = NativeMethods.GetDC(Handle);
+    var dpi = dc == 0 ? 96 : Math.Max(1, NativeMethods.GetDeviceCaps(dc, NativeMethods.LOGPIXELSX));
+    if (dc != 0)
+      NativeMethods.ReleaseDC(Handle, dc);
+
+    return pixels * 1440 / dpi;
+  }
 
   /// <inheritdoc/>
   protected override string WindowClass => "RICHEDIT50W";
@@ -115,10 +243,14 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
     if (Handle == 0)
       return;
 
+    // The bullet indent is the gap from the bullet to the paragraph's text, which a rich edit keeps as the
+    // indent of the lines after the first — the same field WinForms writes it into.
+    var indent = bullet && _bulletIndent > 0;
     var format = new NativeMethods.PARAFORMAT2 {
       cbSize = (uint)sizeof(NativeMethods.PARAFORMAT2),
-      dwMask = NativeMethods.PFM_NUMBERING,
+      dwMask = NativeMethods.PFM_NUMBERING | (indent ? NativeMethods.PFM_OFFSET : 0),
       wNumbering = bullet ? NativeMethods.PFN_BULLET : (ushort)0,
+      dxOffset = indent ? this.Twips(_bulletIndent) : 0,
     };
     NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETPARAFORMAT, 0, (nint)(&format));
   }
@@ -164,6 +296,16 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
     if (Handle == 0)
       return;
 
+    _writing = true;
+    try {
+      this.WriteRtf(rtf);
+    } finally {
+      _writing = false;
+    }
+  }
+
+  /// <summary>Hands an RTF document to the live window.</summary>
+  private void WriteRtf(string rtf) {
     // EM_SETTEXTEX rather than EM_STREAMIN. The stream faults on both wine and real Windows while
     // RichEdit invokes the callback — established by elimination: it faults with every subclass of
     // ours removed, and with a callback whose whole body is "return 1", so nothing of ours is on the
@@ -180,6 +322,51 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
     var payload = Encoding.Latin1.GetBytes(rtf + '\0');
     fixed (byte* text = payload)
       NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETTEXTEX, (nint)(&options), (nint)text);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <c>EN_PROTECTED</c> is answered: a nonzero result refuses the edit the user tried on protected text, and
+  /// the core hears about it. The core's own writes go through, as WinForms lets the program change protected
+  /// text.
+  /// </remarks>
+  internal override nint OnNotifyWithResult(int code, nint lParam) {
+    switch (code) {
+      case NativeMethods.EN_PROTECTED:
+        // Formatting is the program's, and so is a protection being lifted: only an edit is refused.
+        var attempt = ((NativeMethods.ENPROTECTED*)lParam)->msg;
+        if (_writing || attempt is NativeMethods.EM_SETCHARFORMAT or NativeMethods.EM_SETPARAFORMAT)
+          return 0;
+
+        Protected?.Invoke(this, EventArgs.Empty);
+        return 1;
+
+      case NativeMethods.EN_SELCHANGE:
+        SelectionChanged?.Invoke(this, EventArgs.Empty);
+        return 0;
+
+      case NativeMethods.EN_REQUESTRESIZE:
+        var request = (NativeMethods.REQRESIZE*)lParam;
+        ContentsResized?.Invoke(this, Rectangle.FromLTRB(request->rc.left, request->rc.top, request->rc.right, request->rc.bottom));
+        return 0;
+    }
+
+    return base.OnNotifyWithResult(code, lParam);
+  }
+
+  /// <inheritdoc/>
+  internal override void OnCommand(int notifyCode) {
+    switch (notifyCode) {
+      case NativeMethods.EN_HSCROLL:
+        HScroll?.Invoke(this, EventArgs.Empty);
+        return;
+
+      case NativeMethods.EN_VSCROLL:
+        VScroll?.Invoke(this, EventArgs.Empty);
+        return;
+    }
+
+    base.OnCommand(notifyCode);
   }
 
   /// <inheritdoc/>
@@ -210,8 +397,16 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
 
     // Arm the notifications first: EN_CHANGE (rich edits are silent by default) and EN_LINK,
     // so the RTF streamed in below already reports its text change to the core.
-    NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETEVENTMASK, 0, (nint)(NativeMethods.ENM_CHANGE | NativeMethods.ENM_LINK));
+    NativeMethods.SendMessageW(
+        Handle,
+        NativeMethods.EM_SETEVENTMASK,
+        0,
+        (nint)(NativeMethods.ENM_CHANGE | NativeMethods.ENM_LINK | NativeMethods.ENM_SCROLL | NativeMethods.ENM_SELCHANGE
+               | NativeMethods.ENM_PROTECTED | NativeMethods.ENM_REQUESTRESIZE));
     NativeMethods.SendMessageW(Handle, NativeMethods.EM_AUTOURLDETECT, _detectUrls ? 1 : 0, 0);
+    if (_autoWordSelection)
+      this.SetOption(NativeMethods.ECO_AUTOWORDSELECTION, true);
+    this.ApplyTargetDevice();
     if (_zoom != 1f)
       NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETZOOM, (int)MathF.Round(_zoom * 1000), 1000);
 

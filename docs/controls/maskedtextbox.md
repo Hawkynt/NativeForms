@@ -15,6 +15,12 @@ form.Controls.Add(phone);
 phone.Text = "1234567890";                    // maps into the slots: "(123) 456-7890"
 var complete = phone.MaskCompleted;           // true — every required slot is filled
 var raw = phone.GetTextWithoutPromptOrLiterals(); // "1234567890"
+
+var date = new MaskedTextBox("00/00/0000") { ValidatingType = typeof(DateTime) };
+date.TypeValidationCompleted += (_, e) => {
+    if (!e.IsValidInput)
+        e.Cancel = true;                      // keep the focus until the date parses
+};
 ```
 
 ## The mask language
@@ -29,8 +35,11 @@ The familiar Windows Forms subset:
 | `?` | Optional letter |
 | `A` | Required letter or digit |
 | `a` | Optional letter or digit |
+| `#` | Optional digit, `+`, `-` or space |
 | `&` | Any character, required |
 | `C` | Any character, optional |
+| `.` `,` `:` `/` `$` | The `Culture`'s decimal, thousands, time and date separators and currency symbol |
+| `>` `<` `\|` | Upper-case, lower-case, or leave the case of what follows |
 | `\` | Escapes the next character into a literal |
 | anything else | A literal, rendered as-is and never edited |
 
@@ -42,9 +51,25 @@ Unfilled slots render as `PromptChar`.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `AllowPromptAsInput` | `bool` | `true` | Whether typing the prompt character is accepted (it leaves the slot empty). |
+| `AsciiOnly` | `bool` | `false` | Whether only ASCII letters and digits fill the letter and alphanumeric slots. |
+| `BeepOnError` | `bool` | `false` | Whether a rejected character rings the platform's error sound. |
+| `Culture` | `CultureInfo` | current culture | Supplies the separators and currency symbol of the placeholders; changing it lays the content out again. |
+| `CutCopyMaskFormat` | `MaskFormat` | `IncludeLiterals` | What Ctrl+C / Ctrl+X put on the clipboard. |
+| `HidePromptOnLeave` | `bool` | `false` | Whether the prompts disappear while the box does not have focus. |
+| `InsertKeyMode` | `InsertKeyMode` | `Default` | `Insert`, `Overwrite`, or `Default`: insert, with the Insert key toggling overwrite. |
+| `IsOverwriteMode` | `bool` (get) | `false` | Whether typing replaces characters rather than shifting them right. |
 | `Mask` | `string` | `""` | The input mask. Setting it re-maps the current content into the new mask; content that no longer fits is discarded (all-prompts rendering). An empty mask turns the box back into a plain `TextBox`. |
 | `MaskCompleted` | `bool` (get) | `true` | Whether every required slot is filled. Always `true` without a mask. |
+| `MaskFull` | `bool` (get) | `true` | Whether every slot, required or optional, is filled. |
 | `PromptChar` | `char` | `'_'` | The character rendered in unfilled slots. Changing it re-renders the content; slots holding the old prompt adopt the new one. |
+| `RejectInputOnFirstFailure` | `bool` | `false` | Whether a paste is refused as a whole when one character does not fit; otherwise the characters that fit are kept. |
+| `ResetOnPrompt` | `bool` | `true` | Whether typing the prompt character clears a filled slot. |
+| `ResetOnSpace` | `bool` | `true` | Whether typing a space clears a filled slot. |
+| `SkipLiterals` | `bool` | `true` | Whether typing a literal's character just moves past it. |
+| `Text` | `string` | `""` | The content in `TextMaskFormat`; assigning maps the value into the slots. |
+| `TextMaskFormat` | `MaskFormat` | `IncludeLiterals` | Whether `Text` includes the prompts, the literals, both or neither. |
+| `ValidatingType` | `Type?` | `null` | The type the content is parsed as when the box loses focus. The common types (`DateTime`, `DateOnly`, `TimeOnly`, `TimeSpan`, `DateTimeOffset`, `Guid`, `decimal`, the integers and floating-point types, `char`, `string`) are known by name; any other `IParsable<T>` is set with `SetValidatingType<T>()`, and an unknown one throws. |
 
 ### Events
 
@@ -52,25 +77,29 @@ Unfilled slots render as `PromptChar`.
 |---|---|
 | `MaskedTextChanged` | Raised after a candidate value was successfully applied through the mask and changed the text. Fires alongside the inherited `TextChanged` while a mask is active. |
 | `MaskInputRejected` | Raised when a candidate value fails to map into the mask and is reverted; `MaskInputRejectedEventArgs` carries the failing `Position` and a `MaskedTextResultHint` in `RejectionHint`. |
+| `MaskChanged` | `Mask` changed. |
+| `IsOverwriteModeChanged` | `IsOverwriteMode` flipped (the Insert key, or `InsertKeyMode`). |
+| `TypeValidationCompleted` | The content was parsed as `ValidatingType` on leaving the box; `TypeValidationEventArgs` carries `IsValidInput`, `ReturnValue` and `Message`, and `Cancel = true` keeps the focus in the box. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
 | `GetTextWithoutPromptOrLiterals()` | Returns only the characters the user actually entered — mask literals and prompt characters stripped. Without a mask this is simply `Text`. |
+| `SetValidatingType<T>()` | Validates as any `IParsable<T>` type, parsed without reflection. |
+| `ValidateText()` | Parses the content as `ValidatingType` now and returns the value, or `null`. |
 
 Inherits the members of [`TextBox`](textbox.md) (selection API, `ReadOnly`, `CharacterCasing`, …) and the common members of [`Control`](control.md). `CharacterCasing` is applied before the mask, so `Mask = "LL"` with `Upper` casing accepts `"ab"` and renders `"AB"`.
 
 ## Notes
 
-- **Validation is transactional, whole-text — an honest trade-off.** Peers report text changes as whole values (there are no per-keystroke events on `ITextBoxPeer`), so every candidate — programmatic write or user edit — is mapped into the mask's slots as a unit. A candidate that maps cleanly becomes the new content; one that does not is rejected by reverting the widget to the last valid rendering, the same corrective-push mechanism `TextBox.CharacterCasing` uses. A rejected edit raises no `TextChanged` at all.
-- The consequence: the engine cannot steer the caret slot-by-slot the way Windows Forms does. Free-form edits in the middle of the text re-flow the remaining input through the mask, and a prompt character in the input always reads as an empty slot.
-- Mapping rules: literal positions render themselves and consume a matching input character when one is next (so pasting `"(123) 456-7890"` into the phone mask works as well as pasting `"1234567890"`); input remaining after the last mask position rejects the whole candidate.
-- `MaskedTextBoxTests` pin the behavior headlessly: rendering, partial input, rejection with revert, prompt/mask changes, and the raw-text extraction.
-- Not yet implemented (see [docs/PRD.md](../PRD.md) §7.3): per-keystroke caret steering through the slots — it needs key events on `ITextBoxPeer`.
+- **A user edit is replayed slot by slot.** The peer reports the text after the edit; the engine works out which characters were removed and which typed (from the caret before the edit) and applies them as WinForms does: in insert mode a typed character shifts the later ones right and a delete shifts them left; in overwrite mode it replaces the slot. An edit that does not fit is reverted to the last valid rendering, the same corrective push `TextBox.CharacterCasing` uses, and raises no `TextChanged`.
+- **A programmatic `Text` is mapped as a whole**: literal positions consume a matching character when one is next (so `"(123) 456-7890"` and `"1234567890"` both fill the phone mask), and a value that does not fit is rejected whatever `RejectInputOnFirstFailure` says.
+- A prompt character stored in a slot reads back as an empty slot.
+- `TypeValidationCompleted` runs when the box loses focus; the toolkit has no `Validating` event yet, so `Cancel` puts the focus back instead of keeping it.
+- `MaskedTextBoxTests` and `MaskedTextBoxOptionsTests` pin the behavior headlessly.
 
 ## Differences from System.Windows.Forms.MaskedTextBox
 
-- **The mask language is exactly the table above** — `0 9 L ? A a & C \` and nothing else. WinForms' remaining codes are *not* special here: `#` (digit/sign/space), the shift codes `< > |`, and the culture placeholders `. , : / $` all fall through as plain literals, rendered verbatim with no culture-aware substitution.
-- **Validation is transactional, whole-text** (see Notes) — no per-keystroke slot steering, no caret placement per slot.
-- `MaskInputRejected` exists as in WinForms; there is no `MaskFull` (use `MaskCompleted`), no `MaskedTextProvider`, no `TextMaskFormat`/`CutCopyMaskFormat` (use `GetTextWithoutPromptOrLiterals()`), and no `BeepOnError`.
+- **`ValidatingType` knows a fixed set of types by name**; any other type goes through `SetValidatingType<T>()`, since parsing an arbitrary `Type` would need reflection.
+- There is no `MaskedTextProvider` and no `FormatProvider`; `Culture` supplies the formatting.

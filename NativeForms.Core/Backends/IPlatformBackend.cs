@@ -185,6 +185,10 @@ public interface IPlatformBackend {
   /// </summary>
   void SetLiteRendering(bool lite) { }
 
+  /// <summary>Plays the platform's alert sound — the one a text field makes when it refuses a key. Nothing
+  /// where the platform has none.</summary>
+  void Beep() { }
+
   /// <summary>Creates a stopped UI-thread timer peer.</summary>
   ITimerPeer CreateTimer();
 

@@ -281,10 +281,11 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   }
 
   /// <summary>Routes a <c>WM_NOTIFY</c> notification from a hosted native child to its peer.</summary>
-  private void OnNotifyMessage(nint lParam) {
+  private nint OnNotifyMessage(nint lParam) {
     var header = (NativeMethods.NMHDR*)lParam;
-    if (this._children is not null && this._children.TryGetValue((int)header->idFrom, out var child))
-      child.OnNotify((int)header->code, lParam);
+    return this._children is not null && this._children.TryGetValue((int)header->idFrom, out var child)
+        ? child.OnNotifyWithResult((int)header->code, lParam)
+        : 0;
   }
 
   /// <summary>The hosted child peer owning the given HWND, or <see langword="null"/>.</summary>
@@ -640,9 +641,7 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
           return 0;
 
         case NativeMethods.WM_NOTIFY:
-          if (lParam != 0)
-            peer.OnNotifyMessage(lParam);
-          return 0;
+          return lParam != 0 ? peer.OnNotifyMessage(lParam) : 0;
 
         case NativeMethods.WM_HSCROLL:
         case NativeMethods.WM_VSCROLL:

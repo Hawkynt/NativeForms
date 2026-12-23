@@ -879,6 +879,13 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   private bool _enabled = true;
   private string _placeholder = string.Empty;
   private ContentAlignment _textAlign = ContentAlignment.MiddleLeft;
+  private bool _wordWrap = true;
+  private ScrollBars _scrollBars = ScrollBars.Vertical;
+  private bool _scrollBarsForced;
+
+  /// <summary>The width lines wrap at, in points, or 0 to wrap at the view's own width — the rich
+  /// box's right margin.</summary>
+  private int _wrapWidth;
 
   public CocoaTextBoxPeer()
       : base(Create(secure: false)) {
@@ -1090,8 +1097,58 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
     this.SetPlaceholder(_placeholder);
     if (_textAlign != ContentAlignment.MiddleLeft)
       this.SetTextAlign(_textAlign);
+    this.ApplyLayout();
     this.OnEditorChanged();
   }
+
+  /// <inheritdoc/>
+  public void SetWordWrap(bool wordWrap) {
+    _wordWrap = wordWrap;
+    this.ApplyLayout();
+  }
+
+  /// <inheritdoc/>
+  public void SetScrollBars(ScrollBars scrollBars, bool forced) {
+    _scrollBars = scrollBars;
+    _scrollBarsForced = forced;
+    this.ApplyLayout();
+  }
+
+  /// <summary>Sets the width the lines wrap at; 0 wraps at the view's width.</summary>
+  private protected void SetWrapWidth(int width) {
+    _wrapWidth = width;
+    this.ApplyLayout();
+  }
+
+  /// <summary>
+  /// Lays out a multiline editor for the wrap and bar settings. A wrapping view's container tracks
+  /// the view's width (or holds the right margin); a view that does not wrap grows sideways without
+  /// bound. A horizontal bar only means anything while lines do not wrap, and bars that are not
+  /// forced hide themselves until the text needs them.
+  /// </summary>
+  private void ApplyLayout() {
+    if (_textView == 0 || this.Handle == 0)
+      return;
+
+    const double unbounded = 1e7;
+    var wraps = _wordWrap;
+    var tracks = wraps && _wrapWidth <= 0;
+    CocoaRuntime.SendVoid(_textView, CocoaRuntime.sel_registerName("setHorizontallyResizable:"), !wraps);
+    if (CocoaRuntime.SendPointer(_textView, CocoaRuntime.sel_registerName("textContainer")) is var container && container != 0) {
+      CocoaRuntime.SendVoid(container, CocoaRuntime.sel_registerName("setWidthTracksTextView:"), tracks);
+      var width = !wraps ? unbounded : tracks ? Math.Max(1, this.BoundsValue.Width) : _wrapWidth;
+      CocoaRuntime.SendVoid(container, CocoaRuntime.sel_registerName("setContainerSize:"), new CocoaRuntime.CGSize(width, unbounded));
+    }
+
+    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setHasVerticalScroller:"), (_scrollBars & ScrollBars.Vertical) != 0);
+    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setHasHorizontalScroller:"), !wraps && (_scrollBars & ScrollBars.Horizontal) != 0);
+    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAutohidesScrollers:"), !_scrollBarsForced);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>AppKit draws an unfocused selection in its inactive colour and has no switch to hide it,
+  /// so the setting is kept but changes nothing here.</remarks>
+  public void SetHideSelection(bool hideSelection) { }
 
   /// <summary>
   /// Called after a swap has settled, so whatever was hung off the editing view is re-attached —

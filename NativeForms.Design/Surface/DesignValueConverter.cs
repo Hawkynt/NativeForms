@@ -88,6 +88,11 @@ public static class DesignValueConverter {
       case ObjectCreationExpressionSyntax { ArgumentList: { } list } creation:
         return Construct(DesignValue.LastIdentifier(creation.Type), list.Arguments);
 
+      case ArrayCreationExpressionSyntax { Initializer: { } strings } when expected == typeof(string[]):
+        return strings.Expressions.Select(static e => e is LiteralExpressionSyntax { Token.Value: string text } ? text : null).ToArray() is var lines && !lines.Contains(null)
+            ? lines
+            : null;
+
       default:
         return null;
     }

@@ -35,6 +35,121 @@ public class RichTextBox : TextBox {
   /// <summary>Raised when the user clicks an auto-detected link (see <see cref="DetectUrls"/>).</summary>
   public event EventHandler<LinkClickedEventArgs>? LinkClicked;
 
+  /// <summary>Raised when the selection or the caret moved, by the user or by the program.</summary>
+  public event EventHandler? SelectionChanged;
+
+  /// <summary>Raised when the user scrolled the view sideways.</summary>
+  public event EventHandler? HScroll;
+
+  /// <summary>Raised when the user scrolled the view up or down.</summary>
+  public event EventHandler? VScroll;
+
+  /// <summary>Raised when the user tried to change text marked with <see cref="SelectionProtected"/>; the edit did not happen.</summary>
+  public event EventHandler? Protected;
+
+  /// <summary>Raised when the size the document needs changed: the text grew or shrank a line, or it re-wrapped.</summary>
+  public event EventHandler<ContentsResizedEventArgs>? ContentsResized;
+
+  /// <summary>Which scroll bars the editor shows; <see cref="RichTextBoxScrollBars.Both"/> (the default) shows each
+  /// one while the document overflows that way, the <c>Forced</c> values keep it on screen.</summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="RichTextBoxScrollBars"/>.</exception>
+  public new RichTextBoxScrollBars ScrollBars {
+    get => _scrollBars;
+    set {
+      if (value is not (RichTextBoxScrollBars.None or RichTextBoxScrollBars.Horizontal or RichTextBoxScrollBars.Vertical or RichTextBoxScrollBars.Both
+          or RichTextBoxScrollBars.ForcedHorizontal or RichTextBoxScrollBars.ForcedVertical or RichTextBoxScrollBars.ForcedBoth))
+        throw new ArgumentOutOfRangeException(nameof(value), value, null);
+
+      if (_scrollBars == value)
+        return;
+
+      _scrollBars = value;
+      if (_peer is { } peer)
+        this.PushScrollBars(peer);
+    }
+  }
+
+  private RichTextBoxScrollBars _scrollBars = RichTextBoxScrollBars.Both;
+
+  /// <inheritdoc/>
+  private protected override void PushScrollBars(ITextBoxPeer peer)
+      => peer.SetScrollBars((ScrollBars)((int)_scrollBars & 3), forced: ((int)_scrollBars & 16) != 0);
+
+  /// <summary>Whether dragging a selection extends it by whole words, as WordPad does. Off by default. A Win32
+  /// rich edit setting: the other platforms select by character while dragging and by word on a double-click.</summary>
+  public bool AutoWordSelection {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      _peer?.SetAutoWordSelection(value);
+    }
+  }
+
+  /// <summary>The gap, in pixels, between a bullet (see <see cref="SelectionBullet"/>) and the text of its
+  /// paragraph; 0 (the default) is the platform's own.</summary>
+  public int BulletIndent {
+    get => field;
+    set {
+      value = Math.Max(0, value);
+      if (field == value)
+        return;
+
+      field = value;
+      _peer?.SetBulletIndent(value);
+    }
+  }
+
+  /// <summary>Whether the selected text can be dragged to another place in the editor, or out of it, and text
+  /// dropped into it. Off by default, as in WinForms; <see cref="Control.AllowDrop"/> still raises the drag events.</summary>
+  public bool EnableAutoDragDrop {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      _peer?.SetEnableAutoDragDrop(value);
+    }
+  }
+
+  /// <summary>Where lines wrap, in pixels from the left edge; 0 (the default) wraps at the right edge of the box.</summary>
+  public int RightMargin {
+    get => field;
+    set {
+      value = Math.Max(0, value);
+      if (field == value)
+        return;
+
+      field = value;
+      _peer?.SetRightMargin(value);
+    }
+  }
+
+  /// <summary>Whether a strip along the left edge selects a whole line when clicked. Off by default.</summary>
+  public bool ShowSelectionMargin {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      _peer?.SetShowSelectionMargin(value);
+    }
+  }
+
+  /// <summary>Whether the current selection is protected: the user cannot change it, and trying to raises
+  /// <see cref="Protected"/>. Writing marks the selection; programmatic changes to <see cref="TextBox.Text"/> are not refused.</summary>
+  public bool SelectionProtected {
+    get => field;
+    set {
+      field = value;
+      _peer?.SetSelectionProtected(value);
+    }
+  }
+
   /// <summary>
   /// The content of the box. Assigning plain text discards any RTF buffered for realization —
   /// last writer wins.
@@ -175,7 +290,21 @@ public class RichTextBox : TextBox {
 
     _peer = rich;
     rich.LinkClicked += this.OnPeerLinkClicked;
+    rich.SelectionChanged += this.OnPeerSelectionChanged;
+    rich.HScroll += this.OnPeerHScroll;
+    rich.VScroll += this.OnPeerVScroll;
+    rich.Protected += this.OnPeerProtected;
+    rich.ContentsResized += this.OnPeerContentsResized;
     rich.SetDetectUrls(this.DetectUrls);
+    rich.SetEnableAutoDragDrop(this.EnableAutoDragDrop);
+    if (this.AutoWordSelection)
+      rich.SetAutoWordSelection(true);
+    if (this.BulletIndent != 0)
+      rich.SetBulletIndent(this.BulletIndent);
+    if (this.RightMargin != 0)
+      rich.SetRightMargin(this.RightMargin);
+    if (this.ShowSelectionMargin)
+      rich.SetShowSelectionMargin(true);
     if (this.ZoomFactor != 1f)
       rich.SetZoom(this.ZoomFactor);
 
@@ -190,6 +319,11 @@ public class RichTextBox : TextBox {
       // re-realized box to whatever plain text the core last saw.
       _rtf = _peer.GetRtf();
       _peer.LinkClicked -= this.OnPeerLinkClicked;
+      _peer.SelectionChanged -= this.OnPeerSelectionChanged;
+      _peer.HScroll -= this.OnPeerHScroll;
+      _peer.VScroll -= this.OnPeerVScroll;
+      _peer.Protected -= this.OnPeerProtected;
+      _peer.ContentsResized -= this.OnPeerContentsResized;
       _peer = null;
     }
 
@@ -198,6 +332,31 @@ public class RichTextBox : TextBox {
 
   /// <summary>Raises <see cref="LinkClicked"/>.</summary>
   protected virtual void OnLinkClicked(LinkClickedEventArgs e) => LinkClicked?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
+  protected virtual void OnSelectionChanged(EventArgs e) => SelectionChanged?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="HScroll"/>.</summary>
+  protected virtual void OnHScroll(EventArgs e) => HScroll?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="VScroll"/>.</summary>
+  protected virtual void OnVScroll(EventArgs e) => VScroll?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="Protected"/>.</summary>
+  protected virtual void OnProtected(EventArgs e) => Protected?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="ContentsResized"/>.</summary>
+  protected virtual void OnContentsResized(ContentsResizedEventArgs e) => ContentsResized?.Invoke(this, e);
+
+  private void OnPeerSelectionChanged(object? sender, EventArgs e) => this.OnSelectionChanged(e);
+
+  private void OnPeerHScroll(object? sender, EventArgs e) => this.OnHScroll(e);
+
+  private void OnPeerVScroll(object? sender, EventArgs e) => this.OnVScroll(e);
+
+  private void OnPeerProtected(object? sender, EventArgs e) => this.OnProtected(e);
+
+  private void OnPeerContentsResized(object? sender, Rectangle bounds) => this.OnContentsResized(new(bounds));
 
   /// <summary>Translates the peer's link notification into the WinForms-shaped event.</summary>
   private void OnPeerLinkClicked(object? sender, string linkText) => this.OnLinkClicked(new(linkText));

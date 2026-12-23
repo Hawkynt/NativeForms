@@ -133,7 +133,7 @@ internal abstract class Win32ChildPeer : Win32ControlPeer {
   /// right-click, or the control's centre when the Menu/Shift+F10 key raised it (<paramref name="lParam"/>
   /// is -1). Returns whether the core opened a menu, so the caller can suppress the default one.
   /// </summary>
-  private bool OnContextMenu(nint lParam) {
+  private protected bool OnContextMenu(nint lParam) {
     if (!this.HasContextMenuListener)
       return false;
 
@@ -219,4 +219,13 @@ internal abstract class Win32ChildPeer : Win32ControlPeer {
   /// implementation does nothing; controls with structured notifications (rich edits) override it.
   /// </summary>
   internal virtual void OnNotify(int code, nint lParam) { }
+
+  /// <summary>
+  /// A <c>WM_NOTIFY</c> whose answer matters — a rich edit's <c>EN_PROTECTED</c> is refused by a nonzero one.
+  /// The default passes it to <see cref="OnNotify"/> and answers 0.
+  /// </summary>
+  internal virtual nint OnNotifyWithResult(int code, nint lParam) {
+    this.OnNotify(code, lParam);
+    return 0;
+  }
 }
