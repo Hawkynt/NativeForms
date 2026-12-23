@@ -539,7 +539,8 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `Panel` (owner) — background, `BorderStyle` (None/FixedSingle/Fixed3D), real nested
       children, `AutoScroll` (see the dedicated box below)
 - [~] `GroupBox` (native frame, or owner-drawn — §12) — themed frame + caption, caption image (icon before the text in the
-      frame gap), real nested children done; child inset/layout convenience pending
+      frame gap), real nested children, `FlatStyle` (`Standard`/`System` promote, `Flat`/`Popup` paint; mapped from
+      WinForms, #454) done; child inset/layout convenience pending
 - [~] `TabControl` / `TabPage` (owner, themed header strip; pages host real nested children)
   - [x] Tab headers with **icon + text** (`ImageList` + per-page `ImageIndex`), accent underline
         on the active tab, hover feedback

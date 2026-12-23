@@ -1648,6 +1648,39 @@ internal sealed class WinFormsConversionTests {
     Assert.That(table.GrowStyle, Is.EqualTo(TableLayoutPanelGrowStyle.AddColumns));
   }
 
+  [Test]
+  public void Given_a_flat_group_box_Then_the_import_keeps_its_flat_style_and_the_designer_reopens_it() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Options.Designer.cs"] = """
+        namespace Store;
+        partial class Options {
+          private void InitializeComponent() {
+            this.group = new System.Windows.Forms.GroupBox();
+            this.SuspendLayout();
+            this.group.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.group.Text = "Proxy";
+            this.Controls.Add(this.group);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.GroupBox group;
+        }
+        """,
+      ["Options.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Options : Form {
+          public Options() { InitializeComponent(); }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Options.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.That(converted, Does.Contain("this.group.FlatStyle = global::Hawkynt.NativeForms.FlatStyle.Flat;").And.Not.Contain("WINFORMS_ORIGINAL"), converted);
+    var group = (GroupBox)DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog).Find("group")!;
+    Assert.That(group.FlatStyle, Is.EqualTo(FlatStyle.Flat));
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

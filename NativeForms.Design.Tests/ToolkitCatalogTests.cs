@@ -225,6 +225,7 @@ internal sealed class ToolkitCatalogTests {
   [TestCase("Splitter", "MinExtra")]
   [TestCase("Splitter", "Dock")]
   [TestCase("TableLayoutPanel", "GrowStyle")]
+  [TestCase("GroupBox", "FlatStyle")]
   public void Given_AContainer_When_Listed_Then_ThePropertyIsBrowsable(string type, string property)
     => Assert.That(Catalog.Find(type)?.FindProperty(property), Is.Not.Null);
 

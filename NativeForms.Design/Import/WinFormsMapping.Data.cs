@@ -247,6 +247,7 @@ public sealed partial class WinFormsMapping {
     },
     Map("GroupBox", "Control", "GroupBox") with {
       Properties = [
+        Enum("FlatStyle"),
         Drop("UseCompatibleTextRendering", TextRendering),
       ],
     },
