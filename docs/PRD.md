@@ -1240,6 +1240,12 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `InfoBar` / banner + in-app `Toast` (owner) — an inline dismissible message strip (info/success/
       warning/error severity with an icon, title, message and optional action button) and a transient
       corner toast over the form. `NotifyIcon` is only the OS tray; there is no in-window messaging surface
+  - [x] Multiple actions and tooltips (#429): `InfoBar.Actions`, an ordered collection of
+        `InfoBarAction(text) { ToolTipText, Click }` laid out right to left before the close button in
+        DPI-scaled logical units; `InfoBar.ToolTipText` for the message area through the shared hover
+        tip; the legacy `ActionText`/`ActionClicked` as an implicit first action. The message ellipsizes
+        while the actions keep their full width; Tab/Shift+Tab move between actions, Enter/Space activate
+        the focused one; a null action throws; the repaint allocates nothing. Pinned by `InfoBarActionsTests`
 - [x] `SegmentedControl` (owner) — a horizontal group of mutually-exclusive toggle segments (the
       button-styled radio group / iOS-style picker), `SelectedIndex` + `SelectedIndexChanged`. Composable
       from `RadioButton` today but wanted as one control for toolbars and settings
