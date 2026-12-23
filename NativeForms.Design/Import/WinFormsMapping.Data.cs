@@ -116,7 +116,13 @@ public sealed partial class WinFormsMapping {
     },
     Map("UpDownBase", "ContainerControl", "UpDownBase") with {
       IsBase = true,
-      Properties = [..NoScrolling("an up-down control").Where(static m => m.Source != "Scroll")],
+      Properties = [
+        ..NoScrolling("an up-down control").Where(static m => m.Source != "Scroll"),
+        ..Same("InterceptArrowKeys", "ReadOnly"),
+        Enum("BorderStyle"),
+        Enum("TextAlign"),
+        Enum("UpDownAlign"),
+      ],
       Events = [..NoScrolling("an up-down control").Where(static m => m.Source == "Scroll")],
     },
     Map("ScrollBar", "Control", "ScrollBar") with {
@@ -487,12 +493,13 @@ public sealed partial class WinFormsMapping {
     },
     Map("NumericUpDown", "UpDownBase", "NumericUpDown") with {
       Properties = [
-        ..Same("DecimalPlaces", "Increment", "Maximum", "Minimum", "ThousandsSeparator", "Value"),
+        ..Same("DecimalPlaces", "Hexadecimal", "Increment", "Maximum", "Minimum", "ThousandsSeparator", "Value"),
       ],
       Events = [
         ..Same("ValueChanged"),
       ],
       Methods = [
+        ..Same("Accelerations.Add", "Accelerations.AddRange"),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
       ],

@@ -3227,6 +3227,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `TabPage`, `SplitterPanel` and `Form`, and dropped with the reason on the controls WinForms does not let
       scroll (`SplitContainer`, `UpDownBase`, `PropertyGrid`, `ToolStrip`); a converted settings form with scroll
       members, a `Scroll` handler and a `ScrollToControl` override compiles and reopens (`WinFormsConversionTests`).
+- [x] Spinners map (#447): `UpDownBase.BorderStyle`, `InterceptArrowKeys`, `ReadOnly`, `TextAlign` (through the
+      `HorizontalAlignment` enum map) and `UpDownAlign` (through `LeftRightAlignment`), `NumericUpDown.Hexadecimal` and
+      `Accelerations.Add`/`AddRange` are native, so `NumericUpDown` is fully mapped; `AutoSize`/`AutoSizeChanged` come
+      with the sizing work (#438). The converted form compiles and runs with every value and the code-behind
+      acceleration table (`WinFormsUpDownImportTests`); the designer lists, edits and round-trips the members
+      (`DesignUpDownMembersTests`).
 - [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
       `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle`, `Icon`, `RightToLeft` and `Tag` carried over
       (#463), `ContainerControl`, `Site` and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind
