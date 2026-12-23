@@ -418,6 +418,9 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `AttachedProperty<T>` (#512): values a package attaches to any control from outside (the state behind
       C# extension properties), kept as key/value slots in the same lazy `AppearanceState`; no `Control`
       field, and reading one a control never got allocates nothing (`AllocationBudgetTests`, 10 000 controls).
+- [x] `Control.MaximumSize` (#428): 0 = unbounded per axis, negative throws, caps auto-size results;
+      stored in the lazy `AppearanceState` so it adds no per-instance bytes; on a `Form` it is the
+      resize limit
 - [~] Layout engine: anchoring (per-edge deltas against the container's display rectangle),
       docking (Controls-order edge claiming + Fill remainder, hidden docks release their space
       until shown again, #356), `Suspend`/`ResumeLayout`,

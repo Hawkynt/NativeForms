@@ -115,6 +115,9 @@ public abstract class Control {
     /// <summary>The control's accessible element, made on the first request.</summary>
     public AccessibleObject? Accessibility;
 
+    /// <summary>The cap on auto-size results; a zero component leaves that axis unbounded.</summary>
+    public Size MaximumSize;
+
     /// <summary>The <see cref="AttachedProperty{T}"/> values set on the control, or <see langword="null"/> for none.</summary>
     public AttachedValue[]? Attached;
   }
@@ -679,6 +682,41 @@ public abstract class Control {
       this.OnAppearanceChanged();
       this.PerformLayout(); // the DisplayRectangle changed, so docked/anchored children move
     }
+  }
+
+  /// <summary>
+  /// The largest size the control sizes itself to, as in Windows Forms; <see cref="Size.Empty"/> (or a
+  /// zero component) leaves that axis unbounded. It caps auto-size results: an auto-sized
+  /// <see cref="Label"/> word-wraps at <c>MaximumSize.Width</c> and stops growing at
+  /// <c>MaximumSize.Height</c>. On a <see cref="Form"/> it is also the largest size the user can
+  /// resize the window to, and assigning it clamps the current size. Kept in the rarely-set slots,
+  /// so a control that never sets it pays nothing for it.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">A component is negative.</exception>
+  public Size MaximumSize {
+    get => _appearance?.MaximumSize ?? Size.Empty;
+    set {
+      if (value.Width < 0 || value.Height < 0)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "MaximumSize cannot be negative.");
+
+      if ((_appearance?.MaximumSize ?? Size.Empty) == value)
+        return;
+
+      (_appearance ??= new()).MaximumSize = value;
+      this.OnMaximumSizeChanged();
+    }
+  }
+
+  /// <summary>Hook for controls that size themselves: <see cref="MaximumSize"/> changed.</summary>
+  private protected virtual void OnMaximumSizeChanged() { }
+
+  /// <summary>Caps <paramref name="size"/> to <see cref="MaximumSize"/> on each bounded axis.</summary>
+  private protected Size ClampToMaximumSize(Size size) {
+    if (_appearance is not { MaximumSize: var maximum } || maximum.IsEmpty)
+      return size;
+
+    return new(maximum.Width > 0 ? Math.Min(size.Width, maximum.Width) : size.Width,
+        maximum.Height > 0 ? Math.Min(size.Height, maximum.Height) : size.Height);
   }
 
   /// <summary>
@@ -1349,6 +1387,8 @@ public abstract class Control {
     this.Bounds = ScaleRectangle(this.Bounds, factor);
     this.Margin = ScalePadding(this.Margin, factor);
     this.Padding = ScalePadding(this.Padding, factor);
+    if (this.MaximumSize is { IsEmpty: false } maximum)
+      this.MaximumSize = new(ScaleLength(maximum.Width, factor.Width), ScaleLength(maximum.Height, factor.Height));
   }
 
   /// <summary>Scales a length, rounding half away from zero.</summary>
