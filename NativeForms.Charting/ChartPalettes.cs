@@ -4,18 +4,29 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms.Charting;
 
 /// <summary>
-/// The colour tables of <see cref="ChartColorPalette"/>. Pastel to Material come from
-/// FrameworkExtensions' AdvancedChart; BrightPastel to SeaGreen are Windows Forms charting's tables,
-/// copied exactly (THIRD-PARTY-NOTICE.DataVisualization.txt). The theme palette is derived from the
+/// The colour tables of <see cref="ChartColorPalette"/>. Soft to Material come from FrameworkExtensions'
+/// AdvancedChart (its Pastel and Bright, renamed so Windows Forms' palettes keep their names);
+/// BrightPastel to SeaGreen are Windows Forms charting's tables, copied exactly
+/// (THIRD-PARTY-NOTICE.DataVisualization.txt). The theme palette is derived from the
 /// accent colour.
 /// </summary>
 internal static class ChartPalettes {
-  private static readonly Color[] _pastel = [
+  private static readonly Color[] _soft = [
     Color.FromArgb(174, 198, 207), Color.FromArgb(255, 179, 186), Color.FromArgb(255, 223, 186),
     Color.FromArgb(255, 255, 186), Color.FromArgb(186, 255, 201), Color.FromArgb(186, 225, 255),
   ];
 
-  private static readonly Color[] _bright = [Color.Red, Color.Orange, Color.Yellow, Color.Green, Color.Blue, Color.Purple];
+  private static readonly Color[] _vivid = [Color.Red, Color.Orange, Color.Yellow, Color.Green, Color.Blue, Color.Purple];
+
+  private static readonly Color[] _bright = [
+    Color.Green, Color.Blue, Color.Purple, Color.Lime, Color.Fuchsia, Color.Teal, Color.Yellow, Color.Gray,
+    Color.Aqua, Color.Navy, Color.Maroon, Color.Red, Color.Olive, Color.Silver, Color.Tomato, Color.Moccasin,
+  ];
+
+  private static readonly Color[] _pastel = [
+    Color.SkyBlue, Color.LimeGreen, Color.MediumOrchid, Color.LightCoral, Color.SteelBlue, Color.YellowGreen, Color.Turquoise, Color.HotPink,
+    Color.Khaki, Color.Tan, Color.DarkSeaGreen, Color.CornflowerBlue, Color.Plum, Color.CadetBlue, Color.PeachPuff, Color.LightSalmon,
+  ];
 
   private static readonly Color[] _dark = [Color.DarkRed, Color.DarkOrange, Color.DarkGoldenrod, Color.DarkGreen, Color.DarkBlue, Color.DarkViolet];
 
@@ -111,8 +122,10 @@ internal static class ChartPalettes {
 
   /// <summary>The fixed table of a palette, or <see langword="null"/> for <see cref="ChartColorPalette.Theme"/> and <see cref="ChartColorPalette.Custom"/>.</summary>
   internal static Color[]? Table(ChartColorPalette palette) => palette switch {
-    ChartColorPalette.Pastel => _pastel,
+    ChartColorPalette.Soft => _soft,
+    ChartColorPalette.Vivid => _vivid,
     ChartColorPalette.Bright => _bright,
+    ChartColorPalette.Pastel => _pastel,
     ChartColorPalette.Dark => _dark,
     ChartColorPalette.Monochrome => _monochrome,
     ChartColorPalette.Category10 => _category10,

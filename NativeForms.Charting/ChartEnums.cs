@@ -272,11 +272,11 @@ public enum ChartColorPalette {
   /// <summary>Derived from the theme's accent colour, so a chart fits the platform's look (the default).</summary>
   Theme,
 
-  /// <summary>Six pastel tones.</summary>
-  Pastel,
+  /// <summary>Six soft pastel tones.</summary>
+  Soft,
 
   /// <summary>Six saturated rainbow colours.</summary>
-  Bright,
+  Vivid,
 
   /// <summary>Six dark tones.</summary>
   Dark,
@@ -295,6 +295,12 @@ public enum ChartColorPalette {
 
   /// <summary>Windows Forms charting's default palette.</summary>
   BrightPastel,
+
+  /// <summary>Sixteen strong colours (Windows Forms charting's Bright).</summary>
+  Bright,
+
+  /// <summary>Sixteen pastel colours (Windows Forms charting's Pastel).</summary>
+  Pastel,
 
   /// <summary>Sixteen greys, light to dark (Windows Forms charting's Grayscale).</summary>
   Grayscale,

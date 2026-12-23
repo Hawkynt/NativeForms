@@ -146,24 +146,26 @@ The colours series get when they have none of their own.
 | Value | Numeric | Summary |
 | --- | --- | --- |
 | `Theme` | `0` | Derived from the theme's accent colour, so a chart fits the platform's look (the default). |
-| `Pastel` | `1` | Six pastel tones. |
-| `Bright` | `2` | Six saturated rainbow colours. |
+| `Soft` | `1` | Six soft pastel tones. |
+| `Vivid` | `2` | Six saturated rainbow colours. |
 | `Dark` | `3` | Six dark tones. |
 | `Monochrome` | `4` | Four greys. |
 | `Category10` | `5` | The ten colours of d3's category10 scheme. |
 | `Tableau10` | `6` | The ten colours of Tableau 10. |
 | `Material` | `7` | Ten Material Design colours. |
 | `BrightPastel` | `8` | Windows Forms charting's default palette. |
-| `Grayscale` | `9` | Sixteen greys, light to dark (Windows Forms charting's Grayscale). |
-| `Excel` | `10` | Windows Forms charting's Excel palette. |
-| `Light` | `11` | Windows Forms charting's Light palette. |
-| `EarthTones` | `12` | Windows Forms charting's EarthTones palette. |
-| `SemiTransparent` | `13` | Windows Forms charting's SemiTransparent palette. |
-| `Berry` | `14` | Windows Forms charting's Berry palette. |
-| `Chocolate` | `15` | Windows Forms charting's Chocolate palette. |
-| `Fire` | `16` | Windows Forms charting's Fire palette. |
-| `SeaGreen` | `17` | Windows Forms charting's SeaGreen palette. |
-| `Custom` | `18` | `CustomColors`; the theme palette while those are empty. |
+| `Bright` | `9` | Sixteen strong colours (Windows Forms charting's Bright). |
+| `Pastel` | `10` | Sixteen pastel colours (Windows Forms charting's Pastel). |
+| `Grayscale` | `11` | Sixteen greys, light to dark (Windows Forms charting's Grayscale). |
+| `Excel` | `12` | Windows Forms charting's Excel palette. |
+| `Light` | `13` | Windows Forms charting's Light palette. |
+| `EarthTones` | `14` | Windows Forms charting's EarthTones palette. |
+| `SemiTransparent` | `15` | Windows Forms charting's SemiTransparent palette. |
+| `Berry` | `16` | Windows Forms charting's Berry palette. |
+| `Chocolate` | `17` | Windows Forms charting's Chocolate palette. |
+| `Fire` | `18` | Windows Forms charting's Fire palette. |
+| `SeaGreen` | `19` | Windows Forms charting's SeaGreen palette. |
+| `Custom` | `20` | `CustomColors`; the theme palette while those are empty. |
 
 #### `ChartDataLabelPosition`
 

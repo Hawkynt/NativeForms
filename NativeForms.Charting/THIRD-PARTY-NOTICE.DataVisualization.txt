@@ -1,5 +1,6 @@
 ChartPalettes.cs copies the colour tables of the Windows Forms chart palettes — BrightPastel,
-Grayscale, Excel, Light, EarthTones, SemiTransparent, Berry, Chocolate, Fire and SeaGreen — from
+Bright, Pastel, Grayscale, Excel, Light, EarthTones, SemiTransparent, Berry, Chocolate, Fire and
+SeaGreen — from
 System.Windows.Forms.DataVisualization, https://github.com/dotnet/winforms-datavisualization
 (src/System.Windows.Forms.DataVisualization/Utilities/ColorPalette.cs), under the following
 licence, so a chart imported from Windows Forms keeps its colours. The chart model's member names,
