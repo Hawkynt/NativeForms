@@ -109,9 +109,12 @@ internal sealed partial class MainForm {
       BorderStyle = BorderStyle.FixedSingle,
     };
 
-    var link = new LinkLabel { Bounds = new(340, 114, 300, 20), Text = "Open the project page 🔗" };
-    link.LinkClicked += (_, _) => {
-      link.LinkVisited = true;
+    // Two links in one caption, each marked visited on its own when it is followed.
+    var link = new LinkLabel { Bounds = new(340, 114, 300, 20), Text = "Open the project page or the issue list 🔗" };
+    link.Links.Add(0, 21, "project page");
+    link.Links.Add(25, 14, "issue list");
+    link.LinkClicked += (_, e) => {
+      e.Link!.Visited = true;
       this.SetStatus("LinkLabel clicked — now painted as visited.");
     };
 
@@ -150,6 +153,12 @@ internal sealed partial class MainForm {
     var mnemonicLabel = new Label { Bounds = new(340, 396, 190, 22), Text = "&Underlined mnemonic" };
     var literalLabel = new Label { Bounds = new(536, 396, 104, 22), Text = "&Literal", UseMnemonic = false };
     var imageLabel = new Label { Bounds = new(340, 424, 24, 24), Image = this.DiscImage(Color.MediumOrchid) };
+    var ellipsisLabel = new Label {
+      Bounds = new(340, 484, 300, 22),
+      Text = "AutoEllipsis cuts a caption far too long for its label — hover it for the rest",
+      AutoEllipsis = true,
+      BorderStyle = BorderStyle.FixedSingle,
+    };
     var captionedImageLabel = new Label {
       Bounds = new(340, 452, 300, 24),
       Text = "…and one with a &caption beside it",
@@ -169,7 +178,7 @@ internal sealed partial class MainForm {
         Caption("Label: mnemonic and image", 340, 372),
         mnemonicLabel, literalLabel, imageLabel,
         new Label { Bounds = new(372, 426, 268, 20), Text = "…a picture, and no caption at all" },
-        captionedImageLabel);
+        captionedImageLabel, ellipsisLabel);
 
     // --- Column 3: grouped radios, progress bars, picture box -------------------------------
 
