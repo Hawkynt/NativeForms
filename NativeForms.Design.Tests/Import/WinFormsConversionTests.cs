@@ -1234,6 +1234,66 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_code_behind_using_the_text_box_clipboard_and_undo_methods_Then_the_converted_form_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Editor.Designer.cs"] = """
+        namespace Store;
+        partial class Editor {
+          private void InitializeComponent() {
+            this.note = new System.Windows.Forms.TextBox();
+            this.phone = new System.Windows.Forms.MaskedTextBox();
+            this.body = new System.Windows.Forms.RichTextBox();
+            this.SuspendLayout();
+            this.note.Name = "note";
+            this.phone.Mask = "000-0000";
+            this.phone.Name = "phone";
+            this.body.Name = "body";
+            this.Controls.Add(this.note);
+            this.Controls.Add(this.phone);
+            this.Controls.Add(this.body);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TextBox note;
+          private System.Windows.Forms.MaskedTextBox phone;
+          private System.Windows.Forms.RichTextBox body;
+        }
+        """,
+      ["Editor.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Editor : Form {
+          public Editor() { InitializeComponent(); }
+          private void Edit() {
+            note.Copy();
+            note.Cut();
+            note.Paste();
+            note.Paste("signature");
+            if (note.CanUndo)
+              note.Undo();
+            note.ClearUndo();
+            note.ScrollToCaret();
+            note.DeselectAll();
+            phone.Copy();
+            phone.Paste("5551234");
+            body.Cut();
+            body.Paste();
+            if (body.CanUndo)
+              body.Undo();
+            body.ScrollToCaret();
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+
+    var codeBehind = result.Files["Editor.cs"];
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(codeBehind, Does.Not.Contain("WINFORMS_ORIGINAL"), "every call is a toolkit member, none is guarded out");
+      Assert.That(codeBehind, Does.Contain("note.Paste(\"signature\");").And.Contain("note.DeselectAll();").And.Contain("body.ScrollToCaret();"));
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
