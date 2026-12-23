@@ -2821,6 +2821,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       its state in `AttachedProperty<T>`); packed with the other packages, `IsAotCompatible` with warnings as
       errors, and a NativeAOT publish of a probe using it is warning-free; behaviour checked headless
       (`WinFormsCompatTests`).
+- [x] Translate and compat tiers in the mapping (#512): `WinFormsMemberMap.Tier` (native, translate, compat, drop,
+      unsupported); `WinFormsTranslation` rules for assignments, reads, event subscriptions through an adapter
+      lambda and calls, applied in `InitializeComponent` and code-behind (`NotifyIcon.MouseClick`/`MouseDoubleClick`
+      through `Click`/`DoubleClick`, `MonthCalendar.SelectionRange` and `SetDate` as `SetSelectionRange`,
+      `Form.ControlBox` as two assignments, `ToolStripButton.CheckState` both ways); compat members keep their
+      shape, and the converted project references `Hawkynt.NativeForms.WinForms` only when a file uses one
+      (`Control.UseWaitCursor`). Every rule and compat member is compiled by the mapping test; the converted form
+      reopens, and the original handler runs with WinForms' arguments (`WinFormsTierTests`); `winforms-import.md`
+      shows the tier per member and the members per tier.
 - [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
       `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle` and `Icon` carried over, `ContainerControl`
       and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind

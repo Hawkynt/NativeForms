@@ -11,11 +11,12 @@ namespace Hawkynt.NativeForms.Design;
 /// </summary>
 internal static class ImportDiagnostics {
   private static readonly MetadataReference Toolkit = MetadataReference.CreateFromFile(typeof(Control).Assembly.Location);
+  private static readonly MetadataReference Compat = MetadataReference.CreateFromFile(typeof(WinForms.ControlCompat).Assembly.Location);
 
   internal static void Check(Dictionary<string, string> files, MetadataReference[] platform, MigrationReport report, CancellationToken token) {
     var compilation = CSharpCompilation.Create("AfterImport",
       files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key, cancellationToken: token)),
-      [.. platform, Toolkit], new(OutputKind.DynamicallyLinkedLibrary));
+      [.. platform, Toolkit, Compat], new(OutputKind.DynamicallyLinkedLibrary));
     for (var pass = 0; pass < 4; ++pass) {
       token.ThrowIfCancellationRequested();
       var changed = false;

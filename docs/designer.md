@@ -1981,11 +1981,17 @@ Every step of the WinForms importer (epic #178) reads one table, `WinFormsMappin
 - **Types** map to a NativeForms type, or to none, with the fallback the importer applies (owner decision on
   #177): a placeholder panel that names the original type for a control, `#if WINFORMS_ORIGINAL` for other
   code, a shim only where its behaviour is clear.
-- **Properties, events and methods** are `Same`, `Rename`, `Convert` (an enum through its member map, a font,
-  an image, a cursor, a URI, or an event whose handler takes other arguments), `Drop` with the reason nothing
-  visible is lost, or `Unsupported` with a fallback. A member a type does not list is looked up on its base
-  type's entry (`FindProperty("Button", "FlatStyle")` finds `ButtonBase`'s); `InheritsMembers = false` stops
-  that where the NativeForms type is built differently (`ContextMenuStrip` is a component).
+- **Properties, events and methods** end in one tier (`WinFormsMemberMap.Tier`), in this order of preference:
+  - *native*: `Same`, `Rename`, or `Convert` (an enum through its member map, a font, an image, a cursor, a URI,
+    or an event whose handler takes other arguments);
+  - *translate*: `Translate` with a `WinFormsTranslation` rule that rewrites the member into toolkit code;
+  - *compat*: `Compat`, served under its WinForms name by the `Hawkynt.NativeForms.WinForms` package;
+  - *drop*: `Drop` with the reason nothing visible is lost.
+
+  `Unsupported` with a fallback is the temporary state the tiers replace. A member a type does not list is
+  looked up on its base type's entry (`FindProperty("Button", "FlatStyle")` finds `ButtonBase`'s);
+  `InheritsMembers = false` stops that where the NativeForms type is built differently (`ContextMenuStrip` is a
+  component).
 - **Enums** list every WinForms member with its NativeForms member, or none.
 - The table has a `Version`; it goes up whenever a mapping changes meaning.
 
@@ -1996,6 +2002,50 @@ designable control's mapped members must be in it) and assembly, WinForms member
 no entry. [winforms-import.md](winforms-import.md) is generated from the table: per type mapped, partial or
 unsupported, with its properties and events, and the types NativeForms lacks. A test fails when it is stale;
 `NATIVEFORMS_REGENERATE_DOCS=1` rewrites it.
+
+#### Translate and compat tiers
+
+NativeForms controls need not carry WinForms' names (#434, principle 7). A member the toolkit can do, but under
+another shape, gets a **translation rule** (#512); one that needs behaviour too WinForms-specific for the
+toolkit comes from the **compatibility package**.
+
+A `WinFormsTranslation` is C# with placeholders, and the same rule serves `InitializeComponent` and
+code-behind. `{target}` is the object the member belongs to, already rewritten:
+
+| Part | For | Placeholders | Example |
+| --- | --- | --- | --- |
+| `Set` | an assignment: statements | `{value}`; `{value.0}`, `{value.1}` … the arguments of `new T(a, b)` | `Form.ControlBox`: `{target}.MinimizeBox &= {value}; {target}.MaximizeBox &= {value};` |
+| `Get` | a read: one expression | | `ToolStripButton.CheckState`: `({target}.Checked ? CheckState.Checked : CheckState.Unchecked)` |
+| `Event`, `Args` | a subscription: the toolkit event, and the arguments the original handler gets | `{sender}`, `{e}` of the toolkit event | `NotifyIcon.MouseClick`: on `Click`, `new MouseEventArgs(MouseButtons.Left, 0, 0, 0, KeyModifiers.None, 1)` |
+| `Call` | a call: statements | `{0}`, `{1}` … the arguments | `MonthCalendar.SetDate`: `{target}.SetSelectionRange({0}, {0});` |
+
+The handler keeps its WinForms signature; the importer subscribes it through an adapter lambda,
+`tray.Click += (__sender, __e) => this.TrayClicked(__sender, new MouseEventArgs(...))`, and a lambda handler is
+given its delegate type first. A receiver or value a rule writes twice is evaluated once, into a local, unless it
+is a plain name or constant. A use the rule has no part for (a read of `ControlBox`), a value in another shape
+than the one `{value.0}` needs, and `-=` on an adapted event (the adapter cannot be removed again) are reported
+as needing attention, and the compiler check keeps the statement under `#if WINFORMS_ORIGINAL`.
+
+A **compat** member (`Control.UseWaitCursor`) keeps its shape: the importer adds `using Hawkynt.NativeForms.WinForms;`
+to the file, qualifies an implicit `this`, and adds a `PackageReference` to `Hawkynt.NativeForms.WinForms` to the
+converted project, but only when a converted file uses one. The package (`NativeForms.WinForms`) is C# 14
+extension members on the toolkit's own types, plus shim types where a whole type is needed; it is AOT- and
+trim-safe like the toolkit. Extension properties that need state keep it in `AttachedProperty<T>`, which stores
+values in the control's lazy appearance slot, so a control that never uses the member pays nothing.
+
+`WinFormsMappingTests` compiles every rule with typed placeholders, and every compat member through the package,
+against the toolkit, so a rule that names a member the toolkit lacks fails with the row's name.
+
+To map a member through a tier:
+
+1. **Translate.** Add the row to the type's entry in `WinFormsMapping.Data.cs`, for example
+   `Translate("SelectionRange", new() { Set = "{target}.SetSelectionRange({value.0}, {value.1});" }, "what differs")`,
+   naming toolkit types as `Toolkit + "Name"` (`global::Hawkynt.NativeForms.Name`). Add a conversion test that
+   compiles and, where it can, runs the converted code (`WinFormsTierTests`).
+2. **Compat.** Add the member to `NativeForms.WinForms` as an `extension(ToolkitType target) { … }` member with the
+   WinForms name and XML docs, keep any state in an `AttachedProperty<T>`, and test its WinForms behaviour headless
+   (`WinFormsCompatTests`). Then add `Compat("Name")` to the table.
+3. Regenerate `docs/winforms-import.md` and `WinFormsCoverage.baseline` with `NATIVEFORMS_REGENERATE_DOCS=1`.
 
 Coverage only goes up (#467). `NativeForms.Design.Tests/Import/WinFormsCoverage.baseline` holds the summary
 counts and, by name, every type that is not fully mapped and every member that is unsupported or not mapped

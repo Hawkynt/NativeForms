@@ -1,6 +1,10 @@
 namespace Hawkynt.NativeForms.Design;
 
-/// <summary>How a WinForms member carries over to NativeForms.</summary>
+/// <summary>
+/// How a WinForms member carries over to NativeForms. <see cref="Same"/>, <see cref="Rename"/> and
+/// <see cref="Convert"/> are the native tier, then come <see cref="Translate"/> and <see cref="Compat"/>, in
+/// this order of preference (#434, principle 7); <see cref="Drop"/> only where nothing is lost.
+/// </summary>
 public enum WinFormsMemberKind {
   /// <summary>Same name, same meaning, the value is written as it is.</summary>
   Same,
@@ -11,11 +15,66 @@ public enum WinFormsMemberKind {
   /// <summary>The value (or, for an event, the handler's arguments) needs a conversion (<see cref="WinFormsConversion"/>).</summary>
   Convert,
 
+  /// <summary>A rule rewrites it into other toolkit code (<see cref="WinFormsTranslation"/>): another member, several statements, an event subscription through an adapter.</summary>
+  Translate,
+
+  /// <summary>It keeps its WinForms shape and is served by the <c>Hawkynt.NativeForms.WinForms</c> package; <see cref="WinFormsMemberMap.Target"/> names the member there.</summary>
+  Compat,
+
   /// <summary>Left out: NativeForms has no such setting, and nothing visible is lost (the note says why).</summary>
   Drop,
 
   /// <summary>No equivalent, and behaviour would be lost: the importer applies <see cref="WinFormsFallback"/>.</summary>
   Unsupported,
+}
+
+/// <summary>The tier a member ends in (#434, principle 7), in order of preference.</summary>
+public enum WinFormsTier {
+  /// <summary>The toolkit has the capability: the same member, renamed or with a converted value.</summary>
+  Native,
+
+  /// <summary>A translation rule rewrites it into toolkit code.</summary>
+  Translate,
+
+  /// <summary>The compatibility package provides it on top of the toolkit.</summary>
+  Compat,
+
+  /// <summary>Left out, with the reason nothing visible or behavioural is lost.</summary>
+  Drop,
+
+  /// <summary>Not carried over yet; the fallback applies.</summary>
+  Unsupported,
+}
+
+/// <summary>
+/// How a <see cref="WinFormsMemberKind.Translate"/> member becomes toolkit code (#512). Each part is C# with
+/// placeholders the importer fills in: <c>{target}</c> is the object the member belongs to, already rewritten;
+/// the rest are listed per part. A use the rule has no part for (a read where only <see cref="Set"/> is given)
+/// is reported and left for the compiler check, which keeps it under <c>#if WINFORMS_ORIGINAL</c>. The same
+/// rule serves <c>InitializeComponent</c> and code-behind; a placeholder used twice whose value is not a plain
+/// name or constant is evaluated once, into a local, outside <c>InitializeComponent</c>.
+/// </summary>
+public sealed record WinFormsTranslation {
+  /// <summary>
+  /// A property assignment: one or more statements, each ending in <c>;</c>. <c>{value}</c> is the assigned
+  /// value; <c>{value.0}</c>, <c>{value.1}</c> … are the arguments of a value written <c>new T(a, b)</c>.
+  /// </summary>
+  public string? Set { get; init; }
+
+  /// <summary>A property read: one expression.</summary>
+  public string? Get { get; init; }
+
+  /// <summary>An event: the toolkit event the original handler is subscribed to through an adapter.</summary>
+  public string? Event { get; init; }
+
+  /// <summary>
+  /// An event: the arguments the original handler receives, built from the toolkit event's <c>{sender}</c>
+  /// and <c>{e}</c>; <see langword="null"/> passes <c>{e}</c> on unchanged.
+  /// </summary>
+  public string? Args { get; init; }
+
+  /// <summary>A method call: one or more statements, each ending in <c>;</c>. <c>{0}</c>, <c>{1}</c> … are the arguments.</summary>
+  public string? Call { get; init; }
 }
 
 /// <summary>What the importer does with what has no NativeForms equivalent (owner decision on #177).</summary>
@@ -65,6 +124,7 @@ public enum WinFormsConversion {
 /// <param name="Note">Why it is dropped or unsupported, or what the conversion loses.</param>
 /// <param name="Fallback">What the importer does for an unsupported member.</param>
 /// <param name="Args">For an event with <see cref="WinFormsConversion.EventArgs"/>: the NativeForms handler's argument type.</param>
+/// <param name="Translation">The rule of a <see cref="WinFormsMemberKind.Translate"/> member.</param>
 public sealed record WinFormsMemberMap(
   string Source,
   WinFormsMemberKind Kind,
@@ -72,9 +132,19 @@ public sealed record WinFormsMemberMap(
   WinFormsConversion Conversion = WinFormsConversion.None,
   string? Note = null,
   WinFormsFallback Fallback = WinFormsFallback.None,
-  string? Args = null) {
-  /// <summary>Whether the member carries over (same, renamed or converted).</summary>
-  public bool IsMapped => this.Kind is WinFormsMemberKind.Same or WinFormsMemberKind.Rename or WinFormsMemberKind.Convert;
+  string? Args = null,
+  WinFormsTranslation? Translation = null) {
+  /// <summary>Whether the member carries over: natively (same, renamed, converted), translated or through the compatibility package.</summary>
+  public bool IsMapped => this.Tier is WinFormsTier.Native or WinFormsTier.Translate or WinFormsTier.Compat;
+
+  /// <summary>The tier the member ends in.</summary>
+  public WinFormsTier Tier => this.Kind switch {
+    WinFormsMemberKind.Translate => WinFormsTier.Translate,
+    WinFormsMemberKind.Compat => WinFormsTier.Compat,
+    WinFormsMemberKind.Drop => WinFormsTier.Drop,
+    WinFormsMemberKind.Unsupported => WinFormsTier.Unsupported,
+    _ => WinFormsTier.Native,
+  };
 }
 
 /// <summary>One WinForms type and where it goes.</summary>
@@ -141,6 +211,12 @@ public sealed partial class WinFormsMapping {
   private readonly Dictionary<string, WinFormsTypeMap> _types = new(StringComparer.Ordinal);
   private readonly Dictionary<string, WinFormsTypeMap> _bySimpleName = new(StringComparer.Ordinal);
   private readonly Dictionary<string, WinFormsEnumMap> _enums = new(StringComparer.Ordinal);
+
+  /// <summary>The package that serves the <see cref="WinFormsMemberKind.Compat"/> members; a converted project references it only when it uses one.</summary>
+  public const string CompatPackage = "Hawkynt.NativeForms.WinForms";
+
+  /// <summary>The namespace of the <see cref="WinFormsMemberKind.Compat"/> members.</summary>
+  public const string CompatNamespace = "Hawkynt.NativeForms.WinForms";
 
   /// <summary>Builds a mapping from its tables.</summary>
   /// <exception cref="ArgumentException">A type or enum is listed twice.</exception>

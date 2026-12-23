@@ -58,6 +58,8 @@
        its design-time catalog: factories, properties and events as delegates, no reflection. -->
   <ItemGroup>
     <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+    <!-- The compatibility package, so the import's compiler check sees the members a converted file uses from it. -->
+    <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
     <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

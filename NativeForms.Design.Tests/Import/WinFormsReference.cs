@@ -29,6 +29,7 @@ internal sealed class WinFormsReference {
 
     var toolkit = platform.ToHashSet(StringComparer.OrdinalIgnoreCase);
     toolkit.Add(typeof(Control).Assembly.Location);
+    toolkit.Add(typeof(WinForms.ControlCompat).Assembly.Location);
     this.Toolkit = CSharpCompilation.Create("Toolkit", references: toolkit.Select(static p => MetadataReference.CreateFromFile(p)));
   }
 
@@ -131,7 +132,7 @@ internal sealed class WinFormsReference {
 }
 
 /// <summary>Checks a <see cref="WinFormsMapping"/> against both sides; every problem is one line.</summary>
-internal static class WinFormsMappingValidator {
+internal static partial class WinFormsMappingValidator {
   /// <summary>Same-meaning properties whose types differ by name only.</summary>
   private static readonly HashSet<(string Source, string Target)> _compatible = [
     ("IButtonControl", "Button"),   // AcceptButton, CancelButton: NativeForms buttons are the only button controls.
@@ -190,8 +191,12 @@ internal static class WinFormsMappingValidator {
 
   private static void CheckKind(WinFormsTypeMap type, WinFormsMemberMap m, List<string> problems) {
     var where = $"{type.Name}.{m.Source}";
-    if (m.IsMapped && string.IsNullOrEmpty(m.Target))
+    if (m.IsMapped && m.Kind != WinFormsMemberKind.Translate && string.IsNullOrEmpty(m.Target))
       problems.Add($"{where}: a {m.Kind} mapping needs a target.");
+    if ((m.Kind == WinFormsMemberKind.Translate) != (m.Translation is not null))
+      problems.Add($"{where}: a translation rule goes with a Translate mapping.");
+    if (m.Kind == WinFormsMemberKind.Translate && m.Target is not null)
+      problems.Add($"{where}: a Translate mapping names its code in the rule, not as a target.");
     if (!m.IsMapped && (m.Target is not null || string.IsNullOrWhiteSpace(m.Note)))
       problems.Add($"{where}: a {m.Kind} mapping has no target and needs a reason.");
     if (m.Kind == WinFormsMemberKind.Unsupported && m.Fallback == WinFormsFallback.None)
@@ -211,7 +216,8 @@ internal static class WinFormsMappingValidator {
     // A catalogued control must offer every mapped member in the catalog, so the designer can show it.
     var info = catalog.Types.FirstOrDefault(t => t.FullName == target.ToDisplayString());
     var source = IsOutsideReferencePack(type) ? null : reference.Source(type.Source);
-    foreach (var p in mapping.Effective(type.Source, static t => t.Properties).Where(p => p.IsMapped)) {
+    ValidateTiers(mapping, type, target, reference, problems);
+    foreach (var p in mapping.Effective(type.Source, static t => t.Properties).Where(p => p.Tier == WinFormsTier.Native)) {
       var where = $"{type.Name}.{p.Source} → {type.Target}.{p.Target}";
       var targetProperty = WinFormsReference.Property(target, p.Target!);
       if (targetProperty is null)
@@ -225,7 +231,7 @@ internal static class WinFormsMappingValidator {
       CheckValue(mapping, where, p, sourceProperty.Type, targetProperty.Type, problems);
     }
 
-    foreach (var e in mapping.Effective(type.Source, static t => t.Events).Where(e => e.IsMapped)) {
+    foreach (var e in mapping.Effective(type.Source, static t => t.Events).Where(e => e.Tier == WinFormsTier.Native)) {
       var where = $"{type.Name}.{e.Source} → {type.Target}.{e.Target}";
       var targetEvent = WinFormsReference.Event(target, e.Target!);
       if (targetEvent is null) {
@@ -245,7 +251,7 @@ internal static class WinFormsMappingValidator {
         problems.Add($"{where}: the handler takes {to}, the table says {expected}.");
     }
 
-    foreach (var m in mapping.Effective(type.Source, static t => t.Methods).Where(m => m.IsMapped))
+    foreach (var m in mapping.Effective(type.Source, static t => t.Methods).Where(m => m.Tier == WinFormsTier.Native))
       if (!WinFormsReference.HasMethod(target, m.Target!))
         problems.Add($"{type.Name}.{m.Source} → {type.Target}.{m.Target}: no such toolkit method.");
   }

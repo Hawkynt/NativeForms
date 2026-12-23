@@ -1,0 +1,250 @@
+using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
+
+namespace Hawkynt.NativeForms.Design;
+
+// The translate and compat tiers (#512). A Translate member's rule (WinFormsTranslation) is filled in for
+// an assignment, a read, an event subscription or a call, in InitializeComponent and in code-behind alike; a
+// Compat member keeps its shape and brings in the compatibility package's namespace.
+internal sealed partial class WinFormsRewriter {
+  private const string Receiver = "__target";
+  private const string Value = "__value";
+
+  /// <summary>Whether the file uses a member of the compatibility package, so the project needs its reference.</summary>
+  internal bool UsesCompat { get; private set; }
+
+  private enum Use { Read, Assign, Subscribe, Unsubscribe, Call }
+
+  /// <summary>
+  /// The mapping of a member used in a translate or compat tier, or <see langword="null"/>. The owner is the
+  /// receiver's type (its nearest WinForms base for a user's own form), or, without a semantic model, the
+  /// designer field's type; <see langword="null"/> receiver means <c>this</c>.
+  /// </summary>
+  private (WinFormsMemberMap Map, ISymbol? Symbol)? TierMember(ExpressionSyntax? receiver, SyntaxNode member, string name, Use use) {
+    var symbol = model.GetSymbolInfo(member).Symbol;
+    symbol ??= model.GetSymbolInfo(member).CandidateSymbols.FirstOrDefault();
+    if (symbol is not null and not (IPropertySymbol or IEventSymbol or IMethodSymbol) || symbol is { IsStatic: true })
+      return null;
+
+    var owner = this.TierOwner(receiver, member, symbol);
+    if (owner is null)
+      return null;
+
+    WinFormsMemberMap? map = symbol switch {
+      IEventSymbol => Mapping.FindEvent(owner, name),
+      IMethodSymbol => Mapping.FindMethod(owner, name),
+      IPropertySymbol => Mapping.FindProperty(owner, name),
+      _ => use switch {
+        Use.Subscribe or Use.Unsubscribe => Mapping.FindEvent(owner, name),
+        Use.Call => Mapping.FindMethod(owner, name),
+        _ => Mapping.FindProperty(owner, name),
+      },
+    };
+    return map is { Tier: WinFormsTier.Translate or WinFormsTier.Compat } ? (map, symbol) : null;
+  }
+
+  private string? TierOwner(ExpressionSyntax? receiver, SyntaxNode member, ISymbol? symbol) {
+    var type = receiver is null
+      ? model.GetEnclosingSymbol(member.SpanStart)?.ContainingType
+      : model.GetTypeInfo(receiver).Type as INamedTypeSymbol;
+    for (var t = type; t is { TypeKind: not TypeKind.Error }; t = t.BaseType)
+      if (t.ContainingNamespace?.ToDisplayString() == Forms && Mapping.FindType(t.ToDisplayString()) is { } found)
+        return found.Source;
+
+    if (symbol is not null)
+      return symbol.ContainingType is { } declaring && declaring.ContainingNamespace?.ToDisplayString() == Forms ? declaring.ToDisplayString() : null;
+
+    // No reference pack: the designer's own fields, and the form or user control itself.
+    if (receiver is null or ThisExpressionSyntax)
+      return designer ? (userControl ? "UserControl" : "Form") : null;
+    return this.Owner(receiver);
+  }
+
+  /// <summary>A statement that uses a Translate member, as the statements its rule makes, or <see langword="null"/> to leave it as it is.</summary>
+  private string[]? TranslateStatement(ExpressionStatementSyntax statement) {
+    switch (statement.Expression) {
+      case AssignmentExpressionSyntax assignment when Member(assignment.Left) is var (receiver, name, node): {
+        var use = assignment.Kind() switch {
+          SyntaxKind.SimpleAssignmentExpression => Use.Assign,
+          SyntaxKind.AddAssignmentExpression => Use.Subscribe,
+          SyntaxKind.SubtractAssignmentExpression => Use.Unsubscribe,
+          _ => Use.Read,
+        };
+        if (this.TierMember(receiver, node, name, use) is not ({ Kind: WinFormsMemberKind.Translate, Translation: { } rule } map, var symbol))
+          return null;
+
+        return use switch {
+          Use.Assign when rule.Set is { } set => this.Translated(statement, map, set, receiver, assignment.Right, []),
+          Use.Subscribe when symbol is not IPropertySymbol && rule.Event is { } e => this.Adapter(statement, map, rule, e, receiver, assignment.Right, symbol as IEventSymbol),
+          Use.Unsubscribe when rule.Event is not null => this.Untranslated(statement, map,
+            "The handler was subscribed through an adapter, which this cannot remove; keep the adapter in a field and remove that."),
+          _ => this.Untranslated(statement, map, $"The rule has no translation for this use of {map.Source}."),
+        };
+      }
+      case InvocationExpressionSyntax { Expression: var callee } invocation when Member(callee) is var (receiver, name, node):
+        if (this.TierMember(receiver, node, name, Use.Call) is not ({ Kind: WinFormsMemberKind.Translate, Translation: { } callRule } method, _))
+          return null;
+        return callRule.Call is { } call
+          ? this.Translated(statement, method, call, receiver, null, [.. invocation.ArgumentList.Arguments.Select(a => a.Expression)])
+          : this.Untranslated(statement, method, $"The rule has no translation for calling {method.Source}.");
+      default:
+        return null;
+    }
+  }
+
+  /// <summary>A call of a Translate method outside a statement of its own (an expression body), as its rule's expression, or <see langword="null"/>.</summary>
+  private ExpressionSyntax? TranslateCall(InvocationExpressionSyntax node) {
+    if (node.Parent is ExpressionStatementSyntax || Member(node.Expression) is not var (receiver, name, member)
+        || this.TierMember(receiver, member, name, Use.Call) is not ({ Kind: WinFormsMemberKind.Translate, Translation: { Call: { } call } } map, _))
+      return null;
+
+    var statements = this.Translated(node, map, call, receiver, null, [.. node.ArgumentList.Arguments.Select(a => a.Expression)]);
+    if (statements is [var single] && ParseStatement(single) is ExpressionStatementSyntax { Expression: var expression })
+      return expression.WithTriviaFrom(node);
+    if (statements is not null)
+      this.Untranslated(node, map, $"The rule for {map.Source} makes statements; call it from a statement of its own.");
+    return null;
+  }
+
+  /// <summary>A read of a Translate property, as its rule's expression, or <see langword="null"/>.</summary>
+  private ExpressionSyntax? TranslateRead(ExpressionSyntax node, ExpressionSyntax? receiver, string name) {
+    if (IsWritten(node) || node.Parent is InvocationExpressionSyntax call && call.Expression == node)
+      return null;
+    if (this.TierMember(receiver, node, name, Use.Read) is not ({ Kind: WinFormsMemberKind.Translate, Translation: { } rule } map, var symbol)
+        || symbol is IEventSymbol or IMethodSymbol)
+      return null;
+    if (rule.Get is not { } get) {
+      this.Record(node, map.Source, $"The rule has no translation for reading {map.Source}. {map.Note}".TrimEnd(), MigrationOutcome.NeedsAttention);
+      return null;
+    }
+
+    var target = receiver is null ? "this" : this.Visit(receiver)!.ToString();
+    if (!IsPlain(receiver) && Count(get, "target") > 1)
+      return null; // no local to evaluate the receiver once in an expression; the compiler check reports it
+    this.Record(node, map.Source, Describe(map, "read"));
+    return ParseExpression(Fill(get, n => n == "target" ? target : null)!).WithTriviaFrom(node);
+  }
+
+  /// <summary>A Compat member: the package's namespace and reference, and <c>this.</c> for an implicit receiver.</summary>
+  private ExpressionSyntax? CompatMember(ExpressionSyntax node, ExpressionSyntax? receiver, string name) {
+    var use = node.Parent switch {
+      AssignmentExpressionSyntax a when a.Left == node && a.IsKind(SyntaxKind.AddAssignmentExpression) => Use.Subscribe,
+      AssignmentExpressionSyntax a when a.Left == node && a.IsKind(SyntaxKind.SubtractAssignmentExpression) => Use.Unsubscribe,
+      InvocationExpressionSyntax call when call.Expression == node => Use.Call,
+      _ => Use.Read,
+    };
+    if (this.TierMember(receiver, node, name, use) is not ({ Kind: WinFormsMemberKind.Compat, Target: { } target } map, _))
+      return null;
+
+    _imports.Add(WinFormsMapping.CompatNamespace);
+    this.UsesCompat = true;
+    this.Record(node, map.Source, Describe(map, "use"));
+    var renamed = IdentifierName(target);
+    return node switch {
+      MemberAccessExpressionSyntax access => ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(access)!).WithName(renamed.WithTriviaFrom(access.Name)),
+      _ => MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, ThisExpression(), renamed).WithTriviaFrom(node),
+    };
+  }
+
+  private string[]? Translated(SyntaxNode statement, WinFormsMemberMap map, string template, ExpressionSyntax? receiver, ExpressionSyntax? value, ExpressionSyntax[] arguments) {
+    var target = receiver is null ? "this" : this.Visit(receiver)!.ToString();
+    var valueText = value is null ? null : this.Visit(value)!.ToString();
+    var parts = value is ObjectCreationExpressionSyntax { ArgumentList.Arguments: var created } ? created.Select(a => this.Visit(a.Expression)!.ToString()).ToArray() : [];
+    var args = arguments.Select(a => this.Visit(a)!.ToString()).ToArray();
+
+    // A receiver or value written more than once is evaluated once, into a local, unless it is a plain name or constant.
+    List<string> locals = [];
+    if (!_initializing && !IsPlain(receiver) && Count(template, "target") > 1) {
+      locals.Add($"var {Receiver} = {target};");
+      target = Receiver;
+    }
+    if (!_initializing && value is not null && !IsPlain(value) && Count(template, "value") > 1) {
+      locals.Add($"var {Value} = {valueText};");
+      valueText = Value;
+    }
+    for (var i = 0; i < args.Length; ++i)
+      if (!_initializing && !IsPlain(arguments[i]) && Count(template, i.ToString(System.Globalization.CultureInfo.InvariantCulture)) > 1) {
+        locals.Add($"var {Value}{i} = {args[i]};");
+        args[i] = Value + i;
+      }
+
+    var filled = Fill(template, n => n switch {
+      "target" => target,
+      "value" => valueText,
+      _ when n.StartsWith("value.", StringComparison.Ordinal) => int.Parse(n[6..], System.Globalization.CultureInfo.InvariantCulture) is var i && i < parts.Length ? parts[i] : null,
+      _ when char.IsAsciiDigit(n[0]) => int.Parse(n, System.Globalization.CultureInfo.InvariantCulture) is var i && i < args.Length ? args[i] : null,
+      _ => null,
+    });
+    if (filled is null)
+      return this.Untranslated(statement, map, $"The rule for {map.Source} needs the value written as a constructor call with its arguments.");
+
+    this.Record(statement, map.Source, Describe(map, "write"));
+    var statements = Split(filled);
+    return locals.Count == 0 ? statements : ["{ " + string.Join(' ', [.. locals, .. statements]) + " }"];
+  }
+
+  private string[]? Adapter(StatementSyntax statement, WinFormsMemberMap map, WinFormsTranslation rule, string e, ExpressionSyntax? receiver, ExpressionSyntax right, IEventSymbol? original) {
+    var target = receiver is null ? "this" : this.Visit(receiver)!.ToString();
+    var handler = right is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var method] } ? method.Expression : right;
+    var visited = this.Visit(handler)!.ToString();
+    if (handler is AnonymousFunctionExpressionSyntax) {
+      // A lambda cannot be invoked as it is: give it the delegate type its arguments make.
+      var args = original?.Type is INamedTypeSymbol { DelegateInvokeMethod.Parameters: [.., var last] } ? this.TargetType(last.Type.ToDisplayString()) ?? last.Type.ToDisplayString() : null;
+      if (args is null)
+        return this.Untranslated(statement, map, $"The handler of {map.Source} is a lambda whose arguments could not be resolved.");
+      visited = $"((global::System.EventHandler<global::{args}>)({visited}))";
+    }
+
+    var arguments = Fill(rule.Args ?? "{e}", n => n switch { "target" => target, "sender" => "__sender", "e" => "__e", _ => null })!;
+    this.Record(statement, map.Source, Describe(map, "subscription"));
+    return [$"{target}.{e} += (__sender, __e) => {visited}(__sender, {arguments});"];
+  }
+
+  private string[]? Untranslated(SyntaxNode statement, WinFormsMemberMap map, string reason) {
+    this.Record(statement, map.Source, $"{reason} {map.Note}".TrimEnd(), MigrationOutcome.NeedsAttention);
+    return null;
+  }
+
+  private static string Describe(WinFormsMemberMap map, string use) => map.Kind == WinFormsMemberKind.Compat
+    ? $"Served by {WinFormsMapping.CompatPackage}. {map.Note}".TrimEnd()
+    : $"Translated the {use} of {map.Source}. {map.Note}".TrimEnd();
+
+  /// <summary>The receiver, member name and member node of <c>x.Member</c> or an implicit <c>Member</c>.</summary>
+  private static (ExpressionSyntax? Receiver, string Name, ExpressionSyntax Node)? Member(ExpressionSyntax expression) => expression switch {
+    MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access => (access.Expression, access.Name.Identifier.ValueText, access),
+    IdentifierNameSyntax identifier => (null, identifier.Identifier.ValueText, identifier),
+    _ => null,
+  };
+
+  private static bool IsWritten(ExpressionSyntax node)
+    => node.Parent is AssignmentExpressionSyntax assignment && assignment.Left == node
+       || node.Parent is PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax
+       || node.Parent is ArgumentSyntax { RefKindKeyword.RawKind: not 0 };
+
+  /// <summary>A plain name or constant, which is the same however often it is written.</summary>
+  private static bool IsPlain(ExpressionSyntax? expression) => expression switch {
+    null or ThisExpressionSyntax or BaseExpressionSyntax or LiteralExpressionSyntax or IdentifierNameSyntax or DefaultExpressionSyntax or TypeOfExpressionSyntax => true,
+    MemberAccessExpressionSyntax access => IsPlain(access.Expression),
+    ParenthesizedExpressionSyntax p => IsPlain(p.Expression),
+    PrefixUnaryExpressionSyntax u => u.Operand is LiteralExpressionSyntax,
+    CastExpressionSyntax c => IsPlain(c.Expression),
+    _ => false,
+  };
+
+  private static readonly Regex Placeholder = new(@"\{(target|value(?:\.\d+)?|\d+|sender|e)\}", RegexOptions.CultureInvariant);
+
+  private static int Count(string template, string name) => Placeholder.Matches(template).Count(m => m.Groups[1].Value == name);
+
+  /// <summary>A template with its placeholders filled in, or <see langword="null"/> when one has no value.</summary>
+  private static string? Fill(string template, Func<string, string?> value) {
+    var missing = false;
+    var filled = Placeholder.Replace(template, m => value(m.Groups[1].Value) ?? (missing = true).ToString());
+    return missing ? null : filled;
+  }
+
+  /// <summary>The statements of a template, each ending in <c>;</c>.</summary>
+  private static string[] Split(string statements) => [.. ((BlockSyntax)ParseStatement("{" + statements + "}")).Statements.Select(s => s.ToString())];
+}

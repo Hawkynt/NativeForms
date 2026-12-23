@@ -80,6 +80,11 @@ internal sealed partial class WinFormsRewriter {
   }
 
   public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node) {
+    // A statement on its own (the body of an if) that a rule turns into several needs a block.
+    if (node.Parent is not (BlockSyntax or GlobalStatementSyntax) && this.TranslateStatement(node) is { } translated)
+      return translated is [var single]
+        ? ParseStatement(single).WithTriviaFrom(node)
+        : Block(translated.Select(s => ParseStatement(s))).NormalizeWhitespace().WithTriviaFrom(node);
     if (node.Parent is BlockSyntax or GlobalStatementSyntax || node.Expression is not InvocationExpressionSyntax {
         Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Run" } run }
         || this.SourceType(run.Expression) != Forms + ".Application")
@@ -157,6 +162,12 @@ internal sealed partial class WinFormsRewriter {
           yield return line;
         yield break;
       }
+    }
+
+    if (this.TranslateStatement(expression) is { } translated) {
+      foreach (var line in Expand(statement, translated))
+        yield return line;
+      yield break;
     }
 
     var result = (StatementSyntax)this.Visit(statement)!;

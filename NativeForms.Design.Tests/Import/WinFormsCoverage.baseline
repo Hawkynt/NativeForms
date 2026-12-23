@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 17
-members mapped: 343
-members not mapped: 1015
+members mapped: 350
+members not mapped: 1008
 members unsupported: 19
-types mapped: 7
-types partial: 54
+types mapped: 8
+types partial: 53
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -131,7 +131,6 @@ member Control.StyleChanged: not mapped
 member Control.SystemColorsChanged: not mapped
 member Control.TabIndexChanged: not mapped
 member Control.TabStopChanged: not mapped
-member Control.UseWaitCursor: not mapped
 member Control.Validated: not mapped
 member Control.Validating: not mapped
 member Control.VisibleChanged: not mapped
@@ -454,7 +453,6 @@ member Form.AutoSizeChanged: not mapped
 member Form.AutoSizeMode: not mapped
 member Form.AutoValidate: not mapped
 member Form.AutoValidateChanged: not mapped
-member Form.ControlBox: not mapped
 member Form.Deactivate: not mapped
 member Form.DpiChanged: not mapped
 member Form.FormBorderColorChanged: not mapped
@@ -613,7 +611,6 @@ member MonthCalendar.MonthlyBoldedDates: not mapped
 member MonthCalendar.RightToLeftLayout: not mapped
 member MonthCalendar.RightToLeftLayoutChanged: not mapped
 member MonthCalendar.ScrollChange: not mapped
-member MonthCalendar.SelectionRange: not mapped
 member MonthCalendar.ShowToday: not mapped
 member MonthCalendar.ShowTodayCircle: not mapped
 member MonthCalendar.ShowWeekNumbers: not mapped
@@ -628,8 +625,6 @@ member NotifyIcon.BalloonTipText: not mapped
 member NotifyIcon.BalloonTipTitle: not mapped
 member NotifyIcon.ContextMenuStrip: not mapped
 member NotifyIcon.Icon: not mapped
-member NotifyIcon.MouseClick: not mapped
-member NotifyIcon.MouseDoubleClick: not mapped
 member NotifyIcon.MouseDown: not mapped
 member NotifyIcon.MouseMove: not mapped
 member NotifyIcon.MouseUp: not mapped
@@ -850,8 +845,6 @@ member ToolStrip.RendererChanged: not mapped
 member ToolStrip.ShowItemToolTips: not mapped
 member ToolStrip.Stretch: not mapped
 member ToolStrip.TextDirection: not mapped
-member ToolStripButton.CheckState: not mapped
-member ToolStripButton.CheckStateChanged: not mapped
 member ToolStripComboBox.AutoCompleteCustomSource: not mapped
 member ToolStripComboBox.AutoCompleteSource: not mapped
 member ToolStripComboBox.DropDownHeight: not mapped
@@ -1108,7 +1101,6 @@ type Timer: partial
 type ToolBar: unsupported
 type ToolBarButton: unsupported
 type ToolStrip: partial
-type ToolStripButton: partial
 type ToolStripComboBox: partial
 type ToolStripContainer: unsupported
 type ToolStripContentPanel: unsupported

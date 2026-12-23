@@ -127,6 +127,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     if (node.Parent is QualifiedNameSyntax or AliasQualifiedNameSyntax or NameEqualsSyntax or NameColonSyntax
         || node.Parent is MemberAccessExpressionSyntax m && m.Name == node)
       return node;
+    if ((this.TranslateRead(node, null, node.Identifier.ValueText) ?? this.CompatMember(node, null, node.Identifier.ValueText)) is { } tier)
+      return tier;
     var type = this.SourceType(node);
     if (type?.StartsWith("System.Drawing.", StringComparison.Ordinal) == true && Simple(type) is "Size" or "Point" or "SizeF" or "PointF" or "Rectangle" or "RectangleF" or "Color" or "SystemColors")
       _imports.Add("System.Drawing");
@@ -159,6 +161,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
 
     if (this.TargetType(this.SourceType(node)) is { } target)
       return ParseExpression("global::" + target).WithTriviaFrom(node);
+
+    if ((this.TranslateRead(node, node.Expression, name) ?? this.CompatMember(node, node.Expression, name)) is { } tier)
+      return tier;
 
     if (model.GetSymbolInfo(node).Symbol is { ContainingType: { } owner } symbol && !symbol.IsStatic) {
       var source = owner.ToDisplayString();
@@ -221,6 +226,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   }
 
   public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) {
+    if (this.TranslateCall(node) is { } translated)
+      return translated;
     var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
     var method = DesignValue.LastIdentifier(node.Expression);
     if (method is "Invoke" or "BeginInvoke" && node.ArgumentList.Arguments is [var arg]
