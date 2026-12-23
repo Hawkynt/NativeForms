@@ -1,0 +1,67 @@
+using Hawkynt.NativeForms.Charting.Renderers;
+
+namespace Hawkynt.NativeForms.Charting;
+
+/// <summary>
+/// The renderer of every <see cref="ChartType"/>: the built-in ones by a switch, more by
+/// <see cref="Register"/>. No reflection: a renderer is an instance someone constructed.
+/// </summary>
+public static class ChartRenderers {
+  private static readonly Dictionary<ChartType, ChartRenderer> _registered = [];
+  private static readonly Lock _lock = new();
+
+  /// <summary>Makes <paramref name="renderer"/> draw its <see cref="ChartRenderer.ChartType"/>, replacing the built-in one.</summary>
+  public static void Register(ChartRenderer renderer) {
+    ArgumentNullException.ThrowIfNull(renderer);
+    lock (_lock)
+      _registered[renderer.ChartType] = renderer;
+  }
+
+  /// <summary>Removes a registered renderer, so the built-in one draws its type again.</summary>
+  public static bool Unregister(ChartType type) {
+    lock (_lock)
+      return _registered.Remove(type);
+  }
+
+  /// <summary>The renderer of <paramref name="type"/>: a registered one, else the built-in one, else the line renderer.</summary>
+  public static ChartRenderer Get(ChartType type) {
+    if (_registered.Count > 0)
+      lock (_lock)
+        if (_registered.TryGetValue(type, out var registered))
+          return registered;
+
+    return BuiltIn(type) ?? LineRenderer.Line;
+  }
+
+  /// <summary>Whether a renderer, built in or registered, draws <paramref name="type"/>.</summary>
+  public static bool IsSupported(ChartType type) {
+    lock (_lock)
+      if (_registered.ContainsKey(type))
+        return true;
+
+    return BuiltIn(type) is not null;
+  }
+
+  private static ChartRenderer? BuiltIn(ChartType type) => type switch {
+    ChartType.Line => LineRenderer.Line,
+    ChartType.Spline => LineRenderer.Spline,
+    ChartType.Step => LineRenderer.Step,
+    ChartType.Area => AreaRenderer.Area,
+    ChartType.StepArea => AreaRenderer.StepArea,
+    ChartType.StackedArea => AreaRenderer.Stacked,
+    ChartType.StackedArea100 => AreaRenderer.Stacked100,
+    ChartType.Column => BarRenderer.Column,
+    ChartType.Bar => BarRenderer.Bar,
+    ChartType.StackedColumn => BarRenderer.StackedColumn,
+    ChartType.StackedBar => BarRenderer.StackedBar,
+    ChartType.StackedColumn100 => BarRenderer.StackedColumn100,
+    ChartType.StackedBar100 => BarRenderer.StackedBar100,
+    ChartType.Pie => PieRenderer.Pie,
+    ChartType.Donut => PieRenderer.Donut,
+    ChartType.Scatter => ScatterRenderer.Scatter,
+    ChartType.Bubble => ScatterRenderer.Bubble,
+    ChartType.Candlestick => FinancialRenderer.Candlestick,
+    ChartType.OHLC => FinancialRenderer.Ohlc,
+    _ => null,
+  };
+}

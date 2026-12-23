@@ -1196,4 +1196,31 @@ internal sealed class PaintAllocationTests {
 
     Assert.That(MeasureSteadyStatePaint(table), Is.Zero);
   }
+
+  // ---- Charts ----
+
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Line)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Spline)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.StackedArea)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Column)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.StackedBar100)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Pie)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Donut)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Scatter)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Bubble)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Candlestick)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.OHLC)]
+  public void Chart_steady_state_repaint_allocates_nothing(Hawkynt.NativeForms.Charting.ChartType type) {
+    // Axes, ticks, labels, the legend and every series' geometry are laid out once; a repaint only
+    // draws the stored points, rectangles and strings.
+    var chart = new Hawkynt.NativeForms.Charting.Chart { Bounds = new(0, 0, 480, 320), ChartType = type, Title = "Quarterly", ShowDataLabels = true, EnableCrosshair = true };
+    chart.XAxis.Title = "Quarter";
+    chart.YAxis.Title = "EUR";
+    chart.YAxis.MinorGrid.Enabled = true;
+    chart.Titles.Add(new Hawkynt.NativeForms.Charting.ChartTitle("Subtitle"));
+    chart.Series.Add("A").Points.DataBindY(new[] { 3d, 5d, 2d, 6d }, new[] { 6d, 7d, 4d, 8d }, new[] { 4d, 6d, 3d, 7d }, new[] { 5d, 6.5d, 2.5d, 7.5d });
+    chart.Series.Add("B").Points.DataBindY(new[] { 1d, 2d, 3d, 2d }, new[] { 2d, 3d, 4d, 3d }, new[] { 1d, 2d, 3d, 2d }, new[] { 2d, 2d, 4d, 3d });
+
+    Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
+  }
 }

@@ -99,6 +99,15 @@ internal sealed class AllocationBudgetTests {
   }
 
   [Test]
+  public void Chart_construction_stays_within_the_owner_drawn_budget() {
+    // The series, areas, legends and titles collections, the implicit area and every layout buffer are
+    // created on first use, so an empty chart costs no more than any other single-surface control.
+    var perControl = PerInstance(static () => new Hawkynt.NativeForms.Charting.Chart());
+
+    Assert.That(perControl, Is.LessThan(768), $"~{perControl:F0} bytes/control");
+  }
+
+  [Test]
   public void ProgressTile_construction_stays_within_the_owner_drawn_budget() {
     var perControl = PerInstance(static () => new ProgressTile());
 

@@ -55,6 +55,8 @@
     <ProjectReference Include="..\NativeForms.Flags\NativeForms.Flags.csproj" />
     <!-- The WinForms compatibility members, asserted to behave like WinForms on the headless backend. -->
     <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
+    <!-- The chart package: layout, geometry and paint output asserted on the recording graphics. -->
+    <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
     <!-- The startup harness of #277: budget parsing, verdicts and the cgroup command line (StartupBudgetTests). -->
     <ProjectReference Include="..\NativeForms.Benchmarks\NativeForms.Benchmarks.csproj" />
     <!-- The property-grid populator source generator (compile-time only; no runtime assembly). -->
