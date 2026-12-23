@@ -981,8 +981,12 @@ strategy (may differ per platform; note exceptions inline).
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on
-      `FrameClock` and shows them at once under reduced motion (#84);
-      native-widget controls and per-item tips in lists/trees/grids pending
+      `FrameClock` and shows them at once under reduced motion (#84); the Windows Forms options (#463):
+      `ToolTipTitle` with `ToolTipIcon` (title row with a status disc), `IsBalloon` (rounded frame and stem
+      under the pointer), `BackColor`/`ForeColor` (also on the owner-draw args), `StripAmpersands`,
+      `AutomaticDelay`, `ReshowDelay`, `UseAnimation` and `Enabled` (WinForms' `Active`) done, styled tips on
+      the toolkit surface over native widgets too, all mapped by the import (`ShowAlways` dropped: tips always
+      show) (`ToolTipWinFormsTests`); native-widget controls and per-item tips in lists/trees/grids pending
 - [x] `HelpProvider` (#354) — `SetHelpString`/`SetHelpKeyword`/`SetHelpNavigator`/`SetShowHelp`
       (+ `ResetShowHelp`, `CanExtend`) and `HelpNamespace`; F1 raises `Control.HelpRequested` on the
       focused control, bubbling to the parent until a handler takes it, through the form's dialog-key

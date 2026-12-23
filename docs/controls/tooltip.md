@@ -25,6 +25,10 @@ toolTip.Dispose();               // detach everything, release popup and timer
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `Active` | `bool` (get) | `false` | Whether the tip popup is currently visible. |
+| `AutomaticDelay` | `int` | `500` | Sets `InitialDelay` to the value, `AutoPopDelay` to ten times it and `ReshowDelay` to a fifth of it, as WinForms does. |
+| `BackColor` / `ForeColor` | `Color` | `Color.Empty` | The tip's background and text colour; empty uses the theme's. `DrawToolTipEventArgs.BackColor`/`ForeColor` carry them to an owner-drawn tip, and its `DrawBackground`/`DrawText` helpers use them. |
+| `Enabled` | `bool` | `true` | Whether tips show at all; off hides a shown tip and keeps the registrations. WinForms calls this `Active`. |
+| `IsBalloon` | `bool` | `false` | A rounded frame with a stem pointing up at the pointer, placed 2 px under it. |
 | `AutoPopDelay` | `int` | `5000` | Milliseconds a visible tip stays up before hiding on its own; clamped to at least 1. |
 | `Draw` | event | | Raised to paint the tip when `OwnerDraw` is set; `DrawToolTipEventArgs` carries `Graphics`, `Bounds` (the whole tip at the origin), `ToolTipText`, `AssociatedControl`, `Theme` and the `DrawBackground`/`DrawBorder`/`DrawText` helpers that paint the standard parts. |
 | `Dispose()` | method | | Hides the tip, detaches every observed control and releases the native popup and timer. |
@@ -33,9 +37,14 @@ toolTip.Dispose();               // detach everything, release popup and timer
 | `UseFading` | `bool` | `true` | A tip on the toolkit's own surface fades in over `ToolTip.FadeMilliseconds` (150 ms) on `FrameClock`. With animations turned off in the OS (`SystemInformation.ClientAreaAnimation` false) it appears at once. A platform tip over a native widget animates the way the platform does. |
 | `OwnerDraw` | `bool` | `false` | `Draw` paints the tip instead of the standard background, border and text. An owner-drawn tip uses the toolkit's tip surface on native widgets too (a platform tip cannot be custom-painted). Without a `Draw` handler the standard tip is painted. |
 | `Popup` | event | | Raised just before a tip shows: `PopupEventArgs.ToolTipSize` (the default size; set it for an owner-drawn tip, clamped to at least 1×1) and `Cancel` (keep it from showing). |
+| `ReshowDelay` | `int` | `100` | The delay before the next control's tip when the pointer moves to it from a control whose tip just went away (within `InitialDelay`). |
+| `StripAmpersands` | `bool` | `false` | Reads `&` as a mnemonic prefix: a single one is left out, `&&` shows as one. |
 | `InitialDelay` | `int` | `500` | Milliseconds the pointer must rest on a control before its tip appears; clamped to at least 1. |
 | `SetToolTip(Control control, string? text)` | method | | Registers the hover text for a control, or removes the registration for a null/empty text. Backend-free — it may happen long before the control is realized. |
 | `Tag` | `object?` | `null` | Arbitrary caller data; the toolkit never reads it (every `Component` has it). |
+| `ToolTipIcon` | `ToolTipIcon` | `None` | `Info`, `Warning` or `Error`: a 16 px status disc (accent, amber, red) with a white glyph at the start of the title row. |
+| `ToolTipTitle` | `string` | `""` | A bold title above the text, after the icon. |
+| `UseAnimation` | `bool` | `true` | Off shows the tip at once whatever `UseFading` says. |
 
 `ToolTip` is a component (`IDisposable`), not a control: one instance serves any number of
 controls through a per-control text map, a single shared popup and a single delay timer.
@@ -62,6 +71,13 @@ controls through a per-control text map, a single shared popup and a single dela
   [docs/PRD.md](../PRD.md) §7.6.
 - The popup paints with the theme's field background, border and control-text colors, so it matches
   the host desktop.
+- **Styled tips.** A title, an icon, a balloon or a colour is drawn on the toolkit's own tip surface on
+  every backend, over native widgets too, because the platform tip the peers raise is text only. That
+  surface is the same one owner-drawn controls use: themed on Win32, GTK 3 and Cocoa alike. The popup
+  window stays rectangular, so a balloon is its rounded frame and stem drawn on a surface of the tip's
+  colour. A plain tip over a native widget keeps the platform's tip.
+- **`ShowAlways`** is not a member: tips show over an inactive form too, which is what `ShowAlways = true`
+  asks for. The importer drops it with that reason.
 - Testable headlessly: `ToolTipTests` drive the delays through the test backend's controllable
   timer and pin the popup geometry, painting, every hide path and `Dispose`.
 
@@ -82,9 +98,11 @@ tip.Draw += (_, e) => {
 
 ## Differences from System.Windows.Forms.ToolTip
 
-- **The surface is `InitialDelay`, `AutoPopDelay`, `SetToolTip`/`GetToolTip`, `Hide`, `Dispose`, plus `OwnerDraw` with `Popup`/`Draw`** —
-  there is no `ReshowDelay`, no `AutomaticDelay`, no `ShowAlways`, no balloon/title styling, and no
-  manual `Show(text, control, …)` overloads; tips appear only through the hover lifecycle.
+- **`Active` is read-only and says whether a tip is up**; WinForms' settable `Active` is `Enabled` here, and
+  the importer renames it. There is no `ShowAlways` (tips always show) and no manual
+  `Show(text, control, …)` overloads; tips appear only through the hover lifecycle.
+- **Styled tips are drawn by the toolkit**, not by the Win32 tooltip control's balloon and title styles;
+  the icon is the theme's status disc, not the system icon.
 - **`SetToolTip` holds a strong reference to the control** in its text map. A `ToolTip` outliving
   its controls keeps them alive until you unregister (`SetToolTip(control, null)`) or `Dispose()` —
   dispose the component with the form it serves.

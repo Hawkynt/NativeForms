@@ -414,6 +414,70 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_a_tool_tip_using_the_WinForms_options_Then_the_import_carries_them_over_and_the_designer_reopens_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Entry.Designer.cs"] = """
+        namespace Store;
+        partial class Entry {
+          private System.ComponentModel.IContainer components;
+          private void InitializeComponent() {
+            this.components = new System.ComponentModel.Container();
+            this.name = new System.Windows.Forms.TextBox();
+            this.tips = new System.Windows.Forms.ToolTip(this.components);
+            this.SuspendLayout();
+            this.name.Name = "name";
+            this.tips.Active = false;
+            this.tips.AutomaticDelay = 300;
+            this.tips.BackColor = System.Drawing.Color.LightYellow;
+            this.tips.ForeColor = System.Drawing.Color.Navy;
+            this.tips.IsBalloon = true;
+            this.tips.ReshowDelay = 40;
+            this.tips.ShowAlways = true;
+            this.tips.StripAmpersands = true;
+            this.tips.Tag = "help";
+            this.tips.ToolTipIcon = System.Windows.Forms.ToolTipIcon.Warning;
+            this.tips.ToolTipTitle = "Careful";
+            this.tips.UseAnimation = false;
+            this.tips.SetToolTip(this.name, "Your &name");
+            this.Controls.Add(this.name);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TextBox name;
+          private System.Windows.Forms.ToolTip tips;
+        }
+        """,
+      ["Entry.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Entry : Form {
+          public Entry() { InitializeComponent(); }
+          public void Quiet(bool on) { if (tips.Active == on) tips.Active = !on; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var designer = result.Files["Entry.Designer.cs"];
+    var code = result.Files["Entry.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code.Split("#if WINFORMS_ORIGINAL").Skip(1).Select(k => k.Split("#endif")[0].Trim()), Is.EqualTo(new[] { "this.tips.ShowAlways = true;" }),
+        "only the dropped ShowAlways is kept for reference");
+      Assert.That(designer, Does.Contain("this.tips.Enabled = false;"));
+      Assert.That(designer, Does.Contain("ToolTipIcon = global::Hawkynt.NativeForms.ToolTipIcon.Warning"));
+      Assert.That(designer, Does.Not.Contain("ShowAlways"));
+      Assert.That(code, Does.Contain("tips.Enabled == on").And.Contain("tips.Enabled = !on"));
+      Assert.That(result.Report.Items.Any(i => i.Item.Contains("ShowAlways", StringComparison.Ordinal) && i.Outcome == MigrationOutcome.Adjusted), Is.True);
+    });
+
+    var doc = DesignDocument.Parse(designer);
+    var properties = doc.FindComponent("tips")!.Properties.Select(p => p.Name).ToList();
+    Assert.Multiple(() => {
+      Assert.That(doc.HasErrors, Is.False, designer);
+      Assert.That(properties, Is.SupersetOf(new[] { "Enabled", "AutomaticDelay", "BackColor", "ForeColor", "IsBalloon", "ReshowDelay", "StripAmpersands", "ToolTipIcon", "ToolTipTitle", "UseAnimation" }));
+    });
+  }
+
+  [Test]
   public void ErrorProvider_imports_as_the_toolkit_component_instead_of_being_guarded() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Entry.Designer.cs"] = """

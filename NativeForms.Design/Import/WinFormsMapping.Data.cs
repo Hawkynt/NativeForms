@@ -645,8 +645,10 @@ public sealed partial class WinFormsMapping {
     },
     Map("ToolTip", Component, "ToolTip") with {
       Properties = [
-        Unsupported("Active", WinFormsFallback.ConditionalCode, "The designer does not offer Active; set it in code."),
-        ..Same("AutoPopDelay", "InitialDelay", "OwnerDraw", "Tag", "UseFading"),
+        Rename("Active", "Enabled", "The toolkit's own Active reads whether a tip is up."),
+        ..Same("AutoPopDelay", "AutomaticDelay", "BackColor", "ForeColor", "InitialDelay", "IsBalloon", "OwnerDraw", "ReshowDelay", "StripAmpersands", "Tag", "ToolTipTitle", "UseAnimation", "UseFading"),
+        Enum("ToolTipIcon"),
+        Drop("ShowAlways", "Tips always show, over an inactive form too, which is what ShowAlways = true asks for; the designer writes nothing for the default."),
       ],
       Events = [
         ..Same("Draw", "Popup"),
@@ -822,6 +824,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("TickStyle", "TickStyle", "None", "TopLeft", "BottomRight", "Both"),
     EnumMap("ToolStripDropDownDirection", "ToolStripDropDownDirection", "AboveLeft", "AboveRight", "BelowLeft", "BelowRight", "Left", "Right", "Default"),
     EnumMap("ToolStripStatusLabelBorderSides", "ToolStripStatusLabelBorderSides", "None", "Left", "Top", "Right", "Bottom", "All"),
+    EnumMap("ToolTipIcon", "ToolTipIcon", "None", "Info", "Warning", "Error"),
     EnumMap("TreeViewDrawMode", "TreeViewDrawMode", "Normal", "OwnerDrawText", "OwnerDrawAll"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
   ];

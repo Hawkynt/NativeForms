@@ -49,8 +49,14 @@ public sealed class DrawToolTipEventArgs : EventArgs {
   /// <summary>The theme the standard tip paints with, for matching colours and font.</summary>
   public ITheme Theme { get; }
 
-  /// <summary>Fills <see cref="Bounds"/> with the standard tip background.</summary>
-  public void DrawBackground() => this.Graphics.FillRectangle(this.Theme.FieldBackground, this.Bounds);
+  /// <summary>The tip's background: <see cref="ToolTip.BackColor"/>, or the theme's when that is not set.</summary>
+  public Color BackColor { get; init; }
+
+  /// <summary>The tip's text colour: <see cref="ToolTip.ForeColor"/>, or the theme's when that is not set.</summary>
+  public Color ForeColor { get; init; }
+
+  /// <summary>Fills <see cref="Bounds"/> with the tip background, <see cref="BackColor"/>.</summary>
+  public void DrawBackground() => this.Graphics.FillRectangle(this.BackColor.IsEmpty ? this.Theme.FieldBackground : this.BackColor, this.Bounds);
 
   /// <summary>Draws the standard one-pixel tip border along the edge of <see cref="Bounds"/>.</summary>
   public void DrawBorder()
@@ -62,7 +68,22 @@ public sealed class DrawToolTipEventArgs : EventArgs {
     this.Graphics.DrawText(
         this.ToolTipText,
         this.Theme.DefaultFont,
-        this.Theme.ControlText,
+        this.ForeColor.IsEmpty ? this.Theme.ControlText : this.ForeColor,
         new(this.Bounds.X + Padding, this.Bounds.Y + Padding, this.Bounds.Width - (2 * Padding), this.Bounds.Height - (2 * Padding)));
   }
+}
+
+/// <summary>The icon in a tip's or a tray balloon's title row, as in WinForms.</summary>
+public enum ToolTipIcon {
+  /// <summary>No icon.</summary>
+  None,
+
+  /// <summary>An information icon.</summary>
+  Info,
+
+  /// <summary>A warning icon.</summary>
+  Warning,
+
+  /// <summary>An error icon.</summary>
+  Error,
 }
