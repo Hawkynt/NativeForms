@@ -4249,20 +4249,22 @@ How a control lays its `BackgroundImage` out over its client area, with the valu
 
 #### `ImageList`
 
-Backend-independent icon storage shared by list, tree, combo and toolbar controls. Images are added as raw 32-bit ARGB pixels long before any backend exists — typically while a form is being constructed — and are materialized into native `IImage`s lazily, the first time a realized control paints them. All images share one fixed `ImageSize`, exactly like its Windows Forms namesake.
+Backend-independent icon storage shared by list, tree, combo and toolbar controls. Images are added as raw 32-bit ARGB pixels long before any backend exists — typically while a form is being constructed — and are materialized into native `IImage`s lazily, the first time a realized control paints them. All images share one `ImageSize`, exactly like its Windows Forms namesake, and like it the list is a `Component` a form's `components` container can own and dispose.
 
-Implements `IDisposable`.
+Inherits `Component`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `ImageList` | `ImageList()` | Creates a list of `DefaultImageSize` (16 × 16) images, as Windows Forms does. |
+| `ImageList` | `ImageList(IContainer container)` | Creates a list of 16 × 16 images owned by `container`, which disposes it with itself — the constructor the Windows Forms designer writes (`new ImageList(this.components)`). |
 | `ImageList` | `ImageList(Size imageSize)` | Creates a list whose images are all `imageSize` pixels. |
 | `ImageList` | `ImageList(int edgeLength)` | Creates a list of square `edgeLength`-pixel images. |
+| `DefaultImageSize` | `static readonly Size DefaultImageSize` | The size a list has when none is given, 16 × 16 as in Windows Forms. |
 | `ColorDepth` | `ColorDepth ColorDepth { get; set; }` | The colour depth entries are realized in. `Depth32Bit` (the default, as in WinForms) keeps every colour and the alpha channel. Lower depths reduce an entry when it is realized, as the WinForms list stores it: alpha becomes a mask (below half is transparent, the rest opaque), 16 bits keep five bits per channel, 8 bits snap to the six-level colour cube and 4 bits to the 16 standard colours. The stored pixels stay as added. |
 | `Count` | `int Count { get; }` | The number of images stored. |
 | `HasVariants` | `bool HasVariants { get; }` | Whether any entry carries per-DPI variants — then controls that draw at `ImageSize` draw at `ImageSize` × the display scale instead, from the matching variant. |
-| `ImageSize` | `Size ImageSize { get; }` | The fixed pixel size every image in this list has. |
+| `ImageSize` | `Size ImageSize { get; set; }` | The pixel size every image in this list has. Set it before adding images, as Windows Forms code does; changing it later resamples the stored entries to the new size (nearest neighbour, like an added image of another size) and drops everything realized, where Windows Forms keeps its entries only until the list was first drawn and loses them after. Per-DPI variants keep their own pixels. |
 | `Scaling` | `ImageScaling Scaling { get; set; }` | How an entry is resampled when it is drawn at a size none of its variants has. The default, `Crisp`, suits icon art: the list makes a copy at exactly the drawn size in device pixels — enlarged with the xBRZ pixel-art scaler, reduced with an area filter — and the platform draws that copy pixel for pixel. `Smooth` leaves the scaling to the platform's smooth filter, which suits a list of photograph thumbnails. |
-| `Tag` | `object Tag { get; set; }` | Arbitrary caller-owned data attached to the list, exactly like Windows Forms; the toolkit never reads it. |
 | `TintCacheCapacity` | `int TintCacheCapacity { get; set; }` | How many tinted images are kept, 64 by default (at most 8 in `Lite`); the oldest is dropped first. Lower it on memory-starved targets; 0 still works but re-tints every paint. |
 | `Tint` | `Color? Tint { get; set; }` | The colour template images are painted in at rest, or `null` (the default) for the theme's text colour. Selected and disabled states keep the theme's colours. |
 | `TransparentColor` | `Color TransparentColor { get; set; }` | The colour that is transparent in the images: an opaque pixel of exactly this colour is realized fully transparent, the way WinForms masks a bitmap with it. Applies to every still entry, the ones already in the list included (designer code sets it after adding the images); the stored pixels stay as added, so changing it again brings them back. `Transparent` (the default) or any colour that is not opaque keys nothing. |
@@ -4279,7 +4281,7 @@ Implements `IDisposable`.
 | `Add` | `int Add(string key, ReadOnlySpan<int> argb)` | Adds an image under a lookup `key` and returns its index — the keyed counterpart of `Add`, so controls can reference it by `ImageKey` as well as index. |
 | `Clear` | `void Clear()` | Removes all images and disposes any realized native bitmaps. |
 | `ContainsKey` | `bool ContainsKey(string key)` | Whether an image is stored under `key`. |
-| `Dispose` | `void Dispose()` | Disposes all realized native bitmaps; the pixel data stays usable. |
+| `Dispose` | `protected override void Dispose(bool disposing)` | Disposes all realized native bitmaps; the pixel data stays usable. |
 | `GetScales` | `double[] GetScales(int index)` | The scales stored for entry `index`, the 1x original first. |
 | `IndexOfKey` | `int IndexOfKey(string key)` | The index of the image stored under `key`, or `-1` when the key is empty or unknown. Keys are matched case-insensitively, exactly like the Windows Forms namesake. |
 | `IsTemplate` | `bool IsTemplate(int index)` | Whether entry `index` is a template image. |
@@ -5272,6 +5274,7 @@ Inherits `OwnerDrawnControl`.
 | `MenuStrip` | `MenuStrip()` | Creates an empty menu bar. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×24. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
+| `ImageList` | `ImageList ImageList { get; set; }` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms, or `null`. Kept on `Items`, so the strip carries no extra field. |
 | `Items` | `ToolStripItemCollection Items { get; }` | The top-level items. Mutating the collection (or any item in it) repaints the bar. |
 | `OpenIndex` | `int OpenIndex { get; }` | The index of the top-level item whose drop-down is open, or -1. |
 | `CloseDropDown` | `void CloseDropDown()` | Closes the open drop-down cascade, if any, unless the drop-down keeps itself open. |
@@ -7025,6 +7028,7 @@ Inherits `OwnerDrawnControl`.
 | --- | --- | --- |
 | `StatusStrip` | `StatusStrip()` | Creates an empty status bar with the size grip shown. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×22. |
+| `ImageList` | `ImageList ImageList { get; set; }` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms, or `null`. Kept on `Items`, so the strip carries no extra field. |
 | `Items` | `ToolStripItemCollection Items { get; }` | The panels. Mutating the collection (or any item in it) repaints the bar. |
 | `SizingGrip` | `bool SizingGrip { get; set; }` | Whether the resize grip is painted in the bottom-right corner. |
 | `GetItemWidth` | `int GetItemWidth(int index)` | The pixel width panel `index` currently occupies — fixed panels their measured width, springs their equal share of the leftover. |
@@ -7634,6 +7638,7 @@ Inherits `OwnerDrawnControl`.
 | `AllowUserToOrderItems` | `bool AllowUserToOrderItems { get; set; }` | Whether dragging an item along the strip reorders it (PRD §14). Off by default, because a toolbar whose buttons move when you brush past them is worse than one that cannot be rearranged. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×25. |
 | `HasOverflow` | `bool HasOverflow { get; }` | Whether the bar currently needs the overflow chevron. |
+| `ImageList` | `ImageList ImageList { get; set; }` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms, or `null`. Kept on `Items`, so the strip carries no extra field. |
 | `Items` | `ToolStripItemCollection Items { get; }` | The toolbar items. Mutating the collection (or any item in it) repaints the bar. |
 | `OnItemOrderChanged` | `protected virtual void OnItemOrderChanged(int index)` | Raises `ItemOrderChanged`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
@@ -7866,7 +7871,7 @@ Base class for everything hosted by a strip — menu items, toolbar buttons, sep
 | `Enabled` | `bool Enabled { get; set; }` | Whether the item reacts to the user. With a `Command` attached the command's `CanExecute` gates the effective value on top of the assigned one, so a view-model guard greys the item out automatically. |
 | `ImageIndex` | `int ImageIndex { get; set; }` | The index of this item's icon within `ImageList`; negative for none. |
 | `ImageKey` | `string ImageKey { get; set; }` | The key of this item's icon in the owning toolbar's `ImageList`, used when `ImageIndex` is unset (< 0). The index takes precedence when both are set. |
-| `ImageList` | `ImageList ImageList { get; set; }` | The icon store `ImageIndex` indexes into, or `null` for none. |
+| `ImageList` | `ImageList ImageList { get; set; }` | The icon store `ImageIndex` indexes into: the item's own list, else the `ImageList` of the strip that hosts it (the only one Windows Forms has), or `null` for none. |
 | `Image` | `IImage Image { get; set; }` | A direct icon for the item; wins over `ImageList` + `ImageIndex`. |
 | `RightToLeftAutoMirrorImage` | `bool RightToLeftAutoMirrorImage { get; set; }` | Whether the icon is drawn flipped left to right when the hosting strip is right to left — for images that point somewhere (back, forward, indent). Off by default, as in Windows Forms. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary user data riding along with the item. |
