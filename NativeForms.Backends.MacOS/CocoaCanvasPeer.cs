@@ -226,6 +226,15 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
         (nint)(delegate* unmanaged<nint, nint, byte>)&AcceptsFirstResponder,
         "c@:");
 
+    // A click on a window in the background acts on the surface under it as well as bringing the
+    // window forward, as it does on Win32 and GTK; AppKit would otherwise spend it on the activation
+    // alone. A strip's AllowClickThrough is this behaviour, so it holds on every backend.
+    CocoaRuntime.class_addMethod(
+        created,
+        CocoaRuntime.sel_registerName("acceptsFirstMouse:"),
+        (nint)(delegate* unmanaged<nint, nint, nint, byte>)&AcceptsFirstMouse,
+        "c@:@");
+
     CocoaRuntime.objc_registerClassPair(created);
     _viewClass = created;
   }
@@ -541,6 +550,10 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// <summary>Answers YES, so this view's coordinates run top-left down like the toolkit's.</summary>
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static byte IsFlipped(nint self, nint selector) => 1;
+
+  /// <summary>The activating click goes through to the surface (see the class setup).</summary>
+  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  private static byte AcceptsFirstMouse(nint self, nint selector, nint theEvent) => 1;
 
   /// <summary>AppKit's paint callback, dispatched to the canvas that owns the view.</summary>
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
