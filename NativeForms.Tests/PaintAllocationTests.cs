@@ -458,6 +458,62 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(list), Is.Zero);
   }
 
+  /// <summary>A handler that paints like a typical owner-drawn row and allocates nothing itself.</summary>
+  private static void DrawPlainRow(ListBox list, DrawItemEventArgs e) {
+    e.DrawBackground();
+    e.Graphics.DrawText((string)list.Items[e.Index]!, e.Font, e.ForeColor, e.Bounds);
+    e.DrawFocusRectangle();
+  }
+
+  [Test]
+  public void Owner_drawn_ListBox_steady_state_repaint_allocates_nothing() {
+    // The args are one reused instance and the clip push is a value; tabbed text is split once and
+    // remembered, and measured heights are kept, so nothing is made per frame in any mode.
+    var fixedRows = new ListBox { Bounds = new(0, 0, 160, 110), DrawMode = DrawMode.OwnerDrawFixed };
+    fixedRows.Items.AddRange(["One", "Two", "Three", "Four", "Five", "Six", "Seven"]);
+    fixedRows.DrawItem += (_, e) => DrawPlainRow(fixedRows, e);
+    fixedRows.SelectedIndex = 1;
+
+    var variableRows = new ListBox { Bounds = new(0, 0, 160, 110), DrawMode = DrawMode.OwnerDrawVariable };
+    variableRows.Items.AddRange(["One", "Two", "Three", "Four", "Five", "Six", "Seven"]);
+    variableRows.MeasureItem += static (_, e) => e.ItemHeight = 14 + (e.Index * 3);
+    variableRows.DrawItem += (_, e) => DrawPlainRow(variableRows, e);
+
+    Assert.Multiple(() => {
+      Assert.That(MeasureSteadyStatePaint(fixedRows), Is.Zero);
+      Assert.That(MeasureSteadyStatePaint(variableRows), Is.Zero);
+    });
+  }
+
+  [Test]
+  public void Scrolled_multi_column_and_wide_ListBox_steady_state_repaint_allocates_nothing() {
+    var columns = new ListBox { Bounds = new(0, 0, 160, 110), MultiColumn = true, ColumnWidth = 60 };
+    for (var i = 0; i < 40; ++i)
+      columns.Items.Add("Item " + i);
+
+    var wide = new ListBox { Bounds = new(0, 0, 160, 110), HorizontalScrollbar = true, ScrollAlwaysVisible = true };
+    wide.Items.AddRange(["A long row that is wider than the list", "Tabbed\trow\there", "Short"]);
+
+    Assert.Multiple(() => {
+      Assert.That(MeasureSteadyStatePaint(columns), Is.Zero);
+      Assert.That(MeasureSteadyStatePaint(wide), Is.Zero);
+    });
+  }
+
+  [Test]
+  public void Owner_drawn_ComboBox_steady_state_repaint_allocates_nothing() {
+    var combo = new ComboBox { Bounds = new(0, 0, 140, 24), DrawMode = DrawMode.OwnerDrawFixed, FlatStyle = FlatStyle.Flat };
+    combo.Items.AddRange(["Alpha", "Beta", "Gamma"]);
+    combo.DrawItem += (_, e) => {
+      e.DrawBackground();
+      if (e.Index >= 0)
+        e.Graphics.DrawText((string)combo.Items[e.Index]!, e.Font, e.ForeColor, e.Bounds);
+    };
+    combo.SelectedIndex = 1;
+
+    Assert.That(MeasureSteadyStatePaint(combo), Is.Zero);
+  }
+
   [Test]
   public void CheckedListBox_steady_state_repaint_allocates_nothing() {
     var list = new CheckedListBox { Bounds = new(0, 0, 160, 110) };
