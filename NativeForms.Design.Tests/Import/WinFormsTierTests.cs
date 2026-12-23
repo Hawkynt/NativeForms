@@ -90,14 +90,14 @@ internal sealed class WinFormsTierTests : ImportFixture {
     var control = mapping.FindType("Control")!;
     var bogus = new WinFormsMapping(1, [
       .. mapping.Types.Where(t => t != calendar && t != control),
-      calendar with { Properties = [.. calendar.Properties.Select(p => p.Source == "SelectionRange" ? p with { Translation = new() { Set = "{target}.SelectDays({value.0}, {value.1});" } } : p)] },
+      calendar with { Methods = [.. calendar.Methods.Select(m => m.Source == "SetDate" ? m with { Translation = new() { Call = "{target}.SelectDays({0}, {0});" } } : m)] },
       control with { Properties = [.. control.Properties.Select(p => p.Source == "UseWaitCursor" ? p with { Target = "UseBusyCursor" } : p)] },
     ], mapping.Enums);
 
     var problems = WinFormsMappingValidator.Validate(bogus, ToolkitCatalog.Catalog, WinFormsReference.Instance);
 
     Assert.Multiple(() => {
-      Assert.That(problems, Has.Some.StartsWith("MonthCalendar.SelectionRange (Set):").And.Contains("SelectDays"));
+      Assert.That(problems, Has.Some.StartsWith("MonthCalendar.SetDate (Call):").And.Contains("SelectDays"));
       Assert.That(problems, Has.Some.StartsWith("Control.UseWaitCursor (compat UseBusyCursor):"));
     });
   }
