@@ -29,6 +29,24 @@ public partial class ListView {
     public bool AutoArrange = true;
     public ImageList? StateImageList;
     public ImageList? GroupImageList;
+    public bool HotTracking;
+    public bool HoverSelection;
+    public ItemActivation Activation;
+    public bool ShowItemToolTips;
+
+    public EventHandler<ListViewItemMouseHoverEventArgs>? ItemMouseHover;
+    public EventHandler<ListViewItemSelectionChangedEventArgs>? ItemSelectionChanged;
+    public EventHandler<ListViewVirtualItemsSelectionRangeChangedEventArgs>? VirtualItemsSelectionRangeChanged;
+
+    /// <summary>The item under the pointer, or -1.</summary>
+    public int HotIndex = -1;
+
+    /// <summary>Fires once the pointer rested on <see cref="HotIndex"/>; made on the first hover that needs it.</summary>
+    public Timer? HoverTimer;
+
+    /// <summary>The item tip, and the item it is armed for (-1 for none).</summary>
+    public HoverTip? Tip;
+    public int TipIndex = -1;
 
     /// <summary>The cells per row <see cref="ListView.AutoArrange"/> off fixed, or 0 while none is fixed.</summary>
     public int FrozenPerRow;

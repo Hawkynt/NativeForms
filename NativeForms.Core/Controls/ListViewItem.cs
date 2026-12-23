@@ -80,6 +80,10 @@ public sealed class ListViewItem {
     }
   }
 
+  /// <summary>The text that pops up while the pointer rests on the item and the owner's
+  /// <see cref="ListView.ShowItemToolTips"/> is on; empty (the default) shows none.</summary>
+  public string ToolTipText { get; set => field = value ?? string.Empty; } = string.Empty;
+
   /// <summary>Arbitrary caller data associated with the item.</summary>
   public object? Tag { get; set; }
 

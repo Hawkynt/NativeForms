@@ -797,9 +797,11 @@ public partial class ListView : OwnerDrawnControl {
     base.OnUnrealized();
     this.AbandonEdit();
 
-    // A band in flight owns an auto-scroll timer, whose source is the backend that just went away.
+    // A band in flight owns an auto-scroll timer, whose source is the backend that just went away; so do
+    // the hover timer and the item tip.
     _marquee?.Dispose();
     _marquee = null;
+    this.DisposeHover();
   }
 
   /// <summary>Drops a pending label edit without committing or raising events — the edited item
@@ -957,7 +959,11 @@ public partial class ListView : OwnerDrawnControl {
     for (var i = 0; i < _selectedIndices.Count; ++i)
       this.SyncItemSelected(_selectedIndices[i], false);
 
+    var previous = this.HasSelectionListeners ? _selectedIndices.ToArray() : null;
     _selectedIndices.Clear();
+    if (previous is not null)
+      this.NotifyCleared(previous);
+
     return true;
   }
 
@@ -968,6 +974,7 @@ public partial class ListView : OwnerDrawnControl {
     this.ClearSelectionCore();
     _selectedIndices.Add(index);
     this.SyncItemSelected(index, true);
+    this.NotifyItemSelection(index, true);
     return true;
   }
 
@@ -981,6 +988,7 @@ public partial class ListView : OwnerDrawnControl {
       this.SyncItemSelected(index, true);
     }
 
+    this.NotifyItemSelection(index, pos < 0);
     return true;
   }
 
@@ -992,6 +1000,7 @@ public partial class ListView : OwnerDrawnControl {
 
     _selectedIndices.Insert(~position, index);
     this.SyncItemSelected(index, true);
+    this.NotifyItemSelection(index, true);
     return true;
   }
 
@@ -1006,6 +1015,9 @@ public partial class ListView : OwnerDrawnControl {
       _selectedIndices.Add(i);
       this.SyncItemSelected(i, true);
     }
+
+    if (this.HasSelectionListeners)
+      this.NotifyRangeSelection(low, high, true);
 
     return true;
   }
@@ -1224,7 +1236,7 @@ public partial class ListView : OwnerDrawnControl {
         }
 
       default: {
-          var item = this.Items[index];
+          var item = this.GetRowItem(index);
           var left = cell.X + _CellPad + this.CheckIndent;
           if (this.GetIcon(item) is not null)
             left += (this.View == ListViewView.SmallIcon ? this.SmallIconSize.Width : cell.Height - 4) + _IconGap;
@@ -1399,11 +1411,21 @@ public partial class ListView : OwnerDrawnControl {
     }
 
     _anchorIndex = index;
+    var wasSoleSelection = _selectedIndices.Count == 1 && _selectedIndices[0] == index;
     var toggle = this.MultiSelect && e.Control;
     if (this.IsSelected(index) && (toggle || _selectedIndices.Count > 1))
       _deferredClick = toggle ? DeferredClick.Toggle : DeferredClick.SelectOnly;
     else
       this.FinishSelectionGesture(toggle ? this.ToggleCore(index) : this.SelectOnlyCore(index));
+
+    if (this.Activation != ItemActivation.Standard) {
+      // A one- or two-click activation decides on this press alone; a double-click is two such presses.
+      _lastClickIndex = -1;
+      if (this.ActivatesOnPress(wasSoleSelection, e))
+        this.OnItemActivate(EventArgs.Empty);
+
+      return;
+    }
 
     var now = Environment.TickCount64;
     if (index == _lastClickIndex && now - _lastClickTicks <= _DoubleClickMs) {
@@ -1467,6 +1489,9 @@ public partial class ListView : OwnerDrawnControl {
       return;
     }
 
+    if (_marquee is null)
+      this.TrackHover(e);
+
     this.DragMarquee(e);
   }
 
@@ -1486,7 +1511,10 @@ public partial class ListView : OwnerDrawnControl {
   }
 
   /// <inheritdoc/>
-  protected override void OnMouseLeave(EventArgs e) => this.DisarmItemDrag(); // a release outside never reaches us
+  protected override void OnMouseLeave(EventArgs e) {
+    this.DisarmItemDrag(); // a release outside never reaches us
+    this.EndHover();
+  }
 
   // --- Item drag -------------------------------------------------------------------------------
 
@@ -1824,6 +1852,10 @@ public partial class ListView : OwnerDrawnControl {
       return; // the row does not exist after all — draw nothing rather than a blank placeholder
 
     var selected = this.IsSelected(index) && this.SelectionShown;
+    var hot = index == this.HotIndex && this.HotVisible;
+    if (hot && !selected)
+      this.PaintHotBackground(g, theme, cellX, y, cellWidth, rowHeight);
+
     switch (this.View) {
       case ListViewView.Details:
         this.PaintDetailsRow(g, theme, item, selected, y, rowHeight);
@@ -1841,6 +1873,9 @@ public partial class ListView : OwnerDrawnControl {
         this.PaintListCell(g, theme, item, selected, cellX, y, cellWidth, rowHeight);
         break;
     }
+
+    if (hot)
+      this.PaintHotUnderline(g, index, item, selected ? theme.SelectionText : this.ForeColor);
   }
 
   private void PaintDetailsRow(IGraphics g, ITheme theme, ListViewItem item, bool selected, int y, int rowHeight) {
