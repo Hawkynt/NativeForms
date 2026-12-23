@@ -49,7 +49,9 @@ jobs:
     steps:
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - uses: actions/download-artifact@v4
         with:
           name: app-artifacts

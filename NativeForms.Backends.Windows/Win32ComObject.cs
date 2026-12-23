@@ -27,7 +27,7 @@ internal interface IWin32ComCallable {
 /// ISequentialStream), which is all this backend implements.
 /// </para>
 /// </remarks>
-internal static unsafe class Win32ComObject {
+internal static unsafe partial class Win32ComObject {
   [StructLayout(LayoutKind.Sequential)]
   private struct Instance {
     public void** Vtable;
@@ -38,9 +38,9 @@ internal static unsafe class Win32ComObject {
   /// <summary>A vtable of <paramref name="slots"/> entries with the three <c>IUnknown</c> slots filled in; lives forever.</summary>
   internal static void** CreateVtable(int slots) {
     var vtable = (void**)NativeMemory.AllocZeroed((nuint)slots, (nuint)sizeof(void*));
-    vtable[0] = (delegate* unmanaged<nint, Guid*, nint*, int>)&QueryInterface;
-    vtable[1] = (delegate* unmanaged<nint, uint>)&AddRef;
-    vtable[2] = (delegate* unmanaged<nint, uint>)&Release;
+    vtable[0] = (delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)QueryInterfacePointer;
+    vtable[1] = (delegate* unmanaged[Stdcall]<nint, uint>)AddRefPointer;
+    vtable[2] = (delegate* unmanaged[Stdcall]<nint, uint>)ReleasePointer;
     return vtable;
   }
 

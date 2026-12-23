@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// frame, hidden state and enablement, so those live here once rather than in each peer. What differs
 /// — a label's alignment, a button's action — belongs to the subclass.
 /// </remarks>
-internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget {
+internal abstract partial class CocoaControlPeer : IControlPeer, ICocoaFocusTarget {
   private Rectangle _bounds;
 
   private protected CocoaControlPeer(nint handle) => this.Handle = handle;
@@ -284,7 +284,7 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget {
 /// property and ignore the next, which is worse than not underlining anything.
 /// </para>
 /// </remarks>
-internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
+internal sealed partial class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
   private static readonly nint _FontKey = CocoaRuntime.Constant("NSFontAttributeName");
   private static readonly nint _Foreground = CocoaRuntime.Constant("NSForegroundColorAttributeName");
   private static readonly nint _Underline = CocoaRuntime.Constant("NSUnderlineStyleAttributeName");
@@ -647,7 +647,7 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
 /// promoted check box, radio button and tray item already use them — one target per peer, so a button
 /// cannot report for another one.
 /// </remarks>
-internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
+internal sealed partial class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
   private readonly nint _target;
   private char _mnemonic;
   private bool _isDefault;
@@ -845,7 +845,7 @@ internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
 /// there and only reaches the editor if nothing consumed it.
 /// </para>
 /// </remarks>
-internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
+internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   /// <summary>
   /// The boxes currently editing, by the object AppKit will make first responder for each — the text
   /// view of a multiline box, the field of a single-line one.

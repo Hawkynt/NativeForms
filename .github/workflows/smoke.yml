@@ -18,4 +18,6 @@ jobs:
     uses: Hawkynt/RepositoryTemplate/.github/workflows/dotnet-smoke.yml@v1
     with:
       solution: NativeForms.sln
-      dotnet-version: '10.0.x'
+      dotnet-version: |
+        10.0.x
+        11.0.x

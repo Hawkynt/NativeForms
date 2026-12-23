@@ -30,7 +30,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// (<c>ICoreWebView2_16::ShowPrintUI</c>), or <c>window.print()</c> on a runtime without it.
 /// </para>
 /// </remarks>
-internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
+internal sealed unsafe partial class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   private const int _Starting = 0;
   private const int _Completed = 1;
   private const int _Title = 2;
@@ -185,7 +185,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
     if (NativeMethods.QueryInterface(_core, NativeMethods.IID_ICoreWebView2_21, out var core21) >= 0 && core21 != 0) {
       if (_scriptWithResultVtable == null) {
         var vtable = Win32ComObject.CreateVtable(4);
-        vtable[3] = (delegate* unmanaged<nint, int, nint, int>)&ScriptWithResultCompleted;
+        vtable[3] = (delegate* unmanaged[Stdcall]<nint, int, nint, int>)ScriptWithResultCompletedPointer;
         _scriptWithResultVtable = vtable;
       }
 
@@ -196,7 +196,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
     } else {
       if (_scriptVtable == null) {
         var vtable = Win32ComObject.CreateVtable(4);
-        vtable[3] = (delegate* unmanaged<nint, int, char*, int>)&ScriptCompleted;
+        vtable[3] = (delegate* unmanaged[Stdcall]<nint, int, char*, int>)ScriptCompletedPointer;
         _scriptVtable = vtable;
       }
 
@@ -255,7 +255,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
     if (_controllerVtable == null) {
       var vtable = Win32ComObject.CreateVtable(4);
-      vtable[3] = (delegate* unmanaged<nint, int, nint, int>)&ControllerCompleted;
+      vtable[3] = (delegate* unmanaged[Stdcall]<nint, int, nint, int>)ControllerCompletedPointer;
       _controllerVtable = vtable;
     }
 
@@ -314,7 +314,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
     _core = core;
     if (_eventVtable == null) {
       var vtable = Win32ComObject.CreateVtable(4);
-      vtable[3] = (delegate* unmanaged<nint, nint, nint, int>)&EventRaised;
+      vtable[3] = (delegate* unmanaged[Stdcall]<nint, nint, nint, int>)EventRaisedPointer;
       _eventVtable = vtable;
     }
 

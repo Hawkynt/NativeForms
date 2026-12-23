@@ -17,7 +17,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <see cref="UnmanagedCallersOnlyAttribute"/> function pointer recovering the managed peer through
 /// a static HWND map — no delegates, no captured state across the native boundary.
 /// </remarks>
-internal sealed unsafe class Win32NotifyIconPeer : INotifyIconPeer {
+internal sealed unsafe partial class Win32NotifyIconPeer : INotifyIconPeer {
   private const string ClassName = "HawkyntNativeFormsTrayWindow";
 
   /// <summary>The application-private message the shell relays icon interactions through.</summary>
@@ -196,7 +196,7 @@ internal sealed unsafe class Win32NotifyIconPeer : INotifyIconPeer {
 
     var wc = new NativeMethods.WNDCLASSEXW {
       cbSize = (uint)sizeof(NativeMethods.WNDCLASSEXW),
-      lpfnWndProc = (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&WndProc,
+      lpfnWndProc = WndProcPointer,
       hInstance = NativeMethods.GetModuleHandleW(null),
       lpszClassName = _classNamePtr,
     };

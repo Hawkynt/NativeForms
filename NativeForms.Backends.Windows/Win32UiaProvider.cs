@@ -26,7 +26,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// the stock-control shadow of <see cref="Win32AccessibleShadow"/>.
 /// </para>
 /// </remarks>
-internal sealed unsafe class Win32UiaProvider {
+internal sealed unsafe partial class Win32UiaProvider {
   [StructLayout(LayoutKind.Sequential)]
   private struct Block {
     public void** Simple;
@@ -456,40 +456,40 @@ internal sealed unsafe class Win32UiaProvider {
   }
 
   private static void** CreateUnknown(int slots,
-      delegate* unmanaged<nint, Guid*, nint*, int> query,
-      delegate* unmanaged<nint, uint> addRef,
-      delegate* unmanaged<nint, uint> release) {
+      nint query,
+      nint addRef,
+      nint release) {
     var vtable = (void**)NativeMemory.AllocZeroed((nuint)slots, (nuint)sizeof(void*));
-    vtable[0] = query;
-    vtable[1] = addRef;
-    vtable[2] = release;
+    vtable[0] = (void*)query;
+    vtable[1] = (void*)addRef;
+    vtable[2] = (void*)release;
     return vtable;
   }
 
   private static void** CreateSimpleVtable() {
-    var vtable = CreateUnknown(7, &SimpleQuery, &SimpleAddRef, &SimpleRelease);
-    vtable[3] = (delegate* unmanaged<nint, int*, int>)&GetProviderOptions;
-    vtable[4] = (delegate* unmanaged<nint, int, nint*, int>)&GetPatternProvider;
-    vtable[5] = (delegate* unmanaged<nint, int, NativeMethods.VARIANT*, int>)&GetPropertyValue;
-    vtable[6] = (delegate* unmanaged<nint, nint*, int>)&GetHostRawElementProvider;
+    var vtable = CreateUnknown(7, SimpleQueryPointer, SimpleAddRefPointer, SimpleReleasePointer);
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, int*, int>)GetProviderOptionsPointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, int, nint*, int>)GetPatternProviderPointer;
+    vtable[5] = (delegate* unmanaged[Stdcall]<nint, int, NativeMethods.VARIANT*, int>)GetPropertyValuePointer;
+    vtable[6] = (delegate* unmanaged[Stdcall]<nint, nint*, int>)GetHostRawElementProviderPointer;
     return vtable;
   }
 
   private static void** CreateFragmentVtable() {
-    var vtable = CreateUnknown(9, &FragmentQuery, &FragmentAddRef, &FragmentRelease);
-    vtable[3] = (delegate* unmanaged<nint, int, nint*, int>)&Navigate;
-    vtable[4] = (delegate* unmanaged<nint, nint*, int>)&GetRuntimeId;
-    vtable[5] = (delegate* unmanaged<nint, NativeMethods.UiaRect*, int>)&GetBoundingRectangle;
-    vtable[6] = (delegate* unmanaged<nint, nint*, int>)&GetEmbeddedFragmentRoots;
-    vtable[7] = (delegate* unmanaged<nint, int>)&SetFocus;
-    vtable[8] = (delegate* unmanaged<nint, nint*, int>)&GetFragmentRoot;
+    var vtable = CreateUnknown(9, FragmentQueryPointer, FragmentAddRefPointer, FragmentReleasePointer);
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, int, nint*, int>)NavigatePointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, nint*, int>)GetRuntimeIdPointer;
+    vtable[5] = (delegate* unmanaged[Stdcall]<nint, NativeMethods.UiaRect*, int>)GetBoundingRectanglePointer;
+    vtable[6] = (delegate* unmanaged[Stdcall]<nint, nint*, int>)GetEmbeddedFragmentRootsPointer;
+    vtable[7] = (delegate* unmanaged[Stdcall]<nint, int>)SetFocusPointer;
+    vtable[8] = (delegate* unmanaged[Stdcall]<nint, nint*, int>)GetFragmentRootPointer;
     return vtable;
   }
 
   private static void** CreateRootVtable() {
-    var vtable = CreateUnknown(5, &RootQuery, &RootAddRef, &RootRelease);
-    vtable[3] = (delegate* unmanaged<nint, double, double, nint*, int>)&ElementProviderFromPoint;
-    vtable[4] = (delegate* unmanaged<nint, nint*, int>)&GetFocus;
+    var vtable = CreateUnknown(5, RootQueryPointer, RootAddRefPointer, RootReleasePointer);
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, double, double, nint*, int>)ElementProviderFromPointPointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, nint*, int>)GetFocusPointer;
     return vtable;
   }
 
@@ -670,7 +670,7 @@ internal sealed unsafe class Win32UiaProvider {
 /// One control pattern of an element — toggle, expand/collapse, selection item or invoke — as a
 /// one-interface COM object built by <see cref="Win32ComObject"/>; it acts on the managed element.
 /// </summary>
-internal sealed unsafe class Win32UiaPattern : IWin32ComCallable, IDisposable {
+internal sealed unsafe partial class Win32UiaPattern : IWin32ComCallable, IDisposable {
   private static readonly void** _toggle = CreateToggle();
   private static readonly void** _expandCollapse = CreateExpandCollapse();
   private static readonly void** _selectionItem = CreateSelectionItem();
@@ -710,32 +710,32 @@ internal sealed unsafe class Win32UiaPattern : IWin32ComCallable, IDisposable {
 
   private static void** CreateToggle() {
     var vtable = Win32ComObject.CreateVtable(5);
-    vtable[3] = (delegate* unmanaged<nint, int>)&Toggle;
-    vtable[4] = (delegate* unmanaged<nint, int*, int>)&GetToggleState;
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, int>)TogglePointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, int*, int>)GetToggleStatePointer;
     return vtable;
   }
 
   private static void** CreateExpandCollapse() {
     var vtable = Win32ComObject.CreateVtable(6);
-    vtable[3] = (delegate* unmanaged<nint, int>)&Expand;
-    vtable[4] = (delegate* unmanaged<nint, int>)&Collapse;
-    vtable[5] = (delegate* unmanaged<nint, int*, int>)&GetExpandCollapseState;
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, int>)ExpandPointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, int>)CollapsePointer;
+    vtable[5] = (delegate* unmanaged[Stdcall]<nint, int*, int>)GetExpandCollapseStatePointer;
     return vtable;
   }
 
   private static void** CreateSelectionItem() {
     var vtable = Win32ComObject.CreateVtable(8);
-    vtable[3] = (delegate* unmanaged<nint, int>)&Select;
-    vtable[4] = (delegate* unmanaged<nint, int>)&Select;
-    vtable[5] = (delegate* unmanaged<nint, int>)&RemoveFromSelection;
-    vtable[6] = (delegate* unmanaged<nint, int*, int>)&GetIsSelected;
-    vtable[7] = (delegate* unmanaged<nint, nint*, int>)&GetSelectionContainer;
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, int>)SelectPointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, int>)SelectPointer;
+    vtable[5] = (delegate* unmanaged[Stdcall]<nint, int>)RemoveFromSelectionPointer;
+    vtable[6] = (delegate* unmanaged[Stdcall]<nint, int*, int>)GetIsSelectedPointer;
+    vtable[7] = (delegate* unmanaged[Stdcall]<nint, nint*, int>)GetSelectionContainerPointer;
     return vtable;
   }
 
   private static void** CreateInvoke() {
     var vtable = Win32ComObject.CreateVtable(4);
-    vtable[3] = (delegate* unmanaged<nint, int>)&Invoke;
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, int>)InvokePointer;
     return vtable;
   }
 

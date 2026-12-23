@@ -27,7 +27,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// placeholder every other peer starts from.
 /// </para>
 /// </remarks>
-internal sealed class CocoaScrollBarPeer : CocoaControlPeer, IScrollBarPeer {
+internal sealed partial class CocoaScrollBarPeer : CocoaControlPeer, IScrollBarPeer {
   /// <summary>NSScrollerPart: no part 0, decrement page 1, knob 2, increment page 3, and the lines.</summary>
   private const nint _DecrementPage = 1;
   private const nint _Knob = 2;
@@ -164,7 +164,7 @@ internal sealed class CocoaScrollBarPeer : CocoaControlPeer, IScrollBarPeer {
 /// row of notches nobody asked for, and the control models tick frequency separately. So that one call
 /// is refused and said out loud rather than half-answered.
 /// </remarks>
-internal sealed class CocoaTrackBarPeer : CocoaControlPeer, ITrackBarPeer {
+internal sealed partial class CocoaTrackBarPeer : CocoaControlPeer, ITrackBarPeer {
   private readonly nint _target;
 
   public CocoaTrackBarPeer(bool vertical)

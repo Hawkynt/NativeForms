@@ -3,8 +3,20 @@
   <!-- Shared defaults for every project in the repo. Kept central because NativeForms ships
        several assemblies (Core + one backend per platform + demo + tests) that would otherwise
        repeat the same TFM, nullable and packaging metadata. -->
+  <!-- Target frameworks. Applications (demo, designer, probes, benchmarks) build for the latest .NET
+       only; the shipped libraries build for every runtime a consumer may still be on, back to .NET
+       Framework 4.5, with FrameworkExtensions.Backports filling in the BCL surface the older ones lack.
+       .NET Framework 3.5 and 4.0 are left out on purpose: the public API is built on IReadOnlyList<T>
+       and IReadOnlyCollection<T>, which those runtimes do not have and which their arrays and List<T>
+       therefore cannot implement, so every collection the toolkit hands out would need a wrapper and
+       the polyfilled interfaces would be a different type from the one a 4.5+ consumer sees.
+       A library opts in by clearing TargetFramework and taking NativeFormsLibraryTargetFrameworks.
+       Oldest first: the package README check documents the last framework listed. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
+    <NativeFormsLibraryTargetFrameworks>net45;net47;netstandard2.0;netstandard2.1;netcoreapp3.1;net5.0;net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</NativeFormsLibraryTargetFrameworks>
+    <!-- The same without .NET Framework, for a library whose platform no .NET Framework runs on. -->
+    <NativeFormsPortableTargetFrameworks>netstandard2.0;netstandard2.1;netcoreapp3.1;net5.0;net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</NativeFormsPortableTargetFrameworks>
     <LangVersion>latest</LangVersion>
     <!-- The package READMEs' API reference takes its summaries and <example> blocks from
          these files. CS1591 stays quiet: the README check reports undocumented members as a
@@ -16,6 +28,51 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
+
+  <!-- The down-level half of the library matrix. TargetFramework is a global property in a
+       multi-targeting project's inner builds, so these conditions see the framework being built. -->
+  <PropertyGroup Condition="'$(TargetFramework)' != '' AND !$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+    <NativeFormsDownLevel>true</NativeFormsDownLevel>
+    <!-- netcoreapp3.1 and net5.0 to net9.0 are out of support. Building for them is the point, so
+         the SDK's end-of-life notice (and nothing else) is silenced. -->
+    <NoWarn>$(NoWarn);NETSDK1138</NoWarn>
+    <!-- Backports deliberately redefines a few BCL types (RuntimeHelpers and friends) on these
+         frameworks to add the members they lack; the compiler notes each such pair once (CS1685) and
+         takes the polyfill, which is exactly what is wanted. -->
+    <NoWarn>$(NoWarn);CS1685</NoWarn>
+    <!-- The System.* packages built for .NET 10 (System.IO.Hashing) still carry netstandard2.0 and
+         net462 assets these frameworks load, but flag every framework they were not tested on. -->
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(NativeFormsDownLevel)' == 'true' AND !$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'netcoreapp3.0')) AND !$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'netstandard2.1'))">
+    <!-- .NET Framework and .NET Standard 2.0 carry no nullable annotations, so every BCL call would
+         warn. The toolkit's own annotations still compile in; the analysis runs on the annotated
+         frameworks. -->
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+  <!-- Runtime features the down-level frameworks lack, named the way FrameworkExtensions names them.
+       The code branches on these rather than on framework names, so each #if says what it needs. -->
+  <PropertyGroup Condition="'$(TargetFramework)' != ''">
+    <DefineConstants Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'netcoreapp3.0')) OR $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'netstandard2.1'))">$(DefineConstants);SUPPORTS_DEFAULT_INTERFACE_METHODS</DefineConstants>
+    <DefineConstants Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net5.0'))">$(DefineConstants);SUPPORTS_UNMANAGED_CALLERS_ONLY</DefineConstants>
+    <DefineConstants Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">$(DefineConstants);SUPPORTS_STATIC_ABSTRACT_INTERFACE_MEMBERS</DefineConstants>
+    <!-- From .NET 8 the SDK implements [LibraryImport]; before it NativeForms.DownLevel.Generators does (see Directory.Build.targets for .NET 7). -->
+    <DefineConstants Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">$(DefineConstants);SUPPORTS_LIBRARY_IMPORT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != '' AND $([MSBuild]::GetTargetFrameworkIdentifier('$(TargetFramework)')) == '.NETFramework'">
+    <!-- .NET Framework's System.Drawing.dll carries Font, FontStyle and ContentAlignment beside the
+         Point/Size/Rectangle/Color the toolkit uses, so the toolkit's own types are pinned by alias. -->
+    <Compile Include="$(MSBuildThisFileDirectory)build/NetFrameworkAliases.cs" Link="Properties/NetFrameworkAliases.cs" Visible="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeFormsDownLevel)' == 'true' AND '$(IsRoslynComponent)' != 'true'">
+    <!-- Polyfills for the BCL surface the toolkit uses beyond what each older runtime ships. On
+         .NET 10 and later nothing is missing, so modern consumers carry no extra dependency. -->
+    <PackageReference Include="FrameworkExtensions.Backports" Version="1.0.0.1347" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != '' AND $([MSBuild]::GetTargetFrameworkIdentifier('$(TargetFramework)')) == '.NETFramework'">
+    <!-- .NET Framework reference assemblies, so every leg builds on Linux and macOS runners too. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
 
   <!-- Package / authorship metadata (LGPL, same as every Hawkynt repo). Deliberately NO Version
        here: each shipping package declares its own MAJOR.MINOR.PATCH in its own csproj, and

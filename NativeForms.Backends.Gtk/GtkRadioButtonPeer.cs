@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// widget is therefore always in a two-member group, so it can be turned off, and cross-button exclusion
 /// stays where the core already implements it.
 /// </remarks>
-internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
+internal sealed partial class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
   private nint _anchor;
   private bool _checked;
   private bool _suppressToggle;
@@ -60,7 +60,7 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
 
     var data = this.PinSelf();
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnToggled;
+      var callback = OnToggledPointer;
       NativeMethods.g_signal_connect_data(_widget, "toggled", callback, data, 0, 0);
     }
   }

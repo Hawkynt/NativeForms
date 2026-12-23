@@ -443,7 +443,7 @@ public class ClockFace : OwnerDrawnControl {
   private static int RingStep(int radius, int numberWidth) {
     // Two slots k apart sit a chord 2·radius·sin(k·15°) apart; keep that wider than a label + gap.
     var needed = numberWidth + 4;
-    ReadOnlySpan<int> steps = [1, 2, 3, 4, 6];
+    ReadOnlySpan<byte> steps = [1, 2, 3, 4, 6];
     foreach (var step in steps)
       if (2.0 * radius * Math.Sin(step * Math.PI / 12.0) >= needed)
         return step;

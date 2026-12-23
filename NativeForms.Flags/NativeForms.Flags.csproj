@@ -1,6 +1,13 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;PublishTrimmed">
 
   <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(NativeFormsLibraryTargetFrameworks)</TargetFrameworks>
+    <!-- An app published with -p:PublishAot=true or -p:PublishTrimmed=true hands that global property
+         to every project it references, and the SDK refuses it for the older frameworks here
+         (NETSDK1207, NETSDK1124). A library is never published itself: the app compiles it. -->
+    <PublishAot>false</PublishAot>
+    <PublishTrimmed>false</PublishTrimmed>
     <AssemblyName>Hawkynt.NativeForms.Flags</AssemblyName>
     <RootNamespace>Hawkynt.NativeForms.Flags</RootNamespace>
     <PackageId>Hawkynt.NativeForms.Flags</PackageId>
@@ -14,7 +21,7 @@
     <DebugSymbols>true</DebugSymbols>
 
     <!-- The images are manifest resources read by name: nothing here needs reflection. -->
-    <IsAotCompatible>true</IsAotCompatible>
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">true</IsAotCompatible>
   </PropertyGroup>
 
   <ItemGroup>

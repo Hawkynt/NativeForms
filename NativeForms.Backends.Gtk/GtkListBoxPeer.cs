@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// <c>GtkListStore</c> backs it — the control's items are already flattened to strings by the core, which
 /// owns <c>DisplaySelector</c>.
 /// </remarks>
-internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
+internal sealed partial class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
   private nint _treeView;
   private nint _store;
   private string[] _items = [];
@@ -151,10 +151,10 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
 
     var data = this.PinSelf();
     unsafe {
-      var changed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnSelectionChanged;
+      var changed = OnSelectionChangedPointer;
       NativeMethods.g_signal_connect_data(NativeMethods.gtk_tree_view_get_selection(_treeView), "changed", changed, data, 0, 0);
 
-      var activated = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, nint, void>)&OnRowActivated;
+      var activated = OnRowActivatedPointer;
       NativeMethods.g_signal_connect_data(_treeView, "row-activated", activated, data, 0, 0);
     }
   }

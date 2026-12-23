@@ -197,7 +197,7 @@ public sealed partial class GtkBackend {
     for (var i = 0; i < filters.Length; ++i) {
       var filter = NativeMethods.gtk_file_filter_new();
       NativeMethods.gtk_file_filter_set_name(filter, filters[i].Name);
-      foreach (var pattern in filters[i].Patterns.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+      foreach (var pattern in TrimmedSplit.Split(filters[i].Patterns, ';'))
         NativeMethods.gtk_file_filter_add_pattern(filter, pattern);
 
       NativeMethods.gtk_file_chooser_add_filter(dialog, filter);
@@ -246,8 +246,12 @@ public sealed partial class GtkBackend {
   private static string BuildPangoDescription(Font font) {
     var bold = (font.Style & FontStyle.Bold) != 0 ? " Bold" : string.Empty;
     var italic = (font.Style & FontStyle.Italic) != 0 ? " Italic" : string.Empty;
+#if NET6_0_OR_GREATER
     return string.Create(
         CultureInfo.InvariantCulture, $"{font.Family}{bold}{italic} {font.SizeInPoints:0.##}");
+#else
+    return string.Format(CultureInfo.InvariantCulture, "{0}{1}{2} {3:0.##}", font.Family, bold, italic, font.SizeInPoints);
+#endif
   }
 
   /// <summary>

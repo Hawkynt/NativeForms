@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// and answering <c>WM_NCHITTEST</c> with <c>HTTRANSPARENT</c> sends the pointer to the parent as though
 /// the shadow were not there.
 /// </remarks>
-internal static unsafe class Win32ShadowProc {
+internal static unsafe partial class Win32ShadowProc {
   /// <summary>The subclass identity for the shadow procedure.</summary>
   private const nuint _SubclassId = 3;
 
@@ -29,7 +29,7 @@ internal static unsafe class Win32ShadowProc {
     _shadows[handle] = 0;
     NativeMethods.SetWindowSubclass(
         handle,
-        (nint)(delegate* unmanaged<nint, uint, nint, nint, nuint, nint, nint>)&ShadowProc,
+        ShadowProcPointer,
         _SubclassId,
         0);
   }

@@ -28,6 +28,8 @@ internal sealed class DateTimePickerTests {
     popup.RaiseMouseUp(x, y);
   }
 
+#if NET11_0_OR_GREATER
+  // Drives the gallery application, which, like every application here, targets the newest .NET only.
   [TestCase(2026, 12, 17)]
   [TestCase(2026, 12, 10)]
   [TestCase(2026, 12, 24)]
@@ -44,6 +46,7 @@ internal sealed class DateTimePickerTests {
     Assert.That(picker.Value.Date, Is.Not.EqualTo(new DateTime(year, month, day)));
     Assert.That(picker.Value.Month, Is.EqualTo(month));
   }
+#endif
 
   [Test]
   public void Defaults_show_the_long_date_with_no_check_box() {

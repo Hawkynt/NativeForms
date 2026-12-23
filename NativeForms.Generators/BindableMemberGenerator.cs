@@ -86,6 +86,13 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
 
     sb.AppendLine("                _ => null,");
     sb.AppendLine("            };");
+    // Frameworks without static abstract interface members find the lookup through a registry the
+    // module initializer fills before any of the model's code runs.
+    sb.AppendLine("#if !NET7_0_OR_GREATER");
+    sb.AppendLine("        [global::System.Runtime.CompilerServices.ModuleInitializer]");
+    sb.AppendLine("        internal static void RegisterMemberAccessor()");
+    sb.Append("            => global::Hawkynt.NativeForms.BindableMemberLookup<").Append(self).AppendLine(">.GetMemberAccessor = GetMemberAccessor;");
+    sb.AppendLine("#endif");
     sb.AppendLine("    }");
 
     if (hasNamespace)

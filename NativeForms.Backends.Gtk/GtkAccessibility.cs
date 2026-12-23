@@ -23,7 +23,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// are kept (so a client sees the same one every time) until the control's items change or its peer goes.
 /// </para>
 /// </remarks>
-internal static unsafe class GtkAccessibility {
+internal static unsafe partial class GtkAccessibility {
   // AtkObjectClass vfunc offsets (after GObjectClass, 136 bytes).
   private const int GetNameSlot = 136;
   private const int GetDescriptionSlot = 144;
@@ -196,15 +196,15 @@ internal static unsafe class GtkAccessibility {
 
     // The accessible first: the canvas class names it when its class is initialised.
     _canvasAccessibleType = Register(NativeMethods.gtk_container_accessible_get_type(), "NativeFormsCanvasAccessible",
-        (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&CanvasAccessibleClassInit);
+        CanvasAccessibleClassInitPointer);
     _canvasType = Register(NativeMethods.gtk_fixed_get_type(), "NativeFormsCanvas",
-        (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&CanvasClassInit);
+        CanvasClassInitPointer);
     _elementType = Register(NativeMethods.atk_object_get_type(), "NativeFormsAccessibleElement",
-        (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&ElementClassInit);
+        ElementClassInitPointer);
 
-    var component = new NativeMethods.GInterfaceInfo { InterfaceInit = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&ComponentInit };
+    var component = new NativeMethods.GInterfaceInfo { InterfaceInit = ComponentInitPointer };
     NativeMethods.g_type_add_interface_static(_elementType, NativeMethods.atk_component_get_type(), &component);
-    var action = new NativeMethods.GInterfaceInfo { InterfaceInit = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&ActionInit };
+    var action = new NativeMethods.GInterfaceInfo { InterfaceInit = ActionInitPointer };
     NativeMethods.g_type_add_interface_static(_elementType, NativeMethods.atk_action_get_type(), &action);
   }
 
@@ -233,33 +233,33 @@ internal static unsafe class GtkAccessibility {
     _parentNChildren = (delegate* unmanaged[Cdecl]<nint, int>)Read(klass, GetNChildrenSlot);
     _parentRefChild = (delegate* unmanaged[Cdecl]<nint, int, nint>)Read(klass, RefChildSlot);
     _parentRefStateSet = (delegate* unmanaged[Cdecl]<nint, nint>)Read(klass, RefStateSetSlot);
-    Write(klass, GetNChildrenSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&CanvasNChildren);
-    Write(klass, RefChildSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&CanvasRefChild);
-    Write(klass, RefStateSetSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&CanvasRefStateSet);
+    Write(klass, GetNChildrenSlot, CanvasNChildrenPointer);
+    Write(klass, RefChildSlot, CanvasRefChildPointer);
+    Write(klass, RefStateSetSlot, CanvasRefStateSetPointer);
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void ElementClassInit(nint klass, nint data) {
-    Write(klass, GetNameSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementName);
-    Write(klass, GetDescriptionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementDescription);
-    Write(klass, GetNChildrenSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementNChildren);
-    Write(klass, RefChildSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&ElementRefChild);
-    Write(klass, GetIndexInParentSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementIndexInParent);
-    Write(klass, GetRoleSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementRole);
-    Write(klass, RefStateSetSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementRefStateSet);
+    Write(klass, GetNameSlot, ElementNamePointer);
+    Write(klass, GetDescriptionSlot, ElementDescriptionPointer);
+    Write(klass, GetNChildrenSlot, ElementNChildrenPointer);
+    Write(klass, RefChildSlot, ElementRefChildPointer);
+    Write(klass, GetIndexInParentSlot, ElementIndexInParentPointer);
+    Write(klass, GetRoleSlot, ElementRolePointer);
+    Write(klass, RefStateSetSlot, ElementRefStateSetPointer);
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void ComponentInit(nint iface, nint data) {
-    Write(iface, ComponentGetExtentsSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int*, int*, int*, int*, int, void>)&ElementExtents);
-    Write(iface, ComponentGrabFocusSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementGrabFocus);
+    Write(iface, ComponentGetExtentsSlot, ElementExtentsPointer);
+    Write(iface, ComponentGrabFocusSlot, ElementGrabFocusPointer);
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void ActionInit(nint iface, nint data) {
-    Write(iface, ActionDoActionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, int>)&ElementDoAction);
-    Write(iface, ActionGetNActionsSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementNActions);
-    Write(iface, ActionGetNameSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&ElementActionName);
+    Write(iface, ActionDoActionSlot, ElementDoActionPointer);
+    Write(iface, ActionGetNActionsSlot, ElementNActionsPointer);
+    Write(iface, ActionGetNameSlot, ElementActionNamePointer);
   }
 
   // --- The canvas's accessible ----------------------------------------------------------------

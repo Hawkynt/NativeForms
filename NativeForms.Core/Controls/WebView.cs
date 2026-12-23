@@ -234,7 +234,13 @@ public class WebView : OwnerDrawnControl, IDisposable {
     if (_web is { } web)
       this.Send(web, request);
 
+#if NETFRAMEWORK && !NET46_OR_GREATER
+    // .NET Framework 4.5 cannot ask the completion source to run continuations asynchronously, so the
+    // caller is handed a task that completes on the thread pool rather than on the platform's thread.
+    return request.Completion.Task.ContinueWith(static t => t, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
+#else
     return request.Completion.Task;
+#endif
   }
 
   /// <summary>Hands a script to the engine; its answer comes back through the backend's queue, on the UI thread.</summary>
@@ -487,7 +493,11 @@ public class WebView : OwnerDrawnControl, IDisposable {
   /// <summary>One <see cref="ExecuteScriptAsync(string, CancellationToken)"/> call, from request to result.</summary>
   private sealed class ScriptRequest(string script) {
     public readonly string Script = script;
+#if NETFRAMEWORK && !NET46_OR_GREATER
+    public readonly TaskCompletionSource<string> Completion = new();
+#else
     public readonly TaskCompletionSource<string> Completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+#endif
     public CancellationTokenRegistration Registration;
     public bool Sent;
   }

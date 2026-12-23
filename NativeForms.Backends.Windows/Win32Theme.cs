@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// values is what lets owner-drawn controls track the user's color scheme and DPI. Every value is
 /// snapshotted once at construction; a fresh instance picks up any later theme change.
 /// </summary>
-internal sealed unsafe class Win32Theme : ITheme {
+internal sealed unsafe partial class Win32Theme : ITheme {
   private readonly Font _defaultFont;
   private readonly int _rowHeight;
   private readonly int _scrollBarSize;

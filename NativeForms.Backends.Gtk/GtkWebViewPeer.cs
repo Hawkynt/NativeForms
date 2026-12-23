@@ -28,7 +28,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// the meantime frees the handle and reports nothing.
 /// </para>
 /// </remarks>
-internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
+internal sealed unsafe partial class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   private string? _pendingUrl;
   private string? _pendingHtml;
   private double _zoom = 1.0;
@@ -58,10 +58,10 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   /// <inheritdoc/>
   protected override void OnWidgetRealized() {
     var self = this.PinSelf();
-    NativeMethods.g_signal_connect_data(_widget, "decide-policy", (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, nint, int>)&OnDecidePolicy, self, 0, 0);
-    NativeMethods.g_signal_connect_data(_widget, "load-changed", (nint)(delegate* unmanaged[Cdecl]<nint, int, nint, void>)&OnLoadChanged, self, 0, 0);
-    NativeMethods.g_signal_connect_data(_widget, "load-failed", (nint)(delegate* unmanaged[Cdecl]<nint, int, nint, nint, nint, int>)&OnLoadFailed, self, 0, 0);
-    NativeMethods.g_signal_connect_data(_widget, "notify::title", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnTitle, self, 0, 0);
+    NativeMethods.g_signal_connect_data(_widget, "decide-policy", OnDecidePolicyPointer, self, 0, 0);
+    NativeMethods.g_signal_connect_data(_widget, "load-changed", OnLoadChangedPointer, self, 0, 0);
+    NativeMethods.g_signal_connect_data(_widget, "load-failed", OnLoadFailedPointer, self, 0, 0);
+    NativeMethods.g_signal_connect_data(_widget, "notify::title", OnTitlePointer, self, 0, 0);
 
     if (_zoom != 1.0 && GtkWebKit.set_zoom_level != null)
       GtkWebKit.set_zoom_level(_widget, _zoom);
@@ -119,9 +119,9 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
     var call = GCHandle.ToIntPtr(GCHandle.Alloc(new ScriptCall(this, completed)));
     fixed (byte* text = GtkWebKit.Utf8(script))
       if (GtkWebKit.evaluate_javascript != null)
-        GtkWebKit.evaluate_javascript(_widget, text, -1, null, null, 0, (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScriptEvaluated, call);
+        GtkWebKit.evaluate_javascript(_widget, text, -1, null, null, 0, OnScriptEvaluatedPointer, call);
       else
-        GtkWebKit.run_javascript(_widget, text, 0, (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScriptRun, call);
+        GtkWebKit.run_javascript(_widget, text, 0, OnScriptRunPointer, call);
   }
 
   /// <summary><c>GAsyncReadyCallback</c> for <c>webkit_web_view_evaluate_javascript</c>: the answer is a <c>JSCValue</c>.</summary>
