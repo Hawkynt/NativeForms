@@ -693,14 +693,20 @@ internal abstract class GtkControlPeer : IControlPeer {
 
   /// <summary>Raises <see cref="ContextMenuRequested"/> at a client-space point; returns whether the
   /// core opened a menu, so the caller suppresses the widget's own default one.</summary>
-  private bool RaiseContextMenu(int x, int y) {
-    if (this.ContextMenuRequested is not { } handler)
-      return false;
+  private protected bool RaiseContextMenu(int x, int y) {
+    if (this.ContextMenuRequested is { } handler) {
+      var args = new ContextMenuRequestedEventArgs(new Point(x, y));
+      handler(this, args);
+      if (args.Handled)
+        return true;
+    }
 
-    var args = new ContextMenuRequestedEventArgs(new Point(x, y));
-    handler(this, args);
-    return args.Handled;
+    return this.SuppressesDefaultContextMenu;
   }
+
+  /// <summary>Whether the widget's own default context menu is to be kept closed even when the core
+  /// opened none — a text box whose editing shortcuts are disabled. The base never suppresses it.</summary>
+  private protected virtual bool SuppressesDefaultContextMenu => false;
 
   /// <summary>Native "button-press-event" handler that turns a single right-click into a context-menu
   /// request; every other press falls through untouched.</summary>

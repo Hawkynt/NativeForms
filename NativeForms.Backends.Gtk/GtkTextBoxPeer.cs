@@ -29,6 +29,18 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   private int _alignColumn;
   private int _selectionStart;
   private int _selectionLength;
+  private bool _wordWrap = true;
+  private ScrollBars _scrollBars;
+  private bool _scrollBarsForced;
+  private bool _hideSelection = true;
+  private bool _shortcutsEnabled = true;
+
+  /// <summary>
+  /// Whether the selection is parked in <see cref="_selectionStart"/>/<see cref="_selectionLength"/>
+  /// while the box is unfocused: GTK keeps painting a selection after focus leaves, so hiding one
+  /// means collapsing it on focus-out and putting it back on focus-in.
+  /// </summary>
+  private bool _selectionParked;
 
   /// <summary>The <c>GtkTextView</c> inside the scrolled window, or 0 while single-line.</summary>
   private nint _textView;
@@ -41,9 +53,14 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   /// The caret the core asked for while the widget was reporting a change, or -1. GTK finishes a
   /// keystroke with <c>gtk_editable_set_position</c> <em>after</em> the insertion — and therefore
   /// after "changed" — so a caret placed from a change handler is silently overwritten. The wish is
-  /// parked here and re-applied once the event that carried the edit has been dispatched.
+  /// parked here and re-applied once the event that carried the edit has been dispatched. A
+  /// selection is parked the same way, with its length in <see cref="_lengthToRestore"/> — an
+  /// appended completion selects the part the user did not type.
   /// </summary>
   private int _caretToRestore = -1;
+
+  /// <summary>The length of the selection parked with <see cref="_caretToRestore"/>.</summary>
+  private int _lengthToRestore;
 
   /// <summary>Whether a caret restoration is already queued, so one edit queues at most one.</summary>
   private bool _caretRestoreQueued;
@@ -71,6 +88,9 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
     NativeMethods.gtk_widget_set_visible(_textView, 1);
     return scrolled;
   }
+
+  /// <inheritdoc />
+  private protected override bool SuppressesDefaultContextMenu => !_shortcutsEnabled;
 
   /// <inheritdoc />
   protected override void ApplyText(string text) {
@@ -109,8 +129,88 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
         var draw = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnTextViewDraw;
         NativeMethods.g_signal_connect_data(
             _textView, "draw", draw, GCHandle.ToIntPtr(_selfHandle), 0, NativeMethods.G_CONNECT_AFTER);
+
+        // The view, not the scrolled window, receives the right-click and the Menu key, and answers
+        // both with its own menu; these give the core (and a disabled-shortcuts box) first say.
+        var press = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnViewButtonPress;
+        NativeMethods.g_signal_connect_data(_textView, "button-press-event", press, GCHandle.ToIntPtr(_selfHandle), 0, 0);
+        var menu = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int>)&OnViewPopupMenu;
+        NativeMethods.g_signal_connect_data(_textView, "popup-menu", menu, GCHandle.ToIntPtr(_selfHandle), 0, 0);
       }
+
+      // Connected ahead of the shared focus signals, so the selection is parked before the core
+      // hears the box lost focus.
+      var focusIn = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnEditFocusIn;
+      var focusOut = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnEditFocusOut;
+      var editor = _multiline ? _textView : _widget;
+      NativeMethods.g_signal_connect_data(editor, "focus-in-event", focusIn, GCHandle.ToIntPtr(_selfHandle), 0, 0);
+      NativeMethods.g_signal_connect_data(editor, "focus-out-event", focusOut, GCHandle.ToIntPtr(_selfHandle), 0, 0);
     }
+  }
+
+  /// <inheritdoc />
+  public void SetWordWrap(bool wordWrap) {
+    _wordWrap = wordWrap;
+    if (_widget != 0 && _multiline)
+      this.ApplyWrapAndScrollBars();
+  }
+
+  /// <inheritdoc />
+  public void SetScrollBars(ScrollBars scrollBars, bool forced) {
+    _scrollBars = scrollBars;
+    _scrollBarsForced = forced;
+    if (_widget != 0 && _multiline)
+      this.ApplyWrapAndScrollBars();
+  }
+
+  /// <inheritdoc />
+  public void SetHideSelection(bool hideSelection) {
+    _hideSelection = hideSelection;
+    if (!hideSelection && _selectionParked)
+      this.UnparkSelection();
+  }
+
+  /// <inheritdoc />
+  public void SetShortcutsEnabled(bool enabled) => _shortcutsEnabled = enabled;
+
+  /// <summary>
+  /// Pushes the wrap mode and the bar policy together, because they decide each other: a wrapping
+  /// view never scrolls sideways (WinForms ignores a horizontal bar while words wrap), and a bar that
+  /// is not wanted is <c>EXTERNAL</c> rather than <c>NEVER</c> so the caret still scrolls into view.
+  /// </summary>
+  private void ApplyWrapAndScrollBars() {
+    NativeMethods.gtk_text_view_set_wrap_mode(_textView, _wordWrap ? NativeMethods.GTK_WRAP_WORD_CHAR : NativeMethods.GTK_WRAP_NONE);
+    var shown = _scrollBarsForced ? NativeMethods.GTK_POLICY_ALWAYS : NativeMethods.GTK_POLICY_AUTOMATIC;
+    var horizontal = _wordWrap
+        ? NativeMethods.GTK_POLICY_NEVER
+        : (_scrollBars & ScrollBars.Horizontal) != 0 ? shown : NativeMethods.GTK_POLICY_EXTERNAL;
+    var vertical = (_scrollBars & ScrollBars.Vertical) != 0 ? shown : NativeMethods.GTK_POLICY_EXTERNAL;
+    NativeMethods.gtk_scrolled_window_set_policy(_widget, horizontal, vertical);
+  }
+
+  /// <summary>Collapses a visible selection as focus leaves, remembering it for the way back.</summary>
+  private void ParkSelection() {
+    if (!_hideSelection || _selectionParked || _widget == 0)
+      return;
+
+    var (start, length) = this.GetSelection();
+    if (length == 0)
+      return;
+
+    _selectionStart = start;
+    _selectionLength = length;
+    _selectionParked = true;
+    this.ApplySelection(start + length, 0);
+  }
+
+  /// <summary>Puts a parked selection back, unless the user's own focus gesture already chose one.</summary>
+  private void UnparkSelection() {
+    if (!_selectionParked)
+      return;
+
+    _selectionParked = false;
+    if (_widget != 0 && this.GetSelection().Length == 0)
+      this.ApplySelection(_selectionStart, _selectionLength);
   }
 
   /// <summary>
@@ -248,12 +348,19 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   public void SetSelection(int start, int length) {
     _selectionStart = start;
     _selectionLength = length;
-    if (_changeDepth > 0 && length == 0)
-      this.QueueCaretRestore(start);
+    if (_changeDepth > 0)
+      this.QueueCaretRestore(start, length);
 
-    if (_widget == 0)
+    // A selection set while the box is unfocused and hiding its selection stays parked: it shows
+    // when focus comes back, exactly like a selection the user made before leaving.
+    if (_widget == 0 || _selectionParked)
       return;
 
+    this.ApplySelection(start, length);
+  }
+
+  /// <summary>Selects a range in whichever widget kind the box currently is.</summary>
+  private void ApplySelection(int start, int length) {
     if (_multiline) {
       var buffer = this.Buffer;
       NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var bound, start);
@@ -265,7 +372,7 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
 
   /// <inheritdoc />
   public (int Start, int Length) GetSelection() {
-    if (_widget == 0)
+    if (_widget == 0 || _selectionParked)
       return (_selectionStart, _selectionLength);
 
     if (_multiline) {
@@ -303,9 +410,10 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
     if (_alignColumn != 0)
       this.ApplyTextAlign();
 
-    if (_multiline)
+    if (_multiline) {
       NativeMethods.gtk_text_view_set_editable(_textView, Bool(!_readOnly));
-    else {
+      this.ApplyWrapAndScrollBars();
+    } else {
       if (_placeholder.Length != 0)
         NativeMethods.gtk_entry_set_placeholder_text(_widget, _placeholder);
 
@@ -320,6 +428,7 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
       NativeMethods.gtk_editable_set_editable(_widget, Bool(!_readOnly));
     }
 
+    _selectionParked = false; // a fresh widget has not lost focus yet
     this.SetSelection(_selectionStart, _selectionLength);
   }
 
@@ -343,8 +452,9 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   /// pattern <c>Post</c> uses, so a peer disposed in between cannot be resurrected through a
   /// dangling pin.
   /// </summary>
-  private void QueueCaretRestore(int caret) {
+  private void QueueCaretRestore(int caret, int length) {
     _caretToRestore = caret;
+    _lengthToRestore = length;
     if (_caretRestoreQueued)
       return;
 
@@ -362,7 +472,7 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
     var caret = _caretToRestore;
     _caretToRestore = -1;
     if (caret >= 0 && _widget != 0)
-      this.SetSelection(caret, 0);
+      this.SetSelection(caret, _lengthToRestore);
   }
 
   /// <summary>Raises <see cref="KeyDown"/> and reports whether a handler consumed the key.</summary>
@@ -400,6 +510,50 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
       ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
       return peer.RaiseKeyDown(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State)) ? 1 : 0;
     }
+  }
+
+  /// <summary>Native "focus-in-event" handler on the editing widget: shows a parked selection again.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnEditFocusIn(nint widget, nint eventPtr, nint userData) {
+    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTextBoxPeer peer)
+      peer.UnparkSelection();
+
+    return 0;
+  }
+
+  /// <summary>Native "focus-out-event" handler on the editing widget: hides the selection when asked to.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnEditFocusOut(nint widget, nint eventPtr, nint userData) {
+    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTextBoxPeer peer)
+      peer.ParkSelection();
+
+    return 0;
+  }
+
+  /// <summary>Native "button-press-event" handler on the multiline view: a right-click is offered to
+  /// the core first, and the view's own menu stays shut when it took it or shortcuts are off.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnViewButtonPress(nint widget, nint eventPtr, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkTextBoxPeer peer)
+      return 0;
+
+    unsafe {
+      ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+      if (e.Type != NativeMethods.GDK_BUTTON_PRESS || e.Button != 3)
+        return 0;
+
+      return peer.RaiseContextMenu((int)e.X, (int)e.Y) ? 1 : 0;
+    }
+  }
+
+  /// <summary>Native "popup-menu" handler on the multiline view (Shift+F10 / Menu key).</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnViewPopupMenu(nint widget, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkTextBoxPeer peer)
+      return 0;
+
+    NativeMethods.gtk_widget_get_allocation(widget, out var allocation);
+    return peer.RaiseContextMenu(allocation.Width / 2, allocation.Height / 2) ? 1 : 0;
   }
 
   /// <summary>

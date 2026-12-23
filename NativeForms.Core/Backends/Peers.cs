@@ -380,6 +380,26 @@ public interface ITextBoxPeer : IControlPeer {
   /// that way.</summary>
   void SetTextAlign(ContentAlignment alignment) { }
 
+  /// <summary>Wraps a multiline box's long lines at its right edge, or lets them scroll sideways. The core
+  /// only sends <see langword="false"/> to a fresh widget, which starts wrapping.</summary>
+  void SetWordWrap(bool wordWrap) { }
+
+  /// <summary>
+  /// Shows a multiline box's scroll bars: <paramref name="forced"/> keeps a bar on screen at all times (a
+  /// <see cref="TextBox"/>'s, as the Win32 <c>EDIT</c> draws them), otherwise a bar appears only while the text
+  /// overflows that way (a <see cref="RichTextBox"/>'s). A box without a bar still scrolls with the caret.
+  /// Sent once on realization and on every change.
+  /// </summary>
+  void SetScrollBars(ScrollBars scrollBars, bool forced) { }
+
+  /// <summary>Whether the selection disappears while the widget does not have the focus. The core only sends
+  /// <see langword="false"/> to a fresh widget, which starts hiding it.</summary>
+  void SetHideSelection(bool hideSelection) { }
+
+  /// <summary>Whether the editor's own context menu (cut, copy, paste …) opens. The core swallows the editing
+  /// shortcuts itself; it only sends <see langword="false"/> to a fresh widget.</summary>
+  void SetShortcutsEnabled(bool enabled) { }
+
   /// <summary>Selects <paramref name="length"/> characters starting at <paramref name="start"/> (length 0 places the caret).</summary>
   void SetSelection(int start, int length);
 

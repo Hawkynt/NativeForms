@@ -55,6 +55,11 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
   private int _maxLength;
   private int _selectionStart;
   private int _selectionLength;
+  private bool _wordWrap = true;
+  private ScrollBars _scrollBars;
+  private bool _scrollBarsForced = true;
+  private bool _hideSelection = true;
+  private bool _shortcutsEnabled = true;
   private nint _parentHandle;
   private int _controlId;
 
@@ -68,13 +73,31 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
   protected override string WindowClass => "EDIT";
 
   /// <inheritdoc/>
+  /// <remarks>
+  /// A multiline box carries its scroll bars, and wraps unless <c>ES_AUTOHSCROLL</c> lets its lines run on —
+  /// both creation-time styles, like <c>ES_NOHIDESEL</c>, so changing any of them rebuilds the window.
+  /// </remarks>
   protected override uint ExtraStyle
       => NativeMethods.WS_TABSTOP
          | (_hasFrame ? NativeMethods.WS_BORDER : 0)
          | _alignStyle
+         | (_hideSelection ? 0 : NativeMethods.ES_NOHIDESEL)
+         | this.ExtraEditStyle
          | (_multiline
-             ? NativeMethods.ES_MULTILINE | NativeMethods.ES_AUTOVSCROLL | NativeMethods.WS_VSCROLL
+             ? NativeMethods.ES_MULTILINE | NativeMethods.ES_AUTOVSCROLL
+               | (_wordWrap ? 0 : NativeMethods.ES_AUTOHSCROLL)
+               | ((_scrollBars & ScrollBars.Vertical) != 0 ? NativeMethods.WS_VSCROLL : 0)
+               | ((_scrollBars & ScrollBars.Horizontal) != 0 ? NativeMethods.WS_HSCROLL : 0)
              : NativeMethods.ES_AUTOHSCROLL);
+
+  /// <summary>The style bits a subclass adds for its window class (the rich edit's selection bar, forced bars).</summary>
+  private protected virtual uint ExtraEditStyle => 0;
+
+  /// <summary>Whether the bars stay on screen when there is nothing to scroll.</summary>
+  private protected bool ScrollBarsForced => _scrollBarsForced;
+
+  /// <summary>Whether a multiline box wraps its lines.</summary>
+  private protected bool WordWrap => _wordWrap;
 
   /// <inheritdoc/>
   internal override void CreateChildHandle(nint parent, int controlId) {
@@ -138,6 +161,14 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
         && msg is NativeMethods.WM_KEYDOWN or NativeMethods.WM_SYSKEYDOWN
         && peer.RaiseKeyDown(wParam))
       return 0;
+
+    // Without shortcuts the edit's own cut/copy/paste menu stays closed, while a ContextMenuStrip the
+    // core opens through the pointer subclass further down the chain still does: it is asked here, and
+    // the message goes no further either way.
+    if (peer is { _shortcutsEnabled: false } && msg == NativeMethods.WM_CONTEXTMENU) {
+      peer.OnContextMenu(lParam);
+      return 0;
+    }
 
     var result = NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
 
@@ -233,6 +264,39 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
   }
 
   /// <inheritdoc/>
+  public void SetWordWrap(bool wordWrap) {
+    if (_wordWrap == wordWrap)
+      return;
+
+    _wordWrap = wordWrap;
+    if (_multiline)
+      this.Rebuild();
+  }
+
+  /// <inheritdoc/>
+  public void SetScrollBars(ScrollBars scrollBars, bool forced) {
+    if (_scrollBars == scrollBars && _scrollBarsForced == forced)
+      return;
+
+    _scrollBars = scrollBars;
+    _scrollBarsForced = forced;
+    if (_multiline)
+      this.Rebuild();
+  }
+
+  /// <inheritdoc/>
+  public void SetHideSelection(bool hideSelection) {
+    if (_hideSelection == hideSelection)
+      return;
+
+    _hideSelection = hideSelection;
+    this.Rebuild();
+  }
+
+  /// <inheritdoc/>
+  public void SetShortcutsEnabled(bool enabled) => _shortcutsEnabled = enabled;
+
+  /// <inheritdoc/>
   public void SetHasFrame(bool hasFrame) {
     if (_hasFrame == hasFrame)
       return;
@@ -267,7 +331,7 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
   /// recreate <see cref="SetMultiline"/> uses; the control id is reused, so the parent's
   /// <c>WM_COMMAND</c> routing keeps working.
   /// </summary>
-  private void Rebuild() {
+  private protected void Rebuild() {
     if (Handle == 0)
       return;
 
