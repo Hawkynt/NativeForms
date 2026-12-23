@@ -10,6 +10,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   private const string Forms = "System.Windows.Forms";
   private const string Toolkit = "Hawkynt.NativeForms";
   private const string Components = Toolkit + ".ComponentModel";
+  private const string SourcePrinting = "System.Drawing.Printing";
+  private const string Printing = Toolkit + ".Printing";
   private readonly WinFormsMapping Mapping = mapping;
   private readonly HashSet<string> _imports = new(StringComparer.Ordinal);
   private readonly Dictionary<string, string> _fields = new(StringComparer.Ordinal);
@@ -73,6 +75,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       "Bitmap" or "Image" or "Font" or "FontStyle" => "System.Drawing." + written,
       "Application" or "MessageBox" or "MessageBoxButtons" or "MessageBoxIcon" or "MethodInvoker" or "Cursors" or "RowStyle" or "ColumnStyle" => Forms + "." + written,
       _ when ColumnKind(written) is not null => Forms + "." + written,
+      _ when PrintingType(written) is not null && syntax.SyntaxTree.GetCompilationUnitRoot().Usings.Any(u => u.Name?.ToString() == SourcePrinting) => SourcePrinting + "." + written,
       _ => null,
     });
   }
@@ -110,6 +113,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return Toolkit + "." + (Mapping.FindType(type)?.Target ?? name);
     }
 
+    if (type.StartsWith(SourcePrinting + ".", StringComparison.Ordinal))
+      return PrintingType(Simple(type));
+
     return type switch {
       "System.Drawing.Font" or "System.Drawing.FontStyle" or "System.Drawing.ContentAlignment" => Toolkit + ".Drawing." + Simple(type),
       "System.Drawing.Image" or "System.Drawing.Bitmap" or "System.Drawing.Icon" => Toolkit + ".Drawing.IImage",
@@ -117,6 +123,14 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       _ => null,
     };
   }
+
+  // System.Drawing.Printing keeps its shape in Hawkynt.NativeForms.Printing; its handler delegates become EventHandler<T>.
+  private static string? PrintingType(string name) => name switch {
+    "PrintPageEventHandler" or "PrintEventHandler" or "QueryPageSettingsEventHandler" => $"System.EventHandler<global::{Printing}.{name[..^"Handler".Length]}Args>",
+    "PrintDocument" or "PrintPageEventArgs" or "PrintEventArgs" or "QueryPageSettingsEventArgs" or "PageSettings" or "PrinterSettings"
+      or "Margins" or "PaperSize" or "PaperKind" or "PrintRange" or "Duplex" or "PrintAction" or "InvalidPrinterException" => Printing + "." + name,
+    _ => null,
+  };
 
   public override SyntaxNode? VisitUsingDirective(UsingDirectiveSyntax node) {
     if (this.SuiteUsing(node))
@@ -130,6 +144,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == Forms) {
       this.Record(node, Forms, "Import the NativeForms namespace.");
       return node.WithName(ParseName(Toolkit).WithTriviaFrom(node.Name));
+    }
+    if (node.Alias is null && node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == SourcePrinting) {
+      this.Record(node, SourcePrinting, "Import the NativeForms printing namespace.");
+      return node.WithName(ParseName(Printing).WithTriviaFrom(node.Name));
     }
     return base.VisitUsingDirective(node);
   }
@@ -164,6 +182,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     // Unqualified names which are unchanged stay readable and round-trip in the designer.
     if (target == Toolkit + "." + node.Identifier.ValueText && node.Identifier.ValueText is not "Timer" and not "ApplicationConfiguration") {
       _imports.Add(Toolkit);
+      return node;
+    }
+    if (target == Printing + "." + node.Identifier.ValueText) {
+      _imports.Add(Printing);
       return node;
     }
     return ParseName("global::" + target).WithTriviaFrom(node);

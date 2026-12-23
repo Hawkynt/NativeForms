@@ -417,6 +417,35 @@ internal sealed class ToolkitCatalogTests {
     });
   }
 
+  [TestCase("PrintDocument", "DocumentName", "PrintPage")]
+  [TestCase("PrintDialog", "AllowSomePages", "HelpRequest")]
+  [TestCase("PageSetupDialog", "EnableMetric", "HelpRequest")]
+  public void Given_APrintingComponent_When_Listed_Then_TheTrayOffersIt(string type, string property, string @event) {
+    var component = Catalog.Find(type);
+    Assert.That(component, Is.Not.Null);
+    Assert.Multiple(() => {
+      Assert.That(component!.Category, Is.EqualTo("Components"));
+      Assert.That(Catalog.Toolbox, Does.Contain(component));
+      Assert.That(component.FindProperty(property), Is.Not.Null);
+      Assert.That(component.FindProperty("PrinterSettings"), Is.Null, "the printer is chosen at run time");
+      Assert.That(component.FindEvent(@event), Is.Not.Null);
+    });
+  }
+
+  [Test]
+  public void Given_ThePrintPreview_When_Listed_Then_TheControlIsOfferedAndTheDialogIsCreatedInCode() {
+    var control = Catalog.Find("PrintPreviewControl");
+    var dialog = Catalog.Find("PrintPreviewDialog");
+    Assert.Multiple(() => {
+      Assert.That(control?.Category, Is.EqualTo("Data and visualization"));
+      Assert.That(Catalog.Toolbox, Does.Contain(control));
+      Assert.That(control!.FindProperty("Zoom")?.PropertyType, Is.EqualTo(typeof(double)));
+      Assert.That(control.FindEvent("StartPageChanged"), Is.Not.Null);
+      Assert.That(dialog, Is.Not.Null);
+      Assert.That(Catalog.Toolbox, Does.Not.Contain(dialog));
+    });
+  }
+
   [Test]
   public void Given_ADialogsDefaults_When_Read_Then_TheyAreAFreshDialogs() {
     var save = Catalog.Find("SaveFileDialog")!;

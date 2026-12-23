@@ -21,6 +21,7 @@ public sealed partial class WinFormsMapping {
   private const string OwnerDrawGraphics = "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.";
   private const string MemberByName = "Where the importer knows the item type it writes the typed SetDisplayMember/SetValueMember instead; otherwise the name resolves through the item's [Bindable] lookup, and an item without one is its own text or value.";
   private const string BindingListChange = "{e}.ChangeType switch { global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Added => global::System.ComponentModel.ListChangedType.ItemAdded, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Removed => global::System.ComponentModel.ListChangedType.ItemDeleted, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Replaced => global::System.ComponentModel.ListChangedType.ItemChanged, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Moved => global::System.ComponentModel.ListChangedType.ItemMoved, _ => global::System.ComponentModel.ListChangedType.Reset }";
+  private const string AntiAliasedPreview = "The preview always draws pages anti-aliased, as every backend draws text and curves; there is no aliased mode to choose.";
 
   /// <summary>The mapping NativeForms ships.</summary>
   public static WinFormsMapping Default { get; } = new(CurrentVersion, CreateTypes(), CreateEnums());
@@ -1221,15 +1222,47 @@ public sealed partial class WinFormsMapping {
       ],
     },
 
+
+    // Printing (#353). PrintDocument keeps its System.Drawing.Printing shape in Hawkynt.NativeForms.Printing;
+    // a PrintPage handler draws through IGraphics, so GDI+ calls in its body are #470's to translate.
+    Map("System.Drawing.Printing.PrintDocument", Component, "Printing.PrintDocument") with {
+      Properties = [
+        ..Same("DocumentName", "OriginAtMargins"),
+      ],
+      Events = [
+        ..Same("BeginPrint", "EndPrint", "QueryPageSettings"),
+        SameWith("PrintPage", "The handler draws on PrintPageEventArgs.Graphics, an IGraphics in hundredths of an inch; GDI+ calls in its body need the System.Drawing translation (#470)."),
+      ],
+    },
+    Map("PrintDialog", "CommonDialog", "PrintDialog") with {
+      Properties = [
+        ..Same("AllowCurrentPage", "AllowPrintToFile", "AllowSelection", "AllowSomePages", "Document", "PrintToFile", "ShowHelp", "ShowNetwork", "UseEXDialog"),
+      ],
+    },
+    Map("PageSetupDialog", "CommonDialog", "PageSetupDialog") with {
+      Properties = [
+        ..Same("AllowMargins", "AllowOrientation", "AllowPaper", "AllowPrinter", "Document", "EnableMetric", "MinMargins", "ShowHelp", "ShowNetwork"),
+      ],
+    },
+    Map("PrintPreviewControl", "Control", "PrintPreviewControl") with {
+      Properties = [
+        ..Same("AutoZoom", "Columns", "Document", "Rows", "StartPage", "Zoom"),
+        Drop("UseAntiAlias", AntiAliasedPreview),
+      ],
+      Events = [
+        ..Same("StartPageChanged"),
+      ],
+    },
+    Map("PrintPreviewDialog", "Form", "PrintPreviewDialog") with {
+      Properties = [
+        ..Same("Document"),
+        Drop("UseAntiAlias", AntiAliasedPreview),
+      ],
+    },
     // No NativeForms counterpart (yet).
     Map("MdiClient", "Control", "MdiClient") with {
       Note = "The client area of an MDI container; IsMdiContainer creates it, so a designer never writes one.",
     },
-    Missing("PrintPreviewControl", "Control", WinFormsFallback.Placeholder, "No printing support."),
-    Missing("PrintPreviewDialog", "Form", WinFormsFallback.ConditionalCode, "No printing support."),
-    Missing("PrintDialog", "CommonDialog", WinFormsFallback.ConditionalCode, "No printing support."),
-    Missing("PageSetupDialog", "CommonDialog", WinFormsFallback.ConditionalCode, "No printing support."),
-    Missing("System.Drawing.Printing.PrintDocument", Component, WinFormsFallback.ConditionalCode, "No printing support."),
     Missing("ThreadExceptionDialog", "Form", WinFormsFallback.ConditionalCode, "Created in code, not designed; NativeForms has no stock exception dialog."),
     Missing("ToolStripOverflowButton", "ToolStripDropDownButton", WinFormsFallback.ConditionalCode, "Created by the tool strip itself, never designed."),
     Missing("ToolStripOverflow", "ToolStripDropDown", WinFormsFallback.ConditionalCode, "Created by the tool strip itself, never designed."),
