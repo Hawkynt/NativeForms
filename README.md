@@ -86,7 +86,7 @@ reflection-free two-way `PropertyBinding<T>` live in `Hawkynt.NativeForms.Compon
 
 ## 🖼️ Screenshots
 
-Explore all 18 tabs in `NativeForms.Demo`, in the order they appear in the app. The demo's
+Explore all 19 tabs in `NativeForms.Demo`, in the order they appear in the app. The demo's
 `--autopilot` walkthrough captured these on Linux with GTK. Click any image for the full view.
 
 | | | |
@@ -97,7 +97,7 @@ Explore all 18 tabs in `NativeForms.Demo`, in the order they appear in the app. 
 | ![Context menus and attach points](docs/screenshots/19-menus.png)<br>**Menus** | ![Toolbars with hosted controls](docs/screenshots/20-toolbars.png)<br>**Tools** | ![Day shading, blocked dates and time pickers](docs/screenshots/21-datetime.png)<br>**Date/Time** |
 | ![PictureBox sizing and transparency](docs/screenshots/24-images.png)<br>**Images** | ![Navigation rail, chips and notifications](docs/screenshots/28-widgets.png)<br>**Widgets** | ![Property grid and code editor](docs/screenshots/29-editors.png)<br>**Editors** |
 | ![Native and themed controls side by side](docs/screenshots/30-native.png)<br>**Native** | ![Embedded page in WebKitGTK](docs/screenshots/31-web.png)<br>**Web** | ![GraphView pipeline with connected ports](docs/screenshots/32-diagram.png)<br>**Diagram** |
-| ![MDI child forms tiled in a workspace](docs/screenshots/33-mdi.png)<br>**MDI** | | |
+| ![MDI child forms tiled in a workspace](docs/screenshots/33-mdi.png)<br>**MDI** | ![Two-page invoice in the print preview](docs/screenshots/34-print.png)<br>**Print** | |
 
 See the [colour mixer](docs/screenshots/25-colorpicker-mixer.png), [docking overlays](docs/screenshots/docking-drag.png),
 [month scheduler](docs/screenshots/calendar-month.png), [modal dialog](docs/screenshots/messagebox.png)
