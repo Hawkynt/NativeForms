@@ -3200,6 +3200,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `SetDate` stays a translate rule. The converted form compiles and runs with every value
       (`WinFormsTierTests`), and the designer lists, edits and round-trips the members
       (`DesignDateControlMembersTests`).
+- [x] Scrolling containers map completely (#439): `ScrollableControl.AutoScroll`, `AutoScrollMargin`,
+      `AutoScrollMinSize` and `Scroll` are native on `Panel`, `UserControl`, `FlowLayoutPanel`, `TableLayoutPanel`,
+      `TabPage`, `SplitterPanel` and `Form`, and dropped with the reason on the controls WinForms does not let
+      scroll (`SplitContainer`, `UpDownBase`, `PropertyGrid`, `ToolStrip`); a converted settings form with scroll
+      members, a `Scroll` handler and a `ScrollToControl` override compiles and reopens (`WinFormsConversionTests`).
 - [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
       `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle`, `Icon`, `RightToLeft` and `Tag` carried over
       (#463), `ContainerControl`, `Site` and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind

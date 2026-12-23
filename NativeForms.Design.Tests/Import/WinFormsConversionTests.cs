@@ -1697,6 +1697,79 @@ internal sealed class WinFormsConversionTests {
     Assert.That(group.FlatStyle, Is.EqualTo(FlatStyle.Flat));
   }
 
+  [Test]
+  public void Given_scrolling_containers_with_their_Windows_Forms_members_Then_the_import_maps_every_one_and_the_code_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Settings.Designer.cs"] = """
+        namespace Store;
+        partial class Settings {
+          private void InitializeComponent() {
+            this.page = new System.Windows.Forms.Panel();
+            this.flow = new System.Windows.Forms.FlowLayoutPanel();
+            this.SuspendLayout();
+            this.page.AutoScroll = true;
+            this.page.AutoScrollMargin = new System.Drawing.Size(0, 12);
+            this.page.AutoScrollMinSize = new System.Drawing.Size(400, 600);
+            this.page.Location = new System.Drawing.Point(0, 0);
+            this.page.Name = "page";
+            this.page.Size = new System.Drawing.Size(200, 300);
+            this.page.Scroll += new System.Windows.Forms.ScrollEventHandler(this.page_Scroll);
+            this.flow.AutoScroll = true;
+            this.flow.Name = "flow";
+            this.flow.Size = new System.Drawing.Size(100, 100);
+            this.AutoScroll = true;
+            this.AutoScrollMinSize = new System.Drawing.Size(640, 480);
+            this.ClientSize = new System.Drawing.Size(320, 240);
+            this.Controls.Add(this.flow);
+            this.Controls.Add(this.page);
+            this.Scroll += new System.Windows.Forms.ScrollEventHandler(this.page_Scroll);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.Panel page;
+          private System.Windows.Forms.FlowLayoutPanel flow;
+        }
+        """,
+      ["Settings.cs"] = """
+        using System.Drawing;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Settings : Form {
+          public Settings() {
+            InitializeComponent();
+            page.DockPadding.All = 4;
+            page.AutoScrollPosition = new Point(0, 40);
+            page.VerticalScroll.SmallChange = 20;
+            page.ScrollControlIntoView(flow);
+            page.SetAutoScrollMargin(0, 8);
+            flow.AutoScrollOffset = new Point(0, 4);
+          }
+          protected override Point ScrollToControl(Control activeControl) => AutoScrollPosition;
+          private void page_Scroll(object sender, ScrollEventArgs e) {
+            if (e.ScrollOrientation == ScrollOrientation.VerticalScroll && e.Type != ScrollEventType.EndScroll)
+              Text = (e.NewValue - e.OldValue + page.VerticalScroll.Value + page.HorizontalScroll.Maximum).ToString();
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Settings.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted.Split('\n').Select(l => l.TrimStart()), Has.None.StartsWith("#if"), converted);
+      Assert.That(result.Files["Settings.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Settings.cs"]);
+      Assert.That(converted, Does.Contain("this.page.Scroll += this.page_Scroll;").And.Contain("this.Scroll += this.page_Scroll;"), converted);
+    });
+
+    var scene = DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog);
+    var page = (Panel)scene.Find("page")!;
+    Assert.Multiple(() => {
+      Assert.That(page.AutoScroll, Is.True);
+      Assert.That(page.AutoScrollMargin, Is.EqualTo(new System.Drawing.Size(0, 12)));
+      Assert.That(page.AutoScrollMinSize, Is.EqualTo(new System.Drawing.Size(400, 600)));
+      Assert.That(((FlowLayoutPanel)scene.Find("flow")!).AutoScroll, Is.True);
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

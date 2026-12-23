@@ -54,7 +54,13 @@ public sealed partial class WinFormsMapping {
     },
     Map("ScrollableControl", "Control", null) with {
       IsBase = true,
-      Note = "Scrolling belongs to Panel and Form in NativeForms.",
+      Note = "Scrolling belongs to Panel (and every panel-based container) and Form in NativeForms; controls that do not scroll drop these members.",
+      Properties = [
+        ..Same("AutoScroll", "AutoScrollMargin", "AutoScrollMinSize"),
+      ],
+      Events = [
+        ..Same("Scroll"),
+      ],
     },
     Map("ContainerControl", "ScrollableControl", null) with {
       IsBase = true,
@@ -97,7 +103,11 @@ public sealed partial class WinFormsMapping {
         Unsupported("DataSource", WinFormsFallback.ConditionalCode, "The designer does not offer DataSource on list controls; bind the items to a view model with Bind, or set DataSource in code."),
       ],
     },
-    Map("UpDownBase", "ContainerControl", "UpDownBase") with { IsBase = true },
+    Map("UpDownBase", "ContainerControl", "UpDownBase") with {
+      IsBase = true,
+      Properties = [..NoScrolling("an up-down control").Where(static m => m.Source != "Scroll")],
+      Events = [..NoScrolling("an up-down control").Where(static m => m.Source == "Scroll")],
+    },
     Map("ScrollBar", "Control", "ScrollBar") with {
       IsBase = true,
       Properties = [
@@ -230,7 +240,6 @@ public sealed partial class WinFormsMapping {
     },
     Map("Panel", "ScrollableControl", "Panel") with {
       Properties = [
-        ..Same("AutoScroll"),
         Enum("BorderStyle"),
       ],
     },
@@ -263,11 +272,13 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("IsSplitterFixed", "Panel1Collapsed", "Panel1MinSize", "Panel2Collapsed", "Panel2MinSize", "SplitterDistance", "SplitterIncrement", "SplitterWidth"),
         Enum("BorderStyle"),
+        ..NoScrolling("a split container").Where(static m => m.Source != "Scroll"),
         Enum("FixedPanel"),
         Enum("Orientation"),
       ],
       Events = [
         ..Same("SplitterMoved", "SplitterMoving"),
+        ..NoScrolling("a split container").Where(static m => m.Source == "Scroll"),
       ],
       Methods = [
         ..Same("Panel1.Controls.Add", "Panel2.Controls.Add"),
@@ -638,12 +649,14 @@ public sealed partial class WinFormsMapping {
         SameWith("SelectedObject", "The object describes itself through IGridEditable instead of reflection: the importer marks each class of the project assigned to it [GridEditable] (and partial), so the source generator writes its rows, and reports any other object."),
         SameWith("ToolbarVisible", "NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it."),
         Drop("UseCompatibleTextRendering", TextRendering),
+        ..NoScrolling("a property grid").Where(static m => m.Source != "Scroll"),
       ],
       Events = [
         ..Same("PropertySortChanged", "PropertyValueChanged", "SelectedObjectsChanged"),
         new("SelectedGridItemChanged", WinFormsMemberKind.Rename, "SelectedRowChanged", WinFormsConversion.EventArgs,
           "The handler takes SelectedRowChangedEventArgs: OldSelection and NewSelection are rows, whose Label is Name and whose value is Get().", Args: "SelectedRowChangedEventArgs"),
         Drop("PropertyTabChanged", "A NativeForms grid has the one Properties tab, so no tab change can happen; WinForms adds other tabs only through PropertyTabs, which does not carry over."),
+        ..NoScrolling("a property grid").Where(static m => m.Source == "Scroll"),
       ],
     },
     Map("WebBrowser", "WebBrowserBase", "WebView") with {
@@ -675,6 +688,8 @@ public sealed partial class WinFormsMapping {
 
     // Menus and tool strips.
     Map("ToolStrip", "ScrollableControl", "ToolStrip") with {
+      Properties = [..NoScrolling("a tool strip").Where(static m => m.Source != "Scroll")],
+      Events = [..NoScrolling("a tool strip").Where(static m => m.Source == "Scroll")],
       Methods = [
         ..Same("Items.Add", "Items.AddRange"),
       ],
@@ -1002,6 +1017,17 @@ public sealed partial class WinFormsMapping {
     EnumMap("ToolTipIcon", "ToolTipIcon", "None", "Info", "Warning", "Error"),
     EnumMap("TreeViewDrawMode", "TreeViewDrawMode", "Normal", "OwnerDrawText", "OwnerDrawAll"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
+  ];
+
+  /// <summary>
+  /// The ScrollableControl members of a control that never scrolls itself: WinForms hides AutoScroll and
+  /// its sizes from the designer on it (Browsable(false)), so it never shows bars and Scroll never fires.
+  /// </summary>
+  private static IEnumerable<WinFormsMemberMap> NoScrolling(string control) => [
+    Drop("AutoScroll", $"WinForms hides it on {control}, which does not scroll its own content."),
+    Drop("AutoScrollMargin", $"Only counts while AutoScroll is on, which WinForms hides on {control}: it does not scroll its own content."),
+    Drop("AutoScrollMinSize", $"Only counts while AutoScroll is on, which WinForms hides on {control}: it does not scroll its own content."),
+    Drop("Scroll", $"{char.ToUpperInvariant(control[0])}{control[1..]} never scrolls its own content, so the event never fires."),
   ];
 
   /// <summary>The mouse arguments WinForms passes a tray icon's handlers: the button and clicks, at 0, 0.</summary>
