@@ -51,6 +51,12 @@ internal sealed partial class MainForm {
     });
     grid.PropertyValueChanged += (_, e) => this.SetStatus($"PropertyGrid: {e.Row.Name} = {e.NewValue}.");
 
+    // The WinForms-style chrome: the sort toolbar and a commands pane above the description strip.
+    grid.ToolbarVisible = true;
+    grid.PropertySortChanged += (_, _) => this.SetStatus($"PropertyGrid: sorted {grid.PropertySort}.");
+    grid.Commands.Add(new PropertyGridCommand("Reset width", () => { model.Width = 120; grid.Refresh(); }));
+    grid.Commands.Add(new PropertyGridCommand("Collapse all", grid.CollapseAllGridItems));
+
     var code = new CodeTextBox { Bounds = new(420, 36, 580, 380), TabWidth = 4 };
     code.Tokenizer = TokenizeCSharp;
     code.RichCompletionProvider = prefix => _csCompletions

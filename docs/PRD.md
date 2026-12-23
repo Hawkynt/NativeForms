@@ -1376,6 +1376,14 @@ strategy (may differ per platform; note exceptions inline).
         `EnsureVisible(row)` scrolls minimally; the rows scroll by wheel and arrow keys (`TopIndex`) (#127)
   - [x] `PropertyGridRow.ErrorText` (inline marker + description strip) and `Validate`; a refused commit
         or a throwing `Set` keeps the editor open on the rejected text and records why (#128)
+  - [x] WinForms members (#466): `PropertySort` (no sort, alphabetical, categorized, both) with
+        `PropertySortChanged`, `HelpVisible`, a sort toolbar (`ToolbarVisible`, `LargeButtons`), a commands
+        pane of `PropertyGridCommand` links (`CommandsVisibleIfAvailable`), `CanShowVisualStyleGlyphs`, the
+        view/line/category/help/commands/selection colours, `ExpandAllGridItems`/`CollapseAllGridItems`,
+        `SelectedObject(s)` through `IGridEditable` (implemented by the `[GridEditable]` generator, which also
+        reads `System.ComponentModel`'s display attributes) with `SelectedObjectsChanged`, and
+        `SelectedRowChanged` carrying the old and new row; the importer maps them all and marks a project
+        class selected into a grid `[GridEditable]`
 - [x] `CodeTextBox` / syntax-highlighting editor (owner) — a multiline text surface with a line-number
       gutter, current-line highlight, tab/indent handling, and a pluggable delegate tokenizer for
       colouring (keyword/string/comment spans); optional autocomplete popup reusing the light-dismiss
