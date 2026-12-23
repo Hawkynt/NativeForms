@@ -905,6 +905,10 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Split and drop-down buttons (#461): `ToolStripSplitButton.ButtonClick` on the main zone only (the
         arrow only opens the drop-down), `ButtonDoubleClick` (a quick second click, once a handler listens),
         `DefaultItem`/`DefaultItemChanged`, `DropDownButtonWidth`; `ToolStripDropDownButton.ShowDropDownArrow`
+  - [x] `ToolStripLabel` (#461), its own item instead of a status label: no hover or pressed look, and a link
+        mode (`IsLink`, `LinkBehavior`, `LinkColor`/`ActiveLinkColor`/`VisitedLinkColor`, `LinkVisited`, hand
+        cursor) on tool and status strips; `ToolStripStatusLabel` derives from it and adds `BorderSides` in a
+        `Border3DStyle`; status-strip panels raise `Click`
   - [x] `ToolStripComboBox` and `ToolStripTextBox` — `ToolStripControlHost`s around the toolkit's
         `ComboBox` and native `TextBox` with the WinForms surface (`Items`, `SelectedIndex`,
         `DropDownStyle`, `Text`, `TextBoxTextAlign`, `ReadOnly`, `MaxLength`, their events; the host

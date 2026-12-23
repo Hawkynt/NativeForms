@@ -43,4 +43,71 @@ internal static class ToolStripRenderer {
   /// <summary>Draws the filled radio bullet of a group-checked menu item, centered in the leading column.</summary>
   public static void PaintRadioMark(IGraphics g, Color color, int x, int y, int columnWidth, int rowHeight)
       => g.FillEllipse(color, new(x + ((columnWidth - 6) / 2), y + ((rowHeight - 6) / 2), 6, 6));
+
+  /// <summary>
+  /// Draws the edges of <paramref name="bounds"/> named by <paramref name="sides"/> in
+  /// <paramref name="style"/>: one line in the border colour when flat, otherwise a bevel of the
+  /// border colour as shade and the field background as light, one line wide for the
+  /// <c>…Inner</c>/<c>…Outer</c> styles and two lines for the others.
+  /// </summary>
+  public static void PaintBorder(IGraphics g, ITheme theme, Rectangle bounds, ToolStripStatusLabelBorderSides sides, Border3DStyle style) {
+    if (sides == ToolStripStatusLabelBorderSides.None || bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    var shade = theme.Border;
+    var light = theme.FieldBackground;
+    switch (style) {
+      case Border3DStyle.Raised:
+        PaintEdges(g, bounds, sides, light, shade);
+        PaintEdges(g, Inset(bounds), sides, light, shade);
+        return;
+
+      case Border3DStyle.RaisedInner or Border3DStyle.RaisedOuter:
+        PaintEdges(g, bounds, sides, light, shade);
+        return;
+
+      case Border3DStyle.Sunken:
+        PaintEdges(g, bounds, sides, shade, light);
+        PaintEdges(g, Inset(bounds), sides, shade, light);
+        return;
+
+      case Border3DStyle.SunkenInner or Border3DStyle.SunkenOuter:
+        PaintEdges(g, bounds, sides, shade, light);
+        return;
+
+      case Border3DStyle.Etched:
+        PaintEdges(g, bounds, sides, shade, light);
+        PaintEdges(g, Inset(bounds), sides, light, shade);
+        return;
+
+      case Border3DStyle.Bump:
+        PaintEdges(g, bounds, sides, light, shade);
+        PaintEdges(g, Inset(bounds), sides, shade, light);
+        return;
+
+      default:
+        PaintEdges(g, bounds, sides, shade, shade);
+        return;
+    }
+  }
+
+  private static Rectangle Inset(Rectangle bounds) => new(bounds.X + 1, bounds.Y + 1, Math.Max(0, bounds.Width - 2), Math.Max(0, bounds.Height - 2));
+
+  /// <summary>One line along each named edge: <paramref name="topLeft"/> on the top and left ones,
+  /// <paramref name="bottomRight"/> on the bottom and right ones.</summary>
+  private static void PaintEdges(IGraphics g, Rectangle b, ToolStripStatusLabelBorderSides sides, Color topLeft, Color bottomRight) {
+    if (b.Width <= 0 || b.Height <= 0)
+      return;
+
+    var right = b.Right - 1;
+    var bottom = b.Bottom - 1;
+    if ((sides & ToolStripStatusLabelBorderSides.Top) != 0)
+      g.DrawLine(topLeft, b.X, b.Y, right, b.Y);
+    if ((sides & ToolStripStatusLabelBorderSides.Left) != 0)
+      g.DrawLine(topLeft, b.X, b.Y, b.X, bottom);
+    if ((sides & ToolStripStatusLabelBorderSides.Bottom) != 0)
+      g.DrawLine(bottomRight, b.X, bottom, right, bottom);
+    if ((sides & ToolStripStatusLabelBorderSides.Right) != 0)
+      g.DrawLine(bottomRight, right, b.Y, right, bottom);
+  }
 }

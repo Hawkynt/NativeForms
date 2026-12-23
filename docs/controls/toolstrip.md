@@ -74,6 +74,23 @@ marked off by a separator line — opens the `DropDownItems` drop-down. Construc
 | `DropDownButtonWidth` | `int` | `12` | The arrow zone's width (WinForms draws 11). |
 | `PerformButtonClick()` | method | | Clicks the main zone: `DefaultItem`, `ButtonClick`, then `Click` and the command. |
 
+### ToolStripLabel
+
+A caption with an optional icon and no hover or pressed look — the "Find:" in front of a search box.
+A press and release still raises `Click`. `ToolStripStatusLabel` ([statusstrip.md](statusstrip.md))
+derives from it. Constructors: `ToolStripLabel()`, `ToolStripLabel(string text)`.
+
+| Member | Type | Default | Description |
+|---|---|---|---|
+| `IsLink` | `bool` | `false` | Makes the label a hyperlink: link colours, underline, the hand cursor while the pointer rests on it. |
+| `LinkBehavior` | `LinkBehavior` | `SystemDefault` | When the link is underlined: `AlwaysUnderline` (and `SystemDefault`), `HoverUnderline`, `NeverUnderline`. |
+| `LinkColor` | `Color` | `Empty` | The colour of an unvisited link; `Empty` takes the theme accent. |
+| `ActiveLinkColor` | `Color` | `Empty` | The colour while the link is pressed; `Empty` darkens the accent toward the text colour. |
+| `VisitedLinkColor` | `Color` | `Empty` | The colour once `LinkVisited` is set; `Empty` greys the accent. |
+| `LinkVisited` | `bool` | `false` | Whether the link was followed. The application sets it, usually in `Click`. |
+
+A disabled link is drawn as disabled text, without underline or hand cursor.
+
 ### ToolStripSeparator
 
 A vertical dividing line, 7 px wide. Takes no clicks and no hover.

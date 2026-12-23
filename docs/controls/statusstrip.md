@@ -38,11 +38,15 @@ the [`MenuStrip`](menustrip.md) page.
 
 | Member | Type | Default | Description |
 |---|---|---|---|
+| `BorderSides` | `ToolStripStatusLabelBorderSides` | `None` | Which edges of the panel carry a border (`Left`, `Top`, `Right`, `Bottom`, `All`, combinable). |
+| `BorderStyle` | `Border3DStyle` | `Flat` | How those edges are drawn: `Flat` (and `Adjust`) one line in the theme border colour; the bevels use the border colour as shade and the field background as light, one line for `RaisedInner`/`RaisedOuter`/`SunkenInner`/`SunkenOuter`, two for `Raised`, `Sunken`, `Etched` and `Bump`. |
 | `Spring` | `bool` | `false` | Whether the panel stretches to absorb the width the fixed panels leave unused. Several springs share the leftover equally, the first springs taking any odd pixels, so the panels always tile the full width exactly. |
 
 Constructors: `ToolStripStatusLabel()`, `ToolStripStatusLabel(string text)`. A panel paints its
 optional icon (`Image` or `ImageList` + `ImageIndex`, 16 px, vertically centered) followed by its
-left-aligned caption.
+left-aligned caption. It is a [`ToolStripLabel`](toolstrip.md#toolstriplabel), so `IsLink` and the
+link colours work here too: a press and release on a panel raises its `Click`, and a link panel shows
+the hand cursor.
 
 ### ToolStripProgressBarItem
 
@@ -99,5 +103,6 @@ eport.ftv` reads correctly; set `UseMnemonic = true` to get a mnemonic underline
 - **`ToolStripProgressBarItem` replaces `ToolStripProgressBar`** — an owner-drawn item painting
   through the shared gauge renderer, not a hosted `ProgressBar` control (no `Style`/marquee in the
   strip).
+- The border lies inside the panel; WinForms widens the panel by it.
 - The shared item-model differences apply (no `ItemClicked`, items are not controls — see
   [menustrip.md](menustrip.md)); the size grip is visual only, the frame handles the actual resize.

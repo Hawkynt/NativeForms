@@ -102,7 +102,7 @@ public class StatusStrip : OwnerDrawnControl {
       // Painting never moves it: a bounds write here would be a layout side effect of the paint, and
       // on Win32 moving a child window invalidates this one — the next paint would move it again (#426).
       if (item is not ToolStripControlHost)
-        this.PaintPanel(g, item, new(x, 0, width, height));
+        this.PaintPanel(g, item, i, new(x, 0, width, height));
 
       x += width;
     }
@@ -212,8 +212,9 @@ public class StatusStrip : OwnerDrawnControl {
   private protected override bool GetChildPeerVisible(Control child)
       => this.FindHost(child) is { } host ? host.Placed && child.IsVisibleLocal : child.IsVisibleLocal;
 
-  /// <summary>Paints one panel: icon, caption, or the embedded progress gauge.</summary>
-  private void PaintPanel(IGraphics g, ToolStripItem item, Rectangle bounds) {
+  /// <summary>Paints one panel: icon, caption (in the link colours for a link), its border, or the
+  /// embedded progress gauge.</summary>
+  private void PaintPanel(IGraphics g, ToolStripItem item, int index, Rectangle bounds) {
     var theme = this.Theme;
     if (item is ToolStripProgressBarItem progress) {
       progress.Paint(g, theme, new(bounds.X + 2, bounds.Y + 3, bounds.Width - 4, bounds.Height - 6));
@@ -227,11 +228,112 @@ public class StatusStrip : OwnerDrawnControl {
       x += IconSize + (item.DisplayText.Length > 0 ? PanelPadding : 0);
     }
 
-    if (item.DisplayText.Length == 0)
+    if (item.DisplayText.Length > 0) {
+      var textRect = new Rectangle(x, bounds.Y, bounds.Right - x, bounds.Height);
+      if (item is ToolStripLabel label)
+        label.PaintCaption(g, theme, textRect, index == _hoverIndex, index == _pressedIndex && label.ActsAsLink);
+      else
+        g.DrawText(item.DisplayText, theme.DefaultFont, item.Enabled ? theme.ControlText : theme.DisabledText, textRect, ContentAlignment.MiddleLeft);
+    }
+
+    if (item is ToolStripStatusLabel { BorderSides: not ToolStripStatusLabelBorderSides.None } framed)
+      ToolStripRenderer.PaintBorder(g, theme, bounds, framed.BorderSides, framed.BorderStyle);
+  }
+
+  private int _hoverIndex = -1;
+  private int _pressedIndex = -1;
+
+  /// <summary>Whether this bar put up the hand cursor for a link panel.</summary>
+  private bool _linkCursor;
+
+  /// <summary>The visible, non-hosted panel under <paramref name="x"/>, or -1.</summary>
+  private int ItemAt(int x) {
+    this.MeasureSprings(out var springWidth, out var springRemainder, out _);
+    var springsSeen = 0;
+    var left = 0;
+    for (var i = 0; i < this.Items.Count; ++i) {
+      var item = this.Items[i];
+      if (!item.Visible)
+        continue;
+
+      int width;
+      if (item is ToolStripStatusLabel { Spring: true }) {
+        width = springWidth + (springsSeen < springRemainder ? 1 : 0);
+        ++springsSeen;
+      } else
+        width = this.FixedWidth(item);
+
+      if (x >= left && x < left + width)
+        return item is ToolStripControlHost ? -1 : i;
+
+      left += width;
+    }
+
+    return -1;
+  }
+
+  /// <inheritdoc/>
+  protected override void OnMouseDown(MouseEventArgs e) {
+    base.OnMouseDown(e);
+    if (e.Button != MouseButtons.Left)
       return;
 
-    var textColor = item.Enabled ? theme.ControlText : theme.DisabledText;
-    g.DrawText(item.DisplayText, theme.DefaultFont, textColor, new(x, bounds.Y, bounds.Right - x, bounds.Height), ContentAlignment.MiddleLeft);
+    var index = this.ItemAt(e.X);
+    if (index < 0 || !this.Items[index].Enabled)
+      return;
+
+    _pressedIndex = index;
+    this.Invalidate();
+  }
+
+  /// <inheritdoc/>
+  protected override void OnMouseUp(MouseEventArgs e) {
+    base.OnMouseUp(e);
+    var pressed = _pressedIndex;
+    if (pressed < 0)
+      return;
+
+    _pressedIndex = -1;
+    this.Invalidate();
+    if (e.Button == MouseButtons.Left && this.ItemAt(e.X) == pressed)
+      this.Items[pressed].PerformClick();
+  }
+
+  /// <inheritdoc/>
+  protected override void OnMouseMove(MouseEventArgs e) {
+    base.OnMouseMove(e);
+    var index = this.ItemAt(e.X);
+    if (index == _hoverIndex)
+      return;
+
+    _hoverIndex = index;
+    this.UpdateLinkCursor();
+    this.Invalidate();
+  }
+
+  /// <inheritdoc/>
+  protected override void OnMouseLeave(EventArgs e) {
+    base.OnMouseLeave(e);
+    if (_hoverIndex < 0 && _pressedIndex < 0)
+      return;
+
+    _hoverIndex = -1;
+    _pressedIndex = -1;
+    this.UpdateLinkCursor();
+    this.Invalidate();
+  }
+
+  /// <summary>Shows the hand cursor over a link panel and takes back only a cursor this bar set.</summary>
+  private void UpdateLinkCursor() {
+    var overLink = _hoverIndex >= 0 && _hoverIndex < this.Items.Count && this.Items[_hoverIndex] is ToolStripLabel { ActsAsLink: true };
+    if (overLink == _linkCursor)
+      return;
+
+    _linkCursor = overLink;
+    if (overLink)
+      this.Cursor = Cursors.Hand;
+    else
+      this.ResetCursor();
   }
 
   /// <summary>Paints the diagonal dot grip in the bottom-right corner.</summary>

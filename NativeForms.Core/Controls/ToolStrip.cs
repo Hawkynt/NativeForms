@@ -333,6 +333,7 @@ public class ToolStrip : OwnerDrawnControl {
 
     _hoverIndex = index;
     this.ArmToolTip();
+    this.UpdateLinkCursor();
     this.Invalidate();
   }
 
@@ -369,6 +370,7 @@ public class ToolStrip : OwnerDrawnControl {
 
     _hoverIndex = -1;
     _pressedIndex = -1;
+    this.UpdateLinkCursor();
     this.Invalidate();
   }
 
@@ -404,6 +406,11 @@ public class ToolStrip : OwnerDrawnControl {
     var isChecked = item is ToolStripButton { Checked: true };
     var pressed = index == _pressedIndex;
     var hovered = index == _hoverIndex && item.Enabled;
+    if (item is ToolStripLabel label) {
+      this.PaintLabel(g, label, bounds, hovered, pressed);
+      return;
+    }
+
     if (pressed)
       GlyphRenderer.FillSelection(g, theme, bounds);
     else if (hovered || isChecked)
@@ -434,6 +441,38 @@ public class ToolStrip : OwnerDrawnControl {
       Glyphs.PaintTriangle(g, textColor, new(arrowLeft + ((arrowWidth - 6) / 2), (bounds.Height / 2) - 1, 6, 4), GlyphDirection.Down);
     }
   }
+
+  /// <summary>Paints a label: icon and caption with no hover or pressed fill — a link shows its state
+  /// through its colour and underline instead.</summary>
+  private void PaintLabel(IGraphics g, ToolStripLabel label, Rectangle bounds, bool hovered, bool pressed) {
+    var theme = this.Theme;
+    var x = bounds.X + ButtonPadding;
+    var icon = label.ResolveImage(this.Backend, IconPlacement.DeviceSize(g, new Size(IconSize, IconSize)), theme);
+    if (icon is not null) {
+      IconPlacement.Draw(g, icon, new(x, bounds.Y + ((bounds.Height - IconSize) / 2), IconSize, IconSize), label.IconScaling);
+      x += IconSize + (label.DisplayText.Length > 0 ? ButtonPadding : 0);
+    }
+
+    if (label.DisplayText.Length > 0)
+      label.PaintCaption(g, theme, new(x, bounds.Y, bounds.Right - x, bounds.Height), hovered, pressed && label.ActsAsLink);
+  }
+
+  /// <summary>Shows the hand cursor while the pointer rests on a link label, and puts back the bar's
+  /// own cursor once it leaves one. Only a cursor this bar set is ever taken back.</summary>
+  private void UpdateLinkCursor() {
+    var overLink = _hoverIndex >= 0 && _hoverIndex < this.Items.Count && this.Items[_hoverIndex] is ToolStripLabel { ActsAsLink: true };
+    if (overLink == _linkCursor)
+      return;
+
+    _linkCursor = overLink;
+    if (overLink)
+      this.Cursor = Cursors.Hand;
+    else
+      this.ResetCursor();
+  }
+
+  /// <summary>Whether this bar put up the hand cursor for a link label.</summary>
+  private bool _linkCursor;
 
   /// <summary>Opens a drop-down/split button's menu below the bar, left-aligned with the item.</summary>
   private void OpenItemDropDown(ToolStripDropDownItem item, int left) {
