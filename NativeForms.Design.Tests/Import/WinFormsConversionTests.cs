@@ -521,6 +521,79 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_a_tree_view_using_the_WinForms_options_Then_the_import_carries_them_over_and_the_designer_reopens_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Explorer.Designer.cs"] = """
+        namespace Store;
+        partial class Explorer {
+          private void InitializeComponent() {
+            this.tree = new System.Windows.Forms.TreeView();
+            this.SuspendLayout();
+            this.tree.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.tree.DrawMode = System.Windows.Forms.TreeViewDrawMode.OwnerDrawText;
+            this.tree.FullRowSelect = true;
+            this.tree.HideSelection = false;
+            this.tree.HotTracking = true;
+            this.tree.ImageIndex = 1;
+            this.tree.ImageKey = "folder";
+            this.tree.Indent = 30;
+            this.tree.LineColor = System.Drawing.Color.Red;
+            this.tree.PathSeparator = "/";
+            this.tree.Scrollable = false;
+            this.tree.SelectedImageIndex = 2;
+            this.tree.SelectedImageKey = "open";
+            this.tree.DrawNode += new System.Windows.Forms.DrawTreeNodeEventHandler(this.DrawLabel);
+            this.tree.ItemDrag += new System.Windows.Forms.ItemDragEventHandler(this.Dragged);
+            this.tree.NodeMouseClick += new System.Windows.Forms.TreeNodeMouseClickEventHandler(this.Clicked);
+            this.tree.NodeMouseDoubleClick += new System.Windows.Forms.TreeNodeMouseClickEventHandler(this.Clicked);
+            this.tree.NodeMouseHover += new System.Windows.Forms.TreeNodeMouseHoverEventHandler(this.Hovered);
+            this.Controls.Add(this.tree);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TreeView tree;
+        }
+        """,
+      ["Explorer.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Explorer : Form {
+          public Explorer() { InitializeComponent(); }
+          private void DrawLabel(object sender, DrawTreeNodeEventArgs e) { e.DrawDefault = (e.State & TreeNodeStates.Selected) == 0; }
+          private void Dragged(object sender, ItemDragEventArgs e) { if (e.Button == MouseButtons.Right) DoDragDrop(e.Item, DragDropEffects.Copy); }
+          private void Clicked(object sender, TreeNodeMouseClickEventArgs e) { Text = e.Node.FullPath + e.Button + e.Location; }
+          private void Hovered(object sender, TreeNodeMouseHoverEventArgs e) { Text = e.Node.Text; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Explorer.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("WINFORMS_ORIGINAL"), converted);
+      Assert.That(converted, Does.Contain("tree.DrawNode +=").And.Contain("tree.ItemDrag +=").And.Contain("tree.NodeMouseClick +=").And.Contain("tree.NodeMouseHover +="));
+      Assert.That(result.Files["Explorer.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Explorer.cs"]);
+    });
+
+    var scene = DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog);
+    var tree = (TreeView)scene.Find("tree")!;
+    Assert.Multiple(() => {
+      Assert.That(tree.BorderStyle, Is.EqualTo(BorderStyle.FixedSingle));
+      Assert.That(tree.DrawMode, Is.EqualTo(TreeViewDrawMode.OwnerDrawText));
+      Assert.That(tree.FullRowSelect, Is.True);
+      Assert.That(tree.HideSelection, Is.False);
+      Assert.That(tree.HotTracking, Is.True);
+      Assert.That(tree.ImageIndex, Is.EqualTo(1));
+      Assert.That(tree.ImageKey, Is.EqualTo("folder"));
+      Assert.That(tree.Indent, Is.EqualTo(30));
+      Assert.That(tree.LineColor.ToArgb(), Is.EqualTo(Color.Red.ToArgb()));
+      Assert.That(tree.PathSeparator, Is.EqualTo("/"));
+      Assert.That(tree.Scrollable, Is.False);
+      Assert.That(tree.SelectedImageIndex, Is.EqualTo(2));
+      Assert.That(tree.SelectedImageKey, Is.EqualTo("open"));
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

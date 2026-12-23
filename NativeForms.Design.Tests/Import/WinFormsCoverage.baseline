@@ -2,8 +2,8 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 17
-members mapped: 351
-members not mapped: 1007
+members mapped: 369
+members not mapped: 989
 members unsupported: 19
 types mapped: 8
 types partial: 53
@@ -992,26 +992,8 @@ member TrackBar.AutoSize: not mapped
 member TrackBar.AutoSizeChanged: not mapped
 member TrackBar.RightToLeftLayout: not mapped
 member TrackBar.RightToLeftLayoutChanged: not mapped
-member TreeView.BorderStyle: not mapped
-member TreeView.DrawMode: not mapped
-member TreeView.DrawNode: not mapped
-member TreeView.FullRowSelect: not mapped
-member TreeView.HideSelection: not mapped
-member TreeView.HotTracking: not mapped
-member TreeView.ImageIndex: not mapped
-member TreeView.ImageKey: not mapped
-member TreeView.Indent: not mapped
-member TreeView.LineColor: not mapped
-member TreeView.NodeMouseClick: not mapped
-member TreeView.NodeMouseDoubleClick: not mapped
-member TreeView.NodeMouseHover: not mapped
-member TreeView.PathSeparator: not mapped
 member TreeView.RightToLeftLayout: not mapped
 member TreeView.RightToLeftLayoutChanged: not mapped
-member TreeView.Scrollable: not mapped
-member TreeView.SelectedImageIndex: not mapped
-member TreeView.SelectedImageKey: not mapped
-member TreeView.StateImageList: not mapped
 member UpDownBase.AutoSize: not mapped
 member UpDownBase.AutoSizeChanged: not mapped
 member UpDownBase.BorderStyle: not mapped
