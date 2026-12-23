@@ -445,6 +445,13 @@ public interface ILabelPeer : IControlPeer {
   void SetUseMnemonic(bool useMnemonic);
 
   /// <summary>
+  /// Whether a caption that does not fit ends in an ellipsis instead of being clipped: Win32
+  /// <c>SS_ENDELLIPSIS</c>, GTK <c>PANGO_ELLIPSIZE_END</c>, Cocoa tail truncation. The default does
+  /// nothing, for a platform whose label cannot.
+  /// </summary>
+  void SetAutoEllipsis(bool autoEllipsis) { }
+
+  /// <summary>
   /// Shows <paramref name="image"/> in the label, or clears it for <see langword="null"/>. No
   /// toolkit renders image and text in one static widget, so backends render the image natively only
   /// while the caption is empty (Win32 <c>SS_BITMAP</c> static, GTK swaps in a <c>GtkImage</c>); a

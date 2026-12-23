@@ -95,6 +95,9 @@ internal static partial class NativeMethods {
   /// <summary>Do not interpret <c>&amp;</c> as a mnemonic prefix.</summary>
   internal const uint SS_NOPREFIX = 0x00000080;
 
+  /// <summary>Static style: a line that does not fit ends in an ellipsis.</summary>
+  internal const uint SS_ENDELLIPSIS = 0x00004000;
+
   /// <summary>Vertically center the content (single-line text only).</summary>
   internal const uint SS_CENTERIMAGE = 0x00000200;
 

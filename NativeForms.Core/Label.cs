@@ -7,8 +7,9 @@ namespace Hawkynt.NativeForms;
 
 /// <summary>
 /// A caption backed by the platform's native label widget. Supports
-/// WinForms-style <see cref="AutoSize"/>, <see cref="TextAlign"/>, <see cref="BorderStyle"/>,
-/// mnemonic rendering (<see cref="UseMnemonic"/>) and an <see cref="Image"/> beside the caption.
+/// WinForms-style <see cref="AutoSize"/>, <see cref="AutoEllipsis"/>, <see cref="TextAlign"/>,
+/// <see cref="BorderStyle"/>, mnemonic rendering (<see cref="UseMnemonic"/>) and an <see cref="Image"/>
+/// (or an <see cref="ImageList"/> entry) beside the caption.
 /// </summary>
 /// <remarks>
 /// The widget is used for static text without padding. A click handler, padding or an image
@@ -25,6 +26,29 @@ public class Label : OwnerDrawnControl {
   private ILabelPeer? _labelPeer;
   private WrapCache? _wrap;
   private bool _pressed;
+
+  /// <summary>The rarely set image-list reference and the ellipsis tip, kept off the label's own fields.</summary>
+  private sealed class LabelExtras {
+    public ImageList? ImageList;
+    public int ImageIndex = -1;
+    public string ImageKey = string.Empty;
+    public ToolTip? EllipsisTip;
+  }
+
+  private static readonly AttachedProperty<LabelExtras?> _extrasProperty = new();
+  private static readonly object _autoSizeChangedEvent = new();
+  private static readonly object _textAlignChangedEvent = new();
+
+  private LabelExtras? Extras => _extrasProperty.Get(this);
+
+  private LabelExtras EnsureExtras() {
+    if (_extrasProperty.Get(this) is { } extras)
+      return extras;
+
+    extras = new();
+    _extrasProperty.Set(this, extras);
+    return extras;
+  }
 
   /// <summary>Static text never takes keyboard focus (and so never joins the tab order).</summary>
   protected override bool Focusable => false;
@@ -60,9 +84,172 @@ public class Label : OwnerDrawnControl {
       field = value;
       this.ApplyAutoSize();
       this.UpdateWrapping();
+      this.UpdateEllipsisTip();
+      this.Invalidate();
+      this.OnAutoSizeChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>Raised after <see cref="AutoSize"/> changed.</summary>
+  public event EventHandler? AutoSizeChanged {
+    add => this.AddHandler(_autoSizeChangedEvent, value);
+    remove => this.RemoveHandler(_autoSizeChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="AutoSizeChanged"/>.</summary>
+  protected virtual void OnAutoSizeChanged(EventArgs e) => this.RaiseEvent(_autoSizeChangedEvent, e);
+
+  /// <summary>
+  /// Whether a caption that does not fit ends in an ellipsis ("…"), and hovering the label then shows
+  /// the whole text in a tip, as in Windows Forms. The platform static ellipsizes it itself (Win32
+  /// <c>SS_ENDELLIPSIS</c>, GTK <c>PANGO_ELLIPSIZE_END</c>, Cocoa tail truncation); a painted label cuts
+  /// the last line that fits. Defaults to <see langword="false"/>.
+  /// </summary>
+  public bool AutoEllipsis {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      _labelPeer?.SetAutoEllipsis(value);
+      this.UpdateEllipsisTip();
       this.Invalidate();
     }
   }
+
+  /// <summary>
+  /// The image list <see cref="ImageIndex"/> and <see cref="ImageKey"/> pick the label's image from, or
+  /// <see langword="null"/>. An <see cref="Image"/> of its own wins over the list. A label showing a list
+  /// image is painted, like one with an <see cref="Image"/>.
+  /// </summary>
+  public ImageList? ImageList {
+    get => this.Extras?.ImageList;
+    set {
+      var extras = this.Extras;
+      if (ReferenceEquals(extras?.ImageList, value))
+        return;
+
+      extras ??= this.EnsureExtras();
+      this.BindImageListAnimation(extras.ImageList, value);
+      extras.ImageList = value;
+      this.OnListImageChanged();
+    }
+  }
+
+  /// <summary>
+  /// The index of the <see cref="ImageList"/> entry shown, or -1 for none (the default). Setting it
+  /// clears <see cref="ImageKey"/>, as in Windows Forms.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is less than -1.</exception>
+  public int ImageIndex {
+    get => this.Extras?.ImageIndex ?? -1;
+    set {
+      ArgumentOutOfRangeException.ThrowIfLessThan(value, -1);
+      if (this.ImageIndex == value && this.ImageKey.Length == 0)
+        return;
+
+      var extras = this.EnsureExtras();
+      extras.ImageIndex = value;
+      extras.ImageKey = string.Empty;
+      this.OnListImageChanged();
+    }
+  }
+
+  /// <summary>
+  /// The key of the <see cref="ImageList"/> entry shown, or empty for none (the default). Setting it
+  /// clears <see cref="ImageIndex"/>, as in Windows Forms.
+  /// </summary>
+  public string ImageKey {
+    get => this.Extras?.ImageKey ?? string.Empty;
+    set {
+      value ??= string.Empty;
+      if (this.ImageKey == value && this.ImageIndex == -1)
+        return;
+
+      var extras = this.EnsureExtras();
+      extras.ImageKey = value;
+      extras.ImageIndex = -1;
+      this.OnListImageChanged();
+    }
+  }
+
+  /// <summary>The <see cref="ImageList"/> entry the label shows, or -1 when it shows none of them —
+  /// always -1 while an <see cref="Image"/> of its own is set.</summary>
+  private protected int ListImageIndex {
+    get {
+      if (this.Image is not null || this.Extras is not { ImageList: { } images } extras)
+        return -1;
+
+      var index = ImageList.ResolveIndex(images, extras.ImageIndex, extras.ImageKey);
+      return index < images.Count ? index : -1;
+    }
+  }
+
+  /// <summary>Whether a picture shows beside the caption: an <see cref="Image"/> or a list entry.</summary>
+  private protected bool HasAnyImage => this.Image is not null || this.ListImageIndex >= 0;
+
+  /// <summary>The size the shown picture is drawn at: the <see cref="Image"/>'s, or the list's at the
+  /// current display scale.</summary>
+  private protected Size AnyImageSize(IPlatformBackend backend)
+      => this.Image is { } image ? new(image.Width, image.Height) : this.ImageList!.SizeAt(backend.GetDpiScale());
+
+  /// <summary>A list, index or key change can move the label between the widget and the painter.</summary>
+  private void OnListImageChanged() {
+    this.UpdateNativeness();
+    this.ApplyAutoSize();
+    this.Invalidate();
+  }
+
+  /// <summary>Moves the label between the platform widget and the painter when what it shows needs it.</summary>
+  private protected void UpdateNativeness() {
+    if (this.IsRealized && this.IsNativeWidget != this.WouldBeNative)
+      this.RerealizePeer();
+  }
+
+  /// <summary>
+  /// Whether the caption is cut: wider than the label on one line, or — where the label wraps — more
+  /// lines than its height holds.
+  /// </summary>
+  private bool IsCaptionTruncated(IPlatformBackend backend) {
+    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
+    if (caption.Length == 0)
+      return false;
+
+    var client = this.DisplayRectangle;
+    var font = this.Font;
+    var width = client.Width;
+    if (this.HasAnyImage && this.TextImageRelation is TextImageRelation.ImageBeforeText or TextImageRelation.TextBeforeImage)
+      width -= this.AnyImageSize(backend).Width + ContentLayout.Gap;
+
+    var size = backend.MeasureText(caption, font);
+    if (size.Width <= width && !caption.Contains('\n'))
+      return false;
+
+    if (this.AutoSize && !this.WrapsWhenAutoSized || this.HasAnyImage)
+      return size.Width > width;
+
+    var lines = WrapCaption(caption, Math.Max(1, width), s => backend.MeasureText(s, font).Width);
+    return lines.Count * backend.MeasureText("Ag", font).Height > client.Height;
+  }
+
+  /// <summary>
+  /// Keeps the ellipsis tip in step: the whole caption while <see cref="AutoEllipsis"/> cuts it, nothing
+  /// otherwise. The tip is created on first need, so a label that never truncates never owns one.
+  /// </summary>
+  private void UpdateEllipsisTip() {
+    var truncated = this.AutoEllipsis && this.Backend is { } backend && this.IsCaptionTruncated(backend);
+    if (!truncated) {
+      this.Extras?.EllipsisTip?.SetToolTip(this, null);
+      return;
+    }
+
+    var tip = this.EnsureExtras().EllipsisTip ??= new ToolTip();
+    tip.SetToolTip(this, this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text);
+  }
+
+  /// <summary>The text the ellipsis tip shows right now, or <see langword="null"/> when there is none.</summary>
+  internal string? EllipsisToolTipText => this.Extras?.EllipsisTip is { } tip && tip.GetToolTip(this) is { Length: > 0 } text ? text : null;
 
   /// <summary>Measured height of the current caption at the available width after realization.</summary>
   public int PreferredHeight {
@@ -80,7 +267,7 @@ public class Label : OwnerDrawnControl {
   /// The one wrapping rule for the caption, shared by painting and measuring so the height an
   /// auto-sized label takes is exactly the height its painted lines need.
   /// </summary>
-  private static List<string> WrapCaption(string caption, int width, Func<string, int> measureWidth)
+  private protected static List<string> WrapCaption(string caption, int width, Func<string, int> measureWidth)
       => TextWrapper.Wrap(caption, width, measureWidth, breakLongWords: true);
 
   /// <summary>Whether the label's width is given to it: docked Top, Bottom or Fill, or anchored to
@@ -92,7 +279,7 @@ public class Label : OwnerDrawnControl {
   };
 
   /// <summary>Whether an auto-sized caption word-wraps: it has a width constraint to wrap at.</summary>
-  private bool WrapsWhenAutoSized => this.Image is null && (this.IsWidthBound || this.MaximumSize.Width > 0);
+  private protected bool WrapsWhenAutoSized => !this.HasAnyImage && (this.IsWidthBound || this.MaximumSize.Width > 0);
 
   /// <inheritdoc/>
   internal override bool HeightFollowsWidth => this.AutoSize && this.WrapsWhenAutoSized;
@@ -119,8 +306,8 @@ public class Label : OwnerDrawnControl {
     var font = this.Font;
     var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
     var textSize = backend.MeasureText(caption, font);
-    if (this.Image is { } image) {
-      var imageSize = new Size(image.Width, image.Height);
+    if (this.HasAnyImage) {
+      var imageSize = this.AnyImageSize(backend);
       if (caption.Length == 0)
         return imageSize;
 
@@ -156,6 +343,7 @@ public class Label : OwnerDrawnControl {
   protected override void OnSizeChanged(EventArgs e) {
     base.OnSizeChanged(e);
     this.UpdateWrapping();
+    this.UpdateEllipsisTip();
   }
 
   /// <summary>
@@ -173,8 +361,18 @@ public class Label : OwnerDrawnControl {
       _labelPeer?.SetTextAlign(value);
       this.UpdateWrapping();
       this.Invalidate();
+      this.OnTextAlignChanged(EventArgs.Empty);
     }
   }
+
+  /// <summary>Raised after <see cref="TextAlign"/> changed.</summary>
+  public event EventHandler? TextAlignChanged {
+    add => this.AddHandler(_textAlignChangedEvent, value);
+    remove => this.RemoveHandler(_textAlignChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="TextAlignChanged"/>.</summary>
+  protected virtual void OnTextAlignChanged(EventArgs e) => this.RaiseEvent(_textAlignChangedEvent, e);
 
   /// <summary>
   /// The border drawn around the label — <see cref="BorderStyle.None"/> or
@@ -211,6 +409,7 @@ public class Label : OwnerDrawnControl {
       _labelPeer?.SetUseMnemonic(value);
       this.ApplyAutoSize();
       this.UpdateWrapping();
+      this.UpdateEllipsisTip();
       this.Invalidate();
     }
   } = true;
@@ -231,8 +430,7 @@ public class Label : OwnerDrawnControl {
 
       // The image is what the gate is on, so assigning or clearing one is exactly the change that
       // can move this control between a widget and the painter.
-      if (this.IsRealized && this.IsNativeWidget != this.WouldBeNative)
-        this.RerealizePeer();
+      this.UpdateNativeness();
 
       this.TrackImageAnimation(value, this.OnImageFrame);
       this.PushImage();
@@ -284,10 +482,7 @@ public class Label : OwnerDrawnControl {
 
   // Static widgets do not offer a portable press/release pair. Keep the painter only
   // for the lifetime of the subscription, including one made via a Control reference.
-  private protected override void OnClickInterestChanged() {
-    if (this.IsRealized && this.IsNativeWidget != this.WouldBeNative)
-      this.RerealizePeer();
-  }
+  private protected override void OnClickInterestChanged() => this.UpdateNativeness();
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
@@ -307,15 +502,16 @@ public class Label : OwnerDrawnControl {
   /// <summary>Setting or clearing <see cref="Control.Padding"/> can move the label between the
   /// platform static and the painter, the same swap an <see cref="Image"/> makes.</summary>
   private protected override void OnAppearanceChanged() {
-    if (this.IsRealized && this.IsNativeWidget != this.WouldBeNative)
-      this.RerealizePeer();
-
+    this.UpdateNativeness();
     base.OnAppearanceChanged();
     this.UpdateWrapping();
+    this.UpdateEllipsisTip();
   }
 
-  /// <summary>What <see cref="IsNativeWidget"/> would be if the peer were built right now.</summary>
-  private bool WouldBeNative => (this.UseNativeWidget ?? Application.PreferNativeWidgets) && this.IsNativeEligible;
+  /// <summary>What <see cref="IsNativeWidget"/> would be if the peer were built right now. A list image
+  /// needs the painter as an <see cref="Image"/> does.</summary>
+  private protected virtual bool WouldBeNative
+      => (this.UseNativeWidget ?? Application.PreferNativeWidgets) && this.IsNativeEligible && this.ListImageIndex < 0;
 
   /// <inheritdoc/>
   /// <remarks>A platform label cannot paint a background image, so gaining or losing one moves the
@@ -353,6 +549,7 @@ public class Label : OwnerDrawnControl {
       label.SetTextAlign(this.TextAlign);
       label.SetBorderStyle(this.BorderStyle);
       label.SetUseMnemonic(this.UseMnemonic);
+      label.SetAutoEllipsis(this.AutoEllipsis);
       this.UpdateWrapping();
     }
 
@@ -362,6 +559,7 @@ public class Label : OwnerDrawnControl {
     // assigned before realization can finally subscribe — to whichever half is going to draw it.
     this.TrackImageAnimation(this.Image, this.OnImageFrame);
     this.ApplyAutoSize();
+    this.UpdateEllipsisTip();
   }
 
   /// <summary>Pushes the image to the peer, resolving an animated image to its current frame — the
@@ -381,6 +579,11 @@ public class Label : OwnerDrawnControl {
   private protected override void OnUnrealized() {
     _pressed = false;
     _labelPeer = null;
+    if (this.Extras is { EllipsisTip: { } tip } extras) {
+      extras.EllipsisTip = null;
+      tip.Dispose();
+    }
+
     base.OnUnrealized();
   }
 
@@ -390,6 +593,7 @@ public class Label : OwnerDrawnControl {
     this.ApplyAutoSize();
     this.UpdateWrapping();
     this.NotifyLiveRegion(this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text, this.LiveSetting);
+    this.UpdateEllipsisTip();
   }
 
   /// <summary>Where a label (and a <see cref="LinkLabel"/>) keeps its <see cref="LiveSetting"/>.</summary>
@@ -429,7 +633,9 @@ public class Label : OwnerDrawnControl {
     var caption = this.UseMnemonic ? Mnemonics.Strip(text) : text;
     var color = this.Enabled ? this.ForeColor : theme.DisabledText;
     var alignment = this.IsRightToLeft ? RtlLayout.Mirror(this.TextAlign) : this.TextAlign;
-    if (this.Image is not { } image) {
+    var listIndex = this.ListImageIndex;
+    var image = this.Image;
+    if (image is null && listIndex < 0) {
       if ((!this.AutoSize || this.WrapsWhenAutoSized) && this.PaintWrapped(g, font, color, text, caption, client, alignment))
         return;
 
@@ -437,18 +643,25 @@ public class Label : OwnerDrawnControl {
       return;
     }
 
+    var backend = this.Backend;
+    var imageSize = image is not null ? new Size(image.Width, image.Height) : backend is null ? Size.Empty : this.ImageList!.SizeAt(backend.GetDpiScale());
+
     // Right-to-left mirrors which side the icon leads on, exactly like the CheckBox face.
     var relation = this.IsRightToLeft ? RtlLayout.Mirror(this.TextImageRelation) : this.TextImageRelation;
     ContentLayout.Arrange(
         client,
-        new Size(image.Width, image.Height),
+        imageSize,
         caption.Length == 0 ? Size.Empty : g.MeasureText(caption, font),
         relation,
         caption.Length == 0 ? this.ImageAlign : alignment,
         out var imageRect,
         out var textRect);
 
-    IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
+    if (image is not null)
+      IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
+    else if (backend is not null)
+      this.ImageList!.Draw(g, backend, theme, listIndex, imageRect, this.Enabled ? ImageDrawState.Normal : ImageDrawState.Disabled);
+
     if (caption.Length > 0)
       this.PaintCaption(g, font, color, text, caption, textRect, ContentAlignment.MiddleCenter);
   }
@@ -478,7 +691,11 @@ public class Label : OwnerDrawnControl {
       return false;
 
     var lineHeight = g.MeasureText("Ag", font).Height;
-    var blockHeight = lines.Count * lineHeight;
+    var shown = lines.Count;
+    if (this.AutoEllipsis && lineHeight > 0 && shown * lineHeight > client.Height)
+      shown = Math.Max(1, client.Height / lineHeight);
+
+    var blockHeight = shown * lineHeight;
     // ContentAlignment runs row by row: TopLeft, TopCenter, TopRight, MiddleLeft, … BottomRight.
     var top = ((int)alignment / 3) switch {
       0 => client.Y,
@@ -487,8 +704,14 @@ public class Label : OwnerDrawnControl {
     };
     var row = (ContentAlignment)((int)alignment % 3); // the same column on the top row
     var mnemonic = this.UseMnemonic ? Mnemonics.IndexOf(text) : -1;
-    for (var i = 0; i < lines.Count; ++i) {
+    for (var i = 0; i < shown; ++i) {
       var bounds = new Rectangle(client.X, top + (i * lineHeight), client.Width, lineHeight);
+      if (shown < lines.Count && i == shown - 1) {
+        // The last line that fits carries the rest of the caption, cut with an ellipsis.
+        g.DrawText(wrap.EllipsizedTail(shown - 1, g), font, color, bounds, row);
+        break;
+      }
+
       g.DrawText(lines[i], font, color, bounds, row);
       var start = wrap.Starts[i];
       if (mnemonic >= start && mnemonic < start + lines[i].Length)
@@ -505,8 +728,22 @@ public class Label : OwnerDrawnControl {
     public Font Font;
     public List<string> Lines = [];
     public int[] Starts = [];
+    private int _tailLine = -1;
+    private string _tail = string.Empty;
+
+    /// <summary>The caption from line <paramref name="line"/> on, on one line and ellipsized to the wrap
+    /// width; worked out once per wrap, so a repaint allocates nothing.</summary>
+    public string EllipsizedTail(int line, IGraphics g) {
+      if (_tailLine != line) {
+        _tailLine = line;
+        _tail = g.Ellipsize(this.Text![this.Starts[line]..].ReplaceLineEndings(" "), this.Font, this.Width);
+      }
+
+      return _tail;
+    }
 
     public void Fill(string caption, int width, Font font, IGraphics g) {
+      _tailLine = -1;
       this.Text = caption;
       this.Width = width;
       this.Font = font;
@@ -524,8 +761,11 @@ public class Label : OwnerDrawnControl {
   }
 
   private void PaintCaption(IGraphics g, Font font, Color color, string text, string caption, Rectangle bounds, ContentAlignment alignment) {
-    g.DrawText(caption, font, color, bounds, alignment);
-    if (this.UseMnemonic)
+    // An ellipsized caption is the memoized cut, so a repaint allocates nothing; its mnemonic may be
+    // gone with the cut, so only a whole caption is underlined.
+    var shown = this.AutoEllipsis ? g.Ellipsize(caption, font, bounds.Width) : caption;
+    g.DrawText(shown, font, color, bounds, alignment);
+    if (this.UseMnemonic && ReferenceEquals(shown, caption))
       Mnemonics.Underline(g, text, caption, font, color, bounds, alignment);
   }
 

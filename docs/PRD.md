@@ -744,6 +744,11 @@ strategy (may differ per platform; note exceptions inline).
         three widgets *do* offer is three different placements — the same control would look different
         on each backend, which is the one thing this toolkit does not do. The swap runs both ways and
         is invisible to the application; `AutoSize` measures the block rather than the caption
+  - [x] `AutoEllipsis`, `ImageList`/`ImageIndex`/`ImageKey` and the `AutoSizeChanged`/`TextAlignChanged`
+        events (#443). The static ellipsizes a cut caption itself (Win32 `SS_ENDELLIPSIS`, GTK
+        `PANGO_ELLIPSIZE_END`, Cocoa tail truncation); the painted half cuts the last line that fits,
+        memoized so a repaint allocates nothing. While the caption is cut a lazily created tip shows
+        the whole text. A list image is painted like an own `Image`, which wins over the list
 - [~] `LinkLabel` (native `SysLink`/`GtkLinkButton`, or owner-drawn — §12) — whole-text link: accent color + underline, hover + `Visited` states,
       click/Space → `LinkClicked`; per-character `LinkArea` ranges pending
 - [~] `TextBox` (native: Win32 EDIT / GTK GtkEntry + GtkTextView-in-ScrolledWindow)
