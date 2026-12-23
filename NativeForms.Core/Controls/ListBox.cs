@@ -291,7 +291,7 @@ public partial class ListBox : OwnerDrawnControl {
   /// <see cref="MultiColumn"/> list, the items of the fully visible columns.</summary>
   protected int VisibleRowCount {
     get {
-      var layout = this.Layout();
+      var layout = this.ComputeLayout();
       return layout.MultiColumn
           ? layout.RowsPerColumn * layout.VisibleColumns
           : this.RowsFitting(_topIndex, layout.ClientHeight);
@@ -299,7 +299,7 @@ public partial class ListBox : OwnerDrawnControl {
   }
 
   /// <summary>The width the rows have, which is the control's less whatever the bar takes.</summary>
-  protected int ContentWidth => this.Layout().ClientWidth;
+  protected int ContentWidth => this.ComputeLayout().ClientWidth;
 
   /// <summary>Whether the row at the given index is selected.</summary>
   public bool GetSelected(int index) => _selectedIndices.BinarySearch(index) >= 0;
@@ -339,7 +339,7 @@ public partial class ListBox : OwnerDrawnControl {
       return peer.IndexFromPoint(x, y);
 
     // A press on a bar is not a press on the row behind it.
-    var layout = this.Layout();
+    var layout = this.ComputeLayout();
     if (x >= layout.ClientWidth || y >= layout.ClientHeight)
       return -1;
 
@@ -523,7 +523,7 @@ public partial class ListBox : OwnerDrawnControl {
     if (e.Button != MouseButtons.Left)
       return;
 
-    if (_native is null && this.MouseDownOnBars(this.Layout(), e.Location))
+    if (_native is null && this.MouseDownOnBars(this.ComputeLayout(), e.Location))
       return;
 
     var row = this.IndexFromPoint(e.X, e.Y);
@@ -568,7 +568,7 @@ public partial class ListBox : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
     // A multi-column list scrolls sideways, a column a notch, as its scroll bar does.
-    var layout = this.Layout();
+    var layout = this.ComputeLayout();
     if (layout.MultiColumn)
       _topIndex -= Math.Sign(e.Delta) * layout.RowsPerColumn;
     else
@@ -581,13 +581,13 @@ public partial class ListBox : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseMove(MouseEventArgs e) {
     if (_scrollBar.IsDragging) {
-      var layout = this.Layout();
+      var layout = this.ComputeLayout();
       var count = this.Items.Count;
       _topIndex = _scrollBar.Drag(this.VerticalStrip(layout), count, count - this.MaxTopIndex(layout.ClientHeight), e.Y);
       this.ClampScroll();
       this.Invalidate();
     } else if (_extras?.HorizontalBar is { IsDragging: true } bar) {
-      var layout = this.Layout();
+      var layout = this.ComputeLayout();
       var (units, visible, _) = this.HorizontalUnits(layout);
       this.ScrollHorizontally(layout, bar.Drag(this.HorizontalStrip(layout), units, visible, e.X));
     }
@@ -628,7 +628,7 @@ public partial class ListBox : OwnerDrawnControl {
       return;
     }
 
-    var columnStep = this.MultiColumn ? this.Layout().RowsPerColumn : 0;
+    var columnStep = this.MultiColumn ? this.ComputeLayout().RowsPerColumn : 0;
     var target = e.KeyCode switch {
       Keys.Right when columnStep > 0 => Math.Min(count - 1, _focusedIndex + columnStep),
       Keys.Left when columnStep > 0 => Math.Max(0, _focusedIndex - columnStep),
@@ -681,7 +681,7 @@ public partial class ListBox : OwnerDrawnControl {
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
 
     this.EnsureMeasured(g);
-    var layout = this.Layout();
+    var layout = this.ComputeLayout();
     var ownerDrawn = this.IsOwnerDrawn;
     if (layout.MultiColumn)
       this.PaintColumns(g, theme, layout, ownerDrawn);

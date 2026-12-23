@@ -274,7 +274,7 @@ public partial class ListBox {
     ArgumentOutOfRangeException.ThrowIfNegative(index);
     ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, this.Items.Count);
     this.EnsureMeasured(null);
-    var layout = this.Layout();
+    var layout = this.ComputeLayout();
     if (layout.MultiColumn) {
       var columnWidth = this.EffectiveColumnWidth;
       var column = (index / layout.RowsPerColumn) - (_topIndex / layout.RowsPerColumn);
@@ -334,7 +334,7 @@ public partial class ListBox {
     int VisibleColumns,
     int Extent);
 
-  private ListLayout Layout() {
+  private ListLayout ComputeLayout() {
     var width = this.Width;
     var height = this.Height;
     if (_native is not null)
@@ -473,7 +473,7 @@ public partial class ListBox {
 
   /// <summary>Keeps the scroll position inside what the current layout can show.</summary>
   private void ClampScroll() {
-    var layout = this.Layout();
+    var layout = this.ComputeLayout();
     if (layout.MultiColumn) {
       var rows = layout.RowsPerColumn;
       var firstColumn = Math.Clamp(_topIndex / rows, 0, Math.Max(0, layout.Columns - layout.VisibleColumns));
@@ -497,7 +497,7 @@ public partial class ListBox {
     }
 
     this.EnsureMeasured(null);
-    var layout = this.Layout();
+    var layout = this.ComputeLayout();
     if (layout.MultiColumn) {
       var rows = layout.RowsPerColumn;
       var column = index / rows;
