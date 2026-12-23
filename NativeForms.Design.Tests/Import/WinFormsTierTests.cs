@@ -112,8 +112,8 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(designer, Does.Not.Contain("WINFORMS_ORIGINAL"));
       Assert.That(designer, Does.Contain("this.tray.Click += (__sender, __e) => this.TrayClicked(__sender, new global::Hawkynt.NativeForms.MouseEventArgs("));
       Assert.That(designer, Does.Contain("this.calendar.SelectionRange = new global::Hawkynt.NativeForms.SelectionRange(new System.DateTime(2026, 3, 2, 0, 0, 0, 0), new System.DateTime(2026, 3, 4, 0, 0, 0, 0));").Or.Contain("this.calendar.SelectionRange = new SelectionRange(new System.DateTime(2026, 3, 2, 0, 0, 0, 0), new System.DateTime(2026, 3, 4, 0, 0, 0, 0));"), designer);
-      Assert.That(designer, Does.Contain("this.pin.Checked = global::Hawkynt.NativeForms.CheckState.Indeterminate != global::Hawkynt.NativeForms.CheckState.Unchecked;"));
-      Assert.That(designer, Does.Contain("this.pin.CheckedChanged += this.PinChanged;"));
+      Assert.That(designer, Does.Contain("this.pin.CheckState = global::Hawkynt.NativeForms.CheckState.Indeterminate;"), "native since #461");
+      Assert.That(designer, Does.Contain("this.pin.CheckStateChanged += this.PinChanged;"));
       Assert.That(designer, Does.Contain("this.query.Text = string.Join(global::System.Environment.NewLine, new string[] { \"first\", \"second\" });"));
       Assert.That(designer, Does.Contain("this.MinimizeBox &= false;").And.Contain("this.MaximizeBox &= false;"));
       Assert.That(DesignDocument.Parse(designer).Diagnostics, Is.Empty, designer);
@@ -132,6 +132,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(Field<MonthCalendar>(shop, "calendar").SelectionStart, Is.EqualTo(new DateTime(2026, 3, 2)));
       Assert.That(Field<MonthCalendar>(shop, "calendar").SelectionEnd, Is.EqualTo(new DateTime(2026, 3, 4)));
       Assert.That(Field<ToolStripButton>(shop, "pin").Checked, Is.True, "Indeterminate shows as checked");
+      Assert.That(Field<ToolStripButton>(shop, "pin").CheckState, Is.EqualTo(CheckState.Indeterminate));
       Assert.That(Field<ToolStripTextBox>(shop, "query").Text, Is.EqualTo("first" + Environment.NewLine + "second"));
       Assert.That(shop.MinimizeBox || shop.MaximizeBox, Is.False);
     });
@@ -148,7 +149,6 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(code, Does.Contain("using Hawkynt.NativeForms.WinForms;"));
       Assert.That(code, Does.Contain("this.UseWaitCursor = on;"));
       Assert.That(code, Does.Contain("tray.DoubleClick += (__sender, __e) => ((global::System.EventHandler<global::Hawkynt.NativeForms.MouseEventArgs>)((sender, e) => DoubleClicks += e.Clicks))(__sender, "));
-      Assert.That(code, Does.Contain("(pin.Checked ? global::Hawkynt.NativeForms.CheckState.Checked : global::Hawkynt.NativeForms.CheckState.Unchecked)"));
       Assert.That(code, Does.Contain("(query.Text.Length == 0 ? global::System.Array.Empty<string>() : query.Text.ReplaceLineEndings(\"\\n\").Split('\\n'))"));
       Assert.That(code, Does.Contain("calendar.SetSelectionRange(day, day);"));
       Assert.That(code, Does.Contain("other.MinimizeBox &= false;").And.Contain("other.MaximizeBox &= false;"));
@@ -165,7 +165,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
       Assert.That(Field<MonthCalendar>(shop, "calendar").SelectionEnd, Is.EqualTo(new DateTime(2026, 5, 6)));
       Assert.That(shop.UseWaitCursor, Is.True);
       Assert.That(Field<MonthCalendar>(shop, "calendar").Cursor, Is.SameAs(Cursors.Wait), "the compat member, as in WinForms");
-      Assert.That(shop.GetType().GetMethod("PinState")!.Invoke(shop, []), Is.EqualTo(CheckState.Checked));
+      Assert.That(shop.GetType().GetMethod("PinState")!.Invoke(shop, []), Is.EqualTo(CheckState.Indeterminate));
       Assert.That(shop.GetType().GetMethod("QueryLines")!.Invoke(shop, []), Is.EqualTo(new[] { "first", "second" }));
     });
   }

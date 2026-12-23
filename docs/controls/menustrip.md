@@ -72,12 +72,15 @@ Adds the menu-specific surface on top of `ToolStripDropDownItem` (below):
 
 | Member | Type | Default | Description |
 |---|---|---|---|
-| `Checked` | `bool` | `false` | Whether the check (or radio) mark shows. Checking a `CheckedGroup` member unchecks its sibling group members. |
+| `Checked` | `bool` | `false` | Whether the check (or radio) mark shows: `CheckState` is not `Unchecked`. Checking a `CheckedGroup` member unchecks its sibling group members. |
 | `CheckedChanged` | event | | Raised after `Checked` changes — including a group sibling being turned off. |
+| `CheckState` | `CheckState` | `Unchecked` | The three-valued state. `Indeterminate` paints the mixed mark (a short bar) in the check column and reads as `Checked`. |
+| `CheckStateChanged` | event | | Raised after `CheckState` changes, also between `Checked` and `Indeterminate`. |
 | `CheckedGroup` | `string?` | `null` | The radio group among siblings, or `null` for an ordinary check item. Group members are mutually exclusive and paint a bullet instead of a check mark. |
 | `CheckOnClick` | `bool` | `false` | Whether clicking toggles `Checked` automatically. In a `CheckedGroup`, clicking always checks (radio semantics — the checked member stays checked). |
 | `ShortcutKeyDisplayString` | `string?` | `null` | Overrides the shortcut text shown right-aligned in the drop-down; `null` renders the formatted chord (`"Ctrl+Shift+S"`, digits without the `D` prefix). |
 | `ShortcutKeys` | `Keys` | `None` | The chord that activates the item, e.g. `Keys.Control \| Keys.S`. Dispatched by the owning `MenuStrip`. |
+| `ShowShortcutKeys` | `bool` | `true` | Whether the row shows the shortcut text. Off hides the text only; the chord still fires. |
 
 Constructors: `ToolStripMenuItem()`, `ToolStripMenuItem(string text)`.
 
@@ -150,7 +153,7 @@ model — tracked in [docs/PRD.md](../PRD.md) §7.1/§7.6.
 - **Items are not controls**: `ToolStripItem` owns no peer, no bounds and no per-item events beyond
   the surface above — the hosting strip lays out and paints. There is **no `ItemClicked`** on any
   strip; subscribe the item's `Click` or attach an `ICommand`.
-- **`Checked` is a plain `bool`** — no `CheckState`, no indeterminate menu marks.
+- `CheckOnClick` toggles `Checked`, so a mixed item turns off on a click, as in WinForms.
 - **No `DropDownOpening`/`DropDownOpened`** on drop-down items — populate `DropDownItems` up front
   (a context menu's `Opening` covers the lazy case; see
   [contextmenustrip.md](contextmenustrip.md)).

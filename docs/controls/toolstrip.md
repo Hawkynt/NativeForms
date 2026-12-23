@@ -46,6 +46,8 @@ the [`MenuStrip`](menustrip.md) page: `Text` (with mnemonics), `Image`/`ImageLis
 | `Checked` | `bool` | `false` | Whether the button is latched down (toggle state); painted as a themed fill with an accent frame. |
 | `CheckedChanged` | event | | Raised after `Checked` changes. |
 | `CheckOnClick` | `bool` | `false` | Whether clicking toggles `Checked` automatically. |
+| `CheckState` | `CheckState` | `Unchecked` | The three-valued state; `Indeterminate` latches the button like `Checked` (a toolbar button has no mixed look) and reads back as set. |
+| `CheckStateChanged` | event | | Raised after `CheckState` changes. |
 
 Constructors: `ToolStripButton()`, `ToolStripButton(string text)`.
 
@@ -123,7 +125,7 @@ control's text.
 
 - **No `ItemClicked`** — per-item `Click`/`Command` only — and **no `DropDownOpening`** on the
   drop-down items (see [menustrip.md](menustrip.md) for the shared item-model differences,
-  including bool-only `Checked` and the `CheckedGroup` extension).
+  including the `CheckedGroup` extension).
 - **Hosted controls are not hosted in the overflow drop-down**: an overflowed `ToolStripControlHost`
   is listed as a menu row (its caption; a combo or text box item shows the control's text), and its
   control is hidden until the bar has room again.

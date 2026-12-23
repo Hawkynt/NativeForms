@@ -35,6 +35,11 @@ internal static class ToolStripRenderer {
     g.DrawLine(color, cx - 1, cy + 3, cx + 4, cy - 4, 2);
   }
 
+  /// <summary>Draws the mixed mark of an <see cref="CheckState.Indeterminate"/> menu item — a short
+  /// bar, the menu sibling of a mixed check box — centered in the leading column.</summary>
+  public static void PaintMixedMark(IGraphics g, Color color, int x, int y, int columnWidth, int rowHeight)
+      => g.FillRectangle(color, new(x + (columnWidth / 2) - 4, y + (rowHeight / 2) - 1, 8, 2));
+
   /// <summary>Draws the filled radio bullet of a group-checked menu item, centered in the leading column.</summary>
   public static void PaintRadioMark(IGraphics g, Color color, int x, int y, int columnWidth, int rowHeight)
       => g.FillEllipse(color, new(x + ((columnWidth - 6) / 2), y + ((rowHeight - 6) / 2), 6, 6));

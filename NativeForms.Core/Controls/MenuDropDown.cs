@@ -589,7 +589,9 @@ internal sealed class MenuDropDown {
       if (icon is not null) {
         IconPlacement.Draw(g, icon, new(row.X + ((IconColumnWidth - edge) / 2), row.Y + 3, edge, edge), item.IconScaling);
       } else if (item is ToolStripMenuItem { Checked: true } checkedItem)
-        if (checkedItem.CheckedGroup is not null)
+        if (checkedItem.CheckState == CheckState.Indeterminate)
+          ToolStripRenderer.PaintMixedMark(g, textColor, row.X, row.Y, IconColumnWidth, rowHeight);
+        else if (checkedItem.CheckedGroup is not null)
           ToolStripRenderer.PaintRadioMark(g, textColor, row.X, row.Y, IconColumnWidth, rowHeight);
         else
           ToolStripRenderer.PaintCheckMark(g, textColor, row.X, row.Y, IconColumnWidth, rowHeight);

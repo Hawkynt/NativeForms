@@ -521,23 +521,20 @@ public sealed partial class WinFormsMapping {
     Map("ToolStripButton", "ToolStripItem", "ToolStripButton") with {
       Properties = [
         ..Same("Checked", "CheckOnClick"),
-        Translate("CheckState", new() {
-          Set = "{target}.Checked = {value} != " + Toolkit + "CheckState.Unchecked;",
-          Get = "({target}.Checked ? " + Toolkit + "CheckState.Checked : " + Toolkit + "CheckState.Unchecked)",
-        }, "A tool strip button has two states: Indeterminate shows as checked."),
+        Enum("CheckState"),
       ],
       Events = [
-        ..Same("CheckedChanged"),
-        Rename("CheckStateChanged", "CheckedChanged", "Raised when Checked changes."),
+        ..Same("CheckedChanged", "CheckStateChanged"),
       ],
     },
     Map("ToolStripMenuItem", "ToolStripDropDownItem", "ToolStripMenuItem") with {
       Properties = [
-        ..Same("Checked", "CheckOnClick", "ShortcutKeyDisplayString"),
+        ..Same("Checked", "CheckOnClick", "ShortcutKeyDisplayString", "ShowShortcutKeys"),
+        Enum("CheckState"),
         Enum("ShortcutKeys"),
       ],
       Events = [
-        ..Same("CheckedChanged"),
+        ..Same("CheckedChanged", "CheckStateChanged"),
       ],
     },
     Map("ToolStripDropDownButton", "ToolStripDropDownItem", "ToolStripDropDownButton"),
