@@ -1270,6 +1270,40 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `ToolStripProgressBarItem` `Style` (`Marquee` sweeps on one clock per strip, at the shortest
         `MarqueeAnimationSpeed`, only while one sweeps on a realized strip), `Step`/`PerformStep`/`Increment`;
         hosted by `ToolStrip` too (#461)
+  - [x] Strip layout and rendering (#458): `ToolStripBase` is the shared base of `ToolStrip`, `MenuStrip` and
+        `StatusStrip` (`Items`, `AllowMerge`, `AllowItemReorder`, `CanOverflow`, `GripStyle`/`GripMargin`,
+        `ImageScalingSize`, `LayoutStyle`, `RenderMode`/`Renderer`, `ShowItemToolTips`, `Stretch`,
+        `TextDirection`; `ItemAdded`/`ItemRemoved`/`ItemClicked`, `BeginDrag`/`EndDrag`, `LayoutCompleted`,
+        `LayoutStyleChanged`, `RendererChanged`, `PaintGrip`). `ToolStrip` lays out all five
+        `ToolStripLayoutStyle`s (the stack layouts follow the WinForms split-stack algorithm: right-aligned
+        items from the far end, `Overflow` `Always`/`Never`/`AsNeeded`, the chevron drop-down lists what does
+        not fit, `CanOverflow = false` drops it instead; `Flow` wraps, `Table` is one column), draws a dotted
+        grip (default `Hidden`, unlike WinForms' `Visible`) and drags items with Alt held when
+        `AllowItemReorder` is set
+    - [x] `ToolStripRenderer` is an abstract base with the WinForms `Draw…`/`OnRender…` pairs and their event
+          args; `ToolStripProfessionalRenderer` (the toolkit look, `ToolStripManager.Renderer`'s default) and
+          `ToolStripSystemRenderer` (bevelled) paint from `ITheme`. A strip refills one set of render args per
+          part, so painting allocates nothing; `RenderMode = Custom` throws, a custom renderer sets it
+    - [x] `ToolStripManager.Merge`/`RevertMerge` (both overloads, the latter reapplying later merges), `Renderer`,
+          `RenderMode`, `RendererChanged`; merging follows the WinForms rules (`MergeAction` `Append`, `Insert`,
+          `Replace`, `Remove`, `MatchOnly` matched by text then `MergeIndex`, recursing into drop-downs) and
+          works between any two `IToolStrip`s that allow it, `ToolStripDropDown` included
+    - [x] `IGraphics.DrawTextRotated` for `Vertical90`/`Vertical270` text (Win32 escapement font, Cairo and
+          CoreGraphics rotation; a level fallback for other surfaces)
+  - [x] Item appearance and events (#460): `DisplayStyle`, `Alignment`, `ImageAlign`/`TextAlign`/
+        `TextImageRelation`, `ImageScaling` (whole-factor crisp scaling to `ImageScalingSize`),
+        `ImageTransparentColor` (keyed once per image), `BackColor`/`ForeColor`/`Font`, `Margin`/`Padding`,
+        `TextDirection`, `RightToLeft`, `AutoToolTip` (WinForms defaults per kind), `DoubleClickEnabled`,
+        `Name` (with the `Items[key]`/`ContainsKey`/`IndexOfKey`/`RemoveByKey`/`Find` lookups), `Owner`/
+        `OwnerItem`, `Selected`/`Pressed`/`Bounds`/`Placement`, `MergeAction`/`MergeIndex`, `Available` vs
+        `Visible` (the latter also false while the strip is hidden), `CommandParameter`, the accessibility
+        trio, and the `MouseDown`/`Up`/`Move` (item coordinates), `MouseEnter`/`Leave`/`Hover`,
+        `DoubleClick`, `Paint`, `LocationChanged`, `OwnerChanged`, `SelectedChanged`, `AvailableChanged`,
+        `BackColorChanged`/`ForeColorChanged`, `DisplayStyleChanged`, `RightToLeftChanged`,
+        `Command…Changed` and `QueryAccessibilityHelp` events. All settings sit in one lazy part per item;
+        an item added to another strip moves there
+    - [x] The importer maps every member above (`WinFormsMapping`; `AllowClickThrough` dropped because every
+          backend's canvas takes the first click) and the designer replays the item settings inside a strip
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on

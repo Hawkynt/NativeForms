@@ -34,7 +34,11 @@ progress.Value = 50; // repaints the embedded gauge
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
 `OwnerDrawnControl` (`Invalidate`, `Focus`). Panels share the `ToolStripItem` model documented on
-the [`MenuStrip`](menustrip.md) page.
+the [`MenuStrip`](menustrip.md) and [`ToolStrip`](toolstrip.md#toolstripitem) pages, and the bar the
+`ToolStripBase` settings and events (`ItemClicked`, `ItemAdded`, `Renderer`, …). A panel with
+`Alignment = Right` sits at the right end, right of every spring and left of the grip; the first
+right-aligned panel is the outermost. `LayoutStyle` defaults to `Table`; the bar keeps its own panel row and
+theme painting whatever `LayoutStyle` or `Renderer` say.
 
 ### ToolStripStatusLabel
 
@@ -116,5 +120,5 @@ eport.ftv` reads correctly; set `UseMnemonic = true` to get a mnemonic underline
   through the shared gauge renderer, not a hosted `ProgressBar` control; its marquee runs on the
   strip's clock.
 - The border lies inside the panel; WinForms widens the panel by it.
-- The shared item-model differences apply (no `ItemClicked`, items are not controls — see
+- The shared item-model differences apply (items are not controls — see
   [menustrip.md](menustrip.md)); the size grip is visual only, the frame handles the actual resize.

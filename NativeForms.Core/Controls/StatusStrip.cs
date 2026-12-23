@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ToolStripStatusLabel.Spring"/> share whatever width is left over.
 /// </summary>
 [DesignerCategory("Menus and navigation")]
-public class StatusStrip : OwnerDrawnControl {
+public class StatusStrip : ToolStripBase {
   /// <summary>The horizontal padding inside a panel.</summary>
   internal const int PanelPadding = 4;
 
@@ -51,7 +51,6 @@ public class StatusStrip : OwnerDrawnControl {
   /// <summary>Creates an empty status bar with the size grip shown.</summary>
   public StatusStrip() {
     this.AutoSize = true;
-    this.Items = new();
     this.Items.Changed += (_, _) => {
       this.SyncHostedControls();
       this.PerformLayout();
@@ -68,13 +67,13 @@ public class StatusStrip : OwnerDrawnControl {
   private protected override int MinimumContentHeight
       => this.AutoSize ? Math.Max(IconSize, this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + 6 : 0;
 
-  /// <summary>The panels. Mutating the collection (or any item in it) repaints the bar.</summary>
-  public ToolStripItemCollection Items { get; }
+  /// <summary>A status bar lays its panels out as a table row, as in Windows Forms.</summary>
+  private protected override ToolStripLayoutStyle DefaultLayoutStyle => ToolStripLayoutStyle.Table;
 
   /// <summary>
   /// The icons items without their own <see cref="ToolStripItem.ImageList"/> take their
   /// <see cref="ToolStripItem.ImageIndex"/>/<see cref="ToolStripItem.ImageKey"/> from, as in Windows Forms,
-  /// or <see langword="null"/>. Kept on <see cref="Items"/>, so the strip carries no extra field.
+  /// or <see langword="null"/>. Kept on <see cref="ToolStripBase.Items"/>, so the strip carries no extra field.
   /// </summary>
   public ImageList? ImageList {
     get => this.Items.ImageList;
@@ -99,17 +98,62 @@ public class StatusStrip : OwnerDrawnControl {
 
   /// <summary>The pixel width panel <paramref name="index"/> currently occupies — fixed panels
   /// their measured width, springs their equal share of the leftover.</summary>
-  public int GetItemWidth(int index) {
+  public int GetItemWidth(int index) => this.ComputeSlots()[index].Width;
+
+  /// <summary>The slot of every panel, index-aligned with <see cref="ToolStripBase.Items"/>, reused between passes.</summary>
+  private Rectangle[]? _slots;
+
+  /// <summary>
+  /// Lays the panels out along the bar: leading panels from the left, springs sharing what is left, and
+  /// panels with <see cref="ToolStripItem.Alignment"/> <see cref="ToolStripItemAlignment.Right"/> stacked from
+  /// the right edge (before the size grip), the first of them outermost. A hidden panel gets an empty slot.
+  /// </summary>
+  private Rectangle[] ComputeSlots() {
+    var count = this.Items.Count;
+    var slots = _slots is { } cached && cached.Length == count ? cached : _slots = new Rectangle[count];
     this.MeasureSprings(out var springWidth, out var springRemainder, out _);
     var springsSeen = 0;
-    for (var i = 0; i < index; ++i)
-      if (this.Items[i] is ToolStripStatusLabel { Spring: true } && this.Items[i].Visible)
-        ++springsSeen;
+    var height = this.Height;
+    var x = 0;
+    for (var i = 0; i < count; ++i) {
+      var item = this.Items[i];
+      slots[i] = Rectangle.Empty;
+      if (!item.Available || item.Alignment == ToolStripItemAlignment.Right)
+        continue;
 
-    var item = this.Items[index];
-    return item is ToolStripStatusLabel { Spring: true }
-        ? springWidth + (springsSeen < springRemainder ? 1 : 0)
-        : this.FixedWidth(item);
+      var width = this.PanelWidth(item, springWidth, springRemainder, ref springsSeen);
+      slots[i] = new(x, 0, width, height);
+      x += width;
+    }
+
+    var right = this.Width - (this.SizingGrip ? GripSize : 0);
+    for (var i = 0; i < count; ++i) {
+      var item = this.Items[i];
+      if (!item.Available || item.Alignment != ToolStripItemAlignment.Right)
+        continue;
+
+      var width = this.PanelWidth(item, springWidth, springRemainder, ref springsSeen);
+      right -= width;
+      slots[i] = new(right, 0, width, height);
+    }
+
+    return slots;
+  }
+
+  /// <summary>A panel's width: a spring's share of the leftover (the first ones a pixel more), else its measured width.</summary>
+  private int PanelWidth(ToolStripItem item, int springWidth, int springRemainder, ref int springsSeen) {
+    if (item is not ToolStripStatusLabel { Spring: true })
+      return this.FixedWidth(item);
+
+    var width = springWidth + (springsSeen < springRemainder ? 1 : 0);
+    ++springsSeen;
+    return width;
+  }
+
+  /// <inheritdoc/>
+  internal override Rectangle ItemBounds(ToolStripItem item) {
+    var index = this.Items.IndexOf(item);
+    return index < 0 ? Rectangle.Empty : this.ComputeSlots()[index];
   }
 
   /// <inheritdoc/>
@@ -122,34 +166,23 @@ public class StatusStrip : OwnerDrawnControl {
     this.PaintBackgroundImage(g, full, e.ClipRectangle);
     g.DrawLine(theme.Border, 0, 0, this.Width - 1, 0);
 
-    this.MeasureSprings(out var springWidth, out var springRemainder, out _);
-    var springsSeen = 0;
-    var x = 0;
+    var slots = this.ComputeSlots();
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
-      if (!item.Visible)
+      if (!item.Available)
         continue;
-
-      int width;
-      if (item is ToolStripStatusLabel { Spring: true }) {
-        width = springWidth + (springsSeen < springRemainder ? 1 : 0);
-        ++springsSeen;
-      } else
-        width = this.FixedWidth(item);
 
       // A hosted control paints itself through its own peer, in the slot the layout pass gave it.
       // Painting never moves it: a bounds write here would be a layout side effect of the paint, and
       // on Win32 moving a child window invalidates this one — the next paint would move it again (#426).
       if (item is not ToolStripControlHost) {
-        item.PaintBackgroundImage(g, new(x, 0, width, height), this.Backend);
-        this.PaintPanel(g, item, i, new(x, 0, width, height));
+        item.PaintBackgroundImage(g, slots[i], this.Backend);
+        this.PaintPanel(g, item, i, slots[i]);
       }
-
-      x += width;
     }
 
     if (this.SizingGrip)
-      PaintGrip(g, theme, this.Width, height);
+      PaintSizingGrip(g, theme, this.Width, height);
   }
 
   private protected override void OnRealized(IControlPeer peer) {
@@ -182,35 +215,19 @@ public class StatusStrip : OwnerDrawnControl {
   /// another pass from inside this one: it keeps the size it chose, and the strip does not fight it
   /// on every paint (#426).
   /// </summary>
-  private protected override void OnLayout() {
-    base.OnLayout();
+  private protected override void LayoutItems() {
     if (this.Items.Count == 0)
       return;
 
-    this.MeasureSprings(out var springWidth, out var springRemainder, out _);
-    var springsSeen = 0;
-    var x = 0;
-    var height = this.Height;
+    var slots = this.ComputeSlots();
     for (var i = 0; i < this.Items.Count; ++i) {
-      var item = this.Items[i];
-      if (!item.Visible) {
-        if (item is ToolStripControlHost hidden)
-          SetPlaced(hidden, false);
-
+      if (this.Items[i] is not ToolStripControlHost host)
         continue;
-      }
 
-      int width;
-      if (item is ToolStripStatusLabel { Spring: true }) {
-        width = springWidth + (springsSeen < springRemainder ? 1 : 0);
-        ++springsSeen;
-      } else
-        width = this.FixedWidth(item);
-
-      if (item is ToolStripControlHost host)
-        PlaceHost(host, new(x, 0, width, height));
-
-      x += width;
+      if (host.Available)
+        PlaceHost(host, slots[i]);
+      else
+        SetPlaced(host, false);
     }
   }
 
@@ -280,7 +297,7 @@ public class StatusStrip : OwnerDrawnControl {
   private void PaintPanel(IGraphics g, ToolStripItem item, int index, Rectangle bounds) {
     var theme = this.Theme;
     if (item is ToolStripProgressBarItem progress) {
-      progress.Paint(g, theme, new(bounds.X + 2, bounds.Y + 3, bounds.Width - 4, bounds.Height - 6), this.IsRightToLeft);
+      progress.PaintGauge(g, theme, new(bounds.X + 2, bounds.Y + 3, bounds.Width - 4, bounds.Height - 6), this.IsRightToLeft);
       return;
     }
 
@@ -311,26 +328,10 @@ public class StatusStrip : OwnerDrawnControl {
 
   /// <summary>The visible, non-hosted panel under <paramref name="x"/>, or -1.</summary>
   private int ItemAt(int x) {
-    this.MeasureSprings(out var springWidth, out var springRemainder, out _);
-    var springsSeen = 0;
-    var left = 0;
-    for (var i = 0; i < this.Items.Count; ++i) {
-      var item = this.Items[i];
-      if (!item.Visible)
-        continue;
-
-      int width;
-      if (item is ToolStripStatusLabel { Spring: true }) {
-        width = springWidth + (springsSeen < springRemainder ? 1 : 0);
-        ++springsSeen;
-      } else
-        width = this.FixedWidth(item);
-
-      if (x >= left && x < left + width)
-        return item is ToolStripControlHost ? -1 : i;
-
-      left += width;
-    }
+    var slots = this.ComputeSlots();
+    for (var i = 0; i < slots.Length; ++i)
+      if (this.Items[i].Available && x >= slots[i].X && x < slots[i].Right)
+        return this.Items[i] is ToolStripControlHost ? -1 : i;
 
     return -1;
   }
@@ -358,8 +359,11 @@ public class StatusStrip : OwnerDrawnControl {
 
     _pressedIndex = -1;
     this.Invalidate();
-    if (e.Button == MouseButtons.Left && this.ItemAt(e.X) == pressed)
-      this.Items[pressed].PerformClick();
+    if (e.Button != MouseButtons.Left || this.ItemAt(e.X) != pressed)
+      return;
+
+    this.RaiseItemClicked(this.Items[pressed]);
+    this.Items[pressed].PerformClick();
   }
 
   /// <inheritdoc/>
@@ -400,7 +404,7 @@ public class StatusStrip : OwnerDrawnControl {
   }
 
   /// <summary>Paints the diagonal dot grip in the bottom-right corner.</summary>
-  private static void PaintGrip(IGraphics g, ITheme theme, int width, int height) {
+  private static void PaintSizingGrip(IGraphics g, ITheme theme, int width, int height) {
     // Three diagonal rows of 2×2 dots, shortest row innermost — the classic resize affordance.
     for (var row = 0; row < 3; ++row)
       for (var dot = 0; dot <= row; ++dot) {
@@ -441,7 +445,7 @@ public class StatusStrip : OwnerDrawnControl {
     springCount = 0;
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
-      if (!item.Visible)
+      if (!item.Available)
         continue;
 
       if (item is ToolStripStatusLabel { Spring: true })

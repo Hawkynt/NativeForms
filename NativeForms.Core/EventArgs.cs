@@ -183,10 +183,11 @@ public sealed class HelpEventArgs(Point mousePos) : EventArgs {
 }
 
 /// <summary>
-/// Asks for the help an accessibility client reads for a control, matching
+/// Asks for the help an accessibility client reads for a control or a tool strip item, matching
 /// <c>System.Windows.Forms.QueryAccessibilityHelpEventArgs</c>. <see cref="Control.QueryAccessibilityHelp"/>
 /// is raised whenever a screen reader asks the control's <see cref="AccessibleObject.Help"/> or
-/// <see cref="AccessibleObject.GetHelpTopic"/>; a handler fills in what to answer. <see cref="HelpProvider"/>
+/// <see cref="AccessibleObject.GetHelpTopic"/>, <see cref="ToolStripItem.QueryAccessibilityHelp"/> whenever it
+/// asks for an item's help; a handler fills in what to answer. <see cref="HelpProvider"/>
 /// answers it with the control's help string, keyword and its <see cref="HelpProvider.HelpNamespace"/>.
 /// </summary>
 public sealed class QueryAccessibilityHelpEventArgs : EventArgs {

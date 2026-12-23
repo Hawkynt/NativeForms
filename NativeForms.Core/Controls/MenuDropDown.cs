@@ -235,7 +235,7 @@ internal sealed class MenuDropDown {
 
     var items = dropDown.Items;
     for (var i = 0; i < items.Count; ++i)
-      if (items[i].Visible)
+      if (items[i].Available)
         return true;
 
     return false;
@@ -269,7 +269,7 @@ internal sealed class MenuDropDown {
   /// between groups that are no longer both there separates nothing.
   /// </summary>
   private static bool RowVisible(Level level, ToolStripItem item) {
-    if (!item.Visible)
+    if (!item.Available)
       return false;
 
     if (level.Filter.Length == 0)
@@ -301,7 +301,7 @@ internal sealed class MenuDropDown {
     var height = 2 + (level is null ? 0 : this.SearchHeight(level));
     for (var i = 0; i < items.Count; ++i) {
       var item = items[i];
-      if (level is null ? !item.Visible : !RowVisible(level, item))
+      if (level is null ? !item.Available : !RowVisible(level, item))
         continue;
 
       if (item is ToolStripSeparator) {
@@ -399,7 +399,7 @@ internal sealed class MenuDropDown {
     var upper = char.ToUpperInvariant(c);
     for (var i = 0; i < level.Items.Count; ++i) {
       var item = level.Items[i];
-      if (!item.Visible || item.MnemonicIndex < 0 || char.ToUpperInvariant(item.DisplayText[item.MnemonicIndex]) != upper)
+      if (!item.Available || item.MnemonicIndex < 0 || char.ToUpperInvariant(item.DisplayText[item.MnemonicIndex]) != upper)
         continue;
 
       level.HoverIndex = i;

@@ -200,7 +200,7 @@ public class ToolStripMenuItem : ToolStripDropDownItem {
   /// <summary>Turns off every sibling that shares this item's <see cref="CheckedGroup"/>.</summary>
   private void UncheckGroupSiblings() {
     var group = this.CheckedGroup;
-    var owner = this.Owner;
+    var owner = this.Collection;
     if (group is null || owner is null)
       return;
 

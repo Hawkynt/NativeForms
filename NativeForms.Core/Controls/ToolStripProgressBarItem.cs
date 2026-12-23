@@ -155,22 +155,22 @@ public class ToolStripProgressBarItem : ToolStripItem {
   /// Paints the gauge into <paramref name="bounds"/> via the shared progress renderer, mirrored across
   /// them when the hosting strip is right to left and <see cref="RightToLeftLayout"/> is on.
   /// </summary>
-  internal void Paint(Drawing.IGraphics g, Drawing.ITheme theme, System.Drawing.Rectangle bounds, bool rightToLeft = false) {
+  internal void PaintGauge(Drawing.IGraphics g, Drawing.ITheme theme, System.Drawing.Rectangle bounds, bool rightToLeft = false) {
     if (!(rightToLeft && this.RightToLeftLayout)) {
-      this.PaintGauge(g, theme, bounds);
+      this.DrawGauge(g, theme, bounds);
       return;
     }
 
     var mirror = Drawing.MirroredGraphics.Shared;
     var (outer, axis) = (mirror.Inner, mirror.Axis);
     try {
-      this.PaintGauge(mirror.Bind(g, bounds.X, bounds.Width), theme, bounds);
+      this.DrawGauge(mirror.Bind(g, bounds.X, bounds.Width), theme, bounds);
     } finally {
       mirror.Restore(outer, axis);
     }
   }
 
-  private void PaintGauge(Drawing.IGraphics g, Drawing.ITheme theme, System.Drawing.Rectangle bounds) {
+  private void DrawGauge(Drawing.IGraphics g, Drawing.ITheme theme, System.Drawing.Rectangle bounds) {
     if (this.Style != ProgressBarStyle.Marquee) {
       Drawing.GlyphRenderer.DrawProgressBar(g, theme, bounds, _value, _minimum, _maximum);
       return;

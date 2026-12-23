@@ -22,7 +22,7 @@ namespace Hawkynt.NativeForms;
 /// native widgets (text boxes) cannot be previewed yet, so shortcuts don't fire from there.
 /// </remarks>
 [DesignerCategory("Menus and navigation")]
-public partial class MenuStrip : OwnerDrawnControl {
+public partial class MenuStrip : ToolStripBase {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.MenuBar;
 
@@ -34,7 +34,7 @@ public partial class MenuStrip : OwnerDrawnControl {
   private int _openIndex = -1;
   private int _pressedCommand = -1;
 
-  /// <summary>Cached per-item pixel widths, index-aligned with <see cref="Items"/>; 0 marks an
+  /// <summary>Cached per-item pixel widths, index-aligned with <see cref="ToolStripBase.Items"/>; 0 marks an
   /// unmeasured slot. Invalidated by the Items.Changed hook, by (un)realization and by a theme
   /// font swap, so per-event hit-testing stops re-measuring text natively on every mouse move.</summary>
   private int[]? _itemWidths;
@@ -66,20 +66,16 @@ public partial class MenuStrip : OwnerDrawnControl {
   /// <summary>Creates an empty menu bar.</summary>
   public MenuStrip() {
     this.AutoSize = true;
-    this.Items = new();
     this.Items.Changed += (_, _) => {
       _itemWidths = null;
       this.Invalidate();
     };
   }
 
-  /// <summary>The top-level items. Mutating the collection (or any item in it) repaints the bar.</summary>
-  public ToolStripItemCollection Items { get; }
-
   /// <summary>
   /// The icons items without their own <see cref="ToolStripItem.ImageList"/> take their
   /// <see cref="ToolStripItem.ImageIndex"/>/<see cref="ToolStripItem.ImageKey"/> from, as in Windows Forms,
-  /// or <see langword="null"/>. Kept on <see cref="Items"/>, so the strip carries no extra field.
+  /// or <see langword="null"/>. Kept on <see cref="ToolStripBase.Items"/>, so the strip carries no extra field.
   /// </summary>
   public ImageList? ImageList {
     get => this.Items.ImageList;
@@ -154,7 +150,7 @@ public partial class MenuStrip : OwnerDrawnControl {
   private int MnemonicItem(char upper) {
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
-      if (item.Visible && item.Enabled && item.MnemonicIndex >= 0 && char.ToUpperInvariant(item.DisplayText[item.MnemonicIndex]) == upper)
+      if (item.Available && item.Enabled && item.MnemonicIndex >= 0 && char.ToUpperInvariant(item.DisplayText[item.MnemonicIndex]) == upper)
         return i;
     }
 
@@ -173,6 +169,7 @@ public partial class MenuStrip : OwnerDrawnControl {
     }
 
     this.CloseDropDown();
+    this.RaiseItemClicked(this.Items[index]);
     this.Items[index].PerformClick();
   }
 
@@ -278,7 +275,7 @@ public partial class MenuStrip : OwnerDrawnControl {
     var x = this.MdiLeadingWidth;
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
-      if (!item.Visible)
+      if (!item.Available)
         continue;
 
       var width = this.ItemWidth(i, item);
@@ -464,7 +461,7 @@ public partial class MenuStrip : OwnerDrawnControl {
     var index = start;
     for (var step = 0; step < count; ++step) {
       index = ((index + direction) % count + count) % count;
-      if (this.Items[index].Visible)
+      if (this.Items[index].Available)
         return index;
     }
 
@@ -505,7 +502,7 @@ public partial class MenuStrip : OwnerDrawnControl {
     var x = this.MdiLeadingWidth;
     for (var i = 0; i < index; ++i) {
       var item = this.Items[i];
-      if (item.Visible)
+      if (item.Available)
         x += this.ItemWidth(i, item);
     }
 
@@ -517,7 +514,7 @@ public partial class MenuStrip : OwnerDrawnControl {
     var left = this.MdiLeadingWidth;
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
-      if (!item.Visible)
+      if (!item.Available)
         continue;
 
       var width = this.ItemWidth(i, item);
@@ -537,7 +534,7 @@ public partial class MenuStrip : OwnerDrawnControl {
   /// <summary>Depth-first shortcut dispatch over an item tree.</summary>
   private static bool DispatchShortcut(ToolStripItemCollection items, Keys keyData) {
     for (var i = 0; i < items.Count; ++i) {
-      if (items[i] is not ToolStripMenuItem item || !item.Visible)
+      if (items[i] is not ToolStripMenuItem item || !item.Available)
         continue;
 
       if (item.ShortcutKeys == keyData && item.Enabled) {
