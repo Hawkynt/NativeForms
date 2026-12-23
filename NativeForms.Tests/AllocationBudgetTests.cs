@@ -45,6 +45,25 @@ internal sealed class AllocationBudgetTests {
     Assert.That(perControl, Is.LessThan(768), $"~{perControl:F0} bytes/control");
   }
 
+  [Test]
+  public void Reading_an_attached_value_that_was_never_set_allocates_nothing() {
+    // #512: a compatibility package's stateful extension property on 10 000 controls that never set it.
+    var property = new AttachedProperty<bool>();
+    var controls = new Control[10_000];
+    for (var i = 0; i < controls.Length; ++i)
+      controls[i] = new Button();
+
+    var set = 0;
+    var bytes = Measure(() => {
+      foreach (var control in controls)
+        if (property.Get(control))
+          ++set;
+    });
+
+    Assert.That(bytes, Is.Zero);
+    Assert.That(set, Is.Zero);
+  }
+
   /// <summary>Measures the per-instance construction cost of one control class.</summary>
   private static double PerInstance(Func<Control> factory) {
     var sink = new Control[_Count];

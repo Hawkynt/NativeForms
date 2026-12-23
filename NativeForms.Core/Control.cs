@@ -114,6 +114,68 @@ public abstract class Control {
 
     /// <summary>The control's accessible element, made on the first request.</summary>
     public AccessibleObject? Accessibility;
+
+    /// <summary>The <see cref="AttachedProperty{T}"/> values set on the control, or <see langword="null"/> for none.</summary>
+    public AttachedValue[]? Attached;
+  }
+
+  /// <summary>One <see cref="AttachedProperty{T}"/> value: the property is the key.</summary>
+  internal struct AttachedValue {
+    public object Key;
+    public object? Value;
+  }
+
+  /// <summary>An attached value by its property, or <see langword="false"/> when the control has none.</summary>
+  internal bool TryGetAttached(object key, out object? value) {
+    if (_appearance?.Attached is { } values)
+      foreach (ref readonly var entry in values.AsSpan())
+        if (ReferenceEquals(entry.Key, key)) {
+          value = entry.Value;
+          return true;
+        }
+
+    value = null;
+    return false;
+  }
+
+  /// <summary>Sets an attached value; the slot array grows by one for a property the control did not carry yet.</summary>
+  internal void SetAttached(object key, object? value) {
+    var state = _appearance ??= new();
+    var values = state.Attached;
+    if (values is not null)
+      for (var i = 0; i < values.Length; ++i)
+        if (ReferenceEquals(values[i].Key, key)) {
+          values[i].Value = value;
+          return;
+        }
+
+    var grown = new AttachedValue[(values?.Length ?? 0) + 1];
+    values?.CopyTo(grown, 0);
+    grown[^1] = new() { Key = key, Value = value };
+    state.Attached = grown;
+  }
+
+  /// <summary>Removes an attached value; <see langword="false"/> when the control had none.</summary>
+  internal bool ClearAttached(object key) {
+    if (_appearance is not { Attached: { } values } state)
+      return false;
+
+    var index = values.Length - 1;
+    while (index >= 0 && !ReferenceEquals(values[index].Key, key))
+      --index;
+    if (index < 0)
+      return false;
+
+    if (values.Length == 1) {
+      state.Attached = null;
+      return true;
+    }
+
+    var shrunk = new AttachedValue[values.Length - 1];
+    Array.Copy(values, 0, shrunk, 0, index);
+    Array.Copy(values, index + 1, shrunk, index, values.Length - index - 1);
+    state.Attached = shrunk;
+    return true;
   }
 
   /// <summary>The caption text: a button label, a form's title bar, a label's text.</summary>

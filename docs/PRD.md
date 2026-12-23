@@ -415,6 +415,9 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `Font`/`ForeColor`/`BackColor` (ambient chain, one lazy `AppearanceState`, peer forwarding
       + owner-drawn adoption), `Padding` (+`DisplayRectangle`), `Margin`, `Anchor`, `Dock`
       (flag-packed, zero-cost defaults)
+- [x] `AttachedProperty<T>` (#512): values a package attaches to any control from outside (the state behind
+      C# extension properties), kept as key/value slots in the same lazy `AppearanceState`; no `Control`
+      field, and reading one a control never got allocates nothing (`AllocationBudgetTests`, 10 000 controls).
 - [~] Layout engine: anchoring (per-edge deltas against the container's display rectangle),
       docking (Controls-order edge claiming + Fill remainder, hidden docks release their space
       until shown again, #356), `Suspend`/`ResumeLayout`,
