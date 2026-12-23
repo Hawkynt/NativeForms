@@ -745,6 +745,43 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void DataGridView_styled_steady_state_repaint_allocates_nothing() {
+    // #448: every level of the cell-style chain is set, so each cell resolves cell → row → alternating
+    // → rows default → column → grid default on every frame; the styles are value types, so that walk
+    // copies and never allocates. Headers and row headers paint from their own styles.
+    var grid = new DataGridView {
+      Bounds = new(0, 0, 320, 160),
+      ShowRowHeaders = true,
+      EnableHeadersVisualStyles = false,
+      CellBorderStyle = DataGridViewCellBorderStyle.Raised,
+      BorderStyle = BorderStyle.Fixed3D,
+      BackgroundColor = System.Drawing.Color.Gray,
+      GridColor = System.Drawing.Color.Silver,
+      DefaultCellStyle = new() { BackColor = System.Drawing.Color.White, Font = new("Sans", 9), Padding = new(2) },
+      RowsDefaultCellStyle = new() { ForeColor = System.Drawing.Color.Navy },
+      AlternatingRowsDefaultCellStyle = new() { BackColor = System.Drawing.Color.Lavender, SelectionBackColor = System.Drawing.Color.Purple },
+      ColumnHeaderDefaultCellStyle = new() { BackColor = System.Drawing.Color.Navy, ForeColor = System.Drawing.Color.White, WrapMode = DataGridViewTriState.True },
+      RowHeaderDefaultCellStyle = new() { BackColor = System.Drawing.Color.Navy, SelectionBackColor = System.Drawing.Color.Red },
+      ColumnHeaderHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
+      RowStyleSelector = static o => ((Person)o!).Age > 35 ? _Highlighted : default,
+    };
+    grid.RowTemplate.DefaultCellStyle = new() { Alignment = Hawkynt.NativeForms.Drawing.ContentAlignment.MiddleCenter };
+    grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name) {
+      CellStyleSelector = static o => ((Person)o!).Name == "Bob" ? _Highlighted : default,
+    });
+    grid.Columns.Add(new DataGridViewColumn("Age", static o => ((Person)o!).Age) {
+      Width = 60,
+      DefaultCellStyle = new() { Format = "N1", NullValue = "-", WrapMode = DataGridViewTriState.True },
+    });
+    grid.Items.AddRange([new Person("Alice", 30), new Person("Bob", 25), new Person("Carol", 40)]);
+    grid.SelectedRowIndex = 1;
+
+    Assert.That(MeasureSteadyStatePaint(grid), Is.Zero);
+  }
+
+  private static readonly DataGridViewCellStyle _Highlighted = new() { BackColor = System.Drawing.Color.Yellow, ForeColor = System.Drawing.Color.Black };
+
+  [Test]
   public void DataGridView_list_columns_steady_state_repaint_allocates_nothing() {
     // The list-shaped kinds are the ones that could quietly re-run a selector per frame: the
     // single-select list has to map its value through ItemDisplaySelector, and the two set-valued

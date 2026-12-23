@@ -158,9 +158,31 @@ public sealed class DataGridViewColumn {
   /// cell; values outside the range are clamped.</summary>
   public Func<object?, int>? ProgressSelector { get; set; }
 
-  /// <summary>Optional per-cell style overrides (colors, alignment); <see langword="null"/> keeps the
-  /// defaults. Returns a value type, so it is safe on the paint path.</summary>
-  public Func<object?, DataGridViewCellStyle>? CellStyleSelector { get; set; }
+  /// <summary>
+  /// The cell level of the style chain per row item, the counterpart of a WinForms cell's <c>Style</c>;
+  /// <see langword="null"/> sets nothing. Returns a value type, so it is safe on the paint path.
+  /// </summary>
+  public Func<object?, DataGridViewCellStyle>? CellStyleSelector {
+    get => field;
+    set {
+      field = value;
+      this.DisplayTextCache = null;
+    }
+  }
+
+  /// <summary>
+  /// The column level of the style chain: what this column's cells inherit below the row levels and above
+  /// <see cref="DataGridView.DefaultCellStyle"/>. Assign a whole style to change it.
+  /// </summary>
+  public DataGridViewCellStyle DefaultCellStyle {
+    get => field;
+    set {
+      if (field == value)
+        return;
+      field = value;
+      this.DisplayTextCache = null;
+    }
+  }
 
   /// <summary>Optional override of the displayed cell text; return <see langword="null"/> to fall
   /// back to <see cref="ValueSelector"/>.</summary>
