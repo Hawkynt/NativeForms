@@ -8,7 +8,9 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// </summary>
 /// <remarks>
 /// <c>LBS_NOTIFY</c> is what makes the control report selections and double clicks through
-/// <c>WM_COMMAND</c> at all; without it a list box is silent.
+/// <c>WM_COMMAND</c> at all; without it a list box is silent. <c>LBS_USETABSTOPS</c> expands tabs in
+/// item text to the default stops, as the painter does while <see cref="ListBox.UseTabStops"/> is on,
+/// which it must be for the list to be promoted.
 /// </remarks>
 internal sealed class ListBoxPeer : Win32ChildPeer, IListBoxPeer {
   private string[] _items = [];
@@ -25,7 +27,7 @@ internal sealed class ListBoxPeer : Win32ChildPeer, IListBoxPeer {
 
   /// <inheritdoc/>
   protected override uint ExtraStyle
-      => NativeMethods.LBS_NOTIFY | NativeMethods.WS_TABSTOP | NativeMethods.WS_VSCROLL | NativeMethods.WS_BORDER;
+      => NativeMethods.LBS_NOTIFY | NativeMethods.LBS_USETABSTOPS | NativeMethods.WS_TABSTOP | NativeMethods.WS_VSCROLL | NativeMethods.WS_BORDER;
 
   /// <inheritdoc/>
   public void SetItems(ReadOnlySpan<string> items, int selectedIndex) {

@@ -676,6 +676,17 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `CheckedListBox` (owner) — per-item check state over the ListBox engine (`ItemCheck`
       veto-able before the flip, `CheckOnClick`, Space toggles selection, shared `CheckGlyph`
       with CheckBox, check states survive item mutation)
+- [x] List-control appearance and owner drawing (#446) — `DrawMode` (`OwnerDrawFixed`/`OwnerDrawVariable`)
+      with `DrawItem`/`MeasureItem` over `IGraphics`-based `DrawItemEventArgs`/`MeasureItemEventArgs`
+      (bounds, index, `DrawItemState`, font, colours, `DrawBackground`, `DrawFocusRectangle`; args reused,
+      no per-paint allocation), `ItemHeight`; `ListBox` `MultiColumn`/`ColumnWidth` (columns flow and scroll
+      sideways), `HorizontalExtent`/`HorizontalScrollbar`, `IntegralHeight`, `ScrollAlwaysVisible`,
+      `UseTabStops`, `BorderStyle`, `Sorted` (culture order, selection follows); `CheckedListBox.ThreeDCheckBoxes`;
+      `ComboBox` `DropDownHeight`/`DropDownWidth`, `IntegralHeight`, `MaxLength`, `FlatStyle`, `Sorted`,
+      `AutoCompleteSource` (`ListItems`/`CustomSource`/`FileSystem`/`FileSystemDirectories`) +
+      `AutoCompleteCustomSource`, `SelectionChangeCommitted` (user picks only), `TextUpdate`,
+      `DropDownStyleChanged`; `DomainUpDown.Sorted`. Native widgets step aside to the owner painter only for
+      settings they cannot honour (§12); importer maps every member and the handler signatures
 - [~] `ComboBox` (native drop-down list, or owner field + popup in native theme — §12) — `DropDownList` and `DropDown`
       (hosted native TextBox editor), `DefaultSize` 121×23 growing to the measured line height when
       shorter (docked without a height), **items with icons** (shared ListBox row painter, pixel-
@@ -685,9 +696,8 @@ strategy (may differ per platform; note exceptions inline).
       (lambda-shaped DisplayMember/ValueMember), `AutoCompleteMode`
       (`Suggest`/`Append`/`SuggestAppend`: the drop-down narrows to the matching items, the rest of the
       first match is filled into the field and left selected, and the list re-fits itself in place
-      rather than re-showing, which would hand the pointer grab round). Candidates are the combo's own
-      items — Windows Forms' `AutoCompleteSource.ListItems` — since committing one sets `SelectedIndex`
-      and a candidate from anywhere else has no index to commit. A deletion never completes, told from
+      rather than re-showing, which would hand the pointer grab round). Candidates come from
+      `AutoCompleteSource` (items by default; committing one sets `SelectedIndex`). A deletion never completes, told from
       an insertion by comparing against what was *typed* rather than what the field shows, because
       typing over a selected completion shortens the field. Done; `Simple` style pending
 - [~] `ListView` (owner, native metrics) — Details/List/LargeIcon/SmallIcon/Tile views, columns,
@@ -1949,8 +1959,8 @@ really stayed on the painter.
 | [x] `TrackBar`                  | `msctls_trackbar32`                  | `GtkScale`        | always (ticks are decoration)                                 |
 | [x] `HScrollBar` / `VScrollBar` | `SCROLLBAR`                          | `GtkScrollbar`    | always                                                        |
 | [x] `GroupBox`                  | `BUTTON` (`BS_GROUPBOX`), hosted     | `GtkFrame`        | no caption image                                              |
-| [x] `ComboBox`                  | `COMBOBOX` (`CBS_DROPDOWNLIST`)      | `GtkComboBoxText` | `DropDownList` style, no per-item image, no placeholder       |
-| [x] `ListBox`                   | `LISTBOX`                            | `GtkTreeView`     | single selection, no per-item image, default `ItemHeight`     |
+| [x] `ComboBox`                  | `COMBOBOX` (`CBS_DROPDOWNLIST`)      | `GtkComboBoxText` | `DropDownList` style, no per-item image, no placeholder, `DrawMode` Normal, `FlatStyle` Standard/System, no `DropDownHeight`/`DropDownWidth` |
+| [x] `ListBox`                   | `LISTBOX`                            | `GtkTreeView`     | single selection, no per-item image, default `ItemHeight`, `DrawMode` Normal, single column, no `HorizontalScrollbar`, `IntegralHeight`, `UseTabStops`, no `ScrollAlwaysVisible`, a border |
 | [x] `LinkLabel`                 | `SysLink`                            | `GtkLinkButton`   | always (one link spanning the text is all this control models)|
 | [ ] `NumericUpDown`             | `EDIT` + `msctls_updown32`           | `GtkSpinButton`   | no custom formatting delegate                                 |
 | [ ] `ToolTip`                   | `tooltips_class32`                   | `GtkTooltip`      | text-only tips                                                |

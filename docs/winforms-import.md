@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 8 |
-| partial | 53 |
+| mapped | 12 |
+| partial | 49 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 395 |
+| native | 424 |
 | translate | 5 |
 | compat | 1 |
-| drop | 19 |
+| drop | 20 |
 | unsupported | 19 |
-| not mapped yet | 955 |
+| not mapped yet | 925 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -57,10 +57,10 @@ only where its behaviour is clear.
 | `Button` | `Button` | partial | 1/2 | – |
 | `Chart` | – | unsupported | – | – |
 | `CheckBox` | `CheckBox` | partial | 3/9 | 2/3 |
-| `CheckedListBox` | `CheckedListBox` | partial | 1/3 | 1/1 |
+| `CheckedListBox` | `CheckedListBox` | mapped | 3/3 | 1/1 |
 | `ColorDialog` | `ColorDialog` | partial | 1/6 | – |
 | `ColumnHeader` | `ColumnHeader` | partial | 3/7 | – |
-| `ComboBox` | `ComboBox` | partial | 4/14 | 3/8 |
+| `ComboBox` | `ComboBox` | mapped | 14/14 | 8/8 |
 | `ContextMenu` | – | unsupported | 0/1 | 0/2 |
 | `ContextMenuStrip` | `ContextMenuStrip` | mapped | – | 2/2 |
 | `DataGrid` | – | unsupported | 0/32 | 0/14 |
@@ -72,7 +72,7 @@ only where its behaviour is clear.
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DateTimePicker` | `DateTimePicker` | partial | 7/16 | 3/5 |
-| `DomainUpDown` | `DomainUpDown` | partial | 2/3 | 1/1 |
+| `DomainUpDown` | `DomainUpDown` | mapped | 3/3 | 1/1 |
 | `ErrorProvider` | `ErrorProvider` | partial | 4/9 | 0/1 |
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | partial | 2/12 | – |
@@ -84,7 +84,7 @@ only where its behaviour is clear.
 | `ImageList` | `ImageList` | partial | 1/5 | – |
 | `Label` | `Label` | partial | 7/13 | 0/2 |
 | `LinkLabel` | `LinkLabel` | partial | 1/13 | 1/1 |
-| `ListBox` | `ListBox` | partial | 3/13 | 1/3 |
+| `ListBox` | `ListBox` | mapped | 13/13 | 3/3 |
 | `ListView` | `ListView` | partial | 14/33 | 9/23 |
 | `MainMenu` | – | unsupported | 0/1 | 0/1 |
 | `MaskedTextBox` | `MaskedTextBox` | partial | 6/18 | 1/5 |
@@ -207,13 +207,14 @@ Derives from `ButtonBase`.
   - mapped: `CheckStateChanged`, `CheckedChanged`
   - not mapped yet: `AppearanceChanged`
 
-### `CheckedListBox` → `CheckedListBox` (partial)
+### `CheckedListBox` → `CheckedListBox` (mapped)
 
 Derives from `ListBox`.
 
 - Properties:
-  - mapped: `CheckOnClick`
-  - not mapped yet: `ThreeDCheckBoxes`, `UseCompatibleTextRendering`
+  - mapped: `CheckOnClick`, `ThreeDCheckBoxes`
+  - dropped:
+    - `UseCompatibleTextRendering`: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
 
 - Events:
   - mapped: `ItemCheck`
@@ -232,20 +233,18 @@ Derives from `CommonDialog`.
   - mapped: `Text`, `TextAlign` (enum), `Width`
   - not mapped yet: `DisplayIndex`, `ImageIndex`, `ImageKey`, `Tag`
 
-### `ComboBox` → `ComboBox` (partial)
+### `ComboBox` → `ComboBox` (mapped)
 
 Derives from `ListControl`.
 
 - Properties:
-  - mapped: `AutoCompleteMode` (enum), `DropDownStyle` (enum), `Items` (through `Items.Add`), `MaxDropDownItems`
-  - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteSource`, `DrawMode`, `DropDownHeight`, `DropDownWidth`, `FlatStyle`, `IntegralHeight`, `ItemHeight`, `MaxLength`, `Sorted`
+  - mapped: `AutoCompleteCustomSource` (through `AutoCompleteCustomSource.Add`), `AutoCompleteMode` (enum), `AutoCompleteSource` (enum), `DrawMode` (enum), `DropDownHeight`, `DropDownStyle` (enum), `DropDownWidth`, `FlatStyle` (enum), `IntegralHeight`, `ItemHeight`, `Items` (through `Items.Add`), `MaxDropDownItems`, `MaxLength`, `Sorted`
 
 - Events:
-  - mapped: `DropDown`, `DropDownClosed`, `SelectedIndexChanged`
-  - not mapped yet: `DrawItem`, `DropDownStyleChanged`, `MeasureItem`, `SelectionChangeCommitted`, `TextUpdate`
+  - mapped: `DrawItem`, `DropDown`, `DropDownClosed`, `DropDownStyleChanged`, `MeasureItem`, `SelectedIndexChanged`, `SelectionChangeCommitted`, `TextUpdate`
 
 - Methods:
-  - mapped: `Items.Add`, `Items.AddRange`
+  - mapped: `AutoCompleteCustomSource.Add`, `AutoCompleteCustomSource.AddRange`, `Items.Add`, `Items.AddRange`
 
 ### `ContextMenuStrip` → `ContextMenuStrip` (mapped)
 
@@ -293,13 +292,12 @@ Derives from `Control`.
   - mapped: `CloseUp`, `DropDown`, `ValueChanged`
   - not mapped yet: `FormatChanged`, `RightToLeftLayoutChanged`
 
-### `DomainUpDown` → `DomainUpDown` (partial)
+### `DomainUpDown` → `DomainUpDown` (mapped)
 
 Derives from `UpDownBase`.
 
 - Properties:
-  - mapped: `Items` (through `Items.Add`), `Wrap`
-  - not mapped yet: `Sorted`
+  - mapped: `Items` (through `Items.Add`), `Sorted`, `Wrap`
 
 - Events:
   - mapped: `SelectedItemChanged`
@@ -442,17 +440,15 @@ Derives from `Label`. NativeForms' LinkLabel is a control of its own, not a Labe
   - mapped with a difference:
     - `LinkClicked` (handler takes `EventArgs`): A NativeForms LinkLabel is one link, so the clicked link is not passed.
 
-### `ListBox` → `ListBox` (partial)
+### `ListBox` → `ListBox` (mapped)
 
 Derives from `ListControl`.
 
 - Properties:
-  - mapped: `ItemHeight`, `Items` (through `Items.Add`), `SelectionMode` (enum)
-  - not mapped yet: `BorderStyle`, `ColumnWidth`, `DrawMode`, `HorizontalExtent`, `HorizontalScrollbar`, `IntegralHeight`, `MultiColumn`, `ScrollAlwaysVisible`, `Sorted`, `UseTabStops`
+  - mapped: `BorderStyle` (enum), `ColumnWidth`, `DrawMode` (enum), `HorizontalExtent`, `HorizontalScrollbar`, `IntegralHeight`, `ItemHeight`, `Items` (through `Items.Add`), `MultiColumn`, `ScrollAlwaysVisible`, `SelectionMode` (enum), `Sorted`, `UseTabStops`
 
 - Events:
-  - mapped: `SelectedIndexChanged`
-  - not mapped yet: `DrawItem`, `MeasureItem`
+  - mapped: `DrawItem`, `MeasureItem`, `SelectedIndexChanged`
 
 - Methods:
   - mapped: `Items.Add`, `Items.AddRange`
@@ -1137,6 +1133,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.AccessibleRole` | `Hawkynt.NativeForms.AccessibleRole` | `Outline` → `Tree`, `DropList` → `ComboBox`, `ButtonDropDown` → `PushButton`, `ButtonMenu` → `PushButton`, `ButtonDropDownGrid` → `PushButton`, `SplitButton` → `PushButton` | `None`, `TitleBar`, `Grip`, `Sound`, `Cursor`, `Caret`, `Alert`, `Client`, `MenuPopup`, `ToolTip`, `Application`, `Document`, `Chart`, `Dialog`, `Border`, `Separator`, `StatusBar`, `ColumnHeader`, `RowHeader`, `Column`, `Row`, `Cell`, `HelpBalloon`, `Character`, `OutlineItem`, `PropertyPage`, `Indicator`, `Dial`, `HotkeyField`, `SpinButton`, `Diagram`, `Animation`, `Equation`, `WhiteSpace`, `Clock`, `IpAddress`, `OutlineButton` |
 | `System.Windows.Forms.AnchorStyles` | `Hawkynt.NativeForms.AnchorStyles` | – | – |
 | `System.Windows.Forms.AutoCompleteMode` | `Hawkynt.NativeForms.AutoCompleteMode` | – | – |
+| `System.Windows.Forms.AutoCompleteSource` | `Hawkynt.NativeForms.AutoCompleteSource` | `HistoryList` → `None`, `RecentlyUsedList` → `None`, `AllUrl` → `None`, `AllSystemSources` → `FileSystem` | – |
 | `System.Windows.Forms.AutoScaleMode` | `Hawkynt.NativeForms.AutoScaleMode` | – | – |
 | `System.Windows.Forms.BorderStyle` | `Hawkynt.NativeForms.BorderStyle` | – | – |
 | `System.Windows.Forms.CharacterCasing` | `Hawkynt.NativeForms.CharacterCasing` | – | – |
@@ -1148,6 +1145,8 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.Day` | `System.DayOfWeek` | – | `Default` |
 | `System.Windows.Forms.DialogResult` | `Hawkynt.NativeForms.DialogResult` | `TryAgain` → `Retry` | `Continue` |
 | `System.Windows.Forms.DockStyle` | `Hawkynt.NativeForms.DockStyle` | – | – |
+| `System.Windows.Forms.DrawItemState` | `Hawkynt.NativeForms.DrawItemState` | – | – |
+| `System.Windows.Forms.DrawMode` | `Hawkynt.NativeForms.DrawMode` | – | – |
 | `System.Windows.Forms.ErrorBlinkStyle` | `Hawkynt.NativeForms.ErrorBlinkStyle` | – | – |
 | `System.Windows.Forms.ErrorIconAlignment` | `Hawkynt.NativeForms.ErrorIconAlignment` | – | – |
 | `System.Windows.Forms.FixedPanel` | `Hawkynt.NativeForms.FixedPanel` | – | – |

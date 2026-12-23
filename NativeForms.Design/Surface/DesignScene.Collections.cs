@@ -69,6 +69,11 @@ public sealed partial class DesignScene {
   }
 
   private void AddItem(Control control, DesignDocument document, string path, string code) {
+    if (path == "AutoCompleteCustomSource" && control is ComboBox suggesting
+        && SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax { Token.Value: string suggestion }) {
+      suggesting.AutoCompleteCustomSource.Add(suggestion);
+      return;
+    }
     if (path == "Items" && control is ComboBox or ListBox && SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax literal) {
       if (control is ComboBox combo)
         combo.Items.Add(literal.Token.Value);

@@ -26,6 +26,7 @@ spinner.DownButton();   // walks forward to "Gamma"
 | `Items` | `ObservableList<string>` | empty | The items the spinner walks through. Mutations keep the selection on the same item (shifted by inserts/removes before it, cleared when it vanishes). |
 | `SelectedIndex` | `int` | `-1` | Selected item index, `-1` for none. Setting it mirrors the item into the editor. Out-of-range values coerce to `-1`. |
 | `SelectedItem` | `string?` | `null` | The selected item; setting selects by `IndexOf`. |
+| `Sorted` | `bool` | `false` | Keeps `Items` in culture order, moving each added or replaced string to its place; the selection follows its item. |
 | `Wrap` | `bool` | `false` | Whether stepping past either end wraps around to the other. |
 
 ### Events
@@ -51,6 +52,6 @@ The inherited `Text` property is the hosted editor's content; assigning it count
 
 ## Differences from System.Windows.Forms.DomainUpDown
 
-- **`Items` is an `ObservableList<string>`**, not WinForms' untyped object collection: entries are strings, and mutating the list repaints. There is no **`Sorted`** property — order the list yourself.
+- **`Items` is an `ObservableList<string>`**, not WinForms' untyped object collection: entries are strings, and mutating the list repaints. `Sorted` reorders that list in place, so the order you read back is the sorted one.
 - **An out-of-range `SelectedIndex` coerces to `-1`** (no selection) instead of throwing `ArgumentOutOfRangeException`. This matches every other selection control in the toolkit.
 - Same engine-level deltas as [`NumericUpDown`](numericupdown.md): commit-point semantics rather than per-keystroke validation, and no `InterceptArrowKeys`/`ReadOnly`/`UpDownAlign`.

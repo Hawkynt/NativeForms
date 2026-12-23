@@ -594,6 +594,123 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_owner_drawn_lists_and_their_settings_Then_the_import_maps_every_member_and_the_handler_signatures() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Picker.Designer.cs"] = """
+        namespace Store;
+        partial class Picker {
+          private void InitializeComponent() {
+            this.colors = new System.Windows.Forms.ListBox();
+            this.sizes = new System.Windows.Forms.ComboBox();
+            this.tags = new System.Windows.Forms.CheckedListBox();
+            this.grade = new System.Windows.Forms.DomainUpDown();
+            this.SuspendLayout();
+            this.colors.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.colors.ColumnWidth = 80;
+            this.colors.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
+            this.colors.HorizontalExtent = 300;
+            this.colors.HorizontalScrollbar = true;
+            this.colors.IntegralHeight = false;
+            this.colors.Items.AddRange(new object[] { "Red", "Green" });
+            this.colors.Name = "colors";
+            this.colors.ScrollAlwaysVisible = true;
+            this.colors.Sorted = true;
+            this.colors.UseTabStops = false;
+            this.colors.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.colors_DrawItem);
+            this.colors.MeasureItem += new System.Windows.Forms.MeasureItemEventHandler(this.colors_MeasureItem);
+            this.sizes.AutoCompleteCustomSource.AddRange(new string[] { "Small", "Medium" });
+            this.sizes.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.sizes.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.CustomSource;
+            this.sizes.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.sizes.DropDownHeight = 120;
+            this.sizes.DropDownWidth = 200;
+            this.sizes.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.sizes.IntegralHeight = false;
+            this.sizes.ItemHeight = 20;
+            this.sizes.MaxLength = 10;
+            this.sizes.Name = "sizes";
+            this.sizes.Sorted = true;
+            this.sizes.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.sizes_DrawItem);
+            this.sizes.SelectionChangeCommitted += new System.EventHandler(this.sizes_Committed);
+            this.sizes.TextUpdate += new System.EventHandler(this.sizes_Committed);
+            this.sizes.DropDownStyleChanged += new System.EventHandler(this.sizes_Committed);
+            this.tags.Name = "tags";
+            this.tags.ThreeDCheckBoxes = true;
+            this.tags.UseCompatibleTextRendering = true;
+            this.grade.Name = "grade";
+            this.grade.Sorted = true;
+            this.Controls.Add(this.colors);
+            this.Controls.Add(this.sizes);
+            this.Controls.Add(this.tags);
+            this.Controls.Add(this.grade);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.ListBox colors;
+          private System.Windows.Forms.ComboBox sizes;
+          private System.Windows.Forms.CheckedListBox tags;
+          private System.Windows.Forms.DomainUpDown grade;
+        }
+        """,
+      ["Picker.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Picker : Form {
+          public Picker() { InitializeComponent(); }
+          private void colors_DrawItem(object sender, DrawItemEventArgs e) {
+            if (e.Index < 0)
+              return;
+            e.DrawBackground();
+            var selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+            var bounds = e.Bounds;
+            var font = e.Font;
+            var color = selected ? e.ForeColor : e.BackColor;
+            e.DrawFocusRectangle();
+          }
+          private void colors_MeasureItem(object sender, MeasureItemEventArgs e) {
+            e.ItemHeight = 16 + e.Index;
+            e.ItemWidth = 100;
+          }
+          private void sizes_DrawItem(object sender, System.Windows.Forms.DrawItemEventArgs e) {
+            if ((e.State & DrawItemState.ComboBoxEdit) != 0)
+              e.DrawBackground();
+          }
+          private void sizes_Committed(object sender, EventArgs e) {}
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Picker.Designer.cs"];
+    var code = result.Files["Picker.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      // The one dropped member is kept for reference, as every dropped member is; nothing else is guarded.
+      Assert.That(code.Split('\n').SkipWhile(l => !l.Contains("#if WINFORMS_ORIGINAL", StringComparison.Ordinal)).Skip(1).TakeWhile(l => !l.Contains("#endif", StringComparison.Ordinal)).Select(l => l.Trim()),
+        Is.EqualTo(new[] { "this.tags.UseCompatibleTextRendering = true;" }), code);
+      Assert.That(converted, Does.Contain("this.colors.DrawItem += this.colors_DrawItem;").And.Contain("this.colors.MeasureItem += this.colors_MeasureItem;"));
+      Assert.That(converted, Does.Contain("DrawMode.OwnerDrawVariable").And.Contain("AutoCompleteSource.CustomSource"));
+      Assert.That(converted, Does.Not.Contain("UseCompatibleTextRendering").And.Not.Contain("WINFORMS_ORIGINAL\n"));
+      Assert.That(code, Does.Contain("DrawItemState.Selected"));
+    });
+
+    var scene = DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog);
+    var colors = (ListBox)scene.Find("colors")!;
+    var sizes = (ComboBox)scene.Find("sizes")!;
+    Assert.Multiple(() => {
+      Assert.That(colors.DrawMode, Is.EqualTo(DrawMode.OwnerDrawVariable));
+      Assert.That((colors.ColumnWidth, colors.HorizontalExtent, colors.HorizontalScrollbar, colors.IntegralHeight, colors.ScrollAlwaysVisible, colors.Sorted, colors.UseTabStops, colors.BorderStyle),
+        Is.EqualTo((80, 300, true, false, true, true, false, BorderStyle.FixedSingle)));
+      Assert.That(colors.Items, Is.EqualTo(new[] { "Green", "Red" }), "sorted");
+      Assert.That((sizes.DrawMode, sizes.DropDownHeight, sizes.DropDownWidth, sizes.FlatStyle, sizes.IntegralHeight, sizes.ItemHeight, sizes.MaxLength, sizes.Sorted),
+        Is.EqualTo((DrawMode.OwnerDrawFixed, 120, 200, FlatStyle.Flat, false, 20, 10, true)));
+      Assert.That(sizes.AutoCompleteSource, Is.EqualTo(AutoCompleteSource.CustomSource));
+      Assert.That(sizes.AutoCompleteCustomSource, Is.EqualTo(new[] { "Small", "Medium" }));
+      Assert.That(((CheckedListBox)scene.Find("tags")!).ThreeDCheckBoxes, Is.True);
+      Assert.That(((DomainUpDown)scene.Find("grade")!).Sorted, Is.True);
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

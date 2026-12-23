@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 19
-members mapped: 401
-members not mapped: 955
+members dropped: 20
+members mapped: 430
+members not mapped: 925
 members unsupported: 19
-types mapped: 8
-types partial: 53
+types mapped: 12
+types partial: 49
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -57,8 +57,6 @@ member CheckBox.CheckAlign: not mapped
 member CheckBox.FlatStyle: unsupported
 member CheckBox.ImageAlign: unsupported
 member CheckBox.TextImageRelation: unsupported
-member CheckedListBox.ThreeDCheckBoxes: not mapped
-member CheckedListBox.UseCompatibleTextRendering: not mapped
 member ColorDialog.AllowFullOpen: not mapped
 member ColorDialog.AnyColor: not mapped
 member ColorDialog.FullOpen: not mapped
@@ -68,21 +66,6 @@ member ColumnHeader.DisplayIndex: not mapped
 member ColumnHeader.ImageIndex: not mapped
 member ColumnHeader.ImageKey: not mapped
 member ColumnHeader.Tag: not mapped
-member ComboBox.AutoCompleteCustomSource: not mapped
-member ComboBox.AutoCompleteSource: not mapped
-member ComboBox.DrawItem: not mapped
-member ComboBox.DrawMode: not mapped
-member ComboBox.DropDownHeight: not mapped
-member ComboBox.DropDownStyleChanged: not mapped
-member ComboBox.DropDownWidth: not mapped
-member ComboBox.FlatStyle: not mapped
-member ComboBox.IntegralHeight: not mapped
-member ComboBox.ItemHeight: not mapped
-member ComboBox.MaxLength: not mapped
-member ComboBox.MeasureItem: not mapped
-member ComboBox.SelectionChangeCommitted: not mapped
-member ComboBox.Sorted: not mapped
-member ComboBox.TextUpdate: not mapped
 member CommonDialog.HelpRequest: not mapped
 member CommonDialog.Tag: not mapped
 member ContextMenu.Collapse: not mapped
@@ -372,7 +355,6 @@ member DateTimePicker.FormatChanged: not mapped
 member DateTimePicker.RightToLeftLayout: not mapped
 member DateTimePicker.RightToLeftLayoutChanged: not mapped
 member DateTimePicker.ShowUpDown: not mapped
-member DomainUpDown.Sorted: not mapped
 member ErrorProvider.DataMember: unsupported
 member ErrorProvider.DataSource: unsupported
 member ErrorProvider.RightToLeft: not mapped
@@ -480,18 +462,6 @@ member LinkLabel.LinkColor: not mapped
 member LinkLabel.TextAlign: unsupported
 member LinkLabel.UseMnemonic: unsupported
 member LinkLabel.VisitedLinkColor: not mapped
-member ListBox.BorderStyle: not mapped
-member ListBox.ColumnWidth: not mapped
-member ListBox.DrawItem: not mapped
-member ListBox.DrawMode: not mapped
-member ListBox.HorizontalExtent: not mapped
-member ListBox.HorizontalScrollbar: not mapped
-member ListBox.IntegralHeight: not mapped
-member ListBox.MeasureItem: not mapped
-member ListBox.MultiColumn: not mapped
-member ListBox.ScrollAlwaysVisible: not mapped
-member ListBox.Sorted: not mapped
-member ListBox.UseTabStops: not mapped
 member ListControl.DataSource: unsupported
 member ListControl.DataSourceChanged: not mapped
 member ListControl.DisplayMember: not mapped
@@ -988,10 +958,8 @@ type BindingSource: unsupported
 type Button: partial
 type Chart: unsupported
 type CheckBox: partial
-type CheckedListBox: partial
 type ColorDialog: partial
 type ColumnHeader: partial
-type ComboBox: partial
 type ContextMenu: unsupported
 type DataGrid: unsupported
 type DataGridBoolColumn: unsupported
@@ -1002,7 +970,6 @@ type DataGridView: partial
 type DataGridViewComboBoxEditingControl: unsupported
 type DataGridViewTextBoxEditingControl: unsupported
 type DateTimePicker: partial
-type DomainUpDown: partial
 type ErrorProvider: partial
 type FolderBrowserDialog: partial
 type FontDialog: partial
@@ -1012,7 +979,6 @@ type HelpProvider: partial
 type ImageList: partial
 type Label: partial
 type LinkLabel: partial
-type ListBox: partial
 type ListView: partial
 type MainMenu: unsupported
 type MaskedTextBox: partial

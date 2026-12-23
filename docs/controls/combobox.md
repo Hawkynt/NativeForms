@@ -33,7 +33,17 @@ Plain values work without any selector: the default `DisplaySelector` calls `ToS
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `AutoCompleteMode` | `AutoCompleteMode` | `None` | How the editable style completes what is typed against the items: `Suggest` narrows the drop-down to the matches, `Append` fills the rest of the first match into the field and leaves it selected, `SuggestAppend` does both. Candidates are the combo's own items — Windows Forms' `AutoCompleteSource.ListItems` — because committing one sets `SelectedIndex`, and a candidate from anywhere else has no index to commit. A `DropDownList` combo ignores this: with no editor there is nothing to complete. |
+| `AutoCompleteCustomSource` | `AutoCompleteStringCollection` (get) | empty | The strings a `CustomSource` completion offers (`Add`, `AddRange`). |
+| `AutoCompleteMode` | `AutoCompleteMode` | `None` | How the editable style completes what is typed: `Suggest` narrows the drop-down to the matches, `Append` fills the rest of the first match into the field and leaves it selected, `SuggestAppend` does both. A `DropDownList` combo ignores this: with no editor there is nothing to complete. |
+| `AutoCompleteSource` | `AutoCompleteSource` | `ListItems` | Where the candidates come from: the items (committing one sets `SelectedIndex`), `CustomSource`, `FileSystem` (files and folders of the folder the typed absolute path names, at most 200), `FileSystemDirectories`, or `None`. A suggestion that is not an item sets the text and selects the item with exactly that text, if any. |
+| `DrawMode` | `DrawMode` | `Normal` | `OwnerDrawFixed` paints the drop-down's rows and, in the `DropDownList` style, the closed field (`DrawItemState.ComboBoxEdit`, index `-1` while nothing is selected) through `DrawItem` at `ItemHeight`; `OwnerDrawVariable` asks `MeasureItem` once per item. Suggestions from a non-item source are always painted plainly. |
+| `DropDownHeight` | `int` | `0` | The drop-down's pixel height; `0` sizes it to `MaxDropDownItems` rows. It never grows past the rows there are. |
+| `DropDownWidth` | `int` | `0` | The drop-down's pixel width; never narrower than the field, `0` is exactly as wide. |
+| `FlatStyle` | `FlatStyle` | `Standard` | `Standard`/`System` show the theme's field; `Flat` sets the arrow off in a flat button-coloured box; `Popup` is flat until the pointer is over it or it has the focus. |
+| `IntegralHeight` | `bool` | `true` | Whether a `DropDownHeight`-sized drop-down shrinks to whole rows. |
+| `ItemHeight` | `int` | theme row height | The height of an owner-drawn row (the start of `MeasureItem`'s answer); normal rows always use the theme row height. |
+| `MaxLength` | `int` | `0` | The most characters the user can type into the editable style; `0` for no limit. |
+| `Sorted` | `bool` | `false` | Keeps the items in culture order by display text, moving each added or replaced item to its place; the selection follows its item. |
 | `DataSource` | `IEnumerable?` (set) | — | Clears `Items` and copies the sequence in (one-way snapshot, not a live view). |
 | `SetDataSource<T>(IEnumerable<T>, string?, string?)` | Replaces the items and resolves `displayMember`/`valueMember` names through the `[Bindable]` generator — the Windows Forms shape, without reflection. See [MVVM](../mvvm.md#binding-a-list-by-member-name--bindable). |
 | `DisplaySelector` | `Func<object?, string>` | `ToString()` | Produces the display text for an item. Setting `null` restores the default. |
@@ -55,9 +65,14 @@ The inherited `Text` property is overridden: in the editable style it mirrors th
 
 | Name | Description |
 |---|---|
+| `DrawItem` | `EventHandler<DrawItemEventArgs>`: paints one drop-down row or the closed field of an owner-drawn combo — the same `IGraphics`-based args as [`ListBox.DrawItem`](listbox.md#owner-drawing). |
 | `DropDown` | Raised when the popup opens. |
 | `DropDownClosed` | Raised when the popup closes — commit, cancel and light-dismiss alike. |
+| `DropDownStyleChanged` | Raised when `DropDownStyle` changes. |
+| `MeasureItem` | `EventHandler<MeasureItemEventArgs>`: one item's height in an `OwnerDrawVariable` combo, asked once per item. |
 | `SelectedIndexChanged` | Raised when `SelectedIndex` changes — by popup commit, keyboard, assignment, or the selected item being removed. |
+| `SelectionChangeCommitted` | Raised after `SelectedIndexChanged` when the *user* picked the item — popup click or Enter, closed-field arrows or letters, the platform combo's own list. Never for an assignment to `SelectedIndex`, `SelectedItem`, `SelectedValue` or `Text`. |
+| `TextUpdate` | Raised before `TextChanged` when the user edits the editable style's text; assignments and selections do not raise it. |
 
 ### Methods
 
@@ -77,8 +92,9 @@ Inherits the common members of [`Control`](control.md), plus the owner-drawn sur
 
 A stock combo box shows a flat list of strings and nothing else, so the gate is narrow. The control stays
 owner-drawn when `DropDownStyle` is `DropDown` (whose editor is a hosted `TextBox`), when
-`PlaceholderText` is set, or when `ImageSelector`, `ImageIndexSelector` or `ImageList` would put an icon
-beside a row.
+`PlaceholderText` is set, when `ImageSelector`, `ImageIndexSelector` or `ImageList` would put an icon
+beside a row, while `DrawMode` is not `Normal`, `FlatStyle` is `Flat` or `Popup`, or `DropDownHeight` or
+`DropDownWidth` is set. `Sorted` keeps the widget: the core orders the items and hands over the sorted list.
 
 **The widget owns the list.** `OpenDropDown`, `CloseDropDown` and `DroppedDown` drive and follow the
 platform's own drop-down; `DropDown` and `DropDownClosed` still fire, but there is no popup surface of
@@ -107,6 +123,8 @@ showing should not change its rendering out from under the user. See [PRD §12](
 ## Differences from System.Windows.Forms.ComboBox
 
 - **`DropDownStyle` defaults to `DropDownList`** (closed, owner-painted), not WinForms' editable `DropDown`; `Simple` throws `NotSupportedException`.
-- **`SelectedIndexChanged` fires on commit only** — a click or Enter in the popup commits, mere hover never does — so there is no separate `SelectionChangeCommitted`; the one event covers commits, keyboard moves on the closed field and programmatic assignment.
+- **`SelectedIndexChanged` fires on commit only** — a click or Enter in the popup commits, mere hover never does; `SelectionChangeCommitted` follows it for the user's picks alone.
 - **Binding is selector-based**: `DisplaySelector`/`ValueSelector` replace `DisplayMember`/`ValueMember` (no reflection), and `DataSource` is a set-only snapshot, not a live currency-managed binding.
-- `DropDown` and `DropDownClosed` exist as in WinForms; there is no `TextUpdate`, `DropDownWidth`/`DropDownHeight` (the popup is field-wide, `MaxDropDownItems` rows tall) or autocomplete yet.
+- **`AutoCompleteSource` defaults to `ListItems`**, not `None`: a mode alone completes against the items. The Windows shell sources have no cross-platform counterpart; the importer maps `HistoryList`, `RecentlyUsedList` and `AllUrl` to `None` and `AllSystemSources` to `FileSystem`. Suggestions narrow the combo's own drop-down instead of opening a second list.
+- **`DropDownWidth` and `DropDownHeight` read `0` until set** (WinForms reports the field width and 106); `0` means "as wide as the field" and "`MaxDropDownItems` rows".
+- **`ItemHeight` applies to owner-drawn rows only**, as in WinForms, where a normal combo's rows follow its font.
