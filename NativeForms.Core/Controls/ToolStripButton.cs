@@ -12,16 +12,33 @@ public class ToolStripButton : ToolStripItem {
   /// <summary>Creates a toolbar button with the given caption.</summary>
   public ToolStripButton(string text) => this.Text = text;
 
-  /// <summary>Whether the button is latched down (toggle state).</summary>
+  /// <summary>Whether the button is latched down (toggle state): <see cref="CheckState"/> is
+  /// anything but <see cref="NativeForms.CheckState.Unchecked"/>. Setting it picks
+  /// <see cref="NativeForms.CheckState.Checked"/> or <see cref="NativeForms.CheckState.Unchecked"/>.</summary>
   public bool Checked {
+    get => this.CheckState != CheckState.Unchecked;
+    set => this.CheckState = value ? CheckState.Checked : CheckState.Unchecked;
+  }
+
+  /// <summary>
+  /// The three-valued toggle state. A toolbar button has no mixed glyph of its own, so
+  /// <see cref="NativeForms.CheckState.Indeterminate"/> latches it down like
+  /// <see cref="NativeForms.CheckState.Checked"/>, as in Windows Forms; the value is kept so the
+  /// application reads back what it set.
+  /// </summary>
+  public CheckState CheckState {
     get => field;
     set {
       if (field == value)
         return;
 
+      var wasChecked = field != CheckState.Unchecked;
       field = value;
       this.NotifyOwner();
-      this.CheckedChanged?.Invoke(this, EventArgs.Empty);
+      if (wasChecked != (value != CheckState.Unchecked))
+        this.CheckedChanged?.Invoke(this, EventArgs.Empty);
+
+      this.CheckStateChanged?.Invoke(this, EventArgs.Empty);
     }
   }
 
@@ -30,6 +47,10 @@ public class ToolStripButton : ToolStripItem {
 
   /// <summary>Raised after <see cref="Checked"/> changes.</summary>
   public event EventHandler? CheckedChanged;
+
+  /// <summary>Raised after <see cref="CheckState"/> changes, including between the two latched
+  /// states, which leave <see cref="Checked"/> alone.</summary>
+  public event EventHandler? CheckStateChanged;
 
   /// <inheritdoc/>
   protected override void OnClick(EventArgs e) {

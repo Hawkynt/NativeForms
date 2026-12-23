@@ -1555,6 +1555,9 @@ public abstract partial class Control {
   /// <summary>The double-click window in milliseconds and the pixel slop — a second left press
   /// within both of the previous one is a double-click, mirroring the classic control.</summary>
   private const int _DoubleClickMs = 500;
+
+  /// <summary>The longest gap between two presses that still makes them a double click, in milliseconds.</summary>
+  internal const int DoubleClickTime = _DoubleClickMs;
   private const int _DoubleClickSlop = 4;
 
   private PointerRelay? _pointer;

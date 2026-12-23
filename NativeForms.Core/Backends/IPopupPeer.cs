@@ -27,6 +27,17 @@ public interface IPopupPeer : ICanvasPeer {
   /// </remarks>
   bool LightDismiss { get; set; }
 
+  /// <summary>
+  /// Whether the platform draws a drop shadow under the surface, the way it does under its own menus.
+  /// Set it before <see cref="ShowAt"/>. Off by default — a tooltip or a list wants none; the menu engine
+  /// turns it on for menus whose <see cref="ToolStripDropDown.DropShadowEnabled"/> is set. A backend
+  /// that cannot shadow a top-level surface ignores it, hence the no-op default.
+  /// </summary>
+  bool DropShadow {
+    get => false;
+    set { }
+  }
+
   /// <summary>Shows the surface at the given screen position with the given size, arming light
   /// dismiss unless <see cref="LightDismiss"/> was turned off.</summary>
   void ShowAt(Point screenLocation, Size size);

@@ -60,6 +60,7 @@ public class ToolStrip : OwnerDrawnControl {
     this.Items.Changed += (_, _) => {
       _itemWidths = null;
       this.SyncHostedControls();
+      this.UpdateMarquee();
       this.PerformLayout();
       this.Invalidate();
     };
@@ -87,6 +88,7 @@ public class ToolStrip : OwnerDrawnControl {
     base.OnRealized(peer);
     _itemWidths = null; // measurements now come from the live backend
     this.SyncHostedControls();
+    this.UpdateMarquee();
 
     // Item widths are measured through the backend, which exists only now: the hosts move into their
     // real slots before the form is shown rather than on its first paint.
@@ -175,6 +177,23 @@ public class ToolStrip : OwnerDrawnControl {
     _itemWidths = null;
     _tip?.Dispose();
     _tip = null;
+    _marquee?.Dispose();
+    _marquee = null;
+  }
+
+  /// <summary>The clock of the marquee gauges, created only once one sweeps on a realized bar.</summary>
+  private StripMarquee? _marquee;
+
+  /// <summary>Starts, retunes or stops the marquee clock to match the items.</summary>
+  private void UpdateMarquee() {
+    if (_marquee is null) {
+      if (this.Backend is null || !StripMarquee.Needed(this.Items))
+        return;
+
+      _marquee = new(this, this.Items);
+    }
+
+    _marquee.Update();
   }
 
   /// <summary>The lazily created drop-down engine shared by drop-down buttons and the chevron, with
@@ -260,7 +279,7 @@ public class ToolStrip : OwnerDrawnControl {
       return;
 
     switch (item) {
-      case ToolStripSplitButton split when e.X >= left + this.ItemWidth(index, split) - ArrowZoneWidth:
+      case ToolStripSplitButton split when e.X >= left + this.ItemWidth(index, split) - split.DropDownButtonWidth:
       case ToolStripDropDownButton:
         this.OpenItemDropDown((ToolStripDropDownItem)item, left);
         return;
@@ -293,8 +312,30 @@ public class ToolStrip : OwnerDrawnControl {
     // A drag that moved an item is not also a click on it: the button ends up under the pointer
     // by having been dragged there, and firing its action as well would be a second gesture the
     // user never made.
-    if (!dragged && e.Button == MouseButtons.Left && this.ItemAt(e.X, out _) == pressed)
+    if (dragged || e.Button != MouseButtons.Left || this.ItemAt(e.X, out _) != pressed)
+      return;
+
+    if (this.Items[pressed] is ToolStripSplitButton split)
+      ClickSplitButton(split);
+    else
       this.Items[pressed].PerformClick();
+  }
+
+  /// <summary>
+  /// A release on a split button's main zone: its button click, or — when a
+  /// <see cref="ToolStripSplitButton.ButtonDoubleClick"/> handler listens and the previous click on it
+  /// was a moment ago — its double click instead.
+  /// </summary>
+  private static void ClickSplitButton(ToolStripSplitButton split) {
+    var now = Environment.TickCount64;
+    if (split.WantsButtonDoubleClick && split.LastButtonClickTicks != 0 && now - split.LastButtonClickTicks <= DoubleClickTime) {
+      split.LastButtonClickTicks = 0; // consumed; a third click begins a fresh pair
+      split.PerformButtonDoubleClick();
+      return;
+    }
+
+    split.LastButtonClickTicks = now;
+    split.PerformButtonClick();
   }
 
   /// <inheritdoc/>
@@ -311,6 +352,7 @@ public class ToolStrip : OwnerDrawnControl {
 
     _hoverIndex = index;
     this.ArmToolTip();
+    this.UpdateLinkCursor();
     this.Invalidate();
   }
 
@@ -347,6 +389,7 @@ public class ToolStrip : OwnerDrawnControl {
 
     _hoverIndex = -1;
     _pressedIndex = -1;
+    this.UpdateLinkCursor();
     this.Invalidate();
   }
 
@@ -373,6 +416,11 @@ public class ToolStrip : OwnerDrawnControl {
     if (item is ToolStripControlHost)
       return; // the hosted control paints itself through its own peer
 
+    if (item is ToolStripProgressBarItem gauge) {
+      gauge.Paint(g, theme, new(bounds.X + 2, bounds.Y + 4, Math.Max(0, bounds.Width - 4), Math.Max(0, bounds.Height - 8)));
+      return;
+    }
+
     if (item is ToolStripSeparator) {
       var mid = bounds.X + (bounds.Width / 2);
       g.DrawLine(theme.Border, mid, 3, mid, bounds.Height - 4);
@@ -382,6 +430,11 @@ public class ToolStrip : OwnerDrawnControl {
     var isChecked = item is ToolStripButton { Checked: true };
     var pressed = index == _pressedIndex;
     var hovered = index == _hoverIndex && item.Enabled;
+    if (item is ToolStripLabel label) {
+      this.PaintLabel(g, label, bounds, hovered, pressed);
+      return;
+    }
+
     if (pressed)
       GlyphRenderer.FillSelection(g, theme, bounds);
     else if (hovered || isChecked)
@@ -403,21 +456,54 @@ public class ToolStrip : OwnerDrawnControl {
       ToolStripRenderer.PaintMnemonicText(g, theme.DefaultFont, textColor, item, textRect);
     }
 
-    if (item is ToolStripDropDownItem) {
-      var arrowLeft = bounds.Right - ArrowZoneWidth;
+    var arrowWidth = ArrowWidth(item);
+    if (arrowWidth > 0) {
+      var arrowLeft = bounds.Right - arrowWidth;
       if (item is ToolStripSplitButton)
         g.DrawLine(theme.Border, arrowLeft, 3, arrowLeft, bounds.Height - 4);
 
-      Glyphs.PaintTriangle(g, textColor, new(arrowLeft + 3, (bounds.Height / 2) - 1, 6, 4), GlyphDirection.Down);
+      Glyphs.PaintTriangle(g, textColor, new(arrowLeft + ((arrowWidth - 6) / 2), (bounds.Height / 2) - 1, 6, 4), GlyphDirection.Down);
     }
   }
 
-  /// <summary>Opens a drop-down/split button's menu below the bar, left-aligned with the item.</summary>
-  private void OpenItemDropDown(ToolStripDropDownItem item, int left) {
-    if (this.Backend is null || !item.HasDropDownItems)
+  /// <summary>Paints a label: icon and caption with no hover or pressed fill — a link shows its state
+  /// through its colour and underline instead.</summary>
+  private void PaintLabel(IGraphics g, ToolStripLabel label, Rectangle bounds, bool hovered, bool pressed) {
+    var theme = this.Theme;
+    var x = bounds.X + ButtonPadding;
+    var icon = label.ResolveImage(this.Backend, IconPlacement.DeviceSize(g, new Size(IconSize, IconSize)), theme);
+    if (icon is not null) {
+      IconPlacement.Draw(g, icon, new(x, bounds.Y + ((bounds.Height - IconSize) / 2), IconSize, IconSize), label.IconScaling);
+      x += IconSize + (label.DisplayText.Length > 0 ? ButtonPadding : 0);
+    }
+
+    if (label.DisplayText.Length > 0)
+      label.PaintCaption(g, theme, new(x, bounds.Y, bounds.Right - x, bounds.Height), hovered, pressed && label.ActsAsLink);
+  }
+
+  /// <summary>Shows the hand cursor while the pointer rests on a link label, and puts back the bar's
+  /// own cursor once it leaves one. Only a cursor this bar set is ever taken back.</summary>
+  private void UpdateLinkCursor() {
+    var overLink = _hoverIndex >= 0 && _hoverIndex < this.Items.Count && this.Items[_hoverIndex] is ToolStripLabel { ActsAsLink: true };
+    if (overLink == _linkCursor)
       return;
 
-    this.Engine.Open(item.DropDownItems, this.PointToScreen(new(left, this.Height)));
+    _linkCursor = overLink;
+    if (overLink)
+      this.Cursor = Cursors.Hand;
+    else
+      this.ResetCursor();
+  }
+
+  /// <summary>Whether this bar put up the hand cursor for a link label.</summary>
+  private bool _linkCursor;
+
+  /// <summary>Opens a drop-down/split button's menu below the bar, left-aligned with the item.</summary>
+  private void OpenItemDropDown(ToolStripDropDownItem item, int left) {
+    if (this.Backend is null || !item.CanOpenDropDown)
+      return;
+
+    this.Engine.Open(item.DropDown, this.PointToScreen(new(left, this.Height)));
   }
 
   /// <summary>Opens the overflow popup: every item that did not fit, right-aligned under the chevron.</summary>
@@ -518,6 +604,9 @@ public class ToolStrip : OwnerDrawnControl {
     if (item is ToolStripControlHost host)
       return host.HostWidth;
 
+    if (item is ToolStripProgressBarItem gauge)
+      return gauge.Width;
+
     if (item is ToolStripSeparator)
       return SeparatorWidth;
 
@@ -533,9 +622,16 @@ public class ToolStrip : OwnerDrawnControl {
       width += this.Backend?.MeasureText(item.DisplayText, this.Theme.DefaultFont).Width ?? 0;
     }
 
-    if (item is ToolStripDropDownItem)
-      width += ArrowZoneWidth;
-
-    return width;
+    return width + ArrowWidth(item);
   }
+
+  /// <summary>The width of an item's trailing arrow zone: a split button's
+  /// <see cref="ToolStripSplitButton.DropDownButtonWidth"/>, none for a drop-down button whose arrow is
+  /// hidden, the standard zone for every other drop-down item, and none for anything else.</summary>
+  private static int ArrowWidth(ToolStripItem item) => item switch {
+    ToolStripSplitButton split => split.DropDownButtonWidth,
+    ToolStripDropDownButton { ShowDropDownArrow: false } => 0,
+    ToolStripDropDownItem => ArrowZoneWidth,
+    _ => 0,
+  };
 }

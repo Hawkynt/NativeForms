@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 19
-members mapped: 519
-members not mapped: 837
+members mapped: 553
+members not mapped: 801
 members unsupported: 19
-types mapped: 18
-types partial: 43
+types mapped: 22
+types partial: 39
 types unsupported: 31
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -488,8 +488,6 @@ member MenuItem.ShowShortcut: not mapped
 member MenuItem.Text: not mapped
 member MenuItem.Visible: not mapped
 member MenuStrip.MdiWindowListItem: not mapped
-member MenuStrip.MenuActivate: not mapped
-member MenuStrip.MenuDeactivate: not mapped
 member MonthCalendar.RightToLeftLayout: not mapped
 member MonthCalendar.RightToLeftLayoutChanged: not mapped
 member NotifyIcon.BalloonTipClicked: not mapped
@@ -721,21 +719,6 @@ member ToolStripControlHost.CausesValidation: not mapped
 member ToolStripControlHost.Site: not mapped
 member ToolStripControlHost.Validated: not mapped
 member ToolStripControlHost.Validating: not mapped
-member ToolStripDropDown.AutoClose: not mapped
-member ToolStripDropDown.Closed: not mapped
-member ToolStripDropDown.Closing: not mapped
-member ToolStripDropDown.DefaultDropDownDirection: not mapped
-member ToolStripDropDown.DropShadowEnabled: not mapped
-member ToolStripDropDown.Opened: not mapped
-member ToolStripDropDown.Opening: not mapped
-member ToolStripDropDownButton.ShowDropDownArrow: not mapped
-member ToolStripDropDownItem.DropDown: not mapped
-member ToolStripDropDownItem.DropDownClosed: not mapped
-member ToolStripDropDownItem.DropDownItemClicked: not mapped
-member ToolStripDropDownItem.DropDownOpened: not mapped
-member ToolStripDropDownItem.DropDownOpening: not mapped
-member ToolStripDropDownMenu.ShowCheckMargin: not mapped
-member ToolStripDropDownMenu.ShowImageMargin: not mapped
 member ToolStripItem.AccessibleDescription: not mapped
 member ToolStripItem.AccessibleName: not mapped
 member ToolStripItem.AccessibleRole: not mapped
@@ -783,15 +766,6 @@ member ToolStripItem.Size: not mapped
 member ToolStripItem.TextAlign: not mapped
 member ToolStripItem.TextDirection: not mapped
 member ToolStripItem.TextImageRelation: not mapped
-member ToolStripLabel.ActiveLinkColor: not mapped
-member ToolStripLabel.IsLink: not mapped
-member ToolStripLabel.LinkBehavior: not mapped
-member ToolStripLabel.LinkColor: not mapped
-member ToolStripLabel.LinkVisited: not mapped
-member ToolStripLabel.VisitedLinkColor: not mapped
-member ToolStripMenuItem.CheckState: not mapped
-member ToolStripMenuItem.CheckStateChanged: not mapped
-member ToolStripMenuItem.ShowShortcutKeys: not mapped
 member ToolStripPanel.AutoSize: not mapped
 member ToolStripPanel.AutoSizeChanged: not mapped
 member ToolStripPanel.Orientation: not mapped
@@ -800,17 +774,8 @@ member ToolStripPanel.RendererChanged: not mapped
 member ToolStripPanel.RowMargin: not mapped
 member ToolStripPanelRow.Margin: not mapped
 member ToolStripPanelRow.Padding: not mapped
-member ToolStripProgressBar.MarqueeAnimationSpeed: not mapped
 member ToolStripProgressBar.RightToLeftLayout: not mapped
 member ToolStripProgressBar.RightToLeftLayoutChanged: not mapped
-member ToolStripProgressBar.Step: not mapped
-member ToolStripProgressBar.Style: not mapped
-member ToolStripSplitButton.ButtonClick: not mapped
-member ToolStripSplitButton.ButtonDoubleClick: not mapped
-member ToolStripSplitButton.DefaultItemChanged: not mapped
-member ToolStripSplitButton.DropDownButtonWidth: not mapped
-member ToolStripStatusLabel.BorderSides: not mapped
-member ToolStripStatusLabel.BorderStyle: not mapped
 member ToolStripStatusLabel.LiveSetting: not mapped
 member ToolStripTextBox.AcceptsTabChanged: not mapped
 member ToolStripTextBox.AutoCompleteCustomSource: not mapped
@@ -819,7 +784,6 @@ member ToolStripTextBox.AutoCompleteSource: not mapped
 member ToolStripTextBox.BorderStyleChanged: not mapped
 member ToolStripTextBox.HideSelection: not mapped
 member ToolStripTextBox.HideSelectionChanged: not mapped
-member ToolStripTextBox.Lines: not mapped
 member ToolStripTextBox.ModifiedChanged: not mapped
 member ToolStripTextBox.ReadOnlyChanged: not mapped
 member ToolStripTextBox.ShortcutsEnabled: not mapped
@@ -923,15 +887,11 @@ type ToolStrip: partial
 type ToolStripComboBox: partial
 type ToolStripContainer: unsupported
 type ToolStripContentPanel: unsupported
-type ToolStripDropDownButton: partial
-type ToolStripLabel: partial
-type ToolStripMenuItem: partial
 type ToolStripOverflow: unsupported
 type ToolStripOverflowButton: unsupported
 type ToolStripPanel: unsupported
 type ToolStripPanelRow: unsupported
 type ToolStripProgressBar: partial
-type ToolStripSplitButton: partial
 type ToolStripStatusLabel: partial
 type ToolStripTextBox: partial
 type ToolTip: partial

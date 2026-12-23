@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 18 |
-| partial | 43 |
+| mapped | 22 |
+| partial | 39 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 514 |
+| native | 548 |
 | translate | 4 |
 | compat | 1 |
 | drop | 19 |
 | unsupported | 19 |
-| not mapped yet | 837 |
+| not mapped yet | 801 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -62,7 +62,7 @@ only where its behaviour is clear.
 | `ColumnHeader` | `ColumnHeader` | partial | 3/7 | – |
 | `ComboBox` | `ComboBox` | mapped | 14/14 | 8/8 |
 | `ContextMenu` | – | unsupported | 0/1 | 0/2 |
-| `ContextMenuStrip` | `ContextMenuStrip` | mapped | – | 2/2 |
+| `ContextMenuStrip` | `ContextMenuStrip` | mapped | – | – |
 | `DataGrid` | – | unsupported | 0/32 | 0/14 |
 | `DataGridBoolColumn` | – | unsupported | 0/4 | 0/3 |
 | `DataGridTableStyle` | – | unsupported | 0/20 | 0/20 |
@@ -90,7 +90,7 @@ only where its behaviour is clear.
 | `MaskedTextBox` | `MaskedTextBox` | partial | 6/18 | 1/5 |
 | `MdiClient` | – | unsupported | – | – |
 | `MenuItem` | – | unsupported | 0/12 | 0/5 |
-| `MenuStrip` | `MenuStrip` | partial | 0/1 | 0/2 |
+| `MenuStrip` | `MenuStrip` | partial | 0/1 | 2/2 |
 | `MonthCalendar` | `MonthCalendar` | partial | 17/18 | 2/3 |
 | `NotifyIcon` | `NotifyIcon` | partial | 2/8 | 4/10 |
 | `NumericUpDown` | `NumericUpDown` | partial | 6/7 | 1/1 |
@@ -126,18 +126,18 @@ only where its behaviour is clear.
 | `ToolStripComboBox` | `ToolStripComboBox` | partial | 4/12 | 4/6 |
 | `ToolStripContainer` | – | unsupported | 0/9 | – |
 | `ToolStripContentPanel` | – | unsupported | 0/1 | 0/2 |
-| `ToolStripDropDownButton` | `ToolStripDropDownButton` | partial | 0/1 | – |
-| `ToolStripLabel` | `ToolStripStatusLabel` | partial | 0/6 | – |
-| `ToolStripMenuItem` | `ToolStripMenuItem` | partial | 4/6 | 1/2 |
+| `ToolStripDropDownButton` | `ToolStripDropDownButton` | mapped | 1/1 | – |
+| `ToolStripLabel` | `ToolStripLabel` | mapped | 6/6 | – |
+| `ToolStripMenuItem` | `ToolStripMenuItem` | mapped | 6/6 | 2/2 |
 | `ToolStripOverflow` | – | unsupported | – | – |
 | `ToolStripOverflowButton` | – | unsupported | – | – |
 | `ToolStripPanel` | – | unsupported | 0/4 | 0/2 |
 | `ToolStripPanelRow` | – | unsupported | 0/2 | – |
-| `ToolStripProgressBar` | `ToolStripProgressBarItem` | partial | 3/7 | 5/6 |
+| `ToolStripProgressBar` | `ToolStripProgressBarItem` | partial | 6/7 | 5/6 |
 | `ToolStripSeparator` | `ToolStripSeparator` | mapped | – | – |
-| `ToolStripSplitButton` | `ToolStripSplitButton` | partial | 0/1 | 0/3 |
-| `ToolStripStatusLabel` | `ToolStripStatusLabel` | partial | 1/4 | – |
-| `ToolStripTextBox` | `ToolStripTextBox` | partial | 8/14 | 1/7 |
+| `ToolStripSplitButton` | `ToolStripSplitButton` | mapped | 1/1 | 3/3 |
+| `ToolStripStatusLabel` | `ToolStripStatusLabel` | partial | 3/4 | – |
+| `ToolStripTextBox` | `ToolStripTextBox` | partial | 9/14 | 1/7 |
 | `ToolTip` | `ToolTip` | partial | 4/16 | 2/2 |
 | `TrackBar` | `TrackBar` | partial | 8/10 | 2/4 |
 | `TreeView` | `TreeView` | partial | 23/24 | 15/16 |
@@ -247,15 +247,7 @@ Derives from `ListControl`.
 
 ### `ContextMenuStrip` → `ContextMenuStrip` (mapped)
 
-Derives from `ToolStripDropDownMenu`; its members do not carry over. NativeForms' ContextMenuStrip is a component, not a control: only the members listed here carry over.
-
-- Events:
-  - mapped: `Opening`
-  - mapped with a difference:
-    - `Closed` (handler takes `EventArgs`): The close reason is not passed.
-
-- Methods:
-  - mapped: `Items.Add`, `Items.AddRange`
+Derives from `ToolStripDropDownMenu`. NativeForms' ContextMenuStrip is a component, not a control: the ToolStripDropDown members carry over, the control ones do not.
 
 ### `DataGridView` → `DataGridView` (partial)
 
@@ -485,7 +477,7 @@ Derives from `ToolStrip`.
   - not mapped yet: `MdiWindowListItem`
 
 - Events:
-  - not mapped yet: `MenuActivate`, `MenuDeactivate`
+  - mapped: `MenuActivate`, `MenuDeactivate`
 
 ### `MonthCalendar` → `MonthCalendar` (partial)
 
@@ -734,14 +726,10 @@ Derives from `ScrollableControl`.
 Derives from `ToolStripItem`.
 
 - Properties:
-  - mapped: `CheckOnClick`, `Checked`
-  - translated:
-    - `CheckState` (set: `{target}.Checked = {value} != CheckState.Unchecked;`; read: `({target}.Checked ? CheckState.Checked : CheckState.Unchecked)`): A tool strip button has two states: Indeterminate shows as checked.
+  - mapped: `CheckOnClick`, `CheckState` (enum), `Checked`
 
 - Events:
-  - mapped: `CheckedChanged`
-  - mapped with a difference:
-    - `CheckStateChanged` (→ `CheckedChanged`): Raised when Checked changes.
+  - mapped: `CheckStateChanged`, `CheckedChanged`
 
 ### `ToolStripComboBox` → `ToolStripComboBox` (partial)
 
@@ -758,39 +746,37 @@ Derives from `ToolStripControlHost`.
 - Methods:
   - mapped: `Items.Add`, `Items.AddRange`
 
-### `ToolStripDropDownButton` → `ToolStripDropDownButton` (partial)
+### `ToolStripDropDownButton` → `ToolStripDropDownButton` (mapped)
 
 Derives from `ToolStripDropDownItem`.
 
 - Properties:
-  - not mapped yet: `ShowDropDownArrow`
+  - mapped: `ShowDropDownArrow`
 
-### `ToolStripLabel` → `ToolStripStatusLabel` (partial)
+### `ToolStripLabel` → `ToolStripLabel` (mapped)
 
-Derives from `ToolStripItem`. Approximated by ToolStripStatusLabel, which draws the same text and image; links (IsLink) are lost.
+Derives from `ToolStripItem`.
 
 - Properties:
-  - not mapped yet: `ActiveLinkColor`, `IsLink`, `LinkBehavior`, `LinkColor`, `LinkVisited`, `VisitedLinkColor`
+  - mapped: `ActiveLinkColor`, `IsLink`, `LinkBehavior` (enum), `LinkColor`, `LinkVisited`, `VisitedLinkColor`
 
-### `ToolStripMenuItem` → `ToolStripMenuItem` (partial)
+### `ToolStripMenuItem` → `ToolStripMenuItem` (mapped)
 
 Derives from `ToolStripDropDownItem`.
 
 - Properties:
-  - mapped: `CheckOnClick`, `Checked`, `ShortcutKeyDisplayString`, `ShortcutKeys` (enum)
-  - not mapped yet: `CheckState`, `ShowShortcutKeys`
+  - mapped: `CheckOnClick`, `CheckState` (enum), `Checked`, `ShortcutKeyDisplayString`, `ShortcutKeys` (enum), `ShowShortcutKeys`
 
 - Events:
-  - mapped: `CheckedChanged`
-  - not mapped yet: `CheckStateChanged`
+  - mapped: `CheckStateChanged`, `CheckedChanged`
 
 ### `ToolStripProgressBar` → `ToolStripProgressBarItem` (partial)
 
 Derives from `ToolStripControlHost`.
 
 - Properties:
-  - mapped: `Maximum`, `Minimum`, `Value`
-  - not mapped yet: `MarqueeAnimationSpeed`, `RightToLeftLayout`, `Step`, `Style`
+  - mapped: `MarqueeAnimationSpeed`, `Maximum`, `Minimum`, `Step`, `Style` (enum), `Value`
+  - not mapped yet: `RightToLeftLayout`
 
 - Events:
   - dropped:
@@ -805,23 +791,23 @@ Derives from `ToolStripControlHost`.
 
 Derives from `ToolStripItem`.
 
-### `ToolStripSplitButton` → `ToolStripSplitButton` (partial)
+### `ToolStripSplitButton` → `ToolStripSplitButton` (mapped)
 
 Derives from `ToolStripDropDownItem`.
 
 - Properties:
-  - not mapped yet: `DropDownButtonWidth`
+  - mapped: `DropDownButtonWidth`
 
 - Events:
-  - not mapped yet: `ButtonClick`, `ButtonDoubleClick`, `DefaultItemChanged`
+  - mapped: `ButtonClick`, `ButtonDoubleClick`, `DefaultItemChanged`
 
 ### `ToolStripStatusLabel` → `ToolStripStatusLabel` (partial)
 
 Derives from `ToolStripLabel`.
 
 - Properties:
-  - mapped: `Spring`
-  - not mapped yet: `BorderSides`, `BorderStyle`, `LiveSetting`
+  - mapped: `BorderSides` (enum), `BorderStyle` (enum), `Spring`
+  - not mapped yet: `LiveSetting`
 
 ### `ToolStripTextBox` → `ToolStripTextBox` (partial)
 
@@ -829,7 +815,9 @@ Derives from `ToolStripControlHost`.
 
 - Properties:
   - mapped: `AcceptsReturn`, `AcceptsTab`, `BorderStyle` (enum), `CharacterCasing` (enum), `MaxLength`, `Multiline`, `ReadOnly`, `TextBoxTextAlign` (enum)
-  - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `HideSelection`, `Lines`, `ShortcutsEnabled`
+  - translated:
+    - `Lines` (set: `{target}.Text = string.Join(global::System.Environment.NewLine, {value});`; read: `({target}.Text.Length == 0 ? global::System.Array.Empty<string>() : {target}.Text.ReplaceLineEndings("\n").Split('\n'))`): The lines are the text split at its line breaks, and joined with Environment.NewLine, as in WinForms.
+  - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `HideSelection`, `ShortcutsEnabled`
 
 - Events:
   - mapped: `TextChanged`
@@ -1068,11 +1056,10 @@ Derives from `BindableComponent`.
 Derives from `ToolStripItem`.
 
 - Properties:
-  - mapped: `DropDownItems` (through `DropDownItems.Add`)
-  - not mapped yet: `DropDown`
+  - mapped: `DropDown`, `DropDownItems` (through `DropDownItems.Add`)
 
 - Events:
-  - not mapped yet: `DropDownClosed`, `DropDownItemClicked`, `DropDownOpened`, `DropDownOpening`
+  - mapped: `DropDownClosed`, `DropDownItemClicked`, `DropDownOpened`, `DropDownOpening`
 
 - Methods:
   - mapped: `DropDownItems.Add`, `DropDownItems.AddRange`
@@ -1088,22 +1075,25 @@ Derives from `ToolStripItem`.
   - mapped: `Enter`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`
   - not mapped yet: `Validated`, `Validating`
 
-### `ToolStripDropDown`
+### `ToolStripDropDown` → `ToolStripDropDown`
 
-Derives from `ToolStrip`. A drop-down is a window of its own in WinForms; NativeForms' ContextMenuStrip is a component.
+Derives from `ToolStrip`; its members do not carry over. A drop-down is a window of its own in WinForms; NativeForms' ToolStripDropDown is a component, so only the members listed here carry over.
 
 - Properties:
-  - not mapped yet: `AutoClose`, `DefaultDropDownDirection`, `DropShadowEnabled`
+  - mapped: `AutoClose`, `DefaultDropDownDirection` (enum), `DropShadowEnabled`
 
 - Events:
-  - not mapped yet: `Closed`, `Closing`, `Opened`, `Opening`
+  - mapped: `Closed`, `Closing`, `Opened`, `Opening`
 
-### `ToolStripDropDownMenu`
+- Methods:
+  - mapped: `Items.Add`, `Items.AddRange`
+
+### `ToolStripDropDownMenu` → `ToolStripDropDownMenu`
 
 Derives from `ToolStripDropDown`.
 
 - Properties:
-  - not mapped yet: `ShowCheckMargin`, `ShowImageMargin`
+  - mapped: `ShowCheckMargin`, `ShowImageMargin`
 
 ### `Menu`
 
@@ -1128,6 +1118,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.AutoCompleteMode` | `Hawkynt.NativeForms.AutoCompleteMode` | – | – |
 | `System.Windows.Forms.AutoCompleteSource` | `Hawkynt.NativeForms.AutoCompleteSource` | `HistoryList` → `None`, `RecentlyUsedList` → `None`, `AllUrl` → `None`, `AllSystemSources` → `FileSystem` | – |
 | `System.Windows.Forms.AutoScaleMode` | `Hawkynt.NativeForms.AutoScaleMode` | – | – |
+| `System.Windows.Forms.Border3DStyle` | `Hawkynt.NativeForms.Border3DStyle` | – | – |
 | `System.Windows.Forms.BorderStyle` | `Hawkynt.NativeForms.BorderStyle` | – | – |
 | `System.Windows.Forms.CharacterCasing` | `Hawkynt.NativeForms.CharacterCasing` | – | – |
 | `System.Windows.Forms.CheckState` | `Hawkynt.NativeForms.CheckState` | – | – |
@@ -1152,6 +1143,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.HorizontalAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | `Left` → `MiddleLeft`, `Right` → `MiddleRight`, `Center` → `MiddleCenter` | – |
 | `System.Windows.Forms.Keys` | `Hawkynt.NativeForms.Keys` | `Prior` → `PageUp`, `Next` → `PageDown`, `LShiftKey` → `ShiftKey`, `RShiftKey` → `ShiftKey`, `LControlKey` → `ControlKey`, `RControlKey` → `ControlKey`, `LMenu` → `Menu`, `RMenu` → `Menu` | `LButton`, `RButton`, `Cancel`, `MButton`, `XButton1`, `XButton2`, `LineFeed`, `Clear`, `Pause`, `Capital`, `CapsLock`, `KanaMode`, `HanguelMode`, `HangulMode`, `JunjaMode`, `FinalMode`, `HanjaMode`, `KanjiMode`, `IMEConvert`, `IMENonconvert`, `IMEAccept`, `IMEAceept`, `IMEModeChange`, `Select`, `Print`, `Execute`, `Snapshot`, `PrintScreen`, `Help`, `LWin`, `RWin`, `Sleep`, `Separator`, `F13`, `F14`, `F15`, `F16`, `F17`, `F18`, `F19`, `F20`, `F21`, `F22`, `F23`, `F24`, `NumLock`, `Scroll`, `BrowserBack`, `BrowserForward`, `BrowserRefresh`, `BrowserStop`, `BrowserSearch`, `BrowserFavorites`, `BrowserHome`, `VolumeMute`, `VolumeDown`, `VolumeUp`, `MediaNextTrack`, `MediaPreviousTrack`, `MediaStop`, `MediaPlayPause`, `LaunchMail`, `SelectMedia`, `LaunchApplication1`, `LaunchApplication2`, `ProcessKey`, `Packet`, `Attn`, `Crsel`, `Exsel`, `EraseEof`, `Play`, `Zoom`, `NoName`, `Pa1`, `OemClear` |
 | `System.Windows.Forms.LeftRightAlignment` | `Hawkynt.NativeForms.LeftRightAlignment` | – | – |
+| `System.Windows.Forms.LinkBehavior` | `Hawkynt.NativeForms.LinkBehavior` | – | – |
 | `System.Windows.Forms.Orientation` | `Hawkynt.NativeForms.Orientation` | – | – |
 | `System.Windows.Forms.PictureBoxSizeMode` | `Hawkynt.NativeForms.PictureBoxSizeMode` | – | `AutoSize` |
 | `System.Windows.Forms.ProgressBarStyle` | `Hawkynt.NativeForms.ProgressBarStyle` | `Continuous` → `Blocks` | – |
@@ -1166,5 +1158,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.TableLayoutPanelCellBorderStyle` | `Hawkynt.NativeForms.TableLayoutPanelCellBorderStyle` | `Inset` → `Single`, `InsetDouble` → `Single`, `Outset` → `Single`, `OutsetDouble` → `Single`, `OutsetPartial` → `Single` | – |
 | `System.Windows.Forms.TextImageRelation` | `Hawkynt.NativeForms.Drawing.TextImageRelation` | – | – |
 | `System.Windows.Forms.TickStyle` | `Hawkynt.NativeForms.TickStyle` | – | – |
+| `System.Windows.Forms.ToolStripDropDownDirection` | `Hawkynt.NativeForms.ToolStripDropDownDirection` | – | – |
+| `System.Windows.Forms.ToolStripStatusLabelBorderSides` | `Hawkynt.NativeForms.ToolStripStatusLabelBorderSides` | – | – |
 | `System.Windows.Forms.TreeViewDrawMode` | `Hawkynt.NativeForms.TreeViewDrawMode` | – | – |
 | `System.Windows.Forms.View` | `Hawkynt.NativeForms.ListViewView` | – | – |

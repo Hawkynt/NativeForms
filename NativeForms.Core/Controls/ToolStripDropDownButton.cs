@@ -10,4 +10,20 @@ public class ToolStripDropDownButton : ToolStripDropDownItem {
 
   /// <summary>Creates a drop-down button with the given caption.</summary>
   public ToolStripDropDownButton(string text) => this.Text = text;
+
+  /// <summary>
+  /// Whether the trailing arrow is drawn. Off, the button is as wide as its icon and caption and
+  /// looks like a plain button — the whole surface still opens the drop-down. Defaults to
+  /// <see langword="true"/>.
+  /// </summary>
+  public bool ShowDropDownArrow {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.NotifyOwner();
+    }
+  } = true;
 }

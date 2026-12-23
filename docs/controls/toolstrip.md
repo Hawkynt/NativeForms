@@ -46,21 +46,50 @@ the [`MenuStrip`](menustrip.md) page: `Text` (with mnemonics), `Image`/`ImageLis
 | `Checked` | `bool` | `false` | Whether the button is latched down (toggle state); painted as a themed fill with an accent frame. |
 | `CheckedChanged` | event | | Raised after `Checked` changes. |
 | `CheckOnClick` | `bool` | `false` | Whether clicking toggles `Checked` automatically. |
+| `CheckState` | `CheckState` | `Unchecked` | The three-valued state; `Indeterminate` latches the button like `Checked` (a toolbar button has no mixed look) and reads back as set. |
+| `CheckStateChanged` | event | | Raised after `CheckState` changes. |
 
 Constructors: `ToolStripButton()`, `ToolStripButton(string text)`.
 
 ### ToolStripDropDownButton
 
 A button whose whole surface opens a drop-down of its `DropDownItems` (inherited from
-`ToolStripDropDownItem`); the trailing arrow zone just makes the affordance visible. Constructors:
-`ToolStripDropDownButton()`, `ToolStripDropDownButton(string text)`.
+`ToolStripDropDownItem`); the trailing arrow zone just makes the affordance visible.
+`ShowDropDownArrow` (default `true`) off drops the arrow and its 12 px zone, so the button looks like a
+plain one and still opens the drop-down. Constructors: `ToolStripDropDownButton()`,
+`ToolStripDropDownButton(string text)`.
 
 ### ToolStripSplitButton
 
-A two-zone button: the main zone clicks like a plain `ToolStripButton` (raising `Click` and running
-the attached command), while the separate 12 px arrow zone — marked off by a separator line — opens
-the `DropDownItems` drop-down. Constructors: `ToolStripSplitButton()`,
-`ToolStripSplitButton(string text)`.
+A two-zone button: the main zone clicks like a plain `ToolStripButton`, while the separate arrow zone —
+marked off by a separator line — opens the `DropDownItems` drop-down. Constructors:
+`ToolStripSplitButton()`, `ToolStripSplitButton(string text)`.
+
+| Member | Type | Default | Description |
+|---|---|---|---|
+| `ButtonClick` | event | | Raised when the main zone is clicked, before `Click` (and the `Command`). A press on the arrow zone raises neither; it only opens the drop-down. |
+| `ButtonDoubleClick` | event | | Raised when the main zone is double-clicked. Only with a handler attached does the second quick click count as a double click rather than another `ButtonClick`. |
+| `DefaultItem` | `ToolStripItem?` | `null` | The item a main-zone click runs first — the "repeat the last choice" button. |
+| `DefaultItemChanged` | event | | Raised after `DefaultItem` changes. |
+| `DropDownButtonWidth` | `int` | `12` | The arrow zone's width (WinForms draws 11). |
+| `PerformButtonClick()` | method | | Clicks the main zone: `DefaultItem`, `ButtonClick`, then `Click` and the command. |
+
+### ToolStripLabel
+
+A caption with an optional icon and no hover or pressed look — the "Find:" in front of a search box.
+A press and release still raises `Click`. `ToolStripStatusLabel` ([statusstrip.md](statusstrip.md))
+derives from it. Constructors: `ToolStripLabel()`, `ToolStripLabel(string text)`.
+
+| Member | Type | Default | Description |
+|---|---|---|---|
+| `IsLink` | `bool` | `false` | Makes the label a hyperlink: link colours, underline, the hand cursor while the pointer rests on it. |
+| `LinkBehavior` | `LinkBehavior` | `SystemDefault` | When the link is underlined: `AlwaysUnderline` (and `SystemDefault`), `HoverUnderline`, `NeverUnderline`. |
+| `LinkColor` | `Color` | `Empty` | The colour of an unvisited link; `Empty` takes the theme accent. |
+| `ActiveLinkColor` | `Color` | `Empty` | The colour while the link is pressed; `Empty` darkens the accent toward the text colour. |
+| `VisitedLinkColor` | `Color` | `Empty` | The colour once `LinkVisited` is set; `Empty` greys the accent. |
+| `LinkVisited` | `bool` | `false` | Whether the link was followed. The application sets it, usually in `Click`. |
+
+A disabled link is drawn as disabled text, without underline or hand cursor.
 
 ### ToolStripSeparator
 
@@ -116,14 +145,15 @@ control's text.
 - Buttons are laid out as padding + 16 px icon + caption (+ 12 px arrow zone for drop-down/split
   buttons); an icon comes from `Image` or `ImageList` + `ImageIndex`.
 - Testable headlessly: `ToolStripTests` pin painting, hover/pressed fills, the commit contract,
-  toggling, command gating, both split-button zones, and the chevron geometry and popup.
+  toggling, command gating, both split-button zones, and the chevron geometry and popup;
+  `ToolStripSplitButtonTests` the split-button events and the arrow widths.
 - The standalone control-sized siblings are documented in [`SplitButton`](splitbutton.md).
 
 ## Differences from System.Windows.Forms.ToolStrip
 
-- **No `ItemClicked`** — per-item `Click`/`Command` only — and **no `DropDownOpening`** on the
-  drop-down items (see [menustrip.md](menustrip.md) for the shared item-model differences,
-  including bool-only `Checked` and the `CheckedGroup` extension).
+- **No `ItemClicked`** on the bar — per-item `Click`/`Command`; the drop-downs raise theirs (see
+  [menustrip.md](menustrip.md) for the shared item-model differences, including the `CheckedGroup`
+  extension).
 - **Hosted controls are not hosted in the overflow drop-down**: an overflowed `ToolStripControlHost`
   is listed as a menu row (its caption; a combo or text box item shows the control's text), and its
   control is hidden until the bar has room again.

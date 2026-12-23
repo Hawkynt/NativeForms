@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using CancelEventArgs = System.ComponentModel.CancelEventArgs;
 
 namespace Hawkynt.NativeForms;
 
@@ -18,10 +19,23 @@ namespace Hawkynt.NativeForms;
 /// mapping is tracked in <c>docs/PRD.md</c> §7.6. Multi-level light dismiss leans on the backend's
 /// grab behavior: opening a child level briefly suppresses the parent's dismissal so the grab handoff
 /// does not read as a click-outside.
+/// <para>
+/// A level opened for a <see cref="ToolStripDropDown"/> raises its events: its owner item's
+/// <see cref="ToolStripDropDownItem.DropDownOpening"/> and its own cancelable
+/// <see cref="ToolStripDropDown.Opening"/> before it is measured (so handlers may fill it), then
+/// <c>Opened</c>; <see cref="ToolStripDropDown.Closing"/> (cancelable, honouring
+/// <see cref="ToolStripDropDown.AutoClose"/>) and <c>Closed</c> with the reason; and
+/// <see cref="ToolStripDropDown.ItemClicked"/> before a committed item's click. Its
+/// <see cref="ToolStripDropDownMenu"/> margins shape the leading columns, and its
+/// <see cref="ToolStripDropDown.DefaultDropDownDirection"/> the side its submenus open on.
+/// </para>
 /// </remarks>
 internal sealed class MenuDropDown {
   /// <summary>The width of the leading column carrying the icon or check/radio mark.</summary>
   internal const int IconColumnWidth = 24;
+
+  /// <summary>The gap before the captions of a menu that shows neither an image nor a check margin.</summary>
+  internal const int NoMarginPadding = 6;
 
   /// <summary>The width of the trailing column carrying the submenu arrow.</summary>
   internal const int ArrowColumnWidth = 16;
@@ -39,8 +53,15 @@ internal sealed class MenuDropDown {
 
   /// <summary>One open cascade level: its popup surface, items and hover state.</summary>
   private sealed class Level {
-    public required IPopupPeer Popup { get; init; }
+    public IPopupPeer Popup = null!;
     public required IReadOnlyList<ToolStripItem> Items { get; init; }
+
+    /// <summary>The drop-down the level shows, whose events it raises; <see langword="null"/> for a
+    /// plain item list (the overflow chevron, a breadcrumb).</summary>
+    public ToolStripDropDown? DropDown { get; init; }
+
+    /// <summary>The item the level hangs from, whose <c>DropDown…</c> events it raises.</summary>
+    public ToolStripDropDownItem? OwnerItem { get; init; }
     public Point Location;
     public Size Size;
     public int HoverIndex = -1;
@@ -90,19 +111,153 @@ internal sealed class MenuDropDown {
   /// </summary>
   public void Open(IReadOnlyList<ToolStripItem> items, Point screenLocation, bool searchable) {
     this.CloseAll();
-    this.OpenLevel(items, screenLocation, searchable);
+    var level = this.CreateLevel(items, null, null, searchable);
+    level.Location = screenLocation;
+    this.ShowLevel(level);
   }
 
-  /// <summary>Closes every level, deepest first, and raises <see cref="Closed"/> once.</summary>
-  public void CloseAll() {
+  /// <summary>
+  /// Opens <paramref name="dropDown"/> as the root level, closing any cascade already open: raises its
+  /// opening events (a handler may fill or veto it), measures it, and places it so it extends from
+  /// <paramref name="point"/> in <paramref name="direction"/>. Returns whether it opened — not when
+  /// <see cref="ToolStripDropDown.Opening"/> was cancelled or the drop-down is still empty.
+  /// </summary>
+  public bool Open(ToolStripDropDown dropDown, Point point, bool searchable = false, ToolStripDropDownDirection direction = ToolStripDropDownDirection.Default) {
+    this.CloseAll();
+    var owner = dropDown.OwnerItem as ToolStripDropDownItem;
+    if (owner is not null && !ReferenceEquals(owner.DropDown, dropDown))
+      owner = null;
+
+    if (!BeginOpen(dropDown, owner))
+      return false;
+
+    var level = this.CreateLevel(dropDown.Items, dropDown, owner, searchable);
+    level.Location = Place(point, level.Size, direction);
+    this.ShowLevel(level);
+    return true;
+  }
+
+  /// <summary>Closes every level, deepest first, and raises <see cref="Closed"/> once — the teardown
+  /// a menu's owner does when it goes away or opens another menu, which no handler can veto.</summary>
+  public void CloseAll() => this.CloseFrom(0, ToolStripDropDownCloseReason.AppFocusChange, force: true);
+
+  /// <summary>Closes the cascade for <paramref name="reason"/>, deepest level first; a level whose
+  /// drop-down keeps itself open (<see cref="ToolStripDropDown.AutoClose"/> off, or a cancelled
+  /// <see cref="ToolStripDropDown.Closing"/>) stays, with every level above it. Returns whether the
+  /// whole cascade closed.</summary>
+  public bool CloseAll(ToolStripDropDownCloseReason reason) => this.CloseFrom(0, reason, force: false);
+
+  /// <summary>Closes <paramref name="dropDown"/>'s level and every level below it, unless one of them
+  /// keeps itself open.</summary>
+  internal void Close(ToolStripDropDown dropDown, ToolStripDropDownCloseReason reason) {
+    for (var i = 0; i < _levels.Count; ++i)
+      if (ReferenceEquals(_levels[i].DropDown, dropDown)) {
+        this.CloseFrom(i, reason, force: false);
+        return;
+      }
+  }
+
+  /// <summary>
+  /// Closes the levels from the deepest up to the one at <paramref name="from"/>. Unless
+  /// <paramref name="force"/>d, a level whose drop-down will not close stops the walk: it and every
+  /// shallower level stay, and <paramref name="hidden"/> — the level the platform already hid when it
+  /// dismissed it — is shown again if it is among them. Returns whether every level asked to close did.
+  /// </summary>
+  private bool CloseFrom(int from, ToolStripDropDownCloseReason reason, bool force, Level? hidden = null) {
+    if (_levels.Count == 0 || from >= _levels.Count)
+      return true;
+
+    var closedAny = false;
+    for (var i = _levels.Count - 1; i >= from; --i) {
+      var level = _levels[i];
+      if (!force && !MayClose(level, reason)) {
+        if (hidden is not null && _levels.Contains(hidden))
+          this.Reshow(hidden);
+
+        if (closedAny)
+          _levels[^1].Popup.Regrab();
+
+        return false;
+      }
+
+      _levels.RemoveAt(i);
+      this.TearDownLevel(level, reason);
+      closedAny = true;
+    }
+
     if (_levels.Count == 0)
-      return;
+      this.Closed?.Invoke(this, EventArgs.Empty);
+    else if (closedAny)
+      _levels[^1].Popup.Regrab();
 
-    for (var i = _levels.Count - 1; i >= 0; --i)
-      this.TearDownLevel(_levels[i]);
+    return true;
+  }
 
-    _levels.Clear();
-    this.Closed?.Invoke(this, EventArgs.Empty);
+  /// <summary>Whether a level may close for <paramref name="reason"/>: a plain list always may; a
+  /// drop-down not when <see cref="ToolStripDropDown.AutoClose"/> is off and the close is not an
+  /// explicit one, nor when a <see cref="ToolStripDropDown.Closing"/> handler cancels.</summary>
+  private static bool MayClose(Level level, ToolStripDropDownCloseReason reason) {
+    if (level.DropDown is not { } dropDown)
+      return true;
+
+    if (!dropDown.AutoClose && reason != ToolStripDropDownCloseReason.CloseCalled)
+      return false;
+
+    var closing = new ToolStripDropDownClosingEventArgs(reason);
+    dropDown.RaiseClosing(closing);
+    return !closing.Cancel;
+  }
+
+  /// <summary>Puts a level the platform hid on its dismissal back on screen, where it was.</summary>
+  private void Reshow(Level level) {
+    _suppressDismiss = true;
+    try {
+      level.Popup.ShowAt(level.Location, level.Size);
+    } finally {
+      _suppressDismiss = false;
+    }
+  }
+
+  /// <summary>
+  /// The opening sequence of a drop-down: its owner item's <see cref="ToolStripDropDownItem.DropDownOpening"/>
+  /// and its own cancelable <see cref="ToolStripDropDown.Opening"/>, both before it is measured so a
+  /// handler can fill it. Returns whether it may open: not cancelled, and something to show.
+  /// </summary>
+  private static bool BeginOpen(ToolStripDropDown dropDown, ToolStripDropDownItem? owner) {
+    var opening = new CancelEventArgs();
+    if (owner is not null)
+      owner.BeginDropDown(opening);
+    else
+      dropDown.RaiseOpening(opening);
+
+    if (opening.Cancel)
+      return false;
+
+    var items = dropDown.Items;
+    for (var i = 0; i < items.Count; ++i)
+      if (items[i].Visible)
+        return true;
+
+    return false;
+  }
+
+  /// <summary>Where a root level of <paramref name="size"/> goes so it extends from
+  /// <paramref name="point"/> in <paramref name="direction"/>.</summary>
+  private static Point Place(Point point, Size size, ToolStripDropDownDirection direction) => direction switch {
+    ToolStripDropDownDirection.AboveLeft => new(point.X - size.Width, point.Y - size.Height),
+    ToolStripDropDownDirection.AboveRight => new(point.X, point.Y - size.Height),
+    ToolStripDropDownDirection.BelowLeft or ToolStripDropDownDirection.Left => new(point.X - size.Width, point.Y),
+    _ => point,
+  };
+
+  /// <summary>The width of a level's leading columns: the image margin, the check margin, both, or a
+  /// small gap when its menu shows neither. A plain list has the one combined column.</summary>
+  private static int LeadingWidth(Level? level) {
+    if (level?.DropDown is not ToolStripDropDownMenu menu)
+      return IconColumnWidth;
+
+    var width = (menu.ShowCheckMargin ? IconColumnWidth : 0) + (menu.ShowImageMargin ? IconColumnWidth : 0);
+    return width > 0 ? width : NoMarginPadding;
   }
 
   /// <summary>The height a level's search field occupies, zero when it has none.</summary>
@@ -160,7 +315,7 @@ internal sealed class MenuDropDown {
         maxShortcut = Math.Max(maxShortcut, _backend.MeasureText(menuItem.ShortcutText, font).Width);
     }
 
-    var width = 2 + IconColumnWidth + maxText + (maxShortcut > 0 ? ShortcutGap + maxShortcut : 0) + ArrowColumnWidth;
+    var width = 2 + LeadingWidth(level) + maxText + (maxShortcut > 0 ? ShortcutGap + maxShortcut : 0) + ArrowColumnWidth;
     return new(width, height);
   }
 
@@ -191,7 +346,7 @@ internal sealed class MenuDropDown {
           return true;
         }
 
-        this.CloseDeepest();
+        this.CloseDeepest(ToolStripDropDownCloseReason.Keyboard);
         return true;
 
       case Keys.Back:
@@ -202,7 +357,7 @@ internal sealed class MenuDropDown {
         return true;
 
       case Keys.Right:
-        if (level.HoverIndex >= 0 && level.Items[level.HoverIndex] is ToolStripDropDownItem { HasDropDownItems: true } parent && parent.Enabled) {
+        if (level.HoverIndex >= 0 && level.Items[level.HoverIndex] is ToolStripDropDownItem { CanOpenDropDown: true } parent && parent.Enabled) {
           this.OpenSubmenu(level, level.HoverIndex, parent);
           return true;
         }
@@ -211,7 +366,7 @@ internal sealed class MenuDropDown {
 
       case Keys.Left:
         if (_levels.Count > 1) {
-          this.CloseDeepest();
+          this.CloseDeepest(ToolStripDropDownCloseReason.Keyboard);
           return true;
         }
 
@@ -277,23 +432,16 @@ internal sealed class MenuDropDown {
     level.Popup.InvalidateAll();
   }
 
-  /// <summary>Closes only the deepest level; closing the root closes the cascade.</summary>
-  private void CloseDeepest() {
-    if (_levels.Count == 0)
-      return;
-
-    if (_levels.Count == 1) {
-      this.CloseAll();
-      return;
-    }
-
-    var level = _levels[^1];
-    _levels.RemoveAt(_levels.Count - 1);
-    this.TearDownLevel(level);
+  /// <summary>Closes only the deepest level, unless it keeps itself open; closing the root closes
+  /// the cascade.</summary>
+  private void CloseDeepest(ToolStripDropDownCloseReason reason) {
+    if (_levels.Count > 0)
+      this.CloseFrom(_levels.Count - 1, reason, force: false);
   }
 
-  /// <summary>Hides and disposes one level's popup without touching the level list.</summary>
-  private void TearDownLevel(Level level) {
+  /// <summary>Hides and disposes one level's popup, already taken off the level list, and raises its
+  /// drop-down's closed events.</summary>
+  private void TearDownLevel(Level level, ToolStripDropDownCloseReason reason) {
     _suppressDismiss = true;
     try {
       level.Popup.Hide();
@@ -301,13 +449,32 @@ internal sealed class MenuDropDown {
     } finally {
       _suppressDismiss = false;
     }
+
+    if (level.DropDown is not { } dropDown)
+      return;
+
+    if (ReferenceEquals(dropDown.Host, this))
+      dropDown.Host = null;
+
+    dropDown.RaiseClosed(reason);
+    level.OwnerItem?.RaiseDropDownClosed();
   }
 
-  /// <summary>Creates, wires and shows one cascade level.</summary>
-  private void OpenLevel(IReadOnlyList<ToolStripItem> items, Point screenLocation, bool searchable = false) {
-    var popup = _backend.CreatePopup(this.Owner);
-    var level = new Level { Popup = popup, Items = items, Location = screenLocation, Searchable = searchable };
+  /// <summary>A level for <paramref name="items"/>, measured but not yet placed or shown.</summary>
+  private Level CreateLevel(IReadOnlyList<ToolStripItem> items, ToolStripDropDown? dropDown, ToolStripDropDownItem? owner, bool searchable) {
+    var level = new Level { Items = items, DropDown = dropDown, OwnerItem = owner, Searchable = searchable };
     level.Size = this.ComputeLevelSize(level);
+    return level;
+  }
+
+  /// <summary>Creates the popup of a placed level, wires it, shows it and raises the opened events.</summary>
+  private void ShowLevel(Level level) {
+    var popup = _backend.CreatePopup(this.Owner);
+    level.Popup = popup;
+    var dropDown = level.DropDown;
+    popup.DropShadow = dropDown?.DropShadowEnabled ?? true;
+    if (dropDown is { AutoClose: false })
+      popup.LightDismiss = false; // stays up while the window underneath keeps working
     popup.Paint += (_, e) => this.PaintLevel(level, e.Graphics);
     popup.MouseMove += (_, e) => this.OnLevelMouseMove(level, e);
     popup.MouseDown += (_, e) => this.OnLevelMouseDown(level, e);
@@ -326,7 +493,7 @@ internal sealed class MenuDropDown {
       if (_levels.Count == 0 || !ReferenceEquals(_levels[^1], level))
         return;
 
-      this.CloseAll();
+      this.CloseFrom(0, ToolStripDropDownCloseReason.AppClicked, force: false, hidden: level);
     };
 
     // Showing this level takes the light-dismiss grab from the current deepest one, which fires a
@@ -343,33 +510,50 @@ internal sealed class MenuDropDown {
     // The grab moving to the new popup must not read as the previous level being dismissed.
     _suppressDismiss = true;
     try {
-      popup.ShowAt(screenLocation, level.Size);
+      popup.ShowAt(level.Location, level.Size);
     } finally {
       _suppressDismiss = false;
     }
+
+    if (dropDown is null)
+      return;
+
+    dropDown.Host = this;
+    dropDown.RaiseOpened();
+    level.OwnerItem?.RaiseDropDownOpened();
   }
 
-  /// <summary>Opens <paramref name="parent"/>'s children as a child level anchored right of its row.</summary>
-  private void OpenSubmenu(Level level, int index, ToolStripDropDownItem parent) {
+  /// <summary>
+  /// Opens <paramref name="parent"/>'s drop-down as a child level beside its row — right of it, or on
+  /// the side the level's <see cref="ToolStripDropDown.DefaultDropDownDirection"/> names. Returns whether
+  /// it opened: its opening handlers may veto it or leave it empty.
+  /// </summary>
+  private bool OpenSubmenu(Level level, int index, ToolStripDropDownItem parent) {
     this.CloseBelow(level);
-    var itemTop = this.ItemTop(level, index);
-    this.OpenLevel(parent.DropDownItems, new(level.Location.X + level.Size.Width, level.Location.Y + itemTop));
+    var dropDown = parent.DropDown;
+    if (!BeginOpen(dropDown, parent) || !_levels.Contains(level))
+      return false;
+
+    var child = this.CreateLevel(dropDown.Items, dropDown, parent, searchable: false);
+    var rowTop = level.Location.Y + this.ItemTop(level, index);
+    var direction = level.DropDown?.DefaultDropDownDirection ?? ToolStripDropDownDirection.Right;
+    var x = direction is ToolStripDropDownDirection.Left or ToolStripDropDownDirection.AboveLeft or ToolStripDropDownDirection.BelowLeft
+        ? level.Location.X - child.Size.Width
+        : level.Location.X + level.Size.Width;
+    var y = direction is ToolStripDropDownDirection.AboveLeft or ToolStripDropDownDirection.AboveRight
+        ? rowTop + _theme.RowHeight - child.Size.Height
+        : rowTop;
+    child.Location = new(x, y);
+    this.ShowLevel(child);
+    return true;
   }
 
-  /// <summary>Closes every level deeper than <paramref name="level"/>.</summary>
+  /// <summary>Closes every level deeper than <paramref name="level"/> — the pointer or the keyboard
+  /// moved on, which no handler can veto.</summary>
   private void CloseBelow(Level level) {
     var index = _levels.IndexOf(level);
-    var closedAny = false;
-    for (var i = _levels.Count - 1; i > index; --i) {
-      this.TearDownLevel(_levels[i]);
-      _levels.RemoveAt(i);
-      closedAny = true;
-    }
-
-    // A child that held the grab is gone, so the level that is deepest again re-takes it to keep
-    // catching outside clicks and Escape.
-    if (closedAny && _levels.Count > 0)
-      _levels[^1].Popup.Regrab();
+    if (index >= 0)
+      this.CloseFrom(index + 1, ToolStripDropDownCloseReason.AppFocusChange, force: true);
   }
 
   /// <summary>Enter/mnemonic on the hovered row: descend into a submenu or commit the item.</summary>
@@ -382,11 +566,9 @@ internal sealed class MenuDropDown {
     if (item is ToolStripSeparator || !RowVisible(level, item))
       return;
 
-    if (item is ToolStripDropDownItem { HasDropDownItems: true } parent) {
-      if (parent.Enabled) {
-        this.OpenSubmenu(level, index, parent);
+    if (item is ToolStripDropDownItem { CanOpenDropDown: true } parent) {
+      if (parent.Enabled && this.OpenSubmenu(level, index, parent))
         this.MoveHover(_levels[^1], +1); // land on the first selectable child row
-      }
 
       return;
     }
@@ -394,8 +576,32 @@ internal sealed class MenuDropDown {
     if (!item.Enabled)
       return;
 
-    this.CloseAll();
+    // The drop-down hears of the click first, then the cascade closes (unless it keeps itself open),
+    // then the item runs — the order WinForms raises them in.
+    if (level.DropDown is { } dropDown) {
+      var clicked = new ToolStripItemClickedEventArgs(item);
+      dropDown.RaiseItemClicked(clicked);
+      level.OwnerItem?.RaiseDropDownItemClicked(clicked);
+    }
+
+    this.CloseAll(ToolStripDropDownCloseReason.ItemClicked);
     item.PerformClick();
+    this.Refit();
+  }
+
+  /// <summary>Re-measures and repaints every level still open, after an item that stayed up changed
+  /// (a check toggled, a row added).</summary>
+  private void Refit() {
+    for (var i = 0; i < _levels.Count; ++i) {
+      var level = _levels[i];
+      var size = this.ComputeLevelSize(level);
+      if (size != level.Size) {
+        level.Size = size;
+        level.Popup.Resize(size);
+      }
+
+      level.Popup.InvalidateAll();
+    }
   }
 
   /// <summary>Moves the hover row by steps of <paramref name="direction"/>, skipping separators
@@ -462,7 +668,7 @@ internal sealed class MenuDropDown {
     level.HoverIndex = index;
     level.Popup.InvalidateAll();
 
-    if (index >= 0 && level.Items[index] is ToolStripDropDownItem { HasDropDownItems: true } parent && parent.Enabled)
+    if (index >= 0 && level.Items[index] is ToolStripDropDownItem { CanOpenDropDown: true } parent && parent.Enabled)
       this.OpenSubmenu(level, index, parent);
     else
       this.CloseBelow(level);
@@ -563,6 +769,12 @@ internal sealed class MenuDropDown {
       top += _theme.RowHeight;
     }
 
+    // The leading columns: one carrying the icon, or the mark of an item without one; a separate
+    // check column first when the menu asks for it; neither when it shows no margins at all.
+    var leading = LeadingWidth(level);
+    var checkMargin = level.DropDown is ToolStripDropDownMenu { ShowCheckMargin: true };
+    var imageMargin = level.DropDown is not ToolStripDropDownMenu { ShowImageMargin: false };
+    var imageColumn = checkMargin ? IconColumnWidth : 0;
     for (var i = 0; i < level.Items.Count; ++i) {
       var item = level.Items[i];
       if (!RowVisible(level, item))
@@ -570,7 +782,7 @@ internal sealed class MenuDropDown {
 
       if (item is ToolStripSeparator) {
         var mid = top + (SeparatorHeight / 2);
-        g.DrawLine(theme.Border, 1 + IconColumnWidth, mid, size.Width - 2, mid);
+        g.DrawLine(theme.Border, 1 + leading, mid, size.Width - 2, mid);
         top += SeparatorHeight;
         continue;
       }
@@ -583,24 +795,28 @@ internal sealed class MenuDropDown {
 
       var textColor = !item.Enabled ? theme.DisabledText : hovered ? theme.SelectionText : theme.ControlText;
 
-      // The leading column: an icon when the item has one, else its check/radio mark.
       var edge = rowHeight - 6;
-      var icon = item.ResolveImage(_backend, IconPlacement.DeviceSize(g, new Size(edge, edge)), theme, hovered ? ImageDrawState.Selected : ImageDrawState.Normal);
-      if (icon is not null) {
-        IconPlacement.Draw(g, icon, new(row.X + ((IconColumnWidth - edge) / 2), row.Y + 3, edge, edge), item.IconScaling);
-      } else if (item is ToolStripMenuItem { Checked: true } checkedItem)
-        if (checkedItem.CheckedGroup is not null)
+      var icon = imageMargin
+          ? item.ResolveImage(_backend, IconPlacement.DeviceSize(g, new Size(edge, edge)), theme, hovered ? ImageDrawState.Selected : ImageDrawState.Normal)
+          : null;
+      if (icon is not null)
+        IconPlacement.Draw(g, icon, new(row.X + imageColumn + ((IconColumnWidth - edge) / 2), row.Y + 3, edge, edge), item.IconScaling);
+
+      if ((checkMargin || (imageMargin && icon is null)) && item is ToolStripMenuItem { Checked: true } checkedItem)
+        if (checkedItem.CheckState == CheckState.Indeterminate)
+          ToolStripRenderer.PaintMixedMark(g, textColor, row.X, row.Y, IconColumnWidth, rowHeight);
+        else if (checkedItem.CheckedGroup is not null)
           ToolStripRenderer.PaintRadioMark(g, textColor, row.X, row.Y, IconColumnWidth, rowHeight);
         else
           ToolStripRenderer.PaintCheckMark(g, textColor, row.X, row.Y, IconColumnWidth, rowHeight);
 
-      var textRect = new Rectangle(row.X + IconColumnWidth, row.Y, row.Width - IconColumnWidth - ArrowColumnWidth, rowHeight);
+      var textRect = new Rectangle(row.X + leading, row.Y, row.Width - leading - ArrowColumnWidth, rowHeight);
       ToolStripRenderer.PaintMnemonicText(g, theme.DefaultFont, textColor, item, textRect);
 
       if (item is ToolStripMenuItem { ShortcutText.Length: > 0 } withShortcut)
         g.DrawText(withShortcut.ShortcutText, theme.DefaultFont, textColor, textRect, ContentAlignment.MiddleRight);
 
-      if (item is ToolStripDropDownItem { HasDropDownItems: true })
+      if (item is ToolStripDropDownItem { CanOpenDropDown: true })
         Glyphs.PaintTriangle(g, textColor, new(row.Right - ArrowColumnWidth + 5, row.Y + ((rowHeight - 7) / 2), 4, 7), GlyphDirection.Right);
 
       top += rowHeight;

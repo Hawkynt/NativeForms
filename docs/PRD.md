@@ -891,6 +891,15 @@ strategy (may differ per platform; note exceptions inline).
         (`Keys` chords) displayed and dispatched via `ProcessShortcut`; form-wide routing and
         Alt bar activation blocked on the §7.1 focus model
   - [x] `ICommand` wiring (auto enable/disable via `CanExecute`)
+  - [x] `ToolStripDropDown`/`ToolStripDropDownMenu` (#461): every drop-down item's `DropDown` (assignable, a
+        shared `ContextMenuStrip` too) and `ContextMenuStrip`'s base; `DropDownOpening` and the cancelable
+        `Opening` run before the drop-down is measured, so items added there show in the same opening (an item
+        with a handler offers its drop-down before it has children); `Opened`, cancelable `Closing` and
+        `Closed` with `ToolStripDropDownCloseReason` (a cancelled light dismissal shows the level again),
+        `ItemClicked`/`DropDownItemClicked` before the click, `DropDownOpened`/`DropDownClosed`; `AutoClose`
+        (off: no grab, only `Close()` closes), `DefaultDropDownDirection` (submenu side), `Show` with a
+        direction, `DropShadowEnabled` (Win32 `CS_DROPSHADOW` class, Cocoa `hasShadow`; GTK as the compositor
+        draws it), `ShowCheckMargin`/`ShowImageMargin`; `MenuStrip.MenuActivate`/`MenuDeactivate`
 - [x] `ContextMenuStrip` — `Control.ContextMenuStrip` + right-click at the cursor on both
       owner-drawn and native-widget controls (peer `ContextMenuRequested` from WM_CONTEXTMENU /
       a GTK button-3 press, plus the Menu / Shift+F10 keyboard request)
@@ -902,6 +911,13 @@ strategy (may differ per platform; note exceptions inline).
       — hosts are placed by the layout pass (realize, resize, item/font/theme change), before the form
       loads and never while painting, so a host that resizes itself when placed settles in one pass
       instead of repainting the bar forever on Win32 (#459)
+  - [x] Split and drop-down buttons (#461): `ToolStripSplitButton.ButtonClick` on the main zone only (the
+        arrow only opens the drop-down), `ButtonDoubleClick` (a quick second click, once a handler listens),
+        `DefaultItem`/`DefaultItemChanged`, `DropDownButtonWidth`; `ToolStripDropDownButton.ShowDropDownArrow`
+  - [x] `ToolStripLabel` (#461), its own item instead of a status label: no hover or pressed look, and a link
+        mode (`IsLink`, `LinkBehavior`, `LinkColor`/`ActiveLinkColor`/`VisitedLinkColor`, `LinkVisited`, hand
+        cursor) on tool and status strips; `ToolStripStatusLabel` derives from it and adds `BorderSides` in a
+        `Border3DStyle`; status-strip panels raise `Click`
   - [x] `ToolStripComboBox` and `ToolStripTextBox` — `ToolStripControlHost`s around the toolkit's
         `ComboBox` and native `TextBox` with the WinForms surface (`Items`, `SelectedIndex`,
         `DropDownStyle`, `Text`, `TextBoxTextAlign`, `ReadOnly`, `MaxLength`, their events; the host
@@ -917,6 +933,9 @@ strategy (may differ per platform; note exceptions inline).
       the form loads and never while painting, so a composite host that keeps its own size (a zoom
       control with a text box) settles in one pass instead of repainting forever on Win32; `HostWidth = 0`
       takes the control's own width (#426)
+  - [x] `ToolStripProgressBarItem` `Style` (`Marquee` sweeps on one clock per strip, at the shortest
+        `MarqueeAnimationSpeed`, only while one sweeps on a realized strip), `Step`/`PerformStep`/`Increment`;
+        hosted by `ToolStrip` too (#461)
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on
@@ -2910,7 +2929,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       unsupported); `WinFormsTranslation` rules for assignments, reads, event subscriptions through an adapter
       lambda and calls, applied in `InitializeComponent` and code-behind (`NotifyIcon.MouseClick`/`MouseDoubleClick`
       through `Click`/`DoubleClick`, `MonthCalendar.SetDate` as `SetSelectionRange` (`SelectionRange` itself is native since #457),
-      `Form.ControlBox` as two assignments, `ToolStripButton.CheckState` both ways); compat members keep their
+      `Form.ControlBox` as two assignments, `ToolStripTextBox.Lines` through `Text` both ways, #461; `ToolStripButton.CheckState`,
+      translated at first, is native since #461); compat members keep their
       shape, and the converted project references `Hawkynt.NativeForms.WinForms` only when a file uses one
       (`Control.UseWaitCursor`). Every rule and compat member is compiled by the mapping test; the converted form
       reopens, and the original handler runs with WinForms' arguments (`WinFormsTierTests`); `winforms-import.md`

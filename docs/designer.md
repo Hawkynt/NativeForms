@@ -2015,7 +2015,7 @@ code-behind. `{target}` is the object the member belongs to, already rewritten:
 | Part | For | Placeholders | Example |
 | --- | --- | --- | --- |
 | `Set` | an assignment: statements | `{value}`; `{value.0}`, `{value.1}` … the arguments of `new T(a, b)` | `Form.ControlBox`: `{target}.MinimizeBox &= {value}; {target}.MaximizeBox &= {value};` |
-| `Get` | a read: one expression | | `ToolStripButton.CheckState`: `({target}.Checked ? CheckState.Checked : CheckState.Unchecked)` |
+| `Get` | a read: one expression | | `ToolStripTextBox.Lines`: `({target}.Text.Length == 0 ? Array.Empty<string>() : {target}.Text.ReplaceLineEndings("\n").Split('\n'))` |
 | `Event`, `Args` | a subscription: the toolkit event, and the arguments the original handler gets | `{sender}`, `{e}` of the toolkit event | `NotifyIcon.MouseClick`: on `Click`, `new MouseEventArgs(MouseButtons.Left, 0, 0, 0, KeyModifiers.None, 1)` |
 | `Call` | a call: statements | `{0}`, `{1}` … the arguments | `MonthCalendar.SetDate`: `{target}.SetSelectionRange({0}, {0});` |
 

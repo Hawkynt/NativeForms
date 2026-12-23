@@ -81,6 +81,11 @@ internal sealed class CocoaPopupPeer : IPopupPeer {
   public bool LightDismiss { get; set; } = true;
 
   /// <inheritdoc/>
+  /// <remarks>A borderless panel draws no shadow unless told to; <c>setHasShadow:</c> is applied on
+  /// every show, so a change before the next one takes effect.</remarks>
+  public bool DropShadow { get; set; }
+
+  /// <inheritdoc/>
   public void SetOpacity(double opacity) {
     if (_window != 0)
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setAlphaValue:"), Math.Clamp(opacity, 0d, 1d));
@@ -165,6 +170,7 @@ internal sealed class CocoaPopupPeer : IPopupPeer {
         new(screenLocation.X, height - screenLocation.Y - size.Height, size.Width, size.Height),
         true);
 
+    CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setHasShadow:"), this.DropShadow);
     CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("orderFront:"), 0);
     _shown = true;
     if (this.LightDismiss && !_open.Contains(this))

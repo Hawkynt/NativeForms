@@ -30,6 +30,11 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
   /// <inheritdoc/>
   public bool LightDismiss { get; set; } = true;
 
+  /// <inheritdoc/>
+  /// <remarks>Read when the window is created on the first show: the shadow is a class style, so the
+  /// window is made from the shadowed sibling of the canvas class.</remarks>
+  public bool DropShadow { get; set; }
+
   /// <summary>The buffered opacity, applied when the window exists.</summary>
   private double _opacity = 1d;
 
@@ -209,9 +214,12 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
       return;
 
     EnsureClassRegistered();
+    if (this.DropShadow)
+      EnsureShadowClassRegistered();
+
     this.Handle = NativeMethods.CreateWindowExW(
         NativeMethods.WS_EX_TOOLWINDOW | NativeMethods.WS_EX_NOACTIVATE,
-        ClassName,
+        this.DropShadow ? ShadowClassName : ClassName,
         string.Empty,
         NativeMethods.WS_POPUP,
         0,

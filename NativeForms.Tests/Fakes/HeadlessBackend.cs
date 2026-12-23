@@ -1321,6 +1321,8 @@ internal sealed class HeadlessPopupPeer : HeadlessCanvasPeer, IPopupPeer {
 
   public bool LightDismiss { get; set; } = true;
 
+  public bool DropShadow { get; set; }
+
   /// <summary>Every opacity the core set, in order.</summary>
   public List<double> OpacityCalls { get; } = [];
 

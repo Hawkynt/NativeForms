@@ -17,6 +17,9 @@ internal static partial class NativeMethods {
   /// <summary>Redraws the entire window on a vertical size change.</summary>
   internal const uint CS_VREDRAW = 0x0001;
 
+  /// <summary>Class style: the system draws a drop shadow under windows of the class, as under its menus.</summary>
+  internal const uint CS_DROPSHADOW = 0x00020000;
+
   // --- Window styles (dwStyle) ---
 
   /// <summary>The standard overlapped top-level window (caption, border, sysmenu, min/max).</summary>

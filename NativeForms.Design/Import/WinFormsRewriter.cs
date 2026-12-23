@@ -86,7 +86,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return "System.Action";
       if (name == "UserControl")
         return Toolkit + ".UserControl";
-      if (name is "FormClosedEventArgs" or "LinkLabelLinkClickedEventArgs" or "SplitterEventArgs" or "ToolStripDropDownClosedEventArgs")
+      if (name is "FormClosedEventArgs" or "LinkLabelLinkClickedEventArgs" or "SplitterEventArgs")
         return "System.EventArgs";
       if (Mapping.FindEnum(type) is { } mappedEnum)
         return mappedEnum.Target;

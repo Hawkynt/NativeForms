@@ -108,7 +108,7 @@ public class MenuStrip : OwnerDrawnControl {
 
   /// <summary>Whether the item at <paramref name="index"/> is a command on the bar: a menu item with no drop-down of its own.</summary>
   private bool IsCommand(int index)
-      => index >= 0 && index < this.Items.Count && this.Items[index] is ToolStripMenuItem { HasDropDownItems: false };
+      => index >= 0 && index < this.Items.Count && this.Items[index] is ToolStripMenuItem { CanOpenDropDown: false };
 
   /// <summary>Opens the item's menu, or — for a command on the bar — closes any open menu and runs it.</summary>
   private void Activate(int index) {
@@ -126,17 +126,47 @@ public class MenuStrip : OwnerDrawnControl {
     if (index < 0 || index >= this.Items.Count || this.Backend is null)
       return;
 
-    if (this.Items[index] is not ToolStripDropDownItem { HasDropDownItems: true } item || !item.Enabled)
+    if (this.Items[index] is not ToolStripDropDownItem { CanOpenDropDown: true } item || !item.Enabled)
       return;
 
-    // Open first: switching menus re-enters Closed (which resets the open index) via CloseAll.
-    this.Engine.Open(item.DropDownItems, this.PointToScreen(new(this.ItemLeft(index), this.Height)));
-    _openIndex = index;
+    // Open first: switching menus re-enters Closed (which resets the open index) via CloseAll. The
+    // bar stays in menu mode through the switch, so it reports no deactivation in between.
+    var wasActive = _openIndex >= 0;
+    _switching = wasActive;
+    bool opened;
+    try {
+      opened = this.Engine.Open(item.DropDown, this.PointToScreen(new(this.ItemLeft(index), this.Height)));
+    } finally {
+      _switching = false;
+    }
+
+    if (opened) {
+      _openIndex = index;
+      if (!wasActive)
+        this.OnMenuActivate(EventArgs.Empty);
+    } else if (wasActive)
+      this.OnMenuDeactivate(EventArgs.Empty); // the menu it replaced closed, and nothing took its place
+
     this.Invalidate();
   }
 
-  /// <summary>Closes the open drop-down cascade, if any.</summary>
-  public void CloseDropDown() => _dropDown?.CloseAll();
+  /// <summary>Closes the open drop-down cascade, if any, unless the drop-down keeps itself open.</summary>
+  public void CloseDropDown() => _dropDown?.CloseAll(ToolStripDropDownCloseReason.CloseCalled);
+
+  /// <summary>Set while one top-level menu replaces another, so the close in between is no deactivation.</summary>
+  private bool _switching;
+
+  /// <summary>Raised when the bar enters menu mode: the first of its drop-downs opens.</summary>
+  public event EventHandler? MenuActivate;
+
+  /// <summary>Raised when the bar leaves menu mode: its open drop-down closed and none replaced it.</summary>
+  public event EventHandler? MenuDeactivate;
+
+  /// <summary>Raises <see cref="MenuActivate"/>.</summary>
+  protected virtual void OnMenuActivate(EventArgs e) => this.MenuActivate?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="MenuDeactivate"/>.</summary>
+  protected virtual void OnMenuDeactivate(EventArgs e) => this.MenuDeactivate?.Invoke(this, e);
 
   /// <summary>The Windows Forms default of 200×24.</summary>
   protected override Size DefaultSize => new(200, 24);
@@ -165,8 +195,11 @@ public class MenuStrip : OwnerDrawnControl {
       if (engine is null) {
         _dropDown = engine = new(this.Backend!, this.Theme);
         engine.Closed += (_, _) => {
+          var wasActive = _openIndex >= 0;
           _openIndex = -1;
           this.Invalidate();
+          if (wasActive && !_switching)
+            this.OnMenuDeactivate(EventArgs.Empty);
         };
         engine.BarMove = this.OnBarMove;
       }

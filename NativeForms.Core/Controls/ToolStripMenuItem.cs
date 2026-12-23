@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// manual sibling bookkeeping classic Windows Forms demands.
 /// </summary>
 public class ToolStripMenuItem : ToolStripDropDownItem {
-  private bool _checked;
+  private CheckState _checkState;
 
   /// <summary>Creates an empty menu item.</summary>
   public ToolStripMenuItem() { }
@@ -18,21 +18,37 @@ public class ToolStripMenuItem : ToolStripDropDownItem {
   public ToolStripMenuItem(string text) => this.Text = text;
 
   /// <summary>
-  /// Whether the item shows its check (or radio) mark. Checking an item that belongs to a
+  /// Whether the item shows its check (or radio) mark: <see cref="CheckState"/> is anything but
+  /// <see cref="NativeForms.CheckState.Unchecked"/>. Checking an item that belongs to a
   /// <see cref="CheckedGroup"/> unchecks its sibling group members.
   /// </summary>
   public bool Checked {
-    get => _checked;
+    get => _checkState != CheckState.Unchecked;
+    set => this.CheckState = value ? CheckState.Checked : CheckState.Unchecked;
+  }
+
+  /// <summary>
+  /// The three-valued check state. <see cref="NativeForms.CheckState.Indeterminate"/> paints the
+  /// mixed mark (a bar) in the check column, the menu counterpart of a mixed check box — "some of
+  /// the selection is bold". <see cref="Checked"/> reads <see langword="true"/> for it, as in
+  /// Windows Forms.
+  /// </summary>
+  public CheckState CheckState {
+    get => _checkState;
     set {
-      if (_checked == value)
+      if (_checkState == value)
         return;
 
-      _checked = value;
-      if (value)
+      var wasChecked = _checkState != CheckState.Unchecked;
+      _checkState = value;
+      if (value != CheckState.Unchecked)
         this.UncheckGroupSiblings();
 
       this.NotifyOwner();
-      this.CheckedChanged?.Invoke(this, EventArgs.Empty);
+      if (wasChecked != (value != CheckState.Unchecked))
+        this.CheckedChanged?.Invoke(this, EventArgs.Empty);
+
+      this.CheckStateChanged?.Invoke(this, EventArgs.Empty);
     }
   }
 
@@ -77,16 +93,35 @@ public class ToolStripMenuItem : ToolStripDropDownItem {
   /// <summary>Raised after <see cref="Checked"/> changes.</summary>
   public event EventHandler? CheckedChanged;
 
+  /// <summary>Raised after <see cref="CheckState"/> changes, including between the two marked
+  /// states, which leave <see cref="Checked"/> alone.</summary>
+  public event EventHandler? CheckStateChanged;
+
+  /// <summary>
+  /// Whether the drop-down row shows the shortcut text right-aligned. Off hides the text only: the
+  /// chord in <see cref="ShortcutKeys"/> still fires the item. Defaults to <see langword="true"/>.
+  /// </summary>
+  public bool ShowShortcutKeys {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.NotifyOwner();
+    }
+  } = true;
+
   private string? _shortcutText;
 
   /// <summary>The shortcut text to render: the explicit display string, else the formatted chord.
   /// Cached so the paint path never re-formats.</summary>
-  internal string ShortcutText => _shortcutText ??= this.ShortcutKeyDisplayString ?? FormatShortcut(this.ShortcutKeys);
+  internal string ShortcutText => !this.ShowShortcutKeys ? string.Empty : (_shortcutText ??= this.ShortcutKeyDisplayString ?? FormatShortcut(this.ShortcutKeys));
 
   /// <inheritdoc/>
   protected override void OnClick(EventArgs e) {
     if (this.CheckOnClick)
-      this.Checked = this.CheckedGroup is null ? !_checked : true;
+      this.Checked = this.CheckedGroup is null ? !this.Checked : true;
 
     base.OnClick(e);
   }
@@ -142,13 +177,14 @@ public class ToolStripMenuItem : ToolStripDropDownItem {
       return;
 
     for (var i = 0; i < owner.Count; ++i) {
-      if (owner[i] is not ToolStripMenuItem sibling || ReferenceEquals(sibling, this) || sibling.CheckedGroup != group || !sibling._checked)
+      if (owner[i] is not ToolStripMenuItem sibling || ReferenceEquals(sibling, this) || sibling.CheckedGroup != group || sibling._checkState == CheckState.Unchecked)
         continue;
 
       // Direct write: the checking item already notifies the owner, and a group member turning
       // off must never re-enter the group scan.
-      sibling._checked = false;
+      sibling._checkState = CheckState.Unchecked;
       sibling.CheckedChanged?.Invoke(sibling, EventArgs.Empty);
+      sibling.CheckStateChanged?.Invoke(sibling, EventArgs.Empty);
     }
   }
 }
