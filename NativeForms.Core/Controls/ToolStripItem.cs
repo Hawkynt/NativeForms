@@ -27,6 +27,7 @@ public abstract class ToolStripItem {
       field = value;
       this.ParseMnemonic(value);
       this.NotifyOwner();
+      this.OnTextChanged(EventArgs.Empty);
     }
   } = string.Empty;
 
@@ -126,8 +127,11 @@ public abstract class ToolStripItem {
       if (field == value)
         return;
 
+      var was = this.Enabled;
       field = value;
       this.NotifyOwner();
+      if (this.Enabled != was)
+        this.OnEnabledChanged(EventArgs.Empty);
     }
   } = true;
 
@@ -140,8 +144,45 @@ public abstract class ToolStripItem {
 
       field = value;
       this.NotifyOwner();
+      this.OnVisibleChanged(EventArgs.Empty);
     }
   } = true;
+
+  private static readonly object _textChangedEvent = new();
+  private static readonly object _enabledChangedEvent = new();
+  private static readonly object _visibleChangedEvent = new();
+
+  /// <summary>The handlers of the item's change events, created on the first subscription — an item
+  /// nobody listens to pays one null reference for all of them (PRD §4).</summary>
+  private SparseEventList? _events;
+
+  /// <summary>Raised after <see cref="Text"/> changed.</summary>
+  public event EventHandler? TextChanged {
+    add => (_events ??= new()).Add(_textChangedEvent, value);
+    remove => _events?.Remove(_textChangedEvent, value);
+  }
+
+  /// <summary>Raised after the assigned <see cref="Enabled"/> flag changed the effective value; a
+  /// <see cref="Command"/> guard re-evaluating does not raise it.</summary>
+  public event EventHandler? EnabledChanged {
+    add => (_events ??= new()).Add(_enabledChangedEvent, value);
+    remove => _events?.Remove(_enabledChangedEvent, value);
+  }
+
+  /// <summary>Raised after <see cref="Visible"/> changed.</summary>
+  public event EventHandler? VisibleChanged {
+    add => (_events ??= new()).Add(_visibleChangedEvent, value);
+    remove => _events?.Remove(_visibleChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="TextChanged"/>.</summary>
+  protected virtual void OnTextChanged(EventArgs e) => (_events?[_textChangedEvent] as EventHandler)?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="EnabledChanged"/>.</summary>
+  protected virtual void OnEnabledChanged(EventArgs e) => (_events?[_enabledChangedEvent] as EventHandler)?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="VisibleChanged"/>.</summary>
+  protected virtual void OnVisibleChanged(EventArgs e) => (_events?[_visibleChangedEvent] as EventHandler)?.Invoke(this, e);
 
   /// <summary>
   /// Hover text for this item, the moral equivalent of <c>ToolStripItem.ToolTipText</c>. An item

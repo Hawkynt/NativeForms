@@ -42,7 +42,7 @@ public class ToolStripControlHost : ToolStripItem {
 
   /// <summary>Raised when the hosted control's text changes — every keystroke in a text box, every
   /// new selection or edit in a combo box.</summary>
-  public event EventHandler? TextChanged {
+  public new event EventHandler? TextChanged {
     add => this.Control.TextChanged += value;
     remove => this.Control.TextChanged -= value;
   }

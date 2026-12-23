@@ -53,6 +53,12 @@ box.SelectedText = "Jane";    // replace them, caret lands after the insertion
 | `Select(int start, int length)` | Selects the given run (negative values clamp to zero); buffered until realization like the `Selection*` setters. |
 | `SelectAll()` | Selects the whole content. |
 
+### Events
+
+| Name | Description |
+|---|---|
+| `AcceptsTabChanged` / `BorderStyleChanged` / `MultilineChanged` / `ReadOnlyChanged` | Raised after the property changed to a different value. |
+
 The inherited `Text` property is overridden: assigned text is normalized by `CharacterCasing` and pushed to the widget; user edits flow back from the peer and raise `TextChanged` exactly once — the peer's echo of a programmatic write never raises a second event.
 
 Inherits the common members of [`Control`](control.md).

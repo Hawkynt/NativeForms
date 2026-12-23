@@ -56,6 +56,7 @@ the owning collection into a repaint.
 | `Click` | event | | Raised when the item is activated (click, Enter, shortcut). |
 | `Command` | `ICommand?` | `null` | MVVM command: `PerformClick` executes it, `CanExecuteChanged` re-evaluates `Enabled` and repaints the hosting strip. |
 | `Enabled` | `bool` | `true` | Whether the item reacts to the user. With a `Command` attached, its `CanExecute` gates the effective value on top of the assigned one. |
+| `EnabledChanged` / `TextChanged` / `VisibleChanged` | event | | Raised after the property changed to a different value. `EnabledChanged` follows the assigned flag; a `Command` guard re-evaluating does not raise it. Their handlers live in one list allocated on the first subscription. |
 | `Image` | `IImage?` | `null` | Direct icon; wins over `ImageList` + `ImageIndex`. |
 | `ImageIndex` | `int` | `-1` | Index of the icon within `ImageList`; negative for none. |
 | `ImageList` | `ImageList?` | `null` | Icon store that `ImageIndex` indexes into. |
