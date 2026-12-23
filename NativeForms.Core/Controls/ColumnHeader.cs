@@ -4,7 +4,9 @@ namespace Hawkynt.NativeForms;
 
 /// <summary>
 /// A single column in a <see cref="ListView"/>'s <see cref="ListView.Columns"/> collection (Details
-/// view). Carries the header caption, the pixel width of the column and how its cell text is aligned.
+/// view). Carries the header caption, the pixel width of the column, how its cell text is aligned, an
+/// optional header icon from the owner's <see cref="ListView.SmallImageList"/> and where the column is
+/// shown (<see cref="DisplayIndex"/>).
 /// </summary>
 public class ColumnHeader {
   /// <summary>Creates an empty column of default width.</summary>
@@ -41,8 +43,11 @@ public class ColumnHeader {
       if (field == value)
         return;
 
+      var old = field;
       field = value;
       this.OnChanged();
+      if (old != value)
+        this.Owner?.OnColumnWidthChanged(this);
     }
   } = 120;
 
@@ -58,9 +63,65 @@ public class ColumnHeader {
     }
   } = ContentAlignment.MiddleLeft;
 
+  /// <summary>The index of the header icon in the owning <see cref="ListView.SmallImageList"/>, or -1 for
+  /// none (the default). It wins over <see cref="ImageKey"/>.</summary>
+  public int ImageIndex {
+    get => field;
+    set {
+      value = Math.Max(-1, value);
+      if (field == value)
+        return;
+
+      field = value;
+      this.OnChanged();
+    }
+  } = -1;
+
+  /// <summary>The key of the header icon in the owning <see cref="ListView.SmallImageList"/>, used while
+  /// <see cref="ImageIndex"/> is -1.</summary>
+  public string? ImageKey {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.OnChanged();
+    }
+  }
+
+  /// <summary>Arbitrary caller data associated with the column.</summary>
+  public object? Tag { get; set; }
+
+  /// <summary>
+  /// Where the column is shown, counted from the left, while <see cref="ListView.Columns"/> keeps the
+  /// order the sub-items follow. Setting it on an attached column moves it there and shifts the columns in
+  /// between, as dragging its header does (<see cref="ListView.AllowColumnReorder"/>); a column not yet
+  /// attached keeps the value until it is added. Reads the column's position in
+  /// <see cref="ListView.Columns"/> until anything reorders it.
+  /// </summary>
+  public int DisplayIndex {
+    get => this.Owner?.GetDisplayIndex(this) ?? (this.RequestedDisplayIndex < 0 ? 0 : this.RequestedDisplayIndex);
+    set {
+      if (this.Owner is { } owner)
+        owner.SetDisplayIndex(this, value);
+      else
+        this.RequestedDisplayIndex = value;
+    }
+  }
+
+  /// <summary>The display position asked for before the column was attached, or -1.</summary>
+  internal int RequestedDisplayIndex { get; set; } = -1;
+
+  /// <summary>The list view this column belongs to, or <see langword="null"/>.</summary>
+  internal ListView? Owner { get; set; }
+
   /// <summary>Raised after any visual property changed so an owning control can repaint.</summary>
   internal event EventHandler? Changed;
 
   /// <summary>Raises <see cref="Changed"/>.</summary>
-  private protected void OnChanged() => this.Changed?.Invoke(this, EventArgs.Empty);
+  private protected void OnChanged() {
+    this.Changed?.Invoke(this, EventArgs.Empty);
+    this.Owner?.Invalidate();
+  }
 }

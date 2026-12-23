@@ -1,0 +1,45 @@
+namespace Hawkynt.NativeForms;
+
+public partial class ListView {
+  /// <summary>The rarely used options and their runtime state, allocated on the first write.</summary>
+  private Options? _options;
+
+  /// <summary>The options, created on first use; reads go through <see cref="_options"/> so an untouched list allocates nothing.</summary>
+  private Options Opt => _options ??= new();
+
+  /// <summary>
+  /// What a list view needs only once an app asks for it: the WinForms-shaped options (grid lines, header
+  /// style, column reordering, owner draw, hover behaviour, …), their event slots and the gesture state
+  /// behind them. One reference on the list until then, so the common list pays for none of it.
+  /// </summary>
+  private sealed class Options {
+    public bool GridLines;
+    public bool AllowColumnReorder;
+    public ColumnHeaderStyle HeaderStyle = ColumnHeaderStyle.Clickable;
+
+    public EventHandler<ColumnReorderedEventArgs>? ColumnReordered;
+    public EventHandler<ColumnWidthChangingEventArgs>? ColumnWidthChanging;
+    public EventHandler<ColumnWidthChangedEventArgs>? ColumnWidthChanged;
+
+    /// <summary>The model column index at each display position, or <see langword="null"/> while the display order is the model order.</summary>
+    public int[]? ColumnOrder;
+
+    /// <summary>The column whose trailing divider is being dragged, or -1.</summary>
+    public int ResizeColumn = -1;
+    public int ResizeStartX;
+    public int ResizeStartWidth;
+
+    /// <summary>The column whose header is pressed (a click or a reorder drag in waiting), or -1.</summary>
+    public int PressedColumn = -1;
+    public int PressX;
+
+    /// <summary>Whether the pressed header travelled far enough to be a reorder drag.</summary>
+    public bool Reordering;
+
+    /// <summary>The display position a reorder drag would drop the column at.</summary>
+    public int DropDisplayIndex = -1;
+
+    /// <summary>Whether the resize cursor is up because the pointer is over a header divider.</summary>
+    public bool DividerCursor;
+  }
+}

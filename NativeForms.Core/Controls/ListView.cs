@@ -246,18 +246,6 @@ public partial class ListView : OwnerDrawnControl {
     }
   } = ListViewView.Details;
 
-  /// <summary>Whether the column header row is shown (Details view only). Defaults to <see langword="true"/>.</summary>
-  public bool ShowColumnHeaders {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.Invalidate();
-    }
-  } = true;
-
   /// <summary>Whether items render under their group's header section (in every view except
   /// <see cref="ListViewView.List"/>, like the classic control). Defaults to
   /// <see langword="true"/>; without any <see cref="Groups"/> it has no effect.</summary>
@@ -928,7 +916,10 @@ public partial class ListView : OwnerDrawnControl {
       this.OnSelectedIndexChanged(EventArgs.Empty);
   }
 
-  private void OnColumnsChanged(object? sender, ListChangedEventArgs e) => this.Invalidate();
+  private void OnColumnsChanged(object? sender, ListChangedEventArgs e) {
+    this.RebuildColumnOrder();
+    this.Invalidate();
+  }
 
   private void OnGroupsChanged(object? sender, ListChangedEventArgs e) {
     _flatDirty = true;
@@ -1122,22 +1113,11 @@ public partial class ListView : OwnerDrawnControl {
   private static string GetColumnText(ListViewItem item, int column)
       => column <= 0 ? item.Text : column - 1 < item.SubItems.Count ? item.SubItems[column - 1] : string.Empty;
 
-  /// <summary>Handles a click in the Details header band: <see cref="ColumnClick"/>, then the
-  /// automatic sort when one is active (repeat clicks on the sorted column flip the direction).</summary>
-  private void HandleHeaderClick(int x) {
-    var columnIndex = -1;
-    var left = 0;
-    for (var c = 0; c < this.Columns.Count; ++c) {
-      var width = this.Columns[c].Width;
-      if (x >= left && x < left + width) {
-        columnIndex = c;
-        break;
-      }
-
-      left += width;
-    }
-
-    if (columnIndex < 0)
+  /// <summary>Handles a click on a Details header: <see cref="ColumnClick"/>, then the automatic sort
+  /// when one is active (repeat clicks on the sorted column flip the direction). A
+  /// <see cref="ColumnHeaderStyle.Nonclickable"/> header ignores clicks.</summary>
+  private void HandleHeaderClick(int columnIndex) {
+    if (this.HeaderStyle != ColumnHeaderStyle.Clickable || columnIndex < 0 || columnIndex >= this.Columns.Count)
       return;
 
     this.OnColumnClick(new(columnIndex));
@@ -1243,7 +1223,13 @@ public partial class ListView : OwnerDrawnControl {
           if (this.GetIcon(item) is not null)
             left += (this.View == ListViewView.SmallIcon ? this.SmallIconSize.Width : cell.Height - 4) + _IconGap;
 
-          var right = this.View == ListViewView.Details && this.Columns.Count > 0 ? cell.X + this.Columns[0].Width : cell.Right;
+          var right = cell.Right;
+          if (this.View == ListViewView.Details && this.Columns.Count > 0) {
+            var columnLeft = this.ColumnLeft(0);
+            left += columnLeft;
+            right = cell.X + columnLeft + this.Columns[0].Width;
+          }
+
           return new(left, cell.Y, Math.Max(0, right - left - _CellPad), cell.Height);
         }
     }
@@ -1354,7 +1340,8 @@ public partial class ListView : OwnerDrawnControl {
       return x >= cellBounds.X + _CellPad && x < cellBounds.X + _CellPad + this.Theme.CheckBoxSize
           && y >= cellBounds.Y + _CellPad && y < cellBounds.Y + _CellPad + this.Theme.CheckBoxSize;
 
-    return x >= cellBounds.X + _CellPad && x < cellBounds.X + _CellPad + this.Theme.CheckBoxSize;
+    var left = cellBounds.X + _CellPad + (this.View == ListViewView.Details && this.Columns.Count > 0 ? this.ColumnLeft(0) : 0);
+    return x >= left && x < left + this.Theme.CheckBoxSize;
   }
 
   /// <inheritdoc/>
@@ -1373,7 +1360,7 @@ public partial class ListView : OwnerDrawnControl {
     }
 
     if (this.View == ListViewView.Details && this.ShowColumnHeaders && e.Y < this.HeaderHeight) {
-      this.HandleHeaderClick(e.X);
+      this.HeaderMouseDown(e);
       return;
     }
 
@@ -1464,6 +1451,9 @@ public partial class ListView : OwnerDrawnControl {
       return;
     }
 
+    if (this.HeaderMouseMove(e))
+      return;
+
     // The press flag, not the move's button field, is the "button is down" signal — platform
     // motion events don't reliably carry it, so tracking it from the down/up pair is portable.
     if (_pressIndex >= 0) {
@@ -1477,6 +1467,9 @@ public partial class ListView : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
     _draggingScroll = false;
+    if (this.HeaderMouseUp())
+      return;
+
     var index = _pressIndex;
     var deferred = _deferredClick;
     this.DisarmItemDrag();
@@ -1720,10 +1713,8 @@ public partial class ListView : OwnerDrawnControl {
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, width, height));
 
     var headerHeight = this.HeaderHeight;
-    if (headerHeight > 0) {
-      HeaderRowPainter.Draw(g, theme, this.Columns, width, headerHeight);
-      this.PaintSortArrow(g, theme, headerHeight);
-    }
+    if (headerHeight > 0)
+      this.PaintHeader(g, theme, width, headerHeight);
 
     var rowCount = this.FlatRowCount;
     var cell = this.CellSize;
@@ -1738,6 +1729,7 @@ public partial class ListView : OwnerDrawnControl {
     // Only what the invalidated region touches is drawn. A cell is a picture and a measured, laid-out
     // name; when one thumbnail arrives in a list of a hundred cells on screen, drawing all hundred
     // for the sake of one is most of the frame, and the backend would clip ninety-nine of them away.
+    var gridLines = this.GridLines && this.View == ListViewView.Details;
     var clip = e.ClipRectangle;
     var clipped = clip.Width > 0 && clip.Height > 0 && (clip.Left > 0 || clip.Top > 0 || clip.Right < width || clip.Bottom < height);
     for (var r = _topIndex; r < rowCount && y < height; ++r) {
@@ -1753,7 +1745,7 @@ public partial class ListView : OwnerDrawnControl {
 
       if (row.Count < 0)
         this.PaintGroupHeader(g, theme, row.GroupIndex, y, rowHeight);
-      else
+      else {
         for (var k = 0; k < row.Count; ++k) {
           var cellX = k * cell.Width;
           if (clipped && this.IsGridView && (cellX >= clip.Right || cellX + cell.Width <= clip.Left))
@@ -1762,8 +1754,15 @@ public partial class ListView : OwnerDrawnControl {
           this.PaintItem(g, theme, this.DisplayItem(row.Start + k), cellX, y, cell.Width, rowHeight);
         }
 
+        if (gridLines)
+          g.DrawLine(theme.GridLine, 0, y + rowHeight - 1, width, y + rowHeight - 1);
+      }
+
       y += rowHeight;
     }
+
+    if (gridLines)
+      this.PaintGridLines(g, theme, headerHeight, y, width, height);
 
     if (_marquee is { Active: true } marquee)
       GlyphRenderer.DrawSelectionBand(g, theme, marquee.Band, theme.FieldBackground);
@@ -1796,10 +1795,7 @@ public partial class ListView : OwnerDrawnControl {
     if (this.ItemSorter is null && this.Sorting == SortOrder.None)
       return;
 
-    var left = 0;
-    for (var c = 0; c < _sortColumn; ++c)
-      left += this.Columns[c].Width;
-
+    var left = this.ColumnLeft(_sortColumn);
     var ascending = this.ItemSorter is not null || this.Sorting == SortOrder.Ascending;
     GlyphRenderer.DrawSortArrow(g, theme.HeaderText, new Rectangle(left + this.Columns[_sortColumn].Width - 14, 0, _SortArrowWidth, headerHeight), ascending);
   }
@@ -1838,8 +1834,10 @@ public partial class ListView : OwnerDrawnControl {
 
   private void PaintDetailsRow(IGraphics g, ITheme theme, ListViewItem item, bool selected, int y, int rowHeight) {
     if (selected) {
-      var selWidth = this.FullRowSelect || this.Columns.Count == 0 ? this.Width : this.Columns[0].Width;
-      GlyphRenderer.FillSelection(g, theme, new Rectangle(0, y, selWidth, rowHeight));
+      var band = this.FullRowSelect || this.Columns.Count == 0
+          ? new Rectangle(0, y, this.Width, rowHeight)
+          : new Rectangle(this.ColumnLeft(0), y, this.Columns[0].Width, rowHeight);
+      GlyphRenderer.FillSelection(g, theme, band);
     }
 
     var textColor = selected ? theme.SelectionText : this.ForeColor;
@@ -1849,7 +1847,8 @@ public partial class ListView : OwnerDrawnControl {
     }
 
     var x = 0;
-    for (var c = 0; c < this.Columns.Count; ++c) {
+    for (var d = 0; d < this.Columns.Count; ++d) {
+      var c = this.ColumnAtDisplay(d);
       var col = this.Columns[c];
       g.PushClip(new Rectangle(x, y, col.Width, rowHeight));
       if (c == 0)
