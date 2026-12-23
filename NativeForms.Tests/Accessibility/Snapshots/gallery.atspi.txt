@@ -12,6 +12,9 @@ page tab "Basics"
   label "Button: FlatStyle (painted)"
   button "Flat" [focusable]
   button "Popup" [focusable]
+  label "CheckBox: Appearance = Button (painted)"
+  check box "Toggle" [checked, focusable]
+  check box "Flat toggle" [focusable]
   label "Label"
   label "AutoSize measures this label."
   label "TextAlign = MiddleCenter"

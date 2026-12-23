@@ -10,21 +10,7 @@ namespace Hawkynt.NativeForms;
 /// Toggles on click or Space and raises <see cref="CheckedChanged"/>.
 /// </summary>
 [DesignerCategory("Common controls")]
-public class CheckBox : OwnerDrawnControl {
-  /// <summary>Interpret a single ampersand as an Alt access key and two as one literal ampersand.</summary>
-  public bool UseMnemonic {
-    get => field;
-    set {
-      if (field == value)
-        return;
-      field = value;
-      this.Peer?.SetText(this.PeerCaption);
-      this.Invalidate();
-    }
-  } = true;
-
-  private protected override string PeerCaption => this.UseMnemonic ? this.Text : this.Text.Replace("&", "&&", StringComparison.Ordinal);
-
+public class CheckBox : ButtonBase {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.CheckButton;
 
@@ -34,8 +20,6 @@ public class CheckBox : OwnerDrawnControl {
         CheckState.Indeterminate => AccessibleStates.Mixed,
         _ => AccessibleStates.None,
       };
-
-  private const int _TextGap = 6;
 
   private ICheckBoxPeer? _native;
 
@@ -49,17 +33,68 @@ public class CheckBox : OwnerDrawnControl {
   public override bool IsNativeWidget => _native is not null;
 
   /// <summary>
-  /// Whether the configured properties stay inside what a platform check box can express. An
-  /// <see cref="Image"/> is the one thing neither Win32's <c>BS_AUTOCHECKBOX</c> nor
-  /// <c>GtkCheckButton</c> renders beside the caption the way this control does, so a box with one
-  /// stays owner-drawn.
+  /// Whether the configured properties stay inside what a platform check box can express. An image is
+  /// not: neither Win32's <c>BS_AUTOCHECKBOX</c> nor <c>GtkCheckButton</c> renders one beside the caption
+  /// the way this control does. Nor is a toggle-button <see cref="Appearance"/>, a glyph anywhere but
+  /// left of the caption, a flat face or a caption placed by <see cref="ButtonBase.TextAlign"/>, and the
+  /// widgets check themselves on a click, which <see cref="AutoCheck"/> turned off forbids.
   /// </summary>
-  private bool IsNativeEligible => this.Image is null;
+  private bool IsNativeEligible
+      => !this.HasImage && !this.HasPaintedFace && this.Appearance == Appearance.Normal
+      && this.CheckAlign == ContentAlignment.MiddleLeft && this.AutoCheck;
 
   /// <summary>Which path this control would take if it were realized right now — the gate, the
   /// preference, and whether the backend has ever offered us a widget (optimistic until it is asked).</summary>
-  private bool WouldBeNative
+  private protected override bool WouldBeNative(IPlatformBackend? backend)
       => (this.UseNativeWidget ?? Application.PreferNativeWidgets) && this.IsNativeEligible && (_nativeOffered ?? true);
+
+  /// <inheritdoc/>
+  private protected override ContentAlignment DefaultTextAlign => ContentAlignment.MiddleLeft;
+
+  /// <summary>
+  /// Whether the box shows as a check glyph beside the caption (<see cref="Appearance.Normal"/>) or as a
+  /// toggle button in the platform's button style, pressed while checked (<see cref="Appearance.Button"/>).
+  /// The toggle look is painted (PRD §12).
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not an <see cref="NativeForms.Appearance"/>.</exception>
+  public Appearance Appearance {
+    get => this.CheckAppearance;
+    set => this.CheckAppearance = value;
+  }
+
+  /// <summary>Raised when <see cref="Appearance"/> changes.</summary>
+  public event EventHandler? AppearanceChanged {
+    add => this.AddAppearanceChanged(value);
+    remove => this.RemoveAppearanceChanged(value);
+  }
+
+  /// <summary>Raises <see cref="AppearanceChanged"/>.</summary>
+  protected virtual void OnAppearanceChanged(EventArgs e) => base.OnCheckAppearanceChanged(e);
+
+  private protected sealed override void OnCheckAppearanceChanged(EventArgs e) => this.OnAppearanceChanged(e);
+
+  /// <summary>
+  /// Whether a click advances <see cref="CheckState"/>. Off, a click only raises
+  /// <see cref="Control.Click"/> and runs <see cref="ButtonBase.Command"/>, and the application decides.
+  /// Defaults to <see langword="true"/>.
+  /// </summary>
+  public bool AutoCheck {
+    get => this.CheckAutomatically;
+    set => this.CheckAutomatically = value;
+  }
+
+  /// <summary>Where the check glyph sits; the caption takes the rest of the face. Defaults to
+  /// <see cref="ContentAlignment.MiddleLeft"/>, the platform's place for it.</summary>
+  public ContentAlignment CheckAlign {
+    get => this.CheckGlyphAlign;
+    set => this.CheckGlyphAlign = value;
+  }
+
+  /// <inheritdoc/>
+  private protected override bool FaceTracksPointer => this.Appearance == Appearance.Button || this.FlatStyle is FlatStyle.Flat or FlatStyle.Popup;
+
+  /// <inheritdoc/>
+  private protected override bool ClickNeedsPress => false;
 
   /// <summary>
   /// Whether the box is checked. <see cref="CheckState.Indeterminate"/> reads as
@@ -108,31 +143,6 @@ public class CheckBox : OwnerDrawnControl {
       _native?.SetThreeState(value);
     }
   }
-
-  /// <summary>
-  /// An optional icon rendered between the check square and the caption through the shared content
-  /// layout; the text shifts right to make room.
-  /// </summary>
-  public IImage? Image {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.UpdateImageAnimation();
-
-      // An image is outside what a platform check box can draw, so gaining or losing one moves the
-      // control between the native widget and the canvas rather than silently dropping the image.
-      if (this.IsNativeWidget != this.WouldBeNative)
-        this.RerealizePeer();
-
-      this.Invalidate();
-    }
-  }
-
-  /// <inheritdoc/>
-  private protected override IImage? AnimatedImageSlot => this.Image;
 
   /// <inheritdoc/>
   /// <remarks>
@@ -206,19 +216,14 @@ public class CheckBox : OwnerDrawnControl {
   /// leaves the user.
   /// </remarks>
   protected override void OnClick(EventArgs e) {
-    this.CheckState = this.CheckState switch {
-      CheckState.Unchecked => CheckState.Checked,
-      CheckState.Checked when this.ThreeState => CheckState.Indeterminate,
-      _ => CheckState.Unchecked,
-    };
+    if (this.AutoCheck)
+      this.CheckState = this.CheckState switch {
+        CheckState.Unchecked => CheckState.Checked,
+        CheckState.Checked when this.ThreeState => CheckState.Indeterminate,
+        _ => CheckState.Unchecked,
+      };
 
     base.OnClick(e);
-  }
-
-  /// <inheritdoc/>
-  protected override void OnMouseUp(MouseEventArgs e) {
-    if (e.Button == MouseButtons.Left && HitTest.ClientContains(this, e.Location))
-      this.OnClick(EventArgs.Empty);
   }
 
   /// <summary>Space toggles on the key <em>release</em>, like the Windows Forms button base — a
@@ -235,41 +240,20 @@ public class CheckBox : OwnerDrawnControl {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
-    var font = this.Font;
-    g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
-
-    // Right-to-left mirrors the whole face: check square at the right edge, content anchored
-    // toward it, image on the text's trailing (right) side.
-    var rtl = this.IsRightToLeft;
-    var client = this.DisplayRectangle;
-    var boxTop = client.Y + Math.Max(0, (client.Height - this.Theme.CheckBoxSize) / 2);
-    var box = new Rectangle(client.X, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize);
-    var content = new Rectangle(box.Right + _TextGap, client.Y, client.Right - box.Right - _TextGap, client.Height);
-    var alignment = ContentAlignment.MiddleLeft;
-    if (rtl) {
-      box = RtlLayout.Mirror(box, this.Width);
-      content = RtlLayout.Mirror(content, this.Width);
-      alignment = RtlLayout.Mirror(alignment);
+    if (this.Appearance == Appearance.Button) {
+      this.PaintContent(g, this.DisplayRectangle, this.PaintButtonFace(g, this.Checked));
+      return;
     }
-
-    GlyphRenderer.DrawCheckBox(g, theme, box, this.CheckState, this.Enabled);
 
     var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
-    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
-    if (this.Image is { } image) {
-      ContentLayout.Arrange(
-          content,
-          new Size(image.Width, image.Height),
-          g.MeasureText(caption, font),
-          rtl ? TextImageRelation.TextBeforeImage : TextImageRelation.ImageBeforeText,
-          alignment,
-          out var imageRect,
-          out var textRect);
-      IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
-      content = textRect;
-    }
-    g.DrawText(caption, font, textColor, content, alignment);
-    if (this.UseMnemonic)
-      Mnemonics.Underline(g, this.Text, caption, font, textColor, content, alignment);
+
+    g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
+    var content = this.LayOutGlyph(this.DisplayRectangle, theme.CheckBoxSize, out var box);
+    if (this.FlatStyle == FlatStyle.Flat || (this.FlatStyle == FlatStyle.Popup && !this.IsHovered && !this.IsPressed))
+      GlyphRenderer.DrawFlatCheckBox(g, theme, box, this.CheckState, this.Enabled, this.FlatGlyphFill, this.FlatGlyphBorder, this.FlatBorderSize);
+    else
+      GlyphRenderer.DrawCheckBox(g, theme, box, this.CheckState, this.Enabled);
+
+    this.PaintContent(g, content, textColor);
   }
 }

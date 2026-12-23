@@ -56,4 +56,25 @@ internal sealed class WinFormsCompatTests {
 
     Assert.That(button.Cursor, Is.SameAs(Cursors.Hand));
   }
+
+  [Test]
+  public void Given_FlatAppearance_When_ItsMembersAreSet_Then_TheButtonsFlatColorsFollow() {
+    var check = new CheckBox();
+
+    check.FlatAppearance.BorderColor = System.Drawing.Color.Red;
+    check.FlatAppearance.BorderSize = 0;
+    check.FlatAppearance.CheckedBackColor = System.Drawing.Color.Orange;
+    check.FlatAppearance.MouseDownBackColor = System.Drawing.Color.Blue;
+    check.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Lime;
+
+    Assert.Multiple(() => {
+      Assert.That(check.FlatBorderColor, Is.EqualTo(System.Drawing.Color.Red));
+      Assert.That(check.FlatBorderSize, Is.Zero);
+      Assert.That(check.FlatCheckedBackColor, Is.EqualTo(System.Drawing.Color.Orange));
+      Assert.That(check.FlatMouseDownBackColor, Is.EqualTo(System.Drawing.Color.Blue));
+      Assert.That(check.FlatMouseOverBackColor, Is.EqualTo(System.Drawing.Color.Lime));
+      Assert.That(check.FlatAppearance.MouseOverBackColor, Is.EqualTo(System.Drawing.Color.Lime), "a fresh view reads the same");
+      Assert.That(() => check.FlatAppearance.BorderSize = -1, Throws.TypeOf<ArgumentOutOfRangeException>(), "as in WinForms");
+    });
+  }
 }

@@ -61,6 +61,47 @@ internal static class GlyphRenderer {
   }
 
   /// <summary>
+  /// Draws a flat check box: the theme's field, frame and mark without the platform's own glyph, which is
+  /// what a <see cref="FlatStyle.Flat"/> or <see cref="FlatStyle.Popup"/> box shows. A
+  /// <paramref name="fill"/> or <paramref name="border"/> replaces the theme's; a
+  /// <paramref name="borderSize"/> of 0 draws no frame.
+  /// </summary>
+  public static void DrawFlatCheckBox(IGraphics g, ITheme theme, Rectangle box, CheckState state, bool enabled, Color? fill, Color? border, int borderSize) {
+    var mark = enabled ? theme.Accent : theme.DisabledText;
+    g.FillRectangle(fill ?? theme.FieldBackground, box);
+    if (borderSize > 0)
+      g.DrawRectangle(border ?? (state is CheckState.Unchecked ? theme.Border : mark), box, borderSize);
+
+    var w = box.Width;
+    var h = box.Height;
+    switch (state) {
+      case CheckState.Checked:
+        var thickness = Math.Max(1, w / 7);
+        g.DrawLine(mark, box.X + (3 * w / 14), box.Y + (7 * h / 14), box.X + (6 * w / 14), box.Y + (10 * h / 14), thickness);
+        g.DrawLine(mark, box.X + (6 * w / 14), box.Y + (10 * h / 14), box.X + (11 * w / 14), box.Y + (3 * h / 14), thickness);
+        break;
+
+      case CheckState.Indeterminate:
+        g.FillRectangle(mark, new(box.X + (4 * w / 14), box.Y + (4 * h / 14), Math.Max(1, 6 * w / 14), Math.Max(1, 6 * h / 14)));
+        break;
+    }
+  }
+
+  /// <summary>A flat radio ring: the counterpart of <see cref="DrawFlatCheckBox"/>.</summary>
+  public static void DrawFlatRadioButton(IGraphics g, ITheme theme, Rectangle circle, bool isChecked, bool enabled, Color? fill, Color? border, int borderSize) {
+    var mark = enabled ? theme.Accent : theme.DisabledText;
+    g.FillEllipse(fill ?? theme.FieldBackground, circle);
+    if (borderSize > 0)
+      g.DrawEllipse(border ?? (isChecked ? mark : theme.Border), circle, borderSize);
+    if (!isChecked)
+      return;
+
+    var insetX = circle.Width / 4;
+    var insetY = circle.Height / 4;
+    g.FillEllipse(mark, new Rectangle(circle.X + insetX, circle.Y + insetY, circle.Width - (2 * insetX), circle.Height - (2 * insetY)));
+  }
+
+  /// <summary>
   /// Draws a radio-button circle — the platform's own when the surface offers it, else a field-colored
   /// ring with an accent dot when checked — scaled into <paramref name="circle"/>.
   /// </summary>

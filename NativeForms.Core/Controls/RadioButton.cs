@@ -11,27 +11,11 @@ namespace Hawkynt.NativeForms;
 /// and raises <see cref="Control.Click"/>. Clearing <see cref="Checked"/> directly is permitted.
 /// </summary>
 [DesignerCategory("Common controls")]
-public class RadioButton : OwnerDrawnControl {
-  /// <summary>Interpret a single ampersand as an Alt access key and two as one literal ampersand.</summary>
-  public bool UseMnemonic {
-    get => field;
-    set {
-      if (field == value)
-        return;
-      field = value;
-      this.Peer?.SetText(this.PeerCaption);
-      this.Invalidate();
-    }
-  } = true;
-
-  private protected override string PeerCaption => this.UseMnemonic ? this.Text : this.Text.Replace("&", "&&", StringComparison.Ordinal);
-
+public class RadioButton : ButtonBase {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.RadioButton;
 
   internal override AccessibleStates AccessibleStateFlags => this.Checked ? AccessibleStates.Checked : AccessibleStates.None;
-
-  private const int _TextGap = 6;
 
   /// <summary>Whether this button is the selected one in its group.</summary>
   public bool Checked {
@@ -42,35 +26,13 @@ public class RadioButton : OwnerDrawnControl {
 
       field = value;
       _native?.SetChecked(value);
-      if (value)
+      if (value && this.AutoCheck)
         this.UncheckSiblings();
 
       this.Invalidate();
       this.OnCheckedChanged(EventArgs.Empty);
     }
   }
-
-  /// <summary>
-  /// An optional icon rendered between the ring and the caption through the shared content layout;
-  /// the text shifts right to make room.
-  /// </summary>
-  public IImage? Image {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.UpdateImageAnimation();
-      if (this.IsNativeWidget != this.WouldBeNative)
-        this.RerealizePeer();
-
-      this.Invalidate();
-    }
-  }
-
-  /// <inheritdoc/>
-  private protected override IImage? AnimatedImageSlot => this.Image;
 
   /// <summary>Raised when <see cref="Checked"/> changes.</summary>
   public event EventHandler? CheckedChanged;
@@ -86,14 +48,67 @@ public class RadioButton : OwnerDrawnControl {
   public override bool IsNativeWidget => _native is not null;
 
   /// <summary>
-  /// Whether the current property values are all expressible by a platform radio button. An
-  /// <see cref="Image"/> is not: neither platform's radio draws one beside the caption.
+  /// Whether the current property values are all expressible by a platform radio button. An image is
+  /// not: neither platform's radio draws one beside the caption. Nor is a toggle-button
+  /// <see cref="Appearance"/>, a ring anywhere but left of the caption, a flat face or a caption placed by
+  /// <see cref="ButtonBase.TextAlign"/>. <see cref="AutoCheck"/> needs no gate: the widgets do not check
+  /// themselves, the click comes back through <see cref="OnClick"/>.
   /// </summary>
-  private bool IsNativeEligible => this.Image is null;
+  private bool IsNativeEligible
+      => !this.HasImage && !this.HasPaintedFace && this.Appearance == Appearance.Normal && this.CheckAlign == ContentAlignment.MiddleLeft;
 
-  /// <summary>What <see cref="IsNativeWidget"/> would be if the peer were built right now.</summary>
-  private bool WouldBeNative
+  /// <inheritdoc/>
+  private protected override bool WouldBeNative(IPlatformBackend? backend)
       => (this.UseNativeWidget ?? Application.PreferNativeWidgets) && this.IsNativeEligible && (_nativeOffered ?? true);
+
+  /// <inheritdoc/>
+  private protected override ContentAlignment DefaultTextAlign => ContentAlignment.MiddleLeft;
+
+  /// <summary>
+  /// Whether the button shows as a ring beside the caption (<see cref="Appearance.Normal"/>) or as a
+  /// toggle button in the platform's button style, pressed while checked (<see cref="Appearance.Button"/>).
+  /// The toggle look is painted (PRD §12).
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not an <see cref="NativeForms.Appearance"/>.</exception>
+  public Appearance Appearance {
+    get => this.CheckAppearance;
+    set => this.CheckAppearance = value;
+  }
+
+  /// <summary>Raised when <see cref="Appearance"/> changes.</summary>
+  public event EventHandler? AppearanceChanged {
+    add => this.AddAppearanceChanged(value);
+    remove => this.RemoveAppearanceChanged(value);
+  }
+
+  /// <summary>Raises <see cref="AppearanceChanged"/>.</summary>
+  protected virtual void OnAppearanceChanged(EventArgs e) => base.OnCheckAppearanceChanged(e);
+
+  private protected sealed override void OnCheckAppearanceChanged(EventArgs e) => this.OnAppearanceChanged(e);
+
+  /// <summary>
+  /// Whether a click, or arriving by keyboard focus, checks the button and unchecks its automatic
+  /// siblings. Off, a click only raises <see cref="Control.Click"/> and runs
+  /// <see cref="ButtonBase.Command"/>, and the button is left out of the group's automatic unchecking.
+  /// Defaults to <see langword="true"/>.
+  /// </summary>
+  public bool AutoCheck {
+    get => this.CheckAutomatically;
+    set => this.CheckAutomatically = value;
+  }
+
+  /// <summary>Where the ring sits; the caption takes the rest of the face. Defaults to
+  /// <see cref="ContentAlignment.MiddleLeft"/>, the platform's place for it.</summary>
+  public ContentAlignment CheckAlign {
+    get => this.CheckGlyphAlign;
+    set => this.CheckGlyphAlign = value;
+  }
+
+  /// <inheritdoc/>
+  private protected override bool FaceTracksPointer => this.Appearance == Appearance.Button || this.FlatStyle is FlatStyle.Flat or FlatStyle.Popup;
+
+  /// <inheritdoc/>
+  private protected override bool ClickNeedsPress => false;
 
   /// <inheritdoc/>
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) {
@@ -141,7 +156,8 @@ public class RadioButton : OwnerDrawnControl {
   /// order (<see cref="CheckedChanged"/> first), shared by mouse, Space and
   /// <see cref="Control.PerformClick"/>.</summary>
   protected override void OnClick(EventArgs e) {
-    this.Checked = true;
+    if (this.AutoCheck)
+      this.Checked = true;
     base.OnClick(e);
   }
 
@@ -153,7 +169,7 @@ public class RadioButton : OwnerDrawnControl {
 
     var siblings = parent.Controls;
     for (var i = 0; i < siblings.Count; ++i)
-      if (siblings[i] is RadioButton sibling && !ReferenceEquals(sibling, this))
+      if (siblings[i] is RadioButton { AutoCheck: true } sibling && !ReferenceEquals(sibling, this))
         sibling.Checked = false;
   }
 
@@ -170,14 +186,8 @@ public class RadioButton : OwnerDrawnControl {
   /// </remarks>
   protected override void OnGotFocus(EventArgs e) {
     base.OnGotFocus(e);
-    if (!IsRestoringFocus && !this.IsMousePressInFlight && !this.Checked)
+    if (!IsRestoringFocus && !this.IsMousePressInFlight && !this.Checked && this.AutoCheck)
       this.Checked = true;
-  }
-
-  /// <inheritdoc/>
-  protected override void OnMouseUp(MouseEventArgs e) {
-    if (e.Button == MouseButtons.Left && HitTest.ClientContains(this, e.Location))
-      this.OnClick(EventArgs.Empty);
   }
 
   /// <summary>Space selects on the key <em>release</em>, like the Windows Forms button base — a
@@ -194,40 +204,20 @@ public class RadioButton : OwnerDrawnControl {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
-    var font = this.Font;
-    g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
-
-    // Right-to-left mirrors the whole face: ring at the right edge, content anchored toward it,
-    // image on the text's trailing (right) side.
-    var rtl = this.IsRightToLeft;
-    var client = this.DisplayRectangle;
-    var circleTop = client.Y + Math.Max(0, (client.Height - this.Theme.CheckBoxSize) / 2);
-    var circle = new Rectangle(client.X, circleTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize);
-    var content = new Rectangle(circle.Right + _TextGap, client.Y, client.Right - circle.Right - _TextGap, client.Height);
-    var alignment = ContentAlignment.MiddleLeft;
-    if (rtl) {
-      circle = RtlLayout.Mirror(circle, this.Width);
-      content = RtlLayout.Mirror(content, this.Width);
-      alignment = RtlLayout.Mirror(alignment);
+    if (this.Appearance == Appearance.Button) {
+      this.PaintContent(g, this.DisplayRectangle, this.PaintButtonFace(g, this.Checked));
+      return;
     }
-    GlyphRenderer.DrawRadioButton(g, theme, circle, this.Checked, this.Enabled);
 
     var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
-    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
-    if (this.Image is { } image) {
-      ContentLayout.Arrange(
-          content,
-          new Size(image.Width, image.Height),
-          g.MeasureText(caption, font),
-          rtl ? TextImageRelation.TextBeforeImage : TextImageRelation.ImageBeforeText,
-          alignment,
-          out var imageRect,
-          out var textRect);
-      IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
-      content = textRect;
-    }
-    g.DrawText(caption, font, textColor, content, alignment);
-    if (this.UseMnemonic)
-      Mnemonics.Underline(g, this.Text, caption, font, textColor, content, alignment);
+
+    g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
+    var content = this.LayOutGlyph(this.DisplayRectangle, theme.CheckBoxSize, out var circle);
+    if (this.FlatStyle == FlatStyle.Flat || (this.FlatStyle == FlatStyle.Popup && !this.IsHovered && !this.IsPressed))
+      GlyphRenderer.DrawFlatRadioButton(g, theme, circle, this.Checked, this.Enabled, this.FlatGlyphFill, this.FlatGlyphBorder, this.FlatBorderSize);
+    else
+      GlyphRenderer.DrawRadioButton(g, theme, circle, this.Checked, this.Enabled);
+
+    this.PaintContent(g, content, textColor);
   }
 }

@@ -298,6 +298,96 @@ internal sealed class WinFormsTierTests : ImportFixture {
     Assert.That(calendar.BoldedDates.Length + calendar.AnnuallyBoldedDates.Length + calendar.MonthlyBoldedDates.Length, Is.Zero);
   }
 
+  private const string ButtonsDesigner = """
+    namespace Store;
+    partial class Shop {
+      private void InitializeComponent() {
+        this.go = new System.Windows.Forms.Button();
+        this.bold = new System.Windows.Forms.CheckBox();
+        this.left = new System.Windows.Forms.RadioButton();
+        this.SuspendLayout();
+        this.go.AutoEllipsis = true;
+        this.go.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        this.go.FlatAppearance.BorderColor = System.Drawing.Color.Red;
+        this.go.FlatAppearance.BorderSize = 2;
+        this.go.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Lime;
+        this.go.ImageIndex = 1;
+        this.go.TextAlign = System.Drawing.ContentAlignment.BottomRight;
+        this.go.UseMnemonic = false;
+        this.go.Text = "Go";
+        this.bold.Appearance = System.Windows.Forms.Appearance.Button;
+        this.bold.AutoCheck = false;
+        this.bold.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+        this.bold.FlatAppearance.CheckedBackColor = System.Drawing.Color.Orange;
+        this.bold.ImageAlign = System.Drawing.ContentAlignment.TopLeft;
+        this.bold.TextImageRelation = System.Windows.Forms.TextImageRelation.Overlay;
+        this.bold.AppearanceChanged += new System.EventHandler(this.Changed);
+        this.left.Appearance = System.Windows.Forms.Appearance.Button;
+        this.left.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+        this.left.ImageKey = "home";
+        this.left.CommandChanged += new System.EventHandler(this.Changed);
+        this.Controls.Add(this.go);
+        this.Controls.Add(this.bold);
+        this.Controls.Add(this.left);
+        this.ResumeLayout(false);
+      }
+      private System.Windows.Forms.Button go;
+      private System.Windows.Forms.CheckBox bold;
+      private System.Windows.Forms.RadioButton left;
+    }
+    """;
+
+  private const string ButtonsCode = """
+    using System;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Shop : Form {
+      public Shop() { InitializeComponent(); }
+      private void Changed(object sender, EventArgs e) {}
+      public int BorderOf(Button button) => button.FlatAppearance.BorderSize;
+    }
+    """;
+
+  [Test]
+  public void Given_ButtonBaseCheckBoxAndRadioButtonMembers_Then_TheyConvertAndKeepTheirValues() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> { ["Shop.Designer.cs"] = ButtonsDesigner, ["Shop.cs"] = ButtonsCode },
+      referenceDirectory: WinFormsReference.Instance.Folder);
+    var designer = result.Files["Shop.Designer.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(designer, Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(result.UsesCompat, Is.True, "FlatAppearance comes from the compatibility package");
+      Assert.That(designer, Does.Contain("using Hawkynt.NativeForms.WinForms;"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback), Is.Empty, result.Report.ToMarkdown());
+    });
+
+    var shop = Run(result.Files);
+    var go = Field<Button>(shop, "go");
+    var bold = Field<CheckBox>(shop, "bold");
+    var left = Field<RadioButton>(shop, "left");
+
+    Assert.Multiple(() => {
+      Assert.That(go.AutoEllipsis, Is.True);
+      Assert.That(go.FlatStyle, Is.EqualTo(FlatStyle.Flat));
+      Assert.That(go.FlatBorderColor, Is.EqualTo(System.Drawing.Color.Red));
+      Assert.That(go.FlatBorderSize, Is.EqualTo(2));
+      Assert.That(go.FlatMouseOverBackColor, Is.EqualTo(System.Drawing.Color.Lime));
+      Assert.That(go.ImageIndex, Is.EqualTo(1));
+      Assert.That(go.TextAlign, Is.EqualTo(Drawing.ContentAlignment.BottomRight));
+      Assert.That(go.UseMnemonic, Is.False);
+      Assert.That(bold.Appearance, Is.EqualTo(Appearance.Button));
+      Assert.That(bold.AutoCheck, Is.False);
+      Assert.That(bold.CheckAlign, Is.EqualTo(Drawing.ContentAlignment.MiddleRight));
+      Assert.That(bold.FlatCheckedBackColor, Is.EqualTo(System.Drawing.Color.Orange));
+      Assert.That(bold.ImageAlign, Is.EqualTo(Drawing.ContentAlignment.TopLeft));
+      Assert.That(bold.TextImageRelation, Is.EqualTo(Drawing.TextImageRelation.Overlay));
+      Assert.That(left.Appearance, Is.EqualTo(Appearance.Button));
+      Assert.That(left.FlatStyle, Is.EqualTo(FlatStyle.Popup));
+      Assert.That(left.ImageKey, Is.EqualTo("home"));
+      Assert.That(shop.GetType().GetMethod("BorderOf")!.Invoke(shop, [go]), Is.EqualTo(2), "code-behind reads it through the package too");
+    });
+  }
+
   /// <summary>Compiles the converted files against the toolkit and the compatibility package, and creates the form.</summary>
   private static Form Run(IReadOnlyDictionary<string, string> files) {
     WinFormsConversionTests.Compile(files);

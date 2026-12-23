@@ -58,15 +58,21 @@ public sealed partial class WinFormsMapping {
         Drop("AutoScaleMode", AutoScaleOnForms),
       ],
     },
-    Map("ButtonBase", "Control", null) with {
+    Map("ButtonBase", "Control", "ButtonBase") with {
       IsBase = true,
       Properties = [
+        ..Same("AutoEllipsis", "Command", "CommandParameter", "ImageIndex", "ImageKey", "ImageList", "UseMnemonic"),
         Enum("FlatStyle"),
         Convert("Image", WinFormsConversion.Image),
         Enum("ImageAlign"),
+        Enum("TextAlign"),
         Enum("TextImageRelation"),
+        Compat("FlatAppearance", "The toolkit keeps the colours as FlatBorderColor, FlatBorderSize, FlatMouseDownBackColor, FlatMouseOverBackColor and FlatCheckedBackColor; the package's FlatAppearance writes through to them."),
         Drop("UseVisualStyleBackColor", VisualStyles),
         Drop("UseCompatibleTextRendering", TextRendering),
+      ],
+      Events = [
+        ..Same("CommandCanExecuteChanged", "CommandChanged", "CommandParameterChanged"),
       ],
     },
     Map("TextBoxBase", "Control", null) with {
@@ -268,21 +274,23 @@ public sealed partial class WinFormsMapping {
     },
     Map("CheckBox", "ButtonBase", "CheckBox") with {
       Properties = [
-        ..Same("Checked", "ThreeState"),
+        ..Same("AutoCheck", "Checked", "ThreeState"),
         Enum("CheckState"),
-        ..NoButtonLook("CheckBox"),
+        Enum("Appearance"),
+        Enum("CheckAlign"),
       ],
       Events = [
-        ..Same("CheckedChanged", "CheckStateChanged"),
+        ..Same("AppearanceChanged", "CheckedChanged", "CheckStateChanged"),
       ],
     },
     Map("RadioButton", "ButtonBase", "RadioButton") with {
       Properties = [
-        ..Same("Checked"),
-        ..NoButtonLook("RadioButton"),
+        ..Same("AutoCheck", "Checked"),
+        Enum("Appearance"),
+        Enum("CheckAlign"),
       ],
       Events = [
-        ..Same("CheckedChanged"),
+        ..Same("AppearanceChanged", "CheckedChanged"),
       ],
     },
     Map("Label", "Control", "Label") with {
@@ -784,6 +792,7 @@ public sealed partial class WinFormsMapping {
   private static IEnumerable<WinFormsEnumMap> CreateEnums() => [
     EnumMap("AccessibleRole", "AccessibleRole", "Default", "None=", "TitleBar=", "MenuBar", "ScrollBar", "Grip=", "Sound=", "Cursor=", "Caret=", "Alert=", "Window", "Client=", "MenuPopup=", "MenuItem", "ToolTip=", "Application=", "Document=", "Pane", "Chart=", "Dialog=", "Border=", "Grouping", "Separator=", "ToolBar", "StatusBar=", "Table", "ColumnHeader=", "RowHeader=", "Column=", "Row=", "Cell=", "Link", "HelpBalloon=", "Character=", "List", "ListItem", "Outline=Tree", "OutlineItem=", "PageTab", "PropertyPage=", "Indicator=", "Graphic", "StaticText", "Text", "PushButton", "CheckButton", "RadioButton", "ComboBox", "DropList=ComboBox", "ProgressBar", "Dial=", "HotkeyField=", "Slider", "SpinButton=", "Diagram=", "Animation=", "Equation=", "ButtonDropDown=PushButton", "ButtonMenu=PushButton", "ButtonDropDownGrid=PushButton", "WhiteSpace=", "PageTabList", "Clock=", "SplitButton=PushButton", "IpAddress=", "OutlineButton="),
     EnumMap("AnchorStyles", "AnchorStyles", "None", "Top", "Bottom", "Left", "Right"),
+    EnumMap("Appearance", "Appearance", "Normal", "Button"),
     EnumMap("AutoCompleteMode", "AutoCompleteMode", "None", "Suggest", "Append", "SuggestAppend"),
     // Browser history, the shell's recently-used list and URLs are Windows shell sources with no
     // cross-platform counterpart; all system sources keep their file-system part.
@@ -843,13 +852,6 @@ public sealed partial class WinFormsMapping {
     EnumMap("ToolTipIcon", "ToolTipIcon", "None", "Info", "Warning", "Error"),
     EnumMap("TreeViewDrawMode", "TreeViewDrawMode", "Normal", "OwnerDrawText", "OwnerDrawAll"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
-  ];
-
-  /// <summary>What a check box or radio button does not take over from WinForms' ButtonBase.</summary>
-  private static IEnumerable<WinFormsMemberMap> NoButtonLook(string control) => [
-    Unsupported("FlatStyle", WinFormsFallback.ConditionalCode, $"A NativeForms {control} has no FlatStyle; it is drawn in the theme's style."),
-    Unsupported("ImageAlign", WinFormsFallback.ConditionalCode, $"A NativeForms {control} has no ImageAlign."),
-    Unsupported("TextImageRelation", WinFormsFallback.ConditionalCode, $"A NativeForms {control} has no TextImageRelation."),
   ];
 
   /// <summary>The mouse arguments WinForms passes a tray icon's handlers: the button and clicks, at 0, 0.</summary>

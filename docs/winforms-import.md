@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 30 |
-| partial | 31 |
+| mapped | 32 |
+| partial | 29 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 652 |
+| native | 671 |
 | translate | 4 |
-| compat | 1 |
+| compat | 2 |
 | drop | 22 |
-| unsupported | 18 |
-| not mapped yet | 695 |
+| unsupported | 12 |
+| not mapped yet | 676 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -56,7 +56,7 @@ only where its behaviour is clear.
 | `BindingSource` | – | unsupported | 0/5 | 0/9 |
 | `Button` | `Button` | partial | 1/2 | – |
 | `Chart` | – | unsupported | – | – |
-| `CheckBox` | `CheckBox` | partial | 3/9 | 2/3 |
+| `CheckBox` | `CheckBox` | mapped | 6/6 | 3/3 |
 | `CheckedListBox` | `CheckedListBox` | mapped | 3/3 | 1/1 |
 | `ColorDialog` | `ColorDialog` | mapped | 6/6 | – |
 | `ColumnHeader` | `ColumnHeader` | mapped | 7/7 | – |
@@ -104,7 +104,7 @@ only where its behaviour is clear.
 | `PrintPreviewDialog` | – | unsupported | 0/2 | – |
 | `ProgressBar` | `ProgressBar` | partial | 6/7 | 0/1 |
 | `PropertyGrid` | `PropertyGrid` | partial | 0/26 | 1/5 |
-| `RadioButton` | `RadioButton` | partial | 1/7 | 1/2 |
+| `RadioButton` | `RadioButton` | mapped | 4/4 | 2/2 |
 | `RichTextBox` | `RichTextBox` | mapped | 8/8 | 7/7 |
 | `SaveFileDialog` | `SaveFileDialog` | mapped | 4/4 | – |
 | `SplitContainer` | `SplitContainer` | partial | 10/13 | 1/2 |
@@ -191,21 +191,15 @@ Derives from `ButtonBase`.
   - mapped: `DialogResult` (enum)
   - not mapped yet: `AutoSizeMode`
 
-### `CheckBox` → `CheckBox` (partial)
+### `CheckBox` → `CheckBox` (mapped)
 
 Derives from `ButtonBase`.
 
 - Properties:
-  - mapped: `CheckState` (enum), `Checked`, `ThreeState`
-  - unsupported:
-    - `FlatStyle` (`#if WINFORMS_ORIGINAL`): A NativeForms CheckBox has no FlatStyle; it is drawn in the theme's style.
-    - `ImageAlign` (`#if WINFORMS_ORIGINAL`): A NativeForms CheckBox has no ImageAlign.
-    - `TextImageRelation` (`#if WINFORMS_ORIGINAL`): A NativeForms CheckBox has no TextImageRelation.
-  - not mapped yet: `Appearance`, `AutoCheck`, `CheckAlign`
+  - mapped: `Appearance` (enum), `AutoCheck`, `CheckAlign` (enum), `CheckState` (enum), `Checked`, `ThreeState`
 
 - Events:
-  - mapped: `CheckStateChanged`, `CheckedChanged`
-  - not mapped yet: `AppearanceChanged`
+  - mapped: `AppearanceChanged`, `CheckStateChanged`, `CheckedChanged`
 
 ### `CheckedListBox` → `CheckedListBox` (mapped)
 
@@ -582,21 +576,15 @@ Derives from `ContainerControl`.
   - mapped: `PropertyValueChanged`
   - not mapped yet: `PropertySortChanged`, `PropertyTabChanged`, `SelectedGridItemChanged`, `SelectedObjectsChanged`
 
-### `RadioButton` → `RadioButton` (partial)
+### `RadioButton` → `RadioButton` (mapped)
 
 Derives from `ButtonBase`.
 
 - Properties:
-  - mapped: `Checked`
-  - unsupported:
-    - `FlatStyle` (`#if WINFORMS_ORIGINAL`): A NativeForms RadioButton has no FlatStyle; it is drawn in the theme's style.
-    - `ImageAlign` (`#if WINFORMS_ORIGINAL`): A NativeForms RadioButton has no ImageAlign.
-    - `TextImageRelation` (`#if WINFORMS_ORIGINAL`): A NativeForms RadioButton has no TextImageRelation.
-  - not mapped yet: `Appearance`, `AutoCheck`, `CheckAlign`
+  - mapped: `Appearance` (enum), `AutoCheck`, `CheckAlign` (enum), `Checked`
 
 - Events:
-  - mapped: `CheckedChanged`
-  - not mapped yet: `AppearanceChanged`
+  - mapped: `AppearanceChanged`, `CheckedChanged`
 
 ### `RichTextBox` → `RichTextBox` (mapped)
 
@@ -958,19 +946,22 @@ Derives from `ScrollableControl`.
     - `AutoScaleDimensions`: NativeForms scales at the form: only Form has AutoScaleMode and AutoScaleDimensions.
     - `AutoScaleMode`: NativeForms scales at the form: only Form has AutoScaleMode and AutoScaleDimensions.
 
-### `ButtonBase`
+### `ButtonBase` → `ButtonBase`
 
 Derives from `Control`.
 
 - Properties:
-  - mapped: `FlatStyle` (enum), `Image` (image), `ImageAlign` (enum), `TextImageRelation` (enum)
+  - mapped: `AutoEllipsis`, `Command`, `CommandParameter`, `FlatStyle` (enum), `Image` (image), `ImageAlign` (enum), `ImageIndex`, `ImageKey`, `ImageList`, `TextAlign` (enum), `TextImageRelation` (enum), `UseMnemonic`
+  - compat:
+    - `FlatAppearance` (from `Hawkynt.NativeForms.WinForms`): The toolkit keeps the colours as FlatBorderColor, FlatBorderSize, FlatMouseDownBackColor, FlatMouseOverBackColor and FlatCheckedBackColor; the package's FlatAppearance writes through to them.
   - dropped:
     - `UseCompatibleTextRendering`: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
     - `UseVisualStyleBackColor`: NativeForms always draws in the current theme; there is no classic look to opt out of.
-  - not mapped yet: `AutoEllipsis`, `AutoSize`, `CommandParameter`, `FlatAppearance`, `ImageIndex`, `ImageKey`, `ImageList`, `TextAlign`, `UseMnemonic`
+  - not mapped yet: `AutoSize`
 
 - Events:
-  - not mapped yet: `AutoSizeChanged`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameterChanged`
+  - mapped: `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameterChanged`
+  - not mapped yet: `AutoSizeChanged`
 
 ### `TextBoxBase`
 
@@ -1116,6 +1107,7 @@ Derives from `ToolStripDropDown`.
 | `System.Drawing.ContentAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | – | – |
 | `System.Windows.Forms.AccessibleRole` | `Hawkynt.NativeForms.AccessibleRole` | `Outline` → `Tree`, `DropList` → `ComboBox`, `ButtonDropDown` → `PushButton`, `ButtonMenu` → `PushButton`, `ButtonDropDownGrid` → `PushButton`, `SplitButton` → `PushButton` | `None`, `TitleBar`, `Grip`, `Sound`, `Cursor`, `Caret`, `Alert`, `Client`, `MenuPopup`, `ToolTip`, `Application`, `Document`, `Chart`, `Dialog`, `Border`, `Separator`, `StatusBar`, `ColumnHeader`, `RowHeader`, `Column`, `Row`, `Cell`, `HelpBalloon`, `Character`, `OutlineItem`, `PropertyPage`, `Indicator`, `Dial`, `HotkeyField`, `SpinButton`, `Diagram`, `Animation`, `Equation`, `WhiteSpace`, `Clock`, `IpAddress`, `OutlineButton` |
 | `System.Windows.Forms.AnchorStyles` | `Hawkynt.NativeForms.AnchorStyles` | – | – |
+| `System.Windows.Forms.Appearance` | `Hawkynt.NativeForms.Appearance` | – | – |
 | `System.Windows.Forms.AutoCompleteMode` | `Hawkynt.NativeForms.AutoCompleteMode` | – | – |
 | `System.Windows.Forms.AutoCompleteSource` | `Hawkynt.NativeForms.AutoCompleteSource` | `HistoryList` → `None`, `RecentlyUsedList` → `None`, `AllUrl` → `None`, `AllSystemSources` → `FileSystem` | – |
 | `System.Windows.Forms.AutoScaleMode` | `Hawkynt.NativeForms.AutoScaleMode` | – | – |

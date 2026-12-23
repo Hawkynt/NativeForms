@@ -3,7 +3,7 @@ using Hawkynt.NativeForms.ComponentModel;
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
-/// <see cref="Button.Command"/>/<see cref="Button.CommandParameter"/>: the MVVM wiring a bound
+/// <see cref="ButtonBase.Command"/>/<see cref="ButtonBase.CommandParameter"/>: the MVVM wiring a bound
 /// button gets — <see cref="Control.Enabled"/> follows the command's guard, a click executes it,
 /// and detaching or replacing the command drops the guard subscription.
 /// </summary>

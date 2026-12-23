@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// <summary>
 /// PRD §12: a radio group whose members do not all take the same rendering path.
 ///
-/// The gate is per control, so one button carrying an <see cref="RadioButton.Image"/> stays owner-drawn
+/// The gate is per control, so one button carrying an <see cref="ButtonBase.Image"/> stays owner-drawn
 /// while its siblings realize onto real widgets — and that mixture is the case most likely to break,
 /// because each half reports a click through a different pipeline. Grouping is deliberately kept in the
 /// core for exactly this reason (the peers are non-automatic), and these tests are what pin it: whichever
