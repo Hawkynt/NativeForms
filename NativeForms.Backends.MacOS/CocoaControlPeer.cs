@@ -1355,6 +1355,17 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
     return (Math.Max(0, start), (int)range.Length);
   }
 
+  /// <inheritdoc/>
+  /// <remarks><c>scrollRangeToVisible:</c> with the selected range, on the box's own text view or the field editor
+  /// lent to it.</remarks>
+  public void ScrollToCaret() {
+    if (Editor() is not { } editor)
+      return;
+
+    var range = CocoaRuntime.SendRange(editor, CocoaRuntime.sel_registerName("selectedRange"));
+    CocoaRuntime.SendRangeVoid(editor, CocoaRuntime.sel_registerName("scrollRangeToVisible:"), range);
+  }
+
   /// <summary>The view the selection lives in: this box's own, or the field editor lent to it.</summary>
   private protected nint? Editor() {
     if (_textView != 0)
