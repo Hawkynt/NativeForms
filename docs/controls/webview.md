@@ -23,6 +23,16 @@ view.NavigateToString("<h1>Generated</h1>");
 var json = await view.ExecuteScriptAsync("document.querySelectorAll('a').length"); // "12"
 view.ZoomFactor = 1.25;
 view.Print();
+
+// A kiosk page: no navigating away, no context menu, no browser shortcuts, no popups.
+var kiosk = new WebView {
+  AllowNavigation = false, ContextMenuEnabled = false, ShortcutsEnabled = false, AllowExternalDrop = false,
+  Url = "https://example.org/kiosk",
+};
+kiosk.NewWindow += (_, e) => e.Cancel = true;
+kiosk.DocumentCompleted += (_, e) => statusLabel.Text = "Loaded " + e.Url;
+kiosk.ProgressChanged += (_, e) => progressBar.Value = (int)e.CurrentProgress;
+kiosk.DownloadStarting += (_, e) => e.Cancel = !e.SuggestedFileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
 ```
 
 On Windows the UI thread must be a single-threaded apartment: put `[STAThread]` on `Main` (Windows Forms
@@ -40,6 +50,12 @@ reporting `EngineUnavailable` with `NativeStatus` `0x80010106` (`RPC_E_CHANGED_M
 | `DocumentTitle` | `string` | `""` | The loaded document's title. |
 | `CanGoBack` / `CanGoForward` | `bool` | `false` | Whether the engine's history has an entry behind / ahead. Always `false` without an engine. |
 | `ZoomFactor` | `double` | `1.0` | How much larger than the engine's own size the content is drawn. 1 already follows the display's DPI (every engine does that by itself). Positive and finite, or `ArgumentOutOfRangeException`; engines clamp to their own range (WebView2: 0.25–5). Applied when the engine attaches. |
+| `AllowNavigation` | `bool` | `true` | Whether the page may navigate on its own (links, forms, scripts, later redirects) and ask for new windows. When `false` only the control's own navigations (`Navigate`, `NavigateToString`, the history, `Reload`) go ahead; the page's are cancelled without raising `Navigating`, and `NewWindow` is not raised. |
+| `AllowExternalDrop` | `bool` | `true` | Whether a file dragged in from outside may be dropped. When `false` a dropped file neither opens nor reaches the page; drags inside the page still work. |
+| `ContextMenuEnabled` | `bool` | `true` | Whether right-click opens the engine's context menu. |
+| `ScriptDialogsEnabled` | `bool` | `true` | Whether `alert`, `confirm` and `prompt` show dialogs. When `false` they return at once (`confirm` → `false`, `prompt` → `null`). |
+| `ScrollBarsEnabled` | `bool` | `true` | Whether the page shows scroll bars and scrolls. |
+| `ShortcutsEnabled` | `bool` | `true` | Whether the browser shortcuts work: reload (F5, Ctrl+R), print (Ctrl+P), find (Ctrl+F, F3), zoom (Ctrl+plus/minus/0), history (Alt+Left/Right), developer tools. Editing keys always work, and the page still receives every key. |
 | `IsNativeWidget` | `bool` | — | `true` only while a real engine is attached; `false` on the placeholder. |
 | `IsDisposed` | `bool` | `false` | Whether `Dispose` was called. |
 
@@ -51,6 +67,7 @@ reporting `EngineUnavailable` with `NativeStatus` `0x80010106` (`RPC_E_CHANGED_M
 | `NavigateToString(string html)` | Shows a document built from `html`. |
 | `GoBack()` / `GoForward()` | Moves through the history; a no-op when `CanGoBack` / `CanGoForward` is `false`. |
 | `Reload()` | Reloads the current document; a no-op without an engine. |
+| `Stop()` | Stops the load in progress; a no-op without an engine. |
 | `Print()` | Opens the engine's own print UI for the current document. Before a document has loaded (or before realization) it waits and opens once the next document has loaded. A no-op on the placeholder. |
 | `ExecuteScriptAsync(string script, CancellationToken token = default)` | Runs `script` in the current document. The `Task<string>` carries the completion value as JSON (`"null"` for `undefined` and for values JSON cannot express) and completes on the UI thread. It faults with `WebViewScriptException` (`Message`, `NativeStatus`) when the script throws or the engine refuses it. On the placeholder it faults with `InvalidOperationException`. It is cancelled by the token, and by `Dispose` or a lost engine before the answer arrives. A script requested before realization runs once the engine is attached, after the buffered navigation. |
 | `Dispose()` | Tears the engine down and removes the view from its parent. Later commands throw `ObjectDisposedException`; a second `Dispose` does nothing. |
@@ -63,6 +80,17 @@ reporting `EngineUnavailable` with `NativeStatus` `0x80010106` (`RPC_E_CHANGED_M
 | `Navigated` | A navigation finished loading; `Url` already holds its address. |
 | `NavigationFailed` | A navigation failed: `Url`, `Error` (`WebViewError`) and the engine's `NativeStatus`. Also raised with `EngineUnavailable` once when the placeholder is realized, and for every later navigation request on it. |
 | `DocumentTitleChanged` | `DocumentTitle` changed. |
+| `DocumentCompleted` | Once per top-level document that finished loading, right after `Navigated`, with its `Url`. Not raised for a failed or cancelled navigation. |
+| `NewWindow` | The page asks for a new window (`target="_blank"`, `window.open`): `Url` and `Cancel`. No window ever opens; unless cancelled, an `http`, `https` or `file` address loads in this view. |
+| `ProgressChanged` | A top-level load's progress: `CurrentProgress` out of `MaximumProgress` (100), 0 as it starts and 100 as it ends. |
+| `DownloadStarting` | The engine is about to download a response it cannot show: `Url`, `SuggestedFileName` and `Cancel`. |
+
+`Navigating` also carries `TargetFrameName`: empty for the main frame, the only one WebView2 and WKWebView report.
+
+The page options other than `AllowNavigation` are one small script the engine runs at the start of every
+document (and once in the current document when an option changes): it listens for `contextmenu`, file
+`dragover`/`drop` and the shortcut keys, replaces `alert`/`confirm`/`prompt`, and adds a style that hides the
+scroll bars. A page with none of these options turned off gets no script at all.
 
 `Scale` (and so the form's `AutoScaleMode` scaling) multiplies `ZoomFactor` by the vertical factor, so the page
 grows with the layout around it. `AutoScaleMode.Dpi` is the exception: the engine already draws at the display's
@@ -85,15 +113,25 @@ Inherits the common members of [`Control`](control.md).
   The engine starts asynchronously; a navigation, a script or a zoom requested before it is ready is buffered.
   Scripts use `ExecuteScriptWithResult` where the runtime has it, which reports a thrown exception; an older
   runtime falls back to `ExecuteScript`, where an exception reads as `"null"`. `Print` opens the runtime's print
-  preview (`ShowPrintUI`), or calls `window.print()` on a runtime without it.
+  preview (`ShowPrintUI`), or calls `window.print()` on a runtime without it. The document script is
+  `AddScriptToExecuteOnDocumentCreated`; a new-window request is marked handled, so WebView2's own popup never
+  opens; downloads come from `ICoreWebView2_4::DownloadStarting`. WebView2 has no load progress, so
+  `ProgressChanged` reports only 0 and 100.
 - **GTK — WebKitGTK.** `libwebkit2gtk-4.1`, falling back to `libwebkit2gtk-4.0`, loaded on first use; a
   desktop without it runs every other control and gets the placeholder here. WebKit asks about sub-frame
   navigations too, so `Navigating` is also raised for an `<iframe>` load on GTK. `Print` runs GTK's print dialog
   (`webkit_print_operation_run_dialog`), the zoom is `webkit_web_view_set_zoom_level`, and scripts go through
   `webkit_web_view_evaluate_javascript` (WebKitGTK 2.40), else `webkit_web_view_run_javascript`, serialized by
-  `jsc_value_to_json`.
+  `jsc_value_to_json`. The document script is a top-frame user script at document start; `create` answers
+  `NewWindow` with no view; progress is `estimated-load-progress`; a response decision for a type WebKit cannot
+  show raises `DownloadStarting` (cancelled through `webkit_policy_decision_ignore`). `TargetFrameName` is the
+  decision's frame name where WebKit knows it.
 - **macOS — WKWebView.** WebKit.framework, loaded on first use. A run-time delegate class reports navigations
   (`Navigating` for main-frame navigations only), and key-value observing on `title` reports the title.
   `file:` addresses are loaded with read access to the file's folder. `Print` is `printOperationWithPrintInfo:`
   (macOS 11) shown as a sheet, the zoom is `pageZoom` (macOS 11, else `magnification`), and a script's result
-  object is serialized with `NSJSONSerialization`.
+  object is serialized with `NSJSONSerialization`. The document script is a main-frame `WKUserScript` at
+  document start; the delegate is also the UI delegate, answering `NewWindow` with no view; progress is
+  `estimatedProgress` by key-value observing; a main-frame response the view cannot show raises
+  `DownloadStarting`, and a refused one is cancelled. Without a download delegate WKWebView does not save the file
+  either way.

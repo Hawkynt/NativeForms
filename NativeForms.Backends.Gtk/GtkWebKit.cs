@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// once are as trim- and AOT-safe as the generated stubs.
 /// </para>
 /// <para>
-/// The entry points behind printing, zooming and scripts are optional: a WebKitGTK without one still hosts pages,
+/// The entry points behind printing, zooming, scripts, document scripts, progress, downloads and stopping are optional: a WebKitGTK without one still hosts pages,
 /// and the member it serves does nothing (or, for a script, reports that it cannot run). Scripts prefer
 /// <c>webkit_web_view_evaluate_javascript</c> (WebKitGTK 2.40) and fall back to the older
 /// <c>webkit_web_view_run_javascript</c>; both hand back a <c>JSCValue</c> that <c>jsc_value_to_json</c> serializes.
@@ -26,6 +26,15 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 internal static unsafe class GtkWebKit {
   /// <summary><c>WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION</c>.</summary>
   internal const int PolicyNavigationAction = 0;
+
+  /// <summary><c>WEBKIT_POLICY_DECISION_TYPE_RESPONSE</c>.</summary>
+  internal const int PolicyResponse = 2;
+
+  /// <summary><c>WEBKIT_USER_CONTENT_INJECT_TOP_FRAME</c>.</summary>
+  internal const int InjectTopFrame = 1;
+
+  /// <summary><c>WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START</c>.</summary>
+  internal const int InjectAtDocumentStart = 0;
 
   /// <summary><c>WEBKIT_LOAD_STARTED</c>.</summary>
   internal const int LoadStarted = 0;
@@ -68,6 +77,27 @@ internal static unsafe class GtkWebKit {
   internal static delegate* unmanaged[Cdecl]<nint, void> javascript_result_unref;
   internal static delegate* unmanaged[Cdecl]<nint, uint, nint> jsc_value_to_json;
   internal static delegate* unmanaged[Cdecl]<nint, void> g_error_free;
+  internal static delegate* unmanaged[Cdecl]<nint, void> stop_loading;
+  internal static delegate* unmanaged[Cdecl]<nint, double> get_estimated_load_progress;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> navigation_policy_decision_get_frame_name;
+  internal static delegate* unmanaged[Cdecl]<nint, int> response_policy_decision_is_mime_type_supported;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> response_policy_decision_get_request;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> response_policy_decision_get_response;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> uri_response_get_suggested_filename;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> get_user_content_manager;
+  internal static delegate* unmanaged[Cdecl]<nint, void> user_content_manager_remove_all_scripts;
+  internal static delegate* unmanaged[Cdecl]<nint, nint, void> user_content_manager_add_script;
+  internal static delegate* unmanaged[Cdecl]<byte*, int, int, nint, nint, nint> user_script_new;
+  internal static delegate* unmanaged[Cdecl]<nint, void> user_script_unref;
+
+  /// <summary>Whether document scripts can be installed: the user content manager and user scripts.</summary>
+  internal static bool CanSetDocumentScripts
+      => get_user_content_manager != null && user_content_manager_remove_all_scripts != null
+      && user_content_manager_add_script != null && user_script_new != null && user_script_unref != null;
+
+  /// <summary>Whether downloads can be told from responses: the response decision's MIME test and request.</summary>
+  internal static bool CanSeeDownloads
+      => response_policy_decision_is_mime_type_supported != null && response_policy_decision_get_request != null;
 
   /// <summary>Whether scripts can run: one of the two script entry points, its result reader and the serializer.</summary>
   internal static bool CanRunScripts
@@ -136,6 +166,18 @@ internal static unsafe class GtkWebKit {
     javascript_result_get_js_value = (delegate* unmanaged[Cdecl]<nint, nint>)Export("webkit_javascript_result_get_js_value");
     javascript_result_unref = (delegate* unmanaged[Cdecl]<nint, void>)Export("webkit_javascript_result_unref");
     g_error_free = (delegate* unmanaged[Cdecl]<nint, void>)Export("g_error_free");
+    stop_loading = (delegate* unmanaged[Cdecl]<nint, void>)Export("webkit_web_view_stop_loading");
+    get_estimated_load_progress = (delegate* unmanaged[Cdecl]<nint, double>)Export("webkit_web_view_get_estimated_load_progress");
+    navigation_policy_decision_get_frame_name = (delegate* unmanaged[Cdecl]<nint, nint>)Export("webkit_navigation_policy_decision_get_frame_name");
+    response_policy_decision_is_mime_type_supported = (delegate* unmanaged[Cdecl]<nint, int>)Export("webkit_response_policy_decision_is_mime_type_supported");
+    response_policy_decision_get_request = (delegate* unmanaged[Cdecl]<nint, nint>)Export("webkit_response_policy_decision_get_request");
+    response_policy_decision_get_response = (delegate* unmanaged[Cdecl]<nint, nint>)Export("webkit_response_policy_decision_get_response");
+    uri_response_get_suggested_filename = (delegate* unmanaged[Cdecl]<nint, nint>)Export("webkit_uri_response_get_suggested_filename");
+    get_user_content_manager = (delegate* unmanaged[Cdecl]<nint, nint>)Export("webkit_web_view_get_user_content_manager");
+    user_content_manager_remove_all_scripts = (delegate* unmanaged[Cdecl]<nint, void>)Export("webkit_user_content_manager_remove_all_scripts");
+    user_content_manager_add_script = (delegate* unmanaged[Cdecl]<nint, nint, void>)Export("webkit_user_content_manager_add_script");
+    user_script_new = (delegate* unmanaged[Cdecl]<byte*, int, int, nint, nint, nint>)Export("webkit_user_script_new");
+    user_script_unref = (delegate* unmanaged[Cdecl]<nint, void>)Export("webkit_user_script_unref");
 
     // JavaScriptCore is the engine's own dependency; dlsym on WebKit's handle searches it too, but ask it by
     // name when that does not answer.

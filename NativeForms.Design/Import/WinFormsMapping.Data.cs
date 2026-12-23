@@ -545,11 +545,27 @@ public sealed partial class WinFormsMapping {
     Map("WebBrowser", "WebBrowserBase", "WebView") with {
       Note = "WebView hosts the platform's browser engine instead of Internet Explorer.",
       Properties = [
+        ..Same("AllowNavigation", "ScrollBarsEnabled"),
+        Rename("AllowWebBrowserDrop", "AllowExternalDrop"),
+        Translate("DocumentText", new() { Set = "{target}.NavigateToString({value});" },
+          "Setting it shows the HTML; the engines hand a document's text out only asynchronously (ExecuteScriptAsync)."),
+        Rename("IsWebBrowserContextMenuEnabled", "ContextMenuEnabled"),
+        Translate("ScriptErrorsSuppressed", new() { Set = "{target}.ScriptDialogsEnabled = !{value};", Get = "!{target}.ScriptDialogsEnabled" },
+          "As in Windows Forms it silences every dialog the page opens (alert, confirm, prompt); script errors themselves never show a dialog in these engines."),
         Convert("Url", WinFormsConversion.Uri),
+        Rename("WebBrowserShortcutsEnabled", "ShortcutsEnabled"),
       ],
       Events = [
+        Handler("DocumentCompleted", "WebViewNavigatedEventArgs", "The address is a string; raised for the top-level document only, not for each frame."),
+        new("FileDownload", WinFormsMemberKind.Rename, "DownloadStarting", WinFormsConversion.EventArgs,
+          "The arguments carry the address and file name, and Cancel refuses the download.", Args: "WebViewDownloadStartingEventArgs"),
         Handler("Navigated", "WebViewNavigatedEventArgs", "The address is a string."),
-        Handler("Navigating", "WebViewNavigatingEventArgs", "The address is a string; the target frame is not passed."),
+        Handler("Navigating", "WebViewNavigatingEventArgs", "The address is a string."),
+        Handler("NewWindow", "WebViewNewWindowEventArgs", "The arguments also carry the address; a request nobody cancels loads in the same view instead of a new window."),
+        Handler("ProgressChanged", "WebViewProgressChangedEventArgs", "Out of 100; WebView2 reports only the start and the end of a load."),
+      ],
+      Methods = [
+        Translate("Refresh", new() { Call = "{target}.Reload();" }, "Reloads the page; the refresh options are not passed."),
       ],
     },
 

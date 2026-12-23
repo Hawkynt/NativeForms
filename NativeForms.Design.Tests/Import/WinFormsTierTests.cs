@@ -388,6 +388,70 @@ internal sealed class WinFormsTierTests : ImportFixture {
     });
   }
 
+  [Test]
+  public void Given_a_WebBrowser_with_its_Windows_Forms_members_Then_every_member_converts_and_runs() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Shop.Designer.cs"] = """
+        namespace Store;
+        partial class Shop {
+          private void InitializeComponent() {
+            this.web = new System.Windows.Forms.WebBrowser();
+            this.SuspendLayout();
+            this.web.AllowNavigation = false;
+            this.web.AllowWebBrowserDrop = false;
+            this.web.IsWebBrowserContextMenuEnabled = false;
+            this.web.Name = "web";
+            this.web.ScriptErrorsSuppressed = true;
+            this.web.ScrollBarsEnabled = false;
+            this.web.Url = new System.Uri("https://example.org/", System.UriKind.Absolute);
+            this.web.WebBrowserShortcutsEnabled = false;
+            this.web.DocumentCompleted += new System.Windows.Forms.WebBrowserDocumentCompletedEventHandler(this.Completed);
+            this.web.FileDownload += new System.EventHandler(this.Downloading);
+            this.web.NewWindow += new System.ComponentModel.CancelEventHandler(this.Opening);
+            this.web.ProgressChanged += new System.Windows.Forms.WebBrowserProgressChangedEventHandler(this.Progress);
+            this.Controls.Add(this.web);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.WebBrowser web;
+        }
+        """,
+      ["Shop.cs"] = """
+        using System;
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Shop : Form {
+          public int Events;
+          public Shop() { InitializeComponent(); }
+          private void Completed(object sender, WebBrowserDocumentCompletedEventArgs e) => ++Events;
+          private void Downloading(object sender, EventArgs e) => ++Events;
+          private void Opening(object sender, CancelEventArgs e) => e.Cancel = true;
+          private void Progress(object sender, WebBrowserProgressChangedEventArgs e) => Events += (int)e.CurrentProgress;
+          public bool Quiet() => web.ScriptErrorsSuppressed;
+          public void Display(string html) { web.DocumentText = html; web.Refresh(); }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var designer = result.Files["Shop.Designer.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(result.Files.Values, Has.None.Contains("WINFORMS_ORIGINAL"), string.Join("\n", result.Files.Values));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty, string.Join("\n", result.Files.Values));
+      Assert.That(designer, Does.Contain("this.web.ScriptDialogsEnabled = !true;"));
+      Assert.That(DesignDocument.Parse(designer).Diagnostics, Is.Empty, designer);
+    });
+
+    var browser = Run(result.Files);
+    var web = Field<WebView>(browser, "web");
+    Assert.Multiple(() => {
+      Assert.That((web.AllowNavigation, web.AllowExternalDrop, web.ContextMenuEnabled, web.ScriptDialogsEnabled, web.ScrollBarsEnabled, web.ShortcutsEnabled),
+        Is.EqualTo((false, false, false, false, false, false)));
+      Assert.That(web.Url, Is.EqualTo("https://example.org/"));
+      Assert.That(browser.GetType().GetMethod("Quiet")!.Invoke(browser, []), Is.True, "ScriptErrorsSuppressed reads back");
+      Assert.DoesNotThrow(() => browser.GetType().GetMethod("Display")!.Invoke(browser, ["<p>x</p>"]));
+    });
+  }
+
   /// <summary>Compiles the converted files against the toolkit and the compatibility package, and creates the form.</summary>
   private static Form Run(IReadOnlyDictionary<string, string> files) {
     WinFormsConversionTests.Compile(files);

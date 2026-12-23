@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 33 |
-| partial | 28 |
+| mapped | 34 |
+| partial | 27 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 678 |
-| translate | 4 |
+| native | 687 |
+| translate | 6 |
 | compat | 2 |
 | drop | 22 |
 | unsupported | 12 |
-| not mapped yet | 669 |
+| not mapped yet | 659 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -143,7 +143,7 @@ only where its behaviour is clear.
 | `TreeView` | `TreeView` | partial | 23/24 | 15/16 |
 | `UserControl` | `Panel` | partial | 1/4 | 0/3 |
 | `VScrollBar` | `VScrollBar` | mapped | – | – |
-| `WebBrowser` | `WebView` | partial | 1/7 | 2/6 |
+| `WebBrowser` | `WebView` | mapped | 8/8 | 6/6 |
 
 ## Missing in NativeForms
 
@@ -876,19 +876,28 @@ Derives from `ContainerControl`. The designer designs a user control's root as U
 
 Derives from `ScrollBar`.
 
-### `WebBrowser` → `WebView` (partial)
+### `WebBrowser` → `WebView` (mapped)
 
 Derives from `WebBrowserBase`. WebView hosts the platform's browser engine instead of Internet Explorer.
 
 - Properties:
-  - mapped: `Url` (uri)
-  - not mapped yet: `AllowNavigation`, `AllowWebBrowserDrop`, `IsWebBrowserContextMenuEnabled`, `ScriptErrorsSuppressed`, `ScrollBarsEnabled`, `WebBrowserShortcutsEnabled`
+  - mapped: `AllowNavigation`, `AllowWebBrowserDrop` (→ `AllowExternalDrop`), `IsWebBrowserContextMenuEnabled` (→ `ContextMenuEnabled`), `ScrollBarsEnabled`, `Url` (uri), `WebBrowserShortcutsEnabled` (→ `ShortcutsEnabled`)
+  - translated:
+    - `DocumentText` (set: `{target}.NavigateToString({value});`): Setting it shows the HTML; the engines hand a document's text out only asynchronously (ExecuteScriptAsync).
+    - `ScriptErrorsSuppressed` (set: `{target}.ScriptDialogsEnabled = !{value};`; read: `!{target}.ScriptDialogsEnabled`): As in Windows Forms it silences every dialog the page opens (alert, confirm, prompt); script errors themselves never show a dialog in these engines.
 
 - Events:
   - mapped with a difference:
+    - `DocumentCompleted` (handler takes `WebViewNavigatedEventArgs`): The address is a string; raised for the top-level document only, not for each frame.
+    - `FileDownload` (→ `DownloadStarting`): The arguments carry the address and file name, and Cancel refuses the download.
     - `Navigated` (handler takes `WebViewNavigatedEventArgs`): The address is a string.
-    - `Navigating` (handler takes `WebViewNavigatingEventArgs`): The address is a string; the target frame is not passed.
-  - not mapped yet: `DocumentCompleted`, `FileDownload`, `NewWindow`, `ProgressChanged`
+    - `Navigating` (handler takes `WebViewNavigatingEventArgs`): The address is a string.
+    - `NewWindow` (handler takes `WebViewNewWindowEventArgs`): The arguments also carry the address; a request nobody cancels loads in the same view instead of a new window.
+    - `ProgressChanged` (handler takes `WebViewProgressChangedEventArgs`): Out of 100; WebView2 reports only the start and the end of a load.
+
+- Methods:
+  - translated:
+    - `Refresh` (call: `{target}.Reload();`): Reloads the page; the refresh options are not passed.
 
 ## Base types
 

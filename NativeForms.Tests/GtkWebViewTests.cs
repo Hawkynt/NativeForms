@@ -79,6 +79,21 @@ public sealed class GtkWebViewTests {
     WebViewEngineScenario.Verify(WebViewEngineScenario.Run(backend));
   }
 
+  [Test]
+  public void Given_the_Windows_Forms_options_then_the_document_script_navigation_control_and_load_events_work_on_the_engine() {
+    if (!OperatingSystem.IsLinux())
+      Assert.Ignore("GTK is only exercised on Linux.");
+
+    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")))
+      Assert.Ignore("No DISPLAY: WebKitGTK needs a real display.");
+
+    var backend = new GtkBackend();
+    if (!backend.IsWebViewAvailable)
+      Assert.Ignore("WebKitGTK (libwebkit2gtk-4.1 or -4.0) is not installed.");
+
+    WebViewOptionsScenario.Verify(WebViewOptionsScenario.Run(backend));
+  }
+
   [TestCase("WebKitNetworkError", 302, WebViewError.Aborted)]
   [TestCase("WebKitNetworkError", 399, WebViewError.Unknown)]
   [TestCase("g-resolver-error-quark", 0, WebViewError.HostNotFound)]

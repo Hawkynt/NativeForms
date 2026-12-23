@@ -865,6 +865,18 @@ public interface IWebViewPeer : IControlPeer {
   /// <summary>Raised when the loaded document's title changed; read it from <see cref="DocumentTitle"/>.</summary>
   event EventHandler? DocumentTitleChanged;
 
+  /// <summary>
+  /// Raised when the page asks for a new window. The peer never opens one itself, whatever the handler sets;
+  /// the core decides what happens to the address.
+  /// </summary>
+  event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
+
+  /// <summary>Raised as a top-level load progresses: 0 as it starts, the maximum as it ends, and in between where the engine says.</summary>
+  event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
+
+  /// <summary>Raised before the engine starts a download; the peer refuses it when the handler sets Cancel.</summary>
+  event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
+
   /// <summary>The current document's title, or an empty string.</summary>
   string DocumentTitle { get; }
 
@@ -888,6 +900,16 @@ public interface IWebViewPeer : IControlPeer {
 
   /// <summary>Reloads the current document.</summary>
   void Reload();
+
+  /// <summary>Stops the load in progress. The default does nothing.</summary>
+  void Stop() { }
+
+  /// <summary>
+  /// Makes <paramref name="script"/> run at the start of every later top-level document, before the page's own
+  /// scripts, replacing the one set before; <see langword="null"/> removes it. The core runs it in the current
+  /// document itself. The default does nothing, for an engine without user scripts.
+  /// </summary>
+  void SetDocumentScript(string? script) { }
 
   /// <summary>
   /// Opens the engine's own print UI for the current document. The default does nothing, for an engine
