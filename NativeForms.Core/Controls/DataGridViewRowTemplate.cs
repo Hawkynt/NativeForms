@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 /// grid's rows are its <see cref="DataGridView.Items"/>, so there is no row object to copy; the template
 /// applies to all of them at once.
 /// </summary>
-public sealed class DataGridViewRowTemplate {
+public sealed class DataGridViewRowTemplate : IEquatable<DataGridViewRowTemplate> {
   private DataGridView? _owner;
   private int _height;
 
@@ -47,4 +47,15 @@ public sealed class DataGridViewRowTemplate {
       _owner?.OnRowTemplateStyleChanged();
     }
   }
+
+  /// <summary>Two templates are equal when they give rows the same height and style, so the designer
+  /// does not write a grid's untouched template.</summary>
+  public bool Equals(DataGridViewRowTemplate? other)
+    => other is not null && this.Height == other.Height && this.DefaultCellStyle == other.DefaultCellStyle;
+
+  /// <inheritdoc/>
+  public override bool Equals(object? obj) => this.Equals(obj as DataGridViewRowTemplate);
+
+  /// <inheritdoc/>
+  public override int GetHashCode() => this.Height;
 }

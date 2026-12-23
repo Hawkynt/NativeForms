@@ -180,6 +180,16 @@ internal sealed class DataGridViewCellStyleTests {
   }
 
   [Test]
+  public void Two_templates_with_the_same_height_and_style_are_equal() {
+    var grid = new DataGridView();
+    Assert.Multiple(() => {
+      Assert.That(grid.RowTemplate, Is.EqualTo(new DataGridView().RowTemplate), "an untouched template is not written by the designer");
+      Assert.That(new DataGridViewRowTemplate { Height = 22 }, Is.EqualTo(grid.RowTemplate));
+      Assert.That(new DataGridViewRowTemplate { Height = 22, DefaultCellStyle = new() { BackColor = _Red } }, Is.Not.EqualTo(grid.RowTemplate));
+    });
+  }
+
+  [Test]
   public void A_style_property_raises_its_changed_event_only_for_a_new_value() {
     var grid = Grid();
     var raised = 0;
