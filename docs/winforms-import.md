@@ -43,12 +43,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 344 |
+| native | 345 |
 | translate | 5 |
 | compat | 1 |
 | drop | 17 |
 | unsupported | 19 |
-| not mapped yet | 1008 |
+| not mapped yet | 1007 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -939,14 +939,14 @@ Members declared here apply to every type that derives from them.
 ### `Control` → `Control`
 
 - Properties:
-  - mapped: `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (enum), `AllowDrop`, `Anchor` (enum), `BackColor`, `ContextMenuStrip`, `Cursor` (cursor), `Dock` (enum), `Enabled`, `Font` (font), `ForeColor`, `Location`, `Margin`, `Name`, `Padding`, `RightToLeft` (enum), `Size`, `TabIndex`, `TabStop`, `Tag`, `Text`, `Visible`
+  - mapped: `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (enum), `AllowDrop`, `Anchor` (enum), `BackColor`, `ContextMenuStrip`, `Cursor` (cursor), `Dock` (enum), `Enabled`, `Font` (font), `ForeColor`, `Location`, `Margin`, `MaximumSize`, `Name`, `Padding`, `RightToLeft` (enum), `Size`, `TabIndex`, `TabStop`, `Tag`, `Text`, `Visible`
   - compat:
     - `UseWaitCursor` (from `Hawkynt.NativeForms.WinForms`)
   - dropped:
     - `ImeMode`: The platform's input method handles text entry; NativeForms has no per-control IME mode.
   - unsupported:
     - `DataBindings` (`#if WINFORMS_ORIGINAL`): WinForms bindings name members by string and convert by reflection; rebind with Bind (docs/designer.md, Data bindings).
-  - not mapped yet: `BackgroundImage`, `BackgroundImageLayout`, `CausesValidation`, `MaximumSize`, `MinimumSize`, `Site`
+  - not mapped yet: `BackgroundImage`, `BackgroundImageLayout`, `CausesValidation`, `MinimumSize`, `Site`
 
 - Events:
   - mapped: `Click`, `DoubleClick`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `Enter`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `LocationChanged`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PreviewKeyDown`, `Resize`, `SizeChanged`, `TextChanged`

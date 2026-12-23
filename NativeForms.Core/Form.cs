@@ -255,20 +255,10 @@ public partial class Form : Control {
     }
   }
 
-  /// <summary>
-  /// The largest size the user can resize the form to; <see cref="Size.Empty"/> (or a zero
-  /// component) leaves that axis unconstrained. Assigning clamps the current size immediately.
-  /// </summary>
-  public Size MaximumSize {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.ApplySizeLimits();
-    }
-  }
+  /// <inheritdoc/>
+  /// <remarks><see cref="Control.MaximumSize"/> is also the largest size the user can resize the
+  /// form to; assigning it clamps the current size immediately.</remarks>
+  private protected override void OnMaximumSizeChanged() => this.ApplySizeLimits();
 
   /// <summary>
   /// The form that owns this one, or <see langword="null"/>. An owned form stays above its owner and is

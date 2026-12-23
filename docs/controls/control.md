@@ -57,11 +57,12 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | `Anchor` | `AnchorStyles` | `Top \| Left` | Container edges the control is bound to: anchored edges keep their distance to the parent's `DisplayRectangle`, opposing anchors stretch, `None` drifts by half the delta. Assigning resets `Dock` to `None` — last one assigned wins, like WinForms |
 | `DisplayRectangle` | `Rectangle` | — | The client rectangle available to content: the client area deflated by `Padding` (containers with chrome, like `GroupBox`, deflate further) |
 | `Dock` | `DockStyle` | `None` | The parent edge the control glues itself to. Assigning resets `Anchor` to its default. Docked siblings claim edges in **reverse `Controls` order** — the last-added child docks first, so designer-style `Add(fill); Add(toolbar); Add(menu)` stacks the menu topmost, and `Fill` takes the remainder. Hiding a docked control releases its space until it is shown again. |
+| `MaximumSize` | `Size` | `Empty` | The largest size the control sizes itself to; a zero component leaves that axis unbounded, a negative one throws `ArgumentOutOfRangeException`. Caps auto-size results — an auto-sized `Label` word-wraps at its width. On a `Form` it is also the user's resize limit. Kept in the lazily allocated appearance slots, so it costs an unset control nothing |
 | `Margin` | `Padding` | all zero | Spacing layout containers (`FlowLayoutPanel`, `TableLayoutPanel`) keep around this control; plain containers position by `Bounds` alone and ignore it |
 | `Padding` | `Padding` | all zero | Interior spacing between the control's edges and its content; honored through `DisplayRectangle`. Not ambient — each control owns its padding |
 | `RightToLeft` | `RightToLeft` | `Inherit` | Text direction, resolved up the parent chain (default `No`). Owner-drawn controls mirror their glyph/text painting; containers do not mirror child layout yet ([../PRD.md](../PRD.md) §8) |
 
-`SuspendLayout()`/`ResumeLayout()`/`ResumeLayout(bool)` coalesce bulk changes into one pass (calls nest); `PerformLayout()` runs the container's layout pass immediately.
+`SuspendLayout()`/`ResumeLayout()`/`ResumeLayout(bool)` coalesce bulk changes into one pass (calls nest); `PerformLayout()` runs the container's layout pass immediately. `GetPreferredSize(Size proposed)` answers the size the control would like at a proposed size (a zero component proposes no limit); the base returns the current `Size`. A control whose height follows its width — an auto-sized, wrapping `Label` — is measured at the width a Top/Bottom dock or a Left+Right anchor gives it within the same layout pass, so the docked siblings below it start under its last line.
 
 ### Focus and keyboard
 

@@ -45,6 +45,10 @@ public class Label : OwnerDrawnControl {
   /// When <see langword="true"/>, the label sizes itself to fit its content in the theme's default
   /// font. The size is computed through the backend's text measurement on realization and again on
   /// every <see cref="Control.Text"/> change; before realization the wish is simply buffered.
+  /// Without a width constraint the caption stays on one line and the width grows with it. Under one —
+  /// docked Top, Bottom or Fill, anchored Left and Right, or a <see cref="Control.MaximumSize"/> width —
+  /// the caption word-wraps at that width the way it is painted, and the height is the wrapped line
+  /// count times the line height; <see cref="Control.MaximumSize"/> caps the result.
   /// Defaults to <see langword="false"/>, matching Windows Forms.
   /// </summary>
   public bool AutoSize {
@@ -67,9 +71,76 @@ public class Label : OwnerDrawnControl {
         return this.Height;
       var font = this.Font;
       var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
-      var lines = TextWrapper.Wrap(caption, Math.Max(1, this.DisplayRectangle.Width), s => backend.MeasureText(s, font).Width, breakLongWords: true);
+      var lines = WrapCaption(caption, Math.Max(1, this.DisplayRectangle.Width), s => backend.MeasureText(s, font).Width);
       return lines.Count * backend.MeasureText("Ag", font).Height + this.Padding.Vertical;
     }
+  }
+
+  /// <summary>
+  /// The one wrapping rule for the caption, shared by painting and measuring so the height an
+  /// auto-sized label takes is exactly the height its painted lines need.
+  /// </summary>
+  private static List<string> WrapCaption(string caption, int width, Func<string, int> measureWidth)
+      => TextWrapper.Wrap(caption, width, measureWidth, breakLongWords: true);
+
+  /// <summary>Whether the label's width is given to it: docked Top, Bottom or Fill, or anchored to
+  /// both the left and the right edge.</summary>
+  private bool IsWidthBound => this.Dock switch {
+    DockStyle.Top or DockStyle.Bottom or DockStyle.Fill => true,
+    DockStyle.None => (this.Anchor & (AnchorStyles.Left | AnchorStyles.Right)) == (AnchorStyles.Left | AnchorStyles.Right),
+    _ => false,
+  };
+
+  /// <summary>Whether an auto-sized caption word-wraps: it has a width constraint to wrap at.</summary>
+  private bool WrapsWhenAutoSized => this.Image is null && (this.IsWidthBound || this.MaximumSize.Width > 0);
+
+  /// <inheritdoc/>
+  internal override bool HeightFollowsWidth => this.AutoSize && this.WrapsWhenAutoSized;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Measures the content through the backend; before realization there is nothing to measure with
+  /// and the current size is the answer. <paramref name="proposedSize"/>'s width constrains the
+  /// caption only while the label is docked Top, Bottom or Fill or anchored Left and Right;
+  /// <see cref="Control.MaximumSize"/> always does. Under a constraint the caption word-wraps and the
+  /// height is the wrapped line count times the line height, plus the vertical padding.
+  /// </remarks>
+  public override Size GetPreferredSize(Size proposedSize)
+      => this.Backend is { } backend
+          ? this.ClampToMaximumSize(this.Measure(backend, this.IsWidthBound ? proposedSize.Width : 0))
+          : this.Size;
+
+  /// <summary>
+  /// The content size, uncapped. <paramref name="boundWidth"/> is the width the label is given (0 for
+  /// none): a wrapped label takes it whole, while one wrapped only by <see cref="Control.MaximumSize"/>
+  /// keeps the narrower width its caption needs.
+  /// </summary>
+  private Size Measure(IPlatformBackend backend, int boundWidth) {
+    var font = this.Font;
+    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
+    var textSize = backend.MeasureText(caption, font);
+    if (this.Image is { } image) {
+      var imageSize = new Size(image.Width, image.Height);
+      if (caption.Length == 0)
+        return imageSize;
+
+      return this.TextImageRelation is TextImageRelation.ImageBeforeText or TextImageRelation.TextBeforeImage
+          ? new(imageSize.Width + ContentLayout.Gap + textSize.Width, Math.Max(imageSize.Height, textSize.Height))
+          : new(Math.Max(imageSize.Width, textSize.Width), imageSize.Height + ContentLayout.Gap + textSize.Height);
+    }
+
+    var limit = boundWidth > 0 ? boundWidth : int.MaxValue;
+    if (this.MaximumSize.Width > 0)
+      limit = Math.Min(limit, this.MaximumSize.Width);
+
+    if (limit == int.MaxValue)
+      return textSize;
+
+    var padding = this.Padding;
+    var lines = WrapCaption(caption, Math.Max(1, limit - padding.Horizontal), s => backend.MeasureText(s, font).Width);
+    var height = (lines.Count * backend.MeasureText("Ag", font).Height) + padding.Vertical;
+    var width = boundWidth > 0 ? limit : Math.Min(textSize.Width + padding.Horizontal, limit);
+    return new(width, height);
   }
 
   private void UpdateWrapping() {
@@ -77,7 +148,7 @@ public class Label : OwnerDrawnControl {
       return;
     // Win32's SS_CENTERIMAGE forces one line. Keep it only when the caption fits.
     var middle = this.TextAlign is ContentAlignment.MiddleCenter or ContentAlignment.MiddleLeft or ContentAlignment.MiddleRight;
-    label.SetWordWrap(!this.AutoSize && (!middle || this.Text.Contains('\n')
+    label.SetWordWrap((!this.AutoSize || this.WrapsWhenAutoSized) && (!middle || this.Text.Contains('\n')
         || backend.MeasureText(this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text, this.Font).Width > this.Width));
   }
 
@@ -326,7 +397,7 @@ public class Label : OwnerDrawnControl {
     var color = this.Enabled ? this.ForeColor : theme.DisabledText;
     var alignment = this.IsRightToLeft ? RtlLayout.Mirror(this.TextAlign) : this.TextAlign;
     if (this.Image is not { } image) {
-      if (!this.AutoSize && this.PaintWrapped(g, font, color, text, caption, client, alignment))
+      if ((!this.AutoSize || this.WrapsWhenAutoSized) && this.PaintWrapped(g, font, color, text, caption, client, alignment))
         return;
 
       this.PaintCaption(g, font, color, text, caption, client, alignment);
@@ -406,7 +477,7 @@ public class Label : OwnerDrawnControl {
       this.Text = caption;
       this.Width = width;
       this.Font = font;
-      this.Lines = TextWrapper.Wrap(caption, width, line => g.MeasureText(line, font).Width, breakLongWords: true);
+      this.Lines = WrapCaption(caption, width, line => g.MeasureText(line, font).Width);
 
       // Every line is a contiguous run of the caption; its start maps the mnemonic onto its line.
       this.Starts = new int[this.Lines.Count];
@@ -426,26 +497,19 @@ public class Label : OwnerDrawnControl {
   }
 
   /// <summary>Resizes the label to its measured content when <see cref="AutoSize"/> is on and a
-  /// backend exists.</summary>
+  /// backend exists — word-wrapped at the width it is given, if any, and capped by
+  /// <see cref="Control.MaximumSize"/>.</summary>
   private void ApplyAutoSize() {
     if (!this.AutoSize || this.Backend is not { } backend)
       return;
 
-    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
-    var textSize = backend.MeasureText(caption, this.Font);
-    if (this.Image is not { } image) {
-      this.Size = textSize;
-      return;
-    }
+    this.Size = this.ClampToMaximumSize(this.Measure(backend, this.IsWidthBound ? this.Width : 0));
+  }
 
-    var imageSize = new Size(image.Width, image.Height);
-    if (caption.Length == 0) {
-      this.Size = imageSize;
-      return;
-    }
-
-    this.Size = this.TextImageRelation is TextImageRelation.ImageBeforeText or TextImageRelation.TextBeforeImage
-        ? new(imageSize.Width + ContentLayout.Gap + textSize.Width, Math.Max(imageSize.Height, textSize.Height))
-        : new(Math.Max(imageSize.Width, textSize.Width), imageSize.Height + ContentLayout.Gap + textSize.Height);
+  /// <inheritdoc/>
+  private protected override void OnMaximumSizeChanged() {
+    this.ApplyAutoSize();
+    this.UpdateWrapping();
+    this.Invalidate();
   }
 }

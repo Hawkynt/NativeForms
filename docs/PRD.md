@@ -418,6 +418,9 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `AttachedProperty<T>` (#512): values a package attaches to any control from outside (the state behind
       C# extension properties), kept as key/value slots in the same lazy `AppearanceState`; no `Control`
       field, and reading one a control never got allocates nothing (`AllocationBudgetTests`, 10 000 controls).
+- [x] `Control.MaximumSize` (#428): 0 = unbounded per axis, negative throws, caps auto-size results;
+      stored in the lazy `AppearanceState` so it adds no per-instance bytes; on a `Form` it is the
+      resize limit. `Control.GetPreferredSize(Size)` (base: current size)
 - [~] Layout engine: anchoring (per-edge deltas against the container's display rectangle),
       docking (Controls-order edge claiming + Fill remainder, hidden docks release their space
       until shown again, #356), `Suspend`/`ResumeLayout`,
@@ -575,6 +578,11 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Fixed-width wrapping (#357) and measured `PreferredHeight`. Check GTK layout line count
         and headless resize, explicit breaks and mnemonic text. Interactive labels deliver a
         click on left press and release inside and restore the static after the last handler.
+  - [x] `AutoSize` under a width constraint (#428): docked Top/Bottom/Fill, anchored Left+Right or
+        capped by `Control.MaximumSize.Width`, `GetPreferredSize` wraps the caption with the paint's
+        rule and the height is the wrapped line count × line height (explicit breaks count, empty text
+        is one line); the layout engine measures the docked/anchored width in the same pass.
+        Unconstrained labels stay on one line
   - [ ] Verify wrapped native label alignment on Win32 and Cocoa.
   - [x] `DefaultSize` 100×23 (`Control.DefaultSize`, Windows Forms semantics), so a docked label is visible
   - [x] `Padding` insets the caption: a padded label moves to its painted half (no platform static can
