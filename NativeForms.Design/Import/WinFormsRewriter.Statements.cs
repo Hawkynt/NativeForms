@@ -30,8 +30,12 @@ internal sealed partial class WinFormsRewriter {
         .WithExpressionBody(null).WithSemicolonToken(default).WithTriviaFrom(node);
     }
 
-    if (this.DrawingMember(node, node.Identifier.ValueText, base.VisitMethodDeclaration) is { } drawn)
+    // An override that draws gets its GDI+ names converted and is still relayed as a custom override.
+    if (this.DrawingMember(node, node.Identifier.ValueText, n => this.CustomOverride(n) ?? base.VisitMethodDeclaration(n)) is { } drawn)
       return drawn;
+
+    if (this.CustomOverride(node) is { } custom)
+      return custom;
 
     var wasInitializing = _initializing;
     _initializing = designer && node.Identifier.ValueText == "InitializeComponent";
@@ -120,6 +124,9 @@ internal sealed partial class WinFormsRewriter {
       yield return (StatementSyntax)this.Visit(statement)!;
       yield break;
     }
+
+    if (this.IsControlStyle(expression))
+      yield break;
 
     if (this.GridStatement(expression.Expression) is { } grid) {
       yield return ParseStatement(grid).WithTriviaFrom(statement);

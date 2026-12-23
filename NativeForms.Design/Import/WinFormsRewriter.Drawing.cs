@@ -155,9 +155,6 @@ internal sealed partial class WinFormsRewriter {
   public override SyntaxNode? VisitConstructorDeclaration(ConstructorDeclarationSyntax node)
     => this.DrawingMember(node, node.Identifier.ValueText, base.VisitConstructorDeclaration) ?? base.VisitConstructorDeclaration(node);
 
-  public override SyntaxNode? VisitPropertyDeclaration(PropertyDeclarationSyntax node)
-    => this.DrawingMember(node, node.Identifier.ValueText, base.VisitPropertyDeclaration) ?? base.VisitPropertyDeclaration(node);
-
   public override SyntaxNode? VisitFieldDeclaration(FieldDeclarationSyntax node)
     => this.DrawingMember(node, string.Join(", ", node.Declaration.Variables.Select(v => v.Identifier.ValueText)), base.VisitFieldDeclaration)
        ?? base.VisitFieldDeclaration(node);
