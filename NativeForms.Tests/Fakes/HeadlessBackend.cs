@@ -1526,6 +1526,12 @@ internal class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDragSourcePe
 
   public void RemoveChild(IControlPeer child) => this.Children.Remove(child);
 
+  /// <summary>Raises a child above its siblings: the last child is the topmost, as on the real backends.</summary>
+  public void BringChildToFront(IControlPeer child) {
+    if (this.Children.Remove(child))
+      this.Children.Add(child);
+  }
+
   public event EventHandler<PaintEventArgs>? Paint;
   public event EventHandler<MouseEventArgs>? MouseDown;
   public event EventHandler<MouseEventArgs>? MouseUp;

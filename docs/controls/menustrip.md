@@ -40,6 +40,7 @@ form.Controls.Add(strip);
 | `ImageList` | `ImageList?` | The icons top-level items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms. |
 | `Items` | `ToolStripItemCollection` | The top-level items. Mutating the collection (or any item in it) repaints the bar. |
 | `OpenDropDown(int index)` | method | Opens the drop-down of the item at `index` below the bar. A no-op for out-of-range indexes, disabled items, items without children, or before realization. |
+| `MdiWindowListItem` | `ToolStripMenuItem?` | The menu whose drop-down lists an MDI container's child forms — a separator, then one numbered entry per shown child, the active one checked; choosing one activates it (restoring it when minimized). Only the container's own menu bar lists them. While the active child is maximized the bar also carries its window icon and caption buttons; see [form.md](form.md#mdi-container-and-child-forms). |
 | `MenuActivate` | event | Raised when the bar enters menu mode: the first of its drop-downs opens. |
 | `MenuDeactivate` | event | Raised when it leaves menu mode: the open drop-down closed and none replaced it. Sliding from one menu to the next raises neither. |
 | `OpenIndex` | `int` (get) | Index of the top-level item whose drop-down is open, `-1` for none. |

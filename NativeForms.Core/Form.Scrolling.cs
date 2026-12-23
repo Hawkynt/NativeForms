@@ -151,11 +151,12 @@ public partial class Form : IScrollHost {
   /// <summary>
   /// The client rectangle available to content, with the band of each visible scroll bar taken out,
   /// so docked and anchored children are never laid out underneath one. It stays at the unscrolled
-  /// origin: children keep their logical bounds while the form scrolls.
+  /// origin: children keep their logical bounds while the form scrolls. An MDI child starts from the
+  /// area inside its caption and frame.
   /// </summary>
   public override Rectangle DisplayRectangle {
     get {
-      var display = base.DisplayRectangle;
+      var display = this.MdiDisplayRectangle ?? base.DisplayRectangle;
       if (!this.IsScrolling)
         return display;
 
@@ -169,11 +170,12 @@ public partial class Form : IScrollHost {
     }
   }
 
-  /// <summary>A child's peer sits shifted by the offset and trimmed to the viewport; the form's own bars sit where they are.</summary>
+  /// <summary>A child's peer sits shifted by the offset and trimmed to the viewport; the form's own bars sit where they are.
+  /// Inside an MDI container both move past the child's caption and frame.</summary>
   private protected override Rectangle GetChildPeerBounds(Control child)
-      => !this.IsScrolling || ReferenceEquals(child, _horizontalBar) || ReferenceEquals(child, _verticalBar)
+      => this.OffsetIntoMdiFrame(!this.IsScrolling || ReferenceEquals(child, _horizontalBar) || ReferenceEquals(child, _verticalBar)
           ? child.Bounds
-          : _scroller!.MapChild(child.Bounds);
+          : _scroller!.MapChild(child.Bounds));
 
   /// <summary>The theme the bars take their thickness from.</summary>
   private ITheme ScrollTheme => this.Backend is { } backend ? this.ThemeFor(backend) : this.InheritedThemeOverride ?? DefaultTheme.Instance;

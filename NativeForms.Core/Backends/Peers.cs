@@ -170,6 +170,13 @@ public interface IContainerPeer : IControlPeer {
   /// themselves — that is the child peer's own <see cref="System.IDisposable.Dispose"/>.
   /// </summary>
   void RemoveChild(IControlPeer child);
+
+  /// <summary>
+  /// Raises a child above its siblings, so it paints over them and takes the pointer where they
+  /// overlap — what an MDI client does to the child form it activates. Siblings otherwise stack in
+  /// the order they were added. The default does nothing, for a container whose children never overlap.
+  /// </summary>
+  void BringChildToFront(IControlPeer child) { }
 }
 
 /// <summary>A top-level window peer — the native side of a <see cref="Form"/>.</summary>

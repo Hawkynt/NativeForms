@@ -22,7 +22,7 @@ namespace Hawkynt.NativeForms;
 /// native widgets (text boxes) cannot be previewed yet, so shortcuts don't fire from there.
 /// </remarks>
 [DesignerCategory("Menus and navigation")]
-public class MenuStrip : OwnerDrawnControl {
+public partial class MenuStrip : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.MenuBar;
 
@@ -251,8 +251,9 @@ public class MenuStrip : OwnerDrawnControl {
     var full = new Rectangle(0, 0, this.Width, this.Height);
     g.FillRectangle(theme.ControlBackground, full);
     this.PaintBackgroundImage(g, full, e.ClipRectangle);
+    this.PaintMdiGlyphs(g, theme);
 
-    var x = 0;
+    var x = this.MdiLeadingWidth;
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
       if (!item.Visible)
@@ -276,7 +277,7 @@ public class MenuStrip : OwnerDrawnControl {
   protected override void OnMouseDown(MouseEventArgs e) {
     base.OnMouseDown(e);
     this.Focus();
-    if (e.Button != MouseButtons.Left)
+    if (this.HandleMdiMouseDown(e) || e.Button != MouseButtons.Left)
       return;
 
     var index = this.ItemAt(e.X);
@@ -297,6 +298,9 @@ public class MenuStrip : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
     base.OnMouseUp(e);
+    if (this.HandleMdiMouseUp(e))
+      return;
+
     var pressed = _pressedCommand;
     _pressedCommand = -1;
     if (pressed >= 0 && e.Button == MouseButtons.Left && e.Y >= 0 && e.Y < this.Height && this.ItemAt(e.X) == pressed)
@@ -473,7 +477,7 @@ public class MenuStrip : OwnerDrawnControl {
 
   /// <summary>The x-offset of the visible item at <paramref name="index"/>.</summary>
   private int ItemLeft(int index) {
-    var x = 0;
+    var x = this.MdiLeadingWidth;
     for (var i = 0; i < index; ++i) {
       var item = this.Items[i];
       if (item.Visible)
@@ -485,7 +489,7 @@ public class MenuStrip : OwnerDrawnControl {
 
   /// <summary>The index of the visible item under x-coordinate <paramref name="x"/>, or -1.</summary>
   private int ItemAt(int x) {
-    var left = 0;
+    var left = this.MdiLeadingWidth;
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
       if (!item.Visible)

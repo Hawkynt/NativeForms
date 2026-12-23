@@ -24,12 +24,19 @@ public class ControlCollection : IReadOnlyList<Control> {
   /// Adds a control and sets its <see cref="Control.Parent"/> to the owner. When the owner is
   /// already realized as a container, the control (and its subtree) realizes immediately.
   /// </summary>
-  public void Add(Control control) {
+  public void Add(Control control) => this.Insert(_items.Count, control);
+
+  /// <summary>
+  /// Adds a control at <paramref name="index"/> of the collection rather than at its end — the
+  /// toolkit's own way to put a docked fill control (an MDI container's client area) where it is
+  /// laid out last, behind siblings that were added before it.
+  /// </summary>
+  internal void Insert(int index, Control control) {
     ArgumentNullException.ThrowIfNull(control);
     _owner.NotifyChildAdding(control);
     var before = control.CaptureAmbient();
     control.Parent = _owner;
-    _items.Add(control);
+    _items.Insert(index, control);
 
     // Read before realizing, so the control's own theme stays the same on both sides of the compare.
     var after = control.CaptureAmbient();

@@ -16,9 +16,9 @@ namespace Hawkynt.NativeForms;
 /// buffered in managed fields until the form is realized, flushed into the peer when the native
 /// window is created, and forwarded live afterwards. Native changes (the user resizing the window or
 /// clicking the caption buttons) flow back into <see cref="Control.Bounds"/> and
-/// <see cref="WindowState"/> without echoing. MDI (<c>MdiParent</c>/<c>MdiChildren</c>) is a
-/// deliberate non-goal of this toolkit: it is a legacy Windows-only shell metaphor with no native
-/// counterpart on GTK or Cocoa — use multiple top-level forms or a <see cref="TabControl"/> instead.
+/// <see cref="WindowState"/> without echoing. A form can also be an MDI container
+/// (<see cref="IsMdiContainer"/>) whose child forms (<see cref="MdiParent"/>) live inside its client area,
+/// each with an owner-drawn caption and frame — the same on every backend; see <see cref="NativeForms.MdiClient"/>.
 /// </remarks>
 [DesignerBrowsable(false)]
 public partial class Form : Control {
@@ -213,6 +213,11 @@ public partial class Form : Control {
     set {
       if (_windowState == value)
         return;
+
+      if (this.Parent is MdiClient client && _mdiFrame is not null) {
+        client.SetChildState(this, value);
+        return;
+      }
 
       _windowState = value;
       _window?.SetWindowState(value);
@@ -421,6 +426,11 @@ public partial class Form : Control {
 
     _activeControl = gained;
     this.ScrollIntoViewOnFocus(gained);
+
+    // The keyboard arriving in an MDI child activates it, wherever the click or Tab came from.
+    if (this.Parent is MdiClient client)
+      client.Activate(this, focus: false);
+
     if (previous is null || ReferenceEquals(previous, gained))
       return true;
 
@@ -481,7 +491,17 @@ public partial class Form : Control {
     if (this.DispatchMenuShortcut(keyData))
       return true;
 
+    // An MDI child's keys reach its container's menu bar too, where its own menu is merged.
+    if (this.MdiParent is { } container && DispatchMenuShortcut(container, keyData))
+      return true;
+
     if ((keyData & Keys.Modifiers) == Keys.Alt && this.ProcessMnemonic(keyData & Keys.KeyCode))
+      return true;
+
+    if ((keyData & Keys.Modifiers) == Keys.Alt && this.MdiParent is { } parent && parent.ProcessMnemonic(keyData & Keys.KeyCode))
+      return true;
+
+    if (this.ProcessMdiKey(keyData))
       return true;
 
     switch (keyData) {
@@ -494,7 +514,9 @@ public partial class Form : Control {
       case Keys.Tab | Keys.Control | Keys.Shift:
         // Windows Forms switches pages from anywhere inside the tab control, not only when its
         // header has focus — the shortcut belongs to the container the user is working in.
-        return CycleEnclosingTabControl(source, forward: (keyData & Keys.Shift) == 0);
+        // Without one, Ctrl+Tab walks the MDI children, as Ctrl+F6 does.
+        return CycleEnclosingTabControl(source, forward: (keyData & Keys.Shift) == 0)
+            || (this.Parent is MdiClient client && client.ActivateNextChild(forward: (keyData & Keys.Shift) == 0));
 
       case Keys.Enter:
         return PerformDialogClick(this.AcceptButton);
@@ -737,7 +759,9 @@ public partial class Form : Control {
 
     for (var i = 0; i < count; ++i) {
       var child = children[indices[i]];
-      if (!child.Visible || !child.Enabled)
+
+      // The MDI children keep their own tab orders: Tab never walks from the container into one of them.
+      if (!child.Visible || !child.Enabled || child is MdiClient)
         continue;
 
       order.Add(child);
@@ -755,10 +779,19 @@ public partial class Form : Control {
       return;
     }
 
+    // An MDI container's keyboard goes to its active child, not to whichever child comes first.
+    if (this.ActiveMdiChild is { } child) {
+      child.FocusMdiContent();
+      return;
+    }
+
     this.MoveFocus(null, forward: true);
   }
 
-  private protected override IControlPeer CreatePeer(IPlatformBackend backend) => backend.CreateWindow();
+  /// <remarks>An MDI child is no native window: it realizes onto a canvas inside its container's client
+  /// area and draws its own caption and frame there.</remarks>
+  private protected override IControlPeer CreatePeer(IPlatformBackend backend)
+      => _mdiFrame is not null && this.Parent is MdiClient ? backend.CreateCanvas() : backend.CreateWindow();
 
   /// <summary>Raises <see cref="Load"/>.</summary>
   protected virtual void OnLoad(EventArgs e) => this.Load?.Invoke(this, e);
@@ -811,8 +844,12 @@ public partial class Form : Control {
 
   /// <summary>Wires the window peer and flushes the buffered window-management state into it.</summary>
   private protected override void OnRealized(IControlPeer peer) {
-    if (peer is not IWindowPeer window)
+    if (peer is not IWindowPeer window) {
+      if (peer is ICanvasPeer canvas && _mdiFrame is { } frame && this.Backend is { } host)
+        frame.Attach(this, canvas, host);
+
       return;
+    }
 
     _window = window;
     this.TrackOpenWindow(true);
@@ -853,6 +890,7 @@ public partial class Form : Control {
 
   /// <inheritdoc/>
   private protected override void OnUnrealized() {
+    _mdiFrame?.Release();
     if (_window is not { } window)
       return;
 
@@ -911,6 +949,11 @@ public partial class Form : Control {
   /// modal form this ends the <see cref="ShowDialog(Form?)"/> loop.
   /// </summary>
   public void Close() {
+    if (_mdiFrame is not null) {
+      this.CloseMdiChild(CloseReason.ProgrammaticClosing);
+      return;
+    }
+
     if (_window is not { } window)
       return;
 
@@ -1032,9 +1075,25 @@ public partial class Form : Control {
   /// (on Win32 the caption and borders measured at the window's DPI; on GTK the window manager's
   /// decorations). Windows Forms counts the frame in <c>Size</c>; here the two are equal.
   /// </summary>
+  /// <remarks>An MDI child is the exception: its <see cref="Control.Size"/> includes the caption and frame it
+  /// wears inside its container, the way Windows Forms counts them.</remarks>
   public Size ClientSize {
-    get => this.Size;
-    set => this.Size = value;
+    get {
+      if (_mdiFrame is not { } frame)
+        return this.Size;
+
+      var insets = frame.Insets(this);
+      return new(Math.Max(0, this.Width - insets.Horizontal), Math.Max(0, this.Height - insets.Vertical));
+    }
+    set {
+      if (_mdiFrame is not { } frame) {
+        this.Size = value;
+        return;
+      }
+
+      var insets = frame.Insets(this);
+      this.Size = new(value.Width + insets.Horizontal, value.Height + insets.Vertical);
+    }
   }
 
   /// <summary>
@@ -1045,6 +1104,11 @@ public partial class Form : Control {
   /// </summary>
   /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
   public void Show() {
+    if (_mdiFrame is not null) {
+      this.ShowMdiChild();
+      return;
+    }
+
     if (_window is { } window) {
       window.Show();
       return;
@@ -1070,6 +1134,9 @@ public partial class Form : Control {
   internal DialogResult ShowDialog(Form? owner, IPlatformBackend backend) {
     if (_modal)
       throw new InvalidOperationException("The form is already being shown modally.");
+
+    if (_mdiFrame is not null)
+      throw new InvalidOperationException("An MDI child form cannot be shown modally.");
 
     this.DialogResult = DialogResult.None;
     this.PerformAutoScale(backend);
@@ -1142,12 +1209,15 @@ public partial class Form : Control {
   /// native close button, Alt+F4). Cancelling keeps the window open.
   /// </summary>
   private void OnPeerCloseRequested(object? sender, System.ComponentModel.CancelEventArgs e) {
-    var args = new FormClosingEventArgs(_closeReason == CloseReason.None ? CloseReason.UserClosing : _closeReason);
+    var args = new FormClosingEventArgs(_closeReason == CloseReason.None ? CloseReason.UserClosing : _closeReason) {
+      // An MDI container asks its children first; any one of them can keep it open.
+      Cancel = this.MdiChildrenVetoClose(),
+    };
 
     // Windows Forms validates a modeless form before it closes and hands the result to FormClosing
     // as a preset Cancel, which a handler may clear to close anyway; a modal form is not validated.
-    if (!_modal)
-      args.Cancel = !this.Validate(checkAutoValidate: true);
+    if (!_modal && !this.Validate(checkAutoValidate: true))
+      args.Cancel = true;
 
     this.OnFormClosing(args);
     e.Cancel = args.Cancel;
@@ -1157,6 +1227,7 @@ public partial class Form : Control {
   /// <summary>Forwards the peer's close notification to <see cref="OnFormClosed"/> with the reason its closing had.</summary>
   private void OnPeerClosed(object? sender, EventArgs e) {
     this.TrackOpenWindow(false);
+    this.NotifyMdiChildrenClosed();
     var reason = _closingReason == CloseReason.None ? CloseReason.UserClosing : _closingReason;
     _closingReason = CloseReason.None;
     this.OnFormClosed(new FormClosedEventArgs(reason));

@@ -562,7 +562,23 @@ strategy (may differ per platform; note exceptions inline).
           `BoundsChangedByUser`. Implemented and compiles; not run on a Mac
   - [~] `ShowDialog()` modal + `DialogResult` (nested native loops, owner disable/transient,
         `AcceptButton`/`CancelButton` properties; Enter/Escape routing blocked on §7.1 focus model)
-  - [x] `MdiParent`/MDI — documented non-goal in the `Form` remarks
+  - [x] MDI (#351): `IsMdiContainer` docks an `MdiClient` behind the form's other controls; `MdiParent`,
+        `IsMdiChild`, `MdiChildren`, `ActiveMdiChild`, `ActivateMdiChild`, `MdiChildActivate`,
+        `LayoutMdi(MdiLayout)` (Cascade, TileHorizontal, TileVertical, ArrangeIcons),
+        `MdiChildrenMinimizedAnchorBottom`, `CloseReason.MdiFormClosing`. Children realize onto a canvas inside the
+        workspace and draw their caption and frame through `IGraphics`/`ITheme` (drag, edge resize, caption buttons,
+        double-click maximize) — one implementation on Win32, GTK and Cocoa. Platform MDI rules: activation brings
+        to the front (`IContainerPeer.BringChildToFront`), the maximized state moves with the activation and to a
+        newly opened child, closing the active child activates the one behind it, the container's close asks every
+        child first; Ctrl+F4/Ctrl+F6/Ctrl+Tab; Load once per show; a workspace also stands alone on any container
+        (`MdiFormTests`). Demo page "MDI"; GTK checked under Xvfb (stacking, frames, maximized-child menu buttons)
+    - [x] Menus: the active child's menu bar merges into the container's (its items appended, the child's bar
+          hidden while it is hosted), `MenuStrip.MdiWindowListItem` lists the children (numbered, active checked,
+          choosing one activates and restores it), a maximized child hands its window icon and
+          minimize/restore/close buttons to the container's menu bar
+    - [ ] Merge through the general menu-merge engine (`MergeAction`/`MergeIndex`, #458/#460) once it lands;
+          until then every child item is appended
+    - [ ] Win32 and Cocoa: a manual pass on the real platforms (built and unit-tested only)
   - [x] Icon (raw-ARGB `SetIcon`, decoder-free), `TopMost`, `Opacity` (compositor-dependent on Linux)
   - [x] `Owner` — an owned window stays above its owner (Win32 `GWLP_HWNDPARENT`, GTK transient-for);
         self-ownership and cycles throw (#138)
@@ -2070,7 +2086,8 @@ strategy (may differ per platform; note exceptions inline).
 ## 10. Milestones (the completion roadmap)
 
 Every §7 box belongs to a milestone below, except items marked "later / optional" inline
-(WebBrowser/WebView, printing, MDI) — those are decided when their milestone neighborhood ships.
+(WebBrowser/WebView, printing) — those are decided when their milestone neighborhood ships. MDI was on that
+list and has since shipped (§7.2, #351).
 `PropertyGrid` was on that list and has since shipped (§7.10, M10).
 
 - **M0 — Foundation.** Core control model, backend abstraction, native Win32 + GTK
