@@ -40,16 +40,30 @@ Inherits the common members of [`Control`](control.md).
 |---|---|---|---|
 | `AllowReorder` | `bool` | `false` | Whether nodes can be dragged within the tree to reorder or reparent them, with a live insertion marker. Intra-tree movement, distinct from the cross-control `Control.AllowDrop` data drag. |
 | `AutoExpandDelay` | `int` | `700` | Milliseconds the pointer must dwell on a collapsed node while dragging before it auto-expands; `0` disables hover-expansion. |
-| `CheckBoxes` | `bool` | `false` | Whether every node shows a themed check box. |
+| `BorderStyle` | `BorderStyle` | `Fixed3D` | The frame: `Fixed3D` and `FixedSingle` draw the theme's field border, `None` draws none. |
+| `CheckBoxes` | `bool` | `false` | Whether every node shows a themed check box (or, with a `StateImageList`, its images 0 and 1). |
+| `DrawMode` | `TreeViewDrawMode` | `Normal` | Who paints the nodes: the tree, the `DrawNode` handler for each label (`OwnerDrawText`), or the handler for each whole row (`OwnerDrawAll`). |
+| `FullRowSelect` | `bool` | `true` | Whether the selection highlight spans the row or only the label. A click anywhere on a row selects its node either way. |
+| `HideSelection` | `bool` | `true` | Whether the selection is drawn only while the tree has focus. |
+| `HotTracking` | `bool` | `false` | Whether the label under the pointer is drawn as a link: accent colour, underlined. |
+| `ImageIndex` | `int` | `-1` | The icon of a node that sets none of its own; `-1` for none. |
+| `ImageKey` | `string?` | `null` | The keyed alternative to `ImageIndex`. |
 | `ImageList` | `ImageList?` | `null` | The icon store for `TreeNode.ImageIndex`; `null` for no icons. |
-| `ItemHeight` | `int` | theme row height | Pixel height of a row — also the indent per level. |
+| `Indent` | `int` | `ItemHeight` | Pixels per level, also the width of the expand glyph's cell; negative values throw. |
+| `ItemHeight` | `int` | theme row height | Pixel height of a row — also the indent per level while `Indent` is unset. |
+| `LineColor` | `Color` | `Color.Empty` | The connector lines' colour; `Color.Empty` for the theme's faint line colour. |
 | `Nodes` | `TreeNodeCollection` | empty | The root nodes. Mutating any level of the hierarchy re-flattens and repaints. |
+| `PathSeparator` | `string` | `"\"` | The text between the labels of `TreeNode.FullPath`. |
+| `Scrollable` | `bool` | `true` | Whether the tree scrolls: with `false` the wheel does nothing and selecting a node off screen does not scroll to it. |
+| `SelectedImageIndex` | `int` | `-1` | The icon of a selected node that sets no selected image of its own; `-1` keeps its normal image. |
+| `SelectedImageKey` | `string?` | `null` | The keyed alternative to `SelectedImageIndex`. |
 | `SelectedNode` | `TreeNode?` | `null` | The selected node. Setting it runs the vetoable `BeforeSelect`, scrolls the node into view and raises `AfterSelect`; setting `null` clears silently (no events); a node attached to a different tree throws `ArgumentException`. |
 | `ShowDragImage` | `bool` | `true` | Whether a drag carries a translucent image of the dragged node (icon + label) under the pointer; `false` gives a marker-only drag. |
 | `ShowNodeToolTips` | `bool` | `false` | Whether a node's `ToolTipText` pops up while the pointer rests on it — 500 ms to show, 5 s to auto-pop, hidden on leave, press, wheel or a move to another node (the `ToolTip` component's delays and look). |
 | `ShowLines` | `bool` | `true` | Whether connector lines are drawn between nodes. |
 | `ShowPlusMinus` | `bool` | `true` | Whether expand/collapse glyphs are drawn for parent nodes. |
 | `ShowRootLines` | `bool` | `true` | Whether root nodes get their own glyph/line cell. When `false`, everything shifts one indent level left and roots lose their glyphs. |
+| `StateImageList` | `ImageList?` | `null` | The images for `TreeNode.StateImageIndex`, drawn left of the icon; with `CheckBoxes` on, image 0 shows unchecked and image 1 checked instead of the check box. |
 | `TopIndex` | `int` (get) | `0` | Index of the first visible row in the flattened tree (scroll position). |
 | `VisibleNodeCount` | `int` (get) | `0` | The number of rows the expanded part of the tree currently occupies. |
 
@@ -65,7 +79,11 @@ Inherits the common members of [`Control`](control.md).
 | `BeforeCollapse` | Raised before a node collapses; set `Cancel` to veto. |
 | `BeforeExpand` | Raised before a node expands; set `Cancel` to veto. |
 | `BeforeSelect` | Raised before the selection moves to a node; set `TreeViewCancelEventArgs.Cancel` to veto. |
-| `ItemDrag` | Raised when a node starts being dragged (the pointer crossed the drag threshold). Carries the node in `Node`. |
+| `DrawNode` | Raised per painted node while `DrawMode` is an owner-draw mode; `DrawTreeNodeEventArgs` carries `Graphics` (`IGraphics`), `Node`, `Bounds` (the label's cell or the row), `State` (`TreeNodeStates`) and `DrawDefault`. |
+| `ItemDrag` | Raised when a left or right press on a node travels past the drag threshold. `ItemDragEventArgs` carries the node in `Item` and the button in `Button`; raised with or without `AllowReorder`. |
+| `NodeMouseClick` | Raised when a node's row is clicked with any button (glyph, check box, icon and label count), on the release over the same node. `TreeNodeMouseClickEventArgs` carries `Node`, `Button`, `Clicks`, `X`, `Y` and `Location`. |
+| `NodeMouseDoubleClick` | Raised on the second press of a left double click on a node, before the node toggles. |
+| `NodeMouseHover` | Raised once the pointer has rested on a node for 400 ms; again only after it moved to another node. |
 | `NodeDragOver` | Raised continuously as the drop target changes during a drag; set `TreeNodeDragEventArgs.Cancel` to reject the current target (no marker, no drop). |
 | `NodeDrop` | Raised when a dragged node is released over a valid target; set `Cancel` to abort the move. |
 
@@ -89,14 +107,17 @@ Constructors: `TreeNode()`, `TreeNode(string text)`.
 | `BackColor` | `Color` | `Color.Empty` | Fill behind the node's label (the label area, not the whole row); `Color.Empty` for none. A selected node shows the selection colours instead. |
 | `Checked` | `bool` | `false` | The check state. Changing it raises `AfterCheck` on an attached control. |
 | `ForeColor` | `Color` | `Color.Empty` | The label's text colour; `Color.Empty` uses the tree's `ForeColor`. A selected node shows the selection colours instead. |
-| `ImageIndex` | `int` | `-1` | The image-list index of the node's icon, or `-1` for none. |
+| `FullPath` | `string` (get) | the label | The labels from the root down to the node, joined by the tree's `PathSeparator` (a backslash while detached). |
+| `ImageIndex` | `int` | `-1` | The image-list index of the node's icon, or `-1` for the tree's `ImageIndex`. |
 | `ImageKey` | `string?` | `null` | The image-list key of the node's icon — the string alternative to `ImageIndex` (index wins when both are set). |
 | `IsExpanded` | `bool` (get) | `false` | Whether the node's children are currently shown. |
 | `Level` | `int` (get) | `0` | Zero-based depth: 0 for roots, parent level + 1 below. |
 | `Nodes` | `TreeNodeCollection` (get) | empty | The child nodes, created on first access. |
 | `Parent` | `TreeNode?` (get) | `null` | The parent node; `null` for roots. |
-| `SelectedImageIndex` | `int` | `-1` | The icon used while the node is selected, or `-1` to reuse `ImageIndex`. |
+| `SelectedImageIndex` | `int` | `-1` | The icon used while the node is selected, or `-1` for the tree's `SelectedImageIndex` (and then the normal image). |
 | `SelectedImageKey` | `string?` | `null` | The keyed alternative to `SelectedImageIndex`. |
+| `StateImageIndex` | `int` | `-1` | The node's image in the tree's `StateImageList`, or `-1` for none. |
+| `StateImageKey` | `string?` | `null` | The keyed alternative to `StateImageIndex`. |
 | `Tag` | `object?` | `null` | Arbitrary caller data. |
 | `Text` | `string` | `""` | The node's label. |
 | `ToolTipText` | `string` | `""` | The node's tip, shown while `ShowNodeToolTips` is on; empty shows none, `null` becomes `""`. |
@@ -120,7 +141,7 @@ re-flattens and repaints; removing the subtree holding the selected node clears 
 
 ## Notes
 
-- **Per-node colours and tips cost nothing until used.** `ForeColor`, `BackColor` and `ToolTipText` share one holder a node allocates on its first assignment, so a plain node carries a single null reference for all three. They are honoured by `TreeView`; `TreeListView` paints its rows itself and ignores them for now.
+- **Per-node colours and tips cost nothing until used.** `ForeColor`, `BackColor`, `ToolTipText` and the state image share one holder a node allocates on its first assignment, so a plain node carries a single null reference for all of them. The tree's WinForms-shaped options (`Indent`, `LineColor`, the default and state images, `HideSelection`, owner draw, the node mouse events, …) likewise live in one holder made on the first write. They are honoured by `TreeView`; `TreeListView` paints its rows itself and ignores them for now.
 - **Keys.** `KeyDown`/`KeyPress`/`KeyUp` fire before the tree's own navigation (see [control.md](control.md)), so a handler can claim F2, Delete or F12 with `Handled`.
 
 **Virtualization.** The expanded part of the tree is flattened into a visible-row list, lazily:
@@ -130,7 +151,10 @@ ten. The wheel scrolls three rows per notch.
 
 **Mouse.** A click on the expand glyph toggles the node without selecting it; with `CheckBoxes` on,
 a click on the check cell toggles `Checked` without selecting. Clicks elsewhere on a row select it
-(raising `AfterSelect`), and a second click on the same node within 500 ms toggles its expansion.
+(raising `AfterSelect`), and a second click on the same node within 500 ms toggles its expansion
+(raising `NodeMouseDoubleClick` first). A right press neither selects nor toggles. Every click on a
+row, any button, raises `NodeMouseClick` on its release; a press that travels past 4 px raises
+`ItemDrag` instead.
 
 **Keyboard.** Down/Up/Home/End/PageDown/PageUp walk the visible rows. Right expands the selected
 node, then a second Right enters its first child; Left collapses an expanded node, otherwise jumps
@@ -140,10 +164,17 @@ toggles the check when `CheckBoxes` is on (expansion otherwise). The model lives
 
 **Icons.** With an `ImageList` set, a node with a valid `ImageIndex` paints its icon (sized to the
 row height minus 4 px) between the check box and the text; `SelectedImageIndex` swaps it while the
-node is selected. Nodes without an index paint no icon.
+node is selected. A node without an image of its own falls back to the tree's `ImageIndex` (and
+`SelectedImageIndex` while selected); with neither set it paints no icon. A state image from
+`StateImageList` sits between the check cell and the icon, and only nodes that have one get the cell.
+
+**Owner draw.** `DrawMode = OwnerDrawText` keeps the lines, glyphs, check boxes and icons and hands
+each label's cell to `DrawNode`; `OwnerDrawAll` hands it each whole row. A handler that sets
+`DrawDefault` gets the tree's own painting for that node. The arguments object is reused for every node,
+so an owner-drawn repaint allocates nothing; do not keep it.
 
 **Lines and glyphs.** Connector lines are dotted (`DashStyle.Dot`) in the theme's disabled-text
-color, like the platform tree's. The dots sit on one checkerboard (pixels whose x + y is even), so the
+color (or `LineColor`), like the platform tree's. The dots sit on one checkerboard (pixels whose x + y is even), so the
 pieces drawn row by row join without two dots or two gaps meeting. Expand glyphs appear only on nodes
 that actually have children.
 
@@ -157,12 +188,16 @@ the drop is refused) and `NodeDrop` can veto the release; neither vetoing nor a 
 own subtree is ever allowed. Hovering an onto-target that is a collapsed parent for `AutoExpandDelay`
 milliseconds auto-expands it. A completed drop selects the moved node and scrolls it into view.
 
-**Not yet implemented** (per `docs/PRD.md` §7.4): label editing (waits on the text-box overlay) and
-state images; multi-selection and a virtual-mode node API are further open TODOs.
+**Not yet implemented** (per `docs/PRD.md` §7.4): `RightToLeftLayout` (#456); multi-selection and a
+virtual-mode node API are further open TODOs.
 
 ## Differences from System.Windows.Forms.TreeView
 
 - **The event args carry no `TreeViewAction`**: `TreeViewEventArgs` has only `Node`, `TreeViewCancelEventArgs` only `Node` and `Cancel` — a handler cannot tell mouse from keyboard from programmatic origin.
 - **`SelectedNode = null` raises no event**: clearing the selection fires neither `BeforeSelect` nor `AfterSelect` (WinForms raises `AfterSelect` with a null node); the veto pipeline runs only when selecting an actual node.
 - `BeforeSelect`/`BeforeCheck` and `ExpandAll`/`CollapseAll` exist as in WinForms (node-level folding is `Expand`/`ExpandAll`/`Collapse`/`Toggle` on `TreeNode`; there is no `TreeNode.CollapseAll`).
-- No `FullPath`/`PathSeparator`, no `HideSelection`, no `Sorted`/`TreeViewNodeSorter`, no label editing yet (see above).
+- **`FullRowSelect` defaults to `true`** and only decides how far the highlight reaches: a click right of a label selects the node either way, and `ShowLines` does not switch it off as it does on Win32.
+- **`DrawTreeNodeEventArgs.Graphics` is the toolkit's `IGraphics`**, not a GDI+ `Graphics`; `Node`, `Bounds`, `State` and `DrawDefault` are the same.
+- **`TreeNodeMouseClickEventArgs` is not a `MouseEventArgs`**: it carries the same `Node`, `Button`, `Clicks`, `X`, `Y`, `Delta` and `Location`.
+- **`TreeNode.FullPath` on a detached node** returns the path with a backslash instead of throwing.
+- No `Sorted`/`TreeViewNodeSorter`.
