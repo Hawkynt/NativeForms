@@ -229,6 +229,13 @@ internal static unsafe class CocoaTextViewDelegate {
   /// <summary>The character limit each delegate enforces, by delegate pointer.</summary>
   private static readonly ConcurrentDictionary<nint, int> _limits = new();
 
+  /// <summary>What each delegate reports selection moves to, by delegate pointer.</summary>
+  private static readonly ConcurrentDictionary<nint, Action> _selections = new();
+
+  /// <summary>Who each delegate asks whether a range may be replaced at all, by delegate pointer —
+  /// the rich box's protected text.</summary>
+  private static readonly ConcurrentDictionary<nint, Func<CocoaRuntime.NSRange, bool>> _guards = new();
+
   /// <summary>Builds a text view delegate, or zero.</summary>
   internal static nint Create() {
     EnsureClass();
@@ -251,6 +258,18 @@ internal static unsafe class CocoaTextViewDelegate {
       _changes[target] = handler;
   }
 
+  /// <summary>Points a delegate's selection notifications at <paramref name="handler"/>.</summary>
+  internal static void ReportSelection(nint target, Action handler) {
+    if (target != 0)
+      _selections[target] = handler;
+  }
+
+  /// <summary>Lets <paramref name="mayChange"/> refuse an edit before it happens.</summary>
+  internal static void Guard(nint target, Func<CocoaRuntime.NSRange, bool> mayChange) {
+    if (target != 0)
+      _guards[target] = mayChange;
+  }
+
   /// <summary>Sets the characters a delegate lets its text view hold; zero or less lifts the limit.</summary>
   internal static void Limit(nint target, int maximum) {
     if (target == 0)
@@ -270,6 +289,8 @@ internal static unsafe class CocoaTextViewDelegate {
     _handlers.TryRemove(target, out _);
     _changes.TryRemove(target, out _);
     _limits.TryRemove(target, out _);
+    _selections.TryRemove(target, out _);
+    _guards.TryRemove(target, out _);
   }
 
   private static void EnsureClass() {
@@ -315,8 +336,21 @@ internal static unsafe class CocoaTextViewDelegate {
         (nint)(delegate* unmanaged<nint, nint, nint, CocoaRuntime.NSRange, nint, byte>)&ShouldChangeText,
         "c@:@{_NSRange=QQ}@");
 
+    CocoaRuntime.class_addMethod(
+        created,
+        CocoaRuntime.sel_registerName("textViewDidChangeSelection:"),
+        (nint)(delegate* unmanaged<nint, nint, nint, void>)&SelectionDidChange,
+        "v@:@");
+
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;
+  }
+
+  /// <summary>The text view moved its selection.</summary>
+  [UnmanagedCallersOnly]
+  private static void SelectionDidChange(nint self, nint selector, nint notification) {
+    if (_selections.TryGetValue(self, out var handler))
+      handler();
   }
 
   /// <summary>The user edited the text, whichever of the two objects reported it.</summary>
@@ -347,6 +381,9 @@ internal static unsafe class CocoaTextViewDelegate {
   /// </remarks>
   [UnmanagedCallersOnly]
   private static byte ShouldChangeText(nint self, nint selector, nint textView, CocoaRuntime.NSRange range, nint replacement) {
+    if (_guards.TryGetValue(self, out var mayChange) && !mayChange(range))
+      return 0;
+
     if (!_limits.TryGetValue(self, out var limit) || limit <= 0 || replacement == 0)
       return 1;
 

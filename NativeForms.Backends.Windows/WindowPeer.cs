@@ -477,10 +477,8 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   }
 
   /// <summary>Routes a <c>WM_NOTIFY</c> notification to the child identified by its control id.</summary>
-  private void OnNotify(int controlId, int code, nint lParam) {
-    if (_children.TryGetValue(controlId, out var child))
-      child.OnNotify(code, lParam);
-  }
+  private nint OnNotify(int controlId, int code, nint lParam)
+      => _children.TryGetValue(controlId, out var child) ? child.OnNotifyWithResult(code, lParam) : 0;
 
   /// <summary>Raises <see cref="Closed"/>.</summary>
   private void RaiseClosed() => Closed?.Invoke(this, EventArgs.Empty);
@@ -574,7 +572,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
         // carrying the sender's control id and the notification code.
         if (lParam != 0 && _windows.TryGetValue(hwnd, out var notifyWindow)) {
           var header = (NativeMethods.NMHDR*)lParam;
-          notifyWindow.OnNotify((int)header->idFrom, (int)header->code, lParam);
+          return notifyWindow.OnNotify((int)header->idFrom, (int)header->code, lParam);
         }
 
         return 0;

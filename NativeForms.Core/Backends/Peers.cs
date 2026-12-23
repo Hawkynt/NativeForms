@@ -482,6 +482,46 @@ public interface IRichTextBoxPeer : ITextBoxPeer {
 
   /// <summary>Raised when the user activates a detected link; the argument is the link's text (the URL).</summary>
   event EventHandler<string>? LinkClicked;
+
+  /// <summary>Selects whole words while the user drags a selection, as the Win32 rich edit's
+  /// <c>ECO_AUTOWORDSELECTION</c> does. The core only sends <see langword="true"/> to a fresh widget.</summary>
+  void SetAutoWordSelection(bool enabled) { }
+
+  /// <summary>The gap, in pixels, between a bullet and the text of its paragraph; 0 is the platform's default.</summary>
+  void SetBulletIndent(int pixels) { }
+
+  /// <summary>Whether text (and, where the platform has them, objects) can be dragged within, into and out of
+  /// the editor. The core always sends it on realization.</summary>
+  void SetEnableAutoDragDrop(bool enabled) { }
+
+  /// <summary>Wraps lines at <paramref name="pixels"/> from the left edge instead of at the right edge; 0 wraps at the edge.</summary>
+  void SetRightMargin(int pixels) { }
+
+  /// <summary>Shows a strip along the left edge where a click selects the line, as the Win32 rich edit's
+  /// <c>ES_SELECTIONBAR</c> does. The core only sends <see langword="true"/> to a fresh widget.</summary>
+  void SetShowSelectionMargin(bool show) { }
+
+  /// <summary>
+  /// Marks the current selection as protected, or not: the widget refuses any edit that would change protected
+  /// text and raises <see cref="Protected"/> instead. A command on the selection, like the other formatting calls.
+  /// </summary>
+  void SetSelectionProtected(bool protect) { }
+
+  /// <summary>Raised when the user tried to change protected text; the edit did not happen.</summary>
+  event EventHandler? Protected { add { } remove { } }
+
+  /// <summary>Raised when the selection or the caret moved, by the user or by the program.</summary>
+  event EventHandler? SelectionChanged { add { } remove { } }
+
+  /// <summary>Raised when the user scrolled the view sideways.</summary>
+  event EventHandler? HScroll { add { } remove { } }
+
+  /// <summary>Raised when the user scrolled the view up or down.</summary>
+  event EventHandler? VScroll { add { } remove { } }
+
+  /// <summary>Raised when the size the document needs changed; the argument is that size as a rectangle at the
+  /// view's origin, the width the box's own and the height what the text takes.</summary>
+  event EventHandler<Rectangle>? ContentsResized { add { } remove { } }
 }
 
 /// <summary>

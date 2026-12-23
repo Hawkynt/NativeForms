@@ -33,10 +33,40 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
   private const nint _Italic = 1;
   private const nint _Bold = 2;
 
+  /// <summary>The attribute key protected text carries — a name of the toolkit's own, since AppKit
+  /// has no notion of read-only runs inside an editable view.</summary>
+  private static readonly nint _ProtectedKey = CocoaRuntime.NSString("NativeFormsProtected");
+
   private string _rtf = string.Empty;
+  private int _bulletIndent;
+  private bool _enableAutoDragDrop = true;
+  private bool _showSelectionMargin;
+
+  /// <summary>Width of the gutter <see cref="SetShowSelectionMargin"/> opens, in points.</summary>
+  private const double _SelectionMarginWidth = 8;
 
   /// <inheritdoc/>
   public event EventHandler<string>? LinkClicked;
+
+  /// <inheritdoc/>
+  public event EventHandler? Protected;
+
+  /// <inheritdoc/>
+  public event EventHandler? SelectionChanged;
+
+  /// <inheritdoc/>
+  /// <remarks>Not raised here: the clip view reports scrolling through a bounds notification, which
+  /// this backend does not observe yet.</remarks>
+  public event EventHandler? HScroll { add { } remove { } }
+
+  /// <inheritdoc/>
+  /// <remarks>Not raised here; see <see cref="HScroll"/>.</remarks>
+  public event EventHandler? VScroll { add { } remove { } }
+
+  /// <inheritdoc/>
+  /// <remarks>Not raised here: the layout manager reports a changed extent only to an observer this
+  /// backend does not install yet.</remarks>
+  public event EventHandler<Rectangle>? ContentsResized { add { } remove { } }
 
   /// <inheritdoc/>
   /// <remarks>
@@ -48,8 +78,104 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
   /// </remarks>
   private protected override void OnEditorChanged() {
     base.OnEditorChanged();
-    if (this.EnsureEditorDelegate() is var target and not 0)
+    if (this.EnsureEditorDelegate() is var target and not 0) {
       CocoaTextViewDelegate.Report(target, this.OnLinkClicked);
+      CocoaTextViewDelegate.ReportSelection(target, this.OnSelectionChanged);
+      CocoaTextViewDelegate.Guard(target, this.MayChange);
+    }
+
+    this.ApplyDragDrop();
+    this.ApplySelectionMargin();
+  }
+
+  /// <summary>AppKit reporting that the selection moved.</summary>
+  private void OnSelectionChanged() => SelectionChanged?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>
+  /// Whether the user may replace <paramref name="range"/>: not when it touches protected text. An
+  /// insertion counts as inside protected text only with protected characters on both sides of it, so
+  /// typing next to a protected run still works.
+  /// </summary>
+  private bool MayChange(CocoaRuntime.NSRange range) {
+    var storage = this.Storage;
+    if (storage == 0 || _ProtectedKey == 0)
+      return true;
+
+    var length = (long)CocoaRuntime.SendInteger(storage, CocoaRuntime.sel_registerName("length"));
+    bool IsProtected(long index)
+        => index >= 0 && index < length
+           && CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _ProtectedKey, (nint)index, 0) != 0;
+
+    var location = (long)range.Location;
+    var refused = range.Length > 0
+        ? IsProtected(location) || IsProtected(location + (long)range.Length - 1)
+        : IsProtected(location) && (location == 0 || IsProtected(location - 1));
+
+    if (refused)
+      Protected?.Invoke(this, EventArgs.Empty);
+
+    return !refused;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>AppKit extends a drag selection by words on its own terms and has no switch for it, so the
+  /// setting is kept but changes nothing here.</remarks>
+  public void SetAutoWordSelection(bool enabled) { }
+
+  /// <inheritdoc/>
+  public void SetBulletIndent(int indent) => _bulletIndent = Math.Max(0, indent);
+
+  /// <inheritdoc/>
+  public void SetEnableAutoDragDrop(bool enabled) {
+    _enableAutoDragDrop = enabled;
+    this.ApplyDragDrop();
+  }
+
+  /// <inheritdoc/>
+  public void SetRightMargin(int margin) => this.SetWrapWidth(Math.Max(0, margin));
+
+  /// <inheritdoc/>
+  public void SetShowSelectionMargin(bool show) {
+    _showSelectionMargin = show;
+    this.ApplySelectionMargin();
+  }
+
+  /// <inheritdoc/>
+  public void SetSelectionProtected(bool @protected) {
+    if (_ProtectedKey == 0 || this.Target() is not var (storage, range))
+      return;
+
+    if (@protected)
+      CocoaRuntime.SendAttribute(storage, CocoaRuntime.sel_registerName("addAttribute:value:range:"), _ProtectedKey, _ProtectedKey, range);
+    else
+      CocoaRuntime.SendVoid(storage, CocoaRuntime.sel_registerName("removeAttribute:range:"), _ProtectedKey, range);
+  }
+
+  /// <summary>
+  /// Registers the view for drops, or unregisters it. A text view registers its own types when it
+  /// is made and answers which ones through <c>acceptableDragTypes</c>, so turning drops back on
+  /// asks it rather than guessing a list.
+  /// </summary>
+  private void ApplyDragDrop() {
+    var view = this.TextView;
+    if (view == 0)
+      return;
+
+    if (!_enableAutoDragDrop) {
+      CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("unregisterDraggedTypes"));
+      return;
+    }
+
+    var types = CocoaRuntime.SendPointer(view, CocoaRuntime.sel_registerName("acceptableDragTypes"));
+    if (types != 0)
+      CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("registerForDraggedTypes:"), types);
+  }
+
+  /// <summary>Opens the selection gutter as the text container's inset.</summary>
+  private void ApplySelectionMargin() {
+    var view = this.TextView;
+    if (view != 0)
+      CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("setTextContainerInset:"), new CocoaRuntime.CGSize(_showSelectionMargin ? _SelectionMarginWidth : 0, 0));
   }
 
   /// <summary>AppKit reporting that the user clicked a link, with the link it was.</summary>
@@ -324,7 +450,7 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
     if (this.Paragraph() is not var (storage, range, style))
       return;
 
-    const double indent = 18;
+    var indent = 18.0 + _bulletIndent;
     CocoaRuntime.SendVoid(style, CocoaRuntime.sel_registerName("setHeadIndent:"), bullet ? indent : 0.0);
     CocoaRuntime.SendVoid(style, CocoaRuntime.sel_registerName("setFirstLineHeadIndent:"), bullet ? indent : 0.0);
 

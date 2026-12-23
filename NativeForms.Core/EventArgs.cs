@@ -140,6 +140,12 @@ public sealed class LinkClickedEventArgs(string linkText) : EventArgs {
   public string LinkText { get; } = linkText;
 }
 
+/// <summary>Carries the size a <see cref="RichTextBox"/> document now needs; see <see cref="RichTextBox.ContentsResized"/>.</summary>
+public sealed class ContentsResizedEventArgs(Rectangle newRectangle) : EventArgs {
+  /// <summary>The document's extent at the view's origin: the box's width and the height the text takes, in pixels.</summary>
+  public Rectangle NewRectangle { get; } = newRectangle;
+}
+
 /// <summary>
 /// Describes an imminent <see cref="Form"/> close, matching
 /// <c>System.Windows.Forms.FormClosingEventArgs</c>: the <see cref="CloseReason"/> says who asked,
