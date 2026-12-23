@@ -152,12 +152,19 @@ public sealed partial class DesignScene {
     if (ConstructorText(component) is { } caption)
       item.Text = caption;
     // Entries first, so a Text naming one of them selects it.
-    if (item is ToolStripComboBox list)
-      foreach (var op in component.Operations)
-        if (op.Member == "Items" && op.Kind is DesignStatementKind.ItemsAdd or DesignStatementKind.ItemsAddRange)
-          foreach (var code in op.Arguments)
-            if (SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax literal)
-              list.Items.Add(literal.Token.Value);
+    var suggestions = item switch {
+      ToolStripComboBox combo => combo.AutoCompleteCustomSource,
+      ToolStripTextBox box => box.AutoCompleteCustomSource,
+      _ => null,
+    };
+    foreach (var op in component.Operations)
+      if (op.Kind is DesignStatementKind.ItemsAdd or DesignStatementKind.ItemsAddRange)
+        foreach (var code in op.Arguments)
+          if (SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax literal)
+            switch (op.Member) {
+              case "Items" when item is ToolStripComboBox list: list.Items.Add(literal.Token.Value); break;
+              case "AutoCompleteCustomSource" when suggestions is not null && literal.Token.Value is string suggestion: suggestions.Add(suggestion); break;
+            }
     foreach (var p in component.Properties)
       switch (p.Name) {
         case "Text" when item is ToolStripTextBox box && TryConvert<string>(p.Value, out var text): box.Text = text; break;
@@ -193,6 +200,24 @@ public sealed partial class DesignScene {
         case "MaxLength" when item is ToolStripTextBox box && TryConvert<int>(p.Value, out var length): box.MaxLength = length; break;
         case "PlaceholderText" when item is ToolStripTextBox box && TryConvert<string>(p.Value, out var hint): box.PlaceholderText = hint; break;
         case "TextBoxTextAlign" when item is ToolStripTextBox box && TryConvert<Drawing.ContentAlignment>(p.Value, out var align): box.TextBoxTextAlign = align; break;
+        case "AcceptsReturn" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var accepts): box.AcceptsReturn = accepts; break;
+        case "AcceptsTab" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var accepts): box.AcceptsTab = accepts; break;
+        case "Multiline" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var multiline): box.Multiline = multiline; break;
+        case "WordWrap" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var wrap): box.WordWrap = wrap; break;
+        case "HideSelection" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var hide): box.HideSelection = hide; break;
+        case "ShortcutsEnabled" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var shortcuts): box.ShortcutsEnabled = shortcuts; break;
+        case "CharacterCasing" when item is ToolStripTextBox box && TryConvert<CharacterCasing>(p.Value, out var casing): box.CharacterCasing = casing; break;
+        case "BorderStyle" when item is ToolStripTextBox box && TryConvert<BorderStyle>(p.Value, out var frame): box.BorderStyle = frame; break;
+        case "AutoCompleteMode" when item is ToolStripTextBox box && TryConvert<AutoCompleteMode>(p.Value, out var mode): box.AutoCompleteMode = mode; break;
+        case "AutoCompleteMode" when item is ToolStripComboBox combo && TryConvert<AutoCompleteMode>(p.Value, out var mode): combo.AutoCompleteMode = mode; break;
+        case "AutoCompleteSource" when item is ToolStripTextBox box && TryConvert<AutoCompleteSource>(p.Value, out var source): box.AutoCompleteSource = source; break;
+        case "AutoCompleteSource" when item is ToolStripComboBox combo && TryConvert<AutoCompleteSource>(p.Value, out var source): combo.AutoCompleteSource = source; break;
+        case "MaxLength" when item is ToolStripComboBox combo && TryConvert<int>(p.Value, out var length): combo.MaxLength = length; break;
+        case "DropDownHeight" when item is ToolStripComboBox combo && TryConvert<int>(p.Value, out var height) && height > 0: combo.DropDownHeight = height; break;
+        case "DropDownWidth" when item is ToolStripComboBox combo && TryConvert<int>(p.Value, out var width) && width > 0: combo.DropDownWidth = width; break;
+        case "IntegralHeight" when item is ToolStripComboBox combo && TryConvert<bool>(p.Value, out var integral): combo.IntegralHeight = integral; break;
+        case "FlatStyle" when item is ToolStripComboBox combo && TryConvert<FlatStyle>(p.Value, out var flat): combo.FlatStyle = flat; break;
+        case "Sorted" when item is ToolStripComboBox combo && TryConvert<bool>(p.Value, out var sorted): combo.Sorted = sorted; break;
       }
     if (item is ToolStripDropDownItem parent)
       foreach (var op in component.Operations)

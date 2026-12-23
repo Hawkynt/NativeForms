@@ -641,20 +641,24 @@ public sealed partial class WinFormsMapping {
     },
     Map("ToolStripComboBox", "ToolStripControlHost", "ToolStripComboBox") with {
       Properties = [
-        ..Same("MaxDropDownItems"),
+        ..Same("DropDownHeight", "DropDownWidth", "IntegralHeight", "MaxDropDownItems", "MaxLength", "Sorted"),
         Enum("AutoCompleteMode"),
+        Enum("AutoCompleteSource"),
         Enum("DropDownStyle"),
+        Enum("FlatStyle"),
       ],
       Events = [
-        ..Same("DropDown", "DropDownClosed", "SelectedIndexChanged", "TextChanged"),
+        ..Same("DropDown", "DropDownClosed", "DropDownStyleChanged", "SelectedIndexChanged", "TextChanged", "TextUpdate"),
       ],
       Methods = [
-        ..Same("Items.Add", "Items.AddRange"),
+        ..Same("AutoCompleteCustomSource.Add", "AutoCompleteCustomSource.AddRange", "Items.Add", "Items.AddRange"),
       ],
     },
     Map("ToolStripTextBox", "ToolStripControlHost", "ToolStripTextBox") with {
       Properties = [
-        ..Same("AcceptsReturn", "AcceptsTab", "MaxLength", "Multiline", "ReadOnly"),
+        ..Same("AcceptsReturn", "AcceptsTab", "HideSelection", "MaxLength", "Multiline", "ReadOnly", "ShortcutsEnabled"),
+        Enum("AutoCompleteMode"),
+        Enum("AutoCompleteSource"),
         Enum("BorderStyle"),
         Enum("CharacterCasing"),
         Enum("TextBoxTextAlign"),
@@ -664,7 +668,10 @@ public sealed partial class WinFormsMapping {
         }, "The lines are the text split at its line breaks, and joined with Environment.NewLine, as in WinForms."),
       ],
       Events = [
-        ..Same("TextChanged"),
+        ..Same("AcceptsTabChanged", "BorderStyleChanged", "HideSelectionChanged", "ModifiedChanged", "MultilineChanged", "ReadOnlyChanged", "TextBoxTextAlignChanged", "TextChanged"),
+      ],
+      Methods = [
+        ..Same("AutoCompleteCustomSource.Add", "AutoCompleteCustomSource.AddRange"),
       ],
     },
     Map("ToolStripProgressBar", "ToolStripControlHost", "ToolStripProgressBarItem") with {
