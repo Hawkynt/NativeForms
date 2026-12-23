@@ -385,7 +385,7 @@ strategy (may differ per platform; note exceptions inline).
       `GTK_WINDOW_POPUP` + seat/GTK grabs; `ShowAt`/`Hide`/`Dismissed`; `Control.PointToScreen`)
       — hosts ComboBox drop-downs, menus, tooltips, calendar fly-outs; `Control.CreatePopup()` hands
       application code the same owned, light-dismiss surface (#52)
-- [x] `Component`/`IContainer` designer-free model (Timer/ToolTip/NotifyIcon/ContextMenuStrip are components; `Container` disposes in reverse order)
+- [x] `Component`/`IContainer` designer-free model (Timer/ToolTip/NotifyIcon/ContextMenuStrip are components; `Container` disposes in reverse order; every component, and `ImageList`, carries a caller `Tag`, #463)
 - [x] `Cursor`/`Cursors` + ambient `Control.Cursor` (WM_SETCURSOR / gdk named cursors; LinkLabel hand);
       `Cursor.FromBytes` builds a custom bitmap pointer from a `.cur` (hotspot honoured), an `.ani`
       (first frame) or any still image, realized natively (`gdk_cursor_new_from_pixbuf` / `CreateIconIndirect`);

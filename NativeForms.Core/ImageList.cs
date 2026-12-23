@@ -67,6 +67,10 @@ public sealed class ImageList : IDisposable {
   /// <summary>The fixed pixel size every image in this list has.</summary>
   public Size ImageSize { get; }
 
+  /// <summary>Arbitrary caller-owned data attached to the list, exactly like Windows Forms; the toolkit
+  /// never reads it.</summary>
+  public object? Tag { get; set; }
+
   /// <summary>The number of images stored.</summary>
   public int Count => _pixels.Count;
 

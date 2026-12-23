@@ -22,6 +22,7 @@ timer.Start(); // == Enabled = true
 |---|---|---|---|
 | `Enabled` | `bool` | `false` | Whether the timer is ticking. Setting the same value again is a no-op (no peer restart). |
 | `Interval` | `int` | `100` | The tick period in milliseconds. Throws `ArgumentOutOfRangeException` below 1. Setting it while the timer runs restarts the period at the new value. |
+| `Tag` | `object?` | `null` | Arbitrary caller data; the toolkit never reads it (every `Component` has it). |
 
 ### Methods
 

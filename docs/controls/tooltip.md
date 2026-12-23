@@ -35,6 +35,7 @@ toolTip.Dispose();               // detach everything, release popup and timer
 | `Popup` | event | | Raised just before a tip shows: `PopupEventArgs.ToolTipSize` (the default size; set it for an owner-drawn tip, clamped to at least 1×1) and `Cancel` (keep it from showing). |
 | `InitialDelay` | `int` | `500` | Milliseconds the pointer must rest on a control before its tip appears; clamped to at least 1. |
 | `SetToolTip(Control control, string? text)` | method | | Registers the hover text for a control, or removes the registration for a null/empty text. Backend-free — it may happen long before the control is realized. |
+| `Tag` | `object?` | `null` | Arbitrary caller data; the toolkit never reads it (every `Component` has it). |
 
 `ToolTip` is a component (`IDisposable`), not a control: one instance serves any number of
 controls through a per-control text map, a single shared popup and a single delay timer.

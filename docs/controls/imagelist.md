@@ -32,6 +32,7 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 | `Count` | `int` (read-only) | The number of images stored. |
 | `HasVariants` | `bool` (read-only) | Whether any entry carries per-DPI variants. |
 | `ImageSize` | `Size` (read-only) | The fixed pixel size every image in this list has — exactly like the WinForms namesake. |
+| `Tag` | `object?` | Arbitrary caller data; the toolkit never reads it. |
 | `Tint` | `Color?` | The colour template images are painted in at rest; `null` (default) = the theme's text colour. |
 | `TintCacheCapacity` | `int` | How many tinted images are kept (default 64); the oldest is dropped first. |
 

@@ -12,6 +12,10 @@ public abstract class Component : IDisposable {
   /// <summary>The container that owns (and will dispose) this component, or <see langword="null"/>.</summary>
   public IContainer? Container { get; internal set; }
 
+  /// <summary>Arbitrary caller-owned data attached to the component, exactly like Windows Forms' <c>Tag</c>
+  /// on its components; the toolkit never reads it.</summary>
+  public object? Tag { get; set; }
+
   /// <summary>Raised once, after the component has been disposed.</summary>
   public event EventHandler? Disposed;
 

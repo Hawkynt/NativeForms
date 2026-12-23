@@ -637,7 +637,7 @@ public sealed partial class WinFormsMapping {
     // Components.
     Map("Timer", Component, "Timer") with {
       Properties = [
-        ..Same("Enabled", "Interval"),
+        ..Same("Enabled", "Interval", "Tag"),
       ],
       Events = [
         ..Same("Tick"),
@@ -646,7 +646,7 @@ public sealed partial class WinFormsMapping {
     Map("ToolTip", Component, "ToolTip") with {
       Properties = [
         Unsupported("Active", WinFormsFallback.ConditionalCode, "The designer does not offer Active; set it in code."),
-        ..Same("AutoPopDelay", "InitialDelay", "OwnerDraw", "UseFading"),
+        ..Same("AutoPopDelay", "InitialDelay", "OwnerDraw", "Tag", "UseFading"),
       ],
       Events = [
         ..Same("Draw", "Popup"),
@@ -657,7 +657,7 @@ public sealed partial class WinFormsMapping {
     },
     Map("HelpProvider", Component, "HelpProvider") with {
       Properties = [
-        ..Same("HelpNamespace"),
+        ..Same("HelpNamespace", "Tag"),
       ],
       Methods = [
         ..Same("SetHelpKeyword", "SetHelpNavigator", "SetHelpString", "SetShowHelp"),
@@ -665,7 +665,7 @@ public sealed partial class WinFormsMapping {
     },
     Map("NotifyIcon", Component, "NotifyIcon") with {
       Properties = [
-        ..Same("Text", "Visible"),
+        ..Same("Tag", "Text", "Visible"),
       ],
       Events = [
         ..Same("Click", "DoubleClick"),
@@ -675,7 +675,7 @@ public sealed partial class WinFormsMapping {
     },
     Map("ErrorProvider", Component, "ErrorProvider") with {
       Properties = [
-        ..Same("BlinkRate"),
+        ..Same("BlinkRate", "Tag"),
         Enum("BlinkStyle"),
         Convert("Icon", WinFormsConversion.Image),
         Drop("ContainerControl", "Each icon goes into the parent of the control it marks; there is no container to name."),
@@ -690,7 +690,7 @@ public sealed partial class WinFormsMapping {
     },
     Map("ImageList", Component, "ImageList") with {
       Properties = [
-        ..Same("ImageSize"),
+        ..Same("ImageSize", "Tag"),
         Unsupported("ImageStream", WinFormsFallback.ConditionalCode, "The images are a binary-serialized stream in the .resx; add them to Images instead."),
       ],
       Methods = [

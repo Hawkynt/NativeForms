@@ -34,6 +34,7 @@ errors.Clear();                     // every error and per-control setting gone
 | `GetError(Control control)` | method | | The control's message, or an empty string. |
 | `SetIconAlignment(Control control, ErrorIconAlignment value)` / `GetIconAlignment` | method | `MiddleRight` | Where the icon sits: left or right of the control, level with its top, middle or bottom. A shown icon moves at once. |
 | `SetIconPadding(Control control, int padding)` / `GetIconPadding` | method | `0` | The gap in pixels between the control and its icon. A shown icon moves at once. |
+| `Tag` | `object?` | `null` | Arbitrary caller data; the toolkit never reads it (every `Component` has it). |
 | `Clear()` | method | | Removes every error, icon and per-control setting, and stops following the controls. |
 | `Dispose()` | method | | `Clear()`, then releases the tip and the blink timer. |
 
