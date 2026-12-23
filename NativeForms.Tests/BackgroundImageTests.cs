@@ -225,6 +225,18 @@ internal sealed class BackgroundImageTests {
   }
 
   [Test]
+  public void A_toggle_look_check_box_and_radio_button_show_it_on_their_button_face() {
+    var check = new CheckBox { Bounds = new(0, 0, 80, 30), Text = "On", Appearance = Appearance.Button, BackgroundImage = new HeadlessImage(10, 10), BackgroundImageLayout = ImageLayout.None };
+    var radio = new RadioButton { Bounds = new(0, 40, 80, 30), Text = "A", Appearance = Appearance.Button, BackgroundImage = new HeadlessImage(12, 12), BackgroundImageLayout = ImageLayout.None };
+    var (backend, _) = Realize(check, radio);
+
+    Assert.Multiple(() => {
+      Assert.That(Images(CanvasOf(backend, check).RaisePaint()), Does.Contain("image 10x10 @1,1,10,10"), "inside the one-pixel frame");
+      Assert.That(Images(CanvasOf(backend, radio).RaisePaint()), Does.Contain("image 12x12 @1,1,12,12"), "inside the one-pixel frame");
+    });
+  }
+
+  [Test]
   public void A_background_image_moves_a_platform_widget_to_the_canvas_and_back() {
     var button = new Button { Bounds = new(0, 0, 80, 30), Text = "Go", UseNativeWidget = true };
     var label = new Label { Bounds = new(0, 40, 80, 20), Text = "Hi", UseNativeWidget = true };

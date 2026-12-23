@@ -1754,9 +1754,7 @@ public partial class ListView : OwnerDrawnControl {
     var theme = this.Theme;
     var width = this.Width;
     var height = this.Height;
-    g.FillRectangle(this.BackColor, new Rectangle(0, 0, width, height));
-    if (_options?.BackgroundImage is not null)
-      this.PaintBackgroundImage(g, width, height);
+    this.PaintBackground(e, new Rectangle(0, 0, width, height));
 
     var headerHeight = this.HeaderHeight;
     if (headerHeight > 0)

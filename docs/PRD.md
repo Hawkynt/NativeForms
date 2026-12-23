@@ -460,13 +460,15 @@ strategy (may differ per platform; note exceptions inline).
       default `Tile`) with `BackgroundImageChanged`/`BackgroundImageLayoutChanged` (#440). Laid out as WinForms'
       `ControlPaint` lays it out (converted from its MIT source) and painted over `BackColor` behind the
       content: owner-drawn surfaces through `OwnerDrawnControl.PaintBackground` (panels, group boxes, tab
-      pages, user controls, labels, buttons, check boxes, radio buttons, picture boxes under the image,
+      pages, user controls, labels, buttons (on the face, as are the toggle-look check and radio buttons),
+      check boxes, radio buttons, picture boxes under the image,
       split containers, list views with WinForms' untiled default, tool/menu/status strips); a promotable
       control moves to the canvas while it has one; a `Form` hands it to its window, which paints it behind
       the children on Win32 (`WM_ERASEBKGND`), GTK (client layout `draw`) and Cocoa (content view
       `drawRect:`). Tiling is a loop of draws limited to the repainted area, allocation-free
       (`PaintAllocationTests`). `ToolStripItem.BackgroundImage`/`BackgroundImageLayout` paint in the item's
-      slot under the highlight; `ListView.BackgroundImageTiled` translates to the layout. Both live in the
+      slot under the highlight; `ListView.BackgroundImageTiled` is a switch over the layout (`Tile`/`None`) and the
+      list view paints `Control.BackgroundImage` (#524 gave it its own property, now folded in). Both live in the
       lazy `AppearanceState` (an item's in a part of its own), so the §4 budgets are unchanged
       (`BackgroundImageTests`, `DesignBackgroundImageMembersTests`). `UseWaitCursor` is the compat member
       of `Hawkynt.NativeForms.WinForms` (set on the control and every child, as WinForms does).

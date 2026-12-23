@@ -247,7 +247,7 @@ public class CheckBox : ButtonBase {
 
     var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
 
-    g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
+    this.PaintBackground(e, new Rectangle(0, 0, this.Width, this.Height));
     var content = this.LayOutGlyph(this.DisplayRectangle, theme.CheckBoxSize, out var box);
     if (this.FlatStyle == FlatStyle.Flat || (this.FlatStyle == FlatStyle.Popup && !this.IsHovered && !this.IsPressed))
       GlyphRenderer.DrawFlatCheckBox(g, theme, box, this.CheckState, this.Enabled, this.FlatGlyphFill, this.FlatGlyphBorder, this.FlatBorderSize);

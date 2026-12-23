@@ -460,9 +460,18 @@ public abstract class ButtonBase : OwnerDrawnControl {
   private protected abstract bool WouldBeNative(IPlatformBackend? backend);
 
   /// <summary>Whether a member asks for a face no platform widget draws: a flat or popup style, an aligned or
-  /// ellipsised caption.</summary>
+  /// ellipsised caption, a background image.</summary>
   private protected bool HasPaintedFace
-      => this.FlatStyle is FlatStyle.Flat or FlatStyle.Popup || this.AutoEllipsis || this.TextAlign != this.DefaultTextAlign;
+      => this.FlatStyle is FlatStyle.Flat or FlatStyle.Popup || this.AutoEllipsis || this.TextAlign != this.DefaultTextAlign
+      || this.BackgroundImage is not null;
+
+  /// <inheritdoc/>
+  /// <remarks>A platform button cannot paint a background image, so gaining or losing one moves the
+  /// control between the widget and the canvas.</remarks>
+  private protected override void OnBackgroundImageSettingsChanged() {
+    this.ReconsiderPromotion();
+    base.OnBackgroundImageSettingsChanged();
+  }
 
   /// <summary>Moves the control between the widget and the canvas when a property change crossed the gate.
   /// The swap runs both ways and is invisible to the application.</summary>
@@ -625,6 +634,12 @@ public abstract class ButtonBase : OwnerDrawnControl {
       GlyphRenderer.DrawButtonFace(g, theme, face, this.Enabled, fill);
     else
       g.FillRectangle(fill ?? theme.ControlBackground, face);
+
+    // On the face, inside the frame: Windows Forms paints a button's background image over its fill.
+    if (this.BackgroundImage is not null) {
+      var inner = Rectangle.Inflate(face, -1, -1);
+      this.PaintBackgroundImage(g, inner, inner);
+    }
 
     if (border is { FlatBorderSize: > 0 })
       g.DrawRectangle(border.FlatBorderColor, face, border.FlatBorderSize);
