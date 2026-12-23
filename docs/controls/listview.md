@@ -47,30 +47,51 @@ Inherits the common members of [`Control`](control.md).
 
 | Property | Type | Default | Description |
 |---|---|---|---|
+| `Activation` | `ItemActivation` | `Standard` | What activates an item: `Standard` a double-click, `OneClick` a single click (items then underline under the pointer), `TwoClick` a click on the already selected item. Enter always activates. |
+| `Alignment` | `ListViewAlignment` | `Top` | How the icon views flow: `Top`/`Default`/`SnapToGrid` fill rows left to right, `Left` fills columns top to bottom (ungrouped, non-virtual lists). |
+| `AllowColumnReorder` | `bool` | `false` | Whether a Details header can be dragged to another position; see `ColumnReordered` and `ColumnHeader.DisplayIndex`. |
+| `AutoArrange` | `bool` | `true` | Whether the icon views re-flow on resize. Off, the number of cells per row is kept from the first layout until `ArrangeIcons` or a view change. |
+| `BackgroundImage` | `IImage?` | `null` | An image painted behind the items, at the top-left or tiled. |
+| `BackgroundImageTiled` | `bool` | `false` | Whether `BackgroundImage` repeats across the client area. |
+| `BorderStyle` | `BorderStyle` | `Fixed3D` | The frame: `None`, or the themed border (`FixedSingle` and `Fixed3D` draw the same one). |
 | `CheckBoxes` | `bool` | `false` | Whether every item shows a themed check box; see `ListViewItem.Checked`. |
 | `CheckedIndices` | `IReadOnlyList<int>` | (live) | The indices of the currently checked items — a live view backed by the item states. |
 | `CheckedItems` | `IReadOnlyList<ListViewItem>` | (live) | The currently checked items — a live view over [`CheckedIndices`](listview.md). |
 | `Columns` | `ObservableList<ColumnHeader>` | empty | The columns for Details view. Mutating the collection repaints the control. |
 | `FocusedIndex` | `int` (get) | `-1` | The caret item keyboard navigation operates on, `-1` before any interaction. |
 | `FullRowSelect` | `bool` | `true` | Whether the selection highlight spans the full Details row; when `false` it covers only the first column. |
+| `GridLines` | `bool` | `false` | Whether Details draws grid lines between rows and columns. |
+| `GroupImageList` | `ImageList?` | `null` | The icon store for the group header images (`ListViewGroup.TitleImageIndex`/`TitleImageKey`). |
 | `Groups` | `ObservableList<ListViewGroup>` | empty | The groups items can join via `ListViewItem.Group`, rendered in this order. |
+| `HeaderStyle` | `ColumnHeaderStyle` | `Clickable` | The Details header row: `Clickable` raises `ColumnClick` and sorts, `Nonclickable` only shows it, `None` hides it. |
+| `HideSelection` | `bool` | `true` | Whether the selection highlight is hidden while the list does not have focus. |
+| `HotTracking` | `bool` | `false` | Turns on hover tracking the classic way: also sets `HoverSelection` and `Activation = OneClick`. |
+| `HoverSelection` | `bool` | `false` | Whether resting the pointer on an item selects it. |
 | `IsEditing` | `bool` (get) | `false` | Whether a label edit is currently in progress. |
 | `ItemHeight` | `int` | theme row height | Pixel height of a row and of the header. |
 | `Items` | `ObservableList<ListViewItem>` | empty | The items shown. Mutating the collection repaints; selection, caret and a pending label edit shift and prune with it. |
 | `ItemSorter` | `Comparison<ListViewItem>?` | `null` | A custom item ordering — the delegate-shaped stand-in for the classic `ListViewItemSorter`. Wins over `Sorting`; assigning a non-null comparison sorts immediately. |
 | `LabelEdit` | `bool` | `false` | Whether the user can edit item labels; see `BeginEdit`. |
+| `LabelWrap` | `bool` | `true` | Whether LargeIcon labels wrap onto two lines (an ellipsis ends a longer one); off, a label stays on one line. |
 | `LargeImageList` | `ImageList?` | `null` | The icon store for `LargeIcon` and `Tile` (via `ListViewItem.ImageIndex`); its image size drives those views' cell size. |
 | `MultiSelect` | `bool` | `true` | Whether Ctrl/Shift gestures can select more than one item. Turning it off collapses the selection to its first index. |
+| `OwnerDraw` | `bool` | `false` | Whether `DrawItem`, `DrawSubItem` and `DrawColumnHeader` paint the items and headers; see Notes. |
+| `Scrollable` | `bool` | `true` | Whether the list scrolls; off, no scroll bar shows and the wheel does nothing. |
 | `SelectedIndex` | `int` | `-1` | The first selected index, `-1` for none. Setting it replaces the whole selection and scrolls the item into view; out-of-range values coerce to `-1`. |
 | `SelectedIndices` | `IReadOnlyList<int>` (get) | empty | The selected indices, always sorted ascending. |
 | `SelectedItem` | `ListViewItem?` | `null` | The first selected item; setting selects it alone (by `IndexOf`). |
 | `SelectedItems` | `IReadOnlyList<ListViewItem>` (get) | empty | The selected items in index order — a live, allocation-free view over `SelectedIndices`. |
-| `ShowColumnHeaders` | `bool` | `true` | Whether the header row is shown (Details view only). |
+| `ShowColumnHeaders` | `bool` | `true` | Whether the header row is shown (Details view only); the same switch as `HeaderStyle != None`. |
 | `ShowGroups` | `bool` | `true` | Whether items render under their group's header section — in every view except `List`, like the classic control. No effect while `Groups` is empty. |
-| `SmallImageList` | `ImageList?` | `null` | The icon store for the remaining views; its image size drives the `SmallIcon` cell size. |
+| `ShowItemToolTips` | `bool` | `false` | Whether resting on an item shows its `ListViewItem.ToolTipText`. |
+| `SmallImageList` | `ImageList?` | `null` | The icon store for the remaining views and the column header icons; its image size drives the `SmallIcon` cell size. |
 | `Sorting` | `SortOrder` | `None` | The automatic sort direction over the item text (or the last clicked column's text). Assigning `Ascending`/`Descending` sorts immediately; `None` stops sorting without restoring the old order. |
+| `StateImageList` | `ImageList?` | `null` | Images shown before the icon by `ListViewItem.StateImageIndex`; with `CheckBoxes` on, its images 0 and 1 replace the check glyph. |
+| `TileSize` | `Size` | empty | The Tile view cell size; empty derives it from the large icon size. |
 | `TopIndex` | `int` (get) | `0` | Index of the first visible flattened row (scroll position). Group header rows count as rows; in the icon views a row spans a whole rank of cells. |
 | `View` | `ListViewView` | `Details` | Item arrangement. Changing it commits a pending label edit. |
+| `VirtualListSize` | `int` | `0` | The number of rows in `VirtualMode`. |
+| `VirtualMode` | `bool` | `false` | Whether items are served on demand by `RetrieveVirtualItem` instead of held in `Items`. |
 
 ### Events
 
@@ -78,19 +99,37 @@ Inherits the common members of [`Control`](control.md).
 |---|---|
 | `AfterLabelEdit` | Raised after a label edit finished. `LabelEditEventArgs` carries the `Item` index and the entered `Label` (`null` when the edit was cancelled); setting `CancelEdit` discards the text and keeps the item's current label. |
 | `BeforeLabelEdit` | Raised before a label edit opens; setting `CancelEdit` keeps the editor closed. |
-| `ColumnClick` | Raised when a Details column header is clicked, before any automatic sort; `ColumnClickEventArgs.Column` is the index into `Columns`. |
+| `CacheVirtualItems` | Raised in `VirtualMode` before a paint needs rows outside the range last announced; `StartIndex`/`EndIndex` is the visible range. |
+| `ColumnClick` | Raised when a clickable Details column header is clicked, before any automatic sort; `ColumnClickEventArgs.Column` is the index into `Columns`. |
+| `ColumnReordered` | Raised before a dragged header moves; `OldDisplayIndex`, `NewDisplayIndex` and `Header` describe the move, `Cancel` keeps the old order. |
+| `ColumnWidthChanged` | Raised after a column's width changed, by a divider drag or in code. |
+| `ColumnWidthChanging` | Raised while a divider is dragged; `NewWidth` can be adjusted and `Cancel` keeps the width. |
+| `DrawColumnHeader` | With `OwnerDraw`, paints one header cell; `DrawDefault = true` leaves it to the list. |
+| `DrawItem` | With `OwnerDraw`, paints one item (in Details, its row background); `DrawDefault = true` leaves it to the list. |
+| `DrawSubItem` | With `OwnerDraw`, paints one Details cell; `DrawDefault = true` leaves it to the list. |
+| `GroupCollapsedStateChanged` | Raised after a group was collapsed or expanded, by a click on its header glyph or in code. |
+| `GroupTaskLinkClick` | Raised when a group's `TaskLink` is clicked. |
 | `ItemActivate` | Raised when an item is activated — double-click or Enter on the caret item. |
 | `ItemCheck` | Raised before an item's check state flips. `ItemCheckEventArgs` (the same type [`CheckedListBox`](checkedlistbox.md) uses) carries `Index`, `CurrentValue` and a writable `NewValue`; a handler vetoes the flip by resetting `NewValue` to `CurrentValue`. |
 | `ItemChecked` | Raised after an item's check state flipped; `ItemCheckedEventArgs.Item` is the item. Vetoed flips raise nothing. |
+| `ItemDrag` | Raised when the user starts dragging an item. |
+| `ItemMouseHover` | Raised once when the pointer rests on an item. |
+| `ItemSelectionChanged` | Raised for every item whose selection changed, with `Item`, `ItemIndex` and `IsSelected`. |
+| `RetrieveVirtualItem` | Raised in `VirtualMode` for each row painted or queried; the handler sets `Item`. |
+| `SearchForVirtualItem` | Raised in `VirtualMode` by `FindItemWithText`; the handler sets `Index` to the match. |
 | `SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes — a Shift range over ten rows is one event. |
+| `VirtualItemsSelectionRangeChanged` | Raised in `VirtualMode` when a range of rows was selected or cleared at once (Shift range, Ctrl+A, clearing). |
 
 ### Methods
 
 | Method | Description |
 |---|---|
+| `ArrangeIcons()` | Re-flows the icon views now; with `AutoArrange` off this takes the current width as the new cells-per-row count. |
 | `BeginEdit(int index)` | Starts editing the given item's label: a hosted native text box appears over it, pre-filled and fully selected. Throws `InvalidOperationException` while `LabelEdit` is off. |
 | `EndEdit(bool cancel)` | Ends a pending label edit, committing the editor's text (or discarding it when `cancel` is set), then raises `AfterLabelEdit` — whose handler may still veto the commit. A no-op with no edit in progress. |
 | `EnsureVisible(int index)` | Scrolls so the given item is inside the visible row window. |
+| `FindItemWithText(string text, bool includeSubItemsInSearch = false, int startIndex = 0, bool isPrefixSearch = true)` | The first item from `startIndex` whose text (or, optionally, a sub-item's) starts with `text`, ignoring case; `null` for none. In `VirtualMode` it asks `SearchForVirtualItem`. |
+| `GetItemAt(int x, int y)` | The item under a client point, or `null`. |
 | `GetItemBounds(int index)` | The item's cell rectangle in client coordinates for the current scroll position (possibly outside the visible area). Details and List cells span the full control width. Throws for out-of-range indices. |
 | `Sort()` | Sorts `Items` in place — stably — by `ItemSorter` when set, else by the active column's text in the `Sorting` direction; a no-op while neither is active. Selected items stay selected and the caret follows its item. |
 
@@ -106,9 +145,11 @@ Constructors: `ListViewItem()`, `ListViewItem(string text)`,
 | `Image` | `IImage?` | `null` | The explicit icon; `null` falls back to `ImageIndex`. |
 | `ImageIndex` | `int` | `-1` | Index into the owner's image list (large or small, per view), `-1` for none. |
 | `Selected` | `bool` | `false` | Whether the item is selected. Writes on an attached item change the owner's selection (respecting `MultiSelect`) and raise its event; detached items just store the flag. |
+| `StateImageIndex` | `int` | `-1` | Index into the owner's `StateImageList`, `-1` for none. |
 | `SubItems` | `List<string>` (get) | empty | Texts for the remaining Details columns, in column order; the Tile view shows the first as its greyed second line. |
 | `Tag` | `object?` | `null` | Arbitrary caller data. |
 | `Text` | `string` | `""` | Primary label — first column in Details, the whole cell in every other view. Setting it repaints an attached control. |
+| `ToolTipText` | `string` | `""` | The tip shown while `ShowItemToolTips` is on. |
 
 | Method | Description |
 |---|---|
@@ -120,8 +161,13 @@ Constructors: `ListViewGroup()`, `ListViewGroup(string header)`.
 
 | Member | Type | Default | Description |
 |---|---|---|---|
+| `CollapsedState` | `ListViewGroupCollapsedState` | `Default` | `Default` shows no collapse glyph; `Expanded`/`Collapsed` show one, and `Collapsed` hides the group's items. |
+| `Footer` | `string` | `""` | A line shown below the group's items. |
 | `Header` | `string` | `""` | The caption shown in the group's header row. |
+| `Subtitle` | `string` | `""` | Greyed text after the caption. |
 | `Tag` | `object?` | `null` | Arbitrary caller data. |
+| `TaskLink` | `string` | `""` | A link at the header's trailing edge; a click raises `GroupTaskLinkClick`. |
+| `TitleImageIndex` / `TitleImageKey` | `int` / `string?` | `-1` / `null` | The header icon from `GroupImageList`; the index wins. |
 
 ### ColumnHeader
 
@@ -129,9 +175,12 @@ Constructors: `ColumnHeader()`, `ColumnHeader(string text)`, `ColumnHeader(strin
 
 | Member | Type | Default | Description |
 |---|---|---|---|
+| `DisplayIndex` | `int` | its index | Where the column is shown. Setting it moves the column (the model order in `Columns` stays); set before the column is added, it is applied when it joins. |
+| `ImageIndex` / `ImageKey` | `int` / `string?` | `-1` / `null` | The header icon from the owner's `SmallImageList`; the index wins. |
+| `Tag` | `object?` | `null` | Arbitrary caller data. |
 | `Text` | `string` | `""` | Header caption. |
 | `TextAlign` | `ContentAlignment` | `MiddleLeft` | Alignment of header and cell text. |
-| `Width` | `int` | `120` | Column width in pixels. |
+| `Width` | `int` | `120` | Column width in pixels; a header divider drag changes it (see `ColumnWidthChanging`). |
 
 ### ListViewView
 
@@ -213,13 +262,29 @@ maps through the display order, and selection changes scroll the caret into view
 it in place does not repaint. Setting `Text` (or any collection or selection change) does; after
 in-place sub-item edits, call `Invalidate()`.
 
-**Not yet implemented** (per `docs/PRD.md` §7.4): a virtual-mode item API.
+**Owner draw.** With `OwnerDraw` on, every painted item raises `DrawItem`, every Details cell
+`DrawSubItem` and every header cell `DrawColumnHeader`. The arguments carry the toolkit's `IGraphics`,
+the bounds, the item and its `ListViewItemStates`, plus `DrawBackground`/`DrawText`/`DrawFocusRectangle`
+helpers that paint the themed parts; setting `DrawDefault` hands the element back to the list. With no
+handler attached the list paints as usual. The argument objects are reused, so painting allocates
+nothing; do not keep them past the handler.
+
+**Columns.** Dragging a header divider (the pointer shows the resize cursor within 3 px) resizes the
+column through `ColumnWidthChanging`/`ColumnWidthChanged`. With `AllowColumnReorder`, dragging a
+header moves it; an accent bar marks the drop slot and `ColumnReordered` can cancel. A drag that moves
+raises no `ColumnClick`.
+
+**Hover.** `HoverSelection`, `ItemMouseHover` and item tool tips share one timer that starts when the
+pointer rests on an item and stops when it leaves; nothing runs while none of them is in use.
 
 ## Differences from System.Windows.Forms.ListView
 
 - **`View` defaults to `Details`**, not WinForms' `LargeIcon` — the multi-column grid is the common case here.
 - **`FullRowSelect` defaults to `true`** (WinForms: `false`).
 - **Sorting is richer than the classic label-only model**: `Sorting` in WinForms compares item labels regardless of column; here a Details header click sorts by the *clicked* column, repeat clicks flip the direction, and the active column carries a themed sort glyph. `ItemSorter` is a `Comparison<ListViewItem>` delegate instead of an `IComparer` (`ListViewItemSorter`).
-- **`ShowColumnHeaders` replaces `HeaderStyle`** — a `bool` instead of the `ColumnHeaderStyle` enum; headers are never clickable-vs-nonclickable styled, they always raise `ColumnClick`.
+- **`ShowColumnHeaders`** is a `bool` shortcut next to `HeaderStyle`.
+- **`DrawListViewSubItemEventArgs.Text`** carries the cell text, since sub-items are strings (WinForms: `e.SubItem.Text`); the draw arguments' `Graphics` is the toolkit's `IGraphics`.
+- **`BorderStyle.FixedSingle` and `Fixed3D`** draw the same themed frame.
+- **`Alignment = Left`** applies to ungrouped, non-virtual icon views; grouped and virtual lists keep the row flow.
 - `ItemActivate`, `BeforeLabelEdit` and `AfterLabelEdit` exist as in WinForms. `ItemCheck` uses the shared bool-based `ItemCheckEventArgs` (see [checkedlistbox.md](checkedlistbox.md)), not `CheckState`.
-- No `VirtualMode`/`RetrieveVirtualItem` (painting is virtualized regardless), no `HitTest`/`InsertionMark`/`HotTracking`, no per-subitem objects (`SubItems` is a `List<string>`).
+- No `HitTest`/`InsertionMark`, no per-subitem objects (`SubItems` is a `List<string>`), and no `RightToLeftLayout` yet.

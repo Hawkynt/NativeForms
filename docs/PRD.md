@@ -759,8 +759,18 @@ strategy (may differ per platform; note exceptions inline).
       sort arrows, virtualized paint in every view, `GetItemAt` client hit-testing (every view,
       groups, header, scroll bar, virtual rows), `ItemDrag` (`ItemDragEventArgs`: a left press on an
       item that travels 4 px; empty space stays a rubber band, and a press on an already-selected item
-      defers its click to release so a multi-selection drags whole) done; virtual-mode item API and
-      `ColumnHeader` change-repaint wiring (`Changed` is only observed by TreeListView) pending
+      defers its click to release so a multi-selection drags whole) done; the Windows Forms options
+      (#451): `GridLines`, `HeaderStyle`, `AllowColumnReorder` + `ColumnReordered` and
+      `ColumnHeader.DisplayIndex`, divider resize with `ColumnWidthChanging`/`ColumnWidthChanged`,
+      `HotTracking`/`HoverSelection`/`Activation`, `ItemMouseHover`, item tool tips, `LabelWrap`,
+      `AutoArrange`/`ArrangeIcons`, `Alignment`, `BorderStyle`, `Scrollable`, `HideSelection`,
+      `StateImageList`, `GroupImageList`, `TileSize`, background image (tiled or not), collapsible
+      groups with subtitle/footer/task link (`GroupCollapsedStateChanged`, `GroupTaskLinkClick`),
+      `OwnerDraw` with `DrawItem`/`DrawSubItem`/`DrawColumnHeader` (reused `IGraphics` args,
+      `DrawDefault`), `ItemSelectionChanged`, the virtual-mode events (`CacheVirtualItems`,
+      `SearchForVirtualItem` via `FindItemWithText`, `VirtualItemsSelectionRangeChanged`) and
+      `ColumnHeader.ImageIndex`/`ImageKey`/`Tag` with change repaint done, all mapped by the import;
+      `RightToLeftLayout` pending (#456)
 - [~] `TreeView` (owner) — nodes with expand/collapse (themed +/− glyphs, cancelable
       Before/After pipeline), per-node icons (`ImageIndex`/`SelectedImageIndex` via `ImageList`,
       lazily materialized), checkboxes (`AfterCheck`, shared `CheckGlyph`), full keyboard nav
