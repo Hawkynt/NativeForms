@@ -280,7 +280,7 @@ internal static unsafe partial class NativeMethods {
     public uint dwHoverTime;
   }
 
-  /// <summary>A width/height pair, as filled in by <see cref="GetTextExtentPoint32W"/>.</summary>
+  /// <summary>A width/height pair, as filled in by <c>GetTextExtentPoint32W</c>.</summary>
   [StructLayout(LayoutKind.Sequential)]
   internal struct SIZE {
     /// <summary>The horizontal extent.</summary>
@@ -288,23 +288,6 @@ internal static unsafe partial class NativeMethods {
 
     /// <summary>The vertical extent.</summary>
     public int cy;
-  }
-
-  /// <summary>
-  /// A glyph's horizontal metrics, as filled in by <see cref="GetCharABCWidthsW"/>: the space before
-  /// the ink (<see cref="abcA"/>), the ink (<see cref="abcB"/>) and the space after it
-  /// (<see cref="abcC"/>), which is negative when the ink reaches past the advance.
-  /// </summary>
-  [StructLayout(LayoutKind.Sequential)]
-  internal struct ABC {
-    /// <summary>The distance from the pen position to the ink's left edge.</summary>
-    public int abcA;
-
-    /// <summary>The width of the ink.</summary>
-    public uint abcB;
-
-    /// <summary>The distance from the ink's right edge to the next pen position.</summary>
-    public int abcC;
   }
 
   /// <summary>A device-independent-bitmap header describing pixel layout for <see cref="CreateDIBSection"/>.</summary>
@@ -717,11 +700,15 @@ internal static unsafe partial class NativeMethods {
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool GetTextExtentPoint32W(nint hdc, string lpString, int c, out SIZE lpSize);
 
-  /// <summary>Reads the ABC widths of the characters <paramref name="first"/>..<paramref name="last"/> in the DC's
-  /// current TrueType font; fails for raster fonts.</summary>
+  /// <summary>Measures the extent of <paramref name="c"/> UTF-16 units at <paramref name="lpString"/>, without a string.</summary>
+  [LibraryImport("gdi32.dll", EntryPoint = "GetTextExtentPoint32W")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static unsafe partial bool GetTextExtentPoint32W(nint hdc, char* lpString, int c, out SIZE lpSize);
+
+  /// <summary>Draws <paramref name="c"/> UTF-16 units at a pen position, with no rectangle, options or spacing array.</summary>
   [LibraryImport("gdi32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]
-  internal static partial bool GetCharABCWidthsW(nint hdc, uint first, uint last, out ABC abc);
+  internal static unsafe partial bool ExtTextOutW(nint hdc, int x, int y, uint options, nint lprect, char* lpString, uint c, nint lpDx);
 
   /// <summary>Creates a memory device context compatible with the given DC.</summary>
   [LibraryImport("gdi32.dll")]
