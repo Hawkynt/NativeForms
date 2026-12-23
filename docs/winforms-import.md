@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 13 |
-| partial | 48 |
+| mapped | 18 |
+| partial | 43 |
 | unsupported | 31 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 459 |
+| native | 514 |
 | translate | 4 |
 | compat | 1 |
 | drop | 19 |
 | unsupported | 19 |
-| not mapped yet | 892 |
+| not mapped yet | 837 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -58,7 +58,7 @@ only where its behaviour is clear.
 | `Chart` | – | unsupported | – | – |
 | `CheckBox` | `CheckBox` | partial | 3/9 | 2/3 |
 | `CheckedListBox` | `CheckedListBox` | mapped | 3/3 | 1/1 |
-| `ColorDialog` | `ColorDialog` | partial | 1/6 | – |
+| `ColorDialog` | `ColorDialog` | mapped | 6/6 | – |
 | `ColumnHeader` | `ColumnHeader` | partial | 3/7 | – |
 | `ComboBox` | `ComboBox` | mapped | 14/14 | 8/8 |
 | `ContextMenu` | – | unsupported | 0/1 | 0/2 |
@@ -75,8 +75,8 @@ only where its behaviour is clear.
 | `DomainUpDown` | `DomainUpDown` | mapped | 3/3 | 1/1 |
 | `ErrorProvider` | `ErrorProvider` | partial | 4/9 | 0/1 |
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
-| `FolderBrowserDialog` | `FolderBrowserDialog` | partial | 2/12 | – |
-| `FontDialog` | `FontDialog` | partial | 1/15 | 0/1 |
+| `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
+| `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
 | `Form` | `Form` | partial | 16/30 | 5/23 |
 | `GroupBox` | `GroupBox` | partial | 1/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
@@ -94,7 +94,7 @@ only where its behaviour is clear.
 | `MonthCalendar` | `MonthCalendar` | partial | 17/18 | 2/3 |
 | `NotifyIcon` | `NotifyIcon` | partial | 2/8 | 4/10 |
 | `NumericUpDown` | `NumericUpDown` | partial | 6/7 | 1/1 |
-| `OpenFileDialog` | `OpenFileDialog` | partial | 1/5 | – |
+| `OpenFileDialog` | `OpenFileDialog` | mapped | 5/5 | – |
 | `PageSetupDialog` | – | unsupported | 0/9 | – |
 | `Panel` | `Panel` | partial | 2/4 | 0/1 |
 | `PictureBox` | `PictureBox` | partial | 3/7 | 0/3 |
@@ -106,7 +106,7 @@ only where its behaviour is clear.
 | `PropertyGrid` | `PropertyGrid` | partial | 0/26 | 1/5 |
 | `RadioButton` | `RadioButton` | partial | 1/7 | 1/2 |
 | `RichTextBox` | `RichTextBox` | partial | 2/8 | 1/7 |
-| `SaveFileDialog` | `SaveFileDialog` | partial | 0/4 | – |
+| `SaveFileDialog` | `SaveFileDialog` | mapped | 4/4 | – |
 | `SplitContainer` | `SplitContainer` | partial | 10/13 | 1/2 |
 | `Splitter` | – | unsupported | 0/3 | 0/2 |
 | `SplitterPanel` | `Panel` | mapped | – | – |
@@ -219,13 +219,12 @@ Derives from `ListBox`.
 - Events:
   - mapped: `ItemCheck`
 
-### `ColorDialog` → `ColorDialog` (partial)
+### `ColorDialog` → `ColorDialog` (mapped)
 
 Derives from `CommonDialog`.
 
 - Properties:
-  - mapped: `Color`
-  - not mapped yet: `AllowFullOpen`, `AnyColor`, `FullOpen`, `ShowHelp`, `SolidColorOnly`
+  - mapped: `AllowFullOpen`, `AnyColor`, `Color`, `FullOpen`, `ShowHelp`, `SolidColorOnly`
 
 ### `ColumnHeader` → `ColumnHeader` (partial)
 
@@ -332,24 +331,22 @@ Derives from `Panel`.
 - Properties:
   - mapped: `FlowDirection` (enum), `WrapContents`
 
-### `FolderBrowserDialog` → `FolderBrowserDialog` (partial)
+### `FolderBrowserDialog` → `FolderBrowserDialog` (mapped)
 
 Derives from `CommonDialog`.
 
 - Properties:
-  - mapped: `Description`, `SelectedPath`
-  - not mapped yet: `AddToRecent`, `AutoUpgradeEnabled`, `InitialDirectory`, `Multiselect`, `OkRequiresInteraction`, `RootFolder`, `ShowHiddenFiles`, `ShowNewFolderButton`, `ShowPinnedPlaces`, `UseDescriptionForTitle`
+  - mapped: `AddToRecent`, `AutoUpgradeEnabled`, `Description`, `InitialDirectory`, `Multiselect`, `OkRequiresInteraction`, `RootFolder`, `SelectedPath`, `ShowHiddenFiles`, `ShowNewFolderButton`, `ShowPinnedPlaces`, `UseDescriptionForTitle`
 
-### `FontDialog` → `FontDialog` (partial)
+### `FontDialog` → `FontDialog` (mapped)
 
 Derives from `CommonDialog`.
 
 - Properties:
-  - mapped: `Font` (font)
-  - not mapped yet: `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `Color`, `FixedPitchOnly`, `FontMustExist`, `MaxSize`, `MinSize`, `ScriptsOnly`, `ShowApply`, `ShowColor`, `ShowEffects`, `ShowHelp`
+  - mapped: `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `Color`, `FixedPitchOnly`, `Font` (font), `FontMustExist`, `MaxSize`, `MinSize`, `ScriptsOnly`, `ShowApply`, `ShowColor`, `ShowEffects`, `ShowHelp`
 
 - Events:
-  - not mapped yet: `Apply`
+  - mapped: `Apply`
 
 ### `Form` → `Form` (partial)
 
@@ -536,13 +533,12 @@ Derives from `UpDownBase`.
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
 
-### `OpenFileDialog` → `OpenFileDialog` (partial)
+### `OpenFileDialog` → `OpenFileDialog` (mapped)
 
 Derives from `FileDialog`.
 
 - Properties:
-  - mapped: `Multiselect`
-  - not mapped yet: `ReadOnlyChecked`, `SelectReadOnly`, `ShowPreview`, `ShowReadOnly`
+  - mapped: `Multiselect`, `ReadOnlyChecked`, `SelectReadOnly`, `ShowPreview`, `ShowReadOnly`
 
 ### `Panel` → `Panel` (partial)
 
@@ -621,12 +617,12 @@ Derives from `TextBoxBase`.
   - mapped: `LinkClicked`
   - not mapped yet: `ContentsResized`, `HScroll`, `ImeChange`, `Protected`, `SelectionChanged`, `VScroll`
 
-### `SaveFileDialog` → `SaveFileDialog` (partial)
+### `SaveFileDialog` → `SaveFileDialog` (mapped)
 
 Derives from `FileDialog`.
 
 - Properties:
-  - not mapped yet: `CheckWriteAccess`, `CreatePrompt`, `ExpandedMode`, `OverwritePrompt`
+  - mapped: `CheckWriteAccess`, `CreatePrompt`, `ExpandedMode`, `OverwritePrompt`
 
 ### `SplitContainer` → `SplitContainer` (partial)
 
@@ -1038,21 +1034,20 @@ Derives from `Control`.
 ### `CommonDialog` → `CommonDialog`
 
 - Properties:
-  - not mapped yet: `Tag`
+  - mapped: `Tag`
 
 - Events:
-  - not mapped yet: `HelpRequest`
+  - mapped: `HelpRequest`
 
 ### `FileDialog` → `FileDialog`
 
 Derives from `CommonDialog`.
 
 - Properties:
-  - mapped: `FileName`, `Filter`, `FilterIndex`, `InitialDirectory`, `Title`
-  - not mapped yet: `AddExtension`, `AddToRecent`, `AutoUpgradeEnabled`, `CheckFileExists`, `CheckPathExists`, `DefaultExt`, `DereferenceLinks`, `OkRequiresInteraction`, `RestoreDirectory`, `ShowHelp`, `ShowHiddenFiles`, `ShowPinnedPlaces`, `SupportMultiDottedExtensions`, `ValidateNames`
+  - mapped: `AddExtension`, `AddToRecent`, `AutoUpgradeEnabled`, `CheckFileExists`, `CheckPathExists`, `DefaultExt`, `DereferenceLinks`, `FileName`, `Filter`, `FilterIndex`, `InitialDirectory`, `OkRequiresInteraction`, `RestoreDirectory`, `ShowHelp`, `ShowHiddenFiles`, `ShowPinnedPlaces`, `SupportMultiDottedExtensions`, `Title`, `ValidateNames`
 
 - Events:
-  - not mapped yet: `FileOk`
+  - mapped: `FileOk`
 
 ### `ToolStripItem` → `ToolStripItem`
 
