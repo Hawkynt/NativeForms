@@ -44,6 +44,9 @@ internal sealed class TransformedGraphics(IGraphics inner, Point origin, double 
   public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming)
     => inner.DrawText(text, this.F(font), color, this.R(bounds), alignment, trimming);
 
+  public void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise)
+    => inner.DrawTextRotated(text, this.F(font), color, this.R(bounds), clockwise);
+
   public Size MeasureText(string text, Font font) {
     var size = inner.MeasureText(text, this.F(font));
     return scale == 1 ? size : new((int)Math.Ceiling(size.Width / scale), (int)Math.Ceiling(size.Height / scale));

@@ -302,6 +302,25 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
   }
 
   /// <inheritdoc />
+  public void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise) {
+    if (string.IsNullOrEmpty(text))
+      return;
+
+    var layout = PrepareLayout(text, font);
+    var (textWidth, textHeight) = LayoutSize(layout);
+    this.PushClip(bounds);
+    NativeMethods.cairo_save(_cr);
+    NativeMethods.cairo_translate(_cr, bounds.X + (bounds.Width / 2.0), bounds.Y + (bounds.Height / 2.0));
+    NativeMethods.cairo_rotate(_cr, clockwise ? Math.PI / 2 : -Math.PI / 2);
+    SetSource(color);
+    NativeMethods.cairo_move_to(_cr, -textWidth / 2.0, -textHeight / 2.0);
+    NativeMethods.pango_cairo_update_layout(_cr, layout);
+    NativeMethods.pango_cairo_show_layout(_cr, layout);
+    NativeMethods.cairo_restore(_cr);
+    this.PopClip();
+  }
+
+  /// <inheritdoc />
   public Size MeasureText(string text, Font font) {
     if (string.IsNullOrEmpty(text))
       return Size.Empty;

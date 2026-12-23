@@ -574,6 +574,38 @@ internal sealed class Win32Graphics : IGraphics {
     NativeMethods.SelectObject(this._hdc, oldFont);
   }
 
+  /// <summary>
+  /// Draws text turned a quarter, centred in <paramref name="bounds"/>, through a GDI font with an
+  /// escapement: 2700 tenths of a degree reads top to bottom, 900 bottom to top. The pen position is the
+  /// upright text's top-left corner, which the turn carries to the box's top-right (clockwise) or
+  /// bottom-left (anticlockwise) corner.
+  /// </summary>
+  public unsafe void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise) {
+    if (string.IsNullOrEmpty(text))
+      return;
+
+    var size = MeasureText(this._hdc, text, font, this._dpi);
+    var hFont = Win32FontCache.GetRotated(font, this._dpi, clockwise ? 2700 : 900);
+    if (hFont == 0)
+      return;
+
+    var cx = bounds.X + (bounds.Width / 2);
+    var cy = bounds.Y + (bounds.Height / 2);
+    var (x, y) = clockwise
+        ? (cx + (size.Height / 2), cy - (size.Width / 2))
+        : (cx - (size.Height / 2), cy + (size.Width / 2));
+
+    this.PushClip(bounds);
+    var oldFont = NativeMethods.SelectObject(this._hdc, hFont);
+    NativeMethods.SetBkMode(this._hdc, NativeMethods.TRANSPARENT);
+    NativeMethods.SetTextColor(this._hdc, ToColorRef(color));
+    fixed (char* chars = text)
+      NativeMethods.ExtTextOutW(this._hdc, x, y, 0, 0, chars, (uint)text.Length, 0);
+
+    NativeMethods.SelectObject(this._hdc, oldFont);
+    this.PopClip();
+  }
+
   /// <inheritdoc/>
   public Size MeasureText(string text, Font font) => MeasureText(this._hdc, text, font, this._dpi);
 

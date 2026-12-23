@@ -362,6 +362,24 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
       this.PopClip();
   }
 
+  /// <summary>
+  /// Draws text turned a quarter about the centre of <paramref name="bounds"/>. The canvas context is
+  /// flipped (y grows downward), so a positive angle turns clockwise, as on the other backends.
+  /// </summary>
+  public void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise) {
+    if (text.Length == 0)
+      return;
+
+    var size = this.MeasureText(text, font);
+    this.PushClip(bounds);
+    CocoaNative.CGContextSaveGState(_context);
+    CocoaNative.CGContextTranslateCTM(_context, bounds.X + (bounds.Width / 2.0), bounds.Y + (bounds.Height / 2.0));
+    CocoaNative.CGContextRotateCTM(_context, clockwise ? Math.PI / 2 : -Math.PI / 2);
+    CocoaNative.TryDrawText(_context, text, font, -size.Width / 2.0, (-size.Height / 2.0) + (size.Height * 0.8), color);
+    CocoaNative.CGContextRestoreGState(_context);
+    this.PopClip();
+  }
+
   public Size MeasureText(string text, Font font)
       => CocoaNative.TryMeasure(text, font, out var width, out var height)
           ? new((int)Math.Ceiling(width), (int)Math.Ceiling(height))

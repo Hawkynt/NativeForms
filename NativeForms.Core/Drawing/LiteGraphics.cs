@@ -57,6 +57,9 @@ internal sealed class LiteGraphics : IGraphics {
   public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming)
       => _inner.DrawText(text, font, color, bounds, alignment, trimming);
 
+  public void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise)
+      => _inner.DrawTextRotated(text, font, color, bounds, clockwise);
+
   public string Ellipsize(string text, Font font, int maxWidth) => _inner.Ellipsize(text, font, maxWidth);
 
   /// <summary>A flat fill in the midpoint of the two colours, rounded corners kept.</summary>
