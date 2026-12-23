@@ -1473,17 +1473,20 @@ public partial class Ribbon : OwnerDrawnControl {
   private void PaintItem(IGraphics g, ITheme theme, RibbonItem item, bool pressed, bool hovered, Rectangle bounds, bool isLarge) {
     var isChecked = item is RibbonToggleButton { Checked: true };
 
-    if (pressed)
+    // A checked chip is a selection: its fill and its caption are the theme's selection pair, so the
+    // caption contrasts with the chip under any theme.
+    var selected = pressed || isChecked;
+    if (selected)
       GlyphRenderer.FillSelection(g, theme, bounds);
-    else if (hovered || isChecked)
+    else if (hovered)
       g.FillRectangle(theme.HeaderBackground, bounds);
 
     if (isChecked)
       g.DrawRectangle(theme.Accent, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
 
-    var textColor = !item.Enabled ? theme.DisabledText : pressed ? theme.SelectionText : theme.ControlText;
+    var textColor = !item.Enabled ? theme.DisabledText : selected ? theme.SelectionText : theme.ControlText;
     var iconEdge = isLarge ? this.LargeIconSize : this.SmallIconSize;
-    var icon = item.ResolveImage(this.Backend, IconPlacement.DeviceSize(g, new Size(iconEdge, iconEdge)), theme, pressed ? ImageDrawState.Selected : ImageDrawState.Normal);
+    var icon = item.ResolveImage(this.Backend, IconPlacement.DeviceSize(g, new Size(iconEdge, iconEdge)), theme, selected ? ImageDrawState.Selected : ImageDrawState.Normal);
     var font = theme.DefaultFont;
 
     if (isLarge) {

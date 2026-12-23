@@ -238,6 +238,10 @@ under the classic theme or with a ComCtl32 older than 6, the same parts come fro
 box, which Windows draws as a fixed 13 px bitmap whatever the DPI. The painted twin scales with the
 display, so at 150 % it is the larger of the two.
 
+The parts follow the desktop's style only while the application does: with an `Application.Theme` other
+than the backend's own, Core declines them before they reach uxtheme and paints them from that theme
+(#425).
+
 **Stock children see through to what is painted behind them.** A stock check box, radio button, label
 or link label asks its parent for a background brush (`WM_CTLCOLOR*`). A painted surface answers by
 painting itself into the child's DC, shifted and clipped to the child, and handing back a hollow

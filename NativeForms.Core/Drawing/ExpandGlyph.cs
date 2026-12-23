@@ -22,7 +22,7 @@ internal static class ExpandGlyph {
   public static void Draw(IGraphics g, ITheme theme, int cellLeft, int y, int cellWidth, int cellHeight, bool expanded) {
     var size = SizeFor(theme);
     var box = new Rectangle(cellLeft + ((cellWidth - size) / 2), y + ((cellHeight - size) / 2), size, size);
-    if (g.DrawThemePart(expanded ? ThemePart.TreeGlyphExpanded : ThemePart.TreeGlyphCollapsed, ThemePartState.Normal, box))
+    if (g.TryDrawThemePart(expanded ? ThemePart.TreeGlyphExpanded : ThemePart.TreeGlyphCollapsed, ThemePartState.Normal, box))
       return;
 
     g.FillRectangle(theme.FieldBackground, box);

@@ -125,7 +125,9 @@ public interface IGraphics {
   /// <remarks>
   /// This is what keeps an owner-drawn twin indistinguishable from the stock control beside it: on
   /// Windows the parts come from the visual style (XP, 7, 10, 11 — whatever the desktop runs) at the
-  /// surface's DPI, and from the classic frame controls when visual styles are off.
+  /// surface's DPI, and from the classic frame controls when visual styles are off. Controls call it
+  /// through <see cref="ThemeParts.TryDrawThemePart"/>, which declines while an application theme of
+  /// its own is set.
   /// </remarks>
   bool DrawThemePart(ThemePart part, ThemePartState state, Rectangle bounds) => false;
 
