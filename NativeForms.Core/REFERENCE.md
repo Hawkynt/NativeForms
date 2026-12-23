@@ -1202,6 +1202,7 @@ Inherits `OwnerDrawnControl`.
 | `CommitLinkedEdit` | `void CommitLinkedEdit()` | Ends a linked edit keeping its text, raising `LinkedEditCommitted`; ends a snippet session. |
 | `Copy` | `void Copy()` | Copies the selection to the clipboard; does nothing when nothing is selected. With several carets, their selections are copied one per line. |
 | `Cut` | `void Cut()` | Moves the selection to the clipboard; does nothing when nothing is selected. With several carets, their selections are cut one per line. |
+| `DeselectAll` | `void DeselectAll()` | Collapses the selection to a caret at its start, leaving the text alone — what `SelectionLength = 0` does. |
 | `FindNext` | `bool FindNext(CodeSearchOptions options, bool backward = false)` | Selects the next match after the selection (or the previous one before it), wrapping around the document, and scrolls to it. `false` when there is none. |
 | `Find` | `CodeSearchResult Find(CodeSearchOptions options)` | Every match of `options` in document order; does not move the selection. An invalid regular expression or a timeout yields no matches and an `Error`. |
 | `FoldAll` | `void FoldAll()` | Folds every section. |
@@ -1229,6 +1230,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `Paste` | `void Paste()` | Replaces the selection with the clipboard text (line breaks normalized to '\n'); does nothing when the clipboard holds no text. With several carets, a text of as many lines as there are carets gives each caret its own line; any other text is pasted at every caret. |
+| `Paste` | `void Paste(string text)` | Replaces the selection with `text` (line breaks normalized to '\n') as one undoable edit — `Paste` without the clipboard. It is the program's own write, so it works in a `ReadOnly` editor too, as WinForms' `Paste(string)` does; null or empty deletes the selection. With several carets, the text goes in at each of them. |
 | `Redo` | `void Redo()` | Re-applies the last undone edit, leaving the caret after it. No-op when there is nothing to redo. |
 | `RemoveGutterMarker` | `bool RemoveGutterMarker(GutterMarker marker)` | Removes a gutter marker; `true` when it was this editor's. |
 | `RemoveGutterMarkers` | `int RemoveGutterMarkers(Predicate<GutterMarker> match)` | Removes every gutter marker `match` accepts and returns how many went. |
@@ -4775,6 +4777,8 @@ Inherits `TextBox`.
 | `TextMaskFormat` | `MaskFormat TextMaskFormat { get; set; }` | What `Text` reads: the literals and the prompt characters, or not. Defaults to `IncludeLiterals`. |
 | `Text` | `override string Text { get; set; }` | The content. Reading follows `TextMaskFormat`: by default what the user entered and the literals, with spaces for the empty slots and the trailing empty ones left out (`12/__/____` reads `12/ /`). Assigning maps the value into the mask, transactionally; prompt characters and, while `ResetOnSpace` is on, spaces leave their slots empty. |
 | `ValidatingType` | `Type ValidatingType { get; set; }` | The type the text is parsed as when the focus leaves the box, raising `TypeValidationCompleted`; `null` (the default) validates nothing. The common types are known by name — every `IParsable` numeric type, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `Guid`, `Char` and `String`; any other `IParsable` type is set through `SetValidatingType`, which needs no reflection for it either. |
+| `Copy` | `override void Copy()` | Puts the selected text on the clipboard. Does nothing while nothing is selected or the box masks its text (`PasswordChar`, `UseSystemPasswordChar`); a `MaskedTextBox` copies in its `CutCopyMaskFormat`. |
+| `Cut` | `override void Cut()` | Puts the selected text on the clipboard and removes it from the box, as an undoable edit that sets `Modified` and raises `TextChanged`. A `ReadOnly` box only copies; a password box does nothing. |
 | `GetTextWithoutPromptOrLiterals` | `string GetTextWithoutPromptOrLiterals()` | Returns only the characters the user actually entered — mask literals and prompt characters stripped. Without a mask this is simply `Text`. |
 | `OnEnter` | `protected override void OnEnter(EventArgs e)` | Raises `Enter`. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
@@ -6704,6 +6708,7 @@ Inherits `Control`.
 | `AutoCompleteMode` | `AutoCompleteMode AutoCompleteMode { get; set; }` | How a single-line box completes what is typed: not at all (the default), by filling the rest of the first candidate into the box and leaving it selected (`Append`), by listing the candidates in a drop-down under the box (`Suggest`), or both. The candidates come from `AutoCompleteSource`; a multiline box never completes. |
 | `AutoCompleteSource` | `AutoCompleteSource AutoCompleteSource { get; set; }` | Where completion takes its candidates from: `CustomSource` (the strings of `AutoCompleteCustomSource`), `FileSystem` (the files and folders of the folder a typed absolute path names) or `FileSystemDirectories` (its folders only). `None` (the default) and `ListItems`, which only a list control has, complete nothing. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border the native editor draws: `None` for none, otherwise the platform's own field frame (`FixedSingle` and `Fixed3D` both map to it). Use `None` for an editor hosted inside a composite that draws its own field shell — a search pill, a token field — so a second border does not nest inside the drawn one; the toolkit's own composites do exactly that. |
+| `CanUndo` | `bool CanUndo { get; }` | Whether `Undo` has an edit to take back: the last user edit, paste, cut or undo since `Text` was assigned or `ClearUndo` ran. Always `false` on a `MaskedTextBox`. |
 | `CharacterCasing` | `CharacterCasing CharacterCasing { get; set; }` | Forces the content to a fixed casing. Changing it re-cases the current `Text`; while active, programmatic writes and user input are normalized alike. |
 | `HideSelection` | `bool HideSelection { get; set; }` | Whether the selection disappears while the box does not have the focus (the default), and comes back when it gets it again. Off, an unfocused box keeps showing what is selected — the way a find dialog shows the match in the document behind it. Each change raises `HideSelectionChanged`. |
 | `Lines` | `string[] Lines { get; set; }` | The content as lines, split at every line break (`\n`, `\r\n` or `\r`). Text that ends in a line break ends in an empty line; an empty box has no lines. Assigning joins the lines with `\n`, the toolkit's line break on every backend, and replaces `Text`. |
@@ -6723,15 +6728,23 @@ Inherits `Control`.
 | `UseSystemPasswordChar` | `bool UseSystemPasswordChar { get; set; }` | Masks input with the platform's standard password glyph, overriding `PasswordChar`. |
 | `WordWrap` | `bool WordWrap { get; set; }` | Whether a multiline box wraps long lines at its right edge (the default) instead of scrolling them sideways. A single-line box never wraps. |
 | `AppendText` | `void AppendText(string text)` | Appends `text` to the content and parks the caret at the end — the classic log-window helper. |
+| `ClearUndo` | `void ClearUndo()` | Forgets the edit `Undo` would take back, so `CanUndo` turns `false`. Assigning `Text` does the same. |
 | `Clear` | `void Clear()` | Empties the box, raising `TextChanged` when it held text. |
+| `Copy` | `virtual void Copy()` | Puts the selected text on the clipboard. Does nothing while nothing is selected or the box masks its text (`PasswordChar`, `UseSystemPasswordChar`); a `MaskedTextBox` copies in its `CutCopyMaskFormat`. |
+| `Cut` | `virtual void Cut()` | Puts the selected text on the clipboard and removes it from the box, as an undoable edit that sets `Modified` and raises `TextChanged`. A `ReadOnly` box only copies; a password box does nothing. |
+| `DeselectAll` | `void DeselectAll()` | Collapses the selection to the caret at its start, leaving the text alone. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
 | `OnAcceptsTabChanged` | `protected virtual void OnAcceptsTabChanged(EventArgs e)` | Raises `AcceptsTabChanged`. |
 | `OnBorderStyleChanged` | `protected virtual void OnBorderStyleChanged(EventArgs e)` | Raises `BorderStyleChanged`. |
 | `OnLeave` | `protected override void OnLeave(EventArgs e)` | Raises `Leave`. |
 | `OnMultilineChanged` | `protected virtual void OnMultilineChanged(EventArgs e)` | Raises `MultilineChanged`. |
 | `OnReadOnlyChanged` | `protected virtual void OnReadOnlyChanged(EventArgs e)` | Raises `ReadOnlyChanged`. |
+| `Paste` | `void Paste()` | Replaces the selection with the clipboard's text, the way the user's Ctrl+V does: as an undoable edit that sets `Modified` and raises `TextChanged`. The text is cased by `CharacterCasing`, cut to what `MaxLength` leaves room for and, in a single-line box, to its first line; a `MaskedTextBox` pushes it through the mask. Does nothing in a `ReadOnly` box or while the clipboard holds no text. |
+| `Paste` | `void Paste(string text)` | Replaces the selection with `text` as an undoable edit — the same edit `Paste` makes, minus the clipboard. Like WinForms' `Paste(string)` it is the program's own write, so it also works in a `ReadOnly` box. An empty or null text deletes the selection. |
+| `ScrollToCaret` | `void ScrollToCaret()` | Scrolls a multiline box so the caret is in view; a single-line box always keeps it there. |
 | `SelectAll` | `void SelectAll()` | Selects the whole content. |
 | `Select` | `void Select(int start, int length)` | Selects the given run of text (the caret moves to its start); negative values clamp to zero. Buffered until realization and forwarded to the live widget like the `SelectionStart`/`SelectionLength` setters. |
+| `Undo` | `void Undo()` | Takes back the last edit — what the user typed, pasted or cut, or a previous `Undo`, so a second call redoes it: one level, as the Win32 edit control keeps. Typing in one run counts as one edit. Raises `TextChanged` and sets `Modified`. Does nothing while `CanUndo` is `false`. |
 | `AcceptsTabChanged` | `event EventHandler AcceptsTabChanged` | Raised after `AcceptsTab` changed. |
 | `BorderStyleChanged` | `event EventHandler BorderStyleChanged` | Raised after `BorderStyle` changed. |
 | `HideSelectionChanged` | `event EventHandler HideSelectionChanged` | Raised after `HideSelection` changed. |
@@ -8495,8 +8508,13 @@ Implements `IControlPeer`, `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `CanUndo` | `bool CanUndo { get; }` | Whether the widget's undo buffer holds an edit to take back — `EM_CANUNDO`. |
+| `HasUndo` | `bool HasUndo { get; }` | Whether the widget keeps an undo buffer of its own (a Win32 `EDIT` or rich edit). Without one the core keeps a single-level buffer, and `CanUndo`, `Undo` and `ClearUndo` are never called. |
+| `ClearUndo` | `void ClearUndo()` | Empties the widget's undo buffer — `EM_EMPTYUNDOBUFFER`. |
 | `GetSelection` | `ValueTuple<int, int> GetSelection()` | Returns the current selection as a start/length pair (length 0 = a bare caret). |
 | `GetText` | `string GetText()` | Returns the live text held by the widget, including edits the user has made. |
+| `ReplaceSelection` | `bool ReplaceSelection(string text)` | Replaces the selection with `text` (an empty string deletes it) through the widget's own editing, so its undo buffer records the change and a rich editor keeps the formatting around it — the Win32 `EM_REPLACESEL`. The widget reports the result through `TextChangedByUser` once. The core has already applied casing, length limit and line breaks to `text`. Returns `false` when the widget has no such edit; the core then replaces the whole text itself. |
+| `ScrollToCaret` | `void ScrollToCaret()` | Scrolls the caret into view — `EM_SCROLLCARET`. A single-line widget that always keeps the caret visible needs no implementation. |
 | `SetHasFrame` | `void SetHasFrame(bool hasFrame)` | Shows or hides the widget's own border/frame. A composite that frames a hosted editor itself (a search field, a spinner) turns it off so the editor blends into the drawn shell instead of nesting a second border inside it. |
 | `SetHideSelection` | `void SetHideSelection(bool hideSelection)` | Whether the selection disappears while the widget does not have the focus. The core only sends `false` to a fresh widget, which starts hiding it. |
 | `SetMaxLength` | `void SetMaxLength(int maxLength)` | Caps the number of characters the user can type; 0 means unlimited. |
@@ -8509,6 +8527,7 @@ Implements `IControlPeer`, `IDisposable`.
 | `SetShortcutsEnabled` | `void SetShortcutsEnabled(bool enabled)` | Whether the editor's own context menu (cut, copy, paste …) opens. The core swallows the editing shortcuts itself; it only sends `false` to a fresh widget. |
 | `SetTextAlign` | `void SetTextAlign(ContentAlignment alignment)` | Aligns the text within the box. Only the column of `alignment` counts — left, centre or right; the core never sends a left alignment to a fresh widget, which starts that way. |
 | `SetWordWrap` | `void SetWordWrap(bool wordWrap)` | Wraps a multiline box's long lines at its right edge, or lets them scroll sideways. The core only sends `false` to a fresh widget, which starts wrapping. |
+| `Undo` | `void Undo()` | Takes back the last edit in the widget's undo buffer — `EM_UNDO`; the widget reports the restored text through `TextChangedByUser`. |
 | `KeyDown` | `event EventHandler<KeyEventArgs> KeyDown` | Raised for a key pressed inside the widget, before the native editor acts on it. A handler that sets `Handled` consumes the key, so the editor never sees it; anything left unhandled runs the platform's own editing behavior unchanged. |
 | `TextChangedByUser` | `event EventHandler TextChangedByUser` | Raised whenever the widget's text changes, including edits typed by the user. |
 
