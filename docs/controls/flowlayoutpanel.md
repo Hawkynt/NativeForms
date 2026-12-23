@@ -38,7 +38,7 @@ wrapping into columns to the right), `RightToLeft` (leftward from the right edge
 |---|---|
 | `PerformLayout()` | Repositions every child along the flow in a single pass. Runs automatically whenever the panel resizes, a child joins, leaves or resizes, or a flow property changes — an explicit call is rarely needed. |
 
-Inherits [`Panel`](panel.md) (`BorderStyle`, `AutoScroll`, `AutoScrollPosition`) and through it the
+Inherits [`Panel`](panel.md) (`BorderStyle` and the scroll members: `AutoScroll`, `AutoScrollMargin`, `AutoScrollMinSize`, `AutoScrollPosition`, `HorizontalScroll`/`VerticalScroll`, `Scroll`, `ScrollControlIntoView`) and through it the
 common members of [`Control`](control.md).
 
 ## Notes

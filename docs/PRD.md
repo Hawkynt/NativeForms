@@ -641,6 +641,17 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `Panel.AutoScroll` — themed scrollbars (shared `ScrollBarRenderer`), wheel + thumb drag,
       children scrolled via the logical→peer bounds mapping seam (`AutoScrollPosition`). Hiding
       overflow releases the scrollbars and clamps the offset and child peer bounds (#356)
+- [x] Windows Forms `ScrollableControl` members (#439) on `Panel` — and so `UserControl`, `FlowLayoutPanel`,
+      `TableLayoutPanel`, `TabPage` and a `SplitContainer`'s panels — and on `Form`: `AutoScrollMargin`,
+      `AutoScrollMinSize` (turns `AutoScroll` on), `HorizontalScroll`/`VerticalScroll` (`HScrollProperties`/
+      `VScrollProperties`: `Visible`, `Enabled`, `Minimum`, `Maximum`, `Value`, `SmallChange`, `LargeChange`; manual
+      bars while `AutoScroll` is off), `Scroll` (`ScrollEventArgs` with `OldValue` and `ScrollOrientation`),
+      `ScrollControlIntoView`, `ScrollToControl`, `SetAutoScrollMargin`, `SetDisplayRectLocation`, `HScroll`/`VScroll`,
+      `DockPadding`, and `Control.AutoScrollOffset`. Extent, bars and scroll-into-view follow WinForms'
+      `ApplyScrollbarChanges`/`ScrollToControl` (MIT, converted into one `ScrollState` engine, made lazily);
+      focus moving onto a control scrolls every auto-scrolling container around it. A form's bars are an
+      `HScrollBar`/`VScrollBar` it owns outside `Controls` (platform widgets where offered). Children keep their
+      logical `Bounds` (`AutoScrollTests`, `PanelScrollTests`, `AllocationBudgetTests`)
 
 ### 7.3 Buttons & simple inputs
 - [x] Button, CheckBox and RadioButton mnemonic parsing, literal mode, painted captions and

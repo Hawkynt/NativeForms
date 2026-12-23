@@ -75,7 +75,8 @@ is scrolled away). `TabPageCollection` is an `IReadOnlyList<TabPage>` with `Add`
 ### TabPage
 
 One page: a [`Panel`](panel.md) whose inherited `Text` is the tab caption and whose children fill
-the tab control's content area. Constructors: `TabPage()` and `TabPage(string text)`.
+the tab control's content area. Constructors: `TabPage()` and `TabPage(string text)`. A long page scrolls with the
+inherited `AutoScroll` (and `AutoScrollMargin`, `AutoScrollMinSize`, `Scroll`, …), as a WinForms tab page does.
 
 | Property | Type | Default | Description |
 |---|---|---|---|

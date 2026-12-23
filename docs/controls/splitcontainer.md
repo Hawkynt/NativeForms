@@ -52,7 +52,9 @@ Inherits the common members of [`Control`](control.md), plus the owner-drawn sur
 ## Notes
 
 - Both panels are permanent real nested children with their own canvas peers; populate them through
-  `Panel1.Controls` / `Panel2.Controls`. The splitter bar is the only strip of the container's own
+  `Panel1.Controls` / `Panel2.Controls`. Each panel is a [`Panel`](panel.md), so `Panel1.AutoScroll`
+  and the other scroll members work on it; the container itself does not scroll, as in Windows Forms,
+  which hides `AutoScroll` on it. The splitter bar is the only strip of the container's own
   surface left exposed, so mouse input there drags it — layout follows the pointer live, keeping the
   grab offset, and the clamp to the minimum sizes applies throughout.
 - Resizing the container re-lays the panels out at the current distance; the distance itself is

@@ -30,7 +30,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 - `Controls.Add` on a realized container realizes the added control **and its subtree** immediately.
 - `Controls.Remove`/`Clear` dispose the removed control's peer tree, children first. Its managed state (text, bounds, children) survives, so the control is back to its unrealized shape and re-realizes from the buffer when re-added.
 - `HandleCreated` marks the end of a control's realization (after its children's), `HandleDestroyed` the start of its teardown (while `Handle` is still valid). Both fire again when a control re-creates its peer — e.g. a `Button` whose `FlatStyle` moves it off the native widget.
-- A child's peer rectangle is the container's mapping of its logical `Bounds` (identity by default; `Panel.AutoScroll` shifts it by the scroll offset), so scrolling moves native widgets without touching anyone's `Bounds`.
+- A child's peer rectangle is the container's mapping of its logical `Bounds` (identity by default; an auto-scrolling `Panel` or `Form` shifts it by the scroll offset), so scrolling moves native widgets without touching anyone's `Bounds`.
 
 ## API
 
@@ -58,6 +58,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | `DisplayRectangle` | `Rectangle` | — | The client rectangle available to content: the client area deflated by `Padding` (containers with chrome, like `GroupBox`, deflate further) |
 | `Dock` | `DockStyle` | `None` | The parent edge the control glues itself to. Assigning resets `Anchor` to its default. Docked siblings claim edges in **reverse `Controls` order** — the last-added child docks first, so designer-style `Add(fill); Add(toolbar); Add(menu)` stacks the menu topmost, and `Fill` takes the remainder. Hiding a docked control releases its space until it is shown again. |
 | `MaximumSize` | `Size` | `Empty` | The largest size the control sizes itself to; a zero component leaves that axis unbounded, a negative one throws `ArgumentOutOfRangeException`. Caps auto-size results — an auto-sized `Label` word-wraps at its width. On a `Form` it is also the user's resize limit. Kept in the lazily allocated appearance slots, so it costs an unset control nothing |
+| `AutoScrollOffset` | `Point` | `(0, 0)` | Added to the position a scrolling container (`Panel`, `Form`) scrolls to when it brings this control into view — by focus or `ScrollControlIntoView`. Kept in the lazily allocated slots, so it costs an unset control nothing |
 | `Margin` | `Padding` | all zero | Spacing layout containers (`FlowLayoutPanel`, `TableLayoutPanel`) keep around this control; plain containers position by `Bounds` alone and ignore it |
 | `Padding` | `Padding` | all zero | Interior spacing between the control's edges and its content; honored through `DisplayRectangle`. Not ambient — each control owns its padding |
 | `RightToLeft` | `RightToLeft` | `Inherit` | Text direction, resolved up the parent chain (default `No`). Text reads right to left and owner-drawn controls put their glyphs on the right; the layout itself mirrors only under `RightToLeftLayout` (see [Right to left](#right-to-left)) |

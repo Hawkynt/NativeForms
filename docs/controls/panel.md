@@ -22,12 +22,34 @@ form.Controls.Add(panel);
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `AutoScroll` | `bool` | `false` | Whether the panel scrolls children that overflow its client area. Turning it off snaps the scroll offset back to zero. |
+| `AutoScrollMargin` | `Size` | `Size.Empty` | The room kept between the children and the far edges of the scrolled content; only counts while `AutoScroll` is on. A negative component throws `ArgumentOutOfRangeException`. |
+| `AutoScrollMinSize` | `Size` | `Size.Empty` | The least size the scrolled content has, however small the children are: a bar shows whenever the client area is smaller, even on an empty panel. Setting a new value turns `AutoScroll` on. |
 | `AutoScrollPosition` | `Point` | `(0, 0)` | The scroll offset, negated exactly like its Windows Forms namesake: a panel scrolled 10 px down reports `(0, -10)`. Assigning accepts either sign and scrolls to the absolute offset, clamped to the content extent. |
 | `BorderStyle` | `BorderStyle` | `BorderStyle.None` | The border drawn around the panel; changing it invalidates the control. |
+| `DisplayRectangle` | `Rectangle` | — | The padded client area less the band of each visible bar (read-only). It stays at the unscrolled origin; see the notes. |
+| `DockPadding` | `DockPaddingEdges` | — | The `Padding` edge by edge (`All`, `Left`, `Top`, `Right`, `Bottom`), the older Windows Forms spelling: `panel.DockPadding.All = 4`. |
+| `HorizontalScroll` / `VerticalScroll` | `HScrollProperties` / `VScrollProperties` | — | One bar each: `Visible`, `Enabled`, `Minimum`, `Maximum`, `Value`, `SmallChange`, `LargeChange`. While `AutoScroll` is on the panel owns the bar: `Maximum` is the content size − 1, `LargeChange` the viewport, `SmallChange` 5, and assignments to `Visible`/`Minimum`/`Maximum`/`Enabled` are ignored; `Value` scrolls. With `AutoScroll` off, making a bar `Visible` shows one whose `Maximum` is the content size the application manages. |
 
 `BorderStyle` (enum, defined alongside `Panel`): `None` (no border), `FixedSingle` (a single flat line), `Fixed3D` (a sunken 3-D edge).
 
-Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
+### Events
+
+| Name | Description |
+|---|---|
+| `Scroll` | `EventHandler<ScrollEventArgs>`: raised when the user scrolls (the thumb, a click in the track, the wheel) and when focus or `ScrollControlIntoView` brings a child into view, once per axis that moved, with `Type`, `OldValue`, `NewValue` and `ScrollOrientation`. Assigning `AutoScrollPosition` or a bar's `Value` does not raise it. |
+
+### Methods
+
+| Name | Description |
+|---|---|
+| `ScrollControlIntoView(Control?)` | Scrolls so the descendant is in view — nothing while `AutoScroll` is off or no bar shows. |
+| `SetAutoScrollMargin(int, int)` | Sets `AutoScrollMargin`; negative components count as 0. |
+| `protected virtual ScrollToControl(Control)` | Where the content has to sit for the control to be in view, as an `AutoScrollPosition`. Return `AutoScrollPosition` to keep the panel still when focus moves. |
+| `protected SetDisplayRectLocation(int, int)` | Scrolls so the content's top-left corner sits at the given (zero or negative) point. |
+| `protected HScroll` / `VScroll` | Whether each bar shows; assigning shows or hides a manual bar. |
+| `protected virtual OnScroll(ScrollEventArgs)` | Raises `Scroll`. |
+
+Inherits the common members of [`Control`](control.md) (including `AutoScrollOffset`, added to the position a container scrolls to when it brings the control into view), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
 `BackgroundImage`/`BackgroundImageLayout` (from `Control`) paint over `BackColor` behind the children, as
 they do on `TabPage`, `UserControl`, `FlowLayoutPanel` and `TableLayoutPanel`, which derive from `Panel`.
 
@@ -37,11 +59,31 @@ they do on `TabPage`, `UserControl`, `FlowLayoutPanel` and `TableLayoutPanel`, w
   native peers inside the panel's canvas peer. The panel itself takes no focus and handles no input
   beyond its scrollbars.
 - With `AutoScroll` on, themed scrollbars (the shared `ScrollBarRenderer`) paint only while the
-  content extent — the union bottom-right corner of all children — overflows the client area; each
-  bar steals room from the other's axis. The wheel scrolls three theme rows per notch, the thumb
-  drags, and a click in the track pages by one viewport.
+  content overflows the client area; each bar steals room from the other's axis. The extent follows
+  Windows Forms' `ScrollableControl`: the far edges of the visible children plus `AutoScrollMargin`
+  and the trailing `Padding`, at least `AutoScrollMinSize`. A child docked to the bottom or right adds
+  its size to the margin, and a child that stretches or follows an edge (docked, or anchored right or
+  bottom) does not drive that axis. [`FlowLayoutPanel`](flowlayoutpanel.md) and
+  [`TableLayoutPanel`](tablelayoutpanel.md) count every child with its `Margin`, as their WinForms
+  namesakes do. The wheel scrolls three theme rows per notch (the horizontal bar when only that one
+  shows), the thumb drags, and a click in the track pages by `LargeChange`.
+- Moving focus onto a control scrolls every auto-scrolling container around it, innermost first, so
+  the control is in view — Tab, a click or `Focus()` alike, as in Windows Forms. Override
+  `ScrollToControl` to return `AutoScrollPosition` where that jump is unwanted.
 - Scrolling physically moves the child *peers*; each child's logical `Bounds` stays untouched.
   Disabling `AutoScroll` resets the offset and restores the peer positions.
+- The scroll state lives in one part made on the first scroll member the panel is given, so a panel
+  that never scrolls carries a single null reference for all of it.
 - Painted with the platform `ITheme` (`ControlBackground`, `Border`, scrollbar colors), so the panel matches the host desktop; testable headlessly through the test backend's recording canvas.
 - `Fixed3D` currently draws only the top and left sunken edges.
 - [`FlowLayoutPanel`](flowlayoutpanel.md) and [`TableLayoutPanel`](tablelayoutpanel.md) build on this control and lay their children out themselves; plain `Panel` positions children by `Bounds` alone.
+
+## Differences from System.Windows.Forms.Panel
+
+- A child's `Location` stays where it was laid out while the panel scrolls: Windows Forms moves the
+  children (a child at y = 300 reads y = 100 after scrolling 200 px), NativeForms moves only their
+  peers. Code that adds `AutoScrollPosition` to a location before placing a child places it that much
+  too far; place it at its content position instead. For the same reason `DisplayRectangle` keeps its
+  unscrolled origin rather than following `AutoScrollPosition`.
+- `Scroll` is also raised for the wheel and when focus brings a child into view; Windows Forms raises
+  it only for the bars' own messages.

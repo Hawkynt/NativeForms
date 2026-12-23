@@ -28,7 +28,7 @@ Project, and other forms show them with their own design.
 
 ## API
 
-Everything of [`Panel`](panel.md), and:
+Everything of [`Panel`](panel.md) — including the scroll members (`AutoScroll`, `AutoScrollMargin`, `AutoScrollMinSize`, `AutoScrollPosition`, `HorizontalScroll`/`VerticalScroll`, `Scroll`, `ScrollControlIntoView`), so a settings page designed as a user control scrolls like a WinForms one — and:
 
 | Name | Type | Description |
 |---|---|---|
