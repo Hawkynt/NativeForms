@@ -54,15 +54,25 @@ Constructors: `ToolStripButton()`, `ToolStripButton(string text)`.
 ### ToolStripDropDownButton
 
 A button whose whole surface opens a drop-down of its `DropDownItems` (inherited from
-`ToolStripDropDownItem`); the trailing arrow zone just makes the affordance visible. Constructors:
-`ToolStripDropDownButton()`, `ToolStripDropDownButton(string text)`.
+`ToolStripDropDownItem`); the trailing arrow zone just makes the affordance visible.
+`ShowDropDownArrow` (default `true`) off drops the arrow and its 12 px zone, so the button looks like a
+plain one and still opens the drop-down. Constructors: `ToolStripDropDownButton()`,
+`ToolStripDropDownButton(string text)`.
 
 ### ToolStripSplitButton
 
-A two-zone button: the main zone clicks like a plain `ToolStripButton` (raising `Click` and running
-the attached command), while the separate 12 px arrow zone — marked off by a separator line — opens
-the `DropDownItems` drop-down. Constructors: `ToolStripSplitButton()`,
-`ToolStripSplitButton(string text)`.
+A two-zone button: the main zone clicks like a plain `ToolStripButton`, while the separate arrow zone —
+marked off by a separator line — opens the `DropDownItems` drop-down. Constructors:
+`ToolStripSplitButton()`, `ToolStripSplitButton(string text)`.
+
+| Member | Type | Default | Description |
+|---|---|---|---|
+| `ButtonClick` | event | | Raised when the main zone is clicked, before `Click` (and the `Command`). A press on the arrow zone raises neither; it only opens the drop-down. |
+| `ButtonDoubleClick` | event | | Raised when the main zone is double-clicked. Only with a handler attached does the second quick click count as a double click rather than another `ButtonClick`. |
+| `DefaultItem` | `ToolStripItem?` | `null` | The item a main-zone click runs first — the "repeat the last choice" button. |
+| `DefaultItemChanged` | event | | Raised after `DefaultItem` changes. |
+| `DropDownButtonWidth` | `int` | `12` | The arrow zone's width (WinForms draws 11). |
+| `PerformButtonClick()` | method | | Clicks the main zone: `DefaultItem`, `ButtonClick`, then `Click` and the command. |
 
 ### ToolStripSeparator
 
@@ -118,7 +128,8 @@ control's text.
 - Buttons are laid out as padding + 16 px icon + caption (+ 12 px arrow zone for drop-down/split
   buttons); an icon comes from `Image` or `ImageList` + `ImageIndex`.
 - Testable headlessly: `ToolStripTests` pin painting, hover/pressed fills, the commit contract,
-  toggling, command gating, both split-button zones, and the chevron geometry and popup.
+  toggling, command gating, both split-button zones, and the chevron geometry and popup;
+  `ToolStripSplitButtonTests` the split-button events and the arrow widths.
 - The standalone control-sized siblings are documented in [`SplitButton`](splitbutton.md).
 
 ## Differences from System.Windows.Forms.ToolStrip

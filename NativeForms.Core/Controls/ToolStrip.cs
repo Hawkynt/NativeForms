@@ -260,7 +260,7 @@ public class ToolStrip : OwnerDrawnControl {
       return;
 
     switch (item) {
-      case ToolStripSplitButton split when e.X >= left + this.ItemWidth(index, split) - ArrowZoneWidth:
+      case ToolStripSplitButton split when e.X >= left + this.ItemWidth(index, split) - split.DropDownButtonWidth:
       case ToolStripDropDownButton:
         this.OpenItemDropDown((ToolStripDropDownItem)item, left);
         return;
@@ -293,8 +293,30 @@ public class ToolStrip : OwnerDrawnControl {
     // A drag that moved an item is not also a click on it: the button ends up under the pointer
     // by having been dragged there, and firing its action as well would be a second gesture the
     // user never made.
-    if (!dragged && e.Button == MouseButtons.Left && this.ItemAt(e.X, out _) == pressed)
+    if (dragged || e.Button != MouseButtons.Left || this.ItemAt(e.X, out _) != pressed)
+      return;
+
+    if (this.Items[pressed] is ToolStripSplitButton split)
+      ClickSplitButton(split);
+    else
       this.Items[pressed].PerformClick();
+  }
+
+  /// <summary>
+  /// A release on a split button's main zone: its button click, or — when a
+  /// <see cref="ToolStripSplitButton.ButtonDoubleClick"/> handler listens and the previous click on it
+  /// was a moment ago — its double click instead.
+  /// </summary>
+  private static void ClickSplitButton(ToolStripSplitButton split) {
+    var now = Environment.TickCount64;
+    if (split.WantsButtonDoubleClick && split.LastButtonClickTicks != 0 && now - split.LastButtonClickTicks <= DoubleClickTime) {
+      split.LastButtonClickTicks = 0; // consumed; a third click begins a fresh pair
+      split.PerformButtonDoubleClick();
+      return;
+    }
+
+    split.LastButtonClickTicks = now;
+    split.PerformButtonClick();
   }
 
   /// <inheritdoc/>
@@ -403,12 +425,13 @@ public class ToolStrip : OwnerDrawnControl {
       ToolStripRenderer.PaintMnemonicText(g, theme.DefaultFont, textColor, item, textRect);
     }
 
-    if (item is ToolStripDropDownItem) {
-      var arrowLeft = bounds.Right - ArrowZoneWidth;
+    var arrowWidth = ArrowWidth(item);
+    if (arrowWidth > 0) {
+      var arrowLeft = bounds.Right - arrowWidth;
       if (item is ToolStripSplitButton)
         g.DrawLine(theme.Border, arrowLeft, 3, arrowLeft, bounds.Height - 4);
 
-      Glyphs.PaintTriangle(g, textColor, new(arrowLeft + 3, (bounds.Height / 2) - 1, 6, 4), GlyphDirection.Down);
+      Glyphs.PaintTriangle(g, textColor, new(arrowLeft + ((arrowWidth - 6) / 2), (bounds.Height / 2) - 1, 6, 4), GlyphDirection.Down);
     }
   }
 
@@ -533,9 +556,16 @@ public class ToolStrip : OwnerDrawnControl {
       width += this.Backend?.MeasureText(item.DisplayText, this.Theme.DefaultFont).Width ?? 0;
     }
 
-    if (item is ToolStripDropDownItem)
-      width += ArrowZoneWidth;
-
-    return width;
+    return width + ArrowWidth(item);
   }
+
+  /// <summary>The width of an item's trailing arrow zone: a split button's
+  /// <see cref="ToolStripSplitButton.DropDownButtonWidth"/>, none for a drop-down button whose arrow is
+  /// hidden, the standard zone for every other drop-down item, and none for anything else.</summary>
+  private static int ArrowWidth(ToolStripItem item) => item switch {
+    ToolStripSplitButton split => split.DropDownButtonWidth,
+    ToolStripDropDownButton { ShowDropDownArrow: false } => 0,
+    ToolStripDropDownItem => ArrowZoneWidth,
+    _ => 0,
+  };
 }

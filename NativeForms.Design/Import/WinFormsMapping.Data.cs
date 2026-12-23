@@ -537,8 +537,19 @@ public sealed partial class WinFormsMapping {
         ..Same("CheckedChanged", "CheckStateChanged"),
       ],
     },
-    Map("ToolStripDropDownButton", "ToolStripDropDownItem", "ToolStripDropDownButton"),
-    Map("ToolStripSplitButton", "ToolStripDropDownItem", "ToolStripSplitButton"),
+    Map("ToolStripDropDownButton", "ToolStripDropDownItem", "ToolStripDropDownButton") with {
+      Properties = [
+        ..Same("ShowDropDownArrow"),
+      ],
+    },
+    Map("ToolStripSplitButton", "ToolStripDropDownItem", "ToolStripSplitButton") with {
+      Properties = [
+        ..Same("DropDownButtonWidth"),
+      ],
+      Events = [
+        ..Same("ButtonClick", "ButtonDoubleClick", "DefaultItemChanged"),
+      ],
+    },
     Map("ToolStripSeparator", "ToolStripItem", "ToolStripSeparator"),
     Map("ToolStripLabel", "ToolStripItem", "ToolStripStatusLabel") with {
       Note = "Approximated by ToolStripStatusLabel, which draws the same text and image; links (IsLink) are lost.",
