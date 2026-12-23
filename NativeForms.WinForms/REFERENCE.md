@@ -9,7 +9,15 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ControlCompat`](#controlcompat)
+[`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`FlatButtonAppearance`](#flatbuttonappearance)
+
+#### `ButtonBaseCompat`
+
+WinForms members of `System.Windows.Forms.ButtonBase` that NativeForms buttons carry in another shape.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `get_FlatAppearance` | `static FlatButtonAppearance get_FlatAppearance(ButtonBase button)` | The flat colours as WinForms' `ButtonBase.FlatAppearance` object, so `button.FlatAppearance.BorderSize = 0;` compiles and works unchanged. Each read hands out a view onto the button's `Flat…` properties, which are what the NativeForms designer shows. |
 
 #### `ControlCompat`
 
@@ -19,3 +27,16 @@ WinForms members of `System.Windows.Forms.Control` that NativeForms controls do 
 | --- | --- | --- |
 | `get_UseWaitCursor` | `static bool get_UseWaitCursor(Control control)` | Whether the control and its children show the wait cursor, as WinForms' `Control.UseWaitCursor`: setting it sets it on every child too, and `Cursor` reads `Wait` while it is on. Turning it off gives each control its cursor back; one that inherited its cursor inherits again. |
 | `set_UseWaitCursor` | `static void set_UseWaitCursor(Control control, bool value)` | Whether the control and its children show the wait cursor, as WinForms' `Control.UseWaitCursor`: setting it sets it on every child too, and `Cursor` reads `Wait` while it is on. Turning it off gives each control its cursor back; one that inherited its cursor inherits again. |
+
+#### `FlatButtonAppearance`
+
+WinForms' `System.Windows.Forms.FlatButtonAppearance`: the colours of a flat or popup button, as one object. It holds nothing itself; every member reads and writes the button's own `Flat…` property.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `FlatButtonAppearance` | `FlatButtonAppearance(ButtonBase owner)` | WinForms' `System.Windows.Forms.FlatButtonAppearance`: the colours of a flat or popup button, as one object. It holds nothing itself; every member reads and writes the button's own `Flat…` property. |
+| `BorderColor` | `Color BorderColor { get; set; }` | The frame of a flat face; `FlatBorderColor`. |
+| `BorderSize` | `int BorderSize { get; set; }` | The frame's width in pixels; `FlatBorderSize`. |
+| `CheckedBackColor` | `Color CheckedBackColor { get; set; }` | The fill of a checked toggle; `FlatCheckedBackColor`. |
+| `MouseDownBackColor` | `Color MouseDownBackColor { get; set; }` | The fill while pressed; `FlatMouseDownBackColor`. |
+| `MouseOverBackColor` | `Color MouseOverBackColor { get; set; }` | The fill under the pointer; `FlatMouseOverBackColor`. |
