@@ -1027,6 +1027,16 @@ strategy (may differ per platform; note exceptions inline).
           `#if WINFORMS_ORIGINAL`; `TextBox.TextAlign`/`TextBoxTextAlign` through the
           `HorizontalAlignment` enum map) and the designer replays them inside a strip with their
           literal entries, `Text`, `HostWidth` and settings (#350)
+    - [x] The hosted controls' members forwarded (#559): on `ToolStripTextBox` `Lines`, `TextLength`,
+          `Modified`, `WordWrap`, `HideSelection`, `ShortcutsEnabled`, the auto-completion trio and the
+          `AcceptsTab`/`BorderStyle`/`HideSelection`/`Modified`/`Multiline`/`ReadOnly`/`TextBoxTextAlign`
+          `…Changed` events; on `ToolStripComboBox` `DropDownHeight`/`DropDownWidth`, `IntegralHeight`,
+          `FlatStyle`, `MaxLength`, `Sorted`, `AutoCompleteSource`/`AutoCompleteCustomSource`, the
+          field's selection (`SelectionStart`/`SelectionLength`/`SelectedText`, `Select`, `SelectAll`),
+          `FindString`/`FindStringExact`, `GetItemHeight`, `BeginUpdate`/`EndUpdate` (also new on
+          `ComboBox`) and `DropDownStyleChanged`/`TextUpdate`. No state of their own; every WinForms row
+          of both items maps, and the designer replays the settings and the custom completion lists
+          (`ToolStripHostedItemTests`, `ComboBoxOwnerDrawTests`, `WinFormsConversionTests`)
 - [x] `StatusStrip` — `ToolStripStatusLabel` (incl. `Spring`; `&` shown as typed, `ToolStripItem.UseMnemonic`), embedded progress item (shared
       renderer), size grip, hosted controls via `ToolStripControlHost` (`HostWidth` slot, inset 2 px,
       pushed right by springs, hidden with their item) (#105); hosts are placed by the layout pass, before
