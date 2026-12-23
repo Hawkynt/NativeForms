@@ -100,14 +100,14 @@ public class Button : ButtonBase {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
-    this.PaintButtonFace(g, @checked: false);
+    var textColor = this.PaintButtonFace(g, @checked: false);
 
     // The default button carries the accent border the platform would give it; that emphasis is
     // what tells the user which button Enter works, so the painted half cannot drop it.
     if (_isDefault)
       g.DrawRoundedRectangle(theme.Accent, new Rectangle(0, 0, this.Width - 1, this.Height - 1), theme.ButtonCornerRadius);
 
-    this.PaintContent(g, this.DisplayRectangle, this.Enabled ? this.ForeColor : theme.DisabledText);
+    this.PaintContent(g, this.DisplayRectangle, textColor);
 
     if (this.Focused)
       GlyphRenderer.DrawFocusRing(

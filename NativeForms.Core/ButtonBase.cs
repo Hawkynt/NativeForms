@@ -579,7 +579,9 @@ public abstract class ButtonBase : OwnerDrawnControl {
   /// one under the pointer for popup), the <c>Flat…</c> colours where the style is flat or popup, and the
   /// pressed fill while it is held or <paramref name="checked"/>.
   /// </summary>
-  private protected void PaintButtonFace(IGraphics g, bool @checked) {
+  /// <returns>The colour the caption takes on this face: the theme's selection text over its selection fill,
+  /// else <see cref="Control.ForeColor"/>, and the disabled text colour while disabled.</returns>
+  private protected Color PaintButtonFace(IGraphics g, bool @checked) {
     var theme = this.Theme;
     var face = new Rectangle(0, 0, this.Width - 1, this.Height - 1);
     g.FillRectangle(this.Parent?.BackColor ?? theme.ControlBackground, new Rectangle(0, 0, this.Width, this.Height));
@@ -590,10 +592,12 @@ public abstract class ButtonBase : OwnerDrawnControl {
     var hovered = this.IsHovered;
     var state = _state;
 
-    Color? fill = pressed ? FlatColor(flat, state?.FlatMouseDownBackColor) ?? theme.SelectionBackground
-        : @checked ? FlatColor(flat, state?.FlatCheckedBackColor) ?? theme.SelectionBackground
+    var own = pressed ? FlatColor(flat, state?.FlatMouseDownBackColor)
+        : @checked ? FlatColor(flat, state?.FlatCheckedBackColor)
         : hovered ? FlatColor(flat, state?.FlatMouseOverBackColor)
         : null;
+    var selected = own is null && (pressed || @checked);
+    var fill = selected ? theme.SelectionBackground : own;
 
     // Flat carries no frame at all; Popup wears one only while the pointer is on it, which is the whole
     // difference between the two. A press draws the frame either way: without it a pressed flat button is
@@ -613,6 +617,8 @@ public abstract class ButtonBase : OwnerDrawnControl {
 
     if (border is { FlatBorderSize: > 0 })
       g.DrawRectangle(border.FlatBorderColor, face, border.FlatBorderSize);
+
+    return !this.Enabled ? theme.DisabledText : selected ? theme.SelectionText : this.ForeColor;
   }
 
   /// <summary>The gap between a check glyph and the caption.</summary>

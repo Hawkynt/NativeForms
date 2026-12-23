@@ -48,6 +48,8 @@ internal sealed class ButtonBaseTests {
       Assert.That(atRest, Has.None.Contains(pressed), "unchecked, the face is at rest");
       Assert.That(whileChecked, Has.Some.Contains(pressed).And.Contains("0,0,79,27"), "checked, the whole face is pressed");
       Assert.That(whileChecked, Has.None.EndsWith(",14,14"), "and there is no check glyph");
+      Assert.That(whileChecked, Has.Some.StartsWith($"text \"Bold\" {Hex(box.Theme.SelectionText)}"), "the caption reads on the selection fill");
+      Assert.That(atRest, Has.Some.StartsWith($"text \"Bold\" {Hex(box.ForeColor)}"));
       Assert.That(box.Checked, Is.False, "the second click toggled it back");
     });
   }

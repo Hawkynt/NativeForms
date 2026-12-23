@@ -240,12 +240,12 @@ public class CheckBox : ButtonBase {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
-    var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
     if (this.Appearance == Appearance.Button) {
-      this.PaintButtonFace(g, this.Checked);
-      this.PaintContent(g, this.DisplayRectangle, textColor);
+      this.PaintContent(g, this.DisplayRectangle, this.PaintButtonFace(g, this.Checked));
       return;
     }
+
+    var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
 
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
     var content = this.LayOutGlyph(this.DisplayRectangle, theme.CheckBoxSize, out var box);
