@@ -25,6 +25,7 @@ label.Text = "Updated"; // forwarded to the native widget, raises TextChanged, r
 | `GetPreferredSize(Size)` | `Size` | — | The measured content size. The proposed width wraps the caption while the label is docked Top/Bottom/Fill or anchored Left+Right; `MaximumSize` always applies. Returns the current size before realization. |
 | `PreferredHeight` | `int` | Read-only | Measures wrapped text at the current width. Returns the current height before realization and for image or auto-sized labels. |
 | `AutoEllipsis` | `bool` | `false` | Ends a caption that does not fit in "…" and shows the whole text in a tip while it is cut. The static ellipsizes natively (Win32 `SS_ENDELLIPSIS`, GTK `PANGO_ELLIPSIZE_END`, Cocoa tail truncation); the painted label cuts the last line that fits. |
+| `FlatStyle` | `FlatStyle` | `Standard` | Kept for Windows Forms parity and round-tripped by the designer; a label has no face to flatten, so every style looks the same. |
 | `ImageList` | `ImageList?` | `null` | The list `ImageIndex` and `ImageKey` pick the image from. An own `Image` wins over it; a list image moves the label to the painter, like an `Image`. |
 | `ImageIndex` | `int` | `-1` | The list entry shown; setting it clears `ImageKey`. |
 | `ImageKey` | `string` | `""` | The list entry shown, by key (any case); setting it clears `ImageIndex`. |

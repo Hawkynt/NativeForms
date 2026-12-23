@@ -51,6 +51,26 @@ internal sealed class LabelWinFormsMembersTests {
       Assert.That(label.ImageList, Is.Null);
       Assert.That(label.ImageIndex, Is.EqualTo(-1));
       Assert.That(label.ImageKey, Is.Empty);
+      Assert.That(label.FlatStyle, Is.EqualTo(FlatStyle.Standard));
+    });
+  }
+
+  [Test]
+  public void FlatStyle_is_kept_and_changes_nothing_drawn() {
+    var label = new Label { Text = "Flat", Bounds = new(0, 0, 100, 20), Padding = new(1) };
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    form.Controls.Add(label);
+    Application.Run(form, backend);
+    var canvas = (HeadlessCanvasPeer)label.Peer!;
+    var before = canvas.RaisePaint().Operations;
+
+    label.FlatStyle = FlatStyle.Flat;
+
+    Assert.Multiple(() => {
+      Assert.That(label.FlatStyle, Is.EqualTo(FlatStyle.Flat));
+      Assert.That(canvas.RaisePaint().Operations, Is.EqualTo(before));
+      Assert.That(() => label.FlatStyle = (FlatStyle)42, Throws.InstanceOf<ArgumentOutOfRangeException>());
     });
   }
 

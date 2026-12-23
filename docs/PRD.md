@@ -749,6 +749,7 @@ strategy (may differ per platform; note exceptions inline).
         `PANGO_ELLIPSIZE_END`, Cocoa tail truncation); the painted half cuts the last line that fits,
         memoized so a repaint allocates nothing. While the caption is cut a lazily created tip shows
         the whole text. A list image is painted like an own `Image`, which wins over the list
+  - [x] `FlatStyle` (#443), kept and round-tripped; every style looks the same on a label, as in Windows Forms
 - [x] `LinkLabel` (native `SysLink`/`GtkLinkButton` for the plain single link, or owner-drawn — §12)
   - [x] A `Label` with link ranges (#443): the `Links` collection (`LinkLabel.Link` with `LinkData`,
         `Name`, `Enabled`, `Visited`; ordered, overlap rejected), `LinkArea`, `LinkBehavior`,

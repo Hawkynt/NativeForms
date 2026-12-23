@@ -33,6 +33,7 @@ public class Label : OwnerDrawnControl {
     public int ImageIndex = -1;
     public string ImageKey = string.Empty;
     public ToolTip? EllipsisTip;
+    public FlatStyle FlatStyle;
   }
 
   private static readonly AttachedProperty<LabelExtras?> _extrasProperty = new();
@@ -116,6 +117,23 @@ public class Label : OwnerDrawnControl {
       this.UpdateNativeness();
       this.UpdateEllipsisTip();
       this.Invalidate();
+    }
+  }
+
+  /// <summary>
+  /// The flat style the label is drawn in. Kept for Windows Forms parity and round-tripped by the
+  /// designer; a label has no frame or face to flatten, so every style looks the same, as it does in
+  /// Windows Forms. Defaults to <see cref="NativeForms.FlatStyle.Standard"/>.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a <see cref="NativeForms.FlatStyle"/>.</exception>
+  public FlatStyle FlatStyle {
+    get => this.Extras?.FlatStyle ?? FlatStyle.Standard;
+    set {
+      if (value is < FlatStyle.Standard or > FlatStyle.Popup)
+        throw new ArgumentOutOfRangeException(nameof(value));
+
+      if (this.FlatStyle != value)
+        this.EnsureExtras().FlatStyle = value;
     }
   }
 
