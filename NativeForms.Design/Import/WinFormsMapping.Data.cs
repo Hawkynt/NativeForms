@@ -205,12 +205,15 @@ public sealed partial class WinFormsMapping {
     },
     Map("TabControl", "Control", "TabControl") with {
       Properties = [
-        ..Same("ImageList"),
+        ..Same("HotTrack", "ImageList", "ItemSize", "Multiline", "ShowToolTips"),
         Enum("Alignment"),
-        Drop("Padding", "WinForms' TabControl.Padding is the space around each tab's caption (a Point); NativeForms sizes the captions itself."),
+        Enum("Appearance"),
+        Enum("DrawMode"),
+        Enum("SizeMode"),
+        Rename("Padding", "ItemPadding", "WinForms' TabControl.Padding is the space around each tab's caption (a Point), not the control's padding."),
       ],
       Events = [
-        ..Same("SelectedIndexChanged"),
+        ..Same("Deselected", "Deselecting", "DrawItem", "SelectedIndexChanged", "Selected", "Selecting"),
       ],
       Methods = [
         Rename("Controls.Add", "TabPages.Add", "A tab page is added as a page of the TabControl."),
@@ -218,7 +221,7 @@ public sealed partial class WinFormsMapping {
     },
     Map("TabPage", "Panel", "TabPage") with {
       Properties = [
-        ..Same("ImageIndex", "ImageKey"),
+        ..Same("ImageIndex", "ImageKey", "ToolTipText"),
         Drop("UseVisualStyleBackColor", VisualStyles),
       ],
     },
@@ -728,6 +731,9 @@ public sealed partial class WinFormsMapping {
     EnumMap("SizeType", "SizeType", "AutoSize", "Absolute", "Percent"),
     EnumMap("SortOrder", "SortOrder", "None", "Ascending", "Descending"),
     EnumMap("TabAlignment", "TabAlignment", "Top", "Bottom", "Left", "Right"),
+    EnumMap("TabAppearance", "TabAppearance", "Normal", "Buttons", "FlatButtons"),
+    EnumMap("TabDrawMode", "TabDrawMode", "Normal", "OwnerDrawFixed"),
+    EnumMap("TabSizeMode", "TabSizeMode", "Normal", "FillToRight", "Fixed"),
     EnumMap("TableLayoutPanelCellBorderStyle", "TableLayoutPanelCellBorderStyle", "None", "Single", "Inset=Single", "InsetDouble=Single", "Outset=Single", "OutsetDouble=Single", "OutsetPartial=Single"),
     EnumMap("TextImageRelation", "Drawing.TextImageRelation", "Overlay", "ImageAboveText", "TextAboveImage", "ImageBeforeText", "TextBeforeImage"),
     EnumMap("TickStyle", "TickStyle", "None", "TopLeft", "BottomRight", "Both"),

@@ -711,6 +711,83 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_a_tab_control_with_its_Windows_Forms_members_Then_the_import_maps_every_one_and_the_handlers_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Wizard.Designer.cs"] = """
+        namespace Store;
+        partial class Wizard {
+          private void InitializeComponent() {
+            this.steps = new System.Windows.Forms.TabControl();
+            this.intro = new System.Windows.Forms.TabPage();
+            this.SuspendLayout();
+            this.steps.Appearance = System.Windows.Forms.TabAppearance.FlatButtons;
+            this.steps.Controls.Add(this.intro);
+            this.steps.DrawMode = System.Windows.Forms.TabDrawMode.OwnerDrawFixed;
+            this.steps.HotTrack = true;
+            this.steps.ItemSize = new System.Drawing.Size(80, 24);
+            this.steps.Multiline = true;
+            this.steps.Name = "steps";
+            this.steps.Padding = new System.Drawing.Point(12, 4);
+            this.steps.SelectedIndex = 0;
+            this.steps.ShowToolTips = true;
+            this.steps.SizeMode = System.Windows.Forms.TabSizeMode.Fixed;
+            this.steps.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.steps_DrawItem);
+            this.steps.Selecting += new System.Windows.Forms.TabControlCancelEventHandler(this.steps_Selecting);
+            this.steps.Deselecting += new System.Windows.Forms.TabControlCancelEventHandler(this.steps_Selecting);
+            this.steps.Selected += new System.Windows.Forms.TabControlEventHandler(this.steps_Selected);
+            this.steps.Deselected += new System.Windows.Forms.TabControlEventHandler(this.steps_Selected);
+            this.intro.Name = "intro";
+            this.intro.Text = "Intro";
+            this.intro.ToolTipText = "Where it starts";
+            this.Controls.Add(this.steps);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TabControl steps;
+          private System.Windows.Forms.TabPage intro;
+        }
+        """,
+      ["Wizard.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Wizard : Form {
+          public Wizard() { InitializeComponent(); }
+          private void steps_DrawItem(object sender, DrawItemEventArgs e) {
+            e.DrawBackground();
+            if ((e.State & DrawItemState.Selected) != 0)
+              e.DrawFocusRectangle();
+          }
+          private void steps_Selecting(object sender, TabControlCancelEventArgs e) {
+            e.Cancel = e.TabPage == null || e.TabPageIndex < 0 || e.Action == TabControlAction.Deselecting;
+          }
+          private void steps_Selected(object sender, TabControlEventArgs e) {
+            Text = e.TabPage?.Text ?? e.Action.ToString();
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Wizard.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted.Split('\n').Select(l => l.TrimStart()), Has.None.StartsWith("#if"), converted);
+      Assert.That(result.Files["Wizard.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Wizard.cs"]);
+      Assert.That(converted, Does.Contain("this.steps.ItemPadding = new System.Drawing.Point(12, 4);").Or.Contain("this.steps.ItemPadding = new global::System.Drawing.Point(12, 4);"), converted);
+      Assert.That(converted, Does.Contain("this.steps.Selecting += this.steps_Selecting;").And.Contain("this.steps.DrawItem += this.steps_DrawItem;"));
+    });
+
+    var scene = DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog);
+    var steps = (TabControl)scene.Find("steps")!;
+    Assert.Multiple(() => {
+      Assert.That((steps.Appearance, steps.DrawMode, steps.SizeMode), Is.EqualTo((TabAppearance.FlatButtons, TabDrawMode.OwnerDrawFixed, TabSizeMode.Fixed)));
+      Assert.That((steps.HotTrack, steps.Multiline, steps.ShowToolTips), Is.EqualTo((true, true, true)));
+      Assert.That(steps.ItemSize, Is.EqualTo(new System.Drawing.Size(80, 24)));
+      Assert.That(steps.ItemPadding, Is.EqualTo(new System.Drawing.Point(12, 4)));
+      Assert.That(steps.TabPages.Single().ToolTipText, Is.EqualTo("Where it starts"));
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
