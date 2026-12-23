@@ -827,6 +827,9 @@ strategy (may differ per platform; note exceptions inline).
       `ToolStripMenuItem`), `ToolStripControlHost` hosting a real `Control` (combo/date/time/colour
       pickers), overflow chevron popup, `ImageList`, `DefaultSize` 100×25 growing to its item row
       when shorter (docked without a height); `MenuStrip` 200×24 and `StatusStrip` 200×22 alike
+      — hosts are placed by the layout pass (realize, resize, item/font/theme change), before the form
+      loads and never while painting, so a host that resizes itself when placed settles in one pass
+      instead of repainting the bar forever on Win32 (#459)
   - [x] `ToolStripComboBox` and `ToolStripTextBox` — `ToolStripControlHost`s around the toolkit's
         `ComboBox` and native `TextBox` with the WinForms surface (`Items`, `SelectedIndex`,
         `DropDownStyle`, `Text`, `TextBoxTextAlign`, `ReadOnly`, `MaxLength`, their events; the host

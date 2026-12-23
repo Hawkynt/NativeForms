@@ -237,7 +237,7 @@ internal sealed class ToolStripTests {
     var strip = CreateStrip(out var canvas, out _, width: 300);
     strip.Items.Add(new ToolStripControlHost(combo) { HostWidth = 120 });
 
-    canvas.RaisePaint(); // placement runs in the paint pass
+    canvas.RaisePaint();
 
     Assert.Multiple(() => {
       Assert.That(combo.Parent, Is.SameAs(strip), "the bar adopts the hosted control");

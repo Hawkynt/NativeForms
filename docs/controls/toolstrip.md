@@ -75,6 +75,11 @@ slot (inset by the button padding, filling the bar height) and hides its peer wh
 into the overflow. `HostWidth` (default 120) reserves the slot; constructor
 `ToolStripControlHost(Control)`.
 
+The hosts are placed by the bar's layout pass — when it is realized, resized, or an item, the font or
+the theme changes — so they are in their slots before `Form.Load`, and painting never moves them. A
+composite control that answers its slot by resizing itself (keeping the height its text box wants)
+keeps the size it chose.
+
 ```csharp
 var zoom = new ComboBox { /* … */ };
 strip.Items.Add(new ToolStripControlHost(zoom) { HostWidth = 90 });
