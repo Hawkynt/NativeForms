@@ -1417,6 +1417,7 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `Left` | `int Left { get; set; }` | The x-coordinate of the left edge. |
 | `Location` | `Point Location { get; set; }` | The top-left corner of `Bounds`. |
 | `Margin` | `Padding Margin { get; set; }` | The spacing layout containers (`FlowLayoutPanel`, `TableLayoutPanel`) keep around this control. Plain containers position children by `Bounds` alone and ignore it. |
+| `MaximumSize` | `Size MaximumSize { get; set; }` | The largest size the control sizes itself to, as in Windows Forms; `Empty` (or a zero component) leaves that axis unbounded. It caps auto-size results: an auto-sized `Label` word-wraps at `MaximumSize.Width` and stops growing at `MaximumSize.Height`. On a `Form` it is also the largest size the user can resize the window to, and assigning it clamps the current size. Kept in the rarely-set slots, so a control that never sets it pays nothing for it. |
 | `Name` | `string Name { get; set; }` | The programmatic name of the control — designer-style lookup data, never rendered. Defaults to the empty string; assigning `null` resets to it. |
 | `Padding` | `Padding Padding { get; set; }` | The interior spacing between the control's edges and its content, in pixels per side. Not ambient (each control owns its padding); owner-drawn controls honor it through `DisplayRectangle` and their content layout. |
 | `Parent` | `Control Parent { get; }` | The containing control, or `null` for a top-level form. |
@@ -1439,6 +1440,7 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `DoDragDrop` | `void DoDragDrop(object data, DragDropEffects allowedEffects, Action<DragDropEffects> completed)` | Starts a drag with this control as the source, as `DoDragDrop` does, and reports how it ended. |
 | `FindForm` | `Form FindForm()` | The form this control sits on — itself for a form — or `null` while unparented. |
 | `Focus` | `void Focus()` | Moves keyboard focus to this control by asking the peer (`SetFocus` on Win32, `gtk_widget_grab_focus` on GTK). A no-op while `CanFocus` is `false`; `Focused` flips when the platform reports the change. On a composite the focus lands on its `FocusTarget`. |
+| `GetPreferredSize` | `virtual Size GetPreferredSize(Size proposedSize)` | The size the control would like to be when offered `proposedSize`, as in Windows Forms. A zero component proposes no limit on that axis. The base answers the current `Size`; controls that size themselves (an auto-sized `Label`) measure their content, capped by `MaximumSize`. |
 | `Invalidate` | `virtual void Invalidate()` | Requests a full repaint. Owner-drawn controls forward to their canvas surface; controls backed by a native widget repaint themselves through the platform and treat this as a no-op — `IControlPeer` exposes no invalidation seam. |
 | `Invalidate` | `virtual void Invalidate(Rectangle region)` | Requests a repaint of a client-space sub-region (see `Invalidate`). |
 | `Invoke` | `void Invoke(Action action)` | Executes `action` on the UI thread and blocks until it completed. On the UI thread (or with no loop running) it runs inline; from any other thread it is queued onto the loop and awaited. Exceptions propagate to the caller either way. |
@@ -2547,7 +2549,6 @@ Inherits `Control`.
 | `DialogResult` | `DialogResult DialogResult { get; set; }` | The verdict this form reports from `ShowDialog`. Setting a value other than `None` while the form is shown modally closes it — the WinForms contract a `DialogResult` click relies on. |
 | `FormBorderStyle` | `FormBorderStyle FormBorderStyle { get; set; }` | The frame the native window wears. Defaults to `Sizable`. |
 | `MaximizeBox` | `bool MaximizeBox { get; set; }` | Whether the caption shows a maximize button. On GTK the value is advisory — the window manager owns the caption buttons. |
-| `MaximumSize` | `Size MaximumSize { get; set; }` | The largest size the user can resize the form to; `Empty` (or a zero component) leaves that axis unconstrained. Assigning clamps the current size immediately. |
 | `MinimizeBox` | `bool MinimizeBox { get; set; }` | Whether the caption shows a minimize button. On GTK the value is advisory — the window manager owns the caption buttons. |
 | `MinimumSize` | `Size MinimumSize { get; set; }` | The smallest size the user can resize the form to; `Empty` (or a zero component) leaves that axis unconstrained. Assigning clamps the current size immediately. |
 | `Opacity` | `double Opacity { get; set; }` | The window's overall opacity, clamped to 0 (invisible) … 1 (opaque). On Linux the effect needs a compositing window manager. |
@@ -3721,7 +3722,7 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `Label` | `Label()` |  |
-| `AutoSize` | `bool AutoSize { get; set; }` | When `true`, the label sizes itself to fit its content in the theme's default font. The size is computed through the backend's text measurement on realization and again on every `Text` change; before realization the wish is simply buffered. Defaults to `false`, matching Windows Forms. |
+| `AutoSize` | `bool AutoSize { get; set; }` | When `true`, the label sizes itself to fit its content in the theme's default font. The size is computed through the backend's text measurement on realization and again on every `Text` change; before realization the wish is simply buffered. Without a width constraint the caption stays on one line and the width grows with it. Under one — docked Top, Bottom or Fill, anchored Left and Right, or a `MaximumSize` width — the caption word-wraps at that width the way it is painted, and the height is the wrapped line count times the line height; `MaximumSize` caps the result. Defaults to `false`, matching Windows Forms. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border drawn around the label — `None` or `FixedSingle`. Rendered natively on Win32 (`WS_BORDER`); GTK has no native label frame, so the value is not rendered there. A painted label draws it from the theme on every backend. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×23. |
 | `Focusable` | `protected override bool Focusable { get; }` | Static text never takes keyboard focus (and so never joins the tab order). |
@@ -3732,6 +3733,7 @@ Inherits `OwnerDrawnControl`.
 | `TextAlign` | `ContentAlignment TextAlign { get; set; }` | Where the text sits within the label's bounds. Win32 static controls honor the horizontal component plus a coarse vertical centering only; GTK honors all nine anchors. A label carrying an image is painted, and honors all nine everywhere. |
 | `TextImageRelation` | `TextImageRelation TextImageRelation { get; set; }` | How the image sits relative to the caption. Defaults to `ImageBeforeText` — the icon leads, the caption follows. |
 | `UseMnemonic` | `bool UseMnemonic { get; set; }` | Whether `&` in `Text` marks the following character as a mnemonic and renders it underlined (`&&` escapes a literal ampersand). Alt+mnemonic focuses the next tab stop after the label through the owning form's dialog-key chain — fed by owner-drawn surfaces; keys held inside native widgets cannot trigger it yet. Defaults to `true`. |
+| `GetPreferredSize` | `override Size GetPreferredSize(Size proposedSize)` | The size the control would like to be when offered `proposedSize`, as in Windows Forms. A zero component proposes no limit on that axis. The base answers the current `Size`; controls that size themselves (an auto-sized `Label`) measure their content, capped by `MaximumSize`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`. |
