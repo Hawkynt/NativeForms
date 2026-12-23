@@ -309,6 +309,13 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       The check glyph's size follows the style (`ITheme.CheckBoxSize`), so painted and stock check
       boxes line up at any DPI. Pinned pixel for pixel against `DrawThemeBackground`/`DrawFrameControl`
       by `Win32VisualStylesTests`, and by `ThemePartTests` headlessly.
+  - [x] **An application theme paints its own chrome** (#425): while `Application.Theme` is set to a
+        theme that is not the backend's own, every part with a theme-colour equivalent is declined
+        (`ThemeParts.TryDrawThemePart`, the one gate every call site goes through) and painted from
+        `ITheme`, so a part and its caption share a theme: the grid's header cells fill from
+        `HeaderBackground` like the filler beside them. With no application theme, or the backend's
+        own instance assigned, the platform parts stay. A checked Ribbon toggle is a selection chip
+        (`SelectionBackground`, `Accent` outline, `SelectionText` caption). `ApplicationThemePartTests`
 - [x] **Native children on painted surfaces show the surface behind them** (#129). A stock check box,
       radio button, label or link label sits on whatever its owner-drawn parent paints there: a
       gradient, a tab body, a picture. A flat system colour is not painted over it.

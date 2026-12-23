@@ -7709,7 +7709,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeResource`](#themeresource)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeParts`](#themeparts) · [`ThemeResource`](#themeresource)
 
 #### `AnimatedImage`
 
@@ -8130,6 +8130,15 @@ The interaction and value state a `ThemePart` is drawn in; flags combine.
 | `Disabled` | `4` | Unavailable. |
 | `Checked` | `8` | A check box or radio button that is on. |
 | `Mixed` | `16` | A check box in its indeterminate state. |
+
+#### `ThemeParts`
+
+The one place that decides whether owner-drawn chrome is handed to the platform's visual style (`DrawThemePart`) or painted from `ITheme`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `AreEnabled` | `static bool AreEnabled { get; }` | Whether platform parts are in use: no application theme is set, or the one set is the desktop's own (`SystemTheme`). |
+| `TryDrawThemePart` | `static bool TryDrawThemePart(this IGraphics g, ThemePart part, ThemePartState state, Rectangle bounds)` | Draws `part` through `DrawThemePart` while platform parts are in use (`AreEnabled`); returns `false` — draw your own from the theme — when they are not, or when the surface cannot. |
 
 #### `ThemeResource`
 

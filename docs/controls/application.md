@@ -62,6 +62,12 @@ theme and repaint. While a theme is set, a desktop theme change still repaints b
 application's theme. The backends stay sealed: an application supplies a theme, it does not subclass a
 backend.
 
+While a theme other than the backend's own is set, owner-drawn controls stop handing their standard
+parts (check boxes, scroll bars, header cells, combo and spin buttons, tree glyphs, progress bars, tab
+close buttons) to the platform's visual style and paint them from the theme, so a part and its caption
+never mix the desktop's colours with the application's. Assigning `Application.SystemTheme` keeps the
+platform parts. `ThemeParts.AreEnabled` tells which applies.
+
 ### Theme resources
 
 A theme can ship as data: a `*.nftheme` file names a base and states only what differs. It is read

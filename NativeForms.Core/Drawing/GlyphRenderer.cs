@@ -38,7 +38,7 @@ internal static class GlyphRenderer {
       CheckState.Indeterminate => ThemePartState.Mixed,
       _ => ThemePartState.Normal,
     };
-    if (g.DrawThemePart(ThemePart.CheckBox, enabled ? partState : partState | ThemePartState.Disabled, box))
+    if (g.TryDrawThemePart(ThemePart.CheckBox, enabled ? partState : partState | ThemePartState.Disabled, box))
       return;
 
     g.FillRectangle(theme.FieldBackground, box);
@@ -66,7 +66,7 @@ internal static class GlyphRenderer {
   /// </summary>
   public static void DrawRadioButton(IGraphics g, ITheme theme, Rectangle circle, bool isChecked, bool enabled = true) {
     var state = isChecked ? ThemePartState.Checked : ThemePartState.Normal;
-    if (g.DrawThemePart(ThemePart.RadioButton, enabled ? state : state | ThemePartState.Disabled, circle))
+    if (g.TryDrawThemePart(ThemePart.RadioButton, enabled ? state : state | ThemePartState.Disabled, circle))
       return;
 
     g.FillEllipse(theme.FieldBackground, circle);
@@ -95,9 +95,9 @@ internal static class GlyphRenderer {
 
     // A custom fill (a tile turning red past its threshold) is not something the platform's bar can
     // show, so only the accent fill goes through the platform's parts.
-    if (fill == theme.Accent && g.DrawThemePart(ThemePart.ProgressTrack, ThemePartState.Normal, bounds)) {
+    if (fill == theme.Accent && g.TryDrawThemePart(ThemePart.ProgressTrack, ThemePartState.Normal, bounds)) {
       if (filled > 0)
-        g.DrawThemePart(ThemePart.ProgressFill, ThemePartState.Normal, new(bounds.X + 1, bounds.Y + 1, filled, bounds.Height - 2));
+        g.TryDrawThemePart(ThemePart.ProgressFill, ThemePartState.Normal, new(bounds.X + 1, bounds.Y + 1, filled, bounds.Height - 2));
 
       return;
     }
@@ -166,7 +166,7 @@ internal static class GlyphRenderer {
   /// <paramref name="bounds"/>: the platform's own when the surface offers it, else a downward
   /// triangle of five stacked lines, centered.</summary>
   public static void DrawComboArrow(IGraphics g, Color color, Rectangle bounds, bool enabled = true) {
-    if (g.DrawThemePart(ThemePart.ComboDropDownButton, enabled ? ThemePartState.Normal : ThemePartState.Disabled, bounds))
+    if (g.TryDrawThemePart(ThemePart.ComboDropDownButton, enabled ? ThemePartState.Normal : ThemePartState.Disabled, bounds))
       return;
 
     var centerX = bounds.X + (bounds.Width / 2);
@@ -203,7 +203,7 @@ internal static class GlyphRenderer {
       Font? font = null) {
     // The platform's header face draws its own divider, so the separator is drawn only on the
     // toolkit's own face.
-    var themed = g.DrawThemePart(ThemePart.HeaderItem, ThemePartState.Normal, bounds);
+    var themed = g.TryDrawThemePart(ThemePart.HeaderItem, ThemePartState.Normal, bounds);
     if (!themed)
       g.FillRectangle(theme.HeaderBackground, bounds);
 

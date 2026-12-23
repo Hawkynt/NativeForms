@@ -203,7 +203,7 @@ public partial class DockPanel {
 
   /// <summary>A tab's close button: the platform's part when it has one, else a cross in the theme's text colour.</summary>
   private static void PaintTabClose(IGraphics g, ITheme theme, Rectangle box, bool hot) {
-    if (g.DrawThemePart(ThemePart.TabCloseButton, hot ? ThemePartState.Hot : ThemePartState.Normal, box))
+    if (g.TryDrawThemePart(ThemePart.TabCloseButton, hot ? ThemePartState.Hot : ThemePartState.Normal, box))
       return;
 
     if (hot)
