@@ -101,6 +101,7 @@ internal sealed partial class MainForm {
       Bounds = new(340, 36, 300, 180),
       ItemHeight = 22,
       FullRowSelect = true,
+      HideSelection = false, // keep the selected row visible while another control has focus
     };
     details.Columns.AddRange([
         new ColumnHeader("Name", 130),
