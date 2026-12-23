@@ -123,9 +123,11 @@ internal sealed class MeasureTextInkTests {
 
       var oldFont = Win32.SelectObject(dc, Win32FontCache.Get(font, dpi));
       Win32.GetTextExtentPoint32W(dc, text, text.Length, out var advance);
+      Win32.GetCharABCWidthsW(dc, text[^1], text[^1], out var abc);
       Win32.SelectObject(dc, oldFont);
 
-      TestContext.Out.WriteLine($"dpi={dpi} style={font.Style} measured={measured} drawn={drawn} advance={advance.cx} '{text}'");
+      // Progress, not Out: printed for passing cases too, so a CI log shows every scale's numbers.
+      TestContext.Progress.WriteLine($"dpi={dpi} style={font.Style} measured={measured} drawn={drawn} advance={advance.cx} C={abc.abcC} '{text}'");
       Assert.Multiple(() => {
         Assert.That(drawn, Is.GreaterThan(0), "the text was painted");
         Assert.That(drawn, Is.LessThan(_DibWidth - (3 * _Origin)), "the ink was not clipped by the bitmap");

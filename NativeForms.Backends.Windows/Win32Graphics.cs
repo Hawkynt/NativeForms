@@ -543,7 +543,7 @@ internal sealed class Win32Graphics : IGraphics {
   /// </remarks>
   internal static int RightOverhang(nint hdc, char last)
       => !char.IsSurrogate(last) && NativeMethods.GetCharABCWidthsW(hdc, last, last, out var abc)
-          ? Math.Max(0, 1 - abc.abcC)
+          ? Math.Max(0, -abc.abcC)
           : 0;
 
   /// <summary>
