@@ -17,7 +17,7 @@ namespace Hawkynt.NativeForms;
 /// are buffered by the peer and flushed when the native widget is created; writes made afterwards
 /// are forwarded to the widget immediately.
 /// </remarks>
-public abstract class Control {
+public abstract partial class Control {
   /// <summary>Packed flag state, kept in one word so focus and layout cost no per-flag fields.</summary>
   [Flags]
   private enum State : ushort {
@@ -39,7 +39,7 @@ public abstract class Control {
     /// <summary>Bits 8–10: the <see cref="DockStyle"/> value, shifted by <see cref="_DockShift"/>.</summary>
     DockBits = 0x7 << _DockShift,
 
-    /// <summary>A layout pass is running; re-entrant <see cref="PerformLayout"/> calls return at once.</summary>
+    /// <summary>A layout pass is running; re-entrant <see cref="PerformLayout()"/> calls return at once.</summary>
     LayoutInProgress = 1 << 11,
 
     /// <summary>A layout was requested while suspended and runs on the closing <see cref="ResumeLayout()"/>.</summary>
@@ -117,6 +117,9 @@ public abstract class Control {
 
     /// <summary>The cap on auto-size results; a zero component leaves that axis unbounded.</summary>
     public Size MaximumSize;
+
+    /// <summary>The explicitly set data context, or <see langword="null"/> to inherit the parent's.</summary>
+    public object? DataContext;
 
     /// <summary>The <see cref="AttachedProperty{T}"/> values set on the control, or <see langword="null"/> for none.</summary>
     public AttachedValue[]? Attached;
@@ -301,6 +304,7 @@ public abstract class Control {
       if (_visible == value)
         return;
 
+      var was = this.Visible;
       _visible = value;
       this.Parent?.OnChildVisibilityChanged(this);
 
@@ -309,6 +313,8 @@ public abstract class Control {
       // to give every such container its say again.
       this.PushPeerVisibleTree();
       _pointer?.VisibleChanged?.Invoke(this, EventArgs.Empty);
+      if (this.Visible != was)
+        this.RaiseVisibleChanged();
     }
   }
 
@@ -330,8 +336,11 @@ public abstract class Control {
       if (_enabled == value)
         return;
 
+      var was = this.Enabled;
       _enabled = value;
       _peer?.SetEnabled(value);
+      if (this.Enabled != was)
+        this.RaiseEnabledChanged();
     }
   }
 
@@ -382,6 +391,7 @@ public abstract class Control {
 
       field = value;
       this.Parent?.OnChildLayoutChanged(this);
+      this.OnMarginChanged(EventArgs.Empty);
     }
   }
 
@@ -405,7 +415,7 @@ public abstract class Control {
       _state = _state & ~State.AnchorBits & ~State.DockBits
           | State.AnchorAssigned
           | (State)(((int)value << _AnchorShift) & (int)State.AnchorBits);
-      this.Parent?.PerformLayout();
+      this.Parent?.PerformLayout(this, nameof(this.Anchor));
     }
   }
 
@@ -429,7 +439,8 @@ public abstract class Control {
         state &= ~State.AnchorBits & ~State.AnchorAssigned;
 
       _state = state;
-      this.Parent?.PerformLayout();
+      this.Parent?.PerformLayout(this, nameof(this.Dock));
+      this.OnDockChanged(EventArgs.Empty);
     }
   }
 
@@ -444,7 +455,13 @@ public abstract class Control {
   /// </summary>
   public int TabIndex {
     get => _tabIndex;
-    set => _tabIndex = value;
+    set {
+      if (_tabIndex == value)
+        return;
+
+      _tabIndex = value;
+      this.OnTabIndexChanged(EventArgs.Empty);
+    }
   }
 
   /// <summary>
@@ -455,7 +472,12 @@ public abstract class Control {
   /// </summary>
   public bool TabStop {
     get => (_state & State.TabStopAssigned) != 0 ? (_state & State.TabStop) != 0 : this.DefaultTabStop;
-    set => _state = (_state | State.TabStopAssigned) & ~State.TabStop | (value ? State.TabStop : 0);
+    set {
+      var was = this.TabStop;
+      _state = (_state | State.TabStopAssigned) & ~State.TabStop | (value ? State.TabStop : 0);
+      if (value != was)
+        this.OnTabStopChanged(EventArgs.Empty);
+    }
   }
 
   /// <summary>Whether the peer currently holds keyboard focus, tracked from its focus events.</summary>
@@ -556,8 +578,10 @@ public abstract class Control {
       if (field == value)
         return;
 
+      var was = this.IsRightToLeft;
       field = value;
-      this.NotifyRightToLeftChanged();
+      if (this.IsRightToLeft != was)
+        this.NotifyRightToLeftChanged();
     }
   } = RightToLeft.Inherit;
 
@@ -599,8 +623,11 @@ public abstract class Control {
       if (_appearance?.Font == value)
         return;
 
+      var was = this.Font;
       (_appearance ??= new()).Font = value;
       this.PushAmbientFont(value);
+      if (!this.Font.Equals(was))
+        this.RaiseFontChanged();
     }
   }
 
@@ -609,8 +636,11 @@ public abstract class Control {
     if (_appearance is not { Font: not null } state)
       return;
 
+    var was = this.Font;
     state.Font = null;
     this.PushAmbientFont(this.Font);
+    if (!this.Font.Equals(was))
+      this.RaiseFontChanged();
   }
 
   /// <summary>
@@ -626,8 +656,11 @@ public abstract class Control {
       if ((_appearance?.ForeColor ?? Color.Empty) == value)
         return;
 
+      var was = this.ForeColor;
       (_appearance ??= new()).ForeColor = value;
       this.PushAmbientColors();
+      if (this.ForeColor != was)
+        this.RaiseForeColorChanged();
     }
   }
 
@@ -636,8 +669,11 @@ public abstract class Control {
     if (_appearance is not { } state || state.ForeColor.IsEmpty)
       return;
 
+    var was = this.ForeColor;
     state.ForeColor = Color.Empty;
     this.PushAmbientColors();
+    if (this.ForeColor != was)
+      this.RaiseForeColorChanged();
   }
 
   /// <summary>
@@ -653,8 +689,11 @@ public abstract class Control {
       if ((_appearance?.BackColor ?? Color.Empty) == value)
         return;
 
+      var was = this.BackColor;
       (_appearance ??= new()).BackColor = value;
       this.PushAmbientColors();
+      if (this.BackColor != was)
+        this.RaiseBackColorChanged();
     }
   }
 
@@ -663,8 +702,11 @@ public abstract class Control {
     if (_appearance is not { } state || state.BackColor.IsEmpty)
       return;
 
+    var was = this.BackColor;
     state.BackColor = Color.Empty;
     this.PushAmbientColors();
+    if (this.BackColor != was)
+      this.RaiseBackColorChanged();
   }
 
   /// <summary>
@@ -680,7 +722,8 @@ public abstract class Control {
 
       (_appearance ??= new()).Padding = value;
       this.OnAppearanceChanged();
-      this.PerformLayout(); // the DisplayRectangle changed, so docked/anchored children move
+      this.PerformLayout(this, nameof(this.Padding)); // the DisplayRectangle changed, so docked/anchored children move
+      this.OnPaddingChanged(EventArgs.Empty);
     }
   }
 
@@ -731,8 +774,11 @@ public abstract class Control {
       if (ReferenceEquals(_appearance?.Cursor, value))
         return;
 
+      var was = this.Cursor;
       (_appearance ??= new()).Cursor = value;
       this.PushAmbientCursor(value);
+      if (!ReferenceEquals(this.Cursor, was))
+        this.RaiseCursorChanged();
     }
   }
 
@@ -741,8 +787,11 @@ public abstract class Control {
     if (_appearance is not { Cursor: not null } state)
       return;
 
+    var was = this.Cursor;
     state.Cursor = null;
     this.PushAmbientCursor(this.Cursor);
+    if (!ReferenceEquals(this.Cursor, was))
+      this.RaiseCursorChanged();
   }
 
   /// <summary>
@@ -946,7 +995,16 @@ public abstract class Control {
   /// for none. Owner-drawn controls open it from their mouse pipeline; native-widget controls open
   /// it from their peer's <see cref="Backends.IControlPeer.ContextMenuRequested"/>.
   /// </summary>
-  public ContextMenuStrip? ContextMenuStrip { get; set; }
+  public ContextMenuStrip? ContextMenuStrip {
+    get => field;
+    set {
+      if (ReferenceEquals(field, value))
+        return;
+
+      field = value;
+      this.OnContextMenuStripChanged(EventArgs.Empty);
+    }
+  }
 
   /// <summary>The child controls hosted by this control. Created on first access, so the many leaf
   /// controls that never host children pay no collection allocation — internal traversals go
@@ -1176,8 +1234,8 @@ public abstract class Control {
     set => _state = value ? _state | State.PopupOpen : _state & ~State.PopupOpen;
   }
 
-  /// <summary>Hook for subclasses when <see cref="RightToLeft"/> changes; owner-drawn controls repaint.</summary>
-  protected virtual void OnRightToLeftChanged(EventArgs e) { }
+  /// <summary>Raises <see cref="RightToLeftChanged"/>; owner-drawn controls also repaint here.</summary>
+  protected virtual void OnRightToLeftChanged(EventArgs e) => this.RaiseEvent(_rightToLeftChangedEvent, e);
 
   /// <summary>Raises <see cref="DragEnter"/>.</summary>
   protected virtual void OnDragEnter(DragEventArgs e) => this.DragEnter?.Invoke(this, e);
@@ -1479,7 +1537,16 @@ public abstract class Control {
     public EventHandler? HandleDestroyed;
     public EventHandler? VisibleChanged;
     public EventHandler? ParentChanged;
+
+    /// <summary>Every other event's handlers, keyed per event: one slot per subscribed event rather than a field per event.</summary>
+    public SparseEventList? Events;
     public bool Hooked;
+
+    /// <summary><see cref="MouseHover"/> was raised since the pointer entered, so it waits for the next entry.</summary>
+    public bool Hovered;
+
+    /// <summary>The press just completed a double-click, so its release is no <see cref="MouseClick"/>.</summary>
+    public bool DoubleClicked;
     public bool Inside;
     public long LastPressTicks;
     public Point LastPressLocation;
@@ -1563,16 +1630,22 @@ public abstract class Control {
     remove { if (_pointer is { } relay) relay.VisibleChanged -= value; }
   }
 
-  /// <summary>Raised after this control joined or left a <see cref="ControlCollection"/>, once the
-  /// collection is consistent again — the toolkit's hook for companions that live in the same
-  /// parent (<see cref="ErrorProvider"/>).</summary>
-  internal event EventHandler? ParentChanged {
+  /// <summary>
+  /// Raised after this control joined or left a <see cref="ControlCollection"/>, once the collection is
+  /// consistent again and before the ambient properties it now inherits report their changes — the
+  /// Windows Forms order. The new <see cref="Parent"/> is set by then (<see langword="null"/> after a
+  /// removal).
+  /// </summary>
+  public event EventHandler? ParentChanged {
     add => (_pointer ??= new()).ParentChanged += value;
     remove { if (_pointer is { } relay) relay.ParentChanged -= value; }
   }
 
+  /// <summary>Raises <see cref="ParentChanged"/>.</summary>
+  protected virtual void OnParentChanged(EventArgs e) => _pointer?.ParentChanged?.Invoke(this, e);
+
   /// <summary>Raises <see cref="ParentChanged"/>; called by <see cref="ControlCollection"/>.</summary>
-  internal void RaiseParentChanged() => _pointer?.ParentChanged?.Invoke(this, EventArgs.Empty);
+  internal void RaiseParentChanged() => this.OnParentChanged(EventArgs.Empty);
 
   /// <summary>
   /// Whether the parent's layout leaves this control where it is: no docking, no anchoring, no flow
@@ -1603,10 +1676,13 @@ public abstract class Control {
     _pointer?.LocationChanged?.Invoke(this, e);
   }
 
-  /// <summary>The size part of the bounds changed: <see cref="OnResize"/>, then <see cref="OnSizeChanged"/>.</summary>
+  /// <summary>The size part of the bounds changed: <see cref="OnResize"/>, <see cref="OnSizeChanged"/>,
+  /// then <see cref="OnClientSizeChanged"/> — the Windows Forms order. The client area is the whole
+  /// control here (a <see cref="Form"/>'s frame belongs to the window peer), so it changes with the size.</summary>
   private protected void RaiseSizeEvents() {
     this.OnResize(EventArgs.Empty);
     this.OnSizeChanged(EventArgs.Empty);
+    this.OnClientSizeChanged(EventArgs.Empty);
   }
 
   /// <summary>
@@ -1785,6 +1861,7 @@ public abstract class Control {
         && Math.Abs(e.X - relay.LastPressLocation.X) <= _DoubleClickSlop
         && Math.Abs(e.Y - relay.LastPressLocation.Y) <= _DoubleClickSlop) {
       relay.LastPressTicks = 0; // consumed; a third press begins a fresh pair
+      relay.DoubleClicked = true;
       this.RaiseMouseDoubleClick(e);
       return;
     }
@@ -1855,6 +1932,7 @@ public abstract class Control {
     }
 
     relay.Move?.Invoke(this, e);
+    this.TrackHover();
   }
 
   private void OnPeerPointerLeave(object? sender, EventArgs e) {
@@ -1862,6 +1940,7 @@ public abstract class Control {
       return;
 
     relay.Inside = false;
+    this.EndHover();
     relay.Leave?.Invoke(this, e);
   }
 
@@ -2076,7 +2155,7 @@ public abstract class Control {
 
   /// <summary>Hook for subclasses that lay out children whenever their own bounds change. The
   /// base schedules a layout pass, so plain containers reflow their Anchor/Dock children.</summary>
-  private protected virtual void OnBoundsChanged() => this.PerformLayout();
+  private protected virtual void OnBoundsChanged() => this.PerformLayout(this, nameof(this.Bounds));
 
   /// <summary>
   /// Hook for layout containers: a child joined <see cref="Controls"/>. The base lays out only when
@@ -2088,24 +2167,24 @@ public abstract class Control {
   /// </summary>
   private protected virtual void OnChildAdded(Control child) {
     if (child.Dock != DockStyle.None)
-      this.PerformLayout();
+      this.PerformLayout(child, nameof(this.Parent));
   }
 
   /// <summary>Hook for layout containers: a child left <see cref="Controls"/>. The base
   /// schedules a layout pass so the remaining docked children reclaim its edge.</summary>
-  private protected virtual void OnChildRemoved(Control child) => this.PerformLayout();
+  private protected virtual void OnChildRemoved(Control child) => this.PerformLayout(child, nameof(this.Parent));
 
   /// <summary>
   /// Hook for layout containers: a child's <see cref="Bounds"/> or <see cref="Margin"/> changed —
-  /// including by the container's own layout pass; <see cref="PerformLayout"/> swallows that
+  /// including by the container's own layout pass; <see cref="PerformLayout()"/> swallows that
   /// re-entry, so overrides that call it (the base does) need no guard of their own.
   /// </summary>
-  private protected virtual void OnChildLayoutChanged(Control child) => this.PerformLayout();
+  private protected virtual void OnChildLayoutChanged(Control child) => this.PerformLayout(child, nameof(this.Bounds));
 
   /// <summary>A docked child releases or reclaims its edge when its own visibility changes.</summary>
   private protected virtual void OnChildVisibilityChanged(Control child) {
     if (child.Dock != DockStyle.None)
-      this.PerformLayout();
+      this.PerformLayout(child, nameof(this.Visible));
   }
 
   /// <summary>
@@ -2125,7 +2204,7 @@ public abstract class Control {
   /// Resumes the layout engine after a <see cref="SuspendLayout"/>. With
   /// <paramref name="performLayout"/> the held-back pass runs now; without it the request is
   /// dropped and the children keep their current bounds until the next layout trigger or an
-  /// explicit <see cref="PerformLayout"/>.
+  /// explicit <see cref="PerformLayout()"/>.
   /// </summary>
   public void ResumeLayout(bool performLayout) {
     if (_layoutSuspend > 0)
@@ -2145,7 +2224,17 @@ public abstract class Control {
   /// flow, table, tab or splitter container. Deferred while suspended, swallowed while a pass is
   /// already running (the bounds writes of a pass re-enter here through the child hooks).
   /// </summary>
-  public void PerformLayout() {
+  public void PerformLayout() => this.PerformLayout(null, null);
+
+  /// <summary>
+  /// Runs the layout pass as <see cref="PerformLayout()"/> does, naming its cause: the control that
+  /// changed and the property that changed, handed to <see cref="Layout"/> handlers in the
+  /// <see cref="LayoutEventArgs"/>. The cause of a pass deferred by <see cref="SuspendLayout"/> is not
+  /// kept; the resumed pass reports none.
+  /// </summary>
+  /// <param name="affectedControl">The control whose change asks for the pass, or <see langword="null"/>.</param>
+  /// <param name="affectedProperty">The name of the property that changed, or <see langword="null"/>.</param>
+  public void PerformLayout(Control? affectedControl, string? affectedProperty) {
     if (_layoutSuspend > 0) {
       _state |= State.LayoutPending;
       return;
@@ -2156,6 +2245,11 @@ public abstract class Control {
 
     _state |= State.LayoutInProgress;
     try {
+      // Windows Forms raises Layout ahead of its layout engine, so a handler can still move children
+      // the pass then arranges.
+      if (this.GetHandler(_layoutEvent) is EventHandler<LayoutEventArgs> handler)
+        handler(this, new LayoutEventArgs(affectedControl, affectedProperty));
+
       this.OnLayout();
     } finally {
       _state &= ~State.LayoutInProgress;

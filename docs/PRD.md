@@ -419,6 +419,23 @@ strategy (may differ per platform; note exceptions inline).
       (double-click detected in core from press timing + slop). Native widgets consume their own
       button/wheel events, so those do not surface for them — the same platform limit as native key
       preview. Event slots ride the lazy pointer relay, so an unhooked control keeps its footprint.
+- [x] Property-changed, lifecycle and input events of WinForms' `Control` (#436): `BackColorChanged`,
+      `ForeColorChanged`, `FontChanged`, `CursorChanged` (ambient: fanned out to inheriting descendants),
+      `EnabledChanged`/`VisibleChanged` (effective value; showing a container reaches the children that
+      come into view, hiding does not — the WinForms rule), `RightToLeftChanged` (resolved direction),
+      `DockChanged`, `MarginChanged`, `PaddingChanged`, `TabIndexChanged`, `TabStopChanged`,
+      `ContextMenuStripChanged`, `ClientSizeChanged` (after `SizeChanged`), public `ParentChanged`,
+      `ControlAdded`/`ControlRemoved` (after parenting, `ParentChanged` and the ambient changes a
+      reparent causes), `Layout` (`LayoutEventArgs` with the cause, ahead of the engine,
+      `PerformLayout(Control, string)`), `Paint` (after an owner-drawn `OnPaint` and in `DrawTo`; not
+      raised for native widgets on any backend), `MouseClick` (`Click` → `MouseClick` → `MouseUp`,
+      owner-drawn), `MouseHover` (once per entry after 400 ms, every control), `SystemColorsChanged`,
+      `DpiChangedBeforeParent`/`DpiChangedAfterParent`, and the ambient `DataContext` with
+      `DataContextChanged` and `BindDataContext` as a binding root; `TextBox` gets
+      `AcceptsTabChanged`/`BorderStyleChanged`/`MultilineChanged`/`ReadOnlyChanged`, `ToolStripItem`
+      `TextChanged`/`EnabledChanged`/`VisibleChanged`. No event when the value stays. Handlers live in
+      one `SparseEventList` per control, created on the first subscription — no field per event, the
+      §4 budgets unchanged (`ControlChangedEventsTests`, `AllocationBudgetTests`).
 - [x] `Font`/`ForeColor`/`BackColor` (ambient chain, one lazy `AppearanceState`, peer forwarding
       + owner-drawn adoption), `Padding` (+`DisplayRectangle`), `Margin`, `Anchor`, `Dock`
       (flag-packed, zero-cost defaults)

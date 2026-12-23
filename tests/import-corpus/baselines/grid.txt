@@ -305,7 +305,8 @@ MultipleLayeredColumnHeader/MainForm.Designer.cs | this.label1.Name | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.label1.Size | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.label1.TabIndex | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.label1.Text | Mapped | 1
-MultipleLayeredColumnHeader/MainForm.cs | CS1061 | NeedsAttention | 4
+MultipleLayeredColumnHeader/MainForm.cs | CS0103 | NeedsAttention | 1
+MultipleLayeredColumnHeader/MainForm.cs | CS1061 | NeedsAttention | 3
 MultipleLayeredColumnHeader/MainForm.cs | ColumnCount | Adjusted | 1
 MultipleLayeredColumnHeader/MainForm.cs | ColumnHeadersHeight | Adjusted | 2
 MultipleLayeredColumnHeader/MainForm.cs | Columns.Add | Adjusted | 6

@@ -22,6 +22,13 @@ namespace Hawkynt.NativeForms;
 [DesignerBrowsable(false)]
 public partial class Form : Control {
   private IWindowPeer? _window;
+
+  /// <summary>The backend whose theme notifications the shown form follows, kept for the unsubscribe
+  /// (the control's own backend reference is gone by the time it unrealizes).</summary>
+  private IPlatformBackend? _themeSource;
+
+  /// <summary>The display scale the form last saw, to tell a scale change from a colour change.</summary>
+  private double _dpiScale;
   private Control? _activeControl;
   private bool _modal;
   private FormWindowState _windowState;
@@ -721,6 +728,12 @@ public partial class Form : Control {
     _window = window;
     this.TrackOpenWindow(true);
     Application.ThemeChanged += this.OnApplicationThemeChanged;
+    if (this.Backend is { } backend) {
+      _themeSource = backend;
+      _dpiScale = backend.GetDpiScale();
+      backend.ThemeChanged += this.OnBackendThemeChanged;
+    }
+
     ExternalDropBridge.Attach(window, this);
     window.SetQuitsOnClose(this.QuitsOnLoopClose);
     window.CloseRequested += this.OnPeerCloseRequested;
@@ -761,13 +774,42 @@ public partial class Form : Control {
     this.IsInMoveSizeLoop = false;
     this.TrackOpenWindow(false);
     Application.ThemeChanged -= this.OnApplicationThemeChanged;
+    if (_themeSource is { } backend) {
+      backend.ThemeChanged -= this.OnBackendThemeChanged;
+      _themeSource = null;
+    }
+
     _window = null;
     _activeControl = null;
   }
 
   /// <summary>The application theme changed: the native widgets of this window take its colours, or
   /// give them back.</summary>
-  private void OnApplicationThemeChanged(object? sender, EventArgs e) => this.ReapplyThemeColors();
+  private void OnApplicationThemeChanged(object? sender, EventArgs e) {
+    this.ReapplyThemeColors();
+    this.RaiseSystemColorsChanged();
+  }
+
+  /// <summary>
+  /// The desktop theme changed. Every backend reports a display-scale change this way too (from the
+  /// toolkit's side the metrics go stale alike), so the scale tells the two apart: a new scale raises
+  /// <see cref="Control.DpiChangedBeforeParent"/> and then <see cref="Control.DpiChangedAfterParent"/>
+  /// across the form's controls, anything else <see cref="Control.SystemColorsChanged"/>.
+  /// </summary>
+  private void OnBackendThemeChanged(object? sender, EventArgs e) {
+    if (_themeSource is not { } backend)
+      return;
+
+    var scale = backend.GetDpiScale();
+    if (scale == _dpiScale) {
+      this.RaiseSystemColorsChanged();
+      return;
+    }
+
+    _dpiScale = scale;
+    this.RaiseDpiChangedOnDescendants(after: false);
+    this.RaiseDpiChangedOnDescendants(after: true);
+  }
 
   /// <summary>
   /// Closes the form as the native close button would, running the <see cref="FormClosing"/> veto

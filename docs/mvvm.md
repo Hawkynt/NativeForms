@@ -187,6 +187,19 @@ Nested paths chain typed selectors instead of parsing `"a.b.c"`: `BindingPath.Ch
 nameof(vm.Child), v => v.Child, nameof(Child.Name), c => c.Name, onChanged)` returns a
 `ChainedBinding` that re-subscribes when the middle link is swapped and observes the leaf property.
 
+**`DataContext` as the source root.** `Control.DataContext` is ambient, as in WinForms (.NET 7+):
+set it once on a form or panel and every descendant without its own sees it. `BindDataContext`
+binds against whatever the control's context is and re-binds when it changes — on the control, on
+an ancestor, or because the control moved under another parent:
+
+```csharp
+form.DataContext = vm;
+label.BindDataContext<Label, MainViewModel, string>(nameof(vm.Count), v => v.Display, (c, text) => c.Text = text);
+box.BindDataContext<TextBox, MainViewModel>((c, v) => c.Bind(v, nameof(v.Name), …)); // any shape
+```
+
+`DataContextChanged` tells a control its context changed, for anything a binding does not cover.
+
 ### The primitive, spelled out
 
 A two-way binding, mirroring the binding tests — any target with a value and a change event fits

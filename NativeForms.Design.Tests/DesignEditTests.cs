@@ -205,6 +205,16 @@ internal sealed class DesignEditTests {
   }
 
   [Test]
+  public void Given_AChangedEventHandler_When_Written_Then_ItRoundTrips() {
+    var doc = WinForms();
+    doc.AddEventHandler("label1", "VisibleChanged", "label1_VisibleChanged");
+
+    var reread = DesignDocument.Parse(doc.Write());
+
+    Assert.That(reread.FindComponent("label1")!.Events, Does.Contain(new DesignEvent("VisibleChanged", "label1_VisibleChanged")));
+  }
+
+  [Test]
   public void Given_RemovedEventHandler_When_Written_Then_OnlyTheWiringLineIsGone() {
     var doc = WinForms();
 

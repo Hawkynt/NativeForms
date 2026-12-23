@@ -108,7 +108,7 @@ public class ToolStrip : OwnerDrawnControl {
   /// <summary>
   /// Lays out any ordinary children (anchor and dock, as every container) and then puts each hosted
   /// control into its item slot. This is the only place a hosted control is moved. The pass runs
-  /// under <see cref="Control.PerformLayout"/>'s re-entry guard, so a hosted control that answers its
+  /// under <see cref="Control.PerformLayout()"/>'s re-entry guard, so a hosted control that answers its
   /// new bounds by resizing itself cannot start another pass from inside this one: it keeps the size
   /// it chose, and the bar does not fight it on every paint (#459).
   /// </summary>

@@ -63,6 +63,28 @@ internal sealed class ToolkitCatalogTests {
     });
   }
 
+  // #436: the changed, lifecycle and input events of Control reach the designer with their argument types.
+  [TestCase("BackColorChanged", "System.EventArgs")]
+  [TestCase("EnabledChanged", "System.EventArgs")]
+  [TestCase("VisibleChanged", "System.EventArgs")]
+  [TestCase("ParentChanged", "System.EventArgs")]
+  [TestCase("DataContextChanged", "System.EventArgs")]
+  [TestCase("MouseHover", "System.EventArgs")]
+  [TestCase("MouseClick", "MouseEventArgs")]
+  [TestCase("ControlAdded", "ControlEventArgs")]
+  [TestCase("ControlRemoved", "ControlEventArgs")]
+  [TestCase("Layout", "LayoutEventArgs")]
+  [TestCase("Paint", "PaintEventArgs")]
+  public void Given_Button_When_EventsAreListed_Then_TheControlEventIsCatalogued(string name, string arguments) {
+    var e = ButtonInfo.FindEvent(name);
+    Assert.That(e, Is.Not.Null);
+    Assert.That(e!.ArgumentsTypeName, Does.EndWith(arguments));
+  }
+
+  [Test]
+  public void Given_DataContext_Then_TheDesignerDoesNotOfferIt_AsInWinForms()
+    => Assert.That(ButtonInfo.FindProperty("DataContext"), Is.Null);
+
   [Test]
   public void Given_Button_When_TextIsDescribed_Then_TheDescriptionIsTheXmlSummary() {
     var description = Property(ButtonInfo, "Text").Description;

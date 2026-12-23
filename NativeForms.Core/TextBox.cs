@@ -70,6 +70,7 @@ public class TextBox : Control {
 
       field = value;
       _peer?.SetMultiline(value);
+      this.OnMultilineChanged(EventArgs.Empty);
     }
   }
 
@@ -119,6 +120,7 @@ public class TextBox : Control {
 
       field = value;
       _peer?.SetReadOnly(value);
+      this.OnReadOnlyChanged(EventArgs.Empty);
     }
   }
 
@@ -156,6 +158,8 @@ public class TextBox : Control {
       _flags = (byte)((_flags & ~_BorderMask) | ((int)value << _BorderShift));
       if (this.HasFrame != hadFrame)
         _peer?.SetHasFrame(this.HasFrame);
+
+      this.OnBorderStyleChanged(EventArgs.Empty);
     }
   }
 
@@ -191,7 +195,57 @@ public class TextBox : Control {
   /// <summary>Whether Tab is kept by the box (a tab character) instead of moving focus. Steered
   /// through the peer key seam: while set, an unmodified Tab is an <see cref="IsInputKey"/> the
   /// editor handles; otherwise it navigates.</summary>
-  public bool AcceptsTab { get; set; }
+  public bool AcceptsTab {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.OnAcceptsTabChanged(EventArgs.Empty);
+    }
+  }
+
+  private static readonly object _acceptsTabChangedEvent = new();
+  private static readonly object _borderStyleChangedEvent = new();
+  private static readonly object _multilineChangedEvent = new();
+  private static readonly object _readOnlyChangedEvent = new();
+
+  /// <summary>Raised after <see cref="AcceptsTab"/> changed.</summary>
+  public event EventHandler? AcceptsTabChanged {
+    add => this.AddHandler(_acceptsTabChangedEvent, value);
+    remove => this.RemoveHandler(_acceptsTabChangedEvent, value);
+  }
+
+  /// <summary>Raised after <see cref="BorderStyle"/> changed.</summary>
+  public event EventHandler? BorderStyleChanged {
+    add => this.AddHandler(_borderStyleChangedEvent, value);
+    remove => this.RemoveHandler(_borderStyleChangedEvent, value);
+  }
+
+  /// <summary>Raised after <see cref="Multiline"/> changed.</summary>
+  public event EventHandler? MultilineChanged {
+    add => this.AddHandler(_multilineChangedEvent, value);
+    remove => this.RemoveHandler(_multilineChangedEvent, value);
+  }
+
+  /// <summary>Raised after <see cref="ReadOnly"/> changed.</summary>
+  public event EventHandler? ReadOnlyChanged {
+    add => this.AddHandler(_readOnlyChangedEvent, value);
+    remove => this.RemoveHandler(_readOnlyChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="AcceptsTabChanged"/>.</summary>
+  protected virtual void OnAcceptsTabChanged(EventArgs e) => this.RaiseEvent(_acceptsTabChangedEvent, e);
+
+  /// <summary>Raises <see cref="BorderStyleChanged"/>.</summary>
+  protected virtual void OnBorderStyleChanged(EventArgs e) => this.RaiseEvent(_borderStyleChangedEvent, e);
+
+  /// <summary>Raises <see cref="MultilineChanged"/>.</summary>
+  protected virtual void OnMultilineChanged(EventArgs e) => this.RaiseEvent(_multilineChangedEvent, e);
+
+  /// <summary>Raises <see cref="ReadOnlyChanged"/>.</summary>
+  protected virtual void OnReadOnlyChanged(EventArgs e) => this.RaiseEvent(_readOnlyChangedEvent, e);
 
   /// <summary>
   /// Forces the content to a fixed casing. Changing it re-cases the current <see cref="Text"/>;

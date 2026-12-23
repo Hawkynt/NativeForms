@@ -169,6 +169,88 @@ public static class BindingExtensions {
     return binding;
   }
 
+  /// <summary>
+  /// Binds against this control's <see cref="Control.DataContext"/> — its own or the one it inherits —
+  /// and follows it: whenever the context changes (set here or on an ancestor, or the control moves under
+  /// another parent) the binding <paramref name="bind"/> made is disposed and made again against the new
+  /// context. While the context is not a <typeparamref name="TSource"/> no binding is made.
+  /// </summary>
+  /// <remarks>
+  /// Any binding shape works inside: <c>box.BindDataContext&lt;TextBox, Person&gt;((c, p) =&gt; c.Bind(p, nameof(p.Name), …))</c>,
+  /// two-way included. The control's <see cref="Control.DataContextChanged"/> holds the returned object,
+  /// so it may be discarded; dispose it to stop following the context.
+  /// </remarks>
+  /// <param name="target">The control whose data context is the source root.</param>
+  /// <param name="bind">Makes the binding against the current context.</param>
+  /// <returns>The context-following binding.</returns>
+  public static IDisposable BindDataContext<TControl, TSource>(this TControl target, Func<TControl, TSource, IDisposable> bind)
+      where TControl : Control
+      where TSource : class {
+    ArgumentNullException.ThrowIfNull(target);
+    ArgumentNullException.ThrowIfNull(bind);
+    return new DataContextBinding<TControl, TSource>(target, bind);
+  }
+
+  /// <summary>
+  /// Binds a property of this control's <see cref="Control.DataContext"/> to the control through
+  /// <paramref name="set"/>, following the context as
+  /// <see cref="BindDataContext{TControl, TSource}(TControl, Func{TControl, TSource, IDisposable})"/> does.
+  /// </summary>
+  /// <param name="target">The control whose data context is the source root; passed to <paramref name="set"/>.</param>
+  /// <param name="sourcePropertyName">The context property whose change notifications refresh the target (<c>nameof</c>).</param>
+  /// <param name="get">Reads the bound value from the context.</param>
+  /// <param name="set">Applies a value to the given control.</param>
+  /// <param name="mode"><see cref="BindingMode.OneWay"/> or <see cref="BindingMode.OneTime"/>.</param>
+  /// <returns>The context-following binding.</returns>
+  public static IDisposable BindDataContext<TControl, TSource, TValue>(
+      this TControl target,
+      string sourcePropertyName,
+      Func<TSource, TValue> get,
+      Action<TControl, TValue> set,
+      BindingMode mode = BindingMode.OneWay)
+      where TControl : Control
+      where TSource : class, INotifyPropertyChanged {
+    ArgumentNullException.ThrowIfNull(get);
+    ArgumentNullException.ThrowIfNull(set);
+    return target.BindDataContext<TControl, TSource>((control, source) => control.Bind(source, sourcePropertyName, get, set, mode));
+  }
+
+  /// <summary>Re-makes a binding whenever the control's data context changes.</summary>
+  private sealed class DataContextBinding<TControl, TSource> : IDisposable
+      where TControl : Control
+      where TSource : class {
+    private readonly TControl _target;
+    private readonly Func<TControl, TSource, IDisposable> _bind;
+    private IDisposable? _current;
+    private bool _disposed;
+
+    public DataContextBinding(TControl target, Func<TControl, TSource, IDisposable> bind) {
+      _target = target;
+      _bind = bind;
+      target.DataContextChanged += this.OnDataContextChanged;
+      this.Rebind();
+    }
+
+    private void OnDataContextChanged(object? sender, EventArgs e) => this.Rebind();
+
+    private void Rebind() {
+      _current?.Dispose();
+      _current = null;
+      if (_target.DataContext is TSource source)
+        _current = _bind(_target, source);
+    }
+
+    public void Dispose() {
+      if (_disposed)
+        return;
+
+      _disposed = true;
+      _target.DataContextChanged -= this.OnDataContextChanged;
+      _current?.Dispose();
+      _current = null;
+    }
+  }
+
   /// <summary>Bakes the source object and the fallback semantics into the parameterless getter the
   /// binding primitive expects. Without fallbacks the read passes through untouched.</summary>
   private static Func<TValue> ComposeGet<TSource, TValue>(
