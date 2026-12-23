@@ -13,6 +13,7 @@ public sealed partial class WinFormsMapping {
   private const string VisualStyles = "NativeForms always draws in the current theme; there is no classic look to opt out of.";
   private const string AutoScaleOnForms = "NativeForms scales at the form: only Form has AutoScaleMode and AutoScaleDimensions.";
   private const string TextRendering = "NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.";
+  private const string Toolkit = "global::Hawkynt.NativeForms.";
 
   /// <summary>The mapping NativeForms ships.</summary>
   public static WinFormsMapping Default { get; } = new(CurrentVersion, CreateTypes(), CreateEnums());
@@ -32,10 +33,11 @@ public sealed partial class WinFormsMapping {
         Convert("Font", WinFormsConversion.Font),
         Enum("RightToLeft"),
         Drop("ImeMode", "The platform's input method handles text entry; NativeForms has no per-control IME mode."),
+        Compat("UseWaitCursor"),
         Unsupported("DataBindings", WinFormsFallback.ConditionalCode, "WinForms bindings name members by string and convert by reflection; rebind with Bind (docs/designer.md, Data bindings)."),
       ],
       Events = [
-        ..Same("Click", "DoubleClick", "DragDrop", "DragEnter", "DragLeave", "DragOver", "Enter", "KeyDown", "KeyPress", "KeyUp", "Leave", "LocationChanged", "MouseDoubleClick", "MouseDown", "MouseEnter", "MouseLeave", "MouseMove", "MouseUp", "Move", "PreviewKeyDown", "Resize", "SizeChanged", "TextChanged"),
+        ..Same("Click", "DoubleClick", "DragDrop", "DragEnter", "DragLeave", "DragOver", "Enter", "HelpRequested", "KeyDown", "KeyPress", "KeyUp", "Leave", "LocationChanged", "MouseDoubleClick", "MouseDown", "MouseEnter", "MouseLeave", "MouseMove", "MouseUp", "Move", "PreviewKeyDown", "Resize", "SizeChanged", "TextChanged"),
       ],
       Methods = [
         ..Same("SuspendLayout", "ResumeLayout", "PerformLayout", "Controls.Add", "Controls.AddRange"),
@@ -112,7 +114,12 @@ public sealed partial class WinFormsMapping {
         ..Same("DropDownItems.Add", "DropDownItems.AddRange"),
       ],
     },
-    Map("ToolStripControlHost", "ToolStripItem", "ToolStripControlHost") with { IsBase = true },
+    Map("ToolStripControlHost", "ToolStripItem", "ToolStripControlHost") with {
+      IsBase = true,
+      Events = [
+        ..HostedControlEvents(),
+      ],
+    },
     Map("ToolStripDropDown", "ToolStrip", null) with {
       IsBase = true,
       Note = "A drop-down is a window of its own in WinForms; NativeForms' ContextMenuStrip is a component.",
@@ -130,6 +137,8 @@ public sealed partial class WinFormsMapping {
         Enum("FormBorderStyle"),
         Enum("StartPosition"),
         Enum("WindowState"),
+        Translate("ControlBox", new() { Set = "{target}.MinimizeBox &= {value}; {target}.MaximizeBox &= {value};" },
+          "Off hides the minimize and maximize boxes; the close button stays, as every NativeForms window has one."),
         Unsupported("IsMdiContainer", WinFormsFallback.ConditionalCode, "NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL."),
         Drop("MainMenuStrip", "NativeForms has no main-menu designation; the MenuStrip stays an ordinary child control."),
       ],
@@ -267,7 +276,8 @@ public sealed partial class WinFormsMapping {
     },
     Map("MaskedTextBox", "TextBoxBase", "MaskedTextBox") with {
       Properties = [
-        ..Same("Mask", "PasswordChar", "PromptChar", "UseSystemPasswordChar"),
+        ..Same("Mask", "PasswordChar", "PromptChar", "SelectedText", "UseSystemPasswordChar"),
+        Enum("TextAlign"),
       ],
       Events = [
         ..Same("MaskInputRejected"),
@@ -383,9 +393,14 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("MaxDate", "MaxSelectionCount", "MinDate", "TodayDate"),
         Enum("FirstDayOfWeek"),
+        Translate("SelectionRange", new() { Set = "{target}.SetSelectionRange({value.0}, {value.1});" },
+          "Code reads the range as SelectionStart and SelectionEnd."),
       ],
       Events = [
         ..Same("DateChanged", "DateSelected"),
+      ],
+      Methods = [
+        Translate("SetDate", new() { Call = "{target}.SetSelectionRange({0}, {0});" }),
       ],
     },
     Map("ListView", "Control", "ListView") with {
@@ -422,6 +437,7 @@ public sealed partial class WinFormsMapping {
     Map("DataGridView", "Control", "DataGridView") with {
       Properties = [
         ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "MultiSelect", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
+        Enum("AutoSizeRowsMode"),
         Enum("EditMode"),
       ],
       Events = [
@@ -476,9 +492,14 @@ public sealed partial class WinFormsMapping {
     Map("ToolStripButton", "ToolStripItem", "ToolStripButton") with {
       Properties = [
         ..Same("Checked", "CheckOnClick"),
+        Translate("CheckState", new() {
+          Set = "{target}.Checked = {value} != " + Toolkit + "CheckState.Unchecked;",
+          Get = "({target}.Checked ? " + Toolkit + "CheckState.Checked : " + Toolkit + "CheckState.Unchecked)",
+        }, "A tool strip button has two states: Indeterminate shows as checked."),
       ],
       Events = [
         ..Same("CheckedChanged"),
+        Rename("CheckStateChanged", "CheckedChanged", "Raised when Checked changes."),
       ],
     },
     Map("ToolStripMenuItem", "ToolStripDropDownItem", "ToolStripMenuItem") with {
@@ -509,7 +530,6 @@ public sealed partial class WinFormsMapping {
       ],
       Events = [
         ..Same("DropDown", "DropDownClosed", "SelectedIndexChanged", "TextChanged"),
-        ..HostedControlEvents(),
       ],
       Methods = [
         ..Same("Items.Add", "Items.AddRange"),
@@ -524,12 +544,14 @@ public sealed partial class WinFormsMapping {
       ],
       Events = [
         ..Same("TextChanged"),
-        ..HostedControlEvents(),
       ],
     },
     Map("ToolStripProgressBar", "ToolStripControlHost", "ToolStripProgressBarItem") with {
       Properties = [
         ..Same("Maximum", "Minimum", "Value"),
+      ],
+      Events = [
+        ..HostedControlEvents().Select(static e => Drop(e.Source, "A progress bar takes no focus or keys; WinForms hides the event too.")),
       ],
     },
 
@@ -568,6 +590,8 @@ public sealed partial class WinFormsMapping {
       ],
       Events = [
         ..Same("Click", "DoubleClick"),
+        Translate("MouseClick", new() { Event = "Click", Args = TrayMouse(1) }, "Raised for the primary button only; the position is 0, 0, as in WinForms."),
+        Translate("MouseDoubleClick", new() { Event = "DoubleClick", Args = TrayMouse(2) }, "Raised for the primary button only; the position is 0, 0, as in WinForms."),
       ],
     },
     Map("ErrorProvider", Component, "ErrorProvider") with {
@@ -660,6 +684,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("CheckState", "CheckState", "Unchecked", "Checked", "Indeterminate"),
     EnumMap("ComboBoxStyle", "ComboBoxStyle", "Simple", "DropDown", "DropDownList"),
     EnumMap("System.Drawing.ContentAlignment", "Drawing.ContentAlignment", "TopLeft", "TopCenter", "TopRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "BottomLeft", "BottomCenter", "BottomRight"),
+    EnumMap("DataGridViewAutoSizeRowsMode", "DataGridViewAutoSizeRowsMode", "None", "AllHeaders=", "AllCellsExceptHeaders=AllCells", "AllCells", "DisplayedHeaders=", "DisplayedCellsExceptHeaders=AllCells", "DisplayedCells=AllCells"),
     EnumMap("DataGridViewEditMode", "DataGridViewEditMode", "EditOnEnter", "EditOnKeystroke=EditOnKeystrokeOrF2", "EditOnKeystrokeOrF2", "EditOnF2=EditOnKeystrokeOrF2", "EditProgrammatically"),
     EnumMap("DateTimePickerFormat", "DateTimePickerFormat", "Long", "Short", "Time", "Custom"),
     EnumMap("Day", "System.DayOfWeek", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Default="),
@@ -697,8 +722,12 @@ public sealed partial class WinFormsMapping {
     Unsupported("TextImageRelation", WinFormsFallback.ConditionalCode, $"A NativeForms {control} has no TextImageRelation."),
   ];
 
-  /// <summary>The control events WinForms' ToolStripControlHost declares, which the toolkit's combo and
-  /// text box items forward from their hosted control (the progress bar item hosts none).</summary>
+  /// <summary>The mouse arguments WinForms passes a tray icon's handlers: the button and clicks, at 0, 0.</summary>
+  private static string TrayMouse(int clicks)
+    => $"new {Toolkit}MouseEventArgs({Toolkit}MouseButtons.Left, 0, 0, 0, {Toolkit}KeyModifiers.None, {clicks})";
+
+  /// <summary>The control events WinForms' ToolStripControlHost declares, which the toolkit's host forwards
+  /// from its hosted control (the progress bar item hosts none).</summary>
   private static IEnumerable<WinFormsMemberMap> HostedControlEvents() => Same("Enter", "KeyDown", "KeyPress", "KeyUp", "Leave");
 
   private static string Full(string name) => name.Contains('.', StringComparison.Ordinal) ? name : Forms + name;
@@ -724,6 +753,13 @@ public sealed partial class WinFormsMapping {
 
   private static WinFormsMemberMap Handler(string name, string args, string note)
     => new(name, WinFormsMemberKind.Convert, name, WinFormsConversion.EventArgs, note, Args: args);
+
+  /// <summary>A member a rule rewrites into toolkit code; the note says what differs.</summary>
+  private static WinFormsMemberMap Translate(string name, WinFormsTranslation rule, string? note = null)
+    => new(name, WinFormsMemberKind.Translate, Note: note, Translation: rule);
+
+  /// <summary>A member the compatibility package serves under the same name; the note says what differs.</summary>
+  private static WinFormsMemberMap Compat(string name, string? note = null) => new(name, WinFormsMemberKind.Compat, name, Note: note);
 
   private static WinFormsMemberMap Drop(string name, string reason) => new(name, WinFormsMemberKind.Drop, Note: reason);
 

@@ -415,6 +415,9 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `Font`/`ForeColor`/`BackColor` (ambient chain, one lazy `AppearanceState`, peer forwarding
       + owner-drawn adoption), `Padding` (+`DisplayRectangle`), `Margin`, `Anchor`, `Dock`
       (flag-packed, zero-cost defaults)
+- [x] `AttachedProperty<T>` (#512): values a package attaches to any control from outside (the state behind
+      C# extension properties), kept as key/value slots in the same lazy `AppearanceState`; no `Control`
+      field, and reading one a control never got allocates nothing (`AllocationBudgetTests`, 10 000 controls).
 - [~] Layout engine: anchoring (per-edge deltas against the container's display rectangle),
       docking (Controls-order edge claiming + Fill remainder, hidden docks release their space
       until shown again, #356), `Suspend`/`ResumeLayout`,
@@ -2807,6 +2810,26 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] `docs/winforms-import.md` generated from the table (mapped, partial, unsupported per type, with
       properties and events, and the missing types); a test fails when it is stale.
 - [x] Follow-up issues for the NativeForms controls the table lists as missing (#347 to #354).
+- [x] Members the toolkit already has are mapped (`Control.HelpRequested`, the `ToolStripControlHost` focus and
+      key events, `DataGridView.AutoSizeRowsMode`, `MaskedTextBox.SelectedText`/`TextAlign`), and a test names
+      every *not mapped yet* member whose toolkit counterpart exists with the same name and type (#467).
+- [x] Coverage ratchet (#467): `WinFormsCoverage.baseline` holds the summary counts and every type and member
+      that is not fully mapped; a test fails on a regressed row and names it, and asks for the baseline to be
+      rewritten (`NATIVEFORMS_REGENERATE_DOCS=1`, which never writes a regression) when coverage improves.
+- [x] Compatibility package `Hawkynt.NativeForms.WinForms` (`NativeForms.WinForms`, #512): WinForms members the
+      toolkit does not carry, as C# 14 extension members on toolkit types (first: `Control.UseWaitCursor`, with
+      its state in `AttachedProperty<T>`); packed with the other packages, `IsAotCompatible` with warnings as
+      errors, and a NativeAOT publish of a probe using it is warning-free; behaviour checked headless
+      (`WinFormsCompatTests`).
+- [x] Translate and compat tiers in the mapping (#512): `WinFormsMemberMap.Tier` (native, translate, compat, drop,
+      unsupported); `WinFormsTranslation` rules for assignments, reads, event subscriptions through an adapter
+      lambda and calls, applied in `InitializeComponent` and code-behind (`NotifyIcon.MouseClick`/`MouseDoubleClick`
+      through `Click`/`DoubleClick`, `MonthCalendar.SelectionRange` and `SetDate` as `SetSelectionRange`,
+      `Form.ControlBox` as two assignments, `ToolStripButton.CheckState` both ways); compat members keep their
+      shape, and the converted project references `Hawkynt.NativeForms.WinForms` only when a file uses one
+      (`Control.UseWaitCursor`). Every rule and compat member is compiled by the mapping test; the converted form
+      reopens, and the original handler runs with WinForms' arguments (`WinFormsTierTests`); `winforms-import.md`
+      shows the tier per member and the members per tier.
 - [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
       `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle` and `Icon` carried over, `ContainerControl`
       and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind

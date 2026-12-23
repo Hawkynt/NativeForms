@@ -14,6 +14,7 @@ internal sealed partial class ProjectConversion {
   private readonly XElement _xml;
   private readonly XElement _properties = new("PropertyGroup");
   private readonly XElement _items = new("ItemGroup");
+  private bool _usesCompat;
 
   internal ProjectConversion(string root, string project, MigrationReport report) {
     _root = root;
@@ -100,6 +101,9 @@ internal sealed partial class ProjectConversion {
         this.AddPackage("Hawkynt.NativeForms.Backends.Gtk", "1.0.0.102");
         this.AddPackage("Hawkynt.NativeForms.Backends.MacOS", "1.0.0.111");
       }
+      // Only a project whose converted code uses a compatibility member needs the package.
+      if (_usesCompat)
+        this.AddPackage(WinFormsMapping.CompatPackage, "1.0.0");
     }
 
     _xml.Elements().Where(e => e.Name.LocalName is "PropertyGroup" or "ItemGroup" && !e.HasElements && !e.Nodes().Any()).Remove();

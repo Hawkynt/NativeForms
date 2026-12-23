@@ -1,10 +1,11 @@
 using System.Text;
+using Hawkynt.NativeForms.ComponentModel;
 using Microsoft.CodeAnalysis;
 
 namespace Hawkynt.NativeForms.Design.Tests;
 
 /// <summary>Renders <c>docs/winforms-import.md</c> from the mapping and the WinForms reference assemblies.</summary>
-internal static class WinFormsCoverage {
+internal static partial class WinFormsCoverage {
   /// <summary>How completely one type carries over.</summary>
   internal enum Status { Mapped, Partial, Unsupported }
 
@@ -38,10 +39,52 @@ internal static class WinFormsCoverage {
     return new(type, status, props, evs, type.Methods);
   }
 
+  /// <summary>
+  /// The members still <em>not mapped yet</em> although the toolkit type has one of the same name and kind
+  /// that the table could map as it is (#467): a property of the same type (an enum through its enum map,
+  /// a font, image or cursor through their conversions) that the designer offers, or an event whose
+  /// handler takes the same arguments. Each is <c>Type.Member</c>.
+  /// </summary>
+  public static IReadOnlyList<string> UnmappedCounterparts(WinFormsMapping mapping, DesignerCatalog catalog, WinFormsReference reference) {
+    var found = new List<string>();
+    foreach (var type in mapping.Types.Where(t => t.IsSupported && !WinFormsMappingValidator.IsOutsideReferencePack(t))) {
+      if (reference.Source(type.Source) is not { } source || reference.Target(type.Target!) is not { } target)
+        continue;
+
+      var info = type.IsBase ? null : catalog.Types.FirstOrDefault(t => t.FullName == target.ToDisplayString());
+      var coverage = Of(type, reference);
+      foreach (var member in coverage.Properties.Where(m => m.Map is null))
+        if (WinFormsReference.Property(source, member.Name) is { } from && WinFormsReference.Property(target, member.Name) is { } to
+            && (to.SetMethod is { DeclaredAccessibility: Accessibility.Public } || from.SetMethod is null)
+            && (info is null || info.FindProperty(member.Name) is not null) && SameValue(mapping, from.Type, to.Type))
+          found.Add($"{type.Name}.{member.Name}");
+
+      foreach (var member in coverage.Events.Where(m => m.Map is null))
+        if (WinFormsReference.Event(source, member.Name) is { } from && WinFormsReference.Event(target, member.Name) is { } to
+            && (info is null || info.FindEvent(member.Name) is not null) && WinFormsReference.ArgsOf(from) == WinFormsReference.ArgsOf(to))
+          found.Add($"{type.Name}.{member.Name}");
+    }
+
+    return found;
+  }
+
+  private static bool SameValue(WinFormsMapping mapping, ITypeSymbol from, ITypeSymbol to) {
+    var (source, target) = (WinFormsMappingValidator.Plain(from), WinFormsMappingValidator.Plain(to));
+    if (source.TypeKind == TypeKind.Enum)
+      return mapping.FindEnum(source.ToDisplayString())?.Target == target.ToDisplayString();
+
+    return (source.Name, target.Name) switch {
+      ("Image" or "Bitmap", "IImage") or ("Font", "Font") or ("Cursor", "Cursor") => true,
+      var (a, b) => a == b && target.TypeKind != TypeKind.Enum,
+    };
+  }
+
   public static string Render(WinFormsMapping mapping, WinFormsReference reference) {
     var all = mapping.Types.Select(t => Of(t, reference)).ToList();
     var placed = all.Where(c => !c.Type.IsBase).OrderBy(c => c.Type.Name, StringComparer.Ordinal).ToList();
     var bases = all.Where(c => c.Type.IsBase).ToList();
+    var members = all.SelectMany(c => c.Properties.Concat(c.Events)).ToList();
+    int Tier(WinFormsTier tier) => members.Count(m => m.Map?.Tier == tier);
     var text = new StringBuilder();
     text.Append($"""
       # Importing WinForms: the mapping
@@ -61,6 +104,20 @@ internal static class WinFormsCoverage {
       - **partial**: some own members have no counterpart yet (listed under the type);
       - **unsupported**: NativeForms has no such type, and the fallback applies.
 
+      Every member ends in one tier, in this order of preference (#434, principle 7):
+
+      - **native**: the toolkit has it, under the same name, renamed, or with a converted value (listed as
+        *mapped*);
+      - **translate**: a rule rewrites it into toolkit code, in `InitializeComponent` and in code-behind: other
+        members, several statements, or an event subscription through an adapter that hands the original
+        handler the arguments it expects (listed as *translated*, with the rule);
+      - **compat**: it keeps its WinForms shape and the `{WinFormsMapping.CompatPackage}` package serves it on top
+        of the toolkit; a converted project references the package only when it uses such a member;
+      - **drop**: left out, with the reason nothing visible or behavioural is lost.
+
+      *Unsupported* members and those *not mapped yet* are temporary; a test keeps the counts from getting worse
+      (`WinFormsCoverage.baseline`).
+
       Fallbacks (owner decision on #177): a control becomes a **placeholder** panel that names the original
       type, so the layout survives; other code is kept under **`#if WINFORMS_ORIGINAL`**; a **shim** stands in
       only where its behaviour is clear.
@@ -72,6 +129,15 @@ internal static class WinFormsCoverage {
       | mapped | {placed.Count(c => c.Status == Status.Mapped)} |
       | partial | {placed.Count(c => c.Status == Status.Partial)} |
       | unsupported | {placed.Count(c => c.Status == Status.Unsupported)} |
+
+      | Tier | Members |
+      | --- | ---: |
+      | native | {Tier(WinFormsTier.Native)} |
+      | translate | {Tier(WinFormsTier.Translate)} |
+      | compat | {Tier(WinFormsTier.Compat)} |
+      | drop | {Tier(WinFormsTier.Drop)} |
+      | unsupported | {Tier(WinFormsTier.Unsupported)} |
+      | not mapped yet | {members.Count(m => m.Map is null)} |
 
       | WinForms | NativeForms | Status | Properties | Events |
       | --- | --- | --- | ---: | ---: |
@@ -131,8 +197,10 @@ internal static class WinFormsCoverage {
     AppendMembers(text, "Events", c.Events);
     if (c.Methods.Count > 0) {
       text.Append("\n- Methods:\n");
-      AppendGroup(text, "mapped", c.Methods.Where(m => m.IsMapped && m.Note is null).Select(m => Describe(m.Source, m)));
-      AppendNotes(text, "mapped with a difference", c.Methods.Where(m => m.IsMapped && m.Note is not null));
+      AppendGroup(text, "mapped", c.Methods.Where(m => m.Tier == WinFormsTier.Native && m.Note is null).Select(m => Describe(m.Source, m)));
+      AppendNotes(text, "mapped with a difference", c.Methods.Where(m => m.Tier == WinFormsTier.Native && m.Note is not null));
+      AppendNotes(text, "translated", c.Methods.Where(m => m.Tier == WinFormsTier.Translate));
+      AppendNotes(text, "compat", c.Methods.Where(m => m.Tier == WinFormsTier.Compat));
       AppendNotes(text, "dropped", c.Methods.Where(m => m.Kind == WinFormsMemberKind.Drop));
       AppendNotes(text, "unsupported", c.Methods.Where(m => m.Kind == WinFormsMemberKind.Unsupported));
     }
@@ -143,8 +211,10 @@ internal static class WinFormsCoverage {
       return;
 
     text.Append($"\n- {label}:\n");
-    AppendGroup(text, "mapped", members.Where(m => m.Map is { IsMapped: true, Note: null }).Select(m => Describe(m.Name, m.Map!)));
-    AppendNotes(text, "mapped with a difference", members.Where(m => m.Map is { IsMapped: true, Note: not null }).Select(m => m.Map!));
+    AppendGroup(text, "mapped", members.Where(m => m.Map is { Tier: WinFormsTier.Native, Note: null }).Select(m => Describe(m.Name, m.Map!)));
+    AppendNotes(text, "mapped with a difference", members.Where(m => m.Map is { Tier: WinFormsTier.Native, Note: not null }).Select(m => m.Map!));
+    AppendNotes(text, "translated", members.Where(m => m.Map is { Tier: WinFormsTier.Translate }).Select(m => m.Map!));
+    AppendNotes(text, "compat", members.Where(m => m.Map is { Tier: WinFormsTier.Compat }).Select(m => m.Map!));
     AppendNotes(text, "dropped", members.Where(m => m.Map is { Kind: WinFormsMemberKind.Drop }).Select(m => m.Map!));
     AppendNotes(text, "unsupported", members.Where(m => m.Map is { Kind: WinFormsMemberKind.Unsupported }).Select(m => m.Map!));
     AppendGroup(text, "not mapped yet", members.Where(m => m.Map is null).Select(m => $"`{m.Name}`"));
@@ -163,7 +233,7 @@ internal static class WinFormsCoverage {
 
     text.Append($"  - {heading}:\n");
     foreach (var m in list)
-      text.Append($"    - {(m.IsMapped ? Describe(m.Source, m with { Note = null }) : $"`{m.Source}`")}{(m.Kind == WinFormsMemberKind.Unsupported ? $" ({Name(m.Fallback)})" : "")}: {m.Note}\n");
+      text.Append($"    - {(m.IsMapped ? Describe(m.Source, m with { Note = null }) : $"`{m.Source}`")}{(m.Kind == WinFormsMemberKind.Unsupported ? $" ({Name(m.Fallback)})" : "")}{(m.Note is null ? "" : ": " + m.Note)}\n");
   }
 
   /// <summary>A mapped member; a collection property filled by a method names it (<c>Items</c> through <c>Items.AddRange</c>).</summary>
@@ -175,8 +245,21 @@ internal static class WinFormsCoverage {
       details.Add($"→ `{m.Target}`");
     if (m.Kind == WinFormsMemberKind.Convert)
       details.Add(m.Conversion == WinFormsConversion.EventArgs ? $"handler takes `{m.Args}`" : m.Conversion.ToString().ToLowerInvariant());
+    if (m.Translation is { } rule) {
+      if (rule.Set is { } set)
+        details.Add($"set: `{set}`");
+      if (rule.Get is { } get)
+        details.Add($"read: `{get}`");
+      if (rule.Event is { } e)
+        details.Add($"on `{e}`" + (rule.Args is { } args ? $", handler gets `{args}`" : ""));
+      if (rule.Call is { } call)
+        details.Add($"call: `{call}`");
+    }
+    if (m.Kind == WinFormsMemberKind.Compat)
+      details.Add($"from `{WinFormsMapping.CompatPackage}`" + (m.Target == m.Source ? "" : $" as `{m.Target}`"));
 
-    return details.Count == 0 ? $"`{name}`" : $"`{name}` ({string.Join("; ", details)})";
+    // Rules name toolkit types in full, so converted code cannot pick up a user's own type; the page does not.
+    return details.Count == 0 ? $"`{name}`" : $"`{name}` ({string.Join("; ", details).Replace("global::Hawkynt.NativeForms.", "", StringComparison.Ordinal)})";
   }
 
   private static string Count(IReadOnlyList<Member> members) => members.Count == 0 ? "–" : $"{members.Count(m => m.IsHandled)}/{members.Count}";

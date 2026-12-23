@@ -1,0 +1,1122 @@
+# The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
+# A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
+# NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
+members dropped: 17
+members mapped: 350
+members not mapped: 1008
+members unsupported: 19
+types mapped: 8
+types partial: 53
+types unsupported: 31
+
+member BindableComponent.BindingContextChanged: not mapped
+member BindableComponent.DataBindings: not mapped
+member BindingNavigator.AddNewItem: not mapped
+member BindingNavigator.BindingSource: not mapped
+member BindingNavigator.CountItem: not mapped
+member BindingNavigator.CountItemFormat: not mapped
+member BindingNavigator.DeleteItem: not mapped
+member BindingNavigator.MoveFirstItem: not mapped
+member BindingNavigator.MoveLastItem: not mapped
+member BindingNavigator.MoveNextItem: not mapped
+member BindingNavigator.MovePreviousItem: not mapped
+member BindingNavigator.PositionItem: not mapped
+member BindingNavigator.RefreshItems: not mapped
+member BindingSource.AddingNew: not mapped
+member BindingSource.AllowNew: not mapped
+member BindingSource.BindingComplete: not mapped
+member BindingSource.CurrentChanged: not mapped
+member BindingSource.CurrentItemChanged: not mapped
+member BindingSource.DataError: not mapped
+member BindingSource.DataMember: not mapped
+member BindingSource.DataMemberChanged: not mapped
+member BindingSource.DataSource: not mapped
+member BindingSource.DataSourceChanged: not mapped
+member BindingSource.Filter: not mapped
+member BindingSource.ListChanged: not mapped
+member BindingSource.PositionChanged: not mapped
+member BindingSource.Sort: not mapped
+member Button.AutoSizeMode: not mapped
+member ButtonBase.AutoEllipsis: not mapped
+member ButtonBase.AutoSize: not mapped
+member ButtonBase.AutoSizeChanged: not mapped
+member ButtonBase.CommandCanExecuteChanged: not mapped
+member ButtonBase.CommandChanged: not mapped
+member ButtonBase.CommandParameter: not mapped
+member ButtonBase.CommandParameterChanged: not mapped
+member ButtonBase.FlatAppearance: not mapped
+member ButtonBase.ImageIndex: not mapped
+member ButtonBase.ImageKey: not mapped
+member ButtonBase.ImageList: not mapped
+member ButtonBase.TextAlign: not mapped
+member ButtonBase.UseMnemonic: not mapped
+member CheckBox.Appearance: not mapped
+member CheckBox.AppearanceChanged: not mapped
+member CheckBox.AutoCheck: not mapped
+member CheckBox.CheckAlign: not mapped
+member CheckBox.FlatStyle: unsupported
+member CheckBox.ImageAlign: unsupported
+member CheckBox.TextImageRelation: unsupported
+member CheckedListBox.ThreeDCheckBoxes: not mapped
+member CheckedListBox.UseCompatibleTextRendering: not mapped
+member ColorDialog.AllowFullOpen: not mapped
+member ColorDialog.AnyColor: not mapped
+member ColorDialog.FullOpen: not mapped
+member ColorDialog.ShowHelp: not mapped
+member ColorDialog.SolidColorOnly: not mapped
+member ColumnHeader.DisplayIndex: not mapped
+member ColumnHeader.ImageIndex: not mapped
+member ColumnHeader.ImageKey: not mapped
+member ColumnHeader.Tag: not mapped
+member ComboBox.AutoCompleteCustomSource: not mapped
+member ComboBox.AutoCompleteSource: not mapped
+member ComboBox.DrawItem: not mapped
+member ComboBox.DrawMode: not mapped
+member ComboBox.DropDownHeight: not mapped
+member ComboBox.DropDownStyleChanged: not mapped
+member ComboBox.DropDownWidth: not mapped
+member ComboBox.FlatStyle: not mapped
+member ComboBox.IntegralHeight: not mapped
+member ComboBox.ItemHeight: not mapped
+member ComboBox.MaxLength: not mapped
+member ComboBox.MeasureItem: not mapped
+member ComboBox.SelectionChangeCommitted: not mapped
+member ComboBox.Sorted: not mapped
+member ComboBox.TextUpdate: not mapped
+member CommonDialog.HelpRequest: not mapped
+member CommonDialog.Tag: not mapped
+member ContextMenu.Collapse: not mapped
+member ContextMenu.Popup: not mapped
+member ContextMenu.RightToLeft: not mapped
+member Control.BackColorChanged: not mapped
+member Control.BackgroundImage: not mapped
+member Control.BackgroundImageChanged: not mapped
+member Control.BackgroundImageLayout: not mapped
+member Control.BackgroundImageLayoutChanged: not mapped
+member Control.BindingContextChanged: not mapped
+member Control.CausesValidation: not mapped
+member Control.CausesValidationChanged: not mapped
+member Control.ChangeUICues: not mapped
+member Control.ClientSizeChanged: not mapped
+member Control.ContextMenuStripChanged: not mapped
+member Control.ControlAdded: not mapped
+member Control.ControlRemoved: not mapped
+member Control.CursorChanged: not mapped
+member Control.DataBindings: unsupported
+member Control.DataContextChanged: not mapped
+member Control.DockChanged: not mapped
+member Control.DpiChangedAfterParent: not mapped
+member Control.DpiChangedBeforeParent: not mapped
+member Control.EnabledChanged: not mapped
+member Control.FontChanged: not mapped
+member Control.ForeColorChanged: not mapped
+member Control.GiveFeedback: not mapped
+member Control.ImeModeChanged: not mapped
+member Control.Layout: not mapped
+member Control.MarginChanged: not mapped
+member Control.MaximumSize: not mapped
+member Control.MinimumSize: not mapped
+member Control.MouseCaptureChanged: not mapped
+member Control.MouseClick: not mapped
+member Control.MouseHover: not mapped
+member Control.PaddingChanged: not mapped
+member Control.Paint: not mapped
+member Control.ParentChanged: not mapped
+member Control.QueryAccessibilityHelp: not mapped
+member Control.QueryContinueDrag: not mapped
+member Control.RegionChanged: not mapped
+member Control.RightToLeftChanged: not mapped
+member Control.Site: not mapped
+member Control.StyleChanged: not mapped
+member Control.SystemColorsChanged: not mapped
+member Control.TabIndexChanged: not mapped
+member Control.TabStopChanged: not mapped
+member Control.Validated: not mapped
+member Control.Validating: not mapped
+member Control.VisibleChanged: not mapped
+member DataGrid.AllowNavigation: not mapped
+member DataGrid.AllowNavigationChanged: not mapped
+member DataGrid.AllowSorting: not mapped
+member DataGrid.AlternatingBackColor: not mapped
+member DataGrid.BackButtonClick: not mapped
+member DataGrid.BackgroundColor: not mapped
+member DataGrid.BackgroundColorChanged: not mapped
+member DataGrid.BorderStyle: not mapped
+member DataGrid.BorderStyleChanged: not mapped
+member DataGrid.CaptionBackColor: not mapped
+member DataGrid.CaptionFont: not mapped
+member DataGrid.CaptionForeColor: not mapped
+member DataGrid.CaptionText: not mapped
+member DataGrid.CaptionVisible: not mapped
+member DataGrid.CaptionVisibleChanged: not mapped
+member DataGrid.ColumnHeadersVisible: not mapped
+member DataGrid.CurrentCellChanged: not mapped
+member DataGrid.DataMember: not mapped
+member DataGrid.DataSource: not mapped
+member DataGrid.DataSourceChanged: not mapped
+member DataGrid.FlatMode: not mapped
+member DataGrid.FlatModeChanged: not mapped
+member DataGrid.GridLineColor: not mapped
+member DataGrid.GridLineStyle: not mapped
+member DataGrid.HeaderBackColor: not mapped
+member DataGrid.HeaderFont: not mapped
+member DataGrid.HeaderForeColor: not mapped
+member DataGrid.LinkColor: not mapped
+member DataGrid.Navigate: not mapped
+member DataGrid.ParentRowsBackColor: not mapped
+member DataGrid.ParentRowsForeColor: not mapped
+member DataGrid.ParentRowsLabelStyle: not mapped
+member DataGrid.ParentRowsLabelStyleChanged: not mapped
+member DataGrid.ParentRowsVisible: not mapped
+member DataGrid.ParentRowsVisibleChanged: not mapped
+member DataGrid.PreferredColumnWidth: not mapped
+member DataGrid.PreferredRowHeight: not mapped
+member DataGrid.ReadOnly: not mapped
+member DataGrid.ReadOnlyChanged: not mapped
+member DataGrid.RowHeaderWidth: not mapped
+member DataGrid.RowHeadersVisible: not mapped
+member DataGrid.Scroll: not mapped
+member DataGrid.SelectionBackColor: not mapped
+member DataGrid.SelectionForeColor: not mapped
+member DataGrid.ShowParentDetailsButtonClick: not mapped
+member DataGrid.TableStyles: not mapped
+member DataGridBoolColumn.AllowNull: not mapped
+member DataGridBoolColumn.AllowNullChanged: not mapped
+member DataGridBoolColumn.FalseValue: not mapped
+member DataGridBoolColumn.FalseValueChanged: not mapped
+member DataGridBoolColumn.NullValue: not mapped
+member DataGridBoolColumn.TrueValue: not mapped
+member DataGridBoolColumn.TrueValueChanged: not mapped
+member DataGridColumnStyle.Alignment: not mapped
+member DataGridColumnStyle.AlignmentChanged: not mapped
+member DataGridColumnStyle.FontChanged: not mapped
+member DataGridColumnStyle.HeaderText: not mapped
+member DataGridColumnStyle.HeaderTextChanged: not mapped
+member DataGridColumnStyle.MappingName: not mapped
+member DataGridColumnStyle.MappingNameChanged: not mapped
+member DataGridColumnStyle.NullText: not mapped
+member DataGridColumnStyle.NullTextChanged: not mapped
+member DataGridColumnStyle.ReadOnly: not mapped
+member DataGridColumnStyle.ReadOnlyChanged: not mapped
+member DataGridColumnStyle.Width: not mapped
+member DataGridColumnStyle.WidthChanged: not mapped
+member DataGridTableStyle.AllowSorting: not mapped
+member DataGridTableStyle.AllowSortingChanged: not mapped
+member DataGridTableStyle.AlternatingBackColor: not mapped
+member DataGridTableStyle.AlternatingBackColorChanged: not mapped
+member DataGridTableStyle.BackColor: not mapped
+member DataGridTableStyle.BackColorChanged: not mapped
+member DataGridTableStyle.ColumnHeadersVisible: not mapped
+member DataGridTableStyle.ColumnHeadersVisibleChanged: not mapped
+member DataGridTableStyle.ForeColor: not mapped
+member DataGridTableStyle.ForeColorChanged: not mapped
+member DataGridTableStyle.GridColumnStyles: not mapped
+member DataGridTableStyle.GridLineColor: not mapped
+member DataGridTableStyle.GridLineColorChanged: not mapped
+member DataGridTableStyle.GridLineStyle: not mapped
+member DataGridTableStyle.GridLineStyleChanged: not mapped
+member DataGridTableStyle.HeaderBackColor: not mapped
+member DataGridTableStyle.HeaderBackColorChanged: not mapped
+member DataGridTableStyle.HeaderFont: not mapped
+member DataGridTableStyle.HeaderFontChanged: not mapped
+member DataGridTableStyle.HeaderForeColor: not mapped
+member DataGridTableStyle.HeaderForeColorChanged: not mapped
+member DataGridTableStyle.LinkColor: not mapped
+member DataGridTableStyle.LinkColorChanged: not mapped
+member DataGridTableStyle.LinkHoverColorChanged: not mapped
+member DataGridTableStyle.MappingName: not mapped
+member DataGridTableStyle.MappingNameChanged: not mapped
+member DataGridTableStyle.PreferredColumnWidth: not mapped
+member DataGridTableStyle.PreferredColumnWidthChanged: not mapped
+member DataGridTableStyle.PreferredRowHeight: not mapped
+member DataGridTableStyle.PreferredRowHeightChanged: not mapped
+member DataGridTableStyle.ReadOnly: not mapped
+member DataGridTableStyle.ReadOnlyChanged: not mapped
+member DataGridTableStyle.RowHeaderWidth: not mapped
+member DataGridTableStyle.RowHeaderWidthChanged: not mapped
+member DataGridTableStyle.RowHeadersVisible: not mapped
+member DataGridTableStyle.RowHeadersVisibleChanged: not mapped
+member DataGridTableStyle.SelectionBackColor: not mapped
+member DataGridTableStyle.SelectionBackColorChanged: not mapped
+member DataGridTableStyle.SelectionForeColor: not mapped
+member DataGridTableStyle.SelectionForeColorChanged: not mapped
+member DataGridTextBox.IsInEditOrNavigateMode: not mapped
+member DataGridTextBoxColumn.Format: not mapped
+member DataGridTextBoxColumn.PropertyDescriptor: not mapped
+member DataGridView.AllowUserToAddRows: not mapped
+member DataGridView.AllowUserToAddRowsChanged: not mapped
+member DataGridView.AllowUserToDeleteRows: not mapped
+member DataGridView.AllowUserToDeleteRowsChanged: not mapped
+member DataGridView.AllowUserToOrderColumnsChanged: not mapped
+member DataGridView.AllowUserToResizeColumnsChanged: not mapped
+member DataGridView.AllowUserToResizeRows: not mapped
+member DataGridView.AllowUserToResizeRowsChanged: not mapped
+member DataGridView.AlternatingRowsDefaultCellStyle: not mapped
+member DataGridView.AlternatingRowsDefaultCellStyleChanged: not mapped
+member DataGridView.AutoSize: not mapped
+member DataGridView.AutoSizeColumnModeChanged: not mapped
+member DataGridView.AutoSizeColumnsMode: not mapped
+member DataGridView.AutoSizeColumnsModeChanged: not mapped
+member DataGridView.AutoSizeRowsModeChanged: not mapped
+member DataGridView.BackgroundColor: not mapped
+member DataGridView.BackgroundColorChanged: not mapped
+member DataGridView.BorderStyle: not mapped
+member DataGridView.BorderStyleChanged: not mapped
+member DataGridView.CancelRowEdit: not mapped
+member DataGridView.CellBorderStyle: not mapped
+member DataGridView.CellBorderStyleChanged: not mapped
+member DataGridView.CellContentDoubleClick: not mapped
+member DataGridView.CellContextMenuStripChanged: not mapped
+member DataGridView.CellContextMenuStripNeeded: not mapped
+member DataGridView.CellEnter: not mapped
+member DataGridView.CellErrorTextChanged: not mapped
+member DataGridView.CellErrorTextNeeded: not mapped
+member DataGridView.CellFormatting: not mapped
+member DataGridView.CellLeave: not mapped
+member DataGridView.CellMouseClick: not mapped
+member DataGridView.CellMouseDoubleClick: not mapped
+member DataGridView.CellMouseDown: not mapped
+member DataGridView.CellMouseEnter: not mapped
+member DataGridView.CellMouseLeave: not mapped
+member DataGridView.CellMouseMove: not mapped
+member DataGridView.CellMouseUp: not mapped
+member DataGridView.CellPainting: not mapped
+member DataGridView.CellParsing: not mapped
+member DataGridView.CellStateChanged: not mapped
+member DataGridView.CellStyleChanged: not mapped
+member DataGridView.CellStyleContentChanged: not mapped
+member DataGridView.CellToolTipTextChanged: not mapped
+member DataGridView.CellToolTipTextNeeded: not mapped
+member DataGridView.CellValidated: not mapped
+member DataGridView.CellValueChanged: not mapped
+member DataGridView.CellValueNeeded: not mapped
+member DataGridView.CellValuePushed: not mapped
+member DataGridView.ClipboardCopyMode: not mapped
+member DataGridView.ColumnAdded: not mapped
+member DataGridView.ColumnContextMenuStripChanged: not mapped
+member DataGridView.ColumnDataPropertyNameChanged: not mapped
+member DataGridView.ColumnDefaultCellStyleChanged: not mapped
+member DataGridView.ColumnDisplayIndexChanged: not mapped
+member DataGridView.ColumnDividerDoubleClick: not mapped
+member DataGridView.ColumnDividerWidthChanged: not mapped
+member DataGridView.ColumnHeaderCellChanged: not mapped
+member DataGridView.ColumnHeaderMouseDoubleClick: not mapped
+member DataGridView.ColumnHeadersBorderStyle: not mapped
+member DataGridView.ColumnHeadersBorderStyleChanged: not mapped
+member DataGridView.ColumnHeadersDefaultCellStyle: not mapped
+member DataGridView.ColumnHeadersDefaultCellStyleChanged: not mapped
+member DataGridView.ColumnHeadersHeight: not mapped
+member DataGridView.ColumnHeadersHeightChanged: not mapped
+member DataGridView.ColumnHeadersHeightSizeMode: not mapped
+member DataGridView.ColumnHeadersHeightSizeModeChanged: not mapped
+member DataGridView.ColumnHeadersVisible: not mapped
+member DataGridView.ColumnMinimumWidthChanged: not mapped
+member DataGridView.ColumnNameChanged: not mapped
+member DataGridView.ColumnRemoved: not mapped
+member DataGridView.ColumnSortModeChanged: not mapped
+member DataGridView.ColumnStateChanged: not mapped
+member DataGridView.ColumnToolTipTextChanged: not mapped
+member DataGridView.ColumnWidthChanged: not mapped
+member DataGridView.CurrentCellChanged: not mapped
+member DataGridView.DataBindingComplete: not mapped
+member DataGridView.DataError: not mapped
+member DataGridView.DataMember: not mapped
+member DataGridView.DataMemberChanged: not mapped
+member DataGridView.DataSourceChanged: not mapped
+member DataGridView.DefaultCellStyle: not mapped
+member DataGridView.DefaultCellStyleChanged: not mapped
+member DataGridView.DefaultValuesNeeded: not mapped
+member DataGridView.EditModeChanged: not mapped
+member DataGridView.EditingControlShowing: not mapped
+member DataGridView.EnableHeadersVisualStyles: not mapped
+member DataGridView.GridColor: not mapped
+member DataGridView.GridColorChanged: not mapped
+member DataGridView.MultiSelectChanged: not mapped
+member DataGridView.NewRowNeeded: not mapped
+member DataGridView.ReadOnlyChanged: not mapped
+member DataGridView.RowContextMenuStripChanged: not mapped
+member DataGridView.RowContextMenuStripNeeded: not mapped
+member DataGridView.RowDefaultCellStyleChanged: not mapped
+member DataGridView.RowDirtyStateNeeded: not mapped
+member DataGridView.RowDividerDoubleClick: not mapped
+member DataGridView.RowDividerHeightChanged: not mapped
+member DataGridView.RowEnter: not mapped
+member DataGridView.RowErrorTextChanged: not mapped
+member DataGridView.RowErrorTextNeeded: not mapped
+member DataGridView.RowHeaderCellChanged: not mapped
+member DataGridView.RowHeaderMouseClick: not mapped
+member DataGridView.RowHeaderMouseDoubleClick: not mapped
+member DataGridView.RowHeadersBorderStyle: not mapped
+member DataGridView.RowHeadersBorderStyleChanged: not mapped
+member DataGridView.RowHeadersDefaultCellStyle: not mapped
+member DataGridView.RowHeadersDefaultCellStyleChanged: not mapped
+member DataGridView.RowHeadersVisible: not mapped
+member DataGridView.RowHeadersWidth: not mapped
+member DataGridView.RowHeadersWidthChanged: not mapped
+member DataGridView.RowHeadersWidthSizeMode: not mapped
+member DataGridView.RowHeadersWidthSizeModeChanged: not mapped
+member DataGridView.RowHeightChanged: not mapped
+member DataGridView.RowHeightInfoNeeded: not mapped
+member DataGridView.RowHeightInfoPushed: not mapped
+member DataGridView.RowLeave: not mapped
+member DataGridView.RowMinimumHeightChanged: not mapped
+member DataGridView.RowPostPaint: not mapped
+member DataGridView.RowPrePaint: not mapped
+member DataGridView.RowStateChanged: not mapped
+member DataGridView.RowTemplate: not mapped
+member DataGridView.RowUnshared: not mapped
+member DataGridView.RowsAdded: not mapped
+member DataGridView.RowsDefaultCellStyle: not mapped
+member DataGridView.RowsDefaultCellStyleChanged: not mapped
+member DataGridView.RowsRemoved: not mapped
+member DataGridView.Scroll: not mapped
+member DataGridView.ScrollBars: not mapped
+member DataGridView.SelectionMode: not mapped
+member DataGridView.ShowCellErrors: not mapped
+member DataGridView.ShowEditingIcon: not mapped
+member DataGridView.ShowRowErrors: not mapped
+member DataGridView.SortCompare: not mapped
+member DataGridView.Sorted: not mapped
+member DataGridView.StandardTab: not mapped
+member DataGridView.UserAddedRow: not mapped
+member DataGridView.UserDeletedRow: not mapped
+member DataGridView.UserDeletingRow: not mapped
+member DataGridViewComboBoxEditingControl.EditingControlDataGridView: not mapped
+member DataGridViewComboBoxEditingControl.EditingControlFormattedValue: not mapped
+member DataGridViewComboBoxEditingControl.EditingControlRowIndex: not mapped
+member DataGridViewComboBoxEditingControl.EditingControlValueChanged: not mapped
+member DataGridViewTextBoxEditingControl.EditingControlDataGridView: not mapped
+member DataGridViewTextBoxEditingControl.EditingControlFormattedValue: not mapped
+member DataGridViewTextBoxEditingControl.EditingControlRowIndex: not mapped
+member DataGridViewTextBoxEditingControl.EditingControlValueChanged: not mapped
+member DateTimePicker.CalendarFont: not mapped
+member DateTimePicker.CalendarForeColor: not mapped
+member DateTimePicker.CalendarMonthBackground: not mapped
+member DateTimePicker.CalendarTitleBackColor: not mapped
+member DateTimePicker.CalendarTitleForeColor: not mapped
+member DateTimePicker.CalendarTrailingForeColor: not mapped
+member DateTimePicker.DropDownAlign: not mapped
+member DateTimePicker.FormatChanged: not mapped
+member DateTimePicker.RightToLeftLayout: not mapped
+member DateTimePicker.RightToLeftLayoutChanged: not mapped
+member DateTimePicker.ShowUpDown: not mapped
+member DomainUpDown.Sorted: not mapped
+member ErrorProvider.DataMember: unsupported
+member ErrorProvider.DataSource: unsupported
+member ErrorProvider.RightToLeft: not mapped
+member ErrorProvider.RightToLeftChanged: not mapped
+member ErrorProvider.Site: not mapped
+member ErrorProvider.Tag: not mapped
+member FileDialog.AddExtension: not mapped
+member FileDialog.AddToRecent: not mapped
+member FileDialog.AutoUpgradeEnabled: not mapped
+member FileDialog.CheckFileExists: not mapped
+member FileDialog.CheckPathExists: not mapped
+member FileDialog.DefaultExt: not mapped
+member FileDialog.DereferenceLinks: not mapped
+member FileDialog.FileOk: not mapped
+member FileDialog.OkRequiresInteraction: not mapped
+member FileDialog.RestoreDirectory: not mapped
+member FileDialog.ShowHelp: not mapped
+member FileDialog.ShowHiddenFiles: not mapped
+member FileDialog.ShowPinnedPlaces: not mapped
+member FileDialog.SupportMultiDottedExtensions: not mapped
+member FileDialog.ValidateNames: not mapped
+member FolderBrowserDialog.AddToRecent: not mapped
+member FolderBrowserDialog.AutoUpgradeEnabled: not mapped
+member FolderBrowserDialog.InitialDirectory: not mapped
+member FolderBrowserDialog.Multiselect: not mapped
+member FolderBrowserDialog.OkRequiresInteraction: not mapped
+member FolderBrowserDialog.RootFolder: not mapped
+member FolderBrowserDialog.ShowHiddenFiles: not mapped
+member FolderBrowserDialog.ShowNewFolderButton: not mapped
+member FolderBrowserDialog.ShowPinnedPlaces: not mapped
+member FolderBrowserDialog.UseDescriptionForTitle: not mapped
+member FontDialog.AllowScriptChange: not mapped
+member FontDialog.AllowSimulations: not mapped
+member FontDialog.AllowVectorFonts: not mapped
+member FontDialog.AllowVerticalFonts: not mapped
+member FontDialog.Apply: not mapped
+member FontDialog.Color: not mapped
+member FontDialog.FixedPitchOnly: not mapped
+member FontDialog.FontMustExist: not mapped
+member FontDialog.MaxSize: not mapped
+member FontDialog.MinSize: not mapped
+member FontDialog.ScriptsOnly: not mapped
+member FontDialog.ShowApply: not mapped
+member FontDialog.ShowColor: not mapped
+member FontDialog.ShowEffects: not mapped
+member FontDialog.ShowHelp: not mapped
+member Form.Activated: not mapped
+member Form.AutoSize: not mapped
+member Form.AutoSizeChanged: not mapped
+member Form.AutoSizeMode: not mapped
+member Form.AutoValidate: not mapped
+member Form.AutoValidateChanged: not mapped
+member Form.Deactivate: not mapped
+member Form.DpiChanged: not mapped
+member Form.FormBorderColorChanged: not mapped
+member Form.FormCaptionBackColorChanged: not mapped
+member Form.FormCaptionTextColorChanged: not mapped
+member Form.FormCornerPreferenceChanged: not mapped
+member Form.FormScreenCaptureMode: not mapped
+member Form.HelpButton: not mapped
+member Form.HelpButtonClicked: not mapped
+member Form.Icon: not mapped
+member Form.InputLanguageChanged: not mapped
+member Form.InputLanguageChanging: not mapped
+member Form.IsMdiContainer: unsupported
+member Form.KeyPreview: not mapped
+member Form.MaximizedBoundsChanged: not mapped
+member Form.MaximumSizeChanged: not mapped
+member Form.MdiChildActivate: not mapped
+member Form.MdiChildrenMinimizedAnchorBottom: not mapped
+member Form.MinimumSizeChanged: not mapped
+member Form.RightToLeftLayout: not mapped
+member Form.RightToLeftLayoutChanged: not mapped
+member Form.ShowIcon: not mapped
+member Form.ShowInTaskbar: not mapped
+member Form.Shown: not mapped
+member Form.SizeGripStyle: not mapped
+member Form.TransparencyKey: not mapped
+member GroupBox.AutoSize: not mapped
+member GroupBox.AutoSizeChanged: not mapped
+member GroupBox.AutoSizeMode: not mapped
+member GroupBox.FlatStyle: not mapped
+member HelpProvider.Tag: not mapped
+member ImageList.ColorDepth: not mapped
+member ImageList.ImageStream: unsupported
+member ImageList.Tag: not mapped
+member ImageList.TransparentColor: not mapped
+member Label.AutoEllipsis: not mapped
+member Label.AutoSizeChanged: not mapped
+member Label.FlatStyle: not mapped
+member Label.ImageIndex: not mapped
+member Label.ImageKey: not mapped
+member Label.ImageList: not mapped
+member Label.LiveSetting: not mapped
+member Label.TextAlignChanged: not mapped
+member LinkLabel.ActiveLinkColor: not mapped
+member LinkLabel.AutoSize: unsupported
+member LinkLabel.BorderStyle: unsupported
+member LinkLabel.DisabledLinkColor: not mapped
+member LinkLabel.Image: unsupported
+member LinkLabel.ImageAlign: unsupported
+member LinkLabel.LinkArea: not mapped
+member LinkLabel.LinkBehavior: not mapped
+member LinkLabel.LinkColor: not mapped
+member LinkLabel.TextAlign: unsupported
+member LinkLabel.UseMnemonic: unsupported
+member LinkLabel.VisitedLinkColor: not mapped
+member ListBox.BorderStyle: not mapped
+member ListBox.ColumnWidth: not mapped
+member ListBox.DrawItem: not mapped
+member ListBox.DrawMode: not mapped
+member ListBox.HorizontalExtent: not mapped
+member ListBox.HorizontalScrollbar: not mapped
+member ListBox.IntegralHeight: not mapped
+member ListBox.MeasureItem: not mapped
+member ListBox.MultiColumn: not mapped
+member ListBox.ScrollAlwaysVisible: not mapped
+member ListBox.Sorted: not mapped
+member ListBox.UseTabStops: not mapped
+member ListControl.DataSource: unsupported
+member ListControl.DataSourceChanged: not mapped
+member ListControl.DisplayMember: not mapped
+member ListControl.DisplayMemberChanged: not mapped
+member ListControl.Format: not mapped
+member ListControl.FormatString: not mapped
+member ListControl.FormatStringChanged: not mapped
+member ListControl.FormattingEnabled: not mapped
+member ListControl.FormattingEnabledChanged: not mapped
+member ListControl.SelectedValueChanged: not mapped
+member ListControl.ValueMember: not mapped
+member ListControl.ValueMemberChanged: not mapped
+member ListView.Activation: not mapped
+member ListView.Alignment: not mapped
+member ListView.AllowColumnReorder: not mapped
+member ListView.AutoArrange: not mapped
+member ListView.BackgroundImageTiled: not mapped
+member ListView.BorderStyle: not mapped
+member ListView.CacheVirtualItems: not mapped
+member ListView.ColumnReordered: not mapped
+member ListView.ColumnWidthChanged: not mapped
+member ListView.ColumnWidthChanging: not mapped
+member ListView.DrawColumnHeader: not mapped
+member ListView.DrawItem: not mapped
+member ListView.DrawSubItem: not mapped
+member ListView.GridLines: not mapped
+member ListView.GroupCollapsedStateChanged: not mapped
+member ListView.GroupImageList: not mapped
+member ListView.GroupTaskLinkClick: not mapped
+member ListView.HeaderStyle: not mapped
+member ListView.HideSelection: not mapped
+member ListView.HotTracking: not mapped
+member ListView.HoverSelection: not mapped
+member ListView.ItemMouseHover: not mapped
+member ListView.ItemSelectionChanged: not mapped
+member ListView.LabelWrap: not mapped
+member ListView.OwnerDraw: not mapped
+member ListView.RightToLeftLayout: not mapped
+member ListView.RightToLeftLayoutChanged: not mapped
+member ListView.Scrollable: not mapped
+member ListView.SearchForVirtualItem: not mapped
+member ListView.ShowItemToolTips: not mapped
+member ListView.StateImageList: not mapped
+member ListView.TileSize: not mapped
+member ListView.VirtualItemsSelectionRangeChanged: not mapped
+member MainMenu.Collapse: not mapped
+member MainMenu.RightToLeft: not mapped
+member MaskedTextBox.AllowPromptAsInput: not mapped
+member MaskedTextBox.AsciiOnly: not mapped
+member MaskedTextBox.BeepOnError: not mapped
+member MaskedTextBox.Culture: not mapped
+member MaskedTextBox.CutCopyMaskFormat: not mapped
+member MaskedTextBox.HidePromptOnLeave: not mapped
+member MaskedTextBox.InsertKeyMode: not mapped
+member MaskedTextBox.IsOverwriteModeChanged: not mapped
+member MaskedTextBox.MaskChanged: not mapped
+member MaskedTextBox.RejectInputOnFirstFailure: not mapped
+member MaskedTextBox.ResetOnPrompt: not mapped
+member MaskedTextBox.ResetOnSpace: not mapped
+member MaskedTextBox.SkipLiterals: not mapped
+member MaskedTextBox.TextAlignChanged: not mapped
+member MaskedTextBox.TextMaskFormat: not mapped
+member MaskedTextBox.TypeValidationCompleted: not mapped
+member Menu.Tag: not mapped
+member MenuItem.Checked: not mapped
+member MenuItem.Click: not mapped
+member MenuItem.DefaultItem: not mapped
+member MenuItem.DrawItem: not mapped
+member MenuItem.Enabled: not mapped
+member MenuItem.MdiList: not mapped
+member MenuItem.MeasureItem: not mapped
+member MenuItem.MergeOrder: not mapped
+member MenuItem.MergeType: not mapped
+member MenuItem.OwnerDraw: not mapped
+member MenuItem.Popup: not mapped
+member MenuItem.RadioCheck: not mapped
+member MenuItem.Select: not mapped
+member MenuItem.Shortcut: not mapped
+member MenuItem.ShowShortcut: not mapped
+member MenuItem.Text: not mapped
+member MenuItem.Visible: not mapped
+member MenuStrip.MdiWindowListItem: not mapped
+member MenuStrip.MenuActivate: not mapped
+member MenuStrip.MenuDeactivate: not mapped
+member MonthCalendar.AnnuallyBoldedDates: not mapped
+member MonthCalendar.BoldedDates: not mapped
+member MonthCalendar.CalendarDimensions: not mapped
+member MonthCalendar.MonthlyBoldedDates: not mapped
+member MonthCalendar.RightToLeftLayout: not mapped
+member MonthCalendar.RightToLeftLayoutChanged: not mapped
+member MonthCalendar.ScrollChange: not mapped
+member MonthCalendar.ShowToday: not mapped
+member MonthCalendar.ShowTodayCircle: not mapped
+member MonthCalendar.ShowWeekNumbers: not mapped
+member MonthCalendar.TitleBackColor: not mapped
+member MonthCalendar.TitleForeColor: not mapped
+member MonthCalendar.TrailingForeColor: not mapped
+member NotifyIcon.BalloonTipClicked: not mapped
+member NotifyIcon.BalloonTipClosed: not mapped
+member NotifyIcon.BalloonTipIcon: not mapped
+member NotifyIcon.BalloonTipShown: not mapped
+member NotifyIcon.BalloonTipText: not mapped
+member NotifyIcon.BalloonTipTitle: not mapped
+member NotifyIcon.ContextMenuStrip: not mapped
+member NotifyIcon.Icon: not mapped
+member NotifyIcon.MouseDown: not mapped
+member NotifyIcon.MouseMove: not mapped
+member NotifyIcon.MouseUp: not mapped
+member NotifyIcon.Tag: not mapped
+member NumericUpDown.Hexadecimal: not mapped
+member OpenFileDialog.ReadOnlyChecked: not mapped
+member OpenFileDialog.SelectReadOnly: not mapped
+member OpenFileDialog.ShowPreview: not mapped
+member OpenFileDialog.ShowReadOnly: not mapped
+member PageSetupDialog.AllowMargins: not mapped
+member PageSetupDialog.AllowOrientation: not mapped
+member PageSetupDialog.AllowPaper: not mapped
+member PageSetupDialog.AllowPrinter: not mapped
+member PageSetupDialog.Document: not mapped
+member PageSetupDialog.EnableMetric: not mapped
+member PageSetupDialog.MinMargins: not mapped
+member PageSetupDialog.ShowHelp: not mapped
+member PageSetupDialog.ShowNetwork: not mapped
+member Panel.AutoSize: not mapped
+member Panel.AutoSizeChanged: not mapped
+member Panel.AutoSizeMode: not mapped
+member PictureBox.ErrorImage: not mapped
+member PictureBox.ImageLocation: not mapped
+member PictureBox.InitialImage: not mapped
+member PictureBox.LoadCompleted: not mapped
+member PictureBox.LoadProgressChanged: not mapped
+member PictureBox.SizeModeChanged: not mapped
+member PictureBox.WaitOnLoad: not mapped
+member PrintDialog.AllowCurrentPage: not mapped
+member PrintDialog.AllowPrintToFile: not mapped
+member PrintDialog.AllowSelection: not mapped
+member PrintDialog.AllowSomePages: not mapped
+member PrintDialog.Document: not mapped
+member PrintDialog.PrintToFile: not mapped
+member PrintDialog.ShowHelp: not mapped
+member PrintDialog.ShowNetwork: not mapped
+member PrintDialog.UseEXDialog: not mapped
+member PrintDocument.BeginPrint: not mapped
+member PrintDocument.DocumentName: not mapped
+member PrintDocument.EndPrint: not mapped
+member PrintDocument.OriginAtMargins: not mapped
+member PrintDocument.PrintPage: not mapped
+member PrintDocument.QueryPageSettings: not mapped
+member PrintPreviewControl.AutoZoom: not mapped
+member PrintPreviewControl.Columns: not mapped
+member PrintPreviewControl.Document: not mapped
+member PrintPreviewControl.Rows: not mapped
+member PrintPreviewControl.StartPage: not mapped
+member PrintPreviewControl.StartPageChanged: not mapped
+member PrintPreviewControl.UseAntiAlias: not mapped
+member PrintPreviewControl.Zoom: not mapped
+member PrintPreviewDialog.Document: not mapped
+member PrintPreviewDialog.UseAntiAlias: not mapped
+member ProgressBar.RightToLeftLayout: not mapped
+member ProgressBar.RightToLeftLayoutChanged: not mapped
+member PropertyGrid.CanShowVisualStyleGlyphs: not mapped
+member PropertyGrid.CategoryForeColor: not mapped
+member PropertyGrid.CategorySplitterColor: not mapped
+member PropertyGrid.CommandsActiveLinkColor: not mapped
+member PropertyGrid.CommandsBackColor: not mapped
+member PropertyGrid.CommandsBorderColor: not mapped
+member PropertyGrid.CommandsDisabledLinkColor: not mapped
+member PropertyGrid.CommandsForeColor: not mapped
+member PropertyGrid.CommandsLinkColor: not mapped
+member PropertyGrid.CommandsVisibleIfAvailable: not mapped
+member PropertyGrid.DisabledItemForeColor: not mapped
+member PropertyGrid.HelpBackColor: not mapped
+member PropertyGrid.HelpBorderColor: not mapped
+member PropertyGrid.HelpForeColor: not mapped
+member PropertyGrid.HelpVisible: not mapped
+member PropertyGrid.LargeButtons: not mapped
+member PropertyGrid.LineColor: not mapped
+member PropertyGrid.PropertySort: not mapped
+member PropertyGrid.PropertySortChanged: not mapped
+member PropertyGrid.PropertyTabChanged: not mapped
+member PropertyGrid.SelectedGridItemChanged: not mapped
+member PropertyGrid.SelectedItemWithFocusBackColor: not mapped
+member PropertyGrid.SelectedItemWithFocusForeColor: not mapped
+member PropertyGrid.SelectedObject: not mapped
+member PropertyGrid.SelectedObjectsChanged: not mapped
+member PropertyGrid.ToolbarVisible: not mapped
+member PropertyGrid.UseCompatibleTextRendering: not mapped
+member PropertyGrid.ViewBackColor: not mapped
+member PropertyGrid.ViewBorderColor: not mapped
+member PropertyGrid.ViewForeColor: not mapped
+member RadioButton.Appearance: not mapped
+member RadioButton.AppearanceChanged: not mapped
+member RadioButton.AutoCheck: not mapped
+member RadioButton.CheckAlign: not mapped
+member RadioButton.FlatStyle: unsupported
+member RadioButton.ImageAlign: unsupported
+member RadioButton.TextImageRelation: unsupported
+member RichTextBox.AutoWordSelection: not mapped
+member RichTextBox.BulletIndent: not mapped
+member RichTextBox.ContentsResized: not mapped
+member RichTextBox.EnableAutoDragDrop: not mapped
+member RichTextBox.HScroll: not mapped
+member RichTextBox.ImeChange: not mapped
+member RichTextBox.Protected: not mapped
+member RichTextBox.RightMargin: not mapped
+member RichTextBox.ScrollBars: not mapped
+member RichTextBox.SelectionChanged: not mapped
+member RichTextBox.ShowSelectionMargin: not mapped
+member RichTextBox.VScroll: not mapped
+member SaveFileDialog.CheckWriteAccess: not mapped
+member SaveFileDialog.CreatePrompt: not mapped
+member SaveFileDialog.ExpandedMode: not mapped
+member SaveFileDialog.OverwritePrompt: not mapped
+member ScrollBar.ScaleScrollBarForDpiChange: not mapped
+member ScrollableControl.AutoScroll: not mapped
+member ScrollableControl.AutoScrollMargin: not mapped
+member ScrollableControl.AutoScrollMinSize: not mapped
+member ScrollableControl.Scroll: not mapped
+member SplitContainer.BorderStyle: not mapped
+member SplitContainer.IsSplitterFixed: not mapped
+member SplitContainer.SplitterIncrement: not mapped
+member SplitContainer.SplitterMoving: not mapped
+member Splitter.BorderStyle: not mapped
+member Splitter.MinExtra: not mapped
+member Splitter.MinSize: not mapped
+member Splitter.SplitterMoved: not mapped
+member Splitter.SplitterMoving: not mapped
+member StatusBar.DrawItem: not mapped
+member StatusBar.PanelClick: not mapped
+member StatusBar.Panels: not mapped
+member StatusBar.ShowPanels: not mapped
+member StatusBar.SizingGrip: not mapped
+member StatusBarPanel.Alignment: not mapped
+member StatusBarPanel.AutoSize: not mapped
+member StatusBarPanel.BorderStyle: not mapped
+member StatusBarPanel.Icon: not mapped
+member StatusBarPanel.MinWidth: not mapped
+member StatusBarPanel.Name: not mapped
+member StatusBarPanel.Style: not mapped
+member StatusBarPanel.Tag: not mapped
+member StatusBarPanel.Text: not mapped
+member StatusBarPanel.ToolTipText: not mapped
+member StatusBarPanel.Width: not mapped
+member TabControl.Appearance: not mapped
+member TabControl.Deselected: not mapped
+member TabControl.Deselecting: not mapped
+member TabControl.DrawItem: not mapped
+member TabControl.DrawMode: not mapped
+member TabControl.HotTrack: not mapped
+member TabControl.ItemSize: not mapped
+member TabControl.Multiline: not mapped
+member TabControl.RightToLeftLayout: not mapped
+member TabControl.RightToLeftLayoutChanged: not mapped
+member TabControl.Selected: not mapped
+member TabControl.Selecting: not mapped
+member TabControl.ShowToolTips: not mapped
+member TabControl.SizeMode: not mapped
+member TabPage.ToolTipText: not mapped
+member TableLayoutPanel.CellPaint: not mapped
+member TableLayoutPanel.GrowStyle: not mapped
+member TextBox.AutoCompleteCustomSource: not mapped
+member TextBox.AutoCompleteMode: not mapped
+member TextBox.AutoCompleteSource: not mapped
+member TextBox.ScrollBars: not mapped
+member TextBox.TextAlignChanged: not mapped
+member TextBoxBase.AcceptsTabChanged: not mapped
+member TextBoxBase.BorderStyleChanged: not mapped
+member TextBoxBase.HideSelection: not mapped
+member TextBoxBase.HideSelectionChanged: not mapped
+member TextBoxBase.Lines: not mapped
+member TextBoxBase.ModifiedChanged: not mapped
+member TextBoxBase.MultilineChanged: not mapped
+member TextBoxBase.ReadOnlyChanged: not mapped
+member TextBoxBase.ShortcutsEnabled: not mapped
+member TextBoxBase.WordWrap: not mapped
+member Timer.Tag: not mapped
+member ToolBar.Appearance: not mapped
+member ToolBar.AutoSize: not mapped
+member ToolBar.AutoSizeChanged: not mapped
+member ToolBar.BorderStyle: not mapped
+member ToolBar.ButtonClick: not mapped
+member ToolBar.ButtonDropDown: not mapped
+member ToolBar.ButtonSize: not mapped
+member ToolBar.Buttons: not mapped
+member ToolBar.Divider: not mapped
+member ToolBar.DropDownArrows: not mapped
+member ToolBar.ImageList: not mapped
+member ToolBar.ShowToolTips: not mapped
+member ToolBar.TextAlign: not mapped
+member ToolBar.Wrappable: not mapped
+member ToolBarButton.DropDownMenu: not mapped
+member ToolBarButton.Enabled: not mapped
+member ToolBarButton.ImageIndex: not mapped
+member ToolBarButton.ImageKey: not mapped
+member ToolBarButton.PartialPush: not mapped
+member ToolBarButton.Pushed: not mapped
+member ToolBarButton.Style: not mapped
+member ToolBarButton.Tag: not mapped
+member ToolBarButton.Text: not mapped
+member ToolBarButton.ToolTipText: not mapped
+member ToolBarButton.Visible: not mapped
+member ToolStrip.AllowClickThrough: not mapped
+member ToolStrip.AllowItemReorder: not mapped
+member ToolStrip.AllowMerge: not mapped
+member ToolStrip.AutoSize: not mapped
+member ToolStrip.AutoSizeChanged: not mapped
+member ToolStrip.BeginDrag: not mapped
+member ToolStrip.BindingContext: not mapped
+member ToolStrip.CanOverflow: not mapped
+member ToolStrip.EndDrag: not mapped
+member ToolStrip.GripMargin: not mapped
+member ToolStrip.GripStyle: not mapped
+member ToolStrip.ImageScalingSize: not mapped
+member ToolStrip.ItemAdded: not mapped
+member ToolStrip.ItemClicked: not mapped
+member ToolStrip.ItemRemoved: not mapped
+member ToolStrip.LayoutCompleted: not mapped
+member ToolStrip.LayoutStyle: not mapped
+member ToolStrip.LayoutStyleChanged: not mapped
+member ToolStrip.PaintGrip: not mapped
+member ToolStrip.RenderMode: not mapped
+member ToolStrip.RendererChanged: not mapped
+member ToolStrip.ShowItemToolTips: not mapped
+member ToolStrip.Stretch: not mapped
+member ToolStrip.TextDirection: not mapped
+member ToolStripComboBox.AutoCompleteCustomSource: not mapped
+member ToolStripComboBox.AutoCompleteSource: not mapped
+member ToolStripComboBox.DropDownHeight: not mapped
+member ToolStripComboBox.DropDownStyleChanged: not mapped
+member ToolStripComboBox.DropDownWidth: not mapped
+member ToolStripComboBox.FlatStyle: not mapped
+member ToolStripComboBox.IntegralHeight: not mapped
+member ToolStripComboBox.MaxLength: not mapped
+member ToolStripComboBox.Sorted: not mapped
+member ToolStripComboBox.TextUpdate: not mapped
+member ToolStripContainer.BottomToolStripPanel: not mapped
+member ToolStripContainer.BottomToolStripPanelVisible: not mapped
+member ToolStripContainer.ContentPanel: not mapped
+member ToolStripContainer.LeftToolStripPanel: not mapped
+member ToolStripContainer.LeftToolStripPanelVisible: not mapped
+member ToolStripContainer.RightToolStripPanel: not mapped
+member ToolStripContainer.RightToolStripPanelVisible: not mapped
+member ToolStripContainer.TopToolStripPanel: not mapped
+member ToolStripContainer.TopToolStripPanelVisible: not mapped
+member ToolStripContentPanel.Load: not mapped
+member ToolStripContentPanel.RenderMode: not mapped
+member ToolStripContentPanel.RendererChanged: not mapped
+member ToolStripControlHost.CausesValidation: not mapped
+member ToolStripControlHost.Site: not mapped
+member ToolStripControlHost.Validated: not mapped
+member ToolStripControlHost.Validating: not mapped
+member ToolStripDropDown.AutoClose: not mapped
+member ToolStripDropDown.Closed: not mapped
+member ToolStripDropDown.Closing: not mapped
+member ToolStripDropDown.DefaultDropDownDirection: not mapped
+member ToolStripDropDown.DropShadowEnabled: not mapped
+member ToolStripDropDown.Opened: not mapped
+member ToolStripDropDown.Opening: not mapped
+member ToolStripDropDownButton.ShowDropDownArrow: not mapped
+member ToolStripDropDownItem.DropDown: not mapped
+member ToolStripDropDownItem.DropDownClosed: not mapped
+member ToolStripDropDownItem.DropDownItemClicked: not mapped
+member ToolStripDropDownItem.DropDownOpened: not mapped
+member ToolStripDropDownItem.DropDownOpening: not mapped
+member ToolStripDropDownMenu.ShowCheckMargin: not mapped
+member ToolStripDropDownMenu.ShowImageMargin: not mapped
+member ToolStripItem.AccessibleDescription: not mapped
+member ToolStripItem.AccessibleName: not mapped
+member ToolStripItem.AccessibleRole: not mapped
+member ToolStripItem.Alignment: not mapped
+member ToolStripItem.AutoSize: not mapped
+member ToolStripItem.AutoToolTip: not mapped
+member ToolStripItem.BackColor: not mapped
+member ToolStripItem.BackColorChanged: not mapped
+member ToolStripItem.BackgroundImage: not mapped
+member ToolStripItem.BackgroundImageLayout: not mapped
+member ToolStripItem.CommandCanExecuteChanged: not mapped
+member ToolStripItem.CommandChanged: not mapped
+member ToolStripItem.CommandParameter: not mapped
+member ToolStripItem.CommandParameterChanged: not mapped
+member ToolStripItem.DisplayStyle: not mapped
+member ToolStripItem.DisplayStyleChanged: not mapped
+member ToolStripItem.DoubleClick: not mapped
+member ToolStripItem.DoubleClickEnabled: not mapped
+member ToolStripItem.EnabledChanged: not mapped
+member ToolStripItem.Font: not mapped
+member ToolStripItem.ForeColor: not mapped
+member ToolStripItem.ForeColorChanged: not mapped
+member ToolStripItem.ImageAlign: not mapped
+member ToolStripItem.ImageScaling: not mapped
+member ToolStripItem.ImageTransparentColor: not mapped
+member ToolStripItem.LocationChanged: not mapped
+member ToolStripItem.Margin: not mapped
+member ToolStripItem.MergeAction: not mapped
+member ToolStripItem.MergeIndex: not mapped
+member ToolStripItem.MouseDown: not mapped
+member ToolStripItem.MouseEnter: not mapped
+member ToolStripItem.MouseHover: not mapped
+member ToolStripItem.MouseLeave: not mapped
+member ToolStripItem.MouseMove: not mapped
+member ToolStripItem.MouseUp: not mapped
+member ToolStripItem.Overflow: not mapped
+member ToolStripItem.OwnerChanged: not mapped
+member ToolStripItem.Padding: not mapped
+member ToolStripItem.Paint: not mapped
+member ToolStripItem.QueryAccessibilityHelp: not mapped
+member ToolStripItem.RightToLeft: not mapped
+member ToolStripItem.RightToLeftAutoMirrorImage: not mapped
+member ToolStripItem.RightToLeftChanged: not mapped
+member ToolStripItem.SelectedChanged: not mapped
+member ToolStripItem.Size: not mapped
+member ToolStripItem.TextAlign: not mapped
+member ToolStripItem.TextChanged: not mapped
+member ToolStripItem.TextDirection: not mapped
+member ToolStripItem.TextImageRelation: not mapped
+member ToolStripItem.VisibleChanged: not mapped
+member ToolStripLabel.ActiveLinkColor: not mapped
+member ToolStripLabel.IsLink: not mapped
+member ToolStripLabel.LinkBehavior: not mapped
+member ToolStripLabel.LinkColor: not mapped
+member ToolStripLabel.LinkVisited: not mapped
+member ToolStripLabel.VisitedLinkColor: not mapped
+member ToolStripMenuItem.CheckState: not mapped
+member ToolStripMenuItem.CheckStateChanged: not mapped
+member ToolStripMenuItem.ShowShortcutKeys: not mapped
+member ToolStripPanel.AutoSize: not mapped
+member ToolStripPanel.AutoSizeChanged: not mapped
+member ToolStripPanel.Orientation: not mapped
+member ToolStripPanel.RenderMode: not mapped
+member ToolStripPanel.RendererChanged: not mapped
+member ToolStripPanel.RowMargin: not mapped
+member ToolStripPanelRow.Margin: not mapped
+member ToolStripPanelRow.Padding: not mapped
+member ToolStripProgressBar.MarqueeAnimationSpeed: not mapped
+member ToolStripProgressBar.RightToLeftLayout: not mapped
+member ToolStripProgressBar.RightToLeftLayoutChanged: not mapped
+member ToolStripProgressBar.Step: not mapped
+member ToolStripProgressBar.Style: not mapped
+member ToolStripSplitButton.ButtonClick: not mapped
+member ToolStripSplitButton.ButtonDoubleClick: not mapped
+member ToolStripSplitButton.DefaultItemChanged: not mapped
+member ToolStripSplitButton.DropDownButtonWidth: not mapped
+member ToolStripStatusLabel.BorderSides: not mapped
+member ToolStripStatusLabel.BorderStyle: not mapped
+member ToolStripStatusLabel.LiveSetting: not mapped
+member ToolStripTextBox.AcceptsTabChanged: not mapped
+member ToolStripTextBox.AutoCompleteCustomSource: not mapped
+member ToolStripTextBox.AutoCompleteMode: not mapped
+member ToolStripTextBox.AutoCompleteSource: not mapped
+member ToolStripTextBox.BorderStyleChanged: not mapped
+member ToolStripTextBox.HideSelection: not mapped
+member ToolStripTextBox.HideSelectionChanged: not mapped
+member ToolStripTextBox.Lines: not mapped
+member ToolStripTextBox.ModifiedChanged: not mapped
+member ToolStripTextBox.ReadOnlyChanged: not mapped
+member ToolStripTextBox.ShortcutsEnabled: not mapped
+member ToolStripTextBox.TextBoxTextAlignChanged: not mapped
+member ToolTip.Active: unsupported
+member ToolTip.AutomaticDelay: not mapped
+member ToolTip.BackColor: not mapped
+member ToolTip.ForeColor: not mapped
+member ToolTip.IsBalloon: not mapped
+member ToolTip.ReshowDelay: not mapped
+member ToolTip.ShowAlways: not mapped
+member ToolTip.StripAmpersands: not mapped
+member ToolTip.Tag: not mapped
+member ToolTip.ToolTipIcon: not mapped
+member ToolTip.ToolTipTitle: not mapped
+member ToolTip.UseAnimation: not mapped
+member TrackBar.AutoSize: not mapped
+member TrackBar.AutoSizeChanged: not mapped
+member TrackBar.RightToLeftLayout: not mapped
+member TrackBar.RightToLeftLayoutChanged: not mapped
+member TreeView.BorderStyle: not mapped
+member TreeView.DrawMode: not mapped
+member TreeView.DrawNode: not mapped
+member TreeView.FullRowSelect: not mapped
+member TreeView.HideSelection: not mapped
+member TreeView.HotTracking: not mapped
+member TreeView.ImageIndex: not mapped
+member TreeView.ImageKey: not mapped
+member TreeView.Indent: not mapped
+member TreeView.LineColor: not mapped
+member TreeView.NodeMouseClick: not mapped
+member TreeView.NodeMouseDoubleClick: not mapped
+member TreeView.NodeMouseHover: not mapped
+member TreeView.PathSeparator: not mapped
+member TreeView.RightToLeftLayout: not mapped
+member TreeView.RightToLeftLayoutChanged: not mapped
+member TreeView.Scrollable: not mapped
+member TreeView.SelectedImageIndex: not mapped
+member TreeView.SelectedImageKey: not mapped
+member TreeView.StateImageList: not mapped
+member UpDownBase.AutoSize: not mapped
+member UpDownBase.AutoSizeChanged: not mapped
+member UpDownBase.BorderStyle: not mapped
+member UpDownBase.InterceptArrowKeys: not mapped
+member UpDownBase.ReadOnly: not mapped
+member UpDownBase.TextAlign: not mapped
+member UpDownBase.UpDownAlign: not mapped
+member UserControl.AutoSize: not mapped
+member UserControl.AutoSizeChanged: not mapped
+member UserControl.AutoSizeMode: not mapped
+member UserControl.AutoValidate: not mapped
+member UserControl.AutoValidateChanged: not mapped
+member UserControl.Load: not mapped
+member WebBrowser.AllowNavigation: not mapped
+member WebBrowser.AllowWebBrowserDrop: not mapped
+member WebBrowser.DocumentCompleted: not mapped
+member WebBrowser.FileDownload: not mapped
+member WebBrowser.IsWebBrowserContextMenuEnabled: not mapped
+member WebBrowser.NewWindow: not mapped
+member WebBrowser.ProgressChanged: not mapped
+member WebBrowser.ScriptErrorsSuppressed: not mapped
+member WebBrowser.ScrollBarsEnabled: not mapped
+member WebBrowser.WebBrowserShortcutsEnabled: not mapped
+type BindingNavigator: unsupported
+type BindingSource: unsupported
+type Button: partial
+type Chart: unsupported
+type CheckBox: partial
+type CheckedListBox: partial
+type ColorDialog: partial
+type ColumnHeader: partial
+type ComboBox: partial
+type ContextMenu: unsupported
+type DataGrid: unsupported
+type DataGridBoolColumn: unsupported
+type DataGridTableStyle: unsupported
+type DataGridTextBox: unsupported
+type DataGridTextBoxColumn: unsupported
+type DataGridView: partial
+type DataGridViewComboBoxEditingControl: unsupported
+type DataGridViewTextBoxEditingControl: unsupported
+type DateTimePicker: partial
+type DomainUpDown: partial
+type ErrorProvider: partial
+type FolderBrowserDialog: partial
+type FontDialog: partial
+type Form: partial
+type GroupBox: partial
+type HelpProvider: partial
+type ImageList: partial
+type Label: partial
+type LinkLabel: partial
+type ListBox: partial
+type ListView: partial
+type MainMenu: unsupported
+type MaskedTextBox: partial
+type MdiClient: unsupported
+type MenuItem: unsupported
+type MenuStrip: partial
+type MonthCalendar: partial
+type NotifyIcon: partial
+type NumericUpDown: partial
+type OpenFileDialog: partial
+type PageSetupDialog: unsupported
+type Panel: partial
+type PictureBox: partial
+type PrintDialog: unsupported
+type PrintDocument: unsupported
+type PrintPreviewControl: unsupported
+type PrintPreviewDialog: unsupported
+type ProgressBar: partial
+type PropertyGrid: partial
+type RadioButton: partial
+type RichTextBox: partial
+type SaveFileDialog: partial
+type SplitContainer: partial
+type Splitter: unsupported
+type StatusBar: unsupported
+type StatusBarPanel: unsupported
+type TabControl: partial
+type TabPage: partial
+type TableLayoutPanel: partial
+type TextBox: partial
+type ThreadExceptionDialog: unsupported
+type Timer: partial
+type ToolBar: unsupported
+type ToolBarButton: unsupported
+type ToolStrip: partial
+type ToolStripComboBox: partial
+type ToolStripContainer: unsupported
+type ToolStripContentPanel: unsupported
+type ToolStripDropDownButton: partial
+type ToolStripLabel: partial
+type ToolStripMenuItem: partial
+type ToolStripOverflow: unsupported
+type ToolStripOverflowButton: unsupported
+type ToolStripPanel: unsupported
+type ToolStripPanelRow: unsupported
+type ToolStripProgressBar: partial
+type ToolStripSplitButton: partial
+type ToolStripStatusLabel: partial
+type ToolStripTextBox: partial
+type ToolTip: partial
+type TrackBar: partial
+type TreeView: partial
+type UserControl: partial
+type WebBrowser: partial

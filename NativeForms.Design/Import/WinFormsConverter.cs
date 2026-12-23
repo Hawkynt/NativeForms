@@ -6,7 +6,10 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Hawkynt.NativeForms.Design;
 
 /// <summary>The editable C# project after applying the WinForms mapping and fallback policy.</summary>
-public sealed record WinFormsConversionResult(IReadOnlyDictionary<string, string> Files, IReadOnlyList<string> Forms, MigrationReport Report);
+public sealed record WinFormsConversionResult(IReadOnlyDictionary<string, string> Files, IReadOnlyList<string> Forms, MigrationReport Report) {
+  /// <summary>Whether a converted file uses a member of <see cref="WinFormsMapping.CompatPackage"/>, so the project needs a reference to it.</summary>
+  public bool UsesCompat { get; init; }
+}
 
 /// <summary>Converts C# source in memory. Uses reference assemblies as metadata without running project code.</summary>
 public static class WinFormsConverter {
@@ -61,17 +64,19 @@ public static class WinFormsConverter {
     var implicitUsings = CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using System.Windows.Forms;");
     var original = CSharpCompilation.Create("BeforeImport", [.. trees, implicitUsings], references, new(OutputKind.DynamicallyLinkedLibrary));
     var formSet = new HashSet<string>(forms, ProjectImporter.Paths);
+    var usesCompat = false;
     foreach (var tree in trees) {
       cancellationToken.ThrowIfCancellationRequested();
       var rewriter = new WinFormsRewriter(original.GetSemanticModel(tree), report, formSet.Contains(tree.FilePath), controls.Contains(tree.FilePath));
       var rewritten = rewriter.Rewrite(tree.GetCompilationUnitRoot(cancellationToken));
+      usesCompat |= rewriter.UsesCompat;
       var before = files[tree.FilePath];
       if (rewritten != before)
         files[tree.FilePath] = rewritten.ReplaceLineEndings(before.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
     }
 
     ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken);
-    return new(files, forms, report);
+    return new(files, forms, report) { UsesCompat = usesCompat };
   }
 
   private static IEnumerable<MetadataReference> SourceReferences(string? directory, MigrationReport report) {
@@ -122,6 +127,7 @@ internal sealed partial class ProjectConversion {
                    .Where(p => Include(p) is "MetroFramework" or "MetroFramework.RunTime" or "MetroFramework.Design" or "MetroFramework.Fonts").ToList())
         this.Remove(package, "MetroForm replaced by NativeForms Form.");
     forms.AddRange(result.Forms);
+    _usesCompat |= result.UsesCompat;
     foreach (var (file, converted) in result.Files) {
       var text = converted;
       if (_formResources.TryGetValue(file, out var resources) && resources.Localizable) {

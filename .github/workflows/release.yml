@@ -55,17 +55,18 @@ jobs:
           name: app-artifacts
           path: dist
 
-      # All four packages have to exist before anything is pushed. `dotnet pack` can succeed while
+      # These packages have to exist before anything is pushed. `dotnet pack` can succeed while
       # producing nothing for a project (IsPackable off, a renamed PackageId, an analyzer whose
       # prebuilt DLL was not there yet) and the push loop below globs — so a missing package would
-      # push the other three and finish green.
+      # push the others and finish green.
       - name: Verify every package was produced
         run: |
           ls -la dist/ || { echo "::error::the build artifact carried no dist directory"; exit 1; }
           for id in Hawkynt.NativeForms \
                     Hawkynt.NativeForms.Backends.Windows \
                     Hawkynt.NativeForms.Backends.Gtk \
-                    Hawkynt.NativeForms.Backends.MacOS; do
+                    Hawkynt.NativeForms.Backends.MacOS \
+                    Hawkynt.NativeForms.WinForms; do
             for ext in nupkg snupkg; do
               if ! ls dist/"$id".*."$ext" >/dev/null 2>&1; then
                 echo "::error::no .$ext was produced for $id"

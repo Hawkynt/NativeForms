@@ -142,6 +142,73 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_TheTable_Then_NoMemberWithAToolkitCounterpartIsLeftUnmapped() {
+    var unmapped = WinFormsCoverage.UnmappedCounterparts(Mapping, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.That(unmapped, Is.Empty, "The toolkit has these members; map them in WinFormsMapping.Data.cs:" + Environment.NewLine + string.Join(Environment.NewLine, unmapped));
+  }
+
+  [Test]
+  public void Given_AMemberTheToolkitHasButTheTableDoesNotList_Then_TheCheckNamesIt() {
+    var control = Mapping.FindType("Control")!;
+    var bogus = new WinFormsMapping(1, [
+      .. Mapping.Types.Where(t => t != control),
+      control with { Properties = [.. control.Properties.Where(p => p.Source != "Visible")], Events = [.. control.Events.Where(e => e.Source != "Click")] },
+    ], Mapping.Enums);
+
+    var unmapped = WinFormsCoverage.UnmappedCounterparts(bogus, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.That(unmapped, Is.SupersetOf(new[] { "Control.Visible", "Control.Click" }));
+  }
+
+  [Test]
+  public void Given_TheTable_Then_CoverageDoesNotFallBehindTheBaseline() {
+    var path = Path.Combine(RepositoryRoot(), "NativeForms.Design.Tests", "Import", "WinFormsCoverage.baseline");
+    var current = WinFormsCoverage.Measure(Mapping, WinFormsReference.Instance);
+    var regenerate = Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1";
+    if (!File.Exists(path) && regenerate)
+      File.WriteAllText(path, WinFormsCoverage.Write(current));
+
+    Assert.That(File.Exists(path), Is.True, $"{path} is missing; write it with NATIVEFORMS_REGENERATE_DOCS=1.");
+    var committed = WinFormsCoverage.Read(File.ReadAllText(path));
+    var comparison = WinFormsCoverage.Compare(committed, current);
+
+    Assert.That(comparison.Worse, Is.Empty,
+      "WinForms import coverage regressed (if that is deliberate, edit WinFormsCoverage.baseline by hand):" + Environment.NewLine + string.Join(Environment.NewLine, comparison.Worse));
+    if (regenerate && !comparison.IsUnchanged) {
+      File.WriteAllText(path, WinFormsCoverage.Write(current));
+      return;
+    }
+
+    Assert.That(comparison.IsUnchanged, Is.True,
+      "WinForms import coverage improved; update WinFormsCoverage.baseline with NATIVEFORMS_REGENERATE_DOCS=1:" + Environment.NewLine
+      + string.Join(Environment.NewLine, comparison.Better.Concat(comparison.Counts)));
+  }
+
+  [Test]
+  public void Given_AMappedMemberThatIsNoLongerMapped_Then_TheRatchetNamesTheRegressedRow() {
+    var control = Mapping.FindType("Control")!;
+    var bogus = new WinFormsMapping(1, [
+      .. Mapping.Types.Where(t => t != control),
+      control with { Properties = [.. control.Properties.Where(p => p.Source != "Visible")] },
+    ], Mapping.Enums);
+    var before = WinFormsCoverage.Measure(Mapping, WinFormsReference.Instance);
+    var after = WinFormsCoverage.Measure(bogus, WinFormsReference.Instance);
+
+    var regression = WinFormsCoverage.Compare(before, after);
+    var improvement = WinFormsCoverage.Compare(after, before);
+
+    Assert.Multiple(() => {
+      Assert.That(regression.Worse, Is.EqualTo(new[] { "member Control.Visible: mapped → not mapped" }));
+      Assert.That(regression.Better, Is.Empty);
+      Assert.That(regression.Counts, Has.Some.EqualTo($"members not mapped: {before.Counts["members not mapped"]} → {before.Counts["members not mapped"] + 1}"));
+      Assert.That(improvement.Worse, Is.Empty);
+      Assert.That(improvement.Better, Is.EqualTo(new[] { "member Control.Visible: not mapped → mapped" }));
+      Assert.That(WinFormsCoverage.Compare(before, WinFormsCoverage.Read(WinFormsCoverage.Write(before))).IsUnchanged, Is.True, "round trip");
+    });
+  }
+
+  [Test]
   public void Given_ATypeListedTwice_Then_TheTableIsRejected()
     => Assert.That(() => new WinFormsMapping(1, [Mapping.Types[0], Mapping.Types[0]], []), Throws.ArgumentException);
 

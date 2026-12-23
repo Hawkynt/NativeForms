@@ -15,6 +15,20 @@ any the table lists, such as `Name`); inherited ones are counted where they are 
 - **partial**: some own members have no counterpart yet (listed under the type);
 - **unsupported**: NativeForms has no such type, and the fallback applies.
 
+Every member ends in one tier, in this order of preference (#434, principle 7):
+
+- **native**: the toolkit has it, under the same name, renamed, or with a converted value (listed as
+  *mapped*);
+- **translate**: a rule rewrites it into toolkit code, in `InitializeComponent` and in code-behind: other
+  members, several statements, or an event subscription through an adapter that hands the original
+  handler the arguments it expects (listed as *translated*, with the rule);
+- **compat**: it keeps its WinForms shape and the `Hawkynt.NativeForms.WinForms` package serves it on top
+  of the toolkit; a converted project references the package only when it uses such a member;
+- **drop**: left out, with the reason nothing visible or behavioural is lost.
+
+*Unsupported* members and those *not mapped yet* are temporary; a test keeps the counts from getting worse
+(`WinFormsCoverage.baseline`).
+
 Fallbacks (owner decision on #177): a control becomes a **placeholder** panel that names the original
 type, so the layout survives; other code is kept under **`#if WINFORMS_ORIGINAL`**; a **shim** stands in
 only where its behaviour is clear.
@@ -23,9 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 7 |
-| partial | 54 |
+| mapped | 8 |
+| partial | 53 |
 | unsupported | 31 |
+
+| Tier | Members |
+| --- | ---: |
+| native | 344 |
+| translate | 5 |
+| compat | 1 |
+| drop | 17 |
+| unsupported | 19 |
+| not mapped yet | 1008 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -45,7 +68,7 @@ only where its behaviour is clear.
 | `DataGridTableStyle` | – | unsupported | 0/20 | 0/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
 | `DataGridTextBoxColumn` | – | unsupported | 0/2 | – |
-| `DataGridView` | `DataGridView` | partial | 9/42 | 11/117 |
+| `DataGridView` | `DataGridView` | partial | 10/42 | 11/117 |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DateTimePicker` | `DateTimePicker` | partial | 7/16 | 3/5 |
@@ -54,7 +77,7 @@ only where its behaviour is clear.
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | partial | 2/12 | – |
 | `FontDialog` | `FontDialog` | partial | 1/15 | 0/1 |
-| `Form` | `Form` | partial | 15/30 | 5/23 |
+| `Form` | `Form` | partial | 16/30 | 5/23 |
 | `GroupBox` | `GroupBox` | partial | 1/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | partial | 1/2 | – |
@@ -64,12 +87,12 @@ only where its behaviour is clear.
 | `ListBox` | `ListBox` | partial | 3/13 | 1/3 |
 | `ListView` | `ListView` | partial | 14/33 | 9/23 |
 | `MainMenu` | – | unsupported | 0/1 | 0/1 |
-| `MaskedTextBox` | `MaskedTextBox` | partial | 4/18 | 1/5 |
+| `MaskedTextBox` | `MaskedTextBox` | partial | 6/18 | 1/5 |
 | `MdiClient` | – | unsupported | – | – |
 | `MenuItem` | – | unsupported | 0/12 | 0/5 |
 | `MenuStrip` | `MenuStrip` | partial | 0/1 | 0/2 |
-| `MonthCalendar` | `MonthCalendar` | partial | 5/18 | 2/3 |
-| `NotifyIcon` | `NotifyIcon` | partial | 2/8 | 2/10 |
+| `MonthCalendar` | `MonthCalendar` | partial | 6/18 | 2/3 |
+| `NotifyIcon` | `NotifyIcon` | partial | 2/8 | 4/10 |
 | `NumericUpDown` | `NumericUpDown` | partial | 6/7 | 1/1 |
 | `OpenFileDialog` | `OpenFileDialog` | partial | 1/5 | – |
 | `PageSetupDialog` | – | unsupported | 0/9 | – |
@@ -99,8 +122,8 @@ only where its behaviour is clear.
 | `ToolBar` | – | unsupported | 0/11 | 0/3 |
 | `ToolBarButton` | – | unsupported | 0/11 | – |
 | `ToolStrip` | `ToolStrip` | partial | 1/15 | 0/10 |
-| `ToolStripButton` | `ToolStripButton` | partial | 2/3 | 1/2 |
-| `ToolStripComboBox` | `ToolStripComboBox` | partial | 4/12 | 9/11 |
+| `ToolStripButton` | `ToolStripButton` | mapped | 3/3 | 2/2 |
+| `ToolStripComboBox` | `ToolStripComboBox` | partial | 4/12 | 4/6 |
 | `ToolStripContainer` | – | unsupported | 0/9 | – |
 | `ToolStripContentPanel` | – | unsupported | 0/1 | 0/2 |
 | `ToolStripDropDownButton` | `ToolStripDropDownButton` | partial | 0/1 | – |
@@ -110,11 +133,11 @@ only where its behaviour is clear.
 | `ToolStripOverflowButton` | – | unsupported | – | – |
 | `ToolStripPanel` | – | unsupported | 0/4 | 0/2 |
 | `ToolStripPanelRow` | – | unsupported | 0/2 | – |
-| `ToolStripProgressBar` | `ToolStripProgressBarItem` | partial | 3/7 | 0/1 |
+| `ToolStripProgressBar` | `ToolStripProgressBarItem` | partial | 3/7 | 5/6 |
 | `ToolStripSeparator` | `ToolStripSeparator` | mapped | – | – |
 | `ToolStripSplitButton` | `ToolStripSplitButton` | partial | 0/1 | 0/3 |
 | `ToolStripStatusLabel` | `ToolStripStatusLabel` | partial | 1/4 | – |
-| `ToolStripTextBox` | `ToolStripTextBox` | partial | 8/14 | 6/12 |
+| `ToolStripTextBox` | `ToolStripTextBox` | partial | 8/14 | 1/7 |
 | `ToolTip` | `ToolTip` | partial | 4/16 | 2/2 |
 | `TrackBar` | `TrackBar` | partial | 8/10 | 2/4 |
 | `TreeView` | `TreeView` | partial | 9/24 | 11/16 |
@@ -241,10 +264,10 @@ Derives from `ToolStripDropDownMenu`; its members do not carry over. NativeForms
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `DataSource`, `EditMode` (enum), `MultiSelect`, `ReadOnly`, `ShowCellToolTips`, `VirtualMode`
+  - mapped: `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AutoSizeRowsMode` (enum), `DataSource`, `EditMode` (enum), `MultiSelect`, `ReadOnly`, `ShowCellToolTips`, `VirtualMode`
   - mapped with a difference:
     - `Columns.AddRange` (→ `Columns.Add`): The columns are added one by one.
-  - not mapped yet: `AllowUserToAddRows`, `AllowUserToDeleteRows`, `AllowUserToResizeRows`, `AlternatingRowsDefaultCellStyle`, `AutoSize`, `AutoSizeColumnsMode`, `AutoSizeRowsMode`, `BackgroundColor`, `BorderStyle`, `CellBorderStyle`, `ClipboardCopyMode`, `ColumnHeadersBorderStyle`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersHeight`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersVisible`, `DataMember`, `DefaultCellStyle`, `EnableHeadersVisualStyles`, `GridColor`, `RowHeadersBorderStyle`, `RowHeadersDefaultCellStyle`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthSizeMode`, `RowTemplate`, `RowsDefaultCellStyle`, `ScrollBars`, `SelectionMode`, `ShowCellErrors`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`
+  - not mapped yet: `AllowUserToAddRows`, `AllowUserToDeleteRows`, `AllowUserToResizeRows`, `AlternatingRowsDefaultCellStyle`, `AutoSize`, `AutoSizeColumnsMode`, `BackgroundColor`, `BorderStyle`, `CellBorderStyle`, `ClipboardCopyMode`, `ColumnHeadersBorderStyle`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersHeight`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersVisible`, `DataMember`, `DefaultCellStyle`, `EnableHeadersVisualStyles`, `GridColor`, `RowHeadersBorderStyle`, `RowHeadersDefaultCellStyle`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthSizeMode`, `RowTemplate`, `RowsDefaultCellStyle`, `ScrollBars`, `SelectionMode`, `ShowCellErrors`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`
 
 - Events:
   - mapped: `CellBeginEdit`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellValidating`, `ColumnHeaderMouseClick`, `CurrentCellDirtyStateChanged`, `RowValidated`, `RowValidating`, `SelectionChanged`
@@ -336,11 +359,13 @@ Derives from `ContainerControl`.
 
 - Properties:
   - mapped: `AcceptButton`, `AutoScaleDimensions`, `AutoScaleMode` (enum), `CancelButton`, `ClientSize`, `FormBorderStyle` (enum), `MaximizeBox`, `MaximumSize`, `MinimizeBox`, `MinimumSize`, `Opacity`, `StartPosition` (enum), `TopMost`, `WindowState` (enum)
+  - translated:
+    - `ControlBox` (set: `{target}.MinimizeBox &= {value}; {target}.MaximizeBox &= {value};`): Off hides the minimize and maximize boxes; the close button stays, as every NativeForms window has one.
   - dropped:
     - `MainMenuStrip`: NativeForms has no main-menu designation; the MenuStrip stays an ordinary child control.
   - unsupported:
     - `IsMdiContainer` (`#if WINFORMS_ORIGINAL`): NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL.
-  - not mapped yet: `AutoSize`, `AutoSizeMode`, `AutoValidate`, `ControlBox`, `FormScreenCaptureMode`, `HelpButton`, `Icon`, `KeyPreview`, `MdiChildrenMinimizedAnchorBottom`, `RightToLeftLayout`, `ShowIcon`, `ShowInTaskbar`, `SizeGripStyle`, `TransparencyKey`
+  - not mapped yet: `AutoSize`, `AutoSizeMode`, `AutoValidate`, `FormScreenCaptureMode`, `HelpButton`, `Icon`, `KeyPreview`, `MdiChildrenMinimizedAnchorBottom`, `RightToLeftLayout`, `ShowIcon`, `ShowInTaskbar`, `SizeGripStyle`, `TransparencyKey`
 
 - Events:
   - mapped: `FormClosing`, `Load`, `ResizeBegin`, `ResizeEnd`
@@ -452,8 +477,8 @@ Derives from `Control`.
 Derives from `TextBoxBase`.
 
 - Properties:
-  - mapped: `Mask`, `PasswordChar`, `PromptChar`, `UseSystemPasswordChar`
-  - not mapped yet: `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `Culture`, `CutCopyMaskFormat`, `HidePromptOnLeave`, `InsertKeyMode`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `SelectedText`, `SkipLiterals`, `TextAlign`, `TextMaskFormat`
+  - mapped: `Mask`, `PasswordChar`, `PromptChar`, `SelectedText`, `TextAlign` (enum), `UseSystemPasswordChar`
+  - not mapped yet: `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `Culture`, `CutCopyMaskFormat`, `HidePromptOnLeave`, `InsertKeyMode`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `SkipLiterals`, `TextMaskFormat`
 
 - Events:
   - mapped: `MaskInputRejected`
@@ -475,11 +500,17 @@ Derives from `Control`.
 
 - Properties:
   - mapped: `FirstDayOfWeek` (enum), `MaxDate`, `MaxSelectionCount`, `MinDate`, `TodayDate`
-  - not mapped yet: `AnnuallyBoldedDates`, `BoldedDates`, `CalendarDimensions`, `MonthlyBoldedDates`, `RightToLeftLayout`, `ScrollChange`, `SelectionRange`, `ShowToday`, `ShowTodayCircle`, `ShowWeekNumbers`, `TitleBackColor`, `TitleForeColor`, `TrailingForeColor`
+  - translated:
+    - `SelectionRange` (set: `{target}.SetSelectionRange({value.0}, {value.1});`): Code reads the range as SelectionStart and SelectionEnd.
+  - not mapped yet: `AnnuallyBoldedDates`, `BoldedDates`, `CalendarDimensions`, `MonthlyBoldedDates`, `RightToLeftLayout`, `ScrollChange`, `ShowToday`, `ShowTodayCircle`, `ShowWeekNumbers`, `TitleBackColor`, `TitleForeColor`, `TrailingForeColor`
 
 - Events:
   - mapped: `DateChanged`, `DateSelected`
   - not mapped yet: `RightToLeftLayoutChanged`
+
+- Methods:
+  - translated:
+    - `SetDate` (call: `{target}.SetSelectionRange({0}, {0});`)
 
 ### `NotifyIcon` → `NotifyIcon` (partial)
 
@@ -489,7 +520,10 @@ Derives from `Control`.
 
 - Events:
   - mapped: `Click`, `DoubleClick`
-  - not mapped yet: `BalloonTipClicked`, `BalloonTipClosed`, `BalloonTipShown`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseMove`, `MouseUp`
+  - translated:
+    - `MouseClick` (on `Click`, handler gets `new MouseEventArgs(MouseButtons.Left, 0, 0, 0, KeyModifiers.None, 1)`): Raised for the primary button only; the position is 0, 0, as in WinForms.
+    - `MouseDoubleClick` (on `DoubleClick`, handler gets `new MouseEventArgs(MouseButtons.Left, 0, 0, 0, KeyModifiers.None, 2)`): Raised for the primary button only; the position is 0, 0, as in WinForms.
+  - not mapped yet: `BalloonTipClicked`, `BalloonTipClosed`, `BalloonTipShown`, `MouseDown`, `MouseMove`, `MouseUp`
 
 ### `NumericUpDown` → `NumericUpDown` (partial)
 
@@ -705,17 +739,19 @@ Derives from `ScrollableControl`.
 - Methods:
   - mapped: `Items.Add`, `Items.AddRange`
 
-### `ToolStripButton` → `ToolStripButton` (partial)
+### `ToolStripButton` → `ToolStripButton` (mapped)
 
 Derives from `ToolStripItem`.
 
 - Properties:
   - mapped: `CheckOnClick`, `Checked`
-  - not mapped yet: `CheckState`
+  - translated:
+    - `CheckState` (set: `{target}.Checked = {value} != CheckState.Unchecked;`; read: `({target}.Checked ? CheckState.Checked : CheckState.Unchecked)`): A tool strip button has two states: Indeterminate shows as checked.
 
 - Events:
   - mapped: `CheckedChanged`
-  - not mapped yet: `CheckStateChanged`
+  - mapped with a difference:
+    - `CheckStateChanged` (→ `CheckedChanged`): Raised when Checked changes.
 
 ### `ToolStripComboBox` → `ToolStripComboBox` (partial)
 
@@ -726,7 +762,7 @@ Derives from `ToolStripControlHost`.
   - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteSource`, `DropDownHeight`, `DropDownWidth`, `FlatStyle`, `IntegralHeight`, `MaxLength`, `Sorted`
 
 - Events:
-  - mapped: `DropDown`, `DropDownClosed`, `Enter`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `SelectedIndexChanged`, `TextChanged`
+  - mapped: `DropDown`, `DropDownClosed`, `SelectedIndexChanged`, `TextChanged`
   - not mapped yet: `DropDownStyleChanged`, `TextUpdate`
 
 - Methods:
@@ -767,6 +803,12 @@ Derives from `ToolStripControlHost`.
   - not mapped yet: `MarqueeAnimationSpeed`, `RightToLeftLayout`, `Step`, `Style`
 
 - Events:
+  - dropped:
+    - `Enter`: A progress bar takes no focus or keys; WinForms hides the event too.
+    - `KeyDown`: A progress bar takes no focus or keys; WinForms hides the event too.
+    - `KeyPress`: A progress bar takes no focus or keys; WinForms hides the event too.
+    - `KeyUp`: A progress bar takes no focus or keys; WinForms hides the event too.
+    - `Leave`: A progress bar takes no focus or keys; WinForms hides the event too.
   - not mapped yet: `RightToLeftLayoutChanged`
 
 ### `ToolStripSeparator` → `ToolStripSeparator` (mapped)
@@ -800,7 +842,7 @@ Derives from `ToolStripControlHost`.
   - not mapped yet: `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `HideSelection`, `Lines`, `ShortcutsEnabled`
 
 - Events:
-  - mapped: `Enter`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `TextChanged`
+  - mapped: `TextChanged`
   - not mapped yet: `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `ModifiedChanged`, `ReadOnlyChanged`, `TextBoxTextAlignChanged`
 
 ### `ToolTip` → `ToolTip` (partial)
@@ -898,15 +940,17 @@ Members declared here apply to every type that derives from them.
 
 - Properties:
   - mapped: `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (enum), `AllowDrop`, `Anchor` (enum), `BackColor`, `ContextMenuStrip`, `Cursor` (cursor), `Dock` (enum), `Enabled`, `Font` (font), `ForeColor`, `Location`, `Margin`, `Name`, `Padding`, `RightToLeft` (enum), `Size`, `TabIndex`, `TabStop`, `Tag`, `Text`, `Visible`
+  - compat:
+    - `UseWaitCursor` (from `Hawkynt.NativeForms.WinForms`)
   - dropped:
     - `ImeMode`: The platform's input method handles text entry; NativeForms has no per-control IME mode.
   - unsupported:
     - `DataBindings` (`#if WINFORMS_ORIGINAL`): WinForms bindings name members by string and convert by reflection; rebind with Bind (docs/designer.md, Data bindings).
-  - not mapped yet: `BackgroundImage`, `BackgroundImageLayout`, `CausesValidation`, `MaximumSize`, `MinimumSize`, `Site`, `UseWaitCursor`
+  - not mapped yet: `BackgroundImage`, `BackgroundImageLayout`, `CausesValidation`, `MaximumSize`, `MinimumSize`, `Site`
 
 - Events:
-  - mapped: `Click`, `DoubleClick`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `Enter`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `LocationChanged`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PreviewKeyDown`, `Resize`, `SizeChanged`, `TextChanged`
-  - not mapped yet: `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidationChanged`, `ChangeUICues`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `EnabledChanged`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `ImeModeChanged`, `Layout`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseHover`, `PaddingChanged`, `Paint`, `ParentChanged`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `RegionChanged`, `RightToLeftChanged`, `StyleChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `Validated`, `Validating`, `VisibleChanged`
+  - mapped: `Click`, `DoubleClick`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `Enter`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `LocationChanged`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PreviewKeyDown`, `Resize`, `SizeChanged`, `TextChanged`
+  - not mapped yet: `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidationChanged`, `ChangeUICues`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `EnabledChanged`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `ImeModeChanged`, `Layout`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseHover`, `PaddingChanged`, `Paint`, `ParentChanged`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `RegionChanged`, `RightToLeftChanged`, `StyleChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `Validated`, `Validating`, `VisibleChanged`
 
 - Methods:
   - mapped: `SuspendLayout`, `ResumeLayout`, `PerformLayout`, `Controls.Add`, `Controls.AddRange`
@@ -1048,7 +1092,8 @@ Derives from `ToolStripItem`.
   - not mapped yet: `CausesValidation`, `Site`
 
 - Events:
-  - not mapped yet: `Enter`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `Validated`, `Validating`
+  - mapped: `Enter`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`
+  - not mapped yet: `Validated`, `Validating`
 
 ### `ToolStripDropDown`
 
@@ -1093,6 +1138,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.CharacterCasing` | `Hawkynt.NativeForms.CharacterCasing` | – | – |
 | `System.Windows.Forms.CheckState` | `Hawkynt.NativeForms.CheckState` | – | – |
 | `System.Windows.Forms.ComboBoxStyle` | `Hawkynt.NativeForms.ComboBoxStyle` | – | – |
+| `System.Windows.Forms.DataGridViewAutoSizeRowsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeRowsMode` | `AllCellsExceptHeaders` → `AllCells`, `DisplayedCellsExceptHeaders` → `AllCells`, `DisplayedCells` → `AllCells` | `AllHeaders`, `DisplayedHeaders` |
 | `System.Windows.Forms.DataGridViewEditMode` | `Hawkynt.NativeForms.DataGridViewEditMode` | `EditOnKeystroke` → `EditOnKeystrokeOrF2`, `EditOnF2` → `EditOnKeystrokeOrF2` | – |
 | `System.Windows.Forms.DateTimePickerFormat` | `Hawkynt.NativeForms.DateTimePickerFormat` | – | – |
 | `System.Windows.Forms.Day` | `System.DayOfWeek` | – | `Default` |

@@ -237,6 +237,7 @@ Hawkynt.NativeForms.Backends.Windows    Win32   via [LibraryImport]   — shippi
 Hawkynt.NativeForms.Backends.Gtk        GTK 3   via [LibraryImport]   — shipping
 Hawkynt.NativeForms.Backends.MacOS      Cocoa   via objc_msgSend      — under construction
 Hawkynt.NativeForms.Flags               optional asset package: country/region flag PNGs (16/24/32 px)
+Hawkynt.NativeForms.WinForms            WinForms compatibility members for imported projects (C# 14 extensions)
 Hawkynt.NativeForms.Designer            the designer app, dotnet tool `nativeforms-designer` (Roslyn, tool side)
 Hawkynt.NativeForms.Templates           the `dotnet new nativeforms-form` item template
 ```
