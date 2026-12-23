@@ -76,11 +76,14 @@ internal sealed class ResourceImportTests : ImportFixture {
     this.WriteForm("private System.Windows.Forms.ImageList images;", """
       this.images = new System.Windows.Forms.ImageList();
       this.images.ImageSize = new System.Drawing.Size(32, 24);
-      this.images.ColorDepth = System.Windows.Forms.ColorDepth.Depth32Bit;
+      this.images.ColorDepth = System.Windows.Forms.ColorDepth.Depth16Bit;
+      this.images.TransparentColor = System.Drawing.Color.Magenta;
       """);
     this.Write("Home.resx", "<root />");
     var result = await this.Import();
-    Assert.That(this.Read("Home.Designer.cs"), Does.Contain("Size(32, 24)").And.Not.Contain("this.images.ImageSize ="));
+    Assert.That(this.Read("Home.Designer.cs"), Does.Contain("Size(32, 24)").And.Not.Contain("this.images.ImageSize =")
+      .And.Contain("this.images.ColorDepth = global::Hawkynt.NativeForms.ColorDepth.Depth16Bit;")
+      .And.Contain("this.images.TransparentColor = System.Drawing.Color.Magenta;"));
     this.Compile(result);
   }
 

@@ -118,8 +118,8 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
         }
         return lines.ToArray();
       }
-      if (field is "ColorDepth" or "TransparentColor" or "ImageSize") {
-        this.Record(assignment, field, "Size is fixed in the constructor. PNG pixels provide depth and transparency.");
+      if (field == "ImageSize") {
+        this.Record(assignment, field, "Size is fixed in the constructor.");
         return [];
       }
     }

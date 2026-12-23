@@ -29,10 +29,12 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 
 | Name | Type | Description |
 |---|---|---|
+| `ColorDepth` | `ColorDepth` | The depth entries are realized in. `Depth32Bit` (default) keeps colour and alpha; below that alpha becomes a mask (under half is transparent), `Depth16Bit` keeps 5 bits per channel, `Depth8Bit` snaps to the six-level colour cube, `Depth4Bit` to the 16 standard colours. The stored pixels stay as added. |
 | `Count` | `int` (read-only) | The number of images stored. |
 | `HasVariants` | `bool` (read-only) | Whether any entry carries per-DPI variants. |
 | `ImageSize` | `Size` (read-only) | The fixed pixel size every image in this list has — exactly like the WinForms namesake. |
 | `Tag` | `object?` | Arbitrary caller data; the toolkit never reads it. |
+| `TransparentColor` | `Color` | An opaque pixel of exactly this colour is realized fully transparent, as WinForms masks a bitmap with it. Applies to entries already in the list too; the stored pixels stay as added. `Color.Transparent` (the default) keys nothing. |
 | `Tint` | `Color?` | The colour template images are painted in at rest; `null` (default) = the theme's text colour. |
 | `TintCacheCapacity` | `int` | How many tinted images are kept (default 64); the oldest is dropped first. |
 
@@ -72,5 +74,5 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 ## Differences from System.Windows.Forms.ImageList
 
 - **No `Images` collection.** The WinForms `ImageCollection` (with its `Image` objects, string keys and removal-by-key) maps to the flat API above: `Add`/`AddPng`/`AddIco` return the index you hand to a control's `ImageIndex`, `Count` sizes the list, `Clear` empties it. There is no `ImageKey` — indices only — and no per-entry removal.
-- **No `ColorDepth`, no `TransparentColor`**: storage is fixed 32-bit ARGB with real alpha.
+- **`ColorDepth` and `TransparentColor` act when an entry is realized**, not when it is stored, so changing them later is not lossy. `Depth8Bit` uses the six-level colour cube rather than the Windows halftone palette, and `TransparentColor` keys icons added with `AddIco` too (WinForms keys only bitmaps). Animated entries are left as they are.
 - `AddBadged` (compose a status badge onto a copy of an entry) is a NativeForms extension.

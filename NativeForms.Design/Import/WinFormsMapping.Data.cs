@@ -694,7 +694,8 @@ public sealed partial class WinFormsMapping {
     },
     Map("ImageList", Component, "ImageList") with {
       Properties = [
-        ..Same("ImageSize", "Tag"),
+        ..Same("ImageSize", "Tag", "TransparentColor"),
+        Enum("ColorDepth"),
         Unsupported("ImageStream", WinFormsFallback.ConditionalCode, "The images are a binary-serialized stream in the .resx; add them to Images instead."),
       ],
       Methods = [
@@ -777,6 +778,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("BorderStyle", "BorderStyle", "None", "FixedSingle", "Fixed3D"),
     EnumMap("CharacterCasing", "CharacterCasing", "Normal", "Upper", "Lower"),
     EnumMap("CheckState", "CheckState", "Unchecked", "Checked", "Indeterminate"),
+    EnumMap("ColorDepth", "ColorDepth", "Depth4Bit", "Depth8Bit", "Depth16Bit", "Depth24Bit", "Depth32Bit"),
     EnumMap("ComboBoxStyle", "ComboBoxStyle", "Simple", "DropDown", "DropDownList"),
     EnumMap("System.Drawing.ContentAlignment", "Drawing.ContentAlignment", "TopLeft", "TopCenter", "TopRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "BottomLeft", "BottomCenter", "BottomRight"),
     EnumMap("DataGridViewAutoSizeRowsMode", "DataGridViewAutoSizeRowsMode", "None", "AllHeaders=", "AllCellsExceptHeaders=AllCells", "AllCells", "DisplayedHeaders=", "DisplayedCellsExceptHeaders=AllCells", "DisplayedCells=AllCells"),

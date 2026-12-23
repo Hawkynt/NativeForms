@@ -1012,6 +1012,11 @@ strategy (may differ per platform; note exceptions inline).
       fixed `ImageSize`, dispose drops native bitmaps but keeps pixels, badge overlays
       (`AddBadged`, §7.9); wired into ListBox/ListView/TreeView/TreeListView/ComboBox/TabControl
       via `ImageIndex`-style members (`ImageKey` string lookup not offered — indices only)
+  - [x] `TransparentColor` and `ColorDepth` (#463): an opaque pixel of the transparent colour realizes
+        transparent, and depths below 32 bits reduce an entry when it is realized (alpha as a mask, 5 bits
+        per channel, the six-level cube, the 16 standard colours); the stored pixels stay as added, so
+        setting either after the images were added (designer order) applies too; both mapped by the
+        import (`ImageListColorTests`)
   - [x] Per-DPI variants (#185): `AddPng(key, png, scale)` / `AddVariant` store 1x/1.25x/1.5x/2x art of one
         logical image; drawing picks the variant closest to the drawn size (unscaled on a match, the
         larger on a tie), and controls that drew at `ImageSize` draw at `ImageSize` × the display scale
