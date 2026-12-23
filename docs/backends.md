@@ -1311,6 +1311,25 @@ an owned form one when `ShowInTaskbar` is true, but forcing one on here would al
 and dialogs buttons. The Cocoa column compiles and is tested headlessly; it has not been run on a Mac
 yet (#162).
 
+## Printing
+
+A `PrintDocument` runs in the core, which records each page's drawing; the backend only plays the
+recordings onto the printer and shows the dialogs (#353). A page unit is a hundredth of an inch on all
+three.
+
+| | Win32 | GTK 3 | Cocoa |
+| --- | --- | --- | --- |
+| Printers | `EnumPrintersW`, `GetDefaultPrinterW` | `gtk_enumerate_printers` | `NSPrinter printerNames` |
+| Job | `CreateDCW`, `StartDocW`/`StartPage`/`EndPage`/`EndDoc` through `Win32Graphics`; `ResetDCW` for a page with its own layout; `AbortDoc` when cancelled | `GtkPrintOperation` over the collected pages through `GtkGraphics`, run when the document ends | the pages drawn into a PDF through `CocoaGraphics`, printed with PDFKit's `NSPrintOperation` |
+| Print to file | the spooler's `FILE:` port or `PrintFileName` | PDF export to `PrintFileName` | the PDF copied to `PrintFileName` |
+| Print dialog | `PrintDlgExW` (`UseEXDialog`) or `PrintDlgW` | `GtkPrintUnixDialog` | `NSPrintPanel` |
+| Page ranges, selection, current page | `PD_*` flags; the classic dialog has no current page | the dialog's ranges, selection and current page | page range and selection; no current page |
+| Copies, collate | `DEVMODEW` | `GtkPrintSettings` | print info |
+| `Duplex` | `DEVMODEW` | `GtkPrintSettings` (long edge is GTK's horizontal) | the printer's own setting |
+| `ShowNetwork` | `PD_NONETWORKBUTTON` when off | no-op | no-op |
+| `ShowHelp` | Help button; its press is not routed back | no-op | no-op |
+| Page setup dialog | `PageSetupDlgW` with margins and `MinMargins`, in millimetres with `EnableMetric` in a metric region | `GtkPageSetupUnixDialog`: paper, orientation, printer; no margins | `NSPageLayout`: paper, orientation, printer; no margins |
+
 ## Dragging files out to the operating system
 
 `DoDragDrop` with a `string[]` of existing, fully qualified paths is a file list. It is dragged in

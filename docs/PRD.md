@@ -1324,7 +1324,23 @@ strategy (may differ per platform; note exceptions inline).
       presentation options), native per backend where the platform has the option and run by the core
       inside the dialog where it has not; dialogs are components in the designer's tray. Per-backend
       matrix in [backends.md](backends.md#common-dialog-options); `DialogOptionsTests`
-- [ ] `PrintDialog`/printing (later / optional)
+- [x] `PrintDocument` (#353) — `BeginPrint`/`EndPrint`/`QueryPageSettings`/`PrintPage`, `PrintPageEventArgs`
+      (`Graphics` as `IGraphics`, `MarginBounds`, `PageBounds`, `HasMorePages`, `Cancel`), `DocumentName`,
+      `OriginAtMargins`, `PrinterSettings` (`PrinterName`, `Copies`, `FromPage`/`ToPage`, `PrintRange`,
+      `Collate`, `Duplex`, print to file), `DefaultPageSettings` (`PaperSize`, `Landscape`, `Margins`),
+      `Print()`; page units are hundredths of an inch; each page is recorded once and replayed onto the
+      preview and the printer (`StartDocW` on a printer DC / `GtkPrintOperation` / a PDF through
+      `NSPrintOperation`); see [controls/printing.md](controls/printing.md); `PrintDocumentTests`, `GtkPrintingTests`
+- [x] `PrintDialog` and `PageSetupDialog` (#353) — `PrintDlgExW`/`PrintDlgW`/`PageSetupDlgW`,
+      `GtkPrintUnixDialog`/`GtkPageSetupUnixDialog`, `NSPrintPanel`/`NSPageLayout`; a cancelled dialog
+      changes nothing and returns `Cancel`, as does a backend without printing; `PrintDialogTests`, `Win32PrintingTests`
+- [x] `PrintPreviewControl` (owner) and `PrintPreviewDialog` (#353) — `Zoom`/`AutoZoom`, `Columns`/`Rows`,
+      `StartPage` + `StartPageChanged`; cached page recordings repainted without allocation; a two-page
+      document shows two pages; `PrintPreviewTests`
+- [x] The WinForms import maps the printing components (#353) — `PrintDocument`, `PrintDialog`,
+      `PageSetupDialog`, `PrintPreviewDialog`, `PrintPreviewControl` with their designer members;
+      `System.Drawing.Printing` becomes `Hawkynt.NativeForms.Printing`; a `PrintPage` handler drawing with
+      GDI+ is kept and reported for porting
 
 ### 7.9 Modern extras (controls users expect today; owner-drawn, native-themed)
 - [x] `ToggleSwitch` (owner) — themed pill + thumb, accent when on, optional caption, click/Space (snap, no animation yet)
@@ -2086,8 +2102,8 @@ strategy (may differ per platform; note exceptions inline).
 ## 10. Milestones (the completion roadmap)
 
 Every §7 box belongs to a milestone below, except items marked "later / optional" inline
-(WebBrowser/WebView, printing) — those are decided when their milestone neighborhood ships. MDI was on that
-list and has since shipped (§7.2, #351).
+(WebBrowser/WebView) — those are decided when their milestone neighborhood ships. MDI and printing were on
+that list and have since shipped (§7.2, #351; §7.8, #353).
 `PropertyGrid` was on that list and has since shipped (§7.10, M10).
 
 - **M0 — Foundation.** Core control model, backend abstraction, native Win32 + GTK
