@@ -397,24 +397,25 @@ public sealed partial class WinFormsMapping {
     Map("VScrollBar", "ScrollBar", "VScrollBar"),
     Map("DateTimePicker", "Control", "DateTimePicker") with {
       Properties = [
-        ..Same("Checked", "CustomFormat", "MaxDate", "MinDate", "ShowCheckBox", "Value"),
+        ..Same("CalendarForeColor", "CalendarMonthBackground", "CalendarTitleBackColor", "CalendarTitleForeColor", "CalendarTrailingForeColor", "Checked", "CustomFormat", "MaxDate", "MinDate", "ShowCheckBox", "ShowUpDown", "Value"),
+        Convert("CalendarFont", WinFormsConversion.Font),
+        Enum("DropDownAlign"),
         Enum("Format"),
       ],
       Events = [
-        ..Same("CloseUp", "DropDown", "ValueChanged"),
+        ..Same("CloseUp", "DropDown", "FormatChanged", "ValueChanged"),
       ],
     },
     Map("MonthCalendar", "Control", "MonthCalendar") with {
       Properties = [
-        ..Same("MaxDate", "MaxSelectionCount", "MinDate", "TodayDate"),
+        ..Same("AnnuallyBoldedDates", "BoldedDates", "CalendarDimensions", "MaxDate", "MaxSelectionCount", "MinDate", "MonthlyBoldedDates", "ScrollChange", "SelectionRange", "ShowToday", "ShowTodayCircle", "ShowWeekNumbers", "TitleBackColor", "TitleForeColor", "TodayDate", "TrailingForeColor"),
         Enum("FirstDayOfWeek"),
-        Translate("SelectionRange", new() { Set = "{target}.SetSelectionRange({value.0}, {value.1});" },
-          "Code reads the range as SelectionStart and SelectionEnd."),
       ],
       Events = [
         ..Same("DateChanged", "DateSelected"),
       ],
       Methods = [
+        ..Same("AddAnnuallyBoldedDate", "AddBoldedDate", "AddMonthlyBoldedDate", "RemoveAllAnnuallyBoldedDates", "RemoveAllBoldedDates", "RemoveAllMonthlyBoldedDates", "RemoveAnnuallyBoldedDate", "RemoveBoldedDate", "RemoveMonthlyBoldedDate", "UpdateBoldedDates"),
         Translate("SetDate", new() { Call = "{target}.SetSelectionRange({0}, {0});" }),
       ],
     },
@@ -722,6 +723,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("FormWindowState", "FormWindowState", "Normal", "Minimized", "Maximized"),
     EnumMap("HelpNavigator", "HelpNavigator", "Topic", "TableOfContents", "Index", "Find", "AssociateIndex", "KeywordIndex", "TopicId"),
     EnumMap("HorizontalAlignment", "Drawing.ContentAlignment", "Left=MiddleLeft", "Right=MiddleRight", "Center=MiddleCenter"),
+    EnumMap("LeftRightAlignment", "LeftRightAlignment", "Left", "Right"),
     EnumMap("Keys", "Keys", "KeyCode", "Modifiers", "None", "LButton=", "RButton=", "Cancel=", "MButton=", "XButton1=", "XButton2=", "Back", "Tab", "LineFeed=", "Clear=", "Return", "Enter", "ShiftKey", "ControlKey", "Menu", "Pause=", "Capital=", "CapsLock=", "KanaMode=", "HanguelMode=", "HangulMode=", "JunjaMode=", "FinalMode=", "HanjaMode=", "KanjiMode=", "Escape", "IMEConvert=", "IMENonconvert=", "IMEAccept=", "IMEAceept=", "IMEModeChange=", "Space", "Prior=PageUp", "PageUp", "Next=PageDown", "PageDown", "End", "Home", "Left", "Up", "Right", "Down", "Select=", "Print=", "Execute=", "Snapshot=", "PrintScreen=", "Insert", "Delete", "Help=", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "LWin=", "RWin=", "Apps", "Sleep=", "NumPad0", "NumPad1", "NumPad2", "NumPad3", "NumPad4", "NumPad5", "NumPad6", "NumPad7", "NumPad8", "NumPad9", "Multiply", "Add", "Separator=", "Subtract", "Decimal", "Divide", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13=", "F14=", "F15=", "F16=", "F17=", "F18=", "F19=", "F20=", "F21=", "F22=", "F23=", "F24=", "NumLock=", "Scroll=", "LShiftKey=ShiftKey", "RShiftKey=ShiftKey", "LControlKey=ControlKey", "RControlKey=ControlKey", "LMenu=Menu", "RMenu=Menu", "BrowserBack=", "BrowserForward=", "BrowserRefresh=", "BrowserStop=", "BrowserSearch=", "BrowserFavorites=", "BrowserHome=", "VolumeMute=", "VolumeDown=", "VolumeUp=", "MediaNextTrack=", "MediaPreviousTrack=", "MediaStop=", "MediaPlayPause=", "LaunchMail=", "SelectMedia=", "LaunchApplication1=", "LaunchApplication2=", "OemSemicolon", "Oem1", "Oemplus", "Oemcomma", "OemMinus", "OemPeriod", "OemQuestion", "Oem2", "Oem3", "Oemtilde", "OemOpenBrackets", "Oem4", "OemPipe", "Oem5", "OemCloseBrackets", "Oem6", "Oem7", "OemQuotes", "Oem8", "Oem102", "OemBackslash", "ProcessKey=", "Packet=", "Attn=", "Crsel=", "Exsel=", "EraseEof=", "Play=", "Zoom=", "NoName=", "Pa1=", "OemClear=", "Shift", "Control", "Alt"),
     EnumMap("Orientation", "Orientation", "Horizontal", "Vertical"),
     EnumMap("PictureBoxSizeMode", "PictureBoxSizeMode", "Normal", "StretchImage", "AutoSize=", "CenterImage", "Zoom"),

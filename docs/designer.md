@@ -2039,7 +2039,7 @@ against the toolkit, so a rule that names a member the toolkit lacks fails with 
 To map a member through a tier:
 
 1. **Translate.** Add the row to the type's entry in `WinFormsMapping.Data.cs`, for example
-   `Translate("SelectionRange", new() { Set = "{target}.SetSelectionRange({value.0}, {value.1});" }, "what differs")`,
+   `Translate("SetDate", new() { Call = "{target}.SetSelectionRange({0}, {0});" }, "what differs")`,
    naming toolkit types as `Toolkit + "Name"` (`global::Hawkynt.NativeForms.Name`). Add a conversion test that
    compiles and, where it can, runs the converted code (`WinFormsTierTests`).
 2. **Compat.** Add the member to `NativeForms.WinForms` as an `extension(ToolkitType target) { … }` member with the

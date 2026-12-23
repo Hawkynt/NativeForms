@@ -14,7 +14,8 @@ namespace Hawkynt.NativeForms;
 /// the time of day; Escape or clicking elsewhere cancels. With <see cref="ShowCheckBox"/> the field
 /// carries a check box; while unchecked the text greys and the value cannot be changed. Closed,
 /// Up/Down step the day (the classic control steps whichever date part is focused — per-part focus is
-/// not implemented yet, and neither is time editing) and Alt+Down or F4 opens the calendar.
+/// not implemented yet, and neither is time editing) and Alt+Down or F4 opens the calendar. With
+/// <see cref="ShowUpDown"/> a spinner replaces the drop arrow and the calendar never opens.
 /// </summary>
 [DesignerCategory("Date and time")]
 public class DateTimePicker : OwnerDrawnControl {
@@ -31,6 +32,9 @@ public class DateTimePicker : OwnerDrawnControl {
   private CalendarCore? _calendar;
   private IPopupPeer? _popup;
   private Size _popupSize;
+
+  /// <summary>The drop-down calendar's colours and font, created on the first explicit set.</summary>
+  private CalendarAppearance? _look;
 
   /// <summary>The picked date and time, clamped into [<see cref="MinDate"/>, <see cref="MaxDate"/>].
   /// Setting it repaints and raises <see cref="ValueChanged"/> when the value actually changes.</summary>
@@ -99,6 +103,7 @@ public class DateTimePicker : OwnerDrawnControl {
       field = value;
       _text = null;
       this.Invalidate();
+      this.OnFormatChanged(EventArgs.Empty);
     }
   } = DateTimePickerFormat.Long;
 
@@ -142,6 +147,71 @@ public class DateTimePicker : OwnerDrawnControl {
     }
   } = true;
 
+  /// <summary>Whether the field shows a spinner instead of the drop arrow: its buttons and Up/Down
+  /// step the day, and the calendar never opens. Turning it on closes an open calendar.</summary>
+  public bool ShowUpDown {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      if (value)
+        this.CloseDropDown();
+
+      field = value;
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>Which edge of the field the drop-down calendar lines up with.</summary>
+  public LeftRightAlignment DropDownAlign { get; set; } = LeftRightAlignment.Left;
+
+  /// <summary>The font of the drop-down calendar; until set it is the field's <see cref="Control.Font"/>
+  /// for reading and the theme's font for painting, as the calendar always was.</summary>
+  public Font CalendarFont {
+    get => _look?.Font ?? this.Font;
+    set => (_look ??= new()).Font = value;
+  }
+
+  /// <summary>The day numbers of the drop-down calendar; <see cref="Color.Empty"/> for the theme's text colour.</summary>
+  public Color CalendarForeColor {
+    get => _look?.ForeColor ?? Color.Empty;
+    set => this.SetLook(value, static (look, color) => look.ForeColor = color);
+  }
+
+  /// <summary>The page background of the drop-down calendar; <see cref="Color.Empty"/> for the theme's field background.</summary>
+  public Color CalendarMonthBackground {
+    get => _look?.MonthBackground ?? Color.Empty;
+    set => this.SetLook(value, static (look, color) => look.MonthBackground = color);
+  }
+
+  /// <summary>The title-row background of the drop-down calendar; <see cref="Color.Empty"/> for the page background.</summary>
+  public Color CalendarTitleBackColor {
+    get => _look?.TitleBackColor ?? Color.Empty;
+    set => this.SetLook(value, static (look, color) => look.TitleBackColor = color);
+  }
+
+  /// <summary>The title text and arrows of the drop-down calendar; <see cref="Color.Empty"/> for the theme's text colour.</summary>
+  public Color CalendarTitleForeColor {
+    get => _look?.TitleForeColor ?? Color.Empty;
+    set => this.SetLook(value, static (look, color) => look.TitleForeColor = color);
+  }
+
+  /// <summary>The leading and trailing days of the drop-down calendar; <see cref="Color.Empty"/> for the theme's disabled text.</summary>
+  public Color CalendarTrailingForeColor {
+    get => _look?.TrailingForeColor ?? Color.Empty;
+    set => this.SetLook(value, static (look, color) => look.TrailingForeColor = color);
+  }
+
+  /// <summary>Stores a calendar colour, creating the appearance only for a real colour, and repaints an open calendar.</summary>
+  private void SetLook(Color color, Action<CalendarAppearance, Color> store) {
+    if (_look is null && color.IsEmpty)
+      return;
+
+    store(_look ??= new(), color);
+    _popup?.InvalidateAll();
+  }
+
   /// <summary>Whether the calendar popup is currently open.</summary>
   public bool DroppedDown => _droppedDown;
 
@@ -153,6 +223,9 @@ public class DateTimePicker : OwnerDrawnControl {
 
   /// <summary>Raised when the calendar popup closes — by pick, cancel or light dismissal alike.</summary>
   public event EventHandler? CloseUp;
+
+  /// <summary>Raised when <see cref="Format"/> changes.</summary>
+  public event EventHandler? FormatChanged;
 
   /// <inheritdoc/>
   protected override bool Focusable => true;
@@ -175,6 +248,9 @@ public class DateTimePicker : OwnerDrawnControl {
 
   /// <summary>Raises <see cref="CloseUp"/>.</summary>
   protected virtual void OnCloseUp(EventArgs e) => this.CloseUp?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="FormatChanged"/>.</summary>
+  protected virtual void OnFormatChanged(EventArgs e) => this.FormatChanged?.Invoke(this, e);
 
   private protected override void OnUnrealized() {
     base.OnUnrealized();
@@ -203,6 +279,14 @@ public class DateTimePicker : OwnerDrawnControl {
     var textColor = !this.Enabled || this.ValueLocked ? theme.DisabledText : theme.ControlText;
     g.DrawText(this.FormatValue(), theme.DefaultFont, textColor, new Rectangle(textLeft, 0, Math.Max(0, width - buttonWidth - textLeft), height), ContentAlignment.MiddleLeft);
 
+    if (this.ShowUpDown) {
+      SpinnerRenderer.Paint(g, theme, width, height, 0, this.Enabled && !this.ValueLocked);
+      if (_focused)
+        g.DrawRectangle(theme.Accent, new Rectangle(0, 0, width - 1, height - 1));
+
+      return;
+    }
+
     // The drop-down arrow, centered in the button zone.
     var arrowColor = this.Enabled ? theme.ControlText : theme.DisabledText;
     GlyphRenderer.DrawComboArrow(g, arrowColor, new Rectangle(width - buttonWidth, 0, buttonWidth, height), this.Enabled);
@@ -218,6 +302,15 @@ public class DateTimePicker : OwnerDrawnControl {
 
     if (this.ShowCheckBox && e.X < _Padding + this.Theme.CheckBoxSize + _Padding) {
       this.Checked = !this.Checked;
+      return;
+    }
+
+    if (this.ShowUpDown) {
+      if (SpinnerRenderer.UpButton(this.Theme, this.Width, this.Height).Contains(e.Location))
+        this.StepDays(+1);
+      else if (SpinnerRenderer.DownButton(this.Theme, this.Width, this.Height).Contains(e.Location))
+        this.StepDays(-1);
+
       return;
     }
 
@@ -305,12 +398,12 @@ public class DateTimePicker : OwnerDrawnControl {
   // --- The calendar popup ------------------------------------------------------------------------
 
   /// <summary>
-  /// Opens the calendar popup below the field, its page centered on <see cref="Value"/>. A no-op
-  /// while already open or before the control is realized (only a live widget knows its screen
-  /// position).
+  /// Opens the calendar popup below the field, its page centered on <see cref="Value"/> and its edge
+  /// lined up by <see cref="DropDownAlign"/>. A no-op while already open, while <see cref="ShowUpDown"/>,
+  /// or before the control is realized (only a live widget knows its screen position).
   /// </summary>
   public void OpenDropDown() {
-    if (_droppedDown)
+    if (_droppedDown || this.ShowUpDown)
       return;
 
     var backend = this.Backend;
@@ -328,6 +421,7 @@ public class DateTimePicker : OwnerDrawnControl {
     calendar.DayBackgroundProvider = this.DayBackgroundProvider;
     calendar.DateSelectable = this.DateSelectable;
     calendar.DayTooltipProvider = this.DayTooltipProvider;
+    calendar.Appearance = _look;
     calendar.TodayDate = DateTime.Today;
     calendar.SelectionStart = day;
     calendar.SelectionEnd = day;
@@ -338,7 +432,8 @@ public class DateTimePicker : OwnerDrawnControl {
 
     _droppedDown = true;
     this.OwnsOpenPopup = true;
-    popup.ShowAt(this.PointToScreen(new Point(0, this.Height)), _popupSize);
+    var left = this.DropDownAlign == LeftRightAlignment.Right ? this.Width - _popupSize.Width : 0;
+    popup.ShowAt(this.PointToScreen(new Point(left, this.Height)), _popupSize);
     this.Invalidate();
     this.OnDropDown(EventArgs.Empty);
   }

@@ -276,8 +276,31 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void A_spinner_DateTimePicker_repaints_allocation_free() {
+    var picker = new DateTimePicker { Bounds = new(0, 0, 200, 24), Value = new(2026, 7, 19, 14, 30, 5), ShowUpDown = true };
+
+    Assert.That(MeasureSteadyStatePaint(picker), Is.Zero);
+  }
+
+  [Test]
   public void MonthCalendar_steady_state_repaint_allocates_nothing() {
     var calendar = new MonthCalendar { Bounds = new(0, 0, 210, 180), TodayDate = new(2026, 7, 19) };
+
+    Assert.That(MeasureSteadyStatePaint(calendar), Is.Zero);
+  }
+
+  [Test]
+  public void A_multi_month_MonthCalendar_with_week_numbers_and_bolded_dates_repaints_allocation_free() {
+    var calendar = new MonthCalendar {
+      Bounds = new(0, 0, 640, 400),
+      TodayDate = new(2026, 7, 19),
+      CalendarDimensions = new(3, 2),
+      ShowWeekNumbers = true,
+      BoldedDates = [new(2026, 7, 4), new(2026, 9, 1)],
+      AnnuallyBoldedDates = [new(2000, 12, 24)],
+      MonthlyBoldedDates = [new(2000, 1, 15)],
+      TitleBackColor = System.Drawing.Color.Navy,
+    };
 
     Assert.That(MeasureSteadyStatePaint(calendar), Is.Zero);
   }

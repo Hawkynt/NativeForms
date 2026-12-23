@@ -826,6 +826,12 @@ strategy (may differ per platform; note exceptions inline).
         century and back), shared by the `DateTimePicker` drop-down: per-level paging arrows and
         wheel, `Min`/`MaxDate` greying/bouncing at every level, keyboard (Ctrl+Up/Ctrl+Down,
         arrows, Home/End, PageUp/PageDown, Enter), allocation-free drilled-out repaint
+  - [x] Windows Forms calendar members (#457): `BoldedDates`/`AnnuallyBoldedDates`/`MonthlyBoldedDates`
+        with `Add…`/`Remove…`/`RemoveAll…`/`UpdateBoldedDates`, `CalendarDimensions` (up to 12 month pages,
+        page-aware hit-testing, leading days on the first page and trailing days on the last, automatic size),
+        `ScrollChange`, `ShowToday` (clickable today row, on by default), `ShowTodayCircle`, `ShowWeekNumbers`
+        (ISO for Monday-first weeks), `TitleBackColor`/`TitleForeColor`/`TrailingForeColor` in a lazily created
+        appearance object; allocation-free repaint with all of them on (`MonthCalendarWinFormsMembersTests`)
 - [x] `CalendarView` (owner) — Outlook-style appointment scheduler, distinct from the `MonthCalendar`
       picker: `Day`/`WorkWeek`/`Week`/`Month` (`CalendarViewMode`) with a time grid (configurable
       `TimeScale`, shaded `WorkDayStart`/`WorkDayEnd`, "now" line) or a month day grid with chips +
@@ -849,8 +855,13 @@ strategy (may differ per platform; note exceptions inline).
       `DayTooltipProvider` (per-day hover tooltip, shown by `MonthCalendar`)
 - [~] `DateTimePicker` (owner field + popup calendar sharing `CalendarCore`) — Long/Short/Time/
       Custom invariant formats, `ShowCheckBox`/`Checked` greying, closed Up/Down day stepping,
-      Alt+Down/F4, commit/cancel semantics, drop-down title drill-down done; `BoldedDates` and
-      per-part focus on the closed field pending
+      Alt+Down/F4, commit/cancel semantics, drop-down title drill-down done; per-part focus on the
+      closed field pending
+  - [x] Windows Forms picker members (#457): `ShowUpDown` (shared `SpinnerRenderer` column stepping the day,
+        no calendar), `DropDownAlign` (`LeftRightAlignment`), `CalendarFont`, `CalendarForeColor`,
+        `CalendarMonthBackground`, `CalendarTitleBackColor`, `CalendarTitleForeColor`,
+        `CalendarTrailingForeColor` (lazily created appearance shared with the drop-down's `CalendarCore`),
+        `FormatChanged` (`DateTimePickerWinFormsMembersTests`)
 - [x] `TimePicker` (owner field + shared `Drawing.SpinnerRenderer` column) — `TimeSpan` `Value`,
       `Min`/`MaxTime` window, `ShowMinutes` (hours-only)/`ShowSeconds`/`Use24HourClock` layouts,
       per-part caret (click, Left/Right) with the spinner buttons, Up/Down and the wheel stepping the
@@ -2891,12 +2902,19 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Translate and compat tiers in the mapping (#512): `WinFormsMemberMap.Tier` (native, translate, compat, drop,
       unsupported); `WinFormsTranslation` rules for assignments, reads, event subscriptions through an adapter
       lambda and calls, applied in `InitializeComponent` and code-behind (`NotifyIcon.MouseClick`/`MouseDoubleClick`
-      through `Click`/`DoubleClick`, `MonthCalendar.SelectionRange` and `SetDate` as `SetSelectionRange`,
+      through `Click`/`DoubleClick`, `MonthCalendar.SetDate` as `SetSelectionRange` (`SelectionRange` itself is native since #457),
       `Form.ControlBox` as two assignments, `ToolStripButton.CheckState` both ways); compat members keep their
       shape, and the converted project references `Hawkynt.NativeForms.WinForms` only when a file uses one
       (`Control.UseWaitCursor`). Every rule and compat member is compiled by the mapping test; the converted form
       reopens, and the original handler runs with WinForms' arguments (`WinFormsTierTests`); `winforms-import.md`
       shows the tier per member and the members per tier.
+- [x] Date controls map completely (#457): every `DateTimePicker` and `MonthCalendar` member and event of the
+      issue is native (`CalendarFont` through the font conversion, `DropDownAlign` through the new
+      `LeftRightAlignment` enum, the bolded-date methods by name); `MonthCalendar.SelectionRange` moved from a
+      translate rule to the toolkit's own `SelectionRange` type, so code that reads it into a local converts too;
+      `SetDate` stays a translate rule. The converted form compiles and runs with every value
+      (`WinFormsTierTests`), and the designer lists, edits and round-trips the members
+      (`DesignDateControlMembersTests`).
 - [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
       `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle` and `Icon` carried over, `ContainerControl`
       and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind

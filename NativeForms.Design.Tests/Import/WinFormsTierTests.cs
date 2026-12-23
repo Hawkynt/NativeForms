@@ -70,7 +70,8 @@ internal sealed class WinFormsTierTests : ImportFixture {
     Assert.Multiple(() => {
       Assert.That(mapping.FindEvent("NotifyIcon", "MouseClick")!.Tier, Is.EqualTo(WinFormsTier.Translate));
       Assert.That(mapping.FindEvent("NotifyIcon", "MouseClick")!.Translation!.Event, Is.EqualTo("Click"));
-      Assert.That(mapping.FindProperty("MonthCalendar", "SelectionRange")!.Translation!.Set, Does.Contain("SetSelectionRange"));
+      Assert.That(mapping.FindMethod("MonthCalendar", "SetDate")!.Translation!.Call, Does.Contain("SetSelectionRange"));
+      Assert.That(mapping.FindProperty("MonthCalendar", "SelectionRange")!.Tier, Is.EqualTo(WinFormsTier.Native), "#457 gave the toolkit the SelectionRange shape");
       Assert.That(mapping.FindProperty("Form", "ControlBox")!.Translation!.Set, Does.Contain("MinimizeBox").And.Contain("MaximizeBox"));
       Assert.That(mapping.FindProperty("Button", "UseWaitCursor"), Has.Property(nameof(WinFormsMemberMap.Tier)).EqualTo(WinFormsTier.Compat), "inherited from Control");
       Assert.That(mapping.FindProperty("Button", "UseWaitCursor")!.IsMapped, Is.True);
@@ -106,7 +107,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
     Assert.Multiple(() => {
       Assert.That(designer, Does.Not.Contain("WINFORMS_ORIGINAL"));
       Assert.That(designer, Does.Contain("this.tray.Click += (__sender, __e) => this.TrayClicked(__sender, new global::Hawkynt.NativeForms.MouseEventArgs("));
-      Assert.That(designer, Does.Contain("this.calendar.SetSelectionRange(new System.DateTime(2026, 3, 2, 0, 0, 0, 0), new System.DateTime(2026, 3, 4, 0, 0, 0, 0));"));
+      Assert.That(designer, Does.Contain("this.calendar.SelectionRange = new global::Hawkynt.NativeForms.SelectionRange(new System.DateTime(2026, 3, 2, 0, 0, 0, 0), new System.DateTime(2026, 3, 4, 0, 0, 0, 0));").Or.Contain("this.calendar.SelectionRange = new SelectionRange(new System.DateTime(2026, 3, 2, 0, 0, 0, 0), new System.DateTime(2026, 3, 4, 0, 0, 0, 0));"), designer);
       Assert.That(designer, Does.Contain("this.pin.Checked = global::Hawkynt.NativeForms.CheckState.Indeterminate != global::Hawkynt.NativeForms.CheckState.Unchecked;"));
       Assert.That(designer, Does.Contain("this.pin.CheckedChanged += this.PinChanged;"));
       Assert.That(designer, Does.Contain("this.MinimizeBox &= false;").And.Contain("this.MaximizeBox &= false;"));
@@ -186,6 +187,107 @@ internal sealed class WinFormsTierTests : ImportFixture {
 
     Assert.That(packages.Contains(WinFormsMapping.CompatPackage), Is.EqualTo(uses), string.Join(", ", packages));
     Assert.That(packages, Does.Contain("Hawkynt.NativeForms"));
+  }
+
+  [Test]
+  public void Given_date_controls_with_their_Windows_Forms_members_Then_every_member_converts_and_runs() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Shop.Designer.cs"] = """
+        namespace Store;
+        partial class Shop {
+          private void InitializeComponent() {
+            this.picker = new System.Windows.Forms.DateTimePicker();
+            this.calendar = new System.Windows.Forms.MonthCalendar();
+            this.SuspendLayout();
+            this.picker.CalendarFont = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
+            this.picker.CalendarForeColor = System.Drawing.Color.DarkGreen;
+            this.picker.CalendarMonthBackground = System.Drawing.Color.Ivory;
+            this.picker.CalendarTitleBackColor = System.Drawing.Color.Navy;
+            this.picker.CalendarTitleForeColor = System.Drawing.Color.White;
+            this.picker.CalendarTrailingForeColor = System.Drawing.Color.Gray;
+            this.picker.DropDownAlign = System.Windows.Forms.LeftRightAlignment.Right;
+            this.picker.Name = "picker";
+            this.picker.ShowUpDown = true;
+            this.picker.FormatChanged += new System.EventHandler(this.Changed);
+            this.calendar.AnnuallyBoldedDates = new System.DateTime[] { new System.DateTime(2000, 12, 24, 0, 0, 0, 0) };
+            this.calendar.BoldedDates = new System.DateTime[] { new System.DateTime(2027, 1, 15, 0, 0, 0, 0) };
+            this.calendar.CalendarDimensions = new System.Drawing.Size(2, 1);
+            this.calendar.MonthlyBoldedDates = new System.DateTime[] { new System.DateTime(2000, 1, 1, 0, 0, 0, 0) };
+            this.calendar.Name = "calendar";
+            this.calendar.ScrollChange = 1;
+            this.calendar.ShowToday = false;
+            this.calendar.ShowTodayCircle = false;
+            this.calendar.ShowWeekNumbers = true;
+            this.calendar.TitleBackColor = System.Drawing.Color.Navy;
+            this.calendar.TitleForeColor = System.Drawing.Color.White;
+            this.calendar.TrailingForeColor = System.Drawing.Color.Gray;
+            this.Controls.Add(this.picker);
+            this.Controls.Add(this.calendar);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.DateTimePicker picker;
+          private System.Windows.Forms.MonthCalendar calendar;
+        }
+        """,
+      ["Shop.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Shop : Form {
+          public int Changes;
+          public Shop() { InitializeComponent(); }
+          private void Changed(object sender, EventArgs e) => ++Changes;
+          public void Short() => picker.Format = DateTimePickerFormat.Short;
+          public void Mark(DateTime day) {
+            calendar.AddBoldedDate(day);
+            calendar.RemoveBoldedDate(new DateTime(2027, 1, 15));
+            calendar.UpdateBoldedDates();
+          }
+          public void Clear() {
+            calendar.RemoveAllBoldedDates();
+            calendar.RemoveAllAnnuallyBoldedDates();
+            calendar.RemoveAllMonthlyBoldedDates();
+          }
+          public string Range() {
+            calendar.SelectionRange = new SelectionRange(new DateTime(2026, 3, 2), new DateTime(2026, 3, 4));
+            var range = calendar.SelectionRange;
+            return $"{range.Start:yyyy-MM-dd} {calendar.SelectionRange.End:yyyy-MM-dd}";
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var designer = result.Files["Shop.Designer.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(result.Files.Values, Has.None.Contains("WINFORMS_ORIGINAL"), string.Join("\n", result.Files.Values));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty, result.Files["Shop.cs"]);
+      Assert.That(designer, Does.Contain("LeftRightAlignment.Right"));
+      Assert.That(DesignDocument.Parse(designer).Diagnostics, Is.Empty, designer);
+    });
+
+    var shop = Run(result.Files);
+    var picker = Field<DateTimePicker>(shop, "picker");
+    var calendar = Field<MonthCalendar>(shop, "calendar");
+    shop.GetType().GetMethod("Short")!.Invoke(shop, []);
+
+    Assert.Multiple(() => {
+      Assert.That(picker.CalendarFont, Is.EqualTo(new Drawing.Font("Segoe UI", 11, Drawing.FontStyle.Bold)));
+      Assert.That((picker.CalendarForeColor, picker.CalendarMonthBackground, picker.CalendarTitleBackColor, picker.CalendarTitleForeColor, picker.CalendarTrailingForeColor),
+        Is.EqualTo((System.Drawing.Color.DarkGreen, System.Drawing.Color.Ivory, System.Drawing.Color.Navy, System.Drawing.Color.White, System.Drawing.Color.Gray)));
+      Assert.That((picker.DropDownAlign, picker.ShowUpDown), Is.EqualTo((LeftRightAlignment.Right, true)));
+      Assert.That(shop.GetType().GetField("Changes")!.GetValue(shop), Is.EqualTo(1), "FormatChanged reaches the original handler");
+      Assert.That(calendar.BoldedDates, Is.EqualTo(new DateTime[] { new(2027, 1, 15) }));
+      Assert.That(calendar.IsBoldedDate(new(2026, 12, 24)) && calendar.IsBoldedDate(new(2026, 5, 1)), Is.True);
+      Assert.That((calendar.CalendarDimensions, calendar.ScrollChange, calendar.ShowToday, calendar.ShowTodayCircle, calendar.ShowWeekNumbers),
+        Is.EqualTo((new System.Drawing.Size(2, 1), 1, false, false, true)));
+      Assert.That((calendar.TitleBackColor, calendar.TitleForeColor, calendar.TrailingForeColor), Is.EqualTo((System.Drawing.Color.Navy, System.Drawing.Color.White, System.Drawing.Color.Gray)));
+      Assert.That(shop.GetType().GetMethod("Range")!.Invoke(shop, []), Is.EqualTo("2026-03-02 2026-03-04"), "SelectionRange is written and read");
+    });
+
+    shop.GetType().GetMethod("Mark")!.Invoke(shop, [new DateTime(2027, 2, 3)]);
+    Assert.That(calendar.BoldedDates, Is.EqualTo(new DateTime[] { new(2027, 2, 3) }));
+    shop.GetType().GetMethod("Clear")!.Invoke(shop, []);
+    Assert.That(calendar.BoldedDates.Length + calendar.AnnuallyBoldedDates.Length + calendar.MonthlyBoldedDates.Length, Is.Zero);
   }
 
   /// <summary>Compiles the converted files against the toolkit and the compatibility package, and creates the form.</summary>

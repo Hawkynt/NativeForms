@@ -43,12 +43,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 438 |
-| translate | 5 |
+| native | 459 |
+| translate | 4 |
 | compat | 1 |
 | drop | 19 |
 | unsupported | 19 |
-| not mapped yet | 912 |
+| not mapped yet | 892 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -71,7 +71,7 @@ only where its behaviour is clear.
 | `DataGridView` | `DataGridView` | partial | 10/42 | 11/117 |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
-| `DateTimePicker` | `DateTimePicker` | partial | 7/16 | 3/5 |
+| `DateTimePicker` | `DateTimePicker` | partial | 15/16 | 4/5 |
 | `DomainUpDown` | `DomainUpDown` | mapped | 3/3 | 1/1 |
 | `ErrorProvider` | `ErrorProvider` | partial | 4/9 | 0/1 |
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
@@ -91,7 +91,7 @@ only where its behaviour is clear.
 | `MdiClient` | – | unsupported | – | – |
 | `MenuItem` | – | unsupported | 0/12 | 0/5 |
 | `MenuStrip` | `MenuStrip` | partial | 0/1 | 0/2 |
-| `MonthCalendar` | `MonthCalendar` | partial | 6/18 | 2/3 |
+| `MonthCalendar` | `MonthCalendar` | partial | 17/18 | 2/3 |
 | `NotifyIcon` | `NotifyIcon` | partial | 2/8 | 4/10 |
 | `NumericUpDown` | `NumericUpDown` | partial | 6/7 | 1/1 |
 | `OpenFileDialog` | `OpenFileDialog` | partial | 1/5 | – |
@@ -285,12 +285,12 @@ Derives from `Control`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `Checked`, `CustomFormat`, `Format` (enum), `MaxDate`, `MinDate`, `ShowCheckBox`, `Value`
-  - not mapped yet: `CalendarFont`, `CalendarForeColor`, `CalendarMonthBackground`, `CalendarTitleBackColor`, `CalendarTitleForeColor`, `CalendarTrailingForeColor`, `DropDownAlign`, `RightToLeftLayout`, `ShowUpDown`
+  - mapped: `CalendarFont` (font), `CalendarForeColor`, `CalendarMonthBackground`, `CalendarTitleBackColor`, `CalendarTitleForeColor`, `CalendarTrailingForeColor`, `Checked`, `CustomFormat`, `DropDownAlign` (enum), `Format` (enum), `MaxDate`, `MinDate`, `ShowCheckBox`, `ShowUpDown`, `Value`
+  - not mapped yet: `RightToLeftLayout`
 
 - Events:
-  - mapped: `CloseUp`, `DropDown`, `ValueChanged`
-  - not mapped yet: `FormatChanged`, `RightToLeftLayoutChanged`
+  - mapped: `CloseUp`, `DropDown`, `FormatChanged`, `ValueChanged`
+  - not mapped yet: `RightToLeftLayoutChanged`
 
 ### `DomainUpDown` → `DomainUpDown` (mapped)
 
@@ -495,16 +495,15 @@ Derives from `ToolStrip`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `FirstDayOfWeek` (enum), `MaxDate`, `MaxSelectionCount`, `MinDate`, `TodayDate`
-  - translated:
-    - `SelectionRange` (set: `{target}.SetSelectionRange({value.0}, {value.1});`): Code reads the range as SelectionStart and SelectionEnd.
-  - not mapped yet: `AnnuallyBoldedDates`, `BoldedDates`, `CalendarDimensions`, `MonthlyBoldedDates`, `RightToLeftLayout`, `ScrollChange`, `ShowToday`, `ShowTodayCircle`, `ShowWeekNumbers`, `TitleBackColor`, `TitleForeColor`, `TrailingForeColor`
+  - mapped: `AnnuallyBoldedDates`, `BoldedDates`, `CalendarDimensions`, `FirstDayOfWeek` (enum), `MaxDate`, `MaxSelectionCount`, `MinDate`, `MonthlyBoldedDates`, `ScrollChange`, `SelectionRange`, `ShowToday`, `ShowTodayCircle`, `ShowWeekNumbers`, `TitleBackColor`, `TitleForeColor`, `TodayDate`, `TrailingForeColor`
+  - not mapped yet: `RightToLeftLayout`
 
 - Events:
   - mapped: `DateChanged`, `DateSelected`
   - not mapped yet: `RightToLeftLayoutChanged`
 
 - Methods:
+  - mapped: `AddAnnuallyBoldedDate`, `AddBoldedDate`, `AddMonthlyBoldedDate`, `RemoveAllAnnuallyBoldedDates`, `RemoveAllBoldedDates`, `RemoveAllMonthlyBoldedDates`, `RemoveAnnuallyBoldedDate`, `RemoveBoldedDate`, `RemoveMonthlyBoldedDate`, `UpdateBoldedDates`
   - translated:
     - `SetDate` (call: `{target}.SetSelectionRange({0}, {0});`)
 
@@ -1157,6 +1156,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.HelpNavigator` | `Hawkynt.NativeForms.HelpNavigator` | – | – |
 | `System.Windows.Forms.HorizontalAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | `Left` → `MiddleLeft`, `Right` → `MiddleRight`, `Center` → `MiddleCenter` | – |
 | `System.Windows.Forms.Keys` | `Hawkynt.NativeForms.Keys` | `Prior` → `PageUp`, `Next` → `PageDown`, `LShiftKey` → `ShiftKey`, `RShiftKey` → `ShiftKey`, `LControlKey` → `ControlKey`, `RControlKey` → `ControlKey`, `LMenu` → `Menu`, `RMenu` → `Menu` | `LButton`, `RButton`, `Cancel`, `MButton`, `XButton1`, `XButton2`, `LineFeed`, `Clear`, `Pause`, `Capital`, `CapsLock`, `KanaMode`, `HanguelMode`, `HangulMode`, `JunjaMode`, `FinalMode`, `HanjaMode`, `KanjiMode`, `IMEConvert`, `IMENonconvert`, `IMEAccept`, `IMEAceept`, `IMEModeChange`, `Select`, `Print`, `Execute`, `Snapshot`, `PrintScreen`, `Help`, `LWin`, `RWin`, `Sleep`, `Separator`, `F13`, `F14`, `F15`, `F16`, `F17`, `F18`, `F19`, `F20`, `F21`, `F22`, `F23`, `F24`, `NumLock`, `Scroll`, `BrowserBack`, `BrowserForward`, `BrowserRefresh`, `BrowserStop`, `BrowserSearch`, `BrowserFavorites`, `BrowserHome`, `VolumeMute`, `VolumeDown`, `VolumeUp`, `MediaNextTrack`, `MediaPreviousTrack`, `MediaStop`, `MediaPlayPause`, `LaunchMail`, `SelectMedia`, `LaunchApplication1`, `LaunchApplication2`, `ProcessKey`, `Packet`, `Attn`, `Crsel`, `Exsel`, `EraseEof`, `Play`, `Zoom`, `NoName`, `Pa1`, `OemClear` |
+| `System.Windows.Forms.LeftRightAlignment` | `Hawkynt.NativeForms.LeftRightAlignment` | – | – |
 | `System.Windows.Forms.Orientation` | `Hawkynt.NativeForms.Orientation` | – | – |
 | `System.Windows.Forms.PictureBoxSizeMode` | `Hawkynt.NativeForms.PictureBoxSizeMode` | – | `AutoSize` |
 | `System.Windows.Forms.ProgressBarStyle` | `Hawkynt.NativeForms.ProgressBarStyle` | `Continuous` → `Blocks` | – |

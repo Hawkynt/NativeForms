@@ -126,6 +126,16 @@ public static class Strings {
     }
   } = "(none)";
 
+  /// <summary>The caption of a <see cref="MonthCalendar"/>'s today row; <c>{0}</c> is today's date in
+  /// <see cref="DateTimeFormat"/>'s <c>MM/dd/yyyy</c>.</summary>
+  public static string CalendarToday {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Today: {0}";
+
   /// <summary>The header of the implicit <see cref="ListView"/> group holding ungrouped items.</summary>
   public static string DefaultListViewGroupHeader {
     get => field;
@@ -242,6 +252,7 @@ public static class Strings {
     FilterAll = "(All)";
     FilterBlank = "(Blank)";
     NoColor = "(none)";
+    CalendarToday = "Today: {0}";
     DefaultListViewGroupHeader = "Default";
     WebViewUnavailable = "Web content is not available";
     ShortcutControlPrefix = "Ctrl+";

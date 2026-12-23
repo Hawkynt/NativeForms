@@ -2,8 +2,8 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 19
-members mapped: 444
-members not mapped: 912
+members mapped: 464
+members not mapped: 892
 members unsupported: 19
 types mapped: 13
 types partial: 48
@@ -344,17 +344,8 @@ member DataGridViewTextBoxEditingControl.EditingControlDataGridView: not mapped
 member DataGridViewTextBoxEditingControl.EditingControlFormattedValue: not mapped
 member DataGridViewTextBoxEditingControl.EditingControlRowIndex: not mapped
 member DataGridViewTextBoxEditingControl.EditingControlValueChanged: not mapped
-member DateTimePicker.CalendarFont: not mapped
-member DateTimePicker.CalendarForeColor: not mapped
-member DateTimePicker.CalendarMonthBackground: not mapped
-member DateTimePicker.CalendarTitleBackColor: not mapped
-member DateTimePicker.CalendarTitleForeColor: not mapped
-member DateTimePicker.CalendarTrailingForeColor: not mapped
-member DateTimePicker.DropDownAlign: not mapped
-member DateTimePicker.FormatChanged: not mapped
 member DateTimePicker.RightToLeftLayout: not mapped
 member DateTimePicker.RightToLeftLayoutChanged: not mapped
-member DateTimePicker.ShowUpDown: not mapped
 member ErrorProvider.DataMember: unsupported
 member ErrorProvider.DataSource: unsupported
 member ErrorProvider.RightToLeft: not mapped
@@ -546,19 +537,8 @@ member MenuItem.Visible: not mapped
 member MenuStrip.MdiWindowListItem: not mapped
 member MenuStrip.MenuActivate: not mapped
 member MenuStrip.MenuDeactivate: not mapped
-member MonthCalendar.AnnuallyBoldedDates: not mapped
-member MonthCalendar.BoldedDates: not mapped
-member MonthCalendar.CalendarDimensions: not mapped
-member MonthCalendar.MonthlyBoldedDates: not mapped
 member MonthCalendar.RightToLeftLayout: not mapped
 member MonthCalendar.RightToLeftLayoutChanged: not mapped
-member MonthCalendar.ScrollChange: not mapped
-member MonthCalendar.ShowToday: not mapped
-member MonthCalendar.ShowTodayCircle: not mapped
-member MonthCalendar.ShowWeekNumbers: not mapped
-member MonthCalendar.TitleBackColor: not mapped
-member MonthCalendar.TitleForeColor: not mapped
-member MonthCalendar.TrailingForeColor: not mapped
 member NotifyIcon.BalloonTipClicked: not mapped
 member NotifyIcon.BalloonTipClosed: not mapped
 member NotifyIcon.BalloonTipIcon: not mapped
