@@ -1757,6 +1757,9 @@ public partial class ListView : OwnerDrawnControl {
     if (headerHeight > 0)
       this.PaintHeader(g, theme, width, headerHeight);
 
+    if (this.VirtualMode)
+      this.HintVirtualCache();
+
     var rowCount = this.FlatRowCount;
     var cell = this.CellSize;
     var y = headerHeight;

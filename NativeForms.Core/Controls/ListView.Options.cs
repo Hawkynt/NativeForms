@@ -47,6 +47,12 @@ public partial class ListView {
     public EventHandler<ListViewItemMouseHoverEventArgs>? ItemMouseHover;
     public EventHandler<ListViewGroupEventArgs>? GroupCollapsedStateChanged;
     public EventHandler<ListViewGroupEventArgs>? GroupTaskLinkClick;
+    public EventHandler<CacheVirtualItemsEventArgs>? CacheVirtualItems;
+    public EventHandler<SearchForVirtualItemEventArgs>? SearchForVirtualItem;
+
+    /// <summary>The virtual rows the last <see cref="ListView.CacheVirtualItems"/> named.</summary>
+    public int CacheStart = -1;
+    public int CacheEnd = -1;
     public EventHandler<ListViewItemSelectionChangedEventArgs>? ItemSelectionChanged;
     public EventHandler<ListViewVirtualItemsSelectionRangeChangedEventArgs>? VirtualItemsSelectionRangeChanged;
 
