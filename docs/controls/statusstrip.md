@@ -65,6 +65,10 @@ gives it a fixed slot of `HostWidth` pixels (inset 2 px on every side, so it spa
 height minus 4) and lays it out in item order; a `Spring` label before it pushes it to the right
 edge, just before the size grip. Hiding the item hides the control.
 
+The hosts are placed by the strip's layout pass — when it is realized, resized, or an item changes —
+so they are in their slots before `Form.Load`, and painting never moves them. A composite control that
+answers its slot by resizing itself (keeping the height its text box wants) keeps the size it chose.
+
 ```csharp
 var zoom = new TrackBar { Minimum = 10, Maximum = 400, Value = 100 };
 strip.Items.AddRange(new ToolStripStatusLabel("Ready") { Spring = true },
