@@ -1477,9 +1477,11 @@ Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | Enabled | Adjusted | 1
 Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | PaintDataTable | NeedsAttention | 1
 Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 Utilities/DigitalFilter/FFT.cs | Encoding | Adjusted | 1
+Utilities/DigitalFilter/FFT.vb | Encoding | Adjusted | 1
 Utilities/DigitalFilter/FIRFilters.cs | CS0234 | NeedsAttention | 5
 Utilities/DigitalFilter/FIRFilters.cs | Encoding | Adjusted | 1
 Utilities/DigitalFilter/FIRFilters.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
+Utilities/DigitalFilter/FIRFilters.vb | Encoding | Adjusted | 1
 Utilities/HistogramChartHelper/HistogramChartHelper.cs | AxisX | Adjusted | 3
 Utilities/HistogramChartHelper/HistogramChartHelper.cs | AxisY | Adjusted | 2
 Utilities/HistogramChartHelper/HistogramChartHelper.cs | AxisY2 | Adjusted | 10
@@ -1558,6 +1560,7 @@ Utilities/SixSigma/SixSigma.cs | Encoding | Adjusted | 1
 Utilities/SixSigma/SixSigma.cs | Series | Adjusted | 8
 Utilities/SixSigma/SixSigma.cs | SeriesChartType.Line | Adjusted | 8
 Utilities/SixSigma/SixSigma.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
+Utilities/SixSigma/SixSigma.vb | Encoding | Adjusted | 1
 Utilities/SpikeRemoval/SpikeRemoval.cs | CS1061 | NeedsAttention | 4
 Utilities/SpikeRemoval/SpikeRemoval.cs | Encoding | Adjusted | 1
 Utilities/SpikeRemoval/SpikeRemoval.cs | MarkerStyle.Diamond | Adjusted | 1
