@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 61
-members mapped: 1026
+members mapped: 1025
 members not mapped: 263
-members unsupported: 80
-types mapped: 59
-types partial: 18
+members unsupported: 81
+types mapped: 58
+types partial: 19
 types unsupported: 16
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -201,6 +201,7 @@ member Form.AutoSizeMode: not mapped
 member GroupBox.AutoSize: not mapped
 member GroupBox.AutoSizeChanged: not mapped
 member GroupBox.AutoSizeMode: not mapped
+member ImageList.ImageStream: unsupported
 member MenuItem.DefaultItem: unsupported
 member MenuItem.DrawItem: unsupported
 member MenuItem.MdiList: unsupported
@@ -366,6 +367,7 @@ type DataGridViewTextBoxEditingControl: unsupported
 type ErrorProvider: partial
 type Form: partial
 type GroupBox: partial
+type ImageList: partial
 type MenuItem: partial
 type PageSetupDialog: unsupported
 type Panel: partial

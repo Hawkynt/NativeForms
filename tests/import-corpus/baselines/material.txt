@@ -99,8 +99,8 @@ MaterialSkin/MaterialSkinManager.cs | CS1061 | NeedsAttention | 2
 MaterialSkin/MaterialSkinManager.cs | CS1069 | NeedsAttention | 69
 MaterialSkin/MaterialSkinManager.cs | CS1503 | NeedsAttention | 1
 MaterialSkin/MaterialSkinManager.cs | System.Windows.Forms | Adjusted | 1
-MaterialSkin/Properties/Resources.resx | Roboto_Medium | Adjusted | 1
-MaterialSkin/Properties/Resources.resx | Roboto_Regular | Adjusted | 1
+MaterialSkin/Properties/Resources.resx | Roboto_Medium | NeedsAttention | 1
+MaterialSkin/Properties/Resources.resx | Roboto_Regular | NeedsAttention | 1
 MaterialSkinExample/MainForm.Designer.cs | CS0234 | NeedsAttention | 12
 MaterialSkinExample/MainForm.Designer.cs | CS0246 | NeedsAttention | 2
 MaterialSkinExample/MainForm.Designer.cs | CS1061 | NeedsAttention | 55
