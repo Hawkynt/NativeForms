@@ -136,7 +136,6 @@ FastColoredTextBox/FindForm.Designer.cs | Label.TabIndex | Same | 1
 FastColoredTextBox/FindForm.Designer.cs | Label.Text | Same | 1
 FastColoredTextBox/FindForm.Designer.cs | TextBox.KeyPress | Same | 1
 FastColoredTextBox/FindForm.Designer.cs | TextBox.Location | Same | 1
-FastColoredTextBox/FindForm.Designer.cs | TextBox.MaxLength | Same | 1
 FastColoredTextBox/FindForm.Designer.cs | TextBox.Name | Same | 1
 FastColoredTextBox/FindForm.Designer.cs | TextBox.Size | Same | 1
 FastColoredTextBox/FindForm.Designer.cs | TextBox.TabIndex | Same | 1
@@ -220,7 +219,6 @@ FastColoredTextBox/FindForm.Designer.cs | this.label1.Text | Mapped | 1
 FastColoredTextBox/FindForm.Designer.cs | this.tbFind | Mapped | 1
 FastColoredTextBox/FindForm.Designer.cs | this.tbFind.KeyPress | Mapped | 1
 FastColoredTextBox/FindForm.Designer.cs | this.tbFind.Location | Mapped | 1
-FastColoredTextBox/FindForm.Designer.cs | this.tbFind.MaxLength | Mapped | 1
 FastColoredTextBox/FindForm.Designer.cs | this.tbFind.Name | Mapped | 1
 FastColoredTextBox/FindForm.Designer.cs | this.tbFind.Size | Mapped | 1
 FastColoredTextBox/FindForm.Designer.cs | this.tbFind.TabIndex | Mapped | 1
@@ -263,7 +261,6 @@ FastColoredTextBox/GoToForm.Designer.cs | Label.TabIndex | Same | 1
 FastColoredTextBox/GoToForm.Designer.cs | Label.Text | Same | 1
 FastColoredTextBox/GoToForm.Designer.cs | TextBox.Anchor | Convert | 1
 FastColoredTextBox/GoToForm.Designer.cs | TextBox.Location | Same | 1
-FastColoredTextBox/GoToForm.Designer.cs | TextBox.MaxLength | Same | 1
 FastColoredTextBox/GoToForm.Designer.cs | TextBox.Name | Same | 1
 FastColoredTextBox/GoToForm.Designer.cs | TextBox.Size | Same | 1
 FastColoredTextBox/GoToForm.Designer.cs | TextBox.TabIndex | Same | 1
@@ -323,7 +320,6 @@ FastColoredTextBox/GoToForm.Designer.cs | this.label.Text | Mapped | 1
 FastColoredTextBox/GoToForm.Designer.cs | this.tbLineNumber | Mapped | 1
 FastColoredTextBox/GoToForm.Designer.cs | this.tbLineNumber.Anchor | Mapped | 1
 FastColoredTextBox/GoToForm.Designer.cs | this.tbLineNumber.Location | Mapped | 1
-FastColoredTextBox/GoToForm.Designer.cs | this.tbLineNumber.MaxLength | Mapped | 1
 FastColoredTextBox/GoToForm.Designer.cs | this.tbLineNumber.Name | Mapped | 1
 FastColoredTextBox/GoToForm.Designer.cs | this.tbLineNumber.Size | Mapped | 1
 FastColoredTextBox/GoToForm.Designer.cs | this.tbLineNumber.TabIndex | Mapped | 1
@@ -357,7 +353,6 @@ FastColoredTextBox/HotkeysEditorForm.Designer.cs | DataGridView.BackgroundColor 
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | DataGridView.DefaultCellStyle | Same | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | DataGridView.GridColor | Same | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | DataGridView.Location | Same | 1
-FastColoredTextBox/HotkeysEditorForm.Designer.cs | DataGridView.MultiSelect | Same | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | DataGridView.Name | Same | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | DataGridView.Size | Same | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | DataGridView.TabIndex | Same | 1
@@ -494,7 +489,6 @@ FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.dgv.ColumnHeadersHeightS
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.dgv.DefaultCellStyle | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.dgv.GridColor | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.dgv.Location | Mapped | 1
-FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.dgv.MultiSelect | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.dgv.Name | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.dgv.RowHeadersBorderStyle | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.dgv.RowHeadersVisible | Mapped | 1
@@ -557,7 +551,6 @@ FastColoredTextBox/ReplaceForm.Designer.cs | Label.TabIndex | Same | 2
 FastColoredTextBox/ReplaceForm.Designer.cs | Label.Text | Same | 2
 FastColoredTextBox/ReplaceForm.Designer.cs | TextBox.KeyPress | Same | 2
 FastColoredTextBox/ReplaceForm.Designer.cs | TextBox.Location | Same | 2
-FastColoredTextBox/ReplaceForm.Designer.cs | TextBox.MaxLength | Same | 2
 FastColoredTextBox/ReplaceForm.Designer.cs | TextBox.Name | Same | 2
 FastColoredTextBox/ReplaceForm.Designer.cs | TextBox.Size | Same | 2
 FastColoredTextBox/ReplaceForm.Designer.cs | TextBox.TabIndex | Same | 2
@@ -664,7 +657,6 @@ FastColoredTextBox/ReplaceForm.Designer.cs | this.label2.Text | Mapped | 1
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbFind | Mapped | 1
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbFind.KeyPress | Mapped | 1
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbFind.Location | Mapped | 1
-FastColoredTextBox/ReplaceForm.Designer.cs | this.tbFind.MaxLength | Mapped | 1
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbFind.Name | Mapped | 1
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbFind.Size | Mapped | 1
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbFind.TabIndex | Mapped | 1
@@ -672,7 +664,6 @@ FastColoredTextBox/ReplaceForm.Designer.cs | this.tbFind.TextChanged | Mapped | 
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbReplace | Mapped | 1
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbReplace.KeyPress | Mapped | 1
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbReplace.Location | Mapped | 1
-FastColoredTextBox/ReplaceForm.Designer.cs | this.tbReplace.MaxLength | Mapped | 1
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbReplace.Name | Mapped | 1
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbReplace.Size | Mapped | 1
 FastColoredTextBox/ReplaceForm.Designer.cs | this.tbReplace.TabIndex | Mapped | 1
@@ -1274,7 +1265,6 @@ Tester/BookmarksSample.Designer.cs | Label.Location | Same | 1
 Tester/BookmarksSample.Designer.cs | Label.Name | Same | 1
 Tester/BookmarksSample.Designer.cs | Label.Size | Same | 1
 Tester/BookmarksSample.Designer.cs | Label.TabIndex | Same | 1
-Tester/BookmarksSample.Designer.cs | ToolStrip.Dock | Convert | 1
 Tester/BookmarksSample.Designer.cs | ToolStrip.Location | Same | 1
 Tester/BookmarksSample.Designer.cs | ToolStrip.Name | Same | 1
 Tester/BookmarksSample.Designer.cs | ToolStrip.Size | Same | 1
@@ -1371,7 +1361,6 @@ Tester/BookmarksSample.Designer.cs | this.label2.Size | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.label2.TabIndex | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.label2.Text | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1 | Mapped | 1
-Tester/BookmarksSample.Designer.cs | this.toolStrip1.Dock | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.Items.AddRange | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.Location | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.Name | Mapped | 1
@@ -1565,7 +1554,6 @@ Tester/CustomHint.Designer.cs | LinkLabel.TabIndex | Same | 1
 Tester/CustomHint.Designer.cs | LinkLabel.TabStop | Same | 1
 Tester/CustomHint.Designer.cs | LinkLabel.Text | Same | 1
 Tester/CustomHint.Designer.cs | TextBox.Location | Same | 1
-Tester/CustomHint.Designer.cs | TextBox.MaxLength | Same | 1
 Tester/CustomHint.Designer.cs | TextBox.Multiline | Same | 1
 Tester/CustomHint.Designer.cs | TextBox.Name | Same | 1
 Tester/CustomHint.Designer.cs | TextBox.Size | Same | 1
@@ -1607,7 +1595,6 @@ Tester/CustomHint.Designer.cs | this.linkLabel1.TabStop | Mapped | 1
 Tester/CustomHint.Designer.cs | this.linkLabel1.Text | Mapped | 1
 Tester/CustomHint.Designer.cs | this.textBox1 | Mapped | 1
 Tester/CustomHint.Designer.cs | this.textBox1.Location | Mapped | 1
-Tester/CustomHint.Designer.cs | this.textBox1.MaxLength | Mapped | 1
 Tester/CustomHint.Designer.cs | this.textBox1.Multiline | Mapped | 1
 Tester/CustomHint.Designer.cs | this.textBox1.Name | Mapped | 1
 Tester/CustomHint.Designer.cs | this.textBox1.Size | Mapped | 1
@@ -1943,7 +1930,6 @@ Tester/CustomTextSourceSample2.Designer.cs | Label.Size | Same | 2
 Tester/CustomTextSourceSample2.Designer.cs | Label.TabIndex | Same | 2
 Tester/CustomTextSourceSample2.Designer.cs | Label.Text | Same | 2
 Tester/CustomTextSourceSample2.Designer.cs | TextBox.Location | Same | 1
-Tester/CustomTextSourceSample2.Designer.cs | TextBox.MaxLength | Same | 1
 Tester/CustomTextSourceSample2.Designer.cs | TextBox.Name | Same | 1
 Tester/CustomTextSourceSample2.Designer.cs | TextBox.Size | Same | 1
 Tester/CustomTextSourceSample2.Designer.cs | TextBox.TabIndex | Same | 1
@@ -2013,7 +1999,6 @@ Tester/CustomTextSourceSample2.Designer.cs | this.label2.TabIndex | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.label2.Text | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.tbLineFilter | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.tbLineFilter.Location | Mapped | 1
-Tester/CustomTextSourceSample2.Designer.cs | this.tbLineFilter.MaxLength | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.tbLineFilter.Name | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.tbLineFilter.Size | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.tbLineFilter.TabIndex | Mapped | 1
@@ -2137,7 +2122,6 @@ Tester/DiffMergeSample.Designer.cs | SplitContainer.SplitterDistance | Same | 1
 Tester/DiffMergeSample.Designer.cs | SplitContainer.TabIndex | Same | 1
 Tester/DiffMergeSample.Designer.cs | TextBox.Anchor | Convert | 2
 Tester/DiffMergeSample.Designer.cs | TextBox.Location | Same | 2
-Tester/DiffMergeSample.Designer.cs | TextBox.MaxLength | Same | 2
 Tester/DiffMergeSample.Designer.cs | TextBox.Name | Same | 2
 Tester/DiffMergeSample.Designer.cs | TextBox.Size | Same | 2
 Tester/DiffMergeSample.Designer.cs | TextBox.TabIndex | Same | 2
@@ -2307,14 +2291,12 @@ Tester/DiffMergeSample.Designer.cs | this.splitContainer1.TabIndex | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbFirstFile | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbFirstFile.Anchor | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbFirstFile.Location | Mapped | 1
-Tester/DiffMergeSample.Designer.cs | this.tbFirstFile.MaxLength | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbFirstFile.Name | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbFirstFile.Size | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbFirstFile.TabIndex | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbSecondFile | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbSecondFile.Anchor | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbSecondFile.Location | Mapped | 1
-Tester/DiffMergeSample.Designer.cs | this.tbSecondFile.MaxLength | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbSecondFile.Name | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbSecondFile.Size | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.tbSecondFile.TabIndex | Mapped | 1
@@ -2574,7 +2556,6 @@ Tester/HintSample.Designer.cs | Panel.Name | Same | 1
 Tester/HintSample.Designer.cs | Panel.Size | Same | 1
 Tester/HintSample.Designer.cs | Panel.TabIndex | Same | 1
 Tester/HintSample.Designer.cs | TextBox.Location | Same | 1
-Tester/HintSample.Designer.cs | TextBox.MaxLength | Same | 1
 Tester/HintSample.Designer.cs | TextBox.Name | Same | 1
 Tester/HintSample.Designer.cs | TextBox.Size | Same | 1
 Tester/HintSample.Designer.cs | TextBox.TabIndex | Same | 1
@@ -2697,7 +2678,6 @@ Tester/HintSample.Designer.cs | this.panel2.SuspendLayout | Mapped | 1
 Tester/HintSample.Designer.cs | this.panel2.TabIndex | Mapped | 1
 Tester/HintSample.Designer.cs | this.tbFind | Mapped | 1
 Tester/HintSample.Designer.cs | this.tbFind.Location | Mapped | 1
-Tester/HintSample.Designer.cs | this.tbFind.MaxLength | Mapped | 1
 Tester/HintSample.Designer.cs | this.tbFind.Name | Mapped | 1
 Tester/HintSample.Designer.cs | this.tbFind.Size | Mapped | 1
 Tester/HintSample.Designer.cs | this.tbFind.TabIndex | Mapped | 1
@@ -2905,7 +2885,6 @@ Tester/LazyLoadingSample.Designer.cs | Label.Name | Same | 1
 Tester/LazyLoadingSample.Designer.cs | Label.Size | Same | 1
 Tester/LazyLoadingSample.Designer.cs | Label.TabIndex | Same | 1
 Tester/LazyLoadingSample.Designer.cs | Label.Text | Same | 1
-Tester/LazyLoadingSample.Designer.cs | MenuStrip.Dock | Convert | 1
 Tester/LazyLoadingSample.Designer.cs | MenuStrip.Location | Same | 1
 Tester/LazyLoadingSample.Designer.cs | MenuStrip.Name | Same | 1
 Tester/LazyLoadingSample.Designer.cs | MenuStrip.Size | Same | 1
@@ -3023,7 +3002,6 @@ Tester/LazyLoadingSample.Designer.cs | this.miSave.Click | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.miSave.Size | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.miSave.Text | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.ms | Mapped | 1
-Tester/LazyLoadingSample.Designer.cs | this.ms.Dock | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.ms.Items.AddRange | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.ms.Location | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.ms.Name | Mapped | 1
@@ -4215,7 +4193,6 @@ Tester/PowerfulCSharpEditor.Designer.cs | Form.Name | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Form.Text | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Form.WindowState | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ImageList.TransparentColor | Same | 1
-Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip.Dock | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip.Location | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip.Name | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip.Size | Same | 1
@@ -4231,7 +4208,6 @@ Tester/PowerfulCSharpEditor.Designer.cs | Splitter.Name | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Splitter.Size | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Splitter.TabIndex | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Splitter.TabStop | Same | 1
-Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.Dock | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.Location | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.Name | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.Size | Same | 1
@@ -4240,7 +4216,6 @@ Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.Text | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Timer.Enabled | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Timer.Interval | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Timer.Tick | Same | 1
-Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.Dock | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.Location | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.Name | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.Size | Same | 1
@@ -4537,7 +4512,6 @@ Tester/PowerfulCSharpEditor.Designer.cs | this.lbWordUnderMouse.Size | Mapped | 
 Tester/PowerfulCSharpEditor.Designer.cs | this.lbWordUnderMouse.Spring | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.lbWordUnderMouse.TextAlign | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.msMain | Mapped | 1
-Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.Dock | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.Items.AddRange | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.Location | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.Name | Mapped | 1
@@ -4639,7 +4613,6 @@ Tester/PowerfulCSharpEditor.Designer.cs | this.splitter1.Size | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.splitter1.TabIndex | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.splitter1.TabStop | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain | Mapped | 1
-Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.Dock | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.Items.AddRange | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.Location | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.Name | Mapped | 1
@@ -4725,7 +4698,6 @@ Tester/PowerfulCSharpEditor.Designer.cs | this.tsFiles.TabStripItemClosing | Map
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsFiles.TabStripItemSelectionChanged | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsFiles.Text | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain | Mapped | 1
-Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.Dock | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.Items.AddRange | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.Location | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.Name | Mapped | 1
@@ -4825,7 +4797,6 @@ Tester/PowerfulSample.Designer.cs | Form.Font | Convert | 1
 Tester/PowerfulSample.Designer.cs | Form.MainMenuStrip | Same | 1
 Tester/PowerfulSample.Designer.cs | Form.Name | Same | 1
 Tester/PowerfulSample.Designer.cs | Form.Text | Same | 1
-Tester/PowerfulSample.Designer.cs | MenuStrip.Dock | Convert | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.Location | Same | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.Name | Same | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.Size | Same | 1
@@ -5023,7 +4994,6 @@ Tester/PowerfulSample.Designer.cs | this.luaToolStripMenuItem.Click | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.luaToolStripMenuItem.Size | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.luaToolStripMenuItem.Text | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.menuStrip1 | Mapped | 1
-Tester/PowerfulSample.Designer.cs | this.menuStrip1.Dock | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.menuStrip1.ImageScalingSize | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.menuStrip1.Items.AddRange | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.menuStrip1.Location | Mapped | 1

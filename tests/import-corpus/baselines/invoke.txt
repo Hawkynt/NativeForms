@@ -11,7 +11,6 @@ FormBackgroundWorker.Designer.cs | Form.ClientSize | Same | 1
 FormBackgroundWorker.Designer.cs | Form.Name | Same | 1
 FormBackgroundWorker.Designer.cs | Form.Text | Same | 1
 FormBackgroundWorker.Designer.cs | TextBox.Location | Same | 1
-FormBackgroundWorker.Designer.cs | TextBox.MaxLength | Same | 1
 FormBackgroundWorker.Designer.cs | TextBox.Name | Same | 1
 FormBackgroundWorker.Designer.cs | TextBox.Size | Same | 1
 FormBackgroundWorker.Designer.cs | TextBox.TabIndex | Same | 1
@@ -46,7 +45,6 @@ FormBackgroundWorker.Designer.cs | this.button1.TabIndex | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.button1.Text | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.textBox1 | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.textBox1.Location | Mapped | 1
-FormBackgroundWorker.Designer.cs | this.textBox1.MaxLength | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.textBox1.Name | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.textBox1.Size | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.textBox1.TabIndex | Mapped | 1
@@ -75,7 +73,6 @@ FormInvokeSync.Designer.cs | ResumeLayout | Mapped | 1
 FormInvokeSync.Designer.cs | SuspendLayout | Mapped | 1
 FormInvokeSync.Designer.cs | Text | Mapped | 1
 FormInvokeSync.Designer.cs | TextBox.Location | Same | 1
-FormInvokeSync.Designer.cs | TextBox.MaxLength | Same | 1
 FormInvokeSync.Designer.cs | TextBox.Multiline | Same | 1
 FormInvokeSync.Designer.cs | TextBox.Name | Same | 1
 FormInvokeSync.Designer.cs | TextBox.Size | Same | 1
@@ -103,7 +100,6 @@ FormInvokeSync.Designer.cs | source | Form | 1
 FormInvokeSync.Designer.cs | source | TextBox | 1
 FormInvokeSync.Designer.cs | textBox1 | Mapped | 1
 FormInvokeSync.Designer.cs | textBox1.Location | Mapped | 1
-FormInvokeSync.Designer.cs | textBox1.MaxLength | Mapped | 1
 FormInvokeSync.Designer.cs | textBox1.Multiline | Mapped | 1
 FormInvokeSync.Designer.cs | textBox1.Name | Mapped | 1
 FormInvokeSync.Designer.cs | textBox1.Size | Mapped | 1

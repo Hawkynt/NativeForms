@@ -2,7 +2,6 @@ Form1.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.set1)).EndI
 Form1.Designer.cs | BindingSource.BindingComplete | Same | 1
 Form1.Designer.cs | DataGridView.Dock | Convert | 1
 Form1.Designer.cs | DataGridView.Location | Same | 1
-Form1.Designer.cs | DataGridView.MultiSelect | Same | 1
 Form1.Designer.cs | DataGridView.Name | Same | 1
 Form1.Designer.cs | DataGridView.Size | Same | 1
 Form1.Designer.cs | DataGridView.TabIndex | Same | 1
@@ -14,7 +13,6 @@ Form1.Designer.cs | Form.Name | Same | 1
 Form1.Designer.cs | Form.Text | Same | 1
 Form1.Designer.cs | RowHeadersWidth | Adjusted | 1
 Form1.Designer.cs | TextBox.Location | Same | 2
-Form1.Designer.cs | TextBox.MaxLength | Same | 2
 Form1.Designer.cs | TextBox.Name | Same | 2
 Form1.Designer.cs | TextBox.Size | Same | 2
 Form1.Designer.cs | TextBox.TabIndex | Same | 2
@@ -45,7 +43,6 @@ Form1.Designer.cs | this.dataGridView1 | Mapped | 1
 Form1.Designer.cs | this.dataGridView1.DataSource | Mapped | 1
 Form1.Designer.cs | this.dataGridView1.Dock | Mapped | 1
 Form1.Designer.cs | this.dataGridView1.Location | Mapped | 1
-Form1.Designer.cs | this.dataGridView1.MultiSelect | Mapped | 1
 Form1.Designer.cs | this.dataGridView1.Name | Mapped | 1
 Form1.Designer.cs | this.dataGridView1.RowHeadersWidth | Mapped | 1
 Form1.Designer.cs | this.dataGridView1.RowTemplate.Height | Mapped | 1
@@ -55,13 +52,11 @@ Form1.Designer.cs | this.set1 | Mapped | 1
 Form1.Designer.cs | this.set1.DataSetName | Mapped | 1
 Form1.Designer.cs | this.textBox1 | Mapped | 1
 Form1.Designer.cs | this.textBox1.Location | Mapped | 1
-Form1.Designer.cs | this.textBox1.MaxLength | Mapped | 1
 Form1.Designer.cs | this.textBox1.Name | Mapped | 1
 Form1.Designer.cs | this.textBox1.Size | Mapped | 1
 Form1.Designer.cs | this.textBox1.TabIndex | Mapped | 1
 Form1.Designer.cs | this.textBox2 | Mapped | 1
 Form1.Designer.cs | this.textBox2.Location | Mapped | 1
-Form1.Designer.cs | this.textBox2.MaxLength | Mapped | 1
 Form1.Designer.cs | this.textBox2.Name | Mapped | 1
 Form1.Designer.cs | this.textBox2.Size | Mapped | 1
 Form1.Designer.cs | this.textBox2.TabIndex | Mapped | 1
