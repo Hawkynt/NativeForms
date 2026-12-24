@@ -20,6 +20,10 @@ public sealed record ProjectImportOptions {
   /// <summary>One version for every <c>Hawkynt.NativeForms</c> package the converted projects reference, such as
   /// <c>0.0.0-local</c> for packages packed from a NativeForms checkout. Defaults to the latest released set.</summary>
   public string? PackageVersion { get; init; }
+
+  /// <summary>The code page of sources that have no byte-order mark and are not valid UTF-8, unless their
+  /// project sets <c>CodePage</c>. Defaults to Windows-1252, the ANSI code page of Western Windows systems.</summary>
+  public int LegacyCodePage { get; init; } = 1252;
 }
 
 /// <summary>The project or solution to build, its projects and forms, and the changes made.</summary>
@@ -53,13 +57,13 @@ public static class ProjectImporter {
     if (single && options.InPlace)
       throw new ArgumentException("Choose a separate output folder when importing a single view.");
     var entryName = single ? Path.GetFileNameWithoutExtension(entry) + ".csproj" : Path.GetFileName(entry);
-    List<string> projects = single ? [entryName] : await ProjectsAsync(entry, root, report, cancellationToken).ConfigureAwait(false);
+    List<string> projects = single ? [entryName] : await ProjectsAsync(entry, root, report, options.LegacyCodePage, cancellationToken).ConfigureAwait(false);
     var forms = new List<string>();
     ProjectImportResult Result(string directory, string? backup = null, bool alreadyImported = false)
       => new(Path.Combine(directory, entryName), projects.Select(p => Path.Combine(directory, p)).ToArray(),
         forms.Select(p => Path.Combine(directory, p)).ToArray(), report, backup, alreadyImported);
 
-    if (!single && projects.All(p => ProjectConversion.IsImported(Path.Combine(root, p)))) {
+    if (!single && projects.All(p => ProjectConversion.IsImported(Path.Combine(root, p), options.LegacyCodePage))) {
       report.Add(new(Path.GetFileName(entry), 0, "Project", MigrationOutcome.Mapped, "Already imported. No files changed."));
       return Result(root, alreadyImported: true);
     }
@@ -89,9 +93,10 @@ public static class ProjectImporter {
           File.Copy(entry + ".cs", Path.Combine(stage, Path.GetFileName(entry) + ".cs"));
         File.WriteAllText(Path.Combine(stage, entryName), "<Project />");
       } else
-        CopySources(root, original, report, options.Progress, cancellationToken);
+        CopySources(root, original, report, options.InPlace ? null : report, options.LegacyCodePage, options.Progress, cancellationToken);
+      // The backup keeps the original bytes. Only the staged copy is converted to UTF-8.
       if (options.InPlace)
-        CopySources(original, stage, null, null, cancellationToken);
+        CopySources(original, stage, null, report, options.LegacyCodePage, null, cancellationToken);
       foreach (var project in projects) {
         cancellationToken.ThrowIfCancellationRequested();
         options.Progress?.Report(project);
@@ -123,7 +128,7 @@ public static class ProjectImporter {
     }
   }
 
-  private static async Task<List<string>> ProjectsAsync(string entry, string root, MigrationReport report, CancellationToken token) {
+  private static async Task<List<string>> ProjectsAsync(string entry, string root, MigrationReport report, int codePage, CancellationToken token) {
     var projects = new List<string>();
     if (Path.GetExtension(entry).Equals(".csproj", StringComparison.OrdinalIgnoreCase))
       Add(entry);
@@ -139,7 +144,7 @@ public static class ProjectImporter {
     for (var i = 0; i < projects.Count; ++i) {
       token.ThrowIfCancellationRequested();
       var project = Path.Combine(root, projects[i]);
-      var xml = XElement.Load(project);
+      var xml = SourceEncoding.LoadXml(project, codePage);
       foreach (var reference in xml.Descendants().Where(e => e.Name.LocalName == "ProjectReference"))
         if ((string?)reference.Attribute("Include") is { } path && !path.Contains("$(", StringComparison.Ordinal))
           Add(Resolve(Path.GetDirectoryName(project)!, path));
@@ -213,10 +218,15 @@ public static class ProjectImporter {
         throw new IOException($"The path '{folder}' crosses a directory link. Use its real path for conversion.");
   }
 
-  private static void CopySources(string root, string output, MigrationReport? report, IProgress<string>? progress, CancellationToken token) {
-    Visit(root);
+  /// <summary>Copies the sources. With <paramref name="encodings"/>, text files are staged as UTF-8 and each
+  /// re-encoded file is reported there; a project's <c>CodePage</c> applies to its folder and below.</summary>
+  private static void CopySources(string root, string output, MigrationReport? report, MigrationReport? encodings, int codePage,
+      IProgress<string>? progress, CancellationToken token) {
+    Visit(root, codePage);
 
-    void Visit(string directory) {
+    void Visit(string directory, int codePage) {
+      if (encodings is not null && Directory.EnumerateFiles(directory, "*.csproj").Order(StringComparer.Ordinal).FirstOrDefault() is { } project)
+        codePage = SourceEncoding.ProjectCodePage(project, codePage);
       foreach (var file in Directory.EnumerateFileSystemEntries(directory).Order(StringComparer.Ordinal)) {
         token.ThrowIfCancellationRequested();
         var name = Path.GetFileName(file);
@@ -235,10 +245,13 @@ public static class ProjectImporter {
               || name is "node_modules" or "packages")
             continue;
           Directory.CreateDirectory(target);
-          Visit(file);
+          Visit(file, codePage);
         } else {
           progress?.Report(relative);
-          File.Copy(file, target);
+          if (encodings is not null && SourceEncoding.IsText(file))
+            SourceEncoding.Stage(file, target, relative, codePage, encodings);
+          else
+            File.Copy(file, target);
         }
       }
     }
