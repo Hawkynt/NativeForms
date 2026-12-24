@@ -10,15 +10,22 @@ namespace Hawkynt.NativeForms.Design;
 /// to the toolkit. Unresolved project and package references need a real build and must not cost code.
 /// </summary>
 internal static class ImportDiagnostics {
-  private static readonly MetadataReference Toolkit = MetadataReference.CreateFromFile(typeof(Control).Assembly.Location);
-  private static readonly MetadataReference Compat = MetadataReference.CreateFromFile(typeof(WinForms.ControlCompat).Assembly.Location);
+  internal static readonly MetadataReference Toolkit = MetadataReference.CreateFromFile(typeof(Control).Assembly.Location);
+  internal static readonly MetadataReference Compat = MetadataReference.CreateFromFile(typeof(WinForms.ControlCompat).Assembly.Location);
 
   /// <param name="unparsedBefore">The files whose original text already had syntax errors; for any other file, a syntax error is the converter's fault.</param>
+  /// <param name="referenced">The converted sources of the projects this one references.</param>
   internal static void Check(Dictionary<string, string> files, MetadataReference[] platform, MigrationReport report, CancellationToken token,
-      IReadOnlySet<string>? unparsedBefore = null) {
+      IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null) {
+    MetadataReference[] references = [.. platform, Toolkit, Compat];
+    // The converted projects this one references, so their types are not taken for missing ones.
+    if (referenced is { Count: > 0 })
+      references = [.. references, CSharpCompilation.Create(WinFormsConverter.ReferencedProjects,
+        referenced.Select(code => CSharpSyntaxTree.ParseText(code, cancellationToken: token)), references,
+        new(OutputKind.DynamicallyLinkedLibrary)).ToMetadataReference()];
     var compilation = CSharpCompilation.Create("AfterImport",
       files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key, cancellationToken: token)),
-      [.. platform, Toolkit, Compat], new(OutputKind.DynamicallyLinkedLibrary));
+      references, new(OutputKind.DynamicallyLinkedLibrary));
     for (var pass = 0; pass < 4; ++pass) {
       token.ThrowIfCancellationRequested();
       var changed = false;

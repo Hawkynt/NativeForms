@@ -50,16 +50,16 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.NotifyIcon` | `NotifyIcon` | 0 | 0 of 18 |
 | `System.Windows.Forms.NumericUpDown` | `NumericUpDown` | 0 | 0 of 7 |
 | `System.Windows.Forms.OpenFileDialog` | `OpenFileDialog` | 3 | 0 of 5 |
-| `System.Windows.Forms.Panel` | `Panel` | 8 | 1 of 2 |
+| `System.Windows.Forms.Panel` | `Panel` | 8 | 0 of 2 |
 | `System.Windows.Forms.PictureBox` | `PictureBox` | 4 | 1 of 10 |
 | `System.Windows.Forms.ProgressBar` | `ProgressBar` | 1 | 0 of 6 |
-| `System.Windows.Forms.PropertyGrid` | `PropertyGrid` | 1 | 0 of 29 |
+| `System.Windows.Forms.PropertyGrid` | `PropertyGrid` | 1 | 1 of 29 |
 | `System.Windows.Forms.RadioButton` | `RadioButton` | 2 | 2 of 6 |
 | `System.Windows.Forms.RichTextBox` | `RichTextBox` | 1 | 0 of 14 |
 | `System.Windows.Forms.SaveFileDialog` | `SaveFileDialog` | 2 | 0 of 4 |
 | `System.Windows.Forms.ScrollBar` (base) | `ScrollBar` | 0 | 1 of 7 |
 | `System.Windows.Forms.SplitContainer` | `SplitContainer` | 1 | 1 of 13 |
-| `System.Windows.Forms.Splitter` | `Splitter` | 3 | 0 of 5 |
+| `System.Windows.Forms.Splitter` | `Splitter` | 3 | 2 of 5 |
 | `System.Windows.Forms.SplitterPanel` | `Panel` | 0 | – |
 | `System.Windows.Forms.StatusStrip` | `StatusStrip` | 3 | 0 of 1 |
 | `System.Windows.Forms.TabControl` | `TabControl` | 1 | 5 of 16 |
@@ -149,16 +149,16 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `NotifyIcon`: `BalloonTipClicked`, `BalloonTipClosed`, `BalloonTipIcon`, `BalloonTipShown`, `BalloonTipText`, `BalloonTipTitle`, `Click`, `ContextMenuStrip`, `DoubleClick`, `Icon`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseMove`, `MouseUp`, `Tag`, `Text`, `Visible`
 - `NumericUpDown`: `DecimalPlaces`, `Increment`, `Maximum`, `Minimum`, `ThousandsSeparator`, `Value`, `ValueChanged`
 - `OpenFileDialog`: `Multiselect`, `ReadOnlyChecked`, `SelectReadOnly`, `ShowPreview`, `ShowReadOnly`
-- `Panel`: `AutoScroll`
+- `Panel`: `AutoScroll`, `BorderStyle`
 - `PictureBox`: `BorderStyle`, `ErrorImage`, `Image`, `ImageLocation`, `InitialImage`, `LoadCompleted`, `LoadProgressChanged`, `SizeModeChanged`, `WaitOnLoad`
 - `ProgressBar`: `MarqueeAnimationSpeed`, `Maximum`, `Minimum`, `Step`, `Style`, `Value`
-- `PropertyGrid`: `CanShowVisualStyleGlyphs`, `CategoryForeColor`, `CategorySplitterColor`, `CommandsActiveLinkColor`, `CommandsBackColor`, `CommandsBorderColor`, `CommandsDisabledLinkColor`, `CommandsForeColor`, `CommandsLinkColor`, `CommandsVisibleIfAvailable`, `DisabledItemForeColor`, `HelpBackColor`, `HelpBorderColor`, `HelpForeColor`, `HelpVisible`, `LargeButtons`, `LineColor`, `PropertySort`, `PropertySortChanged`, `PropertyValueChanged`, `SelectedGridItemChanged`, `SelectedItemWithFocusBackColor`, `SelectedItemWithFocusForeColor`, `SelectedObject`, `SelectedObjectsChanged`, `ToolbarVisible`, `ViewBackColor`, `ViewBorderColor`, `ViewForeColor`
+- `PropertyGrid`: `CanShowVisualStyleGlyphs`, `CategoryForeColor`, `CategorySplitterColor`, `CommandsActiveLinkColor`, `CommandsBackColor`, `CommandsBorderColor`, `CommandsDisabledLinkColor`, `CommandsForeColor`, `CommandsLinkColor`, `CommandsVisibleIfAvailable`, `DisabledItemForeColor`, `HelpBackColor`, `HelpBorderColor`, `HelpForeColor`, `HelpVisible`, `LargeButtons`, `PropertySort`, `PropertySortChanged`, `PropertyValueChanged`, `SelectedGridItemChanged`, `SelectedItemWithFocusBackColor`, `SelectedItemWithFocusForeColor`, `SelectedObject`, `SelectedObjectsChanged`, `ToolbarVisible`, `ViewBackColor`, `ViewBorderColor`, `ViewForeColor`
 - `RadioButton`: `Appearance`, `AppearanceChanged`, `AutoCheck`, `CheckAlign`
 - `RichTextBox`: `AutoWordSelection`, `BulletIndent`, `ContentsResized`, `DetectUrls`, `EnableAutoDragDrop`, `HScroll`, `LinkClicked`, `Protected`, `RightMargin`, `ScrollBars`, `SelectionChanged`, `ShowSelectionMargin`, `VScroll`, `ZoomFactor`
 - `SaveFileDialog`: `CheckWriteAccess`, `CreatePrompt`, `ExpandedMode`, `OverwritePrompt`
 - `ScrollBar`: `LargeChange`, `Maximum`, `Minimum`, `SmallChange`, `Value`, `ValueChanged`
 - `SplitContainer`: `BorderStyle`, `FixedPanel`, `IsSplitterFixed`, `Orientation`, `Panel1Collapsed`, `Panel1MinSize`, `Panel2Collapsed`, `Panel2MinSize`, `SplitterIncrement`, `SplitterMoved`, `SplitterMoving`, `SplitterWidth`
-- `Splitter`: `BorderStyle`, `MinExtra`, `MinSize`, `SplitterMoved`, `SplitterMoving`
+- `Splitter`: `MinExtra`, `SplitterMoved`, `SplitterMoving`
 - `StatusStrip`: `SizingGrip`
 - `TabControl`: `Appearance`, `Deselected`, `Deselecting`, `DrawItem`, `HotTrack`, `ImageList`, `Padding`, `Selected`, `SelectedIndexChanged`, `Selecting`, `ShowToolTips`
 - `TabPage`: `ImageIndex`, `ImageKey`, `ToolTipText`

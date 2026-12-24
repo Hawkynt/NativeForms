@@ -15,9 +15,11 @@ internal sealed partial class ProjectConversion {
   private readonly XElement _properties = new("PropertyGroup");
   private readonly XElement _items = new("ItemGroup");
   private readonly string? _packageVersion;
+  private readonly ImportSolution? _solution;
   private bool _usesCompat;
 
-  internal ProjectConversion(string root, string project, MigrationReport report, string? packageVersion = null) {
+  internal ProjectConversion(string root, string project, MigrationReport report, string? packageVersion = null, ImportSolution? solution = null) {
+    _solution = solution;
     _packageVersion = packageVersion;
     _root = root;
     _project = project;
@@ -47,7 +49,7 @@ internal sealed partial class ProjectConversion {
     var winForms = _xml.Descendants("UseWindowsForms").Any(IsTrue) || _xml.Descendants("Reference").Any(e => Include(e).Split(',')[0] == "System.Windows.Forms");
     var executable = _xml.Descendants("OutputType").Any(e => e.Value.ToLowerInvariant() is "exe" or "winexe");
     var usesToolkit = winForms || executable || _xml.Descendants("Compile").Any(c => c.Element("SubType")?.Value is "Form" or "UserControl");
-    var files = this.Files(_folder, token).ToArray();
+    var files = Files(_folder, token).ToArray();
     if (!winForms && files.Any(IsView) && this.ConvertViews(files, forms, token))
       return;
     _xml.SetAttributeValue("Sdk", "Microsoft.NET.Sdk");
@@ -149,14 +151,14 @@ internal sealed partial class ProjectConversion {
     return CodeNames.IsValid(safe) ? safe : "_" + safe;
   }
 
-  private IEnumerable<string> Files(string folder, CancellationToken token) {
+  internal static IEnumerable<string> Files(string folder, CancellationToken token) {
     foreach (var path in Directory.EnumerateFiles(folder).Order(StringComparer.Ordinal)) {
       token.ThrowIfCancellationRequested();
       yield return path;
     }
     foreach (var child in Directory.EnumerateDirectories(folder).Order(StringComparer.Ordinal))
       if (!Directory.EnumerateFiles(child, "*.csproj").Any())
-        foreach (var file in this.Files(child, token))
+        foreach (var file in Files(child, token))
           yield return file;
   }
 

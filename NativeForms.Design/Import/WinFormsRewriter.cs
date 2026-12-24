@@ -130,6 +130,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   }
 
   public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node) {
+    if (node.IsVar)
+      return node;
     if (node.Parent is QualifiedNameSyntax or AliasQualifiedNameSyntax or NameEqualsSyntax or NameColonSyntax
         || node.Parent is MemberAccessExpressionSyntax m && m.Name == node)
       return node;
@@ -141,7 +143,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     if (this.CustomColumn(node) is not null)
       return ParseName("global::" + Toolkit + ".DataGridViewColumn").WithTriviaFrom(node);
     if (this.TargetType(type) is not { } target)
-      return node;
+      return this.KeepBinding(node) ?? node;
 
     // Unqualified names which are unchanged stay readable and round-trip in the designer.
     if (target == Toolkit + "." + node.Identifier.ValueText && node.Identifier.ValueText is not "Timer" and not "ApplicationConfiguration") {

@@ -3234,6 +3234,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `ProjectImportOptions.PackageVersion` (default: the released set), and a generated `NuGet.config`
       maps `Hawkynt.NativeForms*` to that feed with a restore cache of its own (`ImportCorpusTests`,
       `WinFormsTierTests`, `MarkupImportTests`).
+- [x] A type the project or the framework declares with a toolkit type's name keeps its binding (#588):
+      DockPanelSuite's `DockContent`, `DockPanel` and `DockState`, `System.ComponentModel.BindableAttribute`.
+      Each project is bound against the original sources of the projects it references (read before any
+      is converted); a simple name that bound outside WinForms and that an imported toolkit namespace would
+      capture is written fully qualified (`global::…`), unless an enclosing namespace declares it. Each clash
+      is reported once per project (`WinFormsCodeTests`, `ProjectImportTests`).
 
 ### 17.14 XAML and WebForms import
 
