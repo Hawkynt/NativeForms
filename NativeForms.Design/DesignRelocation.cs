@@ -28,6 +28,9 @@ public enum DesignRelocationKind {
 /// <param name="What">What it is about: <c>method LoadSettings()</c>, <c>field _count</c>, the statement's code.</param>
 /// <param name="Reason">Why a <see cref="DesignRelocationKind.Kept"/> entry stayed; otherwise <see langword="null"/>.</param>
 public sealed record DesignRelocationEntry(DesignRelocationKind Kind, string What, string? Reason = null) {
+  /// <summary>The 1-based line in the <c>.Designer.cs</c> the moved or kept code starts on; 0 when it is about no single place.</summary>
+  public int Line { get; init; }
+
   /// <inheritdoc/>
   public override string ToString() => this.Reason is null ? $"{this.Kind}: {this.What}" : $"{this.Kind}: {this.What} ({this.Reason})";
 }
@@ -105,6 +108,10 @@ public static class DesignRelocation {
     return new Mover(document, codeBehind, rootType).Run();
   }
 
+  /// <summary>Whether a member is the <c>Dispose(bool)</c> a designer writes, give or take comments, braces and <c>this.</c>.</summary>
+  internal static bool IsStandardDispose(MemberDeclarationSyntax member)
+    => member is MethodDeclarationSyntax m && Mover.IsDispose(m) && Mover.IsStandardDispose(m);
+
   private sealed class Mover(DesignDocument document, string? codeBehind, string rootType) {
     private readonly string _text = document.SourceText;
     private readonly string _nl = document.NewLine;
@@ -134,13 +141,13 @@ public static class DesignRelocation {
 
       if (statements.Count > 0 && !_class.Modifiers.Any(SyntaxKind.PartialKeyword)) {
         foreach (var s in statements)
-          _kept.Add(new(DesignRelocationKind.Kept, Describe(s), "the class is not partial"));
+          _kept.Add(new(DesignRelocationKind.Kept, Describe(s), "the class is not partial") { Line = this.LineOf(s) });
         statements.Clear();
       }
 
       if (statements.Count > 0 && codeBehind is not null && this.HasExpressionBodiedHook(codeBehind)) {
         foreach (var s in statements)
-          _kept.Add(new(DesignRelocationKind.Kept, Describe(s), $"{HookName}() in the code-behind has no block body"));
+          _kept.Add(new(DesignRelocationKind.Kept, Describe(s), $"{HookName}() in the code-behind has no block body") { Line = this.LineOf(s) });
         statements.Clear();
       }
 
@@ -180,12 +187,12 @@ public static class DesignRelocation {
       foreach (var member in _class!.Members) {
         if (this.IsDesignerMember(member, out var mixed)) {
           if (mixed)
-            _kept.Add(new(DesignRelocationKind.Kept, DescribeMember(member), "it declares components and other fields together"));
+            _kept.Add(new(DesignRelocationKind.Kept, DescribeMember(member), "it declares components and other fields together") { Line = this.LineOf(member) });
           continue;
         }
 
         if (CodeBehind.Declares(codeBehind, _header, member)) {
-          _kept.Add(new(DesignRelocationKind.Kept, DescribeMember(member), "the code-behind already declares it"));
+          _kept.Add(new(DesignRelocationKind.Kept, DescribeMember(member), "the code-behind already declares it") { Line = this.LineOf(member) });
           continue;
         }
 
@@ -222,7 +229,7 @@ public static class DesignRelocation {
       var foreign = document.Statements.Where(s => s.Kind == DesignStatementKind.Foreign).Select(s => s.Original!).ToHashSet();
       foreach (var s in foreign.Where(IsJump).ToList()) {
         foreign.Remove(s);
-        _kept.Add(new(DesignRelocationKind.Kept, Describe(s), "it changes the control flow"));
+        _kept.Add(new(DesignRelocationKind.Kept, Describe(s), "it changes the control flow") { Line = this.LineOf(s) });
       }
 
       // A statement that shares a local variable with one that stays has to stay too, until nothing changes.
@@ -237,7 +244,7 @@ public static class DesignRelocation {
         foreach (var s in foreign.ToList())
           if (used[s].Overlaps(stayingDeclares) || declared[s].Overlaps(stayingUses)) {
             foreign.Remove(s);
-            _kept.Add(new(DesignRelocationKind.Kept, Describe(s), "it shares a local variable with a statement that stays"));
+            _kept.Add(new(DesignRelocationKind.Kept, Describe(s), "it shares a local variable with a statement that stays") { Line = this.LineOf(s) });
             changed = true;
           }
       } while (changed);
@@ -275,7 +282,7 @@ public static class DesignRelocation {
       => m.Identifier.ValueText == HookName && m.ParameterList.Parameters.Count == 0 && m.Body is null && m.ExpressionBody is null
         && m.Modifiers.Any(SyntaxKind.PartialKeyword);
 
-    private static bool IsDispose(MethodDeclarationSyntax m)
+    internal static bool IsDispose(MethodDeclarationSyntax m)
       => m.Identifier.ValueText == "Dispose" && m.ParameterList.Parameters is [{ Type: PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.BoolKeyword } }];
 
     private static readonly HashSet<string> _StandardDisposeBodies = BuildStandardBodies();
@@ -290,6 +297,12 @@ public static class DesignRelocation {
 
       result.Add(Normalize("{ if (disposing) { components?.Dispose(); } base.Dispose(disposing); }"));
       result.Add(Normalize("{ if (disposing) components?.Dispose(); base.Dispose(disposing); }"));
+
+      // Visual Studio .NET 2003 and SharpDevelop test the container inside the disposing branch.
+      foreach (var inner in new[] { "components != null", "(components != null)", "components is not null" })
+        foreach (var dispose in new[] { "{ components.Dispose(); }", "components.Dispose();" })
+          foreach (var wrap in new[] { "{{ {0} }}", "{0}" })
+            result.Add(Normalize($"{{ if (disposing) {string.Format(System.Globalization.CultureInfo.InvariantCulture, wrap, $"if ({inner}) {dispose}")} base.Dispose(disposing); }}"));
       return result;
     }
 
@@ -297,7 +310,7 @@ public static class DesignRelocation {
       => SyntaxFactory.ParseStatement(block).NormalizeWhitespace().ToFullString().Replace("this.", "", StringComparison.Ordinal);
 
     /// <summary>The <c>Dispose(bool)</c> the Windows Forms designer writes, give or take comments, braces and <c>this.</c>.</summary>
-    private static bool IsStandardDispose(MethodDeclarationSyntax m) {
+    internal static bool IsStandardDispose(MethodDeclarationSyntax m) {
       if (m.Body is not { } body)
         return false;
 
@@ -463,9 +476,9 @@ public static class DesignRelocation {
       var blocks = this.MemberBlocks(members);
       foreach (var block in blocks)
         foreach (var m in block.Members)
-          _entries.Add(new(m is MethodDeclarationSyntax d && IsDispose(d) ? DesignRelocationKind.Dispose : DesignRelocationKind.Member, DescribeMember(m)));
+          _entries.Add(new(m is MethodDeclarationSyntax d && IsDispose(d) ? DesignRelocationKind.Dispose : DesignRelocationKind.Member, DescribeMember(m)) { Line = this.LineOf(m) });
       foreach (var s in statements)
-        _entries.Add(new(DesignRelocationKind.Statement, Describe(s)));
+        _entries.Add(new(DesignRelocationKind.Statement, Describe(s)) { Line = this.LineOf(s) });
 
       var appendToHook = statements.Count > 0 && code is not null
         ? CodeBehind.AppendToMethod(code, _header, HookName, (indent, nl) => this.RenderStatements(statements, indent, nl))
@@ -601,6 +614,8 @@ public static class DesignRelocation {
       DestructorDeclarationSyntax d => $"finalizer ~{d.Identifier.ValueText}()",
       _ => member.Kind().ToString(),
     };
+
+    private int LineOf(SyntaxNode node) => node.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
 
     private bool IsBlankLine(int position) {
       var start = this.LineStart(position);

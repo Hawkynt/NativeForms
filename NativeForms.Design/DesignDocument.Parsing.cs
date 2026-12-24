@@ -217,6 +217,9 @@ public sealed partial class DesignDocument {
         AssignmentExpressionSyntax assignment => this.ClassifyAssignment(statement, assignment, components),
         InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee } invocation => this.ClassifyCall(statement, invocation, callee, components),
         InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "AddBreakpointOverride" } } invocation => this.ClassifyOverride(statement, invocation, components),
+        // SuspendLayout(); as the .NET 8 designer and hand-written forms write it, without this.
+        InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: var bare } } invocation when _LayoutMethods.Contains(bare)
+          => new(DesignStatementKind.Layout, RootName, bare) { Original = statement, Arguments = [.. invocation.ArgumentList.Arguments.Select(a => a.ToString())] },
         _ => null,
       }
       : null;

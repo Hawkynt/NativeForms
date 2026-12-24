@@ -549,7 +549,7 @@ The designer owns only the component fields, `components`, `InitializeComponent`
 | What | Where it goes |
 |---|---|
 | A foreign member: a method, a non-component field, a property, an event, a constructor, a nested type, ... | `MyForm.cs`, as written, with the comments right above it. A `#region` whose members all move goes whole. |
-| A customized `Dispose(bool)`: anything but the `if (disposing && components != null) components.Dispose(); base.Dispose(disposing);` pattern (in its usual spellings) | `MyForm.cs`, whole. The designer never writes a `Dispose` of its own. |
+| A customized `Dispose(bool)`: anything but the `if (disposing && components != null) components.Dispose(); base.Dispose(disposing);` pattern (in its usual spellings, including the nested `if (disposing) { if (components != null) ... }` of Visual Studio .NET 2003 and SharpDevelop) | `MyForm.cs`, whole. The designer never writes a `Dispose` of its own. |
 | A `Foreign` statement of `InitializeComponent` (`LoadSettings();`, `_cache = new();`) | `partial void OnComponentsInitialized()` in `MyForm.cs`, in order, after what an earlier save put there. |
 
 For moved statements, `.Designer.cs` declares `partial void OnComponentsInitialized();` after
