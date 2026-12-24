@@ -1,41 +1,16 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 60
-members mapped: 963
-members not mapped: 321
-members unsupported: 89
-types mapped: 51
+members dropped: 61
+members mapped: 1002
+members not mapped: 285
+members unsupported: 88
+types mapped: 53
 types partial: 23
-types unsupported: 19
+types unsupported: 17
 
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
-member BindingNavigator.AddNewItem: not mapped
-member BindingNavigator.BindingSource: not mapped
-member BindingNavigator.CountItem: not mapped
-member BindingNavigator.CountItemFormat: not mapped
-member BindingNavigator.DeleteItem: not mapped
-member BindingNavigator.MoveFirstItem: not mapped
-member BindingNavigator.MoveLastItem: not mapped
-member BindingNavigator.MoveNextItem: not mapped
-member BindingNavigator.MovePreviousItem: not mapped
-member BindingNavigator.PositionItem: not mapped
-member BindingNavigator.RefreshItems: not mapped
-member BindingSource.AddingNew: not mapped
-member BindingSource.AllowNew: not mapped
-member BindingSource.BindingComplete: not mapped
-member BindingSource.CurrentChanged: not mapped
-member BindingSource.CurrentItemChanged: not mapped
-member BindingSource.DataError: not mapped
-member BindingSource.DataMember: not mapped
-member BindingSource.DataMemberChanged: not mapped
-member BindingSource.DataSource: not mapped
-member BindingSource.DataSourceChanged: not mapped
-member BindingSource.Filter: not mapped
-member BindingSource.ListChanged: not mapped
-member BindingSource.PositionChanged: not mapped
-member BindingSource.Sort: not mapped
 member Button.AutoSizeMode: not mapped
 member ButtonBase.AutoSize: not mapped
 member ButtonBase.AutoSizeChanged: not mapped
@@ -249,18 +224,6 @@ member LinkLabel.LinkColor: not mapped
 member LinkLabel.TextAlign: unsupported
 member LinkLabel.UseMnemonic: unsupported
 member LinkLabel.VisitedLinkColor: not mapped
-member ListControl.DataSource: unsupported
-member ListControl.DataSourceChanged: not mapped
-member ListControl.DisplayMember: not mapped
-member ListControl.DisplayMemberChanged: not mapped
-member ListControl.Format: not mapped
-member ListControl.FormatString: not mapped
-member ListControl.FormatStringChanged: not mapped
-member ListControl.FormattingEnabled: not mapped
-member ListControl.FormattingEnabledChanged: not mapped
-member ListControl.SelectedValueChanged: not mapped
-member ListControl.ValueMember: not mapped
-member ListControl.ValueMemberChanged: not mapped
 member MenuItem.DefaultItem: unsupported
 member MenuItem.DrawItem: unsupported
 member MenuItem.MdiList: unsupported
@@ -419,8 +382,6 @@ member UserControl.AutoSize: not mapped
 member UserControl.AutoSizeChanged: not mapped
 member UserControl.AutoSizeMode: not mapped
 member UserControl.Load: not mapped
-type BindingNavigator: unsupported
-type BindingSource: unsupported
 type Button: partial
 type Chart: unsupported
 type ContextMenu: partial
