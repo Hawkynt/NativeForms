@@ -45,6 +45,14 @@ internal static partial class WinFormsLegacy {
     ["ToolBarButtonClickEventArgs"] = Kind.ToolBarArgs, ["StatusBarPanelClickEventArgs"] = Kind.PanelArgs,
   };
 
+  /// <summary>
+  /// Whether <paramref name="type"/> (a full name) is a control .NET removed that this conversion rewrites,
+  /// so a mapping row of it may say what the conversion does (<see cref="WinFormsTranslation.Structure"/>).
+  /// </summary>
+  internal static bool Restructures(string type)
+    => type.StartsWith(Forms, StringComparison.Ordinal)
+      && Kinds.TryGetValue(type[Forms.Length..], out var kind) && kind is not (Kind.ToolBarArgs or Kind.PanelArgs);
+
   /// <summary>The modern WinForms type each removed type becomes where it is written as a type.</summary>
   private static readonly Dictionary<string, string> Successors = new(StringComparer.Ordinal) {
     ["MainMenu"] = "MenuStrip", ["ContextMenu"] = "ContextMenuStrip", ["MenuItem"] = "ToolStripMenuItem",

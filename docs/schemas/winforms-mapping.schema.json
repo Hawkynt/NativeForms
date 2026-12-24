@@ -64,7 +64,7 @@
             "source": { "type": "string", "minLength": 1, "description": "The member's name, or a dotted path (Values.Text)." },
             "kind": { "enum": ["same", "rename", "convert", "translate", "compat", "drop", "unsupported"] },
             "target": { "type": "string", "minLength": 1 },
-            "conversion": { "enum": ["enum", "font", "image", "cursor", "uri", "eventArgs"] },
+            "conversion": { "enum": ["enum", "font", "image", "cursor", "uri", "eventArgs", "shortcut"], "description": "A converter built into the import; shortcut turns a .NET Framework Shortcut into its Keys chord." },
             "args": { "type": "string", "description": "The NativeForms event-args type of a renamed or converted event." },
             "type": { "type": "string", "description": "The member's type (a property), or its parameter types, comma-separated (a method), for the checks." },
             "note": { "type": "string" },
@@ -77,7 +77,8 @@
                 "get": { "type": "string", "description": "An expression for a read; {target}." },
                 "event": { "type": "string", "description": "The NativeForms event a handler subscribes to." },
                 "args": { "type": "string", "description": "An expression for the original arguments; {target}, {sender}, {e}." },
-                "call": { "type": "string", "description": "Statements for a call; {target}, {0}, {1}, ..." }
+                "call": { "type": "string", "description": "Statements for a call; {target}, {0}, {1}, ..." },
+                "structure": { "type": "string", "description": "What the built-in conversion of a control .NET removed (MainMenu, ToolBar, StatusBar, DataGrid, ...) does with the member; alone, without a template." }
               }
             }
           }

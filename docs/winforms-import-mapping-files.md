@@ -128,11 +128,15 @@ unsupported member (`StateCommon.Back.Color1`) goes with it.
 | --- | --- | --- |
 | `same` | – | Kept as written. |
 | `rename` | `target` | Written under the toolkit's name; `conversion` converts the value. |
-| `convert` | `conversion` | Same name, converted value: `enum`, `font`, `image`, `cursor`, `uri`, or `eventArgs` with `args` for an event. |
+| `convert` | `conversion` | Same name, converted value: `enum`, `font`, `image`, `cursor`, `uri`, `shortcut`, or `eventArgs` with `args` for an event. |
 | `translate` | `rule` | Rewritten through a template, in `InitializeComponent` and in code-behind. |
 | `compat` | – | Kept and served by the `Hawkynt.NativeForms.WinForms` package. |
 | `drop` | `note` | Left out; the note says why nothing is lost. |
 | `unsupported` | `fallback`, `note` | Kept under `#if WINFORMS_ORIGINAL` (`conditionalCode`). The note tells what to do instead. |
+
+A `conversion` names a converter built into the import; a file cannot define one. `shortcut` turns a .NET
+Framework `Shortcut` (`CtrlShiftF1`) into the `Keys` chord it names (`Control | Shift | F1`), as
+`MenuItem.Shortcut` does.
 
 `type` states the member's type (a property) or its parameter types, comma-separated (a method). The
 vendor's assembly is not referenced, so the checks would not know it otherwise. `note` goes into the
@@ -146,6 +150,13 @@ report.
 | `get` | an expression for a read | `{target}` |
 | `event` + `args` | the toolkit event a handler subscribes to, and an expression for the original arguments | `{target}`, `{sender}`, `{e}` |
 | `call` | statements for a call | `{target}`, `{0}`, `{1}`, ... |
+| `structure` | what the built-in conversion of a control .NET removed does with the member, alone | – |
+
+`structure` is for members no template can express, which the conversion of `MainMenu`, `ContextMenu`,
+`MenuItem`, `ToolBar`, `ToolBarButton`, `StatusBar`, `StatusBarPanel` and the `DataGrid` types rewrites
+from the whole `InitializeComponent` (one `Click` handler per tool bar button, a caption label above a
+grid). The rule only says what that code does, so a file can restate or reword it for those types and no
+other: `{ "source": "DropDownArrows", "kind": "translate", "rule": { "structure": "..." } }`.
 
 A receiver or value that a rule uses more than once is evaluated once, into a local. A call whose argument
 count differs from the rule's is reported and left as written. A method has one rule, so it covers one

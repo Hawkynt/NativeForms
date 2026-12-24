@@ -3299,7 +3299,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       event-args types, packages to drop and add), which the built-in table round-trips through; files from the
       designer, the profile, the project's `.nativeforms/mappings` and `--mapping`/`ProjectImportOptions.Mappings`,
       merged in that order; every problem reported with file, line and column, and the import stops. Translate rules
-      use the compiled rows' template engine. Starter files for ScintillaNET and FastColoredTextBox (CodeTextBox),
+      use the compiled rows' template engine. Rules compiled code does are named, not written: a `conversion` names
+      a built-in converter from a static table (`shortcut` for `MenuItem.Shortcut`), and a `structure` rule restates
+      what the conversion of a control .NET removed (#468) does, allowed only on those types. Starter files for ScintillaNET and FastColoredTextBox (CodeTextBox),
       DockPanel Suite (DockPanel/DockContent), Krypton in both namespaces (standard controls, palettes dropped),
       ObjectListView (ListView, model binding unsupported with reasons) and MetroFramework, each checked against
       the toolkit and converted, compiled, parsed and rendered from a sample form (`WinFormsShippedMappingTests`,

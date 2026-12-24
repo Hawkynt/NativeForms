@@ -217,8 +217,22 @@ public sealed partial class WinFormsMappingFile {
   internal static readonly string[] FileKeys = ["$schema", "format", "name", "description", "version", "namespaces", "packages", "types", "enums"],
     TypeKeys = ["source", "base", "target", "fallback", "note", "isBase", "inheritsMembers", "properties", "events", "methods"],
     MemberKeys = ["source", "kind", "target", "conversion", "args", "type", "note", "fallback", "rule"],
-    RuleKeys = ["set", "get", "event", "args", "call"],
+    RuleKeys = ["set", "get", "event", "args", "call", "structure"],
     PackagesKeys = ["remove", "add"], PackageKeys = ["id", "version"], EnumKeys = ["source", "target", "members"];
+
+  /// <summary>
+  /// The conversions a file names, each a converter built into the import: the name is all a file says,
+  /// the import's code does the converting. The schema lists the same names in the same order.
+  /// </summary>
+  internal static readonly (string Name, WinFormsConversion Conversion)[] Conversions = [
+    ("enum", WinFormsConversion.Enum), ("font", WinFormsConversion.Font), ("image", WinFormsConversion.Image),
+    ("cursor", WinFormsConversion.Cursor), ("uri", WinFormsConversion.Uri), ("eventArgs", WinFormsConversion.EventArgs),
+    ("shortcut", WinFormsConversion.Shortcut),
+  ];
+
+  private static readonly string ConversionList = string.Join(", ", Conversions[..^1].Select(c => c.Name)) + " or " + Conversions[^1].Name;
+
+  private static string Name(WinFormsConversion conversion) => Array.Find(Conversions, c => c.Conversion == conversion).Name;
 
   /// <summary>Turns the JSON tree into the mapping's records, collecting every problem.</summary>
   private sealed class Reader(string path) {
@@ -348,7 +362,7 @@ public sealed partial class WinFormsMappingFile {
 
       var seen = new Dictionary<string, int>(StringComparer.Ordinal);
       foreach (var item in list.Items!) {
-        if (this.Member(item, sort) is not { } member)
+        if (this.Member(item, sort, owner) is not { } member)
           continue;
         if (seen.TryGetValue(member.Source, out var first))
           this.Error(item, $"{owner}.{member.Source} is listed twice under {key} (first on line {first.ToString(CultureInfo.InvariantCulture)}).");
@@ -361,7 +375,7 @@ public sealed partial class WinFormsMappingFile {
       return result;
     }
 
-    private WinFormsMemberMap? Member(JsonTree node, MemberSort sort) {
+    private WinFormsMemberMap? Member(JsonTree node, MemberSort sort, string? owner) {
       if (node.Kind == JsonTokenType.String) {
         var name = node.Text!;
         if (!IsMemberPath(name)) {
@@ -404,17 +418,11 @@ public sealed partial class WinFormsMappingFile {
       var args = this.OptionalString(node, "args");
       var conversion = WinFormsConversion.None;
       if (node.Member("conversion") is { } c && this.String(c, "conversion") is { } cv)
-        conversion = cv switch {
-          "enum" => WinFormsConversion.Enum,
-          "font" => WinFormsConversion.Font,
-          "image" => WinFormsConversion.Image,
-          "cursor" => WinFormsConversion.Cursor,
-          "uri" => WinFormsConversion.Uri,
-          "eventArgs" => WinFormsConversion.EventArgs,
-          _ => this.Error<WinFormsConversion>(c, $"'{cv}' is no conversion; use enum, font, image, cursor, uri or eventArgs."),
-        };
+        conversion = System.Array.FindIndex(Conversions, x => x.Name == cv) is var index and >= 0
+          ? Conversions[index].Conversion
+          : this.Error<WinFormsConversion>(c, $"'{cv}' is no conversion; use {ConversionList}.");
       var fallback = node.Member("fallback") is { } fb ? this.Fallback(fb) : WinFormsFallback.None;
-      var rule = node.Member("rule") is { } r ? this.Rule(r, sort) : null;
+      var rule = node.Member("rule") is { } r ? this.Rule(r, sort, owner, source) : null;
       var type = this.OptionalString(node, "type");
       if (type is not null && SyntaxFactory.ParseTypeName(sort == MemberSort.Method ? "System.Action<" + type + ">" : type) is var parsedType
           && (parsedType.ContainsDiagnostics || parsedType.FullSpan.Length != (sort == MemberSort.Method ? type.Length + 15 : type.Length)) && type.Length > 0)
@@ -437,7 +445,7 @@ public sealed partial class WinFormsMappingFile {
           break;
         case WinFormsMemberKind.Convert:
           if (conversion == WinFormsConversion.None)
-            this.Error(where, $"{source}: a convert mapping needs its conversion (enum, font, image, cursor, uri or eventArgs).");
+            this.Error(where, $"{source}: a convert mapping needs its conversion ({ConversionList}).");
           target ??= source;
           break;
         case WinFormsMemberKind.Translate:
@@ -476,9 +484,21 @@ public sealed partial class WinFormsMappingFile {
       return new(source, kind.Value, target, conversion, note, fallback, args, rule) { SourceType = type };
     }
 
-    private WinFormsTranslation? Rule(JsonTree node, MemberSort sort) {
+    private WinFormsTranslation? Rule(JsonTree node, MemberSort sort, string? owner, string? member) {
       if (!this.Object(node, "A rule", _ruleKeys))
         return null;
+
+      // A member the conversion of the controls .NET removed rewrites from the whole form (WinFormsLegacy, #468):
+      // the rule says what it does, the import's code does it. A file can restate or reword it, not invent one.
+      if (node.Member("structure") is { } structureNode) {
+        var structure = this.String(structureNode, "structure");
+        if (owner is not null && !WinFormsLegacy.Restructures(owner))
+          this.Error(structureNode, $"{owner}.{member}: structure refers to the built-in conversion of the controls .NET removed; {owner} is none of them.");
+        foreach (var key in new[] { "set", "get", "event", "args", "call" })
+          if (node.Member(key) is { } wrong)
+            this.Error(wrong, $"A structure rule has no template; the built-in conversion writes the code, not {key}.");
+        return structure is null ? null : new() { Structure = structure };
+      }
 
       var set = this.Template(node, "set", ["target", "value", "value.N"], statements: true);
       var get = this.Template(node, "get", ["target"], statements: false);
@@ -761,7 +781,7 @@ public sealed partial class WinFormsMappingFile {
       if (m.Target is { } target && (target != m.Source || m.Kind is WinFormsMemberKind.Rename))
         json.WriteString("target", target);
       if (m.Conversion != WinFormsConversion.None)
-        json.WriteString("conversion", m.Conversion == WinFormsConversion.EventArgs ? "eventArgs" : m.Conversion.ToString().ToLowerInvariant());
+        json.WriteString("conversion", Name(m.Conversion));
       if (m.Args is { } args)
         json.WriteString("args", args);
       if (m.SourceType is { } sourceType)
@@ -780,6 +800,8 @@ public sealed partial class WinFormsMappingFile {
           json.WriteString("args", a);
         if (rule.Call is { } call)
           json.WriteString("call", call);
+        if (rule.Structure is { } structure)
+          json.WriteString("structure", structure);
         json.WriteEndObject();
       }
       if (m.Note is { } note)

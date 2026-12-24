@@ -72,6 +72,8 @@ internal sealed class WinFormsShippedMappingTests {
       Assert.That(Keys(defs.GetProperty("type")), Is.EquivalentTo(WinFormsMappingFile.TypeKeys));
       Assert.That(Keys(member), Is.EquivalentTo(WinFormsMappingFile.MemberKeys));
       Assert.That(Keys(member.GetProperty("properties").GetProperty("rule")), Is.EquivalentTo(WinFormsMappingFile.RuleKeys));
+      Assert.That(member.GetProperty("properties").GetProperty("conversion").GetProperty("enum").EnumerateArray().Select(e => e.GetString()),
+        Is.EqualTo(WinFormsMappingFile.Conversions.Select(c => c.Name)));
       Assert.That(Keys(defs.GetProperty("enum")), Is.EquivalentTo(WinFormsMappingFile.EnumKeys));
       Assert.That(root.GetProperty("properties").GetProperty("format").GetProperty("const").GetInt32(), Is.EqualTo(WinFormsMappingFile.FormatVersion));
     });

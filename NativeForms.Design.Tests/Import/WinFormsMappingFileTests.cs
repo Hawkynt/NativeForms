@@ -132,6 +132,11 @@ internal sealed class WinFormsMappingFileTests {
   [TestCase("""{ "source": "Vendor.Ribbon" }""", "Vendor.Ribbon has no target, so it needs a fallback")]
   [TestCase("""{ "source": "Vendor.Grid", "target": "DataGridView" },""" + "\n" + """    { "source": "Vendor.Grid", "target": "ListView" }""", "bad.json(7,", "Vendor.Grid is listed twice in this file (first on line 6)")]
   [TestCase("""{ "source": "Vendor.Grid", "target": "DataGridView", "isBase": "yes" }""", "isBase must be true or false")]
+  [TestCase("""{ "source": "Vendor.Grid", "target": "DataGridView", "properties": [{ "source": "Hotkey", "kind": "convert", "conversion": "chord" }] }""", "'chord' is no conversion; use enum, font, image, cursor, uri, eventArgs or shortcut.")]
+  [TestCase("""{ "source": "Vendor.Grid", "target": "DataGridView", "properties": [{ "source": "Edit", "kind": "translate", "rule": { "structure": "Rewrites the form." } }] }""",
+    "Vendor.Grid.Edit: structure refers to the built-in conversion of the controls .NET removed; Vendor.Grid is none of them")]
+  [TestCase("""{ "source": "System.Windows.Forms.ToolBar", "properties": [{ "source": "Wrappable", "kind": "translate", "rule": { "structure": "Mine.", "set": "{target}.Text = null;" } }] }""",
+    "A structure rule has no template; the built-in conversion writes the code, not set.")]
   public void Given_AMalformedFile_Then_TheErrorNamesFileLineAndProblem(string items, params string[] expected) {
     var json = Head + "    " + items + "\n  ],\n}\n";
 
@@ -140,6 +145,25 @@ internal sealed class WinFormsMappingFileTests {
     Assert.That(error.Errors.Select(e => e.ToString()), Has.Some.Matches<string>(s => expected.All(x => s.Contains(x, StringComparison.Ordinal))),
       string.Join(Environment.NewLine, error.Errors));
     Assert.That(error.Message, Does.Contain("bad.json("));
+  }
+
+  [Test]
+  public void Given_AShortcutConversionAndAStructureRule_Then_TheyReadAsTheBuiltInConversionsTheyName() {
+    var file = WinFormsMappingFile.Parse(Head + """
+          { "source": "Vendor.MenuItem", "base": "System.Windows.Forms.MenuItem", "target": "ToolStripMenuItem", "properties": [
+            { "source": "Hotkey", "kind": "convert", "target": "ShortcutKeys", "conversion": "shortcut" } ] },
+          { "source": "System.Windows.Forms.ToolBar", "properties": [
+            { "source": "Wrappable", "kind": "translate", "rule": { "structure": "Our own words." } } ] }
+        ],
+      }
+      """, "builtins.json");
+
+    var mapping = WinFormsMappingFile.Merge(WinFormsMapping.Default, [file]);
+
+    Assert.Multiple(() => {
+      Assert.That(mapping.FindProperty("Vendor.MenuItem", "Hotkey"), Is.EqualTo(new WinFormsMemberMap("Hotkey", WinFormsMemberKind.Convert, "ShortcutKeys", WinFormsConversion.Shortcut)));
+      Assert.That(mapping.FindProperty("System.Windows.Forms.ToolBar", "Wrappable")!.Translation, Is.EqualTo(new WinFormsTranslation { Structure = "Our own words." }));
+    });
   }
 
   [Test]
