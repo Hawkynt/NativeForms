@@ -272,10 +272,14 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return ParseExpression($"global::System.Linq.Enumerable.FirstOrDefault({next.Expression}.Controls, __child => {next.Expression}.GetCellPosition(__child) == new global::{Toolkit}.TableLayoutPanelCellPosition({x}, {y}))").WithTriviaFrom(node);
     }
     if (call.Expression is MemberAccessExpressionSyntax collection && this.Owner(collection.Expression) is { } owner
-        && Mapping.FindMethod(owner, collection.Name.Identifier.ValueText + "." + method) is { Kind: WinFormsMemberKind.Rename, Target: { } target }
-        && target == "TabPages.Add") {
-      this.Record(node, node.ToString(), "Register the page with TabPages.");
-      return visited.WithExpression(ParseExpression($"{collection.Expression}.{target}").WithTriviaFrom(node.Expression));
+        && Mapping.FindMethod(owner, collection.Name.Identifier.ValueText + "." + method) is { Kind: WinFormsMemberKind.Rename, Target: { } target }) {
+      if (target == "TabPages.Add") {
+        this.Record(node, node.ToString(), "Register the page with TabPages.");
+        return visited.WithExpression(ParseExpression($"{collection.Expression}.{target}").WithTriviaFrom(node.Expression));
+      }
+      // A collection method the toolkit has on the owner itself (Images.SetKeyName as ImageList.SetKeyName).
+      if (!target.Contains('.', StringComparison.Ordinal) && next.Expression is MemberAccessExpressionSyntax nextCollection)
+        return visited.WithExpression(nextCollection.WithName(IdentifierName(target)).WithTriviaFrom(next));
     }
     return visited;
   }

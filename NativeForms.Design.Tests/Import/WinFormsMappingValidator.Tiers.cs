@@ -154,6 +154,8 @@ internal static partial class WinFormsMappingValidator {
     return name switch {
       "System.Drawing.Font" => $"global::{Toolkit}.Drawing.Font",
       "System.Drawing.Image" or "System.Drawing.Bitmap" or "System.Drawing.Icon" => $"global::{Toolkit}.Drawing.IImage",
+      // ImageList.ImageStream reads as the list itself (its translate rule), so a stream is an ImageList.
+      "System.Windows.Forms.ImageListStreamer" => $"global::{Toolkit}.ImageList",
       _ when plain.ContainingNamespace?.ToDisplayString() == "System.Windows.Forms" => reference.Target(mapping.FindType(name)?.Target ?? plain.Name) is { } t ? "global::" + t.ToDisplayString() : null,
       _ => plain.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
     };

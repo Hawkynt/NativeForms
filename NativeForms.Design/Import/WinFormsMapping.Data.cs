@@ -917,10 +917,11 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("ImageSize", "Tag", "TransparentColor"),
         Enum("ColorDepth"),
-        Unsupported("ImageStream", WinFormsFallback.ConditionalCode, "The images are a binary-serialized stream in the .resx; add them to Images instead."),
+        Translate("ImageStream", new() { Set = "{target}.Clear(); {target}.AddRange({value});", Get = "{target}" },
+          "A stream from the .resx becomes one AddPng per image, keyed by Images.SetKeyName; in code the stream is the list itself, and assigning one copies its images."),
       ],
       Methods = [
-        Unsupported("Images.SetKeyName", WinFormsFallback.ConditionalCode, "Names belong to the images added in place of ImageStream."),
+        Rename("Images.SetKeyName", "SetKeyName"),
       ],
     },
     Map("OpenFileDialog", "FileDialog", "OpenFileDialog") with {
