@@ -3,7 +3,6 @@ CustomControl1.Designer.cs | Dispose | Adjusted | 1
 CustomControl1.Designer.cs | components | Mapped | 1
 CustomControl1.Designer.cs | source | Form | 1
 CustomControl1.cs | CS0246 | NeedsAttention | 1
-CustomControl1.cs | CS1061 | NeedsAttention | 1
 CustomControl2.Designer.cs | CS0534 | NeedsAttention | 1
 CustomControl2.Designer.cs | CS1061 | NeedsAttention | 1
 CustomControl2.Designer.cs | Dispose | Adjusted | 1
@@ -23,6 +22,7 @@ CustomControlProject.csproj | Hawkynt.NativeForms | Adjusted | 1
 CustomControlProject.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 CustomControlProject.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
 CustomControlProject.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+CustomControlProject.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 CustomControlProject.csproj | Project | Adjusted | 1
 CustomControlProject.csproj | TargetFramework | Adjusted | 1
 CustomControlProject.csproj | UseWindowsForms | Adjusted | 1

@@ -4,7 +4,6 @@ ClearableTextBox.Designer.cs | Button.Name | Same | 1
 ClearableTextBox.Designer.cs | Button.Size | Same | 1
 ClearableTextBox.Designer.cs | Button.TabIndex | Same | 1
 ClearableTextBox.Designer.cs | Button.Text | Same | 1
-ClearableTextBox.Designer.cs | CS0103 | NeedsAttention | 2
 ClearableTextBox.Designer.cs | Controls.Add | Mapped | 3
 ClearableTextBox.Designer.cs | Dispose | Adjusted | 1
 ClearableTextBox.Designer.cs | Label.AutoSize | Same | 1
@@ -24,6 +23,7 @@ ClearableTextBox.Designer.cs | TextBox.Location | Same | 1
 ClearableTextBox.Designer.cs | TextBox.Name | Same | 1
 ClearableTextBox.Designer.cs | TextBox.Size | Same | 1
 ClearableTextBox.Designer.cs | TextBox.TabIndex | Same | 1
+ClearableTextBox.Designer.cs | UserControl.MinimumSize | Same | 1
 ClearableTextBox.Designer.cs | UserControl.Name | Same | 1
 ClearableTextBox.Designer.cs | UserControl.Size | Same | 1
 ClearableTextBox.Designer.cs | btnClear | Mapped | 1
@@ -57,11 +57,8 @@ ClearableTextBox.Designer.cs | txtValue.Location | Mapped | 1
 ClearableTextBox.Designer.cs | txtValue.Name | Mapped | 1
 ClearableTextBox.Designer.cs | txtValue.Size | Mapped | 1
 ClearableTextBox.Designer.cs | txtValue.TabIndex | Mapped | 1
-ClearableTextBox.cs | CS0066 | NeedsAttention | 1
-ClearableTextBox.cs | CS0246 | NeedsAttention | 2
 Form1.Designer.cs | AutoScaleDimensions | Mapped | 1
 Form1.Designer.cs | AutoScaleMode | Mapped | 1
-Form1.Designer.cs | CS1061 | NeedsAttention | 2
 Form1.Designer.cs | ClientSize | Mapped | 1
 Form1.Designer.cs | Controls.Add | Mapped | 3
 Form1.Designer.cs | Dispose | Adjusted | 1
@@ -110,9 +107,7 @@ Form1.Designer.cs | placeholder | ClearableTextBox | 2
 Form1.Designer.cs | source | ClearableTextBox | 2
 Form1.Designer.cs | source | Form | 1
 Form1.Designer.cs | source | Label | 1
-Form1.cs | CS0246 | NeedsAttention | 3
 Program.cs | Application.Run | Adjusted | 1
-Program.cs | CS0246 | NeedsAttention | 2
 Program.cs | Initialize | Adjusted | 1
 UserControlProject.csproj | ClearableTextBox.Designer.cs | Adjusted | 1
 UserControlProject.csproj | ClearableTextBox.resx | Adjusted | 1
@@ -126,5 +121,5 @@ UserControlProject.csproj | Project | Adjusted | 1
 UserControlProject.csproj | TargetFramework | Adjusted | 1
 UserControlProject.csproj | UseWindowsForms | Adjusted | 1
 UserControlProject.csproj | app.manifest | Adjusted | 1
-UserControlProject.csproj | build | Failed | 1
+UserControlProject.csproj | build | Succeeded | 1
 UserControlProject.csproj | forms | 2 | 1

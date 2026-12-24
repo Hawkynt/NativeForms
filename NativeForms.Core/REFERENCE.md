@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms`
 
-[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Appearance`](#appearance) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoCompleteSource`](#autocompletesource) · [`AutoCompleteStringCollection`](#autocompletestringcollection) · [`AutoScaleMode`](#autoscalemode) · [`AutoValidate`](#autovalidate) · [`AutomationLiveSetting`](#automationlivesetting) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BindingManagerDataErrorEventArgs`](#bindingmanagerdataerroreventargs) · [`BindingNavigator`](#bindingnavigator) · [`BindingSource`](#bindingsource) · [`Border3DStyle`](#border3dstyle) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`ButtonBase`](#buttonbase) · [`CacheVirtualItemsEventArgs`](#cachevirtualitemseventargs) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDepth`](#colordepth) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnHeaderStyle`](#columnheaderstyle) · [`ColumnReorderedEventArgs`](#columnreorderedeventargs) · [`ColumnStyle`](#columnstyle) · [`ColumnWidthChangedEventArgs`](#columnwidthchangedeventargs) · [`ColumnWidthChangingEventArgs`](#columnwidthchangingeventargs) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContentsResizedEventArgs`](#contentsresizedeventargs) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlCollection`](#controlcollection) · [`ControlEventArgs`](#controleventargs) · [`ConvertEventArgs`](#converteventargs) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewCellBorderStyle`](#datagridviewcellborderstyle) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnHeadersHeightSizeMode`](#datagridviewcolumnheadersheightsizemode) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewHeaderBorderStyle`](#datagridviewheaderborderstyle) · [`DataGridViewRowHeadersWidthSizeMode`](#datagridviewrowheaderswidthsizemode) · [`DataGridViewRowTemplate`](#datagridviewrowtemplate) · [`DataGridViewTriState`](#datagridviewtristate) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPaddingEdges`](#dockpaddingedges) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DpiChangedEventArgs`](#dpichangedeventargs) · [`DragAction`](#dragaction) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawItemEventArgs`](#drawitemeventargs) · [`DrawItemState`](#drawitemstate) · [`DrawListViewColumnHeaderEventArgs`](#drawlistviewcolumnheadereventargs) · [`DrawListViewItemEventArgs`](#drawlistviewitemeventargs) · [`DrawListViewSubItemEventArgs`](#drawlistviewsubitemeventargs) · [`DrawMode`](#drawmode) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosedEventArgs`](#formclosedeventargs) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormCornerPreference`](#formcornerpreference) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GiveFeedbackEventArgs`](#givefeedbackeventargs) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`HScrollProperties`](#hscrollproperties) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableItem`](#ibindableitem) · [`IBindableMembers`](#ibindablemembers) · [`IGraphLayout`](#igraphlayout) · [`IGridEditable`](#igrideditable) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageLayout`](#imagelayout) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`InputLanguage`](#inputlanguage) · [`InputLanguageChangedEventArgs`](#inputlanguagechangedeventargs) · [`InputLanguageChangingEventArgs`](#inputlanguagechangingeventargs) · [`InsertKeyMode`](#insertkeymode) · [`ItemActivation`](#itemactivation) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LayoutEventArgs`](#layouteventargs) · [`LeftRightAlignment`](#leftrightalignment) · [`LinkArea`](#linkarea) · [`LinkBehavior`](#linkbehavior) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkLabel.Link`](#linklabellink) · [`LinkLabel.LinkCollection`](#linklabellinkcollection) · [`LinkLabelLinkClickedEventArgs`](#linklabellinkclickedeventargs) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListControl`](#listcontrol) · [`ListControlConvertEventArgs`](#listcontrolconverteventargs) · [`ListView`](#listview) · [`ListViewAlignment`](#listviewalignment) · [`ListViewGroup`](#listviewgroup) · [`ListViewGroupCollapsedState`](#listviewgroupcollapsedstate) · [`ListViewGroupEventArgs`](#listviewgroupeventargs) · [`ListViewItem`](#listviewitem) · [`ListViewItemMouseHoverEventArgs`](#listviewitemmousehovereventargs) · [`ListViewItemSelectionChangedEventArgs`](#listviewitemselectionchangedeventargs) · [`ListViewItemStates`](#listviewitemstates) · [`ListViewView`](#listviewview) · [`ListViewVirtualItemsSelectionRangeChangedEventArgs`](#listviewvirtualitemsselectionrangechangedeventargs) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskFormat`](#maskformat) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MdiClient`](#mdiclient) · [`MdiLayout`](#mdilayout) · [`MeasureItemEventArgs`](#measureitemeventargs) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxIcon`](#messageboxicon) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`NumericUpDownAcceleration`](#numericupdownacceleration) · [`NumericUpDownAccelerationCollection`](#numericupdownaccelerationcollection) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridCommand`](#propertygridcommand) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertySort`](#propertysort) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QueryAccessibilityHelpEventArgs`](#queryaccessibilityhelpeventargs) · [`QueryContinueDragEventArgs`](#querycontinuedrageventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RichTextBoxScrollBars`](#richtextboxscrollbars) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`ScreenCaptureMode`](#screencapturemode) · [`ScrollBar`](#scrollbar) · [`ScrollBars`](#scrollbars) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`ScrollOrientation`](#scrollorientation) · [`ScrollProperties`](#scrollproperties) · [`SearchBox`](#searchbox) · [`SearchDirectionHint`](#searchdirectionhint) · [`SearchForVirtualItemEventArgs`](#searchforvirtualitemeventargs) · [`SegmentedControl`](#segmentedcontrol) · [`SelectedRowChangedEventArgs`](#selectedrowchangedeventargs) · [`SelectionMode`](#selectionmode) · [`SelectionRange`](#selectionrange) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeGripStyle`](#sizegripstyle) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`Splitter`](#splitter) · [`SplitterCancelEventArgs`](#splittercanceleventargs) · [`SplitterEventArgs`](#splittereventargs) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`TabAlignment`](#tabalignment) · [`TabAppearance`](#tabappearance) · [`TabControl`](#tabcontrol) · [`TabControlAction`](#tabcontrolaction) · [`TabControlCancelEventArgs`](#tabcontrolcanceleventargs) · [`TabControlEventArgs`](#tabcontroleventargs) · [`TabDrawMode`](#tabdrawmode) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TabSizeMode`](#tabsizemode) · [`TableLayoutCellPaintEventArgs`](#tablelayoutcellpainteventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutPanelGrowStyle`](#tablelayoutpanelgrowstyle) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDown`](#toolstripdropdown) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownCloseReason`](#toolstripdropdownclosereason) · [`ToolStripDropDownClosedEventArgs`](#toolstripdropdownclosedeventargs) · [`ToolStripDropDownClosingEventArgs`](#toolstripdropdownclosingeventargs) · [`ToolStripDropDownDirection`](#toolstripdropdowndirection) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripDropDownMenu`](#toolstripdropdownmenu) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemClickedEventArgs`](#toolstripitemclickedeventargs) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripLabel`](#toolstriplabel) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripStatusLabelBorderSides`](#toolstripstatuslabelbordersides) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolTip`](#tooltip) · [`ToolTipIcon`](#tooltipicon) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`TypeValidationEventArgs`](#typevalidationeventargs) · [`UICues`](#uicues) · [`UICuesEventArgs`](#uicueseventargs) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VScrollProperties`](#vscrollproperties) · [`ValidationConstraints`](#validationconstraints) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewDownloadStartingEventArgs`](#webviewdownloadstartingeventargs) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewNewWindowEventArgs`](#webviewnewwindoweventargs) · [`WebViewProgressChangedEventArgs`](#webviewprogresschangedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
+[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Appearance`](#appearance) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoCompleteSource`](#autocompletesource) · [`AutoCompleteStringCollection`](#autocompletestringcollection) · [`AutoScaleMode`](#autoscalemode) · [`AutoSizeMode`](#autosizemode) · [`AutoValidate`](#autovalidate) · [`AutomationLiveSetting`](#automationlivesetting) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BindingManagerDataErrorEventArgs`](#bindingmanagerdataerroreventargs) · [`BindingNavigator`](#bindingnavigator) · [`BindingSource`](#bindingsource) · [`Border3DStyle`](#border3dstyle) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`ButtonBase`](#buttonbase) · [`CacheVirtualItemsEventArgs`](#cachevirtualitemseventargs) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDepth`](#colordepth) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnHeaderStyle`](#columnheaderstyle) · [`ColumnReorderedEventArgs`](#columnreorderedeventargs) · [`ColumnStyle`](#columnstyle) · [`ColumnWidthChangedEventArgs`](#columnwidthchangedeventargs) · [`ColumnWidthChangingEventArgs`](#columnwidthchangingeventargs) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContentsResizedEventArgs`](#contentsresizedeventargs) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlCollection`](#controlcollection) · [`ControlEventArgs`](#controleventargs) · [`ConvertEventArgs`](#converteventargs) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataFormats`](#dataformats) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewCellBorderStyle`](#datagridviewcellborderstyle) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnHeadersHeightSizeMode`](#datagridviewcolumnheadersheightsizemode) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewHeaderBorderStyle`](#datagridviewheaderborderstyle) · [`DataGridViewRowHeadersWidthSizeMode`](#datagridviewrowheaderswidthsizemode) · [`DataGridViewRowTemplate`](#datagridviewrowtemplate) · [`DataGridViewTriState`](#datagridviewtristate) · [`DataObject`](#dataobject) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPaddingEdges`](#dockpaddingedges) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DpiChangedEventArgs`](#dpichangedeventargs) · [`DragAction`](#dragaction) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawItemEventArgs`](#drawitemeventargs) · [`DrawItemState`](#drawitemstate) · [`DrawListViewColumnHeaderEventArgs`](#drawlistviewcolumnheadereventargs) · [`DrawListViewItemEventArgs`](#drawlistviewitemeventargs) · [`DrawListViewSubItemEventArgs`](#drawlistviewsubitemeventargs) · [`DrawMode`](#drawmode) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosedEventArgs`](#formclosedeventargs) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormCollection`](#formcollection) · [`FormCornerPreference`](#formcornerpreference) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GetChildAtPointSkip`](#getchildatpointskip) · [`GiveFeedbackEventArgs`](#givefeedbackeventargs) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`HScrollProperties`](#hscrollproperties) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableItem`](#ibindableitem) · [`IBindableMembers`](#ibindablemembers) · [`IDataObject`](#idataobject) · [`IGraphLayout`](#igraphlayout) · [`IGridEditable`](#igrideditable) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageLayout`](#imagelayout) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`InputLanguage`](#inputlanguage) · [`InputLanguageChangedEventArgs`](#inputlanguagechangedeventargs) · [`InputLanguageChangingEventArgs`](#inputlanguagechangingeventargs) · [`InsertKeyMode`](#insertkeymode) · [`ItemActivation`](#itemactivation) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`KeyStroke`](#keystroke) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LayoutEventArgs`](#layouteventargs) · [`LeftRightAlignment`](#leftrightalignment) · [`LinkArea`](#linkarea) · [`LinkBehavior`](#linkbehavior) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkLabel.Link`](#linklabellink) · [`LinkLabel.LinkCollection`](#linklabellinkcollection) · [`LinkLabelLinkClickedEventArgs`](#linklabellinkclickedeventargs) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListControl`](#listcontrol) · [`ListControlConvertEventArgs`](#listcontrolconverteventargs) · [`ListView`](#listview) · [`ListViewAlignment`](#listviewalignment) · [`ListViewGroup`](#listviewgroup) · [`ListViewGroupCollapsedState`](#listviewgroupcollapsedstate) · [`ListViewGroupEventArgs`](#listviewgroupeventargs) · [`ListViewItem`](#listviewitem) · [`ListViewItemMouseHoverEventArgs`](#listviewitemmousehovereventargs) · [`ListViewItemSelectionChangedEventArgs`](#listviewitemselectionchangedeventargs) · [`ListViewItemStates`](#listviewitemstates) · [`ListViewView`](#listviewview) · [`ListViewVirtualItemsSelectionRangeChangedEventArgs`](#listviewvirtualitemsselectionrangechangedeventargs) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskFormat`](#maskformat) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MdiClient`](#mdiclient) · [`MdiLayout`](#mdilayout) · [`MeasureItemEventArgs`](#measureitemeventargs) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxDefaultButton`](#messageboxdefaultbutton) · [`MessageBoxIcon`](#messageboxicon) · [`MessageBoxOptions`](#messageboxoptions) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`NumericUpDownAcceleration`](#numericupdownacceleration) · [`NumericUpDownAccelerationCollection`](#numericupdownaccelerationcollection) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PageSetupDialog`](#pagesetupdialog) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`PrintDialog`](#printdialog) · [`PrintPreviewControl`](#printpreviewcontrol) · [`PrintPreviewDialog`](#printpreviewdialog) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridCommand`](#propertygridcommand) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertySort`](#propertysort) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QueryAccessibilityHelpEventArgs`](#queryaccessibilityhelpeventargs) · [`QueryContinueDragEventArgs`](#querycontinuedrageventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RichTextBoxScrollBars`](#richtextboxscrollbars) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`Screen`](#screen) · [`ScreenCaptureMode`](#screencapturemode) · [`ScreenInfo`](#screeninfo) · [`ScrollBar`](#scrollbar) · [`ScrollBars`](#scrollbars) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`ScrollOrientation`](#scrollorientation) · [`ScrollProperties`](#scrollproperties) · [`SearchBox`](#searchbox) · [`SearchDirectionHint`](#searchdirectionhint) · [`SearchForVirtualItemEventArgs`](#searchforvirtualitemeventargs) · [`SegmentedControl`](#segmentedcontrol) · [`SelectedRowChangedEventArgs`](#selectedrowchangedeventargs) · [`SelectionMode`](#selectionmode) · [`SelectionRange`](#selectionrange) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SendKeys`](#sendkeys) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeGripStyle`](#sizegripstyle) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`Splitter`](#splitter) · [`SplitterCancelEventArgs`](#splittercanceleventargs) · [`SplitterEventArgs`](#splittereventargs) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`SystemMetric`](#systemmetric) · [`TabAlignment`](#tabalignment) · [`TabAppearance`](#tabappearance) · [`TabControl`](#tabcontrol) · [`TabControlAction`](#tabcontrolaction) · [`TabControlCancelEventArgs`](#tabcontrolcanceleventargs) · [`TabControlEventArgs`](#tabcontroleventargs) · [`TabDrawMode`](#tabdrawmode) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TabSizeMode`](#tabsizemode) · [`TableLayoutCellPaintEventArgs`](#tablelayoutcellpainteventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutPanelGrowStyle`](#tablelayoutpanelgrowstyle) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`ThreadExceptionDialog`](#threadexceptiondialog) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDown`](#toolstripdropdown) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownCloseReason`](#toolstripdropdownclosereason) · [`ToolStripDropDownClosedEventArgs`](#toolstripdropdownclosedeventargs) · [`ToolStripDropDownClosingEventArgs`](#toolstripdropdownclosingeventargs) · [`ToolStripDropDownDirection`](#toolstripdropdowndirection) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripDropDownMenu`](#toolstripdropdownmenu) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemClickedEventArgs`](#toolstripitemclickedeventargs) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripLabel`](#toolstriplabel) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripStatusLabelBorderSides`](#toolstripstatuslabelbordersides) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolTip`](#tooltip) · [`ToolTipIcon`](#tooltipicon) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`TypeValidationEventArgs`](#typevalidationeventargs) · [`UICues`](#uicues) · [`UICuesEventArgs`](#uicueseventargs) · [`UnhandledExceptionMode`](#unhandledexceptionmode) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VScrollProperties`](#vscrollproperties) · [`ValidationConstraints`](#validationconstraints) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewDownloadStartingEventArgs`](#webviewdownloadstartingeventargs) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewNewWindowEventArgs`](#webviewnewwindoweventargs) · [`WebViewProgressChangedEventArgs`](#webviewprogresschangedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
 
 #### `AccessibleEvent`
 
@@ -237,23 +237,36 @@ Entry point for a NativeForms UI. Selects a backend, realizes the main form's co
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `AutoRenderingMode` | `static bool AutoRenderingMode { get; set; }` | Whether the toolkit picks `RenderingMode` itself: `Lite` while one of the `LiteModeTriggers` holds, re-checked when the loop starts and when the desktop announces a settings change. Off by default. |
+| `CompanyName` | `static string CompanyName { get; set; }` | The company name: what this was set to, else the version resource's `CompanyName`, else the empty string. |
+| `ExecutablePath` | `static string ExecutablePath { get; }` | The full path of the executable that started the application, including its file name. |
 | `IsFollowingSystemTheme` | `static bool IsFollowingSystemTheme { get; }` | Whether `Theme` follows the desktop: set by `FollowSystemTheme`, cleared by `StopFollowingSystemTheme` or any assignment to `Theme`. |
 | `LiteModeTriggers` | `static LiteModeTriggers LiteModeTriggers { get; set; }` | What makes `AutoRenderingMode` choose Lite: a remote session and a desktop that asks for reduced motion, by default. |
+| `OpenForms` | `static FormCollection OpenForms { get; }` | The forms whose window is open, in the order they opened. A live view: it follows forms opening and closing. |
 | `PreferNativeWidgets` | `static bool PreferNativeWidgets { get; set; }` | Whether controls that have a faithful platform counterpart realize onto a **real native widget** instead of the owner-drawn surface, when their configured properties stay inside what that widget supports (PRD §12). Defaults to `true`. |
+| `ProductName` | `static string ProductName { get; set; }` | The product name: what this was set to, else the executable's version resource (`Product`, from the project's `<Product>`), else the executable's file name without extension. |
+| `ProductVersion` | `static string ProductVersion { get; set; }` | The product version: what this was set to, else the version resource's `ProductVersion`, else `1.0.0.0`. |
 | `RenderingMode` | `static RenderingMode RenderingMode { get; set; }` | How much decorative work painting does: `Full` (the default) or `Lite` for weak or remote targets. Every owner-drawn control follows it, and a change repaints them at once. Assigning a mode turns `AutoRenderingMode` off. |
+| `StartupPath` | `static string StartupPath { get; }` | The folder the application started from: the folder of the executable (`BaseDirectory`, which is also right for a single-file or NativeAOT app), without a trailing separator, as WinForms has it. |
 | `SystemTheme` | `static ITheme SystemTheme { get; }` | The desktop's own theme: the running backend's (light, dark or high contrast, with its fonts and metrics), or `DefaultTheme` outside `Run`. Unlike `Theme` it never holds the application's choice, so an application that themes itself can still show something in the desktop's look, or tell whether the desktop runs high contrast. |
 | `Theme` | `static ITheme Theme { get; set; }` | The application's own theme, or `null` (the default) to paint with the backend's native one. Owner-drawn controls read it in place of `Theme`, so an application can supply, for example, dark chrome on a light desktop without wrapping the backend. |
 | `UICultureFallbacks` | `static ReadOnlySpan<string> UICultureFallbacks { get; }` | The cultures to look a localized value up in, most specific first, without the neutral one: `de-AT` gives `de-AT`, `de`; `zh-Hant-TW` gives `zh-Hant-TW`, `zh-Hant`, `zh`; an empty `UICulture` gives nothing. The names are lower case, so a lookup can compare them ordinally. |
 | `UICulture` | `static string UICulture { get; set; }` | The language the user interface shows, as a culture name (`de`, `fr-CA`; empty for the neutral resources). Generated resource accessors read it on every access, and forms with localized properties re-apply them when it changes, so assigning it switches the language at run time. |
+| `DoEvents` | `static void DoEvents()` | Processes the window messages that are waiting — input, paints, timers, posted work — and returns, so a long-running handler on the UI thread keeps its window responsive. Does nothing outside `Run`. |
 | `Exit` | `static void Exit()` | Requests the running message loop to exit. |
 | `FollowSystemTheme` | `static void FollowSystemTheme(ITheme light, ITheme dark)` | Makes `Theme` follow the desktop with two fixed themes; see `FollowSystemTheme`. |
 | `FollowSystemTheme` | `static void FollowSystemTheme(ThemeResource light, ThemeResource dark)` | Makes `Theme` follow the desktop: `light` while the desktop runs a light theme, `dark` while it runs a dark one, switched without a restart when the desktop changes. A high-contrast desktop always wins: while one is active the application paints with the desktop's own theme (`Theme` is `null`). |
+| `OnThreadException` | `static void OnThreadException(Exception t)` | Reports `t` as an exception that escaped a UI-thread event handler: raises `ThreadException`, or without a subscriber shows the `ThreadExceptionDialog`, whose Quit ends the application. A call made while one is being reported is ignored. |
 | `Run` | `static void Run(Form mainForm)` | Shows `mainForm` and runs the message loop until it closes, choosing the backend registered for the current platform. |
 | `Run` | `static void Run(Form mainForm, IPlatformBackend backend)` | Shows `mainForm` and runs the message loop on an explicit backend. The calling thread becomes the UI thread: its id anchors `InvokeRequired`, and a `NativeFormsSynchronizationContext` is installed on it for the duration of the loop so `await` continuations resume on the loop. |
+| `SetUnhandledExceptionMode` | `static void SetUnhandledExceptionMode(UnhandledExceptionMode mode)` | Sets what happens to an exception escaping a UI-thread event handler, for the calling thread. |
+| `SetUnhandledExceptionMode` | `static void SetUnhandledExceptionMode(UnhandledExceptionMode mode, bool threadScope)` | Sets what happens to an exception escaping a UI-thread event handler: for the calling thread when `threadScope` is `true`, otherwise for the application. A thread mode other than `Automatic` overrides the application mode. |
 | `StopFollowingSystemTheme` | `static void StopFollowingSystemTheme()` | Stops following the desktop; `Theme` keeps its current value. |
+| `ApplicationExit` | `static event EventHandler ApplicationExit` | Raised once when the message loop of `Run` has ended, before `Run` returns. |
+| `Idle` | `static event EventHandler Idle` | Raised on the UI thread when the message loop has processed what was waiting and is about to wait for more — the moment to update toolbar and menu states. Raised again after the next messages, never in a busy loop. |
 | `RenderingModeChanged` | `static event EventHandler RenderingModeChanged` | Raised after `RenderingMode` changes, by assignment or automatically. |
 | `SystemThemeChanged` | `static event EventHandler SystemThemeChanged` | Raised when the desktop's theme changed (`SystemTheme` has new values), while a loop runs. |
 | `ThemeChanged` | `static event EventHandler ThemeChanged` | Raised after every assignment to `Theme`; realized controls listen to it to adopt the new value. |
+| `ThreadException` | `static event ThreadExceptionEventHandler ThreadException` | Raised for an exception that escaped an event handler on the UI thread — a `Load`, a `Click`, a `Tick`, a paint, anything the message loop dispatched. The message loop goes on once the handler returns. Without a subscriber the `ThreadExceptionDialog` reports the exception and offers to continue or quit. |
 | `UICultureChanged` | `static event EventHandler UICultureChanged` | Raised after `UICulture` changed. |
 
 #### `ApplicationMenu`
@@ -378,6 +391,15 @@ What a `Form` scales its layout by when it opens on a display other than the one
 | `Font` | `1` | Scale by the form font's average character size against the designed one. |
 | `Dpi` | `2` | Scale by the display's DPI against the designed one. |
 | `Inherit` | `3` | Use the parent's mode; a top-level form has none, so it does not scale. |
+
+#### `AutoSizeMode`
+
+How an auto-sized control follows its content, as in Windows Forms (same values): the `AutoSize` mode of a `Button`, `Panel`, `GroupBox`, `Form` or `UserControl`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `GrowAndShrink` | `0` | The control grows and shrinks to fit its content exactly. |
+| `GrowOnly` | `1` | The control grows to fit its content but never shrinks below its current size. |
 
 #### `AutoValidate`
 
@@ -774,6 +796,8 @@ Inherits `ButtonBase`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `Button` | `Button()` |  |
+| `AutoSizeMode` | `AutoSizeMode AutoSizeMode { get; set; }` | How the auto-sized button follows its content: `GrowOnly` (the default, as in Windows Forms) grows to fit and never shrinks, `GrowAndShrink` fits exactly. Has no effect while `AutoSize` is off. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `DialogResult` | `DialogResult DialogResult { get; set; }` | The verdict a click reports to the owning `Form`. Anything other than `None` makes a click set `DialogResult`, which in turn closes the form when it is shown modally — exactly the WinForms dialog contract. |
 | `Focusable` | `protected override bool Focusable { get; }` | A button takes the keyboard on either path. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Forces this control onto a real platform widget (`true`) or onto the owner-drawn painter (`false`); `null` — the default — follows `PreferNativeWidgets`. Controls that have no platform counterpart ignore it entirely (PRD §12). |
@@ -782,6 +806,7 @@ Inherits `ButtonBase`.
 | `OnKeyUp` | `protected override void OnKeyUp(KeyEventArgs e)` | Space and Enter activate on the key release, like the Windows Forms button base — a held key must not auto-repeat the click. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 
 #### `ButtonBase`
 
@@ -924,9 +949,10 @@ Inherits `ButtonBase`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `CheckBox` | `CheckBox()` |  |
+| `CheckBox` | `CheckBox()` | Starts as `GrowAndShrink`, as Windows Forms does for check boxes and radio buttons: an auto-sized one always fits its caption exactly. |
 | `Appearance` | `Appearance Appearance { get; set; }` | Whether the box shows as a check glyph beside the caption (`Normal`) or as a toggle button in the platform's button style, pressed while checked (`Button`). The toggle look is painted (PRD §12). |
 | `AutoCheck` | `bool AutoCheck { get; set; }` | Whether a click advances `CheckState`. Off, a click only raises `Click` and runs `Command`, and the application decides. Defaults to `true`. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `CheckAlign` | `ContentAlignment CheckAlign { get; set; }` | Where the check glyph sits; the caption takes the rest of the face. Defaults to `MiddleLeft`, the platform's place for it. |
 | `CheckState` | `CheckState CheckState { get; set; }` | The three-valued state. Setting it raises `CheckStateChanged`, and `CheckedChanged` as well whenever the change moved `Checked` — a box going from checked to indeterminate has changed state without changing that answer. |
 | `Checked` | `bool Checked { get; set; }` | Whether the box is checked. `Indeterminate` reads as `true` — the Windows Forms rule — so an application that only asks the boolean question never mistakes "mixed" for "off". Assigning projects back onto the two plain states. |
@@ -942,6 +968,7 @@ Inherits `ButtonBase`.
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `Toggle` | `protected void Toggle()` | Toggles the checked state and raises `Click`. |
 | `AppearanceChanged` | `event EventHandler AppearanceChanged` | Raised when `Appearance` changes. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 | `CheckStateChanged` | `event EventHandler CheckStateChanged` | Raised when `CheckState` changes, including the moves between checked and indeterminate that leave `Checked` alone. |
 | `CheckedChanged` | `event EventHandler CheckedChanged` | Raised when `Checked` changes. |
 
@@ -980,12 +1007,19 @@ Inherits `ListBox`.
 
 #### `Clipboard`
 
-The system clipboard, reduced to the plain-text surface every platform offers — the moral equivalent of `System.Windows.Forms.Clipboard`. Calls go through the running application's backend (`OpenClipboard`/`SetClipboardData` on Win32, `GtkClipboard` on GTK), so a message loop must be active; non-text formats are not part of the contract.
+The system clipboard: text everywhere, images where the backend offers them — the moral equivalent of `System.Windows.Forms.Clipboard`. Calls go through the running application's backend (`OpenClipboard`/`SetClipboardData` on Win32, `GtkClipboard` on GTK), so a message loop must be active. Formats other than text and images are not part of the contract.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `Clear` | `static void Clear()` | Empties the clipboard. |
+| `ContainsImage` | `static bool ContainsImage()` | Whether the clipboard currently holds an image. |
 | `ContainsText` | `static bool ContainsText()` | Whether the clipboard currently holds text. |
+| `GetDataObject` | `static IDataObject GetDataObject()` | What the clipboard holds now, as a `DataObject` with its text and image formats. |
+| `GetImage` | `static IImage GetImage()` | The image on the clipboard, or `null` while it holds none. |
 | `GetText` | `static string GetText()` | The clipboard's plain-text content, or the empty string while it holds no text. |
+| `SetDataObject` | `static void SetDataObject(object data)` | Places `data` on the clipboard: an `IDataObject`'s text (and image), a string as text, an image as an image, anything else as its text. |
+| `SetDataObject` | `static void SetDataObject(object data, bool copy)` | Places `data` on the clipboard like `SetDataObject`. The content always stays on the clipboard after the application exits where the platform keeps it, so `copy` changes nothing. |
+| `SetImage` | `static void SetImage(IImage image)` | Places `image` on the clipboard, replacing its current content. |
 | `SetText` | `static void SetText(string text)` | Places `text` on the clipboard, replacing its current content. |
 
 #### `ClockFace`
@@ -1723,6 +1757,7 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `AllowDrop` | `bool AllowDrop { get; set; }` | Whether this control accepts in-process drag-and-drop: only opted-in controls are considered by the hit-test a drag performs, and only they raise `DragEnter`/ `DragOver`/`DragLeave`/`DragDrop`. |
 | `Anchor` | `AnchorStyles Anchor { get; set; }` | The container edges this control is bound to, `Top` \| `Left` by default. When the parent resizes, every anchored edge keeps its distance to the matching edge of the parent's `DisplayRectangle`: opposing anchors stretch the control, a single anchor translates it, and `None` drifts by half the delta. Assigning an anchor resets `Dock` to `None` — the two are mutually exclusive and the property assigned last wins, exactly like Windows Forms. |
 | `AutoScrollOffset` | `virtual Point AutoScrollOffset { get; set; }` | Where this control sits once a scrolling container brings it into view (`ScrollControlIntoView`, or a focus move onto it): added to the position the container would scroll to. Windows Forms' `Control.AutoScrollOffset`. |
+| `AutoSize` | `virtual bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `BackColor` | `Color BackColor { get; set; }` | The background color — ambient like `Font`: unset controls inherit from the parent chain, then the theme. `ResetBackColor` returns to the ambient value. |
 | `BackgroundImageLayout` | `ImageLayout BackgroundImageLayout { get; set; }` | How `BackgroundImage` is laid out over the client area: `Tile` by default, as in Windows Forms (a `ListView` defaults to `None`, its untiled WinForms picture). |
 | `BackgroundImage` | `IImage BackgroundImage { get; set; }` | The image painted over `BackColor` behind the control's content and children, laid out by `BackgroundImageLayout`; `null` (the default) for none. Not ambient: a child does not inherit it, and paints its own background over it unless it has none of its own. |
@@ -1750,10 +1785,15 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `Left` | `int Left { get; set; }` | The x-coordinate of the left edge. |
 | `Location` | `Point Location { get; set; }` | The top-left corner of `Bounds`. |
 | `Margin` | `Padding Margin { get; set; }` | The spacing layout containers (`FlowLayoutPanel`, `TableLayoutPanel`) keep around this control. Plain containers position children by `Bounds` alone and ignore it. |
-| `MaximumSize` | `Size MaximumSize { get; set; }` | The largest size the control sizes itself to, as in Windows Forms; `Empty` (or a zero component) leaves that axis unbounded. It caps auto-size results: an auto-sized `Label` word-wraps at `MaximumSize.Width` and stops growing at `MaximumSize.Height`. On a `Form` it is also the largest size the user can resize the window to, and assigning it clamps the current size. Kept in the rarely-set slots, so a control that never sets it pays nothing for it. |
+| `MaximumSize` | `Size MaximumSize { get; set; }` | The largest size the control takes, as in Windows Forms; `Empty` (or a zero component) leaves that axis unbounded. Every bounds write is capped by it — a layout pass, an auto-size result, an assignment — and assigning it shrinks a larger control on the spot. An auto-sized `Label` word-wraps at `MaximumSize.Width`. On a `Form` it is also the largest size the user can resize the window to. Kept in the rarely-set slots, so a control that never sets it pays nothing for it. |
+| `MinimumSize` | `Size MinimumSize { get; set; }` | The smallest size the control takes, as in Windows Forms; `Empty` (or a zero component) sets no floor on that axis. Every bounds write is raised to it — a layout pass that offers less, an auto-size result, an assignment — and it wins over `MaximumSize` where the two cross. Assigning it grows a smaller control on the spot. On a `Form` it is also the smallest size the user can resize the window to. Kept in the rarely-set slots, so a control that never sets it pays nothing for it. |
+| `ModifierKeys` | `static Keys ModifierKeys { get; }` | The modifier keys (`Shift`, `Control`, `Alt`) held down right now. |
+| `MouseButtons` | `static MouseButtons MouseButtons { get; }` | The mouse buttons held down right now. |
+| `MousePosition` | `static Point MousePosition { get; }` | The pointer's position in screen coordinates: `Position`, or the origin where the platform cannot tell. |
 | `Name` | `string Name { get; set; }` | The programmatic name of the control — designer-style lookup data, never rendered. Defaults to the empty string; assigning `null` resets to it. |
 | `Padding` | `Padding Padding { get; set; }` | The interior spacing between the control's edges and its content, in pixels per side. Not ambient (each control owns its padding); owner-drawn controls honor it through `DisplayRectangle` and their content layout. |
 | `Parent` | `Control Parent { get; }` | The containing control, or `null` for a top-level form. |
+| `PreferredSize` | `Size PreferredSize { get; }` | `GetPreferredSize` with no limit proposed on either axis. |
 | `RightToLeft` | `RightToLeft RightToLeft { get; set; }` | The text direction, `Inherit` by default: the effective value comes from the nearest ancestor with an explicit setting, falling back to `No`. When it resolves to `Yes` text reads right to left and owner-drawn controls put their glyphs on the right and align their text toward them. Mirroring the coordinate system as well — where children sit, and the surface of a tree, list, tab strip or gauge — is what `RightToLeftLayout` adds on the controls that offer it (`RightToLeftLayout` for a whole window), as in Windows Forms. |
 | `ShowFocusCues` | `protected virtual bool ShowFocusCues { get; }` | Whether the control should draw its focus rectangle: what its window shows now. Before the control is on a shown window, and on a platform that always shows it, `true`. |
 | `ShowKeyboardCues` | `protected virtual bool ShowKeyboardCues { get; }` | Whether the control should underline its mnemonics: what its window shows now, as `ShowFocusCues`. |
@@ -1767,21 +1807,29 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `UseNativeWidget` | `bool? UseNativeWidget { get; set; }` |  |
 | `Visible` | `bool Visible { get; set; }` | Whether the widget is shown. The getter is effective, exactly like Windows Forms: a control inside a hidden ancestor reports `false` even while its own flag is still set. A container that hides its content wholesale without touching the children's flags — a collapsed `Expander`, a collapsed `SplitContainer` panel — counts as such an ancestor: its veto (`GetChildPeerVisible`) is what the peer obeys, so reporting anything else here would contradict the pixels. The setter only writes this control's own flag; the peer receives the local value — native widget nesting already hides children with their parent. |
 | `Width` | `int Width { get; set; }` | The width in pixels. |
-| `BeginInvoke` | `void BeginInvoke(Action action)` | Queues `action` for execution on the UI thread and returns immediately. Callable from any thread. |
+| `BeginInvoke` | `IAsyncResult BeginInvoke(Action action)` | Queues `action` for execution on the UI thread and returns immediately. Callable from any thread. The result completes when the action ran; `EndInvoke` waits for it. |
+| `BringToFront` | `void BringToFront()` | Moves this control to the top of its parent's z-order, over its siblings. |
 | `CreateAccessibilityInstance` | `protected virtual AccessibleObject CreateAccessibilityInstance()` | Creates `AccessibilityObject`; a control with parts a screen reader should reach (rows, nodes, items) returns its own `ControlAccessibleObject` subclass with children. |
 | `CreatePopup` | `IPopupPeer CreatePopup()` | Creates a floating surface owned by this control's top-level window — the kind the toolkit's own drop-downs, menus and tooltips use — for an application completion list, fly-out panel or tip. Being owned, it stays with its form, does not grey the form out while it is up, and lands where `ShowAt` puts it; with `LightDismiss` on (the default) a click outside, a lost grab or Escape closes it and raises `Dismissed`. Turn light dismiss off for a passive surface such as a tip. The caller owns the surface: paint it through its `Paint` event and dispose it when done. |
 | `CurrentFrameOf` | `protected IImage CurrentFrameOf(IImage image)` | Resolves an image to the frame to paint now: an `AnimatedImage` yields its current frame — frozen and greyed while the control is disabled — and a still image yields itself. Draw or push this rather than the raw image so an animated image assigned to a plain image property animates. |
 | `DoDragDrop` | `void DoDragDrop(object data, DragDropEffects allowedEffects)` | Starts a drag with this control as the source. The call returns immediately — unlike WinForms there is no nested message loop — and the drag then follows the source's captured mouse stream: targets with `AllowDrop` receive `DragEnter`/`DragOver`/ `DragLeave`, and releasing the button raises `DragDrop` on the target that accepted an effect. The source must be a realized `OwnerDrawnControl` (only those own a mouse stream). |
 | `DoDragDrop` | `void DoDragDrop(object data, DragDropEffects allowedEffects, Action<DragDropEffects> completed)` | Starts a drag with this control as the source, as `DoDragDrop` does, and reports how it ended. |
+| `EndInvoke` | `object EndInvoke(IAsyncResult asyncResult)` | Waits until the work `asyncResult` stands for (from `BeginInvoke`) has run, and rethrows what it threw. Returns `null`: the work is an `Action`. |
 | `FindForm` | `Form FindForm()` | The form this control sits on — itself for a form — or `null` while unparented. |
 | `Focus` | `void Focus()` | Moves keyboard focus to this control by asking the peer (`SetFocus` on Win32, `gtk_widget_grab_focus` on GTK). A no-op while `CanFocus` is `false`; `Focused` flips when the platform reports the change. On a composite the focus lands on its `FocusTarget`. |
-| `GetPreferredSize` | `virtual Size GetPreferredSize(Size proposedSize)` | The size the control would like to be when offered `proposedSize`, as in Windows Forms. A zero component proposes no limit on that axis. The base answers the current `Size`; controls that size themselves (an auto-sized `Label`) measure their content, capped by `MaximumSize`. |
+| `GetAutoSizeMode` | `protected AutoSizeMode GetAutoSizeMode()` | How an auto-sized control follows its content; `GrowOnly` unless `SetAutoSizeMode` chose otherwise — the Windows Forms protected pair the public `AutoSizeMode` properties are built on. |
+| `GetChildAtPoint` | `Control GetChildAtPoint(Point point)` | The topmost child whose bounds contain `point` (in this control's client coordinates), or `null`. |
+| `GetChildAtPoint` | `Control GetChildAtPoint(Point point, GetChildAtPointSkip skip)` | The topmost child whose bounds contain `point`, passing over the children `skip` names. |
+| `GetPreferredSize` | `virtual Size GetPreferredSize(Size proposedSize)` | The size the control would like to be when offered `proposedSize`, as in Windows Forms. A zero component proposes no limit on that axis. The proposal is first fitted into `MaximumSize`/`MinimumSize`, the answer of `GetPreferredSizeCore` is fitted again, so the result always respects both limits. The base answers the current `Size`; controls that size themselves measure their content (an auto-sized `Label` or `Button` its caption, a `Panel` its children plus its padding). |
+| `Hide` | `void Hide()` | Hides the control: clears `Visible`. A form's window hides with it. |
 | `Invalidate` | `virtual void Invalidate()` | Requests a full repaint. Owner-drawn controls forward to their canvas surface; controls backed by a native widget repaint themselves through the platform and treat this as a no-op — `IControlPeer` exposes no invalidation seam. |
 | `Invalidate` | `virtual void Invalidate(Rectangle region)` | Requests a repaint of a client-space sub-region (see `Invalidate`). |
+| `Invoke` | `T Invoke<T>(Func<T> method)` | Executes `method` on the UI thread, blocks until it completed and returns its result. Inline on the UI thread or without a loop; exceptions propagate to the caller either way. |
 | `Invoke` | `void Invoke(Action action)` | Executes `action` on the UI thread and blocks until it completed. On the UI thread (or with no loop running) it runs inline; from any other thread it is queued onto the loop and awaited. Exceptions propagate to the caller either way. |
 | `IsInputKey` | `protected virtual bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
 | `LogicalToDevice` | `Size LogicalToDevice(Size size)` | Scales a logical size to device pixels, component-wise. |
 | `LogicalToDevice` | `int LogicalToDevice(int value)` | Scales a logical (96-DPI) pixel length to device pixels using the backend's current DPI scale, rounding to the nearest pixel. Identity before realization — an unrealized control has no monitor to scale for. |
+| `OnAutoSizeChanged` | `protected virtual void OnAutoSizeChanged(EventArgs e)` | Raises `AutoSizeChanged`. |
 | `OnBackColorChanged` | `protected virtual void OnBackColorChanged(EventArgs e)` | Raises `BackColorChanged`; owner-drawn controls have repainted by then. |
 | `OnBackgroundImageChanged` | `protected virtual void OnBackgroundImageChanged(EventArgs e)` | Raises `BackgroundImageChanged`; owner-drawn controls have repainted by then. |
 | `OnBackgroundImageLayoutChanged` | `protected virtual void OnBackgroundImageLayoutChanged(EventArgs e)` | Raises `BackgroundImageLayoutChanged`; owner-drawn controls have repainted by then. |
@@ -1851,7 +1899,13 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `ResumeLayout` | `void ResumeLayout(bool performLayout)` | Resumes the layout engine after a `SuspendLayout`. With `performLayout` the held-back pass runs now; without it the request is dropped and the children keep their current bounds until the next layout trigger or an explicit `PerformLayout`. |
 | `ScaleControl` | `protected virtual void ScaleControl(SizeF factor)` | Scales this control's own pixel state — by default its `Bounds`, `Margin` and `Padding`. Override to scale pixel state of your own as well (call the base), or to keep a size the control computes itself (an auto-sized label keeps its measured size). Children are scaled separately, after this returns. |
 | `Scale` | `void Scale(SizeF factor)` | Scales this control and every descendant by `factor`: locations, sizes, margins and paddings, each through `ScaleControl`. Layout is suspended meanwhile and the anchor engine's reference rectangle scales along, so anchored and docked children end up where the scaled design puts them rather than being moved a second time. |
+| `Select` | `void Select()` | Activates this control: gives it the keyboard focus, as WinForms' parameterless `Control.Select`. |
+| `SendToBack` | `void SendToBack()` | Moves this control to the bottom of its parent's z-order, under its siblings. |
+| `SetAutoSizeMode` | `protected void SetAutoSizeMode(AutoSizeMode mode)` | Chooses how an auto-sized control follows its content. Stores the mode only; the public `AutoSizeMode` properties also ask for a layout pass. |
+| `Show` | `void Show()` | Shows the control: sets `Visible`. |
 | `SuspendLayout` | `void SuspendLayout()` | Suspends the layout engine on this container until a matching `ResumeLayout`, so bulk changes (adding many children, resizing several of them) coalesce into one pass. Calls nest; each needs its own resume. |
+| `Update` | `void Update()` | Paints what is invalid now, without waiting for the loop: WinForms' `Control.Update`. The toolkit paints invalid regions on the next pass of the loop, so this processes the waiting messages, paints included. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 | `BackColorChanged` | `event EventHandler BackColorChanged` | Raised after the effective `BackColor` changed: set or reset here, or inherited from an ancestor whose colour changed or that the control was added to. Not raised when the value stays. |
 | `BackgroundImageChanged` | `event EventHandler BackgroundImageChanged` | Raised after `BackgroundImage` changed. Not raised when the same image is assigned again. |
 | `BackgroundImageLayoutChanged` | `event EventHandler BackgroundImageLayoutChanged` | Raised after `BackgroundImageLayout` changed. Not raised when the value stays. |
@@ -1950,6 +2004,7 @@ Implements `IEnumerable`, `IEnumerable<Control>`, `IReadOnlyCollection<Control>`
 | `Add` | `void Add(Control control)` | Adds a control and sets its `Parent` to the owner. When the owner is already realized as a container, the control (and its subtree) realizes immediately. |
 | `Clear` | `void Clear()` | Removes every child, clearing their parents and disposing their peer trees. |
 | `Contains` | `bool Contains(Control control)` | Whether the control is a direct child. |
+| `Find` | `Control[] Find(string key, bool searchAllChildren)` | The controls named `key` (ignoring case) among the children, and with `searchAllChildren` among all descendants, depth first, as WinForms' `Controls.Find`. |
 | `GetEnumerator` | `IEnumerator<Control> GetEnumerator()` |  |
 | `Remove` | `bool Remove(Control control)` | Removes a control, clears its parent and disposes its peer tree, returning the control to its unrealized (but re-realizable) shape. Returns whether it was present. |
 
@@ -2038,6 +2093,7 @@ A pointer shape, the moral equivalent of `System.Windows.Forms.Cursor` reduced t
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `Current` | `static Cursor Current { get; set; }` | The cursor the application shows everywhere, over every control of every open form, as WinForms' `Cursor.Current` is used: set `WaitCursor` before a long operation on the UI thread and `Default` after it, which gives every control its own `Cursor` back. |
 | `Kind` | `CursorKind Kind { get; }` | The stock shape this cursor renders as, or `Custom` for a bitmap. |
 | `Position` | `static Point Position { get; }` | The pointer's position in screen coordinates, readable outside any mouse event — pair it with `PointToClient` to find where the pointer is over a control. Asks the running backend, or the registered one before `Run`. |
 | `FromBytes` | `static Cursor FromBytes(ReadOnlySpan<byte> data)` | Builds a custom cursor from image bytes: a `.cur` (its hotspot is honoured), an animated `.ani` (its first frame), an `.ico` or any still image (hotspot at the top-left). Assign the result to `Cursor` or `Cursors`-style usage. |
@@ -2089,6 +2145,21 @@ The shared instances of the stock cursors, mirroring `System.Windows.Forms.Curso
 | `VSplit` | `static Cursor VSplit { get; }` | The vertical-splitter cursor. |
 | `WaitCursor` | `static Cursor WaitCursor { get; }` | The busy/wait indicator — the Windows Forms alias for `Wait`. |
 | `Wait` | `static Cursor Wait { get; }` | The busy/wait indicator. |
+
+#### `DataFormats`
+
+The names of the clipboard and drag-and-drop formats, as WinForms' `DataFormats`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Bitmap` | `const string Bitmap` | A bitmap image (an `IImage`). |
+| `CommaSeparatedValue` | `const string CommaSeparatedValue` | Comma-separated values. |
+| `FileDrop` | `const string FileDrop` | A list of file paths. |
+| `Html` | `const string Html` | HTML text. |
+| `Rtf` | `const string Rtf` | Rich text. |
+| `Serializable` | `const string Serializable` | Any object; the toolkit keeps it in process only. |
+| `Text` | `const string Text` | Plain text. |
+| `UnicodeText` | `const string UnicodeText` | Unicode text. |
 
 #### `DataGridView`
 
@@ -2538,6 +2609,28 @@ A boolean that can also defer to a grid-level default, like its Windows Forms na
 | `NotSet` | `0` | Defer to the grid's setting. The default. |
 | `True` | `1` | Explicitly enabled, regardless of the grid. |
 | `False` | `2` | Explicitly disabled, regardless of the grid. |
+
+#### `DataObject`
+
+An in-memory `IDataObject`, as WinForms' `DataObject`; format names compare ignoring case.
+
+Implements `IDataObject`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DataObject` | `DataObject()` | Creates an empty data object. |
+| `DataObject` | `DataObject(object data)` | Creates a data object holding `data` as text when it is a string, else under its type's name. |
+| `DataObject` | `DataObject(string format, object data)` | Creates a data object holding `data` under `format`. |
+| `ContainsImage` | `bool ContainsImage()` | Whether an image is held. |
+| `ContainsText` | `bool ContainsText()` | Whether text is held. |
+| `GetDataPresent` | `virtual bool GetDataPresent(string format)` | Whether data in `format` is present. |
+| `GetData` | `virtual object GetData(string format)` | The data in `format`, or `null`. |
+| `GetFormats` | `virtual string[] GetFormats()` | The formats present. |
+| `GetImage` | `IImage GetImage()` | The image held, or `null`. |
+| `GetText` | `string GetText()` | The text held, or the empty string. |
+| `SetData` | `virtual void SetData(string format, object data)` | Stores `data` under `format`. |
+| `SetImage` | `void SetImage(IImage image)` | Stores `image`. |
+| `SetText` | `void SetText(string data)` | Stores `data` as text. |
 
 #### `DateRangeEventArgs`
 
@@ -3302,7 +3395,7 @@ Inherits `CommonDialog`. Implements `IDisposable`.
 
 A top-level window. Maps to a native window on every platform; its `Text` is the title-bar caption and its `Controls` are laid out in the client area. Shown modelessly through `Run` or modally through `ShowDialog`.
 
-Inherits `Control`.
+Inherits `Control`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -3319,6 +3412,8 @@ Inherits `Control`.
 | `AutoScrollMinSize` | `Size AutoScrollMinSize { get; set; }` | The least size the scrolled content has, however small the children are. Setting a new value turns `AutoScroll` on. |
 | `AutoScrollPosition` | `Point AutoScrollPosition { get; set; }` | The scroll offset, negated as in Windows Forms: a form scrolled 10px down reports (0, -10). Assigning accepts either sign. |
 | `AutoScroll` | `bool AutoScroll { get; set; }` | Whether the form scrolls children that overflow its client area: scroll bars appear at the right and bottom edges while they do, and moving focus onto a child out of view scrolls it in. Turning it off snaps the scroll offset back to zero. |
+| `AutoSizeMode` | `AutoSizeMode AutoSizeMode { get; set; }` | How the auto-sized form follows its content: `GrowOnly` (the default, as in Windows Forms) grows to fit and never shrinks, `GrowAndShrink` fits exactly. Has no effect while `AutoSize` is off. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `AutoValidate` | `AutoValidate AutoValidate { get; set; }` | Whether moving the focus between the form's controls validates them, and whether a cancelled `Validating` keeps the focus. Defaults to `EnablePreventFocusChange`, as in Windows Forms; `Inherit` reads back as that default, since a form has no container to inherit from. `AutoValidate` overrides it for the user control's own controls. |
 | `BreakpointHysteresis` | `int BreakpointHysteresis { get; set; }` | How far past a threshold, in logical pixels, the width must move before the breakpoint switches — so a window dragged back and forth across 800 does not flip its layout on every pixel. Defaults to 4. |
 | `Breakpoints` | `BreakpointCollection Breakpoints { get; }` | Named width thresholds that switch the form between layouts at run time — a side panel that turns into a hamburger pane below 800 pixels, a ribbon that minimizes on a small screen — without hand-written resize code. Widths are logical (96-DPI) pixels, so a breakpoint means the same physical width at every scale. See `ActiveBreakpoint` and `AddBreakpointOverride`. |
@@ -3350,7 +3445,6 @@ Inherits `Control`.
 | `MdiClient` | `MdiClient MdiClient { get; }` | The client area of an MDI container, or `null` for any other form — the control the child forms are hosted in. |
 | `MdiParent` | `Form MdiParent { get; set; }` | The MDI container this form is a child of, or `null`. Assigning hosts the form inside the container's client area: it keeps its `ClientSize` and gets a caption and frame of its own around it, and it stays hidden until `Show` (or `Visible`) shows it. |
 | `MinimizeBox` | `bool MinimizeBox { get; set; }` | Whether the caption shows a minimize button. On GTK the value is advisory — the window manager owns the caption buttons. |
-| `MinimumSize` | `Size MinimumSize { get; set; }` | The smallest size the user can resize the form to; `Empty` (or a zero component) leaves that axis unconstrained. Assigning clamps the current size immediately. |
 | `Opacity` | `double Opacity { get; set; }` | The window's overall opacity, clamped to 0 (invisible) … 1 (opaque). On Linux the effect needs a compositing window manager. |
 | `Owner` | `Form Owner { get; set; }` | The form that owns this one, or `null`. An owned form stays above its owner and is minimized with it — a floating tool window, a find dialog. Ownership may change while the form is shown; a form cannot own itself, directly or through a chain of owners. |
 | `QuitsOnClose` | `bool QuitsOnClose { get; set; }` | Whether closing this form quits the application's message loop. A single-window program leaves this alone: it ends with its main window. An application that opens several top-level windows clears it on all of them and calls `Exit` when its last window closes, so closing any one window closes only that window. |
@@ -3366,9 +3460,12 @@ Inherits `Control`.
 | `WindowPeer` | `IWindowPeer WindowPeer { get; }` | The form's native window peer, or `null` before the form is shown. A backend that is handed a window peer as an owner (a message box, a common dialog) maps it back to the form with `FromWindowPeer`. |
 | `WindowState` | `FormWindowState WindowState { get; set; }` | Whether the window is shown normally, minimized or maximized. Two-way: assigning drives the native window, and native state changes (the caption buttons) flow back in without echoing, raising `Resize`/`SizeChanged`. |
 | `ActivateMdiChild` | `void ActivateMdiChild(Form form)` | Activates a child form of this MDI container: brings it to the front, highlights its caption, moves the keyboard into it and raises `MdiChildActivate`. Ignored for a form that is not a shown child of this container. |
+| `Activate` | `void Activate()` | Brings the form's window to the front and gives it the keyboard focus. A no-op before the form is shown. Where the platform does not let a background application take the focus, the window asks for attention instead. |
 | `AddBreakpointOverride` | `void AddBreakpointOverride<TComponent, TValue>(string breakpoint, TComponent component, string property, Func<TComponent, TValue> getter, Action<TComponent, TValue> setter, TValue value)` | Registers what one property of one component is while breakpoint `breakpoint` is active. The property is named by `property` and read and written through the two delegates — no reflection, so the table survives trimming and NativeAOT. Its value outside every breakpoint that overrides it is captured the first time an override replaces it and restored when none applies. |
 | `ApplyBreakpoint` | `protected virtual void ApplyBreakpoint(Breakpoint breakpoint)` | Called after the override table of a newly active breakpoint is applied, inside the same `SuspendLayout`/`ResumeLayout`. A designer-generated form overrides it in its `.Designer.cs` for what the table cannot express. |
 | `Close` | `void Close()` | Closes the form as the native close button would, running the `FormClosing` veto with `ProgrammaticClosing` first. A no-op before realization; on a modal form this ends the `ShowDialog` loop. |
+| `Dispose` | `protected virtual void Dispose(bool disposing)` | Releases the window when `disposing`; a derived form releases its own resources too. |
+| `Dispose` | `void Dispose()` | Destroys the form's window if it is still open, without the `FormClosing` veto, as WinForms' `Form.Dispose`; the managed state stays, so the form could be shown again. A dialog shown with `ShowDialog` has already given its window up when the call returns, so `using (var dialog = new MyDialog()) dialog.ShowDialog(this);` costs nothing extra. |
 | `FromWindowPeer` | `static Form FromWindowPeer(IWindowPeer peer)` | The open form whose native window is `peer`, or `null` for `null`, a window no form owns, or the window of a form that has closed. |
 | `Invalidate` | `override void Invalidate()` | Requests a full repaint. Owner-drawn controls forward to their canvas surface; controls backed by a native widget repaint themselves through the platform and treat this as a no-op — `IControlPeer` exposes no invalidation seam. |
 | `Invalidate` | `override void Invalidate(Rectangle region)` | Requests a repaint of a client-space sub-region (see `Invalidate`). |
@@ -3413,6 +3510,7 @@ Inherits `Control`.
 | `Validate` | `bool Validate()` | Validates the control that has the focus — or the one it left that still waits for validation — and its containers, whatever `AutoValidate` says. Returns whether it is valid; when it is not and its container prevents focus changes, the focus goes back to it. |
 | `Validate` | `bool Validate(bool checkAutoValidate)` | As `Validate`, but with `checkAutoValidate` set it validates nothing (and returns `true`) when the control's container has `Disable` — the check closing the form runs. |
 | `Activated` | `event EventHandler Activated` | Raised when the form becomes the active window, by the user or by code. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 | `AutoValidateChanged` | `event EventHandler AutoValidateChanged` | Raised after `AutoValidate` was assigned a different value. |
 | `BreakpointChanged` | `event EventHandler<BreakpointChangedEventArgs> BreakpointChanged` | Raised after `ActiveBreakpoint` changes, once the overrides are applied. |
 | `Deactivate` | `event EventHandler Deactivate` | Raised when the form stops being the active window. |
@@ -3471,6 +3569,19 @@ Inherits `CancelEventArgs`.
 | `FormClosingEventArgs` | `FormClosingEventArgs(CloseReason closeReason)` | Describes an imminent `Form` close, matching `System.Windows.Forms.FormClosingEventArgs`: the `CloseReason` says who asked, and setting `Cancel` vetoes the close. |
 | `CloseReason` | `CloseReason CloseReason { get; }` | Why the form is closing. |
 
+#### `FormCollection`
+
+The forms whose window is open, in the order they opened: `OpenForms`.
+
+Implements `IEnumerable`, `IEnumerable<Form>`, `IReadOnlyCollection<Form>`, `IReadOnlyList<Form>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Count` | `int Count { get; }` | The number of open forms. |
+| `Item` | `Form this[int index] { get; }` | The open form at `index`. |
+| `Item` | `Form this[string name] { get; }` | The first open form whose `Name` is `name` (ignoring case), or `null`. |
+| `GetEnumerator` | `IEnumerator<Form> GetEnumerator()` |  |
+
 #### `FormCornerPreference`
 
 How the corners of a `Form`'s frame are drawn (`FormCornerPreference`).
@@ -3501,6 +3612,17 @@ Whether a `Form` is shown normally, minimized or maximized. Two-way: assigning `
 | `Normal` | `0` | The window occupies its `Bounds`. |
 | `Minimized` | `1` | The window is minimized (iconified). |
 | `Maximized` | `2` | The window fills the screen's working area. |
+
+#### `GetChildAtPointSkip`
+
+Which children `GetChildAtPoint` passes over.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | No child is skipped. |
+| `Invisible` | `1` | Invisible children are skipped. |
+| `Disabled` | `2` | Disabled children are skipped. |
+| `Transparent` | `4` | Transparent children are skipped (the toolkit has none, so this skips nothing). |
 
 #### `GiveFeedbackEventArgs`
 
@@ -4085,7 +4207,6 @@ Inherits `OwnerDrawnControl`.
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `MaxColumns` | `int MaxColumns { get; set; }` | The greatest number of columns the grid offers; at least one. |
 | `MaxRows` | `int MaxRows { get; set; }` | The greatest number of rows the grid offers; at least one. |
-| `PreferredSize` | `Size PreferredSize { get; }` | The natural pixel size of the grid plus its caption strip, under the current theme. |
 | `Rows` | `int Rows { get; }` | The hovered row count, or zero while nothing is hovered. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
 | `OnCanceled` | `protected virtual void OnCanceled(EventArgs e)` | Raises `Canceled`. |
@@ -4165,6 +4286,8 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `GroupBox` | `GroupBox()` |  |
+| `AutoSizeMode` | `AutoSizeMode AutoSizeMode { get; set; }` | How the auto-sized group box follows its content: `GrowOnly` (the default, as in Windows Forms) grows to fit and never shrinks, `GrowAndShrink` fits exactly. Has no effect while `AutoSize` is off. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×100. |
 | `DisplayRectangle` | `override Rectangle DisplayRectangle { get; }` | The area available to children: the client area inside the frame line and the caption strip, deflated by `Padding` — the owner-drawn counterpart of the WinForms group-box display rectangle. |
 | `FlatStyle` | `FlatStyle FlatStyle { get; set; }` | How the frame is drawn. `Standard` (the default) and `System` take the platform's frame where the backend offers one, as a `Button` does; `Flat` and `Popup` always paint the toolkit's single-line frame in the theme's colours. Changing it on a live control swaps the peer, keeping the children. |
@@ -4172,6 +4295,7 @@ Inherits `OwnerDrawnControl`.
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Whether this frame is currently rendered by a real platform widget. |
 | `TextImageRelation` | `TextImageRelation TextImageRelation { get; set; }` | Where the `Image` sits relative to the caption. Defaults to `ImageBeforeText`; set `TextBeforeImage` to put the icon after the text. The header is a single horizontal strip, so the before/after values are the meaningful ones. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 
 #### `GutterMarker`
 
@@ -4320,6 +4444,17 @@ The compile-time member lookup a `BindableAttribute` model gains.
 | --- | --- | --- |
 | `GetMemberAccessor` | `static Func<object, object> GetMemberAccessor(string memberName)` | The accessor for the named public readable property, or `null` when the type has no such member. |
 
+#### `IDataObject`
+
+Data in one or more named formats, as WinForms' `IDataObject`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GetDataPresent` | `bool GetDataPresent(string format)` | Whether data in `format` is present. |
+| `GetData` | `object GetData(string format)` | The data in `format`, or `null`. |
+| `GetFormats` | `string[] GetFormats()` | The formats present. |
+| `SetData` | `void SetData(string format, object data)` | Stores `data` under `format`. |
+
 #### `IGraphLayout`
 
 An automatic placement algorithm for a `GraphView` (or for any graph: it sees only arrays of value types, never a control). `ApplyGraphLayout` fills a `GraphLayoutGraph` from the view, calls `Arrange`, and copies the positions, edge routes and group frames back.
@@ -4354,7 +4489,7 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `IconLabel` | `IconLabel()` |  |
-| `AutoSize` | `bool AutoSize { get; set; }` | When `true`, the label sizes itself to fit image and text in the ambient font. Measured through the backend on realization and on every content change; before realization the wish is simply buffered. Defaults to `false`, matching Windows Forms. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | When `true`, the label sizes itself to fit image and text in the ambient font. Measured through the backend on realization and on every content change; before realization the wish is simply buffered. Defaults to `false`, matching Windows Forms. |
 | `Focusable` | `protected override bool Focusable { get; }` | Static text never takes keyboard focus (and so never joins the tab order). |
 | `ImageAlign` | `ContentAlignment ImageAlign { get; set; }` | Where the image anchors when it is the only content — a text-less `IconLabel` places its image by this rather than by `TextAlign`, matching Windows Forms. |
 | `Image` | `IImage Image { get; set; }` | The image shown beside the caption, or `null` for text only. |
@@ -4365,6 +4500,7 @@ Inherits `OwnerDrawnControl`.
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 | `ScaleControl` | `protected override void ScaleControl(SizeF factor)` | Scales this control's own pixel state — by default its `Bounds`, `Margin` and `Padding`. Override to scale pixel state of your own as well (call the base), or to keep a size the control computes itself (an auto-sized label keeps its measured size). Children are scaled separately, after this returns. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 
 #### `ImageDrawState`
 
@@ -4415,6 +4551,7 @@ Inherits `Component`. Implements `IDisposable`.
 | `AddPng` | `int AddPng(ReadOnlySpan<byte> png)` | Adds an image from encoded PNG bytes (any colour type and bit depth, interlaced or not, with `tRNS` transparency; see `ImageDecoder`) and returns its index. A decoded size other than `ImageSize` is resampled to fit with nearest-neighbor scaling — crisp for the icon-sized art this list holds, no filtering. |
 | `AddPng` | `int AddPng(string key, ReadOnlySpan<byte> png)` | Adds a decoded PNG under a lookup `key`; see `AddPng`. |
 | `AddPng` | `int AddPng(string key, ReadOnlySpan<byte> png, double scale)` | Adds one resolution of the image stored under `key`: `scale` 1 is the `ImageSize` original, 1.25, 1.5 and 2 are the crisp variants for those display scales, so a 16-pixel list takes 20-, 24- and 32-pixel art. The first call for a key creates the entry (from a larger variant, downsampled, until the 1x original arrives); later calls add variants to it. Drawing picks the variant closest to the size it draws at and scales only when none matches. Returns the entry's index. |
+| `AddRange` | `void AddRange(ImageList images)` | Appends a copy of every entry of `images`, in order, with its key, template flag and per-DPI variants; pixels of another `ImageSize` are resampled to this one. Animated entries share their `AnimatedImage`. Adding a list to itself copies the entries it had. |
 | `AddVariant` | `void AddVariant(int index, ReadOnlySpan<int> argb, int width, int height, double scale)` | Adds a variant of entry `index` at `scale` × `ImageSize` from row-major 32-bit ARGB pixels of `width` × `height`; pixels of another size are resampled to the scaled size. A variant at a scale already present replaces it. |
 | `Add` | `int Add(AnimatedImage image)` | Adds a still or animated `AnimatedImage` as an entry and returns its index — the same collection interface, so any control that draws from an image list (tree, list, tab, tool strip …) can carry an animated icon. The list registers an animated entry with the shared `AnimationClock` and raises `FrameChanged` as it advances; each frame is realized against the drawing backend and scaled into the icon slot exactly like a still entry. |
 | `Add` | `int Add(ReadOnlySpan<int> argb)` | Adds an image from row-major 32-bit ARGB pixels and returns its index. |
@@ -4426,6 +4563,7 @@ Inherits `Component`. Implements `IDisposable`.
 | `GetScales` | `double[] GetScales(int index)` | The scales stored for entry `index`, the 1x original first. |
 | `IndexOfKey` | `int IndexOfKey(string key)` | The index of the image stored under `key`, or `-1` when the key is empty or unknown. Keys are matched case-insensitively, exactly like the Windows Forms namesake. |
 | `IsTemplate` | `bool IsTemplate(int index)` | Whether entry `index` is a template image. |
+| `SetKeyName` | `void SetKeyName(int index, string name)` | Names entry `index`, so controls find it by `ImageKey`; a later name replaces an earlier one. The counterpart of Windows Forms' `Images.SetKeyName`. |
 | `SetTemplate` | `void SetTemplate(int index, bool isTemplate = true)` | Marks entry `index` as a template image: only its alpha channel counts, and it is painted in a colour that follows the state it is drawn in — `Tint` (by default the theme's text colour) at rest, the theme's selection text colour when selected and its disabled text colour when disabled. Monochrome icon sets stay legible on light and dark themes this way. |
 | `FrameChanged` | `event EventHandler FrameChanged` | Raised as any animated entry's frame advances, so every control drawing from this list can repaint. A control subscribes when the list is assigned and unsubscribes when it is replaced; the list keeps the shared `AnimationClock` ticking while it holds an animated entry. |
 
@@ -4638,6 +4776,19 @@ Inherits `EventArgs`.
 | `Handled` | `bool Handled { get; set; }` | Set by a handler to indicate the character was consumed. |
 | `KeyChar` | `char KeyChar { get; }` | The character produced. |
 
+#### `KeyStroke`
+
+One synthesized key press or release: a virtual key, or a character typed as it is (`Key` is `None`).
+
+Implements `IEquatable<KeyStroke>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `KeyStroke` | `KeyStroke(Keys Key, bool Down, char Character = '\0')` | One synthesized key press or release: a virtual key, or a character typed as it is (`Key` is `None`). |
+| `Character` | `char Character { get; init; }` | The character to type when `Key` is `None`. |
+| `Down` | `bool Down { get; init; }` | Whether the key goes down; `false` releases it. |
+| `Key` | `Keys Key { get; init; }` | The virtual key, or `None` for a character. |
+
 #### `Keys`
 
 Virtual key codes for the keys the toolkit reacts to. Values follow the Win32 virtual-key numbers so backends can forward them directly; letters and digits use their ASCII code. Like its Windows Forms namesake the enum doubles as key data: the `Shift`/`Control`/ `Alt` modifier bits combine with a key code to describe a chord such as `Keys.Control | Keys.S` for menu shortcuts.
@@ -4749,6 +4900,82 @@ Virtual key codes for the keys the toolkit reacts to. Values follow the Win32 vi
 | `F10` | `121` | F10. |
 | `F11` | `122` | F11. |
 | `F12` | `123` | F12. |
+| `LButton` | `1` | The left mouse button (`VK_LBUTTON`). |
+| `RButton` | `2` | The right mouse button (`VK_RBUTTON`). |
+| `Cancel` | `3` | Ctrl+Break (`VK_CANCEL`). |
+| `MButton` | `4` | The middle mouse button (`VK_MBUTTON`). |
+| `XButton1` | `5` | The first side mouse button (`VK_XBUTTON1`). |
+| `XButton2` | `6` | The second side mouse button (`VK_XBUTTON2`). |
+| `LineFeed` | `10` | Line feed. |
+| `Clear` | `12` | Clear (keypad 5 without Num Lock). |
+| `Pause` | `19` | Pause. |
+| `Capital` | `20` | Caps Lock (`VK_CAPITAL`). |
+| `CapsLock` | `20` | Alias of `Capital`. |
+| `KanaMode` | `21` | IME Kana mode. |
+| `HanguelMode` | `21` | IME Hanguel mode, alias of `KanaMode`. |
+| `HangulMode` | `21` | IME Hangul mode, alias of `KanaMode`. |
+| `JunjaMode` | `23` | IME Junja mode. |
+| `FinalMode` | `24` | IME final mode. |
+| `HanjaMode` | `25` | IME Hanja mode. |
+| `KanjiMode` | `25` | IME Kanji mode, alias of `HanjaMode`. |
+| `IMEConvert` | `28` | IME convert. |
+| `IMENonconvert` | `29` | IME nonconvert. |
+| `IMEAccept` | `30` | IME accept. |
+| `IMEAceept` | `30` | The misspelt WinForms alias of `IMEAccept`. |
+| `IMEModeChange` | `31` | IME mode change. |
+| `Select` | `41` | Select. |
+| `Print` | `42` | Print. |
+| `Execute` | `43` | Execute. |
+| `Snapshot` | `44` | Print Screen (`VK_SNAPSHOT`). |
+| `PrintScreen` | `44` | Alias of `Snapshot`. |
+| `Help` | `47` | Help. |
+| `LWin` | `91` | The left Windows (Super) key. |
+| `RWin` | `92` | The right Windows (Super) key. |
+| `Sleep` | `95` | Sleep. |
+| `Separator` | `108` | The keypad separator. |
+| `F13` | `124` | F13. |
+| `F14` | `125` | F14. |
+| `F15` | `126` | F15. |
+| `F16` | `127` | F16. |
+| `F17` | `128` | F17. |
+| `F18` | `129` | F18. |
+| `F19` | `130` | F19. |
+| `F20` | `131` | F20. |
+| `F21` | `132` | F21. |
+| `F22` | `133` | F22. |
+| `F23` | `134` | F23. |
+| `F24` | `135` | F24. |
+| `NumLock` | `144` | Num Lock. |
+| `Scroll` | `145` | Scroll Lock. |
+| `BrowserBack` | `166` | Browser back. |
+| `BrowserForward` | `167` | Browser forward. |
+| `BrowserRefresh` | `168` | Browser refresh. |
+| `BrowserStop` | `169` | Browser stop. |
+| `BrowserSearch` | `170` | Browser search. |
+| `BrowserFavorites` | `171` | Browser favorites. |
+| `BrowserHome` | `172` | Browser home. |
+| `VolumeMute` | `173` | Volume mute. |
+| `VolumeDown` | `174` | Volume down. |
+| `VolumeUp` | `175` | Volume up. |
+| `MediaNextTrack` | `176` | Media next track. |
+| `MediaPreviousTrack` | `177` | Media previous track. |
+| `MediaStop` | `178` | Media stop. |
+| `MediaPlayPause` | `179` | Media play/pause. |
+| `LaunchMail` | `180` | Launch mail. |
+| `SelectMedia` | `181` | Select media. |
+| `LaunchApplication1` | `182` | Launch application 1. |
+| `LaunchApplication2` | `183` | Launch application 2. |
+| `ProcessKey` | `229` | IME process key. |
+| `Packet` | `231` | A Unicode character passed as a key (`VK_PACKET`). |
+| `Attn` | `246` | Attn. |
+| `Crsel` | `247` | CrSel. |
+| `Exsel` | `248` | ExSel. |
+| `EraseEof` | `249` | Erase EOF. |
+| `Play` | `250` | Play. |
+| `Zoom` | `251` | Zoom. |
+| `NoName` | `252` | Reserved (`VK_NONAME`). |
+| `Pa1` | `253` | PA1. |
+| `OemClear` | `254` | Clear (`VK_OEM_CLEAR`). |
 | `KeyCode` | `65535` | The bit mask extracting the key code from key data. |
 | `Modifiers` | `-65536` | The bit mask extracting the modifier bits from key data. |
 | `Shift` | `65536` | The Shift modifier bit. |
@@ -4765,7 +4992,7 @@ Inherits `OwnerDrawnControl`.
 | --- | --- | --- |
 | `Label` | `Label()` |  |
 | `AutoEllipsis` | `bool AutoEllipsis { get; set; }` | Whether a caption that does not fit ends in an ellipsis ("…"), and hovering the label then shows the whole text in a tip, as in Windows Forms. The platform static ellipsizes it itself (Win32 `SS_ENDELLIPSIS`, GTK `PANGO_ELLIPSIZE_END`, Cocoa tail truncation); a painted label cuts the last line that fits. Defaults to `false`. |
-| `AutoSize` | `bool AutoSize { get; set; }` | When `true`, the label sizes itself to fit its content in the theme's default font. The size is computed through the backend's text measurement on realization and again on every `Text` change; before realization the wish is simply buffered. Without a width constraint the caption stays on one line and the width grows with it. Under one — docked Top, Bottom or Fill, anchored Left and Right, or a `MaximumSize` width — the caption word-wraps at that width the way it is painted, and the height is the wrapped line count times the line height; `MaximumSize` caps the result. Defaults to `false`, matching Windows Forms. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | When `true`, the label sizes itself to fit its content in the theme's default font. The size is computed through the backend's text measurement on realization and again on every `Text` change; before realization the wish is simply buffered. Without a width constraint the caption stays on one line and the width grows with it. Under one — docked Top, Bottom or Fill, anchored Left and Right, or a `MaximumSize` width — the caption word-wraps at that width the way it is painted, and the height is the wrapped line count times the line height; `MaximumSize` caps the result. Defaults to `false`, matching Windows Forms. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border drawn around the label — `None` or `FixedSingle`. Rendered natively on Win32 (`WS_BORDER`); GTK has no native label frame, so the value is not rendered there. A painted label draws it from the theme on every backend. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×23. |
 | `FlatStyle` | `FlatStyle FlatStyle { get; set; }` | The flat style the label is drawn in. Kept for Windows Forms parity and round-tripped by the designer; a label has no frame or face to flatten, so every style looks the same, as it does in Windows Forms. Defaults to `Standard`. |
@@ -4781,8 +5008,6 @@ Inherits `OwnerDrawnControl`.
 | `TextAlign` | `ContentAlignment TextAlign { get; set; }` | Where the text sits within the label's bounds. Win32 static controls honor the horizontal component plus a coarse vertical centering only; GTK honors all nine anchors. A label carrying an image is painted, and honors all nine everywhere. |
 | `TextImageRelation` | `TextImageRelation TextImageRelation { get; set; }` | How the image sits relative to the caption. Defaults to `ImageBeforeText` — the icon leads, the caption follows. |
 | `UseMnemonic` | `bool UseMnemonic { get; set; }` | Whether `&` in `Text` marks the following character as a mnemonic and renders it underlined (`&&` escapes a literal ampersand). Alt+mnemonic focuses the next tab stop after the label through the owning form's dialog-key chain — fed by owner-drawn surfaces; keys held inside native widgets cannot trigger it yet. Defaults to `true`. |
-| `GetPreferredSize` | `override Size GetPreferredSize(Size proposedSize)` | The size the control would like to be when offered `proposedSize`, as in Windows Forms. A zero component proposes no limit on that axis. The base answers the current `Size`; controls that size themselves (an auto-sized `Label`) measure their content, capped by `MaximumSize`. |
-| `OnAutoSizeChanged` | `protected virtual void OnAutoSizeChanged(EventArgs e)` | Raises `AutoSizeChanged`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
@@ -5569,6 +5794,7 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `MenuStrip` | `MenuStrip()` | Creates an empty menu bar. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×24. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `ImageList` | `ImageList ImageList { get; set; }` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms, or `null`. Kept on `Items`, so the strip carries no extra field. |
@@ -5587,6 +5813,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OpenDropDown` | `void OpenDropDown(int index)` | Opens the drop-down of the item at `index` below the bar. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 | `MenuActivate` | `event EventHandler MenuActivate` | Raised when the bar enters menu mode: the first of its drop-downs opens. |
 | `MenuDeactivate` | `event EventHandler MenuDeactivate` | Raised when the bar leaves menu mode: its open drop-down closed and none replaced it. |
 
@@ -5603,11 +5830,15 @@ Shows the platform's native message box — `MessageBoxW` on Windows, a `GtkMess
 | `Show` | `static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons)` | Shows `text` owned by `owner` under `caption` with the given button set. |
 | `Show` | `static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, IImage icon)` | Shows a message box owned by `owner` with a custom `icon` image and the given standard button set. |
 | `Show` | `static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)` | Shows `text` owned by (transient to) `owner` under `caption` with the given buttons and icon. The owner must be realized; an unrealized owner falls back to the running application backend without ownership. |
+| `Show` | `static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)` | Shows `text` owned by `owner` with the given buttons and icon, `defaultButton` focused. |
+| `Show` | `static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options)` | Shows `text` owned by `owner` with the given buttons, icon, focused button and `options`. |
 | `Show` | `static DialogResult Show(string text)` | Shows `text` with an OK button and no caption or icon. |
 | `Show` | `static DialogResult Show(string text, string caption)` | Shows `text` under `caption` with an OK button. |
 | `Show` | `static DialogResult Show(string text, string caption, MessageBoxButtons buttons)` | Shows `text` under `caption` with the given button set. |
 | `Show` | `static DialogResult Show(string text, string caption, MessageBoxButtons buttons, IImage icon)` | Shows a message box with a custom `icon` image (still or an `AnimatedImage`) and the given standard button set. |
 | `Show` | `static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)` | Shows `text` under `caption` with the given buttons and icon. |
+| `Show` | `static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)` | Shows `text` with the given buttons and icon, `defaultButton` focused. |
+| `Show` | `static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options)` | Shows `text` with the given buttons, icon, focused button and `options`. |
 | `Show` | `static int Show(Form owner, string text, string caption, IReadOnlyList<string> buttonLabels, IImage icon = null, MessageBoxIcon standardIcon = 0)` | The owner-taking counterpart of `Show`. |
 | `Show` | `static int Show(string text, string caption, IReadOnlyList<string> buttonLabels, IImage icon = null, MessageBoxIcon standardIcon = 0)` | Shows a message box with arbitrary `buttonLabels` (left to right) and an optional custom `icon` or standard `standardIcon` glyph, and returns the zero-based index of the button pressed, or -1 if the dialog was closed another way. |
 
@@ -5624,6 +5855,17 @@ The button set a message box offers. The numeric values match `System.Windows.Fo
 | `YesNo` | `4` | Yes and No. |
 | `RetryCancel` | `5` | Retry and Cancel. |
 
+#### `MessageBoxDefaultButton`
+
+Which button of a message box starts with the focus, so Enter presses it. The numeric values match `System.Windows.Forms.MessageBoxDefaultButton` and the Win32 `MB_DEFBUTTON*` flags.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Button1` | `0` | The first button. |
+| `Button2` | `256` | The second button. |
+| `Button3` | `512` | The third button. |
+| `Button4` | `768` | The fourth button (the Help button, where one is shown). |
+
 #### `MessageBoxIcon`
 
 The severity glyph a message box shows. The numeric values match `System.Windows.Forms.MessageBoxIcon` and the Win32 `MB_ICON*` flags.
@@ -5635,6 +5877,18 @@ The severity glyph a message box shows. The numeric values match `System.Windows
 | `Question` | `32` | A question mark. |
 | `Warning` | `48` | A yellow warning symbol. |
 | `Information` | `64` | A blue information symbol. |
+
+#### `MessageBoxOptions`
+
+How a message box is placed and laid out. The numeric values match `System.Windows.Forms.MessageBoxOptions` and the Win32 `MB_*` flags.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | No option. |
+| `DefaultDesktopOnly` | `131072` | Shown on the default desktop, even when the application runs on another (Windows only). |
+| `RightAlign` | `524288` | The text is right-aligned. |
+| `RtlReading` | `1048576` | Text and buttons read right to left. |
+| `ServiceNotification` | `2097152` | Shown on the active desktop, for a service (Windows only). |
 
 #### `MonthCalendar`
 
@@ -5955,6 +6209,28 @@ Implements `IEquatable<Padding>`.
 | `Top` | `int Top { get; init; }` | The spacing above the control. |
 | `Vertical` | `int Vertical { get; }` | The combined vertical spacing: `Top` + `Bottom`. |
 
+#### `PageSetupDialog`
+
+The platform's page setup dialog: paper, orientation and margins. It edits `PageSettings` (the `DefaultPageSettings` of `Document` when one is set) and writes the choice back after `OK`; Cancel changes nothing.
+
+Inherits `CommonDialog`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PageSetupDialog` | `PageSetupDialog()` | Creates a dialog bound to whatever backend the application runs on. |
+| `AllowMargins` | `bool AllowMargins { get; set; }` | Whether the user may change the margins. Default `true`. |
+| `AllowOrientation` | `bool AllowOrientation { get; set; }` | Whether the user may change the orientation. Default `true`. |
+| `AllowPaper` | `bool AllowPaper { get; set; }` | Whether the user may change the paper. Default `true`. |
+| `AllowPrinter` | `bool AllowPrinter { get; set; }` | Whether the user may pick another printer. Default `true`. |
+| `Document` | `PrintDocument Document { get; set; }` | The document whose `DefaultPageSettings` the dialog edits. |
+| `EnableMetric` | `bool EnableMetric { get; set; }` | Whether the dialog shows millimetres where the region measures in them. Default `false`. |
+| `MinMargins` | `Margins MinMargins { get; set; }` | The smallest margins the user may set, in hundredths of an inch; none by default. |
+| `PageSettings` | `PageSettings PageSettings { get; set; }` | The page layout the dialog edits. |
+| `PrinterSettings` | `PrinterSettings PrinterSettings { get; set; }` | The printer the page is set up for; the one `AllowPrinter` lets the user change. |
+| `ShowHelp` | `bool ShowHelp { get; set; }` | Whether the dialog shows a Help button, which raises `HelpRequest`. Default `false`. |
+| `ShowNetwork` | `bool ShowNetwork { get; set; }` | Whether the printer list offers network printers. Default `true`. |
+| `Reset` | `void Reset()` | Restores every option to its default and forgets the document and settings. |
+
 #### `PaintEventArgs`
 
 Carries the drawing surface and clip region to a paint handler. Valid only for the duration of that paint: canvas peers reuse one instance across frames (via `Reset`) so a steady-state repaint allocates nothing.
@@ -5980,6 +6256,8 @@ Inherits `OwnerDrawnControl`.
 | `AutoScrollMinSize` | `Size AutoScrollMinSize { get; set; }` | The least size the scrolled content has, however small the children are: a bar shows whenever the client area is smaller. Setting a new value turns `AutoScroll` on, as in Windows Forms. |
 | `AutoScrollPosition` | `Point AutoScrollPosition { get; set; }` | The scroll offset, negated exactly like its Windows Forms namesake: a panel scrolled 10px down reports (0, -10). Assigning accepts either sign and scrolls to the absolute offset. |
 | `AutoScroll` | `bool AutoScroll { get; set; }` | Whether the panel scrolls children that overflow its client area. Turning it off snaps the scroll offset back to zero. |
+| `AutoSizeMode` | `AutoSizeMode AutoSizeMode { get; set; }` | How the auto-sized panel follows its content: `GrowOnly` (the default, as in Windows Forms) grows to fit and never shrinks, `GrowAndShrink` fits exactly. Has no effect while `AutoSize` is off. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border drawn around the panel. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×100. |
 | `DisplayRectangle` | `override Rectangle DisplayRectangle { get; }` | The client rectangle available to content, with the band a visible scrollbar occupies taken out — exactly like Windows Forms, where showing a scrollbar shrinks the client area so docked and anchored children are never laid out underneath one. It stays at the unscrolled origin: children keep their logical bounds while the panel scrolls. |
@@ -5999,6 +6277,7 @@ Inherits `OwnerDrawnControl`.
 | `ScrollToControl` | `protected virtual Point ScrollToControl(Control activeControl)` | Where the content has to sit for `activeControl` to be in view: the `AutoScrollPosition` to scroll to. Override to change what bringing a control into view does — returning `AutoScrollPosition` keeps the panel where it is. |
 | `SetAutoScrollMargin` | `void SetAutoScrollMargin(int x, int y)` | Sets `AutoScrollMargin`; negative components count as 0. |
 | `SetDisplayRectLocation` | `protected void SetDisplayRectLocation(int x, int y)` | Scrolls so the content's top-left corner sits at (`x`, `y`): zero or negative, as `AutoScrollPosition` reads. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 | `Scroll` | `event EventHandler<ScrollEventArgs> Scroll` | Raised when the user scrolls — a bar's thumb, track or the wheel — and when focus or `ScrollControlIntoView` scrolls a child into view; once per axis that moved. Assigning `AutoScrollPosition` does not raise it. |
 
 #### `PathPickerBase`
@@ -6098,6 +6377,68 @@ Inherits `EventArgs`.
 | `KeyData` | `Keys KeyData { get; }` | The key code combined with the modifier bits. |
 | `Modifiers` | `Keys Modifiers { get; }` | The modifier bits (`Shift`, `Control`, `Alt`). |
 | `Shift` | `bool Shift { get; }` | Whether Shift was held. |
+
+#### `PrintDialog`
+
+The platform's print dialog: pick a printer, copies and pages. It edits `PrinterSettings` (those of `Document` when one is set) and writes the choice back after `OK`; Cancel changes nothing.
+
+Inherits `CommonDialog`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PrintDialog` | `PrintDialog()` | Creates a dialog bound to whatever backend the application runs on. |
+| `AllowCurrentPage` | `bool AllowCurrentPage { get; set; }` | Whether the dialog offers the current page as a range. Default `false`. |
+| `AllowPrintToFile` | `bool AllowPrintToFile { get; set; }` | Whether the dialog offers printing to a file. Default `true`. |
+| `AllowSelection` | `bool AllowSelection { get; set; }` | Whether the dialog offers the selection as a range. Default `false`. |
+| `AllowSomePages` | `bool AllowSomePages { get; set; }` | Whether the dialog offers a page range (`FromPage` to `ToPage`). Default `false`. |
+| `Document` | `PrintDocument Document { get; set; }` | The document whose `PrinterSettings` the dialog edits. |
+| `PrintToFile` | `bool PrintToFile { get; set; }` | Whether "print to file" is ticked; carries the user's choice after OK. Default `false`. |
+| `PrinterSettings` | `PrinterSettings PrinterSettings { get; set; }` | The settings the dialog edits: the document's, or settings of its own. |
+| `ShowHelp` | `bool ShowHelp { get; set; }` | Whether the dialog shows a Help button, which raises `HelpRequest`. Default `false`. |
+| `ShowNetwork` | `bool ShowNetwork { get; set; }` | Whether the dialog offers network printers. Default `true`. |
+| `UseEXDialog` | `bool UseEXDialog { get; set; }` | Whether Windows shows its newer print dialog instead of the classic one; the other platforms have one dialog. Default `false`. |
+| `Reset` | `void Reset()` | Restores every option to its default and forgets the document and settings. |
+
+#### `PrintPreviewControl`
+
+Shows the pages of a `PrintDocument` as they will print, as `System.Windows.Forms.PrintPreviewControl`: `Columns` × `Rows` pages from `StartPage` on, fitted to the control (`AutoZoom`) or at `Zoom`.
+
+Inherits `OwnerDrawnControl`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PrintPreviewControl` | `PrintPreviewControl()` |  |
+| `AutoZoom` | `bool AutoZoom { get; set; }` | Whether the zoom fits `Columns` × `Rows` pages into the control. Default `true`; setting `Zoom` clears it. |
+| `Columns` | `int Columns { get; set; }` | How many pages side by side. Default 1. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The size a control has before anything sets one, as in Windows Forms (a `Label` is 100×23); `Empty` here. Read once, from the constructor, so an override must return a constant and not touch the derived control's own fields. |
+| `Document` | `PrintDocument Document { get; set; }` | The document shown; setting it runs it again on the next paint. |
+| `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
+| `PageCount` | `int PageCount { get; }` | How many pages the document has, running it if it has not run yet; 0 without a document. |
+| `Rows` | `int Rows { get; set; }` | How many pages above one another. Default 1. |
+| `StartPage` | `int StartPage { get; set; }` | The page shown first (top-left), counting from 0; kept within the document's pages once they are known. |
+| `Zoom` | `double Zoom { get; set; }` | The scale of a page: 1 shows it at its size on paper, 0.5 at half. Reads the fitted zoom while `AutoZoom` is set; writing turns `AutoZoom` off. Default 0.3. |
+| `InvalidatePreview` | `void InvalidatePreview()` | Runs the document again on the next paint — call it after the data it prints changed. |
+| `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
+| `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
+| `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
+| `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
+| `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `OnStartPageChanged` | `protected virtual void OnStartPageChanged(EventArgs e)` | Raises `StartPageChanged`. |
+| `StartPageChanged` | `event EventHandler StartPageChanged` | Raised when `StartPage` changes. |
+
+#### `PrintPreviewDialog`
+
+A window around a `PrintPreviewControl`, as `System.Windows.Forms.PrintPreviewDialog`: a bar to print, zoom, show one to six pages at once, go to a page and close, over the preview of `Document`. Show it with `ShowDialog`.
+
+Inherits `Form`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PrintPreviewDialog` | `PrintPreviewDialog()` | An empty preview window. |
+| `Document` | `PrintDocument Document { get; set; }` | The document previewed. |
+| `PrintPreviewControl` | `PrintPreviewControl PrintPreviewControl { get; }` | The preview the window shows. |
 
 #### `ProgressBar`
 
@@ -6390,9 +6731,10 @@ Inherits `ButtonBase`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `RadioButton` | `RadioButton()` |  |
+| `RadioButton` | `RadioButton()` | Starts as `GrowAndShrink`, as Windows Forms does for check boxes and radio buttons: an auto-sized one always fits its caption exactly. |
 | `Appearance` | `Appearance Appearance { get; set; }` | Whether the button shows as a ring beside the caption (`Normal`) or as a toggle button in the platform's button style, pressed while checked (`Button`). The toggle look is painted (PRD §12). |
 | `AutoCheck` | `bool AutoCheck { get; set; }` | Whether a click, or arriving by keyboard focus, checks the button and unchecks its automatic siblings. Off, a click only raises `Click` and runs `Command`, and the button is left out of the group's automatic unchecking. Defaults to `true`. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `CheckAlign` | `ContentAlignment CheckAlign { get; set; }` | Where the ring sits; the caption takes the rest of the face. Defaults to `MiddleLeft`, the platform's place for it. |
 | `Checked` | `bool Checked { get; set; }` | Whether this button is the selected one in its group. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 104×24. |
@@ -6406,6 +6748,7 @@ Inherits `ButtonBase`.
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `Select` | `protected void Select()` | Selects this button (checking it) and raises `Click`. |
 | `AppearanceChanged` | `event EventHandler AppearanceChanged` | Raised when `Appearance` changes. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 | `CheckedChanged` | `event EventHandler CheckedChanged` | Raised when `Checked` changes. |
 
 #### `RangeSlider`
@@ -6959,6 +7302,31 @@ Inherits `FileDialog`. Implements `IDisposable`.
 | `ExpandedMode` | `bool ExpandedMode { get; set; }` | Whether the dialog opens with its folder browser expanded. Default `true`. |
 | `OverwritePrompt` | `bool OverwritePrompt { get; set; }` | Whether the user is asked before an existing file is overwritten. Default `true`. |
 
+#### `Screen`
+
+A display monitor, as WinForms' `System.Windows.Forms.Screen`: `AllScreens`, `PrimaryScreen`, the monitor a control, point or rectangle is on, and each monitor's `Bounds` and `WorkingArea`. Asks the running backend (`EnumDisplayMonitors` on Win32, `GdkMonitor` on GTK, `NSScreen` on Cocoa) on every call, so a monitor plugged in later shows.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `AllScreens` | `static Screen[] AllScreens { get; }` | Every monitor of the desktop, the primary one first. |
+| `BitsPerPixel` | `int BitsPerPixel { get; }` | The monitor's colour depth in bits per pixel. |
+| `Bounds` | `Rectangle Bounds { get; }` | The monitor's whole area, in screen coordinates. |
+| `DeviceName` | `string DeviceName { get; }` | The platform's name for the monitor. |
+| `PrimaryScreen` | `static Screen PrimaryScreen { get; }` | The primary monitor. |
+| `Primary` | `bool Primary { get; }` | Whether this is the primary monitor. |
+| `WorkingArea` | `Rectangle WorkingArea { get; }` | The monitor's area without task bars, docks and panels: where a window is fully visible. |
+| `Equals` | `override bool Equals(object obj)` |  |
+| `FromControl` | `static Screen FromControl(Control control)` | The monitor that holds the largest part of `control`, or the primary one for a control not on screen yet. |
+| `FromHandle` | `static Screen FromHandle(nint handle)` | The monitor that holds the largest part of the window of `handle`'s form, or the primary one. |
+| `FromPoint` | `static Screen FromPoint(Point point)` | The monitor that holds `point`, else the one nearest to it. |
+| `FromRectangle` | `static Screen FromRectangle(Rectangle rectangle)` | The monitor that holds the largest part of `rectangle`, else the one nearest to it. |
+| `GetBounds` | `static Rectangle GetBounds(Control control)` | The bounds of the monitor that holds the largest part of `control`. |
+| `GetBounds` | `static Rectangle GetBounds(Point point)` | The bounds of the monitor that holds `point`. |
+| `GetHashCode` | `override int GetHashCode()` |  |
+| `GetWorkingArea` | `static Rectangle GetWorkingArea(Control control)` | The working area of the monitor that holds the largest part of `control`. |
+| `GetWorkingArea` | `static Rectangle GetWorkingArea(Point point)` | The working area of the monitor that holds `point`. |
+| `ToString` | `override string ToString()` |  |
+
 #### `ScreenCaptureMode`
 
 What screen captures and recordings see of a `Form` (`FormScreenCaptureMode`).
@@ -6968,6 +7336,21 @@ What screen captures and recordings see of a `Form` (`FormScreenCaptureMode`).
 | `Allow` | `0` | The window is captured like any other. The default. |
 | `HideContent` | `1` | The window's place is captured, its content is not: it shows as a black rectangle. |
 | `HideWindow` | `2` | The window is left out of captures altogether; what is behind it shows instead. |
+
+#### `ScreenInfo`
+
+One monitor as a backend reports it, in screen coordinates (top-left origin of the primary monitor).
+
+Implements `IEquatable<ScreenInfo>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ScreenInfo` | `ScreenInfo(Rectangle Bounds, Rectangle WorkingArea, bool Primary, string DeviceName, int BitsPerPixel = 32)` | One monitor as a backend reports it, in screen coordinates (top-left origin of the primary monitor). |
+| `BitsPerPixel` | `int BitsPerPixel { get; init; }` | The colour depth. |
+| `Bounds` | `Rectangle Bounds { get; init; }` | The monitor's whole area. |
+| `DeviceName` | `string DeviceName { get; init; }` | The platform's name for it (`\\.\DISPLAY1`, a connector, a model). |
+| `Primary` | `bool Primary { get; init; }` | Whether it is the primary monitor. |
+| `WorkingArea` | `Rectangle WorkingArea { get; init; }` | The part not covered by task bars, docks and panels. |
 
 #### `ScrollBar`
 
@@ -7183,6 +7566,16 @@ What an asynchronous `SemanticRangesSource` is asked: colour the given range of 
 | `Snapshot` | `TextSnapshot Snapshot { get; }` | The text when the request was made; safe to read from any thread. |
 | `StartOffset` | `int StartOffset { get; }` | The start of the range to colour — the visible lines and a page around them. |
 
+#### `SendKeys`
+
+Sends keystrokes to the application as if the user typed them, in WinForms' `SendKeys` syntax: plain characters type themselves; `+` is Shift, `^` Control and `%` Alt for the next key or the parenthesised group; `~` is Enter; `{ENTER}`, `{TAB}`, `{F1}` … name a key, `{LEFT 3}` repeats it; `{+}`, `{^}`, `{%}`, `{~}`, `{(}`, `{)}`, `{{}`, `{}}` type the character.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Flush` | `static void Flush()` | Processes the messages waiting in the queue, the keys sent included. |
+| `SendWait` | `static void SendWait(string keys)` | Sends `keys` and waits until they were processed. |
+| `Send` | `static void Send(string keys)` | Sends `keys` and returns without waiting for them to be processed. |
+
 #### `SignatureHelp`
 
 A `SignatureHelpSource`'s answer: the overloads, which one fits and which parameter the caret is in.
@@ -7366,6 +7759,7 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `StatusStrip` | `StatusStrip()` | Creates an empty status bar with the size grip shown. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×22. |
 | `ImageList` | `ImageList ImageList { get; set; }` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms, or `null`. Kept on `Items`, so the strip carries no extra field. |
 | `Items` | `ToolStripItemCollection Items { get; }` | The panels. Mutating the collection (or any item in it) repaints the bar. |
@@ -7376,6 +7770,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 
 #### `Strings`
 
@@ -7403,6 +7798,12 @@ The built-in user-facing strings the toolkit itself renders, gathered behind set
 | `FindTimedOut` | `static string FindTimedOut { get; set; }` | What a `CodeTextBox` search reports when a regular expression ran past its timeout. |
 | `LinkedEditHint` | `static string LinkedEditHint { get; set; }` | The hint a `CodeTextBox` linked edit (an inline rename) shows after its line. |
 | `NoColor` | `static string NoColor { get; set; }` | What a `PropertyGrid` colour row shows when it holds no colour (an empty, nullable value — "automatic"). |
+| `PrintPreviewClose` | `static string PrintPreviewClose { get; set; }` | The close button of a `PrintPreviewDialog`. |
+| `PrintPreviewEmpty` | `static string PrintPreviewEmpty { get; set; }` | The text a `PrintPreviewControl` shows while its document has no pages or there is none. |
+| `PrintPreviewPage` | `static string PrintPreviewPage { get; set; }` | The label before the page number of a `PrintPreviewDialog`. |
+| `PrintPreviewPrint` | `static string PrintPreviewPrint { get; set; }` | The print button of a `PrintPreviewDialog`. |
+| `PrintPreviewTitle` | `static string PrintPreviewTitle { get; set; }` | The caption of a `PrintPreviewDialog`. |
+| `PrintPreviewZoomAuto` | `static string PrintPreviewZoomAuto { get; set; }` | The zoom entry of a `PrintPreviewDialog` that fits the pages into the window. |
 | `ReplaceAllButton` | `static string ReplaceAllButton { get; set; }` | A `CodeTextBox` replace bar's button replacing every match. |
 | `ReplaceButton` | `static string ReplaceButton { get; set; }` | A `CodeTextBox` replace bar's button replacing one match. |
 | `ReplacePlaceholder` | `static string ReplacePlaceholder { get; set; }` | The placeholder of a `CodeTextBox` find bar's replacement box. |
@@ -7420,7 +7821,91 @@ Desktop-wide user preferences an application may want to honour.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `Border3DSize` | `static Size Border3DSize { get; }` | The thickness of a three-dimensional border. |
+| `BorderSize` | `static Size BorderSize { get; }` | The thickness of a thin window border. |
+| `CaptionHeight` | `static int CaptionHeight { get; }` | The height of a window caption. |
+| `CaretBlinkTime` | `static int CaretBlinkTime { get; }` | The caret's blink half-period, in milliseconds. |
 | `ClientAreaAnimation` | `static bool ClientAreaAnimation { get; }` | Whether the user lets applications animate their content: `false` when a reduced-motion preference is set — Windows' "Show animations in Windows" (`SPI_GETCLIENTAREAANIMATION`), GTK's `gtk-enable-animations`, macOS' "Reduce motion". Skip fades, slides and smooth scrolling when it is off and show the end state at once. |
+| `ComputerName` | `static string ComputerName { get; }` | The computer's name. |
+| `CursorSize` | `static Size CursorSize { get; }` | The size of a cursor. |
+| `DoubleClickSize` | `static Size DoubleClickSize { get; }` | The area the second click of a double click must land in. |
+| `DoubleClickTime` | `static int DoubleClickTime { get; }` | The longest time between the clicks of a double click, in milliseconds. |
+| `DragFullWindows` | `static bool DragFullWindows { get; }` | Whether a dragged window shows its content while it moves. |
+| `DragSize` | `static Size DragSize { get; }` | The area the pointer may move in after a press before a drag starts. |
+| `FixedFrameBorderSize` | `static Size FixedFrameBorderSize { get; }` | The thickness of a fixed (not sizable) window frame. |
+| `FrameBorderSize` | `static Size FrameBorderSize { get; }` | The thickness of a sizable window frame. |
+| `HighContrast` | `static bool HighContrast { get; }` | Whether the desktop runs a high-contrast theme. |
+| `HorizontalScrollBarArrowWidth` | `static int HorizontalScrollBarArrowWidth { get; }` | The width of a horizontal scroll bar's arrow. |
+| `HorizontalScrollBarHeight` | `static int HorizontalScrollBarHeight { get; }` | The height of a horizontal scroll bar. |
+| `IconSize` | `static Size IconSize { get; }` | The size of a large icon. |
+| `KeyboardDelay` | `static int KeyboardDelay { get; }` | The keyboard repeat delay, 0 (shortest) to 3. |
+| `KeyboardSpeed` | `static int KeyboardSpeed { get; }` | The keyboard repeat speed, 0 (slowest) to 31. |
+| `MenuHeight` | `static int MenuHeight { get; }` | The height of one menu bar line. |
+| `MenuShowDelay` | `static int MenuShowDelay { get; }` | How long a submenu waits before it opens, in milliseconds. |
+| `MonitorCount` | `static int MonitorCount { get; }` | The number of display monitors. |
+| `MonitorsSameDisplayFormat` | `static bool MonitorsSameDisplayFormat { get; }` | Whether every monitor uses the same colour depth. |
+| `MouseButtonsSwapped` | `static bool MouseButtonsSwapped { get; }` | Whether the primary and secondary mouse buttons are swapped (a left-handed mouse). |
+| `MouseButtons` | `static int MouseButtons { get; }` | The number of mouse buttons. |
+| `MouseHoverSize` | `static Size MouseHoverSize { get; }` | The area the pointer may move in and still hover. |
+| `MouseHoverTime` | `static int MouseHoverTime { get; }` | How long the pointer rests before a hover, in milliseconds. |
+| `MousePresent` | `static bool MousePresent { get; }` | Whether a mouse is installed. Always `true` on a desktop. |
+| `MouseWheelPresent` | `static bool MouseWheelPresent { get; }` | Whether the mouse has a wheel. |
+| `MouseWheelScrollLines` | `static int MouseWheelScrollLines { get; }` | The lines one wheel notch scrolls. |
+| `PrimaryMonitorMaximizedWindowSize` | `static Size PrimaryMonitorMaximizedWindowSize { get; }` | The size of the primary monitor's working area. |
+| `PrimaryMonitorSize` | `static Size PrimaryMonitorSize { get; }` | The size of the primary monitor. |
+| `RightAlignedMenus` | `static bool RightAlignedMenus { get; }` | Whether the user interface is right to left: the current UI culture reads right to left. |
+| `SmallIconSize` | `static Size SmallIconSize { get; }` | The size of a small icon. |
+| `TerminalServerSession` | `static bool TerminalServerSession { get; }` | Whether the application runs in a remote session. |
+| `ToolWindowCaptionHeight` | `static int ToolWindowCaptionHeight { get; }` | The height of a tool window's caption. |
+| `UserDomainName` | `static string UserDomainName { get; }` | The user's domain, or the computer's name outside one. |
+| `UserName` | `static string UserName { get; }` | The name of the user the application runs as. |
+| `VerticalScrollBarArrowHeight` | `static int VerticalScrollBarArrowHeight { get; }` | The height of a vertical scroll bar's arrow. |
+| `VerticalScrollBarWidth` | `static int VerticalScrollBarWidth { get; }` | The width of a vertical scroll bar. |
+| `VirtualScreen` | `static Rectangle VirtualScreen { get; }` | The bounds of all monitors together. |
+| `WorkingArea` | `static Rectangle WorkingArea { get; }` | The primary monitor's working area: the desktop without task bars, docks and panels. |
+
+#### `SystemMetric`
+
+A desktop metric or setting a backend can report through `GetSystemMetric`; `SystemInformation` reads them. Lengths are device pixels.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `MouseButtonsSwapped` | `0` | Whether the primary and secondary mouse buttons are swapped: 1 or 0. |
+| `MouseButtons` | `1` | The number of mouse buttons. |
+| `MouseWheelScrollLines` | `2` | The lines one wheel notch scrolls. |
+| `DoubleClickTime` | `3` | The longest time between the clicks of a double click, in milliseconds. |
+| `DoubleClickWidth` | `4` | The width of the area the second click of a double click must land in, in pixels. |
+| `DoubleClickHeight` | `5` | The height of that area. |
+| `DragWidth` | `6` | The width of the area the pointer may move in before a drag starts, in pixels. |
+| `DragHeight` | `7` | The height of that area. |
+| `MouseHoverTime` | `8` | How long the pointer rests before a hover, in milliseconds. |
+| `MouseHoverWidth` | `9` | The width of the area the pointer may move in and still hover, in pixels. |
+| `MouseHoverHeight` | `10` | The height of that area. |
+| `MenuShowDelay` | `11` | How long a submenu waits before it opens, in milliseconds. |
+| `CaretBlinkTime` | `12` | The caret's blink half-period, in milliseconds. |
+| `KeyboardDelay` | `13` | The keyboard repeat delay, 0 (shortest) to 3. |
+| `KeyboardSpeed` | `14` | The keyboard repeat speed, 0 (slowest) to 31. |
+| `BorderWidth` | `15` | The width of a thin window border, in pixels. |
+| `BorderHeight` | `16` | The height of a thin window border. |
+| `Border3DWidth` | `17` | The width of a three-dimensional border, in pixels. |
+| `Border3DHeight` | `18` | The height of a three-dimensional border. |
+| `FixedFrameBorderWidth` | `19` | The width of a fixed (not sizable) window frame, in pixels. |
+| `FixedFrameBorderHeight` | `20` | The height of a fixed window frame. |
+| `FrameBorderWidth` | `21` | The width of a sizable window frame, in pixels. |
+| `FrameBorderHeight` | `22` | The height of a sizable window frame. |
+| `CaptionHeight` | `23` | The height of a window caption, in pixels. |
+| `ToolWindowCaptionHeight` | `24` | The height of a tool window's caption, in pixels. |
+| `MenuHeight` | `25` | The height of one menu bar line, in pixels. |
+| `VerticalScrollBarWidth` | `26` | The width of a vertical scroll bar, in pixels. |
+| `HorizontalScrollBarHeight` | `27` | The height of a horizontal scroll bar, in pixels. |
+| `VerticalScrollBarArrowHeight` | `28` | The height of a vertical scroll bar's arrow, in pixels. |
+| `HorizontalScrollBarArrowWidth` | `29` | The width of a horizontal scroll bar's arrow, in pixels. |
+| `IconWidth` | `30` | The width of a large icon, in pixels. |
+| `IconHeight` | `31` | The height of a large icon. |
+| `SmallIconWidth` | `32` | The width of a small icon, in pixels. |
+| `SmallIconHeight` | `33` | The height of a small icon. |
+| `CursorWidth` | `34` | The width of a cursor, in pixels. |
+| `CursorHeight` | `35` | The height of a cursor. |
 
 #### `TabAlignment`
 
@@ -7832,6 +8317,16 @@ What happens to a `TextMarker` when an edit removes all of its text.
 | `Collapse` | `0` | The marker stays, collapsed to zero length at the edit — and grows again with nothing. |
 | `Remove` | `1` | The marker is removed from its editor. |
 
+#### `ThreadExceptionDialog`
+
+The dialog `OnThreadException` shows for an exception nobody handled: the error glyph, the message, and Details / Continue / Quit, laid out as Windows Forms lays out its own. Details unfolds the exception text below the buttons. `ShowDialog` answers `Cancel` for Continue and `Abort` for Quit; a `WarningException` offers only Continue (and Help, answering `Yes`, when it names a help URL).
+
+Inherits `Form`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ThreadExceptionDialog` | `ThreadExceptionDialog(Exception t)` | Builds the dialog for `t`, measured on the running backend. |
+
 #### `TickStyle`
 
 Specifies where a `TrackBar` displays its tick marks.
@@ -7975,8 +8470,9 @@ Inherits `OwnerDrawnControl`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `ToolStrip` | `ToolStrip()` | Creates an empty toolbar. |
+| `ToolStrip` | `ToolStrip()` | Creates an empty toolbar, auto-sized as in Windows Forms. |
 | `AllowUserToOrderItems` | `bool AllowUserToOrderItems { get; set; }` | Whether dragging an item along the strip reorders it (PRD §14). Off by default, because a toolbar whose buttons move when you brush past them is worse than one that cannot be rearranged. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×25. |
 | `HasOverflow` | `bool HasOverflow { get; }` | Whether the bar currently needs the overflow chevron. |
 | `ImageList` | `ImageList ImageList { get; set; }` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms, or `null`. Kept on `Items`, so the strip carries no extra field. |
@@ -7987,6 +8483,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 | `ItemOrderChanged` | `event EventHandler<int> ItemOrderChanged` | Raised after a drag moved an item, with the index it landed on. |
 
 #### `ToolStripButton`
@@ -8206,6 +8703,7 @@ Base class for everything hosted by a strip — menu items, toolbar buttons, sep
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ToolStripItem` | `protected ToolStripItem()` |  |
+| `AutoSize` | `bool AutoSize { get; set; }` | Whether the strip measures the item — its padding, icon, caption and drop-down arrow — as in Windows Forms, where it defaults to `true`. Off, the item takes the width of its `Size`; the height is always the strip's row. |
 | `BackgroundImageLayout` | `ImageLayout BackgroundImageLayout { get; set; }` | How `BackgroundImage` is laid out over the item: `Tile` by default. |
 | `BackgroundImage` | `IImage BackgroundImage { get; set; }` | The image painted behind the item's icon and caption, laid out over its slot by `BackgroundImageLayout`; `null` (the default) for none. A hover or press highlight paints over it, as in Windows Forms. Kept in a part allocated on the first set, so an item without one pays a single null reference. |
 | `Command` | `ICommand Command { get; set; }` | The MVVM command this item invokes. `PerformClick` executes it, its `CanExecuteChanged` re-evaluates `Enabled`, and the hosting strip repaints — the same wiring a bound button gets. |
@@ -8215,6 +8713,7 @@ Base class for everything hosted by a strip — menu items, toolbar buttons, sep
 | `ImageList` | `ImageList ImageList { get; set; }` | The icon store `ImageIndex` indexes into: the item's own list, else the `ImageList` of the strip that hosts it (the only one Windows Forms has), or `null` for none. |
 | `Image` | `IImage Image { get; set; }` | A direct icon for the item; wins over `ImageList` + `ImageIndex`. |
 | `RightToLeftAutoMirrorImage` | `bool RightToLeftAutoMirrorImage { get; set; }` | Whether the icon is drawn flipped left to right when the hosting strip is right to left — for images that point somewhere (back, forward, indent). Off by default, as in Windows Forms. |
+| `Size` | `Size Size { get; set; }` | The designed size of the item. The strip lays the item out at this width while `AutoSize` is off (a zero width falls back to the measured one) and measures it otherwise; the height follows the strip's row either way. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary user data riding along with the item. |
 | `Text` | `string Text { get; set; }` | The caption. `&` marks the following character as the mnemonic (`&&` escapes a literal ampersand). |
 | `ToolTipText` | `string ToolTipText { get; set; }` | Hover text for this item, the moral equivalent of `ToolStripItem.ToolTipText`. An item owns no peer, so the tip is floated by the hosting `ToolStrip` rather than by the `ToolTip` component, which registers per `Control` — but the delays and the popup painting are the same ones. Empty or `null` means no tip. |
@@ -8478,6 +8977,7 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `TrackBar` | `TrackBar()` |  |
+| `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 104×45 — 45 being the height of a horizontal track bar at 96 DPI. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Whether the control is currently backed by a real platform slider. |
@@ -8498,6 +8998,7 @@ Inherits `OwnerDrawnControl`.
 | `OnRightToLeftLayoutChanged` | `protected virtual void OnRightToLeftLayoutChanged(EventArgs e)` | Raises `RightToLeftLayoutChanged`. |
 | `OnScroll` | `protected virtual void OnScroll(EventArgs e)` | Raises `Scroll`. |
 | `OnValueChanged` | `protected virtual void OnValueChanged(EventArgs e)` | Raises `ValueChanged`. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 | `RightToLeftLayoutChanged` | `event EventHandler RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `Scroll` | `event EventHandler Scroll` | Raised for every user gesture that moves the value — thumb drag, arrow and page keys, Home/End and track clicks — but never for programmatic `Value` writes, mirroring the `Scroll`/`ValueChanged` split. |
 | `ValueChanged` | `event EventHandler ValueChanged` | Raised when `Value` changes — live while the thumb is dragged. |
@@ -8894,6 +9395,16 @@ Inherits `EventArgs`.
 | `ShowFocus` | `bool ShowFocus { get; }` | Whether focus rectangles are shown now. |
 | `ShowKeyboard` | `bool ShowKeyboard { get; }` | Whether keyboard cues are shown now. |
 
+#### `UnhandledExceptionMode`
+
+What happens to an exception that escapes an event handler on the UI thread, set through `SetUnhandledExceptionMode`. The numeric values match `System.Windows.Forms.UnhandledExceptionMode`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Automatic` | `0` | Catch it and route it to `ThreadException` (or the `ThreadExceptionDialog`), except while a debugger is attached and nobody subscribed, so the debugger stops where it was thrown. A thread mode of `Automatic` defers to the application mode. |
+| `ThrowException` | `1` | Never catch it: it leaves the callback and ends the application (or, thrown from `Load` of the main form, leaves `Run`). |
+| `CatchException` | `2` | Always catch it and route it to `ThreadException`, debugger or not. |
+
 #### `UpDownBase`
 
 The spinner-field engine behind `NumericUpDown` and `DomainUpDown`: a hosted native `TextBox` fills the field, and the owner-drawn surface paints the themed up/down button column at the right edge. Clicking a button steps once; holding it autorepeats (500 ms initial delay, then every 50 ms); the Up/Down keys step as well, unless `InterceptArrowKeys` is off. `UpDownAlign` moves the button column to the left edge; `ReadOnly`, `TextAlign` and `BorderStyle` go to the native editor, so every backend shows them its own way.
@@ -8903,10 +9414,12 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `UpDownBase` | `protected UpDownBase()` | Creates the spinner shell and its hosted editor. |
+| `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The field's frame: `None` draws none, `FixedSingle` and `Fixed3D` (the default, as in Windows Forms) both draw the platform's field frame on the editor and the outline around the button column. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 120×23 — the height in Segoe UI 9 pt. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `InterceptArrowKeys` | `bool InterceptArrowKeys { get; set; }` | Whether the Up and Down keys step the value. Off, they reach the editor like any other key. Defaults to `true`. |
+| `PreferredHeight` | `int PreferredHeight { get; }` | The height of one line of the field's text plus its frame, measured through the backend; the current height before realization. |
 | `ReadOnly` | `bool ReadOnly { get; set; }` | Whether the text can only change through the spinner buttons and the arrow keys: the editor still shows, selects and copies it, but typing is refused, as in Windows Forms. Defaults to `false`. |
 | `TextAlign` | `ContentAlignment TextAlign { get; set; }` | How the text sits in the field: left, centred or right (only the column of the value counts, as for `TextAlign`). The counterpart of Windows Forms' `HorizontalAlignment` property. Defaults to `MiddleLeft`. |
 | `Text` | `override string Text { get; set; }` | The content of the hosted editor. Assigning counts as a pending user edit, committed at the next commit point. |
@@ -8923,6 +9436,7 @@ Inherits `OwnerDrawnControl`.
 | `UpButton` | `abstract void UpButton()` | Steps the value one increment up. |
 | `UpdateEditText` | `protected abstract void UpdateEditText()` | Rewrites the editor from the current value, clearing any pending edit. |
 | `ValidateEditText` | `protected abstract void ValidateEditText()` | Commits the editor's text into the value: parse and clamp, or revert when invalid. |
+| `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 
 #### `UserControl`
 
@@ -9207,7 +9721,7 @@ Inherits `EventArgs`.
 
 ### Namespace `Hawkynt.NativeForms.Backends`
 
-[`BackendRegistry`](#backendregistry) · [`ColorDialogFlags`](#colordialogflags) · [`ColorDialogOptions`](#colordialogoptions) · [`ContextMenuRequestedEventArgs`](#contextmenurequestedeventargs) · [`ExternalDropBridge`](#externaldropbridge) · [`FileDialogFilter`](#filedialogfilter) · [`FileDialogFlags`](#filedialogflags) · [`FileDialogKind`](#filedialogkind) · [`FileDialogOptions`](#filedialogoptions) · [`FontDialogFlags`](#fontdialogflags) · [`FontDialogOptions`](#fontdialogoptions) · [`FontDialogResult`](#fontdialogresult) · [`IButtonPeer`](#ibuttonpeer) · [`ICanvasPeer`](#icanvaspeer) · [`ICheckBoxPeer`](#icheckboxpeer) · [`IComboBoxPeer`](#icomboboxpeer) · [`IContainerPeer`](#icontainerpeer) · [`IControlPeer`](#icontrolpeer) · [`IFileDragSourcePeer`](#ifiledragsourcepeer) · [`IGroupBoxPeer`](#igroupboxpeer) · [`ILabelPeer`](#ilabelpeer) · [`ILinkLabelPeer`](#ilinklabelpeer) · [`IListBoxPeer`](#ilistboxpeer) · [`INotifyIconPeer`](#inotifyiconpeer) · [`IPlatformBackend`](#iplatformbackend) · [`IPopupPeer`](#ipopuppeer) · [`IProgressBarPeer`](#iprogressbarpeer) · [`IRadioButtonPeer`](#iradiobuttonpeer) · [`IRichTextBoxPeer`](#irichtextboxpeer) · [`IRightToLeftLayoutPeer`](#irighttoleftlayoutpeer) · [`IScrollBarPeer`](#iscrollbarpeer) · [`ITextBoxPeer`](#itextboxpeer) · [`ITimerPeer`](#itimerpeer) · [`ITrackBarPeer`](#itrackbarpeer) · [`ITrackBarTickPeer`](#itrackbartickpeer) · [`IVirtualFileDragSourcePeer`](#ivirtualfiledragsourcepeer) · [`IWebViewPeer`](#iwebviewpeer) · [`IWindowPeer`](#iwindowpeer)
+[`BackendRegistry`](#backendregistry) · [`ColorDialogFlags`](#colordialogflags) · [`ColorDialogOptions`](#colordialogoptions) · [`ContextMenuRequestedEventArgs`](#contextmenurequestedeventargs) · [`ExternalDropBridge`](#externaldropbridge) · [`FileDialogFilter`](#filedialogfilter) · [`FileDialogFlags`](#filedialogflags) · [`FileDialogKind`](#filedialogkind) · [`FileDialogOptions`](#filedialogoptions) · [`FontDialogFlags`](#fontdialogflags) · [`FontDialogOptions`](#fontdialogoptions) · [`FontDialogResult`](#fontdialogresult) · [`IButtonPeer`](#ibuttonpeer) · [`ICanvasPeer`](#icanvaspeer) · [`ICheckBoxPeer`](#icheckboxpeer) · [`IComboBoxPeer`](#icomboboxpeer) · [`IContainerPeer`](#icontainerpeer) · [`IControlPeer`](#icontrolpeer) · [`IFileDragSourcePeer`](#ifiledragsourcepeer) · [`IGroupBoxPeer`](#igroupboxpeer) · [`ILabelPeer`](#ilabelpeer) · [`ILinkLabelPeer`](#ilinklabelpeer) · [`IListBoxPeer`](#ilistboxpeer) · [`INotifyIconPeer`](#inotifyiconpeer) · [`IPlatformBackend`](#iplatformbackend) · [`IPopupPeer`](#ipopuppeer) · [`IPrintJob`](#iprintjob) · [`IPrintSystem`](#iprintsystem) · [`IProgressBarPeer`](#iprogressbarpeer) · [`IRadioButtonPeer`](#iradiobuttonpeer) · [`IRichTextBoxPeer`](#irichtextboxpeer) · [`IRightToLeftLayoutPeer`](#irighttoleftlayoutpeer) · [`IScrollBarPeer`](#iscrollbarpeer) · [`ITextBoxPeer`](#itextboxpeer) · [`ITimerPeer`](#itimerpeer) · [`ITrackBarPeer`](#itrackbarpeer) · [`ITrackBarTickPeer`](#itrackbartickpeer) · [`IVirtualFileDragSourcePeer`](#ivirtualfiledragsourcepeer) · [`IWebViewPeer`](#iwebviewpeer) · [`IWindowPeer`](#iwindowpeer) · [`PageSetupChoice`](#pagesetupchoice) · [`PageSetupDialogFlags`](#pagesetupdialogflags) · [`PageSetupDialogOptions`](#pagesetupdialogoptions) · [`PrintDialogFlags`](#printdialogflags) · [`PrintDialogOptions`](#printdialogoptions) · [`PrintJobOptions`](#printjoboptions) · [`PrinterChoice`](#printerchoice)
 
 #### `BackendRegistry`
 
@@ -9579,8 +10093,11 @@ A platform toolkit binding. One implementation exists per windowing system (Win3
 | `IsSupported` | `bool IsSupported { get; }` | Whether this backend can run on the current OS. The registry uses it to pick a backend; a backend compiled into an app for another platform simply reports `false`. |
 | `IsWebViewAvailable` | `bool IsWebViewAvailable { get; }` | Whether this backend can host a browser engine right now — the engine library is present and its runtime installed. Cheap enough to ask before creating a `WebView`; defaults to `false`, so a backend without an engine needs no code to report that. |
 | `Name` | `string Name { get; }` | A short, stable identifier used in diagnostics (for example `"Win32"`). |
+| `Printing` | `IPrintSystem Printing { get; }` | The platform's printing — printers, the print and page setup dialogs, print jobs — or `null` where it has none, which is the default, so a backend opts in by overriding. Created on first use; nothing about printing is loaded before. |
+| `TextUnitsPerPoint` | `double TextUnitsPerPoint { get; }` | How many of the units `MeasureText` answers in one typographic point of a font covers: 96/72 times `GetDpiScale` where a unit is a 96-DPI pixel (Win32, GTK), 1 where it is the point itself (Cocoa). Printing turns measured text into paper lengths with it, so text measured on screen fits the page it is printed on. |
 | `Theme` | `ITheme Theme { get; }` | The native theme (colors, font, metrics) owner-drawn controls paint with. |
 | `Beep` | `void Beep()` | Plays the platform's alert sound — the one a text field makes when it refuses a key. Nothing where the platform has none. |
+| `ClearClipboard` | `void ClearClipboard()` | Empties the system clipboard. The default replaces its content with nothing it can (no-op). |
 | `CreateBitmapSurface` | `IBitmapSurface CreateBitmapSurface(int width, int height, Color background)` | Creates an off-screen bitmap of `width` × `height` pixels, filled with `background`, that can be drawn on through `Graphics`, drawn as an image and read back as ARGB pixels. The surface is opaque; see `IBitmapSurface`. The default throws, so a backend that predates the member keeps compiling. |
 | `CreateButton` | `IButtonPeer CreateButton()` | Creates an unrealized push-button peer. |
 | `CreateCanvas` | `ICanvasPeer CreateCanvas()` | Creates an unrealized owner-draw canvas peer (the surface all custom controls use). |
@@ -9602,10 +10119,16 @@ A platform toolkit binding. One implementation exists per windowing system (Win3
 | `CreateTrackBar` | `ITrackBarPeer CreateTrackBar(bool vertical)` | Creates a native slider peer, or `null` to decline (PRD §12). |
 | `CreateWebView` | `IWebViewPeer CreateWebView()` | Creates a browser-engine peer, or `null` when there is no engine — the default. A `null` makes the `WebView` realize as its themed placeholder. |
 | `CreateWindow` | `IWindowPeer CreateWindow()` | Creates an unrealized top-level window peer. |
+| `DoEvents` | `void DoEvents()` | Processes the messages waiting in the loop's queue and returns without waiting for more: the seam behind `DoEvents`. The default does nothing. |
+| `GetClipboardImage` | `IImage GetClipboardImage()` | The image on the clipboard, as an image of this backend, or `null` (the default). |
 | `GetClipboardText` | `string GetClipboardText()` | Reads the plain-text content of the system clipboard, or `null` when it holds no text. The seam behind paste gestures (a grid's Ctrl+V); non-text formats are not part of the contract. |
 | `GetCursorPosition` | `Point? GetCursorPosition()` | The pointer's current position in screen coordinates (top-left origin, the space `PointToScreen` maps into), or `null` when the platform cannot report it — the default, so a backend that predates the member keeps compiling. |
 | `GetDpiScale` | `double GetDpiScale()` | The ratio of device pixels to logical (96-DPI) pixels on the primary monitor — 1.0 at 100%, 1.5 at 150%, and so on. The groundwork for per-monitor DPI awareness: callers map logical lengths through it (see `LogicalToDevice`); per-monitor rescale on window move is tracked separately in `docs/PRD.md` §8. |
+| `GetModifierKeys` | `Keys GetModifierKeys()` | The modifier keys held down right now, outside any key event — the seam behind `ModifierKeys`. The default reports none. |
+| `GetMouseButtons` | `MouseButtons GetMouseButtons()` | The mouse buttons held down right now, outside any mouse event — the seam behind `MouseButtons`. The default reports none. |
 | `GetScreenSize` | `Size GetScreenSize()` | The pixel size of the primary screen. The core uses it to place forms whose `StartPosition` asks for centering — the policy stays platform-agnostic and the peers only ever see the resulting bounds. |
+| `GetScreens` | `IReadOnlyList<ScreenInfo> GetScreens()` | The monitors of the desktop — the seam behind `Screen` — or `null` when the platform cannot enumerate them (the default): the core then reports one screen of `GetScreenSize`. |
+| `GetSystemMetric` | `int? GetSystemMetric(SystemMetric metric)` | One desktop metric or setting — the seam behind `SystemInformation` — or `null` when the platform has none (the default): the core then answers with the Windows default at 96 DPI. |
 | `HandledFileDialogFlags` | `FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options)` | Which of the checks in `options` the dialog this backend would show for them performs itself (overwrite and create prompts, existence checks, extension adding …); the core runs the rest after the dialog answers. The default claims none. |
 | `MeasureText` | `Size MeasureText(string text, Font font)` | Measures the pixel size `text` would occupy in `font`, without needing a paint surface — the seam auto-sizing controls use before and between paints. Uses the same native text engine as `MeasureText`, so both agree. |
 | `OpenUri` | `bool OpenUri(string uri)` | Hands an absolute URI — a web address, a `file:` URI of a document, a `mailto:` link — to whatever the desktop opens it with (the browser, the help viewer, the mail client) and returns whether the platform accepted it. The seam behind `ShowHelp`. The default declines, so a backend opts in by overriding rather than being broken by a new member. |
@@ -9613,8 +10136,11 @@ A platform toolkit binding. One implementation exists per windowing system (Win3
 | `Quit` | `void Quit()` | Requests that the running message loop exit. |
 | `Run` | `void Run(IWindowPeer mainWindow)` | Enters the platform message loop and blocks until the main window closes or `Quit` is called. Must be invoked on the thread that created the widgets. |
 | `SampleScreenPixel` | `Color SampleScreenPixel(Point screen)` | Reads the on-screen colour at a screen point — the eyedropper's source. Returns `Empty` when the platform cannot sample the screen (Wayland forbids reading other surfaces, the placeholder backends do not implement it), so a caller falls back gracefully. |
+| `SendKeys` | `bool SendKeys(ReadOnlySpan<KeyStroke> strokes)` | Synthesizes key strokes as if the user typed them, into whichever window has the keyboard focus — the seam behind `SendKeys`. Returns whether the platform did; the default declines, and the core delivers the keys to the focused control of the active form itself. |
 | `SetApplicationAppearance` | `void SetApplicationAppearance(bool? dark)` | Requests dark or light native chrome for an explicit application theme. A null value restores the desktop appearance. |
+| `SetClipboardImage` | `bool SetClipboardImage(IImage image)` | Places an image this backend created on the clipboard, replacing its content. Returns whether it did; the default declines. |
 | `SetClipboardText` | `void SetClipboardText(string text)` | Places plain text on the system clipboard, replacing its current content. The seam behind copy gestures (a grid's Ctrl+C); non-text formats are not part of the contract. |
+| `SetIdleHandler` | `bool SetIdleHandler(Action handler)` | Asks the loop to call `handler` each time it has processed what was waiting and is about to wait, or stops that for `null`: the seam behind `Idle`. Returns whether the backend does it; the default declines, and the core raises the event from a timer instead. |
 | `SetLiteRendering` | `void SetLiteRendering(bool lite)` | Tells the backend that `RenderingMode` switched to or from `Lite`: turn decorative anti-aliasing off and skip an off-screen buffer of its own where the platform already buffers. The default does nothing. |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` | Shows the platform's native color picker preselecting `color`, application-modal. Returns the chosen color, or `null` when cancelled. |
 | `ShowColorDialog` | `Color? ShowColorDialog(in ColorDialogOptions options)` | Shows the platform's native color picker with the full option set of `ColorDialog`. Returns the chosen color, or `null` when cancelled. The default ignores every option but the color. |
@@ -9622,6 +10148,7 @@ A platform toolkit binding. One implementation exists per windowing system (Win3
 | `ShowFontDialog` | `Font? ShowFontDialog(Font font)` | Shows the platform's native font picker preselecting `font`, application-modal. Returns the chosen font, or `null` when cancelled. |
 | `ShowFontDialog` | `FontDialogResult? ShowFontDialog(in FontDialogOptions options)` | Shows the platform's native font picker with the full option set of `FontDialog`. Returns the chosen font and text colour, or `null` when cancelled. The default ignores every option but the font and hands the colour back unchanged. |
 | `ShowMessageBox` | `DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer owner = null)` | Shows the platform's native message box, application-modal, and blocks until the user picks a button. With an `owner` the box is owned by (transient to) that window. Returns which button was pressed. |
+| `ShowMessageBox` | `DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options, IWindowPeer owner)` | Shows the native message box like `ShowMessageBox`, with the button that starts focused and the `MessageBoxOptions` the platform knows. The default forwards without them. |
 | `ThemeChanged` | `event EventHandler ThemeChanged` | Raised after the desktop theme changes (light/dark switch, accent or system-color change, high-contrast toggle). By the time it fires, `Theme` already serves the fresh values; realized owner-drawn controls re-read it and repaint. |
 
 #### `IPopupPeer`
@@ -9644,6 +10171,30 @@ Implements `ICanvasPeer`, `IContainerPeer`, `IControlPeer`, `IDisposable`.
 | `SetParentPopup` | `void SetParentPopup(IPopupPeer parent)` | Anchors this surface to another popup as its parent instead of the owning window — the relationship a submenu has to the menu level that opened it. On a stacked-popup display server (Wayland) a nested popup must chain to the top-most mapped popup, not the root window, or the server refuses to map it and the submenu never appears. Must be set before `ShowAt`. A backend whose popups are free-floating top-levels (Win32) needs nothing here, hence the no-op default. |
 | `ShowAt` | `void ShowAt(Point screenLocation, Size size)` | Shows the surface at the given screen position with the given size, arming light dismiss unless `LightDismiss` was turned off. |
 | `Dismissed` | `event EventHandler Dismissed` | Raised when the user dismisses the surface: a click outside it, loss of the activation/grab that keeps it up, or Escape. The surface is hidden first, then the event is raised. |
+
+#### `IPrintJob`
+
+One document on its way to a printer: pages in order, then `End`.
+
+Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `End` | `void End(bool cancelled)` | Finishes the job: sends it, or throws it away when `cancelled`. |
+| `PrintPage` | `void PrintPage(PageRecording page)` | Prints one page; `Render` draws it onto the printer's surface. |
+
+#### `IPrintSystem`
+
+A platform's printing: its printers, its print and page setup dialogs, and print jobs. Reached through `Printing`, which is `null` where the platform has none.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DefaultPaperSize` | `PaperSize DefaultPaperSize { get; }` | The default printer's paper, or `null` to use the region's (Letter or A4). |
+| `DefaultPrinterName` | `string DefaultPrinterName { get; }` | The platform's default printer, or `null` when there is none. |
+| `InstalledPrinters` | `IReadOnlyList<string> InstalledPrinters { get; }` | The printers the platform knows, by name. |
+| `ShowPageSetupDialog` | `PageSetupChoice? ShowPageSetupDialog(in PageSetupDialogOptions options)` | Shows the platform's page setup dialog, application-modal. Returns the chosen page, or `null` when the user cancelled. |
+| `ShowPrintDialog` | `PrinterChoice? ShowPrintDialog(in PrintDialogOptions options)` | Shows the platform's print dialog, application-modal. Returns what the user chose, or `null` when they cancelled. |
+| `StartJob` | `IPrintJob StartJob(in PrintJobOptions options)` | Starts a print job on the chosen printer; the pages follow through `PrintPage`. |
 
 #### `IProgressBarPeer`
 
@@ -9828,6 +10379,7 @@ Implements `IContainerPeer`, `IControlPeer`, `IDisposable`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `UICues` | `UICues UICues { get; }` | The cues the window shows now: `ShowFocus` and `ShowKeyboard` — `WM_QUERYUISTATE` on Win32, `focus-visible` and `mnemonics-visible` on GTK. A platform that always shows both (macOS) keeps the default. |
+| `Activate` | `void Activate()` | Brings the window to the front and gives it the keyboard focus, as far as the platform lets an application take the focus — the seam behind `Activate`. The default does nothing. |
 | `Close` | `void Close()` | Closes the window as the native close button would: `Closed` is raised, and a modal loop started by `RunModal` ends. |
 | `InvokeWhenPainted` | `void InvokeWhenPainted(Action action)` | Runs `action` once, when the window has painted for the first time after `Show` (at once when it already has): Win32 paints synchronously as it shows, GTK after its first `draw`. The default runs it at once, for a backend that cannot tell. The seam behind `Shown`. |
 | `RunModal` | `void RunModal(IWindowPeer owner)` | Shows the window modally: input to `owner` (when given) is blocked and a nested native message loop runs until the window closes. On close the window is hidden — not destroyed — so the caller still owns the peer and disposes it normally. Blocks until closed. |
@@ -9866,6 +10418,111 @@ Implements `IContainerPeer`, `IControlPeer`, `IDisposable`.
 | `MoveSizeStarted` | `event EventHandler MoveSizeStarted` | Raised when the user starts moving or resizing the window by its frame — `WM_ENTERSIZEMOVE` on Win32, the first `configure-event` change with the pointer button held on GTK, `windowWillMove:` or `windowWillStartLiveResize:` with the button held on macOS. The seam behind `ResizeBegin`. A backend whose window manager does not report the start of the gesture keeps the default, which never raises it. |
 | `UICuesChanged` | `event EventHandler<UICuesEventArgs> UICuesChanged` | Raised when the window starts or stops showing a cue (the first Alt or Tab shows them on Windows and GTK), with the cues shown now and the ones that changed — `WM_UPDATEUISTATE` on Win32, the property notifications on GTK. The seam behind `ChangeUICues`. |
 | `WindowStateChanged` | `event EventHandler<FormWindowState> WindowStateChanged` | Raised when the native window is minimized, maximized or restored — from `WM_SIZE`'s state word on Win32, from the `window-state-event` signal on GTK. |
+
+#### `PageSetupChoice`
+
+A page layout — the marshalled form of `PageSettings`; lengths in hundredths of an inch.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Landscape` | `bool Landscape { get; init; }` | Whether the page lies across the paper. |
+| `MarginBottom` | `int MarginBottom { get; init; }` | The bottom margin. |
+| `MarginLeft` | `int MarginLeft { get; init; }` | The left margin. |
+| `MarginRight` | `int MarginRight { get; init; }` | The right margin. |
+| `MarginTop` | `int MarginTop { get; init; }` | The top margin. |
+| `PaperHeight` | `int PaperHeight { get; init; }` | The paper's portrait height. |
+| `PaperName` | `string PaperName { get; init; }` | The paper's name. |
+| `PaperRawKind` | `int PaperRawKind { get; init; }` | The paper's number as a Windows driver knows it (`RawKind`); 0 for a custom size. |
+| `PaperWidth` | `int PaperWidth { get; init; }` | The paper's portrait width. |
+| `PrinterName` | `string PrinterName { get; init; }` | The printer, by name, where the dialog lets the user pick one; otherwise empty. |
+| `ApplyTo` | `void ApplyTo(PageSettings settings)` | Writes the choice into `settings`; the printer only when one is named. |
+| `From` | `static PageSetupChoice From(PageSettings settings)` | The settings' current values. |
+
+#### `PageSetupDialogFlags`
+
+The behaviour switches of a page setup dialog (`Flags`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | Nothing set. |
+| `AllowMargins` | `1` | The user may change the margins. |
+| `AllowOrientation` | `2` | The user may change the orientation. |
+| `AllowPaper` | `4` | The user may change the paper. |
+| `AllowPrinter` | `8` | The user may pick another printer. |
+| `EnableMetric` | `16` | The dialog shows millimetres where the user's region measures in them. |
+| `ShowNetwork` | `32` | The printer list offers network printers. |
+| `ShowHelp` | `64` | The dialog shows a Help button (`HelpRequested`). |
+
+#### `PageSetupDialogOptions`
+
+Everything a backend needs to show the page setup dialog — the marshalled form of `PageSetupDialog`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Flags` | `PageSetupDialogFlags Flags { get; init; }` | The behaviour switches. |
+| `HelpRequested` | `Action HelpRequested { get; init; }` | Called when the user presses the Help button `ShowHelp` asked for. |
+| `MinMarginBottom` | `int MinMarginBottom { get; init; }` | The smallest bottom margin. |
+| `MinMarginLeft` | `int MinMarginLeft { get; init; }` | The smallest left margin the user may set, in hundredths of an inch. |
+| `MinMarginRight` | `int MinMarginRight { get; init; }` | The smallest right margin. |
+| `MinMarginTop` | `int MinMarginTop { get; init; }` | The smallest top margin. |
+| `Page` | `PageSetupChoice Page { get; init; }` | The page preselected. |
+| `Has` | `bool Has(PageSetupDialogFlags flag)` | Whether `flag` is set in `Flags`. |
+
+#### `PrintDialogFlags`
+
+The behaviour switches of a print dialog (`Flags`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | Nothing set. |
+| `AllowSomePages` | `1` | The user may pick a page range. |
+| `AllowSelection` | `2` | The user may print the selection. |
+| `AllowCurrentPage` | `4` | The user may print the current page. |
+| `AllowPrintToFile` | `8` | The dialog offers printing to a file. |
+| `ShowNetwork` | `16` | The dialog offers network printers. |
+| `ShowHelp` | `32` | The dialog shows a Help button (`HelpRequested`). |
+| `UseEXDialog` | `64` | The Windows 2000-and-later dialog, not the classic one, where the platform has both. |
+
+#### `PrintDialogOptions`
+
+Everything a backend needs to show the print dialog — the marshalled form of `PrintDialog`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Flags` | `PrintDialogFlags Flags { get; init; }` | The behaviour switches. |
+| `HelpRequested` | `Action HelpRequested { get; init; }` | Called when the user presses the Help button `ShowHelp` asked for. |
+| `MaximumPage` | `int MaximumPage { get; init; }` | The highest page number the range accepts. |
+| `MinimumPage` | `int MinimumPage { get; init; }` | The lowest page number the range accepts. |
+| `Printer` | `PrinterChoice Printer { get; init; }` | The printer and settings preselected. |
+| `Has` | `bool Has(PrintDialogFlags flag)` | Whether `flag` is set in `Flags`. |
+
+#### `PrintJobOptions`
+
+What a print job is started with.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DocumentName` | `string DocumentName { get; init; }` | The name the printer queue shows. |
+| `Page` | `PageSetupChoice Page { get; init; }` | The page every page starts as; each `PageRecording` carries its own. |
+| `Printer` | `PrinterChoice Printer { get; init; }` | The printer and how to print. |
+
+#### `PrinterChoice`
+
+A printer and how to print on it — the marshalled form of `PrinterSettings`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Collate` | `bool Collate { get; init; }` | Whether copies are collated. |
+| `Copies` | `short Copies { get; init; }` | How many copies. |
+| `Duplex` | `Duplex Duplex { get; init; }` | Both sides, and how. |
+| `FromPage` | `int FromPage { get; init; }` | The first page under `SomePages`. |
+| `PrintFileName` | `string PrintFileName { get; init; }` | The file `PrintToFile` writes; empty to ask. |
+| `PrintRange` | `PrintRange PrintRange { get; init; }` | Which pages. |
+| `PrintToFile` | `bool PrintToFile { get; init; }` | Whether the output goes to `PrintFileName`. |
+| `PrinterName` | `string PrinterName { get; init; }` | The printer, by name; empty for the default printer. |
+| `ToPage` | `int ToPage { get; init; }` | The last page under `SomePages`. |
+| `ApplyTo` | `void ApplyTo(PrinterSettings settings)` | Writes the choice into `settings`. |
+| `From` | `static PrinterChoice From(PrinterSettings settings)` | The settings' current values. |
 
 ### Namespace `Hawkynt.NativeForms.ComponentModel`
 
@@ -10300,7 +10957,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeParts`](#themeparts) · [`ThemeResource`](#themeresource)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`FillMode`](#fillmode) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeParts`](#themeparts) · [`ThemeResource`](#themeresource)
 
 #### `AnimatedImage`
 
@@ -10420,6 +11077,15 @@ Implements `ITheme`.
 | `SelectionBackground` | `Color SelectionBackground { get; }` | Background of a selected item. |
 | `SelectionText` | `Color SelectionText { get; }` | Text color on a selected item. |
 | `WindowBackground` | `Color WindowBackground { get; }` | Background of a top-level window. |
+
+#### `FillMode`
+
+Which points `FillPath` counts as inside, with the names and values of GDI+'s `System.Drawing.Drawing2D.FillMode`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Alternate` | `0` | The even-odd rule: a point is inside when a ray from it crosses the outlines an odd number of times, so a figure inside another cuts a hole whichever way it is wound. GDI+'s default for a path. |
+| `Winding` | `1` | The nonzero winding rule: a point is inside unless the outlines wind around it as often one way as the other. |
 
 #### `Font`
 
@@ -10571,6 +11237,7 @@ The drawing surface passed to a control's paint handler. A minimal, immediate-mo
 | `Ellipsize` | `string Ellipsize(string text, Font font, int maxWidth)` | Fits `text` to `maxWidth` pixels: the same string when it already fits, otherwise the longest prefix of whole grapheme clusters that fits together with a trailing "…" — or "…" alone. Empty when not even "…" fits or the width is zero or negative. Measured with `MeasureText`, so the answer is what this surface will draw; results are memoized, so a repaint allocates nothing. |
 | `FillEllipse` | `void FillEllipse(Color color, Rectangle bounds)` | Fills an ellipse inscribed in the given bounds. |
 | `FillGradient` | `void FillGradient(Color start, Color end, Rectangle bounds, GradientDirection direction, int radius = 0)` | Fills a rectangle — rounded when `radius` is positive — with a linear gradient: the first row (or column) is `start`, the last `end`, every channel including alpha linear in between. The radius is clamped to half the shorter side. |
+| `FillPath` | `void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = 0)` | Fills a path of several closed figures as one shape: `points` holds the figures' vertices one after the other, `figureLengths` how many belong to each, and `fillMode` decides what is inside where figures overlap — by the default `Alternate` rule a figure inside another is a hole, as in a GDI+ `GraphicsPath`. Vertices are pixel corners, as for `FillPolygon`; a figure of fewer than three points adds nothing, and lengths beyond the points given are cut short. |
 | `FillPolygon` | `void FillPolygon(Color color, ReadOnlySpan<Point> points)` | Fills the polygon through `points` by the nonzero winding rule (a self-intersecting star is filled solid). The vertices are pixel corners, as for `FillRectangle`: a polygon on the corners of a rectangle fills exactly that rectangle. Fewer than three points fill nothing. |
 | `FillRectangle` | `void FillRectangle(Color color, Rectangle bounds)` | Fills a rectangle with a solid color. |
 | `FillRoundedRectangle` | `void FillRoundedRectangle(Color color, Rectangle bounds, int radius)` | Fills a rectangle whose corners are rounded with the given radius; a radius of at least half the smaller dimension yields a pill/circle. |
@@ -10770,6 +11437,237 @@ A theme as data: the `*.nftheme` resource format, a small versioned JSON documen
 | `Read` | `static ThemeResource Read(Stream stream)` | Reads a theme resource document. |
 | `Save` | `void Save(Stream stream)` | Writes the resource as an indented `*.nftheme` document; only stated entries are written. |
 | `ToJson` | `string ToJson()` | The resource as `*.nftheme` JSON text. |
+
+### Namespace `Hawkynt.NativeForms.Printing`
+
+[`Duplex`](#duplex) · [`InvalidPrinterException`](#invalidprinterexception) · [`Margins`](#margins) · [`PageRecording`](#pagerecording) · [`PageSettings`](#pagesettings) · [`PaperKind`](#paperkind) · [`PaperSize`](#papersize) · [`PrintAction`](#printaction) · [`PrintDocument`](#printdocument) · [`PrintEventArgs`](#printeventargs) · [`PrintPageEventArgs`](#printpageeventargs) · [`PrintRange`](#printrange) · [`PrinterSettings`](#printersettings) · [`QueryPageSettingsEventArgs`](#querypagesettingseventargs)
+
+#### `Duplex`
+
+Whether and how a printer prints on both sides of the paper; the values are those of `System.Drawing.Printing.Duplex`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Default` | `-1` | The printer's own setting. |
+| `Simplex` | `1` | One side only. |
+| `Vertical` | `2` | Both sides, turned over on the long edge of a portrait page (a book). |
+| `Horizontal` | `3` | Both sides, turned over on the short edge of a portrait page (a notepad). |
+
+#### `InvalidPrinterException`
+
+Thrown when a document is printed on a printer that cannot be used: none is installed, the name does not exist, or the platform has no printing. As `System.Drawing.Printing.InvalidPrinterException`.
+
+Inherits `SystemException`. Implements `ISerializable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `InvalidPrinterException` | `InvalidPrinterException()` | With no message. |
+| `InvalidPrinterException` | `InvalidPrinterException(PrinterSettings settings)` | For the given printer. |
+| `InvalidPrinterException` | `InvalidPrinterException(string message)` | With a message of its own. |
+| `InvalidPrinterException` | `InvalidPrinterException(string message, Exception innerException)` | With a message and the error that caused it. |
+
+#### `Margins`
+
+The four margins of a printed page, in hundredths of an inch as in `System.Drawing.Printing.Margins`. A fresh instance has one inch (100) on every side.
+
+Implements `IEquatable<Margins>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Margins` | `Margins()` | One-inch margins. |
+| `Margins` | `Margins(int left, int right, int top, int bottom)` | The given margins, in hundredths of an inch. |
+| `Bottom` | `int Bottom { get; set; }` | The bottom margin, in hundredths of an inch. |
+| `Left` | `int Left { get; set; }` | The left margin, in hundredths of an inch. |
+| `Right` | `int Right { get; set; }` | The right margin, in hundredths of an inch. |
+| `Top` | `int Top { get; set; }` | The top margin, in hundredths of an inch. |
+| `Clone` | `Margins Clone()` | A copy that changes independently. |
+| `Equals` | `bool Equals(Margins other)` |  |
+| `Equals` | `override bool Equals(object obj)` |  |
+| `GetHashCode` | `override int GetHashCode()` |  |
+| `ToString` | `override string ToString()` |  |
+| `operator !=` | `static bool operator !=(Margins left, Margins right)` | Whether two margins differ. |
+| `operator ==` | `static bool operator ==(Margins left, Margins right)` | Whether two margins are equal, both `null` included. |
+
+#### `PageRecording`
+
+One printed page as the `PrintPage` handlers drew it: every `IGraphics` call, in page units (hundredths of an inch from the paper's top-left corner), kept so it can be played onto any surface at any scale — a printer, a PDF context, a preview at some zoom.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Bounds` | `Rectangle Bounds { get; }` | The page, oriented, in hundredths of an inch: 0, 0, then the paper's width and height (swapped in landscape). |
+| `CommandCount` | `int CommandCount { get; }` | How many drawing calls the page holds. |
+| `PageSettings` | `PageSettings PageSettings { get; }` | The page's layout: paper, orientation, margins. |
+| `Render` | `void Render(IGraphics target, double scale, double fontScale, int offsetX = 0, int offsetY = 0)` | Draws the page onto `target`: a page unit becomes `scale` target units, the page's top-left corner lands at `offsetX`, `offsetY`, and every font's point size is multiplied by `fontScale` — the ratio that makes text as large on the target as on paper at that scale (1 where the target draws a point as a point at its own resolution). |
+
+#### `PageSettings`
+
+How one page is laid out on the paper — paper size, orientation and margins — as in `System.Drawing.Printing.PageSettings`. Every length is in hundredths of an inch; the page's origin is the paper's top-left corner.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PageSettings` | `PageSettings()` | Settings for the default printer. |
+| `PageSettings` | `PageSettings(PrinterSettings printerSettings)` | Settings for the given printer. |
+| `Bounds` | `Rectangle Bounds { get; }` | The page, oriented: the paper's width and height, swapped when `Landscape`. |
+| `Color` | `bool Color { get; set; }` | Whether the page is printed in colour, where the printer can. Default `true`. |
+| `HardMarginX` | `float HardMarginX { get; }` | The horizontal width of the edge the printer cannot print on, in hundredths of an inch; 0 where the printing system does not tell. |
+| `HardMarginY` | `float HardMarginY { get; }` | The vertical height of the edge the printer cannot print on, in hundredths of an inch; 0 where the printing system does not tell. |
+| `Landscape` | `bool Landscape { get; set; }` | Whether the page is printed across the paper (landscape). Default `false`. |
+| `Margins` | `Margins Margins { get; set; }` | The margins around the area `MarginBounds` describes. One inch on every side by default. |
+| `PaperSize` | `PaperSize PaperSize { get; set; }` | The paper; the printing system's default, or the region's (Letter or A4), until set. |
+| `PrintableArea` | `RectangleF PrintableArea { get; }` | The part of the page the printer can print on: `Bounds` less the hard margins. |
+| `PrinterSettings` | `PrinterSettings PrinterSettings { get; set; }` | The printer the page is printed on. |
+| `Clone` | `PageSettings Clone()` | A copy whose paper and margins change independently; it shares the printer. |
+
+#### `PaperKind`
+
+The standard paper sizes; the values are those of `System.Drawing.Printing.PaperKind` (and of the Win32 `DMPAPER_` constants), so a size round-trips through a Windows printer driver unchanged.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Custom` | `0` | A size the paper's name and dimensions describe. |
+| `Letter` | `1` | Letter, 8.5 × 11 in. |
+| `Tabloid` | `3` | Tabloid, 11 × 17 in. |
+| `Ledger` | `4` | Ledger, 17 × 11 in. |
+| `Legal` | `5` | Legal, 8.5 × 14 in. |
+| `Statement` | `6` | Statement, 5.5 × 8.5 in. |
+| `Executive` | `7` | Executive, 7.25 × 10.5 in. |
+| `A3` | `8` | A3, 297 × 420 mm. |
+| `A4` | `9` | A4, 210 × 297 mm. |
+| `A5` | `11` | A5, 148 × 210 mm. |
+| `B4` | `12` | B4 (JIS), 257 × 364 mm. |
+| `B5` | `13` | B5 (JIS), 182 × 257 mm. |
+| `Folio` | `14` | Folio, 8.5 × 13 in. |
+| `Number10Envelope` | `20` | #10 envelope, 4.125 × 9.5 in. |
+| `DLEnvelope` | `27` | DL envelope, 110 × 220 mm. |
+| `C5Envelope` | `28` | C5 envelope, 162 × 229 mm. |
+| `A6` | `70` | A6, 105 × 148 mm. |
+
+#### `PaperSize`
+
+A sheet of paper: its name and its portrait width and height in hundredths of an inch, as in `System.Drawing.Printing.PaperSize`. `Kind` names a standard size; a size made from a name and dimensions is `Custom` unless they are a standard one's.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PaperSize` | `PaperSize()` | A custom size named "Custom", as large as a sheet of Letter. |
+| `PaperSize` | `PaperSize(string name, int width, int height)` | A size of the given name and portrait dimensions in hundredths of an inch. |
+| `Height` | `int Height { get; set; }` | The portrait height, in hundredths of an inch. |
+| `Kind` | `PaperKind Kind { get; }` | The standard size this is, or `Custom`. |
+| `PaperName` | `string PaperName { get; set; }` | The name the printer or the user knows the size by. |
+| `RawKind` | `int RawKind { get; set; }` | The size's number as a Windows printer driver knows it (`DMPAPER_`); sizes a driver adds have numbers `PaperKind` does not name. |
+| `Width` | `int Width { get; set; }` | The portrait width, in hundredths of an inch. |
+| `Clone` | `PaperSize Clone()` | A copy that changes independently. |
+| `FromKind` | `static PaperSize FromKind(PaperKind kind)` | The standard size of a kind; `Custom` is Letter-sized. |
+| `RegionDefault` | `static PaperSize RegionDefault()` | The paper of the current region: Letter where it measures in inches (the US and its neighbours), A4 elsewhere. |
+| `ToString` | `override string ToString()` |  |
+
+#### `PrintAction`
+
+Where a print run goes; the values are those of `System.Drawing.Printing.PrintAction`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `PrintToFile` | `0` | To a file the printer driver writes. |
+| `PrintToPreview` | `1` | To a print preview. |
+| `PrintToPrinter` | `2` | To a printer. |
+
+#### `PrintDocument`
+
+A document to print, as `System.Drawing.Printing.PrintDocument`: `Print` raises `BeginPrint`, then for every page `QueryPageSettings` and `PrintPage` — until a handler leaves `HasMorePages` unset — and finally `EndPrint`.
+
+Inherits `Component`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PrintDocument` | `PrintDocument()` | A document printed on whatever backend the application runs on. |
+| `DefaultPageSettings` | `PageSettings DefaultPageSettings { get; set; }` | The layout every page starts with; `QueryPageSettings` may change it per page. |
+| `DocumentName` | `string DocumentName { get; set; }` | The name the printer queue and the preview show. Default "document". |
+| `OriginAtMargins` | `bool OriginAtMargins { get; set; }` | Whether a page's 0, 0 is the top-left corner of its margins instead of the paper's; drawing is then also clipped to the margins. Default `false`. |
+| `PrinterSettings` | `PrinterSettings PrinterSettings { get; set; }` | The printer the document goes to, and how. |
+| `OnBeginPrint` | `protected virtual void OnBeginPrint(PrintEventArgs e)` | Raises `BeginPrint`. |
+| `OnEndPrint` | `protected virtual void OnEndPrint(PrintEventArgs e)` | Raises `EndPrint`. |
+| `OnPrintPage` | `protected virtual void OnPrintPage(PrintPageEventArgs e)` | Raises `PrintPage`. |
+| `OnQueryPageSettings` | `protected virtual void OnQueryPageSettings(QueryPageSettingsEventArgs e)` | Raises `QueryPageSettings`. |
+| `Print` | `void Print()` | Prints the document on `PrinterSettings`' printer. |
+| `ToString` | `override string ToString()` |  |
+| `BeginPrint` | `event EventHandler<PrintEventArgs> BeginPrint` | Raised once before the first page. |
+| `EndPrint` | `event EventHandler<PrintEventArgs> EndPrint` | Raised once after the last page, also when the run was cancelled (`Cancel` then says so). |
+| `PrintPage` | `event EventHandler<PrintPageEventArgs> PrintPage` | Raised for each page: draw it on `Graphics`. |
+| `QueryPageSettings` | `event EventHandler<QueryPageSettingsEventArgs> QueryPageSettings` | Raised before each page with its layout, which a handler may change for that page. |
+
+#### `PrintEventArgs`
+
+The arguments of `BeginPrint` and `EndPrint`; setting `Cancel` in `BeginPrint` prints nothing.
+
+Inherits `CancelEventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PrintEventArgs` | `PrintEventArgs()` | Arguments for a run to a printer. |
+| `PrintEventArgs` | `PrintEventArgs(PrintAction action)` | Arguments for a run that goes where `action` says. |
+| `PrintAction` | `PrintAction PrintAction { get; }` | Where the run goes: a printer, a file, a preview. |
+
+#### `PrintPageEventArgs`
+
+The arguments of `PrintPage`: the surface to draw one page on, and where the page and its margins are. Every length is in hundredths of an inch from the paper's top-left corner (from the margins' with `OriginAtMargins`).
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PrintPageEventArgs` | `PrintPageEventArgs(IGraphics graphics, Rectangle marginBounds, Rectangle pageBounds, PageSettings pageSettings)` | Arguments for one page. |
+| `Cancel` | `bool Cancel { get; set; }` | Set to `true` to stop the run; nothing is printed. |
+| `Graphics` | `IGraphics Graphics { get; }` | The surface the page is drawn on — the same `IGraphics` a paint handler gets, in page units. |
+| `HasMorePages` | `bool HasMorePages { get; set; }` | Set to `true` to be asked for another page. |
+| `MarginBounds` | `Rectangle MarginBounds { get; }` | The page less its margins: where the content goes. |
+| `PageBounds` | `Rectangle PageBounds { get; }` | The whole page. |
+| `PageSettings` | `PageSettings PageSettings { get; }` | The page's layout. |
+
+#### `PrintRange`
+
+Which pages of a document the user chose to print; the values are those of `System.Drawing.Printing.PrintRange`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `AllPages` | `0` | Every page. |
+| `Selection` | `1` | The selection the application has; it decides what that is. |
+| `SomePages` | `2` | The pages from `FromPage` to `ToPage`. |
+| `CurrentPage` | `4194304` | The page the application shows; it decides which that is. |
+
+#### `PrinterSettings`
+
+Which printer a document goes to and how — copies, collation, page range, both sides — as in `System.Drawing.Printing.PrinterSettings`. A `PrintDialog` fills it in; a `PrintDocument` prints with it.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PrinterSettings` | `PrinterSettings()` |  |
+| `Collate` | `bool Collate { get; set; }` | Whether several copies are printed one whole document after another. Default `false`. |
+| `Copies` | `short Copies { get; set; }` | How many copies to print. Default 1. |
+| `DefaultPageSettings` | `PageSettings DefaultPageSettings { get; }` | The page layout this printer starts every page with. |
+| `Duplex` | `Duplex Duplex { get; set; }` | Whether to print on both sides, and how. Default `Default`. |
+| `FromPage` | `int FromPage { get; set; }` | The first page to print under `SomePages`. |
+| `InstalledPrinters` | `static IReadOnlyList<string> InstalledPrinters { get; }` | The printers the platform knows, by name; empty where it has no printing system. |
+| `IsDefaultPrinter` | `bool IsDefaultPrinter { get; }` | Whether `PrinterName` is the platform's default printer. |
+| `IsValid` | `bool IsValid { get; }` | Whether `PrinterName` names an installed printer. |
+| `MaximumPage` | `int MaximumPage { get; set; }` | The highest page number the print dialog accepts. Default 9999. |
+| `MinimumPage` | `int MinimumPage { get; set; }` | The lowest page number the print dialog accepts. Default 0. |
+| `PrintFileName` | `string PrintFileName { get; set; }` | The file `PrintToFile` writes to; the platform asks for one while it is empty. |
+| `PrintRange` | `PrintRange PrintRange { get; set; }` | Which pages to print. Default `AllPages`. |
+| `PrintToFile` | `bool PrintToFile { get; set; }` | Whether the printer driver writes the output to `PrintFileName` instead of the printer. |
+| `PrinterName` | `string PrinterName { get; set; }` | The printer, by name; the platform's default printer until set (empty when there is none). |
+| `ToPage` | `int ToPage { get; set; }` | The last page to print under `SomePages`. |
+| `Clone` | `PrinterSettings Clone()` | A copy that changes independently, with a copy of `DefaultPageSettings`. |
+
+#### `QueryPageSettingsEventArgs`
+
+The arguments of `QueryPageSettings`: the layout of the page about to be printed, which a handler may change.
+
+Inherits `PrintEventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `QueryPageSettingsEventArgs` | `QueryPageSettingsEventArgs(PageSettings pageSettings)` | Arguments for a page laid out as `pageSettings`. |
+| `QueryPageSettingsEventArgs` | `QueryPageSettingsEventArgs(PageSettings pageSettings, PrintAction action)` | Arguments for a page laid out as `pageSettings` in a run to `action`. |
+| `PageSettings` | `PageSettings PageSettings { get; set; }` | The page's layout; a copy of `DefaultPageSettings` to begin with. |
 
 ### Namespace `Hawkynt.NativeForms.Text`
 
