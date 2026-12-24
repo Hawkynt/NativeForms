@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 61
-members mapped: 1008
-members not mapped: 279
-members unsupported: 88
-types mapped: 54
-types partial: 22
+members mapped: 1021
+members not mapped: 266
+members unsupported: 82
+types mapped: 56
+types partial: 20
 types unsupported: 17
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -205,25 +205,6 @@ member GroupBox.AutoSize: not mapped
 member GroupBox.AutoSizeChanged: not mapped
 member GroupBox.AutoSizeMode: not mapped
 member ImageList.ImageStream: unsupported
-member Label.AutoEllipsis: not mapped
-member Label.AutoSizeChanged: not mapped
-member Label.FlatStyle: not mapped
-member Label.ImageIndex: not mapped
-member Label.ImageKey: not mapped
-member Label.ImageList: not mapped
-member Label.TextAlignChanged: not mapped
-member LinkLabel.ActiveLinkColor: not mapped
-member LinkLabel.AutoSize: unsupported
-member LinkLabel.BorderStyle: unsupported
-member LinkLabel.DisabledLinkColor: not mapped
-member LinkLabel.Image: unsupported
-member LinkLabel.ImageAlign: unsupported
-member LinkLabel.LinkArea: not mapped
-member LinkLabel.LinkBehavior: not mapped
-member LinkLabel.LinkColor: not mapped
-member LinkLabel.TextAlign: unsupported
-member LinkLabel.UseMnemonic: unsupported
-member LinkLabel.VisitedLinkColor: not mapped
 member MenuItem.DefaultItem: unsupported
 member MenuItem.DrawItem: unsupported
 member MenuItem.MdiList: unsupported
@@ -391,8 +372,6 @@ type ErrorProvider: partial
 type Form: partial
 type GroupBox: partial
 type ImageList: partial
-type Label: partial
-type LinkLabel: partial
 type MdiClient: unsupported
 type MenuItem: partial
 type MenuStrip: partial

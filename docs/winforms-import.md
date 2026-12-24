@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 54 |
-| partial | 22 |
+| mapped | 56 |
+| partial | 20 |
 | unsupported | 17 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 959 |
+| native | 972 |
 | translate | 47 |
 | compat | 2 |
 | drop | 61 |
-| unsupported | 88 |
-| not mapped yet | 279 |
+| unsupported | 82 |
+| not mapped yet | 266 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -83,8 +83,8 @@ only where its behaviour is clear.
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
 | `ImageList` | `ImageList` | partial | 4/5 | – |
-| `Label` | `Label` | partial | 8/13 | 0/2 |
-| `LinkLabel` | `LinkLabel` | partial | 1/13 | 1/1 |
+| `Label` | `Label` | mapped | 13/13 | 2/2 |
+| `LinkLabel` | `LinkLabel` | mapped | 7/7 | 1/1 |
 | `ListBox` | `ListBox` | mapped | 13/13 | 3/3 |
 | `ListView` | `ListView` | mapped | 33/33 | 23/23 |
 | `MainMenu` | `MenuStrip` | mapped | 1/1 | 1/1 |
@@ -594,37 +594,30 @@ Derives from `ScrollBar`.
   - unsupported:
     - `Images.SetKeyName` (`#if WINFORMS_ORIGINAL`): Names belong to the images added in place of ImageStream.
 
-### `Label` → `Label` (partial)
+### `Label` → `Label` (mapped)
 
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AutoSize`, `BorderStyle` (enum), `Image` (image), `ImageAlign` (enum), `LiveSetting` (enum), `TextAlign` (enum), `UseMnemonic`
+  - mapped: `AutoEllipsis`, `AutoSize`, `BorderStyle` (enum), `FlatStyle` (enum), `Image` (image), `ImageAlign` (enum), `ImageIndex`, `ImageKey`, `ImageList`, `LiveSetting` (enum), `TextAlign` (enum), `UseMnemonic`
   - dropped:
     - `UseCompatibleTextRendering`: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
-  - not mapped yet: `AutoEllipsis`, `FlatStyle`, `ImageIndex`, `ImageKey`, `ImageList`
 
 - Events:
-  - not mapped yet: `AutoSizeChanged`, `TextAlignChanged`
+  - mapped: `AutoSizeChanged`, `TextAlignChanged`
 
-### `LinkLabel` → `LinkLabel` (partial)
+### `LinkLabel` → `LinkLabel` (mapped)
 
-Derives from `Label`. NativeForms' LinkLabel is a control of its own, not a Label: the label's layout settings do not carry over.
+Derives from `Label`.
 
 - Properties:
-  - mapped: `LinkVisited`
-  - unsupported:
-    - `AutoSize` (`#if WINFORMS_ORIGINAL`): A NativeForms LinkLabel has no AutoSize; it keeps the designed size.
-    - `BorderStyle` (`#if WINFORMS_ORIGINAL`): A NativeForms LinkLabel has no border.
-    - `Image` (`#if WINFORMS_ORIGINAL`): A NativeForms LinkLabel has no image.
-    - `ImageAlign` (`#if WINFORMS_ORIGINAL`): A NativeForms LinkLabel has no image.
-    - `TextAlign` (`#if WINFORMS_ORIGINAL`): A NativeForms LinkLabel has no TextAlign.
-    - `UseMnemonic` (`#if WINFORMS_ORIGINAL`): A NativeForms LinkLabel has no mnemonic.
-  - not mapped yet: `ActiveLinkColor`, `DisabledLinkColor`, `LinkArea`, `LinkBehavior`, `LinkColor`, `VisitedLinkColor`
+  - mapped: `ActiveLinkColor`, `DisabledLinkColor`, `LinkArea`, `LinkBehavior` (enum), `LinkColor`, `LinkVisited`, `VisitedLinkColor`
 
 - Events:
-  - mapped with a difference:
-    - `LinkClicked` (handler takes `EventArgs`): A NativeForms LinkLabel is one link, so the clicked link is not passed.
+  - mapped: `LinkClicked`
+
+- Methods:
+  - mapped: `Links.Add`, `Links.Clear`, `Links.Remove`, `Links.RemoveAt`
 
 ### `ListBox` → `ListBox` (mapped)
 
