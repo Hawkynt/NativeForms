@@ -711,7 +711,7 @@ internal static class DesignerShapes {
     }
     """;
 
-  /// <summary>A MonoDevelop-era hand-written form: usings, no <c>this.</c>, <c>Text</c> before <c>Name</c>, method groups.</summary>
+  /// <summary>A MonoDevelop-era hand-written form: usings, no <c>this.</c>, <c>Text</c> before <c>Name</c>, method groups, regions nested in a region.</summary>
   public const string MonoDesigner = """
     using System;
     using System.Drawing;
@@ -723,6 +723,7 @@ internal static class DesignerShapes {
     	{
     		private System.ComponentModel.IContainer components = null;
 
+    		#region Designer
     		protected override void Dispose (bool disposing)
     		{
     			if (disposing && components != null)
@@ -762,6 +763,7 @@ internal static class DesignerShapes {
     			ResumeLayout (false);
     			PerformLayout ();
     		}
+    		#endregion
 
     		private PictureBox pictureBox;
     		private Label statusLabel;
