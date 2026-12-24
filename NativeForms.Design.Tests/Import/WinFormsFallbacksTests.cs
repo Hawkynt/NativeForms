@@ -148,6 +148,56 @@ internal sealed class WinFormsFallbacksTests {
   }
 
   [Test]
+  public void Given_AnUnbracedBodyUsingWhatAPlaceholderLacks_Then_TheGuardGetsABlock_AndTheFileParses() {
+    const string code = """
+      using Hawkynt.NativeForms;
+
+      namespace App;
+
+      public partial class MainForm : Form {
+        public void Print(bool ok, int[] items, object gate) {
+          if (ok)
+            this.chart1.Series.Clear();
+          else
+            this.statusPanel1.Width = 5;
+          foreach (var item in items)
+            this.statusPanel1.Width = item;
+          while (ok)
+            this.chart1.Series.Clear();
+          for (var i = 0; i < 2; ++i)
+            this.chart1.Series.Clear();
+          do
+            this.chart1.Series.Clear();
+          while (ok);
+          using (new System.IO.MemoryStream())
+            this.chart1.Series.Clear();
+          lock (gate)
+            this.chart1.Series.Clear();
+          if (ok) this.chart1.Series.Clear(); else this.chart1.Visible = true;
+          done: this.chart1.Series.Clear();
+        }
+      }
+      """;
+
+    var result = WinFormsFallbacks.Apply("MainForm.Designer.cs", Designer.ReplaceLineEndings("\n"), "MainForm.cs", code.ReplaceLineEndings("\n"));
+    var tree = CSharpSyntaxTree.ParseText(result.CodeBehind);
+    var original = CSharpSyntaxTree.ParseText(result.CodeBehind, new CSharpParseOptions(preprocessorSymbols: [WinFormsFallbacks.OriginalSymbol]));
+    var guarded = result.Report.Items.Where(i => i.File == "MainForm.cs").ToList();
+
+    Assert.Multiple(() => {
+      Assert.That(tree.GetDiagnostics(), Is.Empty, result.CodeBehind);
+      Assert.That(original.GetDiagnostics(), Is.Empty, result.CodeBehind);
+      Assert.That(guarded, Has.Count.EqualTo(10), result.CodeBehind);
+      Assert.That(result.CodeBehind, Does.Contain("    if (ok) {\n#if WINFORMS_ORIGINAL\n      this.chart1.Series.Clear();\n#endif\n    }\n    else {\n"));
+      Assert.That(result.CodeBehind, Does.Contain("else this.chart1.Visible = true;"));
+      // Built without the symbol, each body is an empty block; with it, the original statement is back in place.
+      var bodies = original.GetRoot().DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.BlockSyntax>()
+        .Where(b => b.Parent is not Microsoft.CodeAnalysis.CSharp.Syntax.BaseMethodDeclarationSyntax).ToList();
+      Assert.That(bodies.Select(b => b.Statements.Count), Is.All.EqualTo(1));
+    });
+  }
+
+  [Test]
   public void Given_TheRewrittenForm_Then_TheProjectStillBuilds_AndBuildsWithTheOriginalSymbolUndefined() {
     var result = Run();
     var parse = new CSharpParseOptions(LanguageVersion.Preview);

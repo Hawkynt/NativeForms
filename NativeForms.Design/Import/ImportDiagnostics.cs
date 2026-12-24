@@ -13,7 +13,9 @@ internal static class ImportDiagnostics {
   private static readonly MetadataReference Toolkit = MetadataReference.CreateFromFile(typeof(Control).Assembly.Location);
   private static readonly MetadataReference Compat = MetadataReference.CreateFromFile(typeof(WinForms.ControlCompat).Assembly.Location);
 
-  internal static void Check(Dictionary<string, string> files, MetadataReference[] platform, MigrationReport report, CancellationToken token) {
+  /// <param name="unparsedBefore">The files whose original text already had syntax errors; for any other file, a syntax error is the converter's fault.</param>
+  internal static void Check(Dictionary<string, string> files, MetadataReference[] platform, MigrationReport report, CancellationToken token,
+      IReadOnlySet<string>? unparsedBefore = null) {
     var compilation = CSharpCompilation.Create("AfterImport",
       files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key, cancellationToken: token)),
       [.. platform, Toolkit, Compat], new(OutputKind.DynamicallyLinkedLibrary));
@@ -63,6 +65,7 @@ internal static class ImportDiagnostics {
         break;
     }
 
+    var syntaxErrors = new Dictionary<SyntaxTree, HashSet<Diagnostic>>();
     foreach (var error in compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource)) {
       var line = error.Location.GetLineSpan();
       var message = error.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
@@ -70,8 +73,13 @@ internal static class ImportDiagnostics {
       // build checks those and the packages and project references unavailable to this preview.
       if (error.Id == "CS0234" && message.Contains("Hawkynt.NativeForms.Backends", StringComparison.Ordinal))
         continue;
+      // A file that parsed before the import and does not after it was broken by a rewrite or a guard (#587).
+      var tree = error.Location.SourceTree!;
+      if (!syntaxErrors.TryGetValue(tree, out var syntax))
+        syntaxErrors[tree] = syntax = [.. tree.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error)];
+      var fault = unparsedBefore?.Contains(line.Path) != true && syntax.Contains(error);
       report.Add(new(line.Path, line.StartLinePosition.Line + 1, error.Id, MigrationOutcome.NeedsAttention,
-        "Check after restoring the project. " + message));
+        (fault ? "The converter left code that does not parse; this is a converter fault, please report it with the original file. " : "Check after restoring the project. ") + message));
     }
   }
 

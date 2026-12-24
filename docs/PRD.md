@@ -3136,6 +3136,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `#if WINFORMS_ORIGINAL`; unsupported and dropped `InitializeComponent` statements moved to
       `partial void OnUnsupportedWinFormsMembers()` in the code-behind under `#if WINFORMS_ORIGINAL`; code-behind
       uses of missing members guarded in place; the form still compiles (tested with Roslyn).
+- [x] Guarding the unbraced body of an `if`, `else`, loop, `using`, `lock`, `fixed` or label wraps it in a
+      block first (`if (…) {` `#if WINFORMS_ORIGINAL` … `#endif` `}`), so the file parses with the symbol
+      defined and undefined; a syntax error in a converted file whose original parsed is reported as a
+      converter fault (#587, `WinFormsFallbacksTests`, `WinFormsConversionTests`).
 - [x] `MigrationReport` (#236): mapped, adjusted, fallback and needs-attention entries with file, line, original
       code and where it moved; Markdown and JSON with a JSON Schema checked by a test; `nativeforms-designer
       report <file>` shows it as a filterable grid that opens the entry's file.

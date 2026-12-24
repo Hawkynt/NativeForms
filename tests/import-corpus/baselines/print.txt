@@ -58,9 +58,7 @@ Form1.Designer.cs | this.label1.TabIndex | Mapped | 1
 Form1.Designer.cs | this.label1.Text | Mapped | 1
 Form1.cs | CS0103 | NeedsAttention | 3
 Form1.cs | CS0246 | NeedsAttention | 1
-Form1.cs | CS1002 | NeedsAttention | 2
-Form1.cs | CS1069 | NeedsAttention | 2
-Form1.cs | CS1525 | NeedsAttention | 2
+Form1.cs | CS1069 | NeedsAttention | 4
 Form1.cs | printDialog1.Document = printDocument1; | NeedsAttention | 1
 Form1.cs | printDocument1.DocumentName = "SamplePrintApp"; | NeedsAttention | 1
 Form1.cs | printDocument1.Print(); | NeedsAttention | 1
