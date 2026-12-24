@@ -277,7 +277,7 @@ build is compared through the designer's render; one whose original does not bui
 | fctb | `Tester_CustomStyleSample.Designer.cs` | 0.520 | 2/2 |
 | fctb | `Tester_OpenTypeFontSample.Designer.cs` | 0.520 | 8/8 |
 | fctb | `Tester_Sandbox.Designer.cs` | 0.524 | 0/2 |
-| ookii | `src_Ookii.Dialogs.WinForms_InputDialogForm.designer.cs` | 0.537 | 0/5 |
+| ookii | `src_Ookii.Dialogs.WinForms_InputDialogForm.designer.cs` | 0.539 | 0/5 |
 | fctb | `Tester_SyntaxHighlightingByXmlDescription.Designer.cs` | 0.549 | 1/1 |
 | fctb | `Tester_LoggerSample.Designer.cs` | 0.554 | 3/3 |
 | fctb | `Tester_PredefinedStylesSample.Designer.cs` | 0.572 | 2/2 |
@@ -300,10 +300,10 @@ build is compared through the designer's render; one whose original does not bui
 | fctb | `Tester_TooltipSample.Designer.cs` | 0.663 | 2/2 |
 | grid | `CustomDataGridViewColumn_MainForm.Designer.cs` | 0.674 | 0/3 |
 | fctb | `Tester_SplitSample.Designer.cs` | 0.695 | 5/5 |
-| usercontrol | `ClearableTextBox.Designer.cs` | 0.706 | 3/3 |
 | fctb | `Tester_DynamicSyntaxHighlighting.Designer.cs` | 0.708 | 2/2 |
 | fctb | `Tester_PowerfulSample.Designer.cs` | 0.715 | 1/2 |
-| framework | `Form1.Designer.cs` | 0.729 | 0/1 |
+| usercontrol | `ClearableTextBox.Designer.cs` | 0.719 | 3/3 |
+| framework | `Form1.Designer.cs` | 0.733 | 0/1 |
 | fctb | `Tester_MacrosSample.Designer.cs` | 0.734 | 2/2 |
 | fctb | `Tester_SimplestSyntaxHighlightingSample.Designer.cs` | 0.736 | 2/2 |
 | fctb | `FastColoredTextBox_GoToForm.Designer.cs` | 0.738 | 3/4 |
@@ -321,8 +321,8 @@ build is compared through the designer's render; one whose original does not bui
 | fctb | `Tester_HyperlinkSample.Designer.cs` | 0.818 | 1/1 |
 | fctb | `Tester_CustomScrollBarsSample.Designer.cs` | 0.821 | 6/6 |
 | fctb | `Tester_AutoIndentCharsSample.Designer.cs` | 0.822 | 2/2 |
-| graphics | `MainForm.Designer.cs` | 0.829 | 0/9 |
 | extend | `Form1.Designer.cs` | 0.835 | 1/1 |
+| graphics | `MainForm.Designer.cs` | 0.838 | 0/9 |
 | fctb | `Tester_DiffMergeSample.Designer.cs` | 0.849 | 14/14 |
 | docking | `DockSample_DummySolutionExplorer.Designer.cs` | 0.858 | 1/1 |
 | fctb | `Tester_PowerfulCSharpEditor.Designer.cs` | 0.860 | 3/6 |
@@ -334,11 +334,11 @@ build is compared through the designer's render; one whose original does not bui
 | darkui | `Example_Forms_Docking_DockDocument.Designer.cs` | 0.919 | 2/2 |
 | vertical-tabs | `Form1.Designer.cs` | 0.931 | 1/2 |
 | docking | `DockSample_DummyTaskList.Designer.cs` | 0.935 | 1/1 |
-| invoke | `FormInvokeSync.Designer.cs` | 0.936 | 0/3 |
-| invoke | `FormBackgroundWorker.Designer.cs` | 0.942 | 0/2 |
-| painting | `Form1.Designer.cs` | 0.944 | 0/2 |
+| invoke | `FormInvokeSync.Designer.cs` | 0.938 | 0/3 |
+| invoke | `FormBackgroundWorker.Designer.cs` | 0.944 | 0/2 |
+| painting | `Form1.Designer.cs` | 0.946 | 0/2 |
 | docking | `DockSample_DummyDoc.Designer.cs` | 0.950 | 1/1 |
-| usercontrol-guidelines | `Form1.Designer.cs` | 0.953 | 0/0 |
+| usercontrol-guidelines | `Form1.Designer.cs` | 0.954 | 0/0 |
 | settings | `Form1.Designer.cs` | 0.956 | 2/2 |
 | docking | `DockSample_DummyToolbox.Designer.cs` | 0.962 | 2/2 |
 | control | `UserControl1.Designer.cs` | 1.000 | 0/0 |
