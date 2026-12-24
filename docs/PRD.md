@@ -3482,6 +3482,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       validation stays live (`WinFormsConversionTests`); a resource icon is assigned to `ErrorProvider.Icon` and
       `NotifyIcon.Icon` as an image, only a `Form` (or a class derived from one) gets `SetIcon` (#533,
       `ResourceImportTests`)
+- [x] `Control.DataBindings` and `Binding` convert (#469): `DataBindings.Add`/`Clear`/`Remove`, `new Binding`,
+      `BindingComplete`, `BindingCompleteEventArgs`/`BindingCompleteContext`/`DataSourceUpdateMode` and
+      `DataGridView.DataMember` map as they are; a constant path Roslyn resolves (a binding source's or list's
+      item type, a `DataTable`/`DataView` column, a nested path) gets compiled `MemberPath` members, a control
+      property the toolkit does not bind by name a compiled `PropertyMember`; the project's classes still named at
+      run time (a member name in a variable, a user control's own property) are marked `[Bindable]` partial;
+      what stays unknown is reported with its file and line. The converted form compiles and binds, formats and
+      writes back (`DataBindingsImportTests`)
 - [x] Controls .NET removed convert onto their successors (#468, `WinFormsLegacy`), recognised by name and
       namespace in designer and code-behind: `MainMenu`/`ContextMenu`/`MenuItem` to `MenuStrip`/
       `ContextMenuStrip`/`ToolStripMenuItem` (`Form.Menu` docked with the layout moved down, `Shortcut` to

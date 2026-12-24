@@ -19,6 +19,7 @@ public sealed partial class WinFormsMapping {
   private const string NoNavigation = "DataGridView shows one table and never navigates to related rows.";
   private const string GridColours = "Grid colours and fonts follow the theme (DataGridView cell styles, #448).";
   private const string OwnerDrawGraphics = "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.";
+  private const string DataBindingsNote = "Binding objects as in Windows Forms. Where Roslyn knows the data source's item type the importer gives each binding its compiled members (MemberPath), so nothing is looked up at run time; otherwise the names resolve through the items' [Bindable] lookup, and the importer marks the project's classes it binds [Bindable] (and partial).";
   private const string MemberByName = "Where the importer knows the item type it writes the typed SetDisplayMember/SetValueMember instead; otherwise the name resolves through the item's [Bindable] lookup, and an item without one is its own text or value.";
   private const string BindingListChange = "{e}.ChangeType switch { global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Added => global::System.ComponentModel.ListChangedType.ItemAdded, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Removed => global::System.ComponentModel.ListChangedType.ItemDeleted, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Replaced => global::System.ComponentModel.ListChangedType.ItemChanged, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Moved => global::System.ComponentModel.ListChangedType.ItemMoved, _ => global::System.ComponentModel.ListChangedType.Reset }";
   private const string AntiAliasedPreview = "The preview always draws pages anti-aliased, as every backend draws text and curves; there is no aliased mode to choose.";
@@ -48,18 +49,20 @@ public sealed partial class WinFormsMapping {
         Drop("ImeMode", "The platform's input method handles text entry; NativeForms has no per-control IME mode."),
         Compat("UseWaitCursor"),
         Rename("ContextMenu", "ContextMenuStrip", "The .NET Framework ContextMenu becomes a ContextMenuStrip (#468)."),
-        Unsupported("DataBindings", WinFormsFallback.ConditionalCode, "WinForms bindings name members by string and convert by reflection; rebind with Bind (docs/designer.md, Data bindings)."),
       ],
       Events = [
         ..Same("Click", "DoubleClick", "DragDrop", "DragEnter", "DragLeave", "DragOver", "Enter", "HelpRequested", "KeyDown", "KeyPress", "KeyUp", "Leave", "LocationChanged", "MouseDoubleClick", "MouseDown", "MouseEnter", "MouseLeave", "MouseMove", "MouseUp", "Move", "PreviewKeyDown", "Resize", "SizeChanged", "TextChanged"),
         ..Same("BackColorChanged", "CausesValidationChanged", "ClientSizeChanged", "ContextMenuStripChanged", "ControlAdded", "ControlRemoved", "CursorChanged", "DataContextChanged", "DockChanged", "DpiChangedAfterParent", "DpiChangedBeforeParent", "EnabledChanged", "FontChanged", "ForeColorChanged", "Layout", "MarginChanged", "MouseClick", "MouseHover", "PaddingChanged", "Paint", "ParentChanged", "RightToLeftChanged", "SystemColorsChanged", "TabIndexChanged", "TabStopChanged", "VisibleChanged"),
         ..Same("Validated", "Validating"),
+        ..Same("BindingContextChanged"),
         ..Same("BackgroundImageChanged", "BackgroundImageLayoutChanged", "ChangeUICues", "GiveFeedback", "MouseCaptureChanged", "QueryAccessibilityHelp", "QueryContinueDrag"),
         Drop("RegionChanged", "NativeForms controls have no Region, so nothing can change it and the event never fires."),
         Drop("StyleChanged", "NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event."),
       ],
       Methods = [
         ..Same("SuspendLayout", "ResumeLayout", "PerformLayout", "Controls.Add", "Controls.AddRange"),
+        SameWith("DataBindings.Add", DataBindingsNote),
+        ..Same("DataBindings.Clear", "DataBindings.Remove"),
       ],
     },
     Map("ScrollableControl", "Control", null) with {
@@ -658,6 +661,7 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "MultiSelect", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
         ..Same("ShowCellErrors", "ShowEditingIcon", "ShowRowErrors", "StandardTab"),
+        SameWith("DataMember", "Resolved as BindingSource.DataMember resolves it, through the data source's [Bindable] lookup; the rows are read when DataSource or DataMember is set."),
         Enum("AutoSizeRowsMode"),
         Enum("EditMode"),
         ..Same("AlternatingRowsDefaultCellStyle", "BackgroundColor", "DefaultCellStyle", "EnableHeadersVisualStyles", "GridColor", "RowTemplate", "RowsDefaultCellStyle"),
@@ -675,7 +679,7 @@ public sealed partial class WinFormsMapping {
         RenameEnum("RowHeadersWidthSizeMode", "RowHeaderWidthSizeMode"),
       ],
       Events = [
-        ..Same("CellBeginEdit", "CellClick", "CellContentClick", "CellDoubleClick", "CellEndEdit", "CellValidating", "ColumnHeaderMouseClick", "CurrentCellDirtyStateChanged", "RowValidated", "RowValidating", "SelectionChanged"),
+        ..Same("CellBeginEdit", "CellClick", "CellContentClick", "CellDoubleClick", "CellEndEdit", "CellValidating", "ColumnHeaderMouseClick", "CurrentCellDirtyStateChanged", "DataMemberChanged", "RowValidated", "RowValidating", "SelectionChanged"),
         ..Same("CellErrorTextNeeded", "CellValidated", "CellValueChanged", "CurrentCellChanged", "RowErrorTextNeeded"),
         SameWith("CellFormatting", "e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint."),
         SameWith("CellParsing", "A value the handler parsed (ParsingApplied) is stored through the column's ValueSetter; otherwise the text goes to its TextSetter."),
@@ -1236,7 +1240,7 @@ public sealed partial class WinFormsMapping {
           Event = "ListChanged",
           Args = $"new global::System.ComponentModel.ListChangedEventArgs({BindingListChange}, {{e}}.Index, {{e}}.OldIndex)",
         }, "The source reports NativeForms' ListChangedEventArgs; the handler receives the System.ComponentModel arguments made from them (schema changes are never reported)."),
-        Drop("BindingComplete", "Raised by Windows Forms Binding objects as they push a value; the importer turns DataBindings into typed Bind bindings, which report a failed read through their onError callback instead."),
+        SameWith("BindingComplete", "Raised for the Binding objects of Control.DataBindings that bind through the source, with FormattingEnabled set, as in Windows Forms."),
       ],
       Methods = [
         Drop("ISupportInitialize.BeginInit", "A NativeForms binding source binds as each property is set, so there is nothing to defer."),
@@ -1428,13 +1432,17 @@ public sealed partial class WinFormsMapping {
     EnumMap("AutoValidate", "AutoValidate", "Disable", "EnablePreventFocusChange", "EnableAllowFocusChange", "Inherit"),
     EnumMap("System.Windows.Forms.Automation.AutomationLiveSetting", "AutomationLiveSetting", "Off", "Polite", "Assertive"),
     EnumMap("Border3DStyle", "Border3DStyle", "Adjust", "Bump", "Etched", "Flat", "Raised", "RaisedInner", "RaisedOuter", "Sunken", "SunkenInner", "SunkenOuter"),
+    EnumMap("BindingCompleteContext", "BindingCompleteContext", "ControlUpdate", "DataSourceUpdate"),
+    EnumMap("BindingCompleteState", "BindingCompleteState", "Success", "DataError", "Exception"),
     EnumMap("BorderStyle", "BorderStyle", "None", "FixedSingle", "Fixed3D"),
     EnumMap("CharacterCasing", "CharacterCasing", "Normal", "Upper", "Lower"),
+    EnumMap("ControlUpdateMode", "ControlUpdateMode", "OnPropertyChanged", "Never"),
     EnumMap("ColumnHeaderStyle", "ColumnHeaderStyle", "None", "Nonclickable", "Clickable"),
     EnumMap("CheckState", "CheckState", "Unchecked", "Checked", "Indeterminate"),
     EnumMap("ColorDepth", "ColorDepth", "Depth4Bit", "Depth8Bit", "Depth16Bit", "Depth24Bit", "Depth32Bit"),
     EnumMap("ComboBoxStyle", "ComboBoxStyle", "Simple", "DropDown", "DropDownList"),
     EnumMap("System.Drawing.ContentAlignment", "Drawing.ContentAlignment", "TopLeft", "TopCenter", "TopRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "BottomLeft", "BottomCenter", "BottomRight"),
+    EnumMap("DataSourceUpdateMode", "DataSourceUpdateMode", "OnValidation", "OnPropertyChanged", "Never"),
     EnumMap("DataGridViewAutoSizeRowsMode", "DataGridViewAutoSizeRowsMode", "None", "AllHeaders=", "AllCellsExceptHeaders=AllCells", "AllCells", "DisplayedHeaders=", "DisplayedCellsExceptHeaders=AllCells", "DisplayedCells=AllCells"),
     EnumMap("DataGridViewCellBorderStyle", "DataGridViewCellBorderStyle", "Custom", "Single", "Raised", "Sunken", "None", "SingleVertical", "RaisedVertical", "SunkenVertical", "SingleHorizontal", "RaisedHorizontal", "SunkenHorizontal"),
     EnumMap("DataGridViewColumnHeadersHeightSizeMode", "DataGridViewColumnHeadersHeightSizeMode", "EnableResizing", "DisableResizing", "AutoSize"),
