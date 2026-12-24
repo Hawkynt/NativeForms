@@ -1,5 +1,5 @@
  | C1 (third-party): 19 types without a mapping | NeedsAttention | 1
-CustomRowDetail.cs | CS0103 | NeedsAttention | 4
+CustomRowDetail.cs | CS0103 | NeedsAttention | 2
 CustomRowDetail.cs | CS0246 | NeedsAttention | 9
 CustomRowDetail.cs | CS0538 | NeedsAttention | 3
 CustomRowDetail.cs | CS1929 | NeedsAttention | 1
@@ -7,6 +7,7 @@ FlexGridShowcaseDemo.csproj | Hawkynt.NativeForms | Adjusted | 1
 FlexGridShowcaseDemo.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 FlexGridShowcaseDemo.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
 FlexGridShowcaseDemo.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+FlexGridShowcaseDemo.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 FlexGridShowcaseDemo.csproj | MainForm.Designer.cs | Adjusted | 1
 FlexGridShowcaseDemo.csproj | MainForm.resx | Adjusted | 1
 FlexGridShowcaseDemo.csproj | NU1202 | NeedsAttention | 5
@@ -235,12 +236,10 @@ MainForm.Designer.cs | this._tooltip.BorderColor | Mapped | 1
 MainForm.Designer.cs | this._tooltip.Font | Mapped | 1
 MainForm.Designer.cs | this._tooltip.RightToLeft | Mapped | 1
 MainForm.Designer.cs | this.components | Mapped | 1
-MainForm.cs | CS0103 | NeedsAttention | 26
-MainForm.cs | CS0117 | NeedsAttention | 2
+MainForm.cs | CS0103 | NeedsAttention | 25
 MainForm.cs | CS0118 | NeedsAttention | 1
-MainForm.cs | CS0246 | NeedsAttention | 75
+MainForm.cs | CS0246 | NeedsAttention | 83
 MainForm.cs | CS0747 | NeedsAttention | 1
-MainForm.cs | CS1061 | NeedsAttention | 4
 MainForm.cs | CS1929 | NeedsAttention | 2
 Program.cs | Application.Run | Adjusted | 1
 Program.cs | CS0246 | NeedsAttention | 2

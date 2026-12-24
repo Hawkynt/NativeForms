@@ -1,24 +1,20 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 61
-members mapped: 1025
-members not mapped: 263
-members unsupported: 81
-types mapped: 58
-types partial: 19
-types unsupported: 16
+members dropped: 67
+members mapped: 1176
+members not mapped: 205
+members unsupported: 80
+types mapped: 81
+types partial: 13
+types unsupported: 9
 
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
-member Button.AutoSizeMode: not mapped
-member ButtonBase.AutoSize: not mapped
-member ButtonBase.AutoSizeChanged: not mapped
 member ContextMenu.RightToLeft: unsupported
 member Control.BindingContextChanged: not mapped
 member Control.DataBindings: unsupported
 member Control.ImeModeChanged: not mapped
-member Control.MinimumSize: not mapped
 member Control.Site: not mapped
 member DataGrid.AllowNavigationChanged: unsupported
 member DataGrid.BackButtonClick: unsupported
@@ -195,13 +191,6 @@ member DataGridViewTextBoxEditingControl.EditingControlRowIndex: not mapped
 member DataGridViewTextBoxEditingControl.EditingControlValueChanged: not mapped
 member ErrorProvider.DataMember: unsupported
 member ErrorProvider.DataSource: unsupported
-member Form.AutoSize: not mapped
-member Form.AutoSizeChanged: not mapped
-member Form.AutoSizeMode: not mapped
-member GroupBox.AutoSize: not mapped
-member GroupBox.AutoSizeChanged: not mapped
-member GroupBox.AutoSizeMode: not mapped
-member ImageList.ImageStream: unsupported
 member MenuItem.DefaultItem: unsupported
 member MenuItem.DrawItem: unsupported
 member MenuItem.MdiList: unsupported
@@ -210,43 +199,6 @@ member MenuItem.MergeOrder: unsupported
 member MenuItem.MergeType: unsupported
 member MenuItem.OwnerDraw: unsupported
 member MenuItem.Select: unsupported
-member PageSetupDialog.AllowMargins: not mapped
-member PageSetupDialog.AllowOrientation: not mapped
-member PageSetupDialog.AllowPaper: not mapped
-member PageSetupDialog.AllowPrinter: not mapped
-member PageSetupDialog.Document: not mapped
-member PageSetupDialog.EnableMetric: not mapped
-member PageSetupDialog.MinMargins: not mapped
-member PageSetupDialog.ShowHelp: not mapped
-member PageSetupDialog.ShowNetwork: not mapped
-member Panel.AutoSize: not mapped
-member Panel.AutoSizeChanged: not mapped
-member Panel.AutoSizeMode: not mapped
-member PrintDialog.AllowCurrentPage: not mapped
-member PrintDialog.AllowPrintToFile: not mapped
-member PrintDialog.AllowSelection: not mapped
-member PrintDialog.AllowSomePages: not mapped
-member PrintDialog.Document: not mapped
-member PrintDialog.PrintToFile: not mapped
-member PrintDialog.ShowHelp: not mapped
-member PrintDialog.ShowNetwork: not mapped
-member PrintDialog.UseEXDialog: not mapped
-member PrintDocument.BeginPrint: not mapped
-member PrintDocument.DocumentName: not mapped
-member PrintDocument.EndPrint: not mapped
-member PrintDocument.OriginAtMargins: not mapped
-member PrintDocument.PrintPage: not mapped
-member PrintDocument.QueryPageSettings: not mapped
-member PrintPreviewControl.AutoZoom: not mapped
-member PrintPreviewControl.Columns: not mapped
-member PrintPreviewControl.Document: not mapped
-member PrintPreviewControl.Rows: not mapped
-member PrintPreviewControl.StartPage: not mapped
-member PrintPreviewControl.StartPageChanged: not mapped
-member PrintPreviewControl.UseAntiAlias: not mapped
-member PrintPreviewControl.Zoom: not mapped
-member PrintPreviewDialog.Document: not mapped
-member PrintPreviewDialog.UseAntiAlias: not mapped
 member ScrollBar.ScaleScrollBarForDpiChange: not mapped
 member StatusBar.DrawItem: unsupported
 member StatusBarPanel.Alignment: unsupported
@@ -259,8 +211,6 @@ member ToolBar.ButtonSize: unsupported
 member ToolStrip.AllowClickThrough: not mapped
 member ToolStrip.AllowItemReorder: not mapped
 member ToolStrip.AllowMerge: not mapped
-member ToolStrip.AutoSize: not mapped
-member ToolStrip.AutoSizeChanged: not mapped
 member ToolStrip.BeginDrag: not mapped
 member ToolStrip.BindingContext: not mapped
 member ToolStrip.CanOverflow: not mapped
@@ -297,7 +247,6 @@ member ToolStripItem.AccessibleDescription: not mapped
 member ToolStripItem.AccessibleName: not mapped
 member ToolStripItem.AccessibleRole: not mapped
 member ToolStripItem.Alignment: not mapped
-member ToolStripItem.AutoSize: not mapped
 member ToolStripItem.AutoToolTip: not mapped
 member ToolStripItem.BackColor: not mapped
 member ToolStripItem.BackColorChanged: not mapped
@@ -333,7 +282,6 @@ member ToolStripItem.QueryAccessibilityHelp: not mapped
 member ToolStripItem.RightToLeft: not mapped
 member ToolStripItem.RightToLeftChanged: not mapped
 member ToolStripItem.SelectedChanged: not mapped
-member ToolStripItem.Size: not mapped
 member ToolStripItem.TextAlign: not mapped
 member ToolStripItem.TextDirection: not mapped
 member ToolStripItem.TextImageRelation: not mapped
@@ -345,16 +293,7 @@ member ToolStripPanel.RendererChanged: not mapped
 member ToolStripPanel.RowMargin: not mapped
 member ToolStripPanelRow.Margin: not mapped
 member ToolStripPanelRow.Padding: not mapped
-member TrackBar.AutoSize: not mapped
-member TrackBar.AutoSizeChanged: not mapped
-member UpDownBase.AutoSize: not mapped
-member UpDownBase.AutoSizeChanged: not mapped
-member UserControl.AutoSize: not mapped
-member UserControl.AutoSizeChanged: not mapped
-member UserControl.AutoSizeMode: not mapped
 member UserControl.Load: not mapped
-type Button: partial
-type Chart: unsupported
 type ContextMenu: partial
 type DataGrid: partial
 type DataGridBoolColumn: partial
@@ -365,19 +304,9 @@ type DataGridViewCellStyle: partial
 type DataGridViewComboBoxEditingControl: unsupported
 type DataGridViewTextBoxEditingControl: unsupported
 type ErrorProvider: partial
-type Form: partial
-type GroupBox: partial
-type ImageList: partial
 type MenuItem: partial
-type PageSetupDialog: unsupported
-type Panel: partial
-type PrintDialog: unsupported
-type PrintDocument: unsupported
-type PrintPreviewControl: unsupported
-type PrintPreviewDialog: unsupported
 type StatusBar: partial
 type StatusBarPanel: partial
-type ThreadExceptionDialog: unsupported
 type ToolBar: partial
 type ToolStrip: partial
 type ToolStripContainer: unsupported
@@ -386,5 +315,4 @@ type ToolStripOverflow: unsupported
 type ToolStripOverflowButton: unsupported
 type ToolStripPanel: unsupported
 type ToolStripPanelRow: unsupported
-type TrackBar: partial
 type UserControl: partial

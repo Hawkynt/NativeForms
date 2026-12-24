@@ -17,7 +17,6 @@ Form1.Designer.cs | Button.Name | Same | 1
 Form1.Designer.cs | Button.Size | Same | 1
 Form1.Designer.cs | Button.TabIndex | Same | 1
 Form1.Designer.cs | Button.Text | Same | 1
-Form1.Designer.cs | CS1061 | NeedsAttention | 1
 Form1.Designer.cs | Dispose | Adjusted | 1
 Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
 Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
@@ -30,6 +29,7 @@ Form1.Designer.cs | StatusStrip.Name | Same | 1
 Form1.Designer.cs | StatusStrip.Size | Same | 1
 Form1.Designer.cs | StatusStrip.TabIndex | Same | 1
 Form1.Designer.cs | StatusStrip.Text | Same | 1
+Form1.Designer.cs | ToolStripStatusLabel.Size | Same | 1
 Form1.Designer.cs | ToolStripStatusLabel.Text | Same | 1
 Form1.Designer.cs | button1.UseVisualStyleBackColor | Adjusted | 1
 Form1.Designer.cs | component | Button | 1
