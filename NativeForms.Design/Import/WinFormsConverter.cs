@@ -78,7 +78,9 @@ public static class WinFormsConverter {
         files[tree.FilePath] = rewritten.ReplaceLineEndings(before.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
     }
 
-    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken);
+    var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
+      .Select(s => s.Key).ToHashSet(ProjectImporter.Paths);
+    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed);
     return new(files, forms, report) { UsesCompat = usesCompat };
   }
 

@@ -415,16 +415,37 @@ public static class WinFormsFallbacks {
     return TextSpan.FromBounds(start, end);
   }
 
-  /// <summary>Puts a node's lines between <c>#if WINFORMS_ORIGINAL</c> and <c>#endif</c>.</summary>
+  /// <summary>
+  /// Puts a node's lines between <c>#if WINFORMS_ORIGINAL</c> and <c>#endif</c>. The unbraced body of an
+  /// <c>if</c>, <c>else</c>, loop, <c>using</c>, <c>lock</c>, <c>fixed</c> or label gets a block around the guard
+  /// first, so the statement before it still has a body when the symbol is undefined (#587).
+  /// </summary>
   private static TextChange Guard(SourceText text, SyntaxNode node) {
     var span = FullLines(text, node);
     var lines = text.ToString(span);
-    if (!lines.EndsWith('\n'))
+    var ownsLine = lines.EndsWith('\n');
+    if (!ownsLine)
       lines += "\n";
 
     var prefix = span.Start > 0 && text[span.Start - 1] != '\n' ? "\n" : "";
-    return new(span, $"{prefix}#if {OriginalSymbol}\n{lines}#endif\n");
+    var guarded = $"{prefix}#if {OriginalSymbol}\n{lines}#endif\n";
+    if (!IsEmbedded(node))
+      return new(span, guarded);
+
+    // { goes right after the token that takes the body (")", else, do, the label's colon), the statement and } on
+    // lines of their own; a comment in between stays after the {.
+    var open = node.GetFirstToken().GetPreviousToken().Span.End;
+    var between = text.ToString(TextSpan.FromBounds(open, span.Start));
+    var outer = Indent(text, node.Parent!);
+    if (prefix.Length != 0)
+      guarded = $"\n#if {OriginalSymbol}\n{outer}  {lines}#endif\n";
+    var head = between.AsSpan().Trim().IsEmpty ? (prefix.Length != 0 ? "" : "\n") : " " + between.TrimStart(' ', '\t');
+    return new(TextSpan.FromBounds(open, span.End), $" {{{head}{guarded}{outer}}}{(ownsLine ? "\n" : "")}");
   }
+
+  /// <summary>Whether a statement is the body of another statement rather than one of a block's statements.</summary>
+  private static bool IsEmbedded(SyntaxNode node)
+    => node is StatementSyntax && node.Parent is not (BlockSyntax or SwitchSectionSyntax or GlobalStatementSyntax);
 
   /// <summary>The changes in text order; an insertion at a removed span's start comes first.</summary>
   private static IEnumerable<TextChange> Order(List<TextChange> changes)

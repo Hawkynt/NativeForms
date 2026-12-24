@@ -8,6 +8,22 @@ namespace Hawkynt.NativeForms.Design.Tests;
 [TestFixture]
 internal sealed class WinFormsConversionTests {
   [Test]
+  public void A_converted_file_that_does_not_parse_is_reported_as_a_converter_fault() {
+    var report = new MigrationReport();
+    var files = new Dictionary<string, string> {
+      ["Broken.cs"] = "class Broken { void M(bool ok) { if (ok) } }",
+      ["Typo.cs"] = "class Typo { void M() { var x = ; } }",
+    };
+
+    ImportDiagnostics.Check(files, WinFormsConverter.Platform.Value, report, CancellationToken.None, unparsedBefore: new HashSet<string> { "Typo.cs" });
+
+    Assert.Multiple(() => {
+      Assert.That(report.Items.Where(i => i.File == "Broken.cs").Select(i => i.Detail), Is.Not.Empty.And.All.StartWith("The converter left code that does not parse"));
+      Assert.That(report.Items.Where(i => i.File == "Typo.cs").Select(i => i.Detail), Is.Not.Empty.And.All.StartWith("Check after restoring the project."));
+    });
+  }
+
+  [Test]
   public void Clickable_labels_work_with_the_pinned_toolkit_and_duplicate_imports_are_avoided() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Game.Designer.cs"] = """
