@@ -21,6 +21,7 @@ internal sealed class LabelPeer : Win32ChildPeer, ILabelPeer {
   private BorderStyle _borderStyle;
   private bool _useMnemonic = true;
   private bool _wrap;
+  private bool _autoEllipsis;
   private Win32Image? _image;
 
   /// <summary>Whether the static renders the bitmap instead of text.</summary>
@@ -51,6 +52,9 @@ internal sealed class LabelPeer : Win32ChildPeer, ILabelPeer {
 
       if (!_useMnemonic)
         style |= NativeMethods.SS_NOPREFIX;
+
+      if (_autoEllipsis)
+        style |= NativeMethods.SS_ENDELLIPSIS;
 
       return style;
     }
@@ -96,6 +100,15 @@ internal sealed class LabelPeer : Win32ChildPeer, ILabelPeer {
       return;
 
     _useMnemonic = useMnemonic;
+    this.RecreateHandle();
+  }
+
+  /// <inheritdoc/>
+  public void SetAutoEllipsis(bool autoEllipsis) {
+    if (_autoEllipsis == autoEllipsis)
+      return;
+
+    _autoEllipsis = autoEllipsis;
     this.RecreateHandle();
   }
 

@@ -390,28 +390,29 @@ public sealed partial class WinFormsMapping {
     },
     Map("Label", "Control", "Label") with {
       Properties = [
-        ..Same("AutoSize", "UseMnemonic"),
+        ..Same("AutoEllipsis", "AutoSize", "ImageIndex", "ImageKey", "ImageList", "UseMnemonic"),
         Enum("BorderStyle"),
+        Enum("FlatStyle"),
         Convert("Image", WinFormsConversion.Image),
         Enum("ImageAlign"),
         Enum("LiveSetting"),
         Enum("TextAlign"),
         Drop("UseCompatibleTextRendering", TextRendering),
       ],
+      Events = [
+        ..Same("AutoSizeChanged", "TextAlignChanged"),
+      ],
     },
     Map("LinkLabel", "Label", "LinkLabel") with {
-      Note = "NativeForms' LinkLabel is a control of its own, not a Label: the label's layout settings do not carry over.",
       Properties = [
-        ..Same("LinkVisited"),
-        Unsupported("AutoSize", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no AutoSize; it keeps the designed size."),
-        Unsupported("UseMnemonic", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no mnemonic."),
-        Unsupported("BorderStyle", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no border."),
-        Unsupported("Image", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no image."),
-        Unsupported("ImageAlign", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no image."),
-        Unsupported("TextAlign", WinFormsFallback.ConditionalCode, "A NativeForms LinkLabel has no TextAlign."),
+        ..Same("ActiveLinkColor", "DisabledLinkColor", "LinkArea", "LinkColor", "LinkVisited", "VisitedLinkColor"),
+        Enum("LinkBehavior"),
+      ],
+      Methods = [
+        ..Same("Links.Add", "Links.Clear", "Links.Remove", "Links.RemoveAt"),
       ],
       Events = [
-        Handler("LinkClicked", "EventArgs", "A NativeForms LinkLabel is one link, so the clicked link is not passed."),
+        ..Same("LinkClicked"),
       ],
     },
     Map("TextBox", "TextBoxBase", "TextBox") with {

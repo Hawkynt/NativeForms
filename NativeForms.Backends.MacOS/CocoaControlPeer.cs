@@ -312,6 +312,7 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
   private string _text = string.Empty;
   private bool _useMnemonic = true;
   private bool _wrap;
+  private bool _autoEllipsis;
   private ContentAlignment _textAlign;
   private BorderStyle _borderStyle;
   private CocoaImage? _image;
@@ -500,7 +501,9 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
     var cell = CocoaRuntime.SendPointer(this.Handle, CocoaRuntime.sel_registerName("cell"));
     CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setUsesSingleLineMode:"), !_wrap);
     CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setWraps:"), _wrap);
-    CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setLineBreakMode:"), _wrap ? 0 : 2);
+    // NSLineBreakByWordWrapping 0, ByClipping 2, ByTruncatingTail 4.
+    CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setLineBreakMode:"), _wrap ? 0 : _autoEllipsis ? 4 : 2);
+    CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setTruncatesLastVisibleLine:"), _wrap && _autoEllipsis);
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAlignment:"), this.Alignment);
 
     var (caption, mnemonic) = _useMnemonic ? WithoutMnemonics(_text) : (_text, -1);
@@ -513,6 +516,14 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
     if (_wrap == wrap)
       return;
     _wrap = wrap;
+    this.Apply();
+  }
+
+  /// <inheritdoc/>
+  public void SetAutoEllipsis(bool autoEllipsis) {
+    if (_autoEllipsis == autoEllipsis)
+      return;
+    _autoEllipsis = autoEllipsis;
     this.Apply();
   }
 

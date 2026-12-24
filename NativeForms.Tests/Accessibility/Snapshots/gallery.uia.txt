@@ -19,8 +19,7 @@ TabItem "Basics"
   Text "AutoSize measures this label."
   Text "TextAlign = MiddleCenter"
   Text "LinkLabel"
-  Pane "Open the project page 🔗" [focusable]
-    Hyperlink "Open the project page 🔗" [focusable]
+  Hyperlink "Open the project page or the issue list 🔗" [focusable]
   Text "CheckBox"
   CheckBox "Plain check box ☑️" [focusable]
   CheckBox "Checked from the start" [checked, focusable]
@@ -35,6 +34,7 @@ TabItem "Basics"
   Pane [focusable]
   Text "…a picture, and no caption at all"
   Pane "…and one with a caption beside it" [focusable]
+  Text "AutoEllipsis cuts a caption far too long for its label — hover it for the rest"
   Text "RadioButton (nested in a GroupBox)"
   Group "Size 📏"
     RadioButton "Small 🐣" [focusable]

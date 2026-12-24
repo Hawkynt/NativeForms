@@ -1059,6 +1059,8 @@ internal sealed class HeadlessLabelPeer : HeadlessPeer, ILabelPeer {
   public void SetTextAlign(ContentAlignment alignment) => this.TextAlign = alignment;
   public void SetBorderStyle(BorderStyle borderStyle) => this.BorderStyle = borderStyle;
   public void SetUseMnemonic(bool useMnemonic) => this.UseMnemonic = useMnemonic;
+  public bool AutoEllipsis { get; private set; }
+  public void SetAutoEllipsis(bool autoEllipsis) => this.AutoEllipsis = autoEllipsis;
 
   public void SetImage(IImage? image, ContentAlignment imageAlign) {
     this.Image = image;

@@ -140,7 +140,7 @@ internal sealed class RightToLeftTests {
 
     // RecordingGraphics measures 7px per character: "Go" is 14px wide, so it anchors at x = 106.
     Assert.Multiple(() => {
-      Assert.That(g.Operations.Exists(o => o.StartsWith("text ") && o.Contains("MiddleRight")), Is.True);
+      Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Go\"") && o.Contains("@106,")), Is.True, "the text anchors at the right");
       Assert.That(g.Operations.Exists(o => o.StartsWith("line ") && o.Contains("106,")), Is.True, "the underline starts under the mirrored text");
     });
   }
@@ -152,8 +152,10 @@ internal sealed class RightToLeftTests {
     var clicks = 0;
     link.LinkClicked += (_, _) => ++clicks;
 
-    canvas.RaiseMouseUp(5, 12);   // the old (left) position — now empty space
-    canvas.RaiseMouseUp(110, 12); // inside the mirrored text extent
+    canvas.RaiseMouseDown(5, 8);   // the old (left) position — now empty space
+    canvas.RaiseMouseUp(5, 8);
+    canvas.RaiseMouseDown(110, 8); // inside the mirrored text extent
+    canvas.RaiseMouseUp(110, 8);
 
     Assert.That(clicks, Is.EqualTo(1));
   }

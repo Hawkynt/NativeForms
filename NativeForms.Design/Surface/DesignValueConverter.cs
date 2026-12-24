@@ -135,6 +135,7 @@ public static class DesignValueConverter {
       ("Rectangle", 4) => new Rectangle(a[0], a[1], a[2], a[3]),
       ("Padding", 1) => new Padding(a[0]),
       ("Padding", 4) => new Padding(a[0], a[1], a[2], a[3]),
+      ("LinkArea", 2) => new LinkArea(a[0], a[1]),
       _ => null,
     };
   }

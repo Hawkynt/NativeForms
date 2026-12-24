@@ -22,7 +22,7 @@ public enum DesignValueKind {
   /// <summary><c>Color.Name</c>, <c>SystemColors.Name</c> or <c>Color.FromArgb(...)</c> with constant arguments.</summary>
   Color,
 
-  /// <summary><c>new Point/PointF/Size/SizeF/Rectangle/Padding/Font(...)</c> with constant arguments, a
+  /// <summary><c>new Point/PointF/Size/SizeF/Rectangle/Padding/LinkArea/Font(...)</c> with constant arguments, a
   /// <c>new string[] { ... }</c> of string literals (a text box's <c>Lines</c>), or
   /// <c>new DataGridViewCellStyle { Member = value, ... }</c> with readable member values.</summary>
   Constructed,
@@ -38,7 +38,7 @@ public enum DesignValueKind {
 /// <param name="Kind">How the value is understood.</param>
 /// <param name="Code">The expression, exactly as written to the file.</param>
 public sealed record DesignValue(DesignValueKind Kind, string Code) {
-  private static readonly HashSet<string> _ConstructedTypes = ["Point", "PointF", "Size", "SizeF", "Rectangle", "RectangleF", "Padding", "Font"];
+  private static readonly HashSet<string> _ConstructedTypes = ["Point", "PointF", "Size", "SizeF", "Rectangle", "RectangleF", "Padding", "LinkArea", "Font"];
   private static readonly HashSet<string> _ColorTypes = ["Color", "SystemColors"];
 
   /// <summary><c>null</c>.</summary>

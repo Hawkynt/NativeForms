@@ -92,6 +92,24 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(panel), Is.Zero);
   }
 
+  // ---- Labels ----
+
+  [Test]
+  public void Label_with_an_ellipsis_and_a_list_image_repaints_without_allocating() {
+    using var images = new ImageList(16);
+    images.Add(new int[16 * 16]);
+    var label = new Label { Text = "A caption far too long for the label", Bounds = new(0, 0, 90, 24), AutoEllipsis = true, ImageList = images, ImageIndex = 0 };
+
+    Assert.That(MeasureSteadyStatePaint(label), Is.Zero);
+  }
+
+  [Test]
+  public void Wrapped_label_cut_by_its_ellipsis_repaints_without_allocating() {
+    var label = new Label { Text = "one two three four five six seven eight nine ten", Bounds = new(0, 0, 70, 32), AutoEllipsis = true, UseNativeWidget = false };
+
+    Assert.That(MeasureSteadyStatePaint(label), Is.Zero);
+  }
+
   // ---- Rulers ----
 
   [Test]
@@ -144,6 +162,15 @@ internal sealed class PaintAllocationTests {
   [Test]
   public void LinkLabel_steady_state_repaint_allocates_nothing() {
     var link = new LinkLabel { Text = "Read more", Bounds = new(0, 0, 120, 24) };
+
+    Assert.That(MeasureSteadyStatePaint(link), Is.Zero);
+  }
+
+  [Test]
+  public void LinkLabel_with_several_links_a_mnemonic_and_an_ellipsis_repaints_without_allocating() {
+    var link = new LinkLabel { Text = "&Go home or away and somewhere else", Bounds = new(0, 0, 150, 20), AutoEllipsis = true, LinkBehavior = LinkBehavior.HoverUnderline };
+    link.Links.Add(4, 4);
+    link.Links.Add(12, 4).Visited = true;
 
     Assert.That(MeasureSteadyStatePaint(link), Is.Zero);
   }

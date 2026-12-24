@@ -114,6 +114,10 @@ internal sealed partial class Autopilot {
     if (text.Length == 0 || !WearsItsCaption(control))
       return;
 
+    // An AutoEllipsis label cuts its caption on purpose and shows the rest in a tooltip.
+    if (control is Label { AutoEllipsis: true })
+      return;
+
     var available = control.DisplayRectangle.Width - ReservedWidth(control);
     // A multi-line caption stacks vertically; only its widest line contends for horizontal room.
     var backend = BackendRegistry.Resolve();
