@@ -302,16 +302,17 @@ public abstract class ScrollBar : OwnerDrawnControl {
     if (_value == clamped)
       return;
 
+    var old = _value;
     _value = clamped;
     this.Invalidate();
-    this.RaiseScroll(type);
+    this.RaiseScroll(type, old);
     this.OnValueChanged(EventArgs.Empty);
   }
 
   /// <summary>Raises <see cref="Scroll"/> without allocating when nobody listens.</summary>
-  private void RaiseScroll(ScrollEventType type) {
+  private void RaiseScroll(ScrollEventType type, int? oldValue = null) {
     if (this.Scroll is not null)
-      this.OnScroll(new(type, _value));
+      this.OnScroll(new(type, oldValue ?? _value, _value, this.IsVertical ? ScrollOrientation.VerticalScroll : ScrollOrientation.HorizontalScroll));
   }
 
   /// <summary>The event coordinate along the bar's axis.</summary>

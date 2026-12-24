@@ -22,8 +22,17 @@ public enum BorderStyle {
 /// paints themed scrollbars whenever children overflow the client area and scrolls by physically
 /// moving the child peers — each child's logical <see cref="Control.Bounds"/> stays untouched.
 /// </summary>
+/// <remarks>
+/// The scroll members are those of Windows Forms' <c>ScrollableControl</c> (#439): <see cref="AutoScroll"/>,
+/// <see cref="AutoScrollMargin"/>, <see cref="AutoScrollMinSize"/>, <see cref="AutoScrollPosition"/>,
+/// <see cref="HorizontalScroll"/>/<see cref="VerticalScroll"/>, <see cref="Scroll"/>,
+/// <see cref="ScrollControlIntoView"/> and <see cref="DockPadding"/>; every panel-based container
+/// (<see cref="UserControl"/>, <see cref="FlowLayoutPanel"/>, <see cref="TableLayoutPanel"/>,
+/// <see cref="TabPage"/>, a <see cref="SplitContainer"/>'s panels) has them. Their state lives in one
+/// lazily made part, so a panel that never scrolls carries a single null reference for all of it.
+/// </remarks>
 [DesignerCategory("Containers and layout")]
-public class Panel : OwnerDrawnControl {
+public class Panel : OwnerDrawnControl, IScrollHost {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Pane;
 
@@ -31,10 +40,7 @@ public class Panel : OwnerDrawnControl {
   private const int _VerticalThumbDrag = 1;
   private const int _HorizontalThumbDrag = 2;
 
-  private Point _scroll;
-  private int _thumbDrag;
-  private int _thumbDragPixel;
-  private int _thumbDragOrigin;
+  private ScrollState? _scroller;
 
   /// <summary>The border drawn around the panel.</summary>
   public BorderStyle BorderStyle {
@@ -48,20 +54,59 @@ public class Panel : OwnerDrawnControl {
     }
   } = BorderStyle.None;
 
+  /// <inheritdoc/>
+  internal override ScrollState? Scroller => _scroller;
+
+  private ScrollState EnsureScroller() => _scroller ??= new(this, this);
+
+  /// <summary>Whether scrolling is on: auto-scroll, or a bar the application showed through <see cref="HorizontalScroll"/>/<see cref="VerticalScroll"/>.</summary>
+  private bool IsScrolling => _scroller is { } scroller && (scroller.AutoScroll || scroller.Horizontal is { StoredVisible: true } || scroller.Vertical is { StoredVisible: true });
+
   /// <summary>
   /// Whether the panel scrolls children that overflow its client area. Turning it off snaps the
   /// scroll offset back to zero.
   /// </summary>
   public bool AutoScroll {
-    get => field;
+    get => _scroller?.AutoScroll ?? false;
     set {
-      if (field == value)
+      if (value == this.AutoScroll)
         return;
 
-      field = value;
-      if (!value)
-        this.ScrollTo(0, 0);
+      this.EnsureScroller().AutoScroll = value;
+      this.PerformLayout(this, nameof(this.AutoScroll));
+      this.Invalidate();
+    }
+  }
 
+  /// <summary>
+  /// The room kept between the children and the far edges of the scrolled content, so the last child
+  /// does not end flush against the bar. Only counts while <see cref="AutoScroll"/> is on.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">A component is negative.</exception>
+  public Size AutoScrollMargin {
+    get => _scroller?.Margin ?? Size.Empty;
+    set {
+      if (value.Width < 0 || value.Height < 0)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "AutoScrollMargin cannot be negative.");
+
+      this.SetAutoScrollMargin(value.Width, value.Height);
+    }
+  }
+
+  /// <summary>
+  /// The least size the scrolled content has, however small the children are: a bar shows whenever the
+  /// client area is smaller. Setting a new value turns <see cref="AutoScroll"/> on, as in Windows Forms.
+  /// </summary>
+  public Size AutoScrollMinSize {
+    get => _scroller?.MinSize ?? Size.Empty;
+    set {
+      if (value == this.AutoScrollMinSize)
+        return;
+
+      this.EnsureScroller().MinSize = value;
+      this.AutoScroll = true;
+      _scroller!.Refresh(force: true);
+      this.PerformLayout(this, nameof(this.AutoScrollMinSize));
       this.Invalidate();
     }
   }
@@ -70,24 +115,113 @@ public class Panel : OwnerDrawnControl {
   /// The scroll offset, negated exactly like its Windows Forms namesake: a panel scrolled 10px down
   /// reports (0, -10). Assigning accepts either sign and scrolls to the absolute offset.
   /// </summary>
+  [DesignerBrowsable(false)]
   public Point AutoScrollPosition {
-    get => new(-_scroll.X, -_scroll.Y);
-    set => this.ScrollTo(Math.Abs(value.X), Math.Abs(value.Y));
+    get => _scroller is { } scroller ? new(-scroller.Offset.X, -scroller.Offset.Y) : Point.Empty;
+    set => _scroller?.ScrollTo(Math.Abs(value.X), Math.Abs(value.Y));
   }
+
+  /// <summary>The horizontal bar: whether it shows, its range, page and position (Windows Forms' <c>HScrollProperties</c>).</summary>
+  [DesignerBrowsable(false)]
+  public HScrollProperties HorizontalScroll {
+    get {
+      var scroller = this.EnsureScroller();
+      return scroller.Horizontal ??= new(this);
+    }
+  }
+
+  /// <summary>The vertical bar: whether it shows, its range, page and position (Windows Forms' <c>VScrollProperties</c>).</summary>
+  [DesignerBrowsable(false)]
+  public VScrollProperties VerticalScroll {
+    get {
+      var scroller = this.EnsureScroller();
+      return scroller.Vertical ??= new(this);
+    }
+  }
+
+  /// <summary>Whether the horizontal bar shows right now. Assigning shows or hides a bar while <see cref="AutoScroll"/> is off.</summary>
+  protected bool HScroll {
+    get => this.IsScrolling && _scroller!.HorizontalVisible;
+    set => this.HorizontalScroll.Visible = value;
+  }
+
+  /// <summary>Whether the vertical bar shows right now. Assigning shows or hides a bar while <see cref="AutoScroll"/> is off.</summary>
+  protected bool VScroll {
+    get => this.IsScrolling && _scroller!.VerticalVisible;
+    set => this.VerticalScroll.Visible = value;
+  }
+
+  /// <summary>
+  /// The panel's <see cref="Control.Padding"/> edge by edge — the older Windows Forms spelling,
+  /// <c>panel.DockPadding.All = 4</c>. Each read returns a fresh view over the padding.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public DockPaddingEdges DockPadding => new(this);
+
+  /// <summary>
+  /// Raised when the user scrolls — a bar's thumb, track or the wheel — and when focus or
+  /// <see cref="ScrollControlIntoView"/> scrolls a child into view; once per axis that moved.
+  /// Assigning <see cref="AutoScrollPosition"/> does not raise it.
+  /// </summary>
+  public event EventHandler<ScrollEventArgs>? Scroll {
+    add => this.AddHandler(ScrollState.ScrollEvent, value);
+    remove => this.RemoveHandler(ScrollState.ScrollEvent, value);
+  }
+
+  /// <summary>Raises <see cref="Scroll"/>.</summary>
+  protected virtual void OnScroll(ScrollEventArgs se) => (this.GetHandler(ScrollState.ScrollEvent) as EventHandler<ScrollEventArgs>)?.Invoke(this, se);
+
+  /// <summary>Sets <see cref="AutoScrollMargin"/>; negative components count as 0.</summary>
+  public void SetAutoScrollMargin(int x, int y) {
+    var margin = new Size(Math.Max(0, x), Math.Max(0, y));
+    if (margin == this.AutoScrollMargin)
+      return;
+
+    var scroller = this.EnsureScroller();
+    scroller.Margin = margin;
+    if (!scroller.AutoScroll)
+      return;
+
+    scroller.Refresh(force: true);
+    this.PerformLayout(this, nameof(this.AutoScrollMargin));
+    this.Invalidate();
+  }
+
+  /// <summary>
+  /// Scrolls so <paramref name="activeControl"/>, a descendant, is in view — nothing when
+  /// <see cref="AutoScroll"/> is off or no bar shows. Moving focus onto a control does this for every
+  /// scrolling container around it.
+  /// </summary>
+  public void ScrollControlIntoView(Control? activeControl) => _scroller?.ScrollControlIntoView(activeControl);
+
+  /// <summary>
+  /// Where the content has to sit for <paramref name="activeControl"/> to be in view: the
+  /// <see cref="AutoScrollPosition"/> to scroll to. Override to change what bringing a control into
+  /// view does — returning <see cref="AutoScrollPosition"/> keeps the panel where it is.
+  /// </summary>
+  protected virtual Point ScrollToControl(Control activeControl) {
+    ArgumentNullException.ThrowIfNull(activeControl);
+    return _scroller?.ScrollToControl(activeControl) ?? Point.Empty;
+  }
+
+  /// <summary>Scrolls so the content's top-left corner sits at (<paramref name="x"/>, <paramref name="y"/>):
+  /// zero or negative, as <see cref="AutoScrollPosition"/> reads.</summary>
+  protected void SetDisplayRectLocation(int x, int y) => this.EnsureScroller().ScrollTo(-Math.Min(0, x), -Math.Min(0, y));
 
   /// <summary>
   /// The client rectangle available to content, with the band a visible scrollbar occupies taken
   /// out — exactly like Windows Forms, where showing a scrollbar shrinks the client area so docked
-  /// and anchored children are never laid out underneath one.
+  /// and anchored children are never laid out underneath one. It stays at the unscrolled origin:
+  /// children keep their logical bounds while the panel scrolls.
   /// </summary>
   public override Rectangle DisplayRectangle {
     get {
       var display = base.DisplayRectangle;
-      if (!this.AutoScroll)
+      if (!this.IsScrolling)
         return display;
 
-      this.GetScrollState(out _, out var verticalBar, out var horizontalBar, out _);
-      var barSize = this.Theme.ScrollBarSize;
+      _scroller!.Measure(out _, out var horizontalBar, out var verticalBar, out _);
+      var barSize = _scroller.BarSize;
       return new(
           display.X,
           display.Y,
@@ -110,78 +244,52 @@ public class Panel : OwnerDrawnControl {
   /// never passed through <see cref="DisplayRectangle"/> — would otherwise overhang, swallowing
   /// every press aimed at the thumb.
   /// </summary>
-  /// <summary>The viewport held for the duration of a scroll pass, so re-placing every child does not
-  /// re-derive the content extent (an O(n) walk) once per child — which made scrolling quadratic.</summary>
-  private Size? _scrollPassViewport;
+  private protected override Rectangle GetChildPeerBounds(Control child)
+      => this.IsScrolling ? _scroller!.MapChild(child.Bounds) : child.Bounds;
 
-  private protected override Rectangle GetChildPeerBounds(Control child) {
-    var bounds = child.Bounds;
-    if (!this.AutoScroll)
-      return bounds;
+  /// <summary>Whether the children are placed by Dock/Anchor; panels that arrange them (flow, table) say no.</summary>
+  private protected virtual bool UsesDefaultLayout => true;
 
-    var viewport = _scrollPassViewport ?? this.ScrollViewport();
-    var x = bounds.X - _scroll.X;
-    var y = bounds.Y - _scroll.Y;
-    return new(
-        x,
-        y,
-        Math.Max(0, Math.Min(bounds.Width, viewport.Width - x)),
-        Math.Max(0, Math.Min(bounds.Height, viewport.Height - y)));
+  int IScrollHost.ScrollBarSize => this.Theme.ScrollBarSize;
+
+  bool IScrollHost.UsesDefaultLayout => this.UsesDefaultLayout;
+
+  void IScrollHost.OnScrollChanged() => this.Invalidate();
+
+  void IScrollHost.RaiseScroll(ScrollEventType type, int oldValue, int newValue, ScrollOrientation orientation) {
+    if (this.GetHandler(ScrollState.ScrollEvent) is not null || this.OverridesOnScroll)
+      this.OnScroll(new(type, oldValue, newValue, orientation));
   }
 
-  /// <summary>
-  /// The union bottom-right corner of locally visible children plus the trailing <see cref="Control.Padding"/>
-  /// — the size of the scrollable content, so a padded panel keeps breathing room after the last
-  /// child exactly like its Windows Forms namesake.
-  /// </summary>
-  private Size GetContentExtent() {
-    var width = 0;
-    var height = 0;
+  /// <summary>Subclasses may override <see cref="OnScroll"/> to watch scrolling without a handler.</summary>
+  private bool OverridesOnScroll => this.GetType() != typeof(Panel);
 
-    // ChildrenOrNull, not Controls: the extent is now read on every layout pass through
-    // DisplayRectangle, and the public getter would materialize a collection a childless panel
-    // never needed — straight off the per-instance allocation budget.
-    if (this.ChildrenOrNull is { } children)
-      for (var i = 0; i < children.Count; ++i) {
-        var child = children[i];
-        if (!child.IsVisibleLocal)
-          continue;
+  Point IScrollHost.ScrollToControl(Control activeControl) => this.ScrollToControl(activeControl);
 
-        var bounds = child.Bounds;
-        width = Math.Max(width, bounds.Right);
-        height = Math.Max(height, bounds.Bottom);
-      }
-
-    if (width == 0 && height == 0)
-      return Size.Empty;
-
-    var padding = this.Padding;
-    return new(width + padding.Right, height + padding.Bottom);
+  /// <summary>The layout changed what the children cover: the bars and the viewport follow.</summary>
+  internal void RefreshAutoScroll() {
+    if (this.IsScrolling)
+      _scroller!.Refresh();
   }
 
-  /// <summary>The scroll viewport once — the shared helper behind <see cref="GetChildPeerBounds"/>.</summary>
-  private Size ScrollViewport() {
-    this.GetScrollState(out _, out _, out _, out var viewport);
-    return viewport;
+  /// <inheritdoc/>
+  private protected override void OnLayout() {
+    base.OnLayout();
+    this.RefreshAutoScroll();
   }
 
-  /// <summary>Determines which scrollbars are needed; each bar steals room from the other's axis.</summary>
-  private void GetScrollState(out Size extent, out bool verticalBar, out bool horizontalBar, out Size viewport) {
-    if (!this.AutoScroll) {
-      extent = this.GetContentExtent();
-      verticalBar = horizontalBar = false;
-      viewport = this.Size;
-      return;
-    }
+  /// <inheritdoc/>
+  private protected override void OnChildAdded(Control child) {
+    base.OnChildAdded(child);
+    if (this.IsRealized)
+      this.RefreshAutoScroll();
+  }
 
-    extent = this.GetContentExtent();
-    var barSize = this.Theme.ScrollBarSize;
-    verticalBar = extent.Height > this.Height;
-    horizontalBar = extent.Width > this.Width - (verticalBar ? barSize : 0);
-    verticalBar = extent.Height > this.Height - (horizontalBar ? barSize : 0);
-    viewport = new(
-        this.Width - (verticalBar ? barSize : 0),
-        this.Height - (horizontalBar ? barSize : 0));
+  /// <inheritdoc/>
+  private protected override void OnChildLayoutChanged(Control child) {
+    base.OnChildLayoutChanged(child);
+    if (!this.IsLayingOut)
+      this.RefreshAutoScroll(); // a pass refreshes once at its end
   }
 
   private Rectangle GetVerticalTrack(bool horizontalBar) {
@@ -194,30 +302,6 @@ public class Panel : OwnerDrawnControl {
     return new(0, this.Height - barSize, this.Width - (verticalBar ? barSize : 0), barSize);
   }
 
-  /// <summary>Scrolls to the given (positive) offset, clamped to the content, and moves the child peers.</summary>
-  private void ScrollTo(int x, int y) {
-    this.GetScrollState(out var extent, out _, out _, out var viewport);
-    var clamped = new Point(
-        Math.Clamp(x, 0, Math.Max(0, extent.Width - viewport.Width)),
-        Math.Clamp(y, 0, Math.Max(0, extent.Height - viewport.Height)));
-    if (clamped == _scroll)
-      return;
-
-    _scroll = clamped;
-
-    // One viewport for the whole re-push: each child's GetChildPeerBounds reads it from the cache
-    // instead of walking every child to re-derive the extent, keeping the scroll linear in children.
-    _scrollPassViewport = viewport;
-    try {
-      for (var i = 0; i < this.Controls.Count; ++i)
-        this.Controls[i].PushPeerBounds();
-    } finally {
-      _scrollPassViewport = null;
-    }
-
-    this.Invalidate();
-  }
-
   /// <summary>
   /// The viewport changed size: the child peers were trimmed to the old one (a panel realized while
   /// still 0×0 trims them to nothing), so they are placed again, and the scroll offset is kept within
@@ -225,62 +309,58 @@ public class Panel : OwnerDrawnControl {
   /// </summary>
   protected override void OnResize(EventArgs e) {
     base.OnResize(e);
-    this.UpdateScrollViewport();
+    this.RefreshAutoScroll();
   }
 
   private protected override void OnChildVisibilityChanged(Control child) {
-    if (!this.AutoScroll) {
+    if (!this.IsScrolling) {
       base.OnChildVisibilityChanged(child);
       return;
     }
 
     // Even an undocked child can change both scrollbars and hence the dockable area.
     this.PerformLayout();
-    this.UpdateScrollViewport();
+    _scroller!.Refresh();
     this.Invalidate();
-  }
-
-  private void UpdateScrollViewport() {
-    if (!this.AutoScroll || this.ChildrenOrNull is not { Count: > 0 } children)
-      return;
-
-    this.GetScrollState(out var extent, out _, out _, out var viewport);
-    _scroll = new(
-        Math.Clamp(_scroll.X, 0, Math.Max(0, extent.Width - viewport.Width)),
-        Math.Clamp(_scroll.Y, 0, Math.Max(0, extent.Height - viewport.Height)));
-    _scrollPassViewport = viewport;
-    try {
-      for (var i = 0; i < children.Count; ++i)
-        children[i].PushPeerBounds();
-    } finally {
-      _scrollPassViewport = null;
-    }
   }
 
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
-    if (!this.AutoScroll)
+    if (!this.IsScrolling)
       return;
 
-    this.ScrollTo(_scroll.X, _scroll.Y - (Math.Sign(e.Delta) * 3 * this.Theme.RowHeight));
+    var scroller = _scroller!;
+    var step = Math.Sign(e.Delta) * 3 * this.Theme.RowHeight;
+    var type = e.Delta > 0 ? ScrollEventType.SmallDecrement : ScrollEventType.SmallIncrement;
+
+    // The vertical bar first, the most common use; the wheel turns the horizontal one when only that shows.
+    scroller.Measure(out _, out var horizontalBar, out var verticalBar, out _);
+    if (!verticalBar && horizontalBar)
+      scroller.ScrollBy(scroller.Offset.X - step, scroller.Offset.Y, type);
+    else
+      scroller.ScrollBy(scroller.Offset.X, scroller.Offset.Y - step, type);
   }
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
-    if (!this.AutoScroll || e.Button != MouseButtons.Left)
+    if (!this.IsScrolling || e.Button != MouseButtons.Left)
       return;
 
-    this.GetScrollState(out var extent, out var verticalBar, out var horizontalBar, out var viewport);
+    var scroller = _scroller!;
+    var scroll = scroller.Offset;
+    scroller.Measure(out var extent, out var horizontalBar, out var verticalBar, out var viewport);
     if (verticalBar) {
       var verticalTrack = this.GetVerticalTrack(horizontalBar);
       if (verticalTrack.Contains(e.Location)) {
-        var thumb = ScrollBarRenderer.GetThumb(verticalTrack, vertical: true, extent.Height, viewport.Height, _scroll.Y);
+        var thumb = ScrollBarRenderer.GetThumb(verticalTrack, vertical: true, extent.Height, viewport.Height, scroll.Y);
         if (thumb.Contains(e.Location)) {
-          _thumbDrag = _VerticalThumbDrag;
-          _thumbDragPixel = e.Y;
-          _thumbDragOrigin = _scroll.Y;
-        } else
-          this.ScrollTo(_scroll.X, _scroll.Y + (e.Y < thumb.Y ? -viewport.Height : viewport.Height));
+          scroller.ThumbDrag = _VerticalThumbDrag;
+          scroller.ThumbDragPixel = e.Y;
+          scroller.ThumbDragOrigin = scroll.Y;
+        } else {
+          var page = this.VerticalScroll.LargeChange;
+          scroller.ScrollBy(scroll.X, scroll.Y + (e.Y < thumb.Y ? -page : page), e.Y < thumb.Y ? ScrollEventType.LargeDecrement : ScrollEventType.LargeIncrement);
+        }
 
         return;
       }
@@ -293,34 +373,45 @@ public class Panel : OwnerDrawnControl {
     if (!horizontalTrack.Contains(e.Location))
       return;
 
-    var horizontalThumb = ScrollBarRenderer.GetThumb(horizontalTrack, vertical: false, extent.Width, viewport.Width, _scroll.X);
+    var horizontalThumb = ScrollBarRenderer.GetThumb(horizontalTrack, vertical: false, extent.Width, viewport.Width, scroll.X);
     if (horizontalThumb.Contains(e.Location)) {
-      _thumbDrag = _HorizontalThumbDrag;
-      _thumbDragPixel = e.X;
-      _thumbDragOrigin = _scroll.X;
-    } else
-      this.ScrollTo(_scroll.X + (e.X < horizontalThumb.X ? -viewport.Width : viewport.Width), _scroll.Y);
-  }
-
-  /// <inheritdoc/>
-  protected override void OnMouseMove(MouseEventArgs e) {
-    if (_thumbDrag == _NoThumbDrag)
-      return;
-
-    this.GetScrollState(out var extent, out var verticalBar, out var horizontalBar, out var viewport);
-    if (_thumbDrag == _VerticalThumbDrag) {
-      var position = ScrollBarRenderer.PositionFromThumbDelta(
-          this.GetVerticalTrack(horizontalBar), vertical: true, extent.Height, viewport.Height, _thumbDragOrigin, e.Y - _thumbDragPixel);
-      this.ScrollTo(_scroll.X, position);
+      scroller.ThumbDrag = _HorizontalThumbDrag;
+      scroller.ThumbDragPixel = e.X;
+      scroller.ThumbDragOrigin = scroll.X;
     } else {
-      var position = ScrollBarRenderer.PositionFromThumbDelta(
-          this.GetHorizontalTrack(verticalBar), vertical: false, extent.Width, viewport.Width, _thumbDragOrigin, e.X - _thumbDragPixel);
-      this.ScrollTo(position, _scroll.Y);
+      var page = this.HorizontalScroll.LargeChange;
+      scroller.ScrollBy(scroll.X + (e.X < horizontalThumb.X ? -page : page), scroll.Y, e.X < horizontalThumb.X ? ScrollEventType.LargeDecrement : ScrollEventType.LargeIncrement);
     }
   }
 
   /// <inheritdoc/>
-  protected override void OnMouseUp(MouseEventArgs e) => _thumbDrag = _NoThumbDrag;
+  protected override void OnMouseMove(MouseEventArgs e) {
+    if (_scroller is not { ThumbDrag: not _NoThumbDrag } scroller)
+      return;
+
+    var scroll = scroller.Offset;
+    scroller.Measure(out var extent, out var horizontalBar, out var verticalBar, out var viewport);
+    if (scroller.ThumbDrag == _VerticalThumbDrag) {
+      var position = ScrollBarRenderer.PositionFromThumbDelta(
+          this.GetVerticalTrack(horizontalBar), vertical: true, extent.Height, viewport.Height, scroller.ThumbDragOrigin, e.Y - scroller.ThumbDragPixel);
+      scroller.ScrollBy(scroll.X, position, ScrollEventType.ThumbTrack);
+    } else {
+      var position = ScrollBarRenderer.PositionFromThumbDelta(
+          this.GetHorizontalTrack(verticalBar), vertical: false, extent.Width, viewport.Width, scroller.ThumbDragOrigin, e.X - scroller.ThumbDragPixel);
+      scroller.ScrollBy(position, scroll.Y, ScrollEventType.ThumbTrack);
+    }
+  }
+
+  /// <inheritdoc/>
+  protected override void OnMouseUp(MouseEventArgs e) {
+    if (_scroller is not { ThumbDrag: not _NoThumbDrag } scroller)
+      return;
+
+    var orientation = scroller.ThumbDrag == _VerticalThumbDrag ? ScrollOrientation.VerticalScroll : ScrollOrientation.HorizontalScroll;
+    scroller.ThumbDrag = _NoThumbDrag;
+    var value = orientation == ScrollOrientation.VerticalScroll ? scroller.Offset.Y : scroller.Offset.X;
+    ((IScrollHost)this).RaiseScroll(ScrollEventType.EndScroll, value, value, orientation);
+  }
 
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
@@ -341,15 +432,16 @@ public class Panel : OwnerDrawnControl {
         break;
     }
 
-    if (!this.AutoScroll)
+    if (!this.IsScrolling)
       return;
 
-    this.GetScrollState(out var extent, out var verticalBar, out var horizontalBar, out var viewport);
+    var scroller = _scroller!;
+    scroller.Measure(out var extent, out var horizontalBar, out var verticalBar, out var viewport);
     if (verticalBar)
-      ScrollBarRenderer.Paint(g, this.Theme, this.GetVerticalTrack(horizontalBar), vertical: true, extent.Height, viewport.Height, _scroll.Y);
+      ScrollBarRenderer.Paint(g, this.Theme, this.GetVerticalTrack(horizontalBar), vertical: true, extent.Height, viewport.Height, scroller.Offset.Y);
 
     if (horizontalBar)
-      ScrollBarRenderer.Paint(g, this.Theme, this.GetHorizontalTrack(verticalBar), vertical: false, extent.Width, viewport.Width, _scroll.X);
+      ScrollBarRenderer.Paint(g, this.Theme, this.GetHorizontalTrack(verticalBar), vertical: false, extent.Width, viewport.Width, scroller.Offset.X);
 
     if (verticalBar && horizontalBar)
       g.FillRectangle(this.Theme.ControlBackground, new Rectangle(viewport.Width, viewport.Height, this.Width - viewport.Width, this.Height - viewport.Height));

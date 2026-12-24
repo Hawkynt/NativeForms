@@ -59,7 +59,7 @@ form.Controls.Add(table);
 | `SetColumnSpan(control, value)` / `GetColumnSpan(control)` | Stretches a control across neighboring columns; 1 by default. |
 | `SetRowSpan(control, value)` / `GetRowSpan(control)` | Stretches a control across neighboring rows; 1 by default. |
 
-Inherits [`Panel`](panel.md) (`BorderStyle`, `AutoScroll`, `AutoScrollPosition`) and through it the
+Inherits [`Panel`](panel.md) (`BorderStyle` and the scroll members: `AutoScroll`, `AutoScrollMargin`, `AutoScrollMinSize`, `AutoScrollPosition`, `HorizontalScroll`/`VerticalScroll`, `Scroll`, `ScrollControlIntoView`) and through it the
 common members of [`Control`](control.md).
 
 ### Styles

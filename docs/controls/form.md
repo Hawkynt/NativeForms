@@ -144,6 +144,16 @@ The verdict chain is the WinForms one: a clicked `Button` whose `DialogResult` i
 
 **Enter/Escape.** The form runs a dialog-key chain — menu shortcuts, Alt+mnemonics, Tab/Shift+Tab, Enter → `AcceptButton`, Escape → `CancelButton` — fed by focused owner-drawn controls; a control that consumes those keys itself (an open drop-down, a grid edit) claims them via `IsInputKey` first. Focused *native* text widgets consume their keys inside the widget; set `KeyPreview` to see them on the form first.
 
+## Scrolling
+
+With `AutoScroll` on (or an `AutoScrollMinSize` larger than the client area) the form scrolls its
+children exactly like an auto-scrolling [`Panel`](panel.md) — the same engine computes the extent,
+the bars, the viewport and the scroll-into-view on focus. The bars are an `HScrollBar` and a
+`VScrollBar` the form owns outside its `Controls`, made the first time the form scrolls: platform
+scroll bars where the backend offers them (`Application.PreferNativeWidgets`), owner-drawn in the
+theme elsewhere. They take their band out of `DisplayRectangle`, the wheel over a bar scrolls along
+it, and children keep their logical `Bounds` while their peers move.
+
 ## API
 
 Everything from [`Control`](control.md) — `Text`, `Bounds`/`Location`/`Size`, `Visible`, `Enabled`, `Controls`, focus, layout, events — plus:
@@ -157,8 +167,13 @@ Properties:
 | `AutoScaleMode` | `AutoScaleMode` | `None` | What the form scales its layout by before it is first shown: `Dpi` compares the display's DPI with `AutoScaleDimensions`, `Font` compares the form font's average character size. `None` and `Inherit` (a form has no parent) leave every size a device pixel |
 | `AutoScaleDimensions` | `SizeF` | `Empty` | What the form was designed against: `96×96` for `Dpi` at 100 %, or the design font's character size for `Font` (a Windows Forms designer writes e.g. `7×15`). Empty means no scaling. After scaling, it holds the current dimensions, so the form never scales twice |
 | `AutoScaleFactor` | `SizeF` | `1×1` | `CurrentAutoScaleDimensions ÷ AutoScaleDimensions` (read-only) |
+| `AutoScrollMargin` / `AutoScrollMinSize` | `Size` | `Size.Empty` | The room kept past the last child, and the least size of the scrolled content; setting `AutoScrollMinSize` turns `AutoScroll` on |
+| `AutoScrollPosition` | `Point` | `(0, 0)` | The scroll offset, negated: a form scrolled 10 px down reports `(0, -10)`. Assigning accepts either sign |
+| `AutoScroll` | `bool` | `false` | Whether the form scrolls children that overflow its client area, with bars at the right and bottom edges (see [Scrolling](#scrolling)) |
 | `AutoValidate` | `AutoValidate` | `EnablePreventFocusChange` | Whether focus changes between the form's controls validate them, and whether a cancelled `Validating` keeps the focus (`EnablePreventFocusChange`), lets it go (`EnableAllowFocusChange`) or nothing validates on a focus change (`Disable`). `Inherit` reads back as the default; see [control.md](control.md#validation) |
 | `BackgroundImage` / `BackgroundImageLayout` | `IImage?` / `ImageLayout` | `null` / `Tile` | From [`Control`](control.md#background-image): the window paints the image over `BackColor` behind every child — in `WM_ERASEBKGND` on Win32, in the client layout's `draw` handler on GTK, in the content view's `drawRect:` on Cocoa — laid out exactly as a panel lays it out; a resize repaints it whole |
+| `DockPadding` | `DockPaddingEdges` | — | The `Padding` edge by edge, the older Windows Forms spelling |
+| `HorizontalScroll` / `VerticalScroll` | `HScrollProperties` / `VScrollProperties` | — | One bar each (`Visible`, `Enabled`, `Minimum`, `Maximum`, `Value`, `SmallChange`, `LargeChange`), as on [`Panel`](panel.md) |
 | `CancelButton` | `Button?` | `null` | The button Escape clicks; assigning gives it `DialogResult.Cancel` when it has none |
 | `CurrentAutoScaleDimensions` | `SizeF` | — | The open display's dimensions in `AutoScaleMode`'s unit: `96 × scale` for `Dpi`, the alphabet's width ÷ 52 and the line height of the form font for `Font` (read-only) |
 | `ClientSize` | `Size` | — | The client area, which is also what `Size` means here: on every platform the form's size is the area its children are laid out into. Win32 grows the native window by the caption and borders measured at the window's own DPI; GTK sizes the content and leaves the frame to the window manager. `Location` is the outer top-left |
@@ -205,6 +220,7 @@ Events:
 | `FormClosing` | Raised before the form closes, with `CloseReason`; settable `Cancel` vetoes |
 | `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed |
 | `Load` | Raised after realization, before first show — on *every* show, since the form unrealizes between them |
+| `Scroll` | `EventHandler<ScrollEventArgs>`: the user moved a bar, or focus or `ScrollControlIntoView` brought a child into view; once per axis that moved |
 | `Resize` / `SizeChanged` | Inherited from `Control`; on a form also raised on minimize/maximize/restore |
 | `Move` / `LocationChanged` | Inherited from `Control`; on a form also raised while the user drags the window |
 | `ResizeBegin` / `ResizeEnd` | Raised when the user grabs the window's frame to move or resize it, and when the user releases it (Win32; GTK on X11, inferred from the held pointer button; macOS from the window delegate, not yet run on a Mac) |
@@ -218,6 +234,7 @@ Methods:
 | `OnLoad` / `OnShown` / `OnActivated` / `OnDeactivate` / `OnFormClosing` / `OnFormClosed` / `OnResize` / `OnSizeChanged` | `protected virtual` raisers for subclasses, one per event above |
 | `SetIcon(int, int, ReadOnlySpan<int>)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels |
 | `Show()` | Shows the form modelessly and returns immediately. Throws without a running message loop |
+| `ScrollControlIntoView(Control?)` / `SetAutoScrollMargin(int, int)` | As on [`Panel`](panel.md); `protected virtual ScrollToControl(Control)` decides where a focused child is scrolled to |
 | `static FromWindowPeer(IWindowPeer?)` | The open form whose window is the given peer, or `null`. For a backend that receives an owner peer (a message box) and needs the form, without reflection |
 | `ValidateChildren()` / `ValidateChildren(ValidationConstraints)` | Validates the form's controls in tab order, each container's controls before the container, whatever `AutoValidate` says; every control is validated even after one fails, and the focus stays. `Selectable` (the default) skips labels, panels and group boxes; `Enabled`, `Visible`, `TabStop` skip what they say; `ImmediateChildren` does not descend. Returns whether all are valid |
 | `Validate()` / `Validate(bool checkAutoValidate)` | Validates the focused control (or the one still waiting) and its containers; `true` skips it when its container is `Disable`. A failure under `EnablePreventFocusChange` keeps the focus on it. Returns whether it is valid |
@@ -236,6 +253,11 @@ Methods:
 - **`RightToLeftLayout` mirrors the client area, not the title bar.** The toolkit places the children
   mirrored itself on every backend; the caption keeps the arrangement the window manager gives it
   (WinForms' `WS_EX_LAYOUTRTL` mirrors both on Windows).
+- **Scrolling moves peers, not children.** With `AutoScroll` on, a child's `Location` keeps its
+  content position while the form scrolls (WinForms moves the child), `DisplayRectangle` keeps its
+  unscrolled origin, and the bars are toolkit scroll bars rather than the window's own
+  `WS_HSCROLL`/`WS_VSCROLL`. The wheel scrolls the form over its bars; over a native child the child
+  keeps the wheel. `Scroll` is also raised when focus brings a child into view.
 - **MDI is a non-goal** (see Notes).
 
 ## Notes

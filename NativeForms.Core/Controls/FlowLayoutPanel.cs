@@ -82,6 +82,10 @@ public class FlowLayoutPanel : Panel {
       lineSize = Math.Max(lineSize, crossConsumed);
     }
 
+    this.RefreshAutoScroll();
     this.Invalidate();
   }
+
+  /// <summary>The flow places every child itself, so each one counts towards the scrolled extent with its margin.</summary>
+  private protected override bool UsesDefaultLayout => false;
 }

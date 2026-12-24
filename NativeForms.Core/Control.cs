@@ -2513,6 +2513,44 @@ public abstract partial class Control {
   /// <summary>Routes <see cref="ControlCollection.Remove"/> to the <see cref="OnChildRemoved"/> hook.</summary>
   internal void NotifyChildRemoved(Control child) => this.OnChildRemoved(child);
 
+  /// <summary>Whether this control's layout pass is running — a scrolling container then defers its
+  /// scroll refresh to the end of the pass instead of re-deriving the extent once per moved child.</summary>
+  internal bool IsLayingOut => (_state & State.LayoutInProgress) != 0;
+
+  /// <summary>The auto-scroll engine of a scrolling container (<see cref="Panel"/>, <see cref="Form"/>),
+  /// or <see langword="null"/> while it has none.</summary>
+  internal virtual ScrollState? Scroller => null;
+
+  /// <summary>The <see cref="AutoScrollOffset"/> values, kept off the controls that never set one.</summary>
+  private static readonly AttachedProperty<Point> _autoScrollOffset = new();
+
+  /// <summary>
+  /// Where this control sits once a scrolling container brings it into view
+  /// (<see cref="Panel.ScrollControlIntoView"/>, or a focus move onto it): added to the position the
+  /// container would scroll to. Windows Forms' <c>Control.AutoScrollOffset</c>.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public virtual Point AutoScrollOffset {
+    get => _autoScrollOffset.Get(this);
+    set {
+      if (value == this.AutoScrollOffset)
+        return;
+
+      if (value.IsEmpty)
+        _autoScrollOffset.Clear(this);
+      else
+        _autoScrollOffset.Set(this, value);
+    }
+  }
+
+  /// <summary>Hook for containers with peers outside <see cref="Controls"/> (a form's scroll bars):
+  /// the children have just been realized into <paramref name="container"/>.</summary>
+  private protected virtual void OnChildrenRealized(IContainerPeer container, IPlatformBackend backend) { }
+
+  /// <summary>Hook for containers with peers outside <see cref="Controls"/>: the children's peers have
+  /// just been disposed, and this control's own peer is next.</summary>
+  private protected virtual void OnChildrenUnrealized() { }
+
   /// <summary>
   /// Maps a child's logical <see cref="Bounds"/> to the rectangle its peer occupies inside this
   /// container. The default is the identity; scrolling containers shift the result by their scroll
@@ -2644,9 +2682,13 @@ public abstract partial class Control {
     if (_layoutBounds != default)
       _layoutBounds = this.DisplayRectangle;
 
-    if (peer is IContainerPeer container && _controls is { } children)
-      for (var i = 0; i < children.Count; ++i)
-        container.AddChild(children[i].RealizeSelf(backend));
+    if (peer is IContainerPeer container) {
+      if (_controls is { } children)
+        for (var i = 0; i < children.Count; ++i)
+          container.AddChild(children[i].RealizeSelf(backend));
+
+      this.OnChildrenRealized(container, backend);
+    }
 
     this.OnHandleCreated(EventArgs.Empty);
     return peer;
@@ -2719,6 +2761,9 @@ public abstract partial class Control {
     if (_controls is { } children)
       for (var i = 0; i < children.Count; ++i)
         children[i].DisposePeerTree();
+
+    if (_peer is not null)
+      this.OnChildrenUnrealized();
 
     if (_peer is null)
       return;

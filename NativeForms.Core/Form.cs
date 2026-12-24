@@ -420,6 +420,7 @@ public partial class Form : Control {
       return false;
 
     _activeControl = gained;
+    this.ScrollIntoViewOnFocus(gained);
     if (previous is null || ReferenceEquals(previous, gained))
       return true;
 

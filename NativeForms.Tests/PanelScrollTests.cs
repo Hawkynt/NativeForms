@@ -74,7 +74,8 @@ internal sealed class PanelScrollTests {
   [Test]
   public void Wheel_scrolls_children_by_moving_their_peers_and_keeps_logical_bounds() {
     var panel = new Panel { Bounds = new(0, 0, 100, 100), AutoScroll = true };
-    var button = new Button { Bounds = new(10, 150, 60, 30) };
+    // TabStop off: the initial focus would otherwise scroll the only control into view (#439).
+    var button = new Button { Bounds = new(10, 150, 60, 30), TabStop = false };
     panel.Controls.Add(button);
     var canvas = Realize(panel, out var backend);
     var buttonPeer = backend.Created.OfType<HeadlessButtonPeer>().Single();
@@ -113,7 +114,8 @@ internal sealed class PanelScrollTests {
   [Test]
   public void Thumb_drag_updates_AutoScrollPosition() {
     var panel = new Panel { Bounds = new(0, 0, 100, 100), AutoScroll = true };
-    panel.Controls.Add(new Button { Bounds = new(10, 150, 60, 30) });
+    // TabStop off: the initial focus would otherwise scroll the only control into view (#439).
+    panel.Controls.Add(new Button { Bounds = new(10, 150, 60, 30), TabStop = false });
     var canvas = Realize(panel, out _);
 
     // Extent 180, viewport 100: the vertical track is the right 16px column.
@@ -246,7 +248,8 @@ internal sealed class PanelScrollTests {
   [Test]
   public void A_child_below_the_viewport_is_trimmed_at_the_bottom_edge() {
     var panel = new Panel { Bounds = new(0, 0, 100, 100), AutoScroll = true };
-    var low = new Button { Bounds = new(10, 90, 60, 30) };
+    // TabStop off: the initial focus would otherwise scroll the only control into view (#439).
+    var low = new Button { Bounds = new(10, 90, 60, 30), TabStop = false };
     panel.Controls.Add(low);
     Realize(panel, out var backend);
     var lowPeer = backend.Created.OfType<HeadlessButtonPeer>().Single();

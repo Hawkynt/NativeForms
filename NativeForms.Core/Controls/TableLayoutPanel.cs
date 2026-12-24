@@ -281,6 +281,7 @@ public class TableLayoutPanel : Panel {
       _layingOut = false;
     }
 
+    this.RefreshAutoScroll();
     this.Invalidate();
   }
 
@@ -326,6 +327,9 @@ public class TableLayoutPanel : Panel {
 
     columns = Math.Max(columns, placeColumns);
   }
+
+  /// <summary>The table places every child itself, so each one counts towards the scrolled extent with its margin.</summary>
+  private protected override bool UsesDefaultLayout => false;
 
   /// <summary>Grows the reused layout buffers to the current grid and child counts.</summary>
   private void EnsureCapacity(int columns, int rows, int children) {

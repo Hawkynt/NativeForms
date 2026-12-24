@@ -75,6 +75,15 @@ internal sealed class AllocationBudgetTests {
     return (double)bytes / _Count;
   }
 
+  /// <summary>#439: the scroll state (offset, margin, minimum size, bars) is one lazily made part, so a
+  /// panel that never scrolls stays a plain owner-drawn surface.</summary>
+  [Test]
+  public void Panel_construction_stays_within_the_owner_drawn_budget() {
+    var perControl = PerInstance(static () => new Panel());
+
+    Assert.That(perControl, Is.LessThan(768), $"~{perControl:F0} bytes/control");
+  }
+
   [Test]
   public void IconLabel_construction_stays_within_the_owner_drawn_budget() {
     var perControl = PerInstance(static () => new IconLabel());

@@ -34,7 +34,7 @@ form.Controls.Add(bar);
 
 | Name | Description |
 |---|---|
-| `Scroll` | Raised for **user gestures only**, carrying a `ScrollEventArgs` with the gesture `Type` (`SmallDecrement`/`SmallIncrement` for arrows, `LargeDecrement`/`LargeIncrement` for channel pages, `ThumbTrack` per drag step, `EndScroll` on release) and the `NewValue`. |
+| `Scroll` | Raised for **user gestures only**, carrying a `ScrollEventArgs` with the gesture `Type` (`SmallDecrement`/`SmallIncrement` for arrows, `LargeDecrement`/`LargeIncrement` for channel pages, `ThumbTrack` per drag step, `EndScroll` on release), the `OldValue` and `NewValue` and the `ScrollOrientation` (`HorizontalScroll` for an `HScrollBar`, `VerticalScroll` for a `VScrollBar`). |
 | `ValueChanged` | Raised for **every** value change, by user gesture or assignment. |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
@@ -69,5 +69,5 @@ showing should not change its rendering out from under the user. See [PRD §12](
 
 ## Differences from System.Windows.Forms.ScrollBar
 
-- **`Scroll` cannot steer the value.** WinForms raises `Scroll` *before* committing and lets a handler rewrite `e.NewValue`; here `ScrollEventArgs.NewValue` is read-only and the event fires *after* the clamped value is already committed — observe, don't veto. `ScrollEventArgs` also carries no `OldValue` or `ScrollOrientation`.
+- **`Scroll` cannot steer the value.** WinForms raises `Scroll` *before* committing and lets a handler rewrite `e.NewValue`; here `ScrollEventArgs.NewValue` is read-only and the event fires *after* the clamped value is already committed — observe, don't veto.
 - The Win32 range semantics (`Maximum − LargeChange + 1`) and the `Scroll`-vs-`ValueChanged` split match WinForms.

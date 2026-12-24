@@ -43,12 +43,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 866 |
+| native | 869 |
 | translate | 5 |
 | compat | 2 |
-| drop | 26 |
+| drop | 42 |
 | unsupported | 13 |
-| not mapped yet | 497 |
+| not mapped yet | 493 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -97,18 +97,18 @@ only where its behaviour is clear.
 | `NumericUpDown` | `NumericUpDown` | partial | 6/7 | 1/1 |
 | `OpenFileDialog` | `OpenFileDialog` | mapped | 5/5 | – |
 | `PageSetupDialog` | – | unsupported | 0/9 | – |
-| `Panel` | `Panel` | partial | 2/4 | 0/1 |
+| `Panel` | `Panel` | partial | 1/3 | 0/1 |
 | `PictureBox` | `PictureBox` | mapped | 7/7 | 3/3 |
 | `PrintDialog` | – | unsupported | 0/9 | – |
 | `PrintDocument` | – | unsupported | 0/2 | 0/4 |
 | `PrintPreviewControl` | – | unsupported | 0/7 | 0/1 |
 | `PrintPreviewDialog` | – | unsupported | 0/2 | – |
 | `ProgressBar` | `ProgressBar` | mapped | 7/7 | 1/1 |
-| `PropertyGrid` | `PropertyGrid` | mapped | 26/26 | 5/5 |
+| `PropertyGrid` | `PropertyGrid` | mapped | 29/29 | 6/6 |
 | `RadioButton` | `RadioButton` | mapped | 4/4 | 2/2 |
 | `RichTextBox` | `RichTextBox` | mapped | 8/8 | 7/7 |
 | `SaveFileDialog` | `SaveFileDialog` | mapped | 4/4 | – |
-| `SplitContainer` | `SplitContainer` | mapped | 13/13 | 2/2 |
+| `SplitContainer` | `SplitContainer` | mapped | 16/16 | 3/3 |
 | `Splitter` | `Splitter` | mapped | 3/3 | 2/2 |
 | `SplitterPanel` | `Panel` | mapped | – | – |
 | `StatusBar` | – | unsupported | 0/3 | 0/2 |
@@ -122,7 +122,7 @@ only where its behaviour is clear.
 | `Timer` | `Timer` | mapped | 3/3 | 1/1 |
 | `ToolBar` | – | unsupported | 0/11 | 0/3 |
 | `ToolBarButton` | – | unsupported | 0/11 | – |
-| `ToolStrip` | `ToolStrip` | partial | 1/15 | 0/10 |
+| `ToolStrip` | `ToolStrip` | partial | 4/18 | 1/11 |
 | `ToolStripButton` | `ToolStripButton` | mapped | 3/3 | 2/2 |
 | `ToolStripComboBox` | `ToolStripComboBox` | mapped | 12/12 | 6/6 |
 | `ToolStripContainer` | – | unsupported | 0/9 | – |
@@ -540,7 +540,7 @@ Derives from `FileDialog`.
 Derives from `ScrollableControl`.
 
 - Properties:
-  - mapped: `AutoScroll`, `BorderStyle` (enum)
+  - mapped: `BorderStyle` (enum)
   - not mapped yet: `AutoSize`, `AutoSizeMode`
 
 - Events:
@@ -582,6 +582,9 @@ Derives from `ContainerControl`.
     - `SelectedObject`: The object describes itself through IGridEditable instead of reflection: the importer marks each class of the project assigned to it [GridEditable] (and partial), so the source generator writes its rows, and reports any other object.
     - `ToolbarVisible`: NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it.
   - dropped:
+    - `AutoScroll`: WinForms hides it on a property grid, which does not scroll its own content.
+    - `AutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on a property grid: it does not scroll its own content.
+    - `AutoScrollMinSize`: Only counts while AutoScroll is on, which WinForms hides on a property grid: it does not scroll its own content.
     - `UseCompatibleTextRendering`: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
 
 - Events:
@@ -590,6 +593,7 @@ Derives from `ContainerControl`.
     - `SelectedGridItemChanged` (→ `SelectedRowChanged`): The handler takes SelectedRowChangedEventArgs: OldSelection and NewSelection are rows, whose Label is Name and whose value is Get().
   - dropped:
     - `PropertyTabChanged`: A NativeForms grid has the one Properties tab, so no tab change can happen; WinForms adds other tabs only through PropertyTabs, which does not carry over.
+    - `Scroll`: A property grid never scrolls its own content, so the event never fires.
 
 ### `RadioButton` → `RadioButton` (mapped)
 
@@ -626,9 +630,15 @@ Derives from `ContainerControl`.
 
 - Properties:
   - mapped: `BorderStyle` (enum), `FixedPanel` (enum), `IsSplitterFixed`, `Orientation` (enum), `Panel1` (through `Panel1.Controls.Add`), `Panel1Collapsed`, `Panel1MinSize`, `Panel2` (through `Panel2.Controls.Add`), `Panel2Collapsed`, `Panel2MinSize`, `SplitterDistance`, `SplitterIncrement`, `SplitterWidth`
+  - dropped:
+    - `AutoScroll`: WinForms hides it on a split container, which does not scroll its own content.
+    - `AutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on a split container: it does not scroll its own content.
+    - `AutoScrollMinSize`: Only counts while AutoScroll is on, which WinForms hides on a split container: it does not scroll its own content.
 
 - Events:
   - mapped: `SplitterMoved`, `SplitterMoving`
+  - dropped:
+    - `Scroll`: A split container never scrolls its own content, so the event never fires.
 
 - Methods:
   - mapped: `Panel1.Controls.Add`, `Panel2.Controls.Add`
@@ -723,9 +733,15 @@ Derives from `ScrollableControl`.
 
 - Properties:
   - mapped: `Items` (through `Items.Add`)
+  - dropped:
+    - `AutoScroll`: WinForms hides it on a tool strip, which does not scroll its own content.
+    - `AutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on a tool strip: it does not scroll its own content.
+    - `AutoScrollMinSize`: Only counts while AutoScroll is on, which WinForms hides on a tool strip: it does not scroll its own content.
   - not mapped yet: `AllowClickThrough`, `AllowItemReorder`, `AllowMerge`, `AutoSize`, `BindingContext`, `CanOverflow`, `GripMargin`, `GripStyle`, `ImageScalingSize`, `LayoutStyle`, `RenderMode`, `ShowItemToolTips`, `Stretch`, `TextDirection`
 
 - Events:
+  - dropped:
+    - `Scroll`: A tool strip never scrolls its own content, so the event never fires.
   - not mapped yet: `AutoSizeChanged`, `BeginDrag`, `EndDrag`, `ItemAdded`, `ItemClicked`, `ItemRemoved`, `LayoutCompleted`, `LayoutStyleChanged`, `PaintGrip`, `RendererChanged`
 
 - Methods:
@@ -963,13 +979,13 @@ Members declared here apply to every type that derives from them.
 
 ### `ScrollableControl`
 
-Derives from `Control`. Scrolling belongs to Panel and Form in NativeForms.
+Derives from `Control`. Scrolling belongs to Panel (and every panel-based container) and Form in NativeForms; controls that do not scroll drop these members.
 
 - Properties:
-  - not mapped yet: `AutoScroll`, `AutoScrollMargin`, `AutoScrollMinSize`
+  - mapped: `AutoScroll`, `AutoScrollMargin`, `AutoScrollMinSize`
 
 - Events:
-  - not mapped yet: `Scroll`
+  - mapped: `Scroll`
 
 ### `ContainerControl`
 
@@ -1025,9 +1041,15 @@ Derives from `Control`.
 Derives from `ContainerControl`.
 
 - Properties:
+  - dropped:
+    - `AutoScroll`: WinForms hides it on an up-down control, which does not scroll its own content.
+    - `AutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on an up-down control: it does not scroll its own content.
+    - `AutoScrollMinSize`: Only counts while AutoScroll is on, which WinForms hides on an up-down control: it does not scroll its own content.
   - not mapped yet: `AutoSize`, `BorderStyle`, `InterceptArrowKeys`, `ReadOnly`, `TextAlign`, `UpDownAlign`
 
 - Events:
+  - dropped:
+    - `Scroll`: An up-down control never scrolls its own content, so the event never fires.
   - not mapped yet: `AutoSizeChanged`
 
 ### `ScrollBar` → `ScrollBar`
