@@ -47,7 +47,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.GroupBox` | `GroupBox` | 2 | 0 of 1 |
 | `System.Windows.Forms.HScrollBar` | `HScrollBar` | 1 | – |
 | `System.Windows.Forms.HelpProvider` | `HelpProvider` | 0 | 0 of 2 |
-| `System.Windows.Forms.ImageList` | `ImageList` | 6 | 1 of 4 |
+| `System.Windows.Forms.ImageList` | `ImageList` | 6 | 1 of 5 |
 | `System.Windows.Forms.Label` | `Label` | 48 | 8 of 14 |
 | `System.Windows.Forms.LinkLabel` | `LinkLabel` | 1 | 0 of 8 |
 | `System.Windows.Forms.ListBox` | `ListBox` | 0 | 0 of 15 |
@@ -175,7 +175,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `Form`: `Activated`, `AutoValidate`, `AutoValidateChanged`, `Deactivate`, `DpiChanged`, `FormBorderColor`, `FormBorderColorChanged`, `FormCaptionBackColor`, `FormCaptionBackColorChanged`, `FormCaptionTextColor`, `FormCaptionTextColorChanged`, `FormClosed`, `FormCornerPreference`, `FormCornerPreferenceChanged`, `FormScreenCaptureMode`, `HelpButton`, `HelpButtonClicked`, `Icon`, `InputLanguageChanged`, `InputLanguageChanging`, `IsMdiContainer`, `KeyPreview`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate`, `MdiChildrenMinimizedAnchorBottom`, `Menu`, `MinimumSizeChanged`, `Opacity`, `ResizeBegin`, `ResizeEnd`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `TransparencyKey`
 - `GroupBox`: `FlatStyle`
 - `HelpProvider`: `HelpNamespace`, `Tag`
-- `ImageList`: `ColorDepth`, `ImageSize`, `Tag`
+- `ImageList`: `ColorDepth`, `ImageSize`, `ImageStream`, `Tag`
 - `Label`: `AutoEllipsis`, `AutoSizeChanged`, `Image`, `ImageKey`, `LiveSetting`, `TextAlignChanged`
 - `LinkLabel`: `ActiveLinkColor`, `DisabledLinkColor`, `LinkArea`, `LinkBehavior`, `LinkClicked`, `LinkColor`, `LinkVisited`, `VisitedLinkColor`
 - `ListBox`: `BorderStyle`, `ColumnWidth`, `DrawItem`, `DrawMode`, `HorizontalExtent`, `HorizontalScrollbar`, `IntegralHeight`, `ItemHeight`, `MeasureItem`, `MultiColumn`, `ScrollAlwaysVisible`, `SelectedIndexChanged`, `SelectionMode`, `Sorted`, `UseTabStops`
