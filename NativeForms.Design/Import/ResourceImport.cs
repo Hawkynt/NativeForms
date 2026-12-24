@@ -7,6 +7,8 @@ namespace Hawkynt.NativeForms.Design;
 internal sealed partial class ProjectConversion {
   private readonly Dictionary<string, FormResources> _formResources = new(ProjectImporter.Paths);
   private readonly Dictionary<string, string> _imageProperties = new(StringComparer.Ordinal);
+  // Manifest name a ResourceManager would look a converted .resx up by → the generated accessor type.
+  private readonly Dictionary<string, string> _resourceManagers = new(StringComparer.Ordinal);
 
   private string[] ConvertResources(string[] files, CancellationToken token) {
     var result = files.ToList();
@@ -25,6 +27,10 @@ internal sealed partial class ProjectConversion {
       if (accessor) {
         this.ExcludeSource(designer);
         result.Remove(designer);
+      }
+      if (!form) {
+        var ns = this.ResourceNamespace(set.Directory);
+        _resourceManagers[ns.Replace("@", "", StringComparison.Ordinal) + "." + set.BaseName] = "global::" + ns + "." + CodeNames.Escape(Identifier(set.BaseName));
       }
       var data = ResxDocument.Load(file);
       var relative = Path.GetRelativePath(_root, designer);
@@ -150,11 +156,11 @@ internal sealed partial class ProjectConversion {
       var form = _formResources.GetValueOrDefault(file);
       if (form is null && file.EndsWith(WinFormsConverter.DesignerSuffix, StringComparison.OrdinalIgnoreCase) && source.Contains("ImageList", StringComparison.Ordinal))
         form = new("", ResxDocument.CreateEmpty(), false);
-      if (form is null && _imageProperties.Count == 0)
+      if (form is null && _imageProperties.Count == 0 && (_resourceManagers.Count == 0 || !source.Contains("ResourceManager", StringComparison.Ordinal)))
         continue;
       var tree = CSharpSyntaxTree.ParseText(source, path: file, cancellationToken: token);
       forms ??= FormClasses(sources.Values, token);
-      var rewriter = new ResourceRewriter(file, form, _imageProperties, forms, _report);
+      var rewriter = new ResourceRewriter(file, form, _imageProperties, _resourceManagers, forms, _report);
       result[file] = rewriter.Rewrite(tree.GetCompilationUnitRoot(token));
       if (form is { Path.Length: > 0 } && form.Data.IsModified)
         form.Data.Save(form.Path);

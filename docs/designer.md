@@ -2105,6 +2105,15 @@ into `InitializeComponent`. Translations remain in their culture files. A locali
 Application resources such as `Properties/Resources.resx` get typed accessors from the same
 package. The original Visual Studio accessor stays on disk, excluded from compilation.
 
+The converted project embeds no `.resources` manifest resources: the `.resx` files feed the
+generator instead of MSBuild's resource compiler, which would load Windows-only types and cannot read
+old serialized objects on .NET 10. Code that builds its own manager by manifest name,
+`new ResourceManager("Formatter.Resources", GetType().Assembly)` or `new ResourceManager(typeof(Resources))`,
+therefore reads the generated class's `ResourceManager` instead (`global::Formatter.Resources.ResourceManager`),
+so `rm.GetString("WindowCaption")` and the rest of the code stay as written. The report lists each such
+line. A name that matches no converted `.resx` (a form's own file, a resource embedded by other means)
+stays as written and is listed as needing attention.
+
 A form's images move to an editable sibling file such as `HomeAssets.resx`. Embedded and linked
 bitmaps become PNG bytes with transparency. Icons keep their ICO data. Each supported
 `ImageList` stream becomes individual PNG entries, with the original keys passed to `AddPng`.

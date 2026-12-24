@@ -191,6 +191,56 @@ internal sealed class ResourceImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task A_hand_made_ResourceManager_over_a_converted_resx_reads_the_typed_resources() {
+    // The shape of dotnet/samples windowsforms/formatting-utility (#608): the form builds its own
+    // manager over the root Resources.resx by manifest name and reads strings by key.
+    this.WriteForm("", "this.Text = \"designed\";");
+    this.Write("Home.cs", """
+      using System.Resources;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Home : Form {
+        private ResourceManager rm;
+        private System.Resources.ResourceManager other;
+        public Home() {
+          InitializeComponent();
+          rm = new ResourceManager("Store.Resources", this.GetType().Assembly);
+          this.Text = rm.GetString("WindowCaption");
+          other = new System.Resources.ResourceManager("Store.Unknown", typeof(Home).Assembly);
+        }
+      }
+      """);
+    this.Write("Resources.Designer.cs", """
+      namespace Store {
+        internal class Resources {
+          private static global::System.Resources.ResourceManager resourceMan;
+          internal static global::System.Resources.ResourceManager ResourceManager => resourceMan ??= new global::System.Resources.ResourceManager("Store.Resources", typeof(Resources).Assembly);
+          internal static string WindowCaption => ResourceManager.GetString("WindowCaption");
+        }
+      }
+      """);
+    this.Write("Resources.resx", """
+      <root>
+        <data name="WindowCaption" xml:space="preserve"><value>Formatting Utility</value></data>
+      </root>
+      """);
+    var result = await this.Import();
+    var code = this.Read("Home.cs");
+    var rewritten = result.Report.Items.SingleOrDefault(i => i.Item == "new ResourceManager(\"Store.Resources\")");
+    var unknown = result.Report.Items.SingleOrDefault(i => i.Item == "new ResourceManager(\"Store.Unknown\")");
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("rm = global::Store.Resources.ResourceManager;"), code);
+      Assert.That(code, Does.Contain("this.Text = rm.GetString(\"WindowCaption\");"), code);
+      Assert.That(code, Does.Contain("new System.Resources.ResourceManager(\"Store.Unknown\""), "a base name no converted .resx has stays as written");
+      Assert.That(rewritten, Is.Not.Null, string.Join("\n", result.Report.Items.Select(i => $"{i.File}:{i.Line} {i.Item} {i.Outcome}")));
+      Assert.That((rewritten?.File, rewritten?.Line, rewritten?.Outcome), Is.EqualTo(("Home.cs", 9, MigrationOutcome.Adjusted)));
+      Assert.That(unknown, Is.Not.Null);
+      Assert.That((unknown?.File, unknown?.Line, unknown?.Outcome), Is.EqualTo(("Home.cs", 11, MigrationOutcome.NeedsAttention)));
+    });
+    this.Compile(result);
+  }
+
+  [Test]
   public async Task Linked_images_are_read_only_inside_the_import_and_unsupported_streams_are_preserved() {
     this.WriteForm("private System.Windows.Forms.PictureBox pic;", """
         this.pic = new System.Windows.Forms.PictureBox();
