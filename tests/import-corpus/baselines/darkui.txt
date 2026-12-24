@@ -917,6 +917,7 @@ Example/Forms/Docking/DockDocument.Designer.cs | TextBox.BorderStyle | Convert |
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.Dock | Convert | 1
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.ForeColor | Same | 1
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.Location | Same | 1
+Example/Forms/Docking/DockDocument.Designer.cs | TextBox.MaxLength | Same | 1
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.Multiline | Same | 1
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.Name | Same | 1
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.Size | Same | 1
@@ -955,6 +956,7 @@ Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.BorderStyle | 
 Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.Dock | Mapped | 1
 Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.ForeColor | Mapped | 1
 Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.Location | Mapped | 1
+Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.MaxLength | Mapped | 1
 Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.Multiline | Mapped | 1
 Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.Name | Mapped | 1
 Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.Size | Mapped | 1
