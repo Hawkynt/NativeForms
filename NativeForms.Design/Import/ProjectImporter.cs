@@ -97,11 +97,13 @@ public static class ProjectImporter {
       // The backup keeps the original bytes. Only the staged copy is converted to UTF-8.
       if (options.InPlace)
         CopySources(original, stage, null, report, options.LegacyCodePage, null, cancellationToken);
-      foreach (var project in projects) {
+      var solution = new ImportSolution(stage, projects, cancellationToken);
+      foreach (var project in solution.Order(projects)) {
         cancellationToken.ThrowIfCancellationRequested();
         options.Progress?.Report(project);
-        var conversion = new ProjectConversion(stage, project, report, options.PackageVersion);
+        var conversion = new ProjectConversion(stage, project, report, options.PackageVersion, solution);
         conversion.Convert(forms, cancellationToken);
+        solution.Converted(project);
       }
 
       cancellationToken.ThrowIfCancellationRequested();

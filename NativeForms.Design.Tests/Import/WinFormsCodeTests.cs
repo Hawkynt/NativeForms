@@ -185,4 +185,76 @@ internal sealed class WinFormsCodeTests {
     var code = result.Files["Main.cs"];
     Assert.That(code, Does.Contain("Config.Initialize();").And.Contain("BackendRegistry.Register").And.Contain("Application.Run"));
   }
+  [Test]
+  public void A_project_type_named_like_a_toolkit_type_keeps_its_binding() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Docking/DockContent.cs"] = """
+        using System.Windows.Forms;
+        namespace Suite.Docking {
+          public enum DockState { Unknown, DockLeft, Float }
+          public class DockContent : Form {
+            public DockState DockState { get; set; }
+            public string TabText { get; set; }
+          }
+        }
+        """,
+      ["App/Document.cs"] = """
+        using System.Drawing;
+        using System.Windows.Forms;
+        using Suite.Docking;
+        namespace App {
+          public class Document : DockContent {
+            public Document() {
+              TabText = "Notes";
+              ClientSize = new Size(300, 200);
+              DockState = DockState.DockLeft;
+            }
+            public static bool Floats(DockState state) => state == DockState.Float;
+            public bool Close() {
+              var answer = MessageBox.Show("Close?", "Notes", MessageBoxButtons.YesNo);
+              return answer == DialogResult.Yes;
+            }
+          }
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+    WinFormsConversionTests.Compile(result.Files);
+    var code = result.Files["App/Document.cs"];
+    Assert.That(code, Does.Contain("global::Suite.Docking.DockContent").And.Contain("global::Suite.Docking.DockState.DockLeft").And.Not.Contain("#if WINFORMS_ORIGINAL"));
+    Assert.That(code, Does.Contain("var answer = "), "an implicitly typed local stays implicit");
+    Assert.That(result.Report.Items.Count(i => i.Item is "DockState" or "DockContent"), Is.EqualTo(2), "one clash entry per name");
+  }
+
+  [Test]
+  public void A_framework_attribute_named_like_a_toolkit_attribute_is_not_ambiguous() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Editor.cs"] = """
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        public class Editor : UserControl {
+          [Bindable(true), Browsable(true)]
+          public string Code { get; set; }
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.That(result.Files["Editor.cs"], Does.Contain("global::System.ComponentModel.Bindable"));
+  }
+  [Test]
+  public void A_project_type_named_like_a_newer_framework_type_binds_to_the_project() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Range.cs"] = "namespace Editor { public class Range { public int Start; } }",
+      ["Sample.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        using Editor;
+        public class Sample : Form {
+          Range selection = new Range();
+          public int Start => selection.Start;
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.That(result.Files["Sample.cs"], Does.Contain("global::Editor.Range selection = new global::Editor.Range()"));
+  }
 }

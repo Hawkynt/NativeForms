@@ -14,6 +14,8 @@ public sealed record WinFormsConversionResult(IReadOnlyDictionary<string, string
 /// <summary>Converts C# source in memory. Uses reference assemblies as metadata without running project code.</summary>
 public static class WinFormsConverter {
   internal const string DesignerSuffix = ".Designer.cs";
+  /// <summary>The assembly name of the referenced projects' sources compiled for binding.</summary>
+  internal const string ReferencedProjects = "ReferencedProjects";
   internal static readonly Lazy<MetadataReference[]> Platform = new(() => {
     var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location);
     return ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
@@ -28,6 +30,16 @@ public static class WinFormsConverter {
   /// <see cref="WinFormsMapping.Default"/>.
   /// </summary>
   public static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources,
+      string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null)
+    => Convert(sources, [], [], referenceDirectory, report, cancellationToken, mapping);
+
+  /// <summary>
+  /// Converts the C# sources of one project. <paramref name="referenced"/> holds the original sources of the
+  /// projects it references, so a type they declare binds as it did before the import;
+  /// <paramref name="referencedConverted"/> the converted sources of those already converted, for the check.
+  /// </summary>
+  internal static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources, IReadOnlyCollection<string> referenced,
+      IReadOnlyCollection<string> referencedConverted,
       string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null) {
     ArgumentNullException.ThrowIfNull(sources);
     report ??= new();
@@ -61,10 +73,15 @@ public static class WinFormsConverter {
         files[codeFile] = fallback.CodeBehind;
     }
 
-    var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report);
+    var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
     var trees = files.Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: cancellationToken)).ToArray();
     var implicitUsings = CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using System.Windows.Forms;");
+    if (referenced.Count > 0)
+      references.Add(CSharpCompilation.Create(ReferencedProjects,
+        [.. referenced.Select(code => CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)), implicitUsings],
+        references, new(OutputKind.DynamicallyLinkedLibrary)).ToMetadataReference());
     var original = CSharpCompilation.Create("BeforeImport", [.. trees, implicitUsings], references, new(OutputKind.DynamicallyLinkedLibrary));
+    var clashes = new HashSet<string>(StringComparer.Ordinal);
     var formSet = new HashSet<string>(forms, ProjectImporter.Paths);
     var usesCompat = false;
     var described = WinFormsRewriter.DescribedTypes(original, trees, report);
@@ -72,6 +89,7 @@ public static class WinFormsConverter {
       cancellationToken.ThrowIfCancellationRequested();
       var rewriter = new WinFormsRewriter(original.GetSemanticModel(tree), report, formSet.Contains(tree.FilePath), controls.Contains(tree.FilePath), mapping) {
         Described = described,
+        Clashes = clashes,
       };
       var rewritten = rewriter.Rewrite(tree.GetCompilationUnitRoot(cancellationToken));
       usesCompat |= rewriter.UsesCompat;
@@ -82,7 +100,7 @@ public static class WinFormsConverter {
 
     var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
       .Select(s => s.Key).ToHashSet(ProjectImporter.Paths);
-    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed);
+    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted);
     return new(files, forms, report) { UsesCompat = usesCompat };
   }
 
@@ -131,7 +149,9 @@ internal sealed partial class ProjectConversion {
       return;
 
     var prepared = this.RewriteResources(sources, token);
-    var result = WinFormsConverter.Convert(prepared, report: _report, cancellationToken: token);
+    var own = sources.Keys.Select(f => Path.Combine(_root, f)).ToArray();
+    var result = WinFormsConverter.Convert(prepared, _solution?.Referenced(_project, own) ?? [], _solution?.ReferencedConverted(_project, own) ?? [],
+      report: _report, cancellationToken: token);
     if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
         && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))
       foreach (var package in _items.Elements("PackageReference").Concat(_xml.Descendants("PackageReference"))

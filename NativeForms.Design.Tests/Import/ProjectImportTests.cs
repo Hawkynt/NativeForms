@@ -138,6 +138,40 @@ internal sealed class ProjectImportTests {
   }
 
   [Test]
+  public async Task A_type_of_a_referenced_project_named_like_a_toolkit_type_keeps_its_binding() {
+    var file = this.Write("Suite.slnx", """<Solution><Project Path="App/App.csproj" /><Project Path="Docking/Docking.csproj" /></Solution>""");
+    this.Write("App/App.csproj", Sdk.Replace("</Project>", """<ItemGroup><ProjectReference Include="..\Docking\Docking.csproj" /></ItemGroup></Project>"""));
+    this.Write("Docking/Docking.csproj", Sdk.Replace("<OutputType>WinExe</OutputType>", ""));
+    this.Write("Docking/DockContent.cs", """
+      using System.Windows.Forms;
+      namespace Suite.Docking {
+        public enum DockState { Unknown, DockLeft }
+        public class DockContent : Form { public string TabText { get; set; } }
+      }
+      """);
+    this.Write("App/Document.cs", """
+      using System.Windows.Forms;
+      using Suite.Docking;
+      namespace App {
+        public class Document : DockContent {
+          public Document() { TabText = "Notes"; Text = TabText; }
+          public static bool Docked(DockState state) => state == DockState.DockLeft;
+        }
+      }
+      """);
+
+    var result = await ProjectImporter.ImportAsync(file, new() { OutputDirectory = this.Output });
+    var sources = Directory.EnumerateFiles(this.Output, "*.cs", SearchOption.AllDirectories)
+      .ToDictionary(f => Path.GetRelativePath(this.Output, f), File.ReadAllText);
+    WinFormsConversionTests.Compile(sources);
+    var document = File.ReadAllText(Path.Combine(this.Output, "App", "Document.cs"));
+    Assert.That(document, Does.Contain("global::Suite.Docking.DockContent").And.Contain("global::Suite.Docking.DockState.DockLeft").And.Not.Contain("#if WINFORMS_ORIGINAL"));
+    Assert.That(result.Report.Items.Where(i => i.Item is "DockState" or "DockContent").Select(i => i.Item), Is.EquivalentTo(new[] { "DockState", "DockContent" }));
+    Assert.That(result.Report.Items.Where(i => i.File.EndsWith("Document.cs", StringComparison.Ordinal) && i.Outcome == MigrationOutcome.NeedsAttention),
+      Is.Empty, "the check sees the converted referenced project, though the solution lists it later");
+  }
+
+  [Test]
   public async Task In_place_makes_a_sibling_backup_and_preserves_a_second_run() {
     var original = this.Write("Ui.csproj", Sdk);
     this.Write("nested/Readme.txt", "keep");

@@ -1,0 +1,108 @@
+using System.Xml.Linq;
+
+namespace Hawkynt.NativeForms.Design;
+
+/// <summary>
+/// The C# sources of every project of one import, read before any of them is converted. A project is
+/// converted against the original sources of the projects it references, so a type one of them declares
+/// keeps its binding even when a toolkit type has its name, and its converted code is checked against
+/// their converted sources.
+/// </summary>
+internal sealed class ImportSolution {
+  private readonly Dictionary<string, string[]> _files = new(ProjectImporter.Paths);
+  private readonly Dictionary<string, string[]> _references = new(ProjectImporter.Paths);
+  private readonly Dictionary<string, string> _original = new(ProjectImporter.Paths);
+  private readonly Dictionary<string, string> _converted = new(ProjectImporter.Paths);
+
+  internal ImportSolution(string root, IEnumerable<string> projects, CancellationToken token) {
+    foreach (var project in projects) {
+      token.ThrowIfCancellationRequested();
+      var path = Path.Combine(root, project);
+      var folder = Path.GetDirectoryName(path)!;
+      XElement xml;
+      try {
+        xml = XElement.Load(path);
+      } catch (System.Xml.XmlException) {
+        continue;
+      }
+      _references[project] = [.. Includes(xml, "ProjectReference").Select(p => Path.GetRelativePath(root, ProjectImporter.Resolve(folder, p)))];
+      _files[project] = [.. Sources(root, folder, xml, token)];
+      // The text only feeds name binding: an undecodable byte in a comment must not end the import.
+      foreach (var file in _files[project])
+        _original.TryAdd(file, File.ReadAllText(file));
+    }
+  }
+
+  private static IEnumerable<string> Includes(XElement xml, string item)
+    => xml.Descendants().Where(e => e.Name.LocalName == item).Select(e => (string?)e.Attribute("Include")).OfType<string>()
+      .Where(p => !p.Contains("$(", StringComparison.Ordinal));
+
+  // Several projects can share a folder (DockPanelSuite's themes): an explicit item list says which files are whose.
+  private static IEnumerable<string> Sources(string root, string folder, XElement xml, CancellationToken token) {
+    var explicitItems = xml.Attribute("Sdk") is null || xml.Descendants().Any(e => e.Name.LocalName is "EnableDefaultItems" or "EnableDefaultCompileItems"
+      && e.Value.Trim().Equals("false", StringComparison.OrdinalIgnoreCase));
+    var compile = Includes(xml, "Compile").ToArray();
+    if (explicitItems && compile.Length > 0 && !compile.Any(p => p.Contains('*', StringComparison.Ordinal)))
+      return compile.Select(p => ProjectImporter.Resolve(folder, p))
+        .Where(p => p.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && ProjectImporter.Within(root, p) && File.Exists(p));
+    return ProjectConversion.Files(folder, token).Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase));
+  }
+
+  /// <summary>
+  /// The projects in conversion order: a project after the projects it references, so the check of its
+  /// converted code sees theirs. Otherwise, and within a cycle, the given order stays.
+  /// </summary>
+  internal List<string> Order(IEnumerable<string> projects) {
+    var done = new HashSet<string>(ProjectImporter.Paths);
+    var visiting = new HashSet<string>(ProjectImporter.Paths);
+    var order = new List<string>();
+    foreach (var project in projects)
+      Visit(project);
+    return order;
+
+    void Visit(string project) {
+      if (done.Contains(project) || !visiting.Add(project))
+        return;
+      foreach (var reference in _references.GetValueOrDefault(project, []))
+        if (_files.ContainsKey(reference))
+          Visit(reference);
+      done.Add(project);
+      order.Add(project);
+    }
+  }
+
+  /// <summary>Records the converted C# sources of <paramref name="project"/> for the projects that reference it.</summary>
+  internal void Converted(string project) {
+    foreach (var file in _files.GetValueOrDefault(project, []))
+      if (File.Exists(file))
+        _converted[file] = File.ReadAllText(file);
+  }
+
+  /// <summary>
+  /// The original sources of every project <paramref name="project"/> references, directly or not, except
+  /// the files the conversion compiles itself (<paramref name="own"/>).
+  /// </summary>
+  internal IReadOnlyCollection<string> Referenced(string project, IEnumerable<string> own) => this.Collect(project, own, _original);
+
+  /// <summary>The converted sources of the referenced projects that are converted already.</summary>
+  internal IReadOnlyCollection<string> ReferencedConverted(string project, IEnumerable<string> own) => this.Collect(project, own, _converted);
+
+  // A file shared by two referenced projects is compiled once, and none the conversion compiles itself.
+  private List<string> Collect(string project, IEnumerable<string> compiled, Dictionary<string, string> texts) {
+    var own = new HashSet<string>(compiled, ProjectImporter.Paths);
+    var files = new HashSet<string>(ProjectImporter.Paths);
+    var seen = new HashSet<string>(ProjectImporter.Paths) { project };
+    var pending = new Stack<string>(_references.GetValueOrDefault(project, []));
+    var sources = new List<string>();
+    while (pending.TryPop(out var next)) {
+      if (!seen.Add(next))
+        continue;
+      foreach (var file in _files.GetValueOrDefault(next, []))
+        if (!own.Contains(file) && files.Add(file) && texts.TryGetValue(file, out var text))
+          sources.Add(text);
+      foreach (var reference in _references.GetValueOrDefault(next, []))
+        pending.Push(reference);
+    }
+    return sources;
+  }
+}
