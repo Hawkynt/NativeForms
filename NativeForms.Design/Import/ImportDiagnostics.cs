@@ -16,6 +16,17 @@ internal static class ImportDiagnostics {
   internal static readonly MetadataReference Compat = MetadataReference.CreateFromFile(typeof(WinForms.ControlCompat).Assembly.Location);
   private static readonly MetadataReference ChartingReference = MetadataReference.CreateFromFile(typeof(Charting.Chart).Assembly.Location);
 
+  /// <summary>The usings the SDK adds to a project with <c>ImplicitUsings</c> turned on (Microsoft.NET.Sdk).</summary>
+  internal const string SdkImplicitUsings = """
+    global using global::System;
+    global using global::System.Collections.Generic;
+    global using global::System.IO;
+    global using global::System.Linq;
+    global using global::System.Net.Http;
+    global using global::System.Threading;
+    global using global::System.Threading.Tasks;
+    """;
+
   /// <summary>
   /// Compiles the files and keeps each statement that fails on a toolkit or package member under
   /// <c>#if WINFORMS_ORIGINAL</c>. A method in <paramref name="drawing"/> (by file, the methods whose GDI+ drawing
@@ -23,22 +34,24 @@ internal static class ImportDiagnostics {
   /// </summary>
   /// <param name="unparsedBefore">The files whose original text already had syntax errors; for any other file, a syntax error is the converter's fault.</param>
   /// <param name="referenced">The converted sources of the projects this one references.</param>
+  /// <param name="implicitUsings">Whether the project turns on the SDK's implicit usings.</param>
   internal static void Check(Dictionary<string, string> files, MetadataReference[] platform, MigrationReport report, CancellationToken token,
-      IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null, IReadOnlyDictionary<string, List<string>>? drawing = null) {
+      IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null, IReadOnlyDictionary<string, List<string>>? drawing = null, bool implicitUsings = false) {
     MetadataReference[] references = [.. platform, Toolkit, Compat, ChartingReference];
     // The converted projects this one references, so their types are not taken for missing ones.
     if (referenced is { Count: > 0 })
       references = [.. references, CSharpCompilation.Create(WinFormsConverter.ReferencedProjects,
         referenced.Select(code => CSharpSyntaxTree.ParseText(code, cancellationToken: token)), references,
         new(OutputKind.DynamicallyLinkedLibrary)).ToMetadataReference()];
-    var compilation = CSharpCompilation.Create("AfterImport",
-      files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key, cancellationToken: token)),
-      references, new(OutputKind.DynamicallyLinkedLibrary));
+    var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key, cancellationToken: token)).ToList();
+    if (implicitUsings)
+      trees.Add(CSharpSyntaxTree.ParseText(SdkImplicitUsings, cancellationToken: token));
+    var compilation = CSharpCompilation.Create("AfterImport", trees, references, new(OutputKind.DynamicallyLinkedLibrary));
     for (var pass = 0; pass < 4; ++pass) {
       token.ThrowIfCancellationRequested();
       var changed = false;
       var errors = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource)
-        .GroupBy(d => d.Location.SourceTree!).ToArray();
+        .GroupBy(d => d.Location.SourceTree!).Where(g => files.ContainsKey(g.Key.FilePath)).ToArray();
       foreach (var group in errors) {
         var tree = group.Key;
         var root = tree.GetCompilationUnitRoot(token);
@@ -99,7 +112,7 @@ internal static class ImportDiagnostics {
     }
 
     var syntaxErrors = new Dictionary<SyntaxTree, HashSet<Diagnostic>>();
-    foreach (var error in compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource)) {
+    foreach (var error in compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource && files.ContainsKey(d.Location.SourceTree!.FilePath))) {
       var line = error.Location.GetLineSpan();
       var message = error.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
       // The design assembly deliberately has no references to platform backends. The real project

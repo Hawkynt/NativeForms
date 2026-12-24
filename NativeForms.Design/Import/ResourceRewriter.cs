@@ -28,7 +28,8 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
     var initialize = root.DescendantNodes().OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.ValueText == "InitializeComponent");
     if (form is not null && initialize?.Body is { } body) {
       foreach (var variable in body.Statements.OfType<LocalDeclarationStatementSyntax>().SelectMany(s => s.Declaration.Variables))
-        if (variable.Initializer?.Value is ObjectCreationExpressionSyntax manager && DesignValue.LastIdentifier(manager.Type) == "ComponentResourceManager")
+        // ComponentResourceManager since Visual Studio 2005; a plain ResourceManager(typeof(Form1)) before.
+        if (variable.Initializer?.Value is ObjectCreationExpressionSyntax manager && DesignValue.LastIdentifier(manager.Type) is "ComponentResourceManager" or "ResourceManager")
           _managers.Add(variable.Identifier.ValueText);
       // Rows the designer reads by name (collection items: tree.Nodes, pick.Items1) are not properties for
       // ApplyResources, which skips what it cannot assign; they are converted where they are read.

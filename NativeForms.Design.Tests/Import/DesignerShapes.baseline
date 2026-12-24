@@ -1,0 +1,59 @@
+# The designer-code shapes ratchet (#476), checked by DesignerShapeTests against DesignerShapes.cs.
+# Per shape: forms found, #if WINFORMS_ORIGINAL blocks (dropped and unsupported members), report entries that
+# need attention, compile errors, designer parse diagnostics and statements the designer shows read-only
+# (opaque) or would move on save (foreign); then every such item by name. A row that gets worse fails the
+# test; NATIVEFORMS_REGENERATE_DOCS=1 rewrites the file once a shape converts better or a new shape is added.
+
+hand-edited: attention = 0
+hand-edited: compile errors = 0
+hand-edited: foreign = 0
+hand-edited: forms = 1
+hand-edited: guarded = 0
+hand-edited: opaque = 0
+hand-edited: parse diagnostics = 0
+monodevelop: attention = 0
+monodevelop: compile errors = 0
+monodevelop: foreign = 0
+monodevelop: forms = 1
+monodevelop: guarded = 0
+monodevelop: opaque = 0
+monodevelop: parse diagnostics = 0
+net11-single-file: attention = 0
+net11-single-file: compile errors = 0
+net11-single-file: foreign = 0
+net11-single-file: forms = 1
+net11-single-file: guarded = 2
+net11-single-file: opaque = 0
+net11-single-file: parse diagnostics = 0
+net20-partial attention: Orders.Designer.cs CS1061 'ComboBox' does not contain a definition for 'FormattingEnabled' and no accessible extension method 'FormattingEnabled' accepting a first argument of type 'ComboBox' could be found (are you missing a using directive or an assembly reference?) = left
+net20-partial: attention = 1
+net20-partial: compile errors = 0
+net20-partial: foreign = 0
+net20-partial: forms = 1
+net20-partial: guarded = 3
+net20-partial: opaque = 0
+net20-partial: parse diagnostics = 0
+net4x-menu attention: Editor.Designer.cs CS1061 'ToolStripMenuItem' does not contain a definition for 'Size' and no accessible extension method 'Size' accepting a first argument of type 'ToolStripMenuItem' could be found (are you missing a using directive or an assembly reference?) = left
+net4x-menu opaque: this.toolTip1.SetToolTip(this.pictureBox1, "The picture"); = left
+net4x-menu: attention = 3
+net4x-menu: compile errors = 0
+net4x-menu: foreign = 0
+net4x-menu: forms = 1
+net4x-menu: guarded = 5
+net4x-menu: opaque = 1
+net4x-menu: parse diagnostics = 0
+net8-unqualified attention: MainForm.Designer.cs CS1061 'RadioButton' does not contain a definition for 'AutoSize' and no accessible extension method 'AutoSize' accepting a first argument of type 'RadioButton' could be found (are you missing a using directive or an assembly reference?) = left
+net8-unqualified: attention = 2
+net8-unqualified: compile errors = 0
+net8-unqualified: foreign = 0
+net8-unqualified: forms = 1
+net8-unqualified: guarded = 4
+net8-unqualified: opaque = 0
+net8-unqualified: parse diagnostics = 0
+sharpdevelop: attention = 0
+sharpdevelop: compile errors = 0
+sharpdevelop: foreign = 0
+sharpdevelop: forms = 1
+sharpdevelop: guarded = 2
+sharpdevelop: opaque = 0
+sharpdevelop: parse diagnostics = 0

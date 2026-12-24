@@ -126,6 +126,8 @@ internal sealed partial class ProjectConversion {
     this.ConvertPackages();
     this.ConvertUnrestorablePackages(files);
     this.MatchItemCasing();
+    if (winForms)
+      files = this.SplitSingleFileForms(files, token);
     this.ConvertItems(legacy, files);
     files = this.ConvertSettings(files);
     if (winForms) {
