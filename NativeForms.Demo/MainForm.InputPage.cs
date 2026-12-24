@@ -105,9 +105,9 @@ internal sealed partial class MainForm {
     vertical.ValueChanged += (_, _) => verticalValue.Text = $"{vertical.Value}";
 
     page.Controls.AddRange(
-        Caption("NumericUpDown", 340, 12),
+        Caption("NumericUpDown", 340, 12, 160),
         numeric,
-        Caption("Hexadecimal, left", 510, 12),
+        Caption("Hexadecimal, left", 510, 12, 144),
         hex,
         Caption("DomainUpDown", 340, 68),
         domain,
