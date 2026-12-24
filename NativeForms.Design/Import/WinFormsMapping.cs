@@ -192,6 +192,48 @@ public sealed record WinFormsTypeMap(string Source, string? Base, string? Target
 
   /// <summary>Whether NativeForms has a counterpart.</summary>
   public bool IsSupported => this.Target is not null;
+
+  /// <summary>Where a mapping file declared it (<c>krypton.json(12)</c>); <see langword="null"/> for the built-in table.</summary>
+  public string? Origin { get; init; }
+
+  /// <summary>Whether it comes from outside the .NET reference assemblies (a third-party suite), not from <c>System.*</c>.</summary>
+  public bool IsThirdParty => !WinFormsMapping.IsFramework(this.Source);
+
+  /// <summary>The full name of the toolkit type: <see cref="Target"/> as it is when it names its namespace, else in <c>Hawkynt.NativeForms</c>.</summary>
+  public string? FullTarget => this.Target is not { } target ? null : target.Contains('.', StringComparison.Ordinal) ? target : "Hawkynt.NativeForms." + target;
+}
+
+/// <summary>A NuGet package a mapping file adds to a converted project.</summary>
+/// <param name="Id">The package id.</param>
+/// <param name="Version">The version.</param>
+public sealed record WinFormsPackage(string Id, string Version);
+
+/// <summary>
+/// A third-party control suite a mapping file describes (#473): the namespaces its types live in, the packages
+/// and assembly references a converted project no longer needs, and the packages it needs instead.
+/// </summary>
+/// <param name="Name">The suite's name, for the report (<c>Krypton</c>).</param>
+/// <param name="Version">The mapping file's own version; it goes up whenever a mapping in it changes meaning.</param>
+/// <param name="Namespaces">The namespaces of its types; a type in one of them without an entry is reported per suite.</param>
+public sealed record WinFormsSuite(string Name, int Version, IReadOnlyList<string> Namespaces) {
+  /// <summary>Package ids or assembly names of the suite, removed once no converted file uses its namespaces.</summary>
+  public IReadOnlyList<string> RemovePackages { get; init; } = [];
+
+  /// <summary>Packages a converted project needs once it uses one of the suite's mapped types.</summary>
+  public IReadOnlyList<WinFormsPackage> AddPackages { get; init; } = [];
+
+  /// <summary>The mapping file it comes from.</summary>
+  public string? Origin { get; init; }
+
+  /// <summary>Whether a full type or namespace name lies in one of <see cref="Namespaces"/>.</summary>
+  public bool Contains(string name) {
+    ArgumentNullException.ThrowIfNull(name);
+    foreach (var ns in this.Namespaces)
+      if (name.StartsWith(ns, StringComparison.Ordinal) && (name.Length == ns.Length || name[ns.Length] == '.'))
+        return true;
+
+    return false;
+  }
 }
 
 /// <summary>One WinForms enum and its NativeForms counterpart.</summary>
@@ -230,15 +272,23 @@ public sealed partial class WinFormsMapping {
 
   /// <summary>Builds a mapping from its tables.</summary>
   /// <exception cref="ArgumentException">A type or enum is listed twice.</exception>
-  public WinFormsMapping(int version, IEnumerable<WinFormsTypeMap> types, IEnumerable<WinFormsEnumMap> enums) {
+  public WinFormsMapping(int version, IEnumerable<WinFormsTypeMap> types, IEnumerable<WinFormsEnumMap> enums)
+    : this(version, types, enums, []) { }
+
+  /// <summary>Builds a mapping from its tables and the third-party suites its mapping files describe (#473).</summary>
+  /// <exception cref="ArgumentException">A type or enum is listed twice.</exception>
+  public WinFormsMapping(int version, IEnumerable<WinFormsTypeMap> types, IEnumerable<WinFormsEnumMap> enums, IEnumerable<WinFormsSuite> suites) {
     ArgumentNullException.ThrowIfNull(types);
     ArgumentNullException.ThrowIfNull(enums);
+    ArgumentNullException.ThrowIfNull(suites);
     this.Version = version;
     foreach (var type in types) {
       if (!_types.TryAdd(type.Source, type))
         throw new ArgumentException($"{type.Source} is listed twice.", nameof(types));
 
-      _bySimpleName.TryAdd(type.Name, type);
+      // A third-party type is found by its full name, or by its simple name through the file's usings.
+      if (!type.IsThirdParty)
+        _bySimpleName.TryAdd(type.Name, type);
     }
 
     foreach (var e in enums)
@@ -247,6 +297,48 @@ public sealed partial class WinFormsMapping {
 
     this.Types = [.. _types.Values];
     this.Enums = [.. _enums.Values];
+    this.Suites = [.. suites];
+  }
+
+  /// <summary>The third-party suites the mapping files describe, in the order they were loaded.</summary>
+  public IReadOnlyList<WinFormsSuite> Suites { get; }
+
+  /// <summary>Whether a full type name belongs to .NET (<c>System.*</c>, <c>Microsoft.*</c>) rather than to a third-party suite.</summary>
+  public static bool IsFramework(string name) {
+    ArgumentNullException.ThrowIfNull(name);
+    return !name.Contains('.', StringComparison.Ordinal) || name.StartsWith("System.", StringComparison.Ordinal) || name.StartsWith("Microsoft.", StringComparison.Ordinal);
+  }
+
+  /// <summary>The suite a full type or namespace name belongs to, the last loaded first, or <see langword="null"/>.</summary>
+  public WinFormsSuite? FindSuite(string name) {
+    ArgumentNullException.ThrowIfNull(name);
+    for (var i = this.Suites.Count - 1; i >= 0; --i)
+      if (this.Suites[i].Contains(name))
+        return this.Suites[i];
+
+    return null;
+  }
+
+  /// <summary>
+  /// A type or enum as written in source: a full name, or a simple name resolved through the namespaces the file
+  /// imports. Returns the full source name, or <see langword="null"/>.
+  /// </summary>
+  public string? Resolve(string written, IEnumerable<string> namespaces) {
+    ArgumentNullException.ThrowIfNull(written);
+    ArgumentNullException.ThrowIfNull(namespaces);
+    written = written.Replace("global::", "", StringComparison.Ordinal);
+    if (_types.ContainsKey(written) || _enums.ContainsKey(written))
+      return written;
+    if (written.Contains('.', StringComparison.Ordinal))
+      return null;
+
+    foreach (var ns in namespaces) {
+      var full = ns + "." + written;
+      if (_types.ContainsKey(full) || _enums.ContainsKey(full))
+        return full;
+    }
+
+    return null;
   }
 
   /// <summary>The table's version; it goes up whenever a mapping changes meaning.</summary>
@@ -264,14 +356,14 @@ public sealed partial class WinFormsMapping {
     return _types.GetValueOrDefault(name) ?? _bySimpleName.GetValueOrDefault(name);
   }
 
-  /// <summary>An enum by full or simple name, or <see langword="null"/>.</summary>
+  /// <summary>An enum by full or simple name, or <see langword="null"/>; a third-party enum only by its full name.</summary>
   public WinFormsEnumMap? FindEnum(string name) {
     ArgumentNullException.ThrowIfNull(name);
     if (_enums.TryGetValue(name, out var map))
       return map;
 
     foreach (var e in this.Enums)
-      if (e.Source.EndsWith("." + name, StringComparison.Ordinal))
+      if (IsFramework(e.Source) && e.Source.EndsWith("." + name, StringComparison.Ordinal))
         return e;
 
     return null;
@@ -285,6 +377,23 @@ public sealed partial class WinFormsMapping {
 
   /// <summary>The mapping of a method (<c>SuspendLayout</c>, <c>Items.AddRange</c>) of a type or one of its base types, or <see langword="null"/>.</summary>
   public WinFormsMemberMap? FindMethod(string type, string method) => this.Find(type, method, static t => t.Methods);
+
+  /// <summary>
+  /// The mapping of a member path (<c>Values.Text</c>, <c>StateCommon.Back.Color1</c>): the longest leading part
+  /// of the path that a property (or, for a call, method) mapping lists, or <see langword="null"/>. Mapping files
+  /// name nested members this way.
+  /// </summary>
+  public WinFormsMemberMap? FindPath(string type, string path, bool call = false) {
+    ArgumentNullException.ThrowIfNull(path);
+    for (var end = path.Length; end > 0; end = path.LastIndexOf('.', end - 1)) {
+      var part = path[..end];
+      var map = call && end == path.Length ? this.FindMethod(type, part) : null;
+      if ((map ?? this.FindProperty(type, part)) is { } found)
+        return found;
+    }
+
+    return null;
+  }
 
   /// <summary>The type and the base types it inherits members from, most derived first, as far as the table lists them.</summary>
   public IEnumerable<WinFormsTypeMap> Lineage(string type) {
