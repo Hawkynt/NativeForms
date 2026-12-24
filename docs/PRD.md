@@ -3639,7 +3639,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       the toolkit and converted, compiled, parsed and rendered from a sample form (`WinFormsShippedMappingTests`,
       `WinFormsSuiteSampleTests`); unmapped third-party types grouped per vendor with the members used
       (`WinFormsThirdPartyTests`); `docs/winforms-import-third-party.md` generated from the shipped files.
-      Written-out defaults (#570) are not part of format 1 yet.
+      Written-out defaults (#570) are part of format 1: a member's `default` and `defaultWhen`.
 - [ ] Check the import wizard, report navigation and first form interactively on each backend
       (GTK 3 checked, Windows and macOS pending).
 - [x] Pin licensed source files, compare migration outcomes and mapping counts, build and open every
