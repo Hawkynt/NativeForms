@@ -31,6 +31,10 @@ The owner-drawn box (custom button labels or a custom icon image) lays out at th
 
 The standard overloads can show the toolkit's themed, owner-drawn box instead: `MessageBox.UseOwnerDrawn` (`bool?`) forces it on or off. Left `null`, the default, it is used under a dark theme (the platform box would show light) and not in high contrast. `MessageBox.ButtonCaptions` (`Func<DialogResult, string>?`) localises the owner-drawn box's standard buttons; `&` marks a mnemonic, and a null or empty answer keeps the English caption. The default and cancel buttons and the returned `DialogResult` match the platform box (`MessageBoxThemedTests`).
 
+## ThreadExceptionDialog
+
+`new ThreadExceptionDialog(exception).ShowDialog()` is the dialog `Application.OnThreadException` shows for an exception nobody handled through `Application.ThreadException` (see [application.md](application.md)). It is a `Form` laid out as Windows Forms lays out its own, in the same 96-dpi units scaled by `GetDpiScale()`: the error glyph, "Unhandled exception has occurred in your application. …" with the exception's message, and `&Details`, `&Continue`, `&Quit`. Details unfolds the exception text below the buttons and grows the dialog by its height. Continue answers `DialogResult.Cancel`, Quit `DialogResult.Abort` (after which `OnThreadException` ends the process); Continue is also the accept and cancel button. A `WarningException` shows only its message with Continue, plus Help (`DialogResult.Yes`, which opens its `HelpUrl`) when it has one. `ApplicationThreadExceptionTests` pin the texts, buttons and verdicts.
+
 ## CommonDialog
 
 The printing dialogs, `PrintDialog` and `PageSetupDialog`, are common dialogs too; they are described with `PrintDocument` in [printing.md](printing.md).

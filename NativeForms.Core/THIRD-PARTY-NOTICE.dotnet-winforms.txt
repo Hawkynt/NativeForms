@@ -1,6 +1,9 @@
 Portions of NativeForms.Core come from dotnet/winforms: the background image layout of
 Drawing/BackgroundImageRenderer.cs is converted from ControlPaint.CalculateBackgroundImageRectangle
-and ControlPaint.DrawBackgroundImage.
+and ControlPaint.DrawBackgroundImage; the layout, texts and button verdicts of
+Dialogs/ThreadExceptionDialog.cs and the routing of Application.ThreadException and
+Application.SetUnhandledExceptionMode in Application.ThreadException.cs are converted from
+ThreadExceptionDialog, Application.ThreadContext.OnThreadException and NativeWindow.
 https://github.com/dotnet/winforms
 
 The MIT License (MIT)

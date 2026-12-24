@@ -509,10 +509,17 @@ public partial class Form {
     later = true;
   }
 
-  /// <summary>Raises <see cref="Shown"/> unless <paramref name="window"/> closed in the meantime.</summary>
+  /// <summary>Raises <see cref="Shown"/> unless <paramref name="window"/> closed in the meantime; an
+  /// exception a handler throws goes to <see cref="Application.OnThreadException(Exception)"/>, as from Load.</summary>
   private void RaiseShown(IWindowPeer window) {
-    if (ReferenceEquals(_window, window))
+    if (!ReferenceEquals(_window, window))
+      return;
+
+    try {
       this.OnShown(EventArgs.Empty);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception, this.Backend);
+    }
   }
 
   /// <summary>Pushes the window settings that differ from a new window's into the freshly created peer.</summary>
