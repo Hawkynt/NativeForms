@@ -394,11 +394,15 @@ internal sealed class ImportCorpusTests {
       var mapped = group.Any(i => i.Outcome == MigrationOutcome.Mapped);
       foreach (var item in group)
         if (!mapped || item.Outcome != MigrationOutcome.Adjusted)
-          rows.Add($"{Relative(item.File)} | {item.Item} | {item.Outcome}".Replace('\\', '/'));
+          rows.Add($"{Relative(item.File)} | {OneLine(item.Item)} | {item.Outcome}".Replace('\\', '/'));
     }
 
     return rows;
   }
+
+  // A baseline holds one row per line: an item spanning lines (a statement broken after +=) becomes one line.
+  private static string OneLine(string item)
+    => item.Contains('\n', StringComparison.Ordinal) ? string.Join(' ', item.Split('\n').Select(part => part.Trim())) : item;
 
   // An SDK target outside the converted tree (NETSDK1136 in Microsoft.NET.Sdk.DefaultItems.targets) is named
   // without the host's SDK folder and version, so the baselines stay the same on every machine.
