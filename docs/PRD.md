@@ -3722,6 +3722,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       System.Windows.Forms, a table until mapping files land in #473) is removed, and every file using its
       namespaces is listed with its first line; a reference without a version takes its version from the
       original's `Directory.Packages.props` or is removed with a report (`ProjectImportTests`).
+- [x] A project the conversion cannot finish does not end the import (#585): it is put back as it was, its
+      entries are dropped and one entry names the exception with the file and line it points at (unreadable
+      XML, a missing file) or the project; a referenced project that is not XML and an F# or other entry point
+      that is neither C# nor Visual Basic are reported the same way, and the import command skips the build and returns 1 when
+      nothing was converted (`ProjectImportTests`, `ImportCommandTests`).
 
 ### 17.14 XAML and WebForms import
 

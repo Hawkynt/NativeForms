@@ -225,6 +225,24 @@ internal sealed class ImportCommandTests {
   }
 
   [Test]
+  public async Task A_project_nothing_converts_in_writes_its_report_without_a_build() {
+    using var scratch = new ScratchFolder();
+    var folder = Directory.CreateDirectory(scratch.File("Source files")).FullName;
+    var file = Path.Combine(folder, "Names.fsproj");
+    File.WriteAllText(file, """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>""");
+    using var output = new StringWriter();
+    using var errors = new StringWriter();
+    var code = await ImportCommand.RunAsync(new(file), output, errors);
+    var converted = scratch.File("Names.NativeForms");
+    Assert.Multiple(() => {
+      Assert.That(code, Is.EqualTo(1));
+      Assert.That(errors.ToString(), Does.Contain("Nothing was converted"));
+      Assert.That(File.Exists(Path.Combine(converted, "migration.json")), Is.True);
+      Assert.That(Directory.Exists(Path.Combine(converted, "obj")), Is.False);
+    });
+  }
+
+  [Test]
   public async Task Requested_report_must_not_overwrite_unrelated_files() {
     using var scratch = new ScratchFolder();
     var file = Project(scratch, true);

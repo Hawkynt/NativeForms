@@ -1876,7 +1876,10 @@ skips the build and leaves the existing files, including the report, alone.
 XML solution. The importer follows project references and solution entries, also outside the selected
 folder. It reports other project languages and skips links, build outputs, package caches and
 version-control folders. It leaves the solution file intact, apart from renaming converted Visual Basic
-projects.
+projects. A project whose conversion stops
+with an error is put back as it was and reported with the error and, where it points at one, the
+file and line; the other projects still convert. When nothing converts (an F# project, say),
+the copy and the report are still written, the build is skipped and the command returns 1.
 
 A `.vbproj` is converted to a C# project before the WinForms import runs: the importer's own Visual Basic
 lexer, parser and converter write the C#, `Handles` clauses become subscriptions, the application framework

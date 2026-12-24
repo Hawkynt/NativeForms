@@ -100,12 +100,15 @@ internal sealed class SettingsImportTests : ImportFixture {
   }
 
   [Test]
-  public void A_preexisting_source_at_the_generated_destination_is_never_overwritten() {
+  public async Task A_preexisting_source_at_the_generated_destination_is_never_overwritten() {
     this.Write("Store.csproj", WinFormsProject);
     this.Write("Properties/Settings.settings", "<SettingsFile><Settings /></SettingsFile>");
     this.Write("Properties/Settings.NativeForms.cs", "// original");
-    Assert.ThrowsAsync<IOException>(async () => await this.Import());
-    Assert.That(Directory.Exists(this.Output), Is.False);
+    // The project stays as it was, with the collision in the report.
+    var result = await this.Import();
+    Assert.That(this.Read("Properties/Settings.NativeForms.cs"), Is.EqualTo("// original"));
+    Assert.That(this.Read("Store.csproj"), Is.EqualTo(WinFormsProject));
+    Assert.That(result.Report.Items.Single(i => i.Item == nameof(IOException)).Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
   }
 
   private async Task RunSettings(string code, string program) {

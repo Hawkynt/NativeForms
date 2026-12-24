@@ -484,4 +484,56 @@ internal sealed class ProjectImportTests {
       Assert.That(uses[0].Detail, Does.Contain("C1.Win.FlexGrid, C1.Win.Ribbon").And.Contain("2 lines"));
     });
   }
+
+  [Test]
+  public async Task A_project_whose_conversion_stops_is_reported_and_left_as_it_was() {
+    var file = this.Write("Client.slnx", """<Solution><Project Path="Good/Good.csproj" /><Project Path="Bad/Bad.csproj" /></Solution>""");
+    this.Write("Good/Good.csproj", Sdk);
+    var bad = this.Write("Bad/Bad.csproj", Sdk);
+    const string Setting = """
+      <SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings"><Settings>
+        <Setting Name="Last" Type="System.String" Scope="User"><Value Profile="(Default)">a</Value></Setting>
+      </Settings></SettingsFile>
+      """;
+    // A.settings converts first; B's converted file already exists, so the conversion stops after writing A's.
+    this.Write("Bad/A.settings", Setting);
+    this.Write("Bad/B.settings", Setting);
+    this.Write("Bad/B.NativeForms.cs", "// hand-written");
+    var result = await ProjectImporter.ImportAsync(file, new() { OutputDirectory = this.Output });
+    var stopped = result.Report.Items.Single(i => i.Item == nameof(IOException));
+    Assert.Multiple(() => {
+      Assert.That(File.ReadAllText(Path.Combine(this.Output, "Good", "Good.csproj")), Does.Contain("net10.0"));
+      Assert.That(File.ReadAllText(Path.Combine(this.Output, "Bad", "Bad.csproj")), Is.EqualTo(File.ReadAllText(bad)));
+      Assert.That(File.Exists(Path.Combine(this.Output, "Bad", "A.NativeForms.cs")), Is.False);
+      Assert.That(File.ReadAllText(Path.Combine(this.Output, "Bad", "B.NativeForms.cs")), Is.EqualTo("// hand-written"));
+      Assert.That((stopped.File.Replace('\\', '/'), stopped.Outcome), Is.EqualTo(("Bad/Bad.csproj", MigrationOutcome.NeedsAttention)));
+      Assert.That(stopped.Detail, Does.Contain("left as it was"));
+    });
+  }
+
+  [Test]
+  public async Task A_referenced_project_that_is_not_XML_is_reported_with_its_line() {
+    var app = this.Write("App.csproj", Sdk.Replace("</Project>", """<ItemGroup><ProjectReference Include="Broken/Broken.csproj" /></ItemGroup></Project>"""));
+    this.Write("Broken/Broken.csproj", "<Project>\n  <PropertyGroup>\n</Project>");
+    var result = await ProjectImporter.ImportAsync(app, new() { OutputDirectory = this.Output });
+    var broken = result.Report.Items.Single(i => i.Item == "XmlException");
+    Assert.Multiple(() => {
+      Assert.That(result.Projects, Is.EqualTo(new[] { Path.Combine(this.Output, "App.csproj") }));
+      Assert.That((broken.File.Replace('\\', '/'), broken.Line, broken.Outcome), Is.EqualTo(("Broken/Broken.csproj", 3, MigrationOutcome.NeedsAttention)));
+    });
+  }
+
+  [Test]
+  public async Task An_FSharp_project_is_reported_instead_of_refused() {
+    var fs = this.Write("Names.fsproj", Sdk);
+    this.Write("Form1.fs", "module Form1\n");
+    var result = await ProjectImporter.ImportAsync(fs, new() { OutputDirectory = this.Output });
+    Assert.Multiple(() => {
+      Assert.That(result.EntryPoint, Is.EqualTo(Path.Combine(this.Output, "Names.fsproj")));
+      Assert.That(result.Projects, Is.Empty);
+      Assert.That(File.ReadAllText(result.EntryPoint), Is.EqualTo(Sdk));
+      Assert.That(result.Report.Items.Single().Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+      Assert.That(result.Report.Items.Single().File, Is.EqualTo("Names.fsproj"));
+    });
+  }
 }

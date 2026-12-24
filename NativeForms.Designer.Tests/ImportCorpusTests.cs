@@ -227,7 +227,7 @@ internal sealed class ImportCorpusTests {
 
     var rows = ReportRows(project.Report.Items);
     var entry = Path.GetFileName(project.EntryPoint);
-    rows.Add($"{entry} | build | {(result.Built is true ? "Succeeded" : "Failed")}");
+    rows.Add($"{entry} | build | {result.Built switch { true => "Succeeded", false => "Failed", null => "Skipped" }}");
     rows.Add($"{entry} | forms | {project.Forms.Count}");
     foreach (var form in project.Forms.Order(StringComparer.Ordinal)) {
       var relative = Path.GetRelativePath(converted, form).Replace('\\', '/');
