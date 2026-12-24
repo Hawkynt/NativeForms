@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 53 |
-| partial | 23 |
+| mapped | 54 |
+| partial | 22 |
 | unsupported | 17 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 953 |
+| native | 959 |
 | translate | 47 |
 | compat | 2 |
 | drop | 61 |
 | unsupported | 88 |
-| not mapped yet | 285 |
+| not mapped yet | 279 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -94,7 +94,7 @@ only where its behaviour is clear.
 | `MenuStrip` | `MenuStrip` | partial | 0/1 | 2/2 |
 | `MonthCalendar` | `MonthCalendar` | mapped | 18/18 | 3/3 |
 | `NotifyIcon` | `NotifyIcon` | mapped | 8/8 | 10/10 |
-| `NumericUpDown` | `NumericUpDown` | partial | 6/7 | 1/1 |
+| `NumericUpDown` | `NumericUpDown` | mapped | 7/7 | 1/1 |
 | `OpenFileDialog` | `OpenFileDialog` | mapped | 5/5 | – |
 | `PageSetupDialog` | – | unsupported | 0/9 | – |
 | `Panel` | `Panel` | partial | 1/3 | 0/1 |
@@ -745,18 +745,18 @@ Derives from `Control`.
     - `MouseClick` (on `Click`, handler gets `new MouseEventArgs(MouseButtons.Left, 0, 0, 0, KeyModifiers.None, 1)`): Raised for the primary button only; the position is 0, 0, as in WinForms.
     - `MouseDoubleClick` (on `DoubleClick`, handler gets `new MouseEventArgs(MouseButtons.Left, 0, 0, 0, KeyModifiers.None, 2)`): Raised for the primary button only; the position is 0, 0, as in WinForms.
 
-### `NumericUpDown` → `NumericUpDown` (partial)
+### `NumericUpDown` → `NumericUpDown` (mapped)
 
 Derives from `UpDownBase`.
 
 - Properties:
-  - mapped: `DecimalPlaces`, `Increment`, `Maximum`, `Minimum`, `ThousandsSeparator`, `Value`
-  - not mapped yet: `Hexadecimal`
+  - mapped: `DecimalPlaces`, `Hexadecimal`, `Increment`, `Maximum`, `Minimum`, `ThousandsSeparator`, `Value`
 
 - Events:
   - mapped: `ValueChanged`
 
 - Methods:
+  - mapped: `Accelerations.Add`, `Accelerations.AddRange`
   - dropped:
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
@@ -1357,11 +1357,12 @@ Derives from `Control`.
 Derives from `ContainerControl`.
 
 - Properties:
+  - mapped: `BorderStyle` (enum), `InterceptArrowKeys`, `ReadOnly`, `TextAlign` (enum), `UpDownAlign` (enum)
   - dropped:
     - `AutoScroll`: WinForms hides it on an up-down control, which does not scroll its own content.
     - `AutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on an up-down control: it does not scroll its own content.
     - `AutoScrollMinSize`: Only counts while AutoScroll is on, which WinForms hides on an up-down control: it does not scroll its own content.
-  - not mapped yet: `AutoSize`, `BorderStyle`, `InterceptArrowKeys`, `ReadOnly`, `TextAlign`, `UpDownAlign`
+  - not mapped yet: `AutoSize`
 
 - Events:
   - dropped:
