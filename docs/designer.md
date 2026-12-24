@@ -1921,7 +1921,13 @@ partner spelled in another case than the file on disk (`MaterialCheckBox.cs` for
 builds on a case-sensitive file system; the report lists each fix. A WinForms project that also sets
 `UseWPF` loses that property, which needs a Windows target framework; its XAML files and the C# files
 that use WPF namespaces stay as they are, each listed in the report, until WPF import converts them (#491). Packages from `packages.config`
-become package references. Check the report for custom targets, imports and assembly references
+become package references. A reference the converted project cannot restore is never kept
+silently: a package built on WinForms that targets .NET Framework or `net*-windows` only
+(ComponentOne `C1.Win.*`, DevExpress, Telerik, Infragistics, Syncfusion, Krypton,
+`System.Windows.Forms.DataVisualization` and other suites) is removed, and the report lists each
+file that uses its namespaces at the first such line. A reference without a version, whose version
+came from a `Directory.Packages.props` above the selected folder, gets that version written in; if
+there is none, it is removed and reported. Check the report for custom targets, imports and assembly references
 before building. An executable that names no manifest gets an `app.manifest` with the
 Common-Controls 6.0 dependency and per-monitor v2 DPI awareness, which `EnableVisualStyles` and
 `SetHighDpiMode` used to supply; one already in the folder is left alone. Conversion reads project XML without running the build steps.

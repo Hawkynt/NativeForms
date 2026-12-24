@@ -450,4 +450,38 @@ internal sealed class ProjectImportTests {
     Assert.That(XElement.Load(result.EntryPoint).Descendants("UseWPF"), Is.Empty);
     Assert.That(result.Report.Items.Single(i => i.Item == "UseWPF").Outcome, Is.EqualTo(MigrationOutcome.Adjusted));
   }
+
+  [Test]
+  public async Task Packages_that_cannot_restore_for_net10_are_removed_with_the_code_that_used_them() {
+    var app = this.Write("Grid.csproj", Sdk.Replace("</Project>", """
+      <ItemGroup>
+        <PackageReference Include="C1.Win.FlexGrid" Version="8.0.20242.700" />
+        <PackageReference Include="C1.Win.Ribbon" Version="8.0.20242.700" />
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+        <PackageReference Include="System.Management" />
+        <PackageReference Include="Contoso.Data" />
+      </ItemGroup>
+      </Project>
+      """));
+    this.WriteOutside("Directory.Packages.props", """
+      <Project><ItemGroup><PackageVersion Include="Contoso.Data" Version="2.1.0" /></ItemGroup></Project>
+      """);
+    this.Write("Main.cs", "using System;\nusing C1.Win.FlexGrid;\nclass Main { C1.Win.FlexGrid.C1FlexGrid grid; }\n");
+    this.Write("Other.cs", "class Other { }\n");
+    var result = await ProjectImporter.ImportAsync(app, new() { OutputDirectory = this.Output });
+    var packages = XElement.Load(result.EntryPoint).Descendants("PackageReference")
+      .ToDictionary(p => (string)p.Attribute("Include")!, p => (string?)p.Attribute("Version"));
+    var items = result.Report.Items;
+    Assert.Multiple(() => {
+      Assert.That(packages.Keys, Does.Not.Contain("C1.Win.FlexGrid").And.Not.Contain("System.Management"));
+      Assert.That(packages["Newtonsoft.Json"], Is.EqualTo("13.0.3"));
+      Assert.That(packages["Contoso.Data"], Is.EqualTo("2.1.0"));
+      Assert.That(items.Single(i => i.Item == "C1.Win.FlexGrid").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+      Assert.That(items.Single(i => i.Item == "System.Management").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+      Assert.That(items.Single(i => i.Item == "Contoso.Data").Outcome, Is.EqualTo(MigrationOutcome.Adjusted));
+      var uses = items.Where(i => i.Detail.Contains("C1.Win.FlexGrid", StringComparison.Ordinal) && i.File == "Main.cs").ToArray();
+      Assert.That(uses.Select(i => (i.Line, i.Item, i.Outcome)), Is.EqualTo(new[] { (2, "C1.Win", MigrationOutcome.NeedsAttention) }));
+      Assert.That(uses[0].Detail, Does.Contain("C1.Win.FlexGrid, C1.Win.Ribbon").And.Contain("2 lines"));
+    });
+  }
 }

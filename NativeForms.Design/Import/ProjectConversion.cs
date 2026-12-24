@@ -123,6 +123,7 @@ internal sealed partial class ProjectConversion {
       this.Review(target, (string?)target.Attribute("Name") ?? "Target", "Custom build target kept. Review its tasks before building.");
 
     this.ConvertPackages();
+    this.ConvertUnrestorablePackages(files);
     this.MatchItemCasing();
     this.ConvertItems(legacy, files);
     files = this.ConvertSettings(files);

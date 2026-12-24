@@ -3717,6 +3717,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Mixed WinForms and WPF projects (#585): `UseWPF` needs a Windows target framework, so the converted
       WinForms project drops it; its XAML files and C# files using WPF namespaces stay as they are and are
       listed with file and line for the WPF milestone (#491) (`ProjectImportTests`).
+- [x] Packages a net10.0 project cannot restore (#585): a WinForms-only package (ComponentOne, DevExpress,
+      Telerik, Infragistics, Syncfusion, Krypton, DataVisualization and other suites built on
+      System.Windows.Forms, a table until mapping files land in #473) is removed, and every file using its
+      namespaces is listed with its first line; a reference without a version takes its version from the
+      original's `Directory.Packages.props` or is removed with a report (`ProjectImportTests`).
 
 ### 17.14 XAML and WebForms import
 
