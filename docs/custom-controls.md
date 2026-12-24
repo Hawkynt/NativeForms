@@ -222,6 +222,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `FillGradient(Color, Color, Rectangle, GradientDirection, int radius = 0)` | Linear gradient fill, vertical or horizontal, optionally rounded; first row/column is the start colour, last the end colour |
 | `DrawShadow(Rectangle, int radius, Point offset, int blur, Color)` | Soft drop shadow for a (rounded) shape, fading out over `blur` px; paint it before the shape |
 | `PushClip(Rectangle)` / `PopClip()` | Clip-region stack |
+| `PushClip(ReadOnlySpan<Point>, ReadOnlySpan<int> figureLengths, FillMode = Alternate)` | Clips to a path of closed figures on the same stack; with `Alternate` an inner figure is a hole (the default clips to the path's box) |
 | `DrawThemePart(ThemePart, ThemePartState, Rectangle)` | Lets the platform's visual style draw a standard part; `false` when the backend has no renderer for it, so the caller draws its own |
 | `TryDrawThemePart(ThemePart, ThemePartState, Rectangle)` | Extension (`ThemeParts`): `DrawThemePart` unless an application theme other than the backend's own is set, in which case `false`; the call owner-drawn controls use |
 

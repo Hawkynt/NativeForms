@@ -11,7 +11,7 @@ public sealed partial class GdiPlusMapping {
 
   private static IEnumerable<GdiPlusTypeMap> CreateTypes() => [
     new("System.Drawing.Graphics", "Hawkynt.NativeForms.WinForms.Drawing.Graphics", "shapes") {
-      Note = "Wraps the handler's IGraphics once per call (`using var g = new Graphics(e.Graphics)`). Coordinates are rounded to device pixels; an outline covers Width + 1 by Height + 1 pixels as in GDI+.",
+      Note = "Wraps the handler's IGraphics once per call (`using var g = new Graphics(e.Graphics)`). Coordinates are rounded to device pixels; an outline covers Width + 1 by Height + 1 pixels as in GDI+. The clip is a rectangle less the rectangles ExcludeClip cuts out of it; MeasureCharacterRanges measures ranges on the lines DrawString lays out; FromImage draws on a bitmap from Bitmaps.Create.",
       Members = [
         Ok("Clear", "shapes"),
         Ok("DrawArc", "shapes"),
@@ -37,7 +37,7 @@ public sealed partial class GdiPlusMapping {
         Ok("FillRegion", "shapes"),
         Ok("DrawString", "text"),
         Ok("MeasureString", "text"),
-        No("MeasureCharacterRanges", "text", "Character ranges need per-glyph layout the toolkit does not expose."),
+        Ok("MeasureCharacterRanges", "text"),
         Ok("DrawIcon", "images"),
         Ok("DrawIconUnstretched", "images"),
         Ok("DrawImage", "images"),
@@ -68,7 +68,7 @@ public sealed partial class GdiPlusMapping {
         Ok("IntersectClip", "clipping"),
         Ok("TranslateClip", "clipping"),
         Ok("IsVisible", "clipping"),
-        No("ExcludeClip", "clipping", "The clip is a rectangle; a hole in it has no counterpart."),
+        Ok("ExcludeClip", "clipping"),
         Ok("SmoothingMode", "compositing"),
         Ok("TextRenderingHint", "compositing"),
         Ok("InterpolationMode", "compositing"),
@@ -88,7 +88,7 @@ public sealed partial class GdiPlusMapping {
         Ok("GetNearestColor", "state"),
         No("FromHdc", "state", "A device context has no counterpart; paint in a Paint handler."),
         No("FromHwnd", "state", "A window handle has no counterpart; paint in a Paint handler."),
-        No("FromImage", "state", "A bitmap is drawn through IPlatformBackend.CreateBitmapSurface; port it by hand."),
+        Ok("FromImage", "state"),
         No("GetHdc", "state", "No device context."),
         No("ReleaseHdc", "state", "No device context."),
         No("GetHalftonePalette", "state", "No palettes."),
@@ -263,7 +263,7 @@ public sealed partial class GdiPlusMapping {
         Ok("Dispose", "text"),
         No("SetTabStops", "text", "Tabs are drawn as the platform draws them."),
         No("GetTabStops", "text", "Tabs are drawn as the platform draws them."),
-        No("SetMeasurableCharacterRanges", "text", "No character ranges."),
+        Ok("SetMeasurableCharacterRanges", "text"),
         No("DigitSubstitutionLanguage", "text", "Digits are drawn as the platform draws them."),
         No("DigitSubstitutionMethod", "text", "Digits are drawn as the platform draws them."),
         No("SetDigitSubstitution", "text", "Digits are drawn as the platform draws them."),
@@ -474,8 +474,8 @@ public sealed partial class GdiPlusMapping {
     new("System.Drawing.Text.InstalledFontCollection", null, "text") {
       Note = "Fonts come from the platform.",
     },
-    new("System.Drawing.CharacterRange", null, "text") {
-      Note = "No character ranges.",
+    new("System.Drawing.CharacterRange", "Hawkynt.NativeForms.WinForms.Drawing.CharacterRange", "text") {
+      AllMembers = true,
     },
     new("System.Drawing.Color", "System.Drawing.Color", "shapes") {
       Note = "The same System.Drawing.Primitives type.",
@@ -528,7 +528,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Bitmap", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion; in drawing code `new Bitmap(width, height)` becomes the package's opaque off-screen `Bitmaps.Create(width, height)` for Graphics.FromImage. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
     },
     new("System.Drawing.Icon", "Hawkynt.NativeForms.Drawing.IImage", "images") {

@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// Cairo; text is laid out and rendered with Pango through a single cached layout that is re-synced
 /// to the current context (<c>pango_cairo_update_layout</c>) instead of created and destroyed per
 /// call, and whose font description is only rebuilt when the font actually changes. The clip stack
-/// is Cairo's own save/restore, so <see cref="PushClip"/>/<see cref="PopClip"/> must be balanced.
+/// is Cairo's own save/restore, so <see cref="PushClip(Rectangle)"/>/<see cref="PopClip"/> must be balanced.
 /// </summary>
 internal sealed class GtkGraphics : IGraphics, IDisposable {
   private nint _cr;
@@ -437,6 +437,15 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
   public void PushClip(Rectangle bounds) {
     NativeMethods.cairo_save(_cr);
     NativeMethods.cairo_rectangle(_cr, bounds.X, bounds.Y, bounds.Width, bounds.Height);
+    NativeMethods.cairo_clip(_cr);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>Cairo clips to the path itself under the fill rule; the saved state takes the rule back on pop.</remarks>
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    NativeMethods.cairo_save(_cr);
+    this.AddFigures(points, figureLengths);
+    NativeMethods.cairo_set_fill_rule(_cr, fillMode == FillMode.Alternate ? 1 : 0);
     NativeMethods.cairo_clip(_cr);
   }
 

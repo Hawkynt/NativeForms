@@ -491,6 +491,16 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
     CocoaNative.CGContextClipToRect(_context, Rect(bounds));
   }
 
+  /// <summary>Core Graphics clips to the path under the fill rule (<c>CGContextEOClip</c> for even-odd); the saved state takes it back on pop.</summary>
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    CocoaNative.CGContextSaveGState(_context);
+    this.AddFigures(points, figureLengths);
+    if (fillMode == FillMode.Alternate)
+      CocoaNative.CGContextEOClip(_context);
+    else
+      CocoaNative.CGContextClip(_context);
+  }
+
   public void PopClip() => CocoaNative.CGContextRestoreGState(_context);
 
   /// <summary>Restores the state, leaving the context as AppKit handed it over.</summary>

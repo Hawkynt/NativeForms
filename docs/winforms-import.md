@@ -1741,30 +1741,28 @@ same way, and the project references the package only when converted drawing is 
 | Area | Types | Mapped members | Unsupported members | Unsupported types |
 | --- | ---: | ---: | ---: | --- |
 | shapes | 13 | 34 | 19 | – |
-| text | 10 | 13 | 7 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection`, `CharacterRange` |
+| text | 11 | 15 | 5 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection` |
 | images | 3 | 5 | 3 | `ImageAttributes`, `ColorMatrix` |
 | transforms | 3 | 36 | 17 | `CoordinateSpace` |
-| clipping | 2 | 21 | 10 | – |
+| clipping | 2 | 22 | 9 | – |
 | paths | 2 | 30 | 11 | – |
 | gradients | 6 | 15 | 5 | – |
 | hatches | 3 | 7 | 0 | – |
 | compositing | 6 | 8 | 0 | – |
 | pens and brushes | 12 | 14 | 11 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
-| state | 2 | 9 | 10 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager` |
+| state | 2 | 10 | 9 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager` |
 
 ### Shapes
 
-- `System.Drawing.Graphics` → `Hawkynt.NativeForms.WinForms.Drawing.Graphics`: Wraps the handler's IGraphics once per call (`using var g = new Graphics(e.Graphics)`). Coordinates are rounded to device pixels; an outline covers Width + 1 by Height + 1 pixels as in GDI+.
+- `System.Drawing.Graphics` → `Hawkynt.NativeForms.WinForms.Drawing.Graphics`: Wraps the handler's IGraphics once per call (`using var g = new Graphics(e.Graphics)`). Coordinates are rounded to device pixels; an outline covers Width + 1 by Height + 1 pixels as in GDI+. The clip is a rectangle less the rectangles ExcludeClip cuts out of it; MeasureCharacterRanges measures ranges on the lines DrawString lays out; FromImage draws on a bitmap from Bitmaps.Create.
   - mapped: `Clear`, `DrawArc`, `DrawBezier`, `DrawBeziers`, `DrawClosedCurve`, `DrawCurve`, `DrawEllipse`, `DrawLine`, `DrawLines`, `DrawPie`, `DrawPolygon`, `DrawRectangle`, `DrawRectangles`, `DrawRoundedRectangle`, `FillClosedCurve`, `FillEllipse`, `FillPie`, `FillPolygon`, `FillRectangle`, `FillRectangles`, `FillRoundedRectangle`, `FillRegion`
-  - mapped (text): `DrawString`, `MeasureString`
+  - mapped (text): `DrawString`, `MeasureString`, `MeasureCharacterRanges`
   - mapped (images): `DrawIcon`, `DrawIconUnstretched`, `DrawImage`, `DrawImageUnscaled`, `DrawImageUnscaledAndClipped`
   - mapped (paths): `DrawPath`, `FillPath`
   - mapped (transforms): `Transform`, `TranslateTransform`, `ScaleTransform`, `RotateTransform`, `MultiplyTransform`, `ResetTransform`, `PageUnit`
-  - mapped (clipping): `Clip`, `ClipBounds`, `VisibleClipBounds`, `IsClipEmpty`, `IsVisibleClipEmpty`, `SetClip`, `ResetClip`, `IntersectClip`, `TranslateClip`, `IsVisible`
+  - mapped (clipping): `Clip`, `ClipBounds`, `VisibleClipBounds`, `IsClipEmpty`, `IsVisibleClipEmpty`, `SetClip`, `ResetClip`, `IntersectClip`, `TranslateClip`, `IsVisible`, `ExcludeClip`
   - mapped (compositing): `SmoothingMode`, `TextRenderingHint`, `InterpolationMode`, `CompositingQuality`, `CompositingMode`, `PixelOffsetMode`, `TextContrast`, `RenderingOrigin`
-  - mapped (state): `Save`, `Restore`, `BeginContainer`, `EndContainer`, `Flush`, `Dispose`, `DpiX`, `DpiY`, `GetNearestColor`
-  - unsupported (text):
-    - `MeasureCharacterRanges`: Character ranges need per-glyph layout the toolkit does not expose.
+  - mapped (state): `Save`, `Restore`, `BeginContainer`, `EndContainer`, `Flush`, `Dispose`, `DpiX`, `DpiY`, `GetNearestColor`, `FromImage`
   - unsupported (images):
     - `DrawImageAbort`: No callback stops an image while it is drawn.
     - `EnumerateMetafileProc`: No metafiles.
@@ -1773,12 +1771,9 @@ same way, and the project references the package only when converted drawing is 
     - `PageScale`: Drawing is in pixels; a page scale has no counterpart.
     - `TransformElements`: Use Transform.
     - `TransformPoints`: Coordinate spaces have no counterpart.
-  - unsupported (clipping):
-    - `ExcludeClip`: The clip is a rectangle; a hole in it has no counterpart.
   - unsupported (state):
     - `FromHdc`: A device context has no counterpart; paint in a Paint handler.
     - `FromHwnd`: A window handle has no counterpart; paint in a Paint handler.
-    - `FromImage`: A bitmap is drawn through IPlatformBackend.CreateBitmapSurface; port it by hand.
     - `GetHdc`: No device context.
     - `ReleaseHdc`: No device context.
     - `GetHalftonePalette`: No palettes.
@@ -1846,11 +1841,10 @@ same way, and the project references the package only when converted drawing is 
 ### Text
 
 - `System.Drawing.StringFormat` → `Hawkynt.NativeForms.WinForms.Drawing.StringFormat`: Alignment and LineAlignment become the toolkit's ContentAlignment; text wraps between words unless NoWrap is set; the ellipsis trimmings become TextTrimming.Ellipsis.
-  - mapped: `Alignment`, `LineAlignment`, `FormatFlags`, `Trimming`, `HotkeyPrefix`, `GenericDefault`, `GenericTypographic`, `Clone`, `Dispose`
+  - mapped: `Alignment`, `LineAlignment`, `FormatFlags`, `Trimming`, `HotkeyPrefix`, `GenericDefault`, `GenericTypographic`, `Clone`, `Dispose`, `SetMeasurableCharacterRanges`
   - unsupported:
     - `SetTabStops`: Tabs are drawn as the platform draws them.
     - `GetTabStops`: Tabs are drawn as the platform draws them.
-    - `SetMeasurableCharacterRanges`: No character ranges.
     - `DigitSubstitutionLanguage`: Digits are drawn as the platform draws them.
     - `DigitSubstitutionMethod`: Digits are drawn as the platform draws them.
     - `SetDigitSubstitution`: Digits are drawn as the platform draws them.
@@ -1873,7 +1867,8 @@ same way, and the project references the package only when converted drawing is 
 
 - `System.Drawing.Text.InstalledFontCollection` → unsupported: Fonts come from the platform.
 
-- `System.Drawing.CharacterRange` → unsupported: No character ranges.
+- `System.Drawing.CharacterRange` → `Hawkynt.NativeForms.WinForms.Drawing.CharacterRange`
+  - mapped: every member
 
 - `System.Drawing.Font` → `Hawkynt.NativeForms.Drawing.Font`: The toolkit's font through the WinForms mapping's font conversion.
   - mapped: every member
@@ -1899,7 +1894,7 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member
 
-- `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; in drawing code `new Bitmap(width, height)` becomes the package's opaque off-screen `Bitmaps.Create(width, height)` for Graphics.FromImage. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member
 
 - `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.

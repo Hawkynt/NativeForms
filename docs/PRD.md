@@ -3367,6 +3367,19 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       mirroring, lite and zoom wrappers compose their own transform, and the compatibility package's `DrawString`
       and `DrawImage` hand it the world transform when it rotates or shears (`TransformedDrawTests`,
       `NativeTransformedDrawTests`).
+- [x] Path clips (#572): `IGraphics.PushClip(ReadOnlySpan<Point>, ReadOnlySpan<int>, FillMode)` clips to closed
+      figures under the even-odd or winding rule on the same stack as `PushClip(Rectangle)`: a GDI polygon region
+      (`CreatePolyPolygonRgn`, `ExtSelectClipRgn`) on Win32, `cairo_clip` on GTK, `CGContextEOClip`/`CGContextClip`
+      on Cocoa; the default clips to the path's box, the wrappers forward it mapped, and the headless recorder logs
+      it as `clippath` (`WinFormsClipAndMeasureTests`, `NativePathClipTests`).
+- [x] `ExcludeClip`, `Graphics.FromImage` and `MeasureCharacterRanges` in the compatibility package (#572): the clip
+      is a rectangle less disjoint cut-out rectangles (`ExcludeClip`, `CombineMode.Exclude`; intersect, union,
+      translate, `Save`/`Restore` and `IsVisible` follow them), pushed as one even-odd path clip, allocation-free on
+      a warm repaint; `Graphics.FromImage` draws on an `IBitmapSurface`, and the importer turns `new Bitmap(width,
+      height)` in drawing code into the package's opaque `Bitmaps.Create`; `StringFormat.SetMeasurableCharacterRanges`
+      and `MeasureCharacterRanges` measure each range on the lines `DrawString` lays out (alignment, wrapping, hard
+      breaks, hidden hotkey ampersands). Mapped in `GdiPlusMapping` (`WinFormsClipAndMeasureTests`,
+      `WinFormsDrawingConversionTests`).
 - [x] Hatch, texture and path-gradient brushes in the compatibility package (#572): `HatchBrush` with all 53
       `HatchStyle`s as GDI+'s 8 × 8 patterns (Wine's table; the three diagonals anti-aliased as GDI+ does), repeated
       from `Graphics.RenderingOrigin` in device pixels; `TextureBrush` over an image's pixels (`IImage.TryCopyPixels`)

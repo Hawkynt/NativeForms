@@ -231,7 +231,10 @@ public sealed class StringFormat : IDisposable, ICloneable {
     this.FormatFlags = format.FormatFlags;
     this.Trimming = format.Trimming;
     this.HotkeyPrefix = format.HotkeyPrefix;
+    _ranges = format._ranges;
   }
+
+  private CharacterRange[] _ranges = [];
 
   /// <summary>A new default format.</summary>
   public static StringFormat GenericDefault => new() { Trimming = StringTrimming.Character };
@@ -254,9 +257,47 @@ public sealed class StringFormat : IDisposable, ICloneable {
   /// <summary>What an ampersand does.</summary>
   public HotkeyPrefix HotkeyPrefix { get; set; }
 
+  /// <summary>The ranges <see cref="Graphics.MeasureCharacterRanges"/> measures, at most 32 as in GDI+.</summary>
+  /// <exception cref="OverflowException">More than 32 ranges.</exception>
+  public void SetMeasurableCharacterRanges(CharacterRange[] ranges) {
+    ArgumentNullException.ThrowIfNull(ranges);
+    if (ranges.Length > 32)
+      throw new OverflowException("At most 32 character ranges can be measured at once.");
+    _ranges = (CharacterRange[])ranges.Clone();
+  }
+
+  internal ReadOnlySpan<CharacterRange> Ranges => _ranges;
+
   /// <inheritdoc/>
   public object Clone() => new StringFormat(this);
 
   /// <summary>Does nothing: the format holds no native resource.</summary>
   public void Dispose() => GC.SuppressFinalize(this);
+}
+
+/// <summary>GDI+'s <c>System.Drawing.CharacterRange</c>: a run of characters in a string, from <see cref="First"/>.</summary>
+public struct CharacterRange : IEquatable<CharacterRange> {
+  /// <summary>The run of <paramref name="length"/> characters from <paramref name="first"/>.</summary>
+  public CharacterRange(int first, int length) => (this.First, this.Length) = (first, length);
+
+  /// <summary>The index of the first character.</summary>
+  public int First { get; set; }
+
+  /// <summary>How many characters.</summary>
+  public int Length { get; set; }
+
+  /// <inheritdoc/>
+  public readonly bool Equals(CharacterRange other) => this.First == other.First && this.Length == other.Length;
+
+  /// <inheritdoc/>
+  public override readonly bool Equals(object? obj) => obj is CharacterRange other && this.Equals(other);
+
+  /// <inheritdoc/>
+  public override readonly int GetHashCode() => HashCode.Combine(this.First, this.Length);
+
+  /// <summary>Whether both are the same run.</summary>
+  public static bool operator ==(CharacterRange cr1, CharacterRange cr2) => cr1.Equals(cr2);
+
+  /// <summary>Whether they differ.</summary>
+  public static bool operator !=(CharacterRange cr1, CharacterRange cr2) => !cr1.Equals(cr2);
 }

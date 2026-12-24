@@ -798,6 +798,52 @@ internal sealed class Win32Graphics : IGraphics {
       => Win32VisualStyles.Draw(this._hdc, this._dpi, part, state, bounds);
 
   /// <inheritdoc/>
+  /// <remarks>
+  /// A GDI polygon region (<c>CreatePolyPolygonRgn</c>, even-odd or winding) intersected into the DC's clip
+  /// (<c>ExtSelectClipRgn</c> with <c>RGN_AND</c>) after a <c>SaveDC</c>, so <see cref="PopClip"/> restores it.
+  /// GDI+ drawing picks the clip up from the DC.
+  /// </remarks>
+  public unsafe void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    var saved = NativeMethods.SaveDC(this._hdc);
+    this._clipStack.Push(saved);
+
+    var counts = figureLengths.Length <= 64 ? stackalloc int[figureLengths.Length] : new int[figureLengths.Length];
+    int figures = 0, offset = 0, used = 0;
+    var gathered = points.Length <= 256 ? stackalloc Point[points.Length] : new Point[points.Length];
+    foreach (var length in figureLengths) {
+      var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+      if (count >= 3) {
+        points.Slice(offset, count).CopyTo(gathered[used..]);
+        used += count;
+        counts[figures++] = count;
+      }
+
+      offset += count;
+      if (offset >= points.Length)
+        break;
+    }
+
+    if (figures == 0) {
+      NativeMethods.IntersectClipRect(this._hdc, 0, 0, 0, 0);
+      return;
+    }
+
+    nint region;
+    fixed (Point* first = gathered)
+    fixed (int* count = counts)
+      region = NativeMethods.CreatePolyPolygonRgn(first, count, figures,
+          fillMode == FillMode.Alternate ? NativeMethods.ALTERNATE : NativeMethods.WINDING);
+
+    if (region == 0) {
+      NativeMethods.IntersectClipRect(this._hdc, 0, 0, 0, 0);
+      return;
+    }
+
+    NativeMethods.ExtSelectClipRgn(this._hdc, region, NativeMethods.RGN_AND);
+    NativeMethods.DeleteObject(region);
+  }
+
+  /// <inheritdoc/>
   public void PopClip() {
     if (this._clipStack.Count == 0)
       return;

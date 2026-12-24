@@ -1864,7 +1864,7 @@ internal sealed class RecordingGraphics : IGraphics {
     return true;
   }
 
-  /// <summary>Every image handed to <see cref="DrawImage"/>, so a test can see which one it was.</summary>
+  /// <summary>Every image handed to <see cref="DrawImage(IImage, Rectangle)"/>, so a test can see which one it was.</summary>
   /// <remarks>
   /// The operation log records only a size, and an animated image is the same size as its frames —
   /// so nothing in it can tell a drawable frame from the wrapper around one.
@@ -2115,6 +2115,36 @@ internal sealed class RecordingGraphics : IGraphics {
     // IntersectClipRect.
     var clip = this.CurrentClip;
     clip.Intersect(bounds);
+    _clips.Push(clip);
+  }
+
+  /// <summary>
+  /// Records a path clip as <c>clippath x,y … | x,y … {mode}</c>; for <see cref="CurrentClip"/> it narrows the
+  /// region to the path's bounding box.
+  /// </summary>
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    var text = new System.Text.StringBuilder("clippath");
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    int index = 0, figure = 0, inFigure = 0;
+    foreach (var p in points) {
+      if (inFigure == 0 && index > 0)
+        text.Append(" |");
+      text.Append($" {p.X},{p.Y}");
+      left = Math.Min(left, p.X);
+      top = Math.Min(top, p.Y);
+      right = Math.Max(right, p.X);
+      bottom = Math.Max(bottom, p.Y);
+      ++index;
+      if (++inFigure >= (figure < figureLengths.Length ? figureLengths[figure] : int.MaxValue)) {
+        inFigure = 0;
+        ++figure;
+      }
+    }
+
+    text.Append($" {fillMode}");
+    this.Operations.Add(text.ToString());
+    var clip = this.CurrentClip;
+    clip.Intersect(points.IsEmpty ? Rectangle.Empty : Rectangle.FromLTRB(left, top, right, bottom));
     _clips.Push(clip);
   }
 

@@ -81,7 +81,17 @@ public interface IGraphics {
   /// <summary>Intersects the clip region with <paramref name="bounds"/> and pushes it on a stack.</summary>
   void PushClip(Rectangle bounds);
 
-  /// <summary>Restores the clip region pushed by the matching <see cref="PushClip"/>.</summary>
+  /// <summary>
+  /// Intersects the clip region with a path of closed figures, filled by <paramref name="fillMode"/>'s rule
+  /// (with <see cref="FillMode.Alternate"/> a figure inside another cuts a hole), and pushes it on the same
+  /// stack as <see cref="PushClip(Rectangle)"/>; <see cref="PopClip"/> takes it off again. Points are pixel
+  /// corners, as for <see cref="FillPath(Color, ReadOnlySpan{Point}, ReadOnlySpan{int}, FillMode)"/>. The default
+  /// clips to the path's bounding box.
+  /// </summary>
+  void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => this.PushClip(Clips.Bounds(points));
+
+  /// <summary>Restores the clip region pushed by the matching <see cref="PushClip(Rectangle)"/>.</summary>
   void PopClip();
 
   /// <summary>

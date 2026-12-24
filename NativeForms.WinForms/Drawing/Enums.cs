@@ -116,7 +116,7 @@ public enum CombineMode {
   Union = 2,
   /// <summary>Either but not both (the bounding box of both here).</summary>
   Xor = 3,
-  /// <summary>The old minus the new (the old clip unchanged here).</summary>
+  /// <summary>The old minus the new (the new one's box, under a rotation).</summary>
   Exclude = 4,
   /// <summary>The new minus the old (the new clip here).</summary>
   Complement = 5,

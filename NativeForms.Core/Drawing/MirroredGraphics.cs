@@ -99,6 +99,9 @@ internal sealed class MirroredGraphics : IGraphics {
 
   public void PushClip(Rectangle bounds) => _inner.PushClip(this.M(bounds));
 
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => _inner.PushClip(this.M(points, edges: true), figureLengths, fillMode);
+
   public void PopClip() => _inner.PopClip();
 
   /// <summary>A horizontal gradient runs the other way, so its colours swap ends.</summary>

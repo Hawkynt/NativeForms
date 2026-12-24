@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// edge at full or no coverage, so an ellipse, a rounded corner or a slanted line comes out jagged;
 /// GDI+ blends edge pixels by coverage, as Cairo does on GTK. A GDI+ graphics object is made for each
 /// shape and released right after it: it takes the DC's clip and origin when it is made, so it always
-/// sees the clip <see cref="Win32Graphics.PushClip"/> left, and releasing it flushes the shape before
+/// sees the clip <see cref="Win32Graphics.PushClip(System.Drawing.Rectangle)"/> left, and releasing it flushes the shape before
 /// the next GDI call draws over it. Nothing here allocates on the managed heap.
 /// </summary>
 /// <remarks>

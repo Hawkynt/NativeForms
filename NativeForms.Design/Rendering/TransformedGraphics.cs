@@ -64,6 +64,9 @@ internal sealed class TransformedGraphics(IGraphics inner, Point origin, double 
 
   public void PushClip(Rectangle bounds) => inner.PushClip(this.R(bounds));
 
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+    => inner.PushClip(this.Map(points), figureLengths, fillMode);
+
   public void PopClip() => inner.PopClip();
 
   public void FillGradient(Color start, Color end, Rectangle bounds, GradientDirection direction, int radius = 0)

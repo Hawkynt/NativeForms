@@ -162,6 +162,41 @@ internal sealed class WinFormsDrawingConversionTests {
     }
     """;
 
+  private const string Offscreen = """
+    using System.Drawing;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Sketch : Form {
+      public void Offscreen(object sender, PaintEventArgs e) {
+        using var bitmap = new Bitmap(20, 10);
+        using (var g = Graphics.FromImage(bitmap)) {
+          g.ExcludeClip(new Rectangle(0, 0, 5, 5));
+          g.FillRectangle(Brushes.Red, 0, 0, 20, 10);
+        }
+        e.Graphics.DrawImage(bitmap, 0, 0);
+        var format = new StringFormat();
+        format.SetMeasurableCharacterRanges(new[] { new CharacterRange(0, 2) });
+        var regions = e.Graphics.MeasureCharacterRanges("abc", Font, new RectangleF(0, 0, 100, 20), format);
+        e.Graphics.FillRegion(Brushes.Blue, regions[0]);
+      }
+    }
+    """;
+
+  [Test]
+  public void Given_AnOffScreenBitmapACutOutClipAndCharacterRanges_Then_TheyConvertAndBuild() {
+    var result = Convert(Offscreen, designer: null);
+    var code = result.Files["Sketch.cs"];
+    Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Bitmaps.Create(20, 10)"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Graphics.FromImage(bitmap)"), code);
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.WinForms.Drawing.CharacterRange(0, 2)"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Item == "Offscreen" && i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
   /// <summary>A 2 × 2 image that gives its pixels back.</summary>
   private sealed class Picture : IImage {
     public int Width => 2;

@@ -49,6 +49,9 @@ internal sealed class LiteGraphics : IGraphics {
 
   public void PushClip(Rectangle bounds) => _inner.PushClip(bounds);
 
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => _inner.PushClip(points, figureLengths, fillMode);
+
   public void PopClip() => _inner.PopClip();
 
   public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming)
