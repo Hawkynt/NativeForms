@@ -62,6 +62,18 @@ public sealed partial class GtkNativeSizingTests {
     /// <summary>Whether that same child is mapped again once it is scrolled back into view.</summary>
     public bool ScrolledBackChildMapped;
 
+    /// <summary>A button at its WinForms default size, 75 x 23, captioned "Button" (#621).</summary>
+    public Measured? DefaultButton;
+
+    /// <summary>The allocation of that button's caption label, in the same coordinates as the button's.</summary>
+    public Rectangle DefaultCaption;
+
+    /// <summary>The caption's minimum height and natural width: less than that and its text is cut off.</summary>
+    public Size DefaultCaptionNeeds;
+
+    /// <summary>Whether Pango had to elide the caption to fit it.</summary>
+    public bool DefaultCaptionEllipsized;
+
     public string? Failure;
   }
 
@@ -106,6 +118,9 @@ public sealed partial class GtkNativeSizingTests {
     // A native button carrying a tip, to prove the platform tooltip is what gets raised.
     var tipped = new Button { Text = "Tipped", Bounds = new Rectangle(10, 160, 90, 28) };
     form.Controls.Add(tipped);
+
+    // WinForms' default button: the size it starts at when the designer writes none (#621).
+    form.Controls.Add(new Button { Text = "Button", Location = new Point(10, 200) });
     var toolTip = new ToolTip { InitialDelay = 40 };
     toolTip.SetToolTip(tipped, "a native tip");
 
@@ -204,6 +219,16 @@ public sealed partial class GtkNativeSizingTests {
     panel.AutoScrollPosition = Point.Empty;
     Pump();
 
+    var plain = ButtonLabelled("Button");
+    measurements.DefaultButton = Snapshot(plain, new Rectangle(10, 200, 75, 23));
+    var caption = gtk_bin_get_child(plain);
+    gtk_widget_get_allocation(caption, out var captionAllocation);
+    measurements.DefaultCaption = new Rectangle(captionAllocation.X, captionAllocation.Y, captionAllocation.Width, captionAllocation.Height);
+    gtk_widget_get_preferred_height(caption, out var captionMinimumHeight, out _);
+    gtk_widget_get_preferred_width(caption, out _, out var captionNaturalWidth);
+    measurements.DefaultCaptionNeeds = new Size(captionNaturalWidth, captionMinimumHeight);
+    measurements.DefaultCaptionEllipsized = pango_layout_is_ellipsized(gtk_label_get_layout(caption)) != 0;
+
     var tipped = ButtonLabelled("Tipped");
     var tippedWindow = EventWindowOf(tipped, gtk_widget_get_window(gtk_widget_get_parent(tipped)));
     Assert.That(tippedWindow, Is.Not.Zero, "the tipped button has no GdkWindow of its own");
@@ -301,6 +326,27 @@ public sealed partial class GtkNativeSizingTests {
   public void Button_narrower_than_its_caption_is_allocated_exactly_its_bounds() {
     var measured = Result().NarrowButton!;
     Assert.That(measured.Allocated, Is.EqualTo(measured.Requested));
+  }
+
+  /// <summary>
+  /// #621: WinForms starts a button at 75 x 23 and draws "Button" in it whole. The theme's padding
+  /// around the caption made GTK hand the label less room than its own font needs, so the text was
+  /// cut off; the button keeps its WinForms size and gives the caption the room instead.
+  /// </summary>
+  [Test]
+  public void A_default_sized_button_shows_its_caption_whole() {
+    var m = Result();
+    var button = m.DefaultButton!.Allocated;
+    var caption = m.DefaultCaption;
+
+    Assert.Multiple(() => {
+      Assert.That(button.Size, Is.EqualTo(new Size(75, 23)), "the WinForms default size stays");
+      Assert.That(caption.Height, Is.GreaterThanOrEqualTo(m.DefaultCaptionNeeds.Height), $"caption {caption} needs {m.DefaultCaptionNeeds}");
+      Assert.That(caption.Width, Is.GreaterThanOrEqualTo(m.DefaultCaptionNeeds.Width), $"caption {caption} needs {m.DefaultCaptionNeeds}");
+      Assert.That(m.DefaultCaptionEllipsized, Is.False, "no ellipsis");
+      Assert.That(caption.Top, Is.GreaterThanOrEqualTo(button.Top), "the caption stays inside the button");
+      Assert.That(caption.Bottom, Is.LessThanOrEqualTo(button.Bottom), "the caption stays inside the button");
+    });
   }
 
   [Test]
@@ -506,6 +552,10 @@ public sealed partial class GtkNativeSizingTests {
   [LibraryImport(Gtk)] private static partial nint gtk_container_get_children(nint container);
   [LibraryImport(Gtk)] private static partial nint gtk_window_list_toplevels();
   [LibraryImport(Gtk)] private static partial nint gtk_label_get_layout(nint label);
+  [LibraryImport(Gtk)] private static partial nint gtk_bin_get_child(nint bin);
+  [LibraryImport(Gtk)] private static partial void gtk_widget_get_preferred_width(nint widget, out int minimum, out int natural);
+  [LibraryImport(Gtk)] private static partial void gtk_widget_get_preferred_height(nint widget, out int minimum, out int natural);
+  [LibraryImport("libpango-1.0.so.0")] private static partial int pango_layout_is_ellipsized(nint layout);
   [LibraryImport("libpango-1.0.so.0")] private static partial int pango_layout_get_line_count(nint layout);
   [LibraryImport(Gtk)] private static partial int gtk_test_widget_wait_for_draw(nint widget);
   [LibraryImport(Gtk)] private static partial int gtk_events_pending();

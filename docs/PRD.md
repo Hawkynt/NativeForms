@@ -485,7 +485,9 @@ strategy (may differ per platform; note exceptions inline).
       `TabPage` 200×100, `SplitContainer` 150×100, `Splitter` 3×3, `UserControl` 150×150, `ProgressBar` 100×23,
       `TrackBar` 104×45, `DateTimePicker` 200×23, `NumericUpDown`/`DomainUpDown` 120×23, `PictureBox` 100×50,
       `DataGridView` 240×150, `PropertyGrid` 130×130, `WebView` 250×250 (WinForms' `WebBrowser`). Font-derived
-      WinForms heights are their Segoe UI 9 pt values. A container that still has only its default size counts
+      WinForms heights are their Segoe UI 9 pt values. A GTK button drops the theme's vertical padding and
+      minimum size and keeps two pixels of horizontal padding, so the caption of a default 75×23 button fits
+      as in WinForms rather than being elided or cut (#621, `GtkNativeSizingTests`). A container that still has only its default size counts
       as not sized yet, as 0×0 did before, and so does everything inside it: its first size (a designer `Size`
       after the `Controls.Add` calls, a dock, a default-sized tab control sizing its pages and later being
       docked) moves no anchored child, and a size assigned equal to the default starts the anchor baseline; a `SplitterDistance` set before the form sizes a split container is clamped

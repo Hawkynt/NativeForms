@@ -57,7 +57,7 @@ Enter — raises the inherited `Click` event; `PerformClick()` raises it program
 
 ## Notes
 
-- **Default size.** A new button is 75×23, the Windows Forms `DefaultSize`.
+- **Default size.** A new button is 75×23, the Windows Forms `DefaultSize`. On GTK the theme's padding would leave a caption less room than its font needs at that size (Adwaita elides "Button" to "But…"), so the backend puts one style on every button: no vertical padding and no minimum size, two pixels of horizontal padding. The frame is the toolkit's bounds either way, and a caption with room to spare stays centred where it was (#621).
 On macOS, a native button uses Option as the mnemonic modifier. A default button reserves
 its native key equivalent for Return. Removing the default restores the marked shortcut.
 
