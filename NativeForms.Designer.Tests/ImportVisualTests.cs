@@ -57,7 +57,7 @@ internal sealed class ImportVisualTests {
   [Test]
   public void A_button_three_pixels_lower_is_named_with_its_offset() {
     var original = ImportVisual.ParseBounds(["client | 300 | 200", "okButton | 10 | 20 | 75 | 23", "nameLabel | 10 | 5 | 40 | 13"]);
-    var converted = ImportVisual.ParseBounds(["type | Sample.MainForm", "client | 300 | 200", "okButton | 10 | 23 | 75 | 23", "nameLabel | 10 | 5 | 41 | 13"]);
+    var converted = ImportVisual.ParseBounds(["type | Sample.MainForm", "converted | Sample.MainForm", "client | 300 | 200", "okButton | 10 | 23 | 75 | 23", "nameLabel | 10 | 5 | 41 | 13"]);
     var result = ImportVisual.CompareBounds(original, converted);
     Assert.Multiple(() => {
       Assert.That(result.Differences, Is.EqualTo(new[] { "okButton moved +0, +3 px" }));
@@ -68,12 +68,27 @@ internal sealed class ImportVisualTests {
 
   [Test]
   public void A_vanished_or_resized_control_and_a_resized_client_area_are_named() {
-    var original = ImportVisual.ParseBounds(["client | 300 | 200", "grid | 0 | 0 | 300 | 150", "status | 0 | 180 | 300 | 20", "inner | 1 | 1 | 5 | 5"]);
-    var converted = ImportVisual.ParseBounds(["client | 296 | 200", "grid | 0 | 0 | 296 | 150", "status | missing"]);
+    var original = ImportVisual.ParseBounds(["client | 300 | 200", "grid | 0 | 0 | 300 | 150", "status | 0 | 180 | 300 | 20", "inner | 1 | 1 | 5 | 5", "empty | 4 | 4 | 0 | 16", "hint | 4 | 160 | 50 | 13"]);
+    var converted = ImportVisual.ParseBounds(["client | 296 | 200", "grid | 0 | 0 | 296 | 150", "status | missing", "empty | 4 | 4 | 0 | 0", "hint | 4 | 160 | 0 | 0"]);
     var result = ImportVisual.CompareBounds(original, converted);
     Assert.Multiple(() => {
-      Assert.That(result.Differences, Is.EqualTo(new[] { "client area resized -4, +0 px", "grid resized -4, +0 px", "status vanished" }));
-      Assert.That((result.Matched, result.Total), Is.EqualTo((0, 2)), "a child the designer never created (inner) is not counted");
+      Assert.That(result.Differences, Is.EqualTo(new[] { "client area resized -4, +0 px", "empty resized +0, -16 px", "grid resized -4, +0 px", "hint vanished", "status vanished" }),
+        "an empty original control can only resize");
+      Assert.That((result.Matched, result.Total), Is.EqualTo((0, 4)), "a child the designer never created (inner) is not counted");
+    });
+  }
+
+  [Test]
+  public void The_running_conversion_counts_the_designer_components_only() {
+    var components = ImportVisual.ParseBounds(["type | Sample.MainForm", "client | 300 | 200", "okButton | 10 | 20 | 75 | 23", "timer | missing", "hidden | 1 | 1 | 5 | 5"]);
+    var running = ImportVisual.ParseBounds(["client | 302 | 200", "okButton | 10 | 21 | 75 | 23", "innerPart | 0 | 0 | 5 | 5"]);
+    var merged = ImportVisual.Running(components, running);
+    Assert.Multiple(() => {
+      Assert.That(merged.Type, Is.EqualTo("Sample.MainForm"));
+      Assert.That((merged.ClientWidth, merged.ClientHeight), Is.EqualTo((302, 200)));
+      Assert.That(merged.Controls.Keys, Is.EquivalentTo(new[] { "okButton", "timer", "hidden" }));
+      Assert.That(merged.Controls["okButton"], Is.EqualTo(new VisualBox(10, 21, 75, 23)));
+      Assert.That(merged.Controls["hidden"], Is.Null, "the running form does not show it");
     });
   }
 
@@ -105,6 +120,18 @@ internal sealed class ImportVisualTests {
   }
 
   [Test]
+  public void A_form_whose_original_changes_while_it_runs_may_drop_further() {
+    string[] baseline = ["fctb | Logger.Designer.cs | 0.550 | 0/0", "fctb | Main.Designer.cs | 0.550 | 0/0"];
+    var result = ImportVisual.Ratchet(baseline, [Row("fctb", "Logger.Designer.cs", 0.50, 0, 0), Row("fctb", "Main.Designer.cs", 0.50, 0, 0)], ["fctb"],
+      ["fctb | Logger.Designer.cs"]);
+    Assert.Multiple(() => {
+      Assert.That(result.Worse, Is.EqualTo(new[] { "fctb | Main.Designer.cs: score 0.500 < 0.550" }), "only the still form is held to the strict tolerance");
+      Assert.That(ImportVisual.Ratchet(baseline, [Row("fctb", "Logger.Designer.cs", 0.25, 0, 0)], [], ["fctb | Logger.Designer.cs"]).Worse,
+        Is.EqualTo(new[] { "fctb | Logger.Designer.cs: score 0.250 < 0.550" }), "a live form still fails beyond its tolerance");
+    });
+  }
+
+  [Test]
   public void A_form_that_ran_before_and_is_missing_now_is_worse() {
     var result = ImportVisual.Ratchet(["grid | Main.Designer.cs | 0.900 | 5/6"], [], ["grid"]);
     Assert.That(result.Worse, Is.EqualTo(new[] { "grid | Main.Designer.cs: not compared any more" }));
@@ -117,8 +144,8 @@ internal sealed class ImportVisualTests {
       new(Row("matching", "Form1.Designer.cs", 0.5, 0, 1), "matching/Form1.Designer.cs.original.png", "matching/Form1.Designer.cs.png", "matching/Form1.Designer.cs.diff.png", ["okButton moved +0, +3 px"], null),
       new(Row("control", "UserControl1.Designer.cs", 0, 0, 0), null, "control/UserControl1.Designer.cs.png", null, [], "the original did not build"),
     ];
-    var html = ImportVisual.Html(entries);
-    var markdown = ImportVisual.Markdown(entries);
+    var html = ImportVisual.Html(entries, ["ookii | TaskDialog.designer.cs: a component, not a control"]);
+    var markdown = ImportVisual.Markdown(entries, ["ookii | TaskDialog.designer.cs: a component, not a control"]);
     Assert.Multiple(() => {
       Assert.That(html.IndexOf("UserControl1", StringComparison.Ordinal), Is.LessThan(html.IndexOf("Form1", StringComparison.Ordinal)));
       Assert.That(html.IndexOf("Form1", StringComparison.Ordinal), Is.LessThan(html.IndexOf("Main.Designer", StringComparison.Ordinal)));
@@ -126,6 +153,8 @@ internal sealed class ImportVisualTests {
       Assert.That(html, Does.Contain("okButton moved +0, +3 px"));
       Assert.That(html, Does.Contain("the original did not build"));
       Assert.That(markdown, Does.Contain("| matching | Form1.Designer.cs | 0.500 | 0/1 | okButton moved +0, +3 px |"));
+      Assert.That(html, Does.Contain("<li>ookii | TaskDialog.designer.cs: a component, not a control</li>"));
+      Assert.That(markdown, Does.Contain("Not compared: ookii | TaskDialog.designer.cs: a component, not a control"));
     });
   }
 
@@ -156,24 +185,37 @@ internal sealed class ImportVisualTests {
 
     var artifacts = Path.Combine(corpus!, "artifacts");
     var entries = new List<VisualEntry>();
+    var skipped = new List<string>();
     var samples = new List<string>();
+    var live = new List<string>();
     foreach (var folder in Directory.EnumerateDirectories(artifacts).Order(StringComparer.Ordinal)) {
       var sample = Path.GetFileName(folder);
       var forms = Directory.EnumerateFiles(folder, "*.bounds.txt")
-        .Where(f => !f.EndsWith(".original.bounds.txt", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
-      if (forms.Count > 0)
-        samples.Add(sample);
-      foreach (var file in forms)
-        entries.Add(Compare(sample, file[..^".bounds.txt".Length]));
+        .Where(f => !f.EndsWith(".original.bounds.txt", StringComparison.Ordinal) && !f.EndsWith(".converted.bounds.txt", StringComparison.Ordinal))
+        .Order(StringComparer.Ordinal).ToList();
+      // Every sample of the run counts, so one whose forms all stopped converting shows as worse.
+      samples.Add(sample);
+      foreach (var file in forms) {
+        var stem = file[..^".bounds.txt".Length];
+        if (File.Exists(stem + ".original.skip.txt"))
+          skipped.Add($"{sample} | {Path.GetFileName(stem)}: {File.ReadAllText(stem + ".original.skip.txt").Trim()}");
+        else {
+          entries.Add(Compare(sample, stem));
+          if (File.Exists(stem + ".original.live.txt"))
+            live.Add(entries[^1].Row.Key);
+        }
+      }
     }
 
-    File.WriteAllText(Path.Combine(artifacts, "visual.html"), ImportVisual.Html(entries));
-    File.WriteAllText(Path.Combine(artifacts, "visual.md"), ImportVisual.Markdown(entries));
+    File.WriteAllText(Path.Combine(artifacts, "visual.html"), ImportVisual.Html(entries, skipped));
+    File.WriteAllText(Path.Combine(artifacts, "visual.md"), ImportVisual.Markdown(entries, skipped));
     var baseline = Path.Combine(corpus!, "visual.txt");
-    var ratchet = ImportVisual.Ratchet(File.Exists(baseline) ? File.ReadAllLines(baseline) : [], [.. entries.Select(e => e.Row)], samples);
-    File.WriteAllLines(Path.Combine(artifacts, "visual.txt"), ratchet.Baseline);
+    var ratchet = ImportVisual.Ratchet(File.Exists(baseline) ? File.ReadAllLines(baseline) : [], [.. entries.Select(e => e.Row)], samples, live);
+    // LF on every host: the file is committed as it comes out.
+    var tightened = string.Concat(ratchet.Baseline.Select(line => line + "\n"));
+    File.WriteAllText(Path.Combine(artifacts, "visual.txt"), tightened);
     if (Environment.GetEnvironmentVariable("NATIVEFORMS_VISUAL_BASELINE") is { Length: > 0 } regenerate)
-      File.WriteAllLines(regenerate, ratchet.Baseline);
+      File.WriteAllText(regenerate, tightened);
     foreach (var line in ratchet.Better)
       TestContext.Out.WriteLine("better: " + line);
 
@@ -181,24 +223,43 @@ internal sealed class ImportVisualTests {
 
     static VisualEntry Compare(string sample, string stem) {
       var name = Path.GetFileName(stem);
-      var converted = ImportVisual.ParseBounds(File.ReadAllLines(stem + ".bounds.txt"));
-      var convertedPicture = File.Exists(stem + ".png") ? sample + "/" + name + ".png" : null;
-      if (!File.Exists(stem + ".original.png") || convertedPicture is null) {
-        var problem = File.Exists(stem + ".original.error.txt")
-          ? File.ReadLines(stem + ".original.error.txt").FirstOrDefault() ?? "the original was not captured"
-          : convertedPicture is null ? "the conversion was not rendered" : "the original was not captured";
-        return new(new(sample, name, 0, 0, 0), null, convertedPicture, null, [], problem);
+      var components = ImportVisual.ParseBounds(File.ReadAllLines(stem + ".bounds.txt"));
+      // The running conversion, as the original runs; the designer's render when the conversion does not run.
+      var notes = new List<string>();
+      string? convertedPicture = null;
+      var converted = components;
+      if (File.Exists(stem + ".converted.png") && File.Exists(stem + ".converted.bounds.txt")) {
+        convertedPicture = stem + ".converted.png";
+        converted = ImportVisual.Running(components, ImportVisual.ParseBounds(File.ReadAllLines(stem + ".converted.bounds.txt")));
+      } else if (File.Exists(stem + ".png")) {
+        convertedPicture = stem + ".png";
+        notes.Add("the conversion did not run (" + FirstLine(stem + ".converted.error.txt", "no capture") + "); compared with the designer's render");
       }
 
+      if (!File.Exists(stem + ".original.png") || convertedPicture is null) {
+        var problem = convertedPicture is null ? "the conversion was not rendered" : FirstLine(stem + ".original.error.txt", "the original was not captured");
+        return new(new(sample, name, 0, 0, 0), null, Relative(convertedPicture), null, [], problem);
+      }
+
+      // What each side did on its way to the screen: retargeted, a dismissed message box, a failing Load.
+      foreach (var (file, side) in new[] { (stem + ".original.note.txt", "original"), (stem + ".original.live.txt", "original"), (stem + ".converted.note.txt", "conversion") })
+        if (File.Exists(file))
+          notes.AddRange(File.ReadAllLines(file).Where(l => l.Length > 0).Select(l => side + ": " + l));
+
       var original = ImportVisual.Load(stem + ".original.png");
-      var picture = ImportVisual.Load(stem + ".png");
+      var picture = ImportVisual.Load(convertedPicture);
       ImportVisual.Save(stem + ".diff.png", ImportVisual.Diff(original, picture));
       var bounds = File.Exists(stem + ".original.bounds.txt")
         ? ImportVisual.CompareBounds(ImportVisual.ParseBounds(File.ReadAllLines(stem + ".original.bounds.txt")), converted)
         : new(0, 0, []);
       return new(new(sample, name, ImportVisual.Similarity(original, picture), bounds.Matched, bounds.Total),
-        sample + "/" + name + ".original.png", convertedPicture, sample + "/" + name + ".diff.png", bounds.Differences, null);
+        Relative(stem + ".original.png"), Relative(convertedPicture), Relative(stem + ".diff.png"), bounds.Differences, notes.Count > 0 ? string.Join("; ", notes) : null);
+
+      string? Relative(string? file) => file is null ? null : sample + "/" + Path.GetFileName(file);
     }
+
+    static string FirstLine(string file, string otherwise)
+      => File.Exists(file) ? File.ReadLines(file).FirstOrDefault(l => l.Length > 0) ?? otherwise : otherwise;
   }
 
   private static VisualRow Row(string sample, string form, double score, int matched, int total) => new(sample, form, score, matched, total);

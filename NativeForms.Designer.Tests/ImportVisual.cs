@@ -46,6 +46,9 @@ internal static class ImportVisual {
   /// <summary>How much lower a score may come out before the ratchet calls it worse: font smoothing and runner images vary a little.</summary>
   public const double Tolerance = 0.005;
 
+  /// <summary>How far the score of a form whose original changes while it runs (a timer, an animation) may drop.</summary>
+  public const double LiveTolerance = 0.25;
+
   private const int Window = 8;
   private const int Stride = 4;
   private const double C1 = 0.01 * 255 * (0.01 * 255);
@@ -129,6 +132,8 @@ internal static class ImportVisual {
         continue;
       if (fields[0] == "type")
         type = fields[1];
+      else if (fields[0] == "converted")
+        continue;
       else if (fields[0] == "client" && fields.Length == 3) {
         clientWidth = Number(fields[1]);
         clientHeight = Number(fields[2]);
@@ -141,6 +146,19 @@ internal static class ImportVisual {
     return new(type, clientWidth, clientHeight, controls);
 
     static int Number(string text) => int.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture);
+  }
+
+  /// <summary>
+  /// The running conversion's bounds for the components the original designer code creates (the corpus
+  /// test's list): a component the running form does not show is missing, a control it adds on its own is
+  /// left out, the client size is the running form's.
+  /// </summary>
+  public static VisualBounds Running(VisualBounds components, VisualBounds running) {
+    var controls = new Dictionary<string, VisualBox?>(StringComparer.Ordinal);
+    foreach (var name in components.Controls.Keys)
+      controls[name] = running.Controls.GetValueOrDefault(name);
+
+    return new(components.Type, running.ClientWidth, running.ClientHeight, controls);
   }
 
   /// <summary>
@@ -158,7 +176,8 @@ internal static class ImportVisual {
         continue;
 
       ++total;
-      if (counterpart is not { Width: > 0, Height: > 0 } after) {
+      // An empty original (an auto-sized label without text) can only resize.
+      if (counterpart is not { } after || (after.Width <= 0 || after.Height <= 0) && before.Width > 0 && before.Height > 0) {
         differences.Add(name + " vanished");
         continue;
       }
@@ -183,9 +202,11 @@ internal static class ImportVisual {
   /// Holds <paramref name="actual"/> against the baseline rows (<c>sample | form | score | matched/total</c>).
   /// A form is worse when its score drops by more than <see cref="Tolerance"/>, fewer controls stay in place,
   /// or a form of a sample that ran is no longer compared. The returned baseline keeps the better of each
-  /// measure, so it only ever tightens; samples that did not run keep their rows.
+  /// measure, so it only ever tightens; samples that did not run keep their rows. The forms in
+  /// <paramref name="live"/> (<see cref="VisualRow.Key"/>) change while they run and may drop by
+  /// <see cref="LiveTolerance"/>.
   /// </summary>
-  public static VisualRatchet Ratchet(IEnumerable<string> baseline, IReadOnlyCollection<VisualRow> actual, IReadOnlyCollection<string> samples) {
+  public static VisualRatchet Ratchet(IEnumerable<string> baseline, IReadOnlyCollection<VisualRow> actual, IReadOnlyCollection<string> samples, IReadOnlyCollection<string>? live = null) {
     var old = new Dictionary<string, VisualRow>(StringComparer.Ordinal);
     foreach (var line in baseline)
       if (Row(line) is { } row)
@@ -202,7 +223,7 @@ internal static class ImportVisual {
       }
 
       var score = Math.Round(row.Score, 3);
-      if (score < before.Score - Tolerance)
+      if (score < before.Score - (live?.Contains(row.Key) == true ? LiveTolerance : Tolerance))
         worse.Add(FormattableString.Invariant($"{row.Key}: score {row.Score:0.000} < {before.Score:0.000}"));
       if (row.Matched < before.Matched)
         worse.Add($"{row.Key}: {row.Matched}/{row.Total} controls in place < {before.Matched}/{before.Total}");
@@ -230,8 +251,11 @@ internal static class ImportVisual {
     }
   }
 
-  /// <summary>The report page: one row per form, worst first, with the original, the conversion and the diff side by side.</summary>
-  public static string Html(IEnumerable<VisualEntry> entries) {
+  /// <summary>
+  /// The report page: one row per form, worst first, with the original, the conversion and the diff side by
+  /// side; then the forms not compared (<c>form: reason</c>).
+  /// </summary>
+  public static string Html(IEnumerable<VisualEntry> entries, IReadOnlyCollection<string> skipped) {
     var text = new StringBuilder("""
       <!DOCTYPE html>
       <html lang="en"><head><meta charset="utf-8"><title>WinForms import: original against conversion</title>
@@ -260,14 +284,22 @@ internal static class ImportVisual {
       text.Append("</td></tr>\n");
     }
 
-    return text.Append("</table></body></html>\n").ToString();
+    text.Append("</table>\n");
+    if (skipped.Count > 0) {
+      text.Append("<h2>Not compared</h2><ul>");
+      foreach (var form in skipped)
+        text.Append("<li>").Append(Encode(form)).Append("</li>");
+      text.Append("</ul>\n");
+    }
+
+    return text.Append("</body></html>\n").ToString();
 
     static string Image(string? path) => path is null ? "<td>–</td>" : $"<td><a href=\"{Encode(path)}\"><img src=\"{Encode(path)}\" alt=\"\"></a></td>";
     static string Encode(string value) => WebUtility.HtmlEncode(value);
   }
 
-  /// <summary>The report as a Markdown table, worst first, for the job summary.</summary>
-  public static string Markdown(IEnumerable<VisualEntry> entries) {
+  /// <summary>The report as a Markdown table, worst first, then the forms not compared, for the job summary.</summary>
+  public static string Markdown(IEnumerable<VisualEntry> entries, IReadOnlyCollection<string> skipped) {
     var text = new StringBuilder("| Sample | Form | Score | Controls in place | Differences |\n|---|---|---:|---:|---|\n");
     foreach (var entry in Order(entries)) {
       var notes = entry.Differences.Take(8).ToList();
@@ -278,6 +310,8 @@ internal static class ImportVisual {
       text.Append(FormattableString.Invariant($"| {entry.Row.Sample} | {entry.Row.Form} | {entry.Row.Score:0.000} | {entry.Row.Matched}/{entry.Row.Total} | {string.Join("; ", notes).Replace("|", "\\|", StringComparison.Ordinal)} |\n"));
     }
 
+    if (skipped.Count > 0)
+      text.Append("\nNot compared: ").AppendJoin("; ", skipped).Append('\n');
     return text.ToString();
   }
 
