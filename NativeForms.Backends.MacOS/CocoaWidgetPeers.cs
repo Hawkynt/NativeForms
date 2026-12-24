@@ -327,11 +327,17 @@ internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPe
 
   [UnmanagedCallersOnly]
   private static byte ClickedOnLink(nint self, nint selector, nint textView, nint link, nint index) {
-    if (!_links.TryGetValue(self, out var label))
-      return 0;
+    try {
+      if (!_links.TryGetValue(self, out var label))
+        return 0;
 
-    label.LinkActivated?.Invoke(label, EventArgs.Empty);
-    return 1; // handled: the application's LinkClicked is the hook, not the platform's browser
+      label.LinkActivated?.Invoke(label, EventArgs.Empty);
+      return 1; // handled: the application's LinkClicked is the hook, not the platform's browser
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <inheritdoc/>

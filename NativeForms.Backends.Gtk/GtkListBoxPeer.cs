@@ -184,8 +184,12 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
   /// <summary>Native handler for "changed", shaped as <c>void (GtkTreeSelection *, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnSelectionChanged(nint selection, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkListBoxPeer peer)
-      peer.RaiseSelectionChanged();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkListBoxPeer peer)
+        peer.RaiseSelectionChanged();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>
@@ -194,7 +198,11 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnRowActivated(nint treeView, nint path, nint column, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkListBoxPeer peer)
-      peer.ItemActivated?.Invoke(peer, EventArgs.Empty);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkListBoxPeer peer)
+        peer.ItemActivated?.Invoke(peer, EventArgs.Empty);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 }

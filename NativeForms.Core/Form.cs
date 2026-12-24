@@ -1165,7 +1165,7 @@ public partial class Form : Control {
     this.PerformAutoScale(backend);
     this.ApplyStartPosition(backend, owner);
     var window = this.RealizeAsWindow(backend);
-    this.OnLoad(EventArgs.Empty);
+    this.RaiseLoad(backend);
     this.ApplyInitialFocus();
     _modal = true;
     this.UpdateSizeGrip();
@@ -1193,11 +1193,24 @@ public partial class Form : Control {
     this.PerformAutoScale(backend);
     this.ApplyStartPosition(backend, owner: null);
     var window = this.RealizeAsWindow(backend);
-    this.OnLoad(EventArgs.Empty);
+    this.RaiseLoad(backend);
     window.Show();
     this.ApplyInitialFocus();
     this.ScheduleShown(window, backend);
     return window;
+  }
+
+  /// <summary>
+  /// Raises <see cref="Load"/> as the message loop raises it in Windows Forms: an exception a handler
+  /// throws goes to <see cref="Application.OnThreadException(Exception)"/> (unless the mode says to let
+  /// it through), and the form goes on to show, as the original's does after the exception dialog.
+  /// </summary>
+  private void RaiseLoad(IPlatformBackend backend) {
+    try {
+      this.OnLoad(EventArgs.Empty);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception, backend);
+    }
   }
 
   /// <summary>Realizes the control tree into a window peer (wired by <see cref="OnRealized"/>).</summary>

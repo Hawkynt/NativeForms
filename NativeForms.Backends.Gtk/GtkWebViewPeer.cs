@@ -187,21 +187,29 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   /// <summary><c>GAsyncReadyCallback</c> for <c>webkit_web_view_evaluate_javascript</c>: the answer is a <c>JSCValue</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnScriptEvaluated(nint view, nint result, nint userData) {
-    nint error = 0;
-    var value = GtkWebKit.evaluate_javascript_finish(view, result, &error);
-    Complete(userData, value, error);
-    if (value != 0)
-      NativeMethods.g_object_unref(value);
+    try {
+      nint error = 0;
+      var value = GtkWebKit.evaluate_javascript_finish(view, result, &error);
+      Complete(userData, value, error);
+      if (value != 0)
+        NativeMethods.g_object_unref(value);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary><c>GAsyncReadyCallback</c> for <c>webkit_web_view_run_javascript</c>: the answer wraps a <c>JSCValue</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnScriptRun(nint view, nint result, nint userData) {
-    nint error = 0;
-    var wrapped = GtkWebKit.run_javascript_finish(view, result, &error);
-    Complete(userData, wrapped == 0 ? 0 : GtkWebKit.javascript_result_get_js_value(wrapped), error);
-    if (wrapped != 0)
-      GtkWebKit.javascript_result_unref(wrapped);
+    try {
+      nint error = 0;
+      var wrapped = GtkWebKit.run_javascript_finish(view, result, &error);
+      Complete(userData, wrapped == 0 ? 0 : GtkWebKit.javascript_result_get_js_value(wrapped), error);
+      if (wrapped != 0)
+        GtkWebKit.javascript_result_unref(wrapped);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>Reports one script's answer — JSON of <paramref name="value"/>, or the <paramref name="error"/> — and frees the call.</summary>
@@ -282,26 +290,32 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static int OnDecidePolicy(nint view, nint decision, int type, nint userData) {
-    if (From(userData) is not { } peer)
-      return 0;
+    try {
+      if (From(userData) is not { } peer)
+        return 0;
 
-    if (type == GtkWebKit.PolicyResponse)
-      return peer.DecideResponse(decision);
+      if (type == GtkWebKit.PolicyResponse)
+        return peer.DecideResponse(decision);
 
-    if (type != GtkWebKit.PolicyNavigationAction || peer.Navigating is not { } handler)
-      return 0;
+      if (type != GtkWebKit.PolicyNavigationAction || peer.Navigating is not { } handler)
+        return 0;
 
-    var action = GtkWebKit.navigation_policy_decision_get_navigation_action(decision);
-    var request = action == 0 ? 0 : GtkWebKit.navigation_action_get_request(action);
-    var url = request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request));
-    var frame = GtkWebKit.navigation_policy_decision_get_frame_name == null ? string.Empty : GtkWebKit.Text(GtkWebKit.navigation_policy_decision_get_frame_name(decision));
-    var e = new WebViewNavigatingEventArgs(url, frame);
-    handler(peer, e);
-    if (!e.Cancel)
-      return 0; // WebKit's default: go ahead
+      var action = GtkWebKit.navigation_policy_decision_get_navigation_action(decision);
+      var request = action == 0 ? 0 : GtkWebKit.navigation_action_get_request(action);
+      var url = request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request));
+      var frame = GtkWebKit.navigation_policy_decision_get_frame_name == null ? string.Empty : GtkWebKit.Text(GtkWebKit.navigation_policy_decision_get_frame_name(decision));
+      var e = new WebViewNavigatingEventArgs(url, frame);
+      handler(peer, e);
+      if (!e.Cancel)
+        return 0; // WebKit's default: go ahead
 
-    GtkWebKit.policy_decision_ignore(decision);
-    return 1;
+      GtkWebKit.policy_decision_ignore(decision);
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>A response decision: WebKit downloads what it cannot show, so that is announced first, and refused when cancelled.</summary>
@@ -325,63 +339,83 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   /// <summary><c>GtkWidget* create(WebKitWebView*, WebKitNavigationAction*, gpointer)</c>: no new view, ever — the core decides.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static nint OnCreate(nint view, nint action, nint userData) {
-    if (From(userData) is not { } peer || peer.NewWindowRequested is not { } handler)
-      return 0;
+    try {
+      if (From(userData) is not { } peer || peer.NewWindowRequested is not { } handler)
+        return 0;
 
-    var request = action == 0 ? 0 : GtkWebKit.navigation_action_get_request(action);
-    handler(peer, new(request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request))));
-    return 0;
+      var request = action == 0 ? 0 : GtkWebKit.navigation_action_get_request(action);
+      handler(peer, new(request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request))));
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary><c>void notify::estimated-load-progress(GObject*, GParamSpec*, gpointer)</c>, between a load's start and finish.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnProgress(nint view, nint spec, nint userData) {
-    if (From(userData) is { _progress: >= 0 } peer)
-      peer.ReportProgress((long)Math.Round(Math.Clamp(GtkWebKit.get_estimated_load_progress(view), 0, 1) * 100));
+    try {
+      if (From(userData) is { _progress: >= 0 } peer)
+        peer.ReportProgress((long)Math.Round(Math.Clamp(GtkWebKit.get_estimated_load_progress(view), 0, 1) * 100));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary><c>void load-changed(WebKitWebView*, WebKitLoadEvent, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnLoadChanged(nint view, int loadEvent, nint userData) {
-    if (From(userData) is not { } peer)
-      return;
+    try {
+      if (From(userData) is not { } peer)
+        return;
 
-    if (loadEvent == GtkWebKit.LoadStarted) {
-      peer._loadFailed = false;
-      peer._loadingUrl = GtkWebKit.Text(GtkWebKit.get_uri(view));
+      if (loadEvent == GtkWebKit.LoadStarted) {
+        peer._loadFailed = false;
+        peer._loadingUrl = GtkWebKit.Text(GtkWebKit.get_uri(view));
+        peer._progress = -1;
+        peer.ReportProgress(0);
+        return;
+      }
+
+      if (loadEvent != GtkWebKit.LoadFinished)
+        return;
+
+      if (peer._progress >= 0)
+        peer.ReportProgress(100);
+
       peer._progress = -1;
-      peer.ReportProgress(0);
-      return;
+      if (!peer._loadFailed)
+        peer.Navigated?.Invoke(peer, new(GtkWebKit.Text(GtkWebKit.get_uri(view))));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
-
-    if (loadEvent != GtkWebKit.LoadFinished)
-      return;
-
-    if (peer._progress >= 0)
-      peer.ReportProgress(100);
-
-    peer._progress = -1;
-    if (!peer._loadFailed)
-      peer.Navigated?.Invoke(peer, new(GtkWebKit.Text(GtkWebKit.get_uri(view))));
   }
 
   /// <summary><c>gboolean load-failed(WebKitWebView*, WebKitLoadEvent, gchar* failing_uri, GError*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static int OnLoadFailed(nint view, int loadEvent, nint failingUri, nint error, nint userData) {
-    if (From(userData) is not { } peer)
-      return 0;
+    try {
+      if (From(userData) is not { } peer)
+        return 0;
 
-    peer._loadFailed = true;
+      peer._loadFailed = true;
 
-    // GError: { GQuark domain; gint code; gchar* message; }.
-    var domain = error == 0 ? string.Empty : GtkWebKit.Text(NativeMethods.g_quark_to_string(*(uint*)error));
-    var code = error == 0 ? 0 : *(int*)(error + sizeof(uint));
-    if (domain == "WebKitPolicyError" && code == GtkWebKit.PolicyErrorInterrupted)
-      return 0; // a navigation the core cancelled — the contract is silence
+      // GError: { GQuark domain; gint code; gchar* message; }.
+      var domain = error == 0 ? string.Empty : GtkWebKit.Text(NativeMethods.g_quark_to_string(*(uint*)error));
+      var code = error == 0 ? 0 : *(int*)(error + sizeof(uint));
+      if (domain == "WebKitPolicyError" && code == GtkWebKit.PolicyErrorInterrupted)
+        return 0; // a navigation the core cancelled — the contract is silence
 
-    var url = failingUri != 0 ? GtkWebKit.Text(failingUri) : peer._loadingUrl;
-    peer.NavigationFailed?.Invoke(peer, new(url, MapError(domain, code), code));
-    return 0; // let WebKit show its own error page, as WebView2 does
+      var url = failingUri != 0 ? GtkWebKit.Text(failingUri) : peer._loadingUrl;
+      peer.NavigationFailed?.Invoke(peer, new(url, MapError(domain, code), code));
+      return 0; // let WebKit show its own error page, as WebView2 does
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Folds a <c>GError</c> domain and code into the toolkit's coarser kinds.</summary>
@@ -395,11 +429,15 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   /// <summary><c>void notify::title(GObject*, GParamSpec*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnTitle(nint view, nint spec, nint userData) {
-    if (From(userData) is not { } peer)
-      return;
+    try {
+      if (From(userData) is not { } peer)
+        return;
 
-    peer._title = GtkWebKit.Text(GtkWebKit.get_title(view));
-    peer.DocumentTitleChanged?.Invoke(peer, EventArgs.Empty);
+      peer._title = GtkWebKit.Text(GtkWebKit.get_title(view));
+      peer.DocumentTitleChanged?.Invoke(peer, EventArgs.Empty);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <inheritdoc/>

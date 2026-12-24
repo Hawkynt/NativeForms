@@ -109,19 +109,6 @@ public static partial class Application {
   /// </remarks>
   public static void DoEvents() => Current?.DoEvents();
 
-  /// <summary>
-  /// Raised on the UI thread when a UI callback — an event handler run from the window procedure, a
-  /// <see cref="Timer.Tick"/>, work queued with <see cref="Control.BeginInvoke"/> or an <c>await</c>
-  /// continuation — throws an exception it does not handle. Subscribing keeps the application running: the
-  /// exception is handed here instead of ending the process.
-  /// </summary>
-  /// <remarks>
-  /// Without a subscriber an unhandled exception ends the process, as before. On GTK and Cocoa, exceptions
-  /// thrown by an input handler raised directly from a native signal are not routed here yet; timers, posted
-  /// work and continuations are, on every backend.
-  /// </remarks>
-  public static event ThreadExceptionEventHandler? ThreadException;
-
   /// <summary>Raised once when the message loop of <see cref="Run(Form)"/> has ended, before <c>Run</c> returns.</summary>
   public static event EventHandler? ApplicationExit;
 
@@ -165,23 +152,12 @@ public static partial class Application {
     _idleFallback?.Stop();
   }
 
-  /// <summary>Whether somebody subscribed to <see cref="ThreadException"/>, so a UI callback's exception is handed there.</summary>
-  internal static bool HasThreadExceptionHandler => ThreadException is not null;
-
-  /// <summary>Hands <paramref name="exception"/> to <see cref="ThreadException"/>; <see langword="false"/> when nobody subscribed.</summary>
-  internal static bool OnThreadException(Exception exception) {
-    if (ThreadException is not { } handler)
-      return false;
-
-    handler(Thread.CurrentThread, new ThreadExceptionEventArgs(exception));
-    return true;
-  }
-
-  /// <summary>Runs a UI callback, handing an exception it throws to <see cref="ThreadException"/> when somebody subscribed.</summary>
+  /// <summary>Runs a UI callback, reporting an exception it throws through <see cref="OnThreadException(Exception)"/>
+  /// when <see cref="CatchesThreadExceptions"/> says so.</summary>
   internal static void Guard(Action callback) {
     try {
       callback();
-    } catch (Exception exception) when (ThreadException is not null) {
+    } catch (Exception exception) when (CatchesThreadExceptions) {
       OnThreadException(exception);
     }
   }

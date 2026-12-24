@@ -263,6 +263,17 @@ internal sealed unsafe class Win32NotifyIconPeer : INotifyIconPeer {
   /// </summary>
   [UnmanagedCallersOnly]
   private static nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam) {
+    // As Windows Forms' NativeWindow.Callback: an exception a handler throws is reported, and the
+    // message counts as answered with 0.
+    try {
+      return WndProcCore(hwnd, msg, wParam, lParam);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+      return 0;
+    }
+  }
+
+  private static nint WndProcCore(nint hwnd, uint msg, nint wParam, nint lParam) {
     if (msg == TrayCallbackMessage && _peers.TryGetValue(hwnd, out var peer)) {
       switch ((uint)lParam) {
         case NativeMethods.WM_LBUTTONDOWN:

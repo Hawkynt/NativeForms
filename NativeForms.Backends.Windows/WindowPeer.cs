@@ -24,6 +24,20 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   /// <summary>Maps a live HWND to its managed peer so the static <see cref="WndProc"/> can find it.</summary>
   private static readonly ConcurrentDictionary<nint, WindowPeer> _windows = new();
 
+  /// <summary>
+  /// The keys a message loop answers before dispatching: a mnemonic or F1 that runs a handler the
+  /// application wrote, so an exception it throws is reported like one from a window procedure and the
+  /// key counts as consumed.
+  /// </summary>
+  internal static bool PreDispatch(in NativeMethods.MSG message) {
+    try {
+      return DispatchMnemonic(in message) || DispatchHelp(in message);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+      return true;
+    }
+  }
+
   // Translate Alt+key at the top level, including when a native child has focus.
   internal static bool DispatchMnemonic(in NativeMethods.MSG message) {
     if (message.message != NativeMethods.WM_SYSKEYDOWN || (message.lParam & (1 << 29)) == 0
@@ -733,7 +747,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
           break;
         }
 
-        if (DispatchMnemonic(in msg) || DispatchHelp(in msg))
+        if (PreDispatch(in msg))
           continue;
         NativeMethods.TranslateMessage(in msg);
         NativeMethods.DispatchMessageW(in msg);
@@ -853,13 +867,13 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   /// </summary>
   [UnmanagedCallersOnly]
   private static nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam) {
-    // An exception a handler did not catch goes to Application.ThreadException when somebody handles it there,
-    // and the message to the default procedure; without a handler it ends the process, as it always did.
+    // As Windows Forms' NativeWindow.Callback: an exception a handler throws is reported, and the
+    // message counts as answered with 0.
     try {
       return WndProcCore(hwnd, msg, wParam, lParam);
-    } catch (Exception exception) when (Application.HasThreadExceptionHandler) {
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
       Application.OnThreadException(exception);
-      return NativeMethods.DefWindowProcW(hwnd, msg, wParam, lParam);
+      return 0;
     }
   }
 

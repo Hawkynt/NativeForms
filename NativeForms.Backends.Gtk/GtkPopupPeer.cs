@@ -245,28 +245,34 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// <summary>Native "button-press-event" handler on the popup top-level: presses outside dismiss.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnWindowButtonPress(nint widget, nint eventPtr, nint userData) {
-    var peer = PopupFromData(userData);
-    if (peer is null)
-      return 0;
-
-    Point screen;
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
-      if (!peer.IsOutside((int)e.XRoot, (int)e.YRoot))
+    try {
+      var peer = PopupFromData(userData);
+      if (peer is null)
         return 0;
 
-      screen = new Point((int)e.XRoot, (int)e.YRoot);
+      Point screen;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+        if (!peer.IsOutside((int)e.XRoot, (int)e.YRoot))
+          return 0;
+
+        screen = new Point((int)e.XRoot, (int)e.YRoot);
+      }
+
+      // The click landed outside this surface. Offer it to the owner first: a menu whose deeper level
+      // holds the grab routes a click on a shallower level there instead of dismissing the cascade. Only
+      // a click the owner does not claim is a genuine outside dismissal.
+      if (peer.OutsidePress?.Invoke(screen) == true)
+        return 1;
+
+      peer.Dismiss();
+      peer.ReplayPress(eventPtr);
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    // The click landed outside this surface. Offer it to the owner first: a menu whose deeper level
-    // holds the grab routes a click on a shallower level there instead of dismissing the cascade. Only
-    // a click the owner does not claim is a genuine outside dismissal.
-    if (peer.OutsidePress?.Invoke(screen) == true)
-      return 1;
-
-    peer.Dismiss();
-    peer.ReplayPress(eventPtr);
-    return 1;
+    return default;
   }
 
   /// <summary>Re-dispatches the press that dismissed this popup so the widget it was aimed at still
@@ -299,17 +305,23 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// owner by screen point so the menu can track the level actually under the pointer.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnWindowMotion(nint widget, nint eventPtr, nint userData) {
-    var peer = PopupFromData(userData);
-    if (peer?.OutsidePointerMove is not { } handler)
-      return 0;
+    try {
+      var peer = PopupFromData(userData);
+      if (peer?.OutsidePointerMove is not { } handler)
+        return 0;
 
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
-      if (peer.IsOutside((int)e.XRoot, (int)e.YRoot))
-        handler(new Point((int)e.XRoot, (int)e.YRoot));
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
+        if (peer.IsOutside((int)e.XRoot, (int)e.YRoot))
+          handler(new Point((int)e.XRoot, (int)e.YRoot));
+      }
+
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    return 0;
+    return default;
   }
 
   /// <summary>
@@ -320,37 +332,49 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnWindowGrabBroken(nint widget, nint eventPtr, nint userData) {
-    var peer = PopupFromData(userData);
-    if (peer is null)
-      return 0;
+    try {
+      var peer = PopupFromData(userData);
+      if (peer is null)
+        return 0;
 
-    // A submenu this popup just opened takes the grab, breaking this one's — an expected handoff,
-    // not a dismissal. The break arrives asynchronously, after the open call returned, so a
-    // persistent flag (not a synchronous guard) is what catches it; the grab is now the child's.
-    if (peer._expectGrabBroken) {
-      peer._expectGrabBroken = false;
-      peer._grabbed = false;
-      return 0;
+      // A submenu this popup just opened takes the grab, breaking this one's — an expected handoff,
+      // not a dismissal. The break arrives asynchronously, after the open call returned, so a
+      // persistent flag (not a synchronous guard) is what catches it; the grab is now the child's.
+      if (peer._expectGrabBroken) {
+        peer._expectGrabBroken = false;
+        peer._grabbed = false;
+        return 0;
+      }
+
+      peer.Dismiss();
+      return 0; // let the event propagate; dismissal is a side effect, not a consumption
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    peer.Dismiss();
-    return 0; // let the event propagate; dismissal is a side effect, not a consumption
+    return default;
   }
 
   /// <summary>Native "key-press-event" handler on the popup top-level: Escape dismisses.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnWindowKeyPress(nint widget, nint eventPtr, nint userData) {
-    var peer = PopupFromData(userData);
-    if (peer is null)
-      return 0;
-
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-      if (e.KeyVal != NativeMethods.GDK_KEY_Escape)
+    try {
+      var peer = PopupFromData(userData);
+      if (peer is null)
         return 0;
+
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        if (e.KeyVal != NativeMethods.GDK_KEY_Escape)
+          return 0;
+      }
+
+      peer.Dismiss();
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    peer.Dismiss();
-    return 1;
+    return default;
   }
 }

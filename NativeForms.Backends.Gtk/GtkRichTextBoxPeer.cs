@@ -968,8 +968,12 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnChanged(nint emitter, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
-      peer.HandleChanged();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
+        peer.HandleChanged();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>
@@ -979,10 +983,16 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnButtonReleased(nint widget, nint eventPtr, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
-      peer.HandleButtonReleased(eventPtr);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
+        peer.HandleButtonReleased(eventPtr);
 
-    return 0;
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>
@@ -991,93 +1001,139 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnKeyPress(nint widget, nint eventPtr, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
+        return 0;
 
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-      if (peer.KeyDown is { } handler) {
-        var args = new KeyEventArgs(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State));
-        handler(peer, args);
-        if (args.Handled)
-          return 1;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        if (peer.KeyDown is { } handler) {
+          var args = new KeyEventArgs(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State));
+          handler(peer, args);
+          if (args.Handled)
+            return 1;
+        }
+
+        peer.CheckProtectedEdit(in e);
+        return 0;
       }
-
-      peer.CheckProtectedEdit(in e);
-      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
+
+    return default;
   }
 
   /// <summary>Native "mark-set" handler: <c>void (GtkTextBuffer*, GtkTextIter*, GtkTextMark*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnMarkSet(nint buffer, nint iter, nint mark, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer && peer._widget != 0)
-      peer.HandleMarkSet(mark);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer && peer._widget != 0)
+        peer.HandleMarkSet(mark);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>Native "value-changed" handler of the horizontal adjustment.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnHorizontalScrolled(nint adjustment, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
-      peer.HScroll?.Invoke(peer, EventArgs.Empty);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
+        peer.HScroll?.Invoke(peer, EventArgs.Empty);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>Native "value-changed" handler of the vertical adjustment.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnVerticalScrolled(nint adjustment, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
-      peer.VScroll?.Invoke(peer, EventArgs.Empty);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
+        peer.VScroll?.Invoke(peer, EventArgs.Empty);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>Native "changed" handler of the vertical adjustment: its bounds follow the content's height.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnExtentChanged(nint adjustment, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer && peer._widget != 0)
-      peer.HandleExtentChanged();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer && peer._widget != 0)
+        peer.HandleExtentChanged();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>Native "button-press-event" handler on the view; see <see cref="GtkTextBoxPeer"/>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnViewButtonPress(nint widget, nint eventPtr, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
-      return 0;
-
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
-      if (e.Type != NativeMethods.GDK_BUTTON_PRESS || e.Button != 3)
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
         return 0;
 
-      return peer.RaiseContextMenu((int)e.X, (int)e.Y) ? 1 : 0;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+        if (e.Type != NativeMethods.GDK_BUTTON_PRESS || e.Button != 3)
+          return 0;
+
+        return peer.RaiseContextMenu((int)e.X, (int)e.Y) ? 1 : 0;
+      }
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
+
+    return default;
   }
 
   /// <summary>Native "popup-menu" handler on the view (Shift+F10 / Menu key).</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnViewPopupMenu(nint widget, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
+        return 0;
 
-    NativeMethods.gtk_widget_get_allocation(widget, out var allocation);
-    return peer.RaiseContextMenu(allocation.Width / 2, allocation.Height / 2) ? 1 : 0;
+      NativeMethods.gtk_widget_get_allocation(widget, out var allocation);
+      return peer.RaiseContextMenu(allocation.Width / 2, allocation.Height / 2) ? 1 : 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Native "drag-motion" handler: refuses every drop while auto drag-and-drop is off.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnDragMotion(nint widget, nint context, int x, int y, uint time, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer { _enableAutoDragDrop: false })
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer { _enableAutoDragDrop: false })
+        return 0;
 
-    NativeMethods.gdk_drag_status(context, 0, time);
-    return 1;
+      NativeMethods.gdk_drag_status(context, 0, time);
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Native "drag-drop" handler: ends a refused drop as failed while auto drag-and-drop is off.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnDragDrop(nint widget, nint context, int x, int y, uint time, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer { _enableAutoDragDrop: false })
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer { _enableAutoDragDrop: false })
+        return 0;
 
-    NativeMethods.gtk_drag_finish(context, 0, 0, time);
-    return 1;
+      NativeMethods.gtk_drag_finish(context, 0, 0, time);
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 }

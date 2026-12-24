@@ -489,46 +489,64 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   /// bounded by <see cref="GtkControlPeer.ClampAllocation"/>, not by this clip.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnDraw(nint widget, nint cr, nint userData) {
-    if (FromData(userData) is not { } peer)
-      return 0;
+    try {
+      if (FromData(userData) is not { } peer)
+        return 0;
 
-    peer.ClipToClientRectangle(cr);
-    peer.RaisePaint(cr);
-    return 0;
+      peer.ClipToClientRectangle(cr);
+      peer.RaisePaint(cr);
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Native "draw" handler connected with <c>G_CONNECT_AFTER</c>: balances the
   /// <c>cairo_save</c> that <see cref="OnDraw"/> took, once the children have been drawn.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnDrawAfter(nint widget, nint cr, nint userData) {
-    if (FromData(userData) is not null)
-      NativeMethods.cairo_restore(cr);
+    try {
+      if (FromData(userData) is not null)
+        NativeMethods.cairo_restore(cr);
 
-    return 0;
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Native "button-press-event" handler: <c>gboolean (GtkWidget*, GdkEventButton*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnButtonPress(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is not null) {
-      unsafe {
-        ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+    try {
+      var peer = FromData(userData);
+      if (peer is not null) {
+        unsafe {
+          ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
 
-        // GDK follows the second press of a double click with a summary event describing the
-        // whole gesture. It is passed on rather than dropped — controls that toggle on the
-        // second press expect it — but it is labelled, so a control acting once per press can
-        // tell the echo from a press of its own.
-        var clicks = e.Type switch {
-          _Gdk2ButtonPress => 2,
-          _Gdk3ButtonPress => 3,
-          _ => 1,
-        };
-        peer.RaiseMouseDown(ToButton(e.Button), (int)e.X, (int)e.Y, ToModifiers(e.State), clicks);
+          // GDK follows the second press of a double click with a summary event describing the
+          // whole gesture. It is passed on rather than dropped — controls that toggle on the
+          // second press expect it — but it is labelled, so a control acting once per press can
+          // tell the echo from a press of its own.
+          var clicks = e.Type switch {
+            _Gdk2ButtonPress => 2,
+            _Gdk3ButtonPress => 3,
+            _ => 1,
+          };
+          peer.RaiseMouseDown(ToButton(e.Button), (int)e.X, (int)e.Y, ToModifiers(e.State), clicks);
+        }
       }
+
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    return 1;
+    return default;
   }
 
   /// <summary>GdkEventType.GDK_2BUTTON_PRESS — the "and that was a double click" summary.</summary>
@@ -540,29 +558,41 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   /// <summary>Native "button-release-event" handler.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnButtonRelease(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is not null) {
-      unsafe {
-        ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
-        peer.RaiseMouseUp(ToButton(e.Button), (int)e.X, (int)e.Y, ToModifiers(e.State));
+    try {
+      var peer = FromData(userData);
+      if (peer is not null) {
+        unsafe {
+          ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+          peer.RaiseMouseUp(ToButton(e.Button), (int)e.X, (int)e.Y, ToModifiers(e.State));
+        }
       }
+
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    return 1;
+    return default;
   }
 
   /// <summary>Native "motion-notify-event" handler.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnMotion(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is not null) {
-      unsafe {
-        ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
-        peer.RaiseMouseMove(MotionArgs(in e));
+    try {
+      var peer = FromData(userData);
+      if (peer is not null) {
+        unsafe {
+          ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
+          peer.RaiseMouseMove(MotionArgs(in e));
+        }
       }
+
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    return 1;
+    return default;
   }
 
   /// <summary>
@@ -576,36 +606,48 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnScroll(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is not null) {
-      unsafe {
-        ref var e = ref Unsafe.AsRef<GdkEventScroll>((void*)eventPtr);
-        if (e.Direction == NativeMethods.GDK_SCROLL_SMOOTH)
-          peer.RaiseSmoothScroll(e.DeltaY, (int)e.X, (int)e.Y, ToModifiers(e.State));
-        else {
-          var delta = e.Direction switch {
-            NativeMethods.GDK_SCROLL_UP => 120,
-            NativeMethods.GDK_SCROLL_DOWN => -120,
-            _ => 0,
-          };
-          if (delta != 0)
-            peer.RaiseMouseWheel(delta, (int)e.X, (int)e.Y, ToModifiers(e.State));
+    try {
+      var peer = FromData(userData);
+      if (peer is not null) {
+        unsafe {
+          ref var e = ref Unsafe.AsRef<GdkEventScroll>((void*)eventPtr);
+          if (e.Direction == NativeMethods.GDK_SCROLL_SMOOTH)
+            peer.RaiseSmoothScroll(e.DeltaY, (int)e.X, (int)e.Y, ToModifiers(e.State));
+          else {
+            var delta = e.Direction switch {
+              NativeMethods.GDK_SCROLL_UP => 120,
+              NativeMethods.GDK_SCROLL_DOWN => -120,
+              _ => 0,
+            };
+            if (delta != 0)
+              peer.RaiseMouseWheel(delta, (int)e.X, (int)e.Y, ToModifiers(e.State));
+          }
         }
       }
+
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    return 0;
+    return default;
   }
 
   /// <summary>Native "leave-notify-event" handler.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnLeave(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is null)
-      return 0;
+    try {
+      var peer = FromData(userData);
+      if (peer is null)
+        return 0;
 
-    peer.RaiseMouseLeave();
-    return 1;
+      peer.RaiseMouseLeave();
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <inheritdoc/>
@@ -619,48 +661,66 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnGrabBroken(nint widget, nint eventPtr, nint userData) {
     try {
-      if (FromData(userData) is { } peer)
-        peer.CaptureLost?.Invoke(peer, EventArgs.Empty);
-    } catch {
-      // An exception must not unwind into GTK's C frames.
+      try {
+        if (FromData(userData) is { } peer)
+          peer.CaptureLost?.Invoke(peer, EventArgs.Empty);
+      } catch {
+        // An exception must not unwind into GTK's C frames.
+      }
+
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    return 0;
+    return default;
   }
 
   /// <summary>Native "key-press-event" handler: raises KeyDown and, for printable keys, KeyPress.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnKeyPress(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is null)
-      return 0;
+    try {
+      var peer = FromData(userData);
+      if (peer is null)
+        return 0;
 
-    bool handled;
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-      handled = peer.RaiseKeyDown(ToKey(in e), ToModifiers(e.State));
+      bool handled;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        handled = peer.RaiseKeyDown(ToKey(in e), ToModifiers(e.State));
 
-      var unicode = NativeMethods.gdk_keyval_to_unicode(e.KeyVal);
-      if (unicode is >= 0x20 and not 0x7F and <= 0xFFFF)
-        handled |= peer.RaiseKeyPress((char)unicode);
+        var unicode = NativeMethods.gdk_keyval_to_unicode(e.KeyVal);
+        if (unicode is >= 0x20 and not 0x7F and <= 0xFFFF)
+          handled |= peer.RaiseKeyPress((char)unicode);
+      }
+
+      return handled ? 1 : 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    return handled ? 1 : 0;
+    return default;
   }
 
   /// <summary>Native "key-release-event" handler.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnKeyRelease(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is null)
-      return 0;
+    try {
+      var peer = FromData(userData);
+      if (peer is null)
+        return 0;
 
-    bool handled;
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-      handled = peer.RaiseKeyUp(ToKey(in e), ToModifiers(e.State));
+      bool handled;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        handled = peer.RaiseKeyUp(ToKey(in e), ToModifiers(e.State));
+      }
+
+      return handled ? 1 : 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    return handled ? 1 : 0;
+    return default;
   }
 }

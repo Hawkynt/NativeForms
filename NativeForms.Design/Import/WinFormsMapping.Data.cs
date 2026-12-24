@@ -969,6 +969,9 @@ public sealed partial class WinFormsMapping {
         ..Same("AllowFullOpen", "AnyColor", "Color", "FullOpen", "ShowHelp", "SolidColorOnly"),
       ],
     },
+    Map("ThreadExceptionDialog", "Form", "ThreadExceptionDialog") with {
+      Note = "Created in code around the exception, never designed; Application.OnThreadException shows it when nobody handles Application.ThreadException (#609).",
+    },
     Map("FontDialog", "CommonDialog", "FontDialog") with {
       Properties = [
         ..Same("AllowScriptChange", "AllowSimulations", "AllowVectorFonts", "AllowVerticalFonts", "Color", "FixedPitchOnly", "FontMustExist", "MaxSize", "MinSize", "ScriptsOnly", "ShowApply", "ShowColor", "ShowEffects", "ShowHelp"),
@@ -1288,7 +1291,6 @@ public sealed partial class WinFormsMapping {
     Map("MdiClient", "Control", "MdiClient") with {
       Note = "The client area of an MDI container; IsMdiContainer creates it, so a designer never writes one.",
     },
-    Missing("ThreadExceptionDialog", "Form", WinFormsFallback.ConditionalCode, "Created in code, not designed; NativeForms has no stock exception dialog."),
     Missing("ToolStripOverflowButton", "ToolStripDropDownButton", WinFormsFallback.ConditionalCode, "Created by the tool strip itself, never designed."),
     Missing("ToolStripOverflow", "ToolStripDropDown", WinFormsFallback.ConditionalCode, "Created by the tool strip itself, never designed."),
     Missing("ToolStripContainer", "ContainerControl", WinFormsFallback.Placeholder, "No tool strip container (docking tool strips at the form's edges) yet."),
@@ -1484,6 +1486,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("ToolStripStatusLabelBorderSides", "ToolStripStatusLabelBorderSides", "None", "Left", "Top", "Right", "Bottom", "All"),
     EnumMap("ToolTipIcon", "ToolTipIcon", "None", "Info", "Warning", "Error"),
     EnumMap("TreeViewDrawMode", "TreeViewDrawMode", "Normal", "OwnerDrawText", "OwnerDrawAll"),
+    EnumMap("UnhandledExceptionMode", "UnhandledExceptionMode", "Automatic", "ThrowException", "CatchException"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
     EnumMap(Charting + "SeriesChartType", "Charting.ChartType", "Point=Scatter", "FastPoint=Scatter", "Bubble", "Line", "Spline", "StepLine=Step", "FastLine=Line", "Bar", "StackedBar", "StackedBar100", "Column", "StackedColumn", "StackedColumn100", "Area", "SplineArea=Area", "StackedArea", "StackedArea100", "Pie", "Doughnut=Donut", "Stock=OHLC", "Candlestick", "Range=", "SplineRange=", "RangeBar=", "RangeColumn=", "Radar=", "Polar=", "ErrorBar=", "BoxPlot=", "Renko=", "ThreeLineBreak=", "Kagi=", "PointAndFigure=", "Funnel=", "Pyramid="),
     EnumMap(Charting + "MarkerStyle", "Charting.ChartMarkerStyle", "None", "Square", "Circle", "Diamond", "Triangle", "Cross", "Star4=Star", "Star5=Star", "Star6=Star", "Star10=Star"),

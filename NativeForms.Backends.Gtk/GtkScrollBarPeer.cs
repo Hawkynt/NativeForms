@@ -139,10 +139,16 @@ internal sealed class GtkScrollBarPeer : GtkControlPeer, IScrollBarPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnChangeValue(nint range, int scrollType, double value, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkScrollBarPeer peer)
-      peer.LatchScrollType(scrollType);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkScrollBarPeer peer)
+        peer.LatchScrollType(scrollType);
 
-    return 0;
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>
@@ -150,7 +156,11 @@ internal sealed class GtkScrollBarPeer : GtkControlPeer, IScrollBarPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnValueChanged(nint range, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkScrollBarPeer peer)
-      peer.RaiseValueChanged();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkScrollBarPeer peer)
+        peer.RaiseValueChanged();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 }

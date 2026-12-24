@@ -237,8 +237,12 @@ internal static unsafe partial class CocoaCursor {
   /// <summary>AppKit crossed into a tracked widget: set the shape that widget asked for.</summary>
   [UnmanagedCallersOnly]
   private static void CursorUpdate(nint self, nint selector, nint theEvent) {
-    if (_viewsByTarget.TryGetValue(self, out var view) && For(view) is var cursor && cursor != 0)
-      CocoaRuntime.SendVoid(cursor, CocoaRuntime.sel_registerName("set"));
+    try {
+      if (_viewsByTarget.TryGetValue(self, out var view) && For(view) is var cursor && cursor != 0)
+        CocoaRuntime.SendVoid(cursor, CocoaRuntime.sel_registerName("set"));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>Builds a cursor from an image and a hotspot: one pointer and a point of two doubles.</summary>

@@ -792,6 +792,37 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Application_thread_exception_handling_converts_onto_the_toolkit_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Program.cs"] = """
+        using System;
+        using System.Threading;
+        using System.Windows.Forms;
+        class Program {
+          static void Main() {
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += OnThreadException;
+          }
+
+          static void OnThreadException(object sender, ThreadExceptionEventArgs e) {
+            var dialog = new ThreadExceptionDialog(e.Exception);
+            if (dialog.ShowDialog() == DialogResult.Abort)
+              Application.Exit();
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["Program.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("System.Windows.Forms"), code);
+      Assert.That(code, Does.Contain("UnhandledExceptionMode.CatchException").And.Contain("Application.ThreadException += OnThreadException;"));
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.ThreadExceptionDialog(e.Exception)").Or.Contain("new ThreadExceptionDialog(e.Exception)"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+    Compile(result.Files);
+  }
+
+  [Test]
   public async Task Project_conversion_preserves_BOM_line_endings_user_controls_and_source_files() {
     var temp = Directory.CreateTempSubdirectory("nf-control-import-");
     try {

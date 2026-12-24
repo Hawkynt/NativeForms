@@ -142,47 +142,55 @@ internal sealed unsafe class GtkNotifyIconPeer : INotifyIconPeer {
   /// <summary>The <c>Notify</c> reply: the notification is up, under the id it returned.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnNotified(nint source, nint result, nint token) {
-    var reply = NativeMethods.g_dbus_connection_call_finish(source, result, out var error);
-    if (error != 0)
-      NativeMethods.g_error_free(error);
+    try {
+      var reply = NativeMethods.g_dbus_connection_call_finish(source, result, out var error);
+      if (error != 0)
+        NativeMethods.g_error_free(error);
 
-    if (!_pending.TryRemove(token, out var peer) || reply == 0) {
-      if (reply != 0)
-        NativeMethods.g_variant_unref(reply);
+      if (!_pending.TryRemove(token, out var peer) || reply == 0) {
+        if (reply != 0)
+          NativeMethods.g_variant_unref(reply);
 
-      return;
+        return;
+      }
+
+      var id = FirstUInt32(reply);
+      NativeMethods.g_variant_unref(reply);
+      if (peer._disposed || id == 0)
+        return;
+
+      peer.BalloonTipShown?.Invoke(peer, EventArgs.Empty);
+      if (TakeEarly(id, out var clicked)) {
+        peer.Finish(id, clicked);
+        return;
+      }
+
+      peer._current = id;
+      _shown[id] = peer;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
-
-    var id = FirstUInt32(reply);
-    NativeMethods.g_variant_unref(reply);
-    if (peer._disposed || id == 0)
-      return;
-
-    peer.BalloonTipShown?.Invoke(peer, EventArgs.Empty);
-    if (TakeEarly(id, out var clicked)) {
-      peer.Finish(id, clicked);
-      return;
-    }
-
-    peer._current = id;
-    _shown[id] = peer;
   }
 
   /// <summary>A signal from the notification server: a click on one of ours, or one of ours went away.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnSignal(nint connection, nint sender, nint objectPath, nint interfaceName, nint signalName, nint parameters, nint userData) {
-    var name = Marshal.PtrToStringUTF8(signalName);
-    if (name is not ("ActionInvoked" or "NotificationClosed") || parameters == 0)
-      return;
+    try {
+      var name = Marshal.PtrToStringUTF8(signalName);
+      if (name is not ("ActionInvoked" or "NotificationClosed") || parameters == 0)
+        return;
 
-    // Either way the notification is done with: a click closes it too, and WinForms reports a clicked
-    // balloon only as clicked.
-    var id = FirstUInt32(parameters);
-    var clicked = name == "ActionInvoked";
-    if (_shown.TryRemove(id, out var peer))
-      peer.Finish(id, clicked);
-    else
-      RememberEarly(id, clicked);
+      // Either way the notification is done with: a click closes it too, and WinForms reports a clicked
+      // balloon only as clicked.
+      var id = FirstUInt32(parameters);
+      var clicked = name == "ActionInvoked";
+      if (_shown.TryRemove(id, out var peer))
+        peer.Finish(id, clicked);
+      else
+        RememberEarly(id, clicked);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>Raises the end of notification <paramref name="id"/>: clicked, or closed.</summary>

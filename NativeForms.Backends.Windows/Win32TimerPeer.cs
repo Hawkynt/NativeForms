@@ -58,7 +58,11 @@ internal sealed unsafe class Win32TimerPeer : ITimerPeer {
   /// </summary>
   [UnmanagedCallersOnly]
   private static void TimerProc(nint hwnd, uint msg, nuint idEvent, uint tickCount) {
-    if (_timers.TryGetValue(idEvent, out var peer))
-      peer.RaiseTick();
+    try {
+      if (_timers.TryGetValue(idEvent, out var peer))
+        peer.RaiseTick();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 }

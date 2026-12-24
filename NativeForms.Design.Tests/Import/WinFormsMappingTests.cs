@@ -89,7 +89,8 @@ internal sealed class WinFormsMappingTests {
       Assert.That(Mapping.FindMethod("Form", "SuspendLayout")!.Kind, Is.EqualTo(WinFormsMemberKind.Same));
       Assert.That(Mapping.FindProperty("ContextMenuStrip", "Anchor"), Is.Null, "a component inherits no control members");
       Assert.That(Mapping.FindProperty("Button", "NoSuchProperty"), Is.Null);
-      Assert.That(Mapping.FindType("ThreadExceptionDialog")!.IsSupported, Is.False);
+      Assert.That(Mapping.FindType("ToolStripPanelRow")!.IsSupported, Is.False);
+      Assert.That(Mapping.FindType("ThreadExceptionDialog")!.IsSupported, Is.True, "#609");
       Assert.That(Mapping.FindProperty("ComboBox", "DisplayMember")!.Kind, Is.EqualTo(WinFormsMemberKind.Same), "#445, from ListControl");
       Assert.That(Mapping.FindMethod("ErrorProvider", "SetError")!.Kind, Is.EqualTo(WinFormsMemberKind.Same), "#347");
       Assert.That(Mapping.FindEnum("FormBorderStyle")!.Map("Fixed3D"), Is.EqualTo("FixedSingle"));
@@ -189,7 +190,8 @@ internal sealed class WinFormsMappingTests {
     var reference = WinFormsReference.Instance;
 
     Assert.Multiple(() => {
-      Assert.That(WinFormsCoverage.Of(Mapping.FindType("ThreadExceptionDialog")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Unsupported));
+      Assert.That(WinFormsCoverage.Of(Mapping.FindType("ToolStripPanelRow")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Unsupported));
+      Assert.That(WinFormsCoverage.Of(Mapping.FindType("ThreadExceptionDialog")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Mapped), "#609");
       Assert.That(WinFormsCoverage.Of(Mapping.FindType("BindingSource")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Mapped), "#348");
       Assert.That(WinFormsCoverage.Of(Mapping.FindType("BindingNavigator")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Mapped), "#348");
       Assert.That(WinFormsCoverage.Of(Mapping.FindType("HScrollBar")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Mapped));

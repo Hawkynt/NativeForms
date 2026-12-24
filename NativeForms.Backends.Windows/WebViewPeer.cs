@@ -201,16 +201,22 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   /// <summary><c>ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler::Invoke(HRESULT, LPCWSTR id)</c>.</summary>
   [UnmanagedCallersOnly]
   private static int DocumentScriptAdded(nint self, int hr, char* id) {
-    if (hr < 0 || id == null || Win32ComObject.Target<DocumentScriptSink>(self) is not { Peer: { _disposed: false, _core: not 0 } peer } sink)
+    try {
+      if (hr < 0 || id == null || Win32ComObject.Target<DocumentScriptSink>(self) is not { Peer: { _disposed: false, _core: not 0 } peer } sink)
+        return NativeMethods.S_OK;
+
+      // Replaced again before WebView2 answered: this one is no longer wanted.
+      if (sink.Generation != peer._documentScriptGeneration)
+        NativeMethods.ComCall(peer._core, NativeMethods.WV2_RemoveScriptToExecuteOnDocumentCreated, (nint)id);
+      else
+        peer._documentScriptId = new string(id);
+
       return NativeMethods.S_OK;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
 
-    // Replaced again before WebView2 answered: this one is no longer wanted.
-    if (sink.Generation != peer._documentScriptGeneration)
-      NativeMethods.ComCall(peer._core, NativeMethods.WV2_RemoveScriptToExecuteOnDocumentCreated, (nint)id);
-    else
-      peer._documentScriptId = new string(id);
-
-    return NativeMethods.S_OK;
+    return default;
   }
 
   /// <inheritdoc/>
@@ -278,40 +284,52 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   /// <summary><c>ICoreWebView2ExecuteScriptCompletedHandler::Invoke(HRESULT, LPCWSTR resultObjectAsJson)</c>.</summary>
   [UnmanagedCallersOnly]
   private static int ScriptCompleted(nint self, int hr, char* json) {
-    if (Win32ComObject.Target<ScriptSink>(self) is not { Peer._disposed: false } sink)
+    try {
+      if (Win32ComObject.Target<ScriptSink>(self) is not { Peer._disposed: false } sink)
+        return NativeMethods.S_OK;
+
+      if (hr < 0)
+        sink.Completed(null, new WebViewScriptException($"WebView2 could not run the script (0x{hr:X8}).", hr));
+      else
+        sink.Completed(json == null ? null : new string(json), null);
+
       return NativeMethods.S_OK;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
 
-    if (hr < 0)
-      sink.Completed(null, new WebViewScriptException($"WebView2 could not run the script (0x{hr:X8}).", hr));
-    else
-      sink.Completed(json == null ? null : new string(json), null);
-
-    return NativeMethods.S_OK;
+    return default;
   }
 
   /// <summary><c>ICoreWebView2ExecuteScriptWithResultCompletedHandler::Invoke(HRESULT, ICoreWebView2ExecuteScriptResult*)</c>.</summary>
   [UnmanagedCallersOnly]
   private static int ScriptWithResultCompleted(nint self, int hr, nint result) {
-    if (Win32ComObject.Target<ScriptSink>(self) is not { Peer._disposed: false } sink)
-      return NativeMethods.S_OK;
+    try {
+      if (Win32ComObject.Target<ScriptSink>(self) is not { Peer._disposed: false } sink)
+        return NativeMethods.S_OK;
 
-    if (hr < 0 || result == 0) {
-      sink.Completed(null, new WebViewScriptException($"WebView2 could not run the script (0x{hr:X8}).", hr));
+      if (hr < 0 || result == 0) {
+        sink.Completed(null, new WebViewScriptException($"WebView2 could not run the script (0x{hr:X8}).", hr));
+        return NativeMethods.S_OK;
+      }
+
+      NativeMethods.ComGetInt(result, NativeMethods.WV2_ScriptResult_get_Succeeded, out var succeeded);
+      if (succeeded != 0) {
+        sink.Completed(NativeMethods.ComGetString(result, NativeMethods.WV2_ScriptResult_get_ResultAsJson), null);
+        return NativeMethods.S_OK;
+      }
+
+      var exception = NativeMethods.ComGetPointer(result, NativeMethods.WV2_ScriptResult_get_Exception);
+      var name = exception == 0 ? string.Empty : NativeMethods.ComGetString(exception, NativeMethods.WV2_ScriptException_get_Name);
+      var message = exception == 0 ? string.Empty : NativeMethods.ComGetString(exception, NativeMethods.WV2_ScriptException_get_Message);
+      NativeMethods.Release(exception);
+      sink.Completed(null, new WebViewScriptException(name.Length == 0 ? message : message.Length == 0 ? name : $"{name}: {message}"));
       return NativeMethods.S_OK;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    NativeMethods.ComGetInt(result, NativeMethods.WV2_ScriptResult_get_Succeeded, out var succeeded);
-    if (succeeded != 0) {
-      sink.Completed(NativeMethods.ComGetString(result, NativeMethods.WV2_ScriptResult_get_ResultAsJson), null);
-      return NativeMethods.S_OK;
-    }
-
-    var exception = NativeMethods.ComGetPointer(result, NativeMethods.WV2_ScriptResult_get_Exception);
-    var name = exception == 0 ? string.Empty : NativeMethods.ComGetString(exception, NativeMethods.WV2_ScriptException_get_Name);
-    var message = exception == 0 ? string.Empty : NativeMethods.ComGetString(exception, NativeMethods.WV2_ScriptException_get_Message);
-    NativeMethods.Release(exception);
-    sink.Completed(null, new WebViewScriptException(name.Length == 0 ? message : message.Length == 0 ? name : $"{name}: {message}"));
-    return NativeMethods.S_OK;
+    return default;
   }
 
   /// <summary>The shared environment exists: ask it for this view's controller, hosted in our window.</summary>
@@ -350,22 +368,28 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
   [UnmanagedCallersOnly]
   private static int ControllerCompleted(nint self, int hr, nint controller) {
-    var peer = Win32ComObject.Target<Sink>(self)?.Peer;
-    if (peer is null || peer._disposed) {
-      // Nobody wants it any more; WebView2 still expects its controller closed.
-      if (hr >= 0 && controller != 0)
-        NativeMethods.ComCall(controller, NativeMethods.WV2_Controller_Close);
+    try {
+      var peer = Win32ComObject.Target<Sink>(self)?.Peer;
+      if (peer is null || peer._disposed) {
+        // Nobody wants it any more; WebView2 still expects its controller closed.
+        if (hr >= 0 && controller != 0)
+          NativeMethods.ComCall(controller, NativeMethods.WV2_Controller_Close);
 
+        return NativeMethods.S_OK;
+      }
+
+      if (hr < 0 || controller == 0) {
+        peer.OnEngineFailed(hr);
+        return NativeMethods.S_OK;
+      }
+
+      peer.Attach(controller);
       return NativeMethods.S_OK;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    if (hr < 0 || controller == 0) {
-      peer.OnEngineFailed(hr);
-      return NativeMethods.S_OK;
-    }
-
-    peer.Attach(controller);
-    return NativeMethods.S_OK;
+    return default;
   }
 
   private void Attach(nint controller) {
@@ -435,28 +459,34 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
   [UnmanagedCallersOnly]
   private static int EventRaised(nint self, nint sender, nint args) {
-    if (Win32ComObject.Target<EventSink>(self) is not { Peer: { _disposed: false } peer } sink)
-      return NativeMethods.S_OK;
+    try {
+      if (Win32ComObject.Target<EventSink>(self) is not { Peer: { _disposed: false } peer } sink)
+        return NativeMethods.S_OK;
 
-    switch (sink.Kind) {
-      case _Starting:
-        peer.OnNavigationStarting(args);
-        break;
-      case _Completed:
-        peer.OnNavigationCompleted(args);
-        break;
-      case _Title:
-        peer.OnTitleChanged();
-        break;
-      case _NewWindow:
-        peer.OnNewWindowRequested(args);
-        break;
-      case _Download:
-        peer.OnDownloadStarting(args);
-        break;
+      switch (sink.Kind) {
+        case _Starting:
+          peer.OnNavigationStarting(args);
+          break;
+        case _Completed:
+          peer.OnNavigationCompleted(args);
+          break;
+        case _Title:
+          peer.OnTitleChanged();
+          break;
+        case _NewWindow:
+          peer.OnNewWindowRequested(args);
+          break;
+        case _Download:
+          peer.OnDownloadStarting(args);
+          break;
+      }
+
+      return NativeMethods.S_OK;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    return NativeMethods.S_OK;
+    return default;
   }
 
   private void OnNavigationStarting(nint args) {

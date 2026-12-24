@@ -360,16 +360,34 @@ internal static unsafe class CocoaTableSource {
   }
 
   [UnmanagedCallersOnly]
-  private static nint NumberOfRows(nint self, nint selector, nint table)
-      => _lists.TryGetValue(self, out var list) ? list.RowCount : 0;
+  private static nint NumberOfRows(nint self, nint selector, nint table) {
+    try {
+      return _lists.TryGetValue(self, out var list) ? list.RowCount : 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
+  }
 
   [UnmanagedCallersOnly]
-  private static nint ObjectValue(nint self, nint selector, nint table, nint column, nint row)
-      => _lists.TryGetValue(self, out var list) ? list.RowValue((int)row) : 0;
+  private static nint ObjectValue(nint self, nint selector, nint table, nint column, nint row) {
+    try {
+      return _lists.TryGetValue(self, out var list) ? list.RowValue((int)row) : 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
+  }
 
   [UnmanagedCallersOnly]
   private static void SelectionDidChange(nint self, nint selector, nint notification) {
-    if (_lists.TryGetValue(self, out var list))
-      list.OnSelectionChanged();
+    try {
+      if (_lists.TryGetValue(self, out var list))
+        list.OnSelectionChanged();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 }

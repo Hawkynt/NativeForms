@@ -167,11 +167,23 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
   /// <summary>Native "notify::focus-visible": <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-  private static void OnFocusVisibleChanged(nint window, nint spec, nint userData) => RaiseUICues(userData, UICues.ChangeFocus);
+  private static void OnFocusVisibleChanged(nint window, nint spec, nint userData) {
+    try {
+      RaiseUICues(userData, UICues.ChangeFocus);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+  }
 
   /// <summary>Native "notify::mnemonics-visible": <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-  private static void OnMnemonicsVisibleChanged(nint window, nint spec, nint userData) => RaiseUICues(userData, UICues.ChangeKeyboard);
+  private static void OnMnemonicsVisibleChanged(nint window, nint spec, nint userData) {
+    try {
+      RaiseUICues(userData, UICues.ChangeKeyboard);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+  }
 
   /// <summary>Tells the form a cue changed. GObject notifies on every set, so a set that kept the value tells nothing.</summary>
   private static void RaiseUICues(nint userData, UICues changed) {
@@ -355,41 +367,55 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   /// <summary>The window's <c>draw</c>, after its children drew: the first one releases what waits for it.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnDrawn(nint widget, nint cairo, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer || peer._painted)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer || peer._painted)
+        return 0;
 
-    peer._painted = true;
-    var pending = peer._whenPainted;
-    peer._whenPainted = null;
-    pending?.Invoke();
-    return 0;
+      peer._painted = true;
+      var pending = peer._whenPainted;
+      peer._whenPainted = null;
+      pending?.Invoke();
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary><c>notify::is-active</c>: the window gained or lost the seat's keyboard focus.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnIsActiveChanged(nint widget, nint paramSpec, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
-      return;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+        return;
 
-    if (NativeMethods.gtk_window_is_active(widget) != 0)
-      peer.Activated?.Invoke(peer, EventArgs.Empty);
-    else
-      peer.Deactivated?.Invoke(peer, EventArgs.Empty);
+      if (NativeMethods.gtk_window_is_active(widget) != 0)
+        peer.Activated?.Invoke(peer, EventArgs.Empty);
+      else
+        peer.Deactivated?.Invoke(peer, EventArgs.Empty);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary><c>notify::scale-factor</c>: the window moved to a monitor of another scale. GTK keeps the logical size itself, so there is no rectangle to suggest.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnScaleFactorChanged(nint widget, nint paramSpec, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
-      return;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+        return;
 
-    var scale = Math.Max(1, NativeMethods.gtk_widget_get_scale_factor(widget));
-    if (scale == peer._scale)
-      return;
+      var scale = Math.Max(1, NativeMethods.gtk_widget_get_scale_factor(widget));
+      if (scale == peer._scale)
+        return;
 
-    var old = peer._scale;
-    peer._scale = scale;
-    peer.DpiChanged?.Invoke(peer, new DpiChangedEventArgs(96 * old, 96 * scale, Rectangle.Empty));
+      var old = peer._scale;
+      peer._scale = scale;
+      peer.DpiChanged?.Invoke(peer, new DpiChangedEventArgs(96 * old, 96 * scale, Rectangle.Empty));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   private IImage? _backgroundImage;
@@ -427,19 +453,25 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   /// <summary>Native "draw" handler of the client layout: the background image, behind the children.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnLayoutDraw(nint widget, nint cr, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer || peer._backgroundImage is not { } image)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer || peer._backgroundImage is not { } image)
+        return 0;
 
-    // A layout is drawn once per GdkWindow it owns; the children sit in the bin window, so that pass is the one.
-    if (NativeMethods.gtk_cairo_should_draw_window(cr, NativeMethods.gtk_layout_get_bin_window(widget)) == 0)
-      return 0;
+      // A layout is drawn once per GdkWindow it owns; the children sit in the bin window, so that pass is the one.
+      if (NativeMethods.gtk_cairo_should_draw_window(cr, NativeMethods.gtk_layout_get_bin_window(widget)) == 0)
+        return 0;
 
-    var bounds = new Rectangle(0, 0, NativeMethods.gtk_widget_get_allocated_width(widget), NativeMethods.gtk_widget_get_allocated_height(widget));
-    var clip = NativeMethods.gdk_cairo_get_clip_rectangle(cr, out var area) != 0 ? new Rectangle(area.X, area.Y, area.Width, area.Height) : bounds;
-    var graphics = peer._backgroundGraphics ??= new GtkGraphics(cr);
-    graphics.Bind(cr);
-    BackgroundImageRenderer.Paint(graphics, image, peer._backgroundLayout, bounds, clip);
-    return 0;
+      var bounds = new Rectangle(0, 0, NativeMethods.gtk_widget_get_allocated_width(widget), NativeMethods.gtk_widget_get_allocated_height(widget));
+      var clip = NativeMethods.gdk_cairo_get_clip_rectangle(cr, out var area) != 0 ? new Rectangle(area.X, area.Y, area.Width, area.Height) : bounds;
+      var graphics = peer._backgroundGraphics ??= new GtkGraphics(cr);
+      graphics.Bind(cr);
+      BackgroundImageRenderer.Paint(graphics, image, peer._backgroundLayout, bounds, clip);
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   private void ApplyTypeHint() {
@@ -501,12 +533,18 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnDragDrop(nint widget, nint context, int x, int y, uint time, nint userData) {
-    var target = NativeMethods.gtk_drag_dest_find_target(widget, context, 0);
-    if (target == 0)
-      return 0;
+    try {
+      var target = NativeMethods.gtk_drag_dest_find_target(widget, context, 0);
+      if (target == 0)
+        return 0;
 
-    NativeMethods.gtk_drag_get_data(widget, context, target, time);
-    return 1;
+      NativeMethods.gtk_drag_get_data(widget, context, target, time);
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -519,98 +557,121 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       uint info,
       uint time,
       nint userData) {
-    var success = false;
-    nint uris = 0;
     try {
-      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
-        return;
+      var success = false;
+      nint uris = 0;
+      try {
+        if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+          return;
 
-      uris = NativeMethods.gtk_selection_data_get_uris(selectionData);
-      if (uris == 0)
-        return;
+        uris = NativeMethods.gtk_selection_data_get_uris(selectionData);
+        if (uris == 0)
+          return;
 
-      var files = new List<string>();
-      for (var current = (nint*)uris; *current != 0; ++current) {
-        var text = Marshal.PtrToStringUTF8(*current);
-        if (text is null || !Uri.TryCreate(text, UriKind.Absolute, out var uri) || !uri.IsFile)
-          continue;
+        var files = new List<string>();
+        for (var current = (nint*)uris; *current != 0; ++current) {
+          var text = Marshal.PtrToStringUTF8(*current);
+          if (text is null || !Uri.TryCreate(text, UriKind.Absolute, out var uri) || !uri.IsFile)
+            continue;
 
-        files.Add(uri.LocalPath);
+          files.Add(uri.LocalPath);
+        }
+
+        if (files.Count == 0)
+          return;
+
+        var screenPoint = peer.PointToScreen(new Point(x, y));
+        success = ExternalDropBridge.Route(peer, files.ToArray(), DragDropEffects.Copy, screenPoint) != DragDropEffects.None;
+      } catch {
+        success = false;
+      } finally {
+        if (uris != 0)
+          NativeMethods.g_strfreev(uris);
+
+        NativeMethods.gtk_drag_finish(context, Bool(success), 0, time);
       }
-
-      if (files.Count == 0)
-        return;
-
-      var screenPoint = peer.PointToScreen(new Point(x, y));
-      success = ExternalDropBridge.Route(peer, files.ToArray(), DragDropEffects.Copy, screenPoint) != DragDropEffects.None;
-    } catch {
-      success = false;
-    } finally {
-      if (uris != 0)
-        NativeMethods.g_strfreev(uris);
-
-      NativeMethods.gtk_drag_finish(context, Bool(success), 0, time);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
   }
 
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static unsafe int OnMnemonic(nint widget, nint evt, nint userData) {
-    ref var key = ref Unsafe.AsRef<GdkEventKey>((void*)evt);
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer window)
-      return 0;
+    try {
+      ref var key = ref Unsafe.AsRef<GdkEventKey>((void*)evt);
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer window)
+        return 0;
 
-    var modifiers = GtkCanvasPeer.ToModifiers(key.State);
+      var modifiers = GtkCanvasPeer.ToModifiers(key.State);
 
-    // F1 is asked of the window before the focused widget sees it: a native button or list keeps its
-    // keys to itself, so this is the one place help can be requested for every control.
-    if (modifiers == KeyModifiers.None && GtkCanvasPeer.ToKey(in key) == Keys.F1)
-      return Form.FromWindowPeer(window)?.ProcessHelpKey() == true ? 1 : 0;
+      // F1 is asked of the window before the focused widget sees it: a native button or list keeps its
+      // keys to itself, so this is the one place help can be requested for every control.
+      if (modifiers == KeyModifiers.None && GtkCanvasPeer.ToKey(in key) == Keys.F1)
+        return Form.FromWindowPeer(window)?.ProcessHelpKey() == true ? 1 : 0;
 
-    if (modifiers != KeyModifiers.Alt)
-      return 0;
-    return Form.FromWindowPeer(window)?.ProcessMnemonic(GtkCanvasPeer.ToKey(in key)) == true ? 1 : 0;
+      if (modifiers != KeyModifiers.Alt)
+        return 0;
+      return Form.FromWindowPeer(window)?.ProcessMnemonic(GtkCanvasPeer.ToKey(in key)) == true ? 1 : 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnDeleteEvent(nint widget, nint evt, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+        return 0;
 
-    if (peer.IsCloseVetoed())
+      if (peer.IsCloseVetoed())
+        return 1;
+
+      if (!peer._modal)
+        return 0;
+
+      peer.CloseModal();
       return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
 
-    if (!peer._modal)
-      return 0;
-
-    peer.CloseModal();
+    // A closing handler that threw keeps the window open, as it does in Windows Forms.
     return 1;
   }
 
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnConfigureEvent(nint widget, nint evt, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+        return 0;
+
+      Rectangle bounds;
+      unsafe {
+        var configure = (GdkEventConfigure*)evt;
+        bounds = new(configure->X, configure->Y, configure->Width, configure->Height);
+      }
+
+      // A stretched, centred or zoomed background depends on the size, so a resize repaints all of it.
+      if (peer._backgroundImage is not null && peer._backgroundLayout is not (ImageLayout.None or ImageLayout.Tile) && bounds.Size != peer._bounds.Size)
+        NativeMethods.gtk_widget_queue_draw(peer._layout);
+
+      peer._bounds = bounds;
+      // The gesture starts before the change it is inferred from is reported, as WM_ENTERSIZEMOVE
+      // precedes the first WM_MOVE on Win32.
+      if (peer._gesture.OnConfigure(bounds, IsPrimaryButtonHeld(), Environment.TickCount64)) {
+        peer.StartGesturePoll();
+        peer.MoveSizeStarted?.Invoke(peer, EventArgs.Empty);
+      }
+
+      peer.BoundsChangedByUser?.Invoke(peer, bounds);
       return 0;
-
-    Rectangle bounds;
-    unsafe {
-      var configure = (GdkEventConfigure*)evt;
-      bounds = new(configure->X, configure->Y, configure->Width, configure->Height);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    // A stretched, centred or zoomed background depends on the size, so a resize repaints all of it.
-    if (peer._backgroundImage is not null && peer._backgroundLayout is not (ImageLayout.None or ImageLayout.Tile) && bounds.Size != peer._bounds.Size)
-      NativeMethods.gtk_widget_queue_draw(peer._layout);
-
-    peer._bounds = bounds;
-    // The gesture starts before the change it is inferred from is reported, as WM_ENTERSIZEMOVE
-    // precedes the first WM_MOVE on Win32.
-    if (peer._gesture.OnConfigure(bounds, IsPrimaryButtonHeld(), Environment.TickCount64)) {
-      peer.StartGesturePoll();
-      peer.MoveSizeStarted?.Invoke(peer, EventArgs.Empty);
-    }
-
-    peer.BoundsChangedByUser?.Invoke(peer, bounds);
-    return 0;
+    return default;
   }
 
   /// <summary>
@@ -661,56 +722,72 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnGesturePoll(nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+        return 0;
+
+      var ended = peer._gesture.OnPoll(IsPrimaryButtonHeld());
+      if (peer._gesture.IsActive)
+        return 1;
+
+      peer._gesturePoll = 0;
+      if (ended)
+        peer.MoveSizeEnded?.Invoke(peer, EventArgs.Empty);
+
       return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
 
-    var ended = peer._gesture.OnPoll(IsPrimaryButtonHeld());
-    if (peer._gesture.IsActive)
-      return 1;
-
-    peer._gesturePoll = 0;
-    if (ended)
-      peer.MoveSizeEnded?.Invoke(peer, EventArgs.Empty);
-
-    return 0;
+    return default;
   }
 
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnWindowStateEvent(nint widget, nint evt, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer)
+        return 0;
 
-    int newState;
-    unsafe {
-      newState = ((GdkEventWindowState*)evt)->NewWindowState;
+      int newState;
+      unsafe {
+        newState = ((GdkEventWindowState*)evt)->NewWindowState;
+      }
+
+      var state = (newState & NativeMethods.GDK_WINDOW_STATE_ICONIFIED) != 0
+          ? FormWindowState.Minimized
+          : (newState & NativeMethods.GDK_WINDOW_STATE_MAXIMIZED) != 0
+              ? FormWindowState.Maximized
+              : FormWindowState.Normal;
+
+      if (state == peer._windowState)
+        return 0;
+
+      peer._windowState = state;
+      peer.WindowStateChanged?.Invoke(peer, state);
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    var state = (newState & NativeMethods.GDK_WINDOW_STATE_ICONIFIED) != 0
-        ? FormWindowState.Minimized
-        : (newState & NativeMethods.GDK_WINDOW_STATE_MAXIMIZED) != 0
-            ? FormWindowState.Maximized
-            : FormWindowState.Normal;
-
-    if (state == peer._windowState)
-      return 0;
-
-    peer._windowState = state;
-    peer.WindowStateChanged?.Invoke(peer, state);
-    return 0;
+    return default;
   }
 
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnDestroy(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkWindowPeer peer) {
-      peer.StopGesturePoll();
-      if (peer._modalClosed)
-        return;
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkWindowPeer peer) {
+        peer.StopGesturePoll();
+        if (peer._modalClosed)
+          return;
 
-      peer.RaiseClosed();
-      if (!peer._quitsOnClose)
-        return;
+        peer.RaiseClosed();
+        if (!peer._quitsOnClose)
+          return;
+      }
+
+      NativeMethods.gtk_main_quit();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
-
-    NativeMethods.gtk_main_quit();
   }
 }

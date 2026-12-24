@@ -124,8 +124,12 @@ internal sealed class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
   /// <summary>Native handler for "changed", shaped as <c>void (GtkComboBox *, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnChanged(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkComboBoxPeer peer)
-      peer.RaiseChanged();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkComboBoxPeer peer)
+        peer.RaiseChanged();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>
@@ -134,7 +138,11 @@ internal sealed class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnPopupShown(nint widget, nint pspec, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkComboBoxPeer peer)
-      peer.RaisePopupShown();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkComboBoxPeer peer)
+        peer.RaisePopupShown();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 }

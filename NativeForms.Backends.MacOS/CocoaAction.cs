@@ -72,8 +72,12 @@ internal static unsafe class CocoaAction {
 
   [UnmanagedCallersOnly]
   private static void Perform(nint self, nint selector, nint sender) {
-    if (_handlers.TryGetValue(self, out var handler))
-      handler();
+    try {
+      if (_handlers.TryGetValue(self, out var handler))
+        handler();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 }
 
@@ -176,8 +180,12 @@ internal static unsafe class CocoaAppearanceObserver {
 
   [UnmanagedCallersOnly]
   private static void ObserveValue(nint self, nint selector, nint keyPath, nint changed, nint change, nint context) {
-    if (_handlers.TryGetValue(self, out var handler))
-      handler();
+    try {
+      if (_handlers.TryGetValue(self, out var handler))
+        handler();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 }
 
@@ -349,24 +357,38 @@ internal static unsafe class CocoaTextViewDelegate {
   /// <summary>The text view moved its selection.</summary>
   [UnmanagedCallersOnly]
   private static void SelectionDidChange(nint self, nint selector, nint notification) {
-    if (_selections.TryGetValue(self, out var handler))
-      handler();
+    try {
+      if (_selections.TryGetValue(self, out var handler))
+        handler();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>The user edited the text, whichever of the two objects reported it.</summary>
   [UnmanagedCallersOnly]
   private static void TextDidChange(nint self, nint selector, nint notification) {
-    if (_changes.TryGetValue(self, out var handler))
-      handler();
+    try {
+      if (_changes.TryGetValue(self, out var handler))
+        handler();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static byte ClickedOnLink(nint self, nint selector, nint textView, nint link, nint index) {
-    if (!_handlers.TryGetValue(self, out var handler) || UrlOf(link) is not { Length: > 0 } url)
-      return 0;
+    try {
+      if (!_handlers.TryGetValue(self, out var handler) || UrlOf(link) is not { Length: > 0 } url)
+        return 0;
 
-    handler(url);
-    return 1; // handled here, so AppKit does not also open it
+      handler(url);
+      return 1; // handled here, so AppKit does not also open it
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>
@@ -381,16 +403,22 @@ internal static unsafe class CocoaTextViewDelegate {
   /// </remarks>
   [UnmanagedCallersOnly]
   private static byte ShouldChangeText(nint self, nint selector, nint textView, CocoaRuntime.NSRange range, nint replacement) {
-    if (_guards.TryGetValue(self, out var mayChange) && !mayChange(range))
-      return 0;
+    try {
+      if (_guards.TryGetValue(self, out var mayChange) && !mayChange(range))
+        return 0;
 
-    if (!_limits.TryGetValue(self, out var limit) || limit <= 0 || replacement == 0)
-      return 1;
+      if (!_limits.TryGetValue(self, out var limit) || limit <= 0 || replacement == 0)
+        return 1;
 
-    var added = (int)CocoaRuntime.SendInteger(replacement, CocoaRuntime.sel_registerName("length"));
-    var content = CocoaRuntime.SendPointer(textView, CocoaRuntime.sel_registerName("string"));
-    var current = (int)CocoaRuntime.SendInteger(content, CocoaRuntime.sel_registerName("length"));
-    return current - (int)range.Length + added <= limit ? (byte)1 : (byte)0;
+      var added = (int)CocoaRuntime.SendInteger(replacement, CocoaRuntime.sel_registerName("length"));
+      var content = CocoaRuntime.SendPointer(textView, CocoaRuntime.sel_registerName("string"));
+      var current = (int)CocoaRuntime.SendInteger(content, CocoaRuntime.sel_registerName("length"));
+      return current - (int)range.Length + added <= limit ? (byte)1 : (byte)0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>The text of a link attribute's value, or empty when it is neither a URL nor a string.</summary>
@@ -511,22 +539,34 @@ internal static unsafe class CocoaLengthFormatter {
   /// <summary>A field's object value is its string, so displaying it is handing it back.</summary>
   [UnmanagedCallersOnly]
   private static nint StringForObjectValue(nint self, nint selector, nint value) {
-    if (value == 0)
-      return 0;
+    try {
+      if (value == 0)
+        return 0;
 
-    var strings = CocoaRuntime.objc_getClass("NSString");
-    return strings != 0 && CocoaRuntime.SendBool(value, CocoaRuntime.sel_registerName("isKindOfClass:"), strings)
-        ? value
-        : 0;
+      var strings = CocoaRuntime.objc_getClass("NSString");
+      return strings != 0 && CocoaRuntime.SendBool(value, CocoaRuntime.sel_registerName("isKindOfClass:"), strings)
+          ? value
+          : 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>And reading it back is the same identity in the other direction.</summary>
   [UnmanagedCallersOnly]
   private static byte GetObjectValue(nint self, nint selector, nint value, nint text, nint error) {
-    if (value != 0)
-      Marshal.WriteIntPtr(value, text);
+    try {
+      if (value != 0)
+        Marshal.WriteIntPtr(value, text);
 
-    return 1;
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>
@@ -542,29 +582,35 @@ internal static unsafe class CocoaLengthFormatter {
       nint original,
       CocoaRuntime.NSRange originalRange,
       nint error) {
-    if (!_limits.TryGetValue(self, out var limit) || limit <= 0 || partial == 0)
-      return 1;
+    try {
+      if (!_limits.TryGetValue(self, out var limit) || limit <= 0 || partial == 0)
+        return 1;
 
-    var proposed = Marshal.ReadIntPtr(partial);
-    if (proposed == 0)
-      return 1;
+      var proposed = Marshal.ReadIntPtr(partial);
+      if (proposed == 0)
+        return 1;
 
-    var length = (int)CocoaRuntime.SendInteger(proposed, CocoaRuntime.sel_registerName("length"));
-    if (length <= limit)
-      return 1;
+      var length = (int)CocoaRuntime.SendInteger(proposed, CocoaRuntime.sel_registerName("length"));
+      if (length <= limit)
+        return 1;
 
-    // Autoreleased, which is what a formatter is required to hand back here: the field editor
-    // takes it and the pool the event was pulled inside of owns it.
-    var truncated = CocoaRuntime.SendIndex(proposed, CocoaRuntime.sel_registerName("substringToIndex:"), limit);
-    if (truncated == 0)
-      return 0; // nothing to substitute, so refuse the edit rather than let it through
+      // Autoreleased, which is what a formatter is required to hand back here: the field editor
+      // takes it and the pool the event was pulled inside of owns it.
+      var truncated = CocoaRuntime.SendIndex(proposed, CocoaRuntime.sel_registerName("substringToIndex:"), limit);
+      if (truncated == 0)
+        return 0; // nothing to substitute, so refuse the edit rather than let it through
 
-    Marshal.WriteIntPtr(partial, truncated);
-    if (proposedRange != 0 && Marshal.ReadIntPtr(proposedRange) > limit) {
-      Marshal.WriteIntPtr(proposedRange, limit);
-      Marshal.WriteIntPtr(proposedRange, nint.Size, 0);
+      Marshal.WriteIntPtr(partial, truncated);
+      if (proposedRange != 0 && Marshal.ReadIntPtr(proposedRange) > limit) {
+        Marshal.WriteIntPtr(proposedRange, limit);
+        Marshal.WriteIntPtr(proposedRange, nint.Size, 0);
+      }
+
+      return 0; // "not as proposed" -- the substitute above is what stands
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    return 0; // "not as proposed" -- the substitute above is what stands
+    return default;
   }
 }
