@@ -25,7 +25,7 @@ Dll/Packets/Packet.cs | System.Windows.Forms | Adjusted | 1
 Dll/Properties/AssemblyInfo.cs | CS8357 | NeedsAttention | 1
 Exe/About.cs | CS0115 | NeedsAttention | 1
 Exe/About.cs | CS0117 | NeedsAttention | 1
-Exe/About.cs | CS1061 | NeedsAttention | 3
+Exe/About.cs | CS1061 | NeedsAttention | 1
 Exe/About.cs | Font | Adjusted | 4
 Exe/About.cs | System.Windows.Forms | Adjusted | 1
 Exe/Display.cs | Application.Run | Adjusted | 1
@@ -33,7 +33,7 @@ Exe/Display.cs | CS0030 | NeedsAttention | 8
 Exe/Display.cs | CS0103 | NeedsAttention | 1
 Exe/Display.cs | CS0115 | NeedsAttention | 1
 Exe/Display.cs | CS0117 | NeedsAttention | 2
-Exe/Display.cs | CS0234 | NeedsAttention | 2
+Exe/Display.cs | CS0426 | NeedsAttention | 2
 Exe/Display.cs | CS1061 | NeedsAttention | 7
 Exe/Display.cs | CS1501 | NeedsAttention | 2
 Exe/Display.cs | CS1503 | NeedsAttention | 1
