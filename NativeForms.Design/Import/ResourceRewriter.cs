@@ -16,6 +16,8 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
   private readonly Dictionary<string, (int Width, int Height)> _sizes = new(StringComparer.Ordinal);
   private readonly HashSet<string> _managers = new(StringComparer.Ordinal);
   private readonly Dictionary<string, string> _fieldTypes = new(StringComparer.Ordinal);
+  private readonly HashSet<string> _undecoded = new(StringComparer.Ordinal);
+  private readonly HashSet<string> _read = new(StringComparer.Ordinal);
   private int _icon;
 
   internal string Rewrite(CompilationUnitSyntax root) {
@@ -28,13 +30,22 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
       foreach (var variable in body.Statements.OfType<LocalDeclarationStatementSyntax>().SelectMany(s => s.Declaration.Variables))
         if (variable.Initializer?.Value is ObjectCreationExpressionSyntax manager && DesignValue.LastIdentifier(manager.Type) == "ComponentResourceManager")
           _managers.Add(variable.Identifier.ValueText);
+      // Rows the designer reads by name (collection items: tree.Nodes, pick.Items1) are not properties for
+      // ApplyResources, which skips what it cannot assign; they are converted where they are read.
+      foreach (var read in body.DescendantNodes().OfType<InvocationExpressionSyntax>())
+        if (this.ResourceKey(read) is { } name)
+          _read.Add(name);
       foreach (var statement in body.Statements.OfType<ExpressionStatementSyntax>()) {
         if (statement.Expression is AssignmentExpressionSyntax { Right: ObjectCreationExpressionSyntax imageList } assignment
             && imageList.Type.ToString().Replace("global::", "", StringComparison.Ordinal) is "System.Windows.Forms.ImageList" or "ImageList")
           _lists.TryAdd(DesignValue.LastIdentifier(assignment.Left), new(ImageList.DefaultImageSize.Width, ImageList.DefaultImageSize.Height, [], true));
         if (statement.Expression is AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ImageStream" } left } set
-            && this.ResourceKey(set.Right) is { } key && form.Images.TryGetValue(key, out var images) && images.IsList)
-          _lists[DesignValue.LastIdentifier(left.Expression)] = images;
+            && this.ResourceKey(set.Right) is { } key) {
+          if (form.Images.TryGetValue(key, out var images) && images.IsList)
+            _lists[DesignValue.LastIdentifier(left.Expression)] = images;
+          else
+            _undecoded.Add(DesignValue.LastIdentifier(left.Expression));
+        }
         if (statement.Expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax {
               Name.Identifier.ValueText: "SetKeyName", Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Images" } owner },
             ArgumentList.Arguments: [{ Expression: LiteralExpressionSyntax { Token.Value: int index } }, { Expression: LiteralExpressionSyntax { Token.Value: string name } }] })
@@ -84,24 +95,32 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
       if (call.Name.Identifier.ValueText == "ApplyResources" && _managers.Contains(call.Expression.ToString())
           && invocation.ArgumentList.Arguments is [var target, { Expression: LiteralExpressionSyntax { Token.Value: string name } }, ..]) {
         var lines = new List<string>();
-        foreach (var entry in form.Data.Entries.Where(e => e.Name.StartsWith(name + ".", StringComparison.Ordinal))) {
-          if (DesignLocalization.Parse(entry.Name) is not (_, var member) || DesignResourceValue.FromEntry(entry) is not { } value) {
+        foreach (var entry in form.Data.Entries.Where(e => e.Name.StartsWith(name + ".", StringComparison.Ordinal) && !_read.Contains(e.Name))) {
+          if (DesignLocalization.Parse(entry.Name) is not (_, var member)
+              || (DesignResourceValue.FromEntry(entry)?.Code ?? this.SerializedCode(expression, entry)) is not { } code) {
             this.Record(expression, entry.Name, "Check the original resource converter.", MigrationOutcome.NeedsAttention);
             continue;
           }
-          lines.Add($"{target.Expression}.{CodeNames.EscapePath(member)} = {value.Code};");
+          lines.Add($"{target.Expression}.{CodeNames.EscapePath(member)} = {code};");
           form.Data.Remove(entry.Name);
         }
-        foreach (var (key, asset) in form.Images.Where(pair => pair.Key.StartsWith(name + ".", StringComparison.Ordinal)))
+        foreach (var (key, asset) in form.Images.Where(pair => pair.Key.StartsWith(name + ".", StringComparison.Ordinal) && !_read.Contains(pair.Key)))
           if (DesignLocalization.Parse(key) is (_, var member) && !asset.IsList && asset.Keys.Count == 1)
             lines.AddRange(this.ImageAssignment(target.Expression.ToString(), member, asset.Keys[0]));
         this.Record(expression, name, $"Moved {lines.Count} neutral settings to InitializeComponent.");
         return lines.ToArray();
       }
 
-      if (call.Name.Identifier.ValueText == "SetKeyName" && call.Expression is MemberAccessExpressionSyntax items
-          && _lists.GetValueOrDefault(DesignValue.LastIdentifier(items.Expression)) is { Keys.Count: > 0 })
-        return [];
+      if (call.Name.Identifier.ValueText == "SetKeyName" && call.Expression is MemberAccessExpressionSyntax items) {
+        var named = DesignValue.LastIdentifier(items.Expression);
+        if (_lists.GetValueOrDefault(named) is { Keys.Count: > 0 })
+          return [];
+        // The images did not convert, so there is no entry to name.
+        if (_undecoded.Contains(named)) {
+          this.Record(expression, named + ".ImageStream", "The image list stream did not convert; its key names stay with it.", MigrationOutcome.NeedsAttention);
+          return [$"\n#if {WinFormsFallbacks.OriginalSymbol}\n{expression};\n#endif\n;"];
+        }
+      }
     }
 
     if (expression is not AssignmentExpressionSyntax assignment || !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
@@ -140,6 +159,10 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
         this.Record(expression, resource, "Use the neutral property value in the form.");
         return [$"{left} = {value.Code};"];
       }
+      if (form.Data.Find(resource) is { } serialized && this.SerializedCode(expression, serialized) is { } code) {
+        form.Data.Remove(resource);
+        return [$"{left} = {code};"];
+      }
       this.Record(assignment, resource, "Unrecognized resource. Original assignment preserved for manual conversion.", MigrationOutcome.NeedsAttention);
       return [$"\n#if {WinFormsFallbacks.OriginalSymbol}\n{assignment};\n#endif\n;"];
     }
@@ -149,6 +172,8 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
   }
 
   private string[] ImageAssignment(string owner, string member, string source) {
+    if (member == "Cursor")
+      return [$"{owner}.Cursor = global::Hawkynt.NativeForms.Cursor.FromBytes({source});"];
     if (member == "Icon" && this.IsForm(owner)) {
       var temp = "__icon" + _icon++;
       return [$"var {temp} = {Drawing}ImageDecoder.Decode({source});", $"{owner}.SetIcon({temp}.Width, {temp}.Height, {temp}.Frames[0].Argb);"];
@@ -187,6 +212,56 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
       MigrationOutcome.NeedsAttention);
     return base.VisitObjectCreationExpression(node);
   }
+
+  /// <summary>
+  /// A serialized object as code (a tree node, a list item, a string array, a value type), with a report
+  /// entry and one for each thing it leaves out, or <see langword="null"/> with the reason reported.
+  /// </summary>
+  private string? SerializedCode(SyntaxNode at, ResxEntry entry) {
+    if (entry is not { Kind: ResxValueKind.Serialized, Value: { } text })
+      return null;
+    try {
+      var payload = System.Convert.FromBase64String(text);
+      if (SerializedValues.TypeOf(payload) is { } type && LegacyImages.DataMember(type) is not null)
+        return null; // An image the resource pass could not read; it has reported why.
+      var decoded = SerializedValues.Decode(payload);
+      this.Record(at, entry.Name, $"Wrote the serialized {decoded.TypeName} as code.");
+      foreach (var note in decoded.Notes)
+        this.Record(at, entry.Name, note.Detail, note.Outcome);
+      return decoded.Code;
+    } catch (FormatException e) {
+      this.Record(at, entry.Name, "Serialized value kept in the .resx. " + e.Message, MigrationOutcome.NeedsAttention);
+      return null;
+    }
+  }
+
+  /// <summary>A resource read inside an expression (an AddRange element, a local's initializer), as its value.</summary>
+  private ExpressionSyntax? NestedResource(ExpressionSyntax node) {
+    if (form is null || this.ResourceKey(node) is not { } key
+        || node.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault()?.Identifier.ValueText != "InitializeComponent")
+      return null;
+    if (form.Images.TryGetValue(key, out var image) && !image.IsList && image.Keys.Count == 1) {
+      this.Record(node, key, "Use the typed image bytes.");
+      return ParseExpression($"{Drawing}AnimatedImage.Decode({image.Keys[0]})").WithTriviaFrom(node);
+    }
+    if (form.Data.Find(key) is not { } entry)
+      return null;
+    var code = DesignResourceValue.FromEntry(entry)?.Code ?? this.SerializedCode(node, entry);
+    if (code is null)
+      return null;
+    if (entry.Kind != ResxValueKind.Serialized)
+      this.Record(node, key, "Use the neutral value in the form.");
+    form.Data.Remove(key);
+    var value = ParseExpression(code);
+    return (value is ObjectCreationExpressionSyntax or LiteralExpressionSyntax or ArrayCreationExpressionSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax
+      ? value : ParenthesizedExpression(value)).WithTriviaFrom(node);
+  }
+
+  public override SyntaxNode? VisitCastExpression(CastExpressionSyntax node) => this.NestedResource(node) ?? base.VisitCastExpression(node);
+
+  public override SyntaxNode? VisitParenthesizedExpression(ParenthesizedExpressionSyntax node) => this.NestedResource(node) ?? base.VisitParenthesizedExpression(node);
+
+  public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) => this.NestedResource(node) ?? base.VisitInvocationExpression(node);
 
   public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) {
     if (this.ImageProperty(node) is { } source)

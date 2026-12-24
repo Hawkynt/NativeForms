@@ -2189,12 +2189,29 @@ line. A name that matches no converted `.resx` (a form's own file, a resource em
 stays as written and is listed as needing attention.
 
 A form's images move to an editable sibling file such as `HomeAssets.resx`. Embedded and linked
-bitmaps become PNG bytes with transparency. Icons keep their ICO data. Each supported
-`ImageList` stream becomes individual PNG entries, with the original keys passed to `AddPng`.
-The importer reads known records with `System.Formats.Nrbf`, never executes serialized classes,
-and handles the downlevel 0x101 image-list format with an optional mask. It only follows image
-links inside the imported tree. Unsupported or damaged data stays in the source resource file
-and appears in the report. An existing asset file prevents publication of the staged output.
+bitmaps become PNG bytes with transparency. Icons and cursors keep their ICO and CUR data; a form's
+`Cursor` becomes `Cursor.FromBytes`. A metafile saved as PNG converts; a vector EMF or WMF is
+reported. Each supported `ImageList` stream becomes individual PNG entries, with the keys of
+`Images.SetKeyName` passed to `AddPng`. Colour strips of 4, 8, 16, 24 and 32 bits and the 1-bit mask
+decode pixel for pixel; the report names the strip's depth, and `ColorDepth` stays at 32 bits so the
+images are not reduced a second time. In code-behind, `a.ImageStream = b.ImageStream` becomes
+`a.Clear(); a.AddRange(b);` and `Images.SetKeyName` becomes `SetKeyName`.
+
+Other binary-serialized values become code where `InitializeComponent` reads them, also inside an
+`AddRange` array or a local's initializer: a `TreeNode` with its children, icons, check state and
+colours; a `ListViewItem` with its sub-items, icon and check state; a string array such as
+`TextBox.Lines`; and the value types of older designers (`Point`, `Size`, `Rectangle`, `Color`,
+`Font`, `Padding`). What the toolkit has no member for (a node's `Name` and `NodeFont`, an item's own
+colours, font and group, a `Tag` object) is listed in the report. Typed values in converter text
+keep their form, and a font size in px, in, mm or doc becomes points (pixels at 96 DPI).
+
+The importer reads the records with `System.Formats.Nrbf`, never executes serialized classes, and
+handles the downlevel 0x101 image-list format with an optional mask. A serialized value in a
+culture file, in application resources or of an unknown type stays in the resource file, and the
+report names its type and size. Linked text files (with their encoding), byte arrays and streams
+are embedded, so the accessor generator sees them. The importer only follows links inside the
+imported tree. Unsupported or damaged data stays in the source resource file and appears in the
+report. An existing asset file prevents publication of the staged output.
 
 ### Imported settings
 

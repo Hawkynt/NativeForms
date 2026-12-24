@@ -114,6 +114,9 @@ internal sealed class DesignLocalizationTests {
       ("255, 128, 0", "System.Drawing.Color, System.Drawing", "Color.FromArgb(255, 128, 0)"),
       ("2, 2, 2, 2", "System.Windows.Forms.Padding, System.Windows.Forms", "new Padding(2)"),
       ("Microsoft Sans Serif, 8.25pt", "System.Drawing.Font, System.Drawing", "new Font(\"Microsoft Sans Serif\", 8.25F)"),
+      ("Segoe UI, 12px, style=Bold", "System.Drawing.Font, System.Drawing", "new Font(\"Segoe UI\", 9F, FontStyle.Bold)"),
+      ("Arial, 1in", "System.Drawing.Font, System.Drawing", "new Font(\"Arial\", 72F)"),
+      ("Arial, 300doc", "System.Drawing.Font, System.Drawing", "new Font(\"Arial\", 72F)"),
       ("Top, Bottom, Left", "System.Windows.Forms.AnchorStyles, System.Windows.Forms", "AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left"),
     ];
 

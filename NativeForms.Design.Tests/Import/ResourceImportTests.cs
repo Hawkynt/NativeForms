@@ -101,7 +101,9 @@ internal sealed class ResourceImportTests : ImportFixture {
     var result = await this.Import();
     Assert.That(result.Report.Items.Any(i => i.Item == "images.ImageStream" && i.Outcome == MigrationOutcome.NeedsAttention), Is.True);
     Assert.That(this.Read("Home.resx"), Does.Contain("AQID"));
-    Assert.That(this.Read("Home.Designer.cs"), Does.Contain("#if WINFORMS_ORIGINAL").And.Contain("resources.GetObject"));
+    Assert.That(this.Read("Home.Designer.cs"), Does.Contain("#if WINFORMS_ORIGINAL").And.Contain("resources.GetObject")
+      .And.Contain("this.images.Images.SetKeyName(0, \"Original\")").And.Not.Contain("this.images.SetKeyName("), "no key for an image that was not converted");
+    Assert.That(result.Report.Items.Any(i => i.Item == "images.ImageStream" && i.Detail.Contains("key names", StringComparison.Ordinal)), Is.True);
     Assert.That(DesignDocument.Parse(this.Read("Home.Designer.cs")).HasErrors, Is.False);
     this.Compile(result);
   }
@@ -346,7 +348,221 @@ internal sealed class ResourceImportTests : ImportFixture {
     this.Compile(result);
   }
 
-  private void Compile(ProjectImportResult result) {
+  private static string Data(string name, byte[] payload, string? type = null)
+    => type is null
+      ? $"""<data name="{name}" mimetype="application/x-microsoft.net.object.binary.base64"><value>{Convert.ToBase64String(payload)}</value></data>"""
+      : $"""<data name="{name}" type="{type}" mimetype="application/x-microsoft.net.object.bytearray.base64"><value>{Convert.ToBase64String(payload)}</value></data>""";
+
+  [Test]
+  public async Task Localizable_form_with_serialized_nodes_items_lines_and_an_image_list_builds_and_runs_with_nothing_guarded() {
+    this.Write("Store.csproj", WinFormsProject);
+    this.Write("Home.cs", """
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Home : Form {
+        public Home() { InitializeComponent(); }
+        public void CopyTo(ImageList other) {
+          other.ImageStream = images.ImageStream;
+          other.Images.SetKeyName(0, "first");
+        }
+      }
+      """);
+    this.Write("Home.Designer.cs", """
+      namespace Store;
+      partial class Home {
+        private System.ComponentModel.IContainer components = null;
+        private System.Windows.Forms.ImageList images;
+        private System.Windows.Forms.TreeView tree;
+        private System.Windows.Forms.ListView list;
+        private System.Windows.Forms.TextBox notes;
+        private System.Windows.Forms.ComboBox pick;
+        private void InitializeComponent() {
+          this.components = new System.ComponentModel.Container();
+          System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Home));
+          System.Windows.Forms.ListViewItem listViewItem1 = ((System.Windows.Forms.ListViewItem)(resources.GetObject("list.Items")));
+          System.Windows.Forms.ListViewItem listViewItem2 = ((System.Windows.Forms.ListViewItem)(resources.GetObject("list.Items1")));
+          this.images = new System.Windows.Forms.ImageList(this.components);
+          this.tree = new System.Windows.Forms.TreeView();
+          this.list = new System.Windows.Forms.ListView();
+          this.notes = new System.Windows.Forms.TextBox();
+          this.pick = new System.Windows.Forms.ComboBox();
+          this.SuspendLayout();
+          //
+          // images
+          //
+          this.images.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("images.ImageStream")));
+          this.images.TransparentColor = System.Drawing.Color.Transparent;
+          this.images.Images.SetKeyName(0, "red.png");
+          this.images.Images.SetKeyName(1, "grey.png");
+          this.images.Images.SetKeyName(2, "yellow.png");
+          //
+          // tree
+          //
+          resources.ApplyResources(this.tree, "tree");
+          this.tree.ImageList = this.images;
+          this.tree.Name = "tree";
+          this.tree.Nodes.AddRange(new System.Windows.Forms.TreeNode[] {
+          ((System.Windows.Forms.TreeNode)(resources.GetObject("tree.Nodes"))),
+          ((System.Windows.Forms.TreeNode)(resources.GetObject("tree.Nodes1")))});
+          //
+          // list
+          //
+          resources.ApplyResources(this.list, "list");
+          this.list.Items.AddRange(new System.Windows.Forms.ListViewItem[] {
+          listViewItem1,
+          listViewItem2});
+          this.list.Name = "list";
+          this.list.SmallImageList = this.images;
+          //
+          // notes
+          //
+          resources.ApplyResources(this.notes, "notes");
+          this.notes.Name = "notes";
+          //
+          // pick
+          //
+          resources.ApplyResources(this.pick, "pick");
+          this.pick.Items.AddRange(new object[] {
+          resources.GetString("pick.Items"),
+          resources.GetString("pick.Items1")});
+          this.pick.Name = "pick";
+          //
+          // Home
+          //
+          resources.ApplyResources(this, "$this");
+          this.Controls.Add(this.tree);
+          this.Controls.Add(this.list);
+          this.Controls.Add(this.notes);
+          this.Controls.Add(this.pick);
+          this.Cursor = ((System.Windows.Forms.Cursor)(resources.GetObject("$this.Cursor")));
+          this.Name = "Home";
+          this.ResumeLayout(false);
+          this.PerformLayout();
+        }
+      }
+      """);
+    var stream = LegacyImageTests.Streamer(LegacyImageTests.ImageListStream(2, 2, 24, mask: true, LegacyImageTests.Three));
+    var png = PngWriter.EncodeRgba(1, 1, [unchecked((int)0xFF112233)]);
+    byte[] cursor = [0, 0, 2, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0x30, 0, 0, 0, 0x16, 0, 0, 0, .. png];
+    BitConverter.TryWriteBytes(cursor.AsSpan(14), png.Length);
+    var root = SerializedValueTests.Node("Documents", name: "Documents", imageKey: "yellow.png",
+      children: [SerializedValueTests.Node("Report", name: "Report", isChecked: true, image: 1, tip: "Quarterly")]);
+    this.Write("Home.resx", $"""
+      <root>
+        <metadata name="$this.Localizable" type="System.Boolean, mscorlib"><value>True</value></metadata>
+        {Data("images.ImageStream", stream)}
+        <data name="tree.Location" type="System.Drawing.Point, System.Drawing"><value>12, 12</value></data>
+        <data name="tree.Size" type="System.Drawing.Size, System.Drawing"><value>200, 150</value></data>
+        {Data("tree.Nodes", NrbfWriter.Write(root))}
+        {Data("tree.Nodes1", NrbfWriter.Write(SerializedValueTests.Node("Archive")))}
+        <data name="list.Location" type="System.Drawing.Point, System.Drawing"><value>220, 12</value></data>
+        {Data("list.Items", NrbfWriter.Write(SerializedValueTests.Item("Alpha", image: 0, subItems: ["2 KB"])))}
+        {Data("list.Items1", NrbfWriter.Write(SerializedValueTests.Item("Beta", isChecked: true)))}
+        <data name="notes.Multiline" type="System.Boolean, mscorlib"><value>True</value></data>
+        {Data("notes.Lines", NrbfWriter.Write(new string?[] { "First line", "Second line" }))}
+        <data name="notes.Font" type="System.Drawing.Font, System.Drawing"><value>Segoe UI, 12px, style=Bold</value></data>
+        <data name="pick.Items" xml:space="preserve"><value>Small</value></data>
+        <data name="pick.Items1" xml:space="preserve"><value>Large</value></data>
+        <data name="$this.Text" xml:space="preserve"><value>Files</value></data>
+        {Data("$this.Cursor", cursor, "System.Windows.Forms.Cursor, System.Windows.Forms")}
+      </root>
+      """);
+    this.Write("Home.de.resx", $"""
+      <root>
+        <data name="$this.Text" xml:space="preserve"><value>Dateien</value></data>
+        {Data("tree.Nodes1", NrbfWriter.Write(SerializedValueTests.Node("Archiv")))}
+      </root>
+      """);
+    var result = await this.Import();
+    var designer = this.Read("Home.Designer.cs");
+    var code = this.Read("Home.cs");
+    // The compile check runs without the resource generators, so it misses the assets class (#577).
+    var attention = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention && !i.Detail.Contains("'HomeAssets'", StringComparison.Ordinal)).ToList();
+    Assert.Multiple(() => {
+      Assert.That(designer + code, Does.Not.Contain("WINFORMS_ORIGINAL").And.Not.Contain("GetObject").And.Not.Contain("GetString"), designer + code);
+      Assert.That(code, Does.Contain("other.Clear();").And.Contain("other.AddRange(images);").And.Contain("other.SetKeyName(0, \"first\");"), code);
+      Assert.That(attention.Select(i => (i.File, i.Item)), Is.EqualTo(new[] { ("Home.de.resx", "tree.Nodes1") }), string.Join("\n", attention.Select(i => i.Detail)));
+      Assert.That(attention[0].Detail, Does.Contain("System.Windows.Forms.TreeNode"));
+      Assert.That(result.Report.Items.Single(i => i.Item == "images.ImageStream" && i.File == "Home.resx").Detail, Does.Contain("from a 24-bit strip"));
+      Assert.That(this.Read("Home.resx"), Does.Not.Contain("binary.base64"));
+      Assert.That(DesignDocument.Parse(designer).Diagnostics, Is.Empty, designer);
+    });
+
+    var form = (Form)this.Run(result);
+    var images = Field<ImageList>(form, "images");
+    var tree = Field<TreeView>(form, "tree");
+    var list = Field<ListView>(form, "list");
+    var notes = Field<TextBox>(form, "notes");
+    var pick = Field<ComboBox>(form, "pick");
+    Assert.Multiple(() => {
+      Assert.That(images.Count, Is.EqualTo(3));
+      for (var i = 0; i < 3; ++i)
+        Assert.That(Pixels(images, i), Is.EqualTo(LegacyImageTests.Three[i]), $"image {i} is pixel-identical");
+      Assert.That(images.IndexOfKey("grey.png"), Is.EqualTo(1));
+      Assert.That(tree.Nodes.Select(n => n.Text), Is.EqualTo(new[] { "Documents", "Archive" }));
+      Assert.That(tree.Nodes[0].ImageKey, Is.EqualTo("yellow.png"));
+      var report = tree.Nodes[0].Nodes.Single();
+      Assert.That((report.Text, report.Checked, report.ImageIndex, report.ToolTipText), Is.EqualTo(("Report", true, 1, "Quarterly")));
+      Assert.That(list.Items.Select(i => i.Text), Is.EqualTo(new[] { "Alpha", "Beta" }));
+      Assert.That(list.Items[0].SubItems, Is.EqualTo(new[] { "2 KB" }));
+      Assert.That(list.Items[1].Checked, Is.True);
+      Assert.That(notes.Lines, Is.EqualTo(new[] { "First line", "Second line" }));
+      Assert.That(notes.Font.SizeInPoints, Is.EqualTo(9f).Within(0.001f), "12px at 96 DPI is 9pt");
+      Assert.That(pick.Items.Cast<object>(), Is.EqualTo(new[] { "Small", "Large" }));
+      Assert.That(form.Text, Is.EqualTo("Files"));
+      Assert.That(form.Cursor.Kind, Is.EqualTo(CursorKind.Custom));
+    });
+    using var copy = new ImageList(new System.Drawing.Size(2, 2));
+    copy.Add([0, 0, 0, 0]);
+    form.GetType().GetMethod("CopyTo")!.Invoke(form, [copy]);
+    Assert.That((copy.Count, copy.IndexOfKey("first"), copy.IndexOfKey("grey.png")), Is.EqualTo((3, 0, 1)));
+  }
+
+  [Test]
+  public async Task Linked_text_and_byte_files_are_embedded_for_the_accessor_generator() {
+    this.Write("Store.csproj", WinFormsProject);
+    this.Write("Properties/Resources.Designer.cs", "namespace Store.Properties; internal class Resources { private static System.Resources.ResourceManager resourceMan; }");
+    File.WriteAllBytes(Path.Combine(this.Input, "Properties", "readme.txt"), [0x47, 0x72, 0xFC, 0xDF, 0x65]);
+    File.WriteAllBytes(Path.Combine(this.Input, "Properties", "data.bin"), [1, 2, 3]);
+    File.WriteAllBytes(Path.Combine(this.Input, "Properties", "ding.wav"), [4, 5]);
+    this.Write("Properties/Resources.resx", $"""
+      <root>
+        <data name="Readme" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>readme.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value></data>
+        <data name="Data" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>data.bin;System.Byte[], mscorlib</value></data>
+        <data name="Ding" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>ding.wav;System.IO.MemoryStream, mscorlib</value></data>
+        <data name="Missing" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>../outside.txt;System.String, mscorlib</value></data>
+        {Data("Lines", NrbfWriter.Write(new string?[] { "a" }))}
+      </root>
+      """);
+    var result = await this.Import();
+    var doc = ResxDocument.Load(Path.Combine(this.Output, "Properties", "Resources.resx"));
+    Assert.Multiple(() => {
+      Assert.That(doc.Find("Readme")!.Value, Is.EqualTo("Grüße"));
+      Assert.That(doc.Find("Data")!.GetBytes(), Is.EqualTo(new byte[] { 1, 2, 3 }));
+      Assert.That(doc.Find("Ding")!.GetBytes(), Is.EqualTo(new byte[] { 4, 5 }));
+      Assert.That(doc.Find("Missing")!.Kind, Is.EqualTo(ResxValueKind.FileReference));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.Item), Is.EquivalentTo(new[] { "Missing", "Lines" }));
+      Assert.That(result.Report.Items.Single(i => i.Item == "Lines").Detail, Does.Contain("System.String[]"));
+    });
+  }
+
+  /// <summary>Compiles the converted project with the resource generators and creates the form <c>Store.Home</c>.</summary>
+  private object Run(ProjectImportResult result) {
+    var compilation = this.Compile(result).WithAssemblyName("Converted" + Guid.NewGuid().ToString("N"));
+    using var image = new MemoryStream();
+    var emitted = compilation.Emit(image);
+    Assert.That(emitted.Success, Is.True, string.Join("\n", emitted.Diagnostics));
+    var assembly = System.Reflection.Assembly.Load(image.ToArray());
+    return Activator.CreateInstance(assembly.GetType("Store.Home")!)!;
+  }
+
+  private static int[] Pixels(ImageList images, int index)
+    => (int[])typeof(ImageList).GetMethod("GetPixels", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(images, [index])!;
+
+  private static T Field<T>(object owner, string name)
+    => (T)owner.GetType().GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(owner)!;
+
+  private Compilation Compile(ProjectImportResult result) {
     var project = XDocument.Load(result.EntryPoint);
     var removed = project.Descendants("Compile").Select(c => (string?)c.Attribute("Remove")).Where(f => f != null).ToHashSet();
     var trees = Directory.GetFiles(this.Output, "*.cs", SearchOption.AllDirectories)
@@ -358,6 +574,8 @@ internal sealed class ResourceImportTests : ImportFixture {
     driver.RunGeneratorsAndUpdateCompilation(input, out var output, out var diagnostics);
     var errors = diagnostics.Concat(output.GetDiagnostics()).Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
     Assert.That(errors, Is.Empty, string.Join("\n", errors) + "\n" + this.Read("Home.Designer.cs"));
+
+    return output;
   }
 
   private sealed class FileText(string path) : AdditionalText {

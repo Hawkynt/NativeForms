@@ -13,6 +13,18 @@ https://github.com/dotnet/winforms/blob/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f
 https://github.com/dotnet/winforms/blob/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/System.Private.Windows.Core/src/System/IO/Compression/RunLengthEncoder.cs
 https://github.com/dotnet/winforms/blob/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/test/integration/WinformsControlsTest/TreeViewTest.resx
 
+The serialized value importer reads the members that TreeNode, ListViewItem,
+ListViewSubItem, OwnerDrawPropertyBag and ImageList (its ImageStream setter and
+ColorDepth) write in dotnet/winforms, and the fields of System.Drawing.Color in
+dotnet/runtime.
+
+https://github.com/dotnet/winforms/blob/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/System.Windows.Forms/System/Windows/Forms/Controls/TreeView/TreeNode.cs
+https://github.com/dotnet/winforms/blob/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/System.Windows.Forms/System/Windows/Forms/Controls/ListView/ListViewItem.cs
+https://github.com/dotnet/winforms/blob/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/System.Windows.Forms/System/Windows/Forms/Controls/ListView/ListViewItem.ListViewSubItem.cs
+https://github.com/dotnet/winforms/blob/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/System.Windows.Forms/System/Windows/Forms/OwnerDrawPropertyBag.cs
+https://github.com/dotnet/winforms/blob/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/System.Windows.Forms/System/Windows/Forms/Components/ImageList/ImageList.cs
+https://github.com/dotnet/runtime/blob/890ea413d7f80a3c758c495df72a27bd691d737a/src/libraries/System.Drawing.Primitives/src/System/Drawing/Color.cs
+
 The MIT License (MIT)
 
 Copyright (c) .NET Foundation and Contributors

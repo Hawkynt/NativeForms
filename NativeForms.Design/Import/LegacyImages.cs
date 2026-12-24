@@ -13,7 +13,18 @@ internal static class LegacyImages {
   private const int MaxBytes = 64 * 1024 * 1024;
   private const int MaxPixels = MaxBytes / 4;
 
-  internal sealed record Result(string Kind, int Width, int Height, IReadOnlyList<byte[]> Images);
+  /// <summary>What a payload holds. <paramref name="ColorDepth"/> is the bits per pixel of an image list's
+  /// colour strip, which WinForms reports as the list's ColorDepth once the stream is set; 0 otherwise.</summary>
+  internal sealed record Result(string Kind, int Width, int Height, IReadOnlyList<byte[]> Images, int ColorDepth = 0);
+
+  /// <summary>The serialized types whose bytes are an image, and the member that holds them.</summary>
+  internal static string? DataMember(string type) => type switch {
+    "System.Windows.Forms.ImageListStreamer" or "System.Drawing.Bitmap" or "System.Drawing.Image" or "System.Drawing.Imaging.Metafile" => "Data",
+    "System.Drawing.Icon" => "IconData",
+    // .NET Framework's Cursor.GetObjectData; ResX normally stores a cursor as a byte array instead.
+    "System.Windows.Forms.Cursor" => "CursorData",
+    _ => null,
+  };
 
   internal static Result Decode(byte[] payload) {
     if (payload.Length > MaxBytes)
@@ -24,15 +35,14 @@ internal static class LegacyImages {
         if (NrbfDecoder.Decode(input) is not ClassRecord record)
           throw new FormatException("Expected a recognized image record.");
         var type = record.TypeName.FullName;
-        var field = type switch {
-          "System.Windows.Forms.ImageListStreamer" or "System.Drawing.Bitmap" => "Data",
-          "System.Drawing.Icon" => "IconData",
-          _ => throw new FormatException("Unsupported serialized resource type."),
-        };
+        var field = DataMember(type) ?? throw new FormatException($"Unsupported serialized resource type '{type}' ({payload.Length} bytes).");
         if (!record.MemberNames.Contains(field) || record.GetArrayRecord(field) is not SZArrayRecord<byte> bytes || bytes.Length > MaxBytes)
           throw new FormatException("Missing or invalid image data.");
         payload = bytes.GetArray();
       }
+      if (payload.AsSpan().StartsWith((ReadOnlySpan<byte>)[1, 0, 0, 0]) && payload.Length >= 44 && payload.AsSpan(40, 4).SequenceEqual(" EMF"u8)
+          || payload.AsSpan().StartsWith((ReadOnlySpan<byte>)[0xD7, 0xCD, 0xC6, 0x9A]))
+        throw new FormatException($"A metafile ({payload.Length} bytes) has no NativeForms decoder; export it as PNG.");
       if (payload.AsSpan().StartsWith("MSFt"u8))
         return ReadList(Expand(payload.AsSpan(4)));
       if (payload.AsSpan().StartsWith("IL"u8))
@@ -41,6 +51,8 @@ internal static class LegacyImages {
       var decoded = ImageDecoder.Decode(payload);
       if (payload.AsSpan().StartsWith((ReadOnlySpan<byte>)[0, 0, 1, 0]))
         return new("Icon", decoded.Width, decoded.Height, [payload]);
+      if (payload.AsSpan().StartsWith((ReadOnlySpan<byte>)[0, 0, 2, 0]))
+        return new("Cursor", decoded.Width, decoded.Height, [payload]);
       if (decoded.IsAnimated)
         return new("Animation", decoded.Width, decoded.Height, [payload]);
       var png = PngWriter.EncodeRgba(decoded.Width, decoded.Height, decoded.Frames[0].Argb);
@@ -75,8 +87,8 @@ internal static class LegacyImages {
     if (width == 0 || height == 0 || count > 16384 || (long)width * height * count > MaxPixels)
       throw new FormatException("Invalid image list dimensions.");
     data = data[28..];
-    var strip = ReadBitmap(ref data, mask: false);
-    var mask = hasMask ? ReadBitmap(ref data, mask: true) : default;
+    var strip = ReadBitmap(ref data, mask: false, out var depth);
+    var mask = hasMask ? ReadBitmap(ref data, mask: true, out _) : default;
     if (strip.Width % width != 0 || strip.Height % height != 0 || strip.Width / width * (strip.Height / height) < count
         || hasMask && (mask.Width != strip.Width || mask.Height != strip.Height))
       throw new FormatException("Image list tiles and mask do not match the header.");
@@ -93,10 +105,10 @@ internal static class LegacyImages {
         }
       images.Add(PngWriter.EncodeRgba(width, height, argb));
     }
-    return new("ImageList", width, height, images);
+    return new("ImageList", width, height, images, depth);
   }
 
-  private static (int Width, int Height, int[] Argb) ReadBitmap(ref ReadOnlySpan<byte> data, bool mask) {
+  private static (int Width, int Height, int[] Argb) ReadBitmap(ref ReadOnlySpan<byte> data, bool mask, out int depth) {
     // The stream's bfSize can end at the palette. Find the next bitmap via the DWORD-padded rows.
     if (data.Length < 54 || !data.StartsWith("BM"u8) || Dword(data, 14) != 40 || Word(data, 26) != 1 || Dword(data, 30) != 0)
       throw new FormatException("Unsupported bitmap in image list.");
@@ -104,7 +116,7 @@ internal static class LegacyImages {
     var width = Dword(data, 18);
     var signedHeight = Dword(data, 22);
     var height = Math.Abs(signedHeight);
-    var depth = Word(data, 28);
+    depth = Word(data, 28);
     if (offset < 54 || width <= 0 || height == 0 || (long)width * height > MaxPixels
         || depth is not (1 or 4 or 8 or 16 or 24 or 32) || mask && depth != 1)
       throw new FormatException("Invalid image list bitmap geometry.");
