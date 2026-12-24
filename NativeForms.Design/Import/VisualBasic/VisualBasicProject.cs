@@ -404,20 +404,27 @@ internal sealed class VisualBasicProject {
   }
 
   /// <summary>A project-relative path spelled as the file on disk is, when only its case differs.</summary>
+  /// <remarks>
+  /// The walk runs even when the file is found: on Windows and macOS any case finds it, which says nothing
+  /// about the name a case-sensitive build will look for. An entry spelled exactly as asked wins over one
+  /// that only matches without case.
+  /// </remarks>
   private string ExactCase(string relative) {
-    if (relative.Length == 0 || File.Exists(ProjectImporter.Resolve(_folder, relative)))
+    if (relative.Length == 0)
       return relative;
     var current = _folder;
     var parts = relative.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
     var spelled = new List<string>();
     foreach (var part in parts) {
-      var match = Directory.Exists(current) ? Directory.EnumerateFileSystemEntries(current).Select(Path.GetFileName).FirstOrDefault(n => string.Equals(n, part, StringComparison.OrdinalIgnoreCase)) : null;
+      var entries = Directory.Exists(current) ? Directory.EnumerateFileSystemEntries(current).Select(Path.GetFileName).ToList() : [];
+      var match = entries.FirstOrDefault(n => string.Equals(n, part, StringComparison.Ordinal))
+        ?? entries.FirstOrDefault(n => string.Equals(n, part, StringComparison.OrdinalIgnoreCase));
       if (match is null)
         return relative;
       spelled.Add(match);
       current = Path.Combine(current, match);
     }
-    return string.Join('\\', spelled);
+    return spelled.SequenceEqual(parts, StringComparer.Ordinal) ? relative : string.Join('\\', spelled);
   }
 
   private static void RenameReferences(string project) {
