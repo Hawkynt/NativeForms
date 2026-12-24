@@ -1947,13 +1947,23 @@ corpus too, and the baseline changes the day it improves.
 
 `python tests/import-corpus/run.py --set wide --headless` runs 32 more real-world WinForms projects,
 one or more per control family and import feature (#478). CI runs them on Linux with the managed
-renderer on every pull request, beside the test matrix, so a change that moves a wide outcome refreshes
-its baseline in the same pull request (#623); the scheduled `import-corpus-wide.yml` workflow repeats the
-run weekly. Together with the core set they take about ten minutes on a developer machine, and a native
+renderer on every pull request and in the merge train, beside the test matrix (#623), with
+`--regressions-only`: a wide sample fails only when a build that succeeded fails, the sample no longer
+converts at all, fewer forms convert, or a form its baseline knows no longer opens or throws. Every other
+difference is drift: the run lists it in the job summary and in `artifacts/import-corpus/<sample>/drift.txt`
+and passes. The attention and diagnostic rows move both ways when one error unmasks another, and two
+importer changes that each match the baseline produce a third outcome together, so an exact comparison
+would let only one importer change into a merge-train batch at a time. A pull request therefore does not
+commit wide baselines; after each landing `generate.yml` runs the wide set on main with
+`--regressions-only --write-baselines`, which copies each `actual.txt` over its baseline only when the run
+passed, and commits the refreshed baselines with the coverage document derived from them. The core set
+stays exact everywhere, and the scheduled `import-corpus-wide.yml` workflow repeats the wide run weekly
+with the exact comparison, so main's baselines falling behind shows there. Together with the core set they take about ten minutes on a developer machine, and a native
 capture of every one of their forms would add more than that again. `--set all` runs both sets, and `--sample <name>` (repeatable) picks samples by name. To pin a
 new source, run `tests/import-corpus/pin.py <owner/repo> <commit> <folders…> --license <SPDX>
 --license-file <file> --set wide`; it lists the tree at that commit and writes each file's SHA-256.
-Add a `Wide(...)` case to `ImportCorpusTests`, run the sample and commit its `actual.txt` as the baseline.
+Add a `Wide(...)` case to `ImportCorpusTests`, run the sample and commit its `actual.txt` as the baseline
+(`--set wide --headless --regressions-only --sample <name> --write-baselines`).
 
 | Sample | Source and licence | Family or feature | Today |
 |---|---|---|---|
