@@ -108,11 +108,23 @@ public static class DesignRelocation {
     return new Mover(document, codeBehind, rootType).Run();
   }
 
+  /// <summary>
+  /// <see cref="Relocate(string, string?, string, Func{string, bool}?)"/> for the import: a statement
+  /// <paramref name="stays"/> accepts is designer code the import wrote and stays without a report.
+  /// </summary>
+  internal static DesignRelocationResult Relocate(string designerText, string? codeBehind, string rootType, Func<StatementSyntax, bool> stays) {
+    var document = DesignDocument.Parse(designerText, null, rootType);
+    if (document.HasErrors)
+      throw new InvalidOperationException("The document has errors: " + document.Diagnostics.First(d => d.IsError));
+
+    return new Mover(document, codeBehind, rootType, stays).Run();
+  }
+
   /// <summary>Whether a member is the <c>Dispose(bool)</c> a designer writes, give or take comments, braces and <c>this.</c>.</summary>
   internal static bool IsStandardDispose(MemberDeclarationSyntax member)
     => member is MethodDeclarationSyntax m && Mover.IsDispose(m) && Mover.IsStandardDispose(m);
 
-  private sealed class Mover(DesignDocument document, string? codeBehind, string rootType) {
+  private sealed class Mover(DesignDocument document, string? codeBehind, string rootType, Func<StatementSyntax, bool>? stays = null) {
     private readonly string _text = document.SourceText;
     private readonly string _nl = document.NewLine;
     private readonly ClassDeclarationSyntax? _class = document.ClassSyntax;
@@ -226,7 +238,7 @@ public static class DesignRelocation {
       if (document.MethodSyntax?.Body is not { } body)
         return [];
 
-      var foreign = document.Statements.Where(s => s.Kind == DesignStatementKind.Foreign).Select(s => s.Original!).ToHashSet();
+      var foreign = document.Statements.Where(s => s.Kind == DesignStatementKind.Foreign && stays?.Invoke(s.Original!) != true).Select(s => s.Original!).ToHashSet();
       foreach (var s in foreign.Where(IsJump).ToList()) {
         foreign.Remove(s);
         _kept.Add(new(DesignRelocationKind.Kept, Describe(s), "it changes the control flow") { Line = this.LineOf(s) });

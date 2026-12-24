@@ -140,7 +140,9 @@ internal static class LegacyDesignerCode {
     if (document.HasErrors || !document.HasInitializeComponent)
       return (designer, codeBehind);
 
-    var result = DesignRelocation.Relocate(designer, codeBehind.Length == 0 ? null : codeBehind, CodeBehind.RootType(codeBehind, document.Header) ?? document.RootType);
+    // The resource import ran first; a form's icon it turned into a local and a SetIcon call stays with the designed code.
+    var result = DesignRelocation.Relocate(designer, codeBehind.Length == 0 ? null : codeBehind, CodeBehind.RootType(codeBehind, document.Header) ?? document.RootType,
+      ResourceRewriter.IsIconStatement);
     var codeName = Path.GetFileName(codeFile);
     foreach (var entry in result.Entries) {
       switch (entry.Kind) {

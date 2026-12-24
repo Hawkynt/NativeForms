@@ -172,11 +172,28 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
     return null;
   }
 
+  private const string IconLocal = "__icon";
+
+  /// <summary>
+  /// Whether a statement is one of the two a form's icon becomes: the decoded icon's local, or the form's
+  /// <c>SetIcon</c> call that reads it. They are designer code the import wrote, so they stay together in
+  /// <c>InitializeComponent</c> however the hand-written statements around them move.
+  /// </summary>
+  internal static bool IsIconStatement(StatementSyntax statement) => statement switch {
+    LocalDeclarationStatementSyntax { Declaration.Variables: [{ Identifier.ValueText: var name, Initializer.Value: InvocationExpressionSyntax {
+        Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Decode", Expression: var decoder } } }] }
+      => name.StartsWith(IconLocal, StringComparison.Ordinal) && DesignValue.LastIdentifier(decoder) == "ImageDecoder",
+    ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "SetIcon" },
+        ArgumentList.Arguments: [{ Expression: MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax local } }, ..] } }
+      => local.Identifier.ValueText.StartsWith(IconLocal, StringComparison.Ordinal),
+    _ => false,
+  };
+
   private string[] ImageAssignment(string owner, string member, string source) {
     if (member == "Cursor")
       return [$"{owner}.Cursor = global::Hawkynt.NativeForms.Cursor.FromBytes({source});"];
     if (member == "Icon" && this.IsForm(owner)) {
-      var temp = "__icon" + _icon++;
+      var temp = IconLocal + _icon++;
       return [$"var {temp} = {Drawing}ImageDecoder.Decode({source});", $"{owner}.SetIcon({temp}.Width, {temp}.Height, {temp}.Frames[0].Argb);"];
     }
     return [$"{owner}.{CodeNames.EscapePath(member)} = {Drawing}AnimatedImage.Decode({source});"];

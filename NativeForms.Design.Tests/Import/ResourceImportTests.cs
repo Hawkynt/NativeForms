@@ -315,6 +315,101 @@ internal sealed class ResourceImportTests : ImportFixture {
 
   [Test]
   public async Task Only_a_form_icon_becomes_SetIcon_and_component_icons_are_assigned_as_images() {
+    this.WriteIconForm();
+    var result = await this.Import();
+    var designer = this.Read("Home.Designer.cs");
+    Assert.Multiple(() => {
+      Assert.That(designer, Does.Contain("this.errors.Icon = global::Hawkynt.NativeForms.Drawing.AnimatedImage.Decode("));
+      Assert.That(designer, Does.Contain("this.tray.Icon = global::Hawkynt.NativeForms.Drawing.AnimatedImage.Decode("));
+      Assert.That(designer, Does.Not.Contain("this.errors.SetIcon(").And.Not.Contain("this.tray.SetIcon("));
+      Assert.That(designer, Does.Contain("this.SetIcon(").And.Contain("this.popup.SetIcon("));
+    });
+    this.Compile(result);
+  }
+
+  [Test]
+  public async Task The_icon_code_the_import_writes_stays_in_the_designer_file_and_needs_no_attention() {
+    this.WriteIconForm();
+    var result = await this.Import();
+    var code = this.Read("Home.cs");
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("SetIcon(").And.Not.Contain("__icon"), "the relocation of hand-written statements leaves the icons alone");
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention && (i.Original ?? i.Item).Contains("__icon", StringComparison.Ordinal)), Is.Empty);
+    });
+  }
+
+  [Test]
+  public async Task A_single_file_forms_icons_follow_the_form_rule_and_stay_in_the_designer_file_it_is_split_into() {
+    this.Write("Legacy.csproj", """
+      <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="3.5">
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <RootNamespace>Legacy</RootNamespace>
+          <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
+        </PropertyGroup>
+        <ItemGroup>
+          <Reference Include="System" />
+          <Reference Include="System.Drawing" />
+          <Reference Include="System.Windows.Forms" />
+        </ItemGroup>
+        <ItemGroup>
+          <Compile Include="Form1.cs"><SubType>Form</SubType></Compile>
+          <EmbeddedResource Include="Form1.resx"><DependentUpon>Form1.cs</DependentUpon></EmbeddedResource>
+        </ItemGroup>
+        <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+      </Project>
+      """);
+    this.Write("Form1.cs", """
+      namespace Legacy
+      {
+      	public class Form1 : System.Windows.Forms.Form
+      	{
+      		private System.Windows.Forms.Form popup;
+      		private System.Windows.Forms.NotifyIcon tray;
+      		private System.ComponentModel.IContainer components;
+
+      		public Form1()
+      		{
+      			InitializeComponent();
+      		}
+
+      		#region Windows Form Designer generated code
+      		private void InitializeComponent()
+      		{
+      			this.components = new System.ComponentModel.Container();
+      			System.Resources.ResourceManager resources = new System.Resources.ResourceManager(typeof(Form1));
+      			this.popup = new System.Windows.Forms.Form();
+      			this.tray = new System.Windows.Forms.NotifyIcon(this.components);
+      			this.popup.Icon = ((System.Drawing.Icon)(resources.GetObject("popup.Icon")));
+      			this.tray.Icon = ((System.Drawing.Icon)(resources.GetObject("tray.Icon")));
+      			this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+      			this.Name = "Form1";
+      		}
+      		#endregion
+      	}
+      }
+      """);
+    File.WriteAllBytes(Path.Combine(this.Input, "Mark.png"), PngWriter.EncodeRgba(1, 1, [0x55555555]));
+    this.Write("Form1.resx", """
+      <root>
+        <data name="popup.Icon" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>Mark.png;System.Drawing.Icon, System.Drawing</value></data>
+        <data name="tray.Icon" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>Mark.png;System.Drawing.Icon, System.Drawing</value></data>
+        <data name="$this.Icon" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>Mark.png;System.Drawing.Icon, System.Drawing</value></data>
+      </root>
+      """);
+    var result = await this.Import("Legacy.csproj");
+    var designer = this.Read("Form1.Designer.cs");
+    Assert.Multiple(() => {
+      Assert.That(designer, Does.Contain("this.SetIcon(").And.Contain("this.popup.SetIcon(").And.Not.Contain("this.tray.SetIcon("), designer);
+      Assert.That(designer, Does.Contain("this.tray.Icon = global::Hawkynt.NativeForms.Drawing.AnimatedImage.Decode("), designer);
+      Assert.That(this.Read("Form1.cs"), Does.Not.Contain("SetIcon(").And.Not.Contain("__icon"));
+      // The generated Form1Assets only exists once the project builds; the check says so for each use.
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention && i.File.StartsWith("Form1", StringComparison.Ordinal) && i.Item != "CS0234"), Is.Empty,
+        string.Join("\n", result.Report.Items));
+    });
+  }
+
+  private void WriteIconForm() {
     this.WriteForm("""
         private System.ComponentModel.IContainer components;
         private System.Windows.Forms.ErrorProvider errors;
@@ -340,15 +435,6 @@ internal sealed class ResourceImportTests : ImportFixture {
         <data name="$this.Icon" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>Mark.png;System.Drawing.Icon, System.Drawing</value></data>
       </root>
       """);
-    var result = await this.Import();
-    var designer = this.Read("Home.Designer.cs");
-    Assert.Multiple(() => {
-      Assert.That(designer, Does.Contain("this.errors.Icon = global::Hawkynt.NativeForms.Drawing.AnimatedImage.Decode("));
-      Assert.That(designer, Does.Contain("this.tray.Icon = global::Hawkynt.NativeForms.Drawing.AnimatedImage.Decode("));
-      Assert.That(designer, Does.Not.Contain("this.errors.SetIcon(").And.Not.Contain("this.tray.SetIcon("));
-      Assert.That(designer, Does.Contain("this.SetIcon(").And.Contain("this.popup.SetIcon("));
-    });
-    this.Compile(result);
   }
 
   private static string Data(string name, byte[] payload, string? type = null)
