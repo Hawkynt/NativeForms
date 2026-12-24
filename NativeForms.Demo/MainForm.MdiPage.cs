@@ -30,9 +30,9 @@ internal sealed partial class MainForm {
         Command("Cascade", 16, 90, () => workspace.LayoutMdi(MdiLayout.Cascade)),
         Command("Tile side by side", 112, 140, () => workspace.LayoutMdi(MdiLayout.TileVertical)),
         Command("Tile stacked", 258, 110, () => workspace.LayoutMdi(MdiLayout.TileHorizontal)),
-        Command("Arrange icons", 374, 110, () => workspace.LayoutMdi(MdiLayout.ArrangeIcons)),
-        Command("New document", 490, 120, () => workspace.Controls.Add(this.MdiDocument())),
-        Command("Open MDI window", 616, 140, this.OpenMdiWindow),
+        Command("Arrange icons", 374, 124, () => workspace.LayoutMdi(MdiLayout.ArrangeIcons)),
+        Command("New document", 504, 134, () => workspace.Controls.Add(this.MdiDocument())),
+        Command("Open MDI window", 644, 154, this.OpenMdiWindow),
         workspace);
 
     var notes = this.MdiDocument("Notes.txt", "Owner-drawn caption and frame,\nthemed through IGraphics.");
