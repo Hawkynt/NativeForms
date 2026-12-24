@@ -257,6 +257,44 @@ internal sealed class ResourceImportTests : ImportFixture {
     this.Compile(result);
   }
 
+  [Test]
+  public async Task Only_a_form_icon_becomes_SetIcon_and_component_icons_are_assigned_as_images() {
+    this.WriteForm("""
+        private System.ComponentModel.IContainer components;
+        private System.Windows.Forms.ErrorProvider errors;
+        private System.Windows.Forms.NotifyIcon tray;
+        private Popup popup;
+        """, """
+        this.components = new System.ComponentModel.Container();
+        this.errors = new System.Windows.Forms.ErrorProvider(this.components);
+        this.tray = new System.Windows.Forms.NotifyIcon(this.components);
+        this.errors.Icon = ((System.Drawing.Icon)(resources.GetObject("errors.Icon")));
+        this.tray.Icon = ((System.Drawing.Icon)(resources.GetObject("tray.Icon")));
+        this.popup = new Popup();
+        this.popup.Icon = ((System.Drawing.Icon)(resources.GetObject("popup.Icon")));
+        this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+        """);
+    this.Write("Popup.cs", "namespace Store; public class Dialog : System.Windows.Forms.Form { } public class Popup : Dialog { }");
+    File.WriteAllBytes(Path.Combine(this.Input, "Mark.png"), PngWriter.EncodeRgba(1, 1, [0x55555555]));
+    this.Write("Home.resx", """
+      <root>
+        <data name="errors.Icon" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>Mark.png;System.Drawing.Icon, System.Drawing</value></data>
+        <data name="tray.Icon" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>Mark.png;System.Drawing.Icon, System.Drawing</value></data>
+        <data name="popup.Icon" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>Mark.png;System.Drawing.Icon, System.Drawing</value></data>
+        <data name="$this.Icon" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>Mark.png;System.Drawing.Icon, System.Drawing</value></data>
+      </root>
+      """);
+    var result = await this.Import();
+    var designer = this.Read("Home.Designer.cs");
+    Assert.Multiple(() => {
+      Assert.That(designer, Does.Contain("this.errors.Icon = global::Hawkynt.NativeForms.Drawing.AnimatedImage.Decode("));
+      Assert.That(designer, Does.Contain("this.tray.Icon = global::Hawkynt.NativeForms.Drawing.AnimatedImage.Decode("));
+      Assert.That(designer, Does.Not.Contain("this.errors.SetIcon(").And.Not.Contain("this.tray.SetIcon("));
+      Assert.That(designer, Does.Contain("this.SetIcon(").And.Contain("this.popup.SetIcon("));
+    });
+    this.Compile(result);
+  }
+
   private void Compile(ProjectImportResult result) {
     var project = XDocument.Load(result.EntryPoint);
     var removed = project.Descendants("Compile").Select(c => (string?)c.Attribute("Remove")).Where(f => f != null).ToHashSet();
