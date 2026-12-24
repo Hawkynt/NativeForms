@@ -116,6 +116,12 @@ internal sealed class ImportCorpusTests {
     }
     var project = result.Project;
     File.Copy(result.ReportPath, Path.Combine(output, "report.json"), overwrite: true);
+    // run.py --visual runs the converted forms from their build after this test (#477).
+    if (winForms && result.Built is true && Environment.GetEnvironmentVariable("NATIVEFORMS_KEEP_CONVERTED") == "1")
+      CopyFolder(converted, Path.Combine(corpus, "converted", sample));
+    // The visual comparison with the original build (#477, run.py --visual) reads the project to build from here.
+    if (winForms)
+      File.WriteAllText(Path.Combine(output, "source.txt"), source);
 
     var rows = ReportRows(project.Report.Items);
     var entry = Path.GetFileName(project.EntryPoint);
@@ -123,11 +129,12 @@ internal sealed class ImportCorpusTests {
     rows.Add($"{entry} | forms | {project.Forms.Count}");
     foreach (var form in project.Forms.Order(StringComparer.Ordinal)) {
       var relative = Path.GetRelativePath(converted, form).Replace('\\', '/');
-      if (winForms)
-        rows.AddRange(SourceRows(Path.Combine(Path.GetDirectoryName(input)!, relative), relative));
+      var original = winForms ? Path.Combine(Path.GetDirectoryName(input)!, relative) : null;
+      if (original is not null)
+        rows.AddRange(SourceRows(original, relative));
       var snapshot = Path.Combine(output, relative.Replace('/', '_') + ".png");
       try {
-        if (!OpenAndRender(form, relative, snapshot, winForms, rows))
+        if (!OpenAndRender(form, relative, snapshot, original, rows))
           continue;
       } catch (Exception e) when (e is not AssertionException) {
         rows.Add($"{relative} | exception | {e.GetType().Name}");
@@ -140,6 +147,14 @@ internal sealed class ImportCorpusTests {
     Compare(corpus, output, sample, [.. rows.GroupBy(row => row).Select(group => $"{group.Key} | {group.Count()}")]);
   }
 
+  private static void CopyFolder(string from, string to) {
+    foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories)) {
+      var target = Path.Combine(to, Path.GetRelativePath(from, file));
+      Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+      File.Copy(file, target, overwrite: true);
+    }
+  }
+
   private static void Compare(string corpus, string output, string sample, string[] rows) {
     var actual = rows.Order(StringComparer.Ordinal).ToArray();
     File.WriteAllLines(Path.Combine(output, "actual.txt"), actual);
@@ -149,7 +164,8 @@ internal sealed class ImportCorpusTests {
   }
 
   /// <summary>Opens one converted form in the designer and renders it; records every way it falls short.</summary>
-  private static bool OpenAndRender(string form, string relative, string snapshot, bool winForms, List<string> rows) {
+  private static bool OpenAndRender(string form, string relative, string snapshot, string? original, List<string> rows) {
+    var winForms = original is not null;
     var prompts = new SmokePrompts();
     var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog, loadProjectCatalogs: false);
     if (!window.Open(form)) {
@@ -186,10 +202,41 @@ internal sealed class ImportCorpusTests {
       var (width, height, _) = ImageDecoder.DecodePng(png);
       Assert.That((width, height), Is.EqualTo((scene.Root.Width, scene.Root.Height)), relative);
       File.WriteAllBytes(snapshot, png);
+      if (original is not null)
+        WriteBounds(original, document.Header, scene, Path.ChangeExtension(snapshot, ".bounds.txt"));
       return true;
     } finally {
       window.Close();
     }
+  }
+
+  /// <summary>
+  /// Writes where the converted form shows each component the original designer code creates, in client
+  /// coordinates, under the original form's type name and the converted one:
+  /// <c>type | Namespace.MainForm</c>, <c>converted | Namespace.MainForm</c>, <c>client | width | height</c>,
+  /// then <c>name | x | y | width | height</c> or <c>name | missing</c>. The visual comparison (#477) opens
+  /// both types from their builds and compares the controls the original designer code creates.
+  /// </summary>
+  private static void WriteBounds(string original, DesignTypeHeader converted, DesignScene scene, string file) {
+    if (!File.Exists(original) || !original.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+      return;
+
+    var source = DesignDocument.Parse(File.ReadAllText(original));
+    var lines = new List<string> {
+      "type | " + FullName(source.Header),
+      "converted | " + FullName(converted),
+      FormattableString.Invariant($"client | {scene.Root.Width} | {scene.Root.Height}"),
+    };
+    foreach (var component in source.Components) {
+      var bounds = scene.BoundsOf(component.Name);
+      lines.Add(bounds.IsEmpty
+        ? component.Name + " | missing"
+        : FormattableString.Invariant($"{component.Name} | {bounds.X} | {bounds.Y} | {bounds.Width} | {bounds.Height}"));
+    }
+
+    File.WriteAllLines(file, lines);
+
+    static string FullName(DesignTypeHeader header) => (header.Namespace.Length > 0 ? header.Namespace + "." : "") + header.Name;
   }
 
   /// <summary>

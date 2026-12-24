@@ -1995,6 +1995,39 @@ Most of the types still listed as untested there (list boxes, date pickers, up-d
 bars, masked text boxes, error providers) live in `controls`, which the importer refuses until it can
 follow project references outside the selected folder (#585).
 
+#### Original against conversion
+
+On Windows, `python tests/import-corpus/run.py --visual` also checks how the converted WinForms forms look
+(#477). After the corpus tests it builds each original project as authored, with the .NET SDK and then
+Visual Studio's MSBuild. A .NET Framework project whose reference assemblies the machine lacks is
+retargeted to 4.8, the runtime it runs on anyway; the report says so. Two small hosts under
+`tests/import-corpus/hosts`, built outside the tree, open the same form twice: the WinForms host (net48
+for .NET Framework builds, net10.0-windows for .NET ones) the original type from that build, the
+NativeForms host the converted type from the converted build, on the Win32 backend and against the
+packages packed from the tree. Each shows the form at the screen's corner, dismisses any message box it
+raises, captures the client area through `PrintWindow` with the same code, and writes the bounds of every
+visible named control. A form whose conversion does not build is compared through the designer's render
+instead, and the report says so.
+
+`ImportVisualTests` then compares each pair. The score is the mean SSIM of the luma over 8×8 windows,
+on the client areas aligned at their top-left corner, times the share of the larger area both cover:
+1 is identical. Controls are matched by name. One more than a pixel off is named with its offset, such
+as `okButton moved +0, +3 px`, as is one that vanished or a client area of another size.
+`artifacts/import-corpus/visual.html` shows every form, worst first: the original, the conversion and a
+diff picture (red pixels changed, magenta area only one side has). `visual.md` holds the same table and
+goes into the job summary.
+
+[`tests/import-corpus/visual.txt`](../tests/import-corpus/visual.txt), next to the pins, holds each
+form's score and controls in place. The run fails when a form scores more than 0.005 lower, has fewer
+controls in place, or is no longer compared. A form whose original looks different a second after the
+capture or when it opens again, because a timer, an animation or random content repaints it, may drop
+by 0.25 instead; the report marks it. A form that improves tightens the copy the run writes to
+`artifacts/import-corpus/visual.txt`; commit that file, or run with `--regenerate-visual` to write it in
+place. A form whose original does not build or open scores 0. The `visual` job of
+`import-corpus-wide.yml` runs the core set weekly and any set on demand
+(`gh workflow run import-corpus-wide.yml -f visual-set=wide`). The scores are summarised in
+[`import-corpus-coverage.md`](import-corpus-coverage.md#original-against-conversion).
+
 ### Converting WinForms C#
 
 `ProjectImporter` converts WinForms sources during staging. For in-memory use, pass a dictionary

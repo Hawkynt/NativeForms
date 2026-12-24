@@ -59,6 +59,7 @@ def prepare(cache, folder, selected):
     with ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(fetch, jobs))
     shutil.copytree(HERE / "baselines", folder / "baselines")
+    shutil.copy(HERE / "visual.txt", folder / "visual.txt")
 
 
 def pack(folder):
@@ -88,14 +89,21 @@ def main():
                         help="core runs on every change, wide on the weekly schedule")
     parser.add_argument("--sample", action="append", default=[],
                         help="run only this sample of the set, such as charts (repeatable)")
+    parser.add_argument("--visual", action="store_true",
+                        help="Windows: also build each original WinForms project and compare its forms with the conversions")
+    parser.add_argument("--regenerate-visual", action="store_true",
+                        help="with --visual, write the tightened scores back to tests/import-corpus/visual.txt")
     args = parser.parse_args()
+    if args.visual and (sys.platform != "win32" or args.headless):
+        parser.error("--visual needs Windows and the native renderer: the originals are WinForms builds")
     with tempfile.TemporaryDirectory(prefix="nf-") as work:
         folder = Path(work)
         prepare(args.cache, folder, args.set)
         native = not args.headless and sys.platform != "darwin"
         packages = args.packages.resolve()
         env = dict(os.environ, NATIVEFORMS_CORPUS=work, NATIVEFORMS_NATIVE_SMOKE="1" if native else "0",
-                   NATIVEFORMS_CORPUS_PACKAGES=str(packages), NATIVEFORMS_CORPUS_VERSION=VERSION)
+                   NATIVEFORMS_CORPUS_PACKAGES=str(packages), NATIVEFORMS_CORPUS_VERSION=VERSION,
+                   NATIVEFORMS_KEEP_CONVERTED="1" if args.visual else "0")
         # Restore the WinForms reference pack used by NativeForms.Design.Tests on non-Windows runners.
         subprocess.run(["dotnet", "restore", "NativeForms.sln"], cwd=ROOT, check=True)
         pack(packages)
@@ -108,10 +116,37 @@ def main():
         if native and sys.platform == "linux":
             cmd = ["xvfb-run", "-a", *cmd]
         try:
-            subprocess.run(cmd, cwd=ROOT, env=env, check=True)
+            corpus = subprocess.run(cmd, cwd=ROOT, env=env)
+            if args.visual:
+                # The migration baselines are the corpus jobs' concern; this run reports how the forms look.
+                if corpus.returncode:
+                    print("visual: the corpus tests failed; comparing the forms they converted", flush=True)
+                compare(folder, env, packages, args.regenerate_visual)
+            elif corpus.returncode:
+                raise subprocess.CalledProcessError(corpus.returncode, cmd)
         finally:
             if (folder / "artifacts").is_dir():
                 shutil.copytree(folder / "artifacts", args.output, dirs_exist_ok=True)
+
+
+def compare(folder, env, packages, regenerate):
+    """Captures both sides of each converted form, then compares the pairs and holds them to visual.txt."""
+    import visual
+    captured = visual.capture(folder, folder / "artifacts", packages, VERSION)
+    print(f"visual: captured {captured} originals", flush=True)
+    env = dict(env, NATIVEFORMS_VISUAL="1")
+    if regenerate:
+        env["NATIVEFORMS_VISUAL_BASELINE"] = str(HERE / "visual.txt")
+    try:
+        subprocess.run(["dotnet", "test", "NativeForms.Designer.Tests", "-c", "Release", "--no-build",
+                        "--filter", "FullyQualifiedName~ImportVisualTests.Original_and_converted_forms_look_alike"],
+                       cwd=ROOT, env=env, check=True)
+    finally:
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        report = folder / "artifacts" / "visual.md"
+        if summary and report.is_file():
+            with open(summary, "a", encoding="utf-8") as out:
+                out.write("## WinForms import: original against conversion\n\n" + report.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

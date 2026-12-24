@@ -3299,6 +3299,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       is converted); a simple name that bound outside WinForms and that an imported toolkit namespace would
       capture is written fully qualified (`global::…`), unless an enclosing namespace declares it. Each clash
       is reported once per project (`WinFormsCodeTests`, `ProjectImportTests`).
+- [x] Compare each converted corpus form with its original WinForms build on Windows (#477):
+      `run.py --visual` builds the original project as authored (retargeting only missing .NET Framework
+      reference assemblies to 4.8); two test hosts open each form's original type from that build and its
+      converted type from the converted build on the Win32 backend, and capture both client areas and
+      control bounds the same way, dismissing message boxes. Per form: an SSIM score, the controls that
+      moved, resized or vanished, a diff picture and an HTML report, worst first.
+      Scores and controls in place ratchet in `tests/import-corpus/visual.txt` (`ImportVisualTests`); the
+      `visual` job of `import-corpus-wide.yml` runs the core set weekly, the wide set on demand.
 
 ### 17.14 XAML and WebForms import
 

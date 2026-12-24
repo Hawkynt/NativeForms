@@ -4,10 +4,24 @@ name: Import corpus (wide)
 # (#478). It takes too long for every change, so it runs weekly and on demand; the core set runs in CI.
 # A red run means a baseline under tests/import-corpus/baselines no longer matches: a converter change
 # made a sample better (copy the new actual.txt) or worse (fix it).
+#
+# The visual job (#477) builds each original WinForms project on Windows, opens its forms and compares them
+# with their conversions on the Win32 backend. A red run there means a form scores below
+# tests/import-corpus/visual.txt; a better one tightens it (copy visual.txt from the artifact).
 on:
   schedule:
     - cron: '17 3 * * 0'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      headless:
+        description: 'Run the wide set headless on Linux'
+        type: boolean
+        default: true
+      visual-set:
+        description: 'Corpus set to compare with the original WinForms builds on Windows'
+        type: choice
+        options: [core, wide, all, none]
+        default: core
 
 permissions:
   contents: read
@@ -25,6 +39,7 @@ jobs:
   # core set in CI covers the three hosts.
   wide:
     name: Import corpus, wide set
+    if: github.event_name != 'workflow_dispatch' || inputs.headless
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -49,5 +64,34 @@ jobs:
         if: always()
         with:
           name: imports-wide
+          path: artifacts/import-corpus
+          if-no-files-found: warn
+
+  # The core set every week; the wide set on demand, since every form of it opens twice on a real desktop.
+  visual:
+    name: Import corpus, original against conversion
+    if: github.event_name != 'workflow_dispatch' || inputs.visual-set != 'none'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/import-cache
+          key: import-visual-${{ hashFiles('tests/import-corpus/sources.json') }}
+      - name: Build the originals, capture both sides of each form and compare them
+        run: python tests/import-corpus/run.py --set ${{ inputs.visual-set || 'core' }} --visual --cache "${{ runner.temp }}/import-cache"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imports-visual
           path: artifacts/import-corpus
           if-no-files-found: warn
