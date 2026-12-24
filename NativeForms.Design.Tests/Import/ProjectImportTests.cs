@@ -382,4 +382,42 @@ internal sealed class ProjectImportTests {
     });
     Directory.Delete(result.BackupDirectory!, true);
   }
+
+  [Test]
+  public async Task Item_paths_take_the_casing_of_the_files_on_disk() {
+    var file = this.Write("Skin.csproj", """
+      <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+        <PropertyGroup>
+          <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+          <OutputType>Library</OutputType>
+        </PropertyGroup>
+        <ItemGroup>
+          <Reference Include="System.Windows.Forms" />
+          <Compile Include="Controls\MaterialCheckBox.cs"><SubType>Component</SubType></Compile>
+          <Compile Include="home.cs"><SubType>Form</SubType></Compile>
+          <Compile Include="Home.Designer.CS"><DependentUpon>HOME.cs</DependentUpon></Compile>
+          <EmbeddedResource Include="HOME.resx" />
+          <None Include="readme.TXT" />
+        </ItemGroup>
+      </Project>
+      """);
+    this.Write("Controls/MaterialCheckbox.cs", "class MaterialCheckbox {}");
+    this.Write("Home.cs", "partial class Home {}");
+    this.Write("Home.designer.cs", "partial class Home {}");
+    this.Write("Home.resx", "<root/>");
+    this.Write("ReadMe.txt", "");
+    var result = await ProjectImporter.ImportAsync(file, new() { OutputDirectory = this.Output });
+    var xml = XElement.Load(result.EntryPoint);
+    var fixes = result.Report.Items.Where(i => i.Detail.StartsWith("Matched to the file on disk", StringComparison.Ordinal)).ToArray();
+    Assert.Multiple(() => {
+      Assert.That(xml.Descendants("Compile").Select(c => (string?)c.Attribute("Include")),
+        Is.EqualTo(new[] { "Controls\\MaterialCheckbox.cs", "Home.cs", "Home.designer.cs" }));
+      Assert.That(xml.Descendants("EmbeddedResource").Single().Attribute("Include")!.Value, Is.EqualTo("Home.resx"));
+      Assert.That(xml.Descendants("None").Single().Attribute("Include")!.Value, Is.EqualTo("ReadMe.txt"));
+      Assert.That(xml.Descendants("DependentUpon").Select(d => d.Value), Is.EqualTo(new[] { "Home.cs", "Home.cs" }));
+      Assert.That(fixes.Select(i => i.Item), Is.EquivalentTo(new[] { "Controls\\MaterialCheckBox.cs", "home.cs", "Home.Designer.CS", "HOME.cs", "HOME.resx", "readme.TXT" }));
+      Assert.That(fixes.Select(i => i.Line), Is.EquivalentTo(new[] { 8, 9, 10, 10, 11, 12 }));
+      Assert.That(fixes.Select(i => i.Outcome).Distinct(), Is.EqualTo(new[] { MigrationOutcome.Adjusted }));
+    });
+  }
 }

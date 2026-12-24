@@ -3709,6 +3709,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       included or imported file is copied alone; a missing referenced project or import is removed with
       its line, a project of WinForms itself because NativeForms replaces it; in place, nothing outside
       the folder changes and the reference is reported (`ProjectImportTests`).
+- [x] File names in another case than on disk (#585): `Compile`, `EmbeddedResource`, `None`, `Content` and
+      XAML items, `DependentUpon`, and the designer, resource and settings partner lookups match the file
+      case-insensitively when exactly one entry matches; the converted project names the on-disk casing,
+      each fix reported with its line, so it builds on a case-sensitive file system (`ProjectImportTests`,
+      `WinFormsCodeTests`).
 
 ### 17.14 XAML and WebForms import
 

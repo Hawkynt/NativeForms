@@ -62,6 +62,9 @@ public static class WinFormsConverter {
         continue;
 
       var codeFile = file[..^DesignerSuffix.Length] + ".cs";
+      // A project written on Windows can spell the pair in different cases.
+      if (!files.ContainsKey(codeFile) && sources.Keys.FirstOrDefault(k => k.Equals(codeFile, StringComparison.OrdinalIgnoreCase)) is { } partner)
+        codeFile = partner;
       var code = files.GetValueOrDefault(codeFile, "");
       var model = DesignDocument.Parse(designer);
       var rootType = CodeBehind.RootType(code, model.Header) ?? model.RootType;

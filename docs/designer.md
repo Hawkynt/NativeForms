@@ -1915,7 +1915,10 @@ A file no encoding decodes is copied unchanged, left out of the conversion and r
 in-place backup keeps the original bytes.
 
 Each converted project targets .NET 10. Legacy projects keep their explicit source lists,
-assembly attributes, icons, manifests and resource nesting. Packages from `packages.config`
+assembly attributes, icons, manifests and resource nesting. An item, `DependentUpon` or designer
+partner spelled in another case than the file on disk (`MaterialCheckBox.cs` for
+`MaterialCheckbox.cs`) is matched to that file and rewritten in its casing, so the project also
+builds on a case-sensitive file system; the report lists each fix. Packages from `packages.config`
 become package references. Check the report for custom targets, imports and assembly references
 before building. An executable that names no manifest gets an `app.manifest` with the
 Common-Controls 6.0 dependency and per-monitor v2 DPI awareness, which `EnableVisualStyles` and

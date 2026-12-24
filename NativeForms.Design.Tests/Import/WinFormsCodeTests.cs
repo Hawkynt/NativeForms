@@ -3,6 +3,29 @@ namespace Hawkynt.NativeForms.Design.Tests;
 [TestFixture]
 internal sealed class WinFormsCodeTests {
   [Test]
+  public void A_designer_file_finds_its_code_behind_in_another_case() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["mainform.Designer.cs"] = """
+        namespace App;
+        partial class MainForm {
+          private System.Windows.Forms.DataVisualization.Charting.Chart chart1;
+          private void InitializeComponent() {
+            this.chart1 = new System.Windows.Forms.DataVisualization.Charting.Chart();
+            ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();
+            this.SuspendLayout();
+            this.Controls.Add(this.chart1);
+            ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();
+            this.ResumeLayout(false);
+          }
+        }
+        """,
+      ["MainForm.cs"] = "namespace App;\npublic partial class MainForm : System.Windows.Forms.Form { public MainForm() { InitializeComponent(); } }\n",
+    }, WinFormsReference.Instance.Folder);
+    Assert.That(result.Files.Keys, Is.EquivalentTo(new[] { "mainform.Designer.cs", "MainForm.cs" }));
+    Assert.That(result.Files["MainForm.cs"], Does.Contain("partial void OnUnsupportedWinFormsMembers()"));
+  }
+
+  [Test]
   public void Grid_rows_tables_and_columns_retain_their_data() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Items.cs"] = """

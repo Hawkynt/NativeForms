@@ -118,6 +118,7 @@ internal sealed partial class ProjectConversion {
       this.Review(target, (string?)target.Attribute("Name") ?? "Target", "Custom build target kept. Review its tasks before building.");
 
     this.ConvertPackages();
+    this.MatchItemCasing();
     this.ConvertItems(legacy, files);
     files = this.ConvertSettings(files);
     if (winForms) {
@@ -279,7 +280,7 @@ internal sealed partial class ProjectConversion {
 
       var stem = designer ? file[..^".Designer.cs".Length]
         : Path.Combine(Path.GetDirectoryName(file)!, ResxCultureSet.Split(Path.GetFileName(file)).BaseName);
-      if (!File.Exists(stem + ".cs"))
+      if (this.OnDisk(stem + ".cs") is not { } code)
         continue;
 
       var kind = designer ? "Compile" : "EmbeddedResource";
@@ -294,10 +295,72 @@ internal sealed partial class ProjectConversion {
       }
       if (item.Element("DependentUpon") is not null)
         continue;
-      var parent = Path.GetFileName(stem) + ".cs";
+      var parent = Path.GetFileName(code);
       item.Add(new XElement("DependentUpon", parent));
       this.Change(item, Path.GetFileName(file), "Nested under " + parent + ".");
     }
+  }
+
+  private readonly Dictionary<string, string[]> _listings = new(StringComparer.Ordinal);
+
+  /// <summary>
+  /// The file as the file system spells it: each part of the path matched exactly, else by case alone when
+  /// exactly one entry matches. Null when there is no such file. A project written on Windows can name a file
+  /// in another case; a case-sensitive file system does not find it.
+  /// </summary>
+  internal string? OnDisk(string path) {
+    var full = Path.GetFullPath(path);
+    var current = Path.GetPathRoot(full)!;
+    foreach (var part in full[current.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries)) {
+      // The conversion writes files as it goes: list a folder again before giving up on it.
+      var match = Match(_listings.GetValueOrDefault(current) ?? List(current), part) ?? Match(List(current), part);
+      if (match is null)
+        return null;
+      current = Path.Combine(current, match);
+    }
+    return File.Exists(current) ? current : null;
+
+    string[] List(string folder)
+      => _listings[folder] = Directory.Exists(folder) ? Directory.EnumerateFileSystemEntries(folder).Select(e => Path.GetFileName(e)).ToArray() : [];
+
+    static string? Match(string[] names, string part) {
+      if (Array.Find(names, n => n == part) is { } exact)
+        return exact;
+      var matches = Array.FindAll(names, n => n.Equals(part, StringComparison.OrdinalIgnoreCase));
+      return matches.Length == 1 ? matches[0] : null;
+    }
+  }
+
+  /// <summary>Rewrites item paths and <c>DependentUpon</c> to the casing of the files on disk, keeping the separators.</summary>
+  private void MatchItemCasing() {
+    foreach (var item in _xml.Descendants().Where(e => e.Parent?.Name.LocalName == "ItemGroup"
+                 && e.Name.LocalName is "Compile" or "EmbeddedResource" or "None" or "Content" or "Page" or "Resource" or "ApplicationDefinition").ToList()) {
+      foreach (var name in new[] { "Include", "Update", "Remove" })
+        if (item.Attribute(name) is { } attribute) {
+          var parts = attribute.Value.Split(';');
+          for (var i = 0; i < parts.Length; ++i)
+            parts[i] = this.Matched(item, _folder, parts[i]);
+          attribute.Value = string.Join(';', parts);
+        }
+
+      if (item.Element("DependentUpon") is { } parent && ((string?)item.Attribute("Include") ?? (string?)item.Attribute("Update")) is { } path
+          && !path.Contains(';', StringComparison.Ordinal))
+        parent.Value = this.Matched(parent, Path.GetDirectoryName(ProjectImporter.Resolve(_folder, path))!, parent.Value);
+    }
+  }
+
+  private string Matched(XElement element, string folder, string value) {
+    var path = value.Trim();
+    if (path.Length == 0 || path.Contains('*', StringComparison.Ordinal) || path.Contains('?', StringComparison.Ordinal) || path.Contains("$(", StringComparison.Ordinal)
+        || path.Contains("%(", StringComparison.Ordinal) || path.Contains("@(", StringComparison.Ordinal))
+      return value;
+    var file = ProjectImporter.Resolve(folder, path);
+    if (this.OnDisk(file) is not { } real || real == file)
+      return value;
+    var matched = Path.GetRelativePath(folder, real);
+    matched = path.Contains('\\', StringComparison.Ordinal) ? matched.Replace('/', '\\') : matched.Replace('\\', '/');
+    this.Change(element, path, "Matched to the file on disk: " + matched + ".");
+    return value.Replace(path, matched, StringComparison.Ordinal);
   }
 
   private static bool IsTrue(XElement element) => string.Equals(element.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase);
