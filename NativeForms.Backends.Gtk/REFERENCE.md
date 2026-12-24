@@ -28,7 +28,6 @@ Implements `IPlatformBackend`.
 | `Name` | `string Name { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |
 | `Beep` | `void Beep()` |  |
-| `ClearClipboard` | `void ClearClipboard()` |  |
 | `CreateBitmapSurface` | `IBitmapSurface CreateBitmapSurface(int width, int height, Color background)` |  |
 | `CreateButton` | `IButtonPeer CreateButton()` |  |
 | `CreateCanvas` | `ICanvasPeer CreateCanvas()` |  |
@@ -50,16 +49,10 @@ Implements `IPlatformBackend`.
 | `CreateTrackBar` | `ITrackBarPeer CreateTrackBar(bool vertical)` |  |
 | `CreateWebView` | `IWebViewPeer CreateWebView()` |  |
 | `CreateWindow` | `IWindowPeer CreateWindow()` |  |
-| `DoEvents` | `void DoEvents()` |  |
-| `GetClipboardImage` | `IImage GetClipboardImage()` |  |
 | `GetClipboardText` | `string GetClipboardText()` |  |
 | `GetCursorPosition` | `Point? GetCursorPosition()` |  |
 | `GetDpiScale` | `double GetDpiScale()` |  |
-| `GetModifierKeys` | `Keys GetModifierKeys()` |  |
-| `GetMouseButtons` | `MouseButtons GetMouseButtons()` |  |
 | `GetScreenSize` | `Size GetScreenSize()` |  |
-| `GetScreens` | `IReadOnlyList<ScreenInfo> GetScreens()` |  |
-| `GetSystemMetric` | `int? GetSystemMetric(SystemMetric metric)` |  |
 | `HandledFileDialogFlags` | `FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options)` |  |
 | `MeasureText` | `Size MeasureText(string text, Font font)` |  |
 | `OpenUri` | `bool OpenUri(string uri)` |  |
@@ -67,9 +60,7 @@ Implements `IPlatformBackend`.
 | `Quit` | `void Quit()` |  |
 | `Run` | `void Run(IWindowPeer mainWindow)` |  |
 | `SampleScreenPixel` | `Color SampleScreenPixel(Point screen)` |  |
-| `SetClipboardImage` | `bool SetClipboardImage(IImage image)` |  |
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |
-| `SetIdleHandler` | `bool SetIdleHandler(Action handler)` |  |
 | `SetLiteRendering` | `void SetLiteRendering(bool lite)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(in ColorDialogOptions options)` |  |
@@ -77,5 +68,4 @@ Implements `IPlatformBackend`.
 | `ShowFontDialog` | `Font? ShowFontDialog(Font font)` |  |
 | `ShowFontDialog` | `FontDialogResult? ShowFontDialog(in FontDialogOptions options)` |  |
 | `ShowMessageBox` | `DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer owner = null)` |  |
-| `ShowMessageBox` | `DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options, IWindowPeer owner)` |  |
 | `ThemeChanged` | `event EventHandler ThemeChanged` |  |
