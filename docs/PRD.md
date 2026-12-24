@@ -1075,6 +1075,8 @@ strategy (may differ per platform; note exceptions inline).
         `StandardTab` cell-to-cell Tab, the editing pencil (`ShowEditingIcon`) and cell and row error
         glyphs and tooltips (`ErrorTextSelector`, `RowErrorTextSelector`, `…ErrorTextNeeded`,
         `ShowCellErrors`/`ShowRowErrors`; `DataGridViewEditingPipelineTests`)
+        selectors (`DataGridViewCellStyle.Format`/`FormatProvider`/`NullValue`, #448), [x] `DataMember`
+        picks a member's list of the data source (#469, `DataGridViewDataMemberTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
