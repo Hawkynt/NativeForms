@@ -32,3 +32,7 @@ NativeForms.Designer/Icons/.download/
 
 # Local outputs of tests/import-corpus/run.py
 artifacts/
+
+# Python bytecode from the corpus scripts
+__pycache__/
+*.pyc
