@@ -1617,19 +1617,20 @@ public abstract partial class Control {
     this.Padding = ScalePadding(this.Padding, factor);
   }
 
-  /// <summary>Scales a length, rounding half away from zero.</summary>
-  private protected static int ScaleLength(int value, float factor)
-      => (int)Math.Round(value * (double)factor, MidpointRounding.AwayFromZero);
+  /// <summary>
+  /// Scales a length as Windows Forms does (<c>Control.GetScaledBounds</c>, <c>ScaleControl</c>):
+  /// <c>(int)Math.Round(value * factor)</c>, the product in single precision and rounded half to even,
+  /// so an imported layout lands on the pixels it has in Windows Forms.
+  /// </summary>
+  private protected static int ScaleLength(int value, float factor) => (int)Math.Round(value * factor);
 
   /// <summary>
-  /// Scales a rectangle edge by edge, so two rectangles sharing an edge still share it afterwards
-  /// and a rounding error never opens a gap between neighbours.
+  /// Scales a rectangle the Windows Forms way: its location and its size, each component rounded on
+  /// its own.
   /// </summary>
-  private protected static Rectangle ScaleRectangle(Rectangle bounds, SizeF factor) {
-    var left = ScaleLength(bounds.Left, factor.Width);
-    var top = ScaleLength(bounds.Top, factor.Height);
-    return Rectangle.FromLTRB(left, top, ScaleLength(bounds.Right, factor.Width), ScaleLength(bounds.Bottom, factor.Height));
-  }
+  private protected static Rectangle ScaleRectangle(Rectangle bounds, SizeF factor)
+      => new(ScaleLength(bounds.X, factor.Width), ScaleLength(bounds.Y, factor.Height),
+          ScaleLength(bounds.Width, factor.Width), ScaleLength(bounds.Height, factor.Height));
 
   /// <summary>Scales each side of a padding.</summary>
   private protected static Padding ScalePadding(Padding padding, SizeF factor)

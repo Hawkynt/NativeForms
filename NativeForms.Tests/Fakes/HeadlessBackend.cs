@@ -406,7 +406,14 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// points, as a real backend's text grows with the font — for zoom tests. Unset by default.</summary>
   public float? FontScaleBase { get; set; }
 
+  /// <summary>When set, answers <see cref="MeasureText"/> in place of the 7 px/16 px measure — to play a
+  /// real font's extents, e.g. Segoe UI's 347 px wide alphabet.</summary>
+  public Func<string, Font, Size>? TextMeasure { get; set; }
+
   public Size MeasureText(string text, Font font) {
+    if (this.TextMeasure is { } measure)
+      return measure(text, font);
+
     var size = RecordingGraphics.Measure(text);
     if (this.FontScaleBase is { } fontBase && fontBase > 0) {
       var factor = font.SizeInPoints / fontBase;

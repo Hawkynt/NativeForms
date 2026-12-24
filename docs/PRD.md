@@ -1837,6 +1837,16 @@ strategy (may differ per platform; note exceptions inline).
         a custom control scale pixel state of its own. The default stays `None`, so an app that already
         sized everything from measured fonts keeps its pixels. The gallery opts in with `Dpi` at 96×96
         and lays out correctly at 150 %. Pinned by `AutoScaleTests` and `Win32DpiAwarenessTests`.
+  - [x] **`AutoScaleMode.Font` and the scaled lengths match Windows Forms to the pixel** (#604). The
+        average character width is the alphabet's width ÷ 52 rounded to a whole pixel with
+        `Math.Round` (half to even), as `ContainerControl.GetFontAutoScaleDimensions` rounds it: Segoe
+        UI 9 pt is 7×15, not 6.67×15, so a form designed at 7×15 no longer comes out 5 % narrower and
+        one designed at 6×13 scales by 7/6 (the corpus' 628 px client is 733 px, as in Windows Forms).
+        Locations, sizes, margins and paddings scale like `Control.GetScaledBounds`/`ScaleControl`:
+        each component `(int)Math.Round(value * factor)` in single precision, rather than the far edges
+        rounded half away from zero. Win32's window adornments (`WS_EX_CLIENTEDGE` borders) are not
+        held out of a child's width as Windows Forms does, which can leave a bordered child a pixel
+        apart. Pinned by `AutoScaleTests` and, on Windows at 96 dpi, `Win32AutoScaleFontTests`.
   - [x] **Owner-drawn layout scales with `GetDpiScale`.** Lengths designed at 96 dpi go through
         `LogicalToDevice`, and text widths come from `MeasureText`, which already answers in device
         pixels. `InfoBar` (#123): the action area is the measured text plus scaled padding, and the

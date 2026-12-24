@@ -212,7 +212,7 @@ Properties:
 | `DockPadding` | `DockPaddingEdges` | — | The `Padding` edge by edge, the older Windows Forms spelling |
 | `HorizontalScroll` / `VerticalScroll` | `HScrollProperties` / `VScrollProperties` | — | One bar each (`Visible`, `Enabled`, `Minimum`, `Maximum`, `Value`, `SmallChange`, `LargeChange`), as on [`Panel`](panel.md) |
 | `CancelButton` | `Button?` | `null` | The button Escape clicks; assigning gives it `DialogResult.Cancel` when it has none |
-| `CurrentAutoScaleDimensions` | `SizeF` | — | The open display's dimensions in `AutoScaleMode`'s unit: `96 × scale` for `Dpi`, the alphabet's width ÷ 52 and the line height of the form font for `Font` (read-only) |
+| `CurrentAutoScaleDimensions` | `SizeF` | — | The open display's dimensions in `AutoScaleMode`'s unit: `96 × scale` for `Dpi`, the alphabet's width ÷ 52 rounded to a whole pixel (half to even, as Windows Forms rounds it: Segoe UI 9 pt is `7×15`, Microsoft Sans Serif 8.25 pt `6×13`) and the line height of the form font for `Font` (read-only) |
 | `ActiveMdiChild` | `Form?` | `null` | The active child of an MDI container (read-only) |
 | `ClientSize` | `Size` | — | The client area, which is also what `Size` means here — except on an MDI child, whose `Size` includes the caption and frame it wears inside its container: on every platform the form's size is the area its children are laid out into. Win32 grows the native window by the caption and borders measured at the window's own DPI; GTK sizes the content and leaves the frame to the window manager. `Location` is the outer top-left |
 | `DialogResult` | `DialogResult` | `None` | The verdict `ShowDialog` reports; setting a non-`None` value on a modally shown form closes it |
