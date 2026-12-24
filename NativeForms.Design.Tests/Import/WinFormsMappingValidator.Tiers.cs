@@ -26,6 +26,12 @@ internal static partial class WinFormsMappingValidator {
       }
 
       var rule = p.Translation!;
+      if (rule.Structure is not null) {
+        if (rule.Set is not null || rule.Get is not null || rule.Event is not null || rule.Args is not null || rule.Call is not null)
+          problems.Add($"{where}: a structural rule has no template.");
+        continue;
+      }
+
       if (rule.Set is null && rule.Get is null)
         problems.Add($"{where}: a property rule needs Set or Get.");
       if (rule.Event is not null || rule.Args is not null || rule.Call is not null)
@@ -59,6 +65,12 @@ internal static partial class WinFormsMappingValidator {
       }
 
       var rule = e.Translation!;
+      if (rule.Structure is not null) {
+        if (rule.Set is not null || rule.Get is not null || rule.Event is not null || rule.Args is not null || rule.Call is not null)
+          problems.Add($"{where}: a structural rule has no template.");
+        continue;
+      }
+
       if (rule.Event is null || rule.Set is not null || rule.Get is not null || rule.Call is not null) {
         problems.Add($"{where}: an event rule has Event and, optionally, Args.");
         continue;
@@ -81,6 +93,8 @@ internal static partial class WinFormsMappingValidator {
         continue;
       }
 
+      if (m.Translation!.Structure is not null)
+        continue;
       if (m.Translation!.Call is not { } call || m.Translation is { Set: not null } or { Get: not null } or { Event: not null } or { Args: not null })
         problems.Add($"{where}: a method rule has only Call.");
       else

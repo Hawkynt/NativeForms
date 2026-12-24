@@ -254,6 +254,8 @@ internal static partial class WinFormsCoverage {
         details.Add($"on `{e}`" + (rule.Args is { } args ? $", handler gets `{args}`" : ""));
       if (rule.Call is { } call)
         details.Add($"call: `{call}`");
+      if (rule.Structure is { } structure)
+        details.Add(structure);
     }
     if (m.Kind == WinFormsMemberKind.Compat)
       details.Add($"from `{WinFormsMapping.CompatPackage}`" + (m.Target == m.Source ? "" : $" as `{m.Target}`"));

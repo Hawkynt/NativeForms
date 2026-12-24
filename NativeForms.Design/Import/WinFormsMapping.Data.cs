@@ -14,6 +14,10 @@ public sealed partial class WinFormsMapping {
   private const string AutoScaleOnForms = "NativeForms scales at the form: only Form has AutoScaleMode and AutoScaleDimensions.";
   private const string TextRendering = "NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.";
   private const string Toolkit = "global::Hawkynt.NativeForms.";
+  private const string Caption = "The caption is a Label of its own above the grid, named after the grid with Caption appended, in the WinForms caption colours and bold font; CaptionVisible = false leaves it out.";
+  private const string ParentRows = "Parent rows only show after navigating to related rows, which DataGridView does not do.";
+  private const string NoNavigation = "DataGridView shows one table and never navigates to related rows.";
+  private const string GridColours = "Grid colours and fonts follow the theme (DataGridView cell styles, #448).";
   private const string OwnerDrawGraphics = "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.";
 
   /// <summary>The mapping NativeForms ships.</summary>
@@ -38,6 +42,7 @@ public sealed partial class WinFormsMapping {
         Enum("RightToLeft"),
         Drop("ImeMode", "The platform's input method handles text entry; NativeForms has no per-control IME mode."),
         Compat("UseWaitCursor"),
+        Rename("ContextMenu", "ContextMenuStrip", "The .NET Framework ContextMenu becomes a ContextMenuStrip (#468)."),
         Unsupported("DataBindings", WinFormsFallback.ConditionalCode, "WinForms bindings name members by string and convert by reflection; rebind with Bind (docs/designer.md, Data bindings)."),
       ],
       Events = [
@@ -192,8 +197,24 @@ public sealed partial class WinFormsMapping {
         ..Same("ShowCheckMargin", "ShowImageMargin"),
       ],
     },
-    Base("Menu", Component, null),
-    Base("DataGridColumnStyle", Component, null),
+    Base("Menu", Component, null) with {
+      Note = "MainMenu, ContextMenu and MenuItem become MenuStrip, ContextMenuStrip and ToolStripMenuItem (#468).",
+      Properties = [
+        ..Same("Tag"),
+      ],
+    },
+    Base("DataGridColumnStyle", Component, "DataGridViewColumn") with {
+      Note = "A column style of the table style that applies becomes a typed DataGridView column, bound by MappingName (#468).",
+      Properties = [
+        ..Same("HeaderText", "ReadOnly", "Width"),
+        Enum("Alignment"),
+        Restructure("MappingName", "The column reads the field of this name from each DataRow or DataRowView row."),
+        Restructure("NullText", "Shown for a DBNull cell; \"(null)\" unless set, as in WinForms."),
+      ],
+      Events = [
+        ..NoChangeEvents("Grid columns raise no change events.", "AlignmentChanged", "FontChanged", "HeaderTextChanged", "MappingNameChanged", "NullTextChanged", "ReadOnlyChanged", "WidthChanged"),
+      ],
+    },
 
     // Forms and containers.
     Map("Form", "ContainerControl", "Form") with {
@@ -214,6 +235,11 @@ public sealed partial class WinFormsMapping {
         Unsupported("IsMdiContainer", WinFormsFallback.ConditionalCode, "NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL."),
         Enum("AutoValidate"),
         ..Same("RightToLeftLayout"),
+        Translate("Menu", new() {
+          Set = "{value}.Dock = global::Hawkynt.NativeForms.DockStyle.Top; {target}.Controls.Add({value});",
+          Get = "global::System.Linq.Enumerable.FirstOrDefault(global::System.Linq.Enumerable.OfType<global::Hawkynt.NativeForms.MenuStrip>({target}.Controls))",
+        }, "The MainMenu becomes a MenuStrip docked at the top of the client area. In InitializeComponent the form grows by the strip's height and its other controls move down, so the layout keeps its place (#468)."),
+        Drop("AutoScaleBaseSize", "The .NET Framework 1.x scaling base; NativeForms scales at the form by AutoScaleMode and AutoScaleDimensions."),
       ],
       Events = [
         ..Same("Activated", "AutoValidateChanged", "Deactivate", "DpiChanged", "FormClosed", "FormClosing", "HelpButtonClicked", "InputLanguageChanged", "InputLanguageChanging", "Load"),
@@ -907,6 +933,241 @@ public sealed partial class WinFormsMapping {
       ],
     },
 
+    // Removed from .NET (Core 3.1 and later); converted onto the tool strips and DataGridView (#468, WinFormsLegacy).
+    Map("MainMenu", "Menu", "MenuStrip") with {
+      Note = "Form.Menu docks it at the top of the form (see Form.Menu).",
+      Properties = [
+        Enum("RightToLeft"),
+      ],
+      Events = [
+        Rename("Collapse", "MenuDeactivate"),
+      ],
+      Methods = [
+        Rename("MenuItems.Add", "Items.Add"),
+        Rename("MenuItems.AddRange", "Items.AddRange"),
+      ],
+    },
+    Map("ContextMenu", "Menu", "ContextMenuStrip") with {
+      Note = "Control.ContextMenu becomes Control.ContextMenuStrip.",
+      Properties = [
+        Unsupported("RightToLeft", WinFormsFallback.ConditionalCode, "NativeForms drop-downs lay their items out left to right."),
+      ],
+      Events = [
+        RenameHandler("Popup", "Opening", "CancelEventArgs", "The handler can also cancel the menu through e.Cancel."),
+        RenameHandler("Collapse", "Closed", "ToolStripDropDownClosedEventArgs", "The handler also gets the close reason."),
+      ],
+      Methods = [
+        Rename("MenuItems.Add", "Items.Add"),
+        Rename("MenuItems.AddRange", "Items.AddRange"),
+        ..Same("Show"),
+      ],
+    },
+    Map("MenuItem", "Menu", "ToolStripMenuItem") with {
+      Note = "An item whose Text is \"-\" becomes a ToolStripSeparator; new MenuItem(text, onClick[, shortcut]) and new MenuItem(text, items) become the ToolStripMenuItem constructors.",
+      Properties = [
+        ..Same("Checked", "Enabled", "Text", "Visible"),
+        new("Shortcut", WinFormsMemberKind.Convert, "ShortcutKeys", WinFormsConversion.Shortcut),
+        Rename("ShowShortcut", "ShowShortcutKeys"),
+        Translate("RadioCheck", new() {
+          Set = "{target}.CheckedGroup = {value} ? \"RadioCheck\" : null;",
+          Get = "({target}.CheckedGroup != null)",
+        }, "The item shows a bullet in a CheckedGroup. In InitializeComponent each run of radio items between separators is a group of its own; checking one unchecks the others, which WinForms left to the handler."),
+        Restructure("Index", "Left out: the order of MenuItems.AddRange gives the position."),
+        Unsupported("DefaultItem", WinFormsFallback.ConditionalCode, "Menu items have no font of their own yet (ToolStripItem.Font, #552), so the default item is not shown in bold."),
+        Unsupported("MdiList", WinFormsFallback.ConditionalCode, "Waits on MDI and MenuStrip.MdiWindowListItem (#550)."),
+        Unsupported("MergeType", WinFormsFallback.ConditionalCode, "Menu merging waits on ToolStripItem.MergeAction (#552)."),
+        Unsupported("MergeOrder", WinFormsFallback.ConditionalCode, "Menu merging waits on ToolStripItem.MergeIndex (#552)."),
+        Unsupported("OwnerDraw", WinFormsFallback.ConditionalCode, "The menu draws its items in the theme; there is no owner draw."),
+      ],
+      Events = [
+        ..Same("Click"),
+        Rename("Popup", "DropDownOpening"),
+        Unsupported("Select", WinFormsFallback.ConditionalCode, "Menu items raise no event when the pointer or the keyboard highlights them."),
+        Unsupported("DrawItem", WinFormsFallback.ConditionalCode, "The menu draws its items in the theme; there is no owner draw."),
+        Unsupported("MeasureItem", WinFormsFallback.ConditionalCode, "The menu measures its items itself; there is no owner draw."),
+      ],
+      Methods = [
+        Rename("MenuItems.Add", "DropDownItems.Add"),
+        Rename("MenuItems.AddRange", "DropDownItems.AddRange"),
+        ..Same("PerformClick"),
+      ],
+    },
+    Map("ToolBar", "Control", "ToolStrip") with {
+      Note = "Docked at the top unless it sets Dock, as a ToolBar is.",
+      Properties = [
+        Drop("Appearance", "Every NativeForms tool strip draws its buttons flat, in the theme, which is what Flat asks for; the designer does not write the raised default."),
+        Drop("AutoSize", "A NativeForms tool strip is as tall as its items."),
+        Drop("Divider", "NativeForms draws no line above a tool strip, which is what Divider = false asks for; the designer does not write the default."),
+        Drop("TextAlign", "Tool strip items put their text beside the image, which is what Right asks for; the designer does not write Underneath, the default (ToolStripItem.TextImageRelation, #552)."),
+        Drop("Wrappable", "Items that do not fit go to the overflow button; with Wrappable = false WinForms cuts them off."),
+        Unsupported("BorderStyle", WinFormsFallback.ConditionalCode, "NativeForms tool strips have no border."),
+        Unsupported("ButtonSize", WinFormsFallback.ConditionalCode, "Tool strip items size themselves to their image and text."),
+        Restructure("DropDownArrows", "A drop-down button becomes a ToolStripSplitButton with an arrow of its own, or without arrows a ToolStripDropDownButton that opens on a click."),
+        Restructure("ImageList", "Each button gets the list as its ToolStripItem.ImageList."),
+        Restructure("ShowToolTips", "Without it the buttons' ToolTipText is left out, as WinForms shows none."),
+      ],
+      Events = [
+        Unsupported("AutoSizeChanged", WinFormsFallback.ConditionalCode, "A tool strip sizes itself; it raises no AutoSizeChanged."),
+        Restructure("ButtonClick", "Each button gets a Click handler of its own: its branch of the if or switch on e.Button, or an adapter that calls the original handler with the button as e.ClickedItem."),
+        Restructure("ButtonDropDown", "Each drop-down button's DropDownOpening calls the handler with the button as e.ClickedItem."),
+      ],
+      Methods = [
+        Rename("Buttons.Add", "Items.Add"),
+        Rename("Buttons.AddRange", "Items.AddRange"),
+      ],
+    },
+    Map("ToolBarButton", Component, "ToolStripButton") with {
+      Note = "Style picks the item: PushButton a ToolStripButton, ToggleButton one that checks on click, Separator a ToolStripSeparator, DropDownButton a ToolStripSplitButton or ToolStripDropDownButton (ToolBar.DropDownArrows).",
+      Properties = [
+        ..Same("Enabled", "ImageIndex", "ImageKey", "Tag", "Text", "ToolTipText", "Visible"),
+        Rename("Pushed", "Checked"),
+        Translate("PartialPush", new() {
+          Set = "{target}.CheckState = {value} ? global::Hawkynt.NativeForms.CheckState.Indeterminate : {target}.CheckState == global::Hawkynt.NativeForms.CheckState.Indeterminate ? global::Hawkynt.NativeForms.CheckState.Unchecked : {target}.CheckState;",
+          Get = "({target}.CheckState == global::Hawkynt.NativeForms.CheckState.Indeterminate)",
+        }, "Shown as the mixed check state."),
+        Restructure("Style", "Picks the item type; ToggleButton sets CheckOnClick."),
+        Restructure("DropDownMenu", "The drop-down item's DropDown."),
+        Drop("Name", "NativeForms tool strip items have no Name; the field identifies the item."),
+      ],
+    },
+    Map("StatusBar", "Control", "StatusStrip") with {
+      Note = "Docked at the bottom unless it sets Dock, as a StatusBar is.",
+      Properties = [
+        ..Same("SizingGrip"),
+        Restructure("ShowPanels", "Without panels the bar's Text goes to a spring ToolStripStatusLabel of its own, named after the bar with Text appended, and the panels are hidden."),
+      ],
+      Events = [
+        Restructure("PanelClick", "Each panel's Click calls the handler with the panel as e.ClickedItem; the button, the click count and the position are not passed."),
+        Unsupported("DrawItem", WinFormsFallback.ConditionalCode, "Owner-drawn panels have no counterpart; the label shows its text."),
+      ],
+      Methods = [
+        Rename("Panels.Add", "Items.Add"),
+        Rename("Panels.AddRange", "Items.AddRange"),
+      ],
+    },
+    Map("StatusBarPanel", Component, "ToolStripStatusLabel") with {
+      Properties = [
+        ..Same("Tag", "Text", "ToolTipText"),
+        new("Icon", WinFormsMemberKind.Convert, "Image", WinFormsConversion.Image),
+        Drop("Name", "NativeForms tool strip items have no Name; the field identifies the item."),
+        Restructure("AutoSize", "Spring springs; Contents and None size the label to its text."),
+        Restructure("BorderStyle", "Sunken, the default, and Raised become a sunken or raised border on all sides; None has none."),
+        Unsupported("Alignment", WinFormsFallback.ConditionalCode, "Status labels place their text themselves (ToolStripItem.TextAlign, #552)."),
+        Unsupported("MinWidth", WinFormsFallback.ConditionalCode, "Status labels have no minimum width."),
+        Unsupported("Width", WinFormsFallback.ConditionalCode, "Status labels size themselves to their text unless they spring (ToolStripItem.Width, #552)."),
+        Unsupported("Style", WinFormsFallback.ConditionalCode, "Owner-drawn panels have no counterpart; the label shows its text."),
+      ],
+      Methods = [
+        Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
+        Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
+    Map("DataGrid", "Control", "DataGridView") with {
+      Note = "One table: the table style for DataMember gives typed columns bound by name; relations, parent rows and navigation have no counterpart.",
+      Properties = [
+        ..Same("ReadOnly", "RowHeaderWidth"),
+        SameWith("DataSource", "A DataTable shows its rows, a DataSet the table DataMember names."),
+        Rename("ColumnHeadersVisible", "ShowColumnHeaders"),
+        Rename("RowHeadersVisible", "ShowRowHeaders"),
+        Rename("PreferredRowHeight", "RowHeight"),
+        AlternatingBackColor(),
+        Restructure("AllowSorting", "Each column's SortMode is Automatic, or NotSortable when it is false."),
+        Restructure("CaptionText", Caption),
+        Restructure("CaptionVisible", Caption),
+        Restructure("CaptionBackColor", Caption),
+        Restructure("CaptionForeColor", Caption),
+        Restructure("CaptionFont", Caption),
+        Restructure("DataMember", "Picks the table of a DataSet DataSource, and the table style of that name."),
+        Restructure("GridLineStyle", "None hides the grid lines (ShowGridLines), Solid shows them."),
+        Restructure("PreferredColumnWidth", "The width of the columns that set none."),
+        Restructure("TableStyles", "The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; other table styles are reported."),
+        Drop("AllowNavigation", "DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for."),
+        Drop("FlatMode", "The grid is drawn flat, in the theme."),
+        Drop("LinkColor", "No links to related rows are shown."),
+        Drop("ParentRowsBackColor", ParentRows),
+        Drop("ParentRowsForeColor", ParentRows),
+        Drop("ParentRowsLabelStyle", ParentRows),
+        Drop("ParentRowsVisible", ParentRows),
+        Unsupported("BackgroundColor", WinFormsFallback.ConditionalCode, "The area below the rows has the theme's colour (DataGridView.BackgroundColor, #448)."),
+        Unsupported("BorderStyle", WinFormsFallback.ConditionalCode, "The grid draws the theme's border."),
+        Unsupported("GridLineColor", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("HeaderBackColor", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("HeaderFont", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("HeaderForeColor", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("SelectionBackColor", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("SelectionForeColor", WinFormsFallback.ConditionalCode, GridColours),
+        Translate("CurrentRowIndex", new() { Set = "{target}.SelectedRowIndex = {value};", Get = "{target}.SelectedRowIndex" }),
+      ],
+      Events = [
+        Rename("CurrentCellChanged", "SelectionChanged", "Raised when the selected row changes; moving to another column of the same row does not raise it."),
+        Unsupported("Navigate", WinFormsFallback.ConditionalCode, NoNavigation),
+        Unsupported("BackButtonClick", WinFormsFallback.ConditionalCode, NoNavigation),
+        Unsupported("ShowParentDetailsButtonClick", WinFormsFallback.ConditionalCode, NoNavigation),
+        Unsupported("Scroll", WinFormsFallback.ConditionalCode, "DataGridView raises no Scroll event."),
+        ..NoChangeEvents("DataGridView raises no event when this setting changes.", "AllowNavigationChanged", "BackgroundColorChanged", "BorderStyleChanged", "CaptionVisibleChanged", "DataSourceChanged", "FlatModeChanged", "ParentRowsLabelStyleChanged", "ParentRowsVisibleChanged", "ReadOnlyChanged"),
+      ],
+      Methods = [
+        Restructure("SetDataBinding", "DataSource is the table DataMember names."),
+        Restructure("TableStyles.Add", "See TableStyles."),
+        Restructure("TableStyles.AddRange", "See TableStyles."),
+        Translate("Select", new() { Call = "{target}.SelectedRowIndex = {0};" }),
+        Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
+        Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
+    Map("DataGridTableStyle", Component, "DataGridView") with {
+      Note = "The table style that applies is folded into the grid and its columns at import.",
+      Properties = [
+        ..Same("ReadOnly", "RowHeaderWidth"),
+        Rename("ColumnHeadersVisible", "ShowColumnHeaders"),
+        Rename("RowHeadersVisible", "ShowRowHeaders"),
+        Rename("PreferredRowHeight", "RowHeight"),
+        AlternatingBackColor(),
+        Restructure("AllowSorting", "Each column's SortMode is Automatic, or NotSortable when it is false."),
+        Restructure("DataGrid", "The grid the settings go to."),
+        Restructure("GridColumnStyles", "The grid's columns, in order."),
+        Restructure("GridLineStyle", "None hides the grid lines (ShowGridLines), Solid shows them."),
+        Restructure("MappingName", "Picks the table style for the grid's DataMember."),
+        Restructure("PreferredColumnWidth", "The width of the columns that set none."),
+        Drop("LinkColor", "No links to related rows are shown."),
+        Unsupported("BackColor", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("ForeColor", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("GridLineColor", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("HeaderBackColor", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("HeaderFont", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("HeaderForeColor", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("SelectionBackColor", WinFormsFallback.ConditionalCode, GridColours),
+        Unsupported("SelectionForeColor", WinFormsFallback.ConditionalCode, GridColours),
+      ],
+      Events = [
+        ..NoChangeEvents("The table style is folded into the grid at import; nothing raises its change events.", "AllowSortingChanged", "AlternatingBackColorChanged", "BackColorChanged", "ColumnHeadersVisibleChanged", "ForeColorChanged", "GridLineColorChanged", "GridLineStyleChanged", "HeaderBackColorChanged", "HeaderFontChanged", "HeaderForeColorChanged", "LinkColorChanged", "LinkHoverColorChanged", "MappingNameChanged", "PreferredColumnWidthChanged", "PreferredRowHeightChanged", "ReadOnlyChanged", "RowHeaderWidthChanged", "RowHeadersVisibleChanged", "SelectionBackColorChanged", "SelectionForeColorChanged"),
+      ],
+      Methods = [
+        Restructure("GridColumnStyles.Add", "See GridColumnStyles."),
+        Restructure("GridColumnStyles.AddRange", "See GridColumnStyles."),
+      ],
+    },
+    Map("DataGridTextBoxColumn", "DataGridColumnStyle", "DataGridViewColumn") with {
+      Note = "A text column.",
+      Properties = [
+        Restructure("Format", "The cell shows an IFormattable value formatted with it."),
+        Restructure("FormatInfo", "Values are formatted with the current culture."),
+        Drop("PropertyDescriptor", "Set by the grid at run time from MappingName; the column reads the field by name."),
+      ],
+    },
+    Map("DataGridBoolColumn", "DataGridColumnStyle", "DataGridViewColumn") with {
+      Note = "A check column.",
+      Properties = [
+        Restructure("TrueValue", "A cell equal to it is checked; checking a cell writes it."),
+        Restructure("FalseValue", "Unchecking a cell writes it."),
+        Restructure("NullValue", "A cell equal to it shows unchecked."),
+        Drop("AllowNull", "A check column has two states, which is what AllowNull = false asks for; a DBNull cell shows unchecked."),
+      ],
+      Events = [
+        ..NoChangeEvents("Grid columns raise no change events.", "AllowNullChanged", "FalseValueChanged", "TrueValueChanged"),
+      ],
+    },
+
     // No NativeForms counterpart (yet).
     Missing("BindingNavigator", "ToolStrip", WinFormsFallback.Placeholder, "No record navigator; NativeForms binds to view models (Bind) instead of currency managers."),
     Missing("BindingSource", Component, WinFormsFallback.ConditionalCode, "No currency manager; bind to a view model member with Bind."),
@@ -925,18 +1186,7 @@ public sealed partial class WinFormsMapping {
     Missing("ToolStripPanelRow", Component, WinFormsFallback.ConditionalCode, "Part of ToolStripContainer."),
     Missing("DataGridViewComboBoxEditingControl", "ComboBox", WinFormsFallback.ConditionalCode, "Created by DataGridView while a cell is edited, never designed."),
     Missing("DataGridViewTextBoxEditingControl", "TextBox", WinFormsFallback.ConditionalCode, "Created by DataGridView while a cell is edited, never designed."),
-    Missing("DataGrid", "Control", WinFormsFallback.Placeholder, "Removed from .NET; use DataGridView."),
     Missing("DataGridTextBox", "TextBox", WinFormsFallback.Placeholder, "Removed from .NET along with DataGrid."),
-    Missing("DataGridTableStyle", Component, WinFormsFallback.ConditionalCode, "Removed from .NET along with DataGrid."),
-    Missing("DataGridBoolColumn", "DataGridColumnStyle", WinFormsFallback.ConditionalCode, "Removed from .NET along with DataGrid."),
-    Missing("DataGridTextBoxColumn", "DataGridColumnStyle", WinFormsFallback.ConditionalCode, "Removed from .NET along with DataGrid."),
-    Missing("MainMenu", "Menu", WinFormsFallback.ConditionalCode, "Removed from .NET; use MenuStrip."),
-    Missing("ContextMenu", "Menu", WinFormsFallback.ConditionalCode, "Removed from .NET; use ContextMenuStrip."),
-    Missing("MenuItem", "Menu", WinFormsFallback.ConditionalCode, "Removed from .NET; use ToolStripMenuItem."),
-    Missing("StatusBar", "Control", WinFormsFallback.Placeholder, "Removed from .NET; use StatusStrip."),
-    Missing("StatusBarPanel", Component, WinFormsFallback.ConditionalCode, "Removed from .NET; use ToolStripStatusLabel."),
-    Missing("ToolBar", "Control", WinFormsFallback.Placeholder, "Removed from .NET; use ToolStrip."),
-    Missing("ToolBarButton", Component, WinFormsFallback.ConditionalCode, "Removed from .NET; use ToolStripButton."),
     Missing("System.Windows.Forms.DataVisualization.Charting.Chart", "Control", WinFormsFallback.Placeholder, "No chart control; the WinForms chart is a separate package (System.Windows.Forms.DataVisualization) for .NET Framework."),
   ];
 
@@ -1077,6 +1327,19 @@ public sealed partial class WinFormsMapping {
     => new(source, WinFormsMemberKind.Rename, target, WinFormsConversion.EventArgs, note, Args: args);
 
   private static WinFormsMemberMap Drop(string name, string reason) => new(name, WinFormsMemberKind.Drop, Note: reason);
+
+  /// <summary>A member the legacy-control conversion (#468) rewrites from the whole form; <paramref name="how"/> says what it does.</summary>
+  private static WinFormsMemberMap Restructure(string name, string how) => Translate(name, new() { Structure = how });
+
+  /// <summary>Change events of settings the conversion folds away, which nothing raises any more.</summary>
+  private static IEnumerable<WinFormsMemberMap> NoChangeEvents(string reason, params string[] names)
+    => names.Select(n => Unsupported(n, WinFormsFallback.ConditionalCode, reason));
+
+  /// <summary>A DataGrid's or table style's alternating row colour: the grid's alternating rows in that colour.</summary>
+  private static WinFormsMemberMap AlternatingBackColor() => Translate("AlternatingBackColor", new() {
+    Set = "{target}.AlternatingRows = true; {target}.AlternatingRowColor = {value};",
+    Get = "{target}.AlternatingRowColor",
+  });
 
   private static WinFormsMemberMap Unsupported(string name, WinFormsFallback fallback, string reason)
     => new(name, WinFormsMemberKind.Unsupported, Note: reason, Fallback: fallback);

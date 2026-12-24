@@ -138,6 +138,7 @@ internal static partial class WinFormsMappingValidator {
     ("IButtonControl", "Button"),   // AcceptButton, CancelButton: NativeForms buttons are the only button controls.
     ("Object", "IEnumerable"),      // DataSource
     ("DataGridViewRow", "DataGridViewRowTemplate"), // RowTemplate: NativeForms rows are items, so the template is no row.
+    ("ContextMenu", "ContextMenuStrip"), // Control.ContextMenu: the .NET Framework menu becomes the strip (#468).
   ];
 
   public static IReadOnlyList<string> Validate(WinFormsMapping mapping, DesignerCatalog catalog, WinFormsReference reference) {
@@ -279,6 +280,7 @@ internal static partial class WinFormsMappingValidator {
       case WinFormsConversion.Image when toName != "IImage":
       case WinFormsConversion.Cursor when toName != "Cursor":
       case WinFormsConversion.Uri when toName != "String":
+      case WinFormsConversion.Shortcut when toName != "Keys" || fromName != "Shortcut":
         problems.Add($"{where}: a {p.Conversion} conversion cannot produce {toName}.");
         break;
     }

@@ -1,13 +1,13 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 42
-members mapped: 876
-members not mapped: 493
-members unsupported: 13
-types mapped: 48
-types partial: 15
-types unsupported: 30
+members dropped: 60
+members mapped: 962
+members not mapped: 321
+members unsupported: 89
+types mapped: 51
+types partial: 23
+types unsupported: 19
 
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
@@ -39,123 +39,72 @@ member BindingSource.Sort: not mapped
 member Button.AutoSizeMode: not mapped
 member ButtonBase.AutoSize: not mapped
 member ButtonBase.AutoSizeChanged: not mapped
-member ContextMenu.Collapse: not mapped
-member ContextMenu.Popup: not mapped
-member ContextMenu.RightToLeft: not mapped
+member ContextMenu.RightToLeft: unsupported
 member Control.BindingContextChanged: not mapped
 member Control.DataBindings: unsupported
 member Control.ImeModeChanged: not mapped
 member Control.MinimumSize: not mapped
 member Control.Site: not mapped
-member DataGrid.AllowNavigation: not mapped
-member DataGrid.AllowNavigationChanged: not mapped
-member DataGrid.AllowSorting: not mapped
-member DataGrid.AlternatingBackColor: not mapped
-member DataGrid.BackButtonClick: not mapped
-member DataGrid.BackgroundColor: not mapped
-member DataGrid.BackgroundColorChanged: not mapped
-member DataGrid.BorderStyle: not mapped
-member DataGrid.BorderStyleChanged: not mapped
-member DataGrid.CaptionBackColor: not mapped
-member DataGrid.CaptionFont: not mapped
-member DataGrid.CaptionForeColor: not mapped
-member DataGrid.CaptionText: not mapped
-member DataGrid.CaptionVisible: not mapped
-member DataGrid.CaptionVisibleChanged: not mapped
-member DataGrid.ColumnHeadersVisible: not mapped
-member DataGrid.CurrentCellChanged: not mapped
-member DataGrid.DataMember: not mapped
-member DataGrid.DataSource: not mapped
-member DataGrid.DataSourceChanged: not mapped
-member DataGrid.FlatMode: not mapped
-member DataGrid.FlatModeChanged: not mapped
-member DataGrid.GridLineColor: not mapped
-member DataGrid.GridLineStyle: not mapped
-member DataGrid.HeaderBackColor: not mapped
-member DataGrid.HeaderFont: not mapped
-member DataGrid.HeaderForeColor: not mapped
-member DataGrid.LinkColor: not mapped
-member DataGrid.Navigate: not mapped
-member DataGrid.ParentRowsBackColor: not mapped
-member DataGrid.ParentRowsForeColor: not mapped
-member DataGrid.ParentRowsLabelStyle: not mapped
-member DataGrid.ParentRowsLabelStyleChanged: not mapped
-member DataGrid.ParentRowsVisible: not mapped
-member DataGrid.ParentRowsVisibleChanged: not mapped
-member DataGrid.PreferredColumnWidth: not mapped
-member DataGrid.PreferredRowHeight: not mapped
-member DataGrid.ReadOnly: not mapped
-member DataGrid.ReadOnlyChanged: not mapped
-member DataGrid.RowHeaderWidth: not mapped
-member DataGrid.RowHeadersVisible: not mapped
-member DataGrid.Scroll: not mapped
-member DataGrid.SelectionBackColor: not mapped
-member DataGrid.SelectionForeColor: not mapped
-member DataGrid.ShowParentDetailsButtonClick: not mapped
-member DataGrid.TableStyles: not mapped
-member DataGridBoolColumn.AllowNull: not mapped
-member DataGridBoolColumn.AllowNullChanged: not mapped
-member DataGridBoolColumn.FalseValue: not mapped
-member DataGridBoolColumn.FalseValueChanged: not mapped
-member DataGridBoolColumn.NullValue: not mapped
-member DataGridBoolColumn.TrueValue: not mapped
-member DataGridBoolColumn.TrueValueChanged: not mapped
-member DataGridColumnStyle.Alignment: not mapped
-member DataGridColumnStyle.AlignmentChanged: not mapped
-member DataGridColumnStyle.FontChanged: not mapped
-member DataGridColumnStyle.HeaderText: not mapped
-member DataGridColumnStyle.HeaderTextChanged: not mapped
-member DataGridColumnStyle.MappingName: not mapped
-member DataGridColumnStyle.MappingNameChanged: not mapped
-member DataGridColumnStyle.NullText: not mapped
-member DataGridColumnStyle.NullTextChanged: not mapped
-member DataGridColumnStyle.ReadOnly: not mapped
-member DataGridColumnStyle.ReadOnlyChanged: not mapped
-member DataGridColumnStyle.Width: not mapped
-member DataGridColumnStyle.WidthChanged: not mapped
-member DataGridTableStyle.AllowSorting: not mapped
-member DataGridTableStyle.AllowSortingChanged: not mapped
-member DataGridTableStyle.AlternatingBackColor: not mapped
-member DataGridTableStyle.AlternatingBackColorChanged: not mapped
-member DataGridTableStyle.BackColor: not mapped
-member DataGridTableStyle.BackColorChanged: not mapped
-member DataGridTableStyle.ColumnHeadersVisible: not mapped
-member DataGridTableStyle.ColumnHeadersVisibleChanged: not mapped
-member DataGridTableStyle.ForeColor: not mapped
-member DataGridTableStyle.ForeColorChanged: not mapped
-member DataGridTableStyle.GridColumnStyles: not mapped
-member DataGridTableStyle.GridLineColor: not mapped
-member DataGridTableStyle.GridLineColorChanged: not mapped
-member DataGridTableStyle.GridLineStyle: not mapped
-member DataGridTableStyle.GridLineStyleChanged: not mapped
-member DataGridTableStyle.HeaderBackColor: not mapped
-member DataGridTableStyle.HeaderBackColorChanged: not mapped
-member DataGridTableStyle.HeaderFont: not mapped
-member DataGridTableStyle.HeaderFontChanged: not mapped
-member DataGridTableStyle.HeaderForeColor: not mapped
-member DataGridTableStyle.HeaderForeColorChanged: not mapped
-member DataGridTableStyle.LinkColor: not mapped
-member DataGridTableStyle.LinkColorChanged: not mapped
-member DataGridTableStyle.LinkHoverColorChanged: not mapped
-member DataGridTableStyle.MappingName: not mapped
-member DataGridTableStyle.MappingNameChanged: not mapped
-member DataGridTableStyle.PreferredColumnWidth: not mapped
-member DataGridTableStyle.PreferredColumnWidthChanged: not mapped
-member DataGridTableStyle.PreferredRowHeight: not mapped
-member DataGridTableStyle.PreferredRowHeightChanged: not mapped
-member DataGridTableStyle.ReadOnly: not mapped
-member DataGridTableStyle.ReadOnlyChanged: not mapped
-member DataGridTableStyle.RowHeaderWidth: not mapped
-member DataGridTableStyle.RowHeaderWidthChanged: not mapped
-member DataGridTableStyle.RowHeadersVisible: not mapped
-member DataGridTableStyle.RowHeadersVisibleChanged: not mapped
-member DataGridTableStyle.SelectionBackColor: not mapped
-member DataGridTableStyle.SelectionBackColorChanged: not mapped
-member DataGridTableStyle.SelectionForeColor: not mapped
-member DataGridTableStyle.SelectionForeColorChanged: not mapped
+member DataGrid.AllowNavigationChanged: unsupported
+member DataGrid.BackButtonClick: unsupported
+member DataGrid.BackgroundColor: unsupported
+member DataGrid.BackgroundColorChanged: unsupported
+member DataGrid.BorderStyle: unsupported
+member DataGrid.BorderStyleChanged: unsupported
+member DataGrid.CaptionVisibleChanged: unsupported
+member DataGrid.DataSourceChanged: unsupported
+member DataGrid.FlatModeChanged: unsupported
+member DataGrid.GridLineColor: unsupported
+member DataGrid.HeaderBackColor: unsupported
+member DataGrid.HeaderFont: unsupported
+member DataGrid.HeaderForeColor: unsupported
+member DataGrid.Navigate: unsupported
+member DataGrid.ParentRowsLabelStyleChanged: unsupported
+member DataGrid.ParentRowsVisibleChanged: unsupported
+member DataGrid.ReadOnlyChanged: unsupported
+member DataGrid.Scroll: unsupported
+member DataGrid.SelectionBackColor: unsupported
+member DataGrid.SelectionForeColor: unsupported
+member DataGrid.ShowParentDetailsButtonClick: unsupported
+member DataGridBoolColumn.AllowNullChanged: unsupported
+member DataGridBoolColumn.FalseValueChanged: unsupported
+member DataGridBoolColumn.TrueValueChanged: unsupported
+member DataGridColumnStyle.AlignmentChanged: unsupported
+member DataGridColumnStyle.FontChanged: unsupported
+member DataGridColumnStyle.HeaderTextChanged: unsupported
+member DataGridColumnStyle.MappingNameChanged: unsupported
+member DataGridColumnStyle.NullTextChanged: unsupported
+member DataGridColumnStyle.ReadOnlyChanged: unsupported
+member DataGridColumnStyle.WidthChanged: unsupported
+member DataGridTableStyle.AllowSortingChanged: unsupported
+member DataGridTableStyle.AlternatingBackColorChanged: unsupported
+member DataGridTableStyle.BackColor: unsupported
+member DataGridTableStyle.BackColorChanged: unsupported
+member DataGridTableStyle.ColumnHeadersVisibleChanged: unsupported
+member DataGridTableStyle.ForeColor: unsupported
+member DataGridTableStyle.ForeColorChanged: unsupported
+member DataGridTableStyle.GridLineColor: unsupported
+member DataGridTableStyle.GridLineColorChanged: unsupported
+member DataGridTableStyle.GridLineStyleChanged: unsupported
+member DataGridTableStyle.HeaderBackColor: unsupported
+member DataGridTableStyle.HeaderBackColorChanged: unsupported
+member DataGridTableStyle.HeaderFont: unsupported
+member DataGridTableStyle.HeaderFontChanged: unsupported
+member DataGridTableStyle.HeaderForeColor: unsupported
+member DataGridTableStyle.HeaderForeColorChanged: unsupported
+member DataGridTableStyle.LinkColorChanged: unsupported
+member DataGridTableStyle.LinkHoverColorChanged: unsupported
+member DataGridTableStyle.MappingNameChanged: unsupported
+member DataGridTableStyle.PreferredColumnWidthChanged: unsupported
+member DataGridTableStyle.PreferredRowHeightChanged: unsupported
+member DataGridTableStyle.ReadOnlyChanged: unsupported
+member DataGridTableStyle.RowHeaderWidthChanged: unsupported
+member DataGridTableStyle.RowHeadersVisibleChanged: unsupported
+member DataGridTableStyle.SelectionBackColor: unsupported
+member DataGridTableStyle.SelectionBackColorChanged: unsupported
+member DataGridTableStyle.SelectionForeColor: unsupported
+member DataGridTableStyle.SelectionForeColorChanged: unsupported
 member DataGridTextBox.IsInEditOrNavigateMode: not mapped
-member DataGridTextBoxColumn.Format: not mapped
-member DataGridTextBoxColumn.PropertyDescriptor: not mapped
 member DataGridView.AllowUserToAddRows: not mapped
 member DataGridView.AllowUserToAddRowsChanged: not mapped
 member DataGridView.AllowUserToDeleteRows: not mapped
@@ -312,26 +261,14 @@ member ListControl.FormattingEnabledChanged: not mapped
 member ListControl.SelectedValueChanged: not mapped
 member ListControl.ValueMember: not mapped
 member ListControl.ValueMemberChanged: not mapped
-member MainMenu.Collapse: not mapped
-member MainMenu.RightToLeft: not mapped
-member Menu.Tag: not mapped
-member MenuItem.Checked: not mapped
-member MenuItem.Click: not mapped
-member MenuItem.DefaultItem: not mapped
-member MenuItem.DrawItem: not mapped
-member MenuItem.Enabled: not mapped
-member MenuItem.MdiList: not mapped
-member MenuItem.MeasureItem: not mapped
-member MenuItem.MergeOrder: not mapped
-member MenuItem.MergeType: not mapped
-member MenuItem.OwnerDraw: not mapped
-member MenuItem.Popup: not mapped
-member MenuItem.RadioCheck: not mapped
-member MenuItem.Select: not mapped
-member MenuItem.Shortcut: not mapped
-member MenuItem.ShowShortcut: not mapped
-member MenuItem.Text: not mapped
-member MenuItem.Visible: not mapped
+member MenuItem.DefaultItem: unsupported
+member MenuItem.DrawItem: unsupported
+member MenuItem.MdiList: unsupported
+member MenuItem.MeasureItem: unsupported
+member MenuItem.MergeOrder: unsupported
+member MenuItem.MergeType: unsupported
+member MenuItem.OwnerDraw: unsupported
+member MenuItem.Select: unsupported
 member MenuStrip.MdiWindowListItem: not mapped
 member NumericUpDown.Hexadecimal: not mapped
 member PageSetupDialog.AllowMargins: not mapped
@@ -372,47 +309,14 @@ member PrintPreviewControl.Zoom: not mapped
 member PrintPreviewDialog.Document: not mapped
 member PrintPreviewDialog.UseAntiAlias: not mapped
 member ScrollBar.ScaleScrollBarForDpiChange: not mapped
-member StatusBar.DrawItem: not mapped
-member StatusBar.PanelClick: not mapped
-member StatusBar.Panels: not mapped
-member StatusBar.ShowPanels: not mapped
-member StatusBar.SizingGrip: not mapped
-member StatusBarPanel.Alignment: not mapped
-member StatusBarPanel.AutoSize: not mapped
-member StatusBarPanel.BorderStyle: not mapped
-member StatusBarPanel.Icon: not mapped
-member StatusBarPanel.MinWidth: not mapped
-member StatusBarPanel.Name: not mapped
-member StatusBarPanel.Style: not mapped
-member StatusBarPanel.Tag: not mapped
-member StatusBarPanel.Text: not mapped
-member StatusBarPanel.ToolTipText: not mapped
-member StatusBarPanel.Width: not mapped
-member ToolBar.Appearance: not mapped
-member ToolBar.AutoSize: not mapped
-member ToolBar.AutoSizeChanged: not mapped
-member ToolBar.BorderStyle: not mapped
-member ToolBar.ButtonClick: not mapped
-member ToolBar.ButtonDropDown: not mapped
-member ToolBar.ButtonSize: not mapped
-member ToolBar.Buttons: not mapped
-member ToolBar.Divider: not mapped
-member ToolBar.DropDownArrows: not mapped
-member ToolBar.ImageList: not mapped
-member ToolBar.ShowToolTips: not mapped
-member ToolBar.TextAlign: not mapped
-member ToolBar.Wrappable: not mapped
-member ToolBarButton.DropDownMenu: not mapped
-member ToolBarButton.Enabled: not mapped
-member ToolBarButton.ImageIndex: not mapped
-member ToolBarButton.ImageKey: not mapped
-member ToolBarButton.PartialPush: not mapped
-member ToolBarButton.Pushed: not mapped
-member ToolBarButton.Style: not mapped
-member ToolBarButton.Tag: not mapped
-member ToolBarButton.Text: not mapped
-member ToolBarButton.ToolTipText: not mapped
-member ToolBarButton.Visible: not mapped
+member StatusBar.DrawItem: unsupported
+member StatusBarPanel.Alignment: unsupported
+member StatusBarPanel.MinWidth: unsupported
+member StatusBarPanel.Style: unsupported
+member StatusBarPanel.Width: unsupported
+member ToolBar.AutoSizeChanged: unsupported
+member ToolBar.BorderStyle: unsupported
+member ToolBar.ButtonSize: unsupported
 member ToolStrip.AllowClickThrough: not mapped
 member ToolStrip.AllowItemReorder: not mapped
 member ToolStrip.AllowMerge: not mapped
@@ -519,12 +423,11 @@ type BindingNavigator: unsupported
 type BindingSource: unsupported
 type Button: partial
 type Chart: unsupported
-type ContextMenu: unsupported
-type DataGrid: unsupported
-type DataGridBoolColumn: unsupported
-type DataGridTableStyle: unsupported
+type ContextMenu: partial
+type DataGrid: partial
+type DataGridBoolColumn: partial
+type DataGridTableStyle: partial
 type DataGridTextBox: unsupported
-type DataGridTextBoxColumn: unsupported
 type DataGridView: partial
 type DataGridViewCellStyle: partial
 type DataGridViewComboBoxEditingControl: unsupported
@@ -535,9 +438,8 @@ type GroupBox: partial
 type ImageList: partial
 type Label: partial
 type LinkLabel: partial
-type MainMenu: unsupported
 type MdiClient: unsupported
-type MenuItem: unsupported
+type MenuItem: partial
 type MenuStrip: partial
 type NumericUpDown: partial
 type PageSetupDialog: unsupported
@@ -546,11 +448,10 @@ type PrintDialog: unsupported
 type PrintDocument: unsupported
 type PrintPreviewControl: unsupported
 type PrintPreviewDialog: unsupported
-type StatusBar: unsupported
-type StatusBarPanel: unsupported
+type StatusBar: partial
+type StatusBarPanel: partial
 type ThreadExceptionDialog: unsupported
-type ToolBar: unsupported
-type ToolBarButton: unsupported
+type ToolBar: partial
 type ToolStrip: partial
 type ToolStripContainer: unsupported
 type ToolStripContentPanel: unsupported

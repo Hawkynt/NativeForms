@@ -7942,6 +7942,9 @@ Inherits `ToolStripDropDownItem`.
 | --- | --- | --- |
 | `ToolStripMenuItem` | `ToolStripMenuItem()` | Creates an empty menu item. |
 | `ToolStripMenuItem` | `ToolStripMenuItem(string text)` | Creates a menu item with the given caption. |
+| `ToolStripMenuItem` | `ToolStripMenuItem(string text, IImage image, EventHandler onClick)` | Creates a menu item with a caption, an icon and a `Click` handler, as Windows Forms does. |
+| `ToolStripMenuItem` | `ToolStripMenuItem(string text, IImage image, EventHandler onClick, Keys shortcutKeys)` | Creates a menu item with a caption, an icon, a `Click` handler and a `ShortcutKeys` chord. |
+| `ToolStripMenuItem` | `ToolStripMenuItem(string text, IImage image, params ToolStripItem[] dropDownItems)` | Creates a menu item with a caption, an icon and the items of its drop-down. |
 | `CheckOnClick` | `bool CheckOnClick { get; set; }` | Whether clicking the item toggles `Checked` automatically. |
 | `CheckState` | `CheckState CheckState { get; set; }` | The three-valued check state. `Indeterminate` paints the mixed mark (a bar) in the check column, the menu counterpart of a mixed check box — "some of the selection is bold". `Checked` reads `true` for it, as in Windows Forms. |
 | `CheckedGroup` | `string CheckedGroup { get; set; }` | The radio group this item belongs to, or `null` for an ordinary check item. Members of one group are mutually exclusive among their siblings and paint a bullet instead of a check mark. |

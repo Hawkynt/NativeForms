@@ -73,6 +73,7 @@ public static class WinFormsConverter {
         files[codeFile] = fallback.CodeBehind;
     }
 
+    WinFormsLegacy.Apply(files, report, cancellationToken);
     var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
     var trees = files.Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: cancellationToken)).ToArray();
     var implicitUsings = CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using System.Windows.Forms;");
