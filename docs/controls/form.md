@@ -255,8 +255,7 @@ Events:
 | `AutoValidateChanged` | Raised after `AutoValidate` was assigned a different value |
 | `DpiChanged` | Raised when the window moves to a display of another scale; on Win32 `Cancel` keeps the window where it is instead of taking the suggested rectangle |
 | `FormBorderColorChanged` / `FormCaptionBackColorChanged` / `FormCaptionTextColorChanged` / `FormCornerPreferenceChanged` | Raised when that property changes |
-| `FormClosed` | Raised after the window closed |
-| `FormClosed` | Raised after the window closed, with the `CloseReason` |
+| `FormClosed` | Raised after the window closed, with `FormClosedEventArgs.CloseReason` (the reason `FormClosing` reported) |
 | `HelpButtonClicked` | Raised by the `?` caption button; `Cancel` skips context-help mode |
 | `InputLanguageChanging` / `InputLanguageChanged` | Raised around a keyboard layout switch; cancelling refuses it (Win32) |
 | `MinimumSizeChanged` / `MaximumSizeChanged` / `MaximizedBoundsChanged` | Raised when that property changes |
@@ -274,8 +273,11 @@ Methods:
 
 | Method | Description |
 |---|---|
+| `Activate()` | Brings the shown window to the front and gives it focus (`SetForegroundWindow`, `gtk_window_present`, `makeKeyAndOrderFront:`) |
 | `ActivateMdiChild(Form?)` | Activates a shown child of this container |
 | `Close()` | Closes the form as the native close button would, running the `FormClosing` veto first; no-op before realization. An MDI child leaves its container |
+| `Dispose()` | `Form` is `IDisposable`, so `using (var dialog = new AboutBox())` works: it closes the native window of a modeless form; a modal one has already unrealized |
+| `Hide()` | `Visible = false`; the form stays realized |
 | `LayoutMdi(MdiLayout)` | Cascades, tiles side by side (`TileVertical`) or stacked (`TileHorizontal`), or lines up the minimized children (`ArrangeIcons`) |
 | `PerformAutoScale()` | Scales the form and its controls by `AutoScaleFactor` now and adopts the current dimensions. Runs by itself before the form is first realized; call it after adding a designed control tree at run time |
 | `OnLoad` / `OnShown` / `OnActivated` / `OnDeactivate` / `OnFormClosing` / `OnFormClosed` / `OnResize` / `OnSizeChanged` | `protected virtual` raisers for subclasses, one per event above |

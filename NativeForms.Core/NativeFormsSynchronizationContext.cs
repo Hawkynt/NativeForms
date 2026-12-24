@@ -19,7 +19,13 @@ public sealed class NativeFormsSynchronizationContext : SynchronizationContext {
   /// <inheritdoc/>
   public override void Post(SendOrPostCallback d, object? state) {
     ArgumentNullException.ThrowIfNull(d);
-    _backend.Post(() => d(state));
+    _backend.Post(() => {
+      try {
+        d(state);
+      } catch (Exception exception) when (Application.HasThreadExceptionHandler) {
+        Application.OnThreadException(exception);
+      }
+    });
   }
 
   /// <inheritdoc/>

@@ -74,6 +74,30 @@ internal sealed unsafe class Win32Image : IImage {
   /// <inheritdoc/>
   public IImage? DisabledImage => this._bitmap == 0 || this._bits == 0 ? null : (this._disabled ??= this.CreateGrayscale());
 
+  /// <summary>The image's straight-alpha ARGB pixels, row-major from the top: the DIB's premultiplied pixels undone.</summary>
+  internal int[] ToArgb() {
+    var argb = new int[Math.Max(0, this.Width * this.Height)];
+    if (this._bits == 0)
+      return argb;
+
+    var source = new Span<uint>((void*)this._bits, argb.Length);
+    for (var i = 0; i < argb.Length; ++i) {
+      var p = source[i];
+      var a = (p >> 24) & 0xFF;
+      if (a is 0 or 0xFF) {
+        argb[i] = unchecked((int)p);
+        continue;
+      }
+
+      var r = Math.Min(255u, (((p >> 16) & 0xFF) * 255) / a);
+      var g = Math.Min(255u, (((p >> 8) & 0xFF) * 255) / a);
+      var b = Math.Min(255u, ((p & 0xFF) * 255) / a);
+      argb[i] = unchecked((int)((a << 24) | (r << 16) | (g << 8) | b));
+    }
+
+    return argb;
+  }
+
   /// <summary>Realises a greyscale sibling for the disabled look, un-premultiplying the DIB's own
   /// pixels so no separate source copy is retained.</summary>
   private Win32Image CreateGrayscale() {

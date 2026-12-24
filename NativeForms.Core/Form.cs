@@ -76,6 +76,9 @@ public partial class Form : Control {
     return null;
   }
 
+  /// <summary>The open forms, in the order they opened, for <see cref="Application.OpenForms"/>.</summary>
+  internal static IReadOnlyList<Form> OpenWindows() => _openWindows ?? (IReadOnlyList<Form>)[];
+
   private void TrackOpenWindow(bool open) {
     if (open) {
       var forms = _openWindows ??= [];
@@ -1123,7 +1126,7 @@ public partial class Form : Control {
   /// Showing an already-realized form just re-shows its window.
   /// </summary>
   /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
-  public void Show() {
+  public new void Show() {
     if (_mdiFrame is not null) {
       this.ShowMdiChild();
       return;

@@ -166,6 +166,24 @@ at a line height and started measuring one. The rule that follows is worth stati
 than relearning per control: a box for text is measured, never assumed, because no backend will tell
 you it did not fit.
 
+## The runtime services
+
+What the WinForms-shaped runtime API (`Application.DoEvents`/`Idle`, `Screen`, `SystemInformation`,
+`Control.ModifierKeys`/`MouseButtons`, `Clipboard`, `SendKeys`, `Form.Activate`) asks of each backend:
+
+| Service | Win32 | GTK 3 | macOS |
+|---|---|---|---|
+| `DoEvents` | `PeekMessageW` until empty | `gtk_main_iteration_do` while events are pending | the posted work, then `PumpEvents` |
+| `Idle` | each time the queue empties | an idle-priority source, at most ten times a second | once each time the loop finds nothing waiting |
+| Screens | `EnumDisplayMonitors` | GDK monitors and work areas | `NSScreen` frames, flipped to a top-left origin |
+| Metrics | `GetSystemMetrics`, `SystemParametersInfoW` | double-click, drag and blink settings | the double-click interval |
+| Keys and buttons held | `GetKeyState` | the keymap's modifier state, the pointer's mask | `NSEvent` `modifierFlags`, `pressedMouseButtons` |
+| Clipboard images | `CF_DIB` | `GdkPixbuf` | TIFF out, TIFF or PNG in |
+| `SendKeys` | `SendInput` | delivered to the focused control | delivered to the focused control |
+| `ThreadException` | every window message | timers, posted work and the core's events, not native signals | as GTK |
+
+The macOS column is written and builds, but has not run on a Mac yet.
+
 ## Events the platform keeps
 
 A native widget handles its own input and draws itself, so a few `Control` events cannot surface for
@@ -1209,8 +1227,11 @@ twice. A popup is a borderless window whose entire content is one canvas, and in
 An `NSSlider` has no small or large change, and an `NSTextField` no title colour; both are set out
 where they arise, as is the pair of `RichTextBox` limits that come down to Objective-C blocks.
 
-**Written down rather than written.** Nothing. This half of the list is empty, and it is worth saying
-so out loud rather than quietly deleting the heading: everything this backend does not do is now
+**Written down rather than written.** Two runtime services, both shared with GTK and listed under
+[the runtime services](#the-runtime-services): `SendKeys` goes to the focused control instead of being
+synthesized, and an exception thrown inside a native callback does not reach `Application.ThreadException`.
+Beyond those, nothing, and it is worth saying so out loud rather than quietly deleting the heading:
+everything else this backend does not do is now
 either something the platform does not have, listed above and argued for, or a limit set out where it
 arises — an `NSSlider`'s step sizes, a drop-down that opens modally, a multiline box with no
 placeholder. One entry on that list is neither: hover is written and works, and what cannot be done is

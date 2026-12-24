@@ -2166,6 +2166,16 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   `SetDataBinding`. `CurrentCell` becomes the selected row and the current column. The caption is a `Label`
   above the grid (`dataGrid1Caption`), and `CaptionText` reaches it from code too. Navigation to related
   rows, parent rows and grid colours (#448) are reported.
+Code-behind that calls the WinForms runtime API converts unguarded: `Application` (`DoEvents`,
+`StartupPath`, `ProductName`, `OpenForms`, `ThreadException`, `Idle`, `ApplicationExit`), `MessageBox.Show`
+with every overload including default button and options, `Invoke`/`BeginInvoke`/`EndInvoke`, the
+`Control` geometry, z-order and focus methods, `Controls.Find`, `Form.ShowDialog(owner)`, `Activate`,
+`Hide` and `using` a dialog, `FormClosedEventArgs.CloseReason`, `Clipboard` with images and data objects,
+`Cursor.Current`, `Screen`, `SystemInformation`, `SendKeys`, `Keys`, `ModifierKeys`, `MouseButtons` and
+`MousePosition`. `Application.UseWaitCursor` comes from the compatibility package; `KeyEventArgs.Modifiers`
+and `KeyValue` are rewritten into `KeyData` and `KeyCode`. `tests/import-corpus/runtime` holds a sample
+that uses all of them, and `WinFormsRuntimeApi.baseline` counts, by symbol, what its conversion still
+guards or breaks; the count may only fall.
 
 The importer wires clickable labels to the painted widget for the pinned package versions.
 It also lists platform compatibility warnings (CA1416) even after a successful build. Review

@@ -76,6 +76,31 @@ public sealed class Cursor {
       => (Application.Current ?? BackendRegistry.Resolve()).GetCursorPosition()
          ?? throw new NotSupportedException("This backend cannot report the pointer position.");
 
+  private static Cursor? _current;
+
+  /// <summary>
+  /// The cursor the application shows everywhere, over every control of every open form, as WinForms'
+  /// <c>Cursor.Current</c> is used: set <see cref="Cursors.WaitCursor"/> before a long operation on the UI thread and
+  /// <see cref="Cursors.Default"/> after it, which gives every control its own <see cref="Control.Cursor"/> back.
+  /// </summary>
+  /// <remarks>Reads <see cref="Cursors.Default"/> while no application-wide cursor is set.</remarks>
+  public static Cursor Current {
+    get => _current ?? Cursors.Default;
+    set {
+      _current = value is null || ReferenceEquals(value, Cursors.Default) ? null : value;
+      foreach (var form in Form.OpenWindows())
+        Apply(form, _current);
+    }
+  }
+
+  /// <summary>Shows <paramref name="cursor"/> over a control and its descendants, or each one's own for <see langword="null"/>.</summary>
+  private static void Apply(Control control, Cursor? cursor) {
+    control.Peer?.SetCursor(cursor ?? control.Cursor);
+    if (control.HasChildren)
+      foreach (var child in control.Controls)
+        Apply(child, cursor);
+  }
+
   /// <summary>Creates the cursor for a stock shape. Use the shared <see cref="Cursors"/> instances.</summary>
   internal Cursor(CursorKind kind) => this.Kind = kind;
 

@@ -1493,14 +1493,16 @@ public abstract partial class Control {
 
   /// <summary>
   /// Queues <paramref name="action"/> for execution on the UI thread and returns immediately.
-  /// Callable from any thread.
+  /// Callable from any thread. The result completes when the action ran; <see cref="EndInvoke"/> waits for it.
   /// </summary>
   /// <exception cref="InvalidOperationException">
   /// No message loop is running and the control is not realized, so there is nothing to queue onto.
   /// </exception>
-  public void BeginInvoke(Action action) {
+  public IAsyncResult BeginInvoke(Action action) {
     ArgumentNullException.ThrowIfNull(action);
-    this.ResolveInvokeBackend().Post(action);
+    var result = new InvokeResult(action);
+    this.ResolveInvokeBackend().Post(result.Run);
+    return result;
   }
 
   /// <summary>The backend to marshal through: the realized one, else the running application's.</summary>

@@ -190,7 +190,7 @@ public class RadioButton : ButtonBase {
   }
 
   /// <summary>Selects this button (checking it) and raises <see cref="Control.Click"/>.</summary>
-  protected void Select() => this.OnClick(EventArgs.Empty);
+  protected new void Select() => this.OnClick(EventArgs.Empty);
 
   /// <summary>Checks the button, then raises <see cref="Control.Click"/> — the Windows Forms
   /// order (<see cref="CheckedChanged"/> first), shared by mouse, Space and

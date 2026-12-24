@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// native dialogs, and owner-drawn rendering through CoreGraphics/CoreText. It is still under
 /// construction; the gaps are documented in <c>docs/backends.md</c> and tracked in <c>docs/PRD.md</c>.
 /// </summary>
-public sealed class CocoaBackend : IPlatformBackend {
+public sealed partial class CocoaBackend : IPlatformBackend {
   /// <inheritdoc/>
   public string Name => "Cocoa";
 
@@ -868,12 +868,16 @@ public sealed class CocoaBackend : IPlatformBackend {
     var distantPast = CocoaRuntime.SendToClass("NSDate", "distantPast");
 
     while (_running) {
-      while (_posted.TryDequeue(out var action))
+      var busy = false;
+      while (_posted.TryDequeue(out var action)) {
         action();
+        busy = true;
+      }
 
       CocoaWindowPeer.PollGestures();
 
       var next = CocoaRuntime.SendEvent(app, nextEvent, unchecked((nint)ulong.MaxValue), distantPast, mode, true);
+      this.LoopTurned(busy || next != 0);
       if (next == 0) {
         // Nothing waiting: yield rather than spin, so an idle application is not a busy one.
         System.Threading.Thread.Sleep(5);

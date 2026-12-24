@@ -1,0 +1,334 @@
+using System.Globalization;
+using System.Text;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+namespace Hawkynt.NativeForms.Design.Tests;
+
+/// <summary>
+/// The code-behind runtime API (#471): <c>tests/import-corpus/runtime</c> holds WinForms code-behind that calls
+/// the commonly used runtime surface (Application, MessageBox, Invoke, Clipboard, Screen, ...). Its conversion is
+/// measured by what it keeps under <c>#if WINFORMS_ORIGINAL</c>, and that measure is a ratchet.
+/// </summary>
+[TestFixture]
+internal sealed class WinFormsRuntimeApiTests {
+  private const string Header = """
+    # The code-behind runtime API ratchet (#471), checked by WinFormsRuntimeApiTests: what the conversion of
+    # tests/import-corpus/runtime keeps under #if WINFORMS_ORIGINAL (guarded) or leaves failing in live code
+    # (broken), by the symbol it fails on, with the number of statements using it. A row that grows or appears
+    # fails the test; one that shrinks asks for this file to be rewritten with NATIVEFORMS_REGENERATE_DOCS=1,
+    # which never writes a regression.
+
+    """;
+
+  private static readonly Lazy<WinFormsConversionResult> Converted = new(() => WinFormsConverter.Convert(Sources(), WinFormsReference.Instance.Folder));
+
+  internal static Dictionary<string, string> Sources() {
+    var folder = Path.Combine(RepositoryRoot(), "tests", "import-corpus", "runtime");
+    return Directory.GetFiles(folder, "*.cs", SearchOption.AllDirectories)
+      .ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), File.ReadAllText, StringComparer.OrdinalIgnoreCase);
+  }
+
+  [Test]
+  public void The_runtime_sample_is_valid_WinForms_code() {
+    var trees = Sources().Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
+    var compilation = WinFormsReference.Instance.WinForms.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.WindowsApplication));
+    var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
+
+    Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
+  }
+
+  [Test]
+  public void The_converted_runtime_sample_compiles_against_the_toolkit() {
+    var trees = Converted.Value.Files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
+    var compilation = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+    // Program.cs registers the platform backends, which these tests do not reference.
+    var errors = compilation.GetDiagnostics()
+      .Where(d => d.Severity == DiagnosticSeverity.Error)
+      .Where(d => !(d.Id == "CS0234" && d.GetMessage(CultureInfo.InvariantCulture).Contains("Hawkynt.NativeForms.Backends", StringComparison.Ordinal)))
+      .Where(d => !(d.Id == "CS0246" && d.GetMessage(CultureInfo.InvariantCulture).Contains("Backend", StringComparison.Ordinal)))
+      .ToList();
+
+    Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
+    Assert.That(Converted.Value.Files.Values, Has.None.Contains("#if WINFORMS_ORIGINAL"), "the runtime sample converts with nothing guarded");
+  }
+
+  [Test]
+  public void A_guarded_statement_names_the_symbol_it_fails_on() {
+    var guarded = GuardedCode.Find(new Dictionary<string, string> {
+      ["Main.cs"] = """
+        using Hawkynt.NativeForms;
+        class Main : Form {
+          void Go() {
+        #if WINFORMS_ORIGINAL
+            Application.NoSuchCall();
+        #endif
+        #if WINFORMS_ORIGINAL
+            var x = NoSuchMember;
+        #endif
+        #if WINFORMS_ORIGINAL
+            NoSuchType.Run();
+        #endif
+        #if WINFORMS_ORIGINAL
+            this.Text = "compiles now";
+        #endif
+          }
+        }
+        """,
+    });
+
+    Assert.That(guarded.Select(g => $"{g.Line}: {string.Join(", ", g.Symbols)}"),
+      Is.EqualTo(new[] { "5: Application.NoSuchCall", "8: Form.NoSuchMember", "11: NoSuchType" }));
+    Assert.That(guarded.All(g => g.IsGuarded), Is.True);
+  }
+
+  [Test]
+  public void The_guarded_runtime_API_does_not_fall_behind_the_baseline() {
+    var path = Path.Combine(RepositoryRoot(), "NativeForms.Design.Tests", "Import", "WinFormsRuntimeApi.baseline");
+    var guarded = GuardedCode.Find(Converted.Value.Files);
+    var current = GuardedCode.Count(guarded);
+    current["guarded statements"] = guarded.Count(g => g.IsGuarded);
+    current["broken statements"] = guarded.Count(g => !g.IsGuarded);
+    var regenerate = Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1";
+    if (!File.Exists(path) && regenerate)
+      File.WriteAllText(path, Write(current));
+
+    Assert.That(File.Exists(path), Is.True, $"{path} is missing; write it with NATIVEFORMS_REGENERATE_DOCS=1.");
+    var committed = Read(File.ReadAllText(path));
+    var worse = current.Where(r => r.Value > committed.GetValueOrDefault(r.Key)).Select(r => $"{r.Key}: {committed.GetValueOrDefault(r.Key)} → {r.Value}").ToList();
+    var better = committed.Where(r => r.Value > current.GetValueOrDefault(r.Key)).Select(r => $"{r.Key}: {r.Value} → {current.GetValueOrDefault(r.Key)}").ToList();
+
+    Assert.That(worse, Is.Empty, "More runtime API is guarded than before:" + Environment.NewLine + string.Join(Environment.NewLine, worse)
+      + Environment.NewLine + string.Join(Environment.NewLine, guarded.Select(g => $"{g.File}:{g.Line} {string.Join(", ", g.Symbols)}")));
+    if (regenerate && better.Count > 0) {
+      File.WriteAllText(path, Write(current));
+      return;
+    }
+
+    Assert.That(better, Is.Empty, "Less runtime API is guarded; update WinFormsRuntimeApi.baseline with NATIVEFORMS_REGENERATE_DOCS=1:"
+      + Environment.NewLine + string.Join(Environment.NewLine, better));
+  }
+
+  [TestCase("Keys")]
+  [TestCase("MessageBoxButtons")]
+  [TestCase("MessageBoxIcon")]
+  [TestCase("MessageBoxDefaultButton")]
+  [TestCase("MessageBoxOptions")]
+  [TestCase("DialogResult")]
+  // MouseButtons and CloseReason have values of their own: code converts them by name, never by number.
+  public void A_runtime_enum_carries_the_WinForms_values(string name) {
+    var source = WinFormsReference.Instance.Source("System.Windows.Forms." + name)!;
+    var target = WinFormsReference.Instance.Target(name)!;
+    var values = target.GetMembers().OfType<IFieldSymbol>().Where(f => f.HasConstantValue).ToDictionary(f => f.Name, f => Convert.ToInt64(f.ConstantValue, CultureInfo.InvariantCulture));
+    var differing = source.GetMembers().OfType<IFieldSymbol>().Where(f => f.HasConstantValue && values.ContainsKey(f.Name))
+      .Where(f => values[f.Name] != Convert.ToInt64(f.ConstantValue, CultureInfo.InvariantCulture))
+      .Select(f => $"{f.Name}: {f.ConstantValue} vs {values[f.Name]}").ToList();
+
+    Assert.That(differing, Is.Empty);
+  }
+
+  private static string Converts(string body, string extra = "") {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Main.cs"] = $$"""
+        using System;
+        using System.Drawing;
+        using System.Windows.Forms;
+        class Main : Form {
+          Button button = new Button();
+          TextBox box = new TextBox();
+          Label label = new Label();
+          ToolTip tips = new ToolTip();
+          void Go(object sender, EventArgs e) {
+        {{body}}
+          }
+        {{extra}}
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+    WinFormsConversionTests.Compile(result.Files);
+    var code = result.Files["Main.cs"];
+    Assert.That(code, Does.Not.Contain("#if WINFORMS_ORIGINAL"), code);
+    return code;
+  }
+
+  [Test]
+  public void Application_members_convert_unguarded() {
+    var code = Converts("""
+          Application.DoEvents();
+          var path = Application.StartupPath + Application.ExecutablePath + Application.ProductName + Application.ProductVersion;
+          foreach (Form open in Application.OpenForms) open.Text = path;
+          Application.UseWaitCursor = true;
+          Application.Idle += Go;
+          Application.ApplicationExit += Go;
+          Application.ThreadException += (s, t) => label.Text = t.Exception.Message;
+          Application.Exit();
+      """);
+    Assert.That(code, Does.Contain("Application.DoEvents()").And.Contain("Application.UseWaitCursor = true"));
+  }
+
+  [Test]
+  public void Program_startup_converts_unguarded() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Program.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        static class Program {
+          [STAThread]
+          static void Main() {
+            Application.SetHighDpiMode(HighDpiMode.SystemAware);
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new Form());
+          }
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+
+    Assert.That(result.Files["Program.cs"], Does.Contain("Application.Run(").And.Not.Contain("#if WINFORMS_ORIGINAL"));
+  }
+
+  [Test]
+  public void MessageBox_overloads_return_their_result_unguarded() {
+    var code = Converts("""
+          if (MessageBox.Show(this, "Save?", "App", MessageBoxButtons.YesNo) == DialogResult.Yes) Text = "saved";
+          MessageBox.Show("Done");
+          MessageBox.Show("Done", "App");
+          var answer = MessageBox.Show(this, "Retry?", "App", MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+          MessageBox.Show("Right", "App", MessageBoxButtons.OK, MessageBoxIcon.Information, MessageBoxDefaultButton.Button1, MessageBoxOptions.RightAlign);
+      """);
+    Assert.That(code, Does.Contain("MessageBoxDefaultButton.Button2").And.Contain("MessageBoxOptions.RightAlign"));
+  }
+
+  [Test]
+  public void Invoke_and_thread_marshalling_convert_unguarded() {
+    var code = Converts("""
+          if (InvokeRequired) { Invoke(new Action(() => Text = "x")); return; }
+          BeginInvoke((MethodInvoker)delegate { label.Text = "posted"; });
+          var pending = BeginInvoke(new Action(() => label.Text = "again"));
+          EndInvoke(pending);
+          label.Invoke((Action)(() => label.Text = "label"));
+          var handle = IsHandleCreated ? Handle : IntPtr.Zero;
+      """);
+    Assert.That(code, Does.Contain("BeginInvoke(").And.Contain("EndInvoke(pending)"));
+  }
+
+  [Test]
+  public void Control_layout_and_geometry_convert_unguarded() {
+    Converts("""
+          SuspendLayout();
+          var screen = PointToScreen(new Point(1, 2));
+          var client = PointToClient(Cursor.Position);
+          var bounds = RectangleToScreen(new Rectangle(Point.Empty, Size));
+          var child = GetChildAtPoint(client);
+          var found = Controls.Find("box", true);
+          button.BringToFront();
+          label.SendToBack();
+          SelectNextControl(box, true, true, true, true);
+          box.Focus();
+          box.Select();
+          var owner = box.FindForm();
+          Invalidate();
+          Update();
+          Refresh();
+          ResumeLayout(false);
+          PerformLayout();
+      """);
+  }
+
+  [Test]
+  public void Form_dialog_members_convert_unguarded() {
+    Converts("""
+          using (var dialog = new Form()) {
+            if (dialog.ShowDialog(this) == DialogResult.OK) Text = "ok";
+          }
+          DialogResult = DialogResult.Cancel;
+          Activate();
+          Hide();
+          Close();
+      """);
+  }
+
+  [Test]
+  public void A_FormClosed_handler_reading_the_close_reason_converts_unguarded() {
+    var code = Converts("FormClosed += Closed;", """
+          void Closed(object sender, FormClosedEventArgs e) {
+            if (e.CloseReason == CloseReason.UserClosing) Text = "bye";
+          }
+      """);
+    Assert.That(code, Does.Contain("FormClosedEventArgs e").And.Contain("e.CloseReason"));
+  }
+
+  [Test]
+  public void Clipboard_members_convert_unguarded() {
+    Converts("""
+          Clipboard.SetText("hello");
+          if (Clipboard.ContainsText()) label.Text = Clipboard.GetText();
+          var image = Clipboard.GetImage();
+          if (image != null) Clipboard.SetImage(image);
+          Clipboard.SetDataObject("copied", true);
+          var data = Clipboard.GetDataObject();
+          if (data != null && data.GetDataPresent(DataFormats.Text)) label.Text = (string)data.GetData(DataFormats.Text);
+          Clipboard.Clear();
+      """);
+  }
+
+  [Test]
+  public void Cursor_screen_and_system_information_convert_unguarded() {
+    Converts("""
+          Cursor.Current = Cursors.WaitCursor;
+          var where = Cursor.Position;
+          UseWaitCursor = true;
+          var area = Screen.PrimaryScreen.WorkingArea;
+          var all = Screen.AllScreens.Length + Screen.FromControl(this).Bounds.Width + Screen.GetWorkingArea(this).Height;
+          var size = SystemInformation.VirtualScreen.Width + SystemInformation.DoubleClickTime + SystemInformation.CaptionHeight;
+          var machine = SystemInformation.ComputerName + SystemInformation.UserName;
+          var pointer = MousePosition;
+          if (MouseButtons == MouseButtons.Left) Cursor.Current = Cursors.Default;
+      """);
+  }
+
+  [Test]
+  public void Keys_send_keys_timer_tooltip_and_help_convert_unguarded() {
+    Converts("""
+          if ((ModifierKeys & Keys.Control) == Keys.Control) SendKeys.Send("^a");
+          SendKeys.SendWait("{ENTER}");
+          var timer = new Timer { Interval = 500 };
+          timer.Tick += Go;
+          timer.Start();
+          tips.SetToolTip(button, "Click me");
+          Help.ShowHelp(this, "https://example.org/help");
+      """);
+  }
+
+  private static string Write(IReadOnlyDictionary<string, int> rows) {
+    var text = new StringBuilder(Header);
+    foreach (var key in (string[])["guarded statements", "broken statements"])
+      text.Append(CultureInfo.InvariantCulture, $"{key}: {rows.GetValueOrDefault(key)}\n");
+    text.Append('\n');
+    foreach (var (key, value) in rows.Where(r => !r.Key.EndsWith(" statements", StringComparison.Ordinal)))
+      text.Append(CultureInfo.InvariantCulture, $"{key}: {value}\n");
+    return text.ToString();
+  }
+
+  private static Dictionary<string, int> Read(string text) {
+    var rows = new Dictionary<string, int>(StringComparer.Ordinal);
+    foreach (var raw in text.ReplaceLineEndings("\n").Split('\n')) {
+      var line = raw.Trim();
+      if (line.Length == 0 || line.StartsWith('#'))
+        continue;
+      var colon = line.LastIndexOf(": ", StringComparison.Ordinal);
+      rows[line[..colon]] = int.Parse(line[(colon + 2)..], CultureInfo.InvariantCulture);
+    }
+
+    return rows;
+  }
+
+  internal static string RepositoryRoot() {
+    var root = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+    while (root is not null && !File.Exists(Path.Combine(root.FullName, "NativeForms.sln")))
+      root = root.Parent;
+
+    return root?.FullName ?? throw new InvalidOperationException("The repository root was not found.");
+  }
+}

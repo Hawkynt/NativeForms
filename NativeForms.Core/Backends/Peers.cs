@@ -242,6 +242,12 @@ public interface IWindowPeer : IContainerPeer {
   void SetTopMost(bool topMost);
 
   /// <summary>
+  /// Brings the window to the front and gives it the keyboard focus, as far as the platform lets an application
+  /// take the focus — the seam behind <see cref="Form.Activate"/>. The default does nothing.
+  /// </summary>
+  void Activate() { }
+
+  /// <summary>
   /// Makes this window owned by <paramref name="owner"/> (or by nothing): an owned window stays above
   /// its owner and is minimized with it. A no-op on a backend without window ownership.
   /// </summary>
