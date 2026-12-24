@@ -381,6 +381,40 @@ internal sealed class TabControlWinFormsTests {
   }
 
   [Test]
+  public void OwnerDrawFixed_reports_the_selected_tab_as_only_Selected_while_the_window_hides_focus_cues() {
+    // The shape of the docs sample (TabControl.RightAlignedTabs) that tests e.State == DrawItemState.Selected:
+    // Windows sets ODS_FOCUS only once the keyboard has been used, not merely because the control has the focus.
+    var tabs = Pages(300, "One", "Two");
+    tabs.DrawMode = TabDrawMode.OwnerDrawFixed;
+    var states = new List<DrawItemState>();
+    tabs.DrawItem += (_, e) => states.Add(e.State);
+    var canvas = Realize(tabs, out var backend);
+    backend.Created.OfType<HeadlessWindowPeer>().First().UICues = UICues.None;
+
+    canvas.RaisePaint();
+
+    Assert.That(states, Is.EqualTo(new[] { DrawItemState.Selected, DrawItemState.None }));
+  }
+
+  [Test]
+  public void OwnerDrawFixed_frames_each_tab_after_its_handler_so_a_filled_background_keeps_the_frame() {
+    // Windows draws the tab border after WM_DRAWITEM: e.DrawBackground() never paints over it.
+    var tabs = Pages(300, "One", "Two");
+    tabs.DrawMode = TabDrawMode.OwnerDrawFixed;
+    tabs.DrawItem += (_, e) => e.Graphics.FillRectangle(Color.Gray, e.Bounds);
+    var canvas = Realize(tabs, out _);
+
+    var operations = canvas.RaisePaint().Operations;
+
+    var lastFill = operations.FindLastIndex(o => o.StartsWith("fill #FF808080"));
+    var lastFrame = operations.FindLastIndex(o => o.StartsWith("line #FFC8C8C8"));
+    Assert.Multiple(() => {
+      Assert.That(lastFill, Is.GreaterThanOrEqualTo(0), "the handler filled its tab");
+      Assert.That(lastFrame, Is.GreaterThan(lastFill), "the frame is drawn over the handler's fill");
+    });
+  }
+
+  [Test]
   public void DrawItem_is_not_raised_in_Normal_mode() {
     var tabs = Pages(300, "One");
     var raised = 0;

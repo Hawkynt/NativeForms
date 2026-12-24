@@ -37,7 +37,7 @@ tabs.ImageList = icons;
 |---|---|---|---|
 | `Alignment` | `TabAlignment` | `Top` | Which edge the header strip runs along — `Top`, `Bottom`, `Left` or `Right`. |
 | `Appearance` | `TabAppearance` | `Normal` | `Normal` tabs over a framed page, `Buttons` (raised push buttons, the selected one pressed) or `FlatButtons` (frameless buttons with dividers; pressed when selected, framed when hovered), in the theme's button style. |
-| `DrawMode` | `TabDrawMode` | `Normal` | `OwnerDrawFixed` paints each tab's background and frame, then raises `DrawItem` for its content. |
+| `DrawMode` | `TabDrawMode` | `Normal` | `OwnerDrawFixed` paints each tab's background, raises `DrawItem` for its content, then frames the tab, as Windows does, so a handler's background never covers the frame. `State` carries `Focus` only while the window shows focus cues (after the keyboard was used), so `e.State == DrawItemState.Selected` holds for the selected tab of a freshly shown form, as in Windows Forms. |
 | `HeaderHeight` | `int` (get) | theme row height + 2 × `ItemPadding.Y` | Pixel height of one row of horizontal tabs (`ItemSize.Height` when set), and the height of each stacked side tab. |
 | `HotTrack` | `bool` | `false` | Paints the hovered caption in the theme's accent colour (hover feedback itself is always on). |
 | `ImageList` | `ImageList?` | `null` | The icons referenced by each page's `ImageIndex` (or its `ImageKey` string; index wins). |

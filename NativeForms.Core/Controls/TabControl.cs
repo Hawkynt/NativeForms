@@ -973,13 +973,14 @@ public class TabControl : OwnerDrawnControl {
     var hot = index == _hotTab;
     Color back;
     Color ink;
-    if (appearance == TabAppearance.Normal) {
+    var normal = appearance == TabAppearance.Normal;
+    if (normal) {
       if (active || hot)
         g.FillRectangle(theme.ControlBackground, tab);
 
-      this.PaintTabBorder(g, theme, tab, active);
-      if (active)
-        g.FillRectangle(theme.Accent, this.AccentRect(tab));
+      // Windows frames an owner-drawn tab after its WM_DRAWITEM, so a handler's background never covers the frame.
+      if (!ownerDrawn)
+        this.PaintTabFrame(g, theme, tab, active);
 
       back = active || hot ? theme.ControlBackground : theme.HeaderBackground;
       ink = active ? theme.ControlText : theme.HeaderText;
@@ -1001,9 +1002,11 @@ public class TabControl : OwnerDrawnControl {
     if (hot && !active && this.HotTrack)
       ink = theme.Accent;
 
-    if (ownerDrawn)
+    if (ownerDrawn) {
       this.RaiseDrawItem(g, theme, index, tab, active, hot, ink, back);
-    else
+      if (normal)
+        this.PaintTabFrame(g, theme, tab, active);
+    } else
       this.PaintTabContent(g, theme, index, tab, ink);
 
     if (this.ShowCloseButtons) {
@@ -1011,6 +1014,13 @@ public class TabControl : OwnerDrawnControl {
       g.DrawLine(ink, box.Left, box.Top, box.Right, box.Bottom);
       g.DrawLine(ink, box.Left, box.Bottom, box.Right, box.Top);
     }
+  }
+
+  /// <summary>The border of a normal tab and, on the selected one, its accent.</summary>
+  private void PaintTabFrame(IGraphics g, ITheme theme, Rectangle tab, bool active) {
+    this.PaintTabBorder(g, theme, tab, active);
+    if (active)
+      g.FillRectangle(theme.Accent, this.AccentRect(tab));
   }
 
   /// <summary>The icon and caption of a tab the control paints itself.</summary>
@@ -1034,7 +1044,8 @@ public class TabControl : OwnerDrawnControl {
   /// <summary>Hands a tab's content to <see cref="DrawItem"/>, clipped to the tab, through one reused argument instance.</summary>
   private void RaiseDrawItem(IGraphics g, ITheme theme, int index, Rectangle tab, bool active, bool hot, Color ink, Color back) {
     var state = active ? DrawItemState.Selected : DrawItemState.None;
-    if (active && this.Focused)
+    // Windows marks the tab ODS_FOCUS only while its window shows focus cues, that is once the keyboard was used.
+    if (active && this.Focused && this.ShowFocusCues)
       state |= DrawItemState.Focus;
     if (hot && this.HotTrack)
       state |= DrawItemState.HotLight;

@@ -659,7 +659,8 @@ strategy (may differ per platform; note exceptions inline).
         theme's button style; `DrawMode.OwnerDrawFixed` + `DrawItem` (reused `IGraphics`-based
         `DrawItemEventArgs`, allocation-free); `HotTrack`; `ShowToolTips` + `TabPage.ToolTipText`;
         public `GetTabRect`. Owner-drawn on every backend, as the strip always was.
-        `RightToLeftLayout` mirrors the strip and the pages (#456)
+        `RightToLeftLayout` mirrors the strip and the pages (#456). An owner-drawn tab is framed after
+        its `DrawItem`, and `State` carries `Focus` only while focus cues show, as in Windows (#470)
 - [x] `SplitContainer` (owner) — horizontal/vertical orientation, live splitter drag +
       `SplitterMoved`, min-size clamps (deferred until the container has a size, so a distance set
       before the form is shown survives), keyboard splitter movement; `BorderStyle`, `IsSplitterFixed`,
