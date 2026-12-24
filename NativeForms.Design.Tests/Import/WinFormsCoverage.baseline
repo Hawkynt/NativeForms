@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 24
-members mapped: 813
-members not mapped: 559
+members dropped: 26
+members mapped: 841
+members not mapped: 529
 members unsupported: 13
-types mapped: 39
-types partial: 24
+types mapped: 40
+types partial: 23
 types unsupported: 30
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -391,36 +391,6 @@ member PrintPreviewDialog.Document: not mapped
 member PrintPreviewDialog.UseAntiAlias: not mapped
 member ProgressBar.RightToLeftLayout: not mapped
 member ProgressBar.RightToLeftLayoutChanged: not mapped
-member PropertyGrid.CanShowVisualStyleGlyphs: not mapped
-member PropertyGrid.CategoryForeColor: not mapped
-member PropertyGrid.CategorySplitterColor: not mapped
-member PropertyGrid.CommandsActiveLinkColor: not mapped
-member PropertyGrid.CommandsBackColor: not mapped
-member PropertyGrid.CommandsBorderColor: not mapped
-member PropertyGrid.CommandsDisabledLinkColor: not mapped
-member PropertyGrid.CommandsForeColor: not mapped
-member PropertyGrid.CommandsLinkColor: not mapped
-member PropertyGrid.CommandsVisibleIfAvailable: not mapped
-member PropertyGrid.DisabledItemForeColor: not mapped
-member PropertyGrid.HelpBackColor: not mapped
-member PropertyGrid.HelpBorderColor: not mapped
-member PropertyGrid.HelpForeColor: not mapped
-member PropertyGrid.HelpVisible: not mapped
-member PropertyGrid.LargeButtons: not mapped
-member PropertyGrid.LineColor: not mapped
-member PropertyGrid.PropertySort: not mapped
-member PropertyGrid.PropertySortChanged: not mapped
-member PropertyGrid.PropertyTabChanged: not mapped
-member PropertyGrid.SelectedGridItemChanged: not mapped
-member PropertyGrid.SelectedItemWithFocusBackColor: not mapped
-member PropertyGrid.SelectedItemWithFocusForeColor: not mapped
-member PropertyGrid.SelectedObject: not mapped
-member PropertyGrid.SelectedObjectsChanged: not mapped
-member PropertyGrid.ToolbarVisible: not mapped
-member PropertyGrid.UseCompatibleTextRendering: not mapped
-member PropertyGrid.ViewBackColor: not mapped
-member PropertyGrid.ViewBorderColor: not mapped
-member PropertyGrid.ViewForeColor: not mapped
 member ScrollBar.ScaleScrollBarForDpiChange: not mapped
 member ScrollableControl.AutoScroll: not mapped
 member ScrollableControl.AutoScrollMargin: not mapped
@@ -616,7 +586,6 @@ type PrintDocument: unsupported
 type PrintPreviewControl: unsupported
 type PrintPreviewDialog: unsupported
 type ProgressBar: partial
-type PropertyGrid: partial
 type StatusBar: unsupported
 type StatusBarPanel: unsupported
 type TabControl: partial
