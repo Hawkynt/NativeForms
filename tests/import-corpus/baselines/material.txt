@@ -709,6 +709,7 @@ MaterialSkinExample/MaterialSkinExample.csproj | Properties/Settings.Designer.cs
 MaterialSkinExample/MaterialSkinExample.csproj | Reference | Adjusted | 4
 MaterialSkinExample/MaterialSkinExample.csproj | TargetFrameworkProfile | Adjusted | 1
 MaterialSkinExample/MaterialSkinExample.csproj | TargetFrameworkVersion | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | app.manifest | Adjusted | 1
 MaterialSkinExample/Program.cs | Application.Run | Adjusted | 1
 MaterialSkinExample/Program.cs | CS1503 | NeedsAttention | 1
 MaterialSkinExample/Program.cs | EnableVisualStyles | Adjusted | 1

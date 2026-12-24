@@ -125,5 +125,6 @@ UserControlProject.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
 UserControlProject.csproj | Project | Adjusted | 1
 UserControlProject.csproj | TargetFramework | Adjusted | 1
 UserControlProject.csproj | UseWindowsForms | Adjusted | 1
+UserControlProject.csproj | app.manifest | Adjusted | 1
 UserControlProject.csproj | build | Failed | 1
 UserControlProject.csproj | forms | 2 | 1

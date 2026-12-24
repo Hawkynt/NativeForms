@@ -19,7 +19,8 @@ TabItem "Basics"
   Text "AutoSize measures this label."
   Text "TextAlign = MiddleCenter"
   Text "LinkLabel"
-  Hyperlink "Open the project page 🔗" [focusable]
+  Pane "Open the project page 🔗" [focusable]
+    Hyperlink "Open the project page 🔗" [focusable]
   Text "CheckBox"
   CheckBox "Plain check box ☑️" [focusable]
   CheckBox "Checked from the start" [checked, focusable]

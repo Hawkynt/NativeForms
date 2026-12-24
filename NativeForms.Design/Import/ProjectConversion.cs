@@ -104,6 +104,7 @@ internal sealed partial class ProjectConversion {
         this.AddPackage("Hawkynt.NativeForms.Backends.Windows", this.Toolkit("1.0.0.90"));
         this.AddPackage("Hawkynt.NativeForms.Backends.Gtk", this.Toolkit("1.0.0.102"));
         this.AddPackage("Hawkynt.NativeForms.Backends.MacOS", this.Toolkit("1.0.0.111"));
+        this.AddManifest();
       }
       // Only a project whose converted code uses a compatibility member needs the package.
       if (_usesCompat)

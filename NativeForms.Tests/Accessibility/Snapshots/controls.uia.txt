@@ -50,7 +50,8 @@ Window "a11y Label" [focusable]
 
 ## LinkLabel
 Window "a11y LinkLabel" [focusable]
-  Hyperlink "Project page" [focusable]
+  Pane "Project page"
+    Hyperlink "Project page" [focusable]
 
 ## ListBox
 Window "a11y ListBox" [focusable]

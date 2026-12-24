@@ -55,6 +55,7 @@ Exe/Exe.csproj | Project | Adjusted | 1
 Exe/Exe.csproj | Reference | Adjusted | 5
 Exe/Exe.csproj | TargetFrameworkVersion | Adjusted | 1
 Exe/Exe.csproj | Ultima | NeedsAttention | 1
+Exe/Exe.csproj | app.manifest | Adjusted | 1
 Exe/Filter.cs | CS0019 | NeedsAttention | 3
 Exe/Filter.cs | CS0103 | NeedsAttention | 4
 Exe/Filter.cs | CS0115 | NeedsAttention | 1

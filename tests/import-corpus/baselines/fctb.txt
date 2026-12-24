@@ -5357,6 +5357,7 @@ Tester/Tester.csproj | Reference | Adjusted | 7
 Tester/Tester.csproj | System.Design | NeedsAttention | 1
 Tester/Tester.csproj | TabStrip | NeedsAttention | 1
 Tester/Tester.csproj | TargetFrameworkVersion | Adjusted | 1
+Tester/Tester.csproj | app.manifest | Adjusted | 1
 Tester/TooltipSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctb)).BeginInit | Mapped | 1
 Tester/TooltipSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctb)).EndInit | Mapped | 1
 Tester/TooltipSample.Designer.cs | Dispose | Adjusted | 1

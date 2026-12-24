@@ -311,6 +311,12 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       The check glyph's size follows the style (`ITheme.CheckBoxSize`), so painted and stock check
       boxes line up at any DPI. Pinned pixel for pixel against `DrawThemeBackground`/`DrawFrameControl`
       by `Win32VisualStylesTests`, and by `ThemePartTests` headlessly.
+  - [x] **Win32 binds the themed ComCtl32 version 6 without an application manifest** (#602): the
+        backend activates a Common-Controls 6.0 activation context (shell32's manifest resource) on each
+        UI thread before it creates a window, as Windows Forms' `EnableVisualStyles` does, so a converted
+        or unmanifested application gets themed buttons, group boxes and edits. Pinned by
+        `Win32CommonControlsTests` (`BCM_GETIDEALSIZE`, which only a version 6 button answers, in the
+        manifest-less test host and on a second UI thread).
   - [x] **An application theme paints its own chrome** (#425): while `Application.Theme` is set to a
         theme that is not the backend's own, every part with a theme-colour equivalent is declined
         (`ThemeParts.TryDrawThemePart`, the one gate every call site goes through) and painted from
@@ -747,9 +753,8 @@ strategy (may differ per platform; note exceptions inline).
         the core on every backend; the Win32 peer translates to and from the `\r\n` an `EDIT` breaks
         on, caret indices included, so `Lines` and `SelectionStart` mean one thing everywhere
   - [x] `PlaceholderText` (single-line cue banner: `EM_SETCUEBANNER` /
-        `gtk_entry_set_placeholder_text`). The Win32 half needs the host process bound to ComCtl32
-        version 6 — an application manifest, which the demo now ships (`NativeForms.Demo/app.manifest`);
-        an unmanifested process answers nothing and shows no hint
+        `gtk_entry_set_placeholder_text`). The Win32 half needs ComCtl32 version 6, which the backend
+        binds itself (#602) and an application manifest can declare as well (`NativeForms.Demo/app.manifest`)
   - [x] `PasswordChar`/`UseSystemPasswordChar`, `ReadOnly`, `MaxLength` (GTK: entry only —
         GtkTextView has no native limit, documented), `CharacterCasing` (core-side, all backends)
   - [x] Selection API (`SelectionStart`/`SelectionLength`/`SelectedText`), buffered → live
@@ -3246,6 +3251,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       projects to net10.0, preserve explicit file lists, nesting, icons, manifests, assembly attributes,
       project references and custom build steps, and replace packages.config with PackageReference.
       Stage a separate copy by default. In-place import makes a sibling backup before replacing files.
+- [x] Converted executables get an application manifest (#602): a project that names none and has no
+      `app.manifest` gets one with the Common-Controls 6.0 dependency, per-monitor v2 DPI awareness and the
+      supported-OS list, in place of the dropped `EnableVisualStyles`/`SetHighDpiMode` (`ProjectImportTests`).
 - [x] Read sources in any encoding (#586): C#, resx, project and settings files with a byte-order mark,
       UTF-16 without one, an XML-declared code page, UTF-8, else the project's `CodePage` or
       `ProjectImportOptions.LegacyCodePage` (Windows-1252); staged as UTF-8 (with a byte-order mark when the

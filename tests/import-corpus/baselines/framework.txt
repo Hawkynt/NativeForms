@@ -47,6 +47,7 @@ FullFxApp.csproj | ImportWindowsDesktopTargets | Adjusted | 1
 FullFxApp.csproj | Project | Adjusted | 1
 FullFxApp.csproj | TargetFramework | Adjusted | 1
 FullFxApp.csproj | UseWindowsForms | Adjusted | 1
+FullFxApp.csproj | app.manifest | Adjusted | 1
 FullFxApp.csproj | build | Succeeded | 1
 FullFxApp.csproj | forms | 1 | 1
 Program.cs | Application.Run | Adjusted | 1

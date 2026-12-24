@@ -98,6 +98,7 @@ DockSample/DockSample.csproj | Properties/Resources.Designer.cs | Adjusted | 1
 DockSample/DockSample.csproj | Properties/Settings.Designer.cs | Adjusted | 1
 DockSample/DockSample.csproj | Reference | Adjusted | 5
 DockSample/DockSample.csproj | TargetFrameworkVersion | Adjusted | 1
+DockSample/DockSample.csproj | app.manifest | Adjusted | 1
 DockSample/DummyDoc.Designer.cs | CS0234 | NeedsAttention | 1
 DockSample/DummyDoc.Designer.cs | CS1061 | NeedsAttention | 12
 DockSample/DummyDoc.Designer.cs | Dispose | Adjusted | 1

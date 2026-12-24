@@ -1856,7 +1856,9 @@ in-place backup keeps the original bytes.
 Each converted project targets .NET 10. Legacy projects keep their explicit source lists,
 assembly attributes, icons, manifests and resource nesting. Packages from `packages.config`
 become package references. Check the report for custom targets, imports and assembly references
-before building. Conversion reads project XML without running the build steps.
+before building. An executable that names no manifest gets an `app.manifest` with the
+Common-Controls 6.0 dependency and per-monitor v2 DPI awareness, which `EnableVisualStyles` and
+`SetHighDpiMode` used to supply; one already in the folder is left alone. Conversion reads project XML without running the build steps.
 
 ### Opening WPF, WinUI, MAUI and WebForms views
 

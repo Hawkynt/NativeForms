@@ -123,5 +123,6 @@ ThreadSafeCalls.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
 ThreadSafeCalls.csproj | Project | Adjusted | 1
 ThreadSafeCalls.csproj | TargetFramework | Adjusted | 1
 ThreadSafeCalls.csproj | UseWindowsForms | Adjusted | 1
+ThreadSafeCalls.csproj | app.manifest | Adjusted | 1
 ThreadSafeCalls.csproj | build | Succeeded | 1
 ThreadSafeCalls.csproj | forms | 2 | 1

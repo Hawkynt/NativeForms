@@ -392,6 +392,7 @@ Example/Example.csproj | Properties/Settings.Designer.cs | Adjusted | 1
 Example/Example.csproj | Reference | Adjusted | 5
 Example/Example.csproj | TargetFrameworkProfile | Adjusted | 1
 Example/Example.csproj | TargetFrameworkVersion | Adjusted | 1
+Example/Example.csproj | app.manifest | Adjusted | 1
 Example/Forms/Dialogs/DialogAbout.Designer.cs | CS0234 | NeedsAttention | 1
 Example/Forms/Dialogs/DialogAbout.Designer.cs | CS1061 | NeedsAttention | 1
 Example/Forms/Dialogs/DialogAbout.Designer.cs | Dispose | Adjusted | 1
