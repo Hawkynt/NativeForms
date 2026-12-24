@@ -41,7 +41,7 @@ public sealed record ProjectImportResult(string EntryPoint, IReadOnlyList<string
 public static class ProjectImporter {
   internal static readonly StringComparer Paths = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
 
-  /// <summary>Imports a .csproj, .sln or .slnx. A second import of the converted project does nothing.</summary>
+  /// <summary>Imports a .csproj, .vbproj, .sln or .slnx; Visual Basic projects are converted to C# first. A second import of the converted project does nothing.</summary>
   public static async Task<ProjectImportResult> ImportAsync(string input, ProjectImportOptions? options = null, CancellationToken cancellationToken = default) {
     ArgumentException.ThrowIfNullOrWhiteSpace(input);
     options ??= new();
@@ -60,7 +60,7 @@ public static class ProjectImporter {
     var single = ProjectConversion.IsView(entry);
     if (single && options.InPlace)
       throw new ArgumentException("Choose a separate output folder when importing a single view.");
-    var entryName = single ? Path.GetFileNameWithoutExtension(entry) + ".csproj" : Path.GetFileName(entry);
+    var entryName = single || VisualBasic.VisualBasicProject.IsVisualBasic(entry) ? Path.GetFileNameWithoutExtension(entry) + ".csproj" : Path.GetFileName(entry);
     List<string> projects = single ? [entryName] : await ProjectsAsync(entry, root, report, options.LegacyCodePage, cancellationToken).ConfigureAwait(false);
     var forms = new List<string>();
     ProjectImportResult Result(string directory, string? backup = null, bool alreadyImported = false)
@@ -101,6 +101,7 @@ public static class ProjectImporter {
       // The backup keeps the original bytes. Only the staged copy is converted to UTF-8.
       if (options.InPlace)
         CopySources(original, stage, null, report, options.LegacyCodePage, null, cancellationToken);
+      projects = VisualBasic.VisualBasicProject.ConvertAll(stage, projects, report, cancellationToken);
       var solution = new ImportSolution(stage, projects, cancellationToken);
       foreach (var project in solution.Order(projects)) {
         cancellationToken.ThrowIfCancellationRequested();
@@ -136,11 +137,11 @@ public static class ProjectImporter {
 
   private static async Task<List<string>> ProjectsAsync(string entry, string root, MigrationReport report, int codePage, CancellationToken token) {
     var projects = new List<string>();
-    if (Path.GetExtension(entry).Equals(".csproj", StringComparison.OrdinalIgnoreCase))
+    if (Path.GetExtension(entry).ToLowerInvariant() is ".csproj" or ".vbproj")
       Add(entry);
     else {
       var serializer = SolutionSerializers.GetSerializerByMoniker(entry)
-        ?? throw new ArgumentException("Choose a .csproj, .sln or .slnx file.", nameof(entry));
+        ?? throw new ArgumentException("Choose a .csproj, .vbproj, .sln or .slnx file.", nameof(entry));
       var solution = await serializer.OpenAsync(entry, token).ConfigureAwait(false);
       foreach (var project in solution.SolutionProjects)
         Add(Resolve(root, project.FilePath));
@@ -159,15 +160,15 @@ public static class ProjectImporter {
     }
 
     if (projects.Count == 0)
-      throw new InvalidDataException("The solution contains no C# projects.");
+      throw new InvalidDataException("The solution contains no C# or Visual Basic projects.");
     return projects;
 
     void Add(string path) {
       if (!Within(root, path))
         throw new InvalidDataException($"'{path}' is outside the selected folder. Import the containing solution instead.");
       var relative = Path.GetRelativePath(root, path);
-      if (!path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)) {
-        report.Add(new(relative, 0, "Project", MigrationOutcome.NeedsAttention, "Only C# projects can be converted. This project was left unchanged."));
+      if (!path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) && !VisualBasic.VisualBasicProject.IsVisualBasic(path)) {
+        report.Add(new(relative, 0, "Project", MigrationOutcome.NeedsAttention, "Only C# and Visual Basic projects can be converted. This project was left unchanged."));
         return;
       }
 
@@ -233,7 +234,7 @@ public static class ProjectImporter {
     Visit(root, codePage);
 
     void Visit(string directory, int codePage) {
-      if (encodings is not null && Directory.EnumerateFiles(directory, "*.csproj").Order(StringComparer.Ordinal).FirstOrDefault() is { } project)
+      if (encodings is not null && Directory.EnumerateFiles(directory, "*.csproj").Concat(Directory.EnumerateFiles(directory, "*.vbproj")).Order(StringComparer.Ordinal).FirstOrDefault() is { } project)
         codePage = SourceEncoding.ProjectCodePage(project, codePage);
       foreach (var file in Directory.EnumerateFileSystemEntries(directory).Order(StringComparer.Ordinal)) {
         token.ThrowIfCancellationRequested();
