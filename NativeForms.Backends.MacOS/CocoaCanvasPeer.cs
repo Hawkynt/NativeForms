@@ -279,38 +279,54 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnMouseDown(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
+      var at = LocationOf(self, theEvent);
+      canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnMouseUp(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    canvas.MouseUp?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
+      var at = LocationOf(self, theEvent);
+      canvas.MouseUp?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnOtherMouseDown(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    canvas.MouseDown?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
+      var at = LocationOf(self, theEvent);
+      canvas.MouseDown?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnOtherMouseUp(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    canvas.MouseUp?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
+      var at = LocationOf(self, theEvent);
+      canvas.MouseUp?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>Which button an otherMouse* event is about: AppKit numbers them from zero.</summary>
@@ -325,67 +341,91 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnMouseMoved(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    var motion = new MouseEventArgs(MouseButtons.None, at.X, at.Y, 0, ModifiersOf(theEvent));
-    canvas.MouseMove?.Invoke(canvas, motion);
-    canvas.PointerMove?.Invoke(canvas, motion);
+      var at = LocationOf(self, theEvent);
+      var motion = new MouseEventArgs(MouseButtons.None, at.X, at.Y, 0, ModifiersOf(theEvent));
+      canvas.MouseMove?.Invoke(canvas, motion);
+      canvas.PointerMove?.Invoke(canvas, motion);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnMouseExited(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is { } canvas) {
-      canvas.MouseLeave?.Invoke(canvas, EventArgs.Empty);
-      canvas.PointerLeave?.Invoke(canvas, EventArgs.Empty);
+    try {
+      if (CanvasOf(self) is { } canvas) {
+        canvas.MouseLeave?.Invoke(canvas, EventArgs.Empty);
+        canvas.PointerLeave?.Invoke(canvas, EventArgs.Empty);
+      }
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
   }
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnRightMouseDown(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Right, at.X, at.Y, 0, ModifiersOf(theEvent)));
-    canvas.ContextMenuRequested?.Invoke(canvas, new(at));
+      var at = LocationOf(self, theEvent);
+      canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Right, at.X, at.Y, 0, ModifiersOf(theEvent)));
+      canvas.ContextMenuRequested?.Invoke(canvas, new(at));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnScrollWheel(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    // AppKit reports the wheel in points; the toolkit counts notches of 120 like every other backend.
-    var delta = (int)(CocoaRuntime.SendDouble(theEvent, CocoaRuntime.sel_registerName("scrollingDeltaY")) * 120);
-    canvas.MouseWheel?.Invoke(canvas, new(MouseButtons.None, at.X, at.Y, delta, ModifiersOf(theEvent)));
+      var at = LocationOf(self, theEvent);
+      // AppKit reports the wheel in points; the toolkit counts notches of 120 like every other backend.
+      var delta = (int)(CocoaRuntime.SendDouble(theEvent, CocoaRuntime.sel_registerName("scrollingDeltaY")) * 120);
+      canvas.MouseWheel?.Invoke(canvas, new(MouseButtons.None, at.X, at.Y, delta, ModifiersOf(theEvent)));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void KeyDownEvent(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var modifiers = ModifiersOf(theEvent);
-    canvas.KeyDown?.Invoke(canvas, new(KeyOf(theEvent), modifiers));
+      var modifiers = ModifiersOf(theEvent);
+      canvas.KeyDown?.Invoke(canvas, new(KeyOf(theEvent), modifiers));
 
-    // The typed characters come separately from the key, because a keystroke and the text it
-    // produces are different things — dead keys and IME make one keystroke none or several.
-    var characters = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("characters"));
-    if (characters == 0)
-      return;
+      // The typed characters come separately from the key, because a keystroke and the text it
+      // produces are different things — dead keys and IME make one keystroke none or several.
+      var characters = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("characters"));
+      if (characters == 0)
+        return;
 
-    foreach (var c in CocoaNative.ReadString(characters))
-      if (!char.IsControl(c))
-        canvas.KeyPress?.Invoke(canvas, new(c));
+      foreach (var c in CocoaNative.ReadString(characters))
+        if (!char.IsControl(c))
+          canvas.KeyPress?.Invoke(canvas, new(c));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void KeyUpEvent(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is { } canvas)
-      canvas.KeyUp?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
+    try {
+      if (CanvasOf(self) is { } canvas)
+        canvas.KeyUp?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>The toolkit key for an event, read from its key code and then from what it types.</summary>
@@ -486,12 +526,16 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// </remarks>
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void ResetCursorRects(nint self, nint selector) {
-    var cursor = CocoaCursor.For(self);
-    if (cursor == 0)
-      return;
+    try {
+      var cursor = CocoaCursor.For(self);
+      if (cursor == 0)
+        return;
 
-    var bounds = CocoaRuntime.SendRect(self, CocoaRuntime.sel_registerName("bounds"));
-    CocoaRuntime.SendCursorRect(self, CocoaRuntime.sel_registerName("addCursorRect:cursor:"), bounds, cursor);
+      var bounds = CocoaRuntime.SendRect(self, CocoaRuntime.sel_registerName("bounds"));
+      CocoaRuntime.SendCursorRect(self, CocoaRuntime.sel_registerName("addCursorRect:cursor:"), bounds, cursor);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>Answers YES, so this view's coordinates run top-left down like the toolkit's.</summary>
@@ -501,22 +545,26 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// <summary>AppKit's paint callback, dispatched to the canvas that owns the view.</summary>
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void DrawRect(nint self, nint selector, CocoaRuntime.CGRect dirty) {
-    if (!_canvases.TryGetValue(self, out var canvas)) {
-      // A window's content view is of this class too, with no canvas behind it: it paints the
-      // window's background image, if the window has one.
-      if (CocoaNative.CurrentContext() is var windowContext and not 0)
-        CocoaWindowPeer.DrawBackground(self, windowContext);
+    try {
+      if (!_canvases.TryGetValue(self, out var canvas)) {
+        // A window's content view is of this class too, with no canvas behind it: it paints the
+        // window's background image, if the window has one.
+        if (CocoaNative.CurrentContext() is var windowContext and not 0)
+          CocoaWindowPeer.DrawBackground(self, windowContext);
 
-      return;
+        return;
+      }
+
+      var context = CocoaNative.CurrentContext();
+      if (context == 0)
+        return;
+
+      var area = new Rectangle(0, 0, canvas._bounds.Width, canvas._bounds.Height);
+      using var graphics = new CocoaGraphics(context);
+      canvas.Paint?.Invoke(canvas, new(graphics, area));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
-
-    var context = CocoaNative.CurrentContext();
-    if (context == 0)
-      return;
-
-    var area = new Rectangle(0, 0, canvas._bounds.Width, canvas._bounds.Height);
-    using var graphics = new CocoaGraphics(context);
-    canvas.Paint?.Invoke(canvas, new(graphics, area));
   }
 
   public void SetBounds(Rectangle bounds) {
@@ -608,23 +656,29 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// <summary><c>accessibilityHelp</c>: the control's help, else its description, as an autoreleased string; nil for none.</summary>
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static nint AccessibilityHelp(nint self, nint selector) {
-    if (CanvasOf(self) is not { } canvas)
-      return 0;
-
-    string? help;
     try {
-      help = canvas._accessibleOwner?.AccessibilityObject.Help;
-    } catch {
-      help = null; // an exception must not unwind into AppKit's frames
+      if (CanvasOf(self) is not { } canvas)
+        return 0;
+
+      string? help;
+      try {
+        help = canvas._accessibleOwner?.AccessibilityObject.Help;
+      } catch {
+        help = null; // an exception must not unwind into AppKit's frames
+      }
+
+      if (string.IsNullOrEmpty(help))
+        help = canvas._accessibleDescription;
+
+      if (string.IsNullOrEmpty(help) || CocoaRuntime.NSString(help) is not (var text and not 0))
+        return 0;
+
+      return CocoaRuntime.SendPointer(text, CocoaRuntime.sel_registerName("autorelease"));
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    if (string.IsNullOrEmpty(help))
-      help = canvas._accessibleDescription;
-
-    if (string.IsNullOrEmpty(help) || CocoaRuntime.NSString(help) is not (var text and not 0))
-      return 0;
-
-    return CocoaRuntime.SendPointer(text, CocoaRuntime.sel_registerName("autorelease"));
+    return default;
   }
 
   /// <inheritdoc/>

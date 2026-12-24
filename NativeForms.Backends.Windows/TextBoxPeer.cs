@@ -157,28 +157,34 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly]
   private static nint EditProc(nint hwnd, uint msg, nint wParam, nint lParam, nuint id, nint refData) {
-    if (_edits.TryGetValue(hwnd, out var peer)
-        && msg is NativeMethods.WM_KEYDOWN or NativeMethods.WM_SYSKEYDOWN
-        && peer.RaiseKeyDown(wParam))
-      return 0;
+    try {
+      if (_edits.TryGetValue(hwnd, out var peer)
+          && msg is NativeMethods.WM_KEYDOWN or NativeMethods.WM_SYSKEYDOWN
+          && peer.RaiseKeyDown(wParam))
+        return 0;
 
-    // Without shortcuts the edit's own cut/copy/paste menu stays closed, while a ContextMenuStrip the
-    // core opens through the pointer subclass further down the chain still does: it is asked here, and
-    // the message goes no further either way.
-    if (peer is { _shortcutsEnabled: false } && msg == NativeMethods.WM_CONTEXTMENU) {
-      peer.OnContextMenu(lParam);
-      return 0;
+      // Without shortcuts the edit's own cut/copy/paste menu stays closed, while a ContextMenuStrip the
+      // core opens through the pointer subclass further down the chain still does: it is asked here, and
+      // the message goes no further either way.
+      if (peer is { _shortcutsEnabled: false } && msg == NativeMethods.WM_CONTEXTMENU) {
+        peer.OnContextMenu(lParam);
+        return 0;
+      }
+
+      var result = NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
+
+      // After the control has drawn, never instead of it: the hint is an overlay on an empty box, so
+      // the EDIT still owns its background, its border and its caret. Same shape as the GTK half,
+      // which hangs its placeholder off the text view's "draw" signal with G_CONNECT_AFTER.
+      if (msg == NativeMethods.WM_PAINT && peer is not null)
+        peer.PaintPlaceholder(hwnd);
+
+      return result;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    var result = NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
-
-    // After the control has drawn, never instead of it: the hint is an overlay on an empty box, so
-    // the EDIT still owns its background, its border and its caret. Same shape as the GTK half,
-    // which hangs its placeholder off the text view's "draw" signal with G_CONNECT_AFTER.
-    if (msg == NativeMethods.WM_PAINT && peer is not null)
-      peer.PaintPlaceholder(hwnd);
-
-    return result;
+    return default;
   }
 
   /// <summary>

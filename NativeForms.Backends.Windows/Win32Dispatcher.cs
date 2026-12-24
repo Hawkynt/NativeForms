@@ -63,8 +63,14 @@ internal static unsafe class Win32Dispatcher {
 
   /// <summary>Runs every queued action, in order, on the current (loop) thread.</summary>
   private static void Drain() {
+    // Each action on its own: one that throws is reported and the rest of the queue still runs,
+    // since nothing posts another drain message for them.
     while (_queue.TryDequeue(out var action))
-      action();
+      try {
+        action();
+      } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+        Application.OnThreadException(exception);
+      }
   }
 
   /// <summary>Registers the dispatcher window class exactly once for the lifetime of the process.</summary>

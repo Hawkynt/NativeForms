@@ -95,7 +95,11 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnToggled(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRadioButtonPeer peer)
-      peer.RaiseToggled();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRadioButtonPeer peer)
+        peer.RaiseToggled();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 }

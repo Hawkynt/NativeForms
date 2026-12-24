@@ -114,7 +114,11 @@ internal sealed class GtkCheckBoxPeer : GtkControlPeer, ICheckBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnToggled(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkCheckBoxPeer peer)
-      peer.RaiseToggled();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkCheckBoxPeer peer)
+        peer.RaiseToggled();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 }

@@ -117,8 +117,12 @@ internal static unsafe class CocoaWindowDelegate {
   }
 
   private static void Notify(nint self, CocoaWindowNotice notice) {
-    if (_targets.TryGetValue(self, out var target))
-      target.OnWindowNotice(notice);
+    try {
+      if (_targets.TryGetValue(self, out var target))
+        target.OnWindowNotice(notice);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]

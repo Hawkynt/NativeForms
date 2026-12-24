@@ -220,33 +220,39 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnTextViewDraw(nint widget, nint cr, nint userData) {
-    if (GCHandle.FromIntPtr(userData).Target is not GtkTextBoxPeer peer)
-      return 0;
+    try {
+      if (GCHandle.FromIntPtr(userData).Target is not GtkTextBoxPeer peer)
+        return 0;
 
-    var placeholder = peer._placeholder;
-    if (placeholder.Length == 0)
-      return 0;
+      var placeholder = peer._placeholder;
+      if (placeholder.Length == 0)
+        return 0;
 
-    var buffer = NativeMethods.gtk_text_view_get_buffer(widget);
-    if (buffer == 0 || NativeMethods.gtk_text_buffer_get_char_count(buffer) > 0)
-      return 0;
+      var buffer = NativeMethods.gtk_text_view_get_buffer(widget);
+      if (buffer == 0 || NativeMethods.gtk_text_buffer_get_char_count(buffer) > 0)
+        return 0;
 
-    var layout = NativeMethods.pango_cairo_create_layout(cr);
-    NativeMethods.pango_layout_set_text(layout, placeholder, -1);
-    if (peer.BufferedFont is { } font) {
-      var description = GtkGraphics.CreateFontDescription(font);
-      NativeMethods.pango_layout_set_font_description(layout, description);
-      NativeMethods.pango_font_description_free(description);
+      var layout = NativeMethods.pango_cairo_create_layout(cr);
+      NativeMethods.pango_layout_set_text(layout, placeholder, -1);
+      if (peer.BufferedFont is { } font) {
+        var description = GtkGraphics.CreateFontDescription(font);
+        NativeMethods.pango_layout_set_font_description(layout, description);
+        NativeMethods.pango_font_description_free(description);
+      }
+
+      NativeMethods.cairo_save(cr);
+      NativeMethods.cairo_set_source_rgba(cr, 0.5, 0.5, 0.5, 1.0); // themed text dimmed to a hint
+      var left = NativeMethods.gtk_text_view_get_left_margin(widget) + 2;
+      NativeMethods.cairo_move_to(cr, left, 1);
+      NativeMethods.pango_cairo_show_layout(cr, layout);
+      NativeMethods.cairo_restore(cr);
+      NativeMethods.g_object_unref(layout);
+      return 0; // propagate; the placeholder is an overlay, not a replacement
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    NativeMethods.cairo_save(cr);
-    NativeMethods.cairo_set_source_rgba(cr, 0.5, 0.5, 0.5, 1.0); // themed text dimmed to a hint
-    var left = NativeMethods.gtk_text_view_get_left_margin(widget) + 2;
-    NativeMethods.cairo_move_to(cr, left, 1);
-    NativeMethods.pango_cairo_show_layout(cr, layout);
-    NativeMethods.cairo_restore(cr);
-    NativeMethods.g_object_unref(layout);
-    return 0; // propagate; the placeholder is an overlay, not a replacement
+    return default;
   }
 
   /// <summary>Ahead of event dispatch, so a corrected caret is in place before the next keystroke.</summary>
@@ -499,8 +505,12 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnChanged(nint emitter, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTextBoxPeer peer)
-      peer.RaiseTextChanged();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTextBoxPeer peer)
+        peer.RaiseTextChanged();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>
@@ -510,57 +520,87 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnKeyPress(nint widget, nint eventPtr, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkTextBoxPeer peer)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkTextBoxPeer peer)
+        return 0;
 
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-      return peer.RaiseKeyDown(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State)) ? 1 : 0;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        return peer.RaiseKeyDown(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State)) ? 1 : 0;
+      }
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
+
+    return default;
   }
 
   /// <summary>Native "focus-in-event" handler on the editing widget: shows a parked selection again.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnEditFocusIn(nint widget, nint eventPtr, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTextBoxPeer peer)
-      peer.UnparkSelection();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTextBoxPeer peer)
+        peer.UnparkSelection();
 
-    return 0;
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Native "focus-out-event" handler on the editing widget: hides the selection when asked to.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnEditFocusOut(nint widget, nint eventPtr, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTextBoxPeer peer)
-      peer.ParkSelection();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTextBoxPeer peer)
+        peer.ParkSelection();
 
-    return 0;
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Native "button-press-event" handler on the multiline view: a right-click is offered to
   /// the core first, and the view's own menu stays shut when it took it or shortcuts are off.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnViewButtonPress(nint widget, nint eventPtr, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkTextBoxPeer peer)
-      return 0;
-
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
-      if (e.Type != NativeMethods.GDK_BUTTON_PRESS || e.Button != 3)
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkTextBoxPeer peer)
         return 0;
 
-      return peer.RaiseContextMenu((int)e.X, (int)e.Y) ? 1 : 0;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+        if (e.Type != NativeMethods.GDK_BUTTON_PRESS || e.Button != 3)
+          return 0;
+
+        return peer.RaiseContextMenu((int)e.X, (int)e.Y) ? 1 : 0;
+      }
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
+
+    return default;
   }
 
   /// <summary>Native "popup-menu" handler on the multiline view (Shift+F10 / Menu key).</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnViewPopupMenu(nint widget, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkTextBoxPeer peer)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkTextBoxPeer peer)
+        return 0;
 
-    NativeMethods.gtk_widget_get_allocation(widget, out var allocation);
-    return peer.RaiseContextMenu(allocation.Width / 2, allocation.Height / 2) ? 1 : 0;
+      NativeMethods.gtk_widget_get_allocation(widget, out var allocation);
+      return peer.RaiseContextMenu(allocation.Width / 2, allocation.Height / 2) ? 1 : 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>
@@ -569,14 +609,20 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnCaretIdle(nint userData) {
-    if (userData == 0)
+    try {
+      if (userData == 0)
+        return 0;
+
+      var handle = GCHandle.FromIntPtr(userData);
+      if (handle.Target is GtkTextBoxPeer peer)
+        peer.RestoreCaret();
+
+      handle.Free();
       return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
 
-    var handle = GCHandle.FromIntPtr(userData);
-    if (handle.Target is GtkTextBoxPeer peer)
-      peer.RestoreCaret();
-
-    handle.Free();
-    return 0;
+    return default;
   }
 }

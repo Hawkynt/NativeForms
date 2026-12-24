@@ -644,13 +644,13 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   /// </summary>
   [UnmanagedCallersOnly]
   private static nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam) {
-    // An exception a handler did not catch goes to Application.ThreadException when somebody handles it there,
-    // and the message to the default procedure; without a handler it ends the process, as it always did.
+    // As Windows Forms' NativeWindow.Callback: an exception a handler throws is reported, and the
+    // message counts as answered with 0.
     try {
       return WndProcCore(hwnd, msg, wParam, lParam);
-    } catch (Exception exception) when (Application.HasThreadExceptionHandler) {
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
       Application.OnThreadException(exception);
-      return NativeMethods.DefWindowProcW(hwnd, msg, wParam, lParam);
+      return 0;
     }
   }
 

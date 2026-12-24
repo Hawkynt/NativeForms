@@ -113,16 +113,32 @@ internal static unsafe class CocoaNotifications {
 
   [UnmanagedCallersOnly]
   private static void Delivered(nint self, nint selector, nint center, nint note) {
-    if (_routes.TryGetValue(note, out var route))
-      route.Shown();
+    try {
+      if (_routes.TryGetValue(note, out var route))
+        route.Shown();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static void Activated(nint self, nint selector, nint center, nint note) {
-    if (_routes.TryGetValue(note, out var route))
-      route.Clicked();
+    try {
+      if (_routes.TryGetValue(note, out var route))
+        route.Clicked();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
-  private static byte ShouldPresent(nint self, nint selector, nint center, nint note) => 1;
+  private static byte ShouldPresent(nint self, nint selector, nint center, nint note) {
+    try {
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
+  }
 }

@@ -234,8 +234,12 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   /// <summary>Native "size-allocate" handler: <c>void (GtkWidget*, GdkRectangle*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnSizeAllocate(nint widget, nint allocation, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
-      peer.ClampAllocation();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
+        peer.ClampAllocation();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <inheritdoc />
@@ -470,8 +474,12 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   /// <summary>Native "notify::scale-factor" handler, shaped as <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnScaleFactorNotify(nint widget, nint spec, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer && peer._widget == widget)
-      peer.OnScaleFactorChanged();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer && peer._widget == widget)
+        peer.OnScaleFactorChanged();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>The widget's scale factor changed: pixels handed to GTK are rebuilt for the new one.</summary>
@@ -498,8 +506,12 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnWidgetGdkRealized(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
-      peer.ApplyCursor();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
+        peer.ApplyCursor();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <summary>The shared <c>GdkCursor</c> for a stock shape, created from its CSS name on first use.</summary>
@@ -733,27 +745,39 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   /// request; every other press falls through untouched.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnContextButtonPress(nint widget, nint eventPtr, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkControlPeer peer)
-      return 0;
-
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
-      if (e.Type != NativeMethods.GDK_BUTTON_PRESS || e.Button != 3)
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkControlPeer peer)
         return 0;
 
-      return peer.RaiseContextMenu((int)e.X, (int)e.Y) ? 1 : 0;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+        if (e.Type != NativeMethods.GDK_BUTTON_PRESS || e.Button != 3)
+          return 0;
+
+        return peer.RaiseContextMenu((int)e.X, (int)e.Y) ? 1 : 0;
+      }
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
+
+    return default;
   }
 
   /// <summary>Native "popup-menu" handler (Shift+F10 / Menu key): <c>gboolean (GtkWidget*, gpointer)</c>;
   /// opens the menu at the widget's centre.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnPopupMenuSignal(nint widget, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkControlPeer peer)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkControlPeer peer)
+        return 0;
 
-    NativeMethods.gtk_widget_get_allocation(peer._widget, out var allocation);
-    return peer.RaiseContextMenu(allocation.Width / 2, allocation.Height / 2) ? 1 : 0;
+      NativeMethods.gtk_widget_get_allocation(peer._widget, out var allocation);
+      return peer.RaiseContextMenu(allocation.Width / 2, allocation.Height / 2) ? 1 : 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Raises <see cref="PointerMove"/>; used by peers that feed the channel from a mouse
@@ -858,47 +882,71 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   /// <summary>Native "motion-notify-event" handler shared by every GTK peer.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnPointerMotionSignal(nint widget, nint eventPtr, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkControlPeer peer)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkControlPeer peer)
+        return 0;
 
-    // The args are built only once someone is listening: motion arrives at pointer rate, and an
-    // unsubscribed peer must not allocate for every step across it.
-    if (peer.PointerMove is not { } handler)
-      return 0;
+      // The args are built only once someone is listening: motion arrives at pointer rate, and an
+      // unsubscribed peer must not allocate for every step across it.
+      if (peer.PointerMove is not { } handler)
+        return 0;
 
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
-      handler(peer, GtkCanvasPeer.MotionArgs(in e));
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
+        handler(peer, GtkCanvasPeer.MotionArgs(in e));
+      }
+
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
     }
 
-    return 0;
+    return default;
   }
 
   /// <summary>Native "leave-notify-event" handler shared by every GTK peer.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnPointerLeaveSignal(nint widget, nint eventPtr, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
-      peer.PointerLeave?.Invoke(peer, EventArgs.Empty);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
+        peer.PointerLeave?.Invoke(peer, EventArgs.Empty);
 
-    return 0;
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Native "focus-in-event" handler shared by every GTK peer.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnFocusInSignal(nint widget, nint eventPtr, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
-      peer.GotFocus?.Invoke(peer, EventArgs.Empty);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
+        peer.GotFocus?.Invoke(peer, EventArgs.Empty);
 
-    return 0;
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Native "focus-out-event" handler shared by every GTK peer.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnFocusOutSignal(nint widget, nint eventPtr, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
-      peer.LostFocus?.Invoke(peer, EventArgs.Empty);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
+        peer.LostFocus?.Invoke(peer, EventArgs.Empty);
 
-    return 0;
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <inheritdoc />

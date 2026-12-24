@@ -50,9 +50,15 @@ internal sealed class GtkLinkLabelPeer : GtkControlPeer, ILinkLabelPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnActivateLink(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkLinkLabelPeer peer)
-      peer.LinkActivated?.Invoke(peer, EventArgs.Empty);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkLinkLabelPeer peer)
+        peer.LinkActivated?.Invoke(peer, EventArgs.Empty);
 
-    return 1;
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 }

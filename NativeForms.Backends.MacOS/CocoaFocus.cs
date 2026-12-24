@@ -256,13 +256,27 @@ internal static unsafe class CocoaFocus {
   /// </para>
   /// </remarks>
   [UnmanagedCallersOnly]
-  private static byte WindowMakeFirstResponder(nint self, nint selector, nint responder)
-      => Forward(_windowBase, self, selector, responder);
+  private static byte WindowMakeFirstResponder(nint self, nint selector, nint responder) {
+    try {
+      return Forward(_windowBase, self, selector, responder);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
+  }
 
   /// <inheritdoc cref="WindowMakeFirstResponder"/>
   [UnmanagedCallersOnly]
-  private static byte PanelMakeFirstResponder(nint self, nint selector, nint responder)
-      => Forward(_panelBase, self, selector, responder);
+  private static byte PanelMakeFirstResponder(nint self, nint selector, nint responder) {
+    try {
+      return Forward(_panelBase, self, selector, responder);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
+  }
 
   /// <inheritdoc cref="WindowMakeFirstResponder"/>
   private static byte Forward(nint implementation, nint self, nint selector, nint responder) {

@@ -131,12 +131,16 @@ public sealed partial class GtkBackend : IPlatformBackend {
   /// <summary>Native <c>notify::…</c> handler: <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnSettingsChanged(nint settings, nint pspec, nint userData) {
-    var backend = _current;
-    if (backend is null)
-      return;
+    try {
+      var backend = _current;
+      if (backend is null)
+        return;
 
-    backend._theme = null;
-    backend.ThemeChanged?.Invoke(backend, EventArgs.Empty);
+      backend._theme = null;
+      backend.ThemeChanged?.Invoke(backend, EventArgs.Empty);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   /// <inheritdoc />
@@ -514,14 +518,20 @@ public sealed partial class GtkBackend : IPlatformBackend {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnIdle(nint userData) {
-    if (userData == 0)
-      return 0;
+    try {
+      if (userData == 0)
+        return 0;
 
-    var handle = GCHandle.FromIntPtr(userData);
-    var action = handle.Target as Action;
-    handle.Free();
-    action?.Invoke();
-    return 0;
+      var handle = GCHandle.FromIntPtr(userData);
+      var action = handle.Target as Action;
+      handle.Free();
+      action?.Invoke();
+      return 0;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <inheritdoc />

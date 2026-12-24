@@ -103,16 +103,24 @@ internal static unsafe class CocoaPointerTarget {
 
   [UnmanagedCallersOnly]
   private static void Moved(nint self, nint selector, nint theEvent) {
-    if (!_peers.TryGetValue(self, out var peer))
-      return;
+    try {
+      if (!_peers.TryGetValue(self, out var peer))
+        return;
 
-    var at = CocoaCanvasPeer.LocationOf(peer.Handle, theEvent);
-    peer.RaisePointerMove(at.X, at.Y);
+      var at = CocoaCanvasPeer.LocationOf(peer.Handle, theEvent);
+      peer.RaisePointerMove(at.X, at.Y);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static void Exited(nint self, nint selector, nint theEvent) {
-    if (_peers.TryGetValue(self, out var peer))
-      peer.RaisePointerLeave();
+    try {
+      if (_peers.TryGetValue(self, out var peer))
+        peer.RaisePointerLeave();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 }

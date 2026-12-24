@@ -122,7 +122,11 @@ internal sealed class GtkButtonPeer : GtkControlPeer, IButtonPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnClicked(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkButtonPeer peer)
-      peer.RaiseClicked();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkButtonPeer peer)
+        peer.RaiseClicked();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
   }
 }

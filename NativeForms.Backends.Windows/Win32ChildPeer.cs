@@ -131,26 +131,32 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
   /// </summary>
   [UnmanagedCallersOnly]
   private static nint PointerSubclassProc(nint hwnd, uint msg, nint wParam, nint lParam, nuint id, nint refData) {
-    if (_pointerPeers.TryGetValue(hwnd, out var peer))
-      switch (msg) {
-        case NativeMethods.WM_MOUSEMOVE:
-          peer.OnPointerMoveMessage(lParam);
-          break;
-        case NativeMethods.WM_MOUSELEAVE:
-          peer._leaveTracked = false;
-          peer.RaisePointerLeave();
-          break;
-        case NativeMethods.WM_CONTEXTMENU:
-          // A control that opened its own menu suppresses the default one (an edit's
-          // cut/copy/paste) by not deferring to DefSubclassProc.
-          if (peer.OnContextMenu(lParam))
-            return 0;
-          break;
-        default:
-          break;
-      }
+    try {
+      if (_pointerPeers.TryGetValue(hwnd, out var peer))
+        switch (msg) {
+          case NativeMethods.WM_MOUSEMOVE:
+            peer.OnPointerMoveMessage(lParam);
+            break;
+          case NativeMethods.WM_MOUSELEAVE:
+            peer._leaveTracked = false;
+            peer.RaisePointerLeave();
+            break;
+          case NativeMethods.WM_CONTEXTMENU:
+            // A control that opened its own menu suppresses the default one (an edit's
+            // cut/copy/paste) by not deferring to DefSubclassProc.
+            if (peer.OnContextMenu(lParam))
+              return 0;
+            break;
+          default:
+            break;
+        }
 
-    return NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
+      return NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>

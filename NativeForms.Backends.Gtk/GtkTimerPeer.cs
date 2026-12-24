@@ -59,9 +59,16 @@ internal sealed class GtkTimerPeer : ITimerPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnTimeout(nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTimerPeer peer)
-      peer.RaiseTick();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTimerPeer peer)
+        peer.RaiseTick();
 
+      return 1;
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    // The timer keeps ticking after a Tick handler threw, as a Windows Forms timer does.
     return 1;
   }
 }

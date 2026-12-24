@@ -868,13 +868,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     var distantPast = CocoaRuntime.SendToClass("NSDate", "distantPast");
 
     while (_running) {
-      var busy = false;
-      while (_posted.TryDequeue(out var action)) {
-        action();
-        busy = true;
-      }
-
-      CocoaWindowPeer.PollGestures();
+      var busy = this.RunPostedWork();
 
       var next = CocoaRuntime.SendEvent(app, nextEvent, unchecked((nint)ulong.MaxValue), distantPast, mode, true);
       this.LoopTurned(busy || next != 0);
@@ -965,8 +959,40 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// </para>
   /// </remarks>
   private static bool Intercept(nint theEvent) {
-    CocoaWindowPeer.ObserveEvent(theEvent);
-    return CocoaPopupPeer.Intercept(theEvent) || CocoaWindowPeer.InterceptHelp(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent);
+    try {
+      CocoaWindowPeer.ObserveEvent(theEvent);
+      return CocoaPopupPeer.Intercept(theEvent) || CocoaWindowPeer.InterceptHelp(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      // A handler the interception ran threw: reported like one from a callback, and the event consumed.
+      Application.OnThreadException(exception);
+      return true;
+    }
+  }
+
+  /// <summary>
+  /// The managed half of a loop turn: the posted actions (timer ticks, <c>BeginInvoke</c>, <c>await</c>
+  /// continuations) and the gesture poll. Each action that throws is reported on its own, so the rest
+  /// of the queue still runs, as an exception from a Windows Forms message does. Answers whether any
+  /// action ran.
+  /// </summary>
+  private bool RunPostedWork() {
+    var busy = false;
+    while (_posted.TryDequeue(out var action)) {
+      busy = true;
+      try {
+        action();
+      } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+        Application.OnThreadException(exception);
+      }
+    }
+
+    try {
+      CocoaWindowPeer.PollGestures();
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+
+    return busy;
   }
 
   private volatile bool _running;
@@ -1050,10 +1076,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
         // The reason this is a session at all. A dialog is not a pause in the application:
         // its timers still tick and its background work still comes home, and both arrive
         // through this queue.
-        while (_posted.TryDequeue(out var action))
-          action();
-
-        CocoaWindowPeer.PollGestures();
+        this.RunPostedWork();
         System.Threading.Thread.Sleep(5); // the session returns at once when the queue is empty
       }
     } finally {
