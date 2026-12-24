@@ -73,7 +73,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return null;
     var mapped = Mapping.FindType(written)?.Source ?? Mapping.FindEnum(written)?.Source;
     if (IsChartingSource(mapped) && !this.Charting)
-      return null;
+      return this.ThirdPartyName(written);
     return mapped ?? this.ThirdPartyName(written) ?? (written switch {
       "Bitmap" or "Image" or "Font" or "FontStyle" => "System.Drawing." + written,
       "Application" or "MessageBox" or "MessageBoxButtons" or "MessageBoxIcon" or "MethodInvoker" or "Cursors" or "RowStyle" or "ColumnStyle" => Forms + "." + written,
