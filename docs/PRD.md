@@ -3146,7 +3146,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] `ErrorProvider` maps to the toolkit component (#347): created into `components`, `SetError`,
       `SetIconAlignment`, `SetIconPadding`, `BlinkRate`, `BlinkStyle`, `Icon`, `RightToLeft` and `Tag` carried over
       (#463), `ContainerControl`, `Site` and `ISupportInitialize` dropped, `DataSource`/`DataMember` kept under `#if WINFORMS_ORIGINAL`; code-behind
-      validation stays live (`WinFormsConversionTests`)
+      validation stays live (`WinFormsConversionTests`); a resource icon is assigned to `ErrorProvider.Icon` and
+      `NotifyIcon.Icon` as an image, only a `Form` (or a class derived from one) gets `SetIcon` (#533,
+      `ResourceImportTests`)
 - [x] Fallback policy (#236, `WinFormsFallbacks`): placeholder `Panel` with name, bounds, docking and children
       and `[MigratedFrom]` for a control without a counterpart; components without one kept under
       `#if WINFORMS_ORIGINAL`; unsupported and dropped `InitializeComponent` statements moved to

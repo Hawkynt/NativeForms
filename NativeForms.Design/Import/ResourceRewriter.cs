@@ -6,15 +6,19 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Hawkynt.NativeForms.Design;
 
 /// <summary>Replace recognized resource calls before the WinForms API fallback pass.</summary>
-internal sealed class ResourceRewriter(string file, FormResources? form, Dictionary<string, string> properties, MigrationReport report) : CSharpSyntaxRewriter {
+internal sealed class ResourceRewriter(string file, FormResources? form, Dictionary<string, string> properties, IReadOnlySet<string> forms, MigrationReport report) : CSharpSyntaxRewriter {
   private const string Drawing = "global::Hawkynt.NativeForms.Drawing.";
   private readonly Dictionary<string, ImportedImages> _lists = new(StringComparer.Ordinal);
   private readonly Dictionary<(string Field, int Index), string> _keys = [];
   private readonly HashSet<string> _managers = new(StringComparer.Ordinal);
+  private readonly Dictionary<string, string> _fieldTypes = new(StringComparer.Ordinal);
   private int _icon;
 
   internal string Rewrite(CompilationUnitSyntax root) {
     var before = root.ToFullString();
+    foreach (var declaration in root.DescendantNodes().OfType<FieldDeclarationSyntax>())
+      foreach (var variable in declaration.Declaration.Variables)
+        _fieldTypes[variable.Identifier.ValueText] = DesignValue.LastIdentifier(declaration.Declaration.Type);
     var initialize = root.DescendantNodes().OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.ValueText == "InitializeComponent");
     if (form is not null && initialize?.Body is { } body) {
       foreach (var variable in body.Statements.OfType<LocalDeclarationStatementSyntax>().SelectMany(s => s.Declaration.Variables))
@@ -139,12 +143,16 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
   }
 
   private string[] ImageAssignment(string owner, string member, string source) {
-    if (member == "Icon") {
+    if (member == "Icon" && this.IsForm(owner)) {
       var temp = "__icon" + _icon++;
       return [$"var {temp} = {Drawing}ImageDecoder.Decode({source});", $"{owner}.SetIcon({temp}.Width, {temp}.Height, {temp}.Frames[0].Argb);"];
     }
     return [$"{owner}.{CodeNames.EscapePath(member)} = {Drawing}AnimatedImage.Decode({source});"];
   }
+
+  // Form.Icon takes decoded pixels; every other component's Icon (ErrorProvider, NotifyIcon, ...) is an image property.
+  private bool IsForm(string owner)
+    => owner == "this" || _fieldTypes.TryGetValue(owner.StartsWith("this.", StringComparison.Ordinal) ? owner[5..] : owner, out var type) && forms.Contains(type);
 
   private string? ResourceKey(ExpressionSyntax value) {
     while (value is ParenthesizedExpressionSyntax or CastExpressionSyntax)

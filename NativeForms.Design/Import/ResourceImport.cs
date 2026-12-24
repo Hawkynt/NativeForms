@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Hawkynt.NativeForms.Design;
 
@@ -143,6 +144,7 @@ internal sealed partial class ProjectConversion {
 
   private Dictionary<string, string> RewriteResources(Dictionary<string, string> sources, CancellationToken token) {
     var result = new Dictionary<string, string>(sources, ProjectImporter.Paths);
+    HashSet<string>? forms = null;
     foreach (var (file, source) in sources) {
       token.ThrowIfCancellationRequested();
       var form = _formResources.GetValueOrDefault(file);
@@ -151,12 +153,34 @@ internal sealed partial class ProjectConversion {
       if (form is null && _imageProperties.Count == 0)
         continue;
       var tree = CSharpSyntaxTree.ParseText(source, path: file, cancellationToken: token);
-      var rewriter = new ResourceRewriter(file, form, _imageProperties, _report);
+      forms ??= FormClasses(sources.Values, token);
+      var rewriter = new ResourceRewriter(file, form, _imageProperties, forms, _report);
       result[file] = rewriter.Rewrite(tree.GetCompilationUnitRoot(token));
       if (form is { Path.Length: > 0 } && form.Data.IsModified)
         form.Data.Save(form.Path);
     }
     return result;
+  }
+
+  /// <summary>Names of the project's classes that derive from Form, directly or through one another.</summary>
+  private static HashSet<string> FormClasses(IEnumerable<string> sources, CancellationToken token) {
+    var bases = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+    foreach (var source in sources)
+      foreach (var type in CSharpSyntaxTree.ParseText(source, cancellationToken: token).GetCompilationUnitRoot(token).DescendantNodes().OfType<ClassDeclarationSyntax>())
+        if (type.BaseList is { } list) {
+          if (!bases.TryGetValue(type.Identifier.ValueText, out var names))
+            bases[type.Identifier.ValueText] = names = new(StringComparer.Ordinal);
+          foreach (var name in list.Types)
+            names.Add(DesignValue.LastIdentifier(name.Type));
+        }
+    var forms = new HashSet<string>(StringComparer.Ordinal) { "Form" };
+    for (var changed = true; changed;) {
+      changed = false;
+      foreach (var (name, names) in bases)
+        if (!forms.Contains(name) && names.Overlaps(forms))
+          changed = forms.Add(name);
+    }
+    return forms;
   }
 }
 
