@@ -37,8 +37,8 @@ internal sealed partial class MainForm {
 
     var setup = new Button { Text = "Page setup…", Bounds = new(16, 12, 120, 28) };
     var print = new Button { Text = "Print…", Bounds = new(144, 12, 100, 28) };
-    var window = new Button { Text = "Preview window…", Bounds = new(252, 12, 150, 28) };
-    var state = new Label { Text = "Two pages, side by side.", Bounds = new(414, 18, 400, 18) };
+    var window = new Button { Text = "Preview window…", Bounds = new(252, 12, 160, 28) };
+    var state = new Label { Text = "Two pages, side by side.", Bounds = new(424, 18, 400, 18) };
     var preview = new PrintPreviewControl {
       Bounds = new(16, 52, 948, 480), Columns = 2, Document = document,
       Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
