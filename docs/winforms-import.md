@@ -1711,9 +1711,6 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.TabSizeMode` | `Hawkynt.NativeForms.TabSizeMode` | – | – |
 | `System.Windows.Forms.TableLayoutPanelCellBorderStyle` | `Hawkynt.NativeForms.TableLayoutPanelCellBorderStyle` | `Inset` → `Single`, `InsetDouble` → `Single`, `Outset` → `Single`, `OutsetDouble` → `Single`, `OutsetPartial` → `Single` | – |
 | `System.Windows.Forms.TableLayoutPanelGrowStyle` | `Hawkynt.NativeForms.TableLayoutPanelGrowStyle` | – | – |
-| `System.Windows.Forms.TaskDialogExpanderPosition` | `Hawkynt.NativeForms.TaskDialogExpanderPosition` | – | – |
-| `System.Windows.Forms.TaskDialogProgressBarState` | `Hawkynt.NativeForms.TaskDialogProgressBarState` | – | – |
-| `System.Windows.Forms.TaskDialogStartupLocation` | `Hawkynt.NativeForms.TaskDialogStartupLocation` | – | – |
 | `System.Windows.Forms.TextImageRelation` | `Hawkynt.NativeForms.Drawing.TextImageRelation` | – | – |
 | `System.Windows.Forms.TickStyle` | `Hawkynt.NativeForms.TickStyle` | – | – |
 | `System.Windows.Forms.ToolStripDropDownDirection` | `Hawkynt.NativeForms.ToolStripDropDownDirection` | – | – |
