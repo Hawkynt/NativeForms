@@ -1872,10 +1872,17 @@ that case. Use `--in-place` only if you intend to change the source tree. It cre
 backup and cannot be combined with `--out`. Running the importer on the converted project again
 skips the build and leaves the existing files, including the report, alone.
 
-`ProjectImporter.ImportAsync` accepts a C# project, a Visual Studio solution or an XML solution.
-Select the containing solution when a project references a sibling folder. The importer follows
-project references inside the selected tree. It reports other project languages and skips links,
-build outputs, package caches and version-control folders. It leaves the solution file intact.
+`ProjectImporter.ImportAsync` accepts a C# or Visual Basic project, a Visual Studio solution or an
+XML solution. Select the containing solution when a project references a sibling folder. The importer
+follows project references inside the selected tree. It reports other project languages and skips links,
+build outputs, package caches and version-control folders. It leaves the solution file intact, apart from
+renaming converted Visual Basic projects.
+
+A `.vbproj` is converted to a C# project before the WinForms import runs: the importer's own Visual Basic
+lexer, parser and converter write the C#, `Handles` clauses become subscriptions, the application framework
+becomes `Program.cs`, and `My.Settings`, `My.Resources` and `My.Forms` point at the imported settings,
+resources and forms. [`visual-basic-import.md`](visual-basic-import.md) lists the supported subset and what
+the report leaves for you, each entry with its Visual Basic file and line.
 
 The default destination is a sibling folder named `<project>.NativeForms`. You can supply an empty
 folder with `ProjectImportOptions.OutputDirectory`. With `InPlace`, the importer takes a snapshot,
@@ -2044,14 +2051,14 @@ from, and `generate.yml` writes it on main after the landing.
 | `darkui` | [RobinPerris/DarkUI](https://github.com/RobinPerris/DarkUI/tree/4f4a491dccaeba194f9c722a401ab60139d3554a) (MIT) | Owner-drawn control library and its example | 11 forms, build fails |
 | `material` | [IgnaceMaes/MaterialSkin](https://github.com/IgnaceMaes/MaterialSkin/tree/7c7634cf0873b829401f36fbe03c92f4a5da2dae) (MIT) | Owner-drawn themed controls and form inheritance | 1 form, build fails |
 | `ookii` | [ookii-dialogs/ookii-dialogs-winforms](https://github.com/ookii-dialogs/ookii-dialogs-winforms/tree/2170af666425e39e719dd57d034fd080a1c6f9f9) (BSD-3-Clause) | Task, progress, credential and folder dialogs | 6 forms, build fails |
-| `fctb` | [PavelTorgashov/FastColoredTextBox](https://github.com/PavelTorgashov/FastColoredTextBox/tree/601cde39971d763d0164479c525370faaaffa2da) (LGPL-3.0-only) | A .NET Framework owner-drawn editor control and its sample forms | 47 forms, build fails |
+| `fctb` | [PavelTorgashov/FastColoredTextBox](https://github.com/PavelTorgashov/FastColoredTextBox/tree/601cde39971d763d0164479c525370faaaffa2da) (LGPL-3.0-only) | A .NET Framework owner-drawn editor control and its sample forms, in C# and VB.NET | 53 forms, build fails |
 | `spyuo` | [val-andrushko/SpyUO](https://github.com/val-andrushko/SpyUO/tree/f4223a59f8978376394eb42e837ac900dca0a9bb) (MIT) | .NET 1.x forms with InitializeComponent in the form file, a list view and a library | 0 forms, build fails |
 | `taskdialog` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/TaskDialogDemo/cs) (MIT) | TaskDialog | 0 forms, build fails |
 | `formatting` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/formatting-utility/cs) (MIT) | Formatting utility | 1 form, build succeeds |
 | `graphics` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/graphics/WinFormGraphics) (MIT) | GDI+ drawing | 1 form, build succeeds |
 | `framework` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/helloworld-links/FullFxApp) (MIT) | .NET Framework project with linked sources | 1 form, build succeeds |
 | `flexgrid` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/FlexGridShowcaseDemo/cs) (MIT) | Third-party grid suite | 1 form, build fails |
-| `sudoku-vb` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/Sudoku/VB/sudoku) (MIT) | VB.NET | import refused (ArgumentException) |
+| `sudoku-vb` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/Sudoku/VB/sudoku) (MIT) | VB.NET | 1 form, build succeeds |
 | `print` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/printing/snippets/overview/csharp) (MIT) | Printing | 1 form, build fails |
 | `print-preview` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-in-windows-forms-using-print-preview/csharp) (MIT) | Print preview | 1 form, build fails |
 | `print-form` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-windows-form/csharp) (MIT) | Printing a form | 1 form, build fails |
@@ -2068,7 +2075,7 @@ from, and `generate.yml` writes it on main after the landing.
 | `trackbar` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/System.Windows.Forms.FlashTrackBar/CS) (MIT) | Owner-drawn control, legacy project | 0 forms, build fails |
 | `vertical-tabs` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/TabControl.RightAlignedTabs/CS) (MIT) | Owner-drawn tabs, legacy project | 1 form, build fails |
 | `settings` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/ApplicationSettings.Create/CS) (MIT) | Application settings, legacy project | 1 form, build fails |
-| `names-vb` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/get-started/snippets/create-app-visual-studio/vb) (MIT) | VB.NET | import refused (ArgumentException) |
+| `names-vb` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/get-started/snippets/create-app-visual-studio/vb) (MIT) | VB.NET, application framework | 1 form, build succeeds |
 
 [`import-corpus-coverage.md`](import-corpus-coverage.md) lists which mapped WinForms types and members
 the corpus forms use, and which mapped rows no corpus form exercises yet. It is generated from the

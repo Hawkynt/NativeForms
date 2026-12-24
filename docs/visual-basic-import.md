@@ -1,0 +1,120 @@
+# Importing Visual Basic projects
+
+The importer accepts a `.vbproj`, or a solution that contains one, next to C# projects (#474). It converts
+each Visual Basic project to a C# project first and then runs the WinForms import on the result, exactly as
+for a project written in C#. The conversion needs no Visual Basic compiler and no third-party converter:
+`NativeForms.Design/Import/VisualBasic` holds a lexer and parser for Visual Basic 16.9 (following the
+[Visual Basic Language Specification](https://learn.microsoft.com/dotnet/visual-basic/reference/language-specification/)),
+a converter that writes C# text, and a repair pass that compiles the result with the C# compiler and
+completes what depends on types the Visual Basic syntax does not show.
+
+Everything the conversion changes in meaning, or leaves for you, is in the migration report with the
+Visual Basic file and line. A statement or declaration it cannot convert stays in the file as Visual Basic
+under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file still compiles.
+
+## The pipeline
+
+1. **Lexing** keeps every comment, blank line and directive as trivia with its line, joins explicit and
+   implicit line continuations, and evaluates `#If` with the project's constants (`CONFIG` is `Release`,
+   `TARGET`, `_MyType`, `VBC_VER`, `TRACE` and the project's `DefineConstants`). A `#If` that only names
+   symbols stays a C# `#if`; any other keeps only the branch it takes, and the report says so.
+2. **Parsing** builds a syntax tree with positions for every declaration, statement and expression. A line
+   it cannot read becomes an error node, reported as `Syntax`, and parsing goes on with the next line.
+3. **Binding** collects the project's namespaces, types, modules and members, with `Imports`, the project's
+   imports and the root namespace, so names take their declared spelling (Visual Basic ignores case, C# does
+   not) and module members are qualified where C# needs it.
+4. **Conversion** writes the C# for each file, two passes over the project: the first records what other
+   files need (a form used through its default instance), the second writes and reports.
+5. **Repair** compiles the converted project against the .NET desktop reference assemblies and the
+   project's references, and fixes what the errors point at, repeating until nothing changes: calls that are
+   element accesses, methods called without parentheses, names in another case, partially qualified
+   namespaces (`IO.File` under `Imports System`), and implicit conversions, which become Visual Basic's
+   explicit ones. Integer and floating division, `\` and `Not` on operands of unknown type are settled here.
+6. **Project conversion** turns the `.vbproj` into a `.csproj` (Visual Basic properties, imports and
+   generated items removed, `My Project` designer files replaced), renames project references and solution
+   entries, and writes `Program.cs` when Visual Basic generated the entry point.
+
+## What converts
+
+| Visual Basic | C# |
+|---|---|
+| `Module` | `static class`; members reached from other types through the module name |
+| `Shared`, `Friend`, `Overloads`, `Shadows`, `Overridable`, `NotInheritable`, `MustInherit` | `static`, `internal`, (dropped), `new`, `virtual`, `sealed`, `abstract` |
+| Default access (`Dim` fields private, structure fields and methods public, types internal) | the same access written out |
+| `Sub New`, `MyBase.New(…)`, `Me.New(…)` | constructor with `: base(…)` / `: this(…)` |
+| Designer form without `Sub New` | constructor that calls `InitializeComponent` |
+| `Handles x.Event` on a designer field | `+=` in `InitializeComponent`, after the statements that set the component up |
+| `Handles Me.Event`, `MyBase.Event` | `+=` in `InitializeComponent`, or in the constructor |
+| `WithEvents` field with `Handles` | property that moves the subscriptions when the field changes |
+| `AddHandler`, `RemoveHandler`, `AddressOf` | `+=`, `-=`, method group (a lambda for a handler without parameters) |
+| `Event E(args)` | delegate `EEventHandler` and an `event` |
+| `RaiseEvent E(…)` | `E?.Invoke(…)` |
+| `Custom Event` | `event` with `add`/`remove`, the `RaiseEvent` accessor as method `RaiseE` |
+| `Implements I.M` under another name | explicit implementation that calls the method |
+| `Property P(i)` with parameters | `GetP(i)` / `SetP(i, value)` |
+| `Default Property Item(i)` | indexer `this[i]` |
+| `Optional x = 1`, `ByRef`, `ParamArray`, named arguments `x:=1` | default value, `ref` (at every call), `params`, `x: 1` |
+| Function name assigned as result | local `result`, returned at the end and by `Exit Function` |
+| `Static` local | private field named after the method (reported) |
+| `Dim a(5)` (upper bound) | `new T[6]` |
+| `ReDim`, `ReDim Preserve` | new array, `Array.Resize` |
+| `For … Step`, `For Each`, `Do While/Until … Loop`, `Do … Loop While/Until`, `While` | `for` (bounds and step evaluated once), `foreach`, `while`, `do … while` |
+| `Exit For/Do/While/Select`, `Continue For/Do/While` | `break`, `continue`, or `goto` to a label for an outer loop |
+| `Select Case` with constants, ranges `1 To 5`, `Is > 100` | `switch` with patterns; otherwise an `if` chain |
+| `With` | the target named once (a local `withObject` for an expression) |
+| `Using`, `SyncLock`, `Try … Catch … When … Finally` | `using`, `lock`, `try … catch … when … finally` |
+| `On Error GoTo handler` for a whole method | `try` around the body, `catch (Exception ex)`, `Err.Description`/`Err.Number` from `ex` |
+| `On Error Resume Next` before simple statements | each statement in its own `try`/`catch` |
+| `/` on integers, `\`, `Mod`, `^` | `(double)a / b`, integer `/` (`Conversions.ToLong` for other types), `%`, `Math.Pow` |
+| `&` | `+` with a string operand, otherwise `string.Concat` |
+| `And`, `Or`, `Xor`, `Not` | `&`, `\|`, `^`, `!` or `~` (by operand type) |
+| `AndAlso`, `OrElse` | `&&`, `\|\|` |
+| `s = ""`, `s <> Nothing` on strings | `string.IsNullOrEmpty(s)`, `!string.IsNullOrEmpty(s)` (Visual Basic treats `Nothing` as `""`) |
+| `<`, `>` on strings | `string.CompareOrdinal`; with `Option Compare Text` culture comparisons ignoring case |
+| `Like` | `LikeOperator.LikeString` |
+| `Is`, `IsNot`, `TypeOf … Is` | `is null`, `is not null`, `is T` |
+| `CInt`, `CLng`, `CShort`, `CByte` on floating values | `(int)Math.Round(x)`: rounding to even, as Visual Basic does |
+| `CInt(o)`, `CStr(o)`, `CDbl(s)`, `CType` on strings and objects | `Conversions.ToInteger`, `ToString`, `ToDouble` (Visual Basic's parsing rules) |
+| `DirectCast`, `TryCast` | cast, `as` |
+| Implicit narrowing under `Option Strict Off` | the explicit Visual Basic conversion |
+| `Nothing` for a value type | `default` |
+| `If(a, b)`, `If(c, a, b)`, `IIf` | `a ?? b`, `c ? a : b` |
+| Lambdas, `Function(x) …`, multi-line `Sub(x) … End Sub` | lambdas |
+| `New T With {.X = 1}`, `From {…}`, `New With {.Id = 1}`, array literals | object, collection and anonymous initializers, `new T[] {…}` |
+| `#1/2/2000#`, `&HFF`, `&B101`, `&O17`, `"x"c`, type suffixes | `new DateTime(…)`, hex, binary and decimal literals, `'x'`, C# suffixes or casts |
+| String functions (`Len`, `Mid`, `Left`, `UCase`, `InStr`, …), `vbCrLf`, `ControlChars` | `Microsoft.VisualBasic.Strings` calls, character and string literals |
+| `MsgBox`, `MsgBoxStyle`, `MsgBoxResult` | `MessageBox.Show` with buttons and icon, `DialogResult` |
+| `My.Settings` | the imported settings class (`My Project/Settings.settings`) |
+| `My.Resources` | the generated resource accessor (`My Project/Resources.resx`) |
+| `My.Forms.F`, `F.Show()` on a form type (default instance) | static `F.Default` property, created on first use and again after the form is disposed |
+| `My.Computer.FileSystem`, `My.Computer.Clipboard`, `My.Computer.Name`, `My.User.Name`, `My.Application.Info`, … | `File`, `Directory`, `Clipboard`, `Environment` and `Application` calls |
+| `Declare Function` | `[DllImport]` extern method (reported: consider `LibraryImport` for NativeAOT) |
+| Comments, `'''` documentation comments, `#Region` | `//`, `///`, `#region` |
+
+The application framework (`MyType` `WindowsForms`, `My Project/Application.myapp` with `MySubMain`)
+becomes `Program.cs`: visual styles, the main form (or its default instance), the splash screen, a
+single-instance mutex and saving `My.Settings` on exit, as the framework did. A project whose
+`StartupObject` names a form gets the `Main` Visual Basic generated for it. `My Project/AssemblyInfo.vb`
+converts like any other file.
+
+## What is reported and left for you
+
+- **Late binding**: a member called on an `Object` under `Option Strict Off` binds at run time in Visual
+  Basic. C# needs the type: the report names each call, and the import keeps the statement aside.
+- **Unstructured error handling** other than the two shapes above (`Resume`, `Resume label`, several
+  handlers, `On Error GoTo` partway through a method): the statement stays as Visual Basic.
+- **XML literals**, XML axis properties and `Imports <xmlns:…>`: no C# counterpart; kept as Visual Basic.
+- **Arrays with a lower bound** other than 0, `ReDim Preserve` of a multi-dimensional array, the `Mid`
+  statement, the `Error` statement and `Exit Try`: kept as Visual Basic.
+- **Application framework events** in `ApplicationEvents.vb` (`Startup`, `Shutdown`,
+  `UnhandledException`) convert, but nothing raises them: call them from `Program.cs`.
+- **`End`** becomes `Environment.Exit(0)`, which skips `Finally` blocks and form closing.
+- **`Option Explicit Off`**: undeclared variables need declarations.
+- **`My` members** with no counterpart (`My.Computer.Network.DownloadFile`, `My.Computer.Audio`, …) stay as
+  Visual Basic. `My.Computer.Registry` becomes `Microsoft.Win32.Registry`, reported as Windows only.
+- **Runtime functions that rely on Windows or late binding** (`CreateObject`, `GetObject`, `CallByName`,
+  `Shell`, `InputBox`, `GetSetting`, …) still call `Microsoft.VisualBasic.Interaction`, and are reported.
+- Optional `Date` parameters default to `DateTime.MinValue`: C# has no date constants.
+
+The converted project references `Microsoft.VisualBasic` only through the .NET runtime itself
+(`Microsoft.VisualBasic.Core`): `Strings`, `Conversions` and `LikeOperator` ship with every .NET.

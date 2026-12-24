@@ -3356,6 +3356,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `SubType`/`DependentUpon`/`Link`, references, project references by GUID within the tree; COM references,
       unknown GUIDs and build events are reported; a wildcard `AssemblyVersion` turns `Deterministic` off. Their
       `ToolTip.SetToolTip` calls are designer-editable extender properties (`VisualStudio2003ImportTests`).
+- [x] Visual Basic projects (#474): accept a `.vbproj` and solutions that contain one, and convert it to
+      C# before the WinForms import with the importer's own lexer, parser and converter (no Visual Basic
+      compiler, no third-party converter). Comments, regions and `#If` (evaluated with the project's
+      constants) are kept; `Handles`/`WithEvents`, events, modules, default form instances, `My.*`, the
+      application framework (`Program.cs`), parameterized properties, `Static` locals, upper-bound arrays,
+      `Select Case` ranges, `With`, `On Error` in its two safe shapes, and VB's operator and conversion
+      semantics (`/`, `\`, `&`, `Like`, rounding to even) convert; a Roslyn repair pass settles what needs
+      types. The rest stays as VB under `#if VISUALBASIC_ORIGINAL`, reported with file and line, as are
+      late-bound calls. Supported subset in `docs/visual-basic-import.md` (`VbLexerTests`, `VbParserTests`,
+      `VbConversionTests`, `VisualBasicImportTests`; corpus `names-vb`, `sudoku-vb`, fctb `TesterVB`).
 - [x] WinForms C# conversion (#238, #239). Read designer files and code-behind as a project, keep
       layout and scaling, wire events and components, map grid columns, bind typed source properties
       and register the backends at startup. Check the result with Roslyn and report unsupported APIs.
