@@ -16,6 +16,7 @@ public sealed partial class Win32Backend : IPlatformBackend {
   private static Win32Backend? _current;
 
   private Win32Theme? _theme;
+  private Win32PrintSystem? _printing;
 
   /// <summary>Registers this instance as the receiver of system theme-change notifications.</summary>
   /// <remarks>
@@ -339,6 +340,9 @@ public sealed partial class Win32Backend : IPlatformBackend {
       NativeMethods.ReleaseDC(0, hdc);
     }
   }
+
+  /// <inheritdoc/>
+  public IPrintSystem? Printing => _printing ??= new Win32PrintSystem();
 
   /// <inheritdoc/>
   public void SetClipboardText(string text) {

@@ -33,6 +33,8 @@ The standard overloads can show the toolkit's themed, owner-drawn box instead: `
 
 ## CommonDialog
 
+The printing dialogs, `PrintDialog` and `PageSetupDialog`, are common dialogs too; they are described with `PrintDocument` in [printing.md](printing.md).
+
 Every dialog is a `Component` (so a designer file creates it in the component tray and a container disposes it) and carries `Tag` (`object?`, never read by the toolkit) and the `HelpRequest` event, raised when the user presses the Help button a dialog's `ShowHelp` asks for. Which platform can show that button is listed in [docs/backends.md](../backends.md#common-dialog-options).
 
 ## File dialogs

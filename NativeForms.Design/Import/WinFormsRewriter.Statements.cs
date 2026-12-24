@@ -16,6 +16,10 @@ internal sealed partial class WinFormsRewriter {
         && node.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().Any(c => this.SourceType(c.Type) is
           "System.Drawing.Pen" or "System.Drawing.SolidBrush" or "System.Drawing.StringFormat" or "System.Drawing.Drawing2D.GraphicsPath"))
       return this.KeepOriginal(node, node.Identifier.ValueText, "Port GDI+ drawing to the NativeForms graphics interface.");
+    if (node.ParameterList.Parameters is [.., { Type: { } printArgs, Identifier.ValueText: var printName }] && this.SourceType(printArgs) == SourcePrinting + ".PrintPageEventArgs"
+        && node.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(a => a.Name.Identifier.ValueText == "Graphics"
+          && a.Expression is IdentifierNameSyntax { Identifier.ValueText: var owner } && owner == printName))
+      return this.KeepOriginal(node, node.Identifier.ValueText, "Port the GDI+ drawing on PrintPageEventArgs.Graphics to the NativeForms graphics interface; pages are in hundredths of an inch as before.");
     if (node.ParameterList.Parameters.Any(p => p.Type is { } type && this.SourceType(type) is
         Forms + ".DataGridViewCellPaintingEventArgs" or Forms + ".DataGridViewCellValueEventArgs" or Forms + ".DataGridViewEditingControlShowingEventArgs"))
       return this.KeepOriginal(node, node.Identifier.ValueText, "This grid event uses WinForms-specific cell or editor objects.");

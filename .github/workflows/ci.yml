@@ -173,6 +173,13 @@ jobs:
           xvfb-run -a --server-args="-screen 0 1600x1000x24"
           dotnet test NativeForms.Tests --configuration Release --no-build
           --filter "FullyQualifiedName~GtkWebViewTests"
+      # GtkPrintOperation for real (#353): a two-page document, one page landscape, exported to a PDF
+      # whose page count and media boxes are checked. Without a display the fixture ignores itself.
+      - name: Printing tests (GTK)
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dotnet test NativeForms.Tests --configuration Release --no-build
+          --filter "FullyQualifiedName~GtkPrintingTests"
       # The accessibility tree as a screen reader reads it, over AT-SPI (#270): the ordinary test legs
       # have no display and no accessibility bus, so there the fixture ignores itself. dbus-run-session
       # gives the run a session bus of its own, which starts the AT-SPI bus on demand.

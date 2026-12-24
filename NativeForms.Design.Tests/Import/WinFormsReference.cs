@@ -51,9 +51,9 @@ internal sealed class WinFormsReference {
   /// <summary>A WinForms type by full name.</summary>
   public INamedTypeSymbol? Source(string fullName) => this.WinForms.GetTypeByMetadataName(fullName);
 
-  /// <summary>A toolkit type by simple name (in <c>Hawkynt.NativeForms</c>) or by full name.</summary>
+  /// <summary>A toolkit type by its name in <c>Hawkynt.NativeForms</c> (<c>Button</c>, <c>Printing.PrintDocument</c>) or by full name.</summary>
   public INamedTypeSymbol? Target(string name)
-    => this.Toolkit.GetTypeByMetadataName(name.Contains('.', StringComparison.Ordinal) ? name : "Hawkynt.NativeForms." + name);
+    => this.Toolkit.GetTypeByMetadataName(name.StartsWith("Hawkynt.", StringComparison.Ordinal) || name.StartsWith("System.", StringComparison.Ordinal) ? name : "Hawkynt.NativeForms." + name);
 
   /// <summary>A property of a type or its base types.</summary>
   public static IPropertySymbol? Property(ITypeSymbol type, string name) => Member<IPropertySymbol>(type, name);

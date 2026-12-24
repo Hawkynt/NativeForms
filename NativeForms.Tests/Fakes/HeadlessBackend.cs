@@ -142,6 +142,11 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public double GetDpiScale() => this.DpiScale;
 
+  /// <summary>The fake printing; <see langword="null"/> plays a platform without printing.</summary>
+  public HeadlessPrintSystem? PrintSystem { get; set; }
+
+  public IPrintSystem? Printing => this.PrintSystem;
+
   /// <summary>The peer holding the simulated keyboard focus, or null while nothing is focused.</summary>
   public HeadlessPeer? FocusedPeer { get; private set; }
 

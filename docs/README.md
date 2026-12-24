@@ -111,6 +111,7 @@ clock faces) keeps the committed file.
 | `NumericUpDown` | owner-drawn + hosted editor | [numericupdown.md](controls/numericupdown.md) |
 | `Panel` (incl. `AutoScroll`) | owner-drawn | [panel.md](controls/panel.md) |
 | `PictureBox` | owner-drawn | [picturebox.md](controls/picturebox.md) |
+| `PrintDocument` / `PrintPreviewControl` / `PrintPreviewDialog` + `PrintDialog` / `PageSetupDialog` | native printing and dialogs, owner-drawn preview | [printing.md](controls/printing.md) |
 | `ProgressBar` | native (horizontal) or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [progressbar.md](controls/progressbar.md) |
 | `ProgressTile` | owner-drawn | [progresstile.md](controls/progresstile.md) |
 | `PropertyGrid` | owner-drawn + hosted editors/pickers | [propertygrid.md](controls/propertygrid.md) |

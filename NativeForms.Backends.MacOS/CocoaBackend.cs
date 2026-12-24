@@ -17,6 +17,7 @@ public sealed class CocoaBackend : IPlatformBackend {
   public bool IsSupported => OperatingSystem.IsMacOS();
 
   private ITheme? _theme;
+  private CocoaPrintSystem? _printing;
 
   /// <inheritdoc/>
   /// <remarks>
@@ -115,6 +116,13 @@ public sealed class CocoaBackend : IPlatformBackend {
   /// the pixels is <see cref="Drawing.IGraphics.DeviceScale"/>.
   /// </remarks>
   public double GetDpiScale() => 1.0;
+
+  /// <inheritdoc/>
+  /// <remarks>A unit is the point: CoreText draws a font of so many points as so many units.</remarks>
+  public double TextUnitsPerPoint => 1.0;
+
+  /// <inheritdoc/>
+  public IPrintSystem? Printing => _printing ??= new CocoaPrintSystem();
 
   /// <inheritdoc/>
   public IWindowPeer CreateWindow() => new CocoaWindowPeer(this);

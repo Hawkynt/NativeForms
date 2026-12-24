@@ -241,6 +241,86 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_AFormThatPrints_Then_TheImportMapsThePrintingComponentsAndReportsTheGdiPlusPageDrawing() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Invoice.Designer.cs"] = """
+        namespace Store;
+        partial class Invoice {
+          private void InitializeComponent() {
+            this.document = new System.Drawing.Printing.PrintDocument();
+            this.printDialog = new System.Windows.Forms.PrintDialog();
+            this.pageSetup = new System.Windows.Forms.PageSetupDialog();
+            this.previewDialog = new System.Windows.Forms.PrintPreviewDialog();
+            this.preview = new System.Windows.Forms.PrintPreviewControl();
+            this.SuspendLayout();
+            this.document.DocumentName = "Invoice";
+            this.document.OriginAtMargins = true;
+            this.document.BeginPrint += new System.Drawing.Printing.PrintEventHandler(this.OnBeginPrint);
+            this.document.PrintPage += new System.Drawing.Printing.PrintPageEventHandler(this.OnPrintPage);
+            this.printDialog.AllowSomePages = true;
+            this.printDialog.Document = this.document;
+            this.printDialog.UseEXDialog = true;
+            this.pageSetup.Document = this.document;
+            this.pageSetup.EnableMetric = true;
+            this.previewDialog.Document = this.document;
+            this.preview.Columns = 2;
+            this.preview.Document = this.document;
+            this.preview.Location = new System.Drawing.Point(12, 12);
+            this.preview.Name = "preview";
+            this.preview.Size = new System.Drawing.Size(400, 300);
+            this.preview.Zoom = 0.5D;
+            this.Controls.Add(this.preview);
+            this.ResumeLayout(false);
+          }
+          private System.Drawing.Printing.PrintDocument document;
+          private System.Windows.Forms.PrintDialog printDialog;
+          private System.Windows.Forms.PageSetupDialog pageSetup;
+          private System.Windows.Forms.PrintPreviewDialog previewDialog;
+          private System.Windows.Forms.PrintPreviewControl preview;
+        }
+        """,
+      ["Invoice.cs"] = """
+        using System.Drawing;
+        using System.Drawing.Printing;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Invoice : Form {
+          private int _page;
+          public Invoice() { InitializeComponent(); }
+          private void OnBeginPrint(object sender, PrintEventArgs e) { _page = 0; e.Cancel = document.PrinterSettings.Copies > 99; }
+          private void OnPrintPage(object sender, PrintPageEventArgs e) {
+            e.Graphics.DrawString("Page " + ++_page, Font, Brushes.Black, e.MarginBounds.Left, e.MarginBounds.Top);
+            e.HasMorePages = _page < 2;
+          }
+          private void Print() {
+            if (printDialog.ShowDialog() == DialogResult.OK)
+              document.Print();
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Invoice.Designer.cs"];
+    var code = result.Files["Invoice.cs"];
+    Compile(result.Files);
+    var doc = DesignDocument.Parse(converted);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("System.Windows.Forms.").And.Not.Contain("System.Drawing.Printing."));
+      Assert.That(converted, Does.Contain("Hawkynt.NativeForms.Printing.PrintDocument"));
+      Assert.That(converted, Does.Contain("this.document.BeginPrint += this.OnBeginPrint;"));
+      Assert.That(converted.ReplaceLineEndings("\n"), Does.Contain("#if WINFORMS_ORIGINAL\nthis.document.PrintPage += this.OnPrintPage;\n#endif"), "the GDI+ page drawing waits for its port");
+      Assert.That(converted, Does.Contain("this.printDialog.UseEXDialog = true;").And.Contain("this.preview.Zoom = 0.5D;"));
+      Assert.That(code, Does.Contain("using Hawkynt.NativeForms.Printing;"));
+      Assert.That(code, Does.Contain("OnBeginPrint(object sender, PrintEventArgs e)").And.Contain("document.Print();"));
+      Assert.That(doc.Diagnostics, Is.Empty, converted);
+      Assert.That(doc.FindComponent("document"), Is.Not.Null);
+      var attention = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).ToList();
+      Assert.That(attention.Select(i => i.Item), Is.EqualTo(new[] { "OnPrintPage", "CS1061" }), "only the page drawing and its subscription wait for the port: " + string.Join("\n", attention.Select(i => i.Item + ": " + i.Detail)));
+      Assert.That(result.Report.Items.Single(i => i.Item == "OnPrintPage").Original, Does.Contain("DrawString"));
+    });
+  }
+
+  [Test]
   public void Given_MembersTheToolkitAlreadyHad_When_AFormUsesThem_Then_TheyCarryOverInsteadOfMovingOut() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Entry.Designer.cs"] = """
