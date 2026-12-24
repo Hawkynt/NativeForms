@@ -3164,6 +3164,17 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       converted view without parse diagnostics or scene placeholders (#238, #242). Exercise 17 views
       across eight inputs on Linux and capture each GTK rendering before editing the form.
 - [ ] Confirm the Windows native captures and macOS build and open checks in CI (#242).
+- [x] Widen the corpus to every control family (#478): a wide set of 32 pinned WinForms projects
+      (MIT, BSD-3-Clause and LGPL-3.0, the licence recorded per source in `sources.json`) for menus and
+      tool strips, grids and binding, lists and trees, layout panels, dialogs, printing, MDI docking,
+      charts, owner draw, custom and user controls, localized resources, Invoke and async handlers,
+      .NET Framework and VB.NET projects. Baselines record the build result, compiler errors, refused
+      imports, forms that fail to open or render, placeholders and the original WinForms types, so a
+      sample that fails today ratchets (`ImportCorpusTests`). CI runs the core set; `import-corpus-wide.yml`
+      runs the wide set weekly on Linux. `pin.py` pins new sources.
+- [x] Corpus coverage table (#478): `docs/import-corpus-coverage.md`, generated from the baselines, lists
+      for every mapped type how many corpus forms create it and which of its mapped members a converted
+      form sets, and names the untested types and members (`WinFormsMappingTests`).
 - [x] Build the converted corpus against the tree's own packages, never the published pin (#573):
       `run.py` packs Core, the backends, the compat and charting packages once per run as
       `0.0.0-corpus` into a local feed under `artifacts/`; the converter writes that version through

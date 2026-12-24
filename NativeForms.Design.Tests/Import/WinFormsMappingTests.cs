@@ -130,6 +130,47 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_CorpusBaselineRows_Then_TypesCountPerSourceFormAndMembersForTheDeclaringType() {
+    var mapping = new WinFormsMapping(1, [
+      new("System.Windows.Forms.Control", null, "Control") { IsBase = true, Properties = [new("Font", WinFormsMemberKind.Convert, "Font"), new("Tag", WinFormsMemberKind.Same, "Tag")] },
+      new("System.Windows.Forms.Label", "System.Windows.Forms.Control", "Label") { Properties = [new("Text", WinFormsMemberKind.Same, "Text"), new("UseMnemonic", WinFormsMemberKind.Unsupported)] },
+      new("System.Windows.Forms.Button", "System.Windows.Forms.Control", "Button"),
+      new("System.Windows.Forms.StatusBar", "System.Windows.Forms.Control", null),
+    ], []);
+
+    var uses = ImportCorpusCoverage.Analyze(mapping, [
+      "A.Designer.cs | source | Label | 2",
+      "B.Designer.cs | source | Label | 1",
+      "A.Designer.cs | source | StatusBar | 1",
+      "A.Designer.cs | Label.Font | Convert | 2",
+      "A.Designer.cs | this.label1.Text | Mapped | 1",
+      "A.Designer.cs | component | Label | 2",
+    ]).ToDictionary(u => u.Type.Name);
+
+    Assert.Multiple(() => {
+      Assert.That(uses.Keys, Is.EquivalentTo(new[] { "Control", "Label", "Button" }), "unsupported types have no mapped rows to test");
+      Assert.That(uses["Label"].Forms, Is.EquivalentTo(new[] { "A.Designer.cs", "B.Designer.cs" }));
+      Assert.That(uses["Button"].Forms, Is.Empty);
+      Assert.That(uses["Control"].Used, Is.EqualTo(new[] { "Font" }), "Font is declared on Control");
+      Assert.That(uses["Control"].Unused, Is.EqualTo(new[] { "Tag" }));
+      Assert.That(uses["Label"].Unused, Is.EqualTo(new[] { "Text" }), "a source expression is no member row; unsupported rows are not mapped");
+    });
+  }
+
+  [Test]
+  public void Given_TheCorpusBaselines_Then_TheCommittedCorpusCoverageDocumentIsCurrent() {
+    var root = RepositoryRoot();
+    var expected = ImportCorpusCoverage.Render(Mapping, ImportCorpusCoverage.Baselines(root)).ReplaceLineEndings("\n");
+    var path = Path.Combine(root, "docs", "import-corpus-coverage.md");
+    if (Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1")
+      File.WriteAllText(path, expected);
+
+    Assert.That(File.Exists(path), Is.True, $"{path} is missing; regenerate with NATIVEFORMS_REGENERATE_DOCS=1.");
+    Assert.That(File.ReadAllText(path).ReplaceLineEndings("\n"), Is.EqualTo(expected),
+      "docs/import-corpus-coverage.md is stale; regenerate with NATIVEFORMS_REGENERATE_DOCS=1.");
+  }
+
+  [Test]
   public void Given_TheCoverage_Then_StatusesFollowTheOwnMembers() {
     var reference = WinFormsReference.Instance;
 

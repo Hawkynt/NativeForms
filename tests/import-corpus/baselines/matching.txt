@@ -3,8 +3,16 @@ MatchingGame.Logic/MatchingGame.Logic.csproj | Import | Adjusted | 2
 MatchingGame.Logic/MatchingGame.Logic.csproj | Project | Adjusted | 1
 MatchingGame.Logic/MatchingGame.Logic.csproj | Reference | Adjusted | 8
 MatchingGame.Logic/MatchingGame.Logic.csproj | TargetFrameworkVersion | Adjusted | 1
+MatchingGame.sln | build | Succeeded | 1
+MatchingGame.sln | forms | 1 | 1
 MatchingGame/MainForm.Designer.cs | Dispose | Adjusted | 1
 MatchingGame/MainForm.Designer.cs | Font | Adjusted | 16
+MatchingGame/MainForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
+MatchingGame/MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
+MatchingGame/MainForm.Designer.cs | Form.ClientSize | Same | 1
+MatchingGame/MainForm.Designer.cs | Form.Load | Same | 1
+MatchingGame/MainForm.Designer.cs | Form.Name | Same | 1
+MatchingGame/MainForm.Designer.cs | Form.Text | Same | 1
 MatchingGame/MainForm.Designer.cs | Label.Click | Same | 16
 MatchingGame/MainForm.Designer.cs | Label.Dock | Convert | 16
 MatchingGame/MainForm.Designer.cs | Label.Font | Convert | 16
@@ -29,6 +37,10 @@ MatchingGame/MainForm.Designer.cs | Timer.Tick | Same | 1
 MatchingGame/MainForm.Designer.cs | component | Label | 16
 MatchingGame/MainForm.Designer.cs | component | TableLayoutPanel | 1
 MatchingGame/MainForm.Designer.cs | component | Timer | 1
+MatchingGame/MainForm.Designer.cs | source | Form | 1
+MatchingGame/MainForm.Designer.cs | source | Label | 16
+MatchingGame/MainForm.Designer.cs | source | TableLayoutPanel | 1
+MatchingGame/MainForm.Designer.cs | source | Timer | 1
 MatchingGame/MainForm.Designer.cs | this.AutoScaleDimensions | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.AutoScaleMode | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.ClientSize | Mapped | 1

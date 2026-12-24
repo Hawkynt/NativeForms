@@ -28,15 +28,69 @@ internal sealed class ImportCorpusTests {
   private static string[] Differences(string[] expected, string[] actual) =>
     [.. expected.Except(actual).Select(row => "- " + row), .. actual.Except(expected).Select(row => "+ " + row)];
 
-  [TestCase("matching", "samples/upgrades/matching-game-netframework/winforms/cs/MatchingGame.sln", 1)]
-  [TestCase("grid", "samples/windowsforms/datagridview/CSWinFormDataGridView/CSWinFormDataGridView.csproj", 5)]
-  [TestCase("control", "winforms/pkg/Microsoft.Dotnet.WinForms.ProjectTemplates/content/WinFormsControlLibrary-CSharp/net6.0/Company.ControlLibrary1.csproj", 1)]
-  [TestCase("wpf", "WPF-Samples/Getting Started/HelloWorld/HelloWorld.csproj", 1)]
-  [TestCase("layout", "WPF-Samples/Getting Started/SimpleLayout/SimpleLayout.csproj", 1)]
-  [TestCase("maui", "maui-samples/10.0/Apps/Calculator/src/Calculator/Calculator.csproj", 1)]
-  [TestCase("winui", "WindowsAppSDK-Samples/Samples/AppLifecycle/RestartRegistration/cs-winui-packaged/cs-winui-packaged.csproj", 6)]
-  [TestCase("web", "AspNetDocs/aspnet/config-builder/MyConfigBuilders/Default.aspx", 1)]
-  public async Task Pinned_project_builds_opens_and_renders(string sample, string source, int expectedForms) {
+  /// <summary>
+  /// The core set runs on every change; the wide set (category <c>Wide</c>) covers every control family
+  /// and runs on a schedule. A sample is a WinForms project when its member coverage counts.
+  /// </summary>
+  private static IEnumerable<TestCaseData> Samples() {
+    yield return Core("matching", "samples/upgrades/matching-game-netframework/winforms/cs/MatchingGame.sln", winForms: true);
+    yield return Core("grid", "samples/windowsforms/datagridview/CSWinFormDataGridView/CSWinFormDataGridView.csproj", winForms: true);
+    yield return Core("control", "winforms/pkg/Microsoft.Dotnet.WinForms.ProjectTemplates/content/WinFormsControlLibrary-CSharp/net6.0/Company.ControlLibrary1.csproj", winForms: true);
+    yield return Core("wpf", "WPF-Samples/Getting Started/HelloWorld/HelloWorld.csproj");
+    yield return Core("layout", "WPF-Samples/Getting Started/SimpleLayout/SimpleLayout.csproj");
+    yield return Core("maui", "maui-samples/10.0/Apps/Calculator/src/Calculator/Calculator.csproj");
+    yield return Core("winui", "WindowsAppSDK-Samples/Samples/AppLifecycle/RestartRegistration/cs-winui-packaged/cs-winui-packaged.csproj");
+    yield return Core("web", "AspNetDocs/aspnet/config-builder/MyConfigBuilders/Default.aspx");
+
+    // Wide set: run weekly by import-corpus-wide.yml, one sample per control family and import feature.
+    yield return Wide("controls", "winforms/src/test/integration/WinformsControlsTest/WinformsControlsTest.csproj"); // Every control family: menus, tool strips, MDI, dialogs, lists, trees, grids, charts, splitters, scrolling
+    yield return Wide("charts", "winforms-datavisualization/sample/ChartSamples/ChartSamples.csproj"); // DataVisualization chart samples
+    yield return Wide("docking", "dockpanelsuite/WinFormsUI.Docking.sln"); // MDI docking on .NET Framework 4.6.2 with a custom control library
+    yield return Wide("localized", "AutoUpdater.NET/AutoUpdater.NET/AutoUpdater.NET.csproj"); // Forms in a multi-targeted library, localized into many cultures
+    yield return Wide("darkui", "DarkUI/DarkUI.sln"); // Owner-drawn control library and its example
+    yield return Wide("material", "MaterialSkin/MaterialSkin.sln"); // Owner-drawn themed controls and form inheritance
+    yield return Wide("ookii", "ookii-dialogs-winforms/Ookii.Dialogs.WinForms.sln"); // Task, progress, credential and folder dialogs
+    yield return Wide("fctb", "FastColoredTextBox/FastColoredTextBox.sln"); // A .NET Framework owner-drawn editor control and its sample forms
+    yield return Wide("spyuo", "SpyUO/SpyUO.sln"); // .NET 1.x forms with InitializeComponent in the form file, a list view and a library
+    yield return Wide("taskdialog", "samples/windowsforms/TaskDialogDemo/cs/TaskDialogDemo.csproj"); // TaskDialog
+    yield return Wide("formatting", "samples/windowsforms/formatting-utility/cs/FormatUtility.csproj"); // Formatting utility
+    yield return Wide("graphics", "samples/windowsforms/graphics/WinFormGraphics/WinFormGraphics.csproj"); // GDI+ drawing
+    yield return Wide("framework", "samples/windowsforms/helloworld-links/FullFxApp/FullFxApp.csproj"); // .NET Framework project with linked sources
+    yield return Wide("flexgrid", "samples/windowsforms/FlexGridShowcaseDemo/cs/FlexGridShowcaseDemo.csproj"); // Third-party grid suite
+    yield return Wide("sudoku-vb", "samples/windowsforms/Sudoku/VB/sudoku/sudoku.vbproj"); // VB.NET
+    yield return Wide("print", "docs-desktop/dotnet-desktop-guide/winforms/printing/snippets/overview/csharp/Sample_Print_Application.csproj"); // Printing
+    yield return Wide("print-preview", "docs-desktop/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-in-windows-forms-using-print-preview/csharp/Sample_print_winform_print_preview.csproj"); // Print preview
+    yield return Wide("print-form", "docs-desktop/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-windows-form/csharp/Sample_print_win_form1.csproj"); // Printing a form
+    yield return Wide("print-text", "docs-desktop/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-text-document/csharp/Sample_Print_Application.csproj"); // Printing a text document
+    yield return Wide("invoke", "docs-desktop/dotnet-desktop-guide/winforms/controls/snippets/how-to-make-thread-safe-calls/cs/ThreadSafeCalls.csproj"); // Invoke and BackgroundWorker
+    yield return Wide("async", "docs-desktop/dotnet-desktop-guide/winforms/forms/snippets/events/cs/AsyncEventHandlers.csproj"); // Async event handlers
+    yield return Wide("binding", "docs-desktop/dotnet-desktop-guide/winforms/data/snippets/how-to-synchronize-multiple-controls/csharp/binding_control_example.csproj"); // BindingSource shared by several controls
+    yield return Wide("binding-grid", "docs-desktop/dotnet-desktop-guide/winforms/data/snippets/work-with-data-grid/csharp/Navigate_data.csproj"); // Navigating data in a grid
+    yield return Wide("binding-source", "docs-desktop/dotnet-desktop-guide/winforms/data/snippets/design-great-data-sources/csharp/binding_control_example.csproj"); // Data source design
+    yield return Wide("painting", "docs-desktop/dotnet-desktop-guide/winforms/controls/snippets/custom-painting-drawing/cs/project.csproj"); // Custom painting
+    yield return Wide("extend", "docs-desktop/dotnet-desktop-guide/winforms/controls-design/snippets/extend-existing/csharp/CustomControlProject.csproj"); // Extending an existing control
+    yield return Wide("usercontrol", "docs-desktop/dotnet-desktop-guide/winforms/controls-design/snippets/how-to-create-usercontrol/csharp/UserControlProject.csproj"); // User control
+    yield return Wide("usercontrol-guidelines", "docs-desktop/dotnet-desktop-guide/winforms/controls-design/snippets/usercontrol-guidelines/csharp/WinFormsProject1.csproj"); // User control guidelines
+    yield return Wide("trackbar", "docs-desktop/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/System.Windows.Forms.FlashTrackBar/CS/Project.csproj"); // Owner-drawn control, legacy project
+    yield return Wide("vertical-tabs", "docs-desktop/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/TabControl.RightAlignedTabs/CS/TestVerticalTabsCS.csproj"); // Owner-drawn tabs, legacy project
+    yield return Wide("settings", "docs-desktop/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/ApplicationSettings.Create/CS/AppSettingsArchitectureProject.csproj"); // Application settings, legacy project
+    yield return Wide("names-vb", "docs-desktop/dotnet-desktop-guide/winforms/get-started/snippets/create-app-visual-studio/vb/Names.vbproj"); // VB.NET
+
+    static TestCaseData Core(string sample, string source, bool winForms = false)
+      => new TestCaseData(sample, source, winForms).SetName($"Pinned_project_builds_opens_and_renders({sample})");
+  }
+
+  private static TestCaseData Wide(string sample, string source)
+    => new TestCaseData(sample, source, true).SetCategory("Wide").SetName($"Pinned_project_builds_opens_and_renders({sample})");
+
+  /// <summary>
+  /// Converts, builds, opens and renders one pinned project and compares every outcome with its baseline:
+  /// the build result, the form count, each report item, each component and, for WinForms sources, the
+  /// mapping row of every designer property and event. A form that fails to open or render is recorded
+  /// in the baseline too, so the ratchet sees it get fixed.
+  /// </summary>
+  [TestCaseSource(nameof(Samples))]
+  public async Task Pinned_project_builds_opens_and_renders(string sample, string source, bool winForms) {
     var corpus = Environment.GetEnvironmentVariable("NATIVEFORMS_CORPUS");
     if (string.IsNullOrEmpty(corpus))
       Assert.Ignore("Run tests/import-corpus/run.py to fetch the pinned sources and run the corpus.");
@@ -50,51 +104,104 @@ internal sealed class ImportCorpusTests {
     using var scratch = new ScratchFolder();
     TreePackages(scratch.Path, packages!);
     var converted = scratch.File("converted");
-    var result = await ProjectMigration.RunAsync(new(Path.Combine(corpus, "sources", source), converted, PackageVersion: version));
+    var input = Path.Combine(corpus, "sources", source);
+    MigrationResult result;
+    try {
+      result = await ProjectMigration.RunAsync(new(input, converted, PackageVersion: version));
+    } catch (Exception e) when (e is not AssertionException) {
+      // A project the importer cannot read at all (a VB.NET project, say) is a baseline row too.
+      File.WriteAllText(Path.Combine(output, "exception.txt"), e.ToString());
+      Compare(corpus, output, sample, [$"{Path.GetFileName(input)} | import | {e.GetType().Name} | 1"]);
+      return;
+    }
     var project = result.Project;
     File.Copy(result.ReportPath, Path.Combine(output, "report.json"), overwrite: true);
-    Assert.That(result.Built, Is.True, project.Report.ToMarkdown());
-    Assert.That(project.Forms, Has.Count.EqualTo(expectedForms), project.Report.ToMarkdown());
 
     var rows = ReportRows(project.Report.Items);
+    var entry = Path.GetFileName(project.EntryPoint);
+    rows.Add($"{entry} | build | {(result.Built is true ? "Succeeded" : "Failed")}");
+    rows.Add($"{entry} | forms | {project.Forms.Count}");
     foreach (var form in project.Forms.Order(StringComparer.Ordinal)) {
-      var prompts = new SmokePrompts();
-      var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog, loadProjectCatalogs: false);
-      Assert.That(window.Open(form), Is.True, string.Join(Environment.NewLine, prompts.Errors));
       var relative = Path.GetRelativePath(converted, form).Replace('\\', '/');
-      var surface = window.Surface!;
-      Assert.That(surface.History.Document.Diagnostics, Is.Empty, relative);
-      var scene = surface.Scene;
-      foreach (var component in surface.History.Document.Components) {
-        Assert.That(scene.Find(component.Name), Is.Not.TypeOf<DesignPlaceholder>(), $"{relative}: {component}");
-        var type = component.TypeName.Split('.').Last();
-        rows.Add($"{relative} | component | {type}");
-        if (sample is "matching" or "grid" or "control") {
-          var mapping = WinFormsMapping.Default;
-          foreach (var property in component.Properties)
-            if (mapping.FindProperty(type, property.Name) is { } member)
-              rows.Add($"{relative} | {type}.{member.Source} | {member.Kind}");
-          foreach (var binding in component.Events)
-            if (mapping.FindEvent(type, binding.Name) is { } member)
-              rows.Add($"{relative} | {type}.{member.Source} | {member.Kind}");
-        }
-      }
-
-      var png = (byte[])surface.Commands.Execute("form.render").Value!;
-      var (width, height, _) = ImageDecoder.DecodePng(png);
-      Assert.That((width, height), Is.EqualTo((scene.Root.Width, scene.Root.Height)));
+      if (winForms)
+        rows.AddRange(SourceRows(Path.Combine(Path.GetDirectoryName(input)!, relative), relative));
       var snapshot = Path.Combine(output, relative.Replace('/', '_') + ".png");
-      File.WriteAllBytes(snapshot, png);
-      window.Close();
+      try {
+        if (!OpenAndRender(form, relative, snapshot, winForms, rows))
+          continue;
+      } catch (Exception e) when (e is not AssertionException) {
+        rows.Add($"{relative} | exception | {e.GetType().Name}");
+        continue;
+      }
       if (Environment.GetEnvironmentVariable("NATIVEFORMS_NATIVE_SMOKE") == "1")
         await NativeScreenshot(form, snapshot);
     }
 
-    var actual = rows.GroupBy(row => row).Select(group => $"{group.Key} | {group.Count()}").Order(StringComparer.Ordinal).ToArray();
+    Compare(corpus, output, sample, [.. rows.GroupBy(row => row).Select(group => $"{group.Key} | {group.Count()}")]);
+  }
+
+  private static void Compare(string corpus, string output, string sample, string[] rows) {
+    var actual = rows.Order(StringComparer.Ordinal).ToArray();
     File.WriteAllLines(Path.Combine(output, "actual.txt"), actual);
     var baseline = Path.Combine(corpus, "baselines", sample + ".txt");
     var changes = Differences(File.Exists(baseline) ? File.ReadAllLines(baseline) : [], actual);
     Assert.That(changes, Is.Empty, $"{sample} migration changed. Review artifacts/{sample}/actual.txt.\n" + string.Join('\n', changes.Take(12)));
+  }
+
+  /// <summary>Opens one converted form in the designer and renders it; records every way it falls short.</summary>
+  private static bool OpenAndRender(string form, string relative, string snapshot, bool winForms, List<string> rows) {
+    var prompts = new SmokePrompts();
+    var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog, loadProjectCatalogs: false);
+    if (!window.Open(form)) {
+      rows.Add($"{relative} | open | Failed");
+      return false;
+    }
+    try {
+      var surface = window.Surface!;
+      foreach (var diagnostic in surface.History.Document.Diagnostics)
+        rows.Add($"{relative} | diagnostic | {diagnostic.Id}");
+      var scene = surface.Scene;
+      var mapping = WinFormsMapping.Default;
+      var document = surface.History.Document;
+      if (winForms)
+        rows.Add($"{relative} | source | {document.RootType}");
+      foreach (var component in document.Components.Prepend(document.RootComponent)) {
+        var type = component.TypeName.Split('.').Last();
+        if (component != document.RootComponent) {
+          rows.Add($"{relative} | component | {type}");
+          if (scene.Find(component.Name) is DesignPlaceholder)
+            rows.Add($"{relative} | placeholder | {type}");
+        }
+        if (!winForms)
+          continue;
+        foreach (var property in component.Properties)
+          if (mapping.FindProperty(type, property.Name) is { } member)
+            rows.Add($"{relative} | {type}.{member.Source} | {member.Kind}");
+        foreach (var binding in component.Events)
+          if (mapping.FindEvent(type, binding.Name) is { } member)
+            rows.Add($"{relative} | {type}.{member.Source} | {member.Kind}");
+      }
+
+      var png = (byte[])surface.Commands.Execute("form.render").Value!;
+      var (width, height, _) = ImageDecoder.DecodePng(png);
+      Assert.That((width, height), Is.EqualTo((scene.Root.Width, scene.Root.Height)), relative);
+      File.WriteAllBytes(snapshot, png);
+      return true;
+    } finally {
+      window.Close();
+    }
+  }
+
+  /// <summary>
+  /// The WinForms types the original designer code creates, <c>source | Button</c>; the converted form
+  /// names the toolkit type each became, and adds the root (<c>Form</c> or <c>UserControl</c>).
+  /// docs/import-corpus-coverage.md counts these rows.
+  /// </summary>
+  private static IEnumerable<string> SourceRows(string original, string relative) {
+    if (!File.Exists(original))
+      yield break;
+    foreach (var component in DesignDocument.Parse(File.ReadAllText(original)).Components)
+      yield return $"{relative} | source | {component.TypeName.Split('.').Last()}";
   }
 
   /// <summary>
@@ -126,10 +233,17 @@ internal sealed class ImportCorpusTests {
       var mapped = group.Any(i => i.Outcome == MigrationOutcome.Mapped);
       foreach (var item in group)
         if (!mapped || item.Outcome != MigrationOutcome.Adjusted)
-          rows.Add($"{item.File} | {item.Item} | {item.Outcome}".Replace('\\', '/'));
+          rows.Add($"{Relative(item.File)} | {item.Item} | {item.Outcome}".Replace('\\', '/'));
     }
 
     return rows;
+  }
+
+  // An SDK target outside the converted tree (NETSDK1136 in Microsoft.NET.Sdk.DefaultItems.targets) is named
+  // without the host's SDK folder and version, so the baselines stay the same on every machine.
+  private static string Relative(string file) {
+    file = file.Replace('\\', '/');
+    return file.StartsWith("../", StringComparison.Ordinal) ? file[(file.LastIndexOf('/') + 1)..] : file;
   }
 
   private static async Task NativeScreenshot(string form, string snapshot) {

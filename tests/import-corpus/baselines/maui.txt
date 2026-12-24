@@ -1,6 +1,8 @@
 App.xaml | Application | NeedsAttention | 1
 App.xaml.cs | Source | NeedsAttention | 1
 Calculator.csproj | Project | NeedsAttention | 1
+Calculator.csproj | build | Succeeded | 1
+Calculator.csproj | forms | 1 | 1
 MainPage.xaml | BoxView | Adjusted | 1
 MainPage.xaml | ColumnSpacing | NeedsAttention | 1
 MainPage.xaml | ContentPage | Adjusted | 1

@@ -14,3 +14,5 @@ Properties/AssemblyInfo.cs | Source | NeedsAttention | 1
 Properties/Resources.Designer.cs | Source | NeedsAttention | 1
 Properties/Settings.Designer.cs | Source | NeedsAttention | 1
 SimpleLayout.csproj | Project | NeedsAttention | 1
+SimpleLayout.csproj | build | Succeeded | 1
+SimpleLayout.csproj | forms | 1 | 1
