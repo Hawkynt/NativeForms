@@ -1424,6 +1424,14 @@ strategy (may differ per platform; note exceptions inline).
       presentation options), native per backend where the platform has the option and run by the core
       inside the dialog where it has not; dialogs are components in the designer's tray. Per-backend
       matrix in [backends.md](backends.md#common-dialog-options); `DialogOptionsTests`
+- [x] `TaskDialog` (#589): the Windows Forms API — `ShowDialog(page)` / `ShowDialog(owner, page)`,
+      `TaskDialogPage` with caption, heading, text, icon (standard, shield bars, image), standard and
+      custom buttons or command links, default button, radio buttons, verification box, expander,
+      footnote, progress bar (incl. marquee), `AllowCancel`/`AllowMinimize`/`SizeToContent`, `Created`/
+      `Destroyed`/`HelpRequest`/`LinkClicked`, `Click` with `AllowCloseDialog`, live updates and
+      `Navigate`; native `TaskDialogIndirect` on Win32, composed from toolkit controls in the platform
+      theme on GTK/macOS (and Win32 under a dark theme); importer maps it by namespace.
+      `TaskDialogTests`, `TaskDialogFormTests`, `Win32TaskDialogTests`, `WinFormsTaskDialogImportTests`
 - [x] `PrintDocument` (#353) — `BeginPrint`/`EndPrint`/`QueryPageSettings`/`PrintPage`, `PrintPageEventArgs`
       (`Graphics` as `IGraphics`, `MarginBounds`, `PageBounds`, `HasMorePages`, `Cancel`), `DocumentName`,
       `OriginAtMargins`, `PrinterSettings` (`PrinterName`, `Copies`, `FromPage`/`ToPage`, `PrintRange`,
@@ -2346,6 +2354,7 @@ same commit. `—` = not applicable.
 | `ErrorProvider` (validation icon, tip, blink, accessible description)            | ✔     | —    | [controls/errorprovider.md](controls/errorprovider.md)                                               |
 | `NotifyIcon`                                                                     | ✔     | —    | [controls/notifyicon.md](controls/notifyicon.md)                                                     |
 | Modal forms + `MessageBox` + common dialogs                                      | ✔     | ✔    | [controls/dialogs.md](controls/dialogs.md)                                                           |
+| `TaskDialog` (pages, command links, progress, navigation)                        | ✔     | ✔    | [controls/taskdialog.md](controls/taskdialog.md)                                                     |
 | `SegmentedControl`                                                               | ✔     | ✔    | [controls/segmentedcontrol.md](controls/segmentedcontrol.md)                                         |
 | `RangeSlider` (two-thumb)                                                        | ✔     | ✔    | [controls/rangeslider.md](controls/rangeslider.md)                                                   |
 | `InfoBar` + `Toast` (stacked, fading)                                            | ✔     | ✔    | [controls/infobar.md](controls/infobar.md)                                                           |

@@ -169,14 +169,14 @@ public static class MessageBox {
   /// (<see cref="UseOwnerDrawn"/>), otherwise the platform's, owned by the owner's window peer.</summary>
   internal static DialogResult Show(IPlatformBackend backend, Form? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon,
       MessageBoxDefaultButton defaultButton, MessageBoxOptions options)
-      => DrawsItself(backend.Theme)
+      => PrefersOwnerDrawn(backend.Theme)
           ? ShowOwnerDrawn(backend, owner, text, caption, buttons, icon, null, defaultButton)
           : defaultButton == MessageBoxDefaultButton.Button1 && options == MessageBoxOptions.None
             ? backend.ShowMessageBox(text ?? string.Empty, caption ?? string.Empty, buttons, icon, owner?.WindowPeer)
             : backend.ShowMessageBox(text ?? string.Empty, caption ?? string.Empty, buttons, icon, defaultButton, options, owner?.WindowPeer);
 
   /// <summary>Whether the standard overloads draw the box themselves under <paramref name="theme"/>.</summary>
-  private static bool DrawsItself(ITheme theme)
+  internal static bool PrefersOwnerDrawn(ITheme theme)
       => UseOwnerDrawn ?? (!theme.IsHighContrast && IsDark(theme.WindowBackground));
 
   /// <summary>Whether a background reads as dark: its relative luminance is below half.</summary>

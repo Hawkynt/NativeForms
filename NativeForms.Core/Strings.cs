@@ -300,6 +300,24 @@ public static class Strings {
     }
   } = "{0}\nThis file is read-only.\nChoose another file.";
 
+  /// <summary>The caption of a composed <see cref="TaskDialog"/>'s expander while its details are hidden.</summary>
+  public static string TaskDialogShowDetails {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "See details";
+
+  /// <summary>The caption of a composed <see cref="TaskDialog"/>'s expander while its details show.</summary>
+  public static string TaskDialogHideDetails {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Hide details";
+
   /// <summary>The text a <see cref="PrintPreviewControl"/> shows while its document has no pages or there is none.</summary>
   public static string PrintPreviewEmpty {
     get => field;
@@ -385,6 +403,8 @@ public static class Strings {
     FileDialogCreatePrompt = "{0} does not exist.\nDo you want to create it?";
     FileDialogNoWriteAccess = "{0}\nYou do not have permission to write this file.";
     FileDialogReadOnly = "{0}\nThis file is read-only.\nChoose another file.";
+    TaskDialogShowDetails = "See details";
+    TaskDialogHideDetails = "Hide details";
     PrintPreviewEmpty = "Document does not contain any pages.";
     PrintPreviewTitle = "Print preview";
     PrintPreviewPrint = "Print";

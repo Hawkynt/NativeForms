@@ -178,6 +178,11 @@ internal sealed class HeadlessBackend : IPlatformBackend {
     return this.MessageBoxResults.Count > 0 ? this.MessageBoxResults.Dequeue() : this.MessageBoxResult;
   }
 
+  /// <summary>What <see cref="CreateTaskDialog"/> hands out; <see langword="null"/> composes the dialog from controls.</summary>
+  public Func<ITaskDialogPeer?>? TaskDialogFactory { get; set; }
+
+  public ITaskDialogPeer? CreateTaskDialog() => this.TaskDialogFactory?.Invoke();
+
   public string[]? ShowFileDialog(in FileDialogOptions options) {
     this.LastFileDialog = options;
     this.FileDialogs.Add(options);
