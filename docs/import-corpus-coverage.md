@@ -9,7 +9,7 @@ tested when the original designer code of a corpus form creates it; a member cou
 corpus form sets or subscribes it. Each member is counted for the type that declares it, so `Font` set on
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
-40 samples, 129 converted forms and user controls; 49 of
+40 samples, 137 converted forms and user controls; 49 of
 94 mapped designable types are used, 45 are untested.
 
 ## Types
@@ -35,7 +35,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataGridColumnStyle` (base) | `DataGridViewColumn` | 0 | 0 of 6 |
 | `System.Windows.Forms.DataGridTableStyle` | `DataGridView` | 0 | 0 of 12 |
 | `System.Windows.Forms.DataGridTextBoxColumn` | `DataGridViewColumn` | 0 | 0 of 2 |
-| `System.Windows.Forms.DataGridView` | `DataGridView` | 8 | 8 of 54 |
+| `System.Windows.Forms.DataGridView` | `DataGridView` | 8 | 9 of 54 |
 | `System.Windows.Forms.DataGridViewCellStyle` | `DataGridViewCellStyle` | 0 | 0 of 12 |
 | `System.Windows.Forms.DataVisualization.Charting.Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | 0 | 0 of 16 |
 | `System.Windows.Forms.DataVisualization.Charting.Chart` | `Hawkynt.NativeForms.Charting.Chart` | 0 | 0 of 8 |
@@ -56,8 +56,8 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.FileDialog` (base) | `FileDialog` | 0 | 2 of 20 |
 | `System.Windows.Forms.FlowLayoutPanel` | `FlowLayoutPanel` | 1 | 0 of 2 |
 | `System.Windows.Forms.FolderBrowserDialog` | `FolderBrowserDialog` | 0 | 0 of 12 |
-| `System.Windows.Forms.FontDialog` | `FontDialog` | 0 | 0 of 16 |
-| `System.Windows.Forms.Form` | `Form` | 91 | 22 of 58 |
+| `System.Windows.Forms.FontDialog` | `FontDialog` | 0 | 1 of 16 |
+| `System.Windows.Forms.Form` | `Form` | 98 | 22 of 58 |
 | `System.Windows.Forms.GroupBox` | `GroupBox` | 2 | 0 of 4 |
 | `System.Windows.Forms.HScrollBar` | `HScrollBar` | 1 | – |
 | `System.Windows.Forms.HelpProvider` | `HelpProvider` | 0 | 0 of 2 |
@@ -108,7 +108,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.ToolStripControlHost` (base) | `ToolStripControlHost` | 0 | 1 of 8 |
 | `System.Windows.Forms.ToolStripDropDown` (base) | `ToolStripDropDown` | 0 | 0 of 7 |
 | `System.Windows.Forms.ToolStripDropDownButton` | `ToolStripDropDownButton` | 2 | 0 of 1 |
-| `System.Windows.Forms.ToolStripDropDownItem` (base) | `ToolStripDropDownItem` | 0 | 1 of 5 |
+| `System.Windows.Forms.ToolStripDropDownItem` (base) | `ToolStripDropDownItem` | 0 | 2 of 5 |
 | `System.Windows.Forms.ToolStripDropDownMenu` (base) | `ToolStripDropDownMenu` | 0 | 0 of 2 |
 | `System.Windows.Forms.ToolStripItem` (base) | `ToolStripItem` | 0 | 7 of 15 |
 | `System.Windows.Forms.ToolStripLabel` | `ToolStripLabel` | 1 | 0 of 6 |
@@ -198,7 +198,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DataGridColumnStyle`: `Alignment`, `HeaderText`, `MappingName`, `NullText`, `ReadOnly`, `Width`
 - `DataGridTableStyle`: `AllowSorting`, `AlternatingBackColor`, `ColumnHeadersVisible`, `DataGrid`, `GridColumnStyles`, `GridLineStyle`, `MappingName`, `PreferredColumnWidth`, `PreferredRowHeight`, `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible`
 - `DataGridTextBoxColumn`: `Format`, `FormatInfo`
-- `DataGridView`: `AllowUserToOrderColumns`, `AlternatingRowsDefaultCellStyle`, `AlternatingRowsDefaultCellStyleChanged`, `AutoSizeRowsMode`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyle`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellValidating`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyle`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeight`, `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersHeightSizeModeChanged`, `ColumnHeadersVisible`, `CurrentCellDirtyStateChanged`, `DataSource`, `DefaultCellStyleChanged`, `EditMode`, `EnableHeadersVisualStyles`, `GridColorChanged`, `RowHeadersBorderStyle`, `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyle`, `RowHeadersDefaultCellStyleChanged`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthChanged`, `RowHeadersWidthSizeMode`, `RowHeadersWidthSizeModeChanged`, `RowTemplate`, `RowValidated`, `RowValidating`, `RowsDefaultCellStyle`, `RowsDefaultCellStyleChanged`, `SelectionChanged`, `ShowCellToolTips`
+- `DataGridView`: `AlternatingRowsDefaultCellStyle`, `AlternatingRowsDefaultCellStyleChanged`, `AutoSizeRowsMode`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyle`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellValidating`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyle`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeight`, `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersHeightSizeModeChanged`, `ColumnHeadersVisible`, `CurrentCellDirtyStateChanged`, `DataSource`, `DefaultCellStyleChanged`, `EditMode`, `EnableHeadersVisualStyles`, `GridColorChanged`, `RowHeadersBorderStyle`, `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyle`, `RowHeadersDefaultCellStyleChanged`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthChanged`, `RowHeadersWidthSizeMode`, `RowHeadersWidthSizeModeChanged`, `RowTemplate`, `RowValidated`, `RowValidating`, `RowsDefaultCellStyle`, `RowsDefaultCellStyleChanged`, `SelectionChanged`, `ShowCellToolTips`
 - `DataGridViewCellStyle`: `Alignment`, `BackColor`, `Font`, `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode`
 - `Axis`: `Interval`, `IsLogarithmic`, `IsMarginVisible`, `IsReversed`, `IsStartedFromZero`, `LabelStyle`, `LineColor`, `LineWidth`, `MajorGrid`, `Maximum`, `Minimum`, `MinorGrid`, `Tag`, `Title`, `TitleFont`, `TitleForeColor`
 - `Chart`: `BorderlineColor`, `BorderlineDashStyle`, `BorderlineWidth`, `Customize`, `Palette`, `PaletteCustomColors`, `PostPaint`, `PrePaint`
@@ -219,7 +219,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `FileDialog`: `AddExtension`, `AddToRecent`, `AutoUpgradeEnabled`, `CheckFileExists`, `CheckPathExists`, `DereferenceLinks`, `FileName`, `FileOk`, `FilterIndex`, `InitialDirectory`, `OkRequiresInteraction`, `RestoreDirectory`, `ShowHelp`, `ShowHiddenFiles`, `ShowPinnedPlaces`, `SupportMultiDottedExtensions`, `Title`, `ValidateNames`
 - `FlowLayoutPanel`: `FlowDirection`, `WrapContents`
 - `FolderBrowserDialog`: `AddToRecent`, `AutoUpgradeEnabled`, `Description`, `InitialDirectory`, `Multiselect`, `OkRequiresInteraction`, `RootFolder`, `SelectedPath`, `ShowHiddenFiles`, `ShowNewFolderButton`, `ShowPinnedPlaces`, `UseDescriptionForTitle`
-- `FontDialog`: `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `Apply`, `Color`, `FixedPitchOnly`, `Font`, `FontMustExist`, `MaxSize`, `MinSize`, `ScriptsOnly`, `ShowApply`, `ShowColor`, `ShowEffects`, `ShowHelp`
+- `FontDialog`: `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `Apply`, `FixedPitchOnly`, `Font`, `FontMustExist`, `MaxSize`, `MinSize`, `ScriptsOnly`, `ShowApply`, `ShowColor`, `ShowEffects`, `ShowHelp`
 - `Form`: `Activated`, `AutoSize`, `AutoSizeChanged`, `AutoSizeMode`, `AutoValidate`, `AutoValidateChanged`, `Deactivate`, `DpiChanged`, `FormBorderColor`, `FormBorderColorChanged`, `FormCaptionBackColor`, `FormCaptionBackColorChanged`, `FormCaptionTextColor`, `FormCaptionTextColorChanged`, `FormClosed`, `FormCornerPreference`, `FormCornerPreferenceChanged`, `FormScreenCaptureMode`, `HelpButton`, `HelpButtonClicked`, `Icon`, `InputLanguageChanged`, `InputLanguageChanging`, `KeyPreview`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate`, `MdiChildrenMinimizedAnchorBottom`, `Menu`, `MinimumSizeChanged`, `Opacity`, `ResizeBegin`, `ResizeEnd`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `TransparencyKey`
 - `GroupBox`: `AutoSize`, `AutoSizeChanged`, `AutoSizeMode`, `FlatStyle`
 - `HelpProvider`: `HelpNamespace`, `Tag`
@@ -266,7 +266,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `ToolStripControlHost`: `CausesValidation`, `Enter`, `KeyDown`, `KeyUp`, `Leave`, `Validated`, `Validating`
 - `ToolStripDropDown`: `AutoClose`, `Closed`, `Closing`, `DefaultDropDownDirection`, `DropShadowEnabled`, `Opened`, `Opening`
 - `ToolStripDropDownButton`: `ShowDropDownArrow`
-- `ToolStripDropDownItem`: `DropDown`, `DropDownClosed`, `DropDownItemClicked`, `DropDownOpened`
+- `ToolStripDropDownItem`: `DropDown`, `DropDownClosed`, `DropDownOpened`
 - `ToolStripDropDownMenu`: `ShowCheckMargin`, `ShowImageMargin`
 - `ToolStripItem`: `BackgroundImage`, `BackgroundImageLayout`, `EnabledChanged`, `Image`, `RightToLeftAutoMirrorImage`, `TextChanged`, `Visible`, `VisibleChanged`
 - `ToolStripLabel`: `ActiveLinkColor`, `IsLink`, `LinkBehavior`, `LinkColor`, `LinkVisited`, `VisitedLinkColor`
