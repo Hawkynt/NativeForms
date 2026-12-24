@@ -14,7 +14,9 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// owns grouping itself (siblings sharing a parent). Both are satisfied by giving every peer a private,
 /// never-parented group partner — an anchor that is activated to represent "none of them". The visible
 /// widget is therefore always in a two-member group, so it can be turned off, and cross-button exclusion
-/// stays where the core already implements it.
+/// stays where the core already implements it. The keyboard follows the grouping: GTK would move the
+/// focus among a group's members and stop Tab on every one of them, so the widget's keys reach the core
+/// first (<see cref="KeyDown"/>), which walks its own group with the arrows and its own order with Tab.
 /// </remarks>
 internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
   private nint _anchor;
@@ -23,6 +25,9 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
 
   /// <inheritdoc />
   public event EventHandler? CheckedChanged;
+
+  /// <inheritdoc />
+  public event EventHandler<KeyEventArgs>? KeyDown;
 
   /// <inheritdoc />
   protected override nint CreateWidget() {
@@ -62,6 +67,11 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
     unsafe {
       var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnToggled;
       NativeMethods.g_signal_connect_data(_widget, "toggled", callback, data, 0, 0);
+
+      // Connected ahead of the class handler, and the focused widget hears a key before the window's
+      // own Tab and arrow bindings do, so a key the core consumes is one GTK never acts on.
+      var keyPressed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress;
+      NativeMethods.g_signal_connect_data(_widget, "key-press-event", keyPressed, data, 0, 0);
     }
   }
 
@@ -76,6 +86,31 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
 
     _checked = true;
     CheckedChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>Raises <see cref="KeyDown"/> and reports whether a handler consumed the key.</summary>
+  private bool RaiseKeyDown(Keys key, KeyModifiers modifiers) {
+    if (KeyDown is not { } handler)
+      return false;
+
+    var args = new KeyEventArgs(key, modifiers);
+    handler(this, args);
+    return args.Handled;
+  }
+
+  /// <summary>
+  /// Native "key-press-event" handler, shaped as <c>gboolean (GtkWidget*, GdkEvent*, gpointer)</c>:
+  /// <c>GDK_EVENT_STOP</c> for a key the core claimed, so neither the widget nor the window acts on it.
+  /// </summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnKeyPress(nint widget, nint eventPtr, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRadioButtonPeer peer)
+      return 0;
+
+    unsafe {
+      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+      return peer.RaiseKeyDown(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State)) ? 1 : 0;
+    }
   }
 
   /// <inheritdoc />

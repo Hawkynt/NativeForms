@@ -729,7 +729,9 @@ and the children keep the bounds the application gave them rather than being shi
 AppKit reserves — `ListBox` an `NSTableView` in an `NSScrollView`, `LinkLabel` an `NSTextField`
 carrying an attributed link, `ComboBox` an `NSPopUpButton`, `HScrollBar`/`VScrollBar` an `NSScroller`
 and `TrackBar` an `NSSlider`. Grouping for radios stays in the core; AppKit's own rule is the same one
-(buttons sharing a superview), so the two cannot reach different answers.
+(buttons sharing a superview), so the two cannot reach different answers. So does the keyboard: the
+event loop offers a focused radio button's keys to the core before AppKit sees them, as it does a text
+box's, so the arrows walk the core's group and Tab the core's order (#574).
 
 An `NSButton` in its switch and radio types is sensitive over its box and its title and nowhere else
 in the frame it was given, which is this desktop's rule and not one worth standing in front of. Both
