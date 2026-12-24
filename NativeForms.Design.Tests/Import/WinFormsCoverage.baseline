@@ -2,12 +2,12 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 24
-members mapped: 801
-members not mapped: 571
+members mapped: 813
+members not mapped: 559
 members unsupported: 13
-types mapped: 36
-types partial: 26
-types unsupported: 31
+types mapped: 39
+types partial: 24
+types unsupported: 30
 
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
@@ -293,7 +293,6 @@ member Form.RightToLeftLayoutChanged: not mapped
 member GroupBox.AutoSize: not mapped
 member GroupBox.AutoSizeChanged: not mapped
 member GroupBox.AutoSizeMode: not mapped
-member GroupBox.FlatStyle: not mapped
 member ImageList.ImageStream: unsupported
 member Label.AutoEllipsis: not mapped
 member Label.AutoSizeChanged: not mapped
@@ -427,15 +426,6 @@ member ScrollableControl.AutoScroll: not mapped
 member ScrollableControl.AutoScrollMargin: not mapped
 member ScrollableControl.AutoScrollMinSize: not mapped
 member ScrollableControl.Scroll: not mapped
-member SplitContainer.BorderStyle: not mapped
-member SplitContainer.IsSplitterFixed: not mapped
-member SplitContainer.SplitterIncrement: not mapped
-member SplitContainer.SplitterMoving: not mapped
-member Splitter.BorderStyle: not mapped
-member Splitter.MinExtra: not mapped
-member Splitter.MinSize: not mapped
-member Splitter.SplitterMoved: not mapped
-member Splitter.SplitterMoving: not mapped
 member StatusBar.DrawItem: not mapped
 member StatusBar.PanelClick: not mapped
 member StatusBar.Panels: not mapped
@@ -454,8 +444,6 @@ member StatusBarPanel.ToolTipText: not mapped
 member StatusBarPanel.Width: not mapped
 member TabControl.RightToLeftLayout: not mapped
 member TabControl.RightToLeftLayoutChanged: not mapped
-member TableLayoutPanel.CellPaint: not mapped
-member TableLayoutPanel.GrowStyle: not mapped
 member ToolBar.Appearance: not mapped
 member ToolBar.AutoSize: not mapped
 member ToolBar.AutoSizeChanged: not mapped
@@ -629,12 +617,9 @@ type PrintPreviewControl: unsupported
 type PrintPreviewDialog: unsupported
 type ProgressBar: partial
 type PropertyGrid: partial
-type SplitContainer: partial
-type Splitter: unsupported
 type StatusBar: unsupported
 type StatusBarPanel: unsupported
 type TabControl: partial
-type TableLayoutPanel: partial
 type ThreadExceptionDialog: unsupported
 type ToolBar: unsupported
 type ToolBarButton: unsupported
