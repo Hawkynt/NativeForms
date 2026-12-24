@@ -77,7 +77,7 @@ internal sealed class WinFormsMappingFileTests {
       Assert.That(mapping.FindType("Vendor.Ribbon")!.Fallback, Is.EqualTo(WinFormsFallback.Placeholder));
       Assert.That(mapping.FindEnum("Vendor.GridLines")!.Map("Both"), Is.EqualTo("Single"));
       Assert.That(mapping.FindEnum("Vendor.GridLines")!.Map("Dotted"), Is.Null);
-      Assert.That(mapping.FindType("Grid"), Is.Null, "a third-party type is not found by its simple name alone");
+      Assert.That(mapping.FindType("Grid"), Is.Not.SameAs(grid), "a third-party type is not found by its simple name alone");
       Assert.That(mapping.Resolve("Grid", ["System", "Vendor"]), Is.EqualTo("Vendor.Grid"));
       Assert.That(mapping.FindSuite("Vendor.Grid")!.Name, Is.EqualTo("Vendor"));
       Assert.That(mapping.FindSuite("VendorX.Grid"), Is.Null);

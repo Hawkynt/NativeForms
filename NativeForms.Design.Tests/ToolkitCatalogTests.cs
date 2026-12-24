@@ -51,6 +51,24 @@ internal sealed class ToolkitCatalogTests {
     });
   }
 
+  // --- Given Chart: catalogued from the chart package ------------------------------------------------
+
+  [Test]
+  public void Given_Chart_When_Listed_Then_ItIsADataAndVisualizationToolWithItsProperties() {
+    var chart = Catalog.Find("Hawkynt.NativeForms.Charting.Chart") ?? throw new AssertionException("Chart is not catalogued");
+
+    Assert.Multiple(() => {
+      Assert.That(Catalog.Find("Chart"), Is.SameAs(chart), "the simple name is unambiguous");
+      Assert.That(chart.Category, Is.EqualTo("Data and visualization"));
+      Assert.That(chart.IsToolboxItem, Is.True);
+      Assert.That(chart.CreateInstance(), Is.InstanceOf<Hawkynt.NativeForms.Charting.Chart>());
+      Assert.That(chart.FindProperty("ChartType"), Is.Not.Null);
+      Assert.That(chart.FindProperty("Title"), Is.Not.Null);
+      Assert.That(chart.FindProperty("ColorPalette"), Is.Not.Null);
+      Assert.That(Catalog.IsEnumType("Hawkynt.NativeForms.Charting.ChartType"), Is.True);
+    });
+  }
+
   // --- Given Button: its properties, defaults and events ------------------------------------------
 
   [TestCase("Text")]

@@ -1,0 +1,409 @@
+using System.Drawing;
+using System.Globalization;
+using System.Text;
+
+namespace Hawkynt.NativeForms.Charting;
+
+public partial class Chart {
+  private HoverTip? _tip;
+  private ChartSeries? _hotSeries;
+  private int _hotPoint = -1;
+  private LegendItem? _hotLegendItem;
+  private HashSet<ChartPoint>? _selected;
+  private Point _pointer;
+  private bool _pointerInside;
+
+  /// <summary>Raised when a point is clicked.</summary>
+  public event EventHandler<ChartPointEventArgs>? DataPointClicked;
+
+  /// <summary>Raised when the pointer comes to rest on another point.</summary>
+  public event EventHandler<ChartPointEventArgs>? DataPointHovered;
+
+  /// <summary>Raised when a legend item is clicked, before the chart toggles what it stands for.</summary>
+  public event EventHandler<ChartLegendItemEventArgs>? LegendItemClicked;
+
+  /// <summary>Raised when <see cref="SelectedPoints"/> changed.</summary>
+  public event EventHandler? SelectionChanged;
+
+  /// <summary>The selected points, in no particular order.</summary>
+  public IReadOnlyCollection<ChartPoint> SelectedPoints => (IReadOnlyCollection<ChartPoint>?)_selected ?? [];
+
+  /// <summary>The series and point under the pointer, or <see langword="null"/>.</summary>
+  public (ChartSeries Series, int PointIndex)? HoveredPoint => _hotSeries is { } series && _hotPoint >= 0 ? (series, _hotPoint) : null;
+
+  /// <summary>Unselects every point.</summary>
+  public void ClearSelection() {
+    if (_selected is not { Count: > 0 })
+      return;
+
+    _selected.Clear();
+    this.Invalidate();
+    this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>Selects or unselects a point.</summary>
+  public void SetSelected(ChartPoint point, bool selected) {
+    ArgumentNullException.ThrowIfNull(point);
+    var changed = selected ? (_selected ??= []).Add(point) : _selected?.Remove(point) == true;
+    if (!changed)
+      return;
+
+    this.Invalidate();
+    this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>Whether a point is selected.</summary>
+  public bool IsSelected(ChartPoint point) => _selected is { Count: > 0 } selected && selected.Contains(point);
+
+  /// <summary>Whether the pointer rests on a point.</summary>
+  internal bool IsHovered(ChartSeries series, int pointIndex) => ReferenceEquals(series, _hotSeries) && pointIndex == _hotPoint;
+
+  /// <summary>Whether the pointer rests on a series' legend item, which brings the series forward.</summary>
+  internal bool IsHighlighted(ChartSeries series) => _hotLegendItem is { } item && ReferenceEquals(item.Series, series) && item.PointIndex < 0;
+
+  /// <summary>What lies at a point of the chart: a data point, a legend item, a title, an axis, a plot.</summary>
+  public ChartHitTestResult HitTest(int x, int y) {
+    this.EnsureLayout(null);
+    var location = new Point(x, y);
+    foreach (var legend in this.ShownLegends()) {
+      if (!legend.Bounds.Contains(location))
+        continue;
+
+      var index = legend.HitTest(location);
+      if (index < 0)
+        return new() { ElementType = ChartHitTestElement.Legend, Object = legend };
+
+      var item = legend.Items[index];
+      return new() {
+        ElementType = ChartHitTestElement.LegendItem,
+        Series = item.Series,
+        SeriesIndex = item.Series is { } s ? this.Series.IndexOf(s) : -1,
+        PointIndex = item.PointIndex,
+        DataPoint = item.Series is { } owner && item.PointIndex >= 0 ? owner.Points[item.PointIndex] : null,
+        Object = item,
+      };
+    }
+
+    if (_titleBounds.Contains(location) || _subtitleBounds.Contains(location))
+      return new() { ElementType = ChartHitTestElement.Title, Object = this };
+
+    if (_titles is not null)
+      foreach (var title in _titles.Items)
+        if (title.Bounds.Contains(location))
+          return new() { ElementType = ChartHitTestElement.Title, Object = title };
+
+    foreach (var area in this.ShownAreas()) {
+      var context = area.Context;
+      if (!area.Visible || !context.Bounds.Contains(location))
+        continue;
+
+      for (var g = context.GroupCount - 1; g >= 0; --g) {
+        context.SeriesList = context.Groups[g].Series;
+        if (context.Groups[g].Renderer.HitTest(context, location) is { } hit)
+          return hit;
+      }
+
+      for (var g = 0; g < context.GroupCount; ++g)
+        foreach (var series in context.Groups[g].Series) {
+          var geometry = series.Geometry;
+          for (var i = 0; i < geometry.LabelCount; ++i)
+            if (geometry.LabelBounds[i].Contains(location))
+              return new() {
+                ElementType = ChartHitTestElement.DataPointLabel,
+                Series = series,
+                SeriesIndex = this.Series.IndexOf(series),
+                PointIndex = geometry.LabelPoints[i],
+                DataPoint = series.Points[geometry.LabelPoints[i]],
+                ChartArea = area,
+              };
+        }
+
+      if (context.UsesAxes)
+        foreach (var axis in (ReadOnlySpan<ChartAxis>)[area.XAxis, area.YAxis, area.Y2Axis])
+          if (axis.Layout.Shown && axis.Layout.Bounds.Contains(location))
+            return new() {
+              ElementType = axis.Layout.TitleBounds.Contains(location) ? ChartHitTestElement.AxisTitle : ChartHitTestElement.Axis,
+              Axis = axis,
+              ChartArea = area,
+              Object = axis,
+            };
+
+      if (context.PlotArea.Contains(location))
+        return new() { ElementType = ChartHitTestElement.PlotArea, ChartArea = area, Object = area };
+    }
+
+    return new Rectangle(0, 0, this.Width, this.Height).Contains(location)
+      ? new() { ElementType = ChartHitTestElement.Chart, Object = this }
+      : new() { ElementType = ChartHitTestElement.None };
+  }
+
+  /// <summary>What lies at a point of the chart.</summary>
+  public ChartHitTestResult HitTest(Point location) => this.HitTest(location.X, location.Y);
+
+  /// <inheritdoc/>
+  protected override void OnMouseMove(MouseEventArgs e) {
+    ArgumentNullException.ThrowIfNull(e);
+    base.OnMouseMove(e);
+    _pointer = new(e.X, e.Y);
+    _pointerInside = true;
+    var hit = this.HitTest(e.X, e.Y);
+    var legendItem = hit.ElementType == ChartHitTestElement.LegendItem ? hit.Object as LegendItem : null;
+    var (series, point) = hit.ElementType is ChartHitTestElement.DataPoint or ChartHitTestElement.DataPointLabel ? (hit.Series, hit.PointIndex) : (null, -1);
+    var changed = !ReferenceEquals(series, _hotSeries) || point != _hotPoint;
+    var legendChanged = !ReferenceEquals(legendItem, _hotLegendItem);
+    _hotSeries = series;
+    _hotPoint = point;
+    _hotLegendItem = legendItem;
+    if (changed || legendChanged || this.EnableCrosshair)
+      this.Invalidate();
+
+    if (!changed)
+      return;
+
+    if (series is not null)
+      this.DataPointHovered?.Invoke(this, new(series, hit.SeriesIndex, point, _pointer, MouseButtons.None));
+
+    if (!this.EnableTooltips)
+      return;
+
+    if (series is null) {
+      _tip?.Hide();
+      return;
+    }
+
+    var tip = _tip ??= new HoverTip(this, this.HoveredTipText);
+    tip.Location = _pointer;
+    tip.Arm();
+  }
+
+  /// <inheritdoc/>
+  protected override void OnMouseLeave(EventArgs e) {
+    base.OnMouseLeave(e);
+    _pointerInside = false;
+    _tip?.Hide();
+    if (_hotSeries is null && _hotLegendItem is null && !this.EnableCrosshair)
+      return;
+
+    _hotSeries = null;
+    _hotPoint = -1;
+    _hotLegendItem = null;
+    this.Invalidate();
+  }
+
+  /// <inheritdoc/>
+  protected override void OnMouseDown(MouseEventArgs e) {
+    ArgumentNullException.ThrowIfNull(e);
+    base.OnMouseDown(e);
+    var hit = this.HitTest(e.X, e.Y);
+    switch (hit.ElementType) {
+      case ChartHitTestElement.LegendItem when hit.Object is LegendItem item && e.Button == MouseButtons.Left:
+        this.ToggleLegendItem(item);
+        return;
+      case ChartHitTestElement.DataPoint or ChartHitTestElement.DataPointLabel when hit.Series is { } series:
+        this.DataPointClicked?.Invoke(this, new(series, hit.SeriesIndex, hit.PointIndex, new(e.X, e.Y), e.Button));
+        if (e.Button == MouseButtons.Left)
+          this.Select(series, hit.PointIndex, (e.Modifiers & KeyModifiers.Control) != 0);
+        return;
+      default:
+        if (e.Button == MouseButtons.Left && (e.Modifiers & KeyModifiers.Control) == 0)
+          this.ClearSelection();
+        return;
+    }
+  }
+
+  private void ToggleLegendItem(LegendItem item) {
+    var args = new ChartLegendItemEventArgs(item);
+    this.LegendItemClicked?.Invoke(this, args);
+    if (args.Handled || item.Series is not { } series)
+      return;
+
+    var legend = this.LegendOf(series);
+    if (legend is null || !legend.AllowToggle)
+      return;
+
+    if (item.PointIndex >= 0) {
+      var point = series.Points[item.PointIndex];
+      point.Hidden = !point.Hidden;
+      this.ModelChanged();
+    } else
+      series.Visible = !series.Visible;
+  }
+
+  private void Select(ChartSeries series, int pointIndex, bool add) {
+    switch (this.SelectionMode) {
+      case ChartSelectionMode.None:
+        return;
+      case ChartSelectionMode.Series: {
+        var selected = _selected ??= [];
+        selected.Clear();
+        foreach (var point in series.Points.Items)
+          selected.Add(point);
+        break;
+      }
+      case ChartSelectionMode.Multiple when add: {
+        var point = series.Points[pointIndex];
+        var selected = _selected ??= [];
+        if (!selected.Remove(point))
+          selected.Add(point);
+        break;
+      }
+      default: {
+        var selected = _selected ??= [];
+        selected.Clear();
+        selected.Add(series.Points[pointIndex]);
+        break;
+      }
+    }
+
+    this.Invalidate();
+    this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>The tip of the hovered point: its own, its series', or "series: x, y".</summary>
+  private string? HoveredTipText() {
+    if (_hotSeries is not { } series || _hotPoint < 0 || _hotPoint >= series.Points.Count)
+      return null;
+
+    return this.ToolTipText(series, _hotPoint);
+  }
+
+  /// <summary>The tip text of a point, keywords filled in.</summary>
+  internal string ToolTipText(ChartSeries series, int index) {
+    var point = series.Points[index];
+    if (!string.IsNullOrEmpty(point.ToolTip))
+      return this.Expand(point.ToolTip, series, index, double.NaN);
+    if (!string.IsNullOrEmpty(series.ToolTip))
+      return this.Expand(series.ToolTip, series, index, double.NaN);
+
+    var x = !string.IsNullOrEmpty(point.AxisLabel) ? point.AxisLabel
+      : series.Indexed ? (index + 1).ToString(CultureInfo.CurrentCulture)
+      : this.AreaOf(series).XAxis.FormatValue(point.XValue);
+    var y = point.YValues.Length == 1 ? FormatNumber(point.Y, series.LabelFormat) : JoinValues(point.YValues, series.LabelFormat);
+    return string.IsNullOrEmpty(series.Name) ? $"{x}: {y}" : $"{series.Name}\n{x}: {y}";
+  }
+
+  /// <summary>The data label of a point: its label with keywords filled in, or its value in the series' format.</summary>
+  internal string FormatLabel(ChartSeries series, int index, double percent) {
+    var point = series.Points.Items[index];
+    if (point.Label is { } label)
+      return this.Expand(label, series, index, percent);
+
+    return FormatNumber(point.Y, series.LabelFormat);
+  }
+
+  private static string JoinValues(double[] values, string? format) {
+    var text = new StringBuilder();
+    for (var i = 0; i < values.Length; ++i) {
+      if (i > 0)
+        text.Append(", ");
+      text.Append(FormatNumber(values[i], format));
+    }
+
+    return text.ToString();
+  }
+
+  internal static string FormatNumber(double value, string? format) {
+    if (string.IsNullOrEmpty(format))
+      return Math.Round(value, 10).ToString(CultureInfo.CurrentCulture);
+
+    try {
+      return value.ToString(format, CultureInfo.CurrentCulture);
+    } catch (FormatException) {
+      return value.ToString(CultureInfo.CurrentCulture);
+    }
+  }
+
+  /// <summary>
+  /// Fills in the keywords of Windows Forms charts: #VALY (#VALY2…), #VALX, #PERCENT, #TOTAL, #INDEX,
+  /// #AXISLABEL, #SERIESNAME, #SER, #LEGENDTEXT and #LABEL, each with an optional {format}.
+  /// </summary>
+  internal string Expand(string text, ChartSeries series, int index, double percent) {
+    if (!text.Contains('#', StringComparison.Ordinal))
+      return text;
+
+    var point = series.Points.Items[index];
+    var result = new StringBuilder(text.Length + 16);
+    for (var i = 0; i < text.Length; ++i) {
+      if (text[i] != '#' || !TryKeyword(text, i + 1, out var keyword, out var length)) {
+        result.Append(text[i]);
+        continue;
+      }
+
+      var end = i + 1 + length;
+      string? format = null;
+      if (end < text.Length && text[end] == '{') {
+        var close = text.IndexOf('}', end);
+        if (close > end) {
+          format = text[(end + 1)..close];
+          end = close + 1;
+        }
+      }
+
+      result.Append(keyword switch {
+        "VALY" or "VAL" => FormatNumber(point.Y, format ?? series.LabelFormat),
+        "VALY2" => FormatNumber(point.Value(1, double.NaN), format ?? series.LabelFormat),
+        "VALY3" => FormatNumber(point.Value(2, double.NaN), format ?? series.LabelFormat),
+        "VALY4" => FormatNumber(point.Value(3, double.NaN), format ?? series.LabelFormat),
+        "VALX" => series.Indexed && point.AxisLabel is { Length: > 0 } axisLabel ? axisLabel : FormatNumber(series.Indexed ? index + 1 : point.XValue, format),
+        "PERCENT" => FormatNumber(double.IsNaN(percent) ? Percent(series, point) : percent, format ?? "P2"),
+        "TOTAL" => FormatNumber(Total(series), format ?? series.LabelFormat),
+        "INDEX" => index.ToString(CultureInfo.CurrentCulture),
+        "AXISLABEL" => point.AxisLabel ?? string.Empty,
+        "SERIESNAME" or "SER" => series.Name,
+        "LEGENDTEXT" => point.LegendText ?? series.LegendText ?? series.Name,
+        "LABEL" => point.Label ?? string.Empty,
+        _ => string.Empty,
+      });
+      i = end - 1;
+    }
+
+    return result.ToString();
+  }
+
+  private static readonly string[] _keywords = ["SERIESNAME", "LEGENDTEXT", "AXISLABEL", "PERCENT", "VALY2", "VALY3", "VALY4", "INDEX", "LABEL", "TOTAL", "VALY", "VALX", "SER", "VAL"];
+
+  private static bool TryKeyword(string text, int start, out string keyword, out int length) {
+    foreach (var candidate in _keywords)
+      if (string.CompareOrdinal(text, start, candidate, 0, candidate.Length) == 0) {
+        keyword = candidate;
+        length = candidate.Length;
+        return true;
+      }
+
+    keyword = string.Empty;
+    length = 0;
+    return false;
+  }
+
+  private static double Total(ChartSeries series) {
+    var total = 0d;
+    foreach (var point in series.Points.Items)
+      if (!point.IsEmpty && double.IsFinite(point.Y))
+        total += point.Y;
+
+    return total;
+  }
+
+  private static double Percent(ChartSeries series, ChartPoint point) {
+    var total = 0d;
+    foreach (var p in series.Points.Items)
+      if (!p.IsEmpty && double.IsFinite(p.Y))
+        total += Math.Abs(p.Y);
+
+    return total == 0 ? 0 : Math.Abs(point.Y) / total;
+  }
+
+  private IEnumerable<ChartLegend> ShownLegends() {
+    if (_legends is { Count: > 0 } legends)
+      return legends.Items;
+
+    return this.ShowLegend ? [this.ImplicitLegend] : [];
+  }
+
+  private IEnumerable<ChartArea> ShownAreas() {
+    if (_areas is { Count: > 0 } areas)
+      return areas.Items;
+
+    return [this.ImplicitArea];
+  }
+}

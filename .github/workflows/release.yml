@@ -66,7 +66,8 @@ jobs:
                     Hawkynt.NativeForms.Backends.Windows \
                     Hawkynt.NativeForms.Backends.Gtk \
                     Hawkynt.NativeForms.Backends.MacOS \
-                    Hawkynt.NativeForms.WinForms; do
+                    Hawkynt.NativeForms.WinForms \
+                    Hawkynt.NativeForms.Charting; do
             for ext in nupkg snupkg; do
               if ! ls dist/"$id".*."$ext" >/dev/null 2>&1; then
                 echo "::error::no .$ext was produced for $id"

@@ -1,0 +1,271 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
+
+namespace Hawkynt.NativeForms.Charting;
+
+public partial class Chart {
+  private ChartPaintEventArgs? _paintArgs;
+
+  /// <inheritdoc/>
+  protected override void OnPaint(PaintEventArgs e) {
+    ArgumentNullException.ThrowIfNull(e);
+    var g = e.Graphics;
+    this.EnsureLayout(g);
+    var theme = this.Theme;
+    var client = new Rectangle(0, 0, this.Width, this.Height);
+    g.FillRectangle(this.BackColor, client);
+    if (this.PrePaint is { } prePaint)
+      prePaint(this, (_paintArgs ??= new(this)).Reset(g, client));
+
+    this.PaintTitles(g, theme);
+    if (_areas is { Count: > 0 } areas) {
+      foreach (var area in areas.Items)
+        if (area.Visible)
+          this.PaintArea(g, theme, area);
+    } else
+      this.PaintArea(g, theme, this.ImplicitArea);
+
+    if (_legends is { Count: > 0 } legends) {
+      foreach (var legend in legends.Items)
+        this.PaintLegend(g, theme, legend);
+    } else if (_implicitLegend is { } implicitLegend && this.ShowLegend)
+      this.PaintLegend(g, theme, implicitLegend);
+
+    if (this.BorderlineWidth > 0) {
+      var width = this.Scale(this.BorderlineWidth);
+      var frame = new Rectangle(width / 2, width / 2, Math.Max(0, this.Width - width), Math.Max(0, this.Height - width));
+      Span<Point> corners = [frame.Location, new(frame.Right, frame.Top), new(frame.Right, frame.Bottom), new(frame.Left, frame.Bottom)];
+      g.DrawPolygon(this.BorderlineColor.IsEmpty ? theme.Border : this.BorderlineColor, corners, width, ToDash(this.BorderlineDashStyle));
+    }
+
+    this.PostPaint?.Invoke(this, (_paintArgs ??= new(this)).Reset(g, client));
+  }
+
+  private void PaintTitles(IGraphics g, ITheme theme) {
+    if (!_titleBounds.IsEmpty)
+      g.DrawText(this.Title, this.TitleFont, theme.ControlText, _titleBounds, ContentAlignment.MiddleCenter, TextTrimming.Ellipsis);
+    if (!_subtitleBounds.IsEmpty)
+      g.DrawText(this.Subtitle, this.Font, theme.DisabledText, _subtitleBounds, ContentAlignment.MiddleCenter, TextTrimming.Ellipsis);
+
+    if (_titles is null)
+      return;
+
+    foreach (var title in _titles.Items) {
+      if (title.Bounds.IsEmpty)
+        continue;
+
+      if (!title.BackColor.IsEmpty)
+        g.FillRectangle(title.BackColor, title.Bounds);
+      g.DrawText(title.Text, title.ResolvedFont, title.ForeColor.IsEmpty ? theme.ControlText : title.ForeColor, title.Bounds, title.Alignment, TextTrimming.Ellipsis);
+    }
+  }
+
+  private void PaintArea(IGraphics g, ITheme theme, ChartArea area) {
+    var context = area.Context;
+    var plot = context.PlotArea;
+    if (plot.IsEmpty)
+      return;
+
+    if (!area.BackColor.IsEmpty)
+      g.FillRectangle(area.BackColor, context.UsesAxes ? plot : context.Bounds);
+
+    if (context.UsesAxes) {
+      PaintGrid(g, theme, context, area.XAxis);
+      PaintGrid(g, theme, context, area.YAxis);
+      if (area.Y2Axis.Layout.Shown && !area.YAxis.MajorGrid.Enabled)
+        PaintGrid(g, theme, context, area.Y2Axis);
+    }
+
+    // Markers on the edge of the plot stay whole; data beyond a fixed axis range is cut off.
+    var overhang = this.Scale(8);
+    g.PushClip(context.UsesAxes ? Rectangle.Intersect(Rectangle.Inflate(plot, overhang, overhang), context.Bounds) : context.Bounds);
+    for (var i = 0; i < context.GroupCount; ++i) {
+      context.SeriesList = context.Groups[i].Series;
+      context.Groups[i].Renderer.Render(context, g);
+    }
+
+    g.PopClip();
+    for (var i = 0; i < context.GroupCount; ++i)
+      foreach (var series in context.Groups[i].Series)
+        ChartRenderer.DrawLabels(context, g, series);
+
+    if (!context.UsesAxes)
+      return;
+
+    if (area.BorderWidth > 0)
+      g.DrawRectangle(area.BorderColor.IsEmpty ? theme.Border : area.BorderColor, plot, this.Scale(area.BorderWidth));
+
+    this.PaintAxis(g, theme, context, area.XAxis);
+    this.PaintAxis(g, theme, context, area.YAxis);
+    this.PaintAxis(g, theme, context, area.Y2Axis);
+    if (this.EnableCrosshair && _pointerInside && plot.Contains(_pointer)) {
+      g.DrawLine(theme.DisabledText, _pointer.X, plot.Top, _pointer.X, plot.Bottom, 1, DashStyle.Dash);
+      g.DrawLine(theme.DisabledText, plot.Left, _pointer.Y, plot.Right, _pointer.Y, 1, DashStyle.Dash);
+    }
+  }
+
+  private void PaintGrid(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis) {
+    var layout = axis.Layout;
+    if (!layout.Shown && axis.IsXAxis)
+      return;
+
+    var plot = context.PlotArea;
+    var along = layout.Edge is AxisEdge.Bottom or AxisEdge.Top;
+    var minor = axis.MinorGrid;
+    if (minor.Enabled && layout.Interval > 0 && axis.ScaleType != ChartScaleType.Logarithmic) {
+      var step = minor.Interval > 0 ? minor.Interval : layout.Interval / 5;
+      var color = minor.LineColor.IsEmpty ? Blend(theme.GridLine, this.BackColor) : minor.LineColor;
+      var first = Math.Ceiling(layout.Min / step - 1e-9) * step;
+      var drawn = 0;
+      for (var value = first; value <= layout.Max + step * 1e-9 && drawn < 1000; value += step, ++drawn) {
+        var pixel = axis.IsXAxis ? context.XToPixel(value) : context.YToPixel(value, axis.AxisType);
+        DrawGridLine(g, color, this.Scale(minor.LineWidth), minor.Dash, plot, along, pixel);
+      }
+    }
+
+    var major = axis.MajorGrid;
+    if (!major.Enabled)
+      return;
+
+    var lineColor = major.LineColor.IsEmpty ? theme.GridLine : major.LineColor;
+    var width = this.Scale(major.LineWidth);
+    if (major.Interval > 0 && axis.ScaleType != ChartScaleType.Logarithmic && !context.IsCategorical) {
+      var first = Math.Ceiling(layout.Min / major.Interval - 1e-9) * major.Interval;
+      var drawn = 0;
+      for (var value = first; value <= layout.Max + major.Interval * 1e-9 && drawn < 1000; value += major.Interval, ++drawn)
+        DrawGridLine(g, lineColor, width, major.Dash, plot, along, axis.IsXAxis ? context.XToPixel(value) : context.YToPixel(value, axis.AxisType));
+      return;
+    }
+
+    if (axis.IsXAxis && context.IsCategorical) {
+      // Between the slots rather than through the bars.
+      for (var slot = 0; slot <= context.CategoryCount; ++slot)
+        DrawGridLine(g, lineColor, width, major.Dash, plot, along, context.XToPixel(slot - 0.5));
+      return;
+    }
+
+    for (var i = 0; i < layout.Count; ++i)
+      DrawGridLine(g, lineColor, width, major.Dash, plot, along, layout.Pixels[i]);
+  }
+
+  private static void DrawGridLine(IGraphics g, Color color, int width, DashStyle dash, Rectangle plot, bool along, int pixel) {
+    if (along) {
+      if (pixel >= plot.Left && pixel <= plot.Right)
+        g.DrawLine(color, pixel, plot.Top, pixel, plot.Bottom, width, dash);
+    } else if (pixel >= plot.Top && pixel <= plot.Bottom)
+      g.DrawLine(color, plot.Left, pixel, plot.Right, pixel, width, dash);
+  }
+
+  private void PaintAxis(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis) {
+    var layout = axis.Layout;
+    if (!layout.Shown)
+      return;
+
+    var plot = context.PlotArea;
+    var lineColor = axis.LineColor.IsEmpty ? theme.Border : axis.LineColor;
+    var width = this.Scale(axis.LineWidth);
+    var tick = this.Scale(axis.MajorTickLength);
+    switch (layout.Edge) {
+      case AxisEdge.Left:
+        g.DrawLine(lineColor, plot.Left, plot.Top, plot.Left, plot.Bottom, width);
+        break;
+      case AxisEdge.Right:
+        g.DrawLine(lineColor, plot.Right, plot.Top, plot.Right, plot.Bottom, width);
+        break;
+      case AxisEdge.Top:
+        g.DrawLine(lineColor, plot.Left, plot.Top, plot.Right, plot.Top, width);
+        break;
+      default:
+        g.DrawLine(lineColor, plot.Left, plot.Bottom, plot.Right, plot.Bottom, width);
+        break;
+    }
+
+    var labelColor = axis.LabelStyle.ForeColor.IsEmpty ? theme.ControlText : axis.LabelStyle.ForeColor;
+    var labelFont = axis.LabelStyle.Font ?? this.Font;
+    for (var i = 0; i < layout.Count; ++i) {
+      var pixel = layout.Pixels[i];
+      if (tick > 0)
+        switch (layout.Edge) {
+          case AxisEdge.Left:
+            g.DrawLine(lineColor, plot.Left - tick, pixel, plot.Left, pixel, width);
+            break;
+          case AxisEdge.Right:
+            g.DrawLine(lineColor, plot.Right, pixel, plot.Right + tick, pixel, width);
+            break;
+          case AxisEdge.Top:
+            g.DrawLine(lineColor, pixel, plot.Top - tick, pixel, plot.Top, width);
+            break;
+          default:
+            g.DrawLine(lineColor, pixel, plot.Bottom, pixel, plot.Bottom + tick, width);
+            break;
+        }
+
+      var box = layout.LabelBounds[i];
+      if (!box.IsEmpty)
+        g.DrawText(layout.Labels[i], labelFont, labelColor, box, ContentAlignment.MiddleCenter);
+    }
+
+    if (!layout.TitleBounds.IsEmpty) {
+      var alignment = layout.Edge switch {
+        AxisEdge.Left => ContentAlignment.MiddleLeft,
+        AxisEdge.Right => ContentAlignment.MiddleRight,
+        _ => ContentAlignment.MiddleCenter,
+      };
+      g.DrawText(axis.Title, axis.TitleFont ?? this.Font, axis.TitleColor.IsEmpty ? theme.ControlText : axis.TitleColor, layout.TitleBounds, alignment, TextTrimming.Ellipsis);
+    }
+  }
+
+  private void PaintLegend(IGraphics g, ITheme theme, ChartLegend legend) {
+    if (legend.Bounds.IsEmpty || legend.Items.Count == 0)
+      return;
+
+    if (!legend.BackgroundColor.IsEmpty)
+      g.FillRectangle(legend.BackgroundColor, legend.Bounds);
+    if (legend.BorderWidth > 0)
+      g.DrawRectangle(legend.BorderColor.IsEmpty ? theme.Border : legend.BorderColor, legend.Bounds, this.Scale(legend.BorderWidth));
+
+    var textColor = legend.TextColor.IsEmpty ? theme.ControlText : legend.TextColor;
+    foreach (var item in legend.Items) {
+      if (item.Bounds.IsEmpty)
+        continue;
+
+      var hot = ReferenceEquals(item, _hotLegendItem) && legend.InteractiveHighlight;
+      if (hot)
+        g.FillRectangle(theme.SelectionBackground, Rectangle.Inflate(item.Bounds, this.Scale(2), this.Scale(1)));
+
+      var color = item.Visible ? item.Color : Blend(item.Color, this.BackColor);
+      var symbol = item.SymbolBounds;
+      switch (item.SymbolType) {
+        case LegendSymbolType.Line: {
+          var middle = symbol.Top + symbol.Height / 2;
+          g.DrawLine(color, symbol.Left, middle, symbol.Right, middle, this.Scale(2));
+          if (item.ShowMarker)
+            ChartRenderer.DrawMarker(g, new(symbol.Left + symbol.Width / 2, middle), item.MarkerStyle, Math.Min(symbol.Height, this.Scale(8)), color, Color.Empty);
+          break;
+        }
+        case LegendSymbolType.Circle: {
+          var diameter = Math.Min(symbol.Width, symbol.Height);
+          g.FillEllipse(color, new(symbol.Left + (symbol.Width - diameter) / 2, symbol.Top, diameter, diameter));
+          break;
+        }
+        default:
+          g.FillRectangle(color, symbol);
+          break;
+      }
+
+      g.DrawText(item.Text, legend.ResolvedFont, item.Visible ? (hot ? theme.ControlText : textColor) : theme.DisabledText, item.TextBounds, ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
+    }
+  }
+
+  /// <summary>Halfway between two colours: a faded symbol, a minor grid line.</summary>
+  private static Color Blend(Color color, Color background)
+    => Color.FromArgb(255, (color.R + background.R) / 2, (color.G + background.G) / 2, (color.B + background.B) / 2);
+
+  internal static DashStyle ToDash(ChartLineStyle style) => style switch {
+    ChartLineStyle.Dash => DashStyle.Dash,
+    ChartLineStyle.Dot => DashStyle.Dot,
+    ChartLineStyle.DashDot => DashStyle.DashDot,
+    ChartLineStyle.DashDotDot => DashStyle.DashDotDot,
+    _ => DashStyle.Solid,
+  };
+}

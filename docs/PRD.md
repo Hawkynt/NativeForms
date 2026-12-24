@@ -1617,6 +1617,24 @@ strategy (may differ per platform; note exceptions inline).
       order. Crossings checked against MSAGL as the oracle (within 10 % on the reference graphs),
       1 000 nodes / 2 000 edges benchmarked against a 200 ms budget (`LayeredGraphLayoutTests`,
       `LayeredGraphLayoutOracleTests`, `scale.layeredLayout1000x2000`)
+- [x] `Chart` (owner, separate package `Hawkynt.NativeForms.Charting`, #352) — the model of WinForms
+      DataVisualization charts: `Series` of `ChartPoint`s (`XValue`/`YValues`, `Points.AddXY`/`AddY`,
+      `DataBindXY`/`DataBindY` and typed selector overloads), `ChartAreas`, `Legends` and `Titles`
+      found by name (an implicit area and legend when none are added), `IsValueShownAsLabel`,
+      `LabelFormat` and the `#VALY`/`#PERCENT`/… label keywords. A `ChartRenderer` per type behind a
+      static table (`ChartRenderers`, no reflection; `Register` adds types): `Line`, `Spline`, `Step`,
+      `Area`, `StepArea`, `StackedArea`, `StackedArea100`, `Column`, `Bar`, `StackedColumn`,
+      `StackedBar`, `StackedColumn100`, `StackedBar100`, `Pie`, `Donut`, `Scatter`, `Bubble`,
+      `Candlestick`, `OHLC`. Axes with round automatic ranges, `Minimum`/`Maximum`/`Interval`,
+      logarithmic/date scales, inversion, major/minor grids, a secondary value axis and labels thinned
+      where they would overlap; a theme-derived palette (primaries in high contrast) or the WinForms
+      palettes; `HitTest`, hover tips, selection, crosshair, legend items that toggle their series or
+      slice; `Customize`/`PrePaint`/`PostPaint`, `DataPointClicked`/`DataPointHovered`. Laid out once per
+      change of data, size or theme; a repaint of every type allocates nothing (`ChartTests`,
+      `PaintAllocationTests`, autopilot "Charts"). The remaining FrameworkExtensions chart families are
+      #555, the diagram control #556, the import of the FrameworkExtensions charts #557. The WinForms
+      importer converts DataVisualization charts, restoring their defaults, and swaps the package
+      (`WinFormsConversionTests`, `WinFormsTierTests`); the designer lists and round-trips `Chart`
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object
@@ -2250,6 +2268,7 @@ same commit. `—` = not applicable.
 | `ZoomPanel` (wheel-zoom, pan, rulers, grid, zoom slider)                         | ✔     | ✔    | [controls/zoompanel.md](controls/zoompanel.md)                                                       |
 | `Ruler` (units, zoom, origin, highlight, guides)                                 | ✔     | ✔    | [controls/ruler.md](controls/ruler.md)                                                               |
 | `GraphView` (nodes, ports, edges, groups, minimap, highlighting, layout hook)     | ✔     | ✔    | [controls/graphview.md](controls/graphview.md)                                                       |
+| `Chart` (line, area, bar, pie, scatter, bubble, financial; axes, legends, titles) | ✔     | ✔    | [controls/chart.md](controls/chart.md)                                                               |
 | `PropertyGrid` (typed rows, pickers, attribute generator)                        | ✔     | ✔    | [controls/propertygrid.md](controls/propertygrid.md)                                                 |
 | `CodeTextBox` (gutter, tokenizer, completion)                                    | ✔     | ✔    | [controls/codetextbox.md](controls/codetextbox.md)                                                   |
 | `WebView` (WebView2 / WebKitGTK, placeholder)                                    | ✔     | ✔    | [controls/webview.md](controls/webview.md)                                                           |

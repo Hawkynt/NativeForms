@@ -15,33 +15,33 @@ internal sealed class WinFormsFallbacksTests {
     namespace App;
 
     partial class MainForm {
-      private System.Windows.Forms.DataVisualization.Charting.Chart chart1;
+      private System.Windows.Forms.ToolStripContainer container1;
       private Button button1;
       private ImageList images1;
       private System.Windows.Forms.ThreadExceptionDialog errorDialog1;
 
       private void InitializeComponent() {
-        this.chart1 = new System.Windows.Forms.DataVisualization.Charting.Chart();
+        this.container1 = new System.Windows.Forms.ToolStripContainer();
         this.button1 = new Button();
         this.images1 = new ImageList(16);
         this.errorDialog1 = new System.Windows.Forms.ThreadExceptionDialog();
-        ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.container1)).BeginInit();
         this.SuspendLayout();
-        this.chart1.Location = new Point(12, 40);
-        this.chart1.Name = "chart1";
-        this.chart1.Size = new Size(300, 200);
-        this.chart1.Dock = DockStyle.Fill;
-        this.chart1.Palette = System.Windows.Forms.DataVisualization.Charting.ChartColorPalette.Pastel;
-        this.chart1.Controls.Add(this.button1);
+        this.container1.Location = new Point(12, 40);
+        this.container1.Name = "container1";
+        this.container1.Size = new Size(300, 200);
+        this.container1.Dock = DockStyle.Fill;
+        this.container1.TopToolStripPanelVisible = "Orders";
+        this.container1.Controls.Add(this.button1);
         this.button1.Text = "OK";
         this.images1.Images.SetKeyName(0, "open");
         this.errorDialog1.Text = "Ready";
-        this.Controls.Add(this.chart1);
+        this.Controls.Add(this.container1);
         this.images1.Tag = "icons";
-        this.chart1.Tag = this.errorDialog1;
+        this.container1.Tag = this.errorDialog1;
         this.images1.ImageStream = null;
         this.Text = "Main";
-        ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.container1)).EndInit();
         this.ResumeLayout(false);
       }
     }
@@ -55,8 +55,8 @@ internal sealed class WinFormsFallbacksTests {
     public partial class MainForm : Form {
       public MainForm() {
         this.InitializeComponent();
-        this.chart1.Series.Clear();
-        this.chart1.Visible = true;
+        this.container1.BottomToolStripPanelVisible = false;
+        this.container1.Visible = true;
         this.errorDialog1.Width = 5;
       }
     }
@@ -82,17 +82,17 @@ internal sealed class WinFormsFallbacksTests {
   }
 
   [Test]
-  public void Given_AChart_Then_APlaceholderPanelNamedChart1WithTheSameBoundsExists_AndTheReportListsItWithItsLocation() {
+  public void Given_AToolStripContainer_Then_APlaceholderPanelNamedContainer1WithTheSameBoundsExists_AndTheReportListsItWithItsLocation() {
     var result = Run();
-    var entry = result.Report.Items.Single(i => i.Item == "chart1 (Chart)");
+    var entry = result.Report.Items.Single(i => i.Item == "container1 (ToolStripContainer)");
 
     Assert.Multiple(() => {
-      Assert.That(result.Designer, Does.Contain("[global::Hawkynt.NativeForms.ComponentModel.MigratedFrom(\"System.Windows.Forms.DataVisualization.Charting.Chart\")]\n  private global::Hawkynt.NativeForms.Panel chart1;"));
-      Assert.That(result.Designer, Does.Contain("this.chart1 = new global::Hawkynt.NativeForms.Panel();"));
-      Assert.That(result.Designer, Does.Contain("this.chart1.Location = new Point(12, 40);"));
-      Assert.That(result.Designer, Does.Contain("this.chart1.Size = new Size(300, 200);"));
-      Assert.That(result.Designer, Does.Contain("this.chart1.Dock = DockStyle.Fill;"));
-      Assert.That(result.Designer, Does.Contain("this.chart1.Controls.Add(this.button1);"), "children stay");
+      Assert.That(result.Designer, Does.Contain("[global::Hawkynt.NativeForms.ComponentModel.MigratedFrom(\"System.Windows.Forms.ToolStripContainer\")]\n  private global::Hawkynt.NativeForms.Panel container1;"));
+      Assert.That(result.Designer, Does.Contain("this.container1 = new global::Hawkynt.NativeForms.Panel();"));
+      Assert.That(result.Designer, Does.Contain("this.container1.Location = new Point(12, 40);"));
+      Assert.That(result.Designer, Does.Contain("this.container1.Size = new Size(300, 200);"));
+      Assert.That(result.Designer, Does.Contain("this.container1.Dock = DockStyle.Fill;"));
+      Assert.That(result.Designer, Does.Contain("this.container1.Controls.Add(this.button1);"), "children stay");
       Assert.That(entry.Outcome, Is.EqualTo(MigrationOutcome.Fallback));
       Assert.That((entry.File, entry.Line), Is.EqualTo(("MainForm.Designer.cs", 7)));
     });
@@ -103,21 +103,21 @@ internal sealed class WinFormsFallbacksTests {
     var result = Run();
     var mdi = result.Report.Items.Single(i => i.Item == "images1.ImageStream");
     var keyName = result.Report.Items.Single(i => i.Item == "images1.Images.SetKeyName");
-    var palette = result.Report.Items.Single(i => i.Item == "chart1.Palette");
+    var minExtra = result.Report.Items.Single(i => i.Item == "container1.TopToolStripPanelVisible");
 
     Assert.Multiple(() => {
-      Assert.That(result.Designer, Does.Not.Contain("ImageStream").And.Not.Contain("SetKeyName").And.Not.Contain("Palette").And.Not.Contain("BeginInit"));
+      Assert.That(result.Designer, Does.Not.Contain("ImageStream").And.Not.Contain("SetKeyName").And.Not.Contain("TopToolStripPanelVisible").And.Not.Contain("BeginInit"));
       Assert.That(result.Designer, Does.Contain("this.OnUnsupportedWinFormsMembers();\n  }"));
       Assert.That(result.Designer, Does.Contain("partial void OnUnsupportedWinFormsMembers();"));
-      Assert.That(result.CodeBehind, Does.Contain("partial void OnUnsupportedWinFormsMembers() {\n#if WINFORMS_ORIGINAL\n    ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();"));
-      Assert.That(result.CodeBehind, Does.Contain("    this.images1.Images.SetKeyName(0, \"open\");\n    this.images1.ImageStream = null;\n    ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();\n#endif\n  }"));
+      Assert.That(result.CodeBehind, Does.Contain("partial void OnUnsupportedWinFormsMembers() {\n#if WINFORMS_ORIGINAL\n    ((System.ComponentModel.ISupportInitialize)(this.container1)).BeginInit();"));
+      Assert.That(result.CodeBehind, Does.Contain("    this.images1.Images.SetKeyName(0, \"open\");\n    this.images1.ImageStream = null;\n    ((System.ComponentModel.ISupportInitialize)(this.container1)).EndInit();\n#endif\n  }"));
       Assert.That((mdi.File, mdi.Line, mdi.Outcome), Is.EqualTo(("MainForm.Designer.cs", 31, MigrationOutcome.Fallback)));
       Assert.That(mdi.Original, Is.EqualTo("this.images1.ImageStream = null;"));
       Assert.That(mdi.MovedTo, Does.StartWith("MainForm.cs:"));
       Assert.That(result.CodeBehind.Split('\n')[int.Parse(mdi.MovedTo!.Split(':')[1]) - 1].Trim(), Is.EqualTo("this.images1.ImageStream = null;"));
       Assert.That(keyName.Outcome, Is.EqualTo(MigrationOutcome.Fallback));
-      Assert.That(palette.Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
-      Assert.That(result.Report.Items.Where(i => i.Item.EndsWith("(as ISupportInitialize)", StringComparison.Ordinal)).Select(i => i.Item), Is.EqualTo(new[] { "chart1.BeginInit (as ISupportInitialize)", "chart1.EndInit (as ISupportInitialize)" }));
+      Assert.That(minExtra.Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+      Assert.That(result.Report.Items.Where(i => i.Item.EndsWith("(as ISupportInitialize)", StringComparison.Ordinal)).Select(i => i.Item), Is.EqualTo(new[] { "container1.BeginInit (as ISupportInitialize)", "container1.EndInit (as ISupportInitialize)" }));
     });
   }
 
@@ -127,7 +127,7 @@ internal sealed class WinFormsFallbacksTests {
 
     Assert.Multiple(() => {
       Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n  private System.Windows.Forms.ThreadExceptionDialog errorDialog1;\n#endif"));
-      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.chart1.Tag = this.errorDialog1;\n#endif"), "a placeholder statement that uses the component too");
+      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.container1.Tag = this.errorDialog1;\n#endif"), "a placeholder statement that uses the component too");
       Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.errorDialog1.Text = \"Ready\";\n#endif"));
       Assert.That(result.Report.Items.Single(i => i.Item == "errorDialog1 (ThreadExceptionDialog)").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
     });
@@ -136,14 +136,14 @@ internal sealed class WinFormsFallbacksTests {
   [Test]
   public void Given_CodeBehindUsingWhatAPlaceholderLacks_Then_ItIsGuarded_AndWhatItHasStays() {
     var result = Run();
-    var series = result.Report.Items.Single(i => i.Item == "this.chart1.Series.Clear();");
+    var position = result.Report.Items.Single(i => i.Item == "this.container1.BottomToolStripPanelVisible = false;");
 
     Assert.Multiple(() => {
-      Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    this.chart1.Series.Clear();\n#endif"));
+      Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    this.container1.BottomToolStripPanelVisible = false;\n#endif"));
       Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    this.errorDialog1.Width = 5;\n#endif"));
-      Assert.That(result.CodeBehind, Does.Contain("\n    this.chart1.Visible = true;"));
-      Assert.That(result.CodeBehind, Does.Not.Contain("#if WINFORMS_ORIGINAL\n    this.chart1.Visible"));
-      Assert.That((series.File, series.Line, series.Outcome), Is.EqualTo(("MainForm.cs", 8, MigrationOutcome.NeedsAttention)));
+      Assert.That(result.CodeBehind, Does.Contain("\n    this.container1.Visible = true;"));
+      Assert.That(result.CodeBehind, Does.Not.Contain("#if WINFORMS_ORIGINAL\n    this.container1.Visible"));
+      Assert.That((position.File, position.Line, position.Outcome), Is.EqualTo(("MainForm.cs", 8, MigrationOutcome.NeedsAttention)));
     });
   }
 
@@ -157,24 +157,24 @@ internal sealed class WinFormsFallbacksTests {
       public partial class MainForm : Form {
         public void Print(bool ok, int[] items, object gate) {
           if (ok)
-            this.chart1.Series.Clear();
+            this.container1.BottomToolStripPanelVisible = false;
           else
             this.errorDialog1.Width = 5;
           foreach (var item in items)
             this.errorDialog1.Width = item;
           while (ok)
-            this.chart1.Series.Clear();
+            this.container1.BottomToolStripPanelVisible = false;
           for (var i = 0; i < 2; ++i)
-            this.chart1.Series.Clear();
+            this.container1.BottomToolStripPanelVisible = false;
           do
-            this.chart1.Series.Clear();
+            this.container1.BottomToolStripPanelVisible = false;
           while (ok);
           using (new System.IO.MemoryStream())
-            this.chart1.Series.Clear();
+            this.container1.BottomToolStripPanelVisible = false;
           lock (gate)
-            this.chart1.Series.Clear();
-          if (ok) this.chart1.Series.Clear(); else this.chart1.Visible = true;
-          done: this.chart1.Series.Clear();
+            this.container1.BottomToolStripPanelVisible = false;
+          if (ok) this.container1.BottomToolStripPanelVisible = false; else this.container1.Visible = true;
+          done: this.container1.BottomToolStripPanelVisible = false;
         }
       }
       """;
@@ -188,8 +188,8 @@ internal sealed class WinFormsFallbacksTests {
       Assert.That(tree.GetDiagnostics(), Is.Empty, result.CodeBehind);
       Assert.That(original.GetDiagnostics(), Is.Empty, result.CodeBehind);
       Assert.That(guarded, Has.Count.EqualTo(10), result.CodeBehind);
-      Assert.That(result.CodeBehind, Does.Contain("    if (ok) {\n#if WINFORMS_ORIGINAL\n      this.chart1.Series.Clear();\n#endif\n    }\n    else {\n"));
-      Assert.That(result.CodeBehind, Does.Contain("else this.chart1.Visible = true;"));
+      Assert.That(result.CodeBehind, Does.Contain("    if (ok) {\n#if WINFORMS_ORIGINAL\n      this.container1.BottomToolStripPanelVisible = false;\n#endif\n    }\n    else {\n"));
+      Assert.That(result.CodeBehind, Does.Contain("else this.container1.Visible = true;"));
       // Built without the symbol, each body is an empty block; with it, the original statement is back in place.
       var bodies = original.GetRoot().DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.BlockSyntax>()
         .Where(b => b.Parent is not Microsoft.CodeAnalysis.CSharp.Syntax.BaseMethodDeclarationSyntax).ToList();
@@ -252,7 +252,7 @@ internal sealed class WinFormsFallbacksTests {
     Assert.Multiple(() => {
       Assert.That(markdown, Does.StartWith("# Migration report\n"));
       Assert.That(markdown, Does.Contain("## MainForm.Designer.cs").And.Contain("## MainForm.cs"));
-      Assert.That(markdown, Does.Contain("| 7 | chart1 (Chart) | fallback |"));
+      Assert.That(markdown, Does.Contain("| 7 | container1 (ToolStripContainer) | fallback |"));
       Assert.That(markdown.IndexOf("needs attention |", StringComparison.Ordinal), Is.LessThan(markdown.IndexOf("| fallback |", StringComparison.Ordinal)));
     });
   }

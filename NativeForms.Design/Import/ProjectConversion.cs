@@ -18,6 +18,7 @@ internal sealed partial class ProjectConversion {
   private readonly ImportSolution? _solution;
   private readonly WinFormsMappingSources _mappings;
   private bool _usesCompat;
+  private bool _usesCharting;
 
   internal ProjectConversion(string root, string project, MigrationReport report, string? packageVersion = null, ImportSolution? solution = null,
       WinFormsMappingSources? mappings = null) {
@@ -120,6 +121,12 @@ internal sealed partial class ProjectConversion {
       // Only a project whose converted code uses a compatibility member needs the package.
       if (_usesCompat)
         this.AddPackage(WinFormsMapping.CompatPackage, this.Toolkit("1.0.0"));
+      if (_usesCharting) {
+        foreach (var chart in _xml.Descendants().Concat(_items.Elements()).Where(e => e.Name.LocalName is "PackageReference" or "Reference"
+                     && Include(e).Split(',')[0].Trim() is "System.Windows.Forms.DataVisualization" or "HIC.System.Windows.Forms.DataVisualization").ToList())
+          this.Remove(chart, "Replaced by the NativeForms charting package.");
+        this.AddPackage(WinFormsMapping.ChartingPackage, this.Toolkit("1.0.0"));
+      }
     }
 
     _xml.Elements().Where(e => e.Name.LocalName is "PropertyGroup" or "ItemGroup" && !e.HasElements && !e.Nodes().Any()).Remove();

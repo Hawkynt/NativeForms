@@ -41,6 +41,8 @@ public static class ProjectCatalog {
   public const string UserControlCategory = "Project";
 
   private const string ToolkitAssembly = "Hawkynt.NativeForms";
+  // The chart package is catalogued with the toolkit (ToolkitCatalog), so a project referencing it does not list it again.
+  private const string ChartingAssembly = "Hawkynt.NativeForms.Charting";
   private const string UserControlType = "Hawkynt.NativeForms.UserControl";
   private const string ControlType = "Hawkynt.NativeForms.Control";
   private const string ComponentType = "Hawkynt.NativeForms.ComponentModel.Component";
@@ -322,10 +324,10 @@ public static class ProjectCatalog {
 
     /// <summary>Whether a referenced assembly is a library that can hold controls: it references the toolkit and is not the toolkit.</summary>
     public bool IsLibrary(IAssemblySymbol assembly)
-      => assembly.Name != ToolkitAssembly && assembly.Modules.Any(m => m.ReferencedAssemblies.Any(r => r.Name == ToolkitAssembly));
+      => assembly.Name is not (ToolkitAssembly or ChartingAssembly) && assembly.Modules.Any(m => m.ReferencedAssemblies.Any(r => r.Name == ToolkitAssembly));
 
     public void AddAssembly(IAssemblySymbol assembly) {
-      if (!_seen.Add(assembly) || assembly.Name == ToolkitAssembly)
+      if (!_seen.Add(assembly) || assembly.Name is ToolkitAssembly or ChartingAssembly)
         return;
 
       foreach (var type in AllTypes(assembly.GlobalNamespace)) {

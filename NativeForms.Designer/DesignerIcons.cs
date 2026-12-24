@@ -50,7 +50,7 @@ internal static class DesignerIcons {
     ["ProgressBar"] = "Progress", ["ProgressTile"] = "Progress",
     ["WebView"] = "Web", ["Ribbon"] = "Ribbon", ["StatusStrip"] = "StatusBar", ["ToolStrip"] = "ToolBar",
     ["MenuStrip"] = "Menu", ["ContextMenuStrip"] = "Menu", ["ToolTip"] = "Tooltip", ["HelpProvider"] = "Help", ["NotifyIcon"] = "Info", ["ErrorProvider"] = "Error",
-    ["GraphView"] = "Graph", ["Ruler"] = "Rulers",
+    ["GraphView"] = "Graph", ["Ruler"] = "Rulers", ["Chart"] = "Chart",
     ["PrintDocument"] = "Document", ["PrintDialog"] = "Settings", ["PageSetupDialog"] = "Rulers", ["PrintPreviewControl"] = "Preview", ["PrintPreviewDialog"] = "Preview",
     ["Form"] = "Form", ["UserControl"] = "UserControl",
   };

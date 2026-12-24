@@ -1850,6 +1850,111 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  internal const string ChartDesigner = """
+    namespace Sales;
+    partial class Report {
+      private System.ComponentModel.IContainer components = null;
+      private void InitializeComponent() {
+        System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+        System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+        System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
+        System.Windows.Forms.DataVisualization.Charting.Title title1 = new System.Windows.Forms.DataVisualization.Charting.Title();
+        this.chart1 = new System.Windows.Forms.DataVisualization.Charting.Chart();
+        ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();
+        this.SuspendLayout();
+        chartArea1.AxisX.Title = "Month";
+        chartArea1.AxisY.Maximum = 100D;
+        chartArea1.AxisY.IsReversed = true;
+        chartArea1.Name = "ChartArea1";
+        this.chart1.ChartAreas.Add(chartArea1);
+        legend1.Docking = System.Windows.Forms.DataVisualization.Charting.Docking.Bottom;
+        legend1.Name = "Legend1";
+        this.chart1.Legends.Add(legend1);
+        this.chart1.Location = new System.Drawing.Point(12, 12);
+        this.chart1.Name = "chart1";
+        this.chart1.Palette = System.Windows.Forms.DataVisualization.Charting.ChartColorPalette.Pastel;
+        series1.BorderWidth = 3;
+        series1.ChartArea = "ChartArea1";
+        series1.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+        series1.Legend = "Legend1";
+        series1.MarkerStyle = System.Windows.Forms.DataVisualization.Charting.MarkerStyle.Circle;
+        series1.Name = "Revenue";
+        this.chart1.Series.Add(series1);
+        this.chart1.Size = new System.Drawing.Size(400, 300);
+        this.chart1.TabIndex = 0;
+        this.chart1.Text = "chart1";
+        title1.Name = "Title1";
+        title1.Text = "Revenue";
+        this.chart1.Titles.Add(title1);
+        this.ClientSize = new System.Drawing.Size(424, 324);
+        this.Controls.Add(this.chart1);
+        this.Name = "Report";
+        ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();
+        this.ResumeLayout(false);
+      }
+      private System.Windows.Forms.DataVisualization.Charting.Chart chart1;
+    }
+    """;
+
+  internal const string ChartCode = """
+    using System;
+    using System.Windows.Forms;
+    using System.Windows.Forms.DataVisualization.Charting;
+    namespace Sales;
+    public partial class Report : Form {
+      public Report() {
+        InitializeComponent();
+        var series = chart1.Series["Revenue"];
+        series.Points.AddXY(1, 40);
+        series.Points.AddY(55);
+        series.IsValueShownAsLabel = true;
+        chart1.ChartAreas[0].AxisY.IsLogarithmic = false;
+        chart1.ChartAreas[0].AxisX.MajorGrid.Enabled = false;
+        var extra = new Series("Costs") { ChartType = SeriesChartType.Column };
+        chart1.Series.Add(extra);
+        var area = new ChartArea();
+        chart1.ChartAreas.Add(area);
+      }
+    }
+    """;
+
+  [Test]
+  public void DataVisualization_chart_converts_to_the_charting_package_and_reopens() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Report.Designer.cs"];
+    var code = result.Files["Report.cs"];
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(result.UsesCharting, Is.True);
+      Assert.That(converted, Does.Contain("this.chart1 = new Hawkynt.NativeForms.Charting.Chart();").Or.Contain("this.chart1 = new global::Hawkynt.NativeForms.Charting.Chart();"));
+      Assert.That(converted, Does.Contain(".XAxis.Title = \"Month\";"));
+      Assert.That(converted, Does.Contain(".YAxis.Inverted = true;"));
+      Assert.That(converted, Does.Contain(".LineWidth = 3;"));
+      Assert.That(converted, Does.Contain(".ColorPalette = "));
+      Assert.That(converted, Does.Contain("ChartColorPalette.Pastel"));
+      Assert.That(converted, Does.Not.Contain("BrightPastel"), "the designer sets the palette itself");
+      Assert.That(converted, Does.Contain("this.chart1.ChartType = global::Hawkynt.NativeForms.Charting.ChartType.Column;"));
+      Assert.That(converted, Does.Contain("this.chart1.ShowLegend = false;"));
+      Assert.That(converted, Does.Contain("series1.MarkerSize = 5;"));
+      Assert.That(converted, Does.Not.Contain("series1.LineWidth = 1;"), "the designer sets the width itself");
+      Assert.That(converted, Does.Contain("chartArea1.XAxis.MajorGrid.Enabled = true;"));
+      Assert.That(converted, Does.Contain("ChartDocking.Bottom"));
+      Assert.That(converted, Does.Not.Contain("DataVisualization"));
+      Assert.That(code, Does.Contain("using Hawkynt.NativeForms.Charting;"));
+      Assert.That(code, Does.Contain("ScaleType"));
+      Assert.That(code, Does.Contain("XAxis.MajorGrid.Enabled = false;"));
+      Assert.That(code, Does.Contain("ChartSeries(\"Costs\") { LineWidth = 1, MarkerStyle = global::Hawkynt.NativeForms.Charting.ChartMarkerStyle.None, MarkerSize = 5, ChartType = "));
+      Assert.That(code, Does.Contain("new ChartArea() { XAxis = { MajorGrid = { Enabled = true } } };"));
+      Assert.That(code, Does.Not.Contain("DataVisualization"));
+    });
+    var doc = DesignDocument.Parse(converted);
+    Assert.That(doc.Diagnostics.Where(d => d.IsError), Is.Empty, converted);
+    Assert.That(doc.Write(), Is.EqualTo(converted));
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

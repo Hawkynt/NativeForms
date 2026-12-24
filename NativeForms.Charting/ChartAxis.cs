@@ -1,0 +1,476 @@
+using System.Drawing;
+using System.Globalization;
+using Hawkynt.NativeForms.Drawing;
+
+namespace Hawkynt.NativeForms.Charting;
+
+/// <summary>
+/// One axis of a <see cref="ChartArea"/>: its range (automatic unless <see cref="Minimum"/> or
+/// <see cref="Maximum"/> is set), interval, scale, title, labels and grid lines.
+/// </summary>
+public class ChartAxis : ChartElement {
+  internal ChartAxis(bool isXAxis, ChartAxisType axisType) {
+    this.IsXAxis = isXAxis;
+    this.AxisType = axisType;
+    this.MajorGrid = new() { Parent = this };
+    this.MinorGrid = new() { Parent = this, Enabled = false };
+    this.LabelStyle = new() { Parent = this };
+    this.Visible = axisType == ChartAxisType.Primary;
+  }
+
+  /// <summary>Whether this is the category (X) axis.</summary>
+  public bool IsXAxis { get; }
+
+  /// <summary>Whether this is a primary or a secondary axis.</summary>
+  public ChartAxisType AxisType { get; }
+
+  /// <summary>The axis title; empty shows none.</summary>
+  public string Title {
+    get => field;
+    set {
+      value ??= string.Empty;
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = string.Empty;
+
+  /// <summary>The title's font; <see langword="null"/> takes the chart's, bold.</summary>
+  public Font? TitleFont {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The title's colour; <see cref="Color.Empty"/> takes the theme's text colour.</summary>
+  public Color TitleColor {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The axis line's colour; <see cref="Color.Empty"/> takes the theme's border colour.</summary>
+  public Color LineColor {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The axis line's width in pixels at 96 dpi; 0 hides the line.</summary>
+  public int LineWidth {
+    get => field;
+    set {
+      value = Math.Max(0, value);
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  } = 1;
+
+  /// <summary>Whether the axis (line, ticks, labels, title) is shown. The secondary axis is hidden until a series uses it.</summary>
+  public bool Visible {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>How values map to positions.</summary>
+  public ChartScaleType ScaleType {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The lowest value shown; <see cref="double.NaN"/> (the default) follows the data.</summary>
+  public double Minimum {
+    get => field;
+    set {
+      if (field.Equals(value))
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = double.NaN;
+
+  /// <summary>The highest value shown; <see cref="double.NaN"/> (the default) follows the data.</summary>
+  public double Maximum {
+    get => field;
+    set {
+      if (field.Equals(value))
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = double.NaN;
+
+  /// <summary>The distance between labels and grid lines; 0 or <see cref="double.NaN"/> (the default) picks a round one.</summary>
+  public double Interval {
+    get => field;
+    set {
+      if (field.Equals(value))
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>Whether the axis runs backwards (right to left, top to bottom).</summary>
+  public bool Inverted {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>Whether an automatic value range includes zero.</summary>
+  public bool IsStartedFromZero {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = true;
+
+  /// <summary>Whether an automatic X range leaves one interval of room before the first and after the last point.</summary>
+  public bool IsMarginVisible {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = true;
+
+  /// <summary>The length of the tick marks at the labels in pixels at 96 dpi; 0 draws none.</summary>
+  public int MajorTickLength {
+    get => field;
+    set {
+      value = Math.Max(0, value);
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = 4;
+
+  /// <summary>The labels of a <see cref="ChartScaleType.Category"/> axis, by index.</summary>
+  public string[]? Categories {
+    get => field;
+    set {
+      field = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The grid lines at every label.</summary>
+  public ChartGrid MajorGrid { get; }
+
+  /// <summary>Finer grid lines between the major ones (off by default; five per interval unless its own interval is set).</summary>
+  public ChartGrid MinorGrid { get; }
+
+  /// <summary>How the labels look and are formatted.</summary>
+  public ChartLabelStyle LabelStyle { get; }
+
+  /// <summary>Whether <see cref="Minimum"/> follows the data.</summary>
+  public bool AutoMinimum => double.IsNaN(this.Minimum);
+
+  /// <summary>Whether <see cref="Maximum"/> follows the data.</summary>
+  public bool AutoMaximum => double.IsNaN(this.Maximum);
+
+  /// <summary>Converts a value to its position along the axis, 0 at the start and 1 at the end.</summary>
+  public double ValueToPosition(double value, double min, double max) {
+    if (Math.Abs(max - min) < double.Epsilon)
+      return 0.5;
+
+    double position;
+    if (this.ScaleType == ChartScaleType.Logarithmic) {
+      if (value <= 0 || min <= 0)
+        return 0;
+
+      var logMin = Math.Log10(min);
+      position = (Math.Log10(value) - logMin) / (Math.Log10(max) - logMin);
+    } else
+      position = (value - min) / (max - min);
+
+    return this.Inverted ? 1 - position : position;
+  }
+
+  /// <summary>Converts a position along the axis (0 to 1) back to a value.</summary>
+  public double PositionToValue(double position, double min, double max) {
+    if (this.Inverted)
+      position = 1 - position;
+
+    if (this.ScaleType == ChartScaleType.Logarithmic) {
+      if (min <= 0)
+        return min;
+
+      var logMin = Math.Log10(min);
+      return Math.Pow(10, logMin + position * (Math.Log10(max) - logMin));
+    }
+
+    return min + position * (max - min);
+  }
+
+  /// <summary>Round bounds and an interval for a data range: about <paramref name="targetTickCount"/> labels at 1, 2 or 5 × 10ⁿ.</summary>
+  public static (double Min, double Max, double Interval) CalculateNiceBounds(double dataMin, double dataMax, int targetTickCount = 5) {
+    if (double.IsNaN(dataMin) || double.IsInfinity(dataMin) || double.IsNaN(dataMax) || double.IsInfinity(dataMax))
+      return (0, 1, 0.2);
+
+    if (dataMin >= dataMax) {
+      dataMax = dataMin + 1;
+      if (dataMin > 0)
+        dataMin = 0;
+    }
+
+    var range = NiceNumber(dataMax - dataMin, false);
+    var interval = NiceNumber(range / Math.Max(1, targetTickCount - 1), true);
+    var min = Math.Floor(dataMin / interval) * interval;
+    var max = Math.Ceiling(dataMax / interval) * interval;
+    return (min, max, interval);
+  }
+
+  /// <summary>A label for <paramref name="value"/>: a category, a date, or the number in <see cref="ChartLabelStyle.Format"/>.</summary>
+  public string FormatValue(double value) {
+    if (this.ScaleType == ChartScaleType.Category && this.Categories is { } categories) {
+      var index = (int)Math.Round(value);
+      if (index >= 0 && index < categories.Length)
+        return categories[index];
+    }
+
+    var format = this.LabelStyle.Format;
+    if (this.ScaleType == ChartScaleType.DateTime && value is >= -657435 and <= 2958465)
+      return DateTime.FromOADate(value).ToString(string.IsNullOrEmpty(format) ? "d" : format, CultureInfo.CurrentCulture);
+
+    if (string.IsNullOrEmpty(format))
+      return Math.Round(value, 10).ToString(CultureInfo.CurrentCulture);
+
+    try {
+      return value.ToString(format, CultureInfo.CurrentCulture);
+    } catch (FormatException) {
+      return value.ToString(CultureInfo.CurrentCulture);
+    }
+  }
+
+  /// <summary>The ticks, labels and extent the last layout pass computed.</summary>
+  internal AxisLayout Layout { get; } = new();
+
+  private static double NiceNumber(double range, bool round) {
+    var exponent = Math.Floor(Math.Log10(range));
+    var fraction = range / Math.Pow(10, exponent);
+    var nice = round
+      ? fraction < 1.5 ? 1 : fraction < 3 ? 2 : fraction < 7 ? 5 : 10
+      : fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
+    return nice * Math.Pow(10, exponent);
+  }
+}
+
+/// <summary>The grid lines of an axis.</summary>
+public sealed class ChartGrid : ChartElement {
+  /// <summary>Whether the lines are drawn.</summary>
+  public bool Enabled {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = true;
+
+  /// <summary>The lines' colour; <see cref="Color.Empty"/> takes the theme's grid colour.</summary>
+  public Color LineColor {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The lines' width in pixels at 96 dpi.</summary>
+  public int LineWidth {
+    get => field;
+    set {
+      value = Math.Max(1, value);
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  } = 1;
+
+  /// <summary>The lines' dash pattern.</summary>
+  public ChartLineStyle LineDashStyle {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The distance between the lines; 0 follows the axis (a fifth of it for the minor grid).</summary>
+  public double Interval {
+    get => field;
+    set {
+      if (field.Equals(value))
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
+  internal DashStyle Dash => this.LineDashStyle switch {
+    ChartLineStyle.Dash => DashStyle.Dash,
+    ChartLineStyle.Dot => DashStyle.Dot,
+    ChartLineStyle.DashDot => DashStyle.DashDot,
+    ChartLineStyle.DashDotDot => DashStyle.DashDotDot,
+    _ => DashStyle.Solid,
+  };
+}
+
+/// <summary>How the labels of an axis look.</summary>
+public sealed class ChartLabelStyle : ChartElement {
+  /// <summary>Whether the labels are shown.</summary>
+  public bool Enabled {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = true;
+
+  /// <summary>The number or date format (<c>N1</c>, <c>C0</c>, <c>d</c>); empty uses the general format.</summary>
+  public string? Format {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The labels' colour; <see cref="Color.Empty"/> takes the theme's text colour.</summary>
+  public Color ForeColor {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The labels' font; <see langword="null"/> takes the chart's.</summary>
+  public Font? Font {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+}
+
+/// <summary>The ticks and labels of an axis as the last layout pass computed them.</summary>
+internal sealed class AxisLayout {
+  public double[] Values = [];
+  public int[] Pixels = [];
+  public string[] Labels = [];
+  public Rectangle[] LabelBounds = [];
+  public int Count;
+
+  /// <summary>Whether the axis is drawn at all in its area.</summary>
+  public bool Shown;
+
+  /// <summary>Which edge of the plot the axis runs along.</summary>
+  public AxisEdge Edge;
+
+  /// <summary>The range and interval in effect.</summary>
+  public double Min, Max, Interval;
+
+  /// <summary>Where the labels and the title went; hit testing uses it.</summary>
+  public Rectangle Bounds;
+
+  /// <summary>Where the title went.</summary>
+  public Rectangle TitleBounds;
+
+  public void Reset() {
+    this.Count = 0;
+    this.Shown = false;
+    this.Bounds = this.TitleBounds = Rectangle.Empty;
+  }
+
+  public void Add(double value, string label) {
+    if (this.Values.Length <= this.Count) {
+      var size = Math.Max(8, this.Values.Length * 2);
+      Array.Resize(ref this.Values, size);
+      Array.Resize(ref this.Pixels, size);
+      Array.Resize(ref this.Labels, size);
+      Array.Resize(ref this.LabelBounds, size);
+    }
+
+    this.Values[this.Count] = value;
+    this.Labels[this.Count++] = label;
+  }
+}
+
+/// <summary>The edge of the plot an axis runs along.</summary>
+internal enum AxisEdge { Bottom, Left, Right, Top }

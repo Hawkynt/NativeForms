@@ -22,6 +22,8 @@ public sealed partial class WinFormsMapping {
   private const string MemberByName = "Where the importer knows the item type it writes the typed SetDisplayMember/SetValueMember instead; otherwise the name resolves through the item's [Bindable] lookup, and an item without one is its own text or value.";
   private const string BindingListChange = "{e}.ChangeType switch { global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Added => global::System.ComponentModel.ListChangedType.ItemAdded, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Removed => global::System.ComponentModel.ListChangedType.ItemDeleted, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Replaced => global::System.ComponentModel.ListChangedType.ItemChanged, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Moved => global::System.ComponentModel.ListChangedType.ItemMoved, _ => global::System.ComponentModel.ListChangedType.Reset }";
   private const string AntiAliasedPreview = "The preview always draws pages anti-aliased, as every backend draws text and curves; there is no aliased mode to choose.";
+  private const string Charting = "System.Windows.Forms.DataVisualization.Charting.";
+  private const string ChartTarget = "Hawkynt.NativeForms.Charting.";
 
   /// <summary>The mapping NativeForms ships.</summary>
   public static WinFormsMapping Default { get; } = new(CurrentVersion, CreateTypes(), CreateEnums());
@@ -1273,7 +1275,113 @@ public sealed partial class WinFormsMapping {
     Missing("DataGridViewComboBoxEditingControl", "ComboBox", WinFormsFallback.ConditionalCode, "Created by DataGridView while a cell is edited, never designed."),
     Missing("DataGridViewTextBoxEditingControl", "TextBox", WinFormsFallback.ConditionalCode, "Created by DataGridView while a cell is edited, never designed."),
     Missing("DataGridTextBox", "TextBox", WinFormsFallback.Placeholder, "Removed from .NET along with DataGrid."),
-    Missing("System.Windows.Forms.DataVisualization.Charting.Chart", "Control", WinFormsFallback.Placeholder, "No chart control; the WinForms chart is a separate package (System.Windows.Forms.DataVisualization) for .NET Framework."),
+
+    // System.Windows.Forms.DataVisualization.Charting, a package of its own on both sides: Hawkynt.NativeForms.Charting.
+    Base(Charting + "ChartElement", null, ChartTarget + "ChartElement") with {
+      Properties = [..Same("Tag")],
+    },
+    Base(Charting + "ChartNamedElement", Charting + "ChartElement", ChartTarget + "ChartNamedElement") with {
+      Properties = [..Same("Name")],
+    },
+    Base(Charting + "DataPointCustomProperties", Charting + "ChartNamedElement", null) with {
+      Note = "Series and DataPoint share these in WinForms; NativeForms lists them on ChartSeries and ChartPoint.",
+    },
+    Map(Charting + "Chart", "Control", ChartTarget + "Chart") with {
+      Note = "Series of every 2-D type but radar, polar, range, error bar, box plot, funnel, pyramid and the price-change charts (Kagi, Renko, point and figure, three line break).",
+      Properties = [
+        ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle"),
+        Rename("Palette", "ColorPalette"),
+        Rename("PaletteCustomColors", "CustomColors"),
+        Drop("AntiAliasing", "NativeForms always draws lines, shapes and text antialiased."),
+        Drop("TextAntiAliasingQuality", "Text is drawn by the platform's text engine at its quality."),
+        Drop("IsSoftShadows", "NativeForms charts draw no shadows; without ShadowOffset the setting shows nothing."),
+        Drop("SuppressExceptions", "The NativeForms chart does not throw while it lays out or paints."),
+      ],
+      Events = [
+        ..Same("Customize", "PrePaint", "PostPaint"),
+      ],
+      Methods = [
+        ..Same("ChartAreas.Add", "Series.Add", "Legends.Add", "Titles.Add"),
+        Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
+        Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
+    Map(Charting + "ChartArea", Charting + "ChartNamedElement", ChartTarget + "ChartArea") with {
+      Properties = [
+        ..Same("BackColor", "BorderColor", "BorderWidth", "Visible"),
+        Rename("AxisX", "XAxis"),
+        Rename("AxisY", "YAxis"),
+        Rename("AxisY2", "Y2Axis"),
+      ],
+    },
+    // WinForms names its axes; a NativeForms axis is the area's XAxis, YAxis or Y2Axis.
+    Map(Charting + "Axis", Charting + "ChartNamedElement", ChartTarget + "ChartAxis") with {
+      InheritsMembers = false,
+      Properties = [
+        ..Same("Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Interval", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "LabelStyle"),
+        Convert("TitleFont", WinFormsConversion.Font),
+        Rename("TitleForeColor", "TitleColor"),
+        Rename("IsReversed", "Inverted"),
+        Translate("IsLogarithmic", new() {
+          Set = "{target}.ScaleType = {value} is true ? global::Hawkynt.NativeForms.Charting.ChartScaleType.Logarithmic : global::Hawkynt.NativeForms.Charting.ChartScaleType.Linear;",
+          Get = "({target}.ScaleType == global::Hawkynt.NativeForms.Charting.ChartScaleType.Logarithmic)",
+        }),
+      ],
+    },
+    Map(Charting + "Grid", null, ChartTarget + "ChartGrid") with {
+      Properties = [..Same("Enabled", "LineColor", "LineWidth", "LineDashStyle", "Interval")],
+    },
+    Map(Charting + "LabelStyle", null, ChartTarget + "ChartLabelStyle") with {
+      Properties = [
+        ..Same("Enabled", "Format", "ForeColor"),
+        Convert("Font", WinFormsConversion.Font),
+      ],
+    },
+    Map(Charting + "Series", Charting + "DataPointCustomProperties", ChartTarget + "ChartSeries") with {
+      Note = "An imported series keeps the WinForms look: a column series of 1-pixel lines without markers unless it says otherwise.",
+      Properties = [
+        ..Same("ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "YAxisType"),
+        Rename("BorderWidth", "LineWidth"),
+        Rename("BorderDashStyle", "LineStyle"),
+        Rename("Enabled", "Visible"),
+        Convert("Font", WinFormsConversion.Font),
+      ],
+      Methods = [
+        ..Same("Points.Add", "Points.AddXY", "Points.AddY", "Points.DataBindXY", "Points.DataBindY", "Points.Clear"),
+      ],
+    },
+    Map(Charting + "DataPoint", Charting + "DataPointCustomProperties", ChartTarget + "ChartPoint") with {
+      InheritsMembers = false,
+      Properties = [
+        ..Same("Tag", "XValue", "YValues", "Label", "AxisLabel", "LegendText", "ToolTip", "Color", "MarkerStyle", "IsValueShownAsLabel", "IsEmpty"),
+      ],
+    },
+    Map(Charting + "Legend", Charting + "ChartNamedElement", ChartTarget + "ChartLegend") with {
+      Properties = [
+        ..Same("BorderColor", "BorderWidth"),
+        Rename("Docking", "Position"),
+        Rename("ForeColor", "TextColor"),
+        Rename("BackColor", "BackgroundColor"),
+        Rename("Enabled", "Visible"),
+        Convert("Font", WinFormsConversion.Font),
+      ],
+    },
+    Map(Charting + "Title", Charting + "ChartNamedElement", ChartTarget + "ChartTitle") with {
+      Properties = [
+        ..Same("Text", "ForeColor", "BackColor", "Docking", "Alignment", "Visible"),
+        Convert("Font", WinFormsConversion.Font),
+      ],
+    },
+    Map(Charting + "HitTestResult", null, ChartTarget + "ChartHitTestResult") with {
+      Properties = [
+        ..Same("Series", "PointIndex", "ChartArea", "Axis", "Object"),
+        Rename("ChartElementType", "ElementType"),
+      ],
+    },
+    Map(Charting + "ChartPaintEventArgs", null, ChartTarget + "ChartPaintEventArgs") with {
+      Note = "Draw with Graphics, the toolkit's IGraphics; ChartGraphics and its GDI+ helpers have no counterpart.",
+      Properties = [..Same("Chart")],
+    },
   ];
 
   private static IEnumerable<WinFormsEnumMap> CreateEnums() => [
@@ -1353,6 +1461,13 @@ public sealed partial class WinFormsMapping {
     EnumMap("ToolTipIcon", "ToolTipIcon", "None", "Info", "Warning", "Error"),
     EnumMap("TreeViewDrawMode", "TreeViewDrawMode", "Normal", "OwnerDrawText", "OwnerDrawAll"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
+    EnumMap(Charting + "SeriesChartType", "Charting.ChartType", "Point=Scatter", "FastPoint=Scatter", "Bubble", "Line", "Spline", "StepLine=Step", "FastLine=Line", "Bar", "StackedBar", "StackedBar100", "Column", "StackedColumn", "StackedColumn100", "Area", "SplineArea=Area", "StackedArea", "StackedArea100", "Pie", "Doughnut=Donut", "Stock=OHLC", "Candlestick", "Range=", "SplineRange=", "RangeBar=", "RangeColumn=", "Radar=", "Polar=", "ErrorBar=", "BoxPlot=", "Renko=", "ThreeLineBreak=", "Kagi=", "PointAndFigure=", "Funnel=", "Pyramid="),
+    EnumMap(Charting + "MarkerStyle", "Charting.ChartMarkerStyle", "None", "Square", "Circle", "Diamond", "Triangle", "Cross", "Star4=Star", "Star5=Star", "Star6=Star", "Star10=Star"),
+    EnumMap(Charting + "ChartDashStyle", "Charting.ChartLineStyle", "NotSet=Solid", "Dash", "DashDot", "DashDotDot", "Dot", "Solid"),
+    EnumMap(Charting + "Docking", "Charting.ChartDocking", "Top", "Right", "Bottom", "Left"),
+    EnumMap(Charting + "AxisType", "Charting.ChartAxisType", "Primary", "Secondary"),
+    EnumMap(Charting + "ChartColorPalette", "Charting.ChartColorPalette", "None=Custom", "Bright", "Grayscale", "Excel", "Light", "Pastel", "EarthTones", "SemiTransparent", "Berry", "Chocolate", "Fire", "SeaGreen", "BrightPastel"),
+    EnumMap(Charting + "ChartElementType", "Charting.ChartHitTestElement", "Nothing=None", "Title", "PlottingArea=PlotArea", "Axis", "TickMarks=Axis", "Gridlines=PlotArea", "StripLines=PlotArea", "AxisLabelImage=Axis", "AxisLabels=Axis", "AxisTitle", "ScrollBarThumbTracker=", "ScrollBarSmallDecrement=", "ScrollBarSmallIncrement=", "ScrollBarLargeDecrement=", "ScrollBarLargeIncrement=", "ScrollBarZoomReset=", "DataPoint", "DataPointLabel", "LegendArea=Legend", "LegendTitle=Legend", "LegendHeader=Legend", "LegendItem", "Annotation="),
   ];
 
   /// <summary>

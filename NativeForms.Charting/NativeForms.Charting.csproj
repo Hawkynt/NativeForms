@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Hawkynt.NativeForms.Charting</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.Charting</RootNamespace>
+    <PackageId>Hawkynt.NativeForms.Charting</PackageId>
+    <Version>1.0.0</Version>
+    <Description>Charts for NativeForms: an owner-drawn Chart control with line, spline, step, area, stacked, bar, column, pie, donut, scatter, bubble, candlestick and OHLC series, axes, legends, titles, hit testing, tooltips and selection, drawn through the toolkit's graphics in the platform's theme. A separate package, so the core stays small.</Description>
+    <PackageTags>ui;winforms;gui;cross-platform;native;chart;charting;plot;aot;trimming</PackageTags>
+
+    <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this
+         overrides the repo-wide Release DebugType=none (see Directory.Build.props). -->
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+
+    <!-- No reflection: the renderer for a chart type comes from a static table, never from scanning
+         assemblies, and a trim or AOT warning fails the build instead of reaching an app. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The repository README packed by Directory.Build.targets yields to this package's own, as in every package. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU5118</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="THIRD-PARTY-NOTICE.*.txt" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

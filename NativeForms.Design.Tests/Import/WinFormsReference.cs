@@ -30,6 +30,7 @@ internal sealed class WinFormsReference {
     var toolkit = platform.ToHashSet(StringComparer.OrdinalIgnoreCase);
     toolkit.Add(typeof(Control).Assembly.Location);
     toolkit.Add(typeof(WinForms.ControlCompat).Assembly.Location);
+    toolkit.Add(typeof(Charting.Chart).Assembly.Location);
     this.Toolkit = CSharpCompilation.Create("Toolkit", references: toolkit.Select(static p => MetadataReference.CreateFromFile(p)));
   }
 
@@ -156,8 +157,11 @@ internal static partial class WinFormsMappingValidator {
   }
 
   /// <summary>WinForms types from outside the reference pack (a separate package), checked by name only.</summary>
-  public static bool IsOutsideReferencePack(WinFormsTypeMap type)
-    => type.Source.StartsWith("System.Windows.Forms.DataVisualization.", StringComparison.Ordinal) || type.IsThirdParty;
+  public static bool IsOutsideReferencePack(WinFormsTypeMap type) => IsOutsideReferencePack(type.Source) || type.IsThirdParty;
+
+  /// <summary>Whether a WinForms type or enum name is from outside the reference pack.</summary>
+  public static bool IsOutsideReferencePack(string source)
+    => source.StartsWith("System.Windows.Forms.DataVisualization.", StringComparison.Ordinal);
 
   private static void ValidateSourceSide(WinFormsMapping mapping, WinFormsTypeMap type, WinFormsReference reference, List<string> problems) {
     if (type.Base is { } @base && mapping.FindType(@base) is null)
@@ -300,14 +304,19 @@ internal static partial class WinFormsMappingValidator {
   private static void ValidateEnum(WinFormsEnumMap map, WinFormsReference reference, List<string> problems) {
     var source = reference.Source(map.Source);
     var target = reference.Target(map.Target);
-    if (!WinFormsMapping.IsFramework(map.Source)) {
-      // A third-party enum (#473) is known by the names its mapping file lists; only the toolkit side is checked.
-      if (target is not { TypeKind: TypeKind.Enum })
+    if (!WinFormsMapping.IsFramework(map.Source) || IsOutsideReferencePack(map.Source)) {
+      // A third-party enum (#473) or one of the DataVisualization package is known by the names its mapping lists; only the toolkit side is checked.
+      if (target is not { TypeKind: TypeKind.Enum }) {
         problems.Add($"{map.Source}: no toolkit enum {map.Target}.");
-      else
-        foreach (var (from, to) in map.Members)
-          if (to is not null && target.GetMembers(to).OfType<IFieldSymbol>().All(f => !f.IsConst))
-            problems.Add($"{map.Source}.{from} → {map.Target}.{to}: no such toolkit member.");
+        return;
+      }
+
+      var members = target.GetMembers().OfType<IFieldSymbol>().Where(f => f.IsConst).Select(f => f.Name).ToHashSet();
+      foreach (var twice in map.Members.GroupBy(m => m.Key).Where(g => g.Count() > 1))
+        problems.Add($"{map.Source}.{twice.Key}: listed twice.");
+      foreach (var (from, to) in map.Members)
+        if (to is not null && !members.Contains(to))
+          problems.Add($"{map.Source}.{from} → {map.Target}.{to}: no such toolkit member.");
       return;
     }
 

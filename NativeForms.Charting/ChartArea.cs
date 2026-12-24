@@ -1,0 +1,192 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
+
+namespace Hawkynt.NativeForms.Charting;
+
+/// <summary>
+/// A plot region of a chart with its own axes; series pick theirs by <see cref="ChartSeries.ChartArea"/>.
+/// A chart with no areas uses one implicit area, so a simple chart never has to create one.
+/// </summary>
+public class ChartArea : ChartNamedElement {
+  /// <summary>An unnamed area.</summary>
+  public ChartArea() {
+    this.XAxis = new(true, ChartAxisType.Primary) { Parent = this };
+    this.YAxis = new(false, ChartAxisType.Primary) { Parent = this };
+    this.Y2Axis = new(false, ChartAxisType.Secondary) { Parent = this };
+    this.XAxis.MajorGrid.Enabled = false;
+  }
+
+  /// <summary>An area named <paramref name="name"/>.</summary>
+  public ChartArea(string name) : this() => this.Name = name;
+
+  /// <summary>The category axis along the bottom (along the left edge for bar charts).</summary>
+  public ChartAxis XAxis { get; }
+
+  /// <summary>The value axis on the left (along the bottom for bar charts).</summary>
+  public ChartAxis YAxis { get; }
+
+  /// <summary>The secondary value axis on the right, for series with <see cref="ChartAxisType.Secondary"/>.</summary>
+  public ChartAxis Y2Axis { get; }
+
+  /// <summary>The plot region's fill; <see cref="Color.Empty"/> leaves the chart's background.</summary>
+  public Color BackColor {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The plot region's frame; <see cref="Color.Empty"/> takes the theme's border colour.</summary>
+  public Color BorderColor {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The frame's width in pixels at 96 dpi; 0 (the default) draws only the axis lines.</summary>
+  public int BorderWidth {
+    get => field;
+    set {
+      value = Math.Max(0, value);
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>Whether the area and its series are shown.</summary>
+  public bool Visible {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = true;
+
+  /// <summary>What the last layout pass computed for the area.</summary>
+  internal ChartRenderContext Context { get; } = new();
+}
+
+/// <summary>The chart areas of a chart.</summary>
+public sealed class ChartAreaCollection : ChartNamedElementCollection<ChartArea> {
+  internal ChartAreaCollection(Chart owner) : base(owner, static () => new ChartArea()) { }
+}
+
+/// <summary>A text over, under or beside the chart areas.</summary>
+public class ChartTitle : ChartNamedElement {
+  /// <summary>An empty title.</summary>
+  public ChartTitle() { }
+
+  /// <summary>A title showing <paramref name="text"/>.</summary>
+  public ChartTitle(string text) => this.Text = text;
+
+  /// <summary>The text.</summary>
+  public string Text {
+    get => field;
+    set {
+      value ??= string.Empty;
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = string.Empty;
+
+  /// <summary>The font; <see langword="null"/> takes the chart's, larger and bold for the first title.</summary>
+  public Font? Font {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The colour; <see cref="Color.Empty"/> takes the theme's text colour.</summary>
+  public Color ForeColor {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The colour behind the title; <see cref="Color.Empty"/> leaves the chart's background.</summary>
+  public Color BackColor {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The side of the chart the title sits on (<see cref="ChartDocking.Top"/>, <see cref="ChartDocking.Bottom"/>, <see cref="ChartDocking.Left"/> or <see cref="ChartDocking.Right"/>).</summary>
+  public ChartDocking Docking {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = ChartDocking.Top;
+
+  /// <summary>How the text is aligned in its band.</summary>
+  public ContentAlignment Alignment {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Repaint();
+    }
+  } = ContentAlignment.MiddleCenter;
+
+  /// <summary>Whether the title is shown.</summary>
+  public bool Visible {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = true;
+
+  /// <summary>Where the last layout pass put the title.</summary>
+  internal Rectangle Bounds { get; set; }
+
+  /// <summary>The font the last layout pass resolved.</summary>
+  internal Font ResolvedFont { get; set; }
+}
+
+/// <summary>The titles of a chart.</summary>
+public sealed class ChartTitleCollection : ChartNamedElementCollection<ChartTitle> {
+  internal ChartTitleCollection(Chart owner) : base(owner, static () => new ChartTitle()) { }
+}
