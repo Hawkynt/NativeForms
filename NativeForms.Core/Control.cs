@@ -224,28 +224,38 @@ public abstract partial class Control {
   [DesignerBrowsable(false)]
   public Rectangle Bounds {
     get => _bounds;
-    set {
-      if (_bounds == value)
-        return;
+    set => this.SetBounds(value, sizeGiven: true);
+  }
 
-      var resized = _bounds.Size != value.Size;
-      var moved = _bounds.Location != value.Location;
-      _bounds = value;
-      this.PushPeerBounds();
-      this.OnBoundsChanged();
-      if (moved)
-        this.OnLocationChanged(EventArgs.Empty);
-      if (resized)
-        this.RaiseSizeEvents();
+  /// <summary>
+  /// Applies new bounds. <paramref name="sizeGiven"/> says the caller gave the size, not only a
+  /// location: a container given a size equal to its <see cref="DefaultSize"/> has been sized all the
+  /// same, so the anchor engine takes its baseline from it there and then.
+  /// </summary>
+  private void SetBounds(Rectangle value, bool sizeGiven) {
+    if (sizeGiven && _layoutBounds == default && value.Size == _bounds.Size && this.DisplayRectangle is { Width: > 0, Height: > 0 } given)
+      _layoutBounds = given;
 
-      this.Parent?.OnChildLayoutChanged(this);
-    }
+    if (_bounds == value)
+      return;
+
+    var resized = _bounds.Size != value.Size;
+    var moved = _bounds.Location != value.Location;
+    _bounds = value;
+    this.PushPeerBounds();
+    this.OnBoundsChanged();
+    if (moved)
+      this.OnLocationChanged(EventArgs.Empty);
+    if (resized)
+      this.RaiseSizeEvents();
+
+    this.Parent?.OnChildLayoutChanged(this);
   }
 
   /// <summary>The top-left corner of <see cref="Bounds"/>.</summary>
   public Point Location {
     get => this.Bounds.Location;
-    set => this.Bounds = new(value, this.Bounds.Size);
+    set => this.SetBounds(new(value, this.Bounds.Size), sizeGiven: false);
   }
 
   /// <summary>The size of <see cref="Bounds"/>.</summary>
@@ -2403,7 +2413,11 @@ public abstract partial class Control {
   private protected virtual void OnLayout() {
     var display = this.DisplayRectangle;
     var previous = _layoutBounds;
-    _layoutBounds = display;
+    // A container that still has only its default size has not been sized yet: a designer file adds
+    // the children first and sets the container's size after, and that first size must not read as
+    // an edge that moved. The baseline starts with the first size given (or the realization).
+    if (previous != default || _peer is not null || _bounds.Size != this.DefaultSize)
+      _layoutBounds = display;
     if (_controls is not { Count: > 0 } children)
       return;
 
@@ -2505,16 +2519,7 @@ public abstract partial class Control {
   }
 
   /// <summary>Routes <see cref="ControlCollection.Add"/> to the <see cref="OnChildAdding"/> hook.</summary>
-  internal void NotifyChildAdding(Control child) {
-    // The anchor engine measures edge moves from the display rectangle a child was added against. A
-    // container that starts at its default size and is never resized before its first child has had
-    // no layout pass to record that rectangle, so it is recorded here; a container without a size
-    // yet keeps "no baseline" and takes its first size without moving anything.
-    if (_layoutBounds == default && this.DisplayRectangle is { Width: > 0, Height: > 0 } display)
-      _layoutBounds = display;
-
-    this.OnChildAdding(child);
-  }
+  internal void NotifyChildAdding(Control child) => this.OnChildAdding(child);
 
   /// <summary>Routes <see cref="ControlCollection.Add"/> to the <see cref="OnChildAdded"/> hook.</summary>
   internal void NotifyChildAdded(Control child) => this.OnChildAdded(child);

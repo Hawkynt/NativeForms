@@ -556,4 +556,34 @@ internal sealed class AnchorDockTests {
 
     Assert.That(fill.Bounds, Is.EqualTo(display));
   }
+
+  [Test]
+  public void A_container_at_its_default_size_takes_its_first_size_without_moving_anchored_children() {
+    // A designer file adds the children first and sizes the container after: that first size is the
+    // design, not a resize. A new panel is 200×100 (#606), so "not sized yet" is its default size.
+    var panel = new Panel();
+    var child = MakeChild(10, 10, 380, 280);
+    child.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+    var docked = new Label { Dock = DockStyle.Top };
+    panel.Controls.Add(child);
+    panel.Controls.Add(docked);
+
+    panel.Size = new(400, 300);
+    panel.Size = new(500, 350);
+
+    Assert.That(child.Bounds, Is.EqualTo(new Rectangle(10, 10, 480, 330)));
+  }
+
+  [Test]
+  public void A_tab_page_sized_by_its_tab_control_does_not_stretch_anchored_children() {
+    var tabs = new TabControl { Bounds = new(0, 0, 800, 600) };
+    var page = new TabPage();
+    var child = MakeChild(16, 16, 300, 200);
+    child.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+    page.Controls.Add(child);
+
+    tabs.TabPages.Add(page);
+
+    Assert.That(child.Bounds, Is.EqualTo(new Rectangle(16, 16, 300, 200)));
+  }
 }
