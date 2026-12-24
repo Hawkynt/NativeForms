@@ -159,9 +159,9 @@ internal sealed class WinFormsFallbacksTests {
           if (ok)
             this.chart1.Series.Clear();
           else
-            this.statusPanel1.Width = 5;
+            this.errorDialog1.Width = 5;
           foreach (var item in items)
-            this.statusPanel1.Width = item;
+            this.errorDialog1.Width = item;
           while (ok)
             this.chart1.Series.Clear();
           for (var i = 0; i < 2; ++i)
