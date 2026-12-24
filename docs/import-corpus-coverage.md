@@ -304,6 +304,7 @@ build is compared through the designer's render; one whose original does not bui
 | fctb | `Tester_DynamicSyntaxHighlighting.Designer.cs` | 0.708 | 2/2 |
 | fctb | `Tester_PowerfulSample.Designer.cs` | 0.715 | 1/2 |
 | usercontrol | `ClearableTextBox.Designer.cs` | 0.719 | 3/3 |
+| vertical-tabs | `Form1.Designer.cs` | 0.723 | 0/2 |
 | framework | `Form1.Designer.cs` | 0.733 | 0/1 |
 | fctb | `Tester_MacrosSample.Designer.cs` | 0.734 | 2/2 |
 | fctb | `Tester_SimplestSyntaxHighlightingSample.Designer.cs` | 0.736 | 2/2 |
@@ -334,7 +335,6 @@ build is compared through the designer's render; one whose original does not bui
 | binding-source | `Form1.Designer.cs` | 0.872 | 1/3 |
 | fctb | `Tester_AutocompleteSample3.Designer.cs` | 0.874 | 2/2 |
 | darkui | `Example_Forms_Docking_DockDocument.Designer.cs` | 0.919 | 2/2 |
-| vertical-tabs | `Form1.Designer.cs` | 0.931 | 1/2 |
 | docking | `DockSample_DummyTaskList.Designer.cs` | 0.935 | 1/1 |
 | invoke | `FormInvokeSync.Designer.cs` | 0.938 | 0/3 |
 | invoke | `FormBackgroundWorker.Designer.cs` | 0.944 | 0/2 |
