@@ -62,6 +62,7 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
   private Comparison<object?>? _sortComparison;
   private Func<object?, bool>? _filterPredicate;
   private bool _suspended;
+  private CurrencyManager? _currencyManager;
 
   /// <summary>Creates a source over a list of its own, which <see cref="Add"/> and <see cref="AddNew"/> fill.</summary>
   public BindingSource() => this.Rebind();
@@ -306,8 +307,12 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
     return item;
   }
 
-  /// <summary>Commits the current edit: a new item stays, and an <see cref="IEditableObject"/> current item ends its edit.</summary>
+  /// <summary>
+  /// Commits the current edit: the controls bound to the current item through <see cref="Binding"/>s write their
+  /// values to it, a new item stays, and an <see cref="IEditableObject"/> current item ends its edit.
+  /// </summary>
   public void EndEdit() {
+    _currencyManager?.PullData();
     _pendingNew = null;
     (this.Current as IEditableObject)?.EndEdit();
   }
@@ -321,6 +326,7 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
     }
 
     (this.Current as IEditableObject)?.CancelEdit();
+    _currencyManager?.PushData();
   }
 
   /// <summary>Adds an item to the list, at the end.</summary>
@@ -472,6 +478,14 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
 
   /// <summary>Raised for a problem the source handles itself instead of throwing, such as a <see cref="DataMember"/> the data source does not have.</summary>
   public event EventHandler<BindingManagerDataErrorEventArgs>? DataError;
+
+  /// <summary>Raised after a <see cref="Binding"/> to this source moved a value, with <see cref="Binding.FormattingEnabled"/> set: how it ended, and whether to cancel.</summary>
+  public event EventHandler<BindingCompleteEventArgs>? BindingComplete;
+
+  /// <summary>The currency of this source: what the <see cref="Binding"/>s to it follow, in any <see cref="BindingContext"/>.</summary>
+  public CurrencyManager CurrencyManager => _currencyManager ??= new(this);
+
+  internal void RaiseBindingComplete(BindingCompleteEventArgs e) => this.BindingComplete?.Invoke(this, e);
 
   /// <summary>Raised when <see cref="DataMember"/> changes.</summary>
   public event EventHandler? DataMemberChanged;

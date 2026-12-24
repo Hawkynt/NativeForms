@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -41,6 +43,16 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
     context.RegisterSourceOutput(models, static (spc, symbol) => Emit(spc, symbol));
   }
 
+  /// <summary>Whether a base class has the lookup too, so this one's static members hide its.</summary>
+  private static bool HasBindableBase(INamedTypeSymbol type) {
+    for (var t = type.BaseType; t is not null; t = t.BaseType)
+      foreach (var attribute in t.GetAttributes())
+        if (attribute.AttributeClass?.ToDisplayString() == MarkerAttribute)
+          return true;
+
+    return false;
+  }
+
   private static void Emit(SourceProductionContext spc, INamedTypeSymbol type) {
     var declaredPartial = false;
     foreach (var reference in type.DeclaringSyntaxReferences)
@@ -63,32 +75,61 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
       sb.AppendLine("{");
     }
 
-    var self = type.ToDisplayString();
+    var self = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+    var properties = Properties(type);
+    var hides = HasBindableBase(type) ? "new " : "";
     sb.Append("    partial class ").Append(type.Name)
       .AppendLine(" : global::Hawkynt.NativeForms.IBindableMembers, global::Hawkynt.NativeForms.IBindableItem");
     sb.AppendLine("    {");
     sb.AppendLine("        /// <summary>The accessor for a public readable property of this type, or null.</summary>");
-    sb.AppendLine("        public static global::System.Func<object?, object?>? GetMemberAccessor(string memberName)");
+    sb.Append("        public ").Append(hides).AppendLine("static global::System.Func<object?, object?>? GetMemberAccessor(string memberName)");
     sb.AppendLine("            => memberName switch");
     sb.AppendLine("            {");
-
-    foreach (var member in type.GetMembers()) {
-      if (member is not IPropertySymbol prop
-          || prop.DeclaredAccessibility != Accessibility.Public
-          || prop.GetMethod is null
-          || prop.IsStatic
-          || prop.IsIndexer)
-        continue;
-
-      sb.Append("                \"").Append(prop.Name).Append("\" => static o => ((")
-        .Append(self).Append(")o!).").Append(prop.Name).AppendLine(",");
-    }
-
+    foreach (var prop in properties)
+      sb.Append("                ").Append(Literal(prop.Name)).Append(" => static o => ((")
+        .Append(self).Append(")o!).").Append(Identifier(prop.Name)).AppendLine(",");
+    sb.AppendLine("                _ => null,");
+    sb.AppendLine("            };");
+    sb.AppendLine();
+    sb.AppendLine("        /// <summary>A public readable property of this type as a bindable member (read, write where it has a public setter, change event where it has a NameChanged event), or null.</summary>");
+    sb.Append("        public ").Append(hides).AppendLine("static global::Hawkynt.NativeForms.BindableMember? GetBindableMember(string memberName)");
+    sb.AppendLine("            => memberName switch");
+    sb.AppendLine("            {");
+    for (var i = 0; i < properties.Count; ++i)
+      sb.Append("                ").Append(Literal(properties[i].Name)).Append(" => __NativeFormsBindableMembers._").Append(i).AppendLine(",");
     sb.AppendLine("                _ => null,");
     sb.AppendLine("            };");
     sb.AppendLine();
     sb.AppendLine("        global::System.Func<object?, object?>? global::Hawkynt.NativeForms.IBindableItem.FindMember(string memberName)");
     sb.AppendLine("            => GetMemberAccessor(memberName);");
+    sb.AppendLine();
+    sb.AppendLine("        global::Hawkynt.NativeForms.BindableMember? global::Hawkynt.NativeForms.IBindableItem.FindBindableMember(string memberName)");
+    sb.AppendLine("            => GetBindableMember(memberName);");
+    sb.AppendLine();
+
+    // The members are made on first use, all at once: a class bound only by DisplayMember never builds them.
+    sb.AppendLine("#nullable disable");
+    sb.AppendLine("        private static class __NativeFormsBindableMembers");
+    sb.AppendLine("        {");
+    for (var i = 0; i < properties.Count; ++i) {
+      var prop = properties[i];
+      var name = Identifier(prop.Name);
+      var valueType = prop.Type.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+      sb.Append("            internal static readonly global::Hawkynt.NativeForms.BindableMember _").Append(i)
+        .Append(" = global::Hawkynt.NativeForms.BindableMember.Create<").Append(self).Append(", ").Append(valueType).Append(">(")
+        .Append(Literal(prop.Name)).Append(", static o => o.").Append(name);
+      sb.Append(Writable(prop) ? $", static (o, v) => o.{name} = v" : ", null");
+      if (ChangedEvent(type, prop.Name) is { } changed) {
+        var handler = changed.IsGeneric ? $"global::Hawkynt.NativeForms.BindableMember.Adapt<{changed.Type}>(h)" : "h";
+        sb.Append(", static (o, h) => o.").Append(Identifier(changed.Name)).Append(" += ").Append(handler)
+          .Append(", static (o, h) => o.").Append(Identifier(changed.Name)).Append(" -= ").Append(handler);
+      }
+
+      sb.AppendLine(");");
+    }
+
+    sb.AppendLine("        }");
+    sb.AppendLine("#nullable enable");
     sb.AppendLine("    }");
 
     if (hasNamespace)
@@ -96,4 +137,56 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
 
     spc.AddSource($"{type.Name}.Bindable.g.cs", SourceText.From(sb.ToString(), Encoding.UTF8));
   }
+
+  /// <summary>
+  /// The public readable instance properties of the class and of the bases the project declares in source, the
+  /// nearest declaration of a name winning. Framework bases stay out: a user control would otherwise carry every
+  /// member of the toolkit's <c>Control</c>.
+  /// </summary>
+  private static List<IPropertySymbol> Properties(INamedTypeSymbol type) {
+    var found = new List<IPropertySymbol>();
+    var names = new HashSet<string>(StringComparer.Ordinal);
+    for (var t = type; t is not null && (SymbolEqualityComparer.Default.Equals(t, type) || t.DeclaringSyntaxReferences.Length > 0); t = t.BaseType)
+      foreach (var member in t.GetMembers())
+        if (member is IPropertySymbol { DeclaredAccessibility: Accessibility.Public, GetMethod: not null, IsStatic: false, IsIndexer: false, ReturnsByRef: false, ReturnsByRefReadonly: false } prop
+            && prop.GetMethod.DeclaredAccessibility == Accessibility.Public
+            && !prop.Type.IsRefLikeType && prop.Type.TypeKind is not (TypeKind.Pointer or TypeKind.FunctionPointer)
+            && names.Add(prop.Name))
+          found.Add(prop);
+
+    return found;
+  }
+
+  private static bool Writable(IPropertySymbol prop)
+    => prop.SetMethod is { DeclaredAccessibility: Accessibility.Public, IsInitOnly: false };
+
+  /// <summary>
+  /// The public <c>NameChanged</c> event (or delegate field, as hand-written controls declare it) of type
+  /// <c>EventHandler</c> or <c>EventHandler&lt;T&gt;</c> that reports the property's changes, the Windows Forms
+  /// convention.
+  /// </summary>
+  private static (string Name, string Type, bool IsGeneric)? ChangedEvent(INamedTypeSymbol type, string property) {
+    var name = property + "Changed";
+    for (var t = type; t is not null && (SymbolEqualityComparer.Default.Equals(t, type) || t.DeclaringSyntaxReferences.Length > 0); t = t.BaseType)
+      foreach (var member in t.GetMembers(name)) {
+        var handlerType = member switch {
+          IEventSymbol { DeclaredAccessibility: Accessibility.Public, IsStatic: false } e => e.Type,
+          IFieldSymbol { DeclaredAccessibility: Accessibility.Public, IsStatic: false, IsReadOnly: false } f => f.Type,
+          _ => null,
+        };
+        if (handlerType is not INamedTypeSymbol named || named.ContainingNamespace?.ToDisplayString() != "System")
+          continue;
+        if (named.Name == "EventHandler" && named.TypeArguments.Length == 0)
+          return (name, "global::System.EventHandler", false);
+        if (named.Name == "EventHandler" && named.TypeArguments.Length == 1 && named.TypeArguments[0].IsReferenceType)
+          return (name, named.TypeArguments[0].WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), true);
+      }
+
+    return null;
+  }
+
+  private static string Literal(string name) => Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(name, quote: true);
+
+  private static string Identifier(string name)
+    => Microsoft.CodeAnalysis.CSharp.SyntaxFacts.GetKeywordKind(name) != Microsoft.CodeAnalysis.CSharp.SyntaxKind.None ? "@" + name : name;
 }
