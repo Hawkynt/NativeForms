@@ -16,7 +16,7 @@ darkui | Example_Forms_Docking_DockLayers.Designer.cs | 0.315 | 0/2
 darkui | Example_Forms_Docking_DockProject.Designer.cs | 0.318 | 0/1
 darkui | Example_Forms_Docking_DockProperties.Designer.cs | 0.243 | 0/15
 darkui | Example_Forms_MainForm.Designer.cs | 0.319 | 3/5
-docking | DockSample_AboutDialog.Designer.cs | 0.866 | 6/6
+docking | DockSample_AboutDialog.Designer.cs | 0.884 | 6/6
 docking | DockSample_DummyDoc.Designer.cs | 0.950 | 1/1
 docking | DockSample_DummyOutputWindow.Designer.cs | 0.601 | 2/2
 docking | DockSample_DummyPropertyWindow.Designer.cs | 0.364 | 1/2
@@ -28,7 +28,7 @@ docking | DockSample_SplashScreen.Designer.cs | 0.595 | 0/0
 docking | DockSample_ToolWindow.Designer.cs | 1.000 | 0/0
 extend | CustomControl1.Designer.cs | 0.011 | 0/0
 extend | Form1.Designer.cs | 0.835 | 1/1
-fctb | FastColoredTextBox_GoToForm.Designer.cs | 0.738 | 3/4
+fctb | FastColoredTextBox_GoToForm.Designer.cs | 0.750 | 3/4
 fctb | FastColoredTextBox_Ruler.Designer.cs | 0.040 | 0/0
 fctb | Tester_AutoIndentCharsSample.Designer.cs | 0.822 | 2/2
 fctb | Tester_AutoIndentSample.Designer.cs | 0.741 | 5/5
@@ -74,7 +74,7 @@ fctb | Tester_TooltipSample.Designer.cs | 0.663 | 2/2
 fctb | Tester_VisibleRangeChangedDelayedSample.Designer.cs | 0.310 | 2/2
 flexgrid | MainForm.Designer.cs | 0.000 | 0/0
 formatting | Form1.Designer.cs | 0.757 | 0/12
-framework | Form1.Designer.cs | 0.733 | 0/1
+framework | Form1.Designer.cs | 0.921 | 0/1
 graphics | MainForm.Designer.cs | 0.838 | 0/9
 grid | CustomDataGridViewColumn_MainForm.Designer.cs | 0.674 | 0/3
 grid | DataGridViewPaging_MainForm.Designer.cs | 0.603 | 0/3
@@ -86,7 +86,7 @@ invoke | FormInvokeSync.Designer.cs | 0.938 | 0/3
 localized | DownloadUpdateDialog.Designer.cs | 0.000 | 0/0
 localized | RemindLaterDialog.Designer.cs | 0.000 | 0/0
 localized | UpdateDialog.Designer.cs | 0.000 | 0/0
-matching | MatchingGame_MainForm.Designer.cs | 0.614 | 0/17
+matching | MatchingGame_MainForm.Designer.cs | 0.764 | 0/17
 material | MaterialSkinExample_MainForm.Designer.cs | 0.479 | 6/13
 ookii | src_Ookii.Dialogs.WinForms_InputDialogForm.designer.cs | 0.539 | 0/5
 painting | Form1.Designer.cs | 0.946 | 0/2
@@ -95,7 +95,7 @@ print | Form1.Designer.cs | 0.380 | 0/2
 print-form | Form1.Designer.cs | 0.372 | 0/2
 print-preview | Form1.Designer.cs | 0.350 | 0/2
 print-text | Form1.Designer.cs | 0.380 | 0/2
-settings | Form1.Designer.cs | 0.956 | 2/2
+settings | Form1.Designer.cs | 0.962 | 2/2
 usercontrol | ClearableTextBox.Designer.cs | 0.719 | 3/3
 usercontrol | Form1.Designer.cs | 0.866 | 3/3
 usercontrol-guidelines | Form1.Designer.cs | 0.954 | 0/0
