@@ -78,7 +78,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | `Focus()` | method | — | Moves keyboard focus via the peer; a no-op while `CanFocus` is `false` |
 | `Focused` | `bool` | `false` | Whether the peer currently holds keyboard focus |
 | `TabIndex` | `int` | `0` | Position in the container's tab order: siblings ascend by `TabIndex` (ties keep insertion order), depth-first through nested containers — the WinForms traversal |
-| `TabStop` | `bool` | per kind | Whether Tab stops here. Until assigned it follows the kind's default: focusable controls are stops; labels, panels, group boxes, picture boxes, progress bars, scroll bars and strips are not; the menu bar opts out (Alt reaches it), matching WinForms |
+| `TabStop` | `bool` | per kind | Whether Tab stops here. Until assigned it follows the kind's default: focusable controls are stops; labels, panels, group boxes, picture boxes, progress bars, scroll bars and strips are not; the menu bar opts out (Alt reaches it); a radio button starts out of the order and follows its `Checked` ([radiobutton.md](radiobutton.md#keyboard)), matching WinForms |
 | `UseNativeWidget` | `bool?` | `null` | Whether this control realizes onto a real platform widget rather than the owner-drawn surface; `null` follows [`Application.PreferNativeWidgets`](application.md) |
 
 ### Accessibility
