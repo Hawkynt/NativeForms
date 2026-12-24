@@ -1,3 +1,4 @@
+MainForm.Designer.cs | CS1061 | NeedsAttention | 1
 MainForm.Designer.cs | Dispose | Adjusted | 1
 MainForm.Designer.cs | Font | Adjusted | 2
 MainForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -9,7 +10,6 @@ MainForm.Designer.cs | Form.Text | Same | 1
 MainForm.Designer.cs | GroupBox.Font | Convert | 1
 MainForm.Designer.cs | GroupBox.Location | Same | 1
 MainForm.Designer.cs | GroupBox.Name | Same | 1
-MainForm.Designer.cs | GroupBox.Paint | Same | 1
 MainForm.Designer.cs | GroupBox.Size | Same | 1
 MainForm.Designer.cs | GroupBox.TabIndex | Same | 1
 MainForm.Designer.cs | GroupBox.TabStop | Same | 1
@@ -105,6 +105,7 @@ MainForm.Designer.cs | this.label8.Size | Mapped | 1
 MainForm.Designer.cs | this.label8.TabIndex | Mapped | 1
 MainForm.Designer.cs | this.label8.Text | Mapped | 1
 MainForm.cs | System.Windows.Forms | Adjusted | 1
+MainForm.cs | groupBox1_Paint | NeedsAttention | 1
 Program.cs | Application.Run | Adjusted | 1
 Program.cs | EnableVisualStyles | Adjusted | 1
 Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
@@ -117,7 +118,6 @@ WinFormGraphics.csproj | Hawkynt.NativeForms | Adjusted | 1
 WinFormGraphics.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 WinFormGraphics.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
 WinFormGraphics.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
-WinFormGraphics.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 WinFormGraphics.csproj | Project | Adjusted | 1
 WinFormGraphics.csproj | TargetFramework | Adjusted | 1
 WinFormGraphics.csproj | UseWindowsForms | Adjusted | 1

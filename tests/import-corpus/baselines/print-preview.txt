@@ -56,6 +56,7 @@ Form1.Designer.cs | this.label1.Name | Mapped | 1
 Form1.Designer.cs | this.label1.Size | Mapped | 1
 Form1.Designer.cs | this.label1.TabIndex | Mapped | 1
 Form1.Designer.cs | this.label1.Text | Mapped | 1
+Form1.cs | CS0103 | NeedsAttention | 3
 Form1.cs | CS0246 | NeedsAttention | 1
 Form1.cs | CS1069 | NeedsAttention | 2
 Form1.cs | printDocument1.DocumentName = docName; | NeedsAttention | 1
@@ -71,7 +72,6 @@ Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms | Adjusted | 1
 Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
 Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
-Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 Sample_print_winform_print_preview.csproj | Project | Adjusted | 1
 Sample_print_winform_print_preview.csproj | TargetFramework | Adjusted | 1
 Sample_print_winform_print_preview.csproj | UseWindowsForms | Adjusted | 1

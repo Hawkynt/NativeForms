@@ -67,6 +67,8 @@ Form1.Designer.cs | this.tabPage2.Padding | Mapped | 1
 Form1.Designer.cs | this.tabPage2.Size | Mapped | 1
 Form1.Designer.cs | this.tabPage2.TabIndex | Mapped | 1
 Form1.Designer.cs | this.tabPage2.Text | Mapped | 1
+Form1.cs | CS0103 | NeedsAttention | 6
+Form1.cs | CS1069 | NeedsAttention | 13
 Form1.cs | Font | Adjusted | 1
 Form1.cs | System.Windows.Forms | Adjusted | 1
 Program.cs | Application.Run | Adjusted | 1
@@ -79,7 +81,6 @@ TestVerticalTabsCS.csproj | Hawkynt.NativeForms | Adjusted | 1
 TestVerticalTabsCS.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 TestVerticalTabsCS.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
 TestVerticalTabsCS.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
-TestVerticalTabsCS.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 TestVerticalTabsCS.csproj | Import | Adjusted | 1
 TestVerticalTabsCS.csproj | Project | Adjusted | 1
 TestVerticalTabsCS.csproj | Properties/Resources.Designer.cs | Adjusted | 1
@@ -87,5 +88,5 @@ TestVerticalTabsCS.csproj | Properties/Settings.Designer.cs | Adjusted | 1
 TestVerticalTabsCS.csproj | Reference | Adjusted | 6
 TestVerticalTabsCS.csproj | TargetFrameworkVersion | Adjusted | 1
 TestVerticalTabsCS.csproj | app.manifest | Adjusted | 1
-TestVerticalTabsCS.csproj | build | Succeeded | 1
+TestVerticalTabsCS.csproj | build | Failed | 1
 TestVerticalTabsCS.csproj | forms | 1 | 1

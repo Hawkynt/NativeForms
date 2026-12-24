@@ -10300,7 +10300,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`FillMode`](#fillmode) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeParts`](#themeparts) · [`ThemeResource`](#themeresource)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeParts`](#themeparts) · [`ThemeResource`](#themeresource)
 
 #### `AnimatedImage`
 
@@ -10420,15 +10420,6 @@ Implements `ITheme`.
 | `SelectionBackground` | `Color SelectionBackground { get; }` | Background of a selected item. |
 | `SelectionText` | `Color SelectionText { get; }` | Text color on a selected item. |
 | `WindowBackground` | `Color WindowBackground { get; }` | Background of a top-level window. |
-
-#### `FillMode`
-
-Which points `FillPath` counts as inside, with the names and values of GDI+'s `System.Drawing.Drawing2D.FillMode`.
-
-| Value | Numeric | Summary |
-| --- | --- | --- |
-| `Alternate` | `0` | The even-odd rule: a point is inside when a ray from it crosses the outlines an odd number of times, so a figure inside another cuts a hole whichever way it is wound. GDI+'s default for a path. |
-| `Winding` | `1` | The nonzero winding rule: a point is inside unless the outlines wind around it as often one way as the other. |
 
 #### `Font`
 
@@ -10580,7 +10571,6 @@ The drawing surface passed to a control's paint handler. A minimal, immediate-mo
 | `Ellipsize` | `string Ellipsize(string text, Font font, int maxWidth)` | Fits `text` to `maxWidth` pixels: the same string when it already fits, otherwise the longest prefix of whole grapheme clusters that fits together with a trailing "…" — or "…" alone. Empty when not even "…" fits or the width is zero or negative. Measured with `MeasureText`, so the answer is what this surface will draw; results are memoized, so a repaint allocates nothing. |
 | `FillEllipse` | `void FillEllipse(Color color, Rectangle bounds)` | Fills an ellipse inscribed in the given bounds. |
 | `FillGradient` | `void FillGradient(Color start, Color end, Rectangle bounds, GradientDirection direction, int radius = 0)` | Fills a rectangle — rounded when `radius` is positive — with a linear gradient: the first row (or column) is `start`, the last `end`, every channel including alpha linear in between. The radius is clamped to half the shorter side. |
-| `FillPath` | `void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = 0)` | Fills a path of several closed figures as one shape: `points` holds the figures' vertices one after the other, `figureLengths` how many belong to each, and `fillMode` decides what is inside where figures overlap — by the default `Alternate` rule a figure inside another is a hole, as in a GDI+ `GraphicsPath`. Vertices are pixel corners, as for `FillPolygon`; a figure of fewer than three points adds nothing, and lengths beyond the points given are cut short. |
 | `FillPolygon` | `void FillPolygon(Color color, ReadOnlySpan<Point> points)` | Fills the polygon through `points` by the nonzero winding rule (a self-intersecting star is filled solid). The vertices are pixel corners, as for `FillRectangle`: a polygon on the corners of a rectangle fills exactly that rectangle. Fewer than three points fill nothing. |
 | `FillRectangle` | `void FillRectangle(Color color, Rectangle bounds)` | Fills a rectangle with a solid color. |
 | `FillRoundedRectangle` | `void FillRoundedRectangle(Color color, Rectangle bounds, int radius)` | Fills a rectangle whose corners are rounded with the given radius; a radius of at least half the smaller dimension yields a pill/circle. |

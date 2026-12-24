@@ -1,10 +1,11 @@
+Form1.Designer.cs | Button.Click | Same | 1
 Form1.Designer.cs | Button.Font | Convert | 1
 Form1.Designer.cs | Button.Location | Same | 1
 Form1.Designer.cs | Button.Name | Same | 1
 Form1.Designer.cs | Button.Size | Same | 1
 Form1.Designer.cs | Button.TabIndex | Same | 1
 Form1.Designer.cs | Button.Text | Same | 1
-Form1.Designer.cs | CS1061 | NeedsAttention | 1
+Form1.Designer.cs | CS0123 | NeedsAttention | 1
 Form1.Designer.cs | Dispose | Adjusted | 1
 Form1.Designer.cs | Font | Adjusted | 2
 Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -53,8 +54,11 @@ Form1.Designer.cs | this.label1.Name | Mapped | 1
 Form1.Designer.cs | this.label1.Size | Mapped | 1
 Form1.Designer.cs | this.label1.TabIndex | Mapped | 1
 Form1.Designer.cs | this.label1.Text | Mapped | 1
-Form1.cs | Button1_Click | NeedsAttention | 1
-Form1.cs | CS1069 | NeedsAttention | 2
+Form1.cs | CS0103 | NeedsAttention | 1
+Form1.cs | CS0144 | NeedsAttention | 1
+Form1.cs | CS0246 | NeedsAttention | 1
+Form1.cs | CS1061 | NeedsAttention | 1
+Form1.cs | CS1069 | NeedsAttention | 4
 Form1.cs | printDocument1.Print(); | NeedsAttention | 1
 Program.cs | Application.Run | Adjusted | 1
 Program.cs | CS0246 | NeedsAttention | 2
