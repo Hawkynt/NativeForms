@@ -293,6 +293,27 @@ internal sealed class ToolkitCatalogTests {
   public void Given_AContainer_When_EventsAreListed_Then_TheEventCarriesItsArguments(string type, string name, string arguments)
     => Assert.That(Catalog.Find(type)?.FindEvent(name)?.ArgumentsTypeName, Does.EndWith("." + arguments));
 
+  // #449: the grid's editing pipeline reaches the property grid and the events page.
+  [TestCase("ShowCellErrors", true)]
+  [TestCase("ShowEditingIcon", true)]
+  [TestCase("ShowRowErrors", true)]
+  [TestCase("StandardTab", false)]
+  public void Given_DataGridView_When_Listed_Then_TheEditingSwitchIsDesignableWithItsWinFormsDefault(string property, bool expected) {
+    var grid = Catalog.Find("DataGridView")!;
+    Assert.That(grid.GetDefaultValue(Property(grid, property)), Is.EqualTo(expected));
+  }
+
+  [TestCase("CellFormatting", "DataGridViewCellFormattingEventArgs")]
+  [TestCase("CellParsing", "DataGridViewCellParsingEventArgs")]
+  [TestCase("CellValueChanged", "DataGridViewCellEventArgs")]
+  [TestCase("CellValidated", "DataGridViewCellEventArgs")]
+  [TestCase("DataError", "DataGridViewDataErrorEventArgs")]
+  [TestCase("EditingControlShowing", "DataGridViewEditingControlShowingEventArgs")]
+  [TestCase("CellErrorTextNeeded", "DataGridViewCellErrorTextNeededEventArgs")]
+  [TestCase("RowErrorTextNeeded", "DataGridViewRowErrorTextNeededEventArgs")]
+  public void Given_DataGridView_When_EventsAreListed_Then_TheEditingEventCarriesItsArguments(string name, string arguments)
+    => Assert.That(Catalog.Find("DataGridView")?.FindEvent(name)?.ArgumentsTypeName, Does.EndWith("." + arguments));
+
   [Test]
   public void Given_Splitter_When_Listed_Then_TheToolboxOffersItUnderContainersAndLayout() {
     var splitter = Catalog.Find("Splitter");
