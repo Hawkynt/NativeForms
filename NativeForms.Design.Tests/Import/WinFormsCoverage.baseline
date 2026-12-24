@@ -1,9 +1,9 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 21
-members mapped: 790
-members not mapped: 582
+members dropped: 24
+members mapped: 801
+members not mapped: 571
 members unsupported: 13
 types mapped: 36
 types partial: 26
@@ -47,8 +47,6 @@ member Control.BackgroundImageChanged: not mapped
 member Control.BackgroundImageLayout: not mapped
 member Control.BackgroundImageLayoutChanged: not mapped
 member Control.BindingContextChanged: not mapped
-member Control.CausesValidation: not mapped
-member Control.CausesValidationChanged: not mapped
 member Control.ChangeUICues: not mapped
 member Control.DataBindings: unsupported
 member Control.GiveFeedback: not mapped
@@ -58,8 +56,6 @@ member Control.MouseCaptureChanged: not mapped
 member Control.QueryAccessibilityHelp: not mapped
 member Control.QueryContinueDrag: not mapped
 member Control.Site: not mapped
-member Control.Validated: not mapped
-member Control.Validating: not mapped
 member DataGrid.AllowNavigation: not mapped
 member DataGrid.AllowNavigationChanged: not mapped
 member DataGrid.AllowSorting: not mapped
@@ -289,8 +285,6 @@ member ErrorProvider.DataSource: unsupported
 member Form.AutoSize: not mapped
 member Form.AutoSizeChanged: not mapped
 member Form.AutoSizeMode: not mapped
-member Form.AutoValidate: not mapped
-member Form.AutoValidateChanged: not mapped
 member Form.IsMdiContainer: unsupported
 member Form.MdiChildActivate: not mapped
 member Form.MdiChildrenMinimizedAnchorBottom: not mapped
@@ -523,10 +517,7 @@ member ToolStripContainer.TopToolStripPanelVisible: not mapped
 member ToolStripContentPanel.Load: not mapped
 member ToolStripContentPanel.RenderMode: not mapped
 member ToolStripContentPanel.RendererChanged: not mapped
-member ToolStripControlHost.CausesValidation: not mapped
 member ToolStripControlHost.Site: not mapped
-member ToolStripControlHost.Validated: not mapped
-member ToolStripControlHost.Validating: not mapped
 member ToolStripItem.AccessibleDescription: not mapped
 member ToolStripItem.AccessibleName: not mapped
 member ToolStripItem.AccessibleRole: not mapped
@@ -601,8 +592,6 @@ member UpDownBase.UpDownAlign: not mapped
 member UserControl.AutoSize: not mapped
 member UserControl.AutoSizeChanged: not mapped
 member UserControl.AutoSizeMode: not mapped
-member UserControl.AutoValidate: not mapped
-member UserControl.AutoValidateChanged: not mapped
 member UserControl.Load: not mapped
 type BindingNavigator: unsupported
 type BindingSource: unsupported
