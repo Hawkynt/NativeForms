@@ -100,4 +100,4 @@ usercontrol | ClearableTextBox.Designer.cs | 0.719 | 3/3
 usercontrol | Form1.Designer.cs | 0.866 | 3/3
 usercontrol-guidelines | Form1.Designer.cs | 0.954 | 0/0
 usercontrol-guidelines | UserControl1.Designer.cs | 0.250 | 0/0
-vertical-tabs | Form1.Designer.cs | 0.931 | 1/2
+vertical-tabs | Form1.Designer.cs | 0.723 | 0/2
