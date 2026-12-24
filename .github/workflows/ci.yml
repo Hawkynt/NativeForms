@@ -31,21 +31,43 @@ jobs:
       package-readme-os: ubuntu-latest
       # No coverage leg here — the real signal is the autopilot and the screenshots below.
       coverage: false
-      # Generated files follow main; they do not gate the merge train. A batch of several pull requests
-      # adds the types and rows of all of them, so each one's committed README type count, API reference,
-      # docs/winforms-import.md, docs/import-corpus-coverage.md and WinFormsCoverage.baseline is stale on the
-      # batch even though every one of them was current on its own. On merge-train the package-README check
-      # is off and the currency tests regenerate their documents instead of comparing them; a mapping row
-      # that regressed still fails. generate.yml refreshes them on main after the landing. Pull requests
-      # keep asserting all of them.
-      package-readme: ${{ github.ref_name != 'merge-train' }}
+      # Generated files are main-only (.github/generated-files.txt): a pull request does not commit them,
+      # and generate.yml refreshes them on main after each landing. So everywhere but main (pull-request
+      # branches, merge-train) the package-README check is off, its lint runs in the package-readme job
+      # below, and the currency tests regenerate their documents instead of comparing them. What still
+      # fails is behaviour: a coverage row that regressed, a toolkit member left unmapped. On main (the
+      # release run) every generated file is asserted as before.
+      package-readme: ${{ github.ref == 'refs/heads/main' }}
       # GNOME Keyring for LibSecretStoreTests (#245). The test starts it on a private D-Bus session bus,
       # never on the runner's own, so it needs only the binaries.
       setup-command: >-
-        ${{ github.ref_name == 'merge-train' && 'echo NATIVEFORMS_REGENERATE_DOCS=1 >> "$GITHUB_ENV";' || '' }}
+        ${{ github.ref != 'refs/heads/main' && 'echo NATIVEFORMS_REGENERATE_DOCS=1 >> "$GITHUB_ENV";' || '' }}
         if [ "$RUNNER_OS" = Linux ]; then
         sudo apt-get update && sudo apt-get install -y --no-install-recommends gnome-keyring libsecret-1-0 dbus;
         fi
+
+  # The package-README lint without the drift check, off main (see package-readme above): `write` rewrites
+  # the API sections from the built assemblies and fails only on what the template forbids (a missing or
+  # misplaced heading, a relative link, a README that is not packed). The rewritten files are discarded.
+  package-readme:
+    name: Package READMEs (lint)
+    if: ${{ github.ref != 'refs/heads/main' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      - uses: Hawkynt/RepositoryTemplate/package-readme@v1
+        with:
+          mode: write
 
   import-corpus:
     name: Import corpus (${{ matrix.os }})
