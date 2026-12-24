@@ -125,7 +125,7 @@ Calendar.Designer.cs | Button.Size | Same | 4
 Calendar.Designer.cs | Button.TabIndex | Same | 4
 Calendar.Designer.cs | Button.Text | Same | 4
 Calendar.Designer.cs | CS0123 | NeedsAttention | 7
-Calendar.Designer.cs | CS1061 | NeedsAttention | 3
+Calendar.Designer.cs | CS1061 | NeedsAttention | 2
 Calendar.Designer.cs | CheckBox.Anchor | Convert | 2
 Calendar.Designer.cs | CheckBox.CheckedChanged | Same | 2
 Calendar.Designer.cs | CheckBox.Location | Same | 2
@@ -134,6 +134,7 @@ Calendar.Designer.cs | CheckBox.Size | Same | 2
 Calendar.Designer.cs | CheckBox.TabIndex | Same | 2
 Calendar.Designer.cs | CheckBox.Text | Same | 2
 Calendar.Designer.cs | ComboBox.Anchor | Convert | 1
+Calendar.Designer.cs | ComboBox.FormattingEnabled | Same | 1
 Calendar.Designer.cs | ComboBox.Location | Same | 1
 Calendar.Designer.cs | ComboBox.Name | Same | 1
 Calendar.Designer.cs | ComboBox.SelectedIndexChanged | Same | 1
@@ -661,8 +662,9 @@ ChartControl.cs | chart3.Series["ErrorBar"]["ErrorBarSeries"] = "DataSeries"; | 
 ChartControl.cs | chart4.Series[0].Font = new Font("Trebuchet MS", 8, FontStyle.Bold); | NeedsAttention | 1
 ChartControl.cs | chart4.Series[0]["CollectedToolTip"] = "Other"; | NeedsAttention | 1
 CollectionEditors.Designer.cs | CS0123 | NeedsAttention | 5
-CollectionEditors.Designer.cs | CS1061 | NeedsAttention | 2
+CollectionEditors.Designer.cs | CS1061 | NeedsAttention | 1
 CollectionEditors.Designer.cs | ComboBox.Enter | Same | 1
+CollectionEditors.Designer.cs | ComboBox.FormattingEnabled | Same | 1
 CollectionEditors.Designer.cs | ComboBox.Location | Same | 1
 CollectionEditors.Designer.cs | ComboBox.Name | Same | 1
 CollectionEditors.Designer.cs | ComboBox.Size | Same | 1
@@ -773,13 +775,12 @@ CollectionEditors.Designer.cs | this.textBox1.Size | Mapped | 1
 CollectionEditors.Designer.cs | this.textBox1.TabIndex | Mapped | 1
 CollectionEditors.cs | CS0246 | NeedsAttention | 4
 CollectionEditors.cs | CS1061 | NeedsAttention | 4
-CollectionEditors.cs | CS1729 | NeedsAttention | 1
 CollectionEditors.cs | SelectedObject | NeedsAttention | 1
 ComboBoxes.Designer.cs | CS0123 | NeedsAttention | 1
-ComboBoxes.Designer.cs | CS1061 | NeedsAttention | 12
 ComboBoxes.Designer.cs | ComboBox.DropDownHeight | Same | 2
 ComboBoxes.Designer.cs | ComboBox.DropDownStyle | Convert | 9
 ComboBoxes.Designer.cs | ComboBox.FlatStyle | Convert | 10
+ComboBoxes.Designer.cs | ComboBox.FormattingEnabled | Same | 12
 ComboBoxes.Designer.cs | ComboBox.Location | Same | 13
 ComboBoxes.Designer.cs | ComboBox.Name | Same | 13
 ComboBoxes.Designer.cs | ComboBox.SelectedIndexChanged | Same | 1
@@ -947,11 +948,11 @@ ComboBoxes.Designer.cs | this.label1.Name | Mapped | 1
 ComboBoxes.Designer.cs | this.label1.Size | Mapped | 1
 ComboBoxes.Designer.cs | this.label1.TabIndex | Mapped | 1
 ComboBoxes.Designer.cs | this.label1.Text | Mapped | 1
-ComboBoxes.cs | CS0103 | NeedsAttention | 1
+ComboBoxes.cs | CS0103 | NeedsAttention | 2
 ComboBoxes.cs | CS0234 | NeedsAttention | 2
 ComboBoxes.cs | CS0246 | NeedsAttention | 2
-ComboBoxes.cs | CS1061 | NeedsAttention | 1
-ComboBoxesWithScrollBars.Designer.cs | CS1061 | NeedsAttention | 9
+ComboBoxes.cs | dataBoundComboBox.DisplayMember = TestDataSources.PersonDisplayMember | NeedsAttention | 1
+ComboBoxesWithScrollBars.Designer.cs | CS1061 | NeedsAttention | 6
 ComboBoxesWithScrollBars.Designer.cs | CheckBox.Location | Same | 6
 ComboBoxesWithScrollBars.Designer.cs | CheckBox.Margin | Same | 6
 ComboBoxesWithScrollBars.Designer.cs | CheckBox.Name | Same | 6
@@ -960,6 +961,7 @@ ComboBoxesWithScrollBars.Designer.cs | CheckBox.TabIndex | Same | 6
 ComboBoxesWithScrollBars.Designer.cs | CheckBox.Text | Same | 6
 ComboBoxesWithScrollBars.Designer.cs | ComboBox.DrawItem | Same | 3
 ComboBoxesWithScrollBars.Designer.cs | ComboBox.DropDownStyle | Convert | 2
+ComboBoxesWithScrollBars.Designer.cs | ComboBox.FormattingEnabled | Same | 3
 ComboBoxesWithScrollBars.Designer.cs | ComboBox.IntegralHeight | Same | 3
 ComboBoxesWithScrollBars.Designer.cs | ComboBox.Location | Same | 3
 ComboBoxesWithScrollBars.Designer.cs | ComboBox.Margin | Same | 3
@@ -1313,7 +1315,7 @@ DataGridViewTest.Designer.cs | Button.Size | Same | 2
 DataGridViewTest.Designer.cs | Button.TabIndex | Same | 2
 DataGridViewTest.Designer.cs | Button.Text | Same | 2
 DataGridViewTest.Designer.cs | CS0123 | NeedsAttention | 3
-DataGridViewTest.Designer.cs | CS1061 | NeedsAttention | 17
+DataGridViewTest.Designer.cs | CS1061 | NeedsAttention | 16
 DataGridViewTest.Designer.cs | ColumnHeadersDefaultCellStyle | Adjusted | 1
 DataGridViewTest.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 DataGridViewTest.Designer.cs | Columns.AddRange | Adjusted | 1
@@ -1342,6 +1344,7 @@ DataGridViewTest.Designer.cs | NumericUpDown.Location | Same | 1
 DataGridViewTest.Designer.cs | NumericUpDown.Name | Same | 1
 DataGridViewTest.Designer.cs | NumericUpDown.Size | Same | 1
 DataGridViewTest.Designer.cs | NumericUpDown.TabIndex | Same | 1
+DataGridViewTest.Designer.cs | NumericUpDown.TextAlign | Convert | 1
 DataGridViewTest.Designer.cs | NumericUpDown.ValueChanged | Same | 1
 DataGridViewTest.Designer.cs | System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft | Adjusted | 2
 DataGridViewTest.Designer.cs | System.Windows.Forms.HorizontalAlignment.Right | Adjusted | 1
@@ -2030,8 +2033,8 @@ DragDrop.cs | CS0117 | NeedsAttention | 17
 DragDrop.cs | CS0123 | NeedsAttention | 2
 DragDrop.cs | CS0144 | NeedsAttention | 8
 DragDrop.cs | CS0165 | NeedsAttention | 8
-DragDrop.cs | CS0246 | NeedsAttention | 12
-DragDrop.cs | CS1061 | NeedsAttention | 86
+DragDrop.cs | CS0246 | NeedsAttention | 10
+DragDrop.cs | CS1061 | NeedsAttention | 87
 ErrorProviderTest.Designer.cs | Button.Click | Same | 1
 ErrorProviderTest.Designer.cs | Button.Location | Same | 1
 ErrorProviderTest.Designer.cs | Button.Name | Same | 1
@@ -2389,8 +2392,8 @@ ListViewTest.Designer.cs | Form.AutoScaleMode | Convert | 1
 ListViewTest.Designer.cs | Form.Name | Same | 1
 ListViewTest.Designer.cs | Form.Text | Same | 1
 ListViewTest.Designer.cs | ImageList.ColorDepth | Convert | 1
+ListViewTest.Designer.cs | ImageList.ImageSize | Same | 1
 ListViewTest.Designer.cs | ImageList.TransparentColor | Same | 3
-ListViewTest.Designer.cs | ImageSize | Adjusted | 1
 ListViewTest.Designer.cs | ListView.Anchor | Convert | 1
 ListViewTest.Designer.cs | ListView.Dock | Convert | 1
 ListViewTest.Designer.cs | ListView.HideSelection | Same | 1
@@ -2427,6 +2430,7 @@ ListViewTest.Designer.cs | this.AutoScaleMode | Mapped | 1
 ListViewTest.Designer.cs | this.Controls.Add | Mapped | 5
 ListViewTest.Designer.cs | this.LargeImageList | Mapped | 1
 ListViewTest.Designer.cs | this.LargeImageList.ColorDepth | Mapped | 1
+ListViewTest.Designer.cs | this.LargeImageList.ImageSize | Mapped | 1
 ListViewTest.Designer.cs | this.LargeImageList.TransparentColor | Mapped | 1
 ListViewTest.Designer.cs | this.Name | Mapped | 1
 ListViewTest.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
@@ -2495,9 +2499,9 @@ ListViewTest.cs | CS0103 | NeedsAttention | 1
 ListViewTest.cs | CS0117 | NeedsAttention | 3
 ListViewTest.cs | CS0123 | NeedsAttention | 2
 ListViewTest.cs | CS0246 | NeedsAttention | 16
-ListViewTest.cs | CS1061 | NeedsAttention | 12
+ListViewTest.cs | CS1061 | NeedsAttention | 11
 ListViewTest.cs | CS1501 | NeedsAttention | 4
-ListViewTest.cs | CS1503 | NeedsAttention | 4
+ListViewTest.cs | CS1503 | NeedsAttention | 2
 ListViewTest.cs | HorizontalAlignment.Center | Adjusted | 1
 ListViewTest.cs | HorizontalAlignment.Left | Adjusted | 3
 ListViewTest.cs | View.Details | Adjusted | 1
@@ -2972,7 +2976,7 @@ MultipleControls.Designer.cs | Button.TabIndex | Same | 1
 MultipleControls.Designer.cs | Button.Text | Same | 1
 MultipleControls.Designer.cs | CS0117 | NeedsAttention | 1
 MultipleControls.Designer.cs | CS0123 | NeedsAttention | 1
-MultipleControls.Designer.cs | CS1061 | NeedsAttention | 10
+MultipleControls.Designer.cs | CS1061 | NeedsAttention | 7
 MultipleControls.Designer.cs | CheckBox.Location | Same | 2
 MultipleControls.Designer.cs | CheckBox.Name | Same | 2
 MultipleControls.Designer.cs | CheckBox.Size | Same | 2
@@ -2980,10 +2984,12 @@ MultipleControls.Designer.cs | CheckBox.TabIndex | Same | 2
 MultipleControls.Designer.cs | CheckBox.Text | Same | 2
 MultipleControls.Designer.cs | CheckBox.ThreeState | Same | 1
 MultipleControls.Designer.cs | CheckedListBox.BackColor | Same | 2
+MultipleControls.Designer.cs | CheckedListBox.FormattingEnabled | Same | 2
 MultipleControls.Designer.cs | CheckedListBox.Location | Same | 2
 MultipleControls.Designer.cs | CheckedListBox.Name | Same | 2
 MultipleControls.Designer.cs | CheckedListBox.Size | Same | 2
 MultipleControls.Designer.cs | CheckedListBox.TabIndex | Same | 2
+MultipleControls.Designer.cs | ComboBox.FormattingEnabled | Same | 1
 MultipleControls.Designer.cs | ComboBox.Location | Same | 1
 MultipleControls.Designer.cs | ComboBox.Name | Same | 1
 MultipleControls.Designer.cs | ComboBox.Size | Same | 1
@@ -3303,7 +3309,6 @@ MultipleControls.cs | CS0246 | NeedsAttention | 7
 MultipleControls.cs | CS1061 | NeedsAttention | 5
 MultipleControls.cs | CS1501 | NeedsAttention | 5
 MultipleControls.cs | CS1503 | NeedsAttention | 3
-MultipleControls.cs | CS1729 | NeedsAttention | 2
 MultipleControls.cs | HorizontalAlignment.Center | Adjusted | 1
 MultipleControls.cs | HorizontalAlignment.Left | Adjusted | 3
 MultipleControls.cs | View.Details | Adjusted | 1
@@ -3883,7 +3888,7 @@ ScrollableControls.Designer.cs | Button.Name | Same | 17
 ScrollableControls.Designer.cs | Button.Size | Same | 17
 ScrollableControls.Designer.cs | Button.TabIndex | Same | 17
 ScrollableControls.Designer.cs | Button.Text | Same | 17
-ScrollableControls.Designer.cs | CS1061 | NeedsAttention | 10
+ScrollableControls.Designer.cs | CS1061 | NeedsAttention | 9
 ScrollableControls.Designer.cs | CS1729 | NeedsAttention | 8
 ScrollableControls.Designer.cs | ClientSize | Mapped | 1
 ScrollableControls.Designer.cs | Controls.Add | Mapped | 14
@@ -3905,6 +3910,7 @@ ScrollableControls.Designer.cs | Label.Name | Same | 7
 ScrollableControls.Designer.cs | Label.Size | Same | 7
 ScrollableControls.Designer.cs | Label.TabIndex | Same | 7
 ScrollableControls.Designer.cs | Label.Text | Same | 7
+ScrollableControls.Designer.cs | ListBox.FormattingEnabled | Same | 1
 ScrollableControls.Designer.cs | ListBox.ItemHeight | Same | 1
 ScrollableControls.Designer.cs | ListBox.Location | Same | 1
 ScrollableControls.Designer.cs | ListBox.Name | Same | 1
@@ -4297,7 +4303,6 @@ Splitter.Designer.cs | this.splitContainer1.TabIndex | Mapped | 1
 TaskDialogSamples.cs | CS0103 | NeedsAttention | 59
 TaskDialogSamples.cs | CS0117 | NeedsAttention | 4
 TaskDialogSamples.cs | CS0200 | NeedsAttention | 1
-TaskDialogSamples.cs | CS0234 | NeedsAttention | 10
 TaskDialogSamples.cs | CS0246 | NeedsAttention | 41
 TaskDialogSamples.cs | CS1503 | NeedsAttention | 8
 TextBoxes.Designer.cs | Dispose | Adjusted | 1
@@ -5061,7 +5066,6 @@ TrackBars.Designer.cs | trackBar1.BeginInit | Adjusted | 1
 TrackBars.Designer.cs | trackBar1.EndInit | Adjusted | 1
 TrackBars.cs | CS0103 | NeedsAttention | 6
 TrackBars.cs | CS0246 | NeedsAttention | 20
-TrackBars.cs | CS1061 | NeedsAttention | 1
 TreeViewTest.Designer.cs | Dispose | Adjusted | 1
 TreeViewTest.Designer.cs | Form.AutoScaleMode | Convert | 1
 TreeViewTest.Designer.cs | Form.BackColor | Same | 1
@@ -5105,7 +5109,7 @@ UserControls/UserControlWithFontNameEditor.cs | CS0118 | NeedsAttention | 1
 UserControls/UserControlWithFontNameEditor.cs | CS0246 | NeedsAttention | 32
 UserControls/UserControlWithObjectCollectionEditor.cs | CS0118 | NeedsAttention | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | CS0246 | NeedsAttention | 10
-VisualStylesButtons.cs | CS0103 | NeedsAttention | 19
+VisualStylesButtons.cs | CS0103 | NeedsAttention | 18
 VisualStylesButtons.cs | CS0115 | NeedsAttention | 2
 VisualStylesButtons.cs | CS0117 | NeedsAttention | 18
 VisualStylesButtons.cs | CS0120 | NeedsAttention | 2
