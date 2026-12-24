@@ -586,4 +586,20 @@ internal sealed class AnchorDockTests {
 
     Assert.That(child.Bounds, Is.EqualTo(new Rectangle(16, 16, 300, 200)));
   }
+
+  [Test]
+  public void Pages_added_to_a_tab_control_before_it_is_sized_do_not_stretch_anchored_children() {
+    var page = new TabPage();
+    var child = MakeChild(16, 16, 300, 200);
+    child.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+    page.Controls.Add(child);
+    var tabs = new TabControl();
+    tabs.TabPages.Add(page);
+    var form = new Form { Size = new(800, 600) };
+
+    tabs.Dock = DockStyle.Fill;
+    form.Controls.Add(tabs);
+
+    Assert.That(child.Bounds, Is.EqualTo(new Rectangle(16, 16, 300, 200)));
+  }
 }

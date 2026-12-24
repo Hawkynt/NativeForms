@@ -577,20 +577,30 @@ public class TabControl : OwnerDrawnControl {
 
   /// <summary>Called by <see cref="TabPageCollection.Add"/> after the page joined the list.</summary>
   internal void OnPageAdded(TabPage page) {
-    this.OnPageAdopted(page);
+    this.OnPageAdopted(page, place: false);
     this.Controls.Add(page);
+    // Placed once it is a child, so the page knows whether the tab control around it has its size yet
+    // and does not take the content area of a default-sized one as its anchor baseline.
+    this.PlaceAdoptedPage(page);
   }
 
   /// <summary>Selection and geometry bookkeeping for a page that just joined <see cref="TabPages"/> —
   /// shared by <see cref="TabPageCollection.Add"/> and the designer-style
   /// <c>Controls.Add(tabPage)</c> route.</summary>
-  private void OnPageAdopted(TabPage page) {
+  private void OnPageAdopted(TabPage page, bool place = true) {
     if (_selectedIndex < 0)
       _selectedIndex = 0;
 
     page.Visible = this.TabPages.Count - 1 == _selectedIndex;
+    if (place)
+      this.PlaceAdoptedPage(page);
+  }
+
+  /// <summary>Gives a new page its bounds: a realized control lays out again (the new tab can wrap a
+  /// multiline strip into another row), an unrealized one hands the page its content area.</summary>
+  private void PlaceAdoptedPage(TabPage page) {
     if (this.IsRealized)
-      this.PerformLayout(); // the new tab can wrap a multiline strip into another row
+      this.PerformLayout();
     else
       page.Bounds = this.GetContentArea();
 

@@ -233,7 +233,8 @@ public abstract partial class Control {
   /// same, so the anchor engine takes its baseline from it there and then.
   /// </summary>
   private void SetBounds(Rectangle value, bool sizeGiven) {
-    if (sizeGiven && _layoutBounds == default && value.Size == _bounds.Size && this.DisplayRectangle is { Width: > 0, Height: > 0 } given)
+    if (sizeGiven && _layoutBounds == default && value.Size == _bounds.Size && value.Size == this.DefaultSize
+        && (this.Parent?.HasLayoutSize ?? true) && this.DisplayRectangle is { Width: > 0, Height: > 0 } given)
       _layoutBounds = given;
 
     if (_bounds == value)
@@ -2415,8 +2416,9 @@ public abstract partial class Control {
     var previous = _layoutBounds;
     // A container that still has only its default size has not been sized yet: a designer file adds
     // the children first and sets the container's size after, and that first size must not read as
-    // an edge that moved. The baseline starts with the first size given (or the realization).
-    if (previous != default || _peer is not null || _bounds.Size != this.DefaultSize)
+    // an edge that moved. The same holds inside such a container (a tab page a default-sized tab
+    // control sized). The baseline starts with the first real size (or the realization).
+    if (previous != default || this.HasLayoutSize)
       _layoutBounds = display;
     if (_controls is not { Count: > 0 } children)
       return;
@@ -2515,6 +2517,25 @@ public abstract partial class Control {
         height = HeightAt(child, width, height);
 
       child.Bounds = new(x, y, width, height);
+    }
+  }
+
+  /// <summary>
+  /// Whether this control has the size it is laid out at: it is realized, or neither it nor a
+  /// container around it still has only its non-empty <see cref="DefaultSize"/> without having been
+  /// given a size (<see cref="_layoutBounds"/> records that).
+  /// </summary>
+  private bool HasLayoutSize {
+    get {
+      for (var control = this; control is not null; control = control.Parent) {
+        if (control._peer is not null)
+          return true;
+
+        if (control._layoutBounds == default && control._bounds.Size == control.DefaultSize && !control._bounds.Size.IsEmpty)
+          return false;
+      }
+
+      return true;
     }
   }
 
