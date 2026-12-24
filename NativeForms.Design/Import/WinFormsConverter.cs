@@ -46,7 +46,8 @@ public static class WinFormsConverter {
   /// </summary>
   internal static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources, IReadOnlyCollection<string> referenced,
       IReadOnlyCollection<string> referencedConverted,
-      string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null) {
+      string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null,
+      bool keepFrameworkFont = false) {
     ArgumentNullException.ThrowIfNull(sources);
     report ??= new();
     mapping ??= WinFormsMapping.Default;
@@ -54,6 +55,7 @@ public static class WinFormsConverter {
     var files = new Dictionary<string, string>(sources, ProjectImporter.Paths);
     var forms = new List<string>();
     var controls = new HashSet<string>(ProjectImporter.Paths);
+    var designed = keepFrameworkFont ? DesignedTypes(sources) : null;
     foreach (var (file, designer) in sources) {
       cancellationToken.ThrowIfCancellationRequested();
       if (!file.EndsWith(DesignerSuffix, StringComparison.OrdinalIgnoreCase) || !designer.Contains("InitializeComponent", StringComparison.Ordinal))
@@ -78,6 +80,8 @@ public static class WinFormsConverter {
       files[file] = fallback.Designer;
       if (fallback.CodeBehind.Length > 0)
         files[codeFile] = fallback.CodeBehind;
+      if (designed is not null && rootType != "UserControl" && KeepFrameworkFont(file, files[file], files.GetValueOrDefault(codeFile, ""), designed, report) is { } kept)
+        files[file] = kept;
     }
 
     WinFormsLegacy.Apply(files, report, cancellationToken);
@@ -139,6 +143,43 @@ public static class WinFormsConverter {
       .Any(n => n is QualifiedNameSyntax or MemberAccessExpressionSyntax && n.ToString().StartsWith(prefix, StringComparison.Ordinal));
   }
 
+  /// <summary>The font every form of a .NET Framework project was designed and run in: its default there.</summary>
+  internal const string FrameworkDefaultFont = "new System.Drawing.Font(\"Microsoft Sans Serif\", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))";
+
+  /// <summary>
+  /// A form of a .NET Framework project that relies on the default font gets it written out, as
+  /// Microsoft's own migration advice does with <c>Application.SetDefaultFont</c>: its
+  /// <c>AutoScaleDimensions</c> were measured in that font, and only the same font scales by 1.
+  /// A form on a third-party base (<c>MetroForm</c>, <c>DockContent</c>) gets it as well: that base ran in
+  /// the same default. A form derived from another designed type of the project and a user control
+  /// inherit it from the form they derive from or sit on.
+  /// </summary>
+  private static string? KeepFrameworkFont(string file, string designer, string code, HashSet<string> designed, MigrationReport report) {
+    var doc = DesignDocument.Parse(designer);
+    if (doc.HasErrors || !doc.HasInitializeComponent)
+      return null;
+
+    var baseType = CodeBehind.BaseTypeName(code, doc.Header)
+      ?? (doc.Header.BaseType.Length > 0 ? CodeBehind.SimpleTypeName(doc.Header.BaseType) : null);
+    if (baseType is null || designed.Contains(baseType) || doc.Statements.Any(s => s.Kind is DesignStatementKind.Property or DesignStatementKind.Opaque && s.Target == DesignDocument.RootName && s.Member == "Font"))
+      return null;
+
+    doc.SetProperty(DesignDocument.RootName, "Font", new(DesignValueKind.Constructed, FrameworkDefaultFont));
+    report.Add(new(file, 0, "Font", MigrationOutcome.Adjusted,
+      "Kept Microsoft Sans Serif 8.25 pt, the .NET Framework default font the form was designed in, so AutoScaleMode.Font does not rescale it."));
+    return doc.Write();
+  }
+
+  /// <summary>The names of the types the project's designer files design.</summary>
+  private static HashSet<string> DesignedTypes(IReadOnlyDictionary<string, string> sources) {
+    var names = new HashSet<string>(StringComparer.Ordinal);
+    foreach (var (file, designer) in sources)
+      if (file.EndsWith(DesignerSuffix, StringComparison.OrdinalIgnoreCase) && designer.Contains("InitializeComponent", StringComparison.Ordinal))
+        names.Add(DesignDocument.Parse(designer).Header.Name);
+
+    return names;
+  }
+
   private static IEnumerable<MetadataReference> SourceReferences(string? directory, MigrationReport report) {
     if (directory is null || !File.Exists(Path.Combine(directory, "System.Windows.Forms.dll"))) {
       report.Add(new("", 0, "Microsoft.WindowsDesktop.App.Ref", MigrationOutcome.NeedsAttention,
@@ -197,7 +238,7 @@ internal sealed partial class ProjectConversion {
     var prepared = this.RewriteResources(sources, token);
     var own = sources.Keys.Select(f => Path.Combine(_root, f)).ToArray();
     var result = WinFormsConverter.Convert(prepared, _solution?.Referenced(_project, own) ?? [], _solution?.ReferencedConverted(_project, own) ?? [],
-      report: _report, cancellationToken: token, mapping: mapping);
+      report: _report, cancellationToken: token, mapping: mapping, keepFrameworkFont: _netFramework);
     this.SwapSuitePackages(mapping, result);
     if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
         && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))

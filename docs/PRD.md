@@ -3637,6 +3637,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       moved, resized or vanished, a diff picture and an HTML report, worst first.
       Scores and controls in place ratchet in `tests/import-corpus/visual.txt` (`ImportVisualTests`); the
       `visual` job of `import-corpus-wide.yml` runs the core set weekly, the wide set on demand.
+- [x] .NET Framework forms keep their look (#605): a project that ran on .NET Framework (no SDK, or a
+      first target framework `net20`–`net481`) gets Microsoft Sans Serif 8.25 pt, its default font, on
+      every form that does not set `Font` (a third-party base such as `MetroForm` included), so
+      `AutoScaleMode.Font` against the designed `6×13` scales by 1; forms derived from a form of the
+      project and user controls inherit it, .NET projects are left alone, and each form reports the
+      change (`NetFrameworkFontImportTests`).
 
 ### 17.14 XAML and WebForms import
 
