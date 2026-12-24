@@ -1300,7 +1300,7 @@ internal sealed partial class Autopilot {
       // at all. Each entry is a control whose properties clear its gate (PRD §12).
       foreach (var name in new[]
                {
-                         "basics.check", "basics.link", "basics.progressHalf", "input.track", "input.hscroll",
+                         "basics.check", "basics.progressHalf", "input.track", "input.hscroll",
                          "input.vscroll", "ribbon.styleCombo", "ribbon.calendarDay", "lists.statusList",
                      }) {
         var part = _form.Part<Control>(name);
@@ -1311,6 +1311,7 @@ internal sealed partial class Autopilot {
       foreach (var (name, why) in new[]
                {
                          ("basics.radioSmall", "no platform radio draws an image beside its caption"),
+                         ("basics.link", "no platform hyperlink holds two links in one caption"),
                          ("lists.listBox", "its icons and multi-selection mode need the painter"),
                          ("lists.checkedList", "a platform list would drop its row check boxes"),
                          ("lists.comboList", "a stock combo shows no per-item icons"),
