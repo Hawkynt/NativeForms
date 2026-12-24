@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Hawkynt/NativeForms/blob/main/docs/schemas/winforms-mapping.schema.json",
+  "title": "NativeForms WinForms import mapping file",
+  "description": "Maps third-party WinForms controls onto NativeForms for the importer; see docs/winforms-import-mapping-files.md. The importer also accepts // and /* */ comments and trailing commas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "name", "version"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": 1, "description": "The format version; this reader understands 1." },
+    "name": { "type": "string", "minLength": 1, "description": "The suite's name, for the report." },
+    "description": { "type": "string" },
+    "version": { "type": "integer", "minimum": 1, "description": "The file's own version, for the report." },
+    "namespaces": { "type": "array", "items": { "$ref": "#/$defs/dottedName" }, "description": "The suite's namespaces; by default those of the types listed." },
+    "packages": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remove": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "PackageReference or Reference names a converted project drops." },
+        "add": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "version"],
+            "properties": { "id": { "type": "string", "minLength": 1 }, "version": { "type": "string", "minLength": 1 } }
+          },
+          "description": "Packages a converted project that uses the suite gets."
+        }
+      }
+    },
+    "types": { "type": "array", "items": { "$ref": "#/$defs/type" } },
+    "enums": { "type": "array", "items": { "$ref": "#/$defs/enum" } }
+  },
+  "$defs": {
+    "dottedName": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" },
+    "fallback": { "enum": ["placeholder", "conditionalCode", "shim"] },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": { "$ref": "#/$defs/dottedName", "description": "The full name of the third-party type." },
+        "base": { "$ref": "#/$defs/dottedName", "description": "The type whose members it inherits: a WinForms type or another entry." },
+        "target": { "$ref": "#/$defs/dottedName", "description": "The NativeForms type (a simple name is in Hawkynt.NativeForms), or a full name." },
+        "fallback": { "$ref": "#/$defs/fallback", "description": "What a type without a target becomes." },
+        "note": { "type": "string" },
+        "isBase": { "type": "boolean", "description": "Only a base for other entries; not used as a control." },
+        "inheritsMembers": { "type": "boolean", "description": "false: only the members listed here, nothing from the base." },
+        "properties": { "type": "array", "items": { "$ref": "#/$defs/member" } },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/member" } },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/member" } }
+      }
+    },
+    "member": {
+      "oneOf": [
+        { "type": "string", "minLength": 1, "description": "The same member under the same name." },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "kind"],
+          "properties": {
+            "source": { "type": "string", "minLength": 1, "description": "The member's name, or a dotted path (Values.Text)." },
+            "kind": { "enum": ["same", "rename", "convert", "translate", "compat", "drop", "unsupported"] },
+            "target": { "type": "string", "minLength": 1 },
+            "conversion": { "enum": ["enum", "font", "image", "cursor", "uri", "eventArgs"] },
+            "args": { "type": "string", "description": "The NativeForms event-args type of a renamed or converted event." },
+            "type": { "type": "string", "description": "The member's type (a property), or its parameter types, comma-separated (a method), for the checks." },
+            "note": { "type": "string" },
+            "fallback": { "$ref": "#/$defs/fallback" },
+            "rule": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "set": { "type": "string", "description": "Statements for a write; {target}, {value}, {value.N}." },
+                "get": { "type": "string", "description": "An expression for a read; {target}." },
+                "event": { "type": "string", "description": "The NativeForms event a handler subscribes to." },
+                "args": { "type": "string", "description": "An expression for the original arguments; {target}, {sender}, {e}." },
+                "call": { "type": "string", "description": "Statements for a call; {target}, {0}, {1}, ..." }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "enum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "target", "members"],
+      "properties": {
+        "source": { "$ref": "#/$defs/dottedName" },
+        "target": { "$ref": "#/$defs/dottedName", "description": "The full name of the NativeForms enum." },
+        "members": { "type": "object", "additionalProperties": { "type": ["string", "null"] }, "description": "Each member's NativeForms member; null for one without." }
+      }
+    }
+  }
+}

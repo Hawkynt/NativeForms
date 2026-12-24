@@ -57,6 +57,35 @@ internal sealed class WinFormsShippedMappingTests {
       "a change to one Krypton file goes into the other");
   }
 
+  [Test]
+  public void Given_TheSchemaForEditors_Then_ItListsTheSettingsTheReaderTakes() {
+    using var schema = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(RepositoryRoot(), "docs", "schemas", "winforms-mapping.schema.json")));
+    var root = schema.RootElement;
+    var defs = root.GetProperty("$defs");
+    static string[] Keys(System.Text.Json.JsonElement e) => [.. e.GetProperty("properties").EnumerateObject().Select(p => p.Name)];
+    var member = defs.GetProperty("member").GetProperty("oneOf")[1];
+
+    Assert.Multiple(() => {
+      Assert.That(Keys(root), Is.EquivalentTo(WinFormsMappingFile.FileKeys));
+      Assert.That(Keys(root.GetProperty("properties").GetProperty("packages")), Is.EquivalentTo(WinFormsMappingFile.PackagesKeys));
+      Assert.That(Keys(root.GetProperty("properties").GetProperty("packages").GetProperty("properties").GetProperty("add").GetProperty("items")), Is.EquivalentTo(WinFormsMappingFile.PackageKeys));
+      Assert.That(Keys(defs.GetProperty("type")), Is.EquivalentTo(WinFormsMappingFile.TypeKeys));
+      Assert.That(Keys(member), Is.EquivalentTo(WinFormsMappingFile.MemberKeys));
+      Assert.That(Keys(member.GetProperty("properties").GetProperty("rule")), Is.EquivalentTo(WinFormsMappingFile.RuleKeys));
+      Assert.That(Keys(defs.GetProperty("enum")), Is.EquivalentTo(WinFormsMappingFile.EnumKeys));
+      Assert.That(root.GetProperty("properties").GetProperty("format").GetProperty("const").GetInt32(), Is.EqualTo(WinFormsMappingFile.FormatVersion));
+    });
+  }
+
+  [Test]
+  public void Given_AShippedFile_Then_ItsSchemaLinkLeadsToTheSchema() {
+    foreach (var source in Directory.EnumerateFiles(Path.Combine(RepositoryRoot(), "NativeForms.Design", "Import", "Mappings"), "*.json")) {
+      using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(source));
+      var link = json.RootElement.GetProperty("$schema").GetString()!;
+      Assert.That(File.Exists(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, link))), Is.True, source);
+    }
+  }
+
   private static IEnumerable<string> Names() => Files().Select(f => Path.GetFileName(f)!);
 
   internal static string RepositoryRoot() {

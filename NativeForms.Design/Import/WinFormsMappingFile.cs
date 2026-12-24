@@ -213,14 +213,18 @@ public sealed partial class WinFormsMappingFile {
 
   #region Reading
 
+  /// <summary>The settings of a file, a type, a member and a rule; docs/schemas/winforms-mapping.schema.json lists the same.</summary>
+  internal static readonly string[] FileKeys = ["$schema", "format", "name", "description", "version", "namespaces", "packages", "types", "enums"],
+    TypeKeys = ["source", "base", "target", "fallback", "note", "isBase", "inheritsMembers", "properties", "events", "methods"],
+    MemberKeys = ["source", "kind", "target", "conversion", "args", "type", "note", "fallback", "rule"],
+    RuleKeys = ["set", "get", "event", "args", "call"],
+    PackagesKeys = ["remove", "add"], PackageKeys = ["id", "version"], EnumKeys = ["source", "target", "members"];
+
   /// <summary>Turns the JSON tree into the mapping's records, collecting every problem.</summary>
   private sealed class Reader(string path) {
     public List<WinFormsMappingError> Errors { get; } = [];
 
-    private static readonly string[] _fileKeys = ["$schema", "format", "name", "description", "version", "namespaces", "packages", "types", "enums"];
-    private static readonly string[] _typeKeys = ["source", "base", "target", "fallback", "note", "isBase", "inheritsMembers", "properties", "events", "methods"];
-    private static readonly string[] _memberKeys = ["source", "kind", "target", "conversion", "args", "type", "note", "fallback", "rule"];
-    private static readonly string[] _ruleKeys = ["set", "get", "event", "args", "call"];
+    private static readonly string[] _fileKeys = FileKeys, _typeKeys = TypeKeys, _memberKeys = MemberKeys, _ruleKeys = RuleKeys;
 
     public WinFormsMappingFile? File(JsonTree root) {
       if (!this.Object(root, "The file", _fileKeys))
@@ -279,14 +283,14 @@ public sealed partial class WinFormsMappingFile {
 
       List<string> remove = [];
       List<WinFormsPackage> add = [];
-      if (root.Member("packages") is { } packages && this.Object(packages, "packages", "remove", "add")) {
+      if (root.Member("packages") is { } packages && this.Object(packages, "packages", PackagesKeys)) {
         if (packages.Member("remove") is { } r && this.Array(r, "packages.remove"))
           foreach (var item in r.Items!)
             if (this.String(item, "packages.remove[]") is { } id)
               remove.Add(id);
         if (packages.Member("add") is { } a && this.Array(a, "packages.add"))
           foreach (var item in a.Items!)
-            if (this.Object(item, "A package", "id", "version") && this.RequiredString(item, "id") is { } id && this.RequiredString(item, "version") is { } ver)
+            if (this.Object(item, "A package", PackageKeys) && this.RequiredString(item, "id") is { } id && this.RequiredString(item, "version") is { } ver)
               add.Add(new(id, ver));
       }
 
@@ -545,7 +549,7 @@ public sealed partial class WinFormsMappingFile {
     }
 
     private WinFormsEnumMap? Enum(JsonTree node) {
-      if (!this.Object(node, "An enum", "source", "target", "members"))
+      if (!this.Object(node, "An enum", EnumKeys))
         return null;
 
       var source = this.RequiredString(node, "source");
