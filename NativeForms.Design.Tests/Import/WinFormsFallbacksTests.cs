@@ -62,9 +62,17 @@ internal sealed class WinFormsFallbacksTests {
     }
     """;
 
+  // The fixture's example of an unsupported member, pinned here so the built-in table can map it later
+  // without the fixture losing its example.
+  private static readonly WinFormsMapping Mapping = WinFormsMappingFile.Merge(WinFormsMapping.Default, [WinFormsMappingFile.Parse("""
+    { "format": 1, "name": "Fixture", "version": 1,
+      "types": [ { "source": "System.Windows.Forms.ImageList", "base": "System.ComponentModel.Component", "target": "ImageList",
+                   "methods": [ { "source": "Images.SetKeyName", "kind": "unsupported", "fallback": "conditionalCode", "note": "The fixture's unsupported member." } ] } ] }
+    """, "fixture.json")]);
+
   // The expectations are written with \n; a checkout with \r\n gives the raw strings those.
   private static WinFormsFallbackResult Run()
-    => WinFormsFallbacks.Apply("MainForm.Designer.cs", Designer.ReplaceLineEndings("\n"), "MainForm.cs", CodeBehind.ReplaceLineEndings("\n"));
+    => WinFormsFallbacks.Apply("MainForm.Designer.cs", Designer.ReplaceLineEndings("\n"), "MainForm.cs", CodeBehind.ReplaceLineEndings("\n"), Mapping);
 
   [Test]
   public void Inline_statements_do_not_swallow_siblings_or_move_hooks_outside_the_class() {
@@ -179,7 +187,7 @@ internal sealed class WinFormsFallbacksTests {
       }
       """;
 
-    var result = WinFormsFallbacks.Apply("MainForm.Designer.cs", Designer.ReplaceLineEndings("\n"), "MainForm.cs", code.ReplaceLineEndings("\n"));
+    var result = WinFormsFallbacks.Apply("MainForm.Designer.cs", Designer.ReplaceLineEndings("\n"), "MainForm.cs", code.ReplaceLineEndings("\n"), Mapping);
     var tree = CSharpSyntaxTree.ParseText(result.CodeBehind);
     var original = CSharpSyntaxTree.ParseText(result.CodeBehind, new CSharpParseOptions(preprocessorSymbols: [WinFormsFallbacks.OriginalSymbol]));
     var guarded = result.Report.Items.Where(i => i.File == "MainForm.cs").ToList();
@@ -211,7 +219,7 @@ internal sealed class WinFormsFallbacksTests {
 
   [Test]
   public void Given_FilesWithCrLf_Then_TheRewrittenFilesKeepCrLf() {
-    var result = WinFormsFallbacks.Apply("MainForm.Designer.cs", Designer.ReplaceLineEndings("\r\n"), "MainForm.cs", CodeBehind.ReplaceLineEndings("\r\n"));
+    var result = WinFormsFallbacks.Apply("MainForm.Designer.cs", Designer.ReplaceLineEndings("\r\n"), "MainForm.cs", CodeBehind.ReplaceLineEndings("\r\n"), Mapping);
 
     Assert.Multiple(() => {
       Assert.That(result.Designer.Replace("\r\n", ""), Does.Not.Contain('\n'));
