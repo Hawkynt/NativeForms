@@ -90,7 +90,7 @@ src/Ookii.Dialogs.WinForms/InputDialog.designer.cs | Dispose | Adjusted | 1
 src/Ookii.Dialogs.WinForms/InputDialog.designer.cs | components | Mapped | 1
 src/Ookii.Dialogs.WinForms/InputDialog.designer.cs | source | Form | 1
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS0103 | NeedsAttention | 1
-src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS0234 | NeedsAttention | 3
+src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS0234 | NeedsAttention | 2
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS0246 | NeedsAttention | 7
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS1061 | NeedsAttention | 3
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS1069 | NeedsAttention | 5

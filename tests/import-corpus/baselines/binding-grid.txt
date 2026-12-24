@@ -7,7 +7,6 @@ Form1.Designer.cs | this.AutoScaleMode | Mapped | 1
 Form1.Designer.cs | this.ClientSize | Mapped | 1
 Form1.Designer.cs | this.Text | Mapped | 1
 Form1.Designer.cs | this.components | Mapped | 1
-Form1.cs | CS0246 | NeedsAttention | 3
 Form1.cs | CS1069 | NeedsAttention | 4
 Form1.cs | System.Windows.Forms | Adjusted | 1
 Form2.Designer.cs | Dispose | Adjusted | 1
@@ -29,7 +28,7 @@ Form2.Designer.cs | this.StartPosition | Mapped | 1
 Form2.Designer.cs | this.SuspendLayout | Mapped | 1
 Form2.Designer.cs | this.Text | Mapped | 1
 Form2.cs | CS0246 | NeedsAttention | 8
-Form2.cs | CS1061 | NeedsAttention | 2
+Form2.cs | CS1061 | NeedsAttention | 4
 Form2.cs | ColumnHeadersHeightSizeMode | Adjusted | 2
 Form2.cs | System.Windows.Forms | Adjusted | 1
 Navigate_data.csproj | Form1.Designer.cs | Adjusted | 1

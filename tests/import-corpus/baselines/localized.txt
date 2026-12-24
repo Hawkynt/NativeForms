@@ -161,9 +161,10 @@ RemindLaterDialog.Designer.cs | Button.TextAlign | Convert | 1
 RemindLaterDialog.Designer.cs | Button.TextImageRelation | Convert | 1
 RemindLaterDialog.Designer.cs | CS0200 | NeedsAttention | 1
 RemindLaterDialog.Designer.cs | CS0234 | NeedsAttention | 2
-RemindLaterDialog.Designer.cs | CS1061 | NeedsAttention | 9
+RemindLaterDialog.Designer.cs | CS1061 | NeedsAttention | 8
 RemindLaterDialog.Designer.cs | ComboBox.Dock | Convert | 1
 RemindLaterDialog.Designer.cs | ComboBox.DropDownStyle | Convert | 1
+RemindLaterDialog.Designer.cs | ComboBox.FormattingEnabled | Same | 1
 RemindLaterDialog.Designer.cs | ComboBox.Location | Same | 1
 RemindLaterDialog.Designer.cs | ComboBox.Margin | Same | 1
 RemindLaterDialog.Designer.cs | ComboBox.Name | Same | 1

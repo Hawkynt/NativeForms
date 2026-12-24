@@ -51,7 +51,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.Label` | `Label` | 48 | 5 of 7 |
 | `System.Windows.Forms.LinkLabel` | `LinkLabel` | 1 | 0 of 2 |
 | `System.Windows.Forms.ListBox` | `ListBox` | 0 | 0 of 15 |
-| `System.Windows.Forms.ListControl` (base) | `ListControl` | 0 | 0 of 16 |
+| `System.Windows.Forms.ListControl` (base) | `ListControl` | 0 | 1 of 16 |
 | `System.Windows.Forms.ListView` | `ListView` | 1 | 6 of 53 |
 | `System.Windows.Forms.MainMenu` | `MenuStrip` | 0 | 0 of 2 |
 | `System.Windows.Forms.MaskedTextBox` | `MaskedTextBox` | 0 | 0 of 23 |
@@ -82,7 +82,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.Timer` | `Timer` | 4 | 3 of 4 |
 | `System.Windows.Forms.ToolBar` | `ToolStrip` | 0 | 0 of 5 |
 | `System.Windows.Forms.ToolBarButton` | `ToolStripButton` | 0 | 0 of 11 |
-| `System.Windows.Forms.ToolStrip` | `ToolStrip` | 4 | 0 of 1 |
+| `System.Windows.Forms.ToolStrip` | `ToolStrip` | 4 | 1 of 1 |
 | `System.Windows.Forms.ToolStripButton` | `ToolStripButton` | 5 | 3 of 5 |
 | `System.Windows.Forms.ToolStripComboBox` | `ToolStripComboBox` | 0 | 0 of 16 |
 | `System.Windows.Forms.ToolStripControlHost` (base) | `ToolStripControlHost` | 0 | 1 of 8 |
@@ -177,7 +177,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `Label`: `Image`, `LiveSetting`
 - `LinkLabel`: `LinkClicked`, `LinkVisited`
 - `ListBox`: `BorderStyle`, `ColumnWidth`, `DrawItem`, `DrawMode`, `HorizontalExtent`, `HorizontalScrollbar`, `IntegralHeight`, `ItemHeight`, `MeasureItem`, `MultiColumn`, `ScrollAlwaysVisible`, `SelectedIndexChanged`, `SelectionMode`, `Sorted`, `UseTabStops`
-- `ListControl`: `DataSource`, `DataSourceChanged`, `DisplayMember`, `DisplayMemberChanged`, `Format`, `FormatInfo`, `FormatInfoChanged`, `FormatString`, `FormatStringChanged`, `FormattingEnabled`, `FormattingEnabledChanged`, `SelectedIndex`, `SelectedValue`, `SelectedValueChanged`, `ValueMember`, `ValueMemberChanged`
+- `ListControl`: `DataSource`, `DataSourceChanged`, `DisplayMember`, `DisplayMemberChanged`, `Format`, `FormatInfo`, `FormatInfoChanged`, `FormatString`, `FormatStringChanged`, `FormattingEnabledChanged`, `SelectedIndex`, `SelectedValue`, `SelectedValueChanged`, `ValueMember`, `ValueMemberChanged`
 - `ListView`: `Activation`, `AfterLabelEdit`, `Alignment`, `BackgroundImageTiled`, `BeforeLabelEdit`, `BorderStyle`, `CacheVirtualItems`, `CheckBoxes`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `GridLines`, `GroupCollapsedStateChanged`, `GroupImageList`, `GroupTaskLinkClick`, `HeaderStyle`, `HotTracking`, `HoverSelection`, `ItemActivate`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `LabelEdit`, `LabelWrap`, `LargeImageList`, `OwnerDraw`, `RetrieveVirtualItem`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SearchForVirtualItem`, `SelectedIndexChanged`, `ShowGroups`, `ShowItemToolTips`, `SmallImageList`, `Sorting`, `StateImageList`, `TileSize`, `VirtualItemsSelectionRangeChanged`, `VirtualListSize`, `VirtualMode`
 - `MainMenu`: `Collapse`, `RightToLeft`
 - `MaskedTextBox`: `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `Culture`, `CutCopyMaskFormat`, `HidePromptOnLeave`, `InsertKeyMode`, `IsOverwriteModeChanged`, `Mask`, `MaskChanged`, `MaskInputRejected`, `PasswordChar`, `PromptChar`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `SelectedText`, `SkipLiterals`, `TextAlign`, `TextAlignChanged`, `TextMaskFormat`, `TypeValidationCompleted`, `UseSystemPasswordChar`
@@ -207,7 +207,6 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `Timer`: `Tag`
 - `ToolBar`: `ButtonClick`, `ButtonDropDown`, `DropDownArrows`, `ImageList`, `ShowToolTips`
 - `ToolBarButton`: `DropDownMenu`, `Enabled`, `ImageIndex`, `ImageKey`, `PartialPush`, `Pushed`, `Style`, `Tag`, `Text`, `ToolTipText`, `Visible`
-- `ToolStrip`: `ImageList`
 - `ToolStripButton`: `CheckStateChanged`, `CheckedChanged`
 - `ToolStripComboBox`: `AutoCompleteMode`, `AutoCompleteSource`, `DropDown`, `DropDownClosed`, `DropDownHeight`, `DropDownStyle`, `DropDownStyleChanged`, `DropDownWidth`, `FlatStyle`, `IntegralHeight`, `MaxDropDownItems`, `MaxLength`, `SelectedIndexChanged`, `Sorted`, `TextChanged`, `TextUpdate`
 - `ToolStripControlHost`: `CausesValidation`, `Enter`, `KeyDown`, `KeyUp`, `Leave`, `Validated`, `Validating`

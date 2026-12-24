@@ -6,7 +6,6 @@ Form1.Designer.cs | Button.Size | Same | 1
 Form1.Designer.cs | Button.TabIndex | Same | 1
 Form1.Designer.cs | Button.Text | Same | 1
 Form1.Designer.cs | CS0123 | NeedsAttention | 1
-Form1.Designer.cs | CS0234 | NeedsAttention | 1
 Form1.Designer.cs | Dispose | Adjusted | 1
 Form1.Designer.cs | Font | Adjusted | 2
 Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1

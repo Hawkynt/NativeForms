@@ -1,14 +1,12 @@
 DarkUI.sln | build | Failed | 1
 DarkUI.sln | forms | 11 | 1
 DarkUI/Controls/DarkButton.cs | CS0103 | NeedsAttention | 10
-DarkUI/Controls/DarkButton.cs | CS0115 | NeedsAttention | 6
-DarkUI/Controls/DarkButton.cs | CS0117 | NeedsAttention | 5
+DarkUI/Controls/DarkButton.cs | CS0115 | NeedsAttention | 4
+DarkUI/Controls/DarkButton.cs | CS0117 | NeedsAttention | 4
 DarkUI/Controls/DarkButton.cs | CS0246 | NeedsAttention | 4
 DarkUI/Controls/DarkButton.cs | OnPaint | NeedsAttention | 1
 DarkUI/Controls/DarkButton.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkCheckBox.cs | CS0103 | NeedsAttention | 10
-DarkUI/Controls/DarkCheckBox.cs | CS0115 | NeedsAttention | 2
-DarkUI/Controls/DarkCheckBox.cs | CS0117 | NeedsAttention | 1
 DarkUI/Controls/DarkCheckBox.cs | OnPaint | NeedsAttention | 1
 DarkUI/Controls/DarkCheckBox.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkComboBox.cs | CS0103 | NeedsAttention | 17
@@ -24,8 +22,8 @@ DarkUI/Controls/DarkContextMenu.cs | CS0103 | NeedsAttention | 1
 DarkUI/Controls/DarkContextMenu.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkDropdownItem.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkDropdownList.cs | CS0103 | NeedsAttention | 13
-DarkUI/Controls/DarkDropdownList.cs | CS0115 | NeedsAttention | 10
-DarkUI/Controls/DarkDropdownList.cs | CS0117 | NeedsAttention | 9
+DarkUI/Controls/DarkDropdownList.cs | CS0115 | NeedsAttention | 8
+DarkUI/Controls/DarkDropdownList.cs | CS0117 | NeedsAttention | 8
 DarkUI/Controls/DarkDropdownList.cs | CS0534 | NeedsAttention | 2
 DarkUI/Controls/DarkDropdownList.cs | CS1061 | NeedsAttention | 11
 DarkUI/Controls/DarkDropdownList.cs | CS1501 | NeedsAttention | 1
@@ -50,8 +48,6 @@ DarkUI/Controls/DarkNumericUpDown.cs | DarkNumericUpDown_Paint | NeedsAttention 
 DarkUI/Controls/DarkNumericUpDown.cs | OnPaint | NeedsAttention | 1
 DarkUI/Controls/DarkNumericUpDown.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkRadioButton.cs | CS0103 | NeedsAttention | 9
-DarkUI/Controls/DarkRadioButton.cs | CS0115 | NeedsAttention | 2
-DarkUI/Controls/DarkRadioButton.cs | CS0117 | NeedsAttention | 1
 DarkUI/Controls/DarkRadioButton.cs | OnPaint | NeedsAttention | 1
 DarkUI/Controls/DarkRadioButton.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkScrollBar.cs | CS0103 | NeedsAttention | 8
@@ -498,7 +494,7 @@ Example/Forms/Dialogs/DialogAbout.resx | $this.Icon | Adjusted | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.darkNumericUpDown1)).BeginInit | Mapped | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.darkNumericUpDown1)).EndInit | Mapped | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | CS0234 | NeedsAttention | 1
-Example/Forms/Dialogs/DialogControls.Designer.cs | CS1061 | NeedsAttention | 13
+Example/Forms/Dialogs/DialogControls.Designer.cs | CS1061 | NeedsAttention | 12
 Example/Forms/Dialogs/DialogControls.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | Font | Adjusted | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | Form.AutoScaleDimensions | Same | 1

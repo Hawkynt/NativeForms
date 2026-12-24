@@ -5,11 +5,12 @@ ChartAppearance/AntiAliasingSample/AntiAliasingSample.cs | CS0246 | NeedsAttenti
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.cs | CS1061 | NeedsAttention | 1
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.cs | Font | Adjusted | 2
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.cs | System.Windows.Forms | Adjusted | 1
+ChartAppearance/Appearance/ChartAppearance.cs | CS0103 | NeedsAttention | 3
 ChartAppearance/Appearance/ChartAppearance.cs | CS0115 | NeedsAttention | 1
 ChartAppearance/Appearance/ChartAppearance.cs | CS0117 | NeedsAttention | 1
 ChartAppearance/Appearance/ChartAppearance.cs | CS0234 | NeedsAttention | 45
-ChartAppearance/Appearance/ChartAppearance.cs | CS0246 | NeedsAttention | 5
-ChartAppearance/Appearance/ChartAppearance.cs | CS1061 | NeedsAttention | 9
+ChartAppearance/Appearance/ChartAppearance.cs | CS0246 | NeedsAttention | 11
+ChartAppearance/Appearance/ChartAppearance.cs | CS1061 | NeedsAttention | 2
 ChartAppearance/Appearance/ChartAppearance.cs | Encoding | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.cs | Font | Adjusted | 2
 ChartAppearance/Appearance/ChartAppearance.cs | System.Windows.Forms | Adjusted | 1
@@ -200,11 +201,11 @@ ChartFeatures/Axis/StripLines/StripLines.cs | CS0234 | NeedsAttention | 48
 ChartFeatures/Axis/StripLines/StripLines.cs | CS0246 | NeedsAttention | 6
 ChartFeatures/Axis/StripLines/StripLines.cs | Font | Adjusted | 3
 ChartFeatures/Axis/StripLines/StripLines.cs | System.Windows.Forms | Adjusted | 1
-ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | CS0103 | NeedsAttention | 1
+ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | CS0103 | NeedsAttention | 6
 ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | CS0115 | NeedsAttention | 1
 ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | CS0234 | NeedsAttention | 60
-ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | CS1061 | NeedsAttention | 2
+ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | Font | Adjusted | 3
 ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.cs | CS0103 | NeedsAttention | 24
@@ -215,18 +216,18 @@ ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.cs | CS0246 | NeedsAttenti
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.cs | CS1069 | NeedsAttention | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.cs | Font | Adjusted | 2
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.cs | System.Windows.Forms | Adjusted | 1
-ChartFeatures/ChartArea/Appearance/Appearance.cs | CS0103 | NeedsAttention | 2
+ChartFeatures/ChartArea/Appearance/Appearance.cs | CS0103 | NeedsAttention | 5
 ChartFeatures/ChartArea/Appearance/Appearance.cs | CS0115 | NeedsAttention | 1
 ChartFeatures/ChartArea/Appearance/Appearance.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/ChartArea/Appearance/Appearance.cs | CS0234 | NeedsAttention | 52
-ChartFeatures/ChartArea/Appearance/Appearance.cs | CS0246 | NeedsAttention | 3
-ChartFeatures/ChartArea/Appearance/Appearance.cs | CS1061 | NeedsAttention | 9
+ChartFeatures/ChartArea/Appearance/Appearance.cs | CS0246 | NeedsAttention | 9
+ChartFeatures/ChartArea/Appearance/Appearance.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/ChartArea/Appearance/Appearance.cs | Font | Adjusted | 2
 ChartFeatures/ChartArea/Appearance/Appearance.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.cs | CS0115 | NeedsAttention | 1
 ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.cs | CS0234 | NeedsAttention | 27
-ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.cs | CS1061 | NeedsAttention | 2
+ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.cs | Font | Adjusted | 2
 ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.cs | CS0115 | NeedsAttention | 1
@@ -255,7 +256,7 @@ ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | System.Windows.Forms
 ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.cs | CS0115 | NeedsAttention | 1
 ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.cs | CS0234 | NeedsAttention | 38
-ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.cs | CS1061 | NeedsAttention | 4
+ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.cs | CS1069 | NeedsAttention | 1
 ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.cs | Encoding | Adjusted | 1
 ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.cs | Font | Adjusted | 2
@@ -314,10 +315,12 @@ ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.cs | CS0246 | Nee
 ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.cs | CS1069 | NeedsAttention | 1
 ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.cs | Font | Adjusted | 3
 ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.cs | System.Windows.Forms | Adjusted | 1
+ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | CS0103 | NeedsAttention | 4
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | CS0115 | NeedsAttention | 1
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | CS0234 | NeedsAttention | 36
-ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | CS1061 | NeedsAttention | 5
+ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | CS0246 | NeedsAttention | 8
+ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | Encoding | Adjusted | 1
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | Font | Adjusted | 2
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | System.Windows.Forms | Adjusted | 1
@@ -325,14 +328,14 @@ ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.cs | CS0115 | NeedsAttentio
 ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.cs | CS0234 | NeedsAttention | 51
 ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.cs | CS0246 | NeedsAttention | 4
-ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.cs | CS1061 | NeedsAttention | 2
+ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.cs | Font | Adjusted | 2
 ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.cs | System.Windows.Forms | Adjusted | 1
+ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | CS0103 | NeedsAttention | 6
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | CS0115 | NeedsAttention | 1
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | CS0234 | NeedsAttention | 24
-ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | CS0246 | NeedsAttention | 3
-ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | CS1061 | NeedsAttention | 15
+ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | CS0246 | NeedsAttention | 15
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | Encoding | Adjusted | 1
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | Font | Adjusted | 3
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | System.Windows.Forms | Adjusted | 1
@@ -340,14 +343,15 @@ ChartFeatures/DataSeries/UsingLabels/UsingLabels.cs | CS0115 | NeedsAttention | 
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.cs | CS0234 | NeedsAttention | 65
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.cs | CS0246 | NeedsAttention | 1
-ChartFeatures/DataSeries/UsingLabels/UsingLabels.cs | CS1061 | NeedsAttention | 6
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.cs | Encoding | Adjusted | 1
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.cs | Font | Adjusted | 6
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.cs | System.Windows.Forms | Adjusted | 1
+ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | CS0103 | NeedsAttention | 3
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | CS0115 | NeedsAttention | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | CS0234 | NeedsAttention | 26
-ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | CS1061 | NeedsAttention | 8
+ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | CS0246 | NeedsAttention | 6
+ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | Encoding | Adjusted | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | Font | Adjusted | 3
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | System.Windows.Forms | Adjusted | 1
@@ -385,7 +389,7 @@ ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.cs | CS0115 | Ne
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.cs | CS0234 | NeedsAttention | 48
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.cs | CS0246 | NeedsAttention | 7
-ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.cs | CS1061 | NeedsAttention | 3
+ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.cs | Font | Adjusted | 2
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorInterval/CursorInterval.cs | CS0103 | NeedsAttention | 1
@@ -505,12 +509,11 @@ ChartFeatures/Labels/AutoFitAxesLabels/AutoFitAxesLabels.cs | CS0234 | NeedsAtte
 ChartFeatures/Labels/AutoFitAxesLabels/AutoFitAxesLabels.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/Labels/AutoFitAxesLabels/AutoFitAxesLabels.cs | Font | Adjusted | 3
 ChartFeatures/Labels/AutoFitAxesLabels/AutoFitAxesLabels.cs | System.Windows.Forms | Adjusted | 1
-ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.cs | CS0103 | NeedsAttention | 1
+ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.cs | CS0103 | NeedsAttention | 13
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.cs | CS0115 | NeedsAttention | 1
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.cs | CS0234 | NeedsAttention | 18
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.cs | CS0246 | NeedsAttention | 5
-ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.cs | CS1061 | NeedsAttention | 3
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.cs | Font | Adjusted | 3
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Labels/AxisVarLabelsInterval/AxisVarLabelsInterval.cs | CS0103 | NeedsAttention | 2
@@ -541,7 +544,7 @@ ChartFeatures/Labels/LabelsKeywords/LabelsKeywords.cs | CS0115 | NeedsAttention 
 ChartFeatures/Labels/LabelsKeywords/LabelsKeywords.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Labels/LabelsKeywords/LabelsKeywords.cs | CS0234 | NeedsAttention | 31
 ChartFeatures/Labels/LabelsKeywords/LabelsKeywords.cs | CS0246 | NeedsAttention | 1
-ChartFeatures/Labels/LabelsKeywords/LabelsKeywords.cs | CS1061 | NeedsAttention | 3
+ChartFeatures/Labels/LabelsKeywords/LabelsKeywords.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/Labels/LabelsKeywords/LabelsKeywords.cs | Font | Adjusted | 4
 ChartFeatures/Labels/LabelsKeywords/LabelsKeywords.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Labels/LabelsNextToAxis/LabelsNextToAxis.cs | CS0115 | NeedsAttention | 1
@@ -554,7 +557,7 @@ ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.cs | CS0103 | NeedsAttentio
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.cs | CS0115 | NeedsAttention | 1
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.cs | CS0234 | NeedsAttention | 65
-ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.cs | CS1061 | NeedsAttention | 3
+ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.cs | Encoding | Adjusted | 1
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.cs | Font | Adjusted | 2
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.cs | System.Windows.Forms | Adjusted | 1
@@ -632,7 +635,7 @@ ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | CS0115 | NeedsAtte
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | CS0234 | NeedsAttention | 334
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | CS0246 | NeedsAttention | 7
-ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | CS1061 | NeedsAttention | 7
+ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | CS1061 | NeedsAttention | 4
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | CS1069 | NeedsAttention | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Legend/LegendStyleAndPosition/LegendStylePosition.cs | CS0103 | NeedsAttention | 8
@@ -1059,7 +1062,7 @@ ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | CS0115 | NeedsAttent
 ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | CS0117 | NeedsAttention | 1
 ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | CS0234 | NeedsAttention | 34
 ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | CS0246 | NeedsAttention | 3
-ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | CS1061 | NeedsAttention | 5
+ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | CS1061 | NeedsAttention | 3
 ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | Font | Adjusted | 15
 ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | CS0115 | NeedsAttention | 1
@@ -1194,13 +1197,17 @@ SampleMain/MainForm.cs | CS0029 | NeedsAttention | 2
 SampleMain/MainForm.cs | CS0115 | NeedsAttention | 1
 SampleMain/MainForm.cs | CS0117 | NeedsAttention | 8
 SampleMain/MainForm.cs | CS0161 | NeedsAttention | 1
-SampleMain/MainForm.cs | CS0234 | NeedsAttention | 7
 SampleMain/MainForm.cs | CS0246 | NeedsAttention | 1
-SampleMain/MainForm.cs | CS1061 | NeedsAttention | 32
+SampleMain/MainForm.cs | CS1061 | NeedsAttention | 29
 SampleMain/MainForm.cs | CS1069 | NeedsAttention | 1
 SampleMain/MainForm.cs | CS1503 | NeedsAttention | 1
+SampleMain/MainForm.cs | ContextMenu | Adjusted | 1
+SampleMain/MainForm.cs | ContextMenu.MenuItems | Adjusted | 1
+SampleMain/MainForm.cs | ContextMenu.Popup | Adjusted | 1
 SampleMain/MainForm.cs | Font | Adjusted | 8
 SampleMain/MainForm.cs | System.Windows.Forms | Adjusted | 1
+SampleMain/MainForm.cs | menuItemCopy.Index | Adjusted | 1
+SampleMain/MainForm.cs | menuItemCopyAll.Index | Adjusted | 1
 SampleMain/TabPageButton.cs | CS0103 | NeedsAttention | 2
 SampleMain/TabPageButton.cs | CS0122 | NeedsAttention | 3
 SampleMain/TabPageButton.cs | CS1061 | NeedsAttention | 20
@@ -1212,7 +1219,7 @@ SampleMain/VerticalTabControl.cs | CS0103 | NeedsAttention | 3
 SampleMain/VerticalTabControl.cs | CS0115 | NeedsAttention | 2
 SampleMain/VerticalTabControl.cs | CS0117 | NeedsAttention | 1
 SampleMain/VerticalTabControl.cs | CS0144 | NeedsAttention | 1
-SampleMain/VerticalTabControl.cs | CS1061 | NeedsAttention | 17
+SampleMain/VerticalTabControl.cs | CS1061 | NeedsAttention | 13
 SampleMain/VerticalTabControl.cs | CS1069 | NeedsAttention | 3
 SampleMain/VerticalTabControl.cs | CS1929 | NeedsAttention | 3
 SampleMain/VerticalTabControl.cs | Encoding | Adjusted | 1
@@ -1249,15 +1256,20 @@ Utilities/SampleMain/MainForm.cs | CS0029 | NeedsAttention | 2
 Utilities/SampleMain/MainForm.cs | CS0115 | NeedsAttention | 1
 Utilities/SampleMain/MainForm.cs | CS0117 | NeedsAttention | 8
 Utilities/SampleMain/MainForm.cs | CS0161 | NeedsAttention | 1
-Utilities/SampleMain/MainForm.cs | CS0234 | NeedsAttention | 11
+Utilities/SampleMain/MainForm.cs | CS0234 | NeedsAttention | 4
 Utilities/SampleMain/MainForm.cs | CS0246 | NeedsAttention | 1
-Utilities/SampleMain/MainForm.cs | CS1061 | NeedsAttention | 31
+Utilities/SampleMain/MainForm.cs | CS1061 | NeedsAttention | 28
 Utilities/SampleMain/MainForm.cs | CS1069 | NeedsAttention | 1
 Utilities/SampleMain/MainForm.cs | CS1501 | NeedsAttention | 1
 Utilities/SampleMain/MainForm.cs | CS1503 | NeedsAttention | 1
+Utilities/SampleMain/MainForm.cs | ContextMenu | Adjusted | 1
+Utilities/SampleMain/MainForm.cs | ContextMenu.MenuItems | Adjusted | 1
+Utilities/SampleMain/MainForm.cs | ContextMenu.Popup | Adjusted | 1
 Utilities/SampleMain/MainForm.cs | Encoding | Adjusted | 1
 Utilities/SampleMain/MainForm.cs | Font | Adjusted | 8
 Utilities/SampleMain/MainForm.cs | System.Windows.Forms | Adjusted | 1
+Utilities/SampleMain/MainForm.cs | menuItemCopy.Index | Adjusted | 1
+Utilities/SampleMain/MainForm.cs | menuItemCopyAll.Index | Adjusted | 1
 Utilities/SampleMain/TabPageButton.cs | CS0103 | NeedsAttention | 2
 Utilities/SampleMain/TabPageButton.cs | CS0122 | NeedsAttention | 3
 Utilities/SampleMain/TabPageButton.cs | CS1061 | NeedsAttention | 20
@@ -1269,7 +1281,7 @@ Utilities/SampleMain/VerticalTabControl.cs | CS0103 | NeedsAttention | 3
 Utilities/SampleMain/VerticalTabControl.cs | CS0115 | NeedsAttention | 2
 Utilities/SampleMain/VerticalTabControl.cs | CS0117 | NeedsAttention | 1
 Utilities/SampleMain/VerticalTabControl.cs | CS0144 | NeedsAttention | 1
-Utilities/SampleMain/VerticalTabControl.cs | CS1061 | NeedsAttention | 17
+Utilities/SampleMain/VerticalTabControl.cs | CS1061 | NeedsAttention | 13
 Utilities/SampleMain/VerticalTabControl.cs | CS1069 | NeedsAttention | 3
 Utilities/SampleMain/VerticalTabControl.cs | CS1929 | NeedsAttention | 3
 Utilities/SampleMain/VerticalTabControl.cs | Encoding | Adjusted | 1

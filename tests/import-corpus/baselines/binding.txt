@@ -15,7 +15,9 @@ Form1.Designer.cs | TextBox.Location | Same | 2
 Form1.Designer.cs | TextBox.Name | Same | 2
 Form1.Designer.cs | TextBox.Size | Same | 2
 Form1.Designer.cs | TextBox.TabIndex | Same | 2
-Form1.Designer.cs | bindingSource1 (BindingSource) | NeedsAttention | 1
+Form1.Designer.cs | bindingSource1.BindingComplete | Adjusted | 1
+Form1.Designer.cs | bindingSource1.EndInit | Adjusted | 1
+Form1.Designer.cs | component | BindingSource | 1
 Form1.Designer.cs | component | DataGridView | 1
 Form1.Designer.cs | component | DataSet | 1
 Form1.Designer.cs | component | TextBox | 2
@@ -34,6 +36,7 @@ Form1.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Form1.Designer.cs | this.PerformLayout | Mapped | 1
 Form1.Designer.cs | this.ResumeLayout | Mapped | 1
 Form1.Designer.cs | this.Text | Mapped | 1
+Form1.Designer.cs | this.bindingSource1 | Mapped | 1
 Form1.Designer.cs | this.components | Mapped | 1
 Form1.Designer.cs | this.dataGridView1 | Mapped | 1
 Form1.Designer.cs | this.dataGridView1.DataSource | Mapped | 1
@@ -56,13 +59,9 @@ Form1.Designer.cs | this.textBox2.Location | Mapped | 1
 Form1.Designer.cs | this.textBox2.Name | Mapped | 1
 Form1.Designer.cs | this.textBox2.Size | Mapped | 1
 Form1.Designer.cs | this.textBox2.TabIndex | Mapped | 1
-Form1.cs | CS0103 | NeedsAttention | 2
+Form1.cs | CS0103 | NeedsAttention | 1
 Form1.cs | CS0246 | NeedsAttention | 2
-Form1.cs | CS1061 | NeedsAttention | 2
-Form1.cs | bindingSource1.BindingComplete +=
-                new BindingCompleteEventHandler(bindingSource1_BindingComplete); | NeedsAttention | 1
-Form1.cs | bindingSource1.DataMember = "Menu"; | NeedsAttention | 1
-Form1.cs | bindingSource1.DataSource = set1; | NeedsAttention | 1
+Form1.cs | CS1061 | NeedsAttention | 3
 Program.cs | Application.Run | Adjusted | 1
 Program.cs | CS0246 | NeedsAttention | 2
 Program.cs | Initialize | Adjusted | 1
