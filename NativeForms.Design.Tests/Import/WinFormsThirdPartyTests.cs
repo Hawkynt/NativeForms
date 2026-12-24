@@ -188,7 +188,7 @@ internal sealed class WinFormsThirdPartyTests : ImportFixture {
     WinFormsConversionTests.Compile(result.Files);
     Assert.Multiple(() => {
       Assert.That(designer, Does.Contain("[global::Hawkynt.NativeForms.ComponentModel.MigratedFrom(\"Vendor.Ribbon\")]"), designer);
-      Assert.That(designer, Does.Contain("#if WINFORMS_ORIGINAL\n  private Vendor.SkinManager skins;"), designer);
+      Assert.That(designer.ReplaceLineEndings("\n"), Does.Contain("#if WINFORMS_ORIGINAL\n  private Vendor.SkinManager skins;"), designer);
       Assert.That(result.Report.Items.Single(i => i.Item == "ribbon (Ribbon)").Outcome, Is.EqualTo(MigrationOutcome.Fallback));
       Assert.That(result.Report.Items.Single(i => i.Item == "ribbon (Ribbon)").Detail, Does.Contain("Vendor"));
       Assert.That(result.Report.Items.Single(i => i.Item == "skins (SkinManager)").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));

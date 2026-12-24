@@ -79,7 +79,7 @@ public sealed record WinFormsMappingSources {
     Folder(this.ProfileDirectory, WinFormsMappingSource.Profile);
     if (this.ReadProjectFolder)
       foreach (var directory in projectDirectories)
-        Folder(Path.Combine(directory, ProjectFolder), WinFormsMappingSource.Project);
+        Folder(Path.Combine(directory, ".nativeforms", "mappings"), WinFormsMappingSource.Project);
 
     foreach (var file in this.Files) {
       if (Directory.Exists(file))
