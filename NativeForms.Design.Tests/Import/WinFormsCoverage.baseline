@@ -2,7 +2,7 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 60
-members mapped: 962
+members mapped: 963
 members not mapped: 321
 members unsupported: 89
 types mapped: 51
