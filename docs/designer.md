@@ -1330,7 +1330,13 @@ var key = Strings.Keys.Greeting;               // the keys as constants
 var text = Strings.GetString("Greeting");      // by key, null when there is none
 ReadOnlySpan<byte> png = Strings.Logo;         // byte arrays, from static data
 DecodedImage logo = Strings.Images.Logo;       // images, decoded by ImageDecoder (PNG, ICO, BMP, JPEG, GIF)
+ResourceManager rm = Strings.ResourceManager;  // the same tables behind System.Resources.ResourceManager
 ```
+
+`Strings.ResourceManager` is for code written against `ResourceManager`: `GetString(key)` and
+`GetObject(key)` (a string, or a `byte[]` for a byte resource) read the generated tables, the current
+`Application.UICulture` without a culture argument, else that culture's name and its parents. It only
+overrides those lookups, so it needs no embedded `.resources`, no satellite assembly and no reflection.
 
 The values of every culture are compiled into the assembly, and each read picks them by
 `Application.UICulture`: assigning `Application.UICulture = "de"` switches every accessor at once, and
@@ -2125,6 +2131,15 @@ into `InitializeComponent`. Translations remain in their culture files. A locali
 `ApplyCultureResources()` and the toolkit's source generator emits the assignments.
 Application resources such as `Properties/Resources.resx` get typed accessors from the same
 package. The original Visual Studio accessor stays on disk, excluded from compilation.
+
+The converted project embeds no `.resources` manifest resources: the `.resx` files feed the
+generator instead of MSBuild's resource compiler, which would load Windows-only types and cannot read
+old serialized objects on .NET 10. Code that builds its own manager by manifest name,
+`new ResourceManager("Formatter.Resources", GetType().Assembly)` or `new ResourceManager(typeof(Resources))`,
+therefore reads the generated class's `ResourceManager` instead (`global::Formatter.Resources.ResourceManager`),
+so `rm.GetString("WindowCaption")` and the rest of the code stay as written. The report lists each such
+line. A name that matches no converted `.resx` (a form's own file, a resource embedded by other means)
+stays as written and is listed as needing attention.
 
 A form's images move to an editable sibling file such as `HomeAssets.resx`. Embedded and linked
 bitmaps become PNG bytes with transparency. Icons keep their ICO data. Each supported

@@ -157,6 +157,7 @@ Form1.Designer.cs | this.ValueLabel.Size | Mapped | 1
 Form1.Designer.cs | this.ValueLabel.TabIndex | Mapped | 1
 Form1.Designer.cs | this.ValueLabel.Text | Mapped | 1
 Form1.cs | System.Windows.Forms | Adjusted | 1
+Form1.cs | new ResourceManager("Formatter.Resources") | Adjusted | 1
 FormatUtility.csproj | Form1.Designer.cs | Adjusted | 1
 FormatUtility.csproj | Hawkynt.NativeForms | Adjusted | 1
 FormatUtility.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1

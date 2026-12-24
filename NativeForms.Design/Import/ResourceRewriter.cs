@@ -6,7 +6,8 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Hawkynt.NativeForms.Design;
 
 /// <summary>Replace recognized resource calls before the WinForms API fallback pass.</summary>
-internal sealed class ResourceRewriter(string file, FormResources? form, Dictionary<string, string> properties, IReadOnlySet<string> forms, MigrationReport report) : CSharpSyntaxRewriter {
+internal sealed class ResourceRewriter(string file, FormResources? form, Dictionary<string, string> properties, IReadOnlyDictionary<string, string> managers,
+    IReadOnlySet<string> forms, MigrationReport report) : CSharpSyntaxRewriter {
   private const string Drawing = "global::Hawkynt.NativeForms.Drawing.";
   private readonly Dictionary<string, ImportedImages> _lists = new(StringComparer.Ordinal);
   private readonly Dictionary<(string Field, int Index), string> _keys = [];
@@ -165,6 +166,26 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
     return value is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GetObject" or "GetString" } call,
         ArgumentList.Arguments: [{ Expression: LiteralExpressionSyntax { Token.Value: string key } }, ..] } && _managers.Contains(call.Expression.ToString())
       ? key : null;
+  }
+
+  // A ResourceManager the code builds itself over a converted .resx (#608): the converted project embeds
+  // no manifest resources, so the manager reads the generated accessor's tables instead.
+  public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {
+    if (managers.Count == 0 || DesignValue.LastIdentifier(node.Type) != "ResourceManager" || node.ArgumentList?.Arguments is not [var first, ..] arguments)
+      return base.VisitObjectCreationExpression(node);
+    var name = first.Expression switch {
+      LiteralExpressionSyntax { Token.Value: string literal } when arguments.Count is 2 or 3 => literal,
+      TypeOfExpressionSyntax type when arguments.Count == 1 => managers.Keys.Where(k => k.EndsWith("." + DesignValue.LastIdentifier(type.Type), StringComparison.Ordinal)).Take(2).ToList() is [var only] ? only : null,
+      _ => null,
+    };
+    var item = $"new ResourceManager({first})";
+    if (name is not null && managers.TryGetValue(name, out var accessor)) {
+      this.Record(node, item, "Reads the resources generated from the .resx by name; no manifest resource is embedded.");
+      return ParseExpression(accessor + ".ResourceManager").WithTriviaFrom(node);
+    }
+    this.Record(node, item, "No converted .resx has this name, and converted .resx files are not embedded as manifest resources. Read the generated resource class instead.",
+      MigrationOutcome.NeedsAttention);
+    return base.VisitObjectCreationExpression(node);
   }
 
   public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) {

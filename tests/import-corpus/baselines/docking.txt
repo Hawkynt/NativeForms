@@ -1643,6 +1643,9 @@ WinFormsUI/Docking/Helpers/DrawHelper.cs | CS0161 | NeedsAttention | 14
 WinFormsUI/Docking/Helpers/DrawHelper.cs | CS1061 | NeedsAttention | 4
 WinFormsUI/Docking/Helpers/DrawHelper.cs | CS1069 | NeedsAttention | 52
 WinFormsUI/Docking/Helpers/DrawHelper.cs | System.Windows.Forms | Adjusted | 1
+WinFormsUI/Docking/Helpers/ResourceHelper.cs | CS0122 | NeedsAttention | 6
+WinFormsUI/Docking/Helpers/ResourceHelper.cs | CS0234 | NeedsAttention | 1
+WinFormsUI/Docking/Helpers/ResourceHelper.cs | new ResourceManager("WeifenLuo.WinFormsUI.Docking.Strings") | Adjusted | 1
 WinFormsUI/Docking/Helpers/Win32Helper.cs | CS0117 | NeedsAttention | 14
 WinFormsUI/Docking/Helpers/Win32Helper.cs | CS1061 | NeedsAttention | 7
 WinFormsUI/Docking/Helpers/Win32Helper.cs | System.Windows.Forms | Adjusted | 1
