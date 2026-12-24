@@ -104,6 +104,13 @@ public enum DesignStatementKind {
   /// in the shape the designer writes (<see cref="DesignBreakpointOverride"/>); another shape is <see cref="Opaque"/>.
   /// </summary>
   BreakpointOverride,
+
+  /// <summary>
+  /// <c>this.toolTip1.SetToolTip(this.button1, "Saves");</c>: an extender property (<see cref="DesignExtenderProperty"/>) the
+  /// provider's catalogued type declares. <see cref="DesignStatement.Target"/> is the provider, <see cref="DesignStatement.Member"/>
+  /// the property (<c>ToolTip</c>) and the only <see cref="DesignStatement.Arguments"/> entry the extended control.
+  /// </summary>
+  Extender,
 }
 
 /// <summary>One statement of <c>InitializeComponent</c>, as the designer understood it.</summary>
@@ -193,6 +200,16 @@ public sealed class DesignStatement {
 /// <param name="Value">The value.</param>
 public sealed record DesignProperty(string Name, DesignValue Value);
 
+/// <summary>An extender property of a control: the value a provider stores for it, shown as "<c>ToolTip on toolTip1</c>".</summary>
+/// <param name="Provider">The providing component (<c>toolTip1</c>).</param>
+/// <param name="Name">The property (<c>ToolTip</c>), written through the provider's <c>Set</c><i>Name</i>.</param>
+/// <param name="Control">The extended control, or <see cref="DesignDocument.RootName"/> for the form.</param>
+/// <param name="Value">The value.</param>
+public sealed record DesignExtenderProperty(string Provider, string Name, string Control, DesignValue Value) {
+  /// <summary>The property-grid row name, as Visual Studio shows it: <c>ToolTip on toolTip1</c>.</summary>
+  public string DisplayName => DesignDocument.ExtenderRowName(this.Name, this.Provider);
+}
+
 /// <summary>An event wired to a handler method.</summary>
 /// <param name="Name">The event.</param>
 /// <param name="Handler">The handler method.</param>
@@ -232,6 +249,23 @@ public sealed class DesignComponent {
         if (s.Kind == DesignStatementKind.Property && s.Target == this.Name) {
           result.RemoveAll(p => p.Name == s.Member);
           result.Add(new(s.Member!, s.Value!));
+        }
+
+      return result;
+    }
+  }
+
+  /// <summary>
+  /// The extender properties providers set on this component (<c>this.toolTip1.SetToolTip(this.button1, "…")</c> for
+  /// <c>button1</c>), in file order; a later call for the same provider and property wins.
+  /// </summary>
+  public IReadOnlyList<DesignExtenderProperty> ExtenderProperties {
+    get {
+      List<DesignExtenderProperty> result = [];
+      foreach (var s in _document.LiveStatements)
+        if (s.Kind == DesignStatementKind.Extender && s.Arguments[0] == this.Name) {
+          result.RemoveAll(p => p.Provider == s.Target && p.Name == s.Member);
+          result.Add(new(s.Target!, s.Member!, this.Name, s.Value!));
         }
 
       return result;

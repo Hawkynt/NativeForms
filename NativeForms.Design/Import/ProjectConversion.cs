@@ -30,6 +30,8 @@ internal sealed partial class ProjectConversion {
     _path = Path.Combine(root, project);
     _folder = Path.GetDirectoryName(_path)!;
     _xml = XElement.Load(_path, LoadOptions.SetLineInfo);
+    if (VisualStudioProject.Is(_xml))
+      _xml = VisualStudioProject.ToMsBuild(_xml, root, _folder, project, report);
   }
 
   internal static bool IsImported(string path, int codePage) => SourceEncoding.LoadXml(path, codePage).Descendants(Marker).Any(x => x.Value == "true");
@@ -60,9 +62,15 @@ internal sealed partial class ProjectConversion {
     _xml.Attribute("DefaultTargets")?.Remove();
     this.Change(_xml, "Project", "Use Microsoft.NET.Sdk and target net10.0.");
     _properties.Add(new XElement("TargetFramework", "net10.0"), new XElement(Marker, "true"));
-    if (files.Any(f => Path.GetFileName(f).Equals("AssemblyInfo.cs", StringComparison.OrdinalIgnoreCase))) {
+    var assemblyInfo = files.Where(f => Path.GetFileName(f).Equals("AssemblyInfo.cs", StringComparison.OrdinalIgnoreCase)).ToList();
+    if (assemblyInfo.Count > 0) {
       _properties.Add(new XElement("GenerateAssemblyInfo", "false"));
       this.Change(_xml, "AssemblyInfo", "Keep the existing assembly attributes.");
+    }
+    // AssemblyVersion("1.0.*"), the default of Visual Studio .NET and 2005, builds only without deterministic output.
+    if (!_xml.Descendants("Deterministic").Any() && assemblyInfo.Any(f => WildcardVersion().IsMatch(File.ReadAllText(f)))) {
+      _properties.Add(new XElement("Deterministic", "false"));
+      this.Change(_xml, "AssemblyVersion", "Build without deterministic output, which a wildcard AssemblyVersion needs.");
     }
     foreach (var group in _xml.Descendants("PropertyGroup").ToList()) {
       foreach (var p in group.Elements().ToList())
@@ -120,6 +128,9 @@ internal sealed partial class ProjectConversion {
       _xml.Add(_items);
     _xml.Save(_path);
   }
+
+  [System.Text.RegularExpressions.GeneratedRegex(@"AssemblyVersion(Attribute)?\s*\(\s*""[^""]*\*")]
+  private static partial System.Text.RegularExpressions.Regex WildcardVersion();
 
   private bool ExplicitSources => _properties.Elements("EnableDefaultCompileItems").Concat(_xml.Descendants("EnableDefaultCompileItems"))
     .Any(e => e.Value.Equals("false", StringComparison.OrdinalIgnoreCase))

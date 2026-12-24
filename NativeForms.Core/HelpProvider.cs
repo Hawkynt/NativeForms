@@ -19,6 +19,10 @@ namespace Hawkynt.NativeForms;
 /// help on the control reads the same help string (and the keyword as the topic in the help target).
 /// </para>
 /// </remarks>
+[DesignerProvideProperty("HelpString", typeof(Control))]
+[DesignerProvideProperty("HelpKeyword", typeof(Control))]
+[DesignerProvideProperty("HelpNavigator", typeof(Control))]
+[DesignerProvideProperty("ShowHelp", typeof(Control))]
 public sealed class HelpProvider : Component {
   private readonly Dictionary<Control, Settings> _settings = [];
 

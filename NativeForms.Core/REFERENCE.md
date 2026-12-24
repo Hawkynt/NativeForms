@@ -9849,7 +9849,7 @@ Implements `IContainerPeer`, `IControlPeer`, `IDisposable`.
 
 ### Namespace `Hawkynt.NativeForms.ComponentModel`
 
-[`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`Component`](#component) · [`Container`](#container) · [`DesignerBrowsableAttribute`](#designerbrowsableattribute) · [`DesignerCatalog`](#designercatalog) · [`DesignerCategoryAttribute`](#designercategoryattribute) · [`DesignerDefaultAttribute`](#designerdefaultattribute) · [`DesignerEventInfo`](#designereventinfo) · [`DesignerIconAttribute`](#designericonattribute) · [`DesignerPropertyInfo`](#designerpropertyinfo) · [`DesignerTypeInfo`](#designertypeinfo) · [`GenerateDesignerCatalogAttribute`](#generatedesignercatalogattribute) · [`IContainer`](#icontainer) · [`INotifyListChanged`](#inotifylistchanged) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`MigratedFromAttribute`](#migratedfromattribute) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt)
+[`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`Component`](#component) · [`Container`](#container) · [`DesignerBrowsableAttribute`](#designerbrowsableattribute) · [`DesignerCatalog`](#designercatalog) · [`DesignerCategoryAttribute`](#designercategoryattribute) · [`DesignerDefaultAttribute`](#designerdefaultattribute) · [`DesignerEventInfo`](#designereventinfo) · [`DesignerExtenderInfo`](#designerextenderinfo) · [`DesignerIconAttribute`](#designericonattribute) · [`DesignerPropertyInfo`](#designerpropertyinfo) · [`DesignerProvidePropertyAttribute`](#designerprovidepropertyattribute) · [`DesignerTypeInfo`](#designertypeinfo) · [`GenerateDesignerCatalogAttribute`](#generatedesignercatalogattribute) · [`IContainer`](#icontainer) · [`INotifyListChanged`](#inotifylistchanged) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`MigratedFromAttribute`](#migratedfromattribute) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt)
 
 #### `BindingExtensions`
 
@@ -9999,6 +9999,23 @@ Implements `IEquatable<DesignerEventInfo>`.
 | `HandlerType` | `Type HandlerType { get; init; }` | The delegate type (`EventHandler`). |
 | `Name` | `string Name { get; init; }` | The event name (`Click`). |
 
+#### `DesignerExtenderInfo`
+
+One extender property: a value a provider component (`ToolTip`) stores for each control it extends, read and written through its `Get`Name/`Set`Name pair. See `DesignerProvidePropertyAttribute`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerExtenderInfo` | `DesignerExtenderInfo(string name, Type propertyType, Type extendeeType, Func<object, object, object> getter, Action<object, object, object> setter, string category, string description)` | Creates an extender entry (called by generated code). |
+| `Category` | `string Category { get; }` | The property-grid category. |
+| `Description` | `string Description { get; }` | The summary of the setter's XML documentation, as plain text, or `null`. |
+| `ExtendeeType` | `Type ExtendeeType { get; }` | The type of control the property is given to. |
+| `Name` | `string Name { get; }` | The property name (`ToolTip`). |
+| `PropertyType` | `Type PropertyType { get; }` | The value type: the setter's second parameter. |
+| `SetMethod` | `string SetMethod { get; }` | The provider's method that writes the value: `SetToolTip`. |
+| `CanExtend` | `bool CanExtend(Type type)` | Whether a control of that type gets the property. |
+| `GetValue` | `object GetValue(object provider, object extendee)` | Reads the value `provider` stores for `extendee`. |
+| `SetValue` | `void SetValue(object provider, object extendee, object value)` | Writes the value `provider` stores for `extendee`. |
+
 #### `DesignerIconAttribute`
 
 The key the designer looks a type's toolbox icon up by, such as `Table` or `Calendar`; without it the key is the simple type name. The NativeForms Designer resolves the key against its icon set (Fluent UI System Icons) and falls back to a generic component icon for a key it does not know.
@@ -10031,6 +10048,26 @@ One browsable property: its name, type, accessors and grid metadata.
 | `GetValue` | `object GetValue(object component)` | Reads the property from a component. |
 | `SetValue` | `void SetValue(object component, object value)` | Writes the property on a component. |
 
+#### `DesignerProvidePropertyAttribute`
+
+Declares an extender property, the moral equivalent of `System.ComponentModel.ProvidePropertyAttribute`: the component gives every `ExtendeeType` it is designed beside a property it stores itself, read and written through a public `Get`Name`(extendee)` and `Set`Name`(extendee, value)` pair. The design-time catalog lists it with delegates for both methods (`DesignerExtenderInfo`), so the designer shows it on the extended control as "Name on provider" and writes `this.toolTip1.SetToolTip(this.button1, "...");`. Read at compile time only; no reflection.
+
+Inherits `Attribute`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerProvidePropertyAttribute` | `DesignerProvidePropertyAttribute(string propertyName, Type extendeeType)` | Declares an extender property, the moral equivalent of `System.ComponentModel.ProvidePropertyAttribute`: the component gives every `ExtendeeType` it is designed beside a property it stores itself, read and written through a public `Get`Name`(extendee)` and `Set`Name`(extendee, value)` pair. The design-time catalog lists it with delegates for both methods (`DesignerExtenderInfo`), so the designer shows it on the extended control as "Name on provider" and writes `this.toolTip1.SetToolTip(this.button1, "...");`. Read at compile time only; no reflection. |
+| `ExtendeeType` | `Type ExtendeeType { get; }` | The type the property is given to: `Control` or a type derived from it. |
+| `PropertyName` | `string PropertyName { get; }` | The property name: `ToolTip` for `GetToolTip`/`SetToolTip`. |
+
+```csharp
+[DesignerProvideProperty("ToolTip", typeof(Control))]
+public sealed class ToolTip : Component {
+  public string GetToolTip(Control control) => ...;
+  public void SetToolTip(Control control, string? text) { ... }
+}
+```
+
 #### `DesignerTypeInfo`
 
 One designable type: how to create it and which members the designer shows.
@@ -10038,8 +10075,10 @@ One designable type: how to create it and which members the designer shows.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `DesignerTypeInfo` | `DesignerTypeInfo(string fullName, Type type, string category, string iconKey, bool isToolboxItem, Func<object> factory, DesignerPropertyInfo[] properties, DesignerEventInfo[] events)` | Creates a type entry (called by generated code). |
+| `DesignerTypeInfo` | `DesignerTypeInfo(string fullName, Type type, string category, string iconKey, bool isToolboxItem, Func<object> factory, DesignerPropertyInfo[] properties, DesignerEventInfo[] events, DesignerExtenderInfo[] extenders)` | Creates a type entry with the extender properties it provides (called by generated code). |
 | `Category` | `string Category { get; }` | The toolbox group. |
 | `Events` | `IReadOnlyList<DesignerEventInfo> Events { get; }` | The browsable events, inherited ones included. |
+| `Extenders` | `IReadOnlyList<DesignerExtenderInfo> Extenders { get; }` | The extender properties this component gives other controls (`ToolTip` of a tool tip), declared by `DesignerProvidePropertyAttribute`; empty for a type that provides none. |
 | `Factory` | `Func<object> Factory { get; }` | Creates a new instance (the public parameterless constructor). |
 | `FullName` | `string FullName { get; }` | The namespace-qualified name (`Hawkynt.NativeForms.Button`). |
 | `IconKey` | `string IconKey { get; }` | The key the designer looks the toolbox icon up by; the simple type name unless stated otherwise. |
@@ -10049,8 +10088,10 @@ One designable type: how to create it and which members the designer shows.
 | `Type` | `Type Type { get; }` | The runtime type. |
 | `CreateInstance` | `object CreateInstance()` | Creates a new instance. |
 | `FindEvent` | `DesignerEventInfo FindEvent(string name)` | The event of that name, or `null`. |
+| `FindExtender` | `DesignerExtenderInfo FindExtender(string name)` | The extender property of that name (`ToolTip`), or `null`. |
 | `FindProperty` | `DesignerPropertyInfo FindProperty(string name)` | The property of that name, or `null`. |
 | `GetDefaultValue` | `object GetDefaultValue(DesignerPropertyInfo property)` | The property's design-time default on this type: the `DesignerDefaultAttribute` value when there is one, otherwise what a freshly constructed instance of this type reports (one shared, lazily created prototype per type, so `Button` and `Label` each get their own). |
+| `GetExtenderDefault` | `object GetExtenderDefault(DesignerExtenderInfo extender, DesignerTypeInfo extendee)` | An extender property's design-time default on a control of type `extendee`: what a fresh provider reports for a fresh control, one shared prototype of each, as with `GetDefaultValue`. |
 | `ShouldSerialize` | `bool ShouldSerialize(object component, DesignerPropertyInfo property)` | Whether the designer writes the property for `component`: `true` exactly when its current value differs from `GetDefaultValue`. |
 
 #### `GenerateDesignerCatalogAttribute`

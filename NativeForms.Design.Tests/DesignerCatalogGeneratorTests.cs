@@ -326,6 +326,49 @@ internal sealed class DesignerCatalogGeneratorTests {
   }
 
   [Test]
+  public void Given_ProvidePropertyAttributes_When_Generated_Then_EachGetSetPairIsAnExtender_AndAMissingPairIsNFG012() {
+    var run = Run("""
+      using Hawkynt.NativeForms;
+      using Hawkynt.NativeForms.ComponentModel;
+      using System.Collections.Generic;
+      namespace Samples;
+      [GenerateDesignerCatalog] public static partial class C;
+      [DesignerProvideProperty("Hint", typeof(Control))]
+      [DesignerProvideProperty("Level", typeof(Button))]
+      [DesignerProvideProperty("Missing", typeof(Control))]
+      public sealed class Hints : Component {
+        private readonly Dictionary<Control, string> _hints = [];
+        private readonly Dictionary<Control, int> _levels = [];
+        public string GetHint(Control control) => _hints.GetValueOrDefault(control, "");
+        /// <summary>The hint shown for the control.</summary>
+        public void SetHint(Control control, string? hint) => _hints[control] = hint ?? "";
+        public int GetLevel(Control control) => _levels.GetValueOrDefault(control, 3);
+        public void SetLevel(Control control, int level) => _levels[control] = level;
+        public string GetMissing(Control control) => "";
+      }
+      """);
+
+    var hints = Load(run.Output, "Samples.C").Find("Hints")!;
+    var hint = hints.FindExtender("Hint")!;
+    var level = hints.FindExtender("Level")!;
+    var provider = hints.CreateInstance();
+    var button = new Button();
+    hint.SetValue(provider, button, "Saves the file");
+    Assert.Multiple(() => {
+      Assert.That(run.Diagnostics.Select(d => d.Id), Is.EqualTo(new[] { "NFG012" }));
+      Assert.That(hints.Extenders.Select(e => e.Name), Is.EqualTo(new[] { "Hint", "Level" }));
+      Assert.That(hint.PropertyType, Is.EqualTo(typeof(string)));
+      Assert.That(hint.SetMethod, Is.EqualTo("SetHint"));
+      Assert.That(hint.Description, Is.EqualTo("The hint shown for the control."));
+      Assert.That(hint.GetValue(provider, button), Is.EqualTo("Saves the file"), "the delegates call the pair");
+      Assert.That(level.PropertyType, Is.EqualTo(typeof(int)));
+      Assert.That(level.CanExtend(typeof(Button)), Is.True);
+      Assert.That(level.CanExtend(typeof(Label)), Is.False, "the extendee type limits what gets the property");
+      Assert.That(hints.GetExtenderDefault(level, ToolkitCatalog.Catalog.Find("Button")!), Is.EqualTo(3));
+    });
+  }
+
+  [Test]
   public void Given_NamedAssemblies_When_Generated_Then_TheirTypesAreCataloguedInstead() {
     var run = Run("""
       using Hawkynt.NativeForms;

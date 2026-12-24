@@ -100,6 +100,7 @@ public sealed class DesignerCatalog {
 public sealed class DesignerTypeInfo {
   private readonly DesignerPropertyInfo[] _properties;
   private readonly DesignerEventInfo[] _events;
+  private readonly DesignerExtenderInfo[] _extenders;
   private object? _prototype;
 
   /// <summary>Creates a type entry (called by generated code).</summary>
@@ -111,7 +112,21 @@ public sealed class DesignerTypeInfo {
       bool isToolboxItem,
       Func<object> factory,
       DesignerPropertyInfo[] properties,
-      DesignerEventInfo[] events) {
+      DesignerEventInfo[] events)
+    : this(fullName, type, category, iconKey, isToolboxItem, factory, properties, events, []) { }
+
+  /// <summary>Creates a type entry with the extender properties it provides (called by generated code).</summary>
+  public DesignerTypeInfo(
+      string fullName,
+      Type type,
+      string category,
+      string iconKey,
+      bool isToolboxItem,
+      Func<object> factory,
+      DesignerPropertyInfo[] properties,
+      DesignerEventInfo[] events,
+      DesignerExtenderInfo[] extenders) {
+    ArgumentNullException.ThrowIfNull(extenders);
     ArgumentNullException.ThrowIfNull(fullName);
     ArgumentNullException.ThrowIfNull(type);
     ArgumentNullException.ThrowIfNull(factory);
@@ -126,6 +141,7 @@ public sealed class DesignerTypeInfo {
     this.Factory = factory;
     _properties = properties;
     _events = events;
+    _extenders = extenders;
   }
 
   /// <summary>The simple type name (<c>Button</c>), as written after <c>new</c> in a <c>.Designer.cs</c>.</summary>
@@ -155,8 +171,35 @@ public sealed class DesignerTypeInfo {
   /// <summary>The browsable events, inherited ones included.</summary>
   public IReadOnlyList<DesignerEventInfo> Events => _events;
 
+  /// <summary>
+  /// The extender properties this component gives other controls (<c>ToolTip</c> of a tool tip), declared by
+  /// <see cref="DesignerProvidePropertyAttribute"/>; empty for a type that provides none.
+  /// </summary>
+  public IReadOnlyList<DesignerExtenderInfo> Extenders => _extenders;
+
   /// <summary>Creates a new instance.</summary>
   public object CreateInstance() => this.Factory();
+
+  /// <summary>The extender property of that name (<c>ToolTip</c>), or <see langword="null"/>.</summary>
+  public DesignerExtenderInfo? FindExtender(string name) {
+    foreach (var extender in _extenders)
+      if (string.Equals(extender.Name, name, StringComparison.Ordinal))
+        return extender;
+
+    return null;
+  }
+
+  /// <summary>
+  /// An extender property's design-time default on a control of type <paramref name="extendee"/>: what a fresh
+  /// provider reports for a fresh control, one shared prototype of each, as with <see cref="GetDefaultValue"/>.
+  /// </summary>
+  public object? GetExtenderDefault(DesignerExtenderInfo extender, DesignerTypeInfo extendee) {
+    ArgumentNullException.ThrowIfNull(extender);
+    ArgumentNullException.ThrowIfNull(extendee);
+    return extender.GetValue(this.Prototype, extendee.Prototype);
+  }
+
+  private object Prototype => _prototype ??= this.Factory();
 
   /// <summary>The property of that name, or <see langword="null"/>.</summary>
   public DesignerPropertyInfo? FindProperty(string name) {
@@ -183,7 +226,7 @@ public sealed class DesignerTypeInfo {
   /// </summary>
   public object? GetDefaultValue(DesignerPropertyInfo property) {
     ArgumentNullException.ThrowIfNull(property);
-    return property.HasDefaultValue ? property.DefaultValue : property.GetValue(_prototype ??= this.Factory());
+    return property.HasDefaultValue ? property.DefaultValue : property.GetValue(this.Prototype);
   }
 
   /// <summary>
@@ -253,6 +296,77 @@ public sealed class DesignerPropertyInfo {
   public void SetValue(object component, object? value) {
     ArgumentNullException.ThrowIfNull(component);
     _setter(component, value);
+  }
+}
+
+/// <summary>
+/// One extender property: a value a provider component (<c>ToolTip</c>) stores for each control it extends,
+/// read and written through its <c>Get</c><i>Name</i>/<c>Set</c><i>Name</i> pair. See
+/// <see cref="DesignerProvidePropertyAttribute"/>.
+/// </summary>
+public sealed class DesignerExtenderInfo {
+  private readonly Func<object, object, object?> _getter;
+  private readonly Action<object, object, object?> _setter;
+
+  /// <summary>Creates an extender entry (called by generated code).</summary>
+  public DesignerExtenderInfo(
+      string name,
+      Type propertyType,
+      Type extendeeType,
+      Func<object, object, object?> getter,
+      Action<object, object, object?> setter,
+      string category,
+      string? description) {
+    ArgumentNullException.ThrowIfNull(name);
+    ArgumentNullException.ThrowIfNull(propertyType);
+    ArgumentNullException.ThrowIfNull(extendeeType);
+    ArgumentNullException.ThrowIfNull(getter);
+    ArgumentNullException.ThrowIfNull(setter);
+    this.Name = name;
+    this.PropertyType = propertyType;
+    this.ExtendeeType = extendeeType;
+    _getter = getter;
+    _setter = setter;
+    this.Category = category ?? string.Empty;
+    this.Description = description;
+  }
+
+  /// <summary>The property name (<c>ToolTip</c>).</summary>
+  public string Name { get; }
+
+  /// <summary>The value type: the setter's second parameter.</summary>
+  public Type PropertyType { get; }
+
+  /// <summary>The type of control the property is given to.</summary>
+  public Type ExtendeeType { get; }
+
+  /// <summary>The provider's method that writes the value: <c>SetToolTip</c>.</summary>
+  public string SetMethod => "Set" + this.Name;
+
+  /// <summary>The property-grid category.</summary>
+  public string Category { get; }
+
+  /// <summary>The summary of the setter's XML documentation, as plain text, or <see langword="null"/>.</summary>
+  public string? Description { get; }
+
+  /// <summary>Whether a control of that type gets the property.</summary>
+  public bool CanExtend(Type type) {
+    ArgumentNullException.ThrowIfNull(type);
+    return type.IsAssignableTo(this.ExtendeeType);
+  }
+
+  /// <summary>Reads the value <paramref name="provider"/> stores for <paramref name="extendee"/>.</summary>
+  public object? GetValue(object provider, object extendee) {
+    ArgumentNullException.ThrowIfNull(provider);
+    ArgumentNullException.ThrowIfNull(extendee);
+    return _getter(provider, extendee);
+  }
+
+  /// <summary>Writes the value <paramref name="provider"/> stores for <paramref name="extendee"/>.</summary>
+  public void SetValue(object provider, object extendee, object? value) {
+    ArgumentNullException.ThrowIfNull(provider);
+    ArgumentNullException.ThrowIfNull(extendee);
+    _setter(provider, extendee, value);
   }
 }
 

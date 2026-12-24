@@ -21,6 +21,7 @@ namespace Hawkynt.NativeForms;
 /// control therefore always has an effect; the one behavioral difference is that a native widget's
 /// tip is dismissed by the pointer leaving rather than by a button press.
 /// </remarks>
+[DesignerProvideProperty("ToolTip", typeof(Control))]
 public sealed class ToolTip : Component {
   /// <summary>The offset from the cursor to the popup's top-left corner, in logical pixels —
   /// scaled through <see cref="Control.LogicalToDevice(int)"/> when the tip is shown.</summary>

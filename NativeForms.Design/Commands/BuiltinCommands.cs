@@ -19,6 +19,8 @@ internal static partial class BuiltinCommands {
     ComponentRename(),
     PropertySet(),
     PropertyReset(),
+    ExtenderSet(),
+    ExtenderReset(),
     EventWire(),
     HandlerCreate(),
     BindingAdd(),

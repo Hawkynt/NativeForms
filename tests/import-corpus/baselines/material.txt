@@ -85,6 +85,7 @@ MaterialSkin/Controls/MaterialTabSelector.cs | OnPaint | NeedsAttention | 1
 MaterialSkin/Controls/MaterialTabSelector.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/DrawHelper.cs | CS1069 | NeedsAttention | 3
 MaterialSkin/MaterialSkin.csproj | AssemblyInfo | Adjusted | 1
+MaterialSkin/MaterialSkin.csproj | AssemblyVersion | Adjusted | 1
 MaterialSkin/MaterialSkin.csproj | Hawkynt.NativeForms | Adjusted | 1
 MaterialSkin/MaterialSkin.csproj | Import | Adjusted | 2
 MaterialSkin/MaterialSkin.csproj | Project | Adjusted | 1
@@ -709,6 +710,7 @@ MaterialSkinExample/MainForm.cs | CS1503 | NeedsAttention | 1
 MaterialSkinExample/MainForm.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkinExample/MaterialSkinExample.csproj | ../MaterialSkin/MaterialSkin.csproj | Mapped | 1
 MaterialSkinExample/MaterialSkinExample.csproj | AssemblyInfo | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | AssemblyVersion | Adjusted | 1
 MaterialSkinExample/MaterialSkinExample.csproj | Hawkynt.NativeForms | Adjusted | 1
 MaterialSkinExample/MaterialSkinExample.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 MaterialSkinExample/MaterialSkinExample.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1

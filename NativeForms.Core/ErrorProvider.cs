@@ -25,6 +25,9 @@ namespace Hawkynt.NativeForms;
 /// <see cref="BlinkStyle"/> is <see cref="ErrorBlinkStyle.AlwaysBlink"/>.
 /// </para>
 /// </remarks>
+[DesignerProvideProperty("Error", typeof(Control))]
+[DesignerProvideProperty("IconAlignment", typeof(Control))]
+[DesignerProvideProperty("IconPadding", typeof(Control))]
 public sealed class ErrorProvider : Component {
   /// <summary>The standard icon's edge, in logical pixels.</summary>
   internal const int IconSize = 16;

@@ -112,6 +112,7 @@ Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
 Program.cs | SetHighDpiMode | Adjusted | 1
 Program.cs | System.Windows.Forms | Adjusted | 1
 WinFormGraphics.csproj | AssemblyInfo | Adjusted | 1
+WinFormGraphics.csproj | AssemblyVersion | Adjusted | 1
 WinFormGraphics.csproj | GenerateAssemblyInfo | Adjusted | 1
 WinFormGraphics.csproj | Hawkynt.NativeForms | Adjusted | 1
 WinFormGraphics.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1

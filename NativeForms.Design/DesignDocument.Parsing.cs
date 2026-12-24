@@ -354,6 +354,10 @@ public sealed partial class DesignDocument {
       }
     }
 
+    if (owner == Owner.Component && path.Length == 0 && method.StartsWith("Set", StringComparison.Ordinal)
+        && this.ClassifyExtender(statement, target, method, arguments, components) is { } extender)
+      return extender;
+
     // A call on a component, or on a member of the form, is UI initialization; a method of the form
     // itself (this.LoadSettings()) or a static call is not, unless its arguments touch a component.
     if (owner == Owner.Component || (owner == Owner.Root && qualified && path.Length > 0))

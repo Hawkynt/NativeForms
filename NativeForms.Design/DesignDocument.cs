@@ -169,8 +169,9 @@ public sealed partial class DesignDocument {
     foreach (var s in this.LiveStatements.ToList())
       if (s.Target == name || (s.Kind is DesignStatementKind.ControlsAdd or DesignStatementKind.ComponentsAdd && s.Arguments.Contains(name))
           || s.Kind == DesignStatementKind.ItemsAdd && ReferencedName(s.Arguments[0]) == name
+          || s.Kind == DesignStatementKind.Extender && s.Arguments[0] == name
           || IsCellLayoutFor(s, name)) {
-        s.RemoveBanner = true;
+        s.RemoveBanner = s.Kind != DesignStatementKind.Extender || s.Arguments[0] == name;
         this.Remove(s);
       } else if (s.Kind == DesignStatementKind.ControlsAddRange && s.Arguments.Contains(name)
                  || s.Kind == DesignStatementKind.ItemsAddRange && s.Arguments.Any(a => ReferencedName(a) == name))
@@ -362,13 +363,14 @@ public sealed partial class DesignDocument {
     return Math.Max(suspend, 0);
   }
 
+  /// <summary>Whether a statement belongs to a component's block; an extender call belongs to the control it extends.</summary>
   private static bool IsBlockStatement(DesignStatement s, string target)
-    => !s.Removed && s.Target == target && s.Kind switch {
+    => !s.Removed && (s.Kind == DesignStatementKind.Extender ? s.Arguments[0] == target : s.Target == target && s.Kind switch {
       DesignStatementKind.Property or DesignStatementKind.Event or DesignStatementKind.ControlsAdd or DesignStatementKind.ControlsAddRange
         or DesignStatementKind.ItemsAdd or DesignStatementKind.ItemsAddRange => true,
       DesignStatementKind.Opaque => s.Member is not null,
       _ => false,
-    };
+    });
 
   /// <summary>
   /// Inserts a statement at the end of its component's block; a component without one gets a new block,

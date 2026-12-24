@@ -2740,6 +2740,11 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Canonical writer for new files and for a missing `InitializeComponent`.
 - [x] Boundaries: empty and missing `InitializeComponent`, containers 5 deep, 500 controls, Unicode
       names, verbatim identifiers (`@class`).
+- [x] Extender properties (#590): `provider.SetX(control, value)` for a provider whose catalogued type
+      declares `X` is an `Extender` statement (the form extended through `this`), listed per control as
+      `ToolTip on toolTip1`; `SetExtenderProperty` changes only the value or writes the call at the end of
+      the control's block, after the creations; removing the provider or the control removes its calls;
+      unedited files stay byte-identical (`DesignExtenderTests`).
 - [x] Relocation on save: foreign members, a customized `Dispose`, and `Foreign` statements (into
       `partial void OnComponentsInitialized()`) move to `MyForm.cs`, with a partial of the identical
       header created when missing, and a save report. Byte-preserving, one undo step, idempotent;
@@ -2770,6 +2775,11 @@ constructors work. The details are in [`designer.md`](designer.md).
       `ToolkitCatalog` instead of a hand-kept list.
 - [x] No reflection: the generated code is checked for `System.Reflection`, `Activator`, `GetType` and
       `TypeDescriptor` use.
+- [x] Extender properties (#590): `[DesignerProvideProperty("ToolTip", typeof(Control))]` on `ToolTip`,
+      `ErrorProvider` (`Error`, `IconAlignment`, `IconPadding`) and `HelpProvider` (`HelpString`,
+      `HelpKeyword`, `HelpNavigator`, `ShowHelp`); the generator lists each `Get`/`Set` pair as a
+      `DesignerExtenderInfo` with delegates, extended type and default, and warns with `NFG012` about a
+      declaration without one.
 - [ ] `ShouldSerializeX()` method convention for defaults that are not constants (Should).
 - [x] `[DesignerIcon("Key")]` toolbox icon key (`DesignerTypeInfo.IconKey`; the simple type name
       without one), read by the generator and by the project catalog (#200).
@@ -2867,6 +2877,11 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Thin hosts: `DesignInspectorView` (Properties and Events tabs of `PropertyGrid`s, double-click on
       an event row), `DesignOutlineView` (a `TreeView` synced with the selection, node drag to
       reparent), `DesignSurfaceView.ComponentDoubleClick`.
+- [x] Extender rows (#590): every provider on the form adds `ToolTip on toolTip1`-style rows to the
+      controls it extends, in name order, typed like other rows and shared by a multi-selection; an edit is
+      one undo step through `extender.set`, the default or `Reset` removes the call (`extender.reset`);
+      session save, rename, and deleting the provider or the control keep the file consistent
+      (`DesignExtenderInspectorTests`).
 - [ ] Modal editors for `Font`, `Image` and the collections `Items`, `Columns`, `TabPages` (Should).
 - [ ] The default event from an attribute rather than a built-in preference list (Should).
 - [ ] Reordering siblings in the outline (Should; needs the z-order edit of 17.3).
@@ -3307,6 +3322,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `ProjectImportOptions.LegacyCodePage` (Windows-1252); staged as UTF-8 (with a byte-order mark when the
       original had one) and reported with the encoding read; an undecodable file is reported and skipped
       instead of ending the import (`SourceEncodingTests`).
+- [x] Visual Studio .NET 2002/2003 projects (#590): `<VisualStudioProject>` C# projects, from the project or a
+      format 8.00 solution, become SDK projects: settings, per-configuration properties, explicit items with
+      `SubType`/`DependentUpon`/`Link`, references, project references by GUID within the tree; COM references,
+      unknown GUIDs and build events are reported; a wildcard `AssemblyVersion` turns `Deterministic` off. Their
+      `ToolTip.SetToolTip` calls are designer-editable extender properties (`VisualStudio2003ImportTests`).
 - [x] WinForms C# conversion (#238, #239). Read designer files and code-behind as a project, keep
       layout and scaling, wire events and components, map grid columns, bind typed source properties
       and register the backends at startup. Check the result with Roslyn and report unsupported APIs.
