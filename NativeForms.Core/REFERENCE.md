@@ -1799,7 +1799,7 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `ShowKeyboardCues` | `protected virtual bool ShowKeyboardCues { get; }` | Whether the control should underline its mnemonics: what its window shows now, as `ShowFocusCues`. |
 | `Size` | `Size Size { get; set; }` | The size of `Bounds`. |
 | `TabIndex` | `int TabIndex { get; set; }` | The position of this control in its container's tab order. Siblings are visited in ascending `TabIndex` (ties keep the `Controls` insertion order), depth-first through nested containers — the Windows Forms traversal. Defaults to 0. |
-| `TabStop` | `bool TabStop { get; set; }` | Whether Tab stops on this control. Until assigned it follows the per-kind default: focusable controls are tab stops, static and container kinds (labels, panels, group boxes, picture boxes, progress bars, scroll bars, strips) are not, the menu bar opts out because Alt — not Tab — reaches it, and a `RadioButton` starts out of the order and follows its selection, matching Windows Forms. |
+| `TabStop` | `bool TabStop { get; set; }` | Whether Tab stops on this control. Until assigned it follows the per-kind default: focusable controls are tab stops, static and container kinds (labels, panels, group boxes, picture boxes, progress bars, scroll bars, strips) are not, and the menu bar opts out because Alt — not Tab — reaches it, matching Windows Forms. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary caller-owned data attached to the control, exactly like Windows Forms — the toolkit never reads it. |
 | `Text` | `virtual string Text { get; set; }` | The caption text: a button label, a form's title bar, a label's text. |
 | `ThemeOverride` | `ITheme ThemeOverride { get; set; }` | A theme for this control and everything inside it, in place of `Theme` and the desktop's: owner-drawn controls paint with it and native widgets take its colours. Like `Font` it is ambient: children inherit it unless they set their own. `null` (the default) inherits from the parent, else follows the application. |
@@ -6743,7 +6743,7 @@ Inherits `ButtonBase`.
 | `OnAppearanceChanged` | `protected virtual void OnAppearanceChanged(EventArgs e)` | Raises `AppearanceChanged`. |
 | `OnCheckedChanged` | `protected virtual void OnCheckedChanged(EventArgs e)` | Raises `CheckedChanged`. |
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Checks the button, then raises `Click` — the Windows Forms order (`CheckedChanged` first), shared by mouse, Space and `PerformClick`. |
-| `OnGotFocus` | `protected override void OnGotFocus(EventArgs e)` | Focus arriving while no mouse press is in flight checks the button, as a Windows Forms radio entered by an arrow key, a mnemonic or code selects itself. The pipeline records the press before click-to-focus runs, so `IsMousePressInFlight` is the honest keyboard gate — a click defers selection to the click path and selects exactly once. |
+| `OnGotFocus` | `protected override void OnGotFocus(EventArgs e)` | Focus arriving while no mouse press is in flight checks the button, like tabbing onto a Windows Forms radio selects it. The pipeline records the press before click-to-focus runs, so `IsMousePressInFlight` is the honest keyboard gate — a click defers selection to the click path and selects exactly once. |
 | `OnKeyUp` | `protected override void OnKeyUp(KeyEventArgs e)` | Space selects on the key release, like the Windows Forms button base — a held key must not auto-repeat the click. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `Select` | `protected void Select()` | Selects this button (checking it) and raises `Click`. |
@@ -10214,9 +10214,7 @@ A native radio button (Win32 `BUTTON` with `BS_RADIOBUTTON`, GTK `GtkRadioButton
 
 Implements `ICheckBoxPeer`, `IControlPeer`, `IDisposable`.
 
-| Member | Signature | Summary |
-| --- | --- | --- |
-| `KeyDown` | `event EventHandler<KeyEventArgs> KeyDown` | Raised for a key pressed while the widget has the focus, before the widget or the platform's focus handling acts on it. A handler that sets `Handled` consumes the key; anything left unhandled (Space) runs the widget's own behaviour unchanged. A backend that cannot observe the keys leaves this empty, and its widget keeps the platform's. |
+_No public or protected members._
 
 #### `IRichTextBoxPeer`
 
