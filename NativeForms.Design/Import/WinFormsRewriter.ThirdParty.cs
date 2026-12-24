@@ -33,14 +33,31 @@ internal sealed partial class WinFormsRewriter {
   private string? ThirdPartyName(string written)
     => Mapping.Resolve(written, _namespaces) is { } full && !WinFormsMapping.IsFramework(full) ? full : null;
 
-  /// <summary>The mapped third-party type a symbol stands for, or <see langword="null"/>.</summary>
+  /// <summary>
+  /// The mapped third-party type a symbol stands for, or <see langword="null"/>: also the one a project's own class
+  /// derives from (<c>Page : DockContent</c>), its base resolved through the usings of the file that names it.
+  /// </summary>
   private string? ThirdParty(ITypeSymbol type) {
-    var name = type.ToDisplayString();
-    if (WinFormsMapping.IsFramework(name) && type.TypeKind != TypeKind.Error)
-      return null;
+    for (ITypeSymbol? t = type, derived = null; t is not null; derived = t, t = t.BaseType) {
+      var name = t.ToDisplayString();
+      if (t.TypeKind == TypeKind.Error)
+        return Mapping.Resolve(name, derived is null ? _namespaces : BaseNamespaces(derived)) is { } written
+          && Mapping.FindType(written) is { IsThirdParty: true } ? written : null;
+      if (Mapping.Resolve(name, []) is { } full && Mapping.FindType(full) is { IsThirdParty: true })
+        return full;
+      if (!t.Locations.Any(l => l.IsInSource))
+        return null;
+    }
 
-    return (type.TypeKind == TypeKind.Error ? Mapping.Resolve(name, _namespaces) : Mapping.Resolve(name, [])) is { } full
-      && Mapping.FindType(full) is { IsThirdParty: true } ? full : null;
+    return null;
+  }
+
+  /// <summary>The namespaces of the file that names a class's base, for a base that does not resolve.</summary>
+  private IReadOnlyList<string> BaseNamespaces(ITypeSymbol type) {
+    foreach (var reference in type.DeclaringSyntaxReferences)
+      if (reference.GetSyntax() is BaseTypeDeclarationSyntax { BaseList: not null } declaration)
+        return Namespaces(declaration.SyntaxTree.GetCompilationUnitRoot());
+    return _namespaces;
   }
 
   /// <summary>The mapped third-party type of a receiver (<c>this.grid</c>, <c>grid</c>, <c>this</c>), or <see langword="null"/>.</summary>

@@ -160,6 +160,9 @@ internal sealed partial class WinFormsRewriter {
     var valueText = value is null ? null : this.Visit(value)!.ToString();
     var parts = value is ObjectCreationExpressionSyntax { ArgumentList.Arguments: var created } ? created.Select(a => this.Visit(a.Expression)!.ToString()).ToArray() : [];
     var args = arguments.Select(a => this.Visit(a)!.ToString()).ToArray();
+    var takes = Placeholder.Matches(template).Select(m => m.Groups[1].Value).Where(n => char.IsAsciiDigit(n[0])).Select(n => int.Parse(n, System.Globalization.CultureInfo.InvariantCulture) + 1).DefaultIfEmpty(0).Max();
+    if (value is null && args.Length != takes)
+      return this.Untranslated(statement, map, $"The rule for {map.Source} takes {takes} argument(s); this call passes {args.Length}. {map.Note}".TrimEnd());
 
     // A receiver or value written more than once is evaluated once, into a local, unless it is a plain name or constant.
     List<string> locals = [];

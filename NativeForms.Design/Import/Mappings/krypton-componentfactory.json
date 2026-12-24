@@ -1,0 +1,288 @@
+{
+  "$schema": "../../../docs/schemas/winforms-mapping.schema.json",
+  "format": 1,
+  "name": "Krypton (ComponentFactory)",
+  "description": "The Krypton Toolkit before the Krypton-Suite rename (ComponentFactory namespace) onto standard controls; palettes and state styling are dropped. Names and signatures from the public API only. Kept in step with krypton.json.",
+  "version": 1,
+  "namespaces": ["ComponentFactory.Krypton.Toolkit"],
+  "packages": {"remove": ["ComponentFactory.Krypton.Toolkit", "KryptonToolkitSuite5470", "KryptonToolkitSuite5450", "KryptonToolkitSuite5400"]},
+  "types": [
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.VisualControlBase",
+      "base": "System.Windows.Forms.Control",
+      "isBase": true,
+      "note": "The base of the Krypton controls; its palette and state members are dropped.",
+      "properties": [
+        {"source": "PaletteMode", "kind": "drop", "note": "Krypton palettes have no counterpart; the control draws the platform theme."},
+        {"source": "Palette", "kind": "drop", "note": "Krypton palettes have no counterpart; the control draws the platform theme."},
+        {"source": "LocalCustomPalette", "kind": "drop", "note": "Krypton palettes have no counterpart; the control draws the platform theme."},
+        {"source": "UseKryptonScrollbars", "kind": "drop", "note": "The control shows the platform's scroll bars."},
+        {"source": "StateCommon", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateNormal", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateDisabled", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateActive", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateInactive", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateTracking", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StatePressed", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateCheckedNormal", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateCheckedTracking", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateCheckedPressed", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateFocus", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "OverrideFocus", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "OverrideDefault", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "ToolTipValues", "kind": "unsupported", "fallback": "conditionalCode", "note": "Set a ToolTip component's text for the control."},
+        {"source": "KryptonContextMenu", "kind": "unsupported", "fallback": "conditionalCode", "note": "Use a ContextMenuStrip."}
+      ]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.VisualSimpleBase",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualControlBase",
+      "isBase": true,
+      "note": "The base of the simple Krypton controls."
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.VisualPanel",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualControlBase",
+      "isBase": true,
+      "note": "The base of the Krypton panels.",
+      "properties": [
+        {"source": "PanelBackStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."}
+      ]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonButton",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualSimpleBase",
+      "target": "Button",
+      "note": "A themed button.",
+      "properties": [
+        "Text",
+        "DialogResult",
+        {"source": "Values.Text", "kind": "rename", "target": "Text"},
+        {"source": "Values.Image", "kind": "rename", "target": "Image"},
+        {"source": "ButtonStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateCommon", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "Values.ExtraText", "kind": "unsupported", "fallback": "conditionalCode", "note": "A button shows one text."},
+        {"source": "Orientation", "kind": "unsupported", "fallback": "conditionalCode", "note": "Buttons are horizontal."}
+      ],
+      "events": ["Click"]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonLabel",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualSimpleBase",
+      "target": "Label",
+      "note": "A themed label.",
+      "properties": [
+        "Text",
+        {"source": "Values.Text", "kind": "rename", "target": "Text"},
+        {"source": "LabelStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "Values.ExtraText", "kind": "unsupported", "fallback": "conditionalCode", "note": "A label shows one text."},
+        {"source": "Values.Image", "kind": "unsupported", "fallback": "conditionalCode", "note": "Put a PictureBox beside the label."},
+        {"source": "Orientation", "kind": "unsupported", "fallback": "conditionalCode", "note": "Labels are horizontal."}
+      ]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonTextBox",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualControlBase",
+      "target": "TextBox",
+      "note": "A themed text box.",
+      "properties": [
+        "Text",
+        "Multiline",
+        "ReadOnly",
+        "PasswordChar",
+        "UseSystemPasswordChar",
+        "MaxLength",
+        "WordWrap",
+        "TextAlign",
+        {"source": "CueHint.CueHintText", "kind": "rename", "target": "PlaceholderText"},
+        {"source": "CueHint", "kind": "drop", "note": "The placeholder keeps the theme's colour and font."},
+        {"source": "InputControlStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "ButtonSpecs", "kind": "unsupported", "fallback": "conditionalCode", "note": "Buttons inside the box have no counterpart; put a Button beside it."},
+        {"source": "ScrollBars", "kind": "unsupported", "fallback": "conditionalCode", "note": "A multi-line box shows its scroll bars when the text needs them."}
+      ],
+      "events": ["TextChanged"]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonRichTextBox",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualControlBase",
+      "target": "RichTextBox",
+      "note": "A themed rich text box.",
+      "properties": [
+        "Text",
+        "ReadOnly",
+        "WordWrap",
+        {"source": "InputControlStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "ButtonSpecs", "kind": "unsupported", "fallback": "conditionalCode", "note": "Buttons inside the box have no counterpart."}
+      ],
+      "events": ["TextChanged"]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonPanel",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualPanel",
+      "target": "Panel",
+      "note": "A themed panel."
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonCheckBox",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualSimpleBase",
+      "target": "CheckBox",
+      "note": "A themed check box.",
+      "properties": [
+        "Text",
+        "Checked",
+        "CheckState",
+        "ThreeState",
+        {"source": "Values.Text", "kind": "rename", "target": "Text"},
+        {"source": "LabelStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "Values.ExtraText", "kind": "unsupported", "fallback": "conditionalCode", "note": "A check box shows one text."},
+        {"source": "CheckPosition", "kind": "unsupported", "fallback": "conditionalCode", "note": "The box sits before the text."}
+      ],
+      "events": ["CheckedChanged", "CheckStateChanged"]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonRadioButton",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualSimpleBase",
+      "target": "RadioButton",
+      "note": "A themed radio button.",
+      "properties": [
+        "Text",
+        "Checked",
+        {"source": "Values.Text", "kind": "rename", "target": "Text"},
+        {"source": "LabelStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "Values.ExtraText", "kind": "unsupported", "fallback": "conditionalCode", "note": "A radio button shows one text."},
+        {"source": "CheckPosition", "kind": "unsupported", "fallback": "conditionalCode", "note": "The circle sits before the text."}
+      ],
+      "events": ["CheckedChanged"]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonComboBox",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualControlBase",
+      "target": "ComboBox",
+      "note": "A themed combo box.",
+      "properties": [
+        "Text",
+        "SelectedIndex",
+        "SelectedItem",
+        "DropDownStyle",
+        "MaxDropDownItems",
+        {"source": "InputControlStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "DropButtonStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "ButtonSpecs", "kind": "unsupported", "fallback": "conditionalCode", "note": "Buttons inside the box have no counterpart."}
+      ],
+      "events": ["SelectedIndexChanged", "TextChanged"],
+      "methods": ["Items.Add", "Items.AddRange", "Items.Clear"]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonListBox",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualControlBase",
+      "target": "ListBox",
+      "note": "A themed list box.",
+      "properties": [
+        "SelectedIndex",
+        "SelectedItem",
+        "SelectionMode",
+        {"source": "BackStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "BorderStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "ItemStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."}
+      ],
+      "events": ["SelectedIndexChanged"],
+      "methods": ["Items.Add", "Items.AddRange", "Items.Clear"]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonNumericUpDown",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualControlBase",
+      "target": "NumericUpDown",
+      "note": "A themed spin box.",
+      "properties": [
+        "Value",
+        "Minimum",
+        "Maximum",
+        "Increment",
+        "DecimalPlaces",
+        "ThousandsSeparator",
+        {"source": "Hexadecimal", "kind": "unsupported", "fallback": "conditionalCode", "note": "The box shows decimal numbers."},
+        {"source": "InputControlStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "UpDownButtonStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "ButtonSpecs", "kind": "unsupported", "fallback": "conditionalCode", "note": "Buttons inside the box have no counterpart."}
+      ],
+      "events": ["ValueChanged"]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonGroupBox",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualControlBase",
+      "target": "GroupBox",
+      "note": "A Krypton group box holds its controls in its Panel; the toolkit's group box holds them itself.",
+      "properties": [
+        "Text",
+        {"source": "Values.Heading", "kind": "rename", "target": "Text"},
+        {"source": "CaptionStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "GroupBackStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "GroupBorderStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "CaptionOverlap", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "CaptionEdge", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "CaptionVisible", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "Values.Description", "kind": "unsupported", "fallback": "conditionalCode", "note": "A group box shows one caption."},
+        {"source": "Values.Image", "kind": "unsupported", "fallback": "conditionalCode", "note": "A group box shows no image."},
+        {"source": "Panel", "kind": "unsupported", "fallback": "conditionalCode", "note": "The group box holds its controls itself; use its members."}
+      ],
+      "methods": [
+        {"source": "Panel.Controls.Add", "kind": "rename", "target": "Controls.Add"},
+        {"source": "Panel.Controls.AddRange", "kind": "rename", "target": "Controls.AddRange"},
+        {"source": "Panel.SuspendLayout", "kind": "rename", "target": "SuspendLayout"},
+        {"source": "Panel.ResumeLayout", "kind": "rename", "target": "ResumeLayout"},
+        {"source": "Panel.PerformLayout", "kind": "rename", "target": "PerformLayout"},
+        {"source": "ISupportInitialize.BeginInit", "kind": "drop", "note": "NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket."},
+        {"source": "ISupportInitialize.EndInit", "kind": "drop", "note": "NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket."}
+      ]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.VisualForm",
+      "base": "System.Windows.Forms.Form",
+      "isBase": true,
+      "note": "The base of KryptonForm.",
+      "properties": [
+        {"source": "PaletteMode", "kind": "drop", "note": "Krypton palettes have no counterpart; the control draws the platform theme."},
+        {"source": "Palette", "kind": "drop", "note": "Krypton palettes have no counterpart; the control draws the platform theme."},
+        {"source": "LocalCustomPalette", "kind": "drop", "note": "Krypton palettes have no counterpart; the control draws the platform theme."},
+        {"source": "UseThemeFormChromeBorderWidth", "kind": "drop", "note": "The platform draws the window's frame."},
+        {"source": "AllowFormChrome", "kind": "drop", "note": "The platform draws the window's frame."},
+        {"source": "StateCommon", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateNormal", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateDisabled", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateActive", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateInactive", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StateTracking", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "StatePressed", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "ButtonSpecs", "kind": "unsupported", "fallback": "conditionalCode", "note": "Caption buttons have no counterpart; put the commands in a menu or tool strip."}
+      ]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonForm",
+      "base": "ComponentFactory.Krypton.Toolkit.VisualForm",
+      "target": "Form",
+      "note": "A Krypton form is a form the platform draws in its own theme.",
+      "properties": [
+        {"source": "AllowStatusStripMerge", "kind": "drop", "note": "The status strip stays where the form puts it."},
+        {"source": "GroupBackStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "GroupBorderStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "HeaderStyle", "kind": "drop", "note": "Krypton state styling has no counterpart; the control draws the platform theme."},
+        {"source": "UseDropShadow", "kind": "drop", "note": "The platform draws the window's shadow."}
+      ]
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonManager",
+      "fallback": "conditionalCode",
+      "note": "Krypton's global palette manager has no counterpart; NativeForms draws the platform theme."
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonPalette",
+      "fallback": "conditionalCode",
+      "note": "Krypton palettes have no counterpart; NativeForms draws the platform theme."
+    },
+    {
+      "source": "ComponentFactory.Krypton.Toolkit.KryptonCustomPaletteBase",
+      "fallback": "conditionalCode",
+      "note": "Krypton palettes have no counterpart; NativeForms draws the platform theme."
+    }
+  ]
+}
