@@ -76,7 +76,7 @@ CustomDataGridViewColumn/MaskedTextBoxColumn.cs | MaskedTextBoxColumn | NeedsAtt
 CustomDataGridViewColumn/MaskedTextBoxColumn.cs | System.Windows.Forms | Adjusted | 1
 CustomDataGridViewColumn/MaskedTextBoxEditingControl.cs | MaskedTextBoxEditingControl | NeedsAttention | 1
 CustomDataGridViewColumn/MaskedTextBoxEditingControl.cs | System.Windows.Forms | Adjusted | 1
-DataGridViewPaging/MainForm.Designer.cs | CS1061 | NeedsAttention | 12
+DataGridViewPaging/MainForm.Designer.cs | CS1061 | NeedsAttention | 8
 DataGridViewPaging/MainForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.Anchor | Convert | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.Location | Same | 1
@@ -102,6 +102,7 @@ DataGridViewPaging/MainForm.Designer.cs | ToolStrip.Size | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | ToolStrip.TabIndex | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | ToolStrip.Text | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | ToolStripButton.Click | Same | 4
+DataGridViewPaging/MainForm.Designer.cs | ToolStripButton.Size | Same | 4
 DataGridViewPaging/MainForm.Designer.cs | ToolStripButton.Text | Same | 4
 DataGridViewPaging/MainForm.Designer.cs | component | DataGridView | 1
 DataGridViewPaging/MainForm.Designer.cs | component | GroupBox | 1
