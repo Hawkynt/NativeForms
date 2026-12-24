@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
@@ -50,6 +51,7 @@ public abstract class UpDownBase : OwnerDrawnControl {
 
   /// <summary>Creates the spinner shell and its hosted editor.</summary>
   protected UpDownBase() {
+    this.SetAutoSizeMode(AutoSizeMode.GrowAndShrink);
     _editor = new() { TabStop = false };
     _editor.TextChanged += this.OnEditorTextChanged;
     _editor.HostKeyDown += this.OnEditorKeyDown; // Enter/Up/Down while the caret lives in the editor
@@ -129,6 +131,41 @@ public abstract class UpDownBase : OwnerDrawnControl {
       _editor.BorderStyle = value;
       this.Invalidate();
     }
+  }
+
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>On, the field is as tall as one line of its text plus the field frame and its vertical padding (the Windows Forms up-down rule, <c>PreferredHeight + Padding.Vertical</c>), growing and shrinking with the font; the width stays free. Off by default, as in Windows Forms.</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>The field frame around the text line: the same allowance as a drop-down combo field.</summary>
+  private const int _FieldChrome = 8;
+
+  /// <summary>The height of one line of the field's text plus its frame, measured through the backend;
+  /// the current height before realization.</summary>
+  public int PreferredHeight
+      => this.Backend is { } backend ? backend.MeasureText("Ag", this.Font).Height + _FieldChrome : this.Height;
+
+  /// <inheritdoc/>
+  /// <remarks>The current width and <see cref="PreferredHeight"/> plus the vertical padding.</remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize)
+      => new(this.Width, this.PreferredHeight + this.Padding.Vertical);
+
+  /// <summary>Keeps the hosted editor over the field, left of the spinner buttons, whenever the
+  /// field is laid out — after a resize, an auto-size refit included.</summary>
+  private protected override void OnLayout() {
+    base.OnLayout();
+    if (this.IsRealized)
+      _editor.Bounds = this.EditorBounds;
   }
 
   /// <summary>Whether the editor holds a user edit that has not been committed yet.</summary>

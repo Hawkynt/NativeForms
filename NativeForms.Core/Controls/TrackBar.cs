@@ -62,6 +62,45 @@ public class TrackBar : OwnerDrawnControl {
   private bool WouldBeNative
       => (this.UseNativeWidget ?? Application.PreferNativeWidgets) && IsNativeEligible && (_nativeOffered ?? true);
 
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>On, the thickness across the track — the height of a horizontal bar, the width of a vertical one — is fixed at the platform's slider thickness (the scroll-bar size × 8 / 3, the Windows Forms rule, 45 px at 96 dpi on Windows), whatever size is assigned; the length along the track stays free. Off by default here, so a bar keeps the size it is given (Windows Forms defaults to on, and its designer writes that thickness into the size anyway).</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>The thickness an auto-sized bar takes across its track: the platform's scroll-bar
+  /// size × 8 / 3, Windows Forms' <c>TrackBar.PreferredDimension</c>.</summary>
+  private int PreferredDimension => this.Theme.ScrollBarSize * 8 / 3;
+
+  /// <summary>The bar fixes its own thickness in <see cref="ConstrainSize"/>; the container's
+  /// auto-size pass leaves it alone.</summary>
+  internal override bool SizesItself => true;
+
+  /// <inheritdoc/>
+  private protected override void OnAutoSizeSwitched() => this.Size = this.Size;
+
+  /// <inheritdoc/>
+  /// <remarks>An auto-sized bar's thickness across the track is <see cref="PreferredDimension"/>.</remarks>
+  private protected override Size ConstrainSize(Size size) {
+    if (this.AutoSize)
+      size = this.Orientation == Orientation.Vertical ? new(this.PreferredDimension, size.Height) : new(size.Width, this.PreferredDimension);
+
+    return base.ConstrainSize(size);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The current length along the track, and the auto-sized thickness across it.</remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize)
+      => this.Orientation == Orientation.Vertical ? new(this.PreferredDimension, this.Height) : new(this.Width, this.PreferredDimension);
+
   /// <summary>Track inset at both ends, leaving room for the thumb to center over the extremes.</summary>
   private const int _EndMargin = 8;
 
@@ -177,6 +216,11 @@ public class TrackBar : OwnerDrawnControl {
         return;
 
       field = value;
+
+      // An auto-sized bar turns on the spot, as in Windows Forms: the length stays the length and the
+      // fixed thickness moves to the other axis.
+      if (this.AutoSize)
+        this.Size = new(this.Height, this.Width);
 
       // GTK fixes a scale's orientation at construction, so a live turn rebuilds the widget rather
       // than leaving a horizontal one drawn sideways.

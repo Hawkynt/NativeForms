@@ -36,6 +36,7 @@ form.Controls.Add(strip);
 
 | Member | Type | Description |
 |---|---|---|
+| `AutoSize` | `bool` | `true` | On, the bar grows to one line of items on realization and on theme and font changes, as in Windows Forms (a taller height stays); off, it keeps the height it is given. `AutoSizeChanged` reports a change |
 | `CloseDropDown()` | method | Closes the open drop-down cascade, if any. |
 | `ImageList` | `ImageList?` | The icons top-level items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms. |
 | `Items` | `ToolStripItemCollection` | The top-level items. Mutating the collection (or any item in it) repaints the bar. |
@@ -57,6 +58,7 @@ the owning collection into a repaint.
 
 | Member | Type | Default | Description |
 |---|---|---|---|
+| `AutoSize` | `bool` | `true` | Whether the strip measures the item (padding, icon, caption, drop-down arrow), the Windows Forms default. Off, the item takes the width of its `Size` (the height is always the strip's row); separators and hosted controls keep their own widths. |
 | `BackgroundImage` | `IImage?` | `null` | Painted behind the item's icon and caption over its slot (a toolbar button, a menu bar entry, a drop-down row, a status panel); the hover and press highlight paints over it, as in WinForms. |
 | `BackgroundImageLayout` | `ImageLayout` | `Tile` | How `BackgroundImage` is laid out over the slot (see [`Control`](control.md#background-image)). |
 | `Click` | event | | Raised when the item is activated (click, Enter, shortcut). |
@@ -66,6 +68,7 @@ the owning collection into a repaint.
 | `Image` | `IImage?` | `null` | Direct icon; wins over `ImageList` + `ImageIndex`. |
 | `ImageIndex` | `int` | `-1` | Index of the icon within `ImageList`; negative for none. |
 | `ImageList` | `ImageList?` | `null` | Icon store that `ImageIndex` indexes into: the item's own, else its strip's (`ToolStrip`, `MenuStrip`, `StatusStrip`). |
+| `Size` | `Size` | `Empty` | The designed size: the width the strip lays the item out at while `AutoSize` is off (a zero width falls back to the measured one). Read back as stored. |
 | `PerformClick()` | method | | Activates as a user click would: raises `Click`, then executes `Command` when it can. A no-op while not `Enabled`. |
 | `RightToLeftAutoMirrorImage` | `bool` | `false` | Whether the icon is drawn flipped left to right while the hosting `ToolStrip` or `StatusStrip` is right to left — for icons that point somewhere (back, forward, indent). |
 | `Tag` | `object?` | `null` | Arbitrary caller data. |

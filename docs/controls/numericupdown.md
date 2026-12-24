@@ -31,6 +31,8 @@ spinner.UpButton();   // 0.00 -> 0.25
 |---|---|---|---|
 | `Accelerations` | `NumericUpDownAccelerationCollection` | empty | The acceleration table, created on first use and kept sorted by `Seconds`. While a spinner button or arrow key is held, each `NumericUpDownAcceleration(seconds, increment)` takes over once the spin has lasted its `Seconds` since the previous entry did, and steps by its own `Increment` until the spin ends or reaches either end of the range. |
 | `BorderStyle` | `BorderStyle` | `Fixed3D` | `None` drops the editor's native frame and the outline around the button column; `FixedSingle` and `Fixed3D` both show the platform's field frame. |
+| `AutoSize` | `bool` | `false` | On, the field is `PreferredHeight` plus its vertical `Padding` high (the Windows Forms up-down rule), following the font; the width stays free. `AutoSizeChanged` reports a change. Shared with `DomainUpDown` through `UpDownBase` |
+| `PreferredHeight` | `int` (get) | — | One line of the field's text plus the 8 px field frame, measured through the backend; the current height before realization |
 | `DecimalPlaces` | `int` | `0` | Decimal digits the editor displays (0–28); out-of-range values throw. |
 | `Hexadecimal` | `bool` | `false` | Shows the value in base 16 (upper case, no prefix, fractions dropped) and reads typed text that way: `1A` commits 26. As in Windows Forms, typed text is a 32-bit pattern (`FFFFFFFF` is -1) and may start with `0x`. |
 | `InterceptArrowKeys` | `bool` | `true` | Whether Up and Down step the value. Off, they reach the editor; the buttons still step. |

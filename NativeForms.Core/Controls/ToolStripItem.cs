@@ -216,6 +216,39 @@ public abstract class ToolStripItem {
     }
   } = true;
 
+  /// <summary>
+  /// Whether the strip measures the item — its padding, icon, caption and drop-down arrow — as in
+  /// Windows Forms, where it defaults to <see langword="true"/>. Off, the item takes the width of its
+  /// <see cref="Size"/>; the height is always the strip's row.
+  /// </summary>
+  public bool AutoSize {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.NotifyOwner();
+    }
+  } = true;
+
+  /// <summary>
+  /// The designed size of the item. The strip lays the item out at this width while
+  /// <see cref="AutoSize"/> is off (a zero width falls back to the measured one) and measures it
+  /// otherwise; the height follows the strip's row either way.
+  /// </summary>
+  public Size Size {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      if (!this.AutoSize)
+        this.NotifyOwner();
+    }
+  }
+
   /// <summary>Whether the item occupies space and paints.</summary>
   public bool Visible {
     get => field;

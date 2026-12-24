@@ -25,6 +25,7 @@ spinner.DownButton();   // walks forward to "Gamma"
 |---|---|---|---|
 | `BorderStyle` | `BorderStyle` | `Fixed3D` | `None` drops the editor's native frame and the outline around the button column. |
 | `InterceptArrowKeys` | `bool` | `true` | Whether Up and Down step the selection. Off, they reach the editor; the buttons still step. |
+| `AutoSize` / `PreferredHeight` | `bool` / `int` | `false` | As on [`NumericUpDown`](numericupdown.md), from `UpDownBase` |
 | `Items` | `ObservableList<string>` | empty | The items the spinner walks through. Mutations keep the selection on the same item (shifted by inserts/removes before it, cleared when it vanishes). |
 | `ReadOnly` | `bool` | `false` | The native editor refuses typing; a letter or digit key then selects the next item (after the selected one, wrapping) starting with that character, in any case, as in Windows Forms. |
 | `SelectedIndex` | `int` | `-1` | Selected item index, `-1` for none. Setting it mirrors the item into the editor. Out-of-range values coerce to `-1`. |

@@ -364,6 +364,9 @@ public class TableLayoutPanel : Panel {
 
     for (var i = 0; i < children; ++i) {
       var placement = this.GetSlot(this.Controls[i]);
+      if (IsAutoSizedByParent(this.Controls[i]))
+        placement.Preferred = AutoSizedSizeOf(this.Controls[i], placement.Preferred);
+
       if (this.Controls[i].IsLayoutExempt) {
         // Placed beside another child by its owner; it takes no cell.
         placement.Column = -1;
@@ -561,6 +564,53 @@ public class TableLayoutPanel : Panel {
     }
 
     return new(x, y, width, height);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The grid's natural extent plus the padding: an absolute track counts its size, an auto-sized or
+  /// percent track the largest single-span child in it (its preferred size when it is auto-sized, plus
+  /// its margin), and the grid lines between them.
+  /// </remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize) {
+    var columns = this.ColumnCount;
+    var rows = this.RowCount;
+    var children = this.Controls.Count;
+    this.EnsureCapacity(columns, rows, children);
+    this.ResolvePlacements(columns, rows, children);
+
+    var border = this.CellBorderStyle == TableLayoutPanelCellBorderStyle.Single ? 1 : 0;
+    var chrome = this.ChromeSize;
+    return new(
+        this.MeasureAxis(horizontal: true, columns, children, border) + chrome.Width,
+        this.MeasureAxis(horizontal: false, rows, children, border) + chrome.Height);
+  }
+
+  /// <summary>The natural extent of one axis for <see cref="GetPreferredSizeCore"/>; it leaves the
+  /// laid-out track buffers alone, which the paint still reads.</summary>
+  private int MeasureAxis(bool horizontal, int tracks, int children, int border) {
+    var styled = horizontal ? this.ColumnStyles.Count : this.RowStyles.Count;
+    Span<int> sizes = tracks <= 64 ? stackalloc int[tracks] : new int[tracks];
+    for (var i = 0; i < tracks; ++i)
+      if (i < styled && (horizontal ? (TableLayoutStyle)this.ColumnStyles[i] : this.RowStyles[i]) is { SizeType: SizeType.Absolute } style)
+        sizes[i] = -1 - (int)style.Size;
+
+    for (var i = 0; i < children; ++i) {
+      var placement = _placements[i];
+      var track = horizontal ? placement.Column : placement.Row;
+      var span = horizontal ? placement.ColumnSpan : placement.RowSpan;
+      if (track < 0 || span != 1 || sizes[track] < 0)
+        continue;
+
+      var margin = this.Controls[i].Margin;
+      sizes[track] = Math.Max(sizes[track], horizontal ? placement.Preferred.Width + margin.Horizontal : placement.Preferred.Height + margin.Vertical);
+    }
+
+    var total = (tracks + 1) * border;
+    foreach (var size in sizes)
+      total += size < 0 ? -1 - size : size;
+
+    return total;
   }
 
   /// <summary>The pixel extent of a span: the covered tracks plus the grid lines between them.</summary>

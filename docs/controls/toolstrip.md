@@ -31,6 +31,7 @@ form.Controls.Add(strip);
 
 | Member | Type | Description |
 |---|---|---|
+| `AutoSize` | `bool` | On by default, as in Windows Forms: the bar grows to one row of items (the taller of an icon and a text line, plus the button padding) on realization and on theme and font changes; a taller height stays. Off, it keeps the height it is given. `AutoSizeChanged` reports a change. Items have an `AutoSize` of their own (see the item model) |
 | `HasOverflow` | `bool` (get) | Whether the bar currently needs the overflow chevron. |
 | `ImageList` | `ImageList?` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms (the only image list WinForms has); an item's own list wins. Kept on `Items`, so the strip has no extra field. |
 | `Items` | `ToolStripItemCollection` | The toolbar items. Mutating the collection (or any item in it) repaints the bar. |

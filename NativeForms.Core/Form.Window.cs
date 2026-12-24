@@ -356,7 +356,7 @@ public partial class Form {
     remove { if (_extras is { } extras) extras.MaximizedBoundsChanged -= value; }
   }
 
-  /// <summary>Raised when <see cref="MinimumSize"/> changed.</summary>
+  /// <summary>Raised when <see cref="Control.MinimumSize"/> changed.</summary>
   public event EventHandler? MinimumSizeChanged {
     add => this.Extras.MinimumSizeChanged += value;
     remove { if (_extras is { } extras) extras.MinimumSizeChanged -= value; }

@@ -37,7 +37,6 @@ public class Label : OwnerDrawnControl {
   }
 
   private static readonly AttachedProperty<LabelExtras?> _extrasProperty = new();
-  private static readonly object _autoSizeChangedEvent = new();
   private static readonly object _textAlignChangedEvent = new();
 
   private LabelExtras? Extras => _extrasProperty.Get(this);
@@ -76,29 +75,29 @@ public class Label : OwnerDrawnControl {
   /// count times the line height; <see cref="Control.MaximumSize"/> caps the result.
   /// Defaults to <see langword="false"/>, matching Windows Forms.
   /// </summary>
-  public bool AutoSize {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.ApplyAutoSize();
-      this.UpdateWrapping();
-      this.UpdateEllipsisTip();
-      this.Invalidate();
-      this.OnAutoSizeChanged(EventArgs.Empty);
-    }
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
   }
 
-  /// <summary>Raised after <see cref="AutoSize"/> changed.</summary>
-  public event EventHandler? AutoSizeChanged {
-    add => this.AddHandler(_autoSizeChangedEvent, value);
-    remove => this.RemoveHandler(_autoSizeChangedEvent, value);
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
   }
 
-  /// <summary>Raises <see cref="AutoSizeChanged"/>.</summary>
-  protected virtual void OnAutoSizeChanged(EventArgs e) => this.RaiseEvent(_autoSizeChangedEvent, e);
+  /// <summary>The label measures and resizes itself on every content change, so a container's
+  /// auto-size pass leaves it alone (Windows Forms' labels size themselves the same way).</summary>
+  internal override bool SizesItself => true;
+
+  /// <inheritdoc/>
+  private protected override void OnAutoSizeSwitched() {
+    this.ApplyAutoSize();
+    this.UpdateWrapping();
+    this.UpdateEllipsisTip();
+    this.Invalidate();
+  }
 
   /// <summary>
   /// Whether a caption that does not fit ends in an ellipsis ("…"), and hovering the label then shows
@@ -311,9 +310,9 @@ public class Label : OwnerDrawnControl {
   /// <see cref="Control.MaximumSize"/> always does. Under a constraint the caption word-wraps and the
   /// height is the wrapped line count times the line height, plus the vertical padding.
   /// </remarks>
-  public override Size GetPreferredSize(Size proposedSize)
+  private protected override Size GetPreferredSizeCore(Size proposedSize)
       => this.Backend is { } backend
-          ? this.ClampToMaximumSize(this.Measure(backend, this.IsWidthBound ? proposedSize.Width : 0))
+          ? this.Measure(backend, this.IsWidthBound ? proposedSize.Width : 0)
           : this.Size;
 
   /// <summary>
@@ -798,7 +797,7 @@ public class Label : OwnerDrawnControl {
     if (!this.AutoSize || this.Backend is not { } backend)
       return;
 
-    this.Size = this.ClampToMaximumSize(this.Measure(backend, this.IsWidthBound ? this.Width : 0));
+    this.Size = this.ApplySizeConstraints(this.Measure(backend, this.IsWidthBound ? this.Width : 0));
   }
 
   /// <inheritdoc/>

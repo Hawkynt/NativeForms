@@ -26,6 +26,7 @@ progress.Value = 50; // repaints the embedded gauge
 
 | Member | Type | Default | Description |
 |---|---|---|---|
+| `AutoSize` | `bool` | `true` | On, the bar grows to one row of panels, as in Windows Forms; off, it keeps the height it is given. A panel with `AutoSize` off takes the width of its `Size`. `AutoSizeChanged` reports a change |
 | `GetItemWidth(int index)` | method | | The pixel width panel `index` currently occupies — fixed panels their measured width, springs their equal share of the leftover. |
 | `ImageList` | `ImageList?` | `null` | The icons panels without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms. |
 | `Items` | `ToolStripItemCollection` | empty | The panels. Mutating the collection (or any item in it) repaints the bar. |

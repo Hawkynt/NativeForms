@@ -518,6 +518,25 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `Control.MaximumSize` (#428): 0 = unbounded per axis, negative throws, caps auto-size results;
       stored in the lazy `AppearanceState` so it adds no per-instance bytes; on a `Form` it is the
       resize limit. `Control.GetPreferredSize(Size)` (base: current size)
+- [x] `Control.MinimumSize` (#438): 0 = no floor per axis, negative throws; every bounds write is capped
+      by `MaximumSize` and then raised to `MinimumSize` (Windows Forms `ApplyBoundsConstraints` order, the
+      minimum wins), so a layout pass offering 50 × 20 to a control with a (100, 30) floor gives it
+      100 × 30; assigning either limit re-clamps the current size; `Scale` scales both before the
+      bounds; lazy `AppearanceState`, no `Control` bytes; `Form`'s resize limit moved onto it
+- [x] `Control.AutoSize`/`AutoSizeChanged`, `AutoSizeMode` (`GrowOnly`/`GrowAndShrink`, protected
+      `GetAutoSizeMode`/`SetAutoSizeMode`) and `PreferredSize` (#438), the Windows Forms `DefaultLayout`
+      rules: `GetPreferredSize` fits the proposal and the answer into `MinimumSize`/`MaximumSize`; the
+      container's pass gives an undocked auto-sized child its preferred size last (growing away from its
+      anchored edges), a Top/Bottom docked one its preferred height, a Left/Right one its width; a
+      container prefers its children's extent plus padding/frame/caption (`Panel`, `GroupBox`, `Form`,
+      `UserControl`; `FlowLayoutPanel` by its flow, one line when given no width; `TableLayoutPanel` by
+      its tracks); an auto-sized container's own pass asks its container for the refit, so a child
+      moving right by 50 widens a `GrowAndShrink` panel by 50 in the same call and the passes stay
+      bounded. Two flag bits in the existing state word, no new `Control` field (`AllocationBudgetTests`).
+      The WinForms importer maps `AutoSize`/`AutoSizeChanged`/`AutoSizeMode`, `MinimumSize` and the
+      form's `MinimumSizeChanged`/`MaximumSizeChanged` natively on every type #438 lists (the
+      unsupported `LinkLabel.AutoSize` included); the designer catalog offers them where Windows Forms
+      does and keeps `AutoSize` hidden elsewhere, and a `.Designer.cs` that sets them round-trips
 - [~] Layout engine: anchoring (per-edge deltas against the container's display rectangle),
       docking (Controls-order edge claiming + Fill remainder, hidden docks release their space
       until shown again, #356), `Suspend`/`ResumeLayout`,
@@ -545,7 +564,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `StartPosition` (core-side against `GetScreenSize`/owner), `FormBorderStyle` (live
         Win32 style toggling, GTK resizable/decorated/type hints), `WindowState` with peer
         write-back sync, `MinimizeBox`/`MaximizeBox` (GTK advisory)
-  - [x] `MinimumSize`/`MaximumSize` (WM_GETMINMAXINFO / geometry hints) + `Resize`/`SizeChanged`
+  - [x] `MinimumSize`/`MaximumSize` (WM_GETMINMAXINFO / geometry hints; both on `Control` since #438,
+        with `MinimumSizeChanged`/`MaximumSizeChanged` on the form) + `Resize`/`SizeChanged`
         (on every `Control`, with `protected virtual OnResize`/`OnSizeChanged`)
         with echo-free peer write-back; `AcceptButton`/`CancelButton` Enter/Escape routing via the
         dialog-key chain (owner-drawn reach; native-widget preview tracked in §7.1)
@@ -1027,11 +1047,14 @@ strategy (may differ per platform; note exceptions inline).
 
 ### 7.5 Range & date
 - [x] `TrackBar` (native, or owner-drawn — §12) — Min/Max/Value, `TickFrequency` ticks, horizontal/vertical, themed
-      groove + accent fill + thumb, track paging + thumb scrub, Win32 key directions
+      groove + accent fill + thumb, track paging + thumb scrub, Win32 key directions; `AutoSize` (#438)
+      fixes the thickness at scroll-bar size × 8 / 3 (Windows Forms `PreferredDimension`) through the
+      bounds constraint and swaps width and height on a turn; off by default so a bar keeps its size
 - [x] `NumericUpDown` / `DomainUpDown` (owner spinner + hosted native TextBox editor) — decimal
       clamping/`Increment`/`DecimalPlaces`, domain matching + `Wrap`, themed spin buttons with
       timer-driven autorepeat (shared `AutoRepeat` engine); commit points documented (no focus
-      model yet)
+      model yet); `AutoSize` (#438): `PreferredHeight` (text line + field frame) + `Padding.Vertical`,
+      the editor follows the field on every layout pass
   - [x] Windows Forms spinner members (#447): `ReadOnly`, `TextAlign` and `BorderStyle` on the native editor
         (the buttons and arrow keys still step a read-only spinner; `None` also drops the column outline),
         `UpDownAlign` (shared `SpinnerRenderer` column at either edge), `InterceptArrowKeys`,
@@ -1145,7 +1168,9 @@ strategy (may differ per platform; note exceptions inline).
       `ToolStripDropDownButton`/`ToolStripSplitButton` (checkboxes + icons in their drop-downs via
       `ToolStripMenuItem`), `ToolStripControlHost` hosting a real `Control` (combo/date/time/colour
       pickers), overflow chevron popup, `ImageList`, `DefaultSize` 100×25 growing to its item row
-      when shorter (docked without a height); `MenuStrip` 200×24 and `StatusStrip` 200×22 alike
+      when shorter (docked without a height); `MenuStrip` 200×24 and `StatusStrip` 200×22 alike; that
+      growth is `AutoSize` (#438, on by default as in Windows Forms; off keeps the given height) on all
+      three, and `ToolStripItem.AutoSize`/`Size` lay an item out at its designed width when off
       — hosts are placed by the layout pass (realize, resize, item/font/theme change), before the form
       loads and never while painting, so a host that resizes itself when placed settles in one pass
       instead of repainting the bar forever on Win32 (#459)

@@ -21,6 +21,7 @@ form.Controls.AddRange(small, large);
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `AutoSize` | `bool` | `false` | As on [`CheckBox`](checkbox.md): the ring, the text gap, image and caption plus `Padding`, growing and shrinking with them. `AutoSizeChanged` reports a change |
 | `UseMnemonic` | `bool` | `true` | A single `&` marks an access key and `&&` displays one ampersand. Alt plus the marked letter activates the control. Set this property to false for literal text. |
 | `Checked` | `bool` | `false` | Whether this button is the selected one in its group. Setting it `true` unchecks its siblings; setting it invalidates the control and raises `CheckedChanged`. |
 | `Image` | `IImage?` | `null` | An optional icon rendered between the ring and the caption through the shared `ContentLayout`; the text shifts right to make room. |

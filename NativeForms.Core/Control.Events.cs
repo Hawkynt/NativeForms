@@ -35,6 +35,7 @@ public abstract partial class Control {
   private static readonly object _dataContextChangedEvent = new();
   private static readonly object _backgroundImageChangedEvent = new();
   private static readonly object _backgroundImageLayoutChangedEvent = new();
+  private static readonly object _autoSizeChangedEvent = new();
 
   /// <summary>How long the pointer rests before <see cref="MouseHover"/>: the Windows default
   /// (<c>SPI_GETMOUSEHOVERTIME</c>), used on every platform.</summary>
@@ -393,6 +394,7 @@ public abstract partial class Control {
   /// <summary>The effective font changed here: tell this control, then every child that inherits it.</summary>
   private void RaiseFontChanged() {
     this.OnFontChanged(EventArgs.Empty);
+    this.RequestAutoSize(nameof(this.Font));
     if (_controls is not { } children)
       return;
 

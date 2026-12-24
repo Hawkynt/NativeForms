@@ -15,6 +15,40 @@ public class RadioButton : ButtonBase {
   /// <summary>The Windows Forms default of 104×24.</summary>
   protected override Size DefaultSize => new(104, 24);
 
+  /// <summary>Starts as <see cref="AutoSizeMode.GrowAndShrink"/>, as Windows Forms does for check
+  /// boxes and radio buttons: an auto-sized one always fits its caption exactly.</summary>
+  public RadioButton() => this.SetAutoSizeMode(AutoSizeMode.GrowAndShrink);
+
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>The radio button fits its glyph, the gap, its image and its caption plus its padding, growing and shrinking with them; the container applies it in its layout pass.</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The theme's glyph square, the gap, then image and caption side by side, as tall as the
+  /// taller of the two, plus <see cref="Control.Padding"/>. Before realization: the current size.</remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize) {
+    if (this.Backend is not { } backend)
+      return this.Size;
+
+    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
+    return ContentLayout.MeasureGlyphFace(
+        this.Theme.CheckBoxSize,
+        _GlyphGap,
+        this.ContentImageSize,
+        caption.Length == 0 ? Size.Empty : backend.MeasureText(caption, this.Font),
+        this.Padding);
+  }
+
   /// <inheritdoc/>
   private protected override bool ValidatesBeforeClick => true;
 

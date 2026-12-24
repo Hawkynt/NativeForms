@@ -35,6 +35,7 @@ form.Controls.Add(table);
 
 | Property | Type | Default | Description |
 |---|---|---|---|
+| `AutoSize` / `AutoSizeMode` | `bool` / `AutoSizeMode` | `false` / `GrowOnly` | As on [`Panel`](panel.md), measured by the grid: an absolute track counts its size, an auto-sized or percent track its largest single-span child plus that child's margin, plus the grid lines and the padding. An auto-sized child counts at its preferred size |
 | `CellBorderStyle` | `TableLayoutPanelCellBorderStyle` | `None` | The grid lines painted between cells; `Single` insets every cell by one pixel per line. |
 | `ColumnCount` | `int` | `1` | The number of columns; coerced to at least one. |
 | `ColumnStyles` | `TableLayoutStyleCollection<ColumnStyle>` | empty | The sizing rules per column, in track order. |

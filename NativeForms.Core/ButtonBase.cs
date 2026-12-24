@@ -71,6 +71,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
 
       _flags = value ? (byte)(_flags & ~_LiteralAmpersands) : (byte)(_flags | _LiteralAmpersands);
       this.Peer?.SetText(this.PeerCaption);
+      this.RequestAutoSize(nameof(this.UseMnemonic));
       this.Invalidate();
     }
   }
@@ -179,6 +180,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
         return;
 
       this.State.TextImageRelation = value;
+      this.RequestAutoSize(nameof(this.TextImageRelation));
       this.OnContentLayoutChanged();
     }
   }
@@ -489,6 +491,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
   private void OnImageChanged() {
     this.ReconsiderPromotion();
     this.PushImage();
+    this.RequestAutoSize(nameof(this.Image));
     this.Invalidate();
   }
 
@@ -499,6 +502,13 @@ public abstract class ButtonBase : OwnerDrawnControl {
 
   /// <summary>Whether there is an image to show: <see cref="Image"/>, or an <see cref="ImageList"/> entry.</summary>
   private protected bool HasImage => this.Image is not null || this.ListImageIndex >= 0;
+
+  /// <summary>The size of the image an auto-sized face measures: <see cref="Image"/>, else the
+  /// <see cref="ImageList"/> entry's, else none.</summary>
+  private protected Size ContentImageSize
+      => this.Image is { } image ? new(image.Width, image.Height)
+        : this.ListImageIndex >= 0 ? this.ImageList!.ImageSize
+        : Size.Empty;
 
   /// <summary>The <see cref="ImageList"/> entry to show, or -1.</summary>
   private int ListImageIndex
@@ -651,7 +661,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
   }
 
   /// <summary>The gap between a check glyph and the caption.</summary>
-  private const int _GlyphGap = 6;
+  private protected const int _GlyphGap = 6;
 
   /// <summary>
   /// Places a check glyph of <paramref name="size"/> within <paramref name="client"/> per the check

@@ -39,6 +39,34 @@ public class Panel : OwnerDrawnControl, IScrollHost {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Pane;
 
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>The panel fits its children: their far edges plus their margins, the docked ones' heights and widths, plus the padding.</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>
+  /// How the auto-sized panel follows its content: <see cref="AutoSizeMode.GrowOnly"/> (the default,
+  /// as in Windows Forms) grows to fit and never shrinks, <see cref="AutoSizeMode.GrowAndShrink"/> fits
+  /// exactly. Has no effect while <see cref="AutoSize"/> is off.
+  /// </summary>
+  public AutoSizeMode AutoSizeMode {
+    get => this.GetAutoSizeMode();
+    set => this.SetAutoSizeModeAndRelayout(value);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The children's extent plus the padding, as the anchor/dock engine lays them out.</remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize) => this.MeasureChildren();
+
   private const int _NoThumbDrag = 0;
   private const int _VerticalThumbDrag = 1;
   private const int _HorizontalThumbDrag = 2;

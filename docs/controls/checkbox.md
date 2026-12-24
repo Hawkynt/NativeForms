@@ -20,6 +20,7 @@ form.Controls.Add(check);
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `AutoSize` | `bool` | `false` | Fits the box to the theme's glyph square, the text gap, its image and its caption plus its `Padding`, growing and shrinking with them (`GrowAndShrink`, as in Windows Forms). The container applies it in its layout pass. `AutoSizeChanged` reports a change |
 | `UseMnemonic` | `bool` | `true` | A single `&` marks an access key and `&&` displays one ampersand. Alt plus the marked letter activates the control. Set this property to false for literal text. |
 | `Checked` | `bool` | `false` | Whether the box is checked. `Indeterminate` reads as `true` — the Windows Forms rule, so code asking only the boolean question never mistakes mixed for off. Assigning projects back onto the two plain states. |
 | `CheckState` | `CheckState` | `Unchecked` | The three-valued state: `Unchecked`, `Checked`, `Indeterminate`. |

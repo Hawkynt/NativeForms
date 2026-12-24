@@ -36,7 +36,7 @@ public sealed partial class WinFormsMapping {
     Map("Control", Component, "Control") with {
       IsBase = true,
       Properties = [
-        ..Same("AccessibleDescription", "AccessibleName", "AllowDrop", "BackColor", "CausesValidation", "ContextMenuStrip", "Enabled", "ForeColor", "Location", "Margin", "MaximumSize", "Name", "Padding", "Size", "TabIndex", "TabStop", "Tag", "Text", "Visible"),
+        ..Same("AccessibleDescription", "AccessibleName", "AllowDrop", "BackColor", "CausesValidation", "ContextMenuStrip", "Enabled", "ForeColor", "Location", "Margin", "MaximumSize", "MinimumSize", "Name", "Padding", "Size", "TabIndex", "TabStop", "Tag", "Text", "Visible"),
         Enum("AccessibleRole"),
         Enum("Anchor"),
         Convert("BackgroundImage", WinFormsConversion.Image),
@@ -82,7 +82,7 @@ public sealed partial class WinFormsMapping {
     Map("ButtonBase", "Control", "ButtonBase") with {
       IsBase = true,
       Properties = [
-        ..Same("AutoEllipsis", "Command", "CommandParameter", "ImageIndex", "ImageKey", "ImageList", "UseMnemonic"),
+        ..Same("AutoEllipsis", "AutoSize", "Command", "CommandParameter", "ImageIndex", "ImageKey", "ImageList", "UseMnemonic"),
         Enum("FlatStyle"),
         Convert("Image", WinFormsConversion.Image),
         Enum("ImageAlign"),
@@ -93,7 +93,7 @@ public sealed partial class WinFormsMapping {
         Drop("UseCompatibleTextRendering", TextRendering),
       ],
       Events = [
-        ..Same("CommandCanExecuteChanged", "CommandChanged", "CommandParameterChanged"),
+        ..Same("AutoSizeChanged", "CommandCanExecuteChanged", "CommandChanged", "CommandParameterChanged"),
       ],
     },
     Map("TextBoxBase", "Control", null) with {
@@ -125,8 +125,12 @@ public sealed partial class WinFormsMapping {
         Enum("BorderStyle"),
         Enum("TextAlign"),
         Enum("UpDownAlign"),
+        ..Same("AutoSize"),
       ],
-      Events = [..NoScrolling("an up-down control").Where(static m => m.Source == "Scroll")],
+      Events = [
+        ..NoScrolling("an up-down control").Where(static m => m.Source == "Scroll"),
+        ..Same("AutoSizeChanged"),
+      ],
     },
     Map("ScrollBar", "Control", "ScrollBar") with {
       IsBase = true,
@@ -159,7 +163,7 @@ public sealed partial class WinFormsMapping {
     Map("ToolStripItem", "BindableComponent", "ToolStripItem") with {
       IsBase = true,
       Properties = [
-        ..Same("Enabled", "Tag", "Text", "ToolTipText", "Visible"),
+        ..Same("AutoSize", "Enabled", "Size", "Tag", "Text", "ToolTipText", "Visible"),
         Convert("BackgroundImage", WinFormsConversion.Image),
         Enum("BackgroundImageLayout"),
         Convert("Image", WinFormsConversion.Image),
@@ -236,10 +240,11 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("AutoScaleDimensions"),
         Enum("AutoScaleMode"),
-        ..Same("AcceptButton", "CancelButton", "ClientSize", "ControlBox", "HelpButton", "KeyPreview", "MainMenuStrip", "MaximizeBox", "MaximumSize", "MinimizeBox", "MinimumSize", "Opacity", "TopMost"),
+        ..Same("AcceptButton", "AutoSize", "CancelButton", "ClientSize", "ControlBox", "HelpButton", "KeyPreview", "MainMenuStrip", "MaximizeBox", "MaximumSize", "MinimizeBox", "MinimumSize", "Opacity", "TopMost"),
         ..Same("FormBorderColor", "FormCaptionBackColor", "FormCaptionTextColor", "TransparencyKey"),
         SameWith("ShowIcon", "Off, only Win32 has a caption icon to hide; other window managers draw none."),
         SameWith("ShowInTaskbar", "An owned form has no taskbar button of its own either way (WinForms gives it one)."),
+        Enum("AutoSizeMode"),
         Enum("FormBorderStyle"),
         Enum("FormCornerPreference"),
         Enum("FormScreenCaptureMode"),
@@ -257,7 +262,7 @@ public sealed partial class WinFormsMapping {
         Drop("AutoScaleBaseSize", "The .NET Framework 1.x scaling base; NativeForms scales at the form by AutoScaleMode and AutoScaleDimensions."),
       ],
       Events = [
-        ..Same("Activated", "AutoValidateChanged", "Deactivate", "DpiChanged", "FormClosed", "FormClosing", "HelpButtonClicked", "InputLanguageChanged", "InputLanguageChanging", "Load", "MdiChildActivate"),
+        ..Same("Activated", "AutoSizeChanged", "AutoValidateChanged", "Deactivate", "DpiChanged", "FormClosed", "FormClosing", "HelpButtonClicked", "InputLanguageChanged", "InputLanguageChanging", "Load", "MdiChildActivate"),
         ..Same("FormBorderColorChanged", "FormCaptionBackColorChanged", "FormCaptionTextColorChanged", "FormCornerPreferenceChanged"),
         ..Same("MaximizedBoundsChanged", "MaximumSizeChanged", "MinimumSizeChanged", "ResizeBegin", "ResizeEnd", "Shown"),
         ..Same("RightToLeftLayoutChanged"),
@@ -269,11 +274,13 @@ public sealed partial class WinFormsMapping {
     Map("UserControl", "ContainerControl", "UserControl") with {
       Note = "NativeForms' UserControl is a Panel, so the panel's members carry over.",
       Properties = [
+        ..Same("AutoSize"),
+        Enum("AutoSizeMode"),
         Enum("AutoValidate"),
         Enum("BorderStyle"),
       ],
       Events = [
-        ..Same("AutoValidateChanged"),
+        ..Same("AutoSizeChanged", "AutoValidateChanged"),
       ],
       Methods = [
         ..Same("Validate", "ValidateChildren"),
@@ -281,7 +288,12 @@ public sealed partial class WinFormsMapping {
     },
     Map("Panel", "ScrollableControl", "Panel") with {
       Properties = [
+        ..Same("AutoSize"),
+        Enum("AutoSizeMode"),
         Enum("BorderStyle"),
+      ],
+      Events = [
+        ..Same("AutoSizeChanged"),
       ],
     },
     Map("FlowLayoutPanel", "Panel", "FlowLayoutPanel") with {
@@ -305,8 +317,13 @@ public sealed partial class WinFormsMapping {
     },
     Map("GroupBox", "Control", "GroupBox") with {
       Properties = [
+        ..Same("AutoSize"),
+        Enum("AutoSizeMode"),
         Enum("FlatStyle"),
         Drop("UseCompatibleTextRendering", TextRendering),
+      ],
+      Events = [
+        ..Same("AutoSizeChanged"),
       ],
     },
     Map("SplitContainer", "ContainerControl", "SplitContainer") with {
@@ -367,6 +384,7 @@ public sealed partial class WinFormsMapping {
     // Common controls.
     Map("Button", "ButtonBase", "Button") with {
       Properties = [
+        Enum("AutoSizeMode"),
         Enum("DialogResult"),
       ],
     },
@@ -548,13 +566,13 @@ public sealed partial class WinFormsMapping {
     },
     Map("TrackBar", "Control", "TrackBar") with {
       Properties = [
-        ..Same("LargeChange", "Maximum", "Minimum", "SmallChange", "TickFrequency", "Value"),
+        ..Same("AutoSize", "LargeChange", "Maximum", "Minimum", "SmallChange", "TickFrequency", "Value"),
         Enum("Orientation"),
         Enum("TickStyle"),
         ..Same("RightToLeftLayout"),
       ],
       Events = [
-        ..Same("Scroll", "ValueChanged"),
+        ..Same("AutoSizeChanged", "Scroll", "ValueChanged"),
         ..Same("RightToLeftLayoutChanged"),
       ],
       Methods = [
@@ -734,8 +752,12 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..NoScrolling("a tool strip").Where(static m => m.Source != "Scroll"),
         ..Same("ImageList"),
+        ..Same("AutoSize"),
       ],
-      Events = [..NoScrolling("a tool strip").Where(static m => m.Source == "Scroll")],
+      Events = [
+        ..NoScrolling("a tool strip").Where(static m => m.Source == "Scroll"),
+        ..Same("AutoSizeChanged"),
+      ],
       Methods = [
         ..Same("Items.Add", "Items.AddRange"),
       ],
@@ -1393,6 +1415,7 @@ public sealed partial class WinFormsMapping {
     // cross-platform counterpart; all system sources keep their file-system part.
     EnumMap("AutoCompleteSource", "AutoCompleteSource", "FileSystem", "HistoryList=None", "RecentlyUsedList=None", "AllUrl=None", "AllSystemSources=FileSystem", "FileSystemDirectories", "CustomSource", "None", "ListItems"),
     EnumMap("AutoScaleMode", "AutoScaleMode", "None", "Font", "Dpi", "Inherit"),
+    EnumMap("AutoSizeMode", "AutoSizeMode", "GrowAndShrink", "GrowOnly"),
     EnumMap("AutoValidate", "AutoValidate", "Disable", "EnablePreventFocusChange", "EnableAllowFocusChange", "Inherit"),
     EnumMap("System.Windows.Forms.Automation.AutomationLiveSetting", "AutomationLiveSetting", "Off", "Polite", "Assertive"),
     EnumMap("Border3DStyle", "Border3DStyle", "Adjust", "Bump", "Etched", "Flat", "Raised", "RaisedInner", "RaisedOuter", "Sunken", "SunkenInner", "SunkenOuter"),
