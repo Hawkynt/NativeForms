@@ -420,4 +420,34 @@ internal sealed class ProjectImportTests {
       Assert.That(fixes.Select(i => i.Outcome).Distinct(), Is.EqualTo(new[] { MigrationOutcome.Adjusted }));
     });
   }
+
+  [Test]
+  public async Task A_mixed_WinForms_and_WPF_project_drops_UseWpf_and_reports_the_WPF_parts() {
+    var app = this.Write("Updater.csproj", Sdk.Replace("<UseWindowsForms>", "<UseWpf>true</UseWpf><UseWindowsForms>"));
+    this.Write("Owner.cs", "using System;\nusing System.Windows;\nusing System.Windows.Interop;\nclass Owner { }\n");
+    this.Write("Plain.cs", "using System.Windows.Forms;\nclass Plain { }\n");
+    this.Write("Views/Prompt.xaml", "<Window xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" />");
+    var result = await ProjectImporter.ImportAsync(app, new() { OutputDirectory = this.Output });
+    var xml = XElement.Load(result.EntryPoint);
+    var wpf = result.Report.Items.Where(i => i.Detail.Contains("#491", StringComparison.Ordinal)).ToArray();
+    Assert.Multiple(() => {
+      Assert.That(xml.Descendants().Where(e => e.Name.LocalName.Equals("UseWPF", StringComparison.OrdinalIgnoreCase)), Is.Empty);
+      Assert.That(File.ReadAllText(Path.Combine(this.Output, "Owner.cs")), Does.Contain("using System.Windows.Interop;"));
+      Assert.That(File.Exists(Path.Combine(this.Output, "Views", "Prompt.xaml")), Is.True);
+      Assert.That(wpf.Select(i => (i.File.Replace('\\', '/'), i.Line, i.Item, i.Outcome)), Is.EquivalentTo(new[] {
+        ("Updater.csproj", 4, "UseWpf", MigrationOutcome.NeedsAttention),
+        ("Owner.cs", 2, "System.Windows", MigrationOutcome.NeedsAttention),
+        ("Views/Prompt.xaml", 0, "XAML", MigrationOutcome.NeedsAttention),
+      }));
+    });
+  }
+
+  [Test]
+  public async Task UseWpf_without_WPF_content_is_dropped() {
+    var app = this.Write("Updater.csproj", Sdk.Replace("<UseWindowsForms>", "<UseWPF>true</UseWPF><UseWindowsForms>"));
+    this.Write("Plain.cs", "using System.Windows.Forms;\nclass Plain { }\n");
+    var result = await ProjectImporter.ImportAsync(app, new() { OutputDirectory = this.Output });
+    Assert.That(XElement.Load(result.EntryPoint).Descendants("UseWPF"), Is.Empty);
+    Assert.That(result.Report.Items.Single(i => i.Item == "UseWPF").Outcome, Is.EqualTo(MigrationOutcome.Adjusted));
+  }
 }

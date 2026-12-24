@@ -85,7 +85,11 @@ internal sealed partial class ProjectConversion {
       this.Change(_xml, "AssemblyVersion", "Build without deterministic output, which a wildcard AssemblyVersion needs.");
     }
     foreach (var group in _xml.Descendants("PropertyGroup").ToList()) {
-      foreach (var p in group.Elements().ToList())
+      foreach (var p in group.Elements().ToList()) {
+        if (winForms && p.Name.LocalName.Equals("UseWPF", StringComparison.OrdinalIgnoreCase)) {
+          this.DropWpf(p, files);
+          continue;
+        }
         switch (p.Name.LocalName) {
           case "TargetFramework":
           case "TargetFrameworks":
@@ -99,6 +103,7 @@ internal sealed partial class ProjectConversion {
             this.Remove(p, "Replaced by the SDK project defaults or target framework.");
             break;
         }
+      }
     }
 
     foreach (var import in _xml.Descendants("Import").ToList()) {
@@ -167,6 +172,43 @@ internal sealed partial class ProjectConversion {
     var first = frameworks?.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
     return first.Length is >= 5 and <= 6 && first.StartsWith("net", StringComparison.OrdinalIgnoreCase) && first.Skip(3).All(char.IsAsciiDigit);
   }
+
+  // UseWPF needs a Windows target framework (NETSDK1136 on net10.0), so a WinForms project loses it. Its WPF
+  // markup and code stay as they are, each reported: WPF import is a milestone of its own (#491).
+  private void DropWpf(XElement property, IReadOnlyList<string> files) {
+    var parts = new List<MigrationItem>();
+    foreach (var file in files) {
+      var relative = Path.GetRelativePath(_root, file);
+      if (file.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
+        parts.Add(new(relative, 0, "XAML", MigrationOutcome.NeedsAttention, "WPF markup kept as it is. NativeForms does not convert the WPF part of a WinForms project yet (#491)."));
+      else if (file.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) {
+        var line = 0;
+        foreach (var text in File.ReadLines(file)) {
+          ++line;
+          if (WpfUsing().Match(text) is { Success: true } match) {
+            parts.Add(new(relative, line, match.Groups["ns"].Value, MigrationOutcome.NeedsAttention,
+              "WPF code kept as it is. NativeForms does not convert the WPF part of a WinForms project yet (#491)."));
+            break;
+          }
+        }
+      }
+    }
+
+    if (parts.Count == 0)
+      this.Remove(property, "No WPF content. Removed: it needs a Windows target framework.");
+    else {
+      this.Change(property, property.Name.LocalName, FormattableString.Invariant(
+        $"Removed: it needs a Windows target framework. {parts.Count} files with WPF content are kept as they are and listed; WPF import is a milestone of its own (#491)."),
+        MigrationOutcome.NeedsAttention);
+      property.Remove();
+      foreach (var part in parts)
+        _report.Add(part);
+    }
+  }
+
+  [System.Text.RegularExpressions.GeneratedRegex(@"^\s*(?:global\s+)?using\s+(?:static\s+)?(?<ns>System\.Windows(?:\.(?:Controls|Data|Documents|Input|Interop|Markup|Media|Navigation|Shapes|Threading)[\w.]*)?)\s*;",
+    System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+  private static partial System.Text.RegularExpressions.Regex WpfUsing();
 
   private bool ExplicitSources => _properties.Elements("EnableDefaultCompileItems").Concat(_xml.Descendants("EnableDefaultCompileItems"))
     .Any(e => e.Value.Equals("false", StringComparison.OrdinalIgnoreCase))

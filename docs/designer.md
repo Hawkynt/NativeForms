@@ -1918,7 +1918,9 @@ Each converted project targets .NET 10. Legacy projects keep their explicit sour
 assembly attributes, icons, manifests and resource nesting. An item, `DependentUpon` or designer
 partner spelled in another case than the file on disk (`MaterialCheckBox.cs` for
 `MaterialCheckbox.cs`) is matched to that file and rewritten in its casing, so the project also
-builds on a case-sensitive file system; the report lists each fix. Packages from `packages.config`
+builds on a case-sensitive file system; the report lists each fix. A WinForms project that also sets
+`UseWPF` loses that property, which needs a Windows target framework; its XAML files and the C# files
+that use WPF namespaces stay as they are, each listed in the report, until WPF import converts them (#491). Packages from `packages.config`
 become package references. Check the report for custom targets, imports and assembly references
 before building. An executable that names no manifest gets an `app.manifest` with the
 Common-Controls 6.0 dependency and per-monitor v2 DPI awareness, which `EnableVisualStyles` and

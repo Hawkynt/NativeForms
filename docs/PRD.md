@@ -3714,6 +3714,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       case-insensitively when exactly one entry matches; the converted project names the on-disk casing,
       each fix reported with its line, so it builds on a case-sensitive file system (`ProjectImportTests`,
       `WinFormsCodeTests`).
+- [x] Mixed WinForms and WPF projects (#585): `UseWPF` needs a Windows target framework, so the converted
+      WinForms project drops it; its XAML files and C# files using WPF namespaces stay as they are and are
+      listed with file and line for the WPF milestone (#491) (`ProjectImportTests`).
 
 ### 17.14 XAML and WebForms import
 
