@@ -18,13 +18,13 @@ internal sealed class WinFormsFallbacksTests {
       private System.Windows.Forms.ToolStripContainer container1;
       private Button button1;
       private ImageList images1;
-      private System.Windows.Forms.ThreadExceptionDialog errorDialog1;
+      private System.Windows.Forms.ToolStripPanelRow row1;
 
       private void InitializeComponent() {
         this.container1 = new System.Windows.Forms.ToolStripContainer();
         this.button1 = new Button();
         this.images1 = new ImageList(16);
-        this.errorDialog1 = new System.Windows.Forms.ThreadExceptionDialog();
+        this.row1 = new System.Windows.Forms.ToolStripPanelRow();
         ((System.ComponentModel.ISupportInitialize)(this.container1)).BeginInit();
         this.SuspendLayout();
         this.container1.Location = new Point(12, 40);
@@ -35,10 +35,10 @@ internal sealed class WinFormsFallbacksTests {
         this.container1.Controls.Add(this.button1);
         this.button1.Text = "OK";
         this.images1.Images.SetKeyName(0, "open");
-        this.errorDialog1.Text = "Ready";
+        this.row1.Text = "Ready";
         this.Controls.Add(this.container1);
         this.images1.Tag = "icons";
-        this.container1.Tag = this.errorDialog1;
+        this.container1.Tag = this.row1;
         this.images1.ImageStream = null;
         this.Text = "Main";
         ((System.ComponentModel.ISupportInitialize)(this.container1)).EndInit();
@@ -57,7 +57,7 @@ internal sealed class WinFormsFallbacksTests {
         this.InitializeComponent();
         this.container1.BottomToolStripPanelVisible = false;
         this.container1.Visible = true;
-        this.errorDialog1.Width = 5;
+        this.row1.Width = 5;
       }
     }
     """;
@@ -135,10 +135,10 @@ internal sealed class WinFormsFallbacksTests {
     var result = Run();
 
     Assert.Multiple(() => {
-      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n  private System.Windows.Forms.ThreadExceptionDialog errorDialog1;\n#endif"));
-      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.container1.Tag = this.errorDialog1;\n#endif"), "a placeholder statement that uses the component too");
-      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.errorDialog1.Text = \"Ready\";\n#endif"));
-      Assert.That(result.Report.Items.Single(i => i.Item == "errorDialog1 (ThreadExceptionDialog)").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n  private System.Windows.Forms.ToolStripPanelRow row1;\n#endif"));
+      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.container1.Tag = this.row1;\n#endif"), "a placeholder statement that uses the component too");
+      Assert.That(result.Designer, Does.Contain("#if WINFORMS_ORIGINAL\n    this.row1.Text = \"Ready\";\n#endif"));
+      Assert.That(result.Report.Items.Single(i => i.Item == "row1 (ToolStripPanelRow)").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
     });
   }
 
@@ -149,7 +149,7 @@ internal sealed class WinFormsFallbacksTests {
 
     Assert.Multiple(() => {
       Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    this.container1.BottomToolStripPanelVisible = false;\n#endif"));
-      Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    this.errorDialog1.Width = 5;\n#endif"));
+      Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    this.row1.Width = 5;\n#endif"));
       Assert.That(result.CodeBehind, Does.Contain("\n    this.container1.Visible = true;"));
       Assert.That(result.CodeBehind, Does.Not.Contain("#if WINFORMS_ORIGINAL\n    this.container1.Visible"));
       Assert.That((position.File, position.Line, position.Outcome), Is.EqualTo(("MainForm.cs", 8, MigrationOutcome.NeedsAttention)));
@@ -168,9 +168,9 @@ internal sealed class WinFormsFallbacksTests {
           if (ok)
             this.container1.BottomToolStripPanelVisible = false;
           else
-            this.errorDialog1.Width = 5;
+            this.row1.Width = 5;
           foreach (var item in items)
-            this.errorDialog1.Width = item;
+            this.row1.Width = item;
           while (ok)
             this.container1.BottomToolStripPanelVisible = false;
           for (var i = 0; i < 2; ++i)

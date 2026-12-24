@@ -383,6 +383,14 @@ strategy (may differ per platform; note exceptions inline).
 
 ### 7.1 Foundation
 - [x] `Application` (`Run`, `Exit`, backend selection)
+- [x] Unhandled UI-thread exceptions (#609): an exception escaping an event handler the loop dispatched
+      (a form's `Load` or `Shown`, a window or timer procedure on Win32, a signal or source handler on GTK,
+      a callback or posted action on Cocoa) goes to `Application.ThreadException`, or without a subscriber
+      to the `ThreadExceptionDialog` (Details / Continue / Quit, the Windows Forms layout and texts); the
+      loop goes on and a form whose `Load` threw still shows. `Application.SetUnhandledExceptionMode`
+      (thread and application scope, `Automatic` letting an attached debugger stop at the throw),
+      `Application.OnThreadException`; the importer maps `ThreadExceptionDialog` and
+      `UnhandledExceptionMode`. `ApplicationThreadExceptionTests`, `NativeThreadExceptionTests`
 - [x] `Control` base (Bounds/Location/Size/Left/Top/Width/Height, Visible, Enabled, Text, Parent,
       Controls, Click/TextChanged, realize/peer lifecycle)
 - [x] `ControlCollection`
@@ -1349,6 +1357,7 @@ strategy (may differ per platform; note exceptions inline).
 
 ### 7.8 Dialogs (native common dialogs)
 - [x] `MessageBox.Show` (buttons/icons mapped; `MessageBoxW` / `GtkMessageDialog`)
+- [x] `ThreadExceptionDialog` (owner layout over native buttons) — see §7.1, unhandled UI-thread exceptions (#609)
 - [~] `OpenFileDialog` / `SaveFileDialog` — WinForms filter syntax, `FilterIndex`, `Multiselect`
       (`IFileDialog` with the `GetOpenFileNameW` family as the classic fallback / `GtkFileChooserDialog`);
       `FilterIndex` write-back pending
