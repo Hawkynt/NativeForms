@@ -1330,7 +1330,13 @@ var key = Strings.Keys.Greeting;               // the keys as constants
 var text = Strings.GetString("Greeting");      // by key, null when there is none
 ReadOnlySpan<byte> png = Strings.Logo;         // byte arrays, from static data
 DecodedImage logo = Strings.Images.Logo;       // images, decoded by ImageDecoder (PNG, ICO, BMP, JPEG, GIF)
+ResourceManager rm = Strings.ResourceManager;  // the same tables behind System.Resources.ResourceManager
 ```
+
+`Strings.ResourceManager` is for code written against `ResourceManager`: `GetString(key)` and
+`GetObject(key)` (a string, or a `byte[]` for a byte resource) read the generated tables, the current
+`Application.UICulture` without a culture argument, else that culture's name and its parents. It only
+overrides those lookups, so it needs no embedded `.resources`, no satellite assembly and no reflection.
 
 The values of every culture are compiled into the assembly, and each read picks them by
 `Application.UICulture`: assigning `Application.UICulture = "de"` switches every accessor at once, and

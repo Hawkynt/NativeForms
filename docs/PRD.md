@@ -3056,7 +3056,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Round trip of 22 real-world `.resx` files from dotnet/winforms (MIT), LF and CRLF (#226).
 - [x] Typed accessors generated from `.resx` `AdditionalFiles` (`ResxAccessorGenerator`): a property per
       string, `ReadOnlySpan<byte>` per byte array, `Images` decoded through `ImageDecoder`, `Keys`
-      constants and `GetString(key)`; culture values compiled in, no reflection and no `ResourceManager`;
+      constants, `GetString(key)` and a `ResourceManager` over the same tables (#608); culture values
+      compiled in, no reflection and no manifest resource lookup;
       a renamed key makes stale uses compile errors (#227).
 - [x] `Application.UICulture` (a culture name, works under `InvariantGlobalization`),
       `UICultureChanged` and `UICultureFallbacks`; accessors switch language at run time (#227).

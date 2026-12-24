@@ -98,6 +98,38 @@ internal sealed class ResxAccessorGeneratorTests {
     });
   }
 
+  private const string UseManager = """
+    public static class Probe {
+      public static string? ByKey(string key) => App.Strings.ResourceManager.GetString(key);
+      public static string? ByKeyIn(string key, string culture) => App.Strings.ResourceManager.GetString(key, new Named(culture));
+      // The tests run with InvariantGlobalization, where only the invariant culture can be created; the
+      // manager reads nothing but the name.
+      private sealed class Named(string name) : System.Globalization.CultureInfo("") {
+        public override string Name => name;
+      }
+      public static object? ObjectByKey(string key) => App.Strings.ResourceManager.GetObject(key);
+      public static bool IsManager() => App.Strings.ResourceManager is System.Resources.ResourceManager && ReferenceEquals(App.Strings.ResourceManager, App.Strings.ResourceManager);
+    }
+    """;
+
+  [Test]
+  public void Given_Accessors_Then_AResourceManagerReadsTheSameTablesByName() {
+    var run = Run(UseManager, _Strings);
+    Application.UICulture = "de";
+
+    Assert.Multiple(() => {
+      Assert.That(Invoke(run, "IsManager"), Is.True, "one manager instance, assignable to a System.Resources.ResourceManager field");
+      Assert.That(Invoke(run, "ByKey", "Save"), Is.EqualTo("Speichern"), "no culture follows Application.UICulture");
+      Assert.That(Invoke(run, "ByKey", "Missing"), Is.Null);
+      Assert.That(Invoke(run, "ByKeyIn", "Greeting", "de-CH"), Is.EqualTo("Grüezi"), "an explicit culture walks its own fallbacks");
+      Assert.That(Invoke(run, "ByKeyIn", "Save", "de-CH"), Is.EqualTo("Speichern"));
+      Assert.That(Invoke(run, "ByKeyIn", "Greeting", ""), Is.EqualTo("Hello"), "the invariant culture reads the neutral table");
+      Assert.That(Invoke(run, "ObjectByKey", "Only"), Is.EqualTo("Neutral only"));
+      Assert.That(Invoke(run, "ObjectByKey", "Logo"), Is.EqualTo(Convert.FromBase64String(BluePng)), "byte resources come back as byte[]");
+      Assert.That(Invoke(run, "ObjectByKey", "Missing"), Is.Null);
+    });
+  }
+
   [Test]
   public void Given_AnImagePerCulture_Then_BytesAndDecodedPixelsFollowTheCulture() {
     var run = Run(Use, _Strings);
