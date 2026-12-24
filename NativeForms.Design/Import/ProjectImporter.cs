@@ -140,8 +140,9 @@ public static class ProjectImporter {
             References = graph.References,
           };
           conversion.Convert(forms, cancellationToken);
-        } catch (Exception e) when (e is not OperationCanceledException && !single) {
+        } catch (Exception e) when (e is not (OperationCanceledException or WinFormsMappingException) && !single) {
           // One project that cannot be converted does not end the import: it stays as it was, with the reason.
+          // A broken mapping file is the import's own input and still stops it, with its line.
           forms.RemoveRange(converted, forms.Count - converted);
           var folder = Path.GetDirectoryName(project)!;
           Restore(Under(options.InPlace ? original : source, folder), Under(stage, folder), OwnFiles(root), OwnFiles(Under(stage, Path.GetRelativePath(source, root))),
