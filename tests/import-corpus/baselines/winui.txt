@@ -151,3 +151,5 @@ SettingsPage.xaml.cs | OnNavigatedTo | NeedsAttention | 1
 SettingsPage.xaml.cs | OnThemeRadioButtonChecked | NeedsAttention | 1
 Styles.xaml | ResourceDictionary | NeedsAttention | 1
 cs-winui-packaged.csproj | Project | NeedsAttention | 1
+cs-winui-packaged.csproj | build | Succeeded | 1
+cs-winui-packaged.csproj | forms | 6 | 1

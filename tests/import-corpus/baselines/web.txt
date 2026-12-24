@@ -16,5 +16,7 @@ Default.aspx | label8 | Mapped | 1
 Default.aspx | label9 | Mapped | 1
 Default.aspx.cs | Code-behind | Adjusted | 1
 Default.csproj | Project | NeedsAttention | 1
+Default.csproj | build | Succeeded | 1
+Default.csproj | forms | 1 | 1
 NativeFormsViews/Default.Designer.cs | component | FlowLayoutPanel | 1
 NativeFormsViews/Default.Designer.cs | component | Label | 12

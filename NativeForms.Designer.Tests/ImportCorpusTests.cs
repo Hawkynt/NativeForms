@@ -28,15 +28,36 @@ internal sealed class ImportCorpusTests {
   private static string[] Differences(string[] expected, string[] actual) =>
     [.. expected.Except(actual).Select(row => "- " + row), .. actual.Except(expected).Select(row => "+ " + row)];
 
-  [TestCase("matching", "samples/upgrades/matching-game-netframework/winforms/cs/MatchingGame.sln", 1)]
-  [TestCase("grid", "samples/windowsforms/datagridview/CSWinFormDataGridView/CSWinFormDataGridView.csproj", 5)]
-  [TestCase("control", "winforms/pkg/Microsoft.Dotnet.WinForms.ProjectTemplates/content/WinFormsControlLibrary-CSharp/net6.0/Company.ControlLibrary1.csproj", 1)]
-  [TestCase("wpf", "WPF-Samples/Getting Started/HelloWorld/HelloWorld.csproj", 1)]
-  [TestCase("layout", "WPF-Samples/Getting Started/SimpleLayout/SimpleLayout.csproj", 1)]
-  [TestCase("maui", "maui-samples/10.0/Apps/Calculator/src/Calculator/Calculator.csproj", 1)]
-  [TestCase("winui", "WindowsAppSDK-Samples/Samples/AppLifecycle/RestartRegistration/cs-winui-packaged/cs-winui-packaged.csproj", 6)]
-  [TestCase("web", "AspNetDocs/aspnet/config-builder/MyConfigBuilders/Default.aspx", 1)]
-  public async Task Pinned_project_builds_opens_and_renders(string sample, string source, int expectedForms) {
+  /// <summary>
+  /// The core set runs on every change; the wide set (category <c>Wide</c>) covers every control family
+  /// and runs on a schedule. A sample is a WinForms project when its member coverage counts.
+  /// </summary>
+  private static IEnumerable<TestCaseData> Samples() {
+    yield return Core("matching", "samples/upgrades/matching-game-netframework/winforms/cs/MatchingGame.sln", winForms: true);
+    yield return Core("grid", "samples/windowsforms/datagridview/CSWinFormDataGridView/CSWinFormDataGridView.csproj", winForms: true);
+    yield return Core("control", "winforms/pkg/Microsoft.Dotnet.WinForms.ProjectTemplates/content/WinFormsControlLibrary-CSharp/net6.0/Company.ControlLibrary1.csproj", winForms: true);
+    yield return Core("wpf", "WPF-Samples/Getting Started/HelloWorld/HelloWorld.csproj");
+    yield return Core("layout", "WPF-Samples/Getting Started/SimpleLayout/SimpleLayout.csproj");
+    yield return Core("maui", "maui-samples/10.0/Apps/Calculator/src/Calculator/Calculator.csproj");
+    yield return Core("winui", "WindowsAppSDK-Samples/Samples/AppLifecycle/RestartRegistration/cs-winui-packaged/cs-winui-packaged.csproj");
+    yield return Core("web", "AspNetDocs/aspnet/config-builder/MyConfigBuilders/Default.aspx");
+
+
+    static TestCaseData Core(string sample, string source, bool winForms = false)
+      => new TestCaseData(sample, source, winForms).SetName($"Pinned_project_builds_opens_and_renders({sample})");
+  }
+
+  private static TestCaseData Wide(string sample, string source)
+    => new TestCaseData(sample, source, true).SetCategory("Wide").SetName($"Pinned_project_builds_opens_and_renders({sample})");
+
+  /// <summary>
+  /// Converts, builds, opens and renders one pinned project and compares every outcome with its baseline:
+  /// the build result, the form count, each report item, each component and, for WinForms sources, the
+  /// mapping row of every designer property and event. A form that fails to open or render is recorded
+  /// in the baseline too, so the ratchet sees it get fixed.
+  /// </summary>
+  [TestCaseSource(nameof(Samples))]
+  public async Task Pinned_project_builds_opens_and_renders(string sample, string source, bool winForms) {
     var corpus = Environment.GetEnvironmentVariable("NATIVEFORMS_CORPUS");
     if (string.IsNullOrEmpty(corpus))
       Assert.Ignore("Run tests/import-corpus/run.py to fetch the pinned sources and run the corpus.");
@@ -50,51 +71,104 @@ internal sealed class ImportCorpusTests {
     using var scratch = new ScratchFolder();
     TreePackages(scratch.Path, packages!);
     var converted = scratch.File("converted");
-    var result = await ProjectMigration.RunAsync(new(Path.Combine(corpus, "sources", source), converted, PackageVersion: version));
+    var input = Path.Combine(corpus, "sources", source);
+    MigrationResult result;
+    try {
+      result = await ProjectMigration.RunAsync(new(input, converted, PackageVersion: version));
+    } catch (Exception e) when (e is not AssertionException) {
+      // A project the importer cannot read at all (a VB.NET project, say) is a baseline row too.
+      File.WriteAllText(Path.Combine(output, "exception.txt"), e.ToString());
+      Compare(corpus, output, sample, [$"{Path.GetFileName(input)} | import | {e.GetType().Name} | 1"]);
+      return;
+    }
     var project = result.Project;
     File.Copy(result.ReportPath, Path.Combine(output, "report.json"), overwrite: true);
-    Assert.That(result.Built, Is.True, project.Report.ToMarkdown());
-    Assert.That(project.Forms, Has.Count.EqualTo(expectedForms), project.Report.ToMarkdown());
 
     var rows = ReportRows(project.Report.Items);
+    var entry = Path.GetFileName(project.EntryPoint);
+    rows.Add($"{entry} | build | {(result.Built is true ? "Succeeded" : "Failed")}");
+    rows.Add($"{entry} | forms | {project.Forms.Count}");
     foreach (var form in project.Forms.Order(StringComparer.Ordinal)) {
-      var prompts = new SmokePrompts();
-      var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog, loadProjectCatalogs: false);
-      Assert.That(window.Open(form), Is.True, string.Join(Environment.NewLine, prompts.Errors));
       var relative = Path.GetRelativePath(converted, form).Replace('\\', '/');
-      var surface = window.Surface!;
-      Assert.That(surface.History.Document.Diagnostics, Is.Empty, relative);
-      var scene = surface.Scene;
-      foreach (var component in surface.History.Document.Components) {
-        Assert.That(scene.Find(component.Name), Is.Not.TypeOf<DesignPlaceholder>(), $"{relative}: {component}");
-        var type = component.TypeName.Split('.').Last();
-        rows.Add($"{relative} | component | {type}");
-        if (sample is "matching" or "grid" or "control") {
-          var mapping = WinFormsMapping.Default;
-          foreach (var property in component.Properties)
-            if (mapping.FindProperty(type, property.Name) is { } member)
-              rows.Add($"{relative} | {type}.{member.Source} | {member.Kind}");
-          foreach (var binding in component.Events)
-            if (mapping.FindEvent(type, binding.Name) is { } member)
-              rows.Add($"{relative} | {type}.{member.Source} | {member.Kind}");
-        }
-      }
-
-      var png = (byte[])surface.Commands.Execute("form.render").Value!;
-      var (width, height, _) = ImageDecoder.DecodePng(png);
-      Assert.That((width, height), Is.EqualTo((scene.Root.Width, scene.Root.Height)));
+      if (winForms)
+        rows.AddRange(SourceRows(Path.Combine(Path.GetDirectoryName(input)!, relative), relative));
       var snapshot = Path.Combine(output, relative.Replace('/', '_') + ".png");
-      File.WriteAllBytes(snapshot, png);
-      window.Close();
+      try {
+        if (!OpenAndRender(form, relative, snapshot, winForms, rows))
+          continue;
+      } catch (Exception e) when (e is not AssertionException) {
+        rows.Add($"{relative} | exception | {e.GetType().Name}");
+        continue;
+      }
       if (Environment.GetEnvironmentVariable("NATIVEFORMS_NATIVE_SMOKE") == "1")
         await NativeScreenshot(form, snapshot);
     }
 
-    var actual = rows.GroupBy(row => row).Select(group => $"{group.Key} | {group.Count()}").Order(StringComparer.Ordinal).ToArray();
+    Compare(corpus, output, sample, [.. rows.GroupBy(row => row).Select(group => $"{group.Key} | {group.Count()}")]);
+  }
+
+  private static void Compare(string corpus, string output, string sample, string[] rows) {
+    var actual = rows.Order(StringComparer.Ordinal).ToArray();
     File.WriteAllLines(Path.Combine(output, "actual.txt"), actual);
     var baseline = Path.Combine(corpus, "baselines", sample + ".txt");
     var changes = Differences(File.Exists(baseline) ? File.ReadAllLines(baseline) : [], actual);
     Assert.That(changes, Is.Empty, $"{sample} migration changed. Review artifacts/{sample}/actual.txt.\n" + string.Join('\n', changes.Take(12)));
+  }
+
+  /// <summary>Opens one converted form in the designer and renders it; records every way it falls short.</summary>
+  private static bool OpenAndRender(string form, string relative, string snapshot, bool winForms, List<string> rows) {
+    var prompts = new SmokePrompts();
+    var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog, loadProjectCatalogs: false);
+    if (!window.Open(form)) {
+      rows.Add($"{relative} | open | Failed");
+      return false;
+    }
+    try {
+      var surface = window.Surface!;
+      foreach (var diagnostic in surface.History.Document.Diagnostics)
+        rows.Add($"{relative} | diagnostic | {diagnostic.Id}");
+      var scene = surface.Scene;
+      var mapping = WinFormsMapping.Default;
+      var document = surface.History.Document;
+      if (winForms)
+        rows.Add($"{relative} | source | {document.RootType}");
+      foreach (var component in document.Components.Prepend(document.RootComponent)) {
+        var type = component.TypeName.Split('.').Last();
+        if (component != document.RootComponent) {
+          rows.Add($"{relative} | component | {type}");
+          if (scene.Find(component.Name) is DesignPlaceholder)
+            rows.Add($"{relative} | placeholder | {type}");
+        }
+        if (!winForms)
+          continue;
+        foreach (var property in component.Properties)
+          if (mapping.FindProperty(type, property.Name) is { } member)
+            rows.Add($"{relative} | {type}.{member.Source} | {member.Kind}");
+        foreach (var binding in component.Events)
+          if (mapping.FindEvent(type, binding.Name) is { } member)
+            rows.Add($"{relative} | {type}.{member.Source} | {member.Kind}");
+      }
+
+      var png = (byte[])surface.Commands.Execute("form.render").Value!;
+      var (width, height, _) = ImageDecoder.DecodePng(png);
+      Assert.That((width, height), Is.EqualTo((scene.Root.Width, scene.Root.Height)), relative);
+      File.WriteAllBytes(snapshot, png);
+      return true;
+    } finally {
+      window.Close();
+    }
+  }
+
+  /// <summary>
+  /// The WinForms types the original designer code creates, <c>source | Button</c>; the converted form
+  /// names the toolkit type each became, and adds the root (<c>Form</c> or <c>UserControl</c>).
+  /// docs/import-corpus-coverage.md counts these rows.
+  /// </summary>
+  private static IEnumerable<string> SourceRows(string original, string relative) {
+    if (!File.Exists(original))
+      yield break;
+    foreach (var component in DesignDocument.Parse(File.ReadAllText(original)).Components)
+      yield return $"{relative} | source | {component.TypeName.Split('.').Last()}";
   }
 
   /// <summary>
@@ -126,10 +200,17 @@ internal sealed class ImportCorpusTests {
       var mapped = group.Any(i => i.Outcome == MigrationOutcome.Mapped);
       foreach (var item in group)
         if (!mapped || item.Outcome != MigrationOutcome.Adjusted)
-          rows.Add($"{item.File} | {item.Item} | {item.Outcome}".Replace('\\', '/'));
+          rows.Add($"{Relative(item.File)} | {item.Item} | {item.Outcome}".Replace('\\', '/'));
     }
 
     return rows;
+  }
+
+  // An SDK target outside the converted tree (NETSDK1136 in Microsoft.NET.Sdk.DefaultItems.targets) is named
+  // without the host's SDK folder and version, so the baselines stay the same on every machine.
+  private static string Relative(string file) {
+    file = file.Replace('\\', '/');
+    return file.StartsWith("../", StringComparison.Ordinal) ? file[(file.LastIndexOf('/') + 1)..] : file;
   }
 
   private static async Task NativeScreenshot(string form, string snapshot) {

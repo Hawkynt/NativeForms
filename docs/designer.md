@@ -1914,7 +1914,8 @@ The eight inputs are the five markup examples above plus the following MIT-licen
 | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/datagridview/CSWinFormDataGridView) | Five DataGridView forms, including custom columns, paging and editing controls |
 | [dotnet/winforms](https://github.com/dotnet/winforms/tree/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/pkg/Microsoft.Dotnet.WinForms.ProjectTemplates/content/WinFormsControlLibrary-CSharp/net6.0) | UserControl class library template |
 
-The script checks all 17 converted forms and user controls on each host. Linux and Windows also run the
+These eight inputs form the core set, which CI runs on every change. The script checks all 17 converted
+forms and user controls on each host. Linux and Windows also run the
 designer smoke test on a copy, capture the form before editing and verify save and reopen. macOS
 uses the managed renderer. Find the PNGs, full migration reports and `actual.txt` files under
 `artifacts/import-corpus`. A changed baseline names the affected file, item, outcome and count.
@@ -1922,7 +1923,25 @@ Review the change and any rendering differences before copying an improved `actu
 `tests/import-corpus/baselines/<sample>.txt`. The comparison counts mapped statements once when
 there is an extra compatibility note. The full reports retain those notes and platform-specific
 compiler warnings. These checks cover migration and designer replay. They do not exercise databases,
-custom painting, server-side behavior or every other application dependency.
+server-side behavior or every other application dependency.
+
+A baseline records what happens, not only what works: the build result (`build | Succeeded` or
+`Failed`) with each compiler error, the number of forms, a form that does not open (`open | Failed`),
+throws (`exception | <type>`) or has a parse diagnostic, every placeholder the scene shows, and an input
+the importer refuses (`import | <exception>`). For WinForms inputs it also lists the WinForms types each
+original form creates (`source | Button`, plus the `Form` or `UserControl` root) and the mapping row of
+every designer member the converted form sets. A sample that fails today is therefore part of the
+corpus too, and the baseline changes the day it improves.
+
+#### The wide set
+
+`python tests/import-corpus/run.py --set wide --headless` runs the wide set: more real-world WinForms
+projects, one or more per control family and import feature (#478). The scheduled
+`import-corpus-wide.yml` workflow runs it weekly on Linux, with the managed renderer, and `--set all`
+runs both sets; `--sample <name>` (repeatable) picks samples by name. To pin a new source, run
+`tests/import-corpus/pin.py <owner/repo> <commit> <folders…> --license <SPDX> --license-file <file>
+--set wide`; it lists the tree at that commit and writes each file's SHA-256. Add a `Wide(...)` case to
+`ImportCorpusTests`, run the sample and commit its `actual.txt` as the baseline.
 
 ### Converting WinForms C#
 

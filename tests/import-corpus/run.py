@@ -43,11 +43,14 @@ def fetch(job):
     target.write_bytes(data)
 
 
-def prepare(cache, folder):
+def prepare(cache, folder, selected):
     cache.mkdir(parents=True, exist_ok=True)
     jobs = []
     sources = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))
-    for repository, sample in sources.items():
+    for key, sample in sources.items():
+        if selected != "all" and sample.get("set", "core") != selected:
+            continue
+        repository = sample.get("repository", key)
         name = repository.split("/")[1]
         for path, digest in sample["files"].items():
             url = f'https://raw.githubusercontent.com/{repository}/{sample["commit"]}/{quote(path)}'
@@ -81,10 +84,14 @@ def main():
     parser.add_argument("--packages", type=Path, default=ROOT / "artifacts" / "import-corpus-packages",
                         help="Folder for the packed feed and the restore cache of the converted projects")
     parser.add_argument("--headless", action="store_true", help="Render with the managed bitmap only")
+    parser.add_argument("--set", choices=["core", "wide", "all"], default="core",
+                        help="core runs on every change, wide on the weekly schedule")
+    parser.add_argument("--sample", action="append", default=[],
+                        help="run only this sample of the set, such as charts (repeatable)")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nf-") as work:
         folder = Path(work)
-        prepare(args.cache, folder)
+        prepare(args.cache, folder, args.set)
         native = not args.headless and sys.platform != "darwin"
         packages = args.packages.resolve()
         env = dict(os.environ, NATIVEFORMS_CORPUS=work, NATIVEFORMS_NATIVE_SMOKE="1" if native else "0",
@@ -92,8 +99,12 @@ def main():
         # Restore the WinForms reference pack used by NativeForms.Design.Tests on non-Windows runners.
         subprocess.run(["dotnet", "restore", "NativeForms.sln"], cwd=ROOT, check=True)
         pack(packages)
+        selection = {"core": "&TestCategory!=Wide", "wide": "&TestCategory=Wide", "all": ""}[args.set]
+        if args.sample:
+            # The test name is Pinned_project_builds_opens_and_renders(<sample>); the filter escapes parentheses.
+            selection += "&(" + "|".join(f"Name~\\({name}\\)" for name in args.sample) + ")"
         cmd = ["dotnet", "test", "NativeForms.Designer.Tests", "-c", "Release", "--no-restore",
-               "--filter", "FullyQualifiedName~ImportCorpusTests"]
+               "--filter", "FullyQualifiedName~ImportCorpusTests" + selection]
         if native and sys.platform == "linux":
             cmd = ["xvfb-run", "-a", *cmd]
         try:
