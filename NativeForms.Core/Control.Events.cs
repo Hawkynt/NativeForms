@@ -534,11 +534,11 @@ public abstract partial class Control {
   /// rather than from the theme — so realizing on the way in, or unrealizing on the way out, does not read
   /// as a change of colour or font.
   /// </summary>
-  internal readonly record struct AmbientState(Font? Font, Color ForeColor, Color BackColor, bool RightToLeft, bool Enabled, bool Visible, object? DataContext);
+  internal readonly record struct AmbientState(Font? Font, Color ForeColor, Color BackColor, bool RightToLeft, bool Mirrored, bool Enabled, bool Visible, object? DataContext);
 
   /// <summary>Reads the <see cref="AmbientState"/> before a reparent.</summary>
   internal AmbientState CaptureAmbient()
-      => new(this.GetAmbientFont(), this.GetAmbientForeColor(), this.GetAmbientBackColor(), this.IsRightToLeft, this.Enabled, this.Visible, this.DataContext);
+      => new(this.GetAmbientFont(), this.GetAmbientForeColor(), this.GetAmbientBackColor(), this.IsRightToLeft, this.IsMirrored, this.Enabled, this.Visible, this.DataContext);
 
   /// <summary>
   /// Raises the changed events of every ambient value that differs between <paramref name="before"/> and
@@ -564,6 +564,8 @@ public abstract partial class Control {
 
     if (before.RightToLeft != after.RightToLeft)
       this.NotifyRightToLeftChanged();
+    else if (before.Mirrored != after.Mirrored)
+      this.ReapplyMirroring();
 
     if (!Equals(before.DataContext, after.DataContext))
       this.RaiseDataContextChanged();

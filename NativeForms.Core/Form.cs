@@ -312,6 +312,37 @@ public partial class Form : Control {
   }
 
   /// <summary>
+  /// Whether a right-to-left form mirrors its layout, off by default as in Windows Forms. When it is on
+  /// and <see cref="Control.RightToLeft"/> resolves to <see cref="NativeForms.RightToLeft.Yes"/>, the
+  /// client area runs from the right: a child at <c>Left = 10</c> sits 10 pixels from the right edge, a
+  /// control docked or anchored left sits at the right, and the containers inside follow. The logical
+  /// <see cref="Control.Bounds"/> stay as set. Controls with a <c>RightToLeftLayout</c> of their own
+  /// (tree, list, tab strip, gauges, date controls) decide their own surface. Without it, only the text
+  /// direction changes.
+  /// </summary>
+  /// <remarks>The toolkit mirrors the client area itself on every backend; the title bar keeps the
+  /// arrangement the window manager gives it.</remarks>
+  public bool RightToLeftLayout {
+    get => this.RightToLeftLayoutValue;
+    set => this.SetRightToLeftLayout(value);
+  }
+
+  /// <summary>Raised after <see cref="RightToLeftLayout"/> changed.</summary>
+  public event EventHandler? RightToLeftLayoutChanged {
+    add => this.AddHandler(RightToLeftLayoutChangedEvent, value);
+    remove => this.RemoveHandler(RightToLeftLayoutChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="RightToLeftLayoutChanged"/>.</summary>
+  protected virtual void OnRightToLeftLayoutChanged(EventArgs e) => this.RaiseEvent(RightToLeftLayoutChangedEvent, e);
+
+  /// <inheritdoc/>
+  private protected override bool SupportsRightToLeftLayout => true;
+
+  /// <inheritdoc/>
+  private protected override void RaiseRightToLeftLayoutChanged() => this.OnRightToLeftLayoutChanged(EventArgs.Empty);
+
+  /// <summary>
   /// The window's overall opacity, clamped to 0 (invisible) … 1 (opaque). On Linux the effect
   /// needs a compositing window manager.
   /// </summary>

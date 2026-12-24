@@ -33,6 +33,7 @@ calendar.SetSelectionRange(new(2026, 7, 10), new(2026, 7, 12));
 | `MaxSelectionCount` | `int` | `7` | The largest number of days a selection may span. Coerced to at least 1; shrinking it trims the current range. |
 | `MinDate` | `DateTime` | `1753-01-01` | The earliest selectable day; earlier cells paint disabled and reject clicks. Throws `ArgumentOutOfRangeException` when set later than `MaxDate`. |
 | `MonthlyBoldedDates` | `DateTime[]` | empty | Days painted bold every month (the day counts). |
+| `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the weekdays run from the right and the month arrows swap sides. See [right-to-left layout](control.md#right-to-left). |
 | `ScrollChange` | `int` | `0` | Months the arrows and the wheel page by; 0 pages by the months shown. 0–20000. |
 | `SelectionEnd` | `DateTime` | today | The last selected day. Setting it keeps the start when still valid, collapsing or capping the range onto the new end otherwise. |
 | `SelectionRange` | `SelectionRange` | today–today | The selected range as one value: reading returns a snapshot, setting selects it like `SetSelectionRange`. |
@@ -62,6 +63,7 @@ calendar.SetSelectionRange(new(2026, 7, 10), new(2026, 7, 12));
 |---|---|
 | `DateChanged` | Raised whenever the selected range changes, by gesture or assignment; carries `DateRangeEventArgs` (`Start`, `End`). |
 | `DateSelected` | Raised when the user commits a selection: the click gesture ends (mouse up) or Enter/Space lands. |
+| `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
 

@@ -574,9 +574,11 @@ public abstract partial class Control {
   /// The text direction, <see cref="NativeForms.RightToLeft.Inherit"/> by default: the effective
   /// value comes from the nearest ancestor with an explicit setting, falling back to
   /// <see cref="NativeForms.RightToLeft.No"/>. When it resolves to
-  /// <see cref="NativeForms.RightToLeft.Yes"/> owner-drawn controls mirror their glyph/text
-  /// painting and a container mirrors where its children physically sit — the logical
-  /// <see cref="Bounds"/> stay left-to-right, only the peer placement flips across the client width.
+  /// <see cref="NativeForms.RightToLeft.Yes"/> text reads right to left and owner-drawn controls put
+  /// their glyphs on the right and align their text toward them. Mirroring the coordinate system as
+  /// well — where children sit, and the surface of a tree, list, tab strip or gauge — is what
+  /// <c>RightToLeftLayout</c> adds on the controls that offer it (<see cref="Form.RightToLeftLayout"/>
+  /// for a whole window), as in Windows Forms.
   /// </summary>
   public RightToLeft RightToLeft {
     get => field;
@@ -594,6 +596,7 @@ public abstract partial class Control {
   /// <summary>Fans a direction change out to this control and every descendant that inherits it.</summary>
   private void NotifyRightToLeftChanged() {
     this.OnRightToLeftChanged(EventArgs.Empty);
+    this.OnMirroringChanged();
     if (_controls is not { } children)
       return;
 
@@ -2556,20 +2559,14 @@ public abstract partial class Control {
 
     var bounds = parent.GetChildPeerBounds(this);
 
-    // A right-to-left container mirrors where its children physically sit: the logical Bounds stay
-    // left-to-right (so app code reads the same coordinates either way), only the peer placement
-    // flips across the container's client width — the way Windows Forms mirrors a container's
-    // layout under RightToLeft.
-    if (parent.IsRightToLeft)
+    // A mirrored container (right to left, with RightToLeftLayout on up the chain) mirrors where its
+    // children physically sit: the logical Bounds stay as set (so app code reads the same coordinates
+    // either way), only the peer placement flips across the container's client width — the way a
+    // Windows Forms form with RightToLeftLayout mirrors its client area.
+    if (parent.IsMirrored)
       bounds = parent.MirrorChildHorizontally(bounds);
 
     _peer.SetBounds(bounds);
-  }
-
-  /// <summary>Reflects a child's peer rectangle across this container's client width.</summary>
-  internal Rectangle MirrorChildHorizontally(Rectangle bounds) {
-    var display = this.DisplayRectangle;
-    return new Rectangle(display.Left + display.Right - bounds.Right, bounds.Y, bounds.Width, bounds.Height);
   }
 
   /// <summary>Re-applies this control's local visibility to its peer through the parent's veto.</summary>

@@ -244,16 +244,16 @@ public class Ruler : OwnerDrawnControl {
   /// the left or top edge; from the right edge of a mirrored horizontal ruler).</summary>
   public double SurfaceToRuler(double surface) {
     var p = (surface - _origin) * _zoom;
-    return this.IsMirrored ? this.Width - p : p;
+    return this.IsScaleMirrored ? this.Width - p : p;
   }
 
   /// <summary>Maps a client position along the ruler's axis back to a surface coordinate.</summary>
   public double RulerToSurface(double client) {
-    var p = this.IsMirrored ? this.Width - client : client;
+    var p = this.IsScaleMirrored ? this.Width - client : client;
     return (p / _zoom) + _origin;
   }
 
-  private bool IsMirrored => this.Orientation == Orientation.Horizontal && this.IsRightToLeft && !_legacy;
+  private bool IsScaleMirrored => this.Orientation == Orientation.Horizontal && this.IsRightToLeft && !_legacy;
 
   // ---- Painting -------------------------------------------------------------------------------------
 
@@ -299,7 +299,7 @@ public class Ruler : OwnerDrawnControl {
     var tick = theme.Border;
     var label = theme.HeaderText;
     var lineHeight = horizontal ? 0 : Math.Max(1, g.MeasureText("0", font).Height);
-    var mirrored = this.IsMirrored;
+    var mirrored = this.IsScaleMirrored;
 
     var unit = this.PixelsPerUnit;
     var step = this.ComputeMajorStep(g, font, originPx, length, lineHeight);

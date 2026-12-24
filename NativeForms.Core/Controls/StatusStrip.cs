@@ -245,14 +245,14 @@ public class StatusStrip : OwnerDrawnControl {
   private void PaintPanel(IGraphics g, ToolStripItem item, int index, Rectangle bounds) {
     var theme = this.Theme;
     if (item is ToolStripProgressBarItem progress) {
-      progress.Paint(g, theme, new(bounds.X + 2, bounds.Y + 3, bounds.Width - 4, bounds.Height - 6));
+      progress.Paint(g, theme, new(bounds.X + 2, bounds.Y + 3, bounds.Width - 4, bounds.Height - 6), this.IsRightToLeft);
       return;
     }
 
     var x = bounds.X + PanelPadding;
     var icon = item.ResolveImage(this.Backend, IconPlacement.DeviceSize(g, new Size(IconSize, IconSize)), theme);
     if (icon is not null) {
-      IconPlacement.Draw(g, icon, new(x, bounds.Y + ((bounds.Height - IconSize) / 2), IconSize, IconSize), item.IconScaling);
+      item.DrawIcon(g, icon, new(x, bounds.Y + ((bounds.Height - IconSize) / 2), IconSize, IconSize), this.IsRightToLeft);
       x += IconSize + (item.DisplayText.Length > 0 ? PanelPadding : 0);
     }
 

@@ -450,7 +450,7 @@ public class ToolStrip : OwnerDrawnControl {
     var x = bounds.X + ButtonPadding;
     var icon = item.ResolveImage(this.Backend, IconPlacement.DeviceSize(g, new Size(IconSize, IconSize)), theme, pressed ? ImageDrawState.Selected : ImageDrawState.Normal);
     if (icon is not null) {
-      IconPlacement.Draw(g, icon, new(x, bounds.Y + ((bounds.Height - IconSize) / 2), IconSize, IconSize), item.IconScaling);
+      item.DrawIcon(g, icon, new(x, bounds.Y + ((bounds.Height - IconSize) / 2), IconSize, IconSize), this.IsRightToLeft);
       x += IconSize + (item.DisplayText.Length > 0 ? ButtonPadding : 0);
     }
 

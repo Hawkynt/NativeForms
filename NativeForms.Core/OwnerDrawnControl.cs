@@ -53,8 +53,10 @@ public abstract class OwnerDrawnControl : Control {
   /// <summary>Requests a full repaint of the canvas surface.</summary>
   public override void Invalidate() => _canvas?.InvalidateAll();
 
-  /// <summary>Requests a repaint of a sub-region of the canvas surface.</summary>
-  public override void Invalidate(Rectangle region) => _canvas?.Invalidate(region);
+  /// <summary>Requests a repaint of a sub-region of the canvas surface, in client coordinates (mirrored
+  /// ones while the control <see cref="Control.IsMirroredSurface">mirrors its surface</see>).</summary>
+  public override void Invalidate(Rectangle region)
+      => _canvas?.Invalidate(this.IsMirroredSurface ? RtlLayout.Mirror(region, this.Width) : region);
 
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) {
     this.Theme = this.ThemeFor(backend);
@@ -182,8 +184,12 @@ public abstract class OwnerDrawnControl : Control {
 
   private protected override void OnRealized(IControlPeer peer) {
     this.GrowToContentHeight();
-    if (peer is not ICanvasPeer canvas)
+    if (peer is not ICanvasPeer canvas) {
+      if (peer is IRightToLeftLayoutPeer native && this.IsMirroredSurface)
+        native.SetRightToLeftLayout(true);
+
       return;
+    }
 
     // Input is gated once, here, on the effective Enabled — a disabled control (or one inside a
     // disabled ancestor) receives no mouse or key input at all, the Windows Forms contract, so
@@ -204,17 +210,32 @@ public abstract class OwnerDrawnControl : Control {
       // keeps the paint allocation-free; the backend's own surface is restored for the next frame.
       var lite = Application.IsLite ? _lite ??= new() : null;
       var outer = lite?.Inner;
-      if (lite is not null)
-        e.Reset(lite.Bind(graphics), e.ClipRectangle);
+      var surface = lite is not null ? lite.Bind(graphics) : graphics;
+
+      // A control with RightToLeftLayout paints mirrored through one more shared wrapper, and gets the
+      // invalidated area in its own (mirrored) coordinates.
+      var mirror = this.IsMirroredSurface ? MirroredGraphics.Shared : null;
+      var (mirrorOuter, mirrorAxis) = mirror is not null ? (mirror.Inner, mirror.Axis) : (null, 0);
+      var clip = e.ClipRectangle;
+      if (mirror is not null)
+        surface = mirror.Bind(surface, this.Width);
+
+      if (!ReferenceEquals(surface, graphics))
+        e.Reset(surface, mirror is not null ? RtlLayout.Mirror(clip, this.Width) : clip);
 
       try {
         this.OnPaint(e);
         this.RaisePaintEvent(e);
       } finally {
-        if (lite is not null) {
-          lite.Bind(outer!); // a paint nested in another control's paint hands the wrapper back
-          e.Reset(graphics, e.ClipRectangle);
-        }
+        // A paint nested in another control's paint hands the wrappers back.
+        if (mirror is not null)
+          mirror.Restore(mirrorOuter!, mirrorAxis);
+
+        if (lite is not null)
+          lite.Bind(outer!);
+
+        if (!ReferenceEquals(surface, graphics))
+          e.Reset(graphics, clip);
 
         graphics.PopClip();
       }
@@ -232,11 +253,13 @@ public abstract class OwnerDrawnControl : Control {
       if (this.Focusable)
         this.Focus();
 
+      var physical = e;
+      e = this.MirrorInput(e);
       this.OnMouseDown(e);
       this.CanvasMouseDown?.Invoke(this, e);
       this.RaiseMouseDown(e); // also detects and raises DoubleClick/MouseDoubleClick
       if (e.Button == MouseButtons.Right && this.ContextMenuStrip is { } menu)
-        menu.Show(this, e.Location);
+        menu.Show(this, physical.Location);
     };
     canvas.MouseUp += (_, e) => {
       // The physical press ended no matter how the event routes below.
@@ -253,6 +276,7 @@ public abstract class OwnerDrawnControl : Control {
 
         // The Windows Forms order: the control's own release handling (which raises Click), then
         // MouseClick for a press that began here, then MouseUp.
+        e = this.MirrorInput(e);
         this.OnMouseUp(e);
         if (pressed)
           this.RaiseMouseClick(e);
@@ -272,6 +296,7 @@ public abstract class OwnerDrawnControl : Control {
       if (!this.Enabled)
         return;
 
+      e = this.MirrorInput(e);
       this.OnMouseMove(e);
       this.CanvasMouseMove?.Invoke(this, e);
     };
@@ -279,6 +304,7 @@ public abstract class OwnerDrawnControl : Control {
       if (!this.Enabled)
         return;
 
+      e = this.MirrorInput(e);
       this.OnMouseWheel(e);
       this.RaiseMouseWheel(e);
     };
@@ -349,6 +375,24 @@ public abstract class OwnerDrawnControl : Control {
   /// <inheritdoc/>
   protected override void OnTextChanged(EventArgs e) {
     base.OnTextChanged(e);
+    this.Invalidate();
+  }
+
+  /// <summary>
+  /// The pointer position in the control's own coordinates: reflected across its width while it
+  /// mirrors its surface (pixel column <c>x</c> becomes <c>Width - 1 - x</c>), unchanged otherwise.
+  /// </summary>
+  private MouseEventArgs MirrorInput(MouseEventArgs e)
+      => this.IsMirroredSurface ? new(e.Button, this.Width - 1 - e.X, e.Y, e.Delta, e.Modifiers, e.Clicks) : e;
+
+  /// <inheritdoc/>
+  /// <remarks>A promoted native widget is told to mirror itself (<see cref="IRightToLeftLayoutPeer"/>);
+  /// a drawn one repaints.</remarks>
+  private protected override void OnMirroringChanged() {
+    base.OnMirroringChanged();
+    if (this.Peer is IRightToLeftLayoutPeer native and not ICanvasPeer)
+      native.SetRightToLeftLayout(this.IsMirroredSurface);
+
     this.Invalidate();
   }
 

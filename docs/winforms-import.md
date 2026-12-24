@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 41 |
-| partial | 22 |
+| mapped | 48 |
+| partial | 15 |
 | unsupported | 30 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 847 |
+| native | 866 |
 | translate | 5 |
 | compat | 2 |
 | drop | 26 |
 | unsupported | 13 |
-| not mapped yet | 516 |
+| not mapped yet | 497 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -72,13 +72,13 @@ only where its behaviour is clear.
 | `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
-| `DateTimePicker` | `DateTimePicker` | partial | 15/16 | 4/5 |
+| `DateTimePicker` | `DateTimePicker` | mapped | 16/16 | 5/5 |
 | `DomainUpDown` | `DomainUpDown` | mapped | 3/3 | 1/1 |
 | `ErrorProvider` | `ErrorProvider` | partial | 7/9 | 1/1 |
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
-| `Form` | `Form` | partial | 29/34 | 20/23 |
+| `Form` | `Form` | partial | 30/34 | 21/23 |
 | `GroupBox` | `GroupBox` | partial | 2/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
@@ -86,13 +86,13 @@ only where its behaviour is clear.
 | `Label` | `Label` | partial | 8/13 | 0/2 |
 | `LinkLabel` | `LinkLabel` | partial | 1/13 | 1/1 |
 | `ListBox` | `ListBox` | mapped | 13/13 | 3/3 |
-| `ListView` | `ListView` | partial | 32/33 | 22/23 |
+| `ListView` | `ListView` | mapped | 33/33 | 23/23 |
 | `MainMenu` | – | unsupported | 0/1 | 0/1 |
 | `MaskedTextBox` | `MaskedTextBox` | mapped | 18/18 | 5/5 |
 | `MdiClient` | – | unsupported | – | – |
 | `MenuItem` | – | unsupported | 0/12 | 0/5 |
 | `MenuStrip` | `MenuStrip` | partial | 0/1 | 2/2 |
-| `MonthCalendar` | `MonthCalendar` | partial | 17/18 | 2/3 |
+| `MonthCalendar` | `MonthCalendar` | mapped | 18/18 | 3/3 |
 | `NotifyIcon` | `NotifyIcon` | mapped | 8/8 | 10/10 |
 | `NumericUpDown` | `NumericUpDown` | partial | 6/7 | 1/1 |
 | `OpenFileDialog` | `OpenFileDialog` | mapped | 5/5 | – |
@@ -103,7 +103,7 @@ only where its behaviour is clear.
 | `PrintDocument` | – | unsupported | 0/2 | 0/4 |
 | `PrintPreviewControl` | – | unsupported | 0/7 | 0/1 |
 | `PrintPreviewDialog` | – | unsupported | 0/2 | – |
-| `ProgressBar` | `ProgressBar` | partial | 6/7 | 0/1 |
+| `ProgressBar` | `ProgressBar` | mapped | 7/7 | 1/1 |
 | `PropertyGrid` | `PropertyGrid` | mapped | 26/26 | 5/5 |
 | `RadioButton` | `RadioButton` | mapped | 4/4 | 2/2 |
 | `RichTextBox` | `RichTextBox` | mapped | 8/8 | 7/7 |
@@ -114,7 +114,7 @@ only where its behaviour is clear.
 | `StatusBar` | – | unsupported | 0/3 | 0/2 |
 | `StatusBarPanel` | – | unsupported | 0/11 | – |
 | `StatusStrip` | `StatusStrip` | mapped | 1/1 | – |
-| `TabControl` | `TabControl` | partial | 10/11 | 6/7 |
+| `TabControl` | `TabControl` | mapped | 11/11 | 7/7 |
 | `TabPage` | `TabPage` | mapped | 4/4 | – |
 | `TableLayoutPanel` | `TableLayoutPanel` | mapped | 4/4 | 1/1 |
 | `TextBox` | `TextBox` | mapped | 10/10 | 1/1 |
@@ -134,14 +134,14 @@ only where its behaviour is clear.
 | `ToolStripOverflowButton` | – | unsupported | – | – |
 | `ToolStripPanel` | – | unsupported | 0/4 | 0/2 |
 | `ToolStripPanelRow` | – | unsupported | 0/2 | – |
-| `ToolStripProgressBar` | `ToolStripProgressBarItem` | partial | 7/8 | 7/8 |
+| `ToolStripProgressBar` | `ToolStripProgressBarItem` | mapped | 8/8 | 8/8 |
 | `ToolStripSeparator` | `ToolStripSeparator` | mapped | – | – |
 | `ToolStripSplitButton` | `ToolStripSplitButton` | mapped | 1/1 | 3/3 |
 | `ToolStripStatusLabel` | `ToolStripStatusLabel` | mapped | 4/4 | – |
 | `ToolStripTextBox` | `ToolStripTextBox` | mapped | 14/14 | 8/8 |
 | `ToolTip` | `ToolTip` | mapped | 16/16 | 2/2 |
-| `TrackBar` | `TrackBar` | partial | 8/10 | 2/4 |
-| `TreeView` | `TreeView` | partial | 23/24 | 15/16 |
+| `TrackBar` | `TrackBar` | partial | 9/10 | 3/4 |
+| `TreeView` | `TreeView` | mapped | 24/24 | 16/16 |
 | `UserControl` | `UserControl` | partial | 2/4 | 1/3 |
 | `VScrollBar` | `VScrollBar` | mapped | – | – |
 | `WebBrowser` | `WebView` | mapped | 8/8 | 6/6 |
@@ -276,17 +276,15 @@ Derives from `Object`.
   - unsupported:
     - `DataSourceNullValue` (`#if WINFORMS_ORIGINAL`): Edits write back through the column's setters, which receive the edited value; map an empty entry to the data source's null there.
 
-### `DateTimePicker` → `DateTimePicker` (partial)
+### `DateTimePicker` → `DateTimePicker` (mapped)
 
 Derives from `Control`.
 
 - Properties:
-  - mapped: `CalendarFont` (font), `CalendarForeColor`, `CalendarMonthBackground`, `CalendarTitleBackColor`, `CalendarTitleForeColor`, `CalendarTrailingForeColor`, `Checked`, `CustomFormat`, `DropDownAlign` (enum), `Format` (enum), `MaxDate`, `MinDate`, `ShowCheckBox`, `ShowUpDown`, `Value`
-  - not mapped yet: `RightToLeftLayout`
+  - mapped: `CalendarFont` (font), `CalendarForeColor`, `CalendarMonthBackground`, `CalendarTitleBackColor`, `CalendarTitleForeColor`, `CalendarTrailingForeColor`, `Checked`, `CustomFormat`, `DropDownAlign` (enum), `Format` (enum), `MaxDate`, `MinDate`, `RightToLeftLayout`, `ShowCheckBox`, `ShowUpDown`, `Value`
 
 - Events:
-  - mapped: `CloseUp`, `DropDown`, `FormatChanged`, `ValueChanged`
-  - not mapped yet: `RightToLeftLayoutChanged`
+  - mapped: `CloseUp`, `DropDown`, `FormatChanged`, `RightToLeftLayoutChanged`, `ValueChanged`
 
 ### `DomainUpDown` → `DomainUpDown` (mapped)
 
@@ -350,18 +348,18 @@ Derives from `CommonDialog`.
 Derives from `ContainerControl`.
 
 - Properties:
-  - mapped: `AcceptButton`, `AutoScaleDimensions`, `AutoScaleMode` (enum), `AutoValidate` (enum), `CancelButton`, `ClientSize`, `ControlBox`, `FormBorderColor`, `FormBorderStyle` (enum), `FormCaptionBackColor`, `FormCaptionTextColor`, `FormCornerPreference` (enum), `FormScreenCaptureMode` (enum), `HelpButton`, `KeyPreview`, `MainMenuStrip`, `MaximizeBox`, `MaximumSize`, `MinimizeBox`, `MinimumSize`, `Opacity`, `SizeGripStyle` (enum), `StartPosition` (enum), `TopMost`, `TransparencyKey`, `WindowState` (enum)
+  - mapped: `AcceptButton`, `AutoScaleDimensions`, `AutoScaleMode` (enum), `AutoValidate` (enum), `CancelButton`, `ClientSize`, `ControlBox`, `FormBorderColor`, `FormBorderStyle` (enum), `FormCaptionBackColor`, `FormCaptionTextColor`, `FormCornerPreference` (enum), `FormScreenCaptureMode` (enum), `HelpButton`, `KeyPreview`, `MainMenuStrip`, `MaximizeBox`, `MaximumSize`, `MinimizeBox`, `MinimumSize`, `Opacity`, `RightToLeftLayout`, `SizeGripStyle` (enum), `StartPosition` (enum), `TopMost`, `TransparencyKey`, `WindowState` (enum)
   - mapped with a difference:
     - `Icon` (image): A resource icon becomes SetIcon with its decoded pixels.
     - `ShowIcon`: Off, only Win32 has a caption icon to hide; other window managers draw none.
     - `ShowInTaskbar`: An owned form has no taskbar button of its own either way (WinForms gives it one).
   - unsupported:
     - `IsMdiContainer` (`#if WINFORMS_ORIGINAL`): NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL.
-  - not mapped yet: `AutoSize`, `AutoSizeMode`, `MdiChildrenMinimizedAnchorBottom`, `RightToLeftLayout`
+  - not mapped yet: `AutoSize`, `AutoSizeMode`, `MdiChildrenMinimizedAnchorBottom`
 
 - Events:
-  - mapped: `Activated`, `AutoValidateChanged`, `Deactivate`, `DpiChanged`, `FormBorderColorChanged`, `FormCaptionBackColorChanged`, `FormCaptionTextColorChanged`, `FormClosed`, `FormClosing`, `FormCornerPreferenceChanged`, `HelpButtonClicked`, `InputLanguageChanged`, `InputLanguageChanging`, `Load`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `Shown`
-  - not mapped yet: `AutoSizeChanged`, `MdiChildActivate`, `RightToLeftLayoutChanged`
+  - mapped: `Activated`, `AutoValidateChanged`, `Deactivate`, `DpiChanged`, `FormBorderColorChanged`, `FormCaptionBackColorChanged`, `FormCaptionTextColorChanged`, `FormClosed`, `FormClosing`, `FormCornerPreferenceChanged`, `HelpButtonClicked`, `InputLanguageChanged`, `InputLanguageChanging`, `Load`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `RightToLeftLayoutChanged`, `Shown`
+  - not mapped yet: `AutoSizeChanged`, `MdiChildActivate`
 
 - Methods:
   - mapped: `Validate`, `ValidateChildren`
@@ -447,21 +445,19 @@ Derives from `ListControl`.
 - Methods:
   - mapped: `Items.Add`, `Items.AddRange`
 
-### `ListView` → `ListView` (partial)
+### `ListView` → `ListView` (mapped)
 
 Derives from `Control`.
 
 - Properties:
-  - mapped: `Activation` (enum), `Alignment` (enum), `AllowColumnReorder`, `AutoArrange`, `BackgroundImageTiled`, `BorderStyle` (enum), `CheckBoxes`, `Columns` (through `Columns.Add`), `FullRowSelect`, `GridLines`, `GroupImageList`, `Groups` (through `Groups.Add`), `HeaderStyle` (enum), `HideSelection`, `HotTracking`, `HoverSelection`, `Items` (through `Items.Add`), `LabelEdit`, `LabelWrap`, `LargeImageList`, `MultiSelect`, `OwnerDraw`, `Scrollable`, `ShowGroups`, `ShowItemToolTips`, `SmallImageList`, `Sorting` (enum), `StateImageList`, `TileSize`, `View` (enum), `VirtualListSize`, `VirtualMode`
-  - not mapped yet: `RightToLeftLayout`
+  - mapped: `Activation` (enum), `Alignment` (enum), `AllowColumnReorder`, `AutoArrange`, `BackgroundImageTiled`, `BorderStyle` (enum), `CheckBoxes`, `Columns` (through `Columns.Add`), `FullRowSelect`, `GridLines`, `GroupImageList`, `Groups` (through `Groups.Add`), `HeaderStyle` (enum), `HideSelection`, `HotTracking`, `HoverSelection`, `Items` (through `Items.Add`), `LabelEdit`, `LabelWrap`, `LargeImageList`, `MultiSelect`, `OwnerDraw`, `RightToLeftLayout`, `Scrollable`, `ShowGroups`, `ShowItemToolTips`, `SmallImageList`, `Sorting` (enum), `StateImageList`, `TileSize`, `View` (enum), `VirtualListSize`, `VirtualMode`
 
 - Events:
-  - mapped: `AfterLabelEdit`, `BeforeLabelEdit`, `CacheVirtualItems`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `GroupCollapsedStateChanged`, `GroupTaskLinkClick`, `ItemActivate`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `RetrieveVirtualItem`, `SearchForVirtualItem`, `SelectedIndexChanged`, `VirtualItemsSelectionRangeChanged`
+  - mapped: `AfterLabelEdit`, `BeforeLabelEdit`, `CacheVirtualItems`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `GroupCollapsedStateChanged`, `GroupTaskLinkClick`, `ItemActivate`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `RetrieveVirtualItem`, `RightToLeftLayoutChanged`, `SearchForVirtualItem`, `SelectedIndexChanged`, `VirtualItemsSelectionRangeChanged`
   - mapped with a difference:
     - `DrawColumnHeader`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.
     - `DrawItem`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.
     - `DrawSubItem`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over. The cell's text is e.Text (WinForms: e.SubItem.Text).
-  - not mapped yet: `RightToLeftLayoutChanged`
 
 - Methods:
   - mapped: `Columns.Add`, `Columns.AddRange`, `Groups.Add`, `Groups.AddRange`, `Items.Add`, `Items.AddRange`
@@ -486,17 +482,15 @@ Derives from `ToolStrip`.
 - Events:
   - mapped: `MenuActivate`, `MenuDeactivate`
 
-### `MonthCalendar` → `MonthCalendar` (partial)
+### `MonthCalendar` → `MonthCalendar` (mapped)
 
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AnnuallyBoldedDates`, `BoldedDates`, `CalendarDimensions`, `FirstDayOfWeek` (enum), `MaxDate`, `MaxSelectionCount`, `MinDate`, `MonthlyBoldedDates`, `ScrollChange`, `SelectionRange`, `ShowToday`, `ShowTodayCircle`, `ShowWeekNumbers`, `TitleBackColor`, `TitleForeColor`, `TodayDate`, `TrailingForeColor`
-  - not mapped yet: `RightToLeftLayout`
+  - mapped: `AnnuallyBoldedDates`, `BoldedDates`, `CalendarDimensions`, `FirstDayOfWeek` (enum), `MaxDate`, `MaxSelectionCount`, `MinDate`, `MonthlyBoldedDates`, `RightToLeftLayout`, `ScrollChange`, `SelectionRange`, `ShowToday`, `ShowTodayCircle`, `ShowWeekNumbers`, `TitleBackColor`, `TitleForeColor`, `TodayDate`, `TrailingForeColor`
 
 - Events:
-  - mapped: `DateChanged`, `DateSelected`
-  - not mapped yet: `RightToLeftLayoutChanged`
+  - mapped: `DateChanged`, `DateSelected`, `RightToLeftLayoutChanged`
 
 - Methods:
   - mapped: `AddAnnuallyBoldedDate`, `AddBoldedDate`, `AddMonthlyBoldedDate`, `RemoveAllAnnuallyBoldedDates`, `RemoveAllBoldedDates`, `RemoveAllMonthlyBoldedDates`, `RemoveAnnuallyBoldedDate`, `RemoveBoldedDate`, `RemoveMonthlyBoldedDate`, `UpdateBoldedDates`
@@ -567,16 +561,15 @@ Derives from `Control`.
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
 
-### `ProgressBar` → `ProgressBar` (partial)
+### `ProgressBar` → `ProgressBar` (mapped)
 
 Derives from `Control`.
 
 - Properties:
-  - mapped: `MarqueeAnimationSpeed`, `Maximum`, `Minimum`, `Step`, `Style` (enum), `Value`
-  - not mapped yet: `RightToLeftLayout`
+  - mapped: `MarqueeAnimationSpeed`, `Maximum`, `Minimum`, `RightToLeftLayout`, `Step`, `Style` (enum), `Value`
 
 - Events:
-  - not mapped yet: `RightToLeftLayoutChanged`
+  - mapped: `RightToLeftLayoutChanged`
 
 ### `PropertyGrid` → `PropertyGrid` (mapped)
 
@@ -664,19 +657,17 @@ Derives from `ToolStrip`.
 - Properties:
   - mapped: `SizingGrip`
 
-### `TabControl` → `TabControl` (partial)
+### `TabControl` → `TabControl` (mapped)
 
 Derives from `Control`.
 
 - Properties:
-  - mapped: `Alignment` (enum), `Appearance` (enum), `DrawMode` (enum), `HotTrack`, `ImageList`, `ItemSize`, `Multiline`, `ShowToolTips`, `SizeMode` (enum)
+  - mapped: `Alignment` (enum), `Appearance` (enum), `DrawMode` (enum), `HotTrack`, `ImageList`, `ItemSize`, `Multiline`, `RightToLeftLayout`, `ShowToolTips`, `SizeMode` (enum)
   - mapped with a difference:
     - `Padding` (→ `ItemPadding`): WinForms' TabControl.Padding is the space around each tab's caption (a Point), not the control's padding.
-  - not mapped yet: `RightToLeftLayout`
 
 - Events:
-  - mapped: `Deselected`, `Deselecting`, `DrawItem`, `Selected`, `SelectedIndexChanged`, `Selecting`
-  - not mapped yet: `RightToLeftLayoutChanged`
+  - mapped: `Deselected`, `Deselecting`, `DrawItem`, `RightToLeftLayoutChanged`, `Selected`, `SelectedIndexChanged`, `Selecting`
 
 - Methods:
   - mapped with a difference:
@@ -787,17 +778,17 @@ Derives from `ToolStripDropDownItem`.
 - Events:
   - mapped: `CheckStateChanged`, `CheckedChanged`
 
-### `ToolStripProgressBar` → `ToolStripProgressBarItem` (partial)
+### `ToolStripProgressBar` → `ToolStripProgressBarItem` (mapped)
 
 Derives from `ToolStripControlHost`.
 
 - Properties:
-  - mapped: `MarqueeAnimationSpeed`, `Maximum`, `Minimum`, `Step`, `Style` (enum), `Value`
+  - mapped: `MarqueeAnimationSpeed`, `Maximum`, `Minimum`, `RightToLeftLayout`, `Step`, `Style` (enum), `Value`
   - dropped:
     - `CausesValidation`: A progress bar takes no focus and holds no input, so there is nothing to validate.
-  - not mapped yet: `RightToLeftLayout`
 
 - Events:
+  - mapped: `RightToLeftLayoutChanged`
   - dropped:
     - `Enter`: A progress bar takes no focus or keys; WinForms hides the event too.
     - `KeyDown`: A progress bar takes no focus or keys; WinForms hides the event too.
@@ -806,7 +797,6 @@ Derives from `ToolStripControlHost`.
     - `Leave`: A progress bar takes no focus or keys; WinForms hides the event too.
     - `Validated`: A progress bar takes no focus or keys; WinForms hides the event too.
     - `Validating`: A progress bar takes no focus or keys; WinForms hides the event too.
-  - not mapped yet: `RightToLeftLayoutChanged`
 
 ### `ToolStripSeparator` → `ToolStripSeparator` (mapped)
 
@@ -864,31 +854,29 @@ Derives from `ToolStripControlHost`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `LargeChange`, `Maximum`, `Minimum`, `Orientation` (enum), `SmallChange`, `TickFrequency`, `TickStyle` (enum), `Value`
-  - not mapped yet: `AutoSize`, `RightToLeftLayout`
+  - mapped: `LargeChange`, `Maximum`, `Minimum`, `Orientation` (enum), `RightToLeftLayout`, `SmallChange`, `TickFrequency`, `TickStyle` (enum), `Value`
+  - not mapped yet: `AutoSize`
 
 - Events:
-  - mapped: `Scroll`, `ValueChanged`
-  - not mapped yet: `AutoSizeChanged`, `RightToLeftLayoutChanged`
+  - mapped: `RightToLeftLayoutChanged`, `Scroll`, `ValueChanged`
+  - not mapped yet: `AutoSizeChanged`
 
 - Methods:
   - dropped:
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
 
-### `TreeView` → `TreeView` (partial)
+### `TreeView` → `TreeView` (mapped)
 
 Derives from `Control`.
 
 - Properties:
-  - mapped: `BorderStyle` (enum), `CheckBoxes`, `DrawMode` (enum), `FullRowSelect`, `HideSelection`, `HotTracking`, `ImageIndex`, `ImageKey`, `ImageList`, `Indent`, `ItemHeight`, `LabelEdit`, `LineColor`, `Nodes` (through `Nodes.Add`), `PathSeparator`, `Scrollable`, `SelectedImageIndex`, `SelectedImageKey`, `ShowLines`, `ShowNodeToolTips`, `ShowPlusMinus`, `ShowRootLines`, `StateImageList`
-  - not mapped yet: `RightToLeftLayout`
+  - mapped: `BorderStyle` (enum), `CheckBoxes`, `DrawMode` (enum), `FullRowSelect`, `HideSelection`, `HotTracking`, `ImageIndex`, `ImageKey`, `ImageList`, `Indent`, `ItemHeight`, `LabelEdit`, `LineColor`, `Nodes` (through `Nodes.Add`), `PathSeparator`, `RightToLeftLayout`, `Scrollable`, `SelectedImageIndex`, `SelectedImageKey`, `ShowLines`, `ShowNodeToolTips`, `ShowPlusMinus`, `ShowRootLines`, `StateImageList`
 
 - Events:
-  - mapped: `AfterCheck`, `AfterCollapse`, `AfterExpand`, `AfterLabelEdit`, `AfterSelect`, `BeforeCheck`, `BeforeCollapse`, `BeforeExpand`, `BeforeLabelEdit`, `BeforeSelect`, `ItemDrag`, `NodeMouseClick`, `NodeMouseDoubleClick`, `NodeMouseHover`
+  - mapped: `AfterCheck`, `AfterCollapse`, `AfterExpand`, `AfterLabelEdit`, `AfterSelect`, `BeforeCheck`, `BeforeCollapse`, `BeforeExpand`, `BeforeLabelEdit`, `BeforeSelect`, `ItemDrag`, `NodeMouseClick`, `NodeMouseDoubleClick`, `NodeMouseHover`, `RightToLeftLayoutChanged`
   - mapped with a difference:
     - `DrawNode`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.Node, e.Bounds, e.State and e.DrawDefault carry over.
-  - not mapped yet: `RightToLeftLayoutChanged`
 
 - Methods:
   - mapped: `Nodes.Add`, `Nodes.AddRange`
@@ -1080,10 +1068,10 @@ Derives from `CommonDialog`.
 Derives from `BindableComponent`.
 
 - Properties:
-  - mapped: `BackgroundImage` (image), `BackgroundImageLayout` (enum), `Enabled`, `Image` (image), `Tag`, `Text`, `ToolTipText`, `Visible`
+  - mapped: `BackgroundImage` (image), `BackgroundImageLayout` (enum), `Enabled`, `Image` (image), `RightToLeftAutoMirrorImage`, `Tag`, `Text`, `ToolTipText`, `Visible`
   - dropped:
     - `Name`: NativeForms tool strip items have no Name; the field identifies the item.
-  - not mapped yet: `AccessibleDescription`, `AccessibleName`, `AccessibleRole`, `Alignment`, `AutoSize`, `AutoToolTip`, `BackColor`, `CommandParameter`, `DisplayStyle`, `DoubleClickEnabled`, `Font`, `ForeColor`, `ImageAlign`, `ImageScaling`, `ImageTransparentColor`, `Margin`, `MergeAction`, `MergeIndex`, `Overflow`, `Padding`, `RightToLeft`, `RightToLeftAutoMirrorImage`, `Size`, `TextAlign`, `TextDirection`, `TextImageRelation`
+  - not mapped yet: `AccessibleDescription`, `AccessibleName`, `AccessibleRole`, `Alignment`, `AutoSize`, `AutoToolTip`, `BackColor`, `CommandParameter`, `DisplayStyle`, `DoubleClickEnabled`, `Font`, `ForeColor`, `ImageAlign`, `ImageScaling`, `ImageTransparentColor`, `Margin`, `MergeAction`, `MergeIndex`, `Overflow`, `Padding`, `RightToLeft`, `Size`, `TextAlign`, `TextDirection`, `TextImageRelation`
 
 - Events:
   - mapped: `Click`, `EnabledChanged`, `TextChanged`, `VisibleChanged`

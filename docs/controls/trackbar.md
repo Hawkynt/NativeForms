@@ -32,6 +32,7 @@ form.Controls.Add(bar);
 | `Maximum` | `int` | `10` | The value at the end of the track. Lowering it below `Minimum` pulls `Minimum` down; `Value` is re-clamped. |
 | `Minimum` | `int` | `0` | The value at the start of the track. Raising it above `Maximum` pulls `Maximum` up; `Value` is re-clamped. |
 | `Orientation` | `Orientation` | `Horizontal` | The axis the track runs along. |
+| `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the minimum moves to the right end and pointer input follows; a promoted native slider is mirrored by the platform. See [right-to-left layout](control.md#right-to-left). |
 | `SmallChange` | `int` | `1` | The step an arrow key changes the value by. Coerced to at least 1. |
 | `TickFrequency` | `int` | `1` | The value spacing between tick marks. Coerced to at least 1. |
 | `TickStyle` | `TickStyle` | `BottomRight` | Where ticks are shown: none, above/left, below/right, or on both sides. |
@@ -41,6 +42,7 @@ form.Controls.Add(bar);
 
 | Name | Description |
 |---|---|
+| `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `Scroll` | Raised for **user gestures only** — thumb drag, track page, arrow key — after the value moved; programmatic `Value` writes raise no `Scroll`. |
 | `ValueChanged` | Raised when `Value` changes (after clamping) — by gesture or assignment; live, once per position change, while the thumb is dragged. |
 

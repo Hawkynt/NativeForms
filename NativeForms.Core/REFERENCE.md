@@ -1650,7 +1650,7 @@ Base class for every visual element. The API mirrors `System.Windows.Forms.Contr
 | `Name` | `string Name { get; set; }` | The programmatic name of the control — designer-style lookup data, never rendered. Defaults to the empty string; assigning `null` resets to it. |
 | `Padding` | `Padding Padding { get; set; }` | The interior spacing between the control's edges and its content, in pixels per side. Not ambient (each control owns its padding); owner-drawn controls honor it through `DisplayRectangle` and their content layout. |
 | `Parent` | `Control Parent { get; }` | The containing control, or `null` for a top-level form. |
-| `RightToLeft` | `RightToLeft RightToLeft { get; set; }` | The text direction, `Inherit` by default: the effective value comes from the nearest ancestor with an explicit setting, falling back to `No`. When it resolves to `Yes` owner-drawn controls mirror their glyph/text painting and a container mirrors where its children physically sit — the logical `Bounds` stay left-to-right, only the peer placement flips across the client width. |
+| `RightToLeft` | `RightToLeft RightToLeft { get; set; }` | The text direction, `Inherit` by default: the effective value comes from the nearest ancestor with an explicit setting, falling back to `No`. When it resolves to `Yes` text reads right to left and owner-drawn controls put their glyphs on the right and align their text toward them. Mirroring the coordinate system as well — where children sit, and the surface of a tree, list, tab strip or gauge — is what `RightToLeftLayout` adds on the controls that offer it (`RightToLeftLayout` for a whole window), as in Windows Forms. |
 | `ShowFocusCues` | `protected virtual bool ShowFocusCues { get; }` | Whether the control should draw its focus rectangle: what its window shows now. Before the control is on a shown window, and on a platform that always shows it, `true`. |
 | `ShowKeyboardCues` | `protected virtual bool ShowKeyboardCues { get; }` | Whether the control should underline its mnemonics: what its window shows now, as `ShowFocusCues`. |
 | `Size` | `Size Size { get; set; }` | The size of `Bounds`. |
@@ -2460,6 +2460,7 @@ Inherits `OwnerDrawnControl`.
 | `Format` | `DateTimePickerFormat Format { get; set; }` | How the closed field renders `Value`; always the invariant culture. |
 | `MaxDate` | `DateTime MaxDate { get; set; }` | The latest pickable date; assignments and steps clamp to it. |
 | `MinDate` | `DateTime MinDate { get; set; }` | The earliest pickable date; assignments and steps clamp to it. |
+| `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether the control mirrors its layout when `RightToLeft` resolves to `Yes`: the drop-down button sits on the left and the calendar opens aligned the other way. Painting, mouse coordinates and hosted children are mirrored together, so the control's own coordinates run from the right. Off by default, as in Windows Forms; without it only the text direction changes. |
 | `ShowCheckBox` | `bool ShowCheckBox { get; set; }` | Whether the field carries a check box in front of the text. |
 | `ShowUpDown` | `bool ShowUpDown { get; set; }` | Whether the field shows a spinner instead of the drop arrow: its buttons and Up/Down step the day, and the calendar never opens. Turning it on closes an open calendar. |
 | `Value` | `DateTime Value { get; set; }` | The picked date and time, clamped into [`MinDate`, `MaxDate`]. Setting it repaints and raises `ValueChanged` when the value actually changes. |
@@ -2473,11 +2474,13 @@ Inherits `OwnerDrawnControl`.
 | `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `OnRightToLeftLayoutChanged` | `protected virtual void OnRightToLeftLayoutChanged(EventArgs e)` | Raises `RightToLeftLayoutChanged`. |
 | `OnValueChanged` | `protected virtual void OnValueChanged(EventArgs e)` | Raises `ValueChanged`. |
 | `OpenDropDown` | `void OpenDropDown()` | Opens the calendar popup below the field, its page centered on `Value` and its edge lined up by `DropDownAlign`. A no-op while already open, while `ShowUpDown`, or before the control is realized (only a live widget knows its screen position). |
 | `CloseUp` | `event EventHandler CloseUp` | Raised when the calendar popup closes — by pick, cancel or light dismissal alike. |
 | `DropDown` | `event EventHandler DropDown` | Raised when the calendar popup opens. |
 | `FormatChanged` | `event EventHandler FormatChanged` | Raised when `Format` changes. |
+| `RightToLeftLayoutChanged` | `event EventHandler RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `ValueChanged` | `event EventHandler ValueChanged` | Raised when `Value` changes, by user gesture or assignment. |
 
 #### `DateTimePickerFormat`
@@ -3204,6 +3207,7 @@ Inherits `Control`.
 | `Opacity` | `double Opacity { get; set; }` | The window's overall opacity, clamped to 0 (invisible) … 1 (opaque). On Linux the effect needs a compositing window manager. |
 | `Owner` | `Form Owner { get; set; }` | The form that owns this one, or `null`. An owned form stays above its owner and is minimized with it — a floating tool window, a find dialog. Ownership may change while the form is shown; a form cannot own itself, directly or through a chain of owners. |
 | `QuitsOnClose` | `bool QuitsOnClose { get; set; }` | Whether closing this form quits the application's message loop. A single-window program leaves this alone: it ends with its main window. An application that opens several top-level windows clears it on all of them and calls `Exit` when its last window closes, so closing any one window closes only that window. |
+| `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether a right-to-left form mirrors its layout, off by default as in Windows Forms. When it is on and `RightToLeft` resolves to `Yes`, the client area runs from the right: a child at `Left = 10` sits 10 pixels from the right edge, a control docked or anchored left sits at the right, and the containers inside follow. The logical `Bounds` stay as set. Controls with a `RightToLeftLayout` of their own (tree, list, tab strip, gauges, date controls) decide their own surface. Without it, only the text direction changes. |
 | `ShowIcon` | `bool ShowIcon { get; set; }` | Whether the caption shows the `Icon`. Off, Win32 drops it from the caption (and gives the frame a dialog's edge, as Windows Forms does) while the taskbar keeps it; GTK and macOS window managers draw no caption icon to hide. |
 | `ShowInTaskbar` | `bool ShowInTaskbar { get; set; }` | Whether the window has an entry of its own in the taskbar. Off, Win32 takes an unowned form's button away through a hidden owner, GTK sets the skip-taskbar hint (which the window manager honours), and macOS leaves the window out of the Window menu. An owned form (`Owner`) has no button of its own either way. |
 | `SizeGripStyle` | `SizeGripStyle SizeGripStyle { get; set; }` | Whether a size grip sits in the lower-right corner of a resizable form: `Auto` (the default) shows it while the form is shown modally, as Windows Forms does. Win32 draws the native grip; GTK 3 and macOS have none, their windows resize from every edge (docs/backends.md). |
@@ -3236,6 +3240,7 @@ Inherits `Control`.
 | `OnMinimumSizeChanged` | `protected virtual void OnMinimumSizeChanged(EventArgs e)` | Raises `MinimumSizeChanged`. |
 | `OnResizeBegin` | `protected virtual void OnResizeBegin(EventArgs e)` | Raises `ResizeBegin`. |
 | `OnResizeEnd` | `protected virtual void OnResizeEnd(EventArgs e)` | Raises `ResizeEnd`. |
+| `OnRightToLeftLayoutChanged` | `protected virtual void OnRightToLeftLayoutChanged(EventArgs e)` | Raises `RightToLeftLayoutChanged`. |
 | `OnShown` | `protected virtual void OnShown(EventArgs e)` | Raises `Shown`. |
 | `PerformAutoScale` | `void PerformAutoScale()` | Scales the form and its controls by `AutoScaleFactor` now, then adopts the current dimensions. Runs by itself before the form is first realized; call it again after changing `AutoScaleDimensions` or adding a designed control tree at run time. |
 | `ScaleControl` | `protected override void ScaleControl(SizeF factor)` | Scales this control's own pixel state — by default its `Bounds`, `Margin` and `Padding`. Override to scale pixel state of your own as well (call the base), or to keep a size the control computes itself (an auto-sized label keeps its measured size). Children are scaled separately, after this returns. |
@@ -3267,6 +3272,7 @@ Inherits `Control`.
 | `MinimumSizeChanged` | `event EventHandler MinimumSizeChanged` | Raised when `MinimumSize` changed. |
 | `ResizeBegin` | `event EventHandler ResizeBegin` | Raised when the user starts moving or resizing the window by its frame. `LocationChanged` and `Resize` follow while the window moves, and `ResizeEnd` when it is released. Programmatic moves raise neither. Reported by the Win32 backend and inferred by the GTK backend from the window's moves while the pointer button is held; on a platform that does neither (macOS) neither event is raised. |
 | `ResizeEnd` | `event EventHandler ResizeEnd` | Raised when the user releases the window after a move or resize begun with `ResizeBegin`. |
+| `RightToLeftLayoutChanged` | `event EventHandler RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `Shown` | `event EventHandler Shown` | Raised once, the first time the form is shown: after `Load` and after the window first painted (Win32 paints as it shows, GTK after its first frame; macOS as soon as the window is ordered in). Unlike `Load` it is not raised again when the form is shown a second time. |
 
 #### `FormBorderStyle`
@@ -4857,6 +4863,7 @@ Inherits `OwnerDrawnControl`.
 | `LargeImageList` | `ImageList LargeImageList { get; set; }` | The icon store for `LargeIcon` and `Tile` (via `ImageIndex`); its image size drives those views' cell size. |
 | `MultiSelect` | `bool MultiSelect { get; set; }` | Whether the user can select more than one item (Ctrl/Shift click and keyboard, like a `MultiExtended` list box). Defaults to `true`, like the classic control; turning it off collapses the selection to its first item. |
 | `OwnerDraw` | `bool OwnerDraw { get; set; }` | Whether the app paints the items and headers itself, as WinForms' `OwnerDraw`: every item raises `DrawItem`; in Details view a row whose handler leaves `DrawDefault` off then raises `DrawSubItem` for each of its cells, and each header raises `DrawColumnHeader`. A part whose handler sets `DrawDefault`, or that nobody handles, is painted as without owner draw. Defaults to `false`. |
+| `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether the control mirrors its layout when `RightToLeft` resolves to `Yes`: columns, icons and the scroll bar run from the right. Painting, mouse coordinates and hosted children are mirrored together, so the control's own coordinates run from the right. Off by default, as in Windows Forms; without it only the text direction changes. |
 | `Scrollable` | `bool Scrollable { get; set; }` | Whether the list scrolls when its items do not fit: with `false` there is no scroll bar, the wheel does nothing and the first rows stay in view, as WinForms' `Scrollable`. Defaults to `true`. |
 | `SelectedIndex` | `int SelectedIndex { get; set; }` | The first selected index, or -1 for none. Setting it replaces the whole selection. |
 | `SelectedIndices` | `IReadOnlyList<int> SelectedIndices { get; }` | The selected row indices, sorted ascending. Empty for none. |
@@ -4912,6 +4919,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `OnRightToLeftLayoutChanged` | `protected virtual void OnRightToLeftLayoutChanged(EventArgs e)` | Raises `RightToLeftLayoutChanged`. |
 | `OnSearchForVirtualItem` | `protected virtual void OnSearchForVirtualItem(SearchForVirtualItemEventArgs e)` | Raises `SearchForVirtualItem`. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
 | `OnVirtualItemsSelectionRangeChanged` | `protected virtual void OnVirtualItemsSelectionRangeChanged(ListViewVirtualItemsSelectionRangeChangedEventArgs e)` | Raises `VirtualItemsSelectionRangeChanged`. |
@@ -4936,6 +4944,7 @@ Inherits `OwnerDrawnControl`.
 | `ItemMouseHover` | `event EventHandler<ListViewItemMouseHoverEventArgs> ItemMouseHover` | Raised when the pointer has rested on an item for a moment; once per item it enters. |
 | `ItemSelectionChanged` | `event EventHandler<ListViewItemSelectionChangedEventArgs> ItemSelectionChanged` | Raised for every item whose selection changes, after the selection holds the change and before the gesture's `SelectedIndexChanged`. In `VirtualMode` a run selected or deselected at once (Shift ranges, clearing several rows) raises `VirtualItemsSelectionRangeChanged` instead, as in WinForms. |
 | `RetrieveVirtualItem` | `event EventHandler<RetrieveVirtualItemEventArgs> RetrieveVirtualItem` | Raised while `VirtualMode` is on to fetch the row at `ItemIndex`; the handler sets `Item`. Called once per visible row per paint — keep it cheap. |
+| `RightToLeftLayoutChanged` | `event EventHandler RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `SearchForVirtualItem` | `event EventHandler<SearchForVirtualItemEventArgs> SearchForVirtualItem` | Raised in `VirtualMode` by `FindItemWithText`: the handler looks the text up in its own rows and sets `Index`. |
 | `SelectedIndexChanged` | `event EventHandler SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes. |
 | `VirtualItemsSelectionRangeChanged` | `event EventHandler<ListViewVirtualItemsSelectionRangeChangedEventArgs> VirtualItemsSelectionRangeChanged` | Raised in `VirtualMode` when a run of rows is selected or deselected at once; see `ItemSelectionChanged`. |
@@ -5310,6 +5319,7 @@ Inherits `OwnerDrawnControl`.
 | `MaxSelectionCount` | `int MaxSelectionCount { get; set; }` | The largest number of days a selection may span. Shrinking it trims the current range. |
 | `MinDate` | `DateTime MinDate { get; set; }` | The earliest selectable day; earlier cells paint disabled and reject clicks. |
 | `MonthlyBoldedDates` | `DateTime[] MonthlyBoldedDates { get; set; }` | Days painted bold every month (the day counts). Reading returns a copy; setting replaces the list and repaints. |
+| `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether the control mirrors its layout when `RightToLeft` resolves to `Yes`: the weekdays run from the right and the month arrows swap sides. Painting, mouse coordinates and hosted children are mirrored together, so the control's own coordinates run from the right. Off by default, as in Windows Forms; without it only the text direction changes. |
 | `ScrollChange` | `int ScrollChange { get; set; }` | How many months the paging arrows and the wheel move; 0 (the default) moves by the number of months shown. |
 | `SelectionEnd` | `DateTime SelectionEnd { get; set; }` | The last selected day. Setting it keeps the start when still valid, collapsing or capping the range onto the new end otherwise. |
 | `SelectionRange` | `SelectionRange SelectionRange { get; set; }` | The selected range as one value. Reading returns a snapshot; setting selects it like `SetSelectionRange`. |
@@ -5337,6 +5347,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `OnRightToLeftLayoutChanged` | `protected virtual void OnRightToLeftLayoutChanged(EventArgs e)` | Raises `RightToLeftLayoutChanged`. |
 | `RemoveAllAnnuallyBoldedDates` | `void RemoveAllAnnuallyBoldedDates()` | Removes every yearly bolded day; see `AddBoldedDate`. |
 | `RemoveAllBoldedDates` | `void RemoveAllBoldedDates()` | Removes every bolded day; see `AddBoldedDate`. |
 | `RemoveAllMonthlyBoldedDates` | `void RemoveAllMonthlyBoldedDates()` | Removes every monthly bolded day; see `AddBoldedDate`. |
@@ -5347,6 +5358,7 @@ Inherits `OwnerDrawnControl`.
 | `UpdateBoldedDates` | `void UpdateBoldedDates()` | Repaints, so the bolded days added or removed since show. |
 | `DateChanged` | `event EventHandler<DateRangeEventArgs> DateChanged` | Raised whenever the selected range changes, by gesture or assignment. |
 | `DateSelected` | `event EventHandler<DateRangeEventArgs> DateSelected` | Raised when the user commits a selection: the click gesture ends or Enter/Space lands. |
+| `RightToLeftLayoutChanged` | `event EventHandler RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 
 #### `MouseButtons`
 
@@ -5541,7 +5553,7 @@ Inherits `Control`.
 | `Theme` | `protected ITheme Theme { get; }` | The theme to paint with — the nearest `ThemeOverride`, else `Theme` when the application supplies one, else the backend's native theme; the fallback until the control is realized. |
 | `DrawTo` | `void DrawTo(IGraphics graphics)` | Paints the control into any `IGraphics` with its top-left corner at the origin, as it paints on screen and clipped to its size: an export to an off-screen `IBitmapSurface`, a print preview or a designer thumbnail (the counterpart of Windows Forms' `DrawToBitmap`). Children are not painted; draw each at its own location. It works on an unrealized control, which paints in the default theme until it is realized. |
 | `Invalidate` | `override void Invalidate()` | Requests a full repaint of the canvas surface. |
-| `Invalidate` | `override void Invalidate(Rectangle region)` | Requests a repaint of a sub-region of the canvas surface. |
+| `Invalidate` | `override void Invalidate(Rectangle region)` | Requests a repaint of a sub-region of the canvas surface, in client coordinates (mirrored ones while the control `IsMirroredSurface`). |
 | `OnMouseDown` | `protected virtual void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected virtual void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected virtual void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
@@ -5713,12 +5725,15 @@ Inherits `OwnerDrawnControl`.
 | `Maximum` | `int Maximum { get; set; }` | The highest value the bar can represent. |
 | `Minimum` | `int Minimum { get; set; }` | The lowest value the bar can represent. |
 | `Orientation` | `Orientation Orientation { get; set; }` | The axis the bar fills along. |
+| `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether the control mirrors its layout when `RightToLeft` resolves to `Yes`: the fill grows from the right edge (a vertical bar is unaffected). Painting, mouse coordinates and hosted children are mirrored together, so the control's own coordinates run from the right. Off by default, as in Windows Forms; without it only the text direction changes. |
 | `Step` | `int Step { get; set; }` | The amount `PerformStep` advances `Value` by. |
 | `Style` | `ProgressBarStyle Style { get; set; }` | How the bar presents progress. Switching to `Marquee` starts the animation timer; switching away stops it. |
 | `Value` | `int Value { get; set; }` | The current progress, clamped to [`Minimum`, `Maximum`]. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `OnRightToLeftLayoutChanged` | `protected virtual void OnRightToLeftLayoutChanged(EventArgs e)` | Raises `RightToLeftLayoutChanged`. |
 | `OnValueChanged` | `protected virtual void OnValueChanged(EventArgs e)` | Raises `ValueChanged`. |
 | `PerformStep` | `void PerformStep()` | Advances `Value` by `Step`, clamped at `Maximum`. |
+| `RightToLeftLayoutChanged` | `event EventHandler RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `ValueChanged` | `event EventHandler ValueChanged` | Raised when `Value` changes. |
 
 #### `ProgressBarStyle`
@@ -7024,6 +7039,7 @@ Inherits `OwnerDrawnControl`.
 | `ItemPadding` | `Point ItemPadding { get; set; }` | The space around each tab's caption: `X` pixels before and after it, `Y` pixels above and below it — Windows Forms' `TabControl.Padding`. (10, 3) by default. |
 | `ItemSize` | `Size ItemSize { get; set; }` | The size of every tab in logical (96-DPI) pixels, scaled to the monitor's DPI. A height above 0 sets the height of a row of tabs (the width of a side strip); a width above 0 sets every tab's length along the strip while `SizeMode` is `Fixed`. Empty by default: the tabs are sized from their captions. |
 | `Multiline` | `bool Multiline { get; set; }` | Whether tabs that do not fit wrap into further rows (columns on a side strip) instead of scrolling behind arrow buttons; off by default. The row holding the selected tab always sits next to the page, as in Windows. |
+| `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether the control mirrors its layout when `RightToLeft` resolves to `Yes`: the tabs run from the right and a side strip moves to the other side. Painting, mouse coordinates and hosted children are mirrored together, so the control's own coordinates run from the right. Off by default, as in Windows Forms; without it only the text direction changes. |
 | `RowCount` | `int RowCount { get; }` | The number of rows of tabs the strip shows: 1 unless `Multiline` wrapped them. |
 | `SelectedIndex` | `int SelectedIndex { get; set; }` | The index of the visible page, or -1 while there are no pages. |
 | `SelectedTab` | `TabPage SelectedTab { get; set; }` | The visible page, or `null` while there are no pages. |
@@ -7040,6 +7056,7 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `OnRightToLeftLayoutChanged` | `protected virtual void OnRightToLeftLayoutChanged(EventArgs e)` | Raises `RightToLeftLayoutChanged`. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
 | `OnSelected` | `protected virtual void OnSelected(TabControlEventArgs e)` | Raises `Selected`. |
 | `OnSelecting` | `protected virtual void OnSelecting(TabControlCancelEventArgs e)` | Raises `Selecting`. |
@@ -7048,6 +7065,7 @@ Inherits `OwnerDrawnControl`.
 | `Deselected` | `event EventHandler<TabControlEventArgs> Deselected` | Raised after the previously selected page was left. |
 | `Deselecting` | `event EventHandler<TabControlCancelEventArgs> Deselecting` | Raised before the selected page is left; set `Cancel` to keep it selected. |
 | `DrawItem` | `event EventHandler<DrawItemEventArgs> DrawItem` | Raised once per tab while a `OwnerDrawFixed` strip paints, after the control drew the tab's background and frame; the handler paints the content inside `Bounds`, to which the surface is clipped. |
+| `RightToLeftLayoutChanged` | `event EventHandler RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `SelectedIndexChanged` | `event EventHandler SelectedIndexChanged` | Raised when `SelectedIndex` changes. |
 | `Selected` | `event EventHandler<TabControlEventArgs> Selected` | Raised after a page was selected, before `SelectedIndexChanged`. |
 | `Selecting` | `event EventHandler<TabControlCancelEventArgs> Selecting` | Raised before a page is selected, after `Deselecting`; set `Cancel` to stop the switch. |
@@ -7770,6 +7788,7 @@ Base class for everything hosted by a strip — menu items, toolbar buttons, sep
 | `ImageKey` | `string ImageKey { get; set; }` | The key of this item's icon in the owning toolbar's `ImageList`, used when `ImageIndex` is unset (< 0). The index takes precedence when both are set. |
 | `ImageList` | `ImageList ImageList { get; set; }` | The icon store `ImageIndex` indexes into, or `null` for none. |
 | `Image` | `IImage Image { get; set; }` | A direct icon for the item; wins over `ImageList` + `ImageIndex`. |
+| `RightToLeftAutoMirrorImage` | `bool RightToLeftAutoMirrorImage { get; set; }` | Whether the icon is drawn flipped left to right when the hosting strip is right to left — for images that point somewhere (back, forward, indent). Off by default, as in Windows Forms. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary user data riding along with the item. |
 | `Text` | `string Text { get; set; }` | The caption. `&` marks the following character as the mnemonic (`&&` escapes a literal ampersand). |
 | `ToolTipText` | `string ToolTipText { get; set; }` | Hover text for this item, the moral equivalent of `ToolStripItem.ToolTipText`. An item owns no peer, so the tip is floated by the hosting `ToolStrip` rather than by the `ToolTip` component, which registers per `Control` — but the delays and the popup painting are the same ones. Empty or `null` means no tip. |
@@ -7866,12 +7885,15 @@ Inherits `ToolStripItem`.
 | `MarqueeAnimationSpeed` | `int MarqueeAnimationSpeed { get; set; }` | The milliseconds between two marquee steps; 0 or less holds the sweep still. Defaults to 100, as on `ProgressBar`. |
 | `Maximum` | `int Maximum { get; set; }` | The highest value the gauge can represent. |
 | `Minimum` | `int Minimum { get; set; }` | The lowest value the gauge can represent. |
+| `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether the gauge mirrors in a right-to-left strip, filling from the right. Off by default, as in Windows Forms; the item takes its direction from the strip that hosts it. |
 | `Step` | `int Step { get; set; }` | The amount `PerformStep` advances `Value` by. Defaults to 10. |
 | `Style` | `ProgressBarStyle Style { get; set; }` | How the gauge presents progress: a fill proportional to `Value` (`Blocks`) or a sweeping segment for work of unknown length (`Marquee`). |
 | `Value` | `int Value { get; set; }` | The current progress, clamped to [`Minimum`, `Maximum`]. |
 | `Width` | `int Width { get; set; }` | The fixed pixel width the gauge occupies in the strip. Defaults to 100. |
 | `Increment` | `void Increment(int value)` | Advances `Value` by `value`, clamped at the range. |
+| `OnRightToLeftLayoutChanged` | `protected virtual void OnRightToLeftLayoutChanged(EventArgs e)` | Raises `RightToLeftLayoutChanged`. |
 | `PerformStep` | `void PerformStep()` | Advances `Value` by `Step`, clamped at the range. |
+| `RightToLeftLayoutChanged` | `event EventHandler RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 
 #### `ToolStripSeparator`
 
@@ -8033,6 +8055,7 @@ Inherits `OwnerDrawnControl`.
 | `Maximum` | `int Maximum { get; set; }` | The value at the end of the track. |
 | `Minimum` | `int Minimum { get; set; }` | The value at the start of the track. |
 | `Orientation` | `Orientation Orientation { get; set; }` | The axis the track runs along. |
+| `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether the control mirrors its layout when `RightToLeft` resolves to `Yes`: the minimum sits at the right end and the thumb moves leftward as the value grows (a vertical slider moves its ticks to the other side). Painting, mouse coordinates and hosted children are mirrored together, so the control's own coordinates run from the right. Off by default, as in Windows Forms; without it only the text direction changes. |
 | `SmallChange` | `int SmallChange { get; set; }` | The step an arrow key changes the value by. At least 1. |
 | `TickFrequency` | `int TickFrequency { get; set; }` | The value spacing between tick marks. At least 1. |
 | `TickStyle` | `TickStyle TickStyle { get; set; }` | Where tick marks are displayed relative to the track. |
@@ -8042,8 +8065,10 @@ Inherits `OwnerDrawnControl`.
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `OnRightToLeftLayoutChanged` | `protected virtual void OnRightToLeftLayoutChanged(EventArgs e)` | Raises `RightToLeftLayoutChanged`. |
 | `OnScroll` | `protected virtual void OnScroll(EventArgs e)` | Raises `Scroll`. |
 | `OnValueChanged` | `protected virtual void OnValueChanged(EventArgs e)` | Raises `ValueChanged`. |
+| `RightToLeftLayoutChanged` | `event EventHandler RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `Scroll` | `event EventHandler Scroll` | Raised for every user gesture that moves the value — thumb drag, arrow and page keys, Home/End and track clicks — but never for programmatic `Value` writes, mirroring the `Scroll`/`ValueChanged` split. |
 | `ValueChanged` | `event EventHandler ValueChanged` | Raised when `Value` changes — live while the thumb is dragged. |
 
@@ -8283,6 +8308,7 @@ Inherits `OwnerDrawnControl`.
 | `LineColor` | `Color LineColor { get; set; }` | The colour of the connector lines, or `Empty` (the default) for the theme's faint line colour. |
 | `Nodes` | `TreeNodeCollection Nodes { get; }` | The root nodes. Mutating any level of the hierarchy re-flattens and repaints. |
 | `PathSeparator` | `string PathSeparator { get; set; }` | The text between the labels of `FullPath`. Defaults to a backslash; `null` becomes empty. |
+| `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether the control mirrors its layout when `RightToLeft` resolves to `Yes`: nodes indent from the right, with their glyphs and icons to the right of the text. Painting, mouse coordinates and hosted children are mirrored together, so the control's own coordinates run from the right. Off by default, as in Windows Forms; without it only the text direction changes. |
 | `Scrollable` | `bool Scrollable { get; set; }` | Whether the tree scrolls when its rows do not fit: with `false` the wheel does nothing, selecting a node off screen does not scroll to it and the first rows stay in view, as WinForms' `Scrollable`. Defaults to `true`. |
 | `SelectedImageIndex` | `int SelectedImageIndex { get; set; }` | The index of the icon a selected node shows when it sets no selected image of its own, or -1 (the default) to keep its normal image. |
 | `SelectedImageKey` | `string SelectedImageKey { get; set; }` | The key of the default selected icon, used when `SelectedImageIndex` is unset (< 0). |
@@ -8330,6 +8356,7 @@ Inherits `OwnerDrawnControl`.
 | `OnNodeMouseDoubleClick` | `protected virtual void OnNodeMouseDoubleClick(TreeNodeMouseClickEventArgs e)` | Raises `NodeMouseDoubleClick`. |
 | `OnNodeMouseHover` | `protected virtual void OnNodeMouseHover(TreeNodeMouseHoverEventArgs e)` | Raises `NodeMouseHover`. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `OnRightToLeftLayoutChanged` | `protected virtual void OnRightToLeftLayoutChanged(EventArgs e)` | Raises `RightToLeftLayoutChanged`. |
 | `AfterCheck` | `event EventHandler<TreeViewEventArgs> AfterCheck` | Raised after a node's `Checked` state changed. |
 | `AfterCollapse` | `event EventHandler<TreeViewEventArgs> AfterCollapse` | Raised after a node collapsed. |
 | `AfterExpand` | `event EventHandler<TreeViewEventArgs> AfterExpand` | Raised after a node expanded. |
@@ -8347,6 +8374,7 @@ Inherits `OwnerDrawnControl`.
 | `NodeMouseClick` | `event EventHandler<TreeNodeMouseClickEventArgs> NodeMouseClick` | Raised when a node's row is clicked with any button, after the release over the same node: the glyph, check box, icon and label all count. A right click does not select the node, as in WinForms; a press that becomes a drag raises `ItemDrag` instead. |
 | `NodeMouseDoubleClick` | `event EventHandler<TreeNodeMouseClickEventArgs> NodeMouseDoubleClick` | Raised on the second press of a left double click on a node's row, before the node toggles. |
 | `NodeMouseHover` | `event EventHandler<TreeNodeMouseHoverEventArgs> NodeMouseHover` | Raised once the pointer has rested on a node for the hover time; again only after it moved to another node. |
+| `RightToLeftLayoutChanged` | `event EventHandler RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 
 #### `TreeViewCancelEventArgs`
 
@@ -8733,7 +8761,7 @@ Inherits `EventArgs`.
 
 ### Namespace `Hawkynt.NativeForms.Backends`
 
-[`BackendRegistry`](#backendregistry) · [`ColorDialogFlags`](#colordialogflags) · [`ColorDialogOptions`](#colordialogoptions) · [`ContextMenuRequestedEventArgs`](#contextmenurequestedeventargs) · [`ExternalDropBridge`](#externaldropbridge) · [`FileDialogFilter`](#filedialogfilter) · [`FileDialogFlags`](#filedialogflags) · [`FileDialogKind`](#filedialogkind) · [`FileDialogOptions`](#filedialogoptions) · [`FontDialogFlags`](#fontdialogflags) · [`FontDialogOptions`](#fontdialogoptions) · [`FontDialogResult`](#fontdialogresult) · [`IButtonPeer`](#ibuttonpeer) · [`ICanvasPeer`](#icanvaspeer) · [`ICheckBoxPeer`](#icheckboxpeer) · [`IComboBoxPeer`](#icomboboxpeer) · [`IContainerPeer`](#icontainerpeer) · [`IControlPeer`](#icontrolpeer) · [`IFileDragSourcePeer`](#ifiledragsourcepeer) · [`IGroupBoxPeer`](#igroupboxpeer) · [`ILabelPeer`](#ilabelpeer) · [`ILinkLabelPeer`](#ilinklabelpeer) · [`IListBoxPeer`](#ilistboxpeer) · [`INotifyIconPeer`](#inotifyiconpeer) · [`IPlatformBackend`](#iplatformbackend) · [`IPopupPeer`](#ipopuppeer) · [`IProgressBarPeer`](#iprogressbarpeer) · [`IRadioButtonPeer`](#iradiobuttonpeer) · [`IRichTextBoxPeer`](#irichtextboxpeer) · [`IScrollBarPeer`](#iscrollbarpeer) · [`ITextBoxPeer`](#itextboxpeer) · [`ITimerPeer`](#itimerpeer) · [`ITrackBarPeer`](#itrackbarpeer) · [`ITrackBarTickPeer`](#itrackbartickpeer) · [`IVirtualFileDragSourcePeer`](#ivirtualfiledragsourcepeer) · [`IWebViewPeer`](#iwebviewpeer) · [`IWindowPeer`](#iwindowpeer)
+[`BackendRegistry`](#backendregistry) · [`ColorDialogFlags`](#colordialogflags) · [`ColorDialogOptions`](#colordialogoptions) · [`ContextMenuRequestedEventArgs`](#contextmenurequestedeventargs) · [`ExternalDropBridge`](#externaldropbridge) · [`FileDialogFilter`](#filedialogfilter) · [`FileDialogFlags`](#filedialogflags) · [`FileDialogKind`](#filedialogkind) · [`FileDialogOptions`](#filedialogoptions) · [`FontDialogFlags`](#fontdialogflags) · [`FontDialogOptions`](#fontdialogoptions) · [`FontDialogResult`](#fontdialogresult) · [`IButtonPeer`](#ibuttonpeer) · [`ICanvasPeer`](#icanvaspeer) · [`ICheckBoxPeer`](#icheckboxpeer) · [`IComboBoxPeer`](#icomboboxpeer) · [`IContainerPeer`](#icontainerpeer) · [`IControlPeer`](#icontrolpeer) · [`IFileDragSourcePeer`](#ifiledragsourcepeer) · [`IGroupBoxPeer`](#igroupboxpeer) · [`ILabelPeer`](#ilabelpeer) · [`ILinkLabelPeer`](#ilinklabelpeer) · [`IListBoxPeer`](#ilistboxpeer) · [`INotifyIconPeer`](#inotifyiconpeer) · [`IPlatformBackend`](#iplatformbackend) · [`IPopupPeer`](#ipopuppeer) · [`IProgressBarPeer`](#iprogressbarpeer) · [`IRadioButtonPeer`](#iradiobuttonpeer) · [`IRichTextBoxPeer`](#irichtextboxpeer) · [`IRightToLeftLayoutPeer`](#irighttoleftlayoutpeer) · [`IScrollBarPeer`](#iscrollbarpeer) · [`ITextBoxPeer`](#itextboxpeer) · [`ITimerPeer`](#itimerpeer) · [`ITrackBarPeer`](#itrackbarpeer) · [`ITrackBarTickPeer`](#itrackbartickpeer) · [`IVirtualFileDragSourcePeer`](#ivirtualfiledragsourcepeer) · [`IWebViewPeer`](#iwebviewpeer) · [`IWindowPeer`](#iwindowpeer)
 
 #### `BackendRegistry`
 
@@ -9218,6 +9246,14 @@ Implements `IControlPeer`, `IDisposable`, `ITextBoxPeer`.
 | `Protected` | `event EventHandler Protected` | Raised when the user tried to change protected text; the edit did not happen. |
 | `SelectionChanged` | `event EventHandler SelectionChanged` | Raised when the selection or the caret moved, by the user or by the program. |
 | `VScroll` | `event EventHandler VScroll` | Raised when the user scrolled the view up or down. |
+
+#### `IRightToLeftLayoutPeer`
+
+The optional capability of a native widget to mirror its own layout — the platform's right-to-left layout (`WS_EX_LAYOUTRTL` on Win32, `gtk_widget_set_direction` on GTK, `userInterfaceLayoutDirection` on Cocoa). A promoted control with `RightToLeftLayout` (a progress bar filling from the right, a slider whose minimum is on the right) sets it; drawn controls mirror through their paint surface instead and never ask a canvas for it.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SetRightToLeftLayout` | `void SetRightToLeftLayout(bool mirrored)` | Mirrors the widget's layout (`true`) or restores left to right. |
 
 #### `IScrollBarPeer`
 
@@ -10023,6 +10059,7 @@ The drawing surface passed to a control's paint handler. A minimal, immediate-mo
 | `DeviceScale` | `double DeviceScale { get; }` | How many device pixels one unit of this surface covers along each axis: 1 where units are pixels (a Win32 window, any off-screen surface), 2 on a GTK window under a 2× scale factor or on a Retina display, where the platform scales logical units itself. An image as many pixels wide as a box is units wide times this scale is drawn unscaled. |
 | `DrawBezier` | `void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = 0)` | Strokes the cubic Bezier curve from `start` to `end` pulled towards `control1` and `control2`. |
 | `DrawEllipse` | `void DrawEllipse(Color color, Rectangle bounds, int thickness = 1)` | Strokes the outline of an ellipse inscribed in the given bounds. |
+| `DrawImageMirrored` | `void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling)` | Draws an image flipped left to right into `bounds`, resampled as `scaling` asks — a direction-dependent icon (a back arrow, an indent glyph) shown in a right-to-left context, as `ToolStripItem.RightToLeftAutoMirrorImage` asks for. The default draws it unflipped; the shipped backends flip it. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle bounds)` | Draws an image, scaled into `bounds`. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling)` | Draws an image scaled into `bounds`, resampled as `scaling` asks: nearest-neighbour where `Crisp` enlarges it, the smooth filter of `DrawImage` otherwise. The box is not adjusted — placing an icon on whole multiples of its size is the caller's part. The default draws as the two-argument overload. |
 | `DrawLine` | `void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1)` | Draws a straight line. |

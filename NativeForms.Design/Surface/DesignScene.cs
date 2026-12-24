@@ -160,7 +160,7 @@ public sealed partial class DesignScene {
   // A native peer mirrors its bounds, while Control.Location stays logical. Reflection is its
   // own inverse, so the same transform maps drag and resize results back to the source file.
   internal static Rectangle Reflect(Control control, Rectangle bounds)
-    => control.Parent is { IsRightToLeft: true } parent ? parent.MirrorChildHorizontally(bounds) : bounds;
+    => control.Parent is { IsMirrored: true } parent ? parent.MirrorChildHorizontally(bounds) : bounds;
 
   internal static Rectangle VisualBounds(Control control) => Reflect(control, control.Bounds);
 
@@ -194,7 +194,10 @@ public sealed partial class DesignScene {
         case "Text" when TryConvert<string>(property.Value, out var value):
           this.RootText = value;
           break;
-        case "ClientSize" or "Size" or "Text":
+        case "RightToLeftLayout" when TryConvert<bool>(property.Value, out var value) && this.Root is DesignRootPanel rootPanel:
+          rootPanel.RightToLeftLayout = value;
+          break;
+        case "ClientSize" or "Size" or "Text" or "RightToLeftLayout":
           break;
         default:
           if (panel is not null)

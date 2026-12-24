@@ -19,6 +19,32 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Date and time")]
 public class DateTimePicker : OwnerDrawnControl {
+  /// <summary>
+  /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
+  /// <see cref="NativeForms.RightToLeft.Yes"/>: the drop-down button sits on the left and the calendar opens aligned the other way. Painting, mouse coordinates and hosted children
+  /// are mirrored together, so the control's own coordinates run from the right. Off by default, as in
+  /// Windows Forms; without it only the text direction changes.
+  /// </summary>
+  public bool RightToLeftLayout {
+    get => this.RightToLeftLayoutValue;
+    set => this.SetRightToLeftLayout(value);
+  }
+
+  /// <summary>Raised after <see cref="RightToLeftLayout"/> changed.</summary>
+  public event EventHandler? RightToLeftLayoutChanged {
+    add => this.AddHandler(RightToLeftLayoutChangedEvent, value);
+    remove => this.RemoveHandler(RightToLeftLayoutChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="RightToLeftLayoutChanged"/>.</summary>
+  protected virtual void OnRightToLeftLayoutChanged(EventArgs e) => this.RaiseEvent(RightToLeftLayoutChangedEvent, e);
+
+  /// <inheritdoc/>
+  private protected override bool SupportsRightToLeftLayout => true;
+
+  /// <inheritdoc/>
+  private protected override void RaiseRightToLeftLayoutChanged() => this.OnRightToLeftLayoutChanged(EventArgs.Empty);
+
   /// <summary>The gap around the check box and before the text.</summary>
   private const int _Padding = 4;
 
@@ -432,7 +458,10 @@ public class DateTimePicker : OwnerDrawnControl {
 
     _droppedDown = true;
     this.OwnsOpenPopup = true;
-    var left = this.DropDownAlign == LeftRightAlignment.Right ? this.Width - _popupSize.Width : 0;
+    // DropDownAlign names the side in the control's own coordinates, which run from the right while it
+    // mirrors its layout; the popup is placed on the screen, so the side is turned back there.
+    var alignRight = (this.DropDownAlign == LeftRightAlignment.Right) != this.IsMirroredSurface;
+    var left = alignRight ? this.Width - _popupSize.Width : 0;
     popup.ShowAt(this.PointToScreen(new Point(left, this.Height)), _popupSize);
     this.Invalidate();
     this.OnDropDown(EventArgs.Empty);
@@ -457,15 +486,35 @@ public class DateTimePicker : OwnerDrawnControl {
     _calendar = calendar;
 
     var popup = backend.CreatePopup(this.OwnerWindowPeer);
-    popup.Paint += (_, e) => calendar.Paint(e.Graphics, this.Theme, _popupSize, true);
-    popup.MouseDown += (_, e) => calendar.HandleMouseDown(this.Theme, _popupSize, e);
-    popup.MouseMove += (_, e) => calendar.HandleMouseMove(this.Theme, _popupSize, e);
-    popup.MouseUp += (_, e) => calendar.HandleMouseUp(e);
+    popup.Paint += (_, e) => this.PaintCalendar(calendar, e.Graphics);
+    popup.MouseDown += (_, e) => calendar.HandleMouseDown(this.Theme, _popupSize, this.MirrorPopupInput(e));
+    popup.MouseMove += (_, e) => calendar.HandleMouseMove(this.Theme, _popupSize, this.MirrorPopupInput(e));
+    popup.MouseUp += (_, e) => calendar.HandleMouseUp(this.MirrorPopupInput(e));
     popup.MouseWheel += (_, e) => calendar.HandleMouseWheel(e.Delta);
     popup.KeyDown += (_, e) => this.DispatchKeyDown(e); // backends with a keyboard grab route keys here
     popup.Dismissed += (_, _) => this.OnPopupDismissed();
     return popup;
   }
+
+  /// <summary>Paints the popup calendar, mirrored along with the picker under <see cref="RightToLeftLayout"/>.</summary>
+  private void PaintCalendar(CalendarCore calendar, IGraphics graphics) {
+    if (!this.IsMirroredSurface) {
+      calendar.Paint(graphics, this.Theme, _popupSize, true);
+      return;
+    }
+
+    var mirror = MirroredGraphics.Shared;
+    var (outer, axis) = (mirror.Inner, mirror.Axis);
+    try {
+      calendar.Paint(mirror.Bind(graphics, _popupSize.Width), this.Theme, _popupSize, true);
+    } finally {
+      mirror.Restore(outer, axis);
+    }
+  }
+
+  /// <summary>A pointer position over the popup in the calendar's own, possibly mirrored, coordinates.</summary>
+  private MouseEventArgs MirrorPopupInput(MouseEventArgs e)
+      => this.IsMirroredSurface ? new(e.Button, _popupSize.Width - 1 - e.X, e.Y, e.Delta, e.Modifiers, e.Clicks) : e;
 
   /// <summary>Commits the day the popup calendar selected — keeping the time of day — unless the
   /// unchecked box locks the value; the popup closes either way.</summary>

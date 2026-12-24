@@ -134,6 +134,7 @@ public sealed partial class WinFormsMapping {
         Enum("BackgroundImageLayout"),
         Convert("Image", WinFormsConversion.Image),
         Drop("Name", "NativeForms tool strip items have no Name; the field identifies the item."),
+        ..Same("RightToLeftAutoMirrorImage"),
       ],
       Events = [
         ..Same("Click", "EnabledChanged", "TextChanged", "VisibleChanged"),
@@ -202,11 +203,13 @@ public sealed partial class WinFormsMapping {
         Convert("Icon", WinFormsConversion.Image, "A resource icon becomes SetIcon with its decoded pixels."),
         Unsupported("IsMdiContainer", WinFormsFallback.ConditionalCode, "NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL."),
         Enum("AutoValidate"),
+        ..Same("RightToLeftLayout"),
       ],
       Events = [
         ..Same("Activated", "AutoValidateChanged", "Deactivate", "DpiChanged", "FormClosed", "FormClosing", "HelpButtonClicked", "InputLanguageChanged", "InputLanguageChanging", "Load"),
         ..Same("FormBorderColorChanged", "FormCaptionBackColorChanged", "FormCaptionTextColorChanged", "FormCornerPreferenceChanged"),
         ..Same("MaximizedBoundsChanged", "MaximumSizeChanged", "MinimumSizeChanged", "ResizeBegin", "ResizeEnd", "Shown"),
+        ..Same("RightToLeftLayoutChanged"),
       ],
       Methods = [
         ..Same("Validate", "ValidateChildren"),
@@ -292,9 +295,11 @@ public sealed partial class WinFormsMapping {
         Enum("DrawMode"),
         Enum("SizeMode"),
         Rename("Padding", "ItemPadding", "WinForms' TabControl.Padding is the space around each tab's caption (a Point), not the control's padding."),
+        ..Same("RightToLeftLayout"),
       ],
       Events = [
         ..Same("Deselected", "Deselecting", "DrawItem", "SelectedIndexChanged", "Selected", "Selecting"),
+        ..Same("RightToLeftLayoutChanged"),
       ],
       Methods = [
         Rename("Controls.Add", "TabPages.Add", "A tab page is added as a page of the TabControl."),
@@ -481,6 +486,10 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("MarqueeAnimationSpeed", "Maximum", "Minimum", "Step", "Value"),
         Enum("Style"),
+        ..Same("RightToLeftLayout"),
+      ],
+      Events = [
+        ..Same("RightToLeftLayoutChanged"),
       ],
     },
     Map("TrackBar", "Control", "TrackBar") with {
@@ -488,9 +497,11 @@ public sealed partial class WinFormsMapping {
         ..Same("LargeChange", "Maximum", "Minimum", "SmallChange", "TickFrequency", "Value"),
         Enum("Orientation"),
         Enum("TickStyle"),
+        ..Same("RightToLeftLayout"),
       ],
       Events = [
         ..Same("Scroll", "ValueChanged"),
+        ..Same("RightToLeftLayoutChanged"),
       ],
       Methods = [
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
@@ -505,18 +516,22 @@ public sealed partial class WinFormsMapping {
         Convert("CalendarFont", WinFormsConversion.Font),
         Enum("DropDownAlign"),
         Enum("Format"),
+        ..Same("RightToLeftLayout"),
       ],
       Events = [
         ..Same("CloseUp", "DropDown", "FormatChanged", "ValueChanged"),
+        ..Same("RightToLeftLayoutChanged"),
       ],
     },
     Map("MonthCalendar", "Control", "MonthCalendar") with {
       Properties = [
         ..Same("AnnuallyBoldedDates", "BoldedDates", "CalendarDimensions", "MaxDate", "MaxSelectionCount", "MinDate", "MonthlyBoldedDates", "ScrollChange", "SelectionRange", "ShowToday", "ShowTodayCircle", "ShowWeekNumbers", "TitleBackColor", "TitleForeColor", "TodayDate", "TrailingForeColor"),
         Enum("FirstDayOfWeek"),
+        ..Same("RightToLeftLayout"),
       ],
       Events = [
         ..Same("DateChanged", "DateSelected"),
+        ..Same("RightToLeftLayoutChanged"),
       ],
       Methods = [
         ..Same("AddAnnuallyBoldedDate", "AddBoldedDate", "AddMonthlyBoldedDate", "RemoveAllAnnuallyBoldedDates", "RemoveAllBoldedDates", "RemoveAllMonthlyBoldedDates", "RemoveAnnuallyBoldedDate", "RemoveBoldedDate", "RemoveMonthlyBoldedDate", "UpdateBoldedDates"),
@@ -532,12 +547,14 @@ public sealed partial class WinFormsMapping {
         Enum("HeaderStyle"),
         Enum("Sorting"),
         Enum("View"),
+        ..Same("RightToLeftLayout"),
       ],
       Events = [
         ..Same("AfterLabelEdit", "BeforeLabelEdit", "CacheVirtualItems", "ColumnClick", "ColumnReordered", "ColumnWidthChanged", "ColumnWidthChanging", "GroupCollapsedStateChanged", "GroupTaskLinkClick", "ItemActivate", "ItemCheck", "ItemChecked", "ItemDrag", "ItemMouseHover", "ItemSelectionChanged", "RetrieveVirtualItem", "SearchForVirtualItem", "SelectedIndexChanged", "VirtualItemsSelectionRangeChanged"),
         SameWith("DrawColumnHeader", OwnerDrawGraphics),
         SameWith("DrawItem", OwnerDrawGraphics),
         SameWith("DrawSubItem", OwnerDrawGraphics + " The cell's text is e.Text (WinForms: e.SubItem.Text)."),
+        ..Same("RightToLeftLayoutChanged"),
       ],
       Methods = [
         ..Same("Columns.Add", "Columns.AddRange", "Groups.Add", "Groups.AddRange", "Items.Add", "Items.AddRange"),
@@ -554,10 +571,12 @@ public sealed partial class WinFormsMapping {
         ..Same("CheckBoxes", "FullRowSelect", "HideSelection", "HotTracking", "ImageIndex", "ImageKey", "ImageList", "Indent", "ItemHeight", "LabelEdit", "LineColor", "PathSeparator", "Scrollable", "SelectedImageIndex", "SelectedImageKey", "ShowLines", "ShowNodeToolTips", "ShowPlusMinus", "ShowRootLines", "StateImageList"),
         Enum("BorderStyle"),
         Enum("DrawMode"),
+        ..Same("RightToLeftLayout"),
       ],
       Events = [
         ..Same("AfterCheck", "AfterCollapse", "AfterExpand", "AfterLabelEdit", "AfterSelect", "BeforeCheck", "BeforeCollapse", "BeforeExpand", "BeforeLabelEdit", "BeforeSelect", "ItemDrag", "NodeMouseClick", "NodeMouseDoubleClick", "NodeMouseHover"),
         SameWith("DrawNode", "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.Node, e.Bounds, e.State and e.DrawDefault carry over."),
+        ..Same("RightToLeftLayoutChanged"),
       ],
       Methods = [
         ..Same("Nodes.Add", "Nodes.AddRange"),
@@ -760,9 +779,11 @@ public sealed partial class WinFormsMapping {
         ..Same("MarqueeAnimationSpeed", "Maximum", "Minimum", "Step", "Value"),
         Enum("Style"),
         Drop("CausesValidation", "A progress bar takes no focus and holds no input, so there is nothing to validate."),
+        ..Same("RightToLeftLayout"),
       ],
       Events = [
         ..HostedControlEvents().Select(static e => Drop(e.Source, "A progress bar takes no focus or keys; WinForms hides the event too.")),
+        ..Same("RightToLeftLayoutChanged"),
       ],
     },
 

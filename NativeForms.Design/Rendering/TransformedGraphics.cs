@@ -58,6 +58,8 @@ internal sealed class TransformedGraphics(IGraphics inner, Point origin, double 
   // surface stretch the 1× one.
   public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) => inner.DrawImage(image, this.R(bounds), scaling);
 
+  public void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling) => inner.DrawImageMirrored(image, this.R(bounds), scaling);
+
   public double DeviceScale => inner.DeviceScale * scale;
 
   public void PushClip(Rectangle bounds) => inner.PushClip(this.R(bounds));

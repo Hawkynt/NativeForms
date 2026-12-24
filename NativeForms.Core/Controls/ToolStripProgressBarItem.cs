@@ -88,6 +88,28 @@ public class ToolStripProgressBarItem : ToolStripItem {
     }
   }
 
+  /// <summary>
+  /// Whether the gauge mirrors in a right-to-left strip, filling from the right. Off by default, as in
+  /// Windows Forms; the item takes its direction from the strip that hosts it.
+  /// </summary>
+  public bool RightToLeftLayout {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.NotifyOwner();
+      this.OnRightToLeftLayoutChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>Raised after <see cref="RightToLeftLayout"/> changed.</summary>
+  public event EventHandler? RightToLeftLayoutChanged;
+
+  /// <summary>Raises <see cref="RightToLeftLayoutChanged"/>.</summary>
+  protected virtual void OnRightToLeftLayoutChanged(EventArgs e) => this.RightToLeftLayoutChanged?.Invoke(this, e);
+
   /// <summary>The milliseconds between two marquee steps; 0 or less holds the sweep still. Defaults
   /// to 100, as on <see cref="ProgressBar"/>.</summary>
   public int MarqueeAnimationSpeed {
@@ -129,8 +151,26 @@ public class ToolStripProgressBarItem : ToolStripItem {
     return true;
   }
 
-  /// <summary>Paints the gauge into <paramref name="bounds"/> via the shared progress renderer.</summary>
-  internal void Paint(Drawing.IGraphics g, Drawing.ITheme theme, System.Drawing.Rectangle bounds) {
+  /// <summary>
+  /// Paints the gauge into <paramref name="bounds"/> via the shared progress renderer, mirrored across
+  /// them when the hosting strip is right to left and <see cref="RightToLeftLayout"/> is on.
+  /// </summary>
+  internal void Paint(Drawing.IGraphics g, Drawing.ITheme theme, System.Drawing.Rectangle bounds, bool rightToLeft = false) {
+    if (!(rightToLeft && this.RightToLeftLayout)) {
+      this.PaintGauge(g, theme, bounds);
+      return;
+    }
+
+    var mirror = Drawing.MirroredGraphics.Shared;
+    var (outer, axis) = (mirror.Inner, mirror.Axis);
+    try {
+      this.PaintGauge(mirror.Bind(g, bounds.X, bounds.Width), theme, bounds);
+    } finally {
+      mirror.Restore(outer, axis);
+    }
+  }
+
+  private void PaintGauge(Drawing.IGraphics g, Drawing.ITheme theme, System.Drawing.Rectangle bounds) {
     if (this.Style != ProgressBarStyle.Marquee) {
       Drawing.GlyphRenderer.DrawProgressBar(g, theme, bounds, _value, _minimum, _maximum);
       return;

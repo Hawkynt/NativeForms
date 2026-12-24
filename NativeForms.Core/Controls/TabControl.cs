@@ -25,6 +25,32 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 [DesignerCategory("Containers and layout")]
 public class TabControl : OwnerDrawnControl {
+  /// <summary>
+  /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
+  /// <see cref="NativeForms.RightToLeft.Yes"/>: the tabs run from the right and a side strip moves to the other side. Painting, mouse coordinates and hosted children
+  /// are mirrored together, so the control's own coordinates run from the right. Off by default, as in
+  /// Windows Forms; without it only the text direction changes.
+  /// </summary>
+  public bool RightToLeftLayout {
+    get => this.RightToLeftLayoutValue;
+    set => this.SetRightToLeftLayout(value);
+  }
+
+  /// <summary>Raised after <see cref="RightToLeftLayout"/> changed.</summary>
+  public event EventHandler? RightToLeftLayoutChanged {
+    add => this.AddHandler(RightToLeftLayoutChangedEvent, value);
+    remove => this.RemoveHandler(RightToLeftLayoutChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="RightToLeftLayoutChanged"/>.</summary>
+  protected virtual void OnRightToLeftLayoutChanged(EventArgs e) => this.RaiseEvent(RightToLeftLayoutChangedEvent, e);
+
+  /// <inheritdoc/>
+  private protected override bool SupportsRightToLeftLayout => true;
+
+  /// <inheritdoc/>
+  private protected override void RaiseRightToLeftLayoutChanged() => this.OnRightToLeftLayoutChanged(EventArgs.Empty);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.PageTabList;
 

@@ -54,6 +54,7 @@ Inherits the common members of [`Control`](control.md).
 | `LineColor` | `Color` | `Color.Empty` | The connector lines' colour; `Color.Empty` for the theme's faint line colour. |
 | `Nodes` | `TreeNodeCollection` | empty | The root nodes. Mutating any level of the hierarchy re-flattens and repaints. |
 | `PathSeparator` | `string` | `"\"` | The text between the labels of `TreeNode.FullPath`. |
+| `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, nodes indent from the right with their glyphs, check boxes and icons to the right of the text; the label editor follows. See [right-to-left layout](control.md#right-to-left). |
 | `Scrollable` | `bool` | `true` | Whether the tree scrolls: with `false` the wheel does nothing and selecting a node off screen does not scroll to it. |
 | `SelectedImageIndex` | `int` | `-1` | The icon of a selected node that sets no selected image of its own; `-1` keeps its normal image. |
 | `SelectedImageKey` | `string?` | `null` | The keyed alternative to `SelectedImageIndex`. |
@@ -86,6 +87,7 @@ Inherits the common members of [`Control`](control.md).
 | `NodeMouseHover` | Raised once the pointer has rested on a node for 400 ms; again only after it moved to another node. |
 | `NodeDragOver` | Raised continuously as the drop target changes during a drag; set `TreeNodeDragEventArgs.Cancel` to reject the current target (no marker, no drop). |
 | `NodeDrop` | Raised when a dragged node is released over a valid target; set `Cancel` to abort the move. |
+| `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 
 The Before/After/expand/collapse/check args carry the affected node in `Node`. The drag args
 (`TreeNodeDragEventArgs`) carry `DraggedNode`, `TargetNode`, a `Location` of `Above` / `Onto` /
@@ -188,8 +190,7 @@ the drop is refused) and `NodeDrop` can veto the release; neither vetoing nor a 
 own subtree is ever allowed. Hovering an onto-target that is a collapsed parent for `AutoExpandDelay`
 milliseconds auto-expands it. A completed drop selects the moved node and scrolls it into view.
 
-**Not yet implemented** (per `docs/PRD.md` §7.4): `RightToLeftLayout` (#456); multi-selection and a
-virtual-mode node API are further open TODOs.
+**Not yet implemented** (per `docs/PRD.md` §7.4): multi-selection and a virtual-mode node API.
 
 ## Differences from System.Windows.Forms.TreeView
 

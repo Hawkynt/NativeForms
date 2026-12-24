@@ -15,9 +15,33 @@ internal sealed unsafe class Win32Image : IImage {
   public Win32Image(int width, int height, ReadOnlySpan<int> argb) {
     this.Width = width;
     this.Height = height;
+    var destination = this.CreateBits();
+    var count = Math.Min(destination.Length, argb.Length);
+    for (var i = 0; i < count; ++i)
+      destination[i] = Premultiply(unchecked((uint)argb[i]));
+  }
 
-    if (width <= 0 || height <= 0)
+  /// <summary>Creates the left-to-right mirror image of <paramref name="source"/>'s pixels, already premultiplied.</summary>
+  private Win32Image(Win32Image source) {
+    this.Width = source.Width;
+    this.Height = source.Height;
+    var destination = this.CreateBits();
+    if (destination.IsEmpty || source._bits == 0)
       return;
+
+    var pixels = new ReadOnlySpan<uint>((void*)source._bits, destination.Length);
+    for (var y = 0; y < this.Height; ++y) {
+      var row = y * this.Width;
+      for (var x = 0; x < this.Width; ++x)
+        destination[row + x] = pixels[row + this.Width - 1 - x];
+    }
+  }
+
+  /// <summary>Creates the top-down 32bpp DIB section and returns its pixels; empty when the size or the creation fails.</summary>
+  private Span<uint> CreateBits() {
+    var (width, height) = (this.Width, this.Height);
+    if (width <= 0 || height <= 0)
+      return [];
 
     var info = new NativeMethods.BITMAPINFO {
       bmiHeader = new NativeMethods.BITMAPINFOHEADER {
@@ -34,18 +58,18 @@ internal sealed unsafe class Win32Image : IImage {
 
     this._bitmap = NativeMethods.CreateDIBSection(0, in info, NativeMethods.DIB_RGB_COLORS, out var bits, 0, 0);
     if (this._bitmap == 0 || bits == 0)
-      return;
+      return [];
 
     this._bits = bits;
-    var pixelCount = width * height;
-    var destination = new Span<uint>((void*)bits, pixelCount);
-    var count = Math.Min(pixelCount, argb.Length);
-    for (var i = 0; i < count; ++i)
-      destination[i] = Premultiply(unchecked((uint)argb[i]));
+    return new Span<uint>((void*)bits, width * height);
   }
 
   private nint _bits;
   private Win32Image? _disabled;
+  private Win32Image? _mirrored;
+
+  /// <summary>The image flipped left to right, made on the first request (<c>RightToLeftAutoMirrorImage</c>); this image when it has no pixels.</summary>
+  internal Win32Image Mirrored => this._bitmap == 0 || this._bits == 0 ? this : (this._mirrored ??= new Win32Image(this));
 
   /// <inheritdoc/>
   public IImage? DisabledImage => this._bitmap == 0 || this._bits == 0 ? null : (this._disabled ??= this.CreateGrayscale());
@@ -104,6 +128,8 @@ internal sealed unsafe class Win32Image : IImage {
   public void Dispose() {
     this._disabled?.Dispose();
     this._disabled = null;
+    this._mirrored?.Dispose();
+    this._mirrored = null;
     this._bits = 0; // the bits belong to the DIB section freed below
 
     if (this._bitmap == 0)

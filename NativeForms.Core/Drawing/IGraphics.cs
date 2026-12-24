@@ -62,6 +62,14 @@ public interface IGraphics {
   void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) => this.DrawImage(image, bounds);
 
   /// <summary>
+  /// Draws an image flipped left to right into <paramref name="bounds"/>, resampled as
+  /// <paramref name="scaling"/> asks — a direction-dependent icon (a back arrow, an indent glyph) shown
+  /// in a right-to-left context, as <c>ToolStripItem.RightToLeftAutoMirrorImage</c> asks for. The
+  /// default draws it unflipped; the shipped backends flip it.
+  /// </summary>
+  void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling) => this.DrawImage(image, bounds, scaling);
+
+  /// <summary>
   /// How many device pixels one unit of this surface covers along each axis: 1 where units are
   /// pixels (a Win32 window, any off-screen surface), 2 on a GTK window under a 2× scale factor or
   /// on a Retina display, where the platform scales logical units itself. An image as many pixels
