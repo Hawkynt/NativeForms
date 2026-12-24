@@ -5,7 +5,19 @@ using Hawkynt.NativeForms.Design;
 
 namespace Hawkynt.NativeForms.Designer;
 
-internal sealed record ImportRequest(string Input, string? OutputDirectory = null, bool InPlace = false, string? ReportPath = null, bool Build = true, string? PackageVersion = null);
+internal sealed record ImportRequest(string Input, string? OutputDirectory = null, bool InPlace = false, string? ReportPath = null, bool Build = true, string? PackageVersion = null) {
+  /// <summary>Mapping files or folders read over the shipped, profile and project ones (<c>--mapping</c>, #473).</summary>
+  public IReadOnlyList<string> Mappings { get; init; } = [];
+
+  /// <inheritdoc/>
+  public bool Equals(ImportRequest? other)
+    => other is not null && (this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion)
+      == (other.Input, other.OutputDirectory, other.InPlace, other.ReportPath, other.Build, other.PackageVersion)
+      && this.Mappings.SequenceEqual(other.Mappings);
+
+  /// <inheritdoc/>
+  public override int GetHashCode() => HashCode.Combine(this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion, this.Mappings.Count);
+}
 
 internal sealed record MigrationResult(ProjectImportResult Project, string ReportPath, bool? Built);
 
@@ -53,6 +65,7 @@ internal static partial class ProjectMigration {
     var project = await ProjectImporter.ImportAsync(input, new() {
       OutputDirectory = request.OutputDirectory, InPlace = request.InPlace, Progress = progress, ReservedReportPath = requested,
       PackageVersion = request.PackageVersion,
+      Mappings = request.Mappings.Count == 0 ? null : new WinFormsMappingSources { Files = [.. request.Mappings.Select(Path.GetFullPath)] },
     }, token).ConfigureAwait(false);
     var folder = Path.GetDirectoryName(project.EntryPoint)!;
     if (project.AlreadyImported)

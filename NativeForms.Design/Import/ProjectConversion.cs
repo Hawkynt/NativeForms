@@ -16,11 +16,14 @@ internal sealed partial class ProjectConversion {
   private readonly XElement _items = new("ItemGroup");
   private readonly string? _packageVersion;
   private readonly ImportSolution? _solution;
+  private readonly WinFormsMappingSources _mappings;
   private bool _usesCompat;
 
-  internal ProjectConversion(string root, string project, MigrationReport report, string? packageVersion = null, ImportSolution? solution = null) {
+  internal ProjectConversion(string root, string project, MigrationReport report, string? packageVersion = null, ImportSolution? solution = null,
+      WinFormsMappingSources? mappings = null) {
     _solution = solution;
     _packageVersion = packageVersion;
+    _mappings = mappings ?? new();
     _root = root;
     _project = project;
     _report = report;

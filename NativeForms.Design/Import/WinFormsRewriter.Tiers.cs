@@ -50,9 +50,15 @@ internal sealed partial class WinFormsRewriter {
     var type = receiver is null
       ? model.GetEnclosingSymbol(member.SpanStart)?.ContainingType
       : model.GetTypeInfo(receiver).Type as INamedTypeSymbol;
-    for (var t = type; t is { TypeKind: not TypeKind.Error }; t = t.BaseType)
+    for (var t = type; t is not null; t = t.BaseType) {
+      // A third-party type is known by name only: its assembly is not referenced, so it does not resolve.
+      if (this.ThirdParty(t) is { } thirdParty)
+        return thirdParty;
+      if (t.TypeKind == TypeKind.Error)
+        break;
       if (t.ContainingNamespace?.ToDisplayString() == Forms && Mapping.FindType(t.ToDisplayString()) is { } found)
         return found.Source;
+    }
 
     if (symbol is not null)
       return symbol.ContainingType is { } declaring && declaring.ContainingNamespace?.ToDisplayString() == Forms ? declaring.ToDisplayString() : null;
@@ -60,7 +66,7 @@ internal sealed partial class WinFormsRewriter {
     // No reference pack: the designer's own fields, and the form or user control itself.
     if (receiver is null or ThisExpressionSyntax)
       return designer ? (userControl ? "UserControl" : "Form") : null;
-    return this.Owner(receiver);
+    return this.ThirdPartyOwner(receiver) ?? this.Owner(receiver);
   }
 
   /// <summary>A statement that uses a Translate member, as the statements its rule makes, or <see langword="null"/> to leave it as it is.</summary>

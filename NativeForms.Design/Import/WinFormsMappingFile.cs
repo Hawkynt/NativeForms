@@ -219,7 +219,7 @@ public sealed partial class WinFormsMappingFile {
 
     private static readonly string[] _fileKeys = ["$schema", "format", "name", "description", "version", "namespaces", "packages", "types", "enums"];
     private static readonly string[] _typeKeys = ["source", "base", "target", "fallback", "note", "isBase", "inheritsMembers", "properties", "events", "methods"];
-    private static readonly string[] _memberKeys = ["source", "kind", "target", "conversion", "args", "note", "fallback", "rule"];
+    private static readonly string[] _memberKeys = ["source", "kind", "target", "conversion", "args", "type", "note", "fallback", "rule"];
     private static readonly string[] _ruleKeys = ["set", "get", "event", "args", "call"];
 
     public WinFormsMappingFile? File(JsonTree root) {
@@ -411,6 +411,10 @@ public sealed partial class WinFormsMappingFile {
         };
       var fallback = node.Member("fallback") is { } fb ? this.Fallback(fb) : WinFormsFallback.None;
       var rule = node.Member("rule") is { } r ? this.Rule(r, sort) : null;
+      var type = this.OptionalString(node, "type");
+      if (type is not null && SyntaxFactory.ParseTypeName(sort == MemberSort.Method ? "System.Action<" + type + ">" : type) is var parsedType
+          && (parsedType.ContainsDiagnostics || parsedType.FullSpan.Length != (sort == MemberSort.Method ? type.Length + 15 : type.Length)) && type.Length > 0)
+        this.Error(node.Member("type")!, $"type: '{type}' is not {(sort == MemberSort.Method ? "a list of C# types" : "a C# type")}.");
       if (source is null || kind is null)
         return null;
 
@@ -465,7 +469,7 @@ public sealed partial class WinFormsMappingFile {
           && node.Member("conversion") is { } wrongConversion)
         this.Error(wrongConversion, $"{source}: a {Name(kind.Value)} mapping has no conversion.");
 
-      return new(source, kind.Value, target, conversion, note, fallback, args, rule);
+      return new(source, kind.Value, target, conversion, note, fallback, args, rule) { SourceType = type };
     }
 
     private WinFormsTranslation? Rule(JsonTree node, MemberSort sort) {
@@ -742,7 +746,7 @@ public sealed partial class WinFormsMappingFile {
 
     json.WriteStartArray(key);
     foreach (var m in members) {
-      if (m is { Kind: WinFormsMemberKind.Same, Note: null, Conversion: WinFormsConversion.None, Args: null } && m.Target == m.Source) {
+      if (m is { Kind: WinFormsMemberKind.Same, Note: null, Conversion: WinFormsConversion.None, Args: null, SourceType: null } && m.Target == m.Source) {
         json.WriteStringValue(m.Source);
         continue;
       }
@@ -756,6 +760,8 @@ public sealed partial class WinFormsMappingFile {
         json.WriteString("conversion", m.Conversion == WinFormsConversion.EventArgs ? "eventArgs" : m.Conversion.ToString().ToLowerInvariant());
       if (m.Args is { } args)
         json.WriteString("args", args);
+      if (m.SourceType is { } sourceType)
+        json.WriteString("type", sourceType);
       if (m.Fallback != WinFormsFallback.None)
         json.WriteString("fallback", Name(m.Fallback));
       if (m.Translation is { } rule) {

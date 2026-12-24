@@ -44,7 +44,7 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
            nativeforms-designer resx <Strings.resx>
            nativeforms-designer report <migration.json>
            nativeforms-designer import <project.csproj|solution.sln|solution.slnx|view.xaml|page.aspx|control.ascx>
-             [--out <directory> | --in-place] [--report <path>] [--no-build]
+             [--out <directory> | --in-place] [--report <path>] [--mapping <file|directory>]... [--no-build]
            nativeforms-designer mcp [--stdio | --http <port>] <MyForm.cs> [--project <path.csproj>]
 
     Opens a NativeForms form or user control in the designer. Either half of the
@@ -65,6 +65,9 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
       --out <directory> Write a new copy (default: a sibling named <name>.NativeForms).
       --in-place        Update the source folder after making a backup next to it.
       --report <path>   Write a JSON or .md report (default: migration.json in the copy).
+      --mapping <path>  Also read this WinForms mapping file, or the .json files in this folder,
+                        over the shipped, profile and project ones; may be given more than once
+                        (docs/winforms-import-mapping-files.md).
       --no-build        Skip running dotnet build on the converted files.
 
     mcp serves the form to MCP clients without a window (the tools are the designer's
@@ -181,6 +184,7 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
 
   private static DesignerCommandLine ParseImport(IReadOnlyList<string> args) {
     string? input = null, output = null, report = null;
+    List<string> mappings = [];
     var seen = new HashSet<string>(StringComparer.Ordinal);
     for (var i = 1; i < args.Count; ++i) {
       var arg = args[i];
@@ -195,17 +199,19 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
 
       var split = arg.IndexOf('=');
       var option = split < 0 ? arg : arg[..split];
-      if (!seen.Add(option))
+      if (!seen.Add(option) && option != "--mapping")
         return Refuse($"{option} is given twice.");
       if (split < 0 && option is "--in-place" or "--no-build")
         continue;
-      if (option is not ("--out" or "--report"))
+      if (option is not ("--out" or "--report" or "--mapping"))
         return Refuse($"Unknown import option '{arg}'.");
       var value = split >= 0 ? arg[(split + 1)..] : ++i < args.Count && !args[i].StartsWith('-') ? args[i] : null;
       if (string.IsNullOrWhiteSpace(value))
         return Refuse($"{option} needs a path.");
       if (option == "--out")
         output = value;
+      else if (option == "--mapping")
+        mappings.Add(value);
       else
         report = value;
     }
@@ -215,7 +221,7 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
     var inPlace = seen.Contains("--in-place");
     if (inPlace && output is not null)
       return Refuse("Choose either --out or --in-place.");
-    return new(null, null, false, null) { Import = new(input, output, inPlace, report, !seen.Contains("--no-build")) };
+    return new(null, null, false, null) { Import = new(input, output, inPlace, report, !seen.Contains("--no-build")) { Mappings = mappings } };
   }
 
   private static DesignerCommandLine Refuse(string error) => new(null, null, false, error);

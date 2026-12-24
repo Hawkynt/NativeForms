@@ -147,6 +147,13 @@ public sealed record WinFormsMemberMap(
   /// <summary>Whether the member carries over: natively (same, renamed, converted), translated or through the compatibility package.</summary>
   public bool IsMapped => this.Tier is WinFormsTier.Native or WinFormsTier.Translate or WinFormsTier.Compat;
 
+  /// <summary>
+  /// The third-party member's type as a mapping file states it (#473), from the suite's public API: a property's
+  /// type, or a method's parameter types separated by commas. Only the checks that compile a rule's code read it;
+  /// the built-in table takes the types from the reference assemblies instead.
+  /// </summary>
+  public string? SourceType { get; init; }
+
   /// <summary>The tier the member ends in.</summary>
   public WinFormsTier Tier => this.Kind switch {
     WinFormsMemberKind.Translate => WinFormsTier.Translate,
