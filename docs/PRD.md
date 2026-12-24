@@ -3354,8 +3354,24 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Generated files follow main and do not gate the merge train: on `merge-train` CI skips the
       package-README check (README type counts, `REFERENCE.md`) and the currency tests regenerate
       `docs/winforms-import.md`, `docs/import-corpus-coverage.md` and `WinFormsCoverage.baseline` instead of
-      comparing them (a regressed mapping row still fails). Pull requests keep asserting them; `generate.yml`
-      regenerates all of them, with the screenshots and the wide baselines, in one commit (#584).
+      comparing them (a regressed mapping row still fails). `generate.yml` regenerates all of them, with the
+      screenshots and the wide baselines, in one commit (#584).
+- [ ] Generated files are main-only, so a landing no longer leaves every open pull request to rebase over
+      them. `.github/generated-files.txt` is the one list (globs, `!` excludes): the screenshots, every package
+      README's API block and `REFERENCE.md`, `docs/winforms-import.md`, `docs/winforms-import-third-party.md`,
+      `docs/import-corpus-coverage.md`, `WinFormsCoverage.baseline` and the wide corpus baselines; the core
+      baselines stay exact and owned by each pull request (`GeneratedFileListTests`, `ImportCorpusTests`).
+  - [ ] A pull request does not commit them. `generate.yml` commits only for main, through the
+        `generated/refresh` pull request (after each landing, or `workflow_dispatch` on main); on a pull
+        request it regenerates them as a preview, uploads the changed files as the `generated` artifact and
+        lists them in the job summary, and commits nothing. `commit-generated.sh` refuses any branch but main.
+  - [ ] Pull-request checks regenerate instead of asserting (smoke and CI): `NATIVEFORMS_REGENERATE_DOCS=1`, and
+        the package-README step rewrites the API sections (`--write`), so only its lint fails. What still
+        fails is behaviour: a regressed `WinFormsCoverage.baseline` row, a toolkit member left unmapped, a
+        wide sample that regressed, a core baseline that changed, a gallery page out of order in the README,
+        a package README that breaks the house template. Main (release) keeps asserting all of them.
+  - [ ] `.github/workflows/scripts/strip-generated.sh <base>` resets a branch's generated files to the base's
+        version (a README only inside its API block, a file the base lacks is kept) and commits that.
 - [x] Corpus coverage table (#478): `docs/import-corpus-coverage.md`, generated from the baselines, lists
       for every mapped type how many corpus forms create it and which of its mapped members a converted
       form sets, and names the untested types and members (`WinFormsMappingTests`).
