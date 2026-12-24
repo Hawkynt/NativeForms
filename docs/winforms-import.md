@@ -37,17 +37,17 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 58 |
-| partial | 19 |
+| mapped | 59 |
+| partial | 18 |
 | unsupported | 16 |
 
 | Tier | Members |
 | --- | ---: |
 | native | 976 |
-| translate | 47 |
+| translate | 48 |
 | compat | 2 |
 | drop | 61 |
-| unsupported | 81 |
+| unsupported | 80 |
 | not mapped yet | 263 |
 
 | WinForms | NativeForms | Status | Properties | Events |
@@ -82,7 +82,7 @@ only where its behaviour is clear.
 | `GroupBox` | `GroupBox` | partial | 2/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
-| `ImageList` | `ImageList` | partial | 4/5 | – |
+| `ImageList` | `ImageList` | mapped | 5/5 | – |
 | `Label` | `Label` | mapped | 13/13 | 2/2 |
 | `LinkLabel` | `LinkLabel` | mapped | 7/7 | 1/1 |
 | `ListBox` | `ListBox` | mapped | 13/13 | 3/3 |
@@ -580,16 +580,15 @@ Derives from `ScrollBar`.
 - Methods:
   - mapped: `SetHelpKeyword`, `SetHelpNavigator`, `SetHelpString`, `SetShowHelp`
 
-### `ImageList` → `ImageList` (partial)
+### `ImageList` → `ImageList` (mapped)
 
 - Properties:
   - mapped: `ColorDepth` (enum), `ImageSize`, `Tag`, `TransparentColor`
-  - unsupported:
-    - `ImageStream` (`#if WINFORMS_ORIGINAL`): The images are a binary-serialized stream in the .resx; add them to Images instead.
+  - translated:
+    - `ImageStream` (set: `{target}.Clear(); {target}.AddRange({value});`; read: `{target}`): A stream from the .resx becomes one AddPng per image, keyed by Images.SetKeyName; in code the stream is the list itself, and assigning one copies its images.
 
 - Methods:
-  - unsupported:
-    - `Images.SetKeyName` (`#if WINFORMS_ORIGINAL`): Names belong to the images added in place of ImageStream.
+  - mapped: `Images.SetKeyName` (→ `SetKeyName`)
 
 ### `Label` → `Label` (mapped)
 
