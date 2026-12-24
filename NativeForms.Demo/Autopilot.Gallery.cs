@@ -56,6 +56,7 @@ internal sealed partial class Autopilot {
     this.CaptureDockTabEdges();
     this.CaptureMessageBox();
     this.CaptureCustomMessageBox();
+    this.CaptureTaskDialog();
   }
 
   /// <summary>The docking page with its document tabs moved to a side (vertical) strip.</summary>
@@ -307,7 +308,7 @@ internal sealed partial class Autopilot {
     this.SelectTab(0);
     this.Pristine();
     var button = _form.Part<Button>("basics.customDialog");
-    var screen = this.ScreenOf(button, 150, 15);
+    var screen = this.ScreenOf(button, 70, 15);
 
     this.Post(() => {
       Injection.Move(_root, screen);
@@ -325,6 +326,32 @@ internal sealed partial class Autopilot {
     this.Settle(150);
     this.Screenshot("24-custom-messagebox");
     this.KeyInto(dialog, KeySym.Return); // AcceptButton is the first custom button
+    this.Settle(150);
+  }
+
+  /// <summary>The task dialog: command links, a verification box, the expander and a footnote.</summary>
+  private void CaptureTaskDialog() {
+    this.SelectTab(0);
+    this.Pristine();
+    var button = _form.Part<Button>("basics.taskDialog");
+    var screen = this.ScreenOf(button, 70, 15);
+
+    this.Post(() => {
+      Injection.Move(_root, screen);
+      Injection.Press(_root, screen, 1, 0);
+      Injection.Release(_root, screen, 1, 0);
+    });
+
+    var dialog = this.WaitForPopup(4000);
+    if (dialog == 0) {
+      Console.WriteLine("      capture skipped: 33-taskdialog — the dialog never appeared");
+      _captureFailures.Add("33-taskdialog");
+      return;
+    }
+
+    this.Settle(150);
+    this.Screenshot("33-taskdialog");
+    this.KeyInto(dialog, KeySym.Escape); // the page allows cancelling
     this.Settle(150);
   }
 }
