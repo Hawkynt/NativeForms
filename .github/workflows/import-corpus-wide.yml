@@ -26,8 +26,9 @@ on:
 permissions:
   contents: read
 
+# One run per branch: a new dispatch replaces the older run on the same ref, never another branch's.
 concurrency:
-  group: import-corpus-wide
+  group: import-corpus-wide-${{ github.ref }}
   cancel-in-progress: true
 
 env:
