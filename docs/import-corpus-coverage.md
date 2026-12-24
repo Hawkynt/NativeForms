@@ -10,7 +10,7 @@ corpus form sets or subscribes it. Each member is counted for the type that decl
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
 40 samples, 129 converted forms and user controls; 46 of
-77 mapped designable types are used, 31 are untested.
+88 mapped designable types are used, 42 are untested.
 
 ## Types
 
@@ -36,6 +36,19 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataGridTextBoxColumn` | `DataGridViewColumn` | 0 | 0 of 2 |
 | `System.Windows.Forms.DataGridView` | `DataGridView` | 8 | 8 of 54 |
 | `System.Windows.Forms.DataGridViewCellStyle` | `DataGridViewCellStyle` | 0 | 0 of 12 |
+| `System.Windows.Forms.DataVisualization.Charting.Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | 0 | 0 of 16 |
+| `System.Windows.Forms.DataVisualization.Charting.Chart` | `Hawkynt.NativeForms.Charting.Chart` | 0 | 0 of 8 |
+| `System.Windows.Forms.DataVisualization.Charting.ChartArea` | `Hawkynt.NativeForms.Charting.ChartArea` | 0 | 0 of 7 |
+| `System.Windows.Forms.DataVisualization.Charting.ChartElement` (base) | `Hawkynt.NativeForms.Charting.ChartElement` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataVisualization.Charting.ChartNamedElement` (base) | `Hawkynt.NativeForms.Charting.ChartNamedElement` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataVisualization.Charting.ChartPaintEventArgs` | `Hawkynt.NativeForms.Charting.ChartPaintEventArgs` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataVisualization.Charting.DataPoint` | `Hawkynt.NativeForms.Charting.ChartPoint` | 0 | 0 of 11 |
+| `System.Windows.Forms.DataVisualization.Charting.Grid` | `Hawkynt.NativeForms.Charting.ChartGrid` | 0 | 0 of 5 |
+| `System.Windows.Forms.DataVisualization.Charting.HitTestResult` | `Hawkynt.NativeForms.Charting.ChartHitTestResult` | 0 | 0 of 6 |
+| `System.Windows.Forms.DataVisualization.Charting.LabelStyle` | `Hawkynt.NativeForms.Charting.ChartLabelStyle` | 0 | 0 of 4 |
+| `System.Windows.Forms.DataVisualization.Charting.Legend` | `Hawkynt.NativeForms.Charting.ChartLegend` | 0 | 0 of 7 |
+| `System.Windows.Forms.DataVisualization.Charting.Series` | `Hawkynt.NativeForms.Charting.ChartSeries` | 0 | 0 of 20 |
+| `System.Windows.Forms.DataVisualization.Charting.Title` | `Hawkynt.NativeForms.Charting.ChartTitle` | 0 | 0 of 7 |
 | `System.Windows.Forms.DateTimePicker` | `DateTimePicker` | 0 | 0 of 21 |
 | `System.Windows.Forms.DomainUpDown` | `DomainUpDown` | 0 | 0 of 3 |
 | `System.Windows.Forms.ErrorProvider` | `ErrorProvider` | 0 | 0 of 6 |
@@ -120,6 +133,17 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.DataGridTableStyle`
 - `System.Windows.Forms.DataGridTextBoxColumn`
 - `System.Windows.Forms.DataGridViewCellStyle`
+- `System.Windows.Forms.DataVisualization.Charting.Axis`
+- `System.Windows.Forms.DataVisualization.Charting.Chart`
+- `System.Windows.Forms.DataVisualization.Charting.ChartArea`
+- `System.Windows.Forms.DataVisualization.Charting.ChartPaintEventArgs`
+- `System.Windows.Forms.DataVisualization.Charting.DataPoint`
+- `System.Windows.Forms.DataVisualization.Charting.Grid`
+- `System.Windows.Forms.DataVisualization.Charting.HitTestResult`
+- `System.Windows.Forms.DataVisualization.Charting.LabelStyle`
+- `System.Windows.Forms.DataVisualization.Charting.Legend`
+- `System.Windows.Forms.DataVisualization.Charting.Series`
+- `System.Windows.Forms.DataVisualization.Charting.Title`
 - `System.Windows.Forms.DateTimePicker`
 - `System.Windows.Forms.DomainUpDown`
 - `System.Windows.Forms.ErrorProvider`
@@ -165,6 +189,19 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DataGridTextBoxColumn`: `Format`, `FormatInfo`
 - `DataGridView`: `AllowUserToOrderColumns`, `AlternatingRowsDefaultCellStyle`, `AlternatingRowsDefaultCellStyleChanged`, `AutoSizeRowsMode`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyle`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellValidating`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyle`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeight`, `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersHeightSizeModeChanged`, `ColumnHeadersVisible`, `CurrentCellDirtyStateChanged`, `DataSource`, `DefaultCellStyleChanged`, `EditMode`, `EnableHeadersVisualStyles`, `GridColorChanged`, `RowHeadersBorderStyle`, `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyle`, `RowHeadersDefaultCellStyleChanged`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthChanged`, `RowHeadersWidthSizeMode`, `RowHeadersWidthSizeModeChanged`, `RowTemplate`, `RowValidated`, `RowValidating`, `RowsDefaultCellStyle`, `RowsDefaultCellStyleChanged`, `SelectionChanged`, `ShowCellToolTips`
 - `DataGridViewCellStyle`: `Alignment`, `BackColor`, `Font`, `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode`
+- `Axis`: `Interval`, `IsLogarithmic`, `IsMarginVisible`, `IsReversed`, `IsStartedFromZero`, `LabelStyle`, `LineColor`, `LineWidth`, `MajorGrid`, `Maximum`, `Minimum`, `MinorGrid`, `Tag`, `Title`, `TitleFont`, `TitleForeColor`
+- `Chart`: `BorderlineColor`, `BorderlineDashStyle`, `BorderlineWidth`, `Customize`, `Palette`, `PaletteCustomColors`, `PostPaint`, `PrePaint`
+- `ChartArea`: `AxisX`, `AxisY`, `AxisY2`, `BackColor`, `BorderColor`, `BorderWidth`, `Visible`
+- `ChartElement`: `Tag`
+- `ChartNamedElement`: `Name`
+- `ChartPaintEventArgs`: `Chart`
+- `DataPoint`: `AxisLabel`, `Color`, `IsEmpty`, `IsValueShownAsLabel`, `Label`, `LegendText`, `MarkerStyle`, `Tag`, `ToolTip`, `XValue`, `YValues`
+- `Grid`: `Enabled`, `Interval`, `LineColor`, `LineDashStyle`, `LineWidth`
+- `HitTestResult`: `Axis`, `ChartArea`, `ChartElementType`, `Object`, `PointIndex`, `Series`
+- `LabelStyle`: `Enabled`, `Font`, `ForeColor`, `Format`
+- `Legend`: `BackColor`, `BorderColor`, `BorderWidth`, `Docking`, `Enabled`, `Font`, `ForeColor`
+- `Series`: `BorderColor`, `BorderDashStyle`, `BorderWidth`, `ChartArea`, `ChartType`, `Color`, `Enabled`, `Font`, `IsValueShownAsLabel`, `IsVisibleInLegend`, `IsXValueIndexed`, `LabelForeColor`, `LabelFormat`, `Legend`, `LegendText`, `MarkerColor`, `MarkerSize`, `MarkerStyle`, `ToolTip`, `YAxisType`
+- `Title`: `Alignment`, `BackColor`, `Docking`, `Font`, `ForeColor`, `Text`, `Visible`
 - `DateTimePicker`: `CalendarFont`, `CalendarForeColor`, `CalendarMonthBackground`, `CalendarTitleBackColor`, `CalendarTitleForeColor`, `CalendarTrailingForeColor`, `Checked`, `CloseUp`, `CustomFormat`, `DropDown`, `DropDownAlign`, `Format`, `FormatChanged`, `MaxDate`, `MinDate`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `ShowCheckBox`, `ShowUpDown`, `Value`, `ValueChanged`
 - `DomainUpDown`: `SelectedItemChanged`, `Sorted`, `Wrap`
 - `ErrorProvider`: `BlinkRate`, `BlinkStyle`, `Icon`, `RightToLeft`, `RightToLeftChanged`, `Tag`

@@ -37,25 +37,28 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 58 |
+| mapped | 69 |
 | partial | 19 |
-| unsupported | 16 |
+| unsupported | 15 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 976 |
-| translate | 47 |
+| native | 1069 |
+| translate | 48 |
 | compat | 2 |
-| drop | 61 |
+| drop | 65 |
 | unsupported | 81 |
 | not mapped yet | 263 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
+| `Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | mapped | 16/16 | – |
 | `BindingNavigator` | `BindingNavigator` | mapped | 10/10 | 1/1 |
 | `BindingSource` | `BindingSource` | mapped | 5/5 | 9/9 |
 | `Button` | `Button` | partial | 1/2 | – |
-| `Chart` | – | unsupported | – | – |
+| `Chart` | `Hawkynt.NativeForms.Charting.Chart` | mapped | 9/9 | 3/3 |
+| `ChartArea` | `Hawkynt.NativeForms.Charting.ChartArea` | mapped | 7/7 | – |
+| `ChartPaintEventArgs` | `Hawkynt.NativeForms.Charting.ChartPaintEventArgs` | mapped | 1/1 | – |
 | `CheckBox` | `CheckBox` | mapped | 6/6 | 3/3 |
 | `CheckedListBox` | `CheckedListBox` | mapped | 3/3 | 1/1 |
 | `ColorDialog` | `ColorDialog` | mapped | 6/6 | – |
@@ -72,6 +75,7 @@ only where its behaviour is clear.
 | `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
+| `DataPoint` | `Hawkynt.NativeForms.Charting.ChartPoint` | mapped | 11/11 | – |
 | `DateTimePicker` | `DateTimePicker` | mapped | 16/16 | 5/5 |
 | `DomainUpDown` | `DomainUpDown` | mapped | 3/3 | 1/1 |
 | `ErrorProvider` | `ErrorProvider` | partial | 7/9 | 1/1 |
@@ -79,11 +83,15 @@ only where its behaviour is clear.
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
 | `Form` | `Form` | partial | 34/36 | 22/23 |
+| `Grid` | `Hawkynt.NativeForms.Charting.ChartGrid` | mapped | 5/5 | – |
 | `GroupBox` | `GroupBox` | partial | 2/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
+| `HitTestResult` | `Hawkynt.NativeForms.Charting.ChartHitTestResult` | mapped | 6/6 | – |
 | `ImageList` | `ImageList` | partial | 4/5 | – |
 | `Label` | `Label` | mapped | 13/13 | 2/2 |
+| `LabelStyle` | `Hawkynt.NativeForms.Charting.ChartLabelStyle` | mapped | 4/4 | – |
+| `Legend` | `Hawkynt.NativeForms.Charting.ChartLegend` | mapped | 7/7 | – |
 | `LinkLabel` | `LinkLabel` | mapped | 7/7 | 1/1 |
 | `ListBox` | `ListBox` | mapped | 13/13 | 3/3 |
 | `ListView` | `ListView` | mapped | 33/33 | 23/23 |
@@ -108,6 +116,7 @@ only where its behaviour is clear.
 | `RadioButton` | `RadioButton` | mapped | 4/4 | 2/2 |
 | `RichTextBox` | `RichTextBox` | mapped | 8/8 | 7/7 |
 | `SaveFileDialog` | `SaveFileDialog` | mapped | 4/4 | – |
+| `Series` | `Hawkynt.NativeForms.Charting.ChartSeries` | mapped | 20/20 | – |
 | `SplitContainer` | `SplitContainer` | mapped | 16/16 | 3/3 |
 | `Splitter` | `Splitter` | mapped | 3/3 | 2/2 |
 | `SplitterPanel` | `Panel` | mapped | – | – |
@@ -120,6 +129,7 @@ only where its behaviour is clear.
 | `TextBox` | `TextBox` | mapped | 10/10 | 1/1 |
 | `ThreadExceptionDialog` | – | unsupported | – | – |
 | `Timer` | `Timer` | mapped | 3/3 | 1/1 |
+| `Title` | `Hawkynt.NativeForms.Charting.ChartTitle` | mapped | 7/7 | – |
 | `ToolBar` | `ToolStrip` | partial | 9/11 | 2/3 |
 | `ToolBarButton` | `ToolStripButton` | mapped | 12/12 | – |
 | `ToolStrip` | `ToolStrip` | partial | 5/19 | 1/11 |
@@ -150,7 +160,6 @@ only where its behaviour is clear.
 
 | WinForms | Fallback | Why |
 | --- | --- | --- |
-| `Chart` | placeholder | No chart control; the WinForms chart is a separate package (System.Windows.Forms.DataVisualization) for .NET Framework. |
 | `DataGridTextBox` | placeholder | Removed from .NET along with DataGrid. |
 | `DataGridViewComboBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
 | `DataGridViewTextBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
@@ -168,6 +177,15 @@ only where its behaviour is clear.
 | `ToolStripPanelRow` | `#if WINFORMS_ORIGINAL` | Part of ToolStripContainer. |
 
 ## Controls and components
+
+### `Axis` → `Hawkynt.NativeForms.Charting.ChartAxis` (mapped)
+
+Derives from `ChartNamedElement`; its members do not carry over.
+
+- Properties:
+  - mapped: `Interval`, `IsMarginVisible`, `IsReversed` (→ `Inverted`), `IsStartedFromZero`, `LabelStyle`, `LineColor`, `LineWidth`, `MajorGrid`, `Maximum`, `Minimum`, `MinorGrid`, `Tag`, `Title`, `TitleFont` (font), `TitleForeColor` (→ `TitleColor`)
+  - translated:
+    - `IsLogarithmic` (set: `{target}.ScaleType = {value} is true ? Charting.ChartScaleType.Logarithmic : Charting.ChartScaleType.Linear;`; read: `({target}.ScaleType == Charting.ChartScaleType.Logarithmic)`)
 
 ### `BindingNavigator` → `BindingNavigator` (mapped)
 
@@ -213,6 +231,41 @@ Derives from `ButtonBase`.
 - Properties:
   - mapped: `DialogResult` (enum)
   - not mapped yet: `AutoSizeMode`
+
+### `Chart` → `Hawkynt.NativeForms.Charting.Chart` (mapped)
+
+Derives from `Control`. Series of every 2-D type but radar, polar, range, error bar, box plot, funnel, pyramid and the price-change charts (Kagi, Renko, point and figure, three line break).
+
+- Properties:
+  - mapped: `BorderlineColor`, `BorderlineDashStyle`, `BorderlineWidth`, `Palette` (→ `ColorPalette`), `PaletteCustomColors` (→ `CustomColors`)
+  - dropped:
+    - `AntiAliasing`: NativeForms always draws lines, shapes and text antialiased.
+    - `IsSoftShadows`: NativeForms charts draw no shadows; without ShadowOffset the setting shows nothing.
+    - `SuppressExceptions`: The NativeForms chart does not throw while it lays out or paints.
+    - `TextAntiAliasingQuality`: Text is drawn by the platform's text engine at its quality.
+
+- Events:
+  - mapped: `Customize`, `PostPaint`, `PrePaint`
+
+- Methods:
+  - mapped: `ChartAreas.Add`, `Series.Add`, `Legends.Add`, `Titles.Add`
+  - dropped:
+    - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+    - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+
+### `ChartArea` → `Hawkynt.NativeForms.Charting.ChartArea` (mapped)
+
+Derives from `ChartNamedElement`.
+
+- Properties:
+  - mapped: `AxisX` (→ `XAxis`), `AxisY` (→ `YAxis`), `AxisY2` (→ `Y2Axis`), `BackColor`, `BorderColor`, `BorderWidth`, `Visible`
+
+### `ChartPaintEventArgs` → `Hawkynt.NativeForms.Charting.ChartPaintEventArgs` (mapped)
+
+Draw with Graphics, the toolkit's IGraphics; ChartGraphics and its GDI+ helpers have no counterpart.
+
+- Properties:
+  - mapped: `Chart`
 
 ### `CheckBox` → `CheckBox` (mapped)
 
@@ -465,6 +518,13 @@ Derives from `Object`.
   - unsupported:
     - `DataSourceNullValue` (`#if WINFORMS_ORIGINAL`): Edits write back through the column's setters, which receive the edited value; map an empty entry to the data source's null there.
 
+### `DataPoint` → `Hawkynt.NativeForms.Charting.ChartPoint` (mapped)
+
+Derives from `DataPointCustomProperties`; its members do not carry over.
+
+- Properties:
+  - mapped: `AxisLabel`, `Color`, `IsEmpty`, `IsValueShownAsLabel`, `Label`, `LegendText`, `MarkerStyle`, `Tag`, `ToolTip`, `XValue`, `YValues`
+
 ### `DateTimePicker` → `DateTimePicker` (mapped)
 
 Derives from `Control`.
@@ -555,6 +615,11 @@ Derives from `ContainerControl`.
 - Methods:
   - mapped: `Validate`, `ValidateChildren`
 
+### `Grid` → `Hawkynt.NativeForms.Charting.ChartGrid` (mapped)
+
+- Properties:
+  - mapped: `Enabled`, `Interval`, `LineColor`, `LineDashStyle`, `LineWidth`
+
 ### `GroupBox` → `GroupBox` (partial)
 
 Derives from `Control`.
@@ -580,6 +645,11 @@ Derives from `ScrollBar`.
 - Methods:
   - mapped: `SetHelpKeyword`, `SetHelpNavigator`, `SetHelpString`, `SetShowHelp`
 
+### `HitTestResult` → `Hawkynt.NativeForms.Charting.ChartHitTestResult` (mapped)
+
+- Properties:
+  - mapped: `Axis`, `ChartArea`, `ChartElementType` (→ `ElementType`), `Object`, `PointIndex`, `Series`
+
 ### `ImageList` → `ImageList` (partial)
 
 - Properties:
@@ -602,6 +672,18 @@ Derives from `Control`.
 
 - Events:
   - mapped: `AutoSizeChanged`, `TextAlignChanged`
+
+### `LabelStyle` → `Hawkynt.NativeForms.Charting.ChartLabelStyle` (mapped)
+
+- Properties:
+  - mapped: `Enabled`, `Font` (font), `ForeColor`, `Format`
+
+### `Legend` → `Hawkynt.NativeForms.Charting.ChartLegend` (mapped)
+
+Derives from `ChartNamedElement`.
+
+- Properties:
+  - mapped: `BackColor` (→ `BackgroundColor`), `BorderColor`, `BorderWidth`, `Docking` (→ `Position`), `Enabled` (→ `Visible`), `Font` (font), `ForeColor` (→ `TextColor`)
 
 ### `LinkLabel` → `LinkLabel` (mapped)
 
@@ -851,6 +933,16 @@ Derives from `FileDialog`.
 - Properties:
   - mapped: `CheckWriteAccess`, `CreatePrompt`, `ExpandedMode`, `OverwritePrompt`
 
+### `Series` → `Hawkynt.NativeForms.Charting.ChartSeries` (mapped)
+
+Derives from `DataPointCustomProperties`. An imported series keeps the WinForms look: a column series of 1-pixel lines without markers unless it says otherwise.
+
+- Properties:
+  - mapped: `BorderColor`, `BorderDashStyle` (→ `LineStyle`), `BorderWidth` (→ `LineWidth`), `ChartArea`, `ChartType`, `Color`, `Enabled` (→ `Visible`), `Font` (font), `IsValueShownAsLabel`, `IsVisibleInLegend`, `IsXValueIndexed`, `LabelForeColor`, `LabelFormat`, `Legend`, `LegendText`, `MarkerColor`, `MarkerSize`, `MarkerStyle`, `ToolTip`, `YAxisType`
+
+- Methods:
+  - mapped: `Points.Add`, `Points.AddXY`, `Points.AddY`, `Points.DataBindXY`, `Points.DataBindY`, `Points.Clear`
+
 ### `SplitContainer` → `SplitContainer` (mapped)
 
 Derives from `ContainerControl`.
@@ -991,6 +1083,13 @@ Derives from `TextBoxBase`.
 
 - Events:
   - mapped: `Tick`
+
+### `Title` → `Hawkynt.NativeForms.Charting.ChartTitle` (mapped)
+
+Derives from `ChartNamedElement`.
+
+- Properties:
+  - mapped: `Alignment`, `BackColor`, `Docking`, `Font` (font), `ForeColor`, `Text`, `Visible`
 
 ### `ToolBar` → `ToolStrip` (partial)
 
@@ -1481,6 +1580,22 @@ A column style of the table style that applies becomes a typed DataGridView colu
     - `ReadOnlyChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
     - `WidthChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
 
+### `ChartElement` → `Hawkynt.NativeForms.Charting.ChartElement`
+
+- Properties:
+  - mapped: `Tag`
+
+### `ChartNamedElement` → `Hawkynt.NativeForms.Charting.ChartNamedElement`
+
+Derives from `ChartElement`.
+
+- Properties:
+  - mapped: `Name`
+
+### `DataPointCustomProperties`
+
+Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; NativeForms lists them on ChartSeries and ChartPoint.
+
 ## Enums
 
 | WinForms | NativeForms | Mapped to another member | Without equivalent |
@@ -1509,6 +1624,13 @@ A column style of the table style that applies becomes a typed DataGridView colu
 | `System.Windows.Forms.DataGridViewHeaderBorderStyle` | `Hawkynt.NativeForms.DataGridViewHeaderBorderStyle` | – | – |
 | `System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode` | `Hawkynt.NativeForms.DataGridViewRowHeadersWidthSizeMode` | – | – |
 | `System.Windows.Forms.DataGridViewTriState` | `Hawkynt.NativeForms.DataGridViewTriState` | – | – |
+| `System.Windows.Forms.DataVisualization.Charting.AxisType` | `Hawkynt.NativeForms.Charting.ChartAxisType` | – | – |
+| `System.Windows.Forms.DataVisualization.Charting.ChartColorPalette` | `Hawkynt.NativeForms.Charting.ChartColorPalette` | `None` → `Custom` | – |
+| `System.Windows.Forms.DataVisualization.Charting.ChartDashStyle` | `Hawkynt.NativeForms.Charting.ChartLineStyle` | `NotSet` → `Solid` | – |
+| `System.Windows.Forms.DataVisualization.Charting.ChartElementType` | `Hawkynt.NativeForms.Charting.ChartHitTestElement` | `Nothing` → `None`, `PlottingArea` → `PlotArea`, `TickMarks` → `Axis`, `Gridlines` → `PlotArea`, `StripLines` → `PlotArea`, `AxisLabelImage` → `Axis`, `AxisLabels` → `Axis`, `LegendArea` → `Legend`, `LegendTitle` → `Legend`, `LegendHeader` → `Legend` | `ScrollBarThumbTracker`, `ScrollBarSmallDecrement`, `ScrollBarSmallIncrement`, `ScrollBarLargeDecrement`, `ScrollBarLargeIncrement`, `ScrollBarZoomReset`, `Annotation` |
+| `System.Windows.Forms.DataVisualization.Charting.Docking` | `Hawkynt.NativeForms.Charting.ChartDocking` | – | – |
+| `System.Windows.Forms.DataVisualization.Charting.MarkerStyle` | `Hawkynt.NativeForms.Charting.ChartMarkerStyle` | `Star4` → `Star`, `Star5` → `Star`, `Star6` → `Star`, `Star10` → `Star` | – |
+| `System.Windows.Forms.DataVisualization.Charting.SeriesChartType` | `Hawkynt.NativeForms.Charting.ChartType` | `Point` → `Scatter`, `FastPoint` → `Scatter`, `StepLine` → `Step`, `FastLine` → `Line`, `SplineArea` → `Area`, `Doughnut` → `Donut`, `Stock` → `OHLC` | `Range`, `SplineRange`, `RangeBar`, `RangeColumn`, `Radar`, `Polar`, `ErrorBar`, `BoxPlot`, `Renko`, `ThreeLineBreak`, `Kagi`, `PointAndFigure`, `Funnel`, `Pyramid` |
 | `System.Windows.Forms.DateTimePickerFormat` | `Hawkynt.NativeForms.DateTimePickerFormat` | – | – |
 | `System.Windows.Forms.Day` | `System.DayOfWeek` | – | `Default` |
 | `System.Windows.Forms.DialogResult` | `Hawkynt.NativeForms.DialogResult` | `TryAgain` → `Retry` | `Continue` |
