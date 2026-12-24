@@ -13,6 +13,44 @@ internal sealed class ToolkitCatalogTests {
   private static DesignerPropertyInfo Property(DesignerTypeInfo type, string name)
     => type.FindProperty(name) ?? throw new AssertionException($"{type.Name}.{name} is not catalogued");
 
+  // --- Given the extender providers: ToolTip, ErrorProvider, HelpProvider (#590) --------------------
+
+  [TestCase("ToolTip", "ToolTip", typeof(string))]
+  [TestCase("ErrorProvider", "Error", typeof(string))]
+  [TestCase("ErrorProvider", "IconAlignment", typeof(ErrorIconAlignment))]
+  [TestCase("ErrorProvider", "IconPadding", typeof(int))]
+  [TestCase("HelpProvider", "HelpString", typeof(string))]
+  [TestCase("HelpProvider", "HelpKeyword", typeof(string))]
+  [TestCase("HelpProvider", "HelpNavigator", typeof(HelpNavigator))]
+  [TestCase("HelpProvider", "ShowHelp", typeof(bool))]
+  public void Given_AProvider_When_Listed_Then_ItsExtenderPropertyIsCatalogued(string provider, string name, Type type) {
+    var extender = Catalog.Find(provider)?.FindExtender(name);
+    Assert.That(extender, Is.Not.Null);
+    Assert.Multiple(() => {
+      Assert.That(extender!.PropertyType, Is.EqualTo(type));
+      Assert.That(extender.SetMethod, Is.EqualTo("Set" + name));
+      Assert.That(extender.CanExtend(typeof(Button)), Is.True);
+    });
+  }
+
+  [Test]
+  public void Given_TheProviders_When_TheirExtendersAreReadAndWritten_Then_TheyReachTheToolkitMethods() {
+    var tips = new ToolTip();
+    var errors = new ErrorProvider();
+    var button = new Button();
+    var info = Catalog.Find("ToolTip")!;
+    info.FindExtender("ToolTip")!.SetValue(tips, button, "Saves");
+    Catalog.Find("ErrorProvider")!.FindExtender("IconPadding")!.SetValue(errors, button, 4);
+    Assert.Multiple(() => {
+      Assert.That(tips.GetToolTip(button), Is.EqualTo("Saves"));
+      Assert.That(errors.GetIconPadding(button), Is.EqualTo(4));
+      Assert.That(info.GetExtenderDefault(info.FindExtender("ToolTip")!, ButtonInfo), Is.EqualTo(""));
+      Assert.That(Catalog.Find("ErrorProvider")!.GetExtenderDefault(Catalog.Find("ErrorProvider")!.FindExtender("IconAlignment")!, ButtonInfo),
+        Is.EqualTo(ErrorIconAlignment.MiddleRight));
+      Assert.That(ButtonInfo.Extenders, Is.Empty);
+    });
+  }
+
   // --- Given Button: its properties, defaults and events ------------------------------------------
 
   [TestCase("Text")]

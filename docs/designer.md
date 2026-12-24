@@ -608,6 +608,12 @@ What it lists:
   the event-arguments type (for writing a handler stub).
 - **Enums**: every public enum of the catalogued assemblies plus every enum a catalogued property uses
   (`IsEnumType`, which the code model uses).
+- **Extender properties**: for a provider marked `[DesignerProvideProperty("ToolTip", typeof(Control))]`,
+  the property its public `GetToolTip(Control)` and `SetToolTip(Control, value)` read and write
+  (`DesignerTypeInfo.Extenders`, `FindExtender`): name, value type, extended type (`CanExtend`), getter and
+  setter delegates, category, and the setter's description. The default on a control is what a fresh
+  provider reports for a fresh control (`GetExtenderDefault`). A declaration without a matching pair is
+  warned about (`NFG012`) and left out.
 
 Each property has a getter and a setter delegate, its category, and its description: the `<summary>`
 of its XML documentation as plain text. A property is **serialized** exactly when its value differs from

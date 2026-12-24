@@ -57,6 +57,33 @@ public sealed class DesignerDefaultAttribute(object? value) : Attribute {
 }
 
 /// <summary>
+/// Declares an extender property, the moral equivalent of <c>System.ComponentModel.ProvidePropertyAttribute</c>:
+/// the component gives every <see cref="ExtendeeType"/> it is designed beside a property it stores
+/// itself, read and written through a public <c>Get</c><i>Name</i><c>(extendee)</c> and
+/// <c>Set</c><i>Name</i><c>(extendee, value)</c> pair. The design-time catalog lists it with delegates for
+/// both methods (<see cref="DesignerExtenderInfo"/>), so the designer shows it on the extended control as
+/// "<i>Name</i> on <i>provider</i>" and writes <c>this.toolTip1.SetToolTip(this.button1, "...");</c>. Read at
+/// compile time only; no reflection.
+/// </summary>
+/// <example>
+/// <code>
+/// [DesignerProvideProperty("ToolTip", typeof(Control))]
+/// public sealed class ToolTip : Component {
+///   public string GetToolTip(Control control) =&gt; ...;
+///   public void SetToolTip(Control control, string? text) { ... }
+/// }
+/// </code>
+/// </example>
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+public sealed class DesignerProvidePropertyAttribute(string propertyName, Type extendeeType) : Attribute {
+  /// <summary>The property name: <c>ToolTip</c> for <c>GetToolTip</c>/<c>SetToolTip</c>.</summary>
+  public string PropertyName { get; } = propertyName;
+
+  /// <summary>The type the property is given to: <see cref="Control"/> or a type derived from it.</summary>
+  public Type ExtendeeType { get; } = extendeeType;
+}
+
+/// <summary>
 /// Opts a <see langword="static partial"/> class into the generated design-time catalog: the
 /// <c>NativeForms.Generators</c> source generator gives it a <c>Catalog</c> property listing every
 /// public, non-abstract, non-generic <see cref="Control"/> and <see cref="Component"/> with a public

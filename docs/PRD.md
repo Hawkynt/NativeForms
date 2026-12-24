@@ -2753,6 +2753,11 @@ constructors work. The details are in [`designer.md`](designer.md).
       `ToolkitCatalog` instead of a hand-kept list.
 - [x] No reflection: the generated code is checked for `System.Reflection`, `Activator`, `GetType` and
       `TypeDescriptor` use.
+- [x] Extender properties (#590): `[DesignerProvideProperty("ToolTip", typeof(Control))]` on `ToolTip`,
+      `ErrorProvider` (`Error`, `IconAlignment`, `IconPadding`) and `HelpProvider` (`HelpString`,
+      `HelpKeyword`, `HelpNavigator`, `ShowHelp`); the generator lists each `Get`/`Set` pair as a
+      `DesignerExtenderInfo` with delegates, extended type and default, and warns with `NFG012` about a
+      declaration without one.
 - [ ] `ShouldSerializeX()` method convention for defaults that are not constants (Should).
 - [x] `[DesignerIcon("Key")]` toolbox icon key (`DesignerTypeInfo.IconKey`; the simple type name
       without one), read by the generator and by the project catalog (#200).

@@ -48,6 +48,14 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true);
 
+  private static readonly DiagnosticDescriptor _ExtenderWithoutAccessors = new(
+      "NFG012",
+      "[DesignerProvideProperty] names no Get/Set pair",
+      "[DesignerProvideProperty(\"{1}\")] on '{0}' needs public instance methods Get{1}({2}) and Set{1}({2}, value) of the same value type; the extender property is left out of the catalog",
+      "NativeForms",
+      DiagnosticSeverity.Warning,
+      isEnabledByDefault: true);
+
   private static readonly SymbolDisplayFormat _FullName = SymbolDisplayFormat.FullyQualifiedFormat
       .WithMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.EscapeKeywordIdentifiers | SymbolDisplayMiscellaneousOptions.UseSpecialTypes);
 
@@ -119,7 +127,7 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
 
   /// <summary>Collects types and their shared member entries, then renders the generated file.</summary>
   private sealed class CatalogBuilder(SourceProductionContext spc, Dictionary<string, string> docs) {
-    private readonly List<(INamedTypeSymbol Type, List<int> Properties, List<int> Events)> _types = [];
+    private readonly List<(INamedTypeSymbol Type, List<int> Properties, List<int> Events, List<string> Extenders)> _types = [];
     private readonly Dictionary<ISymbol, int> _propertyIndex = new(SymbolEqualityComparer.Default);
     private readonly Dictionary<ISymbol, int> _eventIndex = new(SymbolEqualityComparer.Default);
     private readonly List<string> _propertyEntries = [];
@@ -140,7 +148,83 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
 
       types.Sort(static (a, b) => string.CompareOrdinal(a.ToDisplayString(_PlainName), b.ToDisplayString(_PlainName)));
       foreach (var type in types)
-        _types.Add((type, this.CollectProperties(type), this.CollectEvents(type)));
+        _types.Add((type, this.CollectProperties(type), this.CollectEvents(type), this.CollectExtenders(type)));
+    }
+
+    /// <summary>
+    /// The extender properties a provider declares with <c>[DesignerProvideProperty(name, typeof(T))]</c>, its own
+    /// and inherited ones, each read and written through its public <c>Get</c><i>name</i>(T) and
+    /// <c>Set</c><i>name</i>(T, value) methods.
+    /// </summary>
+    private List<string> CollectExtenders(INamedTypeSymbol type) {
+      var result = new List<string>();
+      var seen = new HashSet<string>(StringComparer.Ordinal);
+      for (var current = type; current is not null && current.SpecialType != SpecialType.System_Object; current = current.BaseType)
+        foreach (var attribute in current.GetAttributes()) {
+          if (attribute.AttributeClass?.Name != "DesignerProvidePropertyAttribute" || attribute.ConstructorArguments.Length < 2
+              || attribute.ConstructorArguments[0].Value is not string name || attribute.ConstructorArguments[1].Value is not INamedTypeSymbol extendee
+              || !seen.Add(name))
+            continue;
+
+          if (this.ExtenderEntry(type, name, extendee) is { } entry)
+            result.Add(entry);
+          else
+            spc.ReportDiagnostic(Diagnostic.Create(_ExtenderWithoutAccessors,
+                current.Locations.Length > 0 && current.Locations[0].IsInSource ? current.Locations[0] : Location.None,
+                type.Name, name, extendee.Name));
+        }
+
+      result.Sort(StringComparer.Ordinal);
+      return result;
+    }
+
+    private string? ExtenderEntry(INamedTypeSymbol type, string name, INamedTypeSymbol extendee) {
+      IMethodSymbol? getter = null, setter = null;
+      for (var current = type; current is not null && (getter is null || setter is null); current = current.BaseType)
+        foreach (var member in current.GetMembers()) {
+          if (member is not IMethodSymbol { IsStatic: false, DeclaredAccessibility: Accessibility.Public, MethodKind: MethodKind.Ordinary, Arity: 0 } method)
+            continue;
+
+          if (getter is null && method.Name == "Get" + name && method.Parameters.Length == 1 && !method.ReturnsVoid && Accepts(method.Parameters[0], extendee))
+            getter = method;
+          else if (setter is null && method.Name == "Set" + name && method.Parameters.Length == 2 && Accepts(method.Parameters[0], extendee))
+            setter = method;
+        }
+
+      if (getter is null || setter is null
+          || !SymbolEqualityComparer.Default.Equals(Unwrap(getter.ReturnType.WithNullableAnnotation(NullableAnnotation.None)), Unwrap(setter.Parameters[1].Type.WithNullableAnnotation(NullableAnnotation.None))))
+        return null;
+
+      var owner = type.ToDisplayString(_FullName);
+      var getterArgument = getter.Parameters[0].Type.ToDisplayString(_FullName);
+      var setterArgument = setter.Parameters[0].Type.ToDisplayString(_FullName);
+      var valueType = setter.Parameters[1].Type.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(_FullName);
+      var underlying = Unwrap(setter.Parameters[1].Type);
+      if (underlying.TypeKind == TypeKind.Enum)
+        _enums.Add(underlying.ToDisplayString(_PlainName));
+
+      var description = Describe(setter, docs) ?? Describe(getter, docs);
+      var sb = new StringBuilder();
+      sb.Append("new ").Append(Model).Append("DesignerExtenderInfo(")
+        .Append(Quote(name)).Append(", typeof(").Append(Unwrap(getter.ReturnType).WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(_FullName)).Append("), ")
+        .Append("typeof(").Append(extendee.ToDisplayString(_FullName)).Append("), ")
+        .Append("static (p, c) => ((").Append(owner).Append(")p).").Append(Escape(getter.Name)).Append("((").Append(getterArgument).Append(")c), ")
+        .Append("static (p, c, v) => ((").Append(owner).Append(")p).").Append(Escape(setter.Name)).Append("((").Append(setterArgument).Append(")c, (").Append(valueType).Append(")v!), ")
+        .Append(Quote(StringArgument(setter, "DesignerCategoryAttribute") ?? DefaultMemberCategory)).Append(", ")
+        .Append(description is null ? "null" : Quote(description)).Append(')');
+      return sb.ToString();
+    }
+
+    /// <summary>Whether a parameter takes the extended type: the type itself or one of its bases.</summary>
+    private static bool Accepts(IParameterSymbol parameter, INamedTypeSymbol extendee) {
+      if (parameter.RefKind != RefKind.None)
+        return false;
+
+      for (ITypeSymbol? current = extendee; current is not null; current = current.BaseType)
+        if (SymbolEqualityComparer.Default.Equals(current, parameter.Type.WithNullableAnnotation(NullableAnnotation.None)))
+          return true;
+
+      return false;
     }
 
     private List<int> CollectProperties(INamedTypeSymbol type) {
@@ -316,7 +400,7 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
     }
 
     private void RenderType(StringBuilder sb, int index) {
-      var (type, properties, events) = _types[index];
+      var (type, properties, events, extenders) = _types[index];
       var fullName = type.ToDisplayString(_PlainName);
       var typeName = type.ToDisplayString(_FullName);
       var isControl = DerivesFrom(type, ControlType);
@@ -336,7 +420,18 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
       sb.AppendLine(" },");
       sb.Append("            new ").Append(Model).Append("DesignerEventInfo[] {");
       AppendIndices(sb, "__DesignerMembers.E", events);
-      sb.AppendLine(" });");
+      if (extenders.Count == 0) {
+        sb.AppendLine(" });");
+        return;
+      }
+
+      sb.AppendLine(" },");
+      sb.Append("            new ").Append(Model).AppendLine("DesignerExtenderInfo[]");
+      sb.AppendLine("            {");
+      foreach (var extender in extenders)
+        sb.Append("                ").Append(extender).AppendLine(",");
+
+      sb.AppendLine("            });");
     }
 
     private static void AppendIndices(StringBuilder sb, string prefix, List<int> indices) {
