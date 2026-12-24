@@ -52,7 +52,6 @@ UserControl1.Designer.cs | components | Mapped | 1
 UserControl1.Designer.cs | source | UserControl | 1
 UserControl1.Designer.cs | this.AutoScaleMode | Adjusted | 1
 UserControl1.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
-UserControl1.cs | OnPaint | NeedsAttention | 1
 UserControl1.cs | System.Windows.Forms | Adjusted | 1
 project.csproj | Form1.Designer.cs | Adjusted | 1
 project.csproj | Form1.resx | Adjusted | 1
@@ -60,6 +59,7 @@ project.csproj | Hawkynt.NativeForms | Adjusted | 1
 project.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 project.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
 project.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+project.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 project.csproj | Project | Adjusted | 1
 project.csproj | TargetFramework | Adjusted | 1
 project.csproj | UseWindowsForms | Adjusted | 1

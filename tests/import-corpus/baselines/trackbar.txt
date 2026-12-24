@@ -1,10 +1,10 @@
-FlashTrackBar.cs | CS0103 | NeedsAttention | 13
+FlashTrackBar.cs | CS0103 | NeedsAttention | 17
 FlashTrackBar.cs | CS0115 | NeedsAttention | 8
 FlashTrackBar.cs | CS0117 | NeedsAttention | 4
 FlashTrackBar.cs | CS0246 | NeedsAttention | 4
 FlashTrackBar.cs | CS0534 | NeedsAttention | 2
-FlashTrackBar.cs | CS1069 | NeedsAttention | 5
 FlashTrackBar.cs | OnPaint | NeedsAttention | 1
+FlashTrackBar.cs | OptimizedInvalidate | NeedsAttention | 1
 FlashTrackBar.cs | System.Windows.Forms | Adjusted | 1
 FlashTrackBarDarkenByEditor.cs | CS0234 | NeedsAttention | 4
 FlashTrackBarDarkenByEditor.cs | System.Windows.Forms | Adjusted | 1
@@ -17,6 +17,7 @@ HostApp.cs | CS0115 | NeedsAttention | 2
 HostApp.cs | CS0117 | NeedsAttention | 1
 HostApp.cs | System.Windows.Forms | Adjusted | 1
 Project.csproj | Hawkynt.NativeForms | Adjusted | 1
+Project.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 Project.csproj | Project | Adjusted | 1
 Project.csproj | System.Design | NeedsAttention | 1
 Project.csproj | TargetFramework | Adjusted | 1
