@@ -37,9 +37,9 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 58 |
+| mapped | 59 |
 | partial | 19 |
-| unsupported | 16 |
+| unsupported | 15 |
 
 | Tier | Members |
 | --- | ---: |
@@ -118,7 +118,7 @@ only where its behaviour is clear.
 | `TabPage` | `TabPage` | mapped | 4/4 | – |
 | `TableLayoutPanel` | `TableLayoutPanel` | mapped | 4/4 | 1/1 |
 | `TextBox` | `TextBox` | mapped | 10/10 | 1/1 |
-| `ThreadExceptionDialog` | – | unsupported | – | – |
+| `ThreadExceptionDialog` | `ThreadExceptionDialog` | mapped | – | – |
 | `Timer` | `Timer` | mapped | 3/3 | 1/1 |
 | `ToolBar` | `ToolStrip` | partial | 9/11 | 2/3 |
 | `ToolBarButton` | `ToolStripButton` | mapped | 12/12 | – |
@@ -159,7 +159,6 @@ only where its behaviour is clear.
 | `PrintDocument` | `#if WINFORMS_ORIGINAL` | No printing support. |
 | `PrintPreviewControl` | placeholder | No printing support. |
 | `PrintPreviewDialog` | `#if WINFORMS_ORIGINAL` | No printing support. |
-| `ThreadExceptionDialog` | `#if WINFORMS_ORIGINAL` | Created in code, not designed; NativeForms has no stock exception dialog. |
 | `ToolStripContainer` | placeholder | No tool strip container (docking tool strips at the form's edges) yet. |
 | `ToolStripContentPanel` | placeholder | Part of ToolStripContainer. |
 | `ToolStripOverflow` | `#if WINFORMS_ORIGINAL` | Created by the tool strip itself, never designed. |
@@ -984,6 +983,10 @@ Derives from `TextBoxBase`.
 - Methods:
   - mapped: `AutoCompleteCustomSource.Add`, `AutoCompleteCustomSource.AddRange`
 
+### `ThreadExceptionDialog` → `ThreadExceptionDialog` (mapped)
+
+Derives from `Form`. Created in code around the exception, never designed; Application.OnThreadException shows it when nobody handles Application.ThreadException (#609).
+
 ### `Timer` → `Timer` (mapped)
 
 - Properties:
@@ -1558,4 +1561,5 @@ A column style of the table style that applies becomes a typed DataGridView colu
 | `System.Windows.Forms.ToolStripStatusLabelBorderSides` | `Hawkynt.NativeForms.ToolStripStatusLabelBorderSides` | – | – |
 | `System.Windows.Forms.ToolTipIcon` | `Hawkynt.NativeForms.ToolTipIcon` | – | – |
 | `System.Windows.Forms.TreeViewDrawMode` | `Hawkynt.NativeForms.TreeViewDrawMode` | – | – |
+| `System.Windows.Forms.UnhandledExceptionMode` | `Hawkynt.NativeForms.UnhandledExceptionMode` | – | – |
 | `System.Windows.Forms.View` | `Hawkynt.NativeForms.ListViewView` | – | – |

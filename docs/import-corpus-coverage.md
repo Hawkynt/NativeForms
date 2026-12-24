@@ -10,7 +10,7 @@ corpus form sets or subscribes it. Each member is counted for the type that decl
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
 40 samples, 129 converted forms and user controls; 46 of
-77 mapped designable types are used, 31 are untested.
+78 mapped designable types are used, 32 are untested.
 
 ## Types
 
