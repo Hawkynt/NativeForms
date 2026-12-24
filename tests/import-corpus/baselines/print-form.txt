@@ -6,7 +6,6 @@ Form1.Designer.cs | Button.Size | Same | 1
 Form1.Designer.cs | Button.TabIndex | Same | 1
 Form1.Designer.cs | Button.Text | Same | 1
 Form1.Designer.cs | CS0123 | NeedsAttention | 1
-Form1.Designer.cs | CS1061 | NeedsAttention | 1
 Form1.Designer.cs | Dispose | Adjusted | 1
 Form1.Designer.cs | Font | Adjusted | 2
 Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -24,7 +23,7 @@ Form1.Designer.cs | Label.Text | Same | 1
 Form1.Designer.cs | button1.UseVisualStyleBackColor | Adjusted | 1
 Form1.Designer.cs | component | Button | 1
 Form1.Designer.cs | component | Label | 1
-Form1.Designer.cs | component | PrintDocument | 1
+Form1.Designer.cs | printDocument1 (PrintDocument) | NeedsAttention | 1
 Form1.Designer.cs | source | Button | 1
 Form1.Designer.cs | source | Form | 1
 Form1.Designer.cs | source | Label | 1
@@ -55,14 +54,12 @@ Form1.Designer.cs | this.label1.Name | Mapped | 1
 Form1.Designer.cs | this.label1.Size | Mapped | 1
 Form1.Designer.cs | this.label1.TabIndex | Mapped | 1
 Form1.Designer.cs | this.label1.Text | Mapped | 1
-Form1.Designer.cs | this.printDocument1 | Mapped | 1
-Form1.Designer.cs | this.printDocument1.PrintPage | Mapped | 1
-Form1.cs | CS0103 | NeedsAttention | 2
-Form1.cs | CS0144 | NeedsAttention | 2
+Form1.cs | CS0103 | NeedsAttention | 1
+Form1.cs | CS0144 | NeedsAttention | 1
 Form1.cs | CS0246 | NeedsAttention | 1
-Form1.cs | CS1061 | NeedsAttention | 2
+Form1.cs | CS1061 | NeedsAttention | 1
 Form1.cs | CS1069 | NeedsAttention | 4
-Form1.cs | PrintDocument1_PrintPage | NeedsAttention | 1
+Form1.cs | printDocument1.Print(); | NeedsAttention | 1
 Program.cs | Application.Run | Adjusted | 1
 Program.cs | CS0246 | NeedsAttention | 2
 Program.cs | Initialize | Adjusted | 1

@@ -1,13 +1,13 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 63
-members mapped: 1057
-members not mapped: 229
+members dropped: 61
+members mapped: 1025
+members not mapped: 263
 members unsupported: 81
-types mapped: 63
+types mapped: 58
 types partial: 19
-types unsupported: 11
+types unsupported: 16
 
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
@@ -210,9 +210,43 @@ member MenuItem.MergeOrder: unsupported
 member MenuItem.MergeType: unsupported
 member MenuItem.OwnerDraw: unsupported
 member MenuItem.Select: unsupported
+member PageSetupDialog.AllowMargins: not mapped
+member PageSetupDialog.AllowOrientation: not mapped
+member PageSetupDialog.AllowPaper: not mapped
+member PageSetupDialog.AllowPrinter: not mapped
+member PageSetupDialog.Document: not mapped
+member PageSetupDialog.EnableMetric: not mapped
+member PageSetupDialog.MinMargins: not mapped
+member PageSetupDialog.ShowHelp: not mapped
+member PageSetupDialog.ShowNetwork: not mapped
 member Panel.AutoSize: not mapped
 member Panel.AutoSizeChanged: not mapped
 member Panel.AutoSizeMode: not mapped
+member PrintDialog.AllowCurrentPage: not mapped
+member PrintDialog.AllowPrintToFile: not mapped
+member PrintDialog.AllowSelection: not mapped
+member PrintDialog.AllowSomePages: not mapped
+member PrintDialog.Document: not mapped
+member PrintDialog.PrintToFile: not mapped
+member PrintDialog.ShowHelp: not mapped
+member PrintDialog.ShowNetwork: not mapped
+member PrintDialog.UseEXDialog: not mapped
+member PrintDocument.BeginPrint: not mapped
+member PrintDocument.DocumentName: not mapped
+member PrintDocument.EndPrint: not mapped
+member PrintDocument.OriginAtMargins: not mapped
+member PrintDocument.PrintPage: not mapped
+member PrintDocument.QueryPageSettings: not mapped
+member PrintPreviewControl.AutoZoom: not mapped
+member PrintPreviewControl.Columns: not mapped
+member PrintPreviewControl.Document: not mapped
+member PrintPreviewControl.Rows: not mapped
+member PrintPreviewControl.StartPage: not mapped
+member PrintPreviewControl.StartPageChanged: not mapped
+member PrintPreviewControl.UseAntiAlias: not mapped
+member PrintPreviewControl.Zoom: not mapped
+member PrintPreviewDialog.Document: not mapped
+member PrintPreviewDialog.UseAntiAlias: not mapped
 member ScrollBar.ScaleScrollBarForDpiChange: not mapped
 member StatusBar.DrawItem: unsupported
 member StatusBarPanel.Alignment: unsupported
@@ -335,7 +369,12 @@ type Form: partial
 type GroupBox: partial
 type ImageList: partial
 type MenuItem: partial
+type PageSetupDialog: unsupported
 type Panel: partial
+type PrintDialog: unsupported
+type PrintDocument: unsupported
+type PrintPreviewControl: unsupported
+type PrintPreviewDialog: unsupported
 type StatusBar: partial
 type StatusBarPanel: partial
 type ThreadExceptionDialog: unsupported
