@@ -1,16 +1,22 @@
 name: Generate
 
-# The derived files: every screenshot in docs/screenshots and every package API reference
-# (README.md / REFERENCE.md), regenerated on every working-branch push and committed straight back
-# onto that branch, and again on main after every merge-train landing (the train dispatches this;
-# whatever changed comes back as a `generated` pull request). Nothing here is copied by hand.
+# The derived files: every screenshot in docs/screenshots, every package API reference
+# (README.md / REFERENCE.md), the import documents generated from the mapping table and the corpus
+# baselines, and on main the wide corpus baselines themselves. Regenerated on every working-branch push
+# and committed straight back onto that branch, and again on main after every merge-train landing (the
+# train dispatches this; whatever changed comes back as a `generated` pull request). The merge train
+# does not hold a batch to these files (ci.yml), so this is what keeps main current. Nothing here is
+# copied by hand.
 #
 #   gtk      the gallery (autopilot captures and the --shoot pages), the designer scenes
 #            (nativeforms-designer --shoot) and the PrintQuote example, all on Xvfb
 #   win32    the gallery pages through the Win32 backend, for the comparison strips
 #   cocoa    the same through AppKit; reporting, so a failed probe keeps the old strips
-#   commit   composes the strips, keeps pictures whose only change is the clock, regenerates the
-#            API reference and commits what changed
+#   corpus   main only: the wide import corpus, headless, regressions only; its actual outcomes become
+#            the wide baselines. A pull request no longer refreshes them (ci.yml)
+#   commit   composes the strips, keeps pictures whose only change is the clock, takes the refreshed
+#            baselines, regenerates the API reference and the import documents and commits what
+#            changed, all of it in one commit (#584)
 on:
   push:
     branches-ignore: [main, merge-train]
@@ -142,12 +148,41 @@ jobs:
           path: ${{ runner.temp }}/shots/*.png
           if-no-files-found: error
 
+  corpus:
+    if: ${{ github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/import-cache
+          key: import-wide-${{ hashFiles('tests/import-corpus/sources.json') }}
+      # A regression fails the job and leaves the baselines as they are; only a passing run refreshes them.
+      - name: Run the wide set and refresh its baselines
+        run: >
+          python tests/import-corpus/run.py --set wide --headless --regressions-only --write-baselines
+          --cache "${{ runner.temp }}/import-cache"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baselines
+          path: tests/import-corpus/baselines/*.txt
+          if-no-files-found: error
+
   commit:
-    needs: [gtk, win32, cocoa]
-    # The GTK pictures and the API reference do not wait for the other two platforms to succeed.
+    needs: [gtk, win32, cocoa, corpus]
+    # The GTK pictures and the API reference do not wait for the other platforms or the corpus to succeed.
     if: ${{ !cancelled() && needs.gtk.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -167,13 +202,31 @@ jobs:
         run: |
           scripts/update-screenshots.sh "${{ runner.temp }}/artifacts/gtk/docs" docs/screenshots
           scripts/update-screenshots.sh "${{ runner.temp }}/backends" docs/screenshots/backends
+      - name: Take the refreshed wide baselines
+        if: ${{ needs.corpus.result == 'success' }}
+        run: cp "${{ runner.temp }}/artifacts/baselines/"*.txt tests/import-corpus/baselines/
       - name: Build
         run: dotnet build NativeForms.sln --configuration Release
       - name: Regenerate the API reference
         uses: Hawkynt/RepositoryTemplate/package-readme@v1
         with:
           mode: write
-      - uses: Hawkynt/RepositoryTemplate/commit-generated-file@v1
-        with:
-          file: docs/screenshots/*.png docs/screenshots/backends/*.png */README.md */REFERENCE.md
-          message: '* docs: regenerate the screenshots and the API reference'
+      # docs/winforms-import.md, docs/import-corpus-coverage.md (from the baselines above) and
+      # WinFormsCoverage.baseline. A mapping row that regressed fails the tests without being written;
+      # the other documents are still committed.
+      - name: Regenerate the import documents
+        continue-on-error: true
+        env:
+          NATIVEFORMS_REGENERATE_DOCS: '1'
+        run: >
+          dotnet test NativeForms.Design.Tests --configuration Release --no-build
+          --filter "FullyQualifiedName~WinFormsMappingTests"
+      - name: Commit what changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: >-
+            docs/screenshots/*.png docs/screenshots/backends/*.png */README.md */REFERENCE.md
+            docs/winforms-import.md docs/import-corpus-coverage.md
+            NativeForms.Design.Tests/Import/WinFormsCoverage.baseline tests/import-corpus/baselines/*.txt
+          MESSAGE: '* regenerate the screenshots, the API reference, the import documents and the wide baselines'
+        run: .github/workflows/scripts/commit-generated.sh
