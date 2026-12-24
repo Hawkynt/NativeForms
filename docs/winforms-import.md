@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 48 |
-| partial | 15 |
-| unsupported | 30 |
+| mapped | 51 |
+| partial | 23 |
+| unsupported | 19 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 869 |
-| translate | 5 |
+| native | 914 |
+| translate | 46 |
 | compat | 2 |
-| drop | 42 |
-| unsupported | 13 |
-| not mapped yet | 493 |
+| drop | 60 |
+| unsupported | 89 |
+| not mapped yet | 321 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -61,13 +61,13 @@ only where its behaviour is clear.
 | `ColorDialog` | `ColorDialog` | mapped | 6/6 | – |
 | `ColumnHeader` | `ColumnHeader` | mapped | 7/7 | – |
 | `ComboBox` | `ComboBox` | mapped | 14/14 | 8/8 |
-| `ContextMenu` | – | unsupported | 0/1 | 0/2 |
+| `ContextMenu` | `ContextMenuStrip` | partial | 0/1 | 2/2 |
 | `ContextMenuStrip` | `ContextMenuStrip` | mapped | – | – |
-| `DataGrid` | – | unsupported | 0/32 | 0/14 |
-| `DataGridBoolColumn` | – | unsupported | 0/4 | 0/3 |
-| `DataGridTableStyle` | – | unsupported | 0/20 | 0/20 |
+| `DataGrid` | `DataGridView` | partial | 25/33 | 1/14 |
+| `DataGridBoolColumn` | `DataGridViewColumn` | partial | 4/4 | 0/3 |
+| `DataGridTableStyle` | `DataGridView` | partial | 13/21 | 0/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
-| `DataGridTextBoxColumn` | – | unsupported | 0/2 | – |
+| `DataGridTextBoxColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
 | `DataGridView` | `DataGridView` | partial | 29/42 | 26/117 |
 | `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
@@ -78,7 +78,7 @@ only where its behaviour is clear.
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
-| `Form` | `Form` | partial | 30/34 | 21/23 |
+| `Form` | `Form` | partial | 32/36 | 21/23 |
 | `GroupBox` | `GroupBox` | partial | 2/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
@@ -87,10 +87,10 @@ only where its behaviour is clear.
 | `LinkLabel` | `LinkLabel` | partial | 1/13 | 1/1 |
 | `ListBox` | `ListBox` | mapped | 13/13 | 3/3 |
 | `ListView` | `ListView` | mapped | 33/33 | 23/23 |
-| `MainMenu` | – | unsupported | 0/1 | 0/1 |
+| `MainMenu` | `MenuStrip` | mapped | 1/1 | 1/1 |
 | `MaskedTextBox` | `MaskedTextBox` | mapped | 18/18 | 5/5 |
 | `MdiClient` | – | unsupported | – | – |
-| `MenuItem` | – | unsupported | 0/12 | 0/5 |
+| `MenuItem` | `ToolStripMenuItem` | partial | 8/13 | 2/5 |
 | `MenuStrip` | `MenuStrip` | partial | 0/1 | 2/2 |
 | `MonthCalendar` | `MonthCalendar` | mapped | 18/18 | 3/3 |
 | `NotifyIcon` | `NotifyIcon` | mapped | 8/8 | 10/10 |
@@ -111,8 +111,8 @@ only where its behaviour is clear.
 | `SplitContainer` | `SplitContainer` | mapped | 16/16 | 3/3 |
 | `Splitter` | `Splitter` | mapped | 3/3 | 2/2 |
 | `SplitterPanel` | `Panel` | mapped | – | – |
-| `StatusBar` | – | unsupported | 0/3 | 0/2 |
-| `StatusBarPanel` | – | unsupported | 0/11 | – |
+| `StatusBar` | `StatusStrip` | partial | 3/3 | 1/2 |
+| `StatusBarPanel` | `ToolStripStatusLabel` | partial | 7/11 | – |
 | `StatusStrip` | `StatusStrip` | mapped | 1/1 | – |
 | `TabControl` | `TabControl` | mapped | 11/11 | 7/7 |
 | `TabPage` | `TabPage` | mapped | 4/4 | – |
@@ -120,8 +120,8 @@ only where its behaviour is clear.
 | `TextBox` | `TextBox` | mapped | 10/10 | 1/1 |
 | `ThreadExceptionDialog` | – | unsupported | – | – |
 | `Timer` | `Timer` | mapped | 3/3 | 1/1 |
-| `ToolBar` | – | unsupported | 0/11 | 0/3 |
-| `ToolBarButton` | – | unsupported | 0/11 | – |
+| `ToolBar` | `ToolStrip` | partial | 9/11 | 2/3 |
+| `ToolBarButton` | `ToolStripButton` | mapped | 12/12 | – |
 | `ToolStrip` | `ToolStrip` | partial | 4/18 | 1/11 |
 | `ToolStripButton` | `ToolStripButton` | mapped | 3/3 | 2/2 |
 | `ToolStripComboBox` | `ToolStripComboBox` | mapped | 12/12 | 6/6 |
@@ -153,27 +153,16 @@ only where its behaviour is clear.
 | `BindingNavigator` | placeholder | No record navigator; NativeForms binds to view models (Bind) instead of currency managers. |
 | `BindingSource` | `#if WINFORMS_ORIGINAL` | No currency manager; bind to a view model member with Bind. |
 | `Chart` | placeholder | No chart control; the WinForms chart is a separate package (System.Windows.Forms.DataVisualization) for .NET Framework. |
-| `ContextMenu` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use ContextMenuStrip. |
-| `DataGrid` | placeholder | Removed from .NET; use DataGridView. |
-| `DataGridBoolColumn` | `#if WINFORMS_ORIGINAL` | Removed from .NET along with DataGrid. |
-| `DataGridTableStyle` | `#if WINFORMS_ORIGINAL` | Removed from .NET along with DataGrid. |
 | `DataGridTextBox` | placeholder | Removed from .NET along with DataGrid. |
-| `DataGridTextBoxColumn` | `#if WINFORMS_ORIGINAL` | Removed from .NET along with DataGrid. |
 | `DataGridViewComboBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
 | `DataGridViewTextBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
-| `MainMenu` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use MenuStrip. |
 | `MdiClient` | placeholder | NativeForms has no MDI. |
-| `MenuItem` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use ToolStripMenuItem. |
 | `PageSetupDialog` | `#if WINFORMS_ORIGINAL` | No printing support. |
 | `PrintDialog` | `#if WINFORMS_ORIGINAL` | No printing support. |
 | `PrintDocument` | `#if WINFORMS_ORIGINAL` | No printing support. |
 | `PrintPreviewControl` | placeholder | No printing support. |
 | `PrintPreviewDialog` | `#if WINFORMS_ORIGINAL` | No printing support. |
-| `StatusBar` | placeholder | Removed from .NET; use StatusStrip. |
-| `StatusBarPanel` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use ToolStripStatusLabel. |
 | `ThreadExceptionDialog` | `#if WINFORMS_ORIGINAL` | Created in code, not designed; NativeForms has no stock exception dialog. |
-| `ToolBar` | placeholder | Removed from .NET; use ToolStrip. |
-| `ToolBarButton` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use ToolStripButton. |
 | `ToolStripContainer` | placeholder | No tool strip container (docking tool strips at the form's edges) yet. |
 | `ToolStripContentPanel` | placeholder | Part of ToolStripContainer. |
 | `ToolStripOverflow` | `#if WINFORMS_ORIGINAL` | Created by the tool strip itself, never designed. |
@@ -238,9 +227,175 @@ Derives from `ListControl`.
 - Methods:
   - mapped: `AutoCompleteCustomSource.Add`, `AutoCompleteCustomSource.AddRange`, `Items.Add`, `Items.AddRange`
 
+### `ContextMenu` → `ContextMenuStrip` (partial)
+
+Derives from `Menu`. Control.ContextMenu becomes Control.ContextMenuStrip.
+
+- Properties:
+  - unsupported:
+    - `RightToLeft` (`#if WINFORMS_ORIGINAL`): NativeForms drop-downs lay their items out left to right.
+
+- Events:
+  - mapped with a difference:
+    - `Collapse` (→ `Closed`): The handler also gets the close reason.
+    - `Popup` (→ `Opening`): The handler can also cancel the menu through e.Cancel.
+
+- Methods:
+  - mapped: `MenuItems.Add` (→ `Items.Add`), `MenuItems.AddRange` (→ `Items.AddRange`), `Show`
+
 ### `ContextMenuStrip` → `ContextMenuStrip` (mapped)
 
 Derives from `ToolStripDropDownMenu`. NativeForms' ContextMenuStrip is a component, not a control: the ToolStripDropDown members carry over, the control ones do not.
+
+### `DataGrid` → `DataGridView` (partial)
+
+Derives from `Control`. One table: the table style for DataMember gives typed columns bound by name; relations, parent rows and navigation have no counterpart.
+
+- Properties:
+  - mapped: `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `PreferredRowHeight` (→ `RowHeight`), `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible` (→ `ShowRowHeaders`)
+  - mapped with a difference:
+    - `DataSource`: A DataTable shows its rows, a DataSet the table DataMember names.
+  - translated:
+    - `AllowSorting` (Each column's SortMode is Automatic, or NotSortable when it is false.)
+    - `AlternatingBackColor` (set: `{target}.AlternatingRows = true; {target}.AlternatingRowColor = {value};`; read: `{target}.AlternatingRowColor`)
+    - `CaptionBackColor` (The caption is a Label of its own above the grid, named after the grid with Caption appended, in the WinForms caption colours and bold font; CaptionVisible = false leaves it out.)
+    - `CaptionFont` (The caption is a Label of its own above the grid, named after the grid with Caption appended, in the WinForms caption colours and bold font; CaptionVisible = false leaves it out.)
+    - `CaptionForeColor` (The caption is a Label of its own above the grid, named after the grid with Caption appended, in the WinForms caption colours and bold font; CaptionVisible = false leaves it out.)
+    - `CaptionText` (The caption is a Label of its own above the grid, named after the grid with Caption appended, in the WinForms caption colours and bold font; CaptionVisible = false leaves it out.)
+    - `CaptionVisible` (The caption is a Label of its own above the grid, named after the grid with Caption appended, in the WinForms caption colours and bold font; CaptionVisible = false leaves it out.)
+    - `CurrentRowIndex` (set: `{target}.SelectedRowIndex = {value};`; read: `{target}.SelectedRowIndex`)
+    - `DataMember` (Picks the table of a DataSet DataSource, and the table style of that name.)
+    - `GridLineStyle` (None hides the grid lines (ShowGridLines), Solid shows them.)
+    - `PreferredColumnWidth` (The width of the columns that set none.)
+    - `TableStyles` (The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; other table styles are reported.)
+  - dropped:
+    - `AllowNavigation`: DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for.
+    - `FlatMode`: The grid is drawn flat, in the theme.
+    - `LinkColor`: No links to related rows are shown.
+    - `ParentRowsBackColor`: Parent rows only show after navigating to related rows, which DataGridView does not do.
+    - `ParentRowsForeColor`: Parent rows only show after navigating to related rows, which DataGridView does not do.
+    - `ParentRowsLabelStyle`: Parent rows only show after navigating to related rows, which DataGridView does not do.
+    - `ParentRowsVisible`: Parent rows only show after navigating to related rows, which DataGridView does not do.
+  - unsupported:
+    - `BackgroundColor` (`#if WINFORMS_ORIGINAL`): The area below the rows has the theme's colour (DataGridView.BackgroundColor, #448).
+    - `BorderStyle` (`#if WINFORMS_ORIGINAL`): The grid draws the theme's border.
+    - `GridLineColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `HeaderBackColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `HeaderFont` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `HeaderForeColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `SelectionBackColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `SelectionForeColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+
+- Events:
+  - mapped with a difference:
+    - `CurrentCellChanged` (→ `SelectionChanged`): Raised when the selected row changes; moving to another column of the same row does not raise it.
+  - unsupported:
+    - `AllowNavigationChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
+    - `BackButtonClick` (`#if WINFORMS_ORIGINAL`): DataGridView shows one table and never navigates to related rows.
+    - `BackgroundColorChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
+    - `BorderStyleChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
+    - `CaptionVisibleChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
+    - `DataSourceChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
+    - `FlatModeChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
+    - `Navigate` (`#if WINFORMS_ORIGINAL`): DataGridView shows one table and never navigates to related rows.
+    - `ParentRowsLabelStyleChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
+    - `ParentRowsVisibleChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
+    - `ReadOnlyChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
+    - `Scroll` (`#if WINFORMS_ORIGINAL`): DataGridView raises no Scroll event.
+    - `ShowParentDetailsButtonClick` (`#if WINFORMS_ORIGINAL`): DataGridView shows one table and never navigates to related rows.
+
+- Methods:
+  - translated:
+    - `SetDataBinding` (DataSource is the table DataMember names.)
+    - `TableStyles.Add` (See TableStyles.)
+    - `TableStyles.AddRange` (See TableStyles.)
+    - `Select` (call: `{target}.SelectedRowIndex = {0};`)
+  - dropped:
+    - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+    - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+
+### `DataGridBoolColumn` → `DataGridViewColumn` (partial)
+
+Derives from `DataGridColumnStyle`. A check column.
+
+- Properties:
+  - translated:
+    - `FalseValue` (Unchecking a cell writes it.)
+    - `NullValue` (A cell equal to it shows unchecked.)
+    - `TrueValue` (A cell equal to it is checked; checking a cell writes it.)
+  - dropped:
+    - `AllowNull`: A check column has two states, which is what AllowNull = false asks for; a DBNull cell shows unchecked.
+
+- Events:
+  - unsupported:
+    - `AllowNullChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
+    - `FalseValueChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
+    - `TrueValueChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
+
+### `DataGridTableStyle` → `DataGridView` (partial)
+
+The table style that applies is folded into the grid and its columns at import.
+
+- Properties:
+  - mapped: `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `PreferredRowHeight` (→ `RowHeight`), `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible` (→ `ShowRowHeaders`)
+  - translated:
+    - `AllowSorting` (Each column's SortMode is Automatic, or NotSortable when it is false.)
+    - `AlternatingBackColor` (set: `{target}.AlternatingRows = true; {target}.AlternatingRowColor = {value};`; read: `{target}.AlternatingRowColor`)
+    - `DataGrid` (The grid the settings go to.)
+    - `GridColumnStyles` (The grid's columns, in order.)
+    - `GridLineStyle` (None hides the grid lines (ShowGridLines), Solid shows them.)
+    - `MappingName` (Picks the table style for the grid's DataMember.)
+    - `PreferredColumnWidth` (The width of the columns that set none.)
+  - dropped:
+    - `LinkColor`: No links to related rows are shown.
+  - unsupported:
+    - `BackColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `ForeColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `GridLineColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `HeaderBackColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `HeaderFont` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `HeaderForeColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `SelectionBackColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `SelectionForeColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+
+- Events:
+  - unsupported:
+    - `AllowSortingChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `AlternatingBackColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `BackColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `ColumnHeadersVisibleChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `ForeColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `GridLineColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `GridLineStyleChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `HeaderBackColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `HeaderFontChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `HeaderForeColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `LinkColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `LinkHoverColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `MappingNameChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `PreferredColumnWidthChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `PreferredRowHeightChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `ReadOnlyChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `RowHeaderWidthChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `RowHeadersVisibleChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `SelectionBackColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+    - `SelectionForeColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+
+- Methods:
+  - translated:
+    - `GridColumnStyles.Add` (See GridColumnStyles.)
+    - `GridColumnStyles.AddRange` (See GridColumnStyles.)
+
+### `DataGridTextBoxColumn` → `DataGridViewColumn` (mapped)
+
+Derives from `DataGridColumnStyle`. A text column.
+
+- Properties:
+  - translated:
+    - `Format` (The cell shows an IFormattable value formatted with it.)
+    - `FormatInfo` (Values are formatted with the current culture.)
+  - dropped:
+    - `PropertyDescriptor`: Set by the grid at run time from MappingName; the column reads the field by name.
 
 ### `DataGridView` → `DataGridView` (partial)
 
@@ -353,6 +508,10 @@ Derives from `ContainerControl`.
     - `Icon` (image): A resource icon becomes SetIcon with its decoded pixels.
     - `ShowIcon`: Off, only Win32 has a caption icon to hide; other window managers draw none.
     - `ShowInTaskbar`: An owned form has no taskbar button of its own either way (WinForms gives it one).
+  - translated:
+    - `Menu` (set: `{value}.Dock = DockStyle.Top; {target}.Controls.Add({value});`; read: `global::System.Linq.Enumerable.FirstOrDefault(global::System.Linq.Enumerable.OfType<MenuStrip>({target}.Controls))`): The MainMenu becomes a MenuStrip docked at the top of the client area. In InitializeComponent the form grows by the strip's height and its other controls move down, so the layout keeps its place (#468).
+  - dropped:
+    - `AutoScaleBaseSize`: The .NET Framework 1.x scaling base; NativeForms scales at the form by AutoScaleMode and AutoScaleDimensions.
   - unsupported:
     - `IsMdiContainer` (`#if WINFORMS_ORIGINAL`): NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL.
   - not mapped yet: `AutoSize`, `AutoSizeMode`, `MdiChildrenMinimizedAnchorBottom`
@@ -462,6 +621,19 @@ Derives from `Control`.
 - Methods:
   - mapped: `Columns.Add`, `Columns.AddRange`, `Groups.Add`, `Groups.AddRange`, `Items.Add`, `Items.AddRange`
 
+### `MainMenu` → `MenuStrip` (mapped)
+
+Derives from `Menu`. Form.Menu docks it at the top of the form (see Form.Menu).
+
+- Properties:
+  - mapped: `RightToLeft` (enum)
+
+- Events:
+  - mapped: `Collapse` (→ `MenuDeactivate`)
+
+- Methods:
+  - mapped: `MenuItems.Add` (→ `Items.Add`), `MenuItems.AddRange` (→ `Items.AddRange`)
+
 ### `MaskedTextBox` → `MaskedTextBox` (mapped)
 
 Derives from `TextBoxBase`.
@@ -471,6 +643,32 @@ Derives from `TextBoxBase`.
 
 - Events:
   - mapped: `IsOverwriteModeChanged`, `MaskChanged`, `MaskInputRejected`, `TextAlignChanged`, `TypeValidationCompleted`
+
+### `MenuItem` → `ToolStripMenuItem` (partial)
+
+Derives from `Menu`. An item whose Text is "-" becomes a ToolStripSeparator; new MenuItem(text, onClick[, shortcut]) and new MenuItem(text, items) become the ToolStripMenuItem constructors.
+
+- Properties:
+  - mapped: `Checked`, `Enabled`, `Shortcut` (shortcut), `ShowShortcut` (→ `ShowShortcutKeys`), `Text`, `Visible`
+  - translated:
+    - `Index` (Left out: the order of MenuItems.AddRange gives the position.)
+    - `RadioCheck` (set: `{target}.CheckedGroup = {value} ? "RadioCheck" : null;`; read: `({target}.CheckedGroup != null)`): The item shows a bullet in a CheckedGroup. In InitializeComponent each run of radio items between separators is a group of its own; checking one unchecks the others, which WinForms left to the handler.
+  - unsupported:
+    - `DefaultItem` (`#if WINFORMS_ORIGINAL`): Menu items have no font of their own yet (ToolStripItem.Font, #552), so the default item is not shown in bold.
+    - `MdiList` (`#if WINFORMS_ORIGINAL`): Waits on MDI and MenuStrip.MdiWindowListItem (#550).
+    - `MergeOrder` (`#if WINFORMS_ORIGINAL`): Menu merging waits on ToolStripItem.MergeIndex (#552).
+    - `MergeType` (`#if WINFORMS_ORIGINAL`): Menu merging waits on ToolStripItem.MergeAction (#552).
+    - `OwnerDraw` (`#if WINFORMS_ORIGINAL`): The menu draws its items in the theme; there is no owner draw.
+
+- Events:
+  - mapped: `Click`, `Popup` (→ `DropDownOpening`)
+  - unsupported:
+    - `DrawItem` (`#if WINFORMS_ORIGINAL`): The menu draws its items in the theme; there is no owner draw.
+    - `MeasureItem` (`#if WINFORMS_ORIGINAL`): The menu measures its items itself; there is no owner draw.
+    - `Select` (`#if WINFORMS_ORIGINAL`): Menu items raise no event when the pointer or the keyboard highlights them.
+
+- Methods:
+  - mapped: `MenuItems.Add` (→ `DropDownItems.Add`), `MenuItems.AddRange` (→ `DropDownItems.AddRange`), `PerformClick`
 
 ### `MenuStrip` → `MenuStrip` (partial)
 
@@ -660,6 +858,44 @@ Derives from `Control`.
 
 Derives from `Panel`. SplitContainer.Panel1 and Panel2 are plain panels in NativeForms.
 
+### `StatusBar` → `StatusStrip` (partial)
+
+Derives from `Control`. Docked at the bottom unless it sets Dock, as a StatusBar is.
+
+- Properties:
+  - mapped: `Panels` (through `Panels.Add`; → `Items.Add`), `SizingGrip`
+  - translated:
+    - `ShowPanels` (Without panels the bar's Text goes to a spring ToolStripStatusLabel of its own, named after the bar with Text appended, and the panels are hidden.)
+
+- Events:
+  - translated:
+    - `PanelClick` (Each panel's Click calls the handler with the panel as e.ClickedItem; the button, the click count and the position are not passed.)
+  - unsupported:
+    - `DrawItem` (`#if WINFORMS_ORIGINAL`): Owner-drawn panels have no counterpart; the label shows its text.
+
+- Methods:
+  - mapped: `Panels.Add` (→ `Items.Add`), `Panels.AddRange` (→ `Items.AddRange`)
+
+### `StatusBarPanel` → `ToolStripStatusLabel` (partial)
+
+- Properties:
+  - mapped: `Icon` (image), `Tag`, `Text`, `ToolTipText`
+  - translated:
+    - `AutoSize` (Spring springs; Contents and None size the label to its text.)
+    - `BorderStyle` (Sunken, the default, and Raised become a sunken or raised border on all sides; None has none.)
+  - dropped:
+    - `Name`: NativeForms tool strip items have no Name; the field identifies the item.
+  - unsupported:
+    - `Alignment` (`#if WINFORMS_ORIGINAL`): Status labels place their text themselves (ToolStripItem.TextAlign, #552).
+    - `MinWidth` (`#if WINFORMS_ORIGINAL`): Status labels have no minimum width.
+    - `Style` (`#if WINFORMS_ORIGINAL`): Owner-drawn panels have no counterpart; the label shows its text.
+    - `Width` (`#if WINFORMS_ORIGINAL`): Status labels size themselves to their text unless they spring (ToolStripItem.Width, #552).
+
+- Methods:
+  - dropped:
+    - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+    - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+
 ### `StatusStrip` → `StatusStrip` (mapped)
 
 Derives from `ToolStrip`.
@@ -726,6 +962,49 @@ Derives from `TextBoxBase`.
 
 - Events:
   - mapped: `Tick`
+
+### `ToolBar` → `ToolStrip` (partial)
+
+Derives from `Control`. Docked at the top unless it sets Dock, as a ToolBar is.
+
+- Properties:
+  - mapped: `Buttons` (through `Buttons.Add`; → `Items.Add`)
+  - translated:
+    - `DropDownArrows` (A drop-down button becomes a ToolStripSplitButton with an arrow of its own, or without arrows a ToolStripDropDownButton that opens on a click.)
+    - `ImageList` (Each button gets the list as its ToolStripItem.ImageList.)
+    - `ShowToolTips` (Without it the buttons' ToolTipText is left out, as WinForms shows none.)
+  - dropped:
+    - `Appearance`: Every NativeForms tool strip draws its buttons flat, in the theme, which is what Flat asks for; the designer does not write the raised default.
+    - `AutoSize`: A NativeForms tool strip is as tall as its items.
+    - `Divider`: NativeForms draws no line above a tool strip, which is what Divider = false asks for; the designer does not write the default.
+    - `TextAlign`: Tool strip items put their text beside the image, which is what Right asks for; the designer does not write Underneath, the default (ToolStripItem.TextImageRelation, #552).
+    - `Wrappable`: Items that do not fit go to the overflow button; with Wrappable = false WinForms cuts them off.
+  - unsupported:
+    - `BorderStyle` (`#if WINFORMS_ORIGINAL`): NativeForms tool strips have no border.
+    - `ButtonSize` (`#if WINFORMS_ORIGINAL`): Tool strip items size themselves to their image and text.
+
+- Events:
+  - translated:
+    - `ButtonClick` (Each button gets a Click handler of its own: its branch of the if or switch on e.Button, or an adapter that calls the original handler with the button as e.ClickedItem.)
+    - `ButtonDropDown` (Each drop-down button's DropDownOpening calls the handler with the button as e.ClickedItem.)
+  - unsupported:
+    - `AutoSizeChanged` (`#if WINFORMS_ORIGINAL`): A tool strip sizes itself; it raises no AutoSizeChanged.
+
+- Methods:
+  - mapped: `Buttons.Add` (→ `Items.Add`), `Buttons.AddRange` (→ `Items.AddRange`)
+
+### `ToolBarButton` → `ToolStripButton` (mapped)
+
+Style picks the item: PushButton a ToolStripButton, ToggleButton one that checks on click, Separator a ToolStripSeparator, DropDownButton a ToolStripSplitButton or ToolStripDropDownButton (ToolBar.DropDownArrows).
+
+- Properties:
+  - mapped: `Enabled`, `ImageIndex`, `ImageKey`, `Pushed` (→ `Checked`), `Tag`, `Text`, `ToolTipText`, `Visible`
+  - translated:
+    - `DropDownMenu` (The drop-down item's DropDown.)
+    - `PartialPush` (set: `{target}.CheckState = {value} ? CheckState.Indeterminate : {target}.CheckState == CheckState.Indeterminate ? CheckState.Unchecked : {target}.CheckState;`; read: `({target}.CheckState == CheckState.Indeterminate)`): Shown as the mixed check state.
+    - `Style` (Picks the item type; ToggleButton sets CheckOnClick.)
+  - dropped:
+    - `Name`: NativeForms tool strip items have no Name; the field identifies the item.
 
 ### `ToolStrip` → `ToolStrip` (partial)
 
@@ -959,6 +1238,8 @@ Members declared here apply to every type that derives from them.
 
 - Properties:
   - mapped: `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (enum), `AllowDrop`, `Anchor` (enum), `BackColor`, `BackgroundImage` (image), `BackgroundImageLayout` (enum), `CausesValidation`, `ContextMenuStrip`, `Cursor` (cursor), `Dock` (enum), `Enabled`, `Font` (font), `ForeColor`, `Location`, `Margin`, `MaximumSize`, `Name`, `Padding`, `RightToLeft` (enum), `Size`, `TabIndex`, `TabStop`, `Tag`, `Text`, `Visible`
+  - mapped with a difference:
+    - `ContextMenu` (→ `ContextMenuStrip`): The .NET Framework ContextMenu becomes a ContextMenuStrip (#468).
   - compat:
     - `UseWaitCursor` (from `Hawkynt.NativeForms.WinForms`)
   - dropped:
@@ -1145,16 +1426,30 @@ Derives from `ToolStripDropDown`.
 
 ### `Menu`
 
-- Properties:
-  - not mapped yet: `Tag`
-
-### `DataGridColumnStyle`
+MainMenu, ContextMenu and MenuItem become MenuStrip, ContextMenuStrip and ToolStripMenuItem (#468).
 
 - Properties:
-  - not mapped yet: `Alignment`, `HeaderText`, `MappingName`, `NullText`, `ReadOnly`, `Width`
+  - mapped: `Tag`
+
+### `DataGridColumnStyle` → `DataGridViewColumn`
+
+A column style of the table style that applies becomes a typed DataGridView column, bound by MappingName (#468).
+
+- Properties:
+  - mapped: `Alignment` (enum), `HeaderText`, `ReadOnly`, `Width`
+  - translated:
+    - `MappingName` (The column reads the field of this name from each DataRow or DataRowView row.)
+    - `NullText` (Shown for a DBNull cell; "(null)" unless set, as in WinForms.)
 
 - Events:
-  - not mapped yet: `AlignmentChanged`, `FontChanged`, `HeaderTextChanged`, `MappingNameChanged`, `NullTextChanged`, `ReadOnlyChanged`, `WidthChanged`
+  - unsupported:
+    - `AlignmentChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
+    - `FontChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
+    - `HeaderTextChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
+    - `MappingNameChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
+    - `NullTextChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
+    - `ReadOnlyChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
+    - `WidthChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
 
 ## Enums
 
