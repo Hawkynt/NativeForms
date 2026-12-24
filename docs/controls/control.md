@@ -130,6 +130,14 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 
 `Font`, `ForeColor`, `BackColor` and `Cursor` are **ambient**, exactly like WinForms: an unset control inherits the nearest ancestor's explicit value and finally the theme (cursor: `Cursors.Arrow`). `ResetFont()`/`ResetForeColor()`/`ResetBackColor()`/`ResetCursor()` return an explicitly set control to the ambient value. `Cursor.Position` reads the pointer's screen position outside a mouse event; `PointToClient(Cursor.Position)` gives it in a control's client space. The rarely-set slots live in one lazily allocated object, so all-default controls pay a single null reference.
 
+### Background image
+
+| Member | Description |
+|---|---|
+| `BackgroundImage` | An `IImage` painted over `BackColor` behind the content and children; `null` (default) for none. Not ambient. Owner-drawn surfaces paint it (panels, group boxes, tab pages, user controls, labels, buttons on their face, check boxes, radio buttons, picture boxes under the image, split containers, list views, tool/menu/status strips); a control that would otherwise be a platform widget is drawn by the toolkit while it has one. A `Form` hands it to its window, which paints it behind every child on Win32, GTK and Cocoa. An `AnimatedImage` shows the frame current when it paints |
+| `BackgroundImageLayout` | `ImageLayout.None` (top-left at its own size, top-right right to left), `Tile` (default; repeats from the top-left corner), `Center` (centred; a larger image starts at the corner), `Stretch` (fills the client area), `Zoom` (largest aspect-preserving fit, centred). A `ListView` defaults to `None`, its WinForms untiled picture |
+| `OwnerDrawnControl.PaintBackground(PaintEventArgs, Rectangle)` | What an owner-drawn `OnPaint` calls first: fills `BackColor` and paints the background image, clipped, without allocating (a tiled image is one draw per visible tile) |
+
 ### Painting
 
 | Method | Description |
@@ -187,6 +195,7 @@ Setting it to `false` is the escape hatch for a host that imposes a size a platf
 | `MouseMove` / `MouseEnter` / `MouseLeave` | Raised as the pointer moves over, enters and leaves the control — for every control, native or owner-drawn |
 | `TextChanged` | Raised after `Text` changes to a different value (realized or not) |
 | `BackColorChanged` / `ForeColorChanged` / `FontChanged` / `CursorChanged` | Raised after the **effective** ambient value changed — set or reset here, inherited from an ancestor that changed, or picked up by being added to (or removed from) a container. A child with its own value hears nothing when its parent's changes. Realizing or unrealizing is never reported as a change |
+| `BackgroundImageChanged` / `BackgroundImageLayoutChanged` | Raised after `BackgroundImage` (another image) or `BackgroundImageLayout` changed; assigning the current value raises nothing |
 | `EnabledChanged` | Raised after the effective `Enabled` changed — on the control, and on every descendant enabled on its own when an ancestor flips. Flipping the own flag under a disabled ancestor raises nothing |
 | `VisibleChanged` | Raised after the effective `Visible` changed. Showing a container raises it on the descendants that come into view with it; hiding one raises it on the container only (the WinForms rule). A container that hides its content wholesale — a collapsed `Expander` or `SplitContainer` panel — raises nothing on the children it hides |
 | `RightToLeftChanged` | Raised after the resolved text direction changed (set here or inherited); `Inherit` → the value inherited anyway raises nothing |
@@ -301,6 +310,7 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 - **`Refresh()` is not synchronous** and `Invalidate` is a no-op on native-widget controls (see painting, above).
 - **`DoDragDrop` is `void` and non-blocking** — no nested loop, no returned effect (see drag and drop, above).
 - **`Paint` is raised after `OnPaint`, not from it.** WinForms raises `Paint` from `Control.OnPaint`, so an override that skips `base` silences it; here the owner-drawn `OnPaint` is the control's drawing and the event follows it either way. Native widgets raise no `Paint` (see above). `OnLayout(LayoutEventArgs)` does not exist: the layout engine is the toolkit's own, and the `Layout` event is its hook.
+- **`BackgroundImage` is drawn by the toolkit.** A platform widget cannot paint one, so a button, label, check box, radio button or group box with a background image is owner-drawn while it has it; the controls whose content covers the whole client area (text boxes, list boxes, trees, grids, combo boxes) keep the property but do not show it, as in WinForms. A right-to-left form still shows its image (WinForms skips it on a mirrored form). `UseWaitCursor` is not on `Control` itself: the `Hawkynt.NativeForms.WinForms` compatibility package adds it (set on the control and every child, as WinForms does), and the importer maps it there.
 - **No `RegionChanged` or `StyleChanged`** — there is no `Region` and no `ControlStyles`, so nothing could raise them; the importer drops their handlers.
 - **`DpiChanged…Parent` follow the backend's notion of a scale change**: Win32 per-monitor `WM_DPICHANGED` and GTK's scale-factor or text-scale change raise them; Cocoa works in points and never does.
 

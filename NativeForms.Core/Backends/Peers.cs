@@ -248,6 +248,15 @@ public interface IWindowPeer : IContainerPeer {
   void SetOpacity(double opacity);
 
   /// <summary>
+  /// Paints <paramref name="image"/> over the window's background colour behind every child, laid out by
+  /// <paramref name="layout"/> through the core's shared layout (so a form places it exactly as a panel
+  /// does); <see langword="null"/> removes it. Win32 paints it in <c>WM_ERASEBKGND</c>, GTK in the
+  /// client layout's <c>draw</c> handler before the children, Cocoa in the content view's
+  /// <c>drawRect:</c>. The image is one this backend created.
+  /// </summary>
+  void SetBackgroundImage(IImage? image, ImageLayout layout) { }
+
+  /// <summary>
   /// Raised before the window commits to closing — from <c>WM_CLOSE</c> on Win32, the
   /// <c>delete-event</c> signal on GTK, or a <see cref="Close"/> call. Setting
   /// <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> vetoes the close and the window

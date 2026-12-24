@@ -55,31 +55,15 @@ public partial class ListView {
     }
   }
 
-  /// <summary>
-  /// A picture painted behind the items, at its own size from the top-left corner, or repeated over the
-  /// whole client area while <see cref="BackgroundImageTiled"/> is on. An animated image plays.
-  /// </summary>
-  public IImage? BackgroundImage {
-    get => _options?.BackgroundImage;
-    set {
-      if (ReferenceEquals(this.BackgroundImage, value))
-        return;
-
-      this.Opt.BackgroundImage = value;
-      this.Invalidate();
-    }
-  }
-
-  /// <summary>Whether <see cref="BackgroundImage"/> is repeated over the whole client area instead of drawn
-  /// once at the top-left corner. Defaults to <see langword="false"/>.</summary>
+  /// <summary>Whether <see cref="Control.BackgroundImage"/> is repeated over the whole client area instead of
+  /// drawn once at the top-left corner: a view of <see cref="Control.BackgroundImageLayout"/>, on for
+  /// <see cref="ImageLayout.Tile"/>. Turning it off lays the image out as <see cref="ImageLayout.None"/>, a list
+  /// view's default. Defaults to <see langword="false"/>.</summary>
   public bool BackgroundImageTiled {
-    get => _options?.BackgroundImageTiled ?? false;
+    get => this.BackgroundImageLayout == ImageLayout.Tile;
     set {
-      if (this.BackgroundImageTiled == value)
-        return;
-
-      this.Opt.BackgroundImageTiled = value;
-      this.Invalidate();
+      if (this.BackgroundImageTiled != value)
+        this.BackgroundImageLayout = value ? ImageLayout.Tile : ImageLayout.None;
     }
   }
 
@@ -103,21 +87,6 @@ public partial class ListView {
   private void RepaintHiddenSelection() {
     if (this.HideSelection && _selectedIndices.Count > 0)
       this.Invalidate();
-  }
-
-  /// <summary>Paints <see cref="BackgroundImage"/>: once at the top-left, or tiled over the client area.</summary>
-  private void PaintBackgroundImage(IGraphics g, int width, int height) {
-    if (this.CurrentFrameOf(this.BackgroundImage) is not { Width: > 0, Height: > 0 } image)
-      return;
-
-    if (!this.BackgroundImageTiled) {
-      g.DrawImage(image, new Rectangle(0, 0, image.Width, image.Height));
-      return;
-    }
-
-    for (var y = 0; y < height; y += image.Height)
-      for (var x = 0; x < width; x += image.Width)
-        g.DrawImage(image, new Rectangle(x, y, image.Width, image.Height));
   }
 
   /// <summary>Paints the frame <see cref="BorderStyle"/> asks for.</summary>

@@ -21,8 +21,6 @@ public partial class ListView {
     public BorderStyle BorderStyle = BorderStyle.Fixed3D;
     public bool Scrollable = true;
     public bool HideSelection = true;
-    public IImage? BackgroundImage;
-    public bool BackgroundImageTiled;
     public System.Drawing.Size TileSize;
     public bool LabelWrap = true;
     public ListViewAlignment Alignment = ListViewAlignment.Top;

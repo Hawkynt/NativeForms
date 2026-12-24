@@ -51,8 +51,8 @@ Inherits the common members of [`Control`](control.md).
 | `Alignment` | `ListViewAlignment` | `Top` | How the icon views flow: `Top`/`Default`/`SnapToGrid` fill rows left to right, `Left` fills columns top to bottom (ungrouped, non-virtual lists). |
 | `AllowColumnReorder` | `bool` | `false` | Whether a Details header can be dragged to another position; see `ColumnReordered` and `ColumnHeader.DisplayIndex`. |
 | `AutoArrange` | `bool` | `true` | Whether the icon views re-flow on resize. Off, the number of cells per row is kept from the first layout until `ArrangeIcons` or a view change. |
-| `BackgroundImage` | `IImage?` | `null` | An image painted behind the items, at the top-left or tiled. |
-| `BackgroundImageTiled` | `bool` | `false` | Whether `BackgroundImage` repeats across the client area. |
+| `BackgroundImage` / `BackgroundImageLayout` | `IImage?` / `ImageLayout` | `null` / `None` | From [`Control`](control.md#background-image), painted over `BackColor` behind the items. The layout defaults to `None` (untiled in the top-left corner). |
+| `BackgroundImageTiled` | `bool` | `false` | WinForms' switch over the layout: `true` is `BackgroundImageLayout = Tile`, `false` is `None`; it reads `true` while the layout is `Tile`. |
 | `BorderStyle` | `BorderStyle` | `Fixed3D` | The frame: `None`, or the themed border (`FixedSingle` and `Fixed3D` draw the same one). |
 | `CheckBoxes` | `bool` | `false` | Whether every item shows a themed check box; see `ListViewItem.Checked`. |
 | `CheckedIndices` | `IReadOnlyList<int>` | (live) | The indices of the currently checked items — a live view backed by the item states. |

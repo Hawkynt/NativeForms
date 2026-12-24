@@ -362,7 +362,9 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
 
     if (_window != 0) {
       CocoaWindowDelegate.Detach(_window, _delegate);
-      CocoaExternalDrop.Forget(CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView")));
+      var content = CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView"));
+      CocoaExternalDrop.Forget(content);
+      _backgrounds.TryRemove(content, out _);
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("close"));
     }
 
@@ -457,6 +459,46 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
   public void SetOpacity(double opacity) {
     if (_window != 0)
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setAlphaValue:"), opacity);
+  }
+
+  /// <summary>The windows painting a background image, by content view: what the content view's
+  /// <c>drawRect:</c> asks, since that view is a bare canvas-class view with no canvas behind it.</summary>
+  private static readonly System.Collections.Concurrent.ConcurrentDictionary<nint, CocoaWindowPeer> _backgrounds = new();
+
+  private IImage? _backgroundImage;
+  private ImageLayout _backgroundLayout;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Painted by the content view's own <c>drawRect:</c>, which AppKit runs before the subviews, over
+  /// the window's background colour. A view that draws itself is redrawn whole when the window
+  /// resizes, so a stretched or zoomed image follows the size.
+  /// </remarks>
+  public void SetBackgroundImage(IImage? image, ImageLayout layout) {
+    _backgroundImage = image;
+    _backgroundLayout = layout;
+    var content = _window == 0 ? 0 : CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView"));
+    if (content == 0)
+      return;
+
+    if (image is null)
+      _backgrounds.TryRemove(content, out _);
+    else
+      _backgrounds[content] = this;
+
+    CocoaRuntime.SendVoid(content, CocoaRuntime.sel_registerName("setNeedsDisplay:"), true);
+  }
+
+  /// <summary>Paints the background image of the window whose content view is <paramref name="view"/>; <see langword="false"/> when it has none.</summary>
+  internal static bool DrawBackground(nint view, nint context) {
+    if (!_backgrounds.TryGetValue(view, out var window) || window._backgroundImage is not { } image)
+      return false;
+
+    var frame = CocoaRuntime.SendRect(view, CocoaRuntime.sel_registerName("bounds"));
+    var bounds = new Rectangle(0, 0, (int)Math.Ceiling(frame.Width), (int)Math.Ceiling(frame.Height));
+    using var graphics = new CocoaGraphics(context);
+    BackgroundImageRenderer.Paint(graphics, image, window._backgroundLayout, bounds, bounds);
+    return true;
   }
 
   /// <inheritdoc/>

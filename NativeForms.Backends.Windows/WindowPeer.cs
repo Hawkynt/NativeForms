@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Backends.Windows;
 
@@ -490,6 +491,36 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
     Win32Opacity.Apply(Handle, _opacity, _transparencyKey);
   }
 
+  private IImage? _backgroundImage;
+  private ImageLayout _backgroundLayout;
+  private Win32Graphics? _eraseGraphics;
+
+  /// <inheritdoc/>
+  public void SetBackgroundImage(IImage? image, ImageLayout layout) {
+    _backgroundImage = image;
+    _backgroundLayout = layout;
+    if (Handle != 0)
+      NativeMethods.InvalidateRect(Handle, null, true);
+  }
+
+  /// <summary>
+  /// Erases the client area with the background image over the background colour, or returns
+  /// <see langword="false"/> when there is no image and the plain erase applies. <c>WS_CLIPCHILDREN</c>
+  /// keeps the children out of the DC, and the class's <c>CS_HREDRAW | CS_VREDRAW</c> repaints the whole
+  /// area on a resize, which a stretched, centred or zoomed image needs.
+  /// </summary>
+  private bool EraseWithImage(nint hdc, in NativeMethods.RECT client) {
+    if (_backgroundImage is not { } image)
+      return false;
+
+    NativeMethods.FillRect(hdc, in client, this.HasBackColor ? this.BackBrush : NativeMethods.COLOR_WINDOW + 1);
+    var bounds = Rectangle.FromLTRB(client.left, client.top, client.right, client.bottom);
+    var graphics = _eraseGraphics ??= new Win32Graphics(hdc);
+    graphics.Bind(hdc);
+    BackgroundImageRenderer.Paint(graphics, image, _backgroundLayout, bounds, bounds);
+    return true;
+  }
+
   /// <summary>
   /// Recomputes the window's style bits from the buffered border style and caption-button wishes
   /// and refreshes the frame in place (<c>SWP_FRAMECHANGED</c>). The visibility bit and the
@@ -910,12 +941,17 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
         break;
 
       case NativeMethods.WM_ERASEBKGND:
-        // An explicit BackColor replaces the class background brush.
+        // A background image paints over the colour; otherwise an explicit BackColor replaces the
+        // class background brush.
         if (_windows.TryGetValue(hwnd, out var erasingWindow)
-            && erasingWindow.HasBackColor
             && NativeMethods.GetClientRect(hwnd, out var clientRect)) {
-          NativeMethods.FillRect(wParam, in clientRect, erasingWindow.BackBrush);
-          return 1;
+          if (erasingWindow.EraseWithImage(wParam, in clientRect))
+            return 1;
+
+          if (erasingWindow.HasBackColor) {
+            NativeMethods.FillRect(wParam, in clientRect, erasingWindow.BackBrush);
+            return 1;
+          }
         }
 
         break;

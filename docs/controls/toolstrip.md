@@ -37,6 +37,7 @@ form.Controls.Add(strip);
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
 `OwnerDrawnControl` (`Invalidate`, `Focus`). Items share the `ToolStripItem` model documented on
 the [`MenuStrip`](menustrip.md) page: `Text` (with mnemonics), `Image`/`ImageList`/`ImageIndex`,
+`BackgroundImage`/`BackgroundImageLayout` (the strip's own, from `Control`, paints behind the items),
 `Enabled`, `Visible`, `Command`, `Tag`, `Click`, `PerformClick()`, `TextChanged`/`EnabledChanged`/`VisibleChanged`.
 
 ### ToolStripButton

@@ -59,6 +59,15 @@ internal static partial class NativeMethods {
   [LibraryImport("libgtk-3.so.0")]
   internal static partial void gtk_layout_put(nint layout, nint widget, int x, int y);
 
+  /// <summary>The <c>GdkWindow</c> a <c>GtkLayout</c> draws its children into.</summary>
+  [LibraryImport("libgtk-3.so.0")]
+  internal static partial nint gtk_layout_get_bin_window(nint layout);
+
+  /// <summary>Whether a "draw" handler's cairo context is the pass for <paramref name="window"/>, of the
+  /// several a widget with more than one <c>GdkWindow</c> is drawn in.</summary>
+  [LibraryImport("libgtk-3.so.0")]
+  internal static partial int gtk_cairo_should_draw_window(nint cr, nint window);
+
   /// <summary>Adds <paramref name="widget"/> to the single-child container <paramref name="container"/>.</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_container_add(nint container, nint widget);

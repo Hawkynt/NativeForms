@@ -81,6 +81,17 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(grid), Is.Zero);
   }
 
+  // ---- Background images ----
+
+  [Test]
+  public void Panel_with_a_tiled_background_image_steady_state_repaint_allocates_nothing() {
+    // A small tile over a large panel is hundreds of draws a frame: a loop of value-type rectangles,
+    // never a brush or a list of tiles.
+    var panel = new Panel { Bounds = new(0, 0, 640, 480), BackgroundImage = new HeadlessImage(16, 16) };
+
+    Assert.That(MeasureSteadyStatePaint(panel), Is.Zero);
+  }
+
   // ---- Rulers ----
 
   [Test]

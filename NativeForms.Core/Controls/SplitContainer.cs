@@ -455,7 +455,9 @@ public class SplitContainer : OwnerDrawnControl {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
-    g.FillRectangle(theme.ControlBackground, new Rectangle(0, 0, this.Width, this.Height));
+    var full = new Rectangle(0, 0, this.Width, this.Height);
+    g.FillRectangle(theme.ControlBackground, full);
+    this.PaintBackgroundImage(g, full, e.ClipRectangle);
     switch (this.BorderStyle) {
       case BorderStyle.FixedSingle:
         g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));

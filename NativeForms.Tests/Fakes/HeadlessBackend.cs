@@ -827,6 +827,18 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
     this.Calls.Add($"opacity={opacity}");
   }
 
+  /// <summary>The background image last handed to the window, or null for none.</summary>
+  public IImage? BackgroundImage { get; private set; }
+
+  /// <summary>The layout the background image was handed over with.</summary>
+  public ImageLayout BackgroundImageLayout { get; private set; }
+
+  public void SetBackgroundImage(IImage? image, ImageLayout layout) {
+    this.BackgroundImage = image;
+    this.BackgroundImageLayout = layout;
+    this.Calls.Add(image is null ? "backgroundImage=none" : $"backgroundImage={image.Width}x{image.Height},{layout}");
+  }
+
   /// <summary>Reports a native move/resize as the platform would (no <see cref="IControlPeer.SetBounds"/> involved).</summary>
   public void FireBoundsChanged(Rectangle bounds) => this.BoundsChangedByUser?.Invoke(this, bounds);
 

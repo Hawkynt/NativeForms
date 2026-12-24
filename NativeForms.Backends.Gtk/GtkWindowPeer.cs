@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Backends.Gtk;
 
@@ -332,6 +333,56 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     peer.DpiChanged?.Invoke(peer, new DpiChangedEventArgs(96 * old, 96 * scale, Rectangle.Empty));
   }
 
+  private IImage? _backgroundImage;
+  private ImageLayout _backgroundLayout;
+  private bool _backgroundDrawConnected;
+  private GtkGraphics? _backgroundGraphics;
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// Painted by a "draw" handler on the client <c>GtkLayout</c>, connected on the first image: it runs
+  /// before the layout's own handler draws the fixed and the children, so they paint on top, and the
+  /// window's background colour shows wherever the image is transparent.
+  /// </remarks>
+  public void SetBackgroundImage(IImage? image, ImageLayout layout) {
+    _backgroundImage = image;
+    _backgroundLayout = layout;
+    if (image is not null && !_backgroundDrawConnected) {
+      _backgroundDrawConnected = true;
+      unsafe {
+        var drawCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnLayoutDraw;
+        NativeMethods.g_signal_connect_data(_layout, "draw", drawCallback, GCHandle.ToIntPtr(_selfHandle), 0, 0);
+      }
+    }
+
+    NativeMethods.gtk_widget_queue_draw(_layout);
+  }
+
+  /// <inheritdoc />
+  public override void Dispose() {
+    base.Dispose();
+    _backgroundGraphics?.Dispose();
+    _backgroundGraphics = null;
+  }
+
+  /// <summary>Native "draw" handler of the client layout: the background image, behind the children.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnLayoutDraw(nint widget, nint cr, nint userData) {
+    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer || peer._backgroundImage is not { } image)
+      return 0;
+
+    // A layout is drawn once per GdkWindow it owns; the children sit in the bin window, so that pass is the one.
+    if (NativeMethods.gtk_cairo_should_draw_window(cr, NativeMethods.gtk_layout_get_bin_window(widget)) == 0)
+      return 0;
+
+    var bounds = new Rectangle(0, 0, NativeMethods.gtk_widget_get_allocated_width(widget), NativeMethods.gtk_widget_get_allocated_height(widget));
+    var clip = NativeMethods.gdk_cairo_get_clip_rectangle(cr, out var area) != 0 ? new Rectangle(area.X, area.Y, area.Width, area.Height) : bounds;
+    var graphics = peer._backgroundGraphics ??= new GtkGraphics(cr);
+    graphics.Bind(cr);
+    BackgroundImageRenderer.Paint(graphics, image, peer._backgroundLayout, bounds, clip);
+    return 0;
+  }
+
   private void ApplyTypeHint() {
     var hint = _borderStyle switch {
       FormBorderStyle.FixedDialog => NativeMethods.GDK_WINDOW_TYPE_HINT_DIALOG,
@@ -486,6 +537,10 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       var configure = (GdkEventConfigure*)evt;
       bounds = new(configure->X, configure->Y, configure->Width, configure->Height);
     }
+
+    // A stretched, centred or zoomed background depends on the size, so a resize repaints all of it.
+    if (peer._backgroundImage is not null && peer._backgroundLayout is not (ImageLayout.None or ImageLayout.Tile) && bounds.Size != peer._bounds.Size)
+      NativeMethods.gtk_widget_queue_draw(peer._layout);
 
     peer._bounds = bounds;
     // The gesture starts before the change it is inferred from is reported, as WM_ENTERSIZEMOVE

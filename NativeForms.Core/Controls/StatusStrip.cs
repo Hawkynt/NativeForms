@@ -81,7 +81,9 @@ public class StatusStrip : OwnerDrawnControl {
     var g = e.Graphics;
     var theme = this.Theme;
     var height = this.Height;
-    g.FillRectangle(theme.ControlBackground, new(0, 0, this.Width, height));
+    var full = new Rectangle(0, 0, this.Width, height);
+    g.FillRectangle(theme.ControlBackground, full);
+    this.PaintBackgroundImage(g, full, e.ClipRectangle);
     g.DrawLine(theme.Border, 0, 0, this.Width - 1, 0);
 
     this.MeasureSprings(out var springWidth, out var springRemainder, out _);
@@ -102,8 +104,10 @@ public class StatusStrip : OwnerDrawnControl {
       // A hosted control paints itself through its own peer, in the slot the layout pass gave it.
       // Painting never moves it: a bounds write here would be a layout side effect of the paint, and
       // on Win32 moving a child window invalidates this one — the next paint would move it again (#426).
-      if (item is not ToolStripControlHost)
+      if (item is not ToolStripControlHost) {
+        item.PaintBackgroundImage(g, new(x, 0, width, height), this.Backend);
         this.PaintPanel(g, item, i, new(x, 0, width, height));
+      }
 
       x += width;
     }

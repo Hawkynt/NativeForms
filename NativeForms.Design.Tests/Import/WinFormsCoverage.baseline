@@ -2,8 +2,8 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 26
-members mapped: 841
-members not mapped: 529
+members mapped: 847
+members not mapped: 523
 members unsupported: 13
 types mapped: 40
 types partial: 23
@@ -42,10 +42,6 @@ member ButtonBase.AutoSizeChanged: not mapped
 member ContextMenu.Collapse: not mapped
 member ContextMenu.Popup: not mapped
 member ContextMenu.RightToLeft: not mapped
-member Control.BackgroundImage: not mapped
-member Control.BackgroundImageChanged: not mapped
-member Control.BackgroundImageLayout: not mapped
-member Control.BackgroundImageLayoutChanged: not mapped
 member Control.BindingContextChanged: not mapped
 member Control.ChangeUICues: not mapped
 member Control.DataBindings: unsupported
@@ -484,8 +480,6 @@ member ToolStripItem.AutoSize: not mapped
 member ToolStripItem.AutoToolTip: not mapped
 member ToolStripItem.BackColor: not mapped
 member ToolStripItem.BackColorChanged: not mapped
-member ToolStripItem.BackgroundImage: not mapped
-member ToolStripItem.BackgroundImageLayout: not mapped
 member ToolStripItem.CommandCanExecuteChanged: not mapped
 member ToolStripItem.CommandChanged: not mapped
 member ToolStripItem.CommandParameter: not mapped

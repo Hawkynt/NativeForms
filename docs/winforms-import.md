@@ -43,12 +43,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 834 |
+| native | 840 |
 | translate | 5 |
 | compat | 2 |
 | drop | 26 |
 | unsupported | 13 |
-| not mapped yet | 529 |
+| not mapped yet | 523 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -955,21 +955,21 @@ Members declared here apply to every type that derives from them.
 ### `Control` → `Control`
 
 - Properties:
-  - mapped: `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (enum), `AllowDrop`, `Anchor` (enum), `BackColor`, `CausesValidation`, `ContextMenuStrip`, `Cursor` (cursor), `Dock` (enum), `Enabled`, `Font` (font), `ForeColor`, `Location`, `Margin`, `MaximumSize`, `Name`, `Padding`, `RightToLeft` (enum), `Size`, `TabIndex`, `TabStop`, `Tag`, `Text`, `Visible`
+  - mapped: `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (enum), `AllowDrop`, `Anchor` (enum), `BackColor`, `BackgroundImage` (image), `BackgroundImageLayout` (enum), `CausesValidation`, `ContextMenuStrip`, `Cursor` (cursor), `Dock` (enum), `Enabled`, `Font` (font), `ForeColor`, `Location`, `Margin`, `MaximumSize`, `Name`, `Padding`, `RightToLeft` (enum), `Size`, `TabIndex`, `TabStop`, `Tag`, `Text`, `Visible`
   - compat:
     - `UseWaitCursor` (from `Hawkynt.NativeForms.WinForms`)
   - dropped:
     - `ImeMode`: The platform's input method handles text entry; NativeForms has no per-control IME mode.
   - unsupported:
     - `DataBindings` (`#if WINFORMS_ORIGINAL`): WinForms bindings name members by string and convert by reflection; rebind with Bind (docs/designer.md, Data bindings).
-  - not mapped yet: `BackgroundImage`, `BackgroundImageLayout`, `MinimumSize`, `Site`
+  - not mapped yet: `MinimumSize`, `Site`
 
 - Events:
-  - mapped: `BackColorChanged`, `CausesValidationChanged`, `Click`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DoubleClick`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `Paint`, `ParentChanged`, `PreviewKeyDown`, `Resize`, `RightToLeftChanged`, `SizeChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `Validated`, `Validating`, `VisibleChanged`
+  - mapped: `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `CausesValidationChanged`, `Click`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DoubleClick`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `Paint`, `ParentChanged`, `PreviewKeyDown`, `Resize`, `RightToLeftChanged`, `SizeChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `Validated`, `Validating`, `VisibleChanged`
   - dropped:
     - `RegionChanged`: NativeForms controls have no Region, so nothing can change it and the event never fires.
     - `StyleChanged`: NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event.
-  - not mapped yet: `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `ChangeUICues`, `GiveFeedback`, `ImeModeChanged`, `MouseCaptureChanged`, `QueryAccessibilityHelp`, `QueryContinueDrag`
+  - not mapped yet: `BindingContextChanged`, `ChangeUICues`, `GiveFeedback`, `ImeModeChanged`, `MouseCaptureChanged`, `QueryAccessibilityHelp`, `QueryContinueDrag`
 
 - Methods:
   - mapped: `SuspendLayout`, `ResumeLayout`, `PerformLayout`, `Controls.Add`, `Controls.AddRange`
@@ -1081,10 +1081,10 @@ Derives from `CommonDialog`.
 Derives from `BindableComponent`.
 
 - Properties:
-  - mapped: `Enabled`, `Image` (image), `Tag`, `Text`, `ToolTipText`, `Visible`
+  - mapped: `BackgroundImage` (image), `BackgroundImageLayout` (enum), `Enabled`, `Image` (image), `Tag`, `Text`, `ToolTipText`, `Visible`
   - dropped:
     - `Name`: NativeForms tool strip items have no Name; the field identifies the item.
-  - not mapped yet: `AccessibleDescription`, `AccessibleName`, `AccessibleRole`, `Alignment`, `AutoSize`, `AutoToolTip`, `BackColor`, `BackgroundImage`, `BackgroundImageLayout`, `CommandParameter`, `DisplayStyle`, `DoubleClickEnabled`, `Font`, `ForeColor`, `ImageAlign`, `ImageScaling`, `ImageTransparentColor`, `Margin`, `MergeAction`, `MergeIndex`, `Overflow`, `Padding`, `RightToLeft`, `RightToLeftAutoMirrorImage`, `Size`, `TextAlign`, `TextDirection`, `TextImageRelation`
+  - not mapped yet: `AccessibleDescription`, `AccessibleName`, `AccessibleRole`, `Alignment`, `AutoSize`, `AutoToolTip`, `BackColor`, `CommandParameter`, `DisplayStyle`, `DoubleClickEnabled`, `Font`, `ForeColor`, `ImageAlign`, `ImageScaling`, `ImageTransparentColor`, `Margin`, `MergeAction`, `MergeIndex`, `Overflow`, `Padding`, `RightToLeft`, `RightToLeftAutoMirrorImage`, `Size`, `TextAlign`, `TextDirection`, `TextImageRelation`
 
 - Events:
   - mapped: `Click`, `EnabledChanged`, `TextChanged`, `VisibleChanged`
@@ -1191,6 +1191,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.FormWindowState` | `Hawkynt.NativeForms.FormWindowState` | – | – |
 | `System.Windows.Forms.HelpNavigator` | `Hawkynt.NativeForms.HelpNavigator` | – | – |
 | `System.Windows.Forms.HorizontalAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | `Left` → `MiddleLeft`, `Right` → `MiddleRight`, `Center` → `MiddleCenter` | – |
+| `System.Windows.Forms.ImageLayout` | `Hawkynt.NativeForms.ImageLayout` | – | – |
 | `System.Windows.Forms.InsertKeyMode` | `Hawkynt.NativeForms.InsertKeyMode` | – | – |
 | `System.Windows.Forms.ItemActivation` | `Hawkynt.NativeForms.ItemActivation` | – | – |
 | `System.Windows.Forms.Keys` | `Hawkynt.NativeForms.Keys` | `Prior` → `PageUp`, `Next` → `PageDown`, `LShiftKey` → `ShiftKey`, `RShiftKey` → `ShiftKey`, `LControlKey` → `ControlKey`, `RControlKey` → `ControlKey`, `LMenu` → `Menu`, `RMenu` → `Menu` | `LButton`, `RButton`, `Cancel`, `MButton`, `XButton1`, `XButton2`, `LineFeed`, `Clear`, `Pause`, `Capital`, `CapsLock`, `KanaMode`, `HanguelMode`, `HangulMode`, `JunjaMode`, `FinalMode`, `HanjaMode`, `KanjiMode`, `IMEConvert`, `IMENonconvert`, `IMEAccept`, `IMEAceept`, `IMEModeChange`, `Select`, `Print`, `Execute`, `Snapshot`, `PrintScreen`, `Help`, `LWin`, `RWin`, `Sleep`, `Separator`, `F13`, `F14`, `F15`, `F16`, `F17`, `F18`, `F19`, `F20`, `F21`, `F22`, `F23`, `F24`, `NumLock`, `Scroll`, `BrowserBack`, `BrowserForward`, `BrowserRefresh`, `BrowserStop`, `BrowserSearch`, `BrowserFavorites`, `BrowserHome`, `VolumeMute`, `VolumeDown`, `VolumeUp`, `MediaNextTrack`, `MediaPreviousTrack`, `MediaStop`, `MediaPlayPause`, `LaunchMail`, `SelectMedia`, `LaunchApplication1`, `LaunchApplication2`, `ProcessKey`, `Packet`, `Attn`, `Crsel`, `Exsel`, `EraseEof`, `Play`, `Zoom`, `NoName`, `Pa1`, `OemClear` |

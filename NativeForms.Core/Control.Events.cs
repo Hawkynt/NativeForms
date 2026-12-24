@@ -33,6 +33,8 @@ public abstract partial class Control {
   private static readonly object _dpiChangedBeforeParentEvent = new();
   private static readonly object _dpiChangedAfterParentEvent = new();
   private static readonly object _dataContextChangedEvent = new();
+  private static readonly object _backgroundImageChangedEvent = new();
+  private static readonly object _backgroundImageLayoutChangedEvent = new();
 
   /// <summary>How long the pointer rests before <see cref="MouseHover"/>: the Windows default
   /// (<c>SPI_GETMOUSEHOVERTIME</c>), used on every platform.</summary>
@@ -60,6 +62,18 @@ public abstract partial class Control {
   public event EventHandler? BackColorChanged {
     add => this.AddHandler(_backColorChangedEvent, value);
     remove => this.RemoveHandler(_backColorChangedEvent, value);
+  }
+
+  /// <summary>Raised after <see cref="BackgroundImage"/> changed. Not raised when the same image is assigned again.</summary>
+  public event EventHandler? BackgroundImageChanged {
+    add => this.AddHandler(_backgroundImageChangedEvent, value);
+    remove => this.RemoveHandler(_backgroundImageChangedEvent, value);
+  }
+
+  /// <summary>Raised after <see cref="BackgroundImageLayout"/> changed. Not raised when the value stays.</summary>
+  public event EventHandler? BackgroundImageLayoutChanged {
+    add => this.AddHandler(_backgroundImageLayoutChangedEvent, value);
+    remove => this.RemoveHandler(_backgroundImageLayoutChangedEvent, value);
   }
 
   /// <summary>Raised after the effective <see cref="ForeColor"/> changed, as <see cref="BackColorChanged"/>.</summary>
@@ -287,6 +301,12 @@ public abstract partial class Control {
 
   /// <summary>Raises <see cref="BackColorChanged"/>; owner-drawn controls have repainted by then.</summary>
   protected virtual void OnBackColorChanged(EventArgs e) => this.RaiseEvent(_backColorChangedEvent, e);
+
+  /// <summary>Raises <see cref="BackgroundImageChanged"/>; owner-drawn controls have repainted by then.</summary>
+  protected virtual void OnBackgroundImageChanged(EventArgs e) => this.RaiseEvent(_backgroundImageChangedEvent, e);
+
+  /// <summary>Raises <see cref="BackgroundImageLayoutChanged"/>; owner-drawn controls have repainted by then.</summary>
+  protected virtual void OnBackgroundImageLayoutChanged(EventArgs e) => this.RaiseEvent(_backgroundImageLayoutChangedEvent, e);
 
   /// <summary>Raises <see cref="ForeColorChanged"/>.</summary>
   protected virtual void OnForeColorChanged(EventArgs e) => this.RaiseEvent(_foreColorChangedEvent, e);

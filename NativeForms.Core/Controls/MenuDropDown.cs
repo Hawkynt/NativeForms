@@ -790,6 +790,7 @@ internal sealed class MenuDropDown {
       var rowHeight = theme.RowHeight;
       var row = new Rectangle(1, top, size.Width - 2, rowHeight);
       var hovered = i == level.HoverIndex && item.Enabled;
+      item.PaintBackgroundImage(g, row, _backend);
       if (hovered)
         GlyphRenderer.FillSelection(g, theme, row);
 

@@ -28,6 +28,8 @@ form.Controls.Add(panel);
 `BorderStyle` (enum, defined alongside `Panel`): `None` (no border), `FixedSingle` (a single flat line), `Fixed3D` (a sunken 3-D edge).
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
+`BackgroundImage`/`BackgroundImageLayout` (from `Control`) paint over `BackColor` behind the children, as
+they do on `TabPage`, `UserControl`, `FlowLayoutPanel` and `TableLayoutPanel`, which derive from `Panel`.
 
 ## Notes
 

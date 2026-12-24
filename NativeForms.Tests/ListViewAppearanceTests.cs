@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// <summary>
 /// The frame and surface of <see cref="ListView"/> (#451): <see cref="ListView.BorderStyle"/>,
 /// <see cref="ListView.Scrollable"/>, <see cref="ListView.HideSelection"/> and the background picture
-/// (<see cref="ListView.BackgroundImage"/>, <see cref="ListView.BackgroundImageTiled"/>).
+/// (<see cref="Control.BackgroundImage"/>, <see cref="ListView.BackgroundImageTiled"/>).
 /// </summary>
 [TestFixture]
 internal sealed class ListViewAppearanceTests {
@@ -113,6 +113,31 @@ internal sealed class ListViewAppearanceTests {
     canvas.RaiseGotFocus();
 
     Assert.That(canvas.InvalidateCount, Is.GreaterThan(before));
+  }
+
+  [Test]
+  public void BackgroundImageTiled_is_a_view_of_the_Control_BackgroundImageLayout() {
+    var list = new ListView();
+    var tiledReads = new List<bool>();
+
+    list.BackgroundImageTiled = true;
+    tiledReads.Add(list.BackgroundImageTiled);
+    var onTile = list.BackgroundImageLayout;
+    list.BackgroundImageTiled = false;
+    var offLayout = list.BackgroundImageLayout;
+    list.BackgroundImageLayout = ImageLayout.Tile;
+    tiledReads.Add(list.BackgroundImageTiled);
+    list.BackgroundImageLayout = ImageLayout.Zoom;
+    tiledReads.Add(list.BackgroundImageTiled);
+    list.BackgroundImageTiled = false;
+
+    Assert.Multiple(() => {
+      Assert.That(onTile, Is.EqualTo(ImageLayout.Tile));
+      Assert.That(offLayout, Is.EqualTo(ImageLayout.None));
+      Assert.That(tiledReads, Is.EqualTo(new[] { true, true, false }));
+      Assert.That(list.BackgroundImageLayout, Is.EqualTo(ImageLayout.Zoom), "turning an already-off switch off keeps a chosen layout");
+      Assert.That(((Control)list).BackgroundImage, Is.SameAs(list.BackgroundImage), "one property, Control's");
+    });
   }
 
   [Test]
