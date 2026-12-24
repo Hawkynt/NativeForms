@@ -5,7 +5,7 @@ Form1.Designer.cs | Button.Name | Same | 1
 Form1.Designer.cs | Button.Size | Same | 1
 Form1.Designer.cs | Button.TabIndex | Same | 1
 Form1.Designer.cs | Button.Text | Same | 1
-Form1.Designer.cs | CS0123 | NeedsAttention | 1
+Form1.Designer.cs | CS1061 | NeedsAttention | 1
 Form1.Designer.cs | Dispose | Adjusted | 1
 Form1.Designer.cs | Font | Adjusted | 2
 Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -20,11 +20,13 @@ Form1.Designer.cs | Label.Name | Same | 1
 Form1.Designer.cs | Label.Size | Same | 1
 Form1.Designer.cs | Label.TabIndex | Same | 1
 Form1.Designer.cs | Label.Text | Same | 1
+Form1.Designer.cs | PrintDialog.UseEXDialog | Same | 1
+Form1.Designer.cs | PrintDocument.EndPrint | Same | 1
 Form1.Designer.cs | button1.UseVisualStyleBackColor | Adjusted | 1
 Form1.Designer.cs | component | Button | 1
 Form1.Designer.cs | component | Label | 1
-Form1.Designer.cs | printDialog1 (PrintDialog) | NeedsAttention | 1
-Form1.Designer.cs | printDocument1 (PrintDocument) | NeedsAttention | 1
+Form1.Designer.cs | component | PrintDialog | 1
+Form1.Designer.cs | component | PrintDocument | 1
 Form1.Designer.cs | source | Button | 1
 Form1.Designer.cs | source | Form | 1
 Form1.Designer.cs | source | Label | 1
@@ -56,14 +58,13 @@ Form1.Designer.cs | this.label1.Name | Mapped | 1
 Form1.Designer.cs | this.label1.Size | Mapped | 1
 Form1.Designer.cs | this.label1.TabIndex | Mapped | 1
 Form1.Designer.cs | this.label1.Text | Mapped | 1
-Form1.cs | CS0103 | NeedsAttention | 3
-Form1.cs | CS0246 | NeedsAttention | 1
-Form1.cs | CS1069 | NeedsAttention | 4
-Form1.cs | printDialog1.Document = printDocument1; | NeedsAttention | 1
-Form1.cs | printDocument1.DocumentName = "SamplePrintApp"; | NeedsAttention | 1
-Form1.cs | printDocument1.Print(); | NeedsAttention | 1
+Form1.Designer.cs | this.printDialog1 | Mapped | 1
+Form1.Designer.cs | this.printDialog1.UseEXDialog | Mapped | 1
+Form1.Designer.cs | this.printDocument1 | Mapped | 1
+Form1.Designer.cs | this.printDocument1.EndPrint | Mapped | 1
+Form1.Designer.cs | this.printDocument1.PrintPage | Mapped | 1
+Form1.cs | PrintDocument1_PrintPage | NeedsAttention | 1
 Program.cs | Application.Run | Adjusted | 1
-Program.cs | CS0246 | NeedsAttention | 2
 Program.cs | Initialize | Adjusted | 1
 Sample_Print_Application.csproj | Form1.Designer.cs | Adjusted | 1
 Sample_Print_Application.csproj | Form1.resx | Adjusted | 1
@@ -75,5 +76,5 @@ Sample_Print_Application.csproj | Project | Adjusted | 1
 Sample_Print_Application.csproj | TargetFramework | Adjusted | 1
 Sample_Print_Application.csproj | UseWindowsForms | Adjusted | 1
 Sample_Print_Application.csproj | app.manifest | Adjusted | 1
-Sample_Print_Application.csproj | build | Failed | 1
+Sample_Print_Application.csproj | build | Succeeded | 1
 Sample_Print_Application.csproj | forms | 1 | 1
