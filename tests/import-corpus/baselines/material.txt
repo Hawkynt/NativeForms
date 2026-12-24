@@ -1,3 +1,4 @@
+ | MaterialSkin (third-party): 6 types without a mapping | NeedsAttention | 1
 MaterialSkin.sln | CS2001 | NeedsAttention | 1
 MaterialSkin.sln | build | Failed | 1
 MaterialSkin.sln | forms | 1 | 1
@@ -139,7 +140,19 @@ MaterialSkinExample/MainForm.Designer.cs | component | TabPage | 5
 MaterialSkinExample/MainForm.Designer.cs | component | ToolStripMenuItem | 1
 MaterialSkinExample/MainForm.Designer.cs | component | ToolStripSeparator | 1
 MaterialSkinExample/MainForm.Designer.cs | disabledItemToolStripMenuItem.Name | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | item1ToolStripMenuItem (MaterialSkin.Controls.MaterialToolStripMenuItem) | NeedsAttention | 1
+MaterialSkinExample/MainForm.Designer.cs | item2ToolStripMenuItem (MaterialSkin.Controls.MaterialToolStripMenuItem) | NeedsAttention | 1
+MaterialSkinExample/MainForm.Designer.cs | item3ToolStripMenuItem (MaterialSkin.Controls.MaterialToolStripMenuItem) | NeedsAttention | 1
+MaterialSkinExample/MainForm.Designer.cs | materialButton1 (MaterialSkin.Controls.MaterialRaisedButton) | NeedsAttention | 1
+MaterialSkinExample/MainForm.Designer.cs | materialCheckbox1 (MaterialSkin.Controls.MaterialCheckBox) | NeedsAttention | 1
+MaterialSkinExample/MainForm.Designer.cs | materialCheckbox2 (MaterialSkin.Controls.MaterialCheckBox) | NeedsAttention | 1
+MaterialSkinExample/MainForm.Designer.cs | materialCheckbox3 (MaterialSkin.Controls.MaterialCheckBox) | NeedsAttention | 1
+MaterialSkinExample/MainForm.Designer.cs | materialCheckbox4 (MaterialSkin.Controls.MaterialCheckBox) | NeedsAttention | 1
+MaterialSkinExample/MainForm.Designer.cs | materialFlatButton1 (MaterialSkin.Controls.MaterialFlatButton) | NeedsAttention | 1
 MaterialSkinExample/MainForm.Designer.cs | materialLabel1.Text | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | materialRadioButton1 (MaterialSkin.Controls.MaterialRadioButton) | NeedsAttention | 1
+MaterialSkinExample/MainForm.Designer.cs | materialSingleLineTextField1 (MaterialSkin.Controls.MaterialSingleLineTextField) | NeedsAttention | 1
+MaterialSkinExample/MainForm.Designer.cs | materialSingleLineTextField2 (MaterialSkin.Controls.MaterialSingleLineTextField) | NeedsAttention | 1
 MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialCheckBox | 6
 MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialDivider | 1
 MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialFlatButton | 4
@@ -168,6 +181,8 @@ MaterialSkinExample/MainForm.Designer.cs | source | MaterialToolStripMenuItem | 
 MaterialSkinExample/MainForm.Designer.cs | source | TabPage | 5
 MaterialSkinExample/MainForm.Designer.cs | source | ToolStripMenuItem | 1
 MaterialSkinExample/MainForm.Designer.cs | source | ToolStripSeparator | 1
+MaterialSkinExample/MainForm.Designer.cs | subItem1ToolStripMenuItem (MaterialSkin.Controls.MaterialToolStripMenuItem) | NeedsAttention | 1
+MaterialSkinExample/MainForm.Designer.cs | subItem2ToolStripMenuItem (MaterialSkin.Controls.MaterialToolStripMenuItem) | NeedsAttention | 1
 MaterialSkinExample/MainForm.Designer.cs | tabPage4.UseVisualStyleBackColor | Adjusted | 1
 MaterialSkinExample/MainForm.Designer.cs | tabPage5.UseVisualStyleBackColor | Adjusted | 1
 MaterialSkinExample/MainForm.Designer.cs | this.AutoScaleDimensions | Mapped | 1
