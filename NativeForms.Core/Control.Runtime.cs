@@ -170,10 +170,12 @@ public abstract partial class Control {
       try {
         action();
       } catch (Exception exception) {
-        // Kept for EndInvoke; with no ThreadException handler it ends the process, as a void BeginInvoke's would.
+        // Kept for EndInvoke; when Application does not catch it, it ends the process, as a void BeginInvoke's would.
         this.Failure = ExceptionDispatchInfo.Capture(exception);
-        if (!Application.OnThreadException(exception))
+        if (!Application.CatchesThreadExceptions)
           throw;
+
+        Application.OnThreadException(exception);
       } finally {
         _completed = true;
         _done?.Set();

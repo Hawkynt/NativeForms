@@ -144,7 +144,8 @@ internal sealed class RuntimeApiTests {
   }
 
   [Test]
-  public void Without_a_ThreadException_handler_a_tick_still_throws() {
+  public void Given_ThrowException_mode_When_a_tick_throws_Then_the_exception_leaves_Run() {
+    Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
     var backend = new HeadlessBackend();
     var timer = new Timer { Interval = 10 };
     timer.Tick += (_, _) => throw new InvalidOperationException("tick");
@@ -157,6 +158,7 @@ internal sealed class RuntimeApiTests {
       Assert.Throws<InvalidOperationException>(() => Application.Run(new Form(), backend));
     } finally {
       timer.Dispose();
+      Application.ResetThreadExceptionStateForTest();
     }
   }
 

@@ -144,7 +144,7 @@ public sealed class Timer : Component {
   private void OnPeerTick(object? sender, EventArgs e) {
     try {
       Tick?.Invoke(this, EventArgs.Empty);
-    } catch (Exception exception) when (Application.HasThreadExceptionHandler) {
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
       Application.OnThreadException(exception);
     }
   }

@@ -22,7 +22,7 @@ public sealed class NativeFormsSynchronizationContext : SynchronizationContext {
     _backend.Post(() => {
       try {
         d(state);
-      } catch (Exception exception) when (Application.HasThreadExceptionHandler) {
+      } catch (Exception exception) when (Application.CatchesThreadExceptions) {
         Application.OnThreadException(exception);
       }
     });
