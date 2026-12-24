@@ -184,3 +184,119 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `TreeView`: `AfterCheck`, `AfterCollapse`, `AfterExpand`, `AfterLabelEdit`, `AfterSelect`, `BeforeCheck`, `BeforeCollapse`, `BeforeExpand`, `BeforeLabelEdit`, `BeforeSelect`, `BorderStyle`, `CheckBoxes`, `DrawMode`, `DrawNode`, `FullRowSelect`, `HideSelection`, `HotTracking`, `ImageKey`, `ItemDrag`, `ItemHeight`, `LabelEdit`, `LineColor`, `NodeMouseClick`, `NodeMouseDoubleClick`, `NodeMouseHover`, `PathSeparator`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SelectedImageKey`, `ShowLines`, `ShowNodeToolTips`, `ShowPlusMinus`, `ShowRootLines`, `StateImageList`
 - `UserControl`: `AutoValidate`, `AutoValidateChanged`
 - `WebBrowser`: `AllowNavigation`, `AllowWebBrowserDrop`, `DocumentCompleted`, `DocumentText`, `FileDownload`, `IsWebBrowserContextMenuEnabled`, `Navigated`, `Navigating`, `NewWindow`, `ProgressChanged`, `ScriptErrorsSuppressed`, `ScrollBarsEnabled`, `Url`, `WebBrowserShortcutsEnabled`
+
+## Original against conversion
+
+Each converted WinForms form, running on the Win32 backend, against the same form of the original
+project's build (`import-corpus-wide.yml`, visual job; `designer.md` has the details). The score is
+the mean SSIM of the client areas, aligned at their top-left corner, times the share of the larger
+area both cover: 1 is identical. Controls in place are those within a pixel of their original
+bounds, out of the original's visible controls the conversion has. A form whose conversion does not
+build is compared through the designer's render; one whose original does not build or open scores
+0. The scores only ever tighten (`tests/import-corpus/visual.txt`).
+
+| Sample | Form | Score | Controls in place |
+|---|---|---:|---:|
+| fctb | `Tester_ConsoleSample.Designer.cs` | 0.000 | 0/0 |
+| flexgrid | `MainForm.Designer.cs` | 0.000 | 0/0 |
+| localized | `DownloadUpdateDialog.Designer.cs` | 0.000 | 0/0 |
+| localized | `RemindLaterDialog.Designer.cs` | 0.000 | 0/0 |
+| localized | `UpdateDialog.Designer.cs` | 0.000 | 0/0 |
+| extend | `CustomControl1.Designer.cs` | 0.011 | 0/0 |
+| fctb | `FastColoredTextBox_Ruler.Designer.cs` | 0.040 | 0/0 |
+| binding-grid | `Form1.Designer.cs` | 0.183 | 0/0 |
+| painting | `UserControl1.Designer.cs` | 0.238 | 0/0 |
+| darkui | `Example_Forms_Docking_DockProperties.Designer.cs` | 0.243 | 0/15 |
+| darkui | `Example_Forms_Dialogs_DialogAbout.Designer.cs` | 0.244 | 5/6 |
+| usercontrol-guidelines | `UserControl1.Designer.cs` | 0.250 | 0/0 |
+| fctb | `Tester_MainForm.Designer.cs` | 0.256 | 0/78 |
+| fctb | `Tester_CustomTextSourceSample.Designer.cs` | 0.263 | 2/2 |
+| darkui | `Example_Forms_Dialogs_DialogControls.Designer.cs` | 0.287 | 0/31 |
+| fctb | `Tester_VisibleRangeChangedDelayedSample.Designer.cs` | 0.310 | 2/2 |
+| binding-grid | `Form2.Designer.cs` | 0.315 | 0/0 |
+| darkui | `Example_Forms_Docking_DockLayers.Designer.cs` | 0.315 | 0/2 |
+| darkui | `Example_Forms_Docking_DockProject.Designer.cs` | 0.318 | 0/1 |
+| darkui | `Example_Forms_MainForm.Designer.cs` | 0.319 | 3/5 |
+| fctb | `Tester_IMEsample.Designer.cs` | 0.348 | 2/2 |
+| print-preview | `Form1.Designer.cs` | 0.350 | 0/2 |
+| darkui | `DarkUI_Forms_DarkMessageBox.Designer.cs` | 0.362 | 1/2 |
+| docking | `DockSample_DummyPropertyWindow.Designer.cs` | 0.364 | 1/2 |
+| darkui | `Example_Forms_Docking_DockHistory.Designer.cs` | 0.369 | 0/1 |
+| print-form | `Form1.Designer.cs` | 0.372 | 0/2 |
+| print | `Form1.Designer.cs` | 0.380 | 0/2 |
+| print-text | `Form1.Designer.cs` | 0.380 | 0/2 |
+| darkui | `Example_Forms_Docking_DockConsole.Designer.cs` | 0.395 | 0/1 |
+| docking | `DockSample_MainForm.Designer.cs` | 0.447 | 3/4 |
+| fctb | `Tester_CustomTextSourceSample2.Designer.cs` | 0.474 | 0/4 |
+| material | `MaterialSkinExample_MainForm.Designer.cs` | 0.479 | 6/13 |
+| darkui | `DarkUI_Forms_DarkDialog.Designer.cs` | 0.484 | 1/2 |
+| fctb | `Tester_PredefinedStylesSample.Designer.cs` | 0.489 | 2/2 |
+| formatting | `Form1.Designer.cs` | 0.490 | 0/12 |
+| fctb | `Tester_CustomStyleSample.Designer.cs` | 0.520 | 2/2 |
+| fctb | `Tester_OpenTypeFontSample.Designer.cs` | 0.520 | 8/8 |
+| fctb | `Tester_Sandbox.Designer.cs` | 0.524 | 0/2 |
+| ookii | `src_Ookii.Dialogs.WinForms_InputDialogForm.designer.cs` | 0.537 | 0/5 |
+| fctb | `Tester_SyntaxHighlightingByXmlDescription.Designer.cs` | 0.549 | 1/1 |
+| fctb | `Tester_LoggerSample.Designer.cs` | 0.553 | 3/3 |
+| grid | `EditingControlHosting_MainForm.Designer.cs` | 0.573 | 0/2 |
+| binding-source | `Form3.Designer.cs` | 0.576 | 0/0 |
+| binding-source | `Form2.Designer.cs` | 0.584 | 0/0 |
+| grid | `JustInTimeDataLoading_MainForm.Designer.cs` | 0.587 | 0/2 |
+| fctb | `Tester_CustomHint.Designer.cs` | 0.594 | 3/3 |
+| fctb | `Tester_JokeSample.Designer.cs` | 0.594 | 1/1 |
+| docking | `DockSample_SplashScreen.Designer.cs` | 0.595 | 0/0 |
+| docking | `DockSample_DummyOutputWindow.Designer.cs` | 0.601 | 2/2 |
+| grid | `DataGridViewPaging_MainForm.Designer.cs` | 0.603 | 0/3 |
+| fctb | `Tester_CustomWordWrapSample.Designer.cs` | 0.610 | 2/2 |
+| matching | `MatchingGame_MainForm.Designer.cs` | 0.614 | 0/17 |
+| fctb | `Tester_AutocompleteSample.Designer.cs` | 0.615 | 2/2 |
+| fctb | `Tester_DocumentMapSample.Designer.cs` | 0.631 | 3/3 |
+| fctb | `Tester_BookmarksSample.Designer.cs` | 0.635 | 2/3 |
+| fctb | `Tester_CustomFoldingSample.Designer.cs` | 0.641 | 2/2 |
+| fctb | `Tester_AutocompleteSample2.Designer.cs` | 0.646 | 2/2 |
+| fctb | `Tester_TooltipSample.Designer.cs` | 0.663 | 2/2 |
+| grid | `CustomDataGridViewColumn_MainForm.Designer.cs` | 0.674 | 0/3 |
+| fctb | `Tester_SplitSample.Designer.cs` | 0.695 | 5/5 |
+| usercontrol | `ClearableTextBox.Designer.cs` | 0.706 | 3/3 |
+| fctb | `Tester_DynamicSyntaxHighlighting.Designer.cs` | 0.708 | 2/2 |
+| fctb | `Tester_PowerfulSample.Designer.cs` | 0.715 | 1/2 |
+| framework | `Form1.Designer.cs` | 0.729 | 0/1 |
+| fctb | `Tester_MacrosSample.Designer.cs` | 0.734 | 2/2 |
+| fctb | `Tester_SimplestSyntaxHighlightingSample.Designer.cs` | 0.736 | 2/2 |
+| fctb | `FastColoredTextBox_GoToForm.Designer.cs` | 0.738 | 3/4 |
+| fctb | `Tester_AutoIndentSample.Designer.cs` | 0.741 | 5/5 |
+| fctb | `Tester_GifImageDrawingSample.Designer.cs` | 0.744 | 1/1 |
+| fctb | `Tester_HintSample.Designer.cs` | 0.745 | 8/8 |
+| fctb | `Tester_LazyLoadingSample.Designer.cs` | 0.749 | 1/3 |
+| grid | `MultipleLayeredColumnHeader_MainForm.Designer.cs` | 0.753 | 0/2 |
+| fctb | `Tester_RulerSample.Designer.cs` | 0.755 | 2/2 |
+| fctb | `Tester_AutocompleteSample4.Designer.cs` | 0.764 | 2/2 |
+| fctb | `Tester_MarkerToolSample.Designer.cs` | 0.768 | 1/1 |
+| fctb | `Tester_SimplestCodeFoldingSample.Designer.cs` | 0.773 | 2/2 |
+| fctb | `Tester_BilingualHighlighterSample.Designer.cs` | 0.774 | 1/1 |
+| fctb | `Tester_ReadOnlyBlocksSample.Designer.cs` | 0.793 | 2/2 |
+| graphics | `MainForm.Designer.cs` | 0.811 | 0/9 |
+| fctb | `Tester_HyperlinkSample.Designer.cs` | 0.818 | 1/1 |
+| fctb | `Tester_CustomScrollBarsSample.Designer.cs` | 0.821 | 6/6 |
+| fctb | `Tester_AutoIndentCharsSample.Designer.cs` | 0.822 | 2/2 |
+| extend | `Form1.Designer.cs` | 0.835 | 1/1 |
+| fctb | `Tester_DiffMergeSample.Designer.cs` | 0.849 | 14/14 |
+| docking | `DockSample_DummySolutionExplorer.Designer.cs` | 0.858 | 1/1 |
+| fctb | `Tester_PowerfulCSharpEditor.Designer.cs` | 0.860 | 3/6 |
+| docking | `DockSample_AboutDialog.Designer.cs` | 0.866 | 6/6 |
+| usercontrol | `Form1.Designer.cs` | 0.866 | 3/3 |
+| binding | `Form1.Designer.cs` | 0.872 | 1/3 |
+| binding-source | `Form1.Designer.cs` | 0.872 | 1/3 |
+| fctb | `Tester_AutocompleteSample3.Designer.cs` | 0.874 | 2/2 |
+| darkui | `Example_Forms_Docking_DockDocument.Designer.cs` | 0.919 | 2/2 |
+| vertical-tabs | `Form1.Designer.cs` | 0.931 | 1/2 |
+| invoke | `FormInvokeSync.Designer.cs` | 0.932 | 0/3 |
+| docking | `DockSample_DummyTaskList.Designer.cs` | 0.935 | 1/1 |
+| invoke | `FormBackgroundWorker.Designer.cs` | 0.940 | 0/2 |
+| painting | `Form1.Designer.cs` | 0.942 | 0/2 |
+| docking | `DockSample_DummyDoc.Designer.cs` | 0.950 | 1/1 |
+| usercontrol-guidelines | `Form1.Designer.cs` | 0.953 | 0/0 |
+| settings | `Form1.Designer.cs` | 0.956 | 2/2 |
+| docking | `DockSample_DummyToolbox.Designer.cs` | 0.962 | 2/2 |
+| control | `UserControl1.Designer.cs` | 1.000 | 0/0 |
+| docking | `DockSample_ToolWindow.Designer.cs` | 1.000 | 0/0 |

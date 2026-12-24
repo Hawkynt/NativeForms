@@ -158,9 +158,23 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_VisualScores_Then_TheCoverageDocumentListsTheFormsWorstFirst() {
+    var text = ImportCorpusCoverage.Render(Mapping, new Dictionary<string, string[]>(), [
+      "grid | Main.Designer.cs | 0.912 | 5/6",
+      "matching | Form1.Designer.cs | 0.400 | 1/3",
+    ]);
+    Assert.Multiple(() => {
+      Assert.That(text, Does.Contain("## Original against conversion"));
+      Assert.That(text, Does.Contain("| matching | `Form1.Designer.cs` | 0.400 | 1/3 |"));
+      Assert.That(text.IndexOf("Form1.Designer.cs", StringComparison.Ordinal), Is.LessThan(text.IndexOf("Main.Designer.cs", StringComparison.Ordinal)));
+      Assert.That(ImportCorpusCoverage.Render(Mapping, new Dictionary<string, string[]>(), []), Does.Contain("No scores recorded yet."));
+    });
+  }
+
+  [Test]
   public void Given_TheCorpusBaselines_Then_TheCommittedCorpusCoverageDocumentIsCurrent() {
     var root = RepositoryRoot();
-    var expected = ImportCorpusCoverage.Render(Mapping, ImportCorpusCoverage.Baselines(root)).ReplaceLineEndings("\n");
+    var expected = ImportCorpusCoverage.Render(Mapping, ImportCorpusCoverage.Baselines(root), ImportCorpusCoverage.VisualScores(root)).ReplaceLineEndings("\n");
     var path = Path.Combine(root, "docs", "import-corpus-coverage.md");
     if (Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1")
       File.WriteAllText(path, expected);
