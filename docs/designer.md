@@ -1897,6 +1897,19 @@ become package references. Check the report for custom targets, imports and asse
 before building. An executable that names no manifest gets an `app.manifest` with the
 Common-Controls 6.0 dependency and per-monitor v2 DPI awareness, which `EnableVisualStyles` and
 `SetHighDpiMode` used to supply; one already in the folder is left alone. Conversion reads project XML without running the build steps.
+before building. Conversion reads project XML without running the build steps. A wildcard
+`AssemblyVersion("1.0.*")` turns deterministic builds off, as it needs.
+
+Visual Studio .NET 2002 and 2003 projects (`<VisualStudioProject><CSHARP>`, before MSBuild) import
+directly, from their `.sln` (format 8.00) or the `.csproj` (`VisualStudioProject`). The `Settings`
+attributes become properties (`AssemblyName`, `OutputType`, `RootNamespace`, `ApplicationIcon`,
+`StartupObject`, the key file; empty ones are left out, build events are kept and reported), each
+`Config` a property group for its configuration (`DefineConstants`, `AllowUnsafeBlocks`, warnings,
+documentation file), each `File` an item with its build action, `SubType`, `DependentUpon` and `Link`,
+references by assembly name references without the hint into the .NET 1.x framework folder, and a
+reference by project GUID a `ProjectReference` to the project in the imported tree with that GUID. COM
+references and GUIDs not found are reported. From there the project converts like any legacy one. Its
+forms have no `.Designer.cs` yet; the converter's split of single-file forms gives them one.
 
 ### Third-party controls
 

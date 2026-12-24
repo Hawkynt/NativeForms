@@ -3305,6 +3305,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `ProjectImportOptions.LegacyCodePage` (Windows-1252); staged as UTF-8 (with a byte-order mark when the
       original had one) and reported with the encoding read; an undecodable file is reported and skipped
       instead of ending the import (`SourceEncodingTests`).
+- [x] Visual Studio .NET 2002/2003 projects (#590): `<VisualStudioProject>` C# projects, from the project or a
+      format 8.00 solution, become SDK projects: settings, per-configuration properties, explicit items with
+      `SubType`/`DependentUpon`/`Link`, references, project references by GUID within the tree; COM references,
+      unknown GUIDs and build events are reported; a wildcard `AssemblyVersion` turns `Deterministic` off. Their
+      `ToolTip.SetToolTip` calls are designer-editable extender properties (`VisualStudio2003ImportTests`).
 - [x] WinForms C# conversion (#238, #239). Read designer files and code-behind as a project, keep
       layout and scaling, wire events and components, map grid columns, bind typed source properties
       and register the backends at startup. Check the result with Roslyn and report unsupported APIs.

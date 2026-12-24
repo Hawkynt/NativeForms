@@ -151,6 +151,8 @@ public static class ProjectImporter {
       token.ThrowIfCancellationRequested();
       var project = Path.Combine(root, projects[i]);
       var xml = SourceEncoding.LoadXml(project, codePage);
+      if (VisualStudioProject.Is(xml))
+        xml = VisualStudioProject.ToMsBuild(xml, root, Path.GetDirectoryName(project)!, projects[i], null);
       foreach (var reference in xml.Descendants().Where(e => e.Name.LocalName == "ProjectReference"))
         if ((string?)reference.Attribute("Include") is { } path && !path.Contains("$(", StringComparison.Ordinal))
           Add(Resolve(Path.GetDirectoryName(project)!, path));
