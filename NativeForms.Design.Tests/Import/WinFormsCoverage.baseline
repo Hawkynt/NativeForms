@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 26
-members mapped: 847
-members not mapped: 523
+members mapped: 854
+members not mapped: 516
 members unsupported: 13
-types mapped: 40
-types partial: 23
+types mapped: 41
+types partial: 22
 types unsupported: 30
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -43,14 +43,9 @@ member ContextMenu.Collapse: not mapped
 member ContextMenu.Popup: not mapped
 member ContextMenu.RightToLeft: not mapped
 member Control.BindingContextChanged: not mapped
-member Control.ChangeUICues: not mapped
 member Control.DataBindings: unsupported
-member Control.GiveFeedback: not mapped
 member Control.ImeModeChanged: not mapped
 member Control.MinimumSize: not mapped
-member Control.MouseCaptureChanged: not mapped
-member Control.QueryAccessibilityHelp: not mapped
-member Control.QueryContinueDrag: not mapped
 member Control.Site: not mapped
 member DataGrid.AllowNavigation: not mapped
 member DataGrid.AllowNavigationChanged: not mapped
@@ -296,7 +291,6 @@ member Label.FlatStyle: not mapped
 member Label.ImageIndex: not mapped
 member Label.ImageKey: not mapped
 member Label.ImageList: not mapped
-member Label.LiveSetting: not mapped
 member Label.TextAlignChanged: not mapped
 member LinkLabel.ActiveLinkColor: not mapped
 member LinkLabel.AutoSize: unsupported
@@ -527,7 +521,6 @@ member ToolStripPanelRow.Margin: not mapped
 member ToolStripPanelRow.Padding: not mapped
 member ToolStripProgressBar.RightToLeftLayout: not mapped
 member ToolStripProgressBar.RightToLeftLayoutChanged: not mapped
-member ToolStripStatusLabel.LiveSetting: not mapped
 member TrackBar.AutoSize: not mapped
 member TrackBar.AutoSizeChanged: not mapped
 member TrackBar.RightToLeftLayout: not mapped
@@ -594,7 +587,6 @@ type ToolStripOverflowButton: unsupported
 type ToolStripPanel: unsupported
 type ToolStripPanelRow: unsupported
 type ToolStripProgressBar: partial
-type ToolStripStatusLabel: partial
 type TrackBar: partial
 type TreeView: partial
 type UserControl: partial
