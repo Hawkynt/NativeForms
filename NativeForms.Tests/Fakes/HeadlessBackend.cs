@@ -484,6 +484,12 @@ internal abstract class HeadlessPeer : IControlPeer {
 
   public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element)
       => (this.AccessibleEvents ??= []).Add((kind, element));
+
+  /// <summary>Every live-region announcement the core made, in order.</summary>
+  public List<(string Text, AutomationLiveSetting Setting)> LiveRegions { get; } = [];
+
+  public void NotifyLiveRegion(string text, AutomationLiveSetting setting) => this.LiveRegions.Add((text, setting));
+
   public bool Visible { get; private set; }
   public bool Enabled { get; private set; }
   public bool Disposed { get; private set; }
@@ -850,6 +856,18 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
 
   /// <summary>The user releases the window.</summary>
   public void FireMoveSizeEnded() => this.MoveSizeEnded?.Invoke(this, EventArgs.Empty);
+
+  /// <inheritdoc/>
+  public UICues UICues { get; set; } = UICues.Shown;
+
+  public event EventHandler<UICuesEventArgs>? UICuesChanged;
+
+  /// <summary>The window shows <paramref name="shown"/> now, as the platform reports a cue change.</summary>
+  public void FireUICuesChanged(UICues shown) {
+    var changed = (this.UICues ^ shown) & UICues.Shown;
+    this.UICues = shown;
+    this.UICuesChanged?.Invoke(this, new UICuesEventArgs(shown | (UICues)((int)changed << 2)));
+  }
 
   /// <summary>Reports a native minimize/maximize/restore as the platform would.</summary>
   public void FireWindowStateChanged(FormWindowState state) {
@@ -1515,6 +1533,10 @@ internal class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDragSourcePe
   public event EventHandler<KeyEventArgs>? KeyDown;
   public event EventHandler<KeyEventArgs>? KeyUp;
   public event EventHandler<KeyPressEventArgs>? KeyPress;
+  public event EventHandler? CaptureLost;
+
+  /// <summary>The platform takes the mouse away mid-press, as another window capturing it would.</summary>
+  public void RaiseCaptureLost() => this.CaptureLost?.Invoke(this, EventArgs.Empty);
 
   public void Invalidate(Rectangle bounds) => ++this.InvalidateCount;
   public void InvalidateAll() => ++this.InvalidateCount;

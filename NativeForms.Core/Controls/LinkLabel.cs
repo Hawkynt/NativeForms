@@ -104,6 +104,21 @@ public class LinkLabel : OwnerDrawnControl {
   /// <summary>Enter activates the link, so it stays out of the form's AcceptButton routing.</summary>
   protected override bool IsInputKey(Keys keyData) => keyData == Keys.Enter;
 
+  /// <summary>
+  /// Whether a screen reader announces the link's new text when it changes, and how urgently — as
+  /// <see cref="Label.LiveSetting"/>. <see cref="AutomationLiveSetting.Off"/> by default.
+  /// </summary>
+  public AutomationLiveSetting LiveSetting {
+    get => Label.LiveSettingProperty.Get(this);
+    set => Label.SetLiveSetting(this, value);
+  }
+
+  /// <inheritdoc/>
+  protected override void OnTextChanged(EventArgs e) {
+    base.OnTextChanged(e);
+    this.NotifyLiveRegion(this.Text, this.LiveSetting);
+  }
+
   /// <summary>Raises <see cref="LinkClicked"/>.</summary>
   protected virtual void OnLinkClicked(EventArgs e) => this.LinkClicked?.Invoke(this, e);
 

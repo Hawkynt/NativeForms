@@ -126,9 +126,22 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
 
   /// <summary>Ends the press-to-release capture, unless <see cref="KeepsCaptureOnRelease"/>.</summary>
   private void ReleaseCaptureAfterRelease() {
-    if (!this.KeepsCaptureOnRelease)
+    if (this.KeepsCaptureOnRelease)
+      return;
+
+    _releasingCapture = true;
+    try {
       NativeMethods.ReleaseCapture();
+    } finally {
+      _releasingCapture = false;
+    }
   }
+
+  /// <summary>Whether this canvas is giving the capture up itself, so its <c>WM_CAPTURECHANGED</c> is no loss.</summary>
+  private bool _releasingCapture;
+
+  /// <inheritdoc/>
+  public event EventHandler? CaptureLost;
 
   /// <inheritdoc/>
   /// <remarks>
@@ -166,6 +179,13 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
 
   /// <inheritdoc/>
   public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) => _uia?.Notify(kind, element);
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The canvas answers UI Automation itself, so the announcement is a UIA notification from its provider —
+  /// which exists once a client asked for it; without one nobody would hear it.
+  /// </remarks>
+  public override void NotifyLiveRegion(string text, AutomationLiveSetting setting) => _uia?.Announce(text, setting);
 
   /// <summary>
   /// The stock control whose accessible identity this canvas borrows, created on the first request.
@@ -692,6 +712,14 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
           NativeMethods.SetCapture(hwnd);
           peer.RaiseMouse(peer.MouseDown, MouseButtons.Middle, lParam);
           return 0;
+
+        // Another window took the mouse mid-press (a popup, a modal loop, Alt+Tab): the press will see
+        // no release. lParam names the window gaining the capture.
+        case NativeMethods.WM_CAPTURECHANGED:
+          if (!peer._releasingCapture && lParam != hwnd)
+            peer.CaptureLost?.Invoke(peer, EventArgs.Empty);
+
+          break;
 
         case NativeMethods.WM_LBUTTONUP:
           peer.ReleaseCaptureAfterRelease();

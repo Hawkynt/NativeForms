@@ -36,6 +36,7 @@ public class StatusStrip : OwnerDrawnControl {
       this.UpdateMarquee();
       this.Invalidate();
     };
+    this.Items.LiveRegionChanged += (_, item) => this.NotifyLiveRegion(item.DisplayText, item.LiveSetting);
   }
 
   /// <summary>The Windows Forms default of 200×22.</summary>

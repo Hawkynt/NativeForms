@@ -85,4 +85,10 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
 
   /// <summary>Bubbles a structural or item-state change to the hosting strip.</summary>
   internal void NotifyItemChanged() => this.Changed?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>Raised when the text of an item that is a live region changed (<see cref="ToolStripStatusLabel.LiveSetting"/>).</summary>
+  internal event EventHandler<ToolStripStatusLabel>? LiveRegionChanged;
+
+  /// <summary>Tells the hosting strip a live item's text changed, so it announces it.</summary>
+  internal void NotifyLiveRegion(ToolStripStatusLabel item) => this.LiveRegionChanged?.Invoke(this, item);
 }

@@ -24,6 +24,7 @@ form.Controls.Add(link);
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `LiveSetting` | `AutomationLiveSetting` | `Off` | Whether a screen reader announces the new text when it changes, as [`Label.LiveSetting`](label.md). |
 | `LinkVisited` | `bool` | `false` | Whether the link has been followed; blends the paint color halfway toward the theme's grey. Not set automatically — flip it in your `LinkClicked` handler. |
 | `Visited` | `bool` | `false` | Alias for `LinkVisited` (the pre-rename spelling); reads and writes the same flag. Prefer `LinkVisited`. |
 

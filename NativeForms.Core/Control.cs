@@ -1025,6 +1025,12 @@ public abstract partial class Control {
   /// </summary>
   protected virtual AccessibleObject CreateAccessibilityInstance() => new ControlAccessibleObject(this);
 
+  /// <summary>Announces <paramref name="text"/> as the new content of a live region on this control (<see cref="Label.LiveSetting"/>).</summary>
+  internal void NotifyLiveRegion(string text, AutomationLiveSetting setting) {
+    if (setting != AutomationLiveSetting.Off)
+      _peer?.NotifyLiveRegion(text, setting);
+  }
+
   /// <summary>
   /// Tells the platform that <paramref name="element"/> (the control itself when null) changed. Nothing
   /// happens until the accessibility object exists: no client has asked, so nobody is listening.

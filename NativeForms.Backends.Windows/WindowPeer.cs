@@ -142,6 +142,33 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   /// <inheritdoc/>
   public event EventHandler<InputLanguageChangedEventArgs>? InputLanguageChanged;
 
+  /// <inheritdoc/>
+  public event EventHandler<UICuesEventArgs>? UICuesChanged;
+
+  /// <summary>UI-state flag of <c>WM_QUERYUISTATE</c>: focus rectangles are hidden.</summary>
+  private const int UISF_HIDEFOCUS = 0x1;
+
+  /// <summary>UI-state flag of <c>WM_QUERYUISTATE</c>: keyboard accelerators (mnemonic underlines) are hidden.</summary>
+  private const int UISF_HIDEACCEL = 0x2;
+
+  /// <inheritdoc/>
+  /// <remarks><c>WM_QUERYUISTATE</c>: what the window hides; Windows keeps it per window and hands it to its children.</remarks>
+  public UICues UICues {
+    get {
+      if (this.Handle == 0)
+        return UICues.Shown;
+
+      var hidden = (int)NativeMethods.SendMessageW(this.Handle, NativeMethods.WM_QUERYUISTATE, 0, 0);
+      var cues = UICues.Shown;
+      if ((hidden & UISF_HIDEFOCUS) != 0)
+        cues &= ~UICues.ShowFocus;
+      if ((hidden & UISF_HIDEACCEL) != 0)
+        cues &= ~UICues.ShowKeyboard;
+
+      return cues;
+    }
+  }
+
   /// <summary>Creates the (hidden) native top-level window and registers it for message routing.</summary>
   public WindowPeer() {
     EnsureClassRegistered();
@@ -967,6 +994,22 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
           movedWindow.RaiseNativeBounds();
 
         return 0;
+
+      // The UI state changes (the first Alt shows the mnemonic underlines, the first Tab the focus
+      // rectangles): DefWindowProc applies it and passes it on to the children; the form hears what changed.
+      case NativeMethods.WM_UPDATEUISTATE:
+        if (_windows.TryGetValue(hwnd, out var cuedWindow)) {
+          var before = cuedWindow.UICues;
+          var result = NativeMethods.DefWindowProcW(hwnd, msg, wParam, lParam);
+          var after = cuedWindow.UICues;
+          var toggled = (before ^ after) & UICues.Shown;
+          if (toggled != 0)
+            cuedWindow.UICuesChanged?.Invoke(cuedWindow, new UICuesEventArgs(after | (UICues)((int)toggled << 2)));
+
+          return result;
+        }
+
+        break;
 
       case NativeMethods.WM_ENTERSIZEMOVE:
         if (_windows.TryGetValue(hwnd, out var grabbedWindow))

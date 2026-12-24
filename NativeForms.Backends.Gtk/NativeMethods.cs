@@ -72,6 +72,14 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_container_add(nint container, nint widget);
 
+  /// <summary>Whether the window shows focus rectangles now (GTK hides them until the keyboard is used).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_window_get_focus_visible(nint window);
+
+  /// <summary>Whether the window shows mnemonic underlines now (with <c>gtk-auto-mnemonics</c>, only while Alt is held).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_window_get_mnemonics_visible(nint window);
+
   /// <summary>Sets the title-bar caption of a window (UTF-8).</summary>
   [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
   internal static partial void gtk_window_set_title(nint window, string title);

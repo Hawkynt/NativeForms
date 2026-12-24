@@ -183,6 +183,34 @@ public sealed class HelpEventArgs(Point mousePos) : EventArgs {
 }
 
 /// <summary>
+/// Asks for the help an accessibility client reads for a control, matching
+/// <c>System.Windows.Forms.QueryAccessibilityHelpEventArgs</c>. <see cref="Control.QueryAccessibilityHelp"/>
+/// is raised whenever a screen reader asks the control's <see cref="AccessibleObject.Help"/> or
+/// <see cref="AccessibleObject.GetHelpTopic"/>; a handler fills in what to answer. <see cref="HelpProvider"/>
+/// answers it with the control's help string, keyword and its <see cref="HelpProvider.HelpNamespace"/>.
+/// </summary>
+public sealed class QueryAccessibilityHelpEventArgs : EventArgs {
+  /// <summary>Creates the arguments with nothing filled in.</summary>
+  public QueryAccessibilityHelpEventArgs() { }
+
+  /// <summary>Creates the arguments with the given answers.</summary>
+  public QueryAccessibilityHelpEventArgs(string? helpNamespace, string? helpString, string? helpKeyword) {
+    this.HelpNamespace = helpNamespace;
+    this.HelpString = helpString;
+    this.HelpKeyword = helpKeyword;
+  }
+
+  /// <summary>The help file the topic is in, the file name <see cref="AccessibleObject.GetHelpTopic"/> answers.</summary>
+  public string? HelpNamespace { get; set; }
+
+  /// <summary>The help text itself, which <see cref="AccessibleObject.Help"/> answers.</summary>
+  public string? HelpString { get; set; }
+
+  /// <summary>The topic in <see cref="HelpNamespace"/>; a number here is the topic id <see cref="AccessibleObject.GetHelpTopic"/> answers.</summary>
+  public string? HelpKeyword { get; set; }
+}
+
+/// <summary>
 /// Names the child a <see cref="Control.ControlAdded"/> or <see cref="Control.ControlRemoved"/> event is
 /// about, matching <c>System.Windows.Forms.ControlEventArgs</c>. Like <see cref="PaintEventArgs"/>, the
 /// instance the toolkit raises is valid only while the handler runs: it is reused for the next child, so

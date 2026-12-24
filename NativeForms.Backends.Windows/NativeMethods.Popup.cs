@@ -54,6 +54,12 @@ internal static partial class NativeMethods {
   /// <summary>Sent to the window losing mouse capture (a light-dismiss trigger for the popup).</summary>
   internal const uint WM_CAPTURECHANGED = 0x0215;
 
+  /// <summary>Sent to a window and its children when its UI state (focus and keyboard cues) changes.</summary>
+  internal const uint WM_UPDATEUISTATE = 0x0128;
+
+  /// <summary>Answers which UI cues (<c>UISF_*</c>) a window hides.</summary>
+  internal const uint WM_QUERYUISTATE = 0x0129;
+
   // --- Additional virtual key codes ---
 
   /// <summary>The Escape key.</summary>

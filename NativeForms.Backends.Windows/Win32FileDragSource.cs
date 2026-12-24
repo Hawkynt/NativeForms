@@ -4,8 +4,10 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// Drags files out of a window through the shell (PRD §8). For existing paths the shell builds the
 /// data object — <c>CF_HDROP</c>, shell ID lists and the drag image Explorer draws; for virtual files
 /// it is a <see cref="Win32VirtualFileDataObject"/>, whose content the drop target pulls straight
-/// into its destination. Either way <c>SHDoDragDrop</c> supplies the default drop source, so the drop
-/// lands in Explorer, on the desktop or in any OLE drop target exactly as a drag out of Explorer would.
+/// into its destination. Either way <c>SHDoDragDrop</c> supplies the default drop source — or, for a
+/// source listening to <see cref="Control.QueryContinueDrag"/> or <see cref="Control.GiveFeedback"/>, a
+/// <see cref="Win32DropSource"/> that asks it — so the drop lands in Explorer, on the desktop or in any OLE
+/// drop target exactly as a drag out of Explorer would.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -119,11 +121,16 @@ internal static unsafe class Win32FileDragSource {
     _outgoingPayload = payload;
     int result;
     uint performed;
+
+    // A source listening to QueryContinueDrag or GiveFeedback answers OLE's questions itself; any other
+    // keeps the shell's default drop source, which also keeps the drag image's own cursor handling.
+    var dropSource = DragDropSession.NativeSourceListens ? Win32DropSource.Create() : 0;
     try {
-      result = NativeMethods.SHDoDragDrop(hwnd, dataObject, 0, ToDropEffect(allowedEffects), out performed);
+      result = NativeMethods.SHDoDragDrop(hwnd, dataObject, dropSource, ToDropEffect(allowedEffects), out performed);
     } finally {
       _outgoingDataObject = outerDataObject;
       _outgoingPayload = outerPayload;
+      NativeMethods.Release(dropSource);
     }
 
     if (result < 0)

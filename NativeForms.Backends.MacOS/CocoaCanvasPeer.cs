@@ -211,6 +211,14 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
         (nint)(delegate* unmanaged<nint, nint, void>)&ResetCursorRects,
         "v@:");
 
+    // The help VoiceOver reads (VO-Shift-H): asked of the control's accessible object on every request,
+    // which is where Control.QueryAccessibilityHelp answers, the description standing in for none.
+    CocoaRuntime.class_addMethod(
+        created,
+        CocoaRuntime.sel_registerName("accessibilityHelp"),
+        (nint)(delegate* unmanaged<nint, nint, nint>)&AccessibilityHelp,
+        "@@:");
+
     // Without this the view never becomes first responder and no key ever arrives.
     CocoaRuntime.class_addMethod(
         created,
@@ -567,8 +575,44 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// accessibility client — the view is one rectangle of pixels — so whatever the core says here is
   /// the only description there will ever be.
   /// </remarks>
-  public void SetAccessibleInfo(string? name, string? description, AccessibleRole role)
-      => CocoaAccessibility.Describe(_view, name, description, role);
+  public void SetAccessibleInfo(string? name, string? description, AccessibleRole role) {
+    _accessibleDescription = description;
+    CocoaAccessibility.Describe(_view, name, description, role);
+  }
+
+  /// <summary>The description the core set, which <c>accessibilityHelp</c> answers when the control has no help.</summary>
+  private string? _accessibleDescription;
+
+  /// <summary>The control this canvas realizes, whose accessible object answers <c>accessibilityHelp</c>.</summary>
+  private Control? _accessibleOwner;
+
+  /// <inheritdoc/>
+  public void AttachAccessible(Control owner) => _accessibleOwner = owner;
+
+  /// <inheritdoc/>
+  public void NotifyLiveRegion(string text, AutomationLiveSetting setting) => CocoaAccessibility.Announce(_view, text, setting);
+
+  /// <summary><c>accessibilityHelp</c>: the control's help, else its description, as an autoreleased string; nil for none.</summary>
+  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  private static nint AccessibilityHelp(nint self, nint selector) {
+    if (CanvasOf(self) is not { } canvas)
+      return 0;
+
+    string? help;
+    try {
+      help = canvas._accessibleOwner?.AccessibilityObject.Help;
+    } catch {
+      help = null; // an exception must not unwind into AppKit's frames
+    }
+
+    if (string.IsNullOrEmpty(help))
+      help = canvas._accessibleDescription;
+
+    if (string.IsNullOrEmpty(help) || CocoaRuntime.NSString(help) is not (var text and not 0))
+      return 0;
+
+    return CocoaRuntime.SendPointer(text, CocoaRuntime.sel_registerName("autorelease"));
+  }
 
   /// <inheritdoc/>
   /// <remarks>Parked for the view's own <see cref="ResetCursorRects"/> to claim, since AppKit asks

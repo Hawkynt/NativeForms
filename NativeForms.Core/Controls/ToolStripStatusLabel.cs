@@ -18,6 +18,20 @@ public class ToolStripStatusLabel : ToolStripLabel {
   /// <c>&amp;</c> is shown as typed unless <see cref="ToolStripItem.UseMnemonic"/> is turned on.</summary>
   private protected override bool DefaultUseMnemonic => false;
 
+  /// <summary>
+  /// Whether a screen reader announces the panel's new text when it changes, and how urgently — the live
+  /// region a status bar is for. <see cref="AutomationLiveSetting.Off"/> by default. The hosting
+  /// <see cref="StatusStrip"/> makes the announcement.
+  /// </summary>
+  public AutomationLiveSetting LiveSetting { get; set; }
+
+  /// <inheritdoc/>
+  protected override void OnTextChanged(EventArgs e) {
+    base.OnTextChanged(e);
+    if (this.LiveSetting != AutomationLiveSetting.Off)
+      this.Owner?.NotifyLiveRegion(this);
+  }
+
   /// <summary>Whether this panel stretches to absorb the width the fixed panels leave unused.</summary>
   public bool Spring {
     get => field;

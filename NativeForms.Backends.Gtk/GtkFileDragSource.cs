@@ -158,12 +158,40 @@ internal static unsafe class GtkFileDragSource {
       if (directSave is not null)
         OfferDirectSave(context, directSave);
 
+      if (DragDropSession.NativeSourceListens)
+        WatchAction(context);
+
       return true;
     } finally {
       if (targets != 0)
         NativeMethods.gtk_target_list_unref(targets);
 
       NativeMethods.gdk_event_free(current);
+    }
+  }
+
+  /// <summary>
+  /// Reports each change of the action the drop target under the pointer would take to the drag's source
+  /// as <see cref="Control.GiveFeedback"/> — the feedback GDK gives a source (<c>action-changed</c>, GTK 3.20
+  /// and later; older GDKs have no such signal and give none). GDK draws its own drag cursors, so the
+  /// answer's <see cref="GiveFeedbackEventArgs.UseDefaultCursors"/> has nothing to turn off.
+  /// </summary>
+  private static void WatchAction(nint context) {
+    var type = **(nuint**)context; // G_OBJECT_TYPE: the class pointer comes first, the class starts with its GType
+    if (NativeMethods.g_signal_lookup("action-changed", type) == 0)
+      return;
+
+    NativeMethods.g_signal_connect_data(
+        context, "action-changed", (nint)(delegate* unmanaged[Cdecl]<nint, int, nint, void>)&OnActionChanged, 0, 0, 0);
+  }
+
+  /// <summary>Native "action-changed": <c>void (GdkDragContext*, GdkDragAction, gpointer)</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+  private static void OnActionChanged(nint context, int action, nint userData) {
+    try {
+      DragDropSession.GiveNativeFeedback(ToEffects(action) & _allowed);
+    } catch {
+      // An exception must not unwind into GTK's C frames.
     }
   }
 

@@ -38,6 +38,13 @@ public interface ICanvasPeer : IContainerPeer {
   /// <summary>Raised when a character is typed while focused.</summary>
   event EventHandler<KeyPressEventArgs>? KeyPress;
 
+  /// <summary>
+  /// Raised when the platform takes the mouse away from the surface while a button is held on it —
+  /// another window capturing it, a grab breaking — so the press will never see its release. Not raised
+  /// for the surface's own release. A backend that cannot tell leaves it silent.
+  /// </summary>
+  event EventHandler? CaptureLost { add { } remove { } }
+
   /// <summary>Requests a repaint of the given client-space region.</summary>
   void Invalidate(Rectangle bounds);
 

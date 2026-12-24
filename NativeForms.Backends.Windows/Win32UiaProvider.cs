@@ -106,6 +106,31 @@ internal sealed unsafe class Win32UiaProvider {
     }
   }
 
+  /// <summary>
+  /// Announces <paramref name="text"/> as the new content of a live region on the control: a UIA
+  /// notification (Windows 10 1709 and later; earlier systems have none to raise).
+  /// </summary>
+  internal void Announce(string text, AutomationLiveSetting setting) {
+    if (!NativeMethods.UiaClientsAreListening())
+      return;
+
+    var display = NativeMethods.AllocBstr(text);
+    var activity = NativeMethods.AllocBstr("Hawkynt.NativeForms.LiveRegion");
+    try {
+      NativeMethods.UiaRaiseNotificationEvent(
+          this.RootElement.Native,
+          NativeMethods.NotificationKind_Other,
+          setting == AutomationLiveSetting.Assertive ? NativeMethods.NotificationProcessing_ImportantMostRecent : NativeMethods.NotificationProcessing_MostRecent,
+          display,
+          activity);
+    } catch (EntryPointNotFoundException) {
+      // Before Windows 10 1709 UI Automation has no notifications.
+    } finally {
+      NativeMethods.SysFreeString(display);
+      NativeMethods.SysFreeString(activity);
+    }
+  }
+
   private static void RaiseChange(Element element, int property) {
     NativeMethods.VARIANT before = default, after = default;
     if (!element.Fill(property, &after))
@@ -212,8 +237,15 @@ internal sealed unsafe class Win32UiaProvider {
         case NativeMethods.UIA_NamePropertyId:
           return accessible.Name is { Length: > 0 } name && SetString(value, name);
 
-        case NativeMethods.UIA_HelpTextPropertyId:
-          return accessible.Description is { Length: > 0 } help && SetString(value, help);
+        // The element's help (Control.QueryAccessibilityHelp), as Windows Forms answers it; the
+        // description stands in where there is none, so a described element keeps saying it.
+        case NativeMethods.UIA_HelpTextPropertyId: {
+          var help = accessible.Help;
+          if (string.IsNullOrEmpty(help))
+            help = accessible.Description;
+
+          return !string.IsNullOrEmpty(help) && SetString(value, help);
+        }
 
         case NativeMethods.UIA_IsEnabledPropertyId:
           return SetBool(value, (state & AccessibleStates.Unavailable) == 0);

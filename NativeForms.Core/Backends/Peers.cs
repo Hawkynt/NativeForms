@@ -143,6 +143,15 @@ public interface IControlPeer : IDisposable {
   /// <param name="kind">What changed.</param>
   /// <param name="element">The element that changed: the control's own, or one of its children.</param>
   void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) { }
+
+  /// <summary>
+  /// Announces that the text of a live region on this peer changed to <paramref name="text"/>: a UI
+  /// Automation live region on Windows, an ATK notification on GTK, an <c>NSAccessibility</c>
+  /// announcement on macOS. Backends that cannot express it ignore it.
+  /// </summary>
+  /// <param name="text">What the region says now.</param>
+  /// <param name="setting">How urgently; never <see cref="AutomationLiveSetting.Off"/>.</param>
+  void NotifyLiveRegion(string text, AutomationLiveSetting setting) { }
 }
 
 /// <summary>
@@ -375,6 +384,20 @@ public interface IWindowPeer : IContainerPeer {
   /// default runs it at once, for a backend that cannot tell. The seam behind <see cref="Form.Shown"/>.
   /// </summary>
   void InvokeWhenPainted(Action action) => action();
+
+  /// <summary>
+  /// The cues the window shows now: <see cref="UICues.ShowFocus"/> and <see cref="UICues.ShowKeyboard"/> —
+  /// <c>WM_QUERYUISTATE</c> on Win32, <c>focus-visible</c> and <c>mnemonics-visible</c> on GTK. A platform
+  /// that always shows both (macOS) keeps the default.
+  /// </summary>
+  UICues UICues => UICues.Shown;
+
+  /// <summary>
+  /// Raised when the window starts or stops showing a cue (the first Alt or Tab shows them on Windows and
+  /// GTK), with the cues shown now and the ones that changed — <c>WM_UPDATEUISTATE</c> on Win32, the
+  /// property notifications on GTK. The seam behind <see cref="Control.ChangeUICues"/>.
+  /// </summary>
+  event EventHandler<UICuesEventArgs>? UICuesChanged { add { } remove { } }
 }
 
 /// <summary>A push-button peer — the native side of a <see cref="Button"/>.</summary>

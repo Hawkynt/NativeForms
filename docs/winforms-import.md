@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 40 |
-| partial | 23 |
+| mapped | 41 |
+| partial | 22 |
 | unsupported | 30 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 840 |
+| native | 847 |
 | translate | 5 |
 | compat | 2 |
 | drop | 26 |
 | unsupported | 13 |
-| not mapped yet | 523 |
+| not mapped yet | 516 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -83,7 +83,7 @@ only where its behaviour is clear.
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
 | `ImageList` | `ImageList` | partial | 4/5 | – |
-| `Label` | `Label` | partial | 7/13 | 0/2 |
+| `Label` | `Label` | partial | 8/13 | 0/2 |
 | `LinkLabel` | `LinkLabel` | partial | 1/13 | 1/1 |
 | `ListBox` | `ListBox` | mapped | 13/13 | 3/3 |
 | `ListView` | `ListView` | partial | 32/33 | 22/23 |
@@ -137,7 +137,7 @@ only where its behaviour is clear.
 | `ToolStripProgressBar` | `ToolStripProgressBarItem` | partial | 7/8 | 7/8 |
 | `ToolStripSeparator` | `ToolStripSeparator` | mapped | – | – |
 | `ToolStripSplitButton` | `ToolStripSplitButton` | mapped | 1/1 | 3/3 |
-| `ToolStripStatusLabel` | `ToolStripStatusLabel` | partial | 3/4 | – |
+| `ToolStripStatusLabel` | `ToolStripStatusLabel` | mapped | 4/4 | – |
 | `ToolStripTextBox` | `ToolStripTextBox` | mapped | 14/14 | 8/8 |
 | `ToolTip` | `ToolTip` | mapped | 16/16 | 2/2 |
 | `TrackBar` | `TrackBar` | partial | 8/10 | 2/4 |
@@ -407,10 +407,10 @@ Derives from `ScrollBar`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AutoSize`, `BorderStyle` (enum), `Image` (image), `ImageAlign` (enum), `TextAlign` (enum), `UseMnemonic`
+  - mapped: `AutoSize`, `BorderStyle` (enum), `Image` (image), `ImageAlign` (enum), `LiveSetting` (enum), `TextAlign` (enum), `UseMnemonic`
   - dropped:
     - `UseCompatibleTextRendering`: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
-  - not mapped yet: `AutoEllipsis`, `FlatStyle`, `ImageIndex`, `ImageKey`, `ImageList`, `LiveSetting`
+  - not mapped yet: `AutoEllipsis`, `FlatStyle`, `ImageIndex`, `ImageKey`, `ImageList`
 
 - Events:
   - not mapped yet: `AutoSizeChanged`, `TextAlignChanged`
@@ -822,13 +822,12 @@ Derives from `ToolStripDropDownItem`.
 - Events:
   - mapped: `ButtonClick`, `ButtonDoubleClick`, `DefaultItemChanged`
 
-### `ToolStripStatusLabel` → `ToolStripStatusLabel` (partial)
+### `ToolStripStatusLabel` → `ToolStripStatusLabel` (mapped)
 
 Derives from `ToolStripLabel`.
 
 - Properties:
-  - mapped: `BorderSides` (enum), `BorderStyle` (enum), `Spring`
-  - not mapped yet: `LiveSetting`
+  - mapped: `BorderSides` (enum), `BorderStyle` (enum), `LiveSetting` (enum), `Spring`
 
 ### `ToolStripTextBox` → `ToolStripTextBox` (mapped)
 
@@ -965,11 +964,11 @@ Members declared here apply to every type that derives from them.
   - not mapped yet: `MinimumSize`, `Site`
 
 - Events:
-  - mapped: `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `CausesValidationChanged`, `Click`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DoubleClick`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `Paint`, `ParentChanged`, `PreviewKeyDown`, `Resize`, `RightToLeftChanged`, `SizeChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `Validated`, `Validating`, `VisibleChanged`
+  - mapped: `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `CausesValidationChanged`, `ChangeUICues`, `Click`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DoubleClick`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `Paint`, `ParentChanged`, `PreviewKeyDown`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Resize`, `RightToLeftChanged`, `SizeChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `Validated`, `Validating`, `VisibleChanged`
   - dropped:
     - `RegionChanged`: NativeForms controls have no Region, so nothing can change it and the event never fires.
     - `StyleChanged`: NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event.
-  - not mapped yet: `BindingContextChanged`, `ChangeUICues`, `GiveFeedback`, `ImeModeChanged`, `MouseCaptureChanged`, `QueryAccessibilityHelp`, `QueryContinueDrag`
+  - not mapped yet: `BindingContextChanged`, `ImeModeChanged`
 
 - Methods:
   - mapped: `SuspendLayout`, `ResumeLayout`, `PerformLayout`, `Controls.Add`, `Controls.AddRange`
@@ -1159,6 +1158,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.AutoCompleteSource` | `Hawkynt.NativeForms.AutoCompleteSource` | `HistoryList` → `None`, `RecentlyUsedList` → `None`, `AllUrl` → `None`, `AllSystemSources` → `FileSystem` | – |
 | `System.Windows.Forms.AutoScaleMode` | `Hawkynt.NativeForms.AutoScaleMode` | – | – |
 | `System.Windows.Forms.AutoValidate` | `Hawkynt.NativeForms.AutoValidate` | – | – |
+| `System.Windows.Forms.Automation.AutomationLiveSetting` | `Hawkynt.NativeForms.AutomationLiveSetting` | – | – |
 | `System.Windows.Forms.Border3DStyle` | `Hawkynt.NativeForms.Border3DStyle` | – | – |
 | `System.Windows.Forms.BorderStyle` | `Hawkynt.NativeForms.BorderStyle` | – | – |
 | `System.Windows.Forms.CharacterCasing` | `Hawkynt.NativeForms.CharacterCasing` | – | – |
