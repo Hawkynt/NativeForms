@@ -37,7 +37,7 @@ internal sealed class ApplicationThemePartTests {
   }
 
   private static DataGridView Grid() {
-    var grid = new DataGridView();
+    var grid = new DataGridView().Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => o));
     grid.Columns.Add(new DataGridViewColumn("Age", static o => o) { Width = 60 });
     return grid;

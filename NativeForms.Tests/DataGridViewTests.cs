@@ -18,7 +18,7 @@ internal sealed class DataGridViewTests {
 
   private static DataGridView MakeGrid() {
     // 22px header + 4 rows at 22px.
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Age", static o => ((Person)o!).Age) { Width = 60 });
     return grid;
@@ -182,7 +182,7 @@ internal sealed class DataGridViewTests {
 
   [Test]
   public void DataSource_reads_back_the_assigned_sequence() {
-    var grid = new DataGridView();
+    var grid = new DataGridView().Classic();
     var rows = new List<string> { "a", "b" };
 
     Assert.That(grid.DataSource, Is.Null, "initially");

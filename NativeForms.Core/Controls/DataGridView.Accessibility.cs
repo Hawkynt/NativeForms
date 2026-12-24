@@ -19,7 +19,7 @@ public partial class DataGridView {
 
   /// <summary>Tells the platform the current cell moved, so the screen reader follows it.</summary>
   private void NotifyAccessibleCurrentCell() {
-    if (!this.HasAccessibilityObject || _selectedRowIndex < 0)
+    if (!this.HasAccessibilityObject || _selectedRowIndex < 0 || this.IsNewRow(_selectedRowIndex))
       return;
 
     var grid = (GridAccessibleObject)this.AccessibilityObject;
@@ -67,7 +67,7 @@ public partial class DataGridView {
     }
 
     public override AccessibleObject? GetFocused()
-        => grid._selectedRowIndex >= 0 ? this.RowFor(grid._selectedRowIndex).CellFor(grid._currentColumnIndex) : null;
+        => grid._selectedRowIndex >= 0 && !grid.IsNewRow(grid._selectedRowIndex) ? this.RowFor(grid._selectedRowIndex).CellFor(grid._currentColumnIndex) : null;
 
     public RowAccessibleObject RowFor(int modelIndex) {
       _rows ??= [];

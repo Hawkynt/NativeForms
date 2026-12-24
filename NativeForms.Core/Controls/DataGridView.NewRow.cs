@@ -1,0 +1,182 @@
+using System.ComponentModel;
+using System.Drawing;
+using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
+
+namespace Hawkynt.NativeForms;
+
+// The parts of WinForms' default look that are behaviour as much as paint (#607): the new row at the
+// bottom, the first cell made current when the grid appears, and a selection that highlights the
+// current cell rather than the row.
+public partial class DataGridView {
+  /// <summary>Whether the current row was picked through its row header, which highlights the whole row
+  /// under <see cref="DataGridViewSelectionMode.RowHeaderSelect"/>.</summary>
+  private bool _rowHeaderSelection;
+
+  /// <summary>Whether realizing the grid makes its first cell current, as WinForms does. On by default; the
+  /// tests of behaviour that predates it (#607) switch it off to start without a current row.</summary>
+  internal bool MakesFirstCellCurrent { get; set; } = true;
+
+  /// <summary>
+  /// Whether an empty row marked with a star follows the last row, as WinForms shows it while users may add
+  /// rows. Defaults to <see langword="true"/>. It shows while the grid is unbound or bound to an
+  /// <see cref="IBindingList"/> that allows new items, and never in <see cref="VirtualMode"/>.
+  /// </summary>
+  /// <remarks>The new row can be made current (by the pointer, the arrow keys or
+  /// <see cref="SelectedRowIndex"/>) but has no item, so it does not edit.</remarks>
+  public bool AllowUserToAddRows {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      if (!this.ShowsNewRow && _selectedRowIndex >= this.RowSourceCount)
+        _selectedRowIndex = this.RowSourceCount - 1;
+      this.ClampScroll();
+      this.Invalidate();
+    }
+  } = true;
+
+  /// <summary>The row index of the new row — one past the last item — or -1 while no new row shows.</summary>
+  public int NewRowIndex => this.ShowsNewRow ? this.RowSourceCount : -1;
+
+  /// <summary>
+  /// Whether a selected row shows as its current cell or as the whole row. Defaults to
+  /// <see cref="DataGridViewSelectionMode.RowHeaderSelect"/>, as in WinForms.
+  /// </summary>
+  public DataGridViewSelectionMode SelectionMode {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.Invalidate();
+    }
+  } = DataGridViewSelectionMode.RowHeaderSelect;
+
+  /// <summary>Whether the new row follows the rows.</summary>
+  private bool ShowsNewRow
+      => this.AllowUserToAddRows && !this.VirtualMode && (this.DataSource is null || this.DataSource is IBindingList { AllowNew: true });
+
+  /// <summary>The rows the grid shows and scrolls through: the items plus the new row.</summary>
+  private int DisplayRowCount => this.RowSourceCount + (this.ShowsNewRow ? 1 : 0);
+
+  /// <summary>The theme <see cref="_defaultRowHeight"/> was measured for, so a theme change measures again.</summary>
+  private ITheme? _defaultRowHeightTheme;
+
+  /// <summary>The measured default row height, valid while the theme is <see cref="_defaultRowHeightTheme"/>.</summary>
+  private int _defaultRowHeight;
+
+  /// <summary>
+  /// WinForms' default row height: a line of the default font plus 9 pixels (<c>DataGridViewRow</c> uses
+  /// <c>Control.DefaultFont.Height + 9</c>), measured once per theme; the theme row height while the grid
+  /// has no backend to measure with. Read on the paint path, so the measurement is cached.
+  /// </summary>
+  private int DefaultRowHeight {
+    get {
+      var theme = this.Theme;
+      if (this.Backend is not { } backend)
+        return theme.RowHeight;
+
+      if (!ReferenceEquals(theme, _defaultRowHeightTheme)) {
+        _defaultRowHeight = Math.Max(1, backend.MeasureText("Ag", theme.DefaultFont).Height + 9);
+        _defaultRowHeightTheme = theme;
+      }
+
+      return _defaultRowHeight;
+    }
+  }
+
+  /// <summary>Whether a row index is the new row's.</summary>
+  private bool IsNewRow(int rowIndex) => rowIndex >= 0 && rowIndex == this.NewRowIndex;
+
+  /// <summary>Whether a selected row highlights across its columns rather than in its current cell.</summary>
+  private bool HighlightsWholeRow
+      => this.SelectionMode == DataGridViewSelectionMode.FullRowSelect
+          || (_rowHeaderSelection && this.SelectionMode == DataGridViewSelectionMode.RowHeaderSelect);
+
+  /// <inheritdoc/>
+  private protected override void OnRealized(IControlPeer peer) {
+    base.OnRealized(peer);
+    this.MakeFirstCellCurrent();
+  }
+
+  /// <summary>
+  /// Makes the first displayed cell current when no row is, as WinForms does once the grid has a window —
+  /// the first item's row, or the new row of an empty grid.
+  /// </summary>
+  private void MakeFirstCellCurrent() {
+    if (!this.MakesFirstCellCurrent || _selectedRowIndex >= 0 || _columns.Count == 0)
+      return;
+
+    this.EnsureSortMap();
+    this.EnsureDisplayMap();
+    var count = this.RowSourceCount;
+    for (var display = 0; display < count; ++display) {
+      var modelIndex = this.ToModelIndex(display);
+      if (!this.IsRowNavigable(modelIndex))
+        continue;
+
+      _currentColumnIndex = _displayMap![0];
+      this.SelectedRowIndex = modelIndex;
+      return;
+    }
+
+    if (this.ShowsNewRow) {
+      _currentColumnIndex = _displayMap![0];
+      this.SelectedRowIndex = this.NewRowIndex;
+    }
+  }
+
+  /// <summary>Paints the new row at <paramref name="y"/>: empty cells across the columns, highlighted like
+  /// any current row, and its bottom line.</summary>
+  private int PaintNewRow(IGraphics g, ITheme theme, int y, in DataGridViewCellStyle gridDefault, Color fieldBack) {
+    var rowHeight = this.RowHeight;
+    var current = _selectedRowIndex >= 0 && _selectedRowIndex == this.NewRowIndex;
+    var map = _displayMap!;
+    var x = this.ContentLeft;
+    var passedFrozen = false;
+    var frozenEdge = x + this.FrozenWidth;
+    var selection = gridDefault.SelectionBackColor.IsEmpty ? theme.SelectionBackground : gridDefault.SelectionBackColor;
+    for (var d = 0; d < map.Length; ++d) {
+      var column = _columns[map[d]];
+      var left = x;
+      if (!passedFrozen && !column.Frozen) {
+        passedFrozen = true;
+        x -= this.HorizontalOffset;
+        left = x;
+      }
+
+      var cell = new Rectangle(left, y, column.Width, rowHeight);
+      if (!column.Frozen && cell.Left < frozenEdge)
+        cell = Rectangle.FromLTRB(frozenEdge, cell.Top, cell.Right, cell.Bottom);
+      if (cell.Width > 0) {
+        var highlighted = current && (this.HighlightsWholeRow || map[d] == Math.Min(_currentColumnIndex, _columns.Count - 1));
+        g.FillRectangle(highlighted ? selection : fieldBack, cell);
+      }
+
+      x += column.Width;
+    }
+
+    if (this.HasHorizontalLines)
+      this.DrawCellEdge(g, theme, this.ContentLeft, y + rowHeight - 1, this.RowsRight - 1, y + rowHeight - 1, vertical: false, this.CellRelief);
+    return rowHeight;
+  }
+
+  /// <summary>Whether a y-coordinate falls in the new row, below the last row.</summary>
+  private bool HitTestNewRow(int y) {
+    if (!this.ShowsNewRow)
+      return false;
+
+    var newRow = this.GetCellBounds(this.NewRowIndex, _displayMap is { Length: > 0 } map ? map[0] : 0);
+    return !newRow.IsEmpty && y >= newRow.Top && y < newRow.Bottom;
+  }
+
+  /// <summary>The bounds of the current cell on screen, or empty while there is none or it is scrolled away.</summary>
+  private Rectangle CurrentCellBounds()
+      => _selectedRowIndex < 0 || _columns.Count == 0 ? Rectangle.Empty
+          : this.GetCellBounds(_selectedRowIndex, Math.Min(_currentColumnIndex, _columns.Count - 1));
+
+  /// <summary>Where the columns end on screen — the right edge of the cells, before the background.</summary>
+  private int RowsRight => Math.Min(this.Width, this.ContentLeft + this.TotalColumnWidth - this.HorizontalOffset);
+}

@@ -23,7 +23,7 @@ internal sealed class DataGridViewHeaderVisibilityTests {
   }
 
   private static DataGridView MakeGrid() {
-    var grid = new DataGridView { Bounds = new(0, 0, 220, 140) };
+    var grid = new DataGridView { Bounds = new(0, 0, 220, 140) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Row)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Age", static o => ((Row)o!).Age) { Width = 60 });
     grid.Items.AddRange([new Row("Alice", 30), new Row("Bob", 25)]);

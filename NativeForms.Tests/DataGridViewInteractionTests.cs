@@ -22,7 +22,7 @@ internal sealed class DataGridViewInteractionTests {
 
   private static DataGridView MakeGrid() {
     // 22px header + 4 rows at 22px; columns at x 0..100 and 100..160.
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Age", static o => ((Person)o!).Age) { Width = 60 });
     grid.Items.AddRange([new Person("Alice", 30), new Person("Bob", 25), new Person("Carol", 40)]);
@@ -124,7 +124,7 @@ internal sealed class DataGridViewInteractionTests {
     var g = canvas.RaisePaint();
 
     Assert.Multiple(() => {
-      Assert.That(g.Operations, Does.Contain("fill #FFECECEC 0,0,24,110"), "row-header strip");
+      Assert.That(g.Operations, Does.Contain("fill #FFECECEC 0,0,24,88"), "row-header strip down to the last row");
       Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Name\"") && o.Contains("@28,0")), Is.True, "columns start right of the strip");
     });
   }
@@ -270,7 +270,7 @@ internal sealed class DataGridViewInteractionTests {
       Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Alice\"") && o.Contains("@4,22")), Is.True, "frozen cell pinned");
       Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Age\"") && o.Contains("@54,0")), Is.True, "scrolling header shifted by the offset (100 - 50 + 4)");
       Assert.That(g.Operations, Does.Contain("clip 100,0,100,22"), "scrolling headers clip to the right of the frozen run");
-      Assert.That(g.Operations, Does.Contain("line #FFC8C8C8 99,0-99,110"), "frozen seam");
+      Assert.That(g.Operations, Does.Contain("line #FFC8C8C8 99,0-99,88"), "frozen seam down to the last row");
     });
   }
 

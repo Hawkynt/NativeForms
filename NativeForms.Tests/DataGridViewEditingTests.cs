@@ -36,7 +36,7 @@ internal sealed class DataGridViewEditingTests {
   private static DataGridView MakeGrid(out List<Row> rows) {
     // 22px header + 4 rows at 22px; columns at x 0..100 and 100..160.
     rows = [new() { Name = "Alice", Age = 30 }, new() { Name = "Bob", Age = 25 }, new() { Name = "Carol", Age = 40 }];
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Row)o!).Name) {
       TextSetter = static (o, value) => ((Row)o!).Name = value,
     });

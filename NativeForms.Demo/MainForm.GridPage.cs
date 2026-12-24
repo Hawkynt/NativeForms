@@ -58,6 +58,8 @@ internal sealed partial class MainForm {
       RowHeight = 24,
       AlternatingRows = true,
       ShowRowHeaders = true,
+      AllowUserToAddRows = false,
+      SelectionMode = DataGridViewSelectionMode.FullRowSelect,
       MultiSelect = true,
       FullRowTextSelector = static o => ((WorkItem)o!).IsSection ? $"— {((WorkItem)o!).Category} —" : null,
     };

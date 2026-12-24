@@ -26,7 +26,7 @@ internal sealed class DataGridViewScrollingTests {
 
   /// <summary>22px header + 4 rows at 22px; columns at x 0..100 and 100..160; scrollbars 16px.</summary>
   private static DataGridView MakeGrid(int rowCount) {
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Age", static o => ((Person)o!).Age) { Width = 60 });
     for (var i = 0; i < rowCount; ++i)

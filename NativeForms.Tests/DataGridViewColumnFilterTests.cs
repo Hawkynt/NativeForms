@@ -12,7 +12,7 @@ internal sealed class DataGridViewColumnFilterTests {
 
   private static DataGridView MakeGrid(out HeadlessBackend backend, out HeadlessCanvasPeer canvas) {
     // 22px header, then rows at 22px; columns at x 0..100 (Name) and 100..200 (City).
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 200), AllowUserToFilterColumns = true };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 200), AllowUserToFilterColumns = true }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("City", static o => ((Person)o!).City));
     grid.Items.AddRange(

@@ -1099,6 +1099,14 @@ strategy (may differ per platform; note exceptions inline).
         header border styles, header height/width size modes with edge drag, every `…Changed` event;
         imported from WinForms incl. the designer's style locals (#448, `DataGridViewCellStyleTests`,
         `WinFormsCellStyleImportTests`)
+  - [x] WinForms' default look (#607): row headers on at 41 px (96 dpi) with the current-row marker
+        placed as WinForms places it, the new row with its star (`AllowUserToAddRows`, `NewRowIndex`;
+        current but not editable), the first cell current on realization, a current-cell highlight under
+        `SelectionMode` (`RowHeaderSelect` default, `CellSelect`, `FullRowSelect`) and a focus ring,
+        rows and headers only as wide as the columns over `BackgroundColor` (theme `Border` =
+        `ControlDark`), `GridColor` from the new `ITheme.WindowFrame`, a `FixedSingle` frame in the text
+        colour, a 23 px header row whose captions wrap under `AutoSize`, rows a font line + 9 px tall
+        (`DataGridViewDefaultLookTests`)
   - [~] [x] Row headers (`ShowRowHeaders`/`RowHeaderWidth`, current-row marker), [x] column
         auto-size modes, [x] column drag-reorder (`DisplayIndex` indirection, model `Columns`
         untouched)

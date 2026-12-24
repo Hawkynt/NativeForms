@@ -144,24 +144,33 @@ public partial class DataGridView : OwnerDrawnControl {
     }
   }
 
-  /// <summary>The pixel height of a data row. Defaults to the theme row height.</summary>
+  /// <summary>
+  /// The pixel height of a data row. Defaults to WinForms' row height — the height of a line of the theme's
+  /// font plus 9 pixels — once the grid is realized, and to the theme row height before.
+  /// </summary>
   public int RowHeight {
-    get => _rowHeight ?? this.Theme.RowHeight;
+    get => _rowHeight ?? this.DefaultRowHeight;
     set {
       _rowHeight = Math.Max(1, value);
       this.Invalidate();
     }
   }
 
+  /// <summary>WinForms' default height of the column-header row, in 96-dpi pixels.</summary>
+  private const int _DefaultColumnHeaderHeight = 23;
+
+  /// <summary>WinForms' default width of the row-header column, in 96-dpi pixels.</summary>
+  private const int _DefaultRowHeaderWidth = 41;
+
   /// <summary>
-  /// The pixel height of the column-header row. Defaults to <see cref="RowHeight"/>; under
+  /// The pixel height of the column-header row. Defaults to 23 pixels at 96 dpi, as in WinForms; under
   /// <see cref="DataGridViewColumnHeadersHeightSizeMode.AutoSize"/> it is the measured height once the
   /// grid has painted.
   /// </summary>
   public int ColumnHeaderHeight {
     get => _styles is { ColumnHeaderHeightSizeMode: DataGridViewColumnHeadersHeightSizeMode.AutoSize, AutoHeaderHeight: > 0 } styles
         ? styles.AutoHeaderHeight
-        : _columnHeaderHeight ?? this.RowHeight;
+        : _columnHeaderHeight ?? this.LogicalToDevice(_DefaultColumnHeaderHeight);
     set {
       var height = Math.Max(1, value);
       if (height == _columnHeaderHeight)
@@ -183,22 +192,23 @@ public partial class DataGridView : OwnerDrawnControl {
   } = true;
 
   /// <summary>Whether a header column is painted at the left edge, with a marker triangle on the
-  /// selected row. Defaults to <see langword="false"/>.</summary>
+  /// current row and a star on the new row. Defaults to <see langword="true"/>, as in WinForms.</summary>
   public bool ShowRowHeaders {
     get => field;
     set {
       field = value;
       this.Invalidate();
     }
-  }
+  } = true;
 
   /// <summary>
-  /// The pixel width of the row-header column when <see cref="ShowRowHeaders"/> is enabled; the automatic
-  /// <see cref="RowHeaderWidthSizeMode"/> values replace it with the marker's width.
+  /// The pixel width of the row-header column when <see cref="ShowRowHeaders"/> is enabled — 41 pixels at
+  /// 96 dpi until set, as in WinForms; the automatic <see cref="RowHeaderWidthSizeMode"/> values replace it
+  /// with the marker's width.
   /// </summary>
   public int RowHeaderWidth {
     get => this.RowHeaderWidthSizeMode is DataGridViewRowHeadersWidthSizeMode.EnableResizing or DataGridViewRowHeadersWidthSizeMode.DisableResizing
-        ? field
+        ? field > 0 ? field : this.LogicalToDevice(_DefaultRowHeaderWidth)
         : this.AutoRowHeaderWidth;
     set {
       var width = Math.Max(1, value);
@@ -208,7 +218,7 @@ public partial class DataGridView : OwnerDrawnControl {
       this.Invalidate();
       this.RaiseRowHeaderWidthChanged();
     }
-  } = 24;
+  }
 
   /// <summary>Whether grid lines are painted: <see cref="CellBorderStyle"/> as a switch. Switching it on
   /// from <see cref="DataGridViewCellBorderStyle.None"/> gives <see cref="DataGridViewCellBorderStyle.Single"/>.
@@ -339,7 +349,8 @@ public partial class DataGridView : OwnerDrawnControl {
   public int SelectedRowIndex {
     get => _selectedRowIndex;
     set {
-      var clamped = value < -1 || value >= this.RowSourceCount ? -1 : value;
+      var clamped = value < -1 || value >= this.DisplayRowCount ? -1 : value;
+      _rowHeaderSelection = false;
       if (clamped != _selectedRowIndex && !this.ValidateRowChange())
         return;
 
@@ -783,8 +794,8 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   private void OnItemsChanged(object? sender, ListChangedEventArgs e) {
-    if (_selectedRowIndex >= this.RowSourceCount)
-      _selectedRowIndex = this.RowSourceCount - 1;
+    if (_selectedRowIndex >= this.DisplayRowCount)
+      _selectedRowIndex = this.DisplayRowCount - 1;
 
     if (_multiSelection is { } multi)
       while (multi.Count > 0 && multi[^1] >= this.RowSourceCount)
@@ -805,7 +816,7 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   private void ClampScroll() {
-    var maxTop = Math.Max(0, this.RowSourceCount - this.ScrollPageSize);
+    var maxTop = Math.Max(0, this.DisplayRowCount - this.ScrollPageSize);
     _topRow = Math.Clamp(_topRow, 0, maxTop);
   }
 
@@ -996,14 +1007,15 @@ public partial class DataGridView : OwnerDrawnControl {
     return item;
   }
 
+  // The new row follows every sorted row, so past the items both maps are the identity.
   private int ToModelIndex(int displayIndex) {
     var map = _sortMap;
-    return map is null ? displayIndex : map[displayIndex];
+    return map is null || displayIndex >= map.Length ? displayIndex : map[displayIndex];
   }
 
   private int ToDisplayIndex(int modelIndex) {
     var map = _sortMap;
-    if (map is null)
+    if (map is null || modelIndex >= map.Length)
       return modelIndex;
 
     for (var i = 0; i < map.Length; ++i)
@@ -1416,7 +1428,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <see cref="DataGridViewColumn.SelectionMode"/> admits more than one pick.</summary>
   private static bool IsSetValued(DataGridViewColumn column) => column.Kind switch {
     DataGridViewColumnKind.CheckedListBox => true,
-    DataGridViewColumnKind.ListBox => column.SelectionMode is SelectionMode.MultiSimple or SelectionMode.MultiExtended,
+    DataGridViewColumnKind.ListBox => column.SelectionMode is global::Hawkynt.NativeForms.SelectionMode.MultiSimple or global::Hawkynt.NativeForms.SelectionMode.MultiExtended,
     _ => false,
   };
 
@@ -1565,9 +1577,9 @@ public partial class DataGridView : OwnerDrawnControl {
     var viewportWidth = this.Width - this.ContentLeft;
     var viewportHeight = this.Height - this.HeaderHeight;
     var contentWidth = this.TotalColumnWidth;
-    var contentHeight = (long)this.RowSourceCount * this.RowHeight;
+    var contentHeight = (long)this.DisplayRowCount * this.RowHeight;
     if (this.MeasureRows && contentHeight <= viewportHeight) {
-      contentHeight = 0;
+      contentHeight = this.ShowsNewRow ? this.RowHeight : 0;
       for (var i = 0; i < this.Items.Count && contentHeight <= viewportHeight; ++i)
         if (!this.IsRowHidden(this.Items[i]))
           contentHeight += this.GetRowHeightFor(this.Items[i], i);
@@ -1604,7 +1616,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>The vertical scroll range in display rows: <see cref="TopRow"/> travels it with the
   /// visible page as the thumb's share.</summary>
   private void GetVerticalScrollRange(out int maximum, out int largeChange) {
-    maximum = Math.Max(0, this.RowSourceCount - 1);
+    maximum = Math.Max(0, this.DisplayRowCount - 1);
     largeChange = this.ScrollPageSize;
   }
 
@@ -1727,11 +1739,12 @@ public partial class DataGridView : OwnerDrawnControl {
     if (direction == 0)
       return from;
 
-    var count = this.RowSourceCount;
+    var items = this.RowSourceCount;
+    var count = this.DisplayRowCount;
     var display = from;
     while (steps-- > 0) {
       var next = display + direction;
-      while (next >= 0 && next < count && this.IsRowHidden(this.GetRowItem(this.ToModelIndex(next))))
+      while (next >= 0 && next < items && this.IsRowHidden(this.GetRowItem(this.ToModelIndex(next))))
         next += direction;
 
       if (next < 0 || next >= count)
@@ -1749,7 +1762,8 @@ public partial class DataGridView : OwnerDrawnControl {
   /// display-order range from the anchor instead of collapsing the set.</summary>
   private void MoveSelection(int steps, bool extend = false) {
     this.EnsureSortMap();
-    var count = this.RowSourceCount;
+    var items = this.RowSourceCount;
+    var count = this.DisplayRowCount;
     if (count == 0 || steps == 0)
       return;
 
@@ -1764,7 +1778,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var target = -1;
     while (remaining-- > 0) {
       var next = display + direction;
-      while (next >= 0 && next < count && !this.IsRowNavigable(this.ToModelIndex(next)))
+      while (next >= 0 && next < items && !this.IsRowNavigable(this.ToModelIndex(next)))
         next += direction;
 
       if (next < 0 || next >= count)
@@ -1778,7 +1792,7 @@ public partial class DataGridView : OwnerDrawnControl {
       return;
 
     var modelIndex = this.ToModelIndex(target);
-    if (extend && this.MultiSelect && _anchorRowIndex >= 0) {
+    if (extend && this.MultiSelect && _anchorRowIndex >= 0 && !this.IsNewRow(modelIndex)) {
       // The extending move changes the current row, so it validates like every other leave.
       if (modelIndex != _selectedRowIndex && !this.ValidateRowChange())
         return;
@@ -1839,6 +1853,14 @@ public partial class DataGridView : OwnerDrawnControl {
     // Armed before the press selects anything, so Ctrl comes out right: the press toggles the row
     // under the pointer, the band covers that same row, and the two must not cancel out.
     this.BeginMarquee(e);
+    if (rowIndex < 0 && this.HitTestNewRow(e.Y)) {
+      // The new row has no item: a press makes it current, nothing more.
+      if (this.HitTestColumn(e.X, out _) is var newRowColumn and >= 0)
+        _currentColumnIndex = newRowColumn;
+      this.SelectedRowIndex = this.NewRowIndex;
+      return;
+    }
+
     if (rowIndex < 0) {
       this.ClearSelectionOnEmptyPress(e.Modifiers);
       return;
@@ -1848,8 +1870,12 @@ public partial class DataGridView : OwnerDrawnControl {
     if (this.MergedTextOf(item) is not null)
       return; // merged rows have no cells and take no selection
 
-    if (this.IsRowSelectable(item))
+    if (this.IsRowSelectable(item)) {
       this.SelectRowWithModifiers(rowIndex, e.Modifiers);
+      // A press on the row header picks the row as a whole.
+      _rowHeaderSelection = e.X < this.ContentLeft;
+      this.Invalidate();
+    }
 
     var columnIndex = this.HitTestColumn(e.X, out var cellLeft);
     if (columnIndex < 0)
@@ -2292,13 +2318,17 @@ public partial class DataGridView : OwnerDrawnControl {
     var count = this.RowSourceCount;
     var gridDefault = this.DefaultCellStyle;
     var fieldBack = gridDefault.BackColor.IsEmpty ? theme.FieldBackground : gridDefault.BackColor;
+    // Rows, headers and lines end with the last column; the background shows to the right of it and
+    // below the last row, as in WinForms.
+    var rowsRight = this.RowsRight;
+    var wholeRow = this.HighlightsWholeRow;
 
     g.PushClip(new Rectangle(contentLeft, 0, Math.Max(0, width - contentLeft), height));
 
     if (this.ShowColumnHeaders) {
       var headerStyle = this.HeaderStyle();
       var visual = this.EnableHeadersVisualStyles;
-      g.FillRectangle(visual || headerStyle.BackColor.IsEmpty ? theme.HeaderBackground : headerStyle.BackColor, new Rectangle(0, 0, width, header));
+      g.FillRectangle(visual || headerStyle.BackColor.IsEmpty ? theme.HeaderBackground : headerStyle.BackColor, new Rectangle(0, 0, rowsRight, header));
       if (frozenWidth > 0) {
         g.PushClip(new Rectangle(scrollEdge, 0, Math.Max(0, width - scrollEdge), header));
         this.PaintHeaderCells(g, theme, header, frozen: false, headerStyle);
@@ -2307,7 +2337,7 @@ public partial class DataGridView : OwnerDrawnControl {
       } else
         this.PaintHeaderCells(g, theme, header, frozen: false, headerStyle);
 
-      g.DrawLine(theme.Border, 0, header - 1, width, header - 1);
+      g.DrawLine(this.GridColor, 0, header - 1, rowsRight - 1, header - 1);
     }
 
     // Pass 1: row backgrounds, merged rows and separators — and every cell while nothing is
@@ -2328,19 +2358,26 @@ public partial class DataGridView : OwnerDrawnControl {
       var rowHeight = this.GetRowHeightFor(item, modelIndex);
       var selected = this.IsRowSelected(modelIndex);
       var rowLevel = this.RowLevelStyle(item, IsAlternateDisplayRow(displayIndex));
-      var rowFill = this.PaintRowBackground(g, theme, new Rectangle(0, y, width, rowHeight), rowLevel, gridDefault, selected, background, fieldBack);
+      var rowFill = this.PaintRowBackground(g, theme, new Rectangle(0, y, rowsRight, rowHeight), rowLevel, gridDefault, selected && wholeRow, background, fieldBack);
 
       if (this.MergedTextOf(item) is { } mergedText)
         g.DrawText(mergedText, this.Font, theme.ControlText,
-            new Rectangle(contentLeft + _CellPadding, y, Math.Max(0, width - contentLeft - _CellPadding), rowHeight), ContentAlignment.MiddleLeft);
+            new Rectangle(contentLeft + _CellPadding, y, Math.Max(0, rowsRight - contentLeft - _CellPadding), rowHeight), ContentAlignment.MiddleLeft);
       else if (frozenWidth == 0)
         this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, selected, frozen: false, rowLevel, rowFill);
 
       if (horizontalLines)
-        this.DrawCellEdge(g, theme, 0, y + rowHeight - 1, width, y + rowHeight - 1, vertical: false, relief);
+        this.DrawCellEdge(g, theme, 0, y + rowHeight - 1, rowsRight - 1, y + rowHeight - 1, vertical: false, relief);
 
       y += rowHeight;
     }
+
+    // The new row follows the last row, when the loop above reached it.
+    if (display >= count && this.ShowsNewRow && y < height)
+      y += this.PaintNewRow(g, theme, y, gridDefault, fieldBack);
+
+    // The vertical lines end with the last row.
+    var rowsBottom = Math.Min(height, y);
 
     if (frozenWidth > 0) {
       // Pass 2: the scrolling cells, clipped so they slide under the frozen run; pass 3: the
@@ -2349,15 +2386,18 @@ public partial class DataGridView : OwnerDrawnControl {
       this.PaintCellRun(g, theme, header, height, count, frozen: false, gridDefault, fieldBack);
       g.PopClip();
       this.PaintCellRun(g, theme, header, height, count, frozen: true, gridDefault, fieldBack);
-      g.DrawLine(theme.Border, scrollEdge - 1, 0, scrollEdge - 1, height);
+      g.DrawLine(theme.Border, scrollEdge - 1, 0, scrollEdge - 1, rowsBottom);
     }
 
     if (this.HasVerticalLines) {
       if (this.FullRowTextSelector is null)
-        this.PaintColumnGridLines(g, theme, header, height);
+        this.PaintColumnGridLines(g, theme, header, rowsBottom);
       else
-        this.PaintColumnGridLineSegments(g, theme, header, height, count);
+        this.PaintColumnGridLineSegments(g, theme, header, rowsBottom, count);
     }
+
+    if (this.Focused && this.CurrentCellBounds() is { IsEmpty: false } focusCell)
+      GlyphRenderer.DrawFocusRing(g, theme, Rectangle.Inflate(focusCell, -1, -1) with { Width = focusCell.Width - 3, Height = focusCell.Height - 3 });
 
     if (_marquee is { Active: true } marquee)
       GlyphRenderer.DrawSelectionBand(g, theme, marquee.Band, theme.FieldBackground);
@@ -2365,7 +2405,7 @@ public partial class DataGridView : OwnerDrawnControl {
     g.PopClip();
 
     if (this.ShowRowHeaders)
-      this.PaintRowHeaders(g, theme, header, height, count);
+      this.PaintRowHeaders(g, theme, header, Math.Min(height, rowsBottom), count);
 
     this.PaintScrollBars(g, theme);
     this.PaintBorder(g, theme, width, height);
@@ -2415,6 +2455,8 @@ public partial class DataGridView : OwnerDrawnControl {
         var sortReserve = sorted ? _SortArrowZoneWidth : 0;
 
         var headerText = this.PaintHeaderCell(g, theme, new Rectangle(x, 0, column.Width, header), column, headerStyle, filterReserve + sortReserve);
+        if (this.EnableHeadersVisualStyles)
+          g.DrawLine(this.GridColor, x + column.Width - 1, 0, x + column.Width - 1, header - 1);
 
         if (sorted)
           GlyphRenderer.DrawSortArrow(
@@ -2444,7 +2486,8 @@ public partial class DataGridView : OwnerDrawnControl {
     var font = style.Font ?? this.Font;
     var alignment = style.Alignment ?? column.Alignment;
     var padding = style.Padding;
-    var wrap = style.WrapMode == DataGridViewTriState.True;
+    // Header captions wrap unless the style says otherwise, as WinForms' default header style does.
+    var wrap = style.WrapMode != DataGridViewTriState.False;
     if (this.EnableHeadersVisualStyles && !wrap && padding == default) {
       GlyphRenderer.DrawHeaderCell(g, theme, bounds, column.HeaderText, alignment, _CellPadding, separator: false, trailingReserve: trailingReserve, font: font);
       return theme.HeaderText;
@@ -2452,7 +2495,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
     Color foreColor;
     if (this.EnableHeadersVisualStyles) {
-      if (!g.DrawThemePart(ThemePart.HeaderItem, ThemePartState.Normal, bounds))
+      if (!g.TryDrawThemePart(ThemePart.HeaderItem, ThemePartState.Normal, bounds))
         g.FillRectangle(theme.HeaderBackground, bounds);
       foreColor = theme.HeaderText;
     } else {
@@ -2490,7 +2533,8 @@ public partial class DataGridView : OwnerDrawnControl {
       }
 
       if (column.Frozen == frozen)
-        this.PaintCell(g, theme, column, item, modelIndex, new Rectangle(x, y, column.Width, rowHeight), selected, rowLevel, rowFill);
+        this.PaintCell(g, theme, column, item, modelIndex, new Rectangle(x, y, column.Width, rowHeight),
+            selected && (this.HighlightsWholeRow || map[d] == Math.Min(_currentColumnIndex, _columns.Count - 1)), rowLevel, rowFill);
 
       x += column.Width;
     }
@@ -2516,7 +2560,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.MergedTextOf(item) is null) {
         var selected = this.IsRowSelected(modelIndex);
         var rowLevel = this.RowLevelStyle(item, IsAlternateDisplayRow(displayIndex));
-        var rowFill = selected
+        var rowFill = selected && this.HighlightsWholeRow
             ? !rowLevel.SelectionBackColor.IsEmpty ? rowLevel.SelectionBackColor : !gridDefault.SelectionBackColor.IsEmpty ? gridDefault.SelectionBackColor : theme.SelectionBackground
             : rowLevel.BackColor.IsEmpty ? fieldBack : rowLevel.BackColor;
         this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, selected, frozen, rowLevel, rowFill);
@@ -2583,7 +2627,8 @@ public partial class DataGridView : OwnerDrawnControl {
     // A selected cell takes the selection colours of its chain; where none is set, a colour the cell
     // itself sets still wins over the theme's selection, as it always has for CellStyleSelector.
     var back = !selected ? style.BackColor
-        : !style.SelectionBackColor.IsEmpty ? style.SelectionBackColor : cellStyle.BackColor;
+        : !style.SelectionBackColor.IsEmpty ? style.SelectionBackColor
+        : !cellStyle.BackColor.IsEmpty ? cellStyle.BackColor : theme.SelectionBackground;
     if (!back.IsEmpty && back != rowFill)
       g.FillRectangle(back, bounds);
 
@@ -2901,23 +2946,46 @@ public partial class DataGridView : OwnerDrawnControl {
         if (modelIndex == _editRowIndex && this.ShowEditingIcon)
           PaintEditingPencil(g, glyph, cell);
         else
-          GlyphRenderer.DrawRowMarker(g, glyph, cell);
+          GlyphRenderer.DrawRowMarker(g, glyph, MarkerZone(cell));
       }
 
       if (showRowErrors && this.RowErrorText(item, modelIndex).Length > 0)
         this.PaintErrorGlyph(g, cell);
 
-      if (edge == DataGridViewHeaderBorderStyle.Single || edge == DataGridViewHeaderBorderStyle.Custom)
-        g.DrawLine(theme.GridLine, 0, y + rowHeight - 1, rowHeaderWidth, y + rowHeight - 1);
-      else
-        DrawHeaderEdge(g, theme, cell, edge);
+      this.DrawRowHeaderEdge(g, theme, cell, edge);
       y += rowHeight;
     }
 
-    if (this.ShowColumnHeaders)
-      g.DrawLine(theme.Border, 0, header - 1, rowHeaderWidth, header - 1);
+    // The new row's header carries the star, after the marker while the new row is current.
+    if (display >= count && this.ShowsNewRow && y < height) {
+      var cell = new Rectangle(0, y, rowHeaderWidth, this.RowHeight);
+      if (this.IsNewRow(_selectedRowIndex))
+        GlyphRenderer.DrawRowMarker(g, marker, MarkerZone(cell));
+      GlyphRenderer.DrawNewRowMarker(g, marker, cell with { X = cell.X + _MarkerLeft + 5, Width = 5 });
 
-    g.DrawLine(theme.Border, rowHeaderWidth - 1, 0, rowHeaderWidth - 1, height);
+      this.DrawRowHeaderEdge(g, theme, cell, edge);
+    }
+
+    if (this.ShowColumnHeaders)
+      g.DrawLine(this.GridColor, 0, header - 1, rowHeaderWidth, header - 1);
+
+    g.DrawLine(this.GridColor, rowHeaderWidth - 1, 0, rowHeaderWidth - 1, height - 1);
+  }
+
+  /// <summary>How far the marker sits from a row header's left edge, as WinForms places its glyphs.</summary>
+  private const int _MarkerLeft = 7;
+
+  /// <summary>Where a row header draws its four-pixel marker: near the left edge in a wide header, as in
+  /// WinForms; centered in one too narrow for that.</summary>
+  private static Rectangle MarkerZone(Rectangle cell)
+      => cell.Width >= _MarkerLeft + 12 ? cell with { X = cell.X + _MarkerLeft, Width = 4 } : cell;
+
+  /// <summary>Draws the edge under one row-header cell in its <see cref="RowHeaderBorderStyle"/>.</summary>
+  private void DrawRowHeaderEdge(IGraphics g, ITheme theme, Rectangle cell, DataGridViewHeaderBorderStyle edge) {
+    if (edge == DataGridViewHeaderBorderStyle.Single || edge == DataGridViewHeaderBorderStyle.Custom)
+      g.DrawLine(this.GridColor, 0, cell.Bottom - 1, cell.Width, cell.Bottom - 1);
+    else
+      DrawHeaderEdge(g, theme, cell, edge);
   }
 
   /// <summary>Applies <see cref="DataGridViewAutoSizeColumnMode.AllCells"/> by measuring the cell
@@ -3261,8 +3329,8 @@ public partial class DataGridView : OwnerDrawnControl {
     DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText => column.TextSetter is not null,
     DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown => column.ItemsSelector is not null && column.ValueSetter is not null,
     DataGridViewColumnKind.ListBox => column.ItemsSelector is not null && column.SelectionMode switch {
-      SelectionMode.None => false,
-      SelectionMode.One => column.ValueSetter is not null,
+      global::Hawkynt.NativeForms.SelectionMode.None => false,
+      global::Hawkynt.NativeForms.SelectionMode.One => column.ValueSetter is not null,
       _ => column.CheckedItemsSelector is not null && column.CheckedItemsSetter is not null,
     },
     DataGridViewColumnKind.CheckedListBox => column.ItemsSelector is not null && column.CheckedItemsSelector is not null && column.CheckedItemsSetter is not null,
@@ -3643,7 +3711,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// when the cell lies outside the visible window — the geometry editors are hosted over.
   /// </summary>
   public Rectangle GetCellBounds(int rowIndex, int columnIndex) {
-    if (rowIndex < 0 || rowIndex >= this.RowSourceCount || columnIndex < 0 || columnIndex >= _columns.Count)
+    if (rowIndex < 0 || rowIndex >= this.DisplayRowCount || columnIndex < 0 || columnIndex >= _columns.Count)
       return Rectangle.Empty;
 
     this.ApplyFillWidths();
@@ -3674,6 +3742,11 @@ public partial class DataGridView : OwnerDrawnControl {
       }
 
       y += h;
+    }
+
+    if (rowTop < 0 && this.IsNewRow(rowIndex) && display >= count && y < height) {
+      rowTop = y;
+      rowHeight = this.RowHeight;
     }
 
     if (rowTop < 0)
@@ -3897,7 +3970,7 @@ public partial class DataGridView : OwnerDrawnControl {
     }
 
     _editHoverIndex = row;
-    if (this.IsCheckedListEditing || _columns[_editColumnIndex].SelectionMode == SelectionMode.MultiSimple || e.Control)
+    if (this.IsCheckedListEditing || _columns[_editColumnIndex].SelectionMode == global::Hawkynt.NativeForms.SelectionMode.MultiSimple || e.Control)
       this.ToggleEditItem(row, !states[row]);
     else if (e.Shift && _editAnchorIndex >= 0) {
       // MultiExtended's Shift+click: the anchor..row run replaces the picked set.
@@ -4175,7 +4248,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// reverse (the Excel-style block paste every WinForms grid hand-rolls).
   /// </remarks>
   public void Paste(string text) {
-    if (string.IsNullOrEmpty(text) || _selectedRowIndex < 0 || _columns.Count == 0)
+    if (string.IsNullOrEmpty(text) || _selectedRowIndex < 0 || this.IsNewRow(_selectedRowIndex) || _columns.Count == 0)
       return;
 
     this.EnsureSortMap();

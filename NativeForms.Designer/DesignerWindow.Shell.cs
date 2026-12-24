@@ -22,7 +22,14 @@ internal sealed partial class DesignerWindow {
   private readonly DockContent _outlinePane = new("Outline") { PersistId = "outline", ImageKey = "Outline" };
   private readonly DockContent _propertiesPane = new("Properties") { PersistId = "properties", ImageKey = "Properties" };
   private readonly DockContent _errorsPane = new("Errors") { PersistId = "errors", ImageKey = "Error" };
-  private readonly DataGridView _errorList = new() { Dock = DockStyle.Fill, ReadOnly = true, ShowRowHeaders = false, RowHeight = 24 };
+  private readonly DataGridView _errorList = new() {
+    Dock = DockStyle.Fill,
+    ReadOnly = true,
+    ShowRowHeaders = false,
+    AllowUserToAddRows = false,
+    SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+    RowHeight = 24,
+  };
   private readonly Ribbon _ribbon = new() { Dock = DockStyle.Top };
   private readonly RibbonTab _insertTab = new("Insert");
   private readonly RibbonTab _controlTab = new("Control");
