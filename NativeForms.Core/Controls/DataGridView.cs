@@ -389,7 +389,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// cell.</summary>
   public int CurrentColumnIndex {
     get => _currentColumnIndex;
-    set => _currentColumnIndex = Math.Max(0, value);
+    set => this.SetCurrentColumn(value);
   }
 
   /// <summary>The display index of the first visible data row (vertical scroll position).
@@ -516,7 +516,8 @@ public partial class DataGridView : OwnerDrawnControl {
   /// Tab/Shift+Tab (in-grid cell navigation) while a cell edit runs.</summary>
   protected override bool IsInputKey(Keys keyData)
       => keyData == Keys.Enter
-         || (this.IsEditing && keyData is Keys.Escape or Keys.Tab or (Keys.Tab | Keys.Shift));
+         || (this.IsEditing && keyData is Keys.Escape or Keys.Tab or (Keys.Tab | Keys.Shift))
+         || (!this.IsEditing && keyData is Keys.Tab or (Keys.Tab | Keys.Shift) && this.TryFindTabCell(keyData == Keys.Tab ? 1 : -1, out _, out _));
 
   /// <summary>The pixel height of the column-header row, or 0 when hidden.</summary>
   protected int HeaderHeight => this.ShowColumnHeaders ? this.ColumnHeaderHeight : 0;
@@ -584,6 +585,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
   protected virtual void OnSelectionChanged(EventArgs e) {
     this.NotifyAccessibleCurrentCell();
+    this.ReportCurrentCell();
     this.SelectionChanged?.Invoke(this, e);
   }
 
@@ -666,6 +668,9 @@ public partial class DataGridView : OwnerDrawnControl {
 
     var column = _columns[columnIndex];
     var item = this.GetRowItem(rowIndex);
+    if (this.ShowCellErrors && this.MayHaveCellErrors(column) && this.CellErrorText(column, item, rowIndex, columnIndex) is { Length: > 0 } error)
+      return error;
+
     if (imageIndex >= 0 && column.ImageTooltipSelector is { } perImage && perImage(item, imageIndex) is { } text)
       return text;
 
@@ -1350,6 +1355,14 @@ public partial class DataGridView : OwnerDrawnControl {
     if (column.Kind == DataGridViewColumnKind.ListBox && column.ItemDisplaySelector is { } display)
       return display(value);
 
+    if (this.GetHandler(_cellFormattingEvent) is not null) {
+      var style = this.CellStyle(column, item, modelIndex);
+      if (this.FormatThroughEvent(column, modelIndex, ref value, ref style) is { } formatted)
+        return formatted;
+
+      return column.FormatSelector is { } handlerFormat ? handlerFormat(value) ?? string.Empty : style.FormatValue(value);
+    }
+
     if (column.FormatSelector is { } format)
       return format(value) ?? string.Empty;
 
@@ -1801,7 +1814,7 @@ public partial class DataGridView : OwnerDrawnControl {
     if (columnIndex < 0)
       return;
 
-    _currentColumnIndex = columnIndex;
+    this.SetCurrentColumn(columnIndex);
     this.HandleCellMouseDown(rowIndex, columnIndex, item, e.X - cellLeft, rowHeight);
     if (this.EditMode == DataGridViewEditMode.EditOnEnter)
       this.BeginEdit(rowIndex, columnIndex); // the cell became current, so it edits
@@ -1905,6 +1918,7 @@ public partial class DataGridView : OwnerDrawnControl {
           column.CheckedSetter(item, !(column.CheckedSelector?.Invoke(item) ?? false));
           this.InvalidateDisplayText(rowIndex);
           this.Invalidate();
+          this.ReportStored(rowIndex, columnIndex, validated: false);
           break;
         }
 
@@ -2162,6 +2176,7 @@ public partial class DataGridView : OwnerDrawnControl {
       case Keys.End: this.SelectEdge(first: false); break;
       case Keys.PageDown: this.MoveSelection(this.VisibleRowCount, e.Shift); break;
       case Keys.PageUp: this.MoveSelection(-this.VisibleRowCount, e.Shift); break;
+      case Keys.Tab: handled = this.MoveCurrentCellByTab(e.Shift ? -1 : 1); break;
       case Keys.F2 when _selectedRowIndex >= 0 && _columns.Count > 0
             && this.EditMode != DataGridViewEditMode.EditProgrammatically:
         this.BeginEdit(_selectedRowIndex, Math.Min(_currentColumnIndex, _columns.Count - 1));
@@ -2522,7 +2537,8 @@ public partial class DataGridView : OwnerDrawnControl {
   private void PaintCell(IGraphics g, ITheme theme, DataGridViewColumn column, object? item, int modelIndex, Rectangle bounds, bool selected,
       in DataGridViewCellStyle rowLevel, Color rowFill) {
     var cellStyle = column.CellStyleSelector?.Invoke(item) ?? default;
-    var style = cellStyle.InheritFrom(rowLevel).InheritFrom(column.DefaultCellStyle).InheritFrom(this.DefaultCellStyle);
+    var style = this.FormatStyleForPaint(column, item, modelIndex,
+        cellStyle.InheritFrom(rowLevel).InheritFrom(column.DefaultCellStyle).InheritFrom(this.DefaultCellStyle));
     // A selected cell takes the selection colours of its chain; where none is set, a colour the cell
     // itself sets still wins over the theme's selection, as it always has for CellStyleSelector.
     var back = !selected ? style.BackColor
@@ -2716,6 +2732,10 @@ public partial class DataGridView : OwnerDrawnControl {
         }
     }
 
+    if (this.ShowCellErrors && this.MayHaveCellErrors(column)
+        && this.CellErrorText(column, item, modelIndex, _columns.IndexOf(column)).Length > 0)
+      this.PaintErrorGlyph(g, bounds);
+
     g.PopClip();
   }
 
@@ -2816,6 +2836,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var marker = visual || style.ForeColor.IsEmpty ? theme.HeaderText : style.ForeColor;
     var edge = visual ? DataGridViewHeaderBorderStyle.Single : this.RowHeaderBorderStyle;
     g.FillRectangle(back, new Rectangle(0, 0, rowHeaderWidth, height));
+    var showRowErrors = this.ShowRowErrors && this.MayHaveRowErrors;
 
     var y = header;
     var display = Math.Max(0, _topRow);
@@ -2834,8 +2855,16 @@ public partial class DataGridView : OwnerDrawnControl {
       var current = modelIndex == _selectedRowIndex;
       if (!visual && current && !style.SelectionBackColor.IsEmpty)
         g.FillRectangle(style.SelectionBackColor, cell);
-      if (current)
-        GlyphRenderer.DrawRowMarker(g, !visual && current && !style.SelectionForeColor.IsEmpty ? style.SelectionForeColor : marker, cell);
+      if (current) {
+        var glyph = !visual && !style.SelectionForeColor.IsEmpty ? style.SelectionForeColor : marker;
+        if (modelIndex == _editRowIndex && this.ShowEditingIcon)
+          PaintEditingPencil(g, glyph, cell);
+        else
+          GlyphRenderer.DrawRowMarker(g, glyph, cell);
+      }
+
+      if (showRowErrors && this.RowErrorText(item, modelIndex).Length > 0)
+        this.PaintErrorGlyph(g, cell);
 
       if (edge == DataGridViewHeaderBorderStyle.Single || edge == DataGridViewHeaderBorderStyle.Custom)
         g.DrawLine(theme.GridLine, 0, y + rowHeight - 1, rowHeaderWidth, y + rowHeight - 1);
@@ -3071,8 +3100,9 @@ public partial class DataGridView : OwnerDrawnControl {
 
     _editRowIndex = rowIndex;
     _editColumnIndex = columnIndex;
-    _currentColumnIndex = columnIndex;
+    this.SetCurrentColumn(columnIndex);
     this.Invalidate();
+    this.ShowEditingControl();
     return true;
   }
 
@@ -3093,69 +3123,85 @@ public partial class DataGridView : OwnerDrawnControl {
     var columnIndex = _editColumnIndex;
     var column = _columns[columnIndex];
     var item = this.GetRowItem(rowIndex);
-    switch (column.Kind) {
-      case DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText: {
-          var text = _textEditor!.Text; // for a masked cell this is the masked rendering
-          if (!this.ValidateCell(rowIndex, columnIndex, text))
-            return false;
-
-          column.TextSetter!(item, text);
-          break;
-        }
-
-      case DataGridViewColumnKind.NumericUpDown: {
-          var value = _numericEditor!.Value; // the getter commits a pending typed edit first
-          if (!this.ValidateCell(rowIndex, columnIndex, value))
-            return false;
-
-          column.NumberSetter!(item, value);
-          break;
-        }
-
-      case DataGridViewColumnKind.TimePicker: {
-          var value = _timeEditor!.Value;
-          if (!this.ValidateCell(rowIndex, columnIndex, value))
-            return false;
-
-          column.TimeSetter!(item, value);
-          break;
-        }
-
-      case DataGridViewColumnKind.DomainUpDown: {
-          // Match the editor's text against the choices, like the editor's own commit points
-          // do — this also catches a typed choice that was never stepped to.
-          var text = _domainEditor!.Text;
-          var choices = _editChoices!;
-          for (var i = 0; i < choices.Count; ++i) {
-            if (!string.Equals(ChoiceDisplayText(column, choices[i]), text, StringComparison.OrdinalIgnoreCase))
-              continue;
-
-            if (!this.ValidateCell(rowIndex, columnIndex, choices[i]))
+    var stored = false;
+    try {
+      switch (column.Kind) {
+        case DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText: {
+            var text = _textEditor!.Text; // for a masked cell this is the masked rendering
+            if (!this.ValidateCell(rowIndex, columnIndex, text))
               return false;
 
-            column.ValueSetter!(item, choices[i]);
+            this.StoreEditedText(rowIndex, columnIndex, column, item, text);
+            stored = true;
             break;
           }
 
-          break; // no match writes nothing — the cell keeps its value, like the editor's revert
-        }
+        case DataGridViewColumnKind.NumericUpDown: {
+            var value = _numericEditor!.Value; // the getter commits a pending typed edit first
+            if (!this.ValidateCell(rowIndex, columnIndex, value))
+              return false;
 
-      case DataGridViewColumnKind.ListBox or DataGridViewColumnKind.CheckedListBox: {
-          // A single-select list popup already committed its pick on the click, exactly like the
-          // combo's; only the set-valued kinds carry pending state to write here.
-          if (_editItemStates is not { } states)
+            column.NumberSetter!(item, value);
+            stored = true;
             break;
+          }
 
-          var picked = PickedItems(_editChoices!, states);
-          if (!this.ValidateCell(rowIndex, columnIndex, picked))
-            return false;
+        case DataGridViewColumnKind.TimePicker: {
+            var value = _timeEditor!.Value;
+            if (!this.ValidateCell(rowIndex, columnIndex, value))
+              return false;
 
-          column.CheckedItemsSetter!(item, picked);
-          break;
-        }
+            column.TimeSetter!(item, value);
+            stored = true;
+            break;
+          }
+
+        case DataGridViewColumnKind.DomainUpDown: {
+            // Match the editor's text against the choices, like the editor's own commit points
+            // do — this also catches a typed choice that was never stepped to.
+            var text = _domainEditor!.Text;
+            var choices = _editChoices!;
+            for (var i = 0; i < choices.Count; ++i) {
+              if (!string.Equals(ChoiceDisplayText(column, choices[i]), text, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+              if (!this.ValidateCell(rowIndex, columnIndex, choices[i]))
+                return false;
+
+              column.ValueSetter!(item, choices[i]);
+              stored = true;
+              break;
+            }
+
+            break; // no match writes nothing — the cell keeps its value, like the editor's revert
+          }
+
+        case DataGridViewColumnKind.ListBox or DataGridViewColumnKind.CheckedListBox: {
+            // A single-select list popup already committed its pick on the click, exactly like the
+            // combo's; only the set-valued kinds carry pending state to write here.
+            if (_editItemStates is not { } states)
+              break;
+
+            var picked = PickedItems(_editChoices!, states);
+            if (!this.ValidateCell(rowIndex, columnIndex, picked))
+              return false;
+
+            column.CheckedItemsSetter!(item, picked);
+            stored = true;
+            break;
+          }
+      }
+    } catch (Exception exception) {
+      if (!this.HandleCommitError(exception, rowIndex, columnIndex))
+        throw;
+
+      return !this.IsEditing;
     }
 
     this.InvalidateDisplayText(rowIndex);
+    if (stored)
+      this.ReportStored(rowIndex, columnIndex, validated: true);
+
     this.EndEdit(rowIndex, columnIndex);
     return true;
   }
@@ -3203,12 +3249,13 @@ public partial class DataGridView : OwnerDrawnControl {
   /// picked.
   /// </summary>
   private bool EditColorCell(IPlatformBackend backend, int rowIndex, int columnIndex, DataGridViewColumn column, object? item) {
-    _currentColumnIndex = columnIndex;
+    this.SetCurrentColumn(columnIndex);
     var picked = backend.ShowColorDialog(column.ColorSelector!(item));
     if (picked is { } color && this.ValidateCell(rowIndex, columnIndex, color)) {
       column.ColorSetter!(item, color);
       this.InvalidateDisplayText(rowIndex);
       this.Invalidate();
+      this.ReportStored(rowIndex, columnIndex, validated: true);
     }
 
     this.OnCellEndEdit(new(rowIndex, columnIndex));
@@ -3445,7 +3492,7 @@ public partial class DataGridView : OwnerDrawnControl {
     if (nextRow != _selectedRowIndex)
       this.SelectedRowIndex = nextRow;
 
-    _currentColumnIndex = nextColumn;
+    this.SetCurrentColumn(nextColumn);
     if (this.EditMode == DataGridViewEditMode.EditOnEnter)
       this.BeginEdit(nextRow, nextColumn);
   }
@@ -3940,6 +3987,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
     _columns[columnIndex].ValueSetter!(this.GetRowItem(rowIndex), choice);
     this.InvalidateDisplayText(rowIndex);
+    this.ReportStored(rowIndex, columnIndex, validated: true);
     this.EndEdit(rowIndex, columnIndex);
   }
 
@@ -3960,6 +4008,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
     column.DateSetter!(item, proposed);
     this.InvalidateDisplayText(rowIndex);
+    this.ReportStored(rowIndex, columnIndex, validated: true);
     this.EndEdit(rowIndex, columnIndex);
   }
 
@@ -4113,8 +4162,10 @@ public partial class DataGridView : OwnerDrawnControl {
 
       var cells = lines[l].TrimEnd('\r').Split('\t');
       for (var c = 0; c < cells.Length && startColumn + c < map.Length; ++c)
-        if (this.TryPasteCell(rowIndex, map[startColumn + c], cells[c]))
+        if (this.TryPasteCell(rowIndex, map[startColumn + c], cells[c])) {
           this.InvalidateDisplayText(rowIndex);
+          this.ReportStored(rowIndex, map[startColumn + c], validated: true);
+        }
     }
 
     this.Invalidate();

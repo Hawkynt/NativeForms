@@ -210,6 +210,11 @@ public sealed class DataGridViewColumn {
   /// <see cref="DataGridView.GetCellTooltip(int, int)"/>; <see langword="null"/> for none.</summary>
   public Func<object?, string?>? TooltipSelector { get; set; }
 
+  /// <summary>The error text of a cell over the row item, shown as the error glyph in the cell and as its
+  /// tooltip while <see cref="DataGridView.ShowCellErrors"/> is on; <see langword="null"/> or empty for none.
+  /// Runs on the paint path: return a cached string, capture nothing.</summary>
+  public Func<object?, string?>? ErrorTextSelector { get; set; }
+
   /// <summary>Whether clicking this column's header sorts the grid. Defaults to
   /// <see cref="DataGridViewColumnSortMode.NotSortable"/>.</summary>
   public DataGridViewColumnSortMode SortMode { get; set; }

@@ -1040,7 +1040,13 @@ strategy (may differ per platform; note exceptions inline).
   - [~] [x] `DataSource`/`ObservableList<object?>` one-way binding via reflection-free `ValueSelector`,
         [x] cell editing (hosted editors, F2/double-click/typing, commit/cancel semantics incl.
         scroll-out commit), [x] validation (`CellValidating` veto) done; [x] formatting beyond
-        selectors (`DataGridViewCellStyle.Format`/`FormatProvider`/`NullValue`, #448)
+        selectors (`DataGridViewCellStyle.Format`/`FormatProvider`/`NullValue`, #448); [x] the WinForms
+        editing pipeline (#449): `CellFormatting` (value and by-reference style), `CellParsing`
+        (`ParsingApplied` stores through `ValueSetter`), `CellValueChanged`, `CellValidated`, `DataError`
+        on a throwing setter, `EditingControlShowing`, `CurrentCellChanged`/`CurrentCellAddress`,
+        `StandardTab` cell-to-cell Tab, the editing pencil (`ShowEditingIcon`) and cell and row error
+        glyphs and tooltips (`ErrorTextSelector`, `RowErrorTextSelector`, `…ErrorTextNeeded`,
+        `ShowCellErrors`/`ShowRowErrors`; `DataGridViewEditingPipelineTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
