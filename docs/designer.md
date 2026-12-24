@@ -1946,10 +1946,11 @@ corpus too, and the baseline changes the day it improves.
 #### The wide set
 
 `python tests/import-corpus/run.py --set wide --headless` runs 32 more real-world WinForms projects,
-one or more per control family and import feature (#478). The scheduled `import-corpus-wide.yml` workflow
-runs them weekly on Linux, with the managed renderer: together with the core set they take about ten
-minutes on a developer machine, and a native capture of every one of their forms would add more than
-that again. `--set all` runs both sets, and `--sample <name>` (repeatable) picks samples by name. To pin a
+one or more per control family and import feature (#478). CI runs them on Linux with the managed
+renderer on every pull request, beside the test matrix, so a change that moves a wide outcome refreshes
+its baseline in the same pull request (#623); the scheduled `import-corpus-wide.yml` workflow repeats the
+run weekly. Together with the core set they take about ten minutes on a developer machine, and a native
+capture of every one of their forms would add more than that again. `--set all` runs both sets, and `--sample <name>` (repeatable) picks samples by name. To pin a
 new source, run `tests/import-corpus/pin.py <owner/repo> <commit> <folders…> --license <SPDX>
 --license-file <file> --set wide`; it lists the tree at that commit and writes each file's SHA-256.
 Add a `Wide(...)` case to `ImportCorpusTests`, run the sample and commit its `actual.txt` as the baseline.

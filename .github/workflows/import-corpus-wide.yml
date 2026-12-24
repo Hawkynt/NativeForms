@@ -1,9 +1,10 @@
 name: Import corpus (wide)
 
 # The wide import corpus: one pinned real-world sample per WinForms control family and import feature
-# (#478). It takes too long for every change, so it runs weekly and on demand; the core set runs in CI.
-# A red run means a baseline under tests/import-corpus/baselines no longer matches: a converter change
-# made a sample better (copy the new actual.txt) or worse (fix it).
+# (#478). CI runs it headless on every change too (#623); this workflow repeats that weekly and on demand
+# and adds the visual comparison, which is too slow for every change. A red run means a baseline under
+# tests/import-corpus/baselines no longer matches: a converter change made a sample better (copy the new
+# actual.txt) or worse (fix it).
 #
 # The visual job (#477) builds each original WinForms project on Windows, opens its forms and compares them
 # with their conversions on the Win32 backend. A red run there means a form scores below

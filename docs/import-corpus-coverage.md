@@ -51,7 +51,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.Label` | `Label` | 48 | 5 of 7 |
 | `System.Windows.Forms.LinkLabel` | `LinkLabel` | 1 | 0 of 2 |
 | `System.Windows.Forms.ListBox` | `ListBox` | 0 | 0 of 15 |
-| `System.Windows.Forms.ListControl` (base) | `ListControl` | 0 | 0 of 16 |
+| `System.Windows.Forms.ListControl` (base) | `ListControl` | 0 | 1 of 16 |
 | `System.Windows.Forms.ListView` | `ListView` | 1 | 6 of 53 |
 | `System.Windows.Forms.MainMenu` | `MenuStrip` | 0 | 0 of 2 |
 | `System.Windows.Forms.MaskedTextBox` | `MaskedTextBox` | 0 | 0 of 23 |
@@ -82,7 +82,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.Timer` | `Timer` | 4 | 3 of 4 |
 | `System.Windows.Forms.ToolBar` | `ToolStrip` | 0 | 0 of 5 |
 | `System.Windows.Forms.ToolBarButton` | `ToolStripButton` | 0 | 0 of 11 |
-| `System.Windows.Forms.ToolStrip` | `ToolStrip` | 4 | 0 of 1 |
+| `System.Windows.Forms.ToolStrip` | `ToolStrip` | 4 | 1 of 1 |
 | `System.Windows.Forms.ToolStripButton` | `ToolStripButton` | 5 | 3 of 5 |
 | `System.Windows.Forms.ToolStripComboBox` | `ToolStripComboBox` | 0 | 0 of 16 |
 | `System.Windows.Forms.ToolStripControlHost` (base) | `ToolStripControlHost` | 0 | 1 of 8 |
@@ -177,7 +177,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `Label`: `Image`, `LiveSetting`
 - `LinkLabel`: `LinkClicked`, `LinkVisited`
 - `ListBox`: `BorderStyle`, `ColumnWidth`, `DrawItem`, `DrawMode`, `HorizontalExtent`, `HorizontalScrollbar`, `IntegralHeight`, `ItemHeight`, `MeasureItem`, `MultiColumn`, `ScrollAlwaysVisible`, `SelectedIndexChanged`, `SelectionMode`, `Sorted`, `UseTabStops`
-- `ListControl`: `DataSource`, `DataSourceChanged`, `DisplayMember`, `DisplayMemberChanged`, `Format`, `FormatInfo`, `FormatInfoChanged`, `FormatString`, `FormatStringChanged`, `FormattingEnabled`, `FormattingEnabledChanged`, `SelectedIndex`, `SelectedValue`, `SelectedValueChanged`, `ValueMember`, `ValueMemberChanged`
+- `ListControl`: `DataSource`, `DataSourceChanged`, `DisplayMember`, `DisplayMemberChanged`, `Format`, `FormatInfo`, `FormatInfoChanged`, `FormatString`, `FormatStringChanged`, `FormattingEnabledChanged`, `SelectedIndex`, `SelectedValue`, `SelectedValueChanged`, `ValueMember`, `ValueMemberChanged`
 - `ListView`: `Activation`, `AfterLabelEdit`, `Alignment`, `BackgroundImageTiled`, `BeforeLabelEdit`, `BorderStyle`, `CacheVirtualItems`, `CheckBoxes`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `GridLines`, `GroupCollapsedStateChanged`, `GroupImageList`, `GroupTaskLinkClick`, `HeaderStyle`, `HotTracking`, `HoverSelection`, `ItemActivate`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `LabelEdit`, `LabelWrap`, `LargeImageList`, `OwnerDraw`, `RetrieveVirtualItem`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SearchForVirtualItem`, `SelectedIndexChanged`, `ShowGroups`, `ShowItemToolTips`, `SmallImageList`, `Sorting`, `StateImageList`, `TileSize`, `VirtualItemsSelectionRangeChanged`, `VirtualListSize`, `VirtualMode`
 - `MainMenu`: `Collapse`, `RightToLeft`
 - `MaskedTextBox`: `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `Culture`, `CutCopyMaskFormat`, `HidePromptOnLeave`, `InsertKeyMode`, `IsOverwriteModeChanged`, `Mask`, `MaskChanged`, `MaskInputRejected`, `PasswordChar`, `PromptChar`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `SelectedText`, `SkipLiterals`, `TextAlign`, `TextAlignChanged`, `TextMaskFormat`, `TypeValidationCompleted`, `UseSystemPasswordChar`
@@ -207,7 +207,6 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `Timer`: `Tag`
 - `ToolBar`: `ButtonClick`, `ButtonDropDown`, `DropDownArrows`, `ImageList`, `ShowToolTips`
 - `ToolBarButton`: `DropDownMenu`, `Enabled`, `ImageIndex`, `ImageKey`, `PartialPush`, `Pushed`, `Style`, `Tag`, `Text`, `ToolTipText`, `Visible`
-- `ToolStrip`: `ImageList`
 - `ToolStripButton`: `CheckStateChanged`, `CheckedChanged`
 - `ToolStripComboBox`: `AutoCompleteMode`, `AutoCompleteSource`, `DropDown`, `DropDownClosed`, `DropDownHeight`, `DropDownStyle`, `DropDownStyleChanged`, `DropDownWidth`, `FlatStyle`, `IntegralHeight`, `MaxDropDownItems`, `MaxLength`, `SelectedIndexChanged`, `Sorted`, `TextChanged`, `TextUpdate`
 - `ToolStripControlHost`: `CausesValidation`, `Enter`, `KeyDown`, `KeyUp`, `Leave`, `Validated`, `Validating`
@@ -278,7 +277,7 @@ build is compared through the designer's render; one whose original does not bui
 | fctb | `Tester_CustomStyleSample.Designer.cs` | 0.520 | 2/2 |
 | fctb | `Tester_OpenTypeFontSample.Designer.cs` | 0.520 | 8/8 |
 | fctb | `Tester_Sandbox.Designer.cs` | 0.524 | 0/2 |
-| ookii | `src_Ookii.Dialogs.WinForms_InputDialogForm.designer.cs` | 0.537 | 0/5 |
+| ookii | `src_Ookii.Dialogs.WinForms_InputDialogForm.designer.cs` | 0.539 | 0/5 |
 | fctb | `Tester_SyntaxHighlightingByXmlDescription.Designer.cs` | 0.549 | 1/1 |
 | fctb | `Tester_LoggerSample.Designer.cs` | 0.554 | 3/3 |
 | fctb | `Tester_PredefinedStylesSample.Designer.cs` | 0.572 | 2/2 |
@@ -301,10 +300,10 @@ build is compared through the designer's render; one whose original does not bui
 | fctb | `Tester_TooltipSample.Designer.cs` | 0.663 | 2/2 |
 | grid | `CustomDataGridViewColumn_MainForm.Designer.cs` | 0.674 | 0/3 |
 | fctb | `Tester_SplitSample.Designer.cs` | 0.695 | 5/5 |
-| usercontrol | `ClearableTextBox.Designer.cs` | 0.706 | 3/3 |
 | fctb | `Tester_DynamicSyntaxHighlighting.Designer.cs` | 0.708 | 2/2 |
 | fctb | `Tester_PowerfulSample.Designer.cs` | 0.715 | 1/2 |
-| framework | `Form1.Designer.cs` | 0.729 | 0/1 |
+| usercontrol | `ClearableTextBox.Designer.cs` | 0.719 | 3/3 |
+| framework | `Form1.Designer.cs` | 0.733 | 0/1 |
 | fctb | `Tester_MacrosSample.Designer.cs` | 0.734 | 2/2 |
 | fctb | `Tester_SimplestSyntaxHighlightingSample.Designer.cs` | 0.736 | 2/2 |
 | fctb | `FastColoredTextBox_GoToForm.Designer.cs` | 0.738 | 3/4 |
@@ -322,8 +321,8 @@ build is compared through the designer's render; one whose original does not bui
 | fctb | `Tester_HyperlinkSample.Designer.cs` | 0.818 | 1/1 |
 | fctb | `Tester_CustomScrollBarsSample.Designer.cs` | 0.821 | 6/6 |
 | fctb | `Tester_AutoIndentCharsSample.Designer.cs` | 0.822 | 2/2 |
-| graphics | `MainForm.Designer.cs` | 0.829 | 0/9 |
 | extend | `Form1.Designer.cs` | 0.835 | 1/1 |
+| graphics | `MainForm.Designer.cs` | 0.838 | 0/9 |
 | fctb | `Tester_DiffMergeSample.Designer.cs` | 0.849 | 14/14 |
 | docking | `DockSample_DummySolutionExplorer.Designer.cs` | 0.858 | 1/1 |
 | fctb | `Tester_PowerfulCSharpEditor.Designer.cs` | 0.860 | 3/6 |
@@ -335,11 +334,11 @@ build is compared through the designer's render; one whose original does not bui
 | darkui | `Example_Forms_Docking_DockDocument.Designer.cs` | 0.919 | 2/2 |
 | vertical-tabs | `Form1.Designer.cs` | 0.931 | 1/2 |
 | docking | `DockSample_DummyTaskList.Designer.cs` | 0.935 | 1/1 |
-| invoke | `FormInvokeSync.Designer.cs` | 0.936 | 0/3 |
-| invoke | `FormBackgroundWorker.Designer.cs` | 0.942 | 0/2 |
-| painting | `Form1.Designer.cs` | 0.944 | 0/2 |
+| invoke | `FormInvokeSync.Designer.cs` | 0.938 | 0/3 |
+| invoke | `FormBackgroundWorker.Designer.cs` | 0.944 | 0/2 |
+| painting | `Form1.Designer.cs` | 0.946 | 0/2 |
 | docking | `DockSample_DummyDoc.Designer.cs` | 0.950 | 1/1 |
-| usercontrol-guidelines | `Form1.Designer.cs` | 0.953 | 0/0 |
+| usercontrol-guidelines | `Form1.Designer.cs` | 0.954 | 0/0 |
 | settings | `Form1.Designer.cs` | 0.956 | 2/2 |
 | docking | `DockSample_DummyToolbox.Designer.cs` | 0.962 | 2/2 |
 | control | `UserControl1.Designer.cs` | 1.000 | 0/0 |

@@ -74,6 +74,39 @@ jobs:
           path: artifacts/import-corpus
           if-no-files-found: warn
 
+  # The wide set (#478), headless on Linux. Every pull request and the merge train run it, so a change
+  # that moves a wide outcome refreshes the baseline in the same pull request (#623). It runs beside the
+  # test matrix and takes about as long, so the gate is no slower. import-corpus-wide.yml keeps the
+  # weekly run and the visual comparison.
+  import-corpus-wide:
+    name: Import corpus, wide set
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/import-cache
+          key: import-wide-${{ hashFiles('tests/import-corpus/sources.json') }}
+      - name: Migrate, compile, open and render each wide sample
+        run: python tests/import-corpus/run.py --set wide --headless --cache "${{ runner.temp }}/import-cache"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imports-wide
+          path: artifacts/import-corpus
+          if-no-files-found: warn
+
   autopilot:
     name: autopilot (linux/gtk)
     runs-on: ubuntu-latest

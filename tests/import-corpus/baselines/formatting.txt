@@ -4,8 +4,9 @@ Form1.Designer.cs | Button.Name | Same | 1
 Form1.Designer.cs | Button.Size | Same | 1
 Form1.Designer.cs | Button.TabIndex | Same | 1
 Form1.Designer.cs | Button.Text | Same | 1
-Form1.Designer.cs | CS1061 | NeedsAttention | 4
+Form1.Designer.cs | CS1061 | NeedsAttention | 2
 Form1.Designer.cs | ComboBox.DropDownStyle | Convert | 1
+Form1.Designer.cs | ComboBox.FormattingEnabled | Same | 2
 Form1.Designer.cs | ComboBox.Location | Same | 2
 Form1.Designer.cs | ComboBox.Name | Same | 2
 Form1.Designer.cs | ComboBox.SelectedIndexChanged | Same | 2

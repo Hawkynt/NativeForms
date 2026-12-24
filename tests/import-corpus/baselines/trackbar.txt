@@ -1,5 +1,5 @@
 FlashTrackBar.cs | CS0103 | NeedsAttention | 13
-FlashTrackBar.cs | CS0115 | NeedsAttention | 10
+FlashTrackBar.cs | CS0115 | NeedsAttention | 8
 FlashTrackBar.cs | CS0117 | NeedsAttention | 4
 FlashTrackBar.cs | CS0246 | NeedsAttention | 4
 FlashTrackBar.cs | CS0534 | NeedsAttention | 2
