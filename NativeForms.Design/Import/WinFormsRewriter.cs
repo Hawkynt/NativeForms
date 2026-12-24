@@ -6,11 +6,11 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Hawkynt.NativeForms.Design;
 
 /// <summary>Source-symbol rewrites shared by designer files and hand-written C#. Trivia stays on the original nodes.</summary>
-internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationReport report, bool designer, bool userControl) : CSharpSyntaxRewriter {
+internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationReport report, bool designer, bool userControl, WinFormsMapping mapping) : CSharpSyntaxRewriter {
   private const string Forms = "System.Windows.Forms";
   private const string Toolkit = "Hawkynt.NativeForms";
   private const string Components = Toolkit + ".ComponentModel";
-  private static readonly WinFormsMapping Mapping = WinFormsMapping.Default;
+  private readonly WinFormsMapping Mapping = mapping;
   private readonly HashSet<string> _imports = new(StringComparer.Ordinal);
   private readonly Dictionary<string, string> _fields = new(StringComparer.Ordinal);
   private bool _initializing;

@@ -476,7 +476,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
   }
 
   /// <summary>Compiles the converted files against the toolkit and the compatibility package, and creates the form.</summary>
-  private static Form Run(IReadOnlyDictionary<string, string> files) {
+  internal static Form Run(IReadOnlyDictionary<string, string> files) {
     WinFormsConversionTests.Compile(files);
     var compilation = WinFormsReference.Instance.Toolkit
       .AddSyntaxTrees(files.Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key)))
@@ -490,9 +490,9 @@ internal sealed class WinFormsTierTests : ImportFixture {
     return (Form)Activator.CreateInstance(assembly.GetType("Store.Shop")!)!;
   }
 
-  private static T Field<T>(object owner, string name)
+  internal static T Field<T>(object owner, string name)
     => (T)owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(owner)!;
 
-  private static void Raise(NotifyIcon icon, string method)
+  internal static void Raise(NotifyIcon icon, string method)
     => typeof(NotifyIcon).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(icon, [null, EventArgs.Empty]);
 }

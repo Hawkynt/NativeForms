@@ -24,12 +24,14 @@ public static class WinFormsConverter {
   /// <summary>
   /// Converts the C# sources, keyed by their project-relative paths. The optional reference directory
   /// contains the Windows Desktop reference pack's DLLs. Otherwise the installed SDK and NuGet caches
-  /// are searched, with a reported syntactic fallback when no pack is installed.
+  /// are searched, with a reported syntactic fallback when no pack is installed. The mapping defaults to
+  /// <see cref="WinFormsMapping.Default"/>.
   /// </summary>
   public static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources,
-      string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default) {
+      string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null) {
     ArgumentNullException.ThrowIfNull(sources);
     report ??= new();
+    mapping ??= WinFormsMapping.Default;
     var files = new Dictionary<string, string>(sources, ProjectImporter.Paths);
     var forms = new List<string>();
     var controls = new HashSet<string>(ProjectImporter.Paths);
@@ -53,7 +55,7 @@ public static class WinFormsConverter {
       if (rootType == "UserControl")
         controls.Add(file);
       forms.Add(file);
-      var fallback = WinFormsFallbacks.Apply(file, designer, codeFile, code, report: report);
+      var fallback = WinFormsFallbacks.Apply(file, designer, codeFile, code, mapping, report);
       files[file] = fallback.Designer;
       if (fallback.CodeBehind.Length > 0)
         files[codeFile] = fallback.CodeBehind;
@@ -68,7 +70,7 @@ public static class WinFormsConverter {
     var described = WinFormsRewriter.DescribedTypes(original, trees, report);
     foreach (var tree in trees) {
       cancellationToken.ThrowIfCancellationRequested();
-      var rewriter = new WinFormsRewriter(original.GetSemanticModel(tree), report, formSet.Contains(tree.FilePath), controls.Contains(tree.FilePath)) {
+      var rewriter = new WinFormsRewriter(original.GetSemanticModel(tree), report, formSet.Contains(tree.FilePath), controls.Contains(tree.FilePath), mapping) {
         Described = described,
       };
       var rewritten = rewriter.Rewrite(tree.GetCompilationUnitRoot(cancellationToken));

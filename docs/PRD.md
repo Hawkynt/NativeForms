@@ -3136,6 +3136,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       (`Control.UseWaitCursor`). Every rule and compat member is compiled by the mapping test; the converted form
       reopens, and the original handler runs with WinForms' arguments (`WinFormsTierTests`); `winforms-import.md`
       shows the tier per member and the members per tier.
+- [x] Translate rule shapes keep their tests when rows turn native (#532): `WinFormsConverter.Convert` takes a
+      `WinFormsMapping` (default `WinFormsMapping.Default`), and `WinFormsTranslateShapeTests` converts a form
+      against a test-only table with one rule per shape: several statements for an assignment (flat in
+      `InitializeComponent`), `{value.0}`/`{value.1}` from a constructor call, a read as an expression, a call as
+      statements or, in an expression body, as one expression, an event through an adapter for method and lambda
+      handlers and one without, a receiver, value or argument used twice evaluated once into a local; an
+      unsubscribe, a compound assignment, a read without a get rule and a value that is no constructor call are
+      reported. Each converted form compiles and runs.
 - [x] Date controls map completely (#457): every `DateTimePicker` and `MonthCalendar` member and event of the
       issue is native (`CalendarFont` through the font conversion, `DropDownAlign` through the new
       `LeftRightAlignment` enum, the bolded-date methods by name); `MonthCalendar.SelectionRange` moved from a
