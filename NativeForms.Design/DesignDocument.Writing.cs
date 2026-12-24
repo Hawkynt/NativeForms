@@ -127,12 +127,14 @@ public sealed partial class DesignDocument {
   private int DeletionStart(DesignStatement s) {
     var original = s.Original!;
     var start = Math.Max(original.FullSpan.Start, this.LineStart(original.SpanStart));
-    if (!s.RemoveBanner || s.Target is null)
+    // An extender call sits in the block of the control it extends, under that control's banner.
+    var owner = s.Kind == DesignStatementKind.Extender ? s.Arguments[0] : s.Target;
+    if (!s.RemoveBanner || owner is null)
       return start;
 
     var trivia = original.GetLeadingTrivia();
     for (var i = 0; i < trivia.Count; ++i) {
-      if (!trivia[i].IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia[i].ToString()[2..].Trim() != s.Target)
+      if (!trivia[i].IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia[i].ToString()[2..].Trim() != owner)
         continue;
 
       var bannerStart = trivia[i].SpanStart;

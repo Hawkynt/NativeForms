@@ -470,6 +470,7 @@ Each statement of `InitializeComponent` becomes a `DesignStatement` with a `Kind
 | `ItemsAdd` / `ItemsAddRange` | `Items.Add(item)`, `Items.AddRange(new object[] { ... })` |
 | `ComponentsAdd` | `this.components.Add(this.x);` |
 | `Layout` | `SuspendLayout()`, `ResumeLayout(...)`, `PerformLayout()` |
+| `Extender` | `this.toolTip1.SetToolTip(this.button1, "Saves");`: an [extender property](#extender-properties) the provider's catalogued type declares, with a readable value; the control may be `this` |
 | `Opaque` | UI initialization outside the subset (it touches a component): `this.button1.Text = Strings.Ok;`, `this.grid.Columns.Add(MakeColumn());`, a lambda handler, a loop over a component |
 | `Foreign` | a statement that touches no component: `LoadSettings();`, `_cache = new();`, logging. A save [moves it](#moving-code-out-of-the-designer-file-on-save) to `MyForm.cs` |
 | `ComponentsInitialized` | `this.OnComponentsInitialized();`, the call that runs the moved statements |
@@ -487,6 +488,24 @@ not readable is `Opaque`: it is kept and shown, but `SetProperty`/`RemovePropert
 throw (it is read-only).
 
 Names are kept unescaped (`class`, `knöpfchen`). Keywords are written escaped (`this.@class`).
+
+### Extender properties
+
+A provider component gives the controls beside it a property it stores itself: `ToolTip` gives every
+control a `ToolTip`, `ErrorProvider` an `Error`, `IconAlignment` and `IconPadding`, `HelpProvider` a
+`HelpString`, `HelpKeyword`, `HelpNavigator` and `ShowHelp`. The code is a call on the provider,
+`this.toolTip1.SetToolTip(this.button1, "Saves");`. Such a call is an `Extender` statement when the
+provider's type declares the property in the catalog ([below](#the-design-time-catalog)); the statement's
+`Target` is the provider, `Member` the property and `Arguments[0]` the control.
+`DesignComponent.ExtenderProperties` lists the values set on a control (`DisplayName` is
+`ToolTip on toolTip1`, as Visual Studio shows it), and `DesignDocument.ExtenderProperties` all of them.
+
+`SetExtenderProperty(provider, property, control, value)` replaces only the value of an existing call, or
+writes a new one at the end of the control's block, which comes after every creation, as Visual Studio
+orders it. `RemoveExtenderProperty` removes the call. Removing the provider removes its calls; removing a
+control removes the calls that extend it. A call with a value outside the readable subset, or on a method
+the provider does not declare as an extender, stays `Opaque`. Only the toolkit catalog's providers are
+recognized when parsing; a third-party provider's calls stay `Opaque`.
 
 The type header (`DesignTypeHeader`) is copied verbatim: name, type parameters, constraints,
 modifiers, attributes, base type, namespace and containing types. `RootType` maps the base list to
@@ -866,6 +885,11 @@ answers with `inspector.CreateDefaultHandler()`.
   `AnchorStyles.Top | AnchorStyles.Right`, `Color.Red`, `Color.FromArgb(255, 0, 0)`, `new Point(5, 6)`,
   `new Padding(4)`, `1.5F`. A value equal to the component's default removes the assignment instead, as
   the Windows Forms designer keeps the file short. `Reset` removes it explicitly.
+- **Extender properties.** Every provider on the form adds a row per property it gives the selected
+  controls, named `ToolTip on toolTip1` and sorted in by name, for a multi-selection too. The provider
+  itself and non-visual components get none. An edit writes `this.toolTip1.SetToolTip(this.button1, "…");`
+  in the control's block (`extender.set`); the provider's default (an empty tip, `MiddleRight`) or `Reset`
+  removes the call (`extender.reset`).
 - **Rename.** `(Name)` renames the field, its uses in `InitializeComponent`, its `// name` banner and its
   `Name = "name"` literal, and its uses inside the designed type in `MyForm.cs`: `this.name`, a bare
   `name`, `nameof(name)`. A local, parameter, pattern or lambda variable of the same name shadows the
@@ -1158,6 +1182,8 @@ The built-in commands:
 | `component.rename` | Renames a component in both files (semantically with `Renamer` set). | `(Name)` row |
 | `property.set` | Sets `property` of `component` (or `components`) from its text as typed in the grid; a default value removes the assignment. | property grid |
 | `property.reset` | Removes the assignment. | Reset |
+| `extender.set` | Sets the extender `property` of `provider` on `component` (or `components`) from its grid text: `provider.SetProperty(control, value)` in the control's block; the provider's default removes the call. | `ToolTip on toolTip1` rows |
+| `extender.reset` | Removes the extender property's calls. | Reset |
 | `event.wire` | Wires `event` to `handler` (stub written when new), or unwires with an empty name. | events tab |
 | `handler.create` | Returns the wired handler, or creates the default one (`button1_Click`). Result: `handler`, `created`. | double-click |
 | `binding.add` | Binds `property` of `component` to `path` on the form's member `source` (`mode`, `sourceType`, `event`, `converter`, `convertBack`, `defaultValue`, `nullReplacement`). | automation |

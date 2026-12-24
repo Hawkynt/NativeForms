@@ -2723,6 +2723,11 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Canonical writer for new files and for a missing `InitializeComponent`.
 - [x] Boundaries: empty and missing `InitializeComponent`, containers 5 deep, 500 controls, Unicode
       names, verbatim identifiers (`@class`).
+- [x] Extender properties (#590): `provider.SetX(control, value)` for a provider whose catalogued type
+      declares `X` is an `Extender` statement (the form extended through `this`), listed per control as
+      `ToolTip on toolTip1`; `SetExtenderProperty` changes only the value or writes the call at the end of
+      the control's block, after the creations; removing the provider or the control removes its calls;
+      unedited files stay byte-identical (`DesignExtenderTests`).
 - [x] Relocation on save: foreign members, a customized `Dispose`, and `Foreign` statements (into
       `partial void OnComponentsInitialized()`) move to `MyForm.cs`, with a partial of the identical
       header created when missing, and a save report. Byte-preserving, one undo step, idempotent;
@@ -2855,6 +2860,11 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Thin hosts: `DesignInspectorView` (Properties and Events tabs of `PropertyGrid`s, double-click on
       an event row), `DesignOutlineView` (a `TreeView` synced with the selection, node drag to
       reparent), `DesignSurfaceView.ComponentDoubleClick`.
+- [x] Extender rows (#590): every provider on the form adds `ToolTip on toolTip1`-style rows to the
+      controls it extends, in name order, typed like other rows and shared by a multi-selection; an edit is
+      one undo step through `extender.set`, the default or `Reset` removes the call (`extender.reset`);
+      session save, rename, and deleting the provider or the control keep the file consistent
+      (`DesignExtenderInspectorTests`).
 - [ ] Modal editors for `Font`, `Image` and the collections `Items`, `Columns`, `TabPages` (Should).
 - [ ] The default event from an attribute rather than a built-in preference list (Should).
 - [ ] Reordering siblings in the outline (Should; needs the z-order edit of 17.3).

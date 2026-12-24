@@ -105,10 +105,16 @@ public sealed class DesignInspector {
     return this.Run("property.set", new() { ["components"] = this.SelectedArray(), ["property"] = property, ["value"] = text });
   }
 
-  /// <summary>Puts a property of every selected component back to its default by removing its assignment, as one undo step.</summary>
+  /// <summary>
+  /// Puts a property of every selected component back to its default by removing its assignment, as one undo step;
+  /// for an extender row (<c>ToolTip on toolTip1</c>) the provider's call goes.
+  /// </summary>
   /// <returns>Whether any assignment was removed.</returns>
   public bool Reset(string property) {
     ArgumentNullException.ThrowIfNull(property);
+    if (this.ExtenderRow(property) is var (provider, extender))
+      return this.ResetExtender(provider, extender);
+
     return this.Run("property.reset", new() { ["components"] = this.SelectedArray(), ["property"] = property });
   }
 
@@ -116,9 +122,37 @@ public sealed class DesignInspector {
   public bool CanReset(string property) {
     ArgumentNullException.ThrowIfNull(property);
     var selected = this.Surface.Selection.Names;
+    if (this.ExtenderRow(property) is var (provider, extender))
+      return selected.Any(n => this.Document.FindComponent(n)?.ExtenderProperties.Any(p => p.Provider == provider && p.Name == extender) == true);
+
     return selected.Count > 0
       && selected.Any(n => this.Document.FindComponent(n)?.Properties.Any(p => p.Name == property) == true)
       && !this.IsReadOnly(selected, property);
+  }
+
+  /// <summary>
+  /// Sets an extender property (the <c>ToolTip on toolTip1</c> row) of every selected control, as one undo step:
+  /// <c>this.toolTip1.SetToolTip(this.button1, "…");</c> in each control's block; the provider's default removes the call.
+  /// </summary>
+  /// <param name="provider">The providing component.</param>
+  /// <param name="property">The extender property (<c>ToolTip</c>).</param>
+  /// <param name="text">The value as typed in the grid.</param>
+  /// <returns>Whether the document changed.</returns>
+  /// <exception cref="FormatException">The text is not a value of the property's type.</exception>
+  /// <exception cref="ArgumentException">The provider does not give the selection that property.</exception>
+  public bool SetExtender(string provider, string property, string text) {
+    ArgumentNullException.ThrowIfNull(provider);
+    ArgumentNullException.ThrowIfNull(property);
+    ArgumentNullException.ThrowIfNull(text);
+    return this.Run("extender.set", new() { ["components"] = this.SelectedArray(), ["provider"] = provider, ["property"] = property, ["value"] = text });
+  }
+
+  /// <summary>Removes an extender property's calls for every selected control, as one undo step.</summary>
+  /// <returns>Whether any call was removed.</returns>
+  public bool ResetExtender(string provider, string property) {
+    ArgumentNullException.ThrowIfNull(provider);
+    ArgumentNullException.ThrowIfNull(property);
+    return this.Run("extender.reset", new() { ["components"] = this.SelectedArray(), ["provider"] = provider, ["property"] = property });
   }
 
   /// <summary>
@@ -242,6 +276,7 @@ public sealed class DesignInspector {
     if (types.Any(t => t is null))
       return rows;
 
+    var catalogRows = rows.Count;
     foreach (var property in types[0]!.Properties) {
       if (property.Name == "Name" || !types.TrueForAll(t => t!.FindProperty(property.Name)?.PropertyType == property.PropertyType))
         continue;
@@ -257,7 +292,67 @@ public sealed class DesignInspector {
       });
     }
 
+    this.AddExtenderRows(rows, catalogRows, selected, types);
     return rows;
+  }
+
+  /// <summary>
+  /// One row per extender property a provider on the form gives every selected control, named as Visual Studio names
+  /// it (<c>ToolTip on toolTip1</c>) and placed among the catalog's rows in their name order.
+  /// </summary>
+  private void AddExtenderRows(List<PropertyGridRow> rows, int catalogRows, List<string> selected, List<DesignerTypeInfo?> types) {
+    foreach (var component in this.Document.Components) {
+      var provider = component.Name;
+      if (selected.Contains(provider) || this.TypeOf(provider) is not { Extenders.Count: > 0 } providerType)
+        continue;
+
+      foreach (var extender in providerType.Extenders) {
+        if (!types.TrueForAll(t => extender.CanExtend(t!.Type)))
+          continue;
+
+        var e = extender;
+        var editable = DesignPropertyText.IsEditable(e.PropertyType);
+        var name = DesignDocument.ExtenderRowName(e.Name, provider);
+        var at = catalogRows;
+        while (at < rows.Count && string.CompareOrdinal(rows[at].Name, name) < 0)
+          ++at;
+
+        rows.Insert(at, new(name, () => this.ExtenderText(selected, provider, providerType, e),
+            editable ? this.Command(s => this.SetExtender(provider, e.Name, s)) : null) {
+          Category = e.Category.Length > 0 ? e.Category : "Misc",
+          Description = e.Description,
+          Editor = DesignPropertyText.EditorOf(e.PropertyType),
+          Choices = DesignPropertyText.ChoicesOf(e.PropertyType),
+          AllowNull = Nullable.GetUnderlyingType(e.PropertyType) is not null,
+        });
+      }
+    }
+  }
+
+  private string ExtenderText(IReadOnlyList<string> selected, string provider, DesignerTypeInfo providerType, DesignerExtenderInfo extender) {
+    string? shown = null;
+    foreach (var name in selected) {
+      var set = this.Document.FindComponent(name)!.ExtenderProperties.FirstOrDefault(p => p.Provider == provider && p.Name == extender.Name);
+      var text = set is not null
+        ? DesignValueConverter.TryConvert(set.Value, extender.PropertyType, null, out var value) ? DesignPropertyText.Format(value) : set.Value.Code
+        : DesignPropertyText.Format(providerType.GetExtenderDefault(extender, this.TypeOf(name)!));
+      if (shown is null)
+        shown = text;
+      else if (shown != text)
+        return string.Empty;
+    }
+
+    return shown ?? string.Empty;
+  }
+
+  /// <summary>The provider and property of an extender row name (<c>ToolTip on toolTip1</c>) of the current rows, or <see langword="null"/>.</summary>
+  private (string Provider, string Property)? ExtenderRow(string row) {
+    var on = row.IndexOf(" on ", StringComparison.Ordinal);
+    if (on <= 0)
+      return null;
+
+    var (property, provider) = (row[..on], row[(on + 4)..]);
+    return this.TypeOf(provider)?.FindExtender(property) is not null ? (provider, property) : null;
   }
 
   private List<PropertyGridRow> BuildEventRows() {
