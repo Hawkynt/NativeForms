@@ -9,9 +9,9 @@
   "types": [
     {
       "source": "FastColoredTextBoxNS.FastColoredTextBox",
-      "base": "System.Windows.Forms.UserControl",
+      "base": "System.Windows.Forms.Control",
       "target": "CodeTextBox",
-      "note": "Highlighting comes from a tokenizer (Tokenizer, StatefulTokenizer) instead of styles set on ranges.",
+      "note": "Highlighting comes from a tokenizer (Tokenizer, StatefulTokenizer) instead of styles set on ranges. FastColoredTextBox is a UserControl; its container members do not apply to an editor.",
       "properties": [
         "ReadOnly", "WordWrap", "ShowLineNumbers", "SelectedText", "SelectionStart", "SelectionLength",
         { "source": "TabLength", "kind": "rename", "target": "TabWidth" },
