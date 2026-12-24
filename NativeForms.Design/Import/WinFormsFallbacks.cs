@@ -77,13 +77,24 @@ public static class WinFormsFallbacks {
     if (type is null)
       return new(originalDesigner, originalCodeBehind, report);
 
-    var formType = FormBase(codeBehind) ?? FormSource;
+    var formType = FormBase(codeBehind, mapping) ?? FormSource;
+    var initialize = type.Members.OfType<MethodDeclarationSyntax>().First(m => m.Identifier.ValueText == "InitializeComponent");
+    var statements = initialize.Body?.Statements ?? [];
     var fields = new Dictionary<string, Field>(StringComparer.Ordinal);
-    foreach (var declaration in type.Members.OfType<FieldDeclarationSyntax>())
-      if (FindType(mapping, Name(declaration.Declaration.Type)) is { IsSupported: false } map)
+    foreach (var declaration in type.Members.OfType<FieldDeclarationSyntax>()) {
+      var written = Name(declaration.Declaration.Type);
+      if (FindType(mapping, written) is { IsSupported: false } map)
         foreach (var variable in declaration.Declaration.Variables)
           fields[variable.Identifier.ValueText] = new(variable.Identifier.ValueText, map.Source,
             map.Fallback == WinFormsFallback.Placeholder ? FieldKind.Placeholder : FieldKind.Missing, map.Note);
+      else if (FindType(mapping, written) is null && mapping.FindSuite(written) is { } suite)
+        // A type of a suite a mapping file describes, which the file does not list (#473): a control keeps its place.
+        foreach (var variable in declaration.Declaration.Variables) {
+          var name = variable.Identifier.ValueText;
+          fields[name] = new(name, written, IsPlaced(statements, name) ? FieldKind.Placeholder : FieldKind.Missing,
+            $"The {suite.Name} mapping ({Path.GetFileName(suite.Origin ?? "")}) has no entry for {written}; add one in a mapping file (docs/winforms-import-mapping-files.md).");
+        }
+    }
 
     var text = SourceText.From(designer);
     List<TextChange> changes = [];
@@ -115,8 +126,6 @@ public static class WinFormsFallbacks {
     }
 
     // InitializeComponent.
-    var initialize = type.Members.OfType<MethodDeclarationSyntax>().First(m => m.Identifier.ValueText == "InitializeComponent");
-    var statements = initialize.Body?.Statements ?? [];
     foreach (var statement in statements) {
       // A statement that uses a missing component anywhere (this.Controls.Add(this.statusPanel1)).
       if (statement.DescendantNodes().OfType<IdentifierNameSyntax>().Any(i => fields.TryGetValue(i.Identifier.ValueText, out var f) && f.Kind == FieldKind.Missing)) {
@@ -153,8 +162,8 @@ public static class WinFormsFallbacks {
         var map = target.Kind switch {
           TargetKind.Event => mapping.FindEvent(source, member),
           TargetKind.Call when target.CastType is { } castType => mapping.FindMethod(source, Simple(castType) + "." + member),
-          TargetKind.Call => mapping.FindMethod(source, member) ?? mapping.FindProperty(source, member.Split('.')[0]),
-          _ => mapping.FindProperty(source, member.Split('.')[0]),
+          TargetKind.Call => mapping.FindPath(source, member, call: true),
+          _ => mapping.FindPath(source, member),
         };
         var item = target.Field is null ? $"this.{member}" : $"{target.Field}.{member}";
         if (map is { Kind: WinFormsMemberKind.Unsupported })
@@ -383,9 +392,33 @@ public static class WinFormsFallbacks {
          ? mapping.FindType(Simple(name))
          : null);
 
-  private static string? FormBase(string codeBehind) {
-    var type = CSharpSyntaxTree.ParseText(codeBehind).GetCompilationUnitRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(c => c.BaseList is not null);
-    return type?.BaseList?.Types.FirstOrDefault() is { } first ? Name(first.Type) : null;
+  private static string? FormBase(string codeBehind, WinFormsMapping mapping) {
+    var root = CSharpSyntaxTree.ParseText(codeBehind).GetCompilationUnitRoot();
+    var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(c => c.BaseList is not null);
+    if (type?.BaseList?.Types.FirstOrDefault() is not { } first)
+      return null;
+
+    // A third-party base (KryptonForm) is found through the code-behind's usings.
+    var name = Name(first.Type);
+    var usings = root.DescendantNodes().OfType<UsingDirectiveSyntax>().Where(u => u.Alias is null && u.Name is not null)
+      .Select(u => u.Name!.ToString().Replace("global::", "", StringComparison.Ordinal));
+    return mapping.Resolve(name, usings) is { } thirdParty && !WinFormsMapping.IsFramework(thirdParty) ? thirdParty : name;
+  }
+
+  /// <summary>Whether <c>InitializeComponent</c> places a field on a form: adds it to a control collection, or sets its bounds.</summary>
+  private static bool IsPlaced(IEnumerable<StatementSyntax> statements, string field) {
+    foreach (var statement in statements) {
+      if (statement is not ExpressionStatementSyntax { Expression: var expression })
+        continue;
+      if (expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Add" or "AddRange", Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Controls" } } } add
+          && add.ArgumentList.DescendantNodes().OfType<IdentifierNameSyntax>().Any(i => i.Identifier.ValueText == field))
+        return true;
+      if (expression is AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Location" or "Size" or "Dock" or "Anchor" or "Bounds" } placed }
+          && Root(placed.Expression) == field)
+        return true;
+    }
+
+    return false;
   }
 
   private static string? FieldType(ClassDeclarationSyntax type, string field)

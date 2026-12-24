@@ -19,6 +19,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   private HashSet<string>? _clickableLabels;
 
   internal string Rewrite(CompilationUnitSyntax root) {
+    _namespaces = Namespaces(root);
     _metroForm = root.DescendantNodes().OfType<BaseTypeSyntax>().Any(b => b.Type.ToString() is "MetroForm" or "MetroFramework.Forms.MetroForm"
       && (b.Type is QualifiedNameSyntax || root.Usings.Any(u => u.Name?.ToString() == "MetroFramework.Forms"))
       && model.GetTypeInfo(b.Type).Type?.Locations.Any(l => l.IsInSource) != true);
@@ -62,11 +63,13 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     if (written.StartsWith(Forms + ".", StringComparison.Ordinal) || written.StartsWith("System.Drawing.", StringComparison.Ordinal)
         || written.StartsWith("System.ComponentModel.", StringComparison.Ordinal))
       return written;
+    if (written.Contains('.') && !WinFormsMapping.IsFramework(written) && Mapping.Resolve(written, []) is { } thirdParty)
+      return thirdParty;
     if (written.Contains('.') || syntax is not IdentifierNameSyntax)
       return null;
     if (syntax.Parent is MemberAccessExpressionSyntax access && access.Name == syntax || syntax.Parent is QualifiedNameSyntax or NameEqualsSyntax)
       return null;
-    return Mapping.FindType(written)?.Source ?? Mapping.FindEnum(written)?.Source ?? (written switch {
+    return Mapping.FindType(written)?.Source ?? Mapping.FindEnum(written)?.Source ?? this.ThirdPartyName(written) ?? (written switch {
       "Bitmap" or "Image" or "Font" or "FontStyle" => "System.Drawing." + written,
       "Application" or "MessageBox" or "MessageBoxButtons" or "MessageBoxIcon" or "MethodInvoker" or "Cursors" or "RowStyle" or "ColumnStyle" => Forms + "." + written,
       _ when ColumnKind(written) is not null => Forms + "." + written,
@@ -77,6 +80,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   private string? TargetType(string? type) {
     if (type is null)
       return null;
+    if (!WinFormsMapping.IsFramework(type))
+      return Mapping.FindType(type) is { IsThirdParty: true } thirdParty ? thirdParty.FullTarget
+        : Mapping.FindEnum(type) is { } thirdPartyEnum ? thirdPartyEnum.Target : null;
 
     if (type.StartsWith(Forms + ".", StringComparison.Ordinal)) {
       // A nested type (LinkLabel.Link) keeps its path under the mapped outer type.
@@ -113,6 +119,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   }
 
   public override SyntaxNode? VisitUsingDirective(UsingDirectiveSyntax node) {
+    if (this.SuiteUsing(node))
+      return null;
     if (_metroForm && node.Name?.ToString() == "MetroFramework.Forms") {
       if (node.Alias is null && node.Parent?.ChildNodes().OfType<UsingDirectiveSyntax>().Any(u =>
           u.Alias is null && u.Name?.ToString() is Forms or Toolkit) == true)
@@ -129,8 +137,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   public override SyntaxNode? VisitQualifiedName(QualifiedNameSyntax node) {
     if (this.CustomColumn(node) is not null)
       return ParseName("global::" + Toolkit + ".DataGridViewColumn").WithTriviaFrom(node);
-    if (this.TargetType(this.SourceType(node)) is { } target)
+    if (this.SourceType(node) is { } source && this.TargetType(source) is { } target) {
+      this.MappedThirdParty(node, source, target);
       return ParseName("global::" + target).WithTriviaFrom(node);
+    }
     return base.VisitQualifiedName(node);
   }
 
@@ -149,6 +159,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return ParseName("global::" + Toolkit + ".DataGridViewColumn").WithTriviaFrom(node);
     if (this.TargetType(type) is not { } target)
       return this.KeepBinding(node) ?? node;
+    this.MappedThirdParty(node, type!, target);
 
     // Unqualified names which are unchanged stay readable and round-trip in the designer.
     if (target == Toolkit + "." + node.Identifier.ValueText && node.Identifier.ValueText is not "Timer" and not "ApplicationConfiguration") {
@@ -172,11 +183,16 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return ParseExpression("global::" + Toolkit + ".Cursors." + cursor).WithTriviaFrom(node);
     }
 
-    if (this.TargetType(this.SourceType(node)) is { } target)
+    if (this.SourceType(node) is { } written && this.TargetType(written) is { } target) {
+      this.MappedThirdParty(node, written, target);
       return ParseExpression("global::" + target).WithTriviaFrom(node);
+    }
 
     if ((this.TranslateRead(node, node.Expression, name) ?? this.CompatMember(node, node.Expression, name)) is { } tier)
       return tier;
+
+    if (this.ThirdPartyRename(node) is { } renamedPath)
+      return renamedPath;
 
     if (model.GetSymbolInfo(node).Symbol is { ContainingType: { } owner } symbol && !symbol.IsStatic) {
       var source = owner.ToDisplayString();

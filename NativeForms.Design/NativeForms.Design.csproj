@@ -13,6 +13,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The WinForms mapping files for third-party suites (#473), next to the assemblies of whatever ships the
+         designer (mappings/*.json), where WinFormsMappingSources looks for them. -->
+    <None Include="Import/Mappings/*.json" Link="mappings/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The SDK's solution readers, for both .sln and .slnx. Tool side only. -->
     <PackageReference Include="Microsoft.VisualStudio.SolutionPersistence" Version="1.0.52" />
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />

@@ -1,3 +1,4 @@
+ | DarkUI (third-party): 13 types without a mapping | NeedsAttention | 1
 DarkUI.sln | build | Failed | 1
 DarkUI.sln | forms | 11 | 1
 DarkUI/Controls/DarkButton.cs | CS0103 | NeedsAttention | 10
@@ -410,6 +411,11 @@ Example/Forms/Dialogs/DialogAbout.Designer.cs | Panel.Size | Same | 1
 Example/Forms/Dialogs/DialogAbout.Designer.cs | Panel.TabIndex | Same | 1
 Example/Forms/Dialogs/DialogAbout.Designer.cs | component | DarkLabel | 5
 Example/Forms/Dialogs/DialogAbout.Designer.cs | component | Panel | 1
+Example/Forms/Dialogs/DialogAbout.Designer.cs | darkLabel1 (DarkUI.Controls.DarkLabel) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogAbout.Designer.cs | darkLabel2 (DarkUI.Controls.DarkLabel) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogAbout.Designer.cs | darkLabel3 (DarkUI.Controls.DarkLabel) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogAbout.Designer.cs | lblHeader (DarkUI.Controls.DarkLabel) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogAbout.Designer.cs | lblVersion (DarkUI.Controls.DarkLabel) | NeedsAttention | 1
 Example/Forms/Dialogs/DialogAbout.Designer.cs | placeholder | DarkLabel | 5
 Example/Forms/Dialogs/DialogAbout.Designer.cs | source | DarkLabel | 5
 Example/Forms/Dialogs/DialogAbout.Designer.cs | source | Form | 1
@@ -518,6 +524,8 @@ Example/Forms/Dialogs/DialogControls.Designer.cs | TableLayoutPanel.Name | Same 
 Example/Forms/Dialogs/DialogControls.Designer.cs | TableLayoutPanel.RowCount | Same | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | TableLayoutPanel.Size | Same | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | TableLayoutPanel.TabIndex | Same | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | btnDialog (DarkUI.Controls.DarkButton) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | btnMessageBox (DarkUI.Controls.DarkButton) | NeedsAttention | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | component | DarkButton | 2
 Example/Forms/Dialogs/DialogControls.Designer.cs | component | DarkCheckBox | 3
 Example/Forms/Dialogs/DialogControls.Designer.cs | component | DarkComboBox | 1
@@ -530,6 +538,22 @@ Example/Forms/Dialogs/DialogControls.Designer.cs | component | DarkTitle | 5
 Example/Forms/Dialogs/DialogControls.Designer.cs | component | DarkTreeView | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | component | Panel | 8
 Example/Forms/Dialogs/DialogControls.Designer.cs | component | TableLayoutPanel | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkCheckBox1 (DarkUI.Controls.DarkCheckBox) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkCheckBox2 (DarkUI.Controls.DarkCheckBox) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkCheckBox3 (DarkUI.Controls.DarkCheckBox) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkComboBox1 (DarkUI.Controls.DarkComboBox) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkGroupBox1 (DarkUI.Controls.DarkGroupBox) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkNumericUpDown1 (DarkUI.Controls.DarkNumericUpDown) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkRadioButton1 (DarkUI.Controls.DarkRadioButton) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkRadioButton2 (DarkUI.Controls.DarkRadioButton) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkRadioButton3 (DarkUI.Controls.DarkRadioButton) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkRadioButton4 (DarkUI.Controls.DarkRadioButton) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkTitle1 (DarkUI.Controls.DarkTitle) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkTitle2 (DarkUI.Controls.DarkTitle) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkTitle3 (DarkUI.Controls.DarkTitle) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkTitle4 (DarkUI.Controls.DarkTitle) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | darkTitle5 (DarkUI.Controls.DarkTitle) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | lstTest (DarkUI.Controls.DarkListView) | NeedsAttention | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | placeholder | DarkButton | 2
 Example/Forms/Dialogs/DialogControls.Designer.cs | placeholder | DarkCheckBox | 3
 Example/Forms/Dialogs/DialogControls.Designer.cs | placeholder | DarkComboBox | 1
@@ -540,6 +564,9 @@ Example/Forms/Dialogs/DialogControls.Designer.cs | placeholder | DarkRadioButton
 Example/Forms/Dialogs/DialogControls.Designer.cs | placeholder | DarkSectionPanel | 3
 Example/Forms/Dialogs/DialogControls.Designer.cs | placeholder | DarkTitle | 5
 Example/Forms/Dialogs/DialogControls.Designer.cs | placeholder | DarkTreeView | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | pnlListView (DarkUI.Controls.DarkSectionPanel) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | pnlMessageBox (DarkUI.Controls.DarkSectionPanel) | NeedsAttention | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | pnlTreeView (DarkUI.Controls.DarkSectionPanel) | NeedsAttention | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | source | DarkButton | 2
 Example/Forms/Dialogs/DialogControls.Designer.cs | source | DarkCheckBox | 3
 Example/Forms/Dialogs/DialogControls.Designer.cs | source | DarkComboBox | 1
@@ -859,6 +886,7 @@ Example/Forms/Dialogs/DialogControls.Designer.cs | this.treeTest.ShowIcons | Map
 Example/Forms/Dialogs/DialogControls.Designer.cs | this.treeTest.Size | Mapped | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | this.treeTest.TabIndex | Mapped | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | this.treeTest.Text | Mapped | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | treeTest (DarkUI.Controls.DarkTreeView) | NeedsAttention | 1
 Example/Forms/Dialogs/DialogControls.cs | CS0234 | NeedsAttention | 3
 Example/Forms/Dialogs/DialogControls.resx | $this.Icon | Adjusted | 1
 Example/Forms/Docking/DockConsole.Designer.cs | CS0234 | NeedsAttention | 1
@@ -908,6 +936,7 @@ Example/Forms/Docking/DockDocument.Designer.cs | TextBox.Name | Same | 1
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.Size | Same | 1
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.TabIndex | Same | 1
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.Text | Same | 1
+Example/Forms/Docking/DockDocument.Designer.cs | cmbOptions (DarkUI.Controls.DarkDropdownList) | NeedsAttention | 1
 Example/Forms/Docking/DockDocument.Designer.cs | component | DarkDropdownList | 1
 Example/Forms/Docking/DockDocument.Designer.cs | component | TextBox | 1
 Example/Forms/Docking/DockDocument.Designer.cs | placeholder | DarkDropdownList | 1
@@ -1068,12 +1097,23 @@ Example/Forms/Docking/DockProperties.Designer.cs | Panel.Name | Same | 4
 Example/Forms/Docking/DockProperties.Designer.cs | Panel.Padding | Same | 4
 Example/Forms/Docking/DockProperties.Designer.cs | Panel.Size | Same | 4
 Example/Forms/Docking/DockProperties.Designer.cs | Panel.TabIndex | Same | 4
+Example/Forms/Docking/DockProperties.Designer.cs | cmbList (DarkUI.Controls.DarkDropdownList) | NeedsAttention | 1
 Example/Forms/Docking/DockProperties.Designer.cs | component | DarkCheckBox | 3
 Example/Forms/Docking/DockProperties.Designer.cs | component | DarkDropdownList | 1
 Example/Forms/Docking/DockProperties.Designer.cs | component | DarkRadioButton | 3
 Example/Forms/Docking/DockProperties.Designer.cs | component | DarkScrollBar | 1
 Example/Forms/Docking/DockProperties.Designer.cs | component | DarkTitle | 3
 Example/Forms/Docking/DockProperties.Designer.cs | component | Panel | 4
+Example/Forms/Docking/DockProperties.Designer.cs | darkCheckBox1 (DarkUI.Controls.DarkCheckBox) | NeedsAttention | 1
+Example/Forms/Docking/DockProperties.Designer.cs | darkCheckBox2 (DarkUI.Controls.DarkCheckBox) | NeedsAttention | 1
+Example/Forms/Docking/DockProperties.Designer.cs | darkCheckBox3 (DarkUI.Controls.DarkCheckBox) | NeedsAttention | 1
+Example/Forms/Docking/DockProperties.Designer.cs | darkRadioButton1 (DarkUI.Controls.DarkRadioButton) | NeedsAttention | 1
+Example/Forms/Docking/DockProperties.Designer.cs | darkRadioButton2 (DarkUI.Controls.DarkRadioButton) | NeedsAttention | 1
+Example/Forms/Docking/DockProperties.Designer.cs | darkRadioButton3 (DarkUI.Controls.DarkRadioButton) | NeedsAttention | 1
+Example/Forms/Docking/DockProperties.Designer.cs | darkScrollBar1 (DarkUI.Controls.DarkScrollBar) | NeedsAttention | 1
+Example/Forms/Docking/DockProperties.Designer.cs | darkTitle1 (DarkUI.Controls.DarkTitle) | NeedsAttention | 1
+Example/Forms/Docking/DockProperties.Designer.cs | darkTitle2 (DarkUI.Controls.DarkTitle) | NeedsAttention | 1
+Example/Forms/Docking/DockProperties.Designer.cs | darkTitle3 (DarkUI.Controls.DarkTitle) | NeedsAttention | 1
 Example/Forms/Docking/DockProperties.Designer.cs | placeholder | DarkCheckBox | 3
 Example/Forms/Docking/DockProperties.Designer.cs | placeholder | DarkDropdownList | 1
 Example/Forms/Docking/DockProperties.Designer.cs | placeholder | DarkRadioButton | 3

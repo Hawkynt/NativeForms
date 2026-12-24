@@ -17,8 +17,9 @@ internal static partial class WinFormsMappingValidator {
     var self = "global::" + target.ToDisplayString();
     foreach (var p in mapping.Effective(type.Source, static t => t.Properties).Where(p => p.Tier is WinFormsTier.Translate or WinFormsTier.Compat)) {
       var where = $"{type.Name}.{p.Source}";
-      var property = source is null ? null : WinFormsReference.Property(source, p.Source);
-      var valueType = property is null ? null : Converted(mapping, reference, property.Type);
+      var declaring = Declaring(mapping, reference, type, p, static t => t.Properties) ?? source;
+      var property = declaring is null ? null : WinFormsReference.Property(declaring, p.Source);
+      var valueType = property is null ? Stated(mapping, reference, p.SourceType) : Converted(mapping, reference, property.Type);
       if (p.Kind == WinFormsMemberKind.Compat) {
         var body = $"var __read = target.{p.Target};" + (property?.SetMethod is { DeclaredAccessibility: Accessibility.Public } && valueType is not null ? $" target.{p.Target} = default({valueType});" : "");
         Check(reference, where + $" (compat {p.Target})", body, [(self, "target")], problems);
@@ -87,6 +88,9 @@ internal static partial class WinFormsMappingValidator {
       if (method is not null)
         for (var i = 0; i < method.Parameters.Length; ++i)
           parameters.Add((Converted(mapping, reference, method.Parameters[i].Type) ?? "object", $"argument{i}"));
+      else if (m.SourceType is { } stated)
+        foreach (var (written, i) in stated.Split(',').Select((t, i) => (t.Trim(), i)))
+          parameters.Add((Stated(mapping, reference, written) ?? "object", $"argument{i}"));
 
       if (m.Kind == WinFormsMemberKind.Compat) {
         Check(reference, where + $" (compat {m.Target})", $"target.{m.Target}({string.Join(", ", parameters.Skip(1).Select(p => p.Name))});", parameters, problems);
@@ -100,6 +104,18 @@ internal static partial class WinFormsMappingValidator {
       else
         Check(reference, where + " (Call)", Fill(call), parameters, problems);
     }
+  }
+
+  /// <summary>
+  /// The WinForms type a row <paramref name="type"/> inherits comes from, when that type is in the reference
+  /// pack: a third-party form's Menu row is Form's, and its value is typed as Form's Menu is.
+  /// </summary>
+  private static INamedTypeSymbol? Declaring(WinFormsMapping mapping, WinFormsReference reference, WinFormsTypeMap type, WinFormsMemberMap member,
+      Func<WinFormsTypeMap, IReadOnlyList<WinFormsMemberMap>> members) {
+    if (!IsOutsideReferencePack(type))
+      return null;
+    var owner = mapping.Lineage(type.Source).FirstOrDefault(t => members(t).Any(m => m.Source == member.Source));
+    return owner is null || owner == type || IsOutsideReferencePack(owner) ? null : reference.Source(owner.Source);
   }
 
   /// <summary>A template with its placeholders as the names of the check's parameters.</summary>
@@ -141,6 +157,22 @@ internal static partial class WinFormsMappingValidator {
       _ when plain.ContainingNamespace?.ToDisplayString() == "System.Windows.Forms" => reference.Target(mapping.FindType(name)?.Target ?? plain.Name) is { } t ? "global::" + t.ToDisplayString() : null,
       _ => plain.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
     };
+  }
+
+  /// <summary>
+  /// A type a mapping file states for a third-party member (#473), as converted code sees it: a mapped
+  /// third-party enum or type as its toolkit counterpart, anything else as written.
+  /// </summary>
+  private static string? Stated(WinFormsMapping mapping, WinFormsReference reference, string? type) {
+    if (type is null)
+      return null;
+    if (mapping.FindEnum(type) is { } e && !WinFormsMapping.IsFramework(type))
+      return "global::" + e.Target;
+    if (mapping.FindType(type) is { IsThirdParty: true, FullTarget: { } target })
+      return "global::" + target;
+    if (reference.Source(type) is { } winForms)
+      return Converted(mapping, reference, winForms);
+    return type;
   }
 
   /// <summary>The arguments the original handler of a WinForms event takes once converted.</summary>

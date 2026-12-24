@@ -9,6 +9,9 @@ namespace Hawkynt.NativeForms.Design;
 public sealed record WinFormsConversionResult(IReadOnlyDictionary<string, string> Files, IReadOnlyList<string> Forms, MigrationReport Report) {
   /// <summary>Whether a converted file uses a member of <see cref="WinFormsMapping.CompatPackage"/>, so the project needs a reference to it.</summary>
   public bool UsesCompat { get; init; }
+
+  /// <summary>The third-party suites whose mapped types the converted files use (#473), so the project swaps their packages.</summary>
+  public IReadOnlyList<WinFormsSuite> UsesSuites { get; init; } = [];
 }
 
 /// <summary>Converts C# source in memory. Uses reference assemblies as metadata without running project code.</summary>
@@ -27,7 +30,7 @@ public static class WinFormsConverter {
   /// Converts the C# sources, keyed by their project-relative paths. The optional reference directory
   /// contains the Windows Desktop reference pack's DLLs. Otherwise the installed SDK and NuGet caches
   /// are searched, with a reported syntactic fallback when no pack is installed. The mapping defaults to
-  /// <see cref="WinFormsMapping.Default"/>.
+  /// <see cref="WinFormsMapping.Default"/>; <see cref="WinFormsMappingSources"/> lays mapping files over it.
   /// </summary>
   public static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources,
       string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null)
@@ -44,6 +47,7 @@ public static class WinFormsConverter {
     ArgumentNullException.ThrowIfNull(sources);
     report ??= new();
     mapping ??= WinFormsMapping.Default;
+    WinFormsThirdParty.Report(sources, mapping, report);
     var files = new Dictionary<string, string>(sources, ProjectImporter.Paths);
     var forms = new List<string>();
     var controls = new HashSet<string>(ProjectImporter.Paths);
@@ -87,6 +91,7 @@ public static class WinFormsConverter {
     var usesCompat = false;
     var described = WinFormsRewriter.DescribedTypes(original, trees, report);
     var lists = WinFormsRewriter.ListBindings(original, trees, report);
+    var suites = new List<WinFormsSuite>();
     foreach (var tree in trees) {
       cancellationToken.ThrowIfCancellationRequested();
       var rewriter = new WinFormsRewriter(original.GetSemanticModel(tree), report, formSet.Contains(tree.FilePath), controls.Contains(tree.FilePath), mapping) {
@@ -96,6 +101,9 @@ public static class WinFormsConverter {
       };
       var rewritten = rewriter.Rewrite(tree.GetCompilationUnitRoot(cancellationToken));
       usesCompat |= rewriter.UsesCompat;
+      foreach (var suite in rewriter.UsedSuites)
+        if (!suites.Contains(suite))
+          suites.Add(suite);
       var before = files[tree.FilePath];
       if (rewritten != before)
         files[tree.FilePath] = rewritten.ReplaceLineEndings(before.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
@@ -104,7 +112,7 @@ public static class WinFormsConverter {
     var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
       .Select(s => s.Key).ToHashSet(ProjectImporter.Paths);
     ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted);
-    return new(files, forms, report) { UsesCompat = usesCompat };
+    return new(files, forms, report) { UsesCompat = usesCompat, UsesSuites = suites };
   }
 
   private static IEnumerable<MetadataReference> SourceReferences(string? directory, MigrationReport report) {
@@ -151,10 +159,12 @@ internal sealed partial class ProjectConversion {
     if (sources.Count == 0)
       return;
 
+    var mapping = this.LoadMapping();
     var prepared = this.RewriteResources(sources, token);
     var own = sources.Keys.Select(f => Path.Combine(_root, f)).ToArray();
     var result = WinFormsConverter.Convert(prepared, _solution?.Referenced(_project, own) ?? [], _solution?.ReferencedConverted(_project, own) ?? [],
-      report: _report, cancellationToken: token);
+      report: _report, cancellationToken: token, mapping: mapping);
+    this.SwapSuitePackages(mapping, result);
     if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
         && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))
       foreach (var package in _items.Elements("PackageReference").Concat(_xml.Descendants("PackageReference"))

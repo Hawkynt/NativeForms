@@ -50,9 +50,15 @@ internal sealed partial class WinFormsRewriter {
     var type = receiver is null
       ? model.GetEnclosingSymbol(member.SpanStart)?.ContainingType
       : model.GetTypeInfo(receiver).Type as INamedTypeSymbol;
-    for (var t = type; t is { TypeKind: not TypeKind.Error }; t = t.BaseType)
+    for (var t = type; t is not null; t = t.BaseType) {
+      // A third-party type is known by name only: its assembly is not referenced, so it does not resolve.
+      if (this.ThirdParty(t) is { } thirdParty)
+        return thirdParty;
+      if (t.TypeKind == TypeKind.Error)
+        break;
       if (t.ContainingNamespace?.ToDisplayString() == Forms && Mapping.FindType(t.ToDisplayString()) is { } found)
         return found.Source;
+    }
 
     if (symbol is not null)
       return symbol.ContainingType is { } declaring && declaring.ContainingNamespace?.ToDisplayString() == Forms ? declaring.ToDisplayString() : null;
@@ -60,7 +66,7 @@ internal sealed partial class WinFormsRewriter {
     // No reference pack: the designer's own fields, and the form or user control itself.
     if (receiver is null or ThisExpressionSyntax)
       return designer ? (userControl ? "UserControl" : "Form") : null;
-    return this.Owner(receiver);
+    return this.ThirdPartyOwner(receiver) ?? this.Owner(receiver);
   }
 
   /// <summary>A statement that uses a Translate member, as the statements its rule makes, or <see langword="null"/> to leave it as it is.</summary>
@@ -154,6 +160,9 @@ internal sealed partial class WinFormsRewriter {
     var valueText = value is null ? null : this.Visit(value)!.ToString();
     var parts = value is ObjectCreationExpressionSyntax { ArgumentList.Arguments: var created } ? created.Select(a => this.Visit(a.Expression)!.ToString()).ToArray() : [];
     var args = arguments.Select(a => this.Visit(a)!.ToString()).ToArray();
+    var takes = Placeholder.Matches(template).Select(m => m.Groups[1].Value).Where(n => char.IsAsciiDigit(n[0])).Select(n => int.Parse(n, System.Globalization.CultureInfo.InvariantCulture) + 1).DefaultIfEmpty(0).Max();
+    if (value is null && args.Length != takes)
+      return this.Untranslated(statement, map, $"The rule for {map.Source} takes {takes} argument(s); this call passes {args.Length}. {map.Note}".TrimEnd());
 
     // A receiver or value written more than once is evaluated once, into a local, unless it is a plain name or constant.
     List<string> locals = [];

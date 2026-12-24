@@ -24,6 +24,10 @@ public sealed record ProjectImportOptions {
   /// <summary>The code page of sources that have no byte-order mark and are not valid UTF-8, unless their
   /// project sets <c>CodePage</c>. Defaults to Windows-1252, the ANSI code page of Western Windows systems.</summary>
   public int LegacyCodePage { get; init; } = 1252;
+
+  /// <summary>Where WinForms mapping files come from (#473); defaults to the shipped files, the user's profile and
+  /// the project's <c>.nativeforms/mappings</c> folder.</summary>
+  public WinFormsMappingSources? Mappings { get; init; }
 }
 
 /// <summary>The project or solution to build, its projects and forms, and the changes made.</summary>
@@ -101,7 +105,7 @@ public static class ProjectImporter {
       foreach (var project in solution.Order(projects)) {
         cancellationToken.ThrowIfCancellationRequested();
         options.Progress?.Report(project);
-        var conversion = new ProjectConversion(stage, project, report, options.PackageVersion, solution);
+        var conversion = new ProjectConversion(stage, project, report, options.PackageVersion, solution, options.Mappings);
         conversion.Convert(forms, cancellationToken);
         solution.Converted(project);
       }

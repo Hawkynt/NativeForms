@@ -1,3 +1,4 @@
+ | C1 (third-party): 19 types without a mapping | NeedsAttention | 1
 CustomRowDetail.cs | CS0103 | NeedsAttention | 4
 CustomRowDetail.cs | CS0246 | NeedsAttention | 9
 CustomRowDetail.cs | CS0538 | NeedsAttention | 3
@@ -36,7 +37,31 @@ MainForm.Designer.cs | Form.Margin | Same | 1
 MainForm.Designer.cs | Form.Name | Same | 1
 MainForm.Designer.cs | Form.StartPosition | Convert | 1
 MainForm.Designer.cs | Form.Text | Same | 1
+MainForm.Designer.cs | _errorProvider (C1.Win.SuperTooltip.C1SuperErrorProvider) | NeedsAttention | 1
+MainForm.Designer.cs | _flexGrid (C1.Win.FlexGrid.C1FlexGrid) | NeedsAttention | 1
 MainForm.Designer.cs | _flexGrid.StyleInfo | Adjusted | 1
+MainForm.Designer.cs | _ribbon (C1.Win.Ribbon.C1Ribbon) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonApplicationMenu (C1.Win.Ribbon.RibbonApplicationMenu) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonBottomToolBar (C1.Win.Ribbon.RibbonBottomToolBar) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonButtonFilter (C1.Win.Ribbon.RibbonButton) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonCheckBoxGroupByCountry (C1.Win.Ribbon.RibbonCheckBox) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonCheckBoxGroupByProduct (C1.Win.Ribbon.RibbonCheckBox) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonComboBoxDataSize (C1.Win.Ribbon.RibbonComboBox) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonComboBoxThemes (C1.Win.Ribbon.RibbonComboBox) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonConfigToolBar (C1.Win.Ribbon.RibbonConfigToolBar) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonGroupData (C1.Win.Ribbon.RibbonGroup) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonGroupGroup (C1.Win.Ribbon.RibbonGroup) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonMenuColumns (C1.Win.Ribbon.RibbonMenu) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonMenuFormatting (C1.Win.Ribbon.RibbonMenu) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonQat (C1.Win.Ribbon.RibbonQat) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonSeparatorData (C1.Win.Ribbon.RibbonSeparator) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonSeparatorGroup (C1.Win.Ribbon.RibbonSeparator) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonTabData (C1.Win.Ribbon.RibbonTab) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonTextBoxSearch (C1.Win.Ribbon.RibbonTextBox) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonToolBarSearch (C1.Win.Ribbon.RibbonToolBar) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonTopToolBar (C1.Win.Ribbon.RibbonTopToolBar) | NeedsAttention | 1
+MainForm.Designer.cs | _themeController (C1.Win.Themes.C1ThemeController) | NeedsAttention | 1
+MainForm.Designer.cs | _tooltip (C1.Win.SuperTooltip.C1SuperTooltip) | NeedsAttention | 1
 MainForm.Designer.cs | component | C1FlexGrid | 1
 MainForm.Designer.cs | component | C1Ribbon | 1
 MainForm.Designer.cs | component | C1SuperErrorProvider | 1

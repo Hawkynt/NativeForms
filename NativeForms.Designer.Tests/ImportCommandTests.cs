@@ -23,7 +23,9 @@ internal sealed class ImportCommandTests {
       Assert.That(cli.Import, Is.EqualTo(new ImportRequest("One Project.sln", "my dir", false, "changes.json", false)));
       Assert.That(DesignerCommandLine.Parse(["import", "Local.csproj", "--in-place"]).Import, Is.EqualTo(new ImportRequest("Local.csproj", InPlace: true)));
       Assert.That(DesignerCommandLine.Parse(["import", "--help"]).ShowHelp, Is.True);
-      Assert.That(DesignerCommandLine.Usage, Does.Contain("import").And.Contain("--no-build").And.Contain("--in-place"));
+      Assert.That(DesignerCommandLine.Usage, Does.Contain("import").And.Contain("--no-build").And.Contain("--in-place").And.Contain("--mapping"));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.csproj", "--mapping", "krypton.json", "--mapping=suites"]).Import!.Mappings,
+        Is.EqualTo(new[] { "krypton.json", "suites" }), "#473: --mapping may be given more than once");
     });
   }
 
@@ -36,6 +38,8 @@ internal sealed class ImportCommandTests {
   [TestCase("import", "App.csproj", "--in-place", "--in-place")]
   [TestCase("import", "App.csproj", "App.sln")]
   [TestCase("import", "App.csproj", "--smoke")]
+  [TestCase("import", "App.csproj", "--mapping")]
+  [TestCase("import", "App.csproj", "--mapping=")]
   public void Invalid_import_options_are_refused(params string[] args)
     => Assert.That(DesignerCommandLine.Parse(args).Error, Is.Not.Null.And.Not.Empty);
 
@@ -181,6 +185,43 @@ internal sealed class ImportCommandTests {
       Assert.That(second.Project.Report.Items.Count, Is.EqualTo(first.Project.Report.Items.Count));
       Assert.That(second.Project.Forms, Is.EqualTo(first.Project.Forms));
     });
+  }
+
+  [Test]
+  public async Task A_mapping_file_named_on_the_command_line_maps_a_third_party_control_and_a_broken_one_stops_with_its_line() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch, true);
+    var folder = Path.GetDirectoryName(file)!;
+    File.WriteAllText(Path.Combine(folder, "Home.Designer.cs"), """
+      namespace App;
+      partial class Home {
+        private Acme.Gauge level;
+        void InitializeComponent() {
+          level = new Acme.Gauge();
+          level.Reading = 40;
+          Controls.Add(level);
+        }
+      }
+      """);
+    var mapping = scratch.File("acme.json");
+    File.WriteAllText(mapping, """
+      { "format": 1, "name": "Acme", "version": 1, "packages": { "remove": ["Acme.Gauges"] },
+        "types": [ { "source": "Acme.Gauge", "base": "System.Windows.Forms.Control", "target": "ProgressBar",
+                     "properties": [ { "source": "Reading", "kind": "rename", "target": "Value" } ] } ] }
+      """);
+    var output = scratch.File("Converted");
+
+    var result = await ImportCommand.RunAsync(new(file, output, Build: false) { Mappings = [mapping] }, TextWriter.Null, TextWriter.Null);
+
+    Assert.That(result, Is.Zero);
+    Assert.That(File.ReadAllText(Path.Combine(output, "Home.Designer.cs")), Does.Contain("level.Value = 40;").And.Not.Contain("Acme."));
+
+    File.WriteAllText(mapping, "{ \"format\": 1, \"name\": \"Acme\", \"version\": 1,\n  \"types\": [ { \"source\": \"Acme.Gauge\", \"target\": 7 } ] }");
+    var errors = new StringWriter();
+    var failed = await ImportCommand.RunAsync(new(file, scratch.File("Again"), Build: false) { Mappings = [mapping] }, TextWriter.Null, errors);
+
+    Assert.That(failed, Is.EqualTo(1));
+    Assert.That(errors.ToString(), Does.Contain(mapping + "(2,").And.Contain("target must be a string"));
   }
 
   [Test]
