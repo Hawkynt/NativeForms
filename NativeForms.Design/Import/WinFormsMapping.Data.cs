@@ -676,12 +676,13 @@ public sealed partial class WinFormsMapping {
     },
     Map("DataGridView", "Control", "DataGridView") with {
       Properties = [
-        ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
+        ..Same("AllowUserToAddRows", "AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
         ..Same("ShowCellErrors", "ShowEditingIcon", "ShowRowErrors", "StandardTab"),
         SameWith("DataMember", "Resolved as BindingSource.DataMember resolves it, through the data source's [Bindable] lookup; the rows are read when DataSource or DataMember is set."),
         Plain("MultiSelect").DefaultDiffers("true"),
         Enum("AutoSizeRowsMode"),
         Enum("EditMode"),
+        Convert("SelectionMode", WinFormsConversion.Enum, "Selection stays row based; FullColumnSelect and ColumnHeaderSelect highlight the current cell, as CellSelect does."),
         ..Same("AlternatingRowsDefaultCellStyle", "BackgroundColor", "DefaultCellStyle", "EnableHeadersVisualStyles", "GridColor", "RowTemplate", "RowsDefaultCellStyle"),
         Enum("BorderStyle"),
         Enum("CellBorderStyle"),
@@ -1475,6 +1476,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("DataGridViewContentAlignment", "Drawing.ContentAlignment", "NotSet=", "TopLeft", "TopCenter", "TopRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "BottomLeft", "BottomCenter", "BottomRight"),
     EnumMap("DataGridViewHeaderBorderStyle", "DataGridViewHeaderBorderStyle", "Custom", "Single", "Raised", "Sunken", "None"),
     EnumMap("DataGridViewRowHeadersWidthSizeMode", "DataGridViewRowHeadersWidthSizeMode", "EnableResizing", "DisableResizing", "AutoSizeToAllHeaders", "AutoSizeToDisplayedHeaders", "AutoSizeToFirstHeader"),
+    EnumMap("DataGridViewSelectionMode", "DataGridViewSelectionMode", "CellSelect", "FullRowSelect", "FullColumnSelect=CellSelect", "RowHeaderSelect", "ColumnHeaderSelect=CellSelect"),
     EnumMap("DataGridViewTriState", "DataGridViewTriState", "NotSet", "True", "False"),
     EnumMap("DataGridViewEditMode", "DataGridViewEditMode", "EditOnEnter", "EditOnKeystroke=EditOnKeystrokeOrF2", "EditOnKeystrokeOrF2", "EditOnF2=EditOnKeystrokeOrF2", "EditProgrammatically"),
     EnumMap("DateTimePickerFormat", "DateTimePickerFormat", "Long", "Short", "Time", "Custom"),
