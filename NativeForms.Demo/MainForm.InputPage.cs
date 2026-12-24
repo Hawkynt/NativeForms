@@ -65,6 +65,17 @@ internal sealed partial class MainForm {
     };
     numeric.ValueChanged += (_, _) => this.SetStatus($"NumericUpDown: {numeric.Value}");
 
+    var hex = new NumericUpDown {
+      Bounds = new(510, 36, 120, 26),
+      Maximum = 255,
+      Value = 255,
+      Hexadecimal = true,
+      UpDownAlign = LeftRightAlignment.Left,
+      TextAlign = Drawing.ContentAlignment.MiddleRight,
+    };
+    hex.Accelerations.Add(new NumericUpDownAcceleration(2, 16));
+    hex.ValueChanged += (_, _) => this.SetStatus($"Hexadecimal NumericUpDown: {hex.Value}");
+
     var domain = new DomainUpDown { Bounds = new(340, 92, 160, 26), Wrap = true };
     domain.Items.AddRange(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
     domain.SelectedIndex = 2;
@@ -94,8 +105,10 @@ internal sealed partial class MainForm {
     vertical.ValueChanged += (_, _) => verticalValue.Text = $"{vertical.Value}";
 
     page.Controls.AddRange(
-        Caption("NumericUpDown", 340, 12),
+        Caption("NumericUpDown", 340, 12, 160),
         numeric,
+        Caption("Hexadecimal, left", 510, 12, 144),
+        hex,
         Caption("DomainUpDown", 340, 68),
         domain,
         Caption("SearchBox", 340, 124),
@@ -218,6 +231,7 @@ internal sealed partial class MainForm {
     this.Publish("input.masked", masked);
     this.Publish("input.rich", rich);
     this.Publish("input.numeric", numeric);
+    this.Publish("input.hex", hex);
     this.Publish("input.domain", domain);
     this.Publish("input.search", search);
     this.Publish("input.track", track);

@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 61
-members mapped: 1002
-members not mapped: 285
+members mapped: 1008
+members not mapped: 279
 members unsupported: 88
-types mapped: 53
-types partial: 23
+types mapped: 54
+types partial: 22
 types unsupported: 17
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -233,7 +233,6 @@ member MenuItem.MergeType: unsupported
 member MenuItem.OwnerDraw: unsupported
 member MenuItem.Select: unsupported
 member MenuStrip.MdiWindowListItem: not mapped
-member NumericUpDown.Hexadecimal: not mapped
 member PageSetupDialog.AllowMargins: not mapped
 member PageSetupDialog.AllowOrientation: not mapped
 member PageSetupDialog.AllowPaper: not mapped
@@ -373,11 +372,6 @@ member TrackBar.AutoSize: not mapped
 member TrackBar.AutoSizeChanged: not mapped
 member UpDownBase.AutoSize: not mapped
 member UpDownBase.AutoSizeChanged: not mapped
-member UpDownBase.BorderStyle: not mapped
-member UpDownBase.InterceptArrowKeys: not mapped
-member UpDownBase.ReadOnly: not mapped
-member UpDownBase.TextAlign: not mapped
-member UpDownBase.UpDownAlign: not mapped
 member UserControl.AutoSize: not mapped
 member UserControl.AutoSizeChanged: not mapped
 member UserControl.AutoSizeMode: not mapped
@@ -402,7 +396,6 @@ type LinkLabel: partial
 type MdiClient: unsupported
 type MenuItem: partial
 type MenuStrip: partial
-type NumericUpDown: partial
 type PageSetupDialog: unsupported
 type Panel: partial
 type PrintDialog: unsupported

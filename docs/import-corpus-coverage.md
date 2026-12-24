@@ -59,7 +59,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.MenuStrip` | `MenuStrip` | 6 | 0 of 2 |
 | `System.Windows.Forms.MonthCalendar` | `MonthCalendar` | 0 | 0 of 21 |
 | `System.Windows.Forms.NotifyIcon` | `NotifyIcon` | 0 | 0 of 18 |
-| `System.Windows.Forms.NumericUpDown` | `NumericUpDown` | 0 | 0 of 7 |
+| `System.Windows.Forms.NumericUpDown` | `NumericUpDown` | 0 | 0 of 8 |
 | `System.Windows.Forms.OpenFileDialog` | `OpenFileDialog` | 3 | 0 of 5 |
 | `System.Windows.Forms.Panel` | `Panel` | 8 | 0 of 1 |
 | `System.Windows.Forms.PictureBox` | `PictureBox` | 4 | 1 of 10 |
@@ -101,7 +101,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.ToolTip` | `ToolTip` | 1 | 0 of 17 |
 | `System.Windows.Forms.TrackBar` | `TrackBar` | 0 | 0 of 12 |
 | `System.Windows.Forms.TreeView` | `TreeView` | 1 | 4 of 39 |
-| `System.Windows.Forms.UpDownBase` (base) | `UpDownBase` | 0 | – |
+| `System.Windows.Forms.UpDownBase` (base) | `UpDownBase` | 0 | 0 of 5 |
 | `System.Windows.Forms.UserControl` | `UserControl` | 4 | 1 of 3 |
 | `System.Windows.Forms.VScrollBar` | `VScrollBar` | 1 | – |
 | `System.Windows.Forms.WebBrowser` | `WebView` | 1 | 0 of 14 |
@@ -185,7 +185,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `MenuStrip`: `MenuActivate`, `MenuDeactivate`
 - `MonthCalendar`: `AnnuallyBoldedDates`, `BoldedDates`, `CalendarDimensions`, `DateChanged`, `DateSelected`, `FirstDayOfWeek`, `MaxDate`, `MaxSelectionCount`, `MinDate`, `MonthlyBoldedDates`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `ScrollChange`, `SelectionRange`, `ShowToday`, `ShowTodayCircle`, `ShowWeekNumbers`, `TitleBackColor`, `TitleForeColor`, `TodayDate`, `TrailingForeColor`
 - `NotifyIcon`: `BalloonTipClicked`, `BalloonTipClosed`, `BalloonTipIcon`, `BalloonTipShown`, `BalloonTipText`, `BalloonTipTitle`, `Click`, `ContextMenuStrip`, `DoubleClick`, `Icon`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseMove`, `MouseUp`, `Tag`, `Text`, `Visible`
-- `NumericUpDown`: `DecimalPlaces`, `Increment`, `Maximum`, `Minimum`, `ThousandsSeparator`, `Value`, `ValueChanged`
+- `NumericUpDown`: `DecimalPlaces`, `Hexadecimal`, `Increment`, `Maximum`, `Minimum`, `ThousandsSeparator`, `Value`, `ValueChanged`
 - `OpenFileDialog`: `Multiselect`, `ReadOnlyChecked`, `SelectReadOnly`, `ShowPreview`, `ShowReadOnly`
 - `Panel`: `BorderStyle`
 - `PictureBox`: `BorderStyle`, `ErrorImage`, `Image`, `ImageLocation`, `InitialImage`, `LoadCompleted`, `LoadProgressChanged`, `SizeModeChanged`, `WaitOnLoad`
@@ -225,6 +225,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `ToolTip`: `Active`, `AutoPopDelay`, `AutomaticDelay`, `BackColor`, `Draw`, `ForeColor`, `InitialDelay`, `IsBalloon`, `OwnerDraw`, `Popup`, `ReshowDelay`, `StripAmpersands`, `Tag`, `ToolTipIcon`, `ToolTipTitle`, `UseAnimation`, `UseFading`
 - `TrackBar`: `LargeChange`, `Maximum`, `Minimum`, `Orientation`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scroll`, `SmallChange`, `TickFrequency`, `TickStyle`, `Value`, `ValueChanged`
 - `TreeView`: `AfterCheck`, `AfterCollapse`, `AfterExpand`, `AfterLabelEdit`, `AfterSelect`, `BeforeCheck`, `BeforeCollapse`, `BeforeExpand`, `BeforeLabelEdit`, `BeforeSelect`, `BorderStyle`, `CheckBoxes`, `DrawMode`, `DrawNode`, `FullRowSelect`, `HideSelection`, `HotTracking`, `ImageKey`, `ItemDrag`, `ItemHeight`, `LabelEdit`, `LineColor`, `NodeMouseClick`, `NodeMouseDoubleClick`, `NodeMouseHover`, `PathSeparator`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SelectedImageKey`, `ShowLines`, `ShowNodeToolTips`, `ShowPlusMinus`, `ShowRootLines`, `StateImageList`
+- `UpDownBase`: `BorderStyle`, `InterceptArrowKeys`, `ReadOnly`, `TextAlign`, `UpDownAlign`
 - `UserControl`: `AutoValidate`, `AutoValidateChanged`
 - `WebBrowser`: `AllowNavigation`, `AllowWebBrowserDrop`, `DocumentCompleted`, `DocumentText`, `FileDownload`, `IsWebBrowserContextMenuEnabled`, `Navigated`, `Navigating`, `NewWindow`, `ProgressChanged`, `ScriptErrorsSuppressed`, `ScrollBarsEnabled`, `Url`, `WebBrowserShortcutsEnabled`
 

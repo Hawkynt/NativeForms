@@ -16,31 +16,36 @@ internal static class SpinnerRenderer {
   /// <summary>The width of the button column at the right edge of a spinner field.</summary>
   public static int ColumnWidth(ITheme theme) => theme.ScrollBarSize + 1;
 
-  /// <summary>The upper (increment) button of a spinner field of the given size.</summary>
-  public static Rectangle UpButton(ITheme theme, int width, int height) {
+  /// <summary>The upper (increment) button of a spinner field of the given size; the column sits at the
+  /// right edge, or at the left one when <paramref name="leftAligned"/>.</summary>
+  public static Rectangle UpButton(ITheme theme, int width, int height, bool leftAligned = false) {
     var columnWidth = ColumnWidth(theme);
-    return new(width - columnWidth, 0, columnWidth, height / 2);
+    return new(leftAligned ? 0 : width - columnWidth, 0, columnWidth, height / 2);
   }
 
-  /// <summary>The lower (decrement) button of a spinner field of the given size.</summary>
-  public static Rectangle DownButton(ITheme theme, int width, int height) {
+  /// <summary>The lower (decrement) button of a spinner field of the given size; the column sits at the
+  /// right edge, or at the left one when <paramref name="leftAligned"/>.</summary>
+  public static Rectangle DownButton(ITheme theme, int width, int height, bool leftAligned = false) {
     var columnWidth = ColumnWidth(theme);
     var top = height / 2;
-    return new(width - columnWidth, top, columnWidth, height - top);
+    return new(leftAligned ? 0 : width - columnWidth, top, columnWidth, height - top);
   }
 
   /// <summary>
   /// Paints the button column and the seams framing it over an already-filled field:
   /// <paramref name="pressedDirection"/> (+1 up, -1 down, 0 none) fills the held button with the
-  /// accent color, and <paramref name="enabled"/> greys the resting arrows.
+  /// accent color, and <paramref name="enabled"/> greys the resting arrows. <paramref name="leftAligned"/>
+  /// puts the column at the left edge, and <paramref name="frame"/> off leaves out the outline around the
+  /// whole field.
   /// </summary>
-  public static void Paint(IGraphics g, ITheme theme, int width, int height, int pressedDirection, bool enabled) {
-    var up = UpButton(theme, width, height);
-    var down = DownButton(theme, width, height);
+  public static void Paint(IGraphics g, ITheme theme, int width, int height, int pressedDirection, bool enabled, bool leftAligned = false, bool frame = true) {
+    var up = UpButton(theme, width, height, leftAligned);
+    var down = DownButton(theme, width, height, leftAligned);
     var rest = enabled ? ThemePartState.Normal : ThemePartState.Disabled;
     if (g.TryDrawThemePart(ThemePart.SpinUp, pressedDirection > 0 ? ThemePartState.Pressed : rest, up)) {
       g.TryDrawThemePart(ThemePart.SpinDown, pressedDirection < 0 ? ThemePartState.Pressed : rest, down);
-      g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+      if (frame)
+        g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
       return;
     }
 
@@ -54,9 +59,11 @@ internal static class SpinnerRenderer {
     DrawArrow(g, pressedDirection < 0 ? theme.SelectionText : restingColor, down, pointsUp: false);
 
     // Seams between the field, the buttons, and around the whole control.
-    g.DrawLine(theme.Border, up.X, 0, up.X, height - 1);
-    g.DrawLine(theme.Border, up.X, down.Y, width - 1, down.Y);
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+    var seam = leftAligned ? up.Right - 1 : up.X;
+    g.DrawLine(theme.Border, seam, 0, seam, height - 1);
+    g.DrawLine(theme.Border, up.X, down.Y, up.Right - 1, down.Y);
+    if (frame)
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
   }
 
   /// <summary>Draws a small spinner triangle centered in <paramref name="rect"/>.</summary>

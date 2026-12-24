@@ -7,6 +7,12 @@ The Win32 backend's choice between the shell and the classic dialog and its FOS_
 FileDialog.Vista.cs of the same source. Running the checks inside GTK and Cocoa dialogs, the reopen
 fallback, the write probe and the symbolic-link resolution are additions of this repository.
 
+Controls/NumericUpDown.cs and Controls/NumericUpDownAcceleration.cs convert the acceleration table
+(NumericUpDownAcceleration, the sorted NumericUpDownAccelerationCollection and the
+SetNextAcceleration step rule) and the Hexadecimal formatting and parsing of NumericUpDown from the
+same source (src/System.Windows.Forms/System/Windows/Forms/Controls/UpDown), under the same licence.
+Ending a keyboard spin on a pause between repeated arrow keys is an addition of this repository.
+
 ### The MIT License (MIT)
 
 Copyright (c) .NET Foundation and Contributors

@@ -305,6 +305,16 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void NumericUpDown_with_the_Windows_Forms_options_repaints_without_allocating() {
+    var upDown = new NumericUpDown {
+      Bounds = new(0, 0, 120, 24), Maximum = 1000, Value = 255, Hexadecimal = true,
+      UpDownAlign = LeftRightAlignment.Left, BorderStyle = BorderStyle.None, ReadOnly = true,
+    };
+
+    Assert.That(MeasureSteadyStatePaint(upDown), Is.Zero);
+  }
+
+  [Test]
   public void DomainUpDown_steady_state_repaint_allocates_nothing() {
     var upDown = new DomainUpDown { Bounds = new(0, 0, 120, 24) };
     upDown.Items.AddRange(["Red", "Green", "Blue"]);

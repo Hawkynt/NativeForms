@@ -10,7 +10,8 @@ namespace Hawkynt.NativeForms;
 /// <remarks>
 /// A typed edit is committed at the base class's commit points (before a step, on focus loss): the
 /// text is matched case-insensitively against <see cref="Items"/> — a hit selects that item and
-/// normalizes the casing, a miss reverts the editor to the current item.
+/// normalizes the casing, a miss reverts the editor to the current item. While
+/// <see cref="UpDownBase.ReadOnly"/>, typing a letter or digit selects the next item starting with it.
 /// </remarks>
 [DesignerCategory("Text input")]
 public class DomainUpDown : UpDownBase {
@@ -81,6 +82,44 @@ public class DomainUpDown : UpDownBase {
   public override void DownButton() {
     this.CommitEdit();
     this.MoveSelection(+1);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>While <see cref="UpDownBase.ReadOnly"/>, a letter or digit key selects the next item
+  /// (after the selected one, wrapping around) whose text starts with that character, as in Windows Forms.</remarks>
+  protected override void OnKeyDown(KeyEventArgs e) {
+    if (this.ReadOnly && !e.Control && !e.Alt && KeyCharacter(e.KeyCode) is { } character) {
+      var match = this.IndexStartingWith(character, _selectedIndex + 1);
+      if (match >= 0)
+        this.SelectedIndex = match;
+
+      e.Handled = true;
+      return;
+    }
+
+    base.OnKeyDown(e);
+  }
+
+  /// <summary>The letter or digit a key types, or <see langword="null"/> for any other key.</summary>
+  private static char? KeyCharacter(Keys key) => key switch {
+    >= Keys.A and <= Keys.Z => (char)('A' + (key - Keys.A)),
+    >= Keys.D0 and <= Keys.D9 => (char)('0' + (key - Keys.D0)),
+    >= Keys.NumPad0 and <= Keys.NumPad9 => (char)('0' + (key - Keys.NumPad0)),
+    _ => null,
+  };
+
+  /// <summary>The first item from <paramref name="start"/> on, wrapping around, whose text starts with
+  /// <paramref name="character"/> in any case; -1 for none.</summary>
+  private int IndexStartingWith(char character, int start) {
+    var count = this.Items.Count;
+    for (var i = 0; i < count; ++i) {
+      var index = (start + i) % count;
+      var item = this.Items[index];
+      if (item.Length > 0 && char.ToUpperInvariant(item[0]) == char.ToUpperInvariant(character))
+        return index;
+    }
+
+    return -1;
   }
 
   /// <inheritdoc/>
