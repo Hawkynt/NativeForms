@@ -216,7 +216,7 @@ public sealed partial class WinFormsMappingFile {
   /// <summary>The settings of a file, a type, a member and a rule; docs/schemas/winforms-mapping.schema.json lists the same.</summary>
   internal static readonly string[] FileKeys = ["$schema", "format", "name", "description", "version", "namespaces", "packages", "types", "enums"],
     TypeKeys = ["source", "base", "target", "fallback", "note", "isBase", "inheritsMembers", "properties", "events", "methods"],
-    MemberKeys = ["source", "kind", "target", "conversion", "args", "type", "note", "fallback", "rule"],
+    MemberKeys = ["source", "kind", "target", "conversion", "args", "type", "note", "fallback", "rule", "default", "defaultWhen"],
     RuleKeys = ["set", "get", "event", "args", "call", "structure"],
     PackagesKeys = ["remove", "add"], PackageKeys = ["id", "version"], EnumKeys = ["source", "target", "members"];
 
@@ -424,6 +424,14 @@ public sealed partial class WinFormsMappingFile {
       var fallback = node.Member("fallback") is { } fb ? this.Fallback(fb) : WinFormsFallback.None;
       var rule = node.Member("rule") is { } r ? this.Rule(r, sort, owner, source) : null;
       var type = this.OptionalString(node, "type");
+      var winFormsDefault = this.OptionalString(node, "default");
+      List<string> when = [];
+      if (node.Member("defaultWhen") is { } w && this.Array(w, "defaultWhen"))
+        foreach (var item in w.Items!)
+          if (this.String(item, "defaultWhen[]") is { } member)
+            when.Add(member);
+      if (when.Count > 0 && winFormsDefault is null)
+        this.Error(node.Member("defaultWhen")!, $"{source}: defaultWhen goes with a default.");
       if (type is not null && SyntaxFactory.ParseTypeName(sort == MemberSort.Method ? "System.Action<" + type + ">" : type) is var parsedType
           && (parsedType.ContainsDiagnostics || parsedType.FullSpan.Length != (sort == MemberSort.Method ? type.Length + 15 : type.Length)) && type.Length > 0)
         this.Error(node.Member("type")!, $"type: '{type}' is not {(sort == MemberSort.Method ? "a list of C# types" : "a C# type")}.");
@@ -481,7 +489,7 @@ public sealed partial class WinFormsMappingFile {
           && node.Member("conversion") is { } wrongConversion)
         this.Error(wrongConversion, $"{source}: a {Name(kind.Value)} mapping has no conversion.");
 
-      return new(source, kind.Value, target, conversion, note, fallback, args, rule) { SourceType = type };
+      return new(source, kind.Value, target, conversion, note, fallback, args, rule) { SourceType = type, WinFormsDefault = winFormsDefault, WinFormsDefaultWhen = [.. when] };
     }
 
     private WinFormsTranslation? Rule(JsonTree node, MemberSort sort, string? owner, string? member) {
@@ -770,7 +778,7 @@ public sealed partial class WinFormsMappingFile {
 
     json.WriteStartArray(key);
     foreach (var m in members) {
-      if (m is { Kind: WinFormsMemberKind.Same, Note: null, Conversion: WinFormsConversion.None, Args: null, SourceType: null } && m.Target == m.Source) {
+      if (m is { Kind: WinFormsMemberKind.Same, Note: null, Conversion: WinFormsConversion.None, Args: null, SourceType: null, WinFormsDefault: null } && m.Target == m.Source) {
         json.WriteStringValue(m.Source);
         continue;
       }
@@ -806,6 +814,14 @@ public sealed partial class WinFormsMappingFile {
       }
       if (m.Note is { } note)
         json.WriteString("note", note);
+      if (m.WinFormsDefault is { } winFormsDefault)
+        json.WriteString("default", winFormsDefault);
+      if (m.WinFormsDefaultWhen.Count > 0) {
+        json.WriteStartArray("defaultWhen");
+        foreach (var member in m.WinFormsDefaultWhen)
+          json.WriteStringValue(member);
+        json.WriteEndArray();
+      }
       json.WriteEndObject();
     }
     json.WriteEndArray();

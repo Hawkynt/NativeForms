@@ -161,6 +161,17 @@ public sealed record WinFormsMemberMap(
   /// </summary>
   public IReadOnlyList<string> WinFormsDefaultWhen { get; init; } = [];
 
+  /// <summary>Equal field by field, <see cref="WinFormsDefaultWhen"/> by its members in order.</summary>
+  public bool Equals(WinFormsMemberMap? other)
+    => other is not null && this.Source == other.Source && this.Kind == other.Kind && this.Target == other.Target
+       && this.Conversion == other.Conversion && this.Note == other.Note && this.Fallback == other.Fallback && this.Args == other.Args
+       && Equals(this.Translation, other.Translation) && this.SourceType == other.SourceType
+       && this.WinFormsDefault == other.WinFormsDefault && this.WinFormsDefaultWhen.SequenceEqual(other.WinFormsDefaultWhen);
+
+  /// <inheritdoc/>
+  public override int GetHashCode()
+    => HashCode.Combine(this.Source, this.Kind, this.Target, this.Conversion, this.Note, this.Fallback, this.Args, HashCode.Combine(this.Translation, this.SourceType, this.WinFormsDefault, this.WinFormsDefaultWhen.Count));
+
   /// <summary>This mapping, with WinForms' default written out where an instance leaves the member unset (<see cref="WinFormsDefault"/>).</summary>
   /// <param name="winFormsDefault">WinForms' default, as a WinForms C# expression.</param>
   /// <param name="when">The members of which one must be assigned (<see cref="WinFormsDefaultWhen"/>); none: always.</param>

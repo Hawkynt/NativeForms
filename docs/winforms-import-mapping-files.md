@@ -142,6 +142,11 @@ Framework `Shortcut` (`CtrlShiftF1`) into the `Keys` chord it names (`Control | 
 vendor's assembly is not referenced, so the checks would not know it otherwise. `note` goes into the
 report.
 
+`default` is the vendor's default, as a C# expression, where NativeForms starts with another value. The
+designer never writes a value equal to its default, so the import writes this one out for every instance
+that leaves the member unset. `defaultWhen` lists members of which `InitializeComponent` must assign one
+first, because the default changes nothing without them (a button's `TextImageRelation` without an image).
+
 ### Rules
 
 | Rule | Is | Placeholders |
