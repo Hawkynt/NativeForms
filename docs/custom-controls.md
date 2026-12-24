@@ -204,6 +204,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | Method | Description |
 |---|---|
 | `DrawImage(IImage, Rectangle)` | Image scaled into bounds |
+| `DrawImage(IImage, Rectangle, ImageScaling, Matrix3x2)` | Image scaled into bounds, then mapped through the matrix: rotated or sheared pictures |
 | `DrawLine(Color, int, int, int, int, int)` | Straight line with thickness |
 | `DrawLine(…, int thickness, DashStyle)` | Straight line in a dash pattern (`Solid`, `Dash`, `Dot`, `DashDot`, `DashDotDot`; lengths in multiples of the thickness) |
 | `DrawPolyline(Color, ReadOnlySpan<Point>, int = 1, DashStyle = Solid)` | Open path through the points; a dash pattern runs on around the corners |
@@ -213,6 +214,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `DrawBezier(Color, Point, Point, Point, Point, int = 1, DashStyle = Solid)` | Cubic Bezier curve from start to end through two control points |
 | `DrawText(string, Font, Color, Rectangle, ContentAlignment)` | Aligned text in the native font, clipped to the rectangle on every backend |
 | `DrawText(…, ContentAlignment, TextTrimming)` | As above; `TextTrimming.Ellipsis` shortens overflowing text to the longest prefix + "…" |
+| `DrawText(…, TextTrimming, Matrix3x2)` | As above, laid out in the rectangle and mapped to the surface through the matrix: rotated or sheared text |
 | `Ellipsize(string, Font, int)` | The string that `TextTrimming.Ellipsis` would draw in that width (same string if it fits; empty if not even "…" fits) |
 | `FillEllipse(Color, Rectangle)` / `DrawEllipse(Color, Rectangle, int)` | Ellipse inscribed in bounds |
 | `FillRectangle(Color, Rectangle)` / `DrawRectangle(Color, Rectangle, int)` | Solid fill / outline |

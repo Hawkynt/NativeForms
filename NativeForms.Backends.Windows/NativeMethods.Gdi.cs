@@ -751,6 +751,35 @@ internal static unsafe partial class NativeMethods {
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool RestoreDC(nint hdc, int nSavedDC);
 
+  /// <summary><c>GM_COMPATIBLE</c>: the world transform is ignored.</summary>
+  internal const int GM_COMPATIBLE = 1;
+
+  /// <summary><c>GM_ADVANCED</c>: drawing goes through the world transform.</summary>
+  internal const int GM_ADVANCED = 2;
+
+  /// <summary><c>MWT_IDENTITY</c>: resets the world transform.</summary>
+  internal const int MWT_IDENTITY = 1;
+
+  /// <summary>A world transform: x' = x·eM11 + y·eM21 + eDx, y' = x·eM12 + y·eM22 + eDy.</summary>
+  [StructLayout(LayoutKind.Sequential)]
+  internal struct XFORM {
+    public float eM11, eM12, eM21, eM22, eDx, eDy;
+  }
+
+  /// <summary>Sets the DC's graphics mode, returning the previous one (0 on failure).</summary>
+  [LibraryImport("gdi32.dll")]
+  internal static partial int SetGraphicsMode(nint hdc, int mode);
+
+  /// <summary>Sets the DC's world transform; needs <see cref="GM_ADVANCED"/>.</summary>
+  [LibraryImport("gdi32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool SetWorldTransform(nint hdc, in XFORM xform);
+
+  /// <summary>Changes the DC's world transform; with <see cref="MWT_IDENTITY"/> resets it and ignores <paramref name="xform"/>.</summary>
+  [LibraryImport("gdi32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool ModifyWorldTransform(nint hdc, in XFORM xform, int mode);
+
   /// <summary>Intersects the DC's clip region with a rectangle.</summary>
   [LibraryImport("gdi32.dll")]
   internal static partial int IntersectClipRect(nint hdc, int left, int top, int right, int bottom);

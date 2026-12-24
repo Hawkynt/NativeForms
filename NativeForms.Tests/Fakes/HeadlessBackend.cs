@@ -2002,7 +2002,7 @@ internal sealed class RecordingGraphics : IGraphics {
 
     var m = pattern.Transform;
     this.FilledPatterns.Add((pattern.Argb[..(pattern.Width * pattern.Height)].ToArray(), pattern.Width, pattern.Height, m, pattern.Wrap));
-    var text = new System.Text.StringBuilder(System.FormattableString.Invariant($"fillpattern {pattern.Width}x{pattern.Height} {pattern.Wrap} {m.M11:0.###},{m.M12:0.###},{m.M21:0.###},{m.M22:0.###},{m.M31:0.###},{m.M32:0.###}"));
+    var text = new System.Text.StringBuilder($"fillpattern {pattern.Width}x{pattern.Height} {pattern.Wrap} {Matrix(m)}");
     int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
     int index = 0, figure = 0, inFigure = 0;
     foreach (var p in points) {
@@ -2060,6 +2060,26 @@ internal sealed class RecordingGraphics : IGraphics {
     this.TextDraws.Add((text, font));
     this.TextRects.Add((text, bounds));
   }
+
+  /// <summary>Records <c>text "…" #color alignment @x,y m11,m12,m21,m22,dx,dy</c>, over the box the transform maps the bounds to.</summary>
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform) {
+    this.Record($"text \"{text}\" {Hex(color)} {alignment} @{bounds.X},{bounds.Y} {Matrix(transform)}", Transforms.Bounds(bounds, transform));
+    this.TextDraws.Add((text, font));
+    this.TextRects.Add((text, bounds));
+  }
+
+  /// <summary>Records <c>image WxH @x,y,w,h m11,m12,m21,m22,dx,dy</c>.</summary>
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform) {
+    this.DrawnScalings.Add(scaling);
+    this.DrawnImages.Add(image);
+    this.Record($"image {image.Width}x{image.Height} @{bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} {Matrix(transform)}", Transforms.Bounds(bounds, transform));
+  }
+
+  /// <summary>The six elements to three decimals, a negative zero written as 0.</summary>
+  internal static string Matrix(System.Numerics.Matrix3x2 m)
+      => System.FormattableString.Invariant($"{N(m.M11)},{N(m.M12)},{N(m.M21)},{N(m.M22)},{N(m.M31)},{N(m.M32)}");
+
+  private static float N(float value) => MathF.Round(value, 3) + 0f;
 
   public Size MeasureText(string text, Font font) => Measure(text);
 

@@ -13,8 +13,9 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 /// <para>Coordinates are floats as in GDI+ and are rounded to device pixels. <see cref="DrawRectangle(Pen, RectangleF)"/>
 /// covers <c>Width + 1</c> by <c>Height + 1</c> pixels, as a GDI+ outline does.</para>
 /// <para>The world transform is applied here: under translation and scale rectangles, ellipses, text and images
-/// stay what they are; under rotation or shear shapes become polygons, while text and images are drawn
-/// unrotated in the box around where they would be.</para>
+/// stay what they are; under rotation or shear shapes become polygons, and text and images are handed to the
+/// surface with the transform (<see cref="IGraphics.DrawText(string, Font, Color, Rectangle, ContentAlignment, TextTrimming, System.Numerics.Matrix3x2)"/>,
+/// <see cref="IGraphics.DrawImage(IImage, Rectangle, ImageScaling, System.Numerics.Matrix3x2)"/>), which rotates and shears them.</para>
 /// <para>The clip is a rectangle (a <see cref="Region"/> is clipped to its bounds), pushed on the surface's clip
 /// stack and popped again by <see cref="Dispose"/>, <see cref="ResetClip"/> and <see cref="Restore"/>.</para>
 /// </remarks>
@@ -643,6 +644,18 @@ public sealed class Graphics : IDisposable {
       return;
     }
 
+    var wraps = format is null || (format.FormatFlags & StringFormatFlags.NoWrap) == 0;
+    if (!_transform.IsAxisAligned) {
+      var world = Device(layoutRectangle);
+      if (layoutRectangle.Width <= 0)
+        world.Width = short.MaxValue;
+      if (layoutRectangle.Height <= 0)
+        world.Height = short.MaxValue;
+      this.DrawBlock(text, font, brush.Solid, world, (int)(format?.Alignment ?? StringAlignment.Near), (int)(format?.LineAlignment ?? StringAlignment.Near),
+        wraps, Trimming(format?.Trimming ?? StringTrimming.None), _transform.ToMatrix());
+      return;
+    }
+
     var scaled = this.Scaled(font);
     var device = this.DeviceRect(layoutRectangle);
     if (layoutRectangle.Width <= 0)
@@ -661,11 +674,19 @@ public sealed class Graphics : IDisposable {
       return;
 
     var text = Prefix(s, format?.HotkeyPrefix ?? HotkeyPrefix.None);
+    var h = (int)(format?.Alignment ?? StringAlignment.Near);
+    var v = (int)(format?.LineAlignment ?? StringAlignment.Near);
+    if (!_transform.IsAxisAligned) {
+      var unscaled = this.Measure(text, font, int.MaxValue);
+      var at = new Point(Round(point.X), Round(point.Y));
+      var world = new Rectangle(at.X - (h * unscaled.Width / 2), at.Y - (v * unscaled.Height / 2), unscaled.Width, unscaled.Height);
+      this.DrawBlock(text, font, brush.Solid, world, h, v, wrap: false, TextTrimming.None, _transform.ToMatrix());
+      return;
+    }
+
     var scaled = this.Scaled(font);
     var size = this.Measure(text, scaled, int.MaxValue);
     var origin = this.DevicePoint(point.X, point.Y);
-    var h = (int)(format?.Alignment ?? StringAlignment.Near);
-    var v = (int)(format?.LineAlignment ?? StringAlignment.Near);
     var box = new Rectangle(origin.X - (h * size.Width / 2), origin.Y - (v * size.Height / 2), size.Width, size.Height);
     this.DrawBlock(text, scaled, brush.Solid, box, h, v, wrap: false, TextTrimming.None);
   }
@@ -702,9 +723,10 @@ public sealed class Graphics : IDisposable {
   /// otherwise a call per line, wrapped between words at the box's width when <paramref name="wrap"/> is set.
   /// <paramref name="h"/> and <paramref name="v"/> are 0 near, 1 centre, 2 far.
   /// </summary>
-  internal void DrawBlock(string text, Font font, Color color, Rectangle box, int h, int v, bool wrap, TextTrimming trimming) {
+  /// <remarks>With a <paramref name="transform"/> the box is in world coordinates and the surface maps each line through it.</remarks>
+  internal void DrawBlock(string text, Font font, Color color, Rectangle box, int h, int v, bool wrap, TextTrimming trimming, System.Numerics.Matrix3x2? transform = null) {
     if (!text.Contains('\n', StringComparison.Ordinal) && (!wrap || _surface.MeasureText(text, font).Width <= box.Width)) {
-      _surface.DrawText(text, font, color, box, Alignment(h, v), trimming);
+      this.Line(text, font, color, box, Alignment(h, v), trimming, transform);
       return;
     }
 
@@ -713,7 +735,14 @@ public sealed class Graphics : IDisposable {
     var total = lines.Count * height;
     var top = box.Y + (v * (box.Height - total) / 2);
     for (var i = 0; i < lines.Count; ++i)
-      _surface.DrawText(lines[i], font, color, new(box.X, top + (i * height), box.Width, height), Alignment(h, 0), trimming);
+      this.Line(lines[i], font, color, new(box.X, top + (i * height), box.Width, height), Alignment(h, 0), trimming, transform);
+  }
+
+  private void Line(string text, Font font, Color color, Rectangle box, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2? transform) {
+    if (transform is { } m)
+      _surface.DrawText(text, font, color, box, alignment, trimming, m);
+    else
+      _surface.DrawText(text, font, color, box, alignment, trimming);
   }
 
   internal Size Measure(string text, Font font, int width) {
@@ -788,9 +817,19 @@ public sealed class Graphics : IDisposable {
   // ---- images -------------------------------------------------------------------------------------
 
   /// <summary>Draws the image scaled into the rectangle.</summary>
+  /// <remarks>Under a rotation or shear the surface draws it through the world transform.</remarks>
   public void DrawImage(IImage image, RectangleF rect) {
     ArgumentNullException.ThrowIfNull(image);
-    _surface.DrawImage(image, this.DeviceRect(rect), this.InterpolationMode == InterpolationMode.NearestNeighbor ? ImageScaling.Crisp : ImageScaling.Smooth);
+    var scaling = this.InterpolationMode == InterpolationMode.NearestNeighbor ? ImageScaling.Crisp : ImageScaling.Smooth;
+    if (_transform.IsAxisAligned) {
+      _surface.DrawImage(image, this.DeviceRect(rect), scaling);
+      return;
+    }
+
+    var box = new Rectangle(0, 0, Math.Max(1, Round(rect.Width)), Math.Max(1, Round(rect.Height)));
+    var place = System.Numerics.Matrix3x2.CreateScale(rect.Width / box.Width, rect.Height / box.Height)
+      * System.Numerics.Matrix3x2.CreateTranslation(rect.X, rect.Y) * _transform.ToMatrix();
+    _surface.DrawImage(image, box, scaling, place);
   }
 
   /// <summary>Draws the image scaled into the rectangle.</summary>

@@ -145,6 +145,20 @@ internal sealed class MirroredGraphics : IGraphics {
       => _inner.FillPath(new PixelPattern(pattern.Argb, pattern.Width, pattern.Height, pattern.Transform * this.Mirror, pattern.Wrap),
           this.M(points, edges: true), figureLengths, fillMode);
 
+  /// <summary>
+  /// The box is mirrored with everything else while the text stays readable: it is laid out reversed inside its
+  /// own box first, so the mirror turns the glyphs the right way round again, and its alignment swaps sides.
+  /// </summary>
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform)
+      => _inner.DrawText(text, font, color, bounds, RtlLayout.Mirror(alignment), trimming, Within(bounds) * transform * this.Mirror);
+
+  /// <summary>The box is mirrored with everything else; the image keeps its orientation, as without a transform.</summary>
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform)
+      => _inner.DrawImage(image, bounds, scaling, Within(bounds) * transform * this.Mirror);
+
+  /// <summary>A reflection of <paramref name="bounds"/> onto itself, left edge to right edge.</summary>
+  private static System.Numerics.Matrix3x2 Within(Rectangle bounds) => new(-1, 0, 0, 1, bounds.Left + bounds.Right, 0);
+
   /// <summary>Pixel edge <c>x</c> to edge <c>Axis - x</c>, as a transform.</summary>
   private System.Numerics.Matrix3x2 Mirror => new(-1, 0, 0, 1, _axis, 0);
 

@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Numerics;
 
 namespace Hawkynt.NativeForms.Drawing;
 
@@ -105,6 +106,40 @@ public interface IGraphics {
   /// are memoized, so a repaint allocates nothing.
   /// </summary>
   string Ellipsize(string text, Font font, int maxWidth) => TextTrim.ToWidth(this, text, font, maxWidth);
+
+  /// <summary>
+  /// Draws text as <see cref="DrawText(string, Font, Color, Rectangle, ContentAlignment, TextTrimming)"/> lays it out
+  /// in <paramref name="bounds"/>, then maps the result onto the surface through <paramref name="transform"/>: under
+  /// a rotation or shear the glyphs are rotated or sheared with their box, under a scale the font grows with it.
+  /// </summary>
+  /// <remarks>
+  /// The default draws a translation exactly and, for anything else, the text upright and unscaled in the box
+  /// around where it would be; the shipped backends apply the transform natively (GDI's world transform, Cairo's
+  /// and Core Graphics' current transformation), and the clip stays where it was pushed, in device pixels.
+  /// </remarks>
+  void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, Matrix3x2 transform) {
+    if (Transforms.IsTranslation(transform)) {
+      this.DrawText(text, font, color, Transforms.Offset(bounds, transform), alignment, trimming);
+      return;
+    }
+
+    this.DrawText(text, font, color, Transforms.Bounds(bounds, transform), alignment, trimming);
+  }
+
+  /// <summary>
+  /// Draws an image scaled into <paramref name="bounds"/>, as <see cref="DrawImage(IImage, Rectangle, ImageScaling)"/>
+  /// does, then maps it onto the surface through <paramref name="transform"/>: rotated, sheared, scaled or mirrored
+  /// with its box.
+  /// </summary>
+  /// <remarks>
+  /// The default draws a transform that keeps rectangles rectangles as a plain (or mirrored) image in the mapped
+  /// box; under a rotation or shear it fills the mapped box with the image's pixels
+  /// (<see cref="IImage.TryCopyPixels"/>, from a shared pool) through
+  /// <see cref="FillPath(in PixelPattern, ReadOnlySpan{Point}, ReadOnlySpan{int}, FillMode)"/>, and draws an image
+  /// without pixels upright in the box around it. The shipped backends apply the transform natively.
+  /// </remarks>
+  void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, Matrix3x2 transform)
+      => Transforms.DrawImage(this, image, bounds, scaling, transform);
 
   /// <summary>
   /// Fills a rectangle — rounded when <paramref name="radius"/> is positive — with a linear gradient:

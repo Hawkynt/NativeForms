@@ -3358,6 +3358,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       hotkey prefix) and `ControlPaint` (WinForms' HLS shades, borders, 3-D borders, focus rectangle, button,
       check box and radio button faces through the platform's theme parts). A warm repaint allocates nothing
       (`WinFormsDrawingCompatTests`).
+- [x] Text and images drawn through a transform (#572): `IGraphics.DrawText(…, TextTrimming, Matrix3x2)` and
+      `IGraphics.DrawImage(IImage, Rectangle, ImageScaling, Matrix3x2)` lay the text or image out in its box and map
+      it to the surface through the matrix, so rotated or sheared text and pictures turn with it. GDI draws text in
+      `GM_ADVANCED` under `SetWorldTransform` and images through GDI+ with a world transform, Cairo and Core
+      Graphics concatenate the matrix; the default members offset a translation, place an axis-aligned image in its
+      mapped box, fill a turned one as a clamped `PixelPattern` and draw turned text upright in the mapped box. The
+      mirroring, lite and zoom wrappers compose their own transform, and the compatibility package's `DrawString`
+      and `DrawImage` hand it the world transform when it rotates or shears (`TransformedDrawTests`,
+      `NativeTransformedDrawTests`).
 - [x] Hatch, texture and path-gradient brushes in the compatibility package (#572): `HatchBrush` with all 53
       `HatchStyle`s as GDI+'s 8 × 8 patterns (Wine's table; the three diagonals anti-aliased as GDI+ does), repeated
       from `Graphics.RenderingOrigin` in device pixels; `TextureBrush` over an image's pixels (`IImage.TryCopyPixels`)

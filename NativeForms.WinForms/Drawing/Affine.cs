@@ -45,6 +45,9 @@ internal readonly record struct Affine(float M11, float M12, float M21, float M2
     return new(m11, m12, m21, m22, -((this.Dx * m11) + (this.Dy * m21)), -((this.Dx * m12) + (this.Dy * m22)));
   }
 
+  /// <summary>The same transform as a <see cref="System.Numerics.Matrix3x2"/>, which keeps GDI+'s row-vector order.</summary>
+  public System.Numerics.Matrix3x2 ToMatrix() => new(this.M11, this.M12, this.M21, this.M22, this.Dx, this.Dy);
+
   public static Affine Translation(float dx, float dy) => new(1, 0, 0, 1, dx, dy);
 
   public static Affine Scaling(float sx, float sy) => new(sx, 0, 0, sy, 0, 0);

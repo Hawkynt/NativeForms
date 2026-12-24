@@ -85,6 +85,12 @@ internal sealed class LiteGraphics : IGraphics {
   public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
       => _inner.FillPath(color, points, figureLengths, fillMode);
 
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform)
+      => _inner.DrawText(text, font, color, bounds, alignment, trimming, transform);
+
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform)
+      => _inner.DrawImage(image, bounds, scaling, transform);
+
   public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
       => _inner.FillPath(pattern, points, figureLengths, fillMode);
 

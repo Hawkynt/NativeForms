@@ -460,6 +460,32 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
     CocoaNative.CGContextRestoreGState(_context);
   }
 
+  /// <summary>The text drawn as ever inside a saved state whose CTM is multiplied by <paramref name="transform"/>.</summary>
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform) {
+    if (string.IsNullOrEmpty(text))
+      return;
+
+    this.Transform(transform);
+    ((IGraphics)this).DrawText(text, font, color, bounds, alignment, trimming);
+    CocoaNative.CGContextRestoreGState(_context);
+  }
+
+  /// <summary>The image drawn as ever inside a saved state whose CTM is multiplied by <paramref name="transform"/>.</summary>
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform) {
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    this.Transform(transform);
+    this.DrawImage(image, bounds, scaling);
+    CocoaNative.CGContextRestoreGState(_context);
+  }
+
+  /// <summary>Saves the state and multiplies the CTM by <paramref name="m"/>; the caller restores it.</summary>
+  private void Transform(System.Numerics.Matrix3x2 m) {
+    CocoaNative.CGContextSaveGState(_context);
+    CocoaNative.CGContextConcatCTM(_context, new CocoaNative.CGAffineTransform { A = m.M11, B = m.M12, C = m.M21, D = m.M22, Tx = m.M31, Ty = m.M32 });
+  }
+
   public void PushClip(Rectangle bounds) {
     CocoaNative.CGContextSaveGState(_context);
     CocoaNative.CGContextClipToRect(_context, Rect(bounds));

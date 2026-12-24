@@ -91,6 +91,12 @@ internal sealed class TransformedGraphics(IGraphics inner, Point origin, double 
   public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
     => inner.FillPath(new PixelPattern(pattern.Argb, pattern.Width, pattern.Height, pattern.Transform * this.Zoom, pattern.Wrap), this.Map(points), figureLengths, fillMode);
 
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform)
+    => inner.DrawText(text, font, color, bounds, alignment, trimming, transform * this.Zoom);
+
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform)
+    => inner.DrawImage(image, bounds, scaling, transform * this.Zoom);
+
   /// <summary>The offset and scale as a transform.</summary>
   private System.Numerics.Matrix3x2 Zoom => System.Numerics.Matrix3x2.CreateScale((float)scale) * System.Numerics.Matrix3x2.CreateTranslation(origin.X, origin.Y);
 

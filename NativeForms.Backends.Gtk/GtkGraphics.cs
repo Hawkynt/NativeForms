@@ -375,6 +375,35 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
     NativeMethods.cairo_restore(_cr);
   }
 
+  /// <inheritdoc />
+  /// <remarks>The text is laid out and drawn as ever inside a saved state whose transformation is multiplied by <paramref name="transform"/>; Pango lays it out for that transformation.</remarks>
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform) {
+    if (string.IsNullOrEmpty(text))
+      return;
+
+    this.Transform(transform);
+    ((IGraphics)this).DrawText(text, font, color, bounds, alignment, trimming);
+    NativeMethods.cairo_restore(_cr);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>The image is painted as ever inside a saved state whose transformation is multiplied by <paramref name="transform"/>.</remarks>
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform) {
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    this.Transform(transform);
+    this.DrawImage(image, bounds, scaling);
+    NativeMethods.cairo_restore(_cr);
+  }
+
+  /// <summary>Saves the state and multiplies the transformation by <paramref name="m"/>; the caller restores it.</summary>
+  private void Transform(System.Numerics.Matrix3x2 m) {
+    NativeMethods.cairo_save(_cr);
+    var matrix = new NativeMethods.CairoMatrix(m.M11, m.M12, m.M21, m.M22, m.M31, m.M32);
+    NativeMethods.cairo_transform(_cr, in matrix);
+  }
+
   /// <summary>Whether a <paramref name="width"/> × <paramref name="height"/> image drawn into <paramref name="bounds"/> covers fewer device pixels than it has.</summary>
   private bool Reduces(int width, int height, Rectangle bounds) {
     var scale = this.DeviceScale;
