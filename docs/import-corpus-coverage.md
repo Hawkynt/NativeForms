@@ -53,7 +53,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.Panel` | `Panel` | 8 | 1 of 2 |
 | `System.Windows.Forms.PictureBox` | `PictureBox` | 4 | 1 of 10 |
 | `System.Windows.Forms.ProgressBar` | `ProgressBar` | 1 | 0 of 6 |
-| `System.Windows.Forms.PropertyGrid` | `PropertyGrid` | 1 | 0 of 1 |
+| `System.Windows.Forms.PropertyGrid` | `PropertyGrid` | 1 | 0 of 29 |
 | `System.Windows.Forms.RadioButton` | `RadioButton` | 2 | 2 of 6 |
 | `System.Windows.Forms.RichTextBox` | `RichTextBox` | 1 | 0 of 14 |
 | `System.Windows.Forms.SaveFileDialog` | `SaveFileDialog` | 2 | 0 of 4 |
@@ -152,7 +152,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `Panel`: `AutoScroll`
 - `PictureBox`: `BorderStyle`, `ErrorImage`, `Image`, `ImageLocation`, `InitialImage`, `LoadCompleted`, `LoadProgressChanged`, `SizeModeChanged`, `WaitOnLoad`
 - `ProgressBar`: `MarqueeAnimationSpeed`, `Maximum`, `Minimum`, `Step`, `Style`, `Value`
-- `PropertyGrid`: `PropertyValueChanged`
+- `PropertyGrid`: `CanShowVisualStyleGlyphs`, `CategoryForeColor`, `CategorySplitterColor`, `CommandsActiveLinkColor`, `CommandsBackColor`, `CommandsBorderColor`, `CommandsDisabledLinkColor`, `CommandsForeColor`, `CommandsLinkColor`, `CommandsVisibleIfAvailable`, `DisabledItemForeColor`, `HelpBackColor`, `HelpBorderColor`, `HelpForeColor`, `HelpVisible`, `LargeButtons`, `LineColor`, `PropertySort`, `PropertySortChanged`, `PropertyValueChanged`, `SelectedGridItemChanged`, `SelectedItemWithFocusBackColor`, `SelectedItemWithFocusForeColor`, `SelectedObject`, `SelectedObjectsChanged`, `ToolbarVisible`, `ViewBackColor`, `ViewBorderColor`, `ViewForeColor`
 - `RadioButton`: `Appearance`, `AppearanceChanged`, `AutoCheck`, `CheckAlign`
 - `RichTextBox`: `AutoWordSelection`, `BulletIndent`, `ContentsResized`, `DetectUrls`, `EnableAutoDragDrop`, `HScroll`, `LinkClicked`, `Protected`, `RightMargin`, `ScrollBars`, `SelectionChanged`, `ShowSelectionMargin`, `VScroll`, `ZoomFactor`
 - `SaveFileDialog`: `CheckWriteAccess`, `CreatePrompt`, `ExpandedMode`, `OverwritePrompt`
