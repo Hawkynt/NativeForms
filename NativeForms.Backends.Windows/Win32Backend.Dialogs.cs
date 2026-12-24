@@ -56,6 +56,16 @@ public sealed partial class Win32Backend {
 
   /// <inheritdoc/>
   /// <remarks>
+  /// <c>TaskDialogIndirect</c> comes with ComCtl32 version 6, which the backend binds on its thread; a
+  /// Windows without it (or a process that kept version 5) gets the composed dialog.
+  /// </remarks>
+  public ITaskDialogPeer? CreateTaskDialog() {
+    Win32CommonControls.Activate();
+    return Win32TaskDialogPeer.IsAvailable ? new Win32TaskDialogPeer() : null;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
   /// Both generations check existence, prompt and validate names themselves, and the shell dialog's
   /// <c>SetDefaultExtension</c> (the classic one's <c>lpstrDefExt</c>) adds the extension when there
   /// is a default one — following the file type the user picks. Without one the core adds the
