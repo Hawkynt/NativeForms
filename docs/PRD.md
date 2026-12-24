@@ -3704,6 +3704,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `AutoScaleMode.Font` against the designed `6×13` scales by 1; forms derived from a form of the
       project and user controls inherit it, .NET projects are left alone, and each form reports the
       change (`NetFrameworkFontImportTests`).
+- [x] Projects and files outside the selected folder (#585): a referenced project or solution entry
+      that exists is copied with its folder and converted, the copy rooted at the common folder; a single
+      included or imported file is copied alone; a missing referenced project or import is removed with
+      its line, a project of WinForms itself because NativeForms replaces it; in place, nothing outside
+      the folder changes and the reference is reported (`ProjectImportTests`).
 
 ### 17.14 XAML and WebForms import
 

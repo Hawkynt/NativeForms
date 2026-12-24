@@ -264,14 +264,122 @@ internal sealed class ProjectImportTests {
   }
 
   [Test]
-  public void Cancellation_and_traversal_do_not_publish_a_partial_result() {
-    var file = this.Write("Client.slnx", """<Solution><Project Path="../Outside.csproj" /></Solution>""");
-    File.WriteAllText(Path.Combine(_root, "Outside.csproj"), Sdk);
-    Assert.ThrowsAsync<InvalidDataException>(() => ProjectImporter.ImportAsync(file, new() { OutputDirectory = this.Output }));
+  public void Cancellation_does_not_publish_a_partial_result() {
     var app = this.Write("Shop.csproj", Sdk);
     using var cancel = new CancellationTokenSource();
     cancel.Cancel();
     Assert.CatchAsync<OperationCanceledException>(() => ProjectImporter.ImportAsync(app, new() { OutputDirectory = this.Output }, cancel.Token));
     Assert.That(Directory.Exists(this.Output), Is.False);
+  }
+
+  private string WriteOutside(string relative, string source) {
+    var file = Path.Combine(_root, relative);
+    Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+    File.WriteAllText(file, source);
+    return file;
+  }
+
+  private const string Library = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net48</TargetFramework></PropertyGroup></Project>""";
+
+  [Test]
+  public async Task Projects_and_files_outside_the_selected_folder_are_pulled_in_and_reported() {
+    var app = this.Write("App.csproj", Sdk.Replace("</Project>", """
+      <ItemGroup>
+        <ProjectReference Include="..\Library\Library.csproj" />
+        <Compile Include="..\Common\Version.cs" Link="Version.cs" />
+      </ItemGroup>
+      <Import Project="..\Common\Shared.props" />
+      </Project>
+      """));
+    this.Write("Main.cs", "class Main {}");
+    this.WriteOutside("Library/Library.csproj", Library);
+    this.WriteOutside("Library/Helper.cs", "class Helper {}");
+    this.WriteOutside("Common/Version.cs", "class Version {}");
+    this.WriteOutside("Common/Shared.props", "<Project />");
+    this.WriteOutside("Common/Unused.txt", "not referenced");
+    this.WriteOutside("Unrelated/Notes.txt", "not referenced");
+
+    var result = await ProjectImporter.ImportAsync(app, new() { OutputDirectory = this.Output });
+    var converted = Path.Combine(this.Output, "Existing app", "App.csproj");
+    var library = Path.Combine(this.Output, "Library", "Library.csproj");
+    var xml = XElement.Load(converted);
+    Assert.Multiple(() => {
+      Assert.That(result.EntryPoint, Is.EqualTo(converted));
+      Assert.That(result.Projects, Is.EquivalentTo(new[] { converted, library }));
+      Assert.That(File.ReadAllText(library), Does.Contain("net10.0"));
+      Assert.That(File.Exists(Path.Combine(this.Output, "Library", "Helper.cs")), Is.True);
+      Assert.That(File.Exists(Path.Combine(this.Output, "Common", "Version.cs")), Is.True);
+      Assert.That(File.Exists(Path.Combine(this.Output, "Common", "Shared.props")), Is.True);
+      Assert.That(File.Exists(Path.Combine(this.Output, "Common", "Unused.txt")), Is.False);
+      Assert.That(Directory.Exists(Path.Combine(this.Output, "Unrelated")), Is.False);
+      Assert.That(xml.Descendants("ProjectReference").Single().Attribute("Include")!.Value, Is.EqualTo("..\\Library\\Library.csproj"));
+      Assert.That(File.ReadAllText(Path.Combine(this.Input, "App.csproj")), Does.Contain("net8.0-windows"));
+      // Report paths stay relative to the folder of the converted entry point.
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.Adjusted && i.Detail.Contains("outside the selected folder", StringComparison.Ordinal))
+        .Select(i => i.File.Replace('\\', '/')), Is.EquivalentTo(new[] { "../Library/Library.csproj", "../Common/Version.cs", "../Common/Shared.props" }));
+      Assert.That(result.Report.Items.Select(i => i.File), Has.Some.EqualTo("App.csproj"));
+    });
+
+    var again = await ProjectImporter.ImportAsync(result.EntryPoint);
+    Assert.That(again.AlreadyImported, Is.True);
+  }
+
+  [Test]
+  public async Task A_solution_entry_outside_its_folder_is_imported_and_the_default_output_holds_both() {
+    var name = "Client" + Guid.NewGuid().ToString("N")[..8];
+    var file = this.Write(name + ".slnx", """<Solution><Project Path="../Outside/Outside.csproj" /></Solution>""");
+    this.WriteOutside("Outside/Outside.csproj", Sdk);
+    var result = await ProjectImporter.ImportAsync(file);
+    // The common folder of both is the root of the copy; its default place is next to that folder.
+    var output = Path.Combine(Path.GetDirectoryName(_root)!, name + ".NativeForms");
+    try {
+      Assert.Multiple(() => {
+        Assert.That(result.EntryPoint, Is.EqualTo(Path.Combine(output, "Existing app", name + ".slnx")));
+        Assert.That(result.Projects.Single(), Is.EqualTo(Path.Combine(output, "Outside", "Outside.csproj")));
+        Assert.That(File.ReadAllText(result.Projects.Single()), Does.Contain("net10.0"));
+      });
+    } finally {
+      Directory.Delete(output, true);
+    }
+  }
+
+  [Test]
+  public async Task Missing_and_framework_projects_and_missing_imports_are_removed_with_their_line() {
+    var app = this.Write("App.csproj", Sdk.Replace("</Project>", """
+      <ItemGroup>
+        <ProjectReference Include="..\..\System.Windows.Forms\System.Windows.Forms.csproj" />
+        <ProjectReference Include="..\Gone\Gone.csproj" />
+        <ProjectReference Include="..\Tools\Build.msbuildproj" />
+      </ItemGroup>
+      <Import Project="..\..\pkg\Missing.props" />
+      <Import Project="Optional.props" Condition="Exists('Optional.props')" />
+      </Project>
+      """));
+    var result = await ProjectImporter.ImportAsync(app, new() { OutputDirectory = this.Output });
+    var xml = XElement.Load(result.EntryPoint);
+    var items = result.Report.Items.Where(i => i.File == "App.csproj").ToArray();
+    Assert.Multiple(() => {
+      Assert.That(xml.Descendants("ProjectReference"), Is.Empty);
+      Assert.That(xml.Descendants("Import").Select(i => (string?)i.Attribute("Project")), Is.EqualTo(new[] { "Optional.props" }));
+      Assert.That(items.Single(i => i.Detail.Contains("NativeForms replaces", StringComparison.Ordinal)).Outcome, Is.EqualTo(MigrationOutcome.Adjusted));
+      var missing = items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention && i.Detail.Contains("does not exist", StringComparison.Ordinal)).ToArray();
+      Assert.That(missing.Select(i => i.Item.Replace('\\', '/')),
+        Is.EquivalentTo(new[] { "../Gone/Gone.csproj", "../Tools/Build.msbuildproj", "../../pkg/Missing.props" }));
+      Assert.That(missing.Select(i => i.Line), Is.EquivalentTo(new[] { 9, 10, 12 }));
+    });
+  }
+
+  [Test]
+  public async Task In_place_keeps_a_project_outside_the_selected_folder_pointing_at_the_original() {
+    var app = this.Write("App.csproj", Sdk.Replace("</Project>", """<ItemGroup><ProjectReference Include="..\Library\Library.csproj" /></ItemGroup></Project>"""));
+    var library = this.WriteOutside("Library/Library.csproj", Library);
+    var result = await ProjectImporter.ImportAsync(app, new() { InPlace = true });
+    Assert.Multiple(() => {
+      Assert.That(result.Projects, Is.EqualTo(new[] { app }));
+      Assert.That(File.ReadAllText(library), Is.EqualTo(Library));
+      Assert.That(XElement.Load(app).Descendants("ProjectReference").Single().Attribute("Include")!.Value, Is.EqualTo("..\\Library\\Library.csproj"));
+      Assert.That(result.Report.Items.Single(i => i.Item.Replace('\\', '/') == "../Library/Library.csproj").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+    });
+    Directory.Delete(result.BackupDirectory!, true);
   }
 }

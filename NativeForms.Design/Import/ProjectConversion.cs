@@ -3,6 +3,9 @@ using System.Xml.Linq;
 
 namespace Hawkynt.NativeForms.Design;
 
+/// <summary>What the import does with a reference to a project: report it, and remove it when the converted project could not build with it.</summary>
+internal sealed record ReferenceDecision(MigrationOutcome Outcome, string Detail, bool Remove);
+
 /// <summary>One staged project. Keep the job's relative paths in the report, never a temporary name.</summary>
 internal sealed partial class ProjectConversion {
   private const string Marker = "NativeFormsImported";
@@ -35,6 +38,12 @@ internal sealed partial class ProjectConversion {
     if (VisualStudioProject.Is(_xml))
       _xml = VisualStudioProject.ToMsBuild(_xml, root, _folder, project, report);
   }
+
+  /// <summary>The folder of the original project, to find what its references and imports point at. Defaults to the staged folder.</summary>
+  internal string? Source { get; init; }
+
+  /// <summary>What to do with a project reference, by the full original path of the referenced project.</summary>
+  internal IReadOnlyDictionary<string, ReferenceDecision>? References { get; init; }
 
   internal static bool IsImported(string path, int codePage) => SourceEncoding.LoadXml(path, codePage).Descendants(Marker).Any(x => x.Value == "true");
 
@@ -97,7 +106,11 @@ internal sealed partial class ProjectConversion {
       var name = Path.GetFileName(project.Replace('\\', '/'));
       if (name is "Microsoft.CSharp.targets" or "Microsoft.Common.props" or "Microsoft.Common.targets")
         this.Remove(import, "Microsoft.NET.Sdk supplies the standard build imports.");
-      else
+      else if (import.Attribute("Condition") is null && project.Length > 0 && !project.Contains("$(", StringComparison.Ordinal)
+          && !File.Exists(ProjectImporter.Resolve(this.Source ?? _folder, project))) {
+        this.Change(import, project, "The imported file does not exist. Removed so the project builds; restore it if the build needs it.", MigrationOutcome.NeedsAttention);
+        import.Remove();
+      } else
         this.Review(import, project, "Custom import kept. Check its location and compatibility before building.");
     }
 
@@ -224,8 +237,16 @@ internal sealed partial class ProjectConversion {
 
     foreach (var reference in _xml.Descendants("FrameworkReference").Where(r => Include(r).StartsWith("Microsoft.WindowsDesktop.App", StringComparison.Ordinal)).ToList())
       this.Remove(reference, "NativeForms supplies the user interface.");
-    foreach (var reference in _xml.Descendants("ProjectReference"))
-      this.Change(reference, Include(reference), "Project reference kept.", MigrationOutcome.Mapped);
+    foreach (var reference in _xml.Descendants("ProjectReference").ToList()) {
+      var include = Include(reference);
+      if (include.Contains("$(", StringComparison.Ordinal) || this.References?.GetValueOrDefault(ProjectImporter.Resolve(this.Source ?? _folder, include)) is not { } decision) {
+        this.Change(reference, include, "Project reference kept.", MigrationOutcome.Mapped);
+        continue;
+      }
+      this.Change(reference, include, decision.Detail, decision.Outcome);
+      if (decision.Remove)
+        reference.Remove();
+    }
   }
 
   /// <summary>The requested version of a NativeForms package, else its released one.</summary>
