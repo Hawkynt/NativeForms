@@ -93,6 +93,11 @@ def main():
                         help="Windows: also build each original WinForms project and compare its forms with the conversions")
     parser.add_argument("--regenerate-visual", action="store_true",
                         help="with --visual, write the tightened scores back to tests/import-corpus/visual.txt")
+    parser.add_argument("--regressions-only", action="store_true",
+                        help="wide samples fail only on a worse build, fewer forms or a form that no longer opens; "
+                             "every other difference is reported as drift. The core set stays exact")
+    parser.add_argument("--write-baselines", action="store_true",
+                        help="after a passing run, copy each sample's actual.txt over its baseline")
     args = parser.parse_args()
     if args.visual and (sys.platform != "win32" or args.headless):
         parser.error("--visual needs Windows and the native renderer: the originals are WinForms builds")
@@ -103,7 +108,8 @@ def main():
         packages = args.packages.resolve()
         env = dict(os.environ, NATIVEFORMS_CORPUS=work, NATIVEFORMS_NATIVE_SMOKE="1" if native else "0",
                    NATIVEFORMS_CORPUS_PACKAGES=str(packages), NATIVEFORMS_CORPUS_VERSION=VERSION,
-                   NATIVEFORMS_KEEP_CONVERTED="1" if args.visual else "0")
+                   NATIVEFORMS_KEEP_CONVERTED="1" if args.visual else "0",
+                   NATIVEFORMS_CORPUS_REGRESSIONS_ONLY="1" if args.regressions_only else "0")
         # Restore the WinForms reference pack used by NativeForms.Design.Tests on non-Windows runners.
         subprocess.run(["dotnet", "restore", "NativeForms.sln"], cwd=ROOT, check=True)
         pack(packages)
@@ -124,9 +130,44 @@ def main():
                 compare(folder, env, packages, args.regenerate_visual)
             elif corpus.returncode:
                 raise subprocess.CalledProcessError(corpus.returncode, cmd)
+            if args.write_baselines:
+                write_baselines(folder / "artifacts")
         finally:
+            if args.regressions_only:
+                report_drift(folder / "artifacts")
             if (folder / "artifacts").is_dir():
                 shutil.copytree(folder / "artifacts", args.output, dirs_exist_ok=True)
+
+
+def write_baselines(artifacts):
+    """Refreshes the committed baseline of every sample the run produced, after it passed."""
+    written = 0
+    for actual in sorted(artifacts.glob("*/actual.txt")):
+        baseline = HERE / "baselines" / f"{actual.parent.name}.txt"
+        if not baseline.is_file() or baseline.read_bytes() != actual.read_bytes():
+            shutil.copyfile(actual, baseline)
+            written += 1
+    print(f"baselines: {written} refreshed", flush=True)
+
+
+def report_drift(artifacts):
+    """Lists the differences --regressions-only does not fail on, in the log and the job summary."""
+    drifts = sorted(artifacts.glob("*/drift.txt")) if artifacts.is_dir() else []
+    lines = ["## Import corpus: drift against the baselines (not gating)", ""]
+    if not drifts:
+        lines.append("Every sample matches its baseline.")
+    for drift in drifts:
+        rows = drift.read_text(encoding="utf-8").splitlines()
+        # The summary holds 1 MiB a step; the artifact keeps every row.
+        shown = rows[:200] + ([f"... {len(rows) - 200} more in artifacts/import-corpus/{drift.parent.name}/drift.txt"] if len(rows) > 200 else [])
+        lines += [f"<details><summary><code>{drift.parent.name}</code>: {len(rows)} row(s)</summary>", "",
+                  "```diff", *shown, "```", "", "</details>", ""]
+    text = "\n".join(lines) + "\n"
+    print(text, flush=True)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as out:
+            out.write(text)
 
 
 def compare(folder, env, packages, regenerate):

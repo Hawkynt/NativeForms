@@ -3309,7 +3309,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       sample that fails today ratchets (`ImportCorpusTests`). CI runs the core set; `import-corpus-wide.yml`
       runs the wide set weekly on Linux. `pin.py` pins new sources.
 - [x] Keep the wide baselines in step with main (#623): CI runs the wide set headless on Linux beside the
-      test matrix, so a pull request whose change moves a wide outcome fails until it refreshes the baseline.
+      test matrix, on every pull request and in the merge train.
+- [x] Let the merge train batch importer changes: the wide set checks regressions only
+      (`run.py --regressions-only`, `ImportCorpusTests`). It fails when a build that succeeded fails, a
+      sample no longer converts, fewer forms convert, or a form the baseline knows no longer opens or
+      throws; every other difference (attention and diagnostic rows, mapping rows) is drift, listed in the
+      job summary and `drift.txt` but never failing. After each landing `generate.yml` runs the wide set on
+      main and commits its outcomes as the new wide baselines (`--write-baselines`, only after a passing
+      run). The core set stays exact everywhere.
 - [x] Corpus coverage table (#478): `docs/import-corpus-coverage.md`, generated from the baselines, lists
       for every mapped type how many corpus forms create it and which of its mapped members a converted
       form sets, and names the untested types and members (`WinFormsMappingTests`).

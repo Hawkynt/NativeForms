@@ -74,10 +74,13 @@ jobs:
           path: artifacts/import-corpus
           if-no-files-found: warn
 
-  # The wide set (#478), headless on Linux. Every pull request and the merge train run it, so a change
-  # that moves a wide outcome refreshes the baseline in the same pull request (#623). It runs beside the
-  # test matrix and takes about as long, so the gate is no slower. import-corpus-wide.yml keeps the
-  # weekly run and the visual comparison.
+  # The wide set (#478), headless on Linux. Every pull request and the merge train run it beside the test
+  # matrix, so the gate is no slower. It checks regressions only: a build that succeeded and fails, a
+  # sample that no longer converts, fewer forms, a form that no longer opens. The attention and diagnostic
+  # rows move both ways when one error unmasks another, and two importer changes that each match the
+  # baseline produce a third outcome together; their drift goes to the job summary, and generate.yml
+  # refreshes the wide baselines on main after each landing. import-corpus-wide.yml keeps the weekly
+  # exact run and the visual comparison.
   import-corpus-wide:
     name: Import corpus, wide set
     permissions:
@@ -99,7 +102,7 @@ jobs:
           path: ${{ runner.temp }}/import-cache
           key: import-wide-${{ hashFiles('tests/import-corpus/sources.json') }}
       - name: Migrate, compile, open and render each wide sample
-        run: python tests/import-corpus/run.py --set wide --headless --cache "${{ runner.temp }}/import-cache"
+        run: python tests/import-corpus/run.py --set wide --headless --regressions-only --cache "${{ runner.temp }}/import-cache"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
