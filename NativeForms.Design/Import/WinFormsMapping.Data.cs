@@ -236,6 +236,10 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("ColumnCount", "RowCount"),
         Enum("CellBorderStyle"),
+        Enum("GrowStyle"),
+      ],
+      Events = [
+        SameWith("CellPaint", "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.CellBounds, e.Column, e.Row and e.ClipRectangle carry over."),
       ],
       Methods = [
         ..Same("ColumnStyles.Add", "RowStyles.Add"),
@@ -243,22 +247,33 @@ public sealed partial class WinFormsMapping {
     },
     Map("GroupBox", "Control", "GroupBox") with {
       Properties = [
+        Enum("FlatStyle"),
         Drop("UseCompatibleTextRendering", TextRendering),
       ],
     },
     Map("SplitContainer", "ContainerControl", "SplitContainer") with {
       Properties = [
-        ..Same("Panel1Collapsed", "Panel1MinSize", "Panel2Collapsed", "Panel2MinSize", "SplitterDistance", "SplitterWidth"),
+        ..Same("IsSplitterFixed", "Panel1Collapsed", "Panel1MinSize", "Panel2Collapsed", "Panel2MinSize", "SplitterDistance", "SplitterIncrement", "SplitterWidth"),
+        Enum("BorderStyle"),
         Enum("FixedPanel"),
         Enum("Orientation"),
       ],
       Events = [
-        Handler("SplitterMoved", "EventArgs", "The new position is read from SplitterDistance."),
+        ..Same("SplitterMoved", "SplitterMoving"),
       ],
       Methods = [
         ..Same("Panel1.Controls.Add", "Panel2.Controls.Add"),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
+    Map("Splitter", "Control", "Splitter") with {
+      Properties = [
+        ..Same("MinExtra", "MinSize"),
+        Enum("BorderStyle"),
+      ],
+      Events = [
+        ..Same("SplitterMoved", "SplitterMoving"),
       ],
     },
     Map("SplitterPanel", "Panel", "Panel") with {
@@ -843,7 +858,6 @@ public sealed partial class WinFormsMapping {
     Missing("BindingNavigator", "ToolStrip", WinFormsFallback.Placeholder, "No record navigator; NativeForms binds to view models (Bind) instead of currency managers."),
     Missing("BindingSource", Component, WinFormsFallback.ConditionalCode, "No currency manager; bind to a view model member with Bind."),
     Missing("MdiClient", "Control", WinFormsFallback.Placeholder, "NativeForms has no MDI."),
-    Missing("Splitter", "Control", WinFormsFallback.Placeholder, "Use SplitContainer."),
     Missing("PrintPreviewControl", "Control", WinFormsFallback.Placeholder, "No printing support."),
     Missing("PrintPreviewDialog", "Form", WinFormsFallback.ConditionalCode, "No printing support."),
     Missing("PrintDialog", "CommonDialog", WinFormsFallback.ConditionalCode, "No printing support."),
@@ -938,6 +952,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("TabAppearance", "TabAppearance", "Normal", "Buttons", "FlatButtons"),
     EnumMap("TabDrawMode", "TabDrawMode", "Normal", "OwnerDrawFixed"),
     EnumMap("TabSizeMode", "TabSizeMode", "Normal", "FillToRight", "Fixed"),
+    EnumMap("TableLayoutPanelGrowStyle", "TableLayoutPanelGrowStyle", "FixedSize", "AddRows", "AddColumns"),
     EnumMap("TableLayoutPanelCellBorderStyle", "TableLayoutPanelCellBorderStyle", "None", "Single", "Inset=Single", "InsetDouble=Single", "Outset=Single", "OutsetDouble=Single", "OutsetPartial=Single"),
     EnumMap("TextImageRelation", "Drawing.TextImageRelation", "Overlay", "ImageAboveText", "TextAboveImage", "ImageBeforeText", "TextBeforeImage"),
     EnumMap("TickStyle", "TickStyle", "None", "TopLeft", "BottomRight", "Both"),

@@ -1500,6 +1500,187 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_a_split_container_using_the_WinForms_splitter_members_Then_the_import_carries_them_over_and_the_designer_reopens_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Browser.Designer.cs"] = """
+        namespace Store;
+        partial class Browser {
+          private void InitializeComponent() {
+            this.split = new System.Windows.Forms.SplitContainer();
+            this.SuspendLayout();
+            this.split.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
+            this.split.IsSplitterFixed = true;
+            this.split.SplitterIncrement = 10;
+            this.split.SplitterMoving += new System.Windows.Forms.SplitterCancelEventHandler(this.Moving);
+            this.split.SplitterMoved += new System.Windows.Forms.SplitterEventHandler(this.Moved);
+            this.Controls.Add(this.split);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.SplitContainer split;
+        }
+        """,
+      ["Browser.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Browser : Form {
+          public Browser() { InitializeComponent(); }
+          private void Moving(object sender, SplitterCancelEventArgs e) { e.Cancel = e.SplitX < e.MouseCursorX - 100; e.SplitY = e.MouseCursorY; }
+          private void Moved(object sender, SplitterEventArgs e) { Text = $"{e.X},{e.Y} {e.SplitX},{e.SplitY}"; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Browser.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("WINFORMS_ORIGINAL"), converted);
+      Assert.That(converted, Does.Contain("split.SplitterMoving +=").And.Contain("split.SplitterMoved +="));
+      Assert.That(result.Files["Browser.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Browser.cs"]);
+    });
+
+    var split = (SplitContainer)DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog).Find("split")!;
+    Assert.Multiple(() => {
+      Assert.That(split.BorderStyle, Is.EqualTo(BorderStyle.Fixed3D));
+      Assert.That(split.IsSplitterFixed, Is.True);
+      Assert.That(split.SplitterIncrement, Is.EqualTo(10));
+    });
+  }
+
+  [Test]
+  public void Given_a_classic_splitter_Then_it_converts_to_the_toolkit_splitter_and_the_designer_reopens_it() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Viewer.Designer.cs"] = """
+        namespace Store;
+        partial class Viewer {
+          private void InitializeComponent() {
+            this.list = new System.Windows.Forms.Panel();
+            this.splitter = new System.Windows.Forms.Splitter();
+            this.SuspendLayout();
+            this.list.Dock = System.Windows.Forms.DockStyle.Right;
+            this.list.Size = new System.Drawing.Size(160, 450);
+            this.splitter.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.splitter.Dock = System.Windows.Forms.DockStyle.Right;
+            this.splitter.Location = new System.Drawing.Point(637, 0);
+            this.splitter.MinExtra = 50;
+            this.splitter.MinSize = 40;
+            this.splitter.Name = "splitter";
+            this.splitter.Size = new System.Drawing.Size(3, 450);
+            this.splitter.TabIndex = 1;
+            this.splitter.TabStop = false;
+            this.splitter.SplitterMoving += new System.Windows.Forms.SplitterEventHandler(this.Moving);
+            this.splitter.SplitterMoved += new System.Windows.Forms.SplitterEventHandler(this.Moved);
+            this.Controls.Add(this.splitter);
+            this.Controls.Add(this.list);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.Panel list;
+          private System.Windows.Forms.Splitter splitter;
+        }
+        """,
+      ["Viewer.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Viewer : Form {
+          public Viewer() { InitializeComponent(); }
+          private void Moving(object sender, SplitterEventArgs e) { e.SplitX = System.Math.Max(e.SplitX, 200); }
+          private void Moved(object sender, SplitterEventArgs e) { Text = $"{e.X},{e.Y} {e.SplitX},{e.SplitY} {splitter.SplitPosition}"; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Viewer.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("WINFORMS_ORIGINAL"), converted);
+      Assert.That(converted, Does.Contain("new global::Hawkynt.NativeForms.Splitter()").And.Not.Contain("MigratedFrom"), converted);
+      Assert.That(converted, Does.Contain("splitter.SplitterMoving +=").And.Contain("splitter.SplitterMoved +="));
+      Assert.That(result.Files["Viewer.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Viewer.cs"]);
+    });
+
+    var splitter = (Splitter)DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog).Find("splitter")!;
+    Assert.Multiple(() => {
+      Assert.That(splitter.BorderStyle, Is.EqualTo(BorderStyle.FixedSingle));
+      Assert.That(splitter.Dock, Is.EqualTo(DockStyle.Right));
+      Assert.That(splitter.MinExtra, Is.EqualTo(50));
+      Assert.That(splitter.MinSize, Is.EqualTo(40));
+    });
+  }
+
+  [Test]
+  public void Given_a_table_with_a_grow_style_and_cell_painting_Then_the_import_carries_them_over_and_the_designer_reopens_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Sheet.Designer.cs"] = """
+        namespace Store;
+        partial class Sheet {
+          private void InitializeComponent() {
+            this.table = new System.Windows.Forms.TableLayoutPanel();
+            this.SuspendLayout();
+            this.table.ColumnCount = 2;
+            this.table.GrowStyle = System.Windows.Forms.TableLayoutPanelGrowStyle.AddColumns;
+            this.table.RowCount = 2;
+            this.table.CellPaint += new System.Windows.Forms.TableLayoutCellPaintEventHandler(this.PaintCell);
+            this.Controls.Add(this.table);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TableLayoutPanel table;
+        }
+        """,
+      ["Sheet.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Sheet : Form {
+          public Sheet() { InitializeComponent(); }
+          private void PaintCell(object sender, TableLayoutCellPaintEventArgs e) { Text = $"{e.Column},{e.Row} {e.CellBounds} {e.ClipRectangle}"; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Sheet.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("WINFORMS_ORIGINAL"), converted);
+      Assert.That(converted, Does.Contain("global::Hawkynt.NativeForms.TableLayoutPanelGrowStyle.AddColumns").And.Contain("table.CellPaint +="));
+      Assert.That(result.Files["Sheet.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Sheet.cs"]);
+    });
+
+    var table = (TableLayoutPanel)DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog).Find("table")!;
+    Assert.That(table.GrowStyle, Is.EqualTo(TableLayoutPanelGrowStyle.AddColumns));
+  }
+
+  [Test]
+  public void Given_a_flat_group_box_Then_the_import_keeps_its_flat_style_and_the_designer_reopens_it() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Options.Designer.cs"] = """
+        namespace Store;
+        partial class Options {
+          private void InitializeComponent() {
+            this.group = new System.Windows.Forms.GroupBox();
+            this.SuspendLayout();
+            this.group.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.group.Text = "Proxy";
+            this.Controls.Add(this.group);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.GroupBox group;
+        }
+        """,
+      ["Options.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Options : Form {
+          public Options() { InitializeComponent(); }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Options.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.That(converted, Does.Contain("this.group.FlatStyle = global::Hawkynt.NativeForms.FlatStyle.Flat;").And.Not.Contain("WINFORMS_ORIGINAL"), converted);
+    var group = (GroupBox)DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog).Find("group")!;
+    Assert.That(group.FlatStyle, Is.EqualTo(FlatStyle.Flat));
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

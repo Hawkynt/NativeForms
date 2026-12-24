@@ -539,7 +539,8 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `Panel` (owner) — background, `BorderStyle` (None/FixedSingle/Fixed3D), real nested
       children, `AutoScroll` (see the dedicated box below)
 - [~] `GroupBox` (native frame, or owner-drawn — §12) — themed frame + caption, caption image (icon before the text in the
-      frame gap), real nested children done; child inset/layout convenience pending
+      frame gap), real nested children, `FlatStyle` (`Standard`/`System` promote, `Flat`/`Popup` paint; mapped from
+      WinForms, #454) done; child inset/layout convenience pending
 - [~] `TabControl` / `TabPage` (owner, themed header strip; pages host real nested children)
   - [x] Tab headers with **icon + text** (`ImageList` + per-page `ImageIndex`), accent underline
         on the active tab, hover feedback
@@ -562,7 +563,13 @@ strategy (may differ per platform; note exceptions inline).
         `RightToLeftLayout` goes with the mirrored layout of #456
 - [x] `SplitContainer` (owner) — horizontal/vertical orientation, live splitter drag +
       `SplitterMoved`, min-size clamps (deferred until the container has a size, so a distance set
-      before the form is shown survives), keyboard splitter movement
+      before the form is shown survives), keyboard splitter movement; `BorderStyle`, `IsSplitterFixed`,
+      `SplitterIncrement`, cancelable `SplitterMoving` (`SplitterCancelEventArgs`) and `SplitterMoved` with the
+      position (`SplitterEventArgs`), all mapped from WinForms (#454)
+- [x] `Splitter` (owner) — the classic bar docked beside a sibling docked to the same edge: a live drag
+      resizes that sibling within `MinSize`/`MinExtra`, `SplitPosition`, `SplitterMoving`/`SplitterMoved`
+      (`SplitterEventArgs`, `SplitX`/`SplitY` changeable while moving), Escape cancels a drag, arrow keys after
+      a click, the thickness kept across a dock change; WinForms' `Splitter` imports as it is (#454)
 - [x] `DockPanel` / `DockContent` (owner) — Visual-Studio-style docking manager: a lazy layout tree of
       splitter regions whose leaves are tab groups, a central document well, panes docked to any edge
       (tabbed + splittered), `Floating` panes in real top-level windows (secondary windows no longer
@@ -593,8 +600,10 @@ strategy (may differ per platform; note exceptions inline).
 - [~] `FlowLayoutPanel` (all four `FlowDirection`s, `WrapContents`, `Control.Margin`,
       AutoScroll interplay) and `TableLayoutPanel` (absolute/percent/auto-size styles, spans,
       auto-placement, cell borders, in-cell Dock/Anchor for explicitly assigned children,
-      `Controls.Add(control, column, row)` via `TableLayoutControlCollection`) done;
-      grid auto-grow and invisible-child skip pending
+      `Controls.Add(control, column, row)` via `TableLayoutControlCollection`, `GrowStyle` auto-grow
+      (`AddRows`/`AddColumns` with WinForms' placement, `FixedSize` refusing a control for a full table with
+      `ArgumentException`), `CellPaint` per cell with reused `IGraphics`-based args (#454)) done;
+      invisible-child skip pending
 - [x] `Panel.AutoScroll` — themed scrollbars (shared `ScrollBarRenderer`), wheel + thumb drag,
       children scrolled via the logical→peer bounds mapping seam (`AutoScrollPosition`). Hiding
       overflow releases the scrollbars and clamps the offset and child peer bounds (#356)
@@ -2050,6 +2059,7 @@ same commit. `—` = not applicable.
 | `GroupBox` (caption image, nesting)                                              | ✔     | ✔    | [controls/groupbox.md](controls/groupbox.md)                                                         |
 | `TabControl` / `TabPage`                                                         | ✔     | ✔    | [controls/tabcontrol.md](controls/tabcontrol.md)                                                     |
 | `SplitContainer`                                                                 | ✔     | ✔    | [controls/splitcontainer.md](controls/splitcontainer.md)                                             |
+| `Splitter` (docked bar resizing its docked neighbour)                            | ✔     | ✔    | [controls/splitter.md](controls/splitter.md)                                                         |
 | `Expander`                                                                       | ✔     | ✔    | [controls/expander.md](controls/expander.md)                                                         |
 | `Accordion` / `AccordionPane`                                                    | ✔     | ✔    | [controls/accordion.md](controls/accordion.md)                                                       |
 | `Ribbon` (tabs, groups, items + fields, group/tab flyouts, minimize-to-strip)    | ✔     | ✔    | [controls/ribbon.md](controls/ribbon.md)                                                             |

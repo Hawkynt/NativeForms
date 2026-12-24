@@ -49,10 +49,31 @@ public class GroupBox : OwnerDrawnControl {
   public override bool IsNativeWidget => _native is not null;
 
   /// <summary>
-  /// Whether the current property values are all expressible by a platform frame. A stock frame's
-  /// caption is text, so an <see cref="Image"/> beside it keeps the painter.
+  /// How the frame is drawn. <see cref="FlatStyle.Standard"/> (the default) and <see cref="FlatStyle.System"/>
+  /// take the platform's frame where the backend offers one, as a <see cref="Button"/> does;
+  /// <see cref="FlatStyle.Flat"/> and <see cref="FlatStyle.Popup"/> always paint the toolkit's single-line
+  /// frame in the theme's colours. Changing it on a live control swaps the peer, keeping the children.
   /// </summary>
-  private bool IsNativeEligible => this.Image is null;
+  public FlatStyle FlatStyle {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      if (this.IsNativeWidget != this.WouldBeNative)
+        this.RerealizePeer();
+
+      this.Invalidate();
+    }
+  } = FlatStyle.Standard;
+
+  /// <summary>
+  /// Whether the current property values are all expressible by a platform frame. A stock frame's
+  /// caption is text, so an <see cref="Image"/> beside it keeps the painter, and a flat look is the
+  /// painter's by definition.
+  /// </summary>
+  private bool IsNativeEligible => this.Image is null && this.FlatStyle is FlatStyle.Standard or FlatStyle.System;
 
   /// <summary>What <see cref="IsNativeWidget"/> would be if the peer were built right now.</summary>
   private bool WouldBeNative

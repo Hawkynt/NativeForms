@@ -1,11 +1,11 @@
 # TableLayoutPanel
 
 > A [`Panel`](panel.md) that slices its client area into a `ColumnCount` × `RowCount` grid and fills
+> each child into its cell minus the child's `Margin` — tracks sized by absolute, percent or
+> auto-size styles, explicit cell positions and spans, row-major auto-placement for the rest, rows or
+> columns added when the grid is full, per-cell painting, and an optional themed cell grid.
 
 ![TableLayoutPanel in the NativeForms demo](../screenshots/05-layout.png)
-> each child into its cell minus the child's `Margin` — tracks sized by absolute, percent or
-> auto-size styles, explicit cell positions and spans, row-major auto-placement for the rest, and an
-> optional themed cell grid.
 
 `Hawkynt.NativeForms.TableLayoutPanel` · strategy: **owner-drawn** · peer: `ICanvasPeer`
 
@@ -21,6 +21,11 @@ table.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
 var wide = new Button { Text = "Spans both columns", Margin = new(3) };
 table.Controls.AddRange(wide, new Button { Text = "A", Margin = new(3) }, new Button { Text = "B", Margin = new(3) });
 table.SetColumnSpan(wide, 2);           // row 0 entirely; A and B auto-place into row 1
+table.Controls.Add(new Button { Text = "C", Margin = new(3) }); // GrowStyle.AddRows lays out a third row for it
+table.CellPaint += (_, e) => {
+  if (e.Row == 0)
+    e.Graphics.FillRectangle(Color.LightYellow, e.CellBounds);
+};
 form.Controls.Add(table);
 ```
 
@@ -33,8 +38,15 @@ form.Controls.Add(table);
 | `CellBorderStyle` | `TableLayoutPanelCellBorderStyle` | `None` | The grid lines painted between cells; `Single` insets every cell by one pixel per line. |
 | `ColumnCount` | `int` | `1` | The number of columns; coerced to at least one. |
 | `ColumnStyles` | `TableLayoutStyleCollection<ColumnStyle>` | empty | The sizing rules per column, in track order. |
+| `GrowStyle` | `TableLayoutPanelGrowStyle` | `AddRows` | What a child no free cell can hold does: `AddRows` lays out rows below, `AddColumns` columns to the right (`ColumnCount`/`RowCount` keep their values, as in WinForms); `FixedSize` makes adding a control to a full table throw `ArgumentException`. |
 | `RowCount` | `int` | `1` | The number of rows; coerced to at least one. |
 | `RowStyles` | `TableLayoutStyleCollection<RowStyle>` | empty | The sizing rules per row, in track order. |
+
+### Events
+
+| Event | Description |
+|---|---|
+| `CellPaint` | `TableLayoutCellPaintEventArgs`: raised for every laid-out cell, row by row, after the background and before the grid lines, with `Graphics` (the toolkit's `IGraphics`, clipped to the grid's area), `ClipRectangle`, `CellBounds` (inside the grid lines, scrolled with the content), `Column` and `Row`. One argument instance is reused for every cell and frame. |
 
 ### Methods
 
@@ -67,6 +79,13 @@ auto-sized tracks). Tracks beyond the styled ones share the remaining space equa
   without one scan row-major for the next run of free cells their spans fit into. A child no free
   cell can hold keeps its bounds untouched. Each placed child fills its cell (or span) minus its
   `Margin`.
+- **Growing.** With `AddRows` the layout adds rows until every auto-placed child has a cell. With
+  `AddColumns` it starts from as many columns as the children's cells need for `RowCount` rows (at
+  least the widest span or pinned column) and adds one until they all fit, filling row by row, then
+  lays out at least `ColumnCount` columns — WinForms' own algorithm, so a `1 × 2` table with three
+  children puts them in two columns. The added tracks are unstyled and share the space left. `FixedSize`
+  checks when a control is added: if the cells the children take (spans included) would outnumber the
+  grid's, the add throws and nothing changes. A grid made smaller later leaves out what no longer fits.
 - **Track sizing.** Auto-sized tracks measure each single-span child's *externally set* size — the
   layout pass itself resizes children to their cells, so the size a child had when it joined or was
   last resized from outside is what counts. Percent tracks split the leftover by weight, the last
@@ -79,14 +98,16 @@ auto-sized tracks). Tracks beyond the styled ones share the remaining space equa
 - Re-layout triggers: panel resize, `Controls.Add`/`Remove`, a child's `Bounds` or `Margin` change,
   `ColumnCount`/`RowCount`, `CellBorderStyle`, style edits and cell/span assignments. The pass is a
   single deterministic sweep over reused buffers — no per-layout allocation once warm.
-- Not yet implemented (see [docs/PRD.md](../PRD.md) §7.2): grid auto-grow, skipping invisible
-  children, and `Anchor`/`Dock` interplay.
+- Not yet implemented (see [docs/PRD.md](../PRD.md) §7.2): skipping invisible children, and
+  `Anchor`/`Dock` interplay.
 
 ## Differences from System.Windows.Forms.TableLayoutPanel
 
-- **No `GrowStyle`** — the grid never adds rows or columns on overflow. Explicit cell positions past
-  the grid are clamped into it; an auto-placed child no free run of cells can hold is simply not
-  laid out and keeps its current bounds.
+- **`GrowStyle.FixedSize` throws on the add**, not on the next layout: WinForms checks while laying
+  out (so after `ResumeLayout`, or when `RowCount` is lowered), NativeForms when the control joins.
+- Explicit cell positions past the grid are clamped into it; WinForms' `AddRows`/`AddColumns` grow
+  the grid to reach them in the growing direction (NativeForms does so only for `AddColumns`).
+- **`CellPaint` draws on the toolkit's `IGraphics`**, not a GDI+ `Graphics`.
 - **`SetCellPosition(control, column, row)` takes an int pair**, not a
   `TableLayoutPanelCellPosition` argument (the struct exists as `GetCellPosition`'s return type).
 - A child's `Anchor`/`Dock` inside its cell is not honored yet (each child fills cell minus

@@ -26,6 +26,7 @@ public class ControlCollection : IReadOnlyList<Control> {
   /// </summary>
   public void Add(Control control) {
     ArgumentNullException.ThrowIfNull(control);
+    _owner.NotifyChildAdding(control);
     var before = control.CaptureAmbient();
     control.Parent = _owner;
     _items.Add(control);

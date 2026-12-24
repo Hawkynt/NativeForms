@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 36 |
-| partial | 26 |
-| unsupported | 31 |
+| mapped | 39 |
+| partial | 24 |
+| unsupported | 30 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 794 |
+| native | 806 |
 | translate | 5 |
 | compat | 2 |
 | drop | 24 |
 | unsupported | 13 |
-| not mapped yet | 571 |
+| not mapped yet | 559 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -79,7 +79,7 @@ only where its behaviour is clear.
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
 | `Form` | `Form` | partial | 29/34 | 20/23 |
-| `GroupBox` | `GroupBox` | partial | 1/4 | 0/1 |
+| `GroupBox` | `GroupBox` | partial | 2/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
 | `ImageList` | `ImageList` | partial | 4/5 | – |
@@ -108,15 +108,15 @@ only where its behaviour is clear.
 | `RadioButton` | `RadioButton` | mapped | 4/4 | 2/2 |
 | `RichTextBox` | `RichTextBox` | mapped | 8/8 | 7/7 |
 | `SaveFileDialog` | `SaveFileDialog` | mapped | 4/4 | – |
-| `SplitContainer` | `SplitContainer` | partial | 10/13 | 1/2 |
-| `Splitter` | – | unsupported | 0/3 | 0/2 |
+| `SplitContainer` | `SplitContainer` | mapped | 13/13 | 2/2 |
+| `Splitter` | `Splitter` | mapped | 3/3 | 2/2 |
 | `SplitterPanel` | `Panel` | mapped | – | – |
 | `StatusBar` | – | unsupported | 0/3 | 0/2 |
 | `StatusBarPanel` | – | unsupported | 0/11 | – |
 | `StatusStrip` | `StatusStrip` | mapped | 1/1 | – |
 | `TabControl` | `TabControl` | partial | 10/11 | 6/7 |
 | `TabPage` | `TabPage` | mapped | 4/4 | – |
-| `TableLayoutPanel` | `TableLayoutPanel` | partial | 3/4 | 0/1 |
+| `TableLayoutPanel` | `TableLayoutPanel` | mapped | 4/4 | 1/1 |
 | `TextBox` | `TextBox` | mapped | 10/10 | 1/1 |
 | `ThreadExceptionDialog` | – | unsupported | – | – |
 | `Timer` | `Timer` | mapped | 3/3 | 1/1 |
@@ -169,7 +169,6 @@ only where its behaviour is clear.
 | `PrintDocument` | `#if WINFORMS_ORIGINAL` | No printing support. |
 | `PrintPreviewControl` | placeholder | No printing support. |
 | `PrintPreviewDialog` | `#if WINFORMS_ORIGINAL` | No printing support. |
-| `Splitter` | placeholder | Use SplitContainer. |
 | `StatusBar` | placeholder | Removed from .NET; use StatusStrip. |
 | `StatusBarPanel` | `#if WINFORMS_ORIGINAL` | Removed from .NET; use ToolStripStatusLabel. |
 | `ThreadExceptionDialog` | `#if WINFORMS_ORIGINAL` | Created in code, not designed; NativeForms has no stock exception dialog. |
@@ -372,9 +371,10 @@ Derives from `ContainerControl`.
 Derives from `Control`.
 
 - Properties:
+  - mapped: `FlatStyle` (enum)
   - dropped:
     - `UseCompatibleTextRendering`: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
-  - not mapped yet: `AutoSize`, `AutoSizeMode`, `FlatStyle`
+  - not mapped yet: `AutoSize`, `AutoSizeMode`
 
 - Events:
   - not mapped yet: `AutoSizeChanged`
@@ -618,24 +618,31 @@ Derives from `FileDialog`.
 - Properties:
   - mapped: `CheckWriteAccess`, `CreatePrompt`, `ExpandedMode`, `OverwritePrompt`
 
-### `SplitContainer` → `SplitContainer` (partial)
+### `SplitContainer` → `SplitContainer` (mapped)
 
 Derives from `ContainerControl`.
 
 - Properties:
-  - mapped: `FixedPanel` (enum), `Orientation` (enum), `Panel1` (through `Panel1.Controls.Add`), `Panel1Collapsed`, `Panel1MinSize`, `Panel2` (through `Panel2.Controls.Add`), `Panel2Collapsed`, `Panel2MinSize`, `SplitterDistance`, `SplitterWidth`
-  - not mapped yet: `BorderStyle`, `IsSplitterFixed`, `SplitterIncrement`
+  - mapped: `BorderStyle` (enum), `FixedPanel` (enum), `IsSplitterFixed`, `Orientation` (enum), `Panel1` (through `Panel1.Controls.Add`), `Panel1Collapsed`, `Panel1MinSize`, `Panel2` (through `Panel2.Controls.Add`), `Panel2Collapsed`, `Panel2MinSize`, `SplitterDistance`, `SplitterIncrement`, `SplitterWidth`
 
 - Events:
-  - mapped with a difference:
-    - `SplitterMoved` (handler takes `EventArgs`): The new position is read from SplitterDistance.
-  - not mapped yet: `SplitterMoving`
+  - mapped: `SplitterMoved`, `SplitterMoving`
 
 - Methods:
   - mapped: `Panel1.Controls.Add`, `Panel2.Controls.Add`
   - dropped:
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+
+### `Splitter` → `Splitter` (mapped)
+
+Derives from `Control`.
+
+- Properties:
+  - mapped: `BorderStyle` (enum), `MinExtra`, `MinSize`
+
+- Events:
+  - mapped: `SplitterMoved`, `SplitterMoving`
 
 ### `SplitterPanel` → `Panel` (mapped)
 
@@ -675,16 +682,16 @@ Derives from `Panel`.
   - dropped:
     - `UseVisualStyleBackColor`: NativeForms always draws in the current theme; there is no classic look to opt out of.
 
-### `TableLayoutPanel` → `TableLayoutPanel` (partial)
+### `TableLayoutPanel` → `TableLayoutPanel` (mapped)
 
 Derives from `Panel`.
 
 - Properties:
-  - mapped: `CellBorderStyle` (enum), `ColumnCount`, `RowCount`
-  - not mapped yet: `GrowStyle`
+  - mapped: `CellBorderStyle` (enum), `ColumnCount`, `GrowStyle` (enum), `RowCount`
 
 - Events:
-  - not mapped yet: `CellPaint`
+  - mapped with a difference:
+    - `CellPaint`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.CellBounds, e.Column, e.Row and e.ClipRectangle carry over.
 
 - Methods:
   - mapped: `ColumnStyles.Add`, `RowStyles.Add`
@@ -1198,6 +1205,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.TabDrawMode` | `Hawkynt.NativeForms.TabDrawMode` | – | – |
 | `System.Windows.Forms.TabSizeMode` | `Hawkynt.NativeForms.TabSizeMode` | – | – |
 | `System.Windows.Forms.TableLayoutPanelCellBorderStyle` | `Hawkynt.NativeForms.TableLayoutPanelCellBorderStyle` | `Inset` → `Single`, `InsetDouble` → `Single`, `Outset` → `Single`, `OutsetDouble` → `Single`, `OutsetPartial` → `Single` | – |
+| `System.Windows.Forms.TableLayoutPanelGrowStyle` | `Hawkynt.NativeForms.TableLayoutPanelGrowStyle` | – | – |
 | `System.Windows.Forms.TextImageRelation` | `Hawkynt.NativeForms.Drawing.TextImageRelation` | – | – |
 | `System.Windows.Forms.TickStyle` | `Hawkynt.NativeForms.TickStyle` | – | – |
 | `System.Windows.Forms.ToolStripDropDownDirection` | `Hawkynt.NativeForms.ToolStripDropDownDirection` | – | – |

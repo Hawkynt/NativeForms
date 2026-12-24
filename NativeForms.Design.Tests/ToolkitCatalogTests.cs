@@ -216,6 +216,39 @@ internal sealed class ToolkitCatalogTests {
     });
   }
 
+  // #454: the container members WinForms forms set reach the property grid, and the Splitter the toolbox.
+  [TestCase("SplitContainer", "BorderStyle")]
+  [TestCase("SplitContainer", "IsSplitterFixed")]
+  [TestCase("SplitContainer", "SplitterIncrement")]
+  [TestCase("Splitter", "BorderStyle")]
+  [TestCase("Splitter", "MinSize")]
+  [TestCase("Splitter", "MinExtra")]
+  [TestCase("Splitter", "Dock")]
+  [TestCase("TableLayoutPanel", "GrowStyle")]
+  [TestCase("GroupBox", "FlatStyle")]
+  public void Given_AContainer_When_Listed_Then_ThePropertyIsBrowsable(string type, string property)
+    => Assert.That(Catalog.Find(type)?.FindProperty(property), Is.Not.Null);
+
+  [TestCase("SplitContainer", "SplitterMoving", "SplitterCancelEventArgs")]
+  [TestCase("SplitContainer", "SplitterMoved", "SplitterEventArgs")]
+  [TestCase("Splitter", "SplitterMoving", "SplitterEventArgs")]
+  [TestCase("Splitter", "SplitterMoved", "SplitterEventArgs")]
+  [TestCase("TableLayoutPanel", "CellPaint", "TableLayoutCellPaintEventArgs")]
+  public void Given_AContainer_When_EventsAreListed_Then_TheEventCarriesItsArguments(string type, string name, string arguments)
+    => Assert.That(Catalog.Find(type)?.FindEvent(name)?.ArgumentsTypeName, Does.EndWith("." + arguments));
+
+  [Test]
+  public void Given_Splitter_When_Listed_Then_TheToolboxOffersItUnderContainersAndLayout() {
+    var splitter = Catalog.Find("Splitter");
+    Assert.That(splitter, Is.Not.Null);
+    Assert.Multiple(() => {
+      Assert.That(splitter!.Category, Is.EqualTo("Containers and layout"));
+      Assert.That(Catalog.Toolbox, Does.Contain(splitter));
+      Assert.That(splitter.FindProperty("SplitPosition"), Is.Null, "the target's size is what a form stores");
+      Assert.That(splitter.GetDefaultValue(Property(splitter, "Dock")), Is.EqualTo(DockStyle.Left));
+    });
+  }
+
   [Test]
   public void Given_Components_When_Listed_Then_TheyAreInTheComponentsCategory() {
     var timer = Catalog.Find("Timer");

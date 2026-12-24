@@ -2194,6 +2194,10 @@ public abstract partial class Control {
   /// base schedules a layout pass, so plain containers reflow their Anchor/Dock children.</summary>
   private protected virtual void OnBoundsChanged() => this.PerformLayout(this, nameof(this.Bounds));
 
+  /// <summary>Called before <paramref name="child"/> joins <see cref="Controls"/>: a container that cannot take
+  /// it throws here, while nothing has changed yet.</summary>
+  private protected virtual void OnChildAdding(Control child) { }
+
   /// <summary>
   /// Hook for layout containers: a child joined <see cref="Controls"/>. The base lays out only when
   /// the new child <see cref="Dock"/>s — a docked child claims edge space and shifts its siblings, so
@@ -2430,6 +2434,9 @@ public abstract partial class Control {
       child.Bounds = new(x, y, width, height);
     }
   }
+
+  /// <summary>Routes <see cref="ControlCollection.Add"/> to the <see cref="OnChildAdding"/> hook.</summary>
+  internal void NotifyChildAdding(Control child) => this.OnChildAdding(child);
 
   /// <summary>Routes <see cref="ControlCollection.Add"/> to the <see cref="OnChildAdded"/> hook.</summary>
   internal void NotifyChildAdded(Control child) => this.OnChildAdded(child);

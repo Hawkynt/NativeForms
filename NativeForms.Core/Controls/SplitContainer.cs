@@ -6,8 +6,9 @@ namespace Hawkynt.NativeForms;
 /// <summary>
 /// An owner-drawn container split into two <see cref="Panel"/>s by a draggable bar. The panels are
 /// permanent nested children; the splitter is the only strip of the control's own surface left
-/// exposed, so mouse input there drags it — with live relayout while the button is held and a single
-/// <see cref="SplitterMoved"/> once it is released. Arrow keys nudge the splitter when it has focus.
+/// exposed, so mouse input there drags it — with live relayout while the button is held, a cancelable
+/// <see cref="SplitterMoving"/> before every step and a single <see cref="SplitterMoved"/> once it is released.
+/// Arrow keys nudge the splitter when it has focus.
 /// </summary>
 [DesignerCategory("Containers and layout")]
 public class SplitContainer : OwnerDrawnControl {
@@ -18,7 +19,12 @@ public class SplitContainer : OwnerDrawnControl {
 
   private int _splitterDistance = 50;
   private bool _dragging;
-  private int _dragOffset;
+
+  /// <summary>The pointer's split-axis coordinate when the drag started.</summary>
+  private int _dragAnchor;
+
+  /// <summary>The distance when the drag started; <see cref="SplitterIncrement"/> steps count from it.</summary>
+  private int _dragStartDistance;
 
   /// <summary>Whether the sizing cursor is currently pushed, so a move across the band only talks
   /// to the peer on an actual transition.</summary>
@@ -52,7 +58,7 @@ public class SplitContainer : OwnerDrawnControl {
         return;
 
       field = value;
-      _lastExtent = value == Orientation.Vertical ? this.Width : this.Height;
+      _lastExtent = this.Extent;
       this.LayoutPanels();
       this.Invalidate();
     }
@@ -132,6 +138,55 @@ public class SplitContainer : OwnerDrawnControl {
     }
   } = 4;
 
+  /// <summary>
+  /// The border drawn around the whole container. The panels and the bar lie inside it, so
+  /// <see cref="SplitterDistance"/> counts from the inner edge of the border.
+  /// </summary>
+  public BorderStyle BorderStyle {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      _lastExtent = this.Extent; // the border is no resize: FixedPanel has nothing to absorb
+      this.ApplyDistance(_splitterDistance);
+      this.LayoutPanels();
+      this.Invalidate();
+    }
+  } = BorderStyle.None;
+
+  /// <summary>
+  /// Whether the bar is locked: the pointer can neither drag it nor shows the sizing cursor over it, and the
+  /// arrow keys leave it alone. <see cref="SplitterDistance"/> can still be set in code.
+  /// </summary>
+  public bool IsSplitterFixed {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      if (value) {
+        _dragging = false;
+        this.UpdateSplitterCursor(false);
+      }
+    }
+  }
+
+  /// <summary>
+  /// The step in pixels the bar moves by: a drag moves it in whole steps from where it started, an arrow key
+  /// by the smallest whole number of steps that is at least 8 px. At least 1; the default 1 follows the pointer.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is less than 1.</exception>
+  public int SplitterIncrement {
+    get => field;
+    set {
+      ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+      field = value;
+    }
+  } = 1;
+
   /// <summary>The smallest size <see cref="Panel1"/> may be squeezed to.</summary>
   public int Panel1MinSize {
     get => field;
@@ -150,14 +205,34 @@ public class SplitContainer : OwnerDrawnControl {
     }
   } = 25;
 
-  /// <summary>Raised when a splitter move is committed (mouse release or keyboard nudge).</summary>
-  public event EventHandler? SplitterMoved;
+  /// <summary>
+  /// Raised before each step of a drag or keyboard nudge with the position the bar is about to take; set
+  /// <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> to keep it where it is for that step, or change
+  /// <see cref="SplitterCancelEventArgs.SplitX"/>/<see cref="SplitterCancelEventArgs.SplitY"/> to move it elsewhere.
+  /// </summary>
+  public event EventHandler<SplitterCancelEventArgs>? SplitterMoving;
+
+  /// <summary>Raised when a splitter move is committed (mouse release or keyboard nudge), with the pointer and the bar's new upper-left corner.</summary>
+  public event EventHandler<SplitterEventArgs>? SplitterMoved;
 
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>Raises <see cref="SplitterMoving"/>.</summary>
+  protected virtual void OnSplitterMoving(SplitterCancelEventArgs e) => this.SplitterMoving?.Invoke(this, e);
+
   /// <summary>Raises <see cref="SplitterMoved"/>.</summary>
-  protected virtual void OnSplitterMoved(EventArgs e) => this.SplitterMoved?.Invoke(this, e);
+  protected virtual void OnSplitterMoved(SplitterEventArgs e) => this.SplitterMoved?.Invoke(this, e);
+
+  /// <summary>The border's thickness on each side: 1 for <see cref="BorderStyle.FixedSingle"/>, 2 for <see cref="BorderStyle.Fixed3D"/>.</summary>
+  private int BorderWidth => this.BorderStyle switch {
+    BorderStyle.FixedSingle => 1,
+    BorderStyle.Fixed3D => 2,
+    _ => 0,
+  };
+
+  /// <summary>The split-axis extent inside the border.</summary>
+  private int Extent => Math.Max(0, (this.Orientation == Orientation.Vertical ? this.Width : this.Height) - (2 * this.BorderWidth));
 
   /// <summary>A collapsed panel's peer hides while its <em>own</em> visibility flag stays untouched,
   /// so un-collapsing restores exactly what was there — the Expander pattern, including combining
@@ -179,7 +254,7 @@ public class SplitContainer : OwnerDrawnControl {
     if (this.Width == 0 && this.Height == 0)
       return;
 
-    var extent = this.Orientation == Orientation.Vertical ? this.Width : this.Height;
+    var extent = this.Extent;
     var previous = _lastExtent;
     _lastExtent = extent;
     if (previous > 0 && extent != previous)
@@ -197,7 +272,7 @@ public class SplitContainer : OwnerDrawnControl {
     // With no extent yet there is nothing to clamp against: keep the request as given, and the
     // first layout with a size clamps it — otherwise a distance set before the form is shown
     // collapses to Panel1MinSize.
-    var extent = this.Orientation == Orientation.Vertical ? this.Width : this.Height;
+    var extent = this.Extent;
     if (extent == 0)
       return value;
 
@@ -220,35 +295,69 @@ public class SplitContainer : OwnerDrawnControl {
   /// <summary>Recomputes both panels' bounds from the current distance, orientation and size; a
   /// collapsed panel leaves the whole area to the other one.</summary>
   private void LayoutPanels() {
+    var inner = this.Inner;
     if (this.Panel1Collapsed) {
-      this.Panel2.Bounds = new(0, 0, this.Width, this.Height);
+      this.Panel2.Bounds = inner;
       return;
     }
 
     if (this.Panel2Collapsed) {
-      this.Panel1.Bounds = new(0, 0, this.Width, this.Height);
+      this.Panel1.Bounds = inner;
       return;
     }
 
     var distance = _splitterDistance;
     var splitterWidth = this.SplitterWidth;
     if (this.Orientation == Orientation.Vertical) {
-      this.Panel1.Bounds = new(0, 0, distance, this.Height);
-      this.Panel2.Bounds = new(distance + splitterWidth, 0, Math.Max(0, this.Width - distance - splitterWidth), this.Height);
+      this.Panel1.Bounds = new(inner.X, inner.Y, distance, inner.Height);
+      this.Panel2.Bounds = new(inner.X + distance + splitterWidth, inner.Y, Math.Max(0, inner.Width - distance - splitterWidth), inner.Height);
     } else {
-      this.Panel1.Bounds = new(0, 0, this.Width, distance);
-      this.Panel2.Bounds = new(0, distance + splitterWidth, this.Width, Math.Max(0, this.Height - distance - splitterWidth));
+      this.Panel1.Bounds = new(inner.X, inner.Y, inner.Width, distance);
+      this.Panel2.Bounds = new(inner.X, inner.Y + distance + splitterWidth, inner.Width, Math.Max(0, inner.Height - distance - splitterWidth));
+    }
+  }
+
+  /// <summary>The area inside the border, where the panels and the bar lie.</summary>
+  private Rectangle Inner {
+    get {
+      var border = this.BorderWidth;
+      return new(border, border, Math.Max(0, this.Width - (2 * border)), Math.Max(0, this.Height - (2 * border)));
     }
   }
 
   /// <summary>The strip of the control's own surface occupied by the splitter bar; empty (nothing
   /// to grab) while a panel is collapsed.</summary>
-  private Rectangle GetSplitterBounds()
-      => this.Panel1Collapsed || this.Panel2Collapsed
-          ? Rectangle.Empty
-          : this.Orientation == Orientation.Vertical
-              ? new(_splitterDistance, 0, this.SplitterWidth, this.Height)
-              : new(0, _splitterDistance, this.Width, this.SplitterWidth);
+  private Rectangle GetSplitterBounds() {
+    if (this.Panel1Collapsed || this.Panel2Collapsed)
+      return Rectangle.Empty;
+
+    var inner = this.Inner;
+    return this.Orientation == Orientation.Vertical
+        ? new(inner.X + _splitterDistance, inner.Y, this.SplitterWidth, inner.Height)
+        : new(inner.X, inner.Y + _splitterDistance, inner.Width, this.SplitterWidth);
+  }
+
+  /// <summary>
+  /// Offers a move to <see cref="SplitterMoving"/> and applies what the handlers leave: the proposed distance,
+  /// another position they set, or nothing when they cancel. Returns whether the bar moved.
+  /// </summary>
+  private bool ProposeDistance(int distance, int pointerX, int pointerY) {
+    var clamped = this.ClampDistance(distance);
+    if (clamped == _splitterDistance)
+      return false;
+
+    var border = this.BorderWidth;
+    var vertical = this.Orientation == Orientation.Vertical;
+    var e = new SplitterCancelEventArgs(pointerX, pointerY, vertical ? border + clamped : border, vertical ? border : border + clamped);
+    this.OnSplitterMoving(e);
+    return !e.Cancel && this.ApplyDistance((vertical ? e.SplitX : e.SplitY) - border);
+  }
+
+  /// <summary>Raises <see cref="SplitterMoved"/> for the bar's current position.</summary>
+  private void RaiseSplitterMoved(int pointerX, int pointerY) {
+    var bar = this.GetSplitterBounds();
+    this.OnSplitterMoved(new(pointerX, pointerY, bar.X, bar.Y));
+  }
 
   /// <summary>
   /// The shape the splitter band asks for: west-east arrows for a vertical split, north-south for a
@@ -273,11 +382,12 @@ public class SplitContainer : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
     this.Focus();
-    if (e.Button != MouseButtons.Left || !this.GetSplitterBounds().Contains(e.Location))
+    if (e.Button != MouseButtons.Left || this.IsSplitterFixed || !this.GetSplitterBounds().Contains(e.Location))
       return;
 
     _dragging = true;
-    _dragOffset = (this.Orientation == Orientation.Vertical ? e.X : e.Y) - _splitterDistance;
+    _dragAnchor = this.Orientation == Orientation.Vertical ? e.X : e.Y;
+    _dragStartDistance = _splitterDistance;
   }
 
   /// <inheritdoc/>
@@ -285,11 +395,14 @@ public class SplitContainer : OwnerDrawnControl {
     // While a drag is in flight the pointer routinely runs ahead of the bar, so the sizing shape
     // stays up regardless of where it currently is — the same as the classic control.
     if (!_dragging) {
-      this.UpdateSplitterCursor(this.GetSplitterBounds().Contains(e.Location));
+      this.UpdateSplitterCursor(!this.IsSplitterFixed && this.GetSplitterBounds().Contains(e.Location));
       return;
     }
 
-    this.ApplyDistance((this.Orientation == Orientation.Vertical ? e.X : e.Y) - _dragOffset);
+    // Whole increments from where the drag started, truncated toward the start.
+    var increment = this.SplitterIncrement;
+    var delta = (this.Orientation == Orientation.Vertical ? e.X : e.Y) - _dragAnchor;
+    this.ProposeDistance(_dragStartDistance + (delta / increment * increment), e.X, e.Y);
   }
 
   /// <inheritdoc/>
@@ -299,7 +412,7 @@ public class SplitContainer : OwnerDrawnControl {
 
     _dragging = false;
     this.UpdateSplitterCursor(this.GetSplitterBounds().Contains(e.Location));
-    this.OnSplitterMoved(EventArgs.Empty);
+    this.RaiseSplitterMoved(e.X, e.Y);
   }
 
   /// <inheritdoc/>
@@ -310,29 +423,32 @@ public class SplitContainer : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
-    if (this.Panel1Collapsed || this.Panel2Collapsed)
+    if (this.Panel1Collapsed || this.Panel2Collapsed || this.IsSplitterFixed)
       return; // no splitter to nudge
 
     var vertical = this.Orientation == Orientation.Vertical;
-    var handled = true;
-    var moved = false;
+    var increment = this.SplitterIncrement;
+    var step = (_KeyboardStep + increment - 1) / increment * increment;
+    int direction;
     switch (e.KeyCode) {
       case Keys.Left when vertical:
       case Keys.Up when !vertical:
-        moved = this.ApplyDistance(_splitterDistance - _KeyboardStep);
+        direction = -1;
         break;
       case Keys.Right when vertical:
       case Keys.Down when !vertical:
-        moved = this.ApplyDistance(_splitterDistance + _KeyboardStep);
+        direction = 1;
         break;
       default:
-        handled = false;
-        break;
+        return;
     }
 
-    e.Handled = handled;
-    if (moved)
-      this.OnSplitterMoved(EventArgs.Empty);
+    e.Handled = true;
+    var bar = this.GetSplitterBounds();
+    var centerX = bar.X + (bar.Width / 2);
+    var centerY = bar.Y + (bar.Height / 2);
+    if (this.ProposeDistance(_splitterDistance + (direction * step), centerX, centerY))
+      this.RaiseSplitterMoved(centerX, centerY);
   }
 
   /// <inheritdoc/>
@@ -340,6 +456,20 @@ public class SplitContainer : OwnerDrawnControl {
     var g = e.Graphics;
     var theme = this.Theme;
     g.FillRectangle(theme.ControlBackground, new Rectangle(0, 0, this.Width, this.Height));
+    switch (this.BorderStyle) {
+      case BorderStyle.FixedSingle:
+        g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+        break;
+      case BorderStyle.Fixed3D:
+        // A sunken double edge: the outer frame, and the inner top/left line that deepens it.
+        g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+        g.DrawLine(theme.Border, 1, 1, this.Width - 2, 1);
+        g.DrawLine(theme.Border, 1, 1, 1, this.Height - 2);
+        break;
+      case BorderStyle.None:
+      default:
+        break;
+    }
 
     // A subtle grip: three dots centered on the bar — none while a panel is collapsed.
     var splitter = this.GetSplitterBounds();
