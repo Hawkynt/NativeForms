@@ -491,7 +491,7 @@ internal sealed class MdiChildFrame(MdiClient client) {
     form.Bounds = new(left, top, width, height);
   }
 
-  /// <summary>The smallest frame the user can drag the child to: its caption buttons and a sliver of title, or its <see cref="Form.MinimumSize"/>.</summary>
+  /// <summary>The smallest frame the user can drag the child to: its caption buttons and a sliver of title, or its <see cref="Control.MinimumSize"/>.</summary>
   private static Size MinimumFrameSize(Form form) {
     var minimum = form.MinimumSize;
     return new(Math.Max(minimum.Width, (4 * ButtonWidth) + (2 * BorderWidth)), Math.Max(minimum.Height, MinimizedHeight));
