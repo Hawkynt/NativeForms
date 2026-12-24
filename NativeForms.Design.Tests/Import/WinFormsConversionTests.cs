@@ -308,7 +308,7 @@ internal sealed class WinFormsConversionTests {
       Assert.That(converted, Does.Not.Contain("System.Windows.Forms.").And.Not.Contain("System.Drawing.Printing."));
       Assert.That(converted, Does.Contain("Hawkynt.NativeForms.Printing.PrintDocument"));
       Assert.That(converted, Does.Contain("this.document.BeginPrint += this.OnBeginPrint;"));
-      Assert.That(converted, Does.Contain("#if WINFORMS_ORIGINAL\nthis.document.PrintPage += this.OnPrintPage;\n#endif"), "the GDI+ page drawing waits for its port");
+      Assert.That(converted.ReplaceLineEndings("\n"), Does.Contain("#if WINFORMS_ORIGINAL\nthis.document.PrintPage += this.OnPrintPage;\n#endif"), "the GDI+ page drawing waits for its port");
       Assert.That(converted, Does.Contain("this.printDialog.UseEXDialog = true;").And.Contain("this.preview.Zoom = 0.5D;"));
       Assert.That(code, Does.Contain("using Hawkynt.NativeForms.Printing;"));
       Assert.That(code, Does.Contain("OnBeginPrint(object sender, PrintEventArgs e)").And.Contain("document.Print();"));
