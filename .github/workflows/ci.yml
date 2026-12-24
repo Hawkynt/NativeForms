@@ -31,9 +31,18 @@ jobs:
       package-readme-os: ubuntu-latest
       # No coverage leg here — the real signal is the autopilot and the screenshots below.
       coverage: false
+      # Generated files follow main; they do not gate the merge train. A batch of several pull requests
+      # adds the types and rows of all of them, so each one's committed README type count, API reference,
+      # docs/winforms-import.md, docs/import-corpus-coverage.md and WinFormsCoverage.baseline is stale on the
+      # batch even though every one of them was current on its own. On merge-train the package-README check
+      # is off and the currency tests regenerate their documents instead of comparing them; a mapping row
+      # that regressed still fails. generate.yml refreshes them on main after the landing. Pull requests
+      # keep asserting all of them.
+      package-readme: ${{ github.ref_name != 'merge-train' }}
       # GNOME Keyring for LibSecretStoreTests (#245). The test starts it on a private D-Bus session bus,
       # never on the runner's own, so it needs only the binaries.
       setup-command: >-
+        ${{ github.ref_name == 'merge-train' && 'echo NATIVEFORMS_REGENERATE_DOCS=1 >> "$GITHUB_ENV";' || '' }}
         if [ "$RUNNER_OS" = Linux ]; then
         sudo apt-get update && sudo apt-get install -y --no-install-recommends gnome-keyring libsecret-1-0 dbus;
         fi
