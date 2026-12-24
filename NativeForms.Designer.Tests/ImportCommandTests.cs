@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Designer.Tests;
 internal sealed class ImportCommandTests {
   [Test]
   public void Open_routes_project_and_view_files_to_the_wizard_without_building_them() {
-    foreach (var name in new[] { "Sales.SLN", "Sales.slnx", "Sales.csproj", "Main.xaml", "Contacts.aspx", "Toolbar.ascx" }) {
+    foreach (var name in new[] { "Sales.SLN", "Sales.slnx", "Sales.csproj", "Legacy.vbproj", "Main.xaml", "Contacts.aspx", "Toolbar.ascx" }) {
       var command = DesignerCommandLine.Parse([name]);
       Assert.That(command.Import, Is.Null);
       Assert.That(ImportWizard.Accepts(command.File!), Is.True);

@@ -18,9 +18,9 @@ internal static partial class SourceEncoding {
 
   /// <summary>The files the importer reads as text: C#, resources, project and settings files.</summary>
   internal static bool IsText(string path) => Path.GetExtension(path).ToLowerInvariant()
-    is ".cs" or ".resx" or ".csproj" or ".props" or ".targets" or ".settings" or ".config";
+    is ".cs" or ".resx" or ".csproj" or ".props" or ".targets" or ".settings" or ".config" or ".vb" or ".vbproj" or ".myapp";
 
-  private static bool IsXml(string path) => !Path.GetExtension(path).Equals(".cs", StringComparison.OrdinalIgnoreCase);
+  private static bool IsXml(string path) => Path.GetExtension(path).ToLowerInvariant() is not (".cs" or ".vb");
 
   /// <summary>Decodes the bytes. Throws <see cref="DecoderFallbackException"/> when no candidate reads them.</summary>
   internal static (string Text, Encoding Encoding, bool Bom) Decode(byte[] bytes, int codePage, bool xml = false) {

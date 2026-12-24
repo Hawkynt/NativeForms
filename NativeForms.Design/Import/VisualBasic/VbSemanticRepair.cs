@@ -1,0 +1,528 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
+
+namespace Hawkynt.NativeForms.Design.VisualBasic;
+
+/// <summary>
+/// Completes the converted C# with the C# semantic model where VB's meaning depends on types the VB syntax does not
+/// show: the <c>__Vb.*</c> placeholders of <see cref="VbConverter"/>, calls that are element accesses, method calls
+/// written without parentheses, names spelled in another case, and the implicit conversions VB makes and C# does not,
+/// with VB's rules (rounding to even, string parsing). It compiles the files, fixes what the errors point at, and
+/// repeats until nothing changes.
+/// </summary>
+internal static class VbSemanticRepair {
+  private const string CompilerServices = "Microsoft.VisualBasic.CompilerServices";
+  private const int Rounds = 12;
+
+  private static readonly CSharpParseOptions Parse = new(LanguageVersion.Latest);
+
+  internal static Dictionary<string, string> Repair(IReadOnlyDictionary<string, string> files, (IReadOnlyList<MetadataReference> Metadata, IReadOnlyList<string> Sources) references,
+      MigrationReport report, string root, CancellationToken token) {
+    var current = new Dictionary<string, string>(files, ProjectImporter.Paths);
+    var metadata = WinFormsConverter.DesktopReferences().Concat(references.Metadata).ToList();
+    if (references.Sources.Count > 0)
+      metadata.Add(CSharpCompilation.Create("ReferencedProjects", references.Sources.Select(s => CSharpSyntaxTree.ParseText(s, Parse, cancellationToken: token)),
+        metadata, new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true)).ToMetadataReference());
+
+    var force = false;
+    CSharpCompilation? compilation = null;
+    Dictionary<SyntaxTree, List<Diagnostic>> diagnostics = [];
+    for (var round = 0; round < Rounds; ++round) {
+      token.ThrowIfCancellationRequested();
+      var last = round == Rounds - 1;
+      var trees = current.Select(f => CSharpSyntaxTree.ParseText(f.Value, Parse, f.Key, cancellationToken: token)).ToList();
+      compilation = CSharpCompilation.Create("VisualBasicImport", trees, metadata, new(OutputKind.WindowsApplication, allowUnsafe: true));
+      diagnostics = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.SourceTree is not null)
+        .GroupBy(d => d.Location.SourceTree!).ToDictionary(g => g.Key, g => g.ToList());
+      var changed = false;
+      foreach (var tree in trees) {
+        var fixer = new Fixer(compilation.GetSemanticModel(tree), tree, token);
+        fixer.Placeholders(force: force || last || round >= 6);
+        fixer.RedundantConversions();
+        foreach (var diagnostic in diagnostics.GetValueOrDefault(tree, []))
+          fixer.Fix(diagnostic);
+        if (fixer.Apply() is { } text) {
+          current[tree.FilePath] = text;
+          changed = true;
+        }
+      }
+      if (!changed) {
+        // Placeholders whose operand types stay unknown get VB's general conversion once nothing else changes.
+        if (!force && current.Values.Any(t => t.Contains("__Vb.", StringComparison.Ordinal))) {
+          force = true;
+          continue;
+        }
+        RemoveUnusedUsings(current, compilation, diagnostics, token);
+        break;
+      }
+    }
+    if (compilation is not null)
+      ReportLateBinding(compilation, diagnostics, report, root, token);
+    return current;
+  }
+
+  /// <summary>
+  /// Members called on <c>Object</c>: VB binds them at run time under <c>Option Strict Off</c>, C# does not compile
+  /// them. Each is reported where it stays; the import's own diagnostics then keep the statement aside.
+  /// </summary>
+  private static void ReportLateBinding(CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> diagnostics, MigrationReport report, string root, CancellationToken token) {
+    foreach (var (tree, errors) in diagnostics) {
+      var model = compilation.GetSemanticModel(tree);
+      var syntax = tree.GetRoot(token);
+      foreach (var error in errors.Where(e => e.Id == "CS1061")) {
+        if (syntax.FindNode(error.Location.SourceSpan, getInnermostNodeForTie: true).FirstAncestorOrSelf<MemberAccessExpressionSyntax>() is not { } access
+            || model.GetTypeInfo(access.Expression, token).Type?.SpecialType != SpecialType.System_Object)
+          continue;
+        var file = root.Length > 0 ? Path.GetRelativePath(root, tree.FilePath) : tree.FilePath;
+        report.Add(new(file, error.Location.GetLineSpan().StartLinePosition.Line + 1, "Late binding: " + access, MigrationOutcome.NeedsAttention,
+          $"'{access.Name}' is called on an Object; Visual Basic binds it at run time, C# needs the type. Cast the object to the type that declares it."));
+      }
+    }
+  }
+
+  /// <summary>Drops the project-wide imports a file does not use; VB imports them into every file, C# needs them written.</summary>
+  private static void RemoveUnusedUsings(Dictionary<string, string> files, CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> errors, CancellationToken token) {
+    foreach (var tree in compilation.SyntaxTrees) {
+      if (errors.ContainsKey(tree))
+        continue;
+      var unused = compilation.GetSemanticModel(tree).GetDiagnostics(cancellationToken: token).Where(d => d.Id == "CS8019").Select(d => d.Location.SourceSpan).ToList();
+      if (unused.Count == 0)
+        continue;
+      var root = tree.GetRoot(token);
+      var directives = root.DescendantNodes().OfType<UsingDirectiveSyntax>().Where(u => unused.Any(s => s.Contains(u.Span) || u.Span.Contains(s))).ToList();
+      if (directives.Count > 0)
+        files[tree.FilePath] = root.RemoveNodes(directives, SyntaxRemoveOptions.KeepNoTrivia | SyntaxRemoveOptions.KeepLeadingTrivia)!.ToFullString();
+    }
+  }
+
+  private sealed class Fixer(SemanticModel model, SyntaxTree tree, CancellationToken token) {
+    private readonly CompilationUnitSyntax _root = (CompilationUnitSyntax)tree.GetRoot(token);
+    private readonly List<TextChange> _changes = [];
+    private readonly HashSet<string> _usings = new(StringComparer.Ordinal);
+
+    internal string? Apply() {
+      foreach (var ns in _usings)
+        if (!_root.Usings.Any(u => u.Name?.ToString() == ns && u.Alias is null && u.StaticKeyword.IsKind(SyntaxKind.None))) {
+          var at = _root.Usings.FirstOrDefault()?.SpanStart ?? _root.Members.FirstOrDefault()?.SpanStart ?? 0;
+          if (!this.Overlaps(new(at, 0)))
+            _changes.Add(new(new(at, 0), "using " + ns + ";\r\n"));
+        }
+      if (_changes.Count == 0)
+        return null;
+      return tree.GetText(token).WithChanges(_changes.OrderBy(c => c.Span.Start).ThenBy(c => c.Span.Length)).ToString();
+    }
+
+    private bool Overlaps(TextSpan span) => _changes.Any(c => c.Span.OverlapsWith(span)
+      || span.Length == 0 && (c.Span.Start < span.Start && span.Start < c.Span.End || c.Span.Length == 0 && c.Span.Start == span.Start)
+      || c.Span.Length == 0 && span.Start < c.Span.Start && c.Span.Start < span.End);
+
+    private bool Replace(SyntaxNode node, string text) => this.Replace(node.Span, text);
+
+    private bool Replace(TextSpan span, string text) {
+      if (this.Overlaps(span))
+        return false;
+      _changes.Add(new(span, text));
+      return true;
+    }
+
+    // ---- Placeholders ---------------------------------------------------------------------------------
+
+    internal void Placeholders(bool force) {
+      foreach (var call in _root.DescendantNodes().OfType<InvocationExpressionSyntax>().Reverse()) {
+        if (call.Expression is not MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "__Vb" } } access)
+          continue;
+        if (call.ArgumentList.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "__Vb" } }))
+          continue;
+        var args = call.ArgumentList.Arguments.Select(a => a.Expression).ToList();
+        var types = args.Select(a => model.GetTypeInfo(a, token).Type).ToList();
+        var known = types.All(t => t is not null and not IErrorTypeSymbol);
+        if (!known && !force)
+          continue;
+        var text = access.Name.Identifier.ValueText switch {
+          "Divide" when args.Count == 2 => Divide(args, types),
+          "IntDiv" when args.Count == 2 => IntegerDivide(args, types),
+          "Not" when args.Count == 1 => IsIntegral(types[0]) || types[0]?.TypeKind == TypeKind.Enum ? "~" + Operand(args[0]) : "!" + Operand(args[0]),
+          _ => null,
+        };
+        if (text is not null)
+          this.Replace(call, NeedsParentheses(call) ? "(" + text + ")" : text);
+      }
+    }
+
+    /// <summary>
+    /// Drops <c>Conversions.ToX(e)</c> where <c>e</c> already is an X: the converter writes VB's general conversion
+    /// when it cannot see the operand's type, as for a member of a referenced assembly.
+    /// </summary>
+    internal void RedundantConversions() {
+      foreach (var call in _root.DescendantNodes().OfType<InvocationExpressionSyntax>()) {
+        if (call.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: var name } || call.ArgumentList.Arguments is not [{ RefKindKeyword.RawKind: 0, Expression: var argument }])
+          continue;
+        var target = name switch {
+          "ToInteger" => SpecialType.System_Int32, "ToLong" => SpecialType.System_Int64, "ToShort" => SpecialType.System_Int16, "ToByte" => SpecialType.System_Byte,
+          "ToDouble" => SpecialType.System_Double, "ToSingle" => SpecialType.System_Single, "ToDecimal" => SpecialType.System_Decimal,
+          "ToBoolean" => SpecialType.System_Boolean, "ToString" => SpecialType.System_String, "ToChar" => SpecialType.System_Char, "ToDate" => SpecialType.System_DateTime,
+          _ => SpecialType.None,
+        };
+        if (target == SpecialType.None || model.GetTypeInfo(argument, token).Type?.SpecialType != target
+            || model.GetSymbolInfo(call, token).Symbol is not IMethodSymbol { ContainingType: { Name: "Conversions" } type } || type.ContainingNamespace.ToDisplayString() != CompilerServices)
+          continue;
+        this.Replace(call, NeedsParentheses(call) && Operand(argument)[0] == '(' ? "(" + argument + ")" : argument.ToString());
+      }
+    }
+
+    private static bool NeedsParentheses(ExpressionSyntax expression) => expression.Parent is ExpressionSyntax and not ParenthesizedExpressionSyntax;
+
+    private string Divide(List<ExpressionSyntax> args, List<ITypeSymbol?> types) {
+      if (types.Any(IsFloating))
+        return Operand(args[0]) + " / " + Operand(args[1]);
+      if (types.All(t => IsIntegral(t) || t?.TypeKind == TypeKind.Enum))
+        return "(double)" + Operand(args[0]) + " / " + Operand(args[1]);
+      _usings.Add(CompilerServices);
+      return "Conversions.ToDouble(" + args[0] + ") / Conversions.ToDouble(" + args[1] + ")";
+    }
+
+    private string IntegerDivide(List<ExpressionSyntax> args, List<ITypeSymbol?> types) {
+      if (types.All(IsIntegral))
+        return Operand(args[0]) + " / " + Operand(args[1]);
+      // VB converts both operands to Long, rounding to even.
+      _usings.Add(CompilerServices);
+      return "Conversions.ToLong(" + args[0] + ") / Conversions.ToLong(" + args[1] + ")";
+    }
+
+    /// <summary>An expression as the operand of a binary operator.</summary>
+    private static string Operand(ExpressionSyntax e) => e is IdentifierNameSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax or ElementAccessExpressionSyntax
+      or LiteralExpressionSyntax or ParenthesizedExpressionSyntax or ThisExpressionSyntax or ObjectCreationExpressionSyntax ? e.ToString() : "(" + e + ")";
+
+    private static bool IsIntegral(ITypeSymbol? type) => type?.SpecialType is SpecialType.System_Byte or SpecialType.System_SByte or SpecialType.System_Int16
+      or SpecialType.System_UInt16 or SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Int64 or SpecialType.System_UInt64;
+
+    private static bool IsFloating(ITypeSymbol? type) => type?.SpecialType is SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Decimal;
+
+    private static bool IsNumeric(ITypeSymbol? type) => IsIntegral(type) || IsFloating(type);
+
+    // ---- Diagnostics ----------------------------------------------------------------------------------
+
+    internal void Fix(Diagnostic diagnostic) {
+      var span = diagnostic.Location.SourceSpan;
+      var node = _root.FindNode(span, getInnermostNodeForTie: true);
+      switch (diagnostic.Id) {
+        case "CS1955" or "CS0118" or "CS0149" or "CS1593":
+          this.CallToElementAccess(node);
+          break;
+        case "CS0021":
+          this.ElementAccessToCall(node);
+          break;
+        case "CS1061" or "CS0117":
+          this.MissingMember(node);
+          break;
+        case "CS0103":
+          this.MissingName(node);
+          break;
+        case "CS0246" or "CS0234":
+          this.MissingType(node);
+          break;
+        case "CS8917" when node is ExpressionSyntax inferred && model.GetSymbolInfo(inferred, token).CandidateSymbols.Any(s => s is IMethodSymbol { Parameters.Length: 0 }):
+          this.Replace(inferred, inferred + "()");
+          break;
+        case "CS0428":
+          if (node is ExpressionSyntax group)
+            this.Replace(group, group + "()");
+          break;
+        case "CS0023":
+          if (node.FirstAncestorOrSelf<PrefixUnaryExpressionSyntax>() is { OperatorToken.Text: "!" } not && model.GetTypeInfo(not.Operand, token).Type is var operand
+              && (IsIntegral(operand) || operand?.TypeKind == TypeKind.Enum))
+            this.Replace(not.OperatorToken.Span, "~");
+          break;
+        case "CS0029" or "CS0266" or "CS0030":
+          this.Conversion(node, diagnostic);
+          break;
+        case "CS1503":
+          this.ArgumentConversion(node, diagnostic);
+          break;
+        case "CS0019":
+          this.Operator(node);
+          break;
+        case "CS0104":
+          this.Ambiguous(node, diagnostic);
+          break;
+        case "CS1620":
+          if (node.FirstAncestorOrSelf<ArgumentSyntax>() is { RefKindKeyword.RawKind: 0 } argument)
+            this.Replace(new TextSpan(argument.Expression.SpanStart, 0), diagnostic.GetMessage().Contains("'out'", StringComparison.Ordinal) ? "out " : "ref ");
+          break;
+        case "CS0165":
+          this.Unassigned(node);
+          break;
+        case "CS0176":
+          if (node.FirstAncestorOrSelf<MemberAccessExpressionSyntax>() is { } staticAccess && model.GetSymbolInfo(staticAccess, token).CandidateSymbols.FirstOrDefault()?.ContainingType is { } owner)
+            this.Replace(staticAccess.Expression, owner.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
+          break;
+      }
+    }
+
+    private void CallToElementAccess(SyntaxNode node) {
+      var call = node.AncestorsAndSelf().OfType<InvocationExpressionSyntax>().FirstOrDefault(i => i.Expression.Span.Contains(node.Span));
+      if (call is null || call.ArgumentList.Arguments.Count == 0)
+        return;
+      var symbol = model.GetSymbolInfo(call.Expression, token);
+      if (symbol.Symbol is IMethodSymbol || symbol.CandidateSymbols.Any(s => s is IMethodSymbol) && symbol.Symbol is null && symbol.CandidateReason != CandidateReason.NotInvocable)
+        return;
+      if (model.GetTypeInfo(call.Expression, token).Type?.TypeKind == TypeKind.Delegate)
+        return;
+      this.Replace(call, Operand(call.Expression) + "[" + call.ArgumentList.Arguments.ToString() + "]");
+    }
+
+    private void ElementAccessToCall(SyntaxNode node) {
+      if (node.AncestorsAndSelf().OfType<ElementAccessExpressionSyntax>().FirstOrDefault() is { } access)
+        this.Replace(access, access.Expression + "(" + access.ArgumentList.Arguments + ")");
+    }
+
+    private void MissingMember(SyntaxNode node) {
+      if (node.FirstAncestorOrSelf<MemberAccessExpressionSyntax>() is not { } access || access.Name.Span != node.Span && !access.Name.Span.Contains(node.Span))
+        return;
+      var name = access.Name.Identifier.ValueText;
+      var receiver = model.GetTypeInfo(access.Expression, token).Type ?? model.GetSymbolInfo(access.Expression, token).Symbol as ITypeSymbol;
+      var namespaceSymbol = model.GetSymbolInfo(access.Expression, token).Symbol as INamespaceSymbol;
+      if (receiver is null && namespaceSymbol is null)
+        return;
+      // x.Item(i) is VB's spelling of the default property: x[i] in C#.
+      if (name.Equals("Item", StringComparison.OrdinalIgnoreCase) && access.Parent is InvocationExpressionSyntax call && call.Expression == access && receiver is not null) {
+        this.Replace(call, Operand(access.Expression) + "[" + call.ArgumentList.Arguments + "]");
+        return;
+      }
+      IEnumerable<ISymbol> candidates = namespaceSymbol is not null ? namespaceSymbol.GetMembers()
+        : model.LookupSymbols(access.Name.SpanStart, receiver, includeReducedExtensionMethods: true);
+      if (receiver is not null && model.GetSymbolInfo(access.Expression, token).Symbol is ITypeSymbol)
+        candidates = model.LookupStaticMembers(access.Name.SpanStart, receiver);
+      var match = candidates.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && s.Name != name);
+      if (match is not null)
+        this.Replace(access.Name.Identifier.Span, match.Name);
+    }
+
+    private void MissingName(SyntaxNode node) {
+      if (node is not IdentifierNameSyntax identifier || identifier.Identifier.ValueText == "__Vb")
+        return;
+      var name = identifier.Identifier.ValueText;
+      var match = model.LookupSymbols(identifier.SpanStart).FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && s.Name != name);
+      if (match is not null)
+        this.Replace(identifier.Identifier.Span, match.Name);
+      else
+        this.ImportedNamespace(identifier);
+    }
+
+    private void MissingType(SyntaxNode node) {
+      var identifier = node as SimpleNameSyntax ?? (node as QualifiedNameSyntax)?.Right;
+      if (identifier is null)
+        return;
+      var name = identifier.Identifier.ValueText;
+      IEnumerable<ISymbol> candidates = identifier.Parent is QualifiedNameSyntax { Left: var left } qualified && qualified.Right == identifier
+        && model.GetSymbolInfo(left, token).Symbol is INamespaceOrTypeSymbol container
+        ? container.GetMembers()
+        : model.LookupNamespacesAndTypes(identifier.SpanStart);
+      var match = candidates.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && s.Name != name);
+      if (match is not null)
+        this.Replace(identifier.Identifier.Span, match.Name);
+      else
+        this.ImportedNamespace(identifier);
+    }
+
+    /// <summary>
+    /// VB resolves the start of a qualified name inside imported namespaces too (<c>IO.File</c> with <c>Imports System</c>);
+    /// C# does not, so the start becomes the full namespace.
+    /// </summary>
+    private void ImportedNamespace(SimpleNameSyntax identifier) {
+      var leftmost = identifier.Parent switch {
+        QualifiedNameSyntax qualified => qualified.Left == identifier,
+        MemberAccessExpressionSyntax access => access.Expression == identifier,
+        _ => false,
+      };
+      if (!leftmost)
+        return;
+      var name = identifier.Identifier.ValueText;
+      foreach (var import in identifier.Ancestors().SelectMany(a => a switch {
+                 CompilationUnitSyntax unit => unit.Usings,
+                 BaseNamespaceDeclarationSyntax ns => ns.Usings,
+                 _ => default,
+               }).Where(u => u.Alias is null && u.StaticKeyword.IsKind(SyntaxKind.None))) {
+        if (model.GetSymbolInfo(import.Name!, token).Symbol is not INamespaceSymbol imported)
+          continue;
+        var inner = imported.GetNamespaceMembers().FirstOrDefault(n => n.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (inner is not null) {
+          this.Replace(identifier.Identifier.Span, inner.ToDisplayString());
+          return;
+        }
+      }
+    }
+
+    private void Unassigned(SyntaxNode node) {
+      if (model.GetSymbolInfo(node, token).Symbol is not ILocalSymbol local)
+        return;
+      foreach (var reference in local.DeclaringSyntaxReferences)
+        if (reference.GetSyntax(token) is VariableDeclaratorSyntax { Initializer: null } declarator && declarator.SyntaxTree == tree)
+          this.Replace(new TextSpan(declarator.Identifier.Span.End, 0), " = default");
+    }
+
+    // ---- Conversions --------------------------------------------------------------------------------
+
+    private void Conversion(SyntaxNode node, Diagnostic diagnostic) {
+      if (node is not ExpressionSyntax expression)
+        return;
+      if (expression is CastExpressionSyntax cast && diagnostic.Id == "CS0030") {
+        var castTarget = model.GetTypeInfo(cast.Type, token).Type;
+        var castSource = model.GetTypeInfo(cast.Expression, token).Type;
+        if (castTarget is not null && castSource is not null && this.Convert(cast.Expression, castSource, castTarget) is { } converted)
+          this.Replace(cast, converted);
+        return;
+      }
+      var info = model.GetTypeInfo(expression, token);
+      var target = info.ConvertedType;
+      if (info.Type is null || target is null || target is IErrorTypeSymbol || SymbolEqualityComparer.Default.Equals(info.Type, target))
+        return;
+      if (this.Convert(expression, info.Type, target) is { } text)
+        this.Replace(expression, NeedsParentheses(expression) && expression.Parent is not (EqualsValueClauseSyntax or ReturnStatementSyntax or AssignmentExpressionSyntax) ? "(" + text + ")" : text);
+    }
+
+    private void ArgumentConversion(SyntaxNode node, Diagnostic diagnostic) {
+      if (node.FirstAncestorOrSelf<ArgumentSyntax>() is not { } argument)
+        return;
+      var source = model.GetTypeInfo(argument.Expression, token).Type;
+      var message = diagnostic.GetMessage();
+      // A method VB calls without parentheses.
+      if (source is null && message.Contains("'method group'", StringComparison.Ordinal) && model.GetSymbolInfo(argument.Expression, token).CandidateSymbols.Any(s => s is IMethodSymbol)) {
+        this.Replace(argument.Expression, argument.Expression + "()");
+        return;
+      }
+      var to = message.LastIndexOf(" to '", StringComparison.Ordinal);
+      if (source is null || to < 0)
+        return;
+      var targetName = message[(to + 5)..].TrimEnd('\'', '.');
+      var target = SpecialTypeNamed(model.Compilation, targetName);
+      if (target is null && model.Compilation.GetSymbolsWithName(targetName.Split('.')[^1], SymbolFilter.Type, token).OfType<ITypeSymbol>().FirstOrDefault(t => t.ToDisplayString() == targetName) is { } named)
+        target = named;
+      if (target is not null && this.Convert(argument.Expression, source, target) is { } text)
+        this.Replace(argument.Expression, text);
+    }
+
+    private static ITypeSymbol? SpecialTypeNamed(Compilation compilation, string name) => name switch {
+      "bool" => compilation.GetSpecialType(SpecialType.System_Boolean), "byte" => compilation.GetSpecialType(SpecialType.System_Byte),
+      "sbyte" => compilation.GetSpecialType(SpecialType.System_SByte), "short" => compilation.GetSpecialType(SpecialType.System_Int16),
+      "ushort" => compilation.GetSpecialType(SpecialType.System_UInt16), "int" => compilation.GetSpecialType(SpecialType.System_Int32),
+      "uint" => compilation.GetSpecialType(SpecialType.System_UInt32), "long" => compilation.GetSpecialType(SpecialType.System_Int64),
+      "ulong" => compilation.GetSpecialType(SpecialType.System_UInt64), "float" => compilation.GetSpecialType(SpecialType.System_Single),
+      "double" => compilation.GetSpecialType(SpecialType.System_Double), "decimal" => compilation.GetSpecialType(SpecialType.System_Decimal),
+      "char" => compilation.GetSpecialType(SpecialType.System_Char), "string" => compilation.GetSpecialType(SpecialType.System_String),
+      "object" => compilation.GetSpecialType(SpecialType.System_Object), "System.DateTime" => compilation.GetSpecialType(SpecialType.System_DateTime),
+      _ => null,
+    };
+
+    private static string? ConversionMethod(SpecialType type) => type switch {
+      SpecialType.System_Boolean => "ToBoolean", SpecialType.System_Byte => "ToByte", SpecialType.System_SByte => "ToSByte", SpecialType.System_Int16 => "ToShort",
+      SpecialType.System_UInt16 => "ToUShort", SpecialType.System_Int32 => "ToInteger", SpecialType.System_UInt32 => "ToUInteger", SpecialType.System_Int64 => "ToLong",
+      SpecialType.System_UInt64 => "ToULong", SpecialType.System_Single => "ToSingle", SpecialType.System_Double => "ToDouble", SpecialType.System_Decimal => "ToDecimal",
+      SpecialType.System_Char => "ToChar", SpecialType.System_String => "ToString", SpecialType.System_DateTime => "ToDate",
+      _ => null,
+    };
+
+    /// <summary>The expression converted from <paramref name="source"/> to <paramref name="target"/> as VB converts it implicitly; null if VB would not.</summary>
+    private string? Convert(ExpressionSyntax expression, ITypeSymbol source, ITypeSymbol target) {
+      var type = target.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+      if (target is IErrorTypeSymbol || source is IErrorTypeSymbol)
+        return null;
+      if (IsIntegral(target) && IsFloating(source))
+        return "(" + type + ")global::System.Math.Round(" + expression + ")";
+      if (target.SpecialType == SpecialType.System_String && (IsNumeric(source) || source.SpecialType is SpecialType.System_Boolean or SpecialType.System_Char || source.TypeKind == TypeKind.Enum))
+        return Operand(expression) + ".ToString()";
+      if (IsIntegral(target) && source.SpecialType == SpecialType.System_Boolean)
+        return "(" + Operand(expression) + " ? (" + type + ")(-1) : (" + type + ")0)";
+      if (ConversionMethod(target.SpecialType) is { } method && source.SpecialType is SpecialType.System_String or SpecialType.System_Object or SpecialType.System_Char or SpecialType.System_Boolean
+          && !(target.SpecialType == SpecialType.System_Char && source.SpecialType == SpecialType.System_Boolean)) {
+        _usings.Add(CompilerServices);
+        return "Conversions." + method + "(" + expression + ")";
+      }
+      if (target.TypeKind == TypeKind.Enum && (IsIntegral(source) || source.TypeKind == TypeKind.Enum) || source.TypeKind == TypeKind.Enum && IsIntegral(target)
+          || IsNumeric(target) && IsNumeric(source) || target.SpecialType == SpecialType.System_Char && IsIntegral(source))
+        return "(" + type + ")" + Operand(expression);
+      if (target.IsReferenceType && (source.SpecialType == SpecialType.System_Object || source.TypeKind is TypeKind.Interface or TypeKind.Class && Derives(target, source)))
+        return "(" + type + ")" + Operand(expression);
+      if (target.IsValueType && source.SpecialType == SpecialType.System_Object)
+        return "(" + type + ")" + Operand(expression);
+      return null;
+    }
+
+    private static bool Derives(ITypeSymbol type, ITypeSymbol baseType) {
+      for (var t = type.BaseType; t is not null; t = t.BaseType)
+        if (SymbolEqualityComparer.Default.Equals(t, baseType))
+          return true;
+      return type.AllInterfaces.Any(i => SymbolEqualityComparer.Default.Equals(i, baseType));
+    }
+
+    /// <summary>
+    /// A name that two imported namespaces declare. The sources were written against .NET Framework, which lacks the
+    /// newer <c>System</c> types (<c>System.Range</c>), so the other one is meant: an alias says so.
+    /// </summary>
+    private void Ambiguous(SyntaxNode node, Diagnostic diagnostic) {
+      if (node is not SimpleNameSyntax name)
+        return;
+      var candidates = System.Text.RegularExpressions.Regex.Matches(diagnostic.GetMessage(), "'([^']+)'").Select(m => m.Groups[1].Value).Skip(1).ToList();
+      var chosen = candidates.Where(c => !c.StartsWith("System.", StringComparison.Ordinal)).ToList();
+      if (chosen.Count != 1 || _aliases.Contains(name.Identifier.ValueText))
+        return;
+      _aliases.Add(name.Identifier.ValueText);
+      var at = _root.Usings.LastOrDefault()?.Span.End ?? 0;
+      if (!this.Overlaps(new(at, 0)))
+        _changes.Add(new(new(at, 0), (at == 0 ? "" : "\r\n") + "using " + name.Identifier.ValueText + " = global::" + chosen[0] + ";" + (at == 0 ? "\r\n" : "")));
+    }
+
+    private readonly HashSet<string> _aliases = new(StringComparer.Ordinal);
+
+    // ---- Operators ------------------------------------------------------------------------------------
+
+    private void Operator(SyntaxNode node) {
+      if (node.FirstAncestorOrSelf<BinaryExpressionSyntax>() is not { } binary)
+        return;
+      var left = model.GetTypeInfo(binary.Left, token).Type;
+      var right = model.GetTypeInfo(binary.Right, token).Type;
+      var op = binary.OperatorToken.Text;
+      var leftString = left?.SpecialType == SpecialType.System_String;
+      var rightString = right?.SpecialType == SpecialType.System_String;
+      if (leftString && rightString && op is "<" or ">" or "<=" or ">=") {
+        this.Replace(binary, "string.CompareOrdinal(" + binary.Left + ", " + binary.Right + ") " + op + " 0");
+        return;
+      }
+      // VB compares a string and a character as strings.
+      if (op is "==" or "!=" && (leftString && right?.SpecialType == SpecialType.System_Char || rightString && left?.SpecialType == SpecialType.System_Char)) {
+        var character = leftString ? binary.Right : binary.Left;
+        this.Replace(character, Operand(character) + ".ToString()");
+        return;
+      }
+      // A method called without parentheses.
+      foreach (var operand in new[] { binary.Left, binary.Right })
+        if (model.GetTypeInfo(operand, token).Type is null && model.GetSymbolInfo(operand, token) is { Symbol: null, CandidateSymbols: [IMethodSymbol { Parameters.Length: 0 }, ..] }) {
+          this.Replace(operand, operand + "()");
+          return;
+        }
+      // VB converts a number to Boolean for AndAlso and OrElse.
+      if (op is "&&" or "||") {
+        foreach (var operand in new[] { binary.Left, binary.Right })
+          if (model.GetTypeInfo(operand, token).Type is { } type && (IsNumeric(type) || type.TypeKind == TypeKind.Enum))
+            this.Replace(operand, "(" + Operand(operand) + " != 0)");
+        return;
+      }
+      // Double and Decimal mix to Double in VB; C# has no implicit conversion between them.
+      if (op is "+" or "-" or "*" or "/" or "%" && (left?.SpecialType == SpecialType.System_Decimal && right?.SpecialType is SpecialType.System_Double or SpecialType.System_Single
+          || right?.SpecialType == SpecialType.System_Decimal && left?.SpecialType is SpecialType.System_Double or SpecialType.System_Single)) {
+        var decimalSide = left!.SpecialType == SpecialType.System_Decimal ? binary.Left : binary.Right;
+        this.Replace(decimalSide, "(double)" + Operand(decimalSide));
+        return;
+      }
+      // Arithmetic on Boolean or Char, which VB does on their numeric values.
+      if (op is "+" or "-" or "*" && (left?.SpecialType == SpecialType.System_Boolean || right?.SpecialType == SpecialType.System_Boolean)) {
+        _usings.Add(CompilerServices);
+        foreach (var operand in new[] { binary.Left, binary.Right })
+          if (model.GetTypeInfo(operand, token).Type?.SpecialType == SpecialType.System_Boolean)
+            this.Replace(operand, "Conversions.ToInteger(" + operand + ")");
+      }
+    }
+  }
+}

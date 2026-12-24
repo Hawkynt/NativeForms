@@ -1,0 +1,266 @@
+using System.Xml.Linq;
+
+namespace Hawkynt.NativeForms.Design.Tests;
+
+/// <summary>Importing <c>.vbproj</c> projects and solutions: the VB sources become C# before the WinForms import runs.</summary>
+[TestFixture]
+internal sealed class VisualBasicImportTests : ImportFixture {
+  private const string FormDesigner = """
+    <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+    Partial Class Form1
+        Inherits System.Windows.Forms.Form
+
+        Private components As System.ComponentModel.IContainer
+
+        Private Sub InitializeComponent()
+            btnAdd = New Button()
+            txtName = New TextBox()
+            SuspendLayout()
+            btnAdd.Location = New Point(12, 41)
+            btnAdd.Name = "btnAdd"
+            btnAdd.Size = New Size(75, 23)
+            btnAdd.Text = "Add"
+            txtName.Location = New Point(12, 12)
+            txtName.Name = "txtName"
+            ClientSize = New Size(200, 80)
+            Controls.Add(btnAdd)
+            Controls.Add(txtName)
+            Name = "Form1"
+            Text = "Names"
+            ResumeLayout(False)
+            PerformLayout()
+        End Sub
+
+        Friend WithEvents btnAdd As Button
+        Friend WithEvents txtName As TextBox
+    End Class
+    """;
+
+  private const string FormCode = """
+    Public Class Form1
+        ' Adds the typed name.
+        Private Sub btnAdd_Click(sender As Object, e As EventArgs) Handles btnAdd.Click
+            If Not String.IsNullOrWhiteSpace(txtName.Text) Then
+                Text = txtName.Text & " added"
+            End If
+        End Sub
+    End Class
+    """;
+
+  private const string MyApp = """
+    <?xml version="1.0" encoding="utf-8"?>
+    <MyApplicationData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+      <MySubMain>true</MySubMain>
+      <MainForm>Form1</MainForm>
+      <SingleInstance>false</SingleInstance>
+      <ShutdownMode>0</ShutdownMode>
+      <EnableVisualStyles>true</EnableVisualStyles>
+      <SaveMySettingsOnExit>true</SaveMySettingsOnExit>
+    </MyApplicationData>
+    """;
+
+  [Test]
+  public async Task Sdk_project_with_the_application_framework_gets_a_program_and_imports_its_form() {
+    this.Write("Names.vbproj", """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <TargetFramework>net8.0-windows</TargetFramework>
+          <StartupObject>Sub Main</StartupObject>
+          <UseWindowsForms>true</UseWindowsForms>
+          <MyType>WindowsForms</MyType>
+          <OptionStrict>Off</OptionStrict>
+        </PropertyGroup>
+        <ItemGroup>
+          <Import Include="System.Drawing" />
+          <Import Include="System.Windows.Forms" />
+        </ItemGroup>
+        <ItemGroup>
+          <Compile Update="My Project\Application.Designer.vb">
+            <AutoGen>True</AutoGen>
+            <DependentUpon>Application.myapp</DependentUpon>
+          </Compile>
+        </ItemGroup>
+        <ItemGroup>
+          <None Update="My Project\Application.myapp">
+            <Generator>MyApplicationCodeGenerator</Generator>
+            <LastGenOutput>Application.Designer.vb</LastGenOutput>
+          </None>
+        </ItemGroup>
+      </Project>
+      """);
+    this.Write("Form1.vb", FormCode);
+    this.Write("Form1.Designer.vb", FormDesigner);
+    this.Write("Form1.resx", "<root/>");
+    this.Write("My Project/Application.myapp", MyApp);
+    this.Write("My Project/Application.Designer.vb", "Namespace My\nPartial Friend Class MyApplication\nEnd Class\nEnd Namespace");
+
+    var result = await this.Import("Names.vbproj");
+
+    var project = XElement.Load(result.EntryPoint);
+    var program = this.Read("Program.cs");
+    var code = this.Read("Form1.cs");
+    Assert.Multiple(() => {
+      Assert.That(result.EntryPoint, Is.EqualTo(Path.Combine(this.Output, "Names.csproj")));
+      Assert.That(File.Exists(Path.Combine(this.Input, "Names.vbproj")), Is.True, "the original stays untouched");
+      Assert.That(Directory.GetFiles(this.Output, "*.vb*", SearchOption.AllDirectories), Is.Empty);
+      Assert.That(File.Exists(Path.Combine(this.Output, "My Project", "Application.myapp")), Is.False);
+      Assert.That(project.Descendants().Any(e => e.Name.LocalName is "MyType" or "OptionStrict" or "StartupObject" or "Import"), Is.False);
+      Assert.That(project.ToString(), Does.Not.Contain("Application.Designer"));
+      Assert.That(program, Does.Contain("static void Main()"));
+      Assert.That(program, Does.Contain("Application.Run(new global::Names.Form1());"));
+      Assert.That(code, Does.Contain("// Adds the typed name."));
+      Assert.That(code, Does.Contain("Text = txtName.Text + \" added\";"));
+      Assert.That(this.Read("Form1.Designer.cs"), Does.Contain("this.btnAdd.Click += this.btnAdd_Click;"));
+      Assert.That(result.Forms.Select(Path.GetFileName), Is.EqualTo(new[] { "Form1.Designer.cs" }));
+      Assert.That(result.Report.Items.Any(i => i.Item == "Application framework"), Is.True);
+    });
+  }
+
+  [Test]
+  public async Task Legacy_projects_in_a_solution_are_renamed_with_their_references() {
+    this.Write("Games.sln", """
+
+      Microsoft Visual Studio Solution File, Format Version 12.00
+      Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "Board", "Board\Board.vbproj", "{11111111-1111-1111-1111-111111111111}"
+      EndProject
+      Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "Rules", "Rules\Rules.vbproj", "{22222222-2222-2222-2222-222222222222}"
+      EndProject
+      Global
+      EndGlobal
+      """);
+    this.Write("Board/Board.vbproj", """
+      <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <StartupObject>Board.Form1</StartupObject>
+          <RootNamespace>Board</RootNamespace>
+          <AssemblyName>Board</AssemblyName>
+          <MyType>WindowsForms</MyType>
+          <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+          <ApplicationIcon>Board.ICO</ApplicationIcon>
+          <OptionStrict>On</OptionStrict>
+        </PropertyGroup>
+        <ItemGroup>
+          <Reference Include="System" />
+          <Reference Include="System.Drawing" />
+          <Reference Include="System.Windows.Forms" />
+        </ItemGroup>
+        <ItemGroup>
+          <Import Include="Microsoft.VisualBasic" />
+          <Import Include="System" />
+          <Import Include="System.Drawing" />
+          <Import Include="System.Windows.Forms" />
+        </ItemGroup>
+        <ItemGroup>
+          <Compile Include="Form1.vb"><SubType>Form</SubType></Compile>
+          <Compile Include="Form1.Designer.vb"><DependentUpon>Form1.vb</DependentUpon></Compile>
+          <Compile Include="My Project\AssemblyInfo.vb" />
+        </ItemGroup>
+        <ItemGroup>
+          <ProjectReference Include="..\Rules\Rules.vbproj">
+            <Project>{22222222-2222-2222-2222-222222222222}</Project>
+            <Name>Rules</Name>
+          </ProjectReference>
+        </ItemGroup>
+        <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
+      </Project>
+      """);
+    this.Write("Board/Form1.vb", """
+      Public Class Form1
+          Private Sub btnAdd_Click(sender As Object, e As EventArgs) Handles btnAdd.Click
+              Text = Rules.Score.Twice(CInt(txtName.Text.Length)).ToString()
+          End Sub
+      End Class
+      """);
+    this.Write("Board/Form1.Designer.vb", FormDesigner);
+    this.Write("Board/board.ico", "");
+    this.Write("Board/My Project/AssemblyInfo.vb", "Imports System.Reflection\n<Assembly: AssemblyTitle(\"Board\")>");
+    this.Write("Rules/Rules.vbproj", """
+      <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+        <PropertyGroup>
+          <OutputType>Library</OutputType>
+          <RootNamespace>Rules</RootNamespace>
+          <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+        </PropertyGroup>
+        <ItemGroup>
+          <Import Include="System" />
+        </ItemGroup>
+        <ItemGroup>
+          <Compile Include="Score.vb" />
+        </ItemGroup>
+        <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
+      </Project>
+      """);
+    this.Write("Rules/Score.vb", """
+      Public Module Score
+          Public Function Twice(value As Integer) As Integer
+              Return value * 2
+          End Function
+      End Module
+      """);
+
+    var result = await this.Import("Games.sln");
+
+    var solution = this.Read("Games.sln");
+    var board = this.Read(Path.Combine("Board", "Board.csproj"));
+    Assert.Multiple(() => {
+      Assert.That(solution, Does.Contain(@"Board\Board.csproj").And.Contain(@"Rules\Rules.csproj"));
+      Assert.That(solution, Does.Not.Contain(".vbproj").And.Not.Contain("F184B08F"));
+      Assert.That(board, Does.Contain(@"..\Rules\Rules.csproj"));
+      Assert.That(board, Does.Not.Contain("VisualBasic.targets"));
+      Assert.That(board, Does.Contain("board.ico"), "the icon is named as it is on disk");
+      Assert.That(board, Does.Contain("Program.cs"));
+      Assert.That(this.Read(Path.Combine("Board", "Program.cs")), Does.Contain("Application.Run(new global::Board.Form1());"));
+      Assert.That(this.Read(Path.Combine("Board", "Form1.cs")), Does.Contain("Text = Rules.Score.Twice(txtName.Text.Length).ToString();"));
+      Assert.That(this.Read(Path.Combine("Rules", "Score.cs")), Does.Contain("public static class Score"));
+      Assert.That(this.Read(Path.Combine("Board", "My Project", "AssemblyInfo.cs")), Does.Contain("[assembly: AssemblyTitle(\"Board\")]"));
+      Assert.That(result.Projects.Select(Path.GetFileName), Is.EquivalentTo(new[] { "Board.csproj", "Rules.csproj" }));
+    });
+  }
+
+  [Test]
+  public async Task My_settings_become_the_imported_settings_class() {
+    this.Write("Notes.vbproj", """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <OutputType>Library</OutputType>
+          <TargetFramework>net8.0-windows</TargetFramework>
+          <UseWindowsForms>true</UseWindowsForms>
+          <RootNamespace>Notes</RootNamespace>
+        </PropertyGroup>
+      </Project>
+      """);
+    this.Write("Store.vb", """
+      Public Module Store
+          Public Function Last() As String
+              Return My.Settings.LastPath
+          End Function
+      End Module
+      """);
+    this.Write("My Project/Settings.settings", """
+      <SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)">
+        <Settings>
+          <Setting Name="LastPath" Type="System.String" Scope="User"><Value Profile="(Default)">First</Value></Setting>
+        </Settings>
+      </SettingsFile>
+      """);
+    this.Write("My Project/Settings.Designer.vb", "Namespace My\nPartial Friend NotInheritable Class MySettings\nEnd Class\nEnd Namespace");
+
+    var result = await this.Import("Notes.vbproj");
+
+    Assert.Multiple(() => {
+      Assert.That(this.Read("Store.cs"), Does.Contain("return global::Notes.My.MySettings.Default.LastPath;"));
+      Assert.That(this.Read(Path.Combine("My Project", "Settings.NativeForms.cs")), Does.Contain("LastPath"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention && i.File.EndsWith(".cs", StringComparison.Ordinal)).Select(i => i.Detail), Is.Empty);
+    });
+  }
+
+  [Test]
+  public async Task Only_csharp_and_visual_basic_projects_are_accepted() {
+    this.Write("Tool.fsproj", WinFormsProject);
+    var error = Assert.ThrowsAsync<ArgumentException>(() => this.Import("Tool.fsproj"));
+    Assert.That(error!.Message, Does.Contain(".vbproj"));
+    await Task.CompletedTask;
+  }
+}

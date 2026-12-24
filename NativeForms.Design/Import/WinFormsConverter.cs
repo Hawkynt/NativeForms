@@ -151,6 +151,16 @@ public static class WinFormsConverter {
     return Platform.Value.Where(r => !names.Contains(Path.GetFileName(r.Display))).Concat(refs.Select(ProjectCatalog.Reference));
   }
 
+  /// <summary>The runtime and, when installed, the Windows Desktop reference pack: what sources are bound against.</summary>
+  internal static IEnumerable<MetadataReference> DesktopReferences() {
+    var directory = LocateReferencePack();
+    if (directory is null || !File.Exists(Path.Combine(directory, "System.Windows.Forms.dll")))
+      return Platform.Value;
+    var refs = Directory.GetFiles(directory, "*.dll");
+    var names = refs.Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    return Platform.Value.Where(r => !names.Contains(Path.GetFileName(r.Display))).Concat(refs.Select(ProjectCatalog.Reference));
+  }
+
   private static string? LocateReferencePack() {
     var cache = Environment.GetEnvironmentVariable("NUGET_PACKAGES") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
     var packs = new[] {
