@@ -71,7 +71,8 @@ Form1.Designer.cs | this.toolStripStatusLabel1 | Mapped | 1
 Form1.Designer.cs | this.toolStripStatusLabel1.Size | Mapped | 1
 Form1.Designer.cs | this.toolStripStatusLabel1.Text | Mapped | 1
 Form1.Designer.cs | toolStripStatusLabel1.Name | Adjusted | 1
-Form1.cs | CS1061 | NeedsAttention | 2
+Form1.cs | Binding | Adjusted | 1
+Form1.cs | CS1061 | NeedsAttention | 1
 Form1.cs | System.Windows.Forms | Adjusted | 1
 MyAppSettings.cs | CS0021 | NeedsAttention | 2
 MyAppSettings.cs | CS0246 | NeedsAttention | 8
