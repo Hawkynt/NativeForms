@@ -42,6 +42,39 @@ internal sealed class ImportCorpusTests {
     yield return Core("winui", "WindowsAppSDK-Samples/Samples/AppLifecycle/RestartRegistration/cs-winui-packaged/cs-winui-packaged.csproj");
     yield return Core("web", "AspNetDocs/aspnet/config-builder/MyConfigBuilders/Default.aspx");
 
+    // Wide set: run weekly by import-corpus-wide.yml, one sample per control family and import feature.
+    yield return Wide("controls", "winforms/src/test/integration/WinformsControlsTest/WinformsControlsTest.csproj"); // Every control family: menus, tool strips, MDI, dialogs, lists, trees, grids, charts, splitters, scrolling
+    yield return Wide("charts", "winforms-datavisualization/sample/ChartSamples/ChartSamples.csproj"); // DataVisualization chart samples
+    yield return Wide("docking", "dockpanelsuite/WinFormsUI.Docking.sln"); // MDI docking on .NET Framework 4.6.2 with a custom control library
+    yield return Wide("localized", "AutoUpdater.NET/AutoUpdater.NET/AutoUpdater.NET.csproj"); // Forms in a multi-targeted library, localized into many cultures
+    yield return Wide("darkui", "DarkUI/DarkUI.sln"); // Owner-drawn control library and its example
+    yield return Wide("material", "MaterialSkin/MaterialSkin.sln"); // Owner-drawn themed controls and form inheritance
+    yield return Wide("ookii", "ookii-dialogs-winforms/Ookii.Dialogs.WinForms.sln"); // Task, progress, credential and folder dialogs
+    yield return Wide("fctb", "FastColoredTextBox/FastColoredTextBox.sln"); // A .NET Framework owner-drawn editor control and its sample forms
+    yield return Wide("spyuo", "SpyUO/SpyUO.sln"); // .NET 1.x forms with InitializeComponent in the form file, a list view and a library
+    yield return Wide("taskdialog", "samples/windowsforms/TaskDialogDemo/cs/TaskDialogDemo.csproj"); // TaskDialog
+    yield return Wide("formatting", "samples/windowsforms/formatting-utility/cs/FormatUtility.csproj"); // Formatting utility
+    yield return Wide("graphics", "samples/windowsforms/graphics/WinFormGraphics/WinFormGraphics.csproj"); // GDI+ drawing
+    yield return Wide("framework", "samples/windowsforms/helloworld-links/FullFxApp/FullFxApp.csproj"); // .NET Framework project with linked sources
+    yield return Wide("flexgrid", "samples/windowsforms/FlexGridShowcaseDemo/cs/FlexGridShowcaseDemo.csproj"); // Third-party grid suite
+    yield return Wide("sudoku-vb", "samples/windowsforms/Sudoku/VB/sudoku/sudoku.vbproj"); // VB.NET
+    yield return Wide("print", "docs-desktop/dotnet-desktop-guide/winforms/printing/snippets/overview/csharp/Sample_Print_Application.csproj"); // Printing
+    yield return Wide("print-preview", "docs-desktop/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-in-windows-forms-using-print-preview/csharp/Sample_print_winform_print_preview.csproj"); // Print preview
+    yield return Wide("print-form", "docs-desktop/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-windows-form/csharp/Sample_print_win_form1.csproj"); // Printing a form
+    yield return Wide("print-text", "docs-desktop/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-text-document/csharp/Sample_Print_Application.csproj"); // Printing a text document
+    yield return Wide("invoke", "docs-desktop/dotnet-desktop-guide/winforms/controls/snippets/how-to-make-thread-safe-calls/cs/ThreadSafeCalls.csproj"); // Invoke and BackgroundWorker
+    yield return Wide("async", "docs-desktop/dotnet-desktop-guide/winforms/forms/snippets/events/cs/AsyncEventHandlers.csproj"); // Async event handlers
+    yield return Wide("binding", "docs-desktop/dotnet-desktop-guide/winforms/data/snippets/how-to-synchronize-multiple-controls/csharp/binding_control_example.csproj"); // BindingSource shared by several controls
+    yield return Wide("binding-grid", "docs-desktop/dotnet-desktop-guide/winforms/data/snippets/work-with-data-grid/csharp/Navigate_data.csproj"); // Navigating data in a grid
+    yield return Wide("binding-source", "docs-desktop/dotnet-desktop-guide/winforms/data/snippets/design-great-data-sources/csharp/binding_control_example.csproj"); // Data source design
+    yield return Wide("painting", "docs-desktop/dotnet-desktop-guide/winforms/controls/snippets/custom-painting-drawing/cs/project.csproj"); // Custom painting
+    yield return Wide("extend", "docs-desktop/dotnet-desktop-guide/winforms/controls-design/snippets/extend-existing/csharp/CustomControlProject.csproj"); // Extending an existing control
+    yield return Wide("usercontrol", "docs-desktop/dotnet-desktop-guide/winforms/controls-design/snippets/how-to-create-usercontrol/csharp/UserControlProject.csproj"); // User control
+    yield return Wide("usercontrol-guidelines", "docs-desktop/dotnet-desktop-guide/winforms/controls-design/snippets/usercontrol-guidelines/csharp/WinFormsProject1.csproj"); // User control guidelines
+    yield return Wide("trackbar", "docs-desktop/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/System.Windows.Forms.FlashTrackBar/CS/Project.csproj"); // Owner-drawn control, legacy project
+    yield return Wide("vertical-tabs", "docs-desktop/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/TabControl.RightAlignedTabs/CS/TestVerticalTabsCS.csproj"); // Owner-drawn tabs, legacy project
+    yield return Wide("settings", "docs-desktop/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/ApplicationSettings.Create/CS/AppSettingsArchitectureProject.csproj"); // Application settings, legacy project
+    yield return Wide("names-vb", "docs-desktop/dotnet-desktop-guide/winforms/get-started/snippets/create-app-visual-studio/vb/Names.vbproj"); // VB.NET
 
     static TestCaseData Core(string sample, string source, bool winForms = false)
       => new TestCaseData(sample, source, winForms).SetName($"Pinned_project_builds_opens_and_renders({sample})");

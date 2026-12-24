@@ -1935,13 +1935,49 @@ corpus too, and the baseline changes the day it improves.
 
 #### The wide set
 
-`python tests/import-corpus/run.py --set wide --headless` runs the wide set: more real-world WinForms
-projects, one or more per control family and import feature (#478). The scheduled
-`import-corpus-wide.yml` workflow runs it weekly on Linux, with the managed renderer, and `--set all`
-runs both sets; `--sample <name>` (repeatable) picks samples by name. To pin a new source, run
-`tests/import-corpus/pin.py <owner/repo> <commit> <folders…> --license <SPDX> --license-file <file>
---set wide`; it lists the tree at that commit and writes each file's SHA-256. Add a `Wide(...)` case to
-`ImportCorpusTests`, run the sample and commit its `actual.txt` as the baseline.
+`python tests/import-corpus/run.py --set wide --headless` runs 32 more real-world WinForms projects,
+one or more per control family and import feature (#478). The scheduled `import-corpus-wide.yml` workflow
+runs them weekly on Linux, with the managed renderer: together with the core set they take about ten
+minutes on a developer machine, and a native capture of every one of their forms would add more than
+that again. `--set all` runs both sets, and `--sample <name>` (repeatable) picks samples by name. To pin a
+new source, run `tests/import-corpus/pin.py <owner/repo> <commit> <folders…> --license <SPDX>
+--license-file <file> --set wide`; it lists the tree at that commit and writes each file's SHA-256.
+Add a `Wide(...)` case to `ImportCorpusTests`, run the sample and commit its `actual.txt` as the baseline.
+
+| Sample | Source and licence | Family or feature | Today |
+|---|---|---|---|
+| `controls` | [dotnet/winforms](https://github.com/dotnet/winforms/tree/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/test/integration/WinformsControlsTest) (MIT) | Every control family: menus, tool strips, MDI, dialogs, lists, trees, grids, charts, splitters, scrolling | import refused (InvalidDataException) |
+| `charts` | [dotnet/winforms-datavisualization](https://github.com/dotnet/winforms-datavisualization/tree/022f396f0561532c58d3af6f16cba8daa4386ce6/sample/ChartSamples) (MIT) | DataVisualization chart samples | import refused (DecoderFallbackException) |
+| `docking` | [dockpanelsuite/dockpanelsuite](https://github.com/dockpanelsuite/dockpanelsuite/tree/577d5b8b85b27c0bcb48c885fed56eba31ed3bcc) (MIT) | MDI docking on .NET Framework 4.6.2 with a custom control library | 17 forms, build fails |
+| `localized` | [ravibpatel/AutoUpdater.NET](https://github.com/ravibpatel/AutoUpdater.NET/tree/b3be7f28e6d4df0c4b383939b846f798eeb18187/AutoUpdater.NET) (MIT) | Forms in a multi-targeted library, localized into many cultures | 3 forms, build fails |
+| `darkui` | [RobinPerris/DarkUI](https://github.com/RobinPerris/DarkUI/tree/4f4a491dccaeba194f9c722a401ab60139d3554a) (MIT) | Owner-drawn control library and its example | 11 forms, build fails |
+| `material` | [IgnaceMaes/MaterialSkin](https://github.com/IgnaceMaes/MaterialSkin/tree/7c7634cf0873b829401f36fbe03c92f4a5da2dae) (MIT) | Owner-drawn themed controls and form inheritance | 1 form, build fails |
+| `ookii` | [ookii-dialogs/ookii-dialogs-winforms](https://github.com/ookii-dialogs/ookii-dialogs-winforms/tree/2170af666425e39e719dd57d034fd080a1c6f9f9) (BSD-3-Clause) | Task, progress, credential and folder dialogs | 6 forms, build fails |
+| `fctb` | [PavelTorgashov/FastColoredTextBox](https://github.com/PavelTorgashov/FastColoredTextBox/tree/601cde39971d763d0164479c525370faaaffa2da) (LGPL-3.0-only) | A .NET Framework owner-drawn editor control and its sample forms | 47 forms, build fails |
+| `spyuo` | [val-andrushko/SpyUO](https://github.com/val-andrushko/SpyUO/tree/f4223a59f8978376394eb42e837ac900dca0a9bb) (MIT) | .NET 1.x forms with InitializeComponent in the form file, a list view and a library | 0 forms, build fails |
+| `taskdialog` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/TaskDialogDemo/cs) (MIT) | TaskDialog | 0 forms, build fails |
+| `formatting` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/formatting-utility/cs) (MIT) | Formatting utility | 1 form, build succeeds |
+| `graphics` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/graphics/WinFormGraphics) (MIT) | GDI+ drawing | 1 form, build succeeds |
+| `framework` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/helloworld-links/FullFxApp) (MIT) | .NET Framework project with linked sources | 1 form, build succeeds |
+| `flexgrid` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/FlexGridShowcaseDemo/cs) (MIT) | Third-party grid suite | 1 form, build fails |
+| `sudoku-vb` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/Sudoku/VB/sudoku) (MIT) | VB.NET | import refused (ArgumentException) |
+| `print` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/printing/snippets/overview/csharp) (MIT) | Printing | 1 form, build fails |
+| `print-preview` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-in-windows-forms-using-print-preview/csharp) (MIT) | Print preview | 1 form, build fails |
+| `print-form` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-windows-form/csharp) (MIT) | Printing a form | 1 form, build fails |
+| `print-text` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-text-document/csharp) (MIT) | Printing a text document | 1 form, build fails |
+| `invoke` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/controls/snippets/how-to-make-thread-safe-calls/cs) (MIT) | Invoke and BackgroundWorker | 2 forms, build succeeds |
+| `async` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/forms/snippets/events/cs) (MIT) | Async event handlers | 0 forms, build succeeds |
+| `binding` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/data/snippets/how-to-synchronize-multiple-controls/csharp) (MIT) | BindingSource shared by several controls | 1 form, build fails |
+| `binding-grid` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/data/snippets/work-with-data-grid/csharp) (MIT) | Navigating data in a grid | 2 forms, build fails |
+| `binding-source` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/data/snippets/design-great-data-sources/csharp) (MIT) | Data source design | 3 forms, build fails |
+| `painting` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/controls/snippets/custom-painting-drawing/cs) (MIT) | Custom painting | 2 forms, build succeeds |
+| `extend` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/controls-design/snippets/extend-existing/csharp) (MIT) | Extending an existing control | 3 forms, build fails |
+| `usercontrol` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/controls-design/snippets/how-to-create-usercontrol/csharp) (MIT) | User control | 2 forms, build fails |
+| `usercontrol-guidelines` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/controls-design/snippets/usercontrol-guidelines/csharp) (MIT) | User control guidelines | 2 forms, build succeeds |
+| `trackbar` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/System.Windows.Forms.FlashTrackBar/CS) (MIT) | Owner-drawn control, legacy project | 0 forms, build fails |
+| `vertical-tabs` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/TabControl.RightAlignedTabs/CS) (MIT) | Owner-drawn tabs, legacy project | 1 form, build fails |
+| `settings` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/ApplicationSettings.Create/CS) (MIT) | Application settings, legacy project | 1 form, build fails |
+| `names-vb` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/get-started/snippets/create-app-visual-studio/vb) (MIT) | VB.NET | import refused (ArgumentException) |
 
 ### Converting WinForms C#
 
