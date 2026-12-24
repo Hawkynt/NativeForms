@@ -105,6 +105,9 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Shadow edge of a 3-D control.</summary>
   internal const int COLOR_3DSHADOW = 16;
 
+  /// <summary>Window frame (the thin dark outline; <c>SystemColors.WindowFrame</c>).</summary>
+  internal const int COLOR_WINDOWFRAME = 6;
+
   /// <summary>Greyed (disabled) text.</summary>
   internal const int COLOR_GRAYTEXT = 17;
 

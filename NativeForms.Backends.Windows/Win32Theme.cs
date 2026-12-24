@@ -27,6 +27,7 @@ internal sealed unsafe class Win32Theme : ITheme {
     this.SelectionText = SysColor(NativeMethods.COLOR_HIGHLIGHTTEXT);
     this.Border = SysColor(NativeMethods.COLOR_3DSHADOW);
     this.GridLine = SysColor(NativeMethods.COLOR_ACTIVEBORDER);
+    this.WindowFrame = SysColor(NativeMethods.COLOR_WINDOWFRAME);
     this.HeaderBackground = SysColor(NativeMethods.COLOR_BTNFACE);
     this.HeaderText = SysColor(NativeMethods.COLOR_WINDOWTEXT);
 
@@ -73,6 +74,9 @@ internal sealed unsafe class Win32Theme : ITheme {
 
   /// <inheritdoc/>
   public Color GridLine { get; }
+
+  /// <inheritdoc/>
+  public Color WindowFrame { get; }
 
   /// <inheritdoc/>
   public Color HeaderBackground { get; }
