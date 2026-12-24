@@ -241,6 +241,11 @@ public static class DesignResourceValue {
     return new(DesignValueKind.Color, $"{(system ? "SystemColors" : "Color")}.{name}");
   }
 
+  /// <summary>Font size units and their points, pixels taken at 96 DPI as on a WinForms default screen.</summary>
+  private static readonly (string Suffix, float Points)[] _Units = [
+    ("pt", 1f), ("px", 0.75f), ("display", 0.75f), ("world", 0.75f), ("in", 72f), ("mm", 72f / 25.4f), ("doc", 72f / 300f),
+  ];
+
   private static DesignValue? Font(string text) {
     // "Segoe UI, 9pt" or "Segoe UI, 9.75pt, style=Bold, Italic".
     var style = text.IndexOf("style=", StringComparison.OrdinalIgnoreCase);
@@ -248,8 +253,11 @@ public static class DesignResourceValue {
     if (head.Length < 2)
       return null;
 
-    var size = head[1].EndsWith("pt", StringComparison.OrdinalIgnoreCase) ? head[1][..^2] : head[1];
-    var points = float.Parse(size, NumberStyles.Float, _Invariant).ToString("R", _Invariant) + "F";
+    // FontConverter writes the unit after the size: pt, px, in, mm, doc, world or display (#475).
+    var (size, scale) = _Units.FirstOrDefault(u => head[1].EndsWith(u.Suffix, StringComparison.OrdinalIgnoreCase)) is ({ } suffix, var factor)
+      ? (head[1][..^suffix.Length].TrimEnd(), factor)
+      : (head[1], 1f);
+    var points = (float.Parse(size, NumberStyles.Float, _Invariant) * scale).ToString("R", _Invariant) + "F";
     var code = $"new Font({SymbolDisplay.FormatLiteral(head[0], quote: true)}, {points}";
     if (style >= 0) {
       var styles = Split(text[(style + 6)..]).Where(s => s.Length > 0).ToList();

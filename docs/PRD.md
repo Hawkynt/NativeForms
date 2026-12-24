@@ -3437,6 +3437,17 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `ColorDepth`, `TransparentColor` and `ToolStrip.ImageList` carry over, an `ImageStream` of another
       size sets `ImageSize` first, and the controls that use the list get it; code-behind
       `new ImageList()` compiles (`WinFormsImageListImportTests`, `ResourceImportTests`).
+- [x] Binary-serialized `.resx` values (#475), read as [MS-NRBF] records with `System.Formats.Nrbf` and never
+      deserialized: `ImageListStreamer` at every strip depth with its mask, pixel-identical, keyed by
+      `Images.SetKeyName` (both now mapped: `ImageStream` as a translate rule onto `ImageList.AddRange`,
+      `SetKeyName` native), also in localizable forms and without a corrupt stream's keys; `TreeNode`,
+      `ListViewItem`, string arrays and the value types of older designers as code where
+      `InitializeComponent` reads them, nested in `AddRange` arrays and locals too; cursors, icons and
+      PNG metafiles as typed bytes; linked text, byte and stream files embedded; what cannot convert (a
+      culture file's object, an unknown type, a vector metafile, a node's `Name`) reported with file,
+      type and size. A localizable form built from real-shaped records compiles with the generators,
+      runs with nothing under `#if WINFORMS_ORIGINAL` and reopens without parse diagnostics
+      (`SerializedValueTests`, `LegacyImageTests`, `ResourceImportTests`, `ImageListTests`).
 - [x] Import command and wizard (#241). Share conversion, progress, cancellation, optional Release
       build, diagnostic report, open-first-form and jump-to-code logic. Preserve existing reports
       and leave an already converted project untouched. Cover the CLI and wizard with headless tests.

@@ -62,6 +62,12 @@ internal sealed partial class ProjectConversion {
         continue;
 
       try {
+        if (this.EmbedFile(file, data, entry) is { } embedded) {
+          _report.Add(new(relative, 0, entry.Name, MigrationOutcome.Adjusted, embedded));
+          continue;
+        }
+        if (entry.Kind == ResxValueKind.Serialized && this.SerializedObject(relative, entry, form, neutral))
+          continue;
         var bytes = this.ImageData(file, entry);
         if (bytes is null)
           continue;
@@ -90,7 +96,7 @@ internal sealed partial class ProjectConversion {
           }
         }
         _report.Add(new(relative, 0, entry.Name, MigrationOutcome.Adjusted,
-          list ? $"Extracted {keys.Count} PNGs in index order." : $"Converted {decoded.Kind} to typed image bytes.") {
+          list ? $"Extracted {keys.Count} PNGs in index order{Depth(decoded.ColorDepth)}." : $"Converted {decoded.Kind} to typed image bytes.") {
           MovedTo = form is null ? null : assetName + ".resx",
         });
       } catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException) {
@@ -111,25 +117,87 @@ internal sealed partial class ProjectConversion {
     this.UseGenerator(file);
   }
 
+  private static bool IsImageType(string? type) => type is "System.Drawing.Bitmap" or "System.Drawing.Image" or "System.Drawing.Icon"
+    or "System.Drawing.Imaging.Metafile" or "System.Windows.Forms.Cursor";
+
+  private static string Depth(int bits) => bits == 0 ? "" : $" from a {bits}-bit strip";
+
   private byte[]? ImageData(string file, ResxEntry entry) {
     if (entry.Kind == ResxValueKind.FileReference) {
       if (entry.FileReference is not { } link)
         throw new FormatException("Invalid resource link.");
-      if (link.TypeName.Split(',')[0] is not ("System.Drawing.Bitmap" or "System.Drawing.Image" or "System.Drawing.Icon"))
-        throw new FormatException("Check the linked resource's type and path.");
-      var path = ProjectImporter.Resolve(Path.GetDirectoryName(file)!, link.Path);
-      if (!ProjectImporter.Within(_root, path) || !File.Exists(path))
-        throw new FormatException("Image link is outside the imported tree or missing.");
-      if (new FileInfo(path).Length > 64 * 1024 * 1024)
-        throw new FormatException("Linked image is too large.");
-      return File.ReadAllBytes(path);
+      if (!IsImageType(link.TypeName.Split(',')[0].Trim()))
+        throw new FormatException($"Check the linked resource's type ({link.TypeName}) and path.");
+      return this.LinkedFile(file, link);
     }
     if (entry.Value is null)
       throw new FormatException("Resource is empty.");
-    if (entry.Kind == ResxValueKind.ByteArray && entry.TypeFullName is not ("System.Drawing.Bitmap" or "System.Drawing.Image" or "System.Drawing.Icon")
+    if (entry.Kind == ResxValueKind.ByteArray && !IsImageType(entry.TypeFullName)
         && !entry.Name.EndsWith(".Image", StringComparison.Ordinal) && !entry.Name.EndsWith(".ImageStream", StringComparison.Ordinal))
       return null;
     return System.Convert.FromBase64String(entry.Value);
+  }
+
+  private byte[] LinkedFile(string file, ResxFileRef link) {
+    var path = ProjectImporter.Resolve(Path.GetDirectoryName(file)!, link.Path);
+    if (!ProjectImporter.Within(_root, path) || !File.Exists(path))
+      throw new FormatException("Linked file is outside the imported tree or missing.");
+    if (new FileInfo(path).Length > 64 * 1024 * 1024)
+      throw new FormatException("Linked file is too large.");
+    return File.ReadAllBytes(path);
+  }
+
+  /// <summary>
+  /// Embeds a linked text, byte-array or stream file in place of its <c>ResXFileRef</c>, which the toolkit's
+  /// generator does not follow; returns the report text, or <see langword="null"/> for any other entry.
+  /// </summary>
+  private string? EmbedFile(string file, ResxDocument data, ResxEntry entry) {
+    if (entry.Kind != ResxValueKind.FileReference || entry.FileReference is not { } link)
+      return null;
+    var type = link.TypeName.Split(',')[0].Trim();
+    if (type is not ("System.String" or "System.Byte[]" or "System.IO.MemoryStream"))
+      return null;
+    var bytes = this.LinkedFile(file, link);
+    if (type == "System.String") {
+      System.Text.Encoding encoding;
+      System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+      try {
+        encoding = link.Encoding is { Length: > 0 } name ? System.Text.Encoding.GetEncoding(name) : System.Text.Encoding.UTF8;
+      } catch (ArgumentException) {
+        throw new FormatException($"Unknown text encoding '{link.Encoding}'.");
+      }
+      // A byte-order mark wins over the declared encoding, as StreamReader reads it in ResXFileRef.
+      using var reader = new StreamReader(new MemoryStream(bytes, writable: false), encoding, detectEncodingFromByteOrderMarks: true);
+      data.Set(ResxEntry.String(entry.Name, reader.ReadToEnd(), entry.Comment));
+      return $"Embedded the text of {link.Path}.";
+    }
+    data.Set(ResxEntry.Bytes(entry.Name, bytes, comment: entry.Comment));
+    return type == "System.Byte[]" ? $"Embedded the bytes of {link.Path}." : $"Embedded the bytes of {link.Path}; the accessor is a byte array, wrap it in a MemoryStream.";
+  }
+
+  /// <summary>
+  /// Leaves a serialized object that is not an image to the code rewrite, which reads it where the form uses
+  /// it, and reports what nothing reads: values of culture files and of application resources.
+  /// </summary>
+  private bool SerializedObject(string relative, ResxEntry entry, FormResources? form, bool neutral) {
+    var payload = entry.Value is null ? null : TryBase64(entry.Value);
+    if (payload is null || SerializedValues.TypeOf(payload) is not { } type || LegacyImages.DataMember(type) is not null)
+      return false;
+    if (form is not null && neutral)
+      return true;
+    var reason = form is null
+      ? "Application resources only carry text and bytes; build the value in code."
+      : "Culture files only carry text and typed values; set the translated value in code.";
+    _report.Add(new(relative, 0, entry.Name, MigrationOutcome.NeedsAttention, $"Serialized {type} ({payload.Length} bytes) kept as it is. {reason}"));
+    return true;
+  }
+
+  private static byte[]? TryBase64(string text) {
+    try {
+      return System.Convert.FromBase64String(text);
+    } catch (FormatException) {
+      return null;
+    }
   }
 
   private string ResourceNamespace(string folder) {
