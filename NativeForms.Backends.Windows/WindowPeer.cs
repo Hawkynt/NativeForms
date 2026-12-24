@@ -540,7 +540,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
     if (_backgroundImage is not { } image)
       return false;
 
-    NativeMethods.FillRect(hdc, in client, this.HasBackColor ? this.BackBrush : NativeMethods.COLOR_WINDOW + 1);
+    NativeMethods.FillRect(hdc, in client, this.HasBackColor ? this.BackBrush : NativeMethods.COLOR_BTNFACE + 1);
     var bounds = Rectangle.FromLTRB(client.left, client.top, client.right, client.bottom);
     var graphics = _eraseGraphics ??= new Win32Graphics(hdc);
     graphics.Bind(hdc);
@@ -829,7 +829,10 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
       lpfnWndProc = (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&WndProc,
       hInstance = NativeMethods.GetModuleHandleW(null),
       hCursor = NativeMethods.LoadCursorW(0, NativeMethods.IDC_ARROW),
-      hbrBackground = NativeMethods.COLOR_WINDOW + 1,
+      // The dialog face, SystemColors.Control: what a Windows Forms form erases with, and what the stock
+      // labels, check boxes and group boxes on it paint behind their text. COLOR_WINDOW is the field
+      // colour (white), which left every form white around grey label boxes (#603).
+      hbrBackground = NativeMethods.COLOR_BTNFACE + 1,
       lpszClassName = _classNamePtr,
     };
 

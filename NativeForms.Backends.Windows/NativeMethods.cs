@@ -326,7 +326,7 @@ internal static partial class NativeMethods {
   /// <summary>Sent to a static (or read-only/disabled edit) control's parent to pick colors.</summary>
   internal const uint WM_CTLCOLORSTATIC = 0x0138;
 
-  /// <summary>The window background system color (used as <c>hbrBackground = COLOR_WINDOW + 1</c>).</summary>
+  /// <summary>The field (edit, list) background system color.</summary>
   internal const int COLOR_WINDOW = 5;
 
   /// <summary>

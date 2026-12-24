@@ -526,6 +526,9 @@ strategy (may differ per platform; note exceptions inline).
         disposed, so no container re-realizes, routes input to, or re-adds a gone peer
 - [~] `Form` (native) — title, client area, close event, Show *(realize/show done; below pending)*
   - [x] Realize + show + close event
+  - [x] Win32 client area erases in the dialog face (`COLOR_BTNFACE`, `SystemColors.Control`) when no
+        `BackColor` is set, the colour the stock labels and group boxes on it assume, also around a
+        `BackgroundImage`; a set `BackColor` still wins (#603, `Win32FormBackgroundTests`)
   - [x] `StartPosition` (core-side against `GetScreenSize`/owner), `FormBorderStyle` (live
         Win32 style toggling, GTK resizable/decorated/type hints), `WindowState` with peer
         write-back sync, `MinimizeBox`/`MaximizeBox` (GTK advisory)
