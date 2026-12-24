@@ -3251,6 +3251,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       projects to net10.0, preserve explicit file lists, nesting, icons, manifests, assembly attributes,
       project references and custom build steps, and replace packages.config with PackageReference.
       Stage a separate copy by default. In-place import makes a sibling backup before replacing files.
+- [x] Converted executables get an application manifest (#602): a project that names none and has no
+      `app.manifest` gets one with the Common-Controls 6.0 dependency, per-monitor v2 DPI awareness and the
+      supported-OS list, in place of the dropped `EnableVisualStyles`/`SetHighDpiMode` (`ProjectImportTests`).
 - [x] Read sources in any encoding (#586): C#, resx, project and settings files with a byte-order mark,
       UTF-16 without one, an XML-declared code page, UTF-8, else the project's `CodePage` or
       `ProjectImportOptions.LegacyCodePage` (Windows-1252); staged as UTF-8 (with a byte-order mark when the

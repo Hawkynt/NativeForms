@@ -186,6 +186,42 @@ internal sealed class ProjectImportTests {
   }
 
   [Test]
+  public async Task An_executable_without_a_manifest_gets_the_common_controls_and_dpi_manifest() {
+    var file = this.Write("Shop.csproj", Sdk);
+    var result = await ProjectImporter.ImportAsync(file, new() { OutputDirectory = this.Output });
+    var xml = XElement.Load(result.EntryPoint);
+    var manifest = Path.Combine(this.Output, "app.manifest");
+    Assert.That(File.Exists(manifest), Is.True);
+    XNamespace asm = "urn:schemas-microsoft-com:asm.v1";
+    XNamespace windowsSettings = "http://schemas.microsoft.com/SMI/2016/WindowsSettings";
+    var document = XElement.Load(manifest);
+    Assert.Multiple(() => {
+      Assert.That(xml.Descendants("ApplicationManifest").Single().Value, Is.EqualTo("app.manifest"));
+      Assert.That(document.Descendants(asm + "assemblyIdentity").Any(e => (string?)e.Attribute("name") == "Microsoft.Windows.Common-Controls"
+        && (string?)e.Attribute("version") == "6.0.0.0"), Is.True, "the themed common controls");
+      Assert.That(document.Descendants(windowsSettings + "dpiAwareness").Single().Value, Does.StartWith("PerMonitorV2"));
+      Assert.That(result.Report.Items.Any(i => i.Item == "app.manifest" && i.Outcome == MigrationOutcome.Adjusted), Is.True);
+    });
+  }
+
+  [Test]
+  public async Task A_library_or_a_project_with_its_own_manifest_file_gets_none_added() {
+    var library = this.Write("Lib/Lib.csproj", Sdk.Replace("<OutputType>WinExe</OutputType>", ""));
+    var app = this.Write("App/App.csproj", Sdk);
+    this.Write("App/app.manifest", "<assembly/>");
+    var libraryOutput = Path.Combine(_root, "LibOut");
+    var appOutput = Path.Combine(_root, "AppOut");
+    var libraryResult = await ProjectImporter.ImportAsync(library, new() { OutputDirectory = libraryOutput });
+    var appResult = await ProjectImporter.ImportAsync(app, new() { OutputDirectory = appOutput });
+    Assert.Multiple(() => {
+      Assert.That(File.Exists(Path.Combine(libraryOutput, "app.manifest")), Is.False);
+      Assert.That(XElement.Load(libraryResult.EntryPoint).Descendants("ApplicationManifest"), Is.Empty);
+      Assert.That(File.ReadAllText(Path.Combine(appOutput, "app.manifest")), Is.EqualTo("<assembly/>"));
+      Assert.That(XElement.Load(appResult.EntryPoint).Descendants("ApplicationManifest"), Is.Empty);
+    });
+  }
+
+  [Test]
   public void Refuse_overlaps_existing_output_and_an_incomplete_source_before_writing() {
     var file = this.Write("Shop.csproj", Sdk);
     Directory.CreateDirectory(this.Output);

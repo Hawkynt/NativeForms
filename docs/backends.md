@@ -235,7 +235,9 @@ constructor and again (a no-op on the same thread) from `CreateWindow`, and neve
 around every `CreateWindowEx`: the class binding is made at creation, so one frame costs nothing per
 widget. A process whose own manifest already binds version 6 — the gallery's `NativeForms.Demo/app.manifest`,
 the designer's — gets the same assembly again. Where the resource cannot be used the thread keeps the
-process default, which is the behaviour before.
+process default, which is the behaviour before. The importer also gives a converted executable without a
+manifest one like the gallery's (Common-Controls 6.0, per-monitor v2 DPI awareness, the supported-OS
+list), so the binding is declared at load as well.
 
 **A multiline box shows no hint here, and is not given a drawn one.** `EM_SETCUEBANNER` is a
 single-line message and a multiline `EDIT` ignores it, manifest or no manifest. GTK paints the hint
