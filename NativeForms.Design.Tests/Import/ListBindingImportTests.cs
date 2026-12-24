@@ -132,7 +132,7 @@ internal sealed class ListBindingImportTests {
   public void A_class_whose_members_are_named_at_run_time_is_marked_Bindable() {
     var code = Convert().Files["Shop.cs"];
 
-    Assert.That(code, Does.Contain("[global::Hawkynt.NativeForms.Bindable]\npublic partial class Customer"), code);
+    Assert.That(code.ReplaceLineEndings("\n"), Does.Contain("[global::Hawkynt.NativeForms.Bindable]\npublic partial class Customer"), code);
   }
 
   [Test]
