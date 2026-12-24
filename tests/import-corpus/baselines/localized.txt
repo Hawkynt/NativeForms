@@ -1,4 +1,3 @@
-AutoUpdater.NET.csproj | CS7027 | NeedsAttention | 1
 AutoUpdater.NET.csproj | DownloadUpdateDialog.Designer.cs | Adjusted | 1
 AutoUpdater.NET.csproj | DownloadUpdateDialog.resx | Adjusted | 1
 AutoUpdater.NET.csproj | Hawkynt.NativeForms | Adjusted | 1
@@ -13,18 +12,15 @@ AutoUpdater.NET.csproj | TargetFrameworks | Adjusted | 1
 AutoUpdater.NET.csproj | UpdateDialog.Designer.cs | Adjusted | 1
 AutoUpdater.NET.csproj | UpdateDialog.resx | Adjusted | 1
 AutoUpdater.NET.csproj | UseWindowsForms | Adjusted | 1
-AutoUpdater.NET.csproj | UseWpf | NeedsAttention | 1
 AutoUpdater.NET.csproj | WindowsBase | NeedsAttention | 1
 AutoUpdater.NET.csproj | build | Failed | 1
 AutoUpdater.NET.csproj | forms | 3 | 1
-AutoUpdater.cs | CS0246 | NeedsAttention | 3
-AutoUpdater.cs | System.Windows | NeedsAttention | 1
+AutoUpdater.cs | CS0246 | NeedsAttention | 2
 AutoUpdater.cs | System.Windows.Forms | Adjusted | 1
 AutoUpdaterBuilder.Options.cs | CS0103 | NeedsAttention | 2
 AutoUpdaterBuilder.Options.cs | CS0234 | NeedsAttention | 1
-AutoUpdaterBuilder.Options.cs | CS0246 | NeedsAttention | 4
+AutoUpdaterBuilder.Options.cs | CS0246 | NeedsAttention | 3
 AutoUpdaterBuilder.Options.cs | CS1503 | NeedsAttention | 1
-AutoUpdaterBuilder.Options.cs | System.Windows | NeedsAttention | 1
 AutoUpdaterBuilder.Options.cs | System.Windows.Forms | Adjusted | 1
 AutoUpdaterBuilder.cs | CS0103 | NeedsAttention | 9
 AutoUpdaterBuilder.cs | CS0117 | NeedsAttention | 1
@@ -141,6 +137,7 @@ Downloader.cs | CS0103 | NeedsAttention | 10
 Downloader.cs | CS0234 | NeedsAttention | 1
 Downloader.cs | CS0246 | NeedsAttention | 8
 Downloader.cs | CS1503 | NeedsAttention | 1
+Microsoft.NET.Sdk.DefaultItems.targets | NETSDK1136 | NeedsAttention | 1
 Properties/Resources.resx | Download | Adjusted | 1
 Properties/Resources.resx | DownloadIcon | Adjusted | 1
 Properties/Resources.resx | RemindLater | Adjusted | 1
@@ -553,6 +550,5 @@ UpdateDialog.cs | System.Windows.Forms | Adjusted | 1
 UpdateDialog.resx | $this.Icon | Adjusted | 1
 Utils.cs | CS0117 | NeedsAttention | 1
 Utils.cs | CS1061 | NeedsAttention | 2
-WpfWin32Window.cs | CS0234 | NeedsAttention | 4
-WpfWin32Window.cs | CS0246 | NeedsAttention | 3
-WpfWin32Window.cs | System.Windows | NeedsAttention | 1
+WpfWin32Window.cs | CS0234 | NeedsAttention | 2
+WpfWin32Window.cs | CS0246 | NeedsAttention | 2
