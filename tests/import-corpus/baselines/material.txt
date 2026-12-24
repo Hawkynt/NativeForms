@@ -97,13 +97,12 @@ MaterialSkinExample/MainForm.Designer.cs | CS0234 | NeedsAttention | 12
 MaterialSkinExample/MainForm.Designer.cs | CS0246 | NeedsAttention | 2
 MaterialSkinExample/MainForm.Designer.cs | CS1061 | NeedsAttention | 24
 MaterialSkinExample/MainForm.Designer.cs | Dispose | Adjusted | 1
-MaterialSkinExample/MainForm.Designer.cs | Font | Adjusted | 3
+MaterialSkinExample/MainForm.Designer.cs | Font | Adjusted | 1
 MaterialSkinExample/MainForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
 MaterialSkinExample/MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
 MaterialSkinExample/MainForm.Designer.cs | Form.BackColor | Same | 1
 MaterialSkinExample/MainForm.Designer.cs | Form.ClientSize | Same | 1
 MaterialSkinExample/MainForm.Designer.cs | Form.ContextMenuStrip | Same | 1
-MaterialSkinExample/MainForm.Designer.cs | Form.Font | Convert | 1
 MaterialSkinExample/MainForm.Designer.cs | Form.Name | Same | 1
 MaterialSkinExample/MainForm.Designer.cs | Form.Text | Same | 1
 MaterialSkinExample/MainForm.Designer.cs | System.Windows.Forms | Adjusted | 1
@@ -188,7 +187,6 @@ MaterialSkinExample/MainForm.Designer.cs | this.BackColor | Mapped | 1
 MaterialSkinExample/MainForm.Designer.cs | this.ClientSize | Mapped | 1
 MaterialSkinExample/MainForm.Designer.cs | this.ContextMenuStrip | Mapped | 1
 MaterialSkinExample/MainForm.Designer.cs | this.Controls.Add | Mapped | 6
-MaterialSkinExample/MainForm.Designer.cs | this.Font | Mapped | 1
 MaterialSkinExample/MainForm.Designer.cs | this.Name | Mapped | 1
 MaterialSkinExample/MainForm.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 MaterialSkinExample/MainForm.Designer.cs | this.PerformLayout | Mapped | 1

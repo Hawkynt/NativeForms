@@ -1,9 +1,8 @@
 Form1.Designer.cs | Dispose | Adjusted | 1
-Form1.Designer.cs | Font | Adjusted | 3
+Form1.Designer.cs | Font | Adjusted | 1
 Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
 Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
 Form1.Designer.cs | Form.ClientSize | Same | 1
-Form1.Designer.cs | Form.Font | Convert | 1
 Form1.Designer.cs | Form.Load | Same | 1
 Form1.Designer.cs | Form.Name | Same | 1
 Form1.Designer.cs | Form.Text | Same | 1
@@ -21,7 +20,6 @@ Form1.Designer.cs | this.AutoScaleDimensions | Mapped | 1
 Form1.Designer.cs | this.AutoScaleMode | Mapped | 1
 Form1.Designer.cs | this.ClientSize | Mapped | 1
 Form1.Designer.cs | this.Controls.Add | Mapped | 1
-Form1.Designer.cs | this.Font | Mapped | 1
 Form1.Designer.cs | this.Load | Mapped | 1
 Form1.Designer.cs | this.Name | Mapped | 1
 Form1.Designer.cs | this.PerformLayout | Mapped | 1

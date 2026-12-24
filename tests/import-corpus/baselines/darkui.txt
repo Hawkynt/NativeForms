@@ -126,11 +126,9 @@ DarkUI/Forms/DarkDialog.Designer.cs | FlowLayoutPanel.Name | Same | 1
 DarkUI/Forms/DarkDialog.Designer.cs | FlowLayoutPanel.Padding | Same | 1
 DarkUI/Forms/DarkDialog.Designer.cs | FlowLayoutPanel.Size | Same | 1
 DarkUI/Forms/DarkDialog.Designer.cs | FlowLayoutPanel.TabIndex | Same | 1
-DarkUI/Forms/DarkDialog.Designer.cs | Font | Adjusted | 2
 DarkUI/Forms/DarkDialog.Designer.cs | Form.AutoScaleDimensions | Same | 1
 DarkUI/Forms/DarkDialog.Designer.cs | Form.AutoScaleMode | Convert | 1
 DarkUI/Forms/DarkDialog.Designer.cs | Form.ClientSize | Same | 1
-DarkUI/Forms/DarkDialog.Designer.cs | Form.Font | Convert | 1
 DarkUI/Forms/DarkDialog.Designer.cs | Form.Name | Same | 1
 DarkUI/Forms/DarkDialog.Designer.cs | Form.Text | Same | 1
 DarkUI/Forms/DarkDialog.Designer.cs | Panel.Dock | Convert | 1
@@ -147,7 +145,6 @@ DarkUI/Forms/DarkDialog.Designer.cs | this.AutoScaleDimensions | Mapped | 1
 DarkUI/Forms/DarkDialog.Designer.cs | this.AutoScaleMode | Mapped | 1
 DarkUI/Forms/DarkDialog.Designer.cs | this.ClientSize | Mapped | 1
 DarkUI/Forms/DarkDialog.Designer.cs | this.Controls.Add | Mapped | 1
-DarkUI/Forms/DarkDialog.Designer.cs | this.Font | Mapped | 1
 DarkUI/Forms/DarkDialog.Designer.cs | this.Name | Mapped | 1
 DarkUI/Forms/DarkDialog.Designer.cs | this.ResumeLayout | Mapped | 1
 DarkUI/Forms/DarkDialog.Designer.cs | this.SuspendLayout | Mapped | 1
