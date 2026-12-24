@@ -179,4 +179,43 @@ internal sealed class ImageListTests {
 
     Assert.That(list.IndexOfKey("x"), Is.EqualTo(-1));
   }
+  [Test]
+  public void SetKeyName_names_an_entry_and_rejects_an_index_out_of_range() {
+    using var list = new ImageList(1);
+    list.Add(Pixels(1));
+    list.Add("old", Pixels(1));
+    list.SetKeyName(0, "Open");
+    list.SetKeyName(1, "Save");
+    Assert.Multiple(() => {
+      Assert.That(list.IndexOfKey("open"), Is.Zero);
+      Assert.That(list.IndexOfKey("Save"), Is.EqualTo(1));
+      Assert.That(list.IndexOfKey("old"), Is.EqualTo(-1), "the new name replaces the old one");
+      Assert.Throws<ArgumentOutOfRangeException>(() => list.SetKeyName(2, "x"));
+      Assert.Throws<ArgumentOutOfRangeException>(() => list.SetKeyName(-1, "x"));
+    });
+  }
+
+  [Test]
+  public void AddRange_copies_the_images_keys_and_templates_of_another_list_and_resamples_them() {
+    using var source = new ImageList(new Size(2, 1));
+    source.Add("a", [1, 2]);
+    source.Add([3, 4]);
+    source.SetTemplate(1);
+    using var same = new ImageList(new Size(2, 1));
+    same.Add([9, 9]);
+    same.AddRange(source);
+    using var wide = new ImageList(new Size(4, 1));
+    wide.AddRange(source);
+    Assert.Multiple(() => {
+      Assert.That(same.Count, Is.EqualTo(3));
+      Assert.That(same.GetPixels(1), Is.EqualTo(new[] { 1, 2 }));
+      Assert.That(same.GetPixels(1), Is.Not.SameAs(source.GetPixels(0)), "the copy does not share pixel buffers");
+      Assert.That(same.IndexOfKey("a"), Is.EqualTo(1));
+      Assert.That(same.IsTemplate(2), Is.True);
+      Assert.That(wide.GetPixels(0), Is.EqualTo(new[] { 1, 1, 2, 2 }));
+      Assert.Throws<ArgumentNullException>(() => same.AddRange(null!));
+    });
+    source.AddRange(source);
+    Assert.That(source.Count, Is.EqualTo(4), "adding a list to itself copies the entries it had");
+  }
 }

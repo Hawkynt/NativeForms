@@ -282,6 +282,40 @@ public sealed class ImageList : Component {
   /// <summary>Adds a decoded ICO under a lookup <paramref name="key"/>; see <see cref="AddIco(ReadOnlySpan{byte})"/>.</summary>
   public int AddIco(string key, ReadOnlySpan<byte> ico) => this.SetKey(this.AddIco(ico), key);
 
+  /// <summary>
+  /// Names entry <paramref name="index"/>, so controls find it by <c>ImageKey</c>; a later name replaces an
+  /// earlier one. The counterpart of Windows Forms' <c>Images.SetKeyName</c>.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">No entry has that index.</exception>
+  public void SetKeyName(int index, string? name) {
+    ArgumentOutOfRangeException.ThrowIfNegative(index);
+    ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _pixels.Count);
+    _keys[index] = name;
+  }
+
+  /// <summary>
+  /// Appends a copy of every entry of <paramref name="images"/>, in order, with its key, template flag and
+  /// per-DPI variants; pixels of another <see cref="ImageSize"/> are resampled to this one. Animated entries
+  /// share their <see cref="AnimatedImage"/>. Adding a list to itself copies the entries it had.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="images"/> is <see langword="null"/>.</exception>
+  public void AddRange(ImageList images) {
+    ArgumentNullException.ThrowIfNull(images);
+    var count = images.Count;
+    for (var i = 0; i < count; ++i) {
+      var index = images._animated[i] is { } animated
+          ? this.Add(animated)
+          : this.AddScaled(images.ImageSize.Width, images.ImageSize.Height, images._pixels[i]);
+      _keys[index] = images._keys[i];
+      _templates[index] = images._templates[i];
+      if (images._variants[i] is { } variants)
+        foreach (var variant in variants)
+          this.AddVariant(index, variant.Pixels.ToArray(), variant.Width, variant.Height, variant.Scale);
+    }
+
+    this.DropTints();
+  }
+
   /// <summary>Records the lookup key for an entry and returns its index.</summary>
   private int SetKey(int index, string? key) {
     _keys[index] = key;
