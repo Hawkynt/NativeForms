@@ -377,13 +377,17 @@ public static class ProjectImporter {
     return folder;
   }
 
-  // dotnet/winforms references its own assemblies as projects. Their names are the framework's.
-  private static bool IsWinFormsItself(string project) {
+  // dotnet/winforms references its own assemblies as projects, under the framework's names; some are facades.
+  private static readonly HashSet<string> WinFormsProjects = new(StringComparer.OrdinalIgnoreCase) {
+    "Accessibility", "Microsoft.VisualBasic.Forms", "System.Design", "System.Drawing", "System.Drawing.Common", "System.Drawing.Design",
+    "System.Private.Windows.Core", "System.Private.Windows.GdiPlus", "System.Windows.Forms", "System.Windows.Forms.Analyzers",
+    "System.Windows.Forms.Analyzers.CSharp", "System.Windows.Forms.Analyzers.VisualBasic", "System.Windows.Forms.Design",
+    "System.Windows.Forms.Design.Editors", "System.Windows.Forms.Primitives", "System.Windows.Forms.PrivateSourceGenerators",
+  };
+
+  internal static bool IsWinFormsItself(string project) {
     var name = Path.GetFileNameWithoutExtension(project);
-    return name is "Accessibility" or "Microsoft.VisualBasic.Forms"
-      || name.StartsWith("System.Windows.Forms", StringComparison.OrdinalIgnoreCase)
-      || name.StartsWith("System.Drawing", StringComparison.OrdinalIgnoreCase)
-      || name.StartsWith("System.Design", StringComparison.OrdinalIgnoreCase);
+    return WinFormsProjects.Contains(name.EndsWith(".Facade", StringComparison.OrdinalIgnoreCase) ? name[..^".Facade".Length] : name);
   }
 
   internal static string Resolve(string folder, string path)

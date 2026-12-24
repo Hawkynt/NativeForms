@@ -536,4 +536,37 @@ internal sealed class ProjectImportTests {
       Assert.That(result.Report.Items.Single().File, Is.EqualTo("Names.fsproj"));
     });
   }
+
+  [Test]
+  public async Task A_project_that_references_WinForms_as_a_project_converts_as_WinForms() {
+    // dotnet/winforms' own test apps set UseWindowsForms in a Directory.Build.props and reference the sources.
+    var app = this.Write("Controls/Controls.csproj", """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup><OutputType>WinExe</OutputType></PropertyGroup>
+        <ItemGroup>
+          <ProjectReference Include="..\..\System.Windows.Forms\System.Windows.Forms.csproj" />
+          <ProjectReference Include="..\System.Windows.Forms.IntegrationTests.Common\System.Windows.Forms.IntegrationTests.Common.csproj" />
+        </ItemGroup>
+      </Project>
+      """);
+    this.Write("Controls/Home.cs", "namespace App;\npartial class Home : System.Windows.Forms.Form {\n  public Home() { InitializeComponent(); }\n}\n");
+    this.Write("Controls/Home.Designer.cs", """
+      namespace App;
+      partial class Home {
+        private System.Windows.Forms.Button go;
+        void InitializeComponent() {
+          go = new System.Windows.Forms.Button();
+          go.Text = "Go";
+          Controls.Add(go);
+        }
+      }
+      """);
+    var result = await ProjectImporter.ImportAsync(app, new() { OutputDirectory = this.Output });
+    var references = result.Report.Items.Where(i => i.Item.Contains("System.Windows.Forms", StringComparison.Ordinal)).ToDictionary(i => i.Item.Replace('\\', '/'), i => i.Outcome);
+    Assert.Multiple(() => {
+      Assert.That(result.Forms, Has.Count.EqualTo(1));
+      Assert.That(references["../../System.Windows.Forms/System.Windows.Forms.csproj"], Is.EqualTo(MigrationOutcome.Adjusted));
+      Assert.That(references["../System.Windows.Forms.IntegrationTests.Common/System.Windows.Forms.IntegrationTests.Common.csproj"], Is.EqualTo(MigrationOutcome.NeedsAttention));
+    });
+  }
 }

@@ -63,7 +63,8 @@ internal sealed partial class ProjectConversion {
     }
 
     _netFramework = TargetsNetFramework(_xml, legacy);
-    var winForms = _xml.Descendants("UseWindowsForms").Any(IsTrue) || _xml.Descendants("Reference").Any(e => Include(e).Split(',')[0] == "System.Windows.Forms");
+    var winForms = _xml.Descendants("UseWindowsForms").Any(IsTrue) || _xml.Descendants("Reference").Any(e => Include(e).Split(',')[0] == "System.Windows.Forms")
+      || _xml.Descendants("ProjectReference").Any(e => Path.GetFileNameWithoutExtension(Include(e).Replace('\\', '/')).Equals("System.Windows.Forms", StringComparison.OrdinalIgnoreCase));
     var executable = _xml.Descendants("OutputType").Any(e => e.Value.ToLowerInvariant() is "exe" or "winexe");
     var usesToolkit = winForms || executable || _xml.Descendants("Compile").Any(c => c.Element("SubType")?.Value is "Form" or "UserControl");
     var files = Files(_folder, token).ToArray();
