@@ -948,6 +948,21 @@ internal static partial class NativeMethods {
   [LibraryImport(GObject)]
   internal static partial int g_value_get_int(ref GValue value);
 
+  /// <summary>Creates an empty <c>GtkCssProvider</c>.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_css_provider_new();
+
+  /// <summary>Loads a style sheet into a provider; a <paramref name="length"/> of -1 reads up to the terminator.</summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial int gtk_css_provider_load_from_data(nint provider, string data, nint length, nint error);
+
+  /// <summary>Adds a style provider to one widget's style context, at <paramref name="priority"/>.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_style_context_add_provider(nint context, nint provider, uint priority);
+
+  /// <summary><c>GTK_STYLE_PROVIDER_PRIORITY_APPLICATION</c>: above the theme, below the user's own <c>gtk.css</c>.</summary>
+  internal const uint GTK_STYLE_PROVIDER_PRIORITY_APPLICATION = 600;
+
   /// <summary>Creates a <c>GtkButton</c> with no caption — a style probe, never shown.</summary>
   [LibraryImport(Gtk)]
   internal static partial nint gtk_button_new();

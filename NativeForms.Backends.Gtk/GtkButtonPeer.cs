@@ -41,8 +41,45 @@ internal sealed class GtkButtonPeer : GtkControlPeer, IButtonPeer {
       NativeMethods.gtk_widget_grab_default(_widget);
   }
 
+  /// <summary>
+  /// The style every toolkit button carries over its theme's: no vertical padding and no minimum
+  /// size, two pixels of horizontal padding.
+  /// </summary>
+  /// <remarks>
+  /// The toolkit's bounds are the button's allocation (<see cref="GtkControlPeer.ClampAllocation"/>),
+  /// so the theme's padding no longer grows the button — it only shrinks the room left for the
+  /// caption. Measured with the default font on a WinForms default 75 x 23 button: Adwaita's
+  /// text-button padding left the label 41 x 13 pixels and GTK's built-in theme 61 x 9, for text
+  /// that needs 17 pixels of height, so "Button" was elided to "But…" or cut off; WinForms draws it
+  /// whole. One pixel of border and two of padding leave the caption the room a Win32 push button
+  /// gives it. The caption stays centred in whatever room it has, so a button with room to spare
+  /// looks exactly as before.
+  /// </remarks>
+  private const string FitCss = "button { padding: 0 2px; min-height: 0; min-width: 0; }";
+
+  /// <summary>The one provider for <see cref="FitCss"/>, shared by every button.</summary>
+  private static nint _fitProvider;
+
+  /// <summary>Puts <see cref="FitCss"/> on <paramref name="button"/>'s own style context.</summary>
+  private static void ApplyFit(nint button) {
+    if (_fitProvider == 0) {
+      var provider = NativeMethods.gtk_css_provider_new();
+      NativeMethods.gtk_css_provider_load_from_data(provider, FitCss, -1, 0);
+      _fitProvider = provider;
+    }
+
+    NativeMethods.gtk_style_context_add_provider(
+        NativeMethods.gtk_widget_get_style_context(button),
+        _fitProvider,
+        NativeMethods.GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  }
+
   /// <inheritdoc />
-  protected override nint CreateWidget() => NativeMethods.gtk_button_new_with_label(_text);
+  protected override nint CreateWidget() {
+    var button = NativeMethods.gtk_button_new_with_label(_text);
+    ApplyFit(button);
+    return button;
+  }
 
   /// <inheritdoc />
   protected override void ApplyText(string text) => NativeMethods.gtk_button_set_label(_widget, GtkLabelPeer.TranslateMnemonics(text));
