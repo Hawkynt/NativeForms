@@ -236,6 +236,7 @@ MatchingGame/MainForm.cs | MetroForm | Fallback | 1
 MatchingGame/MainForm.cs | System.Windows.Forms | Adjusted | 1
 MatchingGame/MatchingGame.csproj | ../MatchingGame.Logic/MatchingGame.Logic.csproj | Mapped | 1
 MatchingGame/MatchingGame.csproj | AssemblyInfo | Adjusted | 1
+MatchingGame/MatchingGame.csproj | AssemblyVersion | Adjusted | 1
 MatchingGame/MatchingGame.csproj | Hawkynt.NativeForms | Adjusted | 1
 MatchingGame/MatchingGame.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 MatchingGame/MatchingGame.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
