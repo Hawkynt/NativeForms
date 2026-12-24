@@ -3358,6 +3358,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       hotkey prefix) and `ControlPaint` (WinForms' HLS shades, borders, 3-D borders, focus rectangle, button,
       check box and radio button faces through the platform's theme parts). A warm repaint allocates nothing
       (`WinFormsDrawingCompatTests`).
+- [x] Hatch, texture and path-gradient brushes in the compatibility package (#572): `HatchBrush` with all 53
+      `HatchStyle`s as GDI+'s 8 × 8 patterns (Wine's table; the three diagonals anti-aliased as GDI+ does), repeated
+      from `Graphics.RenderingOrigin` in device pixels; `TextureBrush` over an image's pixels (`IImage.TryCopyPixels`)
+      or a part of them, with `WrapMode` and its own transform after the world transform; `PathGradientBrush` (points
+      or a `GraphicsPath`) with `CenterColor`, `CenterPoint`, `SurroundColors` blended between neighbouring points,
+      `Blend`, `InterpolationColors` (`ColorBlend`), `FocusScales`, `WrapMode`, `SetBlendTriangularShape` and
+      `SetSigmaBellShape`, computed into pooled pixels per fill. Every fill (rectangles, ellipses, polygons, pies,
+      curves, paths, regions) goes through `IGraphics.FillPath` with a `PixelPattern`; a warm repaint allocates
+      nothing. The importer maps the types (`GdiPlusMapping`) and a converted handler fills with the patterns
+      (`WinFormsBrushCompatTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),

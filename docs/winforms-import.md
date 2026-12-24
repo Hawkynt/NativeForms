@@ -1743,12 +1743,12 @@ same way, and the project references the package only when converted drawing is 
 | shapes | 13 | 34 | 19 | – |
 | text | 10 | 13 | 7 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection`, `CharacterRange` |
 | images | 3 | 5 | 3 | `ImageAttributes`, `ColorMatrix` |
-| transforms | 3 | 24 | 17 | `CoordinateSpace` |
+| transforms | 3 | 36 | 17 | `CoordinateSpace` |
 | clipping | 2 | 21 | 10 | – |
 | paths | 2 | 30 | 11 | – |
-| gradients | 2 | 4 | 5 | `PathGradientBrush`, `Blend`, `ColorBlend`, `WrapMode` |
-| hatches | 0 | 0 | 0 | `HatchBrush`, `HatchStyle`, `TextureBrush` |
-| compositing | 6 | 7 | 1 | – |
+| gradients | 6 | 15 | 5 | – |
+| hatches | 3 | 7 | 0 | – |
+| compositing | 6 | 8 | 0 | – |
 | pens and brushes | 12 | 14 | 11 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
 | state | 2 | 9 | 10 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager` |
 
@@ -1761,7 +1761,7 @@ same way, and the project references the package only when converted drawing is 
   - mapped (paths): `DrawPath`, `FillPath`
   - mapped (transforms): `Transform`, `TranslateTransform`, `ScaleTransform`, `RotateTransform`, `MultiplyTransform`, `ResetTransform`, `PageUnit`
   - mapped (clipping): `Clip`, `ClipBounds`, `VisibleClipBounds`, `IsClipEmpty`, `IsVisibleClipEmpty`, `SetClip`, `ResetClip`, `IntersectClip`, `TranslateClip`, `IsVisible`
-  - mapped (compositing): `SmoothingMode`, `TextRenderingHint`, `InterpolationMode`, `CompositingQuality`, `CompositingMode`, `PixelOffsetMode`, `TextContrast`
+  - mapped (compositing): `SmoothingMode`, `TextRenderingHint`, `InterpolationMode`, `CompositingQuality`, `CompositingMode`, `PixelOffsetMode`, `TextContrast`, `RenderingOrigin`
   - mapped (state): `Save`, `Restore`, `BeginContainer`, `EndContainer`, `Flush`, `Dispose`, `DpiX`, `DpiY`, `GetNearestColor`
   - unsupported (text):
     - `MeasureCharacterRanges`: Character ranges need per-glyph layout the toolkit does not expose.
@@ -1775,8 +1775,6 @@ same way, and the project references the package only when converted drawing is 
     - `TransformPoints`: Coordinate spaces have no counterpart.
   - unsupported (clipping):
     - `ExcludeClip`: The clip is a rectangle; a hole in it has no counterpart.
-  - unsupported (compositing):
-    - `RenderingOrigin`: Only hatch brushes use it, and they have no counterpart.
   - unsupported (state):
     - `FromHdc`: A device context has no counterpart; paint in a Paint handler.
     - `FromHwnd`: A window handle has no counterpart; paint in a Paint handler.
@@ -1982,21 +1980,30 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Drawing2D.LinearGradientMode` → `Hawkynt.NativeForms.WinForms.Drawing.LinearGradientMode`: The diagonal modes are drawn along the nearer axis.
   - mapped: every member
 
-- `System.Drawing.Drawing2D.PathGradientBrush` → unsupported: Radial gradients have no IGraphics counterpart yet.
+- `System.Drawing.Drawing2D.PathGradientBrush` → `Hawkynt.NativeForms.WinForms.Drawing.PathGradientBrush`: Computed into pixels over the brush's box for each fill (a fan of triangles from the centre to each boundary edge) and filled through IGraphics.FillPath with a PixelPattern; FocusScales grows the centre by the mean of its two scales.
+  - mapped: `CenterColor`, `CenterPoint`, `SurroundColors`, `Rectangle`, `Blend`, `InterpolationColors`, `FocusScales`, `WrapMode`, `SetBlendTriangularShape`, `SetSigmaBellShape`, `Clone`
+  - mapped (transforms): `Transform`, `MultiplyTransform`, `ResetTransform`, `RotateTransform`, `ScaleTransform`, `TranslateTransform`
 
-- `System.Drawing.Drawing2D.Blend` → unsupported: Only two-colour linear blends.
+- `System.Drawing.Drawing2D.Blend` → `Hawkynt.NativeForms.WinForms.Drawing.Blend`: Shapes a PathGradientBrush; a LinearGradientBrush still blends two colours linearly.
+  - mapped: every member
 
-- `System.Drawing.Drawing2D.ColorBlend` → unsupported: Only two-colour linear blends.
+- `System.Drawing.Drawing2D.ColorBlend` → `Hawkynt.NativeForms.WinForms.Drawing.ColorBlend`: Colours a PathGradientBrush; a LinearGradientBrush still blends two colours linearly.
+  - mapped: every member
 
-- `System.Drawing.Drawing2D.WrapMode` → unsupported: Gradients are clamped.
+- `System.Drawing.Drawing2D.WrapMode` → `Hawkynt.NativeForms.WinForms.Drawing.WrapMode`: Honoured by TextureBrush and PathGradientBrush; a LinearGradientBrush is clamped.
+  - mapped: every member
 
 ### Hatches
 
-- `System.Drawing.Drawing2D.HatchBrush` → unsupported: Hatch patterns have no IGraphics counterpart yet.
+- `System.Drawing.Drawing2D.HatchBrush` → `Hawkynt.NativeForms.WinForms.Drawing.HatchBrush`: GDI+'s 8 × 8 patterns (the diagonals anti-aliased), repeated from Graphics.RenderingOrigin in device pixels through IGraphics.FillPath with a PixelPattern.
+  - mapped: `HatchStyle`, `ForegroundColor`, `BackgroundColor`, `Clone`
 
-- `System.Drawing.Drawing2D.HatchStyle` → unsupported: Hatch patterns have no IGraphics counterpart yet.
+- `System.Drawing.Drawing2D.HatchStyle` → `Hawkynt.NativeForms.WinForms.Drawing.HatchStyle`: All 53 styles, with GDI+'s values.
+  - mapped: every member
 
-- `System.Drawing.TextureBrush` → unsupported: Tiled image fills have no IGraphics counterpart yet.
+- `System.Drawing.TextureBrush` → `Hawkynt.NativeForms.WinForms.Drawing.TextureBrush`: The image's pixels (IImage.TryCopyPixels), or a part of them, placed by the brush's transform and the world transform and repeated by its WrapMode through IGraphics.FillPath with a PixelPattern.
+  - mapped: `Image`, `WrapMode`, `Clone`
+  - mapped (transforms): `Transform`, `MultiplyTransform`, `ResetTransform`, `RotateTransform`, `ScaleTransform`, `TranslateTransform`
 
 ### Compositing
 

@@ -56,6 +56,12 @@ public sealed class Graphics : IDisposable {
   /// <summary>Kept for imported code; drawing is in pixels.</summary>
   public GraphicsUnit PageUnit { get; set; } = GraphicsUnit.Display;
 
+  /// <summary>Where, in device pixels, the 8 × 8 tile of a <see cref="HatchBrush"/> starts.</summary>
+  public Point RenderingOrigin { get; set; }
+
+  /// <summary>The world transform, for the brushes that place a picture by it.</summary>
+  internal Affine WorldTransform => _transform;
+
   /// <summary>Horizontal resolution: 96 dots per inch times the surface's <see cref="IGraphics.DeviceScale"/>.</summary>
   public float DpiX => (float)(96 * _surface.DeviceScale);
 
@@ -266,8 +272,8 @@ public sealed class Graphics : IDisposable {
     if (rect.Width <= 0 || rect.Height <= 0)
       return;
 
-    if (!_transform.IsAxisAligned) {
-      this.FillFigure(brush.Solid, this.Corners(rect), FillMode.Winding);
+    if (!_transform.IsAxisAligned || brush.IsPattern) {
+      this.FillFigure(brush, this.Corners(rect), FillMode.Winding);
       return;
     }
 
@@ -389,7 +395,7 @@ public sealed class Graphics : IDisposable {
   /// <summary>Fills the polygon through the points by <paramref name="fillMode"/>.</summary>
   public void FillPolygon(Brush brush, PointF[] points, FillMode fillMode) {
     ArgumentNullException.ThrowIfNull(brush);
-    this.FillFigure(brush.Solid, this.DevicePoints(points), fillMode);
+    this.FillFigure(brush, this.DevicePoints(points), fillMode);
   }
 
   /// <summary>Fills the polygon through the points by the alternate rule, as GDI+ does by default.</summary>
@@ -398,7 +404,7 @@ public sealed class Graphics : IDisposable {
   /// <summary>Fills the polygon through the points by <paramref name="fillMode"/>.</summary>
   public void FillPolygon(Brush brush, Point[] points, FillMode fillMode) {
     ArgumentNullException.ThrowIfNull(brush);
-    this.FillFigure(brush.Solid, this.DevicePoints(points), fillMode);
+    this.FillFigure(brush, this.DevicePoints(points), fillMode);
   }
 
   // ---- ellipses, arcs, pies -----------------------------------------------------------------------
@@ -406,14 +412,14 @@ public sealed class Graphics : IDisposable {
   /// <summary>Fills the ellipse inscribed in the rectangle.</summary>
   public void FillEllipse(Brush brush, RectangleF rect) {
     ArgumentNullException.ThrowIfNull(brush);
-    if (_transform.IsAxisAligned) {
+    if (_transform.IsAxisAligned && !brush.IsPattern) {
       _surface.FillEllipse(brush.Solid, this.DeviceRect(rect));
       return;
     }
 
     var points = this.Scratch();
     Geometry.AppendEllipse(points, rect);
-    this.FillFigure(brush.Solid, this.DevicePoints(points), FillMode.Winding);
+    this.FillFigure(brush, this.DevicePoints(points), FillMode.Winding);
   }
 
   /// <summary>Fills the ellipse inscribed in the rectangle.</summary>
@@ -481,7 +487,7 @@ public sealed class Graphics : IDisposable {
     ArgumentNullException.ThrowIfNull(brush);
     var points = this.Scratch();
     Geometry.AppendRoundedRectangle(points, rect, radius);
-    this.FillFigure(brush.Solid, this.DevicePoints(points), FillMode.Winding);
+    this.FillFigure(brush, this.DevicePoints(points), FillMode.Winding);
   }
 
   /// <summary>Fills a rectangle with rounded corners.</summary>
@@ -505,7 +511,7 @@ public sealed class Graphics : IDisposable {
   /// <summary>Fills a pie slice.</summary>
   public void FillPie(Brush brush, RectangleF rect, float startAngle, float sweepAngle) {
     ArgumentNullException.ThrowIfNull(brush);
-    this.FillFigure(brush.Solid, this.DevicePoints(this.Pie(rect, startAngle, sweepAngle)), FillMode.Winding);
+    this.FillFigure(brush, this.DevicePoints(this.Pie(rect, startAngle, sweepAngle)), FillMode.Winding);
   }
 
   /// <summary>Fills a pie slice.</summary>
@@ -582,7 +588,7 @@ public sealed class Graphics : IDisposable {
     ArgumentNullException.ThrowIfNull(brush);
     var flat = this.Scratch();
     Geometry.AppendCardinal(flat, points, tension, closed: true);
-    this.FillFigure(brush.Solid, this.DevicePoints(flat), fillmode);
+    this.FillFigure(brush, this.DevicePoints(flat), fillmode);
   }
 
   /// <summary>Fills a closed cardinal spline through the points.</summary>
@@ -611,7 +617,10 @@ public sealed class Graphics : IDisposable {
     Span<int> lengths = path.FigureCount <= 32 ? stackalloc int[path.FigureCount] : new int[path.FigureCount];
     for (var f = 0; f < path.FigureCount; ++f)
       lengths[f] = path.Figure(f).Count;
-    _surface.FillPath(brush.Solid, all, lengths, path.FillMode);
+    if (brush.IsPattern)
+      brush.FillPattern(this, all, lengths, path.FillMode);
+    else
+      _surface.FillPath(brush.Solid, all, lengths, path.FillMode);
   }
 
   /// <summary>Fills the region's bounds.</summary>
@@ -924,6 +933,16 @@ public sealed class Graphics : IDisposable {
     device[2] = this.DevicePoint(rect.Right, rect.Bottom);
     device[3] = this.DevicePoint(rect.Left, rect.Bottom);
     return device;
+  }
+
+  private void FillFigure(Brush brush, ReadOnlySpan<Point> points, FillMode mode) {
+    if (!brush.IsPattern) {
+      this.FillFigure(brush.Solid, points, mode);
+      return;
+    }
+
+    ReadOnlySpan<int> one = [points.Length];
+    brush.FillPattern(this, points, one, mode);
   }
 
   private void FillFigure(Color color, ReadOnlySpan<Point> points, FillMode mode) {

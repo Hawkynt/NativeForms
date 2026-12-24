@@ -9,6 +9,12 @@ public abstract class Brush : IDisposable, ICloneable {
   /// <summary>The one colour that stands for the brush where a surface fills a shape with a single colour.</summary>
   internal abstract Color Solid { get; }
 
+  /// <summary>Whether the brush fills with a picture (<see cref="FillPattern"/>) rather than with <see cref="Solid"/>.</summary>
+  internal virtual bool IsPattern => false;
+
+  /// <summary>Fills the path of closed figures (device pixels) with the brush's picture, on <paramref name="graphics"/>' surface.</summary>
+  internal virtual void FillPattern(Graphics graphics, ReadOnlySpan<Point> device, ReadOnlySpan<int> lengths, Hawkynt.NativeForms.Drawing.FillMode mode) { }
+
   /// <summary>A copy of the brush.</summary>
   public abstract object Clone();
 

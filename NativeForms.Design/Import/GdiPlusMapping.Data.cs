@@ -76,7 +76,7 @@ public sealed partial class GdiPlusMapping {
         Ok("CompositingMode", "compositing"),
         Ok("PixelOffsetMode", "compositing"),
         Ok("TextContrast", "compositing"),
-        No("RenderingOrigin", "compositing", "Only hatch brushes use it, and they have no counterpart."),
+        Ok("RenderingOrigin", "compositing"),
         Ok("Save", "state"),
         Ok("Restore", "state"),
         Ok("BeginContainer", "state"),
@@ -188,26 +188,66 @@ public sealed partial class GdiPlusMapping {
       Note = "The diagonal modes are drawn along the nearer axis.",
       AllMembers = true,
     },
-    new("System.Drawing.Drawing2D.HatchBrush", null, "hatches") {
-      Note = "Hatch patterns have no IGraphics counterpart yet.",
+    new("System.Drawing.Drawing2D.HatchBrush", "Hawkynt.NativeForms.WinForms.Drawing.HatchBrush", "hatches") {
+      Note = "GDI+'s 8 × 8 patterns (the diagonals anti-aliased), repeated from Graphics.RenderingOrigin in device pixels through IGraphics.FillPath with a PixelPattern.",
+      Members = [
+        Ok("HatchStyle", "hatches"),
+        Ok("ForegroundColor", "hatches"),
+        Ok("BackgroundColor", "hatches"),
+        Ok("Clone", "hatches"),
+      ],
     },
-    new("System.Drawing.Drawing2D.HatchStyle", null, "hatches") {
-      Note = "Hatch patterns have no IGraphics counterpart yet.",
+    new("System.Drawing.Drawing2D.HatchStyle", "Hawkynt.NativeForms.WinForms.Drawing.HatchStyle", "hatches") {
+      Note = "All 53 styles, with GDI+'s values.",
+      AllMembers = true,
     },
-    new("System.Drawing.TextureBrush", null, "hatches") {
-      Note = "Tiled image fills have no IGraphics counterpart yet.",
+    new("System.Drawing.TextureBrush", "Hawkynt.NativeForms.WinForms.Drawing.TextureBrush", "hatches") {
+      Note = "The image's pixels (IImage.TryCopyPixels), or a part of them, placed by the brush's transform and the world transform and repeated by its WrapMode through IGraphics.FillPath with a PixelPattern.",
+      Members = [
+        Ok("Image", "hatches"),
+        Ok("WrapMode", "hatches"),
+        Ok("Transform", "transforms"),
+        Ok("MultiplyTransform", "transforms"),
+        Ok("ResetTransform", "transforms"),
+        Ok("RotateTransform", "transforms"),
+        Ok("ScaleTransform", "transforms"),
+        Ok("TranslateTransform", "transforms"),
+        Ok("Clone", "hatches"),
+      ],
     },
-    new("System.Drawing.Drawing2D.PathGradientBrush", null, "gradients") {
-      Note = "Radial gradients have no IGraphics counterpart yet.",
+    new("System.Drawing.Drawing2D.PathGradientBrush", "Hawkynt.NativeForms.WinForms.Drawing.PathGradientBrush", "gradients") {
+      Note = "Computed into pixels over the brush's box for each fill (a fan of triangles from the centre to each boundary edge) and filled through IGraphics.FillPath with a PixelPattern; FocusScales grows the centre by the mean of its two scales.",
+      Members = [
+        Ok("CenterColor", "gradients"),
+        Ok("CenterPoint", "gradients"),
+        Ok("SurroundColors", "gradients"),
+        Ok("Rectangle", "gradients"),
+        Ok("Blend", "gradients"),
+        Ok("InterpolationColors", "gradients"),
+        Ok("FocusScales", "gradients"),
+        Ok("WrapMode", "gradients"),
+        Ok("SetBlendTriangularShape", "gradients"),
+        Ok("SetSigmaBellShape", "gradients"),
+        Ok("Transform", "transforms"),
+        Ok("MultiplyTransform", "transforms"),
+        Ok("ResetTransform", "transforms"),
+        Ok("RotateTransform", "transforms"),
+        Ok("ScaleTransform", "transforms"),
+        Ok("TranslateTransform", "transforms"),
+        Ok("Clone", "gradients"),
+      ],
     },
-    new("System.Drawing.Drawing2D.Blend", null, "gradients") {
-      Note = "Only two-colour linear blends.",
+    new("System.Drawing.Drawing2D.Blend", "Hawkynt.NativeForms.WinForms.Drawing.Blend", "gradients") {
+      Note = "Shapes a PathGradientBrush; a LinearGradientBrush still blends two colours linearly.",
+      AllMembers = true,
     },
-    new("System.Drawing.Drawing2D.ColorBlend", null, "gradients") {
-      Note = "Only two-colour linear blends.",
+    new("System.Drawing.Drawing2D.ColorBlend", "Hawkynt.NativeForms.WinForms.Drawing.ColorBlend", "gradients") {
+      Note = "Colours a PathGradientBrush; a LinearGradientBrush still blends two colours linearly.",
+      AllMembers = true,
     },
-    new("System.Drawing.Drawing2D.WrapMode", null, "gradients") {
-      Note = "Gradients are clamped.",
+    new("System.Drawing.Drawing2D.WrapMode", "Hawkynt.NativeForms.WinForms.Drawing.WrapMode", "gradients") {
+      Note = "Honoured by TextureBrush and PathGradientBrush; a LinearGradientBrush is clamped.",
+      AllMembers = true,
     },
     new("System.Drawing.StringFormat", "Hawkynt.NativeForms.WinForms.Drawing.StringFormat", "text") {
       Note = "Alignment and LineAlignment become the toolkit's ContentAlignment; text wraps between words unless NoWrap is set; the ellipsis trimmings become TextTrimming.Ellipsis.",

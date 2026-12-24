@@ -29,6 +29,7 @@
     <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="Drawing\THIRD-PARTY-NOTICE.winforms.txt" Pack="true" PackagePath="\" />
+    <None Include="Drawing\THIRD-PARTY-NOTICE.wine.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>
