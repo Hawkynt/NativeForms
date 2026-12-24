@@ -238,6 +238,12 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   }
 
   /// <inheritdoc/>
+  public void BringChildToFront(IControlPeer child) {
+    if (child is Win32ControlPeer { Handle: not 0 } peer)
+      NativeMethods.SetWindowPos(peer.Handle, 0 /* HWND_TOP */, 0, 0, 0, 0, NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
+  }
+
+  /// <inheritdoc/>
   public void RemoveChild(IControlPeer child) {
     // Drop the id → peer entry so notifications never reach a disposed child; the child window is
     // destroyed by the child peer's own Dispose.

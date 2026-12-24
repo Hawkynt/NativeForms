@@ -10,6 +10,10 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 internal static partial class NativeMethods {
   private const string Gdk = "libgdk-3.so.0";
 
+  /// <summary>Raises a GDK window above its siblings — an MDI child brought to the front.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial void gdk_window_raise(nint window);
+
   // --- GdkEventMask bits (subset the canvas subscribes to) ------------------------------------
 
   internal const int GDK_POINTER_MOTION_MASK = 1 << 2;

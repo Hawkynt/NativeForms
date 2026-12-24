@@ -244,7 +244,7 @@ public sealed partial class WinFormsMapping {
         Enum("StartPosition"),
         Enum("WindowState"),
         Convert("Icon", WinFormsConversion.Image, "A resource icon becomes SetIcon with its decoded pixels."),
-        Unsupported("IsMdiContainer", WinFormsFallback.ConditionalCode, "NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL."),
+        ..Same("IsMdiContainer", "MdiChildrenMinimizedAnchorBottom"),
         Enum("AutoValidate"),
         ..Same("RightToLeftLayout"),
         Translate("Menu", new() {
@@ -254,7 +254,7 @@ public sealed partial class WinFormsMapping {
         Drop("AutoScaleBaseSize", "The .NET Framework 1.x scaling base; NativeForms scales at the form by AutoScaleMode and AutoScaleDimensions."),
       ],
       Events = [
-        ..Same("Activated", "AutoValidateChanged", "Deactivate", "DpiChanged", "FormClosed", "FormClosing", "HelpButtonClicked", "InputLanguageChanged", "InputLanguageChanging", "Load"),
+        ..Same("Activated", "AutoValidateChanged", "Deactivate", "DpiChanged", "FormClosed", "FormClosing", "HelpButtonClicked", "InputLanguageChanged", "InputLanguageChanging", "Load", "MdiChildActivate"),
         ..Same("FormBorderColorChanged", "FormCaptionBackColorChanged", "FormCaptionTextColorChanged", "FormCornerPreferenceChanged"),
         ..Same("MaximizedBoundsChanged", "MaximumSizeChanged", "MinimumSizeChanged", "ResizeBegin", "ResizeEnd", "Shown"),
         ..Same("RightToLeftLayoutChanged"),
@@ -738,6 +738,9 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map("MenuStrip", "ToolStrip", "MenuStrip") with {
+      Properties = [
+        ..Same("MdiWindowListItem"),
+      ],
       Events = [
         ..Same("MenuActivate", "MenuDeactivate"),
       ],
@@ -1219,7 +1222,9 @@ public sealed partial class WinFormsMapping {
     },
 
     // No NativeForms counterpart (yet).
-    Missing("MdiClient", "Control", WinFormsFallback.Placeholder, "NativeForms has no MDI."),
+    Map("MdiClient", "Control", "MdiClient") with {
+      Note = "The client area of an MDI container; IsMdiContainer creates it, so a designer never writes one.",
+    },
     Missing("PrintPreviewControl", "Control", WinFormsFallback.Placeholder, "No printing support."),
     Missing("PrintPreviewDialog", "Form", WinFormsFallback.ConditionalCode, "No printing support."),
     Missing("PrintDialog", "CommonDialog", WinFormsFallback.ConditionalCode, "No printing support."),

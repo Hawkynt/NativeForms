@@ -154,6 +154,42 @@ scroll bars where the backend offers them (`Application.PreferNativeWidgets`), o
 theme elsewhere. They take their band out of `DisplayRectangle`, the wheel over a bar scrolls along
 it, and children keep their logical `Bounds` while their peers move.
 
+## MDI: container and child forms
+
+A form becomes an MDI container with `IsMdiContainer = true`: an [`MdiClient`](mdiclient.md) docks into it
+behind the other controls (the menu bar and status bar keep their edges). Child forms join it through
+`MdiParent` and open with `Show()`:
+
+```csharp
+var main = new Form { Text = "Editor", Size = new(900, 600) };
+main.Controls.Add(menu);                 // File, Window, …
+main.IsMdiContainer = true;
+menu.MdiWindowListItem = windowMenu;     // lists the children, the active one checked
+
+var document = new Form { Text = "Untitled", ClientSize = new(400, 300) };
+document.MdiParent = main;
+document.Show();
+main.LayoutMdi(MdiLayout.TileVertical);
+```
+
+A child keeps its `ClientSize` and wears an owner-drawn caption and frame inside the container — the same on
+Win32, GTK and Cocoa. It moves by its caption, resizes by its edges, and its caption buttons minimize,
+maximize/restore and close it. `ActiveMdiChild` is the child with the highlighted caption; activation (a click,
+the keyboard arriving in it, `ActivateMdiChild`, Ctrl+F6 / Ctrl+Shift+F6 or Ctrl+Tab) brings it to the front and
+raises `MdiChildActivate`. The rules are the platform MDI's: while the active child is maximized, the child
+activated or opened next takes the maximized state over; closing the active child activates the one behind it;
+`LayoutMdi` restores a maximized child before it cascades or tiles. Minimized children line up along the bottom
+edge (`MdiChildrenMinimizedAnchorBottom = false` puts them at the top).
+
+Closing the container asks every child first (`FormClosing` with `CloseReason.MdiFormClosing`); any of them can
+keep it open, and the container's own `FormClosing` sees that veto in `Cancel`. Ctrl+F4 closes the active child.
+
+**Menus.** The active child's menu bar merges into the container's: its top-level items join the end of the
+container's bar while the child is active, and the child's own bar stays hidden while it lives in the container.
+A maximized child hands its caption buttons to the container's menu bar — a window icon on the left (its menu
+restores, minimizes, closes or moves on) and minimize/restore/close on the right. A container without a menu bar
+leaves the maximized child its caption.
+
 ## API
 
 Everything from [`Control`](control.md) — `Text`, `Bounds`/`Location`/`Size`, `Visible`, `Enabled`, `Controls`, focus, layout, events — plus:
@@ -176,7 +212,8 @@ Properties:
 | `HorizontalScroll` / `VerticalScroll` | `HScrollProperties` / `VScrollProperties` | — | One bar each (`Visible`, `Enabled`, `Minimum`, `Maximum`, `Value`, `SmallChange`, `LargeChange`), as on [`Panel`](panel.md) |
 | `CancelButton` | `Button?` | `null` | The button Escape clicks; assigning gives it `DialogResult.Cancel` when it has none |
 | `CurrentAutoScaleDimensions` | `SizeF` | — | The open display's dimensions in `AutoScaleMode`'s unit: `96 × scale` for `Dpi`, the alphabet's width ÷ 52 and the line height of the form font for `Font` (read-only) |
-| `ClientSize` | `Size` | — | The client area, which is also what `Size` means here: on every platform the form's size is the area its children are laid out into. Win32 grows the native window by the caption and borders measured at the window's own DPI; GTK sizes the content and leaves the frame to the window manager. `Location` is the outer top-left |
+| `ActiveMdiChild` | `Form?` | `null` | The active child of an MDI container (read-only) |
+| `ClientSize` | `Size` | — | The client area, which is also what `Size` means here — except on an MDI child, whose `Size` includes the caption and frame it wears inside its container: on every platform the form's size is the area its children are laid out into. Win32 grows the native window by the caption and borders measured at the window's own DPI; GTK sizes the content and leaves the frame to the window manager. `Location` is the outer top-left |
 | `DialogResult` | `DialogResult` | `None` | The verdict `ShowDialog` reports; setting a non-`None` value on a modally shown form closes it |
 | `FormBorderStyle` | `FormBorderStyle` | `Sizable` | The frame the native window wears; live-toggled after realization |
 | `ControlBox` | `bool` | `true` | System menu and caption buttons |
@@ -193,6 +230,12 @@ Properties:
 | `KeyPreview` | `bool` | `false` | The form gets every key before the focused control |
 | `MainMenuStrip` | `MenuStrip?` | `null` | The menu bar whose shortcuts win and which F10 opens |
 | `static ActiveForm` | `Form?` | `null` | The active form of the application (read-only) |
+| `IsMdiChild` | `bool` | `false` | Whether the form lives inside an MDI container (read-only) |
+| `IsMdiContainer` | `bool` | `false` | Makes the form an MDI container: docks an `MdiClient` into it. Throws on an MDI child |
+| `MdiChildren` | `Form[]` | empty | The container's child forms in the order they joined (read-only) |
+| `MdiChildrenMinimizedAnchorBottom` | `bool` | `true` | Whether minimized children line up along the bottom edge rather than the top |
+| `MdiClient` | `MdiClient?` | `null` | The container's client area (read-only) |
+| `MdiParent` | `Form?` | `null` | The MDI container this form is a child of; the form waits hidden for `Show()`. Throws `ArgumentException` for a form that is no container |
 | `MinimizeBox` / `MaximizeBox` | `bool` | `true` | Caption buttons; advisory on GTK (the window manager owns the caption) |
 | `MinimumSize` / `MaximumSize` | `Size` | `Size.Empty` | Resize limits; a zero component leaves that axis unconstrained; assigning clamps the current size |
 | `Owner` | `Form?` | `null` | The form this one stays above; can change while shown. Throws `ArgumentException` on self-ownership or a cycle |
@@ -219,6 +262,7 @@ Events:
 | `Shown` | Raised once, after `Load` and the first paint |
 | `FormClosing` | Raised before the form closes, with `CloseReason`; settable `Cancel` vetoes |
 | `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed |
+| `MdiChildActivate` | Raised on an MDI container when `ActiveMdiChild` changes, to a child or to none |
 | `Load` | Raised after realization, before first show — on *every* show, since the form unrealizes between them |
 | `Scroll` | `EventHandler<ScrollEventArgs>`: the user moved a bar, or focus or `ScrollControlIntoView` brought a child into view; once per axis that moved |
 | `Resize` / `SizeChanged` | Inherited from `Control`; on a form also raised on minimize/maximize/restore |
@@ -229,7 +273,9 @@ Methods:
 
 | Method | Description |
 |---|---|
-| `Close()` | Closes the form as the native close button would, running the `FormClosing` veto first; no-op before realization |
+| `ActivateMdiChild(Form?)` | Activates a shown child of this container |
+| `Close()` | Closes the form as the native close button would, running the `FormClosing` veto first; no-op before realization. An MDI child leaves its container |
+| `LayoutMdi(MdiLayout)` | Cascades, tiles side by side (`TileVertical`) or stacked (`TileHorizontal`), or lines up the minimized children (`ArrangeIcons`) |
 | `PerformAutoScale()` | Scales the form and its controls by `AutoScaleFactor` now and adopts the current dimensions. Runs by itself before the form is first realized; call it after adding a designed control tree at run time |
 | `OnLoad` / `OnShown` / `OnActivated` / `OnDeactivate` / `OnFormClosing` / `OnFormClosed` / `OnResize` / `OnSizeChanged` | `protected virtual` raisers for subclasses, one per event above |
 | `SetIcon(int, int, ReadOnlySpan<int>)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels |
@@ -259,14 +305,17 @@ Methods:
   `WS_HSCROLL`/`WS_VSCROLL`. The wheel scrolls the form over its bars; over a native child the child
   keeps the wheel. `Scroll` is also raised when focus brings a child into view.
 - **MDI is a non-goal** (see Notes).
+- **MDI children are drawn by the toolkit** on every platform, including Win32, instead of living in a native
+  `MDICLIENT`: the menu bar is owner-drawn (there is no `HMENU` for `DefFrameProc` to put a maximized child's
+  buttons on), and one implementation keeps the same MDI application identical on Win32, GTK and Cocoa. Menu
+  merging appends the child's top-level items (`MergeAction.Append`); the other merge actions arrive with the
+  general menu-merge engine. There is no "More Windows…" dialog: the window list shows every child.
 
 ## Notes
 
 **Realization.** A `Form` is plain managed state until `Application.Run`, `Show` or `ShowDialog`; set title, bounds, window-management properties and children in any order beforehand and they flush into the native window at realization. The whole child tree realizes depth-first — nesting under `Panel`/`GroupBox`/`TabPage` works (see [control.md](control.md)).
 
 **Theming.** The window is fully native (an HWND on Win32, a `GtkWindow` on GTK), so the frame, title bar and background are the platform's own — nothing to configure.
-
-**MDI is a non-goal.** `MdiParent`/`MdiChildren` is a legacy Windows-only shell metaphor with no native counterpart on GTK or Cocoa; NativeForms deliberately does not implement it. Use multiple top-level forms or a `TabControl` instead.
 
 **Platform limits, honestly.** GTK treats `MinimizeBox`/`MaximizeBox` as advisory and lets the window manager decide the frame `FormBorderStyle` requests; `Opacity` on Linux needs a compositing window manager. Win32 applies all of these directly.
 

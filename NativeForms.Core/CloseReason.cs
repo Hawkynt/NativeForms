@@ -11,4 +11,8 @@ public enum CloseReason {
   /// <summary>Code is closing the window — <see cref="Form.Close"/>, including the modal teardown
   /// a <see cref="Form.DialogResult"/> verdict triggers.</summary>
   ProgrammaticClosing,
+
+  /// <summary>The MDI container this child form lives in is closing; every child hears it before
+  /// the container does, and any one of them can veto the container's close.</summary>
+  MdiFormClosing,
 }

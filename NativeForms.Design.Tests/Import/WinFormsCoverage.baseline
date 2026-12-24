@@ -2,12 +2,12 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 61
-members mapped: 1021
-members not mapped: 266
-members unsupported: 82
-types mapped: 56
-types partial: 20
-types unsupported: 17
+members mapped: 1025
+members not mapped: 263
+members unsupported: 81
+types mapped: 58
+types partial: 19
+types unsupported: 16
 
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
@@ -198,9 +198,6 @@ member ErrorProvider.DataSource: unsupported
 member Form.AutoSize: not mapped
 member Form.AutoSizeChanged: not mapped
 member Form.AutoSizeMode: not mapped
-member Form.IsMdiContainer: unsupported
-member Form.MdiChildActivate: not mapped
-member Form.MdiChildrenMinimizedAnchorBottom: not mapped
 member GroupBox.AutoSize: not mapped
 member GroupBox.AutoSizeChanged: not mapped
 member GroupBox.AutoSizeMode: not mapped
@@ -213,7 +210,6 @@ member MenuItem.MergeOrder: unsupported
 member MenuItem.MergeType: unsupported
 member MenuItem.OwnerDraw: unsupported
 member MenuItem.Select: unsupported
-member MenuStrip.MdiWindowListItem: not mapped
 member PageSetupDialog.AllowMargins: not mapped
 member PageSetupDialog.AllowOrientation: not mapped
 member PageSetupDialog.AllowPaper: not mapped
@@ -372,9 +368,7 @@ type ErrorProvider: partial
 type Form: partial
 type GroupBox: partial
 type ImageList: partial
-type MdiClient: unsupported
 type MenuItem: partial
-type MenuStrip: partial
 type PageSetupDialog: unsupported
 type Panel: partial
 type PrintDialog: unsupported

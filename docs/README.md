@@ -99,6 +99,7 @@ the committed file.
 | `ListBox` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [listbox.md](controls/listbox.md) |
 | `ListView` | owner-drawn | [listview.md](controls/listview.md) |
 | `MaskedTextBox` | native + core mask engine | [maskedtextbox.md](controls/maskedtextbox.md) |
+| `MdiClient` (MDI workspace, child form frames) | owner-drawn | [mdiclient.md](controls/mdiclient.md) |
 | `MenuButton` | owner-drawn + popup menu | [menubutton.md](controls/menubutton.md) |
 | `MenuStrip` + menu items | owner-drawn (popup engine) | [menustrip.md](controls/menustrip.md) |
 | `MessageBox` + common dialogs | native | [dialogs.md](controls/dialogs.md) |

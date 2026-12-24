@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 56 |
-| partial | 20 |
-| unsupported | 17 |
+| mapped | 58 |
+| partial | 19 |
+| unsupported | 16 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 972 |
+| native | 976 |
 | translate | 47 |
 | compat | 2 |
 | drop | 61 |
-| unsupported | 82 |
-| not mapped yet | 266 |
+| unsupported | 81 |
+| not mapped yet | 263 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -78,7 +78,7 @@ only where its behaviour is clear.
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
-| `Form` | `Form` | partial | 32/36 | 21/23 |
+| `Form` | `Form` | partial | 34/36 | 22/23 |
 | `GroupBox` | `GroupBox` | partial | 2/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
@@ -89,9 +89,9 @@ only where its behaviour is clear.
 | `ListView` | `ListView` | mapped | 33/33 | 23/23 |
 | `MainMenu` | `MenuStrip` | mapped | 1/1 | 1/1 |
 | `MaskedTextBox` | `MaskedTextBox` | mapped | 18/18 | 5/5 |
-| `MdiClient` | – | unsupported | – | – |
+| `MdiClient` | `MdiClient` | mapped | – | – |
 | `MenuItem` | `ToolStripMenuItem` | partial | 8/13 | 2/5 |
-| `MenuStrip` | `MenuStrip` | partial | 0/1 | 2/2 |
+| `MenuStrip` | `MenuStrip` | mapped | 1/1 | 2/2 |
 | `MonthCalendar` | `MonthCalendar` | mapped | 18/18 | 3/3 |
 | `NotifyIcon` | `NotifyIcon` | mapped | 8/8 | 10/10 |
 | `NumericUpDown` | `NumericUpDown` | mapped | 7/7 | 1/1 |
@@ -154,7 +154,6 @@ only where its behaviour is clear.
 | `DataGridTextBox` | placeholder | Removed from .NET along with DataGrid. |
 | `DataGridViewComboBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
 | `DataGridViewTextBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
-| `MdiClient` | placeholder | NativeForms has no MDI. |
 | `PageSetupDialog` | `#if WINFORMS_ORIGINAL` | No printing support. |
 | `PrintDialog` | `#if WINFORMS_ORIGINAL` | No printing support. |
 | `PrintDocument` | `#if WINFORMS_ORIGINAL` | No printing support. |
@@ -538,7 +537,7 @@ Derives from `CommonDialog`.
 Derives from `ContainerControl`.
 
 - Properties:
-  - mapped: `AcceptButton`, `AutoScaleDimensions`, `AutoScaleMode` (enum), `AutoValidate` (enum), `CancelButton`, `ClientSize`, `ControlBox`, `FormBorderColor`, `FormBorderStyle` (enum), `FormCaptionBackColor`, `FormCaptionTextColor`, `FormCornerPreference` (enum), `FormScreenCaptureMode` (enum), `HelpButton`, `KeyPreview`, `MainMenuStrip`, `MaximizeBox`, `MaximumSize`, `MinimizeBox`, `MinimumSize`, `Opacity`, `RightToLeftLayout`, `SizeGripStyle` (enum), `StartPosition` (enum), `TopMost`, `TransparencyKey`, `WindowState` (enum)
+  - mapped: `AcceptButton`, `AutoScaleDimensions`, `AutoScaleMode` (enum), `AutoValidate` (enum), `CancelButton`, `ClientSize`, `ControlBox`, `FormBorderColor`, `FormBorderStyle` (enum), `FormCaptionBackColor`, `FormCaptionTextColor`, `FormCornerPreference` (enum), `FormScreenCaptureMode` (enum), `HelpButton`, `IsMdiContainer`, `KeyPreview`, `MainMenuStrip`, `MaximizeBox`, `MaximumSize`, `MdiChildrenMinimizedAnchorBottom`, `MinimizeBox`, `MinimumSize`, `Opacity`, `RightToLeftLayout`, `SizeGripStyle` (enum), `StartPosition` (enum), `TopMost`, `TransparencyKey`, `WindowState` (enum)
   - mapped with a difference:
     - `Icon` (image): A resource icon becomes SetIcon with its decoded pixels.
     - `ShowIcon`: Off, only Win32 has a caption icon to hide; other window managers draw none.
@@ -547,13 +546,11 @@ Derives from `ContainerControl`.
     - `Menu` (set: `{value}.Dock = DockStyle.Top; {target}.Controls.Add({value});`; read: `global::System.Linq.Enumerable.FirstOrDefault(global::System.Linq.Enumerable.OfType<MenuStrip>({target}.Controls))`): The MainMenu becomes a MenuStrip docked at the top of the client area. In InitializeComponent the form grows by the strip's height and its other controls move down, so the layout keeps its place (#468).
   - dropped:
     - `AutoScaleBaseSize`: The .NET Framework 1.x scaling base; NativeForms scales at the form by AutoScaleMode and AutoScaleDimensions.
-  - unsupported:
-    - `IsMdiContainer` (`#if WINFORMS_ORIGINAL`): NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL.
-  - not mapped yet: `AutoSize`, `AutoSizeMode`, `MdiChildrenMinimizedAnchorBottom`
+  - not mapped yet: `AutoSize`, `AutoSizeMode`
 
 - Events:
-  - mapped: `Activated`, `AutoValidateChanged`, `Deactivate`, `DpiChanged`, `FormBorderColorChanged`, `FormCaptionBackColorChanged`, `FormCaptionTextColorChanged`, `FormClosed`, `FormClosing`, `FormCornerPreferenceChanged`, `HelpButtonClicked`, `InputLanguageChanged`, `InputLanguageChanging`, `Load`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `RightToLeftLayoutChanged`, `Shown`
-  - not mapped yet: `AutoSizeChanged`, `MdiChildActivate`
+  - mapped: `Activated`, `AutoValidateChanged`, `Deactivate`, `DpiChanged`, `FormBorderColorChanged`, `FormCaptionBackColorChanged`, `FormCaptionTextColorChanged`, `FormClosed`, `FormClosing`, `FormCornerPreferenceChanged`, `HelpButtonClicked`, `InputLanguageChanged`, `InputLanguageChanging`, `Load`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `RightToLeftLayoutChanged`, `Shown`
+  - not mapped yet: `AutoSizeChanged`
 
 - Methods:
   - mapped: `Validate`, `ValidateChildren`
@@ -672,6 +669,10 @@ Derives from `TextBoxBase`.
 - Events:
   - mapped: `IsOverwriteModeChanged`, `MaskChanged`, `MaskInputRejected`, `TextAlignChanged`, `TypeValidationCompleted`
 
+### `MdiClient` → `MdiClient` (mapped)
+
+Derives from `Control`. The client area of an MDI container; IsMdiContainer creates it, so a designer never writes one.
+
 ### `MenuItem` → `ToolStripMenuItem` (partial)
 
 Derives from `Menu`. An item whose Text is "-" becomes a ToolStripSeparator; new MenuItem(text, onClick[, shortcut]) and new MenuItem(text, items) become the ToolStripMenuItem constructors.
@@ -698,12 +699,12 @@ Derives from `Menu`. An item whose Text is "-" becomes a ToolStripSeparator; new
 - Methods:
   - mapped: `MenuItems.Add` (→ `DropDownItems.Add`), `MenuItems.AddRange` (→ `DropDownItems.AddRange`), `PerformClick`
 
-### `MenuStrip` → `MenuStrip` (partial)
+### `MenuStrip` → `MenuStrip` (mapped)
 
 Derives from `ToolStrip`.
 
 - Properties:
-  - not mapped yet: `MdiWindowListItem`
+  - mapped: `MdiWindowListItem`
 
 - Events:
   - mapped: `MenuActivate`, `MenuDeactivate`
