@@ -10,7 +10,7 @@ corpus form sets or subscribes it. Each member is counted for the type that decl
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
 40 samples, 129 converted forms and user controls; 46 of
-78 mapped designable types are used, 32 are untested.
+77 mapped designable types are used, 31 are untested.
 
 ## Types
 
@@ -80,7 +80,6 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.TabPage` | `TabPage` | 2 | 0 of 3 |
 | `System.Windows.Forms.TableLayoutPanel` | `TableLayoutPanel` | 3 | 3 of 5 |
 | `System.Windows.Forms.TextBox` | `TextBox` | 14 | 1 of 10 |
-| `System.Windows.Forms.ThreadExceptionDialog` | `ThreadExceptionDialog` | 0 | – |
 | `System.Windows.Forms.Timer` | `Timer` | 4 | 3 of 4 |
 | `System.Windows.Forms.ToolBar` | `ToolStrip` | 0 | 0 of 5 |
 | `System.Windows.Forms.ToolBarButton` | `ToolStripButton` | 0 | 0 of 11 |
@@ -138,7 +137,6 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.SplitterPanel`
 - `System.Windows.Forms.StatusBar`
 - `System.Windows.Forms.StatusBarPanel`
-- `System.Windows.Forms.ThreadExceptionDialog`
 - `System.Windows.Forms.ToolBar`
 - `System.Windows.Forms.ToolBarButton`
 - `System.Windows.Forms.ToolStripComboBox`

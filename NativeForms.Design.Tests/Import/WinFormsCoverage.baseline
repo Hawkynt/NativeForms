@@ -5,9 +5,9 @@ members dropped: 61
 members mapped: 1025
 members not mapped: 263
 members unsupported: 81
-types mapped: 59
+types mapped: 58
 types partial: 19
-types unsupported: 15
+types unsupported: 16
 
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
@@ -377,6 +377,7 @@ type PrintPreviewControl: unsupported
 type PrintPreviewDialog: unsupported
 type StatusBar: partial
 type StatusBarPanel: partial
+type ThreadExceptionDialog: unsupported
 type ToolBar: partial
 type ToolStrip: partial
 type ToolStripContainer: unsupported
