@@ -3143,6 +3143,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       projects to net10.0, preserve explicit file lists, nesting, icons, manifests, assembly attributes,
       project references and custom build steps, and replace packages.config with PackageReference.
       Stage a separate copy by default. In-place import makes a sibling backup before replacing files.
+- [x] Read sources in any encoding (#586): C#, resx, project and settings files with a byte-order mark,
+      UTF-16 without one, an XML-declared code page, UTF-8, else the project's `CodePage` or
+      `ProjectImportOptions.LegacyCodePage` (Windows-1252); staged as UTF-8 (with a byte-order mark when the
+      original had one) and reported with the encoding read; an undecodable file is reported and skipped
+      instead of ending the import (`SourceEncodingTests`).
 - [x] WinForms C# conversion (#238, #239). Read designer files and code-behind as a project, keep
       layout and scaling, wire events and components, map grid columns, bind typed source properties
       and register the backends at startup. Check the result with Roslyn and report unsupported APIs.

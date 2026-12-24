@@ -1845,6 +1845,14 @@ converts a copy, then leaves the snapshot in a sibling backup folder. It checks 
 against the snapshot before replacing it and rolls back replacements if the operation fails.
 Importing the converted project again leaves the files untouched.
 
+Sources from the .NET Framework era are often saved in the system's ANSI code page or as UTF-16.
+The importer reads every C#, resource, project and settings file by its byte-order mark, then as
+UTF-16 without one, the encoding an XML declaration names, or UTF-8, and otherwise in the project's
+`CodePage` or `ProjectImportOptions.LegacyCodePage` (Windows-1252 by default). It saves each such
+file as UTF-8, with a byte-order mark when the original had one, and reports the encoding it read.
+A file no encoding decodes is copied unchanged, left out of the conversion and reported. The
+in-place backup keeps the original bytes.
+
 Each converted project targets .NET 10. Legacy projects keep their explicit source lists,
 assembly attributes, icons, manifests and resource nesting. Packages from `packages.config`
 become package references. Check the report for custom targets, imports and assembly references

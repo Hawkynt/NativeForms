@@ -27,7 +27,7 @@ internal sealed partial class ProjectConversion {
     _xml = XElement.Load(_path, LoadOptions.SetLineInfo);
   }
 
-  internal static bool IsImported(string path) => XElement.Load(path).Descendants(Marker).Any(x => x.Value == "true");
+  internal static bool IsImported(string path, int codePage) => SourceEncoding.LoadXml(path, codePage).Descendants(Marker).Any(x => x.Value == "true");
 
   internal void Convert(List<string> forms, CancellationToken token) {
     if (_xml.Name.LocalName != "Project")

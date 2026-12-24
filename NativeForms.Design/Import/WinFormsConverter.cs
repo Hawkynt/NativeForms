@@ -115,9 +115,13 @@ internal sealed partial class ProjectConversion {
     foreach (var file in files.Where(p => p.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))) {
       token.ThrowIfCancellationRequested();
       var relative = Path.GetRelativePath(_root, file);
-      using var reader = new StreamReader(file, new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: true);
-      sources[relative] = reader.ReadToEnd();
-      encodings[relative] = reader.CurrentEncoding;
+      // Staging saved every source as UTF-8. One that no encoding decodes was reported there and stays as it is.
+      try {
+        using var reader = new StreamReader(file, SourceEncoding.Utf8, detectEncodingFromByteOrderMarks: true);
+        sources[relative] = reader.ReadToEnd();
+        encodings[relative] = reader.CurrentEncoding;
+      } catch (DecoderFallbackException) {
+      }
     }
     if (sources.Count == 0)
       return;
