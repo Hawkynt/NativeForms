@@ -17,7 +17,8 @@ internal static partial class WinFormsMappingValidator {
     var self = "global::" + target.ToDisplayString();
     foreach (var p in mapping.Effective(type.Source, static t => t.Properties).Where(p => p.Tier is WinFormsTier.Translate or WinFormsTier.Compat)) {
       var where = $"{type.Name}.{p.Source}";
-      var property = source is null ? null : WinFormsReference.Property(source, p.Source);
+      var declaring = Declaring(mapping, reference, type, p, static t => t.Properties) ?? source;
+      var property = declaring is null ? null : WinFormsReference.Property(declaring, p.Source);
       var valueType = property is null ? Stated(mapping, reference, p.SourceType) : Converted(mapping, reference, property.Type);
       if (p.Kind == WinFormsMemberKind.Compat) {
         var body = $"var __read = target.{p.Target};" + (property?.SetMethod is { DeclaredAccessibility: Accessibility.Public } && valueType is not null ? $" target.{p.Target} = default({valueType});" : "");
@@ -103,6 +104,18 @@ internal static partial class WinFormsMappingValidator {
       else
         Check(reference, where + " (Call)", Fill(call), parameters, problems);
     }
+  }
+
+  /// <summary>
+  /// The WinForms type a row <paramref name="type"/> inherits comes from, when that type is in the reference
+  /// pack: a third-party form's Menu row is Form's, and its value is typed as Form's Menu is.
+  /// </summary>
+  private static INamedTypeSymbol? Declaring(WinFormsMapping mapping, WinFormsReference reference, WinFormsTypeMap type, WinFormsMemberMap member,
+      Func<WinFormsTypeMap, IReadOnlyList<WinFormsMemberMap>> members) {
+    if (!IsOutsideReferencePack(type))
+      return null;
+    var owner = mapping.Lineage(type.Source).FirstOrDefault(t => members(t).Any(m => m.Source == member.Source));
+    return owner is null || owner == type || IsOutsideReferencePack(owner) ? null : reference.Source(owner.Source);
   }
 
   /// <summary>A template with its placeholders as the names of the check's parameters.</summary>
