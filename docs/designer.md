@@ -2351,8 +2351,9 @@ model), no clipboard commands, no import of resources on the Tools tab, no Bindi
 Find results or Graphs panes, and no anchor editing on the Layout tab. The Insert tab's groups are
 ribbon buttons; the ribbon has no scrolling gallery control.
 
-The surface shows a control whose file sets no `Size` and whose type has no default size (a hand-written
-`Button`, a `CheckBox`) as 0×0; files the designer writes always set it.
+A control whose file sets no `Size` shows at its type's default size, the Windows Forms one for every
+control WinForms has (a hand-written `Button` is 75×23); a toolkit-only type without a default shows as
+0×0. Files the designer writes always set it.
 
 The surface's Should items (#112): drops into SplitContainer panels and TableLayoutPanel cells,
 reparenting by drag on the surface (the outline does it), z-order commands (which need a reorder edit in

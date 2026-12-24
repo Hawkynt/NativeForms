@@ -42,6 +42,9 @@ namespace Hawkynt.NativeForms;
 /// <para>TODO: a virtual-mode item API.</para>
 /// </remarks>
 public partial class ListView : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 121×97.</summary>
+  protected override Size DefaultSize => new(121, 97);
+
   /// <summary>
   /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
   /// <see cref="NativeForms.RightToLeft.Yes"/>: columns, icons and the scroll bar run from the right. Painting, mouse coordinates and hosted children

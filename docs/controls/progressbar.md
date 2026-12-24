@@ -62,6 +62,7 @@ the animation on both paths — the same timer either advances our phase or puls
 
 ## Notes
 
+- **Default size.** A new progress bar is 100×23, the Windows Forms `DefaultSize`.
 - Painted with the platform `ITheme` (`FieldBackground` track, `Accent` fill, `Border` outline), so it matches the host desktop; testable headlessly through the test backend's recording canvas.
 - The fill is inset 1 px on every side; in `Blocks` its length is the track scaled by `(Value − Minimum) / (Maximum − Minimum)`.
 - **Marquee**: an accent segment a quarter of the track long slides in from before the track and out past its end, then wraps — driven by a [`Timer`](timer.md) ticking every `MarqueeAnimationSpeed` ms. Each tick advances an integer phase and invalidates; nothing on the tick or paint path allocates (pinned by an allocation test). The timer starts on realization or style switch and stops when the style leaves `Marquee`, the speed drops to 0 or the control unrealizes.

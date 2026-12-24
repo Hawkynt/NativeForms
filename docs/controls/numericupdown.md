@@ -59,6 +59,7 @@ The inherited `Text` property is the hosted editor's content; assigning it count
 
 ## Notes
 
+- **Default size.** A new numeric up-down is 120×23, the Windows Forms `DefaultSize` (WinForms derives the height from the font: 23 in Segoe UI 9 pt).
 - Built on the shared `UpDownBase` engine (also behind [`DomainUpDown`](domainupdown.md)): the native editor fills the field so caret, selection, clipboard and IME stay platform-native, and the owner-drawn surface paints the themed up/down button column (`ScrollBarSize + 1` px wide) at the right edge through the shared `Drawing.SpinnerRenderer`, which [`TimePicker`](timepicker.md) reuses so every spinner in the toolkit is pixel-identical.
 - **Autorepeat.** Clicking a spinner button steps once; holding it repeats through a backend timer — 500 ms initial delay, then every 50 ms. Release, or the pointer leaving the control, stops it. `NumericUpDownTests` drive the timer headlessly.
 - **Commit points, honestly.** A native text widget cannot preview keys yet, so a typed edit has no Enter-key moment to commit at. Instead a pending edit is committed — parsed and clamped, or reverted when unparsable — before any step (buttons, keys, autorepeat, exactly like the classic control validates before stepping), when the surface loses focus, and whenever `Value` is read while an edit is pending (mirroring the classic getter-side validation). Out-of-range input clamps and the editor is rewritten to the clamped value; garbage reverts to the current value.

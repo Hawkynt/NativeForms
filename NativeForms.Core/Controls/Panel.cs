@@ -33,6 +33,9 @@ public enum BorderStyle {
 /// </remarks>
 [DesignerCategory("Containers and layout")]
 public class Panel : OwnerDrawnControl, IScrollHost {
+  /// <summary>The Windows Forms default of 200×100.</summary>
+  protected override Size DefaultSize => new(200, 100);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Pane;
 

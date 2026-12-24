@@ -795,6 +795,7 @@ Inherits `OwnerDrawnControl`.
 | `AutoEllipsis` | `bool AutoEllipsis { get; set; }` | Whether a caption wider than the face ends in an ellipsis instead of being clipped. No platform button ellipsises its caption, so this paints the control (PRD §12). |
 | `CommandParameter` | `object CommandParameter { get; set; }` | The argument handed to `Command`'s guard and execute delegates. Changing it re-queries the guard. |
 | `Command` | `ICommand Command { get; set; }` | The MVVM command a click executes (with `CommandParameter`): any `ICommand`, the toolkit's `RelayCommand` included. Attaching one puts `Enabled` under its guard: `CanExecute` is applied at once and again on every `CanExecuteChanged`. Setting `null` detaches the subscription and leaves `Enabled` at its last value. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 75×23 — the Windows Forms button size. |
 | `FlatBorderColor` | `Color FlatBorderColor { get; set; }` | The frame a `Flat` face carries at all times, or `Empty` (the default) for none until the face is pressed. Windows Forms' `FlatAppearance.BorderColor`. |
 | `FlatBorderSize` | `int FlatBorderSize { get; set; }` | The width in pixels of `FlatBorderColor`'s frame; 0 draws none. Defaults to 1. |
 | `FlatCheckedBackColor` | `Color FlatCheckedBackColor { get; set; }` | The fill of a flat or popup check box or radio button drawn as a button (`Button`) while it is checked, or `Empty` for the theme's. |
@@ -929,6 +930,7 @@ Inherits `ButtonBase`.
 | `CheckAlign` | `ContentAlignment CheckAlign { get; set; }` | Where the check glyph sits; the caption takes the rest of the face. Defaults to `MiddleLeft`, the platform's place for it. |
 | `CheckState` | `CheckState CheckState { get; set; }` | The three-valued state. Setting it raises `CheckStateChanged`, and `CheckedChanged` as well whenever the change moved `Checked` — a box going from checked to indeterminate has changed state without changing that answer. |
 | `Checked` | `bool Checked { get; set; }` | Whether the box is checked. `Indeterminate` reads as `true` — the Windows Forms rule — so an application that only asks the boolean question never mistakes "mixed" for "off". Assigning projects back onto the two plain states. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 104×24. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Whether the control is currently backed by a real platform check box. |
 | `ThreeState` | `bool ThreeState { get; set; }` | Whether clicking cycles through `Indeterminate` as well. Off by default, so a plain box keeps toggling between two states; the third can still be assigned directly, which is how a box that summarises a set shows the set disagreeing without inviting the user to pick "mixed" by hand. |
@@ -2115,6 +2117,7 @@ Inherits `OwnerDrawnControl`.
 | `CurrentColumnIndex` | `int CurrentColumnIndex { get; set; }` | The column index keyboard activation (Space/Enter) targets; follows the last clicked cell. |
 | `DataSource` | `IEnumerable DataSource { get; set; }` | Replaces the rows from any sequence (one-way binding convenience); reads back the sequence last assigned, or `null`. |
 | `DefaultCellStyle` | `DataGridViewCellStyle DefaultCellStyle { get; set; }` | The grid level of the cell-style chain: what every cell inherits when nothing closer sets a member. Unset members fall back to the theme (field background, control text, selection colours), the grid's `Font` and the column's own `Alignment` and `WrapText`. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 240×150. |
 | `EditMode` | `DataGridViewEditMode EditMode { get; set; }` | How cells enter edit mode. Defaults to `EditOnKeystrokeOrF2`. |
 | `EditingControl` | `Control EditingControl { get; }` | The hosted editor control while a `Text`, `MaskedText`, `NumericUpDown` or `DomainUpDown` cell is in edit mode, or `null` (popup- and dialog-based kinds host no child control). |
 | `EnableHeadersVisualStyles` | `bool EnableHeadersVisualStyles { get; set; }` | Whether the headers are drawn as the platform draws them (its header part, the theme's header colours), ignoring the header styles' colours and border styles. Defaults to `true`; switch it off to colour the headers yourself. |
@@ -2568,6 +2571,7 @@ Inherits `OwnerDrawnControl`.
 | `DateSelectable` | `Func<DateTime, bool> DateSelectable { get; set; }` | An optional predicate that blocks individual days in the drop-down from being picked, on top of `MinDate`/`MaxDate`. |
 | `DayBackgroundProvider` | `Func<DateTime, Color?> DayBackgroundProvider { get; set; }` | An optional per-day background colour for the drop-down calendar — shade holidays and the like. Applied the next time the calendar opens. |
 | `DayTooltipProvider` | `Func<DateTime, string> DayTooltipProvider { get; set; }` | An optional per-day tooltip for the drop-down calendar, shown on hover. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×23 — the height in Segoe UI 9 pt. |
 | `DropDownAlign` | `LeftRightAlignment DropDownAlign { get; set; }` | Which edge of the field the drop-down calendar lines up with. |
 | `DroppedDown` | `bool DroppedDown { get; }` | Whether the calendar popup is currently open. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
@@ -4161,6 +4165,7 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `GroupBox` | `GroupBox()` |  |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×100. |
 | `DisplayRectangle` | `override Rectangle DisplayRectangle { get; }` | The area available to children: the client area inside the frame line and the caption strip, deflated by `Padding` — the owner-drawn counterpart of the WinForms group-box display rectangle. |
 | `FlatStyle` | `FlatStyle FlatStyle { get; set; }` | How the frame is drawn. `Standard` (the default) and `System` take the platform's frame where the backend offers one, as a `Button` does; `Flat` and `Popup` always paint the toolkit's single-line frame in the theme's colours. Changing it on a live control swaps the peer, keeping the children. |
 | `Image` | `IImage Image { get; set; }` | An optional icon rendered with the caption in the frame gap through the shared content layout; `TextImageRelation` places it before or after the text. |
@@ -5040,6 +5045,7 @@ Inherits `ListControl`.
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The frame around the list: none, or the theme's field frame (`FixedSingle` and `Fixed3D`, the default, look alike in every theme, as they do on a visual-styles desktop). |
 | `ColumnWidth` | `int ColumnWidth { get; set; }` | The width of each column of a `MultiColumn` list; 0 (the default) uses 120 pixels. |
 | `ContentWidth` | `protected int ContentWidth { get; }` | The width the rows have, which is the control's less whatever the bar takes. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 120×96. |
 | `DisplaySelector` | `override Func<object, string> DisplaySelector { get; set; }` | Produces the display text for an item. Defaults to `ToString()`. |
 | `DrawMode` | `virtual DrawMode DrawMode { get; set; }` | Who paints the rows: the list itself (`Normal`), or `DrawItem` handlers, at one shared `ItemHeight` or at heights `MeasureItem` reports per item. A platform list paints its own rows, so an owner-drawn list keeps the painter. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
@@ -5147,6 +5153,7 @@ Inherits `OwnerDrawnControl`.
 | `CheckedIndices` | `IReadOnlyList<int> CheckedIndices { get; }` | The checked item indices, sorted ascending. A live view over the items' check states. |
 | `CheckedItems` | `IReadOnlyList<ListViewItem> CheckedItems { get; }` | The checked items, in index order. A live view over the items' check states. |
 | `Columns` | `ObservableList<ColumnHeader> Columns { get; }` | The columns shown in Details view. Mutating this collection repaints the control. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 121×97. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `FocusedIndex` | `int FocusedIndex { get; }` | The caret item keyboard navigation operates on, or -1 before any interaction. |
 | `FullRowSelect` | `bool FullRowSelect { get; set; }` | Whether clicking anywhere on a Details row selects it. Defaults to `true`. |
@@ -5974,6 +5981,7 @@ Inherits `OwnerDrawnControl`.
 | `AutoScrollPosition` | `Point AutoScrollPosition { get; set; }` | The scroll offset, negated exactly like its Windows Forms namesake: a panel scrolled 10px down reports (0, -10). Assigning accepts either sign and scrolls to the absolute offset. |
 | `AutoScroll` | `bool AutoScroll { get; set; }` | Whether the panel scrolls children that overflow its client area. Turning it off snaps the scroll offset back to zero. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border drawn around the panel. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×100. |
 | `DisplayRectangle` | `override Rectangle DisplayRectangle { get; }` | The client rectangle available to content, with the band a visible scrollbar occupies taken out — exactly like Windows Forms, where showing a scrollbar shrinks the client area so docked and anchored children are never laid out underneath one. It stays at the unscrolled origin: children keep their logical bounds while the panel scrolls. |
 | `DockPadding` | `DockPaddingEdges DockPadding { get; }` | The panel's `Padding` edge by edge — the older Windows Forms spelling, `panel.DockPadding.All = 4`. Each read returns a fresh view over the padding. |
 | `HScroll` | `protected bool HScroll { get; set; }` | Whether the horizontal bar shows right now. Assigning shows or hides a bar while `AutoScroll` is off. |
@@ -6025,6 +6033,7 @@ Inherits `OwnerDrawnControl`.
 | --- | --- | --- |
 | `PictureBox` | `PictureBox()` |  |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border drawn around the box — `None` or `FixedSingle` in the theme's border color. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×50. |
 | `ErrorImage` | `IImage ErrorImage { get; set; }` | Shown, centered at its own size, after loading `ImageLocation` failed. `null` (the default) shows nothing. |
 | `ImageLocation` | `string ImageLocation { get; set; }` | The path or URL of the image to show: a file path (relative paths resolve against the working directory), a `file:` URI, or an `http:`/`https:` URL. Decoded by `ImageDecoder`, so every format it reads (PNG, JPEG, BMP, GIF, ICO, …) loads. |
 | `Image` | `IImage Image { get; set; }` | The image to display, or `null`. It may be an `AnimatedImage` (which is an `IImage`): when animated the box subscribes to the shared animation clock and repaints as the frame advances, and a disabled box freezes on and greys the current frame. |
@@ -6099,6 +6108,7 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ProgressBar` | `ProgressBar()` |  |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×23. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Whether the control is currently backed by a real platform progress indicator. |
 | `MarqueeAnimationSpeed` | `int MarqueeAnimationSpeed { get; set; }` | The marquee tick period in milliseconds; 0 pauses the animation. |
 | `Maximum` | `int Maximum { get; set; }` | The highest value the bar can represent. |
@@ -6173,6 +6183,7 @@ Inherits `OwnerDrawnControl`.
 | `CommandsVisibleIfAvailable` | `bool CommandsVisibleIfAvailable { get; set; }` | Whether the commands pane is shown when there are `Commands`. Defaults to `true`. |
 | `CommandsVisible` | `bool CommandsVisible { get; }` | Whether the commands pane is shown: `CommandsVisibleIfAvailable` is set and there is a command. |
 | `Commands` | `Collection<PropertyGridCommand> Commands { get; }` | The links of the commands pane, which shows while there is one and `CommandsVisibleIfAvailable` is set. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 130×130. |
 | `DisabledItemForeColor` | `Color DisabledItemForeColor { get; set; }` | The value of a read-only row; `Empty` for the theme's disabled text. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `HelpBackColor` | `Color HelpBackColor { get; set; }` | The description strip's background; `Empty` for the theme's header background. |
@@ -6384,6 +6395,7 @@ Inherits `ButtonBase`.
 | `AutoCheck` | `bool AutoCheck { get; set; }` | Whether a click, or arriving by keyboard focus, checks the button and unchecks its automatic siblings. Off, a click only raises `Click` and runs `Command`, and the button is left out of the group's automatic unchecking. Defaults to `true`. |
 | `CheckAlign` | `ContentAlignment CheckAlign { get; set; }` | Where the ring sits; the caption takes the rest of the face. Defaults to `MiddleLeft`, the platform's place for it. |
 | `Checked` | `bool Checked { get; set; }` | Whether this button is the selected one in its group. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 104×24. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Whether this button is currently rendered by a real platform widget. |
 | `OnAppearanceChanged` | `protected virtual void OnAppearanceChanged(EventArgs e)` | Raises `AppearanceChanged`. |
@@ -6793,6 +6805,7 @@ Inherits `TextBox`.
 | `RichTextBox` | `RichTextBox()` | Creates the editor; a rich text box is always multiline. |
 | `AutoWordSelection` | `bool AutoWordSelection { get; set; }` | Whether dragging a selection extends it by whole words, as WordPad does. Off by default. A Win32 rich edit setting: the other platforms select by character while dragging and by word on a double-click. |
 | `BulletIndent` | `int BulletIndent { get; set; }` | The gap, in pixels, between a bullet (see `SelectionBullet`) and the text of its paragraph; 0 (the default) is the platform's own. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×96. |
 | `DetectUrls` | `bool DetectUrls { get; set; }` | Whether URLs in the text are detected, rendered as links and raise `LinkClicked`. |
 | `EnableAutoDragDrop` | `bool EnableAutoDragDrop { get; set; }` | Whether the selected text can be dragged to another place in the editor, or out of it, and text dropped into it. Off by default, as in WinForms; `AllowDrop` still raises the drag events. |
 | `RightMargin` | `int RightMargin { get; set; }` | Where lines wrap, in pixels from the left edge; 0 (the default) wraps at the right edge of the box. |
@@ -7260,6 +7273,7 @@ Inherits `OwnerDrawnControl`.
 | --- | --- | --- |
 | `SplitContainer` | `SplitContainer()` | Creates a split container with its two panels already parented. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border drawn around the whole container. The panels and the bar lie inside it, so `SplitterDistance` counts from the inner edge of the border. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 150×100. |
 | `FixedPanel` | `FixedPanel FixedPanel { get; set; }` | Which panel keeps its size when the container resizes. The default `None` scales `SplitterDistance` proportionally — the Windows Forms default behavior. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `IsSplitterFixed` | `bool IsSplitterFixed { get; set; }` | Whether the bar is locked: the pointer can neither drag it nor shows the sizing cursor over it, and the arrow keys leave it alone. `SplitterDistance` can still be set in code. |
@@ -7270,7 +7284,7 @@ Inherits `OwnerDrawnControl`.
 | `Panel2Collapsed` | `bool Panel2Collapsed { get; set; }` | Whether `Panel2` is collapsed: its peer hides and `Panel1` takes the whole area, with no splitter to drag. Collapsing it un-collapses `Panel1` — only one panel can be collapsed at a time, like the classic control. |
 | `Panel2MinSize` | `int Panel2MinSize { get; set; }` | The smallest size `Panel2` may be squeezed to. |
 | `Panel2` | `Panel Panel2 { get; }` | The right (or bottom) panel. |
-| `SplitterDistance` | `int SplitterDistance { get; set; }` | The pixel size of `Panel1` along the split axis. Assignments clamp to `Panel1MinSize`/`Panel2MinSize` against the current control size; one made before the container has a size is kept as given and clamped by the first layout that has one. |
+| `SplitterDistance` | `int SplitterDistance { get; set; }` | The pixel size of `Panel1` along the split axis. Assignments clamp to `Panel1MinSize`/`Panel2MinSize` against the current control size; one made before the container's first layout (while it still has its default size) is kept as given and clamped by the first layout that has a size. |
 | `SplitterIncrement` | `int SplitterIncrement { get; set; }` | The step in pixels the bar moves by: a drag moves it in whole steps from where it started, an arrow key by the smallest whole number of steps that is at least 8 px. At least 1; the default 1 follows the pointer. |
 | `SplitterWidth` | `int SplitterWidth { get; set; }` | The thickness of the splitter bar in pixels. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
@@ -7440,6 +7454,7 @@ Inherits `OwnerDrawnControl`.
 | `TabControl` | `TabControl()` | Creates an empty tab control. |
 | `Alignment` | `TabAlignment Alignment { get; set; }` | Which edge the header strip is painted along; `Top` by default. |
 | `Appearance` | `TabAppearance Appearance { get; set; }` | How the tabs are painted: `Normal` tabs over a framed page, or push buttons (`Buttons`, `FlatButtons`) in the theme's button style, the selected one pressed. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×100. |
 | `DrawMode` | `TabDrawMode DrawMode { get; set; }` | Who paints the tabs' content: the control (`Normal`), or a `DrawItem` handler (`OwnerDrawFixed`) once the control has painted the tab's background and frame. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `HeaderHeight` | `int HeaderHeight { get; }` | The pixel height of one row of horizontal tabs (and the height of each stacked side tab while `ItemSize` sets no height): the theme's row height plus the caption padding. |
@@ -7722,6 +7737,7 @@ Inherits `Control`.
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border the native editor draws: `None` for none, otherwise the platform's own field frame (`FixedSingle` and `Fixed3D` both map to it). Use `None` for an editor hosted inside a composite that draws its own field shell — a search pill, a token field — so a second border does not nest inside the drawn one; the toolkit's own composites do exactly that. |
 | `CanUndo` | `bool CanUndo { get; }` | Whether `Undo` has an edit to take back: the last user edit, paste, cut or undo since `Text` was assigned or `ClearUndo` ran. Always `false` on a `MaskedTextBox`. |
 | `CharacterCasing` | `CharacterCasing CharacterCasing { get; set; }` | Forces the content to a fixed casing. Changing it re-cases the current `Text`; while active, programmatic writes and user input are normalized alike. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×23 — the height a single-line box has in Segoe UI 9 pt. |
 | `HideSelection` | `bool HideSelection { get; set; }` | Whether the selection disappears while the box does not have the focus (the default), and comes back when it gets it again. Off, an unfocused box keeps showing what is selected — the way a find dialog shows the match in the document behind it. Each change raises `HideSelectionChanged`. |
 | `Lines` | `string[] Lines { get; set; }` | The content as lines, split at every line break (`\n`, `\r\n` or `\r`). Text that ends in a line break ends in an empty line; an empty box has no lines. Assigning joins the lines with `\n`, the toolkit's line break on every backend, and replaces `Text`. |
 | `MaxLength` | `int MaxLength { get; set; }` | The maximum number of characters the user can type; 0 means unlimited. |
@@ -8462,6 +8478,7 @@ Inherits `OwnerDrawnControl`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `TrackBar` | `TrackBar()` |  |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 104×45 — 45 being the height of a horizontal track bar at 96 DPI. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Whether the control is currently backed by a real platform slider. |
 | `LargeChange` | `int LargeChange { get; set; }` | The step a track click or PageUp/PageDown changes the value by. At least 1. |
@@ -8706,6 +8723,7 @@ Inherits `OwnerDrawnControl`.
 | `AutoExpandDelay` | `int AutoExpandDelay { get; set; }` | How long the pointer must dwell on a collapsed node while dragging before it auto-expands, in milliseconds. Defaults to 700; set to 0 to disable hover-expansion. Only active during a drag. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The frame around the tree: `Fixed3D` (the default) and `FixedSingle` draw the theme's field border, as visual styles draw both; `None` draws none. |
 | `CheckBoxes` | `bool CheckBoxes { get; set; }` | Whether every node shows a themed check box. Defaults to `false`. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 121×97. |
 | `DrawMode` | `TreeViewDrawMode DrawMode { get; set; }` | Who paints the nodes: the tree (`Normal`, the default), the `DrawNode` handler for each label (`OwnerDrawText`), or the handler for each whole row (`OwnerDrawAll`). Without a handler the tree paints as normal. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `FullRowSelect` | `bool FullRowSelect { get; set; }` | Whether the selection highlight spans the whole row (the default, as GTK and Cocoa trees draw it) or only the selected node's label. A click anywhere on a row selects its node either way. |
@@ -8886,6 +8904,7 @@ Inherits `OwnerDrawnControl`.
 | --- | --- | --- |
 | `UpDownBase` | `protected UpDownBase()` | Creates the spinner shell and its hosted editor. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The field's frame: `None` draws none, `FixedSingle` and `Fixed3D` (the default, as in Windows Forms) both draw the platform's field frame on the editor and the outline around the button column. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 120×23 — the height in Segoe UI 9 pt. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `InterceptArrowKeys` | `bool InterceptArrowKeys { get; set; }` | Whether the Up and Down keys step the value. Off, they reach the editor like any other key. Defaults to `true`. |
 | `ReadOnly` | `bool ReadOnly { get; set; }` | Whether the text can only change through the spinner buttons and the arrow keys: the editor still shows, selects and copies it, but typing is refused, as in Windows Forms. Defaults to `false`. |
@@ -8916,6 +8935,7 @@ Inherits `Panel`.
 | `UserControl` | `UserControl()` |  |
 | `AutoValidate` | `AutoValidate AutoValidate { get; set; }` | Whether moving the focus between this user control's own controls validates them, and whether a cancelled `Validating` keeps the focus — as `AutoValidate`, for the controls inside this one. `Inherit`, the initial setting, reads back as the setting of the form or user control around it. |
 | `ClientSize` | `Size ClientSize { get; set; }` | The size of the area its controls are laid out in, which a `.Designer.cs` sets as for a form. The same as `Size`, as for a `Form`. |
+| `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 150×150 — what a user control whose designer sets no size shows at. |
 | `OnAutoValidateChanged` | `protected virtual void OnAutoValidateChanged(EventArgs e)` | Raises `AutoValidateChanged`. |
 | `ValidateChildren` | `bool ValidateChildren()` | Validates this user control's controls that can take the focus, in tab order; see `ValidateChildren`. |
 | `ValidateChildren` | `bool ValidateChildren(ValidationConstraints validationConstraints)` | Validates this user control's controls in tab order; see `ValidateChildren`. |

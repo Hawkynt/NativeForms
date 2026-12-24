@@ -51,6 +51,7 @@ The inherited `Text` property is the hosted editor's content; assigning it count
 
 ## Notes
 
+- **Default size.** A new domain up-down is 120×23, the Windows Forms `DefaultSize` (WinForms derives the height from the font: 23 in Segoe UI 9 pt).
 - Built on the shared `UpDownBase` engine (also behind [`NumericUpDown`](numericupdown.md)): hosted native editor, themed spinner column, click-and-hold autorepeat (500 ms initial delay, then every 50 ms), Up/Down key stepping.
 - **Commit points, honestly.** A pending edit is committed before any step and when the surface loses focus: the text is matched case-insensitively against `Items` — a hit selects that item and normalizes the editor to the item's casing, a miss reverts the editor to the current item. `DomainUpDownTests` pin both paths headlessly.
 - **Enter and arrows from inside the editor.** The `ITextBoxPeer.KeyDown` seam forwards the hosted editor's keys to the spinner: Enter commits the pending edit and Up/Down step the selection, consumed before the native editor sees them.

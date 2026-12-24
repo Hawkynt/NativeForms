@@ -87,6 +87,7 @@ showing should not change its rendering out from under the user. See [PRD §12](
 
 ## Notes
 
+- **Default size.** A new radio button is 104×24, the Windows Forms `DefaultSize`.
 - Painted with the platform `ITheme` (`FieldBackground` ring fill, `Accent` dot and checked ring, `ControlText`/`DisabledText` label), so it matches the host desktop; testable headlessly through the test backend's recording canvas.
 - **Grouping**: the group is the parent container — setting `Checked = true` clears `Checked` on every other automatic (`AutoCheck`) `RadioButton` in `Parent.Controls` (direct siblings only, not nested containers). Put each group in its own `Panel` or `GroupBox` to separate them. Clearing `Checked` directly in code is permitted, leaving the group with no selection.
 - A left mouse-button release inside the bounds selects the button; so does the Space key when focused (the control is focusable). Selection raises `CheckedChanged` and the inherited `Click`; the unchecked sibling raises only `CheckedChanged`.

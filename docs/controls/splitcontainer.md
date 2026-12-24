@@ -51,6 +51,7 @@ Inherits the common members of [`Control`](control.md), plus the owner-drawn sur
 
 ## Notes
 
+- **Default size.** A new split container is 150×100, the Windows Forms `DefaultSize`; a `SplitterDistance` set before the form has given it a size (while it still has the default and is not realized) is kept and clamped by the first layout with a size.
 - Both panels are permanent real nested children with their own canvas peers; populate them through
   `Panel1.Controls` / `Panel2.Controls`. Each panel is a [`Panel`](panel.md), so `Panel1.AutoScroll`
   and the other scroll members work on it; the container itself does not scroll, as in Windows Forms,

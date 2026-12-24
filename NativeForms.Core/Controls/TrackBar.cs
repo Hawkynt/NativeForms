@@ -14,6 +14,9 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Selectors")]
 public class TrackBar : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 104×45 — 45 being the height of a horizontal track bar at 96 DPI.</summary>
+  protected override Size DefaultSize => new(104, 45);
+
   /// <summary>
   /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
   /// <see cref="NativeForms.RightToLeft.Yes"/>: the minimum sits at the right end and the thumb moves leftward as the value grows (a vertical slider moves its ticks to the other side). Painting, mouse coordinates and hosted children

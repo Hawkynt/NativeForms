@@ -19,6 +19,9 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Date and time")]
 public class DateTimePicker : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 200×23 — the height in Segoe UI 9 pt.</summary>
+  protected override Size DefaultSize => new(200, 23);
+
   /// <summary>
   /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
   /// <see cref="NativeForms.RightToLeft.Yes"/>: the drop-down button sits on the left and the calendar opens aligned the other way. Painting, mouse coordinates and hosted children

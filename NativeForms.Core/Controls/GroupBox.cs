@@ -13,6 +13,9 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Containers and layout")]
 public class GroupBox : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 200×100.</summary>
+  protected override Size DefaultSize => new(200, 100);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Grouping;
 

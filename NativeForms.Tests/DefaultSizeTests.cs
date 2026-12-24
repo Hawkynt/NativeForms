@@ -26,9 +26,73 @@ internal sealed class DefaultSizeTests {
   public void HScrollBar_starts_at_80_by_scroll_bar_height()
       => Assert.That(new HScrollBar().Size, Is.EqualTo(new Size(80, 17)));
 
+  private sealed class Plain : OwnerDrawnControl;
+
   [Test]
   public void A_control_without_a_default_stays_empty()
-      => Assert.That(new Panel().Size, Is.EqualTo(Size.Empty));
+      => Assert.That(new Plain().Size, Is.EqualTo(Size.Empty));
+
+  /// <summary>
+  /// #606: every control with a Windows Forms counterpart starts at that counterpart's
+  /// <c>DefaultSize</c> (dotnet/winforms, Segoe UI 9 pt at 96 DPI where WinForms derives a height from
+  /// the font), so a designer file that leaves the size out shows the control as WinForms does.
+  /// </summary>
+  private static IEnumerable<TestCaseData> WinFormsDefaults() {
+    yield return Case(() => new Button(), 75, 23);
+    yield return Case(() => new CheckBox(), 104, 24);
+    yield return Case(() => new RadioButton(), 104, 24);
+    yield return Case(() => new Label(), 100, 23);
+    yield return Case(() => new LinkLabel(), 100, 23);
+    yield return Case(() => new TextBox(), 100, 23);
+    yield return Case(() => new MaskedTextBox(), 100, 23);
+    yield return Case(() => new RichTextBox(), 100, 96);
+    yield return Case(() => new ComboBox(), 121, 23);
+    yield return Case(() => new ListBox(), 120, 96);
+    yield return Case(() => new CheckedListBox(), 120, 96);
+    yield return Case(() => new ListView(), 121, 97);
+    yield return Case(() => new TreeView(), 121, 97);
+    yield return Case(() => new Panel(), 200, 100);
+    yield return Case(() => new GroupBox(), 200, 100);
+    yield return Case(() => new FlowLayoutPanel(), 200, 100);
+    yield return Case(() => new TableLayoutPanel(), 200, 100);
+    yield return Case(() => new TabControl(), 200, 100);
+    yield return Case(() => new TabPage(), 200, 100);
+    yield return Case(() => new SplitContainer(), 150, 100);
+    yield return Case(() => new Splitter(), 3, 3);
+    yield return Case(() => new UserControl(), 150, 150);
+    yield return Case(() => new ProgressBar(), 100, 23);
+    yield return Case(() => new TrackBar(), 104, 45);
+    yield return Case(() => new DateTimePicker(), 200, 23);
+    yield return Case(() => new NumericUpDown(), 120, 23);
+    yield return Case(() => new DomainUpDown(), 120, 23);
+    yield return Case(() => new PictureBox(), 100, 50);
+    yield return Case(() => new DataGridView(), 240, 150);
+    yield return Case(() => new PropertyGrid(), 130, 130);
+    yield return Case(() => new WebView(), 250, 250);
+    yield return Case(() => new HScrollBar(), 80, 17);
+    yield return Case(() => new VScrollBar(), 17, 80);
+    yield return Case(() => new ToolStrip(), 100, 25);
+    yield return Case(() => new MenuStrip(), 200, 24);
+    yield return Case(() => new StatusStrip(), 200, 22);
+
+    static TestCaseData Case(Func<Control> create, int width, int height) {
+      var control = create();
+      return new TestCaseData(control, new Size(width, height)).SetArgDisplayNames(control.GetType().Name);
+    }
+  }
+
+  [TestCaseSource(nameof(WinFormsDefaults))]
+  public void A_control_starts_at_the_Windows_Forms_default_size(Control control, Size expected)
+      => Assert.That(control.Size, Is.EqualTo(expected));
+
+  [Test]
+  public void A_user_control_without_a_designed_size_is_150_by_150() {
+    var form = new Form { Size = new(400, 300) };
+    var user = new UserControl();
+    form.Controls.Add(user);
+
+    Assert.That(user.Bounds, Is.EqualTo(new Rectangle(0, 0, 150, 150)));
+  }
 
   [Test]
   public void A_derived_control_can_override_the_default()

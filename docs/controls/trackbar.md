@@ -71,6 +71,7 @@ managed value and focus are preserved across the swap. See
 
 ## Notes
 
+- **Default size.** A new track bar is 104×45, the Windows Forms `DefaultSize`.
 - Owner-drawn mode uses the platform `ITheme` (`FieldBackground` groove, `Accent` traveled portion and thumb, `Border` outlines, `ControlText` ticks), so it matches the host desktop and remains testable headlessly through the recording canvas.
 - Tick placement follows `TickStyle`: `TopLeft` means above a horizontal track or left of a vertical one, `BottomRight` means below/right, and `Both` paints both sides. One logical tick is placed per `TickFrequency` step plus an exact tick at `Maximum` when the range does not divide evenly.
 - **Mouse**: a left press on the thumb starts a drag that scrubs the value under the pointer; a press on the track pages by `LargeChange` toward the click, like the native control. Pressing also takes focus.

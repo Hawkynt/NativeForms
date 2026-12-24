@@ -55,6 +55,7 @@ they do on `TabPage`, `UserControl`, `FlowLayoutPanel` and `TableLayoutPanel`, w
 
 ## Notes
 
+- **Default size.** A new panel is 200×100, the Windows Forms `DefaultSize`.
 - Children are real nested children: added to the inherited `Controls` collection, they realize as
   native peers inside the panel's canvas peer. The panel itself takes no focus and handles no input
   beyond its scrollbars.

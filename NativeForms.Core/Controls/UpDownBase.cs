@@ -23,6 +23,9 @@ namespace Hawkynt.NativeForms;
 /// <see cref="NumericUpDown"/> does on <c>Value</c> reads.
 /// </remarks>
 public abstract class UpDownBase : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 120×23 — the height in Segoe UI 9 pt.</summary>
+  protected override Size DefaultSize => new(120, 23);
+
   private readonly TextBox _editor;
   private AutoRepeat? _autoRepeat;
   private Options _options;

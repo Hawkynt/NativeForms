@@ -56,6 +56,7 @@ Inherits everything from [`ListBox`](listbox.md) — items, selectors, selection
 
 ## Notes
 
+- **Default size.** A new checked list box is 120×96, the Windows Forms `DefaultSize` (a list box's).
 **Check versus selection.** Left-click runs the normal selection gesture first (focus + select, like
 the classic control), then toggles the check when the row was already selected before the press — or
 on every click with `CheckOnClick`. Space toggles the check of every selected row; in the multi

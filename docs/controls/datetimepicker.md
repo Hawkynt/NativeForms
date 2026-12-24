@@ -62,6 +62,7 @@ Inherits the common members of [`Control`](control.md), plus the owner-drawn sur
 
 ## Notes
 
+- **Default size.** A new date-time picker is 200×23, the Windows Forms `DefaultSize` (WinForms derives the height from the font: 23 in Segoe UI 9 pt).
 - **Invariant culture, deliberately**: every format pattern renders with `CultureInfo.InvariantCulture`, so the field paints identically on every machine; the formatted text is cached between value changes to keep painting allocation-free.
 - **Popup calendar**: the drop-down hosts the same `CalendarCore` month page as [`MonthCalendar`](monthcalendar.md), so both surfaces stay pixel- and behavior-identical. Clicking the popup's title drills out to the months of the year, the years of the decade and the decades of the century — and back in — so a distant year is reachable without paging month by month (see [monthcalendar.md](monthcalendar.md)); every open starts on the day page again. Clicking a day commits it into `Value` **preserving the time of day** and raises `ValueChanged` once; Escape, F4 or a click elsewhere (light dismissal) cancels without committing. Losing focus also closes the popup.
 - **Keyboard**: closed, Up/Down step the day by ±1 (refusing steps that would leave [`MinDate`, `MaxDate`]) and Alt+Down or F4 opens the calendar; open, the calendar owns navigation (arrows, PageUp/PageDown, Home/End, Ctrl+Up/Ctrl+Down to drill the title out and back in) and Enter commits. The classic control steps whichever date part is focused — per-part focus is not implemented yet.

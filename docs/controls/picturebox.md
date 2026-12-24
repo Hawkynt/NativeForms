@@ -67,6 +67,7 @@ Inherits the common members of [`Control`](control.md), plus the owner-drawn sur
 
 ## Notes
 
+- **Default size.** A new picture box is 100×50, the Windows Forms `DefaultSize`.
 - **SizeMode geometries** (client `C`, image `I`):
   - `Normal` — `I` at native size in the top-left corner, clipped if larger.
   - `StretchImage` — stretched to fill `C`, ignoring the aspect ratio.

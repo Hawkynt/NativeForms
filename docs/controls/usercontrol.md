@@ -40,3 +40,7 @@ Everything of [`Panel`](panel.md) — including the scroll members (`AutoScroll`
 
 `UserControl` itself is not in the designer's toolbox (`[DesignerBrowsable(false)]`); the types derived
 from it are.
+
+## Notes
+
+- **Default size.** A new user control is 150×150, the Windows Forms `DefaultSize`, so one whose designer sets no `Size`/`ClientSize` still shows.

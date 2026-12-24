@@ -248,6 +248,7 @@ only allocated once one is set.
 
 ## Notes
 
+- **Default size.** A new property grid is 130×130, the Windows Forms `DefaultSize`.
 - **Reflection-free by construction.** Rows are delegates; the generator resolves attributes from the Roslyn symbol model at compile time. Nothing in the running app touches `System.Reflection`, so the grid is trim- and NativeAOT-safe.
 - Category headers collapse on click. Rows are keyboard-navigable (arrows), and Enter or F2 activates the selected row's editor.
 - The rows scroll by whole lines: the mouse wheel moves three, and the arrow keys keep the selection in view. There is no scroll bar.

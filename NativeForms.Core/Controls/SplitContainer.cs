@@ -12,6 +12,9 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Containers and layout")]
 public class SplitContainer : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 150×100.</summary>
+  protected override Size DefaultSize => new(150, 100);
+
   private const int _KeyboardStep = 8;
   private const int _GripDotCount = 3;
   private const int _GripDotSize = 2;
@@ -58,7 +61,8 @@ public class SplitContainer : OwnerDrawnControl {
         return;
 
       field = value;
-      _lastExtent = this.Extent;
+      if (_lastExtent > 0)
+        _lastExtent = this.Extent;
       this.LayoutPanels();
       this.Invalidate();
     }
@@ -116,8 +120,8 @@ public class SplitContainer : OwnerDrawnControl {
   /// <summary>
   /// The pixel size of <see cref="Panel1"/> along the split axis. Assignments clamp to
   /// <see cref="Panel1MinSize"/>/<see cref="Panel2MinSize"/> against the current control size; one
-  /// made before the container has a size is kept as given and clamped by the first layout that has
-  /// one.
+  /// made before the container's first layout (while it still has its default size) is kept as given
+  /// and clamped by the first layout that has a size.
   /// </summary>
   public int SplitterDistance {
     get => _splitterDistance;
@@ -149,7 +153,8 @@ public class SplitContainer : OwnerDrawnControl {
         return;
 
       field = value;
-      _lastExtent = this.Extent; // the border is no resize: FixedPanel has nothing to absorb
+      if (_lastExtent > 0)
+        _lastExtent = this.Extent; // the border is no resize: FixedPanel has nothing to absorb
       this.ApplyDistance(_splitterDistance);
       this.LayoutPanels();
       this.Invalidate();
@@ -254,6 +259,11 @@ public class SplitContainer : OwnerDrawnControl {
     if (this.Width == 0 && this.Height == 0)
       return;
 
+    if (!this.HasItsSize) {
+      this.LayoutPanels();
+      return;
+    }
+
     var extent = this.Extent;
     var previous = _lastExtent;
     _lastExtent = extent;
@@ -268,12 +278,18 @@ public class SplitContainer : OwnerDrawnControl {
     this.LayoutPanels();
   }
 
+  /// <summary>Whether the control has the size it is laid out at: one other than its default, or the
+  /// default once it is realized. Until then the form has yet to size it (a dock, an anchor), so
+  /// neither the distance clamps nor the resize policy starts counting.</summary>
+  private bool HasItsSize => this.IsRealized || this.Size != this.DefaultSize;
+
   private int ClampDistance(int value) {
-    // With no extent yet there is nothing to clamp against: keep the request as given, and the
-    // first layout with a size clamps it — otherwise a distance set before the form is shown
-    // collapses to Panel1MinSize.
+    // Until the control has its size there is nothing to clamp against: it still has only its
+    // default size, which the form's layout (a dock, an anchor) has yet to replace. Keep the request
+    // as given, and the first layout with a size clamps it — otherwise a distance set before the
+    // form is shown collapses against the default 150 px.
     var extent = this.Extent;
-    if (extent == 0)
+    if (extent == 0 || !this.HasItsSize)
       return value;
 
     var available = extent - this.SplitterWidth - this.Panel2MinSize;

@@ -39,6 +39,9 @@ namespace Hawkynt.NativeForms;
 /// </para>
 /// </remarks>
 public partial class DataGridView : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 240×150.</summary>
+  protected override Size DefaultSize => new(240, 150);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Table;
 

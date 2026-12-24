@@ -39,7 +39,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `Bounds` | `Rectangle` | `(0, 0)` + `DefaultSize` | Position and size relative to the parent's client area, in pixels |
-| `DefaultSize` (protected virtual) | `Size` | `Size.Empty` | The size a new control starts at, read once from the constructor (Windows Forms semantics): `Label` 100×23, `VScrollBar` 17×80, `HScrollBar` 80×17. Override with a constant. |
+| `DefaultSize` (protected virtual) | `Size` | `Size.Empty` | The size a new control starts at, read once from the constructor (Windows Forms semantics): every control with a WinForms counterpart has that counterpart's (`Button` 75×23, `Label` 100×23, `Panel` 200×100, `UserControl` 150×150, `VScrollBar` 17×80, …; each control's page lists its own); a toolkit-only control without one starts empty. Override with a constant. |
 | `ContextMenuStrip` | `ContextMenuStrip?` | `null` | The context menu a right-click opens at the cursor. Wired through the owner-drawn mouse pipeline; native-widget controls need right-click peer events first (tracked in [../PRD.md](../PRD.md)) |
 | `Controls` | `ControlCollection` | empty | The child controls hosted by this control (allocated on first access) |
 | `Enabled` | `bool` | `true` | **Effective** the same way: `false` inside a disabled ancestor; the setter writes only the local flag |

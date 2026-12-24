@@ -55,6 +55,7 @@ Enter — raises the inherited `Click` event; `PerformClick()` raises it program
 
 ## Notes
 
+- **Default size.** A new button is 75×23, the Windows Forms `DefaultSize`.
 On macOS, a native button uses Option as the mnemonic modifier. A default button reserves
 its native key equivalent for Return. Removing the default restores the marked shortcut.
 

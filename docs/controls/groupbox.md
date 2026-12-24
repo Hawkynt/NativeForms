@@ -48,6 +48,7 @@ showing should not change its rendering out from under the user. See [PRD §12](
 
 ## Notes
 
+- **Default size.** A new group box is 200×100, the Windows Forms `DefaultSize`.
 - Painted with the platform `ITheme` (`ControlBackground`, `Border`, `ControlText`, `DefaultFont`), so it matches the host desktop; testable headlessly through the test backend's recording canvas.
 - The frame's top edge runs through the caption strip's vertical middle; a gap is punched into the top border and icon + caption painted over it, fieldset-style through the shared image + text content layout. The gap widens to fit both; an `Image` without a caption still punches it, and with neither only the frame is drawn.
 - Purely decorative — it takes no focus and handles no input. Children are real nested children: added to `Controls` as usual, they realize as native peers inside the group's canvas peer.
