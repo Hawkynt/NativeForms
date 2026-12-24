@@ -1,0 +1,32 @@
+# The generated files. They are main-only: generate.yml regenerates them on main after every
+# merge-train landing and proposes the result as the `generated/refresh` pull request. A pull request
+# does not commit them; its checks regenerate them instead of comparing them (docs/PRD.md §17.13).
+#
+# One git glob per line, relative to the repository root: `*` stays within one path segment. A line
+# starting with `!` takes matching paths out again. Read by .github/workflows/scripts/generated-files.sh
+# (generate.yml, strip-generated.sh) and checked by GeneratedFileListTests and ImportCorpusTests.
+
+# The pictures: the gallery, the designer scenes, the PrintQuote example and the backend strips.
+docs/screenshots/*.png
+docs/screenshots/backends/*.png
+
+# The API reference of every package: README.md (only its API:BEGIN ... API:END block) and REFERENCE.md.
+NativeForms.*/README.md
+NativeForms.*/REFERENCE.md
+
+# The import documents (NATIVEFORMS_REGENERATE_DOCS=1) and the coverage ratchet's baseline.
+docs/winforms-import.md
+docs/winforms-import-third-party.md
+docs/import-corpus-coverage.md
+NativeForms.Design.Tests/Import/WinFormsCoverage.baseline
+
+# The wide import-corpus baselines. The core ones are exact and owned by each pull request.
+tests/import-corpus/baselines/*.txt
+!tests/import-corpus/baselines/matching.txt
+!tests/import-corpus/baselines/grid.txt
+!tests/import-corpus/baselines/control.txt
+!tests/import-corpus/baselines/wpf.txt
+!tests/import-corpus/baselines/layout.txt
+!tests/import-corpus/baselines/maui.txt
+!tests/import-corpus/baselines/winui.txt
+!tests/import-corpus/baselines/web.txt

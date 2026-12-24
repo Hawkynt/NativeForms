@@ -1985,8 +1985,10 @@ with the exact comparison, so main's baselines falling behind shows there. Toget
 capture of every one of their forms would add more than that again. `--set all` runs both sets, and `--sample <name>` (repeatable) picks samples by name. To pin a
 new source, run `tests/import-corpus/pin.py <owner/repo> <commit> <folders…> --license <SPDX>
 --license-file <file> --set wide`; it lists the tree at that commit and writes each file's SHA-256.
-Add a `Wide(...)` case to `ImportCorpusTests`, run the sample and commit its `actual.txt` as the baseline
-(`--set wide --headless --regressions-only --sample <name> --write-baselines`).
+Add a `Wide(...)` case to `ImportCorpusTests` and run the sample
+(`--set wide --headless --regressions-only --sample <name>`). Its baseline is not committed with it: wide
+baselines are generated files (`.github/generated-files.txt`), a sample without one has nothing to regress
+from, and `generate.yml` writes it on main after the landing.
 
 | Sample | Source and licence | Family or feature | Today |
 |---|---|---|---|
@@ -2198,7 +2200,9 @@ designable control's mapped members must be in it) and assembly, WinForms member
 (nothing links WinForms, and it works on Linux). Another test fails when a public WinForms component class has
 no entry. [winforms-import.md](winforms-import.md) is generated from the table: per type mapped, partial or
 unsupported, with its properties and events, and the types NativeForms lacks. A test fails when it is stale;
-`NATIVEFORMS_REGENERATE_DOCS=1` rewrites it.
+`NATIVEFORMS_REGENERATE_DOCS=1` rewrites it. It is a generated file, main-only like the others in
+`.github/generated-files.txt`: pull-request checks run with `NATIVEFORMS_REGENERATE_DOCS=1`, so it is
+regenerated there rather than compared, and `generate.yml` commits it on main after each landing.
 
 #### Translate and compat tiers
 
@@ -2242,14 +2246,17 @@ To map a member through a tier:
 2. **Compat.** Add the member to `NativeForms.WinForms` as an `extension(ToolkitType target) { … }` member with the
    WinForms name and XML docs, keep any state in an `AttachedProperty<T>`, and test its WinForms behaviour headless
    (`WinFormsCompatTests`). Then add `Compat("Name")` to the table.
-3. Regenerate `docs/winforms-import.md` and `WinFormsCoverage.baseline` with `NATIVEFORMS_REGENERATE_DOCS=1`.
+3. Do not commit `docs/winforms-import.md` or `WinFormsCoverage.baseline`: they are generated on main after the
+   landing. `NATIVEFORMS_REGENERATE_DOCS=1` regenerates them locally for a look.
 
 Coverage only goes up (#467). `NativeForms.Design.Tests/Import/WinFormsCoverage.baseline` holds the summary
 counts and, by name, every type that is not fully mapped and every member that is unsupported or not mapped
 yet. A row that gets worse (a mapped member that is no longer listed, a mapped type that becomes partial)
-fails the test and names it; a row that gets better asks for the baseline to be rewritten with
-`NATIVEFORMS_REGENERATE_DOCS=1`, which never writes a regression (a deliberate one is an edit by hand, and
-shows in review). A third test names every *not mapped yet* member whose toolkit type already has one of the
+fails the test and names it, also on a pull request; a row that gets better asks for the baseline to be
+rewritten with `NATIVEFORMS_REGENERATE_DOCS=1`, which never writes a regression. Pull-request checks and
+`generate.yml` run with it set, so an improvement reaches the baseline on main without a pull request
+committing it; a deliberate regression is an edit by hand, the one change a pull request makes to this
+generated file, and shows in review. A third test names every *not mapped yet* member whose toolkit type already has one of the
 same name and type, so a member added to the toolkit cannot be forgotten in the table.
 
 ### Fallbacks and the migration report

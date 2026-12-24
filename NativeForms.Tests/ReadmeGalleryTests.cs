@@ -11,16 +11,48 @@ internal sealed class ReadmeGalleryTests {
       root = root.Parent;
     Assert.That(root, Is.Not.Null);
     var readme = File.ReadAllText(Path.Combine(root!.FullName, "README.md"));
+    // The pictures are generated on main (.github/generated-files.txt): a pull request that adds a page gets its
+    // picture after the landing, so where the documents are regenerated only the README's order is checked.
+    var picturesFollowMain = Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1";
+
+    Assert.That(GalleryProblems(readme, Autopilot.GalleryNames, path => File.Exists(Path.Combine(root.FullName, path)), picturesFollowMain), Is.Empty);
+  }
+
+  [Test]
+  public void A_page_listed_out_of_order_fails_whether_or_not_its_picture_exists_yet() {
+    const string readme = "## 🖼️ Screenshots\n\n![b](docs/screenshots/b.png)\n![a](docs/screenshots/a.png)\n\n## Next\n";
+    Assert.Multiple(() => {
+      Assert.That(GalleryProblems(readme, ["a", "b"], _ => true, picturesFollowMain: false), Is.EqualTo(new[] { "docs/screenshots/b.png missing or out of order" }));
+      Assert.That(GalleryProblems(readme, ["a", "b"], _ => true, picturesFollowMain: true), Is.EqualTo(new[] { "docs/screenshots/b.png missing or out of order" }));
+    });
+  }
+
+  [Test]
+  public void A_picture_not_generated_yet_fails_only_where_the_pictures_are_committed() {
+    const string readme = "## 🖼️ Screenshots\n\n![a](docs/screenshots/a.png)\n![b](docs/screenshots/b.png)\n\n## Next\n";
+    Assert.Multiple(() => {
+      Assert.That(GalleryProblems(readme, ["a", "b"], path => path.EndsWith("a.png", StringComparison.Ordinal), picturesFollowMain: false), Is.EqualTo(new[] { "docs/screenshots/b.png does not exist" }));
+      Assert.That(GalleryProblems(readme, ["a", "b"], path => path.EndsWith("a.png", StringComparison.Ordinal), picturesFollowMain: true), Is.Empty);
+    });
+  }
+
+  private static List<string> GalleryProblems(string readme, IEnumerable<string> names, Func<string, bool> exists, bool picturesFollowMain) {
     var start = readme.IndexOf("## 🖼️ Screenshots", StringComparison.Ordinal);
-    Assert.That(start, Is.Not.Negative);
+    if (start < 0)
+      return ["README.md has no screenshot gallery"];
     var gallery = readme[start..readme.IndexOf("\n## ", start, StringComparison.Ordinal)];
+    var problems = new List<string>();
     var last = -1;
-    foreach (var name in Autopilot.GalleryNames) {
+    foreach (var name in names) {
       var path = $"docs/screenshots/{name}.png";
       var position = gallery.IndexOf($"({path})", StringComparison.Ordinal);
-      Assert.That(position, Is.GreaterThan(last), $"{path} missing or out of order");
-      Assert.That(File.Exists(Path.Combine(root.FullName, path)), Is.True, path);
-      last = position;
+      if (position <= last)
+        problems.Add($"{path} missing or out of order");
+      else
+        last = position;
+      if (!picturesFollowMain && !exists(path))
+        problems.Add($"{path} does not exist");
     }
+    return problems;
   }
 }

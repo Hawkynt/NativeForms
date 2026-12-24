@@ -19,3 +19,7 @@ jobs:
     with:
       solution: NativeForms.sln
       dotnet-version: '10.0.x'
+      # Generated files are main-only (.github/generated-files.txt), and this never runs on main: the
+      # currency tests regenerate their documents instead of comparing them, as in ci.yml. A coverage row
+      # that regressed still fails.
+      setup-command: echo NATIVEFORMS_REGENERATE_DOCS=1 >> "$GITHUB_ENV"

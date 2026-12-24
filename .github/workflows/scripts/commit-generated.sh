@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# Commits every regenerated file that changed as ONE signed commit (#584), onto the branch that was
-# pushed, or onto `generated/refresh` with a pull request when run on the default branch.
+# Commits every regenerated file that changed as ONE signed commit (#584) onto `generated/refresh`,
+# with a pull request, when run on the default branch. Generated files are main-only
+# (.github/generated-files.txt): on any other branch this commits nothing.
 #
 # The same contract as RepositoryTemplate's commit-generated-file action, which this replaces only
 # because that one makes a commit per file:
@@ -11,7 +12,7 @@
 #     sign is never put on a branch: the script stops instead.
 #   - A workflow-token commit starts no workflow, so the new head gets no gate run of its own. After
 #     committing, the script dispatches DISPATCH (smoke.yml, or ci.yml when there is none) on the branch.
-#   - Never onto merge-train, the train's own branch, and never onto the default branch itself.
+#   - Never onto a working branch or merge-train, and never onto the default branch itself.
 #
 #   FILES     repository-relative paths and globs, separated by blanks
 #   MESSAGE   commit message, house style (+ - * # !)
@@ -27,22 +28,19 @@ DISPATCH="${DISPATCH-smoke.yml}"
 repo=$GITHUB_REPOSITORY
 
 branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
-if [ "$branch" = "merge-train" ]; then
-  echo "::notice::not committing onto merge-train: it is the merge train's own branch."
+default_branch=$(gh api "repos/$repo" --jq '.default_branch')
+if [ "$branch" != "$default_branch" ]; then
+  echo "::notice::not committing onto $branch: generated files are main-only; $default_branch is refreshed after each landing."
   exit 0
 fi
-default_branch=$(gh api "repos/$repo" --jq '.default_branch')
-refresh=
-if [ "$branch" = "$default_branch" ]; then
-  refresh=generated/refresh
-  : "${GITHUB_SHA:?}"
-  if ! gh api "repos/$repo/git/ref/heads/$refresh" --silent 2>/dev/null; then
-    gh api -X POST "repos/$repo/git/refs" -f ref="refs/heads/$refresh" -f sha="$GITHUB_SHA" --silent || true
-  elif [ "$(gh api "repos/$repo/compare/$refresh...$GITHUB_SHA" --jq .ahead_by)" != 0 ]; then
-    gh api -X PATCH "repos/$repo/git/refs/heads/$refresh" -f sha="$GITHUB_SHA" -F force=true --silent
-  fi
-  branch=$refresh
+refresh=generated/refresh
+: "${GITHUB_SHA:?}"
+if ! gh api "repos/$repo/git/ref/heads/$refresh" --silent 2>/dev/null; then
+  gh api -X POST "repos/$repo/git/refs" -f ref="refs/heads/$refresh" -f sha="$GITHUB_SHA" --silent || true
+elif [ "$(gh api "repos/$repo/compare/$refresh...$GITHUB_SHA" --jq .ahead_by)" != 0 ]; then
+  gh api -X PATCH "repos/$repo/git/refs/heads/$refresh" -f sha="$GITHUB_SHA" -F force=true --silent
 fi
+branch=$refresh
 
 # Split FILES on blanks without globbing, then glob each pattern without splitting what it matches.
 read -r -a patterns <<< "$FILES"
@@ -122,7 +120,7 @@ case "$status" in
   *) exit 1 ;;
 esac
 
-if [ -n "$refresh" ] && [ "$(gh api "repos/$repo/pulls?head=${repo%%/*}:$refresh&state=open" --jq length)" = 0 ]; then
+if [ "$(gh api "repos/$repo/pulls?head=${repo%%/*}:$refresh&state=open" --jq length)" = 0 ]; then
   gh api -X POST "repos/$repo/labels" -f name=generated -f color=ededed --silent 2>/dev/null || true
   number=$(gh api -X POST "repos/$repo/pulls" -f title='* refresh generated documents and images' \
     -f head="$refresh" -f base="$default_branch" \

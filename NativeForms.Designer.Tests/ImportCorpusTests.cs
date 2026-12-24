@@ -73,6 +73,19 @@ internal sealed class ImportCorpusTests {
     });
   }
 
+  [Test]
+  public void The_generated_file_list_takes_every_wide_baseline_and_leaves_every_core_baseline_to_its_pull_request() {
+    // The wide baselines follow main (generate.yml writes them after each landing); the core ones are exact
+    // and each pull request owns them, so strip-generated.sh must never reset one.
+    var list = GeneratedFileList.Load();
+    Assert.Multiple(() => {
+      foreach (var sample in Samples()) {
+        var (name, wide) = ((string)sample.Arguments[0]!, (bool)sample.Arguments[3]!);
+        Assert.That(list.Matches($"tests/import-corpus/baselines/{name}.txt"), Is.EqualTo(wide), name);
+      }
+    });
+  }
+
   /// <summary>
   /// The comparison the wide set uses in CI and the merge train (<c>run.py --regressions-only</c>). Only coarse
   /// outcomes fail: a build that succeeded no longer does, a sample that converted no longer converts at all

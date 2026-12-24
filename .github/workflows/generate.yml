@@ -1,12 +1,14 @@
 name: Generate
 
-# The derived files: every screenshot in docs/screenshots, every package API reference
-# (README.md / REFERENCE.md), the import documents generated from the mapping table and the corpus
-# baselines, and on main the wide corpus baselines themselves. Regenerated on every working-branch push
-# and committed straight back onto that branch, and again on main after every merge-train landing (the
-# train dispatches this; whatever changed comes back as a `generated` pull request). The merge train
-# does not hold a batch to these files (ci.yml), so this is what keeps main current. Nothing here is
-# copied by hand.
+# The generated files, as .github/generated-files.txt lists them: every screenshot in docs/screenshots,
+# every package API reference (README.md / REFERENCE.md), the import documents generated from the
+# mapping table and the corpus baselines, and the wide corpus baselines themselves. They are main-only:
+# after every merge-train landing the train dispatches this on main, and whatever changed comes back as
+# the `generated/refresh` pull request (a `workflow_dispatch` on main does the same by hand). A pull
+# request commits none of them and its checks regenerate them instead of comparing them (ci.yml,
+# smoke.yml), so a landing no longer leaves every open pull request to rebase over them. On a pull
+# request this runs as a preview: the regenerated files that differ are the `generated` artifact and
+# the job summary lists them, and nothing is committed. Nothing here is copied by hand.
 #
 #   gtk      the gallery (autopilot captures and the --shoot pages), the designer scenes
 #            (nativeforms-designer --shoot) and the PrintQuote example, all on Xvfb
@@ -15,11 +17,11 @@ name: Generate
 #   corpus   main only: the wide import corpus, headless, regressions only; its actual outcomes become
 #            the wide baselines. A pull request no longer refreshes them (ci.yml)
 #   commit   composes the strips, keeps pictures whose only change is the clock, takes the refreshed
-#            baselines, regenerates the API reference and the import documents and commits what
-#            changed, all of it in one commit (#584)
+#            baselines, regenerates the API reference and the import documents; on main it commits what
+#            changed, all of it in one commit (#584), elsewhere it uploads it
 on:
-  push:
-    branches-ignore: [main, merge-train]
+  pull_request:
+    branches: [main]
   workflow_dispatch: {}
 
 permissions:
@@ -211,22 +213,57 @@ jobs:
         uses: Hawkynt/RepositoryTemplate/package-readme@v1
         with:
           mode: write
-      # docs/winforms-import.md, docs/import-corpus-coverage.md (from the baselines above) and
-      # WinFormsCoverage.baseline. A mapping row that regressed fails the tests without being written;
-      # the other documents are still committed.
+      # docs/winforms-import.md, docs/winforms-import-third-party.md, docs/import-corpus-coverage.md (from
+      # the baselines above) and WinFormsCoverage.baseline. A mapping row that regressed fails the tests
+      # without being written; the other documents are still committed.
       - name: Regenerate the import documents
         continue-on-error: true
         env:
           NATIVEFORMS_REGENERATE_DOCS: '1'
         run: >
           dotnet test NativeForms.Design.Tests --configuration Release --no-build
-          --filter "FullyQualifiedName~WinFormsMappingTests"
+          --filter "FullyQualifiedName~WinFormsMappingTests|FullyQualifiedName~WinFormsThirdPartyCoverageTests"
+      # Main only, and only through the generated/refresh pull request: never onto a working branch.
       - name: Commit what changed
+        if: ${{ github.ref_name == github.event.repository.default_branch }}
         env:
           GH_TOKEN: ${{ github.token }}
-          FILES: >-
-            docs/screenshots/*.png docs/screenshots/backends/*.png */README.md */REFERENCE.md
-            docs/winforms-import.md docs/import-corpus-coverage.md
-            NativeForms.Design.Tests/Import/WinFormsCoverage.baseline tests/import-corpus/baselines/*.txt
           MESSAGE: '* regenerate the screenshots, the API reference, the import documents and the wide baselines'
-        run: .github/workflows/scripts/commit-generated.sh
+        run: |
+          FILES=$(.github/workflows/scripts/generated-files.sh | tr '\n' ' ')
+          export FILES
+          .github/workflows/scripts/commit-generated.sh
+      # Anywhere else a preview for review: what this change would regenerate, uploaded, not committed.
+      - name: Collect what changed
+        id: preview
+        if: ${{ github.ref_name != github.event.repository.default_branch }}
+        run: |
+          out="$RUNNER_TEMP/generated"
+          mkdir -p "$out"
+          changed=()
+          while IFS= read -r file; do
+            if git ls-files --error-unmatch -- "$file" > /dev/null 2>&1 && git diff --quiet HEAD -- "$file"; then
+              continue
+            fi
+            changed+=("$file")
+            cp --parents -- "$file" "$out/"
+          done < <(.github/workflows/scripts/generated-files.sh)
+          {
+            echo "## Generated files this change regenerates"
+            echo
+            if [ ${#changed[@]} -eq 0 ]; then
+              echo "None: every generated file is as on main."
+            else
+              echo "Not committed: generated files are main-only (\`.github/generated-files.txt\`) and follow after the"
+              echo "landing. The files are the \`generated\` artifact of this run."
+              echo
+              printf -- '- `%s`\n' "${changed[@]}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "count=${#changed[@]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: ${{ steps.preview.outputs.count > 0 }}
+        with:
+          name: generated
+          path: ${{ runner.temp }}/generated
+          if-no-files-found: error

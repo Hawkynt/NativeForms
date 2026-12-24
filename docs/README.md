@@ -37,9 +37,11 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 
 Every picture in [`screenshots/`](screenshots/) is generated: `.github/workflows/generate.yml` runs the
 gallery's autopilot and `--shoot`, the designer's documentation scenes
-(`nativeforms-designer --shoot <scene> <file.png>`) and the PrintQuote example on each push, and
-commits the pictures that changed. A picture that differs only by the clock (dates, clock faces) keeps
-the committed file.
+(`nativeforms-designer --shoot <scene> <file.png>`) and the PrintQuote example, and after each landing
+on main commits the pictures that changed through the `generated/refresh` pull request. On a pull request
+it only previews them: the changed pictures are the `generated` artifact of its run, and the pull request
+commits none (they are in `.github/generated-files.txt`). A picture that differs only by the clock (dates,
+clock faces) keeps the committed file.
 
 ## Guides
 
