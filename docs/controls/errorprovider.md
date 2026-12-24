@@ -16,6 +16,12 @@ components.Add(errors);
 email.TextChanged += (_, _) =>
   errors.SetError(email, email.Text.Contains('@') ? "" : "Enter an e-mail address.");
 
+// Or as the user leaves the field, from Validating (control.md, Validation):
+age.Validating += (_, e) => {
+  e.Cancel = !int.TryParse(age.Text, out _);
+  errors.SetError(age, e.Cancel ? "Enter a number." : "");
+};
+
 errors.SetIconAlignment(age, ErrorIconAlignment.MiddleLeft);
 errors.SetIconPadding(age, 4);
 errors.SetError(age, "Required");   // icon left of the field, 4 px away

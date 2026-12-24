@@ -81,6 +81,37 @@ internal sealed class ToolkitCatalogTests {
     Assert.That(e!.ArgumentsTypeName, Does.EndWith(arguments));
   }
 
+  // #437: validation reaches the designer: the flag on every control, the events with their arguments,
+  // and AutoValidate on the root form.
+  [TestCase("CausesValidationChanged", "System.EventArgs")]
+  [TestCase("Validating", "System.ComponentModel.CancelEventArgs")]
+  [TestCase("Validated", "System.EventArgs")]
+  public void Given_Button_When_EventsAreListed_Then_TheValidationEventIsCatalogued(string name, string arguments) {
+    var e = ButtonInfo.FindEvent(name);
+    Assert.That(e, Is.Not.Null);
+    Assert.That(e!.ArgumentsTypeName, Is.EqualTo(arguments));
+  }
+
+  [Test]
+  public void Given_CausesValidation_Then_EveryControlOffersIt_DefaultingToTrue() {
+    var info = Property(ButtonInfo, "CausesValidation");
+    Assert.Multiple(() => {
+      Assert.That(info.PropertyType, Is.EqualTo(typeof(bool)));
+      Assert.That(ButtonInfo.GetDefaultValue(info), Is.EqualTo(true));
+    });
+  }
+
+  [Test]
+  public void Given_Form_Then_AutoValidateIsOffered_DefaultingToPreventFocusChange() {
+    var form = Catalog.Find("Form") ?? throw new AssertionException("Form is not catalogued");
+    var info = Property(form, "AutoValidate");
+    Assert.Multiple(() => {
+      Assert.That(info.PropertyType, Is.EqualTo(typeof(AutoValidate)));
+      Assert.That(form.GetDefaultValue(info), Is.EqualTo(AutoValidate.EnablePreventFocusChange));
+      Assert.That(form.FindEvent("AutoValidateChanged"), Is.Not.Null);
+    });
+  }
+
   [Test]
   public void Given_DataContext_Then_TheDesignerDoesNotOfferIt_AsInWinForms()
     => Assert.That(ButtonInfo.FindProperty("DataContext"), Is.Null);

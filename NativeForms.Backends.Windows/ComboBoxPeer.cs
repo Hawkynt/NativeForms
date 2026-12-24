@@ -105,6 +105,16 @@ internal sealed class ComboBoxPeer : Win32ChildPeer, IComboBoxPeer {
       case NativeMethods.CBN_CLOSEUP:
         DropDownClosed?.Invoke(this, EventArgs.Empty);
         break;
+
+      // Focus moves are reported to the toolkit like every other peer's, so the form tracks the
+      // active control and validates on the way out of the box (#437).
+      case NativeMethods.CBN_SETFOCUS:
+        this.RaiseGotFocus();
+        break;
+
+      case NativeMethods.CBN_KILLFOCUS:
+        this.RaiseLostFocus();
+        break;
     }
   }
 }

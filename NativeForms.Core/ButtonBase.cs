@@ -549,6 +549,17 @@ public abstract class ButtonBase : OwnerDrawnControl {
     // A press that wandered off the face before it was released is a cancelled click, which is what every
     // platform button does and what a user expects to be able to do.
     if (HitTest.ClientContains(this, e.Location))
+      this.OnUserClick();
+  }
+
+  /// <summary>
+  /// A click the user made with the pointer, on the painted face or the platform widget: dropped when
+  /// validation refused this control the focus the press tried to give it, as Windows Forms' button base
+  /// does — pressing OK, ticking a check box or picking a radio button next to an invalid field keeps the
+  /// field focused and changes nothing.
+  /// </summary>
+  private protected void OnUserClick() {
+    if (!this.SuppressesUserClick())
       this.OnClick(EventArgs.Empty);
   }
 

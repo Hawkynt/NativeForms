@@ -116,6 +116,8 @@ User moves and resizes flow back from the peer into `Bounds` without echoing a `
 
 **`Shown`** is raised once in the form's lifetime, after `Load` and after the window has painted for the first time, so a handler that starts work sees the form on screen. A form closed before its first paint never raises it. **`Activated`** and **`Deactivate`** follow the window becoming and ceasing to be the active one; `Form.ActiveForm` is the active form of this application, or `null`.
 
+**Validation before closing.** A modeless form validates its focused control (`Validate(true)`) before it raises `FormClosing`, and an invalid one arrives as `e.Cancel = true`: the form stays open unless a handler clears `Cancel`. A modal form is not validated (the Windows Forms rule); validate in `FormClosing`, or with `ValidateChildren()` on the OK button, when it should be. See [control.md](control.md#validation).
+
 `Close()` closes the form as the native close button would, running the `FormClosing` veto with `CloseReason.ProgrammaticClosing` first — it ends a modal loop, and ends `Application.Run` when it is the main window. A no-op before realization.
 
 ## Showing: Run, Show, ShowDialog
@@ -151,10 +153,11 @@ Properties:
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `AcceptButton` | `Button?` | `null` | The button Enter clicks through the dialog-key chain (see above) |
-| `ActiveControl` | `Control?` | `null` | The child holding keyboard focus, tracked from peer focus events. Assigning focuses the control; assigned before the form is shown, it becomes the initial focus instead of the first tab stop — the WinForms contract |
+| `ActiveControl` | `Control?` | `null` | The child holding keyboard focus, tracked from peer focus events. Assigning focuses the control as the user would, so the control the focus leaves is validated and may keep it; assigned before the form is shown, it becomes the initial focus instead of the first tab stop — the WinForms contract |
 | `AutoScaleMode` | `AutoScaleMode` | `None` | What the form scales its layout by before it is first shown: `Dpi` compares the display's DPI with `AutoScaleDimensions`, `Font` compares the form font's average character size. `None` and `Inherit` (a form has no parent) leave every size a device pixel |
 | `AutoScaleDimensions` | `SizeF` | `Empty` | What the form was designed against: `96×96` for `Dpi` at 100 %, or the design font's character size for `Font` (a Windows Forms designer writes e.g. `7×15`). Empty means no scaling. After scaling, it holds the current dimensions, so the form never scales twice |
 | `AutoScaleFactor` | `SizeF` | `1×1` | `CurrentAutoScaleDimensions ÷ AutoScaleDimensions` (read-only) |
+| `AutoValidate` | `AutoValidate` | `EnablePreventFocusChange` | Whether focus changes between the form's controls validate them, and whether a cancelled `Validating` keeps the focus (`EnablePreventFocusChange`), lets it go (`EnableAllowFocusChange`) or nothing validates on a focus change (`Disable`). `Inherit` reads back as the default; see [control.md](control.md#validation) |
 | `CancelButton` | `Button?` | `null` | The button Escape clicks; assigning gives it `DialogResult.Cancel` when it has none |
 | `CurrentAutoScaleDimensions` | `SizeF` | — | The open display's dimensions in `AutoScaleMode`'s unit: `96 × scale` for `Dpi`, the alphabet's width ÷ 52 and the line height of the form font for `Font` (read-only) |
 | `ClientSize` | `Size` | — | The client area, which is also what `Size` means here: on every platform the form's size is the area its children are laid out into. Win32 grows the native window by the caption and borders measured at the window's own DPI; GTK sizes the content and leaves the frame to the window manager. `Location` is the outer top-left |
@@ -187,14 +190,16 @@ Events:
 
 | Event | Description |
 |---|---|
-| `FormClosed` | Raised after the window closed, with the `CloseReason` |
-| `Shown` | Raised once, after `Load` and the first paint |
 | `Activated` / `Deactivate` | Raised when the window becomes or stops being the active window |
-| `HelpButtonClicked` | Raised by the `?` caption button; `Cancel` skips context-help mode |
+| `AutoValidateChanged` | Raised after `AutoValidate` was assigned a different value |
 | `DpiChanged` | Raised when the window moves to a display of another scale; on Win32 `Cancel` keeps the window where it is instead of taking the suggested rectangle |
+| `FormBorderColorChanged` / `FormCaptionBackColorChanged` / `FormCaptionTextColorChanged` / `FormCornerPreferenceChanged` | Raised when that property changes |
+| `FormClosed` | Raised after the window closed |
+| `FormClosed` | Raised after the window closed, with the `CloseReason` |
+| `HelpButtonClicked` | Raised by the `?` caption button; `Cancel` skips context-help mode |
 | `InputLanguageChanging` / `InputLanguageChanged` | Raised around a keyboard layout switch; cancelling refuses it (Win32) |
 | `MinimumSizeChanged` / `MaximumSizeChanged` / `MaximizedBoundsChanged` | Raised when that property changes |
-| `FormBorderColorChanged` / `FormCaptionBackColorChanged` / `FormCaptionTextColorChanged` / `FormCornerPreferenceChanged` | Raised when that property changes |
+| `Shown` | Raised once, after `Load` and the first paint |
 | `FormClosing` | Raised before the form closes, with `CloseReason`; settable `Cancel` vetoes |
 | `Load` | Raised after realization, before first show — on *every* show, since the form unrealizes between them |
 | `Resize` / `SizeChanged` | Inherited from `Control`; on a form also raised on minimize/maximize/restore |
@@ -211,6 +216,8 @@ Methods:
 | `SetIcon(int, int, ReadOnlySpan<int>)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels |
 | `Show()` | Shows the form modelessly and returns immediately. Throws without a running message loop |
 | `static FromWindowPeer(IWindowPeer?)` | The open form whose window is the given peer, or `null`. For a backend that receives an owner peer (a message box) and needs the form, without reflection |
+| `ValidateChildren()` / `ValidateChildren(ValidationConstraints)` | Validates the form's controls in tab order, each container's controls before the container, whatever `AutoValidate` says; every control is validated even after one fails, and the focus stays. `Selectable` (the default) skips labels, panels and group boxes; `Enabled`, `Visible`, `TabStop` skip what they say; `ImmediateChildren` does not descend. Returns whether all are valid |
+| `Validate()` / `Validate(bool checkAutoValidate)` | Validates the focused control (or the one still waiting) and its containers; `true` skips it when its container is `Disable`. A failure under `EnablePreventFocusChange` keeps the focus on it. Returns whether it is valid |
 | `ShowDialog(Form? owner = null)` | Shows the form modally, blocks until it closes, returns `DialogResult` (`Cancel` when closed without a verdict). Throws without a running message loop |
 
 ## Differences from System.Windows.Forms.Form

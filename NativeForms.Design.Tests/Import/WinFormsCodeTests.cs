@@ -151,7 +151,7 @@ internal sealed class WinFormsCodeTests {
           private TextBox edit = new TextBox();
           void Change(Person p) {
             edit.Text = p.Name;
-            if (edit.CausesValidation) edit.Focus();
+            if (edit.Site == null) edit.Focus();
             p.Save();
           }
         }
@@ -159,7 +159,7 @@ internal sealed class WinFormsCodeTests {
     });
     var code = result.Files["Select.cs"];
     Assert.That(code, Does.Contain("p.Save();").And.Contain("edit.Text = p.Name;"));
-    Assert.That(result.Report.Items.Any(i => i.Original?.Contains("CausesValidation") == true), Is.True);
+    Assert.That(result.Report.Items.Any(i => i.Original?.Contains("edit.Site") == true), Is.True);
     Assert.That(result.Report.Items.Any(i => i.Detail.Contains("Vendor")), Is.True);
     var sources = new Dictionary<string, string>(result.Files) {
       ["Vendor.cs"] = "namespace Vendor.People; public class Person { public string Name => \"\"; public void Save() {} }",

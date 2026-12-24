@@ -115,7 +115,8 @@ strip.Items.Add(new ToolStripControlHost(zoom) { HostWidth = 90 });
 ```
 
 `Focus()` focuses the hosted control, and the host forwards its `TextChanged`, `KeyDown`, `KeyUp`,
-`KeyPress`, `Enter`, `Leave`, `GotFocus` and `LostFocus` events.
+`KeyPress`, `Enter`, `Leave`, `GotFocus`, `LostFocus`, `Validating` and `Validated` events (the sender
+is the hosted control) and its `CausesValidation`.
 
 ### ToolStripComboBox and ToolStripTextBox
 

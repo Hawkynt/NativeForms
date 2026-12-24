@@ -96,6 +96,16 @@ internal sealed class ListBoxPeer : Win32ChildPeer, IListBoxPeer {
       case NativeMethods.LBN_DBLCLK:
         ItemActivated?.Invoke(this, EventArgs.Empty);
         break;
+
+      // Focus moves are reported to the toolkit like every other peer's, so the form tracks the
+      // active control and validates on the way out of the list (#437).
+      case NativeMethods.LBN_SETFOCUS:
+        this.RaiseGotFocus();
+        break;
+
+      case NativeMethods.LBN_KILLFOCUS:
+        this.RaiseLostFocus();
+        break;
     }
   }
 }

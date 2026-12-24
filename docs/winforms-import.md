@@ -43,12 +43,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 783 |
+| native | 794 |
 | translate | 5 |
 | compat | 2 |
-| drop | 21 |
+| drop | 24 |
 | unsupported | 13 |
-| not mapped yet | 582 |
+| not mapped yet | 571 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -78,7 +78,7 @@ only where its behaviour is clear.
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
-| `Form` | `Form` | partial | 28/34 | 19/23 |
+| `Form` | `Form` | partial | 29/34 | 20/23 |
 | `GroupBox` | `GroupBox` | partial | 1/4 | 0/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
@@ -134,7 +134,7 @@ only where its behaviour is clear.
 | `ToolStripOverflowButton` | – | unsupported | – | – |
 | `ToolStripPanel` | – | unsupported | 0/4 | 0/2 |
 | `ToolStripPanelRow` | – | unsupported | 0/2 | – |
-| `ToolStripProgressBar` | `ToolStripProgressBarItem` | partial | 6/7 | 5/6 |
+| `ToolStripProgressBar` | `ToolStripProgressBarItem` | partial | 7/8 | 7/8 |
 | `ToolStripSeparator` | `ToolStripSeparator` | mapped | – | – |
 | `ToolStripSplitButton` | `ToolStripSplitButton` | mapped | 1/1 | 3/3 |
 | `ToolStripStatusLabel` | `ToolStripStatusLabel` | partial | 3/4 | – |
@@ -142,7 +142,7 @@ only where its behaviour is clear.
 | `ToolTip` | `ToolTip` | mapped | 16/16 | 2/2 |
 | `TrackBar` | `TrackBar` | partial | 8/10 | 2/4 |
 | `TreeView` | `TreeView` | partial | 23/24 | 15/16 |
-| `UserControl` | `Panel` | partial | 1/4 | 0/3 |
+| `UserControl` | `UserControl` | partial | 2/4 | 1/3 |
 | `VScrollBar` | `VScrollBar` | mapped | – | – |
 | `WebBrowser` | `WebView` | mapped | 8/8 | 6/6 |
 
@@ -351,18 +351,21 @@ Derives from `CommonDialog`.
 Derives from `ContainerControl`.
 
 - Properties:
-  - mapped: `AcceptButton`, `AutoScaleDimensions`, `AutoScaleMode` (enum), `CancelButton`, `ClientSize`, `ControlBox`, `FormBorderColor`, `FormBorderStyle` (enum), `FormCaptionBackColor`, `FormCaptionTextColor`, `FormCornerPreference` (enum), `FormScreenCaptureMode` (enum), `HelpButton`, `KeyPreview`, `MainMenuStrip`, `MaximizeBox`, `MaximumSize`, `MinimizeBox`, `MinimumSize`, `Opacity`, `SizeGripStyle` (enum), `StartPosition` (enum), `TopMost`, `TransparencyKey`, `WindowState` (enum)
+  - mapped: `AcceptButton`, `AutoScaleDimensions`, `AutoScaleMode` (enum), `AutoValidate` (enum), `CancelButton`, `ClientSize`, `ControlBox`, `FormBorderColor`, `FormBorderStyle` (enum), `FormCaptionBackColor`, `FormCaptionTextColor`, `FormCornerPreference` (enum), `FormScreenCaptureMode` (enum), `HelpButton`, `KeyPreview`, `MainMenuStrip`, `MaximizeBox`, `MaximumSize`, `MinimizeBox`, `MinimumSize`, `Opacity`, `SizeGripStyle` (enum), `StartPosition` (enum), `TopMost`, `TransparencyKey`, `WindowState` (enum)
   - mapped with a difference:
     - `Icon` (image): A resource icon becomes SetIcon with its decoded pixels.
     - `ShowIcon`: Off, only Win32 has a caption icon to hide; other window managers draw none.
     - `ShowInTaskbar`: An owned form has no taskbar button of its own either way (WinForms gives it one).
   - unsupported:
     - `IsMdiContainer` (`#if WINFORMS_ORIGINAL`): NativeForms has no MDI: child forms open as windows of their own, and the assignment is kept under #if WINFORMS_ORIGINAL.
-  - not mapped yet: `AutoSize`, `AutoSizeMode`, `AutoValidate`, `MdiChildrenMinimizedAnchorBottom`, `RightToLeftLayout`
+  - not mapped yet: `AutoSize`, `AutoSizeMode`, `MdiChildrenMinimizedAnchorBottom`, `RightToLeftLayout`
 
 - Events:
-  - mapped: `Activated`, `Deactivate`, `DpiChanged`, `FormBorderColorChanged`, `FormCaptionBackColorChanged`, `FormCaptionTextColorChanged`, `FormClosed`, `FormClosing`, `FormCornerPreferenceChanged`, `HelpButtonClicked`, `InputLanguageChanged`, `InputLanguageChanging`, `Load`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `Shown`
-  - not mapped yet: `AutoSizeChanged`, `AutoValidateChanged`, `MdiChildActivate`, `RightToLeftLayoutChanged`
+  - mapped: `Activated`, `AutoValidateChanged`, `Deactivate`, `DpiChanged`, `FormBorderColorChanged`, `FormCaptionBackColorChanged`, `FormCaptionTextColorChanged`, `FormClosed`, `FormClosing`, `FormCornerPreferenceChanged`, `HelpButtonClicked`, `InputLanguageChanged`, `InputLanguageChanging`, `Load`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `Shown`
+  - not mapped yet: `AutoSizeChanged`, `MdiChildActivate`, `RightToLeftLayoutChanged`
+
+- Methods:
+  - mapped: `Validate`, `ValidateChildren`
 
 ### `GroupBox` → `GroupBox` (partial)
 
@@ -774,6 +777,8 @@ Derives from `ToolStripControlHost`.
 
 - Properties:
   - mapped: `MarqueeAnimationSpeed`, `Maximum`, `Minimum`, `Step`, `Style` (enum), `Value`
+  - dropped:
+    - `CausesValidation`: A progress bar takes no focus and holds no input, so there is nothing to validate.
   - not mapped yet: `RightToLeftLayout`
 
 - Events:
@@ -783,6 +788,8 @@ Derives from `ToolStripControlHost`.
     - `KeyPress`: A progress bar takes no focus or keys; WinForms hides the event too.
     - `KeyUp`: A progress bar takes no focus or keys; WinForms hides the event too.
     - `Leave`: A progress bar takes no focus or keys; WinForms hides the event too.
+    - `Validated`: A progress bar takes no focus or keys; WinForms hides the event too.
+    - `Validating`: A progress bar takes no focus or keys; WinForms hides the event too.
   - not mapped yet: `RightToLeftLayoutChanged`
 
 ### `ToolStripSeparator` → `ToolStripSeparator` (mapped)
@@ -871,16 +878,20 @@ Derives from `Control`.
 - Methods:
   - mapped: `Nodes.Add`, `Nodes.AddRange`
 
-### `UserControl` → `Panel` (partial)
+### `UserControl` → `UserControl` (partial)
 
-Derives from `ContainerControl`. The designer designs a user control's root as UserControl; the toolkit builds it on Panel, so its members map onto Panel's.
+Derives from `ContainerControl`. NativeForms' UserControl is a Panel, so the panel's members carry over.
 
 - Properties:
-  - mapped: `BorderStyle` (enum)
-  - not mapped yet: `AutoSize`, `AutoSizeMode`, `AutoValidate`
+  - mapped: `AutoValidate` (enum), `BorderStyle` (enum)
+  - not mapped yet: `AutoSize`, `AutoSizeMode`
 
 - Events:
-  - not mapped yet: `AutoSizeChanged`, `AutoValidateChanged`, `Load`
+  - mapped: `AutoValidateChanged`
+  - not mapped yet: `AutoSizeChanged`, `Load`
+
+- Methods:
+  - mapped: `Validate`, `ValidateChildren`
 
 ### `VScrollBar` → `VScrollBar` (mapped)
 
@@ -928,21 +939,21 @@ Members declared here apply to every type that derives from them.
 ### `Control` → `Control`
 
 - Properties:
-  - mapped: `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (enum), `AllowDrop`, `Anchor` (enum), `BackColor`, `ContextMenuStrip`, `Cursor` (cursor), `Dock` (enum), `Enabled`, `Font` (font), `ForeColor`, `Location`, `Margin`, `MaximumSize`, `Name`, `Padding`, `RightToLeft` (enum), `Size`, `TabIndex`, `TabStop`, `Tag`, `Text`, `Visible`
+  - mapped: `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (enum), `AllowDrop`, `Anchor` (enum), `BackColor`, `CausesValidation`, `ContextMenuStrip`, `Cursor` (cursor), `Dock` (enum), `Enabled`, `Font` (font), `ForeColor`, `Location`, `Margin`, `MaximumSize`, `Name`, `Padding`, `RightToLeft` (enum), `Size`, `TabIndex`, `TabStop`, `Tag`, `Text`, `Visible`
   - compat:
     - `UseWaitCursor` (from `Hawkynt.NativeForms.WinForms`)
   - dropped:
     - `ImeMode`: The platform's input method handles text entry; NativeForms has no per-control IME mode.
   - unsupported:
     - `DataBindings` (`#if WINFORMS_ORIGINAL`): WinForms bindings name members by string and convert by reflection; rebind with Bind (docs/designer.md, Data bindings).
-  - not mapped yet: `BackgroundImage`, `BackgroundImageLayout`, `CausesValidation`, `MinimumSize`, `Site`
+  - not mapped yet: `BackgroundImage`, `BackgroundImageLayout`, `MinimumSize`, `Site`
 
 - Events:
-  - mapped: `BackColorChanged`, `Click`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DoubleClick`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `Paint`, `ParentChanged`, `PreviewKeyDown`, `Resize`, `RightToLeftChanged`, `SizeChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `VisibleChanged`
+  - mapped: `BackColorChanged`, `CausesValidationChanged`, `Click`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DoubleClick`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `Paint`, `ParentChanged`, `PreviewKeyDown`, `Resize`, `RightToLeftChanged`, `SizeChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `Validated`, `Validating`, `VisibleChanged`
   - dropped:
     - `RegionChanged`: NativeForms controls have no Region, so nothing can change it and the event never fires.
     - `StyleChanged`: NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event.
-  - not mapped yet: `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidationChanged`, `ChangeUICues`, `GiveFeedback`, `ImeModeChanged`, `MouseCaptureChanged`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Validated`, `Validating`
+  - not mapped yet: `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `ChangeUICues`, `GiveFeedback`, `ImeModeChanged`, `MouseCaptureChanged`, `QueryAccessibilityHelp`, `QueryContinueDrag`
 
 - Methods:
   - mapped: `SuspendLayout`, `ResumeLayout`, `PerformLayout`, `Controls.Add`, `Controls.AddRange`
@@ -1081,11 +1092,11 @@ Derives from `ToolStripItem`.
 Derives from `ToolStripItem`.
 
 - Properties:
-  - not mapped yet: `CausesValidation`, `Site`
+  - mapped: `CausesValidation`
+  - not mapped yet: `Site`
 
 - Events:
-  - mapped: `Enter`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`
-  - not mapped yet: `Validated`, `Validating`
+  - mapped: `Enter`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `Validated`, `Validating`
 
 ### `ToolStripDropDown` → `ToolStripDropDown`
 
@@ -1131,6 +1142,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.AutoCompleteMode` | `Hawkynt.NativeForms.AutoCompleteMode` | – | – |
 | `System.Windows.Forms.AutoCompleteSource` | `Hawkynt.NativeForms.AutoCompleteSource` | `HistoryList` → `None`, `RecentlyUsedList` → `None`, `AllUrl` → `None`, `AllSystemSources` → `FileSystem` | – |
 | `System.Windows.Forms.AutoScaleMode` | `Hawkynt.NativeForms.AutoScaleMode` | – | – |
+| `System.Windows.Forms.AutoValidate` | `Hawkynt.NativeForms.AutoValidate` | – | – |
 | `System.Windows.Forms.Border3DStyle` | `Hawkynt.NativeForms.Border3DStyle` | – | – |
 | `System.Windows.Forms.BorderStyle` | `Hawkynt.NativeForms.BorderStyle` | – | – |
 | `System.Windows.Forms.CharacterCasing` | `Hawkynt.NativeForms.CharacterCasing` | – | – |

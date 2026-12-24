@@ -438,6 +438,24 @@ strategy (may differ per platform; note exceptions inline).
       `TextChanged`/`EnabledChanged`/`VisibleChanged`. No event when the value stays. Handlers live in
       one `SparseEventList` per control, created on the first subscription — no field per event, the
       §4 budgets unchanged (`ControlChangedEventsTests`, `AllocationBudgetTests`).
+- [x] Focus-change validation (#437), the WinForms model: `CausesValidation` (+`CausesValidationChanged`),
+      `Validating` (`CancelEventArgs`) / `Validated`; the control the focus leaves is validated, with its
+      containers up to the one it shares with the target, when the focus arrives on a control whose
+      `CausesValidation` is set — a field left for a Cancel button waits and is validated on the next move.
+      `Form.AutoValidate`/`UserControl.AutoValidate` (+`AutoValidateChanged`, `Inherit` = the enclosing
+      container's, `EnablePreventFocusChange` at the top): a cancel puts the focus back and the target
+      announces nothing (`EnablePreventFocusChange`), lets it go (`EnableAllowFocusChange`), or no focus
+      change validates (`Disable`). `ValidateChildren(ValidationConstraints)` (tab order, each container's
+      controls first, every control even after a failure) and `Validate()`/`Validate(bool)` on `Form` and
+      `UserControl` always validate; a modeless form validates before it closes and presets
+      `FormClosing`'s `Cancel`; `Button`/`RadioButton.PerformClick` validates the active control first,
+      a click whose press was refused the focus is dropped (by `ButtonBase`, so on a painted button, check
+      box or radio button and on a platform button or radio button), and a click on a `Button`/`RadioButton`
+      that takes no focus (a macOS push button) validates like `PerformClick`. `ToolStripControlHost` forwards `CausesValidation`,
+      `Validating`, `Validated`. The form runs it from the peers' focus notifications, so Win32, GTK and
+      Cocoa share it; Win32 combo and list boxes now report their focus too. The flag is an attached entry
+      only when off, the events ride the `SparseEventList`, the arguments are reused: no `Control` field, a
+      Tab press allocates nothing (`ControlValidationTests`, `GtkFocusValidationTests`, `FocusModelTests`).
 - [x] `Font`/`ForeColor`/`BackColor` (ambient chain, one lazy `AppearanceState`, peer forwarding
       + owner-drawn adoption), `Padding` (+`DisplayRectangle`), `Margin`, `Anchor`, `Dock`
       (flag-packed, zero-cost defaults)

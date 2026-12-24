@@ -182,6 +182,17 @@ it. They are raised for every owner-drawn control on every backend; for a native
 
 Draw on an owner-drawn control (a `Panel`, or your own `OwnerDrawnControl`) when you need `Paint`.
 
+Focus is reported by every peer, and that report is all focus-change validation (`Validating`,
+`AutoValidate`, see [controls/control.md](controls/control.md#validation)) needs, so it is the same code
+on every backend: Win32 takes it from `BN_`/`EN_`/`CBN_`/`LBN_SETFOCUS` and `…KILLFOCUS` and the canvas's
+`WM_SETFOCUS`/`WM_KILLFOCUS`, GTK from "focus-in-event"/"focus-out-event", Cocoa from the window's
+`makeFirstResponder:`. When validation keeps the focus, the form moves it back from inside the arriving
+widget's notification — `SetFocus`, `gtk_widget_grab_focus` and a nested `makeFirstResponder:`, which
+each platform accepts there (`GtkFocusValidationTests` runs it on real GTK). A Win32 track bar, scroll
+bar or link label sends no focus notification, so moving the focus onto one validates nothing. A macOS
+push button takes no focus when clicked, so its click validates the active control itself, as
+`PerformClick` does.
+
 ## The Win32 backend, specifically
 
 It is complete, and one thing about it has to be said out loud that the other two never need to say.

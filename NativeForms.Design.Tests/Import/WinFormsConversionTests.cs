@@ -272,6 +272,59 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_a_form_using_validation_Then_the_import_carries_it_over_in_the_designer_and_the_code_behind() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Order.Designer.cs"] = """
+        namespace Store;
+        partial class Order {
+          private void InitializeComponent() {
+            this.amount = new System.Windows.Forms.TextBox();
+            this.cancel = new System.Windows.Forms.Button();
+            this.SuspendLayout();
+            this.amount.Validating += new System.ComponentModel.CancelEventHandler(this.AmountValidating);
+            this.amount.Validated += new System.EventHandler(this.AmountValidated);
+            this.amount.CausesValidationChanged += new System.EventHandler(this.AmountValidated);
+            this.cancel.CausesValidation = false;
+            this.AutoValidate = System.Windows.Forms.AutoValidate.EnableAllowFocusChange;
+            this.AutoValidateChanged += new System.EventHandler(this.AmountValidated);
+            this.Controls.Add(this.amount);
+            this.Controls.Add(this.cancel);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TextBox amount;
+          private System.Windows.Forms.Button cancel;
+        }
+        """,
+      ["Order.cs"] = """
+        using System;
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Order : Form {
+          public Order() { InitializeComponent(); }
+          private void AmountValidating(object sender, CancelEventArgs e) { e.Cancel = amount.Text.Length == 0; }
+          private void AmountValidated(object sender, EventArgs e) { }
+          private bool Save() => this.ValidateChildren(ValidationConstraints.Enabled | ValidationConstraints.Visible) && this.Validate();
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Order.Designer.cs"];
+    Compile(result.Files);
+    var doc = DesignDocument.Parse(converted);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(result.Files["Order.cs"], Does.Not.Contain(WinFormsFallbacks.UnsupportedMethod));
+      Assert.That(converted, Does.Contain("this.amount.Validating += this.AmountValidating;"));
+      Assert.That(converted, Does.Contain("this.cancel.CausesValidation = false;"));
+      Assert.That(converted, Does.Contain("AutoValidate.EnableAllowFocusChange;"));
+      Assert.That(doc.Diagnostics, Is.Empty, converted);
+      Assert.That(result.Report.Items.Where(i => i.File.StartsWith("Order", StringComparison.Ordinal)).Select(i => i.Outcome),
+        Has.None.EqualTo(MigrationOutcome.NeedsAttention).And.None.EqualTo(MigrationOutcome.Fallback));
+    });
+  }
+
+  [Test]
   public void Code_behind_uses_symbols_preserves_unrelated_names_and_keeps_unavailable_calls() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Home.cs"] = """
@@ -305,7 +358,7 @@ internal sealed class WinFormsConversionTests {
           private void InitializeComponent() {
             edit = new System.Windows.Forms.TextBox();
             edit.Left = 10;
-            edit.CausesValidation = false;
+            edit.Site = null;
             Controls.Add(edit);
           }
         }
@@ -317,8 +370,8 @@ internal sealed class WinFormsConversionTests {
       Assert.That(code, Does.Contain("new Button()").And.Contain("myButton.Caption"));
       Assert.That(code, Does.Contain("MessageBox.Show(edit.Text, \"Name\", MessageBoxButtons.YesNo);"));
       Assert.That(code, Does.Contain("BeginInvoke(").And.Not.Contain("new MethodInvoker("));
-      Assert.That(result.Files.Values.Any(t => t.Contains("CausesValidation", StringComparison.Ordinal)), Is.True);
-      Assert.That(result.Report.Items.Any(i => i.Outcome == MigrationOutcome.NeedsAttention && i.Original?.Contains("CausesValidation") == true), Is.True);
+      Assert.That(result.Files.Values.Any(t => t.Contains("edit.Site", StringComparison.Ordinal)), Is.True);
+      Assert.That(result.Report.Items.Any(i => i.Outcome == MigrationOutcome.NeedsAttention && i.Original?.Contains("edit.Site") == true), Is.True);
     });
     Compile(result.Files);
   }

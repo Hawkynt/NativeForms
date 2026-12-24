@@ -350,8 +350,22 @@ public partial class Form : Control {
   public Control? ActiveControl {
     get => _activeControl;
     set {
+      // A control that can take the focus now gets it the way the user would give it, so the record
+      // follows the peer's report, with the container crossings and the validation of the control the
+      // focus leaves; otherwise the wish is kept for the first show.
+      if (value is { CanFocus: true } && ReferenceEquals(value.FindForm(), this)) {
+        var previous = _activeControl;
+        value.Focus();
+
+        // A platform that moves the focus later (an inactive GTK window) has not reported it yet: keep
+        // the wish, unless validation refused the move.
+        if (!value.Focused && ReferenceEquals(_activeControl, previous) && !ReferenceEquals(_cancelledClick, value))
+          _activeControl = value;
+
+        return;
+      }
+
       _activeControl = value;
-      value?.Focus();
     }
   }
 
@@ -361,21 +375,28 @@ public partial class Form : Control {
   /// host focus (innermost first), then <see cref="Control.Enter"/> on the newly entered ones
   /// (outermost first, the WinForms order). The gaining control raises its own Enter/GotFocus pair
   /// afterwards; the losing control already raised LostFocus/Leave from its own peer event.
+  /// Before any of that the control the focus left is validated (<see cref="Control.Validating"/>);
+  /// when that cancels and keeps the focus, the focus has been put back and this returns
+  /// <see langword="false"/>, so the gaining control announces nothing.
   /// </summary>
-  internal void NotifyFocusGained(Control gained) {
+  internal bool NotifyFocusGained(Control gained) {
     if (ReferenceEquals(gained, this))
-      return; // window-level focus is activation, not a child focus change
+      return true; // window-level focus is activation, not a child focus change
 
     var previous = _activeControl;
+    if (!this.ValidateOnFocusChange(previous, gained))
+      return false;
+
     _activeControl = gained;
     if (previous is null || ReferenceEquals(previous, gained))
-      return;
+      return true;
 
     for (var parent = previous.Parent; parent is not null && !ReferenceEquals(parent, this); parent = parent.Parent)
       if (!parent.IsAncestorOf(gained))
         parent.RaiseLeave();
 
     EnterContainerChain(gained.Parent, previous);
+    return true;
 
     void EnterContainerChain(Control? container, Control left) {
       if (container is null || ReferenceEquals(container, this))
@@ -796,6 +817,7 @@ public partial class Form : Control {
 
     _window = null;
     _activeControl = null;
+    this.ResetValidationState();
   }
 
   /// <summary>The application theme changed: the native widgets of this window take its colours, or
@@ -1064,6 +1086,12 @@ public partial class Form : Control {
   /// </summary>
   private void OnPeerCloseRequested(object? sender, System.ComponentModel.CancelEventArgs e) {
     var args = new FormClosingEventArgs(_closeReason == CloseReason.None ? CloseReason.UserClosing : _closeReason);
+
+    // Windows Forms validates a modeless form before it closes and hands the result to FormClosing
+    // as a preset Cancel, which a handler may clear to close anyway; a modal form is not validated.
+    if (!_modal)
+      args.Cancel = !this.Validate(checkAutoValidate: true);
+
     this.OnFormClosing(args);
     e.Cancel = args.Cancel;
     _closingReason = args.Cancel ? CloseReason.None : args.CloseReason;

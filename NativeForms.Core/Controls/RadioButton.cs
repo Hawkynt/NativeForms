@@ -13,6 +13,9 @@ namespace Hawkynt.NativeForms;
 [DesignerCategory("Common controls")]
 public class RadioButton : ButtonBase {
   /// <inheritdoc/>
+  private protected override bool ValidatesBeforeClick => true;
+
+  /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.RadioButton;
 
   internal override AccessibleStates AccessibleStateFlags => this.Checked ? AccessibleStates.Checked : AccessibleStates.None;
@@ -131,7 +134,7 @@ public class RadioButton : ButtonBase {
   /// its own state yet and this runs the same <see cref="OnClick"/> path as the owner-drawn button —
   /// which checks it, unchecks the siblings and raises <see cref="Control.Click"/>.
   /// </summary>
-  private void OnNativeCheckedChanged(object? sender, EventArgs e) => this.OnClick(EventArgs.Empty);
+  private void OnNativeCheckedChanged(object? sender, EventArgs e) => this.OnUserClick();
 
   /// <inheritdoc/>
   private protected override void OnUnrealized() {
