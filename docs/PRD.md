@@ -1830,7 +1830,8 @@ strategy (may differ per platform; note exceptions inline).
       args, 0 bytes per warm frame) from one shared 16 ms timer that exists only while a handler is
       subscribed — the last one to leave disposes it, so an idle app never wakes (#83)
 - [x] Threading: loop-thread affinity, `Control.Invoke`/`BeginInvoke` (PostMessage dispatcher /
-      `g_idle_add`), `NativeFormsSynchronizationContext` installed by `Run`
+      `g_idle_add`), `NativeFormsSynchronizationContext` installed by `Run`; a loop on a new thread gets its
+      own dispatcher window even when that thread reuses an ended loop thread's managed id (#566)
 
 ---
 

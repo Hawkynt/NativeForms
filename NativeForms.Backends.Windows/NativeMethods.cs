@@ -486,6 +486,14 @@ internal static partial class NativeMethods {
       nint hInstance,
       nint lpParam);
 
+  /// <summary>The id of the thread that created <paramref name="hWnd"/>, or 0 for a window that no longer exists.</summary>
+  [LibraryImport("user32.dll")]
+  internal static partial uint GetWindowThreadProcessId(nint hWnd, nint lpdwProcessId);
+
+  /// <summary>The calling thread's native id.</summary>
+  [LibraryImport("kernel32.dll")]
+  internal static partial uint GetCurrentThreadId();
+
   /// <summary>Destroys the specified window and its child windows.</summary>
   [LibraryImport("user32.dll", SetLastError = true)]
   [return: MarshalAs(UnmanagedType.Bool)]
