@@ -152,7 +152,7 @@ internal sealed partial class WinFormsRewriter {
       return isList ? owner : null;
 
     // DataMember names a list-valued property of the item (or of the single object): it is looked up by name.
-    if (Describable(owner) is { } name)
+    if (BindableClass(owner) is { } name)
       result.Bindable.Add(name);
 
     return FindProperty(owner, binding.DataMember) is { } property ? ElementType(property.Type, compilation) : null;
@@ -198,7 +198,7 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>The full name of a class the <c>[Bindable]</c> generator can serve: a top-level, non-generic, non-static class declared in the project's sources.</summary>
-  private static string? Describable(ITypeSymbol? type)
+  private static string? BindableClass(ITypeSymbol? type)
     => type is INamedTypeSymbol { TypeKind: TypeKind.Class, IsStatic: false, IsGenericType: false, ContainingType: null, IsRecord: false } named
        && named.DeclaringSyntaxReferences.Length > 0
        && named.DeclaringSyntaxReferences.All(static r => r.GetSyntax() is ClassDeclarationSyntax)
@@ -206,7 +206,7 @@ internal sealed partial class WinFormsRewriter {
         : null;
 
   private static void MarkByName(ITypeSymbol? item, SyntaxNode where, SemanticModel model, WinFormsListBindings result, MigrationReport report) {
-    if (Describable(item) is { } name) {
+    if (BindableClass(item) is { } name) {
       result.Bindable.Add(name);
       return;
     }
