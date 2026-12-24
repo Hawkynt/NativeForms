@@ -219,6 +219,61 @@ internal sealed class ImageListVariantTests {
   }
 
   [Test]
+  public void Tool_strip_items_without_their_own_list_draw_from_the_strip_list() {
+    var images = new ImageList(16);
+    images.Add("go", Solid(16, unchecked((int)0xFF00FF00)));
+    var own = new ImageList(16);
+    own.Add(Solid(16, unchecked((int)0xFFFF0000)));
+    var byKey = new ToolStripButton { Text = "Go", ImageKey = "go" };
+    var byOwn = new ToolStripButton { Text = "Stop", ImageList = own, ImageIndex = 0 };
+    var strip = new ToolStrip { Bounds = new(0, 0, 300, 30) };
+    strip.Items.AddRange(byKey, byOwn);
+    var detached = new ToolStripButton { ImageIndex = 0 };
+    strip.ImageList = images;
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    form.Controls.Add(strip);
+    Application.Run(form, backend);
+
+    var drawn = backend.Created.OfType<HeadlessCanvasPeer>().Single().RaisePaint().DrawnImages;
+
+    Assert.Multiple(() => {
+      Assert.That(byKey.ImageList, Is.SameAs(images), "assigned after the items, as designer code does");
+      Assert.That(byOwn.ImageList, Is.SameAs(own), "an item's own list wins");
+      Assert.That(detached.ImageList, Is.Null);
+      Assert.That(drawn.Select(Rgb), Is.EqualTo(new[] { 0x00FF00, 0xFF0000 }));
+    });
+
+    strip.ImageList = null;
+    Assert.That(byKey.ImageList, Is.Null);
+  }
+
+  [Test]
+  public void Menu_and_status_strip_items_draw_from_their_strip_list_too() {
+    var images = new ImageList(16);
+    images.Add(Solid(16, unchecked((int)0xFF0000FF)));
+    var menuItem = new ToolStripMenuItem("File") { ImageIndex = 0 };
+    var statusItem = new ToolStripStatusLabel { Text = "Ready", ImageIndex = 0 };
+    var menu = new MenuStrip();
+    menu.Items.Add(menuItem);
+    var status = new StatusStrip { Bounds = new(0, 0, 300, 22) };
+    status.Items.Add(statusItem);
+    menu.ImageList = images;
+    status.ImageList = images;
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    form.Controls.Add(status);
+    Application.Run(form, backend);
+
+    var drawn = backend.Created.OfType<HeadlessCanvasPeer>().Single().RaisePaint().DrawnImages;
+
+    Assert.Multiple(() => {
+      Assert.That((menu.ImageList, menuItem.ImageList, status.ImageList, statusItem.ImageList), Is.EqualTo((images, images, images, images)));
+      Assert.That(drawn.Select(Rgb), Is.EqualTo(new[] { 0x0000FF }), "the status label paints the strip's icon");
+    });
+  }
+
+  [Test]
   public void A_disabled_toolbar_button_tints_its_template_icon() {
     var images = new ImageList(16);
     var index = images.Add(Solid(16, unchecked((int)0xFF000000)));

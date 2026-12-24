@@ -43,7 +43,7 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 914 |
+| native | 915 |
 | translate | 46 |
 | compat | 2 |
 | drop | 60 |
@@ -122,7 +122,7 @@ only where its behaviour is clear.
 | `Timer` | `Timer` | mapped | 3/3 | 1/1 |
 | `ToolBar` | `ToolStrip` | partial | 9/11 | 2/3 |
 | `ToolBarButton` | `ToolStripButton` | mapped | 12/12 | – |
-| `ToolStrip` | `ToolStrip` | partial | 4/18 | 1/11 |
+| `ToolStrip` | `ToolStrip` | partial | 5/19 | 1/11 |
 | `ToolStripButton` | `ToolStripButton` | mapped | 3/3 | 2/2 |
 | `ToolStripComboBox` | `ToolStripComboBox` | mapped | 12/12 | 6/6 |
 | `ToolStripContainer` | – | unsupported | 0/9 | – |
@@ -1011,7 +1011,7 @@ Style picks the item: PushButton a ToolStripButton, ToggleButton one that checks
 Derives from `ScrollableControl`.
 
 - Properties:
-  - mapped: `Items` (through `Items.Add`)
+  - mapped: `ImageList`, `Items` (through `Items.Add`)
   - dropped:
     - `AutoScroll`: WinForms hides it on a tool strip, which does not scroll its own content.
     - `AutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on a tool strip: it does not scroll its own content.

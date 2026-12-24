@@ -10,6 +10,9 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
   private const string Drawing = "global::Hawkynt.NativeForms.Drawing.";
   private readonly Dictionary<string, ImportedImages> _lists = new(StringComparer.Ordinal);
   private readonly Dictionary<(string Field, int Index), string> _keys = [];
+  // The size each image list has at the statement being rewritten: 16 × 16 from its constructor, then
+  // what ImageSize assignments set, so an ImageStream of another size can set it before its images.
+  private readonly Dictionary<string, (int Width, int Height)> _sizes = new(StringComparer.Ordinal);
   private readonly HashSet<string> _managers = new(StringComparer.Ordinal);
   private readonly Dictionary<string, string> _fieldTypes = new(StringComparer.Ordinal);
   private int _icon;
@@ -27,12 +30,7 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
       foreach (var statement in body.Statements.OfType<ExpressionStatementSyntax>()) {
         if (statement.Expression is AssignmentExpressionSyntax { Right: ObjectCreationExpressionSyntax imageList } assignment
             && imageList.Type.ToString().Replace("global::", "", StringComparison.Ordinal) is "System.Windows.Forms.ImageList" or "ImageList")
-          _lists.TryAdd(DesignValue.LastIdentifier(assignment.Left), new(16, 16, [], true));
-        if (statement.Expression is AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ImageSize" } size } dimensions
-            && _lists.TryGetValue(DesignValue.LastIdentifier(size.Expression), out var list) && list.Keys.Count == 0
-            && DesignValue.Classify(dimensions.Right, new(static _ => false, ToolkitCatalog.IsEnumType)) is { } value
-            && DesignValueConverter.TryConvert(value, typeof(System.Drawing.Size), null, out var converted) && converted is System.Drawing.Size { Width: > 0, Height: > 0 } pixels)
-          _lists[DesignValue.LastIdentifier(size.Expression)] = list with { Width = pixels.Width, Height = pixels.Height };
+          _lists.TryAdd(DesignValue.LastIdentifier(assignment.Left), new(ImageList.DefaultImageSize.Width, ImageList.DefaultImageSize.Height, [], true));
         if (statement.Expression is AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ImageStream" } left } set
             && this.ResourceKey(set.Right) is { } key && form.Images.TryGetValue(key, out var images) && images.IsList)
           _lists[DesignValue.LastIdentifier(left.Expression)] = images;
@@ -109,23 +107,30 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
       return null;
     var left = assignment.Left;
     var field = DesignValue.LastIdentifier(left);
-    if (_lists.TryGetValue(field, out var list) && assignment.Right is ObjectCreationExpressionSyntax creation && DesignValue.LastIdentifier(creation.Type) == "ImageList")
-      return [$"{left} = new global::Hawkynt.NativeForms.ImageList(new global::System.Drawing.Size({list.Width}, {list.Height}));"];
+    // The constructor (new ImageList(this.components) included) and ImageSize carry over as written.
+    if (_lists.ContainsKey(field) && assignment.Right is ObjectCreationExpressionSyntax creation && DesignValue.LastIdentifier(creation.Type) == "ImageList") {
+      _sizes[field] = (ImageList.DefaultImageSize.Width, ImageList.DefaultImageSize.Height);
+      return null;
+    }
     var owner = left is MemberAccessExpressionSyntax access ? access.Expression.ToString() : "this";
     if (left is MemberAccessExpressionSyntax property && _lists.TryGetValue(DesignValue.LastIdentifier(property.Expression), out var images)) {
+      var name = DesignValue.LastIdentifier(property.Expression);
       if (field == "ImageStream" && images.Keys.Count > 0) {
         var lines = new List<string>();
+        // The stream brings its own size, as setting ImageStream does in WinForms.
+        if (_sizes.GetValueOrDefault(name, (ImageList.DefaultImageSize.Width, ImageList.DefaultImageSize.Height)) != (images.Width, images.Height))
+          lines.Add($"{owner}.ImageSize = new global::System.Drawing.Size({images.Width}, {images.Height});");
+        _sizes[name] = (images.Width, images.Height);
         for (var i = 0; i < images.Keys.Count; ++i) {
-          var key = _keys.GetValueOrDefault((DesignValue.LastIdentifier(property.Expression), i));
+          var key = _keys.GetValueOrDefault((name, i));
           var arg = string.IsNullOrEmpty(key) ? "" : SymbolDisplay.FormatLiteral(key, true) + ", ";
           lines.Add($"{owner}.AddPng({arg}{images.Keys[i]});");
         }
         return lines.ToArray();
       }
-      if (field == "ImageSize") {
-        this.Record(assignment, field, "Size is fixed in the constructor.");
-        return [];
-      }
+      if (field == "ImageSize" && DesignValue.Classify(assignment.Right, new(static _ => false, ToolkitCatalog.IsEnumType)) is { } value
+          && DesignValueConverter.TryConvert(value, typeof(System.Drawing.Size), null, out var converted) && converted is System.Drawing.Size { Width: > 0, Height: > 0 } pixels)
+        _sizes[name] = (pixels.Width, pixels.Height);
     }
     if (this.ResourceKey(assignment.Right) is { } resource) {
       if (form.Images.TryGetValue(resource, out var image) && !image.IsList && image.Keys.Count == 1)

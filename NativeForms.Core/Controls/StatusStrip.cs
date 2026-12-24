@@ -49,6 +49,19 @@ public class StatusStrip : OwnerDrawnControl {
   /// <summary>The panels. Mutating the collection (or any item in it) repaints the bar.</summary>
   public ToolStripItemCollection Items { get; }
 
+  /// <summary>
+  /// The icons items without their own <see cref="ToolStripItem.ImageList"/> take their
+  /// <see cref="ToolStripItem.ImageIndex"/>/<see cref="ToolStripItem.ImageKey"/> from, as in Windows Forms,
+  /// or <see langword="null"/>. Kept on <see cref="Items"/>, so the strip carries no extra field.
+  /// </summary>
+  public ImageList? ImageList {
+    get => this.Items.ImageList;
+    set {
+      this.BindImageListAnimation(this.Items.ImageList, value);
+      this.Items.ImageList = value;
+    }
+  }
+
   /// <summary>Whether the resize grip is painted in the bottom-right corner.</summary>
   public bool SizingGrip {
     get => field;

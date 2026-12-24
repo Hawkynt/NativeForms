@@ -158,9 +158,11 @@ public abstract class ToolStripItem {
   internal void DrawIcon(IGraphics g, IImage icon, Rectangle box, bool rightToLeft)
       => IconPlacement.Draw(g, icon, box, this.IconScaling, rightToLeft && this.RightToLeftAutoMirrorImage);
 
-  /// <summary>The icon store <see cref="ImageIndex"/> indexes into, or <see langword="null"/> for none.</summary>
+  /// <summary>The icon store <see cref="ImageIndex"/> indexes into: the item's own list, else the
+  /// <see cref="ToolStrip.ImageList"/> of the strip that hosts it (the only one Windows Forms has), or
+  /// <see langword="null"/> for none.</summary>
   public ImageList? ImageList {
-    get => field;
+    get => field ?? this.Owner?.ImageList;
     set {
       if (ReferenceEquals(field, value))
         return;

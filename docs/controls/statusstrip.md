@@ -27,6 +27,7 @@ progress.Value = 50; // repaints the embedded gauge
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `GetItemWidth(int index)` | method | | The pixel width panel `index` currently occupies — fixed panels their measured width, springs their equal share of the leftover. |
+| `ImageList` | `ImageList?` | `null` | The icons panels without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms. |
 | `Items` | `ToolStripItemCollection` | empty | The panels. Mutating the collection (or any item in it) repaints the bar. |
 | `SizingGrip` | `bool` | `true` | Whether the diagonal-dot resize grip is painted in the bottom-right corner. Its 14 px square is reserved from the spring budget; hiding it returns the width to the springs. |
 

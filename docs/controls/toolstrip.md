@@ -32,6 +32,7 @@ form.Controls.Add(strip);
 | Member | Type | Description |
 |---|---|---|
 | `HasOverflow` | `bool` (get) | Whether the bar currently needs the overflow chevron. |
+| `ImageList` | `ImageList?` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms (the only image list WinForms has); an item's own list wins. Kept on `Items`, so the strip has no extra field. |
 | `Items` | `ToolStripItemCollection` | The toolbar items. Mutating the collection (or any item in it) repaints the bar. |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
@@ -145,7 +146,8 @@ control's text.
   item, through the same `MenuDropDown` engine as [`MenuStrip`](menustrip.md) — identical row
   anatomy, cascading and light dismissal.
 - Buttons are laid out as padding + 16 px icon + caption (+ 12 px arrow zone for drop-down/split
-  buttons); an icon comes from `Image` or `ImageList` + `ImageIndex`.
+  buttons); an icon comes from `Image` or `ImageList` + `ImageIndex`/`ImageKey`, the item's own list or else the
+  strip's (`ImageListVariantTests`).
 - Testable headlessly: `ToolStripTests` pin painting, hover/pressed fills, the commit contract,
   toggling, command gating, both split-button zones, and the chevron geometry and popup;
   `ToolStripSplitButtonTests` the split-button events and the arrow widths.

@@ -13,6 +13,19 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   /// <summary>Raised when items are added/removed or an item's visual state changes.</summary>
   internal event EventHandler? Changed;
 
+  /// <summary>The hosting strip's <c>ImageList</c> (<see cref="ToolStrip.ImageList"/>, <see cref="MenuStrip.ImageList"/>,
+  /// <see cref="StatusStrip.ImageList"/>), which items without their own list draw from; a change repaints the strip.</summary>
+  internal ImageList? ImageList {
+    get => field;
+    set {
+      if (ReferenceEquals(field, value))
+        return;
+
+      field = value;
+      this.NotifyItemChanged();
+    }
+  }
+
   /// <summary>The number of items, including invisible ones.</summary>
   public int Count => _items.Count;
 

@@ -4,12 +4,12 @@
 
 ![ImageList in the NativeForms demo](../screenshots/03-lists.png)
 
-`Hawkynt.NativeForms.ImageList` · not a control — a `sealed class : IDisposable` holding pixel data
+`Hawkynt.NativeForms.ImageList` · not a control — a `sealed class : Component` holding pixel data, so a form's `components` container can own and dispose it
 
 ## Usage
 
 ```csharp
-var icons = new ImageList(16);            // 16×16; or new ImageList(new Size(w, h))
+var icons = new ImageList(16);            // 16×16; or new ImageList(new Size(w, h)), or new ImageList() for the 16×16 default
 int document = icons.Add(documentPixels); // int[256] of row-major ARGB — no backend needed yet
 int modified = icons.AddBadged(document, dotPixels, 6, 6); // bottom-right badge overlay
 
@@ -22,6 +22,8 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 
 | Signature | Description |
 |---|---|
+| `ImageList()` | Creates a list of `DefaultImageSize` (16 × 16) images, as Windows Forms does. |
+| `ImageList(IContainer container)` | Creates a 16 × 16 list and adds it to `container`, which disposes it with itself — what the Windows Forms designer writes (`new ImageList(this.components)`). Throws `ArgumentNullException` for `null`. |
 | `ImageList(Size imageSize)` | Creates a list whose images are all `imageSize` pixels. Throws `ArgumentOutOfRangeException` when a dimension is ≤ 0. |
 | `ImageList(int edgeLength)` | Creates a list of square `edgeLength`-pixel images. |
 
@@ -32,8 +34,10 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 | `ColorDepth` | `ColorDepth` | The depth entries are realized in. `Depth32Bit` (default) keeps colour and alpha; below that alpha becomes a mask (under half is transparent), `Depth16Bit` keeps 5 bits per channel, `Depth8Bit` snaps to the six-level colour cube, `Depth4Bit` to the 16 standard colours. The stored pixels stay as added. |
 | `Count` | `int` (read-only) | The number of images stored. |
 | `HasVariants` | `bool` (read-only) | Whether any entry carries per-DPI variants. |
-| `ImageSize` | `Size` (read-only) | The fixed pixel size every image in this list has — exactly like the WinForms namesake. |
-| `Tag` | `object?` | Arbitrary caller data; the toolkit never reads it. |
+| `Container` | `IContainer?` (read-only) | The container that owns and disposes the list (from `Component`). |
+| `DefaultImageSize` | `Size` (static) | 16 × 16, the size of a list created without one. |
+| `ImageSize` | `Size` | The pixel size every image in this list has. Set it before adding images; changing it later resamples the stored entries (nearest neighbour) and drops what was realized. Throws `ArgumentOutOfRangeException` when a dimension is ≤ 0. |
+| `Tag` | `object?` | Arbitrary caller data (from `Component`); the toolkit never reads it. |
 | `TransparentColor` | `Color` | An opaque pixel of exactly this colour is realized fully transparent, as WinForms masks a bitmap with it. Applies to entries already in the list too; the stored pixels stay as added. `Color.Transparent` (the default) keys nothing. |
 | `Tint` | `Color?` | The colour template images are painted in at rest; `null` (default) = the theme's text colour. |
 | `TintCacheCapacity` | `int` | How many tinted images are kept (default 64); the oldest is dropped first. |
@@ -51,7 +55,7 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 | `GetScales(int index)` | The scales stored for an entry, 1 first. |
 | `IsTemplate(int index)` / `SetTemplate(int index, bool isTemplate = true)` | Reads or sets whether an entry is a template image (alpha mask painted in the state's colour). |
 | `Clear()` | Removes all images and disposes any realized native bitmaps. |
-| `Dispose()` | Disposes all realized native bitmaps; the pixel data stays usable, so the list can re-materialize later. |
+| `Dispose()` | Disposes all realized native bitmaps, detaches the list from its `Container` and raises `Disposed` (once, as every `Component`); the pixel data stays usable, so the list can re-materialize later. |
 
 ## Notes
 
@@ -68,11 +72,12 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 - **Template images**: `icons.SetTemplate(index)` turns an entry into an alpha mask. It is filled with `Tint` (or the theme's text colour) at rest, `SelectionText` on a selected row, hovered menu item or pressed button, and `DisabledText` when the item or control is disabled. Tinted bitmaps are cached per (index, colour, size) up to `TintCacheCapacity`; a theme change drops them, so a live light/dark switch repaints in the new colours, and a warm cache repaints without allocating. Animated entries are never tinted.
 - **Native peers**: no native widget takes an `ImageList` today (the list-like controls are owner-drawn), so variants reach the screen only through owner-drawn painting.
 - `Dispose` differs from `Clear`: `Clear` drops the pixels too, `Dispose` only the native bitmaps.
-- `ImageListTests` pin the backend-free adds, the size validation, lazy materialization with per-index caching, the backend-swap rebuild and pixels-survive-dispose; `ImageListBadgeTests` pin the overwrite/preserve/blend cases, all corner anchors, base immutability and the argument validation.
+- `ImageListTests` pin the backend-free adds, the WinForms constructors (16 × 16, owned by a container that disposes it), setting and changing `ImageSize`, the size validation, lazy materialization with per-index caching, the backend-swap rebuild and pixels-survive-dispose; `ImageListBadgeTests` pin the overwrite/preserve/blend cases, all corner anchors, base immutability and the argument validation.
 - Consumed via `ImageList` + `ImageIndex` pairs across the toolkit — [`ListView`](listview.md), [`TreeView`](treeview.md), [`ComboBox`](combobox.md), [`TabControl`](tabcontrol.md) and the strips.
 
 ## Differences from System.Windows.Forms.ImageList
 
 - **No `Images` collection.** The WinForms `ImageCollection` (with its `Image` objects, string keys and removal-by-key) maps to the flat API above: `Add`/`AddPng`/`AddIco` return the index you hand to a control's `ImageIndex`, `Count` sizes the list, `Clear` empties it. There is no `ImageKey` — indices only — and no per-entry removal.
+- **Changing `ImageSize` after adding images keeps them.** Windows Forms keeps its entries only until the list is first drawn and loses them after; NativeForms always resamples the stored entries to the new size. Per-DPI variants keep their own pixels. Code that sets `ImageSize` first, as designer code does, behaves the same.
 - **`ColorDepth` and `TransparentColor` act when an entry is realized**, not when it is stored, so changing them later is not lossy. `Depth8Bit` uses the six-level colour cube rather than the Windows halftone palette, and `TransparentColor` keys icons added with `AddIco` too (WinForms keys only bitmaps). Animated entries are left as they are.
 - `AddBadged` (compose a status badge onto a copy of an entry) is a NativeForms extension.

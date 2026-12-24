@@ -261,6 +261,19 @@ internal sealed class ToolkitCatalogTests {
   }
 
   [Test]
+  public void Given_TheImageList_When_Listed_Then_TheTrayOffersItWithItsSizeDepthAndTransparentColour() {
+    var images = Catalog.Find("ImageList");
+    Assert.That(images, Is.Not.Null, "a component with the Windows Forms constructors");
+    Assert.Multiple(() => {
+      Assert.That(images!.Category, Is.EqualTo("Components"));
+      Assert.That(Catalog.Toolbox, Does.Contain(images));
+      Assert.That(images.FindProperty("ImageSize")?.PropertyType, Is.EqualTo(typeof(System.Drawing.Size)));
+      Assert.That(images.FindProperty("ColorDepth")?.PropertyType, Is.EqualTo(typeof(ColorDepth)));
+      Assert.That(images.FindProperty("TransparentColor"), Is.Not.Null);
+    });
+  }
+
+  [Test]
   public void Given_TheHelpProvider_When_Listed_Then_ItIsAComponentInTheToolbox_WithItsHelpNamespace() {
     var help = Catalog.Find("HelpProvider");
     Assert.That(help, Is.Not.Null);

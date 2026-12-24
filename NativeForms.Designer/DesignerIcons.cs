@@ -43,7 +43,7 @@ internal static class DesignerIcons {
     ["Panel"] = "Panel", ["FlowLayoutPanel"] = "Layout", ["TableLayoutPanel"] = "Layout", ["ZoomPanel"] = "ZoomIn", ["DockPanel"] = "Panes",
     ["GroupBox"] = "GroupBox", ["TabControl"] = "Tabs", ["TabPage"] = "Tabs", ["SplitContainer"] = "Split", ["Splitter"] = "Split",
     ["Expander"] = "Expander", ["Accordion"] = "Expander", ["NavigationView"] = "Menu",
-    ["PictureBox"] = "Image", ["Timer"] = "Timer",
+    ["PictureBox"] = "Image", ["ImageList"] = "Image", ["Timer"] = "Timer",
     ["MonthCalendar"] = "Calendar", ["CalendarView"] = "Calendar", ["DateTimePicker"] = "Date", ["TimePicker"] = "Time", ["ClockFace"] = "Time",
     ["NumericUpDown"] = "UpDown", ["DomainUpDown"] = "UpDown",
     ["TrackBar"] = "Slider", ["RangeSlider"] = "Slider", ["HScrollBar"] = "Slider", ["VScrollBar"] = "Slider",

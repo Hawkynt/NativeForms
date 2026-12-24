@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
@@ -8,10 +9,11 @@ namespace Hawkynt.NativeForms;
 /// Backend-independent icon storage shared by list, tree, combo and toolbar controls. Images are
 /// added as raw 32-bit ARGB pixels long before any backend exists — typically while a form is being
 /// constructed — and are materialized into native <see cref="IImage"/>s lazily, the first time a
-/// realized control paints them. All images share one fixed <see cref="ImageSize"/>, exactly like
-/// its Windows Forms namesake.
+/// realized control paints them. All images share one <see cref="ImageSize"/>, exactly like its
+/// Windows Forms namesake, and like it the list is a <see cref="Component"/> a form's
+/// <c>components</c> container can own and dispose.
 /// </summary>
-public sealed class ImageList : IDisposable {
+public sealed class ImageList : Component {
   private readonly List<int[]> _pixels = [];
   private readonly List<IImage?> _realized = [];
   private readonly List<string?> _keys = [];
@@ -53,23 +55,54 @@ public sealed class ImageList : IDisposable {
 
   private void RaiseFrameChanged() => this.FrameChanged?.Invoke(this, EventArgs.Empty);
 
+  /// <summary>The size a list has when none is given, 16 × 16 as in Windows Forms.</summary>
+  public static readonly Size DefaultImageSize = new(16, 16);
+
+  /// <summary>Creates a list of <see cref="DefaultImageSize"/> (16 × 16) images, as Windows Forms does.</summary>
+  public ImageList() : this(DefaultImageSize) { }
+
+  /// <summary>Creates a list of 16 × 16 images owned by <paramref name="container"/>, which disposes it
+  /// with itself — the constructor the Windows Forms designer writes (<c>new ImageList(this.components)</c>).</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="container"/> is <see langword="null"/>.</exception>
+  public ImageList(IContainer container) : this() {
+    ArgumentNullException.ThrowIfNull(container);
+    container.Add(this);
+  }
+
   /// <summary>Creates a list whose images are all <paramref name="imageSize"/> pixels.</summary>
   /// <exception cref="ArgumentOutOfRangeException">A dimension is zero or negative.</exception>
-  public ImageList(Size imageSize) {
-    ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(imageSize.Width, 0);
-    ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(imageSize.Height, 0);
-    this.ImageSize = imageSize;
-  }
+  public ImageList(Size imageSize) => this.ImageSize = imageSize;
 
   /// <summary>Creates a list of square <paramref name="edgeLength"/>-pixel images.</summary>
   public ImageList(int edgeLength) : this(new Size(edgeLength, edgeLength)) { }
 
-  /// <summary>The fixed pixel size every image in this list has.</summary>
-  public Size ImageSize { get; }
+  /// <summary>
+  /// The pixel size every image in this list has. Set it before adding images, as Windows Forms code
+  /// does; changing it later resamples the stored entries to the new size (nearest neighbour, like an
+  /// added image of another size) and drops everything realized, where Windows Forms keeps its entries
+  /// only until the list was first drawn and loses them after. Per-DPI variants keep their own pixels.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">A dimension is zero or negative.</exception>
+  public Size ImageSize {
+    get => field;
+    set {
+      ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(value.Width, 0, nameof(value));
+      ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(value.Height, 0, nameof(value));
+      if (field == value)
+        return;
 
-  /// <summary>Arbitrary caller-owned data attached to the list, exactly like Windows Forms; the toolkit
-  /// never reads it.</summary>
-  public object? Tag { get; set; }
+      var previous = field;
+      field = value;
+      if (_pixels.Count == 0)
+        return;
+
+      for (var i = 0; i < _pixels.Count; ++i)
+        if (_animated[i] is null)
+          _pixels[i] = Resample(_pixels[i], previous.Width, previous.Height, value.Width, value.Height);
+
+      this.AppearanceChanged();
+    }
+  }
 
   /// <summary>
   /// The colour that is transparent in the images: an opaque pixel of exactly this colour is realized
@@ -874,7 +907,8 @@ public sealed class ImageList : IDisposable {
   }
 
   /// <summary>Disposes all realized native bitmaps; the pixel data stays usable.</summary>
-  public void Dispose() {
+  /// <param name="disposing">Always <see langword="true"/>; see <see cref="Component.Dispose(bool)"/>.</param>
+  protected override void Dispose(bool disposing) {
     foreach (var animated in _animated)
       if (animated is not null)
         AnimationClock.Instance.Unregister(animated);

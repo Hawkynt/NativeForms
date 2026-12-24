@@ -1169,9 +1169,14 @@ strategy (may differ per platform; note exceptions inline).
         (`PictureBoxLoadingTests`, `PaintAllocationTests`, `DesignPictureBoxMembersTests`)
 - [x] `ImageList` (icon storage shared by list/tree/combo/tab/toolbar) — pre-realization ARGB
       storage, lazy per-backend materialization with per-index caching (`ImageList.GetImage`),
-      fixed `ImageSize`, dispose drops native bitmaps but keeps pixels, badge overlays
+      one `ImageSize` for all entries, dispose drops native bitmaps but keeps pixels, badge overlays
       (`AddBadged`, §7.9); wired into ListBox/ListView/TreeView/TreeListView/ComboBox/TabControl
       via `ImageIndex`-style members (`ImageKey` string lookup not offered — indices only)
+  - [x] Windows Forms construction (#567): `ImageList` is a `Component`; `ImageList()` makes the 16 × 16
+        default and `ImageList(IContainer)` hands the list to the container that disposes it (the
+        designer's `new ImageList(this.components)`); `ImageSize` is settable, sizing later images and
+        resampling stored ones when changed after; `ToolStrip`/`MenuStrip`/`StatusStrip.ImageList` serve
+        items without a list of their own (`ImageListTests`, `ImageListVariantTests`, `ComponentModelTests`)
   - [x] `TransparentColor` and `ColorDepth` (#463): an opaque pixel of the transparent colour realizes
         transparent, and depths below 32 bits reduce an entry when it is realized (alpha as a mask, 5 bits
         per channel, the six-level cube, the 16 standard colours); the stored pixels stay as added, so
@@ -3258,6 +3263,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Convert WinForms resource managers, localized forms, application accessors, bitmap and icon
       bytes and ImageList streams into typed resources (#238, #240). Verify a real WinForms stream,
       alpha masks, named PNGs, generated C#, neutral and translated captions, and damaged resources.
+- [x] Keep the designer's image lists as written (#567): `new ImageList(this.components)`, `ImageSize`,
+      `ColorDepth`, `TransparentColor` and `ToolStrip.ImageList` carry over, an `ImageStream` of another
+      size sets `ImageSize` first, and the controls that use the list get it; code-behind
+      `new ImageList()` compiles (`WinFormsImageListImportTests`, `ResourceImportTests`).
 - [x] Import command and wizard (#241). Share conversion, progress, cancellation, optional Release
       build, diagnostic report, open-first-form and jump-to-code logic. Preserve existing reports
       and leave an already converted project untouched. Cover the CLI and wizard with headless tests.

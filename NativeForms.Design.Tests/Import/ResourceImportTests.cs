@@ -64,7 +64,8 @@ internal sealed class ResourceImportTests : ImportFixture {
       Assert.That(assets.Entries, Has.Count.EqualTo(2));
       Assert.That(assets.Entries.All(e => ImageDecoder.Decode(e.GetBytes()!).Width == 16), Is.True);
       Assert.That(designer, Does.Contain("AddPng(\"SmallA.bmp\"").And.Contain("AddPng(\"SmallABlue.bmp\""));
-      Assert.That(designer, Does.Contain("16, 16").And.Not.Contain("GetObject(").And.Not.Contain("ImageStream ="));
+      Assert.That(designer, Does.Contain("ImageList(this.components)").And.Not.Contain("ImageSize").And.Not.Contain("GetObject(").And.Not.Contain("ImageStream ="),
+        "a 16 × 16 stream needs no size on the 16 × 16 list the designer's constructor makes");
       Assert.That(this.Read("Home.resx"), Does.Contain("translator comment").And.Not.Contain("binary.base64"));
       Assert.That(result.Report.Items.Any(i => i.Item == "images.ImageStream" && i.Outcome == MigrationOutcome.Adjusted), Is.True);
     });
@@ -72,7 +73,7 @@ internal sealed class ResourceImportTests : ImportFixture {
   }
 
   [Test]
-  public async Task Empty_image_lists_use_their_declared_size_and_do_not_need_a_resource_manager() {
+  public async Task Empty_image_lists_keep_their_declared_size_and_do_not_need_a_resource_manager() {
     this.WriteForm("private System.Windows.Forms.ImageList images;", """
       this.images = new System.Windows.Forms.ImageList();
       this.images.ImageSize = new System.Drawing.Size(32, 24);
@@ -81,7 +82,7 @@ internal sealed class ResourceImportTests : ImportFixture {
       """);
     this.Write("Home.resx", "<root />");
     var result = await this.Import();
-    Assert.That(this.Read("Home.Designer.cs"), Does.Contain("Size(32, 24)").And.Not.Contain("this.images.ImageSize =")
+    Assert.That(this.Read("Home.Designer.cs"), Does.Contain("new global::Hawkynt.NativeForms.ImageList();").And.Contain("this.images.ImageSize = new System.Drawing.Size(32, 24);")
       .And.Contain("this.images.ColorDepth = global::Hawkynt.NativeForms.ColorDepth.Depth16Bit;")
       .And.Contain("this.images.TransparentColor = System.Drawing.Color.Magenta;"));
     this.Compile(result);
