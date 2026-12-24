@@ -130,7 +130,7 @@ public sealed class PropertyGridRow(string name, Func<string> get, Action<string
 /// splitter. The inspector a settings screen, an IDE or a file-properties dialog is built from.
 /// </summary>
 [DesignerCategory("Data and visualization")]
-public class PropertyGrid : OwnerDrawnControl {
+public partial class PropertyGrid : OwnerDrawnControl {
   private const int _MinDescriptionHeight = 46; // logical px: the strip's floor at 100 %
   private const int _DescriptionPad = 3;        // logical px above and below the strip's text
   private const int _DescriptionLines = 2;      // description lines the strip has room for
@@ -440,11 +440,12 @@ public class PropertyGrid : OwnerDrawnControl {
   }
 
   /// <summary>Raised when <see cref="SelectedRow"/> changes to another row (or to none) — once per
-  /// change, never when the selected row is selected again.</summary>
-  public event EventHandler? SelectedRowChanged;
+  /// change, never when the selected row is selected again. The arguments carry the row selected before
+  /// and the one selected now.</summary>
+  public event EventHandler<SelectedRowChangedEventArgs>? SelectedRowChanged;
 
   /// <summary>Raises <see cref="SelectedRowChanged"/>.</summary>
-  protected virtual void OnSelectedRowChanged(EventArgs e) => this.SelectedRowChanged?.Invoke(this, e);
+  protected virtual void OnSelectedRowChanged(SelectedRowChangedEventArgs e) => this.SelectedRowChanged?.Invoke(this, e);
 
   /// <summary>Selects <paramref name="row"/> (or nothing), raising <see cref="SelectedRowChanged"/>
   /// when that is a change.</summary>
@@ -452,9 +453,10 @@ public class PropertyGrid : OwnerDrawnControl {
     if (ReferenceEquals(row, _selectedRow))
       return;
 
+    var old = _selectedRow;
     _selectedRow = row;
     this.Invalidate();
-    this.OnSelectedRowChanged(EventArgs.Empty);
+    this.OnSelectedRowChanged(new SelectedRowChangedEventArgs(old, row));
   }
 
   /// <summary>Drops the selection when the selected row is no longer laid out (collapsed, filtered).</summary>
@@ -547,8 +549,8 @@ public class PropertyGrid : OwnerDrawnControl {
       this.ScrollToLine(v);
   }
 
-  /// <summary>Whole lines that fit between the top and the description strip — at least one.</summary>
-  private int VisibleLineCount => Math.Max(1, this.GridBottom / this.RowHeight);
+  /// <summary>Whole lines that fit between the toolbar and the panes below the rows — at least one.</summary>
+  private int VisibleLineCount => Math.Max(1, (this.GridBottom - this.GridTop) / this.RowHeight);
 
   /// <summary>Scrolls minimally so visual line <paramref name="v"/> is fully visible.</summary>
   private void ScrollToLine(int v) {
@@ -577,11 +579,14 @@ public class PropertyGrid : OwnerDrawnControl {
   }
 
   /// <summary>The y of visual line <paramref name="v"/> at the current scroll offset.</summary>
-  private int LineTop(int v) => (v - _topIndex) * this.RowHeight;
+  private int LineTop(int v) => this.GridTop + ((v - _topIndex) * this.RowHeight);
 
   private int RowHeight => this.Theme.RowHeight;
   private int SplitX => Math.Clamp((int)(this.Width * _splitFraction), 60, Math.Max(60, this.Width - 80));
-  private int GridBottom => Math.Max(0, this.Height - this.DescriptionHeight);
+  private int GridBottom => Math.Max(this.GridTop, this.Height - this.HelpHeight - this.CommandsHeight);
+
+  /// <summary>The description strip's height, or 0 while <see cref="HelpVisible"/> is off.</summary>
+  private int HelpHeight => this.HelpVisible ? this.DescriptionHeight : 0;
 
   /// <summary>One line of text in the grid's font, as the backend measures it — DPI-scaled already.</summary>
   private int TextLineHeight => Math.Max(1, (this.Backend?.MeasureText("Ag", this.Font).Height) ?? 16);
@@ -600,22 +605,57 @@ public class PropertyGrid : OwnerDrawnControl {
 
     _visualDirty = false;
     _visual.Clear();
-    string? lastCategory = null;
-    for (var i = 0; i < _rows.Count; ++i) {
-      if (!this.PassesFilter(_rows[i]))
-        continue; // a header only appears above a row that is shown
+    var order = _order ??= [];
+    order.Clear();
+    for (var i = 0; i < _rows.Count; ++i)
+      if (this.PassesFilter(_rows[i]))
+        order.Add(i); // a header only appears above a row that is shown
 
-      var category = _rows[i].Category;
-      if (!string.Equals(category, lastCategory, StringComparison.Ordinal)) {
-        _visual.Add((-1, category));
-        lastCategory = category;
-      }
+    var sorted = (_sort & PropertySort.Alphabetical) != 0;
+    if (sorted)
+      order.Sort(this.CompareRowNames);
 
-      if (!_collapsed.Contains(category))
-        _visual.Add((i, category));
+    if ((_sort & PropertySort.Categorized) == 0) {
+      foreach (var i in order)
+        _visual.Add((i, _rows[i].Category));
+
+      this.ClampTop();
+      return;
+    }
+
+    // Categories in the order they first appear, or by name; each one's rows keep the order above.
+    var categories = _categories ??= [];
+    categories.Clear();
+    foreach (var i in order)
+      if (!categories.Contains(_rows[i].Category))
+        categories.Add(_rows[i].Category);
+
+    if (sorted)
+      categories.Sort(static (a, b) => CompareNames(a, b));
+
+    foreach (var category in categories) {
+      _visual.Add((-1, category));
+      if (_collapsed.Contains(category))
+        continue;
+
+      foreach (var i in order)
+        if (string.Equals(_rows[i].Category, category, StringComparison.Ordinal))
+          _visual.Add((i, category));
     }
 
     this.ClampTop();
+  }
+
+  /// <summary>Orders row indices by row name, ties by the order the rows were added.</summary>
+  private int CompareRowNames(int a, int b) {
+    var byName = CompareNames(_rows[a].Name, _rows[b].Name);
+    return byName != 0 ? byName : a.CompareTo(b);
+  }
+
+  /// <summary>The order the sorted views list names in: case-insensitive in the current culture, then exact.</summary>
+  private static int CompareNames(string a, string b) {
+    var byText = string.Compare(a, b, StringComparison.CurrentCultureIgnoreCase);
+    return byText != 0 ? byText : string.CompareOrdinal(a, b);
   }
 
   /// <summary>Keeps <see cref="TopIndex"/> within the lines there are — after a rebuild or a resize.</summary>
@@ -642,13 +682,18 @@ public class PropertyGrid : OwnerDrawnControl {
     var splitX = this.SplitX;
     var gridBottom = this.GridBottom;
 
-    g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
+    var gridTop = this.GridTop;
+    var look = _look;
 
-    var y = 0;
+    g.FillRectangle(Pick(look?.ViewBackColor, this.BackColor), new Rectangle(0, 0, this.Width, this.Height));
+    if (gridTop > 0)
+      this.PaintToolbar(g, theme);
+
+    var y = gridTop;
     for (var v = _topIndex; v < _visual.Count && y < gridBottom; ++v) {
       var (rowIndex, category) = _visual[v];
       if (rowIndex < 0)
-        this.PaintCategory(g, theme, category, y, rowHeight);
+        this.PaintCategory(g, theme, category, y, rowHeight, v > _topIndex);
       else
         this.PaintRow(g, theme, _rows[rowIndex], ReferenceEquals(_rows[rowIndex], _selectedRow), splitX, y, rowHeight);
 
@@ -656,27 +701,49 @@ public class PropertyGrid : OwnerDrawnControl {
     }
 
     // The value/name splitter.
-    g.DrawLine(theme.Border, splitX, 0, splitX, gridBottom);
+    g.DrawLine(Pick(look?.LineColor, theme.Border), splitX, gridTop, splitX, gridBottom);
 
-    this.PaintDescription(g, theme, gridBottom);
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    if (this.CommandsVisible)
+      this.PaintCommands(g, theme, gridBottom);
+    if (this.HelpVisible)
+      this.PaintDescription(g, theme, gridBottom + this.CommandsHeight);
+
+    g.DrawRectangle(Pick(look?.ViewBorderColor, theme.Border), new Rectangle(0, 0, this.Width - 1, this.Height - 1));
   }
 
-  private void PaintCategory(IGraphics g, ITheme theme, string category, int y, int rowHeight) {
+  /// <summary>An explicitly set colour, or <paramref name="fallback"/> when it is unset (empty).</summary>
+  private static Color Pick(Color? set, Color fallback) => set is { IsEmpty: false } color ? color : fallback;
+
+  private void PaintCategory(IGraphics g, ITheme theme, string category, int y, int rowHeight, bool belowAnother) {
+    var look = _look;
     var row = new Rectangle(0, y, this.Width, rowHeight);
-    g.FillRectangle(theme.HeaderBackground, row);
-    ExpandGlyph.Draw(g, theme, 0, y, rowHeight, rowHeight, !this.IsCollapsed(category));
-    g.DrawText(category, this.Font, theme.HeaderText, new Rectangle(rowHeight, y, this.Width - rowHeight, rowHeight), ContentAlignment.MiddleLeft);
+    g.FillRectangle(Pick(look?.LineColor, theme.HeaderBackground), row);
+    if (belowAnother && look is { CategorySplitterColor.IsEmpty: false })
+      g.DrawLine(look.CategorySplitterColor, 0, y, this.Width, y);
+
+    ExpandGlyph.Draw(g, theme, 0, y, rowHeight, rowHeight, !this.IsCollapsed(category), this.CanShowVisualStyleGlyphs);
+    g.DrawText(category, this.Font, Pick(look?.CategoryForeColor, theme.HeaderText), new Rectangle(rowHeight, y, this.Width - rowHeight, rowHeight), ContentAlignment.MiddleLeft);
   }
 
   private void PaintRow(IGraphics g, ITheme theme, PropertyGridRow row, bool selected, int splitX, int y, int rowHeight) {
-    if (selected)
-      GlyphRenderer.FillSelection(g, theme, new Rectangle(0, y, this.Width, rowHeight));
+    var look = _look;
+    var text = Pick(look?.ViewForeColor, theme.ControlText);
+    var disabled = Pick(look?.DisabledItemForeColor, theme.DisabledText);
+    var nameColor = text;
+    if (selected) {
+      var focused = this.Focused || _editor.Focused;
+      var band = new Rectangle(0, y, this.Width, rowHeight);
+      if (focused && look is { SelectedItemWithFocusBackColor.IsEmpty: false })
+        g.FillRectangle(look.SelectedItemWithFocusBackColor, band);
+      else
+        GlyphRenderer.FillSelection(g, theme, band);
+
+      nameColor = focused ? Pick(look?.SelectedItemWithFocusForeColor, theme.SelectionText) : theme.SelectionText;
+    }
 
     if (!string.IsNullOrEmpty(row.ErrorText))
       this.PaintErrorMarker(g, y, rowHeight);
 
-    var nameColor = selected ? theme.SelectionText : theme.ControlText;
     g.DrawText(row.Name, this.Font, nameColor, new Rectangle(_Indent + _CellPad, y, this.NameWidth(splitX), rowHeight), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
 
     if (_editVisual >= 0 && _visual[_editVisual].RowIndex >= 0 && ReferenceEquals(_rows[_visual[_editVisual].RowIndex], row))
@@ -699,7 +766,7 @@ public class PropertyGrid : OwnerDrawnControl {
         if (ColorMath.TryParseHex(value, out var color)) {
           g.FillRectangle(color, swatch);
           g.DrawRectangle(theme.Border, swatch);
-          g.DrawText(value, this.Font, theme.ControlText, swatchText, ContentAlignment.MiddleLeft);
+          g.DrawText(value, this.Font, text, swatchText, ContentAlignment.MiddleLeft);
         } else {
           // No colour ("automatic"): a crossed-out swatch and a name, so it cannot pass for an
           // unchecked check box.
@@ -711,21 +778,21 @@ public class PropertyGrid : OwnerDrawnControl {
 
       case PropertyGridEditor.Choice or PropertyGridEditor.Align or PropertyGridEditor.Date
             or PropertyGridEditor.Time or PropertyGridEditor.DateTime or PropertyGridEditor.Flags:
-        g.DrawText(value, this.Font, theme.ControlText, valueRect, ContentAlignment.MiddleLeft);
-        GlyphRenderer.DrawComboArrow(g, theme.ControlText, new Rectangle(this.Width - 18, y, 14, rowHeight));
+        g.DrawText(value, this.Font, text, valueRect, ContentAlignment.MiddleLeft);
+        GlyphRenderer.DrawComboArrow(g, text, new Rectangle(this.Width - 18, y, 14, rowHeight));
         break;
 
       case PropertyGridEditor.Password:
         if (value.Length > 0)
-          g.DrawText(_PasswordMask, this.Font, row.Set is null ? theme.DisabledText : theme.ControlText, valueRect, ContentAlignment.MiddleLeft);
+          g.DrawText(_PasswordMask, this.Font, row.Set is null ? disabled : text, valueRect, ContentAlignment.MiddleLeft);
         break;
 
       case PropertyGridEditor.Custom when HasCustomEditor(row):
         var button = this.EllipsisButton(y, rowHeight);
-        g.DrawText(value, this.Font, theme.ControlText, valueRect with { Width = Math.Max(0, button.Left - valueRect.Left - _CellPad) }, ContentAlignment.MiddleLeft);
+        g.DrawText(value, this.Font, text, valueRect with { Width = Math.Max(0, button.Left - valueRect.Left - _CellPad) }, ContentAlignment.MiddleLeft);
         g.FillRectangle(theme.ControlBackground, button);
         g.DrawRectangle(theme.Border, button);
-        g.DrawText("…", this.Font, theme.ControlText, button, ContentAlignment.MiddleCenter);
+        g.DrawText("…", this.Font, text, button, ContentAlignment.MiddleCenter);
         break;
 
       case PropertyGridEditor.TriState:
@@ -737,7 +804,7 @@ public class PropertyGrid : OwnerDrawnControl {
         break;
 
       default:
-        g.DrawText(value, this.Font, row.Set is null ? theme.DisabledText : theme.ControlText, valueRect, ContentAlignment.MiddleLeft);
+        g.DrawText(value, this.Font, row.Set is null ? disabled : text, valueRect, ContentAlignment.MiddleLeft);
         break;
     }
   }
@@ -754,9 +821,10 @@ public class PropertyGrid : OwnerDrawnControl {
   private int NameWidth(int splitX) => Math.Max(0, splitX - _Indent - (2 * _CellPad));
 
   private void PaintDescription(IGraphics g, ITheme theme, int top) {
+    var look = _look;
     var bottom = top + this.DescriptionHeight;
-    g.FillRectangle(theme.HeaderBackground, new Rectangle(0, top, this.Width, bottom - top));
-    g.DrawLine(theme.Border, 0, top, this.Width, top);
+    g.FillRectangle(Pick(look?.HelpBackColor, theme.HeaderBackground), new Rectangle(0, top, this.Width, bottom - top));
+    g.DrawLine(Pick(look?.HelpBorderColor, theme.Border), 0, top, this.Width, top);
     var selected = this.SelectedRow;
     if (selected is null)
       return;
@@ -764,7 +832,7 @@ public class PropertyGrid : OwnerDrawnControl {
     var line = this.TextLineHeight;
     var width = Math.Max(0, this.Width - (2 * _CellPad));
     var y = top + this.LogicalToDevice(_DescriptionPad);
-    g.DrawText(selected.Name, this.Font, theme.ControlText, new Rectangle(_CellPad, y, width, line), ContentAlignment.MiddleLeft);
+    g.DrawText(selected.Name, this.Font, Pick(look?.HelpForeColor, theme.ControlText), new Rectangle(_CellPad, y, width, line), ContentAlignment.MiddleLeft);
     if (selected.ErrorText is { Length: > 0 } error) {
       // The reason a value was refused comes first, on one line, ahead of the description.
       y += line;
@@ -780,7 +848,7 @@ public class PropertyGrid : OwnerDrawnControl {
       if (y + line > bottom)
         break;
 
-      g.DrawText(text, this.Font, theme.HeaderText, new Rectangle(_CellPad, y, width, line), ContentAlignment.TopLeft);
+      g.DrawText(text, this.Font, Pick(look?.HelpForeColor, theme.HeaderText), new Rectangle(_CellPad, y, width, line), ContentAlignment.TopLeft);
     }
   }
 
@@ -790,11 +858,14 @@ public class PropertyGrid : OwnerDrawnControl {
     if (_descriptionLines is { } lines && _wrappedWidth == width && ReferenceEquals(_wrappedDescription, description))
       return lines;
 
-    var font = this.Font;
     _wrappedDescription = description;
     _wrappedWidth = width;
-    return _descriptionLines = TextWrapper.Wrap(description, width, text => g.MeasureText(text, font).Width);
+    return _descriptionLines = Wrap(g, description, width, this.Font);
   }
+
+  // Apart from the cache check, so the measuring closure is only allocated when the text is re-wrapped.
+  private static List<string> Wrap(IGraphics g, string description, int width, Font font)
+      => TextWrapper.Wrap(description, width, text => g.MeasureText(text, font).Width);
 
   // --- Input -----------------------------------------------------------------------------------
 
@@ -811,7 +882,17 @@ public class PropertyGrid : OwnerDrawnControl {
 
     this.EndPickerEdit();
 
-    if (Math.Abs(e.X - this.SplitX) <= 3 && e.Y < this.GridBottom) {
+    if (e.Y < this.GridTop) {
+      this.ClickToolbar(e.X, e.Y);
+      return;
+    }
+
+    if (e.Y >= this.GridBottom) {
+      this.ClickCommand(e.X, e.Y);
+      return;
+    }
+
+    if (Math.Abs(e.X - this.SplitX) <= 3) {
       _draggingSplit = true;
       return;
     }
@@ -841,6 +922,7 @@ public class PropertyGrid : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseMove(MouseEventArgs e) {
     if (!_draggingSplit) {
+      this.TrackHotCommand(e.X, e.Y);
       this.TrackNameTip(e);
       return;
     }
@@ -853,7 +935,10 @@ public class PropertyGrid : OwnerDrawnControl {
   protected override void OnMouseUp(MouseEventArgs e) => _draggingSplit = false;
 
   /// <inheritdoc/>
-  protected override void OnMouseLeave(EventArgs e) => this.HideNameTip();
+  protected override void OnMouseLeave(EventArgs e) {
+    this.HideNameTip();
+    this.TrackHotCommand(-1, -1);
+  }
 
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) => this.ScrollTo(_topIndex - (Math.Sign(e.Delta) * 3));
@@ -936,10 +1021,11 @@ public class PropertyGrid : OwnerDrawnControl {
   }
 
   private int VisualAt(int y) {
-    if (y < 0 || y >= this.GridBottom)
+    var top = this.GridTop;
+    if (y < top || y >= this.GridBottom)
       return -1;
 
-    var index = _topIndex + (y / this.RowHeight);
+    var index = _topIndex + ((y - top) / this.RowHeight);
     return index >= 0 && index < _visual.Count ? index : -1;
   }
 

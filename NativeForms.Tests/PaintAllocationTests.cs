@@ -55,6 +55,32 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(dock), Is.Zero);
   }
 
+  // ---- Property grid ----
+
+  [Test]
+  public void PropertyGrid_with_toolbar_commands_help_and_colours_steady_state_repaint_allocates_nothing() {
+    // #466: the toolbar glyphs, the command links with their separators and the custom colours are
+    // all drawn from value types and constants; the rows return constant text.
+    var grid = new PropertyGrid {
+      Bounds = new(0, 0, 320, 400),
+      ToolbarVisible = true,
+      PropertySort = PropertySort.CategorizedAlphabetical,
+      ViewBackColor = System.Drawing.Color.Ivory,
+      LineColor = System.Drawing.Color.Khaki,
+      CategorySplitterColor = System.Drawing.Color.Orange,
+      HelpBackColor = System.Drawing.Color.Linen,
+      CommandsLinkColor = System.Drawing.Color.Navy,
+    };
+    grid.AddRow(new PropertyGridRow("Name", () => "Widget", _ => { }) { Category = "General", Description = "The display name of the widget." });
+    grid.AddRow(new PropertyGridRow("Width", () => "120", _ => { }) { Category = "Layout", Editor = PropertyGridEditor.Number });
+    grid.AddRow(new PropertyGridRow("Id", () => "7") { Category = "Layout" });
+    grid.Commands.Add(new PropertyGridCommand("Reset", () => { }));
+    grid.Commands.Add(new PropertyGridCommand("Edit", () => { }) { Enabled = false });
+    grid.SelectedRow = grid.Rows[0];
+
+    Assert.That(MeasureSteadyStatePaint(grid), Is.Zero);
+  }
+
   // ---- Rulers ----
 
   [Test]

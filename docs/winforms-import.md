@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 39 |
-| partial | 24 |
+| mapped | 40 |
+| partial | 23 |
 | unsupported | 30 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 806 |
+| native | 834 |
 | translate | 5 |
 | compat | 2 |
-| drop | 24 |
+| drop | 26 |
 | unsupported | 13 |
-| not mapped yet | 559 |
+| not mapped yet | 529 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -104,7 +104,7 @@ only where its behaviour is clear.
 | `PrintPreviewControl` | – | unsupported | 0/7 | 0/1 |
 | `PrintPreviewDialog` | – | unsupported | 0/2 | – |
 | `ProgressBar` | `ProgressBar` | partial | 6/7 | 0/1 |
-| `PropertyGrid` | `PropertyGrid` | partial | 0/26 | 1/5 |
+| `PropertyGrid` | `PropertyGrid` | mapped | 26/26 | 5/5 |
 | `RadioButton` | `RadioButton` | mapped | 4/4 | 2/2 |
 | `RichTextBox` | `RichTextBox` | mapped | 8/8 | 7/7 |
 | `SaveFileDialog` | `SaveFileDialog` | mapped | 4/4 | – |
@@ -578,16 +578,25 @@ Derives from `Control`.
 - Events:
   - not mapped yet: `RightToLeftLayoutChanged`
 
-### `PropertyGrid` → `PropertyGrid` (partial)
+### `PropertyGrid` → `PropertyGrid` (mapped)
 
 Derives from `ContainerControl`.
 
 - Properties:
-  - not mapped yet: `CanShowVisualStyleGlyphs`, `CategoryForeColor`, `CategorySplitterColor`, `CommandsActiveLinkColor`, `CommandsBackColor`, `CommandsBorderColor`, `CommandsDisabledLinkColor`, `CommandsForeColor`, `CommandsLinkColor`, `CommandsVisibleIfAvailable`, `DisabledItemForeColor`, `HelpBackColor`, `HelpBorderColor`, `HelpForeColor`, `HelpVisible`, `LargeButtons`, `LineColor`, `PropertySort`, `SelectedItemWithFocusBackColor`, `SelectedItemWithFocusForeColor`, `SelectedObject`, `ToolbarVisible`, `UseCompatibleTextRendering`, `ViewBackColor`, `ViewBorderColor`, `ViewForeColor`
+  - mapped: `CanShowVisualStyleGlyphs`, `CategoryForeColor`, `CategorySplitterColor`, `CommandsActiveLinkColor`, `CommandsBackColor`, `CommandsBorderColor`, `CommandsDisabledLinkColor`, `CommandsForeColor`, `CommandsLinkColor`, `CommandsVisibleIfAvailable`, `DisabledItemForeColor`, `HelpBackColor`, `HelpBorderColor`, `HelpForeColor`, `HelpVisible`, `LargeButtons`, `LineColor`, `SelectedItemWithFocusBackColor`, `SelectedItemWithFocusForeColor`, `ViewBackColor`, `ViewBorderColor`, `ViewForeColor`
+  - mapped with a difference:
+    - `PropertySort` (enum): NativeForms groups by category in the order the rows are added unless sorted; WinForms' default sorts by category and name, and its designer writes nothing for it.
+    - `SelectedObject`: The object describes itself through IGridEditable instead of reflection: the importer marks each class of the project assigned to it [GridEditable] (and partial), so the source generator writes its rows, and reports any other object.
+    - `ToolbarVisible`: NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it.
+  - dropped:
+    - `UseCompatibleTextRendering`: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
 
 - Events:
-  - mapped: `PropertyValueChanged`
-  - not mapped yet: `PropertySortChanged`, `PropertyTabChanged`, `SelectedGridItemChanged`, `SelectedObjectsChanged`
+  - mapped: `PropertySortChanged`, `PropertyValueChanged`, `SelectedObjectsChanged`
+  - mapped with a difference:
+    - `SelectedGridItemChanged` (→ `SelectedRowChanged`): The handler takes SelectedRowChangedEventArgs: OldSelection and NewSelection are rows, whose Label is Name and whose value is Get().
+  - dropped:
+    - `PropertyTabChanged`: A NativeForms grid has the one Properties tab, so no tab change can happen; WinForms adds other tabs only through PropertyTabs, which does not carry over.
 
 ### `RadioButton` → `RadioButton` (mapped)
 
@@ -1192,6 +1201,7 @@ Derives from `ToolStripDropDown`.
 | `System.Windows.Forms.Orientation` | `Hawkynt.NativeForms.Orientation` | – | – |
 | `System.Windows.Forms.PictureBoxSizeMode` | `Hawkynt.NativeForms.PictureBoxSizeMode` | – | – |
 | `System.Windows.Forms.ProgressBarStyle` | `Hawkynt.NativeForms.ProgressBarStyle` | `Continuous` → `Blocks` | – |
+| `System.Windows.Forms.PropertySort` | `Hawkynt.NativeForms.PropertySort` | – | – |
 | `System.Windows.Forms.RichTextBoxScrollBars` | `Hawkynt.NativeForms.RichTextBoxScrollBars` | – | – |
 | `System.Windows.Forms.RightToLeft` | `Hawkynt.NativeForms.RightToLeft` | – | – |
 | `System.Windows.Forms.ScreenCaptureMode` | `Hawkynt.NativeForms.ScreenCaptureMode` | – | – |

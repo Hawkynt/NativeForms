@@ -18,11 +18,15 @@ internal static class ExpandGlyph {
   /// </summary>
   public static int SizeFor(ITheme theme) => Math.Max(BoxSize, (theme.CheckBoxSize * BoxSize) / GlyphRenderer.CheckBoxSize);
 
-  /// <summary>Draws the glyph centered in the cell at (<paramref name="cellLeft"/>, <paramref name="y"/>).</summary>
-  public static void Draw(IGraphics g, ITheme theme, int cellLeft, int y, int cellWidth, int cellHeight, bool expanded) {
+  /// <summary>
+  /// Draws the glyph centered in the cell at (<paramref name="cellLeft"/>, <paramref name="y"/>): the
+  /// platform's own tree glyph when it has one and <paramref name="visualStyle"/> allows it, otherwise
+  /// the classic box.
+  /// </summary>
+  public static void Draw(IGraphics g, ITheme theme, int cellLeft, int y, int cellWidth, int cellHeight, bool expanded, bool visualStyle = true) {
     var size = SizeFor(theme);
     var box = new Rectangle(cellLeft + ((cellWidth - size) / 2), y + ((cellHeight - size) / 2), size, size);
-    if (g.TryDrawThemePart(expanded ? ThemePart.TreeGlyphExpanded : ThemePart.TreeGlyphCollapsed, ThemePartState.Normal, box))
+    if (visualStyle && g.TryDrawThemePart(expanded ? ThemePart.TreeGlyphExpanded : ThemePart.TreeGlyphCollapsed, ThemePartState.Normal, box))
       return;
 
     g.FillRectangle(theme.FieldBackground, box);
