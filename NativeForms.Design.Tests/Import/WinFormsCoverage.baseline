@@ -1,9 +1,9 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 26
-members mapped: 873
-members not mapped: 497
+members dropped: 42
+members mapped: 876
+members not mapped: 493
 members unsupported: 13
 types mapped: 48
 types partial: 15
@@ -372,10 +372,6 @@ member PrintPreviewControl.Zoom: not mapped
 member PrintPreviewDialog.Document: not mapped
 member PrintPreviewDialog.UseAntiAlias: not mapped
 member ScrollBar.ScaleScrollBarForDpiChange: not mapped
-member ScrollableControl.AutoScroll: not mapped
-member ScrollableControl.AutoScrollMargin: not mapped
-member ScrollableControl.AutoScrollMinSize: not mapped
-member ScrollableControl.Scroll: not mapped
 member StatusBar.DrawItem: not mapped
 member StatusBar.PanelClick: not mapped
 member StatusBar.Panels: not mapped
