@@ -37,23 +37,23 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 51 |
+| mapped | 53 |
 | partial | 23 |
-| unsupported | 19 |
+| unsupported | 17 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 915 |
-| translate | 46 |
+| native | 953 |
+| translate | 47 |
 | compat | 2 |
-| drop | 60 |
-| unsupported | 89 |
-| not mapped yet | 321 |
+| drop | 61 |
+| unsupported | 88 |
+| not mapped yet | 285 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
-| `BindingNavigator` | – | unsupported | 0/10 | 0/1 |
-| `BindingSource` | – | unsupported | 0/5 | 0/9 |
+| `BindingNavigator` | `BindingNavigator` | mapped | 10/10 | 1/1 |
+| `BindingSource` | `BindingSource` | mapped | 5/5 | 9/9 |
 | `Button` | `Button` | partial | 1/2 | – |
 | `Chart` | – | unsupported | – | – |
 | `CheckBox` | `CheckBox` | mapped | 6/6 | 3/3 |
@@ -150,8 +150,6 @@ only where its behaviour is clear.
 
 | WinForms | Fallback | Why |
 | --- | --- | --- |
-| `BindingNavigator` | placeholder | No record navigator; NativeForms binds to view models (Bind) instead of currency managers. |
-| `BindingSource` | `#if WINFORMS_ORIGINAL` | No currency manager; bind to a view model member with Bind. |
 | `Chart` | placeholder | No chart control; the WinForms chart is a separate package (System.Windows.Forms.DataVisualization) for .NET Framework. |
 | `DataGridTextBox` | placeholder | Removed from .NET along with DataGrid. |
 | `DataGridViewComboBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
@@ -171,6 +169,43 @@ only where its behaviour is clear.
 | `ToolStripPanelRow` | `#if WINFORMS_ORIGINAL` | Part of ToolStripContainer. |
 
 ## Controls and components
+
+### `BindingNavigator` → `BindingNavigator` (mapped)
+
+Derives from `ToolStrip`.
+
+- Properties:
+  - mapped: `AddNewItem`, `BindingSource`, `CountItem`, `CountItemFormat`, `DeleteItem`, `MoveFirstItem`, `MoveLastItem`, `MoveNextItem`, `MovePreviousItem`, `PositionItem`
+
+- Events:
+  - mapped: `RefreshItems`
+
+- Methods:
+  - dropped:
+    - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+    - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+
+### `BindingSource` → `BindingSource` (mapped)
+
+- Properties:
+  - mapped: `AllowNew`
+  - mapped with a difference:
+    - `DataMember`: Resolved through the data source's [Bindable] lookup; the importer marks the project's classes it binds through a member [Bindable] (and partial).
+    - `DataSource`: A type (the designer's typeof) is an empty list of that type; the importer adds a NewItemFactory for a type with a parameterless constructor, as NativeForms does not create items by reflection.
+    - `Filter`: The DataView row-filter language, evaluated by the source over the items' [Bindable] members; Windows Forms hands it to a self-filtering list such as a DataView, and ignores it for any other list.
+    - `Sort`: Members resolve through the items' [Bindable] lookup; the importer marks the project's item classes [Bindable] (and partial).
+
+- Events:
+  - mapped: `AddingNew`, `CurrentChanged`, `CurrentItemChanged`, `DataError`, `DataMemberChanged`, `DataSourceChanged`, `PositionChanged`
+  - translated:
+    - `ListChanged` (on `ListChanged`, handler gets `new global::System.ComponentModel.ListChangedEventArgs({e}.ChangeType switch { ComponentModel.ListChangeType.Added => global::System.ComponentModel.ListChangedType.ItemAdded, ComponentModel.ListChangeType.Removed => global::System.ComponentModel.ListChangedType.ItemDeleted, ComponentModel.ListChangeType.Replaced => global::System.ComponentModel.ListChangedType.ItemChanged, ComponentModel.ListChangeType.Moved => global::System.ComponentModel.ListChangedType.ItemMoved, _ => global::System.ComponentModel.ListChangedType.Reset }, {e}.Index, {e}.OldIndex)`): The source reports NativeForms' ListChangedEventArgs; the handler receives the System.ComponentModel arguments made from them (schema changes are never reported).
+  - dropped:
+    - `BindingComplete`: Raised by Windows Forms Binding objects as they push a value; the importer turns DataBindings into typed Bind bindings, which report a failed read through their onError callback instead.
+
+- Methods:
+  - dropped:
+    - `ISupportInitialize.BeginInit`: A NativeForms binding source binds as each property is set, so there is nothing to defer.
+    - `ISupportInitialize.EndInit`: A NativeForms binding source binds as each property is set, so there is nothing to defer.
 
 ### `Button` → `Button` (partial)
 
@@ -1304,18 +1339,18 @@ Derives from `Control`.
 - Events:
   - mapped: `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `ModifiedChanged`, `MultilineChanged`, `ReadOnlyChanged`
 
-### `ListControl`
+### `ListControl` → `ListControl`
 
 Derives from `Control`.
 
 - Properties:
-  - mapped: `SelectedIndex`
-  - unsupported:
-    - `DataSource` (`#if WINFORMS_ORIGINAL`): The designer does not offer DataSource on list controls; bind the items to a view model with Bind, or set DataSource in code.
-  - not mapped yet: `DisplayMember`, `FormatString`, `FormattingEnabled`, `ValueMember`
+  - mapped: `DataSource`, `FormatInfo`, `FormatString`, `FormattingEnabled`, `SelectedIndex`, `SelectedValue`
+  - mapped with a difference:
+    - `DisplayMember`: Where the importer knows the item type it writes the typed SetDisplayMember/SetValueMember instead; otherwise the name resolves through the item's [Bindable] lookup, and an item without one is its own text or value.
+    - `ValueMember`: Where the importer knows the item type it writes the typed SetDisplayMember/SetValueMember instead; otherwise the name resolves through the item's [Bindable] lookup, and an item without one is its own text or value.
 
 - Events:
-  - not mapped yet: `DataSourceChanged`, `DisplayMemberChanged`, `Format`, `FormatStringChanged`, `FormattingEnabledChanged`, `SelectedValueChanged`, `ValueMemberChanged`
+  - mapped: `DataSourceChanged`, `DisplayMemberChanged`, `Format`, `FormatInfoChanged`, `FormatStringChanged`, `FormattingEnabledChanged`, `SelectedValueChanged`, `ValueMemberChanged`
 
 ### `UpDownBase` → `UpDownBase`
 

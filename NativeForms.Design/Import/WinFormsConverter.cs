@@ -86,11 +86,13 @@ public static class WinFormsConverter {
     var formSet = new HashSet<string>(forms, ProjectImporter.Paths);
     var usesCompat = false;
     var described = WinFormsRewriter.DescribedTypes(original, trees, report);
+    var lists = WinFormsRewriter.ListBindings(original, trees, report);
     foreach (var tree in trees) {
       cancellationToken.ThrowIfCancellationRequested();
       var rewriter = new WinFormsRewriter(original.GetSemanticModel(tree), report, formSet.Contains(tree.FilePath), controls.Contains(tree.FilePath), mapping) {
         Described = described,
         Clashes = clashes,
+        Lists = lists,
       };
       var rewritten = rewriter.Rewrite(tree.GetCompilationUnitRoot(cancellationToken));
       usesCompat |= rewriter.UsesCompat;

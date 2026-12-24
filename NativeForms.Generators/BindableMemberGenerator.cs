@@ -65,7 +65,7 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
 
     var self = type.ToDisplayString();
     sb.Append("    partial class ").Append(type.Name)
-      .AppendLine(" : global::Hawkynt.NativeForms.IBindableMembers");
+      .AppendLine(" : global::Hawkynt.NativeForms.IBindableMembers, global::Hawkynt.NativeForms.IBindableItem");
     sb.AppendLine("    {");
     sb.AppendLine("        /// <summary>The accessor for a public readable property of this type, or null.</summary>");
     sb.AppendLine("        public static global::System.Func<object?, object?>? GetMemberAccessor(string memberName)");
@@ -86,6 +86,9 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
 
     sb.AppendLine("                _ => null,");
     sb.AppendLine("            };");
+    sb.AppendLine();
+    sb.AppendLine("        global::System.Func<object?, object?>? global::Hawkynt.NativeForms.IBindableItem.FindMember(string memberName)");
+    sb.AppendLine("            => GetMemberAccessor(memberName);");
     sb.AppendLine("    }");
 
     if (hasNamespace)

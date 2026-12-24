@@ -40,7 +40,7 @@ public class CheckedListBox : ListBox {
 
   private const int _GlyphGap = 4;
 
-  /// <summary>Per-item check states, index-aligned with <see cref="ListBox.Items"/>.</summary>
+  /// <summary>Per-item check states, index-aligned with <see cref="ListControl.Items"/>.</summary>
   private readonly List<bool> _checkStates = [];
 
   /// <summary>Whether a single click toggles the check; otherwise a row must be selected first and

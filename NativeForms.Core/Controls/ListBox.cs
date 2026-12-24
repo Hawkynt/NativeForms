@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms;
 /// binding stays trim/AOT-safe.
 /// </summary>
 [DesignerCategory("Common controls")]
-public partial class ListBox : OwnerDrawnControl {
+public partial class ListBox : ListControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.List;
 
@@ -38,28 +38,31 @@ public partial class ListBox : OwnerDrawnControl {
   private protected override bool UsesFieldColors => true;
 
   /// <summary>Creates a list box.</summary>
-  public ListBox() {
-    this.Items = new();
-    this.Items.ListChanged += this.OnItemsListChanged;
-  }
-
-  /// <summary>The items shown. Mutating this collection repaints the control.</summary>
-  public ObservableList<object?> Items { get; }
+  public ListBox() => this.Items.ListChanged += this.OnItemsListChanged;
 
   /// <summary>Produces the display text for an item. Defaults to <c>ToString()</c>.</summary>
-  public Func<object?, string> DisplaySelector {
+  public override Func<object?, string> DisplaySelector {
     get => field;
     set {
       field = value ?? (static item => item?.ToString() ?? string.Empty);
+      var resorted = false;
       if (_extras is { } extras) {
         extras.WidestRow = -1;
-        if (extras.Sorted)
+        if (extras.Sorted) {
           this.SortItems(); // the order is by display text, so new text is a new order
+          resorted = true;
+        }
       }
+
+      if (_native is { } peer && !resorted)
+        this.PushNativeItems(peer); // the widget shows its own copy of the texts
 
       this.Invalidate();
     }
   } = static item => item?.ToString() ?? string.Empty;
+
+  /// <inheritdoc/>
+  internal override bool ItemsSorted => this.Sorted;
 
   /// <summary>Optional selector producing an icon for an item; <see langword="null"/> for none.</summary>
   public Func<object?, IImage?>? ImageSelector {
@@ -111,7 +114,7 @@ public partial class ListBox : OwnerDrawnControl {
   /// The first selected index, or -1 for none. Setting it replaces the whole selection with the
   /// one item (in <see cref="SelectionMode.None"/> it only moves the caret).
   /// </summary>
-  public int SelectedIndex {
+  public override int SelectedIndex {
     get => _selectedIndices.Count > 0 ? _selectedIndices[0] : -1;
     set {
       var clamped = value < -1 || value >= this.Items.Count ? -1 : value;
@@ -272,18 +275,6 @@ public partial class ListBox : OwnerDrawnControl {
       this.Items.Add(item);
   }
 
-  /// <summary>Replaces the items from any sequence (one-way binding convenience).</summary>
-  public IEnumerable? DataSource {
-    set {
-      this.Items.Clear();
-      if (value is null)
-        return;
-
-      foreach (var item in value)
-        this.Items.Add(item);
-    }
-  }
-
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
@@ -365,10 +356,14 @@ public partial class ListBox : OwnerDrawnControl {
   }
 
   /// <summary>Raises <see cref="SelectedIndexChanged"/>.</summary>
-  protected virtual void OnSelectedIndexChanged(EventArgs e) => this.SelectedIndexChanged?.Invoke(this, e);
+  /// <remarks>Then <see cref="ListControl.SelectedValueChanged"/>, and a bound <see cref="BindingSource"/> moves along.</remarks>
+  protected virtual void OnSelectedIndexChanged(EventArgs e) {
+    this.SelectedIndexChanged?.Invoke(this, e);
+    this.OnListSelectionChanged();
+  }
 
   /// <summary>
-  /// Reacts to a mutation of <see cref="Items"/>: keeps the selection, caret and anchor pointing at
+  /// Reacts to a mutation of <see cref="ListControl.Items"/>: keeps the selection, caret and anchor pointing at
   /// the same items (pruning what vanished), clamps the scroll position and repaints. Subclasses
   /// override to keep parallel per-item state aligned, then call the base.
   /// </summary>

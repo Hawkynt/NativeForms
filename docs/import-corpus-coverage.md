@@ -9,13 +9,15 @@ tested when the original designer code of a corpus form creates it; a member cou
 corpus form sets or subscribes it. Each member is counted for the type that declares it, so `Font` set on
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
-40 samples, 129 converted forms and user controls; 45 of
-74 mapped designable types are used, 29 are untested.
+40 samples, 129 converted forms and user controls; 46 of
+76 mapped designable types are used, 30 are untested.
 
 ## Types
 
 | WinForms type | NativeForms type | Corpus forms | Mapped own members used |
 |---|---|---:|---|
+| `System.Windows.Forms.BindingNavigator` | `BindingNavigator` | 0 | 0 of 11 |
+| `System.Windows.Forms.BindingSource` | `BindingSource` | 1 | 0 of 13 |
 | `System.Windows.Forms.Button` | `Button` | 18 | 1 of 1 |
 | `System.Windows.Forms.ButtonBase` (base) | `ButtonBase` | 0 | 2 of 16 |
 | `System.Windows.Forms.CheckBox` | `CheckBox` | 3 | 3 of 9 |
@@ -49,6 +51,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.Label` | `Label` | 48 | 5 of 7 |
 | `System.Windows.Forms.LinkLabel` | `LinkLabel` | 1 | 0 of 2 |
 | `System.Windows.Forms.ListBox` | `ListBox` | 0 | 0 of 15 |
+| `System.Windows.Forms.ListControl` (base) | `ListControl` | 0 | 0 of 16 |
 | `System.Windows.Forms.ListView` | `ListView` | 1 | 6 of 53 |
 | `System.Windows.Forms.MainMenu` | `MenuStrip` | 0 | 0 of 2 |
 | `System.Windows.Forms.MaskedTextBox` | `MaskedTextBox` | 0 | 0 of 23 |
@@ -107,6 +110,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
 Mapped designable types no corpus form creates.
 
+- `System.Windows.Forms.BindingNavigator`
 - `System.Windows.Forms.CheckedListBox`
 - `System.Windows.Forms.ColorDialog`
 - `System.Windows.Forms.ContextMenu`
@@ -141,6 +145,8 @@ Mapped designable types no corpus form creates.
 
 Mapped own members no converted corpus form sets or subscribes, by declaring type.
 
+- `BindingNavigator`: `AddNewItem`, `BindingSource`, `CountItem`, `CountItemFormat`, `DeleteItem`, `MoveFirstItem`, `MoveLastItem`, `MoveNextItem`, `MovePreviousItem`, `PositionItem`, `RefreshItems`
+- `BindingSource`: `AddingNew`, `AllowNew`, `CurrentChanged`, `CurrentItemChanged`, `DataError`, `DataMember`, `DataMemberChanged`, `DataSource`, `DataSourceChanged`, `Filter`, `ListChanged`, `PositionChanged`, `Sort`
 - `ButtonBase`: `AutoEllipsis`, `Command`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameter`, `CommandParameterChanged`, `FlatAppearance`, `FlatStyle`, `Image`, `ImageAlign`, `ImageIndex`, `ImageKey`, `ImageList`, `UseMnemonic`
 - `CheckBox`: `Appearance`, `AppearanceChanged`, `AutoCheck`, `CheckAlign`, `CheckStateChanged`, `ThreeState`
 - `CheckedListBox`: `CheckOnClick`, `ItemCheck`, `ThreeDCheckBoxes`
@@ -171,6 +177,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `Label`: `Image`, `LiveSetting`
 - `LinkLabel`: `LinkClicked`, `LinkVisited`
 - `ListBox`: `BorderStyle`, `ColumnWidth`, `DrawItem`, `DrawMode`, `HorizontalExtent`, `HorizontalScrollbar`, `IntegralHeight`, `ItemHeight`, `MeasureItem`, `MultiColumn`, `ScrollAlwaysVisible`, `SelectedIndexChanged`, `SelectionMode`, `Sorted`, `UseTabStops`
+- `ListControl`: `DataSource`, `DataSourceChanged`, `DisplayMember`, `DisplayMemberChanged`, `Format`, `FormatInfo`, `FormatInfoChanged`, `FormatString`, `FormatStringChanged`, `FormattingEnabled`, `FormattingEnabledChanged`, `SelectedIndex`, `SelectedValue`, `SelectedValueChanged`, `ValueMember`, `ValueMemberChanged`
 - `ListView`: `Activation`, `AfterLabelEdit`, `Alignment`, `BackgroundImageTiled`, `BeforeLabelEdit`, `BorderStyle`, `CacheVirtualItems`, `CheckBoxes`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `GridLines`, `GroupCollapsedStateChanged`, `GroupImageList`, `GroupTaskLinkClick`, `HeaderStyle`, `HotTracking`, `HoverSelection`, `ItemActivate`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `LabelEdit`, `LabelWrap`, `LargeImageList`, `OwnerDraw`, `RetrieveVirtualItem`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SearchForVirtualItem`, `SelectedIndexChanged`, `ShowGroups`, `ShowItemToolTips`, `SmallImageList`, `Sorting`, `StateImageList`, `TileSize`, `VirtualItemsSelectionRangeChanged`, `VirtualListSize`, `VirtualMode`
 - `MainMenu`: `Collapse`, `RightToLeft`
 - `MaskedTextBox`: `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `Culture`, `CutCopyMaskFormat`, `HidePromptOnLeave`, `InsertKeyMode`, `IsOverwriteModeChanged`, `Mask`, `MaskChanged`, `MaskInputRejected`, `PasswordChar`, `PromptChar`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `SelectedText`, `SkipLiterals`, `TextAlign`, `TextAlignChanged`, `TextMaskFormat`, `TypeValidationCompleted`, `UseSystemPasswordChar`

@@ -487,7 +487,7 @@ public partial class ListView : OwnerDrawnControl {
 
   /// <summary>
   /// Replaces the rows from a model sequence (one-way binding convenience, the
-  /// <see cref="ListBox.DataSource"/> parity for this control). Because a row here is a structured
+  /// <see cref="ListControl.DataSource"/> parity for this control). Because a row here is a structured
   /// <see cref="ListViewItem"/> rather than a single display string, the mapping is a
   /// reflection-free item factory instead of a display selector. Each produced item whose
   /// <see cref="ListViewItem.Tag"/> the factory left <see langword="null"/> gets its source model

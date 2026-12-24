@@ -543,8 +543,13 @@ public partial class ListBox {
 
   /// <summary>Puts a newly added or replaced item where <see cref="Sorted"/> wants it.</summary>
   private void PlaceSorted(ListChangedEventArgs e) {
-    if (_extras is { Sorted: true, Sorting: false } && e.ChangeType is ListChangeType.Added or ListChangeType.Replaced)
+    if (_extras is not { Sorted: true, Sorting: false })
+      return;
+
+    if (e.ChangeType is ListChangeType.Added or ListChangeType.Replaced)
       ItemSorting.Place(this.Items, e.Index, this.DisplaySelector);
+    else if (e.ChangeType == ListChangeType.Reset && this.Items.Count > 1)
+      this.SortItems(); // a whole new set of items, as a rebound data source brings
   }
 
   /// <summary>Follows an item change in the parts: measured heights, the widest row.</summary>

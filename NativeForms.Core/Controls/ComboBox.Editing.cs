@@ -100,7 +100,7 @@ public partial class ComboBox {
   public void SelectAll() => _editor?.SelectAll();
 
   /// <summary>
-  /// Opens a batch of <see cref="Items"/> changes. The combo repaints at the next frame however many
+  /// Opens a batch of <see cref="ListControl.Items"/> changes. The combo repaints at the next frame however many
   /// items changed in between, so there is nothing to hold back; the pair is there so a batch reads
   /// the same as in WinForms.
   /// </summary>
