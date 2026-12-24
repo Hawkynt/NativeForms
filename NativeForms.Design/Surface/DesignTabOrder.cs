@@ -12,7 +12,9 @@ namespace Hawkynt.NativeForms.Design;
 public static class DesignTabOrder {
   /// <summary>
   /// Whether a shown component takes part in the tab order: a control that is a tab stop, a label (it
-  /// forwards its access key to the control after it), or a container holding any of these.
+  /// forwards its access key to the control after it), a radio button (Tab reaches its group through the
+  /// checked one, or the first, and the arrows walk the rest in this order), or a container holding any
+  /// of these.
   /// </summary>
   public static bool TakesPart(DesignScene scene, string name) {
     ArgumentNullException.ThrowIfNull(scene);
@@ -20,7 +22,7 @@ public static class DesignTabOrder {
     if (name == DesignDocument.RootName || scene.Find(name) is not { } control)
       return false;
 
-    return control is Label || control.TabStop || scene.ChildrenOf(name).Any(c => TakesPart(scene, c));
+    return control is Label or RadioButton || control.TabStop || scene.ChildrenOf(name).Any(c => TakesPart(scene, c));
   }
 
   /// <summary>Whether a container lays its children out right to left: its own <c>RightToLeft</c>, inherited from its parents.</summary>
