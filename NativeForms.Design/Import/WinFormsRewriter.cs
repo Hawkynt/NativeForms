@@ -44,10 +44,14 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     return rewritten.ToFullString();
   }
 
-  private void Record(SyntaxNode node, string item, string reason, MigrationOutcome outcome = MigrationOutcome.Adjusted)
-    => report.Add(new(model.SyntaxTree.FilePath, node.GetLocation().GetLineSpan().StartLinePosition.Line + 1, item, outcome, reason) {
+  private void Record(SyntaxNode node, string item, string reason, MigrationOutcome outcome = MigrationOutcome.Adjusted) {
+    var entry = new MigrationItem(model.SyntaxTree.FilePath, node.GetLocation().GetLineSpan().StartLinePosition.Line + 1, item, outcome, reason) {
       Original = outcome == MigrationOutcome.Mapped ? null : node.ToString(),
-    });
+    };
+    report.Add(entry);
+    if (_drawingMethod is { } method)
+      this.DrawingItems[method].Add(entry);
+  }
 
   private static string Simple(string name) => name[(name.LastIndexOf('.') + 1)..];
 
@@ -86,6 +90,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   private string? TargetType(string? type) {
     if (type is null)
       return null;
+    if (this.DrawingTarget(type) is { } drawn)
+      return drawn;
     if (!WinFormsMapping.IsFramework(type))
       return Mapping.FindType(type) is { IsThirdParty: true } thirdParty ? thirdParty.FullTarget
         : Mapping.FindEnum(type) is { } thirdPartyEnum ? thirdPartyEnum.Target : null;
@@ -137,7 +143,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   };
 
   public override SyntaxNode? VisitUsingDirective(UsingDirectiveSyntax node) {
-    if (this.SuiteUsing(node))
+    if (this.SuiteUsing(node) || this.DrawingNamespace(node))
       return null;
     if (_metroForm && node.Name?.ToString() == "MetroFramework.Forms") {
       if (node.Alias is null && node.Parent?.ChildNodes().OfType<UsingDirectiveSyntax>().Any(u =>
@@ -176,6 +182,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     if (node.Parent is QualifiedNameSyntax or AliasQualifiedNameSyntax or NameEqualsSyntax or NameColonSyntax
         || node.Parent is MemberAccessExpressionSyntax m && m.Name == node)
       return node;
+    if (node.IsVar && _drawing)
+      return node;
     if ((this.TranslateRead(node, null, node.Identifier.ValueText) ?? this.CompatMember(node, null, node.Identifier.ValueText)) is { } tier)
       return tier;
     var type = this.SourceType(node);
@@ -204,6 +212,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   }
 
   public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) {
+    if (this.DrawingSurface(node) is { } surface)
+      return surface;
     var name = node.Name.Identifier.ValueText;
     var type = this.SourceType(node.Expression);
     if (type is not null && Mapping.FindEnum(type) is { } mapped && mapped.Map(name) is { } member) {

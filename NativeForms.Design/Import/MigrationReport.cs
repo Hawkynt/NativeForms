@@ -53,6 +53,12 @@ public sealed class MigrationReport {
     _items.Add(item);
   }
 
+  /// <summary>Takes back entries about code that ended up kept under <c>#if WINFORMS_ORIGINAL</c> after all.</summary>
+  internal void Remove(IEnumerable<MigrationItem> items) {
+    foreach (var item in items)
+      _items.Remove(item);
+  }
+
   /// <summary>How many entries have an outcome.</summary>
   public int Count(MigrationOutcome outcome) => _items.Count(i => i.Outcome == outcome);
 

@@ -283,6 +283,54 @@ internal sealed class PathPrimitiveTests {
     });
   }
 
+  // ---- paths of several figures (#470) ----------------------------------------------------------
+
+  [Test]
+  public void A_path_with_a_hole_leaves_the_hole_empty_by_the_alternate_rule() {
+    var (recorder, g) = Surface();
+
+    // Two squares wound the same way: alternate (even-odd) leaves the inner one open, as GDI+ does.
+    g.FillPath(_Ink, [new(0, 0), new(10, 0), new(10, 10), new(0, 10), new(3, 3), new(7, 3), new(7, 7), new(3, 7)], [4, 4]);
+
+    var covered = recorder.Covered();
+    Assert.Multiple(() => {
+      Assert.That(covered, Does.Contain(new Point(1, 1)));
+      Assert.That(covered, Does.Not.Contain(new Point(5, 5)), "the hole");
+      Assert.That(covered, Has.Count.EqualTo(100 - 16));
+    });
+  }
+
+  [Test]
+  public void A_path_filled_by_the_winding_rule_fills_a_same_way_inner_figure() {
+    var (recorder, g) = Surface();
+
+    g.FillPath(_Ink, [new(0, 0), new(10, 0), new(10, 10), new(0, 10), new(3, 3), new(7, 3), new(7, 7), new(3, 7)], [4, 4], FillMode.Winding);
+
+    Assert.That(recorder.Covered(), Has.Count.EqualTo(100));
+  }
+
+  [Test]
+  public void Separate_figures_of_a_path_are_each_filled_and_a_short_figure_is_skipped() {
+    var (recorder, g) = Surface();
+
+    g.FillPath(_Ink, [new(0, 0), new(4, 0), new(4, 4), new(0, 4), new(20, 20), new(30, 30), new(10, 0), new(14, 0), new(14, 4), new(10, 4)], [4, 2, 4]);
+
+    var covered = recorder.Covered();
+    Assert.Multiple(() => {
+      Assert.That(covered, Has.Count.EqualTo(32));
+      Assert.That(covered, Does.Contain(new Point(12, 2)));
+    });
+  }
+
+  [Test]
+  public void Figure_lengths_beyond_the_points_fill_only_the_points_there_are() {
+    var (recorder, g) = Surface();
+
+    g.FillPath(_Ink, [new(0, 0), new(4, 0), new(4, 4), new(0, 4)], [4, 9]);
+
+    Assert.That(recorder.Covered(), Has.Count.EqualTo(16));
+  }
+
   // ---- Bezier -----------------------------------------------------------------------------------
 
   [Test]
@@ -349,6 +397,7 @@ internal sealed class PathPrimitiveTests {
     g.DrawPolyline(_Ink, [new(0, 0), new(4, 0), new(4, 4)], 2, DashStyle.Dot);
     g.DrawPolygon(_Ink, [new(0, 0), new(4, 0), new(4, 4)]);
     g.FillPolygon(_Ink, [new(0, 0), new(4, 0), new(4, 4)]);
+    g.FillPath(_Ink, [new(0, 0), new(4, 0), new(4, 4), new(5, 5), new(6, 5), new(6, 6)], [3, 3]);
     g.DrawBezier(_Ink, new(0, 0), new(1, 5), new(3, 5), new(4, 0));
     g.DrawLine(_Ink, 0, 0, 9, 0, 1, DashStyle.Dash);
     g.DrawLine(_Ink, 0, 0, 9, 0, 1, DashStyle.Solid);
@@ -357,6 +406,7 @@ internal sealed class PathPrimitiveTests {
       "polyline #FF0A141E 0,0 4,0 4,4 t2 Dot",
       "polygon #FF0A141E 0,0 4,0 4,4 t1",
       "fillpolygon #FF0A141E 0,0 4,0 4,4",
+      "fillpath #FF0A141E 0,0 4,0 4,4 | 5,5 6,5 6,6 Alternate",
       "bezier #FF0A141E 0,0 1,5 3,5 4,0 t1",
       "line #FF0A141E 0,0 9,0 t1 Dash",
       "line #FF0A141E 0,0-9,0",
@@ -372,6 +422,7 @@ internal sealed class PathPrimitiveTests {
 
     void Paint(ReadOnlySpan<Point> points) {
       g.FillPolygon(_Ink, points);
+      g.FillPath(_Ink, points, [3, 2], FillMode.Alternate);
       g.DrawPolygon(_Ink, points, 1, DashStyle.DashDot);
       g.DrawBezier(_Ink, new(0, 0), new(0, 40), new(40, 40), new(40, 0), 2, DashStyle.Dot);
       g.DrawLine(_Ink, 0, 0, 30, 30, 1, DashStyle.Dash);

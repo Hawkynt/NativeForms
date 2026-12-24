@@ -335,6 +335,41 @@ internal sealed class Win32Graphics : IGraphics {
   }
 
   /// <inheritdoc/>
+  public unsafe void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3 || color.A == 0)
+      return;
+
+    var graphics = Win32Smooth.Begin(this._hdc, stroke: false);
+    if (graphics == 0) {
+      Strokes.FillPath(this, color, points, figureLengths, fillMode);
+      return;
+    }
+
+    var mode = fillMode == FillMode.Alternate ? NativeMethods.FillModeAlternate : NativeMethods.FillModeWinding;
+    var brush = Win32Smooth.Brush(color);
+    if (brush != 0 && NativeMethods.GdipCreatePath(mode, out var path) == 0) {
+      fixed (Point* first = points) {
+        var offset = 0;
+        foreach (var length in figureLengths) {
+          var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+          if (count >= 3)
+            NativeMethods.GdipAddPathPolygonI(path, first + offset, count);
+          offset += count;
+          if (offset >= points.Length)
+            break;
+        }
+      }
+
+      NativeMethods.GdipFillPath(graphics, brush, path);
+      NativeMethods.GdipDeletePath(path);
+    }
+
+    if (brush != 0)
+      Win32Smooth.Release(brush);
+    Win32Smooth.End(graphics);
+  }
+
+  /// <inheritdoc/>
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
     if (thickness <= 0)
       return;

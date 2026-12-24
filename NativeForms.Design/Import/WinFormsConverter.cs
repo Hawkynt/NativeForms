@@ -96,6 +96,8 @@ public static class WinFormsConverter {
     var lists = WinFormsRewriter.ListBindings(original, trees, report);
     var suites = new List<WinFormsSuite>();
     var charting = trees.Any(t => t.GetText(cancellationToken).ToString().Contains(WinFormsRewriter.ChartingMarker, StringComparison.Ordinal));
+    var drawing = new Dictionary<string, List<string>>(ProjectImporter.Paths);
+    var drawingItems = new Dictionary<string, Dictionary<string, List<MigrationItem>>>(ProjectImporter.Paths);
     foreach (var tree in trees) {
       cancellationToken.ThrowIfCancellationRequested();
       var rewriter = new WinFormsRewriter(original.GetSemanticModel(tree), report, formSet.Contains(tree.FilePath), controls.Contains(tree.FilePath), mapping) {
@@ -109,6 +111,10 @@ public static class WinFormsConverter {
       foreach (var suite in rewriter.UsedSuites)
         if (!suites.Contains(suite))
           suites.Add(suite);
+      if (rewriter.DrawingMethods.Count > 0) {
+        drawing[tree.FilePath] = rewriter.DrawingMethods;
+        drawingItems[tree.FilePath] = rewriter.DrawingItems;
+      }
       var before = files[tree.FilePath];
       if (rewritten != before)
         files[tree.FilePath] = rewritten.ReplaceLineEndings(before.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
@@ -116,8 +122,21 @@ public static class WinFormsConverter {
 
     var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
       .Select(s => s.Key).ToHashSet(ProjectImporter.Paths);
-    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted);
+    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted, drawing);
+    // A method kept whole: what the conversion did inside it no longer happens.
+    foreach (var (file, methods) in drawingItems)
+      foreach (var (method, items) in methods)
+        if (!drawing[file].Contains(method))
+          report.Remove(items);
+    // Converted drawing needs the package only where it is compiled, not where it ended up kept under #if.
+    usesCompat |= files.Values.Any(UsesDrawingShim);
     return new(files, forms, report) { UsesCompat = usesCompat, UsesSuites = suites, UsesCharting = charting };
+  }
+
+  private static bool UsesDrawingShim(string text) {
+    const string prefix = "global::" + GdiPlusMapping.ShimNamespace + ".";
+    return text.Contains(prefix, StringComparison.Ordinal) && CSharpSyntaxTree.ParseText(text).GetRoot().DescendantNodes()
+      .Any(n => n is QualifiedNameSyntax or MemberAccessExpressionSyntax && n.ToString().StartsWith(prefix, StringComparison.Ordinal));
   }
 
   private static IEnumerable<MetadataReference> SourceReferences(string? directory, MigrationReport report) {

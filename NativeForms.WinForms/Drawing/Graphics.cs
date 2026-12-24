@@ -1,0 +1,952 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
+using Font = Hawkynt.NativeForms.Drawing.Font;
+
+namespace Hawkynt.NativeForms.WinForms.Drawing;
+
+/// <summary>
+/// GDI+'s <c>System.Drawing.Graphics</c> on top of the toolkit's <see cref="IGraphics"/>, so the painting code of
+/// an imported WinForms project (<c>Paint</c>, <c>DrawItem</c>, <c>OnPaint</c>) keeps its shape. The importer
+/// wraps the handler's surface once per call (<c>using var g = new Graphics(e.Graphics);</c>).
+/// </summary>
+/// <remarks>
+/// <para>Coordinates are floats as in GDI+ and are rounded to device pixels. <see cref="DrawRectangle(Pen, RectangleF)"/>
+/// covers <c>Width + 1</c> by <c>Height + 1</c> pixels, as a GDI+ outline does.</para>
+/// <para>The world transform is applied here: under translation and scale rectangles, ellipses, text and images
+/// stay what they are; under rotation or shear shapes become polygons, while text and images are drawn
+/// unrotated in the box around where they would be.</para>
+/// <para>The clip is a rectangle (a <see cref="Region"/> is clipped to its bounds), pushed on the surface's clip
+/// stack and popped again by <see cref="Dispose"/>, <see cref="ResetClip"/> and <see cref="Restore"/>.</para>
+/// </remarks>
+public sealed class Graphics : IDisposable {
+  private readonly IGraphics _surface;
+  private Affine _transform = Affine.Identity;
+  private RectangleF? _clip;
+  private bool _pushed;
+  private Point[] _buffer = [];
+  private List<PointF>? _scratch;
+
+  /// <summary>Wraps <paramref name="surface"/>.</summary>
+  public Graphics(IGraphics surface) => _surface = surface ?? throw new ArgumentNullException(nameof(surface));
+
+  /// <summary>The toolkit surface drawn on.</summary>
+  public IGraphics Surface => _surface;
+
+  /// <summary>Kept for imported code; every backend anti-aliases curves.</summary>
+  public SmoothingMode SmoothingMode { get; set; }
+
+  /// <summary>Kept for imported code; text is drawn by the platform's own renderer.</summary>
+  public TextRenderingHint TextRenderingHint { get; set; }
+
+  /// <summary><see cref="InterpolationMode.NearestNeighbor"/> draws enlarged images crisp (<see cref="ImageScaling.Crisp"/>); every other mode smooth.</summary>
+  public InterpolationMode InterpolationMode { get; set; }
+
+  /// <summary>Kept for imported code.</summary>
+  public CompositingQuality CompositingQuality { get; set; }
+
+  /// <summary>Kept for imported code; drawing always blends.</summary>
+  public CompositingMode CompositingMode { get; set; }
+
+  /// <summary>Kept for imported code.</summary>
+  public PixelOffsetMode PixelOffsetMode { get; set; }
+
+  /// <summary>Kept for imported code.</summary>
+  public int TextContrast { get; set; } = 4;
+
+  /// <summary>Kept for imported code; drawing is in pixels.</summary>
+  public GraphicsUnit PageUnit { get; set; } = GraphicsUnit.Display;
+
+  /// <summary>Horizontal resolution: 96 dots per inch times the surface's <see cref="IGraphics.DeviceScale"/>.</summary>
+  public float DpiX => (float)(96 * _surface.DeviceScale);
+
+  /// <summary>Vertical resolution: 96 dots per inch times the surface's <see cref="IGraphics.DeviceScale"/>.</summary>
+  public float DpiY => (float)(96 * _surface.DeviceScale);
+
+  // ---- transform ----------------------------------------------------------------------------------
+
+  /// <summary>A copy of the world transform; setting it copies the matrix in.</summary>
+  public Matrix Transform {
+    get => new(_transform);
+    set => _transform = (value ?? throw new ArgumentNullException(nameof(value))).Value;
+  }
+
+  /// <summary>Adds a translation to the world transform.</summary>
+  public void TranslateTransform(float dx, float dy, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Translation(dx, dy), order);
+
+  /// <summary>Adds a scale to the world transform.</summary>
+  public void ScaleTransform(float sx, float sy, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Scaling(sx, sy), order);
+
+  /// <summary>Adds a clockwise rotation to the world transform.</summary>
+  public void RotateTransform(float angle, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Rotation(angle), order);
+
+  /// <summary>Combines the world transform with <paramref name="matrix"/>.</summary>
+  public void MultiplyTransform(Matrix matrix, MatrixOrder order = MatrixOrder.Prepend) {
+    ArgumentNullException.ThrowIfNull(matrix);
+    _transform = _transform.Combine(matrix.Value, order);
+  }
+
+  /// <summary>Resets the world transform to the identity.</summary>
+  public void ResetTransform() => _transform = Affine.Identity;
+
+  // ---- state --------------------------------------------------------------------------------------
+
+  /// <summary>Everything <see cref="Save"/> keeps.</summary>
+  internal readonly record struct State(Affine Transform, RectangleF? Clip, SmoothingMode Smoothing, TextRenderingHint Hint,
+    InterpolationMode Interpolation, CompositingQuality Quality, CompositingMode Compositing, PixelOffsetMode Offset);
+
+  private State Current => new(_transform, _clip, this.SmoothingMode, this.TextRenderingHint, this.InterpolationMode,
+    this.CompositingQuality, this.CompositingMode, this.PixelOffsetMode);
+
+  private void Apply(State state) {
+    _transform = state.Transform;
+    this.SmoothingMode = state.Smoothing;
+    this.TextRenderingHint = state.Hint;
+    this.InterpolationMode = state.Interpolation;
+    this.CompositingQuality = state.Quality;
+    this.CompositingMode = state.Compositing;
+    this.PixelOffsetMode = state.Offset;
+    _clip = state.Clip;
+    this.ApplyClip();
+  }
+
+  /// <summary>Saves the transform, clip and quality settings.</summary>
+  public GraphicsState Save() => new(this.Current);
+
+  /// <summary>Restores what <see cref="Save"/> saved.</summary>
+  public void Restore(GraphicsState gstate) => this.Apply((gstate ?? throw new ArgumentNullException(nameof(gstate))).Saved);
+
+  /// <summary>Saves the state, as <see cref="Save"/>.</summary>
+  public GraphicsContainer BeginContainer() => new(this.Current);
+
+  /// <summary>Restores what <see cref="BeginContainer()"/> saved.</summary>
+  public void EndContainer(GraphicsContainer container) => this.Apply((container ?? throw new ArgumentNullException(nameof(container))).Saved);
+
+  // ---- clip ---------------------------------------------------------------------------------------
+
+  /// <summary>The clip, in world coordinates; infinite when none is set.</summary>
+  public Region Clip {
+    get => _clip is { } clip ? new(this.World(clip)) : new();
+    set => this.SetClip(value ?? throw new ArgumentNullException(nameof(value)), CombineMode.Replace);
+  }
+
+  /// <summary>The clip's bounds in world coordinates.</summary>
+  public RectangleF ClipBounds => this.Clip.GetBounds(this);
+
+  /// <summary>The clip's bounds in world coordinates.</summary>
+  public RectangleF VisibleClipBounds => this.ClipBounds;
+
+  /// <summary>Whether the clip is empty.</summary>
+  public bool IsClipEmpty => _clip is { } clip && (clip.Width <= 0 || clip.Height <= 0);
+
+  /// <summary>Whether the clip is empty.</summary>
+  public bool IsVisibleClipEmpty => this.IsClipEmpty;
+
+  /// <summary>Clips to <paramref name="rect"/>, combined with the current clip by <paramref name="combineMode"/>.</summary>
+  public void SetClip(RectangleF rect, CombineMode combineMode = CombineMode.Replace) => this.Combine(_transform.Bounds(rect), combineMode);
+
+  /// <summary>Clips to <paramref name="rect"/>, combined with the current clip by <paramref name="combineMode"/>.</summary>
+  public void SetClip(Rectangle rect, CombineMode combineMode = CombineMode.Replace) => this.SetClip((RectangleF)rect, combineMode);
+
+  /// <summary>Clips to the bounds of <paramref name="region"/>.</summary>
+  public void SetClip(Region region, CombineMode combineMode) {
+    ArgumentNullException.ThrowIfNull(region);
+    if (!region.Infinite)
+      this.SetClip(region.Box, combineMode);
+    else if (combineMode is CombineMode.Replace or CombineMode.Union)
+      this.ResetClip();
+  }
+
+  /// <summary>Clips to the box around <paramref name="path"/>.</summary>
+  public void SetClip(GraphicsPath path, CombineMode combineMode = CombineMode.Replace) {
+    ArgumentNullException.ThrowIfNull(path);
+    this.SetClip(path.GetBounds(), combineMode);
+  }
+
+  /// <summary>Takes over the clip of <paramref name="g"/>.</summary>
+  public void SetClip(Graphics g, CombineMode combineMode = CombineMode.Replace) {
+    ArgumentNullException.ThrowIfNull(g);
+    if (g._clip is { } clip)
+      this.Combine(clip, combineMode);
+    else if (combineMode is CombineMode.Replace or CombineMode.Union)
+      this.ResetClip();
+  }
+
+  /// <summary>Narrows the clip to <paramref name="rect"/>.</summary>
+  public void IntersectClip(RectangleF rect) => this.SetClip(rect, CombineMode.Intersect);
+
+  /// <summary>Narrows the clip to <paramref name="rect"/>.</summary>
+  public void IntersectClip(Rectangle rect) => this.SetClip(rect, CombineMode.Intersect);
+
+  /// <summary>Narrows the clip to the bounds of <paramref name="region"/>.</summary>
+  public void IntersectClip(Region region) => this.SetClip(region, CombineMode.Intersect);
+
+  /// <summary>Moves the clip.</summary>
+  public void TranslateClip(float dx, float dy) {
+    if (_clip is not { } clip)
+      return;
+    var offset = _transform.ApplyVector(dx, dy);
+    clip.Offset(offset.X, offset.Y);
+    _clip = clip;
+    this.ApplyClip();
+  }
+
+  /// <summary>Moves the clip.</summary>
+  public void TranslateClip(int dx, int dy) => this.TranslateClip((float)dx, dy);
+
+  /// <summary>Removes the clip.</summary>
+  public void ResetClip() {
+    _clip = null;
+    this.ApplyClip();
+  }
+
+  /// <summary>Whether the point lies inside the clip.</summary>
+  public bool IsVisible(PointF point) => _clip is not { } clip || clip.Contains(_transform.Apply(point.X, point.Y));
+
+  /// <summary>Whether the point lies inside the clip.</summary>
+  public bool IsVisible(Point point) => this.IsVisible((PointF)point);
+
+  /// <summary>Whether the point lies inside the clip.</summary>
+  public bool IsVisible(float x, float y) => this.IsVisible(new PointF(x, y));
+
+  /// <summary>Whether the point lies inside the clip.</summary>
+  public bool IsVisible(int x, int y) => this.IsVisible(new PointF(x, y));
+
+  /// <summary>Whether any part of the rectangle lies inside the clip.</summary>
+  public bool IsVisible(RectangleF rect) => _clip is not { } clip || clip.IntersectsWith(_transform.Bounds(rect));
+
+  /// <summary>Whether any part of the rectangle lies inside the clip.</summary>
+  public bool IsVisible(Rectangle rect) => this.IsVisible((RectangleF)rect);
+
+  private void Combine(RectangleF device, CombineMode mode) {
+    _clip = mode switch {
+      CombineMode.Replace or CombineMode.Complement => device,
+      CombineMode.Intersect => _clip is { } clip ? RectangleF.Intersect(clip, device) : device,
+      CombineMode.Union or CombineMode.Xor => _clip is { } clip ? RectangleF.Union(clip, device) : null,
+      _ => _clip,
+    };
+    this.ApplyClip();
+  }
+
+  private void ApplyClip() {
+    if (_pushed) {
+      _surface.PopClip();
+      _pushed = false;
+    }
+
+    if (_clip is { } clip) {
+      _surface.PushClip(Device(clip));
+      _pushed = true;
+    }
+  }
+
+  private RectangleF World(RectangleF device) => _transform.Inverse() is { } inverse ? inverse.Bounds(device) : device;
+
+  /// <summary>Pops the clip this pushed onto the surface.</summary>
+  public void Dispose() {
+    if (_pushed) {
+      _surface.PopClip();
+      _pushed = false;
+    }
+  }
+
+  /// <summary>Does nothing: every call draws at once.</summary>
+  public void Flush() { }
+
+  /// <summary>The colour itself: every surface draws in true colour.</summary>
+  public Color GetNearestColor(Color color) => color;
+
+  // ---- rectangles ---------------------------------------------------------------------------------
+
+  /// <summary>Fills the clip — or, without one, the whole surface — with <paramref name="color"/>.</summary>
+  public void Clear(Color color) => _surface.FillRectangle(color, _clip is { } clip ? Device(clip) : new(0, 0, short.MaxValue, short.MaxValue));
+
+  /// <summary>Fills a rectangle; a <see cref="LinearGradientBrush"/> fills it with a gradient.</summary>
+  public void FillRectangle(Brush brush, RectangleF rect) {
+    ArgumentNullException.ThrowIfNull(brush);
+    if (rect.Width <= 0 || rect.Height <= 0)
+      return;
+
+    if (!_transform.IsAxisAligned) {
+      this.FillFigure(brush.Solid, this.Corners(rect), FillMode.Winding);
+      return;
+    }
+
+    var device = this.DeviceRect(rect);
+    if (brush is not LinearGradientBrush gradient) {
+      _surface.FillRectangle(brush.Solid, device);
+      return;
+    }
+
+    var (direction, start, end) = gradient.Along(rect);
+    var flipped = direction == GradientDirection.Horizontal ? _transform.M11 < 0 : _transform.M22 < 0;
+    _surface.FillGradient(flipped ? end : start, flipped ? start : end, device, direction);
+  }
+
+  /// <summary>Fills a rectangle.</summary>
+  public void FillRectangle(Brush brush, Rectangle rect) => this.FillRectangle(brush, (RectangleF)rect);
+
+  /// <summary>Fills a rectangle.</summary>
+  public void FillRectangle(Brush brush, float x, float y, float width, float height) => this.FillRectangle(brush, new RectangleF(x, y, width, height));
+
+  /// <summary>Fills a rectangle.</summary>
+  public void FillRectangle(Brush brush, int x, int y, int width, int height) => this.FillRectangle(brush, new RectangleF(x, y, width, height));
+
+  /// <summary>Fills each rectangle.</summary>
+  public void FillRectangles(Brush brush, params RectangleF[] rects) {
+    ArgumentNullException.ThrowIfNull(rects);
+    foreach (var rect in rects)
+      this.FillRectangle(brush, rect);
+  }
+
+  /// <summary>Fills each rectangle.</summary>
+  public void FillRectangles(Brush brush, params Rectangle[] rects) {
+    ArgumentNullException.ThrowIfNull(rects);
+    foreach (var rect in rects)
+      this.FillRectangle(brush, rect);
+  }
+
+  /// <summary>Strokes a rectangle's outline, covering <c>Width + 1</c> by <c>Height + 1</c> pixels as GDI+ does.</summary>
+  public void DrawRectangle(Pen pen, RectangleF rect) {
+    ArgumentNullException.ThrowIfNull(pen);
+    if (!_transform.IsAxisAligned || pen.DashStyle != DashStyle.Solid) {
+      _surface.DrawPolygon(pen.Ink, this.Corners(rect), this.Stroke(pen), pen.DashStyle);
+      return;
+    }
+
+    var device = this.DeviceRect(rect);
+    _surface.DrawRectangle(pen.Ink, new(device.X, device.Y, device.Width + 1, device.Height + 1), this.Stroke(pen));
+  }
+
+  /// <summary>Strokes a rectangle's outline.</summary>
+  public void DrawRectangle(Pen pen, Rectangle rect) => this.DrawRectangle(pen, (RectangleF)rect);
+
+  /// <summary>Strokes a rectangle's outline.</summary>
+  public void DrawRectangle(Pen pen, float x, float y, float width, float height) => this.DrawRectangle(pen, new RectangleF(x, y, width, height));
+
+  /// <summary>Strokes a rectangle's outline.</summary>
+  public void DrawRectangle(Pen pen, int x, int y, int width, int height) => this.DrawRectangle(pen, new RectangleF(x, y, width, height));
+
+  /// <summary>Strokes each rectangle's outline.</summary>
+  public void DrawRectangles(Pen pen, params RectangleF[] rects) {
+    ArgumentNullException.ThrowIfNull(rects);
+    foreach (var rect in rects)
+      this.DrawRectangle(pen, rect);
+  }
+
+  /// <summary>Strokes each rectangle's outline.</summary>
+  public void DrawRectangles(Pen pen, params Rectangle[] rects) {
+    ArgumentNullException.ThrowIfNull(rects);
+    foreach (var rect in rects)
+      this.DrawRectangle(pen, rect);
+  }
+
+  // ---- lines --------------------------------------------------------------------------------------
+
+  /// <summary>Draws a line.</summary>
+  public void DrawLine(Pen pen, float x1, float y1, float x2, float y2) {
+    ArgumentNullException.ThrowIfNull(pen);
+    var a = this.DevicePoint(x1, y1);
+    var b = this.DevicePoint(x2, y2);
+    _surface.DrawLine(pen.Ink, a.X, a.Y, b.X, b.Y, this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Draws a line.</summary>
+  public void DrawLine(Pen pen, int x1, int y1, int x2, int y2) => this.DrawLine(pen, (float)x1, y1, x2, y2);
+
+  /// <summary>Draws a line.</summary>
+  public void DrawLine(Pen pen, PointF pt1, PointF pt2) => this.DrawLine(pen, pt1.X, pt1.Y, pt2.X, pt2.Y);
+
+  /// <summary>Draws a line.</summary>
+  public void DrawLine(Pen pen, Point pt1, Point pt2) => this.DrawLine(pen, (float)pt1.X, pt1.Y, pt2.X, pt2.Y);
+
+  /// <summary>Draws connected lines through the points.</summary>
+  public void DrawLines(Pen pen, params PointF[] points) {
+    ArgumentNullException.ThrowIfNull(pen);
+    _surface.DrawPolyline(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Draws connected lines through the points.</summary>
+  public void DrawLines(Pen pen, params Point[] points) {
+    ArgumentNullException.ThrowIfNull(pen);
+    _surface.DrawPolyline(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Strokes the closed polygon through the points.</summary>
+  public void DrawPolygon(Pen pen, params PointF[] points) {
+    ArgumentNullException.ThrowIfNull(pen);
+    _surface.DrawPolygon(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Strokes the closed polygon through the points.</summary>
+  public void DrawPolygon(Pen pen, params Point[] points) {
+    ArgumentNullException.ThrowIfNull(pen);
+    _surface.DrawPolygon(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Fills the polygon through the points by the alternate rule, as GDI+ does by default.</summary>
+  public void FillPolygon(Brush brush, PointF[] points) => this.FillPolygon(brush, points, FillMode.Alternate);
+
+  /// <summary>Fills the polygon through the points by <paramref name="fillMode"/>.</summary>
+  public void FillPolygon(Brush brush, PointF[] points, FillMode fillMode) {
+    ArgumentNullException.ThrowIfNull(brush);
+    this.FillFigure(brush.Solid, this.DevicePoints(points), fillMode);
+  }
+
+  /// <summary>Fills the polygon through the points by the alternate rule, as GDI+ does by default.</summary>
+  public void FillPolygon(Brush brush, Point[] points) => this.FillPolygon(brush, points, FillMode.Alternate);
+
+  /// <summary>Fills the polygon through the points by <paramref name="fillMode"/>.</summary>
+  public void FillPolygon(Brush brush, Point[] points, FillMode fillMode) {
+    ArgumentNullException.ThrowIfNull(brush);
+    this.FillFigure(brush.Solid, this.DevicePoints(points), fillMode);
+  }
+
+  // ---- ellipses, arcs, pies -----------------------------------------------------------------------
+
+  /// <summary>Fills the ellipse inscribed in the rectangle.</summary>
+  public void FillEllipse(Brush brush, RectangleF rect) {
+    ArgumentNullException.ThrowIfNull(brush);
+    if (_transform.IsAxisAligned) {
+      _surface.FillEllipse(brush.Solid, this.DeviceRect(rect));
+      return;
+    }
+
+    var points = this.Scratch();
+    Geometry.AppendEllipse(points, rect);
+    this.FillFigure(brush.Solid, this.DevicePoints(points), FillMode.Winding);
+  }
+
+  /// <summary>Fills the ellipse inscribed in the rectangle.</summary>
+  public void FillEllipse(Brush brush, Rectangle rect) => this.FillEllipse(brush, (RectangleF)rect);
+
+  /// <summary>Fills the ellipse inscribed in the rectangle.</summary>
+  public void FillEllipse(Brush brush, float x, float y, float width, float height) => this.FillEllipse(brush, new RectangleF(x, y, width, height));
+
+  /// <summary>Fills the ellipse inscribed in the rectangle.</summary>
+  public void FillEllipse(Brush brush, int x, int y, int width, int height) => this.FillEllipse(brush, new RectangleF(x, y, width, height));
+
+  /// <summary>Strokes the ellipse inscribed in the rectangle, covering <c>Width + 1</c> by <c>Height + 1</c> pixels as GDI+ does.</summary>
+  public void DrawEllipse(Pen pen, RectangleF rect) {
+    ArgumentNullException.ThrowIfNull(pen);
+    if (_transform.IsAxisAligned && pen.DashStyle == DashStyle.Solid) {
+      var device = this.DeviceRect(rect);
+      _surface.DrawEllipse(pen.Ink, new(device.X, device.Y, device.Width + 1, device.Height + 1), this.Stroke(pen));
+      return;
+    }
+
+    var points = this.Scratch();
+    Geometry.AppendEllipse(points, rect);
+    _surface.DrawPolygon(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Strokes the ellipse inscribed in the rectangle.</summary>
+  public void DrawEllipse(Pen pen, Rectangle rect) => this.DrawEllipse(pen, (RectangleF)rect);
+
+  /// <summary>Strokes the ellipse inscribed in the rectangle.</summary>
+  public void DrawEllipse(Pen pen, float x, float y, float width, float height) => this.DrawEllipse(pen, new RectangleF(x, y, width, height));
+
+  /// <summary>Strokes the ellipse inscribed in the rectangle.</summary>
+  public void DrawEllipse(Pen pen, int x, int y, int width, int height) => this.DrawEllipse(pen, new RectangleF(x, y, width, height));
+
+  /// <summary>Strokes an arc of the ellipse inscribed in the rectangle, from <paramref name="startAngle"/> through <paramref name="sweepAngle"/> degrees clockwise.</summary>
+  public void DrawArc(Pen pen, RectangleF rect, float startAngle, float sweepAngle) {
+    ArgumentNullException.ThrowIfNull(pen);
+    var points = this.Scratch();
+    Geometry.AppendArc(points, rect, startAngle, sweepAngle);
+    _surface.DrawPolyline(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Strokes an arc.</summary>
+  public void DrawArc(Pen pen, Rectangle rect, float startAngle, float sweepAngle) => this.DrawArc(pen, (RectangleF)rect, startAngle, sweepAngle);
+
+  /// <summary>Strokes an arc.</summary>
+  public void DrawArc(Pen pen, float x, float y, float width, float height, float startAngle, float sweepAngle) => this.DrawArc(pen, new RectangleF(x, y, width, height), startAngle, sweepAngle);
+
+  /// <summary>Strokes an arc.</summary>
+  public void DrawArc(Pen pen, int x, int y, int width, int height, int startAngle, int sweepAngle) => this.DrawArc(pen, new RectangleF(x, y, width, height), startAngle, sweepAngle);
+
+  /// <summary>Strokes a rectangle with rounded corners; <paramref name="radius"/> is each corner's ellipse radius.</summary>
+  public void DrawRoundedRectangle(Pen pen, RectangleF rect, SizeF radius) {
+    ArgumentNullException.ThrowIfNull(pen);
+    var points = this.Scratch();
+    Geometry.AppendRoundedRectangle(points, new(rect.X, rect.Y, rect.Width + 1, rect.Height + 1), radius);
+    _surface.DrawPolygon(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Strokes a rectangle with rounded corners.</summary>
+  public void DrawRoundedRectangle(Pen pen, Rectangle rect, Size radius) => this.DrawRoundedRectangle(pen, (RectangleF)rect, (SizeF)radius);
+
+  /// <summary>Fills a rectangle with rounded corners.</summary>
+  public void FillRoundedRectangle(Brush brush, RectangleF rect, SizeF radius) {
+    ArgumentNullException.ThrowIfNull(brush);
+    var points = this.Scratch();
+    Geometry.AppendRoundedRectangle(points, rect, radius);
+    this.FillFigure(brush.Solid, this.DevicePoints(points), FillMode.Winding);
+  }
+
+  /// <summary>Fills a rectangle with rounded corners.</summary>
+  public void FillRoundedRectangle(Brush brush, Rectangle rect, Size radius) => this.FillRoundedRectangle(brush, (RectangleF)rect, (SizeF)radius);
+
+  /// <summary>Strokes a pie slice: the arc and the two radii.</summary>
+  public void DrawPie(Pen pen, RectangleF rect, float startAngle, float sweepAngle) {
+    ArgumentNullException.ThrowIfNull(pen);
+    _surface.DrawPolygon(pen.Ink, this.DevicePoints(this.Pie(rect, startAngle, sweepAngle)), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Strokes a pie slice.</summary>
+  public void DrawPie(Pen pen, Rectangle rect, float startAngle, float sweepAngle) => this.DrawPie(pen, (RectangleF)rect, startAngle, sweepAngle);
+
+  /// <summary>Strokes a pie slice.</summary>
+  public void DrawPie(Pen pen, float x, float y, float width, float height, float startAngle, float sweepAngle) => this.DrawPie(pen, new RectangleF(x, y, width, height), startAngle, sweepAngle);
+
+  /// <summary>Strokes a pie slice.</summary>
+  public void DrawPie(Pen pen, int x, int y, int width, int height, int startAngle, int sweepAngle) => this.DrawPie(pen, new RectangleF(x, y, width, height), startAngle, sweepAngle);
+
+  /// <summary>Fills a pie slice.</summary>
+  public void FillPie(Brush brush, RectangleF rect, float startAngle, float sweepAngle) {
+    ArgumentNullException.ThrowIfNull(brush);
+    this.FillFigure(brush.Solid, this.DevicePoints(this.Pie(rect, startAngle, sweepAngle)), FillMode.Winding);
+  }
+
+  /// <summary>Fills a pie slice.</summary>
+  public void FillPie(Brush brush, Rectangle rect, float startAngle, float sweepAngle) => this.FillPie(brush, (RectangleF)rect, startAngle, sweepAngle);
+
+  /// <summary>Fills a pie slice.</summary>
+  public void FillPie(Brush brush, float x, float y, float width, float height, float startAngle, float sweepAngle) => this.FillPie(brush, new RectangleF(x, y, width, height), startAngle, sweepAngle);
+
+  /// <summary>Fills a pie slice.</summary>
+  public void FillPie(Brush brush, int x, int y, int width, int height, int startAngle, int sweepAngle) => this.FillPie(brush, new RectangleF(x, y, width, height), startAngle, sweepAngle);
+
+  private List<PointF> Pie(RectangleF rect, float startAngle, float sweepAngle) {
+    var points = this.Scratch();
+    points.Add(new(rect.X + (rect.Width / 2), rect.Y + (rect.Height / 2)));
+    Geometry.AppendArc(points, rect, startAngle, sweepAngle);
+    return points;
+  }
+
+  // ---- curves and paths ---------------------------------------------------------------------------
+
+  /// <summary>Draws a cubic Bezier curve.</summary>
+  public void DrawBezier(Pen pen, PointF pt1, PointF pt2, PointF pt3, PointF pt4) {
+    ArgumentNullException.ThrowIfNull(pen);
+    _surface.DrawBezier(pen.Ink, this.DevicePoint(pt1.X, pt1.Y), this.DevicePoint(pt2.X, pt2.Y), this.DevicePoint(pt3.X, pt3.Y),
+      this.DevicePoint(pt4.X, pt4.Y), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Draws a cubic Bezier curve.</summary>
+  public void DrawBezier(Pen pen, Point pt1, Point pt2, Point pt3, Point pt4) => this.DrawBezier(pen, (PointF)pt1, pt2, pt3, pt4);
+
+  /// <summary>Draws a cubic Bezier curve.</summary>
+  public void DrawBezier(Pen pen, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4)
+    => this.DrawBezier(pen, new PointF(x1, y1), new PointF(x2, y2), new PointF(x3, y3), new PointF(x4, y4));
+
+  /// <summary>Draws connected Bezier curves: a start point, then three points per curve.</summary>
+  public void DrawBeziers(Pen pen, params PointF[] points) {
+    ArgumentNullException.ThrowIfNull(pen);
+    ArgumentNullException.ThrowIfNull(points);
+    var flat = this.Scratch();
+    if (points.Length > 0)
+      flat.Add(points[0]);
+    for (var i = 1; i + 2 < points.Length; i += 3)
+      Geometry.AppendBezier(flat, points[i - 1], points[i], points[i + 1], points[i + 2]);
+    _surface.DrawPolyline(pen.Ink, this.DevicePoints(flat), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Draws connected Bezier curves: a start point, then three points per curve.</summary>
+  public void DrawBeziers(Pen pen, params Point[] points) => this.DrawBeziers(pen, Floats(points));
+
+  /// <summary>Draws a cardinal spline through the points.</summary>
+  public void DrawCurve(Pen pen, PointF[] points, float tension = 0.5f) {
+    ArgumentNullException.ThrowIfNull(pen);
+    var flat = this.Scratch();
+    Geometry.AppendCardinal(flat, points, tension, closed: false);
+    _surface.DrawPolyline(pen.Ink, this.DevicePoints(flat), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Draws a cardinal spline through the points.</summary>
+  public void DrawCurve(Pen pen, Point[] points, float tension = 0.5f) => this.DrawCurve(pen, Floats(points), tension);
+
+  /// <summary>Draws a closed cardinal spline through the points.</summary>
+  public void DrawClosedCurve(Pen pen, PointF[] points) {
+    ArgumentNullException.ThrowIfNull(pen);
+    var flat = this.Scratch();
+    Geometry.AppendCardinal(flat, points, 0.5f, closed: true);
+    _surface.DrawPolygon(pen.Ink, this.DevicePoints(flat), this.Stroke(pen), pen.DashStyle);
+  }
+
+  /// <summary>Draws a closed cardinal spline through the points.</summary>
+  public void DrawClosedCurve(Pen pen, Point[] points) => this.DrawClosedCurve(pen, Floats(points));
+
+  /// <summary>Fills a closed cardinal spline through the points.</summary>
+  public void FillClosedCurve(Brush brush, PointF[] points, FillMode fillmode = FillMode.Alternate, float tension = 0.5f) {
+    ArgumentNullException.ThrowIfNull(brush);
+    var flat = this.Scratch();
+    Geometry.AppendCardinal(flat, points, tension, closed: true);
+    this.FillFigure(brush.Solid, this.DevicePoints(flat), fillmode);
+  }
+
+  /// <summary>Fills a closed cardinal spline through the points.</summary>
+  public void FillClosedCurve(Brush brush, Point[] points, FillMode fillmode = FillMode.Alternate, float tension = 0.5f) => this.FillClosedCurve(brush, Floats(points), fillmode, tension);
+
+  /// <summary>Strokes every figure of the path: a closed figure as a polygon, an open one as a polyline.</summary>
+  public void DrawPath(Pen pen, GraphicsPath path) {
+    ArgumentNullException.ThrowIfNull(pen);
+    ArgumentNullException.ThrowIfNull(path);
+    var width = this.Stroke(pen);
+    for (var f = 0; f < path.FigureCount; ++f) {
+      var (start, count, closed) = path.Figure(f);
+      var points = this.DevicePoints(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(path.Points).Slice(start, count));
+      if (closed)
+        _surface.DrawPolygon(pen.Ink, points, width, pen.DashStyle);
+      else
+        _surface.DrawPolyline(pen.Ink, points, width, pen.DashStyle);
+    }
+  }
+
+  /// <summary>Fills every figure of the path as one shape, by the path's <see cref="GraphicsPath.FillMode"/>.</summary>
+  public void FillPath(Brush brush, GraphicsPath path) {
+    ArgumentNullException.ThrowIfNull(brush);
+    ArgumentNullException.ThrowIfNull(path);
+    var all = this.DevicePoints(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(path.Points));
+    Span<int> lengths = path.FigureCount <= 32 ? stackalloc int[path.FigureCount] : new int[path.FigureCount];
+    for (var f = 0; f < path.FigureCount; ++f)
+      lengths[f] = path.Figure(f).Count;
+    _surface.FillPath(brush.Solid, all, lengths, path.FillMode);
+  }
+
+  /// <summary>Fills the region's bounds.</summary>
+  public void FillRegion(Brush brush, Region region) {
+    ArgumentNullException.ThrowIfNull(region);
+    this.FillRectangle(brush, region.GetBounds(this));
+  }
+
+  // ---- text ---------------------------------------------------------------------------------------
+
+  /// <summary>Draws text inside <paramref name="layoutRectangle"/>, wrapped at its width and aligned as <paramref name="format"/> says.</summary>
+  public void DrawString(string? s, Font font, Brush brush, RectangleF layoutRectangle, StringFormat? format = null) {
+    ArgumentNullException.ThrowIfNull(brush);
+    if (string.IsNullOrEmpty(s))
+      return;
+
+    var text = Prefix(s, format?.HotkeyPrefix ?? HotkeyPrefix.None);
+    if (layoutRectangle.Width <= 0 && layoutRectangle.Height <= 0) {
+      this.DrawString(text, font, brush, layoutRectangle.Location, format);
+      return;
+    }
+
+    var scaled = this.Scaled(font);
+    var device = this.DeviceRect(layoutRectangle);
+    if (layoutRectangle.Width <= 0)
+      device.Width = short.MaxValue;
+    if (layoutRectangle.Height <= 0)
+      device.Height = short.MaxValue;
+    var wrap = format is null || (format.FormatFlags & StringFormatFlags.NoWrap) == 0;
+    this.DrawBlock(text, scaled, brush.Solid, device, (int)(format?.Alignment ?? StringAlignment.Near), (int)(format?.LineAlignment ?? StringAlignment.Near),
+      wrap, Trimming(format?.Trimming ?? StringTrimming.None));
+  }
+
+  /// <summary>Draws text at <paramref name="point"/>: its top left, or, as <paramref name="format"/> aligns it, its centre or far edge.</summary>
+  public void DrawString(string? s, Font font, Brush brush, PointF point, StringFormat? format = null) {
+    ArgumentNullException.ThrowIfNull(brush);
+    if (string.IsNullOrEmpty(s))
+      return;
+
+    var text = Prefix(s, format?.HotkeyPrefix ?? HotkeyPrefix.None);
+    var scaled = this.Scaled(font);
+    var size = this.Measure(text, scaled, int.MaxValue);
+    var origin = this.DevicePoint(point.X, point.Y);
+    var h = (int)(format?.Alignment ?? StringAlignment.Near);
+    var v = (int)(format?.LineAlignment ?? StringAlignment.Near);
+    var box = new Rectangle(origin.X - (h * size.Width / 2), origin.Y - (v * size.Height / 2), size.Width, size.Height);
+    this.DrawBlock(text, scaled, brush.Solid, box, h, v, wrap: false, TextTrimming.None);
+  }
+
+  /// <summary>Draws text with its top left at (<paramref name="x"/>, <paramref name="y"/>).</summary>
+  public void DrawString(string? s, Font font, Brush brush, float x, float y, StringFormat? format = null) => this.DrawString(s, font, brush, new PointF(x, y), format);
+
+  /// <summary>The size the text takes on one line per hard break.</summary>
+  public SizeF MeasureString(string? text, Font font) => this.MeasureString(text, font, 0, null);
+
+  /// <summary>The size the text takes when wrapped at <paramref name="width"/> pixels (0 for no wrapping).</summary>
+  public SizeF MeasureString(string? text, Font font, int width) => this.MeasureString(text, font, width, null);
+
+  /// <summary>The size the text takes when wrapped at <paramref name="width"/> pixels (0 for no wrapping).</summary>
+  public SizeF MeasureString(string? text, Font font, int width, StringFormat? format) {
+    if (string.IsNullOrEmpty(text))
+      return SizeF.Empty;
+
+    var wrap = width > 0 && (format is null || (format.FormatFlags & StringFormatFlags.NoWrap) == 0);
+    return this.Measure(Prefix(text, format?.HotkeyPrefix ?? HotkeyPrefix.None), font, wrap ? width : int.MaxValue);
+  }
+
+  /// <summary>The size the text takes when wrapped at the layout's width.</summary>
+  public SizeF MeasureString(string? text, Font font, SizeF layoutArea) => this.MeasureString(text, font, (int)layoutArea.Width, null);
+
+  /// <summary>The size the text takes when wrapped at the layout's width.</summary>
+  public SizeF MeasureString(string? text, Font font, SizeF layoutArea, StringFormat? stringFormat) => this.MeasureString(text, font, (int)layoutArea.Width, stringFormat);
+
+  /// <summary>The size the text takes on one line per hard break.</summary>
+  public SizeF MeasureString(string? text, Font font, PointF origin, StringFormat? stringFormat) => this.MeasureString(text, font, 0, stringFormat);
+
+  /// <summary>
+  /// Draws <paramref name="text"/> in <paramref name="box"/> (device pixels): one call when it fits on one line,
+  /// otherwise a call per line, wrapped between words at the box's width when <paramref name="wrap"/> is set.
+  /// <paramref name="h"/> and <paramref name="v"/> are 0 near, 1 centre, 2 far.
+  /// </summary>
+  internal void DrawBlock(string text, Font font, Color color, Rectangle box, int h, int v, bool wrap, TextTrimming trimming) {
+    if (!text.Contains('\n', StringComparison.Ordinal) && (!wrap || _surface.MeasureText(text, font).Width <= box.Width)) {
+      _surface.DrawText(text, font, color, box, Alignment(h, v), trimming);
+      return;
+    }
+
+    var lines = this.Lines(text, font, wrap ? box.Width : int.MaxValue);
+    var height = _surface.MeasureText("Ag", font).Height;
+    var total = lines.Count * height;
+    var top = box.Y + (v * (box.Height - total) / 2);
+    for (var i = 0; i < lines.Count; ++i)
+      _surface.DrawText(lines[i], font, color, new(box.X, top + (i * height), box.Width, height), Alignment(h, 0), trimming);
+  }
+
+  internal Size Measure(string text, Font font, int width) {
+    if (!text.Contains('\n', StringComparison.Ordinal)) {
+      var single = _surface.MeasureText(text, font);
+      if (single.Width <= width)
+        return single;
+    }
+
+    var lines = this.Lines(text, font, width);
+    var widest = 0;
+    foreach (var line in lines)
+      widest = Math.Max(widest, _surface.MeasureText(line, font).Width);
+    return new(widest, lines.Count * _surface.MeasureText("Ag", font).Height);
+  }
+
+  /// <summary>The lines of the text: one per hard break, each broken between words where it is wider than <paramref name="width"/>.</summary>
+  private List<string> Lines(string text, Font font, int width) {
+    var lines = new List<string>();
+    foreach (var paragraph in text.ReplaceLineEndings("\n").Split('\n')) {
+      if (width == int.MaxValue || _surface.MeasureText(paragraph, font).Width <= width) {
+        lines.Add(paragraph);
+        continue;
+      }
+
+      var line = "";
+      foreach (var word in paragraph.Split(' ')) {
+        var candidate = line.Length == 0 ? word : line + " " + word;
+        if (line.Length > 0 && _surface.MeasureText(candidate, font).Width > width) {
+          lines.Add(line);
+          line = word;
+        } else
+          line = candidate;
+      }
+
+      lines.Add(line);
+    }
+
+    return lines;
+  }
+
+  internal static ContentAlignment Alignment(int h, int v) => (ContentAlignment)((3 * Math.Clamp(v, 0, 2)) + Math.Clamp(h, 0, 2));
+
+  private static TextTrimming Trimming(StringTrimming trimming) => trimming is StringTrimming.EllipsisCharacter or StringTrimming.EllipsisWord or StringTrimming.EllipsisPath
+    ? TextTrimming.Ellipsis : TextTrimming.None;
+
+  /// <summary>The text without its hotkey ampersands where <paramref name="prefix"/> hides or shows them; <c>&amp;&amp;</c> stays one ampersand.</summary>
+  internal static string Prefix(string text, HotkeyPrefix prefix) {
+    if (prefix == HotkeyPrefix.None || !text.Contains('&', StringComparison.Ordinal))
+      return text;
+
+    var result = new System.Text.StringBuilder(text.Length);
+    for (var i = 0; i < text.Length; ++i) {
+      if (text[i] == '&' && i + 1 < text.Length) {
+        ++i;
+        result.Append(text[i]);
+        continue;
+      }
+
+      if (text[i] != '&')
+        result.Append(text[i]);
+    }
+
+    return result.ToString();
+  }
+
+  internal Font Scaled(Font font) {
+    var scale = MathF.Sqrt(MathF.Abs(_transform.Determinant));
+    return MathF.Abs(scale - 1) < 0.001f ? font : new(font.Family, font.SizeInPoints * scale, font.Style);
+  }
+
+  // ---- images -------------------------------------------------------------------------------------
+
+  /// <summary>Draws the image scaled into the rectangle.</summary>
+  public void DrawImage(IImage image, RectangleF rect) {
+    ArgumentNullException.ThrowIfNull(image);
+    _surface.DrawImage(image, this.DeviceRect(rect), this.InterpolationMode == InterpolationMode.NearestNeighbor ? ImageScaling.Crisp : ImageScaling.Smooth);
+  }
+
+  /// <summary>Draws the image scaled into the rectangle.</summary>
+  public void DrawImage(IImage image, Rectangle rect) => this.DrawImage(image, (RectangleF)rect);
+
+  /// <summary>Draws the image scaled into the rectangle.</summary>
+  public void DrawImage(IImage image, float x, float y, float width, float height) => this.DrawImage(image, new RectangleF(x, y, width, height));
+
+  /// <summary>Draws the image scaled into the rectangle.</summary>
+  public void DrawImage(IImage image, int x, int y, int width, int height) => this.DrawImage(image, new RectangleF(x, y, width, height));
+
+  /// <summary>Draws the image at its own size with its top left at the point.</summary>
+  public void DrawImage(IImage image, float x, float y) {
+    ArgumentNullException.ThrowIfNull(image);
+    this.DrawImage(image, new RectangleF(x, y, image.Width, image.Height));
+  }
+
+  /// <summary>Draws the image at its own size with its top left at the point.</summary>
+  public void DrawImage(IImage image, int x, int y) => this.DrawImage(image, (float)x, y);
+
+  /// <summary>Draws the image at its own size with its top left at the point.</summary>
+  public void DrawImage(IImage image, PointF point) => this.DrawImage(image, point.X, point.Y);
+
+  /// <summary>Draws the image at its own size with its top left at the point.</summary>
+  public void DrawImage(IImage image, Point point) => this.DrawImage(image, (float)point.X, point.Y);
+
+  /// <summary>
+  /// Draws the part <paramref name="srcRect"/> of the image (in its pixels) scaled into <paramref name="destRect"/>:
+  /// the whole image is scaled to match and clipped to the destination.
+  /// </summary>
+  public void DrawImage(IImage image, RectangleF destRect, RectangleF srcRect, GraphicsUnit srcUnit) {
+    ArgumentNullException.ThrowIfNull(image);
+    if (srcRect.Width <= 0 || srcRect.Height <= 0)
+      return;
+
+    var sx = destRect.Width / srcRect.Width;
+    var sy = destRect.Height / srcRect.Height;
+    var whole = new RectangleF(destRect.X - (srcRect.X * sx), destRect.Y - (srcRect.Y * sy), image.Width * sx, image.Height * sy);
+    _surface.PushClip(this.DeviceRect(destRect));
+    this.DrawImage(image, whole);
+    _surface.PopClip();
+  }
+
+  /// <summary>Draws part of the image scaled into the destination.</summary>
+  public void DrawImage(IImage image, Rectangle destRect, Rectangle srcRect, GraphicsUnit srcUnit) => this.DrawImage(image, (RectangleF)destRect, (RectangleF)srcRect, srcUnit);
+
+  /// <summary>Draws part of the image scaled into the destination.</summary>
+  public void DrawImage(IImage image, Rectangle destRect, int srcX, int srcY, int srcWidth, int srcHeight, GraphicsUnit srcUnit)
+    => this.DrawImage(image, destRect, new RectangleF(srcX, srcY, srcWidth, srcHeight), srcUnit);
+
+  /// <summary>Draws part of the image scaled into the destination.</summary>
+  public void DrawImage(IImage image, Rectangle destRect, float srcX, float srcY, float srcWidth, float srcHeight, GraphicsUnit srcUnit)
+    => this.DrawImage(image, destRect, new RectangleF(srcX, srcY, srcWidth, srcHeight), srcUnit);
+
+  /// <summary>Draws the image at its own size with its top left at the point.</summary>
+  public void DrawImageUnscaled(IImage image, Point point) => this.DrawImage(image, point);
+
+  /// <summary>Draws the image at its own size with its top left at the point.</summary>
+  public void DrawImageUnscaled(IImage image, int x, int y) => this.DrawImage(image, x, y);
+
+  /// <summary>Draws the image at its own size with its top left at the rectangle's.</summary>
+  public void DrawImageUnscaled(IImage image, Rectangle rect) => this.DrawImage(image, rect.Location);
+
+  /// <summary>Draws the image at its own size at the rectangle's top left, clipped to the rectangle.</summary>
+  public void DrawImageUnscaledAndClipped(IImage image, Rectangle rect) {
+    ArgumentNullException.ThrowIfNull(image);
+    _surface.PushClip(this.DeviceRect(rect));
+    this.DrawImage(image, rect.Location);
+    _surface.PopClip();
+  }
+
+  /// <summary>Draws the icon scaled into the rectangle.</summary>
+  public void DrawIcon(IImage icon, Rectangle targetRect) => this.DrawImage(icon, targetRect);
+
+  /// <summary>Draws the icon at its own size with its top left at the point.</summary>
+  public void DrawIcon(IImage icon, int x, int y) => this.DrawImage(icon, x, y);
+
+  /// <summary>Draws the icon at its own size at the rectangle's top left, clipped to the rectangle.</summary>
+  public void DrawIconUnstretched(IImage icon, Rectangle targetRect) => this.DrawImageUnscaledAndClipped(icon, targetRect);
+
+  // ---- for ControlPaint and TextRenderer, without a pen or brush ---------------------------------
+
+  internal void Line(Color color, float x1, float y1, float x2, float y2, DashStyle dash = DashStyle.Solid) {
+    var a = this.DevicePoint(x1, y1);
+    var b = this.DevicePoint(x2, y2);
+    _surface.DrawLine(color, a.X, a.Y, b.X, b.Y, Math.Max(1, Round(_transform.LineScale)), dash);
+  }
+
+  internal void Fill(Color color, RectangleF rect) {
+    if (_transform.IsAxisAligned)
+      _surface.FillRectangle(color, this.DeviceRect(rect));
+    else
+      this.FillFigure(color, this.Corners(rect), FillMode.Winding);
+  }
+
+  // ---- device space -------------------------------------------------------------------------------
+
+  private static int Round(float value) => (int)MathF.Floor(value + 0.5f);
+
+  private static Rectangle Device(RectangleF box) => Rectangle.FromLTRB(Round(box.Left), Round(box.Top), Round(box.Right), Round(box.Bottom));
+
+  internal Rectangle DeviceRect(RectangleF rect) => Device(_transform.IsIdentity ? rect : _transform.Bounds(rect));
+
+  internal Point DevicePoint(float x, float y) {
+    var p = _transform.Apply(x, y);
+    return new(Round(p.X), Round(p.Y));
+  }
+
+  private int Stroke(Pen pen) => Math.Max(1, Round(pen.Width * _transform.LineScale));
+
+  private Span<Point> Buffer(int count) {
+    if (_buffer.Length < count)
+      _buffer = new Point[Math.Max(count, _buffer.Length * 2)];
+    return _buffer.AsSpan(0, count);
+  }
+
+  private ReadOnlySpan<Point> DevicePoints(ReadOnlySpan<PointF> points) {
+    var device = this.Buffer(points.Length);
+    for (var i = 0; i < points.Length; ++i)
+      device[i] = this.DevicePoint(points[i].X, points[i].Y);
+    return device;
+  }
+
+  private ReadOnlySpan<Point> DevicePoints(List<PointF> points) => this.DevicePoints(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(points));
+
+  private ReadOnlySpan<Point> DevicePoints(PointF[] points) => this.DevicePoints((ReadOnlySpan<PointF>)(points ?? throw new ArgumentNullException(nameof(points))));
+
+  private ReadOnlySpan<Point> DevicePoints(Point[] points) {
+    ArgumentNullException.ThrowIfNull(points);
+    var device = this.Buffer(points.Length);
+    for (var i = 0; i < points.Length; ++i)
+      device[i] = this.DevicePoint(points[i].X, points[i].Y);
+    return device;
+  }
+
+  private ReadOnlySpan<Point> Corners(RectangleF rect) {
+    var device = this.Buffer(4);
+    device[0] = this.DevicePoint(rect.Left, rect.Top);
+    device[1] = this.DevicePoint(rect.Right, rect.Top);
+    device[2] = this.DevicePoint(rect.Right, rect.Bottom);
+    device[3] = this.DevicePoint(rect.Left, rect.Bottom);
+    return device;
+  }
+
+  private void FillFigure(Color color, ReadOnlySpan<Point> points, FillMode mode) {
+    if (mode == FillMode.Winding) {
+      _surface.FillPolygon(color, points);
+      return;
+    }
+
+    ReadOnlySpan<int> one = [points.Length];
+    _surface.FillPath(color, points, one, mode);
+  }
+
+  private List<PointF> Scratch() {
+    var scratch = _scratch ??= [];
+    scratch.Clear();
+    return scratch;
+  }
+
+  private static PointF[] Floats(Point[] points) {
+    ArgumentNullException.ThrowIfNull(points);
+    var floats = new PointF[points.Length];
+    for (var i = 0; i < points.Length; ++i)
+      floats[i] = points[i];
+    return floats;
+  }
+}

@@ -5,7 +5,7 @@
     <RootNamespace>Hawkynt.NativeForms.WinForms</RootNamespace>
     <PackageId>Hawkynt.NativeForms.WinForms</PackageId>
     <Version>1.0.0</Version>
-    <Description>WinForms compatibility members for NativeForms: the WinForms properties, events and types that imported projects still use and that the toolkit itself does not carry, as C# extension members and small shim types on top of NativeForms. Referenced by projects the NativeForms designer imports from WinForms, only when they use one.</Description>
+    <Description>WinForms compatibility members for NativeForms: the WinForms properties, events and types that imported projects still use and that the toolkit itself does not carry, as C# extension members and small shim types on top of NativeForms, including GDI+ painting (Graphics, Pen, Brush, GraphicsPath, TextRenderer, ControlPaint) over the toolkit's IGraphics. Referenced by projects the NativeForms designer imports from WinForms, only when they use one.</Description>
     <PackageTags>ui;winforms;gui;cross-platform;native;migration;compatibility;aot;trimming</PackageTags>
 
     <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this
@@ -28,6 +28,7 @@
   <ItemGroup>
     <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="Drawing\THIRD-PARTY-NOTICE.winforms.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>

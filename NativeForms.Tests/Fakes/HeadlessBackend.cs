@@ -1888,6 +1888,11 @@ internal sealed class RecordingGraphics : IGraphics {
   /// <summary>Whether every draw so far stayed inside the clip region.</summary>
   public bool StayedInBounds => this.OutOfBoundsOperations.Count == 0;
 
+  private RecordingGraphics RecordStroke(int thickness) {
+    this.StrokeWidths.Add(thickness);
+    return this;
+  }
+
   private void Record(string op, Rectangle bounds) {
     this.Operations.Add(op);
 
@@ -1907,13 +1912,13 @@ internal sealed class RecordingGraphics : IGraphics {
       => this.Record($"fill {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1)
-      => this.Record($"rect {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
+      => this.RecordStroke(thickness).Record($"rect {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void FillEllipse(Color color, Rectangle bounds)
       => this.Record($"fillellipse {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void DrawEllipse(Color color, Rectangle bounds, int thickness = 1)
-      => this.Record($"ellipse {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
+      => this.RecordStroke(thickness).Record($"ellipse {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void FillRoundedRectangle(Color color, Rectangle bounds, int radius)
       => this.Record($"fillround {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} r{radius}", bounds);
@@ -1921,8 +1926,11 @@ internal sealed class RecordingGraphics : IGraphics {
   public void DrawRoundedRectangle(Color color, Rectangle bounds, int radius, int thickness = 1)
       => this.Record($"round {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} r{radius}", bounds);
 
+  /// <summary>The thickness of every solid line, rectangle and ellipse outline, in order; the operation log leaves it out.</summary>
+  public List<int> StrokeWidths { get; } = [];
+
   public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1)
-      => this.Record(
+      => this.RecordStroke(thickness).Record(
           $"line {Hex(color)} {x1},{y1}-{x2},{y2}",
           Rectangle.FromLTRB(Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2) + 1, Math.Max(y1, y2) + 1));
 
@@ -1944,6 +1952,33 @@ internal sealed class RecordingGraphics : IGraphics {
 
   public void FillPolygon(Color color, ReadOnlySpan<Point> points)
       => this.RecordPath("fillpolygon", color, points, 0, DashStyle.Solid);
+
+  /// <summary>Records a path as <c>fillpath #color x,y … | x,y … {mode}</c>, one group of points per figure.</summary>
+  public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.IsEmpty)
+      return;
+
+    var text = new System.Text.StringBuilder($"fillpath {Hex(color)}");
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    int index = 0, figure = 0, inFigure = 0;
+    foreach (var p in points) {
+      if (inFigure == 0 && index > 0)
+        text.Append(" |");
+      text.Append($" {p.X},{p.Y}");
+      left = Math.Min(left, p.X);
+      top = Math.Min(top, p.Y);
+      right = Math.Max(right, p.X);
+      bottom = Math.Max(bottom, p.Y);
+      ++index;
+      if (++inFigure >= (figure < figureLengths.Length ? figureLengths[figure] : int.MaxValue)) {
+        inFigure = 0;
+        ++figure;
+      }
+    }
+
+    text.Append($" {fillMode}");
+    this.Record(text.ToString(), Rectangle.FromLTRB(left, top, right + 1, bottom + 1));
+  }
 
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
     ReadOnlySpan<Point> points = [start, control1, control2, end];

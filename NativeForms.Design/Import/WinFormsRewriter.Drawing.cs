@@ -1,0 +1,169 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
+
+namespace Hawkynt.NativeForms.Design;
+
+// GDI+ painting code (#470). In hand-written C#, a member that draws (it names a GDI+ type or reads a
+// System.Drawing.Graphics) has every GDI+ name written as the compatibility package's shim type, and each
+// e.Graphics read as one Graphics wrapped around the toolkit's IGraphics for the whole call. A member that
+// uses a GDI+ type or member the table does not map is kept under #if WINFORMS_ORIGINAL, naming what it uses.
+internal sealed partial class WinFormsRewriter {
+  private const string Shim = GdiPlusMapping.ShimNamespace;
+  private const string DrawingGraphics = "System.Drawing.Graphics";
+  private static readonly GdiPlusMapping Drawing = GdiPlusMapping.Default;
+  private bool _drawing;
+  private string? _drawingMethod;
+
+  /// <summary>The methods whose drawing was converted; <see cref="ImportDiagnostics"/> keeps one whole when it does not compile.</summary>
+  internal List<string> DrawingMethods { get; } = [];
+
+  /// <summary>What the report says about each of <see cref="DrawingMethods"/>, taken back when the method is kept whole.</summary>
+  internal Dictionary<string, List<MigrationItem>> DrawingItems { get; } = new(StringComparer.Ordinal);
+
+  /// <summary>The shim type of a GDI+ type in hand-written code, or <see langword="null"/>.</summary>
+  private string? DrawingTarget(string type) {
+    if (designer || Drawing.FindType(type) is not { Target: { } target } || target == type)
+      return null;
+
+    // A colour is a colour outside drawing code; only drawing code reads it from the theme.
+    return type == "System.Drawing.SystemColors" && !_drawing ? null : target;
+  }
+
+  /// <summary>
+  /// A member that draws, visited with its GDI+ names converted, or kept when it uses what the table does not
+  /// map; <see langword="null"/> for a member that does not draw.
+  /// </summary>
+  private SyntaxNode? DrawingMember<T>(T node, string name, Func<T, SyntaxNode?> visit) where T : MemberDeclarationSyntax {
+    if (designer || _drawing)
+      return null;
+
+    var (draws, missing) = this.DrawingUse(node);
+    if (!draws)
+      return null;
+    var reason = $"GDI+ members without a NativeForms counterpart: {string.Join(", ", missing)}.";
+    // Without its constructor the form would not even build its controls: convert the rest and let the compiler check point at what is left.
+    if (missing.Count > 0 && node is ConstructorDeclarationSyntax)
+      this.Record(node, name, reason + " Port these by hand.", MigrationOutcome.NeedsAttention);
+    else if (missing.Count > 0)
+      return this.KeepOriginal(node, name, reason);
+
+    if (node is MethodDeclarationSyntax && !this.DrawingItems.ContainsKey(name)) {
+      this.DrawingMethods.Add(name);
+      this.DrawingItems[name] = [];
+      _drawingMethod = name;
+    }
+    _drawing = true;
+    try {
+      return visit(node);
+    } finally {
+      _drawing = false;
+      _drawingMethod = null;
+    }
+  }
+
+  /// <summary>Whether the member draws, and the GDI+ types and members it uses that have no counterpart.</summary>
+  private (bool Draws, SortedSet<string> Missing) DrawingUse(SyntaxNode member) {
+    var draws = false;
+    var missing = new SortedSet<string>(StringComparer.Ordinal);
+    foreach (var name in member.DescendantNodes().OfType<SimpleNameSyntax>()) {
+      var info = model.GetSymbolInfo(name);
+      var symbol = info.Symbol ?? info.CandidateSymbols.FirstOrDefault();
+      switch (symbol) {
+        case INamedTypeSymbol type when GdiPlusMapping.IsDrawingType(type.OriginalDefinition.ToDisplayString()): {
+          var full = type.OriginalDefinition.ToDisplayString();
+          var map = Drawing.FindType(full);
+          if (map is not { IsSupported: true })
+            missing.Add(full);
+          draws |= map is not null && Draws(map);
+          break;
+        }
+        case IMethodSymbol or IPropertySymbol or IFieldSymbol or IEventSymbol when symbol.ContainingType is { } owner: {
+          var full = owner.OriginalDefinition.ToDisplayString();
+          if (GdiPlusMapping.IsDrawingType(full) && Drawing.FindType(full) is { } map) {
+            if (!map.IsSupported)
+              missing.Add(full);
+            else if (symbol is not IMethodSymbol { MethodKind: not MethodKind.Ordinary } && !map.Maps(symbol.Name))
+              missing.Add($"{map.Name}.{symbol.Name}");
+            draws |= Draws(map);
+            break;
+          }
+
+          var type = symbol switch { IMethodSymbol m => m.ReturnType, IPropertySymbol p => p.Type, _ => null };
+          if (type?.ToDisplayString() != DrawingGraphics)
+            break;
+          draws = true;
+          // The surface an event hands to its handler is the one thing that becomes a Graphics; CreateGraphics does not.
+          if (symbol is not IPropertySymbol { Name: "Graphics" })
+            missing.Add($"{owner.Name}.{symbol.Name}");
+          break;
+        }
+      }
+    }
+    return (draws, missing);
+  }
+
+  /// <summary>Whether using the type means the member draws: a shim type, or one with no counterpart; not a colour, point or font.</summary>
+  private static bool Draws(GdiPlusTypeMap map) => map.Target is null || map.Target.StartsWith(Shim + ".", StringComparison.Ordinal);
+
+  /// <summary><c>e.Graphics</c> as the package's Graphics: the handler's local, or a new one around the surface where there is none.</summary>
+  private ExpressionSyntax? DrawingSurface(MemberAccessExpressionSyntax node) {
+    if (!_drawing || !IsSurface(model, node))
+      return null;
+    if (this.SurfaceLocal(node.Expression) is { } local)
+      return IdentifierName(local).WithTriviaFrom(node);
+    return ParseExpression($"new global::{Shim}.Graphics({this.Visit(node.Expression)}.Graphics)").WithTriviaFrom(node);
+  }
+
+  private static bool IsSurface(SemanticModel model, MemberAccessExpressionSyntax node)
+    => node.Name.Identifier.ValueText == "Graphics"
+       && model.GetSymbolInfo(node).Symbol is IPropertySymbol { Type: var type, ContainingType: var owner }
+       && type.ToDisplayString() == DrawingGraphics && !GdiPlusMapping.IsDrawingType(owner.OriginalDefinition.ToDisplayString());
+
+  /// <summary>The local a block-bodied handler wraps its parameter's surface in, or <see langword="null"/> when it has no block to hold it.</summary>
+  private string? SurfaceLocal(ExpressionSyntax receiver) {
+    if (receiver is not IdentifierNameSyntax || model.GetSymbolInfo(receiver).Symbol is not IParameterSymbol parameter
+        || parameter.ContainingSymbol.DeclaringSyntaxReferences is not [var reference] || Body(reference.GetSyntax()) is null)
+      return null;
+    return parameter.Name == "e" ? "__graphics" : $"__{parameter.Name}Graphics";
+  }
+
+  private static BlockSyntax? Body(SyntaxNode function) => function switch {
+    BaseMethodDeclarationSyntax m => m.Body,
+    LocalFunctionStatementSyntax l => l.Body,
+    AnonymousFunctionExpressionSyntax a => a.Block,
+    AccessorDeclarationSyntax a => a.Body,
+    _ => null,
+  };
+
+  /// <summary>The statements that open a function's block: one Graphics per parameter whose surface it draws on, disposed when the call ends.</summary>
+  private IEnumerable<StatementSyntax> SurfaceLocals(BlockSyntax original) {
+    if (!_drawing || original.Parent is null || Body(original.Parent) != original)
+      yield break;
+
+    var seen = new HashSet<string>(StringComparer.Ordinal);
+    foreach (var access in original.DescendantNodes().OfType<MemberAccessExpressionSyntax>()) {
+      if (!IsSurface(model, access) || this.SurfaceLocal(access.Expression) is not { } local
+          || model.GetSymbolInfo(access.Expression).Symbol is not IParameterSymbol parameter
+          || parameter.ContainingSymbol.DeclaringSyntaxReferences[0].GetSyntax() != original.Parent || !seen.Add(local))
+        continue;
+      yield return ParseStatement($"using var {local} = new global::{Shim}.Graphics({parameter.Name}.Graphics);");
+    }
+  }
+
+  public override SyntaxNode? VisitConstructorDeclaration(ConstructorDeclarationSyntax node)
+    => this.DrawingMember(node, node.Identifier.ValueText, base.VisitConstructorDeclaration) ?? base.VisitConstructorDeclaration(node);
+
+  public override SyntaxNode? VisitPropertyDeclaration(PropertyDeclarationSyntax node)
+    => this.DrawingMember(node, node.Identifier.ValueText, base.VisitPropertyDeclaration) ?? base.VisitPropertyDeclaration(node);
+
+  public override SyntaxNode? VisitFieldDeclaration(FieldDeclarationSyntax node)
+    => this.DrawingMember(node, string.Join(", ", node.Declaration.Variables.Select(v => v.Identifier.ValueText)), base.VisitFieldDeclaration)
+       ?? base.VisitFieldDeclaration(node);
+
+  /// <summary>Whether a using directive only brings in GDI+ names the conversion writes in full.</summary>
+  private bool DrawingNamespace(UsingDirectiveSyntax node)
+    => !designer && node.Alias is null && node.StaticKeyword.IsKind(SyntaxKind.None)
+       && node.Name?.ToString() is "System.Drawing.Drawing2D" or "System.Drawing.Text";
+}
