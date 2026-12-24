@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 58 |
+| mapped | 63 |
 | partial | 19 |
-| unsupported | 16 |
+| unsupported | 11 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 976 |
+| native | 1008 |
 | translate | 47 |
 | compat | 2 |
-| drop | 61 |
+| drop | 63 |
 | unsupported | 81 |
-| not mapped yet | 263 |
+| not mapped yet | 229 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -96,13 +96,13 @@ only where its behaviour is clear.
 | `NotifyIcon` | `NotifyIcon` | mapped | 8/8 | 10/10 |
 | `NumericUpDown` | `NumericUpDown` | mapped | 7/7 | 1/1 |
 | `OpenFileDialog` | `OpenFileDialog` | mapped | 5/5 | – |
-| `PageSetupDialog` | – | unsupported | 0/9 | – |
+| `PageSetupDialog` | `PageSetupDialog` | mapped | 9/9 | – |
 | `Panel` | `Panel` | partial | 1/3 | 0/1 |
 | `PictureBox` | `PictureBox` | mapped | 7/7 | 3/3 |
-| `PrintDialog` | – | unsupported | 0/9 | – |
-| `PrintDocument` | – | unsupported | 0/2 | 0/4 |
-| `PrintPreviewControl` | – | unsupported | 0/7 | 0/1 |
-| `PrintPreviewDialog` | – | unsupported | 0/2 | – |
+| `PrintDialog` | `PrintDialog` | mapped | 9/9 | – |
+| `PrintDocument` | `Printing.PrintDocument` | mapped | 2/2 | 4/4 |
+| `PrintPreviewControl` | `PrintPreviewControl` | mapped | 7/7 | 1/1 |
+| `PrintPreviewDialog` | `PrintPreviewDialog` | mapped | 2/2 | – |
 | `ProgressBar` | `ProgressBar` | mapped | 7/7 | 1/1 |
 | `PropertyGrid` | `PropertyGrid` | mapped | 29/29 | 6/6 |
 | `RadioButton` | `RadioButton` | mapped | 4/4 | 2/2 |
@@ -154,11 +154,6 @@ only where its behaviour is clear.
 | `DataGridTextBox` | placeholder | Removed from .NET along with DataGrid. |
 | `DataGridViewComboBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
 | `DataGridViewTextBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
-| `PageSetupDialog` | `#if WINFORMS_ORIGINAL` | No printing support. |
-| `PrintDialog` | `#if WINFORMS_ORIGINAL` | No printing support. |
-| `PrintDocument` | `#if WINFORMS_ORIGINAL` | No printing support. |
-| `PrintPreviewControl` | placeholder | No printing support. |
-| `PrintPreviewDialog` | `#if WINFORMS_ORIGINAL` | No printing support. |
 | `ThreadExceptionDialog` | `#if WINFORMS_ORIGINAL` | Created in code, not designed; NativeForms has no stock exception dialog. |
 | `ToolStripContainer` | placeholder | No tool strip container (docking tool strips at the form's edges) yet. |
 | `ToolStripContentPanel` | placeholder | Part of ToolStripContainer. |
@@ -762,6 +757,13 @@ Derives from `FileDialog`.
 - Properties:
   - mapped: `Multiselect`, `ReadOnlyChecked`, `SelectReadOnly`, `ShowPreview`, `ShowReadOnly`
 
+### `PageSetupDialog` → `PageSetupDialog` (mapped)
+
+Derives from `CommonDialog`.
+
+- Properties:
+  - mapped: `AllowMargins`, `AllowOrientation`, `AllowPaper`, `AllowPrinter`, `Document`, `EnableMetric`, `MinMargins`, `ShowHelp`, `ShowNetwork`
+
 ### `Panel` → `Panel` (partial)
 
 Derives from `ScrollableControl`.
@@ -787,6 +789,44 @@ Derives from `Control`.
   - dropped:
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+
+### `PrintDialog` → `PrintDialog` (mapped)
+
+Derives from `CommonDialog`.
+
+- Properties:
+  - mapped: `AllowCurrentPage`, `AllowPrintToFile`, `AllowSelection`, `AllowSomePages`, `Document`, `PrintToFile`, `ShowHelp`, `ShowNetwork`, `UseEXDialog`
+
+### `PrintDocument` → `Printing.PrintDocument` (mapped)
+
+- Properties:
+  - mapped: `DocumentName`, `OriginAtMargins`
+
+- Events:
+  - mapped: `BeginPrint`, `EndPrint`, `QueryPageSettings`
+  - mapped with a difference:
+    - `PrintPage`: The handler draws on PrintPageEventArgs.Graphics, an IGraphics in hundredths of an inch; GDI+ calls in its body need the System.Drawing translation (#470).
+
+### `PrintPreviewControl` → `PrintPreviewControl` (mapped)
+
+Derives from `Control`.
+
+- Properties:
+  - mapped: `AutoZoom`, `Columns`, `Document`, `Rows`, `StartPage`, `Zoom`
+  - dropped:
+    - `UseAntiAlias`: The preview always draws pages anti-aliased, as every backend draws text and curves; there is no aliased mode to choose.
+
+- Events:
+  - mapped: `StartPageChanged`
+
+### `PrintPreviewDialog` → `PrintPreviewDialog` (mapped)
+
+Derives from `Form`.
+
+- Properties:
+  - mapped: `Document`
+  - dropped:
+    - `UseAntiAlias`: The preview always draws pages anti-aliased, as every backend draws text and curves; there is no aliased mode to choose.
 
 ### `ProgressBar` → `ProgressBar` (mapped)
 
