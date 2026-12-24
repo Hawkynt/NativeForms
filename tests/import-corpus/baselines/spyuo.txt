@@ -1,4 +1,5 @@
 Dll/Dll.csproj | AssemblyInfo | Adjusted | 1
+Dll/Dll.csproj | AssemblyVersion | Adjusted | 1
 Dll/Dll.csproj | Hawkynt.NativeForms | Adjusted | 1
 Dll/Dll.csproj | Import | Adjusted | 1
 Dll/Dll.csproj | Project | Adjusted | 1
@@ -22,7 +23,6 @@ Dll/Packets/Normal/PlaySound.cs | CS1069 | NeedsAttention | 3
 Dll/Packets/Normal/PlaySound.cs | System.Windows.Forms | Adjusted | 1
 Dll/Packets/Normal/WorldItem.cs | CS0103 | NeedsAttention | 1
 Dll/Packets/Packet.cs | System.Windows.Forms | Adjusted | 1
-Dll/Properties/AssemblyInfo.cs | CS8357 | NeedsAttention | 1
 Exe/About.cs | CS0115 | NeedsAttention | 1
 Exe/About.cs | CS0117 | NeedsAttention | 1
 Exe/About.cs | CS1061 | NeedsAttention | 1
@@ -82,6 +82,7 @@ Exe/Display.cs | miVendorAnalyze.Index | Adjusted | 1
 Exe/Display.cs | miVendorAnalyzer.Index | Adjusted | 1
 Exe/Exe.csproj | ../Dll/Dll.csproj | Mapped | 1
 Exe/Exe.csproj | AssemblyInfo | Adjusted | 1
+Exe/Exe.csproj | AssemblyVersion | Adjusted | 1
 Exe/Exe.csproj | Hawkynt.NativeForms | Adjusted | 1
 Exe/Exe.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 Exe/Exe.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1

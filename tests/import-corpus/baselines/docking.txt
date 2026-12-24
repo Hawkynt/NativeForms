@@ -103,6 +103,7 @@ DockSample/DockSample.csproj | ../WinFormsUI/ThemeVS2013.csproj | Mapped | 1
 DockSample/DockSample.csproj | ../WinFormsUI/ThemeVS2015.csproj | Mapped | 1
 DockSample/DockSample.csproj | ../WinFormsUI/WinFormsUI.csproj | Mapped | 1
 DockSample/DockSample.csproj | AssemblyInfo | Adjusted | 1
+DockSample/DockSample.csproj | AssemblyVersion | Adjusted | 1
 DockSample/DockSample.csproj | Hawkynt.NativeForms | Adjusted | 1
 DockSample/DockSample.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 DockSample/DockSample.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
@@ -1353,6 +1354,7 @@ Tests/Tests.csproj | ../WinFormsUI/ThemeVS2013.csproj | Mapped | 1
 Tests/Tests.csproj | ../WinFormsUI/ThemeVS2015.csproj | Mapped | 1
 Tests/Tests.csproj | ../WinFormsUI/WinFormsUI.csproj | Mapped | 1
 Tests/Tests.csproj | AssemblyInfo | Adjusted | 1
+Tests/Tests.csproj | AssemblyVersion | Adjusted | 1
 Tests/Tests.csproj | Hawkynt.NativeForms | Adjusted | 1
 Tests/Tests.csproj | Import | Adjusted | 2
 Tests/Tests.csproj | Project | Adjusted | 1
@@ -1367,6 +1369,7 @@ Tests/ThemesTestFixture.cs | System.Windows.Forms | Adjusted | 1
 Tests/ThemesTestFixture.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 Tests2/Tests2.csproj | ../WinFormsUI/WinFormsUI.csproj | Mapped | 1
 Tests2/Tests2.csproj | AssemblyInfo | Adjusted | 1
+Tests2/Tests2.csproj | AssemblyVersion | Adjusted | 1
 Tests2/Tests2.csproj | Import | Adjusted | 2
 Tests2/Tests2.csproj | Project | Adjusted | 1
 Tests2/Tests2.csproj | Reference | Adjusted | 3
@@ -1375,6 +1378,7 @@ Tests2/Tests2.csproj | TargetFrameworkProfile | Adjusted | 1
 Tests2/Tests2.csproj | TargetFrameworkVersion | Adjusted | 1
 Tests3/Tests3.csproj | ../WinFormsUI/WinFormsUI.csproj | Mapped | 1
 Tests3/Tests3.csproj | AssemblyInfo | Adjusted | 1
+Tests3/Tests3.csproj | AssemblyVersion | Adjusted | 1
 Tests3/Tests3.csproj | Import | Adjusted | 2
 Tests3/Tests3.csproj | Project | Adjusted | 1
 Tests3/Tests3.csproj | Reference | Adjusted | 3

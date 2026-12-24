@@ -85,6 +85,7 @@ FastColoredTextBox/FastColoredTextBox.cs | PreferredLineWidth | NeedsAttention |
 FastColoredTextBox/FastColoredTextBox.cs | System.Windows.Forms | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | TabLength | Adjusted | 6
 FastColoredTextBox/FastColoredTextBox.csproj | AssemblyInfo | Adjusted | 1
+FastColoredTextBox/FastColoredTextBox.csproj | AssemblyVersion | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.csproj | Hawkynt.NativeForms | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.csproj | Import | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.csproj | Project | Adjusted | 1
@@ -5666,6 +5667,7 @@ Tester/SyntaxHighlightingByXmlDescription.Designer.cs | this.label1.Text | Mappe
 Tester/SyntaxHighlightingByXmlDescription.cs | System.Windows.Forms | Adjusted | 1
 Tester/Tester.csproj | ../FastColoredTextBox/FastColoredTextBox.csproj | Mapped | 1
 Tester/Tester.csproj | AssemblyInfo | Adjusted | 1
+Tester/Tester.csproj | AssemblyVersion | Adjusted | 1
 Tester/Tester.csproj | Hawkynt.NativeForms | Adjusted | 1
 Tester/Tester.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 Tester/Tester.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1

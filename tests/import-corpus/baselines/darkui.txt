@@ -93,6 +93,7 @@ DarkUI/Controls/DarkTreeView.cs | CS0534 | NeedsAttention | 2
 DarkUI/Controls/DarkTreeView.cs | CS1069 | NeedsAttention | 7
 DarkUI/Controls/DarkTreeView.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/DarkUI.csproj | AssemblyInfo | Adjusted | 1
+DarkUI/DarkUI.csproj | AssemblyVersion | Adjusted | 1
 DarkUI/DarkUI.csproj | Hawkynt.NativeForms | Adjusted | 1
 DarkUI/DarkUI.csproj | Icons/DockIcons.Designer.cs | Adjusted | 1
 DarkUI/DarkUI.csproj | Icons/DropdownIcons.Designer.cs | Adjusted | 1
@@ -376,6 +377,7 @@ DarkUI/Win32/DockResizeFilter.cs | CS0246 | NeedsAttention | 4
 DarkUI/Win32/DockResizeFilter.cs | System.Windows.Forms | Adjusted | 1
 Example/Example.csproj | ../DarkUI/DarkUI.csproj | Mapped | 1
 Example/Example.csproj | AssemblyInfo | Adjusted | 1
+Example/Example.csproj | AssemblyVersion | Adjusted | 1
 Example/Example.csproj | Hawkynt.NativeForms | Adjusted | 1
 Example/Example.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 Example/Example.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
