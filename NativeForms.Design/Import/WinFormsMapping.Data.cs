@@ -282,7 +282,6 @@ public sealed partial class WinFormsMapping {
           Set = "{value}.Dock = global::Hawkynt.NativeForms.DockStyle.Top; {target}.Controls.Add({value});",
           Get = "global::System.Linq.Enumerable.FirstOrDefault(global::System.Linq.Enumerable.OfType<global::Hawkynt.NativeForms.MenuStrip>({target}.Controls))",
         }, "The MainMenu becomes a MenuStrip docked at the top of the client area. In InitializeComponent the form grows by the strip's height and its other controls move down, so the layout keeps its place (#468)."),
-        Drop("AutoScaleBaseSize", "The .NET Framework 1.x scaling base; NativeForms scales at the form by AutoScaleMode and AutoScaleDimensions."),
       ],
       Events = [
         ..Same("Activated", "AutoSizeChanged", "AutoValidateChanged", "Deactivate", "DpiChanged", "FormClosed", "FormClosing", "HelpButtonClicked", "InputLanguageChanged", "InputLanguageChanging", "Load", "MdiChildActivate"),
