@@ -26,6 +26,7 @@ CustomControlProject.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 
 CustomControlProject.csproj | Project | Adjusted | 1
 CustomControlProject.csproj | TargetFramework | Adjusted | 1
 CustomControlProject.csproj | UseWindowsForms | Adjusted | 1
+CustomControlProject.csproj | app.manifest | Adjusted | 1
 CustomControlProject.csproj | build | Failed | 1
 CustomControlProject.csproj | forms | 3 | 1
 Form1.Designer.cs | AutoScaleDimensions | Mapped | 1

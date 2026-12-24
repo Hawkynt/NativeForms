@@ -5,6 +5,7 @@ CSWinFormDataGridView.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted |
 CSWinFormDataGridView.csproj | Project | Adjusted | 1
 CSWinFormDataGridView.csproj | TargetFramework | Adjusted | 1
 CSWinFormDataGridView.csproj | UseWindowsForms | Adjusted | 1
+CSWinFormDataGridView.csproj | app.manifest | Adjusted | 1
 CSWinFormDataGridView.csproj | build | Succeeded | 1
 CSWinFormDataGridView.csproj | forms | 5 | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | DataGridView.Location | Same | 1

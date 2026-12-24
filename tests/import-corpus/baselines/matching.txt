@@ -252,6 +252,7 @@ MatchingGame/MatchingGame.csproj | Properties/Settings.Designer.cs | Adjusted | 
 MatchingGame/MatchingGame.csproj | Reference | Adjusted | 13
 MatchingGame/MatchingGame.csproj | TargetFrameworkProfile | Adjusted | 1
 MatchingGame/MatchingGame.csproj | TargetFrameworkVersion | Adjusted | 1
+MatchingGame/MatchingGame.csproj | app.manifest | Adjusted | 1
 MatchingGame/Program.cs | Application.Run | Adjusted | 1
 MatchingGame/Program.cs | EnableVisualStyles | Adjusted | 1
 MatchingGame/Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1

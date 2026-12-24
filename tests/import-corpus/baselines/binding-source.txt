@@ -121,5 +121,6 @@ binding_control_example.csproj | Project | Adjusted | 1
 binding_control_example.csproj | Properties/Settings.Designer.cs | Adjusted | 1
 binding_control_example.csproj | TargetFramework | Adjusted | 1
 binding_control_example.csproj | UseWindowsForms | Adjusted | 1
+binding_control_example.csproj | app.manifest | Adjusted | 1
 binding_control_example.csproj | build | Failed | 1
 binding_control_example.csproj | forms | 3 | 1

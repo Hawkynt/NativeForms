@@ -8,6 +8,7 @@ AppSettingsArchitectureProject.csproj | Project | Adjusted | 1
 AppSettingsArchitectureProject.csproj | Properties/Resources.Designer.cs | Adjusted | 1
 AppSettingsArchitectureProject.csproj | Properties/Settings.Designer.cs | Adjusted | 1
 AppSettingsArchitectureProject.csproj | Reference | Adjusted | 6
+AppSettingsArchitectureProject.csproj | app.manifest | Adjusted | 1
 AppSettingsArchitectureProject.csproj | build | Failed | 1
 AppSettingsArchitectureProject.csproj | forms | 1 | 1
 Form1.Designer.cs | Button.Click | Same | 1

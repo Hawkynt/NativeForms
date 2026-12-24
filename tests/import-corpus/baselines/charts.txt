@@ -907,6 +907,7 @@ ChartSamples.csproj | VerticalTabControl.resx | Adjusted | 2
 ChartSamples.csproj | ViewChangedEvent.resx | Adjusted | 1
 ChartSamples.csproj | ZOrder.resx | Adjusted | 1
 ChartSamples.csproj | ZoomingExtents.resx | Adjusted | 1
+ChartSamples.csproj | app.manifest | Adjusted | 1
 ChartSamples.csproj | build | Failed | 1
 ChartSamples.csproj | forms | 0 | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.cs | CS0103 | NeedsAttention | 5

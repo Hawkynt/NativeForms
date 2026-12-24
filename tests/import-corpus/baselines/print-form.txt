@@ -72,5 +72,6 @@ Sample_print_win_form1.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted 
 Sample_print_win_form1.csproj | Project | Adjusted | 1
 Sample_print_win_form1.csproj | TargetFramework | Adjusted | 1
 Sample_print_win_form1.csproj | UseWindowsForms | Adjusted | 1
+Sample_print_win_form1.csproj | app.manifest | Adjusted | 1
 Sample_print_win_form1.csproj | build | Failed | 1
 Sample_print_win_form1.csproj | forms | 1 | 1

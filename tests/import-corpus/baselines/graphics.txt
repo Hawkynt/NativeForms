@@ -120,5 +120,6 @@ WinFormGraphics.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
 WinFormGraphics.csproj | Project | Adjusted | 1
 WinFormGraphics.csproj | TargetFramework | Adjusted | 1
 WinFormGraphics.csproj | UseWindowsForms | Adjusted | 1
+WinFormGraphics.csproj | app.manifest | Adjusted | 1
 WinFormGraphics.csproj | build | Succeeded | 1
 WinFormGraphics.csproj | forms | 1 | 1

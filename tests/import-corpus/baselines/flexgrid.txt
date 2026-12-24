@@ -12,6 +12,7 @@ FlexGridShowcaseDemo.csproj | NU1202 | NeedsAttention | 5
 FlexGridShowcaseDemo.csproj | Project | Adjusted | 1
 FlexGridShowcaseDemo.csproj | TargetFramework | Adjusted | 1
 FlexGridShowcaseDemo.csproj | UseWindowsForms | Adjusted | 1
+FlexGridShowcaseDemo.csproj | app.manifest | Adjusted | 1
 FlexGridShowcaseDemo.csproj | build | Failed | 1
 FlexGridShowcaseDemo.csproj | forms | 1 | 1
 MainForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this._errorProvider)).BeginInit | Mapped | 1

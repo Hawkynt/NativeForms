@@ -87,5 +87,6 @@ TestVerticalTabsCS.csproj | Properties/Resources.Designer.cs | Adjusted | 1
 TestVerticalTabsCS.csproj | Properties/Settings.Designer.cs | Adjusted | 1
 TestVerticalTabsCS.csproj | Reference | Adjusted | 6
 TestVerticalTabsCS.csproj | TargetFrameworkVersion | Adjusted | 1
+TestVerticalTabsCS.csproj | app.manifest | Adjusted | 1
 TestVerticalTabsCS.csproj | build | Failed | 1
 TestVerticalTabsCS.csproj | forms | 1 | 1

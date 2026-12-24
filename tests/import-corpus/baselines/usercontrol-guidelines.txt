@@ -31,5 +31,6 @@ WinFormsProject1.csproj | TargetFramework | Adjusted | 1
 WinFormsProject1.csproj | UseWindowsForms | Adjusted | 1
 WinFormsProject1.csproj | UserControl1.Designer.cs | Adjusted | 1
 WinFormsProject1.csproj | UserControl1.resx | Adjusted | 1
+WinFormsProject1.csproj | app.manifest | Adjusted | 1
 WinFormsProject1.csproj | build | Succeeded | 1
 WinFormsProject1.csproj | forms | 2 | 1

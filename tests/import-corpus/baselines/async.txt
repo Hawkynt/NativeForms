@@ -6,6 +6,7 @@ AsyncEventHandlers.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
 AsyncEventHandlers.csproj | Project | Adjusted | 1
 AsyncEventHandlers.csproj | TargetFramework | Adjusted | 1
 AsyncEventHandlers.csproj | UseWindowsForms | Adjusted | 1
+AsyncEventHandlers.csproj | app.manifest | Adjusted | 1
 AsyncEventHandlers.csproj | build | Succeeded | 1
 AsyncEventHandlers.csproj | forms | 0 | 1
 FormAsyncEventHandlers.cs | CS1061 | NeedsAttention | 8

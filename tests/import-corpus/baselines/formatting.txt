@@ -165,6 +165,7 @@ FormatUtility.csproj | Project | Adjusted | 1
 FormatUtility.csproj | Resources.Designer.cs | Adjusted | 1
 FormatUtility.csproj | TargetFramework | Adjusted | 1
 FormatUtility.csproj | UseWindowsForms | Adjusted | 1
+FormatUtility.csproj | app.manifest | Adjusted | 1
 FormatUtility.csproj | build | Succeeded | 1
 FormatUtility.csproj | forms | 1 | 1
 Program.cs | Application.Run | Adjusted | 1
