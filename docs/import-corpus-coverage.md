@@ -273,7 +273,6 @@ build is compared through the designer's render; one whose original does not bui
 | fctb | `Tester_CustomTextSourceSample2.Designer.cs` | 0.474 | 0/4 |
 | material | `MaterialSkinExample_MainForm.Designer.cs` | 0.479 | 6/13 |
 | darkui | `DarkUI_Forms_DarkDialog.Designer.cs` | 0.484 | 1/2 |
-| formatting | `Form1.Designer.cs` | 0.490 | 0/12 |
 | fctb | `Tester_CustomStyleSample.Designer.cs` | 0.520 | 2/2 |
 | fctb | `Tester_OpenTypeFontSample.Designer.cs` | 0.520 | 8/8 |
 | fctb | `Tester_Sandbox.Designer.cs` | 0.524 | 0/2 |
@@ -313,6 +312,7 @@ build is compared through the designer's render; one whose original does not bui
 | fctb | `Tester_LazyLoadingSample.Designer.cs` | 0.749 | 1/3 |
 | grid | `MultipleLayeredColumnHeader_MainForm.Designer.cs` | 0.753 | 0/2 |
 | fctb | `Tester_RulerSample.Designer.cs` | 0.756 | 2/2 |
+| formatting | `Form1.Designer.cs` | 0.757 | 0/12 |
 | fctb | `Tester_AutocompleteSample4.Designer.cs` | 0.764 | 2/2 |
 | fctb | `Tester_MarkerToolSample.Designer.cs` | 0.768 | 1/1 |
 | fctb | `Tester_SimplestCodeFoldingSample.Designer.cs` | 0.773 | 2/2 |

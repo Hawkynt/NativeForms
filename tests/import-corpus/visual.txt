@@ -73,7 +73,7 @@ fctb | Tester_SyntaxHighlightingByXmlDescription.Designer.cs | 0.549 | 1/1
 fctb | Tester_TooltipSample.Designer.cs | 0.663 | 2/2
 fctb | Tester_VisibleRangeChangedDelayedSample.Designer.cs | 0.310 | 2/2
 flexgrid | MainForm.Designer.cs | 0.000 | 0/0
-formatting | Form1.Designer.cs | 0.490 | 0/12
+formatting | Form1.Designer.cs | 0.757 | 0/12
 framework | Form1.Designer.cs | 0.733 | 0/1
 graphics | MainForm.Designer.cs | 0.838 | 0/9
 grid | CustomDataGridViewColumn_MainForm.Designer.cs | 0.674 | 0/3
