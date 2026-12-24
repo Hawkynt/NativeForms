@@ -194,6 +194,7 @@ label above the greyed first sub-item.
 
 ## Notes
 
+- **Default size.** A new list view is 121×97, the Windows Forms `DefaultSize`.
 **Virtualization.** Every view paints flat rows: group header rows interleaved with runs of item
 cells (one item per row in Details/List, a rank of cells in the icon views). Without grouping the
 rows are pure arithmetic over the item indices — nothing is materialized; with grouping the display

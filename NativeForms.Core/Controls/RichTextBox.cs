@@ -24,6 +24,9 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 [DesignerCategory("Text input")]
 public class RichTextBox : TextBox {
+  /// <summary>The Windows Forms default of 100×96.</summary>
+  protected override Size DefaultSize => new(100, 96);
+
   private IRichTextBoxPeer? _peer;
 
   /// <summary>The RTF buffered for realization, or <see langword="null"/> when plain <see cref="TextBox.Text"/> rules.</summary>

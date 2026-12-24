@@ -25,6 +25,9 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 [DesignerCategory("Containers and layout")]
 public class TabControl : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 200×100.</summary>
+  protected override Size DefaultSize => new(200, 100);
+
   /// <summary>
   /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
   /// <see cref="NativeForms.RightToLeft.Yes"/>: the tabs run from the right and a side strip moves to the other side. Painting, mouse coordinates and hosted children

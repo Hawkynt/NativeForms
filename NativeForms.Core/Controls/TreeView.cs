@@ -16,6 +16,9 @@ namespace Hawkynt.NativeForms;
 /// multi-selection, and a virtual-mode node API.
 /// </remarks>
 public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
+  /// <summary>The Windows Forms default of 121×97.</summary>
+  protected override Size DefaultSize => new(121, 97);
+
   /// <summary>
   /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
   /// <see cref="NativeForms.RightToLeft.Yes"/>: nodes indent from the right, with their glyphs and icons to the right of the text. Painting, mouse coordinates and hosted children

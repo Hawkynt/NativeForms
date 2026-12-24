@@ -43,6 +43,7 @@ common members of [`Control`](control.md).
 
 ## Notes
 
+- **Default size.** A new flow layout panel is 200×100, the Windows Forms `DefaultSize` (a panel's).
 - The flow never resizes a child — each keeps the `Size` it was given and consumes it plus its
   `Margin` along the flow. A new row (or column) starts below (beside) the tallest (widest)
   child-plus-margin of the previous one.

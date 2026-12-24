@@ -12,6 +12,9 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Common controls")]
 public class RadioButton : ButtonBase {
+  /// <summary>The Windows Forms default of 104×24.</summary>
+  protected override Size DefaultSize => new(104, 24);
+
   /// <inheritdoc/>
   private protected override bool ValidatesBeforeClick => true;
 

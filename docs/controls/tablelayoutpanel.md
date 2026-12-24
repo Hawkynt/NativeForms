@@ -75,6 +75,7 @@ auto-sized tracks). Tracks beyond the styled ones share the remaining space equa
 
 ## Notes
 
+- **Default size.** A new table layout panel is 200×100, the Windows Forms `DefaultSize` (a panel's).
 - **Placement.** Explicit cell assignments are clamped into the grid and marked first; then children
   without one scan row-major for the next run of free cells their spans fit into. A child no free
   cell can hold keeps its bounds untouched. Each placed child fills its cell (or span) minus its

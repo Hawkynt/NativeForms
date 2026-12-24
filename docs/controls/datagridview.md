@@ -292,6 +292,7 @@ error (`NFG002`) rather than a silent no-op.
 
 ## Notes
 
+- **Default size.** A new grid is 240×150, the Windows Forms `DefaultSize`.
 ### Virtualization
 
 Painting, hit-testing and the presentation selectors walk linearly over the visible row window only

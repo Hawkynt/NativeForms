@@ -128,6 +128,7 @@ showing should not change its rendering out from under the user. See [PRD §12](
 
 ## Notes
 
+- **Default size.** A new list box is 120×96, the Windows Forms `DefaultSize`.
 **Virtualization.** `OnPaint` walks only the visible row window (`TopIndex` through
 `TopIndex + VisibleRowCount`, plus one partial row while `IntegralHeight` is off); item count does not
 affect paint cost. The rarely changed settings (owner drawing, columns, extents, sorting, border) live in

@@ -131,6 +131,9 @@ public sealed class PropertyGridRow(string name, Func<string> get, Action<string
 /// </summary>
 [DesignerCategory("Data and visualization")]
 public partial class PropertyGrid : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 130×130.</summary>
+  protected override Size DefaultSize => new(130, 130);
+
   private const int _MinDescriptionHeight = 46; // logical px: the strip's floor at 100 %
   private const int _DescriptionPad = 3;        // logical px above and below the strip's text
   private const int _DescriptionLines = 2;      // description lines the strip has room for

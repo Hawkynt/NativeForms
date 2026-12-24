@@ -143,6 +143,7 @@ re-flattens and repaints; removing the subtree holding the selected node clears 
 
 ## Notes
 
+- **Default size.** A new tree view is 121×97, the Windows Forms `DefaultSize`.
 - **Per-node colours and tips cost nothing until used.** `ForeColor`, `BackColor`, `ToolTipText` and the state image share one holder a node allocates on its first assignment, so a plain node carries a single null reference for all of them. The tree's WinForms-shaped options (`Indent`, `LineColor`, the default and state images, `HideSelection`, owner draw, the node mouse events, …) likewise live in one holder made on the first write. They are honoured by `TreeView`; `TreeListView` paints its rows itself and ignores them for now.
 - **Keys.** `KeyDown`/`KeyPress`/`KeyUp` fire before the tree's own navigation (see [control.md](control.md)), so a handler can claim F2, Delete or F12 with `Handled`.
 

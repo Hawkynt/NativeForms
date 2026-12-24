@@ -1,3 +1,4 @@
+using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.ComponentModel;
@@ -19,6 +20,9 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 [DesignerCategory("Common controls")]
 public partial class TextBox : Control {
+  /// <summary>The Windows Forms default of 100×23 — the height a single-line box has in Segoe UI 9 pt.</summary>
+  protected override Size DefaultSize => new(100, 23);
+
   /// <summary>The platform-standard masking glyph used when <see cref="UseSystemPasswordChar"/> is on.</summary>
   private const char _SystemPasswordChar = '●';
 

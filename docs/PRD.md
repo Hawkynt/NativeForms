@@ -462,6 +462,18 @@ strategy (may differ per platform; note exceptions inline).
       Cocoa share it; Win32 combo and list boxes now report their focus too. The flag is an attached entry
       only when off, the events ride the `SparseEventList`, the arguments are reused: no `Control` field, a
       Tab press allocates nothing (`ControlValidationTests`, `GtkFocusValidationTests`, `FocusModelTests`).
+- [x] Windows Forms default sizes (#606): every control with a WinForms counterpart starts at that
+      counterpart's `DefaultSize` (dotnet/winforms), so a designer file that sets no `Size` shows the control
+      as WinForms does: `Button` 75×23, `CheckBox`/`RadioButton` 104×24, `Label`/`LinkLabel` 100×23,
+      `TextBox`/`MaskedTextBox` 100×23, `RichTextBox` 100×96, `ComboBox` 121×23, `ListBox`/`CheckedListBox`
+      120×96, `ListView`/`TreeView` 121×97, `Panel`/`GroupBox`/`FlowLayoutPanel`/`TableLayoutPanel`/`TabControl`/
+      `TabPage` 200×100, `SplitContainer` 150×100, `Splitter` 3×3, `UserControl` 150×150, `ProgressBar` 100×23,
+      `TrackBar` 104×45, `DateTimePicker` 200×23, `NumericUpDown`/`DomainUpDown` 120×23, `PictureBox` 100×50,
+      `DataGridView` 240×150, `PropertyGrid` 130×130, `WebView` 250×250 (WinForms' `WebBrowser`). Font-derived
+      WinForms heights are their Segoe UI 9 pt values. The anchor engine takes its baseline from the display
+      rectangle a first child is added against, so a container at its default size anchors its children; a
+      `SplitterDistance` set before the form sizes a split container is clamped by that first real size
+      (`DefaultSizeTests`, `AnchorDockTests`, `SplitContainerTests`).
 - [x] `BackgroundImage` and `BackgroundImageLayout` (`ImageLayout`: `None`/`Tile`/`Center`/`Stretch`/`Zoom`,
       default `Tile`) with `BackgroundImageChanged`/`BackgroundImageLayoutChanged` (#440). Laid out as WinForms'
       `ControlPaint` lays it out (converted from its MIT source) and painted over `BackColor` behind the

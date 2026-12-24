@@ -14,6 +14,9 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Common controls")]
 public partial class ListBox : ListControl {
+  /// <summary>The Windows Forms default of 120×96.</summary>
+  protected override Size DefaultSize => new(120, 96);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.List;
 

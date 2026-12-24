@@ -86,6 +86,7 @@ inherited `AutoScroll` (and `AutoScrollMargin`, `AutoScrollMinSize`, `Scroll`, �
 
 ## Notes
 
+- **Default size.** A new tab control is 200×100, the Windows Forms `DefaultSize`.
 - Pages are real nested children — each realizes its own canvas peer, and its children realize as
   native peers inside it. Switching pages only flips peer visibility; removing a page disposes its
   peer tree and restores its stand-alone `Visible` default.

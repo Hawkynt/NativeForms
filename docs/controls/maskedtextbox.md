@@ -93,6 +93,7 @@ Inherits the members of [`TextBox`](textbox.md) (selection API, `ReadOnly`, `Cha
 
 ## Notes
 
+- **Default size.** A new masked text box is 100×23, the Windows Forms `DefaultSize` (a text box's).
 - **A user edit is replayed slot by slot.** The peer reports the text after the edit; the engine works out which characters were removed and which typed (from the caret before the edit) and applies them as WinForms does: in insert mode a typed character shifts the later ones right and a delete shifts them left; in overwrite mode it replaces the slot. An edit that does not fit is reverted to the last valid rendering, the same corrective push `TextBox.CharacterCasing` uses, and raises no `TextChanged`.
 - **A programmatic `Text` is mapped as a whole**: literal positions consume a matching character when one is next (so `"(123) 456-7890"` and `"1234567890"` both fill the phone mask), and a value that does not fit is rejected whatever `RejectInputOnFirstFailure` says.
 - A prompt character stored in a slot reads back as an empty slot.

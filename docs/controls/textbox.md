@@ -90,6 +90,7 @@ Inherits the common members of [`Control`](control.md).
 
 ## Notes
 
+- **Default size.** A new text box is 100×23, the Windows Forms `DefaultSize` (WinForms derives the height from the font: 23 in Segoe UI 9 pt, 20 in the .NET Framework's Microsoft Sans Serif 8.25 pt).
 - Every setting is buffered until realization and flushed into the peer when the native widget is created; writes afterwards forward immediately. `TextBoxTests` pin the whole surface headlessly against the test backend's text-box peer.
 - **Multiline recreates the widget.** Win32 `ES_MULTILINE` is a creation-time style, so flipping `Multiline` on a live control destroys and recreates the HWND (same control id, so `WM_COMMAND` routing survives); GTK swaps between a `GtkEntry` and a `GtkTextView` in a `GtkScrolledWindow`. Peers buffer their state and re-flush it into the fresh widget, so the swap is invisible — text and selection survive.
 - **Platform limits, documented honestly.** Multiline placeholders are owner-drawn: neither Win32's cue banner (`EM_SETCUEBANNER`, single-line `EDIT` only) nor `GtkTextView` offers a native one, so each backend paints it after the widget's own draw while the box is empty — GTK off the view's `draw` signal, Win32 out of the `EDIT` subclass on `WM_PAINT`, into the control's own formatting rectangle so the hint sits where the first typed character will. It stays visible while the box has focus on both, which a cue banner would not. `MaxLength` and password masking are also entry-only on GTK (`GtkTextView` has no native limit or masking).

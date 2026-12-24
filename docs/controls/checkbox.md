@@ -84,6 +84,7 @@ should not change its rendering out from under the user. See
 
 ## Notes
 
+- **Default size.** A new check box is 104×24, the Windows Forms `DefaultSize`.
 - Painted with the platform `ITheme` (`FieldBackground` box, `Accent` checkmark and checked border, `ControlText`/`DisabledText` label), so it matches the host desktop; testable headlessly through the test backend's recording canvas. The 14 px check square itself is drawn by the shared `GlyphRenderer` (`DrawCheckBox`), the same glyph `DateTimePicker`'s check box uses.
 - A left mouse-button release inside the bounds toggles `Checked` (unless `AutoCheck` is off); so does the Space key when focused (the control is focusable). Each user toggle raises `CheckedChanged` and the inherited `Click`.
 - With an `Image`, the icon and text lay out via the shared `ContentLayout` (`ImageBeforeText`, middle-left) in the area right of the glyph; without one, the classic text placement stays untouched.

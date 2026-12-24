@@ -2505,7 +2505,16 @@ public abstract partial class Control {
   }
 
   /// <summary>Routes <see cref="ControlCollection.Add"/> to the <see cref="OnChildAdding"/> hook.</summary>
-  internal void NotifyChildAdding(Control child) => this.OnChildAdding(child);
+  internal void NotifyChildAdding(Control child) {
+    // The anchor engine measures edge moves from the display rectangle a child was added against. A
+    // container that starts at its default size and is never resized before its first child has had
+    // no layout pass to record that rectangle, so it is recorded here; a container without a size
+    // yet keeps "no baseline" and takes its first size without moving anything.
+    if (_layoutBounds == default && this.DisplayRectangle is { Width: > 0, Height: > 0 } display)
+      _layoutBounds = display;
+
+    this.OnChildAdding(child);
+  }
 
   /// <summary>Routes <see cref="ControlCollection.Add"/> to the <see cref="OnChildAdded"/> hook.</summary>
   internal void NotifyChildAdded(Control child) => this.OnChildAdded(child);

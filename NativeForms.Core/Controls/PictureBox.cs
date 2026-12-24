@@ -15,6 +15,9 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Common controls")]
 public partial class PictureBox : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 100×50.</summary>
+  protected override Size DefaultSize => new(100, 50);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Graphic;
 

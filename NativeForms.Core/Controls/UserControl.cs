@@ -20,6 +20,9 @@ namespace Hawkynt.NativeForms;
 /// </example>
 [DesignerBrowsable(false)]
 public class UserControl : Panel {
+  /// <summary>The Windows Forms default of 150×150 — what a user control whose designer sets no size shows at.</summary>
+  protected override Size DefaultSize => new(150, 150);
+
   /// <summary>
   /// The size of the area its controls are laid out in, which a <c>.Designer.cs</c> sets as for a form.
   /// The same as <see cref="Control.Size"/>, as for a <see cref="Form"/>.

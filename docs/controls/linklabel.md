@@ -82,6 +82,7 @@ with no `href`. An activation raises `Click` and then `LinkClicked` with the one
 
 ## Notes
 
+- **Default size.** A new link label is 100×23, the Windows Forms `DefaultSize` it inherits from `Label`.
 - The painted label cuts its caption into runs at every link boundary and line break once per change — text, size, font, alignment, links, image — so painting and hit testing reuse it and a repaint allocates nothing (`PaintAllocationTests`).
 - Text wraps by the `Label` rule. Under `AutoEllipsis` the last line that fits ends in "…", drawn in the colour of the text it stands in for, and the tip shows the whole text.
 - Hit testing is per link: hover and clicks count only on a link's own runs. Over an enabled link the cursor is `Cursors.Hand`.

@@ -18,6 +18,9 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 [DesignerCategory("Data and visualization")]
 public class ProgressBar : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 100×23.</summary>
+  protected override Size DefaultSize => new(100, 23);
+
   /// <summary>
   /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
   /// <see cref="NativeForms.RightToLeft.Yes"/>: the fill grows from the right edge (a vertical bar is unaffected). Painting, mouse coordinates and hosted children
