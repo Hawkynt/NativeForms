@@ -3164,6 +3164,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       imports, forms that fail to open or render, placeholders and the original WinForms types, so a
       sample that fails today ratchets (`ImportCorpusTests`). CI runs the core set; `import-corpus-wide.yml`
       runs the wide set weekly on Linux. `pin.py` pins new sources.
+- [x] Corpus coverage table (#478): `docs/import-corpus-coverage.md`, generated from the baselines, lists
+      for every mapped type how many corpus forms create it and which of its mapped members a converted
+      form sets, and names the untested types and members (`WinFormsMappingTests`).
 - [x] Build the converted corpus against the tree's own packages, never the published pin (#573):
       `run.py` packs Core, the backends, the compat and charting packages once per run as
       `0.0.0-corpus` into a local feed under `artifacts/`; the converter writes that version through

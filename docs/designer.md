@@ -1979,6 +1979,14 @@ Add a `Wide(...)` case to `ImportCorpusTests`, run the sample and commit its `ac
 | `settings` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/ApplicationSettings.Create/CS) (MIT) | Application settings, legacy project | 1 form, build fails |
 | `names-vb` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/get-started/snippets/create-app-visual-studio/vb) (MIT) | VB.NET | import refused (ArgumentException) |
 
+[`import-corpus-coverage.md`](import-corpus-coverage.md) lists which mapped WinForms types and members
+the corpus forms use, and which mapped rows no corpus form exercises yet. It is generated from the
+committed baselines with `docs/winforms-import.md` (`NATIVEFORMS_REGENERATE_DOCS=1` with
+`WinFormsMappingTests`).
+Most of the types still listed as untested there (list boxes, date pickers, up-down controls, track
+bars, masked text boxes, error providers) live in `controls`, which the importer refuses until it can
+follow project references outside the selected folder (#585).
+
 ### Converting WinForms C#
 
 `ProjectImporter` converts WinForms sources during staging. For in-memory use, pass a dictionary
