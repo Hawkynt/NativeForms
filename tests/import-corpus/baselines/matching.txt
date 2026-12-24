@@ -6,10 +6,11 @@ MatchingGame.Logic/MatchingGame.Logic.csproj | TargetFrameworkVersion | Adjusted
 MatchingGame.sln | build | Succeeded | 1
 MatchingGame.sln | forms | 1 | 1
 MatchingGame/MainForm.Designer.cs | Dispose | Adjusted | 1
-MatchingGame/MainForm.Designer.cs | Font | Adjusted | 16
+MatchingGame/MainForm.Designer.cs | Font | Adjusted | 18
 MatchingGame/MainForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
 MatchingGame/MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
 MatchingGame/MainForm.Designer.cs | Form.ClientSize | Same | 1
+MatchingGame/MainForm.Designer.cs | Form.Font | Convert | 1
 MatchingGame/MainForm.Designer.cs | Form.Load | Same | 1
 MatchingGame/MainForm.Designer.cs | Form.Name | Same | 1
 MatchingGame/MainForm.Designer.cs | Form.Text | Same | 1
@@ -45,6 +46,7 @@ MatchingGame/MainForm.Designer.cs | this.AutoScaleDimensions | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.AutoScaleMode | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.ClientSize | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.Controls.Add | Mapped | 1
+MatchingGame/MainForm.Designer.cs | this.Font | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.Load | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.Name | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
