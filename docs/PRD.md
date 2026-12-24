@@ -830,7 +830,10 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Public `BorderStyle` (`None` = frameless editor for application composites, live via
         `SetHasFrame`; packed into an existing flags byte, so no footprint) — the internal
         `FramelessTextBox` is retired and the toolkit's composites use it too (#106)
-  - [x] Single-line editing, `TextChanged` (echo-guarded two-way sync, once per user edit)
+  - [x] Single-line editing, `TextChanged` (echo-guarded two-way sync, once per user edit). While a
+        change is reported the peer gives the edit's start; the Win32 peer measures it against the text
+        before the edit, which it now refreshes after every user edit, not only after a core push (#565,
+        `Win32TextBoxEditStartTests`)
   - [x] `Multiline` (vertical scrollbar; live flip recreates the widget and re-flushes buffered
         text/selection, same control id so `WM_COMMAND` routing survives). A line break is `\n` in
         the core on every backend; the Win32 peer translates to and from the `\r\n` an `EDIT` breaks

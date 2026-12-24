@@ -411,8 +411,9 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
     // EN_CHANGE arrives once the EDIT has finished the edit and moved its caret past what was
     // inserted, so during a change the caret is walked back to where the edit began — the
     // convention ITextBoxPeer.GetSelection promises, and the one a GtkEntry reports natively.
-    // _text still holds the value the core last pushed, which is exactly the pre-edit content —
-    // measured the way the widget counts it, since the difference being taken is the widget's.
+    // _text still holds the content before this edit — the core's last push or the widget's last
+    // reported edit, whichever came later (OnCommand keeps it in step) — measured the way the
+    // widget counts it, since the difference being taken is the widget's.
     if (_inChange)
       start -= Math.Max(0, GetTextLength() - NativeLengthOf(_text));
 
@@ -559,6 +560,11 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
           TextChangedByUser?.Invoke(this, EventArgs.Empty);
         } finally {
           _inChange = false;
+
+          // The edit is the widget's, not a push from the core, so nothing else brings _text up to
+          // date — and GetSelection measures the next edit against it. Left at the core's last push,
+          // the second typed character was taken for two and reported as starting at 0 (#565).
+          _text = this.GetText();
         }
 
         break;
