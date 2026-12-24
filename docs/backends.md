@@ -215,27 +215,27 @@ long time as a font-fallback failure somewhere in the text path — and the pain
 at all. The peer now applies the theme's own font whenever the application named none, which is the
 same font the painter resolves, so a caption and the string drawn beside it agree by construction.
 
-**The placeholder needs the application's own manifest, and so does half the rest of this backend.**
+**The placeholder needs ComCtl32 version 6, and so does half the rest of this backend.**
 A greyed hint inside an `EDIT` is `EM_SETCUEBANNER`, and only ComCtl32 version 6 answers it — that
-assembly re-registers the stock window classes for any process bound to it, so the same `EDIT` is a
-different implementation depending on a declaration made before a line of the program ran. The
-binding is a side-by-side dependency in the process's own manifest, read at load time. The peer sent
-the message all along and an unmanifested process dropped it, so the hint was simply missing from
-every Windows shot while GTK and Cocoa drew theirs. The gallery now ships
-`NativeForms.Demo/app.manifest`, and an application built on this toolkit should copy it: without it
-the process gets the stock controls Windows 2000 shipped — bevelled scroll bars, dithered tracks, no
-cue banner, and no `SysLink` class for a `LinkLabel` to promote onto, so that control quietly stays
-owner-drawn.
+assembly re-registers the stock window classes for any thread bound to it, so the same `EDIT` is a
+different implementation depending on the activation context active when it is created. By default
+that is the process manifest's, and a process whose manifest has no Common-Controls dependency gets the
+stock controls Windows 2000 shipped — flat buttons with a dotted focus rectangle, an etched group box,
+bevelled scroll bars, dithered tracks, no cue banner, and no `SysLink` class for a `LinkLabel` to
+promote onto. Every converted WinForms project looked like that (#602): it had relied on
+`Application.EnableVisualStyles()`, which the importer drops.
 
-There is a second route and it is worth naming, because leaving it out would make the manifest look
-like the only one: `CreateActCtx` over a manifest resource, activated and deactivated around every
-`CreateWindowEx`, which is what Windows Forms' `EnableVisualStyles` does. It is not taken here for
-two reasons. It needs a manifest resource in a file on disk to point at, and the build this toolkit
-exists for is a single-file NativeAOT executable whose only manifest is the process one being argued
-about. And it puts an activate/deactivate pair on the creation path of every widget, to buy per
-window what one declaration buys once, at load, for nothing. Which controls a process gets is also
-the application's decision rather than a library's to make on its behalf, so it is left where the
-declaration is.
+So the backend binds version 6 itself, for any application, the way `EnableVisualStyles` does:
+`CreateActCtx` over a manifest resource, then `ActivateActCtx` (`Win32CommonControls`). Two things
+differ from Windows Forms. The manifest is resource 124 of the system's `shell32.dll`, which declares
+exactly that dependency and has since XP; Windows Forms points at a resource in its own assembly, which
+a single-file NativeAOT executable does not have as a module, and falls back to writing the manifest
+into the temporary directory. And the context is activated once per thread, from the backend's
+constructor and again (a no-op on the same thread) from `CreateWindow`, and never popped, rather than
+around every `CreateWindowEx`: the class binding is made at creation, so one frame costs nothing per
+widget. A process whose own manifest already binds version 6 — the gallery's `NativeForms.Demo/app.manifest`,
+the designer's — gets the same assembly again. Where the resource cannot be used the thread keeps the
+process default, which is the behaviour before.
 
 **A multiline box shows no hint here, and is not given a drawn one.** `EM_SETCUEBANNER` is a
 single-line message and a multiline `EDIT` ignores it, manifest or no manifest. GTK paints the hint

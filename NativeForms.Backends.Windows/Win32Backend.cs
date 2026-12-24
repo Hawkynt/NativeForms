@@ -21,13 +21,18 @@ public sealed partial class Win32Backend : IPlatformBackend {
   /// <remarks>
   /// On Windows this also declares the process DPI-aware, before anything can read a metric: a font,
   /// a text measurement or <see cref="GetDpiScale"/> taken while the process is still unaware is a
-  /// 96-dpi answer the theme snapshot would keep (#45). Elsewhere the backend is only being registered
-  /// and touches no native API.
+  /// 96-dpi answer the theme snapshot would keep (#45). It binds the thread to the themed ComCtl32
+  /// version 6 before it creates a control, with or without an application manifest (#602, see
+  /// <see cref="Win32CommonControls"/>). Elsewhere the backend is only being registered and touches no
+  /// native API.
   /// </remarks>
   public Win32Backend() {
     _current = this;
-    if (OperatingSystem.IsWindows())
-      DeclareDpiAwareness();
+    if (!OperatingSystem.IsWindows())
+      return;
+
+    DeclareDpiAwareness();
+    Win32CommonControls.Activate();
   }
 
   /// <summary>
@@ -160,6 +165,7 @@ public sealed partial class Win32Backend : IPlatformBackend {
   /// <inheritdoc/>
   public IWindowPeer CreateWindow() {
     DeclareDpiAwareness();
+    Win32CommonControls.Activate(); // a no-op unless this thread is not the one that built the backend
     return new WindowPeer();
   }
 
@@ -195,8 +201,9 @@ public sealed partial class Win32Backend : IPlatformBackend {
 
   /// <inheritdoc/>
   /// <remarks>
-  /// <c>SysLink</c> only exists in ComCtl32 version 6, which a process reaches through an application
-  /// manifest — so unlike the stock classes it can genuinely be absent, and then the promotion has to be
+  /// <c>SysLink</c> only exists in ComCtl32 version 6, which a thread reaches through an application
+  /// manifest or <see cref="Win32CommonControls"/> — so unlike the stock classes it can genuinely be
+  /// absent (a Windows where neither works), and then the promotion has to be
   /// declined rather than attempted. Creating the window and discovering the failure later is too late:
   /// the core has committed to the peer by then, and the control would render nothing at all.
   /// </remarks>

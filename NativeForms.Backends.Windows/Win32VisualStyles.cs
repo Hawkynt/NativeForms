@@ -11,9 +11,9 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// </summary>
 /// <remarks>
 /// "On" means what decides it for the stock controls too: the desktop runs a style, the application
-/// has not opted out, and the process is bound to ComCtl32 version 6. An application shipped without
-/// the common-controls manifest gets classic stock controls, so its painted twins must be classic as
-/// well, or the two would disagree side by side. Theme handles are cached per class and DPI and
+/// has not opted out, and the process is bound to ComCtl32 version 6 (its manifest, or the context
+/// <see cref="Win32CommonControls"/> activates). A process left on version 5 gets classic stock controls,
+/// so its painted twins must be classic as well, or the two would disagree side by side. Theme handles are cached per class and DPI and
 /// dropped when the desktop announces a theme change.
 /// </remarks>
 internal static unsafe class Win32VisualStyles {
