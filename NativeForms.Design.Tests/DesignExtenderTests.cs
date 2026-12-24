@@ -6,7 +6,8 @@ namespace Hawkynt.NativeForms.Design.Tests;
 /// </summary>
 [TestFixture]
 internal sealed class DesignExtenderTests {
-  internal const string Form = """
+  // A Windows checkout may give this file \r\n line ends; the edits below splice and split on \n.
+  internal static readonly string Form = """
     namespace Shop;
 
     partial class Entry
@@ -59,7 +60,7 @@ internal sealed class DesignExtenderTests {
         private ErrorProvider errors;
         private HelpProvider help;
     }
-    """;
+    """.ReplaceLineEndings("\n");
 
   private const string I = "        ";
 
