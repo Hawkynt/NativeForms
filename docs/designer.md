@@ -1860,6 +1860,23 @@ before building. An executable that names no manifest gets an `app.manifest` wit
 Common-Controls 6.0 dependency and per-monitor v2 DPI awareness, which `EnableVisualStyles` and
 `SetHighDpiMode` used to supply; one already in the folder is left alone. Conversion reads project XML without running the build steps.
 
+### Third-party controls
+
+Controls from vendor suites come in through mapping files, which name the toolkit type each vendor type
+becomes and what happens to its members. The designer ships files for ScintillaNET, FastColoredTextBox,
+DockPanel Suite, Krypton, ObjectListView and MetroFramework
+([coverage](winforms-import-third-party.md)). Add your own to `.nativeforms/mappings` next to the
+solution or project, to `NativeForms/mappings` in your profile, or name them with `--mapping`:
+
+```sh
+nativeforms-designer import Shop.sln --mapping vendor-grid.json
+```
+
+A converted project drops the suite's packages and gets those the file adds. A broken file stops the
+import and names its file, line and column. Third-party types that no file maps are grouped per vendor
+in the report, with the members the forms use. [The mapping-file reference](winforms-import-mapping-files.md)
+describes the format.
+
 ### Opening WPF, WinUI, MAUI and WebForms views
 
 Use **File > Open** to select a solution, C# project or a single `.xaml`, `.aspx` or `.ascx`

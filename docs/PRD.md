@@ -3294,6 +3294,18 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Import command and wizard (#241). Share conversion, progress, cancellation, optional Release
       build, diagnostic report, open-first-form and jump-to-code logic. Preserve existing reports
       and leave an already converted project untouched. Cover the CLI and wizard with headless tests.
+- [x] Third-party suites through mapping files (#473): a versioned JSON format (`WinFormsMappingFile`, JSON Schema
+      in `docs/schemas`) with everything the built-in table holds (types and bases, every member tier, enum maps,
+      event-args types, packages to drop and add), which the built-in table round-trips through; files from the
+      designer, the profile, the project's `.nativeforms/mappings` and `--mapping`/`ProjectImportOptions.Mappings`,
+      merged in that order; every problem reported with file, line and column, and the import stops. Translate rules
+      use the compiled rows' template engine. Starter files for ScintillaNET and FastColoredTextBox (CodeTextBox),
+      DockPanel Suite (DockPanel/DockContent), Krypton in both namespaces (standard controls, palettes dropped),
+      ObjectListView (ListView, model binding unsupported with reasons) and MetroFramework, each checked against
+      the toolkit and converted, compiled, parsed and rendered from a sample form (`WinFormsShippedMappingTests`,
+      `WinFormsSuiteSampleTests`); unmapped third-party types grouped per vendor with the members used
+      (`WinFormsThirdPartyTests`); `docs/winforms-import-third-party.md` generated from the shipped files.
+      Written-out defaults (#570) are not part of format 1 yet.
 - [ ] Check the import wizard, report navigation and first form interactively on each backend
       (GTK 3 checked, Windows and macOS pending).
 - [x] Pin licensed source files, compare migration outcomes and mapping counts, build and open every

@@ -53,6 +53,8 @@ the committed file.
 | [Startup and memory budgets](performance.md) | Cold start, working set and managed heap measured per profile (`desktop`, `low`, `tiny`) and checked against budgets in CI; the `startup` harness, its scenarios and cgroup limits |
 | [Designer](designer.md) | The designer app (`nativeforms-designer`), launching it from Visual Studio, VS Code and Rider, the `nativeforms-form` item template and its package, the project's own controls in the toolbox, the `.Designer.cs` file convention, how `NativeForms.Design` reads and writes it, and the generated design-time catalog (custom controls in the designer) |
 | [WinForms import mapping](winforms-import.md) | Generated: how each System.Windows.Forms type, property, event and enum maps to NativeForms, mapped, partial or unsupported, and the fallbacks for what is missing |
+| [WinForms import mapping files](winforms-import-mapping-files.md) | The JSON format that maps third-party controls, where files are read from, their precedence and errors |
+| [WinForms import: third-party suites](winforms-import-third-party.md) | Generated: what each shipped mapping file (ScintillaNET, FastColoredTextBox, DockPanel Suite, Krypton, ObjectListView, MetroFramework) covers |
 | [PRD](PRD.md) | The authoritative feature checklist and roadmap |
 
 ## Control reference
