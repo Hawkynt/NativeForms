@@ -1520,6 +1520,7 @@ Tester/CustomHint.Designer.cs | Button.Size | Same | 1
 Tester/CustomHint.Designer.cs | Button.TabIndex | Same | 1
 Tester/CustomHint.Designer.cs | Button.Text | Same | 1
 Tester/CustomHint.Designer.cs | Dispose | Adjusted | 1
+Tester/CustomHint.Designer.cs | LinkLabel.AutoSize | Same | 1
 Tester/CustomHint.Designer.cs | LinkLabel.Location | Same | 1
 Tester/CustomHint.Designer.cs | LinkLabel.Name | Same | 1
 Tester/CustomHint.Designer.cs | LinkLabel.Size | Same | 1
@@ -1538,7 +1539,6 @@ Tester/CustomHint.Designer.cs | button1.UseVisualStyleBackColor | Adjusted | 1
 Tester/CustomHint.Designer.cs | component | Button | 1
 Tester/CustomHint.Designer.cs | component | LinkLabel | 1
 Tester/CustomHint.Designer.cs | component | TextBox | 1
-Tester/CustomHint.Designer.cs | linkLabel1.AutoSize | Fallback | 1
 Tester/CustomHint.Designer.cs | source | Button | 1
 Tester/CustomHint.Designer.cs | source | LinkLabel | 1
 Tester/CustomHint.Designer.cs | source | TextBox | 1
@@ -1560,6 +1560,7 @@ Tester/CustomHint.Designer.cs | this.button1.Size | Mapped | 1
 Tester/CustomHint.Designer.cs | this.button1.TabIndex | Mapped | 1
 Tester/CustomHint.Designer.cs | this.button1.Text | Mapped | 1
 Tester/CustomHint.Designer.cs | this.linkLabel1 | Mapped | 1
+Tester/CustomHint.Designer.cs | this.linkLabel1.AutoSize | Mapped | 1
 Tester/CustomHint.Designer.cs | this.linkLabel1.Location | Mapped | 1
 Tester/CustomHint.Designer.cs | this.linkLabel1.Name | Mapped | 1
 Tester/CustomHint.Designer.cs | this.linkLabel1.Size | Mapped | 1

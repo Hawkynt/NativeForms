@@ -48,7 +48,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.HScrollBar` | `HScrollBar` | 1 | – |
 | `System.Windows.Forms.HelpProvider` | `HelpProvider` | 0 | 0 of 2 |
 | `System.Windows.Forms.ImageList` | `ImageList` | 6 | 1 of 4 |
-| `System.Windows.Forms.Label` | `Label` | 48 | 5 of 14 |
+| `System.Windows.Forms.Label` | `Label` | 48 | 8 of 14 |
 | `System.Windows.Forms.LinkLabel` | `LinkLabel` | 1 | 0 of 8 |
 | `System.Windows.Forms.ListBox` | `ListBox` | 0 | 0 of 15 |
 | `System.Windows.Forms.ListControl` (base) | `ListControl` | 0 | 1 of 16 |
@@ -174,7 +174,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `GroupBox`: `FlatStyle`
 - `HelpProvider`: `HelpNamespace`, `Tag`
 - `ImageList`: `ColorDepth`, `ImageSize`, `Tag`
-- `Label`: `AutoEllipsis`, `AutoSizeChanged`, `FlatStyle`, `Image`, `ImageIndex`, `ImageKey`, `ImageList`, `LiveSetting`, `TextAlignChanged`
+- `Label`: `AutoEllipsis`, `AutoSizeChanged`, `Image`, `ImageKey`, `LiveSetting`, `TextAlignChanged`
 - `LinkLabel`: `ActiveLinkColor`, `DisabledLinkColor`, `LinkArea`, `LinkBehavior`, `LinkClicked`, `LinkColor`, `LinkVisited`, `VisitedLinkColor`
 - `ListBox`: `BorderStyle`, `ColumnWidth`, `DrawItem`, `DrawMode`, `HorizontalExtent`, `HorizontalScrollbar`, `IntegralHeight`, `ItemHeight`, `MeasureItem`, `MultiColumn`, `ScrollAlwaysVisible`, `SelectedIndexChanged`, `SelectionMode`, `Sorted`, `UseTabStops`
 - `ListControl`: `DataSource`, `DataSourceChanged`, `DisplayMember`, `DisplayMemberChanged`, `Format`, `FormatInfo`, `FormatInfoChanged`, `FormatString`, `FormatStringChanged`, `FormattingEnabledChanged`, `SelectedIndex`, `SelectedValue`, `SelectedValueChanged`, `ValueMember`, `ValueMemberChanged`

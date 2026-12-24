@@ -1198,7 +1198,7 @@ SampleMain/MainForm.cs | CS0115 | NeedsAttention | 1
 SampleMain/MainForm.cs | CS0117 | NeedsAttention | 8
 SampleMain/MainForm.cs | CS0161 | NeedsAttention | 1
 SampleMain/MainForm.cs | CS0246 | NeedsAttention | 1
-SampleMain/MainForm.cs | CS1061 | NeedsAttention | 29
+SampleMain/MainForm.cs | CS1061 | NeedsAttention | 28
 SampleMain/MainForm.cs | CS1069 | NeedsAttention | 1
 SampleMain/MainForm.cs | CS1503 | NeedsAttention | 1
 SampleMain/MainForm.cs | ContextMenu | Adjusted | 1
@@ -1258,7 +1258,7 @@ Utilities/SampleMain/MainForm.cs | CS0117 | NeedsAttention | 8
 Utilities/SampleMain/MainForm.cs | CS0161 | NeedsAttention | 1
 Utilities/SampleMain/MainForm.cs | CS0234 | NeedsAttention | 4
 Utilities/SampleMain/MainForm.cs | CS0246 | NeedsAttention | 1
-Utilities/SampleMain/MainForm.cs | CS1061 | NeedsAttention | 28
+Utilities/SampleMain/MainForm.cs | CS1061 | NeedsAttention | 27
 Utilities/SampleMain/MainForm.cs | CS1069 | NeedsAttention | 1
 Utilities/SampleMain/MainForm.cs | CS1501 | NeedsAttention | 1
 Utilities/SampleMain/MainForm.cs | CS1503 | NeedsAttention | 1
