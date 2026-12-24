@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 /// <summary>
 /// GDI+'s <c>System.Drawing.Drawing2D.GraphicsPath</c>: figures of lines and curves, flattened into points as
 /// they are added. <see cref="Graphics.FillPath"/> fills every figure as one shape by <see cref="FillMode"/>
-/// (<see cref="IGraphics.FillPath"/>), so an inner figure is a hole by default; <see cref="Graphics.DrawPath"/>
+/// (<see cref="IGraphics.FillPath(Color, ReadOnlySpan{Point}, ReadOnlySpan{int}, Hawkynt.NativeForms.Drawing.FillMode)"/>), so an inner figure is a hole by default; <see cref="Graphics.DrawPath"/>
 /// strokes each figure, closed or open as it was built.
 /// </summary>
 public sealed class GraphicsPath : IDisposable, ICloneable {

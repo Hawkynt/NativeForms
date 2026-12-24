@@ -88,6 +88,12 @@ internal sealed class TransformedGraphics(IGraphics inner, Point origin, double 
   public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
     => inner.FillPath(color, this.Map(points), figureLengths, fillMode);
 
+  public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+    => inner.FillPath(new PixelPattern(pattern.Argb, pattern.Width, pattern.Height, pattern.Transform * this.Zoom, pattern.Wrap), this.Map(points), figureLengths, fillMode);
+
+  /// <summary>The offset and scale as a transform.</summary>
+  private System.Numerics.Matrix3x2 Zoom => System.Numerics.Matrix3x2.CreateScale((float)scale) * System.Numerics.Matrix3x2.CreateTranslation(origin.X, origin.Y);
+
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
     => inner.DrawBezier(color, this.P(start), this.P(control1), this.P(control2), this.P(end), this.T(thickness), dashStyle);
 

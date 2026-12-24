@@ -370,6 +370,58 @@ internal sealed class Win32Graphics : IGraphics {
   }
 
   /// <inheritdoc/>
+  /// <remarks>
+  /// A GDI+ texture brush over the pattern's own pixels (pinned for the call, never copied on the managed
+  /// heap), under the pattern's transform and with its wrap mode, which has GDI+'s values. Without GDI+ the
+  /// default fills it from rectangles.
+  /// </remarks>
+  public unsafe void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3)
+      return;
+
+    var graphics = Win32Smooth.Begin(this._hdc, stroke: false);
+    if (graphics == 0) {
+      Patterns.FillPath(this, pattern, points, figureLengths, fillMode);
+      return;
+    }
+
+    var m = pattern.Transform;
+    fixed (int* pixels = pattern.Argb)
+    fixed (Point* first = points) {
+      if (NativeMethods.GdipCreateBitmapFromScan0(pattern.Width, pattern.Height, pattern.Width * 4, NativeMethods.PixelFormat32bppARGB, pixels, out var bitmap) == 0) {
+        if (NativeMethods.GdipCreateTexture(bitmap, (int)pattern.Wrap, out var texture) == 0) {
+          if (NativeMethods.GdipCreateMatrix2(m.M11, m.M12, m.M21, m.M22, m.M31, m.M32, out var matrix) == 0) {
+            NativeMethods.GdipSetTextureTransform(texture, matrix);
+            NativeMethods.GdipDeleteMatrix(matrix);
+          }
+
+          var mode = fillMode == FillMode.Alternate ? NativeMethods.FillModeAlternate : NativeMethods.FillModeWinding;
+          if (NativeMethods.GdipCreatePath(mode, out var path) == 0) {
+            var offset = 0;
+            foreach (var length in figureLengths) {
+              var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+              if (count >= 3)
+                NativeMethods.GdipAddPathPolygonI(path, first + offset, count);
+              offset += count;
+              if (offset >= points.Length)
+                break;
+            }
+
+            NativeMethods.GdipFillPath(graphics, texture, path);
+            NativeMethods.GdipDeletePath(path);
+          }
+
+          Win32Smooth.Release(texture);
+        }
+
+        NativeMethods.GdipDisposeImage(bitmap);
+      }
+    }
+
+    Win32Smooth.End(graphics);
+  }
+
+  /// <inheritdoc/>
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
     if (thickness <= 0)
       return;

@@ -140,6 +140,14 @@ internal sealed class MirroredGraphics : IGraphics {
 
   public void FillPolygon(Color color, ReadOnlySpan<Point> points) => _inner.FillPolygon(color, this.M(points, edges: true));
 
+  /// <summary>The path is mirrored and the pattern with it, as a picture of the unmirrored fill seen in a mirror.</summary>
+  public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => _inner.FillPath(new PixelPattern(pattern.Argb, pattern.Width, pattern.Height, pattern.Transform * this.Mirror, pattern.Wrap),
+          this.M(points, edges: true), figureLengths, fillMode);
+
+  /// <summary>Pixel edge <c>x</c> to edge <c>Axis - x</c>, as a transform.</summary>
+  private System.Numerics.Matrix3x2 Mirror => new(-1, 0, 0, 1, _axis, 0);
+
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
       => _inner.DrawBezier(color, this.P(start), this.P(control1), this.P(control2), this.P(end), thickness, dashStyle);
 

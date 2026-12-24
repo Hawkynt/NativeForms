@@ -209,6 +209,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `DrawPolyline(Color, ReadOnlySpan<Point>, int = 1, DashStyle = Solid)` | Open path through the points; a dash pattern runs on around the corners |
 | `DrawPolygon(Color, ReadOnlySpan<Point>, int = 1, DashStyle = Solid)` / `FillPolygon(Color, ReadOnlySpan<Point>)` | Closed outline / fill (nonzero winding; vertices are pixel corners, as for `FillRectangle`) |
 | `FillPath(Color, ReadOnlySpan<Point>, ReadOnlySpan<int> figureLengths, FillMode = Alternate)` | Fills several closed figures as one shape; `Alternate` (even-odd) makes an inner figure a hole, `Winding` fills it (nonzero) |
+| `FillPath(in PixelPattern, ReadOnlySpan<Point>, ReadOnlySpan<int> figureLengths, FillMode = Alternate)` | Fills the path with a picture: ARGB pixels placed by a `Matrix3x2` and repeated by a `PatternWrap` (`Tile`, `TileFlipX`, `TileFlipY`, `TileFlipXY`, `Clamp`) |
 | `DrawBezier(Color, Point, Point, Point, Point, int = 1, DashStyle = Solid)` | Cubic Bezier curve from start to end through two control points |
 | `DrawText(string, Font, Color, Rectangle, ContentAlignment)` | Aligned text in the native font, clipped to the rectangle on every backend |
 | `DrawText(…, ContentAlignment, TextTrimming)` | As above; `TextTrimming.Ellipsis` shortens overflowing text to the longest prefix + "…" |

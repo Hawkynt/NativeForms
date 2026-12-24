@@ -162,6 +162,58 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
 
     // One path of closed sub-paths, filled once under the requested rule; the context keeps nonzero.
     SetSource(color);
+    this.AddFigures(points, figureLengths);
+    NativeMethods.cairo_set_fill_rule(_cr, fillMode == FillMode.Alternate ? 1 : 0);
+    NativeMethods.cairo_fill(_cr);
+    NativeMethods.cairo_set_fill_rule(_cr, 0);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// The pattern's tile (with its mirror images for a flipping wrap) is premultiplied into a Cairo image
+  /// surface made for this fill, set as a surface pattern under the pattern's transform and repeated
+  /// (<c>CAIRO_EXTEND_REPEAT</c>) or not at all (<c>CAIRO_EXTEND_NONE</c>) for a clamped one. The path is
+  /// added first, in device space, so the transform moves only the pattern; the saved state takes the
+  /// transform, source and fill rule back afterwards.
+  /// </remarks>
+  public unsafe void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3)
+      return;
+
+    var (width, height) = pattern.RepeatedSize;
+    var surface = NativeMethods.cairo_image_surface_create(NativeMethods.CAIRO_FORMAT_ARGB32, width, height);
+    if (NativeMethods.cairo_surface_status(surface) != 0) {
+      NativeMethods.cairo_surface_destroy(surface);
+      return;
+    }
+
+    var tile = System.Buffers.ArrayPool<int>.Shared.Rent(width * height);
+    try {
+      pattern.WriteRepeatedTile(tile);
+      NativeMethods.cairo_surface_flush(surface);
+      GtkImage.Premultiply(tile.AsSpan(0, width * height), width, height, (byte*)NativeMethods.cairo_image_surface_get_data(surface),
+          NativeMethods.cairo_image_surface_get_stride(surface));
+      NativeMethods.cairo_surface_mark_dirty(surface);
+    } finally {
+      System.Buffers.ArrayPool<int>.Shared.Return(tile);
+    }
+
+    this.AddFigures(points, figureLengths);
+    NativeMethods.cairo_save(_cr);
+    var m = pattern.Transform;
+    var matrix = new NativeMethods.CairoMatrix(m.M11, m.M12, m.M21, m.M22, m.M31, m.M32);
+    NativeMethods.cairo_transform(_cr, in matrix);
+    NativeMethods.cairo_set_source_surface(_cr, surface, 0, 0);
+    NativeMethods.cairo_pattern_set_extend(NativeMethods.cairo_get_source(_cr),
+        pattern.Wrap == PatternWrap.Clamp ? NativeMethods.CAIRO_EXTEND_NONE : NativeMethods.CAIRO_EXTEND_REPEAT);
+    NativeMethods.cairo_set_fill_rule(_cr, fillMode == FillMode.Alternate ? 1 : 0);
+    NativeMethods.cairo_fill(_cr);
+    NativeMethods.cairo_restore(_cr);
+    NativeMethods.cairo_surface_destroy(surface);
+  }
+
+  /// <summary>Adds each closed figure of a path as a sub-path; a figure of fewer than three points adds nothing.</summary>
+  private void AddFigures(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths) {
     var offset = 0;
     foreach (var length in figureLengths) {
       var count = Math.Min(Math.Max(length, 0), points.Length - offset);
@@ -176,10 +228,6 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
       if (offset >= points.Length)
         break;
     }
-
-    NativeMethods.cairo_set_fill_rule(_cr, fillMode == FillMode.Alternate ? 1 : 0);
-    NativeMethods.cairo_fill(_cr);
-    NativeMethods.cairo_set_fill_rule(_cr, 0);
   }
 
   /// <inheritdoc />

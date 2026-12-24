@@ -292,6 +292,17 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       (`GdipFillPath`), Cairo (`cairo_set_fill_rule`) and Core Graphics (`CGContextEOFillPath`) fill it
       natively, and the headless recorder logs it as one `fillpath` operation. Pinned by
       `PathPrimitiveTests`, `GtkPathPrimitiveTests` and `Win32SmoothShapeTests`.
+- [x] Pattern fills (#572): `IGraphics.FillPath(in PixelPattern, ReadOnlySpan<Point>, ReadOnlySpan<int>
+      figureLengths, FillMode)` fills a path with a picture: a `PixelPattern` (a `ref struct` over straight-alpha
+      ARGB pixels, a `Matrix3x2` from its pixels to the surface's, and a `PatternWrap` with GDI+'s `WrapMode`
+      names and values: tiled, mirrored every other tile in x, y or both, or clamped). The default member fills
+      it allocation-free from rectangles, one per run of equal colour sampled at the pixel centres; GDI+ fills
+      it with a texture brush over the pinned pixels, Cairo with a surface pattern (`CAIRO_EXTEND_REPEAT` or
+      `NONE`), Core Graphics with a tiled image under the path's clip; the headless recorder logs one
+      `fillpattern` operation and keeps the pattern; the mirrored, Lite and designer-zoom surfaces forward it.
+      `IImage.TryCopyPixels(Span<int>)` (additive, default `false`) reads an image's pixels back on every backend
+      and from a bitmap surface. Pinned by `PatternFillTests` and, on GDI+, Cairo and Core Graphics, by
+      `NativePatternFillTests`.
 - [x] Off-screen bitmap surface (#66): `IPlatformBackend.CreateBitmapSurface(width, height,
       background)` returns an `IBitmapSurface` — an `IImage` with an `IGraphics` over a backend bitmap,
       drawn through the ordinary `DrawImage` path and read back with `CopyPixels(Span<int>)` as ARGB

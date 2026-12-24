@@ -102,6 +102,24 @@ internal static partial class NativeMethods {
   [LibraryImport(Cairo)]
   internal static partial void cairo_pattern_set_filter(nint pattern, int filter);
 
+  /// <summary>Sets what <paramref name="pattern"/> paints beyond its own extent.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_pattern_set_extend(nint pattern, int extend);
+
+  /// <summary><c>CAIRO_EXTEND_NONE</c>: nothing beyond the pattern's extent.</summary>
+  internal const int CAIRO_EXTEND_NONE = 0;
+
+  /// <summary><c>CAIRO_EXTEND_REPEAT</c>: the pattern tiled.</summary>
+  internal const int CAIRO_EXTEND_REPEAT = 1;
+
+  /// <summary>A <c>cairo_matrix_t</c>: x' = xx·x + xy·y + x0, y' = yx·x + yy·y + y0.</summary>
+  [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+  internal readonly record struct CairoMatrix(double Xx, double Yx, double Xy, double Yy, double X0, double Y0);
+
+  /// <summary>Applies <paramref name="matrix"/> to the user space, before the current transformation.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_transform(nint cr, in CairoMatrix matrix);
+
   /// <summary><c>CAIRO_FILTER_BILINEAR</c>: linear interpolation in two dimensions, no area filtering.</summary>
   internal const int CAIRO_FILTER_BILINEAR = 4;
 

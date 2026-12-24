@@ -122,6 +122,32 @@ internal sealed unsafe class Win32Image : IImage {
   }
 
   /// <inheritdoc/>
+  /// <remarks>Read back from the premultiplied DIB, so a translucent pixel's colour is rounded as it is kept.</remarks>
+  public bool TryCopyPixels(Span<int> argb) {
+    var count = this.Width * this.Height;
+    if (this._bits == 0 || argb.Length < count)
+      return false;
+
+    var source = new ReadOnlySpan<uint>((void*)this._bits, count);
+    for (var i = 0; i < count; ++i) {
+      var p = source[i];
+      var a = (p >> 24) & 0xFF;
+      if (a is 0 or 255) {
+        argb[i] = a == 0 ? 0 : unchecked((int)p);
+        continue;
+      }
+
+      uint r = Math.Min(((p >> 16) & 0xFF) * 255 / a, 255), g = Math.Min(((p >> 8) & 0xFF) * 255 / a, 255), b = Math.Min((p & 0xFF) * 255 / a, 255);
+      argb[i] = unchecked((int)((a << 24) | (r << 16) | (g << 8) | b));
+    }
+
+    return true;
+  }
+
+  /// <summary>The DIB's premultiplied pixels, top row first; 0 when the bitmap could not be made.</summary>
+  internal nint Bits => this._bits;
+
+  /// <inheritdoc/>
   public int Width { get; }
 
   /// <inheritdoc/>

@@ -1542,6 +1542,15 @@ internal sealed class HeadlessImage(int width, int height, int[]? pixels = null)
   /// <summary>The ARGB pixels the image was created from, when it came from <see cref="HeadlessBackend.CreateImage"/>.</summary>
   public int[]? Pixels { get; } = pixels;
 
+  /// <summary>Copies <see cref="Pixels"/>, when there are any.</summary>
+  public bool TryCopyPixels(Span<int> argb) {
+    if (this.Pixels is not { } pixels || argb.Length < pixels.Length)
+      return false;
+
+    pixels.CopyTo(argb);
+    return true;
+  }
+
   public bool IsDisposed { get; private set; }
   public void Dispose() => this.IsDisposed = true;
 }
@@ -1959,6 +1968,41 @@ internal sealed class RecordingGraphics : IGraphics {
       return;
 
     var text = new System.Text.StringBuilder($"fillpath {Hex(color)}");
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    int index = 0, figure = 0, inFigure = 0;
+    foreach (var p in points) {
+      if (inFigure == 0 && index > 0)
+        text.Append(" |");
+      text.Append($" {p.X},{p.Y}");
+      left = Math.Min(left, p.X);
+      top = Math.Min(top, p.Y);
+      right = Math.Max(right, p.X);
+      bottom = Math.Max(bottom, p.Y);
+      ++index;
+      if (++inFigure >= (figure < figureLengths.Length ? figureLengths[figure] : int.MaxValue)) {
+        inFigure = 0;
+        ++figure;
+      }
+    }
+
+    text.Append($" {fillMode}");
+    this.Record(text.ToString(), Rectangle.FromLTRB(left, top, right + 1, bottom + 1));
+  }
+
+  /// <summary>Every pattern a path was filled with, copied, in order.</summary>
+  public List<(int[] Argb, int Width, int Height, System.Numerics.Matrix3x2 Transform, PatternWrap Wrap)> FilledPatterns { get; } = [];
+
+  /// <summary>
+  /// Records a pattern fill as <c>fillpattern WxH wrap m11,m12,m21,m22,dx,dy x,y … | x,y … {mode}</c> and keeps
+  /// a copy of the pattern in <see cref="FilledPatterns"/>.
+  /// </summary>
+  public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.IsEmpty)
+      return;
+
+    var m = pattern.Transform;
+    this.FilledPatterns.Add((pattern.Argb[..(pattern.Width * pattern.Height)].ToArray(), pattern.Width, pattern.Height, m, pattern.Wrap));
+    var text = new System.Text.StringBuilder(System.FormattableString.Invariant($"fillpattern {pattern.Width}x{pattern.Height} {pattern.Wrap} {m.M11:0.###},{m.M12:0.###},{m.M21:0.###},{m.M22:0.###},{m.M31:0.###},{m.M32:0.###}"));
     int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
     int index = 0, figure = 0, inFigure = 0;
     foreach (var p in points) {

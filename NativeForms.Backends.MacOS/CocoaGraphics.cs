@@ -209,6 +209,68 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
       CocoaNative.CGContextFillPath(_context);
   }
 
+  /// <summary>
+  /// Clips to the path, then draws the pattern's tile (with its mirror images for a flipping wrap) under the
+  /// pattern's transform: tiled across the clip, or once for a clamped pattern. The tile is drawn the right
+  /// way up in this flipped context, as <see cref="DrawImage(IImage, Rectangle)"/> draws an image.
+  /// </summary>
+  public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3)
+      return;
+
+    var (width, height) = pattern.RepeatedSize;
+    var tile = System.Buffers.ArrayPool<int>.Shared.Rent(width * height);
+    nint image;
+    try {
+      pattern.WriteRepeatedTile(tile);
+      image = CocoaImage.CreateCGImage(width, height, tile.AsSpan(0, width * height));
+    } finally {
+      System.Buffers.ArrayPool<int>.Shared.Return(tile);
+    }
+
+    if (image == 0)
+      return;
+
+    CocoaNative.CGContextSaveGState(_context);
+    this.AddFigures(points, figureLengths);
+    if (fillMode == FillMode.Alternate)
+      CocoaNative.CGContextEOClip(_context);
+    else
+      CocoaNative.CGContextClip(_context);
+
+    var m = pattern.Transform;
+    CocoaNative.CGContextConcatCTM(_context, new CocoaNative.CGAffineTransform { A = m.M11, B = m.M12, C = m.M21, D = m.M22, Tx = m.M31, Ty = m.M32 });
+    CocoaNative.CGContextTranslateCTM(_context, 0, height);
+    CocoaNative.CGContextScaleCTM(_context, 1, -1);
+    var rect = new CocoaRuntime.CGRect(0, 0, width, height);
+    if (pattern.Wrap == PatternWrap.Clamp)
+      CocoaNative.CGContextDrawImage(_context, rect, image);
+    else
+      CocoaNative.CGContextDrawTiledImage(_context, rect, image);
+
+    CocoaNative.CGContextRestoreGState(_context);
+    CocoaNative.CGImageRelease(image);
+  }
+
+  /// <summary>Starts a path of the closed figures; a figure of fewer than three points adds nothing.</summary>
+  private void AddFigures(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths) {
+    CocoaNative.CGContextBeginPath(_context);
+    var offset = 0;
+    foreach (var length in figureLengths) {
+      var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+      if (count >= 3) {
+        CocoaNative.CGContextMoveToPoint(_context, points[offset].X, points[offset].Y);
+        for (var i = 1; i < count; ++i)
+          CocoaNative.CGContextAddLineToPoint(_context, points[offset + i].X, points[offset + i].Y);
+        CocoaNative.CGContextClosePath(_context);
+      }
+
+      offset += count;
+      if (offset >= points.Length)
+        break;
+    }
+  }
+
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
     if (thickness <= 0)
       return;

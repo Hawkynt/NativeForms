@@ -42,4 +42,13 @@ public interface IBitmapSurface : IImage {
   /// <exception cref="ArgumentException"><paramref name="argb"/> is too short.</exception>
   /// <exception cref="ObjectDisposedException">The surface was disposed.</exception>
   void CopyPixels(Span<int> argb);
+
+  /// <inheritdoc/>
+  bool IImage.TryCopyPixels(Span<int> argb) {
+    if (argb.Length < this.Width * this.Height)
+      return false;
+
+    this.CopyPixels(argb);
+    return true;
+  }
 }

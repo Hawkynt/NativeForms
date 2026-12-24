@@ -195,7 +195,7 @@ internal static class Strokes {
   /// for a downward edge and -1 for an upward one; returns the new count. An edge counts at its top end
   /// and not at its bottom end, so a vertex shared by two edges is never counted twice.
   /// </summary>
-  private static int RowCrossings(ReadOnlySpan<Point> points, double y, Span<Crossing> crossings, int count) {
+  internal static int RowCrossings(ReadOnlySpan<Point> points, double y, Span<Crossing> crossings, int count) {
     for (var i = 0; i < points.Length; ++i) {
       var a = points[i];
       var b = points[(i + 1) % points.Length];
@@ -261,5 +261,5 @@ internal static class Strokes {
   }
 
   /// <summary>One edge crossing of a scanline.</summary>
-  private readonly record struct Crossing(double X, int Direction);
+  internal readonly record struct Crossing(double X, int Direction);
 }

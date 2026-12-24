@@ -200,6 +200,20 @@ public interface IGraphics {
       => Strokes.FillPath(this, color, points, figureLengths, fillMode);
 
   /// <summary>
+  /// Fills a path of several closed figures, as <see cref="FillPath(Color, ReadOnlySpan{Point}, ReadOnlySpan{int}, FillMode)"/>
+  /// does, with a picture instead of one colour: <paramref name="pattern"/>'s pixels, placed by its transform
+  /// and repeated as its wrap says — a GDI+ hatch, texture or path gradient. Each pixel's colour blends by its
+  /// alpha as a translucent fill does.
+  /// </summary>
+  /// <remarks>
+  /// The default fills one rectangle per run of equal colour among the pixels whose centres are inside,
+  /// sampled at the centre; the shipped backends fill it natively, anti-aliased, with the pattern as the
+  /// source (a GDI+ texture brush, a Cairo surface pattern, a Core Graphics tiled image).
+  /// </remarks>
+  void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => Patterns.FillPath(this, pattern, points, figureLengths, fillMode);
+
+  /// <summary>
   /// Strokes the cubic Bezier curve from <paramref name="start"/> to <paramref name="end"/> pulled
   /// towards <paramref name="control1"/> and <paramref name="control2"/>.
   /// </summary>
