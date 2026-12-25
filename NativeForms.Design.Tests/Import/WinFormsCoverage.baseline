@@ -2,8 +2,8 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 67
-members mapped: 1176
-members not mapped: 205
+members mapped: 1189
+members not mapped: 192
 members unsupported: 80
 types mapped: 81
 types partial: 13
@@ -95,8 +95,6 @@ member DataGridView.CellContextMenuStripChanged: not mapped
 member DataGridView.CellContextMenuStripNeeded: not mapped
 member DataGridView.CellEnter: not mapped
 member DataGridView.CellErrorTextChanged: not mapped
-member DataGridView.CellErrorTextNeeded: not mapped
-member DataGridView.CellFormatting: not mapped
 member DataGridView.CellLeave: not mapped
 member DataGridView.CellMouseClick: not mapped
 member DataGridView.CellMouseDoubleClick: not mapped
@@ -106,14 +104,11 @@ member DataGridView.CellMouseLeave: not mapped
 member DataGridView.CellMouseMove: not mapped
 member DataGridView.CellMouseUp: not mapped
 member DataGridView.CellPainting: not mapped
-member DataGridView.CellParsing: not mapped
 member DataGridView.CellStateChanged: not mapped
 member DataGridView.CellStyleChanged: not mapped
 member DataGridView.CellStyleContentChanged: not mapped
 member DataGridView.CellToolTipTextChanged: not mapped
 member DataGridView.CellToolTipTextNeeded: not mapped
-member DataGridView.CellValidated: not mapped
-member DataGridView.CellValueChanged: not mapped
 member DataGridView.CellValueNeeded: not mapped
 member DataGridView.CellValuePushed: not mapped
 member DataGridView.ClipboardCopyMode: not mapped
@@ -133,15 +128,12 @@ member DataGridView.ColumnSortModeChanged: not mapped
 member DataGridView.ColumnStateChanged: not mapped
 member DataGridView.ColumnToolTipTextChanged: not mapped
 member DataGridView.ColumnWidthChanged: not mapped
-member DataGridView.CurrentCellChanged: not mapped
 member DataGridView.DataBindingComplete: not mapped
-member DataGridView.DataError: not mapped
 member DataGridView.DataMember: not mapped
 member DataGridView.DataMemberChanged: not mapped
 member DataGridView.DataSourceChanged: not mapped
 member DataGridView.DefaultValuesNeeded: not mapped
 member DataGridView.EditModeChanged: not mapped
-member DataGridView.EditingControlShowing: not mapped
 member DataGridView.MultiSelectChanged: not mapped
 member DataGridView.NewRowNeeded: not mapped
 member DataGridView.ReadOnlyChanged: not mapped
@@ -153,7 +145,6 @@ member DataGridView.RowDividerDoubleClick: not mapped
 member DataGridView.RowDividerHeightChanged: not mapped
 member DataGridView.RowEnter: not mapped
 member DataGridView.RowErrorTextChanged: not mapped
-member DataGridView.RowErrorTextNeeded: not mapped
 member DataGridView.RowHeaderCellChanged: not mapped
 member DataGridView.RowHeaderMouseClick: not mapped
 member DataGridView.RowHeaderMouseDoubleClick: not mapped
@@ -171,12 +162,8 @@ member DataGridView.RowsRemoved: not mapped
 member DataGridView.Scroll: not mapped
 member DataGridView.ScrollBars: not mapped
 member DataGridView.SelectionMode: not mapped
-member DataGridView.ShowCellErrors: not mapped
-member DataGridView.ShowEditingIcon: not mapped
-member DataGridView.ShowRowErrors: not mapped
 member DataGridView.SortCompare: not mapped
 member DataGridView.Sorted: not mapped
-member DataGridView.StandardTab: not mapped
 member DataGridView.UserAddedRow: not mapped
 member DataGridView.UserDeletedRow: not mapped
 member DataGridView.UserDeletingRow: not mapped

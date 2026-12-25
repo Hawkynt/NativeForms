@@ -43,12 +43,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 1125 |
+| native | 1138 |
 | translate | 49 |
 | compat | 2 |
 | drop | 67 |
 | unsupported | 80 |
-| not mapped yet | 205 |
+| not mapped yet | 192 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -71,7 +71,7 @@ only where its behaviour is clear.
 | `DataGridTableStyle` | `DataGridView` | partial | 13/21 | 0/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
 | `DataGridTextBoxColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
-| `DataGridView` | `DataGridView` | partial | 29/42 | 26/117 |
+| `DataGridView` | `DataGridView` | partial | 33/42 | 35/117 |
 | `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
@@ -482,17 +482,21 @@ Derives from `DataGridColumnStyle`. A text column.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AlternatingRowsDefaultCellStyle`, `AutoSizeRowsMode` (enum), `BackgroundColor`, `BorderStyle` (enum), `CellBorderStyle` (enum), `ColumnHeadersBorderStyle` (→ `ColumnHeaderBorderStyle`), `ColumnHeadersDefaultCellStyle` (→ `ColumnHeaderDefaultCellStyle`), `ColumnHeadersHeight` (→ `ColumnHeaderHeight`), `ColumnHeadersHeightSizeMode` (→ `ColumnHeaderHeightSizeMode`), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `DataSource`, `DefaultCellStyle`, `EditMode` (enum), `EnableHeadersVisualStyles`, `GridColor`, `MultiSelect`, `ReadOnly`, `RowHeadersBorderStyle` (→ `RowHeaderBorderStyle`), `RowHeadersDefaultCellStyle` (→ `RowHeaderDefaultCellStyle`), `RowHeadersVisible` (→ `ShowRowHeaders`), `RowHeadersWidth` (→ `RowHeaderWidth`), `RowHeadersWidthSizeMode` (→ `RowHeaderWidthSizeMode`), `RowTemplate`, `RowsDefaultCellStyle`, `ShowCellToolTips`, `VirtualMode`
+  - mapped: `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AlternatingRowsDefaultCellStyle`, `AutoSizeRowsMode` (enum), `BackgroundColor`, `BorderStyle` (enum), `CellBorderStyle` (enum), `ColumnHeadersBorderStyle` (→ `ColumnHeaderBorderStyle`), `ColumnHeadersDefaultCellStyle` (→ `ColumnHeaderDefaultCellStyle`), `ColumnHeadersHeight` (→ `ColumnHeaderHeight`), `ColumnHeadersHeightSizeMode` (→ `ColumnHeaderHeightSizeMode`), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `DataSource`, `DefaultCellStyle`, `EditMode` (enum), `EnableHeadersVisualStyles`, `GridColor`, `MultiSelect`, `ReadOnly`, `RowHeadersBorderStyle` (→ `RowHeaderBorderStyle`), `RowHeadersDefaultCellStyle` (→ `RowHeaderDefaultCellStyle`), `RowHeadersVisible` (→ `ShowRowHeaders`), `RowHeadersWidth` (→ `RowHeaderWidth`), `RowHeadersWidthSizeMode` (→ `RowHeaderWidthSizeMode`), `RowTemplate`, `RowsDefaultCellStyle`, `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`, `VirtualMode`
   - mapped with a difference:
     - `Columns.AddRange` (→ `Columns.Add`): The columns are added one by one.
-  - not mapped yet: `AllowUserToAddRows`, `AllowUserToDeleteRows`, `AllowUserToResizeRows`, `AutoSize`, `AutoSizeColumnsMode`, `ClipboardCopyMode`, `DataMember`, `ScrollBars`, `SelectionMode`, `ShowCellErrors`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`
+  - not mapped yet: `AllowUserToAddRows`, `AllowUserToDeleteRows`, `AllowUserToResizeRows`, `AutoSize`, `AutoSizeColumnsMode`, `ClipboardCopyMode`, `DataMember`, `ScrollBars`, `SelectionMode`
 
 - Events:
-  - mapped: `AlternatingRowsDefaultCellStyleChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellValidating`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyleChanged` (→ `ColumnHeaderBorderStyleChanged`), `ColumnHeadersDefaultCellStyleChanged` (→ `ColumnHeaderDefaultCellStyleChanged`), `ColumnHeadersHeightChanged` (→ `ColumnHeaderHeightChanged`), `CurrentCellDirtyStateChanged`, `DefaultCellStyleChanged`, `GridColorChanged`, `RowHeadersBorderStyleChanged` (→ `RowHeaderBorderStyleChanged`), `RowHeadersDefaultCellStyleChanged` (→ `RowHeaderDefaultCellStyleChanged`), `RowHeadersWidthChanged` (→ `RowHeaderWidthChanged`), `RowValidated`, `RowValidating`, `RowsDefaultCellStyleChanged`, `SelectionChanged`
+  - mapped: `AlternatingRowsDefaultCellStyleChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyleChanged` (→ `ColumnHeaderBorderStyleChanged`), `ColumnHeadersDefaultCellStyleChanged` (→ `ColumnHeaderDefaultCellStyleChanged`), `ColumnHeadersHeightChanged` (→ `ColumnHeaderHeightChanged`), `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DefaultCellStyleChanged`, `GridColorChanged`, `RowErrorTextNeeded`, `RowHeadersBorderStyleChanged` (→ `RowHeaderBorderStyleChanged`), `RowHeadersDefaultCellStyleChanged` (→ `RowHeaderDefaultCellStyleChanged`), `RowHeadersWidthChanged` (→ `RowHeaderWidthChanged`), `RowValidated`, `RowValidating`, `RowsDefaultCellStyleChanged`, `SelectionChanged`
   - mapped with a difference:
+    - `CellFormatting`: e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint.
+    - `CellParsing`: A value the handler parsed (ParsingApplied) is stored through the column's ValueSetter; otherwise the text goes to its TextSetter.
     - `ColumnHeadersHeightSizeModeChanged` (→ `ColumnHeaderHeightSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
+    - `DataError`: Raised when a column's setter throws while an edit is stored. Without a handler the exception propagates where WinForms shows a message box.
+    - `EditingControlShowing`: e.CellStyle is not passed; style the editor through e.Control.
     - `RowHeadersWidthSizeModeChanged` (→ `RowHeaderWidthSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
-  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CancelRowEdit`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellErrorTextNeeded`, `CellFormatting`, `CellLeave`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting`, `CellParsing`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValidated`, `CellValueChanged`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnHeaderMouseDoubleClick`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `CurrentCellChanged`, `DataBindingComplete`, `DataError`, `DataMemberChanged`, `DataSourceChanged`, `DefaultValuesNeeded`, `EditModeChanged`, `EditingControlShowing`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerDoubleClick`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowErrorTextNeeded`, `RowHeaderCellChanged`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowUnshared`, `RowsAdded`, `RowsRemoved`, `Scroll`, `SortCompare`, `Sorted`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow`
+  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CancelRowEdit`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellLeave`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnHeaderMouseDoubleClick`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `DataBindingComplete`, `DataMemberChanged`, `DataSourceChanged`, `DefaultValuesNeeded`, `EditModeChanged`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerDoubleClick`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowHeaderCellChanged`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowUnshared`, `RowsAdded`, `RowsRemoved`, `Scroll`, `SortCompare`, `Sorted`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow`
 
 - Methods:
   - mapped: `Columns.Add`
@@ -1741,30 +1745,28 @@ same way, and the project references the package only when converted drawing is 
 | Area | Types | Mapped members | Unsupported members | Unsupported types |
 | --- | ---: | ---: | ---: | --- |
 | shapes | 13 | 34 | 19 | – |
-| text | 10 | 13 | 7 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection`, `CharacterRange` |
+| text | 11 | 15 | 5 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection` |
 | images | 3 | 5 | 3 | `ImageAttributes`, `ColorMatrix` |
-| transforms | 3 | 24 | 17 | `CoordinateSpace` |
-| clipping | 2 | 21 | 10 | – |
+| transforms | 3 | 36 | 17 | `CoordinateSpace` |
+| clipping | 2 | 22 | 9 | – |
 | paths | 2 | 30 | 11 | – |
-| gradients | 2 | 4 | 5 | `PathGradientBrush`, `Blend`, `ColorBlend`, `WrapMode` |
-| hatches | 0 | 0 | 0 | `HatchBrush`, `HatchStyle`, `TextureBrush` |
-| compositing | 6 | 7 | 1 | – |
+| gradients | 6 | 15 | 5 | – |
+| hatches | 3 | 7 | 0 | – |
+| compositing | 6 | 8 | 0 | – |
 | pens and brushes | 12 | 14 | 11 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
-| state | 2 | 9 | 10 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager` |
+| state | 2 | 10 | 9 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager` |
 
 ### Shapes
 
-- `System.Drawing.Graphics` → `Hawkynt.NativeForms.WinForms.Drawing.Graphics`: Wraps the handler's IGraphics once per call (`using var g = new Graphics(e.Graphics)`). Coordinates are rounded to device pixels; an outline covers Width + 1 by Height + 1 pixels as in GDI+.
+- `System.Drawing.Graphics` → `Hawkynt.NativeForms.WinForms.Drawing.Graphics`: Wraps the handler's IGraphics once per call (`using var g = new Graphics(e.Graphics)`). Coordinates are rounded to device pixels; an outline covers Width + 1 by Height + 1 pixels as in GDI+. The clip is a rectangle less the rectangles ExcludeClip cuts out of it; MeasureCharacterRanges measures ranges on the lines DrawString lays out; FromImage draws on a bitmap from Bitmaps.Create.
   - mapped: `Clear`, `DrawArc`, `DrawBezier`, `DrawBeziers`, `DrawClosedCurve`, `DrawCurve`, `DrawEllipse`, `DrawLine`, `DrawLines`, `DrawPie`, `DrawPolygon`, `DrawRectangle`, `DrawRectangles`, `DrawRoundedRectangle`, `FillClosedCurve`, `FillEllipse`, `FillPie`, `FillPolygon`, `FillRectangle`, `FillRectangles`, `FillRoundedRectangle`, `FillRegion`
-  - mapped (text): `DrawString`, `MeasureString`
+  - mapped (text): `DrawString`, `MeasureString`, `MeasureCharacterRanges`
   - mapped (images): `DrawIcon`, `DrawIconUnstretched`, `DrawImage`, `DrawImageUnscaled`, `DrawImageUnscaledAndClipped`
   - mapped (paths): `DrawPath`, `FillPath`
   - mapped (transforms): `Transform`, `TranslateTransform`, `ScaleTransform`, `RotateTransform`, `MultiplyTransform`, `ResetTransform`, `PageUnit`
-  - mapped (clipping): `Clip`, `ClipBounds`, `VisibleClipBounds`, `IsClipEmpty`, `IsVisibleClipEmpty`, `SetClip`, `ResetClip`, `IntersectClip`, `TranslateClip`, `IsVisible`
-  - mapped (compositing): `SmoothingMode`, `TextRenderingHint`, `InterpolationMode`, `CompositingQuality`, `CompositingMode`, `PixelOffsetMode`, `TextContrast`
-  - mapped (state): `Save`, `Restore`, `BeginContainer`, `EndContainer`, `Flush`, `Dispose`, `DpiX`, `DpiY`, `GetNearestColor`
-  - unsupported (text):
-    - `MeasureCharacterRanges`: Character ranges need per-glyph layout the toolkit does not expose.
+  - mapped (clipping): `Clip`, `ClipBounds`, `VisibleClipBounds`, `IsClipEmpty`, `IsVisibleClipEmpty`, `SetClip`, `ResetClip`, `IntersectClip`, `TranslateClip`, `IsVisible`, `ExcludeClip`
+  - mapped (compositing): `SmoothingMode`, `TextRenderingHint`, `InterpolationMode`, `CompositingQuality`, `CompositingMode`, `PixelOffsetMode`, `TextContrast`, `RenderingOrigin`
+  - mapped (state): `Save`, `Restore`, `BeginContainer`, `EndContainer`, `Flush`, `Dispose`, `DpiX`, `DpiY`, `GetNearestColor`, `FromImage`
   - unsupported (images):
     - `DrawImageAbort`: No callback stops an image while it is drawn.
     - `EnumerateMetafileProc`: No metafiles.
@@ -1773,14 +1775,9 @@ same way, and the project references the package only when converted drawing is 
     - `PageScale`: Drawing is in pixels; a page scale has no counterpart.
     - `TransformElements`: Use Transform.
     - `TransformPoints`: Coordinate spaces have no counterpart.
-  - unsupported (clipping):
-    - `ExcludeClip`: The clip is a rectangle; a hole in it has no counterpart.
-  - unsupported (compositing):
-    - `RenderingOrigin`: Only hatch brushes use it, and they have no counterpart.
   - unsupported (state):
     - `FromHdc`: A device context has no counterpart; paint in a Paint handler.
     - `FromHwnd`: A window handle has no counterpart; paint in a Paint handler.
-    - `FromImage`: A bitmap is drawn through IPlatformBackend.CreateBitmapSurface; port it by hand.
     - `GetHdc`: No device context.
     - `ReleaseHdc`: No device context.
     - `GetHalftonePalette`: No palettes.
@@ -1848,11 +1845,10 @@ same way, and the project references the package only when converted drawing is 
 ### Text
 
 - `System.Drawing.StringFormat` → `Hawkynt.NativeForms.WinForms.Drawing.StringFormat`: Alignment and LineAlignment become the toolkit's ContentAlignment; text wraps between words unless NoWrap is set; the ellipsis trimmings become TextTrimming.Ellipsis.
-  - mapped: `Alignment`, `LineAlignment`, `FormatFlags`, `Trimming`, `HotkeyPrefix`, `GenericDefault`, `GenericTypographic`, `Clone`, `Dispose`
+  - mapped: `Alignment`, `LineAlignment`, `FormatFlags`, `Trimming`, `HotkeyPrefix`, `GenericDefault`, `GenericTypographic`, `Clone`, `Dispose`, `SetMeasurableCharacterRanges`
   - unsupported:
     - `SetTabStops`: Tabs are drawn as the platform draws them.
     - `GetTabStops`: Tabs are drawn as the platform draws them.
-    - `SetMeasurableCharacterRanges`: No character ranges.
     - `DigitSubstitutionLanguage`: Digits are drawn as the platform draws them.
     - `DigitSubstitutionMethod`: Digits are drawn as the platform draws them.
     - `SetDigitSubstitution`: Digits are drawn as the platform draws them.
@@ -1875,7 +1871,8 @@ same way, and the project references the package only when converted drawing is 
 
 - `System.Drawing.Text.InstalledFontCollection` → unsupported: Fonts come from the platform.
 
-- `System.Drawing.CharacterRange` → unsupported: No character ranges.
+- `System.Drawing.CharacterRange` → `Hawkynt.NativeForms.WinForms.Drawing.CharacterRange`
+  - mapped: every member
 
 - `System.Drawing.Font` → `Hawkynt.NativeForms.Drawing.Font`: The toolkit's font through the WinForms mapping's font conversion.
   - mapped: every member
@@ -1901,7 +1898,7 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member
 
-- `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; in drawing code `new Bitmap(width, height)` becomes the package's opaque off-screen `Bitmaps.Create(width, height)` for Graphics.FromImage. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member
 
 - `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
@@ -1982,21 +1979,30 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Drawing2D.LinearGradientMode` → `Hawkynt.NativeForms.WinForms.Drawing.LinearGradientMode`: The diagonal modes are drawn along the nearer axis.
   - mapped: every member
 
-- `System.Drawing.Drawing2D.PathGradientBrush` → unsupported: Radial gradients have no IGraphics counterpart yet.
+- `System.Drawing.Drawing2D.PathGradientBrush` → `Hawkynt.NativeForms.WinForms.Drawing.PathGradientBrush`: Computed into pixels over the brush's box for each fill (a fan of triangles from the centre to each boundary edge) and filled through IGraphics.FillPath with a PixelPattern; FocusScales grows the centre by the mean of its two scales.
+  - mapped: `CenterColor`, `CenterPoint`, `SurroundColors`, `Rectangle`, `Blend`, `InterpolationColors`, `FocusScales`, `WrapMode`, `SetBlendTriangularShape`, `SetSigmaBellShape`, `Clone`
+  - mapped (transforms): `Transform`, `MultiplyTransform`, `ResetTransform`, `RotateTransform`, `ScaleTransform`, `TranslateTransform`
 
-- `System.Drawing.Drawing2D.Blend` → unsupported: Only two-colour linear blends.
+- `System.Drawing.Drawing2D.Blend` → `Hawkynt.NativeForms.WinForms.Drawing.Blend`: Shapes a PathGradientBrush; a LinearGradientBrush still blends two colours linearly.
+  - mapped: every member
 
-- `System.Drawing.Drawing2D.ColorBlend` → unsupported: Only two-colour linear blends.
+- `System.Drawing.Drawing2D.ColorBlend` → `Hawkynt.NativeForms.WinForms.Drawing.ColorBlend`: Colours a PathGradientBrush; a LinearGradientBrush still blends two colours linearly.
+  - mapped: every member
 
-- `System.Drawing.Drawing2D.WrapMode` → unsupported: Gradients are clamped.
+- `System.Drawing.Drawing2D.WrapMode` → `Hawkynt.NativeForms.WinForms.Drawing.WrapMode`: Honoured by TextureBrush and PathGradientBrush; a LinearGradientBrush is clamped.
+  - mapped: every member
 
 ### Hatches
 
-- `System.Drawing.Drawing2D.HatchBrush` → unsupported: Hatch patterns have no IGraphics counterpart yet.
+- `System.Drawing.Drawing2D.HatchBrush` → `Hawkynt.NativeForms.WinForms.Drawing.HatchBrush`: GDI+'s 8 × 8 patterns (the diagonals anti-aliased), repeated from Graphics.RenderingOrigin in device pixels through IGraphics.FillPath with a PixelPattern.
+  - mapped: `HatchStyle`, `ForegroundColor`, `BackgroundColor`, `Clone`
 
-- `System.Drawing.Drawing2D.HatchStyle` → unsupported: Hatch patterns have no IGraphics counterpart yet.
+- `System.Drawing.Drawing2D.HatchStyle` → `Hawkynt.NativeForms.WinForms.Drawing.HatchStyle`: All 53 styles, with GDI+'s values.
+  - mapped: every member
 
-- `System.Drawing.TextureBrush` → unsupported: Tiled image fills have no IGraphics counterpart yet.
+- `System.Drawing.TextureBrush` → `Hawkynt.NativeForms.WinForms.Drawing.TextureBrush`: The image's pixels (IImage.TryCopyPixels), or a part of them, placed by the brush's transform and the world transform and repeated by its WrapMode through IGraphics.FillPath with a PixelPattern.
+  - mapped: `Image`, `WrapMode`, `Clone`
+  - mapped (transforms): `Transform`, `MultiplyTransform`, `ResetTransform`, `RotateTransform`, `ScaleTransform`, `TranslateTransform`
 
 ### Compositing
 
