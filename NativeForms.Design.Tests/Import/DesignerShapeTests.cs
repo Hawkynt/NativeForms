@@ -159,7 +159,7 @@ internal sealed class DesignerShapeTests : ImportFixture {
       Assert.That(designer, Does.Contain("this.numericUpDown1.Maximum = 50M;"));
       Assert.That(code, Does.Contain("public partial class Form1 : global::Hawkynt.NativeForms.Form").And.Contain("static void Main()").And.Contain("void button1_Click("));
       Assert.That(code, Does.Not.Contain("void InitializeComponent()").And.Not.Contain("#region").And.Not.Contain("private global::Hawkynt.NativeForms.Button button1;"));
-      Assert.That(code, Does.Contain("\t{\n\t\tpublic Form1()"), "no blank line is left where the fields were");
+      Assert.That(code.ReplaceLineEndings("\n"), Does.Contain("\t{\n\t\tpublic Form1()"), "no blank line is left where the fields were");
       Assert.That((split.File, split.Line, split.Outcome), Is.EqualTo(("Form1.cs", 13, MigrationOutcome.Adjusted)));
       Assert.That(split.Detail, Does.Contain("button1").And.Contain("components").And.Contain("Dispose()").And.Contain("InitializeComponent()"));
       Assert.That((scale.File, splitDesigner.Split('\n')[scale.Line - 1].Trim()), Is.EqualTo(("Form1.Designer.cs", "this.AutoScaleBaseSize = new System.Drawing.Size(5, 13);")));
@@ -238,7 +238,7 @@ internal sealed class DesignerShapeTests : ImportFixture {
     var report = new MigrationReport();
     var (normalized, _) = LegacyDesignerCode.Normalize("Old.Designer.cs", designer, "Old.cs", "", report);
     Assert.Multiple(() => {
-      Assert.That(normalized, Does.Contain(expected).And.Not.Contain("AutoScaleBaseSize").And.Not.Contain("AutoScale ="));
+      Assert.That(normalized.ReplaceLineEndings("\n"), Does.Contain(expected).And.Not.Contain("AutoScaleBaseSize").And.Not.Contain("AutoScale ="));
       Assert.That(report.Items.Select(i => i.Line), Has.All.EqualTo(4).Or.EqualTo(5));
       Assert.That(report.Items, Is.Not.Empty.And.All.Matches<MigrationItem>(i => i.Outcome == MigrationOutcome.Adjusted && i.File == "Old.Designer.cs"));
     });
@@ -420,7 +420,7 @@ internal sealed class DesignerShapeTests : ImportFixture {
       Assert.That(item.Element("DependentUpon")?.Value, Is.EqualTo("Form1.cs"));
       Assert.That(designer, Does.Contain("this.label1.Text = \"Hello\";").And.Contain("this.Text = \"Greeter\";").And.Not.Contain("ResourceManager"));
       Assert.That(designer, Does.Contain("AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);"));
-      Assert.That(this.Read("Form1.cs"), Does.Contain("partial class Form1").And.Contain("static void Main()").And.Not.Contain("InitializeComponent()\n"));
+      Assert.That(this.Read("Form1.cs").ReplaceLineEndings("\n"), Does.Contain("partial class Form1").And.Contain("static void Main()").And.Not.Contain("InitializeComponent()\n"));
       Assert.That(doc.Diagnostics, Is.Empty, designer);
       Assert.That(doc.Statements.Select(s => s.Kind), Has.None.EqualTo(DesignStatementKind.Opaque).Or.EqualTo(DesignStatementKind.Foreign), designer);
       Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention && i.File.StartsWith("Form1", StringComparison.Ordinal)), Is.Empty,
