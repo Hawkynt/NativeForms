@@ -1,4 +1,4 @@
-binding | Form1.Designer.cs | 0.872 | 1/3
+binding | Form1.Designer.cs | 0.866 | 1/3
 binding-grid | Form1.Designer.cs | 0.183 | 0/0
 binding-grid | Form2.Designer.cs | 0.315 | 0/0
 binding-source | Form1.Designer.cs | 0.872 | 1/3
