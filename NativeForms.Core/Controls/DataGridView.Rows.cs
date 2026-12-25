@@ -51,6 +51,9 @@ public partial class DataGridView {
 
     // The binding source the rows follow, and how deep the grid is in a change of its own to that source's list.
     public BindingSource? Followed;
+
+    // How many leading display rows are frozen under the column headers.
+    public int FrozenRows;
     public int OwnChange;
 
     // AutoGenerateColumns turned off.

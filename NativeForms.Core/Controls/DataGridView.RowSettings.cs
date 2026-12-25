@@ -83,6 +83,38 @@ public partial class DataGridView {
     this.OnRowLayoutChanged();
   }
 
+  /// <summary>How many leading display rows are frozen: they stay under the column headers while the others scroll.</summary>
+  private int FrozenRowCount => _rowState is { FrozenRows: > 0 and var frozen } ? Math.Min(frozen, this.RowSourceCount) : 0;
+
+  /// <summary>The height the frozen rows take below the column headers.</summary>
+  private int FrozenRowsHeight {
+    get {
+      var height = 0;
+      for (int display = 0, frozen = this.FrozenRowCount; display < frozen; ++display) {
+        var modelIndex = this.ToModelIndex(display);
+        if (!this.TryGetRowItem(modelIndex, out var item))
+          break;
+        if (!this.IsRowHidden(item))
+          height += this.GetRowHeightFor(item, modelIndex);
+      }
+
+      return height;
+    }
+  }
+
+  internal bool GetRowViewFrozen(int rowIndex) => this.ToDisplayIndex(rowIndex) is var display and >= 0 && display < this.FrozenRowCount;
+
+  /// <summary>Freezes the row and every row above it, or thaws it and every row below it, as in WinForms.</summary>
+  internal void SetRowViewFrozen(int rowIndex, bool frozen) {
+    if (frozen == this.GetRowViewFrozen(rowIndex) || this.ToDisplayIndex(rowIndex) is not (>= 0 and var display))
+      return;
+
+    this.RowSettings.FrozenRows = frozen ? display + 1 : display;
+    this.ClampScroll();
+    this.Invalidate();
+    this.SyncEditorToScroll();
+  }
+
   internal bool GetRowViewReadOnly(int rowIndex) => this.ReadOnly || (this.RowExtrasOrNull(rowIndex)?.ReadOnly ?? false);
 
   internal void SetRowViewReadOnly(int rowIndex, bool readOnly) {

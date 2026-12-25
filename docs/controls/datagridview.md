@@ -615,8 +615,12 @@ with it when it is removed — and made only for a row that is given one: `Heigh
 the user drags it to is the same setting), `Visible` (a hidden row takes no space, as with `RowHiddenSelector`),
 `ReadOnly` (reads `true` on a read-only grid), `Resizable` (`NotSet` follows `AllowUserToResizeRows`), `ErrorText`
 (before `RowErrorTextSelector`), `Tag`, and `DefaultCellStyle`, the row level of the style chain over
-`RowStyleSelector` — a value, so assign a changed copy. The new row has no item and takes none of them. Rows do
-not freeze yet.
+`RowStyleSelector` — a value, so assign a changed copy. The new row has no item and takes none of them.
+
+`Frozen` pins rows under the column headers as WinForms does: freezing a row freezes every row above it, thawing
+one thaws every row below it, counted in display order (so a sort leaves the leading rows frozen, whichever items
+they show). The rows scroll beneath the frozen ones, sealed by a seam line; `TopRow` names the first scrolling row
+and never goes above it, and making a frozen row visible scrolls nothing.
 
 ### Errors
 
