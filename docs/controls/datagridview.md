@@ -161,6 +161,13 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `CellPainting` | Raised before each painted cell — data cells, column header cells (`RowIndex` -1) and row header cells (`ColumnIndex` -1). `Graphics`, `CellBounds`, `ClipBounds`, `State`, `Value`, `FormattedValue`, `ErrorText` and the by-reference `CellStyle` (after `CellFormatting`; a change paints) describe it; `PaintBackground`, `PaintContent` and `Paint(clip, parts)` have the grid paint parts of it (a header cell paints whole); `Handled` leaves the cell to the handler. One argument instance serves every cell. |
 | `CellValueNeeded` / `CellValuePushed` | Raised in `VirtualMode` without a `RetrieveVirtualRow` handler: a cell needs its `Value` (on every paint), or took a new one (see *Virtualization*). One argument instance serves every `CellValueNeeded`. |
 | `NewRowNeeded` | Raised when typing into the new row of such a virtual grid made it a row, before `RowCount` grows by one; the virtual new row shows only while this is handled. |
+| `CellEnter` / `CellLeave`, `RowEnter` / `RowLeave` | Raised when the current cell moves: `CellLeave` for the old cell, `RowLeave` and `RowEnter` when the row changes, then `CellEnter` for the new cell, ahead of `CurrentCellChanged`. |
+| `CellToolTipTextNeeded` | Raised when a cell's or a column header's tip is needed; `ToolTipText` starts as the tip it has (error text, `ImageTooltipSelector`, `TooltipSelector`, the column's `ToolTipText`) and is the one shown. |
+| `CellContextMenuStripNeeded` / `RowContextMenuStripNeeded` | Raised on a right-click: the cell's handler may set `ContextMenuStrip`, else the row's, else the column's `ContextMenuStrip` opens, else the grid's. |
+| `Scroll` | Raised when `TopRow` (vertical, in display rows) or `HorizontalOffset` (horizontal, in pixels) moved, with `OldValue` and `NewValue`. |
+| `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `DataSourceChanged`, `EditModeChanged`, `MultiSelectChanged`, `ReadOnlyChanged` | Raised after the matching setting took a different value. |
+| `ColumnAdded` / `ColumnRemoved` | Raised after a column joined or left `Columns`; carry `Column`. |
+| `ColumnWidthChanged`, `ColumnNameChanged`, `ColumnDisplayIndexChanged` | Raised after a column's `Width` (set, dragged or auto-sized), `Name` or `DisplayIndex` changed. |
 | `CellParsing` | Raised after `CellValidating` accepted a text or masked-text edit, before it is stored; set `ParsingApplied` to store the converted `Value` through `ValueSetter`. |
 | `CellValidated` | Raised after an edit passed `CellValidating` and was stored, before `CellEndEdit`. |
 | `CellValueChanged` | Raised after the user changed a cell's value: an edit stored, a check toggled, a choice, day or colour picked, a cell pasted. |
@@ -257,6 +264,7 @@ Core members:
 | `TextImageRelation` | `TextImageRelation` | `ImageBeforeText` | Where the `ImageSelector` icon sits relative to the cell text. Side-by-side relations keep the column's `Alignment` governing the text; the stacked relations centre it. |
 | `Tag` | `object?` | `null` | Data of the caller's own. |
 | `ToolTipText` | `string` | `""` | The column header's tip, shown while `ShowCellToolTips` is on. |
+| `ContextMenuStrip` | `ContextMenuStrip?` | `null` | The menu a right-click on the column's cells opens when no `CellContextMenuStripNeeded` or `RowContextMenuStripNeeded` handler gave one; else the grid's opens. |
 | `TooltipSelector` | `Func<object?, string?>?` | `null` | Per-cell tooltip text, surfaced through `GetCellTooltip`. |
 | `DataPropertyName` | `string` | `""` | The item member the column shows and edits by name, found through the items' `[Bindable]` lookup (no reflection): sets `ValueSelector`, `ValueSetter` and `TextSetter`, parsing an edit into the member's type. An item without the member shows nothing; a read-only member takes no edit. Selectors set later replace these; `""` makes the column unbound again. |
 | `ValueSelector` | `Func<object?, object?>` | ctor | Maps a row item to the cell value, rendered via `ToString()`. |
@@ -765,6 +773,10 @@ data model is deliberately different, in service of trim-safety and constant mem
   measured, whatever the row count. `VirtualMode` serves rows the grid never holds: as row items through
   `RetrieveVirtualRow`, or, without a handler for it, cell by cell through `CellValueNeeded` as WinForms does. The
   virtual new row shows only while `NewRowNeeded` is handled.
+- **`CellEnter`, `CellLeave`, `RowEnter` and `RowLeave` follow the current cell**, not the focus: they are raised when
+  the current cell moves, after a `RowValidating` veto had its say, and not when the grid gains or loses the focus.
+  `CellToolTipTextNeeded`, `CellContextMenuStripNeeded` and `RowContextMenuStripNeeded` are raised for every grid,
+  not only for a bound or virtual one.
 - **The paint events draw on the toolkit's `IGraphics`**, not on a GDI+ `Graphics`, and their `ClipBounds` is the
   cell's or the rows' area rather than the invalidated rectangle. A header cell's `PaintBackground` and `PaintContent`
   paint the whole header cell. `RowPrePaint` is not raised for the new row.

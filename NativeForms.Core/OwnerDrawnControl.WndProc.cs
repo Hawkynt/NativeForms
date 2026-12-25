@@ -104,9 +104,13 @@ public abstract partial class OwnerDrawnControl {
     this.OnMouseDown(e);
     this.CanvasMouseDown?.Invoke(this, e);
     this.RaiseMouseDown(e); // also detects and raises DoubleClick/MouseDoubleClick
-    if (e.Button == MouseButtons.Right && this.ContextMenuStrip is { } menu)
+    if (e.Button == MouseButtons.Right && this.ContextMenuAt(e.Location) is { } menu)
       menu.Show(this, physical.Location);
   }
+
+  /// <summary>The menu a right-click at a point opens: the control's <see cref="Control.ContextMenuStrip"/>, unless the
+  /// control has one per part of it.</summary>
+  private protected virtual ContextMenuStrip? ContextMenuAt(System.Drawing.Point location) => this.ContextMenuStrip;
 
   /// <summary>The release, in the Windows Forms order: the control's own handling (which raises Click), then
   /// MouseClick for a press that began here, then MouseUp.</summary>

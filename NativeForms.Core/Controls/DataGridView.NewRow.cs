@@ -32,6 +32,7 @@ public partial class DataGridView {
         _selectedRowIndex = this.RowSourceCount - 1;
       this.ClampScroll();
       this.Invalidate();
+      this.RaiseChanged(_allowUserToAddRowsChangedEvent);
     }
   } = true;
 

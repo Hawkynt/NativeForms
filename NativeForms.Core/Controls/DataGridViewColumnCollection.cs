@@ -84,6 +84,7 @@ public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IR
     _items[columnIndex] = dataGridViewColumn;
     ++this.Count;
     dataGridViewColumn.Owner = this;
+    this.Grid.OnColumnAdded(dataGridViewColumn);
   }
 
   /// <summary>Removes the column at <paramref name="index"/>.</summary>
@@ -91,11 +92,13 @@ public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IR
     if ((uint)index >= (uint)this.Count)
       throw new ArgumentOutOfRangeException(nameof(index));
 
-    this.Release(_items[index]);
+    var column = _items[index];
+    this.Release(column);
     --this.Count;
     if (index < this.Count)
       Array.Copy(_items, index + 1, _items, index, this.Count - index);
     _items[this.Count] = null!;
+    this.Grid.OnColumnRemoved(column);
   }
 
   /// <summary>Removes <paramref name="dataGridViewColumn"/>; <see langword="false"/> when it is not one of these columns.</summary>
@@ -121,11 +124,8 @@ public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IR
 
   /// <summary>Removes every column.</summary>
   public void Clear() {
-    for (var i = 0; i < this.Count; ++i)
-      this.Release(_items[i]);
-
-    Array.Clear(_items, 0, this.Count);
-    this.Count = 0;
+    while (this.Count > 0)
+      this.RemoveAt(this.Count - 1);
   }
 
   /// <summary>Whether <paramref name="dataGridViewColumn"/> is one of these columns.</summary>

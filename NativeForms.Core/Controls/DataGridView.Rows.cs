@@ -76,8 +76,10 @@ public partial class DataGridView {
   public bool AllowUserToDeleteRows {
     get => !(_rowState?.DenyDelete ?? false);
     set {
-      if (value != this.AllowUserToDeleteRows)
-        this.RowSettings.DenyDelete = !value;
+      if (value == this.AllowUserToDeleteRows)
+        return;
+      this.RowSettings.DenyDelete = !value;
+      this.RaiseChanged(_allowUserToDeleteRowsChangedEvent);
     }
   }
 
@@ -86,8 +88,10 @@ public partial class DataGridView {
   public bool AllowUserToResizeRows {
     get => !(_rowState?.DenyResize ?? false);
     set {
-      if (value != this.AllowUserToResizeRows)
-        this.RowSettings.DenyResize = !value;
+      if (value == this.AllowUserToResizeRows)
+        return;
+      this.RowSettings.DenyResize = !value;
+      this.RaiseChanged(_allowUserToResizeRowsChangedEvent);
     }
   }
 

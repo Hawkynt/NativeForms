@@ -51,14 +51,31 @@ public sealed partial class DataGridViewColumn {
 
   /// <summary>The name a row's <see cref="DataGridViewCellCollection"/> finds the column's cell by (<c>Cells["Id"]</c>),
   /// matched regardless of case as in WinForms. Empty by default.</summary>
-  public string Name { get; set => field = value ?? string.Empty; } = string.Empty;
+  public string Name {
+    get;
+    set {
+      value ??= string.Empty;
+      if (value == field)
+        return;
+      field = value;
+      this.DataGridView?.OnColumnNameChanged(this);
+    }
+  } = string.Empty;
 
   /// <summary>How this column renders and reacts to clicks. Defaults to
   /// <see cref="DataGridViewColumnKind.Text"/>.</summary>
   public DataGridViewColumnKind Kind { get; set; }
 
   /// <summary>The column width in pixels.</summary>
-  public int Width { get; set; } = 100;
+  public int Width {
+    get;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.DataGridView?.OnColumnWidthChanged(this);
+    }
+  } = 100;
 
   /// <summary>The narrowest width the column accepts, floored at 2 px: the lower bound of a user's
   /// divider drag and of the share a <see cref="DataGridViewAutoSizeColumnMode.Fill"/> column
@@ -362,6 +379,11 @@ public sealed partial class DataGridViewColumn {
   /// <see cref="DataGridView.ShowCellToolTips"/>); empty for none.</summary>
   public string ToolTipText { get; set => field = value ?? string.Empty; } = string.Empty;
 
+  /// <summary>The menu a right-click on one of the column's cells opens when neither
+  /// <see cref="DataGridView.CellContextMenuStripNeeded"/> nor <see cref="DataGridView.RowContextMenuStripNeeded"/> gave
+  /// one; <see langword="null"/> (the default) falls back to the grid's.</summary>
+  public ContextMenuStrip? ContextMenuStrip { get; set; }
+
   /// <summary>Data of the caller's own.</summary>
   public object? Tag { get; set; }
 
@@ -408,7 +430,15 @@ public sealed partial class DataGridViewColumn {
   /// position in <see cref="DataGridView.Columns"/>. A drag-reorder gesture rewrites it on every
   /// column; assigning it directly reorders the presentation on the next repaint —
   /// <see cref="DataGridView.Columns"/> itself is never reordered.</summary>
-  public int DisplayIndex { get; set; } = -1;
+  public int DisplayIndex {
+    get;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.DataGridView?.OnColumnDisplayIndexChanged(this);
+    }
+  } = -1;
 
   /// <summary>
   /// The type a <see cref="DataGridViewColumnKind.Text"/> or <see cref="DataGridViewColumnKind.MaskedText"/> edit
