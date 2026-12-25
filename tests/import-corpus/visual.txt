@@ -17,7 +17,7 @@ darkui | Example_Forms_Docking_DockProject.Designer.cs | 0.318 | 0/1
 darkui | Example_Forms_Docking_DockProperties.Designer.cs | 0.243 | 0/15
 darkui | Example_Forms_MainForm.Designer.cs | 0.319 | 3/5
 docking | DockSample_AboutDialog.Designer.cs | 0.884 | 6/6
-docking | DockSample_DummyDoc.Designer.cs | 0.950 | 1/1
+docking | DockSample_DummyDoc.Designer.cs | 0.935 | 0/1
 docking | DockSample_DummyOutputWindow.Designer.cs | 0.601 | 2/2
 docking | DockSample_DummyPropertyWindow.Designer.cs | 0.364 | 1/2
 docking | DockSample_DummySolutionExplorer.Designer.cs | 0.858 | 1/1
