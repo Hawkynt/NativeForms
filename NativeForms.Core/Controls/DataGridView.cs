@@ -642,6 +642,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
   protected virtual void OnSelectionChanged(EventArgs e) {
+    this.TrackSelectionOrder();
     this.NotifyAccessibleCurrentCell();
     this.ReportCurrentCell();
     this.SelectionChanged?.Invoke(this, e);
@@ -815,6 +816,7 @@ public partial class DataGridView : OwnerDrawnControl {
       _anchorRowIndex = this.RowSourceCount - 1;
 
     this.TrimCellSelection(this.RowSourceCount);
+    this.ForgetSelectionOrder();
 
     if (this.IsEditing && _editRowIndex >= this.RowSourceCount)
       this.CancelEdit();

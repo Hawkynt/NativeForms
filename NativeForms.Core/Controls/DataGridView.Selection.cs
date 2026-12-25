@@ -23,6 +23,18 @@ public partial class DataGridView {
     // The column end of the anchor a Shift gesture extends from; the row end is the grid's row anchor.
     public int AnchorColumn = -1;
 
+    // The order the rows, columns and cells joined the selection, oldest first, which the Selected… collections
+    // read back newest first as WinForms does; made when first needed.
+    public List<int>? RowOrder;
+    public List<int>? ColumnOrder;
+    public List<long>? CellOrder;
+
+    public void ClearOrder() {
+      this.RowOrder?.Clear();
+      this.ColumnOrder?.Clear();
+      this.CellOrder?.Clear();
+    }
+
     public bool IsEmpty => !this.AllCells && this.Cells.Count == 0 && this.Rows.Count == 0 && this.Columns.Count == 0;
 
     public void Clear() {

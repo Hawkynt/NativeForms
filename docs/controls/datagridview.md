@@ -108,6 +108,9 @@ Inherits the common members of [`Control`](control.md).
 | `RowHiddenSelector` | `Func<object?, bool>?` | `null` | Hides rows; hidden rows are skipped by painting, hit-testing and navigation. |
 | `RowSelectableSelector` | `Func<object?, bool>?` | `null` | Whether a row can be selected via mouse or keyboard; `null` means all. |
 | `SelectedItem` | `object?` | `null` | The selected row item; setting selects by `IndexOf`. |
+| `SelectedCells` | `DataGridViewSelectedCellCollection` (get) | empty | The selected cells as `DataGridViewCell` views, in the WinForms order (see *Selection*). A snapshot. |
+| `SelectedColumns` | `DataGridViewSelectedColumnCollection` (get) | empty | The columns selected as a whole in the column modes, the most recently selected first. A snapshot. |
+| `SelectedRows` | `DataGridViewSelectedRowCollection` (get) | empty | The rows selected as a whole (`FullRowSelect`, or through their headers in `RowHeaderSelect`) as `DataGridViewRow` views, the most recently selected first. A snapshot. |
 | `SelectedCellAddresses` | `IEnumerable<Point>` (get) | empty | The selected cells as (column, row) model indices, row by row in model order — through their rows, columns or themselves. |
 | `SelectedItems` | `IEnumerable<object?>` (get) | empty | The selected items in model order: in the cell modes the rows selected through their headers, if any; otherwise the whole Ctrl/Shift set under `MultiSelect`, or the single current row. |
 | `SelectedRowIndex` | `int` | `-1` | The selected row's `Items` index (`-1` for none, `NewRowIndex` for the new row) — the current row while `MultiSelect` holds a wider set. Realizing a grid with no current row makes its first displayed row current, as WinForms does. Stable under sorting; assigning collapses a multi-selection to the one row. |
@@ -210,6 +213,7 @@ Core members:
 | `Frozen` | `bool` | `false` | Pins the column at the left edge: frozen columns form the leading display run and stay put while `HorizontalOffset` scrolls the rest underneath. |
 | `WrapText` | `bool` | `false` | A plain text cell breaks at words and explicit line breaks. Enable `AutoSizeRowsMode.AllCells` to grow rows, or supply an explicit height with `RowHeightSelector`. Clipped text ends in an ellipsis. |
 | `HeaderText` | `string` | ctor | Text painted in the column header. |
+| `Name` | `string` | `""` | The name a row's `Cells["…"]` finds the column by, regardless of case. |
 | `ImageGap` | `int` | `4` | Gap between adjacent icons of a `MultiImage` cell. |
 | `ImagePadding` | `int` | `2` | Inset from the cell edges for a `MultiImage` cell's icon strip. |
 | `ImageSelector` | `Func<object?, IImage?>?` | `null` | Optional per-cell icon beside the text (text kinds); `null` result means none. `TextImageRelation` picks the side. |
@@ -405,6 +409,17 @@ selects instead of sorting. Moving the current cell by keyboard or code collapse
 changing the mode collapses it to the current cell. `IsCellSelected` and `SelectedCellAddresses` read the
 cell selection; `SelectedItems` and the Delete key take the rows selected through their headers. The
 band drag is a row gesture and stays off in the cell modes.
+
+`SelectedRows`, `SelectedCells` and `SelectedColumns` read the selection the WinForms way. Each read is a
+snapshot of views: a `DataGridViewRow` over the row item at its `Index` into `Items` (`DataBoundItem`,
+`Cells`, `IsNewRow`, a settable `Selected`) and a `DataGridViewCell` over one column of it (`Value`,
+`FormattedValue`, `OwningRow`, `OwningColumn`, `Selected`), so `grid.SelectedRows[0].Cells["Id"].Value`
+reads the column named `Id`. The grid keeps no row or cell objects: two views of the same row or cell are
+equal, not the same object. As in WinForms the most recently selected comes first, and a range selected at
+once is added top to bottom, so it reads back bottom first; a cell range is added column by column.
+`SelectedRows` holds whole rows only — in `RowHeaderSelect` the rows selected through their headers, in the
+cell and column modes none. Setting a cell's `Value` stores through the column's `ValueSetter`, else its
+`TextSetter`, else into an unbound `object?[]` row, and raises `CellValueChanged`.
 
 ### Read-only
 
@@ -660,9 +675,10 @@ data model is deliberately different, in service of trim-safety and constant mem
   handler the exception propagates where WinForms shows a message box. Error text comes from
   selectors and the `…ErrorTextNeeded` events, which fire in every mode, not only virtual or bound.
 - **Selection readout.** `MultiSelect` defaults to `false` (WinForms: `true`; the importer writes `true`
-  out where a form leaves it unset, #546). The selection is read through `SelectedItem`/`SelectedItems`,
-  `IsCellSelected` and `SelectedCellAddresses` — no `SelectedRows`/`SelectedCells`/`SelectedColumns`
-  collections, and row headers copy no text. `DataGridViewColumn.SelectionMode` is unrelated: it governs
+  out where a form leaves it unset, #546). `SelectedRows`, `SelectedCells` and
+  `SelectedColumns` hand out views over the row items rather than the grid's own row and cell objects,
+  so a view has no `Height`, `Style`, `Tag` or `ContextMenuStrip` (the importer reports them), and row
+  headers copy no text. `DataGridViewColumn.SelectionMode` is unrelated: it governs
   how a `ListBox` cell's *popup* picks.
 - **The new row's item comes from a factory.** Typing into the new row adds the item `NewItemFactory`
   makes, the reflection-free stand-in for WinForms creating it from the data source; an unbound grid
