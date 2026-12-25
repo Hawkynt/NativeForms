@@ -85,7 +85,7 @@ internal static partial class ProjectMigration {
       return PreviousResult(project, folder, requested, token);
 
     var reportPath = requested ?? DefaultReport(folder, findExisting: false);
-    var report = LocateItems(project.Report, folder);
+    var report = LocateItems(project.Report, folder, project.LineMaps);
     if (project.BackupDirectory is { } backup)
       report.Add(new(Path.GetFileName(project.EntryPoint), 0, "Backup", MigrationOutcome.Adjusted, $"Original files saved in {backup}"));
     bool? built = null;
@@ -173,7 +173,8 @@ internal static partial class ProjectMigration {
 
   // The rewrite can insert imports, resource assignments or guarded statements ahead of a
   // location. Navigate to the occurrence in the final file closest to the source line.
-  private static MigrationReport LocateItems(MigrationReport original, string folder) {
+  // An entry of a file converted from Visual Basic names the .vb line of the line it lands on (#620).
+  private static MigrationReport LocateItems(MigrationReport original, string folder, IReadOnlyList<Design.VisualBasic.VbLineMap> maps) {
     var report = new MigrationReport();
     var sources = new Dictionary<string, string[]>(StringComparer.Ordinal);
     foreach (var item in original.Items) {
@@ -200,7 +201,10 @@ internal static partial class ProjectMigration {
           }
         }
       }
-      report.Add(item with { Line = line });
+      var located = item with { Line = line };
+      if (line != item.Line && line > 0 && maps.FirstOrDefault(m => string.Equals(m.CsFile, item.File, StringComparison.Ordinal)) is { } map && map.VbLineOf(line) is > 0 and var vbLine)
+        located = located with { ConvertedFrom = Design.VisualBasic.VbLineMap.Place(map.VbFile, vbLine) };
+      report.Add(located);
     }
     return report;
   }

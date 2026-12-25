@@ -31,6 +31,19 @@ public sealed record MigrationItem(string File, int Line, string Item, Migration
 
   /// <summary>Where the item went (<c>MainForm.cs:42</c>), when it moved.</summary>
   public string? MovedTo { get; init; }
+
+  /// <summary>
+  /// Where the item is after a conversion to C# (<c>MainForm.cs:42</c>), for an item of a file in another language that the
+  /// import replaced (a <c>.vb</c> file, #620).
+  /// </summary>
+  public string? ConvertedTo { get; init; }
+
+  /// <summary>Where the item was before a conversion to C# (<c>MainForm.vb:12</c>), for an item of a converted file.</summary>
+  public string? ConvertedFrom { get; init; }
+
+  /// <summary>The detail with where the item moved or was converted to or from.</summary>
+  public string FullDetail => this.Detail + (this.MovedTo is null ? "" : $" Moved to {this.MovedTo}.")
+    + (this.ConvertedTo is null ? "" : $" Converted to {this.ConvertedTo}.") + (this.ConvertedFrom is null ? "" : $" Converted from {this.ConvertedFrom}.");
 }
 
 /// <summary>
@@ -53,6 +66,12 @@ public sealed class MigrationReport {
     _items.Add(item);
   }
 
+  /// <summary>Replaces each entry from the <paramref name="first"/> on with what <paramref name="change"/> makes of it.</summary>
+  internal void Revise(int first, Func<MigrationItem, MigrationItem> change) {
+    for (var i = Math.Max(0, first); i < _items.Count; ++i)
+      _items[i] = change(_items[i]);
+  }
+
   /// <summary>Takes back entries about code that ended up kept under <c>#if WINFORMS_ORIGINAL</c> after all.</summary>
   internal void Remove(IEnumerable<MigrationItem> items) {
     foreach (var item in items)
@@ -72,8 +91,7 @@ public sealed class MigrationReport {
       sb.Append("\n## ").Append(Cell(file.Key)).Append("\n\n");
       sb.Append("| Line | Item | Outcome | Detail |\n|---:|---|---|---|\n");
       foreach (var item in file.OrderByDescending(i => i.Outcome).ThenBy(i => i.Line)) {
-        var detail = item.Detail + (item.MovedTo is null ? "" : $" Moved to {item.MovedTo}.");
-        sb.Append(CultureInfo.InvariantCulture, $"| {item.Line} | {Cell(item.Item)} | {Label(item.Outcome)} | {Cell(detail)} |\n");
+        sb.Append(CultureInfo.InvariantCulture, $"| {item.Line} | {Cell(item.Item)} | {Label(item.Outcome)} | {Cell(item.FullDetail)} |\n");
       }
     }
 
@@ -112,6 +130,10 @@ public sealed class MigrationReport {
           writer.WriteString("original", item.Original);
         if (item.MovedTo is not null)
           writer.WriteString("movedTo", item.MovedTo);
+        if (item.ConvertedTo is not null)
+          writer.WriteString("convertedTo", item.ConvertedTo);
+        if (item.ConvertedFrom is not null)
+          writer.WriteString("convertedFrom", item.ConvertedFrom);
         writer.WriteEndObject();
       }
 
@@ -143,6 +165,8 @@ public sealed class MigrationReport {
           item.GetProperty("detail").GetString() ?? "") {
           Original = item.TryGetProperty("original", out var original) ? original.GetString() : null,
           MovedTo = item.TryGetProperty("movedTo", out var moved) ? moved.GetString() : null,
+          ConvertedTo = item.TryGetProperty("convertedTo", out var to) ? to.GetString() : null,
+          ConvertedFrom = item.TryGetProperty("convertedFrom", out var from) ? from.GetString() : null,
         });
 
       return report;
@@ -201,7 +225,9 @@ public sealed class MigrationReport {
               "outcome": { "type": "string", "enum": ["mapped", "adjusted", "fallback", "needsAttention"] },
               "detail": { "type": "string" },
               "original": { "type": "string" },
-              "movedTo": { "type": "string" }
+              "movedTo": { "type": "string" },
+              "convertedTo": { "type": "string" },
+              "convertedFrom": { "type": "string" }
             }
           }
         }

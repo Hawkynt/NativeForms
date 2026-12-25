@@ -100,6 +100,10 @@ converts like any other file.
 
 ## What is reported and left for you
 
+Each entry names the `.vb` file and line it is about and, as `convertedTo`, the line of the converted `.cs`
+file. The report window opens that line. Entries the C# check and the C# import report in a converted file
+name the `.vb` line it came from as `convertedFrom`.
+
 - **Late binding**: a member called on an `Object` under `Option Strict Off` binds at run time in Visual
   Basic. C# needs the type: the report names each call, and the import keeps the statement aside.
 - **Unstructured error handling** other than the two shapes above (`Resume`, `Resume label`, several

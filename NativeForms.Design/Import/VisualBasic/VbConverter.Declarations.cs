@@ -616,7 +616,9 @@ internal sealed partial class VbConverter {
       context.ResultVariable = this.Fresh(context.Name.Equals("result", StringComparison.OrdinalIgnoreCase) ? "functionResult" : "result");
 
     var main = _w;
-    var text = new CSharpWriter { Indent = main.Indent + 1, NewLine = main.NewLine };
+    var text = new CSharpWriter { Indent = main.Indent + 1, NewLine = main.NewLine, Source = _source };
+    // The body is written first; the header that comes before it keeps the member's line.
+    var headerLine = _source.Line;
     _w = text;
     if (prologue is not null)
       foreach (var line in prologue)
@@ -632,13 +634,16 @@ internal sealed partial class VbConverter {
       _w.Line("return " + (IsReferenceTypeName(returnType) ? "null" : "default") + ";");
     _w = main;
 
+    var lastLine = _source.Line;
+    _source.Line = headerLine;
     foreach (var field in context.StaticFields)
       _w.Line(field);
     if (context.StaticFields.Count > 0)
       _w.BlankLine();
     _w.Line(header + (initializer is null ? "" : initializer));
     _w.Line("{");
-    _w.Raw(text.ToString());
+    _w.Raw(text);
+    _source.Line = Math.Max(lastLine, _tree.Tokens[node.Last].Line);
     _w.Line("}");
     _scopes.Clear();
     _scopes.AddRange(outerScopes);

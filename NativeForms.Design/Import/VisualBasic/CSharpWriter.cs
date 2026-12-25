@@ -8,6 +8,11 @@ namespace Hawkynt.NativeForms.Design.VisualBasic;
 /// C# WinForms projects, plus the C# spelling of names, literals and strings.
 /// </summary>
 internal sealed class CSharpWriter {
+  /// <summary>The line of the Visual Basic source being converted; 0 before the first.</summary>
+  internal sealed class SourceLine {
+    internal int Line { get; set; }
+  }
+
   private static readonly HashSet<string> Keywords = new(StringComparer.Ordinal) {
     "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked", "class", "const", "continue", "decimal",
     "default", "delegate", "do", "double", "else", "enum", "event", "explicit", "extern", "false", "finally", "fixed", "float", "for",
@@ -18,8 +23,21 @@ internal sealed class CSharpWriter {
   };
 
   private readonly StringBuilder _text = new();
+  private readonly List<int> _sources = [];
+  private int _tagged;
   private int _indent;
   private bool _lineOpen;
+
+  /// <summary>The Visual Basic line being converted, shared by the writers of one file; each line written is tagged with it.</summary>
+  internal SourceLine Source { get; init; } = new();
+
+  /// <summary>For each line written, the Visual Basic line it was written for (0 for none), so report entries name both (#620).</summary>
+  internal IReadOnlyList<int> Sources {
+    get {
+      this.Tag();
+      return _sources;
+    }
+  }
 
   internal string NewLine { get; init; } = "\r\n";
 
@@ -50,10 +68,12 @@ internal sealed class CSharpWriter {
     if (text.Length == 0) {
       this.EndLine();
       _text.Append(this.NewLine);
+      this.Tag();
       return;
     }
     this.EndLine();
     _text.Append(' ', _indent * 4).Append(text).Append(this.NewLine);
+    this.Tag();
   }
 
   /// <summary>One blank line, unless the previous line is blank or opens a block.</summary>
@@ -61,14 +81,23 @@ internal sealed class CSharpWriter {
     this.EndLine();
     if (!this.AtBlockStart)
       _text.Append(this.NewLine);
+    this.Tag();
   }
 
   /// <summary>Appends a comment to the line just written: <c>x = 1; // note</c>.</summary>
   internal void Trailing(string comment) {
+    this.Tag();
     var end = _text.Length;
-    if (end >= this.NewLine.Length && _text.ToString(end - this.NewLine.Length, this.NewLine.Length) == this.NewLine)
+    if (end >= this.NewLine.Length && _text.ToString(end - this.NewLine.Length, this.NewLine.Length) == this.NewLine) {
       _text.Length = end - this.NewLine.Length;
+      // The line keeps the source it was written for.
+      _tagged = _text.Length;
+      _text.Append(' ').Append(comment).Append(this.NewLine);
+      _tagged = _text.Length;
+      return;
+    }
     _text.Append(' ').Append(comment).Append(this.NewLine);
+    this.Tag();
   }
 
   private void EndLine() {
@@ -76,6 +105,13 @@ internal sealed class CSharpWriter {
       _text.Append(this.NewLine);
       _lineOpen = false;
     }
+  }
+
+  /// <summary>Tags the lines written since the last call with the current source line.</summary>
+  private void Tag() {
+    for (; _tagged < _text.Length; ++_tagged)
+      if (_text[_tagged] == '\n')
+        _sources.Add(this.Source.Line);
   }
 
   internal void Open(string header) {
@@ -89,16 +125,20 @@ internal sealed class CSharpWriter {
     this.Line("}" + suffix);
   }
 
-  /// <summary>Appends text written by another writer at the same indentation.</summary>
-  internal void Raw(string text) {
+  /// <summary>Appends text written by another writer at the same indentation, with the source lines it was tagged with.</summary>
+  internal void Raw(CSharpWriter other) {
     this.EndLine();
-    _text.Append(text);
+    this.Tag();
+    _text.Append(other._text);
+    _sources.AddRange(other.Sources);
+    _tagged = _text.Length;
   }
 
   /// <summary>A directive line, always in column one.</summary>
   internal void Directive(string text) {
     this.EndLine();
     _text.Append(text).Append(this.NewLine);
+    this.Tag();
   }
 
   public override string ToString() => _text.ToString();

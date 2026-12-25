@@ -83,6 +83,28 @@ internal sealed class MigrationReportWindowTests {
   }
 
   [Test]
+  public void Given_AnEntryOfAConvertedVisualBasicFile_When_Opened_Then_TheConvertedCSharpLineOpens() {
+    // #620: the .vb file is gone after the import; its entry names where the code went.
+    File.WriteAllText(Path.Combine(_root, "Forms", "MainForm.cs"), "// converted");
+    var report = new MigrationReport();
+    report.Add(new("Forms/MainForm.vb", 6, "MsgBox", MigrationOutcome.NeedsAttention, "Choose the buttons.") { ConvertedTo = "Forms/MainForm.cs:14" });
+    report.Add(new("Forms/MainForm.cs", 9, "CS1061", MigrationOutcome.NeedsAttention, "No Focus.") { ConvertedFrom = "Forms/MainForm.vb:5" });
+    var prompts = new ScriptedPrompts();
+    var window = new MigrationReportWindow(prompts, report, _root);
+
+    window.Grid.SelectedItem = window.VisibleItems.Single(i => i.Item == "MsgBox");
+    var opened = window.OpenSelected();
+
+    Assert.Multiple(() => {
+      Assert.That(opened, Is.True);
+      Assert.That(prompts.Opened.Single(), Is.EqualTo((Path.Combine(_root, "Forms", "MainForm.cs"), 14)));
+      Assert.That(prompts.Errors, Is.Empty);
+      Assert.That(window.Grid.Columns[4].ValueSelector(window.VisibleItems.Single(i => i.Item == "MsgBox")), Is.EqualTo("Choose the buttons. Converted to Forms/MainForm.cs:14."));
+      Assert.That(window.Grid.Columns[4].ValueSelector(window.VisibleItems.Single(i => i.Item == "CS1061")), Is.EqualTo("No Focus. Converted from Forms/MainForm.vb:5."));
+    });
+  }
+
+  [Test]
   public void Given_ATextThatIsNoReport_When_Opened_Then_ItIsRefused() {
     var path = Path.Combine(_root, "other.json");
     File.WriteAllText(path, """{ "name": "x" }""");

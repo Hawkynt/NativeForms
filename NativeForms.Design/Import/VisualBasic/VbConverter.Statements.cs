@@ -31,14 +31,14 @@ internal sealed partial class VbConverter {
     this.Before(statement);
     var start = _w.Length;
     var main = _w;
-    var buffer = new CSharpWriter { Indent = main.Indent, NewLine = main.NewLine };
+    var buffer = new CSharpWriter { Indent = main.Indent, NewLine = main.NewLine, Source = _source };
     _w = buffer;
     var scopes = _scopes.Select(s => new Dictionary<string, Local>(s, StringComparer.OrdinalIgnoreCase)).ToList();
     var comment = _nextComment;
     try {
       this.StatementCore(statement);
       _w = main;
-      _w.Raw(buffer.ToString());
+      _w.Raw(buffer);
     } catch (Unsupported e) {
       _w = main;
       _scopes.Clear();

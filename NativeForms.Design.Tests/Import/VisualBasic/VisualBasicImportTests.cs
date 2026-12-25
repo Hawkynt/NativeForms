@@ -118,6 +118,56 @@ internal sealed class VisualBasicImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Report_entries_name_the_visual_basic_line_and_the_converted_csharp_line() {
+    this.Write("Names.vbproj", """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <TargetFramework>net8.0-windows</TargetFramework>
+          <StartupObject>Names.Form1</StartupObject>
+          <UseWindowsForms>true</UseWindowsForms>
+        </PropertyGroup>
+        <ItemGroup>
+          <Import Include="System.Drawing" />
+          <Import Include="System.Windows.Forms" />
+        </ItemGroup>
+      </Project>
+      """);
+    this.Write("Form1.vb", """
+      Public Class Form1
+          ' Adds the typed name.
+          Private Sub btnAdd_Click(sender As Object, e As EventArgs) Handles btnAdd.Click
+              Dim target As Object = txtName
+              target.Focus()
+              MsgBox("Added.", &H10)
+          End Sub
+      End Class
+      """);
+    this.Write("Form1.Designer.vb", FormDesigner);
+
+    var result = await this.Import("Names.vbproj");
+
+    static (string File, int Line) Place(string location) => (location[..location.LastIndexOf(':')], int.Parse(location[(location.LastIndexOf(':') + 1)..], System.Globalization.CultureInfo.InvariantCulture));
+    var code = File.ReadAllLines(Path.Combine(this.Output, "Form1.cs"));
+    var vb = File.ReadAllLines(Path.Combine(this.Input, "Form1.vb"));
+    // An entry of the Visual Basic conversion names the .vb line, and the line of the converted .cs file.
+    var msgBox = result.Report.Items.Single(i => i.Item == "MsgBox");
+    // An entry the C# check reports in a converted file names the .vb line it came from.
+    var lateBound = result.Report.Items.Single(i => i.Item.StartsWith("Late binding", StringComparison.Ordinal));
+    Assert.Multiple(() => {
+      Assert.That((msgBox.File, msgBox.Line), Is.EqualTo(("Form1.vb", 6)));
+      Assert.That(msgBox.ConvertedTo, Is.Not.Null);
+      var (file, line) = Place(msgBox.ConvertedTo!);
+      Assert.That(file, Is.EqualTo("Form1.cs"));
+      Assert.That(code[line - 1], Does.Contain("\"Added.\""));
+      Assert.That(lateBound.File, Is.EqualTo("Form1.cs"));
+      Assert.That(code[lateBound.Line - 1], Does.Contain("Focus"));
+      Assert.That(lateBound.ConvertedFrom, Is.EqualTo("Form1.vb:5"));
+      Assert.That(vb[4], Does.Contain("target.Focus()"));
+    });
+  }
+
+  [Test]
   public async Task Declare_becomes_a_library_import_the_project_compiles_with_unsafe_blocks() {
     this.Write("Names.vbproj", """
       <Project Sdk="Microsoft.NET.Sdk">
