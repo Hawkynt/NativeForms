@@ -78,6 +78,7 @@ EditForm.Designer.cs | Form.Load | Same | 1
 EditForm.Designer.cs | Form.Name | Same | 1
 EditForm.Designer.cs | Form.Text | Same | 1
 EditForm.Designer.cs | TextBox.Location | Same | 1
+EditForm.Designer.cs | TextBox.MaxLength | Same | 1
 EditForm.Designer.cs | TextBox.Name | Same | 1
 EditForm.Designer.cs | TextBox.Size | Same | 1
 EditForm.Designer.cs | TextBox.TabIndex | Same | 1
@@ -106,6 +107,7 @@ EditForm.Designer.cs | this.caption.TabIndex | Mapped | 1
 EditForm.Designer.cs | this.caption.Text | Mapped | 1
 EditForm.Designer.cs | this.nameBox | Mapped | 1
 EditForm.Designer.cs | this.nameBox.Location | Mapped | 1
+EditForm.Designer.cs | this.nameBox.MaxLength | Mapped | 1
 EditForm.Designer.cs | this.nameBox.Name | Mapped | 1
 EditForm.Designer.cs | this.nameBox.Size | Mapped | 1
 EditForm.Designer.cs | this.nameBox.TabIndex | Mapped | 1
@@ -120,6 +122,7 @@ Editor.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
 Editor.csproj | Project | Adjusted | 1
 Editor.csproj | TargetFramework | Adjusted | 1
 Editor.csproj | UseWindowsForms | Adjusted | 1
+Editor.csproj | app.manifest | Adjusted | 1
 Editor.csproj | build | Succeeded | 1
 Editor.csproj | forms | 2 | 1
 Program.cs | Application.Run | Adjusted | 1

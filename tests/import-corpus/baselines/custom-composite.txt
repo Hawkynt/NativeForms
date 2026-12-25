@@ -7,6 +7,7 @@ AddressBook.csproj | MainForm.Designer.cs | Adjusted | 1
 AddressBook.csproj | Project | Adjusted | 1
 AddressBook.csproj | TargetFramework | Adjusted | 1
 AddressBook.csproj | UseWindowsForms | Adjusted | 1
+AddressBook.csproj | app.manifest | Adjusted | 1
 AddressBook.csproj | build | Succeeded | 1
 AddressBook.csproj | forms | 2 | 1
 AddressBox.Designer.cs | Dispose | Adjusted | 1
@@ -18,6 +19,7 @@ AddressBox.Designer.cs | Label.TabIndex | Same | 2
 AddressBox.Designer.cs | Label.Text | Same | 2
 AddressBox.Designer.cs | TextBox.Anchor | Convert | 2
 AddressBox.Designer.cs | TextBox.Location | Same | 3
+AddressBox.Designer.cs | TextBox.MaxLength | Same | 3
 AddressBox.Designer.cs | TextBox.Name | Same | 3
 AddressBox.Designer.cs | TextBox.Size | Same | 3
 AddressBox.Designer.cs | TextBox.TabIndex | Same | 3
@@ -43,6 +45,7 @@ AddressBox.Designer.cs | this.SuspendLayout | Mapped | 1
 AddressBox.Designer.cs | this.cityBox | Mapped | 1
 AddressBox.Designer.cs | this.cityBox.Anchor | Mapped | 1
 AddressBox.Designer.cs | this.cityBox.Location | Mapped | 1
+AddressBox.Designer.cs | this.cityBox.MaxLength | Mapped | 1
 AddressBox.Designer.cs | this.cityBox.Name | Mapped | 1
 AddressBox.Designer.cs | this.cityBox.Size | Mapped | 1
 AddressBox.Designer.cs | this.cityBox.TabIndex | Mapped | 1
@@ -56,6 +59,7 @@ AddressBox.Designer.cs | this.cityLabel.TabIndex | Mapped | 1
 AddressBox.Designer.cs | this.cityLabel.Text | Mapped | 1
 AddressBox.Designer.cs | this.postcodeBox | Mapped | 1
 AddressBox.Designer.cs | this.postcodeBox.Location | Mapped | 1
+AddressBox.Designer.cs | this.postcodeBox.MaxLength | Mapped | 1
 AddressBox.Designer.cs | this.postcodeBox.Name | Mapped | 1
 AddressBox.Designer.cs | this.postcodeBox.Size | Mapped | 1
 AddressBox.Designer.cs | this.postcodeBox.TabIndex | Mapped | 1
@@ -63,6 +67,7 @@ AddressBox.Designer.cs | this.postcodeBox.TextChanged | Mapped | 1
 AddressBox.Designer.cs | this.streetBox | Mapped | 1
 AddressBox.Designer.cs | this.streetBox.Anchor | Mapped | 1
 AddressBox.Designer.cs | this.streetBox.Location | Mapped | 1
+AddressBox.Designer.cs | this.streetBox.MaxLength | Mapped | 1
 AddressBox.Designer.cs | this.streetBox.Name | Mapped | 1
 AddressBox.Designer.cs | this.streetBox.Size | Mapped | 1
 AddressBox.Designer.cs | this.streetBox.TabIndex | Mapped | 1

@@ -6,7 +6,6 @@ Gauge.cs | DefaultValue | Adjusted | 2
 Gauge.cs | Description | Adjusted | 2
 Gauge.cs | DoubleBuffered | Adjusted | 1
 Gauge.cs | OnLayout | Adjusted | 1
-Gauge.cs | OnPaint | NeedsAttention | 1
 Gauge.cs | SetStyle | Adjusted | 1
 Gauge.cs | System.Windows.Forms | Adjusted | 1
 HexBox.cs | Category | Adjusted | 2
@@ -28,11 +27,11 @@ RoundButton.cs | Description | Adjusted | 2
 RoundButton.cs | Designer | NeedsAttention | 1
 RoundButton.cs | DesignerSerializationVisibility | Adjusted | 2
 RoundButton.cs | OnMouseEnter | Adjusted | 1
-RoundButton.cs | OnPaint | NeedsAttention | 1
 RoundButton.cs | System.Windows.Forms | Adjusted | 1
 RoundButton.cs | ToolboxBitmap | Adjusted | 1
 RoundButton.cs | ToolboxItem | Adjusted | 1
 Shapes.csproj | Hawkynt.NativeForms | Adjusted | 1
+Shapes.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 Shapes.csproj | Project | Adjusted | 1
 Shapes.csproj | TargetFramework | Adjusted | 1
 Shapes.csproj | UseWindowsForms | Adjusted | 1
