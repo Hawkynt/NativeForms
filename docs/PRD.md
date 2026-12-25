@@ -3662,6 +3662,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       warnings in the migration report even when the converted project builds successfully.
 - [x] Generate typed settings from Settings.settings and app.config, including defaults, application
       and user scope, JSON save and reload, and a report for custom providers (#240).
+- [x] A hand-written `ApplicationSettingsBase` subclass (#578): its `[UserScopedSetting]`/`[ApplicationScopedSetting]`
+      properties with `[DefaultSettingValue]` keep their `this["Name"]` accessors over a generated, reflection-free
+      store (`Save`, `Reload`, `Reset`, `Upgrade`, JSON like #240, colours included); the base-class members the store
+      does not serve are reported (`SettingsImportTests`; the wide `settings` sample builds).
 - [x] Convert WinForms resource managers, localized forms, application accessors, bitmap and icon
       bytes and ImageList streams into typed resources (#238, #240). Verify a real WinForms stream,
       alpha masks, named PNGs, generated C#, neutral and translated captions, and damaged resources.

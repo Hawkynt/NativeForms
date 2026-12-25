@@ -111,6 +111,84 @@ internal sealed class SettingsImportTests : ImportFixture {
     Assert.That(result.Report.Items.Single(i => i.Item == nameof(IOException)).Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
   }
 
+  // #578: a hand-written ApplicationSettingsBase subclass, as the docs-desktop ApplicationSettings.Create sample has it.
+  [Test]
+  public async Task A_hand_written_settings_class_keeps_its_members_over_a_reflection_free_store() {
+    this.Write("Store.csproj", WinFormsProject);
+    this.Write("MyUserSettings.cs", """
+      using System;
+      using System.Configuration;
+      using System.Drawing;
+
+      public class MyUserSettings : ApplicationSettingsBase
+      {
+          [UserScopedSetting()]
+          [DefaultSettingValue("white")]
+          public Color BackgroundColor
+          {
+              get { return ((Color)this["BackgroundColor"]); }
+              set { this["BackgroundColor"] = (Color)value; }
+          }
+
+          [UserScopedSetting, DefaultSettingValue("3")]
+          public int Count { get => (int)this["Count"]; set => this["Count"] = value; }
+
+          [ApplicationScopedSetting]
+          [DefaultSettingValue("EU")]
+          public string Region => (string)this["Region"];
+
+          public int Twice => Count * 2;
+      }
+      """);
+    var result = await this.Import();
+    var code = this.Read("MyUserSettings.cs") + "\n" + this.Read("MyUserSettings.NativeForms.cs");
+    Assert.Multiple(() => {
+      Assert.That(this.Read("MyUserSettings.cs"), Does.Contain("public partial class MyUserSettings").And.Contain("(Color)this[\"BackgroundColor\"]")
+        .And.Not.Contain("ApplicationSettingsBase").And.Not.Contain("UserScopedSetting").And.Not.Contain("DefaultSettingValue").And.Not.Contain("System.Configuration"));
+      Assert.That(code, Does.Not.Contain("System.Reflection"));
+      Assert.That(result.Report.Items.Any(i => i.Item == "MyUserSettings" && i.Outcome == MigrationOutcome.Adjusted), Is.True);
+      Assert.That(result.Report.Items.Where(i => i.File.Contains("MyUserSettings", StringComparison.Ordinal)).Select(i => i.Outcome), Has.None.EqualTo(MigrationOutcome.NeedsAttention));
+    });
+    await this.RunSettings(code, """
+      var s = new MyUserSettings();
+      if (s.BackgroundColor != System.Drawing.Color.White || s.Count != 3 || s.Region != "EU") return 11;
+      s.BackgroundColor = System.Drawing.Color.AliceBlue;
+      s.Count = 7;
+      s.Save();
+      s.Reset();
+      if (s.BackgroundColor != System.Drawing.Color.White) return 12;
+      s.Reload();
+      s.Upgrade();
+      if (s.BackgroundColor != System.Drawing.Color.AliceBlue || s.Count != 7) return 13;
+      if (new MyUserSettings().BackgroundColor.ToArgb() != System.Drawing.Color.AliceBlue.ToArgb()) return 14;
+      if ((int)s["Count"] != 7 || s.Twice != 14) return 15;
+      s["BackgroundColor"] = System.Drawing.Color.FromArgb(128, 1, 2, 3);
+      s.Save();
+      if (new MyUserSettings().BackgroundColor.ToArgb() != System.Drawing.Color.FromArgb(128, 1, 2, 3).ToArgb()) return 16;
+      return 0;
+      """);
+  }
+
+  [Test]
+  public async Task A_settings_class_using_the_base_class_beyond_its_values_is_reported_and_kept() {
+    this.Write("Store.csproj", WinFormsProject);
+    this.Write("Prefs.cs", """
+      using System.Configuration;
+      public class Prefs : ApplicationSettingsBase {
+        private static readonly Prefs instance = (Prefs)Synchronized(new Prefs());
+        public static Prefs Instance => instance;
+        [UserScopedSetting, DefaultSettingValue("1")]
+        public int Level { get => (int)this["Level"]; set => this["Level"] = value; }
+      }
+      """);
+    var result = await this.Import();
+    Assert.Multiple(() => {
+      Assert.That(File.Exists(Path.Combine(this.Output, "Prefs.NativeForms.cs")), Is.False);
+      Assert.That(this.Read("Prefs.cs"), Does.Contain("ApplicationSettingsBase"));
+      Assert.That(result.Report.Items.Any(i => i.Item == "Prefs" && i.Outcome == MigrationOutcome.NeedsAttention && i.Detail.Contains("Synchronized", StringComparison.Ordinal)), Is.True);
+    });
+  }
+
   private async Task RunSettings(string code, string program) {
     // Use only our controlled fixture, with the configuration root isolated from the account.
     var original = "global::System.Environment.GetFolderPath(global::System.Environment.SpecialFolder.ApplicationData)";

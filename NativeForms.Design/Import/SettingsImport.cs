@@ -118,8 +118,12 @@ internal sealed partial class ProjectConversion {
   }
 
   private sealed record Setting(string Name, string Type, bool User, string Value, bool Custom = false) {
+    /// <summary>The type as the hand-written settings class names it, for a type the conversion does not persist.</summary>
+    public string? Written { get; init; }
+
     public string? Conversion => this.Type switch {
       "System.String" => "String",
+      "System.Drawing.Color" => "Color",
       "System.Byte" or "System.SByte" or "System.Int16" or "System.UInt16" or "System.Int32" or "System.UInt32" or
       "System.Int64" or "System.UInt64" or "System.Boolean" or "System.Decimal" or "System.Single" or "System.Double" or
       "System.Char" or "System.Guid" or "System.TimeSpan" or "System.DateTime" or "System.DateTimeOffset" => this.Type[7..],
@@ -127,7 +131,7 @@ internal sealed partial class ProjectConversion {
     };
     public bool Supported => this.Conversion is not null;
     public string Identifier => CodeNames.Escape(this.Name);
-    public string TypeName => this.Supported ? "global::" + this.Type : "string";
+    public string TypeName => this.Supported ? "global::" + this.Type : this.Written ?? "string";
 
     public bool ValidDefault() {
       if (this.Value.Length == 0 || !this.Supported)
@@ -137,6 +141,7 @@ internal sealed partial class ProjectConversion {
           "TimeSpan" => TimeSpan.TryParse(this.Value, CultureInfo.InvariantCulture, out _),
           "Guid" => Guid.TryParse(this.Value, out _),
           "DateTimeOffset" => DateTimeOffset.TryParse(this.Value, CultureInfo.InvariantCulture, out _),
+          "Color" => SettingsSource.IsColor(this.Value),
           _ => Enum.TryParse<TypeCode>(this.Conversion, out var type)
             && System.Convert.ChangeType(this.Value, type, CultureInfo.InvariantCulture) is not null,
         };
@@ -186,19 +191,130 @@ internal sealed partial class ProjectConversion {
               if (root.ValueKind != global::System.Text.Json.JsonValueKind.Object)
                 return;
         """);
+      AppendLoad(sb, settings, item => "this." + item.Identifier);
+      sb.AppendLine("""
+          }
+
+          public void Save() {
+        """);
+      AppendSave(sb, settings, item => "this." + item.Identifier);
+      AppendColors(sb, settings);
+      sb.AppendLine("}");
+      return sb.ToString();
+    }
+
+    /// <summary>
+    /// The generated part of a hand-written settings class (#578): the values its <c>this["Name"]</c> accessors read
+    /// and write, loaded on first use, and <c>Save</c>, <c>Reload</c>, <c>Reset</c> and <c>Upgrade</c>.
+    /// </summary>
+    public static string Store(string ns, string name, List<Setting> settings) {
+      var folder = ns.Length == 0 ? name : ns;
+      string Field(Setting item) => "this.__" + item.Name;
+      var sb = new StringBuilder("#nullable enable\n");
+      if (ns.Length > 0)
+        sb.AppendLine($"namespace {CodeNames.EscapePath(ns)};");
+      sb.AppendLine($$"""
+
+        partial class {{CodeNames.Escape(name)}} {
+          private static string __File => global::System.IO.Path.Combine(
+            global::System.Environment.GetFolderPath(global::System.Environment.SpecialFolder.ApplicationData),
+            {{Quote(folder)}}, {{Quote(name + ".json")}});
+
+          private bool __loaded;
+        """);
+      foreach (var item in settings)
+        sb.AppendLine($"  private {item.TypeName} __{item.Name} = default!;");
+      sb.AppendLine("""
+
+          /// <summary>The value of the setting named <paramref name="propertyName"/>.</summary>
+          public object this[string propertyName] {
+            get {
+              this.__Load();
+              return propertyName switch {
+        """);
+      foreach (var item in settings)
+        sb.AppendLine($"        {Quote(item.Name)} => (object){Field(item)},");
+      sb.AppendLine("""
+                _ => throw new global::System.ArgumentException("There is no setting named " + propertyName + ".", nameof(propertyName)),
+              };
+            }
+            set {
+              this.__Load();
+              switch (propertyName) {
+        """);
+      foreach (var item in settings)
+        sb.AppendLine($"        case {Quote(item.Name)}: {Field(item)} = ({item.TypeName})value; break;");
+      sb.AppendLine("""
+                default: throw new global::System.ArgumentException("There is no setting named " + propertyName + ".", nameof(propertyName));
+              }
+            }
+          }
+
+          private void __Load() {
+            if (!this.__loaded)
+              this.Reload();
+          }
+
+          private void __Defaults() {
+        """);
+      foreach (var item in settings)
+        sb.AppendLine($"    {Field(item)} = {Read(item, Quote(item.Value))};");
+      sb.AppendLine("""
+          }
+
+          /// <summary>Sets every setting to its default; <see cref="Save"/> keeps it.</summary>
+          public void Reset() {
+            this.__loaded = true;
+            this.__Defaults();
+          }
+
+          /// <summary>Nothing to do: the saved values do not depend on the application's version.</summary>
+          public void Upgrade() { }
+
+          /// <summary>Reads the saved values again, the defaults for those not saved.</summary>
+          public void Reload() {
+            this.__loaded = true;
+            this.__Defaults();
+            if (!global::System.IO.File.Exists(__File))
+              return;
+            try {
+              using var document = global::System.Text.Json.JsonDocument.Parse(global::System.IO.File.ReadAllBytes(__File));
+              var root = document.RootElement;
+              if (root.ValueKind != global::System.Text.Json.JsonValueKind.Object)
+                return;
+        """);
+      AppendLoad(sb, settings, Field);
+      sb.AppendLine("""
+          }
+
+          /// <summary>Saves the user-scoped settings.</summary>
+          public void Save() {
+            this.__Load();
+        """);
+      AppendSave(sb, settings, Field);
+      AppendColors(sb, settings);
+      sb.AppendLine("}");
+      return sb.ToString();
+    }
+
+    // The JSON reading of Reload, from inside its try block to the end of its catch.
+    private static void AppendLoad(StringBuilder sb, List<Setting> settings, Func<Setting, string> member) {
       var index = 0;
-      foreach (var item in settings.Where(s => s.User)) {
+      foreach (var item in settings.Where(s => s.User && (s.Supported || s.Written is null))) {
         var variable = "value" + index++;
         sb.AppendLine($"      if (root.TryGetProperty({Quote(item.Name)}, out var {variable}) && {variable}.ValueKind == global::System.Text.Json.JsonValueKind.String)");
-        sb.AppendLine($"        this.{item.Identifier} = {Read(item, variable + ".GetString()!")};");
+        sb.AppendLine($"        {member(item)} = {Read(item, variable + ".GetString()!")};");
       }
       sb.AppendLine("""
             } catch (global::System.Exception error) when (error is global::System.Text.Json.JsonException or global::System.IO.IOException or global::System.UnauthorizedAccessException or global::System.FormatException or global::System.OverflowException) {
               this.__Defaults();
             }
-          }
+        """);
+    }
 
-          public void Save() {
+    // The body of Save after its opening line, to the end of the method.
+    private static void AppendSave(StringBuilder sb, List<Setting> settings, Func<Setting, string> member) {
+      sb.AppendLine("""
             var file = __File;
             global::System.IO.Directory.CreateDirectory(global::System.IO.Path.GetDirectoryName(file)!);
             var temp = file + "." + global::System.Guid.NewGuid().ToString("N");
@@ -207,10 +323,11 @@ internal sealed partial class ProjectConversion {
               using (var json = new global::System.Text.Json.Utf8JsonWriter(stream)) {
                 json.WriteStartObject();
         """);
-      foreach (var item in settings.Where(s => s.User)) {
-        var expression = "this." + item.Identifier;
+      foreach (var item in settings.Where(s => s.User && (s.Supported || s.Written is null))) {
+        var expression = member(item);
         var write = item.Conversion switch {
           "String" or null => expression,
+          "Color" => $"__ColorText({expression})",
           "DateTime" or "DateTimeOffset" => expression + ".ToString(\"O\", global::System.Globalization.CultureInfo.InvariantCulture)",
           _ => $"global::System.Convert.ToString({expression}, global::System.Globalization.CultureInfo.InvariantCulture)",
         };
@@ -224,16 +341,55 @@ internal sealed partial class ProjectConversion {
               global::System.IO.File.Delete(temp);
             }
           }
-        }
         """);
-      return sb.ToString();
+    }
+
+    // A colour as the WinForms settings write it: a known colour's name, else "A, R, G, B"; both read back.
+    private static void AppendColors(StringBuilder sb, List<Setting> settings) {
+      if (!settings.Any(s => s.Conversion == "Color"))
+        return;
+      sb.AppendLine("""
+
+          private static string __ColorText(global::System.Drawing.Color color)
+            => color.IsNamedColor ? color.Name : $"{color.A}, {color.R}, {color.G}, {color.B}";
+
+          private static global::System.Drawing.Color __Color(string text) {
+            text = text.Trim();
+            if (text.Length == 0)
+              return default;
+            if (text[0] == '#')
+              return global::System.Drawing.Color.FromArgb(unchecked((int)(global::System.Convert.ToUInt32(text[1..], 16) | (text.Length <= 7 ? 0xFF000000u : 0u))));
+            var parts = text.Split(',');
+            if (parts.Length is 3 or 4) {
+              var values = global::System.Array.ConvertAll(parts, p => int.Parse(p, global::System.Globalization.CultureInfo.InvariantCulture));
+              return values.Length == 3 ? global::System.Drawing.Color.FromArgb(values[0], values[1], values[2]) : global::System.Drawing.Color.FromArgb(values[0], values[1], values[2], values[3]);
+            }
+            var named = global::System.Drawing.Color.FromName(text);
+            return named.IsKnownColor ? named : throw new global::System.FormatException(text + " is no colour.");
+          }
+        """);
+    }
+
+    /// <summary>Whether <paramref name="text"/> reads as a colour the way the generated <c>__Color</c> reads it.</summary>
+    public static bool IsColor(string text) {
+      text = text.Trim();
+      if (text.StartsWith('#'))
+        return text.Length is 7 or 9 && uint.TryParse(text.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out _);
+      var parts = text.Split(',');
+      if (parts.Length is 3 or 4)
+        return parts.All(p => int.TryParse(p, NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) && v is >= 0 and <= 255);
+      return System.Drawing.Color.FromName(text).IsKnownColor;
     }
 
     private static string Read(Setting item, string expression) {
-      if (item.Conversion is null or "String")
+      if (item.Conversion is null)
+        return item.Written is null ? expression : "default!";
+      if (item.Conversion == "String")
         return expression;
       if (expression == "\"\"")
         return "default";
+      if (item.Conversion == "Color")
+        return $"__Color({expression})";
       var extra = item.Conversion is "Boolean" or "Char" or "Guid" ? "" : ", global::System.Globalization.CultureInfo.InvariantCulture";
       if (item.Conversion == "DateTime")
         extra += ", global::System.Globalization.DateTimeStyles.RoundtripKind";

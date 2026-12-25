@@ -129,7 +129,7 @@ internal sealed partial class ProjectConversion {
     if (winForms)
       files = this.SplitSingleFileForms(files, token);
     this.ConvertItems(legacy, files);
-    files = this.ConvertSettings(files);
+    files = this.ConvertSettingsClasses(this.ConvertSettings(files));
     if (winForms) {
       files = this.ConvertResources(files, token);
       this.ConvertWinForms(files, forms, token);
