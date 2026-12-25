@@ -2187,9 +2187,11 @@ The converter registers all three backends, translates designer fields, events, 
 fonts, enums, invocations and `DataBindings.Add`/`new Binding` (a typed `Bind` on a known observable
 source, compiled members where the item type is known, `[Bindable]` on the project's classes otherwise). It converts
 table coordinates, grid columns, unbound rows and data tables. Check custom column selectors,
-virtual grids and third-party themes in the report. The initial compiler check
-can flag references supplied by sibling projects, restored packages or source generators. Build
-the converted solution to verify those references. Unsupported WinForms-only operations and
+virtual grids and third-party themes in the report. The initial compiler check runs the
+toolkit's source generators the converted build runs, over the project's `AdditionalFiles`: a form's
+`…Assets` class and a `Strings.resx` accessor resolve there as in the build. It can still flag
+references supplied by sibling projects or restored packages. Build the converted solution to verify
+those references. Unsupported WinForms-only operations and
 extension classes stay under `#if WINFORMS_ORIGINAL` with their location in the report.
 
 #### Controls .NET removed

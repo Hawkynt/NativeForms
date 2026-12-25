@@ -1,7 +1,9 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
+using NativeForms.Generators;
 
 namespace Hawkynt.NativeForms.Design;
 
@@ -35,8 +37,10 @@ internal static class ImportDiagnostics {
   /// <param name="unparsedBefore">The files whose original text already had syntax errors; for any other file, a syntax error is the converter's fault.</param>
   /// <param name="referenced">The converted sources of the projects this one references.</param>
   /// <param name="implicitUsings">Whether the project turns on the SDK's implicit usings.</param>
+  /// <param name="generated">The project's <c>AdditionalFiles</c> and build properties, for the toolkit's source generators.</param>
   internal static void Check(Dictionary<string, string> files, MetadataReference[] platform, MigrationReport report, CancellationToken token,
-      IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null, IReadOnlyDictionary<string, List<string>>? drawing = null, bool implicitUsings = false) {
+      IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null, IReadOnlyDictionary<string, List<string>>? drawing = null, bool implicitUsings = false,
+      GeneratorInputs? generated = null) {
     MetadataReference[] references = [.. platform, Toolkit, Compat, ChartingReference];
     // The converted projects this one references, so their types are not taken for missing ones.
     if (referenced is { Count: > 0 })
@@ -46,7 +50,7 @@ internal static class ImportDiagnostics {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key, cancellationToken: token)).ToList();
     if (implicitUsings)
       trees.Add(CSharpSyntaxTree.ParseText(SdkImplicitUsings, cancellationToken: token));
-    var compilation = CSharpCompilation.Create("AfterImport", trees, references, new(OutputKind.DynamicallyLinkedLibrary));
+    var compilation = Generate(CSharpCompilation.Create("AfterImport", trees, references, new(OutputKind.DynamicallyLinkedLibrary)), generated ?? GeneratorInputs.None, token);
     for (var pass = 0; pass < 4; ++pass) {
       token.ThrowIfCancellationRequested();
       var changed = false;
@@ -129,6 +133,36 @@ internal static class ImportDiagnostics {
     }
   }
 
+  /// <summary>
+  /// Runs the generators the toolkit package adds to a converted project's build, so the check sees what they
+  /// declare (a form's <c>…Assets</c>, a <c>Strings.resx</c> accessor) as the real build does (#577).
+  /// </summary>
+  private static Compilation Generate(Compilation compilation, GeneratorInputs inputs, CancellationToken token) {
+    GeneratorDriver driver = CSharpGeneratorDriver.Create(
+      [new ResxAccessorGenerator().AsSourceGenerator(), new FormResourceGenerator().AsSourceGenerator(),
+       new BindableMemberGenerator().AsSourceGenerator(), new PropertyGridGenerator().AsSourceGenerator()],
+      additionalTexts: inputs.Files, optionsProvider: new BuildProperties(inputs));
+    driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, token);
+    return output;
+  }
+
+  private sealed class BuildProperties(GeneratorInputs inputs) : AnalyzerConfigOptionsProvider {
+    public override AnalyzerConfigOptions GlobalOptions { get; } = new Properties(inputs);
+    public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => this.GlobalOptions;
+    public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => this.GlobalOptions;
+  }
+
+  private sealed class Properties(GeneratorInputs inputs) : AnalyzerConfigOptions {
+    public override bool TryGetValue(string key, out string value) {
+      value = key switch {
+        "build_property.RootNamespace" => inputs.RootNamespace,
+        "build_property.ProjectDir" => inputs.ProjectDirectory,
+        _ => "",
+      };
+      return value.Length > 0;
+    }
+  }
+
   private static bool NativeMemberFailure(SemanticModel model, SyntaxNode node, string id) {
     if (id == "CS0103" && node.Parent is AssignmentExpressionSyntax add && add.IsKind(SyntaxKind.AddAssignmentExpression)
         && model.GetSymbolInfo(add.Left).Symbol is IEventSymbol { ContainingAssembly.Name: Package or CompatPackage or "Hawkynt.NativeForms.Charting" })
@@ -142,5 +176,25 @@ internal static class ImportDiagnostics {
           return true;
     }
     return false;
+  }
+}
+
+/// <summary>What a converted project's build hands its source generators: the <c>AdditionalFiles</c> and the build properties they read.</summary>
+/// <param name="Files">The <c>AdditionalFiles</c>, such as the converted <c>.resx</c> files.</param>
+/// <param name="RootNamespace">The project's <c>RootNamespace</c>.</param>
+/// <param name="ProjectDirectory">The project's folder, ending in a separator, as MSBuild's <c>ProjectDir</c>.</param>
+internal sealed record GeneratorInputs(IReadOnlyList<AdditionalText> Files, string RootNamespace, string ProjectDirectory) {
+  /// <summary>No additional files and no properties, for sources checked without a project.</summary>
+  internal static readonly GeneratorInputs None = new([], "", "");
+
+  /// <summary>The additional files read from disk now, so the check sees them as the build will.</summary>
+  internal static GeneratorInputs FromFiles(IEnumerable<string> paths, string rootNamespace, string projectDirectory)
+    => new([.. paths.Where(File.Exists).Select(p => (AdditionalText)new FileText(p, File.ReadAllText(p)))], rootNamespace,
+      Path.EndsInDirectorySeparator(projectDirectory) ? projectDirectory : projectDirectory + Path.DirectorySeparatorChar);
+
+  private sealed class FileText(string path, string text) : AdditionalText {
+    private readonly SourceText _text = SourceText.From(text);
+    public override string Path => path;
+    public override SourceText GetText(CancellationToken cancellationToken = default) => _text;
   }
 }

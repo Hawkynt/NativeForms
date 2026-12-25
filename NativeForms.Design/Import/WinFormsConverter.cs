@@ -51,7 +51,7 @@ public static class WinFormsConverter {
   internal static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources, IReadOnlyCollection<string> referenced,
       IReadOnlyCollection<string> referencedConverted,
       string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null,
-      bool keepFrameworkFont = false, bool implicitUsings = false) {
+      bool keepFrameworkFont = false, bool implicitUsings = false, GeneratorInputs? generated = null) {
     ArgumentNullException.ThrowIfNull(sources);
     report ??= new();
     mapping ??= WinFormsMapping.Default;
@@ -157,7 +157,7 @@ public static class WinFormsConverter {
 
     var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
       .Select(s => s.Key).ToHashSet(ProjectImporter.Paths);
-    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted, drawing, implicitUsings);
+    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted, drawing, implicitUsings, generated);
     // A method kept whole: what the conversion did inside it no longer happens.
     foreach (var (file, methods) in drawingItems)
       foreach (var (method, items) in methods)
@@ -304,6 +304,13 @@ public static class WinFormsConverter {
 }
 
 internal sealed partial class ProjectConversion {
+  /// <summary>The project's <c>AdditionalFiles</c> as the build will see them, the converted <c>.resx</c> files among them.</summary>
+  private IEnumerable<string> AdditionalFiles()
+    => _xml.Descendants("AdditionalFiles").Concat(_items.Elements("AdditionalFiles"))
+      .SelectMany(e => Include(e).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+      .Where(p => !p.Contains('*', StringComparison.Ordinal) && !p.Contains("$(", StringComparison.Ordinal))
+      .Select(p => ProjectImporter.Resolve(_folder, p)).Distinct(ProjectImporter.Paths);
+
   private void ConvertWinForms(IEnumerable<string> files, List<string> forms, CancellationToken token) {
     var sources = new Dictionary<string, string>(ProjectImporter.Paths);
     var encodings = new Dictionary<string, Encoding>(ProjectImporter.Paths);
@@ -326,7 +333,8 @@ internal sealed partial class ProjectConversion {
     var own = sources.Keys.Select(f => Path.Combine(_root, f)).ToArray();
     var implicitUsings = _xml.Descendants("ImplicitUsings").Any(e => e.Value.Trim().ToLowerInvariant() is "enable" or "true");
     var result = WinFormsConverter.Convert(prepared, _solution?.Referenced(_project, own) ?? [], _solution?.ReferencedConverted(_project, own) ?? [],
-      report: _report, cancellationToken: token, mapping: mapping, keepFrameworkFont: _netFramework, implicitUsings: implicitUsings);
+      report: _report, cancellationToken: token, mapping: mapping, keepFrameworkFont: _netFramework, implicitUsings: implicitUsings,
+      generated: GeneratorInputs.FromFiles(this.AdditionalFiles(), this.RootNamespace, _folder));
     this.SwapSuitePackages(mapping, result);
     if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
         && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))
