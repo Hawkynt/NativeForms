@@ -120,6 +120,14 @@ public abstract partial class Control {
       Application.DoEvents();
   }
 
+  /// <summary>
+  /// A surface for drawing on the control and measuring text outside its paint: WinForms' <c>Control.CreateGraphics</c>.
+  /// It measures on every backend, realized or not. Win32 draws at once and its next repaint erases it; GTK 3 and
+  /// Cocoa replay the drawing over an owner-drawn control's painting until it is next invalidated, and drop it on a
+  /// native control (see <see cref="Drawing.ControlGraphics"/>). Dispose it when done.
+  /// </summary>
+  public Drawing.ControlGraphics CreateGraphics() => new(this);
+
   /// <summary>Shows the control: sets <see cref="Visible"/>.</summary>
   public void Show() => this.Visible = true;
 

@@ -178,6 +178,7 @@ mirrors the coordinate system and lives on the controls WinForms offers it on �
 |---|---|
 | `Invalidate()` / `Invalidate(Rectangle)` | Requests a repaint (of a sub-region). Owner-drawn controls forward to their canvas; native-widget controls repaint through the platform and treat this as a no-op |
 | `Refresh()` | Invalidates the whole control. Unlike WinForms the repaint is **not forced synchronously** — it arrives with the platform's next paint cycle |
+| `CreateGraphics()` | A `ControlGraphics` (an `IGraphics`; dispose it) for measuring text and drawing outside the paint. It measures on every backend, realized or not. Win32 draws at once on the window, and the next repaint erases it. GTK 3 and Cocoa replay the drawing over an owner-drawn control's painting until it is next invalidated, and drop it on a native control ([backends.md](../backends.md#drawing-outside-a-paint)) |
 
 ### Drag and drop
 
@@ -376,6 +377,7 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 - **`Handle` does not create the handle, and there is no `CreateControl()`.** WinForms creates the window on first `Handle` access; here realization stays owned by the form, so `Handle` is `0` until the form is shown — subscribe to `HandleCreated` instead. Lightweight owner-drawn children answer with their canvas, not a separate window per WinForms control.
 - **`BringToFront`/`SendToBack` re-create the moved control's native widget** to restack it, and the toolkit's top is the *end* of `Controls`.
 - **`Refresh()` is not synchronous** and `Invalidate` is a no-op on native-widget controls (see painting, above).
+- **`CreateGraphics` draws at once only on Win32.** It returns the toolkit's `ControlGraphics` (`IGraphics`), not a GDI+ `Graphics`. GTK 3 and Cocoa show its drawing at the owner-drawn control's next repaint and keep it until the control is invalidated. They drop it on a native control. Measuring works everywhere.
 - **`DoDragDrop` is `void` and non-blocking** — no nested loop, no returned effect (see drag and drop, above).
 - **Drag feedback where the platform asks for it.** `QueryContinueDrag` and `GiveFeedback` follow the in-process drag on every backend, and OLE's `IDropSource` once a file drag is handed to Windows (the toolkit installs its own drop source only for a source that listens to either event, so other drags keep the shell's default and its drag-image cursors). The in-process drag shows no drag cursors of its own, so `UseDefaultCursors` changes nothing there. A drag handed to GTK reports `GiveFeedback` only (GDK asks a source nothing else), and one handed to macOS neither — AppKit gives a dragging source no veto and no per-move effect.
 - **`Paint` is raised after `OnPaint`, not from it.** WinForms raises `Paint` from `Control.OnPaint`, so an override that skips `base` silences it; here the owner-drawn `OnPaint` is the control's drawing and the event follows it either way. Native widgets raise no `Paint` (see above). `OnLayout(LayoutEventArgs)` does not exist: the layout engine is the toolkit's own, and the `Layout` event is its hook.

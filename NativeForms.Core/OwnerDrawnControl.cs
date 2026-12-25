@@ -50,13 +50,19 @@ public abstract partial class OwnerDrawnControl : Control {
     this.OnMouseCaptureChanged(EventArgs.Empty);
   }
 
-  /// <summary>Requests a full repaint of the canvas surface.</summary>
-  public override void Invalidate() => _canvas?.InvalidateAll();
+  /// <summary>Requests a full repaint of the canvas surface, which erases what <see cref="Control.CreateGraphics"/> drew on it.</summary>
+  public override void Invalidate() {
+    ControlGraphics.Erase(this);
+    _canvas?.InvalidateAll();
+  }
 
   /// <summary>Requests a repaint of a sub-region of the canvas surface, in client coordinates (mirrored
-  /// ones while the control <see cref="Control.IsMirroredSurface">mirrors its surface</see>).</summary>
-  public override void Invalidate(Rectangle region)
-      => _canvas?.Invalidate(this.IsMirroredSurface ? RtlLayout.Mirror(region, this.Width) : region);
+  /// ones while the control <see cref="Control.IsMirroredSurface">mirrors its surface</see>); it erases
+  /// everything <see cref="Control.CreateGraphics"/> drew on it.</summary>
+  public override void Invalidate(Rectangle region) {
+    ControlGraphics.Erase(this);
+    _canvas?.Invalidate(this.IsMirroredSurface ? RtlLayout.Mirror(region, this.Width) : region);
+  }
 
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) {
     this.Theme = this.ThemeFor(backend);
@@ -226,6 +232,7 @@ public abstract partial class OwnerDrawnControl : Control {
       try {
         this.OnPaint(e);
         this.RaisePaintEvent(e);
+        ControlGraphics.Replay(this, surface);
       } finally {
         // A paint nested in another control's paint hands the wrappers back.
         if (mirror is not null)

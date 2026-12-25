@@ -3654,7 +3654,17 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       accessibility permission. With no form, or a key without a code, nothing is sent and the core delivers to the
       focused control as before. `GtkSendKeysTests`, `CocoaSendKeysTests` (the mappings), `GtkRuntimeApiTests`
       (real GTK: the filters see the keys, Shift types the capital, Control+A is the entry's own select-all).
-- [ ] Runtime API left for later (#471, #578): `CreateGraphics` (#470); the Cocoa runtime services on a real Mac.
+- [x] `Control.CreateGraphics` (#470, #578): a `ControlGraphics` (`IGraphics`, `IDisposable`) for any control, realized
+      or not, outside its paint. It measures text everywhere, with the backend's own text engine, as the paint
+      surface does. Win32 draws at once on the window's device context (`GetDC`), and the next `WM_PAINT` erases it,
+      as in Windows Forms. GTK 3 and Cocoa cannot draw outside a paint. There the calls on an owner-drawn control are
+      recorded and replayed over its own painting on every repaint, until the control is next invalidated. A native
+      control there (a `Form`, a `Button`) offers no surface to draw over, so its drawing is dropped and only its
+      measuring works. The recording lives in a static weak table, so a control that never calls it pays nothing
+      (`AllocationBudgetTests`). Disposing releases the device context. The importer turns `CreateGraphics()` in
+      drawing code into the compatibility package's `Graphics` around it, which disposes it with itself
+      (`WinFormsDrawingConversionTests`); behaviour headless (`CreateGraphicsTests`).
+- [ ] Runtime API left for later (#471, #578): the Cocoa runtime services on a real Mac.
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

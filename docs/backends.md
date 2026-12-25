@@ -184,8 +184,18 @@ What the WinForms-shaped runtime API (`Application.DoEvents`/`Idle`, `Screen`, `
 | `ThreadException` | every window message | every signal, source, class and drag callback | every delegate, action, block and data-source callback |
 | Message filters | every message the loops take from the queue | synthesized from GDK events | synthesized from `NSEvent`s |
 | `WndProc` on forms and native controls | every window message | the synthesized input messages | the synthesized input messages |
+| `CreateGraphics` | the window's device context (`GetDC`), drawn at once | measures; replayed over an owner-drawn control until it is invalidated | as GTK |
 
 The macOS column is written and builds, but has not run on a Mac yet.
+
+### Drawing outside a paint
+
+`Control.CreateGraphics` measures text on every backend with the paint surface's text engine, realized or not.
+Win32 draws on the window's own device context at once, as Windows Forms does, and the next `WM_PAINT` erases it
+(`IPlatformBackend.CreateWindowGraphics`). GTK 3 and Cocoa draw only inside a paint, so the backend hands out no
+window surface. On an owner-drawn control the drawing is then recorded, and the control replays it over its own
+painting, after `Paint`, on every repaint until it is next invalidated. A native control there (a `Form`, a `Button`)
+has no paint to replay into, so its drawing is dropped and only its measuring works.
 
 ### Message filters
 

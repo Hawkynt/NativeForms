@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// does on GTK; rectangles, horizontal and vertical lines and text stay on GDI, pixel-exact. When
 /// GDI+ cannot be started the GDI drawing stays as the fallback, with hard edges.
 /// </remarks>
-internal sealed class Win32Graphics : IGraphics {
+internal sealed class Win32Graphics : IGraphics, IDisposable {
   /// <summary>The cache ceiling; reaching it flushes everything (a paint immediately re-primes the
   /// handful of theme entries, so the flush is a rare, cheap safety valve against unbounded growth).</summary>
   private const int _CacheLimit = 64;
@@ -39,6 +39,28 @@ internal sealed class Win32Graphics : IGraphics {
   internal Win32Graphics(nint hdc, int dpi) {
     this.Bind(hdc);
     this._dpi = dpi > 0 ? dpi : this._dpi;
+  }
+
+  /// <summary>The window whose device context this holds, outside a paint (<see cref="ForWindow"/>); 0 for a borrowed one.</summary>
+  private nint _window;
+
+  /// <summary>
+  /// Draws on <paramref name="hwnd"/>'s client area outside its paint, on the window's own device context (<c>GetDC</c>),
+  /// which <see cref="Dispose"/> releases; <see langword="null"/> when Windows hands out none.
+  /// </summary>
+  internal static Win32Graphics? ForWindow(nint hwnd) {
+    var hdc = hwnd == 0 ? 0 : NativeMethods.GetDC(hwnd);
+    return hdc == 0 ? null : new Win32Graphics(hdc) { _window = hwnd };
+  }
+
+  /// <summary>Releases the window's device context taken by <see cref="ForWindow"/>; a borrowed paint DC is left alone.</summary>
+  public void Dispose() {
+    if (this._window == 0)
+      return;
+
+    NativeMethods.ReleaseDC(this._window, this._hdc);
+    this._window = 0;
+    this._hdc = 0;
   }
 
   /// <summary>The device context painted into.</summary>

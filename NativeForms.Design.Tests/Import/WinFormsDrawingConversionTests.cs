@@ -231,6 +231,41 @@ internal sealed class WinFormsDrawingConversionTests {
     });
   }
 
+  private const string Created = """
+    using System.Drawing;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Sketch : Form {
+      private readonly Panel canvas = new Panel();
+      public int Measured() {
+        using (Graphics g = CreateGraphics())
+          return (int)g.MeasureString("abc", Font).Width;
+      }
+      public void Marker() {
+        var g = canvas.CreateGraphics();
+        g.DrawLine(Pens.Red, 0, 0, 5, 5);
+        g.Dispose();
+      }
+    }
+    """;
+
+  [Test]
+  public void Given_CreateGraphics_Then_TheControlsGraphicsIsWrappedInThePackagesGraphicsAndBuilds() {
+    var result = Convert(Created, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+
+    form.GetType().GetMethod("Marker")!.Invoke(form, []);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("Graphics g = new global::Hawkynt.NativeForms.WinForms.Drawing.Graphics(CreateGraphics())"), code);
+      Assert.That(code, Does.Contain("var g = new global::Hawkynt.NativeForms.WinForms.Drawing.Graphics(canvas.CreateGraphics());"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Item is "Measured" or "Marker" && i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+    });
+  }
+
   [Test]
   public void Given_UnsupportedGdiPlusMembers_Then_TheMethodIsKeptAndReportedWithFileAndLine() {
     var result = Convert(Code);

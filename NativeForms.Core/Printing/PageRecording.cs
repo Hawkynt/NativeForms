@@ -17,6 +17,9 @@ public sealed class PageRecording {
   private readonly List<Command> _commands = [];
   private readonly List<Point> _points = [];
 
+  /// <summary>A recording on no page: drawing kept to be replayed one to one (<see cref="ControlGraphics"/>).</summary>
+  internal PageRecording() : this(new PageSettings()) { }
+
   internal PageRecording(PageSettings settings) {
     this.PageSettings = settings;
     this.Bounds = settings.Bounds;
@@ -58,7 +61,8 @@ public sealed class PageRecording {
           target.DrawLine(c.A, map.X(c.R.X), map.Y(c.R.Y), map.X(c.R.Width), map.Y(c.R.Height), map.Stroke(c.I0), (DashStyle)c.I1);
           break;
         case Op.Text:
-          if (ScaleFont(c.Font, fontScale) is { } font)
+          // At scale one the recorded font is drawn as it is, so a replay allocates no font.
+          if ((fontScale == 1 && c.Font.Family is not null && c.Font.SizeInPoints >= 0.5f ? c.Font : ScaleFont(c.Font, fontScale)) is { } font)
             target.DrawText(c.Text!, font, c.A, map.Rect(c.R), (ContentAlignment)c.I0);
           break;
         case Op.Image:
