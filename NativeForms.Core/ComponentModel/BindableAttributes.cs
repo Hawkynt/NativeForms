@@ -37,6 +37,12 @@ public interface IBindableMembers {
   /// </summary>
   /// <param name="memberName">The property name, matched exactly and case-sensitively.</param>
   static abstract Func<object?, object?>? GetMemberAccessor(string memberName);
+
+  /// <summary>
+  /// Every public readable property of the type, in declaration order (the class's own first, then its bases'): what
+  /// a grid generates its columns from. The generator lists them; implemented by hand, the default lists none.
+  /// </summary>
+  static virtual IReadOnlyList<BindableMember> GetBindableMembers() => [];
 }
 
 /// <summary>
@@ -66,4 +72,11 @@ public interface IBindableItem {
   /// <param name="memberName">The property name, matched exactly and case-sensitively.</param>
   BindableMember? FindBindableMember(string memberName)
       => this.FindMember(memberName) is { } get ? BindableMember.ReadOnly(memberName, get) : null;
+
+  /// <summary>
+  /// Every public readable property of this object's type, in declaration order: what a
+  /// <see cref="DataGridView"/> generates its columns from (<see cref="DataGridView.AutoGenerateColumns"/>). The
+  /// generator lists them; implemented by hand, the default lists none.
+  /// </summary>
+  IReadOnlyList<BindableMember> GetBindableMembers() => [];
 }

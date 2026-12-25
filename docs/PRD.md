@@ -1160,7 +1160,9 @@ strategy (may differ per platform; note exceptions inline).
         `[Bindable]` lookup (#449, `DataGridViewColumnMembersTests`); [x] combo box column choices from `Items` or
         `DataSource`, a cell holding the `ItemValueSelector` member of its choice and showing its text, `DisplayMember`/`ValueMember`
         by name (#449, `DataGridViewComboBoxColumnChoicesTests`); [x] a `BindingSource` data source is followed:
-        its list changes add, remove and repaint rows (#449, `DataGridViewBindingSourceFollowTests`)
+        its list changes add, remove and repaint rows (#449, `DataGridViewBindingSourceFollowTests`); [x] `AutoGenerateColumns`
+        with WinForms' rules from the `[Bindable]` member list or a `DataTable`'s columns, `GenerateColumnsFor<T>`
+        (#449, `DataGridViewAutoGenerateColumnsTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter

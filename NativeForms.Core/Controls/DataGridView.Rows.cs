@@ -52,6 +52,9 @@ public partial class DataGridView {
     // The binding source the rows follow, and how deep the grid is in a change of its own to that source's list.
     public BindingSource? Followed;
     public int OwnChange;
+
+    // AutoGenerateColumns turned off.
+    public bool NoAutoColumns;
   }
 
   private RowState? _rowState;
@@ -212,7 +215,7 @@ public partial class DataGridView {
   /// reports <see cref="DataBindingComplete"/>.</summary>
   private void FillFromDataSource() {
     this.FollowSource(this.DataMember.Length == 0 ? this.DataSource as BindingSource : null);
-    this.RefillRows();
+    this.RefillRows(sourceChanged: true);
   }
 
   /// <summary>Follows the list of the binding source the grid is bound to, as WinForms' grid does, and stops following
@@ -245,12 +248,15 @@ public partial class DataGridView {
       return;
     }
 
-    this.RefillRows();
+    this.RefillRows(sourceChanged: false);
   }
 
-  /// <summary>Replaces the rows with the data source's in one change, then reports <see cref="DataBindingComplete"/>.</summary>
-  private void RefillRows() {
+  /// <summary>Replaces the rows with the data source's in one change, after the columns <see cref="AutoGenerateColumns"/>
+  /// makes for them, then reports <see cref="DataBindingComplete"/>.</summary>
+  private void RefillRows(bool sourceChanged) {
     var rows = ResolveRows(this.DataSource, this.DataMember);
+    if (this.DataSource is not null || sourceChanged)
+      this.GenerateColumns(rows, sourceChanged);
     this.Items.ReplaceAll(rows is null ? [] : Enumerate(rows));
     if (this.GetHandler(_dataBindingCompleteEvent) is not null)
       this.OnDataBindingComplete(new(ListChangedType.Reset));

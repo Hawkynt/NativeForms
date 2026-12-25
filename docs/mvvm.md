@@ -358,6 +358,7 @@ which is how the lookup is reached without ever naming a `Type`.
 | **In the lookup** | every public, readable, non-static, non-indexer property — including get-only computed ones |
 | **Not in it** | fields, private or protected properties, static properties, indexers |
 | **Matching** | exact and case-sensitive |
+| **Listed** | `GetBindableMembers()` lists them in declaration order (the class's own first), each with its `[DisplayName]` and `[Browsable]`: what a `DataGridView` generates its columns from |
 | **A name that is not there** | throws `ArgumentException` from `SetDataSource`, naming the member and the type |
 
 That last row is the point of doing it at compile time. A reflection-based binder answers a typo with a

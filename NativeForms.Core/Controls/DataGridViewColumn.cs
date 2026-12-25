@@ -40,6 +40,9 @@ public sealed partial class DataGridViewColumn {
   /// <summary>The column's index in its grid's <see cref="DataGridView.Columns"/>, or -1 outside a grid.</summary>
   public int Index => this.Owner?.IndexOf(this) ?? -1;
 
+  /// <summary>Whether <see cref="DataGridView.AutoGenerateColumns"/> made the column, so a new data source takes it away again.</summary>
+  internal bool IsGenerated;
+
   /// <summary>Whether the column reads its cell of an unbound row: made without a <see cref="ValueSelector"/>.</summary>
   internal bool IsUnbound { get; private set; }
 
@@ -117,6 +120,8 @@ public sealed partial class DataGridViewColumn {
       field = value;
       _boundType = null;
       _boundMember = null;
+      if (value.Length > 0)
+        this.DataGridView?.OnColumnBound(this);
       if (value.Length == 0) {
         this.ValueSelector = NoValue;
         this.IsUnbound = true;

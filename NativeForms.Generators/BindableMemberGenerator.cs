@@ -100,6 +100,13 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
     sb.AppendLine("                _ => null,");
     sb.AppendLine("            };");
     sb.AppendLine();
+    sb.AppendLine("        /// <summary>Every public readable property of this type, in declaration order, as bindable members.</summary>");
+    sb.Append("        public ").Append(hides).AppendLine("static global::System.Collections.Generic.IReadOnlyList<global::Hawkynt.NativeForms.BindableMember> GetBindableMembers()");
+    sb.AppendLine("            => __NativeFormsBindableMembers.All;");
+    sb.AppendLine();
+    sb.AppendLine("        global::System.Collections.Generic.IReadOnlyList<global::Hawkynt.NativeForms.BindableMember> global::Hawkynt.NativeForms.IBindableItem.GetBindableMembers()");
+    sb.AppendLine("            => GetBindableMembers();");
+    sb.AppendLine();
     sb.AppendLine("        global::System.Func<object?, object?>? global::Hawkynt.NativeForms.IBindableItem.FindMember(string memberName)");
     sb.AppendLine("            => GetMemberAccessor(memberName);");
     sb.AppendLine();
@@ -125,9 +132,17 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
           .Append(", static (o, h) => o.").Append(Identifier(changed.Name)).Append(" -= ").Append(handler);
       }
 
+      if (DisplayName(prop) is { } display)
+        sb.Append(", displayName: ").Append(Literal(display));
+      if (!IsBrowsable(prop))
+        sb.Append(", browsable: false");
       sb.AppendLine(");");
     }
 
+    sb.Append("            internal static readonly global::Hawkynt.NativeForms.BindableMember[] All = [");
+    for (var i = 0; i < properties.Count; ++i)
+      sb.Append(i == 0 ? "_" : ", _").Append(i);
+    sb.AppendLine("];");
     sb.AppendLine("        }");
     sb.AppendLine("#nullable enable");
     sb.AppendLine("    }");
@@ -156,6 +171,27 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
 
     return found;
   }
+
+  /// <summary>The text of the property's <c>System.ComponentModel.DisplayName</c> attribute, or <see langword="null"/>.</summary>
+  private static string? DisplayName(IPropertySymbol prop) {
+    foreach (var attribute in prop.GetAttributes())
+      if (IsComponentModel(attribute, "DisplayNameAttribute") && attribute.ConstructorArguments.Length > 0 && attribute.ConstructorArguments[0].Value is string { Length: > 0 } text)
+        return text;
+
+    return null;
+  }
+
+  /// <summary>Whether the property has no <c>System.ComponentModel.Browsable(false)</c> attribute.</summary>
+  private static bool IsBrowsable(IPropertySymbol prop) {
+    foreach (var attribute in prop.GetAttributes())
+      if (IsComponentModel(attribute, "BrowsableAttribute") && attribute.ConstructorArguments.Length > 0 && attribute.ConstructorArguments[0].Value is false)
+        return false;
+
+    return true;
+  }
+
+  private static bool IsComponentModel(AttributeData attribute, string name)
+    => attribute.AttributeClass is { } type && type.Name == name && type.ContainingNamespace?.ToDisplayString() == "System.ComponentModel";
 
   private static bool Writable(IPropertySymbol prop)
     => prop.SetMethod is { DeclaredAccessibility: Accessibility.Public, IsInitOnly: false };

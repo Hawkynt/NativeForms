@@ -105,6 +105,7 @@ Inherits the common members of [`Control`](control.md).
 | `RowHeaderWidthSizeMode` | `DataGridViewRowHeadersWidthSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the row headers' right edge, `DisableResizing` does not; the `AutoSize…` modes size the column to the marker (row headers carry no text). |
 | `RowHeight` | `int` | font line + 9 | Pixel height of a data row: once realized, a line of the theme's font plus 9 pixels, as WinForms sizes its rows; the theme row height before. |
 | `RowHeightSelector` | `Func<object?, int?>?` | `null` | Explicit pixel height for a row. A null result allows automatic sizing. |
+| `AutoGenerateColumns` | `bool` | `true` | Whether binding `DataSource` makes a column for each field of the items that no column binds by `DataPropertyName`, as in WinForms: the items' public readable properties in declaration order through their `[Bindable]` member list (no reflection), or a `DataTable`'s or `DataView`'s columns. Each is named after its field, headed with its `[DisplayName]` (else its name), typed with `ValueType` and read-only for a read-only field; `[Browsable(false)]` and list-valued fields get none; `bool` and `CheckState` get a check box column. A new source replaces the generated columns; an emptied list keeps them; a column of the grid's own that binds a field later takes the generated one's place. Turning it off keeps the columns made so far. |
 | `AutoSize` | `bool` | `false` | Whether the container sizes the grid to its row headers and columns across and its header row and rows down, plus the border, so no scroll bar shows. Offered to the designer, where Windows Forms hides it on a grid. |
 | `AutoSizeColumnsMode` | `DataGridViewAutoSizeColumnMode` | `None` | The auto-size mode of every column whose own `AutoSizeMode` is `None`. |
 | `AutoSizeRowsMode` | `DataGridViewAutoSizeRowsMode` | `None` | `AllCells` grows each row from `RowHeight` to fit the tallest wrapped plain text cell. The grid measures rows on demand, using the current font and column width. Virtual scroll ranges still use estimated heights. |
@@ -183,6 +184,7 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | Method | Description |
 |---|---|
 | `BeginEdit(rowIndex, columnIndex)` | Puts the cell into edit mode; returns whether it did (see *Cell editing*). |
+| `GenerateColumnsFor<T>()` | Makes the columns `AutoGenerateColumns` makes for items of a `[Bindable]` type `T` before any item is there, so an empty typed list shows its headers; does nothing while `AutoGenerateColumns` is off. |
 | `ClearSelection()` | Deselects everything; the current cell stays (in a single-row `FullRowSelect` grid the selected row is the current row, so it goes). |
 | `CancelEdit()` | Leaves edit mode without writing, still raising `CellEndEdit`. |
 | `CommitEdit()` | Validates and writes the active edit; `false` means a `CellValidating` veto kept the cell editing. A no-op returning `true` while nothing edits. |
