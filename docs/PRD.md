@@ -783,6 +783,13 @@ strategy (may differ per platform; note exceptions inline).
       from checked straight back to unchecked
 - [~] `RadioButton` (native, or owner-drawn — §12) — themed ring + accent dot, grouping by container, click/Space,
       `CheckedChanged`, image + text via `ContentLayout` done
+  - [x] Group keyboard (#574): the arrow keys move the focus to the previous/next radio button of the
+        same parent in tab order, wrapping and skipping what cannot take focus, and click it (selects it
+        unless `AutoCheck` is off); `TabStop` defaults to `false` and follows `Checked` on an automatic
+        button, so Tab enters a group on its checked button, or on its first when nothing is checked, and
+        selects nothing on arrival. The promoted widget reports its keys to the core first (Win32 button
+        subclass, GTK `key-press-event`, the Cocoa event loop), so painted, native and mixed groups walk
+        alike; the designer's tab order numbers every radio button
 - [x] `ButtonBase` (#442), shared by `Button`, `CheckBox` and `RadioButton`: `TextAlign`, `AutoEllipsis`,
       `UseMnemonic`, `Image` or `ImageList` + `ImageIndex`/`ImageKey` (setting one clears the other, as in
       WinForms), `ImageAlign`/`TextImageRelation` (`Overlay` places image and caption by their own

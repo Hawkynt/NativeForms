@@ -2223,6 +2223,15 @@ internal sealed class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButtonPeer {
     _checked = true;
     CheckedChanged?.Invoke(this, EventArgs.Empty);
   }
+
+  public event EventHandler<KeyEventArgs>? KeyDown;
+
+  /// <summary>Simulates a key pressed while the widget has the focus; returns whether the core consumed it.</summary>
+  public bool RaiseKeyDown(Keys key, KeyModifiers modifiers = KeyModifiers.None) {
+    var e = new KeyEventArgs(key, modifiers);
+    this.KeyDown?.Invoke(this, e);
+    return e.Handled;
+  }
 }
 
 

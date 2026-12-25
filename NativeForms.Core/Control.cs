@@ -496,8 +496,9 @@ public abstract partial class Control {
   /// <summary>
   /// Whether Tab stops on this control. Until assigned it follows the per-kind default: focusable
   /// controls are tab stops, static and container kinds (labels, panels, group boxes, picture
-  /// boxes, progress bars, scroll bars, strips) are not, and the menu bar opts out because Alt —
-  /// not Tab — reaches it, matching Windows Forms.
+  /// boxes, progress bars, scroll bars, strips) are not, the menu bar opts out because Alt —
+  /// not Tab — reaches it, and a <see cref="RadioButton"/> starts out of the order and follows its
+  /// selection, matching Windows Forms.
   /// </summary>
   public bool TabStop {
     get => (_state & State.TabStopAssigned) != 0 ? (_state & State.TabStop) != 0 : this.DefaultTabStop;
@@ -527,6 +528,16 @@ public abstract partial class Control {
 
   /// <summary>Whether Tab stops here until <see cref="TabStop"/> is assigned. Follows <see cref="Focusable"/>.</summary>
   private protected virtual bool DefaultTabStop => this.Focusable;
+
+  /// <summary>
+  /// Whether the tab order stops here even though <see cref="TabStop"/> is off: the stand-in stop of a
+  /// group that has none of its own. A radio group is the one such group — its stop follows the
+  /// selection, so a group nothing is selected in would otherwise be out of reach of the keyboard.
+  /// </summary>
+  private protected virtual bool IsImplicitTabStop => false;
+
+  /// <summary>Whether the Tab walk stops here: an explicit or per-kind <see cref="TabStop"/>, or the stand-in stop of a group.</summary>
+  internal bool StopsTab => this.TabStop || this.IsImplicitTabStop;
 
   /// <summary>
   /// The control that actually takes the keyboard on this one's behalf. Plain controls answer with

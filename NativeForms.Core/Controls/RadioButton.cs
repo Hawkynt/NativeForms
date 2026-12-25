@@ -10,6 +10,12 @@ namespace Hawkynt.NativeForms;
 /// Selecting it — by click or Space — checks it, unchecks its sibling radio buttons in the same parent
 /// and raises <see cref="Control.Click"/>. Clearing <see cref="Checked"/> directly is permitted.
 /// </summary>
+/// <remarks>
+/// The keyboard treats the radio buttons sharing a parent as one group, the Windows Forms way: the
+/// arrow keys move to the previous or next one, wrapping, and select it; only the checked button is a
+/// tab stop (<see cref="Control.TabStop"/> starts <see langword="false"/> and follows
+/// <see cref="Checked"/>), and a group with nothing checked is entered on its first button.
+/// </remarks>
 [DesignerCategory("Common controls")]
 public class RadioButton : ButtonBase {
   /// <summary>The Windows Forms default of 104×24.</summary>
@@ -66,8 +72,13 @@ public class RadioButton : ButtonBase {
 
       field = value;
       _native?.SetChecked(value);
-      if (value && this.AutoCheck)
-        this.UncheckSiblings();
+      if (this.AutoCheck) {
+        if (value)
+          this.UncheckSiblings();
+
+        // The group's tab stop follows the selection, as Windows Forms' PerformAutoUpdates has it.
+        this.TabStop = value;
+      }
 
       this.Invalidate();
       this.OnCheckedChanged(EventArgs.Empty);
@@ -79,6 +90,36 @@ public class RadioButton : ButtonBase {
 
   /// <inheritdoc/>
   protected override bool Focusable => true;
+
+  /// <summary>Out of the tab order until checked — the Windows Forms default; see <see cref="IsImplicitTabStop"/>
+  /// for the group nothing is checked in.</summary>
+  private protected override bool DefaultTabStop => false;
+
+  /// <summary>
+  /// The first focusable radio button of a group in which none is a tab stop stands in for the group,
+  /// so a group nothing is checked in can still be reached by Tab. Windows Forms leaves such a group
+  /// out of the order entirely; its designer works round that by writing <c>TabStop = true</c> out.
+  /// </summary>
+  private protected override bool IsImplicitTabStop {
+    get {
+      if (this.TabStop || this.Parent?.ChildrenOrNull is not { } siblings)
+        return false;
+
+      RadioButton? first = null;
+      for (var i = 0; i < siblings.Count; ++i) {
+        if (siblings[i] is not RadioButton { CanFocus: true } radio)
+          continue;
+
+        if (radio.TabStop)
+          return false;
+
+        if (first is null || radio.TabIndex < first.TabIndex)
+          first = radio;
+      }
+
+      return ReferenceEquals(first, this);
+    }
+  }
 
   private IRadioButtonPeer? _native;
   private bool? _nativeOffered;
@@ -134,7 +175,14 @@ public class RadioButton : ButtonBase {
   /// </summary>
   public bool AutoCheck {
     get => this.CheckAutomatically;
-    set => this.CheckAutomatically = value;
+    set {
+      if (value == this.CheckAutomatically)
+        return;
+
+      this.CheckAutomatically = value;
+      if (value)
+        this.TabStop = this.Checked;
+    }
   }
 
   /// <summary>Where the ring sits; the caption takes the rest of the face. Defaults to
@@ -159,6 +207,7 @@ public class RadioButton : ButtonBase {
         _native = peer;
         peer.SetChecked(this.Checked);
         peer.CheckedChanged += this.OnNativeCheckedChanged;
+        peer.KeyDown += this.OnNativeKeyDown;
         return peer;
       }
     }
@@ -173,10 +222,73 @@ public class RadioButton : ButtonBase {
   /// </summary>
   private void OnNativeCheckedChanged(object? sender, EventArgs e) => this.OnUserClick();
 
+  /// <summary>
+  /// Gives the core first refusal on a key the widget reported, as the painted button's canvas does: the
+  /// form's dialog-key chain (Tab in the core's order — the platform's own would stop on every button of
+  /// the group — the arrows through the group, Enter and Escape to the dialog buttons), then
+  /// <see cref="Control.KeyDown"/>. A consumed key never reaches the widget; Space stays the widget's own.
+  /// F1 was already offered at the top level, before the widget saw it.
+  /// </summary>
+  private void OnNativeKeyDown(object? sender, KeyEventArgs e) {
+    if (!this.Enabled || e.KeyData == Keys.F1)
+      return;
+
+    if (this.FindForm() is { } form && form.ProcessDialogKey(this, e)) {
+      e.Handled = true;
+      return;
+    }
+
+    this.DispatchKeyDown(e);
+  }
+
+  /// <summary>
+  /// The arrow keys inside the group (Windows Forms' <c>ProcessArrowKey</c>): moves the focus to the
+  /// next or previous focusable radio button of the same parent in tab order, wrapping, and clicks it —
+  /// which selects it unless <see cref="AutoCheck"/> is off. Returns whether the focus moved; a button
+  /// alone in its group leaves the key alone.
+  /// </summary>
+  internal bool ProcessArrowKey(bool forward) {
+    if (this.Parent?.ChildrenOrNull is not { } siblings)
+      return false;
+
+    // The neighbour in (TabIndex, position) order, wrapping: the nearest key on the wanted side, else
+    // the farthest on the other one. Sibling lists are small, and this allocates nothing.
+    var self = 0;
+    while (self < siblings.Count && !ReferenceEquals(siblings[self], this))
+      ++self;
+
+    RadioButton? next = null, wrapped = null;
+    int nextIndex = -1, wrappedIndex = -1;
+    for (var i = 0; i < siblings.Count; ++i) {
+      if (i == self || siblings[i] is not RadioButton { CanFocus: true } radio)
+        continue;
+
+      var after = Compare(radio.TabIndex, i, this.TabIndex, self) > 0;
+      if (after == forward) {
+        if (next is null || Compare(radio.TabIndex, i, next.TabIndex, nextIndex) * (forward ? 1 : -1) < 0)
+          (next, nextIndex) = (radio, i);
+      } else if (wrapped is null || Compare(radio.TabIndex, i, wrapped.TabIndex, wrappedIndex) * (forward ? 1 : -1) < 0)
+        (wrapped, wrappedIndex) = (radio, i);
+    }
+
+    if ((next ?? wrapped) is not { } target)
+      return false;
+
+    target.Focus();
+    if (target.Focused)
+      target.OnUserClick();
+
+    return true;
+
+    static int Compare(int tabIndex, int position, int otherTabIndex, int otherPosition)
+        => tabIndex != otherTabIndex ? tabIndex.CompareTo(otherTabIndex) : position.CompareTo(otherPosition);
+  }
+
   /// <inheritdoc/>
   private protected override void OnUnrealized() {
     if (_native is { } peer) {
       peer.CheckedChanged -= this.OnNativeCheckedChanged;
+      peer.KeyDown -= this.OnNativeKeyDown;
       _native = null;
     }
 
@@ -214,19 +326,25 @@ public class RadioButton : ButtonBase {
   }
 
   /// <summary>
-  /// Focus arriving while no mouse press is in flight checks the button, like tabbing onto a
-  /// Windows Forms radio selects it. The pipeline records the press before click-to-focus runs,
-  /// so <see cref="OwnerDrawnControl.IsMousePressInFlight"/> is the honest keyboard gate — a
-  /// click defers selection to the click path and selects exactly once.
+  /// Focus arriving while no mouse press is in flight checks the button, as a Windows Forms radio
+  /// entered by an arrow key, a mnemonic or code selects itself. The pipeline records the press before
+  /// click-to-focus runs, so <see cref="OwnerDrawnControl.IsMousePressInFlight"/> is the honest keyboard
+  /// gate — a click defers selection to the click path and selects exactly once.
   /// </summary>
   /// <remarks>
+  /// <para>
+  /// Focus brought by the Tab key selects nothing, also as in Windows Forms: Tab enters a group on its
+  /// checked button, or on its first when nothing is checked, and must be able to leave it that way.
+  /// </para>
+  /// <para>
   /// Focus handed back by a peer swap is not the user arriving, so it selects nothing: crossing the
   /// promotion gate (PRD §12) must leave the group's selection exactly where it was, which matters
   /// most in a group whose members do not all take the same rendering path.
+  /// </para>
   /// </remarks>
   protected override void OnGotFocus(EventArgs e) {
     base.OnGotFocus(e);
-    if (!IsRestoringFocus && !this.IsMousePressInFlight && !this.Checked && this.AutoCheck)
+    if (!IsRestoringFocus && !this.IsMousePressInFlight && !this.Checked && this.AutoCheck && this.FindForm()?.IsTabArrival(this) != true)
       this.Checked = true;
   }
 

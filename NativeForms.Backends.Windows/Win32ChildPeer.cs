@@ -147,6 +147,10 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
             if (peer.OnContextMenu(lParam))
               return 0;
             break;
+          case NativeMethods.WM_KEYDOWN:
+            if (peer.OnKeyDownMessage(wParam))
+              return 0;
+            break;
           default:
             break;
         }
@@ -158,6 +162,12 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
 
     return default;
   }
+
+  /// <summary>
+  /// Offers a <c>WM_KEYDOWN</c> to the peer before the stock control sees it; returning
+  /// <see langword="true"/> swallows it. The base offers nothing — a peer with a key seam overrides.
+  /// </summary>
+  private protected virtual bool OnKeyDownMessage(nint virtualKey) => false;
 
   /// <summary>
   /// Turns a <c>WM_CONTEXTMENU</c> into a client-space context-menu request: the cursor position for a

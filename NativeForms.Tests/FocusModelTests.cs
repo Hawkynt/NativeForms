@@ -32,7 +32,7 @@ internal sealed class FocusModelTests {
       Assert.That(new TextBox().TabStop, Is.True);
       Assert.That(new RichTextBox().TabStop, Is.True);
       Assert.That(new CheckBox().TabStop, Is.True);
-      Assert.That(new RadioButton().TabStop, Is.True);
+      Assert.That(new RadioButton().TabStop, Is.False, "WinForms: only the checked button of a group is a stop");
       Assert.That(new LinkLabel().TabStop, Is.True);
       Assert.That(new ComboBox().TabStop, Is.True);
       Assert.That(new ListBox().TabStop, Is.True);

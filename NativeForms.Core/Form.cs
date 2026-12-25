@@ -443,6 +443,9 @@ public partial class Form : Control {
     if (ReferenceEquals(gained, this))
       return true; // window-level focus is activation, not a child focus change
 
+    if (!ReferenceEquals(_tabArrival, gained))
+      _tabArrival = null;
+
     var previous = _activeControl;
     if (!this.ValidateOnFocusChange(previous, gained))
       return false;
@@ -530,8 +533,14 @@ public partial class Form : Control {
     switch (keyData) {
       case Keys.Tab:
       case Keys.Tab | Keys.Shift:
-        this.MoveFocus(source, forward: (keyData & Keys.Shift) == 0);
+        this.MoveFocus(source, forward: (keyData & Keys.Shift) == 0, byTabKey: true);
         return true;
+
+      // Windows Forms walks the arrows through the focused control's parent; here only a radio
+      // button does, within its group — elsewhere the arrows stay the controls' own.
+      case Keys.Left or Keys.Up or Keys.Right or Keys.Down:
+      case Keys.Left | Keys.Shift or Keys.Up | Keys.Shift or Keys.Right | Keys.Shift or Keys.Down | Keys.Shift:
+        return source is RadioButton radio && radio.ProcessArrowKey(forward: (keyData & Keys.KeyCode) is Keys.Right or Keys.Down);
 
       case Keys.Tab | Keys.Control:
       case Keys.Tab | Keys.Control | Keys.Shift:
@@ -683,6 +692,15 @@ public partial class Form : Control {
     return false;
   }
 
+  /// <summary>The control the Tab key is moving the focus to, until it reports the focus or another
+  /// control does. Kept as the target rather than as a moment, because a platform may report the
+  /// focus after the move returned.</summary>
+  private Control? _tabArrival;
+
+  /// <summary>Whether <paramref name="control"/> is taking the focus from the Tab key — a radio button
+  /// entered that way selects nothing, one entered any other way selects itself (Windows Forms).</summary>
+  internal bool IsTabArrival(Control control) => ReferenceEquals(_tabArrival, control);
+
   /// <summary>Scratch list the focus walks reuse, so a Tab press or mnemonic allocates nothing
   /// once warm. Safe to share: every walk stops touching it the moment it moves focus.</summary>
   private List<Control>? _tabOrder;
@@ -713,7 +731,7 @@ public partial class Form : Control {
       // The label itself never takes focus: move on to the next tab stop, wrapping around.
       for (var j = 1; j < order.Count; ++j) {
         var candidate = order[(i + j) % order.Count];
-        if (candidate.TabStop && candidate.CanFocus) {
+        if (candidate.StopsTab && candidate.CanFocus) {
           candidate.Focus();
           return true;
         }
@@ -729,7 +747,8 @@ public partial class Form : Control {
   /// Moves focus to the next (or previous) tab stop relative to <paramref name="from"/>, wrapping
   /// around the form. <see langword="null"/> starts from the top — the initial-focus walk.
   /// </summary>
-  internal bool MoveFocus(Control? from, bool forward, bool tabStopOnly = true, bool wrap = true) {
+  internal bool MoveFocus(Control? from, bool forward, bool tabStopOnly = true, bool wrap = true, bool byTabKey = false) {
+    _tabArrival = null;
     var order = this.BuildTabOrder();
     var count = order.Count;
     if (count == 0)
@@ -743,8 +762,11 @@ public partial class Form : Control {
         return false;
 
       var candidate = order[((index % count) + count) % count];
-      if ((tabStopOnly && !candidate.TabStop) || !candidate.CanFocus)
+      if ((tabStopOnly && !candidate.StopsTab) || !candidate.CanFocus)
         continue;
+
+      if (byTabKey)
+        _tabArrival = candidate;
 
       candidate.Focus();
       return true;

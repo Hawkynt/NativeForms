@@ -27,6 +27,7 @@ form.Controls.AddRange(small, large);
 | `Image` | `IImage?` | `null` | An optional icon rendered between the ring and the caption through the shared `ContentLayout`; the text shifts right to make room. |
 | `Appearance` | `Appearance` | `Normal` | `Normal` is the glyph beside the caption; `Button` draws a toggle button in the platform's button style, pressed while checked (painted, §12). |
 | `AutoCheck` | `bool` | `true` | Whether a click changes the state. Off, a click only raises `Click` and runs `Command`. |
+| `TabStop` | `bool` | `false` | Whether Tab stops here. An automatic button's follows `Checked`, so the checked button is its group's stop; a group with none is entered on its first button (see [Keyboard](#keyboard)). |
 | `CheckAlign` | `ContentAlignment` | `MiddleLeft` | Where the glyph sits; the caption takes the rest of the face (a centred glyph has the caption laid over it). |
 | `FlatStyle` | `FlatStyle` | `Standard` | `Flat` and `Popup` paint a flat glyph (popup: the theme's glyph under the pointer) in the `Flat…` colours, or a flat toggle face. |
 | `ImageAlign` | `ContentAlignment` | `MiddleCenter` | Where the image anchors when it is alone or laid over the caption. |
@@ -55,6 +56,26 @@ form.Controls.AddRange(small, large);
 | `CommandCanExecuteChanged` | Raised when the command reports its guard may have changed, after `Enabled` followed it. |
 
 The image, alignment, flat and command members come from `ButtonBase`, shared with [`Button`](button.md). Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
+
+## Keyboard
+
+The radio buttons sharing a parent are one group to the keyboard, as in Windows Forms:
+
+- **Arrow keys** — Down/Right move the focus to the next radio button of the group in tab order
+  (`TabIndex`, then position), Up/Left to the previous one, wrapping at either end; disabled and hidden
+  buttons are skipped, and the walk never leaves the parent. Arriving this way clicks the button, which
+  selects it — or, with `AutoCheck` off, only raises `Click`. With Ctrl or Alt held the arrows are not
+  navigation, and a `PreviewKeyDown` handler setting `IsInputKey` keeps them for the control.
+- **Tab** — `TabStop` defaults to `false` and follows `Checked` on an automatic button, so only the
+  checked button is a stop: Tab and Shift+Tab enter the group there and leave it on the next press. A
+  group with nothing checked is entered on its first button. Arriving by Tab selects nothing; focus that
+  arrives any other way (an arrow, a label's mnemonic, `Focus()`, the form's first focus) selects the
+  button, as Windows Forms does.
+
+The painted button and the platform widget take the same path: a promoted button reports its keys to
+the core before the widget or the platform's focus handling acts on them (a subclassed `BUTTON` on
+Windows, the widget's `key-press-event` on GTK, the event loop on macOS), so a mixed group walks the
+same way in both directions. `RadioButtonKeyboardTests` pins each case.
 
 ## Native widget promotion
 
@@ -94,12 +115,13 @@ showing should not change its rendering out from under the user. See [PRD §12](
 - A left mouse-button release inside the bounds selects the button; so does the Space key when focused (the control is focusable). Selection raises `CheckedChanged` and the inherited `Click`; the unchecked sibling raises only `CheckedChanged`.
 - With an `Image`, the icon and text lay out via the shared `ContentLayout` (`ImageBeforeText`, middle-left) in the area right of the 14 px ring; without one, the classic text placement stays untouched.
 - `RadioGroupTests` pin the exclusivity: selecting the second of two siblings unchecks the first. `RadioButtonImageTests` pin the icon placement, the text shift and the invalidation on image change.
-- **Keyboard focus checks**: receiving focus via the keyboard (Tab) auto-checks an unchecked button — the WinForms tab-into-group behavior; a focus gained by the mouse press itself does not double-fire (the press is detected and the click does the checking).
+- **Focus checks**: receiving focus other than by Tab or the mouse (an arrow key, a mnemonic, `Focus()`) checks an unchecked button; a focus gained by the mouse press itself does not double-fire (the press is detected and the click does the checking).
 - Done per [docs/PRD.md](../PRD.md) §7.3 (image + text via `ContentLayout` included).
 
 ## Differences from System.Windows.Forms.RadioButton
 
-- **No arrow-key navigation within the group yet** — WinForms moves and checks with Up/Down/Left/Right among sibling radio buttons; here use Tab (which auto-checks on arrival) or the mouse.
+- **The arrows walk radio buttons only** — Windows Forms moves them through every selectable sibling of the focused control; here they move from a radio button to the next radio button of its parent, and elsewhere stay the controls' own.
+- **A group with nothing checked is reachable by Tab** — Windows Forms leaves it out of the tab order (every button's `TabStop` is `false`) unless the designer wrote `TabStop = true` out; here its first button stands in for the group.
 - **`PerformClick()` checks the button** like a real click (gated by effective `Enabled`/`Visible`); Space checks on key-up.
 - Grouping is strictly by direct parent (as in WinForms); with `AutoCheck` off a button is left out of the group's automatic unchecking, as in WinForms.
 - **`FlatAppearance` is flat properties** (`FlatBorderColor`, …), as on [`Button`](button.md); imported code keeps `FlatAppearance` through the `Hawkynt.NativeForms.WinForms` package.
