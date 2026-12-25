@@ -342,18 +342,42 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   private bool HasSelection => _anchorLine != _caretLine || _anchorCol != _caretCol;
 
+  /// <summary>The width of a character in the text font: measured by the backend, or by the graphics an
+  /// unrealized editor last painted on (<see cref="MeasureMetricsWith"/>); an uncached estimate before either.</summary>
   private int CharWidth {
     get {
       this.RefreshMetrics();
-      return _charWidth ??= Math.Max(1, this.Backend?.MeasureText("0", _metricsFont).Width ?? 7);
+      if (_charWidth is { } width)
+        return width;
+
+      return this.Backend is { } backend ? (_charWidth = Math.Max(1, backend.MeasureText("0", _metricsFont).Width)).Value : 7;
     }
   }
 
+  /// <summary>The height of a row in the text font, measured like <see cref="CharWidth"/>.</summary>
   private int LineHeight {
     get {
       this.RefreshMetrics();
-      return _lineHeight ??= Math.Max(1, this.Backend?.MeasureText("Ag", _metricsFont).Height ?? 16);
+      if (_lineHeight is { } height)
+        return height;
+
+      return this.Backend is { } backend ? (_lineHeight = Math.Max(1, backend.MeasureText("Ag", _metricsFont).Height)).Value : 16;
     }
+  }
+
+  /// <summary>
+  /// Without a backend — an unrealized editor drawn off-screen, as the designer renders a form — measures
+  /// the text font with the graphics it paints on, so rows and wraps follow the font instead of the fixed
+  /// estimates. Wraps measured with the estimates are dropped.
+  /// </summary>
+  private void MeasureMetricsWith(IGraphics g) {
+    this.RefreshMetrics();
+    if (this.Backend is not null || (_charWidth is not null && _lineHeight is not null))
+      return;
+
+    _charWidth = Math.Max(1, g.MeasureText("0", _metricsFont).Width);
+    _lineHeight = Math.Max(1, g.MeasureText("Ag", _metricsFont).Height);
+    _wraps = null;
   }
 
   /// <summary>The pixel width of a text run in the current font — measured, not a monospace estimate, so
@@ -386,6 +410,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   protected override void OnPaint(PaintEventArgs e) {
     this.TrackCodeActionSpan();
     var g = e.Graphics;
+    this.MeasureMetricsWith(g);
     var theme = this.Theme;
     var lineHeight = this.LineHeight;
     var charWidth = this.CharWidth;
