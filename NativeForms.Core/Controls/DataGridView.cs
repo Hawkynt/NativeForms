@@ -1393,9 +1393,14 @@ public partial class DataGridView : OwnerDrawnControl {
       return resized;
     if (this.RowHeightSelector?.Invoke(item) is { } explicitHeight)
       return Math.Max(1, explicitHeight);
-    var height = this.RowHeight;
     if (this.AutoSizeRowsMode == DataGridViewAutoSizeRowsMode.None || this.Backend is not { } backend || this.MergedTextOf(item) is not null)
-      return height;
+      return this.RowHeight;
+    return this.ContentRowHeight(item, modelIndex, backend);
+  }
+
+  /// <summary>The height a row's contents need: its wrapped text cells, at least <see cref="RowHeight"/>.</summary>
+  private int ContentRowHeight(object? item, int modelIndex, IPlatformBackend backend) {
+    var height = this.RowHeight;
     for (var i = 0; i < _columns.Count; ++i) {
       var column = _columns[i];
       if (column.Kind != DataGridViewColumnKind.Text || !column.Visible)
@@ -1872,8 +1877,8 @@ public partial class DataGridView : OwnerDrawnControl {
       this.SelectedRowIndex = this.ToModelIndex(display);
   }
 
-  /// <inheritdoc/>
-  protected override void OnMouseDown(MouseEventArgs e) {
+  /// <summary>The grid's own handling of a mouse down; <see cref="OnMouseDown"/> adds the cell mouse events around it.</summary>
+  private void MouseDownCore(MouseEventArgs e) {
     this.Focus();
     this.HideCellToolTip();
     if (e.Button != MouseButtons.Left) {
@@ -2096,7 +2101,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var column = _columns[columnIndex];
     switch (column.Kind) {
       case DataGridViewColumnKind.Check: {
-          this.OnCellContentClick(new(rowIndex, columnIndex));
+          this.ContentClicked(rowIndex, columnIndex, isDouble);
           if (this.IsCellReadOnly(item, column))
             break;
 
@@ -2112,12 +2117,12 @@ public partial class DataGridView : OwnerDrawnControl {
 
       case DataGridViewColumnKind.Button: {
           if (column.EnabledSelector?.Invoke(item) ?? true)
-            this.OnCellContentClick(new(rowIndex, columnIndex));
+            this.ContentClicked(rowIndex, columnIndex, isDouble);
           break;
         }
 
       case DataGridViewColumnKind.Link: {
-          this.OnCellContentClick(new(rowIndex, columnIndex));
+          this.ContentClicked(rowIndex, columnIndex, isDouble);
           break;
         }
 
@@ -2132,15 +2137,18 @@ public partial class DataGridView : OwnerDrawnControl {
             break;
 
           var index = relative / slot;
-          if (index < images.Count && (relative % slot) < iconSize)
+          if (index < images.Count && (relative % slot) < iconSize) {
             this.OnCellContentClick(new(rowIndex, columnIndex, index));
+            if (isDouble)
+              this.OnCellContentDoubleClick(new(rowIndex, columnIndex, index));
+          }
           break;
         }
     }
   }
 
-  /// <inheritdoc/>
-  protected override void OnMouseMove(MouseEventArgs e) {
+  /// <summary>The grid's own handling of a mouse move; <see cref="OnMouseMove"/> adds the cell mouse events around it.</summary>
+  private void MouseMoveCore(MouseEventArgs e) {
     if (_scrollDragging) {
       this.HandleScrollBarDrag(e);
       return;
@@ -2203,8 +2211,8 @@ public partial class DataGridView : OwnerDrawnControl {
       _columns[map[d]].DisplayIndex = d;
   }
 
-  /// <inheritdoc/>
-  protected override void OnMouseUp(MouseEventArgs e) {
+  /// <summary>The grid's own handling of a mouse up; <see cref="OnMouseUp"/> adds the cell mouse events around it.</summary>
+  private void MouseUpCore(MouseEventArgs e) {
     if (_scrollDragging) {
       _scrollDragging = false;
       this.Invalidate();
@@ -2337,6 +2345,7 @@ public partial class DataGridView : OwnerDrawnControl {
     _hoverRowIndex = -1;
     _hoverColumnIndex = -1;
     this.HideCellToolTip();
+    this.LeaveMouseCell();
   }
 
   /// <inheritdoc/>

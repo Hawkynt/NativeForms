@@ -490,25 +490,7 @@ public partial class DataGridView {
 
   /// <summary>Whether a press grabs a row's bottom edge in the row headers; starts the drag when it does.</summary>
   private bool BeginRowResize(MouseEventArgs e) {
-    if (!this.ShowRowHeaders || !(this.AllowUserToResizeRows || (_rowState?.AnyResizable ?? false)) || this.VirtualMode
-        || e.X >= this.RowHeaderWidth || e.Y < this.HeaderHeight)
-      return false;
-
-    var rowIndex = this.HitTestRow(e.Y, out var top, out var height);
-    if (rowIndex < 0 || rowIndex >= this.RowSourceCount)
-      return false;
-
-    if (e.Y < top + height - _DividerZone) {
-      // The top edge of a row is the bottom edge of the one above it.
-      if (e.Y >= top + _DividerZone || top <= this.HeaderHeight)
-        return false;
-
-      rowIndex = this.HitTestRow(top - 1, out top, out height);
-      if (rowIndex < 0 || rowIndex >= this.RowSourceCount)
-        return false;
-    }
-
-    if (this.GetRowItem(rowIndex) is not { } item || !this.IsRowResizable(item))
+    if (this.HitTestRowDivider(e.X, e.Y, out var height) is not { } item)
       return false;
 
     var state = this.RowSettings;
@@ -516,6 +498,30 @@ public partial class DataGridView {
     state.ResizeStart = e.Y;
     state.ResizeStartHeight = height;
     return true;
+  }
+
+  /// <summary>The item of the resizable row whose bottom edge in the row headers lies at a point, and its height; <see langword="null"/> for none.</summary>
+  private object? HitTestRowDivider(int x, int y, out int height) {
+    height = 0;
+    if (!this.ShowRowHeaders || !(this.AllowUserToResizeRows || (_rowState?.AnyResizable ?? false)) || this.VirtualMode
+        || x >= this.RowHeaderWidth || y < this.HeaderHeight)
+      return null;
+
+    var rowIndex = this.HitTestRow(y, out var top, out height);
+    if (rowIndex < 0 || rowIndex >= this.RowSourceCount)
+      return null;
+
+    if (y < top + height - _DividerZone) {
+      // The top edge of a row is the bottom edge of the one above it.
+      if (y >= top + _DividerZone || top <= this.HeaderHeight)
+        return null;
+
+      rowIndex = this.HitTestRow(top - 1, out top, out height);
+      if (rowIndex < 0 || rowIndex >= this.RowSourceCount)
+        return null;
+    }
+
+    return this.GetRowItem(rowIndex) is { } item && this.IsRowResizable(item) ? item : null;
   }
 
   /// <summary>Follows an active row resize; <see langword="false"/> when none is active.</summary>

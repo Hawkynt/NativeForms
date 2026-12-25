@@ -1117,7 +1117,11 @@ strategy (may differ per platform; note exceptions inline).
         sorting), [x] per-column `SortMode` + `SortComparison` over an index indirection
         (`Items` never mutated), [x] themed sort arrows, [x] `ColumnHeaderMouseClick` ahead of the
         built-in sort and a cancellable `FilterButtonClick` with the header bounds ahead of the built-in
-        filter menu (#64), [x] full merged rows
+        filter menu (#64), [x] the WinForms mouse events (#450): `CellMouseDown`/`Up`/`Click`/`DoubleClick`/
+        `Move`/`Enter`/`Leave` over data and header cells, `RowHeaderMouseClick`/`DoubleClick`,
+        `ColumnHeaderMouseDoubleClick`, `CellContentDoubleClick`, and the column and row divider double
+        clicks that size to the contents unless handled (`AutoResizeColumn`/`AutoResizeRow`;
+        `DataGridViewMouseEventsTests`), [x] full merged rows
         (`FullRowTextSelector`: one full-width cell, skipped by navigation/selection/editing)
   - [~] Virtualized rows (millions of rows, constant memory) [x] done — holds with all
         presentation selectors active (bounded-ops test at 100k); [x] column resize (header
