@@ -429,6 +429,16 @@ strategy (may differ per platform; note exceptions inline).
       `WM_MOUSEWHEEL` and `WM_MOUSEHWHEEL`, with Windows' `wParam`/`lParam` packing; a swallowed message drops the
       whole platform event. Without a filter nothing is synthesized. `MessageFilterTests` (headless),
       `GtkMessageFilterTests` (real GTK).
+- [x] `WndProc` on owner-drawn controls (#578): `protected virtual void WndProc(ref Message m)` receives the
+      message model of the message filters for the control's own input on every backend: `WM_KEYDOWN`/`WM_KEYUP`
+      (`WM_SYSKEY…` with Alt), `WM_CHAR` (`WM_SYSCHAR`), `WM_MOUSEMOVE`, the left, right, middle and X button
+      down/up/double-click messages and `WM_MOUSEWHEEL`, after the form's dialog keys and a drag in flight, before
+      the control's own handling. `base.WndProc(ref m)` runs that handling at once, so an override that does not
+      call it swallows the input; no allocation, no new `Control` field. The importer keeps a WinForms `WndProc`
+      override on a control that becomes owner-drawn when every message it tests `m.Msg` against is one of
+      those, and reports it under `#if WINFORMS_ORIGINAL` otherwise (another message, a range or a computed
+      test, `DefWndProc`, a form or native base). `WndProcTests` (headless), `WinFormsCustomControlTests`,
+      runtime corpus `HotkeyPad.cs`.
 - [x] `Control` base (Bounds/Location/Size/Left/Top/Width/Height, Visible, Enabled, Text, Parent,
       Controls, Click/TextChanged, realize/peer lifecycle)
 - [x] `ControlCollection`
@@ -3596,9 +3606,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       undisposed control pays nothing (`AllocationBudgetTests`). `Form` (not while it runs modally) and `WebView`
       override it. A converted control's `Dispose(bool)` override and its `IsDisposed`/`Disposing` reads are kept
       as written (`WinFormsRuntimeApiTests`); behaviour headless (`ControlDisposeTests`).
-- [ ] Runtime API left for later (#471, #578): `CreateGraphics` (#470), `WndProc` overrides; `ThreadException`
-      from GTK and Cocoa native signal callbacks; synthesized `SendKeys` on GTK and Cocoa; the Cocoa runtime
-      services on a real Mac.
+- [ ] Runtime API left for later (#471, #578): `CreateGraphics` (#470), `WndProc` of forms and native controls;
+      `ThreadException` from GTK and Cocoa native signal callbacks; synthesized `SendKeys` on GTK and Cocoa; the
+      Cocoa runtime services on a real Mac.
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

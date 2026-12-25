@@ -19,7 +19,7 @@ internal sealed partial class WinFormsRewriter {
   /// <summary>Overrides of WinForms members that have no toolkit counterpart, and what to use instead.</summary>
   private static readonly Dictionary<string, string> NativeOnly = new(StringComparer.Ordinal) {
     ["CreateParams"] = "NativeForms creates the platform widgets itself and has no window styles; set the toolkit property the style stood for.",
-    ["WndProc"] = "NativeForms controls have no window procedure; handle the toolkit's events or override its On… methods.",
+    ["WndProc"] = "Only owner-drawn NativeForms controls have a WndProc, and only for their key, character, pointer and wheel messages; handle the toolkit's events or override its On… methods.",
     ["DefWndProc"] = "NativeForms controls have no window procedure; handle the toolkit's events or override its On… methods.",
     ["OnNotifyMessage"] = "NativeForms controls have no window messages.",
     ["CreateHandle"] = "The toolkit creates and destroys the native peer; use OnHandleCreated and OnHandleDestroyed.",
@@ -50,7 +50,9 @@ internal sealed partial class WinFormsRewriter {
       if (t.GetMembers(name).Any(m => m.IsVirtual || m.IsAbstract || m.IsOverride)
           && t.GetMembers(name).Any(m => !m.IsSealed && m.DeclaredAccessibility is Accessibility.Protected or Accessibility.ProtectedOrInternal or Accessibility.Public
             && (m is IMethodSymbol tm ? tm.Parameters.Length == parameters : parameters < 0)))
-        return (OverrideKind.Keep, $"Overrides {t.Name}.{name}.");
+        return name == "WndProc" && member is IMethodSymbol wndProc && this.UncoveredMessage(wndProc) is { } why
+          ? (OverrideKind.Report, why)
+          : (OverrideKind.Keep, $"Overrides {t.Name}.{name}.");
 
     if (NativeOnly.TryGetValue(name, out var reason))
       return (OverrideKind.Report, reason);
@@ -58,6 +60,99 @@ internal sealed partial class WinFormsRewriter {
         && ToolkitEvent(toolkit, name[2..]) is not null)
       return (OverrideKind.Relay, name[2..]);
     return (OverrideKind.Report, $"The toolkit's {toolkit.Name} has no overridable {name} and no {(name.StartsWith("On", StringComparison.Ordinal) ? name[2..] : name)} event.");
+  }
+
+  /// <summary>The messages an owner-drawn control's <c>WndProc</c> receives: the key, character, button, move and vertical wheel messages.</summary>
+  private static bool InMessageModel(long msg) => msg is 0x0100 or 0x0101 or 0x0102 or 0x0104 or 0x0105 or 0x0106 or >= 0x0200 and <= 0x020D;
+
+  /// <summary>
+  /// Why a <c>WndProc</c> override needs more than the toolkit's message model, or <see langword="null"/> when every
+  /// test of <c>m.Msg</c> compares it with a constant of the model (<c>==</c>, <c>!=</c>, <c>switch</c> cases,
+  /// constant patterns with or without a <c>when</c> guard, through casts to an enum).
+  /// </summary>
+  private string? UncoveredMessage(IMethodSymbol method) {
+    if (method.Parameters is not [var parameter])
+      return null;
+
+    const string Model = "NativeForms gives an owner-drawn control's WndProc only its key, character, pointer and vertical wheel messages";
+    foreach (var reference in method.DeclaringSyntaxReferences) {
+      var declaration = reference.GetSyntax();
+      var semantic = declaration.SyntaxTree == model.SyntaxTree ? model : model.Compilation.GetSemanticModel(declaration.SyntaxTree);
+      foreach (var node in declaration.DescendantNodes()) {
+        if (node is IdentifierNameSyntax { Identifier.ValueText: "DefWndProc" })
+          return Model + "; it has no DefWndProc.";
+        if (node is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Msg" } access
+            || !SymbolEqualityComparer.Default.Equals(semantic.GetSymbolInfo(access.Expression).Symbol, parameter))
+          continue;
+
+        if (this.MessagesTested(access, semantic) is not { } tested)
+          return Model + $"; this override uses {parameter.Name}.Msg other than to compare it with a constant.";
+        foreach (var msg in tested)
+          if (!InMessageModel(msg))
+            return Model + $"; this override also handles 0x{msg:X4}.";
+      }
+    }
+
+    return null;
+  }
+
+  /// <summary>The constants <paramref name="access"/> (an <c>m.Msg</c>) is compared with, or <see langword="null"/> when it is used otherwise.</summary>
+  private List<long>? MessagesTested(ExpressionSyntax access, SemanticModel semantic) {
+    SyntaxNode node = access;
+    while (node.Parent is CastExpressionSyntax or ParenthesizedExpressionSyntax)
+      node = node.Parent;
+
+    long? Constant(SyntaxNode? expression) => expression is ExpressionSyntax e && semantic.GetConstantValue(e) is { HasValue: true, Value: { } value }
+      && value is not string and not bool ? System.Convert.ToInt64(value, System.Globalization.CultureInfo.InvariantCulture) : null;
+
+    List<long>? Patterns(PatternSyntax pattern, List<long> into) {
+      switch (pattern) {
+        case ConstantPatternSyntax constant when Constant(constant.Expression) is { } value:
+          into.Add(value);
+          return into;
+        case BinaryPatternSyntax { RawKind: (int)SyntaxKind.OrPattern } or:
+          return Patterns(or.Left, into) is null ? null : Patterns(or.Right, into);
+        case DiscardPatternSyntax:
+          return into;
+        default:
+          return null;
+      }
+    }
+
+    switch (node.Parent) {
+      case BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.EqualsExpression) || binary.IsKind(SyntaxKind.NotEqualsExpression):
+        return Constant(binary.Left == node ? binary.Right : binary.Left) is { } other ? [other] : null;
+      case SwitchStatementSyntax statement when statement.Expression == node: {
+        List<long> labels = [];
+        foreach (var label in statement.Sections.SelectMany(section => section.Labels))
+          switch (label) {
+            case CaseSwitchLabelSyntax @case when Constant(@case.Value) is { } value:
+              labels.Add(value);
+              break;
+            case CasePatternSwitchLabelSyntax patterned when Patterns(patterned.Pattern, labels) is not null:
+              break;
+            case DefaultSwitchLabelSyntax:
+              break;
+            default:
+              return null;
+          }
+
+        return labels;
+      }
+
+      case SwitchExpressionSyntax expression when expression.GoverningExpression == node: {
+        List<long> arms = [];
+        foreach (var arm in expression.Arms)
+          if (Patterns(arm.Pattern, arms) is null)
+            return null;
+        return arms;
+      }
+
+      case IsPatternExpressionSyntax test when test.Expression == node:
+        return Patterns(test.Pattern, []);
+      default:
+        return null;
+    }
   }
 
   private static IEventSymbol? ToolkitEvent(INamedTypeSymbol toolkit, string name) {

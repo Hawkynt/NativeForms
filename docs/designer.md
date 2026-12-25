@@ -2343,6 +2343,7 @@ Each override of a WinForms member is translated in one of three ways:
 | The toolkit has the same overridable member (`OnClick`, `OnPaint`, `OnTextChanged`, `OnKeyPress`, `OnResize`, `OnHandleCreated`, `DefaultSize`, …) | Kept as an override. |
 | The toolkit raises an event of the name instead (`OnMouseEnter`, `OnLayout`, …) | The method becomes `virtual`, its `base.` call is removed, and each constructor first relays the event to it: `this.MouseEnter += (_, e) => this.OnMouseEnter(e);`. A class without a constructor gets one. |
 | Native-only (`CreateParams`, `WndProc`, `DefWndProc`, `CreateHandle`, `ProcessCmdKey`, `ProcessDialogKey`, `OnPaintBackground`, …) | Kept under `#if WINFORMS_ORIGINAL` and reported with the reason. |
+| `WndProc` of a control that becomes owner-drawn (`Control`, `UserControl`, a `Panel` …) | Kept as an override when every test of `m.Msg` compares it with one of the messages an owner-drawn control receives (the key, character, button, move and vertical wheel messages; `==`, `!=`, `switch` cases and constant patterns, also through an enum cast). Another message, a range or computed test, or `DefWndProc` keeps it under `#if WINFORMS_ORIGINAL`, reported with the message it lacks. |
 
 `SetStyle`, `UpdateStyles`, `DoubleBuffered` and `ResizeRedraw` are dropped: an owner-drawn control
 always paints itself double-buffered and repaints when resized. `new Font(font, style)` becomes
