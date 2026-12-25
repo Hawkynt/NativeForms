@@ -62,7 +62,7 @@ tabs.ImageList = icons;
 | `Selecting` | Raised next for the page about to be selected; `Cancel` stops the switch. |
 | `Deselected` | Raised after the switch for the page that was left (`TabControlEventArgs`). |
 | `Selected` | Raised after `Deselected` for the page now selected, before `SelectedIndexChanged`. |
-| `DrawItem` | Raised per tab while `DrawMode` is `OwnerDrawFixed` (`DrawItemEventArgs`: `IGraphics Graphics`, `Index`, `Bounds`, `State`, `Font`, `ForeColor`, `BackColor`, `DrawBackground()`, `DrawFocusRectangle()`); the surface is clipped to the tab and the one argument instance is reused, so owner drawing allocates nothing. |
+| `DrawItem` | Raised per tab while `DrawMode` is `OwnerDrawFixed` (`DrawItemEventArgs`: `IGraphics Graphics`, `Index`, `Bounds`, `State`, `Font`, `ForeColor`, `BackColor`, `DrawBackground()`, `DrawFocusRectangle()`); the surface is clipped to the tab and the one argument instance is reused, so owner drawing allocates nothing. The strip is drawn again when its window starts or stops showing focus cues, so the selected tab gains `Focus` at the first Tab. |
 | `SelectedIndexChanged` | Raised when `SelectedIndex` changes — including when removing the selected page hands the selection to a neighbor. Not raised when re-assigning the current index. |
 | `TabClosed` | Raised after a close button removed its page. |
 | `TabClosing` | Raised when a tab's close button is pressed, before the page is removed; a handler can veto by setting `Cancel`. |
