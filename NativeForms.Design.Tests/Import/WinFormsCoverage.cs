@@ -95,7 +95,8 @@ internal static partial class WinFormsCoverage {
       How System.Windows.Forms maps to NativeForms (#235): the table every step of the WinForms importer (#178)
       reads. Mapping version {mapping.Version}; the WinForms side is checked against
       `Microsoft.WindowsDesktop.App.Ref` {reference.Version}, the NativeForms side against the toolkit catalog
-      and assembly.
+      and assembly. The catalog lists what the designer can set: a member WinForms only reads
+      (`DataGridView.SelectedRows`) maps onto a toolkit getter, and one WinForms sets needs a toolkit setter.
 
       A type's own members are the properties and events it declares that the WinForms designer offers (plus
       any the table lists, such as `Name`); inherited ones are counted where they are declared.
