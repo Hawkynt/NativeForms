@@ -3602,7 +3602,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       and `[MigratedFrom]` for a control without a counterpart; components without one kept under
       `#if WINFORMS_ORIGINAL`; unsupported and dropped `InitializeComponent` statements moved to
       `partial void OnUnsupportedWinFormsMembers()` in the code-behind under `#if WINFORMS_ORIGINAL`; code-behind
-      uses of missing members guarded in place; the form still compiles (tested with Roslyn).
+      uses of missing members guarded in place; the form still compiles (tested with Roslyn). A statement that
+      names a missing component, and an `if`, loop, `switch`, `using` or `lock` whose condition or expression
+      uses one, is guarded whole (#600, `WinFormsFallbacksTests`).
 - [x] Guarding the unbraced body of an `if`, `else`, loop, `using`, `lock`, `fixed` or label wraps it in a
       block first (`if (…) {` `#if WINFORMS_ORIGINAL` … `#endif` `}`), so the file parses with the symbol
       defined and undefined; a syntax error in a converted file whose original parsed is reported as a

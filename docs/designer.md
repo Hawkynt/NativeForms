@@ -2549,7 +2549,9 @@ every change:
   The form compiles, the code is kept, and the report says where it went (`MainForm.cs:31`).
 - **Code-behind** statements that use what a placeholder or a missing component lacks
   (`chart1.Series.Clear()`) stay where they are, under `#if WINFORMS_ORIGINAL`, and the report lists them as
-  needing attention.
+  needing attention. That includes a statement that only names a missing component (`Show(printDialog1)`).
+  An `if`, loop, `switch`, `using` or `lock` whose condition or expression uses one goes whole
+  (`if (printDialog1.ShowDialog() == DialogResult.OK) { … }`), because its body would be left without it.
 - **Shims** are only generated where their behaviour is clear; this pass generates none.
 
 The pass handles fallbacks only; the rewrite of what the table maps (#238) adds its own mapped and adjusted

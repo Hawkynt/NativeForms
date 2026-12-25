@@ -207,6 +207,54 @@ internal sealed class WinFormsFallbacksTests {
   }
 
   [Test]
+  public void Given_ControlFlowWhoseConditionUsesAMissingComponent_Then_TheWholeStatementIsGuarded() {
+    // The shape of the printing sample (#600): if (printDialog1.ShowDialog() == DialogResult.OK) { ... }
+    // with printDialog1 kept under #if. Guarding only the body left the condition naming a field that is gone.
+    const string code = """
+      using Hawkynt.NativeForms;
+
+      namespace App;
+
+      public partial class MainForm : Form {
+        public void Print(object sender, System.EventArgs e) {
+          if (this.row1.Height > 0) {
+            this.Text = "Printing";
+          } else
+            this.Text = "Idle";
+          while (row1.Visible)
+            this.Text = "Waiting";
+          switch (row1.Index) {
+            case 0:
+              break;
+          }
+          this.Show(this.row1);
+          object kept = row1;
+          if (this.Text == "") {
+            this.Text = "None";
+          } else if (row1.Visible) {
+            this.Text = "Row";
+          }
+          this.Text = "Done";
+        }
+      }
+      """;
+
+    var result = WinFormsFallbacks.Apply("MainForm.Designer.cs", Designer.ReplaceLineEndings("\n"), "MainForm.cs", code.ReplaceLineEndings("\n"), Mapping);
+    var tree = CSharpSyntaxTree.ParseText(result.CodeBehind);
+    var compiled = tree.GetRoot().DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.IdentifierNameSyntax>().Select(i => i.Identifier.ValueText);
+    var guarded = result.Report.Items.Where(i => i.File == "MainForm.cs").ToList();
+
+    Assert.Multiple(() => {
+      Assert.That(tree.GetDiagnostics(), Is.Empty, result.CodeBehind);
+      Assert.That(compiled, Has.No.Member("row1"), result.CodeBehind);
+      Assert.That(result.CodeBehind, Does.Contain("#if WINFORMS_ORIGINAL\n    if (this.row1.Height > 0) {"), result.CodeBehind);
+      Assert.That(result.CodeBehind, Does.Contain("\n    this.Text = \"Done\";"));
+      Assert.That(guarded.Select(i => i.Line), Is.EqualTo(new[] { 7, 11, 13, 17, 18, 21 }), string.Join("\n", guarded.Select(i => $"{i.Line} {i.Item}")));
+      Assert.That(guarded, Has.All.Property("Outcome").EqualTo(MigrationOutcome.NeedsAttention));
+    });
+  }
+
+  [Test]
   public void Given_TheRewrittenForm_Then_TheProjectStillBuilds_AndBuildsWithTheOriginalSymbolUndefined() {
     var result = Run();
     var parse = new CSharpParseOptions(LanguageVersion.Preview);
