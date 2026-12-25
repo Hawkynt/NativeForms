@@ -18,7 +18,7 @@ internal sealed partial class ProjectConversion {
       if (set.NeutralPath is null || !ProjectImporter.Paths.Equals(set.NeutralPath, file))
         continue;
 
-      var designer = Path.ChangeExtension(file, ".Designer.cs");
+      var designer = this.OnDisk(Path.ChangeExtension(file, ".Designer.cs")) ?? Path.ChangeExtension(file, ".Designer.cs");
       var source = File.Exists(designer) ? File.ReadAllText(designer) : "";
       var form = source.Contains("InitializeComponent", StringComparison.Ordinal);
       var accessor = source.Contains("ResourceManager", StringComparison.Ordinal) && !form;

@@ -3732,6 +3732,29 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `AutoScaleMode.Font` against the designed `6×13` scales by 1; forms derived from a form of the
       project and user controls inherit it, .NET projects are left alone, and each form reports the
       change (`NetFrameworkFontImportTests`).
+- [x] Projects and files outside the selected folder (#585): a referenced project or solution entry
+      that exists is copied with its folder and converted, the copy rooted at the common folder; a single
+      included or imported file is copied alone; a missing referenced project or import is removed with
+      its line, a project of WinForms itself because NativeForms replaces it; in place, nothing outside
+      the folder changes and the reference is reported (`ProjectImportTests`).
+- [x] File names in another case than on disk (#585): `Compile`, `EmbeddedResource`, `None`, `Content` and
+      XAML items, `DependentUpon`, and the designer, resource and settings partner lookups match the file
+      case-insensitively when exactly one entry matches; the converted project names the on-disk casing,
+      each fix reported with its line, so it builds on a case-sensitive file system (`ProjectImportTests`,
+      `WinFormsCodeTests`).
+- [x] Mixed WinForms and WPF projects (#585): `UseWPF` needs a Windows target framework, so the converted
+      WinForms project drops it; its XAML files and C# files using WPF namespaces stay as they are and are
+      listed with file and line for the WPF milestone (#491) (`ProjectImportTests`).
+- [x] Packages a net10.0 project cannot restore (#585): a WinForms-only package (ComponentOne, DevExpress,
+      Telerik, Infragistics, Syncfusion, Krypton, DataVisualization and other suites built on
+      System.Windows.Forms, a table until mapping files land in #473) is removed, and every file using its
+      namespaces is listed with its first line; a reference without a version takes its version from the
+      original's `Directory.Packages.props` or is removed with a report (`ProjectImportTests`).
+- [x] A project the conversion cannot finish does not end the import (#585): it is put back as it was, its
+      entries are dropped and one entry names the exception with the file and line it points at (unreadable
+      XML, a missing file) or the project; a referenced project that is not XML and an F# or other entry point
+      that is neither C# nor Visual Basic are reported the same way, and the import command skips the build and returns 1 when
+      nothing was converted (`ProjectImportTests`, `ImportCommandTests`).
 
 ### 17.14 XAML and WebForms import
 

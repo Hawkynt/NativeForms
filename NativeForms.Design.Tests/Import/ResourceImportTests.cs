@@ -109,7 +109,7 @@ internal sealed class ResourceImportTests : ImportFixture {
   }
 
   [Test]
-  public void An_existing_asset_file_survives_a_conversion_collision() {
+  public async Task An_existing_asset_file_survives_a_conversion_collision() {
     this.WriteForm("private System.Windows.Forms.PictureBox pic;", """
       this.pic = new System.Windows.Forms.PictureBox();
       this.pic.Image = (System.Drawing.Bitmap)resources.GetObject("pic.Image");
@@ -119,9 +119,12 @@ internal sealed class ResourceImportTests : ImportFixture {
     this.Write("Home.resx", $"""
       <root><data name="pic.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64"><value>{Convert.ToBase64String(png)}</value></data></root>
       """);
-    Assert.ThrowsAsync<IOException>(async () => await this.Import());
+    // The project stays as it was, with the collision in the report.
+    var result = await this.Import();
     Assert.That(File.ReadAllText(original), Is.EqualTo("<root/>"));
-    Assert.That(Directory.Exists(this.Output), Is.False);
+    Assert.That(this.Read("HomeAssets.resx"), Is.EqualTo("<root/>"));
+    Assert.That(this.Read("Home.Designer.cs"), Is.EqualTo(File.ReadAllText(Path.Combine(this.Input, "Home.Designer.cs"))));
+    Assert.That(result.Report.Items.Single(i => i.Item == nameof(IOException)).Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
   }
 
   [Test]

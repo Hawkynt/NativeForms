@@ -34,6 +34,12 @@ internal static class ImportCommand {
       if (File.Exists(result.ReportPath))
         output.WriteLine($"Report: {result.ReportPath}");
       output.WriteLine(FormattableString.Invariant($"{project.Forms.Count} forms, {project.Report.Count(MigrationOutcome.Fallback)} fallbacks, {project.Report.Count(MigrationOutcome.NeedsAttention)} need attention."));
+      if (project.Projects.Count == 0) {
+        errors.WriteLine("Nothing was converted.");
+        foreach (var item in project.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention))
+          errors.WriteLine($"{item.File}({item.Line}): {item.Item} {item.Detail}");
+        return 1;
+      }
       if (result.Built is false) {
         errors.WriteLine("Build failed.");
         foreach (var item in project.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention))
@@ -76,7 +82,7 @@ internal static partial class ProjectMigration {
     if (project.BackupDirectory is { } backup)
       report.Add(new(Path.GetFileName(project.EntryPoint), 0, "Backup", MigrationOutcome.Adjusted, $"Original files saved in {backup}"));
     bool? built = null;
-    if (request.Build) {
+    if (request.Build && project.Projects.Count > 0) {
       progress?.Report("Building " + Path.GetFileName(project.EntryPoint));
       built = await BuildAsync(project.EntryPoint, folder, report, token).ConfigureAwait(false);
       if (built.Value) {

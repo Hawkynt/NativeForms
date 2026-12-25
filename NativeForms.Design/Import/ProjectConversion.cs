@@ -3,6 +3,9 @@ using System.Xml.Linq;
 
 namespace Hawkynt.NativeForms.Design;
 
+/// <summary>What the import does with a reference to a project: report it, and remove it when the converted project could not build with it.</summary>
+internal sealed record ReferenceDecision(MigrationOutcome Outcome, string Detail, bool Remove);
+
 /// <summary>One staged project. Keep the job's relative paths in the report, never a temporary name.</summary>
 internal sealed partial class ProjectConversion {
   private const string Marker = "NativeFormsImported";
@@ -36,6 +39,12 @@ internal sealed partial class ProjectConversion {
       _xml = VisualStudioProject.ToMsBuild(_xml, root, _folder, project, report);
   }
 
+  /// <summary>The folder of the original project, to find what its references and imports point at. Defaults to the staged folder.</summary>
+  internal string? Source { get; init; }
+
+  /// <summary>What to do with a project reference, by the full original path of the referenced project.</summary>
+  internal IReadOnlyDictionary<string, ReferenceDecision>? References { get; init; }
+
   internal static bool IsImported(string path, int codePage) => SourceEncoding.LoadXml(path, codePage).Descendants(Marker).Any(x => x.Value == "true");
 
   internal void Convert(List<string> forms, CancellationToken token) {
@@ -54,7 +63,8 @@ internal sealed partial class ProjectConversion {
     }
 
     _netFramework = TargetsNetFramework(_xml, legacy);
-    var winForms = _xml.Descendants("UseWindowsForms").Any(IsTrue) || _xml.Descendants("Reference").Any(e => Include(e).Split(',')[0] == "System.Windows.Forms");
+    var winForms = _xml.Descendants("UseWindowsForms").Any(IsTrue) || _xml.Descendants("Reference").Any(e => Include(e).Split(',')[0] == "System.Windows.Forms")
+      || _xml.Descendants("ProjectReference").Any(e => Path.GetFileNameWithoutExtension(Include(e).Replace('\\', '/')).Equals("System.Windows.Forms", StringComparison.OrdinalIgnoreCase));
     var executable = _xml.Descendants("OutputType").Any(e => e.Value.ToLowerInvariant() is "exe" or "winexe");
     var usesToolkit = winForms || executable || _xml.Descendants("Compile").Any(c => c.Element("SubType")?.Value is "Form" or "UserControl");
     var files = Files(_folder, token).ToArray();
@@ -76,7 +86,11 @@ internal sealed partial class ProjectConversion {
       this.Change(_xml, "AssemblyVersion", "Build without deterministic output, which a wildcard AssemblyVersion needs.");
     }
     foreach (var group in _xml.Descendants("PropertyGroup").ToList()) {
-      foreach (var p in group.Elements().ToList())
+      foreach (var p in group.Elements().ToList()) {
+        if (winForms && p.Name.LocalName.Equals("UseWPF", StringComparison.OrdinalIgnoreCase)) {
+          this.DropWpf(p, files);
+          continue;
+        }
         switch (p.Name.LocalName) {
           case "TargetFramework":
           case "TargetFrameworks":
@@ -90,6 +104,7 @@ internal sealed partial class ProjectConversion {
             this.Remove(p, "Replaced by the SDK project defaults or target framework.");
             break;
         }
+      }
     }
 
     foreach (var import in _xml.Descendants("Import").ToList()) {
@@ -97,7 +112,11 @@ internal sealed partial class ProjectConversion {
       var name = Path.GetFileName(project.Replace('\\', '/'));
       if (name is "Microsoft.CSharp.targets" or "Microsoft.Common.props" or "Microsoft.Common.targets")
         this.Remove(import, "Microsoft.NET.Sdk supplies the standard build imports.");
-      else
+      else if (import.Attribute("Condition") is null && project.Length > 0 && !project.Contains("$(", StringComparison.Ordinal)
+          && !File.Exists(ProjectImporter.Resolve(this.Source ?? _folder, project))) {
+        this.Change(import, project, "The imported file does not exist. Removed so the project builds; restore it if the build needs it.", MigrationOutcome.NeedsAttention);
+        import.Remove();
+      } else
         this.Review(import, project, "Custom import kept. Check its location and compatibility before building.");
     }
 
@@ -105,6 +124,8 @@ internal sealed partial class ProjectConversion {
       this.Review(target, (string?)target.Attribute("Name") ?? "Target", "Custom build target kept. Review its tasks before building.");
 
     this.ConvertPackages();
+    this.ConvertUnrestorablePackages(files);
+    this.MatchItemCasing();
     this.ConvertItems(legacy, files);
     files = this.ConvertSettings(files);
     if (winForms) {
@@ -153,6 +174,43 @@ internal sealed partial class ProjectConversion {
     var first = frameworks?.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
     return first.Length is >= 5 and <= 6 && first.StartsWith("net", StringComparison.OrdinalIgnoreCase) && first.Skip(3).All(char.IsAsciiDigit);
   }
+
+  // UseWPF needs a Windows target framework (NETSDK1136 on net10.0), so a WinForms project loses it. Its WPF
+  // markup and code stay as they are, each reported: WPF import is a milestone of its own (#491).
+  private void DropWpf(XElement property, IReadOnlyList<string> files) {
+    var parts = new List<MigrationItem>();
+    foreach (var file in files) {
+      var relative = Path.GetRelativePath(_root, file);
+      if (file.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
+        parts.Add(new(relative, 0, "XAML", MigrationOutcome.NeedsAttention, "WPF markup kept as it is. NativeForms does not convert the WPF part of a WinForms project yet (#491)."));
+      else if (file.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) {
+        var line = 0;
+        foreach (var text in File.ReadLines(file)) {
+          ++line;
+          if (WpfUsing().Match(text) is { Success: true } match) {
+            parts.Add(new(relative, line, match.Groups["ns"].Value, MigrationOutcome.NeedsAttention,
+              "WPF code kept as it is. NativeForms does not convert the WPF part of a WinForms project yet (#491)."));
+            break;
+          }
+        }
+      }
+    }
+
+    if (parts.Count == 0)
+      this.Remove(property, "No WPF content. Removed: it needs a Windows target framework.");
+    else {
+      this.Change(property, property.Name.LocalName, FormattableString.Invariant(
+        $"Removed: it needs a Windows target framework. {parts.Count} files with WPF content are kept as they are and listed; WPF import is a milestone of its own (#491)."),
+        MigrationOutcome.NeedsAttention);
+      property.Remove();
+      foreach (var part in parts)
+        _report.Add(part);
+    }
+  }
+
+  [System.Text.RegularExpressions.GeneratedRegex(@"^\s*(?:global\s+)?using\s+(?:static\s+)?(?<ns>System\.Windows(?:\.(?:Controls|Data|Documents|Input|Interop|Markup|Media|Navigation|Shapes|Threading)[\w.]*)?)\s*;",
+    System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+  private static partial System.Text.RegularExpressions.Regex WpfUsing();
 
   private bool ExplicitSources => _properties.Elements("EnableDefaultCompileItems").Concat(_xml.Descendants("EnableDefaultCompileItems"))
     .Any(e => e.Value.Equals("false", StringComparison.OrdinalIgnoreCase))
@@ -224,8 +282,16 @@ internal sealed partial class ProjectConversion {
 
     foreach (var reference in _xml.Descendants("FrameworkReference").Where(r => Include(r).StartsWith("Microsoft.WindowsDesktop.App", StringComparison.Ordinal)).ToList())
       this.Remove(reference, "NativeForms supplies the user interface.");
-    foreach (var reference in _xml.Descendants("ProjectReference"))
-      this.Change(reference, Include(reference), "Project reference kept.", MigrationOutcome.Mapped);
+    foreach (var reference in _xml.Descendants("ProjectReference").ToList()) {
+      var include = Include(reference);
+      if (include.Contains("$(", StringComparison.Ordinal) || this.References?.GetValueOrDefault(ProjectImporter.Resolve(this.Source ?? _folder, include)) is not { } decision) {
+        this.Change(reference, include, "Project reference kept.", MigrationOutcome.Mapped);
+        continue;
+      }
+      this.Change(reference, include, decision.Detail, decision.Outcome);
+      if (decision.Remove)
+        reference.Remove();
+    }
   }
 
   /// <summary>The requested version of a NativeForms package, else its released one.</summary>
@@ -258,7 +324,7 @@ internal sealed partial class ProjectConversion {
 
       var stem = designer ? file[..^".Designer.cs".Length]
         : Path.Combine(Path.GetDirectoryName(file)!, ResxCultureSet.Split(Path.GetFileName(file)).BaseName);
-      if (!File.Exists(stem + ".cs"))
+      if (this.OnDisk(stem + ".cs") is not { } code)
         continue;
 
       var kind = designer ? "Compile" : "EmbeddedResource";
@@ -273,10 +339,72 @@ internal sealed partial class ProjectConversion {
       }
       if (item.Element("DependentUpon") is not null)
         continue;
-      var parent = Path.GetFileName(stem) + ".cs";
+      var parent = Path.GetFileName(code);
       item.Add(new XElement("DependentUpon", parent));
       this.Change(item, Path.GetFileName(file), "Nested under " + parent + ".");
     }
+  }
+
+  private readonly Dictionary<string, string[]> _listings = new(StringComparer.Ordinal);
+
+  /// <summary>
+  /// The file as the file system spells it: each part of the path matched exactly, else by case alone when
+  /// exactly one entry matches. Null when there is no such file. A project written on Windows can name a file
+  /// in another case; a case-sensitive file system does not find it.
+  /// </summary>
+  internal string? OnDisk(string path) {
+    var full = Path.GetFullPath(path);
+    var current = Path.GetPathRoot(full)!;
+    foreach (var part in full[current.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries)) {
+      // The conversion writes files as it goes: list a folder again before giving up on it.
+      var match = Match(_listings.GetValueOrDefault(current) ?? List(current), part) ?? Match(List(current), part);
+      if (match is null)
+        return null;
+      current = Path.Combine(current, match);
+    }
+    return File.Exists(current) ? current : null;
+
+    string[] List(string folder)
+      => _listings[folder] = Directory.Exists(folder) ? Directory.EnumerateFileSystemEntries(folder).Select(e => Path.GetFileName(e)).ToArray() : [];
+
+    static string? Match(string[] names, string part) {
+      if (Array.Find(names, n => n == part) is { } exact)
+        return exact;
+      var matches = Array.FindAll(names, n => n.Equals(part, StringComparison.OrdinalIgnoreCase));
+      return matches.Length == 1 ? matches[0] : null;
+    }
+  }
+
+  /// <summary>Rewrites item paths and <c>DependentUpon</c> to the casing of the files on disk, keeping the separators.</summary>
+  private void MatchItemCasing() {
+    foreach (var item in _xml.Descendants().Where(e => e.Parent?.Name.LocalName == "ItemGroup"
+                 && e.Name.LocalName is "Compile" or "EmbeddedResource" or "None" or "Content" or "Page" or "Resource" or "ApplicationDefinition").ToList()) {
+      foreach (var name in new[] { "Include", "Update", "Remove" })
+        if (item.Attribute(name) is { } attribute) {
+          var parts = attribute.Value.Split(';');
+          for (var i = 0; i < parts.Length; ++i)
+            parts[i] = this.Matched(item, _folder, parts[i]);
+          attribute.Value = string.Join(';', parts);
+        }
+
+      if (item.Element("DependentUpon") is { } parent && ((string?)item.Attribute("Include") ?? (string?)item.Attribute("Update")) is { } path
+          && !path.Contains(';', StringComparison.Ordinal))
+        parent.Value = this.Matched(parent, Path.GetDirectoryName(ProjectImporter.Resolve(_folder, path))!, parent.Value);
+    }
+  }
+
+  private string Matched(XElement element, string folder, string value) {
+    var path = value.Trim();
+    if (path.Length == 0 || path.Contains('*', StringComparison.Ordinal) || path.Contains('?', StringComparison.Ordinal) || path.Contains("$(", StringComparison.Ordinal)
+        || path.Contains("%(", StringComparison.Ordinal) || path.Contains("@(", StringComparison.Ordinal))
+      return value;
+    var file = ProjectImporter.Resolve(folder, path);
+    if (this.OnDisk(file) is not { } real || real == file)
+      return value;
+    var matched = Path.GetRelativePath(folder, real);
+    matched = path.Contains('\\', StringComparison.Ordinal) ? matched.Replace('/', '\\') : matched.Replace('\\', '/');
+    this.Change(element, path, "Matched to the file on disk: " + matched + ".");
+    return value.Replace(path, matched, StringComparison.Ordinal);
   }
 
   private static bool IsTrue(XElement element) => string.Equals(element.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase);

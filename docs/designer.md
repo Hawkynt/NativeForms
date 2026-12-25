@@ -1873,10 +1873,13 @@ backup and cannot be combined with `--out`. Running the importer on the converte
 skips the build and leaves the existing files, including the report, alone.
 
 `ProjectImporter.ImportAsync` accepts a C# or Visual Basic project, a Visual Studio solution or an
-XML solution. Select the containing solution when a project references a sibling folder. The importer
-follows project references inside the selected tree. It reports other project languages and skips links,
-build outputs, package caches and version-control folders. It leaves the solution file intact, apart from
-renaming converted Visual Basic projects.
+XML solution. The importer follows project references and solution entries, also outside the selected
+folder. It reports other project languages and skips links, build outputs, package caches and
+version-control folders. It leaves the solution file intact, apart from renaming converted Visual Basic
+projects. A project whose conversion stops
+with an error is put back as it was and reported with the error and, where it points at one, the
+file and line; the other projects still convert. When nothing converts (an F# project, say),
+the copy and the report are still written, the build is skipped and the command returns 1.
 
 A `.vbproj` is converted to a C# project before the WinForms import runs: the importer's own Visual Basic
 lexer, parser and converter write the C#, `Handles` clauses become subscriptions, the application framework
@@ -1884,7 +1887,23 @@ becomes `Program.cs`, and `My.Settings`, `My.Resources` and `My.Forms` point at 
 resources and forms. [`visual-basic-import.md`](visual-basic-import.md) lists the supported subset and what
 the report leaves for you, each entry with its Visual Basic file and line.
 
-The default destination is a sibling folder named `<project>.NativeForms`. You can supply an empty
+What lies outside the selected folder is pulled in, and the report lists each piece (#585):
+
+- A referenced project that exists is copied with its folder and converted too, at the same place
+  relative to the selected folder, so the references keep working. The copy is then rooted at the
+  common folder of all of them; the entry point sits below it at its original relative path. Of that
+  folder only the project's own files are copied: no folder of another project.
+- A single file that a project includes or imports from outside (a linked source, a shared `.props`)
+  is copied alone, at its relative place.
+- A referenced project that does not exist, or an unconditional import of a missing file, is removed
+  from the converted project, with its line, so the project still builds. A project of WinForms itself
+  (`System.Windows.Forms.csproj` and its siblings in a dotnet/winforms checkout) is removed because
+  NativeForms replaces it.
+- An in-place import changes nothing outside the selected folder: a project there keeps pointing at
+  the original, unconverted, and is reported.
+
+The default destination is a sibling folder named `<project>.NativeForms`, next to the common
+folder when the import pulls in projects from outside the selected one. You can supply an empty
 folder with `ProjectImportOptions.OutputDirectory`. With `InPlace`, the importer takes a snapshot,
 converts a copy, then leaves the snapshot in a sibling backup folder. It checks each original
 against the snapshot before replacing it and rolls back replacements if the operation fails.
@@ -1899,8 +1918,19 @@ A file no encoding decodes is copied unchanged, left out of the conversion and r
 in-place backup keeps the original bytes.
 
 Each converted project targets .NET 10. Legacy projects keep their explicit source lists,
-assembly attributes, icons, manifests and resource nesting. Packages from `packages.config`
-become package references. Check the report for custom targets, imports and assembly references
+assembly attributes, icons, manifests and resource nesting. An item, `DependentUpon` or designer
+partner spelled in another case than the file on disk (`MaterialCheckBox.cs` for
+`MaterialCheckbox.cs`) is matched to that file and rewritten in its casing, so the project also
+builds on a case-sensitive file system; the report lists each fix. A WinForms project that also sets
+`UseWPF` loses that property, which needs a Windows target framework; its XAML files and the C# files
+that use WPF namespaces stay as they are, each listed in the report, until WPF import converts them (#491). Packages from `packages.config`
+become package references. A reference the converted project cannot restore is never kept
+silently: a package built on WinForms that targets .NET Framework or `net*-windows` only
+(ComponentOne `C1.Win.*`, DevExpress, Telerik, Infragistics, Syncfusion, Krypton,
+`System.Windows.Forms.DataVisualization` and other suites) is removed, and the report lists each
+file that uses its namespaces at the first such line. A reference without a version, whose version
+came from a `Directory.Packages.props` above the selected folder, gets that version written in; if
+there is none, it is removed and reported. Check the report for custom targets, imports and assembly references
 before building. An executable that names no manifest gets an `app.manifest` with the
 Common-Controls 6.0 dependency and per-monitor v2 DPI awareness, which `EnableVisualStyles` and
 `SetHighDpiMode` used to supply; one already in the folder is left alone. Conversion reads project XML without running the build steps.

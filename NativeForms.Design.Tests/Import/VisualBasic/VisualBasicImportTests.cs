@@ -257,10 +257,13 @@ internal sealed class VisualBasicImportTests : ImportFixture {
   }
 
   [Test]
-  public async Task Only_csharp_and_visual_basic_projects_are_accepted() {
+  public async Task Only_csharp_and_visual_basic_projects_are_converted() {
+    // Another project language is reported and left unchanged rather than refused (#585).
     this.Write("Tool.fsproj", WinFormsProject);
-    var error = Assert.ThrowsAsync<ArgumentException>(() => this.Import("Tool.fsproj"));
-    Assert.That(error!.Message, Does.Contain(".vbproj"));
-    await Task.CompletedTask;
+    var result = await this.Import("Tool.fsproj");
+    Assert.Multiple(() => {
+      Assert.That(result.Projects, Is.Empty);
+      Assert.That(result.Report.Items.Single().Detail, Does.Contain("C# and Visual Basic"));
+    });
   }
 }

@@ -42,7 +42,7 @@ internal sealed partial class ProjectConversion {
       var root = XElement.Load(file, LoadOptions.SetLineInfo);
       if (root.Name.LocalName != "SettingsFile")
         continue;
-      var original = Path.ChangeExtension(file, ".Designer.cs");
+      var original = this.OnDisk(Path.ChangeExtension(file, ".Designer.cs")) ?? Path.ChangeExtension(file, ".Designer.cs");
       var source = File.Exists(original) ? File.ReadAllText(original) : "";
       var declaration = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()
         .FirstOrDefault(c => c.BaseList?.Types.Any(t => DesignValue.LastIdentifier(t.Type) == "ApplicationSettingsBase") == true);

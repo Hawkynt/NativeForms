@@ -1,3 +1,4 @@
+using System.Xml;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.SolutionPersistence.Serializer;
 
@@ -53,32 +54,42 @@ public static class ProjectImporter {
     var root = Path.GetDirectoryName(entry)!;
     if (!File.Exists(entry))
       throw new FileNotFoundException("The selected project or solution does not exist.", entry);
-    if (Directory.GetParent(root) is not { } parent)
+    if (Directory.GetParent(root) is null)
       throw new ArgumentException("Select a project in its own folder.", nameof(input));
 
     var report = new MigrationReport();
     var single = ProjectConversion.IsView(entry);
     if (single && options.InPlace)
       throw new ArgumentException("Choose a separate output folder when importing a single view.");
-    var entryName = single || VisualBasic.VisualBasicProject.IsVisualBasic(entry) ? Path.GetFileNameWithoutExtension(entry) + ".csproj" : Path.GetFileName(entry);
-    List<string> projects = single ? [entryName] : await ProjectsAsync(entry, root, report, options.LegacyCodePage, cancellationToken).ConfigureAwait(false);
+    var graph = single ? new ProjectGraph(root) : await ProjectsAsync(entry, root, options.InPlace, report, options.LegacyCodePage, cancellationToken).ConfigureAwait(false);
+    var source = graph.Base;
+    if (Directory.GetParent(source) is not { } sourceParent)
+      throw new ArgumentException("The selected projects have no common folder. Select them from their own folders.", nameof(input));
+    var entryName = single ? Path.GetFileNameWithoutExtension(entry) + ".csproj" : Path.GetRelativePath(source, entry);
+    if (VisualBasic.VisualBasicProject.IsVisualBasic(entryName))
+      entryName = Path.ChangeExtension(entryName, ".csproj");
+    List<string> projects = single ? [entryName] : graph.Projects.Select(p => Path.GetRelativePath(source, p)).ToList();
     var forms = new List<string>();
     ProjectImportResult Result(string directory, string? backup = null, bool alreadyImported = false)
       => new(Path.Combine(directory, entryName), projects.Select(p => Path.Combine(directory, p)).ToArray(),
         forms.Select(p => Path.Combine(directory, p)).ToArray(), report, backup, alreadyImported);
 
-    if (!single && projects.All(p => ProjectConversion.IsImported(Path.Combine(root, p), options.LegacyCodePage))) {
+    if (!single && projects.Count > 0 && projects.All(p => ProjectConversion.IsImported(Path.Combine(source, p), options.LegacyCodePage))) {
       report.Add(new(Path.GetFileName(entry), 0, "Project", MigrationOutcome.Mapped, "Already imported. No files changed."));
-      return Result(root, alreadyImported: true);
+      return Result(source, alreadyImported: true);
     }
 
+    // A copy that pulls in projects from outside the selected folder holds their common folder, so its
+    // default place is next to that folder.
     var output = options.InPlace ? root : Path.TrimEndingDirectorySeparator(Path.GetFullPath(options.OutputDirectory
-      ?? Path.Combine(parent.FullName, Path.GetFileNameWithoutExtension(entry) + ".NativeForms")));
+      ?? Path.Combine(sourceParent.FullName, Path.GetFileNameWithoutExtension(entry) + ".NativeForms")));
     if (!options.InPlace) {
-      var sourcePath = PhysicalDirectory(root);
       var destinationPath = PhysicalDirectory(output);
-      if (Within(sourcePath, destinationPath) || Within(destinationPath, sourcePath))
-        throw new ArgumentException("Choose a destination outside the source folder.", nameof(options));
+      foreach (var folder in graph.Folders.Prepend(root)) {
+        var sourcePath = PhysicalDirectory(folder);
+        if (Within(sourcePath, destinationPath) || Within(destinationPath, sourcePath))
+          throw new ArgumentException("Choose a destination outside the source folder.", nameof(options));
+      }
       if (File.Exists(output) || Directory.Exists(output) && (IsLink(output) || Directory.EnumerateFileSystemEntries(output).Any()))
         throw new IOException($"The destination '{output}' must be new or empty.");
     }
@@ -96,20 +107,59 @@ public static class ProjectImporter {
         if (File.Exists(entry + ".cs") && !IsLink(entry + ".cs"))
           File.Copy(entry + ".cs", Path.Combine(stage, Path.GetFileName(entry) + ".cs"));
         File.WriteAllText(Path.Combine(stage, entryName), "<Project />");
-      } else
-        CopySources(root, original, report, options.InPlace ? null : report, options.LegacyCodePage, options.Progress, cancellationToken);
+      } else {
+        var encodings = options.InPlace ? null : report;
+        CopySources(root, Under(original, Path.GetRelativePath(source, root)), root, null, report, encodings, options.LegacyCodePage, options.Progress, cancellationToken);
+        foreach (var folder in graph.Folders)
+          CopySources(folder, Under(original, Path.GetRelativePath(source, folder)), root, OwnFiles(root), report, encodings, options.LegacyCodePage, options.Progress, cancellationToken);
+        foreach (var file in graph.Files) {
+          var target = Path.Combine(original, Path.GetRelativePath(source, file));
+          if (File.Exists(target))
+            continue;
+          Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+          if (encodings is not null && SourceEncoding.IsText(file))
+            SourceEncoding.Stage(file, target, Path.GetRelativePath(root, file), options.LegacyCodePage, encodings);
+          else
+            File.Copy(file, target);
+        }
+      }
       // The backup keeps the original bytes. Only the staged copy is converted to UTF-8.
       if (options.InPlace)
-        CopySources(original, stage, null, report, options.LegacyCodePage, null, cancellationToken);
-      projects = VisualBasic.VisualBasicProject.ConvertAll(stage, projects, report, cancellationToken);
+        CopySources(original, stage, original, null, null, report, options.LegacyCodePage, null, cancellationToken);
+      var staged = new MigrationReport();
+      projects = VisualBasic.VisualBasicProject.ConvertAll(stage, projects, staged, cancellationToken);
       var solution = new ImportSolution(stage, projects, cancellationToken);
       foreach (var project in solution.Order(projects)) {
         cancellationToken.ThrowIfCancellationRequested();
         options.Progress?.Report(project);
-        var conversion = new ProjectConversion(stage, project, report, options.PackageVersion, solution, options.Mappings);
-        conversion.Convert(forms, cancellationToken);
+        var done = new MigrationReport();
+        var converted = forms.Count;
+        try {
+          var conversion = new ProjectConversion(stage, project, done, options.PackageVersion, solution, options.Mappings) {
+            Source = Path.GetDirectoryName(Path.Combine(source, project)),
+            References = graph.References,
+          };
+          conversion.Convert(forms, cancellationToken);
+        } catch (Exception e) when (e is not (OperationCanceledException or WinFormsMappingException) && !single) {
+          // One project that cannot be converted does not end the import: it stays as it was, with the reason.
+          // A broken mapping file is the import's own input and still stops it, with its line.
+          forms.RemoveRange(converted, forms.Count - converted);
+          var folder = Path.GetDirectoryName(project)!;
+          Restore(Under(options.InPlace ? original : source, folder), Under(stage, folder), OwnFiles(root), OwnFiles(Under(stage, Path.GetRelativePath(source, root))),
+            options.LegacyCodePage, cancellationToken);
+          var (file, line) = Location(e, stage);
+          staged.Add(new(file ?? project, line, e.GetType().Name, MigrationOutcome.NeedsAttention,
+            $"The conversion stopped: {e.Message} The project was left as it was; none of it is converted."));
+          continue;
+        }
+        foreach (var item in done.Items)
+          staged.Add(item);
         solution.Converted(project);
       }
+      // The conversion names files from the root of the copy. The report names them from the entry point's folder.
+      foreach (var item in staged.Items)
+        report.Add(item.File.Length == 0 || Path.IsPathRooted(item.File) || Paths.Equals(source, root) ? item
+          : item with { File = Path.GetRelativePath(root, Path.Combine(source, item.File)) });
 
       cancellationToken.ThrowIfCancellationRequested();
       if (options.ReservedReportPath is { } reserved) {
@@ -135,50 +185,210 @@ public static class ProjectImporter {
     }
   }
 
-  private static async Task<List<string>> ProjectsAsync(string entry, string root, MigrationReport report, int codePage, CancellationToken token) {
-    var projects = new List<string>();
+  private static string Under(string folder, string relative) => relative == "." ? folder : Path.Combine(folder, relative);
+
+  /// <summary>Skips the folders that are not part of a project's own files: another project's, and any that holds the selected folder.</summary>
+  private static Func<string, bool> OwnFiles(string selected)
+    => folder => Within(folder, selected) || Directory.EnumerateFiles(folder, "*.csproj").Any();
+
+  /// <summary>Where an exception points, relative to the root of the copy: the file and line of unreadable XML, or a missing file.</summary>
+  private static (string? File, int Line) Location(Exception e, string stage) {
+    string? file = e switch {
+      XmlException { SourceUri: { Length: > 0 } uri } when Uri.TryCreate(uri, UriKind.Absolute, out var parsed) && parsed.IsFile => parsed.LocalPath,
+      FileNotFoundException { FileName: { Length: > 0 } name } => name,
+      _ => null,
+    };
+    if (file is not null)
+      file = Within(stage, file) ? Path.GetRelativePath(stage, file) : null;
+    return (file, e is XmlException xml ? xml.LineNumber : 0);
+  }
+
+  /// <summary>Puts a project's own files back as they were staged before a failed conversion, removing what it wrote.</summary>
+  private static void Restore(string from, string to, Func<string, bool> skipSource, Func<string, bool> skipCopy, int codePage, CancellationToken token) {
+    Clear(to);
+    // Staged as before, in UTF-8; the encodings were reported then.
+    CopySources(from, to, from, skipSource, null, new MigrationReport(), codePage, null, token);
+
+    void Clear(string folder) {
+      foreach (var file in Directory.EnumerateFiles(folder))
+        File.Delete(file);
+      foreach (var child in Directory.EnumerateDirectories(folder))
+        if (!skipCopy(child)) {
+          Clear(child);
+          Directory.Delete(child);
+        }
+    }
+  }
+
+  /// <summary>The projects to convert and what comes with them from outside the selected folder.</summary>
+  private sealed class ProjectGraph(string root) {
+    /// <summary>The selected folder, or the common folder of it and everything pulled in from outside it.</summary>
+    public string Base { get; set; } = root;
+
+    /// <summary>Full paths of the C# projects to convert, the entry point's first.</summary>
+    public List<string> Projects { get; } = [];
+
+    /// <summary>Folders of projects outside the selected folder that are copied with it.</summary>
+    public List<string> Folders { get; } = [];
+
+    /// <summary>Single files outside the selected folder that a project includes or imports.</summary>
+    public List<string> Files { get; } = [];
+
+    /// <summary>What to do with a project reference, by the full path of the referenced project.</summary>
+    public Dictionary<string, ReferenceDecision> References { get; } = new(Paths);
+  }
+
+  // Projects and files outside the selected folder:
+  // - a project that exists is copied with its folder and converted too, at the same place relative to the
+  //   selected folder, so its references keep working; the copy's root is the common folder of all of them;
+  //   an in-place import leaves it where it is, unconverted, and reports it;
+  // - a single file a project includes or imports (a linked source, a shared .props) is copied alone;
+  // - a referenced project that does not exist is removed with a report, so the converted project builds;
+  //   a project of WinForms itself (System.Windows.Forms.csproj in a dotnet/winforms checkout) is removed
+  //   because NativeForms replaces it.
+  private static async Task<ProjectGraph> ProjectsAsync(string entry, string root, bool inPlace, MigrationReport report, int codePage, CancellationToken token) {
+    var graph = new ProjectGraph(root);
+    var seen = new HashSet<string>(Paths);
+    var solution = false;
     if (Path.GetExtension(entry).ToLowerInvariant() is ".csproj" or ".vbproj")
-      Add(entry);
+      Add(entry, null);
+    else if (Path.GetExtension(entry).EndsWith("proj", StringComparison.OrdinalIgnoreCase))
+      report.Add(new(Path.GetFileName(entry), 0, "Project", MigrationOutcome.NeedsAttention, "Only C# and Visual Basic projects can be converted. This project was left unchanged."));
     else {
+      solution = true;
       var serializer = SolutionSerializers.GetSerializerByMoniker(entry)
         ?? throw new ArgumentException("Choose a .csproj, .vbproj, .sln or .slnx file.", nameof(entry));
-      var solution = await serializer.OpenAsync(entry, token).ConfigureAwait(false);
-      foreach (var project in solution.SolutionProjects)
-        Add(Resolve(root, project.FilePath));
+      var model = await serializer.OpenAsync(entry, token).ConfigureAwait(false);
+      foreach (var project in model.SolutionProjects)
+        Add(Resolve(root, project.FilePath), null);
     }
 
     // Follow references even when the solution omits a helper project. A cycle is visited once.
-    for (var i = 0; i < projects.Count; ++i) {
+    var unreadable = new List<string>();
+    for (var i = 0; i < graph.Projects.Count; ++i) {
       token.ThrowIfCancellationRequested();
-      var project = Path.Combine(root, projects[i]);
-      var xml = SourceEncoding.LoadXml(project, codePage);
+      var project = graph.Projects[i];
+      XElement xml;
+      try {
+        xml = SourceEncoding.LoadXml(project, codePage, LoadOptions.SetLineInfo);
+      } catch (XmlException e) when (!Paths.Equals(project, entry)) {
+        // Another project of the import that is not XML stays as it is; the selected one ends the import.
+        unreadable.Add(project);
+        report.Add(new(Path.GetRelativePath(root, project), e.LineNumber, nameof(XmlException), MigrationOutcome.NeedsAttention,
+          $"Not readable as an MSBuild project: {e.Message} It was left unchanged."));
+        continue;
+      }
       if (VisualStudioProject.Is(xml))
-        xml = VisualStudioProject.ToMsBuild(xml, root, Path.GetDirectoryName(project)!, projects[i], null);
+        xml = VisualStudioProject.ToMsBuild(xml, root, Path.GetDirectoryName(project)!, Path.GetRelativePath(root, project), null);
       foreach (var reference in xml.Descendants().Where(e => e.Name.LocalName == "ProjectReference"))
         if ((string?)reference.Attribute("Include") is { } path && !path.Contains("$(", StringComparison.Ordinal))
-          Add(Resolve(Path.GetDirectoryName(project)!, path));
+          Add(Resolve(Path.GetDirectoryName(project)!, path), project);
     }
 
-    if (projects.Count == 0)
-      throw new InvalidDataException("The solution contains no C# or Visual Basic projects.");
-    return projects;
+    graph.Projects.RemoveAll(unreadable.Contains);
+    if (graph.Projects.Count == 0 && solution && unreadable.Count == 0)
+      report.Add(new(Path.GetFileName(entry), 0, "Project", MigrationOutcome.NeedsAttention, "The solution contains no C# or Visual Basic projects. Nothing was converted."));
+    if (!inPlace)
+      foreach (var project in graph.Projects)
+        PullInFiles(project);
+    foreach (var path in graph.Folders.Concat(graph.Files.Select(f => Path.GetDirectoryName(f)!)))
+      graph.Base = Common(graph.Base, path);
+    return graph;
 
-    void Add(string path) {
-      if (!Within(root, path))
-        throw new InvalidDataException($"'{path}' is outside the selected folder. Import the containing solution instead.");
-      var relative = Path.GetRelativePath(root, path);
-      if (!path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) && !VisualBasic.VisualBasicProject.IsVisualBasic(path)) {
-        report.Add(new(relative, 0, "Project", MigrationOutcome.NeedsAttention, "Only C# and Visual Basic projects can be converted. This project was left unchanged."));
+    void Add(string path, string? referrer) {
+      if (!seen.Add(path))
+        return;
+      var outside = !Within(root, path);
+      if (referrer is not null && IsWinFormsItself(path)) {
+        graph.References[path] = new(MigrationOutcome.Adjusted, "A project of WinForms itself. NativeForms replaces it.", Remove: true);
         return;
       }
-
-      if (projects.Contains(relative, Paths))
+      if (!File.Exists(path)) {
+        if (referrer is null && !outside)
+          throw new InvalidDataException($"The referenced project '{Path.GetRelativePath(root, path)}' is missing or is a link.");
+        if (referrer is null)
+          report.Add(new(Path.GetFileName(entry), 0, Path.GetRelativePath(root, path), MigrationOutcome.NeedsAttention, "The project does not exist. It was not converted."));
+        else
+          graph.References[path] = new(MigrationOutcome.NeedsAttention,
+            "The referenced project does not exist. Removed so the project builds; add the project and import its solution, or replace what it provided.", Remove: true);
         return;
-      RejectLinkedParents(root, Path.GetDirectoryName(path)!);
-      if (!File.Exists(path) || IsLink(path))
-        throw new InvalidDataException($"The referenced project '{relative}' is missing or is a link.");
-      projects.Add(relative);
+      }
+      RejectLinkedParents(outside ? Common(root, path) : root, Path.GetDirectoryName(path)!);
+      if (IsLink(path))
+        throw new InvalidDataException($"The referenced project '{Path.GetRelativePath(root, path)}' is missing or is a link.");
+
+      var relative = Path.GetRelativePath(root, path);
+      var convertible = path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) || VisualBasic.VisualBasicProject.IsVisualBasic(path);
+      if (outside && inPlace) {
+        if (referrer is null)
+          report.Add(new(Path.GetFileName(entry), 0, relative, MigrationOutcome.NeedsAttention,
+            "Outside the selected folder. An in-place import leaves it unconverted; import its own folder or a solution above both."));
+        else
+          graph.References[path] = new(MigrationOutcome.NeedsAttention,
+            "Outside the selected folder. It still points at the original project, which an in-place import leaves unconverted.", Remove: false);
+        return;
+      }
+      if (outside) {
+        var folder = Path.GetDirectoryName(path)!;
+        if (!graph.Folders.Contains(folder, Paths))
+          graph.Folders.Add(folder);
+        report.Add(new(relative, 0, "Project", convertible ? MigrationOutcome.Adjusted : MigrationOutcome.NeedsAttention, convertible
+          ? "Copied from outside the selected folder with its folder and converted with the import."
+          : "Copied unchanged from outside the selected folder. Only C# and Visual Basic projects can be converted."));
+      }
+      if (!convertible) {
+        if (!outside)
+          report.Add(new(relative, 0, "Project", MigrationOutcome.NeedsAttention, "Only C# and Visual Basic projects can be converted. This project was left unchanged."));
+        return;
+      }
+      graph.Projects.Add(path);
     }
+
+    void PullInFiles(string project) {
+      var folder = Path.GetDirectoryName(project)!;
+      foreach (var element in SourceEncoding.LoadXml(project, codePage).Descendants()) {
+        var attribute = element.Name.LocalName switch {
+          "Compile" or "EmbeddedResource" or "None" or "Content" or "Page" or "Resource" or "ApplicationDefinition" => "Include",
+          "Import" => "Project",
+          _ => null,
+        };
+        if (attribute is null || (string?)element.Attribute(attribute) is not { } value)
+          continue;
+        foreach (var part in value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
+          if (part.Contains('*', StringComparison.Ordinal) || part.Contains("$(", StringComparison.Ordinal) || part.Contains("%(", StringComparison.Ordinal)
+              || part.Contains("@(", StringComparison.Ordinal))
+            continue;
+          var file = Resolve(folder, part);
+          if (Within(root, file) || graph.Folders.Any(f => Within(f, file)) || graph.Files.Contains(file, Paths)
+              || !File.Exists(file) || IsLink(file))
+            continue;
+          RejectLinkedParents(Common(root, file), Path.GetDirectoryName(file)!);
+          graph.Files.Add(file);
+          report.Add(new(Path.GetRelativePath(root, file), 0, "File", MigrationOutcome.Adjusted,
+            $"Copied from outside the selected folder: {Path.GetFileName(project)} {(attribute == "Project" ? "imports" : "includes")} it."));
+        }
+      }
+    }
+  }
+
+  /// <summary>The innermost folder that holds both paths.</summary>
+  private static string Common(string folder, string path) {
+    while (!Within(folder, path) && Directory.GetParent(folder) is { } parent)
+      folder = parent.FullName;
+    return folder;
+  }
+
+  // dotnet/winforms references its own assemblies as projects, under the framework's names; some are facades.
+  private static readonly HashSet<string> WinFormsProjects = new(StringComparer.OrdinalIgnoreCase) {
+    "Accessibility", "Microsoft.VisualBasic.Forms", "System.Design", "System.Drawing", "System.Drawing.Common", "System.Drawing.Design",
+    "System.Private.Windows.Core", "System.Private.Windows.GdiPlus", "System.Windows.Forms", "System.Windows.Forms.Analyzers",
+    "System.Windows.Forms.Analyzers.CSharp", "System.Windows.Forms.Analyzers.VisualBasic", "System.Windows.Forms.Design",
+    "System.Windows.Forms.Design.Editors", "System.Windows.Forms.Primitives", "System.Windows.Forms.PrivateSourceGenerators",
+  };
+
+  internal static bool IsWinFormsItself(string project) {
+    var name = Path.GetFileNameWithoutExtension(project);
+    return WinFormsProjects.Contains(name.EndsWith(".Facade", StringComparison.OrdinalIgnoreCase) ? name[..^".Facade".Length] : name);
   }
 
   internal static string Resolve(string folder, string path)
@@ -227,10 +437,15 @@ public static class ProjectImporter {
         throw new IOException($"The path '{folder}' crosses a directory link. Use its real path for conversion.");
   }
 
-  /// <summary>Copies the sources. With <paramref name="encodings"/>, text files are staged as UTF-8 and each
-  /// re-encoded file is reported there; a project's <c>CodePage</c> applies to its folder and below.</summary>
-  private static void CopySources(string root, string output, MigrationReport? report, MigrationReport? encodings, int codePage,
-      IProgress<string>? progress, CancellationToken token) {
+  /// <summary>
+  /// Copies a source folder without the folders <paramref name="skipFolder"/> names (see <see cref="OwnFiles"/>).
+  /// Links are skipped and reported relative to <paramref name="reportRoot"/>. With <paramref name="encodings"/>,
+  /// text files are staged as UTF-8 and each re-encoded file is reported there; a project's <c>CodePage</c>
+  /// applies to its folder and below.
+  /// </summary>
+  private static void CopySources(string root, string output, string reportRoot, Func<string, bool>? skipFolder, MigrationReport? report, MigrationReport? encodings,
+      int codePage, IProgress<string>? progress, CancellationToken token) {
+    Directory.CreateDirectory(output);
     Visit(root, codePage);
 
     void Visit(string directory, int codePage) {
@@ -239,7 +454,7 @@ public static class ProjectImporter {
       foreach (var file in Directory.EnumerateFileSystemEntries(directory).Order(StringComparer.Ordinal)) {
         token.ThrowIfCancellationRequested();
         var name = Path.GetFileName(file);
-        var relative = Path.GetRelativePath(root, file);
+        var relative = Path.GetRelativePath(reportRoot, file);
         if (name is ".git" or ".svn" or ".hg" or ".vs" or ".idea")
           continue;
         var attributes = File.GetAttributes(file);
@@ -248,10 +463,12 @@ public static class ProjectImporter {
           continue;
         }
 
-        var target = Path.Combine(output, relative);
+        var target = Path.Combine(output, Path.GetRelativePath(root, file));
         if ((attributes & FileAttributes.Directory) != 0) {
           if (name.Equals("bin", StringComparison.OrdinalIgnoreCase) || name.Equals("obj", StringComparison.OrdinalIgnoreCase)
               || name is "node_modules" or "packages")
+            continue;
+          if (skipFolder?.Invoke(file) == true)
             continue;
           Directory.CreateDirectory(target);
           Visit(file, codePage);
