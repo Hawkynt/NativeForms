@@ -34,6 +34,12 @@ public partial class DataGridView {
     public DataGridViewCellFormattingEventArgs? PaintFormatting;
     public DataGridViewCellErrorTextNeededEventArgs? CellError;
     public DataGridViewRowErrorTextNeededEventArgs? RowError;
+    public DataGridViewCellPaintingEventArgs? CellPainting;
+    public DataGridViewRowPrePaintEventArgs? RowPrePaint;
+    public DataGridViewRowPostPaintEventArgs? RowPostPaint;
+
+    // What each row of the paint under way paints, in the order the paint visits them, while RowPrePaint is handled.
+    public List<DataGridViewPaintParts>? RowParts;
   }
 
   private PipelineState? _pipeline;

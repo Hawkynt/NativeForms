@@ -727,6 +727,9 @@ public sealed partial class WinFormsMapping {
         ..Same("RowHeaderMouseClick", "RowHeaderMouseDoubleClick", "ColumnHeaderMouseDoubleClick", "CellContentDoubleClick"),
         SameWith("ColumnDividerDoubleClick", "e.ColumnIndex, e.Button, e.Modifiers and e.Handled are passed; the pointer position is not."),
         SameWith("RowDividerDoubleClick", "e.RowIndex, e.Button, e.Modifiers and e.Handled are passed; the pointer position is not."),
+        SameWith("CellPainting", "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.CellBounds, e.CellStyle, e.Value, e.FormattedValue, e.State, e.Handled and PaintBackground/PaintContent/Paint carry over. A header cell paints whole for any part."),
+        SameWith("RowPrePaint", "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.RowBounds, e.PaintParts, e.Handled and the Paint… methods carry over."),
+        SameWith("RowPostPaint", "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.RowBounds and the Paint… methods carry over."),
         SameWith("SortCompare", "Raised in every grid that is not virtual, bound or not; a column's SortComparison decides without asking."),
         SameWith("CancelRowEdit", "Raised in every mode, when cancelling the first edit of a row the new row added removes that row again."),
         SameWith("DefaultValuesNeeded", "e.Item is the new row item, made by NewItemFactory; there is no e.Row."),
@@ -766,7 +769,7 @@ public sealed partial class WinFormsMapping {
     Base("DataGridViewBand", "DataGridViewElement", null) with {
       Properties = [
         Unsupported("ContextMenuStrip", WinFormsFallback.ConditionalCode, "Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip."),
-        Unsupported("Frozen", WinFormsFallback.ConditionalCode, "Freeze columns through DataGridViewColumn.Frozen; rows do not freeze yet."),
+        SameWith("Frozen", "A frozen row freezes every row above it; frozen rows are counted in display order."),
         SameWith("ReadOnly", "Kept with the row item; a read-only grid reads true for every row, as in WinForms."),
         Enum("Resizable") with { Note = "Kept with the row item; NotSet follows the grid's AllowUserToResizeRows." },
         SameWith("Visible", "Kept with the row item, so it follows the item through sorting."),

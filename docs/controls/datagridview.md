@@ -158,6 +158,7 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `CellEndEdit` | Raised after a cell leaves edit mode, whether the edit committed or was cancelled. |
 | `CellErrorTextNeeded` | Raised when a cell's error text is needed (painting, tooltip, `GetCellErrorText`); `ErrorText` starts as the column's `ErrorTextSelector` result. |
 | `CellFormatting` | Raised for a cell's value on its way to the screen; replace `Value` (set `FormattingApplied` when it is the final text) or change `CellStyle` (see *Cell editing*). |
+| `CellPainting` | Raised before each painted cell — data cells, column header cells (`RowIndex` -1) and row header cells (`ColumnIndex` -1). `Graphics`, `CellBounds`, `ClipBounds`, `State`, `Value`, `FormattedValue`, `ErrorText` and the by-reference `CellStyle` (after `CellFormatting`; a change paints) describe it; `PaintBackground`, `PaintContent` and `Paint(clip, parts)` have the grid paint parts of it (a header cell paints whole); `Handled` leaves the cell to the handler. One argument instance serves every cell. |
 | `CellParsing` | Raised after `CellValidating` accepted a text or masked-text edit, before it is stored; set `ParsingApplied` to store the converted `Value` through `ValueSetter`. |
 | `CellValidated` | Raised after an edit passed `CellValidating` and was stored, before `CellEndEdit`. |
 | `CellValueChanged` | Raised after the user changed a cell's value: an edit stored, a check toggled, a choice, day or colour picked, a cell pasted. |
@@ -178,6 +179,8 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `DataMemberChanged` | Raised after `DataMember` changed. |
 | `CurrentCellDirtyStateChanged` | Raised when `IsCurrentCellDirty` flips — on the first editor change after the edit begins, and again when the edit ends. |
 | `PasteCompleted` | Raised after `Paste` processed clipboard text — every attempted cell already ran its own `CellValidating`. |
+| `RowPrePaint` | Raised before each painted row with its `RowBounds` (the header included), `State`, `InheritedRowStyle`, `IsFirstDisplayedRow` and `IsLastVisibleRow`. Take parts out of `PaintParts` to leave them unpainted (`Background`, `ContentForeground` for the cells' content, `Border` for the grid line, `Focus`), have the grid paint parts through `PaintCells`, `PaintCellsBackground`, `PaintCellsContent`, `PaintHeader` and `DrawFocus`, or set `Handled` to leave the whole row, its header included, to the handler. |
+| `RowPostPaint` | Raised for each painted row once the cells and the row headers are painted (so a handler can number the rows in their headers), with the same members as `RowPrePaint` but `Handled`; not for a row a `RowPrePaint` handler took over. |
 | `RowValidated` | Raised after the current row was left without a `RowValidating` veto. |
 | `RowValidating` | Raised before the current row is left for another one, carrying the row being left; set `Cancel` to keep the selection where it is. |
 | `UserAddedRow` | Raised after typing into the new row added an item and began editing it; carries `RowIndex` and `Item`. |
@@ -615,8 +618,12 @@ with it when it is removed — and made only for a row that is given one: `Heigh
 the user drags it to is the same setting), `Visible` (a hidden row takes no space, as with `RowHiddenSelector`),
 `ReadOnly` (reads `true` on a read-only grid), `Resizable` (`NotSet` follows `AllowUserToResizeRows`), `ErrorText`
 (before `RowErrorTextSelector`), `Tag`, and `DefaultCellStyle`, the row level of the style chain over
-`RowStyleSelector` — a value, so assign a changed copy. The new row has no item and takes none of them. Rows do
-not freeze yet.
+`RowStyleSelector` — a value, so assign a changed copy. The new row has no item and takes none of them.
+
+`Frozen` pins rows under the column headers as WinForms does: freezing a row freezes every row above it, thawing
+one thaws every row below it, counted in display order (so a sort leaves the leading rows frozen, whichever items
+they show). The rows scroll beneath the frozen ones, sealed by a seam line; `TopRow` names the first scrolling row
+and never goes above it, and making a frozen row visible scrolls nothing.
 
 ### Errors
 
@@ -747,6 +754,9 @@ data model is deliberately different, in service of trim-safety and constant mem
 - **Virtualization is paint-only and always on.** Only the visible row window is painted and
   measured, whatever the row count — so there is no `VirtualMode` and no `CellValueNeeded`; the
   selectors already are the on-demand value source.
+- **The paint events draw on the toolkit's `IGraphics`**, not on a GDI+ `Graphics`, and their `ClipBounds` is the
+  cell's or the rows' area rather than the invalidated rectangle. A header cell's `PaintBackground` and `PaintContent`
+  paint the whole header cell. `RowPrePaint` is not raised for the new row.
 - **`EditingControlShowing`'s `CellStyle` is a struct returned by reference**, so
   `e.CellStyle.BackColor = c` works; the active hosted editor is also exposed directly through the
   `EditingControl` property.

@@ -16,8 +16,14 @@ internal sealed partial class WinFormsRewriter {
         && node.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(a => a.Name.Identifier.ValueText == "Graphics"
           && a.Expression is IdentifierNameSyntax { Identifier.ValueText: var owner } && owner == printName))
       return this.KeepOriginal(node, node.Identifier.ValueText, "Port the GDI+ drawing on PrintPageEventArgs.Graphics to the NativeForms graphics interface; pages are in hundredths of an inch as before.");
+    // The grid's paint events carry over (#450); only their GDI+ drawing on e.Graphics needs porting.
+    if (node.ParameterList.Parameters is [.., { Type: { } paintArgs, Identifier.ValueText: var paintName }]
+        && this.SourceType(paintArgs) is Forms + ".DataGridViewCellPaintingEventArgs" or Forms + ".DataGridViewRowPrePaintEventArgs" or Forms + ".DataGridViewRowPostPaintEventArgs"
+        && node.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(a => a.Name.Identifier.ValueText == "Graphics"
+          && a.Expression is IdentifierNameSyntax { Identifier.ValueText: var paintOwner } && paintOwner == paintName))
+      return this.KeepOriginal(node, node.Identifier.ValueText, "Port the GDI+ drawing on the grid paint event's Graphics to the NativeForms graphics interface.");
     if (node.ParameterList.Parameters.Any(p => p.Type is { } type && this.SourceType(type) is
-        Forms + ".DataGridViewCellPaintingEventArgs" or Forms + ".DataGridViewCellValueEventArgs" or Forms + ".DataGridViewEditingControlShowingEventArgs"))
+        Forms + ".DataGridViewCellValueEventArgs" or Forms + ".DataGridViewEditingControlShowingEventArgs"))
       return this.KeepOriginal(node, node.Identifier.ValueText, "This grid event uses WinForms-specific cell or editor objects.");
     if (designer && DisposeOverride(node)) {
       this.Record(node, "Dispose", "Run the component cleanup when the form closes or the user control loses its handle.");

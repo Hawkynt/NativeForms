@@ -370,7 +370,6 @@ MultipleLayeredColumnHeader/MainForm.Designer.cs | this.label1.Size | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.label1.TabIndex | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.label1.Text | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.cs | CS0103 | NeedsAttention | 1
-MultipleLayeredColumnHeader/MainForm.cs | CS1061 | NeedsAttention | 1
 MultipleLayeredColumnHeader/MainForm.cs | ColumnCount | Adjusted | 1
 MultipleLayeredColumnHeader/MainForm.cs | ColumnHeadersDefaultCellStyle | Adjusted | 1
 MultipleLayeredColumnHeader/MainForm.cs | ColumnHeadersHeight | Adjusted | 2
@@ -378,7 +377,6 @@ MultipleLayeredColumnHeader/MainForm.cs | ColumnHeadersHeightSizeMode | Adjusted
 MultipleLayeredColumnHeader/MainForm.cs | Columns.Add | Adjusted | 6
 MultipleLayeredColumnHeader/MainForm.cs | DataGridViewContentAlignment.BottomCenter | Adjusted | 1
 MultipleLayeredColumnHeader/MainForm.cs | System.Windows.Forms | Adjusted | 1
-MultipleLayeredColumnHeader/MainForm.cs | dataGridView1_CellPainting | NeedsAttention | 1
 MultipleLayeredColumnHeader/MainForm.cs | dataGridView1_Paint | NeedsAttention | 1
 MultipleLayeredColumnHeader/MainForm.cs | this.dataGridView1.ColumnHeadersDefaultCellStyle.Alignment | Adjusted | 1
 Program.cs | Application.Run | Adjusted | 1

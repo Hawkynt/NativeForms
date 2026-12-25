@@ -133,6 +133,7 @@ internal sealed class WinFormsCodeTests {
           }
           void PaintCell(object sender, DataGridViewCellPaintingEventArgs e) {
             e.PaintBackground(e.CellBounds, false);
+            e.Graphics.FillRectangle(System.Drawing.Brushes.Red, e.CellBounds);
           }
         }
         """,
@@ -142,6 +143,39 @@ internal sealed class WinFormsCodeTests {
       Assert.That(result.Files["View.cs"], Does.Contain("MaskedText").And.Contain("code.Mask").And.Contain("HeaderText = \"Name\""));
       Assert.That(result.Files["AddressColumn.cs"], Does.Contain("#if WINFORMS_ORIGINAL").And.Contain("base(new DataGridViewTextBoxCell())"));
       Assert.That(result.Report.Items.Any(i => i.Original?.Contains("PaintCell") == true && i.Outcome == MigrationOutcome.NeedsAttention), Is.True);
+    });
+  }
+
+  [Test]
+  public void A_grid_paint_handler_without_GDI_drawing_carries_over() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["View.cs"] = """
+        using System.Drawing;
+        using System.Windows.Forms;
+        class View : Form {
+          DataGridView grid = new DataGridView();
+          View() {
+            grid.CellPainting += new DataGridViewCellPaintingEventHandler(PaintCell);
+            grid.RowPrePaint += Skip;
+          }
+          void PaintCell(object sender, DataGridViewCellPaintingEventArgs e) {
+            if (e.RowIndex != -1) return;
+            e.PaintBackground(e.CellBounds, false);
+            Rectangle lower = e.CellBounds;
+            lower.Y += lower.Height / 2;
+            e.PaintContent(lower);
+            e.Handled = true;
+          }
+          void Skip(object sender, DataGridViewRowPrePaintEventArgs e) {
+            e.PaintParts &= ~DataGridViewPaintParts.Focus;
+          }
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(result.Files["View.cs"], Does.Contain("e.PaintContent(lower)").And.Not.Contain("#if WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
     });
   }
 

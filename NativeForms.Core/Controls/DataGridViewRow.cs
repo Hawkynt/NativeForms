@@ -55,6 +55,13 @@ public sealed class DataGridViewRow : IEquatable<DataGridViewRow> {
     set => this.DataGridView.SetRowViewVisible(this.Index, value);
   }
 
+  /// <summary>Whether the row stays under the column headers while the others scroll. Freezing a row freezes every row
+  /// above it and thawing it thaws every row below it, as in WinForms; frozen rows are counted in display order.</summary>
+  public bool Frozen {
+    get => this.DataGridView.GetRowViewFrozen(this.Index);
+    set => this.DataGridView.SetRowViewFrozen(this.Index, value);
+  }
+
   /// <summary>Whether the row's cells refuse edits; reads <see langword="true"/> on a <see cref="DataGridView.ReadOnly"/>
   /// grid, as in WinForms.</summary>
   public bool ReadOnly {

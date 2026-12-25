@@ -2,9 +2,9 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 78
-members mapped: 1365
-members not mapped: 94
-members unsupported: 93
+members mapped: 1369
+members not mapped: 91
+members unsupported: 92
 types mapped: 92
 types partial: 17
 types unsupported: 9
@@ -87,7 +87,6 @@ member DataGridView.CellContextMenuStripNeeded: not mapped
 member DataGridView.CellEnter: not mapped
 member DataGridView.CellErrorTextChanged: not mapped
 member DataGridView.CellLeave: not mapped
-member DataGridView.CellPainting: not mapped
 member DataGridView.CellStateChanged: not mapped
 member DataGridView.CellStyleChanged: not mapped
 member DataGridView.CellStyleContentChanged: not mapped
@@ -127,13 +126,10 @@ member DataGridView.RowHeightInfoNeeded: not mapped
 member DataGridView.RowHeightInfoPushed: not mapped
 member DataGridView.RowLeave: not mapped
 member DataGridView.RowMinimumHeightChanged: not mapped
-member DataGridView.RowPostPaint: not mapped
-member DataGridView.RowPrePaint: not mapped
 member DataGridView.RowStateChanged: not mapped
 member DataGridView.RowUnshared: not mapped
 member DataGridView.Scroll: not mapped
 member DataGridViewBand.ContextMenuStrip: unsupported
-member DataGridViewBand.Frozen: unsupported
 member DataGridViewCell.ContextMenuStrip: unsupported
 member DataGridViewCell.Style: unsupported
 member DataGridViewCell.Tag: unsupported

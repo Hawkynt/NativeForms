@@ -1121,12 +1121,16 @@ strategy (may differ per platform; note exceptions inline).
         `Move`/`Enter`/`Leave` over data and header cells, `RowHeaderMouseClick`/`DoubleClick`,
         `ColumnHeaderMouseDoubleClick`, `CellContentDoubleClick`, and the column and row divider double
         clicks that size to the contents unless handled (`AutoResizeColumn`/`AutoResizeRow`;
-        `DataGridViewMouseEventsTests`), [x] full merged rows
+        `DataGridViewMouseEventsTests`), [x] the WinForms paint events (#450): `CellPainting` over data and header cells
+        (`Handled`, `PaintBackground`/`PaintContent`/`Paint`, the by-reference `CellStyle`), `RowPrePaint` (`PaintParts`,
+        `Handled`, the `Paint…` methods) and `RowPostPaint`, one reused argument instance each
+        (`DataGridViewPaintEventsTests`), [x] full merged rows
         (`FullRowTextSelector`: one full-width cell, skipped by navigation/selection/editing)
   - [~] Virtualized rows (millions of rows, constant memory) [x] done — holds with all
         presentation selectors active (bounded-ops test at 100k); [x] column resize (header
         divider drag + `AllowUserToResizeColumns` + per-column `AutoSizeMode` over the visible
-        window); [x] frozen columns (leading pinned run over a clipped scrolled run)
+        window); [x] frozen columns (leading pinned run over a clipped scrolled run), [x] frozen rows
+        (#450: `DataGridViewRow.Frozen` pins the leading display rows; `DataGridViewFrozenRowsTests`)
   - [~] [x] `DataSource`/`ObservableList<object?>` one-way binding via reflection-free `ValueSelector`,
         [x] cell editing (hosted editors, F2/double-click/typing, commit/cancel semantics incl.
         scroll-out commit), [x] validation (`CellValidating` veto) done; [x] formatting beyond
@@ -1149,7 +1153,7 @@ strategy (may differ per platform; note exceptions inline).
         refused or removing from the bound list), `CurrentRow`, `CurrentCell`, `grid[column, row]` and unbound
         columns reading their cell of an `object?[]` row (#449, `DataGridViewRowCollectionTests`); [x] a row's own
         `Height`, `Visible`, `ReadOnly`, `Resizable`, `ErrorText`, `Tag` and `DefaultCellStyle`, kept with its item
-        (#449, `DataGridViewRowStateTests`); [ ] frozen rows; [x] `Columns` as a `DataGridViewColumnCollection`: by `Name`
+        (#449, `DataGridViewRowStateTests`); [x] frozen rows (#450); [x] `Columns` as a `DataGridViewColumnCollection`: by `Name`
         (`Columns["Id"]`, `Contains`, `Remove`), `Add(name, headerText)`, `AddRange`, `DataGridViewColumn.Index`
         (#449, `DataGridViewColumnCollectionTests`);
         [x] sorting events and view (#449): `SortCompare`, `Sorted`, `ScrollBars`,
