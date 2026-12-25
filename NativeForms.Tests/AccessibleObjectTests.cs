@@ -88,8 +88,32 @@ internal sealed class AccessibleObjectTests {
     var cell = table.GetChild(4)!.GetChild(0)!;
     Assert.That(peer.AccessibleEvents, Does.Contain((AccessibleEvent.Focus, cell)));
     Assert.That(peer.AccessibleEvents, Does.Contain((AccessibleEvent.Selection, table.GetChild(4)!)));
-    Assert.That(table.GetChild(4)!.State.HasFlag(AccessibleStates.Selected));
+    Assert.That(cell.State.HasFlag(AccessibleStates.Selected), "RowHeaderSelect selects the current cell");
+    Assert.That(table.GetChild(4)!.State.HasFlag(AccessibleStates.Selected), Is.False, "and not its row");
     Assert.That(table.GetFocused(), Is.SameAs(cell));
+  }
+
+  [Test]
+  public void Given_a_grid_shown_with_the_WinForms_defaults_Then_only_its_first_cell_is_selected() {
+    var grid = Grid3x3();
+    Realize(grid);
+
+    var rows = Children(grid.AccessibilityObject).Where(static c => c.Role == AccessibleRole.Row).ToList();
+    var selected = rows.Prepend(grid.AccessibilityObject).Concat(rows.SelectMany(Children))
+        .Where(static o => o.State.HasFlag(AccessibleStates.Selected)).Select(static o => o.Name);
+    Assert.That(selected, Is.EqualTo(new[] { "a1" }), "RowHeaderSelect: the current cell, as WinForms selects it on first show");
+  }
+
+  [Test]
+  public void Given_FullRowSelect_When_row_two_is_current_Then_the_row_and_all_its_cells_are_selected() {
+    var grid = Grid3x3();
+    grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+    Realize(grid);
+    grid.SelectedRowIndex = 1;
+
+    var row = grid.AccessibilityObject.GetChild(4)!;
+    Assert.That(row.State.HasFlag(AccessibleStates.Selected));
+    Assert.That(Children(row).Select(static c => c.State.HasFlag(AccessibleStates.Selected)), Is.All.True);
   }
 
   [Test]

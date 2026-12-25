@@ -155,7 +155,7 @@ public partial class DataGridView {
     public override AccessibleStates State {
       get {
         var state = AccessibleStates.Selectable | AccessibleStates.Focusable;
-        if (this.Grid.IsRowSelected(modelIndex))
+        if (this.Grid.HighlightsWholeRow && this.Grid.IsRowSelected(modelIndex))
           state |= AccessibleStates.Selected;
 
         if (this.Bounds.IsEmpty)
@@ -222,11 +222,12 @@ public partial class DataGridView {
       get {
         var grid = row.Grid;
         var state = AccessibleStates.Selectable | AccessibleStates.Focusable;
-        var selected = grid.IsRowSelected(row.ModelIndex);
-        if (selected)
+        var rowSelected = grid.IsRowSelected(row.ModelIndex);
+        // As painted: a selected row's cells all highlight only while the whole row does, else its current cell.
+        if (rowSelected && (grid.HighlightsWholeRow || column == Math.Min(grid._currentColumnIndex, grid._columns.Count - 1)))
           state |= AccessibleStates.Selected;
 
-        if (selected && grid._selectedRowIndex == row.ModelIndex && grid._currentColumnIndex == column && grid.Focused)
+        if (rowSelected && grid._selectedRowIndex == row.ModelIndex && grid._currentColumnIndex == column && grid.Focused)
           state |= AccessibleStates.Focused;
 
         if ((uint)column < (uint)grid._columns.Count && grid.TryGetRowItem(row.ModelIndex, out var item)
