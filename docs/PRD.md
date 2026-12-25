@@ -565,6 +565,10 @@ strategy (may differ per platform; note exceptions inline).
       minimum wins), so a layout pass offering 50 × 20 to a control with a (100, 30) floor gives it
       100 × 30; assigning either limit re-clamps the current size; `Scale` scales both before the
       bounds; lazy `AppearanceState`, no `Control` bytes; `Form`'s resize limit moved onto it
+- [x] Assigning a size limit is not a size given (#651): the re-clamp leaves a container at its
+      `DefaultSize` waiting for its first real size, so a designer file that sets `MinimumSize` before
+      `Size` (a user control still at 150 × 150) keeps its anchored children where it put them
+      (`ControlMinimumSizeTests`)
 - [x] `Control.AutoSize`/`AutoSizeChanged`, `AutoSizeMode` (`GrowOnly`/`GrowAndShrink`, protected
       `GetAutoSizeMode`/`SetAutoSizeMode`) and `PreferredSize` (#438), the Windows Forms `DefaultLayout`
       rules: `GetPreferredSize` fits the proposal and the answer into `MinimumSize`/`MaximumSize`; the

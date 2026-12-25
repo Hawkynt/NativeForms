@@ -239,6 +239,13 @@ public abstract partial class Control {
   }
 
   /// <summary>
+  /// Re-applies <see cref="MinimumSize"/> and <see cref="MaximumSize"/> to the current bounds. The size is
+  /// not one the caller gave: a container still at its <see cref="DefaultSize"/> keeps waiting for its
+  /// first real size before the anchor engine takes its baseline.
+  /// </summary>
+  private void ApplySizeLimits() => this.SetBounds(_bounds, sizeGiven: false);
+
+  /// <summary>
   /// Applies new bounds. <paramref name="sizeGiven"/> says the caller gave the size, not only a
   /// location: a container given a size equal to its <see cref="DefaultSize"/> has been sized all the
   /// same, so the anchor engine takes its baseline from it there and then.
@@ -843,7 +850,7 @@ public abstract partial class Control {
         return;
 
       (_appearance ??= new()).MaximumSize = value;
-      this.Size = this.Size; // the bounds setter applies the new limit
+      this.ApplySizeLimits();
       this.OnMaximumSizeChanged();
     }
   }
@@ -867,7 +874,7 @@ public abstract partial class Control {
         return;
 
       (_appearance ??= new()).MinimumSize = value;
-      this.Size = this.Size; // the bounds setter applies the new limit
+      this.ApplySizeLimits();
       this.OnMinimumSizeChanged();
     }
   }

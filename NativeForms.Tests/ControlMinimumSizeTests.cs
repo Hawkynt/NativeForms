@@ -70,6 +70,36 @@ internal sealed class ControlMinimumSizeTests {
     Assert.That(panel.Width, Is.EqualTo(150));
   }
 
+  [TestCase(false)]
+  [TestCase(true)]
+  public void Given_a_user_control_whose_designer_sets_a_size_limit_before_its_size_then_its_anchored_children_stay_put(bool maximum) {
+    // #651, the corpus' ClearableTextBox: the limit is set while the user control is still at its 150 x 150
+    // default, before Size = 191 x 53. Re-applying the limit is not a size given, so the default must not
+    // become the anchor baseline and the later size must not stretch the right-anchored children by 41 px.
+    var user = new UserControl();
+    var text = new Panel { Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Bounds = new(3, 23, 148, 23) };
+    var clear = new Panel { Anchor = AnchorStyles.Top | AnchorStyles.Right, Bounds = new(157, 23, 31, 23) };
+    user.SuspendLayout();
+    user.Controls.Add(clear);
+    user.Controls.Add(text);
+    if (maximum)
+      user.MaximumSize = new(400, 200);
+    else
+      user.MinimumSize = new(84, 53);
+    user.Size = new(191, 53);
+    user.ResumeLayout(false);
+    user.PerformLayout();
+    var form = new Form { ClientSize = new(416, 276) };
+    form.Controls.Add(user);
+
+    Application.Run(form, new HeadlessBackend());
+
+    Assert.Multiple(() => {
+      Assert.That(text.Bounds, Is.EqualTo(new Rectangle(3, 23, 148, 23)));
+      Assert.That(clear.Bounds, Is.EqualTo(new Rectangle(157, 23, 31, 23)));
+    });
+  }
+
   [Test]
   public void MaximumSize_caps_every_bounds_write_too() {
     var panel = new Panel { MaximumSize = new(80, 0) };
