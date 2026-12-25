@@ -213,9 +213,9 @@ internal sealed partial class WinFormsRewriter {
       var type = this.SourceType(creation.Type);
       var field = assignment.Left.ToString();
       if (creation.Initializer is null && this.GridKind(creation.Type) is { } kind) {
-        this.Record(statement, field, $"Create a {kind} column. Set its selector to read the bound model.");
+        this.Record(statement, field, $"Create a {kind} column. It shows its cell of an unbound row; set its selector to read a bound model.");
         foreach (var line in Expand(statement, [
-          $"{field} = new global::Hawkynt.NativeForms.DataGridViewColumn(\"\", static _ => null);",
+          $"{field} = new global::Hawkynt.NativeForms.DataGridViewColumn(\"\");",
           $"{field}.Kind = global::Hawkynt.NativeForms.DataGridViewColumnKind.{kind};",
         ]))
           yield return line;

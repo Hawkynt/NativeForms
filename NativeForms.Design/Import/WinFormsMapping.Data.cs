@@ -699,6 +699,9 @@ public sealed partial class WinFormsMapping {
         SameWith("SelectedRows", "Read only, as in WinForms: newest selection first; empty in the cell and column modes."),
         SameWith("SelectedCells", "Read only, as in WinForms: newest selection first, whole rows and columns before single cells."),
         SameWith("SelectedColumns", "Read only, as in WinForms: newest selection first; empty in the row modes."),
+        SameWith("Rows", "Index views over Items, the new row counted as in WinForms; indexes follow Items, not the sorted order."),
+        ..Same("CurrentRow"),
+        SameWith("CurrentCell", "Setting a cell makes its row the selected row and its column the current column."),
         ..Same("AlternatingRowsDefaultCellStyle", "BackgroundColor", "DefaultCellStyle", "EnableHeadersVisualStyles", "GridColor", "RowTemplate", "RowsDefaultCellStyle"),
         Enum("BorderStyle"),
         Enum("CellBorderStyle"),
@@ -741,6 +744,7 @@ public sealed partial class WinFormsMapping {
       Methods = [
         Rename("Columns.AddRange", "Columns.Add", "The columns are added one by one."),
         ..Same("Columns.Add"),
+        ..Same("Rows.Add", "Rows.Insert", "Rows.Remove", "Rows.RemoveAt", "Rows.Clear"),
         ..Same("ClearSelection", "SelectAll"),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
@@ -769,6 +773,11 @@ public sealed partial class WinFormsMapping {
     },
     Map("DataGridViewSelectedColumnCollection", "BaseCollection", "DataGridViewSelectedColumnCollection") with {
       Properties = [..Same("Count")],
+    },
+    Map("DataGridViewRowCollection", "System.Object", "DataGridViewRowCollection") with {
+      Properties = [..Same("Count")],
+      Methods = [..Same("Add", "Insert", "Remove", "RemoveAt", "Clear", "Contains", "IndexOf")],
+      Events = [Drop("CollectionChanged", "RowsAdded and RowsRemoved report the same changes on the grid.")],
     },
     Map("DataGridViewCellCollection", "BaseCollection", "DataGridViewCellCollection") with {
       Properties = [..Same("Count")],

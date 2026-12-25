@@ -44,18 +44,6 @@ internal sealed partial class WinFormsRewriter {
             }));
           }
           """;
-      case "Rows":
-        this.Record(invocation, "Rows.Add", "Store unbound cell values as an object array in Items.");
-        if (arguments.Count == 0)
-          return $"{receiver}.Items.Add(new object[{receiver}.Columns.Count]);";
-        if (arguments is [var only]) {
-          var type = model.GetTypeInfo(only.Expression).Type;
-          if (type?.SpecialType == SpecialType.System_Int32)
-            return $"{{ var __grid = {receiver}; var __count = {this.Visit(only.Expression)}; for (int __row = 0; __row < __count; __row++) __grid.Items.Add(new object[__grid.Columns.Count]); }}";
-          if (type is IArrayTypeSymbol)
-            return $"{receiver}.Items.Add({this.Visit(only.Expression)});";
-        }
-        return $"{receiver}.Items.Add(new object[] {{ {string.Join(", ", arguments.Select(a => this.Visit(a.Expression)))} }});";
       default:
         return null;
     }
