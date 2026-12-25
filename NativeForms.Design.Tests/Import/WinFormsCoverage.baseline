@@ -147,9 +147,6 @@ member DataGridView.RowUnshared: not mapped
 member DataGridView.Scroll: not mapped
 member DataGridViewBand.ContextMenuStrip: unsupported
 member DataGridViewBand.Frozen: unsupported
-member DataGridViewBand.ReadOnly: unsupported
-member DataGridViewBand.Resizable: unsupported
-member DataGridViewBand.Visible: unsupported
 member DataGridViewCell.ContextMenuStrip: unsupported
 member DataGridViewCell.Style: unsupported
 member DataGridViewCell.Tag: unsupported
@@ -158,9 +155,6 @@ member DataGridViewComboBoxEditingControl.EditingControlDataGridView: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlFormattedValue: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlRowIndex: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlValueChanged: not mapped
-member DataGridViewRow.DefaultCellStyle: unsupported
-member DataGridViewRow.ErrorText: unsupported
-member DataGridViewRow.Height: unsupported
 member DataGridViewTextBoxEditingControl.EditingControlDataGridView: not mapped
 member DataGridViewTextBoxEditingControl.EditingControlFormattedValue: not mapped
 member DataGridViewTextBoxEditingControl.EditingControlRowIndex: not mapped

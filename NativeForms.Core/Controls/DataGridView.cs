@@ -711,7 +711,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// or the column's per-cell predicate) makes the cell read-only, matching WinForms semantics.
   /// </summary>
   public bool IsCellReadOnly(object? rowItem, DataGridViewColumn column)
-      => this.ReadOnly || column.ReadOnly || (column.ReadOnlyCellSelector?.Invoke(rowItem) ?? false);
+      => this.ReadOnly || column.ReadOnly || (column.ReadOnlyCellSelector?.Invoke(rowItem) ?? false) || this.IsRowReadOnly(rowItem);
 
   /// <summary>The tooltip text the column's <see cref="DataGridViewColumn.TooltipSelector"/> yields
   /// for the given cell, or <see langword="null"/>. Indices are model (Items/Columns) indices.</summary>
@@ -1088,7 +1088,7 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   private bool IsRowHidden(object? item)
-      => (this.RowHiddenSelector?.Invoke(item) ?? false) || this.IsFilteredOut(item);
+      => (this.RowHiddenSelector?.Invoke(item) ?? false) || this.IsRowHiddenByItsSetting(item) || this.IsFilteredOut(item);
 
   /// <summary>Whether any column's filter rejects the text that column displays for this row.</summary>
   private bool IsFilteredOut(object? item) {

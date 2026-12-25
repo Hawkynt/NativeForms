@@ -1,0 +1,142 @@
+namespace Hawkynt.NativeForms;
+
+/// <summary>
+/// A row's own settings (#449), as its <see cref="DataGridViewRow"/> view reads and writes them: kept per row item in
+/// the row state, so they follow the item through sorting and go with it when it is removed, and made only for a
+/// row that is given one. The grid keeps no row objects.
+/// </summary>
+public partial class DataGridView {
+  private const string _NoRowItemMessage = "The row has no item to keep its settings with: the new row, or a virtual row the source did not supply.";
+
+  /// <summary>One row's own settings.</summary>
+  private sealed class RowExtras {
+    public int Height = -1; // -1: none of its own
+    public bool Hidden;
+    public bool ReadOnly;
+    public DataGridViewTriState Resizable;
+    public string? ErrorText;
+    public object? Tag;
+    public DataGridViewCellStyle Style;
+  }
+
+  /// <summary>A row item's own settings, if it has any.</summary>
+  private bool TryGetRowExtras(object? item, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out RowExtras? extras) {
+    extras = null;
+    return item is not null && _rowState?.Extras is { } table && table.TryGetValue(item, out extras);
+  }
+
+  /// <summary>A row item's own settings, made on first use.</summary>
+  private RowExtras RowExtrasFor(object item) => (this.RowSettings.Extras ??= new()).GetValue(item, static _ => new());
+
+  /// <summary>The settings of the row at a row index, made on first use; throws for a row without an item.</summary>
+  private RowExtras RowExtrasAt(int rowIndex)
+    => this.RowItemOrNull(rowIndex) is { } item ? this.RowExtrasFor(item) : throw new InvalidOperationException(_NoRowItemMessage);
+
+  /// <summary>The settings of the row at a row index, if it has any.</summary>
+  private RowExtras? RowExtrasOrNull(int rowIndex) => this.TryGetRowExtras(this.RowItemOrNull(rowIndex), out var extras) ? extras : null;
+
+  /// <summary>The rows' heights, visibility or own error glyphs changed: lay out and paint again.</summary>
+  private void OnRowLayoutChanged() {
+    this.ClampScroll();
+    this.Invalidate();
+    this.SyncEditorToScroll();
+  }
+
+  private bool IsRowHiddenByItsSetting(object? item)
+      => (_rowState?.AnyHidden ?? false) && this.TryGetRowExtras(item, out var extras) && extras.Hidden;
+
+  private bool IsRowReadOnly(object? item)
+      => (_rowState?.AnyReadOnly ?? false) && this.TryGetRowExtras(item, out var extras) && extras.ReadOnly;
+
+  private string? OwnRowErrorText(object? item)
+      => (_rowState?.AnyErrorText ?? false) && this.TryGetRowExtras(item, out var extras) && !string.IsNullOrEmpty(extras.ErrorText) ? extras.ErrorText : null;
+
+  /// <summary>Whether the user may drag the row's edge: its own <see cref="DataGridViewRow.Resizable"/>, else
+  /// <see cref="AllowUserToResizeRows"/>.</summary>
+  private bool IsRowResizable(object? item)
+      => this.TryGetRowExtras(item, out var extras) && extras.Resizable != DataGridViewTriState.NotSet
+          ? extras.Resizable == DataGridViewTriState.True
+          : this.AllowUserToResizeRows;
+
+  internal int GetRowViewHeight(int rowIndex)
+      => this.RowItemOrNull(rowIndex) is { } item ? this.GetRowHeightFor(item, rowIndex) : this.RowHeight;
+
+  internal void SetRowViewHeight(int rowIndex, int height) {
+    var extras = this.RowExtrasAt(rowIndex);
+    height = Math.Max(_MinRowHeight, height);
+    if (extras.Height == height)
+      return;
+
+    extras.Height = height;
+    this.OnRowLayoutChanged();
+  }
+
+  internal bool GetRowViewVisible(int rowIndex) => !(this.RowExtrasOrNull(rowIndex)?.Hidden ?? false);
+
+  internal void SetRowViewVisible(int rowIndex, bool visible) {
+    if (visible == this.GetRowViewVisible(rowIndex))
+      return;
+
+    this.RowExtrasAt(rowIndex).Hidden = !visible;
+    if (!visible)
+      this.RowSettings.AnyHidden = true;
+    this.OnRowLayoutChanged();
+  }
+
+  internal bool GetRowViewReadOnly(int rowIndex) => this.ReadOnly || (this.RowExtrasOrNull(rowIndex)?.ReadOnly ?? false);
+
+  internal void SetRowViewReadOnly(int rowIndex, bool readOnly) {
+    if (readOnly == (this.RowExtrasOrNull(rowIndex)?.ReadOnly ?? false))
+      return;
+
+    this.RowExtrasAt(rowIndex).ReadOnly = readOnly;
+    if (readOnly)
+      this.RowSettings.AnyReadOnly = true;
+    this.Invalidate();
+  }
+
+  internal DataGridViewTriState GetRowViewResizable(int rowIndex)
+      => this.RowExtrasOrNull(rowIndex)?.Resizable is { } own and not DataGridViewTriState.NotSet ? own
+          : this.AllowUserToResizeRows ? DataGridViewTriState.True : DataGridViewTriState.False;
+
+  internal void SetRowViewResizable(int rowIndex, DataGridViewTriState resizable) {
+    this.RowExtrasAt(rowIndex).Resizable = resizable;
+    if (resizable == DataGridViewTriState.True)
+      this.RowSettings.AnyResizable = true;
+  }
+
+  internal string GetRowViewErrorText(int rowIndex) => this.RowExtrasOrNull(rowIndex)?.ErrorText ?? string.Empty;
+
+  internal void SetRowViewErrorText(int rowIndex, string? text) {
+    text ??= string.Empty;
+    if (text == this.GetRowViewErrorText(rowIndex))
+      return;
+
+    this.RowExtrasAt(rowIndex).ErrorText = text;
+    if (text.Length > 0)
+      this.RowSettings.AnyErrorText = true;
+    this.Invalidate();
+  }
+
+  internal object? GetRowViewTag(int rowIndex) => this.RowExtrasOrNull(rowIndex)?.Tag;
+
+  internal void SetRowViewTag(int rowIndex, object? tag) {
+    if (tag is null && this.RowExtrasOrNull(rowIndex) is null)
+      return;
+
+    this.RowExtrasAt(rowIndex).Tag = tag;
+  }
+
+  internal DataGridViewCellStyle GetRowViewStyle(int rowIndex) => this.RowExtrasOrNull(rowIndex)?.Style ?? default;
+
+  internal void SetRowViewStyle(int rowIndex, DataGridViewCellStyle style) {
+    if (style.Equals(this.GetRowViewStyle(rowIndex)))
+      return;
+
+    this.RowExtrasAt(rowIndex).Style = style;
+    if (!style.IsEmpty)
+      this.RowSettings.AnyStyle = true;
+    this.InvalidateDisplayText(rowIndex);
+    this.Invalidate();
+  }
+}

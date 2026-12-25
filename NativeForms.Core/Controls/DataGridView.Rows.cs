@@ -33,9 +33,15 @@ public partial class DataGridView {
     // The row count RowsAdded/RowsRemoved last reported from, so a reset can say what went.
     public int KnownRowCount;
 
-    // The heights the user dragged rows to, by item, so they follow the item through sorting and
-    // go with it when it is removed.
-    public ConditionalWeakTable<object, StrongBox<int>>? Heights;
+    // Each row's own settings (its height, dragged or set, its visibility, style, …), by item, so they follow the
+    // item through sorting and go with it when it is removed. The flags say whether any row holds such a setting,
+    // so the paint and layout paths look nothing up until one does.
+    public ConditionalWeakTable<object, RowExtras>? Extras;
+    public bool AnyHidden;
+    public bool AnyReadOnly;
+    public bool AnyErrorText;
+    public bool AnyStyle;
+    public bool AnyResizable;
     public object? ResizeItem;
     public int ResizeStart;
     public int ResizeStartHeight;
@@ -423,19 +429,20 @@ public partial class DataGridView {
     return true;
   }
 
-  /// <summary>The height the user dragged a row to, if any.</summary>
+  /// <summary>The height the user dragged a row to or code set, if any.</summary>
   private bool TryGetResizedHeight(object? item, out int height) {
     height = 0;
-    if (_rowState?.Heights is not { } heights || item is null || !heights.TryGetValue(item, out var box))
+    if (!this.TryGetRowExtras(item, out var extras) || extras.Height < 0)
       return false;
 
-    height = box.Value;
+    height = extras.Height;
     return true;
   }
 
   /// <summary>Whether a press grabs a row's bottom edge in the row headers; starts the drag when it does.</summary>
   private bool BeginRowResize(MouseEventArgs e) {
-    if (!this.ShowRowHeaders || !this.AllowUserToResizeRows || this.VirtualMode || e.X >= this.RowHeaderWidth || e.Y < this.HeaderHeight)
+    if (!this.ShowRowHeaders || !(this.AllowUserToResizeRows || (_rowState?.AnyResizable ?? false)) || this.VirtualMode
+        || e.X >= this.RowHeaderWidth || e.Y < this.HeaderHeight)
       return false;
 
     var rowIndex = this.HitTestRow(e.Y, out var top, out var height);
@@ -452,7 +459,7 @@ public partial class DataGridView {
         return false;
     }
 
-    if (this.GetRowItem(rowIndex) is not { } item)
+    if (this.GetRowItem(rowIndex) is not { } item || !this.IsRowResizable(item))
       return false;
 
     var state = this.RowSettings;
@@ -468,18 +475,12 @@ public partial class DataGridView {
       return false;
 
     var height = Math.Max(_MinRowHeight, state.ResizeStartHeight + (e.Y - state.ResizeStart));
-    var heights = state.Heights ??= new();
-    if (heights.TryGetValue(item, out var box)) {
-      if (box.Value == height)
-        return true;
+    var extras = this.RowExtrasFor(item);
+    if (extras.Height == height)
+      return true;
 
-      box.Value = height;
-    } else
-      heights.Add(item, new(height));
-
-    this.ClampScroll();
-    this.Invalidate();
-    this.SyncEditorToScroll();
+    extras.Height = height;
+    this.OnRowLayoutChanged();
     return true;
   }
 
