@@ -2252,7 +2252,10 @@ group `m`, and `Invoke`/`BeginInvoke(new D(m))` with a project delegate `D` that
 `Action` overload (#625). The `Url` of the `WebBrowser` navigation arguments
 becomes a `Uri` made of the toolkit's address string. `SetStyle` and `UpdateStyles` are dropped, and `GetStyle` of
 `UserPaint`, `ResizeRedraw`, `AllPaintingInWmPaint`, `DoubleBuffer` or `OptimizedDoubleBuffer` is `true`, because
-the toolkit's canvas always works that way; `GetStyle` of any other style is reported (#578). `tests/import-corpus/runtime` holds a sample
+the toolkit's canvas always works that way; `GetStyle` of any other style is reported (#578).
+Every toolkit control is `IDisposable` with an overridable `Dispose(bool)`, so a custom
+control's `Dispose(bool)` override and its `IsDisposed`, `Disposing` and `Disposed` uses stay as written (#578).
+`tests/import-corpus/runtime` holds a sample
 that uses all of them, and `WinFormsRuntimeApi.baseline` counts, by symbol, what its conversion still
 guards or breaks; the count may only fall.
 GDI+ painting in code-behind is converted onto the `Hawkynt.NativeForms.WinForms` package. Paint,

@@ -277,7 +277,7 @@ Methods:
 | `Activate()` | Brings the shown window to the front and gives it focus (`SetForegroundWindow`, `gtk_window_present`, `makeKeyAndOrderFront:`) |
 | `ActivateMdiChild(Form?)` | Activates a shown child of this container |
 | `Close()` | Closes the form as the native close button would, running the `FormClosing` veto first; no-op before realization. An MDI child leaves its container |
-| `Dispose()` | `Form` is `IDisposable`, so `using (var dialog = new AboutBox())` works: it closes the native window of a modeless form; a modal one has already unrealized |
+| `Dispose()` | As every control, `Form` is `IDisposable`, so `using (var dialog = new AboutBox())` works: it closes the native window of a modeless form, without the `FormClosing` veto, and disposes its controls; a modal one has already unrealized when `ShowDialog` returns, and disposing it while it still runs modally does nothing |
 | `Hide()` | `Visible = false`; the form stays realized |
 | `LayoutMdi(MdiLayout)` | Cascades, tiles side by side (`TileVertical`) or stacked (`TileHorizontal`), or lines up the minimized children (`ArrangeIcons`) |
 | `PerformAutoScale()` | Scales the form and its controls by `AutoScaleFactor` now and adopts the current dimensions. Runs by itself before the form is first realized; call it after adding a designed control tree at run time |

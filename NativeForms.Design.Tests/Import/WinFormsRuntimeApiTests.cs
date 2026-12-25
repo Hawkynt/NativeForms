@@ -267,6 +267,23 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void A_control_disposing_its_own_state_converts_unguarded() {
+    var code = Converts("""
+          button.Disposed += Go;
+          if (!box.IsDisposed && !box.Disposing) box.Dispose();
+      """, """
+          class Pane : Control {
+            readonly Timer flash = new Timer();
+            protected override void Dispose(bool disposing) {
+              if (!IsDisposed && disposing) flash.Dispose();
+              base.Dispose(disposing);
+            }
+          }
+      """);
+    Assert.That(code, Does.Contain("protected override void Dispose(bool disposing)").And.Contain("base.Dispose(disposing);"));
+  }
+
+  [Test]
   public void Form_dialog_members_convert_unguarded() {
     Converts("""
           using (var dialog = new Form()) {

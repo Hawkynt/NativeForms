@@ -60,6 +60,12 @@ public abstract partial class Control {
     /// <summary>The <see cref="AutoSizeMode"/> is <see cref="AutoSizeMode.GrowAndShrink"/>; clear is
     /// <see cref="AutoSizeMode.GrowOnly"/>, the Windows Forms default.</summary>
     GrowAndShrink = 1 << 17,
+
+    /// <summary><see cref="Dispose(bool)"/> is running.</summary>
+    Disposing = 1 << 18,
+
+    /// <summary><see cref="Dispose()"/> has run; see <see cref="IsDisposed"/>.</summary>
+    Disposed = 1 << 19,
   }
 
   /// <summary>The bit position of the packed <see cref="AnchorStyles"/> flags inside <see cref="_state"/>.</summary>
