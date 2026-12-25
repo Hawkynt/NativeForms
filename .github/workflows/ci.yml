@@ -221,6 +221,49 @@ jobs:
           path: /tmp/nativeforms-autopilot/*.png
           if-no-files-found: warn
 
+  # The whole NativeForms.Tests project on a real GTK display (#649). The test matrix above has no DISPLAY, so
+  # every fixture that drives real GTK widgets reports itself ignored there; the autopilot job runs only the
+  # fixtures it names. This leg runs all of them, in one test host, at the 1600 x 1000 the other display jobs
+  # use, so a display-only regression (a fixture that fails, one that leaves state behind for the next, a crash
+  # of the host part-way) shows on the pull request. dbus-run-session gives the accessibility fixtures their bus,
+  # gnome-keyring is for LibSecretStoreTests, WebKitGTK for the WebView engine fixtures (switches as above).
+  gtk-display:
+    name: GTK display suite (Xvfb)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
+      WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install GTK, a virtual display, the session bus and WebKitGTK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-0 xvfb xauth libwebkit2gtk-4.1-0 at-spi2-core dbus gnome-keyring libsecret-1-0
+      - name: Build
+        run: dotnet build NativeForms.Tests --configuration Release
+      - name: Every test on a real display
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dbus-run-session --
+          dotnet test NativeForms.Tests --configuration Release --no-build
+          --blame-crash --logger "trx;LogFileName=gtk-display.trx" --results-directory "${{ runner.temp }}/gtk-display"
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gtk-display-results
+          # The results and the crash blame's sequence file, not the dump (hundreds of megabytes).
+          path: |
+            ${{ runner.temp }}/gtk-display/**/*.trx
+            ${{ runner.temp }}/gtk-display/**/Sequence_*.xml
+          if-no-files-found: warn
+
   screenshots:
     name: screenshots (windows)
     runs-on: windows-latest

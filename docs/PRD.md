@@ -2333,16 +2333,19 @@ strategy (may differ per platform; note exceptions inline).
       concluding anything about this suite. If it returns, fix the focus rather than making the job
       advisory again — the 3840-pixel scroll bar above would have failed the layout audit on its first
       frame, and was found by eye instead.
-- [ ] **Interactive GUI verification in CI**: the headless fakes cannot see event routing,
-      clipping or coordinate mapping — those bugs shipped green. What is left here is narrower than
-      it was: the *autopilot's* interactive input does run in CI and gates (the row above), because
-      injection is `gtk_main_do_event` rather than XTEST — nothing in the tree P/Invokes
-      `gdk_test_simulate_*`, and the four comments still calling it that are stale. The gap is the
-      **NUnit** harness: `GtkHostedEditorInputTests`, `GtkNativeSizingTests`,
-      `GtkToolTipClickThroughTests`, `GtkPopupLifetimeTests`, `GtkPopupPlacementTests` and
-      `GtkAccessibilityTests` all `Assert.Ignore` when `DISPLAY` is unset, and `xvfb` is installed
-      only for the autopilot job — nothing gives the test leg a display, so those six suites are
-      proven on a developer's machine and skipped in CI.
+- [x] **Interactive GUI verification in CI**: the headless fakes cannot see event routing,
+      clipping or coordinate mapping — those bugs shipped green. The *autopilot's* interactive input
+      runs in CI and gates (the row above), because injection is `gtk_main_do_event` rather than
+      XTEST — nothing in the tree P/Invokes `gdk_test_simulate_*`, and the four comments still calling
+      it that are stale. The **NUnit** harness now does too: the `GTK display suite (Xvfb)` job in
+      `ci.yml` runs the whole `NativeForms.Tests` project under `xvfb-run` at 1600 × 1000 with a
+      session bus, so `GtkHostedEditorInputTests`, `GtkNativeSizingTests`, `GtkToolTipClickThroughTests`,
+      `GtkPopupLifetimeTests`, `GtkPopupPlacementTests`, `GtkAccessibilityTests` and every other fixture
+      that `Assert.Ignore`s without `DISPLAY` gate the pull request (#649). Getting it green found three
+      faults the skipped suites hid: a closed form kept pointers to its destroyed GTK widgets (the next
+      theme change crashed the test host), fixtures left their windows open for the next one (SendKeys
+      typed into a stale form), and the tooltip fixture assumed a window manager activates its window
+      (Xvfb has none, so it sends a synthetic focus-change first).
 - [x] `GtkPopupPeer.IsOutside` maps the press through `XRoot`/`YRoot` and the popup's own origin,
       so a grab-redirected click no longer reads as "inside" (was latent until drop-downs began
       staying open, which made it reachable).
