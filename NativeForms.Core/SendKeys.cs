@@ -16,10 +16,12 @@ public readonly record struct KeyStroke(Keys Key, bool Down, char Character = '\
 /// the character.
 /// </summary>
 /// <remarks>
-/// On Win32 the keys go through <c>SendInput</c> to whichever window has the focus. Elsewhere the toolkit delivers
-/// them itself to the focused control of the active form: Tab and Shift+Tab move the focus, Enter and Escape press
-/// the accept and cancel buttons, menu shortcuts and mnemonics run, characters are typed into a text box, and an
-/// owner-drawn control gets its key events.
+/// The keys are real keystrokes: on Win32 they go through <c>SendInput</c> to whichever window has the focus, on GTK
+/// they are key events on the GDK queue for the active form's window, and on Cocoa <c>CGEvent</c>s posted to the
+/// application's queue — so filters, <c>WndProc</c>, input methods and the platform's key bindings see them. A backend
+/// without them (or a key it has no code for) leaves the toolkit to deliver them itself to the focused control of the
+/// active form: Tab and Shift+Tab move the focus, Enter and Escape press the accept and cancel buttons, menu shortcuts
+/// and mnemonics run, characters are typed into a text box, and an owner-drawn control gets its key events.
 /// </remarks>
 public static class SendKeys {
   /// <summary>Sends <paramref name="keys"/> and returns without waiting for them to be processed.</summary>
@@ -59,7 +61,7 @@ public static class SendKeys {
         modifiers = stroke.Down ? modifiers | modifier : modifiers & ~modifier;
         continue;
       }
-      if (!stroke.Down || ActiveForm() is not { } form)
+      if (!stroke.Down || TargetForm() is not { } form)
         continue;
 
       var target = form.ActiveControl ?? form;
@@ -75,7 +77,7 @@ public static class SendKeys {
   }
 
   /// <summary>The form the user works in: the last opened form whose window has a focused control, else the last opened one.</summary>
-  private static Form? ActiveForm() {
+  internal static Form? TargetForm() {
     var forms = Form.OpenWindows();
     for (var i = forms.Count - 1; i >= 0; --i)
       if (forms[i].ActiveControl is { Focused: true })

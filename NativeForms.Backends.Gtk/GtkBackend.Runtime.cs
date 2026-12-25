@@ -6,8 +6,7 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms.Backends.Gtk;
 
 // The runtime API seams (#471): DoEvents and Idle on the GLib loop, monitors, the GtkSettings metrics, the keyboard
-// and pointer state and clipboard images. Keys are not synthesized: GTK has no portable way to, so the core
-// delivers SendKeys to the focused control itself.
+// and pointer state and clipboard images. SendKeys queues real key events (GtkBackend.SendKeys.cs).
 public sealed partial class GtkBackend {
   private const int GPriorityDefaultIdle = 200;
   private static Action? _idle;

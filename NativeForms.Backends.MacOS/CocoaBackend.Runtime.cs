@@ -5,8 +5,8 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms.Backends.MacOS;
 
 // The runtime API seams (#471): DoEvents and Idle on the toolkit's own event loop, the NSScreen monitors, the
-// NSEvent keyboard and pointer state, the double-click interval, and the pasteboard's images. Keys are not
-// synthesized here: the core delivers SendKeys to the focused control itself.
+// NSEvent keyboard and pointer state, the double-click interval, and the pasteboard's images. SendKeys posts real
+// keystrokes (CocoaBackend.SendKeys.cs).
 public sealed partial class CocoaBackend {
   private Action? _idle;
 
