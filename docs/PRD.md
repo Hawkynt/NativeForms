@@ -3626,8 +3626,18 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       undisposed control pays nothing (`AllocationBudgetTests`). `Form` (not while it runs modally) and `WebView`
       override it. A converted control's `Dispose(bool)` override and its `IsDisposed`/`Disposing` reads are kept
       as written (`WinFormsRuntimeApiTests`); behaviour headless (`ControlDisposeTests`).
+- [x] `SendKeys` as real keystrokes on GTK and Cocoa (#578): GTK puts one `GdkEventKey` per press and release on
+      the GDK queue for the window of the form the user works in — the virtual key's symbol (the shifted one through
+      the keymap while Shift is held) or the character's, the hardware keycode the keymap gives it, the modifiers of
+      the strokes before it, the seat's keyboard — so the keys pass the message filters, `WndProc`, input methods,
+      key bindings, accelerators and mnemonics as typed ones do, on X11 and Wayland. Cocoa builds each with
+      `CGEventCreateKeyboardEvent` (the `kVK_*` code of the ANSI layout, Shift/Command/Option flags, the Unicode
+      string of a character) and posts it as an `NSEvent` to the application's own queue, which needs no
+      accessibility permission. With no form, or a key without a code, nothing is sent and the core delivers to the
+      focused control as before. `GtkSendKeysTests`, `CocoaSendKeysTests` (the mappings), `GtkRuntimeApiTests`
+      (real GTK: the filters see the keys, Shift types the capital, Control+A is the entry's own select-all).
 - [ ] Runtime API left for later (#471, #578): `CreateGraphics` (#470), `WndProc` of forms and native controls;
-      synthesized `SendKeys` on GTK and Cocoa; the Cocoa runtime services on a real Mac.
+      the Cocoa runtime services on a real Mac.
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

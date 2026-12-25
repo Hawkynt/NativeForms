@@ -26,6 +26,9 @@ public sealed class GtkRuntimeApiTests {
     public Size? ClipboardImage;
     public bool HadImageAfterClear;
     public string? Typed;
+    public List<int> FilteredWhileTyping = [];
+    public string? Shifted;
+    public string? AfterSelectAllAndDelete;
     public bool DoEventsRan;
     public string? Failure;
   }
@@ -75,8 +78,23 @@ public sealed class GtkRuntimeApiTests {
         form.Activate();
         box.Focus();
         Application.DoEvents();
-        SendKeys.SendWait("ok");
+        var filter = new KeyRecorder();
+        Application.AddMessageFilter(filter);
+        try {
+          SendKeys.SendWait("ok");
+        } finally {
+          Application.RemoveMessageFilter(filter);
+        }
+
         observed.Typed = box.Text;
+        observed.FilteredWhileTyping = filter.Seen;
+
+        // Shift through the keymap, and Control+A as GTK's own key binding of the entry: real keystrokes, not text.
+        box.Text = "";
+        SendKeys.SendWait("+ab");
+        observed.Shifted = box.Text;
+        SendKeys.SendWait("^a{DEL}");
+        observed.AfterSelectAllAndDelete = box.Text;
         observed.DoEventsRan = true;
       } catch (Exception exception) {
         observed.Failure = exception.ToString();
@@ -139,4 +157,25 @@ public sealed class GtkRuntimeApiTests {
 
   [Test]
   public void SendKeys_types_into_the_focused_native_entry() => Assert.That(Result().Typed, Is.EqualTo("ok"));
+
+  [Test]
+  public void SendKeys_keys_are_real_key_events_the_message_filters_see()
+    => Assert.That(Result().FilteredWhileTyping, Is.EqualTo(new[] { 0x0100, 0x0102, 0x0101, 0x0100, 0x0102, 0x0101 }));
+
+  [Test]
+  public void SendKeys_shift_types_the_shifted_letter() => Assert.That(Result().Shifted, Is.EqualTo("Ab"));
+
+  [Test]
+  public void SendKeys_control_A_runs_the_entry_s_own_select_all() => Assert.That(Result().AfterSelectAllAndDelete, Is.Empty);
+
+  /// <summary>Records the key messages the filters are offered.</summary>
+  private sealed class KeyRecorder : IMessageFilter {
+    public readonly List<int> Seen = [];
+
+    public bool PreFilterMessage(ref Message m) {
+      if (m.Msg is >= 0x0100 and <= 0x0106)
+        this.Seen.Add(m.Msg);
+      return false;
+    }
+  }
 }
