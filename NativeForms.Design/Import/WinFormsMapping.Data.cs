@@ -683,10 +683,12 @@ public sealed partial class WinFormsMapping {
     },
     Map("DataGridView", "Control", "DataGridView") with {
       Properties = [
-        ..Same("AllowUserToAddRows", "AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
+        ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
         ..Same("ShowCellErrors", "ShowEditingIcon", "ShowRowErrors", "StandardTab"),
         SameWith("DataMember", "Resolved as BindingSource.DataMember resolves it, through the data source's [Bindable] lookup; the rows are read when DataSource or DataMember is set."),
         Plain("MultiSelect").DefaultDiffers("true"),
+        ..Same("AllowUserToDeleteRows", "AllowUserToResizeRows", "RowCount"),
+        SameWith("AllowUserToAddRows", "Typing into the new row adds the item NewItemFactory makes, or an object?[] row in an unbound grid; a bound grid shows the new row for a binding list that allows new items or with a NewItemFactory."),
         Enum("AutoSizeRowsMode"),
         Enum("EditMode"),
         Convert("SelectionMode", WinFormsConversion.Enum, "Selection stays row based; FullColumnSelect and ColumnHeaderSelect highlight the current cell, as CellSelect does."),
@@ -707,6 +709,12 @@ public sealed partial class WinFormsMapping {
       Events = [
         ..Same("CellBeginEdit", "CellClick", "CellContentClick", "CellDoubleClick", "CellEndEdit", "CellValidating", "ColumnHeaderMouseClick", "CurrentCellDirtyStateChanged", "DataMemberChanged", "RowValidated", "RowValidating", "SelectionChanged"),
         ..Same("CellErrorTextNeeded", "CellValidated", "CellValueChanged", "CurrentCellChanged", "RowErrorTextNeeded"),
+        ..Same("DataBindingComplete", "RowsAdded", "RowsRemoved"),
+        SameWith("CancelRowEdit", "Raised in every mode, when cancelling the first edit of a row the new row added removes that row again."),
+        SameWith("DefaultValuesNeeded", "e.Item is the new row item, made by NewItemFactory; there is no e.Row."),
+        SameWith("UserAddedRow", "e.RowIndex and e.Item stand for e.Row."),
+        SameWith("UserDeletedRow", "e.RowIndex and e.Item stand for e.Row."),
+        SameWith("UserDeletingRow", "e.RowIndex and e.Item stand for e.Row."),
         SameWith("CellFormatting", "e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint."),
         SameWith("CellParsing", "A value the handler parsed (ParsingApplied) is stored through the column's ValueSetter; otherwise the text goes to its TextSetter."),
         SameWith("DataError", "Raised when a column's setter throws while an edit is stored. Without a handler the exception propagates where WinForms shows a message box."),
