@@ -105,7 +105,7 @@ internal sealed class WinFormsReference {
     return (properties, events);
   }
 
-  private static bool IsHidden(ISymbol symbol) => symbol.GetAttributes().Any(a => a.AttributeClass?.Name switch {
+  internal static bool IsHidden(ISymbol symbol) => symbol.GetAttributes().Any(a => a.AttributeClass?.Name switch {
     "BrowsableAttribute" => a.ConstructorArguments is [{ Value: false }],
     "EditorBrowsableAttribute" => a.ConstructorArguments is [{ Value: 1 }],
     "ObsoleteAttribute" => true,
@@ -222,9 +222,10 @@ internal static partial class WinFormsMappingValidator {
       return;
     }
 
-    // A catalogued control must offer every mapped member the designer can set in the catalog, so the designer
-    // can show it. The catalog lists settable properties only: a member WinForms just reads (SelectedRows) maps
-    // onto a getter, and a member WinForms sets needs a toolkit setter.
+    // A catalogued control must offer every mapped member the WinForms designer offers in the catalog, so the
+    // designer can show it. The catalog lists settable properties only: a member WinForms just reads (SelectedRows)
+    // maps onto a getter, one only code sets (CurrentCell) needs no catalog entry, and a member WinForms sets needs
+    // a toolkit setter.
     var info = catalog.Types.FirstOrDefault(t => t.FullName == target.ToDisplayString());
     var source = IsOutsideReferencePack(type) ? null : reference.Source(type.Source);
     ValidateTiers(mapping, type, target, reference, problems);
@@ -237,7 +238,7 @@ internal static partial class WinFormsMappingValidator {
       else if (!IsSettable(targetProperty)) {
         if (sourceProperty is not null && IsSettable(sourceProperty))
           problems.Add($"{where}: WinForms sets it, the toolkit's has no setter.");
-      } else if (info is not null && !type.IsBase && (sourceProperty is null || IsSettable(sourceProperty)) && info.FindProperty(p.Target!) is null)
+      } else if (info is not null && !type.IsBase && (sourceProperty is null || IsOfferedByDesigner(sourceProperty)) && info.FindProperty(p.Target!) is null)
         problems.Add($"{where}: not in the toolkit catalog.");
 
       if (sourceProperty is null || targetProperty is null)
@@ -270,6 +271,10 @@ internal static partial class WinFormsMappingValidator {
       if (!WinFormsReference.HasMethod(target, m.Target!))
         problems.Add($"{type.Name}.{m.Source} → {type.Target}.{m.Target}: no such toolkit method.");
   }
+
+  /// <summary>Whether the WinForms designer offers the property: settable and not hidden from it (<c>CurrentCell</c> is
+  /// set by code only, so the toolkit's need not be in the catalog).</summary>
+  private static bool IsOfferedByDesigner(IPropertySymbol property) => IsSettable(property) && !WinFormsReference.IsHidden(property);
 
   /// <summary>Whether code outside the type can assign the property: a public setter that is not init-only.</summary>
   private static bool IsSettable(IPropertySymbol property) => property.SetMethod is { DeclaredAccessibility: Accessibility.Public, IsInitOnly: false };

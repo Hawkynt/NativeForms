@@ -48,7 +48,7 @@ internal sealed class WinFormsCodeTests {
     WinFormsConversionTests.Compile(result.Files);
     var code = result.Files["Items.cs"];
     Assert.That(code, Does.Contain("grid.Columns.Count").And.Contain("grid.ShowRowHeaders").And.Contain("grid.ColumnHeaderHeight"));
-    Assert.That(code, Does.Contain("grid.Items.Add(").And.Contain("DataRow").And.Contain("page").And.Not.Contain("#if WINFORMS_ORIGINAL"));
+    Assert.That(code, Does.Contain("grid.Rows.Add(42, \"Pens\")").And.Contain("DataRow").And.Contain("page").And.Not.Contain("#if WINFORMS_ORIGINAL"));
   }
 
   [Test]

@@ -112,8 +112,8 @@ public partial class DataGridView {
   /// <summary>Orders two rows through <see cref="SortCompare"/>, falling back to the column's order when no
   /// handler decides.</summary>
   private int CompareRowsThroughEvent(DataGridViewSortCompareEventArgs args, DataGridViewColumn column, object? x, object? y, int xIndex, int yIndex) {
-    args.Reset(column.ValueSelector(x), column.ValueSelector(y), xIndex, yIndex);
+    args.Reset(this.CellValue(column, x), this.CellValue(column, y), xIndex, yIndex);
     this.OnSortCompare(args);
-    return args.Handled ? args.SortResult : CompareRows(column, x, y);
+    return args.Handled ? args.SortResult : this.CompareRows(column, x, y);
   }
 }

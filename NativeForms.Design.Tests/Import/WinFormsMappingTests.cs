@@ -59,6 +59,19 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_AMemberOnlyCodeSets_Then_ItMapsWithoutACatalogEntry() {
+    // CurrentCell is settable but hidden from the WinForms designer; the toolkit's is not catalogued either.
+    var currentCell = Mapping.FindProperty("DataGridView", "CurrentCell");
+    var problems = WinFormsMappingValidator.Validate(Mapping, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.Multiple(() => {
+      Assert.That(currentCell?.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(ToolkitCatalog.Catalog.Find("DataGridView")!.FindProperty("CurrentCell"), Is.Null);
+      Assert.That(problems, Is.Empty, string.Join(Environment.NewLine, problems));
+    });
+  }
+
+  [Test]
   public void Given_ASettableMemberOntoAGetterOnlyOne_Then_TheCheckFails() {
     // WinForms code assigns DataGridView.DataSource; a toolkit property without a setter could not take it.
     var grid = Mapping.FindType("DataGridView")!;

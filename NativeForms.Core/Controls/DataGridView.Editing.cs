@@ -349,7 +349,7 @@ public partial class DataGridView {
       return style;
 
     var e = this.Pipeline.PaintFormatting ??= new(0, 0, null, default);
-    e.Reset(_columns.IndexOf(column), modelIndex, column.ValueSelector(item), style);
+    e.Reset(_columns.IndexOf(column), modelIndex, this.CellValue(column, item), style);
     this.OnCellFormatting(e);
     return e.CellStyle;
   }

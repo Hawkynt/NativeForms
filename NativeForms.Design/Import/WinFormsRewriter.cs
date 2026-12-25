@@ -267,10 +267,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     if (this.BindingCreation(node, result) is { } binding)
       return binding;
     if (this.GridKind(node.Type) is { } kind && node.ArgumentList?.Arguments.Count is null or 0) {
-      this.Record(node, node.Type.ToString(), $"Use a {kind} column. Set its selector to read the bound model.");
+      this.Record(node, node.Type.ToString(), $"Use a {kind} column. It shows its cell of an unbound row; set its selector to read a bound model.");
       var init = result.Initializer ?? InitializerExpression(SyntaxKind.ObjectInitializerExpression);
       var member = ParseExpression($"Kind = global::{Toolkit}.DataGridViewColumnKind.{kind}");
-      return result.WithArgumentList(ParseArgumentList("(\"\", static _ => null)"))
+      return result.WithArgumentList(ParseArgumentList("(\"\")"))
         .WithInitializer(init.WithExpressions(init.Expressions.Insert(0, member))).WithTriviaFrom(node);
     }
     // An empty bitmap to draw on in converted drawing code becomes the package's off-screen bitmap (#572).

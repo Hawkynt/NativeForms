@@ -15,8 +15,23 @@ public sealed class DataGridViewColumn {
   /// <param name="valueSelector">Maps a row item to the value shown in this cell (rendered via <c>ToString()</c>).</param>
   public DataGridViewColumn(string headerText, Func<object?, object?> valueSelector) {
     this.HeaderText = headerText ?? string.Empty;
-    this.ValueSelector = valueSelector ?? (static _ => null);
+    this.ValueSelector = valueSelector ?? NoValue;
+    this.IsUnbound = valueSelector is null;
   }
+
+  /// <summary>
+  /// Creates an unbound column, as the WinForms designer adds one: it shows its own cell of an unbound row — the
+  /// <c>object?[]</c> of one value per column that <see cref="DataGridView.Rows"/>, the new row and
+  /// <see cref="DataGridView.RowCount"/> add — at the column's index in <see cref="DataGridView.Columns"/>, and
+  /// nothing for any other item, until <see cref="ValueSelector"/> is set.
+  /// </summary>
+  /// <param name="headerText">The text painted in the column header.</param>
+  public DataGridViewColumn(string headerText) : this(headerText, null!) { }
+
+  private static readonly Func<object?, object?> NoValue = static _ => null;
+
+  /// <summary>Whether the column reads its cell of an unbound row: made without a <see cref="ValueSelector"/>.</summary>
+  internal bool IsUnbound { get; private set; }
 
   /// <summary>The text painted in the column header.</summary>
   public string HeaderText { get; set; }
@@ -69,7 +84,8 @@ public sealed class DataGridViewColumn {
   public Func<object?, object?> ValueSelector {
     get => field;
     set {
-      field = value;
+      field = value ?? NoValue;
+      this.IsUnbound = false;
       this.DisplayTextCache = null;
     }
   }

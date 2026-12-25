@@ -74,6 +74,7 @@ Inherits the common members of [`Control`](control.md).
 | `ColumnHeaderHeightSizeMode` | `DataGridViewColumnHeadersHeightSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the header's bottom edge, `DisableResizing` does not, `AutoSize` fits the tallest (wrapped) header text. |
 | `RetrieveVirtualRow` | `event EventHandler<RetrieveVirtualRowEventArgs>` | — | Fetches the row item at an index while `VirtualMode` is on. Called once per visible row per paint. |
 | `Columns` | `IList<DataGridViewColumn>` | empty | The columns shown. Mutate, then call `Invalidate()` to repaint. |
+| `CurrentCell` | `DataGridViewCell?` | `null` | The current cell as a view, or `null`. Setting a cell makes its row the selected row and its column the current column; `null` leaves no current cell; a cell of another grid throws `ArgumentException`. |
 | `CurrentCellAddress` | `Point` (get) | `(-1, -1)` | The current cell as (column, row): `CurrentColumnIndex` and `SelectedRowIndex`, or (-1, -1) without a current row. |
 | `CurrentColumnIndex` | `int` | `0` | The column keyboard activation (Space/Enter) and F2 target; follows the last clicked cell. |
 | `DataSource` | `object?` | `null` | Replaces `Items` with the source's rows in one change (one-way snapshot, not a live view): any sequence, an `IListSource`, a `BindingSource`, or the list `DataMember` names; a single object is one row. Reads back what was last assigned. |
@@ -85,6 +86,7 @@ Inherits the common members of [`Control`](control.md).
 | `IsCurrentCellDirty` | `bool` (get) | `false` | Whether the hosted editor's content changed since the edit began; cleared when the edit ends. Popup kinds commit through their pick gesture and never report dirty. |
 | `IsEditing` | `bool` (get) | `false` | Whether a cell is currently in edit mode. |
 | `IsVerticalScrollBarVisible` / `IsHorizontalScrollBarVisible` | `bool` (get) | `false` | Whether the interactive scrollbar strips are currently shown (rows/columns overflow the viewport). |
+| `this[column, row]` | `DataGridViewCell` (get) | — | The cell at a column index or `Name` and a row index: `grid[0, 1].Value`, `grid["Name", 1]`. |
 | `Items` | `ObservableList<object?>` | empty | The row items. Mutating the collection repaints the control. |
 | `NewItemFactory` | `Func<object?>?` | `null` | Makes the item typing into the new row adds; a factory also shows the new row on a bound grid that cannot add items itself. Without one an unbound grid adds an `object?[]` of one value per column and a bound grid adds nothing. |
 | `NewRowIndex` | `int` (get) | — | The row index of the new row (one past the last item), or `-1` while no new row shows. |
@@ -97,6 +99,7 @@ Inherits the common members of [`Control`](control.md).
 | `RowsDefaultCellStyle` | `DataGridViewCellStyle` | empty | The style of every row, below the alternating style on odd rows and above the column's. |
 | `RowStyleSelector` | `Func<object?, DataGridViewCellStyle>?` | `null` | A row's own style, over the row item: the row level of the chain, above every default. |
 | `RowTemplate` | `DataGridViewRowTemplate` | — | `Height` is `RowHeight`; `DefaultCellStyle` is a row-level style for every row, below `RowStyleSelector`. |
+| `Rows` | `DataGridViewRowCollection` (get) | empty | The rows as `DataGridViewRow` views by their `Items` index, the new row last, counted as in WinForms (see *Rows*). |
 | `RowCount` | `int` | `0` | The data rows (`Items`, or `VirtualRowCount` while virtual), not counting the new row. Setting it removes items from the end or adds `NewItemFactory` items — without one, `object?[]` rows of one value per column; in virtual mode it sets `VirtualRowCount`. |
 | `RowHeaderWidth` | `int` | `41` at 96 dpi | Pixel width of the row-header column; under the `AutoSize…` modes the width the marker needs. Raises `RowHeaderWidthChanged`. |
 | `RowHeaderWidthSizeMode` | `DataGridViewRowHeadersWidthSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the row headers' right edge, `DisableResizing` does not; the `AutoSize…` modes size the column to the marker (row headers carry no text). |
@@ -110,6 +113,7 @@ Inherits the common members of [`Control`](control.md).
 | `SelectedItem` | `object?` | `null` | The selected row item; setting selects by `IndexOf`. |
 | `SelectedCells` | `DataGridViewSelectedCellCollection` (get) | empty | The selected cells as `DataGridViewCell` views, in the WinForms order (see *Selection*). A snapshot. |
 | `SelectedColumns` | `DataGridViewSelectedColumnCollection` (get) | empty | The columns selected as a whole in the column modes, the most recently selected first. A snapshot. |
+| `CurrentRow` | `DataGridViewRow?` (get) | `null` | The current cell's row, or `null`. |
 | `SelectedRows` | `DataGridViewSelectedRowCollection` (get) | empty | The rows selected as a whole (`FullRowSelect`, or through their headers in `RowHeaderSelect`) as `DataGridViewRow` views, the most recently selected first. A snapshot. |
 | `SelectedCellAddresses` | `IEnumerable<Point>` (get) | empty | The selected cells as (column, row) model indices, row by row in model order — through their rows, columns or themselves. |
 | `SelectedItems` | `IEnumerable<object?>` (get) | empty | The selected items in model order: in the cell modes the rows selected through their headers, if any; otherwise the whole Ctrl/Shift set under `MultiSelect`, or the single current row. |
@@ -196,7 +200,10 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 
 ### DataGridViewColumn
 
-Constructor: `DataGridViewColumn(string headerText, Func<object?, object?> valueSelector)`.
+Constructors: `DataGridViewColumn(string headerText, Func<object?, object?> valueSelector)`, and
+`DataGridViewColumn(string headerText)` for an unbound column, as the WinForms designer adds one: it shows its
+own cell of an `object?[]` row (the rows `Rows.Add`, the new row and `RowCount` add) at its index in `Columns`,
+and nothing for other items, until `ValueSelector` is set.
 
 Core members:
 
@@ -560,6 +567,17 @@ The Delete key removes the selected rows (`AllowUserToDeleteRows`), last first, 
 vetoable `UserDeletingRow` and followed by `UserDeletedRow`; the row that took the first one's place
 becomes current. Dragging a row's bottom edge in the row headers (`AllowUserToResizeRows`) gives
 that row its own height, which follows the item through sorting.
+
+`Rows` reads and changes the rows the WinForms way, over `Items`: `Rows[i]` is the row of `Items[i]` (indexes
+follow `Items`, not the sorted order, as every row index of the grid does), `Rows.Count` counts the new row as
+WinForms does, so `Rows[Rows.Count - 1].IsNewRow` while it shows, and `foreach (DataGridViewRow row in grid.Rows)`
+visits it last. `Rows.Add(values)`, `Add()`, `Add(count)` and `Insert` store unbound rows before the new row — the
+`NewItemFactory`'s item with the values stored through the column setters, else an `object?[]` of one value per
+column (values beyond the last column are left out) — and throw as WinForms does for a bound grid, a grid without
+columns, an insert after the new row, and values in virtual mode. `RemoveAt`, `Remove` and `Clear` remove from
+`Items`; a bound grid also removes the item from the bound list, which must be an `IBindingList` that reports
+changes and allows removal (or a `BindingSource` that allows it), as in WinForms. The new row cannot be removed.
+`CurrentRow`, `CurrentCell` and `grid[column, row]` hand out the same views.
 
 ### Errors
 
