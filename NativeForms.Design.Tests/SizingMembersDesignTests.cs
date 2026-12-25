@@ -32,6 +32,7 @@ internal sealed class SizingMembersDesignTests {
   [TestCase("ToolStrip")]
   [TestCase("MenuStrip")]
   [TestCase("StatusStrip")]
+  [TestCase("DataGridView")] // fits its columns and rows (#449)
   public void AutoSize_and_its_event_are_offered_where_Windows_Forms_offers_them(string type) {
     var info = Info(type);
 
@@ -45,7 +46,6 @@ internal sealed class SizingMembersDesignTests {
 
   [TestCase("TextBox")]
   [TestCase("ListBox")]
-  [TestCase("DataGridView")]
   public void A_control_that_does_not_size_itself_keeps_AutoSize_hidden(string type) {
     var info = Info(type);
 

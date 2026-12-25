@@ -759,6 +759,10 @@ public partial class DataGridView : OwnerDrawnControl {
       _sortedColumn = column;
       _sortOrder = order;
       _sortDirty = true;
+      if (this.GetHandler(_sortedEvent) is not null) {
+        this.EnsureSortMap(); // sorted now, so the handler sees the new order
+        this.OnSorted(EventArgs.Empty);
+      }
     }
 
     this.Invalidate();
@@ -806,6 +810,7 @@ public partial class DataGridView : OwnerDrawnControl {
     this.Invalidate();
     this.SyncEditorToScroll();
     this.ReportRowsChanged(e);
+    this.RequestAutoSize(nameof(this.Items)); // a no-op unless AutoSize is on
   }
 
   private void ClampScroll() {
@@ -852,8 +857,12 @@ public partial class DataGridView : OwnerDrawnControl {
 
     var direction = _sortOrder == SortOrder.Descending ? -1 : 1;
     var items = this.Items;
+    // One argument instance serves the whole sort; the column's own comparison decides without asking.
+    var args = column.SortComparison is null && this.GetHandler(_sortCompareEvent) is not null
+        ? new DataGridViewSortCompareEventArgs(column, null, null, -1, -1)
+        : null;
     Array.Sort(map, (a, b) => {
-      var result = CompareRows(column, items[a], items[b]);
+      var result = args is null ? CompareRows(column, items[a], items[b]) : this.CompareRowsThroughEvent(args, column, items[a], items[b], a, b);
       return result != 0 ? direction * result : a - b; // ties keep model order
     });
 
@@ -1587,10 +1596,12 @@ public partial class DataGridView : OwnerDrawnControl {
         if (!this.IsRowHidden(this.Items[i]))
           contentHeight += this.GetRowHeightFor(this.Items[i], i);
     }
-    var vertical = contentHeight > viewportHeight;
-    var horizontal = contentWidth > viewportWidth - (vertical ? size : 0);
+    // A bar ScrollBars leaves out never shows, and so never narrows the viewport for the other.
+    var allowVertical = this.AllowsVerticalScrollBar;
+    var vertical = allowVertical && contentHeight > viewportHeight;
+    var horizontal = this.AllowsHorizontalScrollBar && contentWidth > viewportWidth - (vertical ? size : 0);
     if (horizontal)
-      vertical = contentHeight > viewportHeight - size;
+      vertical = allowVertical && contentHeight > viewportHeight - size;
 
     _verticalScrollBarVisible = vertical;
     _horizontalScrollBarVisible = horizontal;
@@ -1954,7 +1965,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <see cref="AllowUserToResizeColumns"/> default, and auto-sized columns never resize by hand —
   /// their width is the auto-size policy's to give.</summary>
   private bool CanUserResizeColumn(DataGridViewColumn column)
-      => column.AutoSizeMode == DataGridViewAutoSizeColumnMode.None
+      => this.InheritedAutoSizeMode(column) == DataGridViewAutoSizeColumnMode.None
           && column.Resizable switch {
             DataGridViewTriState.True => true,
             DataGridViewTriState.False => false,
@@ -2998,7 +3009,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var columns = _columns;
     for (var c = 0; c < columns.Count; ++c) {
       var column = columns[c];
-      if (column.AutoSizeMode != DataGridViewAutoSizeColumnMode.AllCells)
+      if (this.InheritedAutoSizeMode(column) != DataGridViewAutoSizeColumnMode.AllCells)
         continue;
 
       var font = this.Font;
@@ -3047,7 +3058,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var hasFill = false;
     for (var i = 0; i < columns.Count; ++i) {
       var column = columns[i];
-      if (column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill) {
+      if (this.InheritedAutoSizeMode(column) == DataGridViewAutoSizeColumnMode.Fill) {
         totalWeight += column.FillWeight;
         hasFill = true;
       } else
@@ -3063,7 +3074,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var weightUsed = 0f;
     for (var i = 0; i < columns.Count; ++i) {
       var column = columns[i];
-      if (column.AutoSizeMode != DataGridViewAutoSizeColumnMode.Fill)
+      if (this.InheritedAutoSizeMode(column) != DataGridViewAutoSizeColumnMode.Fill)
         continue;
 
       weightUsed += column.FillWeight;

@@ -1090,7 +1090,9 @@ strategy (may differ per platform; note exceptions inline).
         typing into the new row adds its item (`NewItemFactory`, else an `object?[]` row when unbound;
         `DefaultValuesNeeded`, `UserAddedRow`, `CancelRowEdit`), Delete-key deletion (`AllowUserToDeleteRows`, `UserDeletingRow`/
         `UserDeletedRow`), per-row resize from the row headers (`AllowUserToResizeRows`), `RowCount`,
-        `RowsAdded`/`RowsRemoved`, `DataSource` list sources and `DataBindingComplete` (`DataGridViewRowManagementTests`)
+        `RowsAdded`/`RowsRemoved`, `DataSource` list sources and `DataBindingComplete` (`DataGridViewRowManagementTests`);
+        [x] sorting events and view (#449): `SortCompare`, `Sorted`, `ScrollBars`,
+        `AutoSizeColumnsMode`, `AutoSize` (`DataGridViewSortingAndViewTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
