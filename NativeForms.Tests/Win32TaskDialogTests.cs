@@ -44,6 +44,7 @@ internal sealed class Win32TaskDialogTests {
     string? failure = null;
     TaskDialogButton? result = null;
     var usedNative = false;
+    var binding = "";
 
     var next = new TaskDialogCommandLinkButton("&Next", "Shows the second page") { AllowCloseDialog = true };
     var two = new TaskDialogRadioButton("Two");
@@ -70,6 +71,8 @@ internal sealed class Win32TaskDialogTests {
     first.Created += (_, _) => {
       log.Add("first Created");
       usedNative = Win32TaskDialogPeer.IsAvailable;
+      binding = $"activation context {Win32CommonControls.IsAvailable}, ComCtl32 {Win32VisualStyles.ComCtlMajorVersion()}, "
+        + $"export {NativeMethods.GetProcAddress(NativeMethods.LoadLibraryW("comctl32.dll"), "TaskDialogIndirect") != 0}";
       first.Heading = "First, updated";
       first.Text = "Text, updated";
       first.ProgressBar!.State = TaskDialogProgressBarState.Normal;
@@ -107,7 +110,7 @@ internal sealed class Win32TaskDialogTests {
     Assert.That(failure, Is.Null);
     TestContext.Out.WriteLine(string.Join(", ", log));
     Assert.Multiple(() => {
-      Assert.That(usedNative, "TaskDialogIndirect is available once ComCtl32 version 6 is bound");
+      Assert.That(usedNative, $"TaskDialogIndirect is available once ComCtl32 version 6 is bound ({binding})");
       Assert.That(result, Is.SameAs(close));
       Assert.That(log, Is.EqualTo(new[] {
         "first Created", "two True", "verification True", "next Click", "first Destroyed", "second Created", "second Destroyed",
