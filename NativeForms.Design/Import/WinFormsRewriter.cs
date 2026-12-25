@@ -107,6 +107,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return Toolkit + ".DataGridViewColumn";
       if (name == "MethodInvoker")
         return "System.Action";
+      // The toolkit types every event as EventHandler<TArgs>, so a WinForms XEventHandler names EventHandler<XEventArgs> (#625).
+      if (name.EndsWith("EventHandler", StringComparison.Ordinal) && name.Length > "EventHandler".Length
+          && this.TargetType(type[..^"Handler".Length] + "Args") is { } args)
+        return $"System.EventHandler<global::{args}>";
       if (name == "UserControl")
         return Toolkit + ".UserControl";
       if (name is "DataGridViewAutoSizeModeEventArgs" or "PropertyTabChangedEventArgs")
@@ -130,6 +134,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       "System.Drawing.Font" or "System.Drawing.FontStyle" or "System.Drawing.ContentAlignment" => Toolkit + ".Drawing." + Simple(type),
       "System.Drawing.Image" or "System.Drawing.Bitmap" or "System.Drawing.Icon" => Toolkit + ".Drawing.IImage",
       "System.ComponentModel.IContainer" or "System.ComponentModel.Container" when designer => Components + "." + Simple(type),
+      "System.ComponentModel.CancelEventHandler" => "System.EventHandler<global::System.ComponentModel.CancelEventArgs>",
       _ => null,
     };
   }
@@ -289,7 +294,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     var visited = (AssignmentExpressionSyntax)base.VisitAssignmentExpression(node)!;
     if (this.CellStyleMemberAssignment(node, visited) is { } copied)
       return copied;
-    if (node.IsKind(SyntaxKind.AddAssignmentExpression)
+    if (node.Kind() is SyntaxKind.AddAssignmentExpression or SyntaxKind.SubtractAssignmentExpression
         && node.Right is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var method] } handler
         && (model.GetTypeInfo(handler).Type?.TypeKind == TypeKind.Delegate || designer && handler.Type.ToString().EndsWith("EventHandler", StringComparison.Ordinal)))
       return visited.WithRight(((ExpressionSyntax)this.Visit(method.Expression)!).WithTriviaFrom(node.Right));
@@ -300,6 +305,13 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return visited.WithRight(ParseExpression($"({visited.Right})?.ToString()").WithTriviaFrom(node.Right));
     return visited;
   }
+
+  // Control.Invoke(new D(m)) with a project delegate D that takes nothing: the toolkit overload takes an Action (#625).
+  private bool ParameterlessCallback(InvocationExpressionSyntax call, ObjectCreationExpressionSyntax wrapper)
+    => model.GetSymbolInfo(call).Symbol is IMethodSymbol { ContainingType: { } control } && control.ToDisplayString() == Forms + ".Control"
+      && model.GetTypeInfo(wrapper).Type is INamedTypeSymbol { DelegateInvokeMethod: { Parameters.Length: 0, ReturnsVoid: true } }
+      && wrapper.ArgumentList?.Arguments is [var target]
+      && (target.Expression is AnonymousFunctionExpressionSyntax || model.GetSymbolInfo(target.Expression).CandidateSymbols.Concat([model.GetSymbolInfo(target.Expression).Symbol]).OfType<IMethodSymbol>().Any());
 
   private string? Owner(ExpressionSyntax expression) {
     if (model.GetTypeInfo(expression).Type is INamedTypeSymbol { TypeKind: not TypeKind.Error } type)
@@ -316,7 +328,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
     var method = DesignValue.LastIdentifier(node.Expression);
     if (method is "Invoke" or "BeginInvoke" && node.ArgumentList.Arguments is [var arg]
-        && arg.Expression is ObjectCreationExpressionSyntax wrapper && this.SourceType(wrapper.Type) == Forms + ".MethodInvoker"
+        && arg.Expression is ObjectCreationExpressionSyntax wrapper && (this.SourceType(wrapper.Type) == Forms + ".MethodInvoker" || this.ParameterlessCallback(node, wrapper))
         && visited.ArgumentList.Arguments[0].Expression is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var inner] }) {
       this.Record(node, method, "Pass the callback directly to the NativeForms Action overload.");
       return visited.WithArgumentList(ArgumentList(SingletonSeparatedList(inner)));

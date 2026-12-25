@@ -280,4 +280,74 @@ internal sealed class WinFormsCodeTests {
     WinFormsConversionTests.Compile(result.Files);
     Assert.That(result.Files["Sample.cs"], Does.Contain("global::Editor.Range selection = new global::Editor.Range()"));
   }
+  // #625: code-behind names the WinForms delegate types of events the toolkit types as EventHandler<TArgs>.
+  [Test]
+  public void WinForms_event_delegates_in_code_behind_become_typed_event_handlers() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Map.cs"] = """
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        public class Map : UserControl {
+          private readonly TextBox box = new TextBox();
+          private ScrollEventHandler stored;
+          public Map() { stored = new ScrollEventHandler(OnScrolled); }
+          public void Subscribe(Map target) {
+            target.Scroll += new ScrollEventHandler(OnScrolled);
+            target.Scroll += new System.Windows.Forms.ScrollEventHandler(this.OnScrolled);
+            box.KeyDown += new KeyEventHandler(OnKey);
+          }
+          public void Unsubscribe(Map target) {
+            target.Scroll -= new ScrollEventHandler(OnScrolled);
+            box.KeyDown -= new KeyEventHandler(OnKey);
+            ScrollEventHandler local = OnScrolled;
+            target.Scroll -= local;
+            Attach(target, stored);
+          }
+          private static void Attach(Map target, ScrollEventHandler handler) => target.Scroll += handler;
+          public new event CancelEventHandler Validating {
+            add { box.Validating += value; }
+            remove { box.Validating -= value; }
+          }
+          private void OnScrolled(object sender, ScrollEventArgs e) { }
+          private void OnKey(object sender, KeyEventArgs e) { }
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+    WinFormsConversionTests.Compile(result.Files);
+    var code = result.Files["Map.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("target.Scroll += OnScrolled;").And.Contain("target.Scroll += this.OnScrolled;").And.Contain("target.Scroll -= OnScrolled;"));
+      Assert.That(code, Does.Contain("box.KeyDown -= OnKey;"));
+      Assert.That(code, Does.Not.Contain("ScrollEventHandler").And.Not.Contain("CancelEventHandler").And.Not.Contain("KeyEventHandler"));
+      Assert.That(code, Does.Contain("global::System.EventHandler<global::System.ComponentModel.CancelEventArgs> Validating"));
+    });
+  }
+
+  [Test]
+  public void Invoke_with_a_parameterless_project_delegate_passes_the_method() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Pump.cs"] = """
+        using System.Windows.Forms;
+        public delegate void Finished();
+        public delegate void Counted(int count);
+        public class Pump {
+          private readonly Control owner = new Panel();
+          public void End() {
+            owner.BeginInvoke(new Finished(OnEnd));
+            owner.Invoke(new Finished(this.OnEnd));
+            owner.BeginInvoke(new Counted(OnCount), 3);
+          }
+          private void OnEnd() { }
+          private void OnCount(int count) { }
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+    WinFormsConversionTests.Compile(result.Files);
+    var code = result.Files["Pump.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("owner.BeginInvoke(OnEnd);").And.Contain("owner.Invoke(this.OnEnd);"));
+      Assert.That(code, Does.Contain("new Counted(OnCount), 3"));
+      Assert.That(result.Report.Items.Any(i => i.Item == "BeginInvoke" && i.Outcome == MigrationOutcome.Adjusted), Is.True);
+    });
+  }
 }
