@@ -1159,7 +1159,8 @@ strategy (may differ per platform; note exceptions inline).
         and the button and link caption (`Text`, `UseColumnTextForValue`), and `DataPropertyName` through the items'
         `[Bindable]` lookup (#449, `DataGridViewColumnMembersTests`); [x] combo box column choices from `Items` or
         `DataSource`, a cell holding the `ItemValueSelector` member of its choice and showing its text, `DisplayMember`/`ValueMember`
-        by name (#449, `DataGridViewComboBoxColumnChoicesTests`); [x] a `BindingSource` data source is followed:
+        by name, `Sorted`, `MaxDropDownItems`, `DropDownWidth`, `DisplayStyle`/`DisplayStyleForCurrentCellOnly`
+        (#449, `DataGridViewComboBoxColumnChoicesTests`); [x] a `BindingSource` data source is followed:
         its list changes add, remove and repaint rows (#449, `DataGridViewBindingSourceFollowTests`); [x] `AutoGenerateColumns`
         with WinForms' rules from the `[Bindable]` member list or a `DataTable`'s columns, `GenerateColumnsFor<T>`
         (#449, `DataGridViewAutoGenerateColumnsTests`)

@@ -53,7 +53,6 @@ public partial class DataGridView : OwnerDrawnControl {
   private const int _MinColumnWidth = 8;
   private const int _ComboArrowRows = 5;
   private const int _ComboArrowZone = 16;
-  private const int _MaxComboPopupRows = 8;
   private const int _MaxListPopupRows = 12;
   private const int _CheckGlyphGap = 4;
 
@@ -2868,7 +2867,9 @@ public partial class DataGridView : OwnerDrawnControl {
       // combo and a single-select list, the joined set summary for the set-valued ones) plus the
       // drop affordance that says a list opens here.
       case DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.ListBox or DataGridViewColumnKind.CheckedListBox: {
-          var arrowZone = Math.Min(_ComboArrowZone, cellRect.Width);
+          var arrow = column.Kind != DataGridViewColumnKind.ComboBox
+            || column.ShowsDropDownArrow(modelIndex == this.SelectedRowIndex && _columns.IndexOf(column) == this.CurrentColumnIndex);
+          var arrowZone = arrow ? Math.Min(_ComboArrowZone, cellRect.Width) : 0;
           var textRect = new Rectangle(cellRect.X + _CellPadding, cellRect.Y, Math.Max(0, cellRect.Width - _CellPadding - arrowZone), cellRect.Height);
 
           // The rectangle already has the arrow zone taken out of it, so a value wider than what
@@ -2881,6 +2882,9 @@ public partial class DataGridView : OwnerDrawnControl {
               alignment);
 
           // The drop arrow: a themed triangle of stacked lines, like the ComboBox field's.
+          if (!arrow)
+            break;
+
           var centerX = cellRect.Right - arrowZone + (arrowZone / 2);
           var arrowTop = cellRect.Y + ((cellRect.Height - _ComboArrowRows) / 2);
           for (var i = 0; i < _ComboArrowRows; ++i)
@@ -3933,8 +3937,8 @@ public partial class DataGridView : OwnerDrawnControl {
   private void OpenComboPopup(IPlatformBackend backend, DataGridViewColumn column, object? item, Rectangle cellBounds) {
     var choices = column.Choices(item);
     _editChoices = choices;
-    _editPopupRows = Math.Max(1, Math.Min(choices.Count, _MaxComboPopupRows));
-    _editPopupSize = new Size(cellBounds.Width, _editPopupRows * this.Theme.RowHeight);
+    _editPopupRows = Math.Max(1, Math.Min(choices.Count, column.MaxDropDownItems));
+    _editPopupSize = new Size(Math.Max(cellBounds.Width, column.DropDownWidth), _editPopupRows * this.Theme.RowHeight);
     _editPopupTop = 0;
 
     _editHoverIndex = -1;

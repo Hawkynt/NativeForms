@@ -163,6 +163,73 @@ internal sealed class DataGridViewComboBoxColumnChoicesTests {
       Assert.That(column.ItemValueSelector, Is.Null);
     });
   }
+
+  // --- How the list shows ----------------------------------------------------------------------
+
+  [Test]
+  public void The_list_shows_as_in_WinForms_by_default() {
+    var column = new DataGridViewColumn("Color");
+    Assert.Multiple(() => {
+      Assert.That(column.Sorted, Is.False);
+      Assert.That(column.MaxDropDownItems, Is.EqualTo(8));
+      Assert.That(column.DropDownWidth, Is.EqualTo(1));
+      Assert.That(column.DisplayStyle, Is.EqualTo(DataGridViewComboBoxDisplayStyle.DropDownButton));
+      Assert.That(column.DisplayStyleForCurrentCellOnly, Is.False);
+    });
+  }
+
+  [Test]
+  public void Sorted_items_are_offered_in_text_order_and_follow_later_additions() {
+    var row = new Row { Color = "Red" };
+    var column = new DataGridViewColumn("Color", static o => ((Row)o!).Color) { ValueSetter = static (o, value) => ((Row)o!).Color = (string)value!, Sorted = true };
+    column.Items.AddRange(["Red", "Blue"]);
+    column.Items.Add("Green");
+    var grid = MakeGrid(column, row);
+    var (backend, _) = Realize(grid);
+
+    grid.BeginEdit(0, 0);
+    backend.Created.OfType<HeadlessPopupPeer>().Single().RaiseMouseDown(10, 27); // choice row 1
+
+    Assert.That(row.Color, Is.EqualTo("Green"), "Blue, Green, Red");
+  }
+
+  [Test]
+  public void The_popup_is_as_tall_as_MaxDropDownItems_and_as_wide_as_DropDownWidth() {
+    var column = StatusColumn();
+    column.DataSource = Statuses;
+    column.MaxDropDownItems = 2;
+    column.DropDownWidth = 150;
+    var grid = MakeGrid(column, new Row { StatusId = 1 });
+    var (backend, _) = Realize(grid);
+
+    grid.BeginEdit(0, 0);
+
+    Assert.That(backend.Created.OfType<HeadlessPopupPeer>().Single().ShowCalls[0].Size, Is.EqualTo(new System.Drawing.Size(150, 44)), "two rows, wider than the 100px cell");
+  }
+
+  [Test]
+  public void DisplayStyle_Nothing_draws_no_arrow_and_ForCurrentCellOnly_draws_it_in_the_current_cell() {
+    static bool Arrow(RecordingGraphics g) => g.Operations.Exists(static o => o.StartsWith("line ", StringComparison.Ordinal) && o.Contains(",30-", StringComparison.Ordinal));
+    var column = StatusColumn();
+    column.DataSource = Statuses;
+    var grid = MakeGrid(column, new Row { StatusId = 1 }, new Row { StatusId = 2 });
+    var (_, canvas) = Realize(grid);
+
+    var shown = Arrow(canvas.RaisePaint());
+    column.DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing;
+    var nothing = Arrow(canvas.RaisePaint());
+    column.DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
+    column.DisplayStyleForCurrentCellOnly = true;
+    grid.SelectedRowIndex = 1;
+    var onlyCurrent = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(shown, Is.True);
+      Assert.That(nothing, Is.False);
+      Assert.That(Arrow(onlyCurrent), Is.False, "row 0 (y 22..44) is not current");
+      Assert.That(onlyCurrent.Operations.Exists(static o => o.StartsWith("line ", StringComparison.Ordinal) && o.Contains(",52-", StringComparison.Ordinal)), Is.True, "row 1 is");
+    });
+  }
 }
 
 [Bindable]

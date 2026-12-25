@@ -5,7 +5,8 @@ using Hawkynt.NativeForms.ComponentModel;
 namespace Hawkynt.NativeForms;
 
 // The choices of a combo box, domain or list column as Windows Forms names them: Items, DataSource, DisplayMember
-// and ValueMember. They live in a part made on first use, so a column that never offers choices carries one null.
+// and ValueMember, and how the list shows (Sorted, MaxDropDownItems,
+// DropDownWidth, DisplayStyle). They live in a part made on first use, so a column that never offers choices carries one null.
 public sealed partial class DataGridViewColumn {
   private ChoiceSource? _choiceSource;
 
@@ -16,7 +17,64 @@ public sealed partial class DataGridViewColumn {
   /// or <see cref="DataGridViewColumnKind.ListBox"/> cell offers when neither <see cref="ItemsSelector"/> nor
   /// <see cref="DataSource"/> is set, as WinForms' <c>DataGridViewComboBoxColumn.Items</c>.
   /// </summary>
-  public ObservableList<object?> Items => this.Source.Items ??= [];
+  public ObservableList<object?> Items {
+    get {
+      var source = this.Source;
+      if (source.Items is null) {
+        source.Items = [];
+        source.Items.ListChanged += (_, _) => source.SortedItems = null;
+      }
+
+      return source.Items;
+    }
+  }
+
+  /// <summary>
+  /// Whether the <see cref="Items"/> choices are offered sorted by their display text, as WinForms'
+  /// <c>DataGridViewComboBoxColumn.Sorted</c>; choices from <see cref="DataSource"/> or <see cref="ItemsSelector"/> keep
+  /// their order (WinForms refuses <c>Sorted</c> with a data source).
+  /// </summary>
+  public bool Sorted {
+    get => _choiceSource?.Sorted ?? false;
+    set {
+      var source = this.Source;
+      source.Sorted = value;
+      source.SortedItems = null;
+      this.DisplayTextCache = null;
+    }
+  }
+
+  /// <summary>The most choices the popup shows before it scrolls; <c>8</c> by default, as in WinForms; at least 1.</summary>
+  public int MaxDropDownItems {
+    get => _choiceSource?.MaxDropDownItems ?? 8;
+    set => this.Source.MaxDropDownItems = Math.Max(1, value);
+  }
+
+  /// <summary>The width of the choice popup; it is never narrower than the cell, so the default (<c>1</c>, as in WinForms) is the cell's width.</summary>
+  public int DropDownWidth {
+    get => _choiceSource?.DropDownWidth ?? 1;
+    set => this.Source.DropDownWidth = Math.Max(1, value);
+  }
+
+  /// <summary>
+  /// How the cell shows that a list opens there: a drop-down arrow (<see cref="DataGridViewComboBoxDisplayStyle.DropDownButton"/>,
+  /// the default, and <see cref="DataGridViewComboBoxDisplayStyle.ComboBox"/>) or nothing but its text
+  /// (<see cref="DataGridViewComboBoxDisplayStyle.Nothing"/>).
+  /// </summary>
+  public DataGridViewComboBoxDisplayStyle DisplayStyle {
+    get => _choiceSource?.DisplayStyle ?? DataGridViewComboBoxDisplayStyle.DropDownButton;
+    set => this.Source.DisplayStyle = value;
+  }
+
+  /// <summary>Whether <see cref="DisplayStyle"/> applies to the current cell only, every other cell showing just its text.</summary>
+  public bool DisplayStyleForCurrentCellOnly {
+    get => _choiceSource?.ForCurrentCellOnly ?? false;
+    set => this.Source.ForCurrentCellOnly = value;
+  }
+
+  /// <summary>Whether a cell of the column, current or not, draws the drop-down arrow.</summary>
+  internal bool ShowsDropDownArrow(bool current)
+    => _choiceSource is not { } source || source.DisplayStyle != DataGridViewComboBoxDisplayStyle.Nothing && (current || !source.ForCurrentCellOnly);
 
   /// <summary>
   /// The list whose items are the choices when no <see cref="ItemsSelector"/> is set: a list (read live), an
@@ -124,7 +182,16 @@ public sealed partial class DataGridViewColumn {
 
   /// <summary>The choices a cell of <paramref name="item"/> offers.</summary>
   internal IReadOnlyList<object?> Choices(object? item)
-    => this.ItemsSelector is { } selector ? selector(item) : _choiceSource is { } source ? source.Choices ?? source.Items ?? [] : [];
+    => this.ItemsSelector is { } selector ? selector(item)
+      : _choiceSource is not { } source ? []
+      : source.Choices ?? (source.Sorted && source.Items is { } items ? source.SortedItems ??= this.SortByText(items) : source.Items) ?? [];
+
+  private object?[] SortByText(ObservableList<object?> items) {
+    var sorted = items.ToArray();
+    var display = this.ItemDisplaySelector;
+    Array.Sort(sorted, (a, b) => string.Compare(display?.Invoke(a) ?? a?.ToString(), display?.Invoke(b) ?? b?.ToString(), StringComparison.CurrentCulture));
+    return sorted;
+  }
 
   /// <summary>The value a cell holds for <paramref name="choice"/>.</summary>
   internal object? ChoiceValue(object? choice) => this.ItemValueSelector is { } value ? value(choice) : choice;
@@ -139,6 +206,12 @@ public sealed partial class DataGridViewColumn {
     public string ValueMember = string.Empty;
     public MemberCache Display;
     public MemberCache Value;
+    public bool Sorted;
+    public IReadOnlyList<object?>? SortedItems;
+    public int MaxDropDownItems = 8;
+    public int DropDownWidth = 1;
+    public DataGridViewComboBoxDisplayStyle DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
+    public bool ForCurrentCellOnly;
   }
 
   /// <summary>A non-generic list read as it is now.</summary>
