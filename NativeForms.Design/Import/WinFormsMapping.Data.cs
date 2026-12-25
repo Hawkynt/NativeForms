@@ -759,10 +759,11 @@ public sealed partial class WinFormsMapping {
     Base("DataGridViewBand", "DataGridViewElement", null) with {
       Properties = [
         Unsupported("ContextMenuStrip", WinFormsFallback.ConditionalCode, "Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip."),
-        Unsupported("Frozen", WinFormsFallback.ConditionalCode, "Freeze columns through DataGridViewColumn.Frozen; rows do not freeze."),
-        Unsupported("ReadOnly", WinFormsFallback.ConditionalCode, "Make cells read-only through the column's ReadOnly or ReadOnlyCellSelector over the row item."),
-        Unsupported("Resizable", WinFormsFallback.ConditionalCode, "Row resizing is the grid's AllowUserToResizeRows; columns have their own Resizable."),
-        Unsupported("Visible", WinFormsFallback.ConditionalCode, "Hide rows through the grid's RowHiddenSelector over the row item."),
+        Unsupported("Frozen", WinFormsFallback.ConditionalCode, "Freeze columns through DataGridViewColumn.Frozen; rows do not freeze yet."),
+        SameWith("ReadOnly", "Kept with the row item; a read-only grid reads true for every row, as in WinForms."),
+        Enum("Resizable") with { Note = "Kept with the row item; NotSet follows the grid's AllowUserToResizeRows." },
+        SameWith("Visible", "Kept with the row item, so it follows the item through sorting."),
+        SameWith("Tag", "Kept with the row item, so it follows the item through sorting."),
       ],
     },
     Map("DataGridViewSelectedRowCollection", "BaseCollection", "DataGridViewSelectedRowCollection") with {
@@ -787,9 +788,9 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("Cells", "DataBoundItem", "DataGridView", "Index", "IsNewRow"),
         SameWith("Selected", "Settable in FullRowSelect and RowHeaderSelect; selecting a row in the other modes throws, as in WinForms."),
-        Unsupported("DefaultCellStyle", WinFormsFallback.ConditionalCode, "A row's style comes from the grid's RowStyleSelector over the row item."),
-        Unsupported("ErrorText", WinFormsFallback.ConditionalCode, "A row's error text comes from the grid's RowErrorTextSelector or RowErrorTextNeeded."),
-        Unsupported("Height", WinFormsFallback.ConditionalCode, "A row's height comes from the grid's RowHeightSelector over the row item, or RowHeight."),
+        SameWith("DefaultCellStyle", "A value kept with the row item: the row level of the style chain, over the grid's RowStyleSelector."),
+        SameWith("ErrorText", "Kept with the row item; it comes before the grid's RowErrorTextSelector."),
+        SameWith("Height", "Kept with the row item, at least 4 pixels; the row keeps the height the user drags it to."),
         Drop("DividerHeight", "Rows have no divider of their own; the grid lines separate them."),
       ],
     },
