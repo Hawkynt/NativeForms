@@ -2073,6 +2073,10 @@ strategy (may differ per platform; note exceptions inline).
       focus/keyboard, layout, appearance, threading, decoding, and every control's paint/input
       (~2384 `[Test]`/`[TestCase]` declarations; the 1989-test run recorded below is the authority on
       what actually executes); grows with each control.
+- [x] **LF checkouts on every runner** (#656): the root `.gitattributes` pins text files to `eol=lf`, so
+      raw-string samples in the tests are LF on Windows too (they were CRLF there and broke or vacuously
+      passed tests, #583, #592). CRLF handling is tested with input built in code; byte-exact corpora keep
+      their own `* -text`. Pinned by `CheckoutLineEndingTests`.
 - [x] Headless backend for tests (`HeadlessBackend` + recording `ICanvasPeer`/`RecordingGraphics`) so
       control paint and input are testable without a display.
 - [x] Trim + AOT publish of the demo in CI on each OS with trim warnings as errors (headline goal).
