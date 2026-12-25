@@ -90,6 +90,9 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `My.Computer.FileSystem`, `My.Computer.Clipboard`, `My.Computer.Name`, `My.User.Name`, `My.Application.Info`, … | `File`, `Directory`, `Clipboard`, `Environment` and `Application` calls |
 | `Declare Function`, `Declare Sub` | `[LibraryImport]` `static partial` method with the marshalling Visual Basic gave it: `SetLastError`, the exact name for `Ansi` and `Unicode`, the `W` export of a Windows library for `Auto`, ANSI or UTF-16 strings, `[MarshalAs(UnmanagedType.Bool)]` booleans; the project gets `AllowUnsafeBlocks`. A `StringBuilder`, `Object`, delegate, `ByRef String` or a structure with references keeps a `static extern` `[DllImport]`, reported |
 | `<DllImport>` method with an empty body | the same `[LibraryImport]` with the attribute's `EntryPoint`, `CharSet` and `SetLastError`; `CallingConvention` and other settings a `LibraryImport` lacks keep a `static extern` `[DllImport]` |
+| `Exit Try` | `goto` to a label after the `try` statement, which runs `finally` on the way |
+| `Mid(text, start, length) = value` | `StringType.MidStmtStr(ref text, start, length, value)`, the runtime helper the Visual Basic compiler calls; a property goes through a local |
+| `Error number` | `throw ProjectData.CreateProjectError(number)`, the exception the runtime maps the number to, with `Err` set |
 | Comments, `'''` documentation comments, `#Region` | `//`, `///`, `#region` |
 
 The application framework (`MyType` `WindowsForms`, `My Project/Application.myapp` with `MySubMain`)
@@ -105,8 +108,8 @@ converts like any other file.
 - **Unstructured error handling** other than the two shapes above (`Resume`, `Resume label`, several
   handlers, `On Error GoTo` partway through a method): the statement stays as Visual Basic.
 - **XML literals**, XML axis properties and `Imports <xmlns:…>`: no C# counterpart; kept as Visual Basic.
-- **Arrays with a lower bound** other than 0, `ReDim Preserve` of a multi-dimensional array, the `Mid`
-  statement, the `Error` statement and `Exit Try`: kept as Visual Basic.
+- **Arrays with a lower bound** other than 0 and `ReDim Preserve` of a multi-dimensional array: kept as
+  Visual Basic.
 - **Application framework events** in `ApplicationEvents.vb` (`Startup`, `Shutdown`,
   `UnhandledException`) convert, but nothing raises them: call them from `Program.cs`.
 - **`End`** becomes `Environment.Exit(0)`, which skips `Finally` blocks and form closing.
