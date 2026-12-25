@@ -1,3 +1,4 @@
+Form1.Designer.cs | AutoScaleMode | Adjusted | 1
 Form1.Designer.cs | Dispose | Adjusted | 1
 Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
 Form1.Designer.cs | Form.ClientSize | Same | 1
@@ -45,5 +46,4 @@ Navigate_data.csproj | app.manifest | Adjusted | 1
 Navigate_data.csproj | build | Failed | 1
 Navigate_data.csproj | forms | 2 | 1
 Program.cs | Application.Run | Adjusted | 1
-Program.cs | CS0246 | NeedsAttention | 2
 Program.cs | Initialize | Adjusted | 1

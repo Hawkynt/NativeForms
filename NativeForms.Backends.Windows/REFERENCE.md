@@ -45,6 +45,7 @@ Implements `IPlatformBackend`.
 | `CreateRadioButton` | `IRadioButtonPeer CreateRadioButton()` |  |
 | `CreateRichTextBox` | `IRichTextBoxPeer CreateRichTextBox()` |  |
 | `CreateScrollBar` | `IScrollBarPeer CreateScrollBar(bool vertical)` |  |
+| `CreateTaskDialog` | `ITaskDialogPeer CreateTaskDialog()` |  |
 | `CreateTextBox` | `ITextBoxPeer CreateTextBox()` |  |
 | `CreateTimer` | `ITimerPeer CreateTimer()` |  |
 | `CreateTrackBar` | `ITrackBarPeer CreateTrackBar(bool vertical)` |  |

@@ -9,10 +9,11 @@ gui/Form1.Designer.cs | Button.Name | Same | 2
 gui/Form1.Designer.cs | Button.Size | Same | 2
 gui/Form1.Designer.cs | Button.TabIndex | Same | 2
 gui/Form1.Designer.cs | Button.Text | Same | 2
-gui/Form1.Designer.cs | CS1061 | NeedsAttention | 13
+gui/Form1.Designer.cs | CS1061 | NeedsAttention | 10
 gui/Form1.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 gui/Form1.Designer.cs | ColumnHeadersVisible | Adjusted | 1
 gui/Form1.Designer.cs | Columns.AddRange | Adjusted | 1
+gui/Form1.Designer.cs | ComboBox.DropDownStyle | Convert | 1
 gui/Form1.Designer.cs | ComboBox.FormattingEnabled | Same | 1
 gui/Form1.Designer.cs | ComboBox.Location | Same | 1
 gui/Form1.Designer.cs | ComboBox.Margin | Same | 1
@@ -20,8 +21,11 @@ gui/Form1.Designer.cs | ComboBox.Name | Same | 1
 gui/Form1.Designer.cs | ComboBox.SelectedIndexChanged | Same | 1
 gui/Form1.Designer.cs | ComboBox.Size | Same | 1
 gui/Form1.Designer.cs | ComboBox.TabIndex | Same | 1
+gui/Form1.Designer.cs | DataGridView.AllowUserToAddRows | Same | 1
+gui/Form1.Designer.cs | DataGridView.AllowUserToDeleteRows | Same | 1
 gui/Form1.Designer.cs | DataGridView.AllowUserToOrderColumns | Same | 1
 gui/Form1.Designer.cs | DataGridView.AllowUserToResizeColumns | Same | 1
+gui/Form1.Designer.cs | DataGridView.AllowUserToResizeRows | Same | 1
 gui/Form1.Designer.cs | DataGridView.Location | Same | 1
 gui/Form1.Designer.cs | DataGridView.Margin | Same | 1
 gui/Form1.Designer.cs | DataGridView.MultiSelect | Same | 1
@@ -31,7 +35,7 @@ gui/Form1.Designer.cs | DataGridView.Size | Same | 1
 gui/Form1.Designer.cs | DataGridView.TabIndex | Same | 1
 gui/Form1.Designer.cs | DataGridView1.BeginInit | Adjusted | 1
 gui/Form1.Designer.cs | DataGridView1.EndInit | Adjusted | 1
-gui/Form1.Designer.cs | Dispose | Adjusted | 1
+gui/Form1.Designer.cs | Dispose(bool) | Adjusted | 1
 gui/Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
 gui/Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
 gui/Form1.Designer.cs | Form.ClientSize | Same | 1
@@ -99,6 +103,7 @@ gui/Form1.Designer.cs | this.Column9.HeaderText | Mapped | 1
 gui/Form1.Designer.cs | this.Column9.Name | Mapped | 1
 gui/Form1.Designer.cs | this.Column9.Width | Mapped | 1
 gui/Form1.Designer.cs | this.ComboBox1 | Mapped | 1
+gui/Form1.Designer.cs | this.ComboBox1.DropDownStyle | Mapped | 1
 gui/Form1.Designer.cs | this.ComboBox1.FormattingEnabled | Mapped | 1
 gui/Form1.Designer.cs | this.ComboBox1.Items.AddRange | Mapped | 1
 gui/Form1.Designer.cs | this.ComboBox1.Location | Mapped | 1

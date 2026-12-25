@@ -57,6 +57,9 @@ ClearableTextBox.Designer.cs | txtValue.Location | Mapped | 1
 ClearableTextBox.Designer.cs | txtValue.Name | Mapped | 1
 ClearableTextBox.Designer.cs | txtValue.Size | Mapped | 1
 ClearableTextBox.Designer.cs | txtValue.TabIndex | Mapped | 1
+ClearableTextBox.cs | Browsable | Adjusted | 3
+ClearableTextBox.cs | DefaultEvent | Adjusted | 1
+ClearableTextBox.cs | DesignerSerializationVisibility | Adjusted | 2
 Form1.Designer.cs | AutoScaleDimensions | Mapped | 1
 Form1.Designer.cs | AutoScaleMode | Mapped | 1
 Form1.Designer.cs | ClientSize | Mapped | 1
