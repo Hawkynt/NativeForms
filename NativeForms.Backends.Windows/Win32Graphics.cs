@@ -370,6 +370,58 @@ internal sealed class Win32Graphics : IGraphics {
   }
 
   /// <inheritdoc/>
+  /// <remarks>
+  /// A GDI+ texture brush over the pattern's own pixels (pinned for the call, never copied on the managed
+  /// heap), under the pattern's transform and with its wrap mode, which has GDI+'s values. Without GDI+ the
+  /// default fills it from rectangles.
+  /// </remarks>
+  public unsafe void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3)
+      return;
+
+    var graphics = Win32Smooth.Begin(this._hdc, stroke: false);
+    if (graphics == 0) {
+      Patterns.FillPath(this, pattern, points, figureLengths, fillMode);
+      return;
+    }
+
+    var m = pattern.Transform;
+    fixed (int* pixels = pattern.Argb)
+    fixed (Point* first = points) {
+      if (NativeMethods.GdipCreateBitmapFromScan0(pattern.Width, pattern.Height, pattern.Width * 4, NativeMethods.PixelFormat32bppARGB, pixels, out var bitmap) == 0) {
+        if (NativeMethods.GdipCreateTexture(bitmap, (int)pattern.Wrap, out var texture) == 0) {
+          if (NativeMethods.GdipCreateMatrix2(m.M11, m.M12, m.M21, m.M22, m.M31, m.M32, out var matrix) == 0) {
+            NativeMethods.GdipSetTextureTransform(texture, matrix);
+            NativeMethods.GdipDeleteMatrix(matrix);
+          }
+
+          var mode = fillMode == FillMode.Alternate ? NativeMethods.FillModeAlternate : NativeMethods.FillModeWinding;
+          if (NativeMethods.GdipCreatePath(mode, out var path) == 0) {
+            var offset = 0;
+            foreach (var length in figureLengths) {
+              var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+              if (count >= 3)
+                NativeMethods.GdipAddPathPolygonI(path, first + offset, count);
+              offset += count;
+              if (offset >= points.Length)
+                break;
+            }
+
+            NativeMethods.GdipFillPath(graphics, texture, path);
+            NativeMethods.GdipDeletePath(path);
+          }
+
+          Win32Smooth.Release(texture);
+        }
+
+        NativeMethods.GdipDisposeImage(bitmap);
+      }
+    }
+
+    Win32Smooth.End(graphics);
+  }
+
+  /// <inheritdoc/>
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
     if (thickness <= 0)
       return;
@@ -633,6 +685,76 @@ internal sealed class Win32Graphics : IGraphics {
     NativeMethods.DeleteDC(memoryDc);
   }
 
+  /// <inheritdoc/>
+  /// <remarks>
+  /// GDI's own world transform (<c>GM_ADVANCED</c>, <c>SetWorldTransform</c>) around the ordinary text call, so
+  /// the platform's text renderer rotates, shears and scales the glyphs; the clip stays in device pixels. Reset to
+  /// the identity and the previous graphics mode afterwards.
+  /// </remarks>
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform) {
+    if (string.IsNullOrEmpty(text))
+      return;
+
+    IGraphics self = this;
+    if (Transforms.IsTranslation(transform)) {
+      self.DrawText(text, font, color, Transforms.Offset(bounds, transform), alignment, trimming);
+      return;
+    }
+
+    var previous = NativeMethods.SetGraphicsMode(this._hdc, NativeMethods.GM_ADVANCED);
+    var xform = new NativeMethods.XFORM { eM11 = transform.M11, eM12 = transform.M12, eM21 = transform.M21, eM22 = transform.M22, eDx = transform.M31, eDy = transform.M32 };
+    if (previous == 0 || !NativeMethods.SetWorldTransform(this._hdc, in xform)) {
+      if (previous != 0)
+        NativeMethods.SetGraphicsMode(this._hdc, previous);
+      self.DrawText(text, font, color, Transforms.Bounds(bounds, transform), alignment, trimming);
+      return;
+    }
+
+    self.DrawText(text, font, color, bounds, alignment, trimming);
+    NativeMethods.ModifyWorldTransform(this._hdc, in xform, NativeMethods.MWT_IDENTITY);
+    NativeMethods.SetGraphicsMode(this._hdc, previous);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Through GDI+ under the transform: a bitmap over the image's own pixels (premultiplied, or the surface's with
+  /// its alpha ignored), resampled nearest-neighbour for <see cref="ImageScaling.Crisp"/> and bilinearly otherwise.
+  /// Without GDI+ the default fills the box with the image's pixels.
+  /// </remarks>
+  public unsafe void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform) {
+    ArgumentNullException.ThrowIfNull(image);
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    var (bits, format) = image switch {
+      Win32Image native => (native.Bits, NativeMethods.PixelFormat32bppPARGB),
+      Win32BitmapSurface surface => (surface.Bits, NativeMethods.PixelFormat32bppRGB),
+      _ => (0, 0),
+    };
+    var graphics = bits == 0 ? 0 : Win32Smooth.Begin(this._hdc, stroke: false);
+    if (graphics == 0) {
+      Transforms.DrawImage(this, image, bounds, scaling, transform);
+      return;
+    }
+
+    if (image is Win32BitmapSurface)
+      NativeMethods.GdiFlush();
+
+    if (NativeMethods.GdipCreateBitmapFromScan0(image.Width, image.Height, image.Width * 4, format, (void*)bits, out var bitmap) == 0) {
+      if (NativeMethods.GdipCreateMatrix2(transform.M11, transform.M12, transform.M21, transform.M22, transform.M31, transform.M32, out var matrix) == 0) {
+        NativeMethods.GdipSetWorldTransform(graphics, matrix);
+        NativeMethods.GdipDeleteMatrix(matrix);
+      }
+
+      NativeMethods.GdipSetInterpolationMode(graphics,
+          scaling == ImageScaling.Crisp ? NativeMethods.InterpolationModeNearestNeighbor : NativeMethods.InterpolationModeHighQualityBilinear);
+      NativeMethods.GdipDrawImageRectI(graphics, bitmap, bounds.X, bounds.Y, bounds.Width, bounds.Height);
+      NativeMethods.GdipDisposeImage(bitmap);
+    }
+
+    Win32Smooth.End(graphics);
+  }
+
   /// <summary>
   /// Copies an off-screen surface into <paramref name="bounds"/>, scaled to fit. Its DIB stays
   /// selected in its own DC, so the blit reads from there; the blend uses a constant alpha because the
@@ -674,6 +796,52 @@ internal sealed class Win32Graphics : IGraphics {
   /// <inheritdoc/>
   public bool DrawThemePart(ThemePart part, ThemePartState state, Rectangle bounds)
       => Win32VisualStyles.Draw(this._hdc, this._dpi, part, state, bounds);
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// A GDI polygon region (<c>CreatePolyPolygonRgn</c>, even-odd or winding) intersected into the DC's clip
+  /// (<c>ExtSelectClipRgn</c> with <c>RGN_AND</c>) after a <c>SaveDC</c>, so <see cref="PopClip"/> restores it.
+  /// GDI+ drawing picks the clip up from the DC.
+  /// </remarks>
+  public unsafe void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    var saved = NativeMethods.SaveDC(this._hdc);
+    this._clipStack.Push(saved);
+
+    var counts = figureLengths.Length <= 64 ? stackalloc int[figureLengths.Length] : new int[figureLengths.Length];
+    int figures = 0, offset = 0, used = 0;
+    var gathered = points.Length <= 256 ? stackalloc Point[points.Length] : new Point[points.Length];
+    foreach (var length in figureLengths) {
+      var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+      if (count >= 3) {
+        points.Slice(offset, count).CopyTo(gathered[used..]);
+        used += count;
+        counts[figures++] = count;
+      }
+
+      offset += count;
+      if (offset >= points.Length)
+        break;
+    }
+
+    if (figures == 0) {
+      NativeMethods.IntersectClipRect(this._hdc, 0, 0, 0, 0);
+      return;
+    }
+
+    nint region;
+    fixed (Point* first = gathered)
+    fixed (int* count = counts)
+      region = NativeMethods.CreatePolyPolygonRgn(first, count, figures,
+          fillMode == FillMode.Alternate ? NativeMethods.ALTERNATE : NativeMethods.WINDING);
+
+    if (region == 0) {
+      NativeMethods.IntersectClipRect(this._hdc, 0, 0, 0, 0);
+      return;
+    }
+
+    NativeMethods.ExtSelectClipRgn(this._hdc, region, NativeMethods.RGN_AND);
+    NativeMethods.DeleteObject(region);
+  }
 
   /// <inheritdoc/>
   public void PopClip() {

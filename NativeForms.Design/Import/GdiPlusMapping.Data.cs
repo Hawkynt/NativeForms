@@ -11,7 +11,7 @@ public sealed partial class GdiPlusMapping {
 
   private static IEnumerable<GdiPlusTypeMap> CreateTypes() => [
     new("System.Drawing.Graphics", "Hawkynt.NativeForms.WinForms.Drawing.Graphics", "shapes") {
-      Note = "Wraps the handler's IGraphics once per call (`using var g = new Graphics(e.Graphics)`). Coordinates are rounded to device pixels; an outline covers Width + 1 by Height + 1 pixels as in GDI+.",
+      Note = "Wraps the handler's IGraphics once per call (`using var g = new Graphics(e.Graphics)`). Coordinates are rounded to device pixels; an outline covers Width + 1 by Height + 1 pixels as in GDI+. The clip is a rectangle less the rectangles ExcludeClip cuts out of it; MeasureCharacterRanges measures ranges on the lines DrawString lays out; FromImage draws on a bitmap from Bitmaps.Create.",
       Members = [
         Ok("Clear", "shapes"),
         Ok("DrawArc", "shapes"),
@@ -37,7 +37,7 @@ public sealed partial class GdiPlusMapping {
         Ok("FillRegion", "shapes"),
         Ok("DrawString", "text"),
         Ok("MeasureString", "text"),
-        No("MeasureCharacterRanges", "text", "Character ranges need per-glyph layout the toolkit does not expose."),
+        Ok("MeasureCharacterRanges", "text"),
         Ok("DrawIcon", "images"),
         Ok("DrawIconUnstretched", "images"),
         Ok("DrawImage", "images"),
@@ -68,7 +68,7 @@ public sealed partial class GdiPlusMapping {
         Ok("IntersectClip", "clipping"),
         Ok("TranslateClip", "clipping"),
         Ok("IsVisible", "clipping"),
-        No("ExcludeClip", "clipping", "The clip is a rectangle; a hole in it has no counterpart."),
+        Ok("ExcludeClip", "clipping"),
         Ok("SmoothingMode", "compositing"),
         Ok("TextRenderingHint", "compositing"),
         Ok("InterpolationMode", "compositing"),
@@ -76,7 +76,7 @@ public sealed partial class GdiPlusMapping {
         Ok("CompositingMode", "compositing"),
         Ok("PixelOffsetMode", "compositing"),
         Ok("TextContrast", "compositing"),
-        No("RenderingOrigin", "compositing", "Only hatch brushes use it, and they have no counterpart."),
+        Ok("RenderingOrigin", "compositing"),
         Ok("Save", "state"),
         Ok("Restore", "state"),
         Ok("BeginContainer", "state"),
@@ -88,7 +88,7 @@ public sealed partial class GdiPlusMapping {
         Ok("GetNearestColor", "state"),
         No("FromHdc", "state", "A device context has no counterpart; paint in a Paint handler."),
         No("FromHwnd", "state", "A window handle has no counterpart; paint in a Paint handler."),
-        No("FromImage", "state", "A bitmap is drawn through IPlatformBackend.CreateBitmapSurface; port it by hand."),
+        Ok("FromImage", "state"),
         No("GetHdc", "state", "No device context."),
         No("ReleaseHdc", "state", "No device context."),
         No("GetHalftonePalette", "state", "No palettes."),
@@ -188,26 +188,66 @@ public sealed partial class GdiPlusMapping {
       Note = "The diagonal modes are drawn along the nearer axis.",
       AllMembers = true,
     },
-    new("System.Drawing.Drawing2D.HatchBrush", null, "hatches") {
-      Note = "Hatch patterns have no IGraphics counterpart yet.",
+    new("System.Drawing.Drawing2D.HatchBrush", "Hawkynt.NativeForms.WinForms.Drawing.HatchBrush", "hatches") {
+      Note = "GDI+'s 8 × 8 patterns (the diagonals anti-aliased), repeated from Graphics.RenderingOrigin in device pixels through IGraphics.FillPath with a PixelPattern.",
+      Members = [
+        Ok("HatchStyle", "hatches"),
+        Ok("ForegroundColor", "hatches"),
+        Ok("BackgroundColor", "hatches"),
+        Ok("Clone", "hatches"),
+      ],
     },
-    new("System.Drawing.Drawing2D.HatchStyle", null, "hatches") {
-      Note = "Hatch patterns have no IGraphics counterpart yet.",
+    new("System.Drawing.Drawing2D.HatchStyle", "Hawkynt.NativeForms.WinForms.Drawing.HatchStyle", "hatches") {
+      Note = "All 53 styles, with GDI+'s values.",
+      AllMembers = true,
     },
-    new("System.Drawing.TextureBrush", null, "hatches") {
-      Note = "Tiled image fills have no IGraphics counterpart yet.",
+    new("System.Drawing.TextureBrush", "Hawkynt.NativeForms.WinForms.Drawing.TextureBrush", "hatches") {
+      Note = "The image's pixels (IImage.TryCopyPixels), or a part of them, placed by the brush's transform and the world transform and repeated by its WrapMode through IGraphics.FillPath with a PixelPattern.",
+      Members = [
+        Ok("Image", "hatches"),
+        Ok("WrapMode", "hatches"),
+        Ok("Transform", "transforms"),
+        Ok("MultiplyTransform", "transforms"),
+        Ok("ResetTransform", "transforms"),
+        Ok("RotateTransform", "transforms"),
+        Ok("ScaleTransform", "transforms"),
+        Ok("TranslateTransform", "transforms"),
+        Ok("Clone", "hatches"),
+      ],
     },
-    new("System.Drawing.Drawing2D.PathGradientBrush", null, "gradients") {
-      Note = "Radial gradients have no IGraphics counterpart yet.",
+    new("System.Drawing.Drawing2D.PathGradientBrush", "Hawkynt.NativeForms.WinForms.Drawing.PathGradientBrush", "gradients") {
+      Note = "Computed into pixels over the brush's box for each fill (a fan of triangles from the centre to each boundary edge) and filled through IGraphics.FillPath with a PixelPattern; FocusScales grows the centre by the mean of its two scales.",
+      Members = [
+        Ok("CenterColor", "gradients"),
+        Ok("CenterPoint", "gradients"),
+        Ok("SurroundColors", "gradients"),
+        Ok("Rectangle", "gradients"),
+        Ok("Blend", "gradients"),
+        Ok("InterpolationColors", "gradients"),
+        Ok("FocusScales", "gradients"),
+        Ok("WrapMode", "gradients"),
+        Ok("SetBlendTriangularShape", "gradients"),
+        Ok("SetSigmaBellShape", "gradients"),
+        Ok("Transform", "transforms"),
+        Ok("MultiplyTransform", "transforms"),
+        Ok("ResetTransform", "transforms"),
+        Ok("RotateTransform", "transforms"),
+        Ok("ScaleTransform", "transforms"),
+        Ok("TranslateTransform", "transforms"),
+        Ok("Clone", "gradients"),
+      ],
     },
-    new("System.Drawing.Drawing2D.Blend", null, "gradients") {
-      Note = "Only two-colour linear blends.",
+    new("System.Drawing.Drawing2D.Blend", "Hawkynt.NativeForms.WinForms.Drawing.Blend", "gradients") {
+      Note = "Shapes a PathGradientBrush; a LinearGradientBrush still blends two colours linearly.",
+      AllMembers = true,
     },
-    new("System.Drawing.Drawing2D.ColorBlend", null, "gradients") {
-      Note = "Only two-colour linear blends.",
+    new("System.Drawing.Drawing2D.ColorBlend", "Hawkynt.NativeForms.WinForms.Drawing.ColorBlend", "gradients") {
+      Note = "Colours a PathGradientBrush; a LinearGradientBrush still blends two colours linearly.",
+      AllMembers = true,
     },
-    new("System.Drawing.Drawing2D.WrapMode", null, "gradients") {
-      Note = "Gradients are clamped.",
+    new("System.Drawing.Drawing2D.WrapMode", "Hawkynt.NativeForms.WinForms.Drawing.WrapMode", "gradients") {
+      Note = "Honoured by TextureBrush and PathGradientBrush; a LinearGradientBrush is clamped.",
+      AllMembers = true,
     },
     new("System.Drawing.StringFormat", "Hawkynt.NativeForms.WinForms.Drawing.StringFormat", "text") {
       Note = "Alignment and LineAlignment become the toolkit's ContentAlignment; text wraps between words unless NoWrap is set; the ellipsis trimmings become TextTrimming.Ellipsis.",
@@ -223,7 +263,7 @@ public sealed partial class GdiPlusMapping {
         Ok("Dispose", "text"),
         No("SetTabStops", "text", "Tabs are drawn as the platform draws them."),
         No("GetTabStops", "text", "Tabs are drawn as the platform draws them."),
-        No("SetMeasurableCharacterRanges", "text", "No character ranges."),
+        Ok("SetMeasurableCharacterRanges", "text"),
         No("DigitSubstitutionLanguage", "text", "Digits are drawn as the platform draws them."),
         No("DigitSubstitutionMethod", "text", "Digits are drawn as the platform draws them."),
         No("SetDigitSubstitution", "text", "Digits are drawn as the platform draws them."),
@@ -434,8 +474,8 @@ public sealed partial class GdiPlusMapping {
     new("System.Drawing.Text.InstalledFontCollection", null, "text") {
       Note = "Fonts come from the platform.",
     },
-    new("System.Drawing.CharacterRange", null, "text") {
-      Note = "No character ranges.",
+    new("System.Drawing.CharacterRange", "Hawkynt.NativeForms.WinForms.Drawing.CharacterRange", "text") {
+      AllMembers = true,
     },
     new("System.Drawing.Color", "System.Drawing.Color", "shapes") {
       Note = "The same System.Drawing.Primitives type.",
@@ -488,7 +528,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Bitmap", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion; in drawing code `new Bitmap(width, height)` becomes the package's opaque off-screen `Bitmaps.Create(width, height)` for Graphics.FromImage. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
     },
     new("System.Drawing.Icon", "Hawkynt.NativeForms.Drawing.IImage", "images") {

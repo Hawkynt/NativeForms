@@ -243,6 +243,33 @@ internal sealed class GtkImage : IImage {
     }
   }
 
+  /// <inheritdoc />
+  /// <remarks>Read back from the premultiplied surface, so a translucent pixel's colour is rounded as Cairo keeps it.</remarks>
+  public bool TryCopyPixels(Span<int> argb) {
+    if (_buffer == 0 || argb.Length < this.Width * this.Height)
+      return false;
+
+    unsafe {
+      var rows = (byte*)_buffer;
+      for (var y = 0; y < this.Height; ++y) {
+        var pixel = (uint*)(rows + ((nint)y * _stride));
+        for (var x = 0; x < this.Width; ++x)
+          argb[(y * this.Width) + x] = unchecked((int)Unpremultiply(pixel[x]));
+      }
+    }
+
+    return true;
+  }
+
+  private static uint Unpremultiply(uint p) {
+    var a = (p >> 24) & 0xFF;
+    if (a is 0 or 255)
+      return a == 0 ? 0 : p;
+
+    uint r = ((p >> 16) & 0xFF) * 255 / a, g = ((p >> 8) & 0xFF) * 255 / a, b = (p & 0xFF) * 255 / a;
+    return (a << 24) | (Math.Min(r, 255) << 16) | (Math.Min(g, 255) << 8) | Math.Min(b, 255);
+  }
+
   private GtkImage? _disabled;
 
   /// <inheritdoc />

@@ -292,6 +292,17 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       (`GdipFillPath`), Cairo (`cairo_set_fill_rule`) and Core Graphics (`CGContextEOFillPath`) fill it
       natively, and the headless recorder logs it as one `fillpath` operation. Pinned by
       `PathPrimitiveTests`, `GtkPathPrimitiveTests` and `Win32SmoothShapeTests`.
+- [x] Pattern fills (#572): `IGraphics.FillPath(in PixelPattern, ReadOnlySpan<Point>, ReadOnlySpan<int>
+      figureLengths, FillMode)` fills a path with a picture: a `PixelPattern` (a `ref struct` over straight-alpha
+      ARGB pixels, a `Matrix3x2` from its pixels to the surface's, and a `PatternWrap` with GDI+'s `WrapMode`
+      names and values: tiled, mirrored every other tile in x, y or both, or clamped). The default member fills
+      it allocation-free from rectangles, one per run of equal colour sampled at the pixel centres; GDI+ fills
+      it with a texture brush over the pinned pixels, Cairo with a surface pattern (`CAIRO_EXTEND_REPEAT` or
+      `NONE`), Core Graphics with a tiled image under the path's clip; the headless recorder logs one
+      `fillpattern` operation and keeps the pattern; the mirrored, Lite and designer-zoom surfaces forward it.
+      `IImage.TryCopyPixels(Span<int>)` (additive, default `false`) reads an image's pixels back on every backend
+      and from a bitmap surface. Pinned by `PatternFillTests` and, on GDI+, Cairo and Core Graphics, by
+      `NativePatternFillTests`.
 - [x] Off-screen bitmap surface (#66): `IPlatformBackend.CreateBitmapSurface(width, height,
       background)` returns an `IBitmapSurface` — an `IImage` with an `IGraphics` over a backend bitmap,
       drawn through the ordinary `DrawImage` path and read back with `CopyPixels(Span<int>)` as ARGB
@@ -3347,6 +3358,38 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       hotkey prefix) and `ControlPaint` (WinForms' HLS shades, borders, 3-D borders, focus rectangle, button,
       check box and radio button faces through the platform's theme parts). A warm repaint allocates nothing
       (`WinFormsDrawingCompatTests`).
+- [x] Text and images drawn through a transform (#572): `IGraphics.DrawText(…, TextTrimming, Matrix3x2)` and
+      `IGraphics.DrawImage(IImage, Rectangle, ImageScaling, Matrix3x2)` lay the text or image out in its box and map
+      it to the surface through the matrix, so rotated or sheared text and pictures turn with it. GDI draws text in
+      `GM_ADVANCED` under `SetWorldTransform` and images through GDI+ with a world transform, Cairo and Core
+      Graphics concatenate the matrix; the default members offset a translation, place an axis-aligned image in its
+      mapped box, fill a turned one as a clamped `PixelPattern` and draw turned text upright in the mapped box. The
+      mirroring, lite and zoom wrappers compose their own transform, and the compatibility package's `DrawString`
+      and `DrawImage` hand it the world transform when it rotates or shears (`TransformedDrawTests`,
+      `NativeTransformedDrawTests`).
+- [x] Path clips (#572): `IGraphics.PushClip(ReadOnlySpan<Point>, ReadOnlySpan<int>, FillMode)` clips to closed
+      figures under the even-odd or winding rule on the same stack as `PushClip(Rectangle)`: a GDI polygon region
+      (`CreatePolyPolygonRgn`, `ExtSelectClipRgn`) on Win32, `cairo_clip` on GTK, `CGContextEOClip`/`CGContextClip`
+      on Cocoa; the default clips to the path's box, the wrappers forward it mapped, and the headless recorder logs
+      it as `clippath` (`WinFormsClipAndMeasureTests`, `NativePathClipTests`).
+- [x] `ExcludeClip`, `Graphics.FromImage` and `MeasureCharacterRanges` in the compatibility package (#572): the clip
+      is a rectangle less disjoint cut-out rectangles (`ExcludeClip`, `CombineMode.Exclude`; intersect, union,
+      translate, `Save`/`Restore` and `IsVisible` follow them), pushed as one even-odd path clip, allocation-free on
+      a warm repaint; `Graphics.FromImage` draws on an `IBitmapSurface`, and the importer turns `new Bitmap(width,
+      height)` in drawing code into the package's opaque `Bitmaps.Create`; `StringFormat.SetMeasurableCharacterRanges`
+      and `MeasureCharacterRanges` measure each range on the lines `DrawString` lays out (alignment, wrapping, hard
+      breaks, hidden hotkey ampersands). Mapped in `GdiPlusMapping` (`WinFormsClipAndMeasureTests`,
+      `WinFormsDrawingConversionTests`).
+- [x] Hatch, texture and path-gradient brushes in the compatibility package (#572): `HatchBrush` with all 53
+      `HatchStyle`s as GDI+'s 8 × 8 patterns (Wine's table; the three diagonals anti-aliased as GDI+ does), repeated
+      from `Graphics.RenderingOrigin` in device pixels; `TextureBrush` over an image's pixels (`IImage.TryCopyPixels`)
+      or a part of them, with `WrapMode` and its own transform after the world transform; `PathGradientBrush` (points
+      or a `GraphicsPath`) with `CenterColor`, `CenterPoint`, `SurroundColors` blended between neighbouring points,
+      `Blend`, `InterpolationColors` (`ColorBlend`), `FocusScales`, `WrapMode`, `SetBlendTriangularShape` and
+      `SetSigmaBellShape`, computed into pooled pixels per fill. Every fill (rectangles, ellipses, polygons, pies,
+      curves, paths, regions) goes through `IGraphics.FillPath` with a `PixelPattern`; a warm repaint allocates
+      nothing. The importer maps the types (`GdiPlusMapping`) and a converted handler fills with the patterns
+      (`WinFormsBrushCompatTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),

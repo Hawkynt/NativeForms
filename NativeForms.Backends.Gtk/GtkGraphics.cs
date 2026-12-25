@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// Cairo; text is laid out and rendered with Pango through a single cached layout that is re-synced
 /// to the current context (<c>pango_cairo_update_layout</c>) instead of created and destroyed per
 /// call, and whose font description is only rebuilt when the font actually changes. The clip stack
-/// is Cairo's own save/restore, so <see cref="PushClip"/>/<see cref="PopClip"/> must be balanced.
+/// is Cairo's own save/restore, so <see cref="PushClip(Rectangle)"/>/<see cref="PopClip"/> must be balanced.
 /// </summary>
 internal sealed class GtkGraphics : IGraphics, IDisposable {
   private nint _cr;
@@ -162,6 +162,58 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
 
     // One path of closed sub-paths, filled once under the requested rule; the context keeps nonzero.
     SetSource(color);
+    this.AddFigures(points, figureLengths);
+    NativeMethods.cairo_set_fill_rule(_cr, fillMode == FillMode.Alternate ? 1 : 0);
+    NativeMethods.cairo_fill(_cr);
+    NativeMethods.cairo_set_fill_rule(_cr, 0);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// The pattern's tile (with its mirror images for a flipping wrap) is premultiplied into a Cairo image
+  /// surface made for this fill, set as a surface pattern under the pattern's transform and repeated
+  /// (<c>CAIRO_EXTEND_REPEAT</c>) or not at all (<c>CAIRO_EXTEND_NONE</c>) for a clamped one. The path is
+  /// added first, in device space, so the transform moves only the pattern; the saved state takes the
+  /// transform, source and fill rule back afterwards.
+  /// </remarks>
+  public unsafe void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3)
+      return;
+
+    var (width, height) = pattern.RepeatedSize;
+    var surface = NativeMethods.cairo_image_surface_create(NativeMethods.CAIRO_FORMAT_ARGB32, width, height);
+    if (NativeMethods.cairo_surface_status(surface) != 0) {
+      NativeMethods.cairo_surface_destroy(surface);
+      return;
+    }
+
+    var tile = System.Buffers.ArrayPool<int>.Shared.Rent(width * height);
+    try {
+      pattern.WriteRepeatedTile(tile);
+      NativeMethods.cairo_surface_flush(surface);
+      GtkImage.Premultiply(tile.AsSpan(0, width * height), width, height, (byte*)NativeMethods.cairo_image_surface_get_data(surface),
+          NativeMethods.cairo_image_surface_get_stride(surface));
+      NativeMethods.cairo_surface_mark_dirty(surface);
+    } finally {
+      System.Buffers.ArrayPool<int>.Shared.Return(tile);
+    }
+
+    this.AddFigures(points, figureLengths);
+    NativeMethods.cairo_save(_cr);
+    var m = pattern.Transform;
+    var matrix = new NativeMethods.CairoMatrix(m.M11, m.M12, m.M21, m.M22, m.M31, m.M32);
+    NativeMethods.cairo_transform(_cr, in matrix);
+    NativeMethods.cairo_set_source_surface(_cr, surface, 0, 0);
+    NativeMethods.cairo_pattern_set_extend(NativeMethods.cairo_get_source(_cr),
+        pattern.Wrap == PatternWrap.Clamp ? NativeMethods.CAIRO_EXTEND_NONE : NativeMethods.CAIRO_EXTEND_REPEAT);
+    NativeMethods.cairo_set_fill_rule(_cr, fillMode == FillMode.Alternate ? 1 : 0);
+    NativeMethods.cairo_fill(_cr);
+    NativeMethods.cairo_restore(_cr);
+    NativeMethods.cairo_surface_destroy(surface);
+  }
+
+  /// <summary>Adds each closed figure of a path as a sub-path; a figure of fewer than three points adds nothing.</summary>
+  private void AddFigures(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths) {
     var offset = 0;
     foreach (var length in figureLengths) {
       var count = Math.Min(Math.Max(length, 0), points.Length - offset);
@@ -176,10 +228,6 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
       if (offset >= points.Length)
         break;
     }
-
-    NativeMethods.cairo_set_fill_rule(_cr, fillMode == FillMode.Alternate ? 1 : 0);
-    NativeMethods.cairo_fill(_cr);
-    NativeMethods.cairo_set_fill_rule(_cr, 0);
   }
 
   /// <inheritdoc />
@@ -327,6 +375,35 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
     NativeMethods.cairo_restore(_cr);
   }
 
+  /// <inheritdoc />
+  /// <remarks>The text is laid out and drawn as ever inside a saved state whose transformation is multiplied by <paramref name="transform"/>; Pango lays it out for that transformation.</remarks>
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform) {
+    if (string.IsNullOrEmpty(text))
+      return;
+
+    this.Transform(transform);
+    ((IGraphics)this).DrawText(text, font, color, bounds, alignment, trimming);
+    NativeMethods.cairo_restore(_cr);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>The image is painted as ever inside a saved state whose transformation is multiplied by <paramref name="transform"/>.</remarks>
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform) {
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    this.Transform(transform);
+    this.DrawImage(image, bounds, scaling);
+    NativeMethods.cairo_restore(_cr);
+  }
+
+  /// <summary>Saves the state and multiplies the transformation by <paramref name="m"/>; the caller restores it.</summary>
+  private void Transform(System.Numerics.Matrix3x2 m) {
+    NativeMethods.cairo_save(_cr);
+    var matrix = new NativeMethods.CairoMatrix(m.M11, m.M12, m.M21, m.M22, m.M31, m.M32);
+    NativeMethods.cairo_transform(_cr, in matrix);
+  }
+
   /// <summary>Whether a <paramref name="width"/> × <paramref name="height"/> image drawn into <paramref name="bounds"/> covers fewer device pixels than it has.</summary>
   private bool Reduces(int width, int height, Rectangle bounds) {
     var scale = this.DeviceScale;
@@ -360,6 +437,15 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
   public void PushClip(Rectangle bounds) {
     NativeMethods.cairo_save(_cr);
     NativeMethods.cairo_rectangle(_cr, bounds.X, bounds.Y, bounds.Width, bounds.Height);
+    NativeMethods.cairo_clip(_cr);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>Cairo clips to the path itself under the fill rule; the saved state takes the rule back on pop.</remarks>
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    NativeMethods.cairo_save(_cr);
+    this.AddFigures(points, figureLengths);
+    NativeMethods.cairo_set_fill_rule(_cr, fillMode == FillMode.Alternate ? 1 : 0);
     NativeMethods.cairo_clip(_cr);
   }
 

@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// GDI writes 0 into the alpha byte of every DIB pixel it touches and GDI+ on a DC treats the bitmap as
 /// having no alpha, so the alpha channel of this bitmap means nothing. That is why a surface is opaque
 /// (<see cref="IBitmapSurface"/>): it is filled with an opaque background, it is drawn as an opaque
-/// block (<see cref="Win32Graphics.DrawImage"/> blends it with a constant alpha, never per pixel), and
+/// block (<see cref="Win32Graphics.DrawImage(IImage, Rectangle)"/> blends it with a constant alpha, never per pixel), and
 /// <see cref="CopyPixels"/> sets every alpha to 255. Text, ClearType included, has a real colour under
 /// it to blend with, so <c>DrawText</c> works here as on screen.
 /// </para>
@@ -69,8 +69,11 @@ internal sealed unsafe class Win32BitmapSurface : IBitmapSurface {
   /// <inheritdoc/>
   public int Height { get; }
 
-  /// <summary>The memory DC holding the DIB, blitted from by <see cref="Win32Graphics.DrawImage"/>; 0 once disposed.</summary>
+  /// <summary>The memory DC holding the DIB, blitted from by <see cref="Win32Graphics.DrawImage(IImage, Rectangle)"/>; 0 once disposed.</summary>
   internal nint Hdc => _graphics == null ? 0 : _dc;
+
+  /// <summary>The DIB's pixels, top row first, alpha bytes undefined; 0 once disposed.</summary>
+  internal nint Bits => _graphics == null ? 0 : _bits;
 
   /// <inheritdoc/>
   public IGraphics Graphics => _graphics ?? throw new ObjectDisposedException(nameof(Win32BitmapSurface));

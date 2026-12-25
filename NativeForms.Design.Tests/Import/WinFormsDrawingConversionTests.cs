@@ -55,12 +55,12 @@ internal sealed class WinFormsDrawingConversionTests {
       }
       private void Outline(Graphics g) => g.DrawRectangle(_frame, 0, 0, 9, 9);
       public void Framed(PaintEventArgs e) => e.Graphics.DrawEllipse(Pens.Black, 0, 0, 5, 5);
-      private void Hatched(object sender, PaintEventArgs e) {
-        using var brush = new HatchBrush(HatchStyle.Cross, Color.Red);
-        e.Graphics.FillRectangle(brush, ClientRectangle);
+      private void Compound(object sender, PaintEventArgs e) {
+        using var pen = new Pen(Color.Red, 3) { CompoundArray = new[] { 0f, 0.3f, 0.7f, 1f } };
+        e.Graphics.DrawLine(pen, 0, 0, 9, 9);
       }
-      private void Holed(PaintEventArgs e) {
-        e.Graphics.ExcludeClip(new Rectangle(0, 0, 1, 1));
+      private void Device(PaintEventArgs e) {
+        e.Graphics.ReleaseHdc(e.Graphics.GetHdc());
       }
     }
     """;
@@ -84,6 +84,8 @@ internal sealed class WinFormsDrawingConversionTests {
       => this.Calls.Add($"text {text} {Name(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} {alignment}");
     public void DrawText(string text, Hawkynt.NativeForms.Drawing.Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming) => this.DrawText(text, font, color, bounds, alignment);
     public Size MeasureText(string text, Hawkynt.NativeForms.Drawing.Font font) => new(text.Length * 7, 15);
+    public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => this.Calls.Add($"pattern {pattern.Width}x{pattern.Height} {pattern.Wrap} {points.Length}");
     public void DrawImage(IImage image, Rectangle bounds) { }
     public void PushClip(Rectangle bounds) { }
     public void PopClip() { }
@@ -136,21 +138,114 @@ internal sealed class WinFormsDrawingConversionTests {
     }), string.Join("\n", surface.Calls));
   }
 
+  private const string Brushed = """
+    using System.Drawing;
+    using System.Drawing.Drawing2D;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Sketch : Form {
+      public Image Picture { get; set; }
+      public void Brushed(object sender, PaintEventArgs e) {
+        e.Graphics.RenderingOrigin = new Point(1, 2);
+        using (var hatch = new HatchBrush(HatchStyle.DiagonalCross, Color.Red, Color.White))
+          e.Graphics.FillRectangle(hatch, 0, 0, 16, 16);
+        using (var path = new GraphicsPath()) {
+          path.AddEllipse(0, 0, 40, 20);
+          using var glow = new PathGradientBrush(path) { CenterColor = Color.White, SurroundColors = new[] { Color.Navy }, FocusScales = new PointF(0.2f, 0.2f) };
+          glow.SetSigmaBellShape(0.5f);
+          e.Graphics.FillPath(glow, path);
+        }
+        using var tiles = new TextureBrush(Picture, WrapMode.TileFlipXY);
+        tiles.TranslateTransform(3, 0);
+        e.Graphics.FillEllipse(tiles, 0, 0, 10, 10);
+      }
+    }
+    """;
+
+  private const string Offscreen = """
+    using System.Drawing;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Sketch : Form {
+      public void Offscreen(object sender, PaintEventArgs e) {
+        using var bitmap = new Bitmap(20, 10);
+        using (var g = Graphics.FromImage(bitmap)) {
+          g.ExcludeClip(new Rectangle(0, 0, 5, 5));
+          g.FillRectangle(Brushes.Red, 0, 0, 20, 10);
+        }
+        e.Graphics.DrawImage(bitmap, 0, 0);
+        var format = new StringFormat();
+        format.SetMeasurableCharacterRanges(new[] { new CharacterRange(0, 2) });
+        var regions = e.Graphics.MeasureCharacterRanges("abc", Font, new RectangleF(0, 0, 100, 20), format);
+        e.Graphics.FillRegion(Brushes.Blue, regions[0]);
+      }
+    }
+    """;
+
+  [Test]
+  public void Given_AnOffScreenBitmapACutOutClipAndCharacterRanges_Then_TheyConvertAndBuild() {
+    var result = Convert(Offscreen, designer: null);
+    var code = result.Files["Sketch.cs"];
+    Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Bitmaps.Create(20, 10)"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Graphics.FromImage(bitmap)"), code);
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.WinForms.Drawing.CharacterRange(0, 2)"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Item == "Offscreen" && i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
+  /// <summary>A 2 × 2 image that gives its pixels back.</summary>
+  private sealed class Picture : IImage {
+    public int Width => 2;
+    public int Height => 2;
+    public void Dispose() { }
+    public bool TryCopyPixels(Span<int> argb) {
+      int[] pixels = [1, 2, 3, 4];
+      pixels.CopyTo(argb);
+      return true;
+    }
+  }
+
+  [Test]
+  public void Given_HatchTextureAndPathGradientBrushes_Then_TheyConvertAndFillWithPatterns() {
+    var result = Convert(Brushed, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    form.GetType().GetProperty("Picture")!.SetValue(form, new Picture());
+    var surface = new Recording();
+
+    form.GetType().GetMethod("Brushed")!.Invoke(form, [form, new PaintEventArgs(surface, new(0, 0, 200, 100))]);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.WinForms.Drawing.HatchBrush(global::Hawkynt.NativeForms.WinForms.Drawing.HatchStyle.DiagonalCross"), code);
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.WinForms.Drawing.PathGradientBrush(path)"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.WrapMode.TileFlipXY"), code);
+      Assert.That(result.Report.Items.Where(i => i.Item == "Brushed" && i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+      Assert.That(surface.Calls, Has.Count.EqualTo(3), string.Join("\n", surface.Calls));
+      Assert.That(surface.Calls[0], Is.EqualTo("pattern 8x8 Tile 4"), "the hatch fills the rectangle's corners");
+      Assert.That(surface.Calls[1], Does.StartWith("pattern 4").And.Contain("x2").And.Contain(" Clamp "), "the gradient over the ellipse's box");
+      Assert.That(surface.Calls[2], Does.StartWith("pattern 2x2 TileFlipXY "), "the texture over the ellipse");
+    });
+  }
+
   [Test]
   public void Given_UnsupportedGdiPlusMembers_Then_TheMethodIsKeptAndReportedWithFileAndLine() {
     var result = Convert(Code);
     var code = result.Files["Sketch.cs"];
-    var hatched = result.Report.Items.Single(i => i.Item == "Hatched");
-    var holed = result.Report.Items.Single(i => i.Item == "Holed");
+    var compound = result.Report.Items.Single(i => i.Item == "Compound");
+    var device = result.Report.Items.Single(i => i.Item == "Device");
 
     Assert.Multiple(() => {
-      Assert.That(hatched.Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
-      Assert.That(hatched.File, Is.EqualTo("Sketch.cs"));
-      Assert.That(hatched.Line, Is.EqualTo(Line(Code, "private void Hatched(")));
-      Assert.That(hatched.Detail, Does.Contain("System.Drawing.Drawing2D.HatchBrush").And.Contain("WINFORMS_ORIGINAL"));
-      Assert.That(holed.Detail, Does.Contain("Graphics.ExcludeClip"));
-      Assert.That(holed.Line, Is.EqualTo(Line(Code, "private void Holed(")));
-      Assert.That(code, Does.Match(@"#if WINFORMS_ORIGINAL\s+private void Hatched\("), code);
+      Assert.That(compound.Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+      Assert.That(compound.File, Is.EqualTo("Sketch.cs"));
+      Assert.That(compound.Line, Is.EqualTo(Line(Code, "private void Compound(")));
+      Assert.That(compound.Detail, Does.Contain("Pen.CompoundArray").And.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(device.Detail, Does.Contain("Graphics.GetHdc"));
+      Assert.That(device.Line, Is.EqualTo(Line(Code, "private void Device(")));
+      Assert.That(code, Does.Match(@"#if WINFORMS_ORIGINAL\s+private void Compound\("), code);
     });
   }
 

@@ -19,4 +19,13 @@ public interface IImage : IDisposable {
   /// benchmark fakes have no pixels and return <see langword="null"/>.
   /// </summary>
   IImage? DisabledImage => null;
+
+  /// <summary>
+  /// Copies the image's pixels into <paramref name="argb"/> as row-major, straight-alpha 0xAARRGGBB — the
+  /// layout <c>IPlatformBackend.CreateImage</c> takes — and answers <see langword="true"/>; or answers
+  /// <see langword="false"/> and leaves it alone when the image has no pixels to give. The shipped backends'
+  /// images and bitmap surfaces give them; the default gives none.
+  /// </summary>
+  /// <param name="argb">At least <see cref="Width"/> × <see cref="Height"/> long.</param>
+  bool TryCopyPixels(Span<int> argb) => false;
 }

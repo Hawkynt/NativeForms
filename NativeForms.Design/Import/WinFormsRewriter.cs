@@ -266,6 +266,11 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return result.WithArgumentList(ParseArgumentList("(\"\", static _ => null)"))
         .WithInitializer(init.WithExpressions(init.Expressions.Insert(0, member))).WithTriviaFrom(node);
     }
+    // An empty bitmap to draw on in converted drawing code becomes the package's off-screen bitmap (#572).
+    if (_drawing && source == "System.Drawing.Bitmap" && node.ArgumentList?.Arguments is [var width, var height]
+        && model.GetTypeInfo(width.Expression).Type?.SpecialType == SpecialType.System_Int32
+        && model.GetTypeInfo(height.Expression).Type?.SpecialType == SpecialType.System_Int32)
+      return ParseExpression($"global::{Shim}.Bitmaps.Create({result.ArgumentList!.Arguments[0]}, {result.ArgumentList.Arguments[1]})").WithTriviaFrom(node);
     if (source == "System.Drawing.Font" && result.ArgumentList is { Arguments.Count: > 3 } font) {
       this.Record(node, "Font", "Keep family, point size and style. Check the original graphics unit and character set.");
       return result.WithArgumentList(font.WithArguments(SeparatedList(font.Arguments.Take(3))));

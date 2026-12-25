@@ -13,21 +13,38 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 /// <para>Coordinates are floats as in GDI+ and are rounded to device pixels. <see cref="DrawRectangle(Pen, RectangleF)"/>
 /// covers <c>Width + 1</c> by <c>Height + 1</c> pixels, as a GDI+ outline does.</para>
 /// <para>The world transform is applied here: under translation and scale rectangles, ellipses, text and images
-/// stay what they are; under rotation or shear shapes become polygons, while text and images are drawn
-/// unrotated in the box around where they would be.</para>
-/// <para>The clip is a rectangle (a <see cref="Region"/> is clipped to its bounds), pushed on the surface's clip
-/// stack and popped again by <see cref="Dispose"/>, <see cref="ResetClip"/> and <see cref="Restore"/>.</para>
+/// stay what they are; under rotation or shear shapes become polygons, and text and images are handed to the
+/// surface with the transform (<see cref="IGraphics.DrawText(string, Font, Color, Rectangle, ContentAlignment, TextTrimming, System.Numerics.Matrix3x2)"/>,
+/// <see cref="IGraphics.DrawImage(IImage, Rectangle, ImageScaling, System.Numerics.Matrix3x2)"/>), which rotates and shears them.</para>
+/// <para>The clip is a rectangle (a <see cref="Region"/> is clipped to its bounds) less the rectangles cut out of it
+/// (<see cref="ExcludeClip(Rectangle)"/>, <see cref="CombineMode.Exclude"/>), pushed on the surface's clip stack
+/// (as a path with holes once something is cut out) and popped again by <see cref="Dispose"/>,
+/// <see cref="ResetClip"/> and <see cref="Restore"/>.</para>
 /// </remarks>
 public sealed class Graphics : IDisposable {
   private readonly IGraphics _surface;
   private Affine _transform = Affine.Identity;
   private RectangleF? _clip;
+  private List<Rectangle>? _holes;
   private bool _pushed;
   private Point[] _buffer = [];
   private List<PointF>? _scratch;
 
   /// <summary>Wraps <paramref name="surface"/>.</summary>
   public Graphics(IGraphics surface) => _surface = surface ?? throw new ArgumentNullException(nameof(surface));
+
+  /// <summary>
+  /// Draws onto an off-screen bitmap: one made by <see cref="Bitmaps.Create(int, int)"/> or
+  /// <c>IPlatformBackend.CreateBitmapSurface</c> (an imported <c>new Bitmap(width, height)</c> becomes the former).
+  /// Disposing the graphics leaves the bitmap alone, as in GDI+.
+  /// </summary>
+  /// <exception cref="ArgumentException"><paramref name="image"/> is a loaded picture, which cannot be drawn on.</exception>
+  public static Graphics FromImage(IImage image) {
+    ArgumentNullException.ThrowIfNull(image);
+    return image is IBitmapSurface bitmap
+      ? new(bitmap.Graphics)
+      : throw new ArgumentException("Only an off-screen bitmap (Bitmaps.Create, IPlatformBackend.CreateBitmapSurface) can be drawn on.", nameof(image));
+  }
 
   /// <summary>The toolkit surface drawn on.</summary>
   public IGraphics Surface => _surface;
@@ -55,6 +72,12 @@ public sealed class Graphics : IDisposable {
 
   /// <summary>Kept for imported code; drawing is in pixels.</summary>
   public GraphicsUnit PageUnit { get; set; } = GraphicsUnit.Display;
+
+  /// <summary>Where, in device pixels, the 8 × 8 tile of a <see cref="HatchBrush"/> starts.</summary>
+  public Point RenderingOrigin { get; set; }
+
+  /// <summary>The world transform, for the brushes that place a picture by it.</summary>
+  internal Affine WorldTransform => _transform;
 
   /// <summary>Horizontal resolution: 96 dots per inch times the surface's <see cref="IGraphics.DeviceScale"/>.</summary>
   public float DpiX => (float)(96 * _surface.DeviceScale);
@@ -91,11 +114,11 @@ public sealed class Graphics : IDisposable {
   // ---- state --------------------------------------------------------------------------------------
 
   /// <summary>Everything <see cref="Save"/> keeps.</summary>
-  internal readonly record struct State(Affine Transform, RectangleF? Clip, SmoothingMode Smoothing, TextRenderingHint Hint,
+  internal readonly record struct State(Affine Transform, RectangleF? Clip, Rectangle[] Holes, SmoothingMode Smoothing, TextRenderingHint Hint,
     InterpolationMode Interpolation, CompositingQuality Quality, CompositingMode Compositing, PixelOffsetMode Offset);
 
-  private State Current => new(_transform, _clip, this.SmoothingMode, this.TextRenderingHint, this.InterpolationMode,
-    this.CompositingQuality, this.CompositingMode, this.PixelOffsetMode);
+  private State Current => new(_transform, _clip, _holes is { Count: > 0 } holes ? [.. holes] : [], this.SmoothingMode,
+    this.TextRenderingHint, this.InterpolationMode, this.CompositingQuality, this.CompositingMode, this.PixelOffsetMode);
 
   private void Apply(State state) {
     _transform = state.Transform;
@@ -106,6 +129,9 @@ public sealed class Graphics : IDisposable {
     this.CompositingMode = state.Compositing;
     this.PixelOffsetMode = state.Offset;
     _clip = state.Clip;
+    _holes?.Clear();
+    if (state.Holes.Length > 0)
+      (_holes ??= []).AddRange(state.Holes);
     this.ApplyClip();
   }
 
@@ -135,8 +161,24 @@ public sealed class Graphics : IDisposable {
   /// <summary>The clip's bounds in world coordinates.</summary>
   public RectangleF VisibleClipBounds => this.ClipBounds;
 
-  /// <summary>Whether the clip is empty.</summary>
-  public bool IsClipEmpty => _clip is { } clip && (clip.Width <= 0 || clip.Height <= 0);
+  /// <summary>Whether the clip is empty: no area, or all of it cut out.</summary>
+  public bool IsClipEmpty {
+    get {
+      if (_clip is not { } clip)
+        return false;
+      if (clip.Width <= 0 || clip.Height <= 0)
+        return true;
+      if (_holes is not { Count: > 0 } holes)
+        return false;
+
+      // The holes are disjoint and inside the clip, so they cover it exactly when their areas add up to it.
+      var box = Device(clip);
+      long area = 0;
+      foreach (var hole in holes)
+        area += (long)hole.Width * hole.Height;
+      return area >= (long)box.Width * box.Height;
+    }
+  }
 
   /// <summary>Whether the clip is empty.</summary>
   public bool IsVisibleClipEmpty => this.IsClipEmpty;
@@ -154,6 +196,11 @@ public sealed class Graphics : IDisposable {
       this.SetClip(region.Box, combineMode);
     else if (combineMode is CombineMode.Replace or CombineMode.Union)
       this.ResetClip();
+    else if (combineMode == CombineMode.Exclude) {
+      _holes?.Clear();
+      _clip = RectangleF.Empty;
+      this.ApplyClip();
+    }
   }
 
   /// <summary>Clips to the box around <paramref name="path"/>.</summary>
@@ -165,9 +212,15 @@ public sealed class Graphics : IDisposable {
   /// <summary>Takes over the clip of <paramref name="g"/>.</summary>
   public void SetClip(Graphics g, CombineMode combineMode = CombineMode.Replace) {
     ArgumentNullException.ThrowIfNull(g);
-    if (g._clip is { } clip)
+    if (combineMode == CombineMode.Replace) {
+      _clip = g._clip;
+      _holes?.Clear();
+      if (g._holes is { Count: > 0 } holes)
+        (_holes ??= []).AddRange(holes);
+      this.ApplyClip();
+    } else if (g._clip is { } clip)
       this.Combine(clip, combineMode);
-    else if (combineMode is CombineMode.Replace or CombineMode.Union)
+    else if (combineMode == CombineMode.Union)
       this.ResetClip();
   }
 
@@ -180,13 +233,29 @@ public sealed class Graphics : IDisposable {
   /// <summary>Narrows the clip to the bounds of <paramref name="region"/>.</summary>
   public void IntersectClip(Region region) => this.SetClip(region, CombineMode.Intersect);
 
+  /// <summary>Cuts <paramref name="rect"/> (its box, under a rotation) out of the clip.</summary>
+  public void ExcludeClip(Rectangle rect) => this.SetClip(rect, CombineMode.Exclude);
+
+  /// <summary>Cuts the bounds of <paramref name="region"/> out of the clip; an infinite region leaves nothing.</summary>
+  public void ExcludeClip(Region region) => this.SetClip(region ?? throw new ArgumentNullException(nameof(region)), CombineMode.Exclude);
+
   /// <summary>Moves the clip.</summary>
   public void TranslateClip(float dx, float dy) {
-    if (_clip is not { } clip)
-      return;
     var offset = _transform.ApplyVector(dx, dy);
-    clip.Offset(offset.X, offset.Y);
-    _clip = clip;
+    if (_holes is { Count: > 0 } holes) {
+      var shift = new Point(Round(offset.X), Round(offset.Y));
+      for (var i = 0; i < holes.Count; ++i) {
+        var hole = holes[i];
+        hole.Offset(shift);
+        holes[i] = hole;
+      }
+    }
+
+    if (_clip is { } clip) {
+      clip.Offset(offset.X, offset.Y);
+      _clip = clip;
+    }
+
     this.ApplyClip();
   }
 
@@ -196,11 +265,21 @@ public sealed class Graphics : IDisposable {
   /// <summary>Removes the clip.</summary>
   public void ResetClip() {
     _clip = null;
+    _holes?.Clear();
     this.ApplyClip();
   }
 
   /// <summary>Whether the point lies inside the clip.</summary>
-  public bool IsVisible(PointF point) => _clip is not { } clip || clip.Contains(_transform.Apply(point.X, point.Y));
+  public bool IsVisible(PointF point) {
+    var device = _transform.Apply(point.X, point.Y);
+    if (_clip is { } clip && !clip.Contains(device))
+      return false;
+    if (_holes is { Count: > 0 } holes)
+      foreach (var hole in holes)
+        if (((RectangleF)hole).Contains(device))
+          return false;
+    return true;
+  }
 
   /// <summary>Whether the point lies inside the clip.</summary>
   public bool IsVisible(Point point) => this.IsVisible((PointF)point);
@@ -211,21 +290,101 @@ public sealed class Graphics : IDisposable {
   /// <summary>Whether the point lies inside the clip.</summary>
   public bool IsVisible(int x, int y) => this.IsVisible(new PointF(x, y));
 
-  /// <summary>Whether any part of the rectangle lies inside the clip.</summary>
-  public bool IsVisible(RectangleF rect) => _clip is not { } clip || clip.IntersectsWith(_transform.Bounds(rect));
+  /// <summary>Whether any part of the rectangle lies inside the clip (not inside one cut-out alone).</summary>
+  public bool IsVisible(RectangleF rect) {
+    var device = _transform.Bounds(rect);
+    if (_clip is { } clip && !clip.IntersectsWith(device))
+      return false;
+    if (_holes is { Count: > 0 } holes) {
+      if (_clip is { } box)
+        device.Intersect(box);
+      foreach (var hole in holes)
+        if (((RectangleF)hole).Contains(device))
+          return false;
+    }
+
+    return true;
+  }
 
   /// <summary>Whether any part of the rectangle lies inside the clip.</summary>
   public bool IsVisible(Rectangle rect) => this.IsVisible((RectangleF)rect);
 
   private void Combine(RectangleF device, CombineMode mode) {
-    _clip = mode switch {
-      CombineMode.Replace or CombineMode.Complement => device,
-      CombineMode.Intersect => _clip is { } clip ? RectangleF.Intersect(clip, device) : device,
-      CombineMode.Union or CombineMode.Xor => _clip is { } clip ? RectangleF.Union(clip, device) : null,
-      _ => _clip,
-    };
+    switch (mode) {
+      case CombineMode.Exclude:
+        this.Cut(Device(device));
+        break;
+      case CombineMode.Replace or CombineMode.Complement:
+        _holes?.Clear();
+        _clip = device;
+        break;
+      case CombineMode.Intersect:
+        _clip = _clip is { } clip ? RectangleF.Intersect(clip, device) : device;
+        this.KeepHolesIn(Device(_clip.Value));
+        break;
+      case CombineMode.Union or CombineMode.Xor:
+        // The bounding box of both; what the new rectangle covers is no longer cut out.
+        _clip = _clip is { } old ? RectangleF.Union(old, device) : null;
+        if (_clip is null)
+          _holes?.Clear();
+        else
+          this.Uncut(Device(device));
+        break;
+    }
+
     this.ApplyClip();
   }
+
+  /// <summary>Cuts a device rectangle out of the clip, keeping the cut-outs disjoint and inside the clip.</summary>
+  private void Cut(Rectangle hole) {
+    if (_clip is { } clip)
+      hole.Intersect(Device(clip));
+    if (hole.Width <= 0 || hole.Height <= 0)
+      return;
+
+    this.Uncut(hole);
+    (_holes ??= []).Add(hole);
+  }
+
+  /// <summary>Takes a device rectangle out of every cut-out, splitting those it overlaps.</summary>
+  private void Uncut(Rectangle area) {
+    if (_holes is not { Count: > 0 } holes)
+      return;
+
+    for (var i = holes.Count - 1; i >= 0; --i) {
+      var hole = holes[i];
+      if (!hole.IntersectsWith(area))
+        continue;
+
+      holes.RemoveAt(i);
+      var middle = Rectangle.Intersect(hole, area);
+      if (middle.Top > hole.Top)
+        holes.Add(Rectangle.FromLTRB(hole.Left, hole.Top, hole.Right, middle.Top));
+      if (middle.Bottom < hole.Bottom)
+        holes.Add(Rectangle.FromLTRB(hole.Left, middle.Bottom, hole.Right, hole.Bottom));
+      if (middle.Left > hole.Left)
+        holes.Add(Rectangle.FromLTRB(hole.Left, middle.Top, middle.Left, middle.Bottom));
+      if (middle.Right < hole.Right)
+        holes.Add(Rectangle.FromLTRB(middle.Right, middle.Top, hole.Right, middle.Bottom));
+    }
+  }
+
+  /// <summary>Narrows every cut-out to <paramref name="box"/>, dropping those left empty.</summary>
+  private void KeepHolesIn(Rectangle box) {
+    if (_holes is not { Count: > 0 } holes)
+      return;
+
+    for (var i = holes.Count - 1; i >= 0; --i) {
+      var hole = Rectangle.Intersect(holes[i], box);
+      if (hole.Width <= 0 || hole.Height <= 0)
+        holes.RemoveAt(i);
+      else
+        holes[i] = hole;
+    }
+  }
+
+  /// <summary>How far out, in device pixels, an unclipped surface is taken to reach when something is cut out of it.</summary>
+  private const int _Far = 1 << 22;
 
   private void ApplyClip() {
     if (_pushed) {
@@ -233,10 +392,29 @@ public sealed class Graphics : IDisposable {
       _pushed = false;
     }
 
-    if (_clip is { } clip) {
+    if (_holes is { Count: > 0 } holes) {
+      // The clip with its cut-outs as one even-odd path: the outer rectangle, then each disjoint hole inside it.
+      var outer = _clip is { } box ? Device(box) : Rectangle.FromLTRB(-_Far, -_Far, _Far, _Far);
+      var figures = holes.Count + 1;
+      var points = this.Buffer(figures * 4);
+      Span<int> lengths = figures <= 64 ? stackalloc int[figures] : new int[figures];
+      Corners(outer, points);
+      for (var i = 0; i < holes.Count; ++i)
+        Corners(holes[i], points[((i + 1) * 4)..]);
+      lengths.Fill(4);
+      _surface.PushClip(points, lengths, Hawkynt.NativeForms.Drawing.FillMode.Alternate);
+      _pushed = true;
+    } else if (_clip is { } clip) {
       _surface.PushClip(Device(clip));
       _pushed = true;
     }
+  }
+
+  private static void Corners(Rectangle r, Span<Point> into) {
+    into[0] = new(r.Left, r.Top);
+    into[1] = new(r.Right, r.Top);
+    into[2] = new(r.Right, r.Bottom);
+    into[3] = new(r.Left, r.Bottom);
   }
 
   private RectangleF World(RectangleF device) => _transform.Inverse() is { } inverse ? inverse.Bounds(device) : device;
@@ -266,8 +444,8 @@ public sealed class Graphics : IDisposable {
     if (rect.Width <= 0 || rect.Height <= 0)
       return;
 
-    if (!_transform.IsAxisAligned) {
-      this.FillFigure(brush.Solid, this.Corners(rect), FillMode.Winding);
+    if (!_transform.IsAxisAligned || brush.IsPattern) {
+      this.FillFigure(brush, this.Corners(rect), FillMode.Winding);
       return;
     }
 
@@ -389,7 +567,7 @@ public sealed class Graphics : IDisposable {
   /// <summary>Fills the polygon through the points by <paramref name="fillMode"/>.</summary>
   public void FillPolygon(Brush brush, PointF[] points, FillMode fillMode) {
     ArgumentNullException.ThrowIfNull(brush);
-    this.FillFigure(brush.Solid, this.DevicePoints(points), fillMode);
+    this.FillFigure(brush, this.DevicePoints(points), fillMode);
   }
 
   /// <summary>Fills the polygon through the points by the alternate rule, as GDI+ does by default.</summary>
@@ -398,7 +576,7 @@ public sealed class Graphics : IDisposable {
   /// <summary>Fills the polygon through the points by <paramref name="fillMode"/>.</summary>
   public void FillPolygon(Brush brush, Point[] points, FillMode fillMode) {
     ArgumentNullException.ThrowIfNull(brush);
-    this.FillFigure(brush.Solid, this.DevicePoints(points), fillMode);
+    this.FillFigure(brush, this.DevicePoints(points), fillMode);
   }
 
   // ---- ellipses, arcs, pies -----------------------------------------------------------------------
@@ -406,14 +584,14 @@ public sealed class Graphics : IDisposable {
   /// <summary>Fills the ellipse inscribed in the rectangle.</summary>
   public void FillEllipse(Brush brush, RectangleF rect) {
     ArgumentNullException.ThrowIfNull(brush);
-    if (_transform.IsAxisAligned) {
+    if (_transform.IsAxisAligned && !brush.IsPattern) {
       _surface.FillEllipse(brush.Solid, this.DeviceRect(rect));
       return;
     }
 
     var points = this.Scratch();
     Geometry.AppendEllipse(points, rect);
-    this.FillFigure(brush.Solid, this.DevicePoints(points), FillMode.Winding);
+    this.FillFigure(brush, this.DevicePoints(points), FillMode.Winding);
   }
 
   /// <summary>Fills the ellipse inscribed in the rectangle.</summary>
@@ -481,7 +659,7 @@ public sealed class Graphics : IDisposable {
     ArgumentNullException.ThrowIfNull(brush);
     var points = this.Scratch();
     Geometry.AppendRoundedRectangle(points, rect, radius);
-    this.FillFigure(brush.Solid, this.DevicePoints(points), FillMode.Winding);
+    this.FillFigure(brush, this.DevicePoints(points), FillMode.Winding);
   }
 
   /// <summary>Fills a rectangle with rounded corners.</summary>
@@ -505,7 +683,7 @@ public sealed class Graphics : IDisposable {
   /// <summary>Fills a pie slice.</summary>
   public void FillPie(Brush brush, RectangleF rect, float startAngle, float sweepAngle) {
     ArgumentNullException.ThrowIfNull(brush);
-    this.FillFigure(brush.Solid, this.DevicePoints(this.Pie(rect, startAngle, sweepAngle)), FillMode.Winding);
+    this.FillFigure(brush, this.DevicePoints(this.Pie(rect, startAngle, sweepAngle)), FillMode.Winding);
   }
 
   /// <summary>Fills a pie slice.</summary>
@@ -582,7 +760,7 @@ public sealed class Graphics : IDisposable {
     ArgumentNullException.ThrowIfNull(brush);
     var flat = this.Scratch();
     Geometry.AppendCardinal(flat, points, tension, closed: true);
-    this.FillFigure(brush.Solid, this.DevicePoints(flat), fillmode);
+    this.FillFigure(brush, this.DevicePoints(flat), fillmode);
   }
 
   /// <summary>Fills a closed cardinal spline through the points.</summary>
@@ -611,7 +789,10 @@ public sealed class Graphics : IDisposable {
     Span<int> lengths = path.FigureCount <= 32 ? stackalloc int[path.FigureCount] : new int[path.FigureCount];
     for (var f = 0; f < path.FigureCount; ++f)
       lengths[f] = path.Figure(f).Count;
-    _surface.FillPath(brush.Solid, all, lengths, path.FillMode);
+    if (brush.IsPattern)
+      brush.FillPattern(this, all, lengths, path.FillMode);
+    else
+      _surface.FillPath(brush.Solid, all, lengths, path.FillMode);
   }
 
   /// <summary>Fills the region's bounds.</summary>
@@ -634,6 +815,18 @@ public sealed class Graphics : IDisposable {
       return;
     }
 
+    var wraps = format is null || (format.FormatFlags & StringFormatFlags.NoWrap) == 0;
+    if (!_transform.IsAxisAligned) {
+      var world = Device(layoutRectangle);
+      if (layoutRectangle.Width <= 0)
+        world.Width = short.MaxValue;
+      if (layoutRectangle.Height <= 0)
+        world.Height = short.MaxValue;
+      this.DrawBlock(text, font, brush.Solid, world, (int)(format?.Alignment ?? StringAlignment.Near), (int)(format?.LineAlignment ?? StringAlignment.Near),
+        wraps, Trimming(format?.Trimming ?? StringTrimming.None), _transform.ToMatrix());
+      return;
+    }
+
     var scaled = this.Scaled(font);
     var device = this.DeviceRect(layoutRectangle);
     if (layoutRectangle.Width <= 0)
@@ -652,11 +845,19 @@ public sealed class Graphics : IDisposable {
       return;
 
     var text = Prefix(s, format?.HotkeyPrefix ?? HotkeyPrefix.None);
+    var h = (int)(format?.Alignment ?? StringAlignment.Near);
+    var v = (int)(format?.LineAlignment ?? StringAlignment.Near);
+    if (!_transform.IsAxisAligned) {
+      var unscaled = this.Measure(text, font, int.MaxValue);
+      var at = new Point(Round(point.X), Round(point.Y));
+      var world = new Rectangle(at.X - (h * unscaled.Width / 2), at.Y - (v * unscaled.Height / 2), unscaled.Width, unscaled.Height);
+      this.DrawBlock(text, font, brush.Solid, world, h, v, wrap: false, TextTrimming.None, _transform.ToMatrix());
+      return;
+    }
+
     var scaled = this.Scaled(font);
     var size = this.Measure(text, scaled, int.MaxValue);
     var origin = this.DevicePoint(point.X, point.Y);
-    var h = (int)(format?.Alignment ?? StringAlignment.Near);
-    var v = (int)(format?.LineAlignment ?? StringAlignment.Near);
     var box = new Rectangle(origin.X - (h * size.Width / 2), origin.Y - (v * size.Height / 2), size.Width, size.Height);
     this.DrawBlock(text, scaled, brush.Solid, box, h, v, wrap: false, TextTrimming.None);
   }
@@ -689,13 +890,120 @@ public sealed class Graphics : IDisposable {
   public SizeF MeasureString(string? text, Font font, PointF origin, StringFormat? stringFormat) => this.MeasureString(text, font, 0, stringFormat);
 
   /// <summary>
+  /// Where each of <paramref name="stringFormat"/>'s measurable ranges of <paramref name="text"/> lands when it is
+  /// drawn in <paramref name="layoutRect"/>, in world coordinates: the text is laid out as
+  /// <see cref="DrawString(string, Font, Brush, RectangleF, StringFormat)"/> lays it out, and a range runs from the
+  /// width of the line up to its first character to the width up to its last.
+  /// </summary>
+  /// <remarks>A range over several lines gives the box around its parts, as a <see cref="Region"/> is one box here.</remarks>
+  /// <exception cref="ArgumentException">A range reaches outside the text.</exception>
+  public Region[] MeasureCharacterRanges(string? text, Font font, RectangleF layoutRect, StringFormat? stringFormat) {
+    var ranges = stringFormat is null ? [] : stringFormat.Ranges;
+    var regions = new Region[ranges.Length];
+    text ??= "";
+    foreach (var range in ranges)
+      if (range.First < 0 || range.Length < 0 || range.First + range.Length > text.Length)
+        throw new ArgumentException("A character range reaches outside the text.", nameof(stringFormat));
+
+    // The drawn text, without its hotkey ampersands, and where each character of the original went.
+    var prefix = stringFormat?.HotkeyPrefix ?? HotkeyPrefix.None;
+    var drawn = Prefix(text, prefix);
+    var at = new int[text.Length + 1];
+    var j = 0;
+    for (var i = 0; i < text.Length; ++i) {
+      at[i] = j;
+      if (ReferenceEquals(drawn, text))
+        ++j;
+      else if (text[i] == '&' && i + 1 < text.Length) {
+        at[++i] = j++;
+      } else if (text[i] != '&')
+        ++j;
+    }
+
+    at[text.Length] = j;
+
+    var wraps = (stringFormat is null || (stringFormat.FormatFlags & StringFormatFlags.NoWrap) == 0) && layoutRect.Width > 0;
+    var segments = this.Segments(drawn, font, wraps ? (int)layoutRect.Width : int.MaxValue);
+    var height = _surface.MeasureText("Ag", font).Height;
+    var h = (int)(stringFormat?.Alignment ?? StringAlignment.Near);
+    var v = (int)(stringFormat?.LineAlignment ?? StringAlignment.Near);
+    var total = segments.Count * height;
+    var top = layoutRect.Y + (layoutRect.Height > 0 ? v * (layoutRect.Height - total) / 2 : 0);
+
+    for (var r = 0; r < ranges.Length; ++r) {
+      int first = at[ranges[r].First], last = at[ranges[r].First + ranges[r].Length];
+      RectangleF? box = null;
+      for (var i = 0; i < segments.Count; ++i) {
+        var (start, length) = segments[i];
+        int from = Math.Max(first, start), to = Math.Min(last, start + length);
+        if (to <= from)
+          continue;
+
+        var line = drawn.AsSpan(start, length);
+        var width = _surface.MeasureText(line.ToString(), font).Width;
+        var left = layoutRect.X + (layoutRect.Width > 0 ? h * (layoutRect.Width - width) / 2f : 0);
+        var x0 = from == start ? 0 : _surface.MeasureText(line[..(from - start)].ToString(), font).Width;
+        var x1 = _surface.MeasureText(line[..(to - start)].ToString(), font).Width;
+        var part = new RectangleF(left + x0, top + (i * height), x1 - x0, height);
+        box = box is { } so ? RectangleF.Union(so, part) : part;
+      }
+
+      regions[r] = new(box ?? RectangleF.Empty);
+    }
+
+    return regions;
+  }
+
+  /// <summary>
+  /// The lines <see cref="Lines"/> breaks the text into, as start and length in it: one per hard break (<c>\r\n</c>,
+  /// <c>\n</c> or <c>\r</c>), each broken between words where it is wider than <paramref name="width"/>.
+  /// </summary>
+  private List<(int Start, int Length)> Segments(string text, Font font, int width) {
+    var segments = new List<(int Start, int Length)>();
+    var start = 0;
+    while (true) {
+      var end = text.AsSpan(start).IndexOfAny('\r', '\n');
+      end = end < 0 ? text.Length : start + end;
+      this.Wrap(text, start, end, font, width, segments);
+      if (end == text.Length)
+        return segments;
+
+      start = end + (text[end] == '\r' && end + 1 < text.Length && text[end + 1] == '\n' ? 2 : 1);
+    }
+  }
+
+  private void Wrap(string text, int start, int end, Font font, int width, List<(int Start, int Length)> segments) {
+    if (width == int.MaxValue || _surface.MeasureText(text[start..end], font).Width <= width) {
+      segments.Add((start, end - start));
+      return;
+    }
+
+    int lineStart = start, lineEnd = start, word = start;
+    while (word <= end) {
+      var space = text.AsSpan(word, end - word).IndexOf(' ');
+      var wordEnd = space < 0 ? end : word + space;
+      if (lineEnd == lineStart)
+        (lineStart, lineEnd) = (word, wordEnd);
+      else if (_surface.MeasureText(text[lineStart..wordEnd], font).Width > width) {
+        segments.Add((lineStart, lineEnd - lineStart));
+        (lineStart, lineEnd) = (word, wordEnd);
+      } else
+        lineEnd = wordEnd;
+      word = wordEnd + 1;
+    }
+
+    segments.Add((lineStart, lineEnd - lineStart));
+  }
+
+  /// <summary>
   /// Draws <paramref name="text"/> in <paramref name="box"/> (device pixels): one call when it fits on one line,
   /// otherwise a call per line, wrapped between words at the box's width when <paramref name="wrap"/> is set.
   /// <paramref name="h"/> and <paramref name="v"/> are 0 near, 1 centre, 2 far.
   /// </summary>
-  internal void DrawBlock(string text, Font font, Color color, Rectangle box, int h, int v, bool wrap, TextTrimming trimming) {
+  /// <remarks>With a <paramref name="transform"/> the box is in world coordinates and the surface maps each line through it.</remarks>
+  internal void DrawBlock(string text, Font font, Color color, Rectangle box, int h, int v, bool wrap, TextTrimming trimming, System.Numerics.Matrix3x2? transform = null) {
     if (!text.Contains('\n', StringComparison.Ordinal) && (!wrap || _surface.MeasureText(text, font).Width <= box.Width)) {
-      _surface.DrawText(text, font, color, box, Alignment(h, v), trimming);
+      this.Line(text, font, color, box, Alignment(h, v), trimming, transform);
       return;
     }
 
@@ -704,7 +1012,14 @@ public sealed class Graphics : IDisposable {
     var total = lines.Count * height;
     var top = box.Y + (v * (box.Height - total) / 2);
     for (var i = 0; i < lines.Count; ++i)
-      _surface.DrawText(lines[i], font, color, new(box.X, top + (i * height), box.Width, height), Alignment(h, 0), trimming);
+      this.Line(lines[i], font, color, new(box.X, top + (i * height), box.Width, height), Alignment(h, 0), trimming, transform);
+  }
+
+  private void Line(string text, Font font, Color color, Rectangle box, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2? transform) {
+    if (transform is { } m)
+      _surface.DrawText(text, font, color, box, alignment, trimming, m);
+    else
+      _surface.DrawText(text, font, color, box, alignment, trimming);
   }
 
   internal Size Measure(string text, Font font, int width) {
@@ -779,9 +1094,19 @@ public sealed class Graphics : IDisposable {
   // ---- images -------------------------------------------------------------------------------------
 
   /// <summary>Draws the image scaled into the rectangle.</summary>
+  /// <remarks>Under a rotation or shear the surface draws it through the world transform.</remarks>
   public void DrawImage(IImage image, RectangleF rect) {
     ArgumentNullException.ThrowIfNull(image);
-    _surface.DrawImage(image, this.DeviceRect(rect), this.InterpolationMode == InterpolationMode.NearestNeighbor ? ImageScaling.Crisp : ImageScaling.Smooth);
+    var scaling = this.InterpolationMode == InterpolationMode.NearestNeighbor ? ImageScaling.Crisp : ImageScaling.Smooth;
+    if (_transform.IsAxisAligned) {
+      _surface.DrawImage(image, this.DeviceRect(rect), scaling);
+      return;
+    }
+
+    var box = new Rectangle(0, 0, Math.Max(1, Round(rect.Width)), Math.Max(1, Round(rect.Height)));
+    var place = System.Numerics.Matrix3x2.CreateScale(rect.Width / box.Width, rect.Height / box.Height)
+      * System.Numerics.Matrix3x2.CreateTranslation(rect.X, rect.Y) * _transform.ToMatrix();
+    _surface.DrawImage(image, box, scaling, place);
   }
 
   /// <summary>Draws the image scaled into the rectangle.</summary>
@@ -924,6 +1249,16 @@ public sealed class Graphics : IDisposable {
     device[2] = this.DevicePoint(rect.Right, rect.Bottom);
     device[3] = this.DevicePoint(rect.Left, rect.Bottom);
     return device;
+  }
+
+  private void FillFigure(Brush brush, ReadOnlySpan<Point> points, FillMode mode) {
+    if (!brush.IsPattern) {
+      this.FillFigure(brush.Solid, points, mode);
+      return;
+    }
+
+    ReadOnlySpan<int> one = [points.Length];
+    brush.FillPattern(this, points, one, mode);
   }
 
   private void FillFigure(Color color, ReadOnlySpan<Point> points, FillMode mode) {

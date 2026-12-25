@@ -1542,6 +1542,15 @@ internal sealed class HeadlessImage(int width, int height, int[]? pixels = null)
   /// <summary>The ARGB pixels the image was created from, when it came from <see cref="HeadlessBackend.CreateImage"/>.</summary>
   public int[]? Pixels { get; } = pixels;
 
+  /// <summary>Copies <see cref="Pixels"/>, when there are any.</summary>
+  public bool TryCopyPixels(Span<int> argb) {
+    if (this.Pixels is not { } pixels || argb.Length < pixels.Length)
+      return false;
+
+    pixels.CopyTo(argb);
+    return true;
+  }
+
   public bool IsDisposed { get; private set; }
   public void Dispose() => this.IsDisposed = true;
 }
@@ -1855,7 +1864,7 @@ internal sealed class RecordingGraphics : IGraphics {
     return true;
   }
 
-  /// <summary>Every image handed to <see cref="DrawImage"/>, so a test can see which one it was.</summary>
+  /// <summary>Every image handed to <see cref="DrawImage(IImage, Rectangle)"/>, so a test can see which one it was.</summary>
   /// <remarks>
   /// The operation log records only a size, and an animated image is the same size as its frames —
   /// so nothing in it can tell a drawable frame from the wrapper around one.
@@ -1980,6 +1989,41 @@ internal sealed class RecordingGraphics : IGraphics {
     this.Record(text.ToString(), Rectangle.FromLTRB(left, top, right + 1, bottom + 1));
   }
 
+  /// <summary>Every pattern a path was filled with, copied, in order.</summary>
+  public List<(int[] Argb, int Width, int Height, System.Numerics.Matrix3x2 Transform, PatternWrap Wrap)> FilledPatterns { get; } = [];
+
+  /// <summary>
+  /// Records a pattern fill as <c>fillpattern WxH wrap m11,m12,m21,m22,dx,dy x,y … | x,y … {mode}</c> and keeps
+  /// a copy of the pattern in <see cref="FilledPatterns"/>.
+  /// </summary>
+  public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.IsEmpty)
+      return;
+
+    var m = pattern.Transform;
+    this.FilledPatterns.Add((pattern.Argb[..(pattern.Width * pattern.Height)].ToArray(), pattern.Width, pattern.Height, m, pattern.Wrap));
+    var text = new System.Text.StringBuilder($"fillpattern {pattern.Width}x{pattern.Height} {pattern.Wrap} {Matrix(m)}");
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    int index = 0, figure = 0, inFigure = 0;
+    foreach (var p in points) {
+      if (inFigure == 0 && index > 0)
+        text.Append(" |");
+      text.Append($" {p.X},{p.Y}");
+      left = Math.Min(left, p.X);
+      top = Math.Min(top, p.Y);
+      right = Math.Max(right, p.X);
+      bottom = Math.Max(bottom, p.Y);
+      ++index;
+      if (++inFigure >= (figure < figureLengths.Length ? figureLengths[figure] : int.MaxValue)) {
+        inFigure = 0;
+        ++figure;
+      }
+    }
+
+    text.Append($" {fillMode}");
+    this.Record(text.ToString(), Rectangle.FromLTRB(left, top, right + 1, bottom + 1));
+  }
+
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
     ReadOnlySpan<Point> points = [start, control1, control2, end];
     this.RecordPath("bezier", color, points, thickness, dashStyle);
@@ -2017,6 +2061,26 @@ internal sealed class RecordingGraphics : IGraphics {
     this.TextRects.Add((text, bounds));
   }
 
+  /// <summary>Records <c>text "…" #color alignment @x,y m11,m12,m21,m22,dx,dy</c>, over the box the transform maps the bounds to.</summary>
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform) {
+    this.Record($"text \"{text}\" {Hex(color)} {alignment} @{bounds.X},{bounds.Y} {Matrix(transform)}", Transforms.Bounds(bounds, transform));
+    this.TextDraws.Add((text, font));
+    this.TextRects.Add((text, bounds));
+  }
+
+  /// <summary>Records <c>image WxH @x,y,w,h m11,m12,m21,m22,dx,dy</c>.</summary>
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform) {
+    this.DrawnScalings.Add(scaling);
+    this.DrawnImages.Add(image);
+    this.Record($"image {image.Width}x{image.Height} @{bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} {Matrix(transform)}", Transforms.Bounds(bounds, transform));
+  }
+
+  /// <summary>The six elements to three decimals, a negative zero written as 0.</summary>
+  internal static string Matrix(System.Numerics.Matrix3x2 m)
+      => System.FormattableString.Invariant($"{N(m.M11)},{N(m.M12)},{N(m.M21)},{N(m.M22)},{N(m.M31)},{N(m.M32)}");
+
+  private static float N(float value) => MathF.Round(value, 3) + 0f;
+
   public Size MeasureText(string text, Font font) => Measure(text);
 
   /// <summary>The deterministic measurement shared with <see cref="HeadlessBackend.MeasureText"/>.</summary>
@@ -2051,6 +2115,36 @@ internal sealed class RecordingGraphics : IGraphics {
     // IntersectClipRect.
     var clip = this.CurrentClip;
     clip.Intersect(bounds);
+    _clips.Push(clip);
+  }
+
+  /// <summary>
+  /// Records a path clip as <c>clippath x,y … | x,y … {mode}</c>; for <see cref="CurrentClip"/> it narrows the
+  /// region to the path's bounding box.
+  /// </summary>
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    var text = new System.Text.StringBuilder("clippath");
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    int index = 0, figure = 0, inFigure = 0;
+    foreach (var p in points) {
+      if (inFigure == 0 && index > 0)
+        text.Append(" |");
+      text.Append($" {p.X},{p.Y}");
+      left = Math.Min(left, p.X);
+      top = Math.Min(top, p.Y);
+      right = Math.Max(right, p.X);
+      bottom = Math.Max(bottom, p.Y);
+      ++index;
+      if (++inFigure >= (figure < figureLengths.Length ? figureLengths[figure] : int.MaxValue)) {
+        inFigure = 0;
+        ++figure;
+      }
+    }
+
+    text.Append($" {fillMode}");
+    this.Operations.Add(text.ToString());
+    var clip = this.CurrentClip;
+    clip.Intersect(points.IsEmpty ? Rectangle.Empty : Rectangle.FromLTRB(left, top, right, bottom));
     _clips.Push(clip);
   }
 

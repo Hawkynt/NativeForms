@@ -49,6 +49,9 @@ internal sealed class LiteGraphics : IGraphics {
 
   public void PushClip(Rectangle bounds) => _inner.PushClip(bounds);
 
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => _inner.PushClip(points, figureLengths, fillMode);
+
   public void PopClip() => _inner.PopClip();
 
   public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming)
@@ -84,6 +87,15 @@ internal sealed class LiteGraphics : IGraphics {
 
   public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
       => _inner.FillPath(color, points, figureLengths, fillMode);
+
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform)
+      => _inner.DrawText(text, font, color, bounds, alignment, trimming, transform);
+
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform)
+      => _inner.DrawImage(image, bounds, scaling, transform);
+
+  public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => _inner.FillPath(pattern, points, figureLengths, fillMode);
 
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
       => _inner.DrawBezier(color, start, control1, control2, end, thickness, dashStyle);

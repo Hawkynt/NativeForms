@@ -204,14 +204,17 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | Method | Description |
 |---|---|
 | `DrawImage(IImage, Rectangle)` | Image scaled into bounds |
+| `DrawImage(IImage, Rectangle, ImageScaling, Matrix3x2)` | Image scaled into bounds, then mapped through the matrix: rotated or sheared pictures |
 | `DrawLine(Color, int, int, int, int, int)` | Straight line with thickness |
 | `DrawLine(…, int thickness, DashStyle)` | Straight line in a dash pattern (`Solid`, `Dash`, `Dot`, `DashDot`, `DashDotDot`; lengths in multiples of the thickness) |
 | `DrawPolyline(Color, ReadOnlySpan<Point>, int = 1, DashStyle = Solid)` | Open path through the points; a dash pattern runs on around the corners |
 | `DrawPolygon(Color, ReadOnlySpan<Point>, int = 1, DashStyle = Solid)` / `FillPolygon(Color, ReadOnlySpan<Point>)` | Closed outline / fill (nonzero winding; vertices are pixel corners, as for `FillRectangle`) |
 | `FillPath(Color, ReadOnlySpan<Point>, ReadOnlySpan<int> figureLengths, FillMode = Alternate)` | Fills several closed figures as one shape; `Alternate` (even-odd) makes an inner figure a hole, `Winding` fills it (nonzero) |
+| `FillPath(in PixelPattern, ReadOnlySpan<Point>, ReadOnlySpan<int> figureLengths, FillMode = Alternate)` | Fills the path with a picture: ARGB pixels placed by a `Matrix3x2` and repeated by a `PatternWrap` (`Tile`, `TileFlipX`, `TileFlipY`, `TileFlipXY`, `Clamp`) |
 | `DrawBezier(Color, Point, Point, Point, Point, int = 1, DashStyle = Solid)` | Cubic Bezier curve from start to end through two control points |
 | `DrawText(string, Font, Color, Rectangle, ContentAlignment)` | Aligned text in the native font, clipped to the rectangle on every backend |
 | `DrawText(…, ContentAlignment, TextTrimming)` | As above; `TextTrimming.Ellipsis` shortens overflowing text to the longest prefix + "…" |
+| `DrawText(…, TextTrimming, Matrix3x2)` | As above, laid out in the rectangle and mapped to the surface through the matrix: rotated or sheared text |
 | `Ellipsize(string, Font, int)` | The string that `TextTrimming.Ellipsis` would draw in that width (same string if it fits; empty if not even "…" fits) |
 | `FillEllipse(Color, Rectangle)` / `DrawEllipse(Color, Rectangle, int)` | Ellipse inscribed in bounds |
 | `FillRectangle(Color, Rectangle)` / `DrawRectangle(Color, Rectangle, int)` | Solid fill / outline |
@@ -219,6 +222,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `FillGradient(Color, Color, Rectangle, GradientDirection, int radius = 0)` | Linear gradient fill, vertical or horizontal, optionally rounded; first row/column is the start colour, last the end colour |
 | `DrawShadow(Rectangle, int radius, Point offset, int blur, Color)` | Soft drop shadow for a (rounded) shape, fading out over `blur` px; paint it before the shape |
 | `PushClip(Rectangle)` / `PopClip()` | Clip-region stack |
+| `PushClip(ReadOnlySpan<Point>, ReadOnlySpan<int> figureLengths, FillMode = Alternate)` | Clips to a path of closed figures on the same stack; with `Alternate` an inner figure is a hole (the default clips to the path's box) |
 | `DrawThemePart(ThemePart, ThemePartState, Rectangle)` | Lets the platform's visual style draw a standard part; `false` when the backend has no renderer for it, so the caller draws its own |
 | `TryDrawThemePart(ThemePart, ThemePartState, Rectangle)` | Extension (`ThemeParts`): `DrawThemePart` unless an application theme other than the backend's own is set, in which case `false`; the call owner-drawn controls use |
 

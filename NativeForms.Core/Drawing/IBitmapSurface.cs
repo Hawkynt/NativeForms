@@ -28,7 +28,7 @@ namespace Hawkynt.NativeForms.Drawing;
 public interface IBitmapSurface : IImage {
   /// <summary>
   /// The drawing surface over the bitmap, in pixels from its top-left corner. The same instance for
-  /// the surface's whole life; <see cref="IGraphics.PushClip"/> and <see cref="IGraphics.PopClip"/>
+  /// the surface's whole life; <see cref="IGraphics.PushClip(System.Drawing.Rectangle)"/> and <see cref="IGraphics.PopClip"/>
   /// must be balanced as in a paint handler.
   /// </summary>
   /// <exception cref="ObjectDisposedException">The surface was disposed.</exception>
@@ -42,4 +42,13 @@ public interface IBitmapSurface : IImage {
   /// <exception cref="ArgumentException"><paramref name="argb"/> is too short.</exception>
   /// <exception cref="ObjectDisposedException">The surface was disposed.</exception>
   void CopyPixels(Span<int> argb);
+
+  /// <inheritdoc/>
+  bool IImage.TryCopyPixels(Span<int> argb) {
+    if (argb.Length < this.Width * this.Height)
+      return false;
+
+    this.CopyPixels(argb);
+    return true;
+  }
 }

@@ -1,7 +1,7 @@
 namespace Hawkynt.NativeForms.Drawing;
 
 /// <summary>
-/// Which points <see cref="IGraphics.FillPath"/> counts as inside, with the names and values of GDI+'s
+/// Which points <see cref="IGraphics.FillPath(System.Drawing.Color, ReadOnlySpan{System.Drawing.Point}, ReadOnlySpan{int}, FillMode)"/> counts as inside, with the names and values of GDI+'s
 /// <c>System.Drawing.Drawing2D.FillMode</c>.
 /// </summary>
 public enum FillMode {

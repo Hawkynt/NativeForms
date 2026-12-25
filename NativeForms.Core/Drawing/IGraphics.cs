@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Numerics;
 
 namespace Hawkynt.NativeForms.Drawing;
 
@@ -80,7 +81,17 @@ public interface IGraphics {
   /// <summary>Intersects the clip region with <paramref name="bounds"/> and pushes it on a stack.</summary>
   void PushClip(Rectangle bounds);
 
-  /// <summary>Restores the clip region pushed by the matching <see cref="PushClip"/>.</summary>
+  /// <summary>
+  /// Intersects the clip region with a path of closed figures, filled by <paramref name="fillMode"/>'s rule
+  /// (with <see cref="FillMode.Alternate"/> a figure inside another cuts a hole), and pushes it on the same
+  /// stack as <see cref="PushClip(Rectangle)"/>; <see cref="PopClip"/> takes it off again. Points are pixel
+  /// corners, as for <see cref="FillPath(Color, ReadOnlySpan{Point}, ReadOnlySpan{int}, FillMode)"/>. The default
+  /// clips to the path's bounding box.
+  /// </summary>
+  void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => this.PushClip(Clips.Bounds(points));
+
+  /// <summary>Restores the clip region pushed by the matching <see cref="PushClip(Rectangle)"/>.</summary>
   void PopClip();
 
   /// <summary>
@@ -105,6 +116,40 @@ public interface IGraphics {
   /// are memoized, so a repaint allocates nothing.
   /// </summary>
   string Ellipsize(string text, Font font, int maxWidth) => TextTrim.ToWidth(this, text, font, maxWidth);
+
+  /// <summary>
+  /// Draws text as <see cref="DrawText(string, Font, Color, Rectangle, ContentAlignment, TextTrimming)"/> lays it out
+  /// in <paramref name="bounds"/>, then maps the result onto the surface through <paramref name="transform"/>: under
+  /// a rotation or shear the glyphs are rotated or sheared with their box, under a scale the font grows with it.
+  /// </summary>
+  /// <remarks>
+  /// The default draws a translation exactly and, for anything else, the text upright and unscaled in the box
+  /// around where it would be; the shipped backends apply the transform natively (GDI's world transform, Cairo's
+  /// and Core Graphics' current transformation), and the clip stays where it was pushed, in device pixels.
+  /// </remarks>
+  void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, Matrix3x2 transform) {
+    if (Transforms.IsTranslation(transform)) {
+      this.DrawText(text, font, color, Transforms.Offset(bounds, transform), alignment, trimming);
+      return;
+    }
+
+    this.DrawText(text, font, color, Transforms.Bounds(bounds, transform), alignment, trimming);
+  }
+
+  /// <summary>
+  /// Draws an image scaled into <paramref name="bounds"/>, as <see cref="DrawImage(IImage, Rectangle, ImageScaling)"/>
+  /// does, then maps it onto the surface through <paramref name="transform"/>: rotated, sheared, scaled or mirrored
+  /// with its box.
+  /// </summary>
+  /// <remarks>
+  /// The default draws a transform that keeps rectangles rectangles as a plain (or mirrored) image in the mapped
+  /// box; under a rotation or shear it fills the mapped box with the image's pixels
+  /// (<see cref="IImage.TryCopyPixels"/>, from a shared pool) through
+  /// <see cref="FillPath(in PixelPattern, ReadOnlySpan{Point}, ReadOnlySpan{int}, FillMode)"/>, and draws an image
+  /// without pixels upright in the box around it. The shipped backends apply the transform natively.
+  /// </remarks>
+  void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, Matrix3x2 transform)
+      => Transforms.DrawImage(this, image, bounds, scaling, transform);
 
   /// <summary>
   /// Fills a rectangle — rounded when <paramref name="radius"/> is positive — with a linear gradient:
@@ -198,6 +243,20 @@ public interface IGraphics {
   /// </remarks>
   void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
       => Strokes.FillPath(this, color, points, figureLengths, fillMode);
+
+  /// <summary>
+  /// Fills a path of several closed figures, as <see cref="FillPath(Color, ReadOnlySpan{Point}, ReadOnlySpan{int}, FillMode)"/>
+  /// does, with a picture instead of one colour: <paramref name="pattern"/>'s pixels, placed by its transform
+  /// and repeated as its wrap says — a GDI+ hatch, texture or path gradient. Each pixel's colour blends by its
+  /// alpha as a translucent fill does.
+  /// </summary>
+  /// <remarks>
+  /// The default fills one rectangle per run of equal colour among the pixels whose centres are inside,
+  /// sampled at the centre; the shipped backends fill it natively, anti-aliased, with the pattern as the
+  /// source (a GDI+ texture brush, a Cairo surface pattern, a Core Graphics tiled image).
+  /// </remarks>
+  void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => Patterns.FillPath(this, pattern, points, figureLengths, fillMode);
 
   /// <summary>
   /// Strokes the cubic Bezier curve from <paramref name="start"/> to <paramref name="end"/> pulled

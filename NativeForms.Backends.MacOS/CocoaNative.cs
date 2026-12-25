@@ -147,6 +147,10 @@ internal static partial class CocoaNative {
   [LibraryImport(_CoreGraphics)] internal static unsafe partial void CGContextSetLineDash(nint context, double phase, double* lengths, nuint count);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextAddArcToPoint(nint context, double x1, double y1, double x2, double y2, double radius);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextDrawImage(nint context, CocoaRuntime.CGRect rect, nint image);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextDrawTiledImage(nint context, CocoaRuntime.CGRect rect, nint image);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextClip(nint context);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextEOClip(nint context);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextConcatCTM(nint context, CGAffineTransform transform);
 
   /// <summary>Maps a size from user space to device space: the points-to-pixels factor a context draws at.</summary>
   [LibraryImport(_CoreGraphics)] internal static partial CocoaRuntime.CGSize CGContextConvertSizeToDeviceSpace(nint context, CocoaRuntime.CGSize size);
