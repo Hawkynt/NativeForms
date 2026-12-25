@@ -54,6 +54,9 @@ public partial class DataGridView {
 
     // How many leading display rows are frozen under the column headers.
     public int FrozenRows;
+
+    // The virtual rows of the cell-valued virtual mode made so far, by index.
+    public Dictionary<int, VirtualRow>? VirtualRows;
     public int OwnChange;
 
     // AutoGenerateColumns turned off.
@@ -343,6 +346,9 @@ public partial class DataGridView {
   /// index, or -1 when no item could be made.
   /// </summary>
   private int AddNewRowItem() {
+    if (this.VirtualCells)
+      return this.AddVirtualNewRow();
+
     if (!this.TryMakeNewRowItem(out var item))
       return -1;
 
@@ -378,14 +384,14 @@ public partial class DataGridView {
     if (!this.BeginEdit(rowIndex, columnIndex)) {
       if (this.IsPendingNewRow(rowIndex)) {
         _rowState!.PendingNewItem = null;
-        this.Items.RemoveAt(rowIndex);
+        this.RemoveNewRowItem(rowIndex);
       }
 
       return false;
     }
 
     if (this.GetHandler(_userAddedRowEvent) is not null)
-      this.OnUserAddedRow(new(rowIndex, this.Items[rowIndex]));
+      this.OnUserAddedRow(new(rowIndex, this.GetRowItem(rowIndex)));
 
     return true;
   }
@@ -414,12 +420,21 @@ public partial class DataGridView {
 
   /// <summary>Whether the row at a model index is the one typing into the new row added and nothing stored yet.</summary>
   private bool IsPendingNewRow(int rowIndex)
-      => _rowState?.PendingNewItem is { } pending && (uint)rowIndex < (uint)this.Items.Count && ReferenceEquals(this.Items[rowIndex], pending);
+      => _rowState?.PendingNewItem is VirtualRow row ? row.Index == rowIndex
+          : _rowState?.PendingNewItem is { } pending && (uint)rowIndex < (uint)this.Items.Count && ReferenceEquals(this.Items[rowIndex], pending);
+
+  /// <summary>Takes the row typing into the new row added away again: out of <see cref="Items"/>, or off the virtual rows.</summary>
+  private void RemoveNewRowItem(int rowIndex) {
+    if (this.VirtualCells)
+      this.VirtualRowCount = rowIndex;
+    else
+      this.Items.RemoveAt(rowIndex);
+  }
 
   /// <summary>Removes the pending new row again, raising <see cref="CancelRowEdit"/>.</summary>
   private void DropPendingNewRow(int rowIndex) {
     _rowState!.PendingNewItem = null;
-    this.Items.RemoveAt(rowIndex);
+    this.RemoveNewRowItem(rowIndex);
     if (this.GetHandler(_cancelRowEditEvent) is not null)
       this.OnCancelRowEdit(new());
   }

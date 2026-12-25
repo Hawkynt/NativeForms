@@ -35,6 +35,7 @@ public partial class DataGridView {
     public DataGridViewCellErrorTextNeededEventArgs? CellError;
     public DataGridViewRowErrorTextNeededEventArgs? RowError;
     public DataGridViewCellPaintingEventArgs? CellPainting;
+    public DataGridViewCellValueEventArgs? CellValue;
     public DataGridViewRowPrePaintEventArgs? RowPrePaint;
     public DataGridViewRowPostPaintEventArgs? RowPostPaint;
 
@@ -371,7 +372,7 @@ public partial class DataGridView {
   /// </summary>
   private void StoreEditedText(int rowIndex, int columnIndex, DataGridViewColumn column, object? item, string text) {
     var valueType = column.ValueType;
-    if (valueType is null && this.GetHandler(_cellParsingEvent) is null && !column.IsUnbound) {
+    if (valueType is null && this.GetHandler(_cellParsingEvent) is null && !column.IsUnbound && item is not VirtualRow) {
       column.TextSetter!(item, text);
       return;
     }
@@ -393,7 +394,9 @@ public partial class DataGridView {
           ? value as string ?? value?.ToString() ?? string.Empty
           : BindingFormatter.ParseObject(value, valueType, style.FormatProvider, style.NullValue, BindingFormatter.DefaultDataSourceNullValue(valueType));
 
-    if (column.IsUnbound && item is object?[] cells && columnIndex < cells.Length)
+    if (item is VirtualRow row)
+      this.PushVirtualCellValue(columnIndex, row.Index, value);
+    else if (column.IsUnbound && item is object?[] cells && columnIndex < cells.Length)
       cells[columnIndex] = value;
     else if (typed && column.ValueSetter is { } store)
       store(item, value);

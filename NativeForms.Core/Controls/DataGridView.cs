@@ -951,6 +951,7 @@ public partial class DataGridView : OwnerDrawnControl {
       _virtualDiscovered = 0;
       _virtualCountFinal = false;
       _selectedRowIndex = -1;
+      _rowState?.VirtualRows = null;
       _sortMap = null;   // the grid cannot compare rows it has not fetched
       this.Invalidate();
     }
@@ -1020,6 +1021,11 @@ public partial class DataGridView : OwnerDrawnControl {
 
     if (modelIndex < 0)
       return false;
+
+    if (this.VirtualCells) {
+      item = this.VirtualRowAt(modelIndex);
+      return true;
+    }
 
     var probe = new RetrieveVirtualRowEventArgs(modelIndex);
     this.RetrieveVirtualRow?.Invoke(this, probe);
@@ -1435,6 +1441,10 @@ public partial class DataGridView : OwnerDrawnControl {
   /// formatting run once per changed cell, never per frame, so a steady-state repaint (and a
   /// scroll over already-shown rows) allocates nothing.</summary>
   private string GetDisplayText(DataGridViewColumn column, object? item, int modelIndex) {
+    // A virtual cell asks for its value on every paint, as WinForms' does, so nothing it showed goes stale.
+    if (item is VirtualRow)
+      return this.ComputeDisplayText(column, item, modelIndex);
+
     var count = this.RowSourceCount;
     var cache = column.DisplayTextCache;
     if (cache is null || cache.Length != count)

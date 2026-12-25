@@ -48,7 +48,7 @@ Inherits the common members of [`Control`](control.md).
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `AllowUserToAddRows` | `bool` | `true` | Whether an empty *new row*, marked with a star in its row header, follows the last row, as in WinForms. Shown while the grid is unbound, bound to an `IBindingList` that allows new items or has a `NewItemFactory`, never while `ReadOnly` or in `VirtualMode`. Typing into it adds the item `NewItemFactory` makes (see *Rows*); `NewRowIndex` is its row index. |
+| `AllowUserToAddRows` | `bool` | `true` | Whether an empty *new row*, marked with a star in its row header, follows the last row, as in WinForms. Shown while the grid is unbound, bound to an `IBindingList` that allows new items or has a `NewItemFactory`, never while `ReadOnly`; in `VirtualMode` only while `NewRowNeeded` is handled and no `RetrieveVirtualRow` handler serves the rows. Typing into it adds the item `NewItemFactory` makes (see *Rows*); `NewRowIndex` is its row index. |
 | `AllowUserToDeleteRows` | `bool` | `true` | Whether the Delete key removes the selected rows from `Items`; nothing in a `ReadOnly` or virtual grid. |
 | `AllowUserToResizeRows` | `bool` | `true` | Whether dragging a row's bottom edge in the row headers resizes that row (needs `ShowRowHeaders`). |
 | `AllowUserToOrderColumns` | `bool` | `false` | Whether dragging a header past a neighbor reorders the display by rewriting `DisplayIndex` — `Columns` keeps its model order. |
@@ -159,6 +159,8 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `CellErrorTextNeeded` | Raised when a cell's error text is needed (painting, tooltip, `GetCellErrorText`); `ErrorText` starts as the column's `ErrorTextSelector` result. |
 | `CellFormatting` | Raised for a cell's value on its way to the screen; replace `Value` (set `FormattingApplied` when it is the final text) or change `CellStyle` (see *Cell editing*). |
 | `CellPainting` | Raised before each painted cell — data cells, column header cells (`RowIndex` -1) and row header cells (`ColumnIndex` -1). `Graphics`, `CellBounds`, `ClipBounds`, `State`, `Value`, `FormattedValue`, `ErrorText` and the by-reference `CellStyle` (after `CellFormatting`; a change paints) describe it; `PaintBackground`, `PaintContent` and `Paint(clip, parts)` have the grid paint parts of it (a header cell paints whole); `Handled` leaves the cell to the handler. One argument instance serves every cell. |
+| `CellValueNeeded` / `CellValuePushed` | Raised in `VirtualMode` without a `RetrieveVirtualRow` handler: a cell needs its `Value` (on every paint), or took a new one (see *Virtualization*). One argument instance serves every `CellValueNeeded`. |
+| `NewRowNeeded` | Raised when typing into the new row of such a virtual grid made it a row, before `RowCount` grows by one; the virtual new row shows only while this is handled. |
 | `CellParsing` | Raised after `CellValidating` accepted a text or masked-text edit, before it is stored; set `ParsingApplied` to store the converted `Value` through `ValueSetter`. |
 | `CellValidated` | Raised after an edit passed `CellValidating` and was stored, before `CellEndEdit`. |
 | `CellValueChanged` | Raised after the user changed a cell's value: an edit stored, a check toggled, a choice, day or colour picked, a cell pasted. |
@@ -382,6 +384,14 @@ constant regardless of row count. The test suite bounds it: 100 000 rows paint f
 operations, with the row-hidden/height/color selectors active. The sort map is the one O(n)
 allocation and exists only while a sort is active; the scroll range under per-row heights is
 approximated from the default `RowHeight`.
+
+`VirtualMode` serves rows the grid never holds. With a `RetrieveVirtualRow` handler each row is an item fetched on
+demand, and the columns' selectors read it. Without one the grid works as WinForms' virtual mode does: each of the
+`RowCount` rows stands for its index, every painted cell asks `CellValueNeeded` for its value on every paint (so
+changed data shows after a repaint; nothing is cached), an edit, a toggle, a paste or `DataGridViewCell.Value` hands
+the new value to `CellValuePushed`, and while `NewRowNeeded` is handled the new row shows — typing into it raises
+`NewRowNeeded`, grows `RowCount` by one and pushes the typed values; cancelling that first edit shrinks it again and
+raises `CancelRowEdit`. Combo box cells of such a grid do not edit, as they store through `ValueSetter`.
 
 ### Binding and the model-index contract
 
@@ -752,8 +762,9 @@ data model is deliberately different, in service of trim-safety and constant mem
   without one adds an `object?[]` of one value per column, a bound grid nothing. The row events carry
   `RowIndex` and `Item` instead of a row object, and `RowCount` excludes the new row.
 - **Virtualization is paint-only and always on.** Only the visible row window is painted and
-  measured, whatever the row count — so there is no `VirtualMode` and no `CellValueNeeded`; the
-  selectors already are the on-demand value source.
+  measured, whatever the row count. `VirtualMode` serves rows the grid never holds: as row items through
+  `RetrieveVirtualRow`, or, without a handler for it, cell by cell through `CellValueNeeded` as WinForms does. The
+  virtual new row shows only while `NewRowNeeded` is handled.
 - **The paint events draw on the toolkit's `IGraphics`**, not on a GDI+ `Graphics`, and their `ClipBounds` is the
   cell's or the rows' area rather than the invalidated rectangle. A header cell's `PaintBackground` and `PaintContent`
   paint the whole header cell. `RowPrePaint` is not raised for the new row.
