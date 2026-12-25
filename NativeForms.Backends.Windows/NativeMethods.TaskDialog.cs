@@ -108,10 +108,6 @@ internal static unsafe partial class NativeMethods {
     internal uint cxWidth;
   }
 
-  /// <summary>Shows a task dialog and returns when it closes; an <c>HRESULT</c>.</summary>
-  [LibraryImport("comctl32.dll")]
-  internal static partial int TaskDialogIndirect(TASKDIALOGCONFIG* pTaskConfig, int* pnButton, int* pnRadioButton, int* pfVerificationFlagChecked);
-
   [LibraryImport("user32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool EndDialog(nint hDlg, nint nResult);

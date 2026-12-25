@@ -23,19 +23,28 @@ internal sealed unsafe class Win32TaskDialogPeer : ITaskDialogPeer {
   private Page? _leaving;
   private ExceptionDispatchInfo? _error;
 
-  /// <summary>Whether this Windows offers <c>TaskDialogIndirect</c> (ComCtl32 version 6 is bound).</summary>
+  /// <summary>
+  /// Whether this Windows offers <c>TaskDialogIndirect</c> (ComCtl32 version 6 is bound). The export is
+  /// looked up in the <c>comctl32.dll</c> <c>LoadLibraryW</c> returns under the thread's activation context
+  /// (<see cref="Win32CommonControls"/>), as <see cref="Win32VisualStyles.ComCtlMajorVersion"/> does: a
+  /// <c>LibraryImport</c> or <c>NativeLibrary.TryLoad</c> may bind the unthemed version 5, which lacks it.
+  /// </summary>
   internal static bool IsAvailable {
     get {
       if (_available is { } known)
         return known;
 
-      var found = NativeLibrary.TryLoad("comctl32.dll", out var library) && NativeLibrary.TryGetExport(library, "TaskDialogIndirect", out _);
-      _available = found;
-      return found;
+      var module = NativeMethods.LoadLibraryW("comctl32.dll");
+      _taskDialogIndirect = module != 0 ? NativeMethods.GetProcAddress(module, "TaskDialogIndirect") : 0;
+      _available = _taskDialogIndirect != 0;
+      return _available.Value;
     }
   }
 
   private static bool? _available;
+
+  /// <summary>Version 6's <c>TaskDialogIndirect</c>, once <see cref="IsAvailable"/> found it.</summary>
+  private static nint _taskDialogIndirect;
 
   public int Show(TaskDialogContent content, IWindowPeer? owner, ITaskDialogEvents events) {
     _events = events;
@@ -44,7 +53,8 @@ internal sealed unsafe class Win32TaskDialogPeer : ITaskDialogPeer {
     try {
       _page = this.Build(content);
       int button;
-      var hr = NativeMethods.TaskDialogIndirect(_page.Config, &button, null, null);
+      var show = (delegate* unmanaged[Stdcall]<NativeMethods.TASKDIALOGCONFIG*, int*, int*, int*, int>)_taskDialogIndirect;
+      var hr = show(_page.Config, &button, null, null);
       _error?.Throw();
       Marshal.ThrowExceptionForHR(hr);
       return button;
