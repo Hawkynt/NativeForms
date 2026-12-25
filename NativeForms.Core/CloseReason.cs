@@ -15,4 +15,8 @@ public enum CloseReason {
   /// <summary>The MDI container this child form lives in is closing; every child hears it before
   /// the container does, and any one of them can veto the container's close.</summary>
   MdiFormClosing,
+
+  /// <summary><see cref="Application.Exit()"/> is closing every open form; any one of them can veto, which keeps
+  /// them all open and the loop running.</summary>
+  ApplicationExitCall,
 }

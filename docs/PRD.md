@@ -422,6 +422,10 @@ strategy (may differ per platform; note exceptions inline).
 
 ### 7.1 Foundation
 - [x] `Application` (`Run`, `Exit`, backend selection)
+- [x] `Application.Exit` closes the open forms as Windows Forms does (#620): every open form hears
+      `FormClosing` with `CloseReason.ApplicationExitCall` (an MDI container's children first, with
+      `MdiFormClosing`); one cancel keeps them all open and the loop running, and `Exit(CancelEventArgs)`
+      tells the caller. Otherwise every form closes (`FormClosed` with the same reason) and the loop ends.
 - [x] Unhandled UI-thread exceptions (#609): an exception escaping an event handler the loop dispatched
       (a form's `Load` or `Shown`, a window or timer procedure on Win32, a signal or source handler on GTK,
       a callback or posted action on Cocoa) goes to `Application.ThreadException`, or without a subscriber
