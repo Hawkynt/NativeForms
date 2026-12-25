@@ -65,4 +65,48 @@ internal sealed partial class WinFormsRewriter {
     this.Record(node, "GetStyle", "NativeForms has no ControlStyles: an owner-drawn control always paints itself through OnPaint, double-buffered, and repaints when resized.");
     return LiteralExpression(SyntaxKind.TrueLiteralExpression).WithTriviaFrom(node);
   }
+
+  /// <summary>
+  /// <c>Invoke</c>/<c>BeginInvoke(Delegate, params object[])</c> with a void delegate of one to three parameters, as the
+  /// toolkit's generic overload: the arguments are evaluated at the call, each cast to its parameter's type (#578).
+  /// </summary>
+  private ExpressionSyntax? InvokeWithArguments(InvocationExpressionSyntax node) {
+    if (node.Expression is not (IdentifierNameSyntax or MemberAccessExpressionSyntax)
+        || model.GetSymbolInfo(node).Symbol is not IMethodSymbol { Parameters: [{ Type.Name: "Delegate" }, { IsParams: true }], ContainingType: { } owner } invoked
+        || invoked.Name is not ("Invoke" or "BeginInvoke") || owner.ToDisplayString() != Forms + ".Control"
+        || invoked.Name == "Invoke" && node.Parent is not ExpressionStatementSyntax
+        || node.ArgumentList.Arguments.Count < 2
+        || model.GetTypeInfo(node.ArgumentList.Arguments[0].Expression).Type is not INamedTypeSymbol { DelegateInvokeMethod: { ReturnsVoid: true, Parameters: { Length: >= 1 and <= 3 } parameters } })
+      return null;
+
+    var name = invoked.Name;
+    var callback = node.ArgumentList.Arguments[0];
+    var rest = node.ArgumentList.Arguments.Skip(1).Select(a => a.Expression).ToList();
+    List<ExpressionSyntax> values = rest is [ArrayCreationExpressionSyntax { Initializer: { } array }] ? [.. array.Expressions]
+      : rest is [ImplicitArrayCreationExpressionSyntax { Initializer: { } implicitArray }] ? [.. implicitArray.Expressions]
+      : rest;
+    if (values.Count != parameters.Length)
+      return null;
+
+    var method = callback.Expression is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var target] } creation && model.GetTypeInfo(creation).Type?.TypeKind == TypeKind.Delegate
+      ? this.Visit(target.Expression)!.ToString()
+      : $"{this.Visit(callback.Expression)}.Invoke";
+    var arguments = new List<string> { method };
+    for (var i = 0; i < values.Count; ++i) {
+      var value = this.Visit(values[i])!.ToString();
+      var type = parameters[i].Type;
+      arguments.Add(SymbolEqualityComparer.Default.Equals(model.GetTypeInfo(values[i]).Type, type) ? value
+        : values[i] is IdentifierNameSyntax or LiteralExpressionSyntax or MemberAccessExpressionSyntax or ThisExpressionSyntax ? $"({this.TypeText(type)}){value}"
+        : $"({this.TypeText(type)})({value})");
+    }
+    this.Record(node, name, "Pass the arguments to the NativeForms generic overload; each is evaluated at the call.");
+    var receiver = node.Expression is MemberAccessExpressionSyntax access ? this.Visit(access.Expression) + "." : "";
+    return ParseExpression($"{receiver}{name}({string.Join(", ", arguments)})").WithTriviaFrom(node);
+  }
+
+  /// <summary>A type as the converted code names it.</summary>
+  private string TypeText(ITypeSymbol type)
+    => type is INamedTypeSymbol { IsGenericType: false, SpecialType: SpecialType.None } named && this.TargetType(named.ToDisplayString()) is { } target
+      ? "global::" + target
+      : type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 }

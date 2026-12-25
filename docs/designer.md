@@ -2240,7 +2240,10 @@ with every overload including default button and options, `Invoke`/`BeginInvoke`
 `Control` geometry, z-order and focus methods, `Controls.Find`, `Form.ShowDialog(owner)`, `Activate`,
 `Hide` and `using` a dialog, `FormClosedEventArgs.CloseReason`, `Clipboard` with images and data objects,
 `Cursor.Current`, `Screen`, `SystemInformation`, `SendKeys`, `Keys`, `ModifierKeys`, `MouseButtons` and
-`MousePosition`. `Application.UseWaitCursor` comes from the compatibility package; `KeyEventArgs.Modifiers`
+`MousePosition`, `InvokeAsync`, `Right`/`Bottom`, `DefaultFont`, `FromHandle`, `Application.MessageLoop` and
+`RenderWithVisualStyles`, and `SystemInformation.MenuFont`. `Invoke`/`BeginInvoke(d, new object[] { a })` (or with
+the arguments listed) of a void delegate with one to three parameters becomes the toolkit's generic overload,
+`BeginInvoke(d.Invoke, a)`, each argument cast to its parameter's type (#578). `Application.UseWaitCursor` comes from the compatibility package; `KeyEventArgs.Modifiers`
 and `KeyValue` are rewritten into `KeyData` and `KeyCode`. Toolkit events are `EventHandler<TArgs>`, so a
 WinForms `XEventHandler` delegate type (`ScrollEventHandler`, `KeyEventHandler`, ...) and
 `System.ComponentModel.CancelEventHandler` become `EventHandler<XEventArgs>` wherever code-behind names them:

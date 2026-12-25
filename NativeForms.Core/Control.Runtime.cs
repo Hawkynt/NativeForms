@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Runtime.ExceptionServices;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -31,6 +32,43 @@ public abstract partial class Control {
 
   /// <summary>The pointer's position in screen coordinates: <see cref="Cursor.Position"/>, or the origin where the platform cannot tell.</summary>
   public static Point MousePosition => (Application.Current ?? BackendRegistry.TryResolve())?.GetCursorPosition() ?? Point.Empty;
+
+  /// <summary>The font controls use when nothing sets one: the application's theme font, else the desktop's.</summary>
+  public static Drawing.Font DefaultFont => (Application.Theme ?? Application.SystemTheme).DefaultFont;
+
+  /// <summary>The x-coordinate of the right edge: <see cref="Left"/> plus <see cref="Width"/>.</summary>
+  [DesignerBrowsable(false)]
+  public int Right => this.Bounds.Right;
+
+  /// <summary>The y-coordinate of the bottom edge: <see cref="Top"/> plus <see cref="Height"/>.</summary>
+  [DesignerBrowsable(false)]
+  public int Bottom => this.Bounds.Bottom;
+
+  /// <summary>The realized control of an open form whose native widget is <paramref name="handle"/>, or <see langword="null"/>.</summary>
+  public static Control? FromHandle(nint handle) {
+    if (handle == 0)
+      return null;
+    foreach (var form in Form.OpenWindows())
+      if (Find(form, handle) is { } found)
+        return found;
+    return null;
+
+    static Control? Find(Control control, nint handle) {
+      if (control.Handle == handle)
+        return control;
+      if (control._controls is { } children)
+        for (var i = 0; i < children.Count; ++i)
+          if (Find(children[i], handle) is { } found)
+            return found;
+      return null;
+    }
+  }
+
+  /// <summary>
+  /// The control that owns the native widget <paramref name="handle"/>, or <see langword="null"/>. The toolkit
+  /// creates no native widgets beneath a control's own, so this is <see cref="FromHandle"/>.
+  /// </summary>
+  public static Control? FromChildHandle(nint handle) => FromHandle(handle);
 
   /// <summary>The topmost child whose bounds contain <paramref name="point"/> (in this control's client coordinates), or <see langword="null"/>.</summary>
   public Control? GetChildAtPoint(Point point) => this.GetChildAtPoint(point, GetChildAtPointSkip.None);
@@ -103,6 +141,86 @@ public abstract partial class Control {
     T result = default!;
     NativeFormsSynchronizationContext.SendBlocking(this.ResolveInvokeBackend(), () => result = method());
     return result;
+  }
+
+  /// <summary>Runs <paramref name="method"/> with <paramref name="arg"/>, evaluated now, on the UI thread and waits for it.</summary>
+  public void Invoke<T>(Action<T> method, T arg) {
+    ArgumentNullException.ThrowIfNull(method);
+    this.Invoke(() => method(arg));
+  }
+
+  /// <summary>Runs <paramref name="method"/> with the arguments, evaluated now, on the UI thread and waits for it.</summary>
+  public void Invoke<T1, T2>(Action<T1, T2> method, T1 arg1, T2 arg2) {
+    ArgumentNullException.ThrowIfNull(method);
+    this.Invoke(() => method(arg1, arg2));
+  }
+
+  /// <summary>Runs <paramref name="method"/> with the arguments, evaluated now, on the UI thread and waits for it.</summary>
+  public void Invoke<T1, T2, T3>(Action<T1, T2, T3> method, T1 arg1, T2 arg2, T3 arg3) {
+    ArgumentNullException.ThrowIfNull(method);
+    this.Invoke(() => method(arg1, arg2, arg3));
+  }
+
+  /// <summary>Queues <paramref name="method"/> with <paramref name="arg"/>, evaluated now, for the UI thread.</summary>
+  public IAsyncResult BeginInvoke<T>(Action<T> method, T arg) {
+    ArgumentNullException.ThrowIfNull(method);
+    return this.BeginInvoke(() => method(arg));
+  }
+
+  /// <summary>Queues <paramref name="method"/> with the arguments, evaluated now, for the UI thread.</summary>
+  public IAsyncResult BeginInvoke<T1, T2>(Action<T1, T2> method, T1 arg1, T2 arg2) {
+    ArgumentNullException.ThrowIfNull(method);
+    return this.BeginInvoke(() => method(arg1, arg2));
+  }
+
+  /// <summary>Queues <paramref name="method"/> with the arguments, evaluated now, for the UI thread.</summary>
+  public IAsyncResult BeginInvoke<T1, T2, T3>(Action<T1, T2, T3> method, T1 arg1, T2 arg2, T3 arg3) {
+    ArgumentNullException.ThrowIfNull(method);
+    return this.BeginInvoke(() => method(arg1, arg2, arg3));
+  }
+
+  /// <summary>
+  /// Queues <paramref name="callback"/> for the UI thread and completes when it ran, as WinForms' <c>InvokeAsync</c>:
+  /// a cancelled token cancels the task before the work starts, an exception faults it.
+  /// </summary>
+  public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default) {
+    ArgumentNullException.ThrowIfNull(callback);
+    return this.InvokeAsync<bool>(_ => { callback(); return ValueTask.FromResult(true); }, cancellationToken);
+  }
+
+  /// <summary>Queues <paramref name="callback"/> for the UI thread; the task completes with its result.</summary>
+  public Task<T> InvokeAsync<T>(Func<T> callback, CancellationToken cancellationToken = default) {
+    ArgumentNullException.ThrowIfNull(callback);
+    return this.InvokeAsync(_ => ValueTask.FromResult(callback()), cancellationToken);
+  }
+
+  /// <summary>Queues the asynchronous <paramref name="callback"/> for the UI thread; the task completes when the work did.</summary>
+  public Task InvokeAsync(Func<CancellationToken, ValueTask> callback, CancellationToken cancellationToken = default) {
+    ArgumentNullException.ThrowIfNull(callback);
+    return this.InvokeAsync<bool>(async token => { await callback(token).ConfigureAwait(true); return true; }, cancellationToken);
+  }
+
+  /// <summary>Queues the asynchronous <paramref name="callback"/> for the UI thread; the task completes with its result.</summary>
+  public Task<T> InvokeAsync<T>(Func<CancellationToken, ValueTask<T>> callback, CancellationToken cancellationToken = default) {
+    ArgumentNullException.ThrowIfNull(callback);
+    if (cancellationToken.IsCancellationRequested)
+      return Task.FromCanceled<T>(cancellationToken);
+
+    var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+    this.ResolveInvokeBackend().Post(async () => {
+      if (cancellationToken.IsCancellationRequested) {
+        completion.TrySetCanceled(cancellationToken);
+        return;
+      }
+      try {
+        completion.TrySetResult(await callback(cancellationToken).ConfigureAwait(true));
+      } catch (OperationCanceledException cancelled) {
+        completion.TrySetCanceled(cancelled.CancellationToken);
+      } catch (Exception failure) {
+        completion.TrySetException(failure);
+      }
+    });
+    return completion.Task;
   }
 
   /// <summary>

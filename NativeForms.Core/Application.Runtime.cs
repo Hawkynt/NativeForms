@@ -46,6 +46,15 @@ public static partial class Application {
   /// </summary>
   public static string StartupPath => Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
 
+  /// <summary>Whether a message loop runs on the calling thread: <see cref="Run(Form)"/> is active and was called from it.</summary>
+  public static bool MessageLoop => Current is not null && _loopThreadId == Environment.CurrentManagedThreadId;
+
+  /// <summary>
+  /// Whether controls draw in the platform's visual style: always, since owner-drawn controls paint with the
+  /// platform theme and the rest are the platform's own widgets.
+  /// </summary>
+  public static bool RenderWithVisualStyles => true;
+
   /// <summary>The full path of the executable that started the application, including its file name.</summary>
   public static string ExecutablePath
     => Environment.ProcessPath ?? Path.Combine(StartupPath, AppDomain.CurrentDomain.FriendlyName);

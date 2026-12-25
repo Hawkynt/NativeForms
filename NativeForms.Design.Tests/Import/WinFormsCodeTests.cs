@@ -346,7 +346,7 @@ internal sealed class WinFormsCodeTests {
     var code = result.Files["Pump.cs"];
     Assert.Multiple(() => {
       Assert.That(code, Does.Contain("owner.BeginInvoke(OnEnd);").And.Contain("owner.Invoke(this.OnEnd);"));
-      Assert.That(code, Does.Contain("new Counted(OnCount), 3"));
+      Assert.That(code, Does.Contain("owner.BeginInvoke(OnCount, 3);"));
       Assert.That(result.Report.Items.Any(i => i.Item == "BeginInvoke" && i.Outcome == MigrationOutcome.Adjusted), Is.True);
     });
   }

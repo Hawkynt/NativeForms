@@ -31,6 +31,9 @@ public static partial class SystemInformation {
   /// <summary>The area the pointer may move in after a press before a drag starts.</summary>
   public static Size DragSize => Pair(SystemMetric.DragWidth, SystemMetric.DragHeight);
 
+  /// <summary>The font menus are drawn with: the theme's font, which the toolkit's menus use.</summary>
+  public static Drawing.Font MenuFont => (Application.Theme ?? Application.SystemTheme).DefaultFont;
+
   /// <summary>Whether a dragged window shows its content while it moves.</summary>
   public static bool DragFullWindows => true;
 

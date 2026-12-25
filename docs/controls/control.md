@@ -44,6 +44,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | `Controls` | `ControlCollection` | empty | The child controls hosted by this control (allocated on first access) |
 | `Enabled` | `bool` | `true` | **Effective** the same way: `false` inside a disabled ancestor; the setter writes only the local flag |
 | `Location` / `Size` / `Left` / `Top` / `Width` / `Height` | â€” | from `DefaultSize` | Views over the single `Bounds` field |
+| `Right` / `Bottom` | `int` | â€” | The far edges, `Left + Width` and `Top + Height`; read-only |
 | `Name` | `string` | `""` | Programmatic name â€” designer-style lookup data, never rendered. `null` resets to `""` |
 | `Parent` | `Control?` | `null` | The containing control; `null` for a top-level form. Set by `Controls.Add`/`Remove` |
 | `Tag` | `object?` | `null` | Arbitrary caller-owned data; the toolkit never reads it |
@@ -196,6 +197,8 @@ mirrors the coordinate system and lives on the controls WinForms offers it on â€
 | `EndInvoke(IAsyncResult)` | Waits for a `BeginInvoke` to finish and rethrows what it threw. On the UI thread it handles events until the action ran |
 | `Invoke<T>(Func<T>)` | `Invoke` that returns the function's result |
 | `Invoke(Action)` | Runs the action on the UI thread and blocks; inline when already there (or no loop). Exceptions propagate to the caller |
+| `Invoke`/`BeginInvoke(Action<T1[, T2[, T3]]>, args)` | The same with up to three arguments, evaluated at the call; what the importer makes of WinForms' `Invoke(Delegate, params object[])` |
+| `InvokeAsync(Action \| Func<T> \| Func<CancellationToken, ValueTask[<T>]>, CancellationToken)` | Queues the work onto the UI thread; the task completes when it ran, with its result, faults with what it threw, and is cancelled when the token was before it started |
 | `InvokeRequired` | `true` only while a message loop runs on another thread; `false` outside `Application.Run`, matching the WinForms convention for a handle-less control |
 
 ### Other members
@@ -218,6 +221,8 @@ mirrors the coordinate system and lives on the controls WinForms offers it on â€
 | `Show()` / `Hide()` / `Select()` | `Visible = true`, `Visible = false`, and `Focus()` |
 | `Update()` | Paints pending invalidations now by handling waiting events |
 | `Controls.Find(key, searchAllChildren)` | The controls named `key`, ignoring case, depth first |
+| `static DefaultFont` | The font of a control that sets none: the application's theme font, else the desktop's |
+| `static FromHandle(nint)` / `FromChildHandle(nint)` | The realized control of an open form whose native widget is the handle, or `null` |
 | `static ModifierKeys` / `MouseButtons` / `MousePosition` | The modifier keys and mouse buttons held now, and the pointer's screen position, asked of the platform (`GetKeyState`, GDK's keymap and pointer, `NSEvent`) |
 
 ### Events

@@ -214,6 +214,36 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void Invoke_with_arguments_InvokeAsync_and_the_wide_corpus_members_convert_unguarded() {
+    var code = Converts("""
+          BeginInvoke(onText, new object[] { "posted" });
+          Invoke(onText, "now");
+          object boxed = 3;
+          BeginInvoke(new Counted(Count), new object[] { boxed, this });
+          label.BeginInvoke(onPair, 1, 2);
+          _ = InvokeAsync(() => label.Text = "async");
+          _ = label.InvokeAsync(async token => { await System.Threading.Tasks.Task.Delay(1, token); });
+          label.Top = button.Bottom + 4;
+          label.Left = button.Right;
+          label.Font = SystemInformation.MenuFont;
+          button.Font = DefaultFont;
+          if (Application.MessageLoop && Application.RenderWithVisualStyles) label.Text = "loop";
+          var owner = FromHandle(Handle) ?? FromChildHandle(Handle);
+      """, """
+          delegate void Counted(int count, Main sender);
+          delegate void Pair(int a, int b);
+          readonly Action<string> onText = text => { };
+          readonly Pair onPair = (a, b) => { };
+          void Count(int count, Main sender) { }
+      """);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("BeginInvoke(onText.Invoke, \"posted\")").And.Contain("Invoke(onText.Invoke, \"now\")"));
+      Assert.That(code, Does.Contain("BeginInvoke(Count, (int)boxed, this)"));
+      Assert.That(code, Does.Contain("label.BeginInvoke(onPair.Invoke, 1, 2)"));
+    });
+  }
+
+  [Test]
   public void Control_layout_and_geometry_convert_unguarded() {
     Converts("""
           SuspendLayout();

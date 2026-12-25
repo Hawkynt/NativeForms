@@ -3568,6 +3568,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `ISupportInitialize`, `Activated`/`Deactivate` and `InputLanguageChanged` uses in the ratchet sample
       (`tests/import-corpus/runtime/RuntimeApi/EventsForm.cs`), all converting unguarded (`WinFormsRuntimeApiTests`,
       `RuntimeApiTests`).
+- [x] Runtime API the wide corpus calls (#578): `Control.Right`/`Bottom`, `InvokeAsync` (the four .NET 9 overloads),
+      `Invoke`/`BeginInvoke` with one to three arguments (the importer's target for `Invoke(Delegate, params object[])`),
+      `DefaultFont`, `FromHandle`/`FromChildHandle`, `Application.MessageLoop`/`RenderWithVisualStyles`,
+      `SystemInformation.MenuFont`; headless (`RuntimeApiTests`) and converted (`WinFormsRuntimeApiTests`).
 - [ ] Runtime API left for later (#471, #578): `CreateGraphics` (#470), `WndProc` overrides and
       `Application.AddMessageFilter` (`IMessageFilter`, `Message`); `ThreadException` from GTK and Cocoa native
       signal callbacks; synthesized `SendKeys` on GTK and Cocoa; the Cocoa runtime services on a real Mac.
