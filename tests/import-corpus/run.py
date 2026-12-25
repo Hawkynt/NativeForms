@@ -58,6 +58,8 @@ def prepare(cache, folder, selected):
     # Only verified manifest entries reach the build. Never build directly out of the cache.
     with ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(fetch, jobs))
+    # Self-made samples for shapes the pinned projects lack (custom controls, visual inheritance).
+    shutil.copytree(HERE / "local", folder / "sources" / "local")
     shutil.copytree(HERE / "baselines", folder / "baselines")
     shutil.copy(HERE / "visual.txt", folder / "visual.txt")
 

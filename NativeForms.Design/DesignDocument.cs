@@ -23,6 +23,7 @@ public sealed partial class DesignDocument {
   private readonly List<DesignStatement> _statements = [];
   private readonly List<DesignField> _fields = [];
   private readonly Dictionary<string, DesignComponent> _components = [];
+  private readonly Dictionary<string, DesignComponent> _inherited = new(StringComparer.Ordinal);
   private readonly List<DesignDiagnostic> _diagnostics = [];
   private bool _seeded;
 
@@ -34,6 +35,28 @@ public sealed partial class DesignDocument {
 
   /// <summary>The form itself.</summary>
   public DesignComponent RootComponent { get; private set; } = null!;
+
+  /// <summary>The design of the base form or user control this one derives from, or <see langword="null"/>; see <see cref="Parse"/>.</summary>
+  public DesignDocument? BaseDesign { get; private set; }
+
+  /// <summary>
+  /// The controls this type inherits from <see cref="BaseDesign"/>, in the base's creation order. This file sets
+  /// their properties and events (<c>this.okButton.Text = …</c>) but never creates or removes them. One the base
+  /// declares <c>private</c> is <see cref="DesignComponent.IsLocked"/>: nothing of it can change here, as in Visual Studio.
+  /// </summary>
+  public IReadOnlyList<DesignComponent> InheritedComponents => [.. _inherited.Values];
+
+  /// <summary>The base's components a derived file can see: its own, reachable unless private, then its inherited ones.</summary>
+  private static IEnumerable<(string Name, string TypeName, bool Locked)> Inheritable(DesignDocument design) {
+    foreach (var component in design.Components)
+      yield return (component.Name, component.TypeName, !design.IsReachable(component.Name));
+    foreach (var component in design.InheritedComponents)
+      yield return (component.Name, component.TypeName, component.IsLocked);
+  }
+
+  /// <summary>Whether a derived type sees the field: declared protected, internal or public.</summary>
+  private bool IsReachable(string field)
+    => _fields.Find(f => !f.Removed && f.Name == field)?.Declaration?.Modifiers.Any(m => m.Text is "protected" or "internal" or "public") == true;
 
   /// <summary>Whether the file declares <c>InitializeComponent</c>; when not, the writer creates it on the first edit.</summary>
   public bool HasInitializeComponent { get; private set; }
@@ -55,7 +78,7 @@ public sealed partial class DesignDocument {
 
   /// <summary>The component of that name, the form for <see cref="RootName"/>, or <see langword="null"/>.</summary>
   public DesignComponent? FindComponent(string name)
-    => name == RootName ? this.RootComponent : _components.GetValueOrDefault(name);
+    => name == RootName ? this.RootComponent : _components.GetValueOrDefault(name) ?? _inherited.GetValueOrDefault(name);
 
   /// <summary>
   /// Whether <see cref="AddComponent"/> would refuse the name: the form itself, the <c>components</c>
@@ -63,7 +86,7 @@ public sealed partial class DesignDocument {
   /// </summary>
   public bool IsNameInUse(string name) {
     ArgumentNullException.ThrowIfNull(name);
-    return name == RootName || name == ContainerField || _components.ContainsKey(name) || _fields.Exists(f => !f.Removed && f.Name == name);
+    return name == RootName || name == ContainerField || _components.ContainsKey(name) || _inherited.ContainsKey(name) || _fields.Exists(f => !f.Removed && f.Name == name);
   }
 
   /// <summary>Sets a property, replacing only its value in the file, or inserting the assignment into the component's block.</summary>
@@ -76,6 +99,7 @@ public sealed partial class DesignDocument {
     ArgumentNullException.ThrowIfNull(value);
     this.ThrowIfUnknown(component);
     CodeNames.ThrowIfInvalidPath(property, nameof(property));
+    this.ThrowIfLocked(component);
     this.ThrowIfReadOnly(component, property);
 
     var existing = this.LiveStatements.LastOrDefault(s => s.Kind == DesignStatementKind.Property && s.Target == component && s.Member == property);
@@ -107,6 +131,7 @@ public sealed partial class DesignDocument {
   public bool RemoveProperty(string component, string property) {
     this.ThrowIfUnknown(component);
     CodeNames.ThrowIfInvalidPath(property, nameof(property));
+    this.ThrowIfLocked(component);
     this.ThrowIfReadOnly(component, property);
 
     var removed = false;
@@ -128,8 +153,10 @@ public sealed partial class DesignDocument {
     CodeNames.ThrowIfInvalidType(typeName, nameof(typeName));
     if (this.IsNameInUse(name))
       throw new ArgumentException($"'{name}' is already declared.", nameof(name));
-    if (parent is not null)
+    if (parent is not null) {
       this.ThrowIfUnknown(parent, nameof(parent));
+      this.ThrowIfLocked(parent);
+    }
 
     this.ThrowIfErrors();
     this.EnsureSeeded();
@@ -160,6 +187,7 @@ public sealed partial class DesignDocument {
     ArgumentNullException.ThrowIfNull(name);
     if (name == RootName)
       throw new ArgumentException("The form itself cannot be removed.", nameof(name));
+    this.ThrowIfInherited(name, "remove");
     if (!_components.Remove(name, out var component))
       return false;
 
@@ -207,6 +235,8 @@ public sealed partial class DesignDocument {
 
     this.ThrowIfUnknown(name, nameof(name));
     this.ThrowIfUnknown(parent, nameof(parent));
+    this.ThrowIfInherited(name, "move");
+    this.ThrowIfLocked(parent);
     HashSet<string> visited = [name];
     for (var p = this.FindComponent(parent); p is not null; p = p.Parent)
       if (!visited.Add(p.Name))
@@ -238,6 +268,7 @@ public sealed partial class DesignDocument {
   /// <summary>Wires an event to a handler method (<c>this.x.Click += this.Handler;</c>); a no-op when already wired.</summary>
   public void AddEventHandler(string component, string eventName, string handler) {
     this.ThrowIfUnknown(component);
+    this.ThrowIfLocked(component);
     CodeNames.ThrowIfInvalid(eventName, nameof(eventName));
     CodeNames.ThrowIfInvalid(handler, nameof(handler));
     if (this.FindEvent(component, eventName, handler) is not null)
@@ -325,6 +356,16 @@ public sealed partial class DesignDocument {
     this.ThrowIfErrors();
     if (this.FindComponent(component) is null)
       throw new ArgumentException($"There is no component '{component}'.", parameter);
+  }
+
+  private void ThrowIfLocked(string component) {
+    if (_inherited.TryGetValue(component, out var inherited) && inherited.IsLocked)
+      throw new InvalidOperationException($"'{component}' is inherited from {this.BaseDesign?.Header.Name} as private; change it there.");
+  }
+
+  private void ThrowIfInherited(string component, string action) {
+    if (_inherited.ContainsKey(component))
+      throw new InvalidOperationException($"'{component}' is inherited from {this.BaseDesign?.Header.Name}; {action} it there.");
   }
 
   private void ThrowIfReadOnly(string component, string property) {

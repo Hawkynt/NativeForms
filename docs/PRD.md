@@ -2965,6 +2965,10 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] `[DesignerBrowsable]`, `[DesignerCategory]`, `[DesignerDefault]` in
       `Hawkynt.NativeForms.ComponentModel`; `NFG010` (unusable target) and `NFG011` (default of the
       wrong type) diagnostics.
+- [x] `[DesignerDefaultEvent]` on a class names the event a double-click on the component creates a handler
+      for, inherited by derived classes; the generator and `ProjectCatalog` carry it as
+      `DesignerTypeInfo.DefaultEvent` and `DesignInspector.DefaultEvent` prefers it (#472,
+      `DesignerCatalogGeneratorTests`, `ProjectCatalogTests`, `DesignInspectorTests`).
 - [x] Third-party catalogs merge with `DesignerCatalog.Combine`; descriptions of referenced assemblies
       come from their XML documentation file passed as `AdditionalFiles`.
 - [x] The code model's enum test (`DockStyle.Fill` versus `Strings.Ok`) asks the generated
@@ -3161,6 +3165,14 @@ constructors work. The details are in [`designer.md`](designer.md).
       `InitializeComponent` is replayed inside them (recursively, 8 levels, a placeholder for one that
       contains itself), they are one component, drop at their designed size, keep their own properties
       and events in the grid, and show their new design when their file changes on disk.
+- [x] `UserControl.Load`/`OnLoad` (#472): raised once, when the user control first gets its handle
+      (`UserControlTests`); no new `Control` field (the event lives in the sparse store).
+- [x] Visual inheritance (#472): a form or user control deriving from another designed class of the project
+      opens with the base's controls laid out first (`DesignInheritance.FindBase`, 8 levels,
+      `DesignDocument.BaseDesign`, `DesignScene` layers); the base's `protected`/`internal`/`public` controls
+      can be moved and edited and the edit is written to the derived `.Designer.cs` only; `private` ones are
+      locked (no property, event, move or drop); none can be deleted, renamed or reparented; undo and redo
+      keep the base (`DesignInheritanceTests`, `DesignerInheritanceTests`).
 - [x] Shell from the toolkit's own controls (#202): a `Ribbon` (Home: Edit, Align, Size; Insert: the
       toolbox categories as button groups of at most 15; Layout: snap mode, Tab order, Dock; Code: default handler;
       View: panes, Reset layout, theme, accent, form preview, vision simulation; Tools: serve over MCP, copy the MCP token;
@@ -3775,6 +3787,27 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       XML, a missing file) or the project; a referenced project that is not XML and an F# or other entry point
       that is neither C# nor Visual Basic are reported the same way, and the import command skips the build and returns 1 when
       nothing was converted (`ProjectImportTests`, `ImportCommandTests`).
+- [x] Custom controls (#472): a project's own control keeps its class and derives from the toolkit counterpart of
+      its WinForms base (`Control` as `OwnerDrawnControl`, `ScrollableControl`/`ContainerControl` as `Panel`,
+      `UserControl` as `UserControl`); overrides the toolkit has stay, overrides of a member the toolkit raises
+      as an event become `virtual` methods the constructors relay the event to, native-only ones (`CreateParams`,
+      `WndProc`, `ProcessCmdKey`, …) are kept under `#if WINFORMS_ORIGINAL` and reported with file and line;
+      `SetStyle`/`UpdateStyles`/`DoubleBuffered`/`ResizeRedraw` dropped; `new Font(font, style)` as `WithStyle`.
+      The converted control compiles, clicks and paints headless (`WinFormsCustomControlTests`).
+- [x] Designer attributes (#472): `[Category]`, `[Browsable]`, `[DefaultValue]`, `[DefaultEvent]`,
+      `[ToolboxItem(false)]`, `[DesignerSerializationVisibility(Hidden)]` become the toolkit's `Designer*`
+      attributes, `[Description]` the member's `<summary>`; `[DefaultProperty]`, `[ToolboxBitmap]` and the
+      rest are dropped, `[Designer]`/`[Editor]` dropped and reported, `[TypeConverter]`/`[Localizable(true)]`
+      kept and reported; the converted project's toolbox lists the controls with their categories,
+      descriptions and defaults (`WinFormsCustomControlTests`, `DesignerInheritanceTests`).
+- [x] Inherited forms (#472): a derived `.Designer.cs` that touches the base's reachable controls converts
+      against the base's fields (to any depth) without recreating them; the converted pair compiles and runs
+      with the derived values (`WinFormsCustomControlTests`).
+- [x] Corpus samples of the repository's own (#472) under `tests/import-corpus/local`: a control library, a
+      user control composite and a base/derived form pair; built, opened and rendered with ratcheted
+      baselines (`ImportCorpusTests`).
+- [ ] `ControlCollection.SetChildIndex` in a derived `.Designer.cs`, and GDI+ `OnPaint` bodies of custom
+      controls (#568), still stay under `#if WINFORMS_ORIGINAL`.
 
 ### 17.14 XAML and WebForms import
 

@@ -13,6 +13,11 @@ namespace Hawkynt.NativeForms.Design;
 /// <param name="Report">The report the entries were added to.</param>
 public sealed record WinFormsFallbackResult(string Designer, string CodeBehind, MigrationReport Report);
 
+/// <summary>What a designed type inherits from another designed type of its project.</summary>
+/// <param name="RootType">The WinForms type the chain of bases ends in, such as <c>System.Windows.Forms.Form</c>.</param>
+/// <param name="Fields">The designer fields of the bases the type can reach (protected, internal or public), by name, with their types as written.</param>
+public sealed record WinFormsInheritance(string RootType, IReadOnlyDictionary<string, string> Fields);
+
 /// <summary>
 /// The fallback policy of the WinForms importer (#236, owner decision on #177), applied to one form. Nothing
 /// is dropped silently, and every change gets a report entry with file and line:
@@ -54,8 +59,11 @@ public static class WinFormsFallbacks {
   /// <param name="codeBehind">The code-behind's text.</param>
   /// <param name="mapping">The table; <see langword="null"/>: <see cref="WinFormsMapping.Default"/>.</param>
   /// <param name="report">The report to add to; <see langword="null"/>: a new one.</param>
+  /// <param name="inherited">For a form or user control that derives from another one of the project: the WinForms
+  /// base it ends in (<c>System.Windows.Forms.Form</c>) and the base's designer fields it can reach, with their types,
+  /// so its statements on inherited controls map as on its own; <see langword="null"/> for none.</param>
   public static WinFormsFallbackResult Apply(string designerFile, string designer, string codeBehindFile, string codeBehind,
-      WinFormsMapping? mapping = null, MigrationReport? report = null) {
+      WinFormsMapping? mapping = null, MigrationReport? report = null, WinFormsInheritance? inherited = null) {
     ArgumentNullException.ThrowIfNull(designerFile);
     ArgumentNullException.ThrowIfNull(designer);
     ArgumentNullException.ThrowIfNull(codeBehindFile);
@@ -77,7 +85,7 @@ public static class WinFormsFallbacks {
     if (type is null)
       return new(originalDesigner, originalCodeBehind, report);
 
-    var formType = FormBase(codeBehind, mapping) ?? FormSource;
+    var formType = inherited?.RootType ?? FormBase(codeBehind, mapping) ?? FormSource;
     var initialize = type.Members.OfType<MethodDeclarationSyntax>().First(m => m.Identifier.ValueText == "InitializeComponent");
     var statements = initialize.Body?.Statements ?? [];
     var fields = new Dictionary<string, Field>(StringComparer.Ordinal);
@@ -154,7 +162,7 @@ public static class WinFormsFallbacks {
       }
 
       if (target is { Member: { } member }) {
-        var owner = target.Field is null ? formType : FieldType(type, target.Field);
+        var owner = target.Field is null ? formType : FieldType(type, target.Field) ?? inherited?.Fields.GetValueOrDefault(target.Field);
         if (owner is null || FindType(mapping, owner) is not { IsSupported: true } ownerMap)
           continue;
 

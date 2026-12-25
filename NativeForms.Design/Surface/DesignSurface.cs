@@ -240,9 +240,9 @@ public sealed partial class DesignSurface {
     return new(bounds.X + this.OnScreen(DesignGeometry.GripSize + 3), bounds.Y - size - this.OnScreen(2), size, size);
   }
 
-  /// <summary>Whether a component can be moved: shown, not the form, and not docked.</summary>
+  /// <summary>Whether a component can be moved: shown, not the form, not docked, and not inherited from a private field of the base form.</summary>
   public bool IsMovable(string name)
-    => name != DesignDocument.RootName && this.Scene.Find(name) is { Dock: DockStyle.None };
+    => name != DesignDocument.RootName && !this.Scene.IsLocked(name) && this.Scene.Find(name) is { Dock: DockStyle.None };
 
   #region Pointer
 

@@ -143,6 +143,10 @@ internal sealed class ImportCorpusTests {
     yield return Core("maui", "maui-samples/10.0/Apps/Calculator/src/Calculator/Calculator.csproj");
     yield return Core("winui", "WindowsAppSDK-Samples/Samples/AppLifecycle/RestartRegistration/cs-winui-packaged/cs-winui-packaged.csproj");
     yield return Core("web", "AspNetDocs/aspnet/config-builder/MyConfigBuilders/Default.aspx");
+    // The repository's own samples (tests/import-corpus/local): custom controls, a user control composite, inherited forms.
+    yield return Core("custom-controls", "local/controls/Shapes/Shapes.csproj", winForms: true);
+    yield return Core("custom-composite", "local/composite/AddressBook/AddressBook.csproj", winForms: true);
+    yield return Core("custom-inherit", "local/inherit/Editor/Editor.csproj", winForms: true);
 
     // Wide set: run weekly by import-corpus-wide.yml, one sample per control family and import feature.
     yield return Wide("controls", "winforms/src/test/integration/WinformsControlsTest/WinformsControlsTest.csproj"); // Every control family: menus, tool strips, MDI, dialogs, lists, trees, grids, charts, splitters, scrolling
@@ -236,7 +240,7 @@ internal sealed class ImportCorpusTests {
         rows.AddRange(SourceRows(original, relative));
       var snapshot = Path.Combine(output, relative.Replace('/', '_') + ".png");
       try {
-        if (!OpenAndRender(form, relative, snapshot, original, rows))
+        if (!OpenAndRender(form, relative, snapshot, original, rows, projectCatalogs: sample.StartsWith("custom-", StringComparison.Ordinal)))
           continue;
       } catch (Exception e) when (e is not AssertionException) {
         rows.Add($"{relative} | exception | {e.GetType().Name}");
@@ -278,10 +282,11 @@ internal sealed class ImportCorpusTests {
   }
 
   /// <summary>Opens one converted form in the designer and renders it; records every way it falls short.</summary>
-  private static bool OpenAndRender(string form, string relative, string snapshot, string? original, List<string> rows) {
+  /// <param name="projectCatalogs">Whether the toolbox reads the project's own controls from the converted sources, as the self-made samples use them.</param>
+  private static bool OpenAndRender(string form, string relative, string snapshot, string? original, List<string> rows, bool projectCatalogs = false) {
     var winForms = original is not null;
     var prompts = new SmokePrompts();
-    var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog, loadProjectCatalogs: false);
+    var window = new DesignerWindow(prompts, ToolkitCatalog.Catalog, loadProjectCatalogs: projectCatalogs);
     if (!window.Open(form)) {
       rows.Add($"{relative} | open | Failed");
       return false;

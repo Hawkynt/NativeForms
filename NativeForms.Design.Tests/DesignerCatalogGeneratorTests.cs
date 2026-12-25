@@ -25,6 +25,7 @@ internal sealed class DesignerCatalogGeneratorTests {
     public static partial class SampleCatalog;
 
     /// <summary>A gauge.</summary>
+    [DesignerDefaultEvent("Moved")]
     public class Gauge : OwnerDrawnControl {
       /// <summary>The needle
       /// position, see <see cref="P:Samples.Gauge.Limit"/> and <see langword="null"/>.</summary>
@@ -129,6 +130,10 @@ internal sealed class DesignerCatalogGeneratorTests {
       "Samples.BaseWidget", "Samples.BigGauge", "Samples.DerivedWidget", "Samples.Gauge", "Samples.HiddenOverride",
       "Samples.Holder.Nested", "Samples.Ticker", "Samples.Unlisted",
     }));
+
+  [Test]
+  public void Given_ADefaultEvent_When_Catalogued_Then_TheTypeAndItsDerivedTypesNameIt()
+    => Assert.That((Type("Gauge").DefaultEvent, Type("BigGauge").DefaultEvent, Type("BaseWidget").DefaultEvent), Is.EqualTo(("Moved", "Moved", (string?)null)));
 
   [TestCase("InternalGauge", TestName = "an internal type is not in the toolbox")]
   [TestCase("NestedInInternal", TestName = "a public type nested in an internal one is not in the toolbox")]

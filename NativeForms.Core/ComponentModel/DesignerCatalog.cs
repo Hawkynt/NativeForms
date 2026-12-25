@@ -165,6 +165,9 @@ public sealed class DesignerTypeInfo {
   /// <summary>Creates a new instance (the public parameterless constructor).</summary>
   public Func<object> Factory { get; }
 
+  /// <summary>The event a double-click on the component opens (<see cref="DesignerDefaultEventAttribute"/>), or <see langword="null"/> to let the designer choose.</summary>
+  public string? DefaultEvent { get; init; }
+
   /// <summary>The browsable, settable properties, inherited ones included, most-derived declaration first.</summary>
   public IReadOnlyList<DesignerPropertyInfo> Properties => _properties;
 

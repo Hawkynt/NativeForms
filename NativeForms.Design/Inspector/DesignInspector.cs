@@ -80,6 +80,8 @@ public sealed class DesignInspector {
   /// <summary>The event a double-click on a component of that type opens, or <see langword="null"/> when it has none.</summary>
   public static string? DefaultEvent(DesignerTypeInfo type) {
     ArgumentNullException.ThrowIfNull(type);
+    if (type.DefaultEvent is { } stated && type.FindEvent(stated) is not null)
+      return stated;
     if (type.Type.IsAssignableTo(typeof(TextBox)) && type.FindEvent("TextChanged") is not null)
       return "TextChanged";
 

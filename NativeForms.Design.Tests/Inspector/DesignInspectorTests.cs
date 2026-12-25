@@ -413,6 +413,16 @@ internal sealed class DesignInspectorTests {
   public void Given_SeveralSelected_When_CreatingAHandler_Then_InvalidOperation()
     => Assert.Throws<InvalidOperationException>(() => InspectorSamples.Inspector(InspectorSamples.Editor, null, "button1", "label1").CreateDefaultHandler());
 
+  [Test]
+  public void Given_ATypeThatNamesItsDefaultEvent_When_Asked_Then_ThatOneIsChosen() {
+    var button = ToolkitCatalog.Catalog.Find("Button")!;
+    var custom = new ComponentModel.DesignerTypeInfo("Shapes.RoundButton", button.Type, "Shapes", "RoundButton", true, button.Factory,
+      [.. button.Properties], [.. button.Events]) { DefaultEvent = "MouseEnter" };
+    var unknown = new ComponentModel.DesignerTypeInfo("Shapes.RoundButton", button.Type, "Shapes", "RoundButton", true, button.Factory,
+      [.. button.Properties], [.. button.Events]) { DefaultEvent = "NoSuchEvent" };
+    Assert.That((DesignInspector.DefaultEvent(custom), DesignInspector.DefaultEvent(unknown)), Is.EqualTo(("MouseEnter", "Click")));
+  }
+
   [TestCase("Button", "Click")]
   [TestCase("CheckBox", "CheckedChanged")]
   [TestCase("TextBox", "TextChanged")]

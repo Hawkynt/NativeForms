@@ -664,12 +664,13 @@ duplicate type and a simple name that two catalogs share resolves only by its fu
 designer has no catalog for still round-trips through the code model; the design surface shows it as
 a labelled placeholder box.
 
-Shape what the designer shows with four attributes. They are metadata only, so trimming removes them
+Shape what the designer shows with five attributes. They are metadata only, so trimming removes them
 from an app that never builds a catalog:
 
 ```csharp
 [DesignerCategory("Gauges")]                     // toolbox group; default Controls or Components
 [DesignerIcon("Progress")]                       // toolbox icon; default the type name
+[DesignerDefaultEvent("ValueChanged")]           // the event a double-click handles; default Click
 public class Gauge : OwnerDrawnControl {
   /// <summary>The needle position.</summary>    // becomes the property's description
   [DesignerCategory("Behavior")]                 // property-grid category; default Misc
@@ -906,7 +907,8 @@ A method is compatible when it returns `void`, is not static or generic, and tak
 `(object sender, TArgs e)`, where `TArgs` is the event's argument type or `EventArgs`. The types are
 compared by name, since nothing is compiled.
 
-A double-click on an event row, or on a component (its default event: `Load` for a form, `Tick`,
+A double-click on an event row, or on a component (its default event: the one its type names with
+`[DesignerDefaultEvent]`, else `Load` for a form, `Tick`,
 `CheckedChanged`, `SelectedIndexChanged`, `ValueChanged`, `TextChanged` for a text box, else `Click`),
 opens the wired handler. When there is none, it creates one, as one undo step:
 
@@ -2034,15 +2036,19 @@ in the same folder. Each run replaces the toolkit packages in that cache and kee
 A member mapped in the same change therefore compiles before its package is released. Without
 `PackageVersion` the converter references the released packages.
 
-The eight inputs are the five markup examples above plus the following MIT-licensed WinForms examples.
+The eleven inputs are the five markup examples above, the following MIT-licensed WinForms examples, and three
+samples of the repository's own under `tests/import-corpus/local` for the shapes those lack.
 
 | Source | Coverage |
 |---|---|
 | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/upgrades/matching-game-netframework/winforms/cs) | Matching Game, a legacy solution with two projects, a timer and a table of clickable labels |
 | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/datagridview/CSWinFormDataGridView) | Five DataGridView forms, including custom columns, paging and editing controls |
 | [dotnet/winforms](https://github.com/dotnet/winforms/tree/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/pkg/Microsoft.Dotnet.WinForms.ProjectTemplates/content/WinFormsControlLibrary-CSharp/net6.0) | UserControl class library template |
+| `local/controls/Shapes` | A control library: a `Button` and a `TextBox` subclass and a `Control` with overrides, extra properties and designer attributes |
+| `local/composite/AddressBook` | A user control with its own `.Designer.cs`, `Load` and categorized properties, hosted on a form |
+| `local/inherit/Editor` | A base form with private and protected controls and a derived form that edits the inherited ones |
 
-These eight inputs form the core set, which CI runs on every change. The script checks all 17 converted
+These eleven inputs form the core set, which CI runs on every change. The script checks all 21 converted
 forms and user controls on each host. Linux and Windows also run the
 designer smoke test on a copy, capture the form before editing and verify save and reopen. macOS
 uses the managed renderer. Find the PNGs, full migration reports and `actual.txt` files under
@@ -2292,6 +2298,56 @@ close but not exact. Check forms with other fonts on the surface. In code-behind
 **Implicit usings.** A .NET 6+ project usually turns on `<ImplicitUsings>`. The importer then checks
 the converted code with the SDK's implicit usings, as the real build does.
 `WinFormsConverter.Convert(..., implicitUsings: true)` does the same in memory.
+
+### Custom controls, user controls and inherited forms
+
+A project's own controls keep their class and derive from the toolkit counterpart of their WinForms
+base (#472): `class RoundButton : Button` stays a toolkit `Button`, and a class deriving from
+`Control` itself becomes an `OwnerDrawnControl`, which paints through `OnPaint` and `IGraphics`.
+`ScrollableControl` and `ContainerControl` become `Panel`, and `UserControl` the toolkit's
+`UserControl`, whose `Load` runs once when it first gets its handle, as in WinForms.
+
+Each override of a WinForms member is translated in one of three ways:
+
+| WinForms override | Converted |
+|---|---|
+| The toolkit has the same overridable member (`OnClick`, `OnPaint`, `OnTextChanged`, `OnKeyPress`, `OnResize`, `OnHandleCreated`, `DefaultSize`, …) | Kept as an override. |
+| The toolkit raises an event of the name instead (`OnMouseEnter`, `OnLayout`, …) | The method becomes `virtual`, its `base.` call is removed, and each constructor first relays the event to it: `this.MouseEnter += (_, e) => this.OnMouseEnter(e);`. A class without a constructor gets one. |
+| Native-only (`CreateParams`, `WndProc`, `DefWndProc`, `CreateHandle`, `ProcessCmdKey`, `ProcessDialogKey`, `OnPaintBackground`, …) | Kept under `#if WINFORMS_ORIGINAL` and reported with the reason. |
+
+`SetStyle`, `UpdateStyles`, `DoubleBuffered` and `ResizeRedraw` are dropped: an owner-drawn control
+always paints itself double-buffered and repaints when resized. `new Font(font, style)` becomes
+`font.WithStyle(style)`. A GDI+ `OnPaint` body stays under `#if WINFORMS_ORIGINAL` and is reported.
+
+Designer attributes become the toolkit's, without reflection:
+
+| WinForms attribute | Converted |
+|---|---|
+| `[Category]` | `[DesignerCategory]` |
+| `[Browsable]`, `[ToolboxItem(false)]`, `[DesignerSerializationVisibility(Hidden)]` | `[DesignerBrowsable]` (`false` for the last two) |
+| `[DefaultValue(value)]` | `[DesignerDefault(value)]`; the `(type, text)` form is dropped |
+| `[DefaultEvent]` | `[DesignerDefaultEvent]`, the event a double-click on the control creates a handler for |
+| `[Description]` | the member's `<summary>`, unless it already has one |
+| `[DefaultProperty]`, `[ToolboxItem]`, `[ToolboxBitmap]`, other `[DesignerSerializationVisibility]` | dropped |
+| `[Designer]`, `[Editor]` | dropped and reported: the designer has no custom designers or editors |
+| `[TypeConverter]`, `[Localizable(true)]` | kept and reported |
+
+Opened in the designer, the converted classes are in the toolbox with their categories, descriptions
+and defaults; a user control shows its own design on every form that hosts it.
+
+**Inherited forms.** A form or user control may derive from another designed class of the project
+(`class EditForm : BaseForm`). The derived `.Designer.cs` only touches the base's `protected`,
+`internal` or `public` controls; the importer converts those statements against the base's fields
+and does not recreate them. In the designer, the derived form opens with the base's controls laid
+out first (`DesignInheritance.FindBase`, any depth), as in Visual Studio:
+
+- A reachable inherited control can be moved, resized and edited; the change is written to the
+  derived `.Designer.cs`, never to the base.
+- A `private` one is locked: it shows, but its properties and events cannot be changed, it cannot be
+  moved, and nothing can be dropped into it.
+- No inherited control can be deleted, renamed or reparented; the command names the base to change instead.
+
+The base layout comes from the base's own `.Designer.cs`; edit the base form to change it.
 
 ### Imported resources
 

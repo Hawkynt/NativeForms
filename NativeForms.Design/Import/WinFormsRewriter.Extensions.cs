@@ -7,6 +7,8 @@ namespace Hawkynt.NativeForms.Design;
 
 internal sealed partial class WinFormsRewriter {
   public override SyntaxNode? VisitSimpleBaseType(SimpleBaseTypeSyntax node) {
+    if (this.CustomBase(node) is { } custom)
+      return custom;
     if (_metroForm && node.Type.ToString() is "MetroForm" or "MetroFramework.Forms.MetroForm") {
       this.Record(node, "MetroForm", "Use Form. The third-party Metro theme needs a NativeForms equivalent.", MigrationOutcome.Fallback);
       return node.WithType(ParseTypeName("global::" + Toolkit + ".Form").WithTriviaFrom(node.Type));
@@ -21,7 +23,7 @@ internal sealed partial class WinFormsRewriter {
       return this.KeepOriginal(node, type.Name, "NativeForms uses column kinds and typed selectors. Port custom cell behaviour to the column.");
     var enclosing = _clickableLabels;
     _clickableLabels = null;
-    var rewritten = this.MarkBindable(node, this.DescribeForPropertyGrid(node, (ClassDeclarationSyntax)base.VisitClassDeclaration(node)!));
+    var rewritten = this.MarkBindable(node, this.DescribeForPropertyGrid(node, this.DesignerAttributesOf(node, this.AddRelays(node, (ClassDeclarationSyntax)base.VisitClassDeclaration(node)!))));
     var needsClicks = _clickableLabels is not null;
     _clickableLabels = enclosing;
     if (!needsClicks)

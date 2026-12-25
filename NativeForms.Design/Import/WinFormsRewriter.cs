@@ -273,6 +273,11 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         && model.GetTypeInfo(width.Expression).Type?.SpecialType == SpecialType.System_Int32
         && model.GetTypeInfo(height.Expression).Type?.SpecialType == SpecialType.System_Int32)
       return ParseExpression($"global::{Shim}.Bitmaps.Create({result.ArgumentList!.Arguments[0]}, {result.ArgumentList.Arguments[1]})").WithTriviaFrom(node);
+    if (source == "System.Drawing.Font" && node.ArgumentList?.Arguments is [var prototype, _] && result.ArgumentList!.Arguments is [_, var style]
+        && model.GetTypeInfo(prototype.Expression).Type?.ToDisplayString() == "System.Drawing.Font") {
+      this.Record(node, "Font", "Use WithStyle: a NativeForms font is immutable and derives a styled copy.");
+      return ParseExpression($"({this.Visit(prototype.Expression)}).WithStyle({style.Expression})").WithTriviaFrom(node);
+    }
     if (source == "System.Drawing.Font" && result.ArgumentList is { Arguments.Count: > 3 } font) {
       this.Record(node, "Font", "Keep family, point size and style. Check the original graphics unit and character set.");
       return result.WithArgumentList(font.WithArguments(SeparatedList(font.Arguments.Take(3))));

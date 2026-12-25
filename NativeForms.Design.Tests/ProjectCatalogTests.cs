@@ -47,6 +47,7 @@ internal sealed class ProjectCatalogTests {
     /// <summary>A round gauge.</summary>
     [DesignerCategory("Gauges")]
     [DesignerIcon("Progress")]
+    [DesignerDefaultEvent("Overflow")]
     public class Gauge : Panel {
       /// <summary>The largest value the <see cref="Gauge"/> shows.</summary>
       public int Maximum { get; set; } = 100;
@@ -59,6 +60,8 @@ internal sealed class ProjectCatalogTests {
       public event EventHandler? Overflow;
       public event EventHandler<MouseEventArgs>? Pressed;
     }
+
+    public class BigGauge : Gauge;
     """;
 
   [Test]
@@ -123,6 +126,8 @@ internal sealed class ProjectCatalogTests {
       Assert.That(gauge.FindEvent("Overflow")!.ArgumentsTypeName, Is.EqualTo("System.EventArgs"));
       Assert.That(gauge.FindEvent("Pressed")!.ArgumentsTypeName, Is.EqualTo("Hawkynt.NativeForms.MouseEventArgs"));
       Assert.That(gauge.FindEvent("Click"), Is.Not.Null, "the toolkit base's events follow");
+      Assert.That(gauge.DefaultEvent, Is.EqualTo("Overflow"), "[DesignerDefaultEvent] is read from source");
+      Assert.That(ProjectCatalog.Load(project).Find("Acme.BigGauge")!.DefaultEvent, Is.EqualTo("Overflow"), "and inherited");
     });
   }
 

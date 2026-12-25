@@ -30,3 +30,6 @@ tests/import-corpus/baselines/*.txt
 !tests/import-corpus/baselines/maui.txt
 !tests/import-corpus/baselines/winui.txt
 !tests/import-corpus/baselines/web.txt
+!tests/import-corpus/baselines/custom-controls.txt
+!tests/import-corpus/baselines/custom-composite.txt
+!tests/import-corpus/baselines/custom-inherit.txt

@@ -407,6 +407,9 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
       var category = OwnStringArgument(type, "DesignerCategoryAttribute") ?? (isControl ? "Controls" : "Components");
       var toolbox = OwnBoolArgument(type, "DesignerBrowsableAttribute") ?? true;
       var icon = OwnStringArgument(type, "DesignerIconAttribute") ?? type.Name;
+      string? defaultEvent = null;
+      for (var t = type; t is not null && defaultEvent is null; t = t.BaseType)
+        defaultEvent = OwnStringArgument(t, "DesignerDefaultEventAttribute");
 
       sb.AppendLine();
       sb.Append("        private static ").Append(Model).Append("DesignerTypeInfo __DesignerType")
@@ -421,17 +424,20 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
       sb.Append("            new ").Append(Model).Append("DesignerEventInfo[] {");
       AppendIndices(sb, "__DesignerMembers.E", events);
       if (extenders.Count == 0) {
-        sb.AppendLine(" });");
-        return;
+        sb.Append(" })");
+      } else {
+        sb.AppendLine(" },");
+        sb.Append("            new ").Append(Model).AppendLine("DesignerExtenderInfo[]");
+        sb.AppendLine("            {");
+        foreach (var extender in extenders)
+          sb.Append("                ").Append(extender).AppendLine(",");
+
+        sb.Append("            })");
       }
 
-      sb.AppendLine(" },");
-      sb.Append("            new ").Append(Model).AppendLine("DesignerExtenderInfo[]");
-      sb.AppendLine("            {");
-      foreach (var extender in extenders)
-        sb.Append("                ").Append(extender).AppendLine(",");
-
-      sb.AppendLine("            });");
+      if (defaultEvent is not null)
+        sb.Append(" { DefaultEvent = ").Append(Quote(defaultEvent)).Append(" }");
+      sb.AppendLine(";");
     }
 
     private static void AppendIndices(StringBuilder sb, string prefix, List<int> indices) {

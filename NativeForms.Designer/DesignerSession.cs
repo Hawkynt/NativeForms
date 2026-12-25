@@ -118,8 +118,10 @@ internal sealed class DesignerSession {
       (code, codeEncoding) = TextFile.Read(paths.CodeFile);
 
     var document = DesignDocument.Parse(text);
-    if (!document.HasErrors && CodeBehind.RootType(code, document.Header) is { } rootType && rootType != document.RootType)
-      document = DesignDocument.Parse(text, rootType: rootType);
+    // A form derived from another of the project's forms shows the base's controls (visual inheritance).
+    var baseDesign = document.HasErrors ? null : DesignInheritance.FindBase(paths.DesignerFile, code, paths.Project);
+    if (!document.HasErrors && (baseDesign is not null || CodeBehind.RootType(code, document.Header) is { } rootType && rootType != document.RootType))
+      document = DesignDocument.Parse(text, rootType: CodeBehind.RootType(code, document.Header), baseDesign: baseDesign);
 
     if (document.HasErrors) {
       var errors = document.Diagnostics.Where(d => d.IsError).Take(5).Select(d => $"  {d}");

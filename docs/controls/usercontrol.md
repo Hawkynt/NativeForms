@@ -38,6 +38,7 @@ Everything of [`Panel`](panel.md) — including the scroll members (`AutoScroll`
 | `AutoValidateChanged` | event | Raised after `AutoValidate` was assigned a different value. |
 | `ValidateChildren()` / `ValidateChildren(ValidationConstraints)` | method | Validates its controls in tab order, as [`Form.ValidateChildren`](form.md). |
 | `Validate()` / `Validate(bool)` | method | Validates the focused control inside it and its containers up to this one, as [`Form.Validate`](form.md); `true` when the focus is elsewhere. |
+| `Load` | `EventHandler` | Raised once, when the user control first gets its handle (shown on a realized form), as in WinForms. Override `OnLoad` in a subclass. |
 
 `UserControl` itself is not in the designer's toolbox (`[DesignerBrowsable(false)]`); the types derived
 from it are.

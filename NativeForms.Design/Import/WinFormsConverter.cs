@@ -75,6 +75,7 @@ public static class WinFormsConverter {
 
     // After the split, so a single-file form counts as designed too.
     var designed = keepFrameworkFont ? DesignedTypes(files) : null;
+    var inheritance = Inheritance(files);
     foreach (var file in files.Keys.Order(StringComparer.Ordinal).ToList()) {
       cancellationToken.ThrowIfCancellationRequested();
       var designer = files[file];
@@ -100,11 +101,12 @@ public static class WinFormsConverter {
         continue;
       }
 
-      if (rootType == "UserControl")
+      var inherited = inheritance.GetValueOrDefault(file);
+      if (rootType == "UserControl" || inherited?.RootType == Forms + "UserControl")
         controls.Add(file);
       forms.Add(file);
       var withDefaults = WinFormsDefaults.Apply(file, designer, mapping, report);
-      var fallback = WinFormsFallbacks.Apply(file, withDefaults, codeFile, code, mapping, report);
+      var fallback = WinFormsFallbacks.Apply(file, withDefaults, codeFile, code, mapping, report, inherited);
       files[file] = fallback.Designer;
       if (fallback.CodeBehind.Length > 0)
         files[codeFile] = fallback.CodeBehind;
@@ -207,6 +209,62 @@ public static class WinFormsConverter {
         names.Add(DesignDocument.Parse(designer).Header.Name);
 
     return names;
+  }
+
+  private const string Forms = "System.Windows.Forms.";
+
+  private sealed record Designed(string File, string Name, string FullName, string? Base, IReadOnlyList<(string Name, string Type, bool Reachable)> Fields);
+
+  /// <summary>
+  /// The forms and user controls of the project that derive from another one of them (EditForm : BaseForm), by
+  /// designer file: the WinForms type the chain ends in and the bases' designer fields they can reach. A derived
+  /// designer file only sets inherited controls (this.okButton.Text = …); their types come from the base's file.
+  /// </summary>
+  private static Dictionary<string, WinFormsInheritance> Inheritance(IReadOnlyDictionary<string, string> sources) {
+    List<Designed> designed = [];
+    foreach (var (file, text) in sources) {
+      if (!file.EndsWith(DesignerSuffix, StringComparison.OrdinalIgnoreCase) || !text.Contains("InitializeComponent", StringComparison.Ordinal))
+        continue;
+      var type = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()
+        .FirstOrDefault(c => c.Members.OfType<MethodDeclarationSyntax>().Any(m => m.Identifier.ValueText == "InitializeComponent"));
+      if (type is null)
+        continue;
+      var ns = string.Join('.', type.Ancestors().OfType<BaseNamespaceDeclarationSyntax>().Reverse().Select(n => n.Name.ToString()));
+      var code = sources.GetValueOrDefault(file[..^DesignerSuffix.Length] + ".cs", "");
+      var baseType = type.BaseList?.Types.FirstOrDefault()?.Type
+        ?? CSharpSyntaxTree.ParseText(code).GetCompilationUnitRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()
+          .FirstOrDefault(c => c.Identifier.ValueText == type.Identifier.ValueText && c.BaseList is not null)?.BaseList!.Types[0].Type;
+      var fields = type.Members.OfType<FieldDeclarationSyntax>().SelectMany(f => f.Declaration.Variables.Select(v => (
+        v.Identifier.ValueText, f.Declaration.Type.ToString().Replace("global::", "", StringComparison.Ordinal),
+        f.Modifiers.Any(m => m.Kind() is SyntaxKind.ProtectedKeyword or SyntaxKind.InternalKeyword or SyntaxKind.PublicKeyword)))).ToList();
+      designed.Add(new(file, type.Identifier.ValueText, ns.Length == 0 ? type.Identifier.ValueText : ns + "." + type.Identifier.ValueText,
+        baseType?.ToString().Replace("global::", "", StringComparison.Ordinal), fields));
+    }
+
+    Designed? Find(Designed of, string name)
+      => designed.FirstOrDefault(d => d != of && d.FullName == name) ?? designed.FirstOrDefault(d => d != of && (d.Name == name || d.FullName.EndsWith("." + name, StringComparison.Ordinal)));
+
+    Dictionary<string, WinFormsInheritance> result = new(ProjectImporter.Paths);
+    foreach (var type in designed) {
+      if (type.Base is not { } name || Find(type, name) is null)
+        continue;
+      Dictionary<string, string> fields = new(StringComparer.Ordinal);
+      var current = type;
+      var root = Forms + "Form";
+      for (var depth = 0; depth < 16 && current.Base is { } next; ++depth) {
+        if (Find(current, next) is not { } parent) {
+          var simple = next[(next.LastIndexOf('.') + 1)..];
+          root = simple is "Form" or "UserControl" ? Forms + simple : next;
+          break;
+        }
+        foreach (var (field, fieldType, reachable) in parent.Fields)
+          if (reachable)
+            fields.TryAdd(field, fieldType);
+        current = parent;
+      }
+      result[type.File] = new(root, fields);
+    }
+    return result;
   }
 
   private static IEnumerable<MetadataReference> SourceReferences(string? directory, MigrationReport report) {
