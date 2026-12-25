@@ -3554,11 +3554,18 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       and event declarations; `+= new D(m)` and `-= new D(m)` become the method group; `Invoke`/`BeginInvoke(new D(m))`
       with a parameterless project delegate passes `m` to the `Action` overload. Each converted form compiles
       (`WinFormsCodeTests`).
-- [ ] Runtime API left for later (#471): `InputLanguage` and `Form.Deactivate` (#530), `CreateGraphics` (#470),
-      the `LinkLabelLinkClickedEventArgs.Link`, `WebBrowserNavigatedEventArgs.Url`, `SplitterEventArgs`,
-      `ToolStripDropDownClosedEventArgs.CloseReason` and `ItemDragEventArgs.Button` adapters, `WndProc`,
-      `SetStyle`, `ISupportInitialize` in code-behind, `ClientRectangle`; `ThreadException` from GTK and Cocoa native
-      signal callbacks; synthesized `SendKeys` on GTK and Cocoa.
+- [x] Runtime API follow-ups (#578): `Control.ClientRectangle` (a form's from `ClientSize`); `InputLanguage`
+      `CurrentInputLanguage` (settable), `DefaultInputLanguage`, `InstalledInputLanguages` and `FromCulture` through
+      an optional backend seam (Win32 keyboard layouts, the current culture elsewhere); in code-behind the
+      `WebBrowser` navigation arguments' `Url` as a `Uri`, `GetStyle` of the styles the canvas always has as `true`
+      (any other reported), and the `LinkLabelLinkClickedEventArgs.Link`, `SplitterEventArgs`,
+      `ToolStripDropDownClosedEventArgs.CloseReason`, `ItemDragEventArgs.Button`, `SetStyle`/`UpdateStyles`,
+      `ISupportInitialize`, `Activated`/`Deactivate` and `InputLanguageChanged` uses in the ratchet sample
+      (`tests/import-corpus/runtime/RuntimeApi/EventsForm.cs`), all converting unguarded (`WinFormsRuntimeApiTests`,
+      `RuntimeApiTests`).
+- [ ] Runtime API left for later (#471, #578): `CreateGraphics` (#470), `WndProc` overrides and
+      `Application.AddMessageFilter` (`IMessageFilter`, `Message`); `ThreadException` from GTK and Cocoa native
+      signal callbacks; synthesized `SendKeys` on GTK and Cocoa; the Cocoa runtime services on a real Mac.
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

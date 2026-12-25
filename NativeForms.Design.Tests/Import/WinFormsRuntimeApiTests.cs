@@ -260,6 +260,54 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void Event_arguments_of_links_navigation_splitters_drop_downs_and_drags_convert_unguarded() {
+    var code = Converts("""
+          var link = new LinkLabel();
+          link.LinkClicked += Clicked;
+          var browser = new WebBrowser();
+          browser.Navigated += Navigated;
+          var split = new SplitContainer();
+          split.SplitterMoved += Moved;
+          var menu = new ContextMenuStrip();
+          menu.Closed += Closed;
+          var list = new ListView();
+          list.ItemDrag += Dragged;
+      """, """
+          void Clicked(object sender, LinkLabelLinkClickedEventArgs e) { e.Link.Visited = true; label.Text = e.Link.LinkData as string; }
+          void Navigated(object sender, WebBrowserNavigatedEventArgs e) { label.Text = e.Url.Host + e.Url; }
+          void Moved(object sender, SplitterEventArgs e) { label.Text = $"{e.SplitX},{e.SplitY} {e.X},{e.Y}"; }
+          void Closed(object sender, ToolStripDropDownClosedEventArgs e) { if (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked) label.Text = "picked"; }
+          void Dragged(object sender, ItemDragEventArgs e) { if (e.Button == MouseButtons.Left) DoDragDrop(e.Item, DragDropEffects.Move); }
+      """);
+    Assert.That(code, Does.Contain("new global::System.Uri(e.Url, global::System.UriKind.RelativeOrAbsolute).Host"));
+  }
+
+  [Test]
+  public void Client_rectangle_control_styles_and_input_language_convert_unguarded() {
+    var code = Converts("""
+          SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
+          UpdateStyles();
+          var buffered = GetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw);
+          var screen = RectangleToScreen(ClientRectangle);
+          label.Text = $"{buffered} {screen} {button.ClientRectangle.Width}";
+          var language = InputLanguage.CurrentInputLanguage;
+          label.Text = language.Culture.Name + InputLanguage.DefaultInputLanguage.LayoutName + InputLanguage.InstalledInputLanguages.Count;
+          InputLanguage.CurrentInputLanguage = InputLanguage.FromCulture(language.Culture) ?? language;
+          ((System.ComponentModel.ISupportInitialize)box).BeginInit();
+          ((System.ComponentModel.ISupportInitialize)box).EndInit();
+      """);
+    Assert.That(code, Does.Contain("var buffered = true;").And.Not.Contain("SetStyle").And.Not.Contain("UpdateStyles"));
+  }
+
+  [Test]
+  public void GetStyle_of_a_style_the_canvas_does_not_have_is_reported() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Main.cs"] = "using System.Windows.Forms; class Main : Control { bool Selectable() => GetStyle(ControlStyles.Selectable); }",
+    }, WinFormsReference.Instance.Folder);
+    Assert.That(result.Report.Items.Any(i => i.Item == "GetStyle" && i.Outcome == MigrationOutcome.NeedsAttention && i.Detail.Contains("UserPaint", StringComparison.Ordinal)), Is.True);
+  }
+
+  [Test]
   public void Clipboard_members_convert_unguarded() {
     Converts("""
           Clipboard.SetText("hello");

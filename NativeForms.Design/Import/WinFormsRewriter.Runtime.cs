@@ -38,6 +38,31 @@ internal sealed partial class WinFormsRewriter {
       }
     }
 
+    // The WebBrowser navigation arguments carry a Uri; the toolkit's WebView ones the address as a string (#578).
+    if (model.GetSymbolInfo(node).Symbol is IPropertySymbol { Name: "Url", ContainingType: { } navigation }
+        && navigation.ToDisplayString() is Forms + ".WebBrowserNavigatedEventArgs" or Forms + ".WebBrowserNavigatingEventArgs" or Forms + ".WebBrowserDocumentCompletedEventArgs"
+        && !IsWritten(node)) {
+      this.Record(node, navigation.Name + ".Url", "Make a Uri of the address the toolkit passes as a string.");
+      return ParseExpression($"new global::System.Uri({this.Visit(node.Expression)}.Url, global::System.UriKind.RelativeOrAbsolute)").WithTriviaFrom(node);
+    }
+
     return null;
+  }
+
+  // ControlStyles the toolkit's canvas always has: it paints through OnPaint, double-buffered, and repaints when resized.
+  private const int CanvasStyles = 0x2 /* UserPaint */ | 0x10 /* ResizeRedraw */ | 0x2000 /* AllPaintingInWmPaint */
+    | 0x10000 /* DoubleBuffer */ | 0x20000 /* OptimizedDoubleBuffer */;
+
+  /// <summary><c>GetStyle</c> of a style the toolkit's canvas always has, as <see langword="true"/>; or <see langword="null"/> (#578).</summary>
+  private ExpressionSyntax? ControlStyleQuery(InvocationExpressionSyntax node) {
+    if (model.GetSymbolInfo(node).Symbol is not IMethodSymbol { Name: "GetStyle", ContainingType: { } owner } || owner.ToDisplayString() != Forms + ".Control"
+        || node.ArgumentList.Arguments is not [var flag])
+      return null;
+    if (model.GetConstantValue(flag.Expression) is not { HasValue: true, Value: int styles } || (styles & ~CanvasStyles) != 0) {
+      this.Record(node, "GetStyle", "NativeForms has no ControlStyles. Only UserPaint, ResizeRedraw, AllPaintingInWmPaint, DoubleBuffer and OptimizedDoubleBuffer, which its canvas always has, convert.", MigrationOutcome.NeedsAttention);
+      return null;
+    }
+    this.Record(node, "GetStyle", "NativeForms has no ControlStyles: an owner-drawn control always paints itself through OnPaint, double-buffered, and repaints when resized.");
+    return LiteralExpression(SyntaxKind.TrueLiteralExpression).WithTriviaFrom(node);
   }
 }
