@@ -147,6 +147,37 @@ internal sealed class WinFormsCodeTests {
   }
 
   [Test]
+  public void A_virtual_grids_cell_value_handlers_carry_over() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["View.cs"] = """
+        using System.Collections.Generic;
+        using System.Windows.Forms;
+        class View : Form {
+          DataGridView grid = new DataGridView();
+          Dictionary<(int, int), object> store = new();
+          View() {
+            grid.VirtualMode = true;
+            grid.Columns.Add("Name", "Name");
+            grid.RowCount = 1000;
+            grid.CellValueNeeded += new DataGridViewCellValueEventHandler(Needed);
+            grid.CellValuePushed += Pushed;
+            grid.NewRowNeeded += (s, e) => { };
+          }
+          void Needed(object sender, DataGridViewCellValueEventArgs e) {
+            e.Value = store.TryGetValue((e.ColumnIndex, e.RowIndex), out var v) ? v : "row " + e.RowIndex;
+          }
+          void Pushed(object sender, DataGridViewCellValueEventArgs e) => store[(e.ColumnIndex, e.RowIndex)] = e.Value;
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(result.Files["View.cs"], Does.Contain("e.Value = store.TryGetValue").And.Not.Contain("#if WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
+  [Test]
   public void A_grid_paint_handler_without_GDI_drawing_carries_over() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["View.cs"] = """

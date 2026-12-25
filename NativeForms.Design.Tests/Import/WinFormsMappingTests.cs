@@ -112,6 +112,12 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_AVirtualGridsCellValueEvents_Then_TheyCarryOver() {
+    foreach (var member in new[] { "CellValueNeeded", "CellValuePushed", "NewRowNeeded" })
+      Assert.That(Mapping.FindEvent("DataGridView", member)!.Note, Does.Contain("VirtualMode").Or.Contain("virtual"), member);
+  }
+
+  [Test]
   public void Given_AGridsPaintEventsAndFrozenRows_Then_TheyCarryOver() {
     foreach (var member in new[] { "CellPainting", "RowPrePaint", "RowPostPaint" })
       Assert.That(Mapping.FindEvent("DataGridView", member)!.Note, Does.Contain("IGraphics"), member);
