@@ -93,7 +93,7 @@ public partial class DataGridView {
   /// <summary>A cell's raw value: the column's <see cref="DataGridViewColumn.ValueSelector"/> over the row item.</summary>
   internal object? GetCellValue(int columnIndex, int rowIndex)
       => (uint)columnIndex < (uint)_columns.Count && (uint)rowIndex < (uint)this.RowSourceCount && this.TryGetRowItem(rowIndex, out var item)
-          ? _columns[columnIndex].ValueSelector(item)
+          ? this.CellValue(_columns[columnIndex], item)
           : null;
 
   /// <summary>The text a cell shows.</summary>
@@ -111,14 +111,7 @@ public partial class DataGridView {
     if (!this.TryGetRowItem(rowIndex, out var item))
       throw new ArgumentOutOfRangeException(nameof(rowIndex));
 
-    var column = _columns[columnIndex];
-    if (column.ValueSetter is { } setter)
-      setter(item, value);
-    else if (column.TextSetter is { } textSetter)
-      textSetter(item, Convert.ToString(value, CultureInfo.CurrentCulture) ?? string.Empty);
-    else if (item is object?[] cells && columnIndex < cells.Length)
-      cells[columnIndex] = value;
-    else
+    if (!this.TryStoreCellValue(columnIndex, item, value))
       throw new NotSupportedException($"Column {columnIndex} has no ValueSetter or TextSetter to store the value through.");
 
     this.InvalidateDisplayText(rowIndex);

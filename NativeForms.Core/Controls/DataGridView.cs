@@ -880,7 +880,7 @@ public partial class DataGridView : OwnerDrawnControl {
         ? new DataGridViewSortCompareEventArgs(column, null, null, -1, -1)
         : null;
     Array.Sort(map, (a, b) => {
-      var result = args is null ? CompareRows(column, items[a], items[b]) : this.CompareRowsThroughEvent(args, column, items[a], items[b], a, b);
+      var result = args is null ? this.CompareRows(column, items[a], items[b]) : this.CompareRowsThroughEvent(args, column, items[a], items[b], a, b);
       return result != 0 ? direction * result : a - b; // ties keep model order
     });
 
@@ -899,12 +899,12 @@ public partial class DataGridView : OwnerDrawnControl {
       this.InvalidateDisplayText();
   }
 
-  private static int CompareRows(DataGridViewColumn column, object? x, object? y) {
+  private int CompareRows(DataGridViewColumn column, object? x, object? y) {
     if (column.SortComparison is { } comparison)
       return comparison(x, y);
 
-    var left = column.ValueSelector(x);
-    var right = column.ValueSelector(y);
+    var left = this.CellValue(column, x);
+    var right = this.CellValue(column, y);
     if (left is null)
       return right is null ? 0 : -1;
     if (right is null)
@@ -1430,7 +1430,7 @@ public partial class DataGridView : OwnerDrawnControl {
     if (IsSetValued(column))
       return SetSummaryText(column, column.CheckedItemsSelector?.Invoke(item));
 
-    var value = column.ValueSelector(item);
+    var value = this.CellValue(column, item);
     if (column.Kind == DataGridViewColumnKind.ListBox && column.ItemDisplaySelector is { } display)
       return display(value);
 
@@ -1497,8 +1497,8 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>The text an editor seeds from: the raw <see cref="DataGridViewColumn.ValueSelector"/>
   /// value — formatting is display-only.</summary>
-  private static string GetEditText(DataGridViewColumn column, object? item)
-      => column.ValueSelector(item)?.ToString() ?? string.Empty;
+  private string GetEditText(DataGridViewColumn column, object? item)
+      => this.CellValue(column, item)?.ToString() ?? string.Empty;
 
   /// <summary>Finds the data row at the given y-coordinate by walking the visible window (skipping
   /// hidden rows, honoring per-row heights). Returns the model index, or -1.</summary>
@@ -3182,7 +3182,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
     switch (column.Kind) {
       case DataGridViewColumnKind.Text: {
-          var editor = new TextBox { Text = GetEditText(column, item), Bounds = cellBounds, TabStop = false };
+          var editor = new TextBox { Text = this.GetEditText(column, item), Bounds = cellBounds, TabStop = false };
           _textEditor = editor;
           this.Controls.Add(editor);
           this.HookEditorDirty(editor);
@@ -3191,7 +3191,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
       case DataGridViewColumnKind.MaskedText: {
           var editor = new MaskedTextBox { Mask = column.Mask, TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Bounds = cellBounds, TabStop = false };
-          editor.Text = GetEditText(column, item); // after the mask, so the seed maps into it
+          editor.Text = this.GetEditText(column, item); // after the mask, so the seed maps into it
           _textEditor = editor;
           this.Controls.Add(editor);
           this.HookEditorDirty(editor);
@@ -3234,7 +3234,7 @@ public partial class DataGridView : OwnerDrawnControl {
           var choices = column.ItemsSelector!(item);
           _editChoices = choices;
           var editor = new DomainUpDown { Bounds = cellBounds, TabStop = false };
-          var current = column.ValueSelector(item);
+          var current = this.CellValue(column, item);
           for (var i = 0; i < choices.Count; ++i)
             editor.Items.Add(ChoiceDisplayText(column, choices[i]));
 
@@ -3852,7 +3852,7 @@ public partial class DataGridView : OwnerDrawnControl {
     _editPopupTop = 0;
 
     _editHoverIndex = -1;
-    var current = column.ValueSelector(item);
+    var current = this.CellValue(column, item);
     for (var i = 0; i < choices.Count; ++i)
       if (Equals(choices[i], current)) {
         _editHoverIndex = i;
@@ -3899,7 +3899,7 @@ public partial class DataGridView : OwnerDrawnControl {
       _editAnchorIndex = _editHoverIndex;
     } else {
       _editItemStates = null;
-      var current = column.ValueSelector(item);
+      var current = this.CellValue(column, item);
       for (var i = 0; i < choices.Count; ++i)
         if (Equals(choices[i], current)) {
           _editHoverIndex = i;

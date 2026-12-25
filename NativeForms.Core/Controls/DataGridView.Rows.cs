@@ -39,6 +39,9 @@ public partial class DataGridView {
     public object? ResizeItem;
     public int ResizeStart;
     public int ResizeStartHeight;
+
+    // The Rows view, made on first use.
+    public DataGridViewRowCollection? Rows;
   }
 
   private RowState? _rowState;
@@ -100,7 +103,7 @@ public partial class DataGridView {
         items.RemoveAt(items.Count - 1);
 
       while (items.Count < value)
-        items.Add(this.NewItemFactory is { } factory ? factory() : new object?[_columns.Count]);
+        items.Add(this.MakeUnboundItem());
     }
   }
 
