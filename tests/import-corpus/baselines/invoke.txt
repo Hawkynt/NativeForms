@@ -51,7 +51,6 @@ FormBackgroundWorker.Designer.cs | this.textBox1.Name | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.textBox1.Size | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.textBox1.TabIndex | Mapped | 1
 FormBackgroundWorker.cs | System.Windows.Forms | Adjusted | 1
-FormInvokeAsync.cs | CS1061 | NeedsAttention | 2
 FormInvokeAsync.cs | System.Windows.Forms | Adjusted | 1
 FormInvokeSync.Designer.cs | AutoScaleDimensions | Mapped | 1
 FormInvokeSync.Designer.cs | AutoScaleMode | Mapped | 1

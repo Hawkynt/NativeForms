@@ -15,7 +15,7 @@
 
 An owner-drawn chart: series of points drawn as lines, areas, columns, bars, pies, scatters, bubbles or candles, in one or more `ChartAreas` with their axes, keyed by `Legends` and headed by `Titles`, in the colours of the theme.
 
-Inherits `OwnerDrawnControl`.
+Inherits `OwnerDrawnControl`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |

@@ -22,7 +22,6 @@ DarkUI/Controls/DarkCheckBox.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkComboBox.cs | Browsable | Adjusted | 4
 DarkUI/Controls/DarkComboBox.cs | CS0103 | NeedsAttention | 2
 DarkUI/Controls/DarkComboBox.cs | DesignerSerializationVisibility | Adjusted | 4
-DarkUI/Controls/DarkComboBox.cs | Dispose | NeedsAttention | 1
 DarkUI/Controls/DarkComboBox.cs | OnInvalidated | NeedsAttention | 1
 DarkUI/Controls/DarkComboBox.cs | OnSelectedValueChanged | Adjusted | 1
 DarkUI/Controls/DarkComboBox.cs | SetStyle | Adjusted | 1
@@ -97,7 +96,6 @@ DarkUI/Controls/DarkScrollBase.cs | OnCreateControl | NeedsAttention | 1
 DarkUI/Controls/DarkScrollBase.cs | OnPreviewKeyDown | Adjusted | 1
 DarkUI/Controls/DarkScrollBase.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkScrollBase.cs | System.Windows.Forms | Adjusted | 1
-DarkUI/Controls/DarkScrollView.cs | OnPaint | NeedsAttention | 1
 DarkUI/Controls/DarkScrollView.cs | OnPaintBackground | NeedsAttention | 1
 DarkUI/Controls/DarkScrollView.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkScrollView.cs | System.Windows.Forms | Adjusted | 1
@@ -125,7 +123,6 @@ DarkUI/Controls/DarkTreeView.cs | Category | Adjusted | 5
 DarkUI/Controls/DarkTreeView.cs | DefaultValue | Adjusted | 5
 DarkUI/Controls/DarkTreeView.cs | Description | Adjusted | 5
 DarkUI/Controls/DarkTreeView.cs | DesignerSerializationVisibility | Adjusted | 4
-DarkUI/Controls/DarkTreeView.cs | Dispose | NeedsAttention | 1
 DarkUI/Controls/DarkTreeView.cs | OnMouseDoubleClick | Adjusted | 1
 DarkUI/Controls/DarkTreeView.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkTreeView.cs | UpdateNodeBounds | NeedsAttention | 1
@@ -370,7 +367,6 @@ DarkUI/Forms/DarkMessageBox.Designer.cs | this.picIcon.Name | Mapped | 1
 DarkUI/Forms/DarkMessageBox.Designer.cs | this.picIcon.Size | Mapped | 1
 DarkUI/Forms/DarkMessageBox.Designer.cs | this.picIcon.TabIndex | Mapped | 1
 DarkUI/Forms/DarkMessageBox.Designer.cs | this.picIcon.TabStop | Mapped | 1
-DarkUI/Forms/DarkMessageBox.cs | CS1061 | NeedsAttention | 1
 DarkUI/Forms/DarkMessageBox.cs | DefaultValue | Adjusted | 1
 DarkUI/Forms/DarkMessageBox.cs | Description | Adjusted | 1
 DarkUI/Forms/DarkMessageBox.cs | System.Windows.Forms | Adjusted | 1
@@ -426,8 +422,8 @@ DarkUI/Win32/ControlScrollFilter.cs | CS0246 | NeedsAttention | 4
 DarkUI/Win32/ControlScrollFilter.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Win32/DockContentDragFilter.cs | CS0246 | NeedsAttention | 4
 DarkUI/Win32/DockContentDragFilter.cs | System.Windows.Forms | Adjusted | 1
-DarkUI/Win32/DockResizeFilter.cs | CS0117 | NeedsAttention | 1
 DarkUI/Win32/DockResizeFilter.cs | CS0246 | NeedsAttention | 4
+DarkUI/Win32/DockResizeFilter.cs | CS1929 | NeedsAttention | 1
 DarkUI/Win32/DockResizeFilter.cs | System.Windows.Forms | Adjusted | 1
 Example/Example.csproj | ../DarkUI/DarkUI.csproj | Mapped | 1
 Example/Example.csproj | AssemblyInfo | Adjusted | 1

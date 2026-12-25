@@ -24,7 +24,7 @@ MaterialSkin/Controls/MaterialFlatButton.cs | OnCreateControl | NeedsAttention |
 MaterialSkin/Controls/MaterialFlatButton.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialFlatButton.cs | Text | NeedsAttention | 1
 MaterialSkin/Controls/MaterialForm.cs | Browsable | Adjusted | 3
-MaterialSkin/Controls/MaterialForm.cs | CS0103 | NeedsAttention | 7
+MaterialSkin/Controls/MaterialForm.cs | CS0103 | NeedsAttention | 6
 MaterialSkin/Controls/MaterialForm.cs | CS0117 | NeedsAttention | 1
 MaterialSkin/Controls/MaterialForm.cs | CS0246 | NeedsAttention | 4
 MaterialSkin/Controls/MaterialForm.cs | CreateParams | NeedsAttention | 1
@@ -69,12 +69,10 @@ MaterialSkin/Controls/MaterialRaisedButton.cs | System.Windows.Forms | Adjusted 
 MaterialSkin/Controls/MaterialRaisedButton.cs | Text | NeedsAttention | 1
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | Browsable | Adjusted | 3
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | CS0103 | NeedsAttention | 1
-MaterialSkin/Controls/MaterialSingleLineTextField.cs | CS0117 | NeedsAttention | 1
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | CS0234 | NeedsAttention | 2
-MaterialSkin/Controls/MaterialSingleLineTextField.cs | CS1061 | NeedsAttention | 13
+MaterialSkin/Controls/MaterialSingleLineTextField.cs | CS1061 | NeedsAttention | 11
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | Control | Adjusted | 1
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | OnCreateControl | NeedsAttention | 1
-MaterialSkin/Controls/MaterialSingleLineTextField.cs | OnPaint | NeedsAttention | 1
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | SetStyle | Adjusted | 1
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialTabControl.cs | Browsable | Adjusted | 3

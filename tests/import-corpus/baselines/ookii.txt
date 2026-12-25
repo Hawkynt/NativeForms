@@ -58,7 +58,6 @@ src/Ookii.Dialogs.WinForms/CredentialDialog.designer.cs | Dispose(bool) | Adjust
 src/Ookii.Dialogs.WinForms/CredentialDialog.designer.cs | components | Mapped | 1
 src/Ookii.Dialogs.WinForms/CredentialDialog.designer.cs | source | Form | 1
 src/Ookii.Dialogs.WinForms/DialogHelper.cs | CS0103 | NeedsAttention | 1
-src/Ookii.Dialogs.WinForms/DialogHelper.cs | CS0117 | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/DialogHelper.cs | CS0234 | NeedsAttention | 2
 src/Ookii.Dialogs.WinForms/DialogHelper.cs | CS1069 | NeedsAttention | 6
 src/Ookii.Dialogs.WinForms/DialogHelper.cs | DrawText | NeedsAttention | 1
