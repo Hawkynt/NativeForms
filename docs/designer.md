@@ -1859,6 +1859,7 @@ The same conversion works from a terminal without a display.
 nativeforms-designer import "My App.sln" --out "My App.NativeForms"
 nativeforms-designer report "My App.NativeForms/migration.json"
 nativeforms-designer import MyApp.csproj --no-build --report changes.md
+nativeforms-designer import Legacy.csproj --code-page 1251
 ```
 
 By default the importer runs `dotnet build` in Release mode on the result. **Build only projects
@@ -1914,7 +1915,8 @@ Importing the converted project again leaves the files untouched.
 Sources from the .NET Framework era are often saved in the system's ANSI code page or as UTF-16.
 The importer reads every C#, resource, project and settings file by its byte-order mark, then as
 UTF-16 without one, the encoding an XML declaration names, or UTF-8, and otherwise in the project's
-`CodePage` or `ProjectImportOptions.LegacyCodePage` (Windows-1252 by default). It saves each such
+`CodePage` or `ProjectImportOptions.LegacyCodePage` (Windows-1252 by default; `--code-page 1253` or
+`--code-page shift_jis` on the command line). It saves each such
 file as UTF-8, with a byte-order mark when the original had one, and reports the encoding it read.
 A file no encoding decodes is copied unchanged, left out of the conversion and reported. The
 in-place backup keeps the original bytes.

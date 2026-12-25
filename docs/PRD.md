@@ -3623,7 +3623,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       UTF-16 without one, an XML-declared code page, UTF-8, else the project's `CodePage` or
       `ProjectImportOptions.LegacyCodePage` (Windows-1252); staged as UTF-8 (with a byte-order mark when the
       original had one) and reported with the encoding read; an undecodable file is reported and skipped
-      instead of ending the import (`SourceEncodingTests`).
+      instead of ending the import (`SourceEncodingTests`). The command line chooses the code page by number or
+      name, `--code-page 1253` or `--code-page shift_jis` (#600, `ImportCommandTests`).
 - [x] Visual Studio .NET 2002/2003 projects (#590): `<VisualStudioProject>` C# projects, from the project or a
       format 8.00 solution, become SDK projects: settings, per-configuration properties, explicit items with
       `SubType`/`DependentUpon`/`Link`, references, project references by GUID within the tree; COM references,

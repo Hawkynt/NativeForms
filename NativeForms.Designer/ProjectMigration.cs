@@ -9,14 +9,18 @@ internal sealed record ImportRequest(string Input, string? OutputDirectory = nul
   /// <summary>Mapping files or folders read over the shipped, profile and project ones (<c>--mapping</c>, #473).</summary>
   public IReadOnlyList<string> Mappings { get; init; } = [];
 
+  /// <summary>The code page of sources without a byte-order mark that are not UTF-8 and whose project sets no
+  /// <c>CodePage</c> (<c>--code-page</c>, #600); <see langword="null"/>: the importer's default, Windows-1252.</summary>
+  public int? LegacyCodePage { get; init; }
+
   /// <inheritdoc/>
   public bool Equals(ImportRequest? other)
-    => other is not null && (this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion)
-      == (other.Input, other.OutputDirectory, other.InPlace, other.ReportPath, other.Build, other.PackageVersion)
+    => other is not null && (this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion, this.LegacyCodePage)
+      == (other.Input, other.OutputDirectory, other.InPlace, other.ReportPath, other.Build, other.PackageVersion, other.LegacyCodePage)
       && this.Mappings.SequenceEqual(other.Mappings);
 
   /// <inheritdoc/>
-  public override int GetHashCode() => HashCode.Combine(this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion, this.Mappings.Count);
+  public override int GetHashCode() => HashCode.Combine(this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion, this.LegacyCodePage, this.Mappings.Count);
 }
 
 internal sealed record MigrationResult(ProjectImportResult Project, string ReportPath, bool? Built);
@@ -68,11 +72,14 @@ internal static partial class ProjectMigration {
     var requested = request.ReportPath is null ? null : Path.GetFullPath(request.ReportPath);
     var input = Path.GetFullPath(request.Input);
     progress?.Report("Converting " + Path.GetFileName(input));
-    var project = await ProjectImporter.ImportAsync(input, new() {
+    var options = new ProjectImportOptions {
       OutputDirectory = request.OutputDirectory, InPlace = request.InPlace, Progress = progress, ReservedReportPath = requested,
       PackageVersion = request.PackageVersion,
       Mappings = request.Mappings.Count == 0 ? null : new WinFormsMappingSources { Files = [.. request.Mappings.Select(Path.GetFullPath)] },
-    }, token).ConfigureAwait(false);
+    };
+    if (request.LegacyCodePage is { } codePage)
+      options = options with { LegacyCodePage = codePage };
+    var project = await ProjectImporter.ImportAsync(input, options, token).ConfigureAwait(false);
     var folder = Path.GetDirectoryName(project.EntryPoint)!;
     if (project.AlreadyImported)
       return PreviousResult(project, folder, requested, token);
