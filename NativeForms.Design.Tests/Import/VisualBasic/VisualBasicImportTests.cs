@@ -118,6 +118,45 @@ internal sealed class VisualBasicImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Declare_becomes_a_library_import_the_project_compiles_with_unsafe_blocks() {
+    this.Write("Names.vbproj", """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <TargetFramework>net8.0-windows</TargetFramework>
+          <StartupObject>Names.Form1</StartupObject>
+          <UseWindowsForms>true</UseWindowsForms>
+        </PropertyGroup>
+        <ItemGroup>
+          <Import Include="System.Drawing" />
+          <Import Include="System.Windows.Forms" />
+        </ItemGroup>
+      </Project>
+      """);
+    this.Write("Form1.vb", FormCode);
+    this.Write("Form1.Designer.vb", FormDesigner);
+    this.Write("Native.vb", """
+      Module Native
+          Declare Auto Function MessageBeep Lib "user32" (ByVal type As UInteger) As Boolean
+      End Module
+      """);
+
+    var result = await this.Import("Names.vbproj");
+
+    var project = XElement.Load(result.EntryPoint);
+    var native = this.Read("Native.cs");
+    Assert.Multiple(() => {
+      Assert.That(native, Does.Contain("[LibraryImport(\"user32\", SetLastError = true)]"));
+      Assert.That(native, Does.Contain("public static partial bool MessageBeep(uint type);"));
+      Assert.That(native, Does.Not.Contain("#if"));
+      // The generated marshalling code is unsafe code.
+      Assert.That(project.Descendants().Where(e => e.Name.LocalName == "AllowUnsafeBlocks").Select(e => e.Value), Is.EqualTo(new[] { "true" }));
+      // The generator implements the partial method in the real build; the preview check must not count it missing.
+      Assert.That(result.Report.Items.Where(i => i.File.EndsWith("Native.cs", StringComparison.Ordinal) && i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.Detail), Is.Empty);
+    });
+  }
+
+  [Test]
   public async Task Legacy_projects_in_a_solution_are_renamed_with_their_references() {
     this.Write("Games.sln", """
 

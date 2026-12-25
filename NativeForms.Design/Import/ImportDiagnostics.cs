@@ -54,7 +54,7 @@ internal static class ImportDiagnostics {
     for (var pass = 0; pass < 4; ++pass) {
       token.ThrowIfCancellationRequested();
       var changed = false;
-      var errors = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource)
+      var errors = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource && !ImplementedByGenerator(d, token))
         .GroupBy(d => d.Location.SourceTree!).Where(g => files.ContainsKey(g.Key.FilePath)).ToArray();
       foreach (var group in errors) {
         var tree = group.Key;
@@ -116,7 +116,8 @@ internal static class ImportDiagnostics {
     }
 
     var syntaxErrors = new Dictionary<SyntaxTree, HashSet<Diagnostic>>();
-    foreach (var error in compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource && files.ContainsKey(d.Location.SourceTree!.FilePath))) {
+    foreach (var error in compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource && files.ContainsKey(d.Location.SourceTree!.FilePath)
+                 && !ImplementedByGenerator(d, token))) {
       var line = error.Location.GetLineSpan();
       var message = error.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
       // The design assembly deliberately has no references to platform backends. The real project
@@ -132,6 +133,15 @@ internal static class ImportDiagnostics {
         (fault ? "The converter left code that does not parse; this is a converter fault, please report it with the original file. " : "Check after restoring the project. ") + message));
     }
   }
+
+  /// <summary>
+  /// Whether the error is a <c>[LibraryImport]</c> partial method without its implementation (CS8795): the SDK's
+  /// generator writes it in the real build, the check does not run that generator (#620).
+  /// </summary>
+  internal static bool ImplementedByGenerator(Diagnostic error, CancellationToken token)
+    => error.Id == "CS8795" && error.Location.SourceTree is { } tree
+      && tree.GetRoot(token).FindNode(error.Location.SourceSpan).FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } method
+      && method.AttributeLists.SelectMany(l => l.Attributes).Any(a => (a.Name is QualifiedNameSyntax q ? q.Right : a.Name).ToString() is "LibraryImport" or "LibraryImportAttribute");
 
   /// <summary>
   /// Runs the generators the toolkit package adds to a converted project's build, so the check sees what they

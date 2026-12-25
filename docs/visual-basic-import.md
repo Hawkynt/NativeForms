@@ -88,7 +88,8 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `My.Resources` | the generated resource accessor (`My Project/Resources.resx`) |
 | `My.Forms.F`, `F.Show()` on a form type (default instance) | static `F.Default` property, created on first use and again after the form is disposed |
 | `My.Computer.FileSystem`, `My.Computer.Clipboard`, `My.Computer.Name`, `My.User.Name`, `My.Application.Info`, … | `File`, `Directory`, `Clipboard`, `Environment` and `Application` calls |
-| `Declare Function` | `[DllImport]` extern method (reported: consider `LibraryImport` for NativeAOT) |
+| `Declare Function`, `Declare Sub` | `[LibraryImport]` `static partial` method with the marshalling Visual Basic gave it: `SetLastError`, the exact name for `Ansi` and `Unicode`, the `W` export of a Windows library for `Auto`, ANSI or UTF-16 strings, `[MarshalAs(UnmanagedType.Bool)]` booleans; the project gets `AllowUnsafeBlocks`. A `StringBuilder`, `Object`, delegate, `ByRef String` or a structure with references keeps a `static extern` `[DllImport]`, reported |
+| `<DllImport>` method with an empty body | the same `[LibraryImport]` with the attribute's `EntryPoint`, `CharSet` and `SetLastError`; `CallingConvention` and other settings a `LibraryImport` lacks keep a `static extern` `[DllImport]` |
 | Comments, `'''` documentation comments, `#Region` | `//`, `///`, `#region` |
 
 The application framework (`MyType` `WindowsForms`, `My Project/Application.myapp` with `MySubMain`)
@@ -115,6 +116,11 @@ converts like any other file.
 - **Runtime functions that rely on Windows or late binding** (`CreateObject`, `GetObject`, `CallByName`,
   `Shell`, `InputBox`, `GetSetting`, …) still call `Microsoft.VisualBasic.Interaction`, and are reported.
 - Optional `Date` parameters default to `DateTime.MinValue`: C# has no date constants.
+- **`ByVal String` of a `Declare`**: Visual Basic hands it over as a buffer and copies what the function wrote
+  back into the string; the `LibraryImport` passes it in only. A function that fills the string needs a
+  `char[]` buffer.
+- **A P/Invoke that keeps a `[DllImport]`** needs the runtime marshalling, which NativeAOT does not have for
+  every type: give it blittable parameters (`IntPtr`, numbers, blittable structures) and a `LibraryImport`.
 
 The converted project references `Microsoft.VisualBasic` only through the .NET runtime itself
 (`Microsoft.VisualBasic.Core`): `Strings`, `Conversions` and `LikeOperator` ship with every .NET.

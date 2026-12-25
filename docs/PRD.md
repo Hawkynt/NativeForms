@@ -3788,6 +3788,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       types. The rest stays as VB under `#if VISUALBASIC_ORIGINAL`, reported with file and line, as are
       late-bound calls. Supported subset in `docs/visual-basic-import.md` (`VbLexerTests`, `VbParserTests`,
       `VbConversionTests`, `VisualBasicImportTests`; corpus `names-vb`, `sudoku-vb`, fctb `TesterVB`).
+- [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
+      a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
+      (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime
+      looked up in a Windows library, ANSI or UTF-16 strings, Win32 `BOOL` booleans); the project gets
+      `AllowUnsafeBlocks`. Parameters the generator cannot marshal (`StringBuilder`, `Object`, delegates, a
+      `Declare`'s `ByRef String`, structures with references) and settings it has no counterpart for
+      (`CallingConvention`, …) keep a `static extern` `[DllImport]`, reported (`VbDeclareTests`,
+      `VisualBasicImportTests`; corpus `passbycode-vb`).
 - [x] WinForms C# conversion (#238, #239). Read designer files and code-behind as a project, keep
       layout and scaling, wire events and components, map grid columns, bind typed source properties
       and register the backends at startup. Check the result with Roslyn and report unsupported APIs.
