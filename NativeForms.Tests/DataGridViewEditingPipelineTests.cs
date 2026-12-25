@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms;
+using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
 
 namespace Hawkynt.NativeForms.Tests;
@@ -432,6 +433,47 @@ internal sealed class DataGridViewEditingPipelineTests {
     Assert.Multiple(() => {
       Assert.That(shown, Is.SameAs(grid.EditingControl));
       Assert.That(shown!.Text, Is.EqualTo("Bob"));
+    });
+  }
+
+  [Test]
+  public void EditingControlShowing_hands_the_cells_inherited_style_and_applies_it_to_the_editor_afterwards() {
+    var grid = MakeGrid(out _);
+    var font = new Font("Serif", 14f);
+    grid.DefaultCellStyle = grid.DefaultCellStyle with { BackColor = Color.LightYellow, Font = font };
+    grid.Columns[1].DefaultCellStyle = grid.Columns[1].DefaultCellStyle with { Alignment = ContentAlignment.MiddleRight };
+    RealizeBackend(grid);
+    DataGridViewCellStyle seen = default;
+    grid.EditingControlShowing += (_, e) => {
+      seen = e.CellStyle;
+      e.CellStyle.ForeColor = Color.DarkRed;
+    };
+
+    grid.BeginEdit(0, 1);
+    var editor = (TextBox)grid.EditingControl!;
+
+    Assert.Multiple(() => {
+      Assert.That(seen.BackColor, Is.EqualTo(Color.LightYellow), "the style the cell inherits");
+      Assert.That(seen.Alignment, Is.EqualTo(ContentAlignment.MiddleRight));
+      Assert.That(editor.BackColor.ToArgb(), Is.EqualTo(Color.LightYellow.ToArgb()));
+      Assert.That(editor.ForeColor, Is.EqualTo(Color.DarkRed), "a handler's change reaches the editor");
+      Assert.That(editor.Font.SizeInPoints, Is.EqualTo(font.SizeInPoints), "the cell's font");
+      Assert.That(editor.TextAlign, Is.EqualTo(ContentAlignment.MiddleRight));
+    });
+  }
+
+  [Test]
+  public void Without_a_style_the_editor_keeps_its_own_look() {
+    var grid = MakeGrid(out _);
+    RealizeBackend(grid);
+    var plain = new TextBox();
+
+    grid.BeginEdit(0, 0);
+    var editor = (TextBox)grid.EditingControl!;
+
+    Assert.Multiple(() => {
+      Assert.That(editor.TextAlign, Is.EqualTo(ContentAlignment.MiddleLeft));
+      Assert.That(editor.BackColor, Is.EqualTo(plain.BackColor));
     });
   }
 

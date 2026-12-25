@@ -426,10 +426,30 @@ public partial class DataGridView {
       this.OnCellValidated(new(rowIndex, columnIndex));
   }
 
-  /// <summary>Hands a freshly hosted editor to <see cref="EditingControlShowing"/>.</summary>
-  private void ShowEditingControl() {
-    if (this.EditingControl is { } editor && this.GetHandler(_editingControlShowingEvent) is not null)
-      this.OnEditingControlShowing(new(editor));
+  /// <summary>
+  /// Hands a freshly hosted editor and the cell's inherited style to <see cref="EditingControlShowing"/>, then gives
+  /// the editor the style's set font, colours and (for a text box) the alignment, as WinForms' editing controls take
+  /// them.
+  /// </summary>
+  private void ShowEditingControl(DataGridViewColumn column, object? item, int rowIndex) {
+    if (this.EditingControl is not { } editor)
+      return;
+
+    var style = this.CellStyle(column, item, rowIndex);
+    if (this.GetHandler(_editingControlShowingEvent) is not null) {
+      var e = new DataGridViewEditingControlShowingEventArgs(editor, style);
+      this.OnEditingControlShowing(e);
+      style = e.CellStyle;
+    }
+
+    if (style.Font is { } font)
+      editor.Font = font;
+    if (!style.BackColor.IsEmpty)
+      editor.BackColor = Color.FromArgb(255, style.BackColor); // a native field cannot show through
+    if (!style.ForeColor.IsEmpty)
+      editor.ForeColor = style.ForeColor;
+    if (editor is TextBox box)
+      box.TextAlign = style.Alignment ?? column.Alignment;
   }
 
   /// <summary>

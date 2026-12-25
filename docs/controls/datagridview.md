@@ -157,7 +157,7 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `DataBindingComplete` | Raised after the rows were filled from `DataSource` and `DataMember`. |
 | `DataError` | Raised when a column's setter throws while an edit is stored; `Cancel` (on by default) keeps the cell editing, `ThrowException` rethrows. Without a handler the exception propagates. |
 | `DefaultValuesNeeded` | Raised when typing into the new row made its item, before it joins `Items`; fill in defaults through `Item`. |
-| `EditingControlShowing` | Raised when a hosted editor is set up over the edited cell, before the user types; `Control` is the editor. |
+| `EditingControlShowing` | Raised when a hosted editor is set up over the edited cell, before the user types; `Control` is the editor, `CellStyle` (by reference) the style it takes afterwards. |
 | `RowsAdded` / `RowsRemoved` | Raised after rows were added to or removed from `Items` (a reset reports the old rows removed and the new ones added), or by a changed `VirtualRowCount`; carry `RowIndex` and `RowCount`. |
 | `RowErrorTextNeeded` | Raised when a row's error text is needed; `ErrorText` starts as `RowErrorTextSelector`'s result. |
 | `CellItemCheck` | Raised before an item's tick flips inside a `CheckedListBox` cell's popup — the grid-side sibling of `CheckedListBox.ItemCheck`, with the same veto shape (reset `NewValue` to `CurrentValue`). `Index` indexes the popup's item list; the cell is the one `SelectedRowIndex`/`CurrentColumnIndex` report while the popup is open. |
@@ -500,9 +500,10 @@ setters), the setter, `CellValueChanged`, `CellValidated`, and
 `CellEndEdit`. A setter that throws raises `DataError` with `Parsing | Commit`: the cell keeps
 editing while `Cancel` stays on (the default), clearing it ends the edit without a write, and
 `ThrowException` or no handler at all lets the exception propagate. `EditingControlShowing` hands
-the hosted editor over before the user types. On the way to the screen `CellFormatting` sees the
-value the column selects and the style the cell inherited: the text it formats is kept until the
-row changes (and is what copying, filtering and auto-sizing see), the style it sets applies at every
+the hosted editor and the cell's inherited `CellStyle` (by reference) over before the user types;
+the font, colours and alignment the style ends with are then given to the editor, as WinForms does.
+On the way to the screen `CellFormatting` sees the value the column selects and the style the cell
+inherited: the text it formats is kept until the row changes (and is what copying, filtering and auto-sizing see), the style it sets applies at every
 paint. `CellStyle` is returned by reference, so `e.CellStyle.BackColor = c` works as in WinForms.
 
 While a cell edits, the edited row's header shows a pencil instead of the marker (`ShowEditingIcon`).
@@ -720,8 +721,9 @@ data model is deliberately different, in service of trim-safety and constant mem
 - **Virtualization is paint-only and always on.** Only the visible row window is painted and
   measured, whatever the row count — so there is no `VirtualMode` and no `CellValueNeeded`; the
   selectors already are the on-demand value source.
-- **`EditingControlShowing` passes no `CellStyle`.** Style the editor through `e.Control`; the active
-  hosted editor is also exposed directly through the `EditingControl` property.
+- **`EditingControlShowing`'s `CellStyle` is a struct returned by reference**, so
+  `e.CellStyle.BackColor = c` works; the active hosted editor is also exposed directly through the
+  `EditingControl` property.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
 - **Cell clicks land on mouse-down**, not mouse-up: selection, `CellClick`, `CellContentClick` and

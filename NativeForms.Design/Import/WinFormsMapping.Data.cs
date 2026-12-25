@@ -730,7 +730,7 @@ public sealed partial class WinFormsMapping {
         SameWith("CellFormatting", "e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint."),
         SameWith("CellParsing", "A value the handler parsed (ParsingApplied), or the text converted to the column's ValueType, is stored through its ValueSetter; otherwise the text goes to its TextSetter."),
         SameWith("DataError", "Raised when a column's setter throws while an edit is stored. Without a handler the exception propagates where WinForms shows a message box."),
-        SameWith("EditingControlShowing", "e.CellStyle is not passed; style the editor through e.Control."),
+        SameWith("EditingControlShowing", "e.CellStyle is a struct returned by reference; the font, colours and alignment it ends with reach the editor."),
         ..Same("AlternatingRowsDefaultCellStyleChanged", "BackgroundColorChanged", "BorderStyleChanged", "CellBorderStyleChanged", "DefaultCellStyleChanged", "GridColorChanged", "RowsDefaultCellStyleChanged"),
         Rename("ColumnHeadersBorderStyleChanged", "ColumnHeaderBorderStyleChanged"),
         Rename("ColumnHeadersDefaultCellStyleChanged", "ColumnHeaderDefaultCellStyleChanged"),

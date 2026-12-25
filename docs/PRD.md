@@ -1105,7 +1105,8 @@ strategy (may differ per platform; note exceptions inline).
         selectors (`DataGridViewCellStyle.Format`/`FormatProvider`/`NullValue`, #448); [x] the WinForms
         editing pipeline (#449): `CellFormatting` (value and by-reference style), `CellParsing`
         (`ParsingApplied` stores through `ValueSetter`), `CellValueChanged`, `CellValidated`, `DataError`
-        on a throwing setter, `EditingControlShowing`, `DataGridViewColumn.ValueType` as `CellParsing`'s
+        on a throwing setter, `EditingControlShowing` (with the by-reference `CellStyle` the editor then
+        takes), `DataGridViewColumn.ValueType` as `CellParsing`'s
         `DesiredType` (the text converted to it; unbound text cells edit without setters),
         `CurrentCellChanged`/`CurrentCellAddress`,
         `StandardTab` cell-to-cell Tab, the editing pencil (`ShowEditingIcon`) and cell and row error

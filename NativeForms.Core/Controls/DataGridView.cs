@@ -3269,7 +3269,7 @@ public partial class DataGridView : OwnerDrawnControl {
     _editColumnIndex = columnIndex;
     this.SetCurrentColumn(columnIndex);
     this.Invalidate();
-    this.ShowEditingControl();
+    this.ShowEditingControl(column, item, rowIndex);
     return true;
   }
 
