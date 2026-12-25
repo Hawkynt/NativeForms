@@ -81,7 +81,7 @@ public sealed partial class GtkToolTipClickThroughTests {
       } catch (Exception exception) {
         observations.Failure = exception.ToString();
       } finally {
-        Application.Exit();
+        form.Close();
       }
     };
     timer.Start();
@@ -91,7 +91,7 @@ public sealed partial class GtkToolTipClickThroughTests {
     watchdog.Tick += (_, _) => {
       watchdog.Stop();
       observations.Failure ??= "The GTK loop never reached the exercise tick.";
-      Application.Exit();
+      form.Close();
     };
     watchdog.Start();
 

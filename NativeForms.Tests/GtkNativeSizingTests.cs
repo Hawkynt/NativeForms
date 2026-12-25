@@ -132,7 +132,7 @@ public sealed partial class GtkNativeSizingTests {
       } catch (Exception exception) {
         measurements.Failure = exception.ToString();
       } finally {
-        Application.Exit();
+        form.Close();
       }
     };
     timer.Start();
@@ -142,7 +142,7 @@ public sealed partial class GtkNativeSizingTests {
     watchdog.Tick += (_, _) => {
       watchdog.Stop();
       measurements.Failure ??= "The GTK loop never reached the measurement tick.";
-      Application.Exit();
+      form.Close();
     };
     watchdog.Start();
 

@@ -92,7 +92,9 @@ public sealed partial class GtkFocusValidationTests {
       } catch (Exception exception) {
         observations.Failure = exception.ToString();
       } finally {
-        Application.Exit();
+        // A modeless form validates before it closes: an entry still invalid would veto the close.
+        valid = true;
+        form.Close();
       }
     };
     timer.Start();
@@ -101,7 +103,8 @@ public sealed partial class GtkFocusValidationTests {
     watchdog.Tick += (_, _) => {
       watchdog.Stop();
       observations.Failure ??= "The GTK loop never reached the exercise tick.";
-      Application.Exit();
+      valid = true;
+      form.Close();
     };
     watchdog.Start();
 
