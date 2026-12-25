@@ -166,7 +166,7 @@ The static services WinForms code-behind reaches for, served by the running back
 | Type | Members | Platforms |
 |---|---|---|
 | `Screen` | `AllScreens` (primary first), `PrimaryScreen`, `FromControl`, `FromHandle`, `FromPoint`, `FromRectangle`, `GetBounds`, `GetWorkingArea`; each with `Bounds`, `WorkingArea`, `Primary`, `DeviceName`, `BitsPerPixel` | `EnumDisplayMonitors`, GDK monitors and their work areas, `NSScreen` frames flipped to a top-left origin. A backend without monitors answers one screen of its screen size |
-| `SystemInformation` | The WinForms metrics: `DoubleClickTime`, `DoubleClickSize`, `DragSize`, `CaptionHeight`, scroll-bar and border sizes, `MonitorCount`, `PrimaryMonitorSize`, `WorkingArea`, `VirtualScreen`, `MouseButtons`, `ComputerName`, `UserName`, `UserDomainName` and more | Win32 asks `GetSystemMetrics` and `SystemParametersInfoW`; GTK its double-click, drag and blink settings; macOS the double-click interval. The rest are the Windows values at 96 DPI |
+| `SystemInformation` | The WinForms metrics: `DoubleClickTime`, `DoubleClickSize`, `DragSize`, `CaptionHeight`, scroll-bar and border sizes, `MonitorCount`, `PrimaryMonitorSize`, `WorkingArea`, `VirtualScreen`, `MenuFont` (the theme font), `MouseButtons`, `ComputerName`, `UserName`, `UserDomainName` and more | Win32 asks `GetSystemMetrics` and `SystemParametersInfoW`; GTK its double-click, drag and blink settings; macOS the double-click interval. The rest are the Windows values at 96 DPI |
 | `Clipboard` | `SetText`, `GetText`, `ContainsText`, `SetImage`, `GetImage`, `ContainsImage`, `SetDataObject`, `GetDataObject` (a `DataObject` with `DataFormats.Text` and `Bitmap`), `Clear` | Images: `CF_DIB` on Win32, a `GdkPixbuf` on GTK, TIFF (read: TIFF or PNG) on macOS, not yet run on a Mac. A backend that cannot carry an image makes `SetImage` throw `NotSupportedException` |
 | `SendKeys` | `Send`, `SendWait`, `Flush`, with the WinForms syntax (`+` `^` `%`, groups, `{ENTER}`, `{F5 3}`, `~`) | Win32 synthesizes the keys with `SendInput`. Elsewhere they go to the focused control: the dialog-key chain, the control's key handling, and characters into a text box |
 
@@ -186,6 +186,8 @@ The static services WinForms code-behind reaches for, served by the running back
 |---|---|
 | `StartupPath` / `ExecutablePath` | The application's folder (no trailing separator) and the path of the process's executable |
 | `ProductName` / `ProductVersion` / `CompanyName` | Read from the executable's version resource, else from the entry assembly beside it; `ProductName` falls back to the executable's name, `ProductVersion` to `1.0.0.0`. Settable |
+| `MessageLoop` | Whether `Run` is active on the calling thread |
+| `RenderWithVisualStyles` | Always `true`: owner-drawn controls paint in the platform theme, the rest are platform widgets |
 | `OpenForms` | The forms currently shown, in the order they opened; indexable by `Name` |
 | `ThreadException` | `System.Threading.ThreadExceptionEventHandler`. While it has a handler, an exception thrown by an event handler, a `Timer` tick, a `BeginInvoke` callback or a posted continuation goes to it instead of ending the loop. Win32 routes every window message through it; on GTK and macOS the native signal callbacks do not yet |
 | `ApplicationExit` | Raised once when `Run` returns |

@@ -364,6 +364,125 @@ internal sealed class RuntimeApiTests {
     Assert.Throws<FormatException>(() => form.EndInvoke(result!));
   }
 
+  // --- The members the wide corpus calls (#578) ---------------------------------------------------
+
+  [Test]
+  public void Right_and_Bottom_are_the_far_edges() {
+    var button = new Button { Bounds = new(10, 20, 75, 23) };
+    Assert.Multiple(() => {
+      Assert.That(button.Right, Is.EqualTo(85));
+      Assert.That(button.Bottom, Is.EqualTo(43));
+    });
+  }
+
+  [Test]
+  public void InvokeAsync_runs_the_work_on_the_loop_and_completes_with_its_result() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    Task? plain = null;
+    Task<int>? value = null;
+    Task? asynchronous = null;
+    Task<string>? asynchronousValue = null;
+    var ran = 0;
+    backend.RunAction = () => {
+      plain = form.InvokeAsync(() => ++ran);
+      value = form.InvokeAsync(() => 42);
+      asynchronous = form.InvokeAsync(async token => { await Task.Yield(); ++ran; });
+      asynchronousValue = form.InvokeAsync(token => ValueTask.FromResult("done"));
+    };
+
+    Application.Run(form, backend);
+    Task.WaitAll([plain!, value!, asynchronous!, asynchronousValue!], TimeSpan.FromSeconds(5));
+
+    Assert.Multiple(() => {
+      Assert.That(ran, Is.EqualTo(2));
+      Assert.That(value!.Result, Is.EqualTo(42));
+      Assert.That(asynchronousValue!.Result, Is.EqualTo("done"));
+    });
+  }
+
+  [Test]
+  public void InvokeAsync_with_a_cancelled_token_does_not_run_the_work() {
+    var ran = false;
+    using var cancelled = new CancellationTokenSource();
+    cancelled.Cancel();
+
+    var task = new Button().InvokeAsync(() => ran = true, cancelled.Token);
+
+    Assert.Multiple(() => {
+      Assert.That(task.IsCanceled, Is.True);
+      Assert.That(ran, Is.False);
+    });
+  }
+
+  [Test]
+  public void Invoke_and_BeginInvoke_pass_their_arguments_evaluated_at_the_call() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    var seen = new List<string>();
+    backend.RunAction = () => {
+      var i = 1;
+      form.BeginInvoke((int n) => seen.Add($"begin {n}"), i);
+      i = 2;
+      form.Invoke((string a, int b) => seen.Add($"{a} {b}"), "invoke", i);
+      form.EndInvoke(form.BeginInvoke((int a, int b, int c) => seen.Add($"{a + b + c}"), 1, 2, 3));
+    };
+
+    Application.Run(form, backend);
+
+    Assert.That(seen, Is.EqualTo(new[] { "begin 1", "invoke 2", "6" }));
+  }
+
+  [Test]
+  public void FromHandle_finds_the_realized_control_of_a_native_handle() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    var button = new Button();
+    form.Controls.Add(button);
+    Control? found = null, child = null, none = null;
+    backend.RunAction = () => {
+      found = Control.FromHandle(button.Handle);
+      child = Control.FromChildHandle(button.Handle);
+      none = Control.FromHandle(0);
+    };
+
+    Application.Run(form, backend);
+
+    Assert.Multiple(() => {
+      Assert.That(found, Is.SameAs(button));
+      Assert.That(child, Is.SameAs(button));
+      Assert.That(none, Is.Null);
+    });
+  }
+
+  [Test]
+  public void MessageLoop_is_true_on_the_loop_thread_while_Run_is_active() {
+    var backend = new HeadlessBackend();
+    var during = false;
+    var other = true;
+    backend.RunAction = () => {
+      during = Application.MessageLoop;
+      other = Task.Run(() => Application.MessageLoop).Result;
+    };
+
+    Application.Run(new Form(), backend);
+
+    Assert.Multiple(() => {
+      Assert.That(during, Is.True);
+      Assert.That(other, Is.False);
+      Assert.That(Application.MessageLoop, Is.False);
+      Assert.That(Application.RenderWithVisualStyles, Is.True);
+    });
+  }
+
+  [Test]
+  public void DefaultFont_and_MenuFont_are_the_theme_font() {
+    Assert.Multiple(() => {
+      Assert.That(Control.DefaultFont, Is.EqualTo(Application.SystemTheme.DefaultFont));
+      Assert.That(SystemInformation.MenuFont, Is.EqualTo(Application.SystemTheme.DefaultFont));
+    });
+  }
+
   [Test]
   public void Invoke_of_a_function_returns_its_result() => Assert.That(new Button().Invoke(() => 42), Is.EqualTo(42));
 
