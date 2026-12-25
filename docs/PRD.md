@@ -3525,9 +3525,17 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `…Given_AMemberOnlyCodeSets…`, `…Given_ASettableMemberOntoAGetterOnlyOne…`).
 - [x] Grid column types (#449): `DataGridViewColumn` and the text box, check box, combo box, button, image and link
       columns have entries onto the toolkit `DataGridViewColumn`, describing the rewriter's unbound column of the
-      matching `Kind`; header, size, sort, style, frozen and `ValueType` members carry over, the ones bound by name
-      (`DataPropertyName`, the combo box's `DataSource`/`DisplayMember`/`ValueMember`/`Items`) are unsupported with
-      the selector to use (`WinFormsMappingTests.Given_AGridColumnType…`, `…Given_AComboBoxColumn…`).
+      matching `Kind`; header, size, sort, style, frozen and `ValueType` members carry over, and so do the combo
+      box's `DataSource`/`DisplayMember`/`ValueMember`/`Items` (`WinFormsMappingTests.Given_AGridColumnType…`,
+      `…Given_AComboBoxColumn…`).
+- [x] Grid column `DataPropertyName` (#449): over a known item type (a typed `BindingSource` or list, a `DataTable` row
+      by column name) it becomes the column's compiled `ValueSelector`, with `TextSetter` or `ValueSetter` and
+      `ValueType` for edits; otherwise it stays, resolved through the items' `[Bindable]` lookup, and is reported
+      with the reason (`BoundColumnImportTests`).
+- [x] Grid combo box column choices (#449): `DisplayMember`/`ValueMember` over a known choice type (the column's typed
+      `BindingSource` or list, a `DataTable` by column name) become the compiled `ItemDisplaySelector` and
+      `ItemValueSelector`, one standing in for the other as in WinForms; otherwise they stay, resolved through the
+      choices' `[Bindable]` lookup, and are reported; `DataSource` and `Items` carry over (`BoundColumnImportTests`).
 - [x] `docs/winforms-import.md` generated from the table (mapped, partial, unsupported per type, with
       properties and events, and the missing types); a test fails when it is stale.
 - [x] Follow-up issues for the NativeForms controls the table lists as missing (#347 to #354).

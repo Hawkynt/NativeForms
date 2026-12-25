@@ -20,6 +20,7 @@ public sealed partial class WinFormsMapping {
   private const string GridColours = "Grid colours and fonts follow the theme (DataGridView cell styles, #448).";
   private const string OwnerDrawGraphics = "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.";
   private const string DataBindingsNote = "Binding objects as in Windows Forms. Where Roslyn knows the data source's item type the importer gives each binding its compiled members (MemberPath), so nothing is looked up at run time; otherwise the names resolve through the items' [Bindable] lookup, and the importer marks the project's classes it binds [Bindable] (and partial).";
+  private const string ChoiceMemberByName = "Where the importer knows the choices' item type it writes the column's compiled ItemDisplaySelector and ItemValueSelector instead, either member standing in for the other as in WinForms; otherwise the name resolves through the choices' [Bindable] lookup.";
   private const string MemberByName = "Where the importer knows the item type it writes the typed SetDisplayMember/SetValueMember instead; otherwise the name resolves through the item's [Bindable] lookup, and an item without one is its own text or value.";
   private const string BindingListChange = "{e}.ChangeType switch { global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Added => global::System.ComponentModel.ListChangedType.ItemAdded, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Removed => global::System.ComponentModel.ListChangedType.ItemDeleted, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Replaced => global::System.ComponentModel.ListChangedType.ItemChanged, global::Hawkynt.NativeForms.ComponentModel.ListChangeType.Moved => global::System.ComponentModel.ListChangedType.ItemMoved, _ => global::System.ComponentModel.ListChangedType.Reset }";
   private const string AntiAliasedPreview = "The preview always draws pages anti-aliased, as every backend draws text and curves; there is no aliased mode to choose.";
@@ -811,7 +812,7 @@ public sealed partial class WinFormsMapping {
         Enum("AutoSizeMode") with { Note = "NotSet and None both follow the grid's AutoSizeColumnsMode; the header and displayed-cell modes measure the visible rows, as AllCells does." },
         Enum("Resizable") with { Note = "NotSet follows the grid's AllowUserToResizeColumns." },
         Enum("SortMode"),
-        Unsupported("DataPropertyName", WinFormsFallback.ConditionalCode, "Columns bind through the reflection-free ValueSelector (and TextSetter or ValueSetter for edits), not by member name."),
+        SameWith("DataPropertyName", "Where the importer knows the grid's item type (a typed BindingSource or list, a DataTable row by column name) it writes the column's compiled ValueSelector, with TextSetter (a string) or ValueSetter and ValueType for edits; otherwise the name resolves through the items' [Bindable] lookup, and the import reports it."),
         SameWith("Visible", "A hidden column takes no space and the current cell leaves it, as in WinForms."),
         SameWith("ToolTipText", "The header's tip, shown while ShowCellToolTips is on; the column's TooltipSelector gives the cells theirs."),
         ..Same("Tag"),
@@ -838,12 +839,12 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map("DataGridViewComboBoxColumn", "DataGridViewColumn", "DataGridViewColumn") with {
-      Note = "Kind ComboBox: the cell offers the choices of ItemsSelector, shown through ItemDisplaySelector, and writes the pick through ValueSetter.",
+      Note = "Kind ComboBox: the cell offers the choices of Items or DataSource (or ItemsSelector), shown through ItemDisplaySelector, holds the ItemValueSelector member of the pick and writes it through ValueSetter.",
       Properties = [
-        Unsupported("DataSource", WinFormsFallback.ConditionalCode, "Return the choices from the column's ItemsSelector."),
-        Unsupported("DisplayMember", WinFormsFallback.ConditionalCode, "Name a choice through the column's ItemDisplaySelector."),
-        Unsupported("ValueMember", WinFormsFallback.ConditionalCode, "Store the member of the picked choice in the column's ValueSetter."),
-        Unsupported("Items", WinFormsFallback.ConditionalCode, "Return a cached list of the choices from the column's ItemsSelector."),
+        SameWith("DataSource", "A list is read live, an IListSource (a DataTable) through its list, any other sequence when set."),
+        SameWith("DisplayMember", ChoiceMemberByName),
+        SameWith("ValueMember", ChoiceMemberByName),
+        SameWith("Items", "The choices while no DataSource is set."),
         Unsupported("AutoComplete", WinFormsFallback.ConditionalCode, "The choice popup does not complete typed text."),
         Unsupported("DisplayStyle", WinFormsFallback.ConditionalCode, "The cell shows the drop-down button while it is current."),
         Unsupported("DisplayStyleForCurrentCellOnly", WinFormsFallback.ConditionalCode, "The cell shows the drop-down button while it is current."),
