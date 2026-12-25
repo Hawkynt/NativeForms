@@ -3538,6 +3538,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `BindingSource` or list, a `DataTable` by column name) become the compiled `ItemDisplaySelector` and
       `ItemValueSelector`, one standing in for the other as in WinForms; otherwise they stay, resolved through the
       choices' `[Bindable]` lookup, and are reported; `DataSource` and `Items` carry over (`BoundColumnImportTests`).
+- [x] Grid `AutoGenerateColumns` (#449): a grid bound to a project class marks it `[Bindable]` and makes its columns
+      with `GenerateColumnsFor<T>`; a bound designer column keeps its `DataPropertyName`, so no field gets a second column;
+      an item type the importer cannot follow is reported (`BoundColumnImportTests`).
 - [x] `docs/winforms-import.md` generated from the table (mapped, partial, unsupported per type, with
       properties and events, and the missing types); a test fails when it is stale.
 - [x] Follow-up issues for the NativeForms controls the table lists as missing (#347 to #354).

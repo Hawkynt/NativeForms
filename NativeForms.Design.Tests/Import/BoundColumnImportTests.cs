@@ -86,13 +86,13 @@ internal sealed class BoundColumnImportTests {
     var designer = result.Files["Shop.Designer.cs"];
 
     Assert.Multiple(() => {
-      Assert.That(designer, Does.Not.Contain("DataPropertyName"), designer);
+      Assert.That(designer, Does.Contain("this.nameColumn.DataPropertyName = \"Name\";"), "kept, so generated columns leave the field out");
       Assert.That(designer, Does.Contain("this.nameColumn.ValueSelector = static item => ((global::Store.Customer)item!).Name;"));
       Assert.That(designer, Does.Contain("this.nameColumn.TextSetter = static (item, text) => ((global::Store.Customer)item!).Name = text;"));
       Assert.That(designer, Does.Contain("this.idColumn.ValueType = typeof(int);"));
       Assert.That(designer, Does.Contain("this.idColumn.ValueSetter = static (item, value) => ((global::Store.Customer)item!).Id = (int)value!;"));
       Assert.That(designer, Does.Contain("this.joinedColumn.ValueSelector = static item => ((global::Store.Customer)item!).Joined;"));
-      Assert.That(designer, Does.Not.Contain("this.joinedColumn.ValueSetter").And.Not.Contain("this.joinedColumn.TextSetter"), "a read-only property is display-only");
+      Assert.That(designer, Does.Contain("this.joinedColumn.ValueSetter = null;").And.Contain("this.joinedColumn.TextSetter = null;"), "a read-only property is display-only");
       Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.Item), Has.None.EqualTo("DataPropertyName"),
         result.Report.ToMarkdown());
     });
@@ -156,6 +156,53 @@ internal sealed class BoundColumnImportTests {
 
     Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.Detail),
       Has.Some.Contains("no public readable property \"Nmae\""), result.Report.ToMarkdown());
+  }
+
+  // --- AutoGenerateColumns ------------------------------------------------------------------------
+
+  [Test]
+  public void A_grid_over_a_known_item_class_generates_its_columns_from_the_bindable_member_list() {
+    var result = Convert();
+    var designer = result.Files["Shop.Designer.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(designer, Does.Contain("this.grid.DataSource = this.customers;\n").Or.Contain("this.grid.DataSource = this.customers;\r\n"));
+      Assert.That(designer, Does.Contain("this.grid.GenerateColumnsFor<global::Store.Customer>();"), designer);
+      Assert.That(result.Files["Shop.cs"], Does.Contain("[global::Hawkynt.NativeForms.Bindable]"), "the item class gets the member list");
+    });
+  }
+
+  [Test]
+  public void The_converted_grid_generates_no_column_for_a_field_a_designer_column_binds() {
+    var designer = Designer.Replace("this.joinedColumn.DataPropertyName = \"Joined\";", "", StringComparison.Ordinal);
+    var shop = Run(Convert(designer).Files);
+    var grid = Field<DataGridView>(shop, "grid");
+
+    Assert.Multiple(() => {
+      Assert.That(grid.Columns.Count, Is.EqualTo(5), "the four designer columns and one for Joined, which none binds");
+      Assert.That(grid.Columns[4].Name, Is.EqualTo("Joined"));
+      Assert.That(grid[4, 0].Value, Is.EqualTo(new DateTime(2020, 1, 2)));
+    });
+  }
+
+  [Test]
+  public void A_grid_that_does_not_generate_columns_is_left_alone() {
+    var result = Convert(Designer.Replace("this.grid.Name = \"grid\";", "this.grid.AutoGenerateColumns = false;\n        this.grid.Name = \"grid\";", StringComparison.Ordinal));
+
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Shop.Designer.cs"], Does.Not.Contain("GenerateColumnsFor"));
+      Assert.That(result.Files["Shop.Designer.cs"], Does.Contain("this.grid.AutoGenerateColumns = false;"));
+    });
+  }
+
+  [Test]
+  public void A_grid_over_an_unknown_item_type_is_reported_for_its_generated_columns() {
+    var designer = Designer.Replace("this.grid.DataSource = this.customers;", "this.grid.DataSource = Load();", StringComparison.Ordinal);
+    var code = Code.Replace("public Shop() {", "private static System.Collections.IList Load() => new System.Collections.ArrayList();\n      public Shop() {", StringComparison.Ordinal);
+    var result = Convert(designer, code);
+
+    Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention && i.Item == "AutoGenerateColumns").Select(i => i.Detail),
+      Has.Some.Contains("item type of this.grid is not known here"), result.Report.ToMarkdown());
   }
 
   // --- Combo box column choices ----------------------------------------------------------------
@@ -273,8 +320,10 @@ internal sealed class BoundColumnImportTests {
       .AddSyntaxTrees(files.Select(f => CSharpSyntaxTree.ParseText(f.Value, parse, path: f.Key)))
       .WithAssemblyName("Converted" + Guid.NewGuid().ToString("N"))
       .WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+    CSharpGeneratorDriver.Create([new global::NativeForms.Generators.BindableMemberGenerator().AsSourceGenerator()], parseOptions: parse)
+      .RunGeneratorsAndUpdateCompilation(compilation, out var generated, out _);
     using var image = new MemoryStream();
-    var emitted = compilation.Emit(image);
+    var emitted = generated.Emit(image);
     Assert.That(emitted.Success, Is.True, string.Join("\n", emitted.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
     var assembly = Assembly.Load(image.ToArray());
     return (Form)Activator.CreateInstance(assembly.GetType("Store.Shop")!)!;

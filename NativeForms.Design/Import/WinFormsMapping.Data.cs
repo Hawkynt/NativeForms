@@ -687,6 +687,7 @@ public sealed partial class WinFormsMapping {
         ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
         ..Same("ShowCellErrors", "ShowEditingIcon", "ShowRowErrors", "StandardTab"),
         SameWith("DataMember", "Resolved as BindingSource.DataMember resolves it, through the data source's [Bindable] lookup; the rows are read when DataSource or DataMember is set."),
+        SameWith("AutoGenerateColumns", "Columns come from the items' [Bindable] member list (no reflection) or a DataTable's columns, with WinForms' rules; the importer marks a known item class [Bindable] and writes GenerateColumnsFor<T>, and reports an item type it cannot follow."),
         Plain("MultiSelect").DefaultDiffers("true"),
         ..Same("AllowUserToDeleteRows", "AllowUserToResizeRows", "RowCount"),
         SameWith("AllowUserToAddRows", "Typing into the new row adds the item NewItemFactory makes, or an object?[] row in an unbound grid; a bound grid shows the new row for a binding list that allows new items or with a NewItemFactory."),
